@@ -12,6 +12,8 @@ The fork starts vanilla and stays thin: a feature is ported only when he cannot 
 | --- | --- | --- |
 | [FORK.md](FORK.md) | This list | One place that says how the fork differs |
 | [fork/go-live.sh](fork/go-live.sh) | Builds, signs and installs the app, with its updater off | His one way to put a commit of `main` on this Mac |
+| [fork/release-phone.sh](fork/release-phone.sh) | Builds the iPhone app as Infinitary Fork and uploads it to internal TestFlight | Upstream's phone release signs as Infinitary Labs and runs only in their workflow |
+| [devlog/](devlog/) | His devlog of fork work | Kept with the work it records |
 
 No upstream file is changed.
 
@@ -40,8 +42,55 @@ Its version is upstream's newest stable tag under the commit, stamped the way up
    - **Over a fork build** (every later go-live), it copies the data folder and the old app, copy-on-write, into `~/Library/Application Support/infinitary.before-go-live-<time>/` with a `NOTE.md`, and keeps the data in place. Saved data only moves forward: once the new build opens it, an older app refuses it, so this copy is the way back. Delete a copy once the build it went live with has run a week with no trouble.
 6. It puts the new app in place of the old one and verifies its signature again.
 
+## The phone app
+
+`fork/release-phone.sh` puts a commit's iPhone app on his phone through TestFlight, under his own Apple team, the way his T3 Code fork ships T3 Fork.
+Upstream's phone (`ios/Infinitary`) is signed by Infinitary Labs' team as `com.getinfinitary.app` and released by their GitHub workflow (`.github/workflows/ios-release.yml`, `scripts/release-phone.sh`), which this fork leaves untouched and never runs.
+
+The fork's phone differs from upstream's only in its identity, which the script gives a fresh clone at build time:
+
+| Part | Upstream | Fork |
+| --- | --- | --- |
+| Bundle id | `com.getinfinitary.app` | `capytal.phoneapps.infinitary` |
+| Parts | `.notifications`, `.widget` | the same, under the fork's id |
+| Keychain groups | `Y44V95NP6K.com.getinfinitary.app…` | his team's, under the fork's id |
+| Home-screen name | Infinitary | Infinitary Fork |
+| App Store Connect | Infinitary | Capytal Infinitary Fork |
+| Version | `phone-v*` dispatch | the commit's stable tag |
+
+- **Bundle id and keychain groups.** Every `com.getinfinitary.app` in `ios/` becomes `capytal.phoneapps.infinitary`, and upstream's team id becomes `APPLE_TEAM_ID`, including the push and glance keychain groups the Swift code names with the team in front (`PhonePushSeal.swift`, `PhoneGlance.swift`). The script refuses a copy or an archive that still names either, and checks that the app is signed with every keychain group its code names.
+- **Home-screen name.** Each part's `CFBundleDisplayName` becomes Infinitary Fork, so it sits apart from the stock App Store app. Siri's phrases follow it, since they name the app by `applicationName`.
+- **Version.** The phone reports the commit's stable tag, the version the fork's desktop build of the same commit reports (0.8.17 at v0.8.17). Its build number comes from the UTC clock, as T3 Fork's does.
+
+Everything else is upstream's build: the same project, scheme and pinned Swift packages, libtailscale built by upstream's `scripts/build-phone-tailscale.sh` and linked as upstream's release links it, and `ITSAppUsesNonExemptEncryption` false, so TestFlight asks no export question.
+
+### Releasing
+
+```bash
+fork/release-phone.sh                 # main, archived signed, uploaded
+fork/release-phone.sh --ref <commit>  # another commit
+fork/release-phone.sh --no-upload     # stop after the signed archive
+fork/release-phone.sh --check         # unsigned archive, no account or key
+```
+
+It reads the private config the phone-apps repository and the T3 Code fork share, `~/.config/phone-apps/release.env` (team, App Store Connect key id, issuer id and key path), and never prints the key.
+It builds in a fresh clone under `$TMPDIR`, so the checkout never changes and every build comes from a commit.
+Xcode signs the archive automatically through the App Store Connect key, as upstream's release does, so no Apple ID need be signed into Xcode: it registers the bundle ids with their push capability and makes the profiles, which needs his iPhone registered to the team and the team's Apple Development certificate in the login keychain. The same key exports and uploads, for internal testing only.
+It needs Xcode and Go; Go fetches the toolchain libtailscale's `go.mod` names.
+Output, the build log and `release.json` go to `~/Library/Developer/phone-apps/infinitary-fork/<build>/`, with one line per upload in the shared `releases.tsv` beside it.
+
+App Store Connect holds the app as Capytal Infinitary Fork, with an internal tester group, Captain, that gets every build.
+A build expires in TestFlight 90 days after its upload; the script prints a date to ship a fresh one by.
+
+### What the fork's phone lacks
+
+- **Notifications while it is closed.** Upstream's push relay holds Infinitary Labs' Apple push key, so it reaches only their app. The fork's phone still asks once after joining whether to get a notification for each card, and Turn on goes on to iOS's question; when notifications are on, it posts its push address to upstream's relay at most once an hour and never gets the grant back, so it hands its computer no registration and the computer sends nothing. Nothing reports a failure, and Settings → Devices → Notifications still reads on. Not now keeps its push address off the relay. While the app is open, the in-app notice shows each new card as before.
+- **Join links from the camera.** The fork keeps upstream's `infinitary://` link scheme, so the computer's join codes open it. With the stock App Store app installed too, iOS may open a join link in either app; scanning the code from inside Infinitary Fork always joins it.
+- **The App Store code.** The computer's Get the app code opens the stock app's App Store page; the fork's phone installs from TestFlight.
+
 ## Taking upstream
 
 - Merge only upstream's stable tags. A merge that changes `package.json`'s `package:mac` steps, the release workflow's packaging flags, or `scripts/mark-mac-installation.mjs` changes `go-live.sh` too.
+- A merge that changes `scripts/release-phone.sh`'s archive flags, adds a part to the phone or names its identity a new way changes `release-phone.sh` too; the script's identity checks refuse a build that still names upstream's.
 - Before a go-live, check in the source that the data the running version saved opens in the new one: its database migrations and `docs/saved-data-compatibility.md`.
 - Read each release for safety before it goes live, as the first read did: network calls, the updater, git, secrets, the scripting door, permissions, background items and other tools' folders in full, and the release notes for the rest.
