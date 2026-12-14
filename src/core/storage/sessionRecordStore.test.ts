@@ -18,6 +18,14 @@ function setup(): { transcripts: SessionRecordStore; source: string } {
 
 const line = (entry: object) => `${JSON.stringify(entry)}\n`;
 
+/**
+ * The bytes behind a short copy Node puts in its shared allocation pool, read
+ * from Node rather than `Buffer.poolSize`: Node 24 allocates the pool's block
+ * at exactly `Buffer.poolSize` (64 KiB from Node 24.22, 8 KiB before), and
+ * Node 26 over-allocates it by 64 bytes to align it.
+ */
+const pooledBlockBytes = () => Buffer.allocUnsafe(1).buffer.byteLength;
+
 describe("the Claude seat's transcript copy", () => {
   it("holds nothing, and says so, while the client has no transcript", () => {
     const { transcripts, source } = setup();
@@ -121,12 +129,11 @@ describe("the Claude seat's transcript copy", () => {
 
   // INF-2392: the unfinished line was kept as a view of the whole read, so a
   // session's first read stayed alive for as long as its entries were held.
-  // Node copies a short line into its shared allocation pool, whose block is
-  // `Buffer.poolSize` bytes (64 KiB from Node 24.22, 8 KiB before), so the
-  // first read is larger than that block: only a view of it holds as much.
+  // Node copies a short line into its shared allocation pool, so the first
+  // read is larger than that pool's block: only a view of the read holds as much.
   it("keeps only the unfinished line's own bytes between reads", () => {
     const { transcripts, source } = setup();
-    const filler = "x".repeat(Buffer.poolSize);
+    const filler = "x".repeat(pooledBlockBytes());
     const written = `${line({ type: "user", uuid: "a", filler })}{"type":"assis`;
     writeFileSync(source, written);
     transcripts.mirror(SESSION, source);
@@ -231,7 +238,7 @@ describe("the Claude seat's transcript copy", () => {
       const { transcripts, source } = setup();
       // The first read is sized past Node's pool block, as in "keeps only the
       // unfinished line's own bytes between reads" above.
-      const filler = "x".repeat(Buffer.poolSize);
+      const filler = "x".repeat(pooledBlockBytes());
       const written = `${line({ type: "user", uuid: "u0", filler })}{"type":"assis`;
       writeFileSync(source, written);
       transcripts.mirror(SESSION, source);
