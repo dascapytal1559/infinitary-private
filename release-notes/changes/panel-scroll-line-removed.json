@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "panel-scroll-line-removed",
+      "reason": "Takes the slim scroll line off side panels before any release carried it, so its note leaves with it and side panels scroll as upstream's do."
+    }
+  ]
+}
