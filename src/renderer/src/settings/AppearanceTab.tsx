@@ -202,10 +202,11 @@ function FollowSystem() {
         alignItems: "center",
         justifyContent: "space-between",
         gap: "var(--space-4)",
-        marginTop: "var(--space-3)",
-        padding: "var(--space-3)",
-        border: "1px solid var(--line-1)",
-        borderRadius: "var(--radius-m)",
+        // No box: inside the row's own it reads as a second section. The padding is a
+        // landing's mark room, taken back at the sides so words and switch stay in line.
+        margin: "var(--space-2) calc(-1 * var(--space-3)) 0",
+        padding: "var(--space-2) var(--space-3)",
+        borderRadius: "var(--radius-s)",
       }}
     >
       <div style={{ flex: 1, minWidth: 0, fontSize: "var(--text-sm)" }}>
