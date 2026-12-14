@@ -75,6 +75,7 @@ function groupAt(count: number, now: number, ring = 0, wide?: number) {
       id: ring ? `${frame.id}-${ring}` : frame.id,
       ring,
       angle: frame.angle ?? Number.NaN,
+      lit: true,
       x: frame.x,
       y: frame.y,
       left: at.x - width / 2,
@@ -172,6 +173,35 @@ describe("crewLabelOrder", () => {
         }
     }
     expect(seen).toBeGreaterThan(0);
+  });
+
+  // The captain's picked answer to the review: lit labels in front of unlit
+  // ones, so a project in focus reads; each light keeps the turn's order.
+  it("puts a lit label over an unlit one, and keeps the order between two of a light", () => {
+    let seen = 0;
+    for (const now of TURN) {
+      const drawn = groupAt(8, now);
+      for (const [left, right] of pairsNear(drawn, "six")) {
+        seen++;
+        const order = (unlit: string[]) =>
+          crewLabelOrder(
+            drawn.map((label) => ({ ...label, lit: !unlit.includes(label.id) })),
+            null,
+          );
+        const lone = order([right]);
+        expect(lone.indexOf(left), `lit ${left}`).toBeGreaterThan(lone.indexOf(right));
+        const both = order([left, right]);
+        expect(both.indexOf(right), `unlit ${right}`).toBeGreaterThan(both.indexOf(left));
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+
+  it("puts an earlier group's lit labels over a later group's unlit ones", () => {
+    const later = groupAt(6, 0, 1).map((label) => ({ ...label, lit: false }));
+    const order = crewLabelOrder([...groupAt(6, 0), ...later], null);
+    expect(order.slice(0, 6).every((id) => id.endsWith("-1"))).toBe(true);
+    expect(crewLabelOrder([...groupAt(6, 0), ...later], "crew-0-1").at(-1)).toBe("crew-0-1");
   });
 
   // The captain's picked answer: a label brought to the front while it is pointed at.

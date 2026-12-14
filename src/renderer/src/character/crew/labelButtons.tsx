@@ -2,14 +2,18 @@
 // order where they overlap.
 import { type RefObject, useCallback, useLayoutEffect, useRef } from "react";
 import { writeStyle } from "./domWrites";
-import { CREW_MODEL_LABEL, type CrewLabel, crewLabelOrder } from "./modelLabels";
+import { type FocusLightInput, lightTarget } from "./focusLight";
+import { CREW_MODEL_LABEL, type CrewLabel, crewLabelOrder, type StackedLabel } from "./modelLabels";
 import type { CrewmateFrame } from "./orbitFrame";
 
 /** The class a crewmate's name button takes while it stands in for its glyph. */
 export const GLYPH_TARGET_CLASS = "fm-computer-crew-target";
 
 /** A label as the loop draws it: its anchor point in screen px. */
-export type DrawnLabel = { id: string; ring: number; angle: number; x: number; y: number };
+export type DrawnLabel = Pick<StackedLabel, "id" | "ring" | "angle" | "lit"> & {
+  x: number;
+  y: number;
+};
 
 export function LabelLines({ label }: { label: CrewLabel | undefined }) {
   return (
@@ -112,7 +116,23 @@ export function useLabelStack(
   return stack;
 }
 
-/** The point a label hangs from, screen px: the middle of its bottom edge. */
-export function labelFoot(placement: { x: number; y: number }, scale: number) {
-  return { x: placement.x * scale, y: placement.y * scale - CREW_MODEL_LABEL.gapPx };
+/**
+ * A drawn label as the stack orders it: hung from the middle of its bottom
+ * edge, lit as its light is heading, so the order does not flip mid-fade.
+ */
+export function drawnLabel(
+  cm: CrewmateFrame,
+  ring: number,
+  placement: { x: number; y: number },
+  scale: number,
+  focus: FocusLightInput,
+): DrawnLabel {
+  return {
+    id: cm.id,
+    ring,
+    angle: cm.angle ?? 0,
+    lit: lightTarget(focus, cm.id) === 1,
+    x: placement.x * scale,
+    y: placement.y * scale - CREW_MODEL_LABEL.gapPx,
+  };
 }

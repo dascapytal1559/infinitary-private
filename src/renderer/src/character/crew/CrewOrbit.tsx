@@ -52,9 +52,9 @@ import {
 } from "./hover";
 import {
   type DrawnLabel,
+  drawnLabel,
   GLYPH_TARGET_CLASS,
   LabelLines,
-  labelFoot,
   useLabelStack,
   writeLabelButton,
 } from "./labelButtons";
@@ -1284,13 +1284,9 @@ export function CrewOrbit({
           computers && (!namedClusters.has(cm.computerId ?? HOME_COMPUTER) || !labels?.[cm.id]),
         );
         const hidden = writeLabelButton(element, cm, placement.width, glyphTarget);
+        const ring = rings.indexOf(cm.computerId ?? HOME_COMPUTER);
         if (!hidden && !glyphTarget)
-          stacked.push({
-            id: cm.id,
-            ring: rings.indexOf(cm.computerId ?? HOME_COMPUTER),
-            angle: cm.angle ?? 0,
-            ...labelFoot(placement, scale),
-          });
+          stacked.push(drawnLabel(cm, ring, placement, scale, focusRef.current));
       }
       stackLabels(stacked);
       for (const [id, element] of nameRefs.current) if (!present.has(id)) element.hidden = true;

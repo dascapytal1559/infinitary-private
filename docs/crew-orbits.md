@@ -460,6 +460,7 @@ A label is drawn over the first mate's own wires where the two cross.
 Where two labels overlap, the one further along the crew's turn is in front: the right one near six o'clock, the left one near twelve (captain: “at six o'clock position we favor the card on the right, and at twelve o'clock position, we favor the card on the left”).
 The label in front blurs what lies under its words by 3 px, full strength over each line and 2 px each side and gone 6 px further out, with no plate, so the labels and shapes under it soften rather than show through sharp (captain: “Can we try removing the plate but still keeping the blur?”).
 A ring has no first place, so each ring's order starts where the fewest overlapping pairs break the rule (`crewLabelOrder`, `crew/modelLabels.ts`); where two groups' labels overlap, the later group is in front.
+While one project is lit ("The project focus" above), a lit crewmate's label is in front of every unlit one, whatever the turn, so a dimmed label never covers the lit one; two lit or two unlit labels keep the order (captain's picked answer).
 The label of the crewmate being read, its shape or name pointed at or its name focused, is in front of every other while it is read.
 The words are measured when they change, and two labels overlap when their boxes come within 4 px side to side and share any height.
 Nothing above a label may carry opacity below 1, a filter or a mask once it has faded in, which would leave the blur nothing behind to soften, so the depth fade is on the words.

@@ -51,6 +51,8 @@ export type StackedLabel = {
   /** Its ring's place among the stage's groups. */
   ring: number;
   angle: number;
+  /** Whether its project is lit, as the light is heading: true while nothing is focused. */
+  lit: boolean;
   left: number;
   right: number;
   top: number;
@@ -94,14 +96,19 @@ function ringOrder(labels: readonly StackedLabel[]): StackedLabel[] {
 }
 
 /**
- * Every label's place in the stack, back to front: each ring in its own
- * order, a later group in front of an earlier one, and the label being read
- * in front of all.
+ * Every label's place in the stack, back to front: unlit labels behind lit
+ * ones (the captain's picked answer, so a dimmed label never covers the lit
+ * one), then each ring in its own order with a later group in front of an
+ * earlier one, and the label being read in front of all.
  */
 export function crewLabelOrder(labels: readonly StackedLabel[], read: string | null): string[] {
   const rings = [...new Set(labels.map((label) => label.ring))].sort((a, b) => a - b);
-  const order = rings.flatMap((ring) =>
-    ringOrder(labels.filter((label) => label.ring === ring)).map((label) => label.id),
+  const order = [false, true].flatMap((lit) =>
+    rings.flatMap((ring) =>
+      ringOrder(labels.filter((label) => label.lit === lit && label.ring === ring)).map(
+        (label) => label.id,
+      ),
+    ),
   );
   return read !== null && order.includes(read)
     ? [...order.filter((id) => id !== read), read]
