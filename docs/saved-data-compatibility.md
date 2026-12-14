@@ -495,6 +495,12 @@ The appearance it hands a view carries `sideBySideViews` only for a view whose h
 A side of the window switched off (`docs/renderer.md`, "Sides") is the `left-side` or `right-side` settings row, written only while it is off, so a profile with nothing chosen needs no migration and an older build ignores the row and shows both sides.
 The appearance it hands a view carries `leftSide` and `rightSide` only for a view whose hello lists the `side-switches` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
 
+## Tasks arrows and queued rows
+
+The Tasks panel's blocked-by lines and queued rows (design skill `NowPanel`, "Blocked by") are the `dependency-arrows` and `queued-rows` settings rows, written only for a choice other than right and one line, so a profile with nothing chosen needs no migration and an older build ignores the rows and draws Tasks as it always did.
+The appearance it hands a view carries `dependencyArrows` and `queuedRows` only for a view whose hello lists the `tasks-rows` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
+A computer that controls another keeps the choices in its own `appearance.json`, as it keeps side-by-side views.
+
 ## Crew work titles
 
 Showing each crewmate's short work title on the home page (`docs/crew-orbits.md`, "Crew labels") is the `crew-work-titles` settings row, written only while it is off, so a profile with nothing chosen needs no migration and an older build ignores the row and shows its labels as it always did.

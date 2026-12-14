@@ -40,6 +40,8 @@ export const SIDE_BY_SIDE_VIEWS = contractChange("side-by-side-views");
 export const SIDE_SWITCHES = contractChange("side-switches");
 /** The crew's short work titles switch in the look (`crew-work-titles.md`). */
 export const CREW_WORK_TITLES = contractChange("crew-work-titles");
+/** The Tasks arrows and queued rows choices in the look (`tasks-rows.md`). */
+export const TASKS_ROWS = contractChange("tasks-rows");
 /** Sizes below 100 in the look (`smaller-sizes.md`). */
 export const SMALLER_SIZES = contractChange("smaller-sizes");
 /**

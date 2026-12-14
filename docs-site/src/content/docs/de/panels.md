@@ -8,6 +8,8 @@ source:
     "03bec221a1bf3117"
   "#turn-a-side-off":
     "4e4b4bb0e22b22d1"
+  "#tasks-arrows-and-queued-rows":
+    "7074719c5e802b06"
   "#show-a-panel-only-in-some-projects":
     "64037fac2732e70e"
   "#remove-a-panel":
@@ -79,6 +81,15 @@ Du kannst auch in der Befehlssuche **Linke Seite ein- oder ausblenden** oder **R
 Solange eine Seite aus ist, sind ihre Panels verborgen, F6 und Tab überspringen sie, und eine offene Karte reicht bis an diesen Rand des Fensters.
 Jedes Panel behält seinen Platz und seinen Zustand und kommt zurück, wenn du die Seite wieder einschaltest.
 Ein eigener Befehl eines Panels, etwa **Aufgabe suchen**, schaltet seine Seite wieder ein.
+
+## Pfeile und eingereihte Zeilen in Aufgaben {#tasks-arrows-and-queued-rows}
+
+Das Panel **Aufgaben** zeichnet eine Linie von einer wartenden Aufgabe zu der Aufgabe, die sie blockiert.
+Öffne **Einstellungen**, dann **Panels**, und stelle unter **Aufgaben** **Abhängigkeitspfeile** auf **Rechts**, **Links** oder **Aus**.
+Die Linien stehen zunächst rechts von den Zeilen, und **Aus** gibt ihren Platz an die Aufgabentitel.
+Jede eingereihte Aufgabe belegt eine Zeile.
+Stelle **Eingereihte Zeilen** auf **Zwei Zeilen**, um unter dem Titel auch zu sehen, worauf sie wartet.
+Du kannst auch deinen Ersten Offizier bitten, eines von beiden zu ändern.
 
 ## Ein Panel nur in manchen Projekten zeigen {#show-a-panel-only-in-some-projects}
 

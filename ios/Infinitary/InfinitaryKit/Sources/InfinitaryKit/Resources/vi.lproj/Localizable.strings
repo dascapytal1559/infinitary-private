@@ -2776,6 +2776,7 @@
 "panelChangeCustomConnectionFile" = "Tệp kết nối";
 "panelChangeDecisionModel" = "Mô hình quyết định";
 "panelChangeDecisionUseOff" = "Tắt một công dụng của mô hình quyết định";
+"panelChangeDependencyArrows" = "Vị trí mũi tên của Tác vụ";
 "panelChangeDeviceFixWork" = "Sửa máy tính đang chạy công việc";
 "panelChangeDeviceKeep" = "Giữ máy tính trong danh sách";
 "panelChangeDeviceRename" = "Đổi tên thiết bị";
@@ -2811,6 +2812,7 @@
 "panelChangeProjectRunsOn" = "Máy tính chạy các tác vụ của một dự án";
 "panelChangeProjectSettings" = "Cài đặt của một dự án";
 "panelChangeProjectsFolder" = "Thư mục dự án";
+"panelChangeQueuedRows" = "Số dòng của một tác vụ đang xếp hàng";
 "panelChangeRefreshUsage" = "Làm mới mức sử dụng";
 "panelChangeReleasePage" = "Mở trang phát hành của một phiên bản";
 "panelChangeRightSide" = "Hiển thị bên phải cửa sổ";
@@ -5426,6 +5428,11 @@
 "settingsPanelsAppOnlyHides" = "Các bảng sẵn có của ứng dụng chỉ có thể ẩn đi";
 "settingsPanelsBottom" = "Dưới";
 "settingsPanelsCollapsed" = "Thu gọn";
+"settingsPanelsDependencyArrows" = "Mũi tên phụ thuộc";
+"settingsPanelsDependencyArrowsDescription" = "Đường nối từ tác vụ đang chờ đến tác vụ chặn nó, ở bên phải hoặc bên trái các hàng.";
+"settingsPanelsDependencyArrowsLeft" = "Trái";
+"settingsPanelsDependencyArrowsOff" = "Tắt";
+"settingsPanelsDependencyArrowsRight" = "Phải";
 "settingsPanelsHeading" = "Bảng";
 "settingsPanelsHidden" = "Đang ẩn";
 "settingsPanelsIntro" = "Vị trí theo thứ tự của từng bảng trên các thanh bên của bạn.";
@@ -5448,6 +5455,10 @@
 "settingsPanelsProjects" = "Dự án";
 "settingsPanelsProjectsLegend" = "Hiện %1$@ trong";
 "settingsPanelsProjectsOf" = "Các dự án hiện %1$@";
+"settingsPanelsQueuedRows" = "Hàng đang xếp hàng";
+"settingsPanelsQueuedRowsDescription" = "Hai dòng còn hiện bên dưới tiêu đề điều mà tác vụ đang xếp hàng chờ.";
+"settingsPanelsQueuedRowsOne" = "Một dòng";
+"settingsPanelsQueuedRowsTwo" = "Hai dòng";
 "settingsPanelsReset" = "Đặt lại mặc định";
 "settingsPanelsResetConfirm" = "Xác nhận đặt lại";
 "settingsPanelsRightBottom" = "Thanh bên phải, phía dưới";
@@ -5461,6 +5472,7 @@
 "settingsPanelsShown" = "Đang hiện";
 "settingsPanelsSideOff" = "Bên này đang tắt";
 "settingsPanelsSides" = "Hai bên";
+"settingsPanelsTasks" = "Tác vụ";
 "settingsPanelsTop" = "Trên";
 "settingsPanelsWaitsForKnowledge" = "Hiện ra khi đã có kiến thức";
 "settingsPanelsWaitsForRule" = "Hiện ra khi có quy tắc được lưu";

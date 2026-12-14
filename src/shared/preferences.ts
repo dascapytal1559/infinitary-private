@@ -133,6 +133,11 @@ export const cardViewSchema = z.enum(["stack", "list"]);
 export type CardView = z.infer<typeof cardViewSchema>;
 
 /** How the app looks. The default handles records written before the wash control existed. */
+const dependencyArrowsSchema = z.enum(["off", "left", "right"]);
+export type DependencyArrows = z.infer<typeof dependencyArrowsSchema>;
+const queuedRowsSchema = z.enum(["one", "two"]);
+export type QueuedRows = z.infer<typeof queuedRowsSchema>;
+
 export const appearanceSchema = z.strictObject({
   /** Dark or Light; with a color theme chosen, that theme's base (docs/themes.md). */
   theme: themeSchema,
@@ -206,6 +211,14 @@ export const appearanceSchema = z.strictObject({
    */
   leftSide: z.boolean().optional(),
   rightSide: z.boolean().optional(),
+  /**
+   * Where the Tasks panel draws its blocked-by lines, and how many lines a
+   * queued row takes (design skill NowPanel, "Blocked by"). Missing means
+   * right and one line. The core keeps each in a row of its own, written only
+   * for another choice, so an older build never meets them.
+   */
+  dependencyArrows: dependencyArrowsSchema.optional(),
+  queuedRows: queuedRowsSchema.optional(),
   /**
    * Whether the ambient music plays in this window (docs/ambient-music.md);
    * missing means off, as on a fresh install. The core keeps it and

@@ -2776,6 +2776,7 @@
 "panelChangeCustomConnectionFile" = "El archivo de conexiones";
 "panelChangeDecisionModel" = "El modelo de decisiones";
 "panelChangeDecisionUseOff" = "Desactivar un uso del modelo de decisiones";
+"panelChangeDependencyArrows" = "Dónde van las flechas de Tareas";
 "panelChangeDeviceFixWork" = "Arreglar una computadora que ejecuta trabajo";
 "panelChangeDeviceKeep" = "Mantener una computadora en la lista";
 "panelChangeDeviceRename" = "Cambiar el nombre de un dispositivo";
@@ -2811,6 +2812,7 @@
 "panelChangeProjectRunsOn" = "Qué computadora ejecuta las tareas de un proyecto";
 "panelChangeProjectSettings" = "Los ajustes de un proyecto";
 "panelChangeProjectsFolder" = "La carpeta de proyectos";
+"panelChangeQueuedRows" = "Cuántas líneas ocupa una tarea en cola";
 "panelChangeRefreshUsage" = "Actualizar el uso";
 "panelChangeReleasePage" = "Abrir la página de una versión";
 "panelChangeRightSide" = "Mostrar el lado derecho de la ventana";
@@ -5426,6 +5428,11 @@
 "settingsPanelsAppOnlyHides" = "Los paneles propios de la app solo se pueden ocultar";
 "settingsPanelsBottom" = "Abajo";
 "settingsPanelsCollapsed" = "Contraído";
+"settingsPanelsDependencyArrows" = "Flechas de dependencia";
+"settingsPanelsDependencyArrowsDescription" = "Líneas de una tarea en espera a la tarea que la bloquea, a la derecha o a la izquierda de las filas.";
+"settingsPanelsDependencyArrowsLeft" = "Izquierda";
+"settingsPanelsDependencyArrowsOff" = "Desactivado";
+"settingsPanelsDependencyArrowsRight" = "Derecha";
 "settingsPanelsHeading" = "Paneles";
 "settingsPanelsHidden" = "Oculto";
 "settingsPanelsIntro" = "Dónde está cada panel en tus barras, en orden.";
@@ -5448,6 +5455,10 @@
 "settingsPanelsProjects" = "Proyectos";
 "settingsPanelsProjectsLegend" = "Mostrar %1$@ en";
 "settingsPanelsProjectsOf" = "Proyectos en los que se muestra %1$@";
+"settingsPanelsQueuedRows" = "Filas en cola";
+"settingsPanelsQueuedRowsDescription" = "Dos líneas muestra además, bajo el título, qué está esperando una tarea en cola.";
+"settingsPanelsQueuedRowsOne" = "Una línea";
+"settingsPanelsQueuedRowsTwo" = "Dos líneas";
 "settingsPanelsReset" = "Restablecer los valores predeterminados";
 "settingsPanelsResetConfirm" = "Confirmar el restablecimiento";
 "settingsPanelsRightBottom" = "Barra derecha, abajo";
@@ -5461,6 +5472,7 @@
 "settingsPanelsShown" = "Visible";
 "settingsPanelsSideOff" = "Lado desactivado";
 "settingsPanelsSides" = "Lados";
+"settingsPanelsTasks" = "Tareas";
 "settingsPanelsTop" = "Arriba";
 "settingsPanelsWaitsForKnowledge" = "Aparece cuando haya conocimiento";
 "settingsPanelsWaitsForRule" = "Aparece cuando se guarda una regla";

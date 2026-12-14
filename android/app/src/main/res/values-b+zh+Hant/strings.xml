@@ -3114,6 +3114,7 @@
     <string name="panelChangeCustomConnectionFile">連線檔案</string>
     <string name="panelChangeDecisionModel">決策模型</string>
     <string name="panelChangeDecisionUseOff">關閉決策模型的一項用途</string>
+    <string name="panelChangeDependencyArrows">任務箭頭的位置</string>
     <string name="panelChangeDeviceFixWork">修復執行工作的電腦</string>
     <string name="panelChangeDeviceKeep">將電腦保留在列表中</string>
     <string name="panelChangeDeviceRename">重新命名裝置</string>
@@ -3149,6 +3150,7 @@
     <string name="panelChangeProjectRunsOn">執行專案任務的電腦</string>
     <string name="panelChangeProjectSettings">專案的設定</string>
     <string name="panelChangeProjectsFolder">專案資料夾</string>
+    <string name="panelChangeQueuedRows">排入佇列的任務占幾行</string>
     <string name="panelChangeRefreshUsage">重新整理用量</string>
     <string name="panelChangeReleasePage">開啟版本的發行頁面</string>
     <string name="panelChangeRightSide">顯示視窗右側</string>
@@ -6052,6 +6054,11 @@
     <string name="settingsPanelsAppOnlyHides">應用程式內建的面板只能隱藏</string>
     <string name="settingsPanelsBottom">下方</string>
     <string name="settingsPanelsCollapsed">已收合</string>
+    <string name="settingsPanelsDependencyArrows">相依箭頭</string>
+    <string name="settingsPanelsDependencyArrowsDescription">從等待中的任務連到擋住它的任務的線，顯示在列的右側或左側。</string>
+    <string name="settingsPanelsDependencyArrowsLeft">左側</string>
+    <string name="settingsPanelsDependencyArrowsOff">關</string>
+    <string name="settingsPanelsDependencyArrowsRight">右側</string>
     <string name="settingsPanelsHeading">面板</string>
     <string name="settingsPanelsHidden">已隱藏</string>
     <string name="settingsPanelsIntro">每個面板在側欄上的位置，依順序排列。</string>
@@ -6074,6 +6081,10 @@
     <string name="settingsPanelsProjects">專案</string>
     <string name="settingsPanelsProjectsLegend">在以下專案顯示「%1$s」</string>
     <string name="settingsPanelsProjectsOf">顯示「%1$s」的專案</string>
+    <string name="settingsPanelsQueuedRows">佇列列</string>
+    <string name="settingsPanelsQueuedRowsDescription">兩行會在標題下方一併顯示排入佇列的任務在等什麼。</string>
+    <string name="settingsPanelsQueuedRowsOne">一行</string>
+    <string name="settingsPanelsQueuedRowsTwo">兩行</string>
     <string name="settingsPanelsReset">重設為預設值</string>
     <string name="settingsPanelsResetConfirm">確認重設</string>
     <string name="settingsPanelsRightBottom">右側欄，下方</string>
@@ -6087,6 +6098,7 @@
     <string name="settingsPanelsShown">已顯示</string>
     <string name="settingsPanelsSideOff">此側已關閉</string>
     <string name="settingsPanelsSides">兩側</string>
+    <string name="settingsPanelsTasks">任務</string>
     <string name="settingsPanelsTop">上方</string>
     <string name="settingsPanelsWaitsForKnowledge">有知識後顯示</string>
     <string name="settingsPanelsWaitsForRule">儲存規則後顯示</string>

@@ -3,7 +3,7 @@ source:
   start:
     "fbd0ab74252b686a"
   "#the-sections":
-    "acc8f324980df860"
+    "25e6ffbe841ff078"
   "#general":
     "29a5c99d0d2bd918"
   "#appearance":
@@ -44,7 +44,7 @@ Wörter wie Posteingang, Design oder Ausgaben finden die Einstellung, auch wenn 
 | --- | --- | --- |
 | **Allgemein** | Start bei Anmeldung, Benachrichtigungen, Diktat, deine Panels, wie lange die Arbeitsdateien abgeschlossener Aufgaben bleiben, Teilen und die Version, die du nutzt | [Unten](#general) |
 | **Erscheinungsbild** | Größe, Karten, Design, Schriften, Sprache und Ambient-Musik | [Unten](#appearance) |
-| **Panels** | Wo jedes Panel an den Seiten des Fensters sitzt, welche angezeigt werden, und deine eigenen entfernen | [Panels](/de/panels/#arrange-your-panels) |
+| **Panels** | Wo jedes Panel an den Seiten des Fensters sitzt, welche angezeigt werden, und deine eigenen entfernen, sowie Pfeile und eingereihte Zeilen im Panel Aufgaben | [Panels](/de/panels/#arrange-your-panels) |
 | **Tastatur** | Deine Tastenbelegung und die Tasten für jeden Befehl und **Tastenhinweis anzeigen, wenn das Eingabefeld nicht im Fokus ist** | [Tastatur](/de/keyboard/) |
 | **Projekte** | Deine Projekte und für jedes seine Sorgfalt, wie es zusammenführt und wo es läuft | [Projekte](/de/projects/) |
 | **Intelligenz** | Deine KI-Abos, das Modell deines ersten Offiziers, die Modelle deiner Crew und ein Ausgabenlimit | [Abos und Kontingent](/de/subscriptions-and-quota/) |

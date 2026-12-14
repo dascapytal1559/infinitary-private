@@ -2776,6 +2776,7 @@
 "panelChangeCustomConnectionFile" = "Файл подключений";
 "panelChangeDecisionModel" = "Модель решений";
 "panelChangeDecisionUseOff" = "Выключить одно из применений модели решений";
+"panelChangeDependencyArrows" = "Где проходят стрелки задач";
 "panelChangeDeviceFixWork" = "Исправить компьютер, который выполняет работу";
 "panelChangeDeviceKeep" = "Оставить компьютер в списке";
 "panelChangeDeviceRename" = "Переименовать устройство";
@@ -2811,6 +2812,7 @@
 "panelChangeProjectRunsOn" = "Какой компьютер выполняет задачи проекта";
 "panelChangeProjectSettings" = "Настройки проекта";
 "panelChangeProjectsFolder" = "Папка проектов";
+"panelChangeQueuedRows" = "Сколько строк занимает задача в очереди";
 "panelChangeRefreshUsage" = "Обновить данные об использовании";
 "panelChangeReleasePage" = "Открыть страницу выпуска версии";
 "panelChangeRightSide" = "Показывать правую сторону окна";
@@ -5426,6 +5428,11 @@
 "settingsPanelsAppOnlyHides" = "Собственные панели приложения можно только скрыть";
 "settingsPanelsBottom" = "Внизу";
 "settingsPanelsCollapsed" = "Свёрнута";
+"settingsPanelsDependencyArrows" = "Стрелки зависимостей";
+"settingsPanelsDependencyArrowsDescription" = "Линии от ожидающей задачи к задаче, которая её блокирует, справа или слева от строк.";
+"settingsPanelsDependencyArrowsLeft" = "Слева";
+"settingsPanelsDependencyArrowsOff" = "Выкл.";
+"settingsPanelsDependencyArrowsRight" = "Справа";
 "settingsPanelsHeading" = "Панели";
 "settingsPanelsHidden" = "Скрыта";
 "settingsPanelsIntro" = "Где расположена каждая панель в ваших колонках, по порядку.";
@@ -5448,6 +5455,10 @@
 "settingsPanelsProjects" = "Проекты";
 "settingsPanelsProjectsLegend" = "Где показывать панель «%1$@»";
 "settingsPanelsProjectsOf" = "Проекты, где видна панель «%1$@»";
+"settingsPanelsQueuedRows" = "Строки в очереди";
+"settingsPanelsQueuedRowsDescription" = "Две строки: под названием также видно, чего ждёт задача в очереди.";
+"settingsPanelsQueuedRowsOne" = "Одна строка";
+"settingsPanelsQueuedRowsTwo" = "Две строки";
 "settingsPanelsReset" = "Сбросить к исходным";
 "settingsPanelsResetConfirm" = "Подтвердить сброс";
 "settingsPanelsRightBottom" = "Правая колонка, внизу";
@@ -5461,6 +5472,7 @@
 "settingsPanelsShown" = "Показана";
 "settingsPanelsSideOff" = "Сторона выключена";
 "settingsPanelsSides" = "Стороны";
+"settingsPanelsTasks" = "Задачи";
 "settingsPanelsTop" = "Вверху";
 "settingsPanelsWaitsForKnowledge" = "Появится, когда будут знания";
 "settingsPanelsWaitsForRule" = "Появится, когда будет сохранено правило";

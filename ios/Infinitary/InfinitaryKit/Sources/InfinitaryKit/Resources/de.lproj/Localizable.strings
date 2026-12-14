@@ -2776,6 +2776,7 @@
 "panelChangeCustomConnectionFile" = "Verbindungsdatei";
 "panelChangeDecisionModel" = "Entscheidungsmodell";
 "panelChangeDecisionUseOff" = "Eine Verwendung des Entscheidungsmodells ausschalten";
+"panelChangeDependencyArrows" = "Wo die Pfeile der Aufgaben stehen";
 "panelChangeDeviceFixWork" = "Arbeitscomputer reparieren";
 "panelChangeDeviceKeep" = "Computer auf der Liste behalten";
 "panelChangeDeviceRename" = "Ein Gerät umbenennen";
@@ -2811,6 +2812,7 @@
 "panelChangeProjectRunsOn" = "Welcher Computer die Aufgaben eines Projekts ausführt";
 "panelChangeProjectSettings" = "Einstellungen eines Projekts";
 "panelChangeProjectsFolder" = "Projektordner";
+"panelChangeQueuedRows" = "Wie viele Zeilen eine eingereihte Aufgabe belegt";
 "panelChangeRefreshUsage" = "Nutzung aktualisieren";
 "panelChangeReleasePage" = "Release-Seite einer Version öffnen";
 "panelChangeRightSide" = "Die rechte Seite des Fensters zeigen";
@@ -5426,6 +5428,11 @@
 "settingsPanelsAppOnlyHides" = "Die eigenen Panels der App lassen sich nur ausblenden";
 "settingsPanelsBottom" = "Unten";
 "settingsPanelsCollapsed" = "Eingeklappt";
+"settingsPanelsDependencyArrows" = "Abhängigkeitspfeile";
+"settingsPanelsDependencyArrowsDescription" = "Linien von einer wartenden Aufgabe zu der Aufgabe, die sie blockiert, rechts oder links der Zeilen.";
+"settingsPanelsDependencyArrowsLeft" = "Links";
+"settingsPanelsDependencyArrowsOff" = "Aus";
+"settingsPanelsDependencyArrowsRight" = "Rechts";
 "settingsPanelsHeading" = "Panels";
 "settingsPanelsHidden" = "Ausgeblendet";
 "settingsPanelsIntro" = "Wo jedes Panel auf deinen Leisten sitzt, der Reihe nach.";
@@ -5448,6 +5455,10 @@
 "settingsPanelsProjects" = "Projekte";
 "settingsPanelsProjectsLegend" = "%1$@ anzeigen in";
 "settingsPanelsProjectsOf" = "Projekte, in denen %1$@ erscheint";
+"settingsPanelsQueuedRows" = "Eingereihte Zeilen";
+"settingsPanelsQueuedRowsDescription" = "Zwei Zeilen zeigt unter dem Titel auch, worauf eine eingereihte Aufgabe wartet.";
+"settingsPanelsQueuedRowsOne" = "Eine Zeile";
+"settingsPanelsQueuedRowsTwo" = "Zwei Zeilen";
 "settingsPanelsReset" = "Auf Standard zurücksetzen";
 "settingsPanelsResetConfirm" = "Zurücksetzen bestätigen";
 "settingsPanelsRightBottom" = "Rechte Leiste, unten";
@@ -5461,6 +5472,7 @@
 "settingsPanelsShown" = "Angezeigt";
 "settingsPanelsSideOff" = "Seite aus";
 "settingsPanelsSides" = "Seiten";
+"settingsPanelsTasks" = "Aufgaben";
 "settingsPanelsTop" = "Oben";
 "settingsPanelsWaitsForKnowledge" = "Erscheint, sobald es Wissen gibt";
 "settingsPanelsWaitsForRule" = "Erscheint, sobald eine Regel gespeichert ist";

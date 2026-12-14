@@ -2,7 +2,7 @@ import { chordLabel } from "@shared/keyboard";
 import { arrangePanels, RAIL_SLOTS, resetChangesLayout } from "@shared/panelArrangement";
 import { offForFocus } from "@shared/panelProjects";
 import type { RailSide, RailY } from "@shared/plugins/manifest";
-import { isPanelHidden } from "@shared/preferences";
+import { type DependencyArrows, isPanelHidden, type QueuedRows } from "@shared/preferences";
 import { builtinSurface } from "@shared/surfaces";
 import type React from "react";
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from "react";
@@ -29,6 +29,7 @@ import { createRemoveFlow, removablePanel, useRemoveFlow } from "../plugins/pane
 import { RemoveQuestion } from "../plugins/RemoveQuestion";
 import { railFolds } from "../plugins/railFolds";
 import { railStore, useRailLayout } from "../plugins/railStore";
+import { FIRSTMATE_SELECT_STYLE } from "./GeneralTab";
 import { RowKeptLine, RowRemoveButton } from "./PanelRowRemove";
 import { ProjectsPicker, ProjectsTag, usePickerProjects } from "./ProjectsPicker";
 import {
@@ -168,7 +169,11 @@ export function PanelsTab() {
   };
   const setSide = useShellStore((s) => s.setSide);
   const appearanceError = useShellStore((s) => s.appearanceError);
-  const sideError = (choice: "leftSide" | "rightSide") =>
+  const dependencyArrows = useShellStore((s) => s.dependencyArrows);
+  const setDependencyArrows = useShellStore((s) => s.setDependencyArrows);
+  const queuedRows = useShellStore((s) => s.queuedRows);
+  const setQueuedRows = useShellStore((s) => s.setQueuedRows);
+  const choiceError = (choice: "leftSide" | "rightSide" | "dependencyArrows" | "queuedRows") =>
     appearanceError?.choice === choice ? appearanceError.message : null;
 
   const byId = new Map(registered.map((panel) => [panel.id, panel]));
@@ -312,7 +317,7 @@ export function PanelsTab() {
         <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
           <SettingRow
             id="left-side"
-            error={sideError("leftSide")}
+            error={choiceError("leftSide")}
             title={PANELS_WORDS.side.left.title}
             description={PANELS_WORDS.side.left.description}
             control={
@@ -325,7 +330,7 @@ export function PanelsTab() {
           />
           <SettingRow
             id="right-side"
-            error={sideError("rightSide")}
+            error={choiceError("rightSide")}
             title={PANELS_WORDS.side.right.title}
             description={PANELS_WORDS.side.right.description}
             control={
@@ -334,6 +339,46 @@ export function PanelsTab() {
                 aria-label={PANELS_WORDS.side.right.title}
                 onChange={(on) => setSide("right", on)}
               />
+            }
+          />
+        </div>
+      </div>
+      <div style={{ marginBottom: SECTION_GAP }}>
+        <SectionLabel>{PANELS_WORDS.tasks.heading}</SectionLabel>
+        <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
+          <SettingRow
+            id="dependency-arrows"
+            error={choiceError("dependencyArrows")}
+            title={PANELS_WORDS.tasks.arrows.title}
+            description={PANELS_WORDS.tasks.arrows.description}
+            control={
+              <select
+                aria-label={PANELS_WORDS.tasks.arrows.title}
+                value={dependencyArrows}
+                onChange={(event) => setDependencyArrows(event.target.value as DependencyArrows)}
+                style={{ ...FIRSTMATE_SELECT_STYLE, fontFamily: "var(--font-ui)" }}
+              >
+                <option value="off">{PANELS_WORDS.tasks.arrows.off}</option>
+                <option value="left">{PANELS_WORDS.tasks.arrows.left}</option>
+                <option value="right">{PANELS_WORDS.tasks.arrows.right}</option>
+              </select>
+            }
+          />
+          <SettingRow
+            id="queued-rows"
+            error={choiceError("queuedRows")}
+            title={PANELS_WORDS.tasks.queued.title}
+            description={PANELS_WORDS.tasks.queued.description}
+            control={
+              <select
+                aria-label={PANELS_WORDS.tasks.queued.title}
+                value={queuedRows}
+                onChange={(event) => setQueuedRows(event.target.value as QueuedRows)}
+                style={{ ...FIRSTMATE_SELECT_STYLE, fontFamily: "var(--font-ui)" }}
+              >
+                <option value="one">{PANELS_WORDS.tasks.queued.one}</option>
+                <option value="two">{PANELS_WORDS.tasks.queued.two}</option>
+              </select>
             }
           />
         </div>

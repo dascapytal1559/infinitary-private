@@ -7,7 +7,7 @@ import { DEPENDENCY_VISUAL } from "../../src/shared/dependencyVisual";
 import { scratchDir } from "../helpers/scratchDirs";
 import { startDemo } from "./demo";
 import { launchApp } from "./launch";
-import { resizeWindow, slidePointer } from "./layout";
+import { resizeWindow, slidePointer, within } from "./layout";
 import {
   dockFrameElement,
   expandDock,
@@ -18,6 +18,7 @@ import {
   restOnTaskKey,
   rowSummary,
 } from "./rails";
+import { chooseTasksRows } from "./tasksRows";
 import { pressKey } from "./windowKeys";
 
 /**
@@ -267,6 +268,97 @@ test("cached Tasks positions follow dependency inspection, folding and filtering
     await pressKey(row, "Enter");
     await expectRecordBody(page);
     await expect(row).toHaveAttribute("data-now-selected", "");
+  } finally {
+    await app.close();
+  }
+});
+
+// Settings → Panels, "Tasks" (the captain's ask: arrows on the right, able to be
+// turned off or moved left, and queued rows on one line). Real task records and
+// their real wait, the panel following each saved choice while it is open.
+test("Tasks arrows and queued rows follow the Settings choices, in both text directions", async () => {
+  const userDataDir = scratchDir("infinitary-now-rows-");
+  const db = openDatabase(userDataDir);
+  try {
+    const tasks = new TaskService({ db, strict: true });
+    const blocker = seedTask(tasks, {
+      id: "plan",
+      title: "Review the project plan",
+      status: "queued",
+      startPolicy: "on-request",
+    });
+    const waiter = seedTask(tasks, {
+      id: "build",
+      title: "Build the approved project",
+      status: "queued",
+    });
+    tasks.graph.link(blocker.id, waiter.id, "blocks", "firstmate");
+  } finally {
+    db.close();
+  }
+  const app = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    const { page } = app;
+    await resizeWindow(app.app, page, { width: 1200, height: 800 });
+    await expandDock(page, "now");
+    await openGroup(page, "backlog");
+    const frame = nowFrame(page);
+    const row = frame.locator('[data-now-row="build"]');
+    const edge = frame.locator("[data-now-edge]");
+    const wait = row.locator("[data-now-queue-wait]");
+    /**
+     * Which edge of the waiting row its line starts from; "detached" when it
+     * starts anywhere else, as a path mirrored the wrong way does.
+     */
+    const side = async () => {
+      const read = await frame.locator("[data-now-groups]").evaluate((groups) => {
+        const path = groups.querySelector<SVGPathElement>("[data-now-edge]");
+        const waiting = groups.querySelector('[data-now-row="build"]');
+        const layer = path?.ownerSVGElement?.getBoundingClientRect();
+        if (!path || !waiting || !layer) return null;
+        const at = path.getPointAtLength(0);
+        const { x, y, width, height } = waiting.getBoundingClientRect();
+        return {
+          start: { x: layer.left + at.x, y: layer.top + at.y, width: 0, height: 0 },
+          row: { x, y, width, height },
+        };
+      });
+      if (!read) return null;
+      const { start, row } = read;
+      // A pixel either way of the edge, for the browser's rounding.
+      const onEdge = (x: number) => within(start, { ...row, x: x - 1, width: 2 }).length === 0;
+      if (onEdge(row.x + row.width)) return "right of the row";
+      return onEdge(row.x) ? "left of the row" : "detached";
+    };
+
+    await expect.poll(side).toBe("right of the row");
+    await expect(wait).toHaveCount(0);
+    await expect(row).toHaveAttribute("data-now-blockers", /\S/);
+    const beside = (await row.boundingBox())?.width ?? 0;
+
+    await chooseTasksRows(page, { dependencyArrows: "left", queuedRows: "two" });
+    await expect.poll(side).toBe("left of the row");
+    await expect(wait).toBeVisible();
+
+    await chooseTasksRows(page, { dependencyArrows: "off" });
+    await expect(edge).toHaveCount(0);
+    // The lane goes with the lines: the row takes its room.
+    await expect
+      .poll(async () => (await row.boundingBox())?.width ?? 0)
+      .toBe(beside + DEPENDENCY_VISUAL.gutterPx);
+
+    await page.evaluate(async () => {
+      const { appearance } = await window.infinitary.settings.getPreferences();
+      await window.infinitary.settings.setAppearance({ ...appearance, language: "ar" });
+    });
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    // The panel's page is drawn again in the new language, with Backlog folded.
+    await openGroup(page, "backlog");
+    await chooseTasksRows(page, { dependencyArrows: "right", queuedRows: "one" });
+    await expect.poll(side).toBe("left of the row");
+    await expect(wait).toHaveCount(0);
+    await chooseTasksRows(page, { dependencyArrows: "left" });
+    await expect.poll(side).toBe("right of the row");
   } finally {
     await app.close();
   }

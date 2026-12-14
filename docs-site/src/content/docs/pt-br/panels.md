@@ -8,6 +8,8 @@ source:
     "03bec221a1bf3117"
   "#turn-a-side-off":
     "4e4b4bb0e22b22d1"
+  "#tasks-arrows-and-queued-rows":
+    "7074719c5e802b06"
   "#show-a-panel-only-in-some-projects":
     "64037fac2732e70e"
   "#remove-a-panel":
@@ -79,6 +81,15 @@ Você também pode executar **Mostrar ou ocultar o lado esquerdo** ou **Mostrar 
 Enquanto um lado está desativado, os painéis dele ficam ocultos, F6 e Tab o pulam e um cartão aberto vai até essa borda da janela.
 Cada painel mantém seu lugar e seu estado, e volta quando você ativa o lado novamente.
 Um comando próprio de um painel, como **Buscar uma tarefa**, ativa o lado dele de novo.
+
+## Setas de Tarefas e linhas na fila {#tasks-arrows-and-queued-rows}
+
+O painel **Tarefas** desenha uma linha de uma tarefa em espera até a tarefa que a bloqueia.
+Abra **Configurações**, depois **Painéis**, e em **Tarefas** defina **Setas de dependência** como **Direita**, **Esquerda** ou **Desativado**.
+As linhas começam à direita das tarefas, e **Desativado** cede o espaço delas aos títulos das tarefas.
+Cada tarefa na fila ocupa uma linha.
+Defina **Linhas na fila** como **Duas linhas** para ver também, abaixo do título, o que ela está esperando.
+Você também pode pedir ao seu imediato que mude qualquer um deles.
 
 ## Mostrar um painel só em alguns projetos {#show-a-panel-only-in-some-projects}
 

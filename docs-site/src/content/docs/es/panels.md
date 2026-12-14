@@ -8,6 +8,8 @@ source:
     "03bec221a1bf3117"
   "#turn-a-side-off":
     "4e4b4bb0e22b22d1"
+  "#tasks-arrows-and-queued-rows":
+    "7074719c5e802b06"
   "#show-a-panel-only-in-some-projects":
     "64037fac2732e70e"
   "#remove-a-panel":
@@ -79,6 +81,15 @@ También puedes ejecutar **Mostrar u ocultar el lado izquierdo** o **Mostrar u o
 Mientras un lado está desactivado, sus paneles están ocultos, F6 y Tab lo saltan y una tarjeta abierta llega hasta ese borde de la ventana.
 Cada panel conserva su sitio y su estado, y vuelve cuando activas el lado otra vez.
 Un comando propio de un panel, como **Buscar una tarea**, vuelve a activar su lado.
+
+## Flechas de Tareas y filas en cola {#tasks-arrows-and-queued-rows}
+
+El panel **Tareas** dibuja una línea de una tarea en espera a la tarea que la bloquea.
+Abre **Configuración**, luego **Paneles**, y en **Tareas** pon **Flechas de dependencia** en **Derecha**, **Izquierda** o **Desactivado**.
+Las líneas empiezan a la derecha de las filas, y **Desactivado** cede su espacio a los títulos de las tareas.
+Cada tarea en cola ocupa una línea.
+Pon **Filas en cola** en **Dos líneas** para ver también, bajo el título, qué está esperando.
+También puedes pedir a tu primer oficial que cambie cualquiera de los dos.
 
 ## Mostrar un panel solo en algunos proyectos {#show-a-panel-only-in-some-projects}
 

@@ -3226,6 +3226,7 @@
     <string name="panelChangeCustomConnectionFile">The connection file</string>
     <string name="panelChangeDecisionModel">The decision model</string>
     <string name="panelChangeDecisionUseOff">Turn off one use of the decision model</string>
+    <string name="panelChangeDependencyArrows">Where the Tasks arrows go</string>
     <string name="panelChangeDeviceFixWork">Fix a computer that runs work</string>
     <string name="panelChangeDeviceKeep">Keep a computer on the list</string>
     <string name="panelChangeDeviceRename">Rename a device</string>
@@ -3261,6 +3262,7 @@
     <string name="panelChangeProjectRunsOn">Which computer runs a project\'s tasks</string>
     <string name="panelChangeProjectSettings">A project\'s settings</string>
     <string name="panelChangeProjectsFolder">The projects folder</string>
+    <string name="panelChangeQueuedRows">How many lines a queued task takes</string>
     <string name="panelChangeRefreshUsage">Refresh usage</string>
     <string name="panelChangeReleasePage">Open a version\'s release page</string>
     <string name="panelChangeRightSide">Show the right side of the window</string>
@@ -6260,6 +6262,11 @@
     <string name="settingsPanelsAppOnlyHides">The app\'s own panels can only be hidden</string>
     <string name="settingsPanelsBottom">Bottom</string>
     <string name="settingsPanelsCollapsed">Collapsed</string>
+    <string name="settingsPanelsDependencyArrows">Dependency arrows</string>
+    <string name="settingsPanelsDependencyArrowsDescription">Lines from a waiting task to the task that blocks it, at the right or left of the rows.</string>
+    <string name="settingsPanelsDependencyArrowsLeft">Left</string>
+    <string name="settingsPanelsDependencyArrowsOff">Off</string>
+    <string name="settingsPanelsDependencyArrowsRight">Right</string>
     <string name="settingsPanelsHeading">Panels</string>
     <string name="settingsPanelsHidden">Hidden</string>
     <string name="settingsPanelsIntro">Where each panel sits on your rails, in order.</string>
@@ -6282,6 +6289,10 @@
     <string name="settingsPanelsProjects">Projects</string>
     <string name="settingsPanelsProjectsLegend">Show %1$s in</string>
     <string name="settingsPanelsProjectsOf">Projects %1$s shows in</string>
+    <string name="settingsPanelsQueuedRows">Queued rows</string>
+    <string name="settingsPanelsQueuedRowsDescription">Two lines also shows what a queued task is waiting for, under its title.</string>
+    <string name="settingsPanelsQueuedRowsOne">One line</string>
+    <string name="settingsPanelsQueuedRowsTwo">Two lines</string>
     <string name="settingsPanelsReset">Reset to defaults</string>
     <string name="settingsPanelsResetConfirm">Confirm reset</string>
     <string name="settingsPanelsRightBottom">Right rail, bottom</string>
@@ -6295,6 +6306,7 @@
     <string name="settingsPanelsShown">Shown</string>
     <string name="settingsPanelsSideOff">Side off</string>
     <string name="settingsPanelsSides">Sides</string>
+    <string name="settingsPanelsTasks">Tasks</string>
     <string name="settingsPanelsTop">Top</string>
     <string name="settingsPanelsWaitsForKnowledge">Shows once there is knowledge</string>
     <string name="settingsPanelsWaitsForRule">Shows when a rule is saved</string>

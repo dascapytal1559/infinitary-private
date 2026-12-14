@@ -8,6 +8,8 @@ source:
     "03bec221a1bf3117"
   "#turn-a-side-off":
     "4e4b4bb0e22b22d1"
+  "#tasks-arrows-and-queued-rows":
+    "7074719c5e802b06"
   "#show-a-panel-only-in-some-projects":
     "64037fac2732e70e"
   "#remove-a-panel":
@@ -79,6 +81,15 @@ Vous pouvez aussi lancer **Afficher ou masquer le côté gauche** ou **Afficher 
 Tant qu’un côté est désactivé, ses panneaux sont masqués, F6 et Tab le sautent, et une carte ouverte va jusqu’à ce bord de la fenêtre.
 Chaque panneau garde sa place et son état, et revient quand vous réactivez le côté.
 Une commande propre à un panneau, comme **Rechercher une tâche**, réactive son côté.
+
+## Flèches de Tâches et tâches en attente {#tasks-arrows-and-queued-rows}
+
+Le panneau **Tâches** trace un trait d’une tâche en attente à la tâche qui la bloque.
+Ouvrez **Réglages**, puis **Panneaux**, et sous **Tâches**, réglez **Flèches de dépendance** sur **Droite**, **Gauche** ou **Désactivé**.
+Les traits commencent à droite des lignes, et **Désactivé** laisse leur place aux titres des tâches.
+Chaque tâche en attente occupe une ligne.
+Réglez **Tâches en attente** sur **Deux lignes** pour voir aussi, sous le titre, ce qu’elle attend.
+Vous pouvez aussi demander à votre second de changer l’un ou l’autre.
 
 ## Afficher un panneau seulement dans certains projets {#show-a-panel-only-in-some-projects}
 

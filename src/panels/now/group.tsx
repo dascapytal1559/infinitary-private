@@ -58,6 +58,7 @@ export function Group({
   onStart,
   onFocusStart,
   onPin,
+  oneLine = false,
 }: {
   group: ListGroup;
   /** A gathered group's name: its tag's or No tag, or its priority's word. */
@@ -108,6 +109,8 @@ export function Group({
   onFocusStart?: (start: HTMLElement, row: HTMLElement, task: PanelTaskRow) => void;
   /** Set where the panel pins tasks: every row offers its pin, and a press pins or unpins it. */
   onPin?: ((task: PanelTaskRow) => void) | undefined;
+  /** Queued rows leave out what they wait for. */
+  oneLine?: boolean;
 }) {
   const tagGroup = isTagGroup(group) ? group : undefined;
   const gathered = isGatheredGroup(group);
@@ -164,6 +167,7 @@ export function Group({
           shut={shut}
           bar={shut ? barWords(partsBarOf(board, task)) : undefined}
           onFold={onFold}
+          oneLine={oneLine}
         />
       );
       return rest ? [<RestSubline key={`rest:${rest}`} rest={rest} />, row] : [row];
@@ -190,6 +194,7 @@ export function Group({
     onStart,
     onFocusStart,
     onPin,
+    oneLine,
     tagGroup,
     gathered,
     group,

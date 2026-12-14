@@ -3,7 +3,7 @@ source:
   start:
     "fbd0ab74252b686a"
   "#the-sections":
-    "acc8f324980df860"
+    "25e6ffbe841ff078"
   "#general":
     "29a5c99d0d2bd918"
   "#appearance":
@@ -44,7 +44,7 @@ Des mots comme boîte de réception, thème ou dépenses trouvent le réglage m�
 | --- | --- | --- |
 | **Général** | L’ouverture à la connexion, les notifications, la dictée, vos panneaux, la durée de conservation des fichiers de travail d’une tâche close, le Partage et la version que vous utilisez | [Ci-dessous](#general) |
 | **Apparence** | La taille, les cartes, le thème, les polices, la langue et la musique d’ambiance | [Ci-dessous](#appearance) |
-| **Panneaux** | L’emplacement de chaque panneau sur les côtés de la fenêtre, ceux qui s’affichent, et le retrait des vôtres | [Panneaux](/fr/panels/#arrange-your-panels) |
+| **Panneaux** | L’emplacement de chaque panneau sur les côtés de la fenêtre, ceux qui s’affichent, et le retrait des vôtres, ainsi que les flèches et les tâches en attente du panneau Tâches | [Panneaux](/fr/panels/#arrange-your-panels) |
 | **Clavier** | Votre jeu de touches, et les touches de chaque commande et **Afficher la touche lorsque le champ de saisie n’a pas le focus** | [Clavier](/fr/keyboard/) |
 | **Projets** | Vos projets et, pour chacun, son soin, sa façon de fusionner et l’endroit où il s’exécute | [Projets](/fr/projects/) |
 | **Intelligence** | Vos abonnements d’IA, le modèle de votre second, les modèles qu’utilise votre équipage et une limite de dépenses | [Abonnements et allocation](/fr/subscriptions-and-quota/) |

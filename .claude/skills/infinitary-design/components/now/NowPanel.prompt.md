@@ -24,7 +24,9 @@ The key's prefix says the project, and the row's summary names both.
 Only while the task's computer cannot take work does the row end with why, in dim mono: `out of reach` or `takes no new work` in `--warn`, `connecting` in `--fg-3` with no warn mark while its connection is being made, `updating` in `--fg-3` with no warn mark while Infinitary there is updated, and `catching up` in `--fg-3` with no warn mark while it is connected and the app is still catching up with the task, its time left to the status reason the row's summary shows (`../devices/RunsOn.prompt.md`).
 Those words name no computer; their track is `auto`, as wide as they are, so a long title gives way and never cuts them, at every panel width.
 Count from the full board, not the visible-task filter.
-Only an unstarted row in the Queued section adds one quiet mono line below its title: what it waits for and since when, supplied by the home and shared with the first mate.
+Queued rows take one line, as every row does, unless Settings → Panels, "Tasks", sets Queued rows to Two lines.
+Then only an unstarted row in the Queued section adds one quiet mono line below its title: what it waits for and since when, supplied by the home and shared with the first mate.
+On one line the summary on rest still names the blockers, and the row's accessible label keeps "Blocked by" and their keys.
 Backlog keeps its compact row without that extra line, since it normally waits for an explicit go; the task's record and first-mate reads retain the wait fact.
 The Queued line wraps without ellipsis, and carries no control or new status.
 The row keeps the full project name and where it runs in its accessible label; the preview shows them, and the row has no hover title.
@@ -289,8 +291,11 @@ One task is lit at a time, the last rest winning.
 
 ## Blocked by (FI3-1680)
 
-Recorded blockers also draw as quiet lines in a 36px gutter to the left of the rows, in addition to the rows' own padding.
-The gutter appears only while a line is drawn.
+Recorded blockers also draw as quiet lines in a 36px gutter after the rows, in addition to the rows' own padding.
+Settings → Panels, "Tasks", sets Dependency arrows to Right (the default), Left or Off.
+Left puts the gutter before the rows with the paths mirrored, and Off draws no line and keeps no gutter.
+Right and Left are the sides in a left-to-right language; a right-to-left one mirrors both.
+The gutter sits inside the panel's own inset and appears only while a line is drawn.
 Each line runs from the waiting row to its blocker, and the arrowhead sits at the blocker: that task finishes first.
 Lines use `--fg-3` at low opacity.
 The row the pointer or the keyboard rests on lights its lines in `--accent`.

@@ -3,7 +3,7 @@ source:
   start:
     "fbd0ab74252b686a"
   "#the-sections":
-    "acc8f324980df860"
+    "25e6ffbe841ff078"
   "#general":
     "29a5c99d0d2bd918"
   "#appearance":
@@ -44,7 +44,7 @@ Palavras como caixa de entrada, tema ou gastos encontram o ajuste mesmo quando o
 | --- | --- | --- |
 | **Geral** | Abrir ao fazer login, avisos, ditado, seus painéis, por quanto tempo os arquivos de trabalho de uma tarefa fechada ficam, Compartilhamento e a versão que você usa | [Abaixo](#general) |
 | **Aparência** | Tamanho, cartões, tema, fontes, idioma e música ambiente | [Abaixo](#appearance) |
-| **Painéis** | Onde cada painel fica nas laterais da janela, quais aparecem, e remover os seus | [Painéis](/pt-br/panels/#arrange-your-panels) |
+| **Painéis** | Onde cada painel fica nas laterais da janela, quais aparecem, e remover os seus, e as setas e linhas na fila do painel Tarefas | [Painéis](/pt-br/panels/#arrange-your-panels) |
 | **Teclado** | Seu conjunto de teclas e as teclas de cada comando e **Mostrar a dica de tecla quando o campo de entrada estiver sem foco** | [Teclado](/pt-br/keyboard/) |
 | **Projetos** | Seus projetos e, para cada um, o cuidado, como ele mescla e onde ele roda | [Projetos](/pt-br/projects/) |
 | **Inteligência** | Suas assinaturas de IA, o modelo do seu imediato, os modelos que sua tripulação usa e um limite de gastos | [Assinaturas e franquia](/pt-br/subscriptions-and-quota/) |

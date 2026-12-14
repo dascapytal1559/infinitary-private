@@ -2887,6 +2887,7 @@ panelChangeCrewWorkTitles
 panelChangeCustomConnectionFile		
 panelChangeDecisionModel		
 panelChangeDecisionUseOff		
+panelChangeDependencyArrows		
 panelChangeDeviceFixWork		
 panelChangeDeviceKeep		
 panelChangeDeviceRename		
@@ -2922,6 +2923,7 @@ panelChangeProjectName
 panelChangeProjectRunsOn		
 panelChangeProjectSettings		
 panelChangeProjectsFolder		
+panelChangeQueuedRows		
 panelChangeRefreshUsage		
 panelChangeReleasePage		
 panelChangeRightSide		
@@ -5633,6 +5635,11 @@ settingsOutsideDataGoogleContent
 settingsPanelsAppOnlyHides		
 settingsPanelsBottom		
 settingsPanelsCollapsed		
+settingsPanelsDependencyArrows		
+settingsPanelsDependencyArrowsDescription		
+settingsPanelsDependencyArrowsLeft		
+settingsPanelsDependencyArrowsOff		
+settingsPanelsDependencyArrowsRight		
 settingsPanelsHeading		
 settingsPanelsHidden		
 settingsPanelsIntro		
@@ -5655,6 +5662,10 @@ settingsPanelsOffInFilter
 settingsPanelsProjects		
 settingsPanelsProjectsLegend	title	
 settingsPanelsProjectsOf	title	
+settingsPanelsQueuedRows		
+settingsPanelsQueuedRowsDescription		
+settingsPanelsQueuedRowsOne		
+settingsPanelsQueuedRowsTwo		
 settingsPanelsReset		
 settingsPanelsResetConfirm		
 settingsPanelsRightBottom		
@@ -5668,6 +5679,7 @@ settingsPanelsShow	title
 settingsPanelsShown		
 settingsPanelsSideOff		
 settingsPanelsSides		
+settingsPanelsTasks		
 settingsPanelsTop		
 settingsPanelsWaitsForKnowledge		
 settingsPanelsWaitsForRule		

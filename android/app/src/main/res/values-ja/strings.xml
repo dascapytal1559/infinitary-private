@@ -3114,6 +3114,7 @@
     <string name="panelChangeCustomConnectionFile">接続ファイル</string>
     <string name="panelChangeDecisionModel">判断モデル</string>
     <string name="panelChangeDecisionUseOff">判断モデルの用途を一つオフにする</string>
+    <string name="panelChangeDependencyArrows">タスクの矢印の位置</string>
     <string name="panelChangeDeviceFixWork">作業を実行するコンピュータを直す</string>
     <string name="panelChangeDeviceKeep">コンピュータを一覧に残す</string>
     <string name="panelChangeDeviceRename">デバイスの名前を変更</string>
@@ -3149,6 +3150,7 @@
     <string name="panelChangeProjectRunsOn">プロジェクトのタスクを実行するコンピュータ</string>
     <string name="panelChangeProjectSettings">プロジェクトの設定</string>
     <string name="panelChangeProjectsFolder">プロジェクトフォルダ</string>
+    <string name="panelChangeQueuedRows">待機中のタスクの行数</string>
     <string name="panelChangeRefreshUsage">使用量を更新</string>
     <string name="panelChangeReleasePage">バージョンのリリースページを開く</string>
     <string name="panelChangeRightSide">ウィンドウの右側を表示</string>
@@ -6052,6 +6054,11 @@
     <string name="settingsPanelsAppOnlyHides">アプリ自身のパネルは非表示にしかできません</string>
     <string name="settingsPanelsBottom">下</string>
     <string name="settingsPanelsCollapsed">折りたたみ</string>
+    <string name="settingsPanelsDependencyArrows">依存関係の矢印</string>
+    <string name="settingsPanelsDependencyArrowsDescription">待っているタスクから、ブロックしているタスクへの線です。行の右か左に表示します。</string>
+    <string name="settingsPanelsDependencyArrowsLeft">左</string>
+    <string name="settingsPanelsDependencyArrowsOff">オフ</string>
+    <string name="settingsPanelsDependencyArrowsRight">右</string>
     <string name="settingsPanelsHeading">パネル</string>
     <string name="settingsPanelsHidden">非表示</string>
     <string name="settingsPanelsIntro">各パネルがパネル列のどこにあるかを、順番に示します。</string>
@@ -6074,6 +6081,10 @@
     <string name="settingsPanelsProjects">プロジェクト</string>
     <string name="settingsPanelsProjectsLegend">%1$s を表示するプロジェクト</string>
     <string name="settingsPanelsProjectsOf">%1$s を表示するプロジェクト</string>
+    <string name="settingsPanelsQueuedRows">待機中の行</string>
+    <string name="settingsPanelsQueuedRowsDescription">2行にすると、待機中のタスクが何を待っているかもタイトルの下に表示します。</string>
+    <string name="settingsPanelsQueuedRowsOne">1行</string>
+    <string name="settingsPanelsQueuedRowsTwo">2行</string>
     <string name="settingsPanelsReset">初期設定に戻す</string>
     <string name="settingsPanelsResetConfirm">リセットを確定</string>
     <string name="settingsPanelsRightBottom">右のパネル列、下</string>
@@ -6087,6 +6098,7 @@
     <string name="settingsPanelsShown">表示</string>
     <string name="settingsPanelsSideOff">この側はオフ</string>
     <string name="settingsPanelsSides">左右の表示</string>
+    <string name="settingsPanelsTasks">タスク</string>
     <string name="settingsPanelsTop">上</string>
     <string name="settingsPanelsWaitsForKnowledge">ナレッジができると表示されます</string>
     <string name="settingsPanelsWaitsForRule">ルールが保存されると表示されます</string>

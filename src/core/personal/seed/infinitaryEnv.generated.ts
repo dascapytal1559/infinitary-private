@@ -1020,6 +1020,8 @@ declare module "@infinitary/contracts" {
     "window-size": { size: number };
     "crew-model-names": { visible: boolean };
     "crew-work-titles": { visible: boolean };
+    "dependency-arrows": { side: "off" | "left" | "right" };
+    "queued-rows": { lines: "one" | "two" };
     /** Whether the ambient music is on, paused by the captain, its style and its volume in percent. */
     "ambient-music": { on: boolean; paused: boolean; style: string; volume: number };
     notifications: { enabled: boolean };
@@ -1525,6 +1527,7 @@ declare module "@infinitary/contracts" {
     | "custom-connection-file"
     | "decision-model"
     | "decision-use-off"
+    | "dependency-arrows"
     | "device-fix-work"
     | "device-keep"
     | "device-rename"
@@ -1555,6 +1558,7 @@ declare module "@infinitary/contracts" {
     | "project-settings"
     | "projects-folder"
     | "refresh-usage"
+    | "queued-rows"
     | "release-page"
     | "right-side"
     | "runbook"

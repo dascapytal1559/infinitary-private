@@ -3114,6 +3114,7 @@
     <string name="panelChangeCustomConnectionFile">连接文件</string>
     <string name="panelChangeDecisionModel">决策模型</string>
     <string name="panelChangeDecisionUseOff">关闭决策模型的一项用途</string>
+    <string name="panelChangeDependencyArrows">任务箭头的位置</string>
     <string name="panelChangeDeviceFixWork">修复运行工作的电脑</string>
     <string name="panelChangeDeviceKeep">将电脑保留在列表中</string>
     <string name="panelChangeDeviceRename">重命名设备</string>
@@ -3149,6 +3150,7 @@
     <string name="panelChangeProjectRunsOn">运行项目任务的电脑</string>
     <string name="panelChangeProjectSettings">项目的设置</string>
     <string name="panelChangeProjectsFolder">项目文件夹</string>
+    <string name="panelChangeQueuedRows">排队任务占几行</string>
     <string name="panelChangeRefreshUsage">刷新用量</string>
     <string name="panelChangeReleasePage">打开版本的发布页面</string>
     <string name="panelChangeRightSide">显示窗口右侧</string>
@@ -6052,6 +6054,11 @@
     <string name="settingsPanelsAppOnlyHides">应用自带的面板只能隐藏</string>
     <string name="settingsPanelsBottom">底部</string>
     <string name="settingsPanelsCollapsed">已折叠</string>
+    <string name="settingsPanelsDependencyArrows">依赖箭头</string>
+    <string name="settingsPanelsDependencyArrowsDescription">从等待中的任务连到阻挡它的任务的线，显示在行的右侧或左侧。</string>
+    <string name="settingsPanelsDependencyArrowsLeft">左侧</string>
+    <string name="settingsPanelsDependencyArrowsOff">关</string>
+    <string name="settingsPanelsDependencyArrowsRight">右侧</string>
     <string name="settingsPanelsHeading">面板</string>
     <string name="settingsPanelsHidden">已隐藏</string>
     <string name="settingsPanelsIntro">每个面板在侧栏上的位置，按顺序排列。</string>
@@ -6074,6 +6081,10 @@
     <string name="settingsPanelsProjects">项目</string>
     <string name="settingsPanelsProjectsLegend">在以下项目显示 %1$s</string>
     <string name="settingsPanelsProjectsOf">显示 %1$s 的项目</string>
+    <string name="settingsPanelsQueuedRows">排队行</string>
+    <string name="settingsPanelsQueuedRowsDescription">两行会在标题下方同时显示排队任务在等什么。</string>
+    <string name="settingsPanelsQueuedRowsOne">一行</string>
+    <string name="settingsPanelsQueuedRowsTwo">两行</string>
     <string name="settingsPanelsReset">恢复默认</string>
     <string name="settingsPanelsResetConfirm">确认重置</string>
     <string name="settingsPanelsRightBottom">右侧栏，底部</string>
@@ -6087,6 +6098,7 @@
     <string name="settingsPanelsShown">已显示</string>
     <string name="settingsPanelsSideOff">此侧已关闭</string>
     <string name="settingsPanelsSides">两侧</string>
+    <string name="settingsPanelsTasks">任务</string>
     <string name="settingsPanelsTop">顶部</string>
     <string name="settingsPanelsWaitsForKnowledge">有知识后显示</string>
     <string name="settingsPanelsWaitsForRule">保存规则后显示</string>

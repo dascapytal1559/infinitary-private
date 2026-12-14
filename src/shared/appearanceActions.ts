@@ -14,7 +14,9 @@ import {
   crewGroupingValue,
   crewModelNamesValue,
   crewWorkTitlesValue,
+  dependencyArrowsValue,
   leftSideValue,
+  queuedRowsValue,
   rightSideValue,
   sideBySideValue,
   sizeValue,
@@ -125,6 +127,34 @@ export const appearanceLines = {
     readValue: rightSideValue,
     // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
     done: (v) => `right side ${v.on ? "on" : "off"}`,
+  },
+  "dependency-arrows": {
+    fields: ["dependencyArrows"],
+    area: "appearance",
+    tier: "asked",
+    change: "inf:settings:appearance:set",
+    current: "inf:settings:appearance:get",
+    value: z.strictObject({ side: z.enum(["off", "left", "right"]) }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "Where the Tasks panel draws its blocked-by arrows, when asked: right (the default) or left of the rows, or off.",
+    toRequest: (v, current) => [{ ...(current as Appearance), dependencyArrows: v.side }],
+    readValue: dependencyArrowsValue,
+    // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
+    done: (v) => `dependency arrows ${v.side}`,
+  },
+  "queued-rows": {
+    fields: ["queuedRows"],
+    area: "appearance",
+    tier: "asked",
+    change: "inf:settings:appearance:set",
+    current: "inf:settings:appearance:get",
+    value: z.strictObject({ lines: z.enum(["one", "two"]) }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "How many lines a queued task's row takes in the Tasks panel, when asked: one (the default), or two, which adds what the task is waiting for under its title.",
+    toRequest: (v, current) => [{ ...(current as Appearance), queuedRows: v.lines }],
+    readValue: queuedRowsValue,
+    // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
+    done: (v) => `queued rows on ${v.lines === "one" ? "one line" : "two lines"}`,
   },
   "crew-grouping": {
     fields: ["crewGrouping"],

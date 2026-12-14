@@ -58,6 +58,10 @@ export const crewGroupingValue = (c: unknown) => ({
 export const sideBySideValue = (c: unknown) => ({ on: look(c).sideBySideViews ?? true });
 export const leftSideValue = (c: unknown) => ({ on: look(c).leftSide ?? true });
 export const rightSideValue = (c: unknown) => ({ on: look(c).rightSide ?? true });
+export const dependencyArrowsValue = (c: unknown) => ({
+  side: look(c).dependencyArrows ?? ("right" as const),
+});
+export const queuedRowsValue = (c: unknown) => ({ lines: look(c).queuedRows ?? ("one" as const) });
 export const ambientMusicValue = (c: unknown) => ({
   on: look(c).ambientMusic ?? false,
   volume: look(c).ambientVolume ?? DEFAULT_AMBIENT_VOLUME,

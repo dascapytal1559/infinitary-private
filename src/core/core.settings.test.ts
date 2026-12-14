@@ -171,6 +171,8 @@ describe("the core, driven with no Electron in the process", () => {
         size: 110,
         showCrewModelNames: false,
         showCrewWorkTitles: false,
+        dependencyArrows: "left",
+        queuedRows: "two",
       },
     ]);
     await core.dispatch("inf:settings:notifications:set", [false]);
@@ -185,6 +187,8 @@ describe("the core, driven with no Electron in the process", () => {
       "window-size": { size: 110 },
       "crew-model-names": { visible: false },
       "crew-work-titles": { visible: false },
+      "dependency-arrows": { side: "left" },
+      "queued-rows": { lines: "two" },
       "ambient-music": { on: true, paused: false, style: "quiet-cove", volume: 25 },
       notifications: { enabled: false },
       "cost-limit": { limit: { usd: 75 } },
@@ -583,6 +587,19 @@ describe("the core, driven with no Electron in the process", () => {
       const look = await core.dispatch("inf:settings:appearance:get", []);
       expect([look.showCrewWorkTitles ?? true, look.showCrewModelNames]).toEqual([titles, names]);
     }
+    // The Tasks arrows and queued rows plan: the first mate reaches both settings.
+    await change.run({
+      action: "dependency-arrows",
+      value: { side: "off" },
+      evidence: "turn the arrows off",
+    });
+    await change.run({
+      action: "queued-rows",
+      value: { lines: "one" },
+      evidence: "queued rows on one line",
+    });
+    const tasksRows = await core.dispatch("inf:settings:appearance:get", []);
+    expect([tasksRows.dependencyArrows, tasksRows.queuedRows]).toEqual(["off", undefined]);
     // The approved font plan (INF-3982): a person can ask the first mate for a font.
     const fontLines: string[] = [];
     const detachFonts = core.events.subscribe((channel, payload) => {

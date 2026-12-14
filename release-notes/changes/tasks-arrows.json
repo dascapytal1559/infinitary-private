@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "id": "tasks-arrows-and-queued-rows",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Choose where the Tasks arrows go, and keep queued rows to one line",
+      "body": "The lines from a waiting task to the task that blocks it now run at the right of the Tasks panel's rows. Settings, Panels has a Tasks group where Dependency arrows puts them left again or turns them off, and Queued rows chooses one line or two. Queued rows now take one line; Two lines brings back what each is waiting for under its title. Your first mate can change both.",
+      "noPicture": "The change is small inside one panel; a release review takes the panel if it becomes a highlight.",
+      "docsSite": [
+        "panels",
+        "settings"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

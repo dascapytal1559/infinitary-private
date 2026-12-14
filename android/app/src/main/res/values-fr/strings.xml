@@ -3338,6 +3338,7 @@
     <string name="panelChangeCustomConnectionFile">Le fichier de connexions</string>
     <string name="panelChangeDecisionModel">Le modèle de décision</string>
     <string name="panelChangeDecisionUseOff">Désactiver un usage du modèle de décision</string>
+    <string name="panelChangeDependencyArrows">Emplacement des flèches de Tâches</string>
     <string name="panelChangeDeviceFixWork">Réparer un ordinateur qui exécute du travail</string>
     <string name="panelChangeDeviceKeep">Garder un ordinateur dans la liste</string>
     <string name="panelChangeDeviceRename">Renommer un appareil</string>
@@ -3373,6 +3374,7 @@
     <string name="panelChangeProjectRunsOn">L’ordinateur qui exécute les tâches d’un projet</string>
     <string name="panelChangeProjectSettings">Les réglages d’un projet</string>
     <string name="panelChangeProjectsFolder">Le dossier des projets</string>
+    <string name="panelChangeQueuedRows">Nombre de lignes d’une tâche en attente</string>
     <string name="panelChangeRefreshUsage">Actualiser l’utilisation</string>
     <string name="panelChangeReleasePage">Ouvrir la page d’une version</string>
     <string name="panelChangeRightSide">Afficher le côté droit de la fenêtre</string>
@@ -6468,6 +6470,11 @@
     <string name="settingsPanelsAppOnlyHides">Les panneaux de l’app ne peuvent qu’être masqués</string>
     <string name="settingsPanelsBottom">Bas</string>
     <string name="settingsPanelsCollapsed">Replié</string>
+    <string name="settingsPanelsDependencyArrows">Flèches de dépendance</string>
+    <string name="settingsPanelsDependencyArrowsDescription">Des traits relient une tâche en attente à la tâche qui la bloque, à droite ou à gauche des lignes.</string>
+    <string name="settingsPanelsDependencyArrowsLeft">Gauche</string>
+    <string name="settingsPanelsDependencyArrowsOff">Désactivé</string>
+    <string name="settingsPanelsDependencyArrowsRight">Droite</string>
     <string name="settingsPanelsHeading">Panneaux</string>
     <string name="settingsPanelsHidden">Masqué</string>
     <string name="settingsPanelsIntro">L’emplacement de chaque panneau dans vos colonnes, dans l’ordre.</string>
@@ -6490,6 +6497,10 @@
     <string name="settingsPanelsProjects">Projets</string>
     <string name="settingsPanelsProjectsLegend">Afficher %1$s dans</string>
     <string name="settingsPanelsProjectsOf">Projets où %1$s s’affiche</string>
+    <string name="settingsPanelsQueuedRows">Tâches en attente</string>
+    <string name="settingsPanelsQueuedRowsDescription">Deux lignes montre aussi, sous le titre, ce qu’attend une tâche en attente.</string>
+    <string name="settingsPanelsQueuedRowsOne">Une ligne</string>
+    <string name="settingsPanelsQueuedRowsTwo">Deux lignes</string>
     <string name="settingsPanelsReset">Rétablir les valeurs par défaut</string>
     <string name="settingsPanelsResetConfirm">Confirmer la réinitialisation</string>
     <string name="settingsPanelsRightBottom">Colonne de droite, bas</string>
@@ -6503,6 +6514,7 @@
     <string name="settingsPanelsShown">Affiché</string>
     <string name="settingsPanelsSideOff">Côté désactivé</string>
     <string name="settingsPanelsSides">Côtés</string>
+    <string name="settingsPanelsTasks">Tâches</string>
     <string name="settingsPanelsTop">Haut</string>
     <string name="settingsPanelsWaitsForKnowledge">S’affiche dès qu’il y a des connaissances</string>
     <string name="settingsPanelsWaitsForRule">S’affiche quand une règle est enregistrée</string>

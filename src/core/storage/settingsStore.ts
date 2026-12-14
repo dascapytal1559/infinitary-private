@@ -604,6 +604,7 @@ export class SettingsStore {
       ...(this.get("left-side") === false ? { leftSide: false } : {}),
       ...(this.get("right-side") === false ? { rightSide: false } : {}),
       ...(this.get("crew-work-titles") === false ? { showCrewWorkTitles: false } : {}),
+      ...this.tasksRows(),
       ...(ambient.success
         ? { ambientMusic: ambient.data.on, ambientVolume: ambient.data.volume }
         : {}),
@@ -637,7 +638,9 @@ export class SettingsStore {
    * project is `crew-grouping`, kept only while chosen, as the list view is
    * `card-view`, and side-by-side views are `side-by-side-views`, kept only
    * while off, as each side switched off is `left-side` or `right-side` and
-   * the crew's short work titles are `crew-work-titles`. A look saved paused, by this
+   * the crew's short work titles are `crew-work-titles`, and the Tasks arrows
+   * and queued rows are `dependency-arrows` and `queued-rows`, kept only for a
+   * choice other than the default. A look saved paused, by this
    * build's read of the old `ambient-paused` row or by an older view, is
    * saved off and the row removed (`foldAmbientPause`). The person's own
    * styles and color themes are never saved here: they are the one list every
@@ -651,6 +654,14 @@ export class SettingsStore {
    * and the `appearance` row keeps 100, which an older build reads; any
    * other size removes that row.
    */
+  private tasksRows(): Pick<Appearance, "dependencyArrows" | "queuedRows"> {
+    const arrows = this.get("dependency-arrows");
+    return {
+      ...(arrows === "off" || arrows === "left" ? { dependencyArrows: arrows } : {}),
+      ...(this.get("queued-rows") === "two" ? { queuedRows: "two" as const } : {}),
+    };
+  }
+
   setAppearance(appearance: Appearance): void {
     const {
       language: _saved,
@@ -677,6 +688,8 @@ export class SettingsStore {
       leftSide,
       rightSide,
       showCrewWorkTitles,
+      dependencyArrows,
+      queuedRows,
       usageWrapped,
       usageWrappedOpened,
       size: chosenSize,
@@ -711,6 +724,11 @@ export class SettingsStore {
     else this.remove("right-side");
     if (showCrewWorkTitles === false) this.set("crew-work-titles", false);
     else this.remove("crew-work-titles");
+    if (dependencyArrows === "off" || dependencyArrows === "left")
+      this.set("dependency-arrows", dependencyArrows);
+    else this.remove("dependency-arrows");
+    if (queuedRows === "two") this.set("queued-rows", queuedRows);
+    else this.remove("queued-rows");
     if (colorTheme === undefined) this.remove("color-theme");
     else this.set("color-theme", { theme: colorTheme, base: look.theme });
     if (language === undefined) this.remove("language");

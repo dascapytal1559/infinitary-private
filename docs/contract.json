@@ -94444,6 +94444,21 @@
           "rightSide": {
             "type": "boolean"
           },
+          "dependencyArrows": {
+            "type": "string",
+            "enum": [
+              "off",
+              "left",
+              "right"
+            ]
+          },
+          "queuedRows": {
+            "type": "string",
+            "enum": [
+              "one",
+              "two"
+            ]
+          },
           "ambientMusic": {
             "type": "boolean"
           },
@@ -107303,6 +107318,21 @@
               "rightSide": {
                 "type": "boolean"
               },
+              "dependencyArrows": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "left",
+                  "right"
+                ]
+              },
+              "queuedRows": {
+                "type": "string",
+                "enum": [
+                  "one",
+                  "two"
+                ]
+              },
               "ambientMusic": {
                 "type": "boolean"
               },
@@ -109300,6 +109330,21 @@
           "rightSide": {
             "type": "boolean"
           },
+          "dependencyArrows": {
+            "type": "string",
+            "enum": [
+              "off",
+              "left",
+              "right"
+            ]
+          },
+          "queuedRows": {
+            "type": "string",
+            "enum": [
+              "one",
+              "two"
+            ]
+          },
           "ambientMusic": {
             "type": "boolean"
           },
@@ -111181,7 +111226,7 @@
         "prefixItems": [
           {
             "minItems": 1,
-            "maxItems": 12,
+            "maxItems": 14,
             "type": "array",
             "items": {
               "type": "string",
@@ -111192,6 +111237,8 @@
                 "window-size",
                 "crew-model-names",
                 "crew-work-titles",
+                "dependency-arrows",
+                "queued-rows",
                 "ambient-music",
                 "notifications",
                 "cost-limit",
@@ -111948,6 +111995,21 @@
               },
               "rightSide": {
                 "type": "boolean"
+              },
+              "dependencyArrows": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "left",
+                  "right"
+                ]
+              },
+              "queuedRows": {
+                "type": "string",
+                "enum": [
+                  "one",
+                  "two"
+                ]
               },
               "ambientMusic": {
                 "type": "boolean"
@@ -132390,6 +132452,8 @@
                       "side-by-side-views",
                       "left-side",
                       "right-side",
+                      "dependency-arrows",
+                      "queued-rows",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -133080,6 +133144,8 @@
                       "side-by-side-views",
                       "left-side",
                       "right-side",
+                      "dependency-arrows",
+                      "queued-rows",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -134010,6 +134076,8 @@
                       "side-by-side-views",
                       "left-side",
                       "right-side",
+                      "dependency-arrows",
+                      "queued-rows",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -166216,6 +166284,8 @@
                       "side-by-side-views",
                       "left-side",
                       "right-side",
+                      "dependency-arrows",
+                      "queued-rows",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -166906,6 +166976,8 @@
                       "side-by-side-views",
                       "left-side",
                       "right-side",
+                      "dependency-arrows",
+                      "queued-rows",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -167696,6 +167768,8 @@
                       "side-by-side-views",
                       "left-side",
                       "right-side",
+                      "dependency-arrows",
+                      "queued-rows",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -168076,6 +168150,21 @@
               },
               "rightSide": {
                 "type": "boolean"
+              },
+              "dependencyArrows": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "left",
+                  "right"
+                ]
+              },
+              "queuedRows": {
+                "type": "string",
+                "enum": [
+                  "one",
+                  "two"
+                ]
               },
               "ambientMusic": {
                 "type": "boolean"

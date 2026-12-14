@@ -1,4 +1,10 @@
-import type { PanelAskVia, PanelProps, PanelTaskBoard, PanelTaskRow } from "@infinitary/contracts";
+import type {
+  PanelAskVia,
+  PanelProps,
+  PanelSettingValues,
+  PanelTaskBoard,
+  PanelTaskRow,
+} from "@infinitary/contracts";
 import {
   DEPENDENCY_VISUAL,
   focusWithRing,
@@ -190,6 +196,21 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
   // The row the pointer or the keyboard rests on. Edges light up; the stage does not slow.
   const [restedId, setRestedId] = useState<string | null>(null);
   const [placed, setPlaced] = useState<ReadonlyMap<string, number>>(() => new Map());
+  // Settings → Panels, "Tasks": the values a fresh install has until the app's answer.
+  const [arrows, setArrows] = useState<PanelSettingValues["dependency-arrows"]["side"]>("right");
+  const [queuedLines, setQueuedLines] = useState<PanelSettingValues["queued-rows"]["lines"]>("one");
+  useEffect(
+    () =>
+      reads.subscribe(
+        "settings.current",
+        { names: ["dependency-arrows", "queued-rows"] },
+        (settings) => {
+          setArrows(settings["dependency-arrows"].side);
+          setQueuedLines(settings["queued-rows"].lines);
+        },
+      ),
+    [reads],
+  );
   // The row the pointer or the keyboard rests on, where it was when the app
   // was told, and whether the keyboard's focus put it there.
   const peeked = useRef<{
@@ -505,6 +526,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
   const edgeEnds = useMemo(() => {
     const idByKey = new Map(listed.map((task) => [task.key, task.id]));
     const ends = new Set<string>();
+    if (arrows === "off") return ends;
     for (const task of listed) {
       for (const key of task.blockedBy) {
         const blocker = idByKey.get(key);
@@ -514,7 +536,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
       }
     }
     return ends;
-  }, [listed]);
+  }, [listed, arrows]);
 
   // Position and inspection have different lifetimes. Only a changed list
   // or its layout measures rows; hovering reuses those positions, including
@@ -555,6 +577,10 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
     };
   }, [edgeEnds, expanded, folded]);
   const inspectedId = restedId ?? view.litTaskId;
+  // The lane sits at the rows' start or end, which the page's direction turns
+  // into a side; a lane on the physical right draws its paths mirrored.
+  const laneAtEnd = arrows === "right";
+  const mirrored = laneAtEnd !== (document.documentElement.dir === "rtl");
   const edges = useMemo(
     () =>
       listEdges(listed, placed, inspectedId).flatMap((edge) => {
@@ -1084,7 +1110,14 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
           data-now-edges={edges.length > 0 ? "" : undefined}
           ref={groupsRef}
           onKeyDown={onListKey}
-          style={edges.length > 0 ? { paddingInlineStart: DEPENDENCY_VISUAL.gutterPx } : undefined}
+          style={
+            edges.length > 0
+              ? {
+                  [laneAtEnd ? "paddingInlineEnd" : "paddingInlineStart"]:
+                    DEPENDENCY_VISUAL.gutterPx,
+                }
+              : undefined
+          }
         >
           {edges.length > 0 && (
             <svg
@@ -1092,7 +1125,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
               aria-hidden="true"
               style={{
                 position: "absolute",
-                left: 0,
+                [laneAtEnd ? "insetInlineEnd" : "insetInlineStart"]: 0,
                 top: 0,
                 width: DEPENDENCY_VISUAL.gutterPx,
                 height: "100%",
@@ -1110,7 +1143,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
                     data-now-edge-from={edge.fromId}
                     data-now-edge-to={edge.toId}
                     data-now-edge-lit={lit ? "" : undefined}
-                    d={edgePath(edge.fromY, edge.toY, edge.lane)}
+                    d={edgePath(edge.fromY, edge.toY, edge.lane, mirrored)}
                     fill="none"
                     stroke={lit ? "var(--accent)" : "var(--fg-3)"}
                     strokeWidth={lit ? 1.4 : 1}
@@ -1137,6 +1170,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
                   fold={statusGroup ? folded.get(statusGroup) : undefined}
                   collapsed={typed || gatheredGroup ? NONE : collapsed}
                   onFold={gatheredGroup ? undefined : setFolded}
+                  oneLine={queuedLines === "one"}
                   bar={
                     gatheredGroup && !isOpen
                       ? barWords(gatheredGroupBarOf(gatheredGroup))
@@ -1180,19 +1214,21 @@ function boxKey(row: HTMLElement): string {
 }
 
 /** A quiet path in the reserved gutter, arrow at the blocker. */
-function edgePath(fromY: number, toY: number, lane: number): string {
+function edgePath(fromY: number, toY: number, lane: number, mirrored: boolean): string {
+  // Distances are from the gutter's outer edge; the rows start at its full width.
+  const at = (x: number) => (mirrored ? DEPENDENCY_VISUAL.gutterPx - x : x);
   const x = 8 + lane * 10;
   const dir = toY >= fromY ? 1 : -1;
   const turn = 5;
   return [
-    `M ${DEPENDENCY_VISUAL.gutterPx} ${fromY}`,
-    `H ${x + turn}`,
-    `Q ${x} ${fromY} ${x} ${fromY + dir * turn}`,
+    `M ${at(DEPENDENCY_VISUAL.gutterPx)} ${fromY}`,
+    `H ${at(x + turn)}`,
+    `Q ${at(x)} ${fromY} ${at(x)} ${fromY + dir * turn}`,
     `V ${toY - dir * turn}`,
-    `Q ${x} ${toY} ${x + turn} ${toY}`,
-    `H ${DEPENDENCY_VISUAL.gutterPx - 4}`,
-    `M ${DEPENDENCY_VISUAL.gutterPx - 8} ${toY - 3}`,
-    `L ${DEPENDENCY_VISUAL.gutterPx - 3} ${toY}`,
-    `L ${DEPENDENCY_VISUAL.gutterPx - 8} ${toY + 3}`,
+    `Q ${at(x)} ${toY} ${at(x + turn)} ${toY}`,
+    `H ${at(DEPENDENCY_VISUAL.gutterPx - 4)}`,
+    `M ${at(DEPENDENCY_VISUAL.gutterPx - 8)} ${toY - 3}`,
+    `L ${at(DEPENDENCY_VISUAL.gutterPx - 3)} ${toY}`,
+    `L ${at(DEPENDENCY_VISUAL.gutterPx - 8)} ${toY + 3}`,
   ].join(" ");
 }

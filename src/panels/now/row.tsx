@@ -66,6 +66,7 @@ export const Row = memo(function Row({
   shut = false,
   bar,
   onFold,
+  oneLine = false,
 }: {
   /** The actual rendered section, including open rows nested in Working. */
   group: PanelGroup;
@@ -105,6 +106,8 @@ export const Row = memo(function Row({
   /** A collapsed row's bar: each part's state and id, `state:id`, parted by spaces (`barWords`). */
   bar?: string | undefined;
   onFold?: ((ids: readonly string[], on: boolean) => void) | undefined;
+  /** A queued row leaves out what it waits for (Settings → Panels, "Queued rows"). */
+  oneLine?: boolean;
 }) {
   painted.rows += 1;
   const segments = bar ? barSegments(bar) : [];
@@ -173,9 +176,10 @@ export const Row = memo(function Row({
           </span>
         )}
       </span>
-      {(group === "queued" || home === "queued") && task.queueWait && task.status === "open" && (
-        <span data-now-queue-wait="">{task.queueWait.line}</span>
-      )}
+      {!oneLine &&
+        (group === "queued" || home === "queued") &&
+        task.queueWait &&
+        task.status === "open" && <span data-now-queue-wait="">{task.queueWait.line}</span>}
       {bar && <PartsBar segments={segments} restedPart={barRest.restedPart} />}
       {trailing.outOfReach && (
         // The row names neither its project nor its computer; it says only

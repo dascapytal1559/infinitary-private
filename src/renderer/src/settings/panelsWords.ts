@@ -32,6 +32,43 @@ export const PANELS_WORDS = {
       },
     },
   },
+  /** The Tasks panel's own choices. */
+  tasks: {
+    get heading() {
+      return m.settingsPanelsTasks();
+    },
+    arrows: {
+      get title() {
+        return m.settingsPanelsDependencyArrows();
+      },
+      get description() {
+        return m.settingsPanelsDependencyArrowsDescription();
+      },
+      get off() {
+        return m.settingsPanelsDependencyArrowsOff();
+      },
+      get left() {
+        return m.settingsPanelsDependencyArrowsLeft();
+      },
+      get right() {
+        return m.settingsPanelsDependencyArrowsRight();
+      },
+    },
+    queued: {
+      get title() {
+        return m.settingsPanelsQueuedRows();
+      },
+      get description() {
+        return m.settingsPanelsQueuedRowsDescription();
+      },
+      get one() {
+        return m.settingsPanelsQueuedRowsOne();
+      },
+      get two() {
+        return m.settingsPanelsQueuedRowsTwo();
+      },
+    },
+  },
   get heading() {
     return m.settingsPanelsHeading();
   },

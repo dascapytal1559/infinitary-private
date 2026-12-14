@@ -3674,6 +3674,7 @@
     <string name="panelChangeCustomConnectionFile">ملف الاتصالات</string>
     <string name="panelChangeDecisionModel">نموذج القرارات</string>
     <string name="panelChangeDecisionUseOff">إيقاف أحد استخدامات نموذج القرارات</string>
+    <string name="panelChangeDependencyArrows">موضع أسهم المهام</string>
     <string name="panelChangeDeviceFixWork">إصلاح حاسوب ينفّذ العمل</string>
     <string name="panelChangeDeviceKeep">إبقاء حاسوب في القائمة</string>
     <string name="panelChangeDeviceRename">إعادة تسمية جهاز</string>
@@ -3709,6 +3710,7 @@
     <string name="panelChangeProjectRunsOn">الحاسوب الذي ينفّذ مهام مشروع</string>
     <string name="panelChangeProjectSettings">إعدادات مشروع</string>
     <string name="panelChangeProjectsFolder">مجلد المشاريع</string>
+    <string name="panelChangeQueuedRows">عدد أسطر المهمة في قائمة الانتظار</string>
     <string name="panelChangeRefreshUsage">تحديث الاستخدام</string>
     <string name="panelChangeReleasePage">فتح صفحة إصدار</string>
     <string name="panelChangeRightSide">إظهار الجانب الأيمن من النافذة</string>
@@ -7092,6 +7094,11 @@
     <string name="settingsPanelsAppOnlyHides">لوحات التطبيق نفسه يمكن إخفاؤها فقط</string>
     <string name="settingsPanelsBottom">أسفل</string>
     <string name="settingsPanelsCollapsed">مطوية</string>
+    <string name="settingsPanelsDependencyArrows">أسهم الاعتماد</string>
+    <string name="settingsPanelsDependencyArrowsDescription">خطوط من المهمة المنتظرة إلى المهمة التي تعيقها، على يمين الصفوف أو يسارها.</string>
+    <string name="settingsPanelsDependencyArrowsLeft">يسار</string>
+    <string name="settingsPanelsDependencyArrowsOff">متوقف</string>
+    <string name="settingsPanelsDependencyArrowsRight">يمين</string>
     <string name="settingsPanelsHeading">اللوحات</string>
     <string name="settingsPanelsHidden">مخفية</string>
     <string name="settingsPanelsIntro">موضع كل لوحة على أشرطتك، بالترتيب.</string>
@@ -7114,6 +7121,10 @@
     <string name="settingsPanelsProjects">المشاريع</string>
     <string name="settingsPanelsProjectsLegend">إظهار %1$s في</string>
     <string name="settingsPanelsProjectsOf">المشاريع التي تظهر فيها %1$s</string>
+    <string name="settingsPanelsQueuedRows">صفوف قائمة الانتظار</string>
+    <string name="settingsPanelsQueuedRowsDescription">يعرض خيار السطرين أيضًا ما تنتظره المهمة، تحت عنوانها.</string>
+    <string name="settingsPanelsQueuedRowsOne">سطر واحد</string>
+    <string name="settingsPanelsQueuedRowsTwo">سطران</string>
     <string name="settingsPanelsReset">إعادة التعيين إلى الافتراضي</string>
     <string name="settingsPanelsResetConfirm">تأكيد إعادة التعيين</string>
     <string name="settingsPanelsRightBottom">الشريط الأيمن، أسفل</string>
@@ -7127,6 +7138,7 @@
     <string name="settingsPanelsShown">ظاهرة</string>
     <string name="settingsPanelsSideOff">الجانب متوقف</string>
     <string name="settingsPanelsSides">الجانبان</string>
+    <string name="settingsPanelsTasks">المهام</string>
     <string name="settingsPanelsTop">أعلى</string>
     <string name="settingsPanelsWaitsForKnowledge">تظهر عند وجود معرفة</string>
     <string name="settingsPanelsWaitsForRule">تظهر عند حفظ قاعدة</string>

@@ -3114,6 +3114,7 @@
     <string name="panelChangeCustomConnectionFile">Tệp kết nối</string>
     <string name="panelChangeDecisionModel">Mô hình quyết định</string>
     <string name="panelChangeDecisionUseOff">Tắt một công dụng của mô hình quyết định</string>
+    <string name="panelChangeDependencyArrows">Vị trí mũi tên của Tác vụ</string>
     <string name="panelChangeDeviceFixWork">Sửa máy tính đang chạy công việc</string>
     <string name="panelChangeDeviceKeep">Giữ máy tính trong danh sách</string>
     <string name="panelChangeDeviceRename">Đổi tên thiết bị</string>
@@ -3149,6 +3150,7 @@
     <string name="panelChangeProjectRunsOn">Máy tính chạy các tác vụ của một dự án</string>
     <string name="panelChangeProjectSettings">Cài đặt của một dự án</string>
     <string name="panelChangeProjectsFolder">Thư mục dự án</string>
+    <string name="panelChangeQueuedRows">Số dòng của một tác vụ đang xếp hàng</string>
     <string name="panelChangeRefreshUsage">Làm mới mức sử dụng</string>
     <string name="panelChangeReleasePage">Mở trang phát hành của một phiên bản</string>
     <string name="panelChangeRightSide">Hiển thị bên phải cửa sổ</string>
@@ -6052,6 +6054,11 @@
     <string name="settingsPanelsAppOnlyHides">Các bảng sẵn có của ứng dụng chỉ có thể ẩn đi</string>
     <string name="settingsPanelsBottom">Dưới</string>
     <string name="settingsPanelsCollapsed">Thu gọn</string>
+    <string name="settingsPanelsDependencyArrows">Mũi tên phụ thuộc</string>
+    <string name="settingsPanelsDependencyArrowsDescription">Đường nối từ tác vụ đang chờ đến tác vụ chặn nó, ở bên phải hoặc bên trái các hàng.</string>
+    <string name="settingsPanelsDependencyArrowsLeft">Trái</string>
+    <string name="settingsPanelsDependencyArrowsOff">Tắt</string>
+    <string name="settingsPanelsDependencyArrowsRight">Phải</string>
     <string name="settingsPanelsHeading">Bảng</string>
     <string name="settingsPanelsHidden">Đang ẩn</string>
     <string name="settingsPanelsIntro">Vị trí theo thứ tự của từng bảng trên các thanh bên của bạn.</string>
@@ -6074,6 +6081,10 @@
     <string name="settingsPanelsProjects">Dự án</string>
     <string name="settingsPanelsProjectsLegend">Hiện %1$s trong</string>
     <string name="settingsPanelsProjectsOf">Các dự án hiện %1$s</string>
+    <string name="settingsPanelsQueuedRows">Hàng đang xếp hàng</string>
+    <string name="settingsPanelsQueuedRowsDescription">Hai dòng còn hiện bên dưới tiêu đề điều mà tác vụ đang xếp hàng chờ.</string>
+    <string name="settingsPanelsQueuedRowsOne">Một dòng</string>
+    <string name="settingsPanelsQueuedRowsTwo">Hai dòng</string>
     <string name="settingsPanelsReset">Đặt lại mặc định</string>
     <string name="settingsPanelsResetConfirm">Xác nhận đặt lại</string>
     <string name="settingsPanelsRightBottom">Thanh bên phải, phía dưới</string>
@@ -6087,6 +6098,7 @@
     <string name="settingsPanelsShown">Đang hiện</string>
     <string name="settingsPanelsSideOff">Bên này đang tắt</string>
     <string name="settingsPanelsSides">Hai bên</string>
+    <string name="settingsPanelsTasks">Tác vụ</string>
     <string name="settingsPanelsTop">Trên</string>
     <string name="settingsPanelsWaitsForKnowledge">Hiện ra khi đã có kiến thức</string>
     <string name="settingsPanelsWaitsForRule">Hiện ra khi có quy tắc được lưu</string>

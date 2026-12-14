@@ -1,6 +1,9 @@
 Settings → Panels: where each panel sits on the rails, in order, and whether it shows.
 It is its own tab after Appearance; Arrange panels in command search opens it.
 
+**The Tasks choices.**
+Above the list, under the side switches, the `SectionLabel` "Tasks" heads two rows, each with a select: "Dependency arrows" (Off, Left, Right) and "Queued rows" (One line, Two lines); what each draws is `components/now/NowPanel.prompt.md`.
+
 **The head.**
 The `SectionLabel` "Panels", then one intro line at `--text-sm` / `--fg-3`: "Where each panel sits on your rails, in order."
 

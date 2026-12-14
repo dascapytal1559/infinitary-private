@@ -2776,6 +2776,7 @@
 "panelChangeCustomConnectionFile" = "The connection file";
 "panelChangeDecisionModel" = "The decision model";
 "panelChangeDecisionUseOff" = "Turn off one use of the decision model";
+"panelChangeDependencyArrows" = "Where the Tasks arrows go";
 "panelChangeDeviceFixWork" = "Fix a computer that runs work";
 "panelChangeDeviceKeep" = "Keep a computer on the list";
 "panelChangeDeviceRename" = "Rename a device";
@@ -2811,6 +2812,7 @@
 "panelChangeProjectRunsOn" = "Which computer runs a project's tasks";
 "panelChangeProjectSettings" = "A project's settings";
 "panelChangeProjectsFolder" = "The projects folder";
+"panelChangeQueuedRows" = "How many lines a queued task takes";
 "panelChangeRefreshUsage" = "Refresh usage";
 "panelChangeReleasePage" = "Open a version's release page";
 "panelChangeRightSide" = "Show the right side of the window";
@@ -5426,6 +5428,11 @@
 "settingsPanelsAppOnlyHides" = "The app's own panels can only be hidden";
 "settingsPanelsBottom" = "Bottom";
 "settingsPanelsCollapsed" = "Collapsed";
+"settingsPanelsDependencyArrows" = "Dependency arrows";
+"settingsPanelsDependencyArrowsDescription" = "Lines from a waiting task to the task that blocks it, at the right or left of the rows.";
+"settingsPanelsDependencyArrowsLeft" = "Left";
+"settingsPanelsDependencyArrowsOff" = "Off";
+"settingsPanelsDependencyArrowsRight" = "Right";
 "settingsPanelsHeading" = "Panels";
 "settingsPanelsHidden" = "Hidden";
 "settingsPanelsIntro" = "Where each panel sits on your rails, in order.";
@@ -5448,6 +5455,10 @@
 "settingsPanelsProjects" = "Projects";
 "settingsPanelsProjectsLegend" = "Show %1$@ in";
 "settingsPanelsProjectsOf" = "Projects %1$@ shows in";
+"settingsPanelsQueuedRows" = "Queued rows";
+"settingsPanelsQueuedRowsDescription" = "Two lines also shows what a queued task is waiting for, under its title.";
+"settingsPanelsQueuedRowsOne" = "One line";
+"settingsPanelsQueuedRowsTwo" = "Two lines";
 "settingsPanelsReset" = "Reset to defaults";
 "settingsPanelsResetConfirm" = "Confirm reset";
 "settingsPanelsRightBottom" = "Right rail, bottom";
@@ -5461,6 +5472,7 @@
 "settingsPanelsShown" = "Shown";
 "settingsPanelsSideOff" = "Side off";
 "settingsPanelsSides" = "Sides";
+"settingsPanelsTasks" = "Tasks";
 "settingsPanelsTop" = "Top";
 "settingsPanelsWaitsForKnowledge" = "Shows once there is knowledge";
 "settingsPanelsWaitsForRule" = "Shows when a rule is saved";

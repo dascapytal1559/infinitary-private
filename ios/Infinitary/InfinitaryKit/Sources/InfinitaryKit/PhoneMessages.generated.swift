@@ -2893,6 +2893,7 @@ public enum PhoneMessages {
     public static func `panelChangeCustomConnectionFile`() -> String { PhoneWords.format("panelChangeCustomConnectionFile", []) }
     public static func `panelChangeDecisionModel`() -> String { PhoneWords.format("panelChangeDecisionModel", []) }
     public static func `panelChangeDecisionUseOff`() -> String { PhoneWords.format("panelChangeDecisionUseOff", []) }
+    public static func `panelChangeDependencyArrows`() -> String { PhoneWords.format("panelChangeDependencyArrows", []) }
     public static func `panelChangeDeviceFixWork`() -> String { PhoneWords.format("panelChangeDeviceFixWork", []) }
     public static func `panelChangeDeviceKeep`() -> String { PhoneWords.format("panelChangeDeviceKeep", []) }
     public static func `panelChangeDeviceRename`() -> String { PhoneWords.format("panelChangeDeviceRename", []) }
@@ -2928,6 +2929,7 @@ public enum PhoneMessages {
     public static func `panelChangeProjectRunsOn`() -> String { PhoneWords.format("panelChangeProjectRunsOn", []) }
     public static func `panelChangeProjectSettings`() -> String { PhoneWords.format("panelChangeProjectSettings", []) }
     public static func `panelChangeProjectsFolder`() -> String { PhoneWords.format("panelChangeProjectsFolder", []) }
+    public static func `panelChangeQueuedRows`() -> String { PhoneWords.format("panelChangeQueuedRows", []) }
     public static func `panelChangeRefreshUsage`() -> String { PhoneWords.format("panelChangeRefreshUsage", []) }
     public static func `panelChangeReleasePage`() -> String { PhoneWords.format("panelChangeReleasePage", []) }
     public static func `panelChangeRightSide`() -> String { PhoneWords.format("panelChangeRightSide", []) }
@@ -5639,6 +5641,11 @@ public enum PhoneMessages {
     public static func `settingsPanelsAppOnlyHides`() -> String { PhoneWords.format("settingsPanelsAppOnlyHides", []) }
     public static func `settingsPanelsBottom`() -> String { PhoneWords.format("settingsPanelsBottom", []) }
     public static func `settingsPanelsCollapsed`() -> String { PhoneWords.format("settingsPanelsCollapsed", []) }
+    public static func `settingsPanelsDependencyArrows`() -> String { PhoneWords.format("settingsPanelsDependencyArrows", []) }
+    public static func `settingsPanelsDependencyArrowsDescription`() -> String { PhoneWords.format("settingsPanelsDependencyArrowsDescription", []) }
+    public static func `settingsPanelsDependencyArrowsLeft`() -> String { PhoneWords.format("settingsPanelsDependencyArrowsLeft", []) }
+    public static func `settingsPanelsDependencyArrowsOff`() -> String { PhoneWords.format("settingsPanelsDependencyArrowsOff", []) }
+    public static func `settingsPanelsDependencyArrowsRight`() -> String { PhoneWords.format("settingsPanelsDependencyArrowsRight", []) }
     public static func `settingsPanelsHeading`() -> String { PhoneWords.format("settingsPanelsHeading", []) }
     public static func `settingsPanelsHidden`() -> String { PhoneWords.format("settingsPanelsHidden", []) }
     public static func `settingsPanelsIntro`() -> String { PhoneWords.format("settingsPanelsIntro", []) }
@@ -5661,6 +5668,10 @@ public enum PhoneMessages {
     public static func `settingsPanelsProjects`() -> String { PhoneWords.format("settingsPanelsProjects", []) }
     public static func `settingsPanelsProjectsLegend`(`title`: String) -> String { PhoneWords.format("settingsPanelsProjectsLegend", [`title`]) }
     public static func `settingsPanelsProjectsOf`(`title`: String) -> String { PhoneWords.format("settingsPanelsProjectsOf", [`title`]) }
+    public static func `settingsPanelsQueuedRows`() -> String { PhoneWords.format("settingsPanelsQueuedRows", []) }
+    public static func `settingsPanelsQueuedRowsDescription`() -> String { PhoneWords.format("settingsPanelsQueuedRowsDescription", []) }
+    public static func `settingsPanelsQueuedRowsOne`() -> String { PhoneWords.format("settingsPanelsQueuedRowsOne", []) }
+    public static func `settingsPanelsQueuedRowsTwo`() -> String { PhoneWords.format("settingsPanelsQueuedRowsTwo", []) }
     public static func `settingsPanelsReset`() -> String { PhoneWords.format("settingsPanelsReset", []) }
     public static func `settingsPanelsResetConfirm`() -> String { PhoneWords.format("settingsPanelsResetConfirm", []) }
     public static func `settingsPanelsRightBottom`() -> String { PhoneWords.format("settingsPanelsRightBottom", []) }
@@ -5674,6 +5685,7 @@ public enum PhoneMessages {
     public static func `settingsPanelsShown`() -> String { PhoneWords.format("settingsPanelsShown", []) }
     public static func `settingsPanelsSideOff`() -> String { PhoneWords.format("settingsPanelsSideOff", []) }
     public static func `settingsPanelsSides`() -> String { PhoneWords.format("settingsPanelsSides", []) }
+    public static func `settingsPanelsTasks`() -> String { PhoneWords.format("settingsPanelsTasks", []) }
     public static func `settingsPanelsTop`() -> String { PhoneWords.format("settingsPanelsTop", []) }
     public static func `settingsPanelsWaitsForKnowledge`() -> String { PhoneWords.format("settingsPanelsWaitsForKnowledge", []) }
     public static func `settingsPanelsWaitsForRule`() -> String { PhoneWords.format("settingsPanelsWaitsForRule", []) }
@@ -10380,6 +10392,7 @@ extension PhoneWords {
         "panelChangeCustomConnectionFile": [],
         "panelChangeDecisionModel": [],
         "panelChangeDecisionUseOff": [],
+        "panelChangeDependencyArrows": [],
         "panelChangeDeviceFixWork": [],
         "panelChangeDeviceKeep": [],
         "panelChangeDeviceRename": [],
@@ -10415,6 +10428,7 @@ extension PhoneWords {
         "panelChangeProjectRunsOn": [],
         "panelChangeProjectSettings": [],
         "panelChangeProjectsFolder": [],
+        "panelChangeQueuedRows": [],
         "panelChangeRefreshUsage": [],
         "panelChangeReleasePage": [],
         "panelChangeRightSide": [],
@@ -13126,6 +13140,11 @@ extension PhoneWords {
         "settingsPanelsAppOnlyHides": [],
         "settingsPanelsBottom": [],
         "settingsPanelsCollapsed": [],
+        "settingsPanelsDependencyArrows": [],
+        "settingsPanelsDependencyArrowsDescription": [],
+        "settingsPanelsDependencyArrowsLeft": [],
+        "settingsPanelsDependencyArrowsOff": [],
+        "settingsPanelsDependencyArrowsRight": [],
         "settingsPanelsHeading": [],
         "settingsPanelsHidden": [],
         "settingsPanelsIntro": [],
@@ -13148,6 +13167,10 @@ extension PhoneWords {
         "settingsPanelsProjects": [],
         "settingsPanelsProjectsLegend": ["title"],
         "settingsPanelsProjectsOf": ["title"],
+        "settingsPanelsQueuedRows": [],
+        "settingsPanelsQueuedRowsDescription": [],
+        "settingsPanelsQueuedRowsOne": [],
+        "settingsPanelsQueuedRowsTwo": [],
         "settingsPanelsReset": [],
         "settingsPanelsResetConfirm": [],
         "settingsPanelsRightBottom": [],
@@ -13161,6 +13184,7 @@ extension PhoneWords {
         "settingsPanelsShown": [],
         "settingsPanelsSideOff": [],
         "settingsPanelsSides": [],
+        "settingsPanelsTasks": [],
         "settingsPanelsTop": [],
         "settingsPanelsWaitsForKnowledge": [],
         "settingsPanelsWaitsForRule": [],

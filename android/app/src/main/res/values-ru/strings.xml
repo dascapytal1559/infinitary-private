@@ -3450,6 +3450,7 @@
     <string name="panelChangeCustomConnectionFile">Файл подключений</string>
     <string name="panelChangeDecisionModel">Модель решений</string>
     <string name="panelChangeDecisionUseOff">Выключить одно из применений модели решений</string>
+    <string name="panelChangeDependencyArrows">Где проходят стрелки задач</string>
     <string name="panelChangeDeviceFixWork">Исправить компьютер, который выполняет работу</string>
     <string name="panelChangeDeviceKeep">Оставить компьютер в списке</string>
     <string name="panelChangeDeviceRename">Переименовать устройство</string>
@@ -3485,6 +3486,7 @@
     <string name="panelChangeProjectRunsOn">Какой компьютер выполняет задачи проекта</string>
     <string name="panelChangeProjectSettings">Настройки проекта</string>
     <string name="panelChangeProjectsFolder">Папка проектов</string>
+    <string name="panelChangeQueuedRows">Сколько строк занимает задача в очереди</string>
     <string name="panelChangeRefreshUsage">Обновить данные об использовании</string>
     <string name="panelChangeReleasePage">Открыть страницу выпуска версии</string>
     <string name="panelChangeRightSide">Показывать правую сторону окна</string>
@@ -6676,6 +6678,11 @@
     <string name="settingsPanelsAppOnlyHides">Собственные панели приложения можно только скрыть</string>
     <string name="settingsPanelsBottom">Внизу</string>
     <string name="settingsPanelsCollapsed">Свёрнута</string>
+    <string name="settingsPanelsDependencyArrows">Стрелки зависимостей</string>
+    <string name="settingsPanelsDependencyArrowsDescription">Линии от ожидающей задачи к задаче, которая её блокирует, справа или слева от строк.</string>
+    <string name="settingsPanelsDependencyArrowsLeft">Слева</string>
+    <string name="settingsPanelsDependencyArrowsOff">Выкл.</string>
+    <string name="settingsPanelsDependencyArrowsRight">Справа</string>
     <string name="settingsPanelsHeading">Панели</string>
     <string name="settingsPanelsHidden">Скрыта</string>
     <string name="settingsPanelsIntro">Где расположена каждая панель в ваших колонках, по порядку.</string>
@@ -6698,6 +6705,10 @@
     <string name="settingsPanelsProjects">Проекты</string>
     <string name="settingsPanelsProjectsLegend">Где показывать панель «%1$s»</string>
     <string name="settingsPanelsProjectsOf">Проекты, где видна панель «%1$s»</string>
+    <string name="settingsPanelsQueuedRows">Строки в очереди</string>
+    <string name="settingsPanelsQueuedRowsDescription">Две строки: под названием также видно, чего ждёт задача в очереди.</string>
+    <string name="settingsPanelsQueuedRowsOne">Одна строка</string>
+    <string name="settingsPanelsQueuedRowsTwo">Две строки</string>
     <string name="settingsPanelsReset">Сбросить к исходным</string>
     <string name="settingsPanelsResetConfirm">Подтвердить сброс</string>
     <string name="settingsPanelsRightBottom">Правая колонка, внизу</string>
@@ -6711,6 +6722,7 @@
     <string name="settingsPanelsShown">Показана</string>
     <string name="settingsPanelsSideOff">Сторона выключена</string>
     <string name="settingsPanelsSides">Стороны</string>
+    <string name="settingsPanelsTasks">Задачи</string>
     <string name="settingsPanelsTop">Вверху</string>
     <string name="settingsPanelsWaitsForKnowledge">Появится, когда будут знания</string>
     <string name="settingsPanelsWaitsForRule">Появится, когда будет сохранено правило</string>

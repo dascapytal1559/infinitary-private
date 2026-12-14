@@ -9,6 +9,7 @@ import { overflows } from "./layout";
 import { regionShot } from "./pictures";
 import { expandDock, expectRecordBody, nowFrame, nowRow, recordCard } from "./rails";
 import { boardTile, openBoardButton } from "./taskBoard";
+import { chooseTasksRows } from "./tasksRows";
 import { focusOn, pressKey } from "./windowKeys";
 
 /** Nightly product audit finding 4: read what a task waits for without asking why it has not started.
@@ -54,6 +55,8 @@ test("a queued task names its prerequisite and time on every task surface", asyn
     expect(line).toBeTruthy();
     if (!line) throw new Error("The queued task has no start-wait fact");
     await expandDock(page, "now");
+    // Queued rows take one line until Two lines is chosen, which this audit reads.
+    await chooseTasksRows(page, { queuedRows: "two" });
     await expect(nowRow(page, build.key).locator("[data-now-queue-wait]")).toHaveText(line);
     const backlog = nowFrame(page).locator('[data-now-group-header="backlog"]');
     await focusOn(backlog);

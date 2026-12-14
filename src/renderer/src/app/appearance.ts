@@ -11,6 +11,8 @@ import {
   DEFAULT_AMBIENT_VOLUME,
   DEFAULT_APPEARANCE,
   type DefaultCardSize,
+  type DependencyArrows,
+  type QueuedRows,
   type Theme,
   type UiSize,
 } from "@shared/preferences";
@@ -58,6 +60,8 @@ export type AppearanceSlice = {
   washStrength: number;
   showCrewModelNames: boolean;
   showCrewWorkTitles: boolean;
+  dependencyArrows: DependencyArrows;
+  queuedRows: QueuedRows;
   /** How the crew animation groups the crew (docs/crew-orbits.md, "Grouping by project"). */
   crewGrouping: CrewGrouping;
   /** Whether the main stage shows the stack or the list of its cards (docs/renderer.md, "The list view"). */
@@ -116,6 +120,8 @@ export type AppearanceSlice = {
   setWashStrength: (strength: number) => void;
   setShowCrewModelNames: (shown: boolean) => void;
   setShowCrewWorkTitles: (shown: boolean) => void;
+  setDependencyArrows: (side: DependencyArrows) => void;
+  setQueuedRows: (lines: QueuedRows) => void;
   setCrewGrouping: (grouping: CrewGrouping) => void;
   setCardView: (view: CardView) => void;
   setSideBySideViews: (on: boolean) => void;
@@ -146,6 +152,8 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
     washStrength: appearance.washStrength ?? DEFAULT_APPEARANCE.washStrength ?? 0,
     showCrewModelNames: appearance.showCrewModelNames ?? true,
     showCrewWorkTitles: appearance.showCrewWorkTitles ?? true,
+    dependencyArrows: appearance.dependencyArrows ?? "right",
+    queuedRows: appearance.queuedRows ?? "one",
     crewGrouping: appearance.crewGrouping ?? "computer",
     // The card overlay always shows the stack, one card alone, whatever view
     // the window keeps (docs/card-overlay.md). A save starts from the look on
@@ -245,6 +253,8 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         washStrength: s.washStrength,
         showCrewModelNames: s.showCrewModelNames,
         showCrewWorkTitles: s.showCrewWorkTitles,
+        dependencyArrows: s.dependencyArrows,
+        queuedRows: s.queuedRows,
         crewGrouping: s.crewGrouping,
         cardView: s.cardView,
         sideBySideViews: s.sideBySideViews,
@@ -278,6 +288,8 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     washStrength: DEFAULT_APPEARANCE.washStrength ?? 0,
     showCrewModelNames: DEFAULT_APPEARANCE.showCrewModelNames ?? true,
     showCrewWorkTitles: true,
+    dependencyArrows: "right",
+    queuedRows: "one",
     crewGrouping: "computer",
     cardView: "stack",
     sideBySideViews: true,
@@ -352,6 +364,14 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     setShowCrewWorkTitles: (showCrewWorkTitles) => {
       set({ showCrewWorkTitles });
       saveAppearance("showCrewWorkTitles", { showCrewWorkTitles });
+    },
+    setDependencyArrows: (dependencyArrows) => {
+      set({ dependencyArrows });
+      saveAppearance("dependencyArrows", { dependencyArrows });
+    },
+    setQueuedRows: (queuedRows) => {
+      set({ queuedRows });
+      saveAppearance("queuedRows", { queuedRows });
     },
     setCrewGrouping: (crewGrouping) => {
       set({ crewGrouping });

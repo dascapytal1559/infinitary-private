@@ -223,6 +223,34 @@ describe("SettingsStore preferences", () => {
     expect(new SettingsStore(db).getAppearance().showCrewWorkTitles).toBeUndefined();
   });
 
+  // Settings → Panels, "Tasks": arrows start on the right and queued rows on one
+  // line, on an older install too; another choice is kept in its own row, which
+  // an older build's stricter look never meets; a later write of the look keeps it.
+  it("keeps the Tasks arrows and queued rows only for another choice, each in its own row", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const readRow = (key: string) =>
+      db.prepare("SELECT value FROM settings WHERE key = ?").get(key) as
+        | { value: string }
+        | undefined;
+    expect(settings.getAppearance().dependencyArrows).toBeUndefined();
+    expect(settings.getAppearance().queuedRows).toBeUndefined();
+    for (const side of ["off", "left"] as const) {
+      settings.setAppearance({ theme: "dark", dependencyArrows: side, queuedRows: "two" });
+      expect(readRow("appearance")?.value).not.toMatch(/dependencyArrows|queuedRows/);
+      settings.setAppearance({ theme: "light", washStrength: 30 });
+      expect(new SettingsStore(db).getAppearance()).toMatchObject({
+        dependencyArrows: side,
+        queuedRows: "two",
+      });
+    }
+    settings.setAppearance({ theme: "light", dependencyArrows: "right", queuedRows: "one" });
+    expect(readRow("dependency-arrows")).toBeUndefined();
+    expect(readRow("queued-rows")).toBeUndefined();
+    expect(new SettingsStore(db).getAppearance().dependencyArrows).toBeUndefined();
+    expect(new SettingsStore(db).getAppearance().queuedRows).toBeUndefined();
+  });
+
   // #430's approved plan: Size gains 90% and 80%, kept in a row of their own
   // while the appearance row keeps 100, because an older build reads that row
   // strictly and would reset the whole look on a size it does not know.

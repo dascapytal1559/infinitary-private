@@ -3,7 +3,7 @@ source:
   start:
     "fbd0ab74252b686a"
   "#the-sections":
-    "acc8f324980df860"
+    "25e6ffbe841ff078"
   "#general":
     "29a5c99d0d2bd918"
   "#appearance":
@@ -44,7 +44,7 @@ Các từ như hộp thư, chế độ tối hay chi tiêu tìm được cài đ
 | --- | --- | --- |
 | **Chung** | Khởi chạy khi đăng nhập, thông báo, nhập giọng nói, bảng của bạn, thời gian giữ tệp làm việc của tác vụ đã đóng, Chia sẻ, và phiên bản bạn đang chạy | [Bên dưới](#general) |
 | **Giao diện** | Kích thước, thẻ, chủ đề, phông chữ, ngôn ngữ và nhạc nền | [Bên dưới](#appearance) |
-| **Bảng** | Vị trí của mỗi bảng ở hai bên cửa sổ, những bảng nào hiện, và gỡ bỏ bảng của riêng bạn | [Bảng](/vi/panels/#arrange-your-panels) |
+| **Bảng** | Vị trí của mỗi bảng ở hai bên cửa sổ, những bảng nào hiện, và gỡ bỏ bảng của riêng bạn, cùng mũi tên và hàng đang xếp hàng của bảng Tác vụ | [Bảng](/vi/panels/#arrange-your-panels) |
 | **Bàn phím** | Bộ phím của bạn, phím cho từng lệnh, và **Hiện gợi ý phím khi không chọn ô nhập** | [Bàn phím](/vi/keyboard/) |
 | **Dự án** | Các dự án của bạn, và với mỗi dự án là độ kỹ lưỡng, cách gộp và nơi chạy | [Dự án](/vi/projects/) |
 | **Trí tuệ** | Các gói đăng ký AI của bạn, mô hình của thuyền phó, các mô hình thủy thủ đoàn dùng và một giới hạn chi tiêu | [Gói đăng ký và hạn mức](/vi/subscriptions-and-quota/) |

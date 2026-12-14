@@ -3114,6 +3114,7 @@
     <string name="panelChangeCustomConnectionFile">연결 파일</string>
     <string name="panelChangeDecisionModel">판단 모델</string>
     <string name="panelChangeDecisionUseOff">판단 모델의 용도 하나 끄기</string>
+    <string name="panelChangeDependencyArrows">작업 화살표 위치</string>
     <string name="panelChangeDeviceFixWork">작업 실행 컴퓨터 고치기</string>
     <string name="panelChangeDeviceKeep">목록에 컴퓨터 유지</string>
     <string name="panelChangeDeviceRename">기기 이름 바꾸기</string>
@@ -3149,6 +3150,7 @@
     <string name="panelChangeProjectRunsOn">프로젝트 작업을 실행하는 컴퓨터</string>
     <string name="panelChangeProjectSettings">프로젝트 설정</string>
     <string name="panelChangeProjectsFolder">프로젝트 폴더</string>
+    <string name="panelChangeQueuedRows">대기열 작업의 줄 수</string>
     <string name="panelChangeRefreshUsage">사용량 새로 고침</string>
     <string name="panelChangeReleasePage">버전의 릴리스 페이지 열기</string>
     <string name="panelChangeRightSide">창의 오른쪽 표시</string>
@@ -6052,6 +6054,11 @@
     <string name="settingsPanelsAppOnlyHides">앱 자체 패널은 숨기기만 할 수 있습니다</string>
     <string name="settingsPanelsBottom">아래</string>
     <string name="settingsPanelsCollapsed">접힘</string>
+    <string name="settingsPanelsDependencyArrows">의존성 화살표</string>
+    <string name="settingsPanelsDependencyArrowsDescription">기다리는 작업에서 막고 있는 작업으로 이어지는 선을 행의 오른쪽이나 왼쪽에 표시합니다.</string>
+    <string name="settingsPanelsDependencyArrowsLeft">왼쪽</string>
+    <string name="settingsPanelsDependencyArrowsOff">꺼짐</string>
+    <string name="settingsPanelsDependencyArrowsRight">오른쪽</string>
     <string name="settingsPanelsHeading">패널</string>
     <string name="settingsPanelsHidden">숨겨짐</string>
     <string name="settingsPanelsIntro">각 패널이 레일의 어디에 어떤 순서로 놓이는지예요.</string>
@@ -6074,6 +6081,10 @@
     <string name="settingsPanelsProjects">프로젝트</string>
     <string name="settingsPanelsProjectsLegend">%1$s 표시 범위</string>
     <string name="settingsPanelsProjectsOf">%1$s이(가) 표시되는 프로젝트</string>
+    <string name="settingsPanelsQueuedRows">대기열 행</string>
+    <string name="settingsPanelsQueuedRowsDescription">두 줄로 하면 대기열 작업이 무엇을 기다리는지 제목 아래에도 보여 줍니다.</string>
+    <string name="settingsPanelsQueuedRowsOne">한 줄</string>
+    <string name="settingsPanelsQueuedRowsTwo">두 줄</string>
     <string name="settingsPanelsReset">기본값으로 재설정</string>
     <string name="settingsPanelsResetConfirm">재설정 확인</string>
     <string name="settingsPanelsRightBottom">오른쪽 레일, 아래</string>
@@ -6087,6 +6098,7 @@
     <string name="settingsPanelsShown">표시됨</string>
     <string name="settingsPanelsSideOff">이쪽 꺼짐</string>
     <string name="settingsPanelsSides">양쪽</string>
+    <string name="settingsPanelsTasks">작업</string>
     <string name="settingsPanelsTop">위</string>
     <string name="settingsPanelsWaitsForKnowledge">지식이 생기면 나타나요</string>
     <string name="settingsPanelsWaitsForRule">규칙을 저장하면 나타나요</string>

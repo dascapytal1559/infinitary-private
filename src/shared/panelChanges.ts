@@ -156,6 +156,8 @@ export const PANEL_CHANGES = {
   "side-by-side-views": true,
   "left-side": true,
   "right-side": true,
+  "dependency-arrows": true,
+  "queued-rows": true,
   "ambient-music": true,
   // Saves only: panelChange.ts refuses a panel's `remove`, since a panel never deletes.
   "ambient-own-style": true,

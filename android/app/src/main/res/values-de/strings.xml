@@ -3226,6 +3226,7 @@
     <string name="panelChangeCustomConnectionFile">Verbindungsdatei</string>
     <string name="panelChangeDecisionModel">Entscheidungsmodell</string>
     <string name="panelChangeDecisionUseOff">Eine Verwendung des Entscheidungsmodells ausschalten</string>
+    <string name="panelChangeDependencyArrows">Wo die Pfeile der Aufgaben stehen</string>
     <string name="panelChangeDeviceFixWork">Arbeitscomputer reparieren</string>
     <string name="panelChangeDeviceKeep">Computer auf der Liste behalten</string>
     <string name="panelChangeDeviceRename">Ein Gerät umbenennen</string>
@@ -3261,6 +3262,7 @@
     <string name="panelChangeProjectRunsOn">Welcher Computer die Aufgaben eines Projekts ausführt</string>
     <string name="panelChangeProjectSettings">Einstellungen eines Projekts</string>
     <string name="panelChangeProjectsFolder">Projektordner</string>
+    <string name="panelChangeQueuedRows">Wie viele Zeilen eine eingereihte Aufgabe belegt</string>
     <string name="panelChangeRefreshUsage">Nutzung aktualisieren</string>
     <string name="panelChangeReleasePage">Release-Seite einer Version öffnen</string>
     <string name="panelChangeRightSide">Die rechte Seite des Fensters zeigen</string>
@@ -6260,6 +6262,11 @@
     <string name="settingsPanelsAppOnlyHides">Die eigenen Panels der App lassen sich nur ausblenden</string>
     <string name="settingsPanelsBottom">Unten</string>
     <string name="settingsPanelsCollapsed">Eingeklappt</string>
+    <string name="settingsPanelsDependencyArrows">Abhängigkeitspfeile</string>
+    <string name="settingsPanelsDependencyArrowsDescription">Linien von einer wartenden Aufgabe zu der Aufgabe, die sie blockiert, rechts oder links der Zeilen.</string>
+    <string name="settingsPanelsDependencyArrowsLeft">Links</string>
+    <string name="settingsPanelsDependencyArrowsOff">Aus</string>
+    <string name="settingsPanelsDependencyArrowsRight">Rechts</string>
     <string name="settingsPanelsHeading">Panels</string>
     <string name="settingsPanelsHidden">Ausgeblendet</string>
     <string name="settingsPanelsIntro">Wo jedes Panel auf deinen Leisten sitzt, der Reihe nach.</string>
@@ -6282,6 +6289,10 @@
     <string name="settingsPanelsProjects">Projekte</string>
     <string name="settingsPanelsProjectsLegend">%1$s anzeigen in</string>
     <string name="settingsPanelsProjectsOf">Projekte, in denen %1$s erscheint</string>
+    <string name="settingsPanelsQueuedRows">Eingereihte Zeilen</string>
+    <string name="settingsPanelsQueuedRowsDescription">Zwei Zeilen zeigt unter dem Titel auch, worauf eine eingereihte Aufgabe wartet.</string>
+    <string name="settingsPanelsQueuedRowsOne">Eine Zeile</string>
+    <string name="settingsPanelsQueuedRowsTwo">Zwei Zeilen</string>
     <string name="settingsPanelsReset">Auf Standard zurücksetzen</string>
     <string name="settingsPanelsResetConfirm">Zurücksetzen bestätigen</string>
     <string name="settingsPanelsRightBottom">Rechte Leiste, unten</string>
@@ -6295,6 +6306,7 @@
     <string name="settingsPanelsShown">Angezeigt</string>
     <string name="settingsPanelsSideOff">Seite aus</string>
     <string name="settingsPanelsSides">Seiten</string>
+    <string name="settingsPanelsTasks">Aufgaben</string>
     <string name="settingsPanelsTop">Oben</string>
     <string name="settingsPanelsWaitsForKnowledge">Erscheint, sobald es Wissen gibt</string>
     <string name="settingsPanelsWaitsForRule">Erscheint, sobald eine Regel gespeichert ist</string>
