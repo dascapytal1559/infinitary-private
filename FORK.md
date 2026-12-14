@@ -1,10 +1,8 @@
 # Infinitary fork
 
 This repository is the captain's fork of [Infinitary](https://github.com/infinitary-labs/infinitary-apps) (MIT).
-`main` is upstream's newest stable tag (`vX.Y.Z`, never an alpha or upstream's `main`) plus the departures listed below, and nothing else.
+`main` is upstream's code plus the departures listed below.
 Everything not listed here is upstream's, unchanged: its `README.md` and `AGENTS.md` describe the app, and they govern work on upstream's own code.
-
-The fork starts vanilla and stays thin: a feature is ported only when he cannot live without it, and each one gets a line below.
 
 ## Every departure from upstream
 
@@ -14,8 +12,6 @@ The fork starts vanilla and stays thin: a feature is ported only when he cannot 
 | [fork/go-live.sh](fork/go-live.sh) | Builds, signs and installs the app, with its updater off | His one way to put a commit of `main` on this Mac |
 | [fork/release-phone.sh](fork/release-phone.sh) | Builds the iPhone app as Infinitary Fork and uploads it to internal TestFlight | Upstream's phone release signs as Infinitary Labs and runs only in their workflow |
 | [devlog/](devlog/) | His devlog of fork work | Kept with the work it records |
-
-No upstream file is changed.
 
 ## The app it builds
 
@@ -88,9 +84,7 @@ A build expires in TestFlight 90 days after its upload; the script prints a date
 - **Join links from the camera.** The fork keeps upstream's `infinitary://` link scheme, so the computer's join codes open it. With the stock App Store app installed too, iOS may open a join link in either app; scanning the code from inside Infinitary Fork always joins it.
 - **The App Store code.** The computer's Get the app code opens the stock app's App Store page; the fork's phone installs from TestFlight.
 
-## Taking upstream
+## Syncing with upstream
 
-- Merge only upstream's stable tags. A merge that changes `package.json`'s `package:mac` steps, the release workflow's packaging flags, or `scripts/mark-mac-installation.mjs` changes `go-live.sh` too.
-- A merge that changes `scripts/release-phone.sh`'s archive flags, adds a part to the phone or names its identity a new way changes `release-phone.sh` too; the script's identity checks refuse a build that still names upstream's.
-- Before a go-live, check in the source that the data the running version saved opens in the new one: its database migrations and `docs/saved-data-compatibility.md`.
-- Read each release for safety before it goes live, as the first read did: network calls, the updater, git, secrets, the scripting door, permissions, background items and other tools' folders in full, and the release notes for the rest.
+A sync keeps every fork feature: each departure listed above.
+If upstream has built its own version of one, the captain decides which version to keep.
