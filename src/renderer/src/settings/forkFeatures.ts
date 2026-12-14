@@ -32,6 +32,7 @@ const POINTER = /\s*\(?\[[^\]]*\]\((?:docs\/|#)[^)]*\)(?:, "[^"]*")?\)?/g;
 const LINK = /\[([^\]]*)\]\([^)]*\)/g;
 
 export function forkFeatures(page: string = forkPage): ForkFeature[] {
+  // i18n-exempt: FORK.md's own heading, which finds its table
   const section = page.split("\n## Every departure from upstream\n")[1]?.split("\n## ")[0] ?? "";
   // The table's first two lines are its header and the rule under it.
   const rows = section
