@@ -27,12 +27,12 @@ It is reached when a card's body changes just after its frame mounts, as when op
 
 ## Task record and content-panel sizing
 
-`tests/e2e/frame-scrollbar-threshold.spec.ts` independently probes the other auto-height `FrameMount` surfaces with width-consuming 15px scrollbars in isolated Electron windows.
+`tests/e2e/frame-scrollbar-threshold.spec.ts` independently probes the other auto-height `FrameMount` surfaces at their scroll thresholds in isolated Electron windows, forcing width-consuming 15px scrollbars on the task record.
 The task record uses its real text and disclosures on either side of its normal card-height cap: the shared ResponseCard scrolling body reserves a stable gutter, so geometry and host height writes settle without a frame-width change.
 No drawing is injected into that text-only surface.
 
 A content-sized installed panel with a fluid drawing reproduced the width/height loop at the rail's measured cap.
-`SidePanelChrome` hides its body's native scroll bar and draws `PanelScrollLine` over the body's end margin instead (the design skill's `components/panel/Panel.prompt.md`, "The scroll line"), so no bar takes width and the frame stays one width as overflow comes and goes; `fill` panels' bodies clip, and their frames scroll themselves.
+`SidePanelChrome` hides its body's native scroll bar and draws `PanelScrollLine` over the body's end margin instead (the design skill's `components/panel/Panel.prompt.md`, "The scroll line"), so no bar takes width and the frame stays one width as overflow comes and goes; a `fill` panel's frame takes its body's whole height and scrolls itself, so that body does not overflow and draws no line.
 The line sits after the body rather than inside it, since anything inside would scroll with the content or change the body's own layout, so it forwards a wheel over it to the body.
 `tests/e2e/panel-scroll-line.spec.ts` checks the line against the body's overflow and scroll position, and the rows' width.
 The probe's forced 15px bar does not reach a side panel's body, which declares `scrollbar-width: none`; it still checks that the panel settles at the height where it starts to scroll.

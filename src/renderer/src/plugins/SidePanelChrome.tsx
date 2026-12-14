@@ -115,7 +115,7 @@ export function SidePanelChrome({
       // One of the window's parts F6 moves between (app/regions.ts).
       data-window-region="panel"
       // No fill and no border, so the clip is a plain rectangle: a rounded
-      // one cuts the scrollbar and the rows at corners nothing draws.
+      // one cuts the rows at corners nothing draws.
       style={{
         background: "transparent",
         overflow: "hidden",
@@ -269,7 +269,7 @@ export function SidePanelChrome({
           {children}
         </div>
       )}
-      {/* A fill panel's body clips rather than scrolls; its frame scrolls itself. */}
+      {/* A fill panel's frame takes its body's whole height and scrolls itself. */}
       {body && !collapsed && size === "content" && (
         <PanelScrollLine body={body} newestLast={newestLast} />
       )}

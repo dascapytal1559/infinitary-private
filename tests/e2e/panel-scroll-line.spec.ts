@@ -119,9 +119,24 @@ test("a side panel draws a scroll line only while it overflows, and the line scr
     await expect(line).not.toHaveAttribute("data-dragging", "");
     expect((await scrolled(body)).top).toBeCloseTo(range / 2, -1);
 
-    // The room back: the line leaves.
+    // The room back while the thumb is held: the line leaves and takes the drag
+    // with it, so the window takes the pointer again.
+    await body.evaluate((el) => el.scrollTo(0, 0));
+    await expect.poll(async () => Math.round((await geometry(page, "now")).above)).toBe(0);
+    await page.mouse.move(x, start.thumb.y + start.thumb.height / 2);
+    await page.mouse.down();
+    await expect(line).toHaveAttribute("data-dragging", "");
     await resizeWindow(app, page, { width: 1440, height: 1600 });
     await expect(line).toHaveCount(0);
+    await expect(page.locator("html")).not.toHaveAttribute("data-panel-scrolling", "");
+    await page.mouse.up();
+
+    // The line that returns holds no drag: the pointer passing over it scrolls nothing.
+    await resizeWindow(app, page, { width: 1440, height: 640 });
+    await expect(line).toBeVisible();
+    await page.mouse.move(x, start.line.y + start.line.height / 2, { steps: 4 });
+    await expect(line).not.toHaveAttribute("data-dragging", "");
+    expect((await scrolled(body)).top).toBe(0);
   } finally {
     await launched.close();
   }

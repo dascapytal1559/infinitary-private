@@ -142,7 +142,7 @@ test("the task record stops resizing on both sides of a classic scrollbar thresh
 
 /** A fluid drawing is legitimate installed-panel content: compile and add it through the real UI. */
 // biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
-test("a content-sized panel stops resizing at the width-consuming scrollbar threshold, and still grows to be read and shrinks", async ({}, testInfo) => {
+test("a content-sized panel stops resizing where it starts to scroll, and still grows to be read and shrinks", async ({}, testInfo) => {
   const source = join(scratchDir("infinitary-panel-threshold-source-"), "resize-probe");
   cpSync(join(process.cwd(), "tests/fixtures/frame-realm/resize"), source, { recursive: true });
   const launched = await launchApp({ scenarios: [installPanel], withMockProvider: true });
@@ -178,8 +178,9 @@ test("a content-sized panel stops resizing at the width-consuming scrollbar thre
     const endHeight = await frame
       .locator("[data-resize-end]")
       .evaluate((el) => el.getBoundingClientRect().height);
-    // Put the cap between the drawing's heights at full and scrollbar-narrowed
-    // widths. The 15px is environmental; the cap and all layout are measured.
+    // Put the cap between the drawing's heights at the body's width and 15px
+    // narrower, where a bar that took width would loop; the body's has none.
+    // The cap and all layout are measured.
     const ratio = (cap.height - endHeight) / (cap.fullWidth - 15 / 2);
     console.log("panel-cap", JSON.stringify({ ...cap, endHeight, ratio }));
     await content.evaluate(

@@ -39,6 +39,12 @@ export function PanelScrollLine({ body, newestLast }: { body: HTMLElement; newes
   useLayoutEffect(() => {
     const measure = () => {
       const next = lineOf(body, newestLast);
+      // The line can leave under a held thumb, and React hears no
+      // lostpointercapture from an element that has left.
+      if (!next) {
+        grip.current = null;
+        setDragging(false);
+      }
       setLine((was) =>
         was?.height === next?.height && was?.thumb === next?.thumb && was?.top === next?.top
           ? was
@@ -53,8 +59,9 @@ export function PanelScrollLine({ body, newestLast }: { body: HTMLElement; newes
       for (const element of [body, ...body.querySelectorAll(":scope > *, iframe")])
         sizes.observe(element);
     };
-    const contents = new MutationObserver(() => {
-      watch();
+    const contents = new MutationObserver((records) => {
+      // Only added or removed elements change what there is to watch.
+      if (records.some((record) => record.type === "childList")) watch();
       measure();
     });
     contents.observe(body, {
