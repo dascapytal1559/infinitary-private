@@ -13,6 +13,7 @@ Everything not listed here is upstream's, unchanged: its `README.md` and `AGENTS
 | [fork/release-phone.sh](fork/release-phone.sh) | Builds the iPhone app as Infinitary Fork and uploads it to internal TestFlight | Upstream's phone release signs as Infinitary Labs and runs only in their workflow |
 | [devlog/](devlog/) | His devlog of fork work | Kept with the work it records |
 | The time on a stale allowance reading ([pushedQuota.ts](src/core/quota/pushedQuota.ts), [quotaService.ts](src/core/quota/quotaService.ts), [views.ts](src/core/storage/views.ts), checked by [readingTime.bounded.test.ts](src/core/quota/readingTime.bounded.test.ts)) | A carried-forward reading keeps the time it was taken, in `quota.snapshot` and `v_quota_windows_v1`, or has none | Upstream left the time off Antigravity's reading, and its view gave a stale row the time of the refresh, so a panel drew an old reading as if it were new |
+| The install check's patch refusal ([check-installed-packages.ts](scripts/check-installed-packages.ts), checked by [check-installed-packages.test.ts](tests/check-installed-packages.test.ts)) | An install fails, naming each copy of a patched package that lacks its patch, and says to run `pnpm install --force` | The pinned pnpm 11.1.2, installing into a folder already installed after a patch changed, left `playwright-core` as published without a word, and Playwright then passed every journey without running it; pnpm 11.24.0 applies the patch |
 
 ## The app it builds
 
