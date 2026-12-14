@@ -10,6 +10,7 @@ import type { Filter, Selection } from "./place";
 import {
   directionOrigin,
   directionScopeName,
+  directionTitle,
   rangeOf,
   STANDING_WORDS,
   standingWarns,
@@ -369,7 +370,7 @@ export function DirectionList({
               onKeyDown={(event) => onKey(event, index)}
             >
               <span className="fm-kb-row-main">
-                <span className="fm-kb-row-name">{row.text}</span>
+                <span className="fm-kb-row-name">{directionTitle(row)}</span>
                 <span className="fm-kb-row-detail">
                   {directionScopeName(row)} · {directionOrigin(row.origin)} ·{" "}
                   {row.authority === "instruction"

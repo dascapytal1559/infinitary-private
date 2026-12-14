@@ -2563,12 +2563,13 @@
     <string name="knowledgePanelCountsWithDirections">%1$s · %3$s · %2$s</string>
     <string name="knowledgePanelCurrentShownHere">最新の改訂（ここに表示中）</string>
     <string name="knowledgePanelDeclaredUseNote">使用の申告であり、推論が正しかったことの証明ではありません。</string>
+    <string name="knowledgePanelDetails">詳細</string>
     <plurals name="knowledgePanelDirectionCount">
         <item quantity="other">方針%1$s件</item>
     </plurals>
     <string name="knowledgePanelDirectionDates">%1$s · %2$s に更新</string>
     <string name="knowledgePanelDirectionEyebrow">方針 · 改訂 %1$s</string>
-    <string name="knowledgePanelDirectionHistoryNote">ナレッジで行った編集は、改訂ごとに文言、出どころ、プロジェクトを保持します。</string>
+    <string name="knowledgePanelDirectionHistoryNote">ナレッジで行った編集は、改訂ごとにタイトル、文言、あなたの言葉、出どころ、プロジェクトを保持します。</string>
     <string name="knowledgePanelDirectionLabel">%1$s · ナレッジを開く</string>
     <string name="knowledgePanelDirectionNote">この方針はナレッジから提供されます。指示となるのはあなたの言葉だけで、記録が許可を与えることはありません。</string>
     <string name="knowledgePanelDirectionRetiredRevision">この改訂は、新しい文言なしで記録を廃止しました。</string>
@@ -2614,6 +2615,7 @@
         <item quantity="other">グラフ · 概念%1$s件</item>
     </plurals>
     <string name="knowledgePanelHeardCard">カード「%1$s」で聞きました</string>
+    <string name="knowledgePanelHeardChip">聞き取り済み</string>
     <string name="knowledgePanelHeardStanding">%1$s での有効な返信で聞きました</string>
     <string name="knowledgePanelHeardTab">%1$s の「乗組員」タブで聞きました</string>
     <string name="knowledgePanelHeardTitle">伝えた場所</string>
@@ -2627,6 +2629,7 @@
     <string name="knowledgePanelInstruction">指示</string>
     <string name="knowledgePanelItsSources">出典</string>
     <string name="knowledgePanelKeptSources">保存した出典</string>
+    <string name="knowledgePanelKeptUntil">保持期限</string>
     <string name="knowledgePanelKeyHint">矢印キー：選択 · Shift + 矢印キー：回転 · Enter：詳細を見る · Home：リセット</string>
     <string name="knowledgePanelMethod">方法</string>
     <plurals name="knowledgePanelMoreFindings">
@@ -2652,6 +2655,7 @@
     <string name="knowledgePanelNoUses">これを使ったと申告した作業はまだありません。</string>
     <string name="knowledgePanelNone">なし</string>
     <string name="knowledgePanelNotHeard">あなたから聞いていないため、これだけでは何も承認しません</string>
+    <string name="knowledgePanelNotHeardChip">未確認</string>
     <string name="knowledgePanelNothingRecorded">まだ何も記録されていません</string>
     <string name="knowledgePanelObservedBy">観察による · %1$s</string>
     <string name="knowledgePanelOpLink">リンク</string>
@@ -2748,6 +2752,7 @@
     <string name="knowledgePanelTabFindings">知見</string>
     <string name="knowledgePanelTabGraph">グラフ</string>
     <string name="knowledgePanelUnreadableSummary">読み取れません</string>
+    <string name="knowledgePanelUntilDone">%1$s の完了まで</string>
     <string name="knowledgePanelUseHead">%1$s · 改訂 %2$s · %3$s</string>
     <string name="knowledgePanelVerdictContradicts">矛盾している</string>
     <string name="knowledgePanelVerdictInconclusive">結論なし</string>
@@ -2755,6 +2760,7 @@
     <string name="knowledgePanelViews">ナレッジの表示</string>
     <string name="knowledgePanelWhereItHolds">成り立つ条件</string>
     <string name="knowledgePanelWhyConnect">つながっている理由</string>
+    <string name="knowledgePanelWords">あなたの言葉</string>
     <string name="knowledgePanelZoomIn">拡大</string>
     <string name="knowledgePanelZoomOut">縮小</string>
     <string name="knowledgePanelZoomSaid">ズーム %1$s%%。</string>

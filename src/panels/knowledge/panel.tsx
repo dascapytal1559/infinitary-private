@@ -8,7 +8,7 @@ import { Empty, focusWithRing, useOverflowTitle, useRestLabel } from "@infinitar
 import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useRef, useState } from "react";
 import * as m from "./messages.generated";
 import styles from "./panel.css";
-import { directionScopeName, EVERYWHERE, UNREADABLE_SUMMARY } from "./words";
+import { directionScopeName, directionTitle, EVERYWHERE, UNREADABLE_SUMMARY } from "./words";
 
 /** Accepted direction-first rail; the host supplies its one Knowledge heading. */
 export default function KnowledgePanel({ reads, cards, rail, asks }: PanelProps) {
@@ -179,7 +179,8 @@ function DirectionLine({
   onKeyDown: (event: ReactKeyboardEvent<HTMLElement>) => void;
   onClick: () => void;
 }) {
-  const fit = useOverflowTitle(row.text);
+  const title = directionTitle(row);
+  const fit = useOverflowTitle(title);
   const rest = useRestLabel(fit.title, { fact: true });
   // An Everywhere direction reaches everyone, so it needs no tag (#395's plan).
   const tagged = row.scope !== EVERYWHERE;
@@ -193,8 +194,8 @@ function DirectionLine({
       tabIndex={tabIndex}
       aria-label={
         tagged
-          ? m.knowledgePanelDirectionScopedLabel({ text: row.text, scope: directionScopeName(row) })
-          : m.knowledgePanelDirectionLabel({ text: row.text })
+          ? m.knowledgePanelDirectionScopedLabel({ text: title, scope: directionScopeName(row) })
+          : m.knowledgePanelDirectionLabel({ text: title })
       }
       onFocus={(event) => {
         rest.onFocus(event);
@@ -207,7 +208,7 @@ function DirectionLine({
       onClick={onClick}
     >
       <span ref={fit.ref} className="fm-knowledge-panel-name">
-        {row.text}
+        {title}
       </span>
       {tagged ? (
         <span className="fm-knowledge-panel-tag" data-knowledge-direction-scope={row.scope}>

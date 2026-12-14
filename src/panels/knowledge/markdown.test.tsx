@@ -1,0 +1,140 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { pickFrom, seededRandom } from "../../../tests/helpers/seededRandom";
+import { Markdown } from "./markdown";
+
+// The approved readable-rule plan: a rule's body is drawn from a safe markdown
+// subset (paragraphs, lists, bold, inline code, tables) "through a small
+// renderer that passes no raw HTML". Two rules hold for any body:
+// - nothing it says becomes page markup beyond those elements;
+// - drawing it loses none of its words.
+
+const drawn = (source: string) => renderToStaticMarkup(<Markdown source={source} />);
+const inside = (markup: string) => `<div class="fm-kb-md">${markup}</div>`;
+
+const SEED = 0x1214;
+const CASES = 4000;
+
+const TOKENS = [
+  "release",
+  "review",
+  "Überprüfung",
+  "計画",
+  " ",
+  " ",
+  " ",
+  "\n",
+  "\n",
+  "\n\n",
+  "  ",
+  "- ",
+  "\n- ",
+  "\n  - ",
+  "\n  ",
+  // A table whose rows are wider and narrower than its head.
+  "\n| merge |\n|---|\n| check | 計画 |\n",
+  "* ",
+  "3. ",
+  "**",
+  "`",
+  "|",
+  "\\|",
+  "---",
+  "|---|---|\n",
+  ":",
+  "<script>",
+  "</p>",
+  "<img src=x onerror=alert(1)>",
+  "[link](javascript:alert(1))",
+  "&amp;",
+  '"',
+];
+
+function bodyOf(next: () => number): string {
+  return Array.from({ length: 1 + Math.floor(next() * 40) }, () => pickFrom(next, TOKENS)).join("");
+}
+
+const letters = (text: string) => text.match(/\p{L}/gu)?.join("") ?? "";
+
+/** What a reader sees: the markup without its tags, entities read back. */
+const shown = (markup: string) =>
+  markup
+    .replace(/<[^>]*>/g, "")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#x27;/g, "'")
+    .replace(/&amp;/g, "&");
+
+const ALLOWED =
+  /^<(?:div class="fm-kb-md"|li value="\d+"|br\/|(?:p|ul|ol|li|strong|code|table|thead|tbody|tr|th|td)|\/(?:div|p|ul|ol|li|strong|code|table|thead|tbody|tr|th|td))>$/;
+
+describe("a rule's drawn body", () => {
+  it("draws the rule card's table, list, bold and code", () => {
+    expect(
+      drawn(
+        [
+          "Sign in through the **vault**, never by hand:",
+          "",
+          "| Page | Browser |",
+          "|---|---|",
+          "| Public | the task's |",
+          "",
+          "- Sign out first.",
+          "- Run `check-signed-out`.",
+        ].join("\n"),
+      ),
+    ).toBe(
+      inside(
+        "<p>Sign in through the <strong>vault</strong>, never by hand:</p>" +
+          "<table><thead><tr><th>Page</th><th>Browser</th></tr></thead>" +
+          "<tbody><tr><td>Public</td><td>the task&#x27;s</td></tr></tbody></table>" +
+          "<ul><li>Sign out first.</li><li>Run <code>check-signed-out</code>.</li></ul>",
+      ),
+    );
+  });
+
+  it("keeps a numbered list's numbers, nesting and its lines apart", () => {
+    expect(drawn("3. Build.\n   then test.\n   - on the Mac\n4. Merge.")).toBe(
+      inside(
+        '<ol><li value="3">Build.<br/>then test.<ul><li>on the Mac</li></ul></li>' +
+          '<li value="4">Merge.</li></ol>',
+      ),
+    );
+  });
+
+  it("keeps a line that follows a nested list below it", () => {
+    expect(drawn("- Sign out.\n  - on every account\n  then sign back in.")).toBe(
+      inside("<ul><li>Sign out.<ul><li>on every account</li></ul>then sign back in.</li></ul>"),
+    );
+  });
+
+  it("keeps a pipe that is escaped or inside code within its cell", () => {
+    expect(drawn("| Run | Say |\n|---|---|\n| `a | b` | yes \\| no | extra |")).toBe(
+      inside(
+        "<table><thead><tr><th>Run</th><th>Say</th><th></th></tr></thead>" +
+          "<tbody><tr><td><code>a | b</code></td><td>yes | no</td><td>extra</td></tr></tbody></table>",
+      ),
+    );
+  });
+
+  it("shows HTML and unpaired marks as the text they are", () => {
+    expect(drawn('<b onclick="x()">**never</b> `merge')).toBe(
+      inside("<p>&lt;b onclick=&quot;x()&quot;&gt;**never&lt;/b&gt; `merge</p>"),
+    );
+  });
+
+  it("turns no body into other markup and drops none of its words", () => {
+    const next = seededRandom(SEED);
+    for (let run = 0; run < CASES; run++) {
+      const source = bodyOf(next);
+      const markup = drawn(source);
+      const label = `seed ${SEED} run ${run}: ${JSON.stringify(source)}`;
+      expect(
+        (markup.match(/<[^>]*>/g) ?? []).filter((tag) => !ALLOWED.test(tag)),
+        label,
+      ).toEqual([]);
+      expect(letters(shown(markup)), label).toBe(letters(source));
+    }
+  });
+});

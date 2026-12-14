@@ -194,6 +194,7 @@ Knowledge schema 5 adds `direction_heard`, one mark for each direction revision 
 A revision with no mark was saved before marks were kept, and reads as not heard until the captain confirms it once (`docs/knowledge.md`, "Heard from the captain").
 An earlier build refuses a schema 5 collection as it refuses any newer one, so its new agent work pauses until a build that knows the schema opens it.
 Knowledge schema 6 adds `direction_until`, the task whose finish retires a direction, kept per revision; a revision with no row names none, and an earlier build refuses a schema 6 collection the same way.
+Knowledge schema 7 adds `title` and `words` to `directions` and `direction_history`; a revision saved before has neither, its wording is unchanged, it is listed by its first line, and an earlier build refuses a schema 7 collection the same way.
 Main database schema 81 refuses earlier notes-writing builds.
 Before agents start, the service carries active preferences with their identifiers, wording, scope, origin and dates, then removes the old tables.
 A quit after the destination commit but before source removal retries only identical rows; a conflict stops startup.

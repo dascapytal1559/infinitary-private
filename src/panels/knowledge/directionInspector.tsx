@@ -2,9 +2,31 @@ import type { PanelKnowledgeDirectionRead } from "@infinitary/contracts";
 import { Button, focusWithRing } from "@infinitary/ui";
 import { AskButton, Block, Words } from "./inspector";
 import { Pager } from "./lists";
+import { Markdown } from "./markdown";
 import * as m from "./messages.generated";
 import type { Section } from "./place";
-import { directionHeard, directionOrigin, directionScopeName, OP_WORDS, whenOf } from "./words";
+import {
+  directionHeard,
+  directionOrigin,
+  directionScopeName,
+  directionTitle,
+  OP_WORDS,
+  whenOf,
+} from "./words";
+
+/** A rule's text node, with its task keys linked as everywhere else in the inspector. */
+const say = (text: string) => <Words text={text} />;
+
+/** The captain's verbatim words behind a revision, set apart from the rule. */
+function Said({ words }: { words: string | undefined }) {
+  if (!words) return null;
+  return (
+    <blockquote className="fm-kb-words" data-knowledge-direction-words="">
+      <span>{m.knowledgePanelWords()}</span>
+      <Words text={words} />
+    </blockquote>
+  );
+}
 
 export function DirectionInspector({
   read,
@@ -53,16 +75,26 @@ export function DirectionInspector({
       <div className="fm-kb-eyebrow">
         {m.knowledgePanelDirectionEyebrow({ revision: String(note.revision) })}
       </div>
-      <h3 className="fm-kb-heading" data-knowledge-heading="">
-        <Words text={note.text} />
+      <h3
+        className="fm-kb-heading"
+        data-knowledge-heading=""
+        data-knowledge-untitled={note.title ? undefined : ""}
+      >
+        <Words text={directionTitle(note)} />
       </h3>
-      <span className="fm-kb-chip">
-        {note.retired
-          ? m.knowledgePanelRetired()
-          : note.authority === "instruction"
-            ? m.knowledgePanelInstruction()
-            : m.knowledgePanelAdvice()}
-      </span>
+      <div className="fm-kb-chips">
+        <span className="fm-kb-chip">{directionScopeName(note)}</span>
+        <span className="fm-kb-chip">
+          {note.heard ? m.knowledgePanelHeardChip() : m.knowledgePanelNotHeardChip()}
+        </span>
+        <span className="fm-kb-chip">
+          {note.retired
+            ? m.knowledgePanelRetired()
+            : note.authority === "instruction"
+              ? m.knowledgePanelInstruction()
+              : m.knowledgePanelAdvice()}
+        </span>
+      </div>
       <div
         className="fm-kb-sections"
         role="tablist"
@@ -97,26 +129,40 @@ export function DirectionInspector({
       <div className="fm-kb-section" role="tabpanel" data-knowledge-section-body={tab}>
         {tab === "overview" ? (
           <>
-            <Block title={m.knowledgePanelAppliesTo()}>
-              <p>{directionScopeName(note)}</p>
-              <p className="fm-kb-count">{note.scope}</p>
-            </Block>
-            <Block title={m.knowledgePanelRecordedOrigin()}>
-              <p>{directionOrigin(note.origin)}</p>
-              <p className="fm-kb-count">{note.origin}</p>
-            </Block>
-            <Block title={m.knowledgePanelHeardTitle()}>
-              <p data-knowledge-direction-heard={note.heard?.from ?? "none"}>
-                {directionHeard(note.heard)}
+            <div data-knowledge-rule-body="">
+              <Markdown source={note.text} say={say} />
+            </div>
+            <Said words={note.words} />
+            <details className="fm-kb-details">
+              <summary>{m.knowledgePanelDetails()}</summary>
+              <Block title={m.knowledgePanelAppliesTo()}>
+                <p>{directionScopeName(note)}</p>
+                <p className="fm-kb-count">{note.scope}</p>
+              </Block>
+              <Block title={m.knowledgePanelRecordedOrigin()}>
+                <p>{directionOrigin(note.origin)}</p>
+                <p className="fm-kb-count">{note.origin}</p>
+              </Block>
+              <Block title={m.knowledgePanelHeardTitle()}>
+                <p data-knowledge-direction-heard={note.heard?.from ?? "none"}>
+                  {directionHeard(note.heard)}
+                </p>
+              </Block>
+              {note.until ? (
+                <Block title={m.knowledgePanelKeptUntil()}>
+                  <p>
+                    <Words text={m.knowledgePanelUntilDone({ task: note.until.key })} />
+                  </p>
+                </Block>
+              ) : null}
+              <p className="fm-kb-note">{m.knowledgePanelDirectionNote()}</p>
+              <p className="fm-kb-count">
+                {m.knowledgePanelDirectionDates({
+                  created: whenOf(note.createdAt),
+                  updated: whenOf(note.updatedAt),
+                })}
               </p>
-            </Block>
-            <p className="fm-kb-note">{m.knowledgePanelDirectionNote()}</p>
-            <p className="fm-kb-count">
-              {m.knowledgePanelDirectionDates({
-                created: whenOf(note.createdAt),
-                updated: whenOf(note.updatedAt),
-              })}
-            </p>
+            </details>
             <p className="fm-kb-count">{`d:${note.id}`}</p>
           </>
         ) : (
@@ -142,12 +188,19 @@ export function DirectionInspector({
                     when: whenOf(revision.at),
                   })}
                 </div>
+                {revision.title ? (
+                  <p className="fm-kb-revision-title">
+                    <Words text={revision.title} />
+                  </p>
+                ) : null}
+                <Markdown
+                  source={revision.text ?? m.knowledgePanelDirectionRetiredRevision()}
+                  say={say}
+                />
+                <Said words={revision.words} />
                 <p>{directionOrigin(revision.origin)}</p>
                 <p data-knowledge-direction-heard={revision.heard?.from ?? "none"}>
                   {directionHeard(revision.heard)}
-                </p>
-                <p>
-                  <Words text={revision.text ?? m.knowledgePanelDirectionRetiredRevision()} />
                 </p>
                 <p className="fm-kb-note">
                   <Words text={revision.evidence} />

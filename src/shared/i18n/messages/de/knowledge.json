@@ -85,6 +85,7 @@
   "knowledgePanelCountsWithDirections": "{concepts} · {findings} · {directions}",
   "knowledgePanelCurrentShownHere": "Die aktuelle Revision, hier angezeigt",
   "knowledgePanelDeclaredUseNote": "Angegebene Verwendung, kein Beweis, dass die Überlegung richtig war.",
+  "knowledgePanelDetails": "Details",
   "knowledgePanelDirectionCount": {
     "plural": "count",
     "one": "{count} Vorgabe",
@@ -92,7 +93,7 @@
   },
   "knowledgePanelDirectionDates": "{created} · aktualisiert {updated}",
   "knowledgePanelDirectionEyebrow": "Vorgabe · Revision {revision}",
-  "knowledgePanelDirectionHistoryNote": "Änderungen im Wissen bewahren Wortlaut, Herkunft und Projekt jeder Revision.",
+  "knowledgePanelDirectionHistoryNote": "Änderungen im Wissen bewahren Titel, Wortlaut, deine Worte, Herkunft und Projekt jeder Revision.",
   "knowledgePanelDirectionLabel": "{text} · Wissen öffnen",
   "knowledgePanelDirectionNote": "Das Wissen liefert diese Vorgabe. Nur deine Worte sind Anweisungen; kein Eintrag erteilt eine Erlaubnis.",
   "knowledgePanelDirectionRetiredRevision": "Diese Revision hat den Eintrag ohne neue Worte zurückgezogen.",
@@ -150,6 +151,7 @@
     "other": "Graph · {count} Begriffe"
   },
   "knowledgePanelHeardCard": "Von dir gehört: auf der Karte „{title}“",
+  "knowledgePanelHeardChip": "Gehört",
   "knowledgePanelHeardStanding": "Von dir gehört: in deiner stehenden Antwort zu {task}",
   "knowledgePanelHeardTab": "Von dir gehört: im Tab „Crewmitglied“ von {task}",
   "knowledgePanelHeardTitle": "Wo du es gesagt hast",
@@ -165,6 +167,7 @@
   "knowledgePanelInstruction": "Anweisung",
   "knowledgePanelItsSources": "Ihre Quellen",
   "knowledgePanelKeptSources": "Aufbewahrte Quellen",
+  "knowledgePanelKeptUntil": "Behalten bis",
   "knowledgePanelKeyHint": "Pfeile: auswählen · Shift + Pfeile: drehen · Enter: ansehen · Home: zurücksetzen",
   "knowledgePanelMethod": "Methode",
   "knowledgePanelMoreFindings": {
@@ -192,6 +195,7 @@
   "knowledgePanelNoUses": "Noch keine Arbeit hat angegeben, dies verwendet zu haben.",
   "knowledgePanelNone": "Keine",
   "knowledgePanelNotHeard": "Nicht von dir gehört, daher gibt sie allein nichts frei",
+  "knowledgePanelNotHeardChip": "Nicht gehört",
   "knowledgePanelNothingRecorded": "Noch nichts festgehalten",
   "knowledgePanelObservedBy": "Beobachtet · von {author}",
   "knowledgePanelOpLink": "Verknüpft",
@@ -290,6 +294,7 @@
   "knowledgePanelTabFindings": "Erkenntnisse",
   "knowledgePanelTabGraph": "Graph",
   "knowledgePanelUnreadableSummary": "nicht lesbar",
+  "knowledgePanelUntilDone": "{task} ist erledigt",
   "knowledgePanelUseHead": "{by} · Revision {revision} · {when}",
   "knowledgePanelVerdictContradicts": "Widerspricht ihr",
   "knowledgePanelVerdictInconclusive": "Nicht eindeutig",
@@ -297,6 +302,7 @@
   "knowledgePanelViews": "Wissensansichten",
   "knowledgePanelWhereItHolds": "Wo sie gilt",
   "knowledgePanelWhyConnect": "Warum sie zusammenhängen",
+  "knowledgePanelWords": "Deine Worte",
   "knowledgePanelZoomIn": "Vergrößern",
   "knowledgePanelZoomOut": "Verkleinern",
   "knowledgePanelZoomSaid": "Zoom {percent} %."

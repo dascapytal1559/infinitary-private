@@ -2652,13 +2652,14 @@
     <string name="knowledgePanelCountsWithDirections">%1$s · %3$s · %2$s</string>
     <string name="knowledgePanelCurrentShownHere">Die aktuelle Revision, hier angezeigt</string>
     <string name="knowledgePanelDeclaredUseNote">Angegebene Verwendung, kein Beweis, dass die Überlegung richtig war.</string>
+    <string name="knowledgePanelDetails">Details</string>
     <plurals name="knowledgePanelDirectionCount">
         <item quantity="one">%1$s Vorgabe</item>
         <item quantity="other">%1$s Vorgaben</item>
     </plurals>
     <string name="knowledgePanelDirectionDates">%1$s · aktualisiert %2$s</string>
     <string name="knowledgePanelDirectionEyebrow">Vorgabe · Revision %1$s</string>
-    <string name="knowledgePanelDirectionHistoryNote">Änderungen im Wissen bewahren Wortlaut, Herkunft und Projekt jeder Revision.</string>
+    <string name="knowledgePanelDirectionHistoryNote">Änderungen im Wissen bewahren Titel, Wortlaut, deine Worte, Herkunft und Projekt jeder Revision.</string>
     <string name="knowledgePanelDirectionLabel">%1$s · Wissen öffnen</string>
     <string name="knowledgePanelDirectionNote">Das Wissen liefert diese Vorgabe. Nur deine Worte sind Anweisungen; kein Eintrag erteilt eine Erlaubnis.</string>
     <string name="knowledgePanelDirectionRetiredRevision">Diese Revision hat den Eintrag ohne neue Worte zurückgezogen.</string>
@@ -2710,6 +2711,7 @@
         <item quantity="other">Graph · %1$s Begriffe</item>
     </plurals>
     <string name="knowledgePanelHeardCard">Von dir gehört: auf der Karte „%1$s“</string>
+    <string name="knowledgePanelHeardChip">Gehört</string>
     <string name="knowledgePanelHeardStanding">Von dir gehört: in deiner stehenden Antwort zu %1$s</string>
     <string name="knowledgePanelHeardTab">Von dir gehört: im Tab „Crewmitglied“ von %1$s</string>
     <string name="knowledgePanelHeardTitle">Wo du es gesagt hast</string>
@@ -2724,6 +2726,7 @@
     <string name="knowledgePanelInstruction">Anweisung</string>
     <string name="knowledgePanelItsSources">Ihre Quellen</string>
     <string name="knowledgePanelKeptSources">Aufbewahrte Quellen</string>
+    <string name="knowledgePanelKeptUntil">Behalten bis</string>
     <string name="knowledgePanelKeyHint">Pfeile: auswählen · Shift + Pfeile: drehen · Enter: ansehen · Home: zurücksetzen</string>
     <string name="knowledgePanelMethod">Methode</string>
     <plurals name="knowledgePanelMoreFindings">
@@ -2750,6 +2753,7 @@
     <string name="knowledgePanelNoUses">Noch keine Arbeit hat angegeben, dies verwendet zu haben.</string>
     <string name="knowledgePanelNone">Keine</string>
     <string name="knowledgePanelNotHeard">Nicht von dir gehört, daher gibt sie allein nichts frei</string>
+    <string name="knowledgePanelNotHeardChip">Nicht gehört</string>
     <string name="knowledgePanelNothingRecorded">Noch nichts festgehalten</string>
     <string name="knowledgePanelObservedBy">Beobachtet · von %1$s</string>
     <string name="knowledgePanelOpLink">Verknüpft</string>
@@ -2847,6 +2851,7 @@
     <string name="knowledgePanelTabFindings">Erkenntnisse</string>
     <string name="knowledgePanelTabGraph">Graph</string>
     <string name="knowledgePanelUnreadableSummary">nicht lesbar</string>
+    <string name="knowledgePanelUntilDone">%1$s ist erledigt</string>
     <string name="knowledgePanelUseHead">%1$s · Revision %2$s · %3$s</string>
     <string name="knowledgePanelVerdictContradicts">Widerspricht ihr</string>
     <string name="knowledgePanelVerdictInconclusive">Nicht eindeutig</string>
@@ -2854,6 +2859,7 @@
     <string name="knowledgePanelViews">Wissensansichten</string>
     <string name="knowledgePanelWhereItHolds">Wo sie gilt</string>
     <string name="knowledgePanelWhyConnect">Warum sie zusammenhängen</string>
+    <string name="knowledgePanelWords">Deine Worte</string>
     <string name="knowledgePanelZoomIn">Vergrößern</string>
     <string name="knowledgePanelZoomOut">Verkleinern</string>
     <string name="knowledgePanelZoomSaid">Zoom %1$s %%.</string>

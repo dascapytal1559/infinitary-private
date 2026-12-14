@@ -10,7 +10,7 @@ import type {
   KnowledgeDirectionsArgs,
   KnowledgeDirectionUntil,
 } from "@shared/knowledge";
-import { servedUntil } from "@shared/knowledge";
+import { DIRECTION_TITLE_MAX, servedUntil } from "@shared/knowledge";
 import type { AppDatabase } from "../storage/db";
 import type { DirectionMark, DirectionRow } from "../storage/knowledgeStore";
 import {
@@ -175,7 +175,9 @@ export class StandingDirections {
         .filter((row) => !row.retired)
         .filter((row) => this.known(row.scope))
         .filter((row) => scope === "all" || row.scope === scope)
-        .filter((row) => !query || row.text.toLocaleLowerCase().includes(query))
+        .filter(
+          (row) => !query || `${row.title ?? ""}\n${row.text}`.toLocaleLowerCase().includes(query),
+        )
         .sort(
           (a, b) =>
             Number(b.origin === "captain-turn") - Number(a.origin === "captain-turn") ||
@@ -237,6 +239,7 @@ export class StandingDirections {
         state: "ready",
         direction: {
           ...this.row(row),
+          ...(row.words ? { words: row.words } : {}),
           retired: row.retired,
           createdAt: row.createdAt,
           history: rows.map(({ heard, until, ...revision }) => ({
@@ -307,6 +310,19 @@ export class StandingDirections {
         ? (previous?.text ?? "")
         : clean(change.text, "text", MAX.explanation, true);
     const reason = clean(change.reason, "reason", MAX.reason, true);
+    // A title or words the change does not carry stay as they were, as until does.
+    const title =
+      change.op !== "retire" && change.title !== undefined
+        ? // A title is one line wherever it is listed.
+          clean(change.title, "title", DIRECTION_TITLE_MAX, true).replace(/\s+/g, " ")
+        : previous?.title;
+    const asksWords = change.op === "retire" ? undefined : change.words;
+    const words =
+      asksWords === undefined
+        ? previous?.words
+        : asksWords === null
+          ? undefined
+          : clean(asksWords, "words", MAX.explanation, true);
     // A revise or retire that names no task keeps the one its direction
     // waits on; null clears it. Only the dispatcher's resolved key is kept.
     const asked = change.op === "retire" ? undefined : change.until;
@@ -322,6 +338,8 @@ export class StandingDirections {
       id,
       scope,
       text,
+      ...(title ? { title } : {}),
+      ...(words ? { words } : {}),
       origin: "captain-turn",
       revision: (previous?.revision ?? 0) + 1,
       retired: change.op === "retire",
@@ -388,6 +406,19 @@ export class StandingDirections {
   }
 
   /**
+   * The current directions saved without a title, which the captain is
+   * offered once, rewritten (`directionsToRewrite.ts`). Read as `unmarked`
+   * reads.
+   */
+  untitled(): KnowledgeDirectionRow[] | { state: "unavailable"; reason: string } {
+    return this.handle.browsing((store) =>
+      (store?.directions() ?? [])
+        .filter((row) => !row.retired && !row.title && this.known(row.scope))
+        .map((row) => this.row(row)),
+    );
+  }
+
+  /**
    * Each direction's current revision and whether it is retired, read as a
    * browser read is (`unmarked`): what an override citing a direction checks
    * it still rests on (`CaptainOverrides.directionsChanged`). A collection
@@ -429,6 +460,7 @@ export class StandingDirections {
       id: row.id,
       kind: "direction",
       text: row.text,
+      ...(row.title ? { title: row.title } : {}),
       scope: row.scope,
       scopeName:
         row.scope === PRIVATE_SCOPE
@@ -467,6 +499,8 @@ export function renderDirections(rows: readonly KnowledgeDirectionRow[]): string
         revision: row.revision,
         heard: row.heard ? servedHeard(row.heard) : false,
         ...servedUntil(row.until),
+        ...(row.title ? { title: row.title } : {}),
+        // The body whole; the captain's words are read with the knowledge tool.
         text: row.text,
       }),
     ),

@@ -2294,9 +2294,10 @@
 "knowledgePanelCountsWithDirections" = "%1$@ · %3$@ · %2$@";
 "knowledgePanelCurrentShownHere" = "当前修订，显示在此处";
 "knowledgePanelDeclaredUseNote" = "这是申报的使用，不能证明推理正确。";
+"knowledgePanelDetails" = "详细信息";
 "knowledgePanelDirectionDates" = "%1$@ · 更新于 %2$@";
 "knowledgePanelDirectionEyebrow" = "指引 · 修订 %1$@";
-"knowledgePanelDirectionHistoryNote" = "在知识中所做的编辑，会为每个修订保留措辞、出处和项目。";
+"knowledgePanelDirectionHistoryNote" = "在知识中所做的编辑，会为每个修订保留标题、措辞、您的原话、出处和项目。";
 "knowledgePanelDirectionLabel" = "%1$@ · 打开知识";
 "knowledgePanelDirectionNote" = "这条指引由知识提供。只有你的话才是指示；任何记录都不会授予许可。";
 "knowledgePanelDirectionRetiredRevision" = "此修订停用了这条记录，没有新的措辞。";
@@ -2324,6 +2325,7 @@
 "knowledgePanelGraphLabel" = "三维概念图";
 "knowledgePanelGraphLegend" = "实线箭头：已记录的论断 · 虚线：一起阅读 · 深度仅为布局";
 "knowledgePanelHeardCard" = "听你说过，在卡片“%1$@”上";
+"knowledgePanelHeardChip" = "已听到";
 "knowledgePanelHeardStanding" = "听你说过，在你对 %1$@ 的有效回复里";
 "knowledgePanelHeardTab" = "听你说过，在 %1$@ 的“船员”标签页里";
 "knowledgePanelHeardTitle" = "在哪里听你说的";
@@ -2334,6 +2336,7 @@
 "knowledgePanelInstruction" = "指示";
 "knowledgePanelItsSources" = "它的来源";
 "knowledgePanelKeptSources" = "保存的来源";
+"knowledgePanelKeptUntil" = "保留至";
 "knowledgePanelKeyHint" = "方向键：选择 · Shift + 方向键：旋转 · Enter：查看 · Home：重置";
 "knowledgePanelMethod" = "方法";
 "knowledgePanelNearbyReach" = "“附近”的范围";
@@ -2356,6 +2359,7 @@
 "knowledgePanelNoUses" = "还没有工作申报用到了它。";
 "knowledgePanelNone" = "无";
 "knowledgePanelNotHeard" = "没有听你说过，因此它本身不批准任何事";
+"knowledgePanelNotHeardChip" = "未听到";
 "knowledgePanelNothingRecorded" = "还没有记录任何内容";
 "knowledgePanelObservedBy" = "观察得出 · 由 %1$@";
 "knowledgePanelOpLink" = "已关联";
@@ -2449,6 +2453,7 @@
 "knowledgePanelTabFindings" = "发现";
 "knowledgePanelTabGraph" = "图谱";
 "knowledgePanelUnreadableSummary" = "无法读取";
+"knowledgePanelUntilDone" = "%1$@ 完成";
 "knowledgePanelUseHead" = "%1$@ · 修订 %2$@ · %3$@";
 "knowledgePanelVerdictContradicts" = "与它矛盾";
 "knowledgePanelVerdictInconclusive" = "无定论";
@@ -2456,6 +2461,7 @@
 "knowledgePanelViews" = "知识视图";
 "knowledgePanelWhereItHolds" = "适用条件";
 "knowledgePanelWhyConnect" = "为何关联";
+"knowledgePanelWords" = "您的原话";
 "knowledgePanelZoomIn" = "放大";
 "knowledgePanelZoomOut" = "缩小";
 "knowledgePanelZoomSaid" = "缩放 %1$@%%。";

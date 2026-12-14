@@ -500,6 +500,106 @@
   color: var(--fg-1);
 }
 
+/* A rule saved without a title is headed by its first line, which the body below says whole. */
+.fm-kb-heading[data-knowledge-untitled] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.fm-kb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+/* A rule's body as the markdown draws it, and the captain's words set apart under it. */
+
+.fm-kb-md {
+  font-size: var(--text-base);
+  color: var(--fg-1);
+  overflow-wrap: anywhere;
+}
+
+.fm-kb-md p,
+.fm-kb-md ul,
+.fm-kb-md ol,
+.fm-kb-md table {
+  margin: 0 0 var(--space-2);
+}
+
+.fm-kb-md > :last-child {
+  margin-bottom: 0;
+}
+
+.fm-kb-md ul,
+.fm-kb-md ol {
+  padding-inline-start: var(--space-5);
+}
+
+.fm-kb-md li ul,
+.fm-kb-md li ol {
+  margin: 0;
+}
+
+.fm-kb-md strong {
+  font-weight: 600;
+}
+
+.fm-kb-md code {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--fg-2);
+}
+
+.fm-kb-md table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.fm-kb-md th,
+.fm-kb-md td {
+  padding: var(--space-1) var(--space-2) var(--space-1) 0;
+  border-bottom: 1px solid var(--line-1);
+  text-align: start;
+  vertical-align: top;
+}
+
+.fm-kb-md th {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--fg-2);
+}
+
+.fm-kb-words {
+  margin: 0;
+  padding-inline-start: var(--space-2);
+  border-inline-start: 2px solid var(--accent);
+  font-size: var(--text-sm);
+  color: var(--fg-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.fm-kb-words > span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--fg-3);
+}
+
+.fm-kb-details > summary {
+  cursor: pointer;
+  font-size: var(--text-sm);
+  color: var(--fg-3);
+}
+
+.fm-kb-revision-title {
+  font-weight: 500;
+  color: var(--fg-1);
+}
+
 .fm-kb-section {
   display: flex;
   flex-direction: column;

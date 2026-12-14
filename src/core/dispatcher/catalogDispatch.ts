@@ -578,6 +578,7 @@ export function createCatalogDispatch({
           {
             op,
             text: direction.text,
+            ...(direction.title ? { title: direction.title } : {}),
             heard: Boolean(direction.heard),
             wasHeard: Boolean(wasHeard),
           },

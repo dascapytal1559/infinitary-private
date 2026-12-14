@@ -2652,13 +2652,14 @@
     <string name="knowledgePanelCountsWithDirections">%1$s · %3$s · %2$s</string>
     <string name="knowledgePanelCurrentShownHere">The current revision, shown here</string>
     <string name="knowledgePanelDeclaredUseNote">Declared use, not proof the reasoning was right.</string>
+    <string name="knowledgePanelDetails">Details</string>
     <plurals name="knowledgePanelDirectionCount">
         <item quantity="one">%1$s direction</item>
         <item quantity="other">%1$s directions</item>
     </plurals>
     <string name="knowledgePanelDirectionDates">%1$s · updated %2$s</string>
     <string name="knowledgePanelDirectionEyebrow">Direction · revision %1$s</string>
-    <string name="knowledgePanelDirectionHistoryNote">Edits made in Knowledge keep the wording, origin and project for each revision.</string>
+    <string name="knowledgePanelDirectionHistoryNote">Edits made in Knowledge keep the title, wording, your words, origin and project for each revision.</string>
     <string name="knowledgePanelDirectionLabel">%1$s · Open Knowledge</string>
     <string name="knowledgePanelDirectionNote">Knowledge supplies this direction. Only your words are instructions; no record grants permission.</string>
     <string name="knowledgePanelDirectionRetiredRevision">This revision retired the record without new words.</string>
@@ -2710,6 +2711,7 @@
         <item quantity="other">Graph · %1$s concepts</item>
     </plurals>
     <string name="knowledgePanelHeardCard">Heard from you on the card “%1$s”</string>
+    <string name="knowledgePanelHeardChip">Heard</string>
     <string name="knowledgePanelHeardStanding">Heard from you in your standing reply on %1$s</string>
     <string name="knowledgePanelHeardTab">Heard from you in the Crewmate tab of %1$s</string>
     <string name="knowledgePanelHeardTitle">Where you said it</string>
@@ -2724,6 +2726,7 @@
     <string name="knowledgePanelInstruction">Instruction</string>
     <string name="knowledgePanelItsSources">Its sources</string>
     <string name="knowledgePanelKeptSources">Kept sources</string>
+    <string name="knowledgePanelKeptUntil">Kept until</string>
     <string name="knowledgePanelKeyHint">Arrows: select · Shift + arrows: orbit · Enter: inspect · Home: reset</string>
     <string name="knowledgePanelMethod">Method</string>
     <plurals name="knowledgePanelMoreFindings">
@@ -2750,6 +2753,7 @@
     <string name="knowledgePanelNoUses">No work has declared it used this yet.</string>
     <string name="knowledgePanelNone">None</string>
     <string name="knowledgePanelNotHeard">Not heard from you, so it approves nothing on its own</string>
+    <string name="knowledgePanelNotHeardChip">Not heard</string>
     <string name="knowledgePanelNothingRecorded">Nothing is recorded yet</string>
     <string name="knowledgePanelObservedBy">Observed · by %1$s</string>
     <string name="knowledgePanelOpLink">Linked</string>
@@ -2847,6 +2851,7 @@
     <string name="knowledgePanelTabFindings">Findings</string>
     <string name="knowledgePanelTabGraph">Graph</string>
     <string name="knowledgePanelUnreadableSummary">cannot be read</string>
+    <string name="knowledgePanelUntilDone">%1$s is done</string>
     <string name="knowledgePanelUseHead">%1$s · revision %2$s · %3$s</string>
     <string name="knowledgePanelVerdictContradicts">Contradicts it</string>
     <string name="knowledgePanelVerdictInconclusive">Inconclusive</string>
@@ -2854,6 +2859,7 @@
     <string name="knowledgePanelViews">Knowledge views</string>
     <string name="knowledgePanelWhereItHolds">Where it holds</string>
     <string name="knowledgePanelWhyConnect">Why these connect</string>
+    <string name="knowledgePanelWords">Your words</string>
     <string name="knowledgePanelZoomIn">Zoom in</string>
     <string name="knowledgePanelZoomOut">Zoom out</string>
     <string name="knowledgePanelZoomSaid">Zoom %1$s%%.</string>

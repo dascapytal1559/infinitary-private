@@ -1,13 +1,13 @@
 ---
 source:
   start:
-    "660e0826e0708ebf"
+    "06c6b7f235bc30f6"
   "#give-a-standing-direction":
-    "23e242a9526004f7"
+    "71991c96af931f11"
   "#who-follows-a-direction":
     "452ad73bf8c2e39a"
   "#see-change-or-retire-a-direction":
-    "d371a93804d555ac"
+    "c72ca1e9bfbb664d"
   "#tell-your-first-mate-about-yourself":
     "9bd023e405ba11f3"
   "#save-a-source":
@@ -15,7 +15,7 @@ source:
   "#concepts-and-findings":
     "2ed5abcb78e5f680"
   "#open-knowledge":
-    "cd310fbaec38ff3e"
+    "46631a57175b415e"
   "#where-it-is-kept":
     "092b0ef4921aa357"
 title: Conhecimento
@@ -29,8 +29,8 @@ Ele guarda três tipos de coisa:
 - Contexto pessoal: o que você conta ao seu imediato sobre você.
 - Fontes salvas: artigos e páginas que você pediu para sua tripulação guardar, com o que eles dizem.
 
-<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="O cartão de Conhecimento na aba Diretrizes: quatro diretrizes com as suas próprias palavras, uma para Em todo lugar, uma só para o seu imediato e uma para cada um dos projetos harbor e website, com a diretriz de lançamento do Harbor selecionada." width="1031" height="580" />
-<img class="picture-light" src="/pictures/knowledge-light.webp" alt="O cartão de Conhecimento na aba Diretrizes: quatro diretrizes com as suas próprias palavras, uma para Em todo lugar, uma só para o seu imediato e uma para cada um dos projetos harbor e website, com a diretriz de lançamento do Harbor selecionada." width="1031" height="580" />
+<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="O cartão Conhecimento na aba Diretrizes: quatro diretrizes listadas pelo nome, uma para Em todo lugar, uma só para o seu imediato e uma para cada um dos projetos harbor e website, com a diretriz de lançamento do Harbor aberta, mostrando a regra e as suas palavras." width="1600" height="900" />
+<img class="picture-light" src="/pictures/knowledge-light.webp" alt="O cartão Conhecimento na aba Diretrizes: quatro diretrizes listadas pelo nome, uma para Em todo lugar, uma só para o seu imediato e uma para cada um dos projetos harbor e website, com a diretriz de lançamento do Harbor aberta, mostrando a regra e as suas palavras." width="1600" height="900" />
 
 ## Dar uma diretriz permanente {#give-a-standing-direction}
 
@@ -38,8 +38,13 @@ Diga ao seu imediato, com as suas palavras, como você quer que algo seja feito 
 Por exemplo, “daqui em diante, me pergunte antes de mesclar qualquer coisa em website” ou “use o Claude em todas as tarefas do projeto docs”.
 Seu imediato decide quando suas palavras são para durar e as guarda como uma diretriz.
 Ele também pode guardar uma a partir de uma escolha que você faz em um cartão, quando essa escolha deve valer para trabalhos futuros.
+Cada diretriz tem um nome curto e a regra em instruções claras, que podem usar listas, tabelas, negrito e código.
+Quando a regra vem de algo que você disse, suas palavras são guardadas ao lado dela, sem mudanças.
+Seu imediato e sua tripulação leem o nome e a regra.
+Se você guardou diretrizes antes de elas terem nome, seu imediato oferece uma vez, em um cartão, reescrevê-las assim, e muda só as que você marcar.
 Quando você corrige sua tripulação em uma resposta, seu imediato pode oferecer, em um cartão com o título **Guardar isto para trabalhos futuros?**, guardar sua correção onde ela se encaixa: para um projeto, em todo lugar ou só para o seu imediato.
 O cartão pergunta pelo lugar que seu imediato propõe, como **Guardar para Harbor**, e pode oferecer outro, como **Guardar em todo lugar**; a regra fica guardada onde diz o botão que você apertar.
+O cartão pode mostrar o nome da regra acima do texto dela.
 Escolha **Só desta vez** para não guardar nada, ou responda no cartão para mudar antes a redação ou o lugar.
 Quando sua correção muda uma diretriz que você já tem, o cartão mostra a redação atual ao lado da proposta: as palavras removidas aparecem riscadas e as adicionadas, destacadas.
 
@@ -76,7 +81,8 @@ Depois de atualizar de uma versão que não anotava isso, seu imediato pergunta 
 ## Ver, mudar ou desativar uma diretriz {#see-change-or-retire-a-direction}
 
 O painel **Conhecimento** fica embaixo de **Tarefas**, no lado direito da janela, assim que houver algo no Conhecimento.
-Ele lista até quatro das suas diretrizes, das mais novas para as mais antigas.
+Ele lista até quatro das suas diretrizes pelo nome, das mais novas para as mais antigas.
+Uma guardada antes de as diretrizes terem nome mostra a primeira linha dela.
 Ao lado de cada uma, ele diz para quem a diretriz é, como o nome de um projeto ou **Só o imediato**.
 Uma diretriz de **Em todo lugar** não tem nome ao lado, já que todos a leem.
 Clique em uma diretriz para lê-la, ou no link que as conta, como **Todas as diretrizes (6)**, para ver todas.
@@ -148,8 +154,10 @@ O Conhecimento se abre no próprio cartão, com quatro abas:
 
 **Buscar** procura na aba em que você está.
 Escolha qualquer item para lê-lo ao lado da lista, em **Visão geral**, **Evidências**, **Histórico** e **Usado em**.
-Uma diretriz mostra **Visão geral** e **Histórico**, que guarda cada versão anterior das palavras dela.
-Em **Onde você disse**, uma diretriz diz se as palavras atuais dela foram ouvidas de você e onde, e **Histórico** diz o mesmo de cada versão anterior.
+Uma diretriz mostra **Visão geral** e **Histórico**.
+**Visão geral** mostra a regra, para quem ela vale, se foi ouvida de você, e as suas palavras.
+**Detalhes** traz de onde ela veio, as datas e **Onde você disse**, que diz onde o texto atual foi ouvido.
+**Histórico** guarda cada nome, texto e versão anterior das suas palavras, e diz se cada um foi ouvido de você.
 
 **Perguntar sobre isto**, embaixo de cada seção, começa sua próxima mensagem ao seu imediato com uma pergunta sobre o que você está lendo.
 Nada é enviado até você enviar.

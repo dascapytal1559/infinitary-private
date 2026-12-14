@@ -3008,6 +3008,7 @@
     <string name="knowledgePanelCountsWithDirections">%1$s · %3$s · %2$s</string>
     <string name="knowledgePanelCurrentShownHere">التعديل الحالي، معروض هنا</string>
     <string name="knowledgePanelDeclaredUseNote">استخدام مُعلن، وليس دليلًا على صحة الاستدلال.</string>
+    <string name="knowledgePanelDetails">التفاصيل</string>
     <plurals name="knowledgePanelDirectionCount">
         <item quantity="zero">%1$s توجيه</item>
         <item quantity="one">%1$s توجيه</item>
@@ -3018,7 +3019,7 @@
     </plurals>
     <string name="knowledgePanelDirectionDates">%1$s · حُدّث %2$s</string>
     <string name="knowledgePanelDirectionEyebrow">توجيه · التعديل %1$s</string>
-    <string name="knowledgePanelDirectionHistoryNote">تحتفظ التعديلات التي تُجرى في المعرفة بالصياغة والمصدر والمشروع لكل تعديل.</string>
+    <string name="knowledgePanelDirectionHistoryNote">تحتفظ التعديلات التي تُجرى في المعرفة بالعنوان والصياغة وكلماتك والمصدر والمشروع لكل تعديل.</string>
     <string name="knowledgePanelDirectionLabel">%1$s · فتح المعرفة</string>
     <string name="knowledgePanelDirectionNote">تقدّم المعرفة هذا التوجيه. كلماتك وحدها هي التعليمات؛ ولا يمنح أي سجل إذنًا.</string>
     <string name="knowledgePanelDirectionRetiredRevision">استبعد هذا التعديل السجل دون كلمات جديدة.</string>
@@ -3094,6 +3095,7 @@
         <item quantity="other">المخطط · %1$s مفهوم</item>
     </plurals>
     <string name="knowledgePanelHeardCard">سُمع منك على البطاقة «%1$s»</string>
+    <string name="knowledgePanelHeardChip">مسموعة</string>
     <string name="knowledgePanelHeardStanding">سُمع منك في ردك القائم على %1$s</string>
     <string name="knowledgePanelHeardTab">سُمع منك في تبويب «فرد الطاقم» في %1$s</string>
     <string name="knowledgePanelHeardTitle">أين قلته</string>
@@ -3112,6 +3114,7 @@
     <string name="knowledgePanelInstruction">تعليمة</string>
     <string name="knowledgePanelItsSources">مصادرها</string>
     <string name="knowledgePanelKeptSources">المصادر المحفوظة</string>
+    <string name="knowledgePanelKeptUntil">محفوظة حتى</string>
     <string name="knowledgePanelKeyHint">الأسهم: تحديد · Shift + الأسهم: تدوير · Enter: فحص · Home: إعادة ضبط</string>
     <string name="knowledgePanelMethod">الطريقة</string>
     <plurals name="knowledgePanelMoreFindings">
@@ -3142,6 +3145,7 @@
     <string name="knowledgePanelNoUses">لم يُعلن أي عمل بعد أنه استخدم هذا.</string>
     <string name="knowledgePanelNone">لا شيء</string>
     <string name="knowledgePanelNotHeard">لم يُسمع منك، لذا لا يوافق على شيء بمفرده</string>
+    <string name="knowledgePanelNotHeardChip">غير مسموعة</string>
     <string name="knowledgePanelNothingRecorded">لم يُسجّل شيء بعد</string>
     <string name="knowledgePanelObservedBy">ملاحَظة · بواسطة %1$s</string>
     <string name="knowledgePanelOpLink">رُبط</string>
@@ -3243,6 +3247,7 @@
     <string name="knowledgePanelTabFindings">النتائج</string>
     <string name="knowledgePanelTabGraph">المخطط</string>
     <string name="knowledgePanelUnreadableSummary">تتعذّر قراءتها</string>
+    <string name="knowledgePanelUntilDone">إنجاز %1$s</string>
     <string name="knowledgePanelUseHead">%1$s · التعديل %2$s · %3$s</string>
     <string name="knowledgePanelVerdictContradicts">تناقضها</string>
     <string name="knowledgePanelVerdictInconclusive">غير حاسم</string>
@@ -3250,6 +3255,7 @@
     <string name="knowledgePanelViews">طرق عرض المعرفة</string>
     <string name="knowledgePanelWhereItHolds">حيث تصحّ</string>
     <string name="knowledgePanelWhyConnect">لماذا يرتبطان</string>
+    <string name="knowledgePanelWords">كلماتك</string>
     <string name="knowledgePanelZoomIn">تكبير</string>
     <string name="knowledgePanelZoomOut">تصغير</string>
     <string name="knowledgePanelZoomSaid">التكبير %1$s%%.</string>

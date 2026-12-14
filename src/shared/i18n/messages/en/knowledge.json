@@ -85,6 +85,7 @@
   "knowledgePanelCountsWithDirections": "{concepts} · {findings} · {directions}",
   "knowledgePanelCurrentShownHere": "The current revision, shown here",
   "knowledgePanelDeclaredUseNote": "Declared use, not proof the reasoning was right.",
+  "knowledgePanelDetails": "Details",
   "knowledgePanelDirectionCount": {
     "plural": "count",
     "one": "{count} direction",
@@ -92,7 +93,7 @@
   },
   "knowledgePanelDirectionDates": "{created} · updated {updated}",
   "knowledgePanelDirectionEyebrow": "Direction · revision {revision}",
-  "knowledgePanelDirectionHistoryNote": "Edits made in Knowledge keep the wording, origin and project for each revision.",
+  "knowledgePanelDirectionHistoryNote": "Edits made in Knowledge keep the title, wording, your words, origin and project for each revision.",
   "knowledgePanelDirectionLabel": "{text} · Open Knowledge",
   "knowledgePanelDirectionNote": "Knowledge supplies this direction. Only your words are instructions; no record grants permission.",
   "knowledgePanelDirectionRetiredRevision": "This revision retired the record without new words.",
@@ -150,6 +151,7 @@
     "other": "Graph · {count} concepts"
   },
   "knowledgePanelHeardCard": "Heard from you on the card “{title}”",
+  "knowledgePanelHeardChip": "Heard",
   "knowledgePanelHeardStanding": "Heard from you in your standing reply on {task}",
   "knowledgePanelHeardTab": "Heard from you in the Crewmate tab of {task}",
   "knowledgePanelHeardTitle": "Where you said it",
@@ -165,6 +167,7 @@
   "knowledgePanelInstruction": "Instruction",
   "knowledgePanelItsSources": "Its sources",
   "knowledgePanelKeptSources": "Kept sources",
+  "knowledgePanelKeptUntil": "Kept until",
   "knowledgePanelKeyHint": "Arrows: select · Shift + arrows: orbit · Enter: inspect · Home: reset",
   "knowledgePanelMethod": "Method",
   "knowledgePanelMoreFindings": {
@@ -192,6 +195,7 @@
   "knowledgePanelNoUses": "No work has declared it used this yet.",
   "knowledgePanelNone": "None",
   "knowledgePanelNotHeard": "Not heard from you, so it approves nothing on its own",
+  "knowledgePanelNotHeardChip": "Not heard",
   "knowledgePanelNothingRecorded": "Nothing is recorded yet",
   "knowledgePanelObservedBy": "Observed · by {author}",
   "knowledgePanelOpLink": "Linked",
@@ -290,6 +294,7 @@
   "knowledgePanelTabFindings": "Findings",
   "knowledgePanelTabGraph": "Graph",
   "knowledgePanelUnreadableSummary": "cannot be read",
+  "knowledgePanelUntilDone": "{task} is done",
   "knowledgePanelUseHead": "{by} · revision {revision} · {when}",
   "knowledgePanelVerdictContradicts": "Contradicts it",
   "knowledgePanelVerdictInconclusive": "Inconclusive",
@@ -297,6 +302,7 @@
   "knowledgePanelViews": "Knowledge views",
   "knowledgePanelWhereItHolds": "Where it holds",
   "knowledgePanelWhyConnect": "Why these connect",
+  "knowledgePanelWords": "Your words",
   "knowledgePanelZoomIn": "Zoom in",
   "knowledgePanelZoomOut": "Zoom out",
   "knowledgePanelZoomSaid": "Zoom {percent}%."

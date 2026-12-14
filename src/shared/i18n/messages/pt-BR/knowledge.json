@@ -91,6 +91,7 @@
   "knowledgePanelCountsWithDirections": "{concepts} · {findings} · {directions}",
   "knowledgePanelCurrentShownHere": "A versão atual, mostrada aqui",
   "knowledgePanelDeclaredUseNote": "Uso declarado, não prova de que o raciocínio estava certo.",
+  "knowledgePanelDetails": "Detalhes",
   "knowledgePanelDirectionCount": {
     "plural": "count",
     "one": "{count} diretriz",
@@ -99,7 +100,7 @@
   },
   "knowledgePanelDirectionDates": "{created} · atualizada {updated}",
   "knowledgePanelDirectionEyebrow": "Diretriz · versão {revision}",
-  "knowledgePanelDirectionHistoryNote": "Edições feitas no Conhecimento guardam o texto, a origem e o projeto de cada versão.",
+  "knowledgePanelDirectionHistoryNote": "Edições feitas no Conhecimento guardam o título, o texto, suas palavras, a origem e o projeto de cada versão.",
   "knowledgePanelDirectionLabel": "{text} · Abrir Conhecimento",
   "knowledgePanelDirectionNote": "O Conhecimento fornece esta diretriz. Só as suas palavras são instruções; nenhum registro concede permissão.",
   "knowledgePanelDirectionRetiredRevision": "Esta versão desativou o registro sem palavras novas.",
@@ -163,6 +164,7 @@
     "other": "Grafo · {count} conceitos"
   },
   "knowledgePanelHeardCard": "Ouvida de você, no cartão “{title}”",
+  "knowledgePanelHeardChip": "Ouvida",
   "knowledgePanelHeardStanding": "Ouvida de você, na sua resposta permanente em {task}",
   "knowledgePanelHeardTab": "Ouvida de você, na aba Tripulante de {task}",
   "knowledgePanelHeardTitle": "Onde você disse",
@@ -179,6 +181,7 @@
   "knowledgePanelInstruction": "Instrução",
   "knowledgePanelItsSources": "As fontes",
   "knowledgePanelKeptSources": "Fontes guardadas",
+  "knowledgePanelKeptUntil": "Mantida até",
   "knowledgePanelKeyHint": "Setas: selecionar · Shift + setas: girar · Enter: inspecionar · Home: redefinir",
   "knowledgePanelMethod": "Método",
   "knowledgePanelMoreFindings": {
@@ -207,6 +210,7 @@
   "knowledgePanelNoUses": "Nenhum trabalho declarou ainda que usou isto.",
   "knowledgePanelNone": "Nenhum",
   "knowledgePanelNotHeard": "Não ouvida de você, por isso não aprova nada sozinha",
+  "knowledgePanelNotHeardChip": "Não ouvida",
   "knowledgePanelNothingRecorded": "Nada registrado ainda",
   "knowledgePanelObservedBy": "Observada · por {author}",
   "knowledgePanelOpLink": "Vinculado",
@@ -306,6 +310,7 @@
   "knowledgePanelTabFindings": "Constatações",
   "knowledgePanelTabGraph": "Grafo",
   "knowledgePanelUnreadableSummary": "não pode ser lido",
+  "knowledgePanelUntilDone": "{task} ser concluída",
   "knowledgePanelUseHead": "{by} · versão {revision} · {when}",
   "knowledgePanelVerdictContradicts": "Contradiz",
   "knowledgePanelVerdictInconclusive": "Inconclusiva",
@@ -313,6 +318,7 @@
   "knowledgePanelViews": "Visualizações do Conhecimento",
   "knowledgePanelWhereItHolds": "Onde vale",
   "knowledgePanelWhyConnect": "Por que se conectam",
+  "knowledgePanelWords": "Suas palavras",
   "knowledgePanelZoomIn": "Aumentar zoom",
   "knowledgePanelZoomOut": "Diminuir zoom",
   "knowledgePanelZoomSaid": "Zoom {percent}%."

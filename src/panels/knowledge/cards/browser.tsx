@@ -36,7 +36,7 @@ import {
   TABS,
   type Tab,
 } from "../place";
-import { askWords, directionsEverywhere, EVERYWHERE } from "../words";
+import { askWords, directionsEverywhere, directionTitle, EVERYWHERE } from "../words";
 
 /**
  * The knowledge browser (docs/knowledge.md, "The browser"; the design
@@ -282,9 +282,11 @@ export default function KnowledgeBrowser({ card, reads, point, view }: PanelProp
         : undefined) ??
       (entry?.state === "ready" && entry.entry.id === id ? entry.entry.title : undefined);
     if (selection.kind === "direction") {
-      return directions?.state === "ready"
-        ? (directions.rows.find((row) => row.id === selection.id)?.text ?? null)
-        : null;
+      const row =
+        directions?.state === "ready"
+          ? directions.rows.find((found) => found.id === selection.id)
+          : undefined;
+      return row ? directionTitle(row) : null;
     }
     if (selection.kind !== "connection") return title(selection.id) ?? null;
     const line = graphRead?.connections.find((connection) => connection.id === selection.id);
@@ -440,7 +442,9 @@ export default function KnowledgeBrowser({ card, reads, point, view }: PanelProp
     if (!selection) return null;
     if (selection.kind === "direction") {
       const note = directionRead?.state === "ready" ? directionRead.direction : null;
-      return note ? askWords({ kind: selection.kind, text: note.text, id: note.id }) : null;
+      return note
+        ? askWords({ kind: selection.kind, text: directionTitle(note), id: note.id })
+        : null;
     }
     if (entry?.state !== "ready") return null;
     const shown = entry.entry;

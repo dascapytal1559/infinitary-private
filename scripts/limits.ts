@@ -1160,6 +1160,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     KNOWLEDGE_GRAPH_LIMITS: physical("shown beside total; focus or Find narrows the graph"),
     QUERY_MAX: physical("none yet: a longer Find is refused at the IPC check, unnamed"),
     KNOWLEDGE_REFS_MAX: physical("ids past 32 stay plain text, unlinked"),
+    // The captain's approved readable-rules plan chose 80 for a rule's title.
+    DIRECTION_TITLE_MAX: {
+      rests: "consent",
+      way: "refused naming 80; the first mate shortens the title, and the whole rule stays in its body",
+    },
   },
   "src/shared/mergeReview.ts": {
     MERGE_REVIEW_CAP: physical("the oldest drops; a card naming it is refused; prepare it again"),

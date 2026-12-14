@@ -341,6 +341,40 @@ describe("the directions an agent is served", () => {
   });
 });
 
+// The approved readable-rule plan: each revision gains a title and the
+// captain's words; a rule without a title is offered for rewriting.
+describe("a rule's title and words", () => {
+  it("lists for rewriting only the current rules that have no title", () => {
+    const { knowledge } = fixture();
+    knowledge.directions.carry(notesDatabase(NOTES));
+    knowledge.directions.change({
+      op: "revise",
+      id: "mornings",
+      title: "Reviews in the morning",
+      text: "Plan reviews for the morning.",
+      reason: "Named.",
+    });
+    knowledge.directions.change({ op: "retire", id: "suggest-small-prs", reason: "Done." });
+    const untitled = knowledge.directions.untitled();
+    expect(Array.isArray(untitled) && untitled.map((row) => row.id)).toEqual(["keep-harbor-green"]);
+  });
+
+  it("refuses a title past its limit, saving nothing", () => {
+    const { knowledge } = fixture();
+    expect(() =>
+      knowledge.directions.change({
+        op: "add",
+        id: "long-name",
+        scope: HARBOR.id,
+        title: "Release checks ".repeat(6),
+        text: "Release only when harbor's checks pass.",
+        reason: "Kept.",
+      }),
+    ).toThrow("title is at most 80 characters.");
+    expect(knowledge.directions.standing(FIRSTMATE)).toEqual([]);
+  });
+});
+
 // INF-4220 piece 1, the captain's answer "Every repository in the project":
 // a direction saved for one repository reaches crew in every repository of
 // its project, and no further.

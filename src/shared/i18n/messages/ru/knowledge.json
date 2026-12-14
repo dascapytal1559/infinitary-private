@@ -97,6 +97,7 @@
   "knowledgePanelCountsWithDirections": "{concepts} · {findings} · {directions}",
   "knowledgePanelCurrentShownHere": "Текущая редакция — показана здесь",
   "knowledgePanelDeclaredUseNote": "Заявленное использование, а не доказательство того, что рассуждение было верным.",
+  "knowledgePanelDetails": "Подробности",
   "knowledgePanelDirectionCount": {
     "plural": "count",
     "one": "{count} указание",
@@ -106,7 +107,7 @@
   },
   "knowledgePanelDirectionDates": "{created} · обновлено {updated}",
   "knowledgePanelDirectionEyebrow": "Указание · редакция {revision}",
-  "knowledgePanelDirectionHistoryNote": "Правки в Знаниях сохраняют формулировку, происхождение и проект каждой редакции.",
+  "knowledgePanelDirectionHistoryNote": "Правки в Знаниях сохраняют название, формулировку, ваши слова, происхождение и проект каждой редакции.",
   "knowledgePanelDirectionLabel": "{text} · Открыть Знания",
   "knowledgePanelDirectionNote": "Это указание поступает из Знаний. Инструкции — только ваши слова; никакая запись не даёт разрешений.",
   "knowledgePanelDirectionRetiredRevision": "Эта редакция отозвала запись без новых слов.",
@@ -176,6 +177,7 @@
     "other": "Граф · {count} понятия"
   },
   "knowledgePanelHeardCard": "Услышано от вас в карточке «{title}»",
+  "knowledgePanelHeardChip": "Услышано",
   "knowledgePanelHeardStanding": "Услышано от вас в постоянном ответе в задаче {task}",
   "knowledgePanelHeardTab": "Услышано от вас на вкладке «Член экипажа» задачи {task}",
   "knowledgePanelHeardTitle": "Где вы это сказали",
@@ -193,6 +195,7 @@
   "knowledgePanelInstruction": "Инструкция",
   "knowledgePanelItsSources": "Его источники",
   "knowledgePanelKeptSources": "Сохранённые источники",
+  "knowledgePanelKeptUntil": "Хранится до",
   "knowledgePanelKeyHint": "Стрелки: выбор · Shift + стрелки: вращение · Enter: подробности · Home: сброс",
   "knowledgePanelMethod": "Метод",
   "knowledgePanelMoreFindings": {
@@ -222,6 +225,7 @@
   "knowledgePanelNoUses": "Пока ни одна работа не отметила, что использовала это.",
   "knowledgePanelNone": "Нет",
   "knowledgePanelNotHeard": "Не услышано от вас, поэтому само по себе ничего не одобряет",
+  "knowledgePanelNotHeardChip": "Не услышано",
   "knowledgePanelNothingRecorded": "Пока ничего не записано",
   "knowledgePanelObservedBy": "Наблюдение · автор: {author}",
   "knowledgePanelOpLink": "Связано",
@@ -322,6 +326,7 @@
   "knowledgePanelTabFindings": "Выводы",
   "knowledgePanelTabGraph": "Граф",
   "knowledgePanelUnreadableSummary": "не удаётся прочитать",
+  "knowledgePanelUntilDone": "{task} будет выполнена",
   "knowledgePanelUseHead": "{by} · редакция {revision} · {when}",
   "knowledgePanelVerdictContradicts": "Опровергает",
   "knowledgePanelVerdictInconclusive": "Неоднозначно",
@@ -329,6 +334,7 @@
   "knowledgePanelViews": "Разделы Знаний",
   "knowledgePanelWhereItHolds": "Где это верно",
   "knowledgePanelWhyConnect": "Почему они связаны",
+  "knowledgePanelWords": "Ваши слова",
   "knowledgePanelZoomIn": "Увеличить",
   "knowledgePanelZoomOut": "Уменьшить",
   "knowledgePanelZoomSaid": "Масштаб {percent} %."

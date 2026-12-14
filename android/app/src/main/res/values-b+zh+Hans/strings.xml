@@ -2563,12 +2563,13 @@
     <string name="knowledgePanelCountsWithDirections">%1$s · %3$s · %2$s</string>
     <string name="knowledgePanelCurrentShownHere">当前修订，显示在此处</string>
     <string name="knowledgePanelDeclaredUseNote">这是申报的使用，不能证明推理正确。</string>
+    <string name="knowledgePanelDetails">详细信息</string>
     <plurals name="knowledgePanelDirectionCount">
         <item quantity="other">%1$s 条指引</item>
     </plurals>
     <string name="knowledgePanelDirectionDates">%1$s · 更新于 %2$s</string>
     <string name="knowledgePanelDirectionEyebrow">指引 · 修订 %1$s</string>
-    <string name="knowledgePanelDirectionHistoryNote">在知识中所做的编辑，会为每个修订保留措辞、出处和项目。</string>
+    <string name="knowledgePanelDirectionHistoryNote">在知识中所做的编辑，会为每个修订保留标题、措辞、您的原话、出处和项目。</string>
     <string name="knowledgePanelDirectionLabel">%1$s · 打开知识</string>
     <string name="knowledgePanelDirectionNote">这条指引由知识提供。只有你的话才是指示；任何记录都不会授予许可。</string>
     <string name="knowledgePanelDirectionRetiredRevision">此修订停用了这条记录，没有新的措辞。</string>
@@ -2614,6 +2615,7 @@
         <item quantity="other">图谱 · %1$s 个概念</item>
     </plurals>
     <string name="knowledgePanelHeardCard">听你说过，在卡片“%1$s”上</string>
+    <string name="knowledgePanelHeardChip">已听到</string>
     <string name="knowledgePanelHeardStanding">听你说过，在你对 %1$s 的有效回复里</string>
     <string name="knowledgePanelHeardTab">听你说过，在 %1$s 的“船员”标签页里</string>
     <string name="knowledgePanelHeardTitle">在哪里听你说的</string>
@@ -2627,6 +2629,7 @@
     <string name="knowledgePanelInstruction">指示</string>
     <string name="knowledgePanelItsSources">它的来源</string>
     <string name="knowledgePanelKeptSources">保存的来源</string>
+    <string name="knowledgePanelKeptUntil">保留至</string>
     <string name="knowledgePanelKeyHint">方向键：选择 · Shift + 方向键：旋转 · Enter：查看 · Home：重置</string>
     <string name="knowledgePanelMethod">方法</string>
     <plurals name="knowledgePanelMoreFindings">
@@ -2652,6 +2655,7 @@
     <string name="knowledgePanelNoUses">还没有工作申报用到了它。</string>
     <string name="knowledgePanelNone">无</string>
     <string name="knowledgePanelNotHeard">没有听你说过，因此它本身不批准任何事</string>
+    <string name="knowledgePanelNotHeardChip">未听到</string>
     <string name="knowledgePanelNothingRecorded">还没有记录任何内容</string>
     <string name="knowledgePanelObservedBy">观察得出 · 由 %1$s</string>
     <string name="knowledgePanelOpLink">已关联</string>
@@ -2748,6 +2752,7 @@
     <string name="knowledgePanelTabFindings">发现</string>
     <string name="knowledgePanelTabGraph">图谱</string>
     <string name="knowledgePanelUnreadableSummary">无法读取</string>
+    <string name="knowledgePanelUntilDone">%1$s 完成</string>
     <string name="knowledgePanelUseHead">%1$s · 修订 %2$s · %3$s</string>
     <string name="knowledgePanelVerdictContradicts">与它矛盾</string>
     <string name="knowledgePanelVerdictInconclusive">无定论</string>
@@ -2755,6 +2760,7 @@
     <string name="knowledgePanelViews">知识视图</string>
     <string name="knowledgePanelWhereItHolds">适用条件</string>
     <string name="knowledgePanelWhyConnect">为何关联</string>
+    <string name="knowledgePanelWords">您的原话</string>
     <string name="knowledgePanelZoomIn">放大</string>
     <string name="knowledgePanelZoomOut">缩小</string>
     <string name="knowledgePanelZoomSaid">缩放 %1$s%%。</string>

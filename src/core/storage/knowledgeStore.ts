@@ -212,6 +212,15 @@ const MIGRATIONS: readonly string[] = [
     PRIMARY KEY (id, revision)
   );
   `,
+  // A direction's short title and the captain's verbatim words, beside the
+  // text that is its body. A revision saved before them has neither.
+  // i18n-exempt: SQL, never shown to a person
+  `
+  ALTER TABLE directions ADD COLUMN title TEXT;
+  ALTER TABLE directions ADD COLUMN words TEXT;
+  ALTER TABLE direction_history ADD COLUMN title TEXT;
+  ALTER TABLE direction_history ADD COLUMN words TEXT;
+  `,
 ];
 
 export const KNOWLEDGE_DB_FILE = "knowledge.db";
@@ -219,7 +228,12 @@ export const KNOWLEDGE_DB_FILE = "knowledge.db";
 export type DirectionRow = {
   id: string;
   scope: string;
+  /** The body: the rule itself, in the markdown the window draws. */
   text: string;
+  /** Absent on a revision saved before titles, or saved without one. */
+  title?: string;
+  /** The captain's verbatim words behind the rule, when they were kept. */
+  words?: string;
   origin: string;
   revision: number;
   retired: boolean;
@@ -235,6 +249,8 @@ export type DirectionMark = KnowledgeDirectionHeard | null | undefined;
 export type DirectionRevision = {
   revision: number;
   text: string;
+  title?: string;
+  words?: string;
   origin: string;
   scope: string;
   op: "publish" | "revise" | "retire";
@@ -520,7 +536,7 @@ export class KnowledgeStore {
    */
   directions(): (DirectionRow & { heard: DirectionMark; until?: KnowledgeDirectionUntil })[] {
     return this.db
-      .prepare(`SELECT d.id, d.scope, d.text, d.origin, d.revision, d.retired,
+      .prepare(`SELECT d.id, d.scope, d.text, d.title, d.words, d.origin, d.revision, d.retired,
       d.created_at AS createdAt, d.updated_at AS updatedAt,
       h.revision AS marked, h.heard AS heard, u.task_id AS untilTask, u.task_key AS untilKey
       FROM directions d LEFT JOIN direction_heard h ON h.id = d.id AND h.revision = d.revision
@@ -528,14 +544,16 @@ export class KnowledgeStore {
       ORDER BY d.created_at, d.id`)
       .all()
       .map((row) => {
-        const { marked, heard, retired, untilTask, untilKey, ...entry } = row as Omit<
+        const { marked, heard, retired, untilTask, untilKey, title, words, ...entry } = row as Omit<
           DirectionRow,
-          "retired"
+          "retired" | "title" | "words"
         > &
           MarkColumns &
-          UntilColumns & { retired: number };
+          UntilColumns &
+          ReadableColumns & { retired: number };
         return {
           ...entry,
+          ...readableOf({ title, words }),
           retired: Boolean(retired),
           heard: markOf({ marked, heard }),
           ...untilOf({ untilTask, untilKey }),
@@ -545,21 +563,23 @@ export class KnowledgeStore {
 
   directionHistory(id: string): DirectionRevision[] {
     return this.db
-      .prepare(`SELECT r.revision, r.text, r.origin, r.scope, r.op, r.evidence, r.at,
+      .prepare(`SELECT r.revision, r.text, r.title, r.words, r.origin, r.scope, r.op, r.evidence, r.at,
       h.revision AS marked, h.heard AS heard, u.task_id AS untilTask, u.task_key AS untilKey
       FROM direction_history r LEFT JOIN direction_heard h ON h.id = r.id AND h.revision = r.revision
       LEFT JOIN direction_until u ON u.id = r.id AND u.revision = r.revision
       WHERE r.id = ? ORDER BY r.revision DESC`)
       .all(id)
       .map((row) => {
-        const { marked, heard, untilTask, untilKey, ...revision } = row as Omit<
+        const { marked, heard, untilTask, untilKey, title, words, ...revision } = row as Omit<
           DirectionRevision,
-          "heard" | "until"
+          "heard" | "until" | "title" | "words"
         > &
           MarkColumns &
-          UntilColumns;
+          UntilColumns &
+          ReadableColumns;
         return {
           ...revision,
+          ...readableOf({ title, words }),
           heard: markOf({ marked, heard }),
           ...untilOf({ untilTask, untilKey }),
         };
@@ -579,15 +599,20 @@ export class KnowledgeStore {
     { unmarked = false, until }: { unmarked?: boolean; until?: KnowledgeDirectionUntil } = {},
   ): void {
     this.db
-      .prepare(`INSERT INTO directions VALUES (@id, @scope, @text, @origin, @revision,
-      @retired, @createdAt, @updatedAt) ON CONFLICT(id) DO UPDATE SET
-      scope=excluded.scope, text=excluded.text, origin=excluded.origin, revision=excluded.revision,
-      retired=excluded.retired, updated_at=excluded.updated_at`)
-      .run({ ...row, retired: Number(row.retired) });
+      .prepare(`INSERT INTO directions
+      (id, scope, text, title, words, origin, revision, retired, created_at, updated_at)
+      VALUES (@id, @scope, @text, @title, @words, @origin, @revision, @retired, @createdAt,
+      @updatedAt) ON CONFLICT(id) DO UPDATE SET
+      scope=excluded.scope, text=excluded.text, title=excluded.title, words=excluded.words,
+      origin=excluded.origin, revision=excluded.revision, retired=excluded.retired,
+      updated_at=excluded.updated_at`)
+      .run(boundDirection(row));
     this.db
-      .prepare(`INSERT INTO direction_history VALUES
-      (@id, @revision, @text, @origin, @scope, @op, @evidence, @updatedAt)`)
-      .run({ ...row, retired: Number(row.retired), op, evidence });
+      .prepare(`INSERT INTO direction_history
+      (id, revision, text, title, words, origin, scope, op, evidence, at)
+      VALUES (@id, @revision, @text, @title, @words, @origin, @scope, @op, @evidence,
+      @updatedAt)`)
+      .run({ ...boundDirection(row), op, evidence });
     if (!unmarked)
       this.db
         // i18n-exempt: SQL, never shown to a person
@@ -1099,6 +1124,23 @@ type UntilColumns = { untilTask: string | null; untilKey: string | null };
 
 function untilOf({ untilTask, untilKey }: UntilColumns): { until?: KnowledgeDirectionUntil } {
   return untilTask && untilKey ? { until: { taskId: untilTask, key: untilKey } } : {};
+}
+
+/** The two columns a revision saved without a title or words leaves null. */
+type ReadableColumns = { title: string | null; words: string | null };
+
+function readableOf({ title, words }: ReadableColumns): { title?: string; words?: string } {
+  return { ...(title === null ? {} : { title }), ...(words === null ? {} : { words }) };
+}
+
+/** A direction row as its statements bind it: an absent column binds null, never a missing name. */
+function boundDirection(row: DirectionRow) {
+  return {
+    ...row,
+    title: row.title ?? null,
+    words: row.words ?? null,
+    retired: Number(row.retired),
+  };
 }
 
 /** A revision's mark as the join reads it: no row is no mark, a null column is unheard. */

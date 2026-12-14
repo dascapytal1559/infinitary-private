@@ -34,6 +34,13 @@ export function createCorrectionTool(handle: (request: CorrectionCaseRequest) =>
         // i18n-exempt: a parameter description served only to the first mate's model
         Type.String({ description: "The older name of reach." }),
       ),
+      title: Type.Optional(
+        // i18n-exempt: a parameter description served only to the first mate's model
+        Type.String({
+          description:
+            "On offer, the rule's short name, at most 80 characters, shown above its wording and saved with it. A replacement keeps the current title unless this names another.",
+        }),
+      ),
       text: Type.Optional(Type.String()),
       directionId: Type.Optional(
         // i18n-exempt: a parameter description served only to the first mate's model

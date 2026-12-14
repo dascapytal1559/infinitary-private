@@ -2294,9 +2294,10 @@
 "knowledgePanelCountsWithDirections" = "%1$@ · %3$@ · %2$@";
 "knowledgePanelCurrentShownHere" = "La versión actual, que se muestra aquí";
 "knowledgePanelDeclaredUseNote" = "Uso declarado, no una prueba de que el razonamiento fuera correcto.";
+"knowledgePanelDetails" = "Detalles";
 "knowledgePanelDirectionDates" = "%1$@ · actualizada %2$@";
 "knowledgePanelDirectionEyebrow" = "Directriz · versión %1$@";
-"knowledgePanelDirectionHistoryNote" = "Las ediciones hechas en Conocimiento conservan la redacción, el origen y el proyecto de cada versión.";
+"knowledgePanelDirectionHistoryNote" = "Las ediciones hechas en Conocimiento conservan el título, la redacción, tus palabras, el origen y el proyecto de cada versión.";
 "knowledgePanelDirectionLabel" = "%1$@ · Abrir Conocimiento";
 "knowledgePanelDirectionNote" = "Conocimiento aporta esta directriz. Solo tus palabras son instrucciones; ningún registro concede permiso.";
 "knowledgePanelDirectionRetiredRevision" = "Esta versión retiró el registro sin palabras nuevas.";
@@ -2324,6 +2325,7 @@
 "knowledgePanelGraphLabel" = "Conceptos en tres dimensiones";
 "knowledgePanelGraphLegend" = "Flecha continua: afirmación registrada · Línea discontinua: se leen juntos · La profundidad solo es diseño";
 "knowledgePanelHeardCard" = "Lo dijiste tú, en la tarjeta «%1$@»";
+"knowledgePanelHeardChip" = "Oída";
 "knowledgePanelHeardStanding" = "Lo dijiste tú, en tu respuesta vigente sobre %1$@";
 "knowledgePanelHeardTab" = "Lo dijiste tú, en la pestaña Tripulante de %1$@";
 "knowledgePanelHeardTitle" = "Dónde lo dijiste";
@@ -2334,6 +2336,7 @@
 "knowledgePanelInstruction" = "Instrucción";
 "knowledgePanelItsSources" = "Sus fuentes";
 "knowledgePanelKeptSources" = "Fuentes guardadas";
+"knowledgePanelKeptUntil" = "Se conserva hasta";
 "knowledgePanelKeyHint" = "Flechas: seleccionar · Shift + flechas: girar · Enter: inspeccionar · Inicio: restablecer";
 "knowledgePanelMethod" = "Método";
 "knowledgePanelNearbyReach" = "Hasta dónde llega lo cercano";
@@ -2356,6 +2359,7 @@
 "knowledgePanelNoUses" = "Ningún trabajo ha declarado todavía que lo usó.";
 "knowledgePanelNone" = "Ninguno";
 "knowledgePanelNotHeard" = "No consta que lo dijeras tú, así que no aprueba nada por sí sola";
+"knowledgePanelNotHeardChip" = "No oída";
 "knowledgePanelNothingRecorded" = "Todavía no hay nada registrado";
 "knowledgePanelObservedBy" = "Observado · por %1$@";
 "knowledgePanelOpLink" = "Vinculado";
@@ -2449,6 +2453,7 @@
 "knowledgePanelTabFindings" = "Hallazgos";
 "knowledgePanelTabGraph" = "Grafo";
 "knowledgePanelUnreadableSummary" = "no se puede leer";
+"knowledgePanelUntilDone" = "%1$@ esté terminada";
 "knowledgePanelUseHead" = "%1$@ · versión %2$@ · %3$@";
 "knowledgePanelVerdictContradicts" = "Lo contradice";
 "knowledgePanelVerdictInconclusive" = "No concluyente";
@@ -2456,6 +2461,7 @@
 "knowledgePanelViews" = "Vistas de Conocimiento";
 "knowledgePanelWhereItHolds" = "Dónde se cumple";
 "knowledgePanelWhyConnect" = "Por qué se conectan";
+"knowledgePanelWords" = "Tus palabras";
 "knowledgePanelZoomIn" = "Acercar";
 "knowledgePanelZoomOut" = "Alejar";
 "knowledgePanelZoomSaid" = "Zoom: %1$@ %%.";

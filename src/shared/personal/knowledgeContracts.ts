@@ -280,7 +280,10 @@ export type PanelKnowledgeDirectionHeard = {
 export type PanelKnowledgeDirectionRow = {
   id: string;
   kind: "direction";
+  /** The rule itself, its body, in a markdown subset. */
   text: string;
+  /** A short name for the rule; absent on one saved without it. */
+  title?: string;
   scope: string;
   scopeName: string;
   origin: string;
@@ -306,12 +309,16 @@ export type PanelKnowledgeDirections =
 
 /** A direction's current state and its edits in Knowledge. */
 export interface PanelKnowledgeDirection extends PanelKnowledgeDirectionRow {
+  /** The captain's verbatim words behind the current revision. */
+  words?: string;
   retired: boolean;
   createdAt: number;
   history: {
     revision: number;
     op: "publish" | "revise" | "retire";
     text: string;
+    title?: string;
+    words?: string;
     origin: string;
     scope: string;
     evidence: string;

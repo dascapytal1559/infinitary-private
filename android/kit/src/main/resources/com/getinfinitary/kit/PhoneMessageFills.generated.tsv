@@ -2382,6 +2382,7 @@ knowledgePanelCounts	concepts,findings
 knowledgePanelCountsWithDirections	concepts,directions,findings	
 knowledgePanelCurrentShownHere		
 knowledgePanelDeclaredUseNote		
+knowledgePanelDetails		
 knowledgePanelDirectionCount	count	count
 knowledgePanelDirectionDates	created,updated	
 knowledgePanelDirectionEyebrow	revision	
@@ -2419,6 +2420,7 @@ knowledgePanelGraphLabel
 knowledgePanelGraphLegend		
 knowledgePanelGraphLink	count	count
 knowledgePanelHeardCard	title	
+knowledgePanelHeardChip		
 knowledgePanelHeardStanding	task	
 knowledgePanelHeardTab	task	
 knowledgePanelHeardTitle		
@@ -2430,6 +2432,7 @@ knowledgePanelInspectorSections
 knowledgePanelInstruction		
 knowledgePanelItsSources		
 knowledgePanelKeptSources		
+knowledgePanelKeptUntil		
 knowledgePanelKeyHint		
 knowledgePanelMethod		
 knowledgePanelMoreFindings	count	count
@@ -2453,6 +2456,7 @@ knowledgePanelNoSources
 knowledgePanelNoUses		
 knowledgePanelNone		
 knowledgePanelNotHeard		
+knowledgePanelNotHeardChip		
 knowledgePanelNothingRecorded		
 knowledgePanelObservedBy	author	
 knowledgePanelOpLink		
@@ -2547,6 +2551,7 @@ knowledgePanelTabDirections
 knowledgePanelTabFindings		
 knowledgePanelTabGraph		
 knowledgePanelUnreadableSummary		
+knowledgePanelUntilDone	task	
 knowledgePanelUseHead	by,revision,when	
 knowledgePanelVerdictContradicts		
 knowledgePanelVerdictInconclusive		
@@ -2554,6 +2559,7 @@ knowledgePanelVerdictSupports
 knowledgePanelViews		
 knowledgePanelWhereItHolds		
 knowledgePanelWhyConnect		
+knowledgePanelWords		
 knowledgePanelZoomIn		
 knowledgePanelZoomOut		
 knowledgePanelZoomSaid	percent	

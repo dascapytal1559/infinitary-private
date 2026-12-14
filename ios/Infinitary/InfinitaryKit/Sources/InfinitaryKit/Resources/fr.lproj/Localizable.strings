@@ -2294,9 +2294,10 @@
 "knowledgePanelCountsWithDirections" = "%1$@ · %3$@ · %2$@";
 "knowledgePanelCurrentShownHere" = "La révision actuelle, affichée ici";
 "knowledgePanelDeclaredUseNote" = "Usage déclaré, pas la preuve que le raisonnement était juste.";
+"knowledgePanelDetails" = "Détails";
 "knowledgePanelDirectionDates" = "%1$@ · mise à jour %2$@";
 "knowledgePanelDirectionEyebrow" = "Consigne · révision %1$@";
-"knowledgePanelDirectionHistoryNote" = "Les modifications faites dans Connaissances conservent la formulation, l’origine et le projet de chaque révision.";
+"knowledgePanelDirectionHistoryNote" = "Les modifications faites dans Connaissances conservent le titre, la formulation, vos mots, l’origine et le projet de chaque révision.";
 "knowledgePanelDirectionLabel" = "%1$@ · Ouvrir Connaissances";
 "knowledgePanelDirectionNote" = "Connaissances fournit cette consigne. Seuls vos mots sont des instructions ; aucun élément enregistré n’accorde d’autorisation.";
 "knowledgePanelDirectionRetiredRevision" = "Cette révision a retiré l’élément sans nouveaux mots.";
@@ -2324,6 +2325,7 @@
 "knowledgePanelGraphLabel" = "Concepts en trois dimensions";
 "knowledgePanelGraphLegend" = "Flèche pleine : affirmation enregistrée · Ligne pointillée : à lire ensemble · La profondeur n’est que de la mise en page";
 "knowledgePanelHeardCard" = "Entendue de vous, sur la carte « %1$@ »";
+"knowledgePanelHeardChip" = "Entendue";
 "knowledgePanelHeardStanding" = "Entendue de vous, dans votre réponse permanente sur %1$@";
 "knowledgePanelHeardTab" = "Entendue de vous, dans l’onglet Équipier de %1$@";
 "knowledgePanelHeardTitle" = "Où vous l’avez dit";
@@ -2334,6 +2336,7 @@
 "knowledgePanelInstruction" = "Instruction";
 "knowledgePanelItsSources" = "Ses sources";
 "knowledgePanelKeptSources" = "Sources conservées";
+"knowledgePanelKeptUntil" = "Conservée jusqu’à";
 "knowledgePanelKeyHint" = "Flèches : sélectionner · Maj + flèches : pivoter · Entrée : inspecter · Début : réinitialiser";
 "knowledgePanelMethod" = "Méthode";
 "knowledgePanelNearbyReach" = "Étendue du voisinage";
@@ -2356,6 +2359,7 @@
 "knowledgePanelNoUses" = "Aucun travail n’a encore déclaré l’avoir utilisé.";
 "knowledgePanelNone" = "Aucun";
 "knowledgePanelNotHeard" = "Pas entendue de vous : elle n’approuve donc rien à elle seule";
+"knowledgePanelNotHeardChip" = "Non entendue";
 "knowledgePanelNothingRecorded" = "Rien n’est encore enregistré";
 "knowledgePanelObservedBy" = "Observé · par %1$@";
 "knowledgePanelOpLink" = "Relié";
@@ -2449,6 +2453,7 @@
 "knowledgePanelTabFindings" = "Constats";
 "knowledgePanelTabGraph" = "Graphe";
 "knowledgePanelUnreadableSummary" = "illisible";
+"knowledgePanelUntilDone" = "%1$@ terminée";
 "knowledgePanelUseHead" = "%1$@ · révision %2$@ · %3$@";
 "knowledgePanelVerdictContradicts" = "Le contredit";
 "knowledgePanelVerdictInconclusive" = "Non concluant";
@@ -2456,6 +2461,7 @@
 "knowledgePanelViews" = "Vues de Connaissances";
 "knowledgePanelWhereItHolds" = "Où il s’applique";
 "knowledgePanelWhyConnect" = "Pourquoi ils sont reliés";
+"knowledgePanelWords" = "Vos mots";
 "knowledgePanelZoomIn" = "Zoom avant";
 "knowledgePanelZoomOut" = "Zoom arrière";
 "knowledgePanelZoomSaid" = "Zoom %1$@ %%.";

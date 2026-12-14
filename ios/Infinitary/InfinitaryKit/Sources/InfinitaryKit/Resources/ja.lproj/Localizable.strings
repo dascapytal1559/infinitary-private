@@ -2294,9 +2294,10 @@
 "knowledgePanelCountsWithDirections" = "%1$@ · %3$@ · %2$@";
 "knowledgePanelCurrentShownHere" = "最新の改訂（ここに表示中）";
 "knowledgePanelDeclaredUseNote" = "使用の申告であり、推論が正しかったことの証明ではありません。";
+"knowledgePanelDetails" = "詳細";
 "knowledgePanelDirectionDates" = "%1$@ · %2$@ に更新";
 "knowledgePanelDirectionEyebrow" = "方針 · 改訂 %1$@";
-"knowledgePanelDirectionHistoryNote" = "ナレッジで行った編集は、改訂ごとに文言、出どころ、プロジェクトを保持します。";
+"knowledgePanelDirectionHistoryNote" = "ナレッジで行った編集は、改訂ごとにタイトル、文言、あなたの言葉、出どころ、プロジェクトを保持します。";
 "knowledgePanelDirectionLabel" = "%1$@ · ナレッジを開く";
 "knowledgePanelDirectionNote" = "この方針はナレッジから提供されます。指示となるのはあなたの言葉だけで、記録が許可を与えることはありません。";
 "knowledgePanelDirectionRetiredRevision" = "この改訂は、新しい文言なしで記録を廃止しました。";
@@ -2324,6 +2325,7 @@
 "knowledgePanelGraphLabel" = "概念の 3D 表示";
 "knowledgePanelGraphLegend" = "実線の矢印：記録された主張 · 破線：併せて読む · 奥行きは配置のみ";
 "knowledgePanelHeardCard" = "カード「%1$@」で聞きました";
+"knowledgePanelHeardChip" = "聞き取り済み";
 "knowledgePanelHeardStanding" = "%1$@ での有効な返信で聞きました";
 "knowledgePanelHeardTab" = "%1$@ の「乗組員」タブで聞きました";
 "knowledgePanelHeardTitle" = "伝えた場所";
@@ -2334,6 +2336,7 @@
 "knowledgePanelInstruction" = "指示";
 "knowledgePanelItsSources" = "出典";
 "knowledgePanelKeptSources" = "保存した出典";
+"knowledgePanelKeptUntil" = "保持期限";
 "knowledgePanelKeyHint" = "矢印キー：選択 · Shift + 矢印キー：回転 · Enter：詳細を見る · Home：リセット";
 "knowledgePanelMethod" = "方法";
 "knowledgePanelNearbyReach" = "「近く」の範囲";
@@ -2356,6 +2359,7 @@
 "knowledgePanelNoUses" = "これを使ったと申告した作業はまだありません。";
 "knowledgePanelNone" = "なし";
 "knowledgePanelNotHeard" = "あなたから聞いていないため、これだけでは何も承認しません";
+"knowledgePanelNotHeardChip" = "未確認";
 "knowledgePanelNothingRecorded" = "まだ何も記録されていません";
 "knowledgePanelObservedBy" = "観察による · %1$@";
 "knowledgePanelOpLink" = "リンク";
@@ -2449,6 +2453,7 @@
 "knowledgePanelTabFindings" = "知見";
 "knowledgePanelTabGraph" = "グラフ";
 "knowledgePanelUnreadableSummary" = "読み取れません";
+"knowledgePanelUntilDone" = "%1$@ の完了まで";
 "knowledgePanelUseHead" = "%1$@ · 改訂 %2$@ · %3$@";
 "knowledgePanelVerdictContradicts" = "矛盾している";
 "knowledgePanelVerdictInconclusive" = "結論なし";
@@ -2456,6 +2461,7 @@
 "knowledgePanelViews" = "ナレッジの表示";
 "knowledgePanelWhereItHolds" = "成り立つ条件";
 "knowledgePanelWhyConnect" = "つながっている理由";
+"knowledgePanelWords" = "あなたの言葉";
 "knowledgePanelZoomIn" = "拡大";
 "knowledgePanelZoomOut" = "縮小";
 "knowledgePanelZoomSaid" = "ズーム %1$@%%。";

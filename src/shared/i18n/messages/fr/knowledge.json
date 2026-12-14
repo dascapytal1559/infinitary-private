@@ -91,6 +91,7 @@
   "knowledgePanelCountsWithDirections": "{concepts} · {findings} · {directions}",
   "knowledgePanelCurrentShownHere": "La révision actuelle, affichée ici",
   "knowledgePanelDeclaredUseNote": "Usage déclaré, pas la preuve que le raisonnement était juste.",
+  "knowledgePanelDetails": "Détails",
   "knowledgePanelDirectionCount": {
     "plural": "count",
     "one": "{count} consigne",
@@ -99,7 +100,7 @@
   },
   "knowledgePanelDirectionDates": "{created} · mise à jour {updated}",
   "knowledgePanelDirectionEyebrow": "Consigne · révision {revision}",
-  "knowledgePanelDirectionHistoryNote": "Les modifications faites dans Connaissances conservent la formulation, l’origine et le projet de chaque révision.",
+  "knowledgePanelDirectionHistoryNote": "Les modifications faites dans Connaissances conservent le titre, la formulation, vos mots, l’origine et le projet de chaque révision.",
   "knowledgePanelDirectionLabel": "{text} · Ouvrir Connaissances",
   "knowledgePanelDirectionNote": "Connaissances fournit cette consigne. Seuls vos mots sont des instructions ; aucun élément enregistré n’accorde d’autorisation.",
   "knowledgePanelDirectionRetiredRevision": "Cette révision a retiré l’élément sans nouveaux mots.",
@@ -163,6 +164,7 @@
     "other": "Graphe · {count} concepts"
   },
   "knowledgePanelHeardCard": "Entendue de vous, sur la carte « {title} »",
+  "knowledgePanelHeardChip": "Entendue",
   "knowledgePanelHeardStanding": "Entendue de vous, dans votre réponse permanente sur {task}",
   "knowledgePanelHeardTab": "Entendue de vous, dans l’onglet Équipier de {task}",
   "knowledgePanelHeardTitle": "Où vous l’avez dit",
@@ -179,6 +181,7 @@
   "knowledgePanelInstruction": "Instruction",
   "knowledgePanelItsSources": "Ses sources",
   "knowledgePanelKeptSources": "Sources conservées",
+  "knowledgePanelKeptUntil": "Conservée jusqu’à",
   "knowledgePanelKeyHint": "Flèches : sélectionner · Maj + flèches : pivoter · Entrée : inspecter · Début : réinitialiser",
   "knowledgePanelMethod": "Méthode",
   "knowledgePanelMoreFindings": {
@@ -207,6 +210,7 @@
   "knowledgePanelNoUses": "Aucun travail n’a encore déclaré l’avoir utilisé.",
   "knowledgePanelNone": "Aucun",
   "knowledgePanelNotHeard": "Pas entendue de vous : elle n’approuve donc rien à elle seule",
+  "knowledgePanelNotHeardChip": "Non entendue",
   "knowledgePanelNothingRecorded": "Rien n’est encore enregistré",
   "knowledgePanelObservedBy": "Observé · par {author}",
   "knowledgePanelOpLink": "Relié",
@@ -306,6 +310,7 @@
   "knowledgePanelTabFindings": "Constats",
   "knowledgePanelTabGraph": "Graphe",
   "knowledgePanelUnreadableSummary": "illisible",
+  "knowledgePanelUntilDone": "{task} terminée",
   "knowledgePanelUseHead": "{by} · révision {revision} · {when}",
   "knowledgePanelVerdictContradicts": "Le contredit",
   "knowledgePanelVerdictInconclusive": "Non concluant",
@@ -313,6 +318,7 @@
   "knowledgePanelViews": "Vues de Connaissances",
   "knowledgePanelWhereItHolds": "Où il s’applique",
   "knowledgePanelWhyConnect": "Pourquoi ils sont reliés",
+  "knowledgePanelWords": "Vos mots",
   "knowledgePanelZoomIn": "Zoom avant",
   "knowledgePanelZoomOut": "Zoom arrière",
   "knowledgePanelZoomSaid": "Zoom {percent} %."

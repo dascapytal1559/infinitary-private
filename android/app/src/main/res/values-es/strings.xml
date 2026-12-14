@@ -2741,6 +2741,7 @@
     <string name="knowledgePanelCountsWithDirections">%1$s · %3$s · %2$s</string>
     <string name="knowledgePanelCurrentShownHere">La versión actual, que se muestra aquí</string>
     <string name="knowledgePanelDeclaredUseNote">Uso declarado, no una prueba de que el razonamiento fuera correcto.</string>
+    <string name="knowledgePanelDetails">Detalles</string>
     <plurals name="knowledgePanelDirectionCount">
         <item quantity="one">%1$s directriz</item>
         <item quantity="many">%1$s de directrices</item>
@@ -2748,7 +2749,7 @@
     </plurals>
     <string name="knowledgePanelDirectionDates">%1$s · actualizada %2$s</string>
     <string name="knowledgePanelDirectionEyebrow">Directriz · versión %1$s</string>
-    <string name="knowledgePanelDirectionHistoryNote">Las ediciones hechas en Conocimiento conservan la redacción, el origen y el proyecto de cada versión.</string>
+    <string name="knowledgePanelDirectionHistoryNote">Las ediciones hechas en Conocimiento conservan el título, la redacción, tus palabras, el origen y el proyecto de cada versión.</string>
     <string name="knowledgePanelDirectionLabel">%1$s · Abrir Conocimiento</string>
     <string name="knowledgePanelDirectionNote">Conocimiento aporta esta directriz. Solo tus palabras son instrucciones; ningún registro concede permiso.</string>
     <string name="knowledgePanelDirectionRetiredRevision">Esta versión retiró el registro sin palabras nuevas.</string>
@@ -2806,6 +2807,7 @@
         <item quantity="other">Grafo · %1$s conceptos</item>
     </plurals>
     <string name="knowledgePanelHeardCard">Lo dijiste tú, en la tarjeta «%1$s»</string>
+    <string name="knowledgePanelHeardChip">Oída</string>
     <string name="knowledgePanelHeardStanding">Lo dijiste tú, en tu respuesta vigente sobre %1$s</string>
     <string name="knowledgePanelHeardTab">Lo dijiste tú, en la pestaña Tripulante de %1$s</string>
     <string name="knowledgePanelHeardTitle">Dónde lo dijiste</string>
@@ -2821,6 +2823,7 @@
     <string name="knowledgePanelInstruction">Instrucción</string>
     <string name="knowledgePanelItsSources">Sus fuentes</string>
     <string name="knowledgePanelKeptSources">Fuentes guardadas</string>
+    <string name="knowledgePanelKeptUntil">Se conserva hasta</string>
     <string name="knowledgePanelKeyHint">Flechas: seleccionar · Shift + flechas: girar · Enter: inspeccionar · Inicio: restablecer</string>
     <string name="knowledgePanelMethod">Método</string>
     <plurals name="knowledgePanelMoreFindings">
@@ -2848,6 +2851,7 @@
     <string name="knowledgePanelNoUses">Ningún trabajo ha declarado todavía que lo usó.</string>
     <string name="knowledgePanelNone">Ninguno</string>
     <string name="knowledgePanelNotHeard">No consta que lo dijeras tú, así que no aprueba nada por sí sola</string>
+    <string name="knowledgePanelNotHeardChip">No oída</string>
     <string name="knowledgePanelNothingRecorded">Todavía no hay nada registrado</string>
     <string name="knowledgePanelObservedBy">Observado · por %1$s</string>
     <string name="knowledgePanelOpLink">Vinculado</string>
@@ -2946,6 +2950,7 @@
     <string name="knowledgePanelTabFindings">Hallazgos</string>
     <string name="knowledgePanelTabGraph">Grafo</string>
     <string name="knowledgePanelUnreadableSummary">no se puede leer</string>
+    <string name="knowledgePanelUntilDone">%1$s esté terminada</string>
     <string name="knowledgePanelUseHead">%1$s · versión %2$s · %3$s</string>
     <string name="knowledgePanelVerdictContradicts">Lo contradice</string>
     <string name="knowledgePanelVerdictInconclusive">No concluyente</string>
@@ -2953,6 +2958,7 @@
     <string name="knowledgePanelViews">Vistas de Conocimiento</string>
     <string name="knowledgePanelWhereItHolds">Dónde se cumple</string>
     <string name="knowledgePanelWhyConnect">Por qué se conectan</string>
+    <string name="knowledgePanelWords">Tus palabras</string>
     <string name="knowledgePanelZoomIn">Acercar</string>
     <string name="knowledgePanelZoomOut">Alejar</string>
     <string name="knowledgePanelZoomSaid">Zoom: %1$s %%.</string>

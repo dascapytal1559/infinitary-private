@@ -137,7 +137,9 @@ export class DirectionsUntilTask {
       console.warn("[directions] could not retire a direction at its task's close:", caught);
       return;
     }
-    const line = saidLine(said("feedDirectionRetiredAtClose", { text: direction.text }));
+    const line = saidLine(
+      said("feedDirectionRetiredAtClose", { text: direction.title ?? direction.text }),
+    );
     this.options.tasks.note(task.id, line.text, {
       actor: "host",
       news: true,

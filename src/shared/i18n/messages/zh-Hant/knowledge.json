@@ -79,13 +79,14 @@
   "knowledgePanelCountsWithDirections": "{concepts} · {findings} · {directions}",
   "knowledgePanelCurrentShownHere": "目前的修訂，顯示在這裡",
   "knowledgePanelDeclaredUseNote": "這是申報的使用，不能證明推理正確。",
+  "knowledgePanelDetails": "詳細資訊",
   "knowledgePanelDirectionCount": {
     "plural": "count",
     "other": "{count} 項指引"
   },
   "knowledgePanelDirectionDates": "{created} · 更新於 {updated}",
   "knowledgePanelDirectionEyebrow": "指引 · 修訂 {revision}",
-  "knowledgePanelDirectionHistoryNote": "在知識中所做的編輯，會為每個修訂保留措辭、出處和專案。",
+  "knowledgePanelDirectionHistoryNote": "在知識中所做的編輯，會為每個修訂保留標題、措辭、您的原話、出處和專案。",
   "knowledgePanelDirectionLabel": "{text} · 開啟知識",
   "knowledgePanelDirectionNote": "這項指引由知識提供。只有你的話才是指示；任何紀錄都不會授予許可。",
   "knowledgePanelDirectionRetiredRevision": "此修訂停用了這筆紀錄，沒有新的措辭。",
@@ -137,6 +138,7 @@
     "other": "圖譜 · {count} 個概念"
   },
   "knowledgePanelHeardCard": "聽你說過，在卡片「{title}」上",
+  "knowledgePanelHeardChip": "已聽到",
   "knowledgePanelHeardStanding": "聽你說過，在你對 {task} 的有效回覆裡",
   "knowledgePanelHeardTab": "聽你說過，在 {task} 的「船員」分頁裡",
   "knowledgePanelHeardTitle": "在哪裡聽你說的",
@@ -151,6 +153,7 @@
   "knowledgePanelInstruction": "指示",
   "knowledgePanelItsSources": "它的來源",
   "knowledgePanelKeptSources": "保存的來源",
+  "knowledgePanelKeptUntil": "保留至",
   "knowledgePanelKeyHint": "方向鍵：選取 · Shift + 方向鍵：旋轉 · Enter：檢閱 · Home：重設",
   "knowledgePanelMethod": "方法",
   "knowledgePanelMoreFindings": {
@@ -177,6 +180,7 @@
   "knowledgePanelNoUses": "還沒有工作申報用到它。",
   "knowledgePanelNone": "無",
   "knowledgePanelNotHeard": "沒有聽你說過，因此它本身不核准任何事",
+  "knowledgePanelNotHeardChip": "未聽到",
   "knowledgePanelNothingRecorded": "還沒有記錄任何內容",
   "knowledgePanelObservedBy": "觀察得出 · 由 {author}",
   "knowledgePanelOpLink": "已關聯",
@@ -274,6 +278,7 @@
   "knowledgePanelTabFindings": "發現",
   "knowledgePanelTabGraph": "圖譜",
   "knowledgePanelUnreadableSummary": "無法讀取",
+  "knowledgePanelUntilDone": "{task} 完成",
   "knowledgePanelUseHead": "{by} · 修訂 {revision} · {when}",
   "knowledgePanelVerdictContradicts": "與它矛盾",
   "knowledgePanelVerdictInconclusive": "無定論",
@@ -281,6 +286,7 @@
   "knowledgePanelViews": "知識檢視",
   "knowledgePanelWhereItHolds": "適用條件",
   "knowledgePanelWhyConnect": "為何關聯",
+  "knowledgePanelWords": "您的原話",
   "knowledgePanelZoomIn": "放大",
   "knowledgePanelZoomOut": "縮小",
   "knowledgePanelZoomSaid": "縮放 {percent}%。"

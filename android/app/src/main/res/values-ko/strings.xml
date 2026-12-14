@@ -2563,12 +2563,13 @@
     <string name="knowledgePanelCountsWithDirections">%1$s · %3$s · %2$s</string>
     <string name="knowledgePanelCurrentShownHere">현재 수정본, 여기에 표시됨</string>
     <string name="knowledgePanelDeclaredUseNote">사용했다고 밝힌 것일 뿐, 추론이 옳았다는 증명은 아니에요.</string>
+    <string name="knowledgePanelDetails">세부 정보</string>
     <plurals name="knowledgePanelDirectionCount">
         <item quantity="other">지침 %1$s개</item>
     </plurals>
     <string name="knowledgePanelDirectionDates">%1$s · %2$s 업데이트</string>
     <string name="knowledgePanelDirectionEyebrow">지침 · 수정본 %1$s</string>
-    <string name="knowledgePanelDirectionHistoryNote">지식에서 수정하면 수정본마다 문구, 출처, 프로젝트가 남아요.</string>
+    <string name="knowledgePanelDirectionHistoryNote">지식에서 수정하면 수정본마다 제목, 문구, 내가 한 말, 출처, 프로젝트가 남아요.</string>
     <string name="knowledgePanelDirectionLabel">%1$s · 지식 열기</string>
     <string name="knowledgePanelDirectionNote">이 지침은 지식에서 제공해요. 지시가 되는 것은 선장님의 말뿐이고, 어떤 기록도 권한을 주지 않아요.</string>
     <string name="knowledgePanelDirectionRetiredRevision">이 수정본은 새 문구 없이 기록을 폐기했어요.</string>
@@ -2614,6 +2615,7 @@
         <item quantity="other">그래프 · 개념 %1$s개</item>
     </plurals>
     <string name="knowledgePanelHeardCard">카드 “%1$s”에서 들었어요</string>
+    <string name="knowledgePanelHeardChip">들음</string>
     <string name="knowledgePanelHeardStanding">%1$s의 유효한 답장에서 들었어요</string>
     <string name="knowledgePanelHeardTab">%1$s의 선원 탭에서 들었어요</string>
     <string name="knowledgePanelHeardTitle">말씀하신 곳</string>
@@ -2627,6 +2629,7 @@
     <string name="knowledgePanelInstruction">지시</string>
     <string name="knowledgePanelItsSources">출처</string>
     <string name="knowledgePanelKeptSources">보관한 출처</string>
+    <string name="knowledgePanelKeptUntil">유지 기한</string>
     <string name="knowledgePanelKeyHint">화살표: 선택 · Shift + 화살표: 돌리기 · Enter: 자세히 보기 · Home: 재설정</string>
     <string name="knowledgePanelMethod">방법</string>
     <plurals name="knowledgePanelMoreFindings">
@@ -2652,6 +2655,7 @@
     <string name="knowledgePanelNoUses">아직 이것을 사용했다고 밝힌 작업이 없어요.</string>
     <string name="knowledgePanelNone">없음</string>
     <string name="knowledgePanelNotHeard">선장님께 듣지 않았으니 이것만으로는 아무것도 승인하지 않아요</string>
+    <string name="knowledgePanelNotHeardChip">듣지 못함</string>
     <string name="knowledgePanelNothingRecorded">아직 기록된 것이 없어요</string>
     <string name="knowledgePanelObservedBy">관찰함 · %1$s</string>
     <string name="knowledgePanelOpLink">연결함</string>
@@ -2748,6 +2752,7 @@
     <string name="knowledgePanelTabFindings">발견</string>
     <string name="knowledgePanelTabGraph">그래프</string>
     <string name="knowledgePanelUnreadableSummary">읽을 수 없음</string>
+    <string name="knowledgePanelUntilDone">%1$s 완료까지</string>
     <string name="knowledgePanelUseHead">%1$s · 수정본 %2$s · %3$s</string>
     <string name="knowledgePanelVerdictContradicts">반박함</string>
     <string name="knowledgePanelVerdictInconclusive">결론 없음</string>
@@ -2755,6 +2760,7 @@
     <string name="knowledgePanelViews">지식 보기</string>
     <string name="knowledgePanelWhereItHolds">성립하는 곳</string>
     <string name="knowledgePanelWhyConnect">연결된 이유</string>
+    <string name="knowledgePanelWords">내가 한 말</string>
     <string name="knowledgePanelZoomIn">확대</string>
     <string name="knowledgePanelZoomOut">축소</string>
     <string name="knowledgePanelZoomSaid">확대 %1$s%%.</string>

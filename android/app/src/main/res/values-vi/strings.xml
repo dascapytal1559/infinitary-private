@@ -2563,12 +2563,13 @@
     <string name="knowledgePanelCountsWithDirections">%1$s · %3$s · %2$s</string>
     <string name="knowledgePanelCurrentShownHere">Phiên bản hiện tại, đang hiển thị ở đây</string>
     <string name="knowledgePanelDeclaredUseNote">Là mức sử dụng được khai báo, không phải bằng chứng rằng suy luận đã đúng.</string>
+    <string name="knowledgePanelDetails">Chi tiết</string>
     <plurals name="knowledgePanelDirectionCount">
         <item quantity="other">%1$s chỉ dẫn</item>
     </plurals>
     <string name="knowledgePanelDirectionDates">%1$s · cập nhật %2$s</string>
     <string name="knowledgePanelDirectionEyebrow">Chỉ dẫn · phiên bản %1$s</string>
-    <string name="knowledgePanelDirectionHistoryNote">Các chỉnh sửa trong Kiến thức lưu lại câu chữ, nguồn gốc và dự án cho từng phiên bản.</string>
+    <string name="knowledgePanelDirectionHistoryNote">Các chỉnh sửa trong Kiến thức lưu lại tiêu đề, câu chữ, lời của bạn, nguồn gốc và dự án cho từng phiên bản.</string>
     <string name="knowledgePanelDirectionLabel">%1$s · Mở Kiến thức</string>
     <string name="knowledgePanelDirectionNote">Kiến thức cung cấp chỉ dẫn này. Chỉ lời của bạn mới là mệnh lệnh; không có bản ghi nào tự cấp quyền.</string>
     <string name="knowledgePanelDirectionRetiredRevision">Phiên bản này đã ngừng dùng bản ghi mà không có nội dung mới.</string>
@@ -2614,6 +2615,7 @@
         <item quantity="other">Đồ thị · %1$s khái niệm</item>
     </plurals>
     <string name="knowledgePanelHeardCard">Nghe từ bạn trên thẻ “%1$s”</string>
+    <string name="knowledgePanelHeardChip">Đã nghe</string>
     <string name="knowledgePanelHeardStanding">Nghe từ bạn trong phản hồi cố định trên %1$s</string>
     <string name="knowledgePanelHeardTab">Nghe từ bạn trong thẻ mục Thủy thủ của %1$s</string>
     <string name="knowledgePanelHeardTitle">Nơi bạn đã nói điều này</string>
@@ -2627,6 +2629,7 @@
     <string name="knowledgePanelInstruction">Chỉ thị</string>
     <string name="knowledgePanelItsSources">Các nguồn của mục này</string>
     <string name="knowledgePanelKeptSources">Nguồn đã lưu</string>
+    <string name="knowledgePanelKeptUntil">Giữ đến khi</string>
     <string name="knowledgePanelKeyHint">Phím mũi tên: chọn · Shift + mũi tên: xoay · Enter: xem chi tiết · Home: đặt lại</string>
     <string name="knowledgePanelMethod">Phương pháp</string>
     <plurals name="knowledgePanelMoreFindings">
@@ -2652,6 +2655,7 @@
     <string name="knowledgePanelNoUses">Chưa có công việc nào khai báo đã sử dụng mục này.</string>
     <string name="knowledgePanelNone">Không có</string>
     <string name="knowledgePanelNotHeard">Không phải nghe từ bạn, nên bản thân mục này không duyệt điều gì</string>
+    <string name="knowledgePanelNotHeardChip">Chưa nghe</string>
     <string name="knowledgePanelNothingRecorded">Chưa có gì được ghi nhận</string>
     <string name="knowledgePanelObservedBy">Quan sát được · bởi %1$s</string>
     <string name="knowledgePanelOpLink">Đã liên kết</string>
@@ -2748,6 +2752,7 @@
     <string name="knowledgePanelTabFindings">Phát hiện</string>
     <string name="knowledgePanelTabGraph">Đồ thị</string>
     <string name="knowledgePanelUnreadableSummary">không thể đọc</string>
+    <string name="knowledgePanelUntilDone">%1$s hoàn tất</string>
     <string name="knowledgePanelUseHead">%1$s · phiên bản %2$s · %3$s</string>
     <string name="knowledgePanelVerdictContradicts">Mâu thuẫn với mục này</string>
     <string name="knowledgePanelVerdictInconclusive">Chưa đủ kết luận</string>
@@ -2755,6 +2760,7 @@
     <string name="knowledgePanelViews">Các chế độ xem Kiến thức</string>
     <string name="knowledgePanelWhereItHolds">Phạm vi đúng</string>
     <string name="knowledgePanelWhyConnect">Lý do liên kết</string>
+    <string name="knowledgePanelWords">Lời của bạn</string>
     <string name="knowledgePanelZoomIn">Phóng to</string>
     <string name="knowledgePanelZoomOut">Thu nhỏ</string>
     <string name="knowledgePanelZoomSaid">Thu phóng %1$s%%.</string>

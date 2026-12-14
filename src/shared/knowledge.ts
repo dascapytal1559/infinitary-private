@@ -268,7 +268,10 @@ export function servedUntil(until: KnowledgeDirectionUntil | undefined): { until
 export const knowledgeDirectionRowSchema = z.object({
   id: z.string(),
   kind: z.literal("direction"),
+  /** The rule itself, its body, in the markdown the window draws. */
   text: z.string(),
+  /** A short name for the rule; absent on one saved without it. */
+  title: z.string().optional(),
   scope: scopeSchema,
   scopeName: z.string(),
   origin: z.string(),
@@ -302,6 +305,8 @@ export const knowledgeDirectionArgsSchema = z.strictObject({
 });
 export type KnowledgeDirectionArgs = z.infer<typeof knowledgeDirectionArgsSchema>;
 export const knowledgeDirectionSchema = knowledgeDirectionRowSchema.extend({
+  /** The captain's verbatim words behind the current revision; never served with every turn. */
+  words: z.string().optional(),
   retired: z.boolean(),
   createdAt: z.number(),
   history: z.array(
@@ -309,6 +314,8 @@ export const knowledgeDirectionSchema = knowledgeDirectionRowSchema.extend({
       revision: z.number().int().positive(),
       op: z.enum(["publish", "revise", "retire"]),
       text: z.string(),
+      title: z.string().optional(),
+      words: z.string().optional(),
       origin: z.string(),
       scope: scopeSchema,
       evidence: z.string(),
@@ -339,6 +346,11 @@ export type KnowledgeDirectionRead = z.infer<typeof knowledgeDirectionReadSchema
  */
 const directionChangeIdSchema = z.string().regex(/^(d:)?[a-z0-9][a-z0-9-]{0,63}$/);
 const directionChangeTextSchema = z.string().min(1).max(4000);
+/** The most characters a direction's title holds. */
+export const DIRECTION_TITLE_MAX = 80;
+const directionChangeTitleSchema = z.string().min(1).max(DIRECTION_TITLE_MAX).optional();
+/** The captain's verbatim words; a revise without them keeps the current ones, null clears them. */
+const directionChangeWordsSchema = z.string().min(1).max(4000).nullable().optional();
 const directionChangeReasonSchema = z.string().min(1).max(400);
 const directionChangeRevisionSchema = z.number().int().positive().optional();
 /**
@@ -356,6 +368,8 @@ export const knowledgeDirectionChangeSchema = z.discriminatedUnion("op", [
     /** A new id of the caller's choosing; the app makes one when it is absent. */
     id: directionChangeIdSchema.optional(),
     text: directionChangeTextSchema,
+    title: directionChangeTitleSchema,
+    words: directionChangeWordsSchema,
     /**
      * `captain` for First mate only, read by the first mate alone;
      * `everywhere`, read by every crewmate in every project too; or one
@@ -370,6 +384,9 @@ export const knowledgeDirectionChangeSchema = z.discriminatedUnion("op", [
     op: z.literal("revise"),
     id: directionChangeIdSchema,
     text: directionChangeTextSchema,
+    /** Absent keeps the current title. */
+    title: directionChangeTitleSchema,
+    words: directionChangeWordsSchema,
     /** A new scope, as add takes it; the id and history stay. Absent keeps the current one. */
     scope: scopeSchema.optional(),
     until: directionChangeUntilSchema,

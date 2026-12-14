@@ -158,6 +158,24 @@ A correction's Keep card offers the reach itself: its question and default Keep 
 To widen a rule kept earlier, the captain asks the first mate in their own words, such as "keep that rule everywhere"; those words cited with `from` are what the widening needs.
 No host parser, trigger store or polling schedule decides these judgments.
 
+### A readable rule and its full record
+
+A direction has two layers (the captain: "having a presentable format of our rules as well as the technical format which can include all sorts of like text, history and all the details").
+
+- **The rule**, what a person and an agent read: a `title`, one line of at most 80 characters, and a body (`text`) of at most 4,000 characters that states the rule itself in plain imperative words, in a markdown subset of paragraphs, lists, **bold**, `code` and tables.
+- **The record** behind it: the id, the reach, the captain's verbatim `words` when there are any, where they were heard, the task it is kept until, the revision, and each revision's title, body, words and reason.
+
+Agents are served the title and the whole body, never cut and never the words (`renderDirections`); the `knowledge` tool's `get` by `d:` id reads the words with the rest of the record.
+`title` and `words` are optional on `app_change`'s `direction` line: a revise without them keeps the current ones, and `words: null` clears them.
+A rule with no title is listed by the first line of its body.
+
+The body is drawn by the Knowledge panel's own renderer (`src/panels/knowledge/markdown.tsx`), which makes only those elements and React text nodes, so HTML in a body shows as the text it is and no character of it is run; a mark that does not pair stays as written.
+It has no links, images, headings or raw HTML.
+
+At the first start that finds a current direction with no title, the first mate is asked once, ever, to offer those rules rewritten into a title, a body and words on one card, each a checkbox with none ticked, showing the current wording beside the proposal (`askToRewriteDirections`, `src/core/orchestrator/directionsToRewrite.ts`).
+It revises only the ticked ones, so no rule changes without the captain's click.
+The inbox keeps the ask with no task, so it is never asked again, and a start that finds none records the ask as made.
+
 ### Kept until a task is done
 
 A rule the captain wants applied now, while the work that makes it permanent has yet to reach them, is kept as a direction naming a task: the `direction` line's `until` takes the open task's key, and the direction applies at once (the Dec 9 session audit's finding 1, which the captain started).
@@ -316,9 +334,12 @@ Directions leads the Directions, Graph, Concepts and Findings tabs, not a factua
 There is one captain-owned graph, with no Collection picker or Older notes.
 Directions lists the Everywhere scope, the captain scope, named "First mate only" because no crewmate reads it, and all registered projects, with a Project filter listing them in that order after All projects; the filter, each row and the inspector's Applies to word the two reserved scopes' names from the catalog in the window's language, while the core's `scopeName` stays the English name the first mate reads; removed projects are excluded by identifier, so a same-name replacement cannot inherit their directions.
 Find and keyboard navigation remain; the Project filter never changes the graph.
-The inspector shows wording, applicability, origin, where the captain's words for it were heard and lifecycle, plus paged edit history, each revision with where it was heard or that it was not.
+The list names each rule by its title.
+The inspector draws it as a rule card: the title, chips for its reach, whether it is heard and its lifecycle, the drawn body and the captain's words, then Details, folded, with applicability, origin, where the words were heard, the task it is kept until and its dates.
+History pages every revision with its title, body, words, origin, where it was heard or that it was not, and its reason.
 Ask about this drafts a question naming `d:<id>` for the Knowledge tool.
 The first mate's `app_change` `direction` adds one with `text` and `scope`, or revises or retires one by `d:` identifier, with an optional `expectedRevision` and the `from` it heard the captain's words at; its evidence is the reason the history keeps.
+An add or revise also takes `title` and `words` ("A readable rule and its full record", above).
 Retiring removes active influence while retaining edits made in Knowledge; it is not secure erasure.
 
 ### Carrying the active directions

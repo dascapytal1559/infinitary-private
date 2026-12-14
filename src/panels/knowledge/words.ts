@@ -106,6 +106,14 @@ export function directionOrigin(origin: string): string {
 }
 
 /**
+ * What a direction is listed by: its title, or its first line when it was
+ * saved without one.
+ */
+export function directionTitle(row: { title?: string; text: string }): string {
+  return row.title ?? (row.text.trim().split("\n", 1)[0] as string).trim();
+}
+
+/**
  * Where the captain's own words for a direction's revision were heard, or
  * that they were not, so the revision approves nothing on its own
  * (docs/knowledge.md, "Heard from the captain").

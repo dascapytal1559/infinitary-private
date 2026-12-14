@@ -10,8 +10,8 @@ It holds three kinds of thing:
 - Personal context: what you tell your first mate about yourself.
 - Saved sources: articles and pages you asked your crew to keep, with what they say.
 
-<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="The Knowledge card on its Directions tab: four directions in your own words, one for Everywhere, one for your first mate only and one each for the harbor and website projects, with the Harbor release direction selected." width="1031" height="580" />
-<img class="picture-light" src="/pictures/knowledge-light.webp" alt="The Knowledge card on its Directions tab: four directions in your own words, one for Everywhere, one for your first mate only and one each for the harbor and website projects, with the Harbor release direction selected." width="1031" height="580" />
+<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="The Knowledge card on its Directions tab: four directions listed by name, one for Everywhere, one for your first mate only and one each for the harbor and website projects, with the Harbor release direction open, showing its rule and your words." width="1600" height="900" />
+<img class="picture-light" src="/pictures/knowledge-light.webp" alt="The Knowledge card on its Directions tab: four directions listed by name, one for Everywhere, one for your first mate only and one each for the harbor and website projects, with the Harbor release direction open, showing its rule and your words." width="1600" height="900" />
 
 ## Give a standing direction
 
@@ -19,8 +19,12 @@ Tell your first mate, in your own words, how you want something done from now on
 For example, "from now on, ask me before merging anything in website", or "use Claude for every task in the docs project".
 Your first mate decides when your words are meant to last, and keeps them as a direction.
 It can also keep one from a choice you make on a card, when that choice should hold for later work.
+Each direction has a short name and the rule in plain instructions, which can use lists, tables, bold and code.
+When the rule came from something you said, your words are kept beside it, unchanged.
+Your first mate and your crew read the name and the rule.
+If you kept directions before they had names, your first mate offers once, on one card, to rewrite them this way, and changes only those you tick.
 When you correct your crew in a reply, your first mate may offer, on a card titled **Keep this for future work?**, to keep your correction where it fits: for one project, everywhere, or for your first mate only.
-The card asks about the place your first mate proposes, such as **Keep for Harbor**, and may offer one more, such as **Keep everywhere**; the rule is kept where the button you press says.
+The card can give the rule's name above its wording, and asks about the place your first mate proposes, such as **Keep for Harbor**, and may offer one more, such as **Keep everywhere**; the rule is kept where the button you press says.
 Choose **Just this time** to keep nothing, or reply on the card to change the wording or the place first.
 When your correction changes a direction you already have, the card shows the current wording beside the proposed wording: the words it removes are struck through and the words it adds are highlighted.
 
@@ -57,7 +61,8 @@ After an update from a version that did not note this, your first mate asks you 
 ## See, change or retire a direction
 
 The **Knowledge** panel sits under **Tasks** on the right side of the window, once there is something in Knowledge.
-It lists up to four of your directions, newest first.
+It lists up to four of your directions by name, newest first.
+One kept before directions had names shows its first line.
 Beside each one it names who the direction is for, such as a project's name or **First mate only**.
 An **Everywhere** direction has no name beside it, since everyone reads it.
 Click a direction to read it, or the link that counts them, such as **All 6 directions**, to see every one.
@@ -129,8 +134,10 @@ Knowledge opens on its own card, with four tabs:
 
 **Find** searches the tab you are on.
 Pick anything to read it beside the list, under **Overview**, **Evidence**, **History** and **Used in**.
-A direction shows **Overview** and **History**, which keeps each earlier wording.
-Under **Where you said it**, a direction says whether its current wording was heard from you, and where, and **History** says the same of each earlier wording.
+A direction shows **Overview** and **History**.
+**Overview** shows the rule, who it is for, whether it was heard from you, and your words.
+**Details** holds where it came from, its dates and **Where you said it**, which says where its current wording was heard.
+**History** keeps each earlier name, wording and copy of your words, and says whether each was heard from you.
 
 **Ask about this**, under each section, starts your next message to your first mate with a question about what you are reading.
 Nothing is sent until you send it.

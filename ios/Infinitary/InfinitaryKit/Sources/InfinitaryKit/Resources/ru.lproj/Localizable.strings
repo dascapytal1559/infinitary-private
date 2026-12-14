@@ -2294,9 +2294,10 @@
 "knowledgePanelCountsWithDirections" = "%1$@ · %3$@ · %2$@";
 "knowledgePanelCurrentShownHere" = "Текущая редакция — показана здесь";
 "knowledgePanelDeclaredUseNote" = "Заявленное использование, а не доказательство того, что рассуждение было верным.";
+"knowledgePanelDetails" = "Подробности";
 "knowledgePanelDirectionDates" = "%1$@ · обновлено %2$@";
 "knowledgePanelDirectionEyebrow" = "Указание · редакция %1$@";
-"knowledgePanelDirectionHistoryNote" = "Правки в Знаниях сохраняют формулировку, происхождение и проект каждой редакции.";
+"knowledgePanelDirectionHistoryNote" = "Правки в Знаниях сохраняют название, формулировку, ваши слова, происхождение и проект каждой редакции.";
 "knowledgePanelDirectionLabel" = "%1$@ · Открыть Знания";
 "knowledgePanelDirectionNote" = "Это указание поступает из Знаний. Инструкции — только ваши слова; никакая запись не даёт разрешений.";
 "knowledgePanelDirectionRetiredRevision" = "Эта редакция отозвала запись без новых слов.";
@@ -2324,6 +2325,7 @@
 "knowledgePanelGraphLabel" = "Понятия в трёх измерениях";
 "knowledgePanelGraphLegend" = "Сплошная стрелка: записанное утверждение · Пунктир: читать вместе · Глубина — только для наглядности";
 "knowledgePanelHeardCard" = "Услышано от вас в карточке «%1$@»";
+"knowledgePanelHeardChip" = "Услышано";
 "knowledgePanelHeardStanding" = "Услышано от вас в постоянном ответе в задаче %1$@";
 "knowledgePanelHeardTab" = "Услышано от вас на вкладке «Член экипажа» задачи %1$@";
 "knowledgePanelHeardTitle" = "Где вы это сказали";
@@ -2334,6 +2336,7 @@
 "knowledgePanelInstruction" = "Инструкция";
 "knowledgePanelItsSources" = "Его источники";
 "knowledgePanelKeptSources" = "Сохранённые источники";
+"knowledgePanelKeptUntil" = "Хранится до";
 "knowledgePanelKeyHint" = "Стрелки: выбор · Shift + стрелки: вращение · Enter: подробности · Home: сброс";
 "knowledgePanelMethod" = "Метод";
 "knowledgePanelNearbyReach" = "Радиус окрестности";
@@ -2356,6 +2359,7 @@
 "knowledgePanelNoUses" = "Пока ни одна работа не отметила, что использовала это.";
 "knowledgePanelNone" = "Нет";
 "knowledgePanelNotHeard" = "Не услышано от вас, поэтому само по себе ничего не одобряет";
+"knowledgePanelNotHeardChip" = "Не услышано";
 "knowledgePanelNothingRecorded" = "Пока ничего не записано";
 "knowledgePanelObservedBy" = "Наблюдение · автор: %1$@";
 "knowledgePanelOpLink" = "Связано";
@@ -2449,6 +2453,7 @@
 "knowledgePanelTabFindings" = "Выводы";
 "knowledgePanelTabGraph" = "Граф";
 "knowledgePanelUnreadableSummary" = "не удаётся прочитать";
+"knowledgePanelUntilDone" = "%1$@ будет выполнена";
 "knowledgePanelUseHead" = "%1$@ · редакция %2$@ · %3$@";
 "knowledgePanelVerdictContradicts" = "Опровергает";
 "knowledgePanelVerdictInconclusive" = "Неоднозначно";
@@ -2456,6 +2461,7 @@
 "knowledgePanelViews" = "Разделы Знаний";
 "knowledgePanelWhereItHolds" = "Где это верно";
 "knowledgePanelWhyConnect" = "Почему они связаны";
+"knowledgePanelWords" = "Ваши слова";
 "knowledgePanelZoomIn" = "Увеличить";
 "knowledgePanelZoomOut" = "Уменьшить";
 "knowledgePanelZoomSaid" = "Масштаб %1$@ %%.";

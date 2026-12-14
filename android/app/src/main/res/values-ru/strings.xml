@@ -2830,6 +2830,7 @@
     <string name="knowledgePanelCountsWithDirections">%1$s · %3$s · %2$s</string>
     <string name="knowledgePanelCurrentShownHere">Текущая редакция — показана здесь</string>
     <string name="knowledgePanelDeclaredUseNote">Заявленное использование, а не доказательство того, что рассуждение было верным.</string>
+    <string name="knowledgePanelDetails">Подробности</string>
     <plurals name="knowledgePanelDirectionCount">
         <item quantity="one">%1$s указание</item>
         <item quantity="few">%1$s указания</item>
@@ -2838,7 +2839,7 @@
     </plurals>
     <string name="knowledgePanelDirectionDates">%1$s · обновлено %2$s</string>
     <string name="knowledgePanelDirectionEyebrow">Указание · редакция %1$s</string>
-    <string name="knowledgePanelDirectionHistoryNote">Правки в Знаниях сохраняют формулировку, происхождение и проект каждой редакции.</string>
+    <string name="knowledgePanelDirectionHistoryNote">Правки в Знаниях сохраняют название, формулировку, ваши слова, происхождение и проект каждой редакции.</string>
     <string name="knowledgePanelDirectionLabel">%1$s · Открыть Знания</string>
     <string name="knowledgePanelDirectionNote">Это указание поступает из Знаний. Инструкции — только ваши слова; никакая запись не даёт разрешений.</string>
     <string name="knowledgePanelDirectionRetiredRevision">Эта редакция отозвала запись без новых слов.</string>
@@ -2902,6 +2903,7 @@
         <item quantity="other">Граф · %1$s понятия</item>
     </plurals>
     <string name="knowledgePanelHeardCard">Услышано от вас в карточке «%1$s»</string>
+    <string name="knowledgePanelHeardChip">Услышано</string>
     <string name="knowledgePanelHeardStanding">Услышано от вас в постоянном ответе в задаче %1$s</string>
     <string name="knowledgePanelHeardTab">Услышано от вас на вкладке «Член экипажа» задачи %1$s</string>
     <string name="knowledgePanelHeardTitle">Где вы это сказали</string>
@@ -2918,6 +2920,7 @@
     <string name="knowledgePanelInstruction">Инструкция</string>
     <string name="knowledgePanelItsSources">Его источники</string>
     <string name="knowledgePanelKeptSources">Сохранённые источники</string>
+    <string name="knowledgePanelKeptUntil">Хранится до</string>
     <string name="knowledgePanelKeyHint">Стрелки: выбор · Shift + стрелки: вращение · Enter: подробности · Home: сброс</string>
     <string name="knowledgePanelMethod">Метод</string>
     <plurals name="knowledgePanelMoreFindings">
@@ -2946,6 +2949,7 @@
     <string name="knowledgePanelNoUses">Пока ни одна работа не отметила, что использовала это.</string>
     <string name="knowledgePanelNone">Нет</string>
     <string name="knowledgePanelNotHeard">Не услышано от вас, поэтому само по себе ничего не одобряет</string>
+    <string name="knowledgePanelNotHeardChip">Не услышано</string>
     <string name="knowledgePanelNothingRecorded">Пока ничего не записано</string>
     <string name="knowledgePanelObservedBy">Наблюдение · автор: %1$s</string>
     <string name="knowledgePanelOpLink">Связано</string>
@@ -3045,6 +3049,7 @@
     <string name="knowledgePanelTabFindings">Выводы</string>
     <string name="knowledgePanelTabGraph">Граф</string>
     <string name="knowledgePanelUnreadableSummary">не удаётся прочитать</string>
+    <string name="knowledgePanelUntilDone">%1$s будет выполнена</string>
     <string name="knowledgePanelUseHead">%1$s · редакция %2$s · %3$s</string>
     <string name="knowledgePanelVerdictContradicts">Опровергает</string>
     <string name="knowledgePanelVerdictInconclusive">Неоднозначно</string>
@@ -3052,6 +3057,7 @@
     <string name="knowledgePanelViews">Разделы Знаний</string>
     <string name="knowledgePanelWhereItHolds">Где это верно</string>
     <string name="knowledgePanelWhyConnect">Почему они связаны</string>
+    <string name="knowledgePanelWords">Ваши слова</string>
     <string name="knowledgePanelZoomIn">Увеличить</string>
     <string name="knowledgePanelZoomOut">Уменьшить</string>
     <string name="knowledgePanelZoomSaid">Масштаб %1$s %%.</string>

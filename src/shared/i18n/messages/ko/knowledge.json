@@ -79,13 +79,14 @@
   "knowledgePanelCountsWithDirections": "{concepts} · {findings} · {directions}",
   "knowledgePanelCurrentShownHere": "현재 수정본, 여기에 표시됨",
   "knowledgePanelDeclaredUseNote": "사용했다고 밝힌 것일 뿐, 추론이 옳았다는 증명은 아니에요.",
+  "knowledgePanelDetails": "세부 정보",
   "knowledgePanelDirectionCount": {
     "plural": "count",
     "other": "지침 {count}개"
   },
   "knowledgePanelDirectionDates": "{created} · {updated} 업데이트",
   "knowledgePanelDirectionEyebrow": "지침 · 수정본 {revision}",
-  "knowledgePanelDirectionHistoryNote": "지식에서 수정하면 수정본마다 문구, 출처, 프로젝트가 남아요.",
+  "knowledgePanelDirectionHistoryNote": "지식에서 수정하면 수정본마다 제목, 문구, 내가 한 말, 출처, 프로젝트가 남아요.",
   "knowledgePanelDirectionLabel": "{text} · 지식 열기",
   "knowledgePanelDirectionNote": "이 지침은 지식에서 제공해요. 지시가 되는 것은 선장님의 말뿐이고, 어떤 기록도 권한을 주지 않아요.",
   "knowledgePanelDirectionRetiredRevision": "이 수정본은 새 문구 없이 기록을 폐기했어요.",
@@ -137,6 +138,7 @@
     "other": "그래프 · 개념 {count}개"
   },
   "knowledgePanelHeardCard": "카드 “{title}”에서 들었어요",
+  "knowledgePanelHeardChip": "들음",
   "knowledgePanelHeardStanding": "{task}의 유효한 답장에서 들었어요",
   "knowledgePanelHeardTab": "{task}의 선원 탭에서 들었어요",
   "knowledgePanelHeardTitle": "말씀하신 곳",
@@ -151,6 +153,7 @@
   "knowledgePanelInstruction": "지시",
   "knowledgePanelItsSources": "출처",
   "knowledgePanelKeptSources": "보관한 출처",
+  "knowledgePanelKeptUntil": "유지 기한",
   "knowledgePanelKeyHint": "화살표: 선택 · Shift + 화살표: 돌리기 · Enter: 자세히 보기 · Home: 재설정",
   "knowledgePanelMethod": "방법",
   "knowledgePanelMoreFindings": {
@@ -177,6 +180,7 @@
   "knowledgePanelNoUses": "아직 이것을 사용했다고 밝힌 작업이 없어요.",
   "knowledgePanelNone": "없음",
   "knowledgePanelNotHeard": "선장님께 듣지 않았으니 이것만으로는 아무것도 승인하지 않아요",
+  "knowledgePanelNotHeardChip": "듣지 못함",
   "knowledgePanelNothingRecorded": "아직 기록된 것이 없어요",
   "knowledgePanelObservedBy": "관찰함 · {author}",
   "knowledgePanelOpLink": "연결함",
@@ -274,6 +278,7 @@
   "knowledgePanelTabFindings": "발견",
   "knowledgePanelTabGraph": "그래프",
   "knowledgePanelUnreadableSummary": "읽을 수 없음",
+  "knowledgePanelUntilDone": "{task} 완료까지",
   "knowledgePanelUseHead": "{by} · 수정본 {revision} · {when}",
   "knowledgePanelVerdictContradicts": "반박함",
   "knowledgePanelVerdictInconclusive": "결론 없음",
@@ -281,6 +286,7 @@
   "knowledgePanelViews": "지식 보기",
   "knowledgePanelWhereItHolds": "성립하는 곳",
   "knowledgePanelWhyConnect": "연결된 이유",
+  "knowledgePanelWords": "내가 한 말",
   "knowledgePanelZoomIn": "확대",
   "knowledgePanelZoomOut": "축소",
   "knowledgePanelZoomSaid": "확대 {percent}%."

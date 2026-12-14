@@ -1,13 +1,13 @@
 ---
 source:
   start:
-    "660e0826e0708ebf"
+    "06c6b7f235bc30f6"
   "#give-a-standing-direction":
-    "23e242a9526004f7"
+    "71991c96af931f11"
   "#who-follows-a-direction":
     "452ad73bf8c2e39a"
   "#see-change-or-retire-a-direction":
-    "d371a93804d555ac"
+    "c72ca1e9bfbb664d"
   "#tell-your-first-mate-about-yourself":
     "9bd023e405ba11f3"
   "#save-a-source":
@@ -15,7 +15,7 @@ source:
   "#concepts-and-findings":
     "2ed5abcb78e5f680"
   "#open-knowledge":
-    "cd310fbaec38ff3e"
+    "46631a57175b415e"
   "#where-it-is-kept":
     "092b0ef4921aa357"
 title: Conocimiento
@@ -29,8 +29,8 @@ Contiene tres tipos de cosas:
 - Contexto personal: lo que le cuentas a tu primer oficial sobre ti.
 - Fuentes guardadas: artículos y páginas que pediste a tu tripulación que guarde, con lo que dicen.
 
-<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="La tarjeta de Conocimiento en su pestaña Directions: cuatro directrices con tus propias palabras, una para En todas partes, una solo para tu primer oficial y una para cada uno de los proyectos harbor y website, con la directriz de publicación de Harbor seleccionada." width="1031" height="580" />
-<img class="picture-light" src="/pictures/knowledge-light.webp" alt="La tarjeta de Conocimiento en su pestaña Directions: cuatro directrices con tus propias palabras, una para En todas partes, una solo para tu primer oficial y una para cada uno de los proyectos harbor y website, con la directriz de publicación de Harbor seleccionada." width="1031" height="580" />
+<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="La tarjeta de Conocimiento en su pestaña Directions: cuatro directrices enumeradas por su nombre, una para En todas partes, una solo para tu primer oficial y una para cada uno de los proyectos harbor y website, con la directriz de publicación de Harbor abierta, que muestra su regla y tus palabras." width="1600" height="900" />
+<img class="picture-light" src="/pictures/knowledge-light.webp" alt="La tarjeta de Conocimiento en su pestaña Directions: cuatro directrices enumeradas por su nombre, una para En todas partes, una solo para tu primer oficial y una para cada uno de los proyectos harbor y website, con la directriz de publicación de Harbor abierta, que muestra su regla y tus palabras." width="1600" height="900" />
 
 ## Dar una directriz permanente {#give-a-standing-direction}
 
@@ -38,8 +38,13 @@ Dile a tu primer oficial, con tus propias palabras, cómo quieres que se haga al
 Por ejemplo, «de ahora en adelante, pregúntame antes de fusionar cualquier cosa en website», o «usa Claude para cada tarea del proyecto docs».
 Tu primer oficial decide cuándo tus palabras deben perdurar, y las guarda como una directriz.
 También puede guardar una a partir de una elección que haces en una tarjeta, cuando esa elección debe valer para el trabajo posterior.
+Cada directriz tiene un nombre corto y la regla en instrucciones claras, que pueden usar listas, tablas, negrita y código.
+Cuando la regla viene de algo que dijiste, tus palabras se guardan junto a ella, sin cambios.
+Tu primer oficial y tu tripulación leen el nombre y la regla.
+Si guardaste directrices antes de que tuvieran nombre, tu primer oficial te ofrece una vez, en una tarjeta, reescribirlas así, y cambia solo las que marques.
 Cuando corriges a tu tripulación en una respuesta, tu primer oficial puede ofrecerte, en una tarjeta titulada **¿Guardar esto para trabajos futuros?**, guardar tu corrección donde encaje: para un proyecto, en todas partes o solo para tu primer oficial.
 La tarjeta pregunta por el lugar que propone tu primer oficial, como **Guardar para Harbor**, y puede ofrecer otro, como **Guardar en todas partes**; la regla se guarda donde dice el botón que pulses.
+La tarjeta puede mostrar el nombre de la regla encima de su redacción.
 Elige **Solo esta vez** para no guardar nada, o responde en la tarjeta para cambiar antes la redacción o el lugar.
 Cuando tu corrección cambia una directriz que ya tienes, la tarjeta muestra la redacción actual junto a la propuesta: las palabras que quita aparecen tachadas y las que añade, resaltadas.
 
@@ -76,7 +81,8 @@ Tras actualizar desde una versión que no anotaba esto, tu primer oficial te pre
 ## Ver, cambiar o retirar una directriz {#see-change-or-retire-a-direction}
 
 El panel **Conocimiento** está debajo de **Tareas**, a la derecha de la ventana, en cuanto hay algo en Conocimiento.
-Enumera hasta cuatro de tus directrices, la más reciente primero.
+Enumera hasta cuatro de tus directrices por su nombre, la más reciente primero.
+Una guardada antes de que las directrices tuvieran nombre muestra su primera línea.
 Junto a cada una indica para quién es la directriz, como el nombre de un proyecto o **Solo el primer oficial**.
 Una directriz de **En todas partes** no lleva ningún nombre al lado, ya que todos la leen.
 Haz clic en una directriz para leerla, o en el enlace que las cuenta, como **Todas las directrices (6)**, para ver todas.
@@ -148,8 +154,10 @@ Conocimiento se abre en su propia tarjeta, con cuatro pestañas:
 
 **Buscar** busca en la pestaña en la que estás.
 Elige cualquier cosa para leerla junto a la lista, en **Resumen**, **Evidencias**, **Historial** y **Usado en**.
-Una directriz muestra **Resumen** e **Historial**, que guarda cada redacción anterior.
-En **Dónde lo dijiste**, una directriz dice si su redacción actual se te oyó a ti y dónde, e **Historial** dice lo mismo de cada redacción anterior.
+Una directriz muestra **Resumen** e **Historial**.
+**Resumen** muestra la regla, para quién es, si se te oyó a ti, y tus palabras.
+**Detalles** contiene de dónde salió, sus fechas y **Dónde lo dijiste**, que indica dónde se oyó su redacción actual.
+**Historial** guarda cada nombre, redacción y versión anterior de tus palabras, e indica si cada una se te oyó a ti.
 
 **Preguntar sobre esto**, debajo de cada sección, empieza tu próximo mensaje a tu primer oficial con una pregunta sobre lo que estás leyendo.
 No se envía nada hasta que lo envíes.

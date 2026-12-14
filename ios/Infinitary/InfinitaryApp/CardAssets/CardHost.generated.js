@@ -228142,7 +228142,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const knowledgeDirectionRowSchema = object({
     id: string(),
     kind: literal("direction"),
+    /** The rule itself, its body, in the markdown the window draws. */
     text: string(),
+    /** A short name for the rule; absent on one saved without it. */
+    title: string().optional(),
     scope: scopeSchema,
     scopeName: string(),
     origin: string(),
@@ -228170,6 +228173,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     page: number().int().min(0).max(1e4).optional()
   });
   const knowledgeDirectionSchema = knowledgeDirectionRowSchema.extend({
+    /** The captain's verbatim words behind the current revision; never served with every turn. */
+    words: string().optional(),
     retired: boolean(),
     createdAt: number(),
     history: array(
@@ -228177,6 +228182,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         revision: number().int().positive(),
         op: _enum(["publish", "revise", "retire"]),
         text: string(),
+        title: string().optional(),
+        words: string().optional(),
         origin: string(),
         scope: scopeSchema,
         evidence: string(),
@@ -228195,6 +228202,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   ]);
   const directionChangeIdSchema = string().regex(/^(d:)?[a-z0-9][a-z0-9-]{0,63}$/);
   const directionChangeTextSchema = string().min(1).max(4e3);
+  const DIRECTION_TITLE_MAX = 80;
+  const directionChangeTitleSchema = string().min(1).max(DIRECTION_TITLE_MAX).optional();
+  const directionChangeWordsSchema = string().min(1).max(4e3).nullable().optional();
   const directionChangeReasonSchema = string().min(1).max(400);
   const directionChangeRevisionSchema = number().int().positive().optional();
   const directionChangeUntilSchema = strictObject({ task: string().trim().min(1).max(64), key: string().min(1).optional() }).nullable().optional();
@@ -228204,6 +228214,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       /** A new id of the caller's choosing; the app makes one when it is absent. */
       id: directionChangeIdSchema.optional(),
       text: directionChangeTextSchema,
+      title: directionChangeTitleSchema,
+      words: directionChangeWordsSchema,
       /**
        * `captain` for First mate only, read by the first mate alone;
        * `everywhere`, read by every crewmate in every project too; or one
@@ -228218,6 +228230,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       op: literal("revise"),
       id: directionChangeIdSchema,
       text: directionChangeTextSchema,
+      /** Absent keeps the current title. */
+      title: directionChangeTitleSchema,
+      words: directionChangeWordsSchema,
       /** A new scope, as add takes it; the id and history stay. Absent keeps the current one. */
       scope: scopeSchema.optional(),
       until: directionChangeUntilSchema,

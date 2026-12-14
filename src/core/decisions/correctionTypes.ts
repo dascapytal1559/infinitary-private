@@ -21,6 +21,8 @@ export const correctionOfferSchema = z.object({
    * mate only). Once the captain presses the second Keep, it is that reach.
    */
   projectId: z.string(),
+  /** The rule's short name; absent when the offer names none. */
+  title: z.string().optional(),
   text: z.string(),
   keepActionId: z.string(),
   declineActionId: z.string(),

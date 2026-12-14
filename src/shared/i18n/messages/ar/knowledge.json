@@ -109,6 +109,7 @@
   "knowledgePanelCountsWithDirections": "{concepts} · {findings} · {directions}",
   "knowledgePanelCurrentShownHere": "التعديل الحالي، معروض هنا",
   "knowledgePanelDeclaredUseNote": "استخدام مُعلن، وليس دليلًا على صحة الاستدلال.",
+  "knowledgePanelDetails": "التفاصيل",
   "knowledgePanelDirectionCount": {
     "plural": "count",
     "zero": "{count} توجيه",
@@ -120,7 +121,7 @@
   },
   "knowledgePanelDirectionDates": "{created} · حُدّث {updated}",
   "knowledgePanelDirectionEyebrow": "توجيه · التعديل {revision}",
-  "knowledgePanelDirectionHistoryNote": "تحتفظ التعديلات التي تُجرى في المعرفة بالصياغة والمصدر والمشروع لكل تعديل.",
+  "knowledgePanelDirectionHistoryNote": "تحتفظ التعديلات التي تُجرى في المعرفة بالعنوان والصياغة وكلماتك والمصدر والمشروع لكل تعديل.",
   "knowledgePanelDirectionLabel": "{text} · فتح المعرفة",
   "knowledgePanelDirectionNote": "تقدّم المعرفة هذا التوجيه. كلماتك وحدها هي التعليمات؛ ولا يمنح أي سجل إذنًا.",
   "knowledgePanelDirectionRetiredRevision": "استبعد هذا التعديل السجل دون كلمات جديدة.",
@@ -202,6 +203,7 @@
     "other": "المخطط · {count} مفهوم"
   },
   "knowledgePanelHeardCard": "سُمع منك على البطاقة «{title}»",
+  "knowledgePanelHeardChip": "مسموعة",
   "knowledgePanelHeardStanding": "سُمع منك في ردك القائم على {task}",
   "knowledgePanelHeardTab": "سُمع منك في تبويب «فرد الطاقم» في {task}",
   "knowledgePanelHeardTitle": "أين قلته",
@@ -221,6 +223,7 @@
   "knowledgePanelInstruction": "تعليمة",
   "knowledgePanelItsSources": "مصادرها",
   "knowledgePanelKeptSources": "المصادر المحفوظة",
+  "knowledgePanelKeptUntil": "محفوظة حتى",
   "knowledgePanelKeyHint": "الأسهم: تحديد · Shift + الأسهم: تدوير · Enter: فحص · Home: إعادة ضبط",
   "knowledgePanelMethod": "الطريقة",
   "knowledgePanelMoreFindings": {
@@ -252,6 +255,7 @@
   "knowledgePanelNoUses": "لم يُعلن أي عمل بعد أنه استخدم هذا.",
   "knowledgePanelNone": "لا شيء",
   "knowledgePanelNotHeard": "لم يُسمع منك، لذا لا يوافق على شيء بمفرده",
+  "knowledgePanelNotHeardChip": "غير مسموعة",
   "knowledgePanelNothingRecorded": "لم يُسجّل شيء بعد",
   "knowledgePanelObservedBy": "ملاحَظة · بواسطة {author}",
   "knowledgePanelOpLink": "رُبط",
@@ -354,6 +358,7 @@
   "knowledgePanelTabFindings": "النتائج",
   "knowledgePanelTabGraph": "المخطط",
   "knowledgePanelUnreadableSummary": "تتعذّر قراءتها",
+  "knowledgePanelUntilDone": "إنجاز {task}",
   "knowledgePanelUseHead": "{by} · التعديل {revision} · {when}",
   "knowledgePanelVerdictContradicts": "تناقضها",
   "knowledgePanelVerdictInconclusive": "غير حاسم",
@@ -361,6 +366,7 @@
   "knowledgePanelViews": "طرق عرض المعرفة",
   "knowledgePanelWhereItHolds": "حيث تصحّ",
   "knowledgePanelWhyConnect": "لماذا يرتبطان",
+  "knowledgePanelWords": "كلماتك",
   "knowledgePanelZoomIn": "تكبير",
   "knowledgePanelZoomOut": "تصغير",
   "knowledgePanelZoomSaid": "التكبير {percent}%."

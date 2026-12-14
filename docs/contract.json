@@ -73483,6 +73483,9 @@
                     "text": {
                       "type": "string"
                     },
+                    "title": {
+                      "type": "string"
+                    },
                     "scope": {
                       "type": "string",
                       "minLength": 1,
@@ -73662,6 +73665,9 @@
                   "text": {
                     "type": "string"
                   },
+                  "title": {
+                    "type": "string"
+                  },
                   "scope": {
                     "type": "string",
                     "minLength": 1,
@@ -73737,6 +73743,9 @@
                       "key"
                     ]
                   },
+                  "words": {
+                    "type": "string"
+                  },
                   "retired": {
                     "type": "boolean"
                   },
@@ -73762,6 +73771,12 @@
                           ]
                         },
                         "text": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "words": {
                           "type": "string"
                         },
                         "origin": {
@@ -73928,6 +73943,23 @@
                     "minLength": 1,
                     "maxLength": 4000
                   },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "words": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "scope": {
                     "type": "string",
                     "minLength": 1,
@@ -74019,6 +74051,23 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 4000
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "words": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "scope": {
                     "type": "string",
@@ -74193,6 +74242,9 @@
                 "const": "direction"
               },
               "text": {
+                "type": "string"
+              },
+              "title": {
                 "type": "string"
               },
               "scope": {

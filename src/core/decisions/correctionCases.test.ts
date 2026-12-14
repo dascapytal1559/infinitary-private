@@ -184,6 +184,52 @@ describe("independent correction offers", () => {
     });
   });
 
+  // The approved readable-rule plan: correction offers and the Keep card carry
+  // the title, so the rule saved from a Keep is listed by the name the card showed.
+  it("names the rule on the Keep card and confirms only a save carrying that title", async () => {
+    const h = await fixture();
+    const title = "Hold the scope for three reviews";
+    expect(
+      await h.cases.handle({
+        op: "offer",
+        inputId: h.inputId,
+        projectId: h.projects[0]?.id,
+        text: h.text,
+        title: "  Hold the scope\nfor three reviews ",
+      }),
+    ).toMatchObject({ direction: { title, text: h.text } });
+    const offer = h.consumer.input(h.inputId)?.offer;
+    if (!offer) throw new Error("The offer was not kept.");
+    expect(h.cardStore.get(offer.cardId)?.body).toContain(`<p><strong>${title}</strong></p>`);
+    h.supervisor.cardActions.act(offer.cardId, offer.keepActionId, "chrome");
+    h.knowledge.directions.change({
+      op: "add",
+      id: offer.directionId,
+      text: offer.text,
+      scope: offer.projectId,
+      reason: "The captain chose the exact project offer.",
+      heard: { from: "card", card: offer.cardId },
+    });
+    expect(await h.cases.handle({ op: "recover", inputId: h.inputId })).toMatchObject({
+      status: "not-kept",
+      expectedRevision: 1,
+      title,
+    });
+    h.knowledge.directions.change({
+      op: "revise",
+      id: offer.directionId,
+      text: offer.text,
+      title,
+      expectedRevision: 1,
+      reason: "The captain chose the exact project offer, under its name.",
+      heard: { from: "card", card: offer.cardId },
+    });
+    expect(await h.cases.handle({ op: "recover", inputId: h.inputId })).toMatchObject({
+      status: "kept",
+      direction: { revision: 2, title },
+    });
+  });
+
   // The Dec 9 session audit's finding 1, which the captain started: a rule
   // the captain wants now while its build is pending is offered until a task
   // is done - the build's merge, or, as the captain's reply on the change

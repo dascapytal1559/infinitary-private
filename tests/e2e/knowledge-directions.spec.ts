@@ -347,8 +347,9 @@ test("eight active directions survive carryover, stable restart, forget and purg
   prior.prepare("UPDATE entries SET scope = ? WHERE id <> ?").run(HARBOR.id, seeded.website);
   prior.prepare("UPDATE search SET scope = ? WHERE entry_id <> ?").run(HARBOR.id, seeded.website);
   prior.prepare("UPDATE sources SET scope = ?").run(HARBOR.id);
+  // Version 7 adds columns to the tables version 4 makes, so it is unapplied with them.
   prior.exec(
-    "DROP TABLE direction_history; DROP TABLE directions; DELETE FROM schema_migrations WHERE version = 4;",
+    "DROP TABLE direction_history; DROP TABLE directions; DELETE FROM schema_migrations WHERE version IN (4, 7);",
   );
   prior.close();
   const db = openDatabase(userDataDir);

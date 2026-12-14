@@ -12,7 +12,7 @@ A compact panel in the right rail, under Tasks (`components/panel/Panel.prompt.m
 It is there while a collection holds an entry or the collection cannot be read; with nothing recorded anywhere there is no Knowledge panel and no Open Knowledge, and the first direction, personal fact or requested reference brings both.
 
 - Its header has one button, Open Knowledge (`open`, Lucide `maximize-2`), drawn in both header states, which puts the browser up at the front of the stack on the Directions tab.
-- Its body lists up to four directions in their own words, directly under the Knowledge title with no inner heading.
+- Its body lists up to four directions by their titles (a rule with none by its first line), directly under the Knowledge title with no inner heading.
   Captain-origin instructions come before agent advice, each group newest first.
   Each line is `--text-sm` `--fg-2`, ellipsized; cut words appear whole in the app's rest label for pointer and keyboard alike.
   A project direction ends with its project name as a quiet mono `--text-xs` `--fg-3` tag, cut at 88px; a First mate only direction ends with First mate only in the same tag, in the window's language and whole; an Everywhere direction carries no tag.
@@ -115,9 +115,17 @@ Keys as Concepts.
 
 Directions is a read-only list across all registered projects plus the captain scope, using the same paged rows, Find, arrow keys and inspector.
 Its Project filter narrows this list; removed projects stay out, and a same-name replacement never inherits their directions.
-Each row shows the complete direction, its exact project applicability, and whether its recorded origin is the captain or advice from an agent or a crewmate report.
+Each row shows the direction's title (its first line when it has none), its exact project applicability, and whether its recorded origin is the captain or advice from an agent or a crewmate report.
 Neither a direction nor a saved claim grants permission.
-The inspector shows current words, project, origin and lifecycle, then every Knowledge edit on paged History rows, including its evidence and date.
+The inspector draws a direction as a rule card, the readable layer first and the record folded:
+
+- the title as the heading, then `--text-xs` chips for its reach, Heard or Not heard, and Instruction, Advice or Retired;
+- the body from its markdown subset (paragraphs, lists, bold, `code` in mono, tables with `--line-1` row rules), never raw HTML, links, images or headings;
+- the captain's words, only when there are any, as a quote with a 2px `--accent` left rule under a mono Your words label;
+- Details, a closed disclosure: Applies to, Recorded origin, Where you said it, Kept until, the note that a direction grants no permission, and the dates;
+- the `d:` id in mono.
+
+History shows every revision's title, body, words, origin, where it was heard and reason on paged rows.
 An imported active direction starts at Knowledge revision one; there is no old-note archive.
 Ask about this still drafts a question with the direction identifier; there is no edit or delete control.
 Directions lead the collapsed summary; concepts stand in only while there are no directions.

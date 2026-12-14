@@ -79,13 +79,14 @@
   "knowledgePanelCountsWithDirections": "{concepts} · {findings} · {directions}",
   "knowledgePanelCurrentShownHere": "最新の改訂（ここに表示中）",
   "knowledgePanelDeclaredUseNote": "使用の申告であり、推論が正しかったことの証明ではありません。",
+  "knowledgePanelDetails": "詳細",
   "knowledgePanelDirectionCount": {
     "plural": "count",
     "other": "方針{count}件"
   },
   "knowledgePanelDirectionDates": "{created} · {updated} に更新",
   "knowledgePanelDirectionEyebrow": "方針 · 改訂 {revision}",
-  "knowledgePanelDirectionHistoryNote": "ナレッジで行った編集は、改訂ごとに文言、出どころ、プロジェクトを保持します。",
+  "knowledgePanelDirectionHistoryNote": "ナレッジで行った編集は、改訂ごとにタイトル、文言、あなたの言葉、出どころ、プロジェクトを保持します。",
   "knowledgePanelDirectionLabel": "{text} · ナレッジを開く",
   "knowledgePanelDirectionNote": "この方針はナレッジから提供されます。指示となるのはあなたの言葉だけで、記録が許可を与えることはありません。",
   "knowledgePanelDirectionRetiredRevision": "この改訂は、新しい文言なしで記録を廃止しました。",
@@ -137,6 +138,7 @@
     "other": "グラフ · 概念{count}件"
   },
   "knowledgePanelHeardCard": "カード「{title}」で聞きました",
+  "knowledgePanelHeardChip": "聞き取り済み",
   "knowledgePanelHeardStanding": "{task} での有効な返信で聞きました",
   "knowledgePanelHeardTab": "{task} の「乗組員」タブで聞きました",
   "knowledgePanelHeardTitle": "伝えた場所",
@@ -151,6 +153,7 @@
   "knowledgePanelInstruction": "指示",
   "knowledgePanelItsSources": "出典",
   "knowledgePanelKeptSources": "保存した出典",
+  "knowledgePanelKeptUntil": "保持期限",
   "knowledgePanelKeyHint": "矢印キー：選択 · Shift + 矢印キー：回転 · Enter：詳細を見る · Home：リセット",
   "knowledgePanelMethod": "方法",
   "knowledgePanelMoreFindings": {
@@ -177,6 +180,7 @@
   "knowledgePanelNoUses": "これを使ったと申告した作業はまだありません。",
   "knowledgePanelNone": "なし",
   "knowledgePanelNotHeard": "あなたから聞いていないため、これだけでは何も承認しません",
+  "knowledgePanelNotHeardChip": "未確認",
   "knowledgePanelNothingRecorded": "まだ何も記録されていません",
   "knowledgePanelObservedBy": "観察による · {author}",
   "knowledgePanelOpLink": "リンク",
@@ -274,6 +278,7 @@
   "knowledgePanelTabFindings": "知見",
   "knowledgePanelTabGraph": "グラフ",
   "knowledgePanelUnreadableSummary": "読み取れません",
+  "knowledgePanelUntilDone": "{task} の完了まで",
   "knowledgePanelUseHead": "{by} · 改訂 {revision} · {when}",
   "knowledgePanelVerdictContradicts": "矛盾している",
   "knowledgePanelVerdictInconclusive": "結論なし",
@@ -281,6 +286,7 @@
   "knowledgePanelViews": "ナレッジの表示",
   "knowledgePanelWhereItHolds": "成り立つ条件",
   "knowledgePanelWhyConnect": "つながっている理由",
+  "knowledgePanelWords": "あなたの言葉",
   "knowledgePanelZoomIn": "拡大",
   "knowledgePanelZoomOut": "縮小",
   "knowledgePanelZoomSaid": "ズーム {percent}%。"

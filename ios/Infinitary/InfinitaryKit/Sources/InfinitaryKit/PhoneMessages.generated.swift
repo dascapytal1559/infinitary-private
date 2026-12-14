@@ -2388,6 +2388,7 @@ public enum PhoneMessages {
     public static func `knowledgePanelCountsWithDirections`(`concepts`: String, `directions`: String, `findings`: String) -> String { PhoneWords.format("knowledgePanelCountsWithDirections", [`concepts`, `directions`, `findings`]) }
     public static func `knowledgePanelCurrentShownHere`() -> String { PhoneWords.format("knowledgePanelCurrentShownHere", []) }
     public static func `knowledgePanelDeclaredUseNote`() -> String { PhoneWords.format("knowledgePanelDeclaredUseNote", []) }
+    public static func `knowledgePanelDetails`() -> String { PhoneWords.format("knowledgePanelDetails", []) }
     public static func `knowledgePanelDirectionCount`(`count`: Int) -> String { PhoneWords.format("knowledgePanelDirectionCount", [`count`]) }
     public static func `knowledgePanelDirectionDates`(`created`: String, `updated`: String) -> String { PhoneWords.format("knowledgePanelDirectionDates", [`created`, `updated`]) }
     public static func `knowledgePanelDirectionEyebrow`(`revision`: String) -> String { PhoneWords.format("knowledgePanelDirectionEyebrow", [`revision`]) }
@@ -2425,6 +2426,7 @@ public enum PhoneMessages {
     public static func `knowledgePanelGraphLegend`() -> String { PhoneWords.format("knowledgePanelGraphLegend", []) }
     public static func `knowledgePanelGraphLink`(`count`: Int) -> String { PhoneWords.format("knowledgePanelGraphLink", [`count`]) }
     public static func `knowledgePanelHeardCard`(`title`: String) -> String { PhoneWords.format("knowledgePanelHeardCard", [`title`]) }
+    public static func `knowledgePanelHeardChip`() -> String { PhoneWords.format("knowledgePanelHeardChip", []) }
     public static func `knowledgePanelHeardStanding`(`task`: String) -> String { PhoneWords.format("knowledgePanelHeardStanding", [`task`]) }
     public static func `knowledgePanelHeardTab`(`task`: String) -> String { PhoneWords.format("knowledgePanelHeardTab", [`task`]) }
     public static func `knowledgePanelHeardTitle`() -> String { PhoneWords.format("knowledgePanelHeardTitle", []) }
@@ -2436,6 +2438,7 @@ public enum PhoneMessages {
     public static func `knowledgePanelInstruction`() -> String { PhoneWords.format("knowledgePanelInstruction", []) }
     public static func `knowledgePanelItsSources`() -> String { PhoneWords.format("knowledgePanelItsSources", []) }
     public static func `knowledgePanelKeptSources`() -> String { PhoneWords.format("knowledgePanelKeptSources", []) }
+    public static func `knowledgePanelKeptUntil`() -> String { PhoneWords.format("knowledgePanelKeptUntil", []) }
     public static func `knowledgePanelKeyHint`() -> String { PhoneWords.format("knowledgePanelKeyHint", []) }
     public static func `knowledgePanelMethod`() -> String { PhoneWords.format("knowledgePanelMethod", []) }
     public static func `knowledgePanelMoreFindings`(`count`: Int) -> String { PhoneWords.format("knowledgePanelMoreFindings", [`count`]) }
@@ -2459,6 +2462,7 @@ public enum PhoneMessages {
     public static func `knowledgePanelNoUses`() -> String { PhoneWords.format("knowledgePanelNoUses", []) }
     public static func `knowledgePanelNone`() -> String { PhoneWords.format("knowledgePanelNone", []) }
     public static func `knowledgePanelNotHeard`() -> String { PhoneWords.format("knowledgePanelNotHeard", []) }
+    public static func `knowledgePanelNotHeardChip`() -> String { PhoneWords.format("knowledgePanelNotHeardChip", []) }
     public static func `knowledgePanelNothingRecorded`() -> String { PhoneWords.format("knowledgePanelNothingRecorded", []) }
     public static func `knowledgePanelObservedBy`(`author`: String) -> String { PhoneWords.format("knowledgePanelObservedBy", [`author`]) }
     public static func `knowledgePanelOpLink`() -> String { PhoneWords.format("knowledgePanelOpLink", []) }
@@ -2553,6 +2557,7 @@ public enum PhoneMessages {
     public static func `knowledgePanelTabFindings`() -> String { PhoneWords.format("knowledgePanelTabFindings", []) }
     public static func `knowledgePanelTabGraph`() -> String { PhoneWords.format("knowledgePanelTabGraph", []) }
     public static func `knowledgePanelUnreadableSummary`() -> String { PhoneWords.format("knowledgePanelUnreadableSummary", []) }
+    public static func `knowledgePanelUntilDone`(`task`: String) -> String { PhoneWords.format("knowledgePanelUntilDone", [`task`]) }
     public static func `knowledgePanelUseHead`(`by`: String, `revision`: String, `when`: String) -> String { PhoneWords.format("knowledgePanelUseHead", [`by`, `revision`, `when`]) }
     public static func `knowledgePanelVerdictContradicts`() -> String { PhoneWords.format("knowledgePanelVerdictContradicts", []) }
     public static func `knowledgePanelVerdictInconclusive`() -> String { PhoneWords.format("knowledgePanelVerdictInconclusive", []) }
@@ -2560,6 +2565,7 @@ public enum PhoneMessages {
     public static func `knowledgePanelViews`() -> String { PhoneWords.format("knowledgePanelViews", []) }
     public static func `knowledgePanelWhereItHolds`() -> String { PhoneWords.format("knowledgePanelWhereItHolds", []) }
     public static func `knowledgePanelWhyConnect`() -> String { PhoneWords.format("knowledgePanelWhyConnect", []) }
+    public static func `knowledgePanelWords`() -> String { PhoneWords.format("knowledgePanelWords", []) }
     public static func `knowledgePanelZoomIn`() -> String { PhoneWords.format("knowledgePanelZoomIn", []) }
     public static func `knowledgePanelZoomOut`() -> String { PhoneWords.format("knowledgePanelZoomOut", []) }
     public static func `knowledgePanelZoomSaid`(`percent`: String) -> String { PhoneWords.format("knowledgePanelZoomSaid", [`percent`]) }
@@ -9869,6 +9875,7 @@ extension PhoneWords {
         "knowledgePanelCountsWithDirections": ["concepts", "directions", "findings"],
         "knowledgePanelCurrentShownHere": [],
         "knowledgePanelDeclaredUseNote": [],
+        "knowledgePanelDetails": [],
         "knowledgePanelDirectionCount": ["count"],
         "knowledgePanelDirectionDates": ["created", "updated"],
         "knowledgePanelDirectionEyebrow": ["revision"],
@@ -9906,6 +9913,7 @@ extension PhoneWords {
         "knowledgePanelGraphLegend": [],
         "knowledgePanelGraphLink": ["count"],
         "knowledgePanelHeardCard": ["title"],
+        "knowledgePanelHeardChip": [],
         "knowledgePanelHeardStanding": ["task"],
         "knowledgePanelHeardTab": ["task"],
         "knowledgePanelHeardTitle": [],
@@ -9917,6 +9925,7 @@ extension PhoneWords {
         "knowledgePanelInstruction": [],
         "knowledgePanelItsSources": [],
         "knowledgePanelKeptSources": [],
+        "knowledgePanelKeptUntil": [],
         "knowledgePanelKeyHint": [],
         "knowledgePanelMethod": [],
         "knowledgePanelMoreFindings": ["count"],
@@ -9940,6 +9949,7 @@ extension PhoneWords {
         "knowledgePanelNoUses": [],
         "knowledgePanelNone": [],
         "knowledgePanelNotHeard": [],
+        "knowledgePanelNotHeardChip": [],
         "knowledgePanelNothingRecorded": [],
         "knowledgePanelObservedBy": ["author"],
         "knowledgePanelOpLink": [],
@@ -10034,6 +10044,7 @@ extension PhoneWords {
         "knowledgePanelTabFindings": [],
         "knowledgePanelTabGraph": [],
         "knowledgePanelUnreadableSummary": [],
+        "knowledgePanelUntilDone": ["task"],
         "knowledgePanelUseHead": ["by", "revision", "when"],
         "knowledgePanelVerdictContradicts": [],
         "knowledgePanelVerdictInconclusive": [],
@@ -10041,6 +10052,7 @@ extension PhoneWords {
         "knowledgePanelViews": [],
         "knowledgePanelWhereItHolds": [],
         "knowledgePanelWhyConnect": [],
+        "knowledgePanelWords": [],
         "knowledgePanelZoomIn": [],
         "knowledgePanelZoomOut": [],
         "knowledgePanelZoomSaid": ["percent"],

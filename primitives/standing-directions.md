@@ -36,7 +36,9 @@ Directions are instructions to weigh with the work, not data to search: they nev
 
 ## Operations and lifecycle
 
-- Add creates a direction with `text` and `scope`; revise replaces its wording by `d:` identifier, and with `scope` moves it there, keeping its identifier and history (widening to everywhere only with the captain's words cited); retire removes its active influence.
+- Add creates a direction with `text` and `scope`, and a `title` and the captain's verbatim `words` when the writer gives them: the title and body are the rule agents are served, and the words stay in its record (`../docs/knowledge.md`, "A readable rule and its full record").
+  At the first start that finds a current direction with no title, the first mate is asked once to offer those rewritten on one card, and rewrites none without the captain's click.
+- Revise replaces its wording by `d:` identifier, and with `scope` moves it there, keeping its identifier and history (widening to everywhere only with the captain's words cited); a revise without `title` or `words` keeps the current ones; retire removes its active influence.
 - A new direction's identifier is short, `d-` and six characters, whether the first mate adds it or a correction's "keep for this project" offer does (`StandingDirections.newId`).
 - A revise, a retire and the `knowledge` tool's read name a direction by its whole identifier or by a start of it at least 8 characters long that only one direction the reader may see has (`StandingDirections.resolveId`, INF-9366): a start two share is refused naming both whole identifiers, and a miss says to read the directions first, never to add one again.
 - Every change is a new revision with the reason the first mate gave; the history stays readable, and retirement is not secure erasure.

@@ -1,7 +1,11 @@
 import { createHash, randomUUID } from "node:crypto";
 import { CARD_REPLY_MAX_CHARS } from "@shared/cards";
 import { CORRECTION_OFFER_WORDS, type KeepReach, keptDirection } from "@shared/correctionWords";
-import type { KnowledgeDirectionHeard, KnowledgeDirectionRow } from "@shared/knowledge";
+import {
+  DIRECTION_TITLE_MAX,
+  type KnowledgeDirectionHeard,
+  type KnowledgeDirectionRow,
+} from "@shared/knowledge";
 import { z } from "zod";
 import { EVERYWHERE_SCOPE, PRIVATE_SCOPE } from "../knowledge/access";
 import { FIRSTMATE_CARD_PREFIX } from "../orchestrator/cardEmit";
@@ -27,6 +31,7 @@ export const correctionCaseRequestSchema = z.object({
   projectId: z.string().optional(),
   reach: z.string().optional(),
   secondReach: z.string().optional(),
+  title: z.string().max(DIRECTION_TITLE_MAX).optional(),
   text: z.string().optional(),
   directionId: z.string().optional(),
   untilTask: z.string().optional(),
@@ -54,6 +59,7 @@ export class CorrectionCases {
       direction: (id: string) =>
         | {
             id: string;
+            title?: string;
             text: string;
             scope: string;
             scopeName: string;
@@ -154,6 +160,7 @@ export class CorrectionCases {
               directionId: `d:${row.id.replace(/^d:/, "")}`,
               revision: row.revision,
               reach: row.scopeName,
+              ...(row.title ? { title: row.title } : {}),
               text: row.text,
             }))
           : kept,
@@ -275,11 +282,14 @@ export class CorrectionCases {
         .update(input.source.key)
         .digest("hex")
         .slice(0, STABLE_CARD_ID_MAX - FIRSTMATE_CARD_PREFIX.length)}`;
+    // As the writer keeps it, so the saved rule reads back equal to the offer.
+    const title = request.title?.replace(/\s+/g, " ").trim();
     const offer = {
       cardId,
       directionId:
         replacementId ?? input.offer?.directionId ?? `d:${this.options.newDirectionId()}`,
       projectId: scope,
+      ...(title ? { title } : {}),
       text: request.text.trim(),
       keepActionId: KEEP_ACTION,
       declineActionId: "just-this-time",
@@ -309,6 +319,7 @@ export class CorrectionCases {
       body: offerBody({
         reach,
         taskKey: sourceTask?.key,
+        title: offer.title ?? existing?.title,
         current: existing?.text,
         proposed: offer.text,
         quote,
@@ -364,6 +375,7 @@ export class CorrectionCases {
       cardId,
       direction: {
         id: offer.directionId,
+        ...(offer.title ? { title: offer.title } : {}),
         text: offer.text,
         scope: offer.projectId,
         ...(offer.second ? { secondScope: offer.second.projectId } : {}),
@@ -545,13 +557,14 @@ export class CorrectionCases {
     // one, repaired by one more revise, never a stuck Keep.
     const untilDiffers = actual !== undefined && !sameUntil(actual, offer);
     const untilAnswer = offer.until ? { task: offer.until.key } : null;
+    const titleDiffers = actual !== undefined && !sameTitle(actual, offer);
     if (
       !offer.savedRevision &&
       actual &&
       actual.retired !== true &&
       actual.text === offer.text &&
       actual.scope === offer.projectId &&
-      (untilDiffers || !actual.heard) &&
+      (untilDiffers || titleDiffers || !actual.heard) &&
       (actual.revision === expectedNext || actual.revision === offer.expectedRevision)
     ) {
       // Advance expectedRevision once so the repairing revise lands as the next
@@ -564,17 +577,21 @@ export class CorrectionCases {
         expectedRevision: actual.revision,
         cardId: offer.cardId,
         ...(offer.until || untilDiffers ? { until: untilAnswer } : {}),
+        ...(offer.title ? { title: offer.title } : {}),
         // i18n-exempt: tool answer served to the first mate, never shown to a person
         message: untilDiffers
           ? offer.until
             ? `Revision ${actual.revision} was saved without the offer's until, so the direction would never retire. Revise it with app_change direction using expectedRevision ${actual.revision}, until {task: "${offer.until.key}"} and from "${offer.cardId}".`
             : `Revision ${actual.revision} was saved with an until the offer does not keep. Revise it with app_change direction using expectedRevision ${actual.revision}, until null and from "${offer.cardId}".`
-          : `Revision ${actual.revision} was saved without citing the offer card, so it is not heard from the captain and passes no hold. Revise it with app_change direction using expectedRevision ${actual.revision} and from "${offer.cardId}".`,
+          : titleDiffers
+            ? `Revision ${actual.revision} was saved without the offer's title. Revise it with app_change direction using expectedRevision ${actual.revision}, title ${JSON.stringify(offer.title)} and from "${offer.cardId}".`
+            : `Revision ${actual.revision} was saved without citing the offer card, so it is not heard from the captain and passes no hold. Revise it with app_change direction using expectedRevision ${actual.revision} and from "${offer.cardId}".`,
       };
     }
     if (
       !actual ||
       actual.retired === true ||
+      titleDiffers ||
       actual.text !== offer.text ||
       actual.scope !== offer.projectId ||
       !sameUntil(actual, offer) ||
@@ -584,6 +601,7 @@ export class CorrectionCases {
         status: "not-kept",
         directionId: offer.directionId,
         expectedRevision: offer.expectedRevision,
+        ...(offer.title ? { title: offer.title } : {}),
         ...(offer.until ? { until: { task: offer.until.key } } : {}),
         message: offer.until
           ? `Read the direction before retrying. A newer revision must not be overwritten. Save it with until {task: "${offer.until.key}"}, as the offer keeps it.`
@@ -617,7 +635,7 @@ export class CorrectionCases {
           offer.cardId,
           keptDirection(
             this.reachOf(offer.projectId) ?? { kind: "project", name: actual.scopeName },
-            actual.text,
+            actual.title ?? actual.text,
           ),
         );
       });
@@ -638,6 +656,7 @@ export class CorrectionCases {
         !current ||
         current.retired ||
         current.revision !== offer.savedRevision ||
+        !sameTitle(current, offer) ||
         current.text !== offer.text ||
         current.scope !== offer.projectId ||
         !sameUntil(current, offer)
@@ -765,6 +784,7 @@ const filled = (sentence: string, html: string) =>
 function offerBody(offer: {
   reach: KeepReach;
   taskKey: string | undefined;
+  title: string | undefined;
   current: string | undefined;
   proposed: string;
   quote: string;
@@ -786,6 +806,8 @@ function offerBody(offer: {
           : words.untilMerges(SLOT),
         untilLink,
       )}</p>`;
+  const name =
+    offer.title === undefined ? "" : `<p><strong>${escapeCardText(offer.title)}</strong></p>`;
   const wording =
     offer.current === undefined
       ? `<blockquote style="white-space:pre-wrap">${escapeCardText(offer.proposed)}</blockquote>`
@@ -799,9 +821,14 @@ function offerBody(offer: {
           )
         : escapeCardText(words.question(offer.reach))
     }</p>` +
-    `<p>${source}</p>${wording}${until}<p>${escapeCardText(words.reword)}</p>` +
+    `<p>${source}</p>${name}${wording}${until}<p>${escapeCardText(words.reword)}</p>` +
     `<details><summary>${escapeCardText(words.yourCorrection)}</summary><p>${escapeCardText(offer.quote)}</p></details>`
   );
+}
+
+/** A saved direction carries the offer's title, or the offer names none and keeps the current one. */
+function sameTitle(actual: { title?: string }, offer: Pick<CorrectionOffer, "title">): boolean {
+  return offer.title === undefined || actual.title === offer.title;
 }
 
 /** A saved direction names the task the offer keeps it until, or neither names one. */

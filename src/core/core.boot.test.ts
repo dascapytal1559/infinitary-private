@@ -962,6 +962,75 @@ describe("directions saved before heard marks", () => {
 });
 
 /**
+ * The approved readable-rule plan: after it lands, the first mate offers the
+ * rules already kept rewritten into a title and body, on one card. The first
+ * start that finds a rule with no title asks once, through the real boot.
+ */
+describe("directions saved before titles", () => {
+  let core: Core | undefined;
+  let userDataDir: string;
+  let quotaDir: string;
+
+  afterEach(async () => {
+    await core?.dispose();
+    core = undefined;
+    await catalogRefreshesSettled();
+    rmSync(userDataDir, { recursive: true, force: true });
+    rmSync(quotaDir, { recursive: true, force: true });
+    delete process.env.INFINITARY_QUOTA_FIXTURE_DIR;
+  });
+
+  it("ask the first mate to offer their rewrite at the first start, and not after a restart", async () => {
+    userDataDir = scratchDir("infinitary-core-rewrite-");
+    quotaDir = quotaFixture("infinitary-core-rewrite-quota-");
+    process.env.PI_OFFLINE = "1";
+    const dir = join(userDataDir, "knowledge");
+    mkdirSync(dir, { recursive: true });
+    const projects = { get: () => undefined, list: () => [] };
+    const earlier = new KnowledgeService({ dir, projects });
+    earlier.directions.change({
+      op: "add",
+      id: "squash",
+      scope: "captain",
+      text: "Squash-merge every pull request.",
+      reason: "Kept.",
+    });
+    earlier.directions.change({
+      op: "add",
+      id: "quiet",
+      scope: "captain",
+      title: "Quiet team channel",
+      text: "Never post to the team channel.",
+      reason: "Kept.",
+    });
+    earlier.close();
+    const asks = (booted: Core) =>
+      (
+        booted.services.recordDatabase
+          .prepare("SELECT id, payload FROM inbox ORDER BY id")
+          .all() as { id: number; payload: string }[]
+      )
+        .filter((row) => JSON.parse(row.payload).facts?.kind === "directions-to-rewrite")
+        .map((row) => ({ id: row.id, directions: JSON.parse(row.payload).facts.directions }));
+
+    const first = await startCore(fakeHost(userDataDir, true).host);
+    core = first;
+    const asked = asks(first);
+    expect(asked).toEqual([{ id: expect.any(Number), directions: ["d:squash"] }]);
+    // The first mate's turn took the ask: a delivered wake leaves the inbox.
+    first.services.recordDatabase.prepare("DELETE FROM inbox").run();
+    await first.dispose();
+    const next = await startCore(fakeHost(userDataDir, true).host);
+    core = next;
+    expect(asks(next)).toEqual([]);
+    const kept = new KnowledgeService({ dir, projects });
+    const unchanged = kept.directions.read({ id: "squash" });
+    expect(unchanged.state === "ready" && unchanged.direction.revision).toBe(1);
+    kept.close();
+  }, 60_000);
+});
+
+/**
  * The idle ladder's clock survives the app closing (the captain's Q8,
  * "durable next tick"): a record the ladder should already have acted on
  * while the app was shut acts at boot, from its saved clock and rung, once.
