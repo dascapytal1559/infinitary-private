@@ -108,7 +108,8 @@ own conversation is its own row, keyed `FIRSTMATE` and titled `First mate`.
   sensor's own sentence for a read with no window. `v_quota_windows_v1` has
   the same numbers and the same honesty in its columns - only a `status` of
   `auth_required` says "sign in again", a `stale` row says its age from
-  `measured_at`, and a null `percent_remaining` is `–` - but not that sentence.
+  `measured_at`, or only that it is stale when that is null, and a null
+  `percent_remaining` is `–` - but not that sentence.
 
 ## Shape
 

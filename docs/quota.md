@@ -26,6 +26,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
     Infinitary owns its sessions, so this is a registry, never a process scan.
   - **Not knowing is its own state, and so is recovering.**
     `quotaProviderViewSchema` carries `ok | auth_required | rate_limited | unavailable | not_measured` plus a sanitized `reason` code and `measuredAt`.
+    `measuredAt` is when the row's numbers were read, and a carried-forward row keeps it: the time of the refresh that carried it is never written in its place, and a stale row saved with no time stays undated until the next good reading (`readingTime.bounded.test.ts`).
     `renewal_succeeded` on an `ok` row is the ONE positive trace a renewal leaves - without it an `ok` after a failure is indistinguishable from plain network recovery, so a snapshot could only ever prove recovery had NOT worked; never record it on an ordinary reading that needed no renewal.
     Only `auth_required` may say "sign in again" or raise the needs_reauth card (CD-3=A: singleton card + Subscriptions CTA + one-step restore via `accounts.signIn`); it is reachable from a provider-refused refresh (`refresh_token_lapsed`: for a Pi account a credential read whose refresh the provider answered 401 or `invalid_grant`, `isLapsedRefresh` in `src/shared/authFailure.ts`, held by `AccountVault.refreshLapsed` until a read succeeds; and Copilot's refused GitHub sign-in, `providers/copilot.ts`) or a vendor rejection that SURVIVED a real renewal (`rejected_after_renewal`, `fetchQuota.ts`).
     Claude's saved refresh expiry is ignored: neither it nor access expiry establishes a sign-out, and the resolved credential still reaches Anthropic's allowance endpoint.
@@ -130,7 +131,7 @@ Each account keeps its own hold and wait, the home and every computer that runs 
 ## Allowances read while work runs and on a press
 
 Antigravity's allowance has no sensor: the program's own usage report is read every five minutes for the active account alone while a turn runs on it, for every enabled signed-in Antigravity account sequentially when the person opens Settings → Intelligence (`inf:quota:opened`, which reads only such allowances) or presses Recheck allowance (`demand`) or finishes a sign-in, and once for other enabled signed-in accounts when the active account runs out (`no_headroom`) so the switch card can name one with room, never while an account is signed out (`AntigravityAllowance`, `docs/antigravity-client.md` "The allowance").
-Its Gemini weekly limit is kept as a `seven_day` pushed reading and drawn like Claude's pushed windows (`pushedProviderViews`), marked stale with its age; an account with no reading shows no meter, since unknown is never zero.
+Its Gemini weekly limit is kept as a `seven_day` pushed reading and drawn like Claude's pushed windows (`pushedProviderViews`), dated by the reading itself (`measuredAt`), fresh or stale, and marked stale once that is over 30 minutes ago; an account with no reading shows no meter, since unknown is never zero.
 
 ## One active account per provider
 

@@ -305,8 +305,10 @@ FROM activity_events a`,
     // window for an account the sensor read no window for. The sensor's
     // honesty travels in the columns: `status` (only `auth_required` is a
     // sign-out), `stale` with its `measured_at`, and a null
-    // `percent_remaining` that is unknown, never zero. The account is named
-    // as `v_usage_v1` names it.
+    // `percent_remaining` that is unknown, never zero. Only a fresh row may
+    // take the fetch's time for its own: a stale one with no time says null,
+    // since the fetch that carried it forward did not measure it. The account
+    // is named as `v_usage_v1` names it.
     name: "v_quota_windows_v1",
     columns: [
       "provider",
@@ -327,7 +329,8 @@ FROM activity_events a`,
   json_extract(p.value, '$.plan') AS plan,
   json_extract(p.value, '$.status') AS status,
   json_extract(p.value, '$.stale') AS stale,
-  COALESCE(json_extract(p.value, '$.measuredAt'), q.fetched_at) AS measured_at,
+  CASE WHEN json_extract(p.value, '$.stale') THEN json_extract(p.value, '$.measuredAt')
+    ELSE COALESCE(json_extract(p.value, '$.measuredAt'), q.fetched_at) END AS measured_at,
   json_extract(w.value, '$.id') AS window_id,
   json_extract(w.value, '$.label') AS label,
   json_extract(w.value, '$.percentRemaining') AS percent_remaining,

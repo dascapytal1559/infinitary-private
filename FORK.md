@@ -12,12 +12,13 @@ Everything not listed here is upstream's, unchanged: its `README.md` and `AGENTS
 | [fork/go-live.sh](fork/go-live.sh) | Builds, signs and installs the app, with its updater off | His one way to put a commit of `main` on this Mac |
 | [fork/release-phone.sh](fork/release-phone.sh) | Builds the iPhone app as Infinitary Fork and uploads it to internal TestFlight | Upstream's phone release signs as Infinitary Labs and runs only in their workflow |
 | [devlog/](devlog/) | His devlog of fork work | Kept with the work it records |
+| The time on a stale allowance reading ([pushedQuota.ts](src/core/quota/pushedQuota.ts), [quotaService.ts](src/core/quota/quotaService.ts), [views.ts](src/core/storage/views.ts), checked by [readingTime.bounded.test.ts](src/core/quota/readingTime.bounded.test.ts)) | A carried-forward reading keeps the time it was taken, in `quota.snapshot` and `v_quota_windows_v1`, or has none | Upstream left the time off Antigravity's reading, and its view gave a stale row the time of the refresh, so a panel drew an old reading as if it were new |
 
 ## The app it builds
 
 The fork's build is upstream's app with upstream's own identity: named Infinitary, bundle id `com.getinfinitary.infinitary`, installed at `/Applications/Infinitary.app`, keeping its saved data in `~/Library/Application Support/infinitary`.
 It replaces the stock install and starts from a blank slate: the stock install's data, accounts and sign-ins are set aside, and anything from them is ported over deliberately.
-It differs from a release in three ways, all made by `go-live.sh` at build time:
+Beside the departures above, it differs from a release in three ways, all made by `go-live.sh` at build time:
 
 - **The updater is off.** Upstream's build marks the bundle as a copy installed from the disk image (`scripts/mark-mac-installation.mjs`), which turns on its self-installing updater and a daily read of `downloads.getinfinitary.com` that carries an active-day mark. `go-live.sh` removes that mark, so the app reads its installation as unconfirmed: it reads no feed, sends no mark, offers no update and greys out Check for Updates ([src/core/update/updateChecker.ts](src/core/update/updateChecker.ts), `createInstalledUpdateChecker`). Settings → Version then says Infinitary could not confirm how this copy was installed and points at the releases page; ignore that advice, since the fork updates only through `go-live.sh`.
 - **Reporting is off with no change.** Diagnostics have no destination in a build from source: their site id is baked in only when `INFINITARY_UMAMI_WEBSITE_ID` is set at build time ([electron.vite.config.ts](electron.vite.config.ts)), and `go-live.sh` never sets it. The Diagnostics switch may still read on; nothing is sent either way.

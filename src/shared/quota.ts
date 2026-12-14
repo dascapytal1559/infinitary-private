@@ -235,9 +235,10 @@ export const quotaProviderViewSchema = z.object({
   ]),
   stale: z.boolean(),
   /**
-   * When these windows were actually measured. Present whenever a row is
-   * carried forward, so a stale card can state its age instead of borrowing
-   * the new snapshot's fetch time.
+   * When these windows were actually measured. A carried-forward row keeps
+   * it, so a stale card can state its age instead of borrowing the new
+   * snapshot's fetch time. A stale row without it was saved by a build that
+   * dropped the time: its age is unknown.
    */
   measuredAt: z.number().optional(),
   /**
