@@ -132,6 +132,7 @@ An out-of-reach computer, or one that needs an update, is not reported as cleane
 `TaskTempFiles` runs a pass at start-up, once an hour, each time a task closes, and when a work computer comes back into reach.
 Its first pass reads every closed task; a later one reads only the closes since the last pass and the tasks it could not clear.
 The Settings purge still removes the whole folder with the record.
+A crewmate still opening its session writes into that folder until the open returns, staging its skills under `sessions/staged/`, so the purge lets the crewmate go and removes the folder only once that open has ended and the session it opened is closed (`CrewSessions.openingsEnded`, held by `src/core/orchestrator/crewSupervisor.purge.test.ts`).
 The same purge removes the first mate's own transcripts: `firstmate/sessions/`, `firstmate/claude/` (the Claude seat's copies and sidecars) and a retired `supervision/sessions/` directory if one remains.
 The Claude client's own copies under `~/.claude/projects/`, and under `projects/` in each Claude account's own folder, stay; the client sweeps those after 30 days (`docs/claude-client.md`).
 `src/core/tasks/closedTaskFiles.test.ts` holds the rule over a scratch userData.

@@ -101,6 +101,8 @@ export class CrewSessions {
   private crewmateSeq = 0;
   /** Sessions let go of mid-turn, each until it is gone (`releaseSession`). */
   private readonly releasing = new Set<Promise<void>>();
+  /** Each task's crewmate sessions opening now, each until its open settles (`openingsEnded`). */
+  private readonly openings = new Map<string, Set<Promise<ModelSession>>>();
   /**
    * What a reopened conversation writes once it is accepted (`carryRestart`):
    * its record, a renewal and a restart wake, never written for one let go.
@@ -136,7 +138,7 @@ export class CrewSessions {
    * `movedTo` names the provider a moved task now runs on (INF-849): a
    * conversation that provider's client cannot reopen restarts as moved.
    */
-  async openCrewmate(
+  openCrewmate(
     task: TaskRuntime,
     crewmate: CrewmateSpec,
     accountId: string | undefined,
@@ -144,6 +146,48 @@ export class CrewSessions {
     movedTo?: string,
     /** The start's last say, with the model the factory is about to receive; it throws to open nothing. */
     beforeOpen?: (model: SessionSpec["model"]) => void,
+  ): Promise<ModelSession> {
+    // Held from the call itself, before any await, so the purge finds every
+    // open its caller has begun (`openingsEnded`).
+    const opening = this.openWhole(task, crewmate, accountId, servedModel, movedTo, beforeOpen);
+    const held = this.openings.get(task.id) ?? new Set<Promise<ModelSession>>();
+    held.add(opening);
+    this.openings.set(task.id, held);
+    const settled = () => {
+      held.delete(opening);
+      if (held.size === 0 && this.openings.get(task.id) === held) this.openings.delete(task.id);
+    };
+    opening.then(settled, settled);
+    return opening;
+  }
+
+  /**
+   * Resolves once every crewmate session the task was opening has opened or
+   * failed, and each one it opened that no crewmate holds now is closed.
+   * Until its open returns, an open writes into the task's folder - the
+   * folder it provisions and the skills its session stages - and nothing
+   * can stop it partway, so the purge waits here before it removes that
+   * folder.
+   */
+  async openingsEnded(taskId: string): Promise<void> {
+    for (const opening of [...(this.openings.get(taskId) ?? [])]) {
+      const session = await opening.catch(() => undefined);
+      if (!session || this.core.tasks.get(taskId)?.session === session) continue;
+      // Its opener ends a session its task let go of (`endIfLetGo`), and
+      // ending one twice does nothing; waiting on one nobody ended would
+      // hold the purge for good.
+      session.dispose();
+      await session.closed().catch(() => {});
+    }
+  }
+
+  private async openWhole(
+    task: TaskRuntime,
+    crewmate: CrewmateSpec,
+    accountId: string | undefined,
+    servedModel: string | undefined,
+    movedTo: string | undefined,
+    beforeOpen: ((model: SessionSpec["model"]) => void) | undefined,
   ): Promise<ModelSession> {
     const binding =
       crewmate.machineId === LOCAL_MACHINE_ID
