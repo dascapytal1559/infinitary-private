@@ -1,6 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
@@ -10,7 +10,7 @@ import type { DeviceGrant } from "../../src/shared/devices";
 import { connectClient } from "../helpers/connectionClient";
 import { scratchDir } from "../helpers/scratchDirs";
 import { clusterFixture } from "./clusterFixture";
-import { crewSummary } from "./crew";
+import { crewLight, crewSummary } from "./crew";
 import { launchApp } from "./launch";
 import { expectClearOf, intersects, type Rect, resizeWindow, within } from "./layout";
 import { promptInput } from "./prompt";
@@ -318,13 +318,6 @@ function twoProjectFixture(peers?: DeviceGrant[]): string {
   }
   db.close();
   return dir;
-}
-
-/** How lit a crewmate is on the stage as painted: its name anchor's opacity. */
-function crewLight(page: Page, taskId: string): Promise<number> {
-  return page
-    .locator(`[data-crew-model-anchor="${taskId}"]`)
-    .evaluate((anchor) => Number((anchor as HTMLElement).style.opacity || "1"));
 }
 
 // INF-6951, the captain's approved plan: while a crewmate's summary is open

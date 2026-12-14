@@ -37,6 +37,12 @@ export type CrewmateFrame = {
   /** Px from the Firstmate's center, screen axes (y down). */
   x: number;
   y: number;
+  /**
+   * Where it stands on its orbit, rad; it falls as the crew travel. Its seat's
+   * turn, also while it is drawn off its orbit (a circle, a fixed star, a warp).
+   * Absent on a figure drawn on no orbit.
+   */
+  angle?: number;
   /** 0 = far leg (behind the Firstmate), 1 = near leg (in front). */
   depth: number;
   /** Glyph size in px, depth and crowding applied. */

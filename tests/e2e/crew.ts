@@ -17,6 +17,20 @@ export function crewModelName(page: Page, taskId: string) {
 }
 
 /**
+ * How lit a crewmate's label is as painted: its anchor's opacity times the
+ * depth fade on its words. The fade is not on the anchor, which would stop
+ * the label blurring what lies under it.
+ */
+export function crewLight(page: Page, taskId: string): Promise<number> {
+  return page.locator(`[data-crew-model-anchor="${taskId}"]`).evaluate((element) => {
+    const { style } = element as HTMLElement;
+    return (
+      Number(style.opacity || "1") * Number(style.getPropertyValue("--crew-label-depth") || "1")
+    );
+  });
+}
+
+/**
  * One crewmate's label as it is drawn: each line's words, height on screen and
  * whether it is cut short, in the order they stand, with the glyph it stands over.
  */
@@ -42,7 +56,9 @@ export async function crewLabelLayout(page: Page, taskId: string) {
       lines: [...button.children].map((line) => ({
         words: line.textContent ?? "",
         ...box(line),
-        cut: line.scrollWidth > line.clientWidth,
+        // The words are the line's one child, and the part that ellipsizes.
+        cut:
+          (line.firstElementChild?.scrollWidth ?? 0) > (line.firstElementChild?.clientWidth ?? 0),
       })),
       glyph: box(anchor),
       stage: box(canvas),

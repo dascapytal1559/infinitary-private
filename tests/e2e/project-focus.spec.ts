@@ -14,7 +14,7 @@ import { elsewhereWords } from "../../src/shared/projectFocus";
 import { connectClient } from "../helpers/connectionClient";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedDelivery } from "../helpers/taskDelivery";
-import { emberCrew, waitForFirstmateIdle } from "./crew";
+import { crewLight, emberCrew, waitForFirstmateIdle } from "./crew";
 import { askFirstmate, conversation, conversationView, yourBubble } from "./lastTurn";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
@@ -231,13 +231,6 @@ function listedKeys(page: Page): Promise<(string | null)[]> {
   return nowFrame(page)
     .locator("[data-now-row]")
     .evaluateAll((rows) => rows.map((row) => row.getAttribute("data-now-key")).sort());
-}
-
-/** How lit a crewmate's model name is on the stage: its anchor's opacity. */
-function crewLight(page: Page, taskId: string): Promise<number> {
-  return page
-    .locator(`[data-crew-model-anchor="${taskId}"]`)
-    .evaluate((anchor) => Number((anchor as HTMLElement).style.opacity || "1"));
 }
 
 const pill = (page: Page): Locator => page.locator("[data-project-focus-pill]");

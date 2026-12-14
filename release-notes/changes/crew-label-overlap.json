@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "crew-label-overlap",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Where two crewmate labels overlap, one of them stays readable",
+      "body": "The label further along the crew's turn is now in front and blurs what lies under it: the right one near six o'clock, the left one near twelve. Point at a crewmate, or focus its name, to bring its label to the front.",
+      "picture": {
+        "dark": "crew-label-overlap-dark.webp",
+        "light": "crew-label-overlap-light.webp",
+        "alt": "Crewmates circling a project, each overlapping label pair with the front one sharp over the blurred one behind"
+      },
+      "noDocsSite": "The Settings page describes which lines a crewmate's label shows, not how labels stack where they meet.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

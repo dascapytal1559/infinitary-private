@@ -40,6 +40,74 @@ export function crewModelLabelsVisible(
   );
 }
 
+/** Labels this close side to side, at any shared height, overlap. */
+const OVERLAP_GAP_PX = 4;
+/** Gaps between seats closer than this, rad, are the same gap: seats are evenly spaced. */
+const SAME_GAP = 0.01;
+
+/** One drawn label to stack: its ring, its crewmate's orbit angle and the box of its words, px. */
+export type StackedLabel = {
+  id: string;
+  /** Its ring's place among the stage's groups. */
+  ring: number;
+  angle: number;
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+};
+
+const turn = (angle: number) => ((angle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+
+/**
+ * One ring's labels, back to front: a label stands in front of each label it
+ * overlaps that is behind it along the turn (the captain: at six o'clock the
+ * right one, at twelve the left one). Crew travel toward falling angles. A
+ * ring has no first place, so every start is tried and the one breaking the
+ * fewest overlapping pairs wins, ties going to the widest gap. Every pair
+ * counts, not only neighbours: a crowded ring overlaps seats further apart.
+ */
+function ringOrder(labels: readonly StackedLabel[]): StackedLabel[] {
+  const ring = [...labels].sort((a, b) => turn(-a.angle) - turn(-b.angle));
+  const n = ring.length;
+  const pairs: Array<[behind: number, front: number]> = [];
+  for (const [i, a] of ring.entries())
+    for (const [j, b] of ring.entries()) {
+      if (j <= i) continue;
+      if (a.left - OVERLAP_GAP_PX >= b.right || b.left - OVERLAP_GAP_PX >= a.right) continue;
+      if (a.top >= b.bottom || b.top >= a.bottom) continue;
+      pairs.push(turn(a.angle - b.angle) < Math.PI ? [i, j] : [j, i]);
+    }
+  let start = 0;
+  let fewest = Number.POSITIVE_INFINITY;
+  let widest = 0;
+  for (const [s, first] of ring.entries()) {
+    const at = (i: number) => (i - s + n) % n;
+    const broken = pairs.filter(([behind, front]) => at(behind) > at(front)).length;
+    const gap = turn((ring[(s + n - 1) % n] ?? first).angle - first.angle);
+    if (broken > fewest || (broken === fewest && gap <= widest + SAME_GAP)) continue;
+    start = s;
+    fewest = broken;
+    widest = gap;
+  }
+  return [...ring.slice(start), ...ring.slice(0, start)];
+}
+
+/**
+ * Every label's place in the stack, back to front: each ring in its own
+ * order, a later group in front of an earlier one, and the label being read
+ * in front of all.
+ */
+export function crewLabelOrder(labels: readonly StackedLabel[], read: string | null): string[] {
+  const rings = [...new Set(labels.map((label) => label.ring))].sort((a, b) => a - b);
+  const order = rings.flatMap((ring) =>
+    ringOrder(labels.filter((label) => label.ring === ring)).map((label) => label.id),
+  );
+  return read !== null && order.includes(read)
+    ? [...order.filter((id) => id !== read), read]
+    : order;
+}
+
 /** Fits labels inside the existing canvas without shifting their character.
  * The crowded formation scales the character, not the label's text.
  */

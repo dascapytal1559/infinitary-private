@@ -27,10 +27,12 @@ const WORK = [
 /** The tasks that wait on the captain: one in infinitary, one in quota-lab. */
 const WAITS_ON = ["inf-1", "lab-1"];
 
-/** How lit a crewmate's model name is on the stage: its anchor's opacity, or null before it draws. */
+/** How lit a crewmate's label is on the stage: its anchor's opacity times its words' depth fade, or null before it draws. */
 function crewLight(taskId: string): number | null {
   const anchor = document.querySelector<HTMLElement>(`[data-crew-model-anchor="${taskId}"]`);
-  return anchor ? Number(anchor.style.opacity || "1") : null;
+  if (!anchor) return null;
+  const depth = anchor.style.getPropertyValue("--crew-label-depth");
+  return Number(anchor.style.opacity || "1") * Number(depth || "1");
 }
 
 function part(selector: string) {

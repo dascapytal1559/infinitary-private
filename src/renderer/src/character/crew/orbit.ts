@@ -1283,6 +1283,7 @@ export class CrewOrbit {
         ...(this.formation === "adaptive" ? { plane: c.plane } : {}),
         x: position.x,
         y: position.y + wobble,
+        angle: a,
         depth,
         size:
           (tuning.glyph * glyphK + (PLANES_GLYPH_PX - tuning.glyph * glyphK) * mix) *

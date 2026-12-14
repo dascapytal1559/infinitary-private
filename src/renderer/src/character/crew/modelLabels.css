@@ -3,7 +3,11 @@
    glyph. Counter-scale the text when crowded crew fit to a short window, so
    each line keeps its own size.
    The label stays plain text: no plate behind it, including while pointed at
-   or focused, so the graph lines stay visible through the gap.
+   or focused. Where two overlap, the one in front blurs what lies under its
+   words, so it alone reads; CrewOrbit writes the order (modelLabels.ts).
+   Nothing above a label may carry opacity below 1, a filter or a mask once it
+   has faded in: each would become the blur's backdrop root, leaving it nothing
+   behind to blur. So the depth fade is on the words.
    A label fades in by opacity alone over --dur-med each time it shows: hidden
    labels are display: none, which replays the animation, and CrewOrbit
    replays it when a reroute or a retitle changes its words. Under reduced motion it
@@ -16,6 +20,8 @@
   border: none;
   min-width: 0;
   pointer-events: none;
+  /* Holds the labels' order under everything drawn after them. */
+  z-index: 0;
 }
 .fm-crew-model-anchor {
   position: absolute;
@@ -42,16 +48,42 @@
   font-weight: var(--weight-regular);
   line-height: var(--leading-body);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* The button is its words, so an empty box hides and takes nothing. */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: max-content;
   cursor: pointer;
   animation: fm-crew-model-name-in var(--dur-med) var(--ease-out);
 }
+.fm-crew-model-name[hidden] {
+  display: none;
+}
 .fm-crew-label-title,
 .fm-crew-label-model {
+  position: relative;
+  max-width: 100%;
+}
+.fm-crew-label-words {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
+  opacity: var(--crew-label-depth, 1);
+}
+/* The blur round each line: full over the words and 2 px each side, gone 6 px
+   further out. Two masks intersected, so the corners fade both ways. */
+.fm-crew-label-title::before,
+.fm-crew-label-model::before {
+  content: "";
+  position: absolute;
+  inset: -6px -8px;
+  z-index: -1;
+  pointer-events: none;
+  backdrop-filter: blur(3px);
+  mask-image:
+    linear-gradient(to right, transparent, black 6px, black calc(100% - 6px), transparent),
+    linear-gradient(to bottom, transparent, black 6px, black calc(100% - 6px), transparent);
+  mask-composite: intersect;
 }
 .fm-crew-label-title {
   color: var(--fg-1);

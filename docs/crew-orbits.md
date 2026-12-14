@@ -453,8 +453,16 @@ Each crewmate carries up to two lines above its glyph sphere, following its pain
 The short title is the task's own (`docs/task-record.md`, "A task's short title"), at 12.5 px (`--text-sm`), weight 500, `--fg-1`.
 The model is 11 px (`--text-xs`); it is `--fg-3` under a title and `--fg-2` alone.
 Both lines share a 1.3 line height, and each is at most 160 px wide (`CREW_MODEL_LABEL`, `crew/modelLabels.ts`), then ends in an ellipsis.
+The label's button is only as wide as its words.
 A line with nothing to say is not drawn: work without a short title shows its model alone, and a crewmate with no model yet shows its title alone.
 A label is drawn over the first mate's own wires where the two cross.
+
+Where two labels overlap, the one further along the crew's turn is in front: the right one near six o'clock, the left one near twelve (captain: “at six o'clock position we favor the card on the right, and at twelve o'clock position, we favor the card on the left”).
+The label in front blurs what lies under its words by 3 px, full strength over each line and 2 px each side and gone 6 px further out, with no plate, so the labels and shapes under it soften rather than show through sharp (captain: “Can we try removing the plate but still keeping the blur?”).
+A ring has no first place, so each ring's order starts where the fewest overlapping pairs break the rule (`crewLabelOrder`, `crew/modelLabels.ts`); where two groups' labels overlap, the later group is in front.
+The label of the crewmate being read, its shape or name pointed at or its name focused, is in front of every other while it is read.
+The words are measured when they change, and two labels overlap when their boxes come within 4 px side to side and share any height.
+Nothing above a label may carry opacity below 1, a filter or a mask once it has faded in, which would leave the blur nothing behind to soften, so the depth fade is on the words.
 
 The model line follows the sequenced task board (including reroutes) and the available catalog, including by-name offerings.
 An unknown model falls back to its ID; before assignment the line stays empty (captain: “when it's not assigned yet, just leave it empty”).
