@@ -9,6 +9,8 @@ import {
   type Page,
 } from "@playwright/test";
 import { CONNECTION_PORT } from "@shared/connection";
+import { setComputerLocale } from "@shared/i18n/current";
+import { COMPUTER_LOCALE_ATTRIBUTE } from "@shared/i18n/languages";
 import type { PresetId } from "@shared/keyPresets";
 import { withoutAwsEnvironment } from "../../src/shared/awsEnvironment";
 import { budgetTimer } from "../helpers/budgets";
@@ -585,6 +587,24 @@ export function hermeticEnv(input: {
 }
 
 /**
+ * Has this Playwright worker write dates and times in the locale the launched
+ * app writes them in: the computer's own preferred locale, which the app marks
+ * on each window (docs/i18n.md, "Dates and times"). A journey works out the
+ * dates it expects through the same shared formatters, and without this the
+ * worker would use its runtime's default, US English with no LANG, whatever
+ * region the computer prefers. Every launch on one computer marks the same
+ * locale, so the last launch's stands for all of them.
+ */
+async function followAppLocale(page: Page): Promise<void> {
+  setComputerLocale(
+    await page.evaluate(
+      (attribute) => document.documentElement.getAttribute(attribute),
+      COMPUTER_LOCALE_ATTRIBUTE,
+    ),
+  );
+}
+
+/**
  * Launches the built app (out/) against a throwaway userData dir and a
  * throwaway HOME so e2e runs never touch real state - and provably never
  * touch ~/.pi. Callers use close() to shut everything down.
@@ -736,6 +756,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
     if (options.frameFocus !== false) emulateFocusInFrames(page);
     if (process.platform === "linux") await paintLikeAMac(app);
     await page.waitForLoadState("domcontentloaded");
+    await followAppLocale(page);
     // The page loads before the shell has drawn, and the key of a command
     // the shell runs does nothing until the shell follows the window's
     // commands: the launch is ready once the shell marks the keys as its own.
