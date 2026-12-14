@@ -31,11 +31,6 @@ The words name the choice and are part of its target, so a press on either ticks
 A choice with a Settings place of its own is the thing a landing marks and rings, not the whole row.
 A refused choice is told under the row's description, as a switch's is.
 
-**A setting inside a row.**
-A switch that belongs to a row's own subject, such as System Light/Dark under Theme, sits in that row with no box or hairline of its own.
-Its words, at `--text-sm`, start where the row's title does and its switch ends where every row's control does.
-It is its own Settings place: `--space-2` by `--space-3` of padding and `--radius-s` give a landing's mark room, and a matching negative side margin takes it back.
-
 **A landed row.**
 When a card, the first mate or a panel opens Settings at one row, that row is marked as Intelligence marks an account row a card lands on: an `--accent-dim` fill and an inset 2 px `--accent` edge on its leading side, while the tab's bar stays; the mark leaves over `--dur-quick` once focus or a press leaves the row, a cut when motion is off.
 A row the window does not draw is named instead by one line at the section's top, at `--text-sm` in the section's quiet text color, with no box and no accent.
