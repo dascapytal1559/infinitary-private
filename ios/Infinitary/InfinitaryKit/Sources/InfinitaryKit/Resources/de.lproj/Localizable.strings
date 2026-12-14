@@ -7040,6 +7040,11 @@
 "updateDownloadRefused" = "Der Download hat nicht begonnen (der Server antwortete %1$@). Versuche es später erneut.";
 "updateDownloadStopped" = "Der Download brach vor dem Ende ab. Versuche es erneut.";
 "updateDownloadUnreachable" = "Infinitary konnte den Download nicht erreichen. Prüfe deine Verbindung und versuche es erneut.";
+"updateForkBuildFailed" = "%1$@ ließ sich nicht bauen. Drücke „Nach Updates suchen“, um es erneut zu versuchen. Das Build-Protokoll liegt unter %2$@.";
+"updateForkBuilding" = "%2$@ aus %1$@ wird gebaut.";
+"updateForkNotInstalled" = "%1$@ wurde nicht installiert, daher hat sich nichts geändert.";
+"updateForkReady" = "Ein Build von %1$@ ist bereit. Er wird installiert, wenn nichts arbeitet.";
+"updateForkRolledBack" = "%1$@ ist nicht gestartet, daher ist die vorherige Version zurück.";
 "updateInstallerNoStart" = "Das Installationsprogramm konnte nicht starten, daher wurde nichts installiert.";
 "updateLinuxInstallerNeeds" = "Das Installationsprogramm des Systems hat angehalten, daher hat sich nichts geändert. Es konnte nicht installieren, was diese Version braucht: %1$@.";
 "updateNotFollowed" = "Diese App folgt dieser Version nicht mehr, daher wurde nichts installiert.";

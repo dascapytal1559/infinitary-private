@@ -7042,6 +7042,11 @@
 "updateDownloadRefused" = "다운로드가 시작되지 않았습니다(서버 응답: %1$@). 나중에 다시 시도하세요.";
 "updateDownloadStopped" = "다운로드가 완료되기 전에 중단되었습니다. 다시 시도하세요.";
 "updateDownloadUnreachable" = "Infinitary가 다운로드에 연결할 수 없습니다. 연결을 확인한 후 다시 시도하세요.";
+"updateForkBuildFailed" = "%1$@ 빌드에 실패했습니다. ‘업데이트 확인’을 누르면 다시 시도합니다. 빌드 로그는 %2$@에 있습니다.";
+"updateForkBuilding" = "%1$@의 %2$@을(를) 빌드하고 있습니다.";
+"updateForkNotInstalled" = "%1$@이(가) 설치되지 않아 아무것도 바뀌지 않았습니다.";
+"updateForkReady" = "%1$@ 빌드가 준비되었습니다. 작업 중인 것이 없을 때 설치합니다.";
+"updateForkRolledBack" = "%1$@이(가) 시작되지 않아 이전 버전으로 되돌렸습니다.";
 "updateInstallerNoStart" = "설치 프로그램을 시작할 수 없어 아무것도 설치하지 않았습니다.";
 "updateLinuxInstallerNeeds" = "시스템 설치 프로그램이 멈춰서 아무것도 바뀌지 않았어요. 이 버전에 필요한 다음 항목을 설치하지 못했어요: %1$@.";
 "updateNotFollowed" = "이 앱은 더 이상 그 버전을 따르지 않아서 아무것도 설치하지 않았어요.";

@@ -8287,6 +8287,11 @@
     <string name="updateDownloadRefused">O download não começou (o servidor respondeu %1$s). Tente de novo mais tarde.</string>
     <string name="updateDownloadStopped">O download parou antes de terminar. Tente de novo.</string>
     <string name="updateDownloadUnreachable">O Infinitary não conseguiu acessar o download. Verifique sua conexão e tente de novo.</string>
+    <string name="updateForkBuildFailed">%1$s não pôde ser compilado. Pressione \"Verificar atualizações\" para tentar de novo. O log da compilação está em %2$s.</string>
+    <string name="updateForkBuilding">Compilando %2$s de %1$s.</string>
+    <string name="updateForkNotInstalled">%1$s não foi instalado, então nada mudou.</string>
+    <string name="updateForkReady">Uma compilação de %1$s está pronta. Ela é instalada quando nada estiver trabalhando.</string>
+    <string name="updateForkRolledBack">%1$s não iniciou, então a versão anterior voltou.</string>
     <string name="updateInstallerNoStart">O instalador não conseguiu iniciar, então nada foi instalado.</string>
     <string name="updateLinuxInstallerNeeds">O instalador do sistema parou, então nada mudou. Ele não conseguiu instalar o que esta versão precisa: %1$s.</string>
     <string name="updateNotFollowed">Este app não segue mais essa versão, então nada foi instalado.</string>

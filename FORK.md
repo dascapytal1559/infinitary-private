@@ -9,7 +9,9 @@ Everything not listed here is upstream's, unchanged: its `README.md` and `AGENTS
 | File | What it does | Why |
 | --- | --- | --- |
 | [FORK.md](FORK.md) | This list | One place that says how the fork differs |
-| [fork/go-live.sh](fork/go-live.sh) | Builds, signs and installs the app, with its updater off | His one way to put a commit of `main` on this Mac |
+| [fork/go-live.sh](fork/go-live.sh) | Builds, signs and installs the app, with upstream's updater off | His way to put a commit of `main` on this Mac |
+| The fork's own updater ([forkUpdates.ts](src/core/update/forkUpdates.ts), wired in [updateChecker.ts](src/core/update/updateChecker.ts), [homeUpdateChecker.ts](src/core/update/homeUpdateChecker.ts), [services.ts](src/core/services.ts), [crewUpdates.ts](src/core/orchestrator/crewUpdates.ts), [electronHost.ts](src/main/host/electronHost.ts), [UpdateIndicator.tsx](src/renderer/src/app/UpdateIndicator.tsx) and the update messages; checked by [forkUpdates.git.test.ts](src/core/update/forkUpdates.git.test.ts)) | A go-live build builds `main` when it moves, installs the build by itself once nothing is working, and offers Update and restart ([Updating itself](#updating-itself)) | He ships changes many times a day. Upstream updates the home computer only on a click; here the click is replaced by waiting until a restart cuts no work |
+| [Checks by day](#checks-by-day), pointed to from [AGENTS.md](AGENTS.md) | A change runs its own checks by day; the whole suite runs at night | Sweeping the suite for every change held each one for hours |
 | [fork/release-phone.sh](fork/release-phone.sh) | Builds the iPhone app as Infinitary Fork and uploads it to internal TestFlight | Upstream's phone release signs as Infinitary Labs and runs only in their workflow |
 | [devlog/](devlog/) | His devlog of fork work | Kept with the work it records |
 | The time on a stale allowance reading ([pushedQuota.ts](src/core/quota/pushedQuota.ts), [quotaService.ts](src/core/quota/quotaService.ts), [views.ts](src/core/storage/views.ts), checked by [readingTime.bounded.test.ts](src/core/quota/readingTime.bounded.test.ts)) | A carried-forward reading keeps the time it was taken, in `quota.snapshot` and `v_quota_windows_v1`, or has none | Upstream left the time off Antigravity's reading, and its view gave a stale row the time of the refresh, so a panel drew an old reading as if it were new |
@@ -22,7 +24,7 @@ The fork's build is upstream's app with upstream's own identity: named Infinitar
 It replaces the stock install and starts from a blank slate: the stock install's data, accounts and sign-ins are set aside, and anything from them is ported over deliberately.
 Beside the departures above, it differs from a release in three ways, all made by `go-live.sh` at build time:
 
-- **The updater is off.** Upstream's build marks the bundle as a copy installed from the disk image (`scripts/mark-mac-installation.mjs`), which turns on its self-installing updater and a daily read of `downloads.getinfinitary.com` that carries an active-day mark. `go-live.sh` removes that mark, so the app reads its installation as unconfirmed: it reads no feed, sends no mark, offers no update and greys out Check for Updates ([src/core/update/updateChecker.ts](src/core/update/updateChecker.ts), `createInstalledUpdateChecker`). Settings → Version then says Infinitary could not confirm how this copy was installed and points at the releases page; ignore that advice, since the fork updates only through `go-live.sh`.
+- **Upstream's updater is off.** Upstream's build marks the bundle as a copy installed from the disk image (`scripts/mark-mac-installation.mjs`), which turns on its self-installing updater and a daily read of `downloads.getinfinitary.com` that carries an active-day mark. `go-live.sh` removes that mark, so the app reads its installation as unconfirmed: it reads no feed, sends no mark, offers no update and greys out Check for Updates ([src/core/update/updateChecker.ts](src/core/update/updateChecker.ts), `createInstalledUpdateChecker`). Settings → Version then says Infinitary could not confirm how this copy was installed and points at the releases page. The fork's own updater takes its place in a build `go-live.sh` made ([Updating itself](#updating-itself)).
 - **Reporting is off with no change.** Diagnostics have no destination in a build from source: their site id is baked in only when `INFINITARY_UMAMI_WEBSITE_ID` is set at build time ([electron.vite.config.ts](electron.vite.config.ts)), and `go-live.sh` never sets it. The Diagnostics switch may still read on; nothing is sent either way.
 - **It is signed with his Apple Development certificate**, not Infinitary Labs' Developer ID, with no hardened runtime or entitlements. macOS privacy grants such as the microphone belong to a signature, so the fork asks for them again.
 
@@ -32,14 +34,41 @@ Its version is upstream's newest stable tag under the commit, stamped the way up
 
 `fork/go-live.sh` builds `main` (or `--ref <commit>`) in a fresh clone under `$TMPDIR`, so the checkout it runs from never changes:
 
-1. It refuses when Infinitary runs: any process from `/Applications/Infinitary.app`, the windowless background copy included, or any copy holding the data folder's single-instance lock. It says how to stop the background copy.
+1. Run by hand, it refuses when Infinitary runs: any process from `/Applications/Infinitary.app`, the windowless background copy included, or any copy holding the data folder's single-instance lock. It says how to stop the background copy.
 2. It installs exactly what upstream's lockfile pins (`pnpm install --frozen-lockfile`), each package checked against the lockfile's integrity hash and nothing resolved fresh. The captain's seven-day wait governs choosing a version, not installing a pinned one.
 3. It runs the steps of `package.json`'s `package:mac` in order, packaging with upstream's `electron-builder.yml` as the release workflow does, with electron-builder's signing off.
-4. It removes the installation mark, signs the bundle (`codesign --force --deep --timestamp=none`) and verifies it (`codesign --verify --deep --strict`). `--build-only` stops here, keeps the build folder and prints the app's path.
+4. It removes the installation mark, writes `Contents/Resources/fork-build.json` (the commit, the checkout and where the app installs), signs the bundle (`codesign --force --deep --timestamp=none`) and verifies it (`codesign --verify --deep --strict`). `--build-only` stops here, keeps the build folder and prints the app's path; with `--into <folder>` it keeps the app alone, in that folder.
 5. It checks again that Infinitary is not running, then:
    - **Over the stock app** (the installed app is not signed with his certificate: the first go-live), it moves the stock app's data folder, whole, to `~/Library/Application Support/infinitary.before-fork-<date>/`, moves the stock app inside that folder, and writes a `SET-ASIDE-NOTE.md` there saying what it is, why and how to go back. Nothing is deleted; it goes on his word. The app goes inside the folder rather than beside the new one in `/Applications`, where macOS could still open it for the bundle id both share.
-   - **Over a fork build** (every later go-live), it copies the data folder and the old app, copy-on-write, into `~/Library/Application Support/infinitary.before-go-live-<time>/` with a `NOTE.md`, and keeps the data in place. Saved data only moves forward: once the new build opens it, an older app refuses it, so this copy is the way back. Delete a copy once the build it went live with has run a week with no trouble.
+   - **Over a fork build** (every later go-live), it copies the data folder and the old app, copy-on-write, into `~/Library/Application Support/infinitary.before-go-live-<time>/` with a `NOTE.md`, and keeps the data in place. Saved data only moves forward: once the new build opens it, an older app refuses it, so this copy is the way back. A copy can go once the build it went live with has run a week with no trouble; an update the app installs removes the go-live copies older than a week.
 6. It puts the new app in place of the old one and verifies its signature again.
+
+## Updating itself
+
+A build `go-live.sh` installed keeps itself up to date with the local `main` of the checkout it was built from.
+The first such build is installed by running `go-live.sh` by hand.
+Only the copy at the path it was built to install into updates itself.
+
+- **Building.** The program that runs the crew reads `main` every 30 seconds. When `main` moves past the installed commit, it builds that commit with that commit's own `go-live.sh` into `~/Library/Application Support/infinitary.fork-builds/<commit>/` and posts a macOS notification. Only the newest build is kept. A failed build is not tried again until Check for updates or a newer commit; its `build.log` is in that folder.
+- **Installing by itself.** It installs a ready build once two reads 30 seconds apart find nothing working: the first mate idle, no crewmate turn on any computer and no background command. A long-running background command therefore holds it back. It does not look at whether you are typing.
+- **Update and restart.** The app's Update and restart installs a ready build at once. Running commands finish first, for up to 2 minutes, as in upstream's update.
+- **The swap.** `go-live.sh --self-update` stops the app and its background copy, keeps the copy described in step 5, puts the new app in place and starts what was running. The new build has 60 seconds to say it has opened the saved data. If it does not, the script puts the old app and data back, keeps the failed ones inside the copy, and the app says so.
+- **Logs.** `install.log` in the builds folder holds the last install's output.
+
+The first build or install with nobody at the keyboard may wait on a macOS prompt: `codesign` asking to use the certificate (Always Allow lets later builds sign without asking), or permission to replace an app in `/Applications`.
+
+## Checks by day
+
+This rule replaces the wider runs in upstream's instructions for changes made in this fork.
+A change runs:
+
+1. `pnpm check:changed`;
+2. the tests it added or edited, three times with no retries, and the journeys it edited as [docs/testing.md](docs/testing.md) says;
+3. each of those tests once against code it should reject, to see it fail;
+4. pictures of each changed view, before and after.
+
+No sweep of importing tests, of a whole directory or of repeated journeys is run for a single change.
+The whole suite runs at night, when he asks for it.
 
 ## The phone app
 

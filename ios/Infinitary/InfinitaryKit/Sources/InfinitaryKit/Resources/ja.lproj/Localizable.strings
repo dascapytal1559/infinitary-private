@@ -7040,6 +7040,11 @@
 "updateDownloadRefused" = "ダウンロードを開始できませんでした（サーバーの応答: %1$@）。しばらくしてからもう一度お試しください。";
 "updateDownloadStopped" = "ダウンロードが途中で止まりました。もう一度お試しください。";
 "updateDownloadUnreachable" = "Infinitary がダウンロード先に接続できませんでした。接続を確認して、もう一度お試しください。";
+"updateForkBuildFailed" = "%1$@ をビルドできませんでした。「アップデートを確認」を押すともう一度試します。ビルドログは %2$@ にあります。";
+"updateForkBuilding" = "%1$@ の %2$@ をビルドしています。";
+"updateForkNotInstalled" = "%1$@ はインストールされなかったため、何も変わっていません。";
+"updateForkReady" = "%1$@ のビルドができました。作業中のものがなくなるとインストールします。";
+"updateForkRolledBack" = "%1$@ が起動しなかったため、前のバージョンに戻しました。";
 "updateInstallerNoStart" = "インストーラーを起動できなかったため、何もインストールしませんでした。";
 "updateLinuxInstallerNeeds" = "システムのインストーラーが止まったため、何も変更されていません。このバージョンに必要な次のものをインストールできませんでした：%1$@。";
 "updateNotFollowed" = "このアプリはそのバージョンに追従しなくなったため、何もインストールされませんでした。";

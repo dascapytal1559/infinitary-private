@@ -7789,6 +7789,11 @@
     <string name="updateDownloadRefused">다운로드가 시작되지 않았습니다(서버 응답: %1$s). 나중에 다시 시도하세요.</string>
     <string name="updateDownloadStopped">다운로드가 완료되기 전에 중단되었습니다. 다시 시도하세요.</string>
     <string name="updateDownloadUnreachable">Infinitary가 다운로드에 연결할 수 없습니다. 연결을 확인한 후 다시 시도하세요.</string>
+    <string name="updateForkBuildFailed">%1$s 빌드에 실패했습니다. ‘업데이트 확인’을 누르면 다시 시도합니다. 빌드 로그는 %2$s에 있습니다.</string>
+    <string name="updateForkBuilding">%1$s의 %2$s을(를) 빌드하고 있습니다.</string>
+    <string name="updateForkNotInstalled">%1$s이(가) 설치되지 않아 아무것도 바뀌지 않았습니다.</string>
+    <string name="updateForkReady">%1$s 빌드가 준비되었습니다. 작업 중인 것이 없을 때 설치합니다.</string>
+    <string name="updateForkRolledBack">%1$s이(가) 시작되지 않아 이전 버전으로 되돌렸습니다.</string>
     <string name="updateInstallerNoStart">설치 프로그램을 시작할 수 없어 아무것도 설치하지 않았습니다.</string>
     <string name="updateLinuxInstallerNeeds">시스템 설치 프로그램이 멈춰서 아무것도 바뀌지 않았어요. 이 버전에 필요한 다음 항목을 설치하지 못했어요: %1$s.</string>
     <string name="updateNotFollowed">이 앱은 더 이상 그 버전을 따르지 않아서 아무것도 설치하지 않았어요.</string>

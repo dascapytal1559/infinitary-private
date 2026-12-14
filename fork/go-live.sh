@@ -7,20 +7,29 @@
 #
 #   fork/go-live.sh                      build main, sign it, install it
 #   fork/go-live.sh --ref <commit>       the same from another commit
-#   fork/go-live.sh --build-only [--ref <commit>]
-#                                        build and sign only; prints the app's path
+#   fork/go-live.sh --build-only [--ref <commit>] [--repo <dir>] [--into <dir>]
+#                                        build and sign only; prints the app's path,
+#                                        with --into keeping the app alone, there
+#   fork/go-live.sh --self-update <dir>  install <dir>/Infinitary.app, built with
+#                                        --into, over the running fork build: the
+#                                        app's own updater runs this (FORK.md)
 #
 # It builds in a fresh clone under $TMPDIR, so the checkout it runs from is
 # never changed, and refuses to touch the installed app or its data while any
-# copy of Infinitary runs, the windowless background copy included.
+# copy of Infinitary runs, the windowless background copy included;
+# --self-update stops them itself first.
 set -euo pipefail
 
-INSTALL_PATH="/Applications/Infinitary.app"
-DATA_DIR="$HOME/Library/Application Support/infinitary"
+# The settings a check points at a scratch folder, with "-" as the signing
+# identity (an ad-hoc signature, which reads no keychain).
+INSTALL_PATH="${FORK_INSTALL_PATH:-/Applications/Infinitary.app}"
+DATA_DIR="${FORK_DATA_DIR:-$HOME/Library/Application Support/infinitary}"
 # The background copy's launchd label (src/shared/codeNames.ts, `runLabelOf`).
-RUN_LABEL="com.getinfinitary.infinitary.run"
+RUN_LABEL="${FORK_RUN_LABEL:-com.getinfinitary.infinitary.run}"
 # The captain's Apple Development certificate, the one his T3 Code fork is signed with.
-SIGN_IDENTITY="9B1EEBEB13B7CB27C4D91C2F443009E70212BF77"
+SIGN_IDENTITY="${FORK_SIGN_IDENTITY:-9B1EEBEB13B7CB27C4D91C2F443009E70212BF77}"
+# How long a build that was just installed has to say its first mate started.
+START_SECONDS="${FORK_START_SECONDS:-60}"
 
 say() { printf 'go-live: %s\n' "$*"; }
 fail() {
@@ -29,17 +38,35 @@ fail() {
 }
 
 usage() {
-  sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 ref=main
 build_only=0
+into=""
+repo=""
+self_update=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --build-only) build_only=1 ;;
     --ref)
       [ $# -ge 2 ] || fail "--ref needs a commit"
       ref=$2
+      shift
+      ;;
+    --repo)
+      [ $# -ge 2 ] || fail "--repo needs a folder"
+      repo=$2
+      shift
+      ;;
+    --into)
+      [ $# -ge 2 ] || fail "--into needs a folder"
+      into=$2
+      shift
+      ;;
+    --self-update)
+      [ $# -ge 2 ] || fail "--self-update needs the folder of a build"
+      self_update=$2
       shift
       ;;
     -h | --help)
@@ -77,10 +104,192 @@ refuse_if_running() {
   fi
 }
 
+app_version() {
+  /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$1/Contents/Info.plist" 2>/dev/null || echo unknown
+}
+
+# A copy of the data folder and the installed app into $1, copy-on-write, with
+# a note saying why. The record only moves forward, so once the new build opens
+# it an older app refuses it; this copy is the way back.
+keep_copy() {
+  local backup=$1 why=$2 old_version=$3 stamp=${1##*before-go-live-}
+  # Each step returns its failure: a caller testing this function turns set -e off.
+  mkdir "$backup" || return 1
+  if [ -d "$DATA_DIR" ]; then
+    cp -c -R -p "$DATA_DIR" "$backup/infinitary" || return 1
+  fi
+  if [ -d "$INSTALL_PATH" ]; then
+    cp -c -R -p "$INSTALL_PATH" "$backup/Infinitary.app" || return 1
+  fi
+  cat >"$backup/NOTE.md" <<NOTE
+# Copy of Infinitary's saved data and app before a go-live
+
+- **What:** a copy-on-write copy of $DATA_DIR (in \`infinitary/\`) and of $INSTALL_PATH, version $old_version (in \`Infinitary.app\`), taken $stamp.
+- **Why:** $why Saved data only migrates forward, so an older app refuses it once the new build has opened it; this copy is the way back.
+- **Task:** infinitary-wave0 (fork/go-live.sh in the captain's infinitary-fork repository).
+- **Where else it exists:** nowhere.
+- **When it can go:** once the build it went live with has run for a week with no trouble. An update the app installs removes it once it is a week old.
+- **Going back:** quit Infinitary and stop its background copy (\`launchctl bootout gui/$(id -u)/$RUN_LABEL\`), move $DATA_DIR aside, then move \`infinitary/\` from here into its place and \`Infinitary.app\` from here into /Applications.
+NOTE
+}
+
+# Puts the app at $1 in the installed one's place; the old one moves to $2 and
+# comes back if the new one cannot be put there.
+swap_app() {
+  local new=$1 previous=$2
+  if [ -d "$INSTALL_PATH" ]; then
+    mv "$INSTALL_PATH" "$previous" || return 1
+  fi
+  if ! mv "$new" "$INSTALL_PATH"; then
+    [ ! -d "$previous" ] || mv "$previous" "$INSTALL_PATH"
+    return 1
+  fi
+}
+
+# Whether the window, not only the background copy (which runs from a file of
+# its own, "Infinitary Background"), is open.
+window_running() {
+  ps -axo command= | awk -v window="${INSTALL_PATH}/Contents/MacOS/Infinitary" '
+    $0 == window || (index($0, window " ") == 1 && index($0, window " Background") != 1) { found = 1 }
+    END { exit !found }'
+}
+
+run_loaded() {
+  launchctl print "gui/$(id -u)/$RUN_LABEL" >/dev/null 2>&1
+}
+
+signal_app() {
+  local pid
+  for pid in $(ps -axo pid=,command= | awk -v prefix="${INSTALL_PATH}/Contents/" \
+    '{ pid = $1; sub(/^ *[0-9]+ /, ""); if (index($0, prefix) == 1) print pid }'); do
+    kill "-$1" "$pid" 2>/dev/null || true
+  done
+}
+
+# Lets go of the background copy's job, ends every process of the installed
+# app, and waits for them: up to a minute, as a clean stop may take.
+stop_app() {
+  if run_loaded; then
+    launchctl bootout "gui/$(id -u)/$RUN_LABEL" 2>/dev/null || true
+  fi
+  local waited=0
+  signal_app TERM
+  while infinitary_running; do
+    [ "$waited" -lt 60 ] || return 1
+    sleep 1
+    waited=$((waited + 1))
+  done
+}
+
+# Starts what ran before: the window, which starts the background copy itself,
+# or the background copy alone where the window was closed.
+start_app() {
+  local window_was_open=$1 plist
+  if [ "$window_was_open" = 0 ]; then
+    for plist in "$HOME/Library/LaunchAgents/$RUN_LABEL.plist" "$DATA_DIR/run-agent.plist"; do
+      if [ -f "$plist" ] && launchctl bootstrap "gui/$(id -u)" "$plist" 2>/dev/null; then
+        return 0
+      fi
+    done
+  fi
+  open -g -a "$INSTALL_PATH"
+}
+
+# The new build's first mate writes this once it has opened the saved data.
+started() {
+  local commit=$1 builds=$2 waited=0
+  while [ "$waited" -lt "$START_SECONDS" ]; do
+    if grep -q "\"$commit\"" "$builds/running.json" 2>/dev/null; then
+      return 0
+    fi
+    sleep 1
+    waited=$((waited + 1))
+  done
+  return 1
+}
+
+# How this update ended, for the app to say when it runs again.
+ended() {
+  printf '{"commit":"%s","outcome":"%s"}\n' "$2" "$3" >"$1/last.json"
+}
+
+# Copies older than a week go once a newer build is running, which has its own.
+prune_copies() {
+  local keep=$1 cutoff copy
+  cutoff=$(date -u -v-7d +%Y%m%dT%H%M%SZ)
+  for copy in "$DATA_DIR".before-go-live-*; do
+    [ -d "$copy" ] && [ "$copy" != "$keep" ] || continue
+    if [[ "${copy##*before-go-live-}" < "$cutoff" ]]; then
+      rm -rf "$copy"
+      say "removed the copy older than a week: $copy"
+    fi
+  done
+}
+
+# Installs a build the app's updater made, over the running fork build, and
+# goes back to the old one when the new one does not start.
+install_built() {
+  local dir=$1 builds commit app window_was_open=0 old_version backup
+  [ -d "$dir/Infinitary.app" ] || fail "there is no build in $dir"
+  builds=$(cd "$dir/.." && pwd)
+  commit=$(basename "$dir")
+  app="$dir/Infinitary.app"
+  codesign --verify --deep --strict "$app" || fail "the build's signature does not verify"
+  [ -d "$INSTALL_PATH" ] || fail "there is no app at $INSTALL_PATH to update"
+  old_version=$(app_version "$INSTALL_PATH")
+  ! window_running || window_was_open=1
+
+  if ! stop_app; then
+    ended "$builds" "$commit" not-installed
+    start_app "$window_was_open"
+    fail "Infinitary did not stop, so nothing was replaced"
+  fi
+
+  backup="$DATA_DIR.before-go-live-$(date -u +%Y%m%dT%H%M%SZ)"
+  if ! keep_copy "$backup" "The app's updater replaced it with the fork's build of commit $commit." "$old_version" ||
+    ! swap_app "$app" "$dir/previous.app"; then
+    ended "$builds" "$commit" not-installed
+    start_app "$window_was_open"
+    fail "could not copy and replace the app; the old one stays"
+  fi
+  rm -f "$builds/running.json"
+  start_app "$window_was_open" || true
+
+  if started "$commit" "$builds"; then
+    ended "$builds" "$commit" installed
+    say "installed $commit, replacing $old_version; the copy to go back to is $backup"
+    rm -rf "$dir"
+    prune_copies "$backup"
+    return 0
+  fi
+
+  say "$commit did not start within $START_SECONDS seconds; going back"
+  # A build that did not start may not answer a request to stop either.
+  if ! stop_app; then
+    signal_app KILL
+    stop_app || fail "the new build did not stop; the copy to go back to is $backup"
+  fi
+  mv "$INSTALL_PATH" "$backup/failed.app"
+  cp -c -R -p "$backup/Infinitary.app" "$INSTALL_PATH"
+  if [ -d "$backup/infinitary" ]; then
+    mv "$DATA_DIR" "$backup/data-after-the-failed-start"
+    cp -c -R -p "$backup/infinitary" "$DATA_DIR"
+  fi
+  ended "$builds" "$commit" rolled-back
+  : >"$dir/failed"
+  start_app "$window_was_open"
+  fail "$commit did not start; the old app and data are back, and the failed ones are in $backup"
+}
+
+if [ -n "$self_update" ]; then
+  install_built "$self_update"
+  exit 0
+fi
+
 # Refuse before spending a build on an install that cannot happen.
 [ "$build_only" = 1 ] || refuse_if_running
 
-repo=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
+[ -n "$repo" ] || repo=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 commit=$(git -C "$repo" rev-parse --verify --quiet "${ref}^{commit}") || fail "no commit named $ref"
 # The version the app reports is upstream's newest stable tag under the commit,
 # stamped as upstream's release workflow stamps it; package.json's own version
@@ -93,7 +302,7 @@ version=${tag#v}
 for tool in node pnpm go codesign xattr; do
   command -v "$tool" >/dev/null || fail "$tool is not on the search path"
 done
-security find-identity -v -p codesigning | grep -q "$SIGN_IDENTITY" ||
+[ "$SIGN_IDENTITY" = - ] || security find-identity -v -p codesigning | grep -q "$SIGN_IDENTITY" ||
   fail "the signing certificate $SIGN_IDENTITY is not in the keychain"
 
 build_root=$(mktemp -d "${TMPDIR:-/tmp}/infinitary-fork-build.XXXXXX")
@@ -155,10 +364,23 @@ if xattr -p "$receipt_attribute" "$receipt_file" >/dev/null 2>&1; then
 fi
 say "updater off: the installation mark is removed"
 
+# What the installed app's updater reads: the commit it runs and the checkout
+# whose main it follows (src/core/update/forkUpdates.ts). Written before
+# signing, so the signature covers it.
+node -e 'require("node:fs").writeFileSync(process.argv[1], JSON.stringify({ commit: process.argv[2], repo: process.argv[3], installPath: process.argv[4] }) + "\n")' \
+  "$app/Contents/Resources/fork-build.json" "$commit" "$repo" "$INSTALL_PATH"
+
 say "signing"
 codesign --force --deep --timestamp=none --sign "$SIGN_IDENTITY" "$app"
 codesign --verify --deep --strict "$app"
 say "signature verified"
+
+if [ "$build_only" = 1 ] && [ -n "$into" ]; then
+  mkdir -p "$into"
+  mv "$app" "$into/Infinitary.app"
+  say "built and signed $version: $into/Infinitary.app"
+  exit 0
+fi
 
 if [ "$build_only" = 1 ]; then
   keep_build=1
@@ -172,7 +394,7 @@ refuse_if_running
 
 old_version="none"
 if [ -d "$INSTALL_PATH" ]; then
-  old_version=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$INSTALL_PATH/Contents/Info.plist" 2>/dev/null || echo unknown)
+  old_version=$(app_version "$INSTALL_PATH")
 fi
 
 # Whether the installed app is a fork build: signed with the captain's certificate.
@@ -214,39 +436,12 @@ NOTE
   fi
 else
   # A later go-live: the fork's own data stays, and a copy of it and of the
-  # old app goes beside it first. The record only moves forward, so once the
-  # new build opens it an older app refuses it; this copy is the way back. A
-  # clone takes no room until either side changes.
-  stamp=$(date -u +%Y%m%dT%H%M%SZ)
-  backup="$DATA_DIR.before-go-live-$stamp"
-  mkdir "$backup"
-  if [ -d "$DATA_DIR" ]; then
-    cp -c -R -p "$DATA_DIR" "$backup/infinitary"
-  fi
-  if [ -d "$INSTALL_PATH" ]; then
-    cp -c -R -p "$INSTALL_PATH" "$backup/Infinitary.app"
-  fi
-  cat >"$backup/NOTE.md" <<NOTE
-# Copy of Infinitary's saved data and app before a go-live
-
-- **What:** a copy-on-write copy of $DATA_DIR (in \`infinitary/\`) and of $INSTALL_PATH, version $old_version (in \`Infinitary.app\`), taken $stamp.
-- **Why:** fork/go-live.sh replaced the app with the fork's build of $version (commit $commit). Saved data only migrates forward, so an older app refuses it once the new build has opened it; this copy is the way back.
-- **Task:** infinitary-wave0 (fork/go-live.sh in the captain's infinitary-fork repository).
-- **Where else it exists:** nowhere.
-- **When it can go:** once the build it went live with has run for a week with no trouble.
-- **Going back:** quit Infinitary and stop its background copy (\`launchctl bootout gui/$(id -u)/$RUN_LABEL\`), move $DATA_DIR aside, then move \`infinitary/\` from here into its place and \`Infinitary.app\` from here into /Applications.
-NOTE
+  # old app goes beside it first. A clone takes no room until either side changes.
+  backup="$DATA_DIR.before-go-live-$(date -u +%Y%m%dT%H%M%SZ)"
+  keep_copy "$backup" "fork/go-live.sh replaced the app with the fork's build of $version (commit $commit)." "$old_version"
   say "kept the saved data and the old app ($old_version) in $backup"
-
-  # The old copy moves into the build folder, which is deleted on exit, and
-  # comes back if the new one cannot be put in its place.
-  if [ -d "$INSTALL_PATH" ]; then
-    mv "$INSTALL_PATH" "$previous"
-  fi
-  if ! mv "$app" "$INSTALL_PATH"; then
-    [ ! -d "$previous" ] || mv "$previous" "$INSTALL_PATH"
-    fail "could not put the new copy in $INSTALL_PATH; the old one is back"
-  fi
+  # The old copy moves into the build folder, which is deleted on exit.
+  swap_app "$app" "$previous" || fail "could not put the new copy in $INSTALL_PATH; the old one is back"
 fi
 codesign --verify --deep --strict "$INSTALL_PATH"
 say "installed $INSTALL_PATH: $version from ${commit:0:10}, replacing $old_version"

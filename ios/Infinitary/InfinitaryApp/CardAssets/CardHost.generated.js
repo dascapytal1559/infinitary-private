@@ -207837,6 +207837,168 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Infinitary could not reach the download. Check your connection and try again.`;
   }
+  function updateForkBuildFailed(input2) {
+    const commit = input2.commit;
+    const log = input2.log;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يكتمل بناء ${commit}. اضغط «التحقق من التحديثات» للمحاولة مرة أخرى. سجل البناء في ${log}.`;
+      case "de":
+        return `${commit} ließ sich nicht bauen. Drücke „Nach Updates suchen“, um es erneut zu versuchen. Das Build-Protokoll liegt unter ${log}.`;
+      case "es":
+        return `${commit} no se pudo compilar. Pulsa «Buscar actualizaciones» para volver a intentarlo. El registro de compilación está en ${log}.`;
+      case "fr":
+        return `${commit} n’a pas pu être compilé. Appuyez sur « Rechercher des mises à jour » pour réessayer. Le journal de compilation est dans ${log}.`;
+      case "ja":
+        return `${commit} をビルドできませんでした。「アップデートを確認」を押すともう一度試します。ビルドログは ${log} にあります。`;
+      case "ko":
+        return `${commit} 빌드에 실패했습니다. ‘업데이트 확인’을 누르면 다시 시도합니다. 빌드 로그는 ${log}에 있습니다.`;
+      case "pt-BR":
+        return `${commit} não pôde ser compilado. Pressione "Verificar atualizações" para tentar de novo. O log da compilação está em ${log}.`;
+      case "ru":
+        return `${commit} не собрался. Нажмите «Проверить обновления», чтобы попробовать ещё раз. Журнал сборки: ${log}.`;
+      case "vi":
+        return `Không dựng được ${commit}. Nhấn "Kiểm tra cập nhật" để thử lại. Nhật ký dựng nằm ở ${log}.`;
+      case "zh-Hans":
+        return `${commit} 构建失败。按“检查更新”可重试。构建日志位于 ${log}。`;
+      case "zh-Hant":
+        return `${commit} 建置失敗。按「檢查更新」可再試一次。建置記錄位於 ${log}。`;
+      case "en-XA":
+        return `[${commit} ðîð ñöţ ƀûîļð. Þŕéšš Çĥéçķ ƒöŕ ûþðáţéš ţö ţŕý áĝáîñ. Ţĥé ƀûîļð ļöĝ îš ${log}. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${commit}‮ did not build. Press Check for updates to try again. The build log is ‬${log}‮.‬`;
+    }
+    return `${commit} did not build. Press Check for updates to try again. The build log is ${log}.`;
+  }
+  function updateForkBuilding(input2) {
+    const branch = input2.branch;
+    const commit = input2.commit;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يجري بناء ${commit} من ${branch}.`;
+      case "de":
+        return `${commit} aus ${branch} wird gebaut.`;
+      case "es":
+        return `Compilando ${commit} de ${branch}.`;
+      case "fr":
+        return `Compilation de ${commit} depuis ${branch}.`;
+      case "ja":
+        return `${branch} の ${commit} をビルドしています。`;
+      case "ko":
+        return `${branch}의 ${commit}을(를) 빌드하고 있습니다.`;
+      case "pt-BR":
+        return `Compilando ${commit} de ${branch}.`;
+      case "ru":
+        return `Идёт сборка ${commit} из ${branch}.`;
+      case "vi":
+        return `Đang dựng ${commit} từ ${branch}.`;
+      case "zh-Hans":
+        return `正在从 ${branch} 构建 ${commit}。`;
+      case "zh-Hant":
+        return `正在從 ${branch} 建置 ${commit}。`;
+      case "en-XA":
+        return `[Ɓûîļðîñĝ ${commit} ƒŕöɱ ${branch}. ~~~~~~]`;
+      case "ar-XB":
+        return `‮Building ‬${commit}‮ from ‬${branch}‮.‬`;
+    }
+    return `Building ${commit} from ${branch}.`;
+  }
+  function updateForkNotInstalled(input2) {
+    const commit = input2.commit;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُثبَّت ${commit}، فلم يتغير شيء.`;
+      case "de":
+        return `${commit} wurde nicht installiert, daher hat sich nichts geändert.`;
+      case "es":
+        return `${commit} no se instaló, así que nada cambió.`;
+      case "fr":
+        return `${commit} n’a pas été installé, rien n’a donc changé.`;
+      case "ja":
+        return `${commit} はインストールされなかったため、何も変わっていません。`;
+      case "ko":
+        return `${commit}이(가) 설치되지 않아 아무것도 바뀌지 않았습니다.`;
+      case "pt-BR":
+        return `${commit} não foi instalado, então nada mudou.`;
+      case "ru":
+        return `${commit} не установлен, поэтому ничего не изменилось.`;
+      case "vi":
+        return `${commit} chưa được cài đặt nên không có gì thay đổi.`;
+      case "zh-Hans":
+        return `${commit} 未安装，因此没有任何改变。`;
+      case "zh-Hant":
+        return `${commit} 未安裝，因此沒有任何變更。`;
+      case "en-XA":
+        return `[${commit} ŵáš ñöţ îñšţáļļéð, šö ñöţĥîñĝ çĥáñĝéð. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${commit}‮ was not installed, so nothing changed.‬`;
+    }
+    return `${commit} was not installed, so nothing changed.`;
+  }
+  function updateForkReady(input2) {
+    const commit = input2.commit;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بناء ${commit} جاهز. يُثبَّت عندما لا يعمل شيء.`;
+      case "de":
+        return `Ein Build von ${commit} ist bereit. Er wird installiert, wenn nichts arbeitet.`;
+      case "es":
+        return `Hay una compilación de ${commit} lista. Se instala cuando nada esté trabajando.`;
+      case "fr":
+        return `Une compilation de ${commit} est prête. Elle s’installe quand plus rien ne travaille.`;
+      case "ja":
+        return `${commit} のビルドができました。作業中のものがなくなるとインストールします。`;
+      case "ko":
+        return `${commit} 빌드가 준비되었습니다. 작업 중인 것이 없을 때 설치합니다.`;
+      case "pt-BR":
+        return `Uma compilação de ${commit} está pronta. Ela é instalada quando nada estiver trabalhando.`;
+      case "ru":
+        return `Сборка ${commit} готова. Она установится, когда ничего не будет работать.`;
+      case "vi":
+        return `Bản dựng của ${commit} đã sẵn sàng. Bản này được cài khi không còn gì đang chạy.`;
+      case "zh-Hans":
+        return `${commit} 的构建已就绪。当没有任务在运行时安装。`;
+      case "zh-Hant":
+        return `${commit} 的建置已就緒。沒有任何工作在執行時安裝。`;
+      case "en-XA":
+        return `[Å ƀûîļð öƒ ${commit} îš ŕéáðý. Îţ îñšţáļļš ŵĥéñ ñöţĥîñĝ îš ŵöŕķîñĝ. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A build of ‬${commit}‮ is ready. It installs when nothing is working.‬`;
+    }
+    return `A build of ${commit} is ready. It installs when nothing is working.`;
+  }
+  function updateForkRolledBack(input2) {
+    const commit = input2.commit;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يبدأ ${commit}، فعاد الإصدار السابق.`;
+      case "de":
+        return `${commit} ist nicht gestartet, daher ist die vorherige Version zurück.`;
+      case "es":
+        return `${commit} no arrancó, así que ha vuelto la versión anterior.`;
+      case "fr":
+        return `${commit} n’a pas démarré, la version précédente est donc revenue.`;
+      case "ja":
+        return `${commit} が起動しなかったため、前のバージョンに戻しました。`;
+      case "ko":
+        return `${commit}이(가) 시작되지 않아 이전 버전으로 되돌렸습니다.`;
+      case "pt-BR":
+        return `${commit} não iniciou, então a versão anterior voltou.`;
+      case "ru":
+        return `${commit} не запустился, поэтому вернулась предыдущая версия.`;
+      case "vi":
+        return `${commit} không khởi động được nên đã quay lại phiên bản trước.`;
+      case "zh-Hans":
+        return `${commit} 未能启动，已恢复到之前的版本。`;
+      case "zh-Hant":
+        return `${commit} 無法啟動，已回到先前的版本。`;
+      case "en-XA":
+        return `[${commit} ðîð ñöţ šţáŕţ, šö ţĥé þŕéṽîöûš ṽéŕšîöñ îš ƀáçķ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${commit}‮ did not start, so the previous version is back.‬`;
+    }
+    return `${commit} did not start, so the previous version is back.`;
+  }
   function updateInstallerNoStart() {
     switch (currentLanguage()) {
       case "ar":
@@ -219593,6 +219755,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updateDownloadRefused,
     updateDownloadStopped,
     updateDownloadUnreachable,
+    updateForkBuildFailed,
+    updateForkBuilding,
+    updateForkNotInstalled,
+    updateForkReady,
+    updateForkRolledBack,
     updateInstallerNoStart,
     updateLinuxInstallerNeeds,
     updateNotFollowed,
@@ -225744,6 +225911,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updateDownloadRefused": ["status"],
     "updateDownloadStopped": [],
     "updateDownloadUnreachable": [],
+    "updateForkBuildFailed": ["commit", "log"],
+    "updateForkBuilding": ["branch", "commit"],
+    "updateForkNotInstalled": ["commit"],
+    "updateForkReady": ["commit"],
+    "updateForkRolledBack": ["commit"],
     "updateInstallerNoStart": [],
     "updateLinuxInstallerNeeds": ["needs"],
     "updateNotFollowed": [],

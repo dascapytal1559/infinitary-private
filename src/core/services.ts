@@ -1457,6 +1457,12 @@ export async function createServices(
     host,
     supervisor,
     policy,
+    // Paused, the store takes no work and the app restarts only when asked.
+    quiet: () =>
+      !options.paused &&
+      !firstmate.isBusy() &&
+      !supervisor.updates.anyBusy() &&
+      jobs.runningCount() === 0,
   });
   startTimings.mark("firstmate-wiring");
   startTimings.finish();
@@ -1507,6 +1513,8 @@ export async function createServices(
       stopAccountIntervals();
       // The daily read of each phone's box of letters (docs/phone-push.md, "Letters").
       notifier.stop();
+      // A build of the fork stops watching main, and any build it is making (FORK.md).
+      updateChecker.dispose?.();
       return usageRoutes.stop(() => usage.usageReporter.stop().then(() => org.telemetry.stop()));
     },
     stopWorkPresentation: () => workPresentation.dispose(),

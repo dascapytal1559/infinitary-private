@@ -9034,6 +9034,11 @@
     <string name="updateDownloadRefused">لم يبدأ التنزيل (أجاب الخادم بـ %1$s). حاول مرة أخرى لاحقًا.</string>
     <string name="updateDownloadStopped">توقّف التنزيل قبل أن يكتمل. حاول مرة أخرى.</string>
     <string name="updateDownloadUnreachable">تعذّر على Infinitary الوصول إلى التنزيل. تحقّق من اتصالك وحاول مرة أخرى.</string>
+    <string name="updateForkBuildFailed">لم يكتمل بناء %1$s. اضغط «التحقق من التحديثات» للمحاولة مرة أخرى. سجل البناء في %2$s.</string>
+    <string name="updateForkBuilding">يجري بناء %2$s من %1$s.</string>
+    <string name="updateForkNotInstalled">لم يُثبَّت %1$s، فلم يتغير شيء.</string>
+    <string name="updateForkReady">بناء %1$s جاهز. يُثبَّت عندما لا يعمل شيء.</string>
+    <string name="updateForkRolledBack">لم يبدأ %1$s، فعاد الإصدار السابق.</string>
     <string name="updateInstallerNoStart">تعذّر بدء المثبّت، لذا لم يُثبَّت شيء.</string>
     <string name="updateLinuxInstallerNeeds">توقف مثبّت النظام، فلم يتغير شيء. لم يتمكن من تثبيت ما يحتاجه هذا الإصدار: %1$s.</string>
     <string name="updateNotFollowed">لم يعد هذا التطبيق يتبع ذلك الإصدار، لذا لم يُثبَّت شيء.</string>

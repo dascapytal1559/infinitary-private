@@ -1,4 +1,6 @@
+import { execFile } from "node:child_process";
 import type { HostCapabilities } from "../host";
+import { hostEnv } from "../hostEnv";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
 import { channelPolicyOf } from "./channelLock";
@@ -14,6 +16,7 @@ export function startHomeUpdateChecker({
   host,
   supervisor,
   policy,
+  quiet,
 }: {
   host: Pick<
     HostCapabilities,
@@ -21,6 +24,8 @@ export function startHomeUpdateChecker({
   >;
   supervisor: Pick<CrewSupervisor, "updates">;
   policy: ManagedPolicyOwner;
+  /** Whether nothing is working here now; only a build of the fork acts on it. */
+  quiet: () => boolean;
 }) {
   return createInstalledUpdateChecker({
     app: host.app,
@@ -33,5 +38,28 @@ export function startHomeUpdateChecker({
     work: crewWorkFor(supervisor.updates),
     // An update channel the organization locks is the one read (docs/managed-policy.md).
     policy: channelPolicyOf(policy),
+    quiet,
+    ...(host.app.packaged && host.app.platform === "darwin" ? { notify: postNotice } : {}),
   });
+}
+
+/**
+ * A macOS notification from this program, which may have no window: the words
+ * go as the script's argument, never into the script.
+ */
+function postNotice(words: string): void {
+  // i18n-exempt: AppleScript, whose one word a person sees is the app's name
+  const script = [
+    "on run argv",
+    'display notification (item 1 of argv) with title "Infinitary"',
+    "end run",
+  ];
+  execFile(
+    "/usr/bin/osascript",
+    [...script.flatMap((line) => ["-e", line]), words],
+    { env: hostEnv() },
+    (error) => {
+      if (error) console.warn("[update] could not post the notification:", error);
+    },
+  );
 }

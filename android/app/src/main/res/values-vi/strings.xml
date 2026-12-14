@@ -7789,6 +7789,11 @@
     <string name="updateDownloadRefused">Bản tải xuống không bắt đầu (máy chủ trả lời %1$s). Hãy thử lại sau.</string>
     <string name="updateDownloadStopped">Bản tải xuống đã dừng trước khi hoàn tất. Hãy thử lại.</string>
     <string name="updateDownloadUnreachable">Infinitary không thể liên lạc với bản tải xuống. Hãy kiểm tra kết nối của bạn rồi thử lại.</string>
+    <string name="updateForkBuildFailed">Không dựng được %1$s. Nhấn \"Kiểm tra cập nhật\" để thử lại. Nhật ký dựng nằm ở %2$s.</string>
+    <string name="updateForkBuilding">Đang dựng %2$s từ %1$s.</string>
+    <string name="updateForkNotInstalled">%1$s chưa được cài đặt nên không có gì thay đổi.</string>
+    <string name="updateForkReady">Bản dựng của %1$s đã sẵn sàng. Bản này được cài khi không còn gì đang chạy.</string>
+    <string name="updateForkRolledBack">%1$s không khởi động được nên đã quay lại phiên bản trước.</string>
     <string name="updateInstallerNoStart">Trình cài đặt không thể khởi chạy, nên chưa có gì được cài đặt.</string>
     <string name="updateLinuxInstallerNeeds">Trình cài đặt của hệ thống đã dừng nên không có gì thay đổi. Nó không cài được những gì phiên bản này cần: %1$s.</string>
     <string name="updateNotFollowed">Ứng dụng này không còn theo phiên bản đó nữa, nên không có gì được cài đặt.</string>

@@ -41,21 +41,21 @@ export function UpdateIndicator() {
   // The panel grows from the button and fades out as it closes.
   const drawn = usePopoverPresence(open, panelRef, buttonRef);
 
+  // A copy following a branch learns of a newer commit within minutes, a release within the hour.
+  const every = status?.source ? 60 * 1000 : 60 * 60 * 1000;
+
   useEffect(() => {
     void refreshUpdateStatus();
-    const interval = setInterval(
-      () => {
-        void refreshUpdateStatus();
-      },
-      60 * 60 * 1000,
-    );
+    const interval = setInterval(() => {
+      void refreshUpdateStatus();
+    }, every);
     // A paired phone or Mac started this computer's update: the notice opens and follows it.
     const unsubscribe = window.infinitary.update.onAsked(() => followAskedUpdate());
     return () => {
       clearInterval(interval);
       unsubscribe();
     };
-  }, []);
+  }, [every]);
 
   useEffect(() => {
     if (open && drawn) {

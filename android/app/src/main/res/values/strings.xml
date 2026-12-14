@@ -8038,6 +8038,11 @@
     <string name="updateDownloadRefused">The download did not start (the server answered %1$s). Try again later.</string>
     <string name="updateDownloadStopped">The download stopped before it finished. Try again.</string>
     <string name="updateDownloadUnreachable">Infinitary could not reach the download. Check your connection and try again.</string>
+    <string name="updateForkBuildFailed">%1$s did not build. Press Check for updates to try again. The build log is %2$s.</string>
+    <string name="updateForkBuilding">Building %2$s from %1$s.</string>
+    <string name="updateForkNotInstalled">%1$s was not installed, so nothing changed.</string>
+    <string name="updateForkReady">A build of %1$s is ready. It installs when nothing is working.</string>
+    <string name="updateForkRolledBack">%1$s did not start, so the previous version is back.</string>
     <string name="updateInstallerNoStart">The installer could not start, so nothing was installed.</string>
     <string name="updateLinuxInstallerNeeds">The system\'s installer stopped, so nothing changed. It could not install what this version needs: %1$s.</string>
     <string name="updateNotFollowed">This app no longer follows that version, so nothing was installed.</string>

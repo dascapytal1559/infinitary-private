@@ -7294,6 +7294,11 @@ public enum PhoneMessages {
     public static func `updateDownloadRefused`(`status`: String) -> String { PhoneWords.format("updateDownloadRefused", [`status`]) }
     public static func `updateDownloadStopped`() -> String { PhoneWords.format("updateDownloadStopped", []) }
     public static func `updateDownloadUnreachable`() -> String { PhoneWords.format("updateDownloadUnreachable", []) }
+    public static func `updateForkBuildFailed`(`commit`: String, `log`: String) -> String { PhoneWords.format("updateForkBuildFailed", [`commit`, `log`]) }
+    public static func `updateForkBuilding`(`branch`: String, `commit`: String) -> String { PhoneWords.format("updateForkBuilding", [`branch`, `commit`]) }
+    public static func `updateForkNotInstalled`(`commit`: String) -> String { PhoneWords.format("updateForkNotInstalled", [`commit`]) }
+    public static func `updateForkReady`(`commit`: String) -> String { PhoneWords.format("updateForkReady", [`commit`]) }
+    public static func `updateForkRolledBack`(`commit`: String) -> String { PhoneWords.format("updateForkRolledBack", [`commit`]) }
     public static func `updateInstallerNoStart`() -> String { PhoneWords.format("updateInstallerNoStart", []) }
     public static func `updateLinuxInstallerNeeds`(`needs`: String) -> String { PhoneWords.format("updateLinuxInstallerNeeds", [`needs`]) }
     public static func `updateNotFollowed`() -> String { PhoneWords.format("updateNotFollowed", []) }
@@ -14765,6 +14770,11 @@ extension PhoneWords {
         "updateDownloadRefused": ["status"],
         "updateDownloadStopped": [],
         "updateDownloadUnreachable": [],
+        "updateForkBuildFailed": ["commit", "log"],
+        "updateForkBuilding": ["branch", "commit"],
+        "updateForkNotInstalled": ["commit"],
+        "updateForkReady": ["commit"],
+        "updateForkRolledBack": ["commit"],
         "updateInstallerNoStart": [],
         "updateLinuxInstallerNeeds": ["needs"],
         "updateNotFollowed": [],

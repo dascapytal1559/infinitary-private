@@ -7288,6 +7288,11 @@ updateDownloadNoWrite	folder
 updateDownloadRefused	status	
 updateDownloadStopped		
 updateDownloadUnreachable		
+updateForkBuildFailed	commit,log	
+updateForkBuilding	branch,commit	
+updateForkNotInstalled	commit	
+updateForkReady	commit	
+updateForkRolledBack	commit	
 updateInstallerNoStart		
 updateLinuxInstallerNeeds	needs	
 updateNotFollowed		

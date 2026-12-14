@@ -360,6 +360,11 @@ export class CrewUpdates {
       .map((task) => task.title);
   }
 
+  /** Whether any crewmate, on any computer, is starting or running a turn. */
+  anyBusy(): boolean {
+    return [...this.host.runtimes()].some((task) => task.turn.busy);
+  }
+
   /** A turn began while its computer is being updated: it stops too. */
   turnBegan(task: TaskRuntime): void {
     const update = this.updating.get(this.host.machineOf(task.id));

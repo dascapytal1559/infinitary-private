@@ -8536,6 +8536,11 @@
     <string name="updateDownloadRefused">Загрузка не началась (сервер ответил кодом %1$s). Попробуйте позже.</string>
     <string name="updateDownloadStopped">Загрузка остановилась, не завершившись. Попробуйте снова.</string>
     <string name="updateDownloadUnreachable">Infinitary не удалось получить доступ к загрузке. Проверьте подключение и попробуйте снова.</string>
+    <string name="updateForkBuildFailed">%1$s не собрался. Нажмите «Проверить обновления», чтобы попробовать ещё раз. Журнал сборки: %2$s.</string>
+    <string name="updateForkBuilding">Идёт сборка %2$s из %1$s.</string>
+    <string name="updateForkNotInstalled">%1$s не установлен, поэтому ничего не изменилось.</string>
+    <string name="updateForkReady">Сборка %1$s готова. Она установится, когда ничего не будет работать.</string>
+    <string name="updateForkRolledBack">%1$s не запустился, поэтому вернулась предыдущая версия.</string>
     <string name="updateInstallerNoStart">Не удалось запустить установщик, поэтому ничего не установлено.</string>
     <string name="updateLinuxInstallerNeeds">Системный установщик остановился, поэтому ничего не изменилось. Ему не удалось установить то, что нужно этой версии: %1$s.</string>
     <string name="updateNotFollowed">Это приложение больше не следует за этой версией, поэтому ничего не установлено.</string>

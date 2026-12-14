@@ -21,6 +21,7 @@ import { thisDeviceSystem } from "../platform";
 import { ACTIVE_MARK_HEADER, type ActiveMarks, createActiveMarks } from "./activeMark";
 import { type ChannelPolicy, lockedChannel } from "./channelLock";
 import { DEV_STARTER_SETTING, readStarterSession } from "./devStarter";
+import { createForkUpdateChecker, readForkBuild } from "./forkUpdates";
 import {
   createLinuxInstaller,
   INSTALLS_IN_APP,
@@ -106,6 +107,8 @@ export type UpdateChecker = {
   setChannel?: (channel: UpdateChannel) => Promise<UpdateStatus>;
   /** Opens the offered version's release page (or the channel's release list). */
   openReleasePage: () => Promise<void>;
+  /** Ends what this checker does on its own, where it does anything (./forkUpdates.ts). */
+  dispose?: () => void;
   /**
    * Installs the offered version where the app installs its own updates,
    * then starts it; answers only when it could not.
@@ -889,6 +892,13 @@ export type InstalledUpdateCheckerOptions = {
    * channel"); absent, nothing locks it.
    */
   policy?: ChannelPolicy;
+  /**
+   * The program that runs the crew, on a build of the fork (./forkUpdates.ts):
+   * whether nothing is working now, so the app may restart by itself.
+   */
+  quiet?: () => boolean;
+  /** Says a build of the fork is ready, on this computer. */
+  notify?: (words: string) => void;
 };
 
 /**
@@ -937,6 +947,21 @@ export function createInstalledUpdateChecker(
   const policyChannel = () => lockedChannel(policy?.current() ?? null)?.channel;
   // A copy run by `pnpm dev`'s starter updates from source (./sourceUpdates.ts,
   // docs/alpha.md "Updates from source"); a test may still ask for the made-up offer.
+  // A build of the fork (FORK.md) updates from the main it was built from. A
+  // run that is not the packaged app may stand one in.
+  const forkResources =
+    (!app.packaged && settingFrom(env, "UPDATE_FORK_RESOURCES")?.trim()) || app.resourcesDir;
+  const fork = forkResources ? readForkBuild(forkResources) : null;
+  if (fork)
+    return createForkUpdateChecker({
+      build: fork,
+      currentVersion,
+      dataDir: app.userDataDir,
+      channel: () => policyChannel() ?? resolveUpdateChannel(app.userDataDir, currentVersion),
+      saving: createUpdateSaving(options.work),
+      ...(options.quiet ? { quiet: options.quiet } : {}),
+      ...(options.notify ? { notify: options.notify } : {}),
+    });
   const starterDir = app.packaged ? undefined : settingFrom(env, DEV_STARTER_SETTING)?.trim();
   const starter = starterDir ? readStarterSession(starterDir) : null;
   if (starterDir && starter && settingFrom(env, "SIMULATE_UPDATE") !== "1")
