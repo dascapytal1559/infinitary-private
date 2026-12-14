@@ -50,12 +50,19 @@ import {
   placeCrewSummary,
   type SummaryRoom,
 } from "./hover";
+import {
+  type DrawnLabel,
+  GLYPH_TARGET_CLASS,
+  LabelLines,
+  labelFoot,
+  useLabelStack,
+  writeLabelButton,
+} from "./labelButtons";
 import { markOf, programMarks, stageMarks } from "./marks";
 import { crewMeteors } from "./meteors";
 import {
   CREW_MODEL_LABEL,
   type CrewLabel,
-  crewLabelOrder,
   crewLabelText,
   crewModelLabelPlacement,
   crewModelLabelsVisible,
@@ -177,8 +184,6 @@ const NO_FOCUS: FocusLightInput = { project: null, projectOf: () => undefined };
 
 /** Clear air between a summary and the edge of where it may sit, px. */
 const SUMMARY_MARGIN_PX = 8;
-/** The class a crewmate's name button takes while it stands in for its glyph. */
-const GLYPH_TARGET_CLASS = "fm-computer-crew-target";
 const targetId = (target: Element | null) =>
   target?.getAttribute("data-crew-model-name") ?? target?.getAttribute("data-crew-mark") ?? null;
 
@@ -452,13 +457,6 @@ export function CrewOrbit({
   const farRef = useRef<HTMLCanvasElement>(null);
   const nearRef = useRef<HTMLCanvasElement>(null);
   const nameRefs = useRef(new Map<string, HTMLButtonElement>());
-  // The labels as the loop last drew them, and each one's size as last laid
-  // out: the words are measured when they change, never per frame.
-  const drawnLabels = useRef<
-    Array<{ id: string; ring: number; angle: number; x: number; y: number }>
-  >([]);
-  const labelSizes = useRef(new WeakMap<Element, { width: number; height: number }>());
-  const labelSizer = useRef<ResizeObserver | null>(null);
   // A program's root and its finished or unstarted parts, each a button of
   // its own for the keyboard, placed on its painted mark (./marks.ts).
   const markRefs = useRef(new Map<string, HTMLDivElement>());
@@ -487,45 +485,7 @@ export function CrewOrbit({
   const inspecting = interactive ? (focused ?? hovered) : null;
   const inspectingRef = useRef(inspecting);
   inspectingRef.current = inspecting;
-  const stackLabels = useCallback(() => {
-    const boxes = drawnLabels.current.flatMap(({ x, y, ...label }) => {
-      const element = nameRefs.current.get(label.id);
-      const size = element && labelSizes.current.get(element);
-      if (!size?.width) return [];
-      return {
-        ...label,
-        left: x - size.width / 2,
-        right: x + size.width / 2,
-        top: y - size.height,
-        bottom: y,
-      };
-    });
-    crewLabelOrder(boxes, inspectingRef.current).forEach((id, i) => {
-      const anchor = nameRefs.current.get(id)?.parentElement;
-      if (anchor) writeStyle(anchor, "z-index", String(i + 1));
-    });
-  }, []);
-  useLayoutEffect(() => {
-    labelSizer.current ??= new ResizeObserver((entries) => {
-      for (const { target, borderBoxSize } of entries) {
-        const box = borderBoxSize[0];
-        if (box) labelSizes.current.set(target, { width: box.inlineSize, height: box.blockSize });
-      }
-      // The reduced-motion still has no next frame to take a new size up.
-      stackLabels();
-    });
-    // Observing a button again is a no-op, so only a new one is measured.
-    for (const element of nameRefs.current.values()) labelSizer.current.observe(element);
-  });
-  useLayoutEffect(
-    () => () => {
-      labelSizer.current?.disconnect();
-      labelSizer.current = null;
-    },
-    [],
-  );
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the label being read changes the order with no frame to draw.
-  useLayoutEffect(stackLabels, [inspecting, stackLabels]);
+  const stackLabels = useLabelStack(nameRefs, inspecting);
   // The crewmate inspected is the task lit everywhere (INF-237); its rest ends it.
   useEffect(() => {
     if (inspecting) litTask.set(inspecting, "stage");
@@ -1308,7 +1268,7 @@ export function CrewOrbit({
       placeLit();
       const present = new Set<string>();
       const rings = computers?.clusters().map((cluster) => cluster.id) ?? [];
-      const stacked: typeof drawnLabels.current = [];
+      const stacked: DrawnLabel[] = [];
       for (const cm of frame.crew) {
         const element = nameRefs.current.get(cm.id);
         if (!element) continue;
@@ -1322,37 +1282,16 @@ export function CrewOrbit({
         const glyphTarget = Boolean(
           computers && (!namedClusters.has(cm.computerId ?? HOME_COMPUTER) || !labels?.[cm.id]),
         );
-        const width = glyphTarget ? `${Math.max(24, cm.size)}px` : "";
-        if (element.style.width !== width) element.style.width = width;
-        const maxWidth = glyphTarget ? "" : `${placement.width}px`;
-        if (element.style.maxWidth !== maxWidth) element.style.maxWidth = maxWidth;
-        const height = glyphTarget ? `${Math.max(24, cm.size)}px` : "";
-        if (element.style.height !== height) element.style.height = height;
-        if (element.classList.contains(GLYPH_TARGET_CLASS) !== glyphTarget)
-          element.classList.toggle(GLYPH_TARGET_CLASS, glyphTarget);
-        if (cm.computerId && element.dataset.crewComputer !== cm.computerId)
-          element.dataset.crewComputer = cm.computerId;
-        else if (!cm.computerId && element.dataset.crewComputer)
-          delete element.dataset.crewComputer;
-        const hidden = cm.unfold <= 0.01;
-        if (element.hidden !== hidden) element.hidden = hidden;
-        // The anchor fades only while its crewmate unfolds; the depth is on the words.
-        if (element.parentElement) {
-          writeStyle(element.parentElement, "opacity", String(cm.unfold));
-          // Two places, or every frame would restyle every label.
-          writeStyle(element.parentElement, "--crew-label-depth", cm.alpha.toFixed(2));
-        }
+        const hidden = writeLabelButton(element, cm, placement.width, glyphTarget);
         if (!hidden && !glyphTarget)
           stacked.push({
             id: cm.id,
             ring: rings.indexOf(cm.computerId ?? HOME_COMPUTER),
             angle: cm.angle ?? 0,
-            x: placement.x * scale,
-            y: placement.y * scale - CREW_MODEL_LABEL.gapPx,
+            ...labelFoot(placement, scale),
           });
       }
-      drawnLabels.current = stacked;
-      stackLabels();
+      stackLabels(stacked);
       for (const [id, element] of nameRefs.current) if (!present.has(id)) element.hidden = true;
       const others = programMarks(frame).filter((mark) => mark.phase !== "leaving");
       const markKey = others.map((mark) => mark.id).join(" ");
@@ -1682,18 +1621,7 @@ export function CrewOrbit({
                   {computers && (!namedClusters.has(computers.groupOf(id)) || !label) ? (
                     <span className="fm-computer-crew-accessible">{name}</span>
                   ) : (
-                    <>
-                      {label?.title && (
-                        <span className="fm-crew-label-title">
-                          <span className="fm-crew-label-words">{label.title}</span>
-                        </span>
-                      )}
-                      {label?.model && (
-                        <span className="fm-crew-label-model">
-                          <span className="fm-crew-label-words">{label.model}</span>
-                        </span>
-                      )}
-                    </>
+                    <LabelLines label={label} />
                   )}
                 </button>
               </div>
