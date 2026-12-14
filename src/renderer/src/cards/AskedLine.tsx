@@ -50,8 +50,8 @@ export function AskedLine({
   return (
     <div
       data-card-asked={asked.kind ?? "asked"}
-      // The bubble takes a row of its own; a name moves under the label only
-      // when less than WORDS_BESIDE is left beside it (#627).
+      // Short words share the label's row (#627); a name moves under it only
+      // when less than WORDS_BESIDE is left beside it.
       style={{
         display: "flex",
         flexWrap: "wrap",
@@ -112,8 +112,9 @@ export function AskedLine({
         </span>
       )}
       {askedInBubble(asked) ? (
-        // The bubble hugs its words, at most as wide as the text under it.
-        <span style={{ display: "flex", flexBasis: "100%", minWidth: 0 }}>
+        // Sized by its words: one that does not fit beside the label on one line
+        // takes a row of its own, where it can reach both edges of the text.
+        <span style={{ display: "flex", flex: "0 1 auto", minWidth: 0 }}>
           <QuestionBubble text={text} open={open} onOpenChange={setOpen} />
         </span>
       ) : text.trim() ? (

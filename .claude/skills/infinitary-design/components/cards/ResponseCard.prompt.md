@@ -49,7 +49,7 @@ It reads "You asked · 9:10 AM" in the meta line's voice (`--font-mono` `--text-
 The words sit in the soft grey bubble used above the input: `--fg-1` at 8%, padding 3 px vertically and 10 px horizontally, corners 4/11/11/11 px clockwise from the top left.
 The line stands in the body's text column, so the label starts where the text starts and a long bubble ends where its lines end; it stays in the card's head above the body's scroll.
 A maximized card centres it with the text, and a maximized preview gives it the preview's 1,040 px column.
-The bubble sits on its own row, `--space-1` under the label.
+On desktop the label and the bubble share one row, the bubble `--space-2` after the label on its baseline, when its words fit there on one line (#627); longer words take a row of their own, `--space-1` under the label.
 The bubble fits its words up to the room it has; a message that was only pictures reads "A picture".
 The iPhone and iPad use the same label, unquoted regular-weight words and bubble treatment, with the bubble on its own line under the label: their cards scroll as one page.
 The time has no leading zero (1:03 PM, not 01:03 PM), on this line and the revised line.

@@ -70,18 +70,21 @@ async function textEdges(title: string) {
   return { left: frame.left + at.left, right: frame.left + at.right };
 }
 
-/** The You asked line starts where the text starts, and its long bubble ends where the text ends. */
+/**
+ * The You asked line starts where the text starts, and its long bubble takes a
+ * row of its own from the text's start to its end.
+ */
 async function expectAskedOnTheText(title: string): Promise<void> {
   await expect
     .poll(async () => {
       const text = await textEdges(title);
       const label = inShown("[data-card-asked-label]").getBoundingClientRect();
       const bubble = inShown("[data-question-bubble]").getBoundingClientRect();
-      return [label.left - text.left, bubble.right - text.right].map((apart) =>
-        Math.abs(Math.round(apart)),
+      return [label.left - text.left, bubble.left - text.left, bubble.right - text.right].map(
+        (apart) => Math.abs(Math.round(apart)),
       );
     })
-    .toEqual([0, 0]);
+    .toEqual([0, 0, 0]);
 }
 
 const cardWidth = () =>
