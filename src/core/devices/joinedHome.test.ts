@@ -112,6 +112,24 @@ it("keeps a window's color theme beside its look, where an older version still r
   expect(joined.look()?.appearance).not.toHaveProperty("colorTheme");
 });
 
+// INF-39's approved plan: a view follows the computer it runs on, so its own look keeps the
+// light and dark picks, in a file an older version's strict read never meets.
+it("keeps a window's light and dark picks beside its look", () => {
+  const dir = scratchDir("joined-theme-follow-");
+  const joined = new JoinedHome(dir);
+  const themeFollow = { light: "one-light", dark: "dracula" };
+  joined.setLook({
+    appearance: { ...DEFAULT_APPEARANCE, theme: "dark", themeFollow },
+    layout: DEFAULT_LAYOUT,
+  });
+  expect(joined.look()?.appearance.themeFollow).toEqual(themeFollow);
+  const saved = JSON.parse(readFileSync(join(dir, "appearance.json"), "utf8"));
+  expect(saved.appearance).not.toHaveProperty("themeFollow");
+
+  joined.setLook({ appearance: { ...DEFAULT_APPEARANCE, theme: "dark" }, layout: DEFAULT_LAYOUT });
+  expect(joined.look()?.appearance).not.toHaveProperty("themeFollow");
+});
+
 // INF-12223: a window that controls another computer keeps each panel's
 // projects in a file of its own beside its look, so an older version's strict
 // read of appearance.json still parses, and a layout sent without them, as an

@@ -37,6 +37,7 @@ import {
 } from "electron";
 import { copyInWindow, showBrowserMenu } from "../browserMenu";
 import type { CardOverlayHost } from "../cardOverlayWindow";
+import type { SystemMode } from "../followSystemMode";
 import type { FileViews } from "../frames/fileViews";
 import type { FrameMountRegistry } from "../frames/frameMounts";
 import {
@@ -97,6 +98,8 @@ export type IpcOptions = {
   keyReminders: KeyReminderStore;
   /** The card overlay's switch, key and panel (docs/card-overlay.md). */
   cardOverlay: CardOverlayHost;
+  /** This computer's own Light or Dark. */
+  computerMode: SystemMode;
   host: HostCapabilities;
   frameMounts: FrameMountRegistry;
   /** The file viewer's open views (`../frames/fileViews`). */
@@ -116,6 +119,7 @@ export function registerIpc(options: IpcOptions): void {
     shell,
     keyReminders,
     cardOverlay,
+    computerMode,
     host,
     frameMounts,
     fileViews,
@@ -393,6 +397,8 @@ export function registerIpc(options: IpcOptions): void {
     const win = BrowserWindow.fromWebContents(event.sender);
     return win ? windowState(win) : { maximized: false };
   });
+  // This computer's own Light or Dark (../systemMode.ts).
+  handleInvoke("inf:window:system-mode", rendererSource, () => ({ mode: computerMode.current() }));
   // Whether someone is at this computer, for the ambient music (../presence.ts).
   handleInvoke("inf:window:presence", rendererSource, () => presenceWatch().presence());
   // How long this computer went untouched, for a card's seen report (../presence.ts).

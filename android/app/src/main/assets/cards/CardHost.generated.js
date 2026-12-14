@@ -114435,6 +114435,192 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Crew work titles shown`;
   }
+  function settingsAppearanceFollowComputer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اتباع هذا الكمبيوتر`;
+      case "de":
+        return `Diesem Computer folgen`;
+      case "es":
+        return `Seguir a este ordenador`;
+      case "fr":
+        return `Suivre cet ordinateur`;
+      case "ja":
+        return `このコンピュータに合わせる`;
+      case "ko":
+        return `이 컴퓨터에 맞추기`;
+      case "pt-BR":
+        return `Seguir este computador`;
+      case "ru":
+        return `Следовать за этим компьютером`;
+      case "vi":
+        return `Theo máy tính này`;
+      case "zh-Hans":
+        return `跟随此电脑`;
+      case "zh-Hant":
+        return `跟隨這台電腦`;
+      case "en-XA":
+        return `[Ƒöļļöŵ ţĥîš çöɱþûţéŕ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Follow this computer‬`;
+    }
+    return `Follow this computer`;
+  }
+  function settingsAppearanceFollowDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ارتداء سمتك الفاتحة حين يكون النظام في الوضع الفاتح، وسمتك الداكنة حين يكون في الوضع الداكن.`;
+      case "de":
+        return `Dein helles Design tragen, solange das System hell ist, und dein dunkles, solange es dunkel ist.`;
+      case "es":
+        return `Usar tu tema claro mientras el sistema está en modo claro y tu tema oscuro mientras está en modo oscuro.`;
+      case "fr":
+        return `Porter votre thème clair quand le système est en mode clair et votre thème sombre quand il est en mode sombre.`;
+      case "ja":
+        return `システムがライトのときはライトのテーマを、ダークのときはダークのテーマを使います。`;
+      case "ko":
+        return `시스템이 라이트일 때는 라이트 테마를, 다크일 때는 다크 테마를 사용합니다.`;
+      case "pt-BR":
+        return `Usar seu tema claro enquanto o sistema está no modo claro e seu tema escuro enquanto está no modo escuro.`;
+      case "ru":
+        return `Использовать светлую тему, пока в системе светлый режим, и тёмную, пока тёмный.`;
+      case "vi":
+        return `Dùng giao diện sáng khi hệ thống ở chế độ sáng và giao diện tối khi hệ thống ở chế độ tối.`;
+      case "zh-Hans":
+        return `系统处于浅色时使用你的浅色主题，处于深色时使用你的深色主题。`;
+      case "zh-Hant":
+        return `系統為淺色時使用你的淺色主題，為深色時使用你的深色主題。`;
+      case "en-XA":
+        return `[Ŵéáŕ ýöûŕ ļîĝĥţ ţĥéɱé ŵĥîļé ţĥé šýšţéɱ îš îñ Ļîĝĥţ áñð ýöûŕ ðáŕķ ţĥéɱé ŵĥîļé îţ îš îñ Ðáŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Wear your light theme while the system is in Light and your dark theme while it is in Dark.‬`;
+    }
+    return `Wear your light theme while the system is in Light and your dark theme while it is in Dark.`;
+  }
+  function settingsAppearanceFollowMac() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اتباع هذا الـ Mac`;
+      case "de":
+        return `Diesem Mac folgen`;
+      case "es":
+        return `Seguir a este Mac`;
+      case "fr":
+        return `Suivre ce Mac`;
+      case "ja":
+        return `この Mac に合わせる`;
+      case "ko":
+        return `이 Mac에 맞추기`;
+      case "pt-BR":
+        return `Seguir este Mac`;
+      case "ru":
+        return `Следовать за этим Mac`;
+      case "vi":
+        return `Theo máy Mac này`;
+      case "zh-Hans":
+        return `跟随此 Mac`;
+      case "zh-Hant":
+        return `跟隨這台 Mac`;
+      case "en-XA":
+        return `[Ƒöļļöŵ ţĥîš Ṁáç ~~~~~]`;
+      case "ar-XB":
+        return `‮Follow this Mac‬`;
+    }
+    return `Follow this Mac`;
+  }
+  function settingsAppearanceFollowNowDark() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هو الآن في الوضع الداكن.`;
+      case "de":
+        return `Gerade ist es dunkel.`;
+      case "es":
+        return `Ahora está en modo oscuro.`;
+      case "fr":
+        return `Il est en mode sombre pour l’instant.`;
+      case "ja":
+        return `現在はダークです。`;
+      case "ko":
+        return `지금은 다크입니다.`;
+      case "pt-BR":
+        return `Agora está no modo escuro.`;
+      case "ru":
+        return `Сейчас тёмный режим.`;
+      case "vi":
+        return `Hiện đang ở chế độ tối.`;
+      case "zh-Hans":
+        return `当前为深色。`;
+      case "zh-Hant":
+        return `目前為深色。`;
+      case "en-XA":
+        return `[Îţ îš îñ Ðáŕķ ñöŵ. ~~~~~~]`;
+      case "ar-XB":
+        return `‮It is in Dark now.‬`;
+    }
+    return `It is in Dark now.`;
+  }
+  function settingsAppearanceFollowNowLight() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هو الآن في الوضع الفاتح.`;
+      case "de":
+        return `Gerade ist es hell.`;
+      case "es":
+        return `Ahora está en modo claro.`;
+      case "fr":
+        return `Il est en mode clair pour l’instant.`;
+      case "ja":
+        return `現在はライトです。`;
+      case "ko":
+        return `지금은 라이트입니다.`;
+      case "pt-BR":
+        return `Agora está no modo claro.`;
+      case "ru":
+        return `Сейчас светлый режим.`;
+      case "vi":
+        return `Hiện đang ở chế độ sáng.`;
+      case "zh-Hans":
+        return `当前为浅色。`;
+      case "zh-Hant":
+        return `目前為淺色。`;
+      case "en-XA":
+        return `[Îţ îš îñ Ļîĝĥţ ñöŵ. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮It is in Light now.‬`;
+    }
+    return `It is in Light now.`;
+  }
+  function settingsAppearanceFollowPc() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اتباع هذا الـ PC`;
+      case "de":
+        return `Diesem PC folgen`;
+      case "es":
+        return `Seguir a este PC`;
+      case "fr":
+        return `Suivre ce PC`;
+      case "ja":
+        return `この PC に合わせる`;
+      case "ko":
+        return `이 PC에 맞추기`;
+      case "pt-BR":
+        return `Seguir este PC`;
+      case "ru":
+        return `Следовать за этим ПК`;
+      case "vi":
+        return `Theo PC này`;
+      case "zh-Hans":
+        return `跟随此 PC`;
+      case "zh-Hant":
+        return `跟隨這台 PC`;
+      case "en-XA":
+        return `[Ƒöļļöŵ ţĥîš ÞÇ ~~~~~]`;
+      case "ar-XB":
+        return `‮Follow this PC‬`;
+    }
+    return `Follow this PC`;
+  }
   function settingsAppearanceHeading() {
     switch (currentLanguage()) {
       case "ar":
@@ -114781,6 +114967,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Theme`;
   }
+  function settingsAppearanceThemeBothPicks(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${name}، اختيار الوضعين الفاتح والداكن`;
+      case "de":
+        return `${name}, die helle und dunkle Auswahl`;
+      case "es":
+        return `${name}, la elección clara y oscura`;
+      case "fr":
+        return `${name}, le choix clair et sombre`;
+      case "ja":
+        return `${name}、ライトとダークの両方に選択中`;
+      case "ko":
+        return `${name}, 라이트 및 다크 선택`;
+      case "pt-BR":
+        return `${name}, a escolha clara e escura`;
+      case "ru":
+        return `${name}, выбор для светлого и тёмного режимов`;
+      case "vi":
+        return `${name}, lựa chọn sáng và tối`;
+      case "zh-Hans":
+        return `${name}，浅色和深色所选`;
+      case "zh-Hant":
+        return `${name}，淺色和深色所選`;
+      case "en-XA":
+        return `[${name}, ţĥé ļîĝĥţ áñð ðáŕķ þîçķ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮, the light and dark pick‬`;
+    }
+    return `${name}, the light and dark pick`;
+  }
   function settingsAppearanceThemeDark() {
     switch (currentLanguage()) {
       case "ar":
@@ -114811,6 +115029,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Dark‬`;
     }
     return `Dark`;
+  }
+  function settingsAppearanceThemeDarkGroup() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `السمات الداكنة`;
+      case "de":
+        return `Dunkle Designs`;
+      case "es":
+        return `Temas oscuros`;
+      case "fr":
+        return `Thèmes sombres`;
+      case "ja":
+        return `ダークのテーマ一覧`;
+      case "ko":
+        return `다크 테마 목록`;
+      case "pt-BR":
+        return `Temas escuros`;
+      case "ru":
+        return `Тёмные темы`;
+      case "vi":
+        return `Giao diện tối`;
+      case "zh-Hans":
+        return `深色主题列表`;
+      case "zh-Hant":
+        return `深色主題清單`;
+      case "en-XA":
+        return `[Ðáŕķ ţĥéɱéš ~~~~]`;
+      case "ar-XB":
+        return `‮Dark themes‬`;
+    }
+    return `Dark themes`;
+  }
+  function settingsAppearanceThemeDarkPick() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `السمة الداكنة`;
+      case "de":
+        return `Dunkles Design`;
+      case "es":
+        return `Tema oscuro`;
+      case "fr":
+        return `Thème sombre`;
+      case "ja":
+        return `ダークのテーマ`;
+      case "ko":
+        return `다크 테마`;
+      case "pt-BR":
+        return `Tema escuro`;
+      case "ru":
+        return `Тёмная тема`;
+      case "vi":
+        return `Giao diện tối`;
+      case "zh-Hans":
+        return `深色主题`;
+      case "zh-Hant":
+        return `深色主題`;
+      case "en-XA":
+        return `[Ðáŕķ ţĥéɱé ~~~~]`;
+      case "ar-XB":
+        return `‮Dark theme‬`;
+    }
+    return `Dark theme`;
   }
   function settingsAppearanceThemeDescription() {
     switch (currentLanguage()) {
@@ -114843,6 +115123,101 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Dark, Light, or a theme its maker named. Every color in the window follows.`;
   }
+  function settingsAppearanceThemeFollowDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختر سمة فاتحة وسمة داكنة، أو السمة نفسها للوضعين.`;
+      case "de":
+        return `Wähle ein helles und ein dunkles Design, oder für beide dasselbe.`;
+      case "es":
+        return `Elige un tema claro y un tema oscuro, o el mismo para ambos.`;
+      case "fr":
+        return `Choisissez un thème clair et un thème sombre, ou le même pour les deux.`;
+      case "ja":
+        return `ライトのテーマとダークのテーマを選びます。両方同じでもかまいません。`;
+      case "ko":
+        return `라이트 테마와 다크 테마를 고르세요. 둘 다 같아도 됩니다.`;
+      case "pt-BR":
+        return `Escolha um tema claro e um escuro, ou o mesmo para os dois.`;
+      case "ru":
+        return `Выберите светлую и тёмную темы или одну и ту же для обоих режимов.`;
+      case "vi":
+        return `Chọn một giao diện sáng và một giao diện tối, hoặc cùng một giao diện cho cả hai.`;
+      case "zh-Hans":
+        return `选择一个浅色主题和一个深色主题，两者也可以相同。`;
+      case "zh-Hant":
+        return `選擇一個淺色主題和一個深色主題，兩者也可以相同。`;
+      case "en-XA":
+        return `[Çĥööšé á ļîĝĥţ ţĥéɱé áñð á ðáŕķ ţĥéɱé, öŕ ţĥé šáɱé öñé ƒöŕ ƀöţĥ. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Choose a light theme and a dark theme, or the same one for both.‬`;
+    }
+    return `Choose a light theme and a dark theme, or the same one for both.`;
+  }
+  function settingsAppearanceThemeIsDarkPick(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${name}، اختيار الوضع الداكن`;
+      case "de":
+        return `${name}, die dunkle Auswahl`;
+      case "es":
+        return `${name}, la elección oscura`;
+      case "fr":
+        return `${name}, le choix sombre`;
+      case "ja":
+        return `${name}、ダーク用に選択中`;
+      case "ko":
+        return `${name}, 다크 선택`;
+      case "pt-BR":
+        return `${name}, a escolha escura`;
+      case "ru":
+        return `${name}, выбор для тёмного режима`;
+      case "vi":
+        return `${name}, lựa chọn tối`;
+      case "zh-Hans":
+        return `${name}，深色所选`;
+      case "zh-Hant":
+        return `${name}，深色所選`;
+      case "en-XA":
+        return `[${name}, ţĥé ðáŕķ þîçķ ~~~~~]`;
+      case "ar-XB":
+        return `${name}‮, the dark pick‬`;
+    }
+    return `${name}, the dark pick`;
+  }
+  function settingsAppearanceThemeIsLightPick(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${name}، اختيار الوضع الفاتح`;
+      case "de":
+        return `${name}, die helle Auswahl`;
+      case "es":
+        return `${name}, la elección clara`;
+      case "fr":
+        return `${name}, le choix clair`;
+      case "ja":
+        return `${name}、ライト用に選択中`;
+      case "ko":
+        return `${name}, 라이트 선택`;
+      case "pt-BR":
+        return `${name}, a escolha clara`;
+      case "ru":
+        return `${name}, выбор для светлого режима`;
+      case "vi":
+        return `${name}, lựa chọn sáng`;
+      case "zh-Hans":
+        return `${name}，浅色所选`;
+      case "zh-Hant":
+        return `${name}，淺色所選`;
+      case "en-XA":
+        return `[${name}, ţĥé ļîĝĥţ þîçķ ~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮, the light pick‬`;
+    }
+    return `${name}, the light pick`;
+  }
   function settingsAppearanceThemeLight() {
     switch (currentLanguage()) {
       case "ar":
@@ -114873,6 +115248,99 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Light‬`;
     }
     return `Light`;
+  }
+  function settingsAppearanceThemeLightGroup() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `السمات الفاتحة`;
+      case "de":
+        return `Helle Designs`;
+      case "es":
+        return `Temas claros`;
+      case "fr":
+        return `Thèmes clairs`;
+      case "ja":
+        return `ライトのテーマ一覧`;
+      case "ko":
+        return `라이트 테마 목록`;
+      case "pt-BR":
+        return `Temas claros`;
+      case "ru":
+        return `Светлые темы`;
+      case "vi":
+        return `Giao diện sáng`;
+      case "zh-Hans":
+        return `浅色主题列表`;
+      case "zh-Hant":
+        return `淺色主題清單`;
+      case "en-XA":
+        return `[Ļîĝĥţ ţĥéɱéš ~~~~]`;
+      case "ar-XB":
+        return `‮Light themes‬`;
+    }
+    return `Light themes`;
+  }
+  function settingsAppearanceThemeLightPick() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `السمة الفاتحة`;
+      case "de":
+        return `Helles Design`;
+      case "es":
+        return `Tema claro`;
+      case "fr":
+        return `Thème clair`;
+      case "ja":
+        return `ライトのテーマ`;
+      case "ko":
+        return `라이트 테마`;
+      case "pt-BR":
+        return `Tema claro`;
+      case "ru":
+        return `Светлая тема`;
+      case "vi":
+        return `Giao diện sáng`;
+      case "zh-Hans":
+        return `浅色主题`;
+      case "zh-Hant":
+        return `淺色主題`;
+      case "en-XA":
+        return `[Ļîĝĥţ ţĥéɱé ~~~~]`;
+      case "ar-XB":
+        return `‮Light theme‬`;
+    }
+    return `Light theme`;
+  }
+  function settingsAppearanceThemeNow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الآن`;
+      case "de":
+        return `Jetzt`;
+      case "es":
+        return `Ahora`;
+      case "fr":
+        return `Actuel`;
+      case "ja":
+        return `使用中`;
+      case "ko":
+        return `사용 중`;
+      case "pt-BR":
+        return `Agora`;
+      case "ru":
+        return `Сейчас`;
+      case "vi":
+        return `Hiện tại`;
+      case "zh-Hans":
+        return `当前`;
+      case "zh-Hant":
+        return `目前`;
+      case "en-XA":
+        return `[Ñöŵ ~]`;
+      case "ar-XB":
+        return `‮Now‬`;
+    }
+    return `Now`;
   }
   function settingsAppearanceThemeOwnDescribe() {
     switch (currentLanguage()) {
@@ -114998,6 +115466,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Remove ‬${name}`;
     }
     return `Remove ${name}`;
+  }
+  function settingsAppearanceThemeSlots() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أي اختيار تضبطه المربعات`;
+      case "de":
+        return `Welche Auswahl die Kacheln setzen`;
+      case "es":
+        return `Qué elección cambian las muestras`;
+      case "fr":
+        return `Quel choix les vignettes règlent`;
+      case "ja":
+        return `タイルで設定する方`;
+      case "ko":
+        return `타일로 설정할 항목`;
+      case "pt-BR":
+        return `Qual escolha os blocos definem`;
+      case "ru":
+        return `Какой выбор задают плитки`;
+      case "vi":
+        return `Lựa chọn mà các ô sẽ đặt`;
+      case "zh-Hans":
+        return `下方色块设置的选项`;
+      case "zh-Hant":
+        return `下方色塊設定的選項`;
+      case "en-XA":
+        return `[Ŵĥîçĥ þîçķ ţĥé ţîļéš šéţ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Which pick the tiles set‬`;
+    }
+    return `Which pick the tiles set`;
   }
   function settingsAppearanceThemeYours() {
     switch (currentLanguage()) {
@@ -155383,6 +155882,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮dark, light, mode, colors‬`;
     }
     return `dark, light, mode, colors`;
+  }
+  function settingsPlaceWordsThemeFollow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `النظام, تلقائي, فاتح, داكن, وضع`;
+      case "de":
+        return `System, automatisch, hell, dunkel, Modus`;
+      case "es":
+        return `sistema, automático, claro, oscuro, modo`;
+      case "fr":
+        return `système, automatique, clair, sombre, mode`;
+      case "ja":
+        return `システム, 自動, ライト, ダーク, モード`;
+      case "ko":
+        return `시스템, 자동, 라이트, 다크, 모드`;
+      case "pt-BR":
+        return `sistema, automático, claro, escuro, modo`;
+      case "ru":
+        return `система, авто, светлая, тёмная, режим`;
+      case "vi":
+        return `hệ thống, tự động, sáng, tối, chế độ`;
+      case "zh-Hans":
+        return `系统, 自动, 浅色, 深色, 模式`;
+      case "zh-Hant":
+        return `系統, 自動, 淺色, 深色, 模式`;
+      case "en-XA":
+        return `[šýšţéɱ, áûţö, ļîĝĥţ, ðáŕķ, ɱöðé ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮system, auto, light, dark, mode‬`;
+    }
+    return `system, auto, light, dark, mode`;
   }
   function settingsPlaceWordsUpdateChannel() {
     switch (currentLanguage()) {
@@ -217639,6 +218169,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceCrewLabelsWorkTitle,
     settingsAppearanceCrewWorkTitlesHidden,
     settingsAppearanceCrewWorkTitlesShown,
+    settingsAppearanceFollowComputer,
+    settingsAppearanceFollowDescription,
+    settingsAppearanceFollowMac,
+    settingsAppearanceFollowNowDark,
+    settingsAppearanceFollowNowLight,
+    settingsAppearanceFollowPc,
     settingsAppearanceHeading,
     settingsAppearanceKeepMaximized,
     settingsAppearanceKeepMaximizedDescription,
@@ -217650,13 +218186,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceSizeDescriptionKey,
     settingsAppearanceSizeDescriptionKeys,
     settingsAppearanceTheme,
+    settingsAppearanceThemeBothPicks,
     settingsAppearanceThemeDark,
+    settingsAppearanceThemeDarkGroup,
+    settingsAppearanceThemeDarkPick,
     settingsAppearanceThemeDescription,
+    settingsAppearanceThemeFollowDescription,
+    settingsAppearanceThemeIsDarkPick,
+    settingsAppearanceThemeIsLightPick,
     settingsAppearanceThemeLight,
+    settingsAppearanceThemeLightGroup,
+    settingsAppearanceThemeLightPick,
+    settingsAppearanceThemeNow,
     settingsAppearanceThemeOwnDescribe,
     settingsAppearanceThemeOwnDraft,
     settingsAppearanceThemeOwnRemove,
     settingsAppearanceThemeOwnRemoveNamed,
+    settingsAppearanceThemeSlots,
     settingsAppearanceThemeYours,
     settingsAppearanceThemeYoursNote,
     settingsAppearanceWash,
@@ -218894,6 +219440,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPlaceWordsStartAtLogin,
     settingsPlaceWordsStopCommand,
     settingsPlaceWordsTheme,
+    settingsPlaceWordsThemeFollow,
     settingsPlaceWordsUpdateChannel,
     settingsPolicyAddress,
     settingsPolicyAddressAnswered,
@@ -223818,6 +224365,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceCrewLabelsWorkTitle": [],
     "settingsAppearanceCrewWorkTitlesHidden": [],
     "settingsAppearanceCrewWorkTitlesShown": [],
+    "settingsAppearanceFollowComputer": [],
+    "settingsAppearanceFollowDescription": [],
+    "settingsAppearanceFollowMac": [],
+    "settingsAppearanceFollowNowDark": [],
+    "settingsAppearanceFollowNowLight": [],
+    "settingsAppearanceFollowPc": [],
     "settingsAppearanceHeading": [],
     "settingsAppearanceKeepMaximized": [],
     "settingsAppearanceKeepMaximizedDescription": [],
@@ -223829,13 +224382,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceSizeDescriptionKey": ["key"],
     "settingsAppearanceSizeDescriptionKeys": ["larger", "smaller"],
     "settingsAppearanceTheme": [],
+    "settingsAppearanceThemeBothPicks": ["name"],
     "settingsAppearanceThemeDark": [],
+    "settingsAppearanceThemeDarkGroup": [],
+    "settingsAppearanceThemeDarkPick": [],
     "settingsAppearanceThemeDescription": [],
+    "settingsAppearanceThemeFollowDescription": [],
+    "settingsAppearanceThemeIsDarkPick": ["name"],
+    "settingsAppearanceThemeIsLightPick": ["name"],
     "settingsAppearanceThemeLight": [],
+    "settingsAppearanceThemeLightGroup": [],
+    "settingsAppearanceThemeLightPick": [],
+    "settingsAppearanceThemeNow": [],
     "settingsAppearanceThemeOwnDescribe": [],
     "settingsAppearanceThemeOwnDraft": [],
     "settingsAppearanceThemeOwnRemove": [],
     "settingsAppearanceThemeOwnRemoveNamed": ["name"],
+    "settingsAppearanceThemeSlots": [],
     "settingsAppearanceThemeYours": [],
     "settingsAppearanceThemeYoursNote": [],
     "settingsAppearanceWash": [],
@@ -225073,6 +225636,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPlaceWordsStartAtLogin": [],
     "settingsPlaceWordsStopCommand": [],
     "settingsPlaceWordsTheme": [],
+    "settingsPlaceWordsThemeFollow": [],
     "settingsPlaceWordsUpdateChannel": [],
     "settingsPolicyAddress": [],
     "settingsPolicyAddressAnswered": ["when"],

@@ -1,3 +1,4 @@
+import { followTitle } from "./followTitle";
 import { FONT_SLOTS } from "./fonts";
 import * as m from "./i18n/messages.generated.ts";
 import { INBOX_WORDS } from "./integrations";
@@ -224,6 +225,12 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
     item: "window-wash",
     title: m.settingsAppearanceWash,
     drawnOn: "material",
+  },
+  {
+    section: "appearance",
+    item: "theme-follow",
+    title: followTitle,
+    words: m.settingsPlaceWordsThemeFollow,
   },
   {
     section: "appearance",

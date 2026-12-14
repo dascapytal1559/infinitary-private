@@ -5,6 +5,7 @@ import { colorThemeSchema } from "./colorThemes";
 import { fontChoicesSchema } from "./fonts";
 import { ownColorThemesSchema } from "./ownColorThemes";
 import { type SidePanelPlacement, sidePanelPlacementSchema } from "./plugins/manifest";
+import { themeFollowSchema } from "./themeFollow";
 import { usageUnitSchema } from "./usage";
 import { usageWrappedSavedSchema } from "./wrappedPicture";
 
@@ -148,6 +149,14 @@ export const appearanceSchema = z.strictObject({
    * older build switched drops it.
    */
   colorTheme: colorThemeSchema.optional(),
+  /**
+   * The light and dark picks while the window follows the computer's mode;
+   * missing means off. `theme` and `colorTheme` still hold what is worn, so
+   * whatever reads the look needs nothing new (docs/themes.md, "Following the
+   * computer"). The core keeps it in a row of its own, so an older build
+   * never meets it.
+   */
+  themeFollow: themeFollowSchema.optional(),
   /**
    * The person's own color themes, made by the first mate from their words
    * (src/shared/ownColorThemes.ts); missing means none. `colorTheme` may name

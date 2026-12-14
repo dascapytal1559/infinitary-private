@@ -92,6 +92,7 @@ import {
 import { DEFAULT_SHARING, type Sharing, sharingSchema } from "@shared/sharing";
 import { DEFAULT_SUMMARY_POINT, type SummaryPoint, summaryPointSchema } from "@shared/summaryPoint";
 import { tagCheckReachSchema } from "@shared/tagCheck";
+import { themeFollowSchema } from "@shared/themeFollow";
 import {
   isSearchService,
   type SearchService,
@@ -583,6 +584,7 @@ export class SettingsStore {
     const style = ambientStyleRowSchema.safeParse(this.get("ambient-style"));
     const own = ambientOwnRowSchema.safeParse(this.get("ambient-own-styles"));
     const color = colorThemeRowSchema.safeParse(this.get("color-theme"));
+    const follow = themeFollowSchema.safeParse(this.get("theme-follow"));
     const ownThemes = ownColorThemesRowSchema.safeParse(this.get("own-color-themes"));
     const size = joinSize(appearance.size, this.get("smaller-size"));
     return foldAmbientPause({
@@ -619,6 +621,7 @@ export class SettingsStore {
       ...(color.success && color.data.base === appearance.theme
         ? { colorTheme: color.data.theme }
         : {}),
+      ...(follow.success ? { themeFollow: follow.data } : {}),
     });
   }
 
@@ -647,7 +650,9 @@ export class SettingsStore {
    * window shows, and `setOwnList` alone writes it, so a look carrying an older
    * copy of it changes nothing. The color theme goes to `color-theme` with
    * its base, and a look without one removes the row, as the language does:
-   * picking Dark or Light is a look with no color theme. The
+   * picking Dark or Light is a look with no color theme. The light and dark
+   * picks go to `theme-follow`, and a look without them removes it: the window
+   * no longer follows the computer. The
    * Wrapped view's options go to `usage-wrapped` and the day it last opened
    * to `usage-wrapped-opened`, and a look without them, such as an older
    * view's, keeps the saved ones. A size below 100 goes to `smaller-size`
@@ -667,6 +672,7 @@ export class SettingsStore {
       language: _saved,
       fonts: _savedFonts,
       colorTheme: _savedColorTheme,
+      themeFollow: _savedThemeFollow,
       ...was
     } = this.getAppearance();
     const {
@@ -681,6 +687,7 @@ export class SettingsStore {
       ambientStyle,
       ambientOwnStyles: _ownStyles,
       colorTheme,
+      themeFollow,
       ownColorThemes: _ownThemes,
       crewGrouping,
       cardView,
@@ -731,6 +738,8 @@ export class SettingsStore {
     else this.remove("queued-rows");
     if (colorTheme === undefined) this.remove("color-theme");
     else this.set("color-theme", { theme: colorTheme, base: look.theme });
+    if (themeFollow === undefined) this.remove("theme-follow");
+    else this.set("theme-follow", themeFollow);
     if (language === undefined) this.remove("language");
     else this.set("language", { language });
     if (fonts === undefined || Object.keys(fonts).length === 0) this.remove("fonts");

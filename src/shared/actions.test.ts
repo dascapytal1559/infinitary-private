@@ -329,6 +329,39 @@ describe("action permissions and channel parity", () => {
     expect(refused.error?.issues[0]?.message).toContain("dark, light, rose-pine,");
     expect(refused.error?.issues[0]?.message).toContain("tokyo-night");
   });
+  // The captain's ask (INF-39's approved plan): the first mate turns following on and sets the
+  // light and dark picks; a theme asked for while following goes in the pick of its base.
+  it("turns following on with its picks, puts a theme in its base's pick and turns it off", () => {
+    const action = ACTIONS.theme;
+    const ask = (value: Record<string, unknown>, saved: object) =>
+      action.toRequest(value, saved, (path) => path)[0] as Record<string, unknown>;
+    const saved = { theme: "dark" as const, colorTheme: "dracula", washStrength: 20 };
+
+    const on = ask({ follow: true, light: "one-light" }, saved);
+    expect(on).toEqual({ ...saved, themeFollow: { light: "one-light", dark: "dracula" } });
+    expect(ask({ theme: "night-owl" }, on).themeFollow).toEqual({
+      light: "one-light",
+      dark: "night-owl",
+    });
+    expect(ask({ theme: "rose-pine-dawn" }, on).themeFollow).toEqual({
+      light: "rose-pine-dawn",
+      dark: "dracula",
+    });
+    expect(ask({ follow: false }, on)).toEqual(saved);
+    expect(() => ask({ light: "one-light" }, saved)).toThrow("give follow true");
+    expect(() => ask({ dark: "own-removed" }, on)).toThrow("No theme own-removed");
+
+    expect(action.readValue(on)).toEqual({
+      theme: "dracula",
+      follow: true,
+      light: "one-light",
+      dark: "dracula",
+    });
+    expect(action.done(action.readValue(on))).toBe(
+      "following the computer: One Light in Light, Dracula in Dark",
+    );
+  });
+
   it("composes migrated theme and panel trail wording", () => {
     expect(ACTIONS.theme.done({ theme: "light" })).toBe("switched to the light theme");
     expect(ACTIONS.panel.done({ surface: "Tasks", description: "hidden" })).toBe("Tasks hidden");

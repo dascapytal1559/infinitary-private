@@ -4465,6 +4465,12 @@ settingsAppearanceCrewLabelsModelName
 settingsAppearanceCrewLabelsWorkTitle		
 settingsAppearanceCrewWorkTitlesHidden		
 settingsAppearanceCrewWorkTitlesShown		
+settingsAppearanceFollowComputer		
+settingsAppearanceFollowDescription		
+settingsAppearanceFollowMac		
+settingsAppearanceFollowNowDark		
+settingsAppearanceFollowNowLight		
+settingsAppearanceFollowPc		
 settingsAppearanceHeading		
 settingsAppearanceKeepMaximized		
 settingsAppearanceKeepMaximizedDescription		
@@ -4476,13 +4482,23 @@ settingsAppearanceSizeDescription
 settingsAppearanceSizeDescriptionKey	key	
 settingsAppearanceSizeDescriptionKeys	larger,smaller	
 settingsAppearanceTheme		
+settingsAppearanceThemeBothPicks	name	
 settingsAppearanceThemeDark		
+settingsAppearanceThemeDarkGroup		
+settingsAppearanceThemeDarkPick		
 settingsAppearanceThemeDescription		
+settingsAppearanceThemeFollowDescription		
+settingsAppearanceThemeIsDarkPick	name	
+settingsAppearanceThemeIsLightPick	name	
 settingsAppearanceThemeLight		
+settingsAppearanceThemeLightGroup		
+settingsAppearanceThemeLightPick		
+settingsAppearanceThemeNow		
 settingsAppearanceThemeOwnDescribe		
 settingsAppearanceThemeOwnDraft		
 settingsAppearanceThemeOwnRemove		
 settingsAppearanceThemeOwnRemoveNamed	name	
+settingsAppearanceThemeSlots		
 settingsAppearanceThemeYours		
 settingsAppearanceThemeYoursNote		
 settingsAppearanceWash		
@@ -5720,6 +5736,7 @@ settingsPlaceWordsSound
 settingsPlaceWordsStartAtLogin		
 settingsPlaceWordsStopCommand		
 settingsPlaceWordsTheme		
+settingsPlaceWordsThemeFollow		
 settingsPlaceWordsUpdateChannel		
 settingsPolicyAddress		
 settingsPolicyAddressAnswered	when	

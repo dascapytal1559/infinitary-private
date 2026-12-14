@@ -52,6 +52,7 @@ import {
 } from "@shared/i18n/start";
 import { platformArgument } from "@shared/platform";
 import { FRAME_FOCUS_BLINK_FEATURE } from "@shared/plugins/containment";
+import type { Appearance } from "@shared/preferences";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
 import { remoteAllowed } from "@shared/remoteAccess";
 import { app, BrowserWindow, dialog, Menu, nativeTheme, powerMonitor, session } from "electron";
@@ -69,6 +70,7 @@ import {
 import { type CardOverlayHost, cardOverlayAbsence, startCardOverlay } from "./cardOverlayWindow";
 import { disableChromiumFeatures } from "./chromiumFeatures";
 import { commandStarter, moveLoginToCommand } from "./commandStarter";
+import { followSystemMode } from "./followSystemMode";
 import { windowFileViews } from "./frames/fileViews";
 import { frameFontFiles } from "./frames/fontFiles";
 import { frameLibPins } from "./frames/frameLibFiles";
@@ -130,6 +132,7 @@ import { configurePermissions } from "./security/permissions";
 import { defaultRendererSourceOptions } from "./security/rendererSource";
 import { Shell } from "./shell";
 import { ownStartEntry } from "./startAtBootContext";
+import { systemMode } from "./systemMode";
 import { showTrayIcon } from "./trayIcon";
 import {
   chooseUserDataDir,
@@ -1301,6 +1304,7 @@ export async function startApp(
         },
       });
       const fileViews = windowFileViews(shell, frameLib.pins);
+      const computerMode = systemMode(hostPlatform());
       const reminders = new KeyReminderStore(join(app.getPath("userData"), "key-reminders.json"));
       keyReminders = reminders;
       reminders.subscribe((value) => broadcast("inf:keyboard:reminders", value));
@@ -1336,6 +1340,7 @@ export async function startApp(
         shell,
         keyReminders: reminders,
         cardOverlay,
+        computerMode,
         host,
         frameMounts,
         fileViews,
@@ -1366,10 +1371,25 @@ export async function startApp(
       // The window material follows the window's appearance, so the captain's
       // theme is also the window's: a dark material under dark tokens, light
       // under light. Seeded before the window exists, then kept in step.
-      nativeTheme.themeSource = shell.preferences.get().appearance.theme;
+      // Linux has no window material, and its mode reads only while unpinned (./systemMode.ts).
+      const pin = ({ theme, themeFollow }: Appearance) =>
+        themeFollow && hostPlatform() === "linux" ? "system" : theme;
+      nativeTheme.themeSource = pin(shell.preferences.get().appearance);
       shell.preferences.subscribe((value) => {
-        nativeTheme.themeSource = value.appearance.theme;
+        nativeTheme.themeSource = pin(value.appearance);
       });
+      // Before the window exists, so its first paint already wears the pick for this mode.
+      followSystemMode({
+        preferences: shell.preferences,
+        system: computerMode,
+        // Never through the captain's dispatch: nobody chose this switch, so it is no Activity line.
+        save: (look) =>
+          shell.core()?.services.preferences.setAppearance(look) ??
+          shell.dispatch("inf:settings:appearance:set", [look]),
+      });
+      computerMode.subscribe(() =>
+        broadcast("inf:window:system-mode", { mode: computerMode.current() }),
+      );
       // The core's start and the window's creation, most of it Electron's
       // own native work, are each a long stretch of the main thread on a
       // slow processor. Waiting for a timer turn between them runs every

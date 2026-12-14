@@ -211,7 +211,11 @@ export class ShellPreferencesService {
     const list = this.settings.getOwnList();
     const look = this.settings.getAppearance();
     const kept = withoutGonePicks(look, list);
-    if (kept.ambientStyle !== look.ambientStyle || kept.colorTheme !== look.colorTheme)
+    if (
+      kept.ambientStyle !== look.ambientStyle ||
+      kept.colorTheme !== look.colorTheme ||
+      JSON.stringify(kept.themeFollow) !== JSON.stringify(look.themeFollow)
+    )
       this.settings.setAppearance(kept);
     this.push();
     return list;

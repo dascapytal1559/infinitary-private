@@ -234,4 +234,14 @@ describe("removing one own style or theme", () => {
     };
     expect(withoutGonePicks(shipped, NO_OWN_LIST)).toEqual(shipped);
   });
+
+  // INF-39's approved plan: a removed own theme in a light or dark pick falls back to that
+  // pick's plain base.
+  it("puts a light or dark pick of a removed theme back on its plain base", () => {
+    const look = { theme: "dark" as const, themeFollow: { light: "own-moss", dark: "own-moss" } };
+    expect(withoutGonePicks(look, NO_OWN_LIST).themeFollow).toEqual({
+      light: "light",
+      dark: "dark",
+    });
+  });
 });

@@ -54,6 +54,8 @@ export const SIZES_BELOW_100 = "sizesBelow100";
 export const COLOR_THEME = contractChange("color-theme");
 /** The person's own color themes in the look (`own-color-themes.md`). */
 export const OWN_COLOR_THEMES = contractChange("own-color-themes");
+/** The light and dark picks while the window follows the computer, in the look (`theme-follow.md`). */
+export const THEME_FOLLOW = contractChange("theme-follow");
 export const AMBIENT_OWN_STYLES = contractChange("ambient-own-styles");
 /** Own styles past the 12 an older view reads (`ambient-own-styles-uncapped.md`). */
 export const AMBIENT_OWN_STYLES_UNCAPPED = contractChange("ambient-own-styles-uncapped");

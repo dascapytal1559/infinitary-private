@@ -1,4 +1,5 @@
 import { HERE } from "@shared/deviceNames";
+import { followTitle } from "@shared/followTitle";
 import { currentLanguage } from "@shared/i18n/current";
 import { ownLanguageName, SOURCE_LANGUAGE } from "@shared/i18n/languages";
 import { loadLanguage } from "@shared/i18n/load";
@@ -13,6 +14,7 @@ import { useCommandKeys } from "../app/keyHints";
 import { notePickerChange, takePickerFocus, windowDefaultLanguage } from "../app/language";
 import { useProjectFocus } from "../app/projectFocus";
 import { useShellStore } from "../app/store";
+import { useSystemMode } from "../app/systemMode";
 import { Button, GroupedPills, Switch } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { isView } from "../devices/viewWords";
@@ -195,6 +197,9 @@ export function AppearanceTab() {
   const setSideBySideViews = useShellStore((s) => s.setSideBySideViews);
   const crewGrouping = useShellStore((s) => s.crewGrouping);
   const setCrewGrouping = useShellStore((s) => s.setCrewGrouping);
+  const themeFollow = useShellStore((s) => s.themeFollow);
+  const setThemeFollow = useShellStore((s) => s.setThemeFollow);
+  const systemMode = useSystemMode();
   // Grouping by project matters to someone with two projects or more, so the
   // switch shows where the project pill does, or once it is on.
   const projectsShown = useProjectFocus().shown;
@@ -344,13 +349,38 @@ export function AppearanceTab() {
             }
           />
         )}
+        <SettingRow
+          id="theme-follow"
+          error={errorFor("themeFollow")}
+          title={followTitle()}
+          description={
+            systemMode
+              ? `${m.settingsAppearanceFollowDescription()} ${
+                  systemMode === "dark"
+                    ? m.settingsAppearanceFollowNowDark()
+                    : m.settingsAppearanceFollowNowLight()
+                }`
+              : m.settingsAppearanceFollowDescription()
+          }
+          control={
+            <Switch
+              checked={themeFollow !== null}
+              aria-label={followTitle()}
+              onChange={(on) => setThemeFollow(on, systemMode)}
+            />
+          }
+        />
         {/* The tiles are tall: below the rows above, so they stay on screen in the smallest window. */}
         <SettingRow
           id="theme"
           error={errorFor("theme")}
           title={m.settingsAppearanceTheme()}
-          description={m.settingsAppearanceThemeDescription()}
-          detail={<ThemeTiles />}
+          description={
+            themeFollow
+              ? m.settingsAppearanceThemeFollowDescription()
+              : m.settingsAppearanceThemeDescription()
+          }
+          detail={<ThemeTiles mode={systemMode} />}
           control={null}
         />
         {/* Below the rows above, so they stay on screen in the smallest window. */}

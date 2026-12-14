@@ -38,6 +38,7 @@ import type {
   Idle,
   OpenExternalResult,
   Presence,
+  SystemModeRead,
   WindowControl,
   WindowState,
 } from "./channels/shell";
@@ -318,6 +319,9 @@ export type FirstmateApi = {
     /** The window's own copy command, the one its copy key runs, in the frame holding focus. */
     copy: () => Promise<{ ok: true }>;
     onWindowState: (listener: (state: WindowState) => void) => () => void;
+    /** This computer's own Light or Dark, and each change of it. */
+    systemMode: () => Promise<SystemModeRead>;
+    onSystemMode: (listener: (read: SystemModeRead) => void) => () => void;
     /** Whether someone is at this computer (docs/ambient-music.md), and each change to it. */
     presence: () => Promise<Presence>;
     onPresence: (listener: (presence: Presence) => void) => () => void;

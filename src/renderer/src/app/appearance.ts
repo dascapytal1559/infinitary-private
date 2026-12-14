@@ -16,6 +16,13 @@ import {
   type Theme,
   type UiSize,
 } from "@shared/preferences";
+import {
+  startFollowing,
+  stopFollowing,
+  type ThemeFollow,
+  withoutPicks,
+  wornByMode,
+} from "@shared/themeFollow";
 import { DEFAULT_USAGE_UNIT, type UsageUnit } from "@shared/usage";
 import type { UsageWrappedSaved } from "@shared/wrappedPicture";
 import { isCardOverlayPage } from "../overlay/overlayPage";
@@ -43,6 +50,12 @@ export type AppearanceSlice = {
   colorTheme: string | null;
   /** Picks a built-in or own color theme with its base; Dark and Light go through `setTheme`. */
   setColorTheme: (id: string) => void;
+  /** The light and dark picks while the window follows the computer, or null when it does not. */
+  themeFollow: ThemeFollow | null;
+  /** Turns following on or off; `mode` is the computer's own, when known (docs/themes.md). */
+  setThemeFollow: (on: boolean, mode: Theme | null) => void;
+  /** Puts a theme in one pick while following. */
+  setThemePick: (slot: Theme, choice: string, mode: Theme | null) => void;
   /** The person's own color themes, which the first mate makes (docs/themes.md, "Your own themes"). */
   ownColorThemes: SavedOwnTheme[];
   /** Removes one of the person's own themes; a window wearing it keeps its base. */
@@ -144,6 +157,7 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
   const look = {
     theme: appearance.theme,
     colorTheme: appearance.colorTheme ?? null,
+    themeFollow: appearance.themeFollow ?? null,
     ownColorThemes: appearance.ownColorThemes ?? NO_OWN_THEMES,
     defaultCardSize: appearance.defaultCardSize ?? "usual",
     keepCardsMaximized: appearance.keepCardsMaximized ?? false,
@@ -179,6 +193,7 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
       key === "fonts" ||
       key === "ambientOwnStyles" ||
       key === "ownColorThemes" ||
+      key === "themeFollow" ||
       key === "usageWrapped"
         ? JSON.stringify(s[key]) !== JSON.stringify(value)
         : s[key as keyof typeof look] !== value,
@@ -245,6 +260,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
       const saved = appearanceSave.state.value ?? {
         theme: s.theme,
         ...(s.colorTheme ? { colorTheme: s.colorTheme } : {}),
+        ...(s.themeFollow ? { themeFollow: s.themeFollow } : {}),
         ownColorThemes: s.ownColorThemes,
         defaultCardSize: s.defaultCardSize,
         keepCardsMaximized: s.keepCardsMaximized,
@@ -275,11 +291,27 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     });
   }
 
+  /** The part of the look the theme choices are worked out from. */
+  const lookShown = (s: ShellState): Appearance => ({
+    theme: s.theme,
+    ownColorThemes: s.ownColorThemes,
+    ...(s.colorTheme ? { colorTheme: s.colorTheme } : {}),
+    ...(s.themeFollow ? { themeFollow: s.themeFollow } : {}),
+  });
+
+  /** Shows and saves the worn theme and the picks together, so neither is ever saved without the other. */
+  function saveThemes(choice: AppearanceChoice, look: Appearance): void {
+    const { theme, colorTheme, themeFollow } = look;
+    set({ theme, colorTheme: colorTheme ?? null, themeFollow: themeFollow ?? null });
+    saveAppearance(choice, { theme, colorTheme, themeFollow });
+  }
+
   return {
     // Replaced before the first render by the core's own value
     // (./preferences); the default is only what an unread core would say.
     theme: DEFAULT_APPEARANCE.theme,
     colorTheme: null,
+    themeFollow: null,
     ownColorThemes: NO_OWN_THEMES,
     defaultCardSize: "usual",
     keepCardsMaximized: false,
@@ -340,15 +372,31 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
       set({ theme, colorTheme });
       saveAppearance("theme", { theme, colorTheme });
     },
+    setThemeFollow: (on, mode) => {
+      const look = lookShown(get());
+      const next = on ? startFollowing(look) : stopFollowing(look);
+      saveThemes("themeFollow", mode ? wornByMode(next, mode) : next);
+    },
+    setThemePick: (slot, choice, mode) => {
+      const look = lookShown(get());
+      if (!look.themeFollow) return;
+      const next = { ...look, themeFollow: { ...look.themeFollow, [slot]: choice } };
+      saveThemes("theme", mode ? wornByMode(next, mode) : next);
+    },
     removeOwnColorTheme: (id) => {
       const s = get();
       const ownColorThemes = s.ownColorThemes.filter((theme) => theme.id !== id);
       const colorTheme = s.colorTheme === id ? null : s.colorTheme;
-      set({ ownColorThemes, colorTheme });
+      const themeFollow = s.themeFollow && withoutPicks(s.themeFollow, (pick) => pick === id);
+      set({ ownColorThemes, colorTheme, themeFollow });
       // The Theme row holds Remove, so a refusal is told there.
       saveAppearance(
         "theme",
-        { ownColorThemes, colorTheme: colorTheme ?? undefined },
+        {
+          ownColorThemes,
+          colorTheme: colorTheme ?? undefined,
+          themeFollow: themeFollow ?? undefined,
+        },
         { kind: "theme", id },
       );
     },

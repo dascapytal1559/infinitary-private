@@ -501,6 +501,13 @@ The Tasks panel's blocked-by lines and queued rows (design skill `NowPanel`, "Bl
 The appearance it hands a view carries `dependencyArrows` and `queuedRows` only for a view whose hello lists the `tasks-rows` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
 A computer that controls another keeps the choices in its own `appearance.json`, as it keeps side-by-side views.
 
+## Theme following the computer
+
+The light and dark picks (`docs/themes.md`, "Following the computer") are the `theme-follow` settings row, written only while the window follows, so a profile that never turned it on needs no migration and an older build ignores the row.
+The theme worn stays in the `appearance` and `color-theme` rows, so an older build shows the theme last worn and stops following.
+The appearance handed to a view carries `themeFollow` only for a view whose hello lists the `theme-follow` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
+A computer that controls another keeps its picks in its own `theme-follow.json`.
+
 ## Crew work titles
 
 Showing each crewmate's short work title on the home page (`docs/crew-orbits.md`, "Crew labels") is the `crew-work-titles` settings row, written only while it is off, so a profile with nothing chosen needs no migration and an older build ignores the row and shows its labels as it always did.

@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "theme-follows-computer",
+      "kind": "feature",
+      "area": "settings",
+      "title": "A theme that follows your computer's light or dark mode",
+      "body": "Settings → Appearance has a new switch above Theme, Follow this Mac on a Mac. With it on, you choose a light theme and a dark theme, any theme in either, the same one too, and Infinitary wears the one for the mode your computer is in. You can also ask your first mate to set it up.",
+      "picture": {
+        "dark": "theme-follows-computer-dark.webp",
+        "light": "theme-follows-computer-light.webp",
+        "alt": "Settings, Appearance with Follow this Mac on, showing the Light theme and Dark theme picks over the theme tiles"
+      },
+      "docsSite": [
+        "settings"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

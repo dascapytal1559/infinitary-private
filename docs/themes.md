@@ -4,6 +4,36 @@ A color theme recolors the computer's window: its surfaces, words and marks, eve
 Settings → Appearance → Theme offers Dark, Light and the built-in themes as one group of tiles, each a small window in its own colors; the arrow keys move the pick, and a pick applies at once.
 The first mate's `theme` line takes the same choices (`src/shared/themeActions.ts`).
 
+## Following the computer
+
+Settings → Appearance has a switch directly above Theme, titled for the computer: Follow this Mac, this PC or this computer.
+Off, the window wears the one theme chosen under Theme.
+On, it wears a light theme pick while the computer is in Light and a dark theme pick while it is in Dark.
+Either pick takes any theme, built-in or own, and both may take the same one.
+Under Theme, the two picks sit over one set of tiles that sets the chosen pick: its base's themes first, then the other base's, then Yours.
+Now marks the pick being worn, and a sun and a moon mark the picked tiles.
+The picks are one radio group and the tiles another, so the arrow keys move each.
+
+Turning it on puts the theme worn in its base's pick, and the other pick is plain Dark or Light.
+Turning it off keeps what is worn.
+A removed own theme, or a name this build lacks, wears the pick's plain Light or Dark.
+New installs start on Dark with it off.
+
+The picks are the look's optional `themeFollow`, kept in the `theme-follow` settings row; its presence means on.
+The theme worn stays in `theme` and `colorTheme`, so frames, panel pictures, the crew ring and `nativeTheme` need nothing new (`src/shared/themeFollow.ts`).
+The window's main process reads the computer's mode and, when the mode or the look changes, saves the matching pick as the theme worn, without an Activity line (`src/main/followSystemMode.ts`, `src/main/systemMode.ts`).
+A computer that controls another follows its own mode.
+The window's own `prefers-color-scheme` answers with the theme the app pins, so each system is asked directly:
+
+| System | What is read | Gap |
+| --- | --- | --- |
+| Mac | The `AppleInterfaceStyle` default and its change notification, Auto included | None known |
+| Windows | The mode of Windows's own surfaces | A Custom mode that sets apps and Windows apart follows Windows's |
+| Linux | `nativeTheme`, with its pin lifted while following | A desktop that tells Chromium no mode stays in Light |
+
+The first mate's `theme` line takes `follow`, `light` and `dark`; a `theme` asked for while following goes in the pick of its base.
+The phone apps have no such setting.
+
 ## A theme is six colors
 
 Each built-in theme is six colors in `BUILT_IN_THEMES` (`src/shared/colorThemes.ts`), each a value its published source theme uses:

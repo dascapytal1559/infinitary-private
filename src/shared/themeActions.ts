@@ -10,55 +10,93 @@ import {
   THEME_COLOR_JOBS,
 } from "./ownColorThemes";
 import type { OwnList } from "./ownList";
-import { type Appearance, themeSchema } from "./preferences";
+import { type Appearance, type Theme, themeSchema } from "./preferences";
 import { ownColorThemesValue, themeChoiceValue } from "./settingValues";
+import { startFollowing, stopFollowing, type ThemeFollow, wearingChoice } from "./themeFollow";
 
 /** What the theme line takes beside the person's own: Dark, Light, or a built-in color theme's id (docs/themes.md). */
 const THEME_CHOICES: readonly string[] = ["dark", "light", ...BUILT_IN_THEME_IDS];
 
 // An own theme's id is checked against the look in toRequest, which alone reads the saved ones.
-const themeChoiceSchema = z.strictObject({
-  theme: z.string().refine((id) => THEME_CHOICES.includes(id) || id.startsWith("own-"), {
+const choiceSchema = z
+  .string()
+  .refine((id) => THEME_CHOICES.includes(id) || id.startsWith("own-"), {
     // i18n-exempt: served to the first mate, a model, never shown
     message: `Choose one of ${THEME_CHOICES.join(", ")}, or an own- id the own-theme line names.`,
-  }),
+  });
+const themeChoiceSchema = z.strictObject({
+  theme: choiceSchema.optional(),
+  follow: z.boolean().optional(),
+  light: choiceSchema.optional(),
+  dark: choiceSchema.optional(),
 });
-type ThemeChoice = z.infer<typeof themeChoiceSchema>;
+type ThemeAsk = z.infer<typeof themeChoiceSchema>;
+type ThemeRead = ThemeAsk & { name?: string; lightName?: string; darkName?: string };
 
-/** The look wearing a theme on its base: a theme changes the base only through its background. */
-function wearing(look: Appearance, id: string, base: Appearance["theme"]): Appearance {
-  return { ...look, theme: base, colorTheme: id };
+/** The base a named theme sits on, or a refusal naming every theme there is. */
+function baseOf(look: Appearance, theme: string): Theme {
+  if (theme === "dark" || theme === "light") return themeSchema.parse(theme);
+  const worked = themeOf(theme, look.ownColorThemes);
+  if (worked) return worked.base;
+  throw new Error(
+    // i18n-exempt: served to the first mate, a model, never shown
+    `No theme ${theme}. Themes: ${[...THEME_CHOICES, ...(look.ownColorThemes ?? []).map((own) => own.id)].join(", ")}.`,
+  );
 }
+
+const themeName = (id: string | undefined, own: string | undefined) =>
+  isBuiltInTheme(id) ? BUILT_IN_THEMES[id].name : (own ?? id);
 
 /** Settings → Appearance's Theme row as the first mate's line (primitives/app-actions.md). */
 export const themeLines = {
   theme: {
-    fields: ["theme", "colorTheme"],
+    fields: ["theme", "colorTheme", "themeFollow"],
     area: "appearance",
     tier: "asked",
     change: "inf:settings:appearance:set",
     current: "inf:settings:appearance:get",
     value: themeChoiceSchema,
     // i18n-exempt: served to the first mate, a model, never shown
-    line: `The window's color theme when asked, preserving size, window wash and crew model names: dark, light, a built-in theme by its id (${BUILT_IN_THEME_IDS.map((id) => `${id} for ${BUILT_IN_THEMES[id].name}`).join(", ")}), or one of the person's own by its id (own-theme). A theme changes colors only. Each computer's window keeps its own; the phone keeps its own Theme setting.`,
+    line: `The window's color theme when asked, preserving size, window wash and crew model names: dark, light, a built-in theme by its id (${BUILT_IN_THEME_IDS.map((id) => `${id} for ${BUILT_IN_THEMES[id].name}`).join(", ")}), or one of the person's own by its id (own-theme). A theme changes colors only. follow true wears a light pick while that computer is in Light and a dark pick while it is in Dark; follow false stops and keeps what is worn. light and dark set those picks, any theme in either, the same one too. While following, give theme for a theme asked for with no pick named: it goes in the pick of its base. Each computer's window keeps its own; the phone keeps its own Theme setting.`,
     // A color theme saves its base as the theme, so whatever knows only Dark and Light follows it.
+    // While following, only the picks are set here: the window's own computer wears the one
+    // for its mode (src/main/followSystemMode.ts).
     toRequest: (v, c) => {
-      const { colorTheme: _was, ...look } = c as Appearance;
-      const { theme } = v as ThemeChoice;
-      if (theme === "dark" || theme === "light")
-        return [{ ...look, theme: themeSchema.parse(theme) }];
-      const worked = themeOf(theme, look.ownColorThemes);
-      if (!worked)
-        throw new Error(
+      const look = c as Appearance;
+      const { theme, follow, light, dark } = v as ThemeAsk;
+      if (theme === undefined && follow === undefined && light === undefined && dark === undefined)
+        // i18n-exempt: served to the first mate, a model, never shown
+        throw new Error("Give theme, follow, light or dark.");
+      const picks = Object.fromEntries(
+        Object.entries({ light, dark }).filter(([, pick]) => pick !== undefined),
+      );
+      for (const pick of Object.values(picks)) baseOf(look, pick as string);
+      if (!(follow ?? look.themeFollow !== undefined)) {
+        if (light !== undefined || dark !== undefined)
           // i18n-exempt: served to the first mate, a model, never shown
-          `No theme ${theme}. Themes: ${[...THEME_CHOICES, ...(look.ownColorThemes ?? []).map((own) => own.id)].join(", ")}.`,
-        );
-      return [wearing(look, theme, worked.base)];
+          throw new Error("light and dark are the picks while following: give follow true too.");
+        const off = stopFollowing(look);
+        return [theme === undefined ? off : wearingChoice(off, theme, baseOf(look, theme))];
+      }
+      const on = startFollowing(look);
+      return [
+        {
+          ...on,
+          themeFollow: {
+            ...(on.themeFollow as ThemeFollow),
+            ...(theme === undefined ? {} : { [baseOf(look, theme)]: theme }),
+            ...picks,
+          },
+        },
+      ];
     },
     readValue: themeChoiceValue,
     done: (v) => {
-      const { theme, name } = v as ThemeChoice & { name?: string };
-      return `switched to the ${isBuiltInTheme(theme) ? BUILT_IN_THEMES[theme].name : (name ?? theme)} theme`;
+      const read = v as ThemeRead;
+      if (read.follow)
+        // i18n-exempt: answered to the first mate, a model, never shown
+        return `following the computer: ${themeName(read.light, read.lightName)} in Light, ${themeName(read.dark, read.darkName)} in Dark`;
+      return `switched to the ${themeName(read.theme, read.name)} theme`;
     },
   },
   // A person's own color themes (docs/themes.md, "Your own themes"), one list

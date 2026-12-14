@@ -7,6 +7,7 @@ import { z } from "zod";
 import { isOwnStyleId, ownStyleId, ownStylesSchema, type SavedOwnStyle } from "./ambientOwn";
 import { ownColorThemesSchema, type SavedOwnTheme, savedOwnThemeSchema } from "./ownColorThemes";
 import { type Appearance, DEFAULT_AMBIENT_STYLE } from "./preferences";
+import { withoutPicks } from "./themeFollow";
 
 export const ownListSchema = z.strictObject({
   styles: ownStylesSchema,
@@ -169,9 +170,12 @@ export function withoutGonePicks(look: Appearance, list: OwnList, held?: OwnList
     isOwnStyleId(pick) &&
     !has(list[half], pick) &&
     (held === undefined || has(held[half], pick));
-  const { colorTheme, ...rest } = look;
+  const { colorTheme, themeFollow, ...rest } = look;
   return {
     ...rest,
+    ...(themeFollow === undefined
+      ? {}
+      : { themeFollow: withoutPicks(themeFollow, (pick) => gone(pick, "themes")) }),
     ...(colorTheme === undefined || gone(colorTheme, "themes") ? {} : { colorTheme }),
     ...(gone(look.ambientStyle, "styles") ? { ambientStyle: DEFAULT_AMBIENT_STYLE } : {}),
   };

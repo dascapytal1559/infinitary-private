@@ -651,6 +651,25 @@ describe("SettingsStore preferences", () => {
     expect(db.prepare("SELECT 1 FROM settings WHERE key = ?").get("color-theme")).toBeUndefined();
   });
 
+  // The captain's ask (INF-39's approved plan): a light theme and a dark theme picked
+  // separately while following the computer. The picks are a row of their own, so an older
+  // build still reads the appearance row, and no row means off.
+  it("keeps the light and dark picks in their own row, present while following", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const themeFollow = { light: "one-light", dark: "dracula" };
+    settings.setAppearance({ theme: "dark", colorTheme: "dracula", themeFollow });
+    expect(new SettingsStore(db).getAppearance().themeFollow).toEqual(themeFollow);
+    const row = db.prepare("SELECT value FROM settings WHERE key = ?").get("appearance") as {
+      value: string;
+    };
+    expect(JSON.parse(row.value)).not.toHaveProperty("themeFollow");
+
+    settings.setAppearance({ theme: "dark", colorTheme: "dracula" });
+    expect(new SettingsStore(db).getAppearance().themeFollow).toBeUndefined();
+    expect(db.prepare("SELECT 1 FROM settings WHERE key = ?").get("theme-follow")).toBeUndefined();
+  });
+
   // The approved plan for color themes (INF-6888, part 2): the person's own themes are a row
   // of their own, a look without them keeps them, an empty list removes the row, and an
   // older build still reads the appearance row.

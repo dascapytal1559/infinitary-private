@@ -29,8 +29,20 @@ export const themeValue = (c: unknown) => ({ theme: look(c).theme });
  */
 export const themeChoiceValue = (c: unknown) => {
   const theme = look(c).colorTheme ?? look(c).theme;
-  const own = look(c).ownColorThemes?.find((saved) => saved.id === theme);
-  return { theme, ...(own ? { name: own.name } : {}) };
+  const ownName = (id: string) => look(c).ownColorThemes?.find((saved) => saved.id === id)?.name;
+  const name = ownName(theme);
+  const value = { theme, ...(name ? { name } : {}) };
+  const follow = look(c).themeFollow;
+  if (!follow) return value;
+  const lightName = ownName(follow.light);
+  const darkName = ownName(follow.dark);
+  return {
+    ...value,
+    follow: true,
+    ...follow,
+    ...(lightName ? { lightName } : {}),
+    ...(darkName ? { darkName } : {}),
+  };
 };
 /**
  * A person's own color themes by id and name, from the one list every window

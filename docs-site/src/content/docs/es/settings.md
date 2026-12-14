@@ -7,7 +7,7 @@ source:
   "#general":
     "29a5c99d0d2bd918"
   "#appearance":
-    "5783dbc771bb2e66"
+    "748766d88166b67c"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -120,6 +120,10 @@ Con **Tus paneles** desactivado, la lista aparece debajo del interruptor en **Aj
   Cada proyecto aparece con su icono en el centro de su tripulación.
 - **Velo de la ventana**, en una Mac, define cuánto del color del tema cubre el fondo difuminado.
   40 % es el valor predeterminado, que mantiene el texto legible sobre un escritorio claro.
+- **Seguir a este Mac**, titulado **Seguir a este PC** o **Seguir a este ordenador** en otros equipos, está justo encima de Tema y desactivado de forma predeterminada.
+  Al activarlo, Infinitary usa un tema claro cuando el equipo está en modo claro y uno oscuro cuando está en modo oscuro, y cambia cuando lo hace el equipo.
+  En **Tema** eliges entonces **Tema claro** y **Tema oscuro** por separado: cualquier tema sirve para ambos, y pueden ser el mismo. **Ahora** señala el que está en uso.
+  Al desactivarlo se conserva el tema puesto.
 - **Tema** es **Oscuro**, **Claro** o uno de trece temas con el nombre que les dio su autor, como **Dracula**, **Catppuccin Mocha** o **Rosé Pine Dawn**.
   Tu elección cambia al instante los colores de la ventana, sus tarjetas y sus paneles, y las flechas del teclado pasan de una opción a otra.
   Para tener un tema propio, descríbeselo a tu primer oficial, por ejemplo «una terminal verde antigua»: lo guarda en **Tuyos** y lo aplica al instante, e Infinitary mantiene cada color fácil de leer.

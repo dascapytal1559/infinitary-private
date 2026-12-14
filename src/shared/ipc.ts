@@ -15,6 +15,7 @@ import { settingsChannels } from "./channels/settings";
 import {
   presenceSchema,
   shellChannels,
+  systemModeSchema,
   windowFenceSchema,
   windowStateSchema,
 } from "./channels/shell";
@@ -488,6 +489,8 @@ export const pushContract = {
   "inf:composer:kept": { payload: z.object({}), surface: "host" },
   // The window filled the screen or stopped filling it.
   "inf:window:state": { payload: windowStateSchema, surface: "host" },
+  // This computer switched between Light and Dark (src/main/systemMode.ts).
+  "inf:window:system-mode": { payload: systemModeSchema, surface: "host" },
   // Someone came back to this computer or left it (src/main/presence.ts).
   "inf:window:presence": { payload: presenceSchema, surface: "host" },
   // The fence the window asked for, behind every push it was sent before it.

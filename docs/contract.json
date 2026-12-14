@@ -94414,6 +94414,27 @@
             "maxLength": 40,
             "pattern": "^[a-z0-9-]+$"
           },
+          "themeFollow": {
+            "type": "object",
+            "properties": {
+              "light": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "dark": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "^[a-z0-9-]+$"
+              }
+            },
+            "required": [
+              "light",
+              "dark"
+            ]
+          },
           "ownColorThemes": {
             "type": "array",
             "items": {
@@ -107286,6 +107307,28 @@
                 "maxLength": 40,
                 "pattern": "^[a-z0-9-]+$"
               },
+              "themeFollow": {
+                "type": "object",
+                "properties": {
+                  "light": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "pattern": "^[a-z0-9-]+$"
+                  },
+                  "dark": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "pattern": "^[a-z0-9-]+$"
+                  }
+                },
+                "required": [
+                  "light",
+                  "dark"
+                ],
+                "additionalProperties": false
+              },
               "ownColorThemes": {
                 "type": "array",
                 "items": {
@@ -109299,6 +109342,27 @@
             "minLength": 1,
             "maxLength": 40,
             "pattern": "^[a-z0-9-]+$"
+          },
+          "themeFollow": {
+            "type": "object",
+            "properties": {
+              "light": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "dark": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "^[a-z0-9-]+$"
+              }
+            },
+            "required": [
+              "light",
+              "dark"
+            ]
           },
           "ownColorThemes": {
             "type": "array",
@@ -111965,6 +112029,27 @@
                 "minLength": 1,
                 "maxLength": 40,
                 "pattern": "^[a-z0-9-]+$"
+              },
+              "themeFollow": {
+                "type": "object",
+                "properties": {
+                  "light": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "pattern": "^[a-z0-9-]+$"
+                  },
+                  "dark": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "pattern": "^[a-z0-9-]+$"
+                  }
+                },
+                "required": [
+                  "light",
+                  "dark"
+                ]
               },
               "ownColorThemes": {
                 "type": "array",
@@ -168126,6 +168211,27 @@
                 "minLength": 1,
                 "maxLength": 40,
                 "pattern": "^[a-z0-9-]+$"
+              },
+              "themeFollow": {
+                "type": "object",
+                "properties": {
+                  "light": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "pattern": "^[a-z0-9-]+$"
+                  },
+                  "dark": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "pattern": "^[a-z0-9-]+$"
+                  }
+                },
+                "required": [
+                  "light",
+                  "dark"
+                ]
               },
               "ownColorThemes": {
                 "type": "array",

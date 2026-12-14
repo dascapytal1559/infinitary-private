@@ -13,6 +13,7 @@ import { keymapSnapshotSchema, panelCommandsSchema, savedKeymapSchema } from "..
 import { keyReminderChangeSchema, keyRemindersSchema } from "../keyReminders";
 import { OPEN_EXTERNAL_HREF_MAX } from "../linkify";
 import { keptDraftSchema, lentDraftSchema } from "../overlayDraft";
+import { themeSchema } from "../preferences";
 import { resetAnswerSchema } from "../reset";
 import { browserMenuPickSchema } from "../taskBrowser";
 import {
@@ -40,6 +41,10 @@ export type WindowState = z.infer<typeof windowStateSchema>;
  */
 export const presenceSchema = z.strictObject({ away: z.boolean(), watched: z.boolean() });
 export type Presence = z.infer<typeof presenceSchema>;
+
+/** This computer's own Light or Dark, as its system appearance has it (src/main/systemMode.ts). */
+export const systemModeSchema = z.strictObject({ mode: themeSchema });
+export type SystemModeRead = z.infer<typeof systemModeSchema>;
 
 /**
  * Seconds since this computer's keyboard or mouse was last touched, from the
@@ -346,6 +351,14 @@ export const shellChannels = {
     surface: "host",
     request: z.tuple([]),
     response: presenceSchema,
+  },
+  // This computer's own Light or Dark, which a look that follows it marks its
+  // worn pick by (src/main/systemMode.ts).
+  "inf:window:system-mode": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
+    response: systemModeSchema,
   },
   // How long this computer went untouched, which a card's seen report reads
   // (`reportWhileHere`, src/renderer/src/cards/useSeenReport.ts); the music never reads it.
