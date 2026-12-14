@@ -1566,6 +1566,11 @@ export class CrewSupervisor {
         this.sessions.releaseSession(runtime, true);
         this.tasks.delete(record.id);
       }
+      // A crewmate let go while its session still opens writes into the
+      // task's folder until that open returns. Removed under that open, the
+      // removal can fail with "directory not empty", or the open makes the
+      // folder again once the purge is done.
+      await this.sessions.openingsEnded(record.id);
       await rm(join(this.options.paths.crewmatesDir, record.id), {
         recursive: true,
         force: true,
