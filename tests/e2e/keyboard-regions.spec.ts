@@ -17,6 +17,7 @@ import {
   keyboardCards,
 } from "./scenarios/keyboardCards";
 import { pager, showCard, shownCardFrame } from "./stack";
+import { chooseTasksRows } from "./tasksRows";
 import {
   commandSearch,
   endRecording,
@@ -221,6 +222,8 @@ test("a task the keyboard rests on keeps focus, the Tab stop and its summary as 
       while (at !== "panel:now") at = await regionAfter(app, page, at, "F6");
     };
     await expandDock(page, "now");
+    // Queued rows carry the wait line only with two lines, so compact Backlog is seen there.
+    await chooseTasksRows(page, { queuedRows: "two" });
     await expect(list.locator("[data-now-row]")).toHaveCount(3);
     await promptInput(page).click();
     let at = await focusedRegion(page);
