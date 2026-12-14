@@ -5100,6 +5100,7 @@
 "settingsForgeThisMacRole" = "هذا الحاسوب · يفتح طلبات السحب ويفحصها ويدمجها";
 "settingsForgeTryAgain" = "المحاولة مجددًا";
 "settingsForgeUnreachable" = "تعذّر الوصول إلى %1$@ - حاول مجددًا.";
+"settingsForkBadge" = "فورك";
 "settingsGeneralCustomApi" = "واجهة API مخصصة";
 "settingsGeneralDictation" = "الإملاء";
 "settingsGeneralDictationDescription" = "اضغط المفتاح أو اضغط عليه مطولًا لتتحدث بدل الكتابة، ويُحوَّل كلامك إلى نص على %1$@. الإيقاف يترك المفتاح والميكروفون للتطبيقات الأخرى.";

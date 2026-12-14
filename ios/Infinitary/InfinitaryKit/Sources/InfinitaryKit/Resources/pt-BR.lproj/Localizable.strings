@@ -5100,6 +5100,7 @@
 "settingsForgeThisMacRole" = "este computador · abre, verifica e mescla solicitações de pull";
 "settingsForgeTryAgain" = "Tentar de novo";
 "settingsForgeUnreachable" = "Não foi possível alcançar o %1$@ - tente de novo.";
+"settingsForkBadge" = "Fork";
 "settingsGeneralCustomApi" = "API personalizada";
 "settingsGeneralDictation" = "Ditado";
 "settingsGeneralDictationDescription" = "Pressione ou segure a tecla para falar em vez de digitar, com transcrição em %1$@. Desligado deixa a tecla e o microfone para outros apps.";

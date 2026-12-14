@@ -1,5 +1,6 @@
 import type React from "react";
 import { useEffect, useRef } from "react";
+import { FORK_SETTINGS, ForkBadge } from "./forkSettings";
 
 /** The Settings row primitives every section shares: a section's micro label and a labeled row with one control. */
 
@@ -72,6 +73,7 @@ export function SettingRow({
   const titleText = (
     <div style={{ fontSize: "var(--text-base)", color: "var(--fg-1)", fontWeight: 500 }}>
       {title}
+      {FORK_SETTINGS[id] === "row" && <ForkBadge />}
     </div>
   );
   return (

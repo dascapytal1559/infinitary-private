@@ -954,6 +954,7 @@
   "settingsForgeThisMacRole": "dieser Computer · öffnet, prüft und führt Pull Requests zusammen",
   "settingsForgeTryAgain": "Erneut versuchen",
   "settingsForgeUnreachable": "{host} war nicht erreichbar – versuch es erneut.",
+  "settingsForkBadge": "Fork",
   "settingsGeneralCustomApi": "Eigene API",
   "settingsGeneralDictation": "Diktat",
   "settingsGeneralDictationDescription": "Drück oder halte die Taste, um zu sprechen statt zu tippen, transkribiert auf {place}. Aus überlässt die Taste und das Mikrofon anderen Apps.",

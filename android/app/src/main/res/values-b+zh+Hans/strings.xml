@@ -5708,6 +5708,7 @@
     <string name="settingsForgeThisMacRole">这台电脑 · 创建、检查和合并拉取请求</string>
     <string name="settingsForgeTryAgain">重试</string>
     <string name="settingsForgeUnreachable">无法连接 %1$s——请重试。</string>
+    <string name="settingsForkBadge">复刻</string>
     <string name="settingsGeneralCustomApi">自定义 API</string>
     <string name="settingsGeneralDictation">听写</string>
     <string name="settingsGeneralDictationDescription">按下或按住这个键即可用说话代替打字，在 %1$s 上转写。关闭后，这个键和麦克风会留给其他应用。</string>

@@ -93,6 +93,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | folder picker | 폴더 선택 창 | The system window for choosing a folder, as the app's own message names it. |
 | font (Settings → Appearance) | 글꼴 | |
 | forget (a computer, on the phone) | 지우기 | As iOS forgets a network; kept apart from 제거 and 나가기. |
+| Fork (badge on a setting only this fork has) | 포크 | One word, after the setting's name. |
 | Full access | 전체 권한 | a Crew actions mode |
 | gate | 관문 | What work passes before it merges; kept apart from 검사 |
 | Group Policy (Windows) | 그룹 정책 | Windows's own Korean name. |

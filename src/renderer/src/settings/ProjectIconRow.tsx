@@ -3,6 +3,7 @@ import { PROJECT_ICON_TYPES } from "@shared/projectIcon";
 import { useRef, useState } from "react";
 import { ProjectIcon } from "../app/ProjectIcon";
 import { Button } from "../design";
+import { ForkBadge } from "./forkSettings";
 import { SettingError } from "./settingRows";
 
 /** A chosen file's bytes in base64, as the set-icon channel takes them. */
@@ -57,6 +58,7 @@ export function ProjectIconRow({
         <div style={{ minWidth: 0, flex: "1 1 0" }}>
           <div style={{ fontSize: "var(--text-sm)", fontWeight: 500, color: "var(--fg-1)" }}>
             {m.settingsProjectsIcon()}
+            <ForkBadge />
           </div>
           <div style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)" }}>
             {m.settingsProjectsIconDescription()}

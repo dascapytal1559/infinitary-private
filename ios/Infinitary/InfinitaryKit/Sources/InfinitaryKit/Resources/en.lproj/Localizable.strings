@@ -5100,6 +5100,7 @@
 "settingsForgeThisMacRole" = "this computer · opens, checks and merges pull requests";
 "settingsForgeTryAgain" = "Try again";
 "settingsForgeUnreachable" = "Could not reach %1$@ - try again.";
+"settingsForkBadge" = "Fork";
 "settingsGeneralCustomApi" = "Custom API";
 "settingsGeneralDictation" = "Dictation";
 "settingsGeneralDictationDescription" = "Press or hold the key to talk instead of typing, transcribed on %1$@. Off leaves the key and the microphone to other apps.";

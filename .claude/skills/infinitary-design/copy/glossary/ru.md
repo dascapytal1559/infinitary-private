@@ -109,6 +109,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | folder picker (the computer's own) | окно выбора папки | What Work in a folder on my computer opens. |
 | font (Settings → Appearance) | шрифт | |
 | forget (a computer, on the phone) | забыть | Pairs with "Покинуть" for Leave. |
+| Fork (badge on a setting only this fork has) | Форк | One word, after the setting's name. |
 | Full access | Полный доступ | a Crew actions mode |
 | gate (what work passes before it merges) | контроль | Kept apart from "проверки" and "ревью". |
 | General (Settings section) | Основные | As macOS Russian names its General settings. |

@@ -5100,6 +5100,7 @@
 "settingsForgeThisMacRole" = "cet ordinateur · ouvre, vérifie et fusionne les demandes de tirage";
 "settingsForgeTryAgain" = "Réessayer";
 "settingsForgeUnreachable" = "Impossible de joindre %1$@ – réessayez.";
+"settingsForkBadge" = "Fork";
 "settingsGeneralCustomApi" = "API personnalisée";
 "settingsGeneralDictation" = "Dictée";
 "settingsGeneralDictationDescription" = "Appuyez sur la touche ou maintenez-la pour parler au lieu d’écrire, avec une transcription sur %1$@. Désactivé, la touche et le micro restent aux autres apps.";

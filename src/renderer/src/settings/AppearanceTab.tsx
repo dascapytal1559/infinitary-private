@@ -18,6 +18,7 @@ import { Button, GroupedPills, Switch } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { isView } from "../devices/viewWords";
 import { FontRows } from "./FontRows";
+import { ForkBadge } from "./forkSettings";
 import { FIRSTMATE_SELECT_STYLE } from "./GeneralTab";
 import {
   ROW_GAP,
@@ -186,6 +187,7 @@ function FollowSystem() {
       <div style={{ flex: 1, minWidth: 0, fontSize: "var(--text-sm)" }}>
         <div style={{ color: "var(--fg-1)", fontWeight: 500 }}>
           {m.settingsAppearanceFollowSystem()}
+          <ForkBadge />
         </div>
         <div style={{ color: SETTINGS_QUIET_TEXT }}>
           {systemMode

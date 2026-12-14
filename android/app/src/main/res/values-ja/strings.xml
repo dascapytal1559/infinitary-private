@@ -5708,6 +5708,7 @@
     <string name="settingsForgeThisMacRole">このコンピューター · プルリクエストの作成、チェック、マージ</string>
     <string name="settingsForgeTryAgain">再試行</string>
     <string name="settingsForgeUnreachable">%1$s に接続できませんでした - もう一度お試しください。</string>
+    <string name="settingsForkBadge">フォーク</string>
     <string name="settingsGeneralCustomApi">カスタム API</string>
     <string name="settingsGeneralDictation">音声入力</string>
     <string name="settingsGeneralDictationDescription">キーを押すか押し続けると、入力する代わりに話せます。文字起こしは %1$s で行われます。オフにすると、キーとマイクはほかのアプリが使えます。</string>

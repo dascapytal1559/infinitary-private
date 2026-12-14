@@ -5910,6 +5910,7 @@
     <string name="settingsForgeThisMacRole">this computer · opens, checks and merges pull requests</string>
     <string name="settingsForgeTryAgain">Try again</string>
     <string name="settingsForgeUnreachable">Could not reach %1$s - try again.</string>
+    <string name="settingsForkBadge">Fork</string>
     <string name="settingsGeneralCustomApi">Custom API</string>
     <string name="settingsGeneralDictation">Dictation</string>
     <string name="settingsGeneralDictationDescription">Press or hold the key to talk instead of typing, transcribed on %1$s. Off leaves the key and the microphone to other apps.</string>

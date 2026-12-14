@@ -5307,6 +5307,7 @@ object PhoneMessages {
     fun `settingsForgeThisMacRole`(): String = PhoneWords.format("settingsForgeThisMacRole", listOf())
     fun `settingsForgeTryAgain`(): String = PhoneWords.format("settingsForgeTryAgain", listOf())
     fun `settingsForgeUnreachable`(`host`: String): String = PhoneWords.format("settingsForgeUnreachable", listOf(`host`))
+    fun `settingsForkBadge`(): String = PhoneWords.format("settingsForkBadge", listOf())
     fun `settingsGeneralCustomApi`(): String = PhoneWords.format("settingsGeneralCustomApi", listOf())
     fun `settingsGeneralDictation`(): String = PhoneWords.format("settingsGeneralDictation", listOf())
     fun `settingsGeneralDictationDescription`(`place`: String): String = PhoneWords.format("settingsGeneralDictationDescription", listOf(`place`))

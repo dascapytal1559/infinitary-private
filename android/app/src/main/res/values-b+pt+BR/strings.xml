@@ -6112,6 +6112,7 @@
     <string name="settingsForgeThisMacRole">este computador · abre, verifica e mescla solicitações de pull</string>
     <string name="settingsForgeTryAgain">Tentar de novo</string>
     <string name="settingsForgeUnreachable">Não foi possível alcançar o %1$s - tente de novo.</string>
+    <string name="settingsForkBadge">Fork</string>
     <string name="settingsGeneralCustomApi">API personalizada</string>
     <string name="settingsGeneralDictation">Ditado</string>
     <string name="settingsGeneralDictationDescription">Pressione ou segure a tecla para falar em vez de digitar, com transcrição em %1$s. Desligado deixa a tecla e o microfone para outros apps.</string>

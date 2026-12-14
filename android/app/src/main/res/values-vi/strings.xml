@@ -5708,6 +5708,7 @@
     <string name="settingsForgeThisMacRole">máy tính này · mở, kiểm tra và gộp pull request</string>
     <string name="settingsForgeTryAgain">Thử lại</string>
     <string name="settingsForgeUnreachable">Không thể liên lạc với %1$s — hãy thử lại.</string>
+    <string name="settingsForkBadge">Fork</string>
     <string name="settingsGeneralCustomApi">API tùy chỉnh</string>
     <string name="settingsGeneralDictation">Đọc chính tả</string>
     <string name="settingsGeneralDictationDescription">Nhấn hoặc giữ phím để nói thay vì gõ, được chuyển thành chữ trên %1$s. Khi tắt, phím và micrô được dành cho các ứng dụng khác.</string>

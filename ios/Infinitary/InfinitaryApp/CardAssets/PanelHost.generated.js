@@ -141951,6 +141951,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Could not reach ${host} - try again.`;
   }
+  function settingsForkBadge() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فورك`;
+      case "de":
+        return `Fork`;
+      case "es":
+        return `Fork`;
+      case "fr":
+        return `Fork`;
+      case "ja":
+        return `フォーク`;
+      case "ko":
+        return `포크`;
+      case "pt-BR":
+        return `Fork`;
+      case "ru":
+        return `Форк`;
+      case "vi":
+        return `Fork`;
+      case "zh-Hans":
+        return `复刻`;
+      case "zh-Hant":
+        return `分叉`;
+      case "en-XA":
+        return `[Ƒöŕķ ~~]`;
+      case "ar-XB":
+        return `‮Fork‬`;
+    }
+    return `Fork`;
+  }
   function settingsGeneralCustomApi() {
     switch (currentLanguage()) {
       case "ar":
@@ -219125,6 +219156,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsForgeThisMacRole,
     settingsForgeTryAgain,
     settingsForgeUnreachable,
+    settingsForkBadge,
     settingsGeneralCustomApi,
     settingsGeneralDictation,
     settingsGeneralDictationDescription,
@@ -225317,6 +225349,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsForgeThisMacRole": [],
     "settingsForgeTryAgain": [],
     "settingsForgeUnreachable": ["host"],
+    "settingsForkBadge": [],
     "settingsGeneralCustomApi": [],
     "settingsGeneralDictation": [],
     "settingsGeneralDictationDescription": ["place"],

@@ -6112,6 +6112,7 @@
     <string name="settingsForgeThisMacRole">esta computadora · abre, comprueba y fusiona solicitudes de incorporación de cambios</string>
     <string name="settingsForgeTryAgain">Volver a intentar</string>
     <string name="settingsForgeUnreachable">No se pudo conectar con %1$s: vuelve a intentarlo.</string>
+    <string name="settingsForkBadge">Fork</string>
     <string name="settingsGeneralCustomApi">API personalizada</string>
     <string name="settingsGeneralDictation">Dictado</string>
     <string name="settingsGeneralDictationDescription">Presiona o mantén la tecla para hablar en lugar de escribir; se transcribe en %1$s. Desactivado deja la tecla y el micrófono a otras apps.</string>

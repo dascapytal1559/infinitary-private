@@ -5100,6 +5100,7 @@
 "settingsForgeThisMacRole" = "這台電腦 · 開啟、檢查並合併 pull request";
 "settingsForgeTryAgain" = "再試一次";
 "settingsForgeUnreachable" = "無法連絡 %1$@，請再試一次。";
+"settingsForkBadge" = "分叉";
 "settingsGeneralCustomApi" = "自訂 API";
 "settingsGeneralDictation" = "聽寫";
 "settingsGeneralDictationDescription" = "按下或按住這個鍵，就能用說的代替打字，在 %1$@ 上轉成文字。關閉後，這個鍵和麥克風會留給其他 App 使用。";

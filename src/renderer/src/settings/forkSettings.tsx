@@ -1,0 +1,32 @@
+import * as m from "@shared/i18n/messages.generated";
+import { Badge } from "../design";
+
+/**
+ * The Settings places only this fork has, by the place's id, and where each is
+ * marked: on its own row, or once on the heading of a section whose rows are
+ * all the fork's. A new fork-only row joins this list (FORK.md). Upstream rows
+ * the fork only reshaped are not listed.
+ */
+export const FORK_SETTINGS: Readonly<Record<string, "row" | "heading">> = {
+  "crew-work-titles": "row",
+  "dependency-arrows": "heading",
+  "left-side": "heading",
+  // A project page's Icon row has no Settings place; this names it for the list.
+  "project-icon": "row",
+  "queued-rows": "heading",
+  "right-side": "heading",
+  "theme-follow": "row",
+};
+
+/** The mark after the name of a fork-only setting. */
+export function ForkBadge() {
+  return (
+    // Tighter than a Badge elsewhere, so it sits in a title's line without heightening it.
+    <Badge
+      tone="accent"
+      style={{ marginInlineStart: "var(--space-2)", padding: "0 5px", lineHeight: 1.3 }}
+    >
+      {m.settingsForkBadge()}
+    </Badge>
+  );
+}

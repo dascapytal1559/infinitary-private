@@ -29,6 +29,7 @@ import { createRemoveFlow, removablePanel, useRemoveFlow } from "../plugins/pane
 import { RemoveQuestion } from "../plugins/RemoveQuestion";
 import { railFolds } from "../plugins/railFolds";
 import { railStore, useRailLayout } from "../plugins/railStore";
+import { ForkBadge } from "./forkSettings";
 import { FIRSTMATE_SELECT_STYLE } from "./GeneralTab";
 import { RowKeptLine, RowRemoveButton } from "./PanelRowRemove";
 import { ProjectsPicker, ProjectsTag, usePickerProjects } from "./ProjectsPicker";
@@ -313,7 +314,10 @@ export function PanelsTab() {
   return (
     <div data-panels-settings="">
       <div style={{ marginBottom: SECTION_GAP }}>
-        <SectionLabel>{PANELS_WORDS.sides}</SectionLabel>
+        <SectionLabel>
+          {PANELS_WORDS.sides}
+          <ForkBadge />
+        </SectionLabel>
         <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
           <SettingRow
             id="left-side"
@@ -344,7 +348,10 @@ export function PanelsTab() {
         </div>
       </div>
       <div style={{ marginBottom: SECTION_GAP }}>
-        <SectionLabel>{PANELS_WORDS.tasks.heading}</SectionLabel>
+        <SectionLabel>
+          {PANELS_WORDS.tasks.heading}
+          <ForkBadge />
+        </SectionLabel>
         <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
           <SettingRow
             id="dependency-arrows"

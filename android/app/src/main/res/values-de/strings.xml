@@ -5910,6 +5910,7 @@
     <string name="settingsForgeThisMacRole">dieser Computer · öffnet, prüft und führt Pull Requests zusammen</string>
     <string name="settingsForgeTryAgain">Erneut versuchen</string>
     <string name="settingsForgeUnreachable">%1$s war nicht erreichbar – versuch es erneut.</string>
+    <string name="settingsForkBadge">Fork</string>
     <string name="settingsGeneralCustomApi">Eigene API</string>
     <string name="settingsGeneralDictation">Diktat</string>
     <string name="settingsGeneralDictationDescription">Drück oder halte die Taste, um zu sprechen statt zu tippen, transkribiert auf %1$s. Aus überlässt die Taste und das Mikrofon anderen Apps.</string>

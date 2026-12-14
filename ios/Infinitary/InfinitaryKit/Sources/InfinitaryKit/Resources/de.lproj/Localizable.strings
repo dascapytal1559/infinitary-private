@@ -5100,6 +5100,7 @@
 "settingsForgeThisMacRole" = "dieser Computer · öffnet, prüft und führt Pull Requests zusammen";
 "settingsForgeTryAgain" = "Erneut versuchen";
 "settingsForgeUnreachable" = "%1$@ war nicht erreichbar – versuch es erneut.";
+"settingsForkBadge" = "Fork";
 "settingsGeneralCustomApi" = "Eigene API";
 "settingsGeneralDictation" = "Diktat";
 "settingsGeneralDictationDescription" = "Drück oder halte die Taste, um zu sprechen statt zu tippen, transkribiert auf %1$@. Aus überlässt die Taste und das Mikrofon anderen Apps.";

@@ -21,6 +21,7 @@ import { showFirstMate } from "../devices/FirstMateSwitcher";
 import { sectionWaitsForUpdate, showsSection } from "../devices/viewWords";
 import { pluginHost } from "../plugins/host";
 import { beginPointing, settingsPlaceState } from "../plugins/point/settingsPlace";
+import { FORK_SETTINGS, ForkBadge } from "../settings/forkSettings";
 import {
   type CardSearchRow,
   cardSearchRefusal,
@@ -435,6 +436,7 @@ function SearchPanel({
                     }}
                   >
                     {row.label}
+                    {setting && FORK_SETTINGS[setting.setting.item] && <ForkBadge />}
                   </span>
                   {(card ?? setting ?? firstMate) && (
                     <span
