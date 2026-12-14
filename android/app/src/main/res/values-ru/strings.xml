@@ -3573,6 +3573,7 @@
     <string name="panelSettingsAppearance">Оформление</string>
     <string name="panelSettingsAutomation">Автоматизация</string>
     <string name="panelSettingsDevices">Устройства</string>
+    <string name="panelSettingsFork">Функции</string>
     <string name="panelSettingsGeneral">Основные</string>
     <string name="panelSettingsIntegrations">Интеграции</string>
     <string name="panelSettingsIntelligence">Интеллект</string>

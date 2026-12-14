@@ -3231,6 +3231,7 @@
     <string name="panelSettingsAppearance">모양</string>
     <string name="panelSettingsAutomation">자동화</string>
     <string name="panelSettingsDevices">기기</string>
+    <string name="panelSettingsFork">기능</string>
     <string name="panelSettingsGeneral">일반</string>
     <string name="panelSettingsIntegrations">연동</string>
     <string name="panelSettingsIntelligence">지능</string>

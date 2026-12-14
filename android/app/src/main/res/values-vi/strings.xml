@@ -3231,6 +3231,7 @@
     <string name="panelSettingsAppearance">Giao diện</string>
     <string name="panelSettingsAutomation">Tự động hóa</string>
     <string name="panelSettingsDevices">Thiết bị</string>
+    <string name="panelSettingsFork">Tính năng</string>
     <string name="panelSettingsGeneral">Chung</string>
     <string name="panelSettingsIntegrations">Tích hợp</string>
     <string name="panelSettingsIntelligence">Trí tuệ</string>

@@ -3006,6 +3006,7 @@ public enum PhoneMessages {
     public static func `panelSettingsAppearance`() -> String { PhoneWords.format("panelSettingsAppearance", []) }
     public static func `panelSettingsAutomation`() -> String { PhoneWords.format("panelSettingsAutomation", []) }
     public static func `panelSettingsDevices`() -> String { PhoneWords.format("panelSettingsDevices", []) }
+    public static func `panelSettingsFork`() -> String { PhoneWords.format("panelSettingsFork", []) }
     public static func `panelSettingsGeneral`() -> String { PhoneWords.format("panelSettingsGeneral", []) }
     public static func `panelSettingsIntegrations`() -> String { PhoneWords.format("panelSettingsIntegrations", []) }
     public static func `panelSettingsIntelligence`() -> String { PhoneWords.format("panelSettingsIntelligence", []) }
@@ -10522,6 +10523,7 @@ extension PhoneWords {
         "panelSettingsAppearance": [],
         "panelSettingsAutomation": [],
         "panelSettingsDevices": [],
+        "panelSettingsFork": [],
         "panelSettingsGeneral": [],
         "panelSettingsIntegrations": [],
         "panelSettingsIntelligence": [],

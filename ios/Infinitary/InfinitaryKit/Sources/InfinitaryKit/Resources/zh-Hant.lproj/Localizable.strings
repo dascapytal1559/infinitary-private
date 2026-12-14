@@ -2887,6 +2887,7 @@
 "panelSettingsAppearance" = "外觀";
 "panelSettingsAutomation" = "自動化";
 "panelSettingsDevices" = "裝置";
+"panelSettingsFork" = "功能";
 "panelSettingsGeneral" = "一般";
 "panelSettingsIntegrations" = "整合";
 "panelSettingsIntelligence" = "智慧等級";

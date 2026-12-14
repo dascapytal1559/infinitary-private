@@ -3801,6 +3801,7 @@
     <string name="panelSettingsAppearance">المظهر</string>
     <string name="panelSettingsAutomation">الأتمتة</string>
     <string name="panelSettingsDevices">الأجهزة</string>
+    <string name="panelSettingsFork">الميزات</string>
     <string name="panelSettingsGeneral">عام</string>
     <string name="panelSettingsIntegrations">التكاملات</string>
     <string name="panelSettingsIntelligence">الذكاء</string>

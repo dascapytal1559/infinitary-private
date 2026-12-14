@@ -3006,6 +3006,7 @@ object PhoneMessages {
     fun `panelSettingsAppearance`(): String = PhoneWords.format("panelSettingsAppearance", listOf())
     fun `panelSettingsAutomation`(): String = PhoneWords.format("panelSettingsAutomation", listOf())
     fun `panelSettingsDevices`(): String = PhoneWords.format("panelSettingsDevices", listOf())
+    fun `panelSettingsFork`(): String = PhoneWords.format("panelSettingsFork", listOf())
     fun `panelSettingsGeneral`(): String = PhoneWords.format("panelSettingsGeneral", listOf())
     fun `panelSettingsIntegrations`(): String = PhoneWords.format("panelSettingsIntegrations", listOf())
     fun `panelSettingsIntelligence`(): String = PhoneWords.format("panelSettingsIntelligence", listOf())

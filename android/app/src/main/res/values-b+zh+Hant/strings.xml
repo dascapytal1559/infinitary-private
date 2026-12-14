@@ -3231,6 +3231,7 @@
     <string name="panelSettingsAppearance">外觀</string>
     <string name="panelSettingsAutomation">自動化</string>
     <string name="panelSettingsDevices">裝置</string>
+    <string name="panelSettingsFork">功能</string>
     <string name="panelSettingsGeneral">一般</string>
     <string name="panelSettingsIntegrations">整合</string>
     <string name="panelSettingsIntelligence">智慧等級</string>

@@ -12,6 +12,7 @@ import { FrameMount } from "../plugins/frames/FrameMount";
 import { orderSettingsSections, pluginHost, useContributions } from "../plugins/host";
 import { HomeUpdateRow } from "./HomeUpdateRow";
 import { SettingsFindField } from "./SettingsFindField";
+import { ForkBadge } from "./forkSettings";
 import { SharingAsk } from "./SharingSection";
 import "./settingsScreen.css";
 import { SETTINGS_TOP_PAD_PX } from "./settingRows";
@@ -287,7 +288,11 @@ function SettingsTab({
       tabIndex={selected ? 0 : -1}
       onClick={onPick}
     >
-      <span data-settings-tab-label="">{label}</span>
+      <span data-settings-tab-label="">
+        {label}
+        {/* The one section that is all the fork's, so it carries the mark for its rows. */}
+        {id === "fork" && <ForkBadge />}
+      </span>
     </button>
   );
 }

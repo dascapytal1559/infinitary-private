@@ -2887,6 +2887,7 @@
 "panelSettingsAppearance" = "Erscheinungsbild";
 "panelSettingsAutomation" = "Automatisierung";
 "panelSettingsDevices" = "Geräte";
+"panelSettingsFork" = "Funktionen";
 "panelSettingsGeneral" = "Allgemein";
 "panelSettingsIntegrations" = "Integrationen";
 "panelSettingsIntelligence" = "Intelligenz";

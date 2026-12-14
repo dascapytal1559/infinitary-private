@@ -49,6 +49,7 @@ describe("Settings column", () => {
         "integrations",
         "secrets", // INF-7970's approved plan, part 1: Secrets at the same bar as there.
         "devices",
+        "fork", // The fork's list is built into the window, so a view reads it too.
       ]);
     } finally {
       remove();

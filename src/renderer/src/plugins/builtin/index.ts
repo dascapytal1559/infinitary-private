@@ -20,6 +20,7 @@ import {
 import { AppearanceTab } from "../../settings/AppearanceTab";
 import { AutomationTab } from "../../settings/AutomationTab";
 import { DevicesTab } from "../../settings/DevicesTab";
+import { ForkTab } from "../../settings/ForkTab";
 import { GeneralTab } from "../../settings/GeneralTab";
 import { IntegrationsTab } from "../../settings/IntegrationsTab";
 import { KeyboardTab } from "../../settings/KeyboardTab";
@@ -135,6 +136,8 @@ export function recordTemplate(taskId: string, knowledge = false): FrameTemplate
 
 export const builtinBindings: PluginBindings = {
   settingsSections: {
+    // Built into the window, so it asks nothing of any first mate.
+    fork: { Component: ForkTab, onAView: true, onAnOlderFirstMate: true },
     // A view shows every section but Observe (docs/view.md, "Settings on a view").
     general: { Component: GeneralTab, onAView: true },
     // On a Mac that controls another, its own look (docs/view.md).

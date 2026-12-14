@@ -89372,6 +89372,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Devices`;
   }
+  function panelSettingsFork() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الميزات`;
+      case "de":
+        return `Funktionen`;
+      case "es":
+        return `Funciones`;
+      case "fr":
+        return `Fonctions`;
+      case "ja":
+        return `機能`;
+      case "ko":
+        return `기능`;
+      case "pt-BR":
+        return `Recursos`;
+      case "ru":
+        return `Функции`;
+      case "vi":
+        return `Tính năng`;
+      case "zh-Hans":
+        return `功能`;
+      case "zh-Hant":
+        return `功能`;
+      case "en-XA":
+        return `[Ƒéáţûŕéš ~~~]`;
+      case "ar-XB":
+        return `‮Features‬`;
+    }
+    return `Features`;
+  }
   function panelSettingsGeneral() {
     switch (currentLanguage()) {
       case "ar":
@@ -217537,6 +217568,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelSettingsAppearance,
     panelSettingsAutomation,
     panelSettingsDevices,
+    panelSettingsFork,
     panelSettingsGeneral,
     panelSettingsIntegrations,
     panelSettingsIntelligence,
@@ -223727,6 +223759,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelSettingsAppearance": [],
     "panelSettingsAutomation": [],
     "panelSettingsDevices": [],
+    "panelSettingsFork": [],
     "panelSettingsGeneral": [],
     "panelSettingsIntegrations": [],
     "panelSettingsIntelligence": [],

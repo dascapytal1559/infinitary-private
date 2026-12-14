@@ -2657,6 +2657,7 @@
   {"said":{"m":"panelSettingsAppearance"},"words":"Appearance"},
   {"said":{"m":"panelSettingsAutomation"},"words":"Automation"},
   {"said":{"m":"panelSettingsDevices"},"words":"Devices"},
+  {"said":{"m":"panelSettingsFork"},"words":"Features"},
   {"said":{"m":"panelSettingsGeneral"},"words":"General"},
   {"said":{"m":"panelSettingsIntegrations"},"words":"Integrations"},
   {"said":{"m":"panelSettingsIntelligence"},"words":"Intelligence"},

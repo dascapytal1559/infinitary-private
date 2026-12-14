@@ -92,6 +92,7 @@ const SECTION_LABELS = {
   secrets: m.panelSettingsSecrets,
   devices: m.panelSettingsDevices,
   observe: m.panelSettingsObserve,
+  fork: m.panelSettingsFork,
 } satisfies Record<string, () => string>;
 
 function wordSectionLabels(manifest: PluginManifest): PluginManifest {
@@ -143,6 +144,8 @@ export const builtinManifest: PluginManifest = wordSectionLabels(
         // Your devices (docs/devices.md): what was added, each with Remove,
         // the link that adds a Mac, and the address a link sends it to.
         { id: "devices", label: SECTION_LABELS.devices(), order: 26, width: "wide" },
+        // What this fork adds to upstream, from FORK.md (FORK.md).
+        { id: "fork", label: SECTION_LABELS.fork(), order: 27, width: "wide" },
         // Development and alpha builds (docs/dev-observe.md); the binding's gate decides.
         { id: "observe", label: SECTION_LABELS.observe(), order: 30, width: "wide" },
       ],

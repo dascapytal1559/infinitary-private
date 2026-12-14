@@ -3345,6 +3345,7 @@
     <string name="panelSettingsAppearance">Appearance</string>
     <string name="panelSettingsAutomation">Automation</string>
     <string name="panelSettingsDevices">Devices</string>
+    <string name="panelSettingsFork">Features</string>
     <string name="panelSettingsGeneral">General</string>
     <string name="panelSettingsIntegrations">Integrations</string>
     <string name="panelSettingsIntelligence">Intelligence</string>
