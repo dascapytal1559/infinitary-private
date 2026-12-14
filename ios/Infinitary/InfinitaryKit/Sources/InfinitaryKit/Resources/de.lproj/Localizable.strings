@@ -7081,9 +7081,14 @@
 "updateDownloadRefused" = "Der Download hat nicht begonnen (der Server antwortete %1$@). Versuche es später erneut.";
 "updateDownloadStopped" = "Der Download brach vor dem Ende ab. Versuche es erneut.";
 "updateDownloadUnreachable" = "Infinitary konnte den Download nicht erreichen. Prüfe deine Verbindung und versuche es erneut.";
+"updateForkBuildCopying" = "%2$@ aus %1$@ wird gebaut: Der Code wird kopiert.";
 "updateForkBuildFailed" = "%1$@ ließ sich nicht bauen. Drücke „Nach Updates suchen“, um es erneut zu versuchen. Das Build-Protokoll liegt unter %2$@.";
+"updateForkBuildInstalling" = "%2$@ aus %1$@ wird gebaut: Pakete werden installiert.";
+"updateForkBuildPackaging" = "%2$@ aus %1$@ wird gebaut: Die App wird gepackt.";
+"updateForkBuildSigning" = "%2$@ aus %1$@ wird gebaut: Die App wird signiert.";
 "updateForkBuilding" = "%2$@ aus %1$@ wird gebaut.";
 "updateForkNotInstalled" = "%1$@ wurde nicht installiert, daher hat sich nichts geändert.";
+"updateForkPressToBuild" = "Drücke „Nach Updates suchen“, um ihn zu bauen.";
 "updateForkReady" = "Ein Build von %1$@ ist bereit. Wähle „Update and restart“, um ihn zu installieren.";
 "updateForkRolledBack" = "%1$@ ist nicht gestartet, daher ist die vorherige Version zurück.";
 "updateInstallerNoStart" = "Das Installationsprogramm konnte nicht starten, daher wurde nichts installiert.";

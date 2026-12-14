@@ -7830,9 +7830,14 @@
     <string name="updateDownloadRefused">下載未能開始（伺服器回應 %1$s）。請稍後再試。</string>
     <string name="updateDownloadStopped">下載在完成前中斷。請再試一次。</string>
     <string name="updateDownloadUnreachable">Infinitary 無法連線到下載位址。請檢查網路連線後再試一次。</string>
+    <string name="updateForkBuildCopying">正在從 %1$s 建置 %2$s：正在複製程式碼。</string>
     <string name="updateForkBuildFailed">%1$s 建置失敗。按「檢查更新」可再試一次。建置記錄位於 %2$s。</string>
+    <string name="updateForkBuildInstalling">正在從 %1$s 建置 %2$s：正在安裝套件。</string>
+    <string name="updateForkBuildPackaging">正在從 %1$s 建置 %2$s：正在封裝 App。</string>
+    <string name="updateForkBuildSigning">正在從 %1$s 建置 %2$s：正在為 App 簽署。</string>
     <string name="updateForkBuilding">正在從 %1$s 建置 %2$s。</string>
     <string name="updateForkNotInstalled">%1$s 未安裝，因此沒有任何變更。</string>
+    <string name="updateForkPressToBuild">按「檢查更新」即可建置。</string>
     <string name="updateForkReady">%1$s 的建置已就緒。選擇「Update and restart」即可安裝。</string>
     <string name="updateForkRolledBack">%1$s 無法啟動，已回到先前的版本。</string>
     <string name="updateInstallerNoStart">安裝程式無法啟動，因此未安裝任何內容。</string>

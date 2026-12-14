@@ -7329,9 +7329,14 @@ updateDownloadNoWrite	folder
 updateDownloadRefused	status	
 updateDownloadStopped		
 updateDownloadUnreachable		
+updateForkBuildCopying	branch,commit	
 updateForkBuildFailed	commit,log	
+updateForkBuildInstalling	branch,commit	
+updateForkBuildPackaging	branch,commit	
+updateForkBuildSigning	branch,commit	
 updateForkBuilding	branch,commit	
 updateForkNotInstalled	commit	
+updateForkPressToBuild		
 updateForkReady	commit	
 updateForkRolledBack	commit	
 updateInstallerNoStart		

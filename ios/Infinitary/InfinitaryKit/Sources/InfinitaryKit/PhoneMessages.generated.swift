@@ -7335,9 +7335,14 @@ public enum PhoneMessages {
     public static func `updateDownloadRefused`(`status`: String) -> String { PhoneWords.format("updateDownloadRefused", [`status`]) }
     public static func `updateDownloadStopped`() -> String { PhoneWords.format("updateDownloadStopped", []) }
     public static func `updateDownloadUnreachable`() -> String { PhoneWords.format("updateDownloadUnreachable", []) }
+    public static func `updateForkBuildCopying`(`branch`: String, `commit`: String) -> String { PhoneWords.format("updateForkBuildCopying", [`branch`, `commit`]) }
     public static func `updateForkBuildFailed`(`commit`: String, `log`: String) -> String { PhoneWords.format("updateForkBuildFailed", [`commit`, `log`]) }
+    public static func `updateForkBuildInstalling`(`branch`: String, `commit`: String) -> String { PhoneWords.format("updateForkBuildInstalling", [`branch`, `commit`]) }
+    public static func `updateForkBuildPackaging`(`branch`: String, `commit`: String) -> String { PhoneWords.format("updateForkBuildPackaging", [`branch`, `commit`]) }
+    public static func `updateForkBuildSigning`(`branch`: String, `commit`: String) -> String { PhoneWords.format("updateForkBuildSigning", [`branch`, `commit`]) }
     public static func `updateForkBuilding`(`branch`: String, `commit`: String) -> String { PhoneWords.format("updateForkBuilding", [`branch`, `commit`]) }
     public static func `updateForkNotInstalled`(`commit`: String) -> String { PhoneWords.format("updateForkNotInstalled", [`commit`]) }
+    public static func `updateForkPressToBuild`() -> String { PhoneWords.format("updateForkPressToBuild", []) }
     public static func `updateForkReady`(`commit`: String) -> String { PhoneWords.format("updateForkReady", [`commit`]) }
     public static func `updateForkRolledBack`(`commit`: String) -> String { PhoneWords.format("updateForkRolledBack", [`commit`]) }
     public static func `updateInstallerNoStart`() -> String { PhoneWords.format("updateInstallerNoStart", []) }
@@ -14852,9 +14857,14 @@ extension PhoneWords {
         "updateDownloadRefused": ["status"],
         "updateDownloadStopped": [],
         "updateDownloadUnreachable": [],
+        "updateForkBuildCopying": ["branch", "commit"],
         "updateForkBuildFailed": ["commit", "log"],
+        "updateForkBuildInstalling": ["branch", "commit"],
+        "updateForkBuildPackaging": ["branch", "commit"],
+        "updateForkBuildSigning": ["branch", "commit"],
         "updateForkBuilding": ["branch", "commit"],
         "updateForkNotInstalled": ["commit"],
+        "updateForkPressToBuild": [],
         "updateForkReady": ["commit"],
         "updateForkRolledBack": ["commit"],
         "updateInstallerNoStart": [],

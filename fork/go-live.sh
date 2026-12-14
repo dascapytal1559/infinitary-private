@@ -30,8 +30,16 @@ RUN_LABEL="${FORK_RUN_LABEL:-com.getinfinitary.infinitary.run}"
 SIGN_IDENTITY="${FORK_SIGN_IDENTITY:-9B1EEBEB13B7CB27C4D91C2F443009E70212BF77}"
 # How long a build that was just installed has to say its first mate started.
 START_SECONDS="${FORK_START_SECONDS:-60}"
+# Where the app's updater reads which step its build is at (src/core/update/forkUpdates.ts).
+BUILD_PROGRESS="${FORK_BUILD_PROGRESS:-}"
 
 say() { printf 'go-live: %s\n' "$*"; }
+# A build step begins: its name, and how many of the build's 4 steps are done.
+step() {
+  if [ -n "$BUILD_PROGRESS" ]; then
+    printf '{"step":"%s","done":%d,"of":4}\n' "$1" "$2" >"$BUILD_PROGRESS"
+  fi
+}
 fail() {
   printf 'go-live: %s\n' "$*" >&2
   exit 1
@@ -366,6 +374,7 @@ trap cleanup EXIT
 
 src="$build_root/src"
 say "building $version from $(git -C "$repo" log -1 --format='%h %s' "$commit")"
+step copy 0
 git clone --quiet --shared --no-checkout "$repo" "$src"
 git -C "$src" checkout --quiet --detach "$commit"
 
@@ -373,6 +382,7 @@ git -C "$src" checkout --quiet --detach "$commit"
 # lockfile's integrity hash, and nothing resolved fresh. The captain's
 # seven-day wait governs choosing a version, not installing a pinned one.
 say "installing packages"
+step install 1
 pnpm -C "$src" install --frozen-lockfile
 
 # The steps of package.json's `package:mac`, in its order (keep them in step),
@@ -381,6 +391,7 @@ pnpm -C "$src" install --frozen-lockfile
 # signing by electron-builder, which would otherwise sign with upstream's
 # Developer ID hook. The bundle is signed below instead.
 say "building the app"
+step build 2
 (
   cd "$src"
   node scripts/generate-messages.ts --compiled
@@ -421,6 +432,7 @@ node -e 'require("node:fs").writeFileSync(process.argv[1], JSON.stringify({ comm
   "$app/Contents/Resources/fork-build.json" "$commit" "$repo" "$INSTALL_PATH"
 
 say "signing"
+step sign 3
 codesign --force --deep --timestamp=none --sign "$SIGN_IDENTITY" "$app"
 codesign --verify --deep --strict "$app"
 say "signature verified"

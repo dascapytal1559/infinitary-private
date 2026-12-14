@@ -1511,7 +1511,7 @@ export async function createServices(
       stopAccountIntervals();
       // The daily read of each phone's box of letters (docs/phone-push.md, "Letters").
       notifier.stop();
-      // A build of the fork stops watching main, and any build it is making (FORK.md).
+      // A build of the fork stops any build it is making (FORK.md).
       updateChecker.dispose?.();
       return usageRoutes.stop(() => usage.usageReporter.stop().then(() => org.telemetry.stop()));
     },

@@ -7081,9 +7081,14 @@
 "updateDownloadRefused" = "The download did not start (the server answered %1$@). Try again later.";
 "updateDownloadStopped" = "The download stopped before it finished. Try again.";
 "updateDownloadUnreachable" = "Infinitary could not reach the download. Check your connection and try again.";
+"updateForkBuildCopying" = "Building %2$@ from %1$@: copying its code.";
 "updateForkBuildFailed" = "%1$@ did not build. Press Check for updates to try again. The build log is %2$@.";
+"updateForkBuildInstalling" = "Building %2$@ from %1$@: installing packages.";
+"updateForkBuildPackaging" = "Building %2$@ from %1$@: packaging the app.";
+"updateForkBuildSigning" = "Building %2$@ from %1$@: signing the app.";
 "updateForkBuilding" = "Building %2$@ from %1$@.";
 "updateForkNotInstalled" = "%1$@ was not installed, so nothing changed.";
+"updateForkPressToBuild" = "Press Check for updates to build it.";
 "updateForkReady" = "A build of %1$@ is ready. Choose Update and restart to install it.";
 "updateForkRolledBack" = "%1$@ did not start, so the previous version is back.";
 "updateInstallerNoStart" = "The installer could not start, so nothing was installed.";

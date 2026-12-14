@@ -77,6 +77,7 @@ export async function refreshUpdateStatus(): Promise<void> {
     // A view's update can start before this window listens for its push, as when a
     // command-started first mate opens it to install: the first reading naming who asked opens the notice.
     if (status.askedFrom && !before?.askedFrom) followAskedUpdate();
+    followCheck(status);
   } catch {
     /* An unanswered check never invents an offer. */
   }
@@ -90,7 +91,10 @@ export function checkForUpdates(): Promise<void> {
     const own = ++reading;
     try {
       const status = await window.infinitary.update.check();
-      if (own === reading) useUpdateState.setState({ status });
+      if (own === reading) {
+        useUpdateState.setState({ status });
+        followCheck(status);
+      }
     } catch {
       // An unanswered check never invents an offer, nor says the copy is up to date.
       const previous = useUpdateState.getState().status;
@@ -106,6 +110,28 @@ export function checkForUpdates(): Promise<void> {
     }
   })();
   return pressed;
+}
+
+/** A check under way that says how far it has come, as a build of the fork does (FORK.md). */
+const checkMoves = (status: UpdateStatus | null): boolean =>
+  status?.phase === "checking" && status.percent !== undefined;
+
+let followingCheck: ReturnType<typeof setInterval> | null = null;
+
+/**
+ * A check that goes on after its answer, saying how far it has come, is read
+ * every second until it ends, so its progress moves where it was pressed.
+ */
+function followCheck(status: UpdateStatus): void {
+  if (followingCheck || !checkMoves(status)) return;
+  followingCheck = setInterval(() => {
+    void refreshUpdateStatus().then(() => {
+      if (!checkMoves(useUpdateState.getState().status) && followingCheck) {
+        clearInterval(followingCheck);
+        followingCheck = null;
+      }
+    });
+  }, 1000);
 }
 
 export async function chooseUpdateChannel(channel: UpdateChannel): Promise<void> {

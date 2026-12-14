@@ -7081,9 +7081,14 @@
 "updateDownloadRefused" = "Le téléchargement n’a pas démarré (le serveur a répondu %1$@). Réessayez plus tard.";
 "updateDownloadStopped" = "Le téléchargement s’est arrêté avant la fin. Réessayez.";
 "updateDownloadUnreachable" = "Infinitary n’a pas pu accéder au téléchargement. Vérifiez votre connexion et réessayez.";
+"updateForkBuildCopying" = "Compilation de %2$@ depuis %1$@ : copie de son code.";
 "updateForkBuildFailed" = "%1$@ n’a pas pu être compilé. Appuyez sur « Rechercher des mises à jour » pour réessayer. Le journal de compilation est dans %2$@.";
+"updateForkBuildInstalling" = "Compilation de %2$@ depuis %1$@ : installation des paquets.";
+"updateForkBuildPackaging" = "Compilation de %2$@ depuis %1$@ : empaquetage de l’app.";
+"updateForkBuildSigning" = "Compilation de %2$@ depuis %1$@ : signature de l’app.";
 "updateForkBuilding" = "Compilation de %2$@ depuis %1$@.";
 "updateForkNotInstalled" = "%1$@ n’a pas été installé, rien n’a donc changé.";
+"updateForkPressToBuild" = "Appuyez sur « Rechercher des mises à jour » pour le compiler.";
 "updateForkReady" = "Une compilation de %1$@ est prête. Choisissez « Update and restart » pour l’installer.";
 "updateForkRolledBack" = "%1$@ n’a pas démarré, la version précédente est donc revenue.";
 "updateInstallerNoStart" = "Le programme d’installation n’a pas pu démarrer ; rien n’a donc été installé.";

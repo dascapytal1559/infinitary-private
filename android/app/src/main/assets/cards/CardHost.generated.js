@@ -208925,6 +208925,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Infinitary could not reach the download. Check your connection and try again.`;
   }
+  function updateForkBuildCopying(input2) {
+    const branch = input2.branch;
+    const commit = input2.commit;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يجري بناء ${commit} من ${branch}: نسخ شيفرته.`;
+      case "de":
+        return `${commit} aus ${branch} wird gebaut: Der Code wird kopiert.`;
+      case "es":
+        return `Compilando ${commit} de ${branch}: copiando su código.`;
+      case "fr":
+        return `Compilation de ${commit} depuis ${branch} : copie de son code.`;
+      case "ja":
+        return `${branch} の ${commit} をビルドしています（コードをコピー中）。`;
+      case "ko":
+        return `${branch}의 ${commit}을(를) 빌드하고 있습니다(코드 복사 중).`;
+      case "pt-BR":
+        return `Compilando ${commit} de ${branch}: copiando o código.`;
+      case "ru":
+        return `Идёт сборка ${commit} из ${branch}: копирование кода.`;
+      case "vi":
+        return `Đang dựng ${commit} từ ${branch}: đang sao chép mã.`;
+      case "zh-Hans":
+        return `正在从 ${branch} 构建 ${commit}：正在复制代码。`;
+      case "zh-Hant":
+        return `正在從 ${branch} 建置 ${commit}：正在複製程式碼。`;
+      case "en-XA":
+        return `[Ɓûîļðîñĝ ${commit} ƒŕöɱ ${branch}: çöþýîñĝ îţš çöðé. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Building ‬${commit}‮ from ‬${branch}‮: copying its code.‬`;
+    }
+    return `Building ${commit} from ${branch}: copying its code.`;
+  }
   function updateForkBuildFailed(input2) {
     const commit = input2.commit;
     const log = input2.log;
@@ -208957,6 +208990,105 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${commit}‮ did not build. Press Check for updates to try again. The build log is ‬${log}‮.‬`;
     }
     return `${commit} did not build. Press Check for updates to try again. The build log is ${log}.`;
+  }
+  function updateForkBuildInstalling(input2) {
+    const branch = input2.branch;
+    const commit = input2.commit;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يجري بناء ${commit} من ${branch}: تثبيت الحزم.`;
+      case "de":
+        return `${commit} aus ${branch} wird gebaut: Pakete werden installiert.`;
+      case "es":
+        return `Compilando ${commit} de ${branch}: instalando paquetes.`;
+      case "fr":
+        return `Compilation de ${commit} depuis ${branch} : installation des paquets.`;
+      case "ja":
+        return `${branch} の ${commit} をビルドしています（パッケージをインストール中）。`;
+      case "ko":
+        return `${branch}의 ${commit}을(를) 빌드하고 있습니다(패키지 설치 중).`;
+      case "pt-BR":
+        return `Compilando ${commit} de ${branch}: instalando pacotes.`;
+      case "ru":
+        return `Идёт сборка ${commit} из ${branch}: установка пакетов.`;
+      case "vi":
+        return `Đang dựng ${commit} từ ${branch}: đang cài các gói.`;
+      case "zh-Hans":
+        return `正在从 ${branch} 构建 ${commit}：正在安装软件包。`;
+      case "zh-Hant":
+        return `正在從 ${branch} 建置 ${commit}：正在安裝套件。`;
+      case "en-XA":
+        return `[Ɓûîļðîñĝ ${commit} ƒŕöɱ ${branch}: îñšţáļļîñĝ þáçķáĝéš. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Building ‬${commit}‮ from ‬${branch}‮: installing packages.‬`;
+    }
+    return `Building ${commit} from ${branch}: installing packages.`;
+  }
+  function updateForkBuildPackaging(input2) {
+    const branch = input2.branch;
+    const commit = input2.commit;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يجري بناء ${commit} من ${branch}: تحزيم التطبيق.`;
+      case "de":
+        return `${commit} aus ${branch} wird gebaut: Die App wird gepackt.`;
+      case "es":
+        return `Compilando ${commit} de ${branch}: empaquetando la app.`;
+      case "fr":
+        return `Compilation de ${commit} depuis ${branch} : empaquetage de l’app.`;
+      case "ja":
+        return `${branch} の ${commit} をビルドしています（アプリをパッケージ化中）。`;
+      case "ko":
+        return `${branch}의 ${commit}을(를) 빌드하고 있습니다(앱 패키징 중).`;
+      case "pt-BR":
+        return `Compilando ${commit} de ${branch}: empacotando o app.`;
+      case "ru":
+        return `Идёт сборка ${commit} из ${branch}: упаковка приложения.`;
+      case "vi":
+        return `Đang dựng ${commit} từ ${branch}: đang đóng gói ứng dụng.`;
+      case "zh-Hans":
+        return `正在从 ${branch} 构建 ${commit}：正在打包应用。`;
+      case "zh-Hant":
+        return `正在從 ${branch} 建置 ${commit}：正在封裝 App。`;
+      case "en-XA":
+        return `[Ɓûîļðîñĝ ${commit} ƒŕöɱ ${branch}: þáçķáĝîñĝ ţĥé áþþ. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Building ‬${commit}‮ from ‬${branch}‮: packaging the app.‬`;
+    }
+    return `Building ${commit} from ${branch}: packaging the app.`;
+  }
+  function updateForkBuildSigning(input2) {
+    const branch = input2.branch;
+    const commit = input2.commit;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يجري بناء ${commit} من ${branch}: توقيع التطبيق.`;
+      case "de":
+        return `${commit} aus ${branch} wird gebaut: Die App wird signiert.`;
+      case "es":
+        return `Compilando ${commit} de ${branch}: firmando la app.`;
+      case "fr":
+        return `Compilation de ${commit} depuis ${branch} : signature de l’app.`;
+      case "ja":
+        return `${branch} の ${commit} をビルドしています（アプリに署名中）。`;
+      case "ko":
+        return `${branch}의 ${commit}을(를) 빌드하고 있습니다(앱 서명 중).`;
+      case "pt-BR":
+        return `Compilando ${commit} de ${branch}: assinando o app.`;
+      case "ru":
+        return `Идёт сборка ${commit} из ${branch}: подпись приложения.`;
+      case "vi":
+        return `Đang dựng ${commit} từ ${branch}: đang ký ứng dụng.`;
+      case "zh-Hans":
+        return `正在从 ${branch} 构建 ${commit}：正在为应用签名。`;
+      case "zh-Hant":
+        return `正在從 ${branch} 建置 ${commit}：正在為 App 簽署。`;
+      case "en-XA":
+        return `[Ɓûîļðîñĝ ${commit} ƒŕöɱ ${branch}: šîĝñîñĝ ţĥé áþþ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Building ‬${commit}‮ from ‬${branch}‮: signing the app.‬`;
+    }
+    return `Building ${commit} from ${branch}: signing the app.`;
   }
   function updateForkBuilding(input2) {
     const branch = input2.branch;
@@ -209022,6 +209154,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${commit}‮ was not installed, so nothing changed.‬`;
     }
     return `${commit} was not installed, so nothing changed.`;
+  }
+  function updateForkPressToBuild() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اضغط «التحقق من التحديثات» لبنائه.`;
+      case "de":
+        return `Drücke „Nach Updates suchen“, um ihn zu bauen.`;
+      case "es":
+        return `Pulsa «Buscar actualizaciones» para compilarla.`;
+      case "fr":
+        return `Appuyez sur « Rechercher des mises à jour » pour le compiler.`;
+      case "ja":
+        return `「アップデートを確認」を押すとビルドします。`;
+      case "ko":
+        return `‘업데이트 확인’을 누르면 빌드합니다.`;
+      case "pt-BR":
+        return `Pressione "Verificar atualizações" para compilá-lo.`;
+      case "ru":
+        return `Нажмите «Проверить обновления», чтобы собрать его.`;
+      case "vi":
+        return `Nhấn "Kiểm tra cập nhật" để dựng.`;
+      case "zh-Hans":
+        return `按“检查更新”即可构建。`;
+      case "zh-Hant":
+        return `按「檢查更新」即可建置。`;
+      case "en-XA":
+        return `[Þŕéšš Çĥéçķ ƒöŕ ûþðáţéš ţö ƀûîļð îţ. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Press Check for updates to build it.‬`;
+    }
+    return `Press Check for updates to build it.`;
   }
   function updateForkReady(input2) {
     const commit = input2.commit;
@@ -220878,9 +221041,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updateDownloadRefused,
     updateDownloadStopped,
     updateDownloadUnreachable,
+    updateForkBuildCopying,
     updateForkBuildFailed,
+    updateForkBuildInstalling,
+    updateForkBuildPackaging,
+    updateForkBuildSigning,
     updateForkBuilding,
     updateForkNotInstalled,
+    updateForkPressToBuild,
     updateForkReady,
     updateForkRolledBack,
     updateInstallerNoStart,
@@ -227069,9 +227237,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updateDownloadRefused": ["status"],
     "updateDownloadStopped": [],
     "updateDownloadUnreachable": [],
+    "updateForkBuildCopying": ["branch", "commit"],
     "updateForkBuildFailed": ["commit", "log"],
+    "updateForkBuildInstalling": ["branch", "commit"],
+    "updateForkBuildPackaging": ["branch", "commit"],
+    "updateForkBuildSigning": ["branch", "commit"],
     "updateForkBuilding": ["branch", "commit"],
     "updateForkNotInstalled": ["commit"],
+    "updateForkPressToBuild": [],
     "updateForkReady": ["commit"],
     "updateForkRolledBack": ["commit"],
     "updateInstallerNoStart": [],

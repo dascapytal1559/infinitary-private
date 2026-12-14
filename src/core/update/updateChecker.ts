@@ -893,8 +893,8 @@ export type InstalledUpdateCheckerOptions = {
    */
   policy?: ChannelPolicy;
   /**
-   * The program that runs the crew, which on a build of the fork watches its
-   * main (./forkUpdates.ts).
+   * The program that runs the crew, which a build of the fork it installed
+   * reports to (./forkUpdates.ts).
    */
   runsCrew?: boolean;
   /** Says a build of the fork is ready, on this computer. */

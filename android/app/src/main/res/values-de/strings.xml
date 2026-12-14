@@ -8079,9 +8079,14 @@
     <string name="updateDownloadRefused">Der Download hat nicht begonnen (der Server antwortete %1$s). Versuche es später erneut.</string>
     <string name="updateDownloadStopped">Der Download brach vor dem Ende ab. Versuche es erneut.</string>
     <string name="updateDownloadUnreachable">Infinitary konnte den Download nicht erreichen. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="updateForkBuildCopying">%2$s aus %1$s wird gebaut: Der Code wird kopiert.</string>
     <string name="updateForkBuildFailed">%1$s ließ sich nicht bauen. Drücke „Nach Updates suchen“, um es erneut zu versuchen. Das Build-Protokoll liegt unter %2$s.</string>
+    <string name="updateForkBuildInstalling">%2$s aus %1$s wird gebaut: Pakete werden installiert.</string>
+    <string name="updateForkBuildPackaging">%2$s aus %1$s wird gebaut: Die App wird gepackt.</string>
+    <string name="updateForkBuildSigning">%2$s aus %1$s wird gebaut: Die App wird signiert.</string>
     <string name="updateForkBuilding">%2$s aus %1$s wird gebaut.</string>
     <string name="updateForkNotInstalled">%1$s wurde nicht installiert, daher hat sich nichts geändert.</string>
+    <string name="updateForkPressToBuild">Drücke „Nach Updates suchen“, um ihn zu bauen.</string>
     <string name="updateForkReady">Ein Build von %1$s ist bereit. Wähle „Update and restart“, um ihn zu installieren.</string>
     <string name="updateForkRolledBack">%1$s ist nicht gestartet, daher ist die vorherige Version zurück.</string>
     <string name="updateInstallerNoStart">Das Installationsprogramm konnte nicht starten, daher wurde nichts installiert.</string>

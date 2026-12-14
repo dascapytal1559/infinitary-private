@@ -24,19 +24,25 @@ import {
 } from "./forkUpdates";
 import { createUpdateSaving } from "./updateWork";
 
-// The captain's ask for the fork: build main when it moves past the installed
+// The captain's ask for the fork: build main once it is past the installed
 // build, and install it only on their Update and restart (the five-step fix of
 // the slow self-update they approved, which dropped install-when-quiet).
+// Their later ask, "Build only when I press Check for updates": nothing builds
+// until that press, and the build shows its progress while it runs.
 
 /**
  * Stands in for `fork/go-live.sh`, which needs a Mac and a signing identity:
- * `--build-only` leaves an app folder or fails as the commit's script says;
- * `--self-update` records what it was handed and waits to be told to give up.
+ * `--build-only` says it is installing packages, waits while a `hold` file is
+ * in the builds folder, then leaves an app folder or fails as the commit's
+ * script says; `--self-update` records what it was handed and waits to be
+ * told to give up.
  */
 const script = (build: "ok" | "fails") => `#!/usr/bin/env bash
 if [ "$1" = --build-only ]; then
   while [ $# -gt 0 ]; do [ "$1" = --into ] && into=$2; shift; done
   echo "$into" >>"$into/../builds-made"
+  printf '{"step":"install","done":1,"of":4}\n' >"$FORK_BUILD_PROGRESS"
+  while [ -f "$into/../hold" ]; do sleep 0.05; done
   ${build === "ok" ? 'mkdir -p "$into/Infinitary.app"' : "exit 1"}
 else
   printf '%s\\n%s\\n' "$FORK_INSTALL_PATH" "$FORK_DATA_DIR" >"$2/handed-over"
@@ -81,7 +87,7 @@ async function fork() {
     resuming: () => [],
   };
   const notify = vi.fn();
-  const start = () => {
+  const start = (everyMs = 60 * 60 * 1000) => {
     const checker = createForkUpdateChecker({
       build: { commit: installed, repo, installPath },
       currentVersion: "0.8.17",
@@ -90,8 +96,7 @@ async function fork() {
       saving: createUpdateSaving(work),
       runsCrew: true,
       notify,
-      // The test drives each read with `tick`.
-      everyMs: 60 * 60 * 1000,
+      everyMs,
     });
     open.push(checker);
     return checker;
@@ -105,7 +110,9 @@ async function fork() {
     await vi.waitFor(() => expect(work.release).toHaveBeenCalled(), { timeout: 5_000 });
   });
   const buildsMade = () =>
-    readFileSync(join(builds, "builds-made"), "utf8").trim().split("\n").length;
+    existsSync(join(builds, "builds-made"))
+      ? readFileSync(join(builds, "builds-made"), "utf8").trim().split("\n").length
+      : 0;
   return {
     repo,
     installed,
@@ -122,16 +129,42 @@ async function fork() {
 
 const short = (sha: string) => sha.slice(0, 7);
 
+/** Check for updates, then the build it started, to its end. */
+async function pressAndWait(checker: ForkUpdateChecker): Promise<void> {
+  await checker.checkNow();
+  await vi.waitFor(async () => expect((await checker.getStatus()).phase).not.toBe("checking"), {
+    timeout: 5_000,
+  });
+}
+
 describe("the fork's updater", { timeout: 30_000 }, () => {
-  it("builds main once it moves past the installed commit, and offers it", async () => {
+  it("builds main only when Check for updates is pressed, and offers it", async () => {
     const f = await fork();
-    const checker = f.start();
-    await checker.tick();
+    // Reads of main come due every 20 ms, so a read that builds would build here.
+    const checker = f.start(20);
     expect((await checker.getStatus()).notice).toBe(m.updateSourceUpToDate({ branch: "main" }));
 
     const next = await commit(f.repo, "ok", "next");
-    await checker.tick();
+    for (let read = 0; read < 5; read++) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect((await checker.getStatus()).notice).toBe(
+        `${m.updateSourceAvailable({ branch: "main", count: 1, commit: short(next) })} ${m.updateForkPressToBuild()}`,
+      );
+    }
+    expect(f.buildsMade()).toBe(0);
+    expect(f.notify).not.toHaveBeenCalled();
 
+    // The press answers at once that the build has begun.
+    expect(await checker.checkNow()).toMatchObject({
+      phase: "checking",
+      notice: m.updateForkBuilding({ commit: short(next), branch: "main" }),
+      percent: 0,
+    });
+    await vi.waitFor(async () => expect((await checker.getStatus()).updateAvailable).toBe(true), {
+      timeout: 5_000,
+    });
+
+    expect(f.buildsMade()).toBe(1);
     expect(existsSync(join(f.builds, next, "Infinitary.app"))).toBe(true);
     expect(await checker.getStatus()).toMatchObject({
       updateAvailable: true,
@@ -142,12 +175,39 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
     expect(f.notify.mock.calls).toEqual([[m.updateForkReady({ commit: short(next) })]]);
   });
 
+  it("says which step the pressed build is at while it runs", async () => {
+    const f = await fork();
+    const checker = f.start();
+    const next = await commit(f.repo, "ok", "next");
+    writeFileSync(join(f.builds, "hold"), "");
+
+    await checker.checkNow();
+
+    // The stand-in is installing packages: one of the build's four steps is done.
+    await vi.waitFor(
+      async () =>
+        expect(await checker.getStatus()).toMatchObject({
+          phase: "checking",
+          notice: m.updateForkBuildInstalling({ commit: short(next), branch: "main" }),
+          percent: 25,
+          updateAvailable: false,
+        }),
+      { timeout: 5_000 },
+    );
+    rmSync(join(f.builds, "hold"));
+    await vi.waitFor(async () => expect((await checker.getStatus()).updateAvailable).toBe(true), {
+      timeout: 5_000,
+    });
+    expect((await checker.getStatus()).phase).toBeUndefined();
+  });
+
   it("installs nothing by itself, however many reads find a build ready", async () => {
     const f = await fork();
     const checker = f.start();
     const next = await commit(f.repo, "ok", "next");
 
-    for (let read = 0; read < 4; read++) await checker.tick();
+    await pressAndWait(checker);
+    for (let read = 0; read < 4; read++) await checker.getStatus();
 
     expect((await checker.getStatus()).updateAvailable).toBe(true);
     expect(f.work.save).not.toHaveBeenCalled();
@@ -158,7 +218,7 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
     const f = await fork();
     const checker = f.start();
     const next = await commit(f.repo, "ok", "next");
-    await checker.tick();
+    await pressAndWait(checker);
 
     expect(await checker.install()).toEqual({ ok: true });
 
@@ -182,8 +242,7 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
     writeFileSync(join(f.builds, "installing"), `${process.pid}\n`);
     const checker = f.start();
 
-    await checker.tick();
-    await checker.checkNow();
+    await pressAndWait(checker);
 
     expect(existsSync(oldBundle)).toBe(true);
     expect(await checker.install()).toEqual({
@@ -192,7 +251,7 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
     });
 
     rmSync(join(f.builds, "installing"));
-    await checker.tick();
+    await pressAndWait(checker);
 
     expect(existsSync(join(f.builds, next, "Infinitary.app"))).toBe(true);
   });
@@ -201,7 +260,7 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
     const f = await fork();
     const checker = f.start();
     const next = await commit(f.repo, "ok", "next");
-    await checker.tick();
+    await pressAndWait(checker);
     await checker.install();
 
     writeFileSync(join(f.builds, next, "give-up"), "");
@@ -215,11 +274,14 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
 
   it("tries a failed build again only when asked to check", async () => {
     const f = await fork();
-    const checker = f.start();
+    const checker = f.start(20);
     const broken = await commit(f.repo, "fails", "broken");
 
-    await checker.tick();
-    await checker.tick();
+    await pressAndWait(checker);
+    for (let read = 0; read < 3; read++) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      await checker.getStatus();
+    }
 
     expect(f.buildsMade()).toBe(1);
     expect(await checker.getStatus()).toMatchObject({
@@ -230,12 +292,9 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
       }),
     });
 
-    await checker.checkNow();
+    await pressAndWait(checker);
 
-    // Its failure is said again once the second build has ended.
-    await vi.waitFor(async () => expect((await checker.getStatus()).problem).toBeDefined(), {
-      timeout: 5_000,
-    });
+    expect((await checker.getStatus()).problem).toBeDefined();
     expect(f.buildsMade()).toBe(2);
   });
 
@@ -247,7 +306,6 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
     writeFileSync(join(f.builds, "last.json"), `{"commit":"${next}","outcome":"rolled-back"}\n`);
 
     const checker = f.start();
-    await checker.tick();
 
     expect(await checker.getStatus()).toMatchObject({
       updateAvailable: false,
@@ -260,7 +318,7 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
     const f = await fork();
     const checker = f.start();
     await commit(f.repo, "ok", "next");
-    await checker.tick();
+    await pressAndWait(checker);
 
     await git(f.repo, ["reset", "-q", "--hard", f.installed]);
 

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-update-on-check",
+      "reason": "Only a build made by this fork's go-live script updates itself from the fork's main, and only it builds on Check for updates; no released build carries the file that turns it on."
+    }
+  ]
+}

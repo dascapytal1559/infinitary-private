@@ -7081,9 +7081,14 @@
 "updateDownloadRefused" = "ダウンロードを開始できませんでした（サーバーの応答: %1$@）。しばらくしてからもう一度お試しください。";
 "updateDownloadStopped" = "ダウンロードが途中で止まりました。もう一度お試しください。";
 "updateDownloadUnreachable" = "Infinitary がダウンロード先に接続できませんでした。接続を確認して、もう一度お試しください。";
+"updateForkBuildCopying" = "%1$@ の %2$@ をビルドしています（コードをコピー中）。";
 "updateForkBuildFailed" = "%1$@ をビルドできませんでした。「アップデートを確認」を押すともう一度試します。ビルドログは %2$@ にあります。";
+"updateForkBuildInstalling" = "%1$@ の %2$@ をビルドしています（パッケージをインストール中）。";
+"updateForkBuildPackaging" = "%1$@ の %2$@ をビルドしています（アプリをパッケージ化中）。";
+"updateForkBuildSigning" = "%1$@ の %2$@ をビルドしています（アプリに署名中）。";
 "updateForkBuilding" = "%1$@ の %2$@ をビルドしています。";
 "updateForkNotInstalled" = "%1$@ はインストールされなかったため、何も変わっていません。";
+"updateForkPressToBuild" = "「アップデートを確認」を押すとビルドします。";
 "updateForkReady" = "%1$@ のビルドができました。「Update and restart」を選ぶとインストールします。";
 "updateForkRolledBack" = "%1$@ が起動しなかったため、前のバージョンに戻しました。";
 "updateInstallerNoStart" = "インストーラーを起動できなかったため、何もインストールしませんでした。";

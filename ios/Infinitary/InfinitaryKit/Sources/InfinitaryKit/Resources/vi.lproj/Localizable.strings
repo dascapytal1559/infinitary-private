@@ -7081,9 +7081,14 @@
 "updateDownloadRefused" = "Bản tải xuống không bắt đầu (máy chủ trả lời %1$@). Hãy thử lại sau.";
 "updateDownloadStopped" = "Bản tải xuống đã dừng trước khi hoàn tất. Hãy thử lại.";
 "updateDownloadUnreachable" = "Infinitary không thể liên lạc với bản tải xuống. Hãy kiểm tra kết nối của bạn rồi thử lại.";
+"updateForkBuildCopying" = "Đang dựng %2$@ từ %1$@: đang sao chép mã.";
 "updateForkBuildFailed" = "Không dựng được %1$@. Nhấn \"Kiểm tra cập nhật\" để thử lại. Nhật ký dựng nằm ở %2$@.";
+"updateForkBuildInstalling" = "Đang dựng %2$@ từ %1$@: đang cài các gói.";
+"updateForkBuildPackaging" = "Đang dựng %2$@ từ %1$@: đang đóng gói ứng dụng.";
+"updateForkBuildSigning" = "Đang dựng %2$@ từ %1$@: đang ký ứng dụng.";
 "updateForkBuilding" = "Đang dựng %2$@ từ %1$@.";
 "updateForkNotInstalled" = "%1$@ chưa được cài đặt nên không có gì thay đổi.";
+"updateForkPressToBuild" = "Nhấn \"Kiểm tra cập nhật\" để dựng.";
 "updateForkReady" = "Bản dựng của %1$@ đã sẵn sàng. Chọn \"Update and restart\" để cài đặt.";
 "updateForkRolledBack" = "%1$@ không khởi động được nên đã quay lại phiên bản trước.";
 "updateInstallerNoStart" = "Trình cài đặt không thể khởi chạy, nên chưa có gì được cài đặt.";

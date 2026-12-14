@@ -8328,9 +8328,14 @@
     <string name="updateDownloadRefused">La descarga no empezó (el servidor respondió %1$s). Inténtalo de nuevo más tarde.</string>
     <string name="updateDownloadStopped">La descarga se detuvo antes de terminar. Inténtalo de nuevo.</string>
     <string name="updateDownloadUnreachable">Infinitary no pudo acceder a la descarga. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="updateForkBuildCopying">Compilando %2$s de %1$s: copiando su código.</string>
     <string name="updateForkBuildFailed">%1$s no se pudo compilar. Pulsa «Buscar actualizaciones» para volver a intentarlo. El registro de compilación está en %2$s.</string>
+    <string name="updateForkBuildInstalling">Compilando %2$s de %1$s: instalando paquetes.</string>
+    <string name="updateForkBuildPackaging">Compilando %2$s de %1$s: empaquetando la app.</string>
+    <string name="updateForkBuildSigning">Compilando %2$s de %1$s: firmando la app.</string>
     <string name="updateForkBuilding">Compilando %2$s de %1$s.</string>
     <string name="updateForkNotInstalled">%1$s no se instaló, así que nada cambió.</string>
+    <string name="updateForkPressToBuild">Pulsa «Buscar actualizaciones» para compilarla.</string>
     <string name="updateForkReady">Hay una compilación de %1$s lista. Elige «Update and restart» para instalarla.</string>
     <string name="updateForkRolledBack">%1$s no arrancó, así que ha vuelto la versión anterior.</string>
     <string name="updateInstallerNoStart">El instalador no pudo iniciarse, así que no se instaló nada.</string>

@@ -28,21 +28,24 @@ import { type UpdateSaving, withUpdateWork } from "./updateWork";
 /**
  * The fork's own update mode (FORK.md, "Updating itself"): a build
  * `fork/go-live.sh` installed follows `main` of the checkout it was built
- * from. When main moves past the installed commit it builds that commit with
- * the commit's own go-live script, into a folder beside the data folder, and
- * offers Update and restart, which alone installs it, saving running work
- * first as an installed update does. The script stops the app, keeps a copy,
- * swaps the build in, starts it again and goes back when it does not start.
+ * from. Only Check for updates builds main once it is past the installed
+ * commit, with that commit's own go-live script, into a folder beside the
+ * data folder, saying which step the build is at; then it offers Update and
+ * restart, which alone installs it, saving running work first as an
+ * installed update does. The script stops the app, keeps a copy, swaps the
+ * build in, starts it again and goes back when it does not start.
  */
 
 const FILE = "fork-build.json";
 const BRANCH = "main";
-/** How often main is read. */
+/** How long a read of main stands before a status reads it again. */
 const EVERY_MS = 30_000;
 /** Holds the process id of the go-live script while it installs a build. */
 const INSTALLING_FILE = "installing";
 /** In the record copy: the build it was kept before. */
 const KEPT_FOR_FILE = "fork-commit";
+/** In a build's folder: the step its go-live script is at (`FORK_BUILD_PROGRESS`). */
+const PROGRESS_FILE = "progress";
 
 const forkBuildSchema = z.object({
   commit: z.string().regex(/^[0-9a-f]{40}$/),
@@ -55,6 +58,26 @@ const lastSchema = z.object({
   commit: z.string(),
   outcome: z.enum(["installed", "rolled-back", "not-installed"]),
 });
+
+/**
+ * What the go-live script writes as each step of a build starts: the step's
+ * name and how many of its steps are done. A newer commit's script may name
+ * a step this copy does not know; its share still counts.
+ */
+const progressSchema = z
+  .object({
+    step: z.string(),
+    done: z.number().int().min(0),
+    of: z.number().int().min(1),
+  })
+  .refine((progress) => progress.done < progress.of);
+
+const STEP_WORDS: Record<string, (words: { commit: string; branch: string }) => string> = {
+  copy: m.updateForkBuildCopying,
+  install: m.updateForkBuildInstalling,
+  build: m.updateForkBuildPackaging,
+  sign: m.updateForkBuildSigning,
+};
 
 /**
  * What `go-live.sh` wrote into the bundle at `resourcesDir`, or null. A build
@@ -99,7 +122,7 @@ export type ForkUpdateOptions = {
   channel: () => UpdateChannel;
   /** Saves the crew's work before the copy is replaced (`createUpdateSaving`). */
   saving: UpdateSaving;
-  /** True in the program that runs the crew, the only one that watches main. */
+  /** True in the program that runs the crew, which a build it installed reports to. */
   runsCrew?: boolean;
   /** Says a build is ready, where this computer can. */
   notify?: (words: string) => void;
@@ -107,11 +130,7 @@ export type ForkUpdateOptions = {
   now?: () => number;
 };
 
-export type ForkUpdateChecker = UpdateChecker & {
-  /** One read of main: builds it when due. */
-  tick: () => Promise<void>;
-  dispose: () => void;
-};
+export type ForkUpdateChecker = UpdateChecker & { dispose: () => void };
 
 type Read = { main: string; ready: string | null; behind: number };
 
@@ -130,7 +149,8 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
   let read: Read | undefined;
   let checkedAt: number | undefined;
   let checkFailed = false;
-  let building: { commit: string; child: ChildProcess } | undefined;
+  // Set before the script starts, so a status read right after the press says it builds.
+  let building: { commit: string; child?: ChildProcess } | undefined;
   let installing = false;
   let problem: string | undefined;
 
@@ -222,7 +242,7 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
 
   function stopBuild(): void {
     const running = building;
-    if (!running?.child.pid) return;
+    if (!running?.child?.pid) return;
     try {
       // The whole group: the script's packaging children too.
       process.kill(-running.child.pid, "SIGTERM");
@@ -233,12 +253,14 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
 
   /** Builds one commit with that commit's own script, whatever the checkout holds now. */
   async function make(commit: string): Promise<void> {
+    const own: NonNullable<typeof building> = { commit };
+    building = own;
     const dir = dirOf(commit);
-    rmSync(dir, { recursive: true, force: true });
-    mkdirSync(dir, { recursive: true });
     const script = join(dir, "go-live.sh");
     let log: number | undefined;
     try {
+      rmSync(dir, { recursive: true, force: true });
+      mkdirSync(dir, { recursive: true });
       writeFileSync(script, await repoGit("show", `${commit}:fork/go-live.sh`));
       log = openSync(join(dir, "build.log"), "w");
       const child = spawn(
@@ -247,10 +269,13 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
         {
           detached: true,
           stdio: ["ignore", log, log],
-          env: hostEnv({ FORK_INSTALL_PATH: build.installPath }),
+          env: hostEnv({
+            FORK_INSTALL_PATH: build.installPath,
+            FORK_BUILD_PROGRESS: join(dir, PROGRESS_FILE),
+          }),
         },
       );
-      building = { commit, child };
+      own.child = child;
       const code = await new Promise<number | null>((resolve) => {
         child.once("error", () => resolve(null));
         child.once("exit", resolve);
@@ -273,8 +298,10 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
       }
     } finally {
       if (log !== undefined) closeSync(log);
-      building = undefined;
     }
+    // Read again before it stops saying it builds, so no status between says main is unbuilt.
+    await refresh();
+    building = undefined;
   }
 
   function handOver(commit: string): void {
@@ -331,13 +358,21 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
     return { ok: true };
   }
 
-  async function tick(): Promise<void> {
-    if (installing || building) return;
-    const state = await refresh();
-    if (!state || installing || building) return;
-    if (await due(state.main)) {
-      await make(state.main);
-      await refresh();
+  /** The step the running build says it is at, and how far that is, out of 100. */
+  function buildProgress(commit: string): { notice: string; percent: number } {
+    const words = { commit: short(commit), branch: BRANCH };
+    try {
+      const progress = progressSchema.parse(
+        JSON.parse(readFileSync(join(dirOf(commit), PROGRESS_FILE), "utf8")),
+      );
+      const said = STEP_WORDS[progress.step];
+      return {
+        notice: said ? said(words) : m.updateForkBuilding(words),
+        percent: Math.round((progress.done / progress.of) * 100),
+      };
+    } catch {
+      // Before the script's first step, or from a script that names none.
+      return { notice: m.updateForkBuilding(words), percent: 0 };
     }
   }
 
@@ -356,28 +391,25 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
     if (checkFailed) return { ...base, phase: "error", problem: UPDATE_PROBLEMS.checkFailed };
     if (!read) return base;
     const source = { branch: BRANCH, behind: read.behind };
-    if (read.ready)
-      return {
-        ...base,
-        source,
-        latestVersion: short(read.ready),
-        updateAvailable: true,
-        install: { asksPassword: false, restarts: true },
-      };
+    const offer = read.ready
+      ? {
+          latestVersion: short(read.ready),
+          updateAvailable: true,
+          install: { asksPassword: false, restarts: true },
+        }
+      : {};
+    // A pressed build is the check still under way; an older ready build stays offered.
+    if (building && !installing)
+      return { ...base, ...offer, source, phase: "checking", ...buildProgress(building.commit) };
+    if (read.ready) return { ...base, ...offer, source };
+    if (read.main === build.commit)
+      return { ...base, source, notice: m.updateSourceUpToDate({ branch: BRANCH }) };
     return {
       ...base,
       source,
-      notice:
-        read.main === build.commit
-          ? m.updateSourceUpToDate({ branch: BRANCH })
-          : m.updateForkBuilding({ commit: short(read.main), branch: BRANCH }),
+      notice: `${m.updateSourceAvailable({ branch: BRANCH, count: read.behind, commit: short(read.main) })} ${m.updateForkPressToBuild()}`,
     };
   }
-
-  const timer = options.runsCrew
-    ? setInterval(() => void tick(), options.everyMs ?? EVERY_MS)
-    : undefined;
-  timer?.unref();
 
   return {
     getStatus: async () => {
@@ -392,7 +424,9 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
         rmSync(join(builds, "last.json"), { force: true });
         problem = undefined;
         const next = await refresh();
-        if (next && !building && !installing && (await due(next.main))) void make(next.main);
+        // Asked again after the await too: a second press may have started it meanwhile.
+        if (next && !building && !installing && (await due(next.main)) && !building && !installing)
+          void make(next.main);
       }
       return withUpdateWork(status(), saving);
     },
@@ -402,10 +436,6 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
       if (saving.later()) installing = false;
       return withUpdateWork(status(), saving);
     },
-    tick,
-    dispose: () => {
-      if (timer) clearInterval(timer);
-      stopBuild();
-    },
+    dispose: stopBuild,
   };
 }
