@@ -1,91 +1,14 @@
 import { type DomNode, ELEMENT_TYPES, NON_COPY, textOf } from "@shared/cardHeadings";
+import { NARROW_COPY_LIMIT, plainCopy } from "@shared/cardPlainCopy";
 import { type CardPicture, type CardWidth, isPreviewBody, widerCardWidth } from "@shared/cards";
 import { hasHook, hasHookClass } from "@shared/codeNames";
 import { parseDocument } from "htmlparser2";
 
 /** Closed markup facts decide required room; short plain copy is the only narrow exception. */
-export const NARROW_COPY_LIMIT = 600;
-const PLAIN_TAGS = new Set([
-  "p",
-  "ul",
-  "ol",
-  "li",
-  "dl",
-  "dt",
-  "dd",
-  "blockquote",
-  "h1",
-  "h2",
-  "h3",
-  "h4",
-  "h5",
-  "h6",
-  "a",
-  "span",
-  "div",
-  "strong",
-  "em",
-  "b",
-  "i",
-  "small",
-  "br",
-  "hr",
-  "mark",
-  "kbd",
-  "code",
-  "details",
-  "summary",
-  "button",
-]);
-
-const COPY_BREAKS = new Set([
-  "p",
-  "ul",
-  "ol",
-  "li",
-  "dl",
-  "dt",
-  "dd",
-  "blockquote",
-  "h1",
-  "h2",
-  "h3",
-  "h4",
-  "h5",
-  "h6",
-  "div",
-  "br",
-  "hr",
-  "details",
-  "summary",
-]);
-
-/** Count visible copy, not folded details; an unknown/visual/control tag is not plain copy. */
+/** Closed markup facts decide required room; short plain copy is the only narrow exception. */
 function shortPlainBody(body: string): boolean {
-  const document = parseDocument(body, { decodeEntities: true });
-  let plain = true;
-  const copy: string[] = [];
-  const walk = (nodes: Node[], visible = true): void => {
-    for (const node of nodes) {
-      if (node.type === "text") {
-        if (visible) copy.push(node.data ?? "");
-        continue;
-      }
-      if (!ELEMENT_TYPES.has(node.type)) continue;
-      const name = node.name?.toLowerCase() ?? "";
-      if (!PLAIN_TAGS.has(name)) plain = false;
-      if (NON_COPY.has(name)) continue;
-      if (visible && COPY_BREAKS.has(name)) copy.push(" ");
-      if (name === "details" && node.attribs?.open === undefined) {
-        for (const child of node.children ?? []) {
-          walk([child as Node], visible && child.name?.toLowerCase() === "summary");
-        }
-      } else walk((node.children ?? []) as Node[], visible);
-      if (visible && COPY_BREAKS.has(name)) copy.push(" ");
-    }
-  };
-  walk(document.children as unknown as Node[]);
-  return plain && copy.join("").replace(/\s+/g, " ").trim().length < NARROW_COPY_LIMIT;
+  const copy = plainCopy(body);
+  return copy !== null && copy.length < NARROW_COPY_LIMIT;
 }
 
 export const WIDE_TABLE_COLUMNS = 4;

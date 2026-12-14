@@ -16,6 +16,7 @@ import {
   maximizedPlacement,
   openingCardWidth,
   requestPlacement,
+  shownWidth,
 } from "../../cards/cardGeometry";
 import type { PastRead } from "../../cards/PastCard";
 import type { Unprepared } from "../../cards/stageMarks";
@@ -120,8 +121,10 @@ export function entryView(
   const collapsed =
     !pastCard && !ended && replyable && there && facts.closedThreadIds.includes(entry.id);
   const threadOpen = pastCard ? pastCard.messages.length > 0 : replyable && there && !collapsed;
+  // A view the shell holds is no card of text: its empty body decides nothing.
+  const content = pastCard ?? (isHeldEntry(entry) ? undefined : entry);
   const sized = {
-    width: openingCardWidth(pastCard?.width ?? entry.width, facts.defaultCardSize),
+    width: openingCardWidth(content ? shownWidth(content) : entry.width, facts.defaultCardSize),
     dragged: facts.cardDrags[entry.id] ?? (entry.conversation ? CONVERSATION_WIDTH : undefined),
     // The conversation keeps its own width, with a side off as without.
     fill: facts.layout.fill === true && !entry.conversation,

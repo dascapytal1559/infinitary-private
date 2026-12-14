@@ -8,15 +8,13 @@ import { bodyDrawn, inCardBody, showCard, stageAtRest } from "./stack";
 import { openWindow } from "./window";
 
 // INF-10197's approved plan, question 4 (Widen): a maximized card in a wide
-// window no longer reads in its top left corner. A drawing keeps its own width,
-// centred; tables, code and pictures in the reading flow take more room, up to
-// a limit, centred. The captain's answers on INF-10399's review: one in a folded
-// section or a panel stays in its box, and a preview keeps the Full card's
-// 1,040 px, centred. The captain's rule beside it all: nothing scales the card,
-// so type keeps the size the display setting and the app's Size give it.
-//
-// The fork's own intent for prose: text fills the card as the question above it
-// does, with lines that grow to about 130 characters (132ch).
+// window no longer reads in its top left corner. Prose keeps its 66ch measure
+// and a drawing its own width, both centred; tables, code and pictures in the
+// reading flow take more room, up to a limit, centred. The captain's answers
+// on INF-10399's review: one in a folded section or a panel stays in its box,
+// and a preview keeps the Full card's 1,040 px, centred. The captain's rule beside
+// it all: nothing scales the card, so type keeps the size the display setting
+// and the app's Size give it.
 
 const READING = "Compare the two release plans";
 const PREVIEW = "Preview of the release page";
@@ -62,15 +60,6 @@ type Read = {
   size: string;
   zoom: string;
 };
-
-/** The width of a line of 132 characters (`ch`) in the body's own type. */
-function lineWidth(): number {
-  const line = document.body.appendChild(document.createElement("div"));
-  line.style.width = "132ch";
-  const { width } = line.getBoundingClientRect();
-  line.remove();
-  return width;
-}
 
 /** Reads the body's document; it runs in the frame from its source, so it calls nothing outside itself. */
 function readBody(selectors: string[]): Read {
@@ -139,9 +128,7 @@ test("a maximized card in a wide window centres its text and drawing and widens 
   await showCard(READING);
   await bodyDrawn(READING);
 
-  const stage = await read(READING, "p", "svg", "details");
-  // On the stage the text fills the card as the folded section does.
-  expect(stage.boxes.p?.width).toBe(stage.boxes.details?.width);
+  const stage = await read(READING, "p", "svg");
   // On the stage the body still starts at its left edge.
   expect(stage.marked).toBe(null);
   expect(stage.barOverlap).toHaveLength(2);
@@ -179,8 +166,7 @@ test("a maximized card in a wide window centres its text and drawing and widens 
     pre: code,
     img: picture,
   } = wide.boxes as Record<string, Across>;
-  const line = await inCardBody(READING, lineWidth, []);
-  expect(text?.width).toBeCloseTo(line, 0);
+  expect(text?.width).toBe(stage.boxes.p?.width);
   expect(drawing?.width).toBe(DRAWING);
   expect(drawing?.offCentre).toBeLessThanOrEqual(1);
   expect(table?.width).toBeGreaterThanOrEqual(CARD_SIZES.full);

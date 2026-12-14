@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "text-card-as-wide-as-its-text",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "A card of text is as wide as its text",
+      "body": "A long card with only text opens narrower, with no empty room beside its lines. What you asked sits over the text with the same edges.",
+      "noPicture": "Only the card's width and where your question sits change, on cards a person already reads.",
+      "noDocsSite": "No page describes how wide a card is.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

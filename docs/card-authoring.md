@@ -768,6 +768,10 @@ Every mark is ordinary SVG that any body - scripted or not - can carry.
 Cards default to wide (800 px), per the accepted FI3-479 plan.
 A body stays regular (560 px) only when it is text-only and under 600 visible characters: paragraphs, lists, headings, links and folded details, with no drawing, picture, table, code block or question.
 Whitespace is collapsed and entities decoded; closed details contribute their summary, not their folded contents.
+A text-only body of 600 or more visible characters is as wide as its text on the desktop (657 px): the 66-character line prose keeps and the card's own margins.
+No stored value says so: the host leaves its width absent, and the window reads the body with the same rule (`shownWidth` in `src/renderer/src/cards/cardGeometry.ts`, `plainCopy` in `src/shared/cardPlainCopy.ts`).
+A Wide or Full default card size, a drag and an author's width hint still widen it, and with a side of the window off it keeps its width.
+The iPhone and iPad give it the default-wide width.
 The rule reads the resolved author's body, not the host facts strip, on every emit and revision, including the first mate and app-authored cards.
 
 Stored `regular` is a short plain note; absent width is default-wide.
@@ -792,7 +796,7 @@ The state survives a restart, and turning the switch either way starts from rest
 The host's stored width and the author's width hints do not change.
 
 A maximized card in a wide window keeps the author's measure and scales nothing (`docs/renderer.md`, "Maximized cards").
-Prose, questions, panels and folded sections read in a centered column of up to 132ch.
+Prose, questions, panels and folded sections read in a centered 66-character column.
 Drawings placed directly in the body, or in a plain section or article directly in it, keep their own width, centered, and tables, code and pictures there take more room, centered, up to 2,400 px; inside a folded section, a panel, a grid, a row, a list item, a table cell or any section with a class or style of its own, each keeps to its box.
 A body that holds its own `<style>`, a `<canvas>` or a script outside every figure is a preview: maximized, the whole body is centered at the Full card's 1,040 px, with the layout its author wrote.
 The body's document carries `data-inf-maximized`, `reading` or `preview`, while its card is maximized, which a preview's own style sheet may read.
@@ -809,7 +813,7 @@ The prompt stays 560px.
 Reply threads retain their current shared-space ladder and 400px threshold; 750-unit labels can shrink below 11px beside a reply or in a short window.
 This change does not introduce a new reply folding rule.
 
-Prose fills the card, as the asked line above it does, with lines of up to 132ch (`CARD_MEASURE_CH`); only a card wider than that leaves room beside the text.
+Prose keeps its 66ch measure.
 Full-width drawings are authored at 750 units, with the lint's 11px check measured in that wide column; smaller drawings use a pixel width.
 The bridge caps drawings at their own units, never enlarging them.
 The 750px column is the authoring reference; the stable scrollbar gutter can reduce actual drawing room (735px in the windowless test), so even a nominally wide card can scale a drawing slightly.
@@ -1432,6 +1436,7 @@ Tests: `src/core/orchestrator/sinceSeen.test.ts` (INF-3566's replay: seen at +1,
 Piece 1 of INF-1610 (the captain's Approve and build on the plan for robust answer delivery): every card about one of the captain's messages shows that message under its title, on the desktop and the phone.
 INF-2326 makes the line say where the card's work came from when that was an automation, a click or another task.
 The visual rules are the design skill's (`components/cards/ResponseCard.prompt.md`, "The You asked line").
+On the desktop the line takes the body's text column and stays in the card's head above the body's scroll.
 
 - **From the saved message, never the card's words.**
   The snapshot carries `Card.asked`, which `CardService.snapshot` reads through the card's task (the task it names, or the one it was raised on) with `TaskService.capture.originAbout` (`src/core/tasks/taskOrigin.ts`).

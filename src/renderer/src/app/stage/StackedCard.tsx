@@ -10,6 +10,7 @@ import {
   cardMetaWords,
   cardTakesReplies,
   firstmateOwnCard,
+  isPreviewBody,
   MERGE_CLOSES_MARK,
   splitMergeClosesLine,
 } from "@shared/cards";
@@ -721,6 +722,7 @@ export function StackedCard({
           card.asked ? (
             <AskedLine
               asked={card.asked}
+              maximized={maximized ? (isPreviewBody(card.body) ? "preview" : "reading") : undefined}
               onOpenCard={
                 bare
                   ? undefined

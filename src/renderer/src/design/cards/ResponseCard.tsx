@@ -553,11 +553,20 @@ export function ResponseCard({
         {!bare && !chrome && asked && (
           <div
             data-card-asked-row=""
-            style={{
-              order: 2,
-              padding: `var(--space-2) ${asideRoom} 0 20px`,
-              flexShrink: 0,
-            }}
+            style={
+              {
+                order: 2,
+                // The body's scroll bar gutter, so the row has the body's room
+                // and the line can keep the text's edges. The bottom pair of
+                // values leaves a focus ring's glow unclipped without moving anything.
+                padding: `var(--space-2) ${asideRoom} var(--space-3) 20px`,
+                marginBottom: "calc(-1 * var(--space-3))",
+                overflow: "hidden",
+                scrollbarGutter: "stable",
+                flexShrink: 0,
+                "--asked-aside": `calc(${asideRoom} - 20px)`,
+              } as React.CSSProperties
+            }
           >
             {asked}
           </div>

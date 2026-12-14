@@ -47,7 +47,9 @@ The app sets it from the task's recorded shape, never the author and never the c
 A card about one of the captain's messages carries the "You asked" line under its title and the revised line, `--space-2` below them, so every card about that message, from a plan to a merge, names what the captain asked (INF-1610).
 It reads "You asked · 9:10 AM" in the meta line's voice (`--font-mono` `--text-xs` `--fg-3`), then the captain's words without added quotation marks in regular-weight `--font-ui` `--text-sm` `--fg-2` (INF-1958, D Bubble).
 The words sit in the soft grey bubble used above the input: `--fg-1` at 8%, padding 3 px vertically and 10 px horizontally, corners 4/11/11/11 px clockwise from the top left.
-On desktop the label and the bubble share one row, the bubble `--space-2` after the label on its baseline; the bubble moves under the label, `--space-1` below it, only when less than 240 px is left beside it, such as after a long "You chose on" label (#627).
+The line stands in the body's text column, so the label starts where the text starts and a long bubble ends where its lines end; it stays in the card's head above the body's scroll.
+A maximized card centres it with the text, and a maximized preview gives it the preview's 1,040 px column.
+The bubble sits on its own row, `--space-1` under the label.
 The bubble fits its words up to the room it has; a message that was only pictures reads "A picture".
 The iPhone and iPad use the same label, unquoted regular-weight words and bubble treatment, with the bubble on its own line under the label: their cards scroll as one page.
 The time has no leading zero (1:03 PM, not 01:03 PM), on this line and the revised line.
@@ -55,7 +57,7 @@ It is the captain's local time of day, with the date in front when it was not to
 The app draws the line from the saved message the card's task leads to, never from the card's words, and work handed over to another task keeps the first message.
 The line says where the card's work came from, nearest first (INF-2326): "You asked" for the captain's message that filed or started it, "You replied on “card title”" for a reply typed under an earlier card, "You chose on “card title”" for their card click, naming the card it was on, with the button's words and anything they wrote, "Run by an automation" for an automation, and "You said" for a message of theirs aimed at that work alone.
 When a "You replied on" or "You chose on" line carries its source card's id, the label itself is a quiet underlined link button in the same mono voice (a Tab stop with `--focus-ring` and `--accent` on hover or keyboard focus on desktop, and a tappable label on iPhone and iPad) that brings that source card forward or opens it as a past card.
-Only the captain's own words sit in the bubble: an automation's name, and a task's title under "From INF-2081", sit without it in the same `--font-ui` `--text-sm` `--fg-2`, beside the label by the same 240 px rule.
+Only the captain's own words sit in the bubble: an automation's name, and a task's title under "From INF-2081", sit without it in the same `--font-ui` `--text-sm` `--fg-2`, beside the label, `--space-2` after it on its baseline, and under it only when less than 240 px is left beside it (#627).
 A source on another task adds "· through 3 tasks" to the label, in its voice.
 A long message never fills the card: folded, its lines run together and are cut after two lines with an ellipsis.
 Only when the words are cut, the bubble itself is the control: click or tap it to open the whole message with its paragraphs as written, and again to fold it; no separate Show all or Show less link is drawn (INF-1963).
@@ -267,6 +269,7 @@ The Validation action panel for approving effects stays unchanged and fully open
 A body's own inline script may add behavior (a canvas, a toggle, a figure that moves on a press, `components/viz/Viz.prompt.md` Motion) but loads nothing; if it stops answering, the body becomes one `--fg-3` / `--text-sm` line, "This card stopped responding.", with a `secondary` `sm` Retry Button on the same row - no icon, no danger color, chrome unchanged.
 A card defaults to wide (800 px).
 Only a text-only body under 600 visible characters stays regular (560 px): paragraphs, lists, headings, links and folded details, with no drawing, picture, table, code block or question.
+A text-only body of 600 or more visible characters is as wide as its text (657 px): the 66-character line and the card's own margins, so no empty room stands beside it.
 Full stays the stage up to 1040.
 Width is decided from the resolved author's body on every emit and revision, excluding host facts.
 Stored `regular` means short and plain; absent width means default-wide; explicit `wide` or `full` means content-required room.
@@ -281,7 +284,8 @@ A Keep cards maximized row follows it, a Switch, off by default: "After you maxi
 With it on, a maximize or restore (Restore or Escape) carries to every card brought forward, including those already in the stack, and lasts through a restart; Go to the main message still restores only that visit, and an edge drag stays on its own card.
 The setting belongs to this computer's persisted appearance, including on a computer controlling another computer's first mate.
 Each card keeps its own width while paging.
-A default-wide card gives way to docked panels, taking available room up to 800; panels fold only below 560 px of available room.
+A default-wide card gives way to docked panels, taking available room up to 800; panels fold only below 560 px of available room, and a text card's up to its 657.
+With a side of the window off, a text card keeps its 657 px where other cards take the whole stage.
 Regular cards fold panels when the stage cannot keep their requested width, including a drag of 560 px or less (FI3-489); folding is temporary and never changes saved panel choices.
 The prompt remains 560 px.
 The captain drags either edge, 480 to full, and the card grows from its centre by twice the pointer's travel; the drag holds while the card is up and through its revisions, and a double click returns the decided width.
@@ -302,7 +306,7 @@ The body's 12 px of air above its words sits outside its scroller, so a scrolled
 The focused body drops the fade so its inset ring draws whole.
 The body keeps 12 px of air under its last line.
 A card too short even for those scrolls as a whole rather than cutting them.
-Inside the body, prose (paragraphs, lists, headings, captions, summaries) fills the card as the asked line above it does, with lines of up to 132ch, while tables, code, picture groups and figures take the room, and a `width="100%"` drawing is capped at its own viewBox units, so a 750-unit figure draws 1:1 in a wide card rather than growing with it.
+Inside the body, prose (paragraphs, lists, headings, captions, summaries) keeps a 66-character measure in any width while tables, code, picture groups and figures take the room, and a `width="100%"` drawing is capped at its own viewBox units, so a 750-unit figure draws 1:1 in a wide card rather than growing with it.
 The body's document carries `data-width` (`regular`, `wide`, `full`) for the size it is shown at.
 
 **Point at.**
@@ -329,7 +333,7 @@ Maximized, the card takes the window's height and the room between the open side
 The panels stay beside it while that room keeps a Full card's 1,040 px; under it they fold, as for a wide card on the stage, and the card takes the window's width less 16 px at each side, as it does with no panel open.
 Its surface fills that room however short its body; the window and its top bar do not change.
 The main message steps aside, hidden and out of the keyboard's reach, with its words kept; the stack's peeks and the edge grips go too, the pager stays in its lane, and with no panel expanded the rails fold away with their collapsed headers.
-The head, title, body, attachment, facts strip, action row and reply keep their places, and the body scrolls inside as ever; nothing scales, and in a window wider than the card the body reads in a centered column of the same 132ch, drawings in the reading flow centered at their own width and tables, code and pictures there centered up to 2,400 px, while each in a folded section, panel or other box keeps to that box; a preview stays at the Full card's 1,040 px, centered.
+The head, title, body, attachment, facts strip, action row and reply keep their places, and the body scrolls inside as ever; nothing scales, and in a window wider than the card the body reads in a centered column of the 66-character measure, drawings in the reading flow centered at their own width and tables, code and pictures there centered up to 2,400 px, while each in a folded section, panel or other box keeps to that box; a preview stays at the Full card's 1,040 px, centered.
 A thread already open beside the card stays its right column at its own width and the card takes the rest (`CardThread.prompt.md`); maximizing opens no thread.
 It is the same card, never a copy: its page, answers, open details, script and reply stay as they were through any number of changes of size, and the reading place in its body holds.
 Restore, or an Escape nothing in the card used, gives it back its usual width, or the width the captain dragged, and any folded panels as they were; the card's own controls, the picture viewer and command search use their Escape first, and a record or a panel's card restores on Escape before a later Escape hides it.

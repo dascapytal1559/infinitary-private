@@ -1,3 +1,4 @@
+import { NARROW_COPY_LIMIT, plainCopy } from "@shared/cardPlainCopy";
 import type { CardWidth } from "@shared/cards";
 import type { DefaultCardSize } from "@shared/preferences";
 import {
@@ -22,13 +23,45 @@ import {
  * always was.
  */
 
-/** Each size's design width; `full` is the stage itself, up to this. */
-export const CARD_SIZES: Record<CardWidth, number> = { regular: 560, wide: 800, full: 1_040 };
+/**
+ * A card's width on the stage: a stored size, or `text` for a long text-only
+ * card, which is no stored value (`shownWidth`), so saved cards and every
+ * other reader of `Card.width` keep the three sizes.
+ */
+export type StageWidth = CardWidth | "text";
+
+/**
+ * Each size's design width; `full` is the stage itself, up to this. `text` is
+ * the body's 66-character line in the app's text font (592 px), its two 4 px
+ * insets, the body's 20 px sides, the card's border and a 15 px scroll bar
+ * gutter.
+ */
+export const CARD_SIZES: Record<StageWidth, number> = {
+  regular: 560,
+  text: 657,
+  wide: 800,
+  full: 1_040,
+};
+
+/**
+ * The width a card asks for: its stored size, except that a long text-only
+ * card the host left at default-wide is as wide as its text.
+ */
+export function shownWidth(card: {
+  width?: CardWidth | undefined;
+  body: string;
+  pictures?: readonly unknown[] | undefined;
+}): StageWidth | undefined {
+  if (card.width !== undefined || card.pictures?.length) return card.width;
+  const copy = plainCopy(card.body);
+  return copy !== null && copy.length >= NARROW_COPY_LIMIT ? "text" : undefined;
+}
+
 /** A saved minimum only widens the host's choice; maximize restores to the usual width. */
 export function openingCardWidth(
-  width: CardWidth | undefined,
+  width: StageWidth | undefined,
   size: DefaultCardSize,
-): CardWidth | undefined {
+): StageWidth | undefined {
   if (size !== "wide" && size !== "full") return width;
   return CARD_SIZES[width ?? "wide"] > CARD_SIZES[size] ? width : size;
 }
@@ -49,12 +82,13 @@ export const WIDE_CARD_ROOM = 720;
 
 /** What the width rules read off a card: the host's size and the captain's drag. */
 export type SizedCard = {
-  width?: CardWidth | undefined;
+  width?: StageWidth | undefined;
   /** The captain's drag, in px, while the card is up. */
   dragged?: number | undefined;
   /**
    * A side of the window is off (docs/renderer.md, "Sides"): the card takes
-   * its whole stage, or what a drag leaves of it, whatever its size.
+   * its whole stage, or what a drag leaves of it, whatever its size, except
+   * that a `text` card keeps its width.
    */
   fill?: boolean | undefined;
 };
@@ -69,11 +103,14 @@ export function requestedCardWidth(card: SizedCard): number {
 
 /**
  * The most the card takes where the stage has the room: what it asks for, or
- * with a side off everything, unless a drag made it narrower. The fold still
+ * with a side off everything, unless a drag made it narrower or it is as wide
+ * as its text. The fold still
  * reads `requestedCardWidth`, so switching a side off folds no panel sooner.
  */
 export function cardCeiling(card: SizedCard): number {
-  if (!card.fill) return requestedCardWidth(card);
+  if (!card.fill || (card.width === "text" && card.dragged === undefined)) {
+    return requestedCardWidth(card);
+  }
   return card.dragged === undefined
     ? Number.POSITIVE_INFINITY
     : Math.round(Math.max(CARD_DRAG_MIN, card.dragged));
@@ -91,7 +128,7 @@ export type CardPlacement = { folded: boolean; card: number };
  * A card with no thread open, for a window of `windowWidth` with
  * `railsWidth` of symmetric expanded-rail clearance. A regular card folds when it cannot keep
  * its requested width (FI3-489, approved whole-window scaling).
- * Default-wide yields to the docks down to 560px, then folds them.
+ * Default-wide, and a text card, yield to the docks down to 560px, then fold them.
  * A content-required or dragged wider card folds when the stage cannot give it
  * `WIDE_CARD_ROOM` (or all it asks, when it asks for less), and takes the
  * whole window instead - the same fold the thread's second rung uses.
@@ -107,7 +144,9 @@ export function cardPlacement(
   if (
     railsWidth > 0 &&
     ((requested <= THREAD_CARD_MAX && room < requested) ||
-      (card.width === undefined && card.dragged === undefined && room < CARD_SIZES.regular) ||
+      ((card.width === undefined || card.width === "text") &&
+        card.dragged === undefined &&
+        room < CARD_SIZES.regular) ||
       ((card.width === "wide" || card.width === "full" || card.dragged !== undefined) &&
         requested > THREAD_CARD_MAX &&
         room < Math.min(requested, WIDE_CARD_ROOM)))
