@@ -327,7 +327,10 @@ export async function startComputerAccounts(
       void antigravity.checkOffers({ staleOnly: true });
       if (reason === "sign-in" || reason === "demand") await antigravity.press();
     }
-    return readAllowance(reason);
+    const reading = await readAllowance(reason);
+    // After the reading, so the push of an Antigravity one is not joined to it.
+    if (reason === "interval" || reason === "startup") antigravity.idle();
+    return reading;
   };
   let timers: NodeJS.Timeout[] = [];
   if (options.clock !== false) {

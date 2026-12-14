@@ -34,8 +34,9 @@ export const OFFERS_FRESH_MS = 10 * 60_000;
  * (docs/antigravity-client.md): the program signs in and holds the sign-in
  * (`backend`), its sessions name the models it offers (`offers`, kept for
  * the served list), and its allowance is read every five minutes while
- * work runs and on the person's press (`sessions`, `press`, `opened`; "The
- * allowance"). `connect` wires the allowance once the quota service exists.
+ * work runs, on the person's press and before an idle reading turns stale
+ * (`sessions`, `press`, `opened`, `idle`; "The allowance"). `connect` wires
+ * the allowance once the quota service exists.
  * The background offer check (`checkOffers`) asks the program what it
  * offers the active account with no conversation ("The model list").
  */
@@ -111,7 +112,7 @@ export class AntigravityHome {
 
   connect(
     vault: AccountVault,
-    pushed: Pick<PushedQuotaStore, "record">,
+    pushed: Pick<PushedQuotaStore, "record" | "windowsFor">,
     quota: {
       latest: () => QuotaSnapshotView | undefined;
       refresh: Pick<QuotaService, "refresh">["refresh"];
@@ -146,6 +147,10 @@ export class AntigravityHome {
       ),
       activeAccountId: () => vault.pinnedAccount(ANTIGRAVITY_PROVIDER_ID),
       record: (accountId, window) => pushed.record(accountId, window),
+      readingAt: (accountId) => {
+        const taken = pushed.windowsFor(accountId).map((window) => window.at);
+        return taken.length > 0 ? Math.max(...taken) : undefined;
+      },
       onReading: (accountId, windows) => {
         let lowest: number | undefined;
         for (const window of windows) {
@@ -199,6 +204,14 @@ export class AntigravityHome {
   async press(): Promise<boolean> {
     await this.settling;
     return (await this.allowance?.onPress()) ?? false;
+  }
+
+  /**
+   * One of the app's own reading moments (`AntigravityAllowance.onIdle`).
+   * Nothing waits on it, so the other accounts' readings are never delayed.
+   */
+  idle(): void {
+    void this.settling.then(() => this.allowance?.onIdle());
   }
 
   /**

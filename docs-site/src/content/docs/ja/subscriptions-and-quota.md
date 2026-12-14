@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "477c93a7179ac950"
+    "a11615058fc0adb0"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -135,7 +135,7 @@ Antigravity CLI がまだサインインしていない場合は、**Google で�
 1 台のコンピュータで複数の Antigravity アカウントをつないでいた場合、Infinitary はアクティブなアカウントを残してほかを削除し、保存していた Antigravity のサインインを削除して、カードでそのことを知らせます。
 Infinitary はサインインした直後、起動時、数時間ごと、設定の **インテリジェンス** を開いたときに、メッセージを送らずにプランで使える Gemini モデルを Antigravity に尋ねるため、Google がプランに追加したモデルは自動で表示されます。
 Antigravity の Orchestrator モデルは Antigravity 内でのみ動作するため、対象外です。
-利用枠は、クルーが使っている間は 5 分ごとに、また **インテリジェンス** を開いたときや **更新** を押したときに読み取られます。
+利用枠は、クルーが使っている間は 5 分ごとに、使っていない間は約 25 分ごとに、また **インテリジェンス** を開いたときや **更新** を押したときに読み取られます。
 
 ## プランの利用枠を確認する {#read-your-plans-allowance}
 

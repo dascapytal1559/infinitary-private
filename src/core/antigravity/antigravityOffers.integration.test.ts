@@ -9,6 +9,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { pickFrom, seededRandom } from "../../../tests/helpers/seededRandom";
 import { createAccountStore } from "../models/accountStore";
 import type { AuthInteractionBridge } from "../pi/piAuth";
+import { PushedQuotaStore } from "../quota/pushedQuota";
 import { AntigravityHome, OFFERS_FRESH_MS } from "./antigravityHome";
 
 /**
@@ -112,7 +113,7 @@ async function setUp(
   );
   home.connect(
     vault,
-    { record: () => {} },
+    new PushedQuotaStore(),
     { latest: () => undefined, refresh: async () => undefined },
     (accountId, cutOff) => vault.noteCutOff(accountId, cutOff),
     { served, accountsDir },
@@ -568,7 +569,7 @@ describe("Check for new models on an Antigravity account", () => {
     );
     home.connect(
       vault,
-      { record: () => {} },
+      new PushedQuotaStore(),
       { latest: () => undefined, refresh: async () => undefined },
       (accountId, cutOff) => vault.noteCutOff(accountId, cutOff),
       { served, accountsDir },

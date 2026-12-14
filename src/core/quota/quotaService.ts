@@ -52,6 +52,12 @@ export type QuotaServiceOptions = {
    * `restamp`; the catalog is then marked from those rows (`markCredits`).
    */
   stamp?: (snapshot: QuotaSnapshotView) => QuotaSnapshotView;
+  /**
+   * Runs once a reading the app took on its own has landed (its start, its
+   * timer, a wake or a window focus), for an allowance no refresh reads
+   * (`AntigravityHome.idle`). Nothing waits on it.
+   */
+  ownReading?: () => void;
   /** Times what a reading sets off on landing, for the freeze recorder. */
   step?: StepRunner;
   now?: () => number;
@@ -119,10 +125,8 @@ export class QuotaService {
   }
 
   start(): void {
-    this.interval = setInterval(() => {
-      void this.refresh("interval");
-    }, REFRESH_INTERVAL_MS);
-    void this.refresh("startup");
+    this.interval = setInterval(() => this.readOnOwn("interval"), REFRESH_INTERVAL_MS);
+    this.readOnOwn("startup");
   }
 
   stop(): void {
@@ -132,7 +136,7 @@ export class QuotaService {
   onWindowFocus(): void {
     const age = this.latestSnapshot ? this.now() - this.latestSnapshot.fetchedAt : Infinity;
     if (age > FOCUS_STALENESS_MS) {
-      void this.refresh("focus");
+      this.readOnOwn("focus");
     }
   }
 
@@ -142,7 +146,12 @@ export class QuotaService {
    * moment a reading is most likely to be both wrong and fixable.
    */
   onResumed(): void {
-    void this.refresh("resume");
+    this.readOnOwn("resume");
+  }
+
+  // After the refresh, so the push of a reading taken then is not swallowed into it.
+  private readOnOwn(reason: string): void {
+    void this.refresh(reason).then(() => this.options.ownReading?.());
   }
 
   /**

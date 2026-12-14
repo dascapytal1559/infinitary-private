@@ -215,8 +215,11 @@ When the offer changes, record the program's new `session/new` answer into the f
 
 The program's print-mode usage report, `agy -p /usage --output-format json --print-timeout 20s`, answers without starting a turn, spending any of the plan or leaving a conversation behind (`antigravityUsage.ts`).
 It runs every five minutes for the active account alone while any turn runs on the program, and once when a turn starts more than five minutes after the last reading (`AntigravityAllowance.onTurn`, fed by the session's `onTurn`).
+With no turn running, the app's own reading moments read the active account alone before its reading turns stale (`AntigravityAllowance.onIdle`): its five-minute timer, its start, a wake and a window focus on the home, and the timer and start on a computer that runs work.
+A moment reads when the next timer tick would find the saved reading over 30 minutes old (`READING_STALE_AFTER_MS`), counting the longest a read takes, so about every 25 minutes; the reading's own saved time decides, so a restart neither forgets it nor reads early.
+A read that kept nothing waits for a later tick, and a moment that finds a read of the account under way adds none.
 Other enabled signed-in Antigravity accounts are read only on the person's press—opening Settings → Intelligence (`inf:quota:opened`), pressing Refresh / Recheck allowance, or finishing a sign-in—and once when the active account runs out (`no_headroom`) so the switch card can name one with room, sequentially one `agy` process at a time.
-It never runs while no turn runs and nobody pressed, or for an account with a `signed_out` cut-off.
+It never runs for a paused account or one with a `signed_out` cut-off.
 It never reads the program's saved sign-in.
 A read starts nothing of the person's: the program starts every tool server its home's `~/.gemini/config/mcp_config.json` names, leaves them running after it exits, and in print mode opens Google's sign-in in the browser when its sign-in is missing or no longer works (#716, reproduced on `agy` 1.5.25).
 So each read runs in a home of the app's own, first runs the program's `agy usage --json`, which exits non-zero at once with no browser when the program has no usable sign-in, and runs the report only after that check exits 0.

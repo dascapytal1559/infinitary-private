@@ -3,6 +3,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { keepsOneAccount } from "@shared/providers";
+import { READING_STALE_AFTER_MS } from "@shared/quota";
 import { hostEnv } from "../hostEnv";
 import { killGroup } from "../jobs/jobManager";
 import { windowsJobs } from "../placed/windowsProcesses";
@@ -28,10 +29,11 @@ export { usageEnv };
  * print-mode usage report (`agy -p /usage --output-format json`) answers
  * without starting a turn, spending any of the plan or leaving a
  * conversation behind, so it is the one read: it runs every five minutes
- * while a crewmate's turn runs on the program and whenever the person opens
- * Subscriptions or presses Recheck allowance, never while the account is
- * signed out and with the program's own automatic update switched off for
- * the run. Nothing here reads the program's saved sign-in or calls Google.
+ * while a crewmate's turn runs on the program, whenever the person opens
+ * Subscriptions or presses Recheck allowance, and from the app's own reading
+ * moments before the active account's reading turns stale, never while the
+ * account is signed out and with the program's own automatic update switched
+ * off for the run. Nothing here reads the program's saved sign-in or calls Google.
  *
  * A read starts nothing of the person's (#716, INF-10041's lab): the
  * program starts every tool server named in its home's `~/.gemini`, so it
@@ -291,6 +293,15 @@ function endLeftovers(group: RunGroup): void {
 /** How often the allowance is read while work runs on the program. */
 export const WORKING_READ_MS = 5 * 60_000;
 
+/** How often the app's own timer comes round (`QuotaService`, `startComputerAccounts`). */
+const TICK_MS = 5 * 60_000;
+
+/**
+ * The longest a read takes to end. A reading is dated when its read ends, so
+ * the tick that should replace it finds it this much short of its full age.
+ */
+const LONGEST_READ_MS = CHECK_WAIT_MS + REPORT_WAIT_MS + 2 * STOP_GRACE_MS;
+
 export type AntigravityAccount = {
   id: string;
   enabled: boolean;
@@ -316,8 +327,10 @@ export type AntigravityAllowanceDeps = {
   record: (accountId: string, window: PushedWindow) => void;
   /** Called once per successful reading after its windows are recorded, so a hold can end when room returns. */
   onReading?: (accountId: string, windows: readonly PushedWindow[]) => void;
-  /** A background read (working turn or active run-out) kept a new reading, so the shown allowance can move. */
+  /** A background read (idle, working turn or active run-out) kept a new reading, so the shown allowance can move. */
   onWorkingRead?: () => void;
+  /** When the account's saved reading was taken (`PushedQuotaStore`); undefined with none. */
+  readingAt?: (accountId: string) => number | undefined;
   /** Called when a folder account's token file is missing before a usage read starts. */
   onSignedOut?: (accountId: string) => void;
   /** Optional stand-in launcher passed to the default `readUsageReport` when `read` is omitted. */
@@ -338,6 +351,8 @@ const defaultEvery = (run: () => void, ms: number) => {
  * Reads the Antigravity allowance:
  * - While work runs on the active account, reads the active account alone every
  *   five minutes (and at turn start when five minutes have passed).
+ * - From the app's own reading moments (`onIdle`), reads the active account
+ *   alone once its saved reading would turn stale before the next tick.
  * - On the person's press (opening Intelligence, Refresh, or finishing a
  *   sign-in), reads every enabled signed-in Antigravity account, one at a time.
  * - When the active account runs out (`no_headroom`), reads the other enabled
@@ -350,6 +365,8 @@ export class AntigravityAllowance {
   private activeInFlight: Promise<boolean> | undefined;
   private queue: Promise<void> | undefined;
   private lastReadAt: number | undefined;
+  /** When `onIdle` last started a read, kept or not. */
+  private idleReadAt: number | undefined;
   private running = 0;
   private stopTimer: (() => void) | undefined;
   /** Active account ids whose current run-out episode already read other accounts. */
@@ -384,6 +401,28 @@ export class AntigravityAllowance {
     });
     this.pressInFlight = run;
     return run;
+  }
+
+  /**
+   * One of the app's own reading moments (its timer, its start, a wake or a
+   * window focus): read the active account when the next tick would find its
+   * saved reading stale. Moments come closer together than ticks, so a read
+   * that kept nothing is not tried again until a tick's time has passed.
+   */
+  onIdle(): void {
+    if (this.pressInFlight || this.activeInFlight) return;
+    const account = this.activeCandidate();
+    if (!account) return;
+    const now = (this.deps.now ?? Date.now)();
+    const readingAt = this.deps.readingAt?.(account.id);
+    if (
+      readingAt !== undefined &&
+      now - readingAt + TICK_MS + LONGEST_READ_MS <= READING_STALE_AFTER_MS
+    )
+      return;
+    if (this.idleReadAt !== undefined && now - this.idleReadAt < TICK_MS - LONGEST_READ_MS) return;
+    this.idleReadAt = now;
+    this.workingRead();
   }
 
   /**

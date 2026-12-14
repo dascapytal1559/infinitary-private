@@ -9,6 +9,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { type AccountBackend, statusFromHealth } from "../accounts/accountBackend";
 import { appPathsFor } from "../paths";
 import { AccountVault } from "../pi/accountVault";
+import { PushedQuotaStore } from "../quota/pushedQuota";
 import type { QuotaService } from "../quota/quotaService";
 import { recordCutOff } from "../quota/spentAllowance";
 import { AccountSelector } from "../routing/accountRouter";
@@ -188,7 +189,7 @@ describe("a restored Antigravity account on this computer", () => {
     });
     home.connect(
       vault,
-      { record: () => {} },
+      new PushedQuotaStore(),
       quota,
       (id, cutOff) =>
         recordCutOff(

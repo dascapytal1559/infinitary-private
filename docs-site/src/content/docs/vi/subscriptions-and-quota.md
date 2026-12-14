@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "477c93a7179ac950"
+    "a11615058fc0adb0"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -135,7 +135,7 @@ Hãy dừng mọi công việc trên Antigravity ở máy tính đó trước, v
 Nếu bạn đã kết nối nhiều hơn một tài khoản Antigravity trên một máy tính, Infinitary giữ tài khoản đang hoạt động, gỡ các tài khoản khác, xóa các đăng nhập Antigravity mà nó từng lưu và một thẻ sẽ báo điều đó.
 Infinitary hỏi Antigravity xem gói của bạn cung cấp những mô hình Gemini nào ngay sau khi bạn đăng nhập, khi khởi động, vài giờ một lần và khi bạn mở **Trí tuệ** trong Cài đặt, mà không gửi tin nhắn nào, nên mô hình Google thêm vào gói của bạn sẽ tự xuất hiện.
 Các mô hình Orchestrator của Antigravity không được đưa vào vì chúng chỉ hoạt động bên trong Antigravity.
-Hạn mức của nó được đọc mỗi năm phút khi đội của bạn làm việc trên đó, và khi bạn mở **Trí tuệ** hoặc nhấn **Làm mới**.
+Hạn mức của nó được đọc mỗi năm phút khi đội của bạn làm việc trên đó, khoảng 25 phút một lần khi không dùng đến, và khi bạn mở **Trí tuệ** hoặc nhấn **Làm mới**.
 
 ## Xem hạn mức gói của bạn {#read-your-plans-allowance}
 
