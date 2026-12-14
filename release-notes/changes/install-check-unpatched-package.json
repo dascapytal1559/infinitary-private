@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "install-check-unpatched-package",
+      "reason": "The install check also refuses an install that left a patched package without its patch; it changes only how the project is installed and checked, nothing a person using the app notices."
+    }
+  ]
+}

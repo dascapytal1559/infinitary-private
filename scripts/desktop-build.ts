@@ -61,7 +61,7 @@ export const DESKTOP_BUILD: readonly string[] = [
  */
 export const BUILD_SCRIPTS_THAT_SHIP_NOTHING: Readonly<Record<string, string>> = {
   "scripts/apt-install.sh": "it only installs the Linux build machine's own tools before the build",
-  "scripts/check-installed-packages.ts": "it only refuses an install that left out a package",
+  "scripts/check-installed-packages.ts": "it only refuses an install that left out a package or a patch",
   "scripts/refuse-build-during-e2e.ts": "it only refuses a build while journeys run",
   "scripts/heavy-run-place.ts": "it only runs the build in its place in this computer's load line",
   "scripts/prepare-local-codesign.mjs": "it prepares this computer's local signing, never the release's",
