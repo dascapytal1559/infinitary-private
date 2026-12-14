@@ -152,11 +152,6 @@ import Observation
     public private(set) var homeTakesBack = false
     /// Whether the revert icon and Edit may stand beside the newest message now.
     public var canTakeBack: Bool { homeTakesBack && canChange }
-    /// How the computer's crew animation groups the crew (`crew-grouping`, docs/ios.md, "Grouping the crew by
-    /// project"): `project` seats each project's crew together, as the computer's own Appearance chose.
-    public private(set) var crewGrouping = "computer"
-    /// Whether the computer reads and sets the grouping, so the phone's Appearance offers its switch.
-    public private(set) var homeGroupsCrew = false
     /// Whether the computer counts a saved interval rule's preview from that rule's own next run when the phone names
     /// the rule beside its schedule (`automation-preview-rule`); a computer without it refuses the rule's id.
     public private(set) var homePreviewsRule = false
@@ -962,22 +957,6 @@ import Observation
         settleHome()
     }
 
-    /// Reads the computer's crew grouping at each welcome; a look push carries each later change.
-    private func readCrewGrouping() {
-        guard homeGroupsCrew, contact == "in-reach" else { return }
-        Task { [weak self] in
-            guard let value = try? await self?.request(.crewGrouping, as: PhoneJSON.self), let self, self.homeGroupsCrew,
-                  let grouping = value["grouping"].text else { return }
-            self.crewGrouping = grouping
-        }
-    }
-
-    /// The phone's Appearance switch: the computer's own look changes, and every screen of it follows.
-    public func setCrewGrouping(_ grouping: String) async throws {
-        let value = try await request(.crewGroupingSet, args: [["grouping": grouping]], as: PhoneJSON.self)
-        crewGrouping = value["grouping"].text ?? grouping
-    }
-
     /// Reads every open card's draft, once the cards are read at each welcome and whenever a card or opening arrives.
     private func readDrafts() {
         guard homeKeepsDrafts, contact == "in-reach" else { return }
@@ -1454,9 +1433,7 @@ import Observation
             homeHoldsTranscripts = homeChanges.contains(PhoneContract.crewmateTranscriptHeld)
             homeHearsShown = homeChanges.contains(PhoneContract.catchUpShown)
             homeTakesBack = homeChanges.contains(PhoneContract.takeBackMessage)
-            homeGroupsCrew = homeChanges.contains(PhoneContract.crewGrouping)
             homePreviewsRule = homeChanges.contains(PhoneContract.automationPreviewRule)
-            if !homeGroupsCrew { crewGrouping = "computer" }
             homeWorksOutOwnThemes = homeChanges.contains(PhoneContract.ownThemesWorked)
             homeTakesPushes = homeChanges.contains(PhoneContract.phonePush)
             homeTakesWithdrawals = homeChanges.contains(PhoneContract.phonePushWithdraw)
@@ -1584,11 +1561,6 @@ import Observation
                 for page in readPages.values { page.push(channel, value) }
             }
             if frame["channel"] as? String == "inf:secrets:changed" { onSecretsChanged?() }
-            // The look, pushed whole whenever a screen changes it; a computer that lists the change always names its grouping's absence.
-            if homeGroupsCrew, frame["channel"] as? String == "inf:shell:preferences",
-               let look = (frame["payload"] as? [String: Any])?["appearance"] as? [String: Any] {
-                crewGrouping = look["crewGrouping"] as? String ?? "computer"
-            }
             // Saving, changing or removing an own theme changes the look; a replay ends in the welcome's own read.
             if !replayed, homeWorksOutOwnThemes, frame["channel"] as? String == "inf:shell:preferences" {
                 Task { [weak self] in try? await self?.readOwnThemes() }
@@ -1703,7 +1675,7 @@ import Observation
         if reached { reachRoute() }
         contact = "in-reach"
         if missed { missed = false; returns += 1 }
-        if reached { reaches += 1; onSecretsChanged?(); wakeReachWaiters(); handUsage(); giveAddress(); onReached?(); readDrafts(); readCrewGrouping()
+        if reached { reaches += 1; onSecretsChanged?(); wakeReachWaiters(); handUsage(); giveAddress(); onReached?(); readDrafts()
             if resyncOnReach { resyncOnReach = false; onPanelResync?(); for page in readPages.values { page.resync() } }
             conversationReadable = true; readStrip()
             if let id = openOnReach { openOnReach = nil; openCard(id) }

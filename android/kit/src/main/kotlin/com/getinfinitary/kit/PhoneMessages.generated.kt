@@ -3589,7 +3589,7 @@ object PhoneMessages {
     fun `phoneSettingsComputerSummary`(`computer`: String, `reach`: String): String = PhoneWords.format("phoneSettingsComputerSummary", listOf(`computer`, `reach`))
     fun `phoneSettingsConversationStays`(): String = PhoneWords.format("phoneSettingsConversationStays", listOf())
     fun `phoneSettingsCrewGrouping`(): String = PhoneWords.format("phoneSettingsCrewGrouping", listOf())
-    fun `phoneSettingsCrewGroupingScope`(`computer`: String): String = PhoneWords.format("phoneSettingsCrewGroupingScope", listOf(`computer`))
+    fun `phoneSettingsCrewGroupingScope`(`computer`: String, `device`: String): String = PhoneWords.format("phoneSettingsCrewGroupingScope", listOf(`computer`, `device`))
     fun `phoneSettingsDevices`(): String = PhoneWords.format("phoneSettingsDevices", listOf())
     fun `phoneSettingsFoldSplit`(): String = PhoneWords.format("phoneSettingsFoldSplit", listOf())
     fun `phoneSettingsFoldSplitScope`(): String = PhoneWords.format("phoneSettingsFoldSplitScope", listOf())

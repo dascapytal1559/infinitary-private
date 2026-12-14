@@ -21,7 +21,7 @@ source:
   "#where-a-tasks-time-went":
     "f7785ecd38503d70"
   "#your-phones-own-theme":
-    "30937530742d2a87"
+    "fb80da0a1f346420"
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
@@ -153,6 +153,10 @@ Eine Wahl färbt sofort die ganze App um, Karten eingeschlossen, und bleibt auch
 Dein Computer und deine anderen Geräte behalten ihr eigenes Design.
 Designs, die du auf deinem Computer mit deinem ersten Offizier gemacht hast, stehen unter **Deine** und ändern sich dort, wenn du sie auf deinem Computer änderst.
 Mit mehreren Computern zeigt **Deine** die Designs von jedem davon, und das gewählte Design bleibt gewählt, wenn du zwischen den Computern wechselst.
+
+Auch **Crew-Animation nach Projekt gruppieren** unter Einstellungen → Erscheinungsbild ist ein eigener Schalter deines iPhone oder iPad.
+Er ist zunächst aus und erscheint, sobald dein Computer zwei oder mehr Projekte hat.
+Ein- oder Ausschalten ändert nur dieses Gerät, und dein Computer behält seine eigene Einstellung.
 
 ## Eine Karte auf einem aufgeklappten faltbaren iPhone lesen {#read-a-card-on-an-open-foldable-iphone}
 

@@ -21,7 +21,7 @@ source:
   "#where-a-tasks-time-went":
     "f7785ecd38503d70"
   "#your-phones-own-theme":
-    "30937530742d2a87"
+    "fb80da0a1f346420"
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
@@ -153,6 +153,10 @@ Một lựa chọn sẽ đổi màu toàn bộ ứng dụng ngay lập tức, k�
 Máy tính và các thiết bị khác của bạn giữ chủ đề riêng của chúng.
 Các chủ đề bạn tạo cùng thuyền phó trên máy tính hiển thị dưới **Của bạn**, và thay đổi ở đó khi bạn thay đổi chúng trên máy tính.
 Khi có nhiều máy tính, **Của bạn** liệt kê chủ đề từ từng máy, và chủ đề bạn đã chọn vẫn được giữ khi bạn chuyển máy tính.
+
+**Nhóm hoạt ảnh thủy thủ đoàn theo dự án** trong Cài đặt → Giao diện cũng là công tắc riêng của iPhone hoặc iPad.
+Ban đầu công tắc này tắt, và hiện ra khi máy tính của bạn có từ hai dự án trở lên.
+Bật hay tắt chỉ thay đổi thiết bị đó, còn máy tính của bạn giữ thiết lập riêng.
 
 ## Đọc thẻ trên iPhone gập đang mở {#read-a-card-on-an-open-foldable-iphone}
 

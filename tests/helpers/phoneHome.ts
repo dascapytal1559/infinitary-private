@@ -3179,6 +3179,7 @@ export async function startPhoneHome(
         case "POST scene-cleanup":
         case "POST scene-one-project":
         case "GET scene-grouping":
+        case "POST scene-group-computer":
           result = await scene.command(command);
           break;
         case "POST capture-orbit-gap-start":

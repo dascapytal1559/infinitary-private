@@ -115,6 +115,10 @@ Your computer and your other devices keep their own theme.
 Themes you made with your first mate on your computer show under **Yours**, and change there when you change them on your computer.
 With several computers, **Yours** lists the themes from each of them, and the one you picked stays picked when you switch computers.
 
+**Group crew animation by project** under Settings → Appearance is your iPhone's or iPad's own switch too.
+It is off at first, and shows once your computer has two projects or more.
+Turning it on or off changes only that device, and your computer keeps its own.
+
 ## Read a card on an open foldable iPhone
 
 With **Split at the fold** on under Settings → Appearance, Infinitary folds the side panel while you read a card, leaving more room for the card.

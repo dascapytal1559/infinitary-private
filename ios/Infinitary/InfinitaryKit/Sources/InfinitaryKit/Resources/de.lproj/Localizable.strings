@@ -3448,7 +3448,7 @@
 "phoneSettingsComputerSummary" = "%1$@ · %2$@";
 "phoneSettingsConversationStays" = "Die Unterhaltung bleibt auf deinem Computer.";
 "phoneSettingsCrewGrouping" = "Crew-Animation nach Projekt gruppieren";
-"phoneSettingsCrewGroupingScope" = "In der Crew-Animation kreist die Crew jedes Projekts gemeinsam, egal auf welchem Computer sie läuft. Auf %1$@ eingestellt, daher folgen auch seine Fenster.";
+"phoneSettingsCrewGroupingScope" = "In der Crew-Animation kreist die Crew jedes Projekts gemeinsam, egal auf welchem Computer sie läuft. Nur auf diesem %2$@ eingestellt. %1$@ behält seine eigene Einstellung.";
 "phoneSettingsDevices" = "Geräte";
 "phoneSettingsFoldSplit" = "An der Falz teilen";
 "phoneSettingsFoldSplitScope" = "Wie ein Buch aufgeklappt zeigt dieses Telefon Aufgaben und Aktivität auf der einen Seite der Falz und die Übersicht auf der anderen. Schalte es aus, damit es sich wie ein iPad anordnet.";

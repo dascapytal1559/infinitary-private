@@ -21,7 +21,7 @@ source:
   "#where-a-tasks-time-went":
     "f7785ecd38503d70"
   "#your-phones-own-theme":
-    "30937530742d2a87"
+    "fb80da0a1f346420"
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
@@ -153,6 +153,10 @@ iPhone 或 iPad 上的设置 → 外观 → “**主题**”只属于这台设�
 你的电脑和其他设备各自保留自己的主题。
 你在电脑上和大副一起做的主题会显示在“**你的**”下，在电脑上改动后这里也会跟着变。
 如果你有多台电脑，“**你的**”会列出每台电脑上的主题，切换电脑后你选的主题依然选中。
+
+设置 → 外观下的“**按项目分组船员动画**”也是 iPhone 或 iPad 自己的开关。
+它默认关闭，当电脑上有两个或更多项目时显示。
+打开或关闭它只影响这台设备，你的电脑保留自己的设置。
 
 ## 在展开的可折叠 iPhone 上阅读卡片 {#read-a-card-on-an-open-foldable-iphone}
 

@@ -663,7 +663,7 @@
   "phoneSettingsComputerSummary": "{computer} · {reach}",
   "phoneSettingsConversationStays": "La conversación se queda en tu computadora.",
   "phoneSettingsCrewGrouping": "Agrupar la animación de la tripulación por proyecto",
-  "phoneSettingsCrewGroupingScope": "En la animación de la tripulación, los tripulantes de cada proyecto orbitan juntos, sea cual sea la computadora que los ejecuta. Se ajusta en {computer}, así que sus ventanas también lo siguen.",
+  "phoneSettingsCrewGroupingScope": "En la animación de la tripulación, los tripulantes de cada proyecto orbitan juntos, sea cual sea la computadora que los ejecuta. Solo se aplica en este {device}. {computer} conserva su propio ajuste.",
   "phoneSettingsDevices": "Dispositivos",
   "phoneSettingsFoldSplit": "Dividir en el pliegue",
   "phoneSettingsFoldSplitScope": "Abierto como un libro, este teléfono muestra Tareas y Actividad a un lado del pliegue e Inicio al otro. Desactívalo para que se organice como un iPad.",

@@ -4130,7 +4130,7 @@
     <string name="phoneSettingsComputerSummary">%1$s · %2$s</string>
     <string name="phoneSettingsConversationStays">La conversación se queda en tu computadora.</string>
     <string name="phoneSettingsCrewGrouping">Agrupar la animación de la tripulación por proyecto</string>
-    <string name="phoneSettingsCrewGroupingScope">En la animación de la tripulación, los tripulantes de cada proyecto orbitan juntos, sea cual sea la computadora que los ejecuta. Se ajusta en %1$s, así que sus ventanas también lo siguen.</string>
+    <string name="phoneSettingsCrewGroupingScope">En la animación de la tripulación, los tripulantes de cada proyecto orbitan juntos, sea cual sea la computadora que los ejecuta. Solo se aplica en este %2$s. %1$s conserva su propio ajuste.</string>
     <string name="phoneSettingsDevices">Dispositivos</string>
     <string name="phoneSettingsFoldSplit">Dividir en el pliegue</string>
     <string name="phoneSettingsFoldSplitScope">Abierto como un libro, este teléfono muestra Tareas y Actividad a un lado del pliegue e Inicio al otro. Desactívalo para que se organice como un iPad.</string>

@@ -23,7 +23,6 @@ struct PhoneSettingsSheet: View {
     @Environment(PhoneSettings.self) private var settings: PhoneSettings?
     @Environment(PhonePushes.self) private var pushes: PhonePushes?
     /// Why the computer refused the last turn of Group crew animation by project, shown under its switch.
-    @State private var groupingProblem: String?
     @FocusState private var themeFocused: Bool
     @FocusState private var languageFocused: Bool
     @FocusState private var swipeFocused: Bool
@@ -506,48 +505,35 @@ struct PhoneSettingsSheet: View {
             swipeToDecide(appearance)
             if appearance.foldSeen { foldSplit(appearance) }
             if appearance.pencilSeen { pencilTop(appearance) }
-            if groupingShown { crewGrouping }
+            if groupingShown(appearance) { crewGrouping(appearance) }
         }
     }
 
-    /// Group crew animation by project is the computer's own switch (docs/ios.md, "Grouping the crew by project"),
-    /// shown as the computer shows it: once it reads the switch and two projects of the person's own are on its board,
-    /// or once it is on. Tab reaches it; Return or Space turns it.
-    private var groupingShown: Bool {
-        session.homeGroupsCrew && (session.crewGrouping == "project"
-            || (session.board?.projects.filter { $0.archived != true && !PhoneCrewGroups.builtIn($0) }.count ?? 0) >= 2)
+    /// Group crew animation by project is this device's own switch (`PhoneCrewGrouping`; docs/ios.md, "Native shell and
+    /// component ownership"), shown once two projects of the person's own are on the board, or while it is on. Tab reaches
+    /// it; Return or Space turns it.
+    private func groupingShown(_ appearance: PhoneAppearance) -> Bool {
+        appearance.groupsCrew
+            || (session.board?.projects.filter { $0.archived != true && !PhoneCrewGroups.builtIn($0) }.count ?? 0) >= 2
     }
 
-    private var crewGrouping: some View {
-        let on = Binding(get: { session.crewGrouping == "project" }, set: { turnGrouping($0) })
+    private func crewGrouping(_ appearance: PhoneAppearance) -> some View {
+        @Bindable var appearance = appearance
         return VStack(alignment: .leading, spacing: PhoneTheme.space2) {
             HStack(spacing: PhoneTheme.space3) {
                 Text(PhoneMessages.phoneSettingsCrewGrouping()).font(PhoneFont.headline)
                 Spacer(minLength: 0)
-                Toggle(PhoneMessages.phoneSettingsCrewGrouping(), isOn: on)
-                    .labelsHidden().tint(PhoneTheme.accent).disabled(!session.canChange)
+                Toggle(PhoneMessages.phoneSettingsCrewGrouping(), isOn: $appearance.groupsCrew)
+                    .labelsHidden().tint(PhoneTheme.accent)
                     .focusable().focused($groupingFocused)
-                    .onKeyPress(.return) { turnGrouping(session.crewGrouping != "project"); return .handled }
-                    .onKeyPress(.space) { turnGrouping(session.crewGrouping != "project"); return .handled }
+                    .onKeyPress(.return) { appearance.groupsCrew.toggle(); return .handled }
+                    .onKeyPress(.space) { appearance.groupsCrew.toggle(); return .handled }
                     .overlay { if groupingFocused { Capsule().strokeBorder(PhoneTheme.accent, lineWidth: 1.5).padding(-3) } }
                     .accessibilityIdentifier("phone-crew-grouping")
             }
             .padding(.top, PhoneTheme.space3)
-            Text(PhoneMessages.phoneSettingsCrewGroupingScope(computer: session.mac.name))
+            Text(PhoneMessages.phoneSettingsCrewGroupingScope(computer: session.mac.name, device: label))
                 .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary).fixedSize(horizontal: false, vertical: true)
-            if let groupingProblem {
-                Text(groupingProblem).font(PhoneFont.callout).foregroundStyle(PhoneTheme.danger)
-                    .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("phone-crew-grouping-problem")
-            }
-        }
-    }
-
-    private func turnGrouping(_ on: Bool) {
-        guard session.canChange else { return }
-        groupingProblem = nil
-        Task {
-            do { try await session.setCrewGrouping(on ? "project" : "computer") }
-            catch { groupingProblem = error.localizedDescription }
         }
     }
 

@@ -3589,7 +3589,7 @@ public enum PhoneMessages {
     public static func `phoneSettingsComputerSummary`(`computer`: String, `reach`: String) -> String { PhoneWords.format("phoneSettingsComputerSummary", [`computer`, `reach`]) }
     public static func `phoneSettingsConversationStays`() -> String { PhoneWords.format("phoneSettingsConversationStays", []) }
     public static func `phoneSettingsCrewGrouping`() -> String { PhoneWords.format("phoneSettingsCrewGrouping", []) }
-    public static func `phoneSettingsCrewGroupingScope`(`computer`: String) -> String { PhoneWords.format("phoneSettingsCrewGroupingScope", [`computer`]) }
+    public static func `phoneSettingsCrewGroupingScope`(`computer`: String, `device`: String) -> String { PhoneWords.format("phoneSettingsCrewGroupingScope", [`computer`, `device`]) }
     public static func `phoneSettingsDevices`() -> String { PhoneWords.format("phoneSettingsDevices", []) }
     public static func `phoneSettingsFoldSplit`() -> String { PhoneWords.format("phoneSettingsFoldSplit", []) }
     public static func `phoneSettingsFoldSplitScope`() -> String { PhoneWords.format("phoneSettingsFoldSplitScope", []) }
@@ -11111,7 +11111,7 @@ extension PhoneWords {
         "phoneSettingsComputerSummary": ["computer", "reach"],
         "phoneSettingsConversationStays": [],
         "phoneSettingsCrewGrouping": [],
-        "phoneSettingsCrewGroupingScope": ["computer"],
+        "phoneSettingsCrewGroupingScope": ["computer", "device"],
         "phoneSettingsDevices": [],
         "phoneSettingsFoldSplit": [],
         "phoneSettingsFoldSplitScope": [],

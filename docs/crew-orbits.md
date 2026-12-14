@@ -199,7 +199,8 @@ All clusters and their controls hide with the character frame under cards.
 ## Grouping by project
 
 Settings → Appearance's **Group crew animation by project** switch (the captain's INF-6955 plan, off by default) seats the crew by project instead of by computer, whichever computer runs each crewmate.
-It is one saved choice of the computer where the first mate lives, in its own settings row (`crew-grouping`, kept only while it is on), so every window and the phone follow it; a computer that controls the first mate from elsewhere keeps its own look and its own switch.
+It is one saved choice of the computer where the first mate lives, in its own settings row (`crew-grouping`, kept only while it is on), so every window follows it; a computer that controls the first mate from elsewhere keeps its own look and its own switch.
+Each iPhone and iPad keeps its own switch too, off by default and saved on that device alone (`docs/ios.md`, "Native shell and component ownership"), since its screen has less room for groups.
 The row shows while the project pill does (two projects or more, `docs/project-focus.md`) and stays while the switch is on.
 Command search's Group crew animation by project or by computer (`crew-grouping.toggle`, no default key) and the first mate's `crew-grouping` appearance action turn it too.
 

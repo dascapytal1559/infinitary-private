@@ -58,8 +58,11 @@ export function phoneSceneFixture(core: Core, userData: string, ready: () => Pro
       if (command === "scene-stage-finished") return this.finishParts();
       if (command === "scene-cleanup") {
         cleanup();
+        await core.dispatch("inf:settings:crew-grouping:set", [{ grouping: "computer" }]);
         return { ok: true };
       }
+      if (command === "scene-group-computer")
+        return core.dispatch("inf:settings:crew-grouping:set", [{ grouping: "project" }]);
       const repos = core.services.repos.list();
       if (command === "scene-one-project") {
         // INF-6955's plan, the captain's answer on the middle ring: with one project of the person's own on this

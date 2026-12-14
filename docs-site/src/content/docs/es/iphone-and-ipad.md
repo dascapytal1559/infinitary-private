@@ -21,7 +21,7 @@ source:
   "#where-a-tasks-time-went":
     "f7785ecd38503d70"
   "#your-phones-own-theme":
-    "30937530742d2a87"
+    "fb80da0a1f346420"
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
@@ -153,6 +153,10 @@ Al elegir uno, toda la app cambia de color al instante, tarjetas incluidas, y se
 Tu computadora y tus otros dispositivos conservan su propio tema.
 Los temas que hiciste con tu primer oficial en tu computadora aparecen en **Tuyos**, y cambian ahí cuando los cambias en tu computadora.
 Con varias computadoras, **Tuyos** muestra los temas de cada una, y el que elegiste sigue elegido cuando cambias de computadora.
+
+**Agrupar la animación de la tripulación por proyecto**, en Configuración → Apariencia, también es un interruptor propio de tu iPhone o iPad.
+Al principio está desactivado y aparece cuando tu computadora tiene dos proyectos o más.
+Activarlo o desactivarlo cambia solo ese dispositivo, y tu computadora conserva su propio ajuste.
 
 ## Leer una tarjeta en un iPhone plegable abierto {#read-a-card-on-an-open-foldable-iphone}
 

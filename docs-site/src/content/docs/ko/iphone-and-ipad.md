@@ -21,7 +21,7 @@ source:
   "#where-a-tasks-time-went":
     "f7785ecd38503d70"
   "#your-phones-own-theme":
-    "30937530742d2a87"
+    "fb80da0a1f346420"
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
@@ -153,6 +153,10 @@ iPhone이나 iPad의 설정 → 모양 → **테마**는 그 기기만의 설정
 컴퓨터와 다른 기기는 각자의 테마를 유지해요.
 컴퓨터에서 일등항해사와 만든 테마는 **내 테마** 아래에 나오고, 컴퓨터에서 바꾸면 여기서도 바뀌어요.
 컴퓨터가 여러 대라면 **내 테마**에 각 컴퓨터의 테마가 모두 나오고, 고른 테마는 컴퓨터를 바꿔도 그대로 골라져 있어요.
+
+설정 → 모양의 **선원 애니메이션을 프로젝트별로 묶기**도 iPhone이나 iPad만의 스위치예요.
+처음에는 꺼져 있고, 컴퓨터에 프로젝트가 두 개 이상이면 나타나요.
+켜거나 꺼도 그 기기만 바뀌고, 컴퓨터는 자체 설정을 유지해요.
 
 ## 펼친 폴더블 iPhone에서 카드 읽기 {#read-a-card-on-an-open-foldable-iphone}
 

@@ -213,15 +213,16 @@ extension PhoneJourney {
         XCTAssertTrue(remote.waitForAbsence(timeout: 10), "A departed task must leave the scene and its touch targets")
     }
 
-    /// INF-6955's approved plan: the phone's Appearance turns the computer's Group crew animation by project, and the
-    /// phone's scene then groups the crew by project as the computer's does. The captain's answers on that plan: the
-    /// only project of the person's own with crew sits with the first mate, and the first mate's ring is "named for
-    /// the project sitting there, else no name". Data: the scene fixture's two projects on this computer and its
-    /// paired, absent computer, whose crewmate stays in that computer's group.
+    /// The captain: "On my phone, I would rather not group crew animation by project, but on my computer I would like
+    /// that". The phone's Group crew animation by project is its own switch: it groups the phone's scene and leaves the
+    /// computer's setting alone, whichever way each is set. The phone's scene groups by INF-6955's rules: the only
+    /// project of the person's own with crew sits with the first mate, whose ring is "named for the project sitting
+    /// there, else no name". Data: the scene fixture's two projects on this computer and its paired, absent computer,
+    /// whose crewmate stays in that computer's group.
     private func verifyCrewGrouping() async throws {
         if app.otherElements["crew-preview"].exists { closeCrewSummary() }
         let start = try await home("scene-grouping", method: "GET")
-        XCTAssertEqual(start["grouping"] as? String, "computer", "The switch starts off")
+        XCTAssertEqual(start["grouping"] as? String, "computer", "The computer starts grouped by computer")
         let projects = try XCTUnwrap(start["projects"] as? [String: String])
         let ring = app.buttons["crew-computer-home"]
         let harbour = app.buttons["crew-computer-project:" + (try XCTUnwrap(projects["harbour-charts"]))]
@@ -232,11 +233,9 @@ extension PhoneJourney {
         let toggle = try openCrewGrouping()
         XCTAssertEqual(toggle.value as? String, "0")
         tapOnPhone(toggle)
-        // The computer's setting is read before the switch's verdict, so a switch that stays put says whether the
-        // computer heard the tap.
         let turnedOn = waitForPhonePredicate(NSPredicate(format: "value == '1'"), object: toggle, timeout: 10)
         let on = try await home("scene-grouping", method: "GET")
-        XCTAssertEqual(on["grouping"] as? String, "project", "The phone's switch turns the computer's own setting")
+        XCTAssertEqual(on["grouping"] as? String, "computer", "The phone's switch leaves the computer's setting alone")
         XCTAssertEqual(turnedOn, .completed, app.debugDescription)
         picture("native-scene-grouping-switch-on")
         closeCrewGrouping()
@@ -272,14 +271,24 @@ extension PhoneJourney {
         XCTAssertFalse(harbour.exists)
         picture("native-scene-grouped-one-project")
 
+        _ = try await home("scene-group-computer")
+        // The phone's own switch needs no computer: it turns while this one is out of reach.
+        _ = try await home("offline")
+        outOfReach(app.debugDescription)
         let again = try openCrewGrouping()
+        XCTAssertEqual(again.value as? String, "1", "The phone keeps its own switch")
         tapOnPhone(again)
         let turnedOff = waitForPhonePredicate(NSPredicate(format: "value == '0'"), object: again, timeout: 10)
-        let off = try await home("scene-grouping", method: "GET")
-        XCTAssertEqual(off["grouping"] as? String, "computer")
         XCTAssertEqual(turnedOff, .completed, app.debugDescription)
+        picture("native-scene-grouping-switch-off")
         closeCrewGrouping()
+        _ = try await home("online")
+        reach("Live")
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label == %@", homeName), object: ring, timeout: 10), .completed)
+        XCTAssertFalse(harbour.exists, "The computer groups by project and the phone does not\n\(app.debugDescription)")
+        picture("native-scene-computer-grouped-phone-not")
+        let kept = try await home("scene-grouping", method: "GET")
+        XCTAssertEqual(kept["grouping"] as? String, "project", "Turning the phone's switch off leaves the computer grouped")
     }
 
     private func openCrewGrouping() throws -> XCUIElement {

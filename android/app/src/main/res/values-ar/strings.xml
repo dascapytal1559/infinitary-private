@@ -4538,7 +4538,7 @@
     <string name="phoneSettingsComputerSummary">%1$s · %2$s</string>
     <string name="phoneSettingsConversationStays">تبقى المحادثة على حاسوبك.</string>
     <string name="phoneSettingsCrewGrouping">تجميع رسوم الطاقم المتحركة حسب المشروع</string>
-    <string name="phoneSettingsCrewGroupingScope">يدور طاقم كل مشروع معًا في رسوم الطاقم المتحركة، أيًّا كان الحاسوب الذي يشغّله. يُضبط على %1$s، فتتبعه نوافذه أيضًا.</string>
+    <string name="phoneSettingsCrewGroupingScope">يدور طاقم كل مشروع معًا في رسوم الطاقم المتحركة، أيًّا كان الحاسوب الذي يشغّله. يُضبط على جهاز %2$s هذا فقط. يحتفظ %1$s بإعداده الخاص.</string>
     <string name="phoneSettingsDevices">الأجهزة</string>
     <string name="phoneSettingsFoldSplit">التقسيم عند الطيّة</string>
     <string name="phoneSettingsFoldSplitScope">عند فتح هذا الهاتف ككتاب، تظهر المهام والنشاط على جانب من الطيّة والرئيسية على الجانب الآخر. عند إيقافه، يُعرض كما يُعرض على iPad.</string>

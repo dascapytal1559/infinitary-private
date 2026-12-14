@@ -3858,7 +3858,7 @@
     <string name="phoneSettingsComputerSummary">%1$s · %2$s</string>
     <string name="phoneSettingsConversationStays">Cuộc trò chuyện vẫn nằm trên máy tính của bạn.</string>
     <string name="phoneSettingsCrewGrouping">Nhóm hoạt ảnh thủy thủ đoàn theo dự án</string>
-    <string name="phoneSettingsCrewGroupingScope">Thủy thủ đoàn của từng dự án sẽ xoay quanh nhau trong hoạt ảnh, bất kể máy tính nào đang chạy. Thiết lập này lưu trên %1$s, nên các cửa sổ trên máy đó cũng áp dụng theo.</string>
+    <string name="phoneSettingsCrewGroupingScope">Thủy thủ đoàn của từng dự án sẽ xoay quanh nhau trong hoạt ảnh, bất kể máy tính nào đang chạy. Chỉ áp dụng trên %2$s này. %1$s giữ thiết lập riêng của máy.</string>
     <string name="phoneSettingsDevices">Thiết bị</string>
     <string name="phoneSettingsFoldSplit">Chia đôi tại nếp gấp</string>
     <string name="phoneSettingsFoldSplitScope">Khi mở như cuốn sách, điện thoại này hiển thị Tác vụ và Hoạt động ở một bên nếp gấp và Trang chủ ở bên kia. Tắt đi để bố trí giống như trên iPad.</string>

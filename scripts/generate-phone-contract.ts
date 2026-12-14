@@ -56,7 +56,7 @@ const requests = {
   devicesPhoneTailscale: "inf:devices:phone-tailscale",
   // INF-6763's plan, part 3: the revert icon takes back the newest message (docs/task-capture.md, "Taking back a message").
   takeBack: "inf:conversation:take-back",
-  // The phone's Appearance groups the crew animation by project, as the computer's does (docs/ios.md, "Grouping the crew by project").
+  // The computer's crew grouping. The phone's hello lists it, but its scene groups by its own switch (PhoneCrewGrouping).
   crewGrouping: "inf:settings:crew-grouping:get", crewGroupingSet: "inf:settings:crew-grouping:set",
   // INF-6888's part 3: the person's own color themes worked out, which the phone draws under Yours (docs/themes.md).
   ownThemes: "inf:settings:own-themes:get",

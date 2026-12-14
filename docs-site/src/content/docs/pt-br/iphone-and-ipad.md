@@ -21,7 +21,7 @@ source:
   "#where-a-tasks-time-went":
     "f7785ecd38503d70"
   "#your-phones-own-theme":
-    "30937530742d2a87"
+    "fb80da0a1f346420"
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
@@ -153,6 +153,10 @@ A escolha muda as cores do app inteiro na hora, cartões incluídos, e continua 
 Seu computador e seus outros dispositivos mantêm o próprio tema.
 Os temas que você fez com seu imediato no computador aparecem em **Seus**, e mudam ali quando você os muda no computador.
 Com vários computadores, **Seus** mostra os temas de cada um, e o que você escolheu continua escolhido quando você troca de computador.
+
+**Agrupar a animação da tripulação por projeto**, em Ajustes → Aparência, também é uma opção própria do seu iPhone ou iPad.
+Ela começa desativada e aparece quando o seu computador tem dois projetos ou mais.
+Ativar ou desativar muda só esse dispositivo, e o seu computador mantém o próprio ajuste.
 
 ## Ler um cartão em um iPhone dobrável aberto {#read-a-card-on-an-open-foldable-iphone}
 

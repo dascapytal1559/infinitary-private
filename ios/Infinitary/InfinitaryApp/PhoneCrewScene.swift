@@ -8,6 +8,7 @@ struct PhoneCrewScene: View {
     /// The scroller's offset, read on input; the renderer takes it straight from the scroller, never through a body update.
     /// Home's stage keeps it, since the scene is drawn fresh each time the last card leaves (INF-7472).
     let pan: PanReading
+    @Environment(PhoneAppearance.self) private var appearance: PhoneAppearance?
     @Environment(PhoneMessageContext.self) private var messageContext
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var phase
@@ -33,7 +34,7 @@ struct PhoneCrewScene: View {
     var body: some View {
         let roster = rosters.read(board: session.board, presence: session.computers, homeName: session.mac.name,
                                   inReach: session.contact == "in-reach", generation: session.sceneGeneration, revision: session.workRevision,
-                                  grouping: session.crewGrouping, focus: session.projectFocus)
+                                  grouping: appearance?.groupsCrew == true ? "project" : "computer", focus: session.projectFocus)
         let suns = sunPictures.read(roster, board: session.board, icons: session.projectIcons, scheme: colorScheme,
                                     theme: colorTheme.map { String(describing: $0) } ?? "")
         let still = reduceMotion || phase != .active || !messageContext.cardsVisible || !visible || record != nil

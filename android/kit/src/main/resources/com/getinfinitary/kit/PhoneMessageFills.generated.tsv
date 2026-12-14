@@ -3583,7 +3583,7 @@ phoneSettingsCapabilityRead	update
 phoneSettingsComputerSummary	computer,reach	
 phoneSettingsConversationStays		
 phoneSettingsCrewGrouping		
-phoneSettingsCrewGroupingScope	computer	
+phoneSettingsCrewGroupingScope	computer,device	
 phoneSettingsDevices		
 phoneSettingsFoldSplit		
 phoneSettingsFoldSplitScope		

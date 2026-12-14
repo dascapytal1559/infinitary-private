@@ -28,6 +28,8 @@ import UIKit
     private(set) var pencilSeen: Bool
     /// INF-9611: Swipe to decide (`PhoneSwipeToDecide`), off by default, saved on this device only.
     var swipeToDecide: Bool { didSet { PhoneSwipeToDecide.save(swipeToDecide) } }
+    /// Group crew animation by project (`PhoneCrewGrouping`), off by default, saved on this device only.
+    var groupsCrew: Bool { didSet { PhoneCrewGrouping.save(groupsCrew) } }
 
     init() {
         look = PhoneLook.saved()
@@ -41,6 +43,7 @@ import UIKit
         pencilTop = PhonePencilTop.saved()
         pencilSeen = PhonePencilTop.pencilSeen()
         swipeToDecide = PhoneSwipeToDecide.saved()
+        groupsCrew = PhoneCrewGrouping.saved()
         duoPanelsShown = UserDefaults.standard.bool(forKey: Self.duoPanelsKey)
     }
 

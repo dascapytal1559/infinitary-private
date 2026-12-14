@@ -21,7 +21,7 @@ source:
   "#where-a-tasks-time-went":
     "f7785ecd38503d70"
   "#your-phones-own-theme":
-    "30937530742d2a87"
+    "fb80da0a1f346420"
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
@@ -153,6 +153,10 @@ Un choix recolore toute l’app aussitôt, cartes comprises, et reste après la 
 Votre ordinateur et vos autres appareils gardent leur propre thème.
 Les thèmes que vous avez faits avec votre second sur votre ordinateur apparaissent sous **Les vôtres**, et changent là quand vous les changez sur votre ordinateur.
 Avec plusieurs ordinateurs, **Les vôtres** montre les thèmes de chacun, et celui que vous avez choisi reste choisi quand vous changez d'ordinateur.
+
+**Grouper l’animation de l’équipage par projet**, sous Réglages → Apparence, est aussi un réglage propre à votre iPhone ou iPad.
+Il est désactivé au départ et apparaît dès que votre ordinateur a deux projets ou plus.
+L’activer ou le désactiver ne change que cet appareil, et votre ordinateur garde son propre réglage.
 
 ## Lire une carte sur un iPhone pliable ouvert {#read-a-card-on-an-open-foldable-iphone}
 
