@@ -16,7 +16,6 @@ export function startHomeUpdateChecker({
   host,
   supervisor,
   policy,
-  quiet,
 }: {
   host: Pick<
     HostCapabilities,
@@ -24,8 +23,6 @@ export function startHomeUpdateChecker({
   >;
   supervisor: Pick<CrewSupervisor, "updates">;
   policy: ManagedPolicyOwner;
-  /** Whether nothing is working here now; only a build of the fork acts on it. */
-  quiet: () => boolean;
 }) {
   return createInstalledUpdateChecker({
     app: host.app,
@@ -38,7 +35,7 @@ export function startHomeUpdateChecker({
     work: crewWorkFor(supervisor.updates),
     // An update channel the organization locks is the one read (docs/managed-policy.md).
     policy: channelPolicyOf(policy),
-    quiet,
+    runsCrew: true,
     ...(host.app.packaged && host.app.platform === "darwin" ? { notify: postNotice } : {}),
   });
 }

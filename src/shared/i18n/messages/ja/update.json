@@ -10,7 +10,7 @@
   "updateForkBuildFailed": "{commit} をビルドできませんでした。「アップデートを確認」を押すともう一度試します。ビルドログは {log} にあります。",
   "updateForkBuilding": "{branch} の {commit} をビルドしています。",
   "updateForkNotInstalled": "{commit} はインストールされなかったため、何も変わっていません。",
-  "updateForkReady": "{commit} のビルドができました。作業中のものがなくなるとインストールします。",
+  "updateForkReady": "{commit} のビルドができました。「Update and restart」を選ぶとインストールします。",
   "updateForkRolledBack": "{commit} が起動しなかったため、前のバージョンに戻しました。",
   "updateInstallerNoStart": "インストーラーを起動できなかったため、何もインストールしませんでした。",
   "updateLinuxInstallerNeeds": "システムのインストーラーが止まったため、何も変更されていません。このバージョンに必要な次のものをインストールできませんでした：{needs}。",

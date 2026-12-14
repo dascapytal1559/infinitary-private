@@ -7087,7 +7087,7 @@
 "updateForkBuildFailed" = "%1$@ não pôde ser compilado. Pressione \"Verificar atualizações\" para tentar de novo. O log da compilação está em %2$@.";
 "updateForkBuilding" = "Compilando %2$@ de %1$@.";
 "updateForkNotInstalled" = "%1$@ não foi instalado, então nada mudou.";
-"updateForkReady" = "Uma compilação de %1$@ está pronta. Ela é instalada quando nada estiver trabalhando.";
+"updateForkReady" = "Uma compilação de %1$@ está pronta. Escolha “Update and restart” para instalá-la.";
 "updateForkRolledBack" = "%1$@ não iniciou, então a versão anterior voltou.";
 "updateInstallerNoStart" = "O instalador não conseguiu iniciar, então nada foi instalado.";
 "updateLinuxInstallerNeeds" = "O instalador do sistema parou, então nada mudou. Ele não conseguiu instalar o que esta versão precisa: %1$@.";

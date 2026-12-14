@@ -10,7 +10,7 @@
   "updateForkBuildFailed": "{commit} 빌드에 실패했습니다. ‘업데이트 확인’을 누르면 다시 시도합니다. 빌드 로그는 {log}에 있습니다.",
   "updateForkBuilding": "{branch}의 {commit}을(를) 빌드하고 있습니다.",
   "updateForkNotInstalled": "{commit}이(가) 설치되지 않아 아무것도 바뀌지 않았습니다.",
-  "updateForkReady": "{commit} 빌드가 준비되었습니다. 작업 중인 것이 없을 때 설치합니다.",
+  "updateForkReady": "{commit} 빌드가 준비되었습니다. 설치하려면 “Update and restart”를 선택하세요.",
   "updateForkRolledBack": "{commit}이(가) 시작되지 않아 이전 버전으로 되돌렸습니다.",
   "updateInstallerNoStart": "설치 프로그램을 시작할 수 없어 아무것도 설치하지 않았습니다.",
   "updateLinuxInstallerNeeds": "시스템 설치 프로그램이 멈춰서 아무것도 바뀌지 않았어요. 이 버전에 필요한 다음 항목을 설치하지 못했어요: {needs}.",

@@ -7836,7 +7836,7 @@
     <string name="updateForkBuildFailed">%1$s をビルドできませんでした。「アップデートを確認」を押すともう一度試します。ビルドログは %2$s にあります。</string>
     <string name="updateForkBuilding">%1$s の %2$s をビルドしています。</string>
     <string name="updateForkNotInstalled">%1$s はインストールされなかったため、何も変わっていません。</string>
-    <string name="updateForkReady">%1$s のビルドができました。作業中のものがなくなるとインストールします。</string>
+    <string name="updateForkReady">%1$s のビルドができました。「Update and restart」を選ぶとインストールします。</string>
     <string name="updateForkRolledBack">%1$s が起動しなかったため、前のバージョンに戻しました。</string>
     <string name="updateInstallerNoStart">インストーラーを起動できなかったため、何もインストールしませんでした。</string>
     <string name="updateLinuxInstallerNeeds">システムのインストーラーが止まったため、何も変更されていません。このバージョンに必要な次のものをインストールできませんでした：%1$s。</string>

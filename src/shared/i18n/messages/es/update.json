@@ -10,7 +10,7 @@
   "updateForkBuildFailed": "{commit} no se pudo compilar. Pulsa «Buscar actualizaciones» para volver a intentarlo. El registro de compilación está en {log}.",
   "updateForkBuilding": "Compilando {commit} de {branch}.",
   "updateForkNotInstalled": "{commit} no se instaló, así que nada cambió.",
-  "updateForkReady": "Hay una compilación de {commit} lista. Se instala cuando nada esté trabajando.",
+  "updateForkReady": "Hay una compilación de {commit} lista. Elige «Update and restart» para instalarla.",
   "updateForkRolledBack": "{commit} no arrancó, así que ha vuelto la versión anterior.",
   "updateInstallerNoStart": "El instalador no pudo iniciarse, así que no se instaló nada.",
   "updateLinuxInstallerNeeds": "El instalador del sistema se detuvo, así que nada cambió. No pudo instalar lo que necesita esta versión: {needs}.",

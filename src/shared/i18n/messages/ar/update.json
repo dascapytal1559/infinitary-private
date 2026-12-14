@@ -10,7 +10,7 @@
   "updateForkBuildFailed": "لم يكتمل بناء {commit}. اضغط «التحقق من التحديثات» للمحاولة مرة أخرى. سجل البناء في {log}.",
   "updateForkBuilding": "يجري بناء {commit} من {branch}.",
   "updateForkNotInstalled": "لم يُثبَّت {commit}، فلم يتغير شيء.",
-  "updateForkReady": "بناء {commit} جاهز. يُثبَّت عندما لا يعمل شيء.",
+  "updateForkReady": "بناء {commit} جاهز. اختر «Update and restart» لتثبيته.",
   "updateForkRolledBack": "لم يبدأ {commit}، فعاد الإصدار السابق.",
   "updateInstallerNoStart": "تعذّر بدء المثبّت، لذا لم يُثبَّت شيء.",
   "updateLinuxInstallerNeeds": "توقف مثبّت النظام، فلم يتغير شيء. لم يتمكن من تثبيت ما يحتاجه هذا الإصدار: {needs}.",

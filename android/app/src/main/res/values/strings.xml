@@ -8085,7 +8085,7 @@
     <string name="updateForkBuildFailed">%1$s did not build. Press Check for updates to try again. The build log is %2$s.</string>
     <string name="updateForkBuilding">Building %2$s from %1$s.</string>
     <string name="updateForkNotInstalled">%1$s was not installed, so nothing changed.</string>
-    <string name="updateForkReady">A build of %1$s is ready. It installs when nothing is working.</string>
+    <string name="updateForkReady">A build of %1$s is ready. Choose Update and restart to install it.</string>
     <string name="updateForkRolledBack">%1$s did not start, so the previous version is back.</string>
     <string name="updateInstallerNoStart">The installer could not start, so nothing was installed.</string>
     <string name="updateLinuxInstallerNeeds">The system\'s installer stopped, so nothing changed. It could not install what this version needs: %1$s.</string>

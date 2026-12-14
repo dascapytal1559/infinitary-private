@@ -7087,7 +7087,7 @@
 "updateForkBuildFailed" = "%1$@ did not build. Press Check for updates to try again. The build log is %2$@.";
 "updateForkBuilding" = "Building %2$@ from %1$@.";
 "updateForkNotInstalled" = "%1$@ was not installed, so nothing changed.";
-"updateForkReady" = "A build of %1$@ is ready. It installs when nothing is working.";
+"updateForkReady" = "A build of %1$@ is ready. Choose Update and restart to install it.";
 "updateForkRolledBack" = "%1$@ did not start, so the previous version is back.";
 "updateInstallerNoStart" = "The installer could not start, so nothing was installed.";
 "updateLinuxInstallerNeeds" = "The system's installer stopped, so nothing changed. It could not install what this version needs: %1$@.";

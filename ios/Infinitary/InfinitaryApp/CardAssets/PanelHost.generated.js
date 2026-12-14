@@ -209364,33 +209364,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const commit = input2.commit;
     switch (currentLanguage()) {
       case "ar":
-        return `بناء ${commit} جاهز. يُثبَّت عندما لا يعمل شيء.`;
+        return `بناء ${commit} جاهز. اختر «Update and restart» لتثبيته.`;
       case "de":
-        return `Ein Build von ${commit} ist bereit. Er wird installiert, wenn nichts arbeitet.`;
+        return `Ein Build von ${commit} ist bereit. Wähle „Update and restart“, um ihn zu installieren.`;
       case "es":
-        return `Hay una compilación de ${commit} lista. Se instala cuando nada esté trabajando.`;
+        return `Hay una compilación de ${commit} lista. Elige «Update and restart» para instalarla.`;
       case "fr":
-        return `Une compilation de ${commit} est prête. Elle s’installe quand plus rien ne travaille.`;
+        return `Une compilation de ${commit} est prête. Choisissez « Update and restart » pour l’installer.`;
       case "ja":
-        return `${commit} のビルドができました。作業中のものがなくなるとインストールします。`;
+        return `${commit} のビルドができました。「Update and restart」を選ぶとインストールします。`;
       case "ko":
-        return `${commit} 빌드가 준비되었습니다. 작업 중인 것이 없을 때 설치합니다.`;
+        return `${commit} 빌드가 준비되었습니다. 설치하려면 “Update and restart”를 선택하세요.`;
       case "pt-BR":
-        return `Uma compilação de ${commit} está pronta. Ela é instalada quando nada estiver trabalhando.`;
+        return `Uma compilação de ${commit} está pronta. Escolha “Update and restart” para instalá-la.`;
       case "ru":
-        return `Сборка ${commit} готова. Она установится, когда ничего не будет работать.`;
+        return `Сборка ${commit} готова. Нажмите «Update and restart», чтобы установить её.`;
       case "vi":
-        return `Bản dựng của ${commit} đã sẵn sàng. Bản này được cài khi không còn gì đang chạy.`;
+        return `Bản dựng của ${commit} đã sẵn sàng. Chọn "Update and restart" để cài đặt.`;
       case "zh-Hans":
-        return `${commit} 的构建已就绪。当没有任务在运行时安装。`;
+        return `${commit} 的构建已就绪。选择“Update and restart”即可安装。`;
       case "zh-Hant":
-        return `${commit} 的建置已就緒。沒有任何工作在執行時安裝。`;
+        return `${commit} 的建置已就緒。選擇「Update and restart」即可安裝。`;
       case "en-XA":
-        return `[Å ƀûîļð öƒ ${commit} îš ŕéáðý. Îţ îñšţáļļš ŵĥéñ ñöţĥîñĝ îš ŵöŕķîñĝ. ~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Å ƀûîļð öƒ ${commit} îš ŕéáðý. Çĥööšé Ûþðáţé áñð ŕéšţáŕţ ţö îñšţáļļ îţ. ~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮A build of ‬${commit}‮ is ready. It installs when nothing is working.‬`;
+        return `‮A build of ‬${commit}‮ is ready. Choose Update and restart to install it.‬`;
     }
-    return `A build of ${commit} is ready. It installs when nothing is working.`;
+    return `A build of ${commit} is ready. Choose Update and restart to install it.`;
   }
   function updateForkRolledBack(input2) {
     const commit = input2.commit;

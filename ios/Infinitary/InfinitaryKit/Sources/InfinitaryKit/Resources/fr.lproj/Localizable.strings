@@ -7087,7 +7087,7 @@
 "updateForkBuildFailed" = "%1$@ n’a pas pu être compilé. Appuyez sur « Rechercher des mises à jour » pour réessayer. Le journal de compilation est dans %2$@.";
 "updateForkBuilding" = "Compilation de %2$@ depuis %1$@.";
 "updateForkNotInstalled" = "%1$@ n’a pas été installé, rien n’a donc changé.";
-"updateForkReady" = "Une compilation de %1$@ est prête. Elle s’installe quand plus rien ne travaille.";
+"updateForkReady" = "Une compilation de %1$@ est prête. Choisissez « Update and restart » pour l’installer.";
 "updateForkRolledBack" = "%1$@ n’a pas démarré, la version précédente est donc revenue.";
 "updateInstallerNoStart" = "Le programme d’installation n’a pas pu démarrer ; rien n’a donc été installé.";
 "updateLinuxInstallerNeeds" = "L’installateur du système s’est arrêté, donc rien n’a changé. Il n’a pas pu installer ce dont cette version a besoin : %1$@.";

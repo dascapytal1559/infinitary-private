@@ -8085,7 +8085,7 @@
     <string name="updateForkBuildFailed">%1$s ließ sich nicht bauen. Drücke „Nach Updates suchen“, um es erneut zu versuchen. Das Build-Protokoll liegt unter %2$s.</string>
     <string name="updateForkBuilding">%2$s aus %1$s wird gebaut.</string>
     <string name="updateForkNotInstalled">%1$s wurde nicht installiert, daher hat sich nichts geändert.</string>
-    <string name="updateForkReady">Ein Build von %1$s ist bereit. Er wird installiert, wenn nichts arbeitet.</string>
+    <string name="updateForkReady">Ein Build von %1$s ist bereit. Wähle „Update and restart“, um ihn zu installieren.</string>
     <string name="updateForkRolledBack">%1$s ist nicht gestartet, daher ist die vorherige Version zurück.</string>
     <string name="updateInstallerNoStart">Das Installationsprogramm konnte nicht starten, daher wurde nichts installiert.</string>
     <string name="updateLinuxInstallerNeeds">Das Installationsprogramm des Systems hat angehalten, daher hat sich nichts geändert. Es konnte nicht installieren, was diese Version braucht: %1$s.</string>

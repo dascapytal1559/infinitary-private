@@ -7087,7 +7087,7 @@
 "updateForkBuildFailed" = "Không dựng được %1$@. Nhấn \"Kiểm tra cập nhật\" để thử lại. Nhật ký dựng nằm ở %2$@.";
 "updateForkBuilding" = "Đang dựng %2$@ từ %1$@.";
 "updateForkNotInstalled" = "%1$@ chưa được cài đặt nên không có gì thay đổi.";
-"updateForkReady" = "Bản dựng của %1$@ đã sẵn sàng. Bản này được cài khi không còn gì đang chạy.";
+"updateForkReady" = "Bản dựng của %1$@ đã sẵn sàng. Chọn \"Update and restart\" để cài đặt.";
 "updateForkRolledBack" = "%1$@ không khởi động được nên đã quay lại phiên bản trước.";
 "updateInstallerNoStart" = "Trình cài đặt không thể khởi chạy, nên chưa có gì được cài đặt.";
 "updateLinuxInstallerNeeds" = "Trình cài đặt của hệ thống đã dừng nên không có gì thay đổi. Nó không cài được những gì phiên bản này cần: %1$@.";

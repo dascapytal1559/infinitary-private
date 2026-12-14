@@ -7087,7 +7087,7 @@
 "updateForkBuildFailed" = "%1$@ ließ sich nicht bauen. Drücke „Nach Updates suchen“, um es erneut zu versuchen. Das Build-Protokoll liegt unter %2$@.";
 "updateForkBuilding" = "%2$@ aus %1$@ wird gebaut.";
 "updateForkNotInstalled" = "%1$@ wurde nicht installiert, daher hat sich nichts geändert.";
-"updateForkReady" = "Ein Build von %1$@ ist bereit. Er wird installiert, wenn nichts arbeitet.";
+"updateForkReady" = "Ein Build von %1$@ ist bereit. Wähle „Update and restart“, um ihn zu installieren.";
 "updateForkRolledBack" = "%1$@ ist nicht gestartet, daher ist die vorherige Version zurück.";
 "updateInstallerNoStart" = "Das Installationsprogramm konnte nicht starten, daher wurde nichts installiert.";
 "updateLinuxInstallerNeeds" = "Das Installationsprogramm des Systems hat angehalten, daher hat sich nichts geändert. Es konnte nicht installieren, was diese Version braucht: %1$@.";

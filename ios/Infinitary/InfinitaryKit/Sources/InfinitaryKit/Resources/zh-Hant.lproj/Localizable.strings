@@ -7087,7 +7087,7 @@
 "updateForkBuildFailed" = "%1$@ 建置失敗。按「檢查更新」可再試一次。建置記錄位於 %2$@。";
 "updateForkBuilding" = "正在從 %1$@ 建置 %2$@。";
 "updateForkNotInstalled" = "%1$@ 未安裝，因此沒有任何變更。";
-"updateForkReady" = "%1$@ 的建置已就緒。沒有任何工作在執行時安裝。";
+"updateForkReady" = "%1$@ 的建置已就緒。選擇「Update and restart」即可安裝。";
 "updateForkRolledBack" = "%1$@ 無法啟動，已回到先前的版本。";
 "updateInstallerNoStart" = "安裝程式無法啟動，因此未安裝任何內容。";
 "updateLinuxInstallerNeeds" = "系統的安裝程式已停止，所以沒有任何變更。它無法安裝此版本需要的以下項目：%1$@。";

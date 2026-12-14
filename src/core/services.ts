@@ -1460,12 +1460,6 @@ export async function createServices(
     host,
     supervisor,
     policy,
-    // Paused, the store takes no work and the app restarts only when asked.
-    quiet: () =>
-      !options.paused &&
-      !firstmate.isBusy() &&
-      !supervisor.updates.anyBusy() &&
-      jobs.runningCount() === 0,
   });
   startTimings.mark("firstmate-wiring");
   startTimings.finish();

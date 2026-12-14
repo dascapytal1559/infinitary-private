@@ -10,7 +10,7 @@
   "updateForkBuildFailed": "{commit} did not build. Press Check for updates to try again. The build log is {log}.",
   "updateForkBuilding": "Building {commit} from {branch}.",
   "updateForkNotInstalled": "{commit} was not installed, so nothing changed.",
-  "updateForkReady": "A build of {commit} is ready. It installs when nothing is working.",
+  "updateForkReady": "A build of {commit} is ready. Choose Update and restart to install it.",
   "updateForkRolledBack": "{commit} did not start, so the previous version is back.",
   "updateInstallerNoStart": "The installer could not start, so nothing was installed.",
   "updateLinuxInstallerNeeds": "The system's installer stopped, so nothing changed. It could not install what this version needs: {needs}.",

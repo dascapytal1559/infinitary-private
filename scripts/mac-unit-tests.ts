@@ -14,6 +14,8 @@ export const MAC_UNIT_FILES = [
   "src/main/host/darwinKeychain.scratch.test.ts",
   "src/main/host/darwinSecretCustody.scratch.test.ts",
   "src/main/host/claudeKeychainAccess.integration.test.ts",
+  // The fork's install script, which reads macOS's process list and clones with cp -c.
+  "src/core/update/goLive.integration.test.ts",
   // APFS cloning and macOS filesystem behavior.
   "src/core/folderMove/copy.test.ts",
   "src/core/folderMove/move.test.ts",

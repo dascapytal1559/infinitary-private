@@ -7836,7 +7836,7 @@
     <string name="updateForkBuildFailed">%1$s 构建失败。按“检查更新”可重试。构建日志位于 %2$s。</string>
     <string name="updateForkBuilding">正在从 %1$s 构建 %2$s。</string>
     <string name="updateForkNotInstalled">%1$s 未安装，因此没有任何改变。</string>
-    <string name="updateForkReady">%1$s 的构建已就绪。当没有任务在运行时安装。</string>
+    <string name="updateForkReady">%1$s 的构建已就绪。选择“Update and restart”即可安装。</string>
     <string name="updateForkRolledBack">%1$s 未能启动，已恢复到之前的版本。</string>
     <string name="updateInstallerNoStart">安装程序无法启动，因此未安装任何内容。</string>
     <string name="updateLinuxInstallerNeeds">系统的安装程序已停止，所以没有任何更改。它无法安装此版本需要的以下内容：%1$s。</string>

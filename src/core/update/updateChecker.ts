@@ -893,10 +893,10 @@ export type InstalledUpdateCheckerOptions = {
    */
   policy?: ChannelPolicy;
   /**
-   * The program that runs the crew, on a build of the fork (./forkUpdates.ts):
-   * whether nothing is working now, so the app may restart by itself.
+   * The program that runs the crew, which on a build of the fork watches its
+   * main (./forkUpdates.ts).
    */
-  quiet?: () => boolean;
+  runsCrew?: boolean;
   /** Says a build of the fork is ready, on this computer. */
   notify?: (words: string) => void;
 };
@@ -959,7 +959,7 @@ export function createInstalledUpdateChecker(
       dataDir: app.userDataDir,
       channel: () => policyChannel() ?? resolveUpdateChannel(app.userDataDir, currentVersion),
       saving: createUpdateSaving(options.work),
-      ...(options.quiet ? { quiet: options.quiet } : {}),
+      ...(options.runsCrew ? { runsCrew: true } : {}),
       ...(options.notify ? { notify: options.notify } : {}),
     });
   const starterDir = app.packaged ? undefined : settingFrom(env, DEV_STARTER_SETTING)?.trim();

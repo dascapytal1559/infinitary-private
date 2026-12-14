@@ -14,7 +14,13 @@ import * as m from "@shared/i18n/messages.generated";
 import type { UpdateChannel, UpdateInstallResult, UpdateStatus } from "@shared/update";
 import { UPDATE_LATER, UPDATE_PROBLEMS } from "@shared/updateWords";
 import { z } from "zod";
+import { holderAlive } from "../helper/lock";
 import { hostEnv } from "../hostEnv";
+import {
+  formatChangeDue,
+  keepRecordBeforeSourceRun,
+  SOURCE_RUN_COPY_DIR,
+} from "../storage/sourceRunCopy";
 import { git } from "../workspace/git";
 import type { UpdateChecker } from "./updateChecker";
 import { type UpdateSaving, withUpdateWork } from "./updateWork";
@@ -24,19 +30,19 @@ import { type UpdateSaving, withUpdateWork } from "./updateWork";
  * `fork/go-live.sh` installed follows `main` of the checkout it was built
  * from. When main moves past the installed commit it builds that commit with
  * the commit's own go-live script, into a folder beside the data folder, and
- * offers Update and restart. The program that runs the crew also installs a
- * ready build by itself once nothing is working, so a restart cuts nothing;
- * Update and restart installs at once, saving running work first as an
- * installed update does. The script stops the app, keeps a copy, swaps the
- * build in, starts it again and goes back when it does not start.
+ * offers Update and restart, which alone installs it, saving running work
+ * first as an installed update does. The script stops the app, keeps a copy,
+ * swaps the build in, starts it again and goes back when it does not start.
  */
 
 const FILE = "fork-build.json";
 const BRANCH = "main";
-/** How often main and the crew are read. */
+/** How often main is read. */
 const EVERY_MS = 30_000;
-/** Reads in a row that find nothing working before the app restarts by itself. */
-const CALM_READS = 2;
+/** Holds the process id of the go-live script while it installs a build. */
+const INSTALLING_FILE = "installing";
+/** In the record copy: the build it was kept before. */
+const KEPT_FOR_FILE = "fork-commit";
 
 const forkBuildSchema = z.object({
   commit: z.string().regex(/^[0-9a-f]{40}$/),
@@ -66,6 +72,25 @@ export function readForkBuild(resourcesDir: string): ForkBuild | null {
   }
 }
 
+/**
+ * Before a build of the fork first opens a record it would migrate, it keeps
+ * upstream's copy of the record (`keepRecordBeforeSourceRun`), which is what
+ * `go-live.sh` restores when the build does not start. A second start of the
+ * same build keeps that first copy: the record may be part migrated by then.
+ */
+export function keepRecordBeforeForkBuild(
+  dataDir: string,
+  build: ForkBuild,
+  copy?: (from: string, to: string) => void,
+): string | null {
+  if (!formatChangeDue(dataDir)) return null;
+  const mark = join(dataDir, SOURCE_RUN_COPY_DIR, KEPT_FOR_FILE);
+  if (existsSync(mark) && readFileSync(mark, "utf8") === build.commit) return null;
+  const kept = keepRecordBeforeSourceRun(dataDir, copy);
+  if (kept) writeFileSync(join(kept, KEPT_FOR_FILE), build.commit);
+  return kept;
+}
+
 export type ForkUpdateOptions = {
   build: ForkBuild;
   currentVersion: string;
@@ -74,11 +99,8 @@ export type ForkUpdateOptions = {
   channel: () => UpdateChannel;
   /** Saves the crew's work before the copy is replaced (`createUpdateSaving`). */
   saving: UpdateSaving;
-  /**
-   * Present in the program that runs the crew: whether nothing is working
-   * now. Only that program watches main and installs by itself.
-   */
-  quiet?: () => boolean;
+  /** True in the program that runs the crew, the only one that watches main. */
+  runsCrew?: boolean;
   /** Says a build is ready, where this computer can. */
   notify?: (words: string) => void;
   everyMs?: number;
@@ -86,7 +108,7 @@ export type ForkUpdateOptions = {
 };
 
 export type ForkUpdateChecker = UpdateChecker & {
-  /** One read of main and the crew: builds, or installs a ready build, when due. */
+  /** One read of main: builds it when due. */
   tick: () => Promise<void>;
   dispose: () => void;
 };
@@ -110,12 +132,11 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
   let checkFailed = false;
   let building: { commit: string; child: ChildProcess } | undefined;
   let installing = false;
-  let calm = 0;
   let problem: string | undefined;
 
   mkdirSync(builds, { recursive: true });
   // The script waits for this: the build it installed has opened the saved data.
-  if (options.quiet)
+  if (options.runsCrew)
     writeFileSync(join(builds, "running.json"), `${JSON.stringify({ commit: build.commit })}\n`);
   const last = readLast();
   if (last && last.outcome !== "installed" && last.commit !== build.commit) {
@@ -132,6 +153,17 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
       return lastSchema.parse(JSON.parse(readFileSync(join(builds, "last.json"), "utf8")));
     } catch {
       return null;
+    }
+  }
+
+  /** Whether a go-live script is installing now, one this program may not have started. */
+  function installRunning(): boolean {
+    const path = join(builds, INSTALLING_FILE);
+    try {
+      const pid = Number.parseInt(readFileSync(path, "utf8"), 10);
+      return pid > 0 && holderAlive(path, pid);
+    } catch {
+      return false;
     }
   }
 
@@ -173,10 +205,18 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
     return read;
   }
 
-  /** Whether main is past the installed commit with no build of it, made or refused. */
+  /**
+   * Whether main is past the installed commit with no build of it, made or
+   * refused. Never while a build installs: a copy opened then runs from a
+   * bundle in the builds folder, which a new build would delete.
+   */
   async function due(main: string): Promise<boolean> {
     return (
-      main !== build.commit && !built(main) && !failed(main) && (await descends(build.commit, main))
+      !installRunning() &&
+      main !== build.commit &&
+      !built(main) &&
+      !failed(main) &&
+      (await descends(build.commit, main))
     );
   }
 
@@ -265,7 +305,8 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
   }
 
   async function install(): Promise<UpdateInstallResult> {
-    if (installing) return { ok: false, problem: m.updateSourceAlreadyUpdating() };
+    if (installing || installRunning())
+      return { ok: false, problem: m.updateSourceAlreadyUpdating() };
     installing = true;
     const ready = (await refresh())?.ready;
     if (!ready) {
@@ -295,16 +336,9 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
     const state = await refresh();
     if (!state || installing || building) return;
     if (await due(state.main)) {
-      calm = 0;
       await make(state.main);
       await refresh();
-      return;
     }
-    if (!options.quiet || !state.ready) return;
-    calm = options.quiet() ? calm + 1 : 0;
-    if (calm < CALM_READS) return;
-    calm = 0;
-    await install();
   }
 
   function status(): UpdateStatus {
@@ -340,7 +374,7 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
     };
   }
 
-  const timer = options.quiet
+  const timer = options.runsCrew
     ? setInterval(() => void tick(), options.everyMs ?? EVERY_MS)
     : undefined;
   timer?.unref();

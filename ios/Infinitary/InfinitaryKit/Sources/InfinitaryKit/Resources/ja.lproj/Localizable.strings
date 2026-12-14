@@ -7087,7 +7087,7 @@
 "updateForkBuildFailed" = "%1$@ をビルドできませんでした。「アップデートを確認」を押すともう一度試します。ビルドログは %2$@ にあります。";
 "updateForkBuilding" = "%1$@ の %2$@ をビルドしています。";
 "updateForkNotInstalled" = "%1$@ はインストールされなかったため、何も変わっていません。";
-"updateForkReady" = "%1$@ のビルドができました。作業中のものがなくなるとインストールします。";
+"updateForkReady" = "%1$@ のビルドができました。「Update and restart」を選ぶとインストールします。";
 "updateForkRolledBack" = "%1$@ が起動しなかったため、前のバージョンに戻しました。";
 "updateInstallerNoStart" = "インストーラーを起動できなかったため、何もインストールしませんでした。";
 "updateLinuxInstallerNeeds" = "システムのインストーラーが止まったため、何も変更されていません。このバージョンに必要な次のものをインストールできませんでした：%1$@。";

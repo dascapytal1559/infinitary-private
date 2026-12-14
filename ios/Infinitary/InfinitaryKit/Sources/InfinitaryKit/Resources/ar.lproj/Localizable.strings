@@ -7087,7 +7087,7 @@
 "updateForkBuildFailed" = "لم يكتمل بناء %1$@. اضغط «التحقق من التحديثات» للمحاولة مرة أخرى. سجل البناء في %2$@.";
 "updateForkBuilding" = "يجري بناء %2$@ من %1$@.";
 "updateForkNotInstalled" = "لم يُثبَّت %1$@، فلم يتغير شيء.";
-"updateForkReady" = "بناء %1$@ جاهز. يُثبَّت عندما لا يعمل شيء.";
+"updateForkReady" = "بناء %1$@ جاهز. اختر «Update and restart» لتثبيته.";
 "updateForkRolledBack" = "لم يبدأ %1$@، فعاد الإصدار السابق.";
 "updateInstallerNoStart" = "تعذّر بدء المثبّت، لذا لم يُثبَّت شيء.";
 "updateLinuxInstallerNeeds" = "توقف مثبّت النظام، فلم يتغير شيء. لم يتمكن من تثبيت ما يحتاجه هذا الإصدار: %1$@.";

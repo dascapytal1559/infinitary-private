@@ -1,23 +1,32 @@
 import {
   chmodSync,
+  copyFileSync,
   existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
+  rmSync,
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { openDatabase } from "../storage/db";
+import { recordPersistedFormat } from "../storage/savedDataCompatibility";
+import { SOURCE_RUN_COPY_DIR } from "../storage/sourceRunCopy";
 import { git } from "../workspace/git";
-import { createForkUpdateChecker, type ForkUpdateChecker, readForkBuild } from "./forkUpdates";
+import {
+  createForkUpdateChecker,
+  type ForkUpdateChecker,
+  keepRecordBeforeForkBuild,
+  readForkBuild,
+} from "./forkUpdates";
 import { createUpdateSaving } from "./updateWork";
 
 // The captain's ask for the fork: build main when it moves past the installed
-// build, restart by itself only when nothing is working, and let them force a
-// restart themselves ("auto-restart when no workers are busy. But I can always
-// force a restart myself").
+// build, and install it only on their Update and restart (the five-step fix of
+// the slow self-update they approved, which dropped install-when-quiet).
 
 /**
  * Stands in for `fork/go-live.sh`, which needs a Mac and a signing identity:
@@ -71,7 +80,6 @@ async function fork() {
     release: vi.fn(),
     resuming: () => [],
   };
-  const crew = { quiet: true };
   const notify = vi.fn();
   const start = () => {
     const checker = createForkUpdateChecker({
@@ -80,7 +88,7 @@ async function fork() {
       dataDir,
       channel: () => "stable",
       saving: createUpdateSaving(work),
-      quiet: () => crew.quiet,
+      runsCrew: true,
       notify,
       // The test drives each read with `tick`.
       everyMs: 60 * 60 * 1000,
@@ -105,7 +113,6 @@ async function fork() {
     builds,
     installPath,
     work,
-    crew,
     notify,
     start,
     handedOver,
@@ -123,7 +130,6 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
     expect((await checker.getStatus()).notice).toBe(m.updateSourceUpToDate({ branch: "main" }));
 
     const next = await commit(f.repo, "ok", "next");
-    f.crew.quiet = false;
     await checker.tick();
 
     expect(existsSync(join(f.builds, next, "Infinitary.app"))).toBe(true);
@@ -136,27 +142,27 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
     expect(f.notify.mock.calls).toEqual([[m.updateForkReady({ commit: short(next) })]]);
   });
 
-  it("installs by itself only after two reads in a row find nothing working", async () => {
+  it("installs nothing by itself, however many reads find a build ready", async () => {
     const f = await fork();
     const checker = f.start();
     const next = await commit(f.repo, "ok", "next");
-    f.crew.quiet = false;
-    await checker.tick();
-    await checker.tick();
-    await checker.tick();
-    f.crew.quiet = true;
-    await checker.tick();
-    f.crew.quiet = false;
-    await checker.tick();
-    f.crew.quiet = true;
-    await checker.tick();
+
+    for (let read = 0; read < 4; read++) await checker.tick();
+
+    expect((await checker.getStatus()).updateAvailable).toBe(true);
     expect(f.work.save).not.toHaveBeenCalled();
     expect(f.handedOver(next)).toBe(false);
+  });
 
+  it("installs at once on Update and restart, saving the running work first", async () => {
+    const f = await fork();
+    const checker = f.start();
+    const next = await commit(f.repo, "ok", "next");
     await checker.tick();
 
+    expect(await checker.install()).toEqual({ ok: true });
+
     expect(f.work.save).toHaveBeenCalledTimes(1);
-    await vi.waitFor(() => expect(f.handedOver(next)).toBe(true));
     await vi.waitFor(() =>
       expect(readFileSync(join(f.builds, next, "handed-over"), "utf8")).toBe(
         `${f.installPath}\n${f.dataDir}\n`,
@@ -165,42 +171,30 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
     expect((await checker.getStatus()).phase).toBe("installing");
   });
 
-  it("restarts by itself at the first two quiet reads in a row, whatever order they come in", async () => {
+  // Step 4 of that fix: the copy opened during an install ran from the old
+  // bundle in the builds folder, and rebuilding the commit deleted it.
+  it("builds and installs nothing while a go-live script is installing", async () => {
     const f = await fork();
-    await commit(f.repo, "ok", "next");
-    f.crew.quiet = false;
-    await f.start().tick();
-    // Withdrawn saves end the update before anything is handed over.
-    f.work.save.mockImplementation(async () => "withdrawn" as never);
-    const reads = 6;
-
-    for (let order = 0; order < 2 ** reads; order++) {
-      const quiet = Array.from({ length: reads }, (_, read) => ((order >> read) & 1) === 1);
-      const checker = f.start();
-      f.work.save.mockClear();
-      let restartedAt: number | undefined;
-      for (const [read, value] of quiet.entries()) {
-        f.crew.quiet = value;
-        await checker.tick();
-        if (restartedAt === undefined && f.work.save.mock.calls.length > 0) restartedAt = read;
-      }
-      const pair = quiet.findIndex((value, read) => read > 0 && value && quiet[read - 1]);
-      expect([quiet, restartedAt]).toEqual([quiet, pair === -1 ? undefined : pair]);
-    }
-    f.work.save.mockClear();
-  }, 120_000);
-
-  it("installs at once on Update and restart, saving the running work first", async () => {
-    const f = await fork();
-    const checker = f.start();
     const next = await commit(f.repo, "ok", "next");
-    f.crew.quiet = false;
+    const oldBundle = join(f.builds, next, "previous.app");
+    mkdirSync(oldBundle, { recursive: true });
+    // This process stands in for the script, which names itself while it runs.
+    writeFileSync(join(f.builds, "installing"), `${process.pid}\n`);
+    const checker = f.start();
+
+    await checker.tick();
+    await checker.checkNow();
+
+    expect(existsSync(oldBundle)).toBe(true);
+    expect(await checker.install()).toEqual({
+      ok: false,
+      problem: m.updateSourceAlreadyUpdating(),
+    });
+
+    rmSync(join(f.builds, "installing"));
     await checker.tick();
 
-    expect(await checker.install()).toEqual({ ok: true });
-
-    expect(f.work.save).toHaveBeenCalledTimes(1);
-    await vi.waitFor(() => expect(f.handedOver(next)).toBe(true));
+    expect(existsSync(join(f.builds, next, "Infinitary.app"))).toBe(true);
   });
 
   it("lets the work carry on when the installer gives up with the app still running", async () => {
@@ -254,8 +248,6 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
 
     const checker = f.start();
     await checker.tick();
-    await checker.tick();
-    await checker.tick();
 
     expect(await checker.getStatus()).toMatchObject({
       updateAvailable: false,
@@ -268,14 +260,14 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
     const f = await fork();
     const checker = f.start();
     await commit(f.repo, "ok", "next");
-    f.crew.quiet = false;
     await checker.tick();
 
     await git(f.repo, ["reset", "-q", "--hard", f.installed]);
-    f.crew.quiet = true;
-    await checker.tick();
-    await checker.tick();
 
+    expect(await checker.install()).toEqual({
+      ok: false,
+      problem: m.updateSourceNothingToTake(),
+    });
     expect(f.work.save).not.toHaveBeenCalled();
     expect((await checker.getStatus()).notice).toBe(m.updateSourceUpToDate({ branch: "main" }));
   });
@@ -297,5 +289,39 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
       JSON.stringify({ ...build, installPath: "/Applications/Infinitary.app" }),
     );
     expect(readForkBuild(resources)).toBeNull();
+  });
+});
+
+// Step 1 of that fix: the way back holds the record alone, and only a build
+// that changes how the record is saved takes it.
+describe("the record a build of the fork keeps before it opens it", () => {
+  const build = {
+    commit: "a".repeat(40),
+    repo: "/repo",
+    installPath: "/Applications/Infinitary.app",
+  };
+
+  it("keeps none when the build changes nothing in how the record is saved", () => {
+    const dir = scratchDir("fork-record-");
+    openDatabase(dir).close();
+    recordPersistedFormat(dir);
+
+    keepRecordBeforeForkBuild(dir, build, copyFileSync);
+    // Knowledge not opened yet and a current database: nothing is due.
+    expect(existsSync(join(dir, SOURCE_RUN_COPY_DIR))).toBe(false);
+  });
+
+  it("keeps the first copy when the same build starts again before it finished migrating", () => {
+    const dir = scratchDir("fork-record-");
+    // A record with no format marker is one this build would change.
+    openDatabase(dir).close();
+    rmSync(join(dir, "saved-data-format.json"), { force: true });
+    writeFileSync(join(dir, "firstmate.db-wal"), "before the build");
+
+    const kept = keepRecordBeforeForkBuild(dir, build, copyFileSync) as string;
+    writeFileSync(join(dir, "firstmate.db-wal"), "part migrated");
+
+    expect(keepRecordBeforeForkBuild(dir, build, copyFileSync)).toBeNull();
+    expect(readFileSync(join(kept, "firstmate.db-wal"), "utf8")).toBe("before the build");
   });
 });

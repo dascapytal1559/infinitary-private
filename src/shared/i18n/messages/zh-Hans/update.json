@@ -10,7 +10,7 @@
   "updateForkBuildFailed": "{commit} 构建失败。按“检查更新”可重试。构建日志位于 {log}。",
   "updateForkBuilding": "正在从 {branch} 构建 {commit}。",
   "updateForkNotInstalled": "{commit} 未安装，因此没有任何改变。",
-  "updateForkReady": "{commit} 的构建已就绪。当没有任务在运行时安装。",
+  "updateForkReady": "{commit} 的构建已就绪。选择“Update and restart”即可安装。",
   "updateForkRolledBack": "{commit} 未能启动，已恢复到之前的版本。",
   "updateInstallerNoStart": "安装程序无法启动，因此未安装任何内容。",
   "updateLinuxInstallerNeeds": "系统的安装程序已停止，所以没有任何更改。它无法安装此版本需要的以下内容：{needs}。",

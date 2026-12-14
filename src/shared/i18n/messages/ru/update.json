@@ -10,7 +10,7 @@
   "updateForkBuildFailed": "{commit} не собрался. Нажмите «Проверить обновления», чтобы попробовать ещё раз. Журнал сборки: {log}.",
   "updateForkBuilding": "Идёт сборка {commit} из {branch}.",
   "updateForkNotInstalled": "{commit} не установлен, поэтому ничего не изменилось.",
-  "updateForkReady": "Сборка {commit} готова. Она установится, когда ничего не будет работать.",
+  "updateForkReady": "Сборка {commit} готова. Нажмите «Update and restart», чтобы установить её.",
   "updateForkRolledBack": "{commit} не запустился, поэтому вернулась предыдущая версия.",
   "updateInstallerNoStart": "Не удалось запустить установщик, поэтому ничего не установлено.",
   "updateLinuxInstallerNeeds": "Системный установщик остановился, поэтому ничего не изменилось. Ему не удалось установить то, что нужно этой версии: {needs}.",

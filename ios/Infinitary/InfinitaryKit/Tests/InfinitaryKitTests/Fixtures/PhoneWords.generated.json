@@ -6535,7 +6535,7 @@
   {"said":{"m":"updateForkBuildFailed","a":{"commit":"‹commit›","log":"‹log›"}},"words":"‹commit› did not build. Press Check for updates to try again. The build log is ‹log›."},
   {"said":{"m":"updateForkBuilding","a":{"branch":"‹branch›","commit":"‹commit›"}},"words":"Building ‹commit› from ‹branch›."},
   {"said":{"m":"updateForkNotInstalled","a":{"commit":"‹commit›"}},"words":"‹commit› was not installed, so nothing changed."},
-  {"said":{"m":"updateForkReady","a":{"commit":"‹commit›"}},"words":"A build of ‹commit› is ready. It installs when nothing is working."},
+  {"said":{"m":"updateForkReady","a":{"commit":"‹commit›"}},"words":"A build of ‹commit› is ready. Choose Update and restart to install it."},
   {"said":{"m":"updateForkRolledBack","a":{"commit":"‹commit›"}},"words":"‹commit› did not start, so the previous version is back."},
   {"said":{"m":"updateInstallerNoStart"},"words":"The installer could not start, so nothing was installed."},
   {"said":{"m":"updateLinuxInstallerNeeds","a":{"needs":"‹needs›"}},"words":"The system's installer stopped, so nothing changed. It could not install what this version needs: ‹needs›."},

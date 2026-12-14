@@ -10,7 +10,7 @@
   "updateForkBuildFailed": "{commit} ließ sich nicht bauen. Drücke „Nach Updates suchen“, um es erneut zu versuchen. Das Build-Protokoll liegt unter {log}.",
   "updateForkBuilding": "{commit} aus {branch} wird gebaut.",
   "updateForkNotInstalled": "{commit} wurde nicht installiert, daher hat sich nichts geändert.",
-  "updateForkReady": "Ein Build von {commit} ist bereit. Er wird installiert, wenn nichts arbeitet.",
+  "updateForkReady": "Ein Build von {commit} ist bereit. Wähle „Update and restart“, um ihn zu installieren.",
   "updateForkRolledBack": "{commit} ist nicht gestartet, daher ist die vorherige Version zurück.",
   "updateInstallerNoStart": "Das Installationsprogramm konnte nicht starten, daher wurde nichts installiert.",
   "updateLinuxInstallerNeeds": "Das Installationsprogramm des Systems hat angehalten, daher hat sich nichts geändert. Es konnte nicht installieren, was diese Version braucht: {needs}.",

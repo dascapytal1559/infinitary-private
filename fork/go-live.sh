@@ -3,7 +3,7 @@
 # identity, turns its updater off, signs it with the captain's Apple
 # Development certificate, and installs it over /Applications/Infinitary.app.
 # Over the stock app it first sets the stock data and app aside, so the fork
-# starts blank; over a fork build it keeps a copy of both (FORK.md).
+# starts blank; over a fork build it keeps a copy of the old app (FORK.md).
 #
 #   fork/go-live.sh                      build main, sign it, install it
 #   fork/go-live.sh --ref <commit>       the same from another commit
@@ -108,29 +108,47 @@ app_version() {
   /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$1/Contents/Info.plist" 2>/dev/null || echo unknown
 }
 
-# A copy of the data folder and the installed app into $1, copy-on-write, with
-# a note saying why. The record only moves forward, so once the new build opens
-# it an older app refuses it; this copy is the way back.
+# The installed app into $1, copy-on-write, with a note saying why. Saved data
+# is not copied here: the whole folder takes minutes, with the app closed. Only
+# the record moves forward, and the new build keeps a copy of it before it
+# migrates it (src/core/update/forkUpdates.ts,
+# `keepRecordBeforeForkBuild`); that copy and this app are the way back.
 keep_copy() {
   local backup=$1 why=$2 old_version=$3 stamp=${1##*before-go-live-}
   # Each step returns its failure: a caller testing this function turns set -e off.
   mkdir "$backup" || return 1
-  if [ -d "$DATA_DIR" ]; then
-    cp -c -R -p "$DATA_DIR" "$backup/infinitary" || return 1
-  fi
   if [ -d "$INSTALL_PATH" ]; then
     cp -c -R -p "$INSTALL_PATH" "$backup/Infinitary.app" || return 1
   fi
   cat >"$backup/NOTE.md" <<NOTE
-# Copy of Infinitary's saved data and app before a go-live
+# The way back from a go-live
 
-- **What:** a copy-on-write copy of $DATA_DIR (in \`infinitary/\`) and of $INSTALL_PATH, version $old_version (in \`Infinitary.app\`), taken $stamp.
-- **Why:** $why Saved data only migrates forward, so an older app refuses it once the new build has opened it; this copy is the way back.
+- **What:** a copy-on-write copy of $INSTALL_PATH, version $old_version (in \`Infinitary.app\`), taken $stamp. A build that changes how the record is saved also keeps the record as it stood, before it first opens it: in \`record/\` here after an update the app installed, else in \`before-source-run/\` inside $DATA_DIR.
+- **Why:** $why Saved data only migrates forward, so an older app refuses a record the new build has migrated.
 - **Task:** infinitary-wave0 (fork/go-live.sh in the captain's infinitary-fork repository).
 - **Where else it exists:** nowhere.
 - **When it can go:** once the build it went live with has run for a week with no trouble. An update the app installs removes it once it is a week old.
-- **Going back:** quit Infinitary and stop its background copy (\`launchctl bootout gui/$(id -u)/$RUN_LABEL\`), move $DATA_DIR aside, then move \`infinitary/\` from here into its place and \`Infinitary.app\` from here into /Applications.
+- **Going back:** quit Infinitary and stop its background copy (\`launchctl bootout gui/$(id -u)/$RUN_LABEL\`) and move \`Infinitary.app\` from here into /Applications. If there is a record copy, also move the record's files it holds out of $DATA_DIR, with their \`-wal\` and \`-shm\` neighbors, and copy the kept ones in.
 NOTE
+}
+
+# The record's files, as upstream's copy names them
+# (src/core/storage/sourceRunCopy.ts, `SOURCE_RUN_COPY_FILES`), and SQLite's
+# shared-memory files, which belong to the database and log beside them.
+RECORD_FILES="firstmate.db firstmate.db-wal firstmate.db-shm saved-data-format.json
+  knowledge/knowledge.db knowledge/knowledge.db-wal knowledge/knowledge.db-shm"
+
+# Puts the record kept in $1 back, moving what the failed build left into $2.
+# Every file leaves first: a newer log beside an older database would corrupt it.
+restore_record() {
+  local kept=$1 aside=$2 file
+  mkdir -p "$aside/knowledge"
+  for file in $RECORD_FILES; do
+    [ ! -e "$DATA_DIR/$file" ] || mv "$DATA_DIR/$file" "$aside/$file"
+  done
+  for file in $RECORD_FILES; do
+    [ ! -e "$kept/$file" ] || cp -c -p "$kept/$file" "$DATA_DIR/$file"
+  done
 }
 
 # Puts the app at $1 in the installed one's place; the old one moves to $2 and
@@ -192,7 +210,7 @@ start_app() {
       fi
     done
   fi
-  open -g -a "$INSTALL_PATH"
+  open -a "$INSTALL_PATH"
 }
 
 # The new build's first mate writes this once it has opened the saved data.
@@ -239,6 +257,13 @@ install_built() {
   old_version=$(app_version "$INSTALL_PATH")
   ! window_running || window_was_open=1
 
+  # A copy of the app opened while this runs builds and installs nothing
+  # (src/core/update/forkUpdates.ts): a rebuild of this commit would delete
+  # the bundle that copy runs from.
+  installing_file="$builds/installing"
+  printf '%s\n' "$$" >"$installing_file"
+  trap 'rm -f "$installing_file"' EXIT
+
   if ! stop_app; then
     ended "$builds" "$commit" not-installed
     start_app "$window_was_open"
@@ -246,16 +271,38 @@ install_built() {
   fi
 
   backup="$DATA_DIR.before-go-live-$(date -u +%Y%m%dT%H%M%SZ)"
-  if ! keep_copy "$backup" "The app's updater replaced it with the fork's build of commit $commit." "$old_version" ||
-    ! swap_app "$app" "$dir/previous.app"; then
+  if ! keep_copy "$backup" "The app's updater replaced it with the fork's build of commit $commit." "$old_version"; then
     ended "$builds" "$commit" not-installed
     start_app "$window_was_open"
-    fail "could not copy and replace the app; the old one stays"
+    fail "could not copy the app; the old one stays"
+  fi
+  # Someone may have opened it since it was stopped; replacing it under them
+  # would leave that copy running from files that are gone.
+  if infinitary_running; then
+    ! window_running || window_was_open=1
+    if ! stop_app; then
+      ended "$builds" "$commit" not-installed
+      start_app "$window_was_open"
+      fail "Infinitary was opened again and did not stop, so nothing was replaced"
+    fi
+  fi
+  if ! swap_app "$app" "$dir/previous.app"; then
+    ended "$builds" "$commit" not-installed
+    start_app "$window_was_open"
+    fail "could not replace the app; the old one stays"
   fi
   rm -f "$builds/running.json"
+  # A record copy from an earlier change steps aside, so one found after the
+  # start is this build's own.
+  local kept="$DATA_DIR/before-source-run" earlier="$backup/earlier-record"
+  [ ! -d "$kept" ] || mv "$kept" "$earlier"
   start_app "$window_was_open" || true
 
   if started "$commit" "$builds"; then
+    if [ -d "$kept" ]; then
+      mv "$kept" "$backup/record"
+    fi
+    [ ! -d "$earlier" ] || mv "$earlier" "$kept"
     ended "$builds" "$commit" installed
     say "installed $commit, replacing $old_version; the copy to go back to is $backup"
     rm -rf "$dir"
@@ -271,14 +318,17 @@ install_built() {
   fi
   mv "$INSTALL_PATH" "$backup/failed.app"
   cp -c -R -p "$backup/Infinitary.app" "$INSTALL_PATH"
-  if [ -d "$backup/infinitary" ]; then
-    mv "$DATA_DIR" "$backup/data-after-the-failed-start"
-    cp -c -R -p "$backup/infinitary" "$DATA_DIR"
+  # No copy: the build changed nothing in how the record is saved, so the old
+  # app opens it as it is.
+  if [ -d "$kept" ]; then
+    mv "$kept" "$backup/record"
+    restore_record "$backup/record" "$backup/record-after-the-failed-start"
   fi
+  [ ! -d "$earlier" ] || mv "$earlier" "$kept"
   ended "$builds" "$commit" rolled-back
   : >"$dir/failed"
   start_app "$window_was_open"
-  fail "$commit did not start; the old app and data are back, and the failed ones are in $backup"
+  fail "$commit did not start; the old app is back, and the failed one is in $backup"
 }
 
 if [ -n "$self_update" ]; then
@@ -439,7 +489,7 @@ else
   # old app goes beside it first. A clone takes no room until either side changes.
   backup="$DATA_DIR.before-go-live-$(date -u +%Y%m%dT%H%M%SZ)"
   keep_copy "$backup" "fork/go-live.sh replaced the app with the fork's build of $version (commit $commit)." "$old_version"
-  say "kept the saved data and the old app ($old_version) in $backup"
+  say "kept the old app ($old_version) in $backup"
   # The old copy moves into the build folder, which is deleted on exit.
   swap_app "$app" "$previous" || fail "could not put the new copy in $INSTALL_PATH; the old one is back"
 fi

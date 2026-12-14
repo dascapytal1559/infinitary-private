@@ -8334,7 +8334,7 @@
     <string name="updateForkBuildFailed">%1$s no se pudo compilar. Pulsa «Buscar actualizaciones» para volver a intentarlo. El registro de compilación está en %2$s.</string>
     <string name="updateForkBuilding">Compilando %2$s de %1$s.</string>
     <string name="updateForkNotInstalled">%1$s no se instaló, así que nada cambió.</string>
-    <string name="updateForkReady">Hay una compilación de %1$s lista. Se instala cuando nada esté trabajando.</string>
+    <string name="updateForkReady">Hay una compilación de %1$s lista. Elige «Update and restart» para instalarla.</string>
     <string name="updateForkRolledBack">%1$s no arrancó, así que ha vuelto la versión anterior.</string>
     <string name="updateInstallerNoStart">El instalador no pudo iniciarse, así que no se instaló nada.</string>
     <string name="updateLinuxInstallerNeeds">El instalador del sistema se detuvo, así que nada cambió. No pudo instalar lo que necesita esta versión: %1$s.</string>

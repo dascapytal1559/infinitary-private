@@ -29,6 +29,7 @@ import { viewTailscale } from "@core/tailscale/privateNetwork";
 import { computerTrustSettled, trustComputerRootsInBackground } from "@core/trustedRoots";
 import { channelPolicyOf } from "@core/update/channelLock";
 import { DEV_STARTER_SETTING, markStarted } from "@core/update/devStarter";
+import { keepRecordBeforeForkBuild, readForkBuild } from "@core/update/forkUpdates";
 import { createInstalledUpdateChecker } from "@core/update/updateChecker";
 import { crewWorkHeldThere } from "@core/update/updateHold";
 import { configureWindowsGit, findWindowsGit } from "@core/windowsGit";
@@ -1237,12 +1238,17 @@ export async function startApp(
       // app opens, it keeps a copy to go back to
       // (src/core/storage/sourceRunCopy.ts); beside a command,
       // the command's first mate holds the record and this window opens none.
-      if (sourceOnOwnData && !besideRun) {
+      // A build of the fork (FORK.md) keeps the same copy before it migrates
+      // the record.
+      const forkBuild = readForkBuild(process.resourcesPath);
+      if ((sourceOnOwnData || forkBuild) && !besideRun) {
         try {
-          const kept = keepRecordBeforeSourceRun(dataDir);
+          const kept = forkBuild
+            ? keepRecordBeforeForkBuild(dataDir, forkBuild)
+            : keepRecordBeforeSourceRun(dataDir);
           if (kept)
             console.warn(
-              `[data folder] Kept a copy of your saved record from before this source run in ${kept}. To go back, quit Infinitary and copy its files back into ${dataDir}.`,
+              `[data folder] Kept a copy of your saved record from before this run in ${kept}. To go back, quit Infinitary and copy its files back into ${dataDir}.`,
             );
         } catch (error) {
           console.warn(
