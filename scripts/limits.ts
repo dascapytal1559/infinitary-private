@@ -1264,6 +1264,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/shared/taskTitle.ts": {
     TASK_TITLE_MAX: physical("an author is refused naming 64 and its length; a host title ends on a whole word"),
+    SHORT_TITLE_MAX: physical("one line over a crewmate on the home page; an author is refused naming 24 and its length"),
   },
   "src/shared/usage.ts": {
     USAGE_TASKS_MAX: physical("none yet: Show more stops at 5,000; older tasks are not listed"),

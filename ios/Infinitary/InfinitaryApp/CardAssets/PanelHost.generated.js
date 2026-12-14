@@ -6537,6 +6537,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "window-wash": true,
     "window-size": true,
     "crew-model-names": true,
+    "crew-work-titles": true,
     "crew-grouping": true,
     "side-by-side-views": true,
     "left-side": true,
@@ -50449,36 +50450,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `First mate - ${state2}`;
   }
-  function crewModelNames() {
+  function crewLabels() {
     switch (currentLanguage()) {
       case "ar":
-        return `أسماء نماذج الطاقم`;
+        return `عناوين أعمال الطاقم وأسماء نماذجه`;
       case "de":
-        return `Modellnamen der Crew`;
+        return `Aufgabentitel und Modellnamen der Crew`;
       case "es":
-        return `Nombres de los modelos de la tripulación`;
+        return `Títulos de trabajo y nombres de modelo de la tripulación`;
       case "fr":
-        return `Noms des modèles de l’équipage`;
+        return `Titres des travaux et noms des modèles de l’équipage`;
       case "ja":
-        return `乗組員のモデル名`;
+        return `乗組員の作業タイトルとモデル名`;
       case "ko":
-        return `선원 모델 이름`;
+        return `선원 작업 제목과 모델 이름`;
       case "pt-BR":
-        return `Nomes dos modelos da tripulação`;
+        return `Títulos dos trabalhos e nomes dos modelos da tripulação`;
       case "ru":
-        return `Названия моделей экипажа`;
+        return `Названия работ и моделей экипажа`;
       case "vi":
-        return `Tên mô hình của thủy thủ đoàn`;
+        return `Tiêu đề công việc và tên mô hình của thủy thủ đoàn`;
       case "zh-Hans":
-        return `船员的模型名称`;
+        return `船员的工作标题和模型名称`;
       case "zh-Hant":
-        return `船員的模型名稱`;
+        return `船員的工作標題和模型名稱`;
       case "en-XA":
-        return `[Çŕéŵ ɱöðéļ ñáɱéš ~~~~~~]`;
+        return `[Çŕéŵ ŵöŕķ ţîţļéš áñð ɱöðéļ ñáɱéš ~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Crew model names‬`;
+        return `‮Crew work titles and model names‬`;
     }
-    return `Crew model names`;
+    return `Crew work titles and model names`;
   }
   function crewNextComputers() {
     switch (currentLanguage()) {
@@ -85543,6 +85544,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The crew's speed`;
   }
+  function panelChangeCrewWorkTitles() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إظهار عناوين أعمال الطاقم`;
+      case "de":
+        return `Aufgabentitel der Crew anzeigen`;
+      case "es":
+        return `Mostrar los títulos de trabajo de la tripulación`;
+      case "fr":
+        return `Afficher les titres des travaux de l’équipage`;
+      case "ja":
+        return `乗組員の作業タイトルを表示`;
+      case "ko":
+        return `선원의 작업 제목 표시`;
+      case "pt-BR":
+        return `Mostrar os títulos dos trabalhos da tripulação`;
+      case "ru":
+        return `Показывать названия работ экипажа`;
+      case "vi":
+        return `Hiện tiêu đề công việc của thủy thủ đoàn`;
+      case "zh-Hans":
+        return `显示船员的工作标题`;
+      case "zh-Hant":
+        return `顯示船員的工作標題`;
+      case "en-XA":
+        return `[Šĥöŵ ţĥé çŕéŵ'š ŵöŕķ ţîţļéš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show the crew's work titles‬`;
+    }
+    return `Show the crew's work titles`;
+  }
   function panelChangeCustomConnectionFile() {
     switch (currentLanguage()) {
       case "ar":
@@ -114454,6 +114486,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Show model names while crewmates use only one orbit.‬`;
     }
     return `Show model names while crewmates use only one orbit.`;
+  }
+  function settingsAppearanceCrewWorkTitles() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عناوين أعمال الطاقم`;
+      case "de":
+        return `Aufgabentitel der Crew`;
+      case "es":
+        return `Títulos de trabajo de la tripulación`;
+      case "fr":
+        return `Titres des travaux de l’équipage`;
+      case "ja":
+        return `乗組員の作業タイトル`;
+      case "ko":
+        return `선원 작업 제목`;
+      case "pt-BR":
+        return `Títulos dos trabalhos da tripulação`;
+      case "ru":
+        return `Названия работ экипажа`;
+      case "vi":
+        return `Tiêu đề công việc của thủy thủ đoàn`;
+      case "zh-Hans":
+        return `船员工作标题`;
+      case "zh-Hant":
+        return `船員工作標題`;
+      case "en-XA":
+        return `[Çŕéŵ ŵöŕķ ţîţļéš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Crew work titles‬`;
+    }
+    return `Crew work titles`;
+  }
+  function settingsAppearanceCrewWorkTitlesDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إظهار عنوان قصير لعمل كل فرد من الطاقم ما دام أفراد الطاقم يشغلون مدارًا واحدًا فقط.`;
+      case "de":
+        return `Einen kurzen Titel für die Arbeit jedes Crewmitglieds zeigen, solange die Crewmitglieder nur eine Umlaufbahn belegen.`;
+      case "es":
+        return `Muestra un título corto del trabajo de cada tripulante mientras los tripulantes usan una sola órbita.`;
+      case "fr":
+        return `Afficher un titre court pour le travail de chaque équipier tant que les équipiers n’occupent qu’une seule orbite.`;
+      case "ja":
+        return `乗組員が1つの軌道だけを使うとき、それぞれの作業の短いタイトルを表示します。`;
+      case "ko":
+        return `선원들이 궤도 하나만 쓸 때 각 선원이 하는 작업의 짧은 제목을 보여 줘요.`;
+      case "pt-BR":
+        return `Mostra um título curto para o trabalho de cada tripulante enquanto os tripulantes usam só uma órbita.`;
+      case "ru":
+        return `Показывать короткое название работы каждого члена экипажа, пока члены экипажа занимают только одну орбиту.`;
+      case "vi":
+        return `Hiển thị tiêu đề ngắn cho công việc của mỗi thủy thủ khi các thủy thủ chỉ dùng một quỹ đạo.`;
+      case "zh-Hans":
+        return `船员只使用一个轨道时，显示每位船员工作的简短标题。`;
+      case "zh-Hant":
+        return `船員只使用一個軌道時，顯示每位船員工作的簡短標題。`;
+      case "en-XA":
+        return `[Šĥöŵ á šĥöŕţ ţîţļé ƒöŕ éáçĥ çŕéŵɱáţé'š ŵöŕķ ŵĥîļé çŕéŵɱáţéš ûšé öñļý öñé öŕƀîţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show a short title for each crewmate's work while crewmates use only one orbit.‬`;
+    }
+    return `Show a short title for each crewmate's work while crewmates use only one orbit.`;
+  }
+  function settingsAppearanceCrewWorkTitlesHidden() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أصبحت عناوين أعمال الطاقم مخفية`;
+      case "de":
+        return `Aufgabentitel der Crew ausgeblendet`;
+      case "es":
+        return `Títulos de trabajo de la tripulación ocultos`;
+      case "fr":
+        return `Titres des travaux de l’équipage masqués`;
+      case "ja":
+        return `乗組員の作業タイトルを非表示にしました`;
+      case "ko":
+        return `선원 작업 제목을 숨겼어요`;
+      case "pt-BR":
+        return `Títulos dos trabalhos da tripulação ocultos`;
+      case "ru":
+        return `Названия работ экипажа скрыты`;
+      case "vi":
+        return `Đã ẩn tiêu đề công việc của thủy thủ đoàn`;
+      case "zh-Hans":
+        return `船员工作标题已隐藏`;
+      case "zh-Hant":
+        return `船員工作標題已隱藏`;
+      case "en-XA":
+        return `[Çŕéŵ ŵöŕķ ţîţļéš ĥîððéñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Crew work titles hidden‬`;
+    }
+    return `Crew work titles hidden`;
+  }
+  function settingsAppearanceCrewWorkTitlesShown() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أصبحت عناوين أعمال الطاقم ظاهرة`;
+      case "de":
+        return `Aufgabentitel der Crew eingeblendet`;
+      case "es":
+        return `Títulos de trabajo de la tripulación visibles`;
+      case "fr":
+        return `Titres des travaux de l’équipage affichés`;
+      case "ja":
+        return `乗組員の作業タイトルを表示しました`;
+      case "ko":
+        return `선원 작업 제목을 표시했어요`;
+      case "pt-BR":
+        return `Títulos dos trabalhos da tripulação visíveis`;
+      case "ru":
+        return `Названия работ экипажа показаны`;
+      case "vi":
+        return `Đã hiện tiêu đề công việc của thủy thủ đoàn`;
+      case "zh-Hans":
+        return `船员工作标题已显示`;
+      case "zh-Hant":
+        return `船員工作標題已顯示`;
+      case "en-XA":
+        return `[Çŕéŵ ŵöŕķ ţîţļéš šĥöŵñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Crew work titles shown‬`;
+    }
+    return `Crew work titles shown`;
   }
   function settingsAppearanceHeading() {
     switch (currentLanguage()) {
@@ -215297,7 +215453,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     correctionOfferYourCorrection,
     crewAPart,
     crewFirstmateLabel,
-    crewModelNames,
+    crewLabels,
     crewNextComputers,
     crewNextProjects,
     crewOrbitLabel,
@@ -216356,6 +216512,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeCrewSlots,
     panelChangeCrewSlotsReset,
     panelChangeCrewSpeed,
+    panelChangeCrewWorkTitles,
     panelChangeCustomConnectionFile,
     panelChangeDecisionModel,
     panelChangeDecisionUseOff,
@@ -217156,6 +217313,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceCrewGroupingDescription,
     settingsAppearanceCrewModelNames,
     settingsAppearanceCrewModelNamesDescription,
+    settingsAppearanceCrewWorkTitles,
+    settingsAppearanceCrewWorkTitlesDescription,
+    settingsAppearanceCrewWorkTitlesHidden,
+    settingsAppearanceCrewWorkTitlesShown,
     settingsAppearanceHeading,
     settingsAppearanceKeepMaximized,
     settingsAppearanceKeepMaximizedDescription,
@@ -221453,7 +221614,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "correctionOfferYourCorrection": [],
     "crewAPart": [],
     "crewFirstmateLabel": ["state"],
-    "crewModelNames": [],
+    "crewLabels": [],
     "crewNextComputers": [],
     "crewNextProjects": [],
     "crewOrbitLabel": ["idle", "working"],
@@ -222512,6 +222673,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeCrewSlots": [],
     "panelChangeCrewSlotsReset": [],
     "panelChangeCrewSpeed": [],
+    "panelChangeCrewWorkTitles": [],
     "panelChangeCustomConnectionFile": [],
     "panelChangeDecisionModel": [],
     "panelChangeDecisionUseOff": [],
@@ -223312,6 +223474,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceCrewGroupingDescription": [],
     "settingsAppearanceCrewModelNames": [],
     "settingsAppearanceCrewModelNamesDescription": [],
+    "settingsAppearanceCrewWorkTitles": [],
+    "settingsAppearanceCrewWorkTitlesDescription": [],
+    "settingsAppearanceCrewWorkTitlesHidden": [],
+    "settingsAppearanceCrewWorkTitlesShown": [],
     "settingsAppearanceHeading": [],
     "settingsAppearanceKeepMaximized": [],
     "settingsAppearanceKeepMaximizedDescription": [],
@@ -242361,6 +242527,12 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     branch: string().optional(),
     /**
+     * Two or three words naming the work, which the home page draws over its
+     * crewmate (docs/task-record.md, "A task's short title"). Only the first
+     * mate writes it; absent on work filed without one, which shows none.
+     */
+    short_title: string().optional(),
+    /**
      * The branch this task starts from and its change goes into, written by
      * the first mate from the captain's words for this one piece of work
      * (docs/forge.md, "A task's own branch"). It wins over the project's
@@ -242520,6 +242692,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     side_effect_moment: true,
     side_effect_tag: true,
     branch: true,
+    short_title: true,
     into: true,
     program: true
   }).extend({
@@ -244116,6 +244289,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     modelSwitchable: literal(true).optional(),
     kind: taskKindSchema,
     title: string(),
+    /**
+     * The two or three words the home page draws over its crewmate, as the
+     * first mate wrote them (docs/task-record.md, "A task's short title").
+     * Absent on work filed without them, and on an older home.
+     */
+    shortTitle: string().optional(),
     goal: string().nullable(),
     /** 0 urgent .. 3 low. */
     priority: number(),
@@ -244971,6 +245150,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "window-wash",
     "window-size",
     "crew-model-names",
+    "crew-work-titles",
     "ambient-music",
     "notifications",
     "cost-limit",

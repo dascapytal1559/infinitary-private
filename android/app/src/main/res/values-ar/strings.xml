@@ -1890,7 +1890,7 @@
     <string name="correctionOfferYourCorrection">تصحيحك</string>
     <string name="crewAPart">جزء</string>
     <string name="crewFirstmateLabel">نائب القبطان - %1$s</string>
-    <string name="crewModelNames">أسماء نماذج الطاقم</string>
+    <string name="crewLabels">عناوين أعمال الطاقم وأسماء نماذجه</string>
     <string name="crewNextComputers">الحواسيب التالية</string>
     <string name="crewNextProjects">المشاريع التالية</string>
     <string name="crewOrbitLabel">الطاقم - %2$s قيد العمل، %1$s خامل</string>
@@ -3664,6 +3664,7 @@
     <string name="panelChangeCrewSlots">نماذج الطاقم</string>
     <string name="panelChangeCrewSlotsReset">إعادة ضبط نماذج الطاقم</string>
     <string name="panelChangeCrewSpeed">سرعة الطاقم</string>
+    <string name="panelChangeCrewWorkTitles">إظهار عناوين أعمال الطاقم</string>
     <string name="panelChangeCustomConnectionFile">ملف الاتصالات</string>
     <string name="panelChangeDecisionModel">نموذج القرارات</string>
     <string name="panelChangeDecisionUseOff">إيقاف أحد استخدامات نموذج القرارات</string>
@@ -5778,6 +5779,10 @@
     <string name="settingsAppearanceCrewGroupingDescription">في رسوم الطاقم المتحركة، يدور طاقم كل مشروع معًا، أيًّا كان الحاسوب الذي يشغّله.</string>
     <string name="settingsAppearanceCrewModelNames">أسماء نماذج الطاقم</string>
     <string name="settingsAppearanceCrewModelNamesDescription">إظهار أسماء النماذج ما دام أفراد الطاقم يشغلون مدارًا واحدًا فقط.</string>
+    <string name="settingsAppearanceCrewWorkTitles">عناوين أعمال الطاقم</string>
+    <string name="settingsAppearanceCrewWorkTitlesDescription">إظهار عنوان قصير لعمل كل فرد من الطاقم ما دام أفراد الطاقم يشغلون مدارًا واحدًا فقط.</string>
+    <string name="settingsAppearanceCrewWorkTitlesHidden">أصبحت عناوين أعمال الطاقم مخفية</string>
+    <string name="settingsAppearanceCrewWorkTitlesShown">أصبحت عناوين أعمال الطاقم ظاهرة</string>
     <string name="settingsAppearanceHeading">المظهر</string>
     <string name="settingsAppearanceKeepMaximized">إبقاء البطاقات مكبّرة</string>
     <string name="settingsAppearanceKeepMaximizedDescription">بعد تكبير بطاقة، تبقى كل البطاقات مكبّرة حتى تعيد إحداها إلى حجمها.</string>

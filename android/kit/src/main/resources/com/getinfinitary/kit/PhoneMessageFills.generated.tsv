@@ -1432,7 +1432,7 @@ correctionOfferUntilMerges	task
 correctionOfferYourCorrection		
 crewAPart		
 crewFirstmateLabel	state	
-crewModelNames		
+crewLabels		
 crewNextComputers		
 crewNextProjects		
 crewOrbitLabel	idle,working	
@@ -2877,6 +2877,7 @@ panelChangeCrewReasoning
 panelChangeCrewSlots		
 panelChangeCrewSlotsReset		
 panelChangeCrewSpeed		
+panelChangeCrewWorkTitles		
 panelChangeCustomConnectionFile		
 panelChangeDecisionModel		
 panelChangeDecisionUseOff		
@@ -4452,6 +4453,10 @@ settingsAppearanceCrewGrouping
 settingsAppearanceCrewGroupingDescription		
 settingsAppearanceCrewModelNames		
 settingsAppearanceCrewModelNamesDescription		
+settingsAppearanceCrewWorkTitles		
+settingsAppearanceCrewWorkTitlesDescription		
+settingsAppearanceCrewWorkTitlesHidden		
+settingsAppearanceCrewWorkTitlesShown		
 settingsAppearanceHeading		
 settingsAppearanceKeepMaximized		
 settingsAppearanceKeepMaximizedDescription		

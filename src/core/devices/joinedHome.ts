@@ -45,7 +45,7 @@ import { ownHomePin, writePrivate } from "./identity";
  * class alone writes. It keeps no record of that Mac's work. When it stops
  * controlling that Mac it deletes the grant, and its own key with it, and
  * keeps one note of which Mac it left, which its first launch says. Its own
- * look - size, theme, wash, crew model names and how its panels sit - is
+ * look - size, theme, wash, crew labels and how its panels sit - is
  * kept here too while it controls that Mac, and goes when it leaves, and so
  * are the keys a person changed on this Mac (docs/keyboard.md).
  */

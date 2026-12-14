@@ -239,6 +239,8 @@ declare module "@infinitary/contracts" {
     firstmate?: "assigned" | "handed";
     kind: "work" | "question" | "decision" | "operation";
     title: string;
+    /** The work in two or three words, at most 24 characters, when the first mate gave it one. Absent otherwise, and on older homes. */
+    shortTitle?: string;
     goal: string | null;
     /** 0 urgent .. 3 low. */
     priority: number;
@@ -1010,6 +1012,7 @@ declare module "@infinitary/contracts" {
     "window-wash": { strength: number };
     "window-size": { size: number };
     "crew-model-names": { visible: boolean };
+    "crew-work-titles": { visible: boolean };
     /** Whether the ambient music is on, paused by the captain, its style and its volume in percent. */
     "ambient-music": { on: boolean; paused: boolean; style: string; volume: number };
     notifications: { enabled: boolean };
@@ -1511,6 +1514,7 @@ declare module "@infinitary/contracts" {
     | "crew-slots"
     | "crew-slots-reset"
     | "crew-speed"
+    | "crew-work-titles"
     | "custom-connection-file"
     | "decision-model"
     | "decision-use-off"

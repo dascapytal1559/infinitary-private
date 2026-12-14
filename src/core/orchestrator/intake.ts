@@ -11,7 +11,7 @@ import {
   type WorkShapeAsk,
 } from "@shared/routingPolicy";
 import { tagExpressionRefusal } from "@shared/tagExpression";
-import { shortTaskTitle, taskTitleRefusal } from "@shared/taskTitle";
+import { shortTaskTitle, shortTitleRefusal, taskTitleRefusal } from "@shared/taskTitle";
 import { keepAppToolMentions } from "../axi/appToolWords";
 import type { MessageFile } from "../overflow";
 import { NOTHING_SPAWNED, type ReviewAssigned } from "../pi/crewTools";
@@ -311,7 +311,8 @@ export class TaskIntake {
     }
     // The title is the first mate's words: past its room it is refused
     // before anything exists, never cut (docs/task-record.md, "A task's title").
-    const titleRefused = taskTitleRefusal(input.title);
+    const titleRefused =
+      taskTitleRefusal(input.title) ?? shortTitleRefusal(input.shape?.short_title ?? "");
     if (titleRefused) throw new Error(`${NOTHING_SPAWNED} ${titleRefused}`);
     // A personal-ui ask is bound by the host (Step 4): the personal
     // workspace, registered on first need, whatever repo_id came with it.
@@ -562,7 +563,8 @@ export class TaskIntake {
   ): TaskRecord {
     // The title is its author's words - the first mate's create_task, a
     // crewmate's start_program: past its room it is refused, never cut.
-    const titleRefused = taskTitleRefusal(input.title);
+    const titleRefused =
+      taskTitleRefusal(input.title) ?? shortTitleRefusal(input.shape?.short_title ?? "");
     if (titleRefused) throw new TaskGraphRefusal(`Nothing was filed. ${titleRefused}`);
     const placement = this.resolveGraphPlacement(input);
     const brief = renderIntentBrief(

@@ -162,6 +162,8 @@ export function AppearanceTab() {
   const setWashStrength = useShellStore((s) => s.setWashStrength);
   const sideBySideViews = useShellStore((s) => s.sideBySideViews);
   const setSideBySideViews = useShellStore((s) => s.setSideBySideViews);
+  const showCrewWorkTitles = useShellStore((s) => s.showCrewWorkTitles);
+  const setShowCrewWorkTitles = useShellStore((s) => s.setShowCrewWorkTitles);
   const showCrewModelNames = useShellStore((s) => s.showCrewModelNames);
   const setShowCrewModelNames = useShellStore((s) => s.setShowCrewModelNames);
   const crewGrouping = useShellStore((s) => s.crewGrouping);
@@ -252,6 +254,19 @@ export function AppearanceTab() {
               checked={sideBySideViews}
               aria-label={m.settingsAppearanceSideBySide()}
               onChange={setSideBySideViews}
+            />
+          }
+        />
+        <SettingRow
+          id="crew-work-titles"
+          error={errorFor("showCrewWorkTitles")}
+          title={m.settingsAppearanceCrewWorkTitles()}
+          description={m.settingsAppearanceCrewWorkTitlesDescription()}
+          control={
+            <Switch
+              checked={showCrewWorkTitles}
+              aria-label={m.settingsAppearanceCrewWorkTitles()}
+              onChange={setShowCrewWorkTitles}
             />
           }
         />

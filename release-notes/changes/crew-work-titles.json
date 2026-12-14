@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "crew-work-titles",
+      "kind": "feature",
+      "area": "crewmates",
+      "title": "Each crewmate on the home page shows what it is working on",
+      "body": "A two or three word title your first mate writes, such as Setup guide, now stands over each crewmate, above its model. The model's name is shorter there too: Claude Opus 5.5 reads Opus 5.5. Work that started before this update keeps its model alone. Crew work titles and Crew model names in Settings, Appearance turn each line off on its own.",
+      "picture": {
+        "dark": "crew-work-titles-dark.webp",
+        "light": "crew-work-titles-light.webp",
+        "alt": "Crewmates circling the first mate on the home page, each with a short work title over its model's name"
+      },
+      "docsSite": [
+        "settings"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

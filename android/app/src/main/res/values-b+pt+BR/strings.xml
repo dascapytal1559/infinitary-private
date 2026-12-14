@@ -1695,7 +1695,7 @@
     <string name="correctionOfferYourCorrection">Sua correção</string>
     <string name="crewAPart">Uma parte</string>
     <string name="crewFirstmateLabel">Imediato - %1$s</string>
-    <string name="crewModelNames">Nomes dos modelos da tripulação</string>
+    <string name="crewLabels">Títulos dos trabalhos e nomes dos modelos da tripulação</string>
     <string name="crewNextComputers">Próximos computadores</string>
     <string name="crewNextProjects">Próximos projetos</string>
     <string name="crewOrbitLabel">Tripulação - %2$s trabalhando, %1$s ociosos</string>
@@ -3328,6 +3328,7 @@
     <string name="panelChangeCrewSlots">Os modelos da tripulação</string>
     <string name="panelChangeCrewSlotsReset">Redefinir os modelos da tripulação</string>
     <string name="panelChangeCrewSpeed">A velocidade da tripulação</string>
+    <string name="panelChangeCrewWorkTitles">Mostrar os títulos dos trabalhos da tripulação</string>
     <string name="panelChangeCustomConnectionFile">O arquivo de conexões</string>
     <string name="panelChangeDecisionModel">O modelo de decisões</string>
     <string name="panelChangeDecisionUseOff">Desativar um uso do modelo de decisões</string>
@@ -5211,6 +5212,10 @@
     <string name="settingsAppearanceCrewGroupingDescription">Na animação da tripulação, os tripulantes de cada projeto orbitam juntos, seja qual for o computador que os executa.</string>
     <string name="settingsAppearanceCrewModelNames">Nomes dos modelos da tripulação</string>
     <string name="settingsAppearanceCrewModelNamesDescription">Mostra os nomes dos modelos enquanto os tripulantes usam só uma órbita.</string>
+    <string name="settingsAppearanceCrewWorkTitles">Títulos dos trabalhos da tripulação</string>
+    <string name="settingsAppearanceCrewWorkTitlesDescription">Mostra um título curto para o trabalho de cada tripulante enquanto os tripulantes usam só uma órbita.</string>
+    <string name="settingsAppearanceCrewWorkTitlesHidden">Títulos dos trabalhos da tripulação ocultos</string>
+    <string name="settingsAppearanceCrewWorkTitlesShown">Títulos dos trabalhos da tripulação visíveis</string>
     <string name="settingsAppearanceHeading">Aparência</string>
     <string name="settingsAppearanceKeepMaximized">Manter os cartões maximizados</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Depois que você maximiza um cartão, todos ficam maximizados até você restaurar um.</string>

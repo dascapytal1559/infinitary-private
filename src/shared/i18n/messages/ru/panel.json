@@ -23,6 +23,7 @@
   "panelChangeCrewSlots": "Модели экипажа",
   "panelChangeCrewSlotsReset": "Сбросить модели экипажа",
   "panelChangeCrewSpeed": "Скорость экипажа",
+  "panelChangeCrewWorkTitles": "Показывать названия работ экипажа",
   "panelChangeCustomConnectionFile": "Файл подключений",
   "panelChangeDecisionModel": "Модель решений",
   "panelChangeDecisionUseOff": "Выключить одно из применений модели решений",

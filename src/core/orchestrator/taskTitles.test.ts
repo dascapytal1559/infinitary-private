@@ -20,8 +20,13 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { firstmateSeat } from "../../../tests/helpers/firstmateTools";
+import { GUARD, PRIVACY, plannerWithPlanCard } from "../../../tests/helpers/planCards";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { stageChangePresentation } from "../pi/changePresentation";
+import { seedTask } from "../tasks/seedTask";
+import { TaskProtocol } from "../tasks/taskProtocol";
+import type { TaskService } from "../tasks/taskService";
 import { seedProject } from "../workspace/seedProject";
 import { askTitle } from "./askCapture";
 
@@ -32,7 +37,8 @@ const FILED = "Name the first mate's computer in its timeline and cards on a vie
 
 /** A crewmate on its first turn in "meter", with its follow-up tool bound. */
 async function working() {
-  const h = setup(fakeCrewmate());
+  const crewmate = fakeCrewmate();
+  const h = setup(crewmate);
   seedProject(h.db, {
     id: "meter",
     name: "meter",
@@ -48,7 +54,7 @@ async function working() {
   await tick();
   const followup = h.specs.at(-1)?.onFollowup;
   if (!followup) throw new Error("the crewmate's follow-up tool is not bound");
-  return { ...h, taskId, followup };
+  return { ...h, crewmate, taskId, followup };
 }
 
 describe("a task title past its room", () => {
@@ -141,5 +147,140 @@ describe("a task title past its room", () => {
     expect(row.title).toBe(shortTaskTitle(words));
     expect(words.startsWith(`${row.title.slice(0, -1)} `)).toBe(true);
     expect(row.outcome).toBe(words);
+  });
+});
+
+/**
+ * A task's short title, the two or three words the home page draws over its
+ * crewmate. The captain asked for "a two or three word description of the
+ * work title" and approved the plan that the first mate writes it, the app
+ * never cuts one from the title, and older work has none
+ * (docs/task-record.md, "A task's short title").
+ */
+describe("a task's short title", () => {
+  /** What the home page reads for a task: its row of the live board. */
+  const onBoard = (tasks: TaskService, id: string) => {
+    const protocol = new TaskProtocol({
+      tasks,
+      repos: { get: () => undefined },
+      cards: { listOpen: () => [], snapshot: () => [] },
+      broadcastEvent: () => {},
+      emit: () => {},
+    });
+    try {
+      return protocol.board().tasks.find((task) => task.id === id)?.shortTitle;
+    } finally {
+      protocol.dispose();
+    }
+  };
+
+  it("is the first mate's own words from create_task to the board, and never made from the title", async () => {
+    const { tools, tasks } = await firstmateSeat();
+    const run = (name: string, args: Record<string, unknown>) => {
+      const tool = tools.find((candidate) => candidate.name === name);
+      if (!tool) throw new Error(`the first mate has no ${name}`);
+      return tool.run(args as never);
+    };
+    const idOf = (title: string) => {
+      const task = tasks.list().find((row) => row.title === title);
+      if (!task) throw new Error(`${title} was not filed`);
+      return task.id;
+    };
+    await run("create_task", {
+      title: "Write the setup guide for new contributors",
+      short_title: "  Setup \n guide ",
+      goal: "A new contributor can set the project up from the guide alone.",
+    });
+    const guide = idOf("Write the setup guide for new contributors");
+    expect(onBoard(tasks, guide)).toBe("Setup guide");
+
+    await run("create_task", {
+      title: "Fix search",
+      goal: "Search answers within a second.",
+    });
+    expect(onBoard(tasks, idOf("Fix search"))).toBeUndefined();
+
+    const answer = await run("update_task", { task: guide, short_title: "Contributor guide" });
+    expect(answer.text).toContain('short title "Contributor guide"');
+    expect(onBoard(tasks, guide)).toBe("Contributor guide");
+    await run("update_task", { task: guide, short_title: "" });
+    expect(onBoard(tasks, guide)).toBeUndefined();
+  });
+
+  it("past its 24 characters is refused whole, and nothing is saved", async () => {
+    const h = await working();
+    const before = h.tasks.list().length;
+    const long = "Contributor setup guides!";
+    const refusal = "The short title is 25 characters, and it holds at most 24";
+    const asked = {
+      title: "Write the setup guide",
+      intent: intentOf("write the setup guide"),
+      repoId: "meter",
+      shape: { short_title: long },
+    };
+    await expect(h.supervisor.intake.commission(asked)).rejects.toThrow(
+      `Nothing was spawned. ${refusal}`,
+    );
+    expect(() => h.supervisor.intake.plan(asked)).toThrow(`Nothing was filed. ${refusal}`);
+    expect(h.tasks.list()).toHaveLength(before);
+    expect(() =>
+      h.tasks.updateFields(h.taskId, { title: "Count presses", shortTitle: long }, "firstmate"),
+    ).toThrow(refusal);
+    expect(h.tasks.get(h.taskId)?.title).toBe("Correct the meter");
+    expect(onBoard(h.tasks, h.taskId)).toBeUndefined();
+
+    h.tasks.updateFields(h.taskId, { shortTitle: long.slice(0, 24) }, "firstmate");
+    expect(onBoard(h.tasks, h.taskId)).toBe("Contributor setup guides");
+  });
+
+  it("is given to work already started, and its next attempt keeps it", async () => {
+    const h = await working();
+    expect(h.tasks.get(h.taskId)?.status).toBe("active");
+    h.tasks.updateFields(h.taskId, { shortTitle: "Meter count" }, "firstmate");
+    expect(onBoard(h.tasks, h.taskId)).toBe("Meter count");
+
+    h.crewmate.finishPrompt();
+    await tick();
+    const retry = await h.supervisor.intake.commission({
+      title: "Correct the meter again",
+      intent: intentOf("make the meter count every press"),
+      shape: { escalate_from: h.taskId },
+    });
+    expect(onBoard(h.tasks, retry.taskId)).toBe("Meter count");
+
+    const dropped = seedTask(h.tasks, {
+      id: "dropped-chart",
+      title: "Finish the chart",
+      status: "cancelled",
+      intent: intentOf("finish the chart"),
+      shape: { kind: "fix", short_title: "Usage chart" },
+    });
+    const again = h.supervisor.starts.startAgain(dropped.key, "captain");
+    if (!again.ok) throw new Error(again.text);
+    expect(onBoard(h.tasks, again.task.id)).toBe("Usage chart");
+    await again.started;
+  });
+
+  it("reaches each part of an approved plan from the first mate's changes, and a step takes none", async () => {
+    const h = await plannerWithPlanCard({ parts: [PRIVACY, GUARD], required_actions: [] });
+    h.supervisor.cardActions.act(h.plan.id, "build");
+    await tick();
+    const started = h.supervisor.startPlan(h.taskId, {
+      changes: [{ id: PRIVACY.id, short_title: "Privacy page" }],
+    });
+    if ("refused" in started) throw new Error(started.refused);
+    const shown = Object.fromEntries(
+      started.filed.map((entry) => [entry.id, onBoard(h.tasks, entry.task.id)]),
+    );
+    expect(shown).toEqual({ [PRIVACY.id]: "Privacy page", [GUARD.id]: undefined });
+
+    const stepped = await plannerWithPlanCard();
+    stepped.supervisor.cardActions.act(stepped.plan.id, "build");
+    await tick();
+    expect(
+      stepped.supervisor.startPlan(stepped.taskId, {
+        changes: [{ id: "google-request", short_title: "Ask Google" }],
+      }),
+    ).toEqual({ refused: expect.stringContaining("may only drop or include step google-request") });
   });
 });

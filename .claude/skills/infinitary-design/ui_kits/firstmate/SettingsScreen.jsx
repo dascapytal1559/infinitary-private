@@ -193,6 +193,7 @@ const THEME_TILES=[
 function SettingsScreen({theme,onTheme}){
   const [tab,setTab]=React.useState("general");
   const [wash,setWash]=React.useState(40);
+  const [workTitles,setWorkTitles]=React.useState(true);
   const [modelNames,setModelNames]=React.useState(true);
   const [dictation,setDictation]=React.useState(true);
   const [dictationKey,setDictationKey]=React.useState("right ⌥");
@@ -253,6 +254,10 @@ function SettingsScreen({theme,onTheme}){
       {tab==="appearance"&&<div>
         <SectionLabel>Appearance</SectionLabel>
         <div style={{display:"flex",flexDirection:"column",gap:10}}>
+          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"14px 18px",background:"var(--bg-1)",border:"1px solid var(--line-1)",borderRadius:"var(--radius-m)"}}>
+            <div><div style={{fontSize:"var(--text-base)",color:"var(--fg-1)",fontWeight:500}}>Crew work titles</div><div style={{fontSize:"var(--text-sm)",color:"var(--fg-3)"}}>Show a short title for each crewmate's work while crewmates use only one orbit.</div></div>
+            <Switch checked={workTitles} onChange={setWorkTitles}/>
+          </div>
           <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"14px 18px",background:"var(--bg-1)",border:"1px solid var(--line-1)",borderRadius:"var(--radius-m)"}}>
             <div><div style={{fontSize:"var(--text-base)",color:"var(--fg-1)",fontWeight:500}}>Crew model names</div><div style={{fontSize:"var(--text-sm)",color:"var(--fg-3)"}}>Show model names while crewmates use only one orbit.</div></div>
             <Switch checked={modelNames} onChange={setModelNames}/>

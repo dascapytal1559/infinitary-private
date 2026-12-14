@@ -1368,7 +1368,7 @@
 "correctionOfferYourCorrection" = "Sua correção";
 "crewAPart" = "Uma parte";
 "crewFirstmateLabel" = "Imediato - %1$@";
-"crewModelNames" = "Nomes dos modelos da tripulação";
+"crewLabels" = "Títulos dos trabalhos e nomes dos modelos da tripulação";
 "crewNextComputers" = "Próximos computadores";
 "crewNextProjects" = "Próximos projetos";
 "crewOrbitLabel" = "Tripulação - %2$@ trabalhando, %1$@ ociosos";
@@ -2766,6 +2766,7 @@
 "panelChangeCrewSlots" = "Os modelos da tripulação";
 "panelChangeCrewSlotsReset" = "Redefinir os modelos da tripulação";
 "panelChangeCrewSpeed" = "A velocidade da tripulação";
+"panelChangeCrewWorkTitles" = "Mostrar os títulos dos trabalhos da tripulação";
 "panelChangeCustomConnectionFile" = "O arquivo de conexões";
 "panelChangeDecisionModel" = "O modelo de decisões";
 "panelChangeDecisionUseOff" = "Desativar um uso do modelo de decisões";
@@ -4264,6 +4265,10 @@
 "settingsAppearanceCrewGroupingDescription" = "Na animação da tripulação, os tripulantes de cada projeto orbitam juntos, seja qual for o computador que os executa.";
 "settingsAppearanceCrewModelNames" = "Nomes dos modelos da tripulação";
 "settingsAppearanceCrewModelNamesDescription" = "Mostra os nomes dos modelos enquanto os tripulantes usam só uma órbita.";
+"settingsAppearanceCrewWorkTitles" = "Títulos dos trabalhos da tripulação";
+"settingsAppearanceCrewWorkTitlesDescription" = "Mostra um título curto para o trabalho de cada tripulante enquanto os tripulantes usam só uma órbita.";
+"settingsAppearanceCrewWorkTitlesHidden" = "Títulos dos trabalhos da tripulação ocultos";
+"settingsAppearanceCrewWorkTitlesShown" = "Títulos dos trabalhos da tripulação visíveis";
 "settingsAppearanceHeading" = "Aparência";
 "settingsAppearanceKeepMaximized" = "Manter os cartões maximizados";
 "settingsAppearanceKeepMaximizedDescription" = "Depois que você maximiza um cartão, todos ficam maximizados até você restaurar um.";

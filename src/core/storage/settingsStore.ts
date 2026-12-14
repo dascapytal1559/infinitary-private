@@ -603,6 +603,7 @@ export class SettingsStore {
       ...(this.get("side-by-side-views") === false ? { sideBySideViews: false } : {}),
       ...(this.get("left-side") === false ? { leftSide: false } : {}),
       ...(this.get("right-side") === false ? { rightSide: false } : {}),
+      ...(this.get("crew-work-titles") === false ? { showCrewWorkTitles: false } : {}),
       ...(ambient.success
         ? { ambientMusic: ambient.data.on, ambientVolume: ambient.data.volume }
         : {}),
@@ -635,7 +636,8 @@ export class SettingsStore {
    * `ambient-away-plays`, kept only while on, and grouping the crew by
    * project is `crew-grouping`, kept only while chosen, as the list view is
    * `card-view`, and side-by-side views are `side-by-side-views`, kept only
-   * while off, as each side switched off is `left-side` or `right-side`. A look saved paused, by this
+   * while off, as each side switched off is `left-side` or `right-side` and
+   * the crew's short work titles are `crew-work-titles`. A look saved paused, by this
    * build's read of the old `ambient-paused` row or by an older view, is
    * saved off and the row removed (`foldAmbientPause`). The person's own
    * styles and color themes are never saved here: they are the one list every
@@ -674,6 +676,7 @@ export class SettingsStore {
       sideBySideViews,
       leftSide,
       rightSide,
+      showCrewWorkTitles,
       usageWrapped,
       usageWrappedOpened,
       size: chosenSize,
@@ -706,6 +709,8 @@ export class SettingsStore {
     else this.remove("left-side");
     if (rightSide === false) this.set("right-side", false);
     else this.remove("right-side");
+    if (showCrewWorkTitles === false) this.set("crew-work-titles", false);
+    else this.remove("crew-work-titles");
     if (colorTheme === undefined) this.remove("color-theme");
     else this.set("color-theme", { theme: colorTheme, base: look.theme });
     if (language === undefined) this.remove("language");

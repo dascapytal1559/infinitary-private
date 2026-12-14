@@ -3,7 +3,7 @@ import { type SlotModelView, TRACKED_FAMILIES } from "@shared/modelSlots";
 import { taskFactsOf } from "@shared/taskFacts";
 import type { TaskView } from "@shared/tasks";
 import { describe, expect, it } from "vitest";
-import { crewFacts, crewModelNames } from "./useCrewBoard";
+import { crewFacts, crewLabels } from "./useCrewBoard";
 
 const rule = TRACKED_FAMILIES.openrouter;
 if (!rule || rule === "every" || !rule.ids[1]) throw new Error("Missing OpenRouter example");
@@ -22,36 +22,71 @@ const task = {
   model: `${model.provider}/${model.id}`,
 };
 
-describe("crew name projection", () => {
+const BOTH = { titles: true, models: true };
+
+/**
+ * The captain asked for "a two or three word description of the work title"
+ * on each home page worker, with "just … the model name and version number"
+ * for its model and a switch for each; the approved plan shows work filed
+ * without a short title as its model alone.
+ */
+describe("crew label projection", () => {
   it("follows the assigned offering without changing the task or catalog", () => {
-    expect(crewModelNames([task], modelNames([model]))).toEqual({ crew: "Claude Opus Latest" });
+    expect(crewLabels([task], modelNames([model]), BOTH)).toEqual({
+      crew: { model: "Opus Latest" },
+    });
     expect(task.model).toBe(`${model.provider}/${model.id}`);
     expect(model.label).toBe("Anthropic: Claude Opus Latest");
   });
   it("replaces the name on a reroute and follows a late catalog", () => {
     const rerouted = { ...task, model: "custom/new-model" };
-    expect(crewModelNames([rerouted], modelNames([model]))).toEqual({ crew: "new-model" });
+    expect(crewLabels([rerouted], modelNames([model]), BOTH)).toEqual({
+      crew: { model: "new-model" },
+    });
     const custom = {
       ...model,
       provider: "custom",
       id: "new-model",
       label: "Research: Preview build",
     };
-    expect(crewModelNames([rerouted], modelNames([model, custom]))).toEqual({
-      crew: "Research: Preview build",
+    expect(crewLabels([rerouted], modelNames([model, custom]), BOTH)).toEqual({
+      crew: { model: "Research: Preview build" },
     });
   });
   it("never invents an assignment and excludes non-crew or closed work", () => {
-    expect(crewModelNames([{ ...task, model: null }], modelNames([model]))).toEqual({});
+    const titled = { ...task, shortTitle: "Setup guide" };
+    expect(crewLabels([{ ...task, model: null }], modelNames([model]), BOTH)).toEqual({});
+    expect(crewLabels([{ ...titled, model: null }], modelNames([model]), BOTH)).toEqual({
+      crew: { title: "Setup guide" },
+    });
     expect(
-      crewModelNames(
+      crewLabels(
         [
-          { ...task, status: "done" },
-          { ...task, id: "question", kind: "question" },
+          { ...titled, status: "done" },
+          { ...titled, id: "question", kind: "question" },
         ],
         modelNames([model]),
+        BOTH,
       ),
     ).toEqual({});
+  });
+  it("shows each line by its own switch, and work without a short title by its model alone", () => {
+    const board = [
+      { ...task, id: "titled", shortTitle: "Setup guide" },
+      { ...task, id: "older" },
+    ];
+    const shown = (titles: boolean, models: boolean) =>
+      crewLabels(board, modelNames([model]), { titles, models });
+    expect(shown(true, true)).toEqual({
+      titled: { title: "Setup guide", model: "Opus Latest" },
+      older: { model: "Opus Latest" },
+    });
+    expect(shown(true, false)).toEqual({ titled: { title: "Setup guide" } });
+    expect(shown(false, true)).toEqual({
+      titled: { model: "Opus Latest" },
+      older: { model: "Opus Latest" },
+    });
+    expect(shown(false, false)).toEqual({});
   });
 });
 

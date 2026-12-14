@@ -23,6 +23,7 @@
   "panelChangeCrewSlots": "نماذج الطاقم",
   "panelChangeCrewSlotsReset": "إعادة ضبط نماذج الطاقم",
   "panelChangeCrewSpeed": "سرعة الطاقم",
+  "panelChangeCrewWorkTitles": "إظهار عناوين أعمال الطاقم",
   "panelChangeCustomConnectionFile": "ملف الاتصالات",
   "panelChangeDecisionModel": "نموذج القرارات",
   "panelChangeDecisionUseOff": "إيقاف أحد استخدامات نموذج القرارات",

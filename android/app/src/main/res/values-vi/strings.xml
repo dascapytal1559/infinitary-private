@@ -1565,7 +1565,7 @@
     <string name="correctionOfferYourCorrection">Chỉnh sửa của bạn</string>
     <string name="crewAPart">Một phần</string>
     <string name="crewFirstmateLabel">Thuyền phó - %1$s</string>
-    <string name="crewModelNames">Tên mô hình của thủy thủ đoàn</string>
+    <string name="crewLabels">Tiêu đề công việc và tên mô hình của thủy thủ đoàn</string>
     <string name="crewNextComputers">Các máy tính tiếp theo</string>
     <string name="crewNextProjects">Các dự án tiếp theo</string>
     <string name="crewOrbitLabel">Thủy thủ đoàn - %2$s đang làm, %1$s đang nghỉ</string>
@@ -3104,6 +3104,7 @@
     <string name="panelChangeCrewSlots">Các mô hình của thủy thủ đoàn</string>
     <string name="panelChangeCrewSlotsReset">Đặt lại các mô hình của thủy thủ đoàn</string>
     <string name="panelChangeCrewSpeed">Tốc độ của thủy thủ đoàn</string>
+    <string name="panelChangeCrewWorkTitles">Hiện tiêu đề công việc của thủy thủ đoàn</string>
     <string name="panelChangeCustomConnectionFile">Tệp kết nối</string>
     <string name="panelChangeDecisionModel">Mô hình quyết định</string>
     <string name="panelChangeDecisionUseOff">Tắt một công dụng của mô hình quyết định</string>
@@ -4833,6 +4834,10 @@
     <string name="settingsAppearanceCrewGroupingDescription">Trong hình động thủy thủ đoàn, các thủy thủ của mỗi dự án xoay quanh cùng nhau, bất kể máy tính nào đang chạy họ.</string>
     <string name="settingsAppearanceCrewModelNames">Tên mô hình của thủy thủ đoàn</string>
     <string name="settingsAppearanceCrewModelNamesDescription">Hiển thị tên mô hình khi các thủy thủ chỉ dùng một quỹ đạo.</string>
+    <string name="settingsAppearanceCrewWorkTitles">Tiêu đề công việc của thủy thủ đoàn</string>
+    <string name="settingsAppearanceCrewWorkTitlesDescription">Hiển thị tiêu đề ngắn cho công việc của mỗi thủy thủ khi các thủy thủ chỉ dùng một quỹ đạo.</string>
+    <string name="settingsAppearanceCrewWorkTitlesHidden">Đã ẩn tiêu đề công việc của thủy thủ đoàn</string>
+    <string name="settingsAppearanceCrewWorkTitlesShown">Đã hiện tiêu đề công việc của thủy thủ đoàn</string>
     <string name="settingsAppearanceHeading">Giao diện</string>
     <string name="settingsAppearanceKeepMaximized">Giữ thẻ ở trạng thái phóng to</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Sau khi bạn phóng to một thẻ, mọi thẻ đều giữ nguyên trạng thái phóng to cho đến khi bạn thu nhỏ lại một thẻ.</string>

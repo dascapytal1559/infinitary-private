@@ -135,7 +135,9 @@ export const HomeMate = memo(function HomeMate() {
   const firstmateFolding = useShellStore((s) => s.firstmateFolding);
   const firstmateFoldStarts = useShellStore((s) => s.firstmateFoldStarts);
   const showCards = useCardUp();
-  const { names, facts } = useCrewBoard();
+  const titles = useShellStore((s) => s.showCrewWorkTitles);
+  const models = useShellStore((s) => s.showCrewModelNames);
+  const { labels, facts } = useCrewBoard({ titles, models });
   // The project in light (docs/project-focus.md): the pill a pointer or the
   // keyboard rests on in the open row, else the focus; All projects lights all.
   const { focus, rest } = useProjectFocus();
@@ -169,7 +171,6 @@ export const HomeMate = memo(function HomeMate() {
   );
   useEffect(() => orbit.setGrouping(grouping), [orbit, grouping]);
   const openRecord = useShellStore((s) => s.openRecord);
-  const showNames = useShellStore((s) => s.showCrewModelNames);
   const theme = useShellStore((s) => s.theme);
   // Naming the colors for someone new (docs/first-launch.md): only once the
   // core has read the record, and only for the words not yet taught.
@@ -220,7 +221,7 @@ export const HomeMate = memo(function HomeMate() {
       >
         <CrewOrbit
           model={orbit}
-          names={showNames ? names : undefined}
+          labels={labels}
           facts={facts}
           onOpen={openRecord}
           summaryRoom={crewSummaryRoom}

@@ -23,6 +23,7 @@
   "panelChangeCrewSlots": "クルーのモデル",
   "panelChangeCrewSlotsReset": "クルーのモデルをリセット",
   "panelChangeCrewSpeed": "クルーの速度",
+  "panelChangeCrewWorkTitles": "乗組員の作業タイトルを表示",
   "panelChangeCustomConnectionFile": "接続ファイル",
   "panelChangeDecisionModel": "判断モデル",
   "panelChangeDecisionUseOff": "判断モデルの用途を一つオフにする",

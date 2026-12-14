@@ -1368,7 +1368,7 @@
 "correctionOfferYourCorrection" = "내가 한 수정";
 "crewAPart" = "부분";
 "crewFirstmateLabel" = "일등항해사 - %1$@";
-"crewModelNames" = "선원 모델 이름";
+"crewLabels" = "선원 작업 제목과 모델 이름";
 "crewNextComputers" = "다음 컴퓨터";
 "crewNextProjects" = "다음 프로젝트";
 "crewOrbitLabel" = "선원들 - 작업 중 %2$@, 대기 %1$@";
@@ -2766,6 +2766,7 @@
 "panelChangeCrewSlots" = "크루의 모델";
 "panelChangeCrewSlotsReset" = "크루 모델 초기화";
 "panelChangeCrewSpeed" = "크루의 속도";
+"panelChangeCrewWorkTitles" = "선원의 작업 제목 표시";
 "panelChangeCustomConnectionFile" = "연결 파일";
 "panelChangeDecisionModel" = "판단 모델";
 "panelChangeDecisionUseOff" = "판단 모델의 용도 하나 끄기";
@@ -4264,6 +4265,10 @@
 "settingsAppearanceCrewGroupingDescription" = "선원 애니메이션에서 어느 컴퓨터에서 실행되든 프로젝트마다 선원들이 함께 궤도를 돌아요.";
 "settingsAppearanceCrewModelNames" = "선원 모델 이름";
 "settingsAppearanceCrewModelNamesDescription" = "선원들이 궤도 하나만 쓸 때 모델 이름을 보여 줘요.";
+"settingsAppearanceCrewWorkTitles" = "선원 작업 제목";
+"settingsAppearanceCrewWorkTitlesDescription" = "선원들이 궤도 하나만 쓸 때 각 선원이 하는 작업의 짧은 제목을 보여 줘요.";
+"settingsAppearanceCrewWorkTitlesHidden" = "선원 작업 제목을 숨겼어요";
+"settingsAppearanceCrewWorkTitlesShown" = "선원 작업 제목을 표시했어요";
 "settingsAppearanceHeading" = "모양";
 "settingsAppearanceKeepMaximized" = "카드 최대화 유지";
 "settingsAppearanceKeepMaximizedDescription" = "카드를 최대화하면, 카드 하나를 원래 크기로 되돌릴 때까지 모든 카드가 최대화된 채로 있어요.";

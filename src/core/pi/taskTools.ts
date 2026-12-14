@@ -8,6 +8,7 @@ import type { PlanChange } from "@shared/planParts";
 import type { RequiredActionRevisionInput } from "@shared/requiredActions";
 import { CLASSIFIABLE_KINDS, type WorkShapeAsk } from "@shared/routingPolicy";
 import type { TaskPolicyEdits } from "@shared/taskPolicies";
+import { SHORT_TITLE_MAX } from "@shared/taskTitle";
 import { type Static, Type } from "typebox";
 import { answerKindRefusal, parseSpawnIntent, type SpawnIntent } from "../orchestrator/intentBrief";
 import { ANSWER_WHOLE_MAX_CHARACTERS } from "../session/answerFiles";
@@ -98,6 +99,8 @@ export type TaskToolsDelegate = {
     mergeFrom?: string[];
     /** The branch name the first mate wrote, before it starts; empty clears it. */
     branch?: string;
+    /** The two or three words the home page draws over its crewmate; empty clears them. */
+    shortTitle?: string;
     /** The branch it starts from and its change goes into, checked, before it starts; empty clears it. */
     into?: string;
     /** The blocked_by task whose approved merge starts it, before it starts; empty clears it. */
@@ -203,6 +206,15 @@ const PRIORITY = Type.Optional(
   }),
 );
 
+/**
+ * The two or three words the home page draws over a task's crewmate
+ * (docs/task-record.md, "A task's short title"). Its rule is said here alone;
+ * spawn_crewmate and update_task point to it.
+ */
+const SHORT_TITLE_PARAM = Type.String({
+  description: `The work in two or three words for the home page, at most ${SHORT_TITLE_MAX} characters, e.g. "Setup guide": written by you, never the title cut short. Always give one, and a new one with a new title.`,
+});
+
 const START_POLICY_VALUES = ["when-ready", "on-request"] as const;
 
 const START_POLICY = stringEnum(START_POLICY_VALUES, {
@@ -238,6 +250,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         description:
           'Sentence-case title saying what it does (max 64 chars), e.g. "Ship the bridge to alpha", not its place in a plan',
       }),
+      short_title: Type.Optional(SHORT_TITLE_PARAM),
       goal: Type.String({ description: "As spawn_crewmate's goal." }),
       user_words: Type.Optional(Type.String({ description: "As spawn_crewmate's user_words." })),
       constraints: Type.Optional({
@@ -360,6 +373,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(params.moment_tag?.trim() ? { side_effect_tag: params.moment_tag.trim() } : {}),
         ...(params.unsafe_data_reader ? { unsafe_data_reader: true } : {}),
         ...(params.branch?.trim() ? { branch: params.branch.trim() } : {}),
+        ...(params.short_title?.trim() ? { short_title: params.short_title } : {}),
         ...(into && "into" in into && into.into ? { into: into.into } : {}),
       };
       const intent = parseSpawnIntent({
@@ -405,6 +419,11 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
     parameters: Type.Object({
       task: Type.String({ description: "The task id or key" }),
       title: Type.Optional(Type.String({ description: "As create_task's title." })),
+      short_title: Type.Optional(
+        Type.String({
+          description: "As create_task's short_title, also on started work; empty clears.",
+        }),
+      ),
       goal: Type.Optional(Type.String({ description: "New goal, one sentence" })),
       priority: Type.Optional(
         Type.Integer({ minimum: 0, maximum: 3, description: "As create_task's priority." }),
@@ -581,7 +600,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           },
           {
             description:
-              "On an approved plan's key: files every part and step its card declared, with each link, in one write, and answers each key and when it starts; a second call files nothing new. changes: your reading of words sent with the approval, shaped as the start-plan guide says.",
+              "On an approved plan's key: files every part and step its card declared, with each link, in one write, and answers each key and when it starts; a second call files nothing new. changes: each part's short_title and your reading of words sent with the approval, shaped as the start-plan guide says.",
           },
         ),
       ),
@@ -905,6 +924,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           ? { runsOn: params.runs_on.trim() === "project" ? null : params.runs_on.trim() }
           : {}),
         ...(params.title !== undefined ? { title: params.title } : {}),
+        ...(params.short_title !== undefined ? { shortTitle: params.short_title } : {}),
         ...(params.goal !== undefined ? { goal: params.goal } : {}),
         ...(params.priority !== undefined ? { priority: params.priority } : {}),
         ...(params.parent !== undefined ? { parent: params.parent } : {}),

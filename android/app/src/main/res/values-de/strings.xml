@@ -1630,7 +1630,7 @@
     <string name="correctionOfferYourCorrection">Deine Korrektur</string>
     <string name="crewAPart">Ein Teil</string>
     <string name="crewFirstmateLabel">Erster Offizier – %1$s</string>
-    <string name="crewModelNames">Modellnamen der Crew</string>
+    <string name="crewLabels">Aufgabentitel und Modellnamen der Crew</string>
     <string name="crewNextComputers">Nächste Computer</string>
     <string name="crewNextProjects">Nächste Projekte</string>
     <string name="crewOrbitLabel">Crew – %2$s arbeiten, %1$s frei</string>
@@ -3216,6 +3216,7 @@
     <string name="panelChangeCrewSlots">Modelle der Crew</string>
     <string name="panelChangeCrewSlotsReset">Modelle der Crew zurücksetzen</string>
     <string name="panelChangeCrewSpeed">Tempo der Crew</string>
+    <string name="panelChangeCrewWorkTitles">Aufgabentitel der Crew anzeigen</string>
     <string name="panelChangeCustomConnectionFile">Verbindungsdatei</string>
     <string name="panelChangeDecisionModel">Entscheidungsmodell</string>
     <string name="panelChangeDecisionUseOff">Eine Verwendung des Entscheidungsmodells ausschalten</string>
@@ -5022,6 +5023,10 @@
     <string name="settingsAppearanceCrewGroupingDescription">In der Crew-Animation kreist die Crew jedes Projekts gemeinsam, egal auf welchem Computer sie läuft.</string>
     <string name="settingsAppearanceCrewModelNames">Modellnamen der Crew</string>
     <string name="settingsAppearanceCrewModelNamesDescription">Modellnamen zeigen, solange die Crewmitglieder nur eine Umlaufbahn belegen.</string>
+    <string name="settingsAppearanceCrewWorkTitles">Aufgabentitel der Crew</string>
+    <string name="settingsAppearanceCrewWorkTitlesDescription">Einen kurzen Titel für die Arbeit jedes Crewmitglieds zeigen, solange die Crewmitglieder nur eine Umlaufbahn belegen.</string>
+    <string name="settingsAppearanceCrewWorkTitlesHidden">Aufgabentitel der Crew ausgeblendet</string>
+    <string name="settingsAppearanceCrewWorkTitlesShown">Aufgabentitel der Crew eingeblendet</string>
     <string name="settingsAppearanceHeading">Erscheinungsbild</string>
     <string name="settingsAppearanceKeepMaximized">Karten maximiert lassen</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Nachdem du eine Karte maximiert hast, bleibt jede Karte maximiert, bis du eine wiederherstellst.</string>

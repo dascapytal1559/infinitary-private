@@ -245,6 +245,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Where changes go | 変更の届け先 | Row title in Settings → Projects; pairs with 届け方 for Delivery. |
 | where the project lives | プロジェクトの保管先 | Plain phrase for the remote; never リモート or オリジン. |
 | window | ウインドウ | Apple's Japanese spelling. |
+| work title (over a crewmate) | 作業タイトル | The short title over a crewmate on the home page, two or three words. |
 | working copy | 作業コピー | The isolated copy the app makes. |
 | workspace (the personal workspace) | ワークスペース | Plain loanword, standard in Japanese software. |
 | Wrapped (the Usage view) | Wrapped | The feature's name, never translated. |

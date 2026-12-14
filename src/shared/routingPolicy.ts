@@ -373,6 +373,12 @@ export const workShapeSchema = z.object({
    */
   branch: z.string().optional(),
   /**
+   * Two or three words naming the work, which the home page draws over its
+   * crewmate (docs/task-record.md, "A task's short title"). Only the first
+   * mate writes it; absent on work filed without one, which shows none.
+   */
+  short_title: z.string().optional(),
+  /**
    * The branch this task starts from and its change goes into, written by
    * the first mate from the captain's words for this one piece of work
    * (docs/forge.md, "A task's own branch"). It wins over the project's
@@ -567,6 +573,7 @@ export const CAPTAIN_OWNED_SHAPE_FIELDS = [
   "side_effect_moment",
   "side_effect_tag",
   "branch",
+  "short_title",
   "into",
   "program",
 ] as const satisfies readonly (keyof WorkShape)[];
@@ -661,6 +668,7 @@ export const workShapeAskSchema = workShapeSchema
     side_effect_moment: true,
     side_effect_tag: true,
     branch: true,
+    short_title: true,
     into: true,
     program: true,
   })

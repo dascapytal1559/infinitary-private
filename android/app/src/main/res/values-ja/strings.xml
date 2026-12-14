@@ -1565,7 +1565,7 @@
     <string name="correctionOfferYourCorrection">あなたの訂正</string>
     <string name="crewAPart">パート</string>
     <string name="crewFirstmateLabel">一等航海士 - %1$s</string>
-    <string name="crewModelNames">乗組員のモデル名</string>
+    <string name="crewLabels">乗組員の作業タイトルとモデル名</string>
     <string name="crewNextComputers">次のコンピューター</string>
     <string name="crewNextProjects">次のプロジェクト</string>
     <string name="crewOrbitLabel">乗組員 - %2$s人が作業中、%1$s人が待機中</string>
@@ -3104,6 +3104,7 @@
     <string name="panelChangeCrewSlots">クルーのモデル</string>
     <string name="panelChangeCrewSlotsReset">クルーのモデルをリセット</string>
     <string name="panelChangeCrewSpeed">クルーの速度</string>
+    <string name="panelChangeCrewWorkTitles">乗組員の作業タイトルを表示</string>
     <string name="panelChangeCustomConnectionFile">接続ファイル</string>
     <string name="panelChangeDecisionModel">判断モデル</string>
     <string name="panelChangeDecisionUseOff">判断モデルの用途を一つオフにする</string>
@@ -4833,6 +4834,10 @@
     <string name="settingsAppearanceCrewGroupingDescription">乗組員のアニメーションで、どのコンピューターで動いていても、プロジェクトごとの乗組員が一緒に周回します。</string>
     <string name="settingsAppearanceCrewModelNames">乗組員のモデル名</string>
     <string name="settingsAppearanceCrewModelNamesDescription">乗組員が1つの軌道だけを使うとき、モデル名を表示します。</string>
+    <string name="settingsAppearanceCrewWorkTitles">乗組員の作業タイトル</string>
+    <string name="settingsAppearanceCrewWorkTitlesDescription">乗組員が1つの軌道だけを使うとき、それぞれの作業の短いタイトルを表示します。</string>
+    <string name="settingsAppearanceCrewWorkTitlesHidden">乗組員の作業タイトルを非表示にしました</string>
+    <string name="settingsAppearanceCrewWorkTitlesShown">乗組員の作業タイトルを表示しました</string>
     <string name="settingsAppearanceHeading">外観</string>
     <string name="settingsAppearanceKeepMaximized">カードを最大化したままにする</string>
     <string name="settingsAppearanceKeepMaximizedDescription">カードを最大化すると、どれかを元に戻すまで、すべてのカードが最大化されたままになります。</string>

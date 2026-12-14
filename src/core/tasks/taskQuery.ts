@@ -277,6 +277,8 @@ export type TaskQueryRow = {
   moment_tag?: string;
   /** The branch name the first mate wrote, which the app adds a code to when it starts. */
   branch?: string;
+  /** The two or three words the home page draws over its crewmate, when the first mate wrote them. */
+  short_title?: string;
   /** The JSON Schema its report's result must fit (INF-799). By-key only. */
   result_schema?: Record<string, unknown>;
   /** Its latest typed result, as the host checked it (INF-799). By-key only. */
@@ -751,6 +753,7 @@ function toRow(
       ? { moment_tag: record.shape.side_effect_tag }
       : {}),
     ...(record.shape?.branch ? { branch: record.shape.branch } : {}),
+    ...(record.shape?.short_title ? { short_title: record.shape.short_title } : {}),
     ...(record.shape?.into ? { into: record.shape.into } : {}),
     ...(cardBody && record.shape?.result_schema
       ? { result_schema: record.shape.result_schema }

@@ -1565,7 +1565,7 @@
     <string name="correctionOfferYourCorrection">내가 한 수정</string>
     <string name="crewAPart">부분</string>
     <string name="crewFirstmateLabel">일등항해사 - %1$s</string>
-    <string name="crewModelNames">선원 모델 이름</string>
+    <string name="crewLabels">선원 작업 제목과 모델 이름</string>
     <string name="crewNextComputers">다음 컴퓨터</string>
     <string name="crewNextProjects">다음 프로젝트</string>
     <string name="crewOrbitLabel">선원들 - 작업 중 %2$s, 대기 %1$s</string>
@@ -3104,6 +3104,7 @@
     <string name="panelChangeCrewSlots">크루의 모델</string>
     <string name="panelChangeCrewSlotsReset">크루 모델 초기화</string>
     <string name="panelChangeCrewSpeed">크루의 속도</string>
+    <string name="panelChangeCrewWorkTitles">선원의 작업 제목 표시</string>
     <string name="panelChangeCustomConnectionFile">연결 파일</string>
     <string name="panelChangeDecisionModel">판단 모델</string>
     <string name="panelChangeDecisionUseOff">판단 모델의 용도 하나 끄기</string>
@@ -4833,6 +4834,10 @@
     <string name="settingsAppearanceCrewGroupingDescription">선원 애니메이션에서 어느 컴퓨터에서 실행되든 프로젝트마다 선원들이 함께 궤도를 돌아요.</string>
     <string name="settingsAppearanceCrewModelNames">선원 모델 이름</string>
     <string name="settingsAppearanceCrewModelNamesDescription">선원들이 궤도 하나만 쓸 때 모델 이름을 보여 줘요.</string>
+    <string name="settingsAppearanceCrewWorkTitles">선원 작업 제목</string>
+    <string name="settingsAppearanceCrewWorkTitlesDescription">선원들이 궤도 하나만 쓸 때 각 선원이 하는 작업의 짧은 제목을 보여 줘요.</string>
+    <string name="settingsAppearanceCrewWorkTitlesHidden">선원 작업 제목을 숨겼어요</string>
+    <string name="settingsAppearanceCrewWorkTitlesShown">선원 작업 제목을 표시했어요</string>
     <string name="settingsAppearanceHeading">모양</string>
     <string name="settingsAppearanceKeepMaximized">카드 최대화 유지</string>
     <string name="settingsAppearanceKeepMaximizedDescription">카드를 최대화하면, 카드 하나를 원래 크기로 되돌릴 때까지 모든 카드가 최대화된 채로 있어요.</string>

@@ -1368,7 +1368,7 @@
 "correctionOfferYourCorrection" = "あなたの訂正";
 "crewAPart" = "パート";
 "crewFirstmateLabel" = "一等航海士 - %1$@";
-"crewModelNames" = "乗組員のモデル名";
+"crewLabels" = "乗組員の作業タイトルとモデル名";
 "crewNextComputers" = "次のコンピューター";
 "crewNextProjects" = "次のプロジェクト";
 "crewOrbitLabel" = "乗組員 - %2$@人が作業中、%1$@人が待機中";
@@ -2766,6 +2766,7 @@
 "panelChangeCrewSlots" = "クルーのモデル";
 "panelChangeCrewSlotsReset" = "クルーのモデルをリセット";
 "panelChangeCrewSpeed" = "クルーの速度";
+"panelChangeCrewWorkTitles" = "乗組員の作業タイトルを表示";
 "panelChangeCustomConnectionFile" = "接続ファイル";
 "panelChangeDecisionModel" = "判断モデル";
 "panelChangeDecisionUseOff" = "判断モデルの用途を一つオフにする";
@@ -4264,6 +4265,10 @@
 "settingsAppearanceCrewGroupingDescription" = "乗組員のアニメーションで、どのコンピューターで動いていても、プロジェクトごとの乗組員が一緒に周回します。";
 "settingsAppearanceCrewModelNames" = "乗組員のモデル名";
 "settingsAppearanceCrewModelNamesDescription" = "乗組員が1つの軌道だけを使うとき、モデル名を表示します。";
+"settingsAppearanceCrewWorkTitles" = "乗組員の作業タイトル";
+"settingsAppearanceCrewWorkTitlesDescription" = "乗組員が1つの軌道だけを使うとき、それぞれの作業の短いタイトルを表示します。";
+"settingsAppearanceCrewWorkTitlesHidden" = "乗組員の作業タイトルを非表示にしました";
+"settingsAppearanceCrewWorkTitlesShown" = "乗組員の作業タイトルを表示しました";
 "settingsAppearanceHeading" = "外観";
 "settingsAppearanceKeepMaximized" = "カードを最大化したままにする";
 "settingsAppearanceKeepMaximizedDescription" = "カードを最大化すると、どれかを元に戻すまで、すべてのカードが最大化されたままになります。";

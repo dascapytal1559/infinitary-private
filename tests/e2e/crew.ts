@@ -7,7 +7,7 @@ import {
 } from "../../src/renderer/src/character/crew/orbitalPlanes";
 import { CLIP_BLEND_MS } from "../../src/renderer/src/character/machine";
 
-/** Model text is a DOM layer following the actual orbit, not canvas text. */
+/** A crewmate's label, its short work title over its model, is a DOM layer following the actual orbit, not canvas text. */
 export function crewModelNames(page: Page) {
   return page.locator("[data-crew-model-name]").filter({ visible: true });
 }
@@ -16,39 +16,38 @@ export function crewModelName(page: Page, taskId: string) {
   return page.locator(`[data-crew-model-name="${taskId}"]`).filter({ visible: true });
 }
 
-export async function crewModelNameLayout(page: Page) {
-  // Read after the paint that follows a resize/reduced-motion change.
+/**
+ * One crewmate's label as it is drawn: each line's words, height on screen and
+ * whether it is cut short, in the order they stand, with the glyph it stands over.
+ */
+export async function crewLabelLayout(page: Page, taskId: string) {
+  // Read after the paint that follows a resize, a switch or a reduced-motion change.
   await page.evaluate(
     () =>
       new Promise<void>((resolve) =>
         requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
       ),
   );
-  return crewModelNames(page).evaluateAll((elements) =>
-    elements.map((element) => {
-      const anchor = element.parentElement;
-      const canvas = element
-        .closest("[data-crew-formation]")
-        ?.querySelector('[data-crew-layer="near"]');
-      if (!anchor || !canvas) throw new Error("Crew name placement is missing");
-      const box = (element: Element) => {
-        const { x, y, width, height } = element.getBoundingClientRect();
-        return { x, y, width, height };
-      };
-      return {
-        id: element.getAttribute("data-crew-model-name"),
-        name: element.textContent ?? "",
-        aria: element.getAttribute("aria-label"),
-        box: box(element),
-        anchor: box(anchor),
-        canvas: box(canvas),
-        lineHeight: Number.parseFloat(getComputedStyle(element).lineHeight),
-        fontSize: Number.parseFloat(getComputedStyle(element).fontSize),
-        labelTypeSize: Number.parseFloat(getComputedStyle(element).getPropertyValue("--text-xs")),
-        truncated: element.scrollWidth > element.clientWidth,
-      };
-    }),
-  );
+  return crewModelName(page, taskId).evaluate((button) => {
+    const anchor = button.parentElement;
+    const canvas = button
+      .closest("[data-crew-formation]")
+      ?.querySelector('[data-crew-layer="near"]');
+    if (!anchor || !canvas) throw new Error("Crew label placement is missing");
+    const box = (element: Element) => {
+      const { top, bottom, left, right } = element.getBoundingClientRect();
+      return { top, bottom, left, right };
+    };
+    return {
+      lines: [...button.children].map((line) => ({
+        words: line.textContent ?? "",
+        ...box(line),
+        cut: line.scrollWidth > line.clientWidth,
+      })),
+      glyph: box(anchor),
+      stage: box(canvas),
+    };
+  });
 }
 
 /** The visible orbit's typed placement, not a reconstruction from painted pixels.

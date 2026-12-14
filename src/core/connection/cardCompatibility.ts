@@ -38,6 +38,8 @@ export const CARD_VIEW = contractChange("card-view");
 export const SIDE_BY_SIDE_VIEWS = contractChange("side-by-side-views");
 /** The window's left and right side switches in the look (`side-switches.md`). */
 export const SIDE_SWITCHES = contractChange("side-switches");
+/** The crew's short work titles switch in the look (`crew-work-titles.md`). */
+export const CREW_WORK_TITLES = contractChange("crew-work-titles");
 /** Sizes below 100 in the look (`smaller-sizes.md`). */
 export const SMALLER_SIZES = contractChange("smaller-sizes");
 /**

@@ -1368,7 +1368,7 @@
 "correctionOfferYourCorrection" = "你的纠正";
 "crewAPart" = "一个部分";
 "crewFirstmateLabel" = "大副 - %1$@";
-"crewModelNames" = "船员的模型名称";
+"crewLabels" = "船员的工作标题和模型名称";
 "crewNextComputers" = "下一组电脑";
 "crewNextProjects" = "下一组项目";
 "crewOrbitLabel" = "船员 - %2$@ 个工作中，%1$@ 个空闲";
@@ -2766,6 +2766,7 @@
 "panelChangeCrewSlots" = "船员的模型";
 "panelChangeCrewSlotsReset" = "重置船员的模型";
 "panelChangeCrewSpeed" = "船员的速度";
+"panelChangeCrewWorkTitles" = "显示船员的工作标题";
 "panelChangeCustomConnectionFile" = "连接文件";
 "panelChangeDecisionModel" = "决策模型";
 "panelChangeDecisionUseOff" = "关闭决策模型的一项用途";
@@ -4264,6 +4265,10 @@
 "settingsAppearanceCrewGroupingDescription" = "在船员动画中，每个项目的船员一起环绕，无论它们在哪台电脑上运行。";
 "settingsAppearanceCrewModelNames" = "船员模型名称";
 "settingsAppearanceCrewModelNamesDescription" = "船员只使用一个轨道时显示模型名称。";
+"settingsAppearanceCrewWorkTitles" = "船员工作标题";
+"settingsAppearanceCrewWorkTitlesDescription" = "船员只使用一个轨道时，显示每位船员工作的简短标题。";
+"settingsAppearanceCrewWorkTitlesHidden" = "船员工作标题已隐藏";
+"settingsAppearanceCrewWorkTitlesShown" = "船员工作标题已显示";
 "settingsAppearanceHeading" = "外观";
 "settingsAppearanceKeepMaximized" = "保持卡片最大化";
 "settingsAppearanceKeepMaximizedDescription" = "最大化一张卡片后，所有卡片都会保持最大化，直到你还原其中一张。";

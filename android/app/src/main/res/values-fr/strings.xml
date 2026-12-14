@@ -1695,7 +1695,7 @@
     <string name="correctionOfferYourCorrection">Votre correction</string>
     <string name="crewAPart">Une partie</string>
     <string name="crewFirstmateLabel">Second – %1$s</string>
-    <string name="crewModelNames">Noms des modèles de l’équipage</string>
+    <string name="crewLabels">Titres des travaux et noms des modèles de l’équipage</string>
     <string name="crewNextComputers">Ordinateurs suivants</string>
     <string name="crewNextProjects">Projets suivants</string>
     <string name="crewOrbitLabel">Équipage – %2$s au travail, %1$s au repos</string>
@@ -3328,6 +3328,7 @@
     <string name="panelChangeCrewSlots">Les modèles de l’équipage</string>
     <string name="panelChangeCrewSlotsReset">Réinitialiser les modèles de l’équipage</string>
     <string name="panelChangeCrewSpeed">La vitesse de l’équipage</string>
+    <string name="panelChangeCrewWorkTitles">Afficher les titres des travaux de l’équipage</string>
     <string name="panelChangeCustomConnectionFile">Le fichier de connexions</string>
     <string name="panelChangeDecisionModel">Le modèle de décision</string>
     <string name="panelChangeDecisionUseOff">Désactiver un usage du modèle de décision</string>
@@ -5211,6 +5212,10 @@
     <string name="settingsAppearanceCrewGroupingDescription">Dans l’animation de l’équipage, les équipiers de chaque projet gravitent ensemble, quel que soit l’ordinateur qui les exécute.</string>
     <string name="settingsAppearanceCrewModelNames">Noms des modèles de l’équipage</string>
     <string name="settingsAppearanceCrewModelNamesDescription">Afficher les noms des modèles tant que les équipiers n’occupent qu’une seule orbite.</string>
+    <string name="settingsAppearanceCrewWorkTitles">Titres des travaux de l’équipage</string>
+    <string name="settingsAppearanceCrewWorkTitlesDescription">Afficher un titre court pour le travail de chaque équipier tant que les équipiers n’occupent qu’une seule orbite.</string>
+    <string name="settingsAppearanceCrewWorkTitlesHidden">Titres des travaux de l’équipage masqués</string>
+    <string name="settingsAppearanceCrewWorkTitlesShown">Titres des travaux de l’équipage affichés</string>
     <string name="settingsAppearanceHeading">Apparence</string>
     <string name="settingsAppearanceKeepMaximized">Garder les cartes agrandies</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Après avoir agrandi une carte, toutes les cartes restent agrandies jusqu’à ce que vous en restauriez une.</string>
