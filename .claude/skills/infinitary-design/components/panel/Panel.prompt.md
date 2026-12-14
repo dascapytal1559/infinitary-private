@@ -57,6 +57,15 @@ The header stays one row tall; the line is a chromeless button that opens the pa
 The title, the line's words, its age and the short parts each centre their letters on the dot and the chevron (readme, Type: one line beside a dot or an icon).
 A new line rises in over `--dur-med` by `--move-stack` as the one it replaces lifts out over `--dur-fast`; with no line, the title is back.
 
+**The scroll line.**
+A side panel's body draws no native scroll bar and keeps no room for one, so its rows are as wide whether or not it scrolls.
+While its content overflows, a line lies over the body's end margin: a 1 px `--line-2` track as tall as the scroll area less 4 px at the top and bottom, and a `--fg-3` thumb 3 px wide, rounded, marking the part in view and never shorter than 16 px, both centred 4.5 px from the panel's end.
+With the pointer on its 8 px strip, or while the thumb is dragged, the thumb is 5 px and `--fg-2`, as a cut.
+Dragging the thumb scrolls, a press on the track scrolls a page toward it, and the wheel, the trackpad and the keys scroll as they do over the body.
+A body that fits draws nothing.
+It is hidden from assistive technology, which scrolls the body itself.
+A list that scrolls inside a panel, such as Activity's feed, keeps its own thin bar.
+
 **Pointing at a task.**
 A panel that lists the captain's tasks draws each row with the app's own `TaskStatusMark` and status words, and its rows act as a Tasks row does: a click opens the task (its waiting card forward, or its record), and resting on it opens the crew summary beside the panel - or, in one of its cards on the stack, beside the row itself, as on the task board - joined by the same hairline, its beat and fade the Tasks row's.
 A row whose task is open on the stack takes the open row's tint.

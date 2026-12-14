@@ -32,7 +32,10 @@ The task record uses its real text and disclosures on either side of its normal 
 No drawing is injected into that text-only surface.
 
 A content-sized installed panel with a fluid drawing reproduced the width/height loop at the rail's measured cap.
-`SidePanelChrome` reserves a stable gutter only for `content` bodies, keeping the frame width unchanged as overflow comes and goes; `fill` panels keep their existing policy.
+`SidePanelChrome` hides its body's native scroll bar and draws `PanelScrollLine` over the body's end margin instead (the design skill's `components/panel/Panel.prompt.md`, "The scroll line"), so no bar takes width and the frame stays one width as overflow comes and goes; `fill` panels' bodies clip, and their frames scroll themselves.
+The line sits after the body rather than inside it, since anything inside would scroll with the content or change the body's own layout, so it forwards a wheel over it to the body.
+`tests/e2e/panel-scroll-line.spec.ts` checks the line against the body's overflow and scroll position, and the rows' width.
+The probe's forced 15px bar does not reach a side panel's body, which declares `scrollbar-width: none`; it still checks that the panel settles at the height where it starts to scroll.
 The probe uses whole-pixel drawing heights to isolate the outer scrollbar from fractional document-viewport rounding, then verifies growth, outer scrolling and shrinkage through the production bridge.
 Passive per-paint geometry, resize reports, host height writes and pictures are saved with each threshold; an unchanged surface must have no geometry changes or height writes across the final 120 paints.
 There is no debounce, resize cap or bridge change.

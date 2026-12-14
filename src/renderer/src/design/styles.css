@@ -455,6 +455,48 @@ html[data-card-maximized] [data-prompt-notices] {
   overflow: hidden;
 }
 
+/* A side panel's scroll line (design skill components/panel/Panel.prompt.md,
+   "The scroll line"; plugins/PanelScrollLine.tsx). The anchor takes no height
+   after the body, and the line rises from it over the body's end margin. The
+   track and the thumb share one centre, 4.5 px in from the panel's end. */
+[data-panel-scroll-anchor] {
+  position: relative;
+  height: 0;
+  flex-shrink: 0;
+}
+[data-panel-scroll-line] {
+  position: absolute;
+  inset-inline-end: 0;
+  width: 8px;
+  touch-action: none;
+}
+[data-panel-scroll-track] {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-end: 4px;
+  width: 1px;
+  background: var(--line-2);
+}
+[data-panel-scroll-thumb] {
+  position: absolute;
+  inset-inline-end: 3px;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--fg-3);
+}
+[data-panel-scroll-line]:is(:hover, [data-dragging]) [data-panel-scroll-thumb] {
+  inset-inline-end: 2px;
+  width: 5px;
+  background: var(--fg-2);
+}
+html[data-panel-scrolling] {
+  user-select: none;
+}
+html[data-panel-scrolling] iframe {
+  pointer-events: none;
+}
+
 /* Placeholder text stays centered in the empty voice input, but the field
    itself is left-aligned so the caret blinks on the left, not the center.
    It takes the theme's placeholder token: the browser's own grey is the

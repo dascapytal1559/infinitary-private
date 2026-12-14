@@ -1,7 +1,9 @@
 import * as m from "@shared/i18n/messages.generated";
 import type { SidePanelSize } from "@shared/plugins/manifest";
 import type React from "react";
+import { useState } from "react";
 import { IconButton, PanelExpandChevron, StatusDot } from "../design";
+import { PanelScrollLine } from "./PanelScrollLine";
 
 export type SidePanelChromeProps = {
   id: string;
@@ -91,6 +93,7 @@ export function SidePanelChrome({
   moveKeys,
   children,
 }: SidePanelChromeProps) {
+  const [body, setBody] = useState<HTMLDivElement | null>(null);
   const showCompact = collapsed && compact != null;
   const showTitle = !(showCompact && compactReplacesTitle);
   // With no maker's name or summary, the title's run takes the header's
@@ -242,6 +245,7 @@ export function SidePanelChrome({
       </header>
       {(!collapsed || keepBody) && (
         <div
+          ref={setBody}
           data-side-panel-body=""
           hidden={collapsed}
           style={{
@@ -257,14 +261,17 @@ export function SidePanelChrome({
             color: "var(--fg-2)",
             minHeight: 0,
             overflowY: "auto",
-            // Auto-height content can shrink with a scrollbar's width until
-            // overflow disappears, then widen and grow again. Reserve that
-            // width at the outer surface; fill panels keep their own sizing.
-            scrollbarGutter: size === "content" ? "stable" : undefined,
+            // PanelScrollLine draws in its place and takes no width, so the
+            // body keeps one width as overflow comes and goes.
+            scrollbarWidth: "none",
           }}
         >
           {children}
         </div>
+      )}
+      {/* A fill panel's body clips rather than scrolls; its frame scrolls itself. */}
+      {body && !collapsed && size === "content" && (
+        <PanelScrollLine body={body} newestLast={newestLast} />
       )}
     </section>
   );
