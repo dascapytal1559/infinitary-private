@@ -254,13 +254,14 @@ function SettingsScreen({theme,onTheme}){
       {tab==="appearance"&&<div>
         <SectionLabel>Appearance</SectionLabel>
         <div style={{display:"flex",flexDirection:"column",gap:10}}>
-          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"14px 18px",background:"var(--bg-1)",border:"1px solid var(--line-1)",borderRadius:"var(--radius-m)"}}>
-            <div><div style={{fontSize:"var(--text-base)",color:"var(--fg-1)",fontWeight:500}}>Crew work titles</div><div style={{fontSize:"var(--text-sm)",color:"var(--fg-3)"}}>Show a short title for each crewmate's work while crewmates use only one orbit.</div></div>
-            <Switch checked={workTitles} onChange={setWorkTitles}/>
-          </div>
-          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"14px 18px",background:"var(--bg-1)",border:"1px solid var(--line-1)",borderRadius:"var(--radius-m)"}}>
-            <div><div style={{fontSize:"var(--text-base)",color:"var(--fg-1)",fontWeight:500}}>Crew model names</div><div style={{fontSize:"var(--text-sm)",color:"var(--fg-3)"}}>Show model names while crewmates use only one orbit.</div></div>
-            <Switch checked={modelNames} onChange={setModelNames}/>
+          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"var(--space-4)",padding:"14px 18px",background:"var(--bg-1)",border:"1px solid var(--line-1)",borderRadius:"var(--radius-m)"}}>
+            <div><div style={{fontSize:"var(--text-base)",color:"var(--fg-1)",fontWeight:500}}>Crewmate labels</div><div style={{fontSize:"var(--text-sm)",color:"var(--fg-3)"}}>Shown while eight crewmates or fewer share one orbit.</div></div>
+            <div style={{display:"flex",flexShrink:0,gap:"var(--space-4)"}}>
+              {[["Work title",workTitles,setWorkTitles],["Model name",modelNames,setModelNames]].map(([label,on,set])=>
+                <label key={label} style={{display:"inline-flex",alignItems:"center",gap:"var(--space-2)",fontSize:"var(--text-sm)",color:"var(--fg-1)",whiteSpace:"nowrap"}}>
+                  <input type="checkbox" checked={on} onChange={e=>set(e.target.checked)} style={{width:16,height:16,margin:0,accentColor:"var(--accent)"}}/>{label}
+                </label>)}
+            </div>
           </div>
           <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"14px 18px",background:"var(--bg-1)",border:"1px solid var(--line-1)",borderRadius:"var(--radius-m)"}}>
             <div><div style={{fontSize:"var(--text-base)",color:"var(--fg-1)",fontWeight:500}}>Window wash</div><div style={{fontSize:"var(--text-sm)",color:"var(--fg-3)"}}>How much of the theme color covers the blurred background. 40% is the default.</div></div>

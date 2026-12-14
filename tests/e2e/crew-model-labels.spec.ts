@@ -99,8 +99,8 @@ test("crew model names default on, toggle immediately and survive restart indepe
     evidence.hiddenBehindRecordAndRestored = true;
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await page.getByRole("tab", { name: "Appearance", exact: true }).click();
-    const toggle = page.locator('[data-setting="crew-model-names"]').getByRole("switch");
-    await expect(toggle).toHaveAttribute("aria-checked", "true");
+    const toggle = page.locator('[data-setting="crew-model-names"]').getByRole("checkbox");
+    await expect(toggle).toBeChecked();
     await toggle.click();
     await expect
       .poll(
@@ -151,8 +151,8 @@ test("crew model names default on, toggle immediately and survive restart indepe
         .showCrewModelNames === false;
     await app.page.getByRole("button", { name: "Settings", exact: true }).click();
     await app.page.getByRole("tab", { name: "Appearance", exact: true }).click();
-    const restored = app.page.locator('[data-setting="crew-model-names"]').getByRole("switch");
-    await expect(restored).toHaveAttribute("aria-checked", "false");
+    const restored = app.page.locator('[data-setting="crew-model-names"]').getByRole("checkbox");
+    await expect(restored).not.toBeChecked();
     await restored.click();
     await expect
       .poll(
@@ -197,10 +197,10 @@ test("names switched off stay off while the crew grows past eight and back", asy
   };
   const onStage = async () =>
     (await crewPlaneCounts(app.page)).reduce((sum, value) => sum + value, 0);
-  const switchNames = async () => {
+  const toggleNames = async () => {
     await app.page.getByRole("button", { name: "Settings", exact: true }).click();
     await app.page.getByRole("tab", { name: "Appearance", exact: true }).click();
-    await app.page.locator('[data-setting="crew-model-names"]').getByRole("switch").click();
+    await app.page.locator('[data-setting="crew-model-names"]').getByRole("checkbox").click();
     await app.page.keyboard.press("Escape");
   };
   const showNames = async () =>
@@ -209,7 +209,7 @@ test("names switched off stay off while the crew grows past eight and back", asy
   try {
     const { page } = app;
     await expect(crewModelNames(page)).toHaveCount(count);
-    await switchNames();
+    await toggleNames();
     await expect.poll(showNames).toBe(false);
     await expect(crewModelNames(page)).toHaveCount(0);
     // One more crewmate than names show for, then back.
@@ -229,7 +229,7 @@ test("names switched off stay off while the crew grows past eight and back", asy
     // The captain's off survived both changes.
     await expect(crewModelNames(page)).toHaveCount(0);
     expect(await showNames()).toBe(false);
-    await switchNames();
+    await toggleNames();
     await expect(crewModelNames(page)).toHaveCount(count);
   } finally {
     await app.close();
@@ -238,10 +238,10 @@ test("names switched off stay off while the crew grows past eight and back", asy
 
 /**
  * The captain's ask, and the plan they approved for it: a two or three word
- * title of the work over each crewmate's model, with a switch in Settings,
- * Appearance for each line, on until switched off.
+ * title of the work over each crewmate's model, with a choice in Settings,
+ * Appearance for each line, on until turned off.
  */
-test("a crewmate's short work title stands over its model, and each line has a switch that is kept", async () => {
+test("a crewmate's short work title stands over its model, and each line has a tick box that is kept", async () => {
   const titles = ["Setup guide", "Calendar invite parsing"];
   // The third was filed before short titles, so it has none.
   const fixture = await crewRoster(3, { shortTitle: (index) => titles[index] });
@@ -253,8 +253,8 @@ test("a crewmate's short work title stands over its model, and each line has a s
     await app.page.getByRole("button", { name: "Settings", exact: true }).click();
     await app.page.getByRole("tab", { name: "Appearance", exact: true }).click();
   };
-  const titleSwitch = () => settingRow(app.page, "crew-work-titles").getByRole("switch");
-  const modelSwitch = () => settingRow(app.page, "crew-model-names").getByRole("switch");
+  const titleBox = () => settingRow(app.page, "crew-work-titles").getByRole("checkbox");
+  const modelBox = () => settingRow(app.page, "crew-model-names").getByRole("checkbox");
   try {
     await test.step("the title is the upper line, whole, and both stand over the crewmate", async () => {
       await expect(crewModelNames(app.page)).toHaveCount(3);
@@ -286,12 +286,12 @@ test("a crewmate's short work title stands over its model, and each line has a s
       await expect(crewSummary(app.page)).toHaveCount(0);
     });
 
-    await test.step("Space switches titles off and leaves the models", async () => {
+    await test.step("Space unticks titles and leaves the models", async () => {
       await appearance();
-      await expect(titleSwitch()).toHaveAttribute("aria-checked", "true");
-      await pressKey(titleSwitch(), "Space");
-      await expect(titleSwitch()).toHaveAttribute("aria-checked", "false");
-      await expect(modelSwitch()).toHaveAttribute("aria-checked", "true");
+      await expect(titleBox()).toBeChecked();
+      await pressKey(titleBox(), "Space");
+      await expect(titleBox()).not.toBeChecked();
+      await expect(modelBox()).toBeChecked();
       await app.page.keyboard.press("Escape");
       await expect.poll(() => drawn(0)).toEqual([model]);
     });
@@ -302,9 +302,9 @@ test("a crewmate's short work title stands over its model, and each line has a s
       await expect(crewModelNames(app.page)).toHaveCount(3);
       expect(await drawn(0)).toEqual([model]);
       await appearance();
-      await expect(titleSwitch()).toHaveAttribute("aria-checked", "false");
-      await pressKey(modelSwitch(), "Space");
-      await expect(modelSwitch()).toHaveAttribute("aria-checked", "false");
+      await expect(titleBox()).not.toBeChecked();
+      await pressKey(modelBox(), "Space");
+      await expect(modelBox()).not.toBeChecked();
       await app.page.keyboard.press("Escape");
       await expect
         .poll(async () => (await crewPlaneCounts(app.page)).reduce((sum, count) => sum + count, 0))
@@ -314,8 +314,8 @@ test("a crewmate's short work title stands over its model, and each line has a s
 
     await test.step("titles alone draw only the crewmates that have one", async () => {
       await appearance();
-      await pressKey(titleSwitch(), "Space");
-      await expect(titleSwitch()).toHaveAttribute("aria-checked", "true");
+      await pressKey(titleBox(), "Space");
+      await expect(titleBox()).toBeChecked();
       await app.page.keyboard.press("Escape");
       await expect(crewModelNames(app.page)).toHaveCount(2);
       expect(await drawn(0)).toEqual(["Setup guide"]);

@@ -7,7 +7,7 @@ source:
   "#general":
     "29a5c99d0d2bd918"
   "#appearance":
-    "9e41ffc834713011"
+    "5783dbc771bb2e66"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -112,9 +112,8 @@ Wenn **Deine Panels** ausgeschaltet ist, steht die Liste unter dem Schalter in *
   Du kannst jede Karte trotzdem in der Größe ändern.
 - **Karten maximiert lassen** hält jede Karte maximiert, nachdem du eine maximiert hast, bis du eine wiederherstellst.
 - **Ansichten in breiten Fenstern nebeneinander zeigen** ist standardmäßig an und zeigt in einem breiten Fenster die Kartenliste, die Karte und die Unterhaltung als Spalten.
-- **Aufgabentitel der Crew** zeigt einen kurzen Titel für die Arbeit jedes Crewmitglieds, den dein erster Offizier schreibt, während deine Crewmitglieder nur eine Umlaufbahn nutzen.
-  Es ist standardmäßig an.
-- **Modellnamen der Crew** zeigt Modellnamen, während deine Crewmitglieder nur eine Umlaufbahn nutzen.
+- **Beschriftungen der Crewmitglieder** hat zwei Kontrollkästchen, beide standardmäßig angekreuzt, für die Zeilen über jedem Crewmitglied, während deine Crewmitglieder nur eine Umlaufbahn nutzen.
+  **Aufgabentitel** zeigt einen kurzen Titel für die Arbeit des Crewmitglieds, den dein erster Offizier schreibt, und **Modellname** zeigt sein Modell.
 - **Crew-Animation nach Projekt gruppieren** setzt die Crew jedes Projekts in der Crew-Animation zusammen, egal auf welchem Computer sie läuft.
   Es ist standardmäßig aus und erscheint, solange du zwei oder mehr Projekte hast.
   Auch die Befehlssuche und dein erster Offizier können es umschalten.

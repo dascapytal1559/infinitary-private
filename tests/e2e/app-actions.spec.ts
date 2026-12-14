@@ -81,10 +81,7 @@ test("captain clicks and Firstmate catalog changes share persisted settings and 
     if (THIS_DESKTOP.material) {
       await expect(page.getByRole("slider", { name: "Window wash" })).toHaveValue("42");
     }
-    await expect(settingRow(page, "crew-model-names").getByRole("switch")).toHaveAttribute(
-      "aria-checked",
-      "false",
-    );
+    await expect(settingRow(page, "crew-model-names").getByRole("checkbox")).not.toBeChecked();
     await page.screenshot({
       path: test.info().outputPath("after-settings.png"),
       animations: "disabled",

@@ -18,7 +18,14 @@ import { thisDesktop } from "../design/core/desktop";
 import { isView } from "../devices/viewWords";
 import { FontRows } from "./FontRows";
 import { FIRSTMATE_SELECT_STYLE } from "./GeneralTab";
-import { ROW_GAP, SECTION_GAP, SectionLabel, SettingRow } from "./settingRows";
+import {
+  ROW_GAP,
+  SECTION_GAP,
+  SectionLabel,
+  SettingRow,
+  SettingTick,
+  SettingTicks,
+} from "./settingRows";
 import { ThemeTiles } from "./ThemeTiles";
 
 /** The language picker's value for no choice, the default language: never a language tag. */
@@ -148,6 +155,30 @@ function sizeDescription(larger: string | undefined, smaller: string | undefined
     : m.settingsAppearanceSizeDescription();
 }
 
+/** The two lines over a crewmate, each shown or hidden by its own box. */
+export function CrewLabelTicks() {
+  const showCrewWorkTitles = useShellStore((s) => s.showCrewWorkTitles);
+  const setShowCrewWorkTitles = useShellStore((s) => s.setShowCrewWorkTitles);
+  const showCrewModelNames = useShellStore((s) => s.showCrewModelNames);
+  const setShowCrewModelNames = useShellStore((s) => s.setShowCrewModelNames);
+  return (
+    <SettingTicks>
+      <SettingTick
+        data-setting="crew-work-titles"
+        label={m.settingsAppearanceCrewLabelsWorkTitle()}
+        checked={showCrewWorkTitles}
+        onChange={setShowCrewWorkTitles}
+      />
+      <SettingTick
+        data-setting="crew-model-names"
+        label={m.settingsAppearanceCrewLabelsModelName()}
+        checked={showCrewModelNames}
+        onChange={setShowCrewModelNames}
+      />
+    </SettingTicks>
+  );
+}
+
 export function AppearanceTab() {
   const desktop = thisDesktop();
   const largerKeys = useCommandKeys("size.larger");
@@ -162,10 +193,6 @@ export function AppearanceTab() {
   const setWashStrength = useShellStore((s) => s.setWashStrength);
   const sideBySideViews = useShellStore((s) => s.sideBySideViews);
   const setSideBySideViews = useShellStore((s) => s.setSideBySideViews);
-  const showCrewWorkTitles = useShellStore((s) => s.showCrewWorkTitles);
-  const setShowCrewWorkTitles = useShellStore((s) => s.setShowCrewWorkTitles);
-  const showCrewModelNames = useShellStore((s) => s.showCrewModelNames);
-  const setShowCrewModelNames = useShellStore((s) => s.setShowCrewModelNames);
   const crewGrouping = useShellStore((s) => s.crewGrouping);
   const setCrewGrouping = useShellStore((s) => s.setCrewGrouping);
   // Grouping by project matters to someone with two projects or more, so the
@@ -258,30 +285,12 @@ export function AppearanceTab() {
           }
         />
         <SettingRow
-          id="crew-work-titles"
-          error={errorFor("showCrewWorkTitles")}
-          title={m.settingsAppearanceCrewWorkTitles()}
-          description={m.settingsAppearanceCrewWorkTitlesDescription()}
-          control={
-            <Switch
-              checked={showCrewWorkTitles}
-              aria-label={m.settingsAppearanceCrewWorkTitles()}
-              onChange={setShowCrewWorkTitles}
-            />
-          }
-        />
-        <SettingRow
-          id="crew-model-names"
-          error={errorFor("showCrewModelNames")}
-          title={m.settingsAppearanceCrewModelNames()}
-          description={m.settingsAppearanceCrewModelNamesDescription()}
-          control={
-            <Switch
-              checked={showCrewModelNames}
-              aria-label={m.settingsAppearanceCrewModelNames()}
-              onChange={setShowCrewModelNames}
-            />
-          }
+          id="crew-labels"
+          // The store holds one refusal at a time, so this is whichever box's it is.
+          error={errorFor("showCrewWorkTitles") ?? errorFor("showCrewModelNames")}
+          title={m.settingsAppearanceCrewLabels()}
+          description={m.settingsAppearanceCrewLabelsDescription()}
+          control={<CrewLabelTicks />}
         />
         {(projectsShown || crewGrouping === "project") && (
           <SettingRow

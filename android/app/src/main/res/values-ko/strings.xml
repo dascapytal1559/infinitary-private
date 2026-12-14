@@ -4840,10 +4840,10 @@
     <string name="settingsAppearanceCrewGroupedByProject">선원 애니메이션을 프로젝트별로 묶었어요</string>
     <string name="settingsAppearanceCrewGrouping">선원 애니메이션을 프로젝트별로 묶기</string>
     <string name="settingsAppearanceCrewGroupingDescription">선원 애니메이션에서 어느 컴퓨터에서 실행되든 프로젝트마다 선원들이 함께 궤도를 돌아요.</string>
-    <string name="settingsAppearanceCrewModelNames">선원 모델 이름</string>
-    <string name="settingsAppearanceCrewModelNamesDescription">선원들이 궤도 하나만 쓸 때 모델 이름을 보여 줘요.</string>
-    <string name="settingsAppearanceCrewWorkTitles">선원 작업 제목</string>
-    <string name="settingsAppearanceCrewWorkTitlesDescription">선원들이 궤도 하나만 쓸 때 각 선원이 하는 작업의 짧은 제목을 보여 줘요.</string>
+    <string name="settingsAppearanceCrewLabels">선원 라벨</string>
+    <string name="settingsAppearanceCrewLabelsDescription">선원 8명 이하가 궤도 하나를 함께 쓰는 동안 보여 줘요.</string>
+    <string name="settingsAppearanceCrewLabelsModelName">모델 이름</string>
+    <string name="settingsAppearanceCrewLabelsWorkTitle">작업 제목</string>
     <string name="settingsAppearanceCrewWorkTitlesHidden">선원 작업 제목을 숨겼어요</string>
     <string name="settingsAppearanceCrewWorkTitlesShown">선원 작업 제목을 표시했어요</string>
     <string name="settingsAppearanceHeading">모양</string>
@@ -6127,6 +6127,8 @@
     <string name="settingsPlacePath">설정 › %1$s › %2$s</string>
     <string name="settingsPlaceSection">설정 › %1$s</string>
     <string name="settingsPlaceWordsCostLimit">지출, 예산, 돈, 비용, 달러</string>
+    <string name="settingsPlaceWordsCrewModelNames">선원 모델 이름</string>
+    <string name="settingsPlaceWordsCrewWorkTitles">선원 작업 제목</string>
     <string name="settingsPlaceWordsDiagnostics">충돌 보고서, 로그, 개인정보, 공유</string>
     <string name="settingsPlaceWordsDictation">음성, 말하기, 마이크, 받아쓰기</string>
     <string name="settingsPlaceWordsInbox">받은편지함, 메모, 명령줄, 터미널</string>

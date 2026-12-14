@@ -4271,10 +4271,10 @@
 "settingsAppearanceCrewGroupedByProject" = "Animação da tripulação agrupada por projeto";
 "settingsAppearanceCrewGrouping" = "Agrupar a animação da tripulação por projeto";
 "settingsAppearanceCrewGroupingDescription" = "Na animação da tripulação, os tripulantes de cada projeto orbitam juntos, seja qual for o computador que os executa.";
-"settingsAppearanceCrewModelNames" = "Nomes dos modelos da tripulação";
-"settingsAppearanceCrewModelNamesDescription" = "Mostra os nomes dos modelos enquanto os tripulantes usam só uma órbita.";
-"settingsAppearanceCrewWorkTitles" = "Títulos dos trabalhos da tripulação";
-"settingsAppearanceCrewWorkTitlesDescription" = "Mostra um título curto para o trabalho de cada tripulante enquanto os tripulantes usam só uma órbita.";
+"settingsAppearanceCrewLabels" = "Rótulos dos tripulantes";
+"settingsAppearanceCrewLabelsDescription" = "Aparecem enquanto oito tripulantes ou menos dividem uma só órbita.";
+"settingsAppearanceCrewLabelsModelName" = "Nome do modelo";
+"settingsAppearanceCrewLabelsWorkTitle" = "Título do trabalho";
 "settingsAppearanceCrewWorkTitlesHidden" = "Títulos dos trabalhos da tripulação ocultos";
 "settingsAppearanceCrewWorkTitlesShown" = "Títulos dos trabalhos da tripulação visíveis";
 "settingsAppearanceHeading" = "Aparência";
@@ -5498,6 +5498,8 @@
 "settingsPlacePath" = "Ajustes › %1$@ › %2$@";
 "settingsPlaceSection" = "Ajustes › %1$@";
 "settingsPlaceWordsCostLimit" = "gastos, orçamento, dinheiro, custo, dólares";
+"settingsPlaceWordsCrewModelNames" = "nomes dos modelos da tripulação";
+"settingsPlaceWordsCrewWorkTitles" = "títulos dos trabalhos da tripulação";
 "settingsPlaceWordsDiagnostics" = "relatórios de falhas, registros, privacidade, compartilhar";
 "settingsPlaceWordsDictation" = "voz, fala, microfone, falar";
 "settingsPlaceWordsInbox" = "caixa de entrada, notas, linha de comando, terminal";

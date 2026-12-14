@@ -5785,10 +5785,10 @@
     <string name="settingsAppearanceCrewGroupedByProject">جُمّعت رسوم الطاقم المتحركة حسب المشروع</string>
     <string name="settingsAppearanceCrewGrouping">تجميع رسوم الطاقم المتحركة حسب المشروع</string>
     <string name="settingsAppearanceCrewGroupingDescription">في رسوم الطاقم المتحركة، يدور طاقم كل مشروع معًا، أيًّا كان الحاسوب الذي يشغّله.</string>
-    <string name="settingsAppearanceCrewModelNames">أسماء نماذج الطاقم</string>
-    <string name="settingsAppearanceCrewModelNamesDescription">إظهار أسماء النماذج ما دام أفراد الطاقم يشغلون مدارًا واحدًا فقط.</string>
-    <string name="settingsAppearanceCrewWorkTitles">عناوين أعمال الطاقم</string>
-    <string name="settingsAppearanceCrewWorkTitlesDescription">إظهار عنوان قصير لعمل كل فرد من الطاقم ما دام أفراد الطاقم يشغلون مدارًا واحدًا فقط.</string>
+    <string name="settingsAppearanceCrewLabels">تسميات أفراد الطاقم</string>
+    <string name="settingsAppearanceCrewLabelsDescription">تظهر ما دام ثمانية من أفراد الطاقم أو أقل يشغلون مدارًا واحدًا.</string>
+    <string name="settingsAppearanceCrewLabelsModelName">اسم النموذج</string>
+    <string name="settingsAppearanceCrewLabelsWorkTitle">عنوان العمل</string>
     <string name="settingsAppearanceCrewWorkTitlesHidden">أصبحت عناوين أعمال الطاقم مخفية</string>
     <string name="settingsAppearanceCrewWorkTitlesShown">أصبحت عناوين أعمال الطاقم ظاهرة</string>
     <string name="settingsAppearanceHeading">المظهر</string>
@@ -7172,6 +7172,8 @@
     <string name="settingsPlacePath">الإعدادات ‹ %1$s ‹ %2$s</string>
     <string name="settingsPlaceSection">الإعدادات ‹ %1$s</string>
     <string name="settingsPlaceWordsCostLimit">الإنفاق, ميزانية, مال, تكلفة, دولارات</string>
+    <string name="settingsPlaceWordsCrewModelNames">أسماء نماذج الطاقم</string>
+    <string name="settingsPlaceWordsCrewWorkTitles">عناوين أعمال الطاقم</string>
     <string name="settingsPlaceWordsDiagnostics">تقارير الأعطال, سجلات, الخصوصية, مشاركة</string>
     <string name="settingsPlaceWordsDictation">صوت, كلام, ميكروفون, تحدث</string>
     <string name="settingsPlaceWordsInbox">صندوق الوارد, ملاحظات, سطر الأوامر, الطرفية</string>

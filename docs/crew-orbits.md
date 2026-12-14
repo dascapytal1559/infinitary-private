@@ -114,7 +114,7 @@ The first mate stays at its original 300 px size.
 
 **Every cluster is the home formation at half its size** (`CLUSTER_LAYOUT.sizeShare`): the same growing ring, tilts, seats, directions and degrees per second, only scaled, so one orbit widens from 75 px to 128 px over its first 24 crew and a second opens inside it from the 25th, growing to 105 px, as home does.
 Remote glyphs start at 23 px (18 px past twelve crew) with home's depth cue, nearer larger; in the galaxy they scale with their arm.
-Crew labels follow the home rule cluster by cluster, under the same two Appearance switches: shown while that cluster has one occupied orbit with eight crew or fewer, hidden past that (`crewModelLabelsVisible` over that cluster's frames); a hidden label stays readable to the keyboard.
+Crew labels follow the home rule cluster by cluster, under the same two Appearance tick boxes: shown while that cluster has one occupied orbit with eight crew or fewer, hidden past that (`crewModelLabelsVisible` over that cluster's frames); a hidden label stays readable to the keyboard.
 
 **Seats.**
 The clusters with crew on the page sit in two wings (`ComputerOrbits.targets`): the first computer in pairing order right of the home formation, the second left, the third right again, stacked top to bottom within a wing and centered on the first mate's height.
@@ -463,7 +463,7 @@ Known OpenRouter maker prefixes are removed for display by the namespace-keyed e
 Every other unknown or custom name remains unchanged; catalog labels, provider/model identity and routing are untouched.
 
 Labels show only while exactly one orbit is active and it holds eight crew or fewer (captain, INF-1179: "Show names only while the single orbit has eight crew or fewer, as today"), since the growing ring seats up to 24 on one orbit.
-A ninth crewmate or a second occupied orbit hides all labels; returning to eight on one orbit restores whichever lines the Settings switches still show.
+A ninth crewmate or a second occupied orbit hides all labels; returning to eight on one orbit restores whichever lines the Settings tick boxes still show.
 This reads the painted frames' occupied planes and the crew on them (`CREW_NAMES_UP_TO`), and excludes departing crew.
 Empty rosters show no labels.
 
@@ -478,10 +478,10 @@ The formation and choreography do not change for the labels.
 Labels hide with the character’s mounted, inert frame behind cards and do not take focus there.
 The last turn above the input is separate (`docs/composer.md` "The last turn").
 
-Settings → Appearance → Crew work titles and Crew model names each show or hide their own line, both on by default, also on older installs; with both off there is no label.
-They write the core-owned appearance record through ShellPreferencesService, and Crew work titles is kept in a settings row of its own (`docs/saved-data-compatibility.md`, "Crew work titles").
+Settings → Appearance → Crewmate labels has two tick boxes, Work title and Model name, each showing or hiding its own line, both on by default, also on older installs; with both off there is no label.
+They write the core-owned appearance record through ShellPreferencesService, and the work title choice is kept in a settings row of its own (`docs/saved-data-compatibility.md`, "Crew work titles").
 Automatic orbit visibility never changes a stored choice.
-A switch takes effect at once and survives a restart with a fresh window profile; theme and wash writes preserve both choices.
+A tick box takes effect at once and survives a restart with a fresh window profile; theme and wash writes preserve both choices.
 
 A crewmate's state word ("Working" while ember, "Idle" once cyan) is a line of its own on the same anchors, 4 px under the solid, drawn for someone new until each word has been seen in full (docs/first-launch.md "The crewmate's state words").
 It reads these frames - only phase `orbiting` with the working blend settled - and follows every orbit, whether or not crew labels show.

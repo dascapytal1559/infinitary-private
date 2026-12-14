@@ -5218,10 +5218,10 @@
     <string name="settingsAppearanceCrewGroupedByProject">Animación de la tripulación agrupada por proyecto</string>
     <string name="settingsAppearanceCrewGrouping">Agrupar la animación de la tripulación por proyecto</string>
     <string name="settingsAppearanceCrewGroupingDescription">En la animación de la tripulación, los tripulantes de cada proyecto orbitan juntos, sea cual sea la computadora que los ejecuta.</string>
-    <string name="settingsAppearanceCrewModelNames">Nombres de modelo de la tripulación</string>
-    <string name="settingsAppearanceCrewModelNamesDescription">Muestra los nombres de los modelos mientras los tripulantes usan una sola órbita.</string>
-    <string name="settingsAppearanceCrewWorkTitles">Títulos de trabajo de la tripulación</string>
-    <string name="settingsAppearanceCrewWorkTitlesDescription">Muestra un título corto del trabajo de cada tripulante mientras los tripulantes usan una sola órbita.</string>
+    <string name="settingsAppearanceCrewLabels">Etiquetas de los tripulantes</string>
+    <string name="settingsAppearanceCrewLabelsDescription">Se muestran mientras ocho tripulantes o menos comparten una sola órbita.</string>
+    <string name="settingsAppearanceCrewLabelsModelName">Nombre del modelo</string>
+    <string name="settingsAppearanceCrewLabelsWorkTitle">Título del trabajo</string>
     <string name="settingsAppearanceCrewWorkTitlesHidden">Títulos de trabajo de la tripulación ocultos</string>
     <string name="settingsAppearanceCrewWorkTitlesShown">Títulos de trabajo de la tripulación visibles</string>
     <string name="settingsAppearanceHeading">Apariencia</string>
@@ -6545,6 +6545,8 @@
     <string name="settingsPlacePath">Configuración › %1$s › %2$s</string>
     <string name="settingsPlaceSection">Configuración › %1$s</string>
     <string name="settingsPlaceWordsCostLimit">gasto, presupuesto, dinero, coste, dólares</string>
+    <string name="settingsPlaceWordsCrewModelNames">nombres de modelo de la tripulación</string>
+    <string name="settingsPlaceWordsCrewWorkTitles">títulos de trabajo de la tripulación</string>
     <string name="settingsPlaceWordsDiagnostics">informes de fallos, registros, privacidad, compartir</string>
     <string name="settingsPlaceWordsDictation">voz, habla, micrófono, hablar</string>
     <string name="settingsPlaceWordsInbox">bandeja de entrada, notas, línea de comandos, terminal</string>

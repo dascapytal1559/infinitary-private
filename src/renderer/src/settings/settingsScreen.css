@@ -82,6 +82,35 @@
   border-radius: var(--radius-m);
 }
 
+/* Tick boxes in a row (settingRows.tsx's SettingTicks): 16 px apart. A box's
+   padding gives a landing's mark room, and its negative margin takes that
+   room back, so the gap is measured between the boxes and their words. */
+[data-setting-ticks] {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-4);
+}
+[data-setting-tick] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2));
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-s);
+  font-size: var(--text-sm);
+  color: var(--fg-1);
+  white-space: nowrap;
+  cursor: pointer;
+}
+[data-setting-tick] input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
 /* The row a card, show-settings or a panel landed on (settingsLanding.ts):
    the accent tint and a 2px accent edge on its leading side, as a sign-in
    card's account row is marked (subscriptions.css), until focus or a press
