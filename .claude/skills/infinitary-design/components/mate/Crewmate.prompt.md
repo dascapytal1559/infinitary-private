@@ -27,6 +27,9 @@ Each line is at most 160px wide, with an ellipsis rather than smaller type.
 A label with one line keeps no gap for the other; a model alone is `--fg-2`.
 The model line is the model's name and version alone: a leading "Claude " is dropped here and nowhere else.
 Where a label crosses the first mate's wires it is drawn over them.
+Where two labels overlap, the one further along the crew's turn is in front, the right one near six o'clock and the left one near twelve (captain, 2026-12-14); a later group's labels are over an earlier group's, and the label of the crewmate being pointed at or focused is in front of all.
+The front label blurs what lies under each of its lines by 3px, through a mask that fades out over 6px, with no plate, border or fill.
+A label's button is only as wide as its words, and its depth fade is on the words: once it has faded in, nothing above them carries opacity below 1, a filter or a mask, which would stop the blur.
 Pointing at a label, or focusing it from the keyboard, points at its crewmate and opens that crewmate's summary, which carries the whole title and the full model name (below).
 Crowded formation fitting scales positions and glyphs, not label text.
 Known OpenRouter maker prefixes are omitted using the model’s namespace and an exact prefix map, never by splitting arbitrary names at a colon.

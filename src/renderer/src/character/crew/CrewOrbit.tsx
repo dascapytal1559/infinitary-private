@@ -1136,9 +1136,10 @@ export function CrewOrbit({
       }
       // Each cluster decides its names for itself, by the same rule as home.
       const namedClusters = new Set<string>();
+      const clusters = computers?.clusters() ?? [];
       if (computers) {
         if (labelsVisible) namedClusters.add(HOME_COMPUTER);
-        for (const cluster of computers.clusters()) {
+        for (const cluster of clusters) {
           if (cluster.id === HOME_COMPUTER) continue;
           if (crewModelLabelsVisible(frame.crew.filter((c) => c.computerId === cluster.id)))
             namedClusters.add(cluster.id);
@@ -1267,7 +1268,7 @@ export function CrewOrbit({
       if (shownRef.current) placeSummary();
       placeLit();
       const present = new Set<string>();
-      const rings = computers?.clusters().map((cluster) => cluster.id) ?? [];
+      const rings = clusters.map((cluster) => cluster.id);
       const stacked: DrawnLabel[] = [];
       for (const cm of frame.crew) {
         const element = nameRefs.current.get(cm.id);
@@ -1309,11 +1310,9 @@ export function CrewOrbit({
           );
       }
       // A cluster's name follows its seat, which glides as the scene changes.
-      if (computers) {
-        for (const cluster of computers.clusters()) {
-          const element = clusterRefs.current.get(cluster.id);
-          if (element) writeStyle(element, "transform", clusterNameTransform(cluster, extent));
-        }
+      for (const cluster of clusters) {
+        const element = clusterRefs.current.get(cluster.id);
+        if (element) writeStyle(element, "transform", clusterNameTransform(cluster, extent));
       }
       if (wordRef.current) placeWord();
       // An identical dataset write still queues a MutationObserver record, so
