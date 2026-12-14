@@ -792,7 +792,7 @@ The state survives a restart, and turning the switch either way starts from rest
 The host's stored width and the author's width hints do not change.
 
 A maximized card in a wide window keeps the author's measure and scales nothing (`docs/renderer.md`, "Maximized cards").
-Prose, questions, panels and folded sections read in a centered 66-character column.
+Prose, questions, panels and folded sections read in a centered column of up to 132ch.
 Drawings placed directly in the body, or in a plain section or article directly in it, keep their own width, centered, and tables, code and pictures there take more room, centered, up to 2,400 px; inside a folded section, a panel, a grid, a row, a list item, a table cell or any section with a class or style of its own, each keeps to its box.
 A body that holds its own `<style>`, a `<canvas>` or a script outside every figure is a preview: maximized, the whole body is centered at the Full card's 1,040 px, with the layout its author wrote.
 The body's document carries `data-inf-maximized`, `reading` or `preview`, while its card is maximized, which a preview's own style sheet may read.
@@ -809,7 +809,7 @@ The prompt stays 560px.
 Reply threads retain their current shared-space ladder and 400px threshold; 750-unit labels can shrink below 11px beside a reply or in a short window.
 This change does not introduce a new reply folding rule.
 
-Prose keeps its 66ch measure.
+Prose fills the card, as the asked line above it does, with lines of up to 132ch (`CARD_MEASURE_CH`); only a card wider than that leaves room beside the text.
 Full-width drawings are authored at 750 units, with the lint's 11px check measured in that wide column; smaller drawings use a pixel width.
 The bridge caps drawings at their own units, never enlarging them.
 The 750px column is the authoring reference; the stable scrollbar gutter can reduce actual drawing room (735px in the windowless test), so even a nominally wide card can scale a drawing slightly.

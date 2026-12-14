@@ -240748,15 +240748,16 @@ a:hover {
   }
   const CARD_SIZES = { full: 1040 };
   const CHANGE_GUTTER_PX = 8;
+  const CARD_MEASURE_CH = 132;
   const CARD_MEASURE_STYLE = `
   /* HtmlCardBody owns the vertical inset outside this auto-sized viewport.
      flow-root keeps child margins in the measured body without padding. */
   body { padding-block: 0; display: flow-root; }
-  :is(p, ul, ol, dl, blockquote, h1, h2, h3, h4, h5, h6, figcaption, summary) { max-width: 66ch; }
+  :is(p, ul, ol, dl, blockquote, h1, h2, h3, h4, h5, h6, figcaption, summary) { max-width: ${CARD_MEASURE_CH}ch; }
   /* A group's caption is its own line under the strip (flex-basis 100%): a
      narrower box would let it rise beside the thumbnails, so the line keeps
      the group's width and its text keeps the measure. */
-  .inf-pictures > figcaption { max-width: none; padding-inline-end: max(0px, calc(100% - 66ch)); }
+  .inf-pictures > figcaption { max-width: none; padding-inline-end: max(0px, calc(100% - ${CARD_MEASURE_CH}ch)); }
 `;
   const MAXIMIZED_WIDEST_PX = 2400;
   const MAXIMIZED_PICTURE_HEIGHT_PX = 720;
@@ -240768,13 +240769,13 @@ a:hover {
     position: relative; max-width: ${CARD_SIZES.full}px; margin-inline: auto;
   }
   ${READING} {
-    max-width: calc(66ch + 2 * var(--space-1));
+    max-width: calc(${CARD_MEASURE_CH}ch + 2 * var(--space-1));
     --inf-breakout: min(${MAXIMIZED_WIDEST_PX}px, 100vw - 2 * var(--space-3));
     --inf-breakout-back: -50%;
   }
   ${READING}:dir(rtl) { --inf-breakout-back: 50%; }
   ${READING}:has([data-inf-bars]) {
-    max-width: calc(66ch + 2 * var(--space-1) + ${CHANGE_GUTTER_PX}px);
+    max-width: calc(${CARD_MEASURE_CH}ch + 2 * var(--space-1) + ${CHANGE_GUTTER_PX}px);
     translate: -${CHANGE_GUTTER_PX / 2}px 0;
   }
   ${READING}:has([data-inf-bars]):dir(rtl) { translate: ${CHANGE_GUTTER_PX / 2}px 0; }
@@ -240786,7 +240787,7 @@ a:hover {
     width: var(--inf-breakout);
   }
   ${FLOW} > .inf-pictures { width: var(--inf-breakout); justify-content: center; ${BREAKOUT} }
-  ${READING} .inf-pictures > figcaption { max-width: 66ch; margin-inline: auto; padding-inline-end: 0; }
+  ${READING} .inf-pictures > figcaption { max-width: ${CARD_MEASURE_CH}ch; margin-inline: auto; padding-inline-end: 0; }
   ${READING} :is(.inf-pictures > img:first-of-type, td img, th img) {
     max-height: ${MAXIMIZED_PICTURE_HEIGHT_PX}px;
   }

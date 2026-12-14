@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "card-text-fills-the-card",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "A card's text uses the card's width",
+      "body": "Paragraphs and lists on a wide card now run across it, as the question above them does, instead of stopping about halfway. On a very wide card the lines stop growing at about twice their old length.",
+      "noPicture": "Only the width of the text changes, on the cards a person already reads.",
+      "noDocsSite": "No page describes how wide a card's text runs.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
