@@ -1,6 +1,7 @@
 import { CardStore } from "../../../src/core/storage/cardStore";
 import { openDatabase } from "../../../src/core/storage/db";
 import { TaskService } from "../../../src/core/tasks/taskService";
+import { RISK_DIMENSIONS, type RiskAssessment } from "../../../src/shared/cards";
 import type { HomeRead } from "../browserFreshHome";
 
 /** A note answering one of the captain's messages: what they asked and what it says. */
@@ -15,12 +16,11 @@ export const asked: HomeRead[] = Array.from({ length: MOST }, (_, i) => [
   [`text-width-${i + 1}`],
 ]);
 
-const RISK = Object.fromEntries(
-  ["blast", "behavior", "undo", "evidence", "sensitivity", "novelty", "deps"].map((name) => [
-    name,
-    { level: "low", why: "Only the drawing changes." },
-  ]),
-);
+const RISK: RiskAssessment = {
+  declared: Object.fromEntries(
+    RISK_DIMENSIONS.map((name) => [name, { level: "low", why: "Only the drawing changes." }]),
+  ) as RiskAssessment["declared"],
+};
 
 /**
  * The first mate's notes, the first on top, each with no stored width, as the
@@ -53,7 +53,7 @@ export default function seed(userDataDir: string, { notes }: Input): void {
         status: "ready",
         createdAt: i + 1,
         actions: [],
-        ...(note.risk ? { risk: RISK as never } : {}),
+        ...(note.risk ? { risk: RISK } : {}),
       });
     }
   } finally {

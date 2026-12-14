@@ -124,6 +124,7 @@ test("a text card is as wide as its text, with You asked on the text's edges abo
   await expect.poll(cardWidth).toBe(800);
   await press(MAXIMIZE_LABEL);
   await expectAskedOnTheText(DRAWING.title);
+  expect(inShown("[data-card-aside]").getBoundingClientRect().width).toBeGreaterThan(0);
   await press(RESTORE_LABEL);
   await userEvent.click(cardLeave());
 
