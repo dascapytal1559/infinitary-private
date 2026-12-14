@@ -1630,7 +1630,7 @@
     <string name="correctionOfferYourCorrection">Your correction</string>
     <string name="crewAPart">A part</string>
     <string name="crewFirstmateLabel">First mate - %1$s</string>
-    <string name="crewModelNames">Crew model names</string>
+    <string name="crewLabels">Crew work titles and model names</string>
     <string name="crewNextComputers">Next computers</string>
     <string name="crewNextProjects">Next projects</string>
     <string name="crewOrbitLabel">Crew - %2$s working, %1$s idle</string>
@@ -3216,6 +3216,7 @@
     <string name="panelChangeCrewSlots">The crew\'s models</string>
     <string name="panelChangeCrewSlotsReset">Reset the crew\'s models</string>
     <string name="panelChangeCrewSpeed">The crew\'s speed</string>
+    <string name="panelChangeCrewWorkTitles">Show the crew\'s work titles</string>
     <string name="panelChangeCustomConnectionFile">The connection file</string>
     <string name="panelChangeDecisionModel">The decision model</string>
     <string name="panelChangeDecisionUseOff">Turn off one use of the decision model</string>
@@ -5022,6 +5023,10 @@
     <string name="settingsAppearanceCrewGroupingDescription">In the crew animation, each project\'s crew orbit together, whichever computer runs them.</string>
     <string name="settingsAppearanceCrewModelNames">Crew model names</string>
     <string name="settingsAppearanceCrewModelNamesDescription">Show model names while crewmates use only one orbit.</string>
+    <string name="settingsAppearanceCrewWorkTitles">Crew work titles</string>
+    <string name="settingsAppearanceCrewWorkTitlesDescription">Show a short title for each crewmate\'s work while crewmates use only one orbit.</string>
+    <string name="settingsAppearanceCrewWorkTitlesHidden">Crew work titles hidden</string>
+    <string name="settingsAppearanceCrewWorkTitlesShown">Crew work titles shown</string>
     <string name="settingsAppearanceHeading">Appearance</string>
     <string name="settingsAppearanceKeepMaximized">Keep cards maximized</string>
     <string name="settingsAppearanceKeepMaximizedDescription">After you maximize a card, every card stays maximized until you restore one.</string>

@@ -1368,7 +1368,7 @@
 "correctionOfferYourCorrection" = "Votre correction";
 "crewAPart" = "Une partie";
 "crewFirstmateLabel" = "Second – %1$@";
-"crewModelNames" = "Noms des modèles de l’équipage";
+"crewLabels" = "Titres des travaux et noms des modèles de l’équipage";
 "crewNextComputers" = "Ordinateurs suivants";
 "crewNextProjects" = "Projets suivants";
 "crewOrbitLabel" = "Équipage – %2$@ au travail, %1$@ au repos";
@@ -2766,6 +2766,7 @@
 "panelChangeCrewSlots" = "Les modèles de l’équipage";
 "panelChangeCrewSlotsReset" = "Réinitialiser les modèles de l’équipage";
 "panelChangeCrewSpeed" = "La vitesse de l’équipage";
+"panelChangeCrewWorkTitles" = "Afficher les titres des travaux de l’équipage";
 "panelChangeCustomConnectionFile" = "Le fichier de connexions";
 "panelChangeDecisionModel" = "Le modèle de décision";
 "panelChangeDecisionUseOff" = "Désactiver un usage du modèle de décision";
@@ -4264,6 +4265,10 @@
 "settingsAppearanceCrewGroupingDescription" = "Dans l’animation de l’équipage, les équipiers de chaque projet gravitent ensemble, quel que soit l’ordinateur qui les exécute.";
 "settingsAppearanceCrewModelNames" = "Noms des modèles de l’équipage";
 "settingsAppearanceCrewModelNamesDescription" = "Afficher les noms des modèles tant que les équipiers n’occupent qu’une seule orbite.";
+"settingsAppearanceCrewWorkTitles" = "Titres des travaux de l’équipage";
+"settingsAppearanceCrewWorkTitlesDescription" = "Afficher un titre court pour le travail de chaque équipier tant que les équipiers n’occupent qu’une seule orbite.";
+"settingsAppearanceCrewWorkTitlesHidden" = "Titres des travaux de l’équipage masqués";
+"settingsAppearanceCrewWorkTitlesShown" = "Titres des travaux de l’équipage affichés";
 "settingsAppearanceHeading" = "Apparence";
 "settingsAppearanceKeepMaximized" = "Garder les cartes agrandies";
 "settingsAppearanceKeepMaximizedDescription" = "Après avoir agrandi une carte, toutes les cartes restent agrandies jusqu’à ce que vous en restauriez une.";

@@ -1368,7 +1368,7 @@
 "correctionOfferYourCorrection" = "Your correction";
 "crewAPart" = "A part";
 "crewFirstmateLabel" = "First mate - %1$@";
-"crewModelNames" = "Crew model names";
+"crewLabels" = "Crew work titles and model names";
 "crewNextComputers" = "Next computers";
 "crewNextProjects" = "Next projects";
 "crewOrbitLabel" = "Crew - %2$@ working, %1$@ idle";
@@ -2766,6 +2766,7 @@
 "panelChangeCrewSlots" = "The crew's models";
 "panelChangeCrewSlotsReset" = "Reset the crew's models";
 "panelChangeCrewSpeed" = "The crew's speed";
+"panelChangeCrewWorkTitles" = "Show the crew's work titles";
 "panelChangeCustomConnectionFile" = "The connection file";
 "panelChangeDecisionModel" = "The decision model";
 "panelChangeDecisionUseOff" = "Turn off one use of the decision model";
@@ -4264,6 +4265,10 @@
 "settingsAppearanceCrewGroupingDescription" = "In the crew animation, each project's crew orbit together, whichever computer runs them.";
 "settingsAppearanceCrewModelNames" = "Crew model names";
 "settingsAppearanceCrewModelNamesDescription" = "Show model names while crewmates use only one orbit.";
+"settingsAppearanceCrewWorkTitles" = "Crew work titles";
+"settingsAppearanceCrewWorkTitlesDescription" = "Show a short title for each crewmate's work while crewmates use only one orbit.";
+"settingsAppearanceCrewWorkTitlesHidden" = "Crew work titles hidden";
+"settingsAppearanceCrewWorkTitlesShown" = "Crew work titles shown";
 "settingsAppearanceHeading" = "Appearance";
 "settingsAppearanceKeepMaximized" = "Keep cards maximized";
 "settingsAppearanceKeepMaximizedDescription" = "After you maximize a card, every card stays maximized until you restore one.";

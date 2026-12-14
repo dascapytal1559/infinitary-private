@@ -671,6 +671,7 @@ export function createCrewTools(delegate: CrewDelegate) {
     ].join(" "),
     parameters: Type.Object({
       title: Type.String({ description: "As create_task's title." }),
+      short_title: Type.Optional(Type.String({ description: "As create_task's short_title." })),
       goal: Type.String({
         description:
           "One plain sentence: only the asked-for change. Preserve via constraints: “leave ... as it is”, not how it works now.",
@@ -811,6 +812,7 @@ export function createCrewTools(delegate: CrewDelegate) {
         ...(params.branch_from ? { branch_from: params.branch_from } : {}),
         ...(params.merge_from?.length ? { merge_from: params.merge_from } : {}),
         ...(params.branch ? { branch: params.branch } : {}),
+        ...(params.short_title ? { short_title: params.short_title } : {}),
         ...(into && "into" in into && into.into ? { into: into.into } : {}),
       });
       const intent = parseSpawnIntent({
@@ -1178,6 +1180,7 @@ function shapeAskFrom(params: {
   branch_from?: string;
   merge_from?: string[];
   branch?: string;
+  short_title?: string;
   into?: string;
 }): WorkShapeAsk | undefined {
   const basis = params.basis?.trim();
@@ -1218,6 +1221,7 @@ function shapeAskFrom(params: {
     ...(params.branch_from?.trim() ? { branch_from: params.branch_from.trim() } : {}),
     ...(params.merge_from?.length ? { merge_from: params.merge_from } : {}),
     ...(params.branch?.trim() ? { branch: params.branch.trim() } : {}),
+    ...(params.short_title?.trim() ? { short_title: params.short_title } : {}),
     ...(params.into?.trim() ? { into: params.into.trim() } : {}),
   };
   return Object.keys(ask).length > 0 ? ask : undefined;

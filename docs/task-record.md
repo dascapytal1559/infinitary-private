@@ -64,6 +64,16 @@ A title the host makes itself from longer words has no author to refuse, so it e
 Only a first word longer than the room is cut inside it.
 `TaskService.create` and an operation's revision apply the same shortening to any title past the room that reaches them, so no path saves a title cut mid-word; titles saved before this rule keep the words they were saved with.
 
+## A task's short title
+
+A task may also carry a short title: the work in two or three words, which the home page draws over its crewmate (`docs/crew-orbits.md`, "Crew labels").
+The first mate writes it when it files, starts, plans or retitles work, as `short_title` on `create_task`, `spawn_crewmate`, `update_task` and each part of a plan it starts.
+It is the author's words, never made by the host from the longer title: a task without one has none, and its crewmate shows its model alone.
+A task the first mate does not file, such as a crewmate's follow-up, a program's part or a rule's task, has none until the first mate writes one.
+It holds at most 24 characters (`SHORT_TITLE_MAX`, `src/shared/taskTitle.ts`), and one past that is refused whole like a title; how many words it has is the first mate's judgment.
+`update_task` changes it on started work too, and an empty one clears it.
+It is the `short_title` of the task's shape (`TaskShape`, `src/shared/routingPolicy.ts`), so a stronger-model retry and a fresh start carry it.
+
 ## Conversations on a task
 
 `TaskService.turns.setSessionFile` commits the current resume pointer and its `task_sessions` association together.

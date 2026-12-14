@@ -109,12 +109,12 @@ With more than one configured work computer, the home stage keeps the home forma
 The home cluster contains the one first mate; each other computer's crew use an invisible local center.
 Spacing, local motion and quiet machine names establish the clusters, without plates, outlines, center markers or crew counts.
 A cluster shows its machine name only while it has crew and a computer other than home on the page has crew; an empty cluster never shows one (`ComputerOrbits.labeled`).
-The home orbit keeps its original owner, radius, glyph size, motion, expressions, model names and height-fit transform in every scene, including multiple computers.
+The home orbit keeps its original owner, radius, glyph size, motion, expressions, crew labels and height-fit transform in every scene, including multiple computers.
 The first mate stays at its original 300 px size.
 
 **Every cluster is the home formation at half its size** (`CLUSTER_LAYOUT.sizeShare`): the same growing ring, tilts, seats, directions and degrees per second, only scaled, so one orbit widens from 75 px to 128 px over its first 24 crew and a second opens inside it from the 25th, growing to 105 px, as home does.
 Remote glyphs start at 23 px (18 px past twelve crew) with home's depth cue, nearer larger; in the galaxy they scale with their arm.
-Model names follow the home rule cluster by cluster, under the same Appearance switch: shown while that cluster has one occupied orbit with eight crew or fewer, hidden past that (`crewModelLabelsVisible` over that cluster's frames); a hidden name stays readable to the keyboard.
+Crew labels follow the home rule cluster by cluster, under the same two Appearance switches: shown while that cluster has one occupied orbit with eight crew or fewer, hidden past that (`crewModelLabelsVisible` over that cluster's frames); a hidden label stays readable to the keyboard.
 
 **Seats.**
 The clusters with crew on the page sit in two wings (`ComputerOrbits.targets`): the first computer in pairing order right of the home formation, the second left, the third right again, stacked top to bottom within a wing and centered on the first mate's height.
@@ -424,39 +424,48 @@ Attachment/transport loss invalidates the previous membership.
 Until the installed client supplies a valid list, absence of background work is unknown (the current SDK emits no startup list).
 This does not change recovery or assume every installed client supports that signal.
 
-## Model-name labels
+## Crew labels
 
-Captain-approved after the playable prototype: the current model name follows each crewmate’s painted frame, 4 px above its glyph sphere, in secondary 11 px text with a 128 px maximum width.
-It follows the sequenced task board (including reroutes) and the available catalog, including by-name offerings.
-An unknown model falls back to its ID; before assignment the label stays empty (captain: “when it's not assigned yet, just leave it empty”).
+Each crewmate carries up to two lines above its glyph sphere, following its painted frame with a 4 px gap: the work's short title, and the model doing it under the title.
+The short title is the task's own (`docs/task-record.md`, "A task's short title"), at 12.5 px (`--text-sm`), weight 500, `--fg-1`.
+The model is 11 px (`--text-xs`); it is `--fg-3` under a title and `--fg-2` alone.
+Both lines share a 1.3 line height, and each is at most 160 px wide (`CREW_MODEL_LABEL`, `crew/modelLabels.ts`), then ends in an ellipsis.
+A line with nothing to say is not drawn: work without a short title shows its model alone, and a crewmate with no model yet shows its title alone.
+A label is drawn over the first mate's own wires where the two cross.
+
+The model line follows the sequenced task board (including reroutes) and the available catalog, including by-name offerings.
+An unknown model falls back to its ID; before assignment the line stays empty (captain: “when it's not assigned yet, just leave it empty”).
+The label says the model's name and version alone, without its maker's brand: `shortModelName` drops a leading "Claude ", so Claude Opus 5.5 reads Opus 5.5 here and keeps its full name in Settings, the task's record and the crewmate's summary.
 Known OpenRouter maker prefixes are removed for display by the namespace-keyed exact map in `src/shared/modelDisplayName.ts`.
-Unknown/custom labels remain unchanged; catalog labels, provider/model identity and routing are untouched.
+Every other unknown or custom name remains unchanged; catalog labels, provider/model identity and routing are untouched.
 
 Labels show only while exactly one orbit is active and it holds eight crew or fewer (captain, INF-1179: "Show names only while the single orbit has eight crew or fewer, as today"), since the growing ring seats up to 24 on one orbit.
-A ninth crewmate or a second occupied orbit hides all labels; returning to eight on one orbit restores them only if the Settings switch remains on.
+A ninth crewmate or a second occupied orbit hides all labels; returning to eight on one orbit restores whichever lines the Settings switches still show.
 This reads the painted frames' occupied planes and the crew on them (`CREW_NAMES_UP_TO`), and excludes departing crew.
-Empty rosters show no names.
+Empty rosters show no labels.
 
-A name fades in by opacity alone over `--dur-med` with `--ease-out` each time it shows: a model assigned while its crewmate orbits, a reroute's new name, the return from two orbits to one, the switch turned on, and every time the stage is drawn again (at launch and back from Settings).
+A label fades in by opacity alone over `--dur-med` with `--ease-out` each time it shows: a model assigned while its crewmate orbits, a reroute's new name, a new short title, the return from two orbits to one, a switch turned on, and every time the stage is drawn again (at launch and back from Settings).
 Under reduced motion it keeps an even `--dur-fade`, like the state word; hiding is immediate (captain, FI3-843: "a quick fade in - consistent with our other transitions").
 Labels narrow at the canvas edge and ellipsize, never shrink the type.
-The formation’s fit is countered for the text so it remains 11 px even at the minimum window height.
-A name is part of its crewmate: pointing at it, or focusing it from the keyboard, opens that crewmate's summary - which carries the complete display name - and pauses the stage like pointing at the crewmate itself; a click or Enter opens its task record, and Esc lets it go.
+The formation’s fit is countered for the text so it keeps its size even at the minimum window height.
+A label is one part of its crewmate, whichever lines it shows: pointing at it, or focusing it from the keyboard, opens that crewmate's summary - which carries the whole task title and the complete model name - and pauses the stage like pointing at the crewmate itself; a click or Enter opens its task record, and Esc lets it go.
+Its accessible name is the lines it shows.
 The separate full-name plate under the formation is gone (captain, FI3-398: "fold it in").
 The formation and choreography do not change for the labels.
 Labels hide with the character’s mounted, inert frame behind cards and do not take focus there.
 The last turn above the input is separate (`docs/composer.md` "The last turn").
 
-Settings → Appearance → Crew model names is on by default, also on older installs, and writes the existing core-owned appearance record through ShellPreferencesService.
-Automatic orbit visibility never changes that stored choice.
-The switch takes effect at once and survives a restart with a fresh window profile; theme and wash writes preserve the choice.
+Settings → Appearance → Crew work titles and Crew model names each show or hide their own line, both on by default, also on older installs; with both off there is no label.
+They write the core-owned appearance record through ShellPreferencesService, and Crew work titles is kept in a settings row of its own (`docs/saved-data-compatibility.md`, "Crew work titles").
+Automatic orbit visibility never changes a stored choice.
+A switch takes effect at once and survives a restart with a fresh window profile; theme and wash writes preserve both choices.
 
-A crewmate's state word ("Working" while ember, "Idle" once cyan) is a second line on the same anchors, 4 px under the solid, drawn for someone new until each word has been seen in full (docs/first-launch.md "The crewmate's state words").
-It reads these frames - only phase `orbiting` with the working blend settled - and follows every orbit, whether or not model names show.
+A crewmate's state word ("Working" while ember, "Idle" once cyan) is a line of its own on the same anchors, 4 px under the solid, drawn for someone new until each word has been seen in full (docs/first-launch.md "The crewmate's state words").
+It reads these frames - only phase `orbiting` with the working blend settled - and follows every orbit, whether or not crew labels show.
 It hides with the character's frame behind cards, hides while its crewmate's summary is open, and never changes a color, a motion or a summary.
 
-`tests/e2e/crew-model-labels.spec.ts` verifies real catalog names, complete-name access through the summary (pointer and keyboard), default/on/off/restart behavior, unscaled text and bounds in both themes and narrow/roomy windows.
-It also exercises live 8 → 9 → 8 transitions on the one orbit, removes hidden names from accessibility and inspection, and preserves manual off through both transitions.
+`tests/e2e/crew-model-labels.spec.ts` verifies real catalog names, the short title over the model, complete-name access through the summary (pointer and keyboard), default/on/off/restart behavior of both switches, unscaled text and bounds in both themes and narrow/roomy windows.
+It also exercises live 8 → 9 → 8 transitions on the one orbit, removes hidden labels from accessibility and inspection, and preserves manual off through both transitions.
 The existing crew journey specs retain the motion, formation, lifecycle and tier checks.
 Product captures are written by `crew-model-labels.spec.ts` into the run's own results folder.
 No private prototype code is imported.
@@ -477,7 +486,7 @@ At rate 1 stage time is real time minus a constant
 | --- | ---: |
 | Away from the formation, absent, or nobody out | 1 |
 | Inside the zone: over an occupied orbit, or within 28 px of its painted ellipse or of a crewmate | 0.1 |
-| On a crewmate, or its name has the keyboard | 0 |
+| On a crewmate, or its label has the keyboard | 0 |
 
 The zone follows the orbits the crew travel, not a circle around the stage (captain's ask INF-56, 2026-10-15: "right now it seems my mouse is nowhere near the animation but it would already trigger the slow motion").
 Each frame the orbit model hands over its occupied orbits (`OrbitFrame.orbits`): one ellipse for each plane a crewmate that is not leaving is on or headed for, traced through the same ring-to-planes blend and projection as the crew, so another computer's cluster has its own orbits at its seat.
@@ -502,7 +511,7 @@ A part of a task with parts takes its seat at its node only once the planes have
 So a journey's `pointAtCrewmate` waits for settled planes and the crewmate it wants, then points at a seated part's name or sweeps the orbit for any other crewmate.
 The pause begins the moment a crewmate is acquired.
 It ends when the pointer leaves it, on Esc (which keeps it closed until the pointer has left that crewmate), under a card, or when the crewmate itself is gone.
-It works at every crew size and on both orbits, independent of the model-name switch; the sweep follows each orbit at the radius its crew give it (`planeRadius`).
+It works at every crew size and on both orbits, independent of the crew label switches; the sweep follows each orbit at the radius its crew give it (`planeRadius`).
 A click on the crewmate being read calls the shell's `openRecord(taskId)` - the record its Tasks row opens - and is not a tap on the character behind it.
 
 **The summary.**

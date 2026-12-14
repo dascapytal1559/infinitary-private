@@ -23,6 +23,7 @@
   "panelChangeCrewSlots": "Los modelos de la tripulación",
   "panelChangeCrewSlotsReset": "Restablecer los modelos de la tripulación",
   "panelChangeCrewSpeed": "La velocidad de la tripulación",
+  "panelChangeCrewWorkTitles": "Mostrar los títulos de trabajo de la tripulación",
   "panelChangeCustomConnectionFile": "El archivo de conexiones",
   "panelChangeDecisionModel": "El modelo de decisiones",
   "panelChangeDecisionUseOff": "Desactivar un uso del modelo de decisiones",

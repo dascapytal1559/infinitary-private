@@ -260,6 +260,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | where the project lives | nơi lưu trữ dự án | |
 | widget (Home Screen) | tiện ích | iOS's own word; Home Screen is "Màn hình chính". |
 | window wash | lớp phủ cửa sổ | The theme color laid over the blurred background. |
+| work title (over a crewmate) | tiêu đề công việc | The short title over a crewmate on the home page, two or three words. |
 | working copy | bản sao làm việc | |
 | workspace (the personal one) | không gian làm việc | |
 | worktree (never said) | bản sao làm việc | |

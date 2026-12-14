@@ -363,7 +363,9 @@ export function resolvePlan(
         // i18n-exempt: served only to the model that declared or files the chain
         refused: `changes names ${change.id}, which the plan card did not declare; it declared ${[...parts.keys(), ...steps.keys()].join(", ")}. A new part needs the captain's word on a card first.`,
       };
-    if (!part && (change.title || change.goal || change.repo || change.kind || change.needs))
+    const reshapes =
+      change.title || change.short_title || change.goal || change.repo || change.kind;
+    if (!part && (reshapes || change.needs))
       // i18n-exempt: served only to the model that declared or files the chain
       return {
         refused: `changes may only drop or include step ${change.id}, or replace its outside event.`,
@@ -510,6 +512,7 @@ export type PlanPartFiling = {
   shape: {
     basis: string;
     kind: PlanPartKind;
+    short_title?: string;
     needs_merge?: string[];
     /** A part that waits for a tag is filed as a side-effect task with the tag moment. */
     side_effect?: true;
@@ -615,6 +618,9 @@ export function startPlan(
     return tasks.atomic(
       () => {
         const filed = new Map<string, TaskRecord>();
+        const shortTitles = new Map(
+          input.changes.flatMap(({ id, short_title }) => (short_title ? [[id, short_title]] : [])),
+        );
         const planRepo = plan.repoId ?? undefined;
         const repoOf = (part: PlanPart) => partRepoId(deps.repos, part, planRepo);
         // A stream of parts keeps one head: the plan's parent, or, when the plan has none, the
@@ -692,6 +698,7 @@ export function startPlan(
               basis: planId,
               // A part saved before kinds were asked for builds.
               kind: part.kind ?? "implement",
+              ...(shortTitles.get(part.id) ? { short_title: shortTitles.get(part.id) } : {}),
               ...(merged.length ? { needs_merge: merged } : {}),
               ...(part.moment === "tag" ? sideEffectTagShape(part) : {}),
             },

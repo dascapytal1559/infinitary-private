@@ -468,6 +468,12 @@ const taskViewShape = {
   modelSwitchable: z.literal(true).optional(),
   kind: taskKindSchema,
   title: z.string(),
+  /**
+   * The two or three words the home page draws over its crewmate, as the
+   * first mate wrote them (docs/task-record.md, "A task's short title").
+   * Absent on work filed without them, and on an older home.
+   */
+  shortTitle: z.string().optional(),
   goal: z.string().nullable(),
   /** 0 urgent .. 3 low. */
   priority: z.number(),

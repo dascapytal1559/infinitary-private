@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { type PlanEvent, planEventSchema } from "./planEvent";
 import { isAnswerKind, KINDS_BY_DELIVERABLE } from "./routingPolicy";
-import { TASK_TITLE_MAX } from "./taskTitle";
+import { SHORT_TITLE_MAX, TASK_TITLE_MAX } from "./taskTitle";
 
 /**
  * A plan's parts and what each needs (docs/task-graph.md, "An approved
@@ -126,7 +126,9 @@ export const planPartsSchema = z.array(planPartSchema);
 /**
  * The first mate's reading of words sent with the approval, applied to the
  * declaration in the same write: drop or include a part or step, replace a part's
- * needs or outside event, or change its title, goal, project or kind.
+ * needs or outside event, or change its title, goal, project or kind. A part's
+ * short title comes only from here: the first mate writes each one, so the
+ * card declares none.
  */
 export const planChangeSchema = z.object({
   id: planRefSchema,
@@ -134,6 +136,7 @@ export const planChangeSchema = z.object({
   /** Files a part or step whose `when` the captain's answers did not meet. */
   include: z.literal(true).optional(),
   title: z.string().trim().min(1).max(TASK_TITLE_MAX).optional(),
+  short_title: z.string().trim().min(1).max(SHORT_TITLE_MAX).optional(),
   goal: z.string().trim().min(1).max(PLAN_PART_GOAL_MAX).optional(),
   repo: z.string().trim().min(1).max(200).optional(),
   kind: planPartKindSchema.optional(),

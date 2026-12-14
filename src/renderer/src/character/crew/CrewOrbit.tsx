@@ -52,7 +52,13 @@ import {
 } from "./hover";
 import { markOf, programMarks, stageMarks } from "./marks";
 import { crewMeteors } from "./meteors";
-import { CREW_MODEL_LABEL, crewModelLabelPlacement, crewModelLabelsVisible } from "./modelLabels";
+import {
+  CREW_MODEL_LABEL,
+  type CrewLabel,
+  crewLabelText,
+  crewModelLabelPlacement,
+  crewModelLabelsVisible,
+} from "./modelLabels";
 import type { CrewOrbit as CrewOrbitModel, OrbitFrame } from "./orbit";
 import { CROWDED_PLANES } from "./orbitalPlanes";
 import { crewRush } from "./rush";
@@ -102,7 +108,7 @@ import "./stateWords.css";
 // The model (./orbit.ts) owns every position; this component only paints
 // what it hands back and forwards the Firstmate-side cues it raises to the
 // character's side channel (../emoteSignal.ts), the way fleet moments reach
-// the emotes - never through React state. Model names are a separate DOM
+// the emotes - never through React state. Crew labels are a separate DOM
 // layer following these exact frames.
 //
 // With more than one work computer (./computers.ts) the crew canvases grow
@@ -125,8 +131,8 @@ export type CrewOrbitProps = {
   extent?: number;
   /** The Firstmate, painted between the far and near layers. */
   children?: React.ReactNode;
-  /** Display names only; identity and routing remain on the task board. */
-  names?: Readonly<Record<string, string>>;
+  /** Display words only; identity and routing remain on the task board. */
+  labels?: Readonly<Record<string, CrewLabel>>;
   /** What each crewmate's summary says, by task id. */
   facts?: Readonly<Record<string, CrewFacts>>;
   /** A click on the crewmate being read. */
@@ -149,7 +155,7 @@ export type CrewOrbitProps = {
   } | null;
   /**
    * The project in light (./focusLight.ts, docs/project-focus.md): crewmates
-   * of other projects dim, their names with them. Absent lights everyone.
+   * of other projects dim, their labels with them. Absent lights everyone.
    */
   focus?: FocusLightInput;
 };
@@ -390,7 +396,7 @@ export function CrewOrbit({
   model,
   extent = CREW_FIT.extentPx,
   children,
-  names,
+  labels,
   facts,
   onOpen,
   summaryRoom,
@@ -452,7 +458,7 @@ export function CrewOrbit({
   const clusterRefs = useRef(new Map<string, HTMLDivElement>());
   const singleOrbitRef = useRef(false);
   const [singleOrbit, setSingleOrbit] = useState(false);
-  // The clusters whose crew show their model names, each by the home rule:
+  // The clusters whose crew show their labels, each by the home rule:
   // one orbit shows them, a second hides them (./modelLabels.ts).
   const namedRef = useRef("");
   const [named, setNamed] = useState("");
@@ -614,21 +620,22 @@ export function CrewOrbit({
     read();
     return observeSummaryRoom?.(read);
   }, [observeSummaryRoom]);
-  const nameKey = JSON.stringify(names);
-  // A reroute names another model on the same button. Its fade
+  const labelKey = JSON.stringify(labels);
+  // A reroute or a retitle writes other words on the same button. Its fade
   // (./modelLabels.css) replays there, so the keyboard focus stays on it.
-  const namesShown = useRef(names);
+  const labelsShown = useRef(labels);
   useLayoutEffect(() => {
-    const before = namesShown.current;
-    namesShown.current = names;
-    for (const [id, name] of Object.entries(names ?? {})) {
+    const before = labelsShown.current;
+    labelsShown.current = labels;
+    for (const [id, label] of Object.entries(labels ?? {})) {
       const element = nameRefs.current.get(id);
-      if (!element || before?.[id] === undefined || before[id] === name) continue;
+      const was = before?.[id];
+      if (!element || !was || crewLabelText(was) === crewLabelText(label)) continue;
       element.style.animation = "none";
       void element.offsetWidth;
       element.style.removeProperty("animation");
     }
-  }, [names]);
+  }, [labels]);
   const colorsRef = useRef<CrewColors>({
     accent: [127, 220, 255],
     hot: [255, 162, 87],
@@ -1254,7 +1261,7 @@ export function CrewOrbit({
         if (element.parentElement?.style.transform !== transform)
           element.parentElement?.style.setProperty("transform", transform);
         const glyphTarget = Boolean(
-          computers && (!namedClusters.has(cm.computerId ?? HOME_COMPUTER) || !names?.[cm.id]),
+          computers && (!namedClusters.has(cm.computerId ?? HOME_COMPUTER) || !labels?.[cm.id]),
         );
         const width = `${glyphTarget ? Math.max(24, cm.size) : placement.width}px`;
         if (element.style.width !== width) element.style.width = width;
@@ -1417,7 +1424,7 @@ export function CrewOrbit({
         meteors,
       );
     },
-    `${extent}:${version}:${viewportWidth}:${viewportHeight}:${roomKey}:${nameKey}:${shownColors}:${lit.project ?? ""}`,
+    `${extent}:${version}:${viewportWidth}:${viewportHeight}:${roomKey}:${labelKey}:${shownColors}:${lit.project ?? ""}`,
     { followsCards: true },
   );
   // While the loop is stopped, each change to the crew steps it once, so the
@@ -1557,44 +1564,48 @@ export function CrewOrbit({
         />
         <fieldset
           className="fm-crew-model-names"
-          aria-label={m.crewModelNames()}
+          aria-label={m.crewLabels()}
           hidden={!singleOrbit && !computers}
         >
           {Object.entries(
             computers
-              ? Object.fromEntries(
-                  model.present().map((id) => [id, names?.[id] ?? facts?.[id]?.task.title ?? id]),
-                )
-              : (names ?? {}),
-          ).map(([id, name]) => (
-            <div className="fm-crew-model-anchor" data-crew-model-anchor={id} key={id}>
-              <button
-                ref={(node) => {
-                  if (node) nameRefs.current.set(id, node);
-                  else nameRefs.current.delete(id);
-                }}
-                type="button"
-                className="fm-crew-model-name"
-                data-crew-model-name={id}
-                aria-label={name}
-                aria-expanded={inspecting === id}
-                tabIndex={interactive ? 0 : -1}
-                style={{ pointerEvents: interactive ? "auto" : "none" }}
-                onFocus={() => setFocused(id)}
-                onBlur={() => setFocused(null)}
-                onClick={() => onOpen?.(id)}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape") event.currentTarget.blur();
-                }}
-              >
-                {computers && (!namedClusters.has(computers.groupOf(id)) || !names?.[id]) ? (
-                  <span className="fm-computer-crew-accessible">{name}</span>
-                ) : (
-                  name
-                )}
-              </button>
-            </div>
-          ))}
+              ? Object.fromEntries(model.present().map((id) => [id, labels?.[id]]))
+              : (labels ?? {}),
+          ).map(([id, label]) => {
+            const name = crewLabelText(label) || (facts?.[id]?.task.title ?? id);
+            return (
+              <div className="fm-crew-model-anchor" data-crew-model-anchor={id} key={id}>
+                <button
+                  ref={(node) => {
+                    if (node) nameRefs.current.set(id, node);
+                    else nameRefs.current.delete(id);
+                  }}
+                  type="button"
+                  className="fm-crew-model-name"
+                  data-crew-model-name={id}
+                  aria-label={name}
+                  aria-expanded={inspecting === id}
+                  tabIndex={interactive ? 0 : -1}
+                  style={{ pointerEvents: interactive ? "auto" : "none" }}
+                  onFocus={() => setFocused(id)}
+                  onBlur={() => setFocused(null)}
+                  onClick={() => onOpen?.(id)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape") event.currentTarget.blur();
+                  }}
+                >
+                  {computers && (!namedClusters.has(computers.groupOf(id)) || !label) ? (
+                    <span className="fm-computer-crew-accessible">{name}</span>
+                  ) : (
+                    <>
+                      {label?.title && <span className="fm-crew-label-title">{label.title}</span>}
+                      {label?.model && <span className="fm-crew-label-model">{label.model}</span>}
+                    </>
+                  )}
+                </button>
+              </div>
+            );
+          })}
         </fieldset>
         {markIds.length > 0 && (
           <fieldset className="fm-crew-model-names" aria-label={m.crewProgramsAndParts()}>

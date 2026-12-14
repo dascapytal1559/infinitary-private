@@ -5,6 +5,7 @@ import {
   ambientPausedValue,
   costLimitValue,
   crewModelNamesValue,
+  crewWorkTitlesValue,
   enabledValue,
   fontsValue,
   panelsSwitchValue,
@@ -49,6 +50,7 @@ const readable = {
   "window-wash": { value: washValue },
   "window-size": { value: sizeValue },
   "crew-model-names": { value: crewModelNamesValue },
+  "crew-work-titles": { value: crewWorkTitlesValue },
   // A momentary hush stays inside the window; a pause is saved, so it reads.
   "ambient-music": { value: (c) => ({ ...ambientMusicValue(c), ...ambientPausedValue(c) }) },
   notifications: { value: enabledValue },

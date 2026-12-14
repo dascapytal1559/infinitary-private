@@ -1368,7 +1368,7 @@
 "correctionOfferYourCorrection" = "Chỉnh sửa của bạn";
 "crewAPart" = "Một phần";
 "crewFirstmateLabel" = "Thuyền phó - %1$@";
-"crewModelNames" = "Tên mô hình của thủy thủ đoàn";
+"crewLabels" = "Tiêu đề công việc và tên mô hình của thủy thủ đoàn";
 "crewNextComputers" = "Các máy tính tiếp theo";
 "crewNextProjects" = "Các dự án tiếp theo";
 "crewOrbitLabel" = "Thủy thủ đoàn - %2$@ đang làm, %1$@ đang nghỉ";
@@ -2766,6 +2766,7 @@
 "panelChangeCrewSlots" = "Các mô hình của thủy thủ đoàn";
 "panelChangeCrewSlotsReset" = "Đặt lại các mô hình của thủy thủ đoàn";
 "panelChangeCrewSpeed" = "Tốc độ của thủy thủ đoàn";
+"panelChangeCrewWorkTitles" = "Hiện tiêu đề công việc của thủy thủ đoàn";
 "panelChangeCustomConnectionFile" = "Tệp kết nối";
 "panelChangeDecisionModel" = "Mô hình quyết định";
 "panelChangeDecisionUseOff" = "Tắt một công dụng của mô hình quyết định";
@@ -4264,6 +4265,10 @@
 "settingsAppearanceCrewGroupingDescription" = "Trong hình động thủy thủ đoàn, các thủy thủ của mỗi dự án xoay quanh cùng nhau, bất kể máy tính nào đang chạy họ.";
 "settingsAppearanceCrewModelNames" = "Tên mô hình của thủy thủ đoàn";
 "settingsAppearanceCrewModelNamesDescription" = "Hiển thị tên mô hình khi các thủy thủ chỉ dùng một quỹ đạo.";
+"settingsAppearanceCrewWorkTitles" = "Tiêu đề công việc của thủy thủ đoàn";
+"settingsAppearanceCrewWorkTitlesDescription" = "Hiển thị tiêu đề ngắn cho công việc của mỗi thủy thủ khi các thủy thủ chỉ dùng một quỹ đạo.";
+"settingsAppearanceCrewWorkTitlesHidden" = "Đã ẩn tiêu đề công việc của thủy thủ đoàn";
+"settingsAppearanceCrewWorkTitlesShown" = "Đã hiện tiêu đề công việc của thủy thủ đoàn";
 "settingsAppearanceHeading" = "Giao diện";
 "settingsAppearanceKeepMaximized" = "Giữ thẻ ở trạng thái phóng to";
 "settingsAppearanceKeepMaximizedDescription" = "Sau khi bạn phóng to một thẻ, mọi thẻ đều giữ nguyên trạng thái phóng to cho đến khi bạn thu nhỏ lại một thẻ.";

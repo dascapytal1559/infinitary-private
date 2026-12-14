@@ -11,6 +11,7 @@ import {
   type WorkShape,
   type WorkShapeAsk,
 } from "@shared/routingPolicy";
+import { flatShortTitle } from "@shared/taskTitle";
 import { recordsCopy } from "../computers/copyClose";
 import { withoutFirstmateHint } from "../overflow";
 import { CLASSIFY_TIMEOUT_MS } from "../routing/decisionKindClassifier";
@@ -225,6 +226,8 @@ export function workShape(
     const inFolder = ask?.in_folder || isFolderWork(inherited?.in_place);
     // A stronger-model retry of an unsafe data reader reads the same strangers' words.
     const unsafeDataReader = ask?.unsafe_data_reader || inherited?.unsafe_data_reader;
+    // The home page names the same work the same way on its next attempt.
+    const shortTitle = flatShortTitle(ask?.short_title ?? "") || inherited?.short_title;
     return {
       ...(inherited?.deliverable === "operation" ? { deliverable: "operation" as const } : {}),
       ...((ask?.ongoing ?? inherited?.ongoing) !== undefined
@@ -254,6 +257,7 @@ export function workShape(
       ...(unsafeDataReader ? { unsafe_data_reader: true } : {}),
       ...(inFolder ? { in_place: { folder: true as const } } : {}),
       ...(ask?.skipped_plan_because ? { skipped_plan_because: ask.skipped_plan_because } : {}),
+      ...(shortTitle ? { short_title: shortTitle } : {}),
       escalate_from: escalation.stamp.from,
       escalation: escalation.stamp,
     };
@@ -278,6 +282,7 @@ export function workShape(
     ...(ask?.unsafe_data_reader ? { unsafe_data_reader: true } : {}),
     ...(ask?.in_folder ? { in_place: { folder: true as const } } : {}),
     ...(ask?.skipped_plan_because ? { skipped_plan_because: ask.skipped_plan_because } : {}),
+    ...(ask?.short_title?.trim() ? { short_title: flatShortTitle(ask.short_title) } : {}),
   };
 }
 

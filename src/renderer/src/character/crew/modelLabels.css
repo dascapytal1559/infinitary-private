@@ -1,10 +1,12 @@
-/* Model text follows each painted glyph, never its spin or heat. Counter-scale
-   the text when crowded crew fit to a short window: 11 px remains 11 px.
-   The name stays plain text: no plate behind it, including while pointed at
+/* A label follows each painted glyph, never its spin or heat: the work's
+   short title over its model, or either line alone, growing up from the
+   glyph. Counter-scale the text when crowded crew fit to a short window, so
+   each line keeps its own size.
+   The label stays plain text: no plate behind it, including while pointed at
    or focused, so the graph lines stay visible through the gap.
-   A name fades in by opacity alone over --dur-med each time it shows: hidden
-   names are display: none, which replays the animation, and CrewOrbit
-   replays it when a reroute renames the button. Under reduced motion it
+   A label fades in by opacity alone over --dur-med each time it shows: hidden
+   labels are display: none, which replays the animation, and CrewOrbit
+   replays it when a reroute or a retitle changes its words. Under reduced motion it
    keeps an even --dur-fade, like the state word. Hiding is immediate. */
 .fm-crew-model-names {
   position: absolute;
@@ -45,6 +47,22 @@
   cursor: pointer;
   animation: fm-crew-model-name-in var(--dur-med) var(--ease-out);
 }
+.fm-crew-label-title,
+.fm-crew-label-model {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fm-crew-label-title {
+  color: var(--fg-1);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+}
+.fm-crew-label-title + .fm-crew-label-model {
+  color: var(--fg-3);
+  line-height: 1.3;
+}
 @keyframes fm-crew-model-name-in {
   from {
     opacity: 0;
@@ -60,4 +78,8 @@
 .fm-crew-model-name:focus-visible {
   color: var(--fg-1);
   outline: none;
+}
+.fm-crew-model-name:hover .fm-crew-label-model,
+.fm-crew-model-name:focus-visible .fm-crew-label-model {
+  color: var(--fg-1);
 }

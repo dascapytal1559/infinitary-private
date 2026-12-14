@@ -22,15 +22,19 @@ In orbit (home view, captain-approved 2026-09-14; the app's `src/renderer/src/ch
 Color follows the first mate's own heat ramp: a working crewmate blends ice cyan to ember (`--wire-hot`) with a white-hot filament and a halo in its own heat; an idle one stays a dim ice cyan.
 Color is never the only cue - working is a fast double spin and pulsing nodes ON the ring, idle a slow tumble and bob 6% farther out.
 Reports and steers are packets on the crewmate's line, a finished crewmate folds home into the first mate, a dropped one dims and drifts off, and each of its finished model requests is a token flicker on its own wires - the first mate's filament rule (readme), same curve.
-Model names sit immediately above their own solids: normal-case `--text-xs` (11px), `--fg-2`, 4px gap and 128px maximum width, with an ellipsis rather than smaller type.
-Pointing at a name, or focusing it from the keyboard, points at its crewmate and opens that crewmate's summary, which carries the full display name (below).
+A label sits immediately above its own solid, 4px clear of it, in up to two normal-case lines at a 1.3 line height: the work's short title (two or three words the first mate wrote) at `--text-sm` (12.5px), weight 500, `--fg-1`, then its model at `--text-xs` (11px), `--fg-3`.
+Each line is at most 160px wide, with an ellipsis rather than smaller type.
+A label with one line keeps no gap for the other; a model alone is `--fg-2`.
+The model line is the model's name and version alone: a leading "Claude " is dropped here and nowhere else.
+Where a label crosses the first mate's wires it is drawn over them.
+Pointing at a label, or focusing it from the keyboard, points at its crewmate and opens that crewmate's summary, which carries the whole title and the full model name (below).
 Crowded formation fitting scales positions and glyphs, not label text.
 Known OpenRouter maker prefixes are omitted using the model’s namespace and an exact prefix map, never by splitting arbitrary names at a colon.
 Unknown/custom names retain their wording.
-Settings → Appearance → Crew model names defaults on and persists through restart; it affects only these labels, never the first mate or tier solids.
-Show these names only while exactly one orbit is active and it holds eight crew or fewer; hide all names past that, then restore them if the switch is still on.
-A name fades in by opacity alone over `--dur-med` (`--ease-out`) whenever it shows, a reroute's new name included, and over an even `--dur-fade` under reduced motion; hiding is immediate.
-Automatic hiding never writes the stored choice.
+Settings → Appearance → Crew work titles and Crew model names each show or hide their own line, default on and persist through restart; they affect only these labels, never the first mate or tier solids.
+Show labels only while exactly one orbit is active and it holds eight crew or fewer; hide them all past that, then restore the lines whose switch is still on.
+A label fades in by opacity alone over `--dur-med` (`--ease-out`) whenever it shows, a reroute's new name included, and over an even `--dur-fade` under reduced motion; hiding is immediate.
+Automatic hiding never writes a stored choice.
 The strip and feed still carry activity.
 Reduced motion: every crewmate appears settled on its slot, one still frame.
 

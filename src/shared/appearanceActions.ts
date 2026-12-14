@@ -13,6 +13,7 @@ import {
 import {
   crewGroupingValue,
   crewModelNamesValue,
+  crewWorkTitlesValue,
   leftSideValue,
   rightSideValue,
   sideBySideValue,
@@ -67,6 +68,22 @@ export const appearanceLines = {
     toRequest: (v, current) => [{ ...(current as Appearance), showCrewModelNames: v.visible }],
     readValue: crewModelNamesValue,
     done: (v) => `crew model names ${v.visible ? "shown" : "hidden"}`,
+  },
+  "crew-work-titles": {
+    fields: ["showCrewWorkTitles"],
+    area: "appearance",
+    tier: "asked",
+    change: "inf:settings:appearance:set",
+    current: "inf:settings:appearance:get",
+    value: z.strictObject({ visible: z.boolean() }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "Show or hide each crewmate's short work title on the home page when asked.",
+    toRequest: (v, current) => [{ ...(current as Appearance), showCrewWorkTitles: v.visible }],
+    readValue: crewWorkTitlesValue,
+    done: (v) =>
+      v.visible
+        ? m.settingsAppearanceCrewWorkTitlesShown()
+        : m.settingsAppearanceCrewWorkTitlesHidden(),
   },
   "side-by-side-views": {
     fields: ["sideBySideViews"],

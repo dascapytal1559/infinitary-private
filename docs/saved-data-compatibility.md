@@ -494,6 +494,15 @@ The appearance it hands a view carries `sideBySideViews` only for a view whose h
 A side of the window switched off (`docs/renderer.md`, "Sides") is the `left-side` or `right-side` settings row, written only while it is off, so a profile with nothing chosen needs no migration and an older build ignores the row and shows both sides.
 The appearance it hands a view carries `leftSide` and `rightSide` only for a view whose hello lists the `side-switches` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
 
+## Crew work titles
+
+Showing each crewmate's short work title on the home page (`docs/crew-orbits.md`, "Crew labels") is the `crew-work-titles` settings row, written only while it is off, so a profile with nothing chosen needs no migration and an older build ignores the row and shows its labels as it always did.
+An older build reads the `appearance` row strictly, so the choice never goes there, where it would reset that build's whole look.
+The appearance it hands a view carries `showCrewWorkTitles` only for a view whose hello lists the `crew-work-titles` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
+A computer that controls another keeps the choice in its own `appearance.json`, as it keeps side-by-side views.
+
+A task's short title is the optional `short_title` of the shape its row already saves as JSON (`docs/task-record.md`, "A task's short title"), so work filed before it has none and needs no migration.
+
 ## Sizes below 100%
 
 Size's 80% and 90% (`docs/renderer.md`, "Whole-window size") live in the `smaller-size` settings row, written only while the size is below 100%, while the `appearance` row keeps 100%.

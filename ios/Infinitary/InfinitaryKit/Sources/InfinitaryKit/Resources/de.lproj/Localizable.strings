@@ -1368,7 +1368,7 @@
 "correctionOfferYourCorrection" = "Deine Korrektur";
 "crewAPart" = "Ein Teil";
 "crewFirstmateLabel" = "Erster Offizier – %1$@";
-"crewModelNames" = "Modellnamen der Crew";
+"crewLabels" = "Aufgabentitel und Modellnamen der Crew";
 "crewNextComputers" = "Nächste Computer";
 "crewNextProjects" = "Nächste Projekte";
 "crewOrbitLabel" = "Crew – %2$@ arbeiten, %1$@ frei";
@@ -2766,6 +2766,7 @@
 "panelChangeCrewSlots" = "Modelle der Crew";
 "panelChangeCrewSlotsReset" = "Modelle der Crew zurücksetzen";
 "panelChangeCrewSpeed" = "Tempo der Crew";
+"panelChangeCrewWorkTitles" = "Aufgabentitel der Crew anzeigen";
 "panelChangeCustomConnectionFile" = "Verbindungsdatei";
 "panelChangeDecisionModel" = "Entscheidungsmodell";
 "panelChangeDecisionUseOff" = "Eine Verwendung des Entscheidungsmodells ausschalten";
@@ -4264,6 +4265,10 @@
 "settingsAppearanceCrewGroupingDescription" = "In der Crew-Animation kreist die Crew jedes Projekts gemeinsam, egal auf welchem Computer sie läuft.";
 "settingsAppearanceCrewModelNames" = "Modellnamen der Crew";
 "settingsAppearanceCrewModelNamesDescription" = "Modellnamen zeigen, solange die Crewmitglieder nur eine Umlaufbahn belegen.";
+"settingsAppearanceCrewWorkTitles" = "Aufgabentitel der Crew";
+"settingsAppearanceCrewWorkTitlesDescription" = "Einen kurzen Titel für die Arbeit jedes Crewmitglieds zeigen, solange die Crewmitglieder nur eine Umlaufbahn belegen.";
+"settingsAppearanceCrewWorkTitlesHidden" = "Aufgabentitel der Crew ausgeblendet";
+"settingsAppearanceCrewWorkTitlesShown" = "Aufgabentitel der Crew eingeblendet";
 "settingsAppearanceHeading" = "Erscheinungsbild";
 "settingsAppearanceKeepMaximized" = "Karten maximiert lassen";
 "settingsAppearanceKeepMaximizedDescription" = "Nachdem du eine Karte maximiert hast, bleibt jede Karte maximiert, bis du eine wiederherstellst.";

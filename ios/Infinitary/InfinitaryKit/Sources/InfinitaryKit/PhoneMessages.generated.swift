@@ -1438,7 +1438,7 @@ public enum PhoneMessages {
     public static func `correctionOfferYourCorrection`() -> String { PhoneWords.format("correctionOfferYourCorrection", []) }
     public static func `crewAPart`() -> String { PhoneWords.format("crewAPart", []) }
     public static func `crewFirstmateLabel`(`state`: String) -> String { PhoneWords.format("crewFirstmateLabel", [`state`]) }
-    public static func `crewModelNames`() -> String { PhoneWords.format("crewModelNames", []) }
+    public static func `crewLabels`() -> String { PhoneWords.format("crewLabels", []) }
     public static func `crewNextComputers`() -> String { PhoneWords.format("crewNextComputers", []) }
     public static func `crewNextProjects`() -> String { PhoneWords.format("crewNextProjects", []) }
     public static func `crewOrbitLabel`(`idle`: String, `working`: String) -> String { PhoneWords.format("crewOrbitLabel", [`idle`, `working`]) }
@@ -2883,6 +2883,7 @@ public enum PhoneMessages {
     public static func `panelChangeCrewSlots`() -> String { PhoneWords.format("panelChangeCrewSlots", []) }
     public static func `panelChangeCrewSlotsReset`() -> String { PhoneWords.format("panelChangeCrewSlotsReset", []) }
     public static func `panelChangeCrewSpeed`() -> String { PhoneWords.format("panelChangeCrewSpeed", []) }
+    public static func `panelChangeCrewWorkTitles`() -> String { PhoneWords.format("panelChangeCrewWorkTitles", []) }
     public static func `panelChangeCustomConnectionFile`() -> String { PhoneWords.format("panelChangeCustomConnectionFile", []) }
     public static func `panelChangeDecisionModel`() -> String { PhoneWords.format("panelChangeDecisionModel", []) }
     public static func `panelChangeDecisionUseOff`() -> String { PhoneWords.format("panelChangeDecisionUseOff", []) }
@@ -4458,6 +4459,10 @@ public enum PhoneMessages {
     public static func `settingsAppearanceCrewGroupingDescription`() -> String { PhoneWords.format("settingsAppearanceCrewGroupingDescription", []) }
     public static func `settingsAppearanceCrewModelNames`() -> String { PhoneWords.format("settingsAppearanceCrewModelNames", []) }
     public static func `settingsAppearanceCrewModelNamesDescription`() -> String { PhoneWords.format("settingsAppearanceCrewModelNamesDescription", []) }
+    public static func `settingsAppearanceCrewWorkTitles`() -> String { PhoneWords.format("settingsAppearanceCrewWorkTitles", []) }
+    public static func `settingsAppearanceCrewWorkTitlesDescription`() -> String { PhoneWords.format("settingsAppearanceCrewWorkTitlesDescription", []) }
+    public static func `settingsAppearanceCrewWorkTitlesHidden`() -> String { PhoneWords.format("settingsAppearanceCrewWorkTitlesHidden", []) }
+    public static func `settingsAppearanceCrewWorkTitlesShown`() -> String { PhoneWords.format("settingsAppearanceCrewWorkTitlesShown", []) }
     public static func `settingsAppearanceHeading`() -> String { PhoneWords.format("settingsAppearanceHeading", []) }
     public static func `settingsAppearanceKeepMaximized`() -> String { PhoneWords.format("settingsAppearanceKeepMaximized", []) }
     public static func `settingsAppearanceKeepMaximizedDescription`() -> String { PhoneWords.format("settingsAppearanceKeepMaximizedDescription", []) }
@@ -8909,7 +8914,7 @@ extension PhoneWords {
         "correctionOfferYourCorrection": [],
         "crewAPart": [],
         "crewFirstmateLabel": ["state"],
-        "crewModelNames": [],
+        "crewLabels": [],
         "crewNextComputers": [],
         "crewNextProjects": [],
         "crewOrbitLabel": ["idle", "working"],
@@ -10354,6 +10359,7 @@ extension PhoneWords {
         "panelChangeCrewSlots": [],
         "panelChangeCrewSlotsReset": [],
         "panelChangeCrewSpeed": [],
+        "panelChangeCrewWorkTitles": [],
         "panelChangeCustomConnectionFile": [],
         "panelChangeDecisionModel": [],
         "panelChangeDecisionUseOff": [],
@@ -11929,6 +11935,10 @@ extension PhoneWords {
         "settingsAppearanceCrewGroupingDescription": [],
         "settingsAppearanceCrewModelNames": [],
         "settingsAppearanceCrewModelNamesDescription": [],
+        "settingsAppearanceCrewWorkTitles": [],
+        "settingsAppearanceCrewWorkTitlesDescription": [],
+        "settingsAppearanceCrewWorkTitlesHidden": [],
+        "settingsAppearanceCrewWorkTitlesShown": [],
         "settingsAppearanceHeading": [],
         "settingsAppearanceKeepMaximized": [],
         "settingsAppearanceKeepMaximizedDescription": [],

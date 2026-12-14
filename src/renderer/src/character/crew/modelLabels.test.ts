@@ -31,8 +31,9 @@ describe("single active orbit labels", () => {
 });
 
 describe("crewModelLabelPlacement", () => {
+  // The approved plan for short work titles gives each line at most 160 px.
   it("caps text in screen pixels and narrows it at the scaled canvas edge", () => {
-    expect(crewModelLabelPlacement({ x: 0, y: 0, size: 25 }, 560, 0.75).width).toBe(128);
+    expect(crewModelLabelPlacement({ x: 0, y: 0, size: 25 }, 560, 0.75).width).toBe(160);
     expect(crewModelLabelPlacement({ x: 240, y: 0, size: 25 }, 560, 0.75).width).toBe(44);
     expect(crewModelLabelPlacement({ x: -240, y: 0, size: 25 }, 560, 0.75).width).toBe(44);
   });

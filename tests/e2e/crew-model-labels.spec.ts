@@ -4,21 +4,34 @@ import { expect, test } from "@playwright/test";
 import { CREW_NAMES_UP_TO } from "../../src/renderer/src/character/crew/orbitalPlanes";
 import { modelDisplayName } from "../../src/shared/modelDisplayName";
 import {
+  crewLabelLayout,
   crewModelName,
-  crewModelNameLayout,
   crewModelNames,
   crewPlaneCounts,
   crewSummary,
+  waitForFirstmateIdle,
 } from "./crew";
 import { crewRoster } from "./crewRoster";
 import { type LaunchedApp, launchApp } from "./launch";
 import { CANCEL_PROMPT_MARKER, SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { promptInput } from "./prompt";
 import { expandDock, expectRecordBody, hideRecord, pressRow, recordCard, taskFact } from "./rails";
+import {
+  SHORT_TITLE_CHANGE,
+  SHORT_TITLE_CHANGE_ASK,
+  SHORT_TITLE_START,
+  SHORT_TITLE_START_ASK,
+  shortTitles,
+} from "./scenarios/shortTitles";
+import { settingRow } from "./settings";
 import { setThemeViaSettings } from "./theme";
-import { focusOn } from "./windowKeys";
+import { focusOn, pressKey } from "./windowKeys";
 
 const roster = (count: number) => crewRoster(count);
+
+/** A model's name as the home page says it: the approved plan drops the maker's word there alone. */
+const homeModelName = (model: Parameters<typeof modelDisplayName>[0]) =>
+  modelDisplayName(model).replace(/^Claude /, "");
 
 test("crew model names default on, toggle immediately and survive restart independently of window storage", async () => {
   const fixture = await roster(6);
@@ -30,8 +43,8 @@ test("crew model names default on, toggle immediately and survive restart indepe
   try {
     const { page } = app;
     await expect(crewModelNames(page)).toHaveCount(6);
-    await expect(crewModelName(page, "label-crew-0")).toHaveText(expected[0]);
-    await expect(crewModelName(page, "label-crew-1")).toHaveText(expected[1]);
+    await expect(crewModelName(page, "label-crew-0")).toHaveText(homeModelName(fixture.models[0]));
+    await expect(crewModelName(page, "label-crew-1")).toHaveText(homeModelName(fixture.models[1]));
     const view = await page.evaluate(() => window.infinitary.models.slots());
     const rows = [...view.models, ...view.byName];
     for (const model of fixture.models)
@@ -158,7 +171,6 @@ test("crew model names default on, toggle immediately and survive restart indepe
       `${JSON.stringify(evidence, null, 2)}\n`,
     );
     await app.page.emulateMedia({ reducedMotion: "reduce" });
-    await crewModelNameLayout(app.page);
     await app.page.screenshot({
       animations: "disabled",
       path: test.info().outputPath("crew-model-labels/restored-light.png"),
@@ -219,6 +231,126 @@ test("names switched off stay off while the crew grows past eight and back", asy
     expect(await showNames()).toBe(false);
     await switchNames();
     await expect(crewModelNames(page)).toHaveCount(count);
+  } finally {
+    await app.close();
+  }
+});
+
+/**
+ * The captain's ask, and the plan they approved for it: a two or three word
+ * title of the work over each crewmate's model, with a switch in Settings,
+ * Appearance for each line, on until switched off.
+ */
+test("a crewmate's short work title stands over its model, and each line has a switch that is kept", async () => {
+  const titles = ["Setup guide", "Calendar invite parsing"];
+  // The third was filed before short titles, so it has none.
+  const fixture = await crewRoster(3, { shortTitle: (index) => titles[index] });
+  const model = homeModelName(fixture.models[0]);
+  let app: LaunchedApp = await launchApp({ ...fixture, withMockProvider: true });
+  const drawn = async (index: number) =>
+    (await crewLabelLayout(app.page, `label-crew-${index}`)).lines.map((line) => line.words);
+  const appearance = async () => {
+    await app.page.getByRole("button", { name: "Settings", exact: true }).click();
+    await app.page.getByRole("tab", { name: "Appearance", exact: true }).click();
+  };
+  const titleSwitch = () => settingRow(app.page, "crew-work-titles").getByRole("switch");
+  const modelSwitch = () => settingRow(app.page, "crew-model-names").getByRole("switch");
+  try {
+    await test.step("the title is the upper line, whole, and both stand over the crewmate", async () => {
+      await expect(crewModelNames(app.page)).toHaveCount(3);
+      const { lines, glyph, stage } = await crewLabelLayout(app.page, "label-crew-0");
+      const [title, modelLine] = lines;
+      if (!title || !modelLine) throw new Error("The label lacks a line");
+      expect([title.words, modelLine.words]).toEqual(["Setup guide", model]);
+      expect(title.cut).toBe(false);
+      expect(title.bottom).toBeLessThanOrEqual(modelLine.top + 0.5);
+      expect(modelLine.bottom).toBeLessThan(glyph.top);
+      expect(title.top).toBeGreaterThanOrEqual(stage.top);
+      expect((await crewLabelLayout(app.page, "label-crew-1")).lines[0]).toMatchObject({
+        words: "Calendar invite parsing",
+        cut: false,
+      });
+      expect(await drawn(2)).toEqual([model]);
+      await expect(crewModelName(app.page, "label-crew-0")).toHaveAccessibleName(
+        `Setup guide, ${model}`,
+      );
+    });
+
+    await test.step("the label opens the summary with the whole title and the full model name", async () => {
+      await focusOn(crewModelName(app.page, "label-crew-0"));
+      await expect(taskFact(crewSummary(app.page), "task")).toContainText("Label example 1");
+      await expect(taskFact(crewSummary(app.page), "model")).toHaveText(
+        modelDisplayName(fixture.models[0]),
+      );
+      await app.page.keyboard.press("Escape");
+      await expect(crewSummary(app.page)).toHaveCount(0);
+    });
+
+    await test.step("Space switches titles off and leaves the models", async () => {
+      await appearance();
+      await expect(titleSwitch()).toHaveAttribute("aria-checked", "true");
+      await pressKey(titleSwitch(), "Space");
+      await expect(titleSwitch()).toHaveAttribute("aria-checked", "false");
+      await expect(modelSwitch()).toHaveAttribute("aria-checked", "true");
+      await app.page.keyboard.press("Escape");
+      await expect.poll(() => drawn(0)).toEqual([model]);
+    });
+
+    await test.step("the choice is kept through a restart, and with both off no label shows", async () => {
+      await app.close();
+      app = await launchApp({ ...fixture, withMockProvider: true });
+      await expect(crewModelNames(app.page)).toHaveCount(3);
+      expect(await drawn(0)).toEqual([model]);
+      await appearance();
+      await expect(titleSwitch()).toHaveAttribute("aria-checked", "false");
+      await pressKey(modelSwitch(), "Space");
+      await expect(modelSwitch()).toHaveAttribute("aria-checked", "false");
+      await app.page.keyboard.press("Escape");
+      await expect
+        .poll(async () => (await crewPlaneCounts(app.page)).reduce((sum, count) => sum + count, 0))
+        .toBe(3);
+      await expect(crewModelNames(app.page)).toHaveCount(0);
+    });
+
+    await test.step("titles alone draw only the crewmates that have one", async () => {
+      await appearance();
+      await pressKey(titleSwitch(), "Space");
+      await expect(titleSwitch()).toHaveAttribute("aria-checked", "true");
+      await app.page.keyboard.press("Escape");
+      await expect(crewModelNames(app.page)).toHaveCount(2);
+      expect(await drawn(0)).toEqual(["Setup guide"]);
+    });
+  } finally {
+    await app.close();
+  }
+});
+
+// The approved plan: the first mate writes the short title, and a new one with a new title.
+test("the first mate's short title shows over the crewmate it starts, and changes with the work", async () => {
+  const app = await launchApp({ withMockProvider: true, scenarios: [shortTitles] });
+  const { page } = app;
+  const ask = async (words: string) => {
+    const input = promptInput(page);
+    await expect(input).toBeEnabled();
+    await input.fill(words);
+    await input.press("Enter");
+  };
+  const started = async (title: string) =>
+    (await page.evaluate(() => window.infinitary.tasks.board())).tasks.find(
+      (task) => task.title === title,
+    )?.id;
+  const titleOver = async (id: string) => (await crewLabelLayout(page, id)).lines[0]?.words;
+  try {
+    await ask(SHORT_TITLE_START_ASK);
+    await expect.poll(() => started(SHORT_TITLE_START.title), { timeout: 30_000 }).toBeTruthy();
+    const id = await started(SHORT_TITLE_START.title);
+    if (!id) throw new Error("The started task is missing");
+    await expect(crewModelName(page, id)).toBeVisible({ timeout: 30_000 });
+    await expect.poll(() => titleOver(id)).toBe(SHORT_TITLE_START.shortTitle);
+    await waitForFirstmateIdle(page);
+    await ask(SHORT_TITLE_CHANGE_ASK);
+    await expect.poll(() => titleOver(id), { timeout: 30_000 }).toBe(SHORT_TITLE_CHANGE.shortTitle);
+    expect(await started(SHORT_TITLE_CHANGE.title)).toBe(id);
   } finally {
     await app.close();
   }

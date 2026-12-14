@@ -80,6 +80,20 @@ describe("a look sent to a view that may not know sizes below 100", () => {
   });
 });
 
+// A view reads the look strictly, so one whose hello does not list
+// `crew-work-titles` is never sent the switch, on either way it hears the look.
+it("leaves the crew work titles switch out of the look for a view that does not list it", () => {
+  const older = { protocolVersion: "16.0.0", system: "macos", changes: ["side-by-side-views"] };
+  const newer = { ...older, changes: ["side-by-side-views", "crew-work-titles"] };
+  const known = { theme: "dark", showCrewModelNames: true, sideBySideViews: false };
+  const look = { ...known, showCrewWorkTitles: false };
+  expect(lookFor("inf:settings:appearance:get", look, unreadLook(older))).toEqual(known);
+  expect(
+    lookFor("inf:shell:preferences", { appearance: look, layout: {} }, unreadLook(older)),
+  ).toEqual({ appearance: known, layout: {} });
+  expect(lookFor("inf:settings:appearance:get", look, unreadLook(newer))).toEqual(look);
+});
+
 it("answers and pushes an android phone as ios to a connected view that does not list android-system", async () => {
   const pixel: DeviceView = {
     id: "pixel",

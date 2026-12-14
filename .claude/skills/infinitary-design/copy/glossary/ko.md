@@ -240,6 +240,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Waiting on you (board lane) | 선장님을 기다림 | |
 | web search (Settings > Intelligence list) | 웹 검색 | Exa Free keeps its own name. |
 | where the project lives | 프로젝트가 있는 곳 | "the project's host" is 프로젝트 호스트 |
+| work title (over a crewmate) | 작업 제목 | The short title over a crewmate on the home page, two or three words. |
 | working copy | 작업 사본 | |
 | workspace (the personal workspace) | 작업 공간 | The personal workspace is 개인 작업 공간 |
 | worktree | (not used) | 작업 사본 instead |

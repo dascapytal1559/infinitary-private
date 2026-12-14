@@ -229,6 +229,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | web search (Settings > Intelligence list) | búsqueda web | Exa Free keeps its own name. |
 | where the project lives | donde se aloja el proyecto | |
 | window wash | velo de la ventana | The theme color laid over the blurred background. |
+| work title (over a crewmate) | título de trabajo | The short title over a crewmate on the home page, two or three words. |
 | working copy | copia de trabajo | |
 | workspace (the personal one) | espacio de trabajo | The project that builds in place. |
 | worktree (never said) | copia de trabajo | |

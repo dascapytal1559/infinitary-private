@@ -23,6 +23,7 @@
   "panelChangeCrewSlots": "크루의 모델",
   "panelChangeCrewSlotsReset": "크루 모델 초기화",
   "panelChangeCrewSpeed": "크루의 속도",
+  "panelChangeCrewWorkTitles": "선원의 작업 제목 표시",
   "panelChangeCustomConnectionFile": "연결 파일",
   "panelChangeDecisionModel": "판단 모델",
   "panelChangeDecisionUseOff": "판단 모델의 용도 하나 끄기",
