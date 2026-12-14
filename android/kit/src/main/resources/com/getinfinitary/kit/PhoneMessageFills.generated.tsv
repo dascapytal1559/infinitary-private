@@ -4482,21 +4482,18 @@ settingsAppearanceSizeDescriptionKeys	larger,smaller
 settingsAppearanceTheme		
 settingsAppearanceThemeBothPicks	name	
 settingsAppearanceThemeDark		
-settingsAppearanceThemeDarkGroup		
 settingsAppearanceThemeDarkPick		
 settingsAppearanceThemeDescription		
 settingsAppearanceThemeFollowDescription		
 settingsAppearanceThemeIsDarkPick	name	
 settingsAppearanceThemeIsLightPick	name	
 settingsAppearanceThemeLight		
-settingsAppearanceThemeLightGroup		
 settingsAppearanceThemeLightPick		
 settingsAppearanceThemeNow		
 settingsAppearanceThemeOwnDescribe		
 settingsAppearanceThemeOwnDraft		
 settingsAppearanceThemeOwnRemove		
 settingsAppearanceThemeOwnRemoveNamed	name	
-settingsAppearanceThemeSlots		
 settingsAppearanceThemeYours		
 settingsAppearanceThemeYoursNote		
 settingsAppearanceWash		

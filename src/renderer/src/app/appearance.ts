@@ -52,6 +52,8 @@ export type AppearanceSlice = {
   setColorTheme: (id: string) => void;
   /** The light and dark picks while the window follows the computer, or null when it does not. */
   themeFollow: ThemeFollow | null;
+  /** The picks kept while not following, which turning it on brings back. */
+  themePicks: ThemeFollow | null;
   /** Turns following on or off; `mode` is the computer's own, when known (docs/themes.md). */
   setThemeFollow: (on: boolean, mode: Theme | null) => void;
   /** Puts a theme in one pick while following. */
@@ -158,6 +160,7 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
     theme: appearance.theme,
     colorTheme: appearance.colorTheme ?? null,
     themeFollow: appearance.themeFollow ?? null,
+    themePicks: appearance.themePicks ?? null,
     ownColorThemes: appearance.ownColorThemes ?? NO_OWN_THEMES,
     defaultCardSize: appearance.defaultCardSize ?? "usual",
     keepCardsMaximized: appearance.keepCardsMaximized ?? false,
@@ -194,6 +197,7 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
       key === "ambientOwnStyles" ||
       key === "ownColorThemes" ||
       key === "themeFollow" ||
+      key === "themePicks" ||
       key === "usageWrapped"
         ? JSON.stringify(s[key]) !== JSON.stringify(value)
         : s[key as keyof typeof look] !== value,
@@ -261,6 +265,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         theme: s.theme,
         ...(s.colorTheme ? { colorTheme: s.colorTheme } : {}),
         ...(s.themeFollow ? { themeFollow: s.themeFollow } : {}),
+        ...(s.themePicks ? { themePicks: s.themePicks } : {}),
         ownColorThemes: s.ownColorThemes,
         defaultCardSize: s.defaultCardSize,
         keepCardsMaximized: s.keepCardsMaximized,
@@ -297,13 +302,19 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     ownColorThemes: s.ownColorThemes,
     ...(s.colorTheme ? { colorTheme: s.colorTheme } : {}),
     ...(s.themeFollow ? { themeFollow: s.themeFollow } : {}),
+    ...(s.themePicks ? { themePicks: s.themePicks } : {}),
   });
 
   /** Shows and saves the worn theme and the picks together, so neither is ever saved without the other. */
   function saveThemes(choice: AppearanceChoice, look: Appearance): void {
-    const { theme, colorTheme, themeFollow } = look;
-    set({ theme, colorTheme: colorTheme ?? null, themeFollow: themeFollow ?? null });
-    saveAppearance(choice, { theme, colorTheme, themeFollow });
+    const { theme, colorTheme, themeFollow, themePicks } = look;
+    set({
+      theme,
+      colorTheme: colorTheme ?? null,
+      themeFollow: themeFollow ?? null,
+      themePicks: themePicks ?? null,
+    });
+    saveAppearance(choice, { theme, colorTheme, themeFollow, themePicks });
   }
 
   return {
@@ -312,6 +323,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     theme: DEFAULT_APPEARANCE.theme,
     colorTheme: null,
     themeFollow: null,
+    themePicks: null,
     ownColorThemes: NO_OWN_THEMES,
     defaultCardSize: "usual",
     keepCardsMaximized: false,
@@ -388,7 +400,8 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
       const ownColorThemes = s.ownColorThemes.filter((theme) => theme.id !== id);
       const colorTheme = s.colorTheme === id ? null : s.colorTheme;
       const themeFollow = s.themeFollow && withoutPicks(s.themeFollow, (pick) => pick === id);
-      set({ ownColorThemes, colorTheme, themeFollow });
+      const themePicks = s.themePicks && withoutPicks(s.themePicks, (pick) => pick === id);
+      set({ ownColorThemes, colorTheme, themeFollow, themePicks });
       // The Theme row holds Remove, so a refusal is told there.
       saveAppearance(
         "theme",
@@ -396,6 +409,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
           ownColorThemes,
           colorTheme: colorTheme ?? undefined,
           themeFollow: themeFollow ?? undefined,
+          themePicks: themePicks ?? undefined,
         },
         { kind: "theme", id },
       );

@@ -7,7 +7,7 @@ source:
   "#general":
     "29a5c99d0d2bd918"
   "#appearance":
-    "cc6c502af305d60c"
+    "5874f4752b326aea"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -123,8 +123,9 @@ Quand **Vos panneaux** est désactivé, la liste apparaît sous l’interrupteur
   40 % est la valeur par défaut, qui garde le texte lisible sur un bureau clair.
 - **Clair/Sombre du système**, un interrupteur sous **Thème**, est désactivé par défaut.
   Activé, Infinitary porte un thème clair quand l’ordinateur est en mode clair et un thème sombre quand il est en mode sombre, et change avec lui.
-  Vous choisissez alors **Thème clair** et **Thème sombre** séparément : tout thème convient à l’un ou à l’autre, et les deux peuvent être le même. **Actuel** marque celui qui est porté.
-  Le désactiver garde le thème en place.
+  Les thèmes apparaissent alors en deux groupes, **Thème clair** et **Thème sombre** : un appui sur une vignette choisit le thème de ce groupe, et les vôtres, sous **Les vôtres**, vont dans le groupe qui leur convient.
+  **Actuel** marque le groupe porté. Votre second peut aussi mettre n’importe quel thème dans l’un ou l’autre, et le même dans les deux.
+  Le désactiver garde le thème en place et retient les deux choix pour la prochaine fois.
 - **Thème** est **Sombre**, **Clair** ou l’un de treize thèmes sous le nom que leur a donné leur auteur, comme **Dracula**, **Catppuccin Mocha** ou **Rosé Pine Dawn**.
   Votre choix recolore aussitôt la fenêtre, ses cartes et ses panneaux, et les touches fléchées passent d’un choix à l’autre.
   Pour avoir votre propre thème, décrivez-le à votre second, par exemple « un vieux terminal vert » : il l’enregistre sous **Les vôtres** et l’applique aussitôt, et Infinitary garde chaque couleur facile à lire.

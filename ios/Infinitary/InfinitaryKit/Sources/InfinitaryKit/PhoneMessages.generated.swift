@@ -4488,21 +4488,18 @@ public enum PhoneMessages {
     public static func `settingsAppearanceTheme`() -> String { PhoneWords.format("settingsAppearanceTheme", []) }
     public static func `settingsAppearanceThemeBothPicks`(`name`: String) -> String { PhoneWords.format("settingsAppearanceThemeBothPicks", [`name`]) }
     public static func `settingsAppearanceThemeDark`() -> String { PhoneWords.format("settingsAppearanceThemeDark", []) }
-    public static func `settingsAppearanceThemeDarkGroup`() -> String { PhoneWords.format("settingsAppearanceThemeDarkGroup", []) }
     public static func `settingsAppearanceThemeDarkPick`() -> String { PhoneWords.format("settingsAppearanceThemeDarkPick", []) }
     public static func `settingsAppearanceThemeDescription`() -> String { PhoneWords.format("settingsAppearanceThemeDescription", []) }
     public static func `settingsAppearanceThemeFollowDescription`() -> String { PhoneWords.format("settingsAppearanceThemeFollowDescription", []) }
     public static func `settingsAppearanceThemeIsDarkPick`(`name`: String) -> String { PhoneWords.format("settingsAppearanceThemeIsDarkPick", [`name`]) }
     public static func `settingsAppearanceThemeIsLightPick`(`name`: String) -> String { PhoneWords.format("settingsAppearanceThemeIsLightPick", [`name`]) }
     public static func `settingsAppearanceThemeLight`() -> String { PhoneWords.format("settingsAppearanceThemeLight", []) }
-    public static func `settingsAppearanceThemeLightGroup`() -> String { PhoneWords.format("settingsAppearanceThemeLightGroup", []) }
     public static func `settingsAppearanceThemeLightPick`() -> String { PhoneWords.format("settingsAppearanceThemeLightPick", []) }
     public static func `settingsAppearanceThemeNow`() -> String { PhoneWords.format("settingsAppearanceThemeNow", []) }
     public static func `settingsAppearanceThemeOwnDescribe`() -> String { PhoneWords.format("settingsAppearanceThemeOwnDescribe", []) }
     public static func `settingsAppearanceThemeOwnDraft`() -> String { PhoneWords.format("settingsAppearanceThemeOwnDraft", []) }
     public static func `settingsAppearanceThemeOwnRemove`() -> String { PhoneWords.format("settingsAppearanceThemeOwnRemove", []) }
     public static func `settingsAppearanceThemeOwnRemoveNamed`(`name`: String) -> String { PhoneWords.format("settingsAppearanceThemeOwnRemoveNamed", [`name`]) }
-    public static func `settingsAppearanceThemeSlots`() -> String { PhoneWords.format("settingsAppearanceThemeSlots", []) }
     public static func `settingsAppearanceThemeYours`() -> String { PhoneWords.format("settingsAppearanceThemeYours", []) }
     public static func `settingsAppearanceThemeYoursNote`() -> String { PhoneWords.format("settingsAppearanceThemeYoursNote", []) }
     public static func `settingsAppearanceWash`() -> String { PhoneWords.format("settingsAppearanceWash", []) }
@@ -12007,21 +12004,18 @@ extension PhoneWords {
         "settingsAppearanceTheme": [],
         "settingsAppearanceThemeBothPicks": ["name"],
         "settingsAppearanceThemeDark": [],
-        "settingsAppearanceThemeDarkGroup": [],
         "settingsAppearanceThemeDarkPick": [],
         "settingsAppearanceThemeDescription": [],
         "settingsAppearanceThemeFollowDescription": [],
         "settingsAppearanceThemeIsDarkPick": ["name"],
         "settingsAppearanceThemeIsLightPick": ["name"],
         "settingsAppearanceThemeLight": [],
-        "settingsAppearanceThemeLightGroup": [],
         "settingsAppearanceThemeLightPick": [],
         "settingsAppearanceThemeNow": [],
         "settingsAppearanceThemeOwnDescribe": [],
         "settingsAppearanceThemeOwnDraft": [],
         "settingsAppearanceThemeOwnRemove": [],
         "settingsAppearanceThemeOwnRemoveNamed": ["name"],
-        "settingsAppearanceThemeSlots": [],
         "settingsAppearanceThemeYours": [],
         "settingsAppearanceThemeYoursNote": [],
         "settingsAppearanceWash": [],

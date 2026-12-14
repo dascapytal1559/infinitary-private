@@ -93,6 +93,8 @@ const themeFollowFileSchema = z.strictObject({
   version: z.literal(1),
   ...themeFollowSchema.shape,
 });
+/** The picks kept for the next time following is on, as the home's own `theme-picks` row. */
+const THEME_PICKS_FILE = "theme-picks.json";
 /**
  * Says the look was written or read by a version with the 40% default wash,
  * so its 0% is a later choice that stays. A look an older version saved has
@@ -467,6 +469,7 @@ export class JoinedHome {
       rmSync(join(this.dir, WASH_MOVED_FILE), { force: true });
       rmSync(join(this.dir, COLOR_THEME_FILE), { force: true });
       rmSync(join(this.dir, THEME_FOLLOW_FILE), { force: true });
+      rmSync(join(this.dir, THEME_PICKS_FILE), { force: true });
       rmSync(join(this.dir, SMALLER_SIZE_FILE), { force: true });
       rmSync(join(this.dir, PANEL_PROJECTS_FILE), { force: true });
     }
@@ -590,13 +593,15 @@ export class JoinedHome {
       const saved = this.washMoved(read);
       const colorTheme = this.colorTheme(saved.theme);
       const ownColorThemes = this.ownThemes();
-      const themeFollow = this.themeFollow();
+      const themeFollow = this.picksIn(THEME_FOLLOW_FILE);
+      const themePicks = themeFollow === null ? this.picksIn(THEME_PICKS_FILE) : null;
       const size = joinSize(saved.size, this.smallerSize());
       const appearance = {
         ...saved,
         ...(size === undefined ? {} : { size }),
         ...(colorTheme === null ? {} : { colorTheme }),
         ...(themeFollow === null ? {} : { themeFollow }),
+        ...(themePicks === null ? {} : { themePicks }),
         ...(ownColorThemes.length === 0 ? {} : { ownColorThemes }),
       };
       return keyboard === undefined ? { appearance, layout } : { appearance, layout, keyboard };
@@ -606,7 +611,14 @@ export class JoinedHome {
   }
 
   setLook(look: OwnLook): void {
-    const { colorTheme, themeFollow, ownColorThemes, size: chosenSize, ...rest } = look.appearance;
+    const {
+      colorTheme,
+      themeFollow,
+      themePicks,
+      ownColorThemes,
+      size: chosenSize,
+      ...rest
+    } = look.appearance;
     const size = splitSize(chosenSize);
     const appearance = { ...rest, ...(size.look === undefined ? {} : { size: size.look }) };
     if (size.below === undefined) rmSync(join(this.dir, SMALLER_SIZE_FILE), { force: true });
@@ -634,6 +646,8 @@ export class JoinedHome {
     else this.write(COLOR_THEME_FILE, { version: 1, theme: colorTheme, base: appearance.theme });
     if (themeFollow === undefined) rmSync(join(this.dir, THEME_FOLLOW_FILE), { force: true });
     else this.write(THEME_FOLLOW_FILE, { version: 1, ...themeFollow });
+    const picks = themeFollow ?? themePicks;
+    if (picks !== undefined) this.write(THEME_PICKS_FILE, { version: 1, ...picks });
     // A look without them keeps the saved ones, as the home's own store does.
     if (ownColorThemes === undefined) return;
     if (ownColorThemes.length === 0) rmSync(join(this.dir, OWN_THEMES_FILE), { force: true });
@@ -728,9 +742,9 @@ export class JoinedHome {
     }
   }
 
-  /** The saved light and dark picks; none when the look does not follow, or the file cannot be read. */
-  private themeFollow(): ThemeFollow | null {
-    const path = join(this.dir, THEME_FOLLOW_FILE);
+  /** The light and dark picks a file holds; none when it is missing or cannot be read. */
+  private picksIn(file: string): ThemeFollow | null {
+    const path = join(this.dir, file);
     if (!existsSync(path)) return null;
     try {
       const { version: _version, ...picks } = themeFollowFileSchema.parse(

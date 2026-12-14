@@ -1,5 +1,6 @@
 import { DEFAULT_DICTATION } from "@shared/dictation";
-import { appearanceSchema } from "@shared/preferences";
+import { type Appearance, appearanceSchema } from "@shared/preferences";
+import { startFollowing, stopFollowing } from "@shared/themeFollow";
 import { describe, expect, it } from "vitest";
 import { openInMemoryDatabase } from "./db";
 import { SettingsStore } from "./settingsStore";
@@ -668,6 +669,22 @@ describe("SettingsStore preferences", () => {
     settings.setAppearance({ theme: "dark", colorTheme: "dracula" });
     expect(new SettingsStore(db).getAppearance().themeFollow).toBeUndefined();
     expect(db.prepare("SELECT 1 FROM settings WHERE key = ?").get("theme-follow")).toBeUndefined();
+    // Saved without naming the picks, as an older view saves: they stay kept.
+    expect(new SettingsStore(db).getAppearance().themePicks).toEqual(themeFollow);
+  });
+
+  // The captain's reply on the theme section's plan: "when we toggle system light dark off And
+  // toggle it back on, it should be the same two choices we had before".
+  it("restores both picks when following is turned off and on again", () => {
+    const db = openInMemoryDatabase();
+    const saved = () => new SettingsStore(db).getAppearance();
+    const save = (look: Appearance) => new SettingsStore(db).setAppearance(look);
+    const themeFollow = { light: "one-light", dark: "dracula" };
+    save({ theme: "dark", colorTheme: "dracula", themeFollow });
+    save(stopFollowing(saved()));
+    // Another theme chosen while off, so the worn one cannot stand in for either pick.
+    save({ ...saved(), colorTheme: "night-owl" });
+    expect(startFollowing(saved()).themeFollow).toEqual(themeFollow);
   });
 
   // The approved plan for color themes (INF-6888, part 2): the person's own themes are a row

@@ -56,6 +56,8 @@ export const COLOR_THEME = contractChange("color-theme");
 export const OWN_COLOR_THEMES = contractChange("own-color-themes");
 /** The light and dark picks while the window follows the computer, in the look (`theme-follow.md`). */
 export const THEME_FOLLOW = contractChange("theme-follow");
+/** The picks a look keeps while it does not follow (`theme-picks.md`). */
+export const THEME_PICKS = contractChange("theme-picks");
 export const AMBIENT_OWN_STYLES = contractChange("ambient-own-styles");
 /** Own styles past the 12 an older view reads (`ambient-own-styles-uncapped.md`). */
 export const AMBIENT_OWN_STYLES_UNCAPPED = contractChange("ambient-own-styles-uncapped");

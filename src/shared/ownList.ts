@@ -170,12 +170,15 @@ export function withoutGonePicks(look: Appearance, list: OwnList, held?: OwnList
     isOwnStyleId(pick) &&
     !has(list[half], pick) &&
     (held === undefined || has(held[half], pick));
-  const { colorTheme, themeFollow, ...rest } = look;
+  const { colorTheme, themeFollow, themePicks, ...rest } = look;
   return {
     ...rest,
     ...(themeFollow === undefined
       ? {}
       : { themeFollow: withoutPicks(themeFollow, (pick) => gone(pick, "themes")) }),
+    ...(themePicks === undefined
+      ? {}
+      : { themePicks: withoutPicks(themePicks, (pick) => gone(pick, "themes")) }),
     ...(colorTheme === undefined || gone(colorTheme, "themes") ? {} : { colorTheme }),
     ...(gone(look.ambientStyle, "styles") ? { ambientStyle: DEFAULT_AMBIENT_STYLE } : {}),
   };

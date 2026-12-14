@@ -585,6 +585,7 @@ export class SettingsStore {
     const own = ambientOwnRowSchema.safeParse(this.get("ambient-own-styles"));
     const color = colorThemeRowSchema.safeParse(this.get("color-theme"));
     const follow = themeFollowSchema.safeParse(this.get("theme-follow"));
+    const picks = themeFollowSchema.safeParse(this.get("theme-picks"));
     const ownThemes = ownColorThemesRowSchema.safeParse(this.get("own-color-themes"));
     const size = joinSize(appearance.size, this.get("smaller-size"));
     return foldAmbientPause({
@@ -621,7 +622,11 @@ export class SettingsStore {
       ...(color.success && color.data.base === appearance.theme
         ? { colorTheme: color.data.theme }
         : {}),
-      ...(follow.success ? { themeFollow: follow.data } : {}),
+      ...(follow.success
+        ? { themeFollow: follow.data }
+        : picks.success
+          ? { themePicks: picks.data }
+          : {}),
     });
   }
 
@@ -652,7 +657,8 @@ export class SettingsStore {
    * its base, and a look without one removes the row, as the language does:
    * picking Dark or Light is a look with no color theme. The light and dark
    * picks go to `theme-follow`, and a look without them removes it: the window
-   * no longer follows the computer. The
+   * no longer follows the computer. They are kept in `theme-picks` too, which
+   * only newer picks replace. The
    * Wrapped view's options go to `usage-wrapped` and the day it last opened
    * to `usage-wrapped-opened`, and a look without them, such as an older
    * view's, keeps the saved ones. A size below 100 goes to `smaller-size`
@@ -673,6 +679,7 @@ export class SettingsStore {
       fonts: _savedFonts,
       colorTheme: _savedColorTheme,
       themeFollow: _savedThemeFollow,
+      themePicks: _savedThemePicks,
       ...was
     } = this.getAppearance();
     const {
@@ -688,6 +695,7 @@ export class SettingsStore {
       ambientOwnStyles: _ownStyles,
       colorTheme,
       themeFollow,
+      themePicks,
       ownColorThemes: _ownThemes,
       crewGrouping,
       cardView,
@@ -740,6 +748,10 @@ export class SettingsStore {
     else this.set("color-theme", { theme: colorTheme, base: look.theme });
     if (themeFollow === undefined) this.remove("theme-follow");
     else this.set("theme-follow", themeFollow);
+    // Kept beside the live picks too, so a writer that turns following off
+    // without naming them, such as an older view, loses neither.
+    const picks = themeFollow ?? themePicks;
+    if (picks !== undefined) this.set("theme-picks", picks);
     if (language === undefined) this.remove("language");
     else this.set("language", { language });
     if (fonts === undefined || Object.keys(fonts).length === 0) this.remove("fonts");

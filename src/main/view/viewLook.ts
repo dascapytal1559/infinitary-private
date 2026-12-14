@@ -24,6 +24,7 @@ import {
   type PersonalPanels,
   type ShellPreferences,
 } from "@shared/preferences";
+import type { ThemeFollow } from "@shared/themeFollow";
 import type { PreferenceSource } from "../windowSize";
 
 /** The look with the list's two halves in place of its own, less each pick `withoutGonePicks` drops. */
@@ -176,23 +177,21 @@ export class ViewLook implements PreferenceSource {
 
   /** The list this computer's own joined, with what it plays and wears following each rename. */
   joinedList(list: OwnList, renamed: OwnListJoined["renamed"]): void {
-    const { ambientStyle, colorTheme, themeFollow, ...rest } = this.get().appearance;
+    const { ambientStyle, colorTheme, themeFollow, themePicks, ...rest } = this.get().appearance;
     const style = renamedPick(ambientStyle, renamed.styles);
     const theme = renamedPick(colorTheme, renamed.themes);
+    const renamedPicks = ({ light, dark }: ThemeFollow) => ({
+      light: renamed.themes[light] ?? light,
+      dark: renamed.themes[dark] ?? dark,
+    });
     // The join drops nothing this computer sent, and a pick from another first mate's list stays the person's.
     this.takeList(
       {
         ...rest,
         ...(style === undefined ? {} : { ambientStyle: style }),
         ...(theme === undefined ? {} : { colorTheme: theme }),
-        ...(themeFollow === undefined
-          ? {}
-          : {
-              themeFollow: {
-                light: renamed.themes[themeFollow.light] ?? themeFollow.light,
-                dark: renamed.themes[themeFollow.dark] ?? themeFollow.dark,
-              },
-            }),
+        ...(themeFollow === undefined ? {} : { themeFollow: renamedPicks(themeFollow) }),
+        ...(themePicks === undefined ? {} : { themePicks: renamedPicks(themePicks) }),
       },
       list,
       NO_OWN_LIST,
@@ -211,6 +210,7 @@ export class ViewLook implements PreferenceSource {
     const same =
       next.colorTheme === now.colorTheme &&
       JSON.stringify(next.themeFollow) === JSON.stringify(now.themeFollow) &&
+      JSON.stringify(next.themePicks) === JSON.stringify(now.themePicks) &&
       next.ambientStyle === now.ambientStyle &&
       sameList(this.ownList(), list);
     if (!same && !this.save({ ...this.own(), appearance: next })) return;

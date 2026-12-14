@@ -7,7 +7,7 @@ source:
   "#general":
     "29a5c99d0d2bd918"
   "#appearance":
-    "cc6c502af305d60c"
+    "5874f4752b326aea"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -121,8 +121,9 @@ Trên máy tính nơi thuyền phó của bạn sống, chúng nằm dưới **T
   Mặc định là 40%, giúp chữ vẫn dễ đọc trên một màn hình nền sáng.
 - **Sáng/Tối theo hệ thống**, một công tắc trong **Chủ đề**, mặc định tắt.
   Khi bật, Infinitary dùng giao diện sáng lúc máy tính ở chế độ sáng và giao diện tối lúc ở chế độ tối, và đổi theo máy.
-  Khi đó bạn chọn riêng **Giao diện sáng** và **Giao diện tối**: giao diện nào cũng dùng được cho cả hai, và hai mục có thể giống nhau. **Hiện tại** đánh dấu cái đang dùng.
-  Tắt đi thì giữ nguyên giao diện đang dùng.
+  Khi đó các giao diện hiện thành hai nhóm, **Giao diện sáng** và **Giao diện tối**: nhấn một lần vào một ô là chọn giao diện cho nhóm đó, và giao diện của bạn dưới **Của bạn** thuộc về nhóm phù hợp.
+  **Hiện tại** đánh dấu nhóm đang dùng. Thuyền phó cũng có thể đặt giao diện bất kỳ vào một trong hai, hoặc cùng một giao diện vào cả hai.
+  Tắt đi thì giữ nguyên giao diện đang dùng và nhớ cả hai lựa chọn cho lần sau.
 - **Chủ đề** là **Tối**, **Sáng**, hoặc một trong mười ba chủ đề mang tên người tạo, chẳng hạn **Dracula**, **Catppuccin Mocha** hoặc **Rosé Pine Dawn**.
   Một lựa chọn sẽ đổi màu cửa sổ, các thẻ và các bảng ngay lập tức, và các phím mũi tên di chuyển giữa các lựa chọn.
   Để tạo một chủ đề của riêng bạn, hãy mô tả nó cho thuyền phó, chẳng hạn “một màn hình dòng lệnh màu xanh lá kiểu cũ”: thuyền phó lưu chủ đề dưới **Của bạn** và áp dụng nó ngay, và Infinitary giữ mọi màu luôn dễ đọc.

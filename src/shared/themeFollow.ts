@@ -31,17 +31,22 @@ export function wornByMode(look: Appearance, mode: Theme): Appearance {
   return look.themeFollow ? wearingChoice(look, look.themeFollow[mode], mode) : look;
 }
 
-/** Following turned on: the theme worn goes in its base's pick, and the other pick is plain. */
+/**
+ * Following turned on: the picks kept from before come back. With none kept,
+ * the theme worn goes in its base's pick, and the other pick is plain.
+ */
 export function startFollowing(look: Appearance): Appearance {
   if (look.themeFollow) return look;
+  const { themePicks, ...rest } = look;
+  if (themePicks) return { ...rest, themeFollow: themePicks };
   const worn = shownTheme(look.colorTheme, look.theme, look.ownColorThemes) ?? look.theme;
   return { ...look, themeFollow: { light: "light", dark: "dark", [look.theme]: worn } };
 }
 
-/** Following turned off: what is worn stays. */
+/** Following turned off: what is worn stays, and the picks are kept for the next time it is on. */
 export function stopFollowing(look: Appearance): Appearance {
-  const { themeFollow: _was, ...rest } = look;
-  return rest;
+  const { themeFollow, ...rest } = look;
+  return themeFollow ? { ...rest, themePicks: themeFollow } : rest;
 }
 
 /** The picks with each one `gone` names back to its own plain Light or Dark. */

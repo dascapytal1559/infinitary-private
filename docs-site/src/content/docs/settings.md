@@ -104,8 +104,9 @@ On the computer where your first mate lives, they are under **Signed-in sites** 
   40% is the default, which keeps words readable over a bright desktop.
 - **System Light/Dark**, a switch under **Theme**, is off by default.
   With it on, Infinitary wears a light theme while the computer is in Light and a dark theme while it is in Dark, and changes as the computer does.
-  You then choose **Light theme** and **Dark theme** separately: any theme fits either, and both may take the same one. **Now** marks the one being worn.
-  Turning it off keeps the theme you have on.
+  The themes then show in two groups, **Light theme** and **Dark theme**: one press on a tile chooses that group's theme, and your own themes under **Yours** go to the group they suit.
+  **Now** marks the group being worn. Your first mate can also put any theme in either, the same one in both too.
+  Turning it off keeps the theme you have on and remembers both choices for the next time.
 - **Theme** is **Dark**, **Light**, or one of thirteen themes under their makers' names, such as **Dracula**, **Catppuccin Mocha** or **Rosé Pine Dawn**.
   A pick recolors the window, its cards and its panels at once, and the arrow keys move between the choices.
   To make a theme of your own, describe it to your first mate, such as "an old green terminal": it saves the theme under **Yours** and puts it on at once, and Infinitary keeps every color easy to read.

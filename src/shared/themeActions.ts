@@ -50,7 +50,7 @@ const themeName = (id: string | undefined, own: string | undefined) =>
 /** Settings → Appearance's Theme row as the first mate's line (primitives/app-actions.md). */
 export const themeLines = {
   theme: {
-    fields: ["theme", "colorTheme", "themeFollow"],
+    fields: ["theme", "colorTheme", "themeFollow", "themePicks"],
     area: "appearance",
     tier: "asked",
     change: "inf:settings:appearance:set",

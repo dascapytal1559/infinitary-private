@@ -9,17 +9,21 @@ The first mate's `theme` line takes the same choices (`src/shared/themeActions.t
 Settings → Appearance → Theme holds the System Light/Dark switch, above the tiles.
 Off, the window wears the one theme chosen under Theme.
 On, it wears a light theme pick while the computer is in Light and a dark theme pick while it is in Dark.
-Either pick takes any theme, built-in or own, and both may take the same one.
-Under the switch, the two picks sit over one set of tiles that sets the chosen pick: its base's themes first, then the other base's, then Yours.
-Now marks the pick being worn, and a sun and a moon mark the picked tiles.
-The picks are one radio group and the tiles another, so the arrow keys move each.
+Under the switch, a Light theme group and then a Dark theme group, in that order whatever the computer's mode, then Yours.
+A press on a tile sets the pick of the tile's own base, so an own theme under Yours sets the pick its base names.
+Each pick's tiles, Yours included, are one radio group, so the arrow keys move within a pick.
+Each group's heading carries a sun or a moon, and Now marks the pick being worn.
+The worn pick's tile is filled with the accent, the other pick's is outlined in it, and both carry their sun or moon.
+The first mate can still put a theme of either base in either pick, the same one in both included; such a pick is worn and marked until a press replaces it.
 
-Turning it on puts the theme worn in its base's pick, and the other pick is plain Dark or Light.
-Turning it off keeps what is worn.
+Turning it off keeps what is worn and keeps both picks.
+Turning it on brings both picks back and wears the one for the computer's mode.
+With none kept, as on the first turn-on, the theme worn goes in its base's pick, and the other pick is plain Dark or Light.
 A removed own theme, or a name this build lacks, wears the pick's plain Light or Dark.
 New installs start on Dark with it off.
 
 The picks are the look's optional `themeFollow`, kept in the `theme-follow` settings row; its presence means on.
+While it is off, the look carries them as `themePicks` instead, from the `theme-picks` settings row, which every save of the live picks writes too.
 The theme worn stays in `theme` and `colorTheme`, so frames, panel pictures, the crew ring and `nativeTheme` need nothing new (`src/shared/themeFollow.ts`).
 The window's main process reads the computer's mode and, when the mode or the look changes, saves the matching pick as the theme worn, without an Activity line (`src/main/followSystemMode.ts`, `src/main/systemMode.ts`).
 A computer that controls another follows its own mode.

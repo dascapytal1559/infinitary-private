@@ -508,6 +508,11 @@ The theme worn stays in the `appearance` and `color-theme` rows, so an older bui
 The appearance handed to a view carries `themeFollow` only for a view whose hello lists the `theme-follow` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
 A computer that controls another keeps its picks in its own `theme-follow.json`.
 
+The picks kept while following is off are the `theme-picks` row, written with every save of the live picks and never removed, beside `theme-follow` so that an older build reads that row's presence as before.
+An older build ignores `theme-picks`: turning following off there leaves the picks this build last saved, so turning it on here brings those back, and turning it on there starts from the theme worn, as that build always did.
+The appearance handed to a view carries `themePicks` only for a view whose hello lists the `theme-picks` change, and a look saved without it keeps the saved row.
+A computer that controls another keeps them in its own `theme-picks.json`.
+
 ## Crew work titles
 
 Showing each crewmate's short work title on the home page (`docs/crew-orbits.md`, "Crew labels") is the `crew-work-titles` settings row, written only while it is off, so a profile with nothing chosen needs no migration and an older build ignores the row and shows its labels as it always did.

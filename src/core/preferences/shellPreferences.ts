@@ -214,7 +214,8 @@ export class ShellPreferencesService {
     if (
       kept.ambientStyle !== look.ambientStyle ||
       kept.colorTheme !== look.colorTheme ||
-      JSON.stringify(kept.themeFollow) !== JSON.stringify(look.themeFollow)
+      JSON.stringify(kept.themeFollow) !== JSON.stringify(look.themeFollow) ||
+      JSON.stringify(kept.themePicks) !== JSON.stringify(look.themePicks)
     )
       this.settings.setAppearance(kept);
     this.push();

@@ -7,7 +7,7 @@ source:
   "#general":
     "29a5c99d0d2bd918"
   "#appearance":
-    "cc6c502af305d60c"
+    "5874f4752b326aea"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -123,8 +123,9 @@ Con **Tus paneles** desactivado, la lista aparece debajo del interruptor en **Aj
   40 % es el valor predeterminado, que mantiene el texto legible sobre un escritorio claro.
 - **Claro/Oscuro del sistema**, un interruptor dentro de **Tema**, está desactivado de forma predeterminada.
   Al activarlo, Infinitary usa un tema claro cuando el equipo está en modo claro y uno oscuro cuando está en modo oscuro, y cambia cuando lo hace el equipo.
-  Entonces eliges **Tema claro** y **Tema oscuro** por separado: cualquier tema sirve para ambos, y pueden ser el mismo. **Ahora** señala el que está en uso.
-  Al desactivarlo se conserva el tema puesto.
+  Los temas aparecen entonces en dos grupos, **Tema claro** y **Tema oscuro**: una pulsación en una muestra elige el tema de ese grupo, y los tuyos, en **Tuyos**, van al grupo que les corresponde.
+  **Ahora** señala el grupo en uso. Tu primer oficial también puede poner cualquier tema en cualquiera de los dos, incluso el mismo en ambos.
+  Al desactivarlo se conserva el tema puesto y se recuerdan las dos elecciones para la próxima vez.
 - **Tema** es **Oscuro**, **Claro** o uno de trece temas con el nombre que les dio su autor, como **Dracula**, **Catppuccin Mocha** o **Rosé Pine Dawn**.
   Tu elección cambia al instante los colores de la ventana, sus tarjetas y sus paneles, y las flechas del teclado pasan de una opción a otra.
   Para tener un tema propio, descríbeselo a tu primer oficial, por ejemplo «una terminal verde antigua»: lo guarda en **Tuyos** y lo aplica al instante, e Infinitary mantiene cada color fácil de leer.

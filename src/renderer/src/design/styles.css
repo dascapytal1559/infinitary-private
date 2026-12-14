@@ -134,8 +134,7 @@ html[data-window-material="translucent"] body {
 }
 /* A pill's or theme tile's radio is unseen, so the pill or tile draws the ring for it. */
 [data-grouped-pill]:has(> input:focus-visible),
-[data-theme-tile]:has(> input:focus-visible),
-[data-theme-slot]:has(> input:focus-visible) {
+[data-theme-tile]:has(> input:focus-visible) {
   box-shadow: var(--focus-ring);
 }
 

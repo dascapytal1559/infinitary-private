@@ -158,6 +158,12 @@ export const appearanceSchema = z.strictObject({
    */
   themeFollow: themeFollowSchema.optional(),
   /**
+   * The picks kept while following is off, for turning it on again; a look
+   * without them keeps the saved ones (docs/themes.md, "Following the
+   * computer"). The core keeps them in a row of their own.
+   */
+  themePicks: themeFollowSchema.optional(),
+  /**
    * The person's own color themes, made by the first mate from their words
    * (src/shared/ownColorThemes.ts); missing means none. `colorTheme` may name
    * one by its id. The core keeps them in a row of their own, so an older

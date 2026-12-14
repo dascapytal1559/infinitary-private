@@ -347,7 +347,11 @@ describe("action permissions and channel parity", () => {
       light: "rose-pine-dawn",
       dark: "dracula",
     });
-    expect(ask({ follow: false }, on)).toEqual(saved);
+    // Both picks are kept while it is off, for the next time it is turned on.
+    expect(ask({ follow: false }, on)).toEqual({
+      ...saved,
+      themePicks: { light: "one-light", dark: "dracula" },
+    });
     expect(() => ask({ light: "one-light" }, saved)).toThrow("give follow true");
     expect(() => ask({ dark: "own-removed" }, on)).toThrow("No theme own-removed");
 

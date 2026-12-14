@@ -114968,37 +114968,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Dark`;
   }
-  function settingsAppearanceThemeDarkGroup() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `السمات الداكنة`;
-      case "de":
-        return `Dunkle Designs`;
-      case "es":
-        return `Temas oscuros`;
-      case "fr":
-        return `Thèmes sombres`;
-      case "ja":
-        return `ダークのテーマ一覧`;
-      case "ko":
-        return `다크 테마 목록`;
-      case "pt-BR":
-        return `Temas escuros`;
-      case "ru":
-        return `Тёмные темы`;
-      case "vi":
-        return `Giao diện tối`;
-      case "zh-Hans":
-        return `深色主题列表`;
-      case "zh-Hant":
-        return `深色主題清單`;
-      case "en-XA":
-        return `[Ðáŕķ ţĥéɱéš ~~~~]`;
-      case "ar-XB":
-        return `‮Dark themes‬`;
-    }
-    return `Dark themes`;
-  }
   function settingsAppearanceThemeDarkPick() {
     switch (currentLanguage()) {
       case "ar":
@@ -115064,33 +115033,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsAppearanceThemeFollowDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `اختر سمة فاتحة وسمة داكنة، أو السمة نفسها للوضعين.`;
+        return `اختر سمة فاتحة وسمة داكنة.`;
       case "de":
-        return `Wähle ein helles und ein dunkles Design, oder für beide dasselbe.`;
+        return `Wähle ein helles und ein dunkles Design.`;
       case "es":
-        return `Elige un tema claro y un tema oscuro, o el mismo para ambos.`;
+        return `Elige un tema claro y un tema oscuro.`;
       case "fr":
-        return `Choisissez un thème clair et un thème sombre, ou le même pour les deux.`;
+        return `Choisissez un thème clair et un thème sombre.`;
       case "ja":
-        return `ライトのテーマとダークのテーマを選びます。両方同じでもかまいません。`;
+        return `ライトのテーマとダークのテーマを選びます。`;
       case "ko":
-        return `라이트 테마와 다크 테마를 고르세요. 둘 다 같아도 됩니다.`;
+        return `라이트 테마와 다크 테마를 고르세요.`;
       case "pt-BR":
-        return `Escolha um tema claro e um escuro, ou o mesmo para os dois.`;
+        return `Escolha um tema claro e um escuro.`;
       case "ru":
-        return `Выберите светлую и тёмную темы или одну и ту же для обоих режимов.`;
+        return `Выберите светлую и тёмную темы.`;
       case "vi":
-        return `Chọn một giao diện sáng và một giao diện tối, hoặc cùng một giao diện cho cả hai.`;
+        return `Chọn một giao diện sáng và một giao diện tối.`;
       case "zh-Hans":
-        return `选择一个浅色主题和一个深色主题，两者也可以相同。`;
+        return `选择一个浅色主题和一个深色主题。`;
       case "zh-Hant":
-        return `選擇一個淺色主題和一個深色主題，兩者也可以相同。`;
+        return `選擇一個淺色主題和一個深色主題。`;
       case "en-XA":
-        return `[Çĥööšé á ļîĝĥţ ţĥéɱé áñð á ðáŕķ ţĥéɱé, öŕ ţĥé šáɱé öñé ƒöŕ ƀöţĥ. ~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Çĥööšé á ļîĝĥţ ţĥéɱé áñð á ðáŕķ ţĥéɱé. ~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Choose a light theme and a dark theme, or the same one for both.‬`;
+        return `‮Choose a light theme and a dark theme.‬`;
     }
-    return `Choose a light theme and a dark theme, or the same one for both.`;
+    return `Choose a light theme and a dark theme.`;
   }
   function settingsAppearanceThemeIsDarkPick(input2) {
     const name = input2.name;
@@ -115186,37 +115155,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Light‬`;
     }
     return `Light`;
-  }
-  function settingsAppearanceThemeLightGroup() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `السمات الفاتحة`;
-      case "de":
-        return `Helle Designs`;
-      case "es":
-        return `Temas claros`;
-      case "fr":
-        return `Thèmes clairs`;
-      case "ja":
-        return `ライトのテーマ一覧`;
-      case "ko":
-        return `라이트 테마 목록`;
-      case "pt-BR":
-        return `Temas claros`;
-      case "ru":
-        return `Светлые темы`;
-      case "vi":
-        return `Giao diện sáng`;
-      case "zh-Hans":
-        return `浅色主题列表`;
-      case "zh-Hant":
-        return `淺色主題清單`;
-      case "en-XA":
-        return `[Ļîĝĥţ ţĥéɱéš ~~~~]`;
-      case "ar-XB":
-        return `‮Light themes‬`;
-    }
-    return `Light themes`;
   }
   function settingsAppearanceThemeLightPick() {
     switch (currentLanguage()) {
@@ -115404,37 +115342,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Remove ‬${name}`;
     }
     return `Remove ${name}`;
-  }
-  function settingsAppearanceThemeSlots() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `أي اختيار تضبطه المربعات`;
-      case "de":
-        return `Welche Auswahl die Kacheln setzen`;
-      case "es":
-        return `Qué elección cambian las muestras`;
-      case "fr":
-        return `Quel choix les vignettes règlent`;
-      case "ja":
-        return `タイルで設定する方`;
-      case "ko":
-        return `타일로 설정할 항목`;
-      case "pt-BR":
-        return `Qual escolha os blocos definem`;
-      case "ru":
-        return `Какой выбор задают плитки`;
-      case "vi":
-        return `Lựa chọn mà các ô sẽ đặt`;
-      case "zh-Hans":
-        return `下方色块设置的选项`;
-      case "zh-Hant":
-        return `下方色塊設定的選項`;
-      case "en-XA":
-        return `[Ŵĥîçĥ þîçķ ţĥé ţîļéš šéţ ~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Which pick the tiles set‬`;
-    }
-    return `Which pick the tiles set`;
   }
   function settingsAppearanceThemeYours() {
     switch (currentLanguage()) {
@@ -218093,21 +218000,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceTheme,
     settingsAppearanceThemeBothPicks,
     settingsAppearanceThemeDark,
-    settingsAppearanceThemeDarkGroup,
     settingsAppearanceThemeDarkPick,
     settingsAppearanceThemeDescription,
     settingsAppearanceThemeFollowDescription,
     settingsAppearanceThemeIsDarkPick,
     settingsAppearanceThemeIsLightPick,
     settingsAppearanceThemeLight,
-    settingsAppearanceThemeLightGroup,
     settingsAppearanceThemeLightPick,
     settingsAppearanceThemeNow,
     settingsAppearanceThemeOwnDescribe,
     settingsAppearanceThemeOwnDraft,
     settingsAppearanceThemeOwnRemove,
     settingsAppearanceThemeOwnRemoveNamed,
-    settingsAppearanceThemeSlots,
     settingsAppearanceThemeYours,
     settingsAppearanceThemeYoursNote,
     settingsAppearanceWash,
@@ -224286,21 +224190,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceTheme": [],
     "settingsAppearanceThemeBothPicks": ["name"],
     "settingsAppearanceThemeDark": [],
-    "settingsAppearanceThemeDarkGroup": [],
     "settingsAppearanceThemeDarkPick": [],
     "settingsAppearanceThemeDescription": [],
     "settingsAppearanceThemeFollowDescription": [],
     "settingsAppearanceThemeIsDarkPick": ["name"],
     "settingsAppearanceThemeIsLightPick": ["name"],
     "settingsAppearanceThemeLight": [],
-    "settingsAppearanceThemeLightGroup": [],
     "settingsAppearanceThemeLightPick": [],
     "settingsAppearanceThemeNow": [],
     "settingsAppearanceThemeOwnDescribe": [],
     "settingsAppearanceThemeOwnDraft": [],
     "settingsAppearanceThemeOwnRemove": [],
     "settingsAppearanceThemeOwnRemoveNamed": ["name"],
-    "settingsAppearanceThemeSlots": [],
     "settingsAppearanceThemeYours": [],
     "settingsAppearanceThemeYoursNote": [],
     "settingsAppearanceWash": [],

@@ -7,7 +7,7 @@ source:
   "#general":
     "29a5c99d0d2bd918"
   "#appearance":
-    "cc6c502af305d60c"
+    "5874f4752b326aea"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -123,8 +123,9 @@ Wenn **Deine Panels** ausgeschaltet ist, steht die Liste unter dem Schalter in *
   40 % ist die Standardeinstellung, damit Text auch über einem hellen Schreibtisch lesbar bleibt.
 - **System: Hell/Dunkel**, ein Schalter unter **Design**, ist standardmäßig aus.
   Ist es an, trägt Infinitary ein helles Design, solange der Computer im hellen Modus ist, und ein dunkles im dunklen Modus, und wechselt mit dem Computer.
-  Dann wählst du **Helles Design** und **Dunkles Design** getrennt: Jedes Design passt in beide, und beide dürfen dasselbe sein. **Jetzt** markiert das aktive.
-  Schaltest du es aus, bleibt das aktive Design.
+  Die Designs erscheinen dann in zwei Gruppen, **Helles Design** und **Dunkles Design**: Ein Druck auf eine Kachel wählt das Design dieser Gruppe, und deine eigenen Designs unter **Deine** gehören zur passenden Gruppe.
+  **Jetzt** markiert die aktive Gruppe. Dein Erster Offizier kann auch jedes Design in beide setzen, auch dasselbe in beide.
+  Schaltest du es aus, bleibt das aktive Design, und beide Auswahlen werden für das nächste Mal gemerkt.
 - **Design** ist **Dunkel**, **Hell** oder eines von dreizehn Designs unter den Namen ihrer Macher, etwa **Dracula**, **Catppuccin Mocha** oder **Rosé Pine Dawn**.
   Deine Wahl färbt das Fenster, seine Karten und seine Panels sofort um, und die Pfeiltasten wechseln zwischen den Möglichkeiten.
   Für ein eigenes Design beschreibst du es deinem ersten Offizier, etwa „ein altes grünes Terminal“: Er speichert es unter **Deine** und wendet es sofort an, und Infinitary hält jede Farbe gut lesbar.

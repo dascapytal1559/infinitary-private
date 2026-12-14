@@ -128,6 +128,7 @@ it("keeps a window's light and dark picks beside its look", () => {
 
   joined.setLook({ appearance: { ...DEFAULT_APPEARANCE, theme: "dark" }, layout: DEFAULT_LAYOUT });
   expect(joined.look()?.appearance).not.toHaveProperty("themeFollow");
+  expect(joined.look()?.appearance.themePicks).toEqual(themeFollow);
 });
 
 // INF-12223: a window that controls another computer keeps each panel's

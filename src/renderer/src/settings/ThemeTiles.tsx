@@ -8,7 +8,7 @@ import {
 } from "@shared/colorThemes";
 import * as m from "@shared/i18n/messages.generated";
 import type { Theme } from "@shared/preferences";
-import { type CSSProperties, useEffect, useState } from "react";
+import { type CSSProperties, useId } from "react";
 import { mainMessageRefusal } from "../app/composer";
 import { useShellStore } from "../app/store";
 import { Button } from "../design";
@@ -41,7 +41,18 @@ const GROUP_LABEL: CSSProperties = {
   color: "var(--fg-3)",
 };
 
-function tileStyle(checked: boolean): CSSProperties {
+/** A pick's group heading: its mark, its name and Now. */
+const PICK_HEADING: CSSProperties = {
+  ...GROUP_LABEL,
+  display: "flex",
+  flexWrap: "wrap",
+  alignItems: "center",
+  gap: "var(--space-1)",
+  color: "var(--fg-2)",
+};
+
+/** Filled is what the window wears; outlined is the pick waiting for the other mode. */
+function tileStyle(state: "worn" | "picked" | null): CSSProperties {
   return {
     position: "relative",
     display: "flex",
@@ -49,8 +60,8 @@ function tileStyle(checked: boolean): CSSProperties {
     gap: "var(--space-2)",
     padding: "var(--space-2)",
     borderRadius: "var(--radius-m)",
-    border: `1px solid ${checked ? "var(--accent)" : "var(--line-1)"}`,
-    background: checked ? "var(--accent-dim)" : "transparent",
+    border: `1px solid ${state ? "var(--accent)" : "var(--line-1)"}`,
+    background: state === "worn" ? "var(--accent-dim)" : "transparent",
     cursor: "pointer",
     minWidth: 0,
   };
@@ -142,92 +153,8 @@ function describeOwnTheme(): void {
   shell.beginDraft(m.settingsAppearanceThemeOwnDraft());
 }
 
-/** The light and dark picks, one of which the tiles below set: a radio group of its own. */
-function PickSlots({
-  tiles,
-  editing,
-  worn,
-  onEdit,
-}: {
-  tiles: Record<Theme, Tile>;
-  editing: Theme;
-  /** The pick the window wears, the one for the computer's mode; null until heard. */
-  worn: Theme | null;
-  onEdit: (slot: Theme) => void;
-}) {
-  return (
-    <div
-      role="radiogroup"
-      aria-label={m.settingsAppearanceThemeSlots()}
-      style={{
-        display: "grid",
-        gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-        gap: "var(--space-2)",
-        marginTop: "var(--space-3)",
-      }}
-    >
-      {(["light", "dark"] as const).map((slot) => {
-        const checked = slot === editing;
-        return (
-          <label
-            key={slot}
-            data-theme-slot={slot}
-            style={{ ...tileStyle(checked), flexDirection: "row", alignItems: "center" }}
-          >
-            <input
-              type="radio"
-              name="appearance-theme-slot"
-              value={slot}
-              checked={checked}
-              onChange={() => onEdit(slot)}
-              style={UNSEEN}
-            />
-            <span style={{ width: 76, flexShrink: 0 }}>
-              <Swatch tokens={tiles[slot].tokens} />
-            </span>
-            <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
-              <span
-                style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  alignItems: "center",
-                  gap: "var(--space-1)",
-                  fontFamily: "var(--font-ui)",
-                  fontSize: "var(--text-xs)",
-                  color: "var(--fg-3)",
-                }}
-              >
-                <PickMark slot={slot} />
-                {slot === "light"
-                  ? m.settingsAppearanceThemeLightPick()
-                  : m.settingsAppearanceThemeDarkPick()}{" "}
-                {worn === slot && (
-                  <span
-                    data-theme-now=""
-                    style={{
-                      fontFamily: "var(--font-mono)",
-                      fontSize: 11,
-                      lineHeight: 1.2,
-                      padding: "1px 6px",
-                      borderRadius: "var(--radius-pill)",
-                      color: "var(--accent)",
-                      border: "1px solid var(--accent)",
-                    }}
-                  >
-                    {m.settingsAppearanceThemeNow()}
-                  </span>
-                )}
-              </span>{" "}
-              <span style={{ ...NAME, fontSize: "var(--text-sm)", color: "var(--fg-1)" }}>
-                {tiles[slot].label}
-              </span>
-            </span>
-          </label>
-        );
-      })}
-    </div>
-  );
-}
+const pickName = (slot: Theme) =>
+  slot === "light" ? m.settingsAppearanceThemeLightPick() : m.settingsAppearanceThemeDarkPick();
 
 /**
  * The Theme row's choices as one group of tiles: Dark, Light, each built-in
@@ -238,8 +165,9 @@ function PickSlots({
  * ask to the first mate.
  *
  * While the window follows the computer (docs/themes.md, "Following the
- * computer"), the tiles set one of two picks, chosen above them: the pick's
- * own base first, then the other, then Yours, each picked tile marked.
+ * computer"), there are two picks: a Light theme group, a Dark theme group,
+ * then Yours. A tile sets the pick of its own base, so each pick's tiles,
+ * wherever they sit, share a radio name of their own.
  */
 export function ThemeTiles({ mode }: { mode: Theme | null }) {
   const theme = useShellStore((s) => s.theme);
@@ -250,12 +178,7 @@ export function ThemeTiles({ mode }: { mode: Theme | null }) {
   const setColorTheme = useShellStore((s) => s.setColorTheme);
   const setThemePick = useShellStore((s) => s.setThemePick);
   const removeOwn = useShellStore((s) => s.removeOwnColorTheme);
-  // The pick being set, when the person chose one; else the one worn.
-  const [chosenSlot, setChosenSlot] = useState<Theme | null>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a switch of mode moves the tiles to the pick now worn.
-  useEffect(() => setChosenSlot(null), [mode]);
-  const editing = chosenSlot ?? mode ?? theme;
-
+  const idPrefix = useId();
   const ownTiles: Tile[] = own.flatMap((saved) => {
     const worked = themeOf(saved.id, own);
     return worked
@@ -281,19 +204,26 @@ export function ThemeTiles({ mode }: { mode: Theme | null }) {
   /** A pick as it is drawn: a name this build lacks shows the pick's plain base. */
   const picked = (slot: Theme): Tile =>
     [...builtIns, ...ownTiles].find((tile) => tile.value === follow?.[slot]) ?? plain(slot);
-  const value = follow ? picked(editing).value : (shownTheme(colorTheme, theme, own) ?? theme);
+  const value = shownTheme(colorTheme, theme, own) ?? theme;
   const ownChosen = own.find((saved) => saved.id === value);
+  /** The pick the window wears: the computer's mode's, or the worn base until it is heard. */
+  const wornSlot = mode ?? theme;
 
-  const choose = (next: string) => {
-    if (follow) setThemePick(editing, next, mode);
-    else if (next === "dark" || next === "light") setTheme(next);
-    else setColorTheme(next);
-  };
+  const tileId = (tile: Tile) => `${idPrefix}-${tile.value}`;
   const tile = (tile: Tile) => {
-    const checked = tile.value === value;
     const marks = follow
       ? (["light", "dark"] as const).filter((slot) => picked(slot).value === tile.value)
       : [];
+    const checked = follow ? picked(tile.base).value === tile.value : tile.value === value;
+    const state = follow
+      ? marks.includes(wornSlot)
+        ? "worn"
+        : marks.length > 0
+          ? "picked"
+          : null
+      : checked
+        ? "worn"
+        : null;
     const named = { name: tile.label };
     const markedName =
       marks.length === 2
@@ -304,15 +234,18 @@ export function ThemeTiles({ mode }: { mode: Theme | null }) {
             ? m.settingsAppearanceThemeIsDarkPick(named)
             : undefined;
     return (
-      <label key={tile.value} data-theme-tile={tile.value} style={tileStyle(checked)}>
+      <label key={tile.value} data-theme-tile={tile.value} style={tileStyle(state)}>
         <input
+          id={tileId(tile)}
           type="radio"
-          name="appearance-theme"
+          name={follow ? `appearance-theme-${tile.base}` : "appearance-theme"}
           value={tile.value}
           checked={checked}
           aria-label={markedName}
           onChange={() => {
-            if (!checked) choose(tile.value);
+            if (follow) setThemePick(tile.base, tile.value, mode);
+            else if (tile.value === "dark" || tile.value === "light") setTheme(tile.value);
+            else setColorTheme(tile.value);
           }}
           style={UNSEEN}
         />
@@ -329,7 +262,7 @@ export function ThemeTiles({ mode }: { mode: Theme | null }) {
             style={{
               ...NAME,
               fontSize: "var(--text-xs)",
-              color: checked ? "var(--fg-1)" : "var(--fg-2)",
+              color: state ? "var(--fg-1)" : "var(--fg-2)",
               minWidth: 0,
             }}
           >
@@ -346,33 +279,46 @@ export function ThemeTiles({ mode }: { mode: Theme | null }) {
       </label>
     );
   };
-  const group = (base: Theme) => [
-    <span key={`group-${base}`} data-theme-group={base} style={GROUP_LABEL}>
-      {base === "light"
-        ? m.settingsAppearanceThemeLightGroup()
-        : m.settingsAppearanceThemeDarkGroup()}
-    </span>,
-    ...builtIns.filter((one) => one.base === base).map(tile),
-  ];
+  const group = (slot: Theme) => {
+    // Its own themes sit under Yours, so the group owns them from there.
+    const theirs = ownTiles.filter((one) => one.base === slot).map(tileId);
+    return (
+      <div
+        key={slot}
+        role="radiogroup"
+        aria-label={pickName(slot)}
+        aria-owns={theirs.length > 0 ? theirs.join(" ") : undefined}
+        style={{ display: "contents" }}
+      >
+        <span data-theme-group={slot} style={PICK_HEADING}>
+          <PickMark slot={slot} />
+          {pickName(slot)}{" "}
+          {mode === slot && (
+            <span
+              data-theme-now=""
+              style={{
+                fontFamily: "var(--font-mono)",
+                fontSize: 11,
+                lineHeight: 1.2,
+                padding: "1px 6px",
+                borderRadius: "var(--radius-pill)",
+                color: "var(--accent)",
+                border: "1px solid var(--accent)",
+              }}
+            >
+              {m.settingsAppearanceThemeNow()}
+            </span>
+          )}
+        </span>
+        {builtIns.filter((one) => one.base === slot).map(tile)}
+      </div>
+    );
+  };
   return (
     <>
-      {follow && (
-        <PickSlots
-          tiles={{ light: picked("light"), dark: picked("dark") }}
-          editing={editing}
-          worn={mode}
-          onEdit={setChosenSlot}
-        />
-      )}
       <div
-        role="radiogroup"
-        aria-label={
-          !follow
-            ? m.settingsAppearanceTheme()
-            : editing === "light"
-              ? m.settingsAppearanceThemeLightPick()
-              : m.settingsAppearanceThemeDarkPick()
-        }
+        // Following, each pick's group inside is the radio group.
+        {...(follow ? {} : { role: "radiogroup", "aria-label": m.settingsAppearanceTheme() })}
         style={{
           display: "grid",
           gridTemplateColumns: "repeat(auto-fill, minmax(124px, 1fr))",
@@ -380,9 +326,7 @@ export function ThemeTiles({ mode }: { mode: Theme | null }) {
           marginTop: "var(--space-3)",
         }}
       >
-        {follow
-          ? [...group(editing), ...group(editing === "light" ? "dark" : "light")]
-          : builtIns.map(tile)}
+        {follow ? (["light", "dark"] as const).map(group) : builtIns.map(tile)}
         {ownTiles.length > 0 && (
           <span data-theme-yours="" style={GROUP_LABEL}>
             {m.settingsAppearanceThemeYours()}

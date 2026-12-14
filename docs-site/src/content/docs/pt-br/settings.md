@@ -7,7 +7,7 @@ source:
   "#general":
     "29a5c99d0d2bd918"
   "#appearance":
-    "cc6c502af305d60c"
+    "5874f4752b326aea"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -123,8 +123,9 @@ Com **Seus painéis** desativado, a lista aparece abaixo do interruptor em **Aju
   40% é o padrão, o que mantém o texto legível sobre uma área de trabalho clara.
 - **Claro/Escuro do sistema**, uma chave dentro de **Tema**, vem desativado.
   Ativado, o Infinitary usa um tema claro enquanto o computador está no modo claro e um escuro no modo escuro, e muda junto com ele.
-  Você então escolhe **Tema claro** e **Tema escuro** separadamente: qualquer tema serve em qualquer um, e os dois podem ser o mesmo. **Agora** marca o que está em uso.
-  Desativar mantém o tema em uso.
+  Os temas então aparecem em dois grupos, **Tema claro** e **Tema escuro**: um clique em um bloco escolhe o tema daquele grupo, e os seus, em **Seus**, entram no grupo que combina com eles.
+  **Agora** marca o grupo em uso. Seu imediato também pode colocar qualquer tema em qualquer um deles, inclusive o mesmo nos dois.
+  Desativar mantém o tema em uso e lembra as duas escolhas para a próxima vez.
 - **Tema** é **Escuro**, **Claro** ou um de treze temas com o nome que o autor deu, como **Dracula**, **Catppuccin Mocha** ou **Rosé Pine Dawn**.
   A escolha muda na hora as cores da janela, dos cartões e dos painéis, e as setas do teclado passam de uma opção para outra.
   Para ter um tema seu, descreva-o ao seu imediato, como "um terminal verde antigo": ele salva o tema em **Seus** e o aplica na hora, e o Infinitary mantém todas as cores fáceis de ler.
