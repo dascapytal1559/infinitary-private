@@ -5029,10 +5029,10 @@
     <string name="settingsAppearanceCrewGroupedByProject">Crew animation grouped by project</string>
     <string name="settingsAppearanceCrewGrouping">Group crew animation by project</string>
     <string name="settingsAppearanceCrewGroupingDescription">In the crew animation, each project\'s crew orbit together, whichever computer runs them.</string>
-    <string name="settingsAppearanceCrewLabels">Crewmate labels</string>
-    <string name="settingsAppearanceCrewLabelsDescription">Shown while eight crewmates or fewer share one orbit.</string>
-    <string name="settingsAppearanceCrewLabelsModelName">Model name</string>
-    <string name="settingsAppearanceCrewLabelsWorkTitle">Work title</string>
+    <string name="settingsAppearanceCrewModelNames">Crew model names</string>
+    <string name="settingsAppearanceCrewModelNamesDescription">Show model names while crewmates use only one orbit.</string>
+    <string name="settingsAppearanceCrewWorkTitles">Crew work titles</string>
+    <string name="settingsAppearanceCrewWorkTitlesDescription">Show a short title for each crewmate\'s work while crewmates use only one orbit.</string>
     <string name="settingsAppearanceCrewWorkTitlesHidden">Crew work titles hidden</string>
     <string name="settingsAppearanceCrewWorkTitlesShown">Crew work titles shown</string>
     <string name="settingsAppearanceFollowDescription">Wear your light theme while the system is in Light and your dark theme while it is in Dark.</string>
@@ -6350,8 +6350,6 @@
     <string name="settingsPlacePath">Settings › %1$s › %2$s</string>
     <string name="settingsPlaceSection">Settings › %1$s</string>
     <string name="settingsPlaceWordsCostLimit">spending, budget, money, cost, dollars</string>
-    <string name="settingsPlaceWordsCrewModelNames">crew model names</string>
-    <string name="settingsPlaceWordsCrewWorkTitles">crew work titles</string>
     <string name="settingsPlaceWordsDiagnostics">crash reports, logs, privacy, sharing</string>
     <string name="settingsPlaceWordsDictation">voice, speech, microphone, talk</string>
     <string name="settingsPlaceWordsInbox">inbox, notes, command line, terminal</string>

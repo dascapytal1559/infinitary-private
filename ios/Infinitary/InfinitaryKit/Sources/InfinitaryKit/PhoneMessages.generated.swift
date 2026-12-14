@@ -4465,10 +4465,10 @@ public enum PhoneMessages {
     public static func `settingsAppearanceCrewGroupedByProject`() -> String { PhoneWords.format("settingsAppearanceCrewGroupedByProject", []) }
     public static func `settingsAppearanceCrewGrouping`() -> String { PhoneWords.format("settingsAppearanceCrewGrouping", []) }
     public static func `settingsAppearanceCrewGroupingDescription`() -> String { PhoneWords.format("settingsAppearanceCrewGroupingDescription", []) }
-    public static func `settingsAppearanceCrewLabels`() -> String { PhoneWords.format("settingsAppearanceCrewLabels", []) }
-    public static func `settingsAppearanceCrewLabelsDescription`() -> String { PhoneWords.format("settingsAppearanceCrewLabelsDescription", []) }
-    public static func `settingsAppearanceCrewLabelsModelName`() -> String { PhoneWords.format("settingsAppearanceCrewLabelsModelName", []) }
-    public static func `settingsAppearanceCrewLabelsWorkTitle`() -> String { PhoneWords.format("settingsAppearanceCrewLabelsWorkTitle", []) }
+    public static func `settingsAppearanceCrewModelNames`() -> String { PhoneWords.format("settingsAppearanceCrewModelNames", []) }
+    public static func `settingsAppearanceCrewModelNamesDescription`() -> String { PhoneWords.format("settingsAppearanceCrewModelNamesDescription", []) }
+    public static func `settingsAppearanceCrewWorkTitles`() -> String { PhoneWords.format("settingsAppearanceCrewWorkTitles", []) }
+    public static func `settingsAppearanceCrewWorkTitlesDescription`() -> String { PhoneWords.format("settingsAppearanceCrewWorkTitlesDescription", []) }
     public static func `settingsAppearanceCrewWorkTitlesHidden`() -> String { PhoneWords.format("settingsAppearanceCrewWorkTitlesHidden", []) }
     public static func `settingsAppearanceCrewWorkTitlesShown`() -> String { PhoneWords.format("settingsAppearanceCrewWorkTitlesShown", []) }
     public static func `settingsAppearanceFollowDescription`() -> String { PhoneWords.format("settingsAppearanceFollowDescription", []) }
@@ -5726,8 +5726,6 @@ public enum PhoneMessages {
     public static func `settingsPlacePath`(`section`: String, `setting`: String) -> String { PhoneWords.format("settingsPlacePath", [`section`, `setting`]) }
     public static func `settingsPlaceSection`(`section`: String) -> String { PhoneWords.format("settingsPlaceSection", [`section`]) }
     public static func `settingsPlaceWordsCostLimit`() -> String { PhoneWords.format("settingsPlaceWordsCostLimit", []) }
-    public static func `settingsPlaceWordsCrewModelNames`() -> String { PhoneWords.format("settingsPlaceWordsCrewModelNames", []) }
-    public static func `settingsPlaceWordsCrewWorkTitles`() -> String { PhoneWords.format("settingsPlaceWordsCrewWorkTitles", []) }
     public static func `settingsPlaceWordsDiagnostics`() -> String { PhoneWords.format("settingsPlaceWordsDiagnostics", []) }
     public static func `settingsPlaceWordsDictation`() -> String { PhoneWords.format("settingsPlaceWordsDictation", []) }
     public static func `settingsPlaceWordsInbox`() -> String { PhoneWords.format("settingsPlaceWordsInbox", []) }
@@ -11985,10 +11983,10 @@ extension PhoneWords {
         "settingsAppearanceCrewGroupedByProject": [],
         "settingsAppearanceCrewGrouping": [],
         "settingsAppearanceCrewGroupingDescription": [],
-        "settingsAppearanceCrewLabels": [],
-        "settingsAppearanceCrewLabelsDescription": [],
-        "settingsAppearanceCrewLabelsModelName": [],
-        "settingsAppearanceCrewLabelsWorkTitle": [],
+        "settingsAppearanceCrewModelNames": [],
+        "settingsAppearanceCrewModelNamesDescription": [],
+        "settingsAppearanceCrewWorkTitles": [],
+        "settingsAppearanceCrewWorkTitlesDescription": [],
         "settingsAppearanceCrewWorkTitlesHidden": [],
         "settingsAppearanceCrewWorkTitlesShown": [],
         "settingsAppearanceFollowDescription": [],
@@ -13246,8 +13244,6 @@ extension PhoneWords {
         "settingsPlacePath": ["section", "setting"],
         "settingsPlaceSection": ["section"],
         "settingsPlaceWordsCostLimit": [],
-        "settingsPlaceWordsCrewModelNames": [],
-        "settingsPlaceWordsCrewWorkTitles": [],
         "settingsPlaceWordsDiagnostics": [],
         "settingsPlaceWordsDictation": [],
         "settingsPlaceWordsInbox": [],

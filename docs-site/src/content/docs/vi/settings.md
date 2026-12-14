@@ -7,7 +7,7 @@ source:
   "#general":
     "29a5c99d0d2bd918"
   "#appearance":
-    "89133bc4c7dd7384"
+    "cc6c502af305d60c"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -110,8 +110,9 @@ Trên máy tính nơi thuyền phó của bạn sống, chúng nằm dưới **T
   Bạn vẫn có thể đổi kích thước từng thẻ.
 - **Giữ thẻ ở trạng thái phóng to** giữ mọi thẻ ở trạng thái phóng to sau khi bạn phóng to một thẻ, cho đến khi bạn thu nhỏ lại một thẻ.
 - **Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng** bật sẵn và hiển thị danh sách thẻ, thẻ và cuộc trò chuyện thành các cột trên cửa sổ rộng.
-- **Nhãn của thủy thủ** có hai ô đánh dấu, mặc định đều được chọn, cho các dòng phía trên mỗi thủy thủ khi các thủy thủ của bạn chỉ dùng một quỹ đạo.
-  **Tiêu đề công việc** hiện tiêu đề ngắn cho công việc của thủy thủ, do thuyền phó của bạn viết, còn **Tên mô hình** hiện mô hình của thủy thủ đó.
+- **Tiêu đề công việc của thủy thủ đoàn** hiện tiêu đề ngắn cho công việc của mỗi thủy thủ, do thuyền phó của bạn viết, khi các thủy thủ của bạn chỉ dùng một quỹ đạo.
+  Mặc định công tắc này bật.
+- **Tên mô hình của thủy thủ đoàn** hiện tên mô hình khi các thủy thủ của bạn chỉ dùng một quỹ đạo.
 - **Nhóm hoạt ảnh thủy thủ đoàn theo dự án** xếp thủy thủ đoàn của mỗi dự án ngồi cùng nhau trong hoạt ảnh thủy thủ đoàn, dù máy tính nào đang chạy họ.
   Mặc định công tắc này tắt, và chỉ hiện khi bạn có từ hai dự án trở lên.
   Tìm kiếm lệnh và thuyền phó cũng có thể chuyển nó.

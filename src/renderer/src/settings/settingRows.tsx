@@ -118,38 +118,6 @@ export function SettingRow({
   );
 }
 
-/**
- * A row's control when it is two or more on/off choices under one title
- * (design skill components/core/SettingsTabs.prompt.md, "Tick boxes in a row").
- */
-export function SettingTicks({ children }: { children: React.ReactNode }) {
-  return <div data-setting-ticks="">{children}</div>;
-}
-
-export function SettingTick({
-  "data-setting": place,
-  label,
-  checked,
-  onChange,
-}: {
-  /** The box's own Settings place, which a landing marks and rings. */
-  "data-setting"?: string;
-  label: string;
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-}) {
-  return (
-    <label data-setting={place} data-setting-tick="">
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-      />
-      {label}
-    </label>
-  );
-}
-
 export function SettingError({ error, surface }: { error: string | null; surface?: string }) {
   const feedback = useRef<HTMLDivElement>(null);
   useEffect(() => {

@@ -4840,10 +4840,10 @@
     <string name="settingsAppearanceCrewGroupedByProject">船员动画已按项目分组</string>
     <string name="settingsAppearanceCrewGrouping">按项目分组船员动画</string>
     <string name="settingsAppearanceCrewGroupingDescription">在船员动画中，每个项目的船员一起环绕，无论它们在哪台电脑上运行。</string>
-    <string name="settingsAppearanceCrewLabels">船员标签</string>
-    <string name="settingsAppearanceCrewLabelsDescription">不超过八名船员共用一个轨道时显示。</string>
-    <string name="settingsAppearanceCrewLabelsModelName">模型名称</string>
-    <string name="settingsAppearanceCrewLabelsWorkTitle">工作标题</string>
+    <string name="settingsAppearanceCrewModelNames">船员模型名称</string>
+    <string name="settingsAppearanceCrewModelNamesDescription">船员只使用一个轨道时显示模型名称。</string>
+    <string name="settingsAppearanceCrewWorkTitles">船员工作标题</string>
+    <string name="settingsAppearanceCrewWorkTitlesDescription">船员只使用一个轨道时，显示每位船员工作的简短标题。</string>
     <string name="settingsAppearanceCrewWorkTitlesHidden">船员工作标题已隐藏</string>
     <string name="settingsAppearanceCrewWorkTitlesShown">船员工作标题已显示</string>
     <string name="settingsAppearanceFollowDescription">系统处于浅色时使用你的浅色主题，处于深色时使用你的深色主题。</string>
@@ -6141,8 +6141,6 @@
     <string name="settingsPlacePath">设置 › %1$s › %2$s</string>
     <string name="settingsPlaceSection">设置 › %1$s</string>
     <string name="settingsPlaceWordsCostLimit">花费, 预算, 钱, 费用, 美元</string>
-    <string name="settingsPlaceWordsCrewModelNames">船员模型名称</string>
-    <string name="settingsPlaceWordsCrewWorkTitles">船员工作标题</string>
     <string name="settingsPlaceWordsDiagnostics">崩溃报告, 日志, 隐私, 共享</string>
     <string name="settingsPlaceWordsDictation">语音, 说话, 麦克风, 听写</string>
     <string name="settingsPlaceWordsInbox">收件箱, 笔记, 命令行, 终端</string>

@@ -4271,10 +4271,10 @@
 "settingsAppearanceCrewGroupedByProject" = "船員動畫已按專案分組";
 "settingsAppearanceCrewGrouping" = "按專案分組船員動畫";
 "settingsAppearanceCrewGroupingDescription" = "在船員動畫中，每個專案的船員一起環繞，無論它們在哪台電腦上執行。";
-"settingsAppearanceCrewLabels" = "船員標籤";
-"settingsAppearanceCrewLabelsDescription" = "不超過八名船員共用一個軌道時顯示。";
-"settingsAppearanceCrewLabelsModelName" = "模型名稱";
-"settingsAppearanceCrewLabelsWorkTitle" = "工作標題";
+"settingsAppearanceCrewModelNames" = "船員模型名稱";
+"settingsAppearanceCrewModelNamesDescription" = "船員只使用一個軌道時，顯示模型名稱。";
+"settingsAppearanceCrewWorkTitles" = "船員工作標題";
+"settingsAppearanceCrewWorkTitlesDescription" = "船員只使用一個軌道時，顯示每位船員工作的簡短標題。";
 "settingsAppearanceCrewWorkTitlesHidden" = "船員工作標題已隱藏";
 "settingsAppearanceCrewWorkTitlesShown" = "船員工作標題已顯示";
 "settingsAppearanceFollowDescription" = "系統為淺色時使用你的淺色主題，為深色時使用你的深色主題。";
@@ -5512,8 +5512,6 @@
 "settingsPlacePath" = "設定 › %1$@ › %2$@";
 "settingsPlaceSection" = "設定 › %1$@";
 "settingsPlaceWordsCostLimit" = "花費, 預算, 錢, 費用, 美元";
-"settingsPlaceWordsCrewModelNames" = "船員模型名稱";
-"settingsPlaceWordsCrewWorkTitles" = "船員工作標題";
 "settingsPlaceWordsDiagnostics" = "當機報告, 記錄, 隱私, 分享";
 "settingsPlaceWordsDictation" = "語音, 說話, 麥克風, 聽寫";
 "settingsPlaceWordsInbox" = "收件匣, 筆記, 命令列, 終端機";

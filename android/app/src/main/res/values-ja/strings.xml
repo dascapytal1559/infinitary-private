@@ -4840,10 +4840,10 @@
     <string name="settingsAppearanceCrewGroupedByProject">乗組員のアニメーションをプロジェクトごとにまとめました</string>
     <string name="settingsAppearanceCrewGrouping">乗組員のアニメーションをプロジェクトごとにまとめる</string>
     <string name="settingsAppearanceCrewGroupingDescription">乗組員のアニメーションで、どのコンピューターで動いていても、プロジェクトごとの乗組員が一緒に周回します。</string>
-    <string name="settingsAppearanceCrewLabels">乗組員のラベル</string>
-    <string name="settingsAppearanceCrewLabelsDescription">8人以下の乗組員が1つの軌道を共有している間、表示します。</string>
-    <string name="settingsAppearanceCrewLabelsModelName">モデル名</string>
-    <string name="settingsAppearanceCrewLabelsWorkTitle">作業タイトル</string>
+    <string name="settingsAppearanceCrewModelNames">乗組員のモデル名</string>
+    <string name="settingsAppearanceCrewModelNamesDescription">乗組員が1つの軌道だけを使うとき、モデル名を表示します。</string>
+    <string name="settingsAppearanceCrewWorkTitles">乗組員の作業タイトル</string>
+    <string name="settingsAppearanceCrewWorkTitlesDescription">乗組員が1つの軌道だけを使うとき、それぞれの作業の短いタイトルを表示します。</string>
     <string name="settingsAppearanceCrewWorkTitlesHidden">乗組員の作業タイトルを非表示にしました</string>
     <string name="settingsAppearanceCrewWorkTitlesShown">乗組員の作業タイトルを表示しました</string>
     <string name="settingsAppearanceFollowDescription">システムがライトのときはライトのテーマを、ダークのときはダークのテーマを使います。</string>
@@ -6141,8 +6141,6 @@
     <string name="settingsPlacePath">設定 › %1$s › %2$s</string>
     <string name="settingsPlaceSection">設定 › %1$s</string>
     <string name="settingsPlaceWordsCostLimit">支出, 予算, お金, コスト, ドル</string>
-    <string name="settingsPlaceWordsCrewModelNames">乗組員のモデル名</string>
-    <string name="settingsPlaceWordsCrewWorkTitles">乗組員の作業タイトル</string>
     <string name="settingsPlaceWordsDiagnostics">クラッシュレポート, ログ, プライバシー, 共有</string>
     <string name="settingsPlaceWordsDictation">音声, 声, マイク, 話す</string>
     <string name="settingsPlaceWordsInbox">受信箱, メモ, コマンドライン, ターミナル</string>

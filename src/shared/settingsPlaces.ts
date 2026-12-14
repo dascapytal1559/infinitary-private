@@ -61,7 +61,6 @@ export const SETTINGS_ROW_FAMILIES: Readonly<Record<string, readonly string[] | 
 
 // These hooks do not accept a generic arrival: the section owns it or the row only reports state.
 export const SETTINGS_ROWS_WITHOUT_PLACES = [
-  "crew-labels",
   "delete-outside-data",
   "device-address",
   "home-update",
@@ -201,18 +200,8 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
   { section: "panels", item: "right-side", title: m.settingsPanelsRightSide },
   { section: "panels", item: "dependency-arrows", title: m.settingsPanelsDependencyArrows },
   { section: "panels", item: "queued-rows", title: m.settingsPanelsQueuedRows },
-  {
-    section: "appearance",
-    item: "crew-work-titles",
-    title: m.settingsAppearanceCrewLabelsWorkTitle,
-    words: m.settingsPlaceWordsCrewWorkTitles,
-  },
-  {
-    section: "appearance",
-    item: "crew-model-names",
-    title: m.settingsAppearanceCrewLabelsModelName,
-    words: m.settingsPlaceWordsCrewModelNames,
-  },
+  { section: "appearance", item: "crew-work-titles", title: m.settingsAppearanceCrewWorkTitles },
+  { section: "appearance", item: "crew-model-names", title: m.settingsAppearanceCrewModelNames },
   {
     section: "appearance",
     item: "crew-grouping",

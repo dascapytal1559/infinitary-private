@@ -31,7 +31,7 @@ Pointing at a label, or focusing it from the keyboard, points at its crewmate an
 Crowded formation fitting scales positions and glyphs, not label text.
 Known OpenRouter maker prefixes are omitted using the model’s namespace and an exact prefix map, never by splitting arbitrary names at a colon.
 Unknown/custom names retain their wording.
-Settings → Appearance → Crewmate labels has a Work title and a Model name tick box, each showing or hiding its own line; both default on and persist through restart; they affect only these labels, never the first mate or tier solids.
+Settings → Appearance → Crew work titles and Crew model names each show or hide their own line, default on and persist through restart; they affect only these labels, never the first mate or tier solids.
 Show labels only while exactly one orbit is active and it holds eight crew or fewer; hide them all past that, then restore the lines whose switch is still on.
 A label fades in by opacity alone over `--dur-med` (`--ease-out`) whenever it shows, a reroute's new name included, and over an even `--dur-fade` under reduced motion; hiding is immediate.
 Automatic hiding never writes a stored choice.

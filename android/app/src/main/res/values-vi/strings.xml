@@ -4840,10 +4840,10 @@
     <string name="settingsAppearanceCrewGroupedByProject">Hình động thủy thủ đoàn nhóm theo dự án</string>
     <string name="settingsAppearanceCrewGrouping">Nhóm hình động thủy thủ đoàn theo dự án</string>
     <string name="settingsAppearanceCrewGroupingDescription">Trong hình động thủy thủ đoàn, các thủy thủ của mỗi dự án xoay quanh cùng nhau, bất kể máy tính nào đang chạy họ.</string>
-    <string name="settingsAppearanceCrewLabels">Nhãn của thủy thủ</string>
-    <string name="settingsAppearanceCrewLabelsDescription">Hiển thị khi tối đa tám thủy thủ dùng chung một quỹ đạo.</string>
-    <string name="settingsAppearanceCrewLabelsModelName">Tên mô hình</string>
-    <string name="settingsAppearanceCrewLabelsWorkTitle">Tiêu đề công việc</string>
+    <string name="settingsAppearanceCrewModelNames">Tên mô hình của thủy thủ đoàn</string>
+    <string name="settingsAppearanceCrewModelNamesDescription">Hiển thị tên mô hình khi các thủy thủ chỉ dùng một quỹ đạo.</string>
+    <string name="settingsAppearanceCrewWorkTitles">Tiêu đề công việc của thủy thủ đoàn</string>
+    <string name="settingsAppearanceCrewWorkTitlesDescription">Hiển thị tiêu đề ngắn cho công việc của mỗi thủy thủ khi các thủy thủ chỉ dùng một quỹ đạo.</string>
     <string name="settingsAppearanceCrewWorkTitlesHidden">Đã ẩn tiêu đề công việc của thủy thủ đoàn</string>
     <string name="settingsAppearanceCrewWorkTitlesShown">Đã hiện tiêu đề công việc của thủy thủ đoàn</string>
     <string name="settingsAppearanceFollowDescription">Dùng giao diện sáng khi hệ thống ở chế độ sáng và giao diện tối khi hệ thống ở chế độ tối.</string>
@@ -6141,8 +6141,6 @@
     <string name="settingsPlacePath">Cài đặt › %1$s › %2$s</string>
     <string name="settingsPlaceSection">Cài đặt › %1$s</string>
     <string name="settingsPlaceWordsCostLimit">chi tiêu, ngân sách, tiền, chi phí, đô la</string>
-    <string name="settingsPlaceWordsCrewModelNames">tên mô hình của thủy thủ đoàn</string>
-    <string name="settingsPlaceWordsCrewWorkTitles">tiêu đề công việc của thủy thủ đoàn</string>
     <string name="settingsPlaceWordsDiagnostics">báo cáo sự cố, nhật ký, quyền riêng tư, chia sẻ</string>
     <string name="settingsPlaceWordsDictation">giọng nói, lời nói, micrô, nói</string>
     <string name="settingsPlaceWordsInbox">hộp thư đến, ghi chú, dòng lệnh, terminal</string>

@@ -26,8 +26,6 @@ import {
   SectionLabel,
   SettingError,
   SettingRow,
-  SettingTick,
-  SettingTicks,
 } from "./settingRows";
 import { ThemeTiles } from "./ThemeTiles";
 
@@ -158,30 +156,6 @@ function sizeDescription(larger: string | undefined, smaller: string | undefined
     : m.settingsAppearanceSizeDescription();
 }
 
-/** The two lines over a crewmate, each shown or hidden by its own box. */
-export function CrewLabelTicks() {
-  const showCrewWorkTitles = useShellStore((s) => s.showCrewWorkTitles);
-  const setShowCrewWorkTitles = useShellStore((s) => s.setShowCrewWorkTitles);
-  const showCrewModelNames = useShellStore((s) => s.showCrewModelNames);
-  const setShowCrewModelNames = useShellStore((s) => s.setShowCrewModelNames);
-  return (
-    <SettingTicks>
-      <SettingTick
-        data-setting="crew-work-titles"
-        label={m.settingsAppearanceCrewLabelsWorkTitle()}
-        checked={showCrewWorkTitles}
-        onChange={setShowCrewWorkTitles}
-      />
-      <SettingTick
-        data-setting="crew-model-names"
-        label={m.settingsAppearanceCrewLabelsModelName()}
-        checked={showCrewModelNames}
-        onChange={setShowCrewModelNames}
-      />
-    </SettingTicks>
-  );
-}
-
 /**
  * The switch at the top of the Theme row (docs/themes.md, "Following the
  * computer"), a Settings place of its own so a landing can ring it.
@@ -247,6 +221,10 @@ export function AppearanceTab() {
   const setWashStrength = useShellStore((s) => s.setWashStrength);
   const sideBySideViews = useShellStore((s) => s.sideBySideViews);
   const setSideBySideViews = useShellStore((s) => s.setSideBySideViews);
+  const showCrewWorkTitles = useShellStore((s) => s.showCrewWorkTitles);
+  const setShowCrewWorkTitles = useShellStore((s) => s.setShowCrewWorkTitles);
+  const showCrewModelNames = useShellStore((s) => s.showCrewModelNames);
+  const setShowCrewModelNames = useShellStore((s) => s.setShowCrewModelNames);
   const crewGrouping = useShellStore((s) => s.crewGrouping);
   const setCrewGrouping = useShellStore((s) => s.setCrewGrouping);
   const themeFollow = useShellStore((s) => s.themeFollow);
@@ -341,12 +319,30 @@ export function AppearanceTab() {
           }
         />
         <SettingRow
-          id="crew-labels"
-          // The store holds one refusal at a time, so this is whichever box's it is.
-          error={errorFor("showCrewWorkTitles") ?? errorFor("showCrewModelNames")}
-          title={m.settingsAppearanceCrewLabels()}
-          description={m.settingsAppearanceCrewLabelsDescription()}
-          control={<CrewLabelTicks />}
+          id="crew-work-titles"
+          error={errorFor("showCrewWorkTitles")}
+          title={m.settingsAppearanceCrewWorkTitles()}
+          description={m.settingsAppearanceCrewWorkTitlesDescription()}
+          control={
+            <Switch
+              checked={showCrewWorkTitles}
+              aria-label={m.settingsAppearanceCrewWorkTitles()}
+              onChange={setShowCrewWorkTitles}
+            />
+          }
+        />
+        <SettingRow
+          id="crew-model-names"
+          error={errorFor("showCrewModelNames")}
+          title={m.settingsAppearanceCrewModelNames()}
+          description={m.settingsAppearanceCrewModelNamesDescription()}
+          control={
+            <Switch
+              checked={showCrewModelNames}
+              aria-label={m.settingsAppearanceCrewModelNames()}
+              onChange={setShowCrewModelNames}
+            />
+          }
         />
         {(projectsShown || crewGrouping === "project") && (
           <SettingRow

@@ -5029,10 +5029,10 @@
     <string name="settingsAppearanceCrewGroupedByProject">Crew-Animation nach Projekt gruppiert</string>
     <string name="settingsAppearanceCrewGrouping">Crew-Animation nach Projekt gruppieren</string>
     <string name="settingsAppearanceCrewGroupingDescription">In der Crew-Animation kreist die Crew jedes Projekts gemeinsam, egal auf welchem Computer sie läuft.</string>
-    <string name="settingsAppearanceCrewLabels">Beschriftungen der Crewmitglieder</string>
-    <string name="settingsAppearanceCrewLabelsDescription">Werden gezeigt, solange höchstens acht Crewmitglieder eine Umlaufbahn teilen.</string>
-    <string name="settingsAppearanceCrewLabelsModelName">Modellname</string>
-    <string name="settingsAppearanceCrewLabelsWorkTitle">Aufgabentitel</string>
+    <string name="settingsAppearanceCrewModelNames">Modellnamen der Crew</string>
+    <string name="settingsAppearanceCrewModelNamesDescription">Modellnamen zeigen, solange die Crewmitglieder nur eine Umlaufbahn belegen.</string>
+    <string name="settingsAppearanceCrewWorkTitles">Aufgabentitel der Crew</string>
+    <string name="settingsAppearanceCrewWorkTitlesDescription">Einen kurzen Titel für die Arbeit jedes Crewmitglieds zeigen, solange die Crewmitglieder nur eine Umlaufbahn belegen.</string>
     <string name="settingsAppearanceCrewWorkTitlesHidden">Aufgabentitel der Crew ausgeblendet</string>
     <string name="settingsAppearanceCrewWorkTitlesShown">Aufgabentitel der Crew eingeblendet</string>
     <string name="settingsAppearanceFollowDescription">Dein helles Design tragen, solange das System hell ist, und dein dunkles, solange es dunkel ist.</string>
@@ -6350,8 +6350,6 @@
     <string name="settingsPlacePath">Einstellungen › %1$s › %2$s</string>
     <string name="settingsPlaceSection">Einstellungen › %1$s</string>
     <string name="settingsPlaceWordsCostLimit">Ausgaben, Budget, Geld, Kosten, Dollar</string>
-    <string name="settingsPlaceWordsCrewModelNames">Modellnamen der Crew</string>
-    <string name="settingsPlaceWordsCrewWorkTitles">Aufgabentitel der Crew</string>
     <string name="settingsPlaceWordsDiagnostics">Absturzberichte, Protokolle, Datenschutz, Teilen</string>
     <string name="settingsPlaceWordsDictation">Stimme, Sprache, Mikrofon, sprechen</string>
     <string name="settingsPlaceWordsInbox">Posteingang, Notizen, Befehlszeile, Terminal</string>

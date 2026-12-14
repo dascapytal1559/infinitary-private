@@ -4271,10 +4271,10 @@
 "settingsAppearanceCrewGroupedByProject" = "Hình động thủy thủ đoàn nhóm theo dự án";
 "settingsAppearanceCrewGrouping" = "Nhóm hình động thủy thủ đoàn theo dự án";
 "settingsAppearanceCrewGroupingDescription" = "Trong hình động thủy thủ đoàn, các thủy thủ của mỗi dự án xoay quanh cùng nhau, bất kể máy tính nào đang chạy họ.";
-"settingsAppearanceCrewLabels" = "Nhãn của thủy thủ";
-"settingsAppearanceCrewLabelsDescription" = "Hiển thị khi tối đa tám thủy thủ dùng chung một quỹ đạo.";
-"settingsAppearanceCrewLabelsModelName" = "Tên mô hình";
-"settingsAppearanceCrewLabelsWorkTitle" = "Tiêu đề công việc";
+"settingsAppearanceCrewModelNames" = "Tên mô hình của thủy thủ đoàn";
+"settingsAppearanceCrewModelNamesDescription" = "Hiển thị tên mô hình khi các thủy thủ chỉ dùng một quỹ đạo.";
+"settingsAppearanceCrewWorkTitles" = "Tiêu đề công việc của thủy thủ đoàn";
+"settingsAppearanceCrewWorkTitlesDescription" = "Hiển thị tiêu đề ngắn cho công việc của mỗi thủy thủ khi các thủy thủ chỉ dùng một quỹ đạo.";
 "settingsAppearanceCrewWorkTitlesHidden" = "Đã ẩn tiêu đề công việc của thủy thủ đoàn";
 "settingsAppearanceCrewWorkTitlesShown" = "Đã hiện tiêu đề công việc của thủy thủ đoàn";
 "settingsAppearanceFollowDescription" = "Dùng giao diện sáng khi hệ thống ở chế độ sáng và giao diện tối khi hệ thống ở chế độ tối.";
@@ -5512,8 +5512,6 @@
 "settingsPlacePath" = "Cài đặt › %1$@ › %2$@";
 "settingsPlaceSection" = "Cài đặt › %1$@";
 "settingsPlaceWordsCostLimit" = "chi tiêu, ngân sách, tiền, chi phí, đô la";
-"settingsPlaceWordsCrewModelNames" = "tên mô hình của thủy thủ đoàn";
-"settingsPlaceWordsCrewWorkTitles" = "tiêu đề công việc của thủy thủ đoàn";
 "settingsPlaceWordsDiagnostics" = "báo cáo sự cố, nhật ký, quyền riêng tư, chia sẻ";
 "settingsPlaceWordsDictation" = "giọng nói, lời nói, micrô, nói";
 "settingsPlaceWordsInbox" = "hộp thư đến, ghi chú, dòng lệnh, terminal";

@@ -24,13 +24,6 @@ On the see-through window the label rests at `--fg-2`, hover fills `--bg-1` at 3
 The chosen tab is `--fg-1` on `--bg-2` with a 2 px `--accent` bar on its left edge, inset 6 px top and bottom - the page's one accent at rest.
 Colour and fill change over `--dur-fast`; the bar is a cut.
 
-**Tick boxes in a row.**
-When two or more on/off choices share one title and description, one row holds them, its control a line of native tick boxes where a switch would sit, in place of a row and a `Switch` each.
-Each box is 16 px, filled with `--accent` when ticked, its words after it at `--text-sm` / `--fg-1`, `--space-2` from the box, never wrapping; neighboring choices stand `--space-4` apart.
-The words name the choice and are part of its target, so a press on either ticks it; each box is its own Tab stop and Space toggles it.
-A choice with a Settings place of its own is the thing a landing marks and rings, not the whole row.
-A refused choice is told under the row's description, as a switch's is.
-
 **A landed row.**
 When a card, the first mate or a panel opens Settings at one row, that row is marked as Intelligence marks an account row a card lands on: an `--accent-dim` fill and an inset 2 px `--accent` edge on its leading side, while the tab's bar stays; the mark leaves over `--dur-quick` once focus or a press leaves the row, a cut when motion is off.
 A row the window does not draw is named instead by one line at the section's top, at `--text-sm` in the section's quiet text color, with no box and no accent.

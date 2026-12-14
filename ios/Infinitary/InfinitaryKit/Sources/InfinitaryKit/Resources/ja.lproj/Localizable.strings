@@ -4271,10 +4271,10 @@
 "settingsAppearanceCrewGroupedByProject" = "乗組員のアニメーションをプロジェクトごとにまとめました";
 "settingsAppearanceCrewGrouping" = "乗組員のアニメーションをプロジェクトごとにまとめる";
 "settingsAppearanceCrewGroupingDescription" = "乗組員のアニメーションで、どのコンピューターで動いていても、プロジェクトごとの乗組員が一緒に周回します。";
-"settingsAppearanceCrewLabels" = "乗組員のラベル";
-"settingsAppearanceCrewLabelsDescription" = "8人以下の乗組員が1つの軌道を共有している間、表示します。";
-"settingsAppearanceCrewLabelsModelName" = "モデル名";
-"settingsAppearanceCrewLabelsWorkTitle" = "作業タイトル";
+"settingsAppearanceCrewModelNames" = "乗組員のモデル名";
+"settingsAppearanceCrewModelNamesDescription" = "乗組員が1つの軌道だけを使うとき、モデル名を表示します。";
+"settingsAppearanceCrewWorkTitles" = "乗組員の作業タイトル";
+"settingsAppearanceCrewWorkTitlesDescription" = "乗組員が1つの軌道だけを使うとき、それぞれの作業の短いタイトルを表示します。";
 "settingsAppearanceCrewWorkTitlesHidden" = "乗組員の作業タイトルを非表示にしました";
 "settingsAppearanceCrewWorkTitlesShown" = "乗組員の作業タイトルを表示しました";
 "settingsAppearanceFollowDescription" = "システムがライトのときはライトのテーマを、ダークのときはダークのテーマを使います。";
@@ -5512,8 +5512,6 @@
 "settingsPlacePath" = "設定 › %1$@ › %2$@";
 "settingsPlaceSection" = "設定 › %1$@";
 "settingsPlaceWordsCostLimit" = "支出, 予算, お金, コスト, ドル";
-"settingsPlaceWordsCrewModelNames" = "乗組員のモデル名";
-"settingsPlaceWordsCrewWorkTitles" = "乗組員の作業タイトル";
 "settingsPlaceWordsDiagnostics" = "クラッシュレポート, ログ, プライバシー, 共有";
 "settingsPlaceWordsDictation" = "音声, 声, マイク, 話す";
 "settingsPlaceWordsInbox" = "受信箱, メモ, コマンドライン, ターミナル";

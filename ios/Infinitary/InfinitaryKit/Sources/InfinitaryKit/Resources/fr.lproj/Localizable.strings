@@ -4271,10 +4271,10 @@
 "settingsAppearanceCrewGroupedByProject" = "Animation de l’équipage groupée par projet";
 "settingsAppearanceCrewGrouping" = "Grouper l’animation de l’équipage par projet";
 "settingsAppearanceCrewGroupingDescription" = "Dans l’animation de l’équipage, les équipiers de chaque projet gravitent ensemble, quel que soit l’ordinateur qui les exécute.";
-"settingsAppearanceCrewLabels" = "Étiquettes des équipiers";
-"settingsAppearanceCrewLabelsDescription" = "Affichées tant que huit équipiers au plus partagent une seule orbite.";
-"settingsAppearanceCrewLabelsModelName" = "Nom du modèle";
-"settingsAppearanceCrewLabelsWorkTitle" = "Titre du travail";
+"settingsAppearanceCrewModelNames" = "Noms des modèles de l’équipage";
+"settingsAppearanceCrewModelNamesDescription" = "Afficher les noms des modèles tant que les équipiers n’occupent qu’une seule orbite.";
+"settingsAppearanceCrewWorkTitles" = "Titres des travaux de l’équipage";
+"settingsAppearanceCrewWorkTitlesDescription" = "Afficher un titre court pour le travail de chaque équipier tant que les équipiers n’occupent qu’une seule orbite.";
 "settingsAppearanceCrewWorkTitlesHidden" = "Titres des travaux de l’équipage masqués";
 "settingsAppearanceCrewWorkTitlesShown" = "Titres des travaux de l’équipage affichés";
 "settingsAppearanceFollowDescription" = "Porter votre thème clair quand le système est en mode clair et votre thème sombre quand il est en mode sombre.";
@@ -5512,8 +5512,6 @@
 "settingsPlacePath" = "Réglages › %1$@ › %2$@";
 "settingsPlaceSection" = "Réglages › %1$@";
 "settingsPlaceWordsCostLimit" = "dépenses, budget, argent, coût, dollars";
-"settingsPlaceWordsCrewModelNames" = "noms des modèles de l’équipage";
-"settingsPlaceWordsCrewWorkTitles" = "titres des travaux de l’équipage";
 "settingsPlaceWordsDiagnostics" = "rapports de plantage, journaux, confidentialité, partage";
 "settingsPlaceWordsDictation" = "voix, parole, micro, parler";
 "settingsPlaceWordsInbox" = "boîte de réception, notes, ligne de commande, terminal";

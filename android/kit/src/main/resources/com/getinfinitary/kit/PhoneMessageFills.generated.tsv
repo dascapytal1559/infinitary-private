@@ -4459,10 +4459,10 @@ settingsAppearanceCrewGroupedByComputer
 settingsAppearanceCrewGroupedByProject		
 settingsAppearanceCrewGrouping		
 settingsAppearanceCrewGroupingDescription		
-settingsAppearanceCrewLabels		
-settingsAppearanceCrewLabelsDescription		
-settingsAppearanceCrewLabelsModelName		
-settingsAppearanceCrewLabelsWorkTitle		
+settingsAppearanceCrewModelNames		
+settingsAppearanceCrewModelNamesDescription		
+settingsAppearanceCrewWorkTitles		
+settingsAppearanceCrewWorkTitlesDescription		
 settingsAppearanceCrewWorkTitlesHidden		
 settingsAppearanceCrewWorkTitlesShown		
 settingsAppearanceFollowDescription		
@@ -5720,8 +5720,6 @@ settingsPlaceMissing	setting
 settingsPlacePath	section,setting	
 settingsPlaceSection	section	
 settingsPlaceWordsCostLimit		
-settingsPlaceWordsCrewModelNames		
-settingsPlaceWordsCrewWorkTitles		
 settingsPlaceWordsDiagnostics		
 settingsPlaceWordsDictation		
 settingsPlaceWordsInbox		
