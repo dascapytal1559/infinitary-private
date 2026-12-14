@@ -285,13 +285,19 @@ function SettingsTab({
       aria-controls={controls}
       aria-keyshortcuts={ariaKeys}
       data-key-command={keyCommand}
+      // The mark is read after the name, not as part of it: a tab's name is its section's.
+      aria-description={id === "fork" ? m.settingsForkBadge() : undefined}
       tabIndex={selected ? 0 : -1}
       onClick={onPick}
     >
       <span data-settings-tab-label="">
         {label}
         {/* The one section that is all the fork's, so it carries the mark for its rows. */}
-        {id === "fork" && <ForkBadge />}
+        {id === "fork" && (
+          <span aria-hidden="true">
+            <ForkBadge />
+          </span>
+        )}
       </span>
     </button>
   );
