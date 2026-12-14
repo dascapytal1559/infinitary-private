@@ -564,21 +564,25 @@ describe("the core, driven with no Electron in the process", () => {
     });
     expect((await core.dispatch("inf:settings:appearance:get", [])).showCrewModelNames).toBe(false);
     // The approved plan for short work titles: the first mate reaches their switch as it
-    // reaches the model names', and the two stay apart.
-    await change.run({
-      action: "crew-work-titles",
-      value: { visible: false },
-      evidence: "hide titles",
-    });
-    await change.run({
-      action: "crew-model-names",
-      value: { visible: true },
-      evidence: "show names",
-    });
-    expect(await core.dispatch("inf:settings:appearance:get", [])).toMatchObject({
-      showCrewModelNames: true,
-      showCrewWorkTitles: false,
-    });
+    // reaches the model names', and the two stay apart. An earlier test in this file leaves
+    // the titles off, so they are turned on first.
+    for (const [titles, names] of [
+      [true, false],
+      [false, true],
+    ] as const) {
+      await change.run({
+        action: "crew-work-titles",
+        value: { visible: titles },
+        evidence: titles ? "show titles" : "hide titles",
+      });
+      await change.run({
+        action: "crew-model-names",
+        value: { visible: names },
+        evidence: names ? "show names" : "hide names",
+      });
+      const look = await core.dispatch("inf:settings:appearance:get", []);
+      expect([look.showCrewWorkTitles ?? true, look.showCrewModelNames]).toEqual([titles, names]);
+    }
     // The approved font plan (INF-3982): a person can ask the first mate for a font.
     const fontLines: string[] = [];
     const detachFonts = core.events.subscribe((channel, payload) => {
