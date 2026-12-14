@@ -551,24 +551,24 @@ export function ResponseCard({
           </div>
         )}
         {!bare && !chrome && asked && (
-          <div
-            data-card-asked-row=""
-            style={
-              {
-                order: 2,
-                // The body's scroll bar gutter, so the row has the body's room
-                // and the line can keep the text's edges. The bottom pair of
-                // values leaves a focus ring's glow unclipped without moving anything.
-                padding: `var(--space-2) ${asideRoom} var(--space-3) 20px`,
-                marginBottom: "calc(-1 * var(--space-3))",
-                overflow: "hidden",
-                scrollbarGutter: "stable",
-                flexShrink: 0,
-                "--asked-aside": `calc(${asideRoom} - 20px)`,
-              } as React.CSSProperties
-            }
-          >
-            {asked}
+          // The outer box ends where the line's padding starts, so the room
+          // below it for a focus ring's glow moves nothing.
+          <div data-card-asked-row="" style={{ order: 2, flexShrink: 0, display: "flow-root" }}>
+            <div
+              style={
+                {
+                  // The body's scroll bar gutter, so the row has the body's
+                  // room and the line can keep the text's edges.
+                  padding: `var(--space-2) ${asideRoom} var(--space-3) 20px`,
+                  marginBottom: "calc(-1 * var(--space-3))",
+                  overflow: "hidden",
+                  scrollbarGutter: "stable",
+                  "--asked-aside": `calc(${asideRoom} - 20px)`,
+                } as React.CSSProperties
+              }
+            >
+              {asked}
+            </div>
           </div>
         )}
         {!bare && !chrome && unsafeData && (
