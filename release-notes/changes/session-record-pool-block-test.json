@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "session-record-pool-block-test",
+      "reason": "Test-only: the transcript copy's partial-line tests size their first read from the pool block Node actually allocates, so they pass on Node 26 and still catch a held view of the whole read; no app behavior changes."
+    }
+  ]
+}
