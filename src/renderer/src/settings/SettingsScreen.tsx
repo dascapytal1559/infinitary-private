@@ -10,9 +10,9 @@ import { sectionWaitsForUpdate, showsSection, updateThereWords } from "../device
 import type { SettingsSectionContribution } from "../plugins/contributions";
 import { FrameMount } from "../plugins/frames/FrameMount";
 import { orderSettingsSections, pluginHost, useContributions } from "../plugins/host";
+import { ForkBadge } from "./forkSettings";
 import { HomeUpdateRow } from "./HomeUpdateRow";
 import { SettingsFindField } from "./SettingsFindField";
-import { ForkBadge } from "./forkSettings";
 import { SharingAsk } from "./SharingSection";
 import "./settingsScreen.css";
 import { SETTINGS_TOP_PAD_PX } from "./settingRows";

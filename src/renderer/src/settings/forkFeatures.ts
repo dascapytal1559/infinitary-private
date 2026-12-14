@@ -13,8 +13,8 @@ export type ForkFeature = {
 };
 
 /** The areas in the order Settings shows them; FORK.md gives each row one. */
+// i18n-exempt: matched against FORK.md's own cells, which the section shows as written
 export const FORK_AREAS = [
-  // i18n-exempt: matched against FORK.md's own cells, which the section shows as written
   "Settings",
   "Home page",
   "Cards",
@@ -34,7 +34,10 @@ const LINK = /\[([^\]]*)\]\([^)]*\)/g;
 export function forkFeatures(page: string = forkPage): ForkFeature[] {
   const section = page.split("\n## Every departure from upstream\n")[1]?.split("\n## ")[0] ?? "";
   // The table's first two lines are its header and the rule under it.
-  const rows = section.split("\n").filter((line) => line.startsWith("|")).slice(2);
+  const rows = section
+    .split("\n")
+    .filter((line) => line.startsWith("|"))
+    .slice(2);
   return rows.flatMap((row) => {
     const [what = "", does = "", , area = ""] = row
       .split("|")
