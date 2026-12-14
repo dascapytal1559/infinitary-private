@@ -49,6 +49,8 @@ export const PROBES = [
     why: "work on another Mac: SSH, Remote Login and dns-sd stand-ins, the relay and the connection listener",
     files: [
       "src/core/devices/computerUpdate.test.ts",
+      "src/core/devices/computerUpdateDownload.test.ts",
+      "src/core/devices/computerUpdateTrial.test.ts",
       "src/core/devices/packageWorkerUpdate.test.ts",
       "src/core/devices/computerUpdateLimit.test.ts",
       "src/core/devices/dnsSd.test.ts",
@@ -89,6 +91,7 @@ export const PROBES = [
       "src/shared/thisMac.ts",
       "src/shared/work.ts",
       "src/shared/workBrowsers.ts",
+      "src/shared/workCopyOrders.ts",
       "src/shared/workUpdate.ts",
       "tests/helpers/computerClaude.ts",
       "tests/helpers/connectionClient.ts",
@@ -220,7 +223,10 @@ export const PROBES = [
   },
   {
     why: "the installed Google Chrome as the task browser's second engine, which updates itself",
-    files: ["src/main/host/chrome/chromeEngine.integration.test.ts"],
+    files: [
+      "src/main/host/chrome/chromeEngine.integration.test.ts",
+      "src/main/host/chrome/installedBrowserPolicy.integration.test.ts",
+    ],
     paths: ["src/main/host/chrome/", "src/main/host/pageProtocol.ts", "src/core/browser/connectionGuard.ts"],
   },
 ] as const;

@@ -10,15 +10,29 @@ import java.util.UUID
 /** One of the computer's cards, read whole; the fields Home reads are named here, the rest stays in `value`. */
 class PhoneCard private constructor(val value: JsonObject) {
     val id: String get() = value["id"].text!!
+
+    /**
+     * The welcome card the app wrote itself, and a card whose body carries the fact its title was saved from, read their
+     * title in the app's language, as the Mac's `wordedTitle` and the iPhone's `PhoneCard.title`.
+     */
     val title: String
         get() {
             val saved = value["title"].text!!
             return if (saved == PhoneContract.welcomeTitle && body.contains(PhoneContract.welcomeBodyMark)) {
                 PhoneMessages.`welcomeTitle`()
-            } else saved
+            } else PhoneWords.cardText(saved, body)
         }
+
+    /**
+     * A button's label in the app's language when the body carries the fact it was saved from, as the Mac's
+     * `wordedCardText` and the iPhone's `label(of:)`; null for a button that has none.
+     */
+    fun label(action: JsonElement): String? = action["label"].text?.let { PhoneWords.cardText(it, body) }
+
     val author: String get() = value["author"].text!!
     val meta: String? get() = value["meta"].text
+    /** INF-2714: the first mate's own answer, whose head says first mate and names no task, as the Mac's `firstmateOwnCard`. */
+    val isFirstmateOwn: Boolean get() = author == "firstmate" && meta == "firstmate"
     val body: String get() = value["body"].text!!
     val taskId: String? get() = value["taskId"].text
     val reviewTaskId: String? get() = value["reviewTaskId"].text
@@ -30,7 +44,24 @@ class PhoneCard private constructor(val value: JsonObject) {
     val currentUpdateSeen: Boolean get() = value["currentUpdateSeen"].flag
     val actions: List<JsonElement> get() = value["actions"].list
     val isPast: Boolean get() = !value["ending"].isNull
+
+    /**
+     * The ending as a past card's line words it, as the iPhone's `endingForWords`: the evidence actor "frame" names that
+     * frame's author, never the captain, and the chosen button's label reads as the card's buttons do (`label`). The
+     * ending in `value` stays as the computer sent it, the record of who chose.
+     */
+    val endingForWords: JsonElement?
+        get() {
+            val ending = value["ending"] as? JsonObject ?: return value["ending"]
+            val words = ending.toMutableMap()
+            if (ending["by"].text == "frame") words["by"] = JsonPrimitive(if (author == "crewmate") "crewmate" else "firstmate")
+            ending["label"].text?.let { words["label"] = JsonPrimitive(PhoneWords.cardText(it, body)) }
+            return JsonObject(words)
+        }
     val minimized: Boolean get() = value["minimized"].flag
+
+    /** The panel card this row entry stands for, or null for one of the computer's cards. */
+    val panelEntryId: String? get() = if (value["panelCard"] is JsonObject) id else null
 
     /** A copy with one field the intent layer folded in, never one the computer sent. */
     fun with(key: String, field: JsonElement): PhoneCard = PhoneCard(JsonObject(value + (key to field)))
@@ -75,6 +106,42 @@ class PhoneCard private constructor(val value: JsonObject) {
 
         fun list(value: JsonElement): List<PhoneCard> = (value as? JsonArray ?: throw PhoneError.InvalidReply).map(::read)
 
+        /**
+         * A panel's card in Home's row (docs/android.md, "Panels"), held on this phone (`PhonePanelCards`), never one of the
+         * computer's cards: it has no body, choices or thread of its own, and its panel's card view draws it.
+         */
+        fun panelCard(entry: PhonePanelCardEntry): PhoneCard = PhoneCard(PhoneJson.obj(
+            "id" to JsonPrimitive(entry.entryId), "title" to JsonPrimitive(entry.title), "author" to JsonPrimitive("panel"),
+            "body" to JsonPrimitive(""), "actions" to JsonArray(emptyList()),
+            "panelCard" to PhoneJson.obj("panel" to JsonPrimitive(entry.panel), "id" to JsonPrimitive(entry.id), "revision" to JsonPrimitive(entry.revision)),
+        ))
+
         fun canSendReply(text: String): Boolean = text.isNotBlank() && text.length <= PhoneLimits.reply
+
+        /**
+         * A plan card's Critique (#426): its press starts a critique and leaves the card up for its choice, so it is
+         * never the card's answer and the card stays on the stage (`PhoneSession.pressInPlace`), as the Mac keeps it.
+         */
+        fun isCritique(action: JsonElement): Boolean = action["critique"].flag
+    }
+}
+
+/**
+ * Where one of a card's parts that opens live, such as the architecture map, stands (`docs/ios.md`, "Cards", INF-3881):
+ * its index among the body's parts and the part's own state, which its cover opens at and hands back to the card.
+ */
+data class PhoneCardPlace(val index: Int, val state: String) {
+    val json: JsonObject get() = PhoneJson.obj("index" to JsonPrimitive(index), "state" to JsonPrimitive(state))
+
+    companion object {
+        /** The most a part's state may hold, in bytes of UTF-8, as the iPhone's host takes it. */
+        const val STATE_BYTES = 4_096
+
+        /** The place a body's `expand` names: a whole index from zero and a state of at most [STATE_BYTES]; null otherwise. */
+        fun of(message: JsonElement?): PhoneCardPlace? {
+            val index = message["index"].whole?.takeIf { it >= 0 } ?: return null
+            val state = message["state"].text?.takeIf { it.toByteArray(Charsets.UTF_8).size <= STATE_BYTES } ?: return null
+            return PhoneCardPlace(index, state)
+        }
     }
 }

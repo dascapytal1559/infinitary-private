@@ -356,6 +356,11 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
     scenario: { github: { event_name: "workflow_dispatch" } },
   },
   {
+    file: "appimage-relaunch.yml",
+    trigger: "Manual request",
+    scenario: { github: { event_name: "workflow_dispatch" } },
+  },
+  {
     file: "agent-memory.yml",
     trigger: "Main push",
     scenario: { github: { event_name: "push" } },
@@ -402,6 +407,20 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
   },
   {
     file: "wsl.yml",
+    trigger: "Manual request",
+    scenario: { github: { event_name: "workflow_dispatch" } },
+  },
+  // The installed browser policy check (docs/testing.md, "The installed
+  // browser policy check on request"), started only by a task's request.
+  {
+    file: "installed-browser-policy.yml",
+    trigger: "Manual request",
+    scenario: { github: { event_name: "workflow_dispatch" } },
+  },
+  // The Claude managed tier check (docs/testing.md, "The Claude managed tier
+  // check on request"), started only by a task's request.
+  {
+    file: "claude-managed-tier.yml",
     trigger: "Manual request",
     scenario: { github: { event_name: "workflow_dispatch" } },
   },

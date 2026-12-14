@@ -9,19 +9,26 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import com.getinfinitary.kit.PhoneCard
+import com.getinfinitary.kit.PhoneContract
 import com.getinfinitary.kit.PhoneJson
 import com.getinfinitary.kit.PhoneWords
+import com.getinfinitary.kit.get
+import com.getinfinitary.kit.text
 import com.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -107,5 +114,69 @@ class CardChoicesTest {
         compose.waitForIdle()
         assertEquals("With every answer the default is filled with the accent", palette.accent.toArgb(), defaultFace())
         compose.onRoot().captureRoboImage(File(pictures, "card-choices-answered.png").path)
+    }
+
+    /** #426, "Critique on plan cards": the core lists Critique after the plan's other non-default choices. */
+    private val plan = PhoneCard.read(PhoneJson.obj(
+        "id" to JsonPrimitive("card-plan"), "title" to JsonPrimitive("Plan"), "author" to JsonPrimitive("firstmate"),
+        "body" to JsonPrimitive("<p>The plan.</p>"),
+        "actions" to JsonArray(listOf(
+            PhoneJson.obj("id" to JsonPrimitive("abandon"), "label" to JsonPrimitive("Abandon"), "declines" to JsonPrimitive(true)),
+            PhoneJson.obj("id" to JsonPrimitive("critique"), "label" to JsonPrimitive("Critique"), "critique" to JsonPrimitive(true)),
+            PhoneJson.obj("id" to JsonPrimitive("approve"), "label" to JsonPrimitive("Approve"), "default" to JsonPrimitive(true)),
+        )),
+    ))
+
+    /** #426, "Critique on plan cards": the footer keeps the Mac's order, Critique on one line just before the default. */
+    @Test fun critiqueSitsJustBeforeThePlansDefault() {
+        compose.setContent { PhoneLook(dark = false) { CardChoices(plan, null, enabled = true, onChoose = {}, onNoteDone = {}) } }
+
+        val abandon = compose.onNodeWithTag("card-action-abandon").getBoundsInRoot()
+        val critique = compose.onNodeWithTag("card-action-critique").getBoundsInRoot()
+        val approve = compose.onNodeWithTag("card-action-approve").getBoundsInRoot()
+        assertEquals(abandon.top, critique.top)
+        assertEquals(critique.top, approve.top)
+        assertTrue("Abandon comes before Critique", abandon.right <= critique.left)
+        assertTrue("Critique comes just before the default", critique.right <= approve.left)
+    }
+
+    /**
+     * #426, "Critique on plan cards": a tap on the drawn Critique hands the card page that very action, which it sends
+     * in place (`PhoneCard.isCritique`, `PhoneSession.pressInPlace`) instead of as the card's answer.
+     */
+    @Test fun aTapOnCritiqueChoosesTheCritique() {
+        val chosen = mutableListOf<JsonElement>()
+        compose.setContent { PhoneLook(dark = false) { CardChoices(plan, null, enabled = true, onChoose = { chosen += it }, onNoteDone = {}) } }
+
+        compose.onNodeWithTag("card-action-critique").performClick()
+
+        assertEquals(listOf("critique"), chosen.map { it["id"].text })
+        assertTrue("The tapped action reads as the Critique", PhoneCard.isCritique(chosen.single()))
+    }
+
+    /**
+     * The Mac's move card (`MOVE_CARD_SAID`, the phone test home's `move-card`): its buttons keep their English and its
+     * body carries the facts they were worded from (`cardWordsMark`), escaped as the Mac writes an attribute.
+     */
+    private val move = PhoneCard.read(PhoneJson.obj(
+        "id" to JsonPrimitive("card-project-change-project-move-p1"), "title" to JsonPrimitive("Move harbour-tides into harbour-charts?"),
+        "author" to JsonPrimitive("firstmate"),
+        "body" to JsonPrimitive("<template ${PhoneContract.cardWordsMark}=\"[{&quot;text&quot;:&quot;Move harbour-tides into harbour-charts?&quot;," +
+            "&quot;said&quot;:{&quot;m&quot;:&quot;projectsMoveTitleInto&quot;,&quot;a&quot;:{&quot;repositories&quot;:&quot;harbour-tides&quot;," +
+            "&quot;project&quot;:&quot;harbour-charts&quot;}}},{&quot;text&quot;:&quot;Apply move&quot;,&quot;said&quot;:{&quot;m&quot;:&quot;projectsMoveApply&quot;}}," +
+            "{&quot;text&quot;:&quot;Not now&quot;,&quot;said&quot;:{&quot;m&quot;:&quot;projectsMoveNotNow&quot;}}]\"></template>" +
+            "<p>Moving harbour-tides into harbour-charts.</p>"),
+        "actions" to JsonArray(listOf(
+            PhoneJson.obj("id" to JsonPrimitive("apply-t1"), "label" to JsonPrimitive("Apply move"), "default" to JsonPrimitive(true), "variant" to JsonPrimitive("primary")),
+            PhoneJson.obj("id" to JsonPrimitive("not-now-t1"), "label" to JsonPrimitive("Not now"), "variant" to JsonPrimitive("ghost")),
+        )),
+    ))
+
+    /** INF-11882: with the app in Arabic, the move card's buttons read the app's words for their facts, not the saved English. */
+    @Test @Config(qualifiers = "+ar") fun aCardSavedWithItsWordsFactsLabelsItsButtonsInTheAppsLanguage() {
+        compose.setContent { PhoneLook(dark = false) { CardChoices(move, null, enabled = true, onChoose = {}, onNoteDone = {}) } }
+
+        compose.onNodeWithTag("card-action-apply-t1").assertTextEquals("تطبيق النقل")
+        compose.onNodeWithTag("card-action-not-now-t1").assertTextEquals("ليس الآن")
     }
 }

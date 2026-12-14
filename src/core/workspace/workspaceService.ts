@@ -11,6 +11,7 @@ import { forgeOf } from "@shared/forge";
 import * as m from "@shared/i18n/messages.generated";
 import type { ProjectFileChange, ProjectSettingChange } from "@shared/projectFiles";
 import { cutText } from "@shared/textCut";
+import type { SinceRead } from "@shared/work";
 import type { NamingRule } from "../../shared/runbooks";
 import { retireCopy } from "../computers/copies";
 import { homeCopies } from "../computers/homeCopies";
@@ -41,8 +42,14 @@ import {
   taskRemoteName,
 } from "./git";
 import { countChangeLines, type LineTotals } from "./lineCount";
-import { landBesideFolder } from "./localLand";
+import {
+  headLandedIn,
+  landBesideFolder,
+  landingBranch,
+  requireFolderTakesMerge,
+} from "./localLand";
 import { composedName, requireNamedRange } from "./naming";
+import { readBranchHead, readSince } from "./reviewRevision";
 import {
   defaultTaskBranch,
   markedTaskBranch,
@@ -385,20 +392,8 @@ export class WorkspaceService {
     }
   }
 
-  /**
-   * The commit a task's branch stands at, or null when the branch is gone.
-   * Host bookkeeping, not a gate: the reviewer's brief names the head an
-   * independent reviewer reads (a review reads the builder's branch, which
-   * may have no pull request yet), and a re-review counts a round only when
-   * this moved.
-   */
-  async branchHead(repoDir: string, branch: string): Promise<string | null> {
-    try {
-      const sha = await git(repoDir, ["rev-parse", "--verify", "--quiet", `${branch}^{commit}`]);
-      return sha || null;
-    } catch {
-      return null;
-    }
+  branchHead(repoDir: string, branch: string): Promise<string | null> {
+    return readBranchHead(repoDir, branch);
   }
 
   /**
@@ -488,6 +483,10 @@ export class WorkspaceService {
               this.fetchDefaultBranch(repoDir, working || (await defaultBranchName(repoDir))),
           }),
     });
+  }
+
+  sinceRead(repoDir: string, from: string, to: string): Promise<SinceRead | null> {
+    return readSince(repoDir, from, to);
   }
 
   /** The commit's git tree id (`readFilesTree`); null when the commit is not here. */
@@ -1157,7 +1156,8 @@ export class WorkspaceService {
    * branch the folder has checked out. Deliberately forge-agnostic: pure
    * local git, fast-forward when possible, a merge commit otherwise, and
    * never a forge API. With that branch checked out the merge runs in the
-   * folder, which must be clean; on any other branch the folder is never
+   * folder, which must hold nothing the merge could lose
+   * (`requireFolderTakesMerge`); on any other branch the folder is never
    * touched (`landBesideFolder`). A conflict refuses with the concrete reason
    * and leaves the project exactly as found.
    */
@@ -1182,12 +1182,15 @@ export class WorkspaceService {
       const refusal = beforeDispatch?.(head);
       if (refusal) throw new Error(refusal);
     };
+    // A branch already in, merged by hand (#1074), lands with nothing to
+    // write: a merge commit beside the folder would add an empty one.
+    if (base === head) {
+      check();
+      return { mode: "fast-forward", into };
+    }
     const message = composedName("integrate task work", this.naming());
     if (into === current) {
-      const dirty = await git(repoDir, ["status", "--porcelain"]);
-      if (dirty) {
-        throw new Error("The repository has uncommitted changes; commit or stash them first.");
-      }
+      await requireFolderTakesMerge(repoDir, base, head);
       check();
       try {
         await git(repoDir, ["merge", "--ff-only", head]);
@@ -1209,6 +1212,20 @@ export class WorkspaceService {
     }
     const mode = await landBesideFolder({ repoDir, branch, into, target, head, message, check });
     return { mode, into };
+  }
+
+  /**
+   * The head of a task's branch once it is in the branch its local merge
+   * lands in (`landTaskWork`), merged there by hand (#1074); undefined while
+   * it is not, or when either cannot be read.
+   */
+  async landedHead(
+    workspace: Pick<TaskWorkspace, "taskId" | "branch" | "repoDir">,
+  ): Promise<string | undefined> {
+    const { repoDir, taskId } = workspace;
+    const working = this.options.workingBranch?.(repoDir, taskId || undefined);
+    const into = await landingBranch(repoDir, working).catch(() => "");
+    return headLandedIn(repoDir, workspace.branch, into);
   }
 
   /**
@@ -1608,26 +1625,6 @@ async function deleteTree(dir: string): Promise<void> {
   } catch {
     await rm(dir, { recursive: true, force: true });
   }
-}
-
-/**
- * The branch a local merge lands in (`landTaskWork`): the working branch when
- * one is set, else the host default when it is a local branch here, else the
- * checked-out branch; empty on a detached HEAD with neither.
- */
-export async function landingBranch(
-  repoDir: string,
-  workingBranch?: string | null,
-): Promise<string> {
-  const configured = workingBranch?.trim();
-  if (configured) {
-    if (!(await resolveCommit(repoDir, `refs/heads/${configured}`)))
-      throw new Error(m.projectsWorkingBranchMissing({ branch: configured }));
-    return configured;
-  }
-  const named = await defaultBranchName(repoDir);
-  if (await resolveCommit(repoDir, `refs/heads/${named}`)) return named;
-  return git(repoDir, ["symbolic-ref", "--quiet", "--short", "HEAD"]).catch(() => "");
 }
 
 async function isMatchingWorktree(cwd: string, branch: string): Promise<boolean> {

@@ -17,7 +17,7 @@ A replacement uses its final width immediately, with no width easing.
 A new card never steals the shown one - it lands on the stack unseen, and the pager says so: an `--accent` dot (6px, `--radius-pill`, ringed in `--bg-0`) on the arrow that leads to it, and one accent mono Badge "1 new" beside the pager, positioned outside the centred arrow group so the arrows never move under the pointer.
 While a new card other than the shown one is on the pager, the badge is a button (`onNew`, `newKeys`: `⌥⇧⌘]`): a press shows the first of them in the pager's order, most important first, and each later press the next, passing over the cards earlier presses left or showed, whether or not those sightings came back, and never going round to them again; once it has shown each, it comes back once to a card it passed before that card's body drew, and then the badge goes away (`newLeft` false), leaving the arrows' dots; it is a jump, one crossfade, and the page number changes at once.
 A card the window reported seen reads as read at once, before the owner's mark comes back (the intent table's `seen`, `src/shared/intents.ts`), so quick presses walk on rather than back to a card already shown; a sighting the owner refuses makes the card new again.
-When the only new card is the shown one, its sighting not yet confirmed, the badge is a plain count.
+When the only new card is the shown one, its sighting not yet confirmed, the badge is a button too (`onSeeShown`), with the same look and no key of its own: a press sends that card's sighting at once, the press itself saying someone is there, and its rest label and description say "Mark this card as read"; Tab reaches it like any button.
 A dot sits on an arrow while a new card lies that way before the pager's end; going round lights no dot.
 A reply never moves a card (INF-770): the shown card stays in its place with its thread, and when its author answers it redraws there, with the released update marked new until a foreground view draws it.
 An author leaves `holds_place` unset unless the use case requires continuous attention on the card.
@@ -74,7 +74,7 @@ Peeks use the same solid surface at full opacity: depth comes from their offset 
 Each entry drawing owns its peeks, so they share its readiness, fade, movement and retirement; the pager's envelope paints no separate decoration.
 A closed drawing drops away immediately with its peeks even when its successor cannot draw yet.
 
-Cards sort by priority, oldest first within each band.
+Cards sort by priority; within each band, cards about more urgent tasks come first, then the oldest.
 Whenever the shown card leaves (close, Put aside, closing action, merge, withdrawal or task closure), reveal the first unread card in that order (the captain's FI3-711 rule), else the card after it, else at the last card the one before it (INF-3155), on the Mac, iPhone and iPad alike; a reply moves nothing.
 A withdrawal of a card the user had seen moves nothing: the card stays in its place, ended, until the user closes it (`ResponseCard.prompt.md`).
 The initial stack restores unread cards from the card owner's saved seen observations, without an arrival pulse or a continuity jump.
@@ -153,6 +153,6 @@ Columns stand only where the stage would otherwise sit empty beside a full-size 
 Each column rests vertically centred on the stage, as the card does, and keeps its own surface: the list as in the list view, the conversation as its card, with Hide only where it gives the list back and no size control.
 The pager hangs under the card's column, and the main message and the strip of the last turn stand centred under it too.
 The switch lights every view on screen, each shown at rest, and marks the one whose column holds the keyboard with a 12 by 1 px line 2 px above its button's foot, in the segment's own color (`aria-current`); a press on any segment puts the keyboard in its column.
-A maximized card covers the columns as it covers the window, and restoring it brings them back.
+A maximized card covers the columns in the room between any open side panels, and restoring it brings them back.
 Moving among the columns slides nothing: focus moves, and the switch's underline follows it.
 
