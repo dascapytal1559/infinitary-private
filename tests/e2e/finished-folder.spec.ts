@@ -89,6 +89,9 @@ test("verified folder work finishes through its owner and preserves the project"
     title: "Check the project folder",
     status: "idle",
     outcome: FOLDER_CHECK_EVIDENCE,
+    // A folder task has no working copy, so only a recorded conversation tells the launch that its
+    // start finished. Without one the app starts it again, and that turn holds the close.
+    sessionFile: "folderwork.jsonl",
     repoId: "folder-repo",
     repoDir,
     worktreeDir: "",

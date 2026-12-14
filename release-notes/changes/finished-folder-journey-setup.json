@@ -1,0 +1,8 @@
+{
+  "exclusions": [
+    {
+      "id": "finished-folder-journey-setup",
+      "reason": "Changes only the setup of one end-to-end test; the app behaves as before."
+    }
+  ]
+}
