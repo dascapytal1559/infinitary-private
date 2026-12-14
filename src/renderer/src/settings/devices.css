@@ -541,6 +541,7 @@ select.fm-devices-address {
   border: 1px solid var(--line-2);
   border-radius: var(--radius-s);
   padding: 6px 8px;
+  --select-inset: 8px;
 }
 
 /* A project's Runs on, the same kind of select as the address (components/devices/RunsOn). */
@@ -551,6 +552,7 @@ select.fm-runs-on {
   border: 1px solid var(--line-2);
   border-radius: var(--radius-s);
   padding: 6px 8px;
+  --select-inset: 8px;
   max-width: 100%;
 }
 

@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "select-chevrons-set-in",
+      "kind": "fix",
+      "title": "Drop-down arrows no longer crowd the edge of their boxes",
+      "body": "In Settings and on cards, the arrow of a drop-down now sits as far in from its edge as the words do on the other side, and takes the color of the words.",
+      "area": "settings",
+      "picture": {
+        "dark": "select-chevrons-set-in-dark.webp",
+        "light": "select-chevrons-set-in-light.webp",
+        "alt": "Settings showing the Full access drop-down with its arrow set in from the right edge as far as the words are from the left"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

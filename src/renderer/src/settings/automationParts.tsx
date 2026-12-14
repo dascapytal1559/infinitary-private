@@ -29,8 +29,9 @@ export const SELECT_STYLE: React.CSSProperties = {
   border: "1px solid var(--line-1)",
   borderRadius: "var(--radius-m)",
   padding: "9px 10px",
+  "--select-inset": "10px",
   minWidth: 0,
-};
+} as React.CSSProperties;
 export const TEXTAREA_STYLE: React.CSSProperties = {
   fontFamily: "var(--font-ui)",
   fontSize: "var(--text-base)",

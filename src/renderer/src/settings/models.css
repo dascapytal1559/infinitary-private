@@ -384,6 +384,7 @@
   border: 1px solid var(--line-1);
   border-radius: var(--radius-s);
   padding: var(--space-1) var(--space-2);
+  --select-inset: var(--space-2);
   cursor: pointer;
   max-width: 100%;
 }
@@ -417,6 +418,7 @@
   border: 1px solid var(--line-2);
   border-radius: var(--radius-s);
   padding: var(--space-2);
+  --select-inset: var(--space-2);
 }
 .fm-models-speed p {
   margin: 0;

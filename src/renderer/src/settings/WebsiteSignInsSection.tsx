@@ -152,6 +152,7 @@ function SignInList({
                       border: "1px solid var(--line-2)",
                       borderRadius: "var(--radius-s)",
                       padding: "var(--space-1) var(--space-2)",
+                      ...({ "--select-inset": "var(--space-2)" } as object),
                     }}
                   >
                     <option value="ask">{ASK_EACH_TIME_LABEL}</option>
