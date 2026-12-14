@@ -7,7 +7,7 @@ source:
   "#general":
     "29a5c99d0d2bd918"
   "#appearance":
-    "72108f7fa9183ce8"
+    "9e41ffc834713011"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -116,6 +116,7 @@ Trên máy tính nơi thuyền phó của bạn sống, chúng nằm dưới **T
 - **Nhóm hoạt ảnh thủy thủ đoàn theo dự án** xếp thủy thủ đoàn của mỗi dự án ngồi cùng nhau trong hoạt ảnh thủy thủ đoàn, dù máy tính nào đang chạy họ.
   Mặc định công tắc này tắt, và chỉ hiện khi bạn có từ hai dự án trở lên.
   Tìm kiếm lệnh và thuyền phó cũng có thể chuyển nó.
+  Mỗi dự án hiện bằng biểu tượng của nó ở giữa thủy thủ đoàn của dự án.
 - **Lớp phủ cửa sổ**, trên máy Mac, đặt mức màu chủ đề phủ lên nền mờ.
   Mặc định là 40%, giúp chữ vẫn dễ đọc trên một màn hình nền sáng.
 - **Chủ đề** là **Tối**, **Sáng**, hoặc một trong mười ba chủ đề mang tên người tạo, chẳng hạn **Dracula**, **Catppuccin Mocha** hoặc **Rosé Pine Dawn**.

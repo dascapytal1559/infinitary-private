@@ -1,3 +1,4 @@
+import CoreGraphics
 import Metal
 import simd
 
@@ -19,6 +20,9 @@ final class ScenePenGPU {
         /// Two textures per layer: the layer, and the scratch its blur passes alternate with.
         fileprivate var textures: [(MTLTexture, MTLTexture)] = []
     }
+
+    /// Each picture a batch has laid, uploaded once; the render thread's own.
+    private var pictures: [ObjectIdentifier: (image: CGImage, texture: MTLTexture)] = [:]
 
     /// The shaders compile once per process, on the thread that first needs them, never the main thread's.
     private static let compiled = NSLock()
@@ -87,7 +91,8 @@ final class ScenePenGPU {
         for index in 0..<batch.targetCount {
             for run in batch.targets[index].runs where batch.targets[index].instances[run.start].kind == .layer {
                 let record = records + offsets[index] + run.start, layer = Int(record.pointee.geo0.z)
-                guard let texture = textures[layer]?.0 else { continue }
+                // A picture fills its own texture, so its quad reads all of it (geo0.xy stays 1).
+                guard layer >= 0, let texture = textures[layer]?.0 else { continue }
                 record.pointee.geo0.x = Float(batch.targets[layer].width) / Float(texture.width)
                 record.pointee.geo0.y = Float(batch.targets[layer].height) / Float(texture.height)
             }
@@ -96,7 +101,7 @@ final class ScenePenGPU {
         for index in stride(from: batch.targetCount - 1, through: 1, by: -1) {
             let layer = batch.targets[index]
             guard let pair = textures[index] else { return }
-            draw(layer, offset: offsets[index], into: pair.0, width: layer.width, height: layer.height,
+            draw(batch, layer, offset: offsets[index], into: pair.0, width: layer.width, height: layer.height,
                  instances: instances, points: points, textures: textures, commands: commands)
             guard layer.blurHalf > 0 else { continue }
             for pass in 0..<6 {
@@ -118,11 +123,24 @@ final class ScenePenGPU {
                 encoder.endEncoding()
             }
         }
-        draw(batch.targets[0], offset: 0, into: target, width: batch.targets[0].width, height: batch.targets[0].height,
+        draw(batch, batch.targets[0], offset: 0, into: target, width: batch.targets[0].width, height: batch.targets[0].height,
              instances: instances, points: points, textures: textures, commands: commands)
     }
 
-    private func draw(_ target: PenBatch.Target, offset: Int, into texture: MTLTexture, width: Int, height: Int,
+    private func pictureTexture(of image: CGImage) -> MTLTexture? {
+        if let held = pictures[ObjectIdentifier(image)] { return held.texture }
+        guard let bitmap = ScenePen.bitmap(width: image.width, height: image.height), let data = bitmap.data else { return nil }
+        bitmap.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: Self.pixelFormat, width: image.width, height: image.height, mipmapped: false)
+        guard let texture = device.makeTexture(descriptor: descriptor) else { return nil }
+        texture.replace(region: MTLRegionMake2D(0, 0, image.width, image.height), mipmapLevel: 0, withBytes: data, bytesPerRow: bitmap.bytesPerRow)
+        // A redrawn picture is a new image, so the ones a changed theme or icon left behind are dropped together.
+        if pictures.count >= 64 { pictures.removeAll() }
+        pictures[ObjectIdentifier(image)] = (image, texture)
+        return texture
+    }
+
+    private func draw(_ batch: PenBatch, _ target: PenBatch.Target, offset: Int, into texture: MTLTexture, width: Int, height: Int,
                       instances: MTLBuffer, points: MTLBuffer, textures: [Int: (MTLTexture, MTLTexture)], commands: MTLCommandBuffer) {
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = texture
@@ -142,9 +160,10 @@ final class ScenePenGPU {
             let end = number + 1 < target.runs.count ? target.runs[number + 1].start : target.instances.count
             guard end > run.start else { continue }
             if target.instances[run.start].kind == .layer {
-                guard let layer = textures[Int(target.instances[run.start].geo0.z)] else { continue }
+                let named = Int(target.instances[run.start].geo0.z)
+                guard let laid = named < 0 ? pictureTexture(of: batch.images[-named - 1]) : textures[named]?.0 else { continue }
                 encoder.setRenderPipelineState(layers)
-                encoder.setFragmentTexture(layer.0, index: 0)
+                encoder.setFragmentTexture(laid, index: 0)
                 encoder.setVertexBufferOffset((offset + run.start) * step, index: 0)
                 encoder.setFragmentBufferOffset((offset + run.start) * step, index: 0)
                 encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4, instanceCount: 1)

@@ -134,6 +134,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneUpdate.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneWords.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/ReadOnlySession.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/ReadOnlySession+ProjectIcons.swift",
     // INF-5445 piece 2: every card's draft, which the session reads at each welcome and every card on Home writes.
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneCardDrafts.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneDraftSync.swift",
@@ -274,6 +275,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/PhoneFixedStars.swift",
     "ios/Infinitary/InfinitaryApp/PhoneFocusLight.swift",
     "ios/Infinitary/InfinitaryApp/PhoneLargeFleet.swift",
+    "ios/Infinitary/InfinitaryApp/PhoneProjectSun.swift",
     "ios/Infinitary/InfinitaryApp/PhoneSceneCompanions.swift",
     "ios/Infinitary/InfinitaryApp/PhoneSceneData.generated.json",
     "ios/Infinitary/InfinitaryApp/PhoneSceneRate.swift",

@@ -6359,6 +6359,10 @@
     <string name="settingsProjectsFolderSave">Lưu</string>
     <string name="settingsProjectsFolderUseDefault">Dùng mặc định</string>
     <string name="settingsProjectsGroupNameDescription">Dự án của bạn vẫn giữ mã %1$s và lịch sử của nó. Mỗi kho lưu trữ giữ nguyên tên riêng.</string>
+    <string name="settingsProjectsIcon">Biểu tượng</string>
+    <string name="settingsProjectsIconChange">Thay đổi</string>
+    <string name="settingsProjectsIconDescription">Hiện ở giữa đội của dự án này trên trang chủ.</string>
+    <string name="settingsProjectsIconRemove">Gỡ</string>
     <string name="settingsProjectsIntro">Thêm dự án tại đây hoặc nhờ thuyền phó, và mở một dự án để chỉnh cách vận hành. Mỗi dòng chỉ nêu những điểm khác với dự án mới: mặc định dự án mới được đề xuất dưới dạng pull request tại nơi lưu trữ, chờ bạn đồng ý trước khi gộp, dùng Độ kỹ lưỡng Mặc định và chạy trên máy tính được chọn tự động.</string>
     <string name="settingsProjectsLabel">Dự án</string>
     <string name="settingsProjectsMoveChoose">Chọn một dự án</string>

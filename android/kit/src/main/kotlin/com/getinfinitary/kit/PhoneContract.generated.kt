@@ -183,6 +183,7 @@ enum class PhoneRequest(val raw: String) {
     `crewGrouping`("inf:settings:crew-grouping:get"),
     `crewGroupingSet`("inf:settings:crew-grouping:set"),
     `ownThemes`("inf:settings:own-themes:get"),
+    `projectIcon`("inf:projects:icon"),
     `sentPicture`("inf:pictures:sent"),
     `firstRun`("inf:app:first-run"),
     `viewAnswer`("inf:view:answer"),

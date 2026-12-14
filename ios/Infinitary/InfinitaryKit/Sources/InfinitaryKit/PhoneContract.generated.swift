@@ -168,6 +168,7 @@ public enum PhoneRequest: String, Sendable {
     case crewGrouping = "inf:settings:crew-grouping:get"
     case crewGroupingSet = "inf:settings:crew-grouping:set"
     case ownThemes = "inf:settings:own-themes:get"
+    case projectIcon = "inf:projects:icon"
     case sentPicture = "inf:pictures:sent"
     case firstRun = "inf:app:first-run"
     case viewAnswer = "inf:view:answer"

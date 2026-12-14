@@ -5924,6 +5924,10 @@ settingsProjectsFolderPickerFailed
 settingsProjectsFolderSave		
 settingsProjectsFolderUseDefault		
 settingsProjectsGroupNameDescription	key	
+settingsProjectsIcon		
+settingsProjectsIconChange		
+settingsProjectsIconDescription		
+settingsProjectsIconRemove		
 settingsProjectsIntro		
 settingsProjectsLabel		
 settingsProjectsMoveChoose		

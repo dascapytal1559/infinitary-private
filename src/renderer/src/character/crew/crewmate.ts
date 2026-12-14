@@ -53,6 +53,8 @@ export type CrewColors = {
   quiet?: Rgb;
   /** The app background: a supernova's white light keeps its own ink on a light one (../supernova). */
   bg?: Rgb;
+  /** A project sun's glow at its centre (--project-sun-glow). */
+  sunGlow?: number;
 };
 
 type Vec3 = readonly [number, number, number];

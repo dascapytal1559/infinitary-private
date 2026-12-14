@@ -34,6 +34,7 @@ final class PhoneSceneRenderer: NSObject, @unchecked Sendable {
         /// Whether `lit` names a computer: a grouped crewmate's rest lights its computer's crew across every group, while the
         /// held focus still lights a project (the desktop's `restedLight` with `computerOf`).
         var litComputer = false
+        var suns = PhoneSceneSuns.none
         /// Names the drawing for the DEBUG frame sample (`characterEvidenceSource`).
         var source = ""
     }
@@ -239,7 +240,7 @@ final class PhoneSceneRenderer: NSObject, @unchecked Sendable {
         let frame = lit(crew.frame(roster: roster, now: now, settled: still, warp: CharacterWarp.frame(pose, coreR: 280 * 0.27),
                                    supernova: CharacterSupernova.frame(pose, coreR: 280 * 0.27),
                                    meteors: CharacterMeteors.frame(pose, coreR: 280 * 0.27, home: cache.stormHome)),
-                        project: input.lit, byComputer: input.litComputer, elapsed: lightElapsed, duration: still ? 0 : PhoneTheme.surfaceSeconds)
+                        roster: roster, project: input.lit, byComputer: input.litComputer, elapsed: lightElapsed, duration: still ? 0 : PhoneTheme.surfaceSeconds)
         let palette = input.palette
         // A warp's wormhole and stars lie behind every crewmate and the first mate.
         if let warp = crew.warp {
@@ -255,7 +256,8 @@ final class PhoneSceneRenderer: NSObject, @unchecked Sendable {
         if let meteors {
             CharacterMeteors.drawSky(meteors, at: CGPoint(x: roster.homeX, y: roster.height / 2), scale: PhoneSceneRoster.ringScale, palette: palette, near: false, in: &pen)
         }
-        PhoneCrewPainter.draw(frame, roster: roster, now: now, still: still, in: &pen, palette: palette)
+        PhoneCrewPainter.draw(frame, roster: roster, now: now, still: still, in: &pen, palette: palette,
+                              suns: input.suns, sunLights: lights, zoom: input.scale)
         var firstmate = pen
         firstmate.translateBy(x: roster.homeX - 140, y: roster.height / 2 - 140)
         CharacterPainter.draw(pose, in: &firstmate, size: CGSize(width: 280, height: 280), cache: cache, palette: palette, source: input.source)
@@ -272,9 +274,13 @@ final class PhoneSceneRenderer: NSObject, @unchecked Sendable {
 
 extension PhoneSceneRenderer {
     /// The frame with each crewmate's light eased toward the lit project and folded into its alpha; nothing moves.
-    fileprivate func lit(_ frame: PhoneSceneMotion.Frame, project: String?, byComputer: Bool, elapsed: Double, duration: Double) -> PhoneSceneMotion.Frame {
+    fileprivate func lit(_ frame: PhoneSceneMotion.Frame, roster: PhoneSceneRoster, project: String?, byComputer: Bool, elapsed: Double, duration: Double) -> PhoneSceneMotion.Frame {
         let key = { (task: PhoneTask) in byComputer ? PhoneSceneRoster.computerID(task) : task.projectId }
-        lightMoving = PhoneFocusLight.step(frame.glyphs.map { ($0.task.id, key($0.task)) }, lit: project, state: &lights,
+        // A sun dims with its project's crew; while a computer is lit, no project's sun is out of the light.
+        let suns = PhoneSceneSuns.groups(roster).map { group in
+            (group.id, byComputer ? project ?? "" : String(group.id.dropFirst(PhoneCrewGroups.prefix.count)))
+        }
+        lightMoving = PhoneFocusLight.step(frame.glyphs.map { ($0.task.id, key($0.task)) } + suns, lit: project, state: &lights,
                                            elapsed: elapsed, duration: duration)
         guard lights.values.contains(where: { $0 != 1 }) else { return frame }
         var drawn = frame
@@ -328,6 +334,7 @@ struct PhoneSceneBackdrop {
     let bracketed: (task: String, computer: String)?
     var lit: String? = nil
     var litComputer = false
+    var suns = PhoneSceneSuns.none
 
     struct Key: PreferenceKey {
         static let defaultValue: PhoneSceneBackdrop? = nil
@@ -347,7 +354,7 @@ extension View {
                                       still: backdrop.still, running: backdrop.running,
                                       offset: CGSize(width: backdrop.offset.width + stage.minX, height: backdrop.offset.height + stage.minY),
                                       scale: backdrop.scale, selection: backdrop.selection, bracketed: backdrop.bracketed, lit: backdrop.lit,
-                                      litComputer: backdrop.litComputer)
+                                      litComputer: backdrop.litComputer, suns: backdrop.suns)
                         // One surface per renderer: a new scene attaches its own drawing rather than borrowing the last one's.
                         .id(ObjectIdentifier(backdrop.renderer))
                 }
@@ -371,6 +378,7 @@ struct PhoneSceneSurface: UIViewRepresentable {
     var bracketed: (task: String, computer: String)?
     var lit: String?
     var litComputer = false
+    var suns = PhoneSceneSuns.none
 
     func makeUIView(context: Context) -> PhoneSceneSurfaceView {
         let view = PhoneSceneSurfaceView()
@@ -387,7 +395,7 @@ struct PhoneSceneSurface: UIViewRepresentable {
         #endif
         renderer.update(.init(roster: roster, state: state, fold: fold, still: still, running: running, offset: offset, scale: scale,
                               palette: CharacterPainter.Palette(context.environment), selection: selection, bracketed: bracketed, lit: lit,
-                              litComputer: litComputer, source: source))
+                              litComputer: litComputer, suns: suns, source: source))
     }
 
     static func dismantleUIView(_ view: PhoneSceneSurfaceView, coordinator: ()) {

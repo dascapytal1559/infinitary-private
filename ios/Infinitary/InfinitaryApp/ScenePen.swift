@@ -101,6 +101,20 @@ struct ScenePen {
         }
     }
 
+    /// An upright picture stretched over `rect`.
+    func draw(_ image: CGImage, in rect: CGRect) {
+        guard opacity > 0 else { return }
+        if case .batch(let batch, let target, let device) = surface {
+            batch.image(image, over: rect, opacity: opacity, transform: transform.concatenating(device), target: target)
+            return
+        }
+        apply { cg in
+            // Both a Canvas and the render surface draw top down, so the picture is flipped back upright over its rectangle.
+            cg.translateBy(x: 0, y: rect.minY + rect.maxY); cg.scaleBy(x: 1, y: -1)
+            cg.draw(image, in: rect)
+        }
+    }
+
     /// `GraphicsContext`'s blurred layer: `draw` paints into its own transparent layer over `bounds` (in this pen's
     /// space), which is blurred as SwiftUI's `.blur(radius:)` blurs (a Gaussian whose deviation is half the radius)
     /// and laid over this context at `opacity`.

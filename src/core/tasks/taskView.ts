@@ -445,6 +445,7 @@ export function projectViews(
   const cutoff = now - BOARD_RECENT_MS;
   const counts = new Map<string, ProjectView["counts"]>();
   const tags = options.tasks.projects.tags.views();
+  const icons = options.tasks.projects.icons.hashes();
   for (const record of all) {
     const entry = counts.get(record.projectId) ?? {
       needsYou: 0,
@@ -476,7 +477,9 @@ export function projectViews(
         a.createdAt - b.createdAt ||
         a.id.localeCompare(b.id),
     )
-    .map((project) => projectView(options, project, counts, tags.get(project.id) ?? []));
+    .map((project) =>
+      projectView(options, project, counts, tags.get(project.id) ?? [], icons.get(project.id)),
+    );
 }
 
 function tagsOf<T>(tags: readonly T[]): { tags?: T[] } {
@@ -488,6 +491,7 @@ function projectView(
   project: ProjectRecord,
   counts: Map<string, ProjectView["counts"]>,
   tags: readonly ProjectTagView[],
+  icon: string | undefined,
 ): ProjectView {
   const repos = options.tasks.projects.repositoriesOf(project.id).flatMap((member) => {
     const repo = options.repos.get(member.id);
@@ -510,6 +514,7 @@ function projectView(
     repo: repos[0] ?? null,
     ...(repos.length > 0 ? { repos } : {}),
     archived: project.archivedAt !== null,
+    ...(icon ? { icon } : {}),
     ...tagsOf(tags),
     counts: counts.get(project.id) ?? NO_COUNTS,
   };

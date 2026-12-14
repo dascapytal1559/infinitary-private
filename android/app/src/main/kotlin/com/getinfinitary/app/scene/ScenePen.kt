@@ -84,6 +84,24 @@ class ScenePen private constructor(
         }
     }
 
+    /** A picture stretched over `rect` in this pen's space, such as a project's sun; the pen keeps no copy of it. */
+    fun image(bitmap: Bitmap, rect: Rect) {
+        if (opacity <= 0) return
+        val m = transform.concatenating(surface.device)
+        when (val s = surface) {
+            is Surface.OnBatch -> s.batch.image(bitmap, rect, opacity, blend, m, s.target)
+            is Surface.OnCanvas -> {
+                s.canvas.save()
+                s.canvas.concat(m.matrix())
+                val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
+                paint.alpha = alphaByte(opacity)
+                if (blend == PenBlend.ADDITIVE) paint.blendMode = BlendMode.PLUS
+                s.canvas.drawBitmap(bitmap, null, RectF(rect.minX.toFloat(), rect.minY.toFloat(), rect.maxX.toFloat(), rect.maxY.toFloat()), paint)
+                s.canvas.restore()
+            }
+        }
+    }
+
     /**
      * SwiftUI's blurred layer: `draw` paints into its own transparent layer over `bounds` (in this pen's space), which
      * is blurred as `.blur(radius:)` blurs (a Gaussian whose deviation is half the radius) and laid over this pen at

@@ -48,6 +48,9 @@ class PenBatch {
     var pointCount = 0
         private set
 
+    /** The frame's pictures; a layer record names one by a negative layer index, the first by -1. */
+    val images = ArrayList<android.graphics.Bitmap>()
+
     /** Device pixels per point of the frame. */
     var scale = 1.0
         private set
@@ -61,6 +64,7 @@ class PenBatch {
         targetCount = 1
         targetList[0].width = width; targetList[0].height = height; targetList[0].blurHalf = 0
         pointCount = 0
+        images.clear()
         this.scale = scale
         this.glow = glow
     }
@@ -179,6 +183,13 @@ class PenBatch {
         set(8, 1f, 1f, layer.toFloat(), 0f)
         set(20, 0f, 1f, opacity.toFloat(), 0f)
         append(target, blend)
+    }
+
+    /** Lays a picture over `target` as a layer is laid. */
+    fun image(bitmap: android.graphics.Bitmap, rect: Rect, opacity: Double, blend: PenBlend, m: Affine, target: Int) {
+        if (opacity <= 0) return
+        images.add(bitmap)
+        lay(-images.size, rect, opacity, blend, m, target)
     }
 
     /**

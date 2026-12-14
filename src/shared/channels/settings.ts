@@ -87,6 +87,31 @@ export const settingsChannels = {
     request: z.tuple([z.string().min(1), z.string().trim().min(1)]),
     response: z.object({ id: z.string(), name: z.string(), was: z.string() }),
   },
+  // A project's icon (docs/crew-orbits.md, "Project suns",
+  // `project-icons.md`): read by the hash the board names, and set or cleared
+  // from the picture's bytes or a file on the first mate's computer.
+  "inf:projects:icon": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1)]),
+    response: z.object({ png: z.string() }).nullable(),
+  },
+  "inf:projects:set-icon": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([
+      z.string().min(1),
+      z
+        .union([
+          z.strictObject({ data: z.string().min(1).max(7_000_000) }),
+          z.strictObject({ path: z.string().min(1) }),
+        ])
+        .nullable(),
+    ]),
+    response: z.object({ id: z.string(), name: z.string(), cleared: z.boolean() }),
+  },
   // A project's own tags (docs/task-tags.md, `project-tags.md`): add one,
   // edit its name or description, or remove it from every task. Settings
   // and the first mate's `project-tags` line share it; a refusal throws

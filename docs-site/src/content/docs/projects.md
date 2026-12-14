@@ -256,6 +256,16 @@ Once an account is limited with **Use on**, a project's page in **Settings → P
 To change it, open the account's menu in **Settings → Intelligence** and choose **Use on**; see [Choose which account does what](/subscriptions-and-quota/#choose-which-account-does-what).
 If no account may run the project, its work waits until one does.
 
+## Project icons
+
+While **Group crew animation by project** is on, each project shows as its icon at the center of its crew on Home.
+Rest the pointer on it, or Tab to it, to see its name and counts.
+Press it to focus the window on that project, and press Esc to show every project again.
+A project without an icon shows the first letter of its name.
+Your first mate uses the repository's own app icon or favicon, or a picture you attach.
+To change it yourself, open the project in **Settings → Projects** and press **Change** or **Remove** on its **Icon** row.
+It takes a PNG, JPEG, WebP or SVG picture.
+
 ## Remove a project
 
 1. Open the project in **Settings → Projects**.

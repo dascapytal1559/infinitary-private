@@ -7,7 +7,7 @@ source:
   "#general":
     "29a5c99d0d2bd918"
   "#appearance":
-    "72108f7fa9183ce8"
+    "9e41ffc834713011"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -118,6 +118,7 @@ Quand **Vos panneaux** est désactivé, la liste apparaît sous l’interrupteur
 - **Grouper l’animation de l’équipage par projet** réunit les équipiers de chaque projet dans l’animation de l’équipage, quel que soit l’ordinateur qui les exécute.
   Il est désactivé par défaut et apparaît tant que vous avez au moins deux projets.
   La recherche de commandes et votre second peuvent aussi le basculer.
+  Chaque projet apparaît avec son icône au centre de son équipage.
 - **Voile de la fenêtre**, sur un Mac, règle la part de la couleur du thème qui recouvre l’arrière-plan flouté.
   40 % est la valeur par défaut, qui garde le texte lisible sur un bureau clair.
 - **Thème** est **Sombre**, **Clair** ou l’un de treize thèmes sous le nom que leur a donné leur auteur, comme **Dracula**, **Catppuccin Mocha** ou **Rosé Pine Dawn**.

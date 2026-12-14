@@ -6,7 +6,8 @@ enum PhoneCrewPainter {
         Path(ellipseIn: CGRect(x: at.x - r, y: at.y - r, width: r * 2, height: r * 2))
     }
     static func draw(_ frame: PhoneSceneMotion.Frame, roster: PhoneSceneRoster, now: Double, still: Bool,
-                     in context: inout ScenePen, palette: CharacterPainter.Palette) {
+                     in context: inout ScenePen, palette: CharacterPainter.Palette,
+                     suns: PhoneSceneSuns = .none, sunLights: [String: Double] = [:], zoom: CGFloat = 1) {
         // The large fleet's star dust lies under everything else, each grain its own mix of the accent and the quiet foreground.
         for grain in frame.dust where grain.alpha > 0.005 {
             context.fill(circle(grain.point, grain.size), with: .color(palette.acc.mix(palette.quiet, grain.tint).color(grain.alpha * palette.boost)))
@@ -27,7 +28,25 @@ enum PhoneCrewPainter {
                 if let from = byID[join.from], let to = byID[join.to] { starJoin(from, to, in: &context, palette: palette) }
             }
         }
-        for glyph in frame.glyphs {
+        // A sun sits between its far and near crew: the far half passes behind it, the near half in front.
+        let groups = suns.images.isEmpty ? [] : PhoneSceneSuns.groups(roster)
+        for group in groups { glow(at: CGPoint(x: group.x, y: roster.height / 2), suns: suns, light: sunLights[group.id] ?? 1, zoom: zoom, in: &context, palette: palette) }
+        let near = groups.isEmpty ? frame.glyphs : frame.glyphs.filter { $0.depth >= 0.5 }
+        if !groups.isEmpty {
+            for glyph in frame.glyphs where glyph.depth < 0.5 {
+                streak(glyph, in: &context, palette: palette)
+                draw(glyph, now: now, still: still, in: &context, palette: palette)
+            }
+        }
+        for group in groups {
+            guard let image = suns.images[group.id] else { continue }
+            // Its screen size whatever the scene's zoom, as every label keeps its own.
+            let side = PhoneSceneSuns.iconPoints / zoom
+            var pen = context
+            pen.opacity *= sunLights[group.id] ?? 1
+            pen.draw(image, in: CGRect(x: group.x - side / 2, y: roster.height / 2 - side / 2, width: side, height: side))
+        }
+        for glyph in near {
             streak(glyph, in: &context, palette: palette)
             draw(glyph, now: now, still: still, in: &context, palette: palette)
         }
@@ -35,6 +54,14 @@ enum PhoneCrewPainter {
             context.fill(circle(point, 5), with: .radialGradient(PenGradient(colors: [palette.acc.color(0.6 * strength), palette.acc.color(0)]), center: point, startRadius: 0, endRadius: 5))
             context.fill(circle(point, 2), with: .color(palette.acc.color(strength)))
         }
+    }
+    private static func glow(at center: CGPoint, suns: PhoneSceneSuns, light: Double, zoom: CGFloat,
+                             in context: inout ScenePen, palette: CharacterPainter.Palette) {
+        let radius = PhoneSceneSuns.glowPoints / zoom, strength = suns.glow * light
+        let gradient = PenGradient(stops: [.init(color: palette.acc.color(strength), location: 0),
+                                           .init(color: palette.acc.color(strength * 0.45), location: 0.45),
+                                           .init(color: palette.acc.color(0), location: 1)])
+        context.fill(circle(center, radius), with: .radialGradient(gradient, center: center, startRadius: 0, endRadius: radius))
     }
     /// A program as the desktop's drawConstellation draws it: the faint rings its running parts circle on, brighter in
     /// front of the mark, the mark, and the gem inside it, one wire for each share of the program finished.

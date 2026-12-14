@@ -60,6 +60,7 @@ const requests = {
   crewGrouping: "inf:settings:crew-grouping:get", crewGroupingSet: "inf:settings:crew-grouping:set",
   // INF-6888's part 3: the person's own color themes worked out, which the phone draws under Yours (docs/themes.md).
   ownThemes: "inf:settings:own-themes:get",
+  projectIcon: "inf:projects:icon",
   // INF-7521's plan, part 3: each picture the captain sent, read by its record and number (docs/composer.md, "Pictures you sent").
   sentPicture: "inf:pictures:sent",
   // INF-9573's plan, part 1: the first-run record so the phone shows the stage greeting on an empty home.

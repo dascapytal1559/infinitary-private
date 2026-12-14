@@ -242,6 +242,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
   // Each project is looked at once for files of the team queue the app once
   // shipped, in the background.
   if (!paused) void services.teamQueueLeft.lookAll().catch(() => {});
+  if (!paused) services.projectIcons.ask();
   // Each project's folder is read once against where the project lives, in
   // the background, so the window opens as fast as before (INF-572).
   if (!paused) void services.supervisor.inPlaceWork.checkFoldersAtStart();

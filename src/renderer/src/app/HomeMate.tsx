@@ -170,6 +170,10 @@ export const HomeMate = memo(function HomeMate() {
     [crewGrouping, projects, facts, focus],
   );
   useEffect(() => orbit.setGrouping(grouping), [orbit, grouping]);
+  const projectIcons = useMemo(
+    () => Object.fromEntries(projects.map((project) => [project.id, project.icon])),
+    [projects],
+  );
   const openRecord = useShellStore((s) => s.openRecord);
   const theme = useShellStore((s) => s.theme);
   // Naming the colors for someone new (docs/first-launch.md): only once the
@@ -230,6 +234,7 @@ export const HomeMate = memo(function HomeMate() {
           theme={theme}
           teach={teach}
           focus={crewFocus}
+          projectIcons={projectIcons}
         >
           <Firstmate
             listening={listening}

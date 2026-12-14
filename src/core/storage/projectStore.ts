@@ -5,6 +5,7 @@ import {
   projectKeyInUseWords,
 } from "../tasks/projectKey";
 import type { AppDatabase } from "./db";
+import { ProjectIconStore } from "./projectIconStore";
 import { ProjectTagStore } from "./projectTagStore";
 
 /**
@@ -164,8 +165,11 @@ export class ProjectStore {
   private membership: boolean | undefined;
   /** Each project's own tags (docs/task-tags.md); this store is their one writer. */
   readonly tags: ProjectTagStore;
+  /** Each project's icon; this store is their one writer. */
+  readonly icons: ProjectIconStore;
   constructor(private readonly db: AppDatabase) {
     this.tags = new ProjectTagStore(db);
+    this.icons = new ProjectIconStore(db);
   }
 
   /**

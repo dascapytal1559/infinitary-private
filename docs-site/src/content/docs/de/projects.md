@@ -22,6 +22,8 @@ source:
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
+  "#project-icons":
+    "44c63d9d7c0ae536"
   "#remove-a-project":
     "075fb61057ceb150"
   "#next":
@@ -282,6 +284,16 @@ Ein Repository kann seinen eigenen **Umfang**, seine **Sorgfalt**, **Überprüfu
 Sobald ein Konto mit **Verwenden für** eingeschränkt ist, zeigt die Seite eines Projekts in **Einstellungen → Projekte** eine Zeile **Konten**: die Konten, auf denen seine Arbeit laufen darf, auf diesem Computer und auf deinen anderen Computern.
 Um das zu ändern, öffne das Menü des Kontos in **Einstellungen → Intelligenz** und wähle **Verwenden für**; siehe [Wählen, welches Konto was tut](/de/subscriptions-and-quota/#choose-which-account-does-what).
 Darf kein Konto das Projekt ausführen, wartet seine Arbeit, bis eines es darf.
+
+## Projektsymbole {#project-icons}
+
+Solange **Crew-Animation nach Projekt gruppieren** an ist, steht jedes Projekt auf Home mit seinem Symbol in der Mitte seiner Crew.
+Lass den Zeiger darauf ruhen oder geh mit Tab darauf, um Namen und Zahlen zu sehen.
+Drück darauf, um das Fenster auf dieses Projekt zu fokussieren, und drück Esc, um wieder alle Projekte zu zeigen.
+Ein Projekt ohne Symbol zeigt den ersten Buchstaben seines Namens.
+Dein erster Offizier nimmt das App-Symbol oder Favicon aus dem Repository selbst oder ein Bild, das du anhängst.
+Um es selbst zu ändern, öffne das Projekt unter **Einstellungen → Projekte** und drück in der Zeile **Symbol** auf **Ändern** oder **Entfernen**.
+Möglich sind Bilder als PNG, JPEG, WebP oder SVG.
 
 ## Ein Projekt entfernen {#remove-a-project}
 

@@ -7,7 +7,7 @@ source:
   "#general":
     "29a5c99d0d2bd918"
   "#appearance":
-    "72108f7fa9183ce8"
+    "9e41ffc834713011"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -118,6 +118,7 @@ Con **Tus paneles** desactivado, la lista aparece debajo del interruptor en **Aj
 - **Agrupar la animación de la tripulación por proyecto** junta a los tripulantes de cada proyecto en la animación de la tripulación, sea cual sea la computadora que los ejecuta.
   Viene desactivado y aparece mientras tengas dos proyectos o más.
   También puedes cambiarlo desde la búsqueda de comandos o pedírselo a tu primer oficial.
+  Cada proyecto aparece con su icono en el centro de su tripulación.
 - **Velo de la ventana**, en una Mac, define cuánto del color del tema cubre el fondo difuminado.
   40 % es el valor predeterminado, que mantiene el texto legible sobre un escritorio claro.
 - **Tema** es **Oscuro**, **Claro** o uno de trece temas con el nombre que les dio su autor, como **Dracula**, **Catppuccin Mocha** o **Rosé Pine Dawn**.

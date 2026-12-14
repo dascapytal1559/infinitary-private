@@ -265,6 +265,29 @@ const actionLines = {
     readValue: (c) => ({ projects: projectSettingsRead(c as RepoView[]) }),
     done: (v) => (v.description as string | undefined) ?? repoPolicyOutcome(v.repo as RepoView),
   },
+  // A project's icon, its sun on the home page (docs/crew-orbits.md,
+  // "Project suns").
+  "project-icon": {
+    area: "projects",
+    tier: "asked",
+    change: "inf:projects:set-icon",
+    current: "inf:projects:list",
+    value: z.strictObject({
+      projectId: z.string().min(1),
+      file: z.string().trim().min(1).nullable(),
+    }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "Set or clear a project's icon, shown at the center of its crew on the home page (projectId from the current projects): file is a PNG, JPEG, WebP or SVG picture, a path in the project's repository or the whole path of a picture the captain attached, and null clears it. Do it when the captain asks. Also do it on your own when you set up a project, and once for each project a wake names as having none: use the repository's own app icon or favicon if it has one, and leave the project without one if it has none; never draw or generate one.",
+    toRequest: (v) => [v.projectId, v.file === null ? null : { path: v.file as string }],
+    readValue: (c) => ({
+      projects: (c as ProjectView[])
+        .filter((project) => !project.archived && project.repo !== null)
+        .filter((project) => project.repo?.kind !== "personal")
+        .map(({ id, key, name, icon }) => ({ id, key, name, hasIcon: icon !== undefined })),
+    }),
+    // i18n-exempt: activity trail line matching sibling actions
+    done: (v) => `${v.cleared ? "Cleared" : "Set"} the icon of ${v.name as string}`,
+  },
   // A repository's own settings file (docs/project-files.md, "Settings"):
   // a change to it the captain did not merge applies only on their Apply.
   "project-file-apply": {

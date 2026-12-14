@@ -3,6 +3,7 @@ package com.getinfinitary.app.scene
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -30,6 +31,10 @@ class CrewSceneHost(context: Context, private val session: PhoneSession) {
     }
 
     val painter = CrewScenePainter()
+
+    /** Each project icon read from the computer, by its content hash, so it is read once. */
+    val projectIcons = mutableStateMapOf<String, ByteArray>()
+    val suns = PhoneSceneSuns.Cache()
 
     /**
      * Where the captain panned and pinched the scene. The stage leaves composition while a card holds it, so the place is

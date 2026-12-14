@@ -109,6 +109,7 @@ import type { TaskTimeline } from "./tasks/taskTimeline";
 import type { UpdateChecker } from "./update/updateChecker";
 import type { ProjectChanges } from "./workspace/projectChanges";
 import type { ProjectContributions } from "./workspace/projectContributions";
+import type { ProjectIcons } from "./workspace/projectIcons";
 import type { ProjectSetups } from "./workspace/projectSetups";
 import type { RepoRegistry } from "./workspace/repoRegistry";
 import type { WorkspaceService } from "./workspace/workspaceService";
@@ -249,6 +250,7 @@ export type CoreServices = {
   projectChanges: ProjectChanges;
   /** The one look, per project, for files of the team queue the app once shipped. */
   teamQueueLeft: TeamQueueLeft;
+  projectIcons: ProjectIcons;
   /** The captain's own batches of approved changes, one line and one open batch per project. */
   batches: Batches;
   /** Worktree pool and background trash cleanup (also awaited by core integration tests). */

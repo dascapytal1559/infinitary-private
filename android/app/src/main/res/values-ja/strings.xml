@@ -6359,6 +6359,10 @@
     <string name="settingsProjectsFolderSave">保存</string>
     <string name="settingsProjectsFolderUseDefault">既定を使う</string>
     <string name="settingsProjectsGroupNameDescription">プロジェクトのタスクキー %1$s と履歴はそのまま残ります。各リポジトリは自分の名前を保ちます。</string>
+    <string name="settingsProjectsIcon">アイコン</string>
+    <string name="settingsProjectsIconChange">変更</string>
+    <string name="settingsProjectsIconDescription">ホーム画面で、このプロジェクトのクルーの中心に表示されます。</string>
+    <string name="settingsProjectsIconRemove">削除</string>
     <string name="settingsProjectsIntro">ここでプロジェクトを追加するか、一等航海士に頼んでください。プロジェクトを開くと動作を変更できます。各行には、新しいプロジェクトと異なる設定だけが表示されます。新しいプロジェクトは、保管先でプルリクエストとして出され、マージ前にあなたの承認を待ち、慎重さは標準で、自動で選ばれたコンピューターで実行されます。</string>
     <string name="settingsProjectsLabel">プロジェクト</string>
     <string name="settingsProjectsMoveChoose">プロジェクトを選択</string>

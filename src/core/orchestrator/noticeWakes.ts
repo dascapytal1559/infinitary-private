@@ -234,6 +234,14 @@ export type NoticeFacts =
     }
   | {
       /**
+       * Projects with no icon, while the crew are grouped by project
+       * (docs/crew-orbits.md, "Project suns"). Told once per project.
+       */
+      kind: "project-icons";
+      projects: { id: string; name: string; folders: string[] }[];
+    }
+  | {
+      /**
        * A project still carries files of the team queue the app once
        * shipped, which nothing reads now (docs/forge.md, "A project that
        * still carries the team queue's files"). Told once per project; the
@@ -688,6 +696,14 @@ function renderPanelReadsAsked(facts: Extract<WakeFacts, { kind: "panel-reads-as
 
 export const TEAM_QUEUE_LEFT_OPENING = "[fm-op] the team queue's files are still in project";
 
+function renderProjectIcons(facts: Extract<WakeFacts, { kind: "project-icons" }>): string {
+  const projects = facts.projects
+    .map((project) => `${project.name} (projectId ${project.id}, ${project.folders.join(", ")})`)
+    .join("; ");
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  return `[fm-op] these projects have no icon to show at the center of their crew on the home page: ${projects}. For each, set the repository's own app icon or favicon with app_change's project-icon when it has one; leave it without one otherwise. No card and no note; you hear this once for each project.`;
+}
+
 function renderTeamQueueLeft(facts: Extract<WakeFacts, { kind: "team-queue-left" }>): string {
   const rule = facts.rule
     ? ` Its ${facts.rule} still requires the status ${BATCH_CHECK}, which nothing writes now, so no pull request there can pass that rule: name the rule on the card and in the task's brief, and say that someone who may change the project's rules has to drop that requirement.`
@@ -910,6 +926,7 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
   "panel-reads-failing": (facts) => renderPanelReadsFailing(facts),
   "panel-reads-asked": (facts) => renderPanelReadsAsked(facts),
   "team-queue-left": (facts) => renderTeamQueueLeft(facts),
+  "project-icons": (facts) => renderProjectIcons(facts),
   "batch-held": (facts) => renderBatchHeld(facts),
   "batch-stalled": (facts) => renderBatchStalled(facts),
   "batch-no-checks": (facts) => renderBatchNoChecks(facts),

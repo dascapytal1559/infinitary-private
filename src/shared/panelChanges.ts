@@ -35,6 +35,10 @@ export const PANEL_CHANGES = {
   "project-settings": true,
   "project-move": true,
   "project-name": true,
+  "project-icon": [
+    "not-a-setting",
+    "Takes a picture file from the computer; an icon is set in Settings → Projects",
+  ],
   "project-tags": [
     "destructive",
     "Removing a tag takes it off every task for good; tags are not panel data yet",

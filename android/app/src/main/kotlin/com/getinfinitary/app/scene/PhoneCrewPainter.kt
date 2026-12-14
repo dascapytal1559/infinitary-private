@@ -23,7 +23,14 @@ object PhoneCrewPainter {
         Shading.Radial(PenGradient.colors(color.color(alpha), color.color(0.0)), center, 0.0, r)
     private fun solid(color: PenColor): Shading = Shading.Color(color)
 
-    fun draw(frame: PhoneSceneMotion.Frame, now: Double, still: Boolean, pen: ScenePen, palette: Palette) {
+    /**
+     * The crew at `zoom` screen points to a scene point, with each project's sun at its group's center: its glow under the
+     * far crew, its icon over them and under the near crew. `sunLights` dims a sun whose project is out of focus.
+     */
+    fun draw(
+        frame: PhoneSceneMotion.Frame, now: Double, still: Boolean, pen: ScenePen, palette: Palette,
+        suns: PhoneSceneSuns = PhoneSceneSuns.NONE, sunLights: Map<String, Double> = emptyMap(), zoom: Double = 1.0,
+    ) {
         // The large fleet's star dust lies under everything else, each grain its own mix of the accent and the quiet foreground.
         for (grain in frame.dust) if (grain.alpha > 0.005) {
             pen.fill(circle(grain.point, grain.size), solid(palette.acc.mix(palette.quiet, grain.tint).color(grain.alpha * palette.boost)))
@@ -49,14 +56,32 @@ object PhoneCrewPainter {
                 if (from != null && to != null) starJoin(from, to, pen, palette)
             }
         }
-        for (glyph in frame.glyphs) {
-            streak(glyph, pen, palette)
-            draw(glyph, now, still, pen, palette)
+        fun crew(glyphs: List<SceneGlyph>) {
+            for (glyph in glyphs) {
+                streak(glyph, pen, palette)
+                draw(glyph, now, still, pen, palette)
+            }
+        }
+        if (suns.at.isEmpty()) crew(frame.glyphs) else {
+            for (sun in suns.at) glow(sun, PhoneSceneSuns.GLOW_POINTS / zoom, suns.glow * (sunLights[sun.id] ?: 1.0), pen, palette)
+            crew(frame.glyphs.filter { it.depth < 0.5 })
+            val side = PhoneSceneSuns.ICON_POINTS / zoom
+            for (sun in suns.at) {
+                val picture = pen.copy()
+                picture.opacity *= sunLights[sun.id] ?: 1.0
+                picture.image(sun.image, Rect(sun.center.x - side / 2, sun.center.y - side / 2, side, side))
+            }
+            crew(frame.glyphs.filter { it.depth >= 0.5 })
         }
         for (packet in frame.packets) {
             pen.fill(circle(packet.point, 5.0), fade(palette.acc, 0.6 * packet.strength, packet.point, 5.0))
             pen.fill(circle(packet.point, 2.0), solid(palette.acc.color(packet.strength)))
         }
+    }
+
+    private fun glow(sun: PhoneSceneSuns.Sun, radius: Double, alpha: Double, pen: ScenePen, palette: Palette) {
+        val gradient = PenGradient(listOf(0.0 to 1.0, 0.45 to 0.45, 1.0 to 0.0).map { (at, share) -> PenGradient.Stop(palette.acc.color(alpha * share), at) })
+        pen.fill(circle(sun.center, radius), Shading.Radial(gradient, sun.center, 0.0, radius))
     }
 
     /**

@@ -34,6 +34,7 @@ import {
 } from "@shared/cardPictures";
 import type { CardDemo, CardPicture } from "@shared/cards";
 import { hasHook, hasHookClass, hookAttributes, hookValue } from "@shared/codeNames";
+import type { ProjectIconType } from "@shared/projectIcon";
 import { Parser } from "htmlparser2";
 import { readFont } from "../fontFormat";
 import { isGif, MAX_GIF_DEMO_BYTES, readDemoGif } from "../gifFormat";
@@ -136,7 +137,7 @@ export const DEMO_UNPLAYED_WORDS = "did not play back";
 
 /** What the probe decoded: the size Chromium shows (0 × 0 for a sound clip) and how long it plays. */
 export type MediaProbeResult =
-  | { ok: true; width: number; height: number; durationMs: number }
+  | { ok: true; width: number; height: number; durationMs: number; png?: Buffer }
   | { ok: false; reason: string };
 
 /**
@@ -144,10 +145,14 @@ export type MediaProbeResult =
  * bytes in a window of its own, with no network, sign-in or app bridge, and
  * reports whether frames at the start, middle and end decoded. The core
  * stays free of Electron, so the host hands this in.
+ *
+ * A picture (a project's icon, `PROJECT_ICON_TYPES`) is drawn there too and
+ * answered as `png`, a square of at most `PROJECT_ICON_PX`, so nothing a
+ * file holds, an SVG's script included, is run or loaded by the app.
  */
 export type MediaProbe = (recording: {
   bytes: Buffer;
-  contentType: (typeof CARD_MEDIA_TYPES)["mp4" | CardSoundKind];
+  contentType: (typeof CARD_MEDIA_TYPES)["mp4" | CardSoundKind] | ProjectIconType;
 }) => Promise<MediaProbeResult>;
 
 /** The largest project font a card may name; it counts toward the card's total with its pictures. */

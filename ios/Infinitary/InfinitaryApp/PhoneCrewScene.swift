@@ -15,6 +15,9 @@ struct PhoneCrewScene: View {
     /// INF-2566: the scene's motion and drawing live on their own render thread; this view only hands it inputs.
     @State private var renderer = PhoneSceneRenderer()
     @State private var rosters = PhoneSceneRoster.Cache()
+    @State private var sunPictures = PhoneSceneSuns.Cache()
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.shownColorTheme) private var colorTheme
     @State private var visible = false
     @State private var preview: PhoneTask?
     @State private var computerPreview: String?
@@ -31,6 +34,8 @@ struct PhoneCrewScene: View {
         let roster = rosters.read(board: session.board, presence: session.computers, homeName: session.mac.name,
                                   inReach: session.contact == "in-reach", generation: session.sceneGeneration, revision: session.workRevision,
                                   grouping: session.crewGrouping, focus: session.projectFocus)
+        let suns = sunPictures.read(roster, board: session.board, icons: session.projectIcons, scheme: colorScheme,
+                                    theme: colorTheme.map { String(describing: $0) } ?? "")
         let still = reduceMotion || phase != .active || !messageContext.cardsVisible || !visible || record != nil
         GeometryReader { geometry in
             let viewport = PhoneSceneViewport(scene: CGSize(width: roster.width, height: roster.height),
@@ -70,7 +75,7 @@ struct PhoneCrewScene: View {
                                    bracketed: preview.map { ($0.id, previewComputer ?? roster.groupID($0)) },
                                    lit: PhoneFocusLight.project(held: session.projectFocus, rested: rested(roster)
                                        .map { roster.byProject ? PhoneSceneRoster.computerID($0) : $0.projectId }),
-                                   litComputer: roster.byProject && rested(roster) != nil)
+                                   litComputer: roster.byProject && rested(roster) != nil, suns: suns)
             }
             .overlay {
                 RoundedRectangle(cornerRadius: PhoneTheme.controlRadius)
@@ -104,6 +109,10 @@ struct PhoneCrewScene: View {
                         .padding(PhoneTheme.space3)
                 }
             }
+        }
+        // A new or changed icon is read as the board names it, and again once the computer is back in reach.
+        .task(id: (session.board?.projects.compactMap(\.icon) ?? []).joined(separator: ",") + session.contact) {
+            await session.readProjectIcons()
         }
         .onAppear { visible = true; syncClock() }
         .onDisappear { visible = false; stopBrowsing(); syncClock(); CharacterCues.left(renderer.character) }
@@ -295,6 +304,18 @@ struct PhoneSceneControls: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
+            // A project's sun is drawn with the scene; this is its press. It lies under the crew's touch squares, so a
+            // crewmate passing it takes its own tap.
+            ForEach(PhoneSceneSuns.groups(roster)) { group in
+                Button { preview = nil; computerPreview = group.id } label: {
+                    Color.clear.frame(width: 44, height: 44).contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .disabled(magnifying)
+                .accessibilityLabel(group.name)
+                .accessibilityIdentifier("crew-computer-" + group.id)
+                .position(x: group.x * scale + offset.width, y: roster.height / 2 * scale + offset.height)
+            }
             PhoneSceneTouches(crew: crew, roster: roster, offset: offset, scale: scale, selection: selection) { task, computer in
                 preview = task; previewComputer = computer; computerPreview = nil
             }
@@ -305,7 +326,7 @@ struct PhoneSceneControls: View {
                 .allowsHitTesting(false)
             if roster.computers.count > 1 {
                 // An unnamed group, the first mate's ring with no project of its own, shows no name to press.
-                ForEach(roster.computers.filter { !$0.name.isEmpty }) { computer in
+                ForEach(roster.computers.filter { !$0.name.isEmpty && !$0.id.hasPrefix(PhoneCrewGroups.prefix) }) { computer in
                     VStack(spacing: 2) {
                         Button { preview = nil; computerPreview = computer.id } label: {
                             // A gap between letters must not pass the tap to the crew touch layer behind the name.

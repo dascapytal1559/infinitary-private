@@ -570,6 +570,11 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         read ? invoke("inf:projects:tag-checks", read) : invoke("inf:projects:tag-checks"),
       tagCheck: (change) => invoke("inf:projects:tag-check", change),
       suggestTags: (request) => invoke("inf:projects:suggest-tags", request),
+      icon: (hash) => invoke("inf:projects:icon", hash),
+      setIcon: (projectId, data) =>
+        readableRequest("inf:projects:set-icon", () =>
+          invoke("inf:projects:set-icon", projectId, data === null ? null : { data }),
+        ),
     },
     quota: {
       snapshot: () => invoke("inf:quota:snapshot"),

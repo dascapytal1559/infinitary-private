@@ -68,3 +68,28 @@
   outline: none;
   box-shadow: var(--focus-ring);
 }
+/* A project at its group's seat, between the two crew layers (docs/crew-orbits.md,
+   "Project suns"). CrewOrbit places it and counter-scales it like every label. */
+.fm-project-sun {
+  position: absolute;
+  left: 0; /* physical: the painter writes left-based orbit coordinates */
+  top: 0;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 7px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.fm-project-sun:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+/* The glow's opacity at its centre; the far canvas paints it from this. */
+[data-crew-layer="far"] {
+  --project-sun-glow: 0.1;
+}
+[data-theme="light"] [data-crew-layer="far"] {
+  --project-sun-glow: 0.12;
+}

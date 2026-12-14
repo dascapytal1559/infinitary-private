@@ -22,6 +22,7 @@ export const BOUNDED_TABLES: Record<string, string> = {
     "filled once by its migration with the messages open at the update to one thread per message; nothing adds a row after",
   card_drafts:
     "rows only for open cards: its triggers delete a card's rows when the card is resolved or removed",
+  project_icons: "ProjectIconStore keeps at most one row per project",
 };
 
 /**

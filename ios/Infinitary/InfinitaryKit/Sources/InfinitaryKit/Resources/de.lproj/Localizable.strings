@@ -5709,6 +5709,10 @@
 "settingsProjectsFolderSave" = "Speichern";
 "settingsProjectsFolderUseDefault" = "Standard verwenden";
 "settingsProjectsGroupNameDescription" = "Dein Projekt behält sein Kürzel %1$@ und seinen Verlauf. Jedes Repository behält seinen eigenen Namen.";
+"settingsProjectsIcon" = "Symbol";
+"settingsProjectsIconChange" = "Ändern";
+"settingsProjectsIconDescription" = "Wird auf der Startseite in der Mitte der Crew dieses Projekts angezeigt.";
+"settingsProjectsIconRemove" = "Entfernen";
 "settingsProjectsIntro" = "Füg hier ein Projekt hinzu oder frag deinen ersten Offizier, und öffne eines, um zu ändern, wie es arbeitet. Eine Zeile nennt nur, was anders eingestellt ist als bei einem neuen Projekt: Das wird als Pull Requests dort angeboten, wo es liegt, wartet vor dem Zusammenführen auf dein Wort, nutzt Sorgfalt Standard und läuft auf einem automatisch gewählten Computer.";
 "settingsProjectsLabel" = "Projekte";
 "settingsProjectsMoveChoose" = "Projekt wählen";

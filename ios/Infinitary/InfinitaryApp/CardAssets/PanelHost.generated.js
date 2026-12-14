@@ -6421,6 +6421,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "project-settings": true,
     "project-move": true,
     "project-name": true,
+    "project-icon": [
+      "not-a-setting",
+      "Takes a picture file from the computer; an icon is set in Settings → Projects"
+    ],
     "project-tags": [
       "destructive",
       "Removing a tag takes it off every task for good; tags are not panel data yet"
@@ -162561,6 +162565,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your project keeps its key ${key} and its history. Each repository keeps its own name.`;
   }
+  function settingsProjectsIcon() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأيقونة`;
+      case "de":
+        return `Symbol`;
+      case "es":
+        return `Icono`;
+      case "fr":
+        return `Icône`;
+      case "ja":
+        return `アイコン`;
+      case "ko":
+        return `아이콘`;
+      case "pt-BR":
+        return `Ícone`;
+      case "ru":
+        return `Значок`;
+      case "vi":
+        return `Biểu tượng`;
+      case "zh-Hans":
+        return `图标`;
+      case "zh-Hant":
+        return `圖示`;
+      case "en-XA":
+        return `[Îçöñ ~~]`;
+      case "ar-XB":
+        return `‮Icon‬`;
+    }
+    return `Icon`;
+  }
+  function settingsProjectsIconChange() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير`;
+      case "de":
+        return `Ändern`;
+      case "es":
+        return `Cambiar`;
+      case "fr":
+        return `Changer`;
+      case "ja":
+        return `変更`;
+      case "ko":
+        return `변경`;
+      case "pt-BR":
+        return `Alterar`;
+      case "ru":
+        return `Изменить`;
+      case "vi":
+        return `Thay đổi`;
+      case "zh-Hans":
+        return `更换`;
+      case "zh-Hant":
+        return `更換`;
+      case "en-XA":
+        return `[Çĥáñĝé ~~]`;
+      case "ar-XB":
+        return `‮Change‬`;
+    }
+    return `Change`;
+  }
+  function settingsProjectsIconDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تظهر في مركز طاقم هذا المشروع في الصفحة الرئيسية.`;
+      case "de":
+        return `Wird auf der Startseite in der Mitte der Crew dieses Projekts angezeigt.`;
+      case "es":
+        return `Se muestra en el centro de la tripulación de este proyecto en la página de inicio.`;
+      case "fr":
+        return `Affichée au centre de l’équipage de ce projet sur la page d’accueil.`;
+      case "ja":
+        return `ホーム画面で、このプロジェクトのクルーの中心に表示されます。`;
+      case "ko":
+        return `홈 화면에서 이 프로젝트 크루의 가운데에 표시됩니다.`;
+      case "pt-BR":
+        return `Aparece no centro da tripulação deste projeto na tela inicial.`;
+      case "ru":
+        return `Показывается в центре команды этого проекта на главном экране.`;
+      case "vi":
+        return `Hiện ở giữa đội của dự án này trên trang chủ.`;
+      case "zh-Hans":
+        return `显示在主页上此项目队员的中心。`;
+      case "zh-Hant":
+        return `顯示在首頁上此專案隊員的中心。`;
+      case "en-XA":
+        return `[Šĥöŵñ áţ ţĥé çéñţéŕ öƒ ţĥîš þŕöĵéçţ'š çŕéŵ öñ ţĥé ĥöɱé þáĝé. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Shown at the center of this project's crew on the home page.‬`;
+    }
+    return `Shown at the center of this project's crew on the home page.`;
+  }
+  function settingsProjectsIconRemove() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إزالة`;
+      case "de":
+        return `Entfernen`;
+      case "es":
+        return `Quitar`;
+      case "fr":
+        return `Retirer`;
+      case "ja":
+        return `削除`;
+      case "ko":
+        return `제거`;
+      case "pt-BR":
+        return `Remover`;
+      case "ru":
+        return `Убрать`;
+      case "vi":
+        return `Gỡ`;
+      case "zh-Hans":
+        return `移除`;
+      case "zh-Hant":
+        return `移除`;
+      case "en-XA":
+        return `[Ŕéɱöṽé ~~]`;
+      case "ar-XB":
+        return `‮Remove‬`;
+    }
+    return `Remove`;
+  }
   function settingsProjectsIntro() {
     switch (currentLanguage()) {
       case "ar":
@@ -219152,6 +219280,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsFolderSave,
     settingsProjectsFolderUseDefault,
     settingsProjectsGroupNameDescription,
+    settingsProjectsIcon,
+    settingsProjectsIconChange,
+    settingsProjectsIconDescription,
+    settingsProjectsIconRemove,
     settingsProjectsIntro,
     settingsProjectsLabel,
     settingsProjectsMoveChoose,
@@ -225325,6 +225457,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsFolderSave": [],
     "settingsProjectsFolderUseDefault": [],
     "settingsProjectsGroupNameDescription": ["key"],
+    "settingsProjectsIcon": [],
+    "settingsProjectsIconChange": [],
+    "settingsProjectsIconDescription": [],
+    "settingsProjectsIconRemove": [],
     "settingsProjectsIntro": [],
     "settingsProjectsLabel": [],
     "settingsProjectsMoveChoose": [],
@@ -244910,6 +245046,11 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     repos: array(projectRepoViewSchema).optional(),
     archived: boolean(),
+    /**
+     * The content hash of the project's icon, which `inf:projects:icon` reads.
+     * Absent while it has none, and on an older home.
+     */
+    icon: string().optional(),
     /**
      * The project's own tags, alphabetical (docs/task-tags.md). Absent while
      * it has none, and on an older home.

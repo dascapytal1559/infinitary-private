@@ -19,6 +19,10 @@ import Observation
     public private(set) var pastCards: [PhoneCard] = [] { didSet { homeReadings.settleCardTasks(board: board, cards: cards + pastCards) } }
     public var showCardID: String?
     @ObservationIgnored private var threadRevisions: [String: Int] = [:]
+    /// Each project icon read so far, its PNG bytes by hash: a hash names one picture for good.
+    public internal(set) var projectIcons: [String: Data] = [:]
+    /// The hashes being read, so a board that changes meanwhile does not ask again.
+    var askedIcons: Set<String> = []
     public private(set) var board: PhoneBoard? {
         // The board's first read, or a project losing its pill, can move the focus the conversation reads for, which
         // `settleHome` works out first.

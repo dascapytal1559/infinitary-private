@@ -22,6 +22,8 @@ source:
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
+  "#project-icons":
+    "44c63d9d7c0ae536"
   "#remove-a-project":
     "075fb61057ceb150"
   "#next":
@@ -282,6 +284,16 @@ Un repositorio puede fijar su propio **Alcance**, **Cuidado**, **Exigir comproba
 En cuanto una cuenta se limita con **Usar en**, la página de un proyecto en **Configuración → Proyectos** muestra una línea **Cuentas**: las cuentas en las que puede ejecutarse su trabajo, en este ordenador y en tus otros ordenadores.
 Para cambiarlo, abre el menú de la cuenta en **Configuración → Inteligencia** y elige **Usar en**; consulta [Elegir qué hace cada cuenta](/es/subscriptions-and-quota/#choose-which-account-does-what).
 Si ninguna cuenta puede ejecutar el proyecto, su trabajo espera hasta que alguna pueda.
+
+## Iconos de proyecto {#project-icons}
+
+Mientras **Agrupar la animación de la tripulación por proyecto** está activado, cada proyecto aparece en Inicio con su icono en el centro de su tripulación.
+Deja el puntero encima, o llega con Tab, para ver su nombre y sus cifras.
+Púlsalo para centrar la ventana en ese proyecto, y pulsa Esc para volver a ver todos.
+Un proyecto sin icono muestra la primera letra de su nombre.
+Tu primer oficial usa el icono de la app o el favicon del propio repositorio, o una imagen que adjuntes.
+Para cambiarlo tú, abre el proyecto en **Ajustes → Proyectos** y pulsa **Cambiar** o **Quitar** en la fila **Icono**.
+Admite imágenes PNG, JPEG, WebP o SVG.
 
 ## Quitar un proyecto {#remove-a-project}
 

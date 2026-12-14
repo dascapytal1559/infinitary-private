@@ -121,7 +121,7 @@ The clusters with crew on the page sit in two wings (`ComputerOrbits.targets`): 
 A wing stands beyond the home formation's edge - its outer occupied orbit or galaxy rim, plus half a glyph - by a 40 px gap plus its widest cluster's radius, and stacked clusters keep that gap plus room for a name between them.
 A computer with no crew keeps no seat, so the others close up; its first crewmate seats it.
 A seat glides on a spring when the formations around it grow or shrink (each of home's first 24 crew moves both wings about 4.6 px out), a new seat appears in place, and reduced motion settles seats at once.
-The machine name sits 20 px under the cluster's edge and follows its seat.
+A computer's name sits 20 px under its cluster's edge and follows its seat; a project's group shows its sun instead ("Project suns" below).
 
 **The crew layer is the window.**
 With one computer or several, the two crew canvases grow to the window's width and to its height less the room the activity line and the input keep (`sceneBox` in `CrewOrbit.tsx`), centered on the first mate and never smaller than the home formation's 560 px square or than the scene reaches; they already lie under the rails, their panels, the cards and the message box, and nothing in the app moves or resizes for them.
@@ -214,13 +214,36 @@ The rule is `groupPlanOf` and `groupOf` in `character/crew/crewGroups.ts`, pure 
 - Every other crewmate sits in its project's group, `project:` and the project's id, named for the project and seated in the board's order.
 - The first mate's ring, which now holds crew from every computer, is named for the middle project while that project's crew sit there, and has no name otherwise (the captain's choice; `ComputerOrbits.computers`, `labeled`).
 
-A group is a cluster as above: the same wings, seats, half-size formation, paging, names, sparks and falls home, and a program whose parts run on two computers draws once in its project's group.
+A group is a cluster as above, with a sun where a computer has its name under it: the same wings, seats, half-size formation, paging, sparks and falls home, and a program whose parts run on two computers draws once in its project's group.
 A spark still flies from the first mate; the page controls and their commands in command search read Previous projects and Next projects.
 A project group whose last crewmate is leaving stays on the stage until its fall home lands, so its cue reaches the first mate (`ComputerOrbits.computers`).
 With one group of the person's own and nothing away, everyone sits on the first mate's ring and the stage is the single-computer one.
 Until the board names any project, as before the first board or with an older home, the stage stays grouped by computer.
 While a crewmate's summary is open, the light falls on its computer's crew across every group (the captain's answer: "Its computer's crew, across every group"; `restedLight` with the stage's `computerOf`), in place of its project's.
 `crewGroups.test.ts` holds the rule and the stage: one project across two computers in one group, an away computer's frozen group, a starting crewmate seated in its project's group from its start's change, a crewmate whose project is not named yet and its late placement, one the board stops naming as it closes in a project group or on the first mate's ring, a stage of one group, a program drawn once, a leaving group's fall home, switching off, and the rest light.
+
+## Project suns
+
+While the crew is grouped by project, each project group shows a sun at its seat in place of a name under the group (the captain's INF-20 plan: the icon alone, the worker words kept where they are).
+The first mate's ring keeps its middle project's name under the formation, and groups by computer keep theirs.
+
+- The sun is the project's icon at 30 px with a 7 px corner radius, drawn between the far and near crew canvases, so a worker on the near half of the orbit passes in front of it and one on the far half behind it.
+  It follows the seat's spring every frame and keeps its size at every scene scale, as labels do.
+- A glow in the wire accent sits behind it, painted on the far canvas: 46 px in radius, 0.10 opacity at the center (0.12 in light themes), 45% of that at 0.45 of the radius and none at the edge.
+- The sun is a button and one Tab stop, named by the project.
+  Resting on it or focusing it opens the Project summary and lights that project's crew; Enter or a click focuses the window on the project, as its project pill does, and Esc releases that focus.
+  A near-half worker over the sun takes the pointer; otherwise the sun does.
+- While another project has focus, a sun dims as its crew does.
+- Reduced motion paints one settled frame, the sun and glow included.
+
+**The icon.**
+A project's icon is optional: a square PNG of at most 256 px kept in `project_icons` with the project's record (`ProjectIconStore`), chosen from a PNG, JPEG, WebP or SVG of at most 5 MB.
+The home draws the chosen picture to PNG (`ProjectIcons`, `src/main/mediaProbe.ts`), so nothing in an SVG runs or loads, and names it by its content hash.
+The board's project view carries that hash, `inf:projects:icon` reads the picture by it, and `inf:projects:set-icon` sets or clears it, so a phone and a Windows computer read a picture once and keep it.
+Settings → Projects shows the icon beside each project and offers Change and Remove on the project's page.
+The first mate sets or clears one with `app_change`'s `project-icon`: when asked, when it sets up a project, and once for each project a `project-icons` wake names while the crew are grouped by project.
+A project without an icon shows its initial on a tile: `--bg-3`, a 1 px `--line-2` border, the letter in `--fg-2` at weight 500.
+`projectIcons.test.ts` holds the setting, the reading and the asking.
 
 ## Visible seats
 

@@ -7439,6 +7439,10 @@
     <string name="settingsProjectsFolderSave">حفظ</string>
     <string name="settingsProjectsFolderUseDefault">استخدام الافتراضي</string>
     <string name="settingsProjectsGroupNameDescription">يحتفظ مشروعك برمزه %1$s وسجله. ويحتفظ كل مستودع باسمه.</string>
+    <string name="settingsProjectsIcon">الأيقونة</string>
+    <string name="settingsProjectsIconChange">تغيير</string>
+    <string name="settingsProjectsIconDescription">تظهر في مركز طاقم هذا المشروع في الصفحة الرئيسية.</string>
+    <string name="settingsProjectsIconRemove">إزالة</string>
     <string name="settingsProjectsIntro">أضف مشروعًا هنا أو اطلب ذلك من نائب القبطان، وافتح مشروعًا لتغيير طريقة عمله. لا يذكر الصف إلا ما يختلف عن المشروع الجديد، الذي يُقدَّم كطلبات سحب حيث يُستضاف، وينتظر كلمتك قبل الدمج، ويأخذ العناية الافتراضية، ويعمل على حاسوب يُختار تلقائيًا.</string>
     <string name="settingsProjectsLabel">المشاريع</string>
     <string name="settingsProjectsMoveChoose">اختر مشروعًا</string>

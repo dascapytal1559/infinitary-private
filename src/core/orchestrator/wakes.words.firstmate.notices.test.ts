@@ -660,6 +660,20 @@ const CASES: WordsCases<FirstmateNoticeWakeKind> = {
         "[fm-op] the team queue's files are still in project \"meter\" (repo_id p-7a21): .gitlab/infinitary-queue.yml. Infinitary no longer uses a queue workflow in the project: it combines the captain's approved changes into batches of their own, and nothing reads those files. Its rule set \"main checks\" still requires the status infinitary/queue, which nothing writes now, so no pull request there can pass that rule: name the rule on the card and in the task's brief, and say that someone who may change the project's rules has to drop that requirement. Offer the captain once, on one decision card, a task in that project that removes them with a pull request: the files named here, any line of the project's own CI that includes or runs them, and the queue's labels and key where the project lives. Not now leaves them where they are; the app offers this once.",
     },
   ],
+  // Projects that show only their initial under a sun: the first mate sets each repository's own icon.
+  "project-icons": [
+    {
+      name: "a project with one folder",
+      wake: {
+        facts: {
+          kind: "project-icons",
+          projects: [{ id: "p-7a21", name: "meter", folders: ["/work/meter"] }],
+        },
+      },
+      words:
+        "[fm-op] these projects have no icon to show at the center of their crew on the home page: meter (projectId p-7a21, /work/meter). For each, set the repository's own app icon or favicon with app_change's project-icon when it has one; leave it without one otherwise. No card and no note; you hear this once for each project.",
+    },
+  ],
   "automation-looks-failing": [
     {
       name: "a rule whose every look at a moved repository failed for an hour",

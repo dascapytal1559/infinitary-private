@@ -5709,6 +5709,10 @@
 "settingsProjectsFolderSave" = "儲存";
 "settingsProjectsFolderUseDefault" = "使用預設";
 "settingsProjectsGroupNameDescription" = "你的專案會保留它的任務編號前綴 %1$@ 和歷史。每個存放庫保留自己的名稱。";
+"settingsProjectsIcon" = "圖示";
+"settingsProjectsIconChange" = "更換";
+"settingsProjectsIconDescription" = "顯示在首頁上此專案隊員的中心。";
+"settingsProjectsIconRemove" = "移除";
 "settingsProjectsIntro" = "在這裡加入專案或請你的大副加入，開啟專案就能更改它的運作方式。每一列只顯示和新專案不同的設定；新專案預設在專案所在處以 pull request 提出、合併前等你同意、使用預設謹慎度，並在自動選擇的電腦上執行。";
 "settingsProjectsLabel" = "專案";
 "settingsProjectsMoveChoose" = "選擇專案";

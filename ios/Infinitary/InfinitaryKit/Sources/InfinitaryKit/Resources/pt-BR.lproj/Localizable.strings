@@ -5709,6 +5709,10 @@
 "settingsProjectsFolderSave" = "Salvar";
 "settingsProjectsFolderUseDefault" = "Usar a padrão";
 "settingsProjectsGroupNameDescription" = "Seu projeto mantém a chave %1$@ e o histórico. Cada repositório mantém o próprio nome.";
+"settingsProjectsIcon" = "Ícone";
+"settingsProjectsIconChange" = "Alterar";
+"settingsProjectsIconDescription" = "Aparece no centro da tripulação deste projeto na tela inicial.";
+"settingsProjectsIconRemove" = "Remover";
 "settingsProjectsIntro" = "Adicione um projeto aqui ou peça ao seu imediato, e abra um para mudar como ele funciona. Uma linha mostra só o que está diferente de um projeto novo, que é oferecido como solicitações de pull onde fica, espera sua palavra antes de mesclar, usa o cuidado Padrão e roda em um computador escolhido automaticamente.";
 "settingsProjectsLabel" = "Projetos";
 "settingsProjectsMoveChoose" = "Escolha um projeto";

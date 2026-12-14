@@ -18,6 +18,8 @@ export type FocusLightInput = {
   /** The project in light, or a computer while a grouped summary is open; null lights every crewmate. */
   project: string | null;
   projectOf: (taskId: string) => string | undefined;
+  /** `project` names a computer, so no project's sun is out of its light. */
+  computers?: boolean;
 };
 
 /** Each crewmate's light as it eases, by task id. */
@@ -38,7 +40,7 @@ export function restedLight(
   computerOf?: (taskId: string) => string,
 ): FocusLightInput {
   if (rested === null) return input;
-  if (computerOf) return { project: computerOf(rested), projectOf: computerOf };
+  if (computerOf) return { project: computerOf(rested), projectOf: computerOf, computers: true };
   const project = input.projectOf(rested);
   return project === undefined || project === input.project ? input : { ...input, project };
 }
@@ -64,20 +66,31 @@ export function lightFrame(
 ): OrbitFrame {
   const present = new Set<string>();
   let changed = false;
-  const crew = frame.crew.map((cm) => {
-    present.add(cm.id);
-    const target = lightTarget(input, cm.id);
-    const was = state.get(cm.id) ?? target;
-    const step = durationMs <= 0 ? 1 : Math.min(1, Math.max(0, elapsedMs) / durationMs);
+  const step = durationMs <= 0 ? 1 : Math.min(1, Math.max(0, elapsedMs) / durationMs);
+  const ease = (key: string, target: number): number => {
+    present.add(key);
+    const was = state.get(key) ?? target;
     const light =
       Math.abs(target - was) <= step * (1 - OUT_OF_FOCUS_LIGHT)
         ? target
         : was + Math.sign(target - was) * step * (1 - OUT_OF_FOCUS_LIGHT);
-    state.set(cm.id, light);
+    state.set(key, light);
+    return light;
+  };
+  const crew = frame.crew.map((cm) => {
+    const light = ease(cm.id, lightTarget(input, cm.id));
     if (light === 1) return cm;
     changed = true;
     return { ...cm, alpha: cm.alpha * light };
   });
+  const suns = frame.suns?.map((sun) => {
+    const out = !input.computers && input.project !== null && input.project !== sun.projectId;
+    // A project id never collides with a task id's key.
+    const light = ease(`sun:${sun.projectId}`, out ? OUT_OF_FOCUS_LIGHT : 1);
+    if (light === 1) return sun;
+    changed = true;
+    return { ...sun, light };
+  });
   for (const id of state.keys()) if (!present.has(id)) state.delete(id);
-  return changed ? { ...frame, crew } : frame;
+  return changed ? { ...frame, crew, ...(suns ? { suns } : {}) } : frame;
 }

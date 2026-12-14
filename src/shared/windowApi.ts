@@ -1019,6 +1019,10 @@ export type FirstmateApi = {
     tagCheck: (change: TagCheckChange) => Promise<TagCheckView>;
     /** Ask the first mate to suggest tags for a project that has none (docs/task-tags.md). */
     suggestTags: (request: TagSuggestionRequest) => Promise<TagSuggestionResult>;
+    /** A project's icon by the hash its view carries, a base64 PNG; null when the home has none. */
+    icon: (hash: string) => Promise<{ png: string } | null>;
+    /** Set a project's icon from a picture's base64 bytes, or clear it with null. */
+    setIcon: (projectId: string, data: string | null) => Promise<unknown>;
   };
   quota: {
     snapshot: () => Promise<QuotaSnapshotView | null>;

@@ -3,9 +3,11 @@ import { saidLine } from "@shared/i18n/said";
 import type { CrewSupervisor } from "./orchestrator/crewSupervisor";
 import type { FirstmateAgent } from "./orchestrator/firstmateAgent";
 import { TeamQueueLeft } from "./orchestrator/teamQueueLeft";
+import type { MediaProbe } from "./pi/cardImages";
 import type { TaskService } from "./tasks/taskService";
 import { ProjectChanges } from "./workspace/projectChanges";
 import { ProjectContributions } from "./workspace/projectContributions";
+import { ProjectIcons } from "./workspace/projectIcons";
 import { ProjectSetups } from "./workspace/projectSetups";
 import type { RepoRegistry } from "./workspace/repoRegistry";
 import { moveImpact } from "./workspace/repositoryMove";
@@ -21,6 +23,8 @@ export function startHomeProjects({
   notify,
   automationsAbout,
   fileRulesOf,
+  probe,
+  groupedByProject,
 }: {
   repos: RepoRegistry;
   tasks: TaskService;
@@ -34,6 +38,10 @@ export function startHomeProjects({
   automationsAbout: (projectId: string) => number;
   /** How many rules a repository's own files declare, which move with it. */
   fileRulesOf: (repoId: string) => number;
+  /** The host's decoder, which draws a chosen icon (`HostCapabilities.mediaProbe`). */
+  probe: MediaProbe | undefined;
+  /** Whether Settings groups the crew by project. */
+  groupedByProject: () => boolean;
 }) {
   const projectContributions = new ProjectContributions({
     repos,
@@ -95,6 +103,14 @@ export function startHomeProjects({
     tell: (facts) => notify({ facts }),
     withdrawCard: (id, reason) => supervisor.cards.hostCards.withdrawHostCard(id, reason),
   });
+  const projectIcons = new ProjectIcons({
+    projects: tasks.projects,
+    repos,
+    probe,
+    changed: () => tasks.invalidatePresentation("projects"),
+    shown: groupedByProject,
+    tell: (facts) => notify({ facts }),
+  });
   supervisor.hostOps.setProjectChange({
     apply: (arg) => {
       if (ProjectContributions.ownsOffer(arg)) void projectContributions.answer(arg);
@@ -107,11 +123,13 @@ export function startHomeProjects({
     inspect: (repoId) => projectChanges.inspect(repoId),
   });
   tasks.onChange((change) => {
+    // A new project's first crewmate is when its sun first shows.
+    if (change.events.some((event) => event.kind === "dispatched")) projectIcons.ask();
     for (const event of change.events) {
       if (event.kind !== "merged" && event.kind !== "landed") continue;
       const repoId = tasks.get(event.taskId)?.repoId;
       if (repoId) void teamQueueLeft.look(repoId);
     }
   });
-  return { projectContributions, projectSetups, projectChanges, teamQueueLeft };
+  return { projectContributions, projectSetups, projectChanges, teamQueueLeft, projectIcons };
 }

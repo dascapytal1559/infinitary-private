@@ -6791,6 +6791,10 @@
     <string name="settingsProjectsFolderSave">Salvar</string>
     <string name="settingsProjectsFolderUseDefault">Usar a padrão</string>
     <string name="settingsProjectsGroupNameDescription">Seu projeto mantém a chave %1$s e o histórico. Cada repositório mantém o próprio nome.</string>
+    <string name="settingsProjectsIcon">Ícone</string>
+    <string name="settingsProjectsIconChange">Alterar</string>
+    <string name="settingsProjectsIconDescription">Aparece no centro da tripulação deste projeto na tela inicial.</string>
+    <string name="settingsProjectsIconRemove">Remover</string>
     <string name="settingsProjectsIntro">Adicione um projeto aqui ou peça ao seu imediato, e abra um para mudar como ele funciona. Uma linha mostra só o que está diferente de um projeto novo, que é oferecido como solicitações de pull onde fica, espera sua palavra antes de mesclar, usa o cuidado Padrão e roda em um computador escolhido automaticamente.</string>
     <string name="settingsProjectsLabel">Projetos</string>
     <string name="settingsProjectsMoveChoose">Escolha um projeto</string>

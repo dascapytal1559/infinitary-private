@@ -48,6 +48,7 @@ export type FirstmateWakeKind =
   | "panel-reads-failing"
   | "panel-reads-asked"
   | "team-queue-left"
+  | "project-icons"
   | "automation-looks-failing"
   | "project-files-faulty"
   | "validation-question-stale"

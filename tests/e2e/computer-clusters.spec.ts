@@ -378,11 +378,12 @@ test("grouping the crew animation by project seats each project's crew together 
       await expect(studio).toHaveAttribute("data-computer-reachable", "true");
       const projectGroups = page.locator('[data-computer-cluster^="project:"]');
       await expect(projectGroups).toHaveCount(0);
+      // Each project group is named by its sun (INF-20's approved plan).
+      const projectNames = async () =>
+        (await projectGroups.evaluateAll((suns) => suns.map((sun) => sun.ariaLabel))).sort();
 
       await runFromSearch(app.app, page, "crew-grouping.toggle");
-      await expect
-        .poll(async () => (await projectGroups.allTextContents()).sort())
-        .toEqual(["shop", "website"]);
+      await expect.poll(projectNames).toEqual(["shop", "website"]);
       await expect(studio).toHaveCount(0);
       const middle = await page.evaluate(() => window.innerWidth / 2);
       const side = async (selector: string) => {
@@ -390,8 +391,8 @@ test("grouping the crew animation by project seats each project's crew together 
         if (!box) throw new Error(`${selector} is not on the stage`);
         return box.x + box.width / 2 < middle ? "left" : "right";
       };
-      const website = await side('[data-computer-cluster^="project:"]:has-text("website")');
-      const shop = await side('[data-computer-cluster^="project:"]:has-text("shop")');
+      const website = await side('[data-computer-cluster^="project:"][aria-label="website"]');
+      const shop = await side('[data-computer-cluster^="project:"][aria-label="shop"]');
       expect(website).not.toBe(shop);
       for (const [id, group] of [
         ["web-home", website],
@@ -402,6 +403,18 @@ test("grouping the crew animation by project seats each project's crew together 
         await expect
           .poll(() => side(`[data-crew-model-anchor="${id}"]`), { message: id })
           .toBe(group);
+
+      // A sun is the project's way in: a rest reads it, a press focuses the
+      // window on it, and Esc gives the focus back.
+      const sun = page.getByRole("button", { name: "website", exact: true });
+      await focusOn(sun);
+      await expect(page.locator("[data-project-summary-name]")).toHaveText("website");
+      await pressKey(sun, "Enter");
+      await expect.poll(projectNames).toEqual(["shop"]);
+      await expect(page.locator("[data-project-focus-clear]")).toHaveCount(1);
+      await page.keyboard.press("Escape");
+      await expect(page.locator("[data-project-focus-clear]")).toHaveCount(0);
+      await expect.poll(projectNames).toEqual(["shop", "website"]);
 
       const grouped = page.locator('[data-crew-model-name="web-studio"]');
       await expect(grouped).toHaveAttribute("data-crew-computer", /^project:/);
@@ -420,9 +433,7 @@ test("grouping the crew animation by project seats each project's crew together 
           "data-crew-computer",
           peer.deviceId,
         );
-      await expect
-        .poll(async () => (await projectGroups.allTextContents()).sort())
-        .toEqual(["shop", "website"]);
+      await expect.poll(projectNames).toEqual(["shop", "website"]);
 
       await page.getByRole("button", { name: "Settings", exact: true }).click();
       await page.getByRole("tab", { name: "Appearance", exact: true }).click();

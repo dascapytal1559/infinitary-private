@@ -27,6 +27,7 @@ import {
   type PacketDirection,
 } from "./orbit";
 import { formationRadius } from "./orbitalPlanes";
+import type { ProjectSun } from "./orbitFrame";
 
 export const HOME_COMPUTER = HOME_GROUP;
 export const COMPUTERS_PER_PAGE = 6;
@@ -465,6 +466,17 @@ export class ComputerOrbits extends CrewOrbit {
     const named = this.clusters().filter((cluster) => crewed.has(cluster.id) && cluster.name);
     return named.some((cluster) => cluster.id !== HOME_COMPUTER) ? named : [];
   }
+  /** The project groups that show their sun, each at its seat as it stands. */
+  suns(): Array<ProjectSun & { name: string }> {
+    return this.labeled()
+      .filter((cluster) => cluster.id.startsWith(PROJECT_GROUP))
+      .map(({ id, name, x, y }) => ({
+        projectId: id.slice(PROJECT_GROUP.length),
+        name,
+        x,
+        y,
+      }));
+  }
   /**
    * How far the scene reaches from the Firstmate's center, px, with the
    * clear air it keeps: the view fits the scene to the window's height from
@@ -841,6 +853,7 @@ export class ComputerOrbits extends CrewOrbit {
       ...legacy,
       clustered: true,
       scene: this.sceneNeed(clusters),
+      suns: this.suns(),
       crew: frames.flatMap((f) => f.crew).sort((a, b) => a.depth - b.depth),
       orbits: frames.flatMap((f) => f.orbits),
       packets: frames.flatMap((f) => f.packets),

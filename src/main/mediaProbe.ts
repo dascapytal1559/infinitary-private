@@ -7,6 +7,7 @@ import {
   type TypefaceProbeResult,
 } from "@core/pi/cardImages";
 import { APP_FRAME_SCHEME } from "@shared/csp";
+import { PROJECT_ICON_PX } from "@shared/projectIcon";
 import { BrowserWindow, session as electronSession, type Session } from "electron";
 import { mediaResponse } from "./frames/mediaResponse";
 import {
@@ -65,6 +66,11 @@ const RECORDING_PAGE: ProbePage = {
 const SOUND_PAGE: ProbePage = {
   html: "<!doctype html><meta charset=utf-8><audio muted></audio>",
   csp: `default-src 'none'; media-src ${APP_FRAME_SCHEME}://${HOST}`,
+};
+
+const PICTURE_PAGE: ProbePage = {
+  html: "<!doctype html><meta charset=utf-8>",
+  csp: `default-src 'none'; img-src ${APP_FRAME_SCHEME}://${HOST}`,
 };
 
 const TYPEFACE_PAGE: ProbePage = {
@@ -214,6 +220,35 @@ const SOUND_PROBE_SCRIPT = `(async () => {
   return { ok: true, width: 0, height: 0, durationMs: Math.round(duration * 1000) };
 })()`;
 
+/**
+ * Runs in the probe's page: draws the picture, its whole self centered, on a
+ * transparent square no larger than the icon's size. An `img` runs no script
+ * of an SVG and loads nothing it names.
+ */
+const PICTURE_PROBE_SCRIPT = `(async () => {
+  const image = new Image();
+  image.src = "RECORDING";
+  try {
+    await image.decode();
+  } catch {
+    // i18n-exempt: the probe's reason, served to the first mate in its refusal
+    return { ok: false, reason: "the picture could not be read" };
+  }
+  // An SVG with no size of its own is drawn at the icon's size.
+  const width = image.naturalWidth || ${PROJECT_ICON_PX};
+  const height = image.naturalHeight || ${PROJECT_ICON_PX};
+  const side = VECTOR ? ${PROJECT_ICON_PX} : Math.min(${PROJECT_ICON_PX}, Math.max(width, height));
+  const scale = side / Math.max(width, height);
+  const canvas = document.createElement("canvas");
+  canvas.width = side;
+  canvas.height = side;
+  const context = canvas.getContext("2d");
+  context.imageSmoothingQuality = "high";
+  const [w, h] = [width * scale, height * scale];
+  context.drawImage(image, (side - w) / 2, (side - h) / 2, w, h);
+  return { ok: true, width: side, height: side, durationMs: 0, data: canvas.toDataURL("image/png") };
+})()`;
+
 type Failed = { ok: false; reason: string };
 
 /** What a probe's page answered, or why it could not, and what the page's engine said meanwhile. */
@@ -306,6 +341,22 @@ function queued<T>(probe: () => Promise<T>): Promise<T> {
 export function createMediaProbe(): MediaProbe {
   return ({ bytes, contentType }) =>
     queued(async () => {
+      if (contentType.startsWith("image/")) {
+        const { answer } = await probeOnce<MediaProbeResult & { data?: string }>(
+          [{ bytes, contentType }],
+          PICTURE_PAGE,
+          ([url]) =>
+            PICTURE_PROBE_SCRIPT.replace("RECORDING", url ?? "").replace(
+              "VECTOR",
+              String(contentType === "image/svg+xml"),
+            ),
+          // i18n-exempt: the probe's reason, served to the first mate in its refusal
+          "it showed no picture",
+        );
+        if (!answer.ok || !("data" in answer) || !answer.data) return answer;
+        const { data, ...drawn } = answer;
+        return { ...drawn, png: Buffer.from(data.slice(data.indexOf(",") + 1), "base64") };
+      }
       const sound = contentType.startsWith("audio/");
       return (
         await probeOnce<MediaProbeResult>(

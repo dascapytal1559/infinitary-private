@@ -22,6 +22,8 @@ source:
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
+  "#project-icons":
+    "44c63d9d7c0ae536"
   "#remove-a-project":
     "075fb61057ceb150"
   "#next":
@@ -282,6 +284,16 @@ Un dépôt peut définir son propre **Périmètre**, son **Soin**, **Exiger les 
 Dès qu’un compte est limité avec **Utiliser pour**, la page d’un projet dans **Réglages → Projets** affiche une ligne **Comptes** : les comptes sur lesquels son travail peut tourner, sur cet ordinateur et sur vos autres ordinateurs.
 Pour la modifier, ouvrez le menu du compte dans **Réglages → Intelligence** et choisissez **Utiliser pour** ; voir [Choisir ce que fait chaque compte](/fr/subscriptions-and-quota/#choose-which-account-does-what).
 Si aucun compte ne peut faire tourner le projet, son travail attend qu’un compte le puisse.
+
+## Icônes des projets {#project-icons}
+
+Tant que **Grouper l’animation de l’équipage par projet** est activé, chaque projet apparaît sur l’accueil avec son icône au centre de son équipage.
+Laissez le pointeur dessus, ou atteignez-la avec Tab, pour voir son nom et ses nombres.
+Appuyez dessus pour concentrer la fenêtre sur ce projet, puis sur Échap pour revoir tous les projets.
+Un projet sans icône affiche la première lettre de son nom.
+Votre second reprend l’icône d’app ou le favicon du dépôt lui-même, ou une image que vous joignez.
+Pour la changer vous-même, ouvrez le projet dans **Réglages → Projets** et appuyez sur **Changer** ou **Retirer** à la ligne **Icône**.
+Les images PNG, JPEG, WebP et SVG sont acceptées.
 
 ## Retirer un projet {#remove-a-project}
 

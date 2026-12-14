@@ -74938,6 +74938,9 @@
                 "archived": {
                   "type": "boolean"
                 },
+                "icon": {
+                  "type": "string"
+                },
                 "tags": {
                   "type": "array",
                   "items": {
@@ -93614,6 +93617,9 @@
             "archived": {
               "type": "boolean"
             },
+            "icon": {
+              "type": "string"
+            },
             "tags": {
               "type": "array",
               "items": {
@@ -93719,6 +93725,113 @@
           "id",
           "name",
           "was"
+        ]
+      }
+    },
+    "inf:projects:icon": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "png": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "png"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "inf:projects:set-icon": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 7000000
+                      }
+                    },
+                    "required": [
+                      "data"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "path"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "cleared": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "cleared"
         ]
       }
     },
@@ -161348,6 +161461,9 @@
                 "archived": {
                   "type": "boolean"
                 },
+                "icon": {
+                  "type": "string"
+                },
                 "tags": {
                   "type": "array",
                   "items": {
@@ -165991,6 +166107,9 @@
                 },
                 "archived": {
                   "type": "boolean"
+                },
+                "icon": {
+                  "type": "string"
                 },
                 "tags": {
                   "type": "array",

@@ -7007,6 +7007,10 @@
     <string name="settingsProjectsFolderSave">Сохранить</string>
     <string name="settingsProjectsFolderUseDefault">Использовать по умолчанию</string>
     <string name="settingsProjectsGroupNameDescription">Ваш проект сохраняет префикс задач %1$s и свою историю. Каждый репозиторий сохраняет своё имя.</string>
+    <string name="settingsProjectsIcon">Значок</string>
+    <string name="settingsProjectsIconChange">Изменить</string>
+    <string name="settingsProjectsIconDescription">Показывается в центре команды этого проекта на главном экране.</string>
+    <string name="settingsProjectsIconRemove">Убрать</string>
     <string name="settingsProjectsIntro">Добавьте проект здесь или попросите об этом старпома. Откройте проект, чтобы изменить, как он работает. В строке проекта указано только то, что настроено иначе, чем у нового: изменения нового проекта предлагаются пул-реквестами там, где он размещён, ждут вашего слова перед слиянием, проверяются с тщательностью «Стандартно», а сам проект работает на автоматически выбранном компьютере.</string>
     <string name="settingsProjectsLabel">Проекты</string>
     <string name="settingsProjectsMoveChoose">Выберите проект</string>

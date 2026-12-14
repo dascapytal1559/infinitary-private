@@ -5709,6 +5709,10 @@
 "settingsProjectsFolderSave" = "Guardar";
 "settingsProjectsFolderUseDefault" = "Usar la predeterminada";
 "settingsProjectsGroupNameDescription" = "Tu proyecto mantiene su clave %1$@ y su historial. Cada repositorio mantiene su propio nombre.";
+"settingsProjectsIcon" = "Icono";
+"settingsProjectsIconChange" = "Cambiar";
+"settingsProjectsIconDescription" = "Se muestra en el centro de la tripulación de este proyecto en la página de inicio.";
+"settingsProjectsIconRemove" = "Quitar";
 "settingsProjectsIntro" = "Agrega un proyecto aquí o pídeselo a tu primer oficial, y abre uno para cambiar cómo funciona. Una fila solo indica lo que difiere de un proyecto nuevo, que se ofrece como solicitudes de incorporación de cambios donde se aloja, espera tu palabra antes de fusionar, usa el cuidado Predeterminado y se ejecuta en una computadora elegida automáticamente.";
 "settingsProjectsLabel" = "Proyectos";
 "settingsProjectsMoveChoose" = "Elige un proyecto";

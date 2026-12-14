@@ -39,8 +39,8 @@ import {
   drawGalaxyDust,
   drawPacket,
   drawStarJoin,
-  type Rgb,
 } from "./crewmate";
+import { parseRgb, writeStyle } from "./domWrites";
 import { type FocusLightInput, type FocusLightState, lightFrame, restedLight } from "./focusLight";
 import {
   type Box,
@@ -61,6 +61,16 @@ import {
 } from "./modelLabels";
 import type { CrewOrbit as CrewOrbitModel, OrbitFrame } from "./orbit";
 import { CROWDED_PLANES } from "./orbitalPlanes";
+import {
+  groupsWithNames,
+  inFrontOf,
+  ProjectSuns,
+  paintSunGlows,
+  pointSun,
+  sunGlowStrength,
+  sunUnder,
+  useProjectSuns,
+} from "./projectSuns";
 import { crewRush } from "./rush";
 import {
   boundCamera,
@@ -158,6 +168,8 @@ export type CrewOrbitProps = {
    * of other projects dim, their labels with them. Absent lights everyone.
    */
   focus?: FocusLightInput;
+  /** Each project's icon hash, by project id, for the suns of a grouped scene. */
+  projectIcons?: Readonly<Record<string, string | undefined>>;
 };
 
 const NO_FOCUS: FocusLightInput = { project: null, projectOf: () => undefined };
@@ -168,21 +180,6 @@ const SUMMARY_MARGIN_PX = 8;
 const GLYPH_TARGET_CLASS = "fm-computer-crew-target";
 const targetId = (target: Element | null) =>
   target?.getAttribute("data-crew-model-name") ?? target?.getAttribute("data-crew-mark") ?? null;
-
-function writeStyle(element: HTMLElement, property: string, value: string): void {
-  if (element.style.getPropertyValue(property) !== value)
-    element.style.setProperty(property, value);
-}
-
-function parseRgb(color: string, fallback: Rgb): Rgb {
-  const c = color.trim();
-  if (c[0] === "#" && c.length >= 7) {
-    const n = Number.parseInt(c.slice(1, 7), 16);
-    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  }
-  const m = c.match(/[\d.]+/g);
-  return m && m.length >= 3 ? [Number(m[0]), Number(m[1]), Number(m[2])] : fallback;
-}
 
 type Layer = { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D };
 /** A crew canvas's size, CSS px, centered on the Firstmate. */
@@ -215,6 +212,7 @@ function paintFrame(
   warp: WarpFrame | null,
   supernova: SupernovaFrame | null,
   meteors: MeteorFrame | null,
+  scale: number,
 ): void {
   near.ctx.clearRect(0, 0, box.width, box.height);
   far.ctx.clearRect(0, 0, box.width, box.height);
@@ -253,6 +251,7 @@ function paintFrame(
   if (meteors) drawMeteorSky(far.ctx, meteors, cx, cy, lightOf(meteors.heat), false);
   // The large fleet's star dust lies along the galaxy's arms, behind every crewmate.
   if (frame.galaxy) drawGalaxyDust(far.ctx, frame.galaxy.dust, cx, cy, colors);
+  paintSunGlows(far.ctx, frame.suns ?? [], cx, cy, scale, colors);
   const byId = new Map(frame.crew.map((cm) => [cm.id, cm]));
   // A constellation lies flat at its mark's depth, under the crew it seats.
   for (const program of frame.programs)
@@ -405,12 +404,14 @@ export function CrewOrbit({
   theme,
   teach = null,
   focus,
+  projectIcons,
 }: CrewOrbitProps) {
   // A command bumps the version: the loop restarts on it, so a reduced-motion
   // still repaints the new roster.
   const version = useSyncExternalStore(model.subscribe, () => model.version);
   const computers = model instanceof ComputerOrbits && model.multiple ? model : null;
-  const clusters = computers?.labeled() ?? [];
+  const clusters = groupsWithNames(computers?.labeled() ?? []);
+  const suns = computers?.suns() ?? [];
   const wrapRef = useRef<HTMLDivElement>(null);
   const cameraFrame = useRef<CameraFrame | null>(null);
   const camera = useRef<Camera | null>(null);
@@ -456,6 +457,7 @@ export function CrewOrbit({
   const markKeyRef = useRef("");
   const [markIds, setMarkIds] = useState<readonly string[]>([]);
   const clusterRefs = useRef(new Map<string, HTMLDivElement>());
+  const sunStage = useProjectSuns(wrapRef);
   const singleOrbitRef = useRef(false);
   const [singleOrbit, setSingleOrbit] = useState(false);
   // The clusters whose crew show their labels, each by the home rule:
@@ -909,10 +911,18 @@ export function CrewOrbit({
       const named = e.target.closest("[data-crew-model-name], [data-crew-mark]");
       const glyphTarget = named?.classList.contains(GLYPH_TARGET_CLASS) ?? false;
       const own = targetId(named);
+      const sun = sunUnder(e.target);
       let id =
         (named && !glyphTarget) || !view
           ? own
-          : (crewHit(stageMarks(view.frame), x, y, view.scale, hoveredRef.current) ?? own);
+          : (crewHit(
+              inFrontOf(sun, stageMarks(view.frame)),
+              x,
+              y,
+              view.scale,
+              hoveredRef.current,
+            ) ?? own);
+      pointSun(sun, id);
       if (dismissedRef.current) {
         if (id === dismissedRef.current) id = null;
         else dismissedRef.current = null;
@@ -948,7 +958,7 @@ export function CrewOrbit({
       const center = camera.current ? paintedCenter.current : null;
       landed =
         crewHit(
-          stageMarks(view.frame),
+          inFrontOf(sunUnder(e.target), stageMarks(view.frame)),
           e.clientX - (center?.x ?? box.left + box.width / 2),
           e.clientY - (center?.y ?? box.top + box.height / 2),
           view.scale,
@@ -1368,6 +1378,7 @@ export function CrewOrbit({
       if (wrapRef.current?.style.getPropertyValue("--crew-plane-blend") !== blend) {
         wrapRef.current?.style.setProperty("--crew-plane-blend", blend);
       }
+      sunStage.place(frame.suns ?? [], extent);
       for (const cue of model.takeCues()) {
         if (cue.kind === "sendoff") requestCharacterSendoff(cue.dx, cue.dy, cue.strength);
         else requestCharacterReceive();
@@ -1408,6 +1419,7 @@ export function CrewOrbit({
           ),
           bg: parseRgb(cs.getPropertyValue("--bg-0"), colorsRef.current.bg ?? [5, 7, 13]),
           boost: Number.parseFloat(cs.getPropertyValue("--wire-boost")) || 1,
+          sunGlow: sunGlowStrength(far.canvas),
         };
         lastRead.current = real;
       }
@@ -1422,6 +1434,7 @@ export function CrewOrbit({
         warp,
         supernova,
         meteors,
+        scale,
       );
     },
     `${extent}:${version}:${viewportWidth}:${viewportHeight}:${roomKey}:${labelKey}:${shownColors}:${lit.project ?? ""}`,
@@ -1458,6 +1471,7 @@ export function CrewOrbit({
           null,
           null,
           null,
+          view.scale,
         );
       });
     });
@@ -1555,6 +1569,13 @@ export function CrewOrbit({
         >
           {children}
         </div>
+        <ProjectSuns
+          suns={suns}
+          stage={sunStage}
+          extent={extent}
+          interactive={interactive}
+          icons={projectIcons}
+        />
         <canvas
           ref={nearRef}
           data-crew-layer="near"

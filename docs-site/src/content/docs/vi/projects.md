@@ -22,6 +22,8 @@ source:
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
+  "#project-icons":
+    "44c63d9d7c0ae536"
   "#remove-a-project":
     "075fb61057ceb150"
   "#next":
@@ -282,6 +284,16 @@ Một kho lưu trữ có thể tự đặt **Phạm vi**, **Độ kỹ lưỡng*
 Khi một tài khoản bị giới hạn bằng **Dùng cho**, trang của một dự án trong **Cài đặt → Dự án** sẽ hiển thị dòng **Tài khoản**: các tài khoản mà công việc của dự án có thể chạy trên đó, trên máy tính này và trên các máy tính khác của bạn.
 Để thay đổi, hãy mở menu của tài khoản trong **Cài đặt → Trí tuệ** và chọn **Dùng cho**; xem [Chọn tài khoản nào làm việc gì](/vi/subscriptions-and-quota/#choose-which-account-does-what).
 Nếu không tài khoản nào được phép chạy dự án, công việc của dự án sẽ chờ cho đến khi có một tài khoản được phép.
+
+## Biểu tượng dự án {#project-icons}
+
+Khi **Nhóm hoạt ảnh thủy thủ đoàn theo dự án** đang bật, mỗi dự án hiện trên Trang chủ bằng biểu tượng ở giữa thủy thủ đoàn của nó.
+Để con trỏ lên biểu tượng, hoặc chuyển đến bằng phím Tab, để xem tên và các con số.
+Bấm vào đó để cửa sổ tập trung vào dự án ấy, và nhấn Esc để hiện lại mọi dự án.
+Dự án chưa có biểu tượng sẽ hiện chữ cái đầu của tên.
+Thuyền phó dùng biểu tượng ứng dụng hoặc favicon của chính kho mã, hoặc một ảnh bạn đính kèm.
+Để tự đổi, mở dự án trong **Cài đặt → Dự án** và bấm **Thay đổi** hoặc **Gỡ** ở dòng **Biểu tượng**.
+Nhận ảnh PNG, JPEG, WebP hoặc SVG.
 
 ## Gỡ bỏ một dự án {#remove-a-project}
 

@@ -1,6 +1,8 @@
 package com.getinfinitary.app.scene
 
+import android.graphics.Bitmap
 import android.opengl.GLES30
+import android.opengl.GLUtils
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.FloatBuffer
@@ -63,6 +65,7 @@ class ScenePenGles {
     /** Two textures per layer, the layer and the scratch its blur passes alternate with, kept while they fit. */
     private val layerTextures = ArrayList<IntArray>()
     private val layerSizes = ArrayList<IntArray>()
+    private val pictures = HashMap<Bitmap, Int>()
 
     private var upload: FloatBuffer = floatBuffer(PenBatch.FLOATS * 256)
     private var pointsUpload: FloatBuffer = floatBuffer(POINTS_WIDE * 2)
@@ -145,6 +148,8 @@ class ScenePenGles {
                 if (t.kind(start) != PenBatch.KIND_LAYER) continue
                 val at = (offsets[index] + start) * PenBatch.FLOATS
                 val layer = t.data[start * PenBatch.FLOATS + 10].toInt()
+                // A picture's quad reads its whole texture.
+                if (layer < 0) continue
                 val size = layerSizes[layer - 1]
                 upload.put(at + 8, batch.target(layer).width.toFloat() / size[0])
                 upload.put(at + 9, batch.target(layer).height.toFloat() / size[1])
@@ -155,6 +160,7 @@ class ScenePenGles {
         // A new store each frame lets the driver keep drawing the last frame's while this one uploads.
         GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, max(1, total) * PenBatch.FLOATS * 4, if (total > 0) upload else null, GLES30.GL_STREAM_DRAW)
         uploadPoints(batch)
+        uploadPictures(batch)
 
         GLES30.glDisable(GLES30.GL_DEPTH_TEST)
         GLES30.glDisable(GLES30.GL_SCISSOR_TEST)
@@ -324,7 +330,7 @@ class ScenePenGles {
                 GLES30.glUseProgram(layers)
                 uniforms(layerAt, t.width, t.height, flip)
                 GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
-                GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, layerTextures[layer - 1][0])
+                GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, if (layer < 0) pictures.getValue(batch.images[-layer - 1]) else layerTextures[layer - 1][0])
                 GLES30.glUniform1i(layerAt.layer, 0)
                 GLES30.glDrawArraysInstanced(GLES30.GL_TRIANGLE_STRIP, 0, 4, 1)
                 continue
@@ -369,6 +375,25 @@ class ScenePenGles {
         }
         if (batch.pointCount > 0) {
             GLES30.glTexSubImage2D(GLES30.GL_TEXTURE_2D, 0, 0, 0, POINTS_WIDE, rows, GLES30.GL_RG, GLES30.GL_FLOAT, pointsUpload)
+        }
+    }
+
+    /**
+     * A texture for each of the frame's pictures, kept while the frames that follow draw the same bitmap. A bitmap's
+     * first row is its top, as a layer texture's is, and its pixels are premultiplied, as the layers' are.
+     */
+    private fun uploadPictures(batch: PenBatch) {
+        val gone = pictures.entries.iterator()
+        while (gone.hasNext()) {
+            val entry = gone.next()
+            if (batch.images.none { it === entry.key }) { GLES30.glDeleteTextures(1, intArrayOf(entry.value), 0); gone.remove() }
+        }
+        for (bitmap in batch.images) if (bitmap !in pictures) {
+            val ids = IntArray(1)
+            GLES30.glGenTextures(1, ids, 0)
+            texture(ids[0], GLES30.GL_LINEAR)
+            GLUtils.texImage2D(GLES30.GL_TEXTURE_2D, 0, bitmap, 0)
+            pictures[bitmap] = ids[0]
         }
     }
 
@@ -422,6 +447,8 @@ class ScenePenGles {
         GLES30.glDeleteTextures(2, intArrayOf(pointsTexture, profileTexture), 0)
         for (pair in layerTextures) GLES30.glDeleteTextures(2, pair, 0)
         layerTextures.clear(); layerSizes.clear()
+        for (id in pictures.values) GLES30.glDeleteTextures(1, intArrayOf(id), 0)
+        pictures.clear()
         shapes = 0; pointsRows = 0
     }
 

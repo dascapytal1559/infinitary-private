@@ -1705,4 +1705,13 @@ export const MIGRATIONS: readonly Migration[] = [
   addQuietLookFacts,
   // A finished task's time, kept; its own comment says what and how to undo it.
   addTaskTimeTotals,
+  // A project's optional icon (docs/saved-data-compatibility.md). A new table
+  // no published view reads; ProjectIconStore is its one writer. Dropping the
+  // table reverses it.
+  `CREATE TABLE project_icons (
+     project_id TEXT PRIMARY KEY,
+     hash TEXT,
+     png BLOB,
+     asked INTEGER NOT NULL DEFAULT 0
+   )`,
 ];

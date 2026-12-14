@@ -316,6 +316,9 @@ The Meta key works in place of Ctrl, except for Stop, and every control is reach
 
 The crew scene draws on its own `SurfaceView` with its own render thread and `Choreographer` clock, so a slow scene frame never stalls a swipe or a tap on the Compose screens.
 Its painters port the iPhone's (`PhoneCharacter`, `PhoneCrewPainter`, `Character*`, `PhoneScene*`) and keep replaying the desktop's traces from `generate-phone-scene.ts`.
+While the crew is grouped by project, each project group shows its sun at its center (`docs/crew-orbits.md`, "Project suns"): `PhoneSceneSuns` draws it between the far and near crew, and `CrewStage` reads each icon once by its hash.
+The scene draws no group names and no worker words, so the sun takes no touch.
+Nothing on Android reads the Group crew animation by project choice yet: its scene groups by computer, and the sun's drawing waits for that choice.
 A GLES 3.0 pen ports the iPhone's GPU pen and its shaders, and an `android.graphics.Canvas` pen is its reference; the two agree on at least 99.5% of pixels within 4/255, as on the iPhone.
 The scene asks for its frame rate with `Surface.setFrameRate`, reports its work to an ADPF performance hint session on Android 12 and later, and reads the thermal headroom on Android 11 and later, or the thermal status on Android 10 and on a phone that gives no headroom forecast.
 Home shows the scene under the whole window while no card is on its stage, as the iPhone does; `SceneRenderer` owns the thread, `CrewSceneHost` keeps it for as long as Home lives, and `SceneRendererThreadTest` holds that a stalled main thread never stops it.

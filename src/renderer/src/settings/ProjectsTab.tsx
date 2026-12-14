@@ -3,7 +3,9 @@ import type { RepoPolicyPatch, RepoView } from "@shared/repos";
 import type { ProjectView } from "@shared/tasks";
 import type { KeyboardEvent } from "react";
 import { useEffect, useRef, useState } from "react";
+import { ProjectIcon } from "../app/ProjectIcon";
 import { useShellStore } from "../app/store";
+import { useBoardProjects } from "../character/crew/useCrewBoard";
 import { Button, Input } from "../design";
 import { useCutWords } from "../design/core/overflowTitle";
 import { isView } from "../devices/viewWords";
@@ -494,6 +496,7 @@ function ProjectLine({
 }) {
   const several = entry.kind === "several";
   const repo = several ? null : entry.repo;
+  const icon = useBoardProjects().find((each) => each.id === entry.project?.id)?.icon;
   const words = repo
     ? projectRowWords(repo, folder, computers ? runsOnWhere(repo, computers) : null)
     : [];
@@ -523,6 +526,10 @@ function ProjectLine({
       }}
     >
       <span style={{ display: "flex", alignItems: "baseline", gap: 12, minWidth: 0 }}>
+        {/* Every row draws one, or the names would not line up. */}
+        <span style={{ alignSelf: "center", display: "flex" }}>
+          <ProjectIcon name={entry.project?.name ?? repo?.name ?? ""} hash={icon} size={18} />
+        </span>
         <span
           style={{
             fontFamily: several ? undefined : "var(--font-mono)",

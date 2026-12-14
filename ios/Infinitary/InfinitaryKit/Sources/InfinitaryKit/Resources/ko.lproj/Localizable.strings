@@ -5711,6 +5711,10 @@
 "settingsProjectsFolderSave" = "저장";
 "settingsProjectsFolderUseDefault" = "기본값 사용";
 "settingsProjectsGroupNameDescription" = "프로젝트는 작업 키 %1$@와 기록을 그대로 유지해요. 각 저장소는 자기 이름을 유지해요.";
+"settingsProjectsIcon" = "아이콘";
+"settingsProjectsIconChange" = "변경";
+"settingsProjectsIconDescription" = "홈 화면에서 이 프로젝트 크루의 가운데에 표시됩니다.";
+"settingsProjectsIconRemove" = "제거";
 "settingsProjectsIntro" = "여기서 프로젝트를 추가하거나 일등항해사에게 부탁하고, 프로젝트를 열어 작동 방식을 바꾸세요. 각 행에는 새 프로젝트와 다르게 설정된 것만 표시돼요. 새 프로젝트는 프로젝트가 있는 곳에 끌어오기 요청으로 올라가고, 병합 전에 선장님의 말을 기다리고, 기본 주의 수준을 쓰며, 자동으로 고른 컴퓨터에서 실행돼요.";
 "settingsProjectsLabel" = "프로젝트";
 "settingsProjectsMoveChoose" = "프로젝트 선택";

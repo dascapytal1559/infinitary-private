@@ -35,6 +35,8 @@ import {
 import { isWorkingBranchName } from "@shared/workingBranch";
 import type { KeyboardEvent, ReactNode } from "react";
 import { useEffect, useId, useRef, useState } from "react";
+import { ProjectIcon } from "../app/ProjectIcon";
+import { useBoardProjects } from "../character/crew/useCrewBoard";
 import { Button, GroupedPills, Input, Switch } from "../design";
 import { useFirstMatePlace, useHereAs } from "../devices/useFirstMatePlace";
 import { AddProject } from "./AddProject";
@@ -50,6 +52,7 @@ import {
   FileSettingValue,
   fromFile,
 } from "./ProjectFileSettings";
+import { ProjectIconRow } from "./ProjectIconRow";
 import { ProjectTags } from "./ProjectTags";
 import { PROJECT_COST_WORDS } from "./projectCostWords";
 import type { GroupProject, ProjectEntry } from "./projectGroups";
@@ -126,6 +129,7 @@ export function ProjectPage({
   const project: GroupProject | null = entry.project;
   const personal = chosen.kind === "personal";
   const name = several ? entry.project.name : chosen.name;
+  const icon = useBoardProjects().find((each) => each.id === project?.id)?.icon;
   return (
     <div data-project-page={project?.key ?? chosen.id}>
       <Button
@@ -159,6 +163,11 @@ export function ProjectPage({
           marginBottom: ROW_GAP,
         }}
       >
+        {!personal && project && (
+          <span style={{ alignSelf: "center" }}>
+            <ProjectIcon name={project.name} hash={icon} size={24} />
+          </span>
+        )}
         <h2
           data-project-heading=""
           style={{
@@ -226,6 +235,7 @@ export function ProjectPage({
                 }}
               />
             )}
+            {project && <ProjectIconRow projectId={project.id} name={project.name} hash={icon} />}
             {project && <ProjectAccounts projectId={project.id} />}
           </Box>
           {project && (

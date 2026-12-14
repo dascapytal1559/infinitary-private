@@ -5930,6 +5930,10 @@ public enum PhoneMessages {
     public static func `settingsProjectsFolderSave`() -> String { PhoneWords.format("settingsProjectsFolderSave", []) }
     public static func `settingsProjectsFolderUseDefault`() -> String { PhoneWords.format("settingsProjectsFolderUseDefault", []) }
     public static func `settingsProjectsGroupNameDescription`(`key`: String) -> String { PhoneWords.format("settingsProjectsGroupNameDescription", [`key`]) }
+    public static func `settingsProjectsIcon`() -> String { PhoneWords.format("settingsProjectsIcon", []) }
+    public static func `settingsProjectsIconChange`() -> String { PhoneWords.format("settingsProjectsIconChange", []) }
+    public static func `settingsProjectsIconDescription`() -> String { PhoneWords.format("settingsProjectsIconDescription", []) }
+    public static func `settingsProjectsIconRemove`() -> String { PhoneWords.format("settingsProjectsIconRemove", []) }
     public static func `settingsProjectsIntro`() -> String { PhoneWords.format("settingsProjectsIntro", []) }
     public static func `settingsProjectsLabel`() -> String { PhoneWords.format("settingsProjectsLabel", []) }
     public static func `settingsProjectsMoveChoose`() -> String { PhoneWords.format("settingsProjectsMoveChoose", []) }
@@ -13429,6 +13433,10 @@ extension PhoneWords {
         "settingsProjectsFolderSave": [],
         "settingsProjectsFolderUseDefault": [],
         "settingsProjectsGroupNameDescription": ["key"],
+        "settingsProjectsIcon": [],
+        "settingsProjectsIconChange": [],
+        "settingsProjectsIconDescription": [],
+        "settingsProjectsIconRemove": [],
         "settingsProjectsIntro": [],
         "settingsProjectsLabel": [],
         "settingsProjectsMoveChoose": [],

@@ -183,7 +183,16 @@ export type OrbitFrame = {
   starJoins?: StarJoin[];
   /** The large fleet's galaxy: how far it has come, and its star dust; absent outside it. */
   galaxy?: { blend: number; dust: DustMote[] };
+  /** The projects at the middle of their crew's groups, while grouping by project. */
+  suns?: ProjectSun[];
 };
+
+/**
+ * A project drawn at its group's seat (docs/crew-orbits.md, "Project suns"):
+ * `x` and `y` from the Firstmate's center, px, and the project focus's light,
+ * absent while full.
+ */
+export type ProjectSun = { projectId: string; x: number; y: number; light?: number };
 
 /** One stretch of the hairline between two fixed stars (./fixedStars.ts). */
 export type StarJoin = { fromId: string; toId: string };

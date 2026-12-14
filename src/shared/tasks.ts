@@ -719,6 +719,11 @@ export const projectViewSchema = z.object({
   repos: z.array(projectRepoViewSchema).optional(),
   archived: z.boolean(),
   /**
+   * The content hash of the project's icon, which `inf:projects:icon` reads.
+   * Absent while it has none, and on an older home.
+   */
+  icon: z.string().optional(),
+  /**
    * The project's own tags, alphabetical (docs/task-tags.md). Absent while
    * it has none, and on an older home.
    */

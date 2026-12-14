@@ -1064,19 +1064,22 @@ export async function createServices(
     tasks,
   });
   startTimings.mark("crew-plugins");
-  const { projectContributions, projectSetups, projectChanges, teamQueueLeft } = startHomeProjects({
-    repos,
-    tasks,
-    devices: () => devices.list(),
-    forgeFor,
-    supervisor,
-    broadcastEvent,
-    notify: (notice) => firstmateForSeat?.notifyOp(notice, "agent"),
-    // The scheduler starts below; a move card is only asked for later.
-    automationsAbout: (projectId) =>
-      scheduler.rules().filter((rule) => rule.projectId === projectId).length,
-    fileRulesOf: (repoId) => scheduler.fileRules(repoId).length,
-  });
+  const { projectContributions, projectSetups, projectChanges, teamQueueLeft, projectIcons } =
+    startHomeProjects({
+      repos,
+      tasks,
+      devices: () => devices.list(),
+      forgeFor,
+      supervisor,
+      broadcastEvent,
+      notify: (notice) => firstmateForSeat?.notifyOp(notice, "agent"),
+      // The scheduler starts below; a move card is only asked for later.
+      automationsAbout: (projectId) =>
+        scheduler.rules().filter((rule) => rule.projectId === projectId).length,
+      fileRulesOf: (repoId) => scheduler.fileRules(repoId).length,
+      probe: host.mediaProbe,
+      groupedByProject: () => settings.getAppearance().crewGrouping === "project",
+    });
   // A sign-in where projects live, as the captain meets it (PR 1.2), and
   // the first read of every sign-in, below the UI.
   forges.attachCrew({
@@ -1553,6 +1556,7 @@ export async function createServices(
     projectContributions,
     projectChanges,
     teamQueueLeft,
+    projectIcons,
     batches,
     workspace,
     forges: forgeSignIns,

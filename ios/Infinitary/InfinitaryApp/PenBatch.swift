@@ -46,6 +46,8 @@ final class PenBatch {
 
     /// Device pixels per point of the frame.
     private(set) var scale: CGFloat = 1
+    /// The pictures this frame lays, which a layer instance names by -1 less their index.
+    private(set) var images: [CGImage] = []
 
     /// Starts a new frame `width` by `height` pixels, keeping every buffer's capacity.
     func reset(width: Int, height: Int, scale: CGFloat) {
@@ -56,6 +58,7 @@ final class PenBatch {
         targetCount = 1
         targets[0].width = width; targets[0].height = height; targets[0].blurHalf = 0
         points.removeAll(keepingCapacity: true)
+        images.removeAll(keepingCapacity: true)
         self.scale = scale
     }
 
@@ -150,6 +153,11 @@ final class PenBatch {
     }
 
     /// Lays a layer over `target`, its texture stretched over `rect` in the pen's space, as Core Graphics draws an image.
+    func image(_ image: CGImage, over rect: CGRect, opacity: Double, transform m: CGAffineTransform, target: Int) {
+        images.append(image)
+        lay(-images.count, over: rect, opacity: opacity, blend: .normal, transform: m, target: target)
+    }
+
     func lay(_ layer: Int, over rect: CGRect, opacity: Double, blend: Blend, transform m: CGAffineTransform, target: Int) {
         guard opacity > 0 else { return }
         var instance = PenInstance()

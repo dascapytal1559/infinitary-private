@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -37,7 +38,13 @@ import com.getinfinitary.app.LocalPalette
 import com.getinfinitary.app.PhoneTheme
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneReach
+import com.getinfinitary.kit.PhoneRequest
 import com.getinfinitary.kit.PhoneSession
+import java.util.Base64
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 
 /**
  * The empty card stage: the crew's formations, their orbits scaled so eight crewmates fit an upright phone, as on the
@@ -88,6 +95,23 @@ fun CrewStage(session: PhoneSession, host: CrewSceneHost, focus: String?, modifi
     LaunchedEffect(host) { session.emotes.collect { CharacterReactions.reacted(it) } }
 
     val characterPalette = remember(palette, dark) { CharacterPainter.Palette.of(palette, dark) }
+    val icons = remember(read, roster) {
+        val grouped = PhoneSceneSuns.groups(roster).map { it.id.removePrefix(PhoneCrewGroups.PREFIX) }.toSet()
+        read?.projects.orEmpty().filter { it.id in grouped }.mapNotNull { it.icon }
+    }
+    // Read again as the computer comes back in reach, for an icon a lost connection left unread.
+    LaunchedEffect(icons, reach) {
+        for (hash in icons) if (hash !in host.projectIcons) {
+            runCatching { session.read(PhoneRequest.`projectIcon`.raw, listOf(JsonPrimitive(hash))) }
+                .onFailure { if (it is CancellationException) throw it }
+                .onSuccess { answer ->
+                    val png = ((answer as? JsonObject)?.get("png") as? JsonPrimitive)?.contentOrNull
+                    png?.let { runCatching { Base64.getDecoder().decode(it) }.getOrNull() }?.let { host.projectIcons[hash] = it }
+                }
+        }
+    }
+    val tile = PhoneSceneSuns.Tile(palette.panel.toArgb(), palette.lineStrong.toArgb(), palette.secondary.toArgb())
+    val pictures = host.suns.read(roster, read?.projects.orEmpty(), host.projectIcons.toMap(), tile, light = !dark)
     val input = CrewScenePainter.Input(
         roster = roster,
         state = if (busy) CharacterState.WORKING else CharacterState.IDLE,
@@ -97,6 +121,7 @@ fun CrewStage(session: PhoneSession, host: CrewSceneHost, focus: String?, modifi
         palette = characterPalette,
         // The phone's project focus lights its project's crew and dims the rest, as on the iPhone.
         lit = PhoneFocusLight.project(held = focus, rested = null),
+        pictures = pictures,
     )
     LaunchedEffect(input) { host.painter.input = input; host.renderer.wake() }
 
