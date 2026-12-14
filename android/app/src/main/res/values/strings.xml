@@ -5035,12 +5035,10 @@
     <string name="settingsAppearanceCrewLabelsWorkTitle">Work title</string>
     <string name="settingsAppearanceCrewWorkTitlesHidden">Crew work titles hidden</string>
     <string name="settingsAppearanceCrewWorkTitlesShown">Crew work titles shown</string>
-    <string name="settingsAppearanceFollowComputer">Follow this computer</string>
     <string name="settingsAppearanceFollowDescription">Wear your light theme while the system is in Light and your dark theme while it is in Dark.</string>
-    <string name="settingsAppearanceFollowMac">Follow this Mac</string>
     <string name="settingsAppearanceFollowNowDark">It is in Dark now.</string>
     <string name="settingsAppearanceFollowNowLight">It is in Light now.</string>
-    <string name="settingsAppearanceFollowPc">Follow this PC</string>
+    <string name="settingsAppearanceFollowSystem">System Light/Dark</string>
     <string name="settingsAppearanceHeading">Appearance</string>
     <string name="settingsAppearanceKeepMaximized">Keep cards maximized</string>
     <string name="settingsAppearanceKeepMaximizedDescription">After you maximize a card, every card stays maximized until you restore one.</string>
@@ -6366,7 +6364,7 @@
     <string name="settingsPlaceWordsStartAtLogin">startup, launch, open, boot</string>
     <string name="settingsPlaceWordsStopCommand">quit, end, shut down, background</string>
     <string name="settingsPlaceWordsTheme">dark, light, mode, colors</string>
-    <string name="settingsPlaceWordsThemeFollow">system, auto, light, dark, mode</string>
+    <string name="settingsPlaceWordsThemeFollow">follow, system, auto, light, dark, mode</string>
     <string name="settingsPlaceWordsUpdateChannel">alpha, stable, beta, updates</string>
     <string name="settingsPolicyAddress">Policy address</string>
     <string name="settingsPolicyAddressAnswered">Last answered %1$s.</string>

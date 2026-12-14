@@ -1,4 +1,3 @@
-import { followTitle } from "./followTitle";
 import { FONT_SLOTS } from "./fonts";
 import * as m from "./i18n/messages.generated.ts";
 import { INBOX_WORDS } from "./integrations";
@@ -229,7 +228,7 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
   {
     section: "appearance",
     item: "theme-follow",
-    title: followTitle,
+    title: m.settingsAppearanceFollowSystem,
     words: m.settingsPlaceWordsThemeFollow,
   },
   {

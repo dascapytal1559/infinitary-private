@@ -7,7 +7,7 @@ source:
   "#general":
     "29a5c99d0d2bd918"
   "#appearance":
-    "748766d88166b67c"
+    "89133bc4c7dd7384"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -118,9 +118,9 @@ Trên máy tính nơi thuyền phó của bạn sống, chúng nằm dưới **T
   Mỗi dự án hiện bằng biểu tượng của nó ở giữa thủy thủ đoàn của dự án.
 - **Lớp phủ cửa sổ**, trên máy Mac, đặt mức màu chủ đề phủ lên nền mờ.
   Mặc định là 40%, giúp chữ vẫn dễ đọc trên một màn hình nền sáng.
-- **Theo máy Mac này**, trên máy khác là **Theo PC này** hoặc **Theo máy tính này**, nằm ngay trên Chủ đề và mặc định tắt.
+- **Sáng/Tối theo hệ thống**, một công tắc trong **Chủ đề**, mặc định tắt.
   Khi bật, Infinitary dùng giao diện sáng lúc máy tính ở chế độ sáng và giao diện tối lúc ở chế độ tối, và đổi theo máy.
-  Khi đó, trong **Chủ đề** bạn chọn riêng **Giao diện sáng** và **Giao diện tối**: giao diện nào cũng dùng được cho cả hai, và hai mục có thể giống nhau. **Hiện tại** đánh dấu cái đang dùng.
+  Khi đó bạn chọn riêng **Giao diện sáng** và **Giao diện tối**: giao diện nào cũng dùng được cho cả hai, và hai mục có thể giống nhau. **Hiện tại** đánh dấu cái đang dùng.
   Tắt đi thì giữ nguyên giao diện đang dùng.
 - **Chủ đề** là **Tối**, **Sáng**, hoặc một trong mười ba chủ đề mang tên người tạo, chẳng hạn **Dracula**, **Catppuccin Mocha** hoặc **Rosé Pine Dawn**.
   Một lựa chọn sẽ đổi màu cửa sổ, các thẻ và các bảng ngay lập tức, và các phím mũi tên di chuyển giữa các lựa chọn.

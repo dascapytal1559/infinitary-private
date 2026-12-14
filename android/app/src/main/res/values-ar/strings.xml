@@ -5791,12 +5791,10 @@
     <string name="settingsAppearanceCrewLabelsWorkTitle">عنوان العمل</string>
     <string name="settingsAppearanceCrewWorkTitlesHidden">أصبحت عناوين أعمال الطاقم مخفية</string>
     <string name="settingsAppearanceCrewWorkTitlesShown">أصبحت عناوين أعمال الطاقم ظاهرة</string>
-    <string name="settingsAppearanceFollowComputer">اتباع هذا الكمبيوتر</string>
     <string name="settingsAppearanceFollowDescription">ارتداء سمتك الفاتحة حين يكون النظام في الوضع الفاتح، وسمتك الداكنة حين يكون في الوضع الداكن.</string>
-    <string name="settingsAppearanceFollowMac">اتباع هذا الـ Mac</string>
     <string name="settingsAppearanceFollowNowDark">هو الآن في الوضع الداكن.</string>
     <string name="settingsAppearanceFollowNowLight">هو الآن في الوضع الفاتح.</string>
-    <string name="settingsAppearanceFollowPc">اتباع هذا الـ PC</string>
+    <string name="settingsAppearanceFollowSystem">فاتح/داكن حسب النظام</string>
     <string name="settingsAppearanceHeading">المظهر</string>
     <string name="settingsAppearanceKeepMaximized">إبقاء البطاقات مكبّرة</string>
     <string name="settingsAppearanceKeepMaximizedDescription">بعد تكبير بطاقة، تبقى كل البطاقات مكبّرة حتى تعيد إحداها إلى حجمها.</string>
@@ -7202,7 +7200,7 @@
     <string name="settingsPlaceWordsStartAtLogin">بدء التشغيل, تشغيل, فتح, إقلاع</string>
     <string name="settingsPlaceWordsStopCommand">خروج, إنهاء, إيقاف, الخلفية</string>
     <string name="settingsPlaceWordsTheme">داكن, فاتح, وضع, ألوان</string>
-    <string name="settingsPlaceWordsThemeFollow">النظام, تلقائي, فاتح, داكن, وضع</string>
+    <string name="settingsPlaceWordsThemeFollow">اتباع, النظام, تلقائي, فاتح, داكن, وضع</string>
     <string name="settingsPlaceWordsUpdateChannel">ألفا, مستقر, بيتا, تحديثات</string>
     <string name="settingsPolicyAddress">عنوان السياسة</string>
     <string name="settingsPolicyAddressAnswered">آخر رد %1$s.</string>

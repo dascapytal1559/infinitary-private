@@ -6,11 +6,11 @@ The first mate's `theme` line takes the same choices (`src/shared/themeActions.t
 
 ## Following the computer
 
-Settings → Appearance has a switch directly above Theme, titled for the computer: Follow this Mac, this PC or this computer.
+Settings → Appearance → Theme holds the System Light/Dark switch, above the tiles.
 Off, the window wears the one theme chosen under Theme.
 On, it wears a light theme pick while the computer is in Light and a dark theme pick while it is in Dark.
 Either pick takes any theme, built-in or own, and both may take the same one.
-Under Theme, the two picks sit over one set of tiles that sets the chosen pick: its base's themes first, then the other base's, then Yours.
+Under the switch, the two picks sit over one set of tiles that sets the chosen pick: its base's themes first, then the other base's, then Yours.
 Now marks the pick being worn, and a sun and a moon mark the picked tiles.
 The picks are one radio group and the tiles another, so the arrow keys move each.
 

@@ -4277,12 +4277,10 @@
 "settingsAppearanceCrewLabelsWorkTitle" = "Titre du travail";
 "settingsAppearanceCrewWorkTitlesHidden" = "Titres des travaux de l’équipage masqués";
 "settingsAppearanceCrewWorkTitlesShown" = "Titres des travaux de l’équipage affichés";
-"settingsAppearanceFollowComputer" = "Suivre cet ordinateur";
 "settingsAppearanceFollowDescription" = "Porter votre thème clair quand le système est en mode clair et votre thème sombre quand il est en mode sombre.";
-"settingsAppearanceFollowMac" = "Suivre ce Mac";
 "settingsAppearanceFollowNowDark" = "Il est en mode sombre pour l’instant.";
 "settingsAppearanceFollowNowLight" = "Il est en mode clair pour l’instant.";
-"settingsAppearanceFollowPc" = "Suivre ce PC";
+"settingsAppearanceFollowSystem" = "Clair/Sombre du système";
 "settingsAppearanceHeading" = "Apparence";
 "settingsAppearanceKeepMaximized" = "Garder les cartes agrandies";
 "settingsAppearanceKeepMaximizedDescription" = "Après avoir agrandi une carte, toutes les cartes restent agrandies jusqu’à ce que vous en restauriez une.";
@@ -5528,7 +5526,7 @@
 "settingsPlaceWordsStartAtLogin" = "démarrage, lancer, ouvrir, allumer";
 "settingsPlaceWordsStopCommand" = "quitter, arrêter, éteindre, arrière-plan";
 "settingsPlaceWordsTheme" = "sombre, clair, mode, couleurs";
-"settingsPlaceWordsThemeFollow" = "système, automatique, clair, sombre, mode";
+"settingsPlaceWordsThemeFollow" = "suivre, système, automatique, clair, sombre, mode";
 "settingsPlaceWordsUpdateChannel" = "alpha, stable, bêta, mises à jour";
 "settingsPolicyAddress" = "Adresse de stratégie";
 "settingsPolicyAddressAnswered" = "Dernière réponse %1$@.";

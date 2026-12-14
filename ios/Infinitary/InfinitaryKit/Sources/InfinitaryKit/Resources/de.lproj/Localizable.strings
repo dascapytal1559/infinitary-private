@@ -4277,12 +4277,10 @@
 "settingsAppearanceCrewLabelsWorkTitle" = "Aufgabentitel";
 "settingsAppearanceCrewWorkTitlesHidden" = "Aufgabentitel der Crew ausgeblendet";
 "settingsAppearanceCrewWorkTitlesShown" = "Aufgabentitel der Crew eingeblendet";
-"settingsAppearanceFollowComputer" = "Diesem Computer folgen";
 "settingsAppearanceFollowDescription" = "Dein helles Design tragen, solange das System hell ist, und dein dunkles, solange es dunkel ist.";
-"settingsAppearanceFollowMac" = "Diesem Mac folgen";
 "settingsAppearanceFollowNowDark" = "Gerade ist es dunkel.";
 "settingsAppearanceFollowNowLight" = "Gerade ist es hell.";
-"settingsAppearanceFollowPc" = "Diesem PC folgen";
+"settingsAppearanceFollowSystem" = "System: Hell/Dunkel";
 "settingsAppearanceHeading" = "Erscheinungsbild";
 "settingsAppearanceKeepMaximized" = "Karten maximiert lassen";
 "settingsAppearanceKeepMaximizedDescription" = "Nachdem du eine Karte maximiert hast, bleibt jede Karte maximiert, bis du eine wiederherstellst.";
@@ -5528,7 +5526,7 @@
 "settingsPlaceWordsStartAtLogin" = "Systemstart, starten, öffnen, Anmeldung";
 "settingsPlaceWordsStopCommand" = "beenden, stoppen, herunterfahren, Hintergrund";
 "settingsPlaceWordsTheme" = "dunkel, hell, Modus, Farben";
-"settingsPlaceWordsThemeFollow" = "System, automatisch, hell, dunkel, Modus";
+"settingsPlaceWordsThemeFollow" = "folgen, System, automatisch, hell, dunkel, Modus";
 "settingsPlaceWordsUpdateChannel" = "Alpha, Stable, Beta, Updates";
 "settingsPolicyAddress" = "Richtlinienadresse";
 "settingsPolicyAddressAnswered" = "Zuletzt geantwortet %1$@.";

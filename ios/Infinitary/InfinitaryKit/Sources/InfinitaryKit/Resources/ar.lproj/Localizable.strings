@@ -4277,12 +4277,10 @@
 "settingsAppearanceCrewLabelsWorkTitle" = "عنوان العمل";
 "settingsAppearanceCrewWorkTitlesHidden" = "أصبحت عناوين أعمال الطاقم مخفية";
 "settingsAppearanceCrewWorkTitlesShown" = "أصبحت عناوين أعمال الطاقم ظاهرة";
-"settingsAppearanceFollowComputer" = "اتباع هذا الكمبيوتر";
 "settingsAppearanceFollowDescription" = "ارتداء سمتك الفاتحة حين يكون النظام في الوضع الفاتح، وسمتك الداكنة حين يكون في الوضع الداكن.";
-"settingsAppearanceFollowMac" = "اتباع هذا الـ Mac";
 "settingsAppearanceFollowNowDark" = "هو الآن في الوضع الداكن.";
 "settingsAppearanceFollowNowLight" = "هو الآن في الوضع الفاتح.";
-"settingsAppearanceFollowPc" = "اتباع هذا الـ PC";
+"settingsAppearanceFollowSystem" = "فاتح/داكن حسب النظام";
 "settingsAppearanceHeading" = "المظهر";
 "settingsAppearanceKeepMaximized" = "إبقاء البطاقات مكبّرة";
 "settingsAppearanceKeepMaximizedDescription" = "بعد تكبير بطاقة، تبقى كل البطاقات مكبّرة حتى تعيد إحداها إلى حجمها.";
@@ -5528,7 +5526,7 @@
 "settingsPlaceWordsStartAtLogin" = "بدء التشغيل, تشغيل, فتح, إقلاع";
 "settingsPlaceWordsStopCommand" = "خروج, إنهاء, إيقاف, الخلفية";
 "settingsPlaceWordsTheme" = "داكن, فاتح, وضع, ألوان";
-"settingsPlaceWordsThemeFollow" = "النظام, تلقائي, فاتح, داكن, وضع";
+"settingsPlaceWordsThemeFollow" = "اتباع, النظام, تلقائي, فاتح, داكن, وضع";
 "settingsPlaceWordsUpdateChannel" = "ألفا, مستقر, بيتا, تحديثات";
 "settingsPolicyAddress" = "عنوان السياسة";
 "settingsPolicyAddressAnswered" = "آخر رد %1$@.";

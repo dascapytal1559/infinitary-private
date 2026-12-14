@@ -5224,12 +5224,10 @@
     <string name="settingsAppearanceCrewLabelsWorkTitle">Título do trabalho</string>
     <string name="settingsAppearanceCrewWorkTitlesHidden">Títulos dos trabalhos da tripulação ocultos</string>
     <string name="settingsAppearanceCrewWorkTitlesShown">Títulos dos trabalhos da tripulação visíveis</string>
-    <string name="settingsAppearanceFollowComputer">Seguir este computador</string>
     <string name="settingsAppearanceFollowDescription">Usar seu tema claro enquanto o sistema está no modo claro e seu tema escuro enquanto está no modo escuro.</string>
-    <string name="settingsAppearanceFollowMac">Seguir este Mac</string>
     <string name="settingsAppearanceFollowNowDark">Agora está no modo escuro.</string>
     <string name="settingsAppearanceFollowNowLight">Agora está no modo claro.</string>
-    <string name="settingsAppearanceFollowPc">Seguir este PC</string>
+    <string name="settingsAppearanceFollowSystem">Claro/Escuro do sistema</string>
     <string name="settingsAppearanceHeading">Aparência</string>
     <string name="settingsAppearanceKeepMaximized">Manter os cartões maximizados</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Depois que você maximiza um cartão, todos ficam maximizados até você restaurar um.</string>
@@ -6575,7 +6573,7 @@
     <string name="settingsPlaceWordsStartAtLogin">inicialização, iniciar, abrir, ligar</string>
     <string name="settingsPlaceWordsStopCommand">sair, encerrar, desligar, segundo plano</string>
     <string name="settingsPlaceWordsTheme">escuro, claro, modo, cores</string>
-    <string name="settingsPlaceWordsThemeFollow">sistema, automático, claro, escuro, modo</string>
+    <string name="settingsPlaceWordsThemeFollow">seguir, sistema, automático, claro, escuro, modo</string>
     <string name="settingsPlaceWordsUpdateChannel">alpha, estável, beta, atualizações</string>
     <string name="settingsPolicyAddress">Endereço da política</string>
     <string name="settingsPolicyAddressAnswered">Última resposta %1$s.</string>

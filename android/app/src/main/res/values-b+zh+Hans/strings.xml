@@ -4846,12 +4846,10 @@
     <string name="settingsAppearanceCrewLabelsWorkTitle">工作标题</string>
     <string name="settingsAppearanceCrewWorkTitlesHidden">船员工作标题已隐藏</string>
     <string name="settingsAppearanceCrewWorkTitlesShown">船员工作标题已显示</string>
-    <string name="settingsAppearanceFollowComputer">跟随此电脑</string>
     <string name="settingsAppearanceFollowDescription">系统处于浅色时使用你的浅色主题，处于深色时使用你的深色主题。</string>
-    <string name="settingsAppearanceFollowMac">跟随此 Mac</string>
     <string name="settingsAppearanceFollowNowDark">当前为深色。</string>
     <string name="settingsAppearanceFollowNowLight">当前为浅色。</string>
-    <string name="settingsAppearanceFollowPc">跟随此 PC</string>
+    <string name="settingsAppearanceFollowSystem">系统浅色/深色</string>
     <string name="settingsAppearanceHeading">外观</string>
     <string name="settingsAppearanceKeepMaximized">保持卡片最大化</string>
     <string name="settingsAppearanceKeepMaximizedDescription">最大化一张卡片后，所有卡片都会保持最大化，直到你还原其中一张。</string>
@@ -6157,7 +6155,7 @@
     <string name="settingsPlaceWordsStartAtLogin">开机, 启动, 打开, 自启动</string>
     <string name="settingsPlaceWordsStopCommand">退出, 结束, 关闭, 后台</string>
     <string name="settingsPlaceWordsTheme">深色, 浅色, 模式, 颜色</string>
-    <string name="settingsPlaceWordsThemeFollow">系统, 自动, 浅色, 深色, 模式</string>
+    <string name="settingsPlaceWordsThemeFollow">跟随, 系统, 自动, 浅色, 深色, 模式</string>
     <string name="settingsPlaceWordsUpdateChannel">Alpha, 稳定版, 测试版, 更新</string>
     <string name="settingsPolicyAddress">策略地址</string>
     <string name="settingsPolicyAddressAnswered">上次应答 %1$s。</string>

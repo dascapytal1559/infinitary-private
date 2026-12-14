@@ -1,5 +1,4 @@
 import { HERE } from "@shared/deviceNames";
-import { followTitle } from "@shared/followTitle";
 import { currentLanguage } from "@shared/i18n/current";
 import { ownLanguageName, SOURCE_LANGUAGE } from "@shared/i18n/languages";
 import { loadLanguage } from "@shared/i18n/load";
@@ -23,7 +22,9 @@ import { FIRSTMATE_SELECT_STYLE } from "./GeneralTab";
 import {
   ROW_GAP,
   SECTION_GAP,
+  SETTINGS_QUIET_TEXT,
   SectionLabel,
+  SettingError,
   SettingRow,
   SettingTick,
   SettingTicks,
@@ -181,6 +182,56 @@ export function CrewLabelTicks() {
   );
 }
 
+/**
+ * The switch at the top of the Theme row (docs/themes.md, "Following the
+ * computer"), a Settings place of its own so a landing can ring it.
+ */
+function FollowSystem() {
+  const on = useShellStore((s) => s.themeFollow !== null);
+  const setThemeFollow = useShellStore((s) => s.setThemeFollow);
+  const error = useShellStore((s) =>
+    s.appearanceError?.choice === "themeFollow" ? s.appearanceError.message : null,
+  );
+  const systemMode = useSystemMode();
+  const description = m.settingsAppearanceFollowDescription();
+  return (
+    <div
+      data-setting="theme-follow"
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: "var(--space-4)",
+        marginTop: "var(--space-3)",
+        padding: "var(--space-3)",
+        border: "1px solid var(--line-1)",
+        borderRadius: "var(--radius-m)",
+      }}
+    >
+      <div style={{ flex: 1, minWidth: 0, fontSize: "var(--text-sm)" }}>
+        <div style={{ color: "var(--fg-1)", fontWeight: 500 }}>
+          {m.settingsAppearanceFollowSystem()}
+        </div>
+        <div style={{ color: SETTINGS_QUIET_TEXT }}>
+          {systemMode
+            ? `${description} ${
+                systemMode === "dark"
+                  ? m.settingsAppearanceFollowNowDark()
+                  : m.settingsAppearanceFollowNowLight()
+              }`
+            : description}
+        </div>
+        <SettingError error={error} />
+      </div>
+      <Switch
+        checked={on}
+        aria-label={m.settingsAppearanceFollowSystem()}
+        onChange={(next) => setThemeFollow(next, systemMode)}
+      />
+    </div>
+  );
+}
+
 export function AppearanceTab() {
   const desktop = thisDesktop();
   const largerKeys = useCommandKeys("size.larger");
@@ -198,7 +249,6 @@ export function AppearanceTab() {
   const crewGrouping = useShellStore((s) => s.crewGrouping);
   const setCrewGrouping = useShellStore((s) => s.setCrewGrouping);
   const themeFollow = useShellStore((s) => s.themeFollow);
-  const setThemeFollow = useShellStore((s) => s.setThemeFollow);
   const systemMode = useSystemMode();
   // Grouping by project matters to someone with two projects or more, so the
   // switch shows where the project pill does, or once it is on.
@@ -349,27 +399,6 @@ export function AppearanceTab() {
             }
           />
         )}
-        <SettingRow
-          id="theme-follow"
-          error={errorFor("themeFollow")}
-          title={followTitle()}
-          description={
-            systemMode
-              ? `${m.settingsAppearanceFollowDescription()} ${
-                  systemMode === "dark"
-                    ? m.settingsAppearanceFollowNowDark()
-                    : m.settingsAppearanceFollowNowLight()
-                }`
-              : m.settingsAppearanceFollowDescription()
-          }
-          control={
-            <Switch
-              checked={themeFollow !== null}
-              aria-label={followTitle()}
-              onChange={(on) => setThemeFollow(on, systemMode)}
-            />
-          }
-        />
         {/* The tiles are tall: below the rows above, so they stay on screen in the smallest window. */}
         <SettingRow
           id="theme"
@@ -380,7 +409,12 @@ export function AppearanceTab() {
               ? m.settingsAppearanceThemeFollowDescription()
               : m.settingsAppearanceThemeDescription()
           }
-          detail={<ThemeTiles mode={systemMode} />}
+          detail={
+            <>
+              <FollowSystem />
+              <ThemeTiles mode={systemMode} />
+            </>
+          }
           control={null}
         />
         {/* Below the rows above, so they stay on screen in the smallest window. */}

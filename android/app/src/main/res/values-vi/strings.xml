@@ -4846,12 +4846,10 @@
     <string name="settingsAppearanceCrewLabelsWorkTitle">Tiêu đề công việc</string>
     <string name="settingsAppearanceCrewWorkTitlesHidden">Đã ẩn tiêu đề công việc của thủy thủ đoàn</string>
     <string name="settingsAppearanceCrewWorkTitlesShown">Đã hiện tiêu đề công việc của thủy thủ đoàn</string>
-    <string name="settingsAppearanceFollowComputer">Theo máy tính này</string>
     <string name="settingsAppearanceFollowDescription">Dùng giao diện sáng khi hệ thống ở chế độ sáng và giao diện tối khi hệ thống ở chế độ tối.</string>
-    <string name="settingsAppearanceFollowMac">Theo máy Mac này</string>
     <string name="settingsAppearanceFollowNowDark">Hiện đang ở chế độ tối.</string>
     <string name="settingsAppearanceFollowNowLight">Hiện đang ở chế độ sáng.</string>
-    <string name="settingsAppearanceFollowPc">Theo PC này</string>
+    <string name="settingsAppearanceFollowSystem">Sáng/Tối theo hệ thống</string>
     <string name="settingsAppearanceHeading">Giao diện</string>
     <string name="settingsAppearanceKeepMaximized">Giữ thẻ ở trạng thái phóng to</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Sau khi bạn phóng to một thẻ, mọi thẻ đều giữ nguyên trạng thái phóng to cho đến khi bạn thu nhỏ lại một thẻ.</string>
@@ -6157,7 +6155,7 @@
     <string name="settingsPlaceWordsStartAtLogin">khởi động, mở, chạy, bật máy</string>
     <string name="settingsPlaceWordsStopCommand">thoát, kết thúc, tắt, chạy nền</string>
     <string name="settingsPlaceWordsTheme">tối, sáng, chế độ, màu sắc</string>
-    <string name="settingsPlaceWordsThemeFollow">hệ thống, tự động, sáng, tối, chế độ</string>
+    <string name="settingsPlaceWordsThemeFollow">theo, hệ thống, tự động, sáng, tối, chế độ</string>
     <string name="settingsPlaceWordsUpdateChannel">alpha, ổn định, beta, cập nhật</string>
     <string name="settingsPolicyAddress">Địa chỉ chính sách</string>
     <string name="settingsPolicyAddressAnswered">Trả lời lần cuối %1$s.</string>

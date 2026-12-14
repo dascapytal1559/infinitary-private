@@ -4277,12 +4277,10 @@
 "settingsAppearanceCrewLabelsWorkTitle" = "Название работы";
 "settingsAppearanceCrewWorkTitlesHidden" = "Названия работ экипажа скрыты";
 "settingsAppearanceCrewWorkTitlesShown" = "Названия работ экипажа показаны";
-"settingsAppearanceFollowComputer" = "Следовать за этим компьютером";
 "settingsAppearanceFollowDescription" = "Использовать светлую тему, пока в системе светлый режим, и тёмную, пока тёмный.";
-"settingsAppearanceFollowMac" = "Следовать за этим Mac";
 "settingsAppearanceFollowNowDark" = "Сейчас тёмный режим.";
 "settingsAppearanceFollowNowLight" = "Сейчас светлый режим.";
-"settingsAppearanceFollowPc" = "Следовать за этим ПК";
+"settingsAppearanceFollowSystem" = "Светлая/тёмная как в системе";
 "settingsAppearanceHeading" = "Оформление";
 "settingsAppearanceKeepMaximized" = "Оставлять карточки развёрнутыми";
 "settingsAppearanceKeepMaximizedDescription" = "Если развернуть карточку, все карточки остаются развёрнутыми, пока вы не вернёте одной из них прежний размер.";
@@ -5528,7 +5526,7 @@
 "settingsPlaceWordsStartAtLogin" = "автозапуск, запуск, открыть, загрузка";
 "settingsPlaceWordsStopCommand" = "выйти, завершить, выключить, фон";
 "settingsPlaceWordsTheme" = "тёмная, светлая, режим, цвета";
-"settingsPlaceWordsThemeFollow" = "система, авто, светлая, тёмная, режим";
+"settingsPlaceWordsThemeFollow" = "следовать, система, авто, светлая, тёмная, режим";
 "settingsPlaceWordsUpdateChannel" = "альфа, стабильная, бета, обновления";
 "settingsPolicyAddress" = "Адрес политики";
 "settingsPolicyAddressAnswered" = "Последний ответ %1$@.";

@@ -4846,12 +4846,10 @@
     <string name="settingsAppearanceCrewLabelsWorkTitle">작업 제목</string>
     <string name="settingsAppearanceCrewWorkTitlesHidden">선원 작업 제목을 숨겼어요</string>
     <string name="settingsAppearanceCrewWorkTitlesShown">선원 작업 제목을 표시했어요</string>
-    <string name="settingsAppearanceFollowComputer">이 컴퓨터에 맞추기</string>
     <string name="settingsAppearanceFollowDescription">시스템이 라이트일 때는 라이트 테마를, 다크일 때는 다크 테마를 사용합니다.</string>
-    <string name="settingsAppearanceFollowMac">이 Mac에 맞추기</string>
     <string name="settingsAppearanceFollowNowDark">지금은 다크입니다.</string>
     <string name="settingsAppearanceFollowNowLight">지금은 라이트입니다.</string>
-    <string name="settingsAppearanceFollowPc">이 PC에 맞추기</string>
+    <string name="settingsAppearanceFollowSystem">시스템 라이트/다크</string>
     <string name="settingsAppearanceHeading">모양</string>
     <string name="settingsAppearanceKeepMaximized">카드 최대화 유지</string>
     <string name="settingsAppearanceKeepMaximizedDescription">카드를 최대화하면, 카드 하나를 원래 크기로 되돌릴 때까지 모든 카드가 최대화된 채로 있어요.</string>
@@ -6157,7 +6155,7 @@
     <string name="settingsPlaceWordsStartAtLogin">시작, 실행, 열기, 부팅</string>
     <string name="settingsPlaceWordsStopCommand">종료, 중지, 끄기, 백그라운드</string>
     <string name="settingsPlaceWordsTheme">다크, 라이트, 모드, 색상</string>
-    <string name="settingsPlaceWordsThemeFollow">시스템, 자동, 라이트, 다크, 모드</string>
+    <string name="settingsPlaceWordsThemeFollow">맞추기, 시스템, 자동, 라이트, 다크, 모드</string>
     <string name="settingsPlaceWordsUpdateChannel">알파, 안정판, 베타, 업데이트</string>
     <string name="settingsPolicyAddress">정책 주소</string>
     <string name="settingsPolicyAddressAnswered">마지막 응답 %1$s.</string>

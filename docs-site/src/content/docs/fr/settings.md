@@ -7,7 +7,7 @@ source:
   "#general":
     "29a5c99d0d2bd918"
   "#appearance":
-    "748766d88166b67c"
+    "89133bc4c7dd7384"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -120,9 +120,9 @@ Quand **Vos panneaux** est désactivé, la liste apparaît sous l’interrupteur
   Chaque projet apparaît avec son icône au centre de son équipage.
 - **Voile de la fenêtre**, sur un Mac, règle la part de la couleur du thème qui recouvre l’arrière-plan flouté.
   40 % est la valeur par défaut, qui garde le texte lisible sur un bureau clair.
-- **Suivre ce Mac**, intitulé **Suivre ce PC** ou **Suivre cet ordinateur** ailleurs, se trouve juste au-dessus de Thème et est désactivé par défaut.
+- **Clair/Sombre du système**, un interrupteur sous **Thème**, est désactivé par défaut.
   Activé, Infinitary porte un thème clair quand l’ordinateur est en mode clair et un thème sombre quand il est en mode sombre, et change avec lui.
-  Sous **Thème**, vous choisissez alors **Thème clair** et **Thème sombre** séparément : tout thème convient à l’un ou à l’autre, et les deux peuvent être le même. **Actuel** marque celui qui est porté.
+  Vous choisissez alors **Thème clair** et **Thème sombre** séparément : tout thème convient à l’un ou à l’autre, et les deux peuvent être le même. **Actuel** marque celui qui est porté.
   Le désactiver garde le thème en place.
 - **Thème** est **Sombre**, **Clair** ou l’un de treize thèmes sous le nom que leur a donné leur auteur, comme **Dracula**, **Catppuccin Mocha** ou **Rosé Pine Dawn**.
   Votre choix recolore aussitôt la fenêtre, ses cartes et ses panneaux, et les touches fléchées passent d’un choix à l’autre.

@@ -4465,12 +4465,10 @@ settingsAppearanceCrewLabelsModelName
 settingsAppearanceCrewLabelsWorkTitle		
 settingsAppearanceCrewWorkTitlesHidden		
 settingsAppearanceCrewWorkTitlesShown		
-settingsAppearanceFollowComputer		
 settingsAppearanceFollowDescription		
-settingsAppearanceFollowMac		
 settingsAppearanceFollowNowDark		
 settingsAppearanceFollowNowLight		
-settingsAppearanceFollowPc		
+settingsAppearanceFollowSystem		
 settingsAppearanceHeading		
 settingsAppearanceKeepMaximized		
 settingsAppearanceKeepMaximizedDescription		

@@ -7,7 +7,7 @@ source:
   "#general":
     "29a5c99d0d2bd918"
   "#appearance":
-    "748766d88166b67c"
+    "89133bc4c7dd7384"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -120,9 +120,9 @@ Wenn **Deine Panels** ausgeschaltet ist, steht die Liste unter dem Schalter in *
   Jedes Projekt steht mit seinem Symbol in der Mitte seiner Crew.
 - **Fenstertönung** legt auf einem Mac fest, wie viel von der Farbe des Designs den unscharfen Hintergrund bedeckt.
   40 % ist die Standardeinstellung, damit Text auch über einem hellen Schreibtisch lesbar bleibt.
-- **Diesem Mac folgen**, anderswo **Diesem PC folgen** oder **Diesem Computer folgen**, steht direkt über Design und ist standardmäßig aus.
+- **System: Hell/Dunkel**, ein Schalter unter **Design**, ist standardmäßig aus.
   Ist es an, trägt Infinitary ein helles Design, solange der Computer im hellen Modus ist, und ein dunkles im dunklen Modus, und wechselt mit dem Computer.
-  Unter **Design** wählst du dann **Helles Design** und **Dunkles Design** getrennt: Jedes Design passt in beide, und beide dürfen dasselbe sein. **Jetzt** markiert das aktive.
+  Dann wählst du **Helles Design** und **Dunkles Design** getrennt: Jedes Design passt in beide, und beide dürfen dasselbe sein. **Jetzt** markiert das aktive.
   Schaltest du es aus, bleibt das aktive Design.
 - **Design** ist **Dunkel**, **Hell** oder eines von dreizehn Designs unter den Namen ihrer Macher, etwa **Dracula**, **Catppuccin Mocha** oder **Rosé Pine Dawn**.
   Deine Wahl färbt das Fenster, seine Karten und seine Panels sofort um, und die Pfeiltasten wechseln zwischen den Möglichkeiten.

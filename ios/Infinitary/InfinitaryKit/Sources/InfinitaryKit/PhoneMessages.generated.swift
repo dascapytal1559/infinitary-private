@@ -4471,12 +4471,10 @@ public enum PhoneMessages {
     public static func `settingsAppearanceCrewLabelsWorkTitle`() -> String { PhoneWords.format("settingsAppearanceCrewLabelsWorkTitle", []) }
     public static func `settingsAppearanceCrewWorkTitlesHidden`() -> String { PhoneWords.format("settingsAppearanceCrewWorkTitlesHidden", []) }
     public static func `settingsAppearanceCrewWorkTitlesShown`() -> String { PhoneWords.format("settingsAppearanceCrewWorkTitlesShown", []) }
-    public static func `settingsAppearanceFollowComputer`() -> String { PhoneWords.format("settingsAppearanceFollowComputer", []) }
     public static func `settingsAppearanceFollowDescription`() -> String { PhoneWords.format("settingsAppearanceFollowDescription", []) }
-    public static func `settingsAppearanceFollowMac`() -> String { PhoneWords.format("settingsAppearanceFollowMac", []) }
     public static func `settingsAppearanceFollowNowDark`() -> String { PhoneWords.format("settingsAppearanceFollowNowDark", []) }
     public static func `settingsAppearanceFollowNowLight`() -> String { PhoneWords.format("settingsAppearanceFollowNowLight", []) }
-    public static func `settingsAppearanceFollowPc`() -> String { PhoneWords.format("settingsAppearanceFollowPc", []) }
+    public static func `settingsAppearanceFollowSystem`() -> String { PhoneWords.format("settingsAppearanceFollowSystem", []) }
     public static func `settingsAppearanceHeading`() -> String { PhoneWords.format("settingsAppearanceHeading", []) }
     public static func `settingsAppearanceKeepMaximized`() -> String { PhoneWords.format("settingsAppearanceKeepMaximized", []) }
     public static func `settingsAppearanceKeepMaximizedDescription`() -> String { PhoneWords.format("settingsAppearanceKeepMaximizedDescription", []) }
@@ -11993,12 +11991,10 @@ extension PhoneWords {
         "settingsAppearanceCrewLabelsWorkTitle": [],
         "settingsAppearanceCrewWorkTitlesHidden": [],
         "settingsAppearanceCrewWorkTitlesShown": [],
-        "settingsAppearanceFollowComputer": [],
         "settingsAppearanceFollowDescription": [],
-        "settingsAppearanceFollowMac": [],
         "settingsAppearanceFollowNowDark": [],
         "settingsAppearanceFollowNowLight": [],
-        "settingsAppearanceFollowPc": [],
+        "settingsAppearanceFollowSystem": [],
         "settingsAppearanceHeading": [],
         "settingsAppearanceKeepMaximized": [],
         "settingsAppearanceKeepMaximizedDescription": [],

@@ -114435,37 +114435,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Crew work titles shown`;
   }
-  function settingsAppearanceFollowComputer() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `اتباع هذا الكمبيوتر`;
-      case "de":
-        return `Diesem Computer folgen`;
-      case "es":
-        return `Seguir a este ordenador`;
-      case "fr":
-        return `Suivre cet ordinateur`;
-      case "ja":
-        return `このコンピュータに合わせる`;
-      case "ko":
-        return `이 컴퓨터에 맞추기`;
-      case "pt-BR":
-        return `Seguir este computador`;
-      case "ru":
-        return `Следовать за этим компьютером`;
-      case "vi":
-        return `Theo máy tính này`;
-      case "zh-Hans":
-        return `跟随此电脑`;
-      case "zh-Hant":
-        return `跟隨這台電腦`;
-      case "en-XA":
-        return `[Ƒöļļöŵ ţĥîš çöɱþûţéŕ ~~~~~~~]`;
-      case "ar-XB":
-        return `‮Follow this computer‬`;
-    }
-    return `Follow this computer`;
-  }
   function settingsAppearanceFollowDescription() {
     switch (currentLanguage()) {
       case "ar":
@@ -114496,37 +114465,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Wear your light theme while the system is in Light and your dark theme while it is in Dark.‬`;
     }
     return `Wear your light theme while the system is in Light and your dark theme while it is in Dark.`;
-  }
-  function settingsAppearanceFollowMac() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `اتباع هذا الـ Mac`;
-      case "de":
-        return `Diesem Mac folgen`;
-      case "es":
-        return `Seguir a este Mac`;
-      case "fr":
-        return `Suivre ce Mac`;
-      case "ja":
-        return `この Mac に合わせる`;
-      case "ko":
-        return `이 Mac에 맞추기`;
-      case "pt-BR":
-        return `Seguir este Mac`;
-      case "ru":
-        return `Следовать за этим Mac`;
-      case "vi":
-        return `Theo máy Mac này`;
-      case "zh-Hans":
-        return `跟随此 Mac`;
-      case "zh-Hant":
-        return `跟隨這台 Mac`;
-      case "en-XA":
-        return `[Ƒöļļöŵ ţĥîš Ṁáç ~~~~~]`;
-      case "ar-XB":
-        return `‮Follow this Mac‬`;
-    }
-    return `Follow this Mac`;
   }
   function settingsAppearanceFollowNowDark() {
     switch (currentLanguage()) {
@@ -114590,36 +114528,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `It is in Light now.`;
   }
-  function settingsAppearanceFollowPc() {
+  function settingsAppearanceFollowSystem() {
     switch (currentLanguage()) {
       case "ar":
-        return `اتباع هذا الـ PC`;
+        return `فاتح/داكن حسب النظام`;
       case "de":
-        return `Diesem PC folgen`;
+        return `System: Hell/Dunkel`;
       case "es":
-        return `Seguir a este PC`;
+        return `Claro/Oscuro del sistema`;
       case "fr":
-        return `Suivre ce PC`;
+        return `Clair/Sombre du système`;
       case "ja":
-        return `この PC に合わせる`;
+        return `システムのライト/ダーク`;
       case "ko":
-        return `이 PC에 맞추기`;
+        return `시스템 라이트/다크`;
       case "pt-BR":
-        return `Seguir este PC`;
+        return `Claro/Escuro do sistema`;
       case "ru":
-        return `Следовать за этим ПК`;
+        return `Светлая/тёмная как в системе`;
       case "vi":
-        return `Theo PC này`;
+        return `Sáng/Tối theo hệ thống`;
       case "zh-Hans":
-        return `跟随此 PC`;
+        return `系统浅色/深色`;
       case "zh-Hant":
-        return `跟隨這台 PC`;
+        return `系統淺色/深色`;
       case "en-XA":
-        return `[Ƒöļļöŵ ţĥîš ÞÇ ~~~~~]`;
+        return `[Šýšţéɱ Ļîĝĥţ/Ðáŕķ ~~~~~~]`;
       case "ar-XB":
-        return `‮Follow this PC‬`;
+        return `‮System Light/Dark‬`;
     }
-    return `Follow this PC`;
+    return `System Light/Dark`;
   }
   function settingsAppearanceHeading() {
     switch (currentLanguage()) {
@@ -155886,33 +155824,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsPlaceWordsThemeFollow() {
     switch (currentLanguage()) {
       case "ar":
-        return `النظام, تلقائي, فاتح, داكن, وضع`;
+        return `اتباع, النظام, تلقائي, فاتح, داكن, وضع`;
       case "de":
-        return `System, automatisch, hell, dunkel, Modus`;
+        return `folgen, System, automatisch, hell, dunkel, Modus`;
       case "es":
-        return `sistema, automático, claro, oscuro, modo`;
+        return `seguir, sistema, automático, claro, oscuro, modo`;
       case "fr":
-        return `système, automatique, clair, sombre, mode`;
+        return `suivre, système, automatique, clair, sombre, mode`;
       case "ja":
-        return `システム, 自動, ライト, ダーク, モード`;
+        return `合わせる, システム, 自動, ライト, ダーク, モード`;
       case "ko":
-        return `시스템, 자동, 라이트, 다크, 모드`;
+        return `맞추기, 시스템, 자동, 라이트, 다크, 모드`;
       case "pt-BR":
-        return `sistema, automático, claro, escuro, modo`;
+        return `seguir, sistema, automático, claro, escuro, modo`;
       case "ru":
-        return `система, авто, светлая, тёмная, режим`;
+        return `следовать, система, авто, светлая, тёмная, режим`;
       case "vi":
-        return `hệ thống, tự động, sáng, tối, chế độ`;
+        return `theo, hệ thống, tự động, sáng, tối, chế độ`;
       case "zh-Hans":
-        return `系统, 自动, 浅色, 深色, 模式`;
+        return `跟随, 系统, 自动, 浅色, 深色, 模式`;
       case "zh-Hant":
-        return `系統, 自動, 淺色, 深色, 模式`;
+        return `跟隨, 系統, 自動, 淺色, 深色, 模式`;
       case "en-XA":
-        return `[šýšţéɱ, áûţö, ļîĝĥţ, ðáŕķ, ɱöðé ~~~~~~~~~~~]`;
+        return `[ƒöļļöŵ, šýšţéɱ, áûţö, ļîĝĥţ, ðáŕķ, ɱöðé ~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮system, auto, light, dark, mode‬`;
+        return `‮follow, system, auto, light, dark, mode‬`;
     }
-    return `system, auto, light, dark, mode`;
+    return `follow, system, auto, light, dark, mode`;
   }
   function settingsPlaceWordsUpdateChannel() {
     switch (currentLanguage()) {
@@ -218169,12 +218107,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceCrewLabelsWorkTitle,
     settingsAppearanceCrewWorkTitlesHidden,
     settingsAppearanceCrewWorkTitlesShown,
-    settingsAppearanceFollowComputer,
     settingsAppearanceFollowDescription,
-    settingsAppearanceFollowMac,
     settingsAppearanceFollowNowDark,
     settingsAppearanceFollowNowLight,
-    settingsAppearanceFollowPc,
+    settingsAppearanceFollowSystem,
     settingsAppearanceHeading,
     settingsAppearanceKeepMaximized,
     settingsAppearanceKeepMaximizedDescription,
@@ -224365,12 +224301,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceCrewLabelsWorkTitle": [],
     "settingsAppearanceCrewWorkTitlesHidden": [],
     "settingsAppearanceCrewWorkTitlesShown": [],
-    "settingsAppearanceFollowComputer": [],
     "settingsAppearanceFollowDescription": [],
-    "settingsAppearanceFollowMac": [],
     "settingsAppearanceFollowNowDark": [],
     "settingsAppearanceFollowNowLight": [],
-    "settingsAppearanceFollowPc": [],
+    "settingsAppearanceFollowSystem": [],
     "settingsAppearanceHeading": [],
     "settingsAppearanceKeepMaximized": [],
     "settingsAppearanceKeepMaximizedDescription": [],

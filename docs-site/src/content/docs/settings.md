@@ -101,9 +101,9 @@ On the computer where your first mate lives, they are under **Signed-in sites** 
   Each project shows as its icon at the center of its crew.
 - **Window wash**, on a Mac, sets how much of the theme color covers the blurred background.
   40% is the default, which keeps words readable over a bright desktop.
-- **Follow this Mac**, titled **Follow this PC** or **Follow this computer** elsewhere, is directly above Theme and off by default.
+- **System Light/Dark**, a switch under **Theme**, is off by default.
   With it on, Infinitary wears a light theme while the computer is in Light and a dark theme while it is in Dark, and changes as the computer does.
-  Under **Theme** you then choose **Light theme** and **Dark theme** separately: any theme fits either, and both may take the same one. **Now** marks the one being worn.
+  You then choose **Light theme** and **Dark theme** separately: any theme fits either, and both may take the same one. **Now** marks the one being worn.
   Turning it off keeps the theme you have on.
 - **Theme** is **Dark**, **Light**, or one of thirteen themes under their makers' names, such as **Dracula**, **Catppuccin Mocha** or **Rosé Pine Dawn**.
   A pick recolors the window, its cards and its panels at once, and the arrow keys move between the choices.

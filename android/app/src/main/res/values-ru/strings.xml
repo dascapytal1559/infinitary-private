@@ -5413,12 +5413,10 @@
     <string name="settingsAppearanceCrewLabelsWorkTitle">Название работы</string>
     <string name="settingsAppearanceCrewWorkTitlesHidden">Названия работ экипажа скрыты</string>
     <string name="settingsAppearanceCrewWorkTitlesShown">Названия работ экипажа показаны</string>
-    <string name="settingsAppearanceFollowComputer">Следовать за этим компьютером</string>
     <string name="settingsAppearanceFollowDescription">Использовать светлую тему, пока в системе светлый режим, и тёмную, пока тёмный.</string>
-    <string name="settingsAppearanceFollowMac">Следовать за этим Mac</string>
     <string name="settingsAppearanceFollowNowDark">Сейчас тёмный режим.</string>
     <string name="settingsAppearanceFollowNowLight">Сейчас светлый режим.</string>
-    <string name="settingsAppearanceFollowPc">Следовать за этим ПК</string>
+    <string name="settingsAppearanceFollowSystem">Светлая/тёмная как в системе</string>
     <string name="settingsAppearanceHeading">Оформление</string>
     <string name="settingsAppearanceKeepMaximized">Оставлять карточки развёрнутыми</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Если развернуть карточку, все карточки остаются развёрнутыми, пока вы не вернёте одной из них прежний размер.</string>
@@ -6784,7 +6782,7 @@
     <string name="settingsPlaceWordsStartAtLogin">автозапуск, запуск, открыть, загрузка</string>
     <string name="settingsPlaceWordsStopCommand">выйти, завершить, выключить, фон</string>
     <string name="settingsPlaceWordsTheme">тёмная, светлая, режим, цвета</string>
-    <string name="settingsPlaceWordsThemeFollow">система, авто, светлая, тёмная, режим</string>
+    <string name="settingsPlaceWordsThemeFollow">следовать, система, авто, светлая, тёмная, режим</string>
     <string name="settingsPlaceWordsUpdateChannel">альфа, стабильная, бета, обновления</string>
     <string name="settingsPolicyAddress">Адрес политики</string>
     <string name="settingsPolicyAddressAnswered">Последний ответ %1$s.</string>

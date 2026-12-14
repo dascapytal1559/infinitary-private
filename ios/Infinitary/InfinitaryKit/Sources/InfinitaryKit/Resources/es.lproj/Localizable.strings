@@ -4277,12 +4277,10 @@
 "settingsAppearanceCrewLabelsWorkTitle" = "Título del trabajo";
 "settingsAppearanceCrewWorkTitlesHidden" = "Títulos de trabajo de la tripulación ocultos";
 "settingsAppearanceCrewWorkTitlesShown" = "Títulos de trabajo de la tripulación visibles";
-"settingsAppearanceFollowComputer" = "Seguir a este ordenador";
 "settingsAppearanceFollowDescription" = "Usar tu tema claro mientras el sistema está en modo claro y tu tema oscuro mientras está en modo oscuro.";
-"settingsAppearanceFollowMac" = "Seguir a este Mac";
 "settingsAppearanceFollowNowDark" = "Ahora está en modo oscuro.";
 "settingsAppearanceFollowNowLight" = "Ahora está en modo claro.";
-"settingsAppearanceFollowPc" = "Seguir a este PC";
+"settingsAppearanceFollowSystem" = "Claro/Oscuro del sistema";
 "settingsAppearanceHeading" = "Apariencia";
 "settingsAppearanceKeepMaximized" = "Mantener las tarjetas maximizadas";
 "settingsAppearanceKeepMaximizedDescription" = "Después de maximizar una tarjeta, todas siguen maximizadas hasta que restaures una.";
@@ -5528,7 +5526,7 @@
 "settingsPlaceWordsStartAtLogin" = "inicio, arrancar, abrir, encender";
 "settingsPlaceWordsStopCommand" = "salir, terminar, apagar, segundo plano";
 "settingsPlaceWordsTheme" = "oscuro, claro, modo, colores";
-"settingsPlaceWordsThemeFollow" = "sistema, automático, claro, oscuro, modo";
+"settingsPlaceWordsThemeFollow" = "seguir, sistema, automático, claro, oscuro, modo";
 "settingsPlaceWordsUpdateChannel" = "alpha, estable, beta, actualizaciones";
 "settingsPolicyAddress" = "Dirección de directiva";
 "settingsPolicyAddressAnswered" = "Última respuesta %1$@.";

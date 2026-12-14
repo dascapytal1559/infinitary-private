@@ -4277,12 +4277,10 @@
 "settingsAppearanceCrewLabelsWorkTitle" = "Tiêu đề công việc";
 "settingsAppearanceCrewWorkTitlesHidden" = "Đã ẩn tiêu đề công việc của thủy thủ đoàn";
 "settingsAppearanceCrewWorkTitlesShown" = "Đã hiện tiêu đề công việc của thủy thủ đoàn";
-"settingsAppearanceFollowComputer" = "Theo máy tính này";
 "settingsAppearanceFollowDescription" = "Dùng giao diện sáng khi hệ thống ở chế độ sáng và giao diện tối khi hệ thống ở chế độ tối.";
-"settingsAppearanceFollowMac" = "Theo máy Mac này";
 "settingsAppearanceFollowNowDark" = "Hiện đang ở chế độ tối.";
 "settingsAppearanceFollowNowLight" = "Hiện đang ở chế độ sáng.";
-"settingsAppearanceFollowPc" = "Theo PC này";
+"settingsAppearanceFollowSystem" = "Sáng/Tối theo hệ thống";
 "settingsAppearanceHeading" = "Giao diện";
 "settingsAppearanceKeepMaximized" = "Giữ thẻ ở trạng thái phóng to";
 "settingsAppearanceKeepMaximizedDescription" = "Sau khi bạn phóng to một thẻ, mọi thẻ đều giữ nguyên trạng thái phóng to cho đến khi bạn thu nhỏ lại một thẻ.";
@@ -5528,7 +5526,7 @@
 "settingsPlaceWordsStartAtLogin" = "khởi động, mở, chạy, bật máy";
 "settingsPlaceWordsStopCommand" = "thoát, kết thúc, tắt, chạy nền";
 "settingsPlaceWordsTheme" = "tối, sáng, chế độ, màu sắc";
-"settingsPlaceWordsThemeFollow" = "hệ thống, tự động, sáng, tối, chế độ";
+"settingsPlaceWordsThemeFollow" = "theo, hệ thống, tự động, sáng, tối, chế độ";
 "settingsPlaceWordsUpdateChannel" = "alpha, ổn định, beta, cập nhật";
 "settingsPolicyAddress" = "Địa chỉ chính sách";
 "settingsPolicyAddressAnswered" = "Trả lời lần cuối %1$@.";
