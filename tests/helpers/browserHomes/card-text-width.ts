@@ -7,7 +7,7 @@ import type { HomeRead } from "../browserFreshHome";
 type Note = { ask: string; title: string; body: string; risk?: boolean };
 type Input = { notes: Note[] };
 
-const MOST = 2;
+const MOST = 3;
 
 /** Each note's thread, read when it shows or is prepared. */
 export const asked: HomeRead[] = Array.from({ length: MOST }, (_, i) => [

@@ -5,7 +5,6 @@ import { hasHook, hasHookClass } from "@shared/codeNames";
 import { parseDocument } from "htmlparser2";
 
 /** Closed markup facts decide required room; short plain copy is the only narrow exception. */
-/** Closed markup facts decide required room; short plain copy is the only narrow exception. */
 function shortPlainBody(body: string): boolean {
   const copy = plainCopy(body);
   return copy !== null && copy.length < NARROW_COPY_LIMIT;

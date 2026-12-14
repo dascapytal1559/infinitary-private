@@ -52,6 +52,14 @@ async function drawInTextFont(title: string): Promise<void> {
   await stageAtRest();
 }
 
+// A preview (a body with its own style sheet) keeps a Full card's column when
+// maximized, so its line starts where that column's text does.
+const PREVIEW = {
+  ask: ASK,
+  title: "The new order, previewed",
+  body: `<style>p { margin-block: 8px; }</style><p>${PARAGRAPH}</p>`,
+};
+
 /** Where the body's first paragraph starts and ends, across the window. */
 async function textEdges(title: string) {
   const at = await inCardBody(title, () => {
@@ -88,7 +96,7 @@ async function press(label: string): Promise<void> {
 }
 
 test("a text card is as wide as its text, with You asked on the text's edges above its scroll", async () => {
-  const home = await seededHome({ notes: [TEXT, DRAWING] });
+  const home = await seededHome({ notes: [TEXT, DRAWING, PREVIEW] });
   const bridge = fakeBridge(home);
   answerStack(bridge, home);
   await page.viewport(1600, 900);
@@ -116,4 +124,16 @@ test("a text card is as wide as its text, with You asked on the text's edges abo
   await expect.poll(cardWidth).toBe(800);
   await press(MAXIMIZE_LABEL);
   await expectAskedOnTheText(DRAWING.title);
+  await press(RESTORE_LABEL);
+  await userEvent.click(cardLeave());
+
+  await drawInTextFont(PREVIEW.title);
+  await press(MAXIMIZE_LABEL);
+  await expect
+    .poll(async () => {
+      const text = await textEdges(PREVIEW.title);
+      const label = inShown("[data-card-asked-label]").getBoundingClientRect();
+      return Math.abs(Math.round(label.left - text.left));
+    })
+    .toBe(0);
 });
