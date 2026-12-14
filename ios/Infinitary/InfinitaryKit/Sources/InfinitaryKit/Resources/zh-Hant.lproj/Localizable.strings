@@ -1184,6 +1184,8 @@
 "commandFocusMainMessage" = "前往主要訊息";
 "commandHomeUpdate" = "更新大副所在的電腦";
 "commandHomeUpdateWords" = "更新, 電腦, 遠端, 重新啟動, 版本";
+"commandLeftSideToggle" = "顯示或隱藏左側";
+"commandLeftSideToggleWords" = "左, 側, 欄, 分頁, 側邊欄, 面板, 側欄";
 "commandMessageDeleteToLineEnd" = "刪除到行尾";
 "commandMessageDeleteToLineStart" = "刪除到行首";
 "commandMessageDeleteWordBefore" = "刪除游標前的字詞";
@@ -1276,6 +1278,8 @@
 "commandRegionsRightWords" = "窗格, 面板, 右";
 "commandRegionsUp" = "前往視窗上方的部分";
 "commandRegionsUpWords" = "窗格, 面板, 上";
+"commandRightSideToggle" = "顯示或隱藏右側";
+"commandRightSideToggleWords" = "右, 側, 欄, 分頁, 側邊欄, 面板, 側欄";
 "commandRunbooksOpenFolder" = "開啟你的作業手冊資料夾";
 "commandRunbooksOpenFolderWords" = "目錄, 指引, 自訂";
 "commandSecretsMove" = "從其他工具移入機密";
@@ -2780,6 +2784,7 @@
 "panelChangeIntegrationSettings" = "整合的設定";
 "panelChangeKeptJobCheck" = "檢查保留的作業";
 "panelChangeLanguage" = "語言";
+"panelChangeLeftSide" = "顯示視窗左側";
 "panelChangeModelPins" = "每類任務使用的模型";
 "panelChangeModelsCheck" = "檢查新模型";
 "panelChangeNoDelete" = "面板從不刪除你的任何內容。沒有任何更改。";
@@ -2801,6 +2806,7 @@
 "panelChangeProjectsFolder" = "專案資料夾";
 "panelChangeRefreshUsage" = "重新整理用量";
 "panelChangeReleasePage" = "開啟版本的發行頁面";
+"panelChangeRightSide" = "顯示視窗右側";
 "panelChangeRunbook" = "啟用的作業手冊";
 "panelChangeRunbookCopy" = "複製一份自己的作業手冊";
 "panelChangeShowInDock" = "在 Dock 中顯示";
@@ -5420,6 +5426,8 @@
 "settingsPanelsKeysShowOrHide" = "顯示或隱藏 ·";
 "settingsPanelsLeftBottom" = "左側欄，下方";
 "settingsPanelsLeftRail" = "左側欄";
+"settingsPanelsLeftSide" = "左側";
+"settingsPanelsLeftSideDescription" = "這一側的面板。關閉後，空間留給卡片和訊息框。";
 "settingsPanelsLeftTop" = "左側欄，上方";
 "settingsPanelsMore" = "在「更多」那一列";
 "settingsPanelsNone" = "沒有面板";
@@ -5433,11 +5441,15 @@
 "settingsPanelsResetConfirm" = "確認重設";
 "settingsPanelsRightBottom" = "右側欄，下方";
 "settingsPanelsRightRail" = "右側欄";
+"settingsPanelsRightSide" = "右側";
+"settingsPanelsRightSideDescription" = "這一側的面板。關閉後，空間留給卡片和訊息框。";
 "settingsPanelsRightTop" = "右側欄，上方";
 "settingsPanelsRunbookOnly" = "隨作業手冊而來：關閉該作業手冊即可移除";
 "settingsPanelsRunbooks" = "作業手冊";
 "settingsPanelsShow" = "顯示 %1$@";
 "settingsPanelsShown" = "已顯示";
+"settingsPanelsSideOff" = "此側已關閉";
+"settingsPanelsSides" = "兩側";
 "settingsPanelsTop" = "上方";
 "settingsPanelsWaitsForKnowledge" = "有知識後顯示";
 "settingsPanelsWaitsForRule" = "儲存規則後顯示";

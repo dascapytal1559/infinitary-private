@@ -1184,6 +1184,8 @@
 "commandFocusMainMessage" = "Aller au message principal";
 "commandHomeUpdate" = "Mettre à jour l’ordinateur du second";
 "commandHomeUpdateWords" = "mise à jour, ordinateur, distance, redémarrer, version";
+"commandLeftSideToggle" = "Afficher ou masquer le côté gauche";
+"commandLeftSideToggleWords" = "gauche, côté, colonne, onglet, barre latérale, panneau, panneaux, barre";
 "commandMessageDeleteToLineEnd" = "Supprimer jusqu’à la fin de la ligne";
 "commandMessageDeleteToLineStart" = "Supprimer jusqu’au début de la ligne";
 "commandMessageDeleteWordBefore" = "Supprimer le mot avant le curseur";
@@ -1276,6 +1278,8 @@
 "commandRegionsRightWords" = "volet, panneau, droite";
 "commandRegionsUp" = "Aller à la partie de la fenêtre au-dessus";
 "commandRegionsUpWords" = "volet, panneau, haut";
+"commandRightSideToggle" = "Afficher ou masquer le côté droit";
+"commandRightSideToggleWords" = "droite, côté, colonne, onglet, barre latérale, panneau, panneaux, barre";
 "commandRunbooksOpenFolder" = "Ouvrir votre dossier de procédures";
 "commandRunbooksOpenFolderWords" = "répertoire, consignes, personnaliser";
 "commandSecretsMove" = "Importer des secrets d’un autre outil";
@@ -2780,6 +2784,7 @@
 "panelChangeIntegrationSettings" = "Les réglages d’une intégration";
 "panelChangeKeptJobCheck" = "Vérifier une tâche conservée";
 "panelChangeLanguage" = "Langue";
+"panelChangeLeftSide" = "Afficher le côté gauche de la fenêtre";
 "panelChangeModelPins" = "Le modèle de chaque type de tâche";
 "panelChangeModelsCheck" = "Rechercher de nouveaux modèles";
 "panelChangeNoDelete" = "Un panneau ne supprime jamais rien qui vous appartient. Rien n’a été modifié.";
@@ -2801,6 +2806,7 @@
 "panelChangeProjectsFolder" = "Le dossier des projets";
 "panelChangeRefreshUsage" = "Actualiser l’utilisation";
 "panelChangeReleasePage" = "Ouvrir la page d’une version";
+"panelChangeRightSide" = "Afficher le côté droit de la fenêtre";
 "panelChangeRunbook" = "Les procédures activées";
 "panelChangeRunbookCopy" = "Faire votre copie d’une procédure";
 "panelChangeShowInDock" = "Afficher dans le Dock";
@@ -5420,6 +5426,8 @@
 "settingsPanelsKeysShowOrHide" = "afficher ou masquer ·";
 "settingsPanelsLeftBottom" = "Colonne de gauche, bas";
 "settingsPanelsLeftRail" = "Colonne de gauche";
+"settingsPanelsLeftSide" = "Côté gauche";
+"settingsPanelsLeftSideDescription" = "Ses panneaux. Désactivé, sa place revient aux cartes et à la zone de message.";
 "settingsPanelsLeftTop" = "Colonne de gauche, haut";
 "settingsPanelsMore" = "Dans la ligne Plus";
 "settingsPanelsNone" = "Aucun panneau";
@@ -5433,11 +5441,15 @@
 "settingsPanelsResetConfirm" = "Confirmer la réinitialisation";
 "settingsPanelsRightBottom" = "Colonne de droite, bas";
 "settingsPanelsRightRail" = "Colonne de droite";
+"settingsPanelsRightSide" = "Côté droit";
+"settingsPanelsRightSideDescription" = "Ses panneaux. Désactivé, sa place revient aux cartes et à la zone de message.";
 "settingsPanelsRightTop" = "Colonne de droite, haut";
 "settingsPanelsRunbookOnly" = "Fourni par une procédure : désactivez la procédure pour le retirer";
 "settingsPanelsRunbooks" = "Procédures";
 "settingsPanelsShow" = "Afficher %1$@";
 "settingsPanelsShown" = "Affiché";
+"settingsPanelsSideOff" = "Côté désactivé";
+"settingsPanelsSides" = "Côtés";
 "settingsPanelsTop" = "Haut";
 "settingsPanelsWaitsForKnowledge" = "S’affiche dès qu’il y a des connaissances";
 "settingsPanelsWaitsForRule" = "S’affiche quand une règle est enregistrée";

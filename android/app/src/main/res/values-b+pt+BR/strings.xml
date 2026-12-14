@@ -1506,6 +1506,8 @@
     <string name="commandFocusMainMessage">Ir para a mensagem principal</string>
     <string name="commandHomeUpdate">Atualizar o computador do imediato</string>
     <string name="commandHomeUpdateWords">atualizar, computador, remoto, reiniciar, versão</string>
+    <string name="commandLeftSideToggle">Mostrar ou ocultar o lado esquerdo</string>
+    <string name="commandLeftSideToggleWords">esquerda, lado, coluna, aba, barra lateral, painel, painéis, barra</string>
     <string name="commandMessageDeleteToLineEnd">Apagar até o fim da linha</string>
     <string name="commandMessageDeleteToLineStart">Apagar até o início da linha</string>
     <string name="commandMessageDeleteWordBefore">Apagar a palavra antes do cursor</string>
@@ -1598,6 +1600,8 @@
     <string name="commandRegionsRightWords">área, painel, direita</string>
     <string name="commandRegionsUp">Ir para a parte da janela acima</string>
     <string name="commandRegionsUpWords">área, painel, acima</string>
+    <string name="commandRightSideToggle">Mostrar ou ocultar o lado direito</string>
+    <string name="commandRightSideToggleWords">direita, lado, coluna, aba, barra lateral, painel, painéis, barra</string>
     <string name="commandRunbooksOpenFolder">Abrir a sua pasta de manuais</string>
     <string name="commandRunbooksOpenFolderWords">diretório, pasta, orientações, personalizar</string>
     <string name="commandSecretsMove">Trazer segredos de outra ferramenta</string>
@@ -3342,6 +3346,7 @@
     <string name="panelChangeIntegrationSettings">As configurações de uma integração</string>
     <string name="panelChangeKeptJobCheck">Verificar um trabalho mantido</string>
     <string name="panelChangeLanguage">Idioma</string>
+    <string name="panelChangeLeftSide">Mostrar o lado esquerdo da janela</string>
     <string name="panelChangeModelPins">Qual modelo cada tipo de tarefa usa</string>
     <string name="panelChangeModelsCheck">Verificar novos modelos</string>
     <string name="panelChangeNoDelete">Um painel nunca apaga nada seu. Nada foi alterado.</string>
@@ -3363,6 +3368,7 @@
     <string name="panelChangeProjectsFolder">A pasta de projetos</string>
     <string name="panelChangeRefreshUsage">Atualizar o uso</string>
     <string name="panelChangeReleasePage">Abrir a página de uma versão</string>
+    <string name="panelChangeRightSide">Mostrar o lado direito da janela</string>
     <string name="panelChangeRunbook">Quais manuais estão ativos</string>
     <string name="panelChangeRunbookCopy">Fazer sua própria cópia de um manual</string>
     <string name="panelChangeShowInDock">Mostrar no Dock</string>
@@ -6462,6 +6468,8 @@
     <string name="settingsPanelsKeysShowOrHide">mostrar ou ocultar ·</string>
     <string name="settingsPanelsLeftBottom">Barra lateral esquerda, embaixo</string>
     <string name="settingsPanelsLeftRail">Barra lateral esquerda</string>
+    <string name="settingsPanelsLeftSide">Lado esquerdo</string>
+    <string name="settingsPanelsLeftSideDescription">Os painéis deste lado. Desativado, o espaço vai para os cartões e a caixa de mensagem.</string>
     <string name="settingsPanelsLeftTop">Barra lateral esquerda, em cima</string>
     <string name="settingsPanelsMore">Na linha Mais</string>
     <string name="settingsPanelsNone">Nenhum painel</string>
@@ -6475,11 +6483,15 @@
     <string name="settingsPanelsResetConfirm">Confirmar redefinição</string>
     <string name="settingsPanelsRightBottom">Barra lateral direita, embaixo</string>
     <string name="settingsPanelsRightRail">Barra lateral direita</string>
+    <string name="settingsPanelsRightSide">Lado direito</string>
+    <string name="settingsPanelsRightSideDescription">Os painéis deste lado. Desativado, o espaço vai para os cartões e a caixa de mensagem.</string>
     <string name="settingsPanelsRightTop">Barra lateral direita, em cima</string>
     <string name="settingsPanelsRunbookOnly">Vem com um manual: desative o manual para removê-lo</string>
     <string name="settingsPanelsRunbooks">Manuais</string>
     <string name="settingsPanelsShow">Mostrar %1$s</string>
     <string name="settingsPanelsShown">Visível</string>
+    <string name="settingsPanelsSideOff">Lado desativado</string>
+    <string name="settingsPanelsSides">Lados</string>
     <string name="settingsPanelsTop">Em cima</string>
     <string name="settingsPanelsWaitsForKnowledge">Aparece quando houver conhecimento</string>
     <string name="settingsPanelsWaitsForRule">Aparece quando uma regra é salva</string>

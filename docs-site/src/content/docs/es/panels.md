@@ -6,6 +6,8 @@ source:
     "34f3e368de2569f9"
   "#arrange-your-panels":
     "03bec221a1bf3117"
+  "#turn-a-side-off":
+    "4e4b4bb0e22b22d1"
   "#show-a-panel-only-in-some-projects":
     "64037fac2732e70e"
   "#remove-a-panel":
@@ -68,6 +70,15 @@ Un panel que ocultas se queda en la lista de **Configuración**, para que puedas
 Cuando una barra se queda sin espacio, los paneles más cercanos a su centro se pliegan primero.
 Si ni siquiera caben sus encabezados, una fila como **2 más** enumera el resto.
 Elige uno ahí para devolverlo a la barra.
+
+## Desactivar un lado {#turn-a-side-off}
+
+Puedes desactivar un lado entero de la ventana y dar su espacio a tus tarjetas y al cuadro de mensaje.
+Abre **Ajustes**, luego **Paneles**, y desactiva **Lado izquierdo** o **Lado derecho** en **Lados**.
+También puedes ejecutar **Mostrar u ocultar el lado izquierdo** o **Mostrar u ocultar el lado derecho** desde la búsqueda de comandos, o pedírselo a tu primer oficial.
+Mientras un lado está desactivado, sus paneles están ocultos, F6 y Tab lo saltan y una tarjeta abierta llega hasta ese borde de la ventana.
+Cada panel conserva su sitio y su estado, y vuelve cuando activas el lado otra vez.
+Un comando propio de un panel, como **Buscar una tarea**, vuelve a activar su lado.
 
 ## Mostrar un panel solo en algunos proyectos {#show-a-panel-only-in-some-projects}
 

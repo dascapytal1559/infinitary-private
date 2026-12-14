@@ -192,6 +192,14 @@ export const appearanceSchema = z.strictObject({
    */
   sideBySideViews: z.boolean().optional(),
   /**
+   * Whether the window's left and right sides show their panels; a side that
+   * is off gives its room to the cards and the message box (docs/renderer.md,
+   * "Sides"). Missing means on. The core keeps each in a row of its own,
+   * written only while off, so an older build never meets them.
+   */
+  leftSide: z.boolean().optional(),
+  rightSide: z.boolean().optional(),
+  /**
    * Whether the ambient music plays in this window (docs/ambient-music.md);
    * missing means off, as on a fresh install. The core keeps it and
    * `ambientVolume` in a row of their own, so an older build never meets them.

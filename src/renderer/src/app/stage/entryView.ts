@@ -11,10 +11,10 @@ import { secretKeepFields } from "@shared/secrets";
 import { dockedCardOf } from "../../cards/browserRequest";
 import {
   CONVERSATION_WIDTH,
+  cardCeiling,
   cardPlacement,
   maximizedPlacement,
   openingCardWidth,
-  requestedCardWidth,
   requestPlacement,
 } from "../../cards/cardGeometry";
 import type { PastRead } from "../../cards/PastCard";
@@ -123,6 +123,8 @@ export function entryView(
   const sized = {
     width: openingCardWidth(pastCard?.width ?? entry.width, facts.defaultCardSize),
     dragged: facts.cardDrags[entry.id] ?? (entry.conversation ? CONVERSATION_WIDTH : undefined),
+    // The conversation keeps its own width, with a side off as without.
+    fill: facts.layout.fill === true && !entry.conversation,
   };
   const { windowWidth, railsWidth } = facts.layout;
   const request = facts.cards ? dockedCardOf(facts.cards, entry)?.card : undefined;
@@ -163,7 +165,7 @@ export function entryView(
     };
   }
   const placement = threadOpen
-    ? threadPlacement(windowWidth, railsWidth, requestedCardWidth(sized))
+    ? threadPlacement(windowWidth, railsWidth, cardCeiling(sized))
     : undefined;
   const beside = placement?.home === "beside" ? placement : undefined;
   const lone = placement ? undefined : cardPlacement(windowWidth, railsWidth, sized);

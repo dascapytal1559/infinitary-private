@@ -8,6 +8,7 @@ import {
 } from "@shared/keyboard";
 import { offForFocus } from "@shared/panelProjects";
 import { parseSuggestedKey } from "@shared/plugins/panelCards";
+import { effectivePlacement } from "@shared/preferences";
 import { heldProjectFocus, projectFocus } from "../app/projectFocus";
 import { panelCardEntryId } from "../app/stack";
 import { useShellStore } from "../app/store";
@@ -134,6 +135,11 @@ export function runPanelCommand(
     if (cardId !== null) focusCard(panelCardEntryId(panel.id, cardId));
     return;
   }
+  // These two open the panel, so its side comes back on with it
+  // (docs/renderer.md, "Sides").
+  const s = useShellStore.getState();
+  const side = effectivePlacement(railStore.layout(), panel.id, panel.preferredPlacement).x;
+  if (side === "left" ? !s.leftSide : !s.rightSide) s.setSide(side, true);
   if (command.asks !== undefined) {
     pressPanelAsk(panel.id, command.asks, "key");
     return;

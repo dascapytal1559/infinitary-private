@@ -380,6 +380,17 @@ The switch lights every view on screen and underlines the column that holds the 
 The conversation's column draws Hide only in two columns, where it gives the list back, and no size control; the strip of the last turn gives way while the conversation is on screen (`conversationOnScreen`).
 How the keyboard moves among the columns is in `docs/keyboard.md`, "Side-by-side views".
 
+## Sides
+
+Settings → Panels → Sides holds a switch per side of the window, both on by default (`appearance.leftSide`, `appearance.rightSide`), with the commands `left-side.toggle` and `right-side.toggle`; the card overlay reads both as on.
+`app/sides.ts` marks the document (`data-left-side-off`, `data-right-side-off`), and `design/styles.css` gives an off rail no width and hides it, so F6 and Tab pass it by; its panels keep their places and state.
+A panel's command that presses a button or asks the panel turns its side on first (`runPanelCommand`); a command that only puts up a card leaves the sides alone.
+While a side is off the room is the whole rail width of each side still on (`--side-room-*`), whatever is collapsed there, and `--stage-shift` moves the stage's centre by half the difference, which the card layer, the message box and the first mate read.
+A card, with any thread, maximized view or browser page, takes that stage less `THREAD_STAGE_MARGIN` rather than its own size (`cardCeiling`), and a drag makes it narrower only; the fold still reads the card's own size, so a switch folds no panel sooner.
+Side-by-side columns are counted on the window less twice the larger room (`columnStage`), so a full-size card always fits beside them, and the card's column takes what the list and the conversation leave (`filledCardColumn`); the conversation shown alone keeps its own width.
+The message box is as wide as the card, both edges level (`cardSpan`), and its own width where no card is shown.
+With both sides on, every width and place is what it would be without the switches.
+
 ## The list view
 
 The stage shows the waiting cards as a stack or as a list (the captain's INF-8704 plan; the look is the design skill's `CardStack.prompt.md`, "The list view").

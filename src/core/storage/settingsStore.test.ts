@@ -166,6 +166,42 @@ describe("SettingsStore preferences", () => {
     expect(new SettingsStore(db).getAppearance().sideBySideViews).toBeUndefined();
   });
 
+  // The side switches (the captain's ask: "turn off a side and reclaim the
+  // space") are on by default and only an off is kept, each in its own row,
+  // which an older build's stricter look never meets. Bounded check: every
+  // saved pair of switches followed by every pair chosen.
+  it("keeps each side switch only while off, in its own row, and reads it back", () => {
+    const pairs = [
+      { leftSide: true, rightSide: true },
+      { leftSide: false, rightSide: true },
+      { leftSide: true, rightSide: false },
+      { leftSide: false, rightSide: false },
+    ];
+    for (const before of pairs) {
+      for (const chosen of pairs) {
+        const db = openInMemoryDatabase();
+        const settings = new SettingsStore(db);
+        const row = (key: string) =>
+          db.prepare("SELECT value FROM settings WHERE key = ?").get(key) as
+            | { value: string }
+            | undefined;
+        expect(settings.getAppearance().leftSide).toBeUndefined();
+        expect(settings.getAppearance().rightSide).toBeUndefined();
+        settings.setAppearance({ theme: "dark", ...before });
+        settings.setAppearance({ theme: "light", ...chosen });
+        const where = `${JSON.stringify(before)} then ${JSON.stringify(chosen)}`;
+        // A later write without the switches, such as a theme change, keeps them.
+        settings.setAppearance({ theme: "dark" });
+        const read = new SettingsStore(db).getAppearance();
+        expect(read.leftSide ?? true, where).toBe(chosen.leftSide);
+        expect(read.rightSide ?? true, where).toBe(chosen.rightSide);
+        expect(row("left-side") !== undefined, where).toBe(!chosen.leftSide);
+        expect(row("right-side") !== undefined, where).toBe(!chosen.rightSide);
+        expect(row("appearance")?.value, where).not.toMatch(/leftSide|rightSide/);
+      }
+    }
+  });
+
   // #430's approved plan: Size gains 90% and 80%, kept in a row of their own
   // while the appearance row keeps 100, because an older build reads that row
   // strictly and would reset the whole look on a size it does not know.

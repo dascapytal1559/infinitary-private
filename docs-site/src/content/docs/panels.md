@@ -50,6 +50,15 @@ When a rail runs out of room, the panels nearest its middle fold first.
 If even their headers do not fit, a row such as **2 more** lists the rest.
 Pick one there to bring it back to the rail.
 
+## Turn a side off
+
+You can switch off a whole side of the window and give its room to your cards and the message box.
+Open **Settings**, then **Panels**, and turn off **Left side** or **Right side** under **Sides**.
+You can also run **Show or hide the left side** or **Show or hide the right side** from command search, or ask your first mate.
+While a side is off, its panels are hidden, F6 and Tab skip it, and an open card reaches to that edge of the window.
+Each panel keeps its place and state, and comes back when you turn the side on again.
+A panel's own command, such as **Find a task**, turns its side back on.
+
 ## Show a panel only in some projects
 
 The project filter at the top of the window focuses it on one project.

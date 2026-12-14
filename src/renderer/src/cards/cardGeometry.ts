@@ -52,6 +52,11 @@ export type SizedCard = {
   width?: CardWidth | undefined;
   /** The captain's drag, in px, while the card is up. */
   dragged?: number | undefined;
+  /**
+   * A side of the window is off (docs/renderer.md, "Sides"): the card takes
+   * its whole stage, or what a drag leaves of it, whatever its size.
+   */
+  fill?: boolean | undefined;
 };
 
 /** What a card asks for, in px, before any stage: the captain's drag, else its size. */
@@ -62,9 +67,21 @@ export function requestedCardWidth(card: SizedCard): number {
   return CARD_SIZES[card.width ?? "wide"];
 }
 
+/**
+ * The most the card takes where the stage has the room: what it asks for, or
+ * with a side off everything, unless a drag made it narrower. The fold still
+ * reads `requestedCardWidth`, so switching a side off folds no panel sooner.
+ */
+export function cardCeiling(card: SizedCard): number {
+  if (!card.fill) return requestedCardWidth(card);
+  return card.dragged === undefined
+    ? Number.POSITIVE_INFINITY
+    : Math.round(Math.max(CARD_DRAG_MIN, card.dragged));
+}
+
 /** The card's width on a stage with no thread beside it. */
 export function cardWidthFor(card: SizedCard, stage: number): number {
-  return cardWidth(stage, requestedCardWidth(card));
+  return cardWidth(stage, cardCeiling(card));
 }
 
 /** Where a lone card goes: its width, and whether the docks folded to give it. */
@@ -95,9 +112,9 @@ export function cardPlacement(
         requested > THREAD_CARD_MAX &&
         room < Math.min(requested, WIDE_CARD_ROOM)))
   ) {
-    return { folded: true, card: cardWidth(windowWidth, requested) };
+    return { folded: true, card: cardWidth(windowWidth, cardCeiling(card)) };
   }
-  return { folded: false, card: cardWidth(stage, requested) };
+  return { folded: false, card: cardWidth(stage, cardCeiling(card)) };
 }
 
 /**
@@ -220,7 +237,7 @@ export function requestPlacement(
   const asked = requestedCardWidth(page);
   const pairIn = (stage: number) => {
     const column = threadColumnWidth(stage);
-    return { column, page: Math.min(asked, stage - THREAD_STAGE_MARGIN - column) };
+    return { column, page: Math.min(cardCeiling(page), stage - THREAD_STAGE_MARGIN - column) };
   };
   const roomy = (width: number) => width >= Math.min(asked, WIDE_CARD_ROOM);
   if (choice !== "folded") {

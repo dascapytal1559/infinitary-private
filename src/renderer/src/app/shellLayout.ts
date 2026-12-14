@@ -2,6 +2,7 @@ import { useLayoutEffect, useState } from "react";
 import { centeredRailsWidth } from "../cards/cardGeometry";
 import { useCreatePanelSlotShown } from "../plugins/createPanelSlotStore";
 import { useRailLayout } from "../plugins/railStore";
+import { useShellStore } from "./store";
 
 /**
  * What the shell measures for the thread ladder (cards-as-threads phase 1):
@@ -19,8 +20,14 @@ export type ShellLayout = {
   /** `--rail-docked-left`, in px; 0 with no expanded panel, held panel or create slot on that side (held: docs/renderer.md, "The header-only fallback"). */
   left: number;
   right: number;
-  /** Symmetric clearance: twice the larger rail ask. */
+  /** What the stage gives up: twice the larger rail ask, or with a side off the two rooms added. */
   railsWidth: number;
+  /**
+   * A side is switched off (docs/renderer.md, "Sides"): `left` and `right`
+   * are then the whole rail width of each side still on, and cards take the
+   * stage instead of their own sizes.
+   */
+  fill?: true;
 };
 
 function readPx(styles: CSSStyleDeclaration, name: string): number {
@@ -33,6 +40,19 @@ export function readShellLayout(): ShellLayout {
     return { windowWidth: 0, left: 0, right: 0, railsWidth: 0 };
   }
   const styles = getComputedStyle(document.documentElement);
+  const { leftSide, rightSide } = useShellStore.getState();
+  if (!leftSide || !rightSide) {
+    const room = {
+      left: readPx(styles, "--side-room-left"),
+      right: readPx(styles, "--side-room-right"),
+    };
+    return {
+      windowWidth: window.innerWidth,
+      ...room,
+      railsWidth: room.left + room.right,
+      fill: true,
+    };
+  }
   const left = readPx(styles, "--rail-docked-left");
   const right = readPx(styles, "--rail-docked-right");
   return {
@@ -53,6 +73,9 @@ export function useShellLayout(): ShellLayout {
   // The create-your-own-panel slot reserves clearance as an expanded panel
   // does, and comes and goes with no resize and no layout record of its own.
   useCreatePanelSlotShown();
+  // A side switched off or on changes the stage with no resize.
+  useShellStore((s) => s.leftSide);
+  useShellStore((s) => s.rightSide);
   const [layout, setLayout] = useState<ShellLayout>(readShellLayout);
   useLayoutEffect(() => {
     const measure = () => {
@@ -60,7 +83,8 @@ export function useShellLayout(): ShellLayout {
       setLayout((held) =>
         held.windowWidth === next.windowWidth &&
         held.left === next.left &&
-        held.right === next.right
+        held.right === next.right &&
+        held.fill === next.fill
           ? held
           : next,
       );

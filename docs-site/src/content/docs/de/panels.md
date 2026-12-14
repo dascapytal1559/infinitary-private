@@ -6,6 +6,8 @@ source:
     "34f3e368de2569f9"
   "#arrange-your-panels":
     "03bec221a1bf3117"
+  "#turn-a-side-off":
+    "4e4b4bb0e22b22d1"
   "#show-a-panel-only-in-some-projects":
     "64037fac2732e70e"
   "#remove-a-panel":
@@ -68,6 +70,15 @@ Ein Panel, das du ausblendest, bleibt in der Liste unter **Einstellungen**, soda
 Wenn einer Leiste der Platz ausgeht, klappen zuerst die Panels in ihrer Mitte zusammen.
 Passen auch deren Kopfzeilen nicht mehr, listet eine Zeile wie **2 weitere** den Rest auf.
 Wähl dort eines aus, um es zurück auf die Leiste zu holen.
+
+## Eine Seite ausschalten {#turn-a-side-off}
+
+Du kannst eine ganze Seite des Fensters ausschalten und ihren Platz deinen Karten und dem Nachrichtenfeld geben.
+Öffne **Einstellungen**, dann **Panels**, und schalte unter **Seiten** die **Linke Seite** oder die **Rechte Seite** aus.
+Du kannst auch in der Befehlssuche **Linke Seite ein- oder ausblenden** oder **Rechte Seite ein- oder ausblenden** ausführen oder deinen ersten Offizier darum bitten.
+Solange eine Seite aus ist, sind ihre Panels verborgen, F6 und Tab überspringen sie, und eine offene Karte reicht bis an diesen Rand des Fensters.
+Jedes Panel behält seinen Platz und seinen Zustand und kommt zurück, wenn du die Seite wieder einschaltest.
+Ein eigener Befehl eines Panels, etwa **Aufgabe suchen**, schaltet seine Seite wieder ein.
 
 ## Ein Panel nur in manchen Projekten zeigen {#show-a-panel-only-in-some-projects}
 

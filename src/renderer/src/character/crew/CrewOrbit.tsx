@@ -333,8 +333,12 @@ export function sceneHeightFitCss(
  * far the scene reaches each side. The stylesheet fits and slides the scene
  * from the same values, so the hit tests read what is drawn.
  */
-function sceneGlide(wrap: HTMLElement | null): { rails: SceneReach; reach: SceneReach } {
-  if (!wrap) return { rails: { left: 0, right: 0 }, reach: { left: 0, right: 0 } };
+function sceneGlide(wrap: HTMLElement | null): {
+  rails: SceneReach;
+  reach: SceneReach;
+  prefer: number;
+} {
+  if (!wrap) return { rails: { left: 0, right: 0 }, reach: { left: 0, right: 0 }, prefer: 0 };
   const styles = getComputedStyle(wrap);
   const read = (name: string) => {
     const value = Number.parseFloat(styles.getPropertyValue(name));
@@ -343,6 +347,7 @@ function sceneGlide(wrap: HTMLElement | null): { rails: SceneReach; reach: Scene
   return {
     rails: { left: read("--crew-room-left"), right: read("--crew-room-right") },
     reach: { left: read("--crew-reach-left"), right: read("--crew-reach-right") },
+    prefer: read("--stage-shift"),
   };
 }
 
@@ -350,7 +355,8 @@ function sceneGlide(wrap: HTMLElement | null): { rails: SceneReach; reach: Scene
 function roomKeyOf(wrap: HTMLElement | null): string {
   if (!wrap) return "";
   const styles = getComputedStyle(wrap);
-  return `${styles.getPropertyValue("--crew-stage-rail-left")}:${styles.getPropertyValue("--crew-stage-rail-right")}`;
+  const read = (name: string) => styles.getPropertyValue(name);
+  return `${read("--crew-stage-rail-left")}:${read("--crew-stage-rail-right")}:${read("--stage-shift")}`;
 }
 
 /**
@@ -1146,6 +1152,7 @@ export function CrewOrbit({
         width: viewportWidth,
         rails: glide.rails,
         reach: glide.reach,
+        prefer: glide.prefer,
         heightFit: sceneHeightFit(frame, viewportHeight, extent),
       });
       if (wrapNow) {

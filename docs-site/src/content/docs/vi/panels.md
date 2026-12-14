@@ -6,6 +6,8 @@ source:
     "34f3e368de2569f9"
   "#arrange-your-panels":
     "03bec221a1bf3117"
+  "#turn-a-side-off":
+    "4e4b4bb0e22b22d1"
   "#show-a-panel-only-in-some-projects":
     "64037fac2732e70e"
   "#remove-a-panel":
@@ -68,6 +70,15 @@ Một bảng bạn ẩn vẫn ở trong danh sách trong **Cài đặt**, để 
 Khi một thanh bên hết chỗ, các bảng gần giữa thanh nhất sẽ được gấp lại trước.
 Nếu ngay cả phần đầu của chúng cũng không vừa, một hàng như **Thêm 2** liệt kê các bảng còn lại.
 Chọn một bảng ở đó để đưa nó trở lại thanh bên.
+
+## Tắt một bên {#turn-a-side-off}
+
+Bạn có thể tắt cả một bên cửa sổ và dành chỗ đó cho các thẻ và ô tin nhắn.
+Mở **Cài đặt**, rồi **Bảng**, và tắt **Bên trái** hoặc **Bên phải** trong **Hai bên**.
+Bạn cũng có thể chạy **Hiện hoặc ẩn bên trái** hoặc **Hiện hoặc ẩn bên phải** từ ô tìm lệnh, hoặc nhờ thuyền phó thứ nhất.
+Khi một bên đang tắt, các bảng bên đó bị ẩn, F6 và Tab bỏ qua nó, và thẻ đang mở trải đến mép cửa sổ bên đó.
+Mỗi bảng giữ nguyên vị trí và trạng thái, và trở lại khi bạn bật bên đó.
+Một lệnh riêng của bảng, chẳng hạn **Tìm một tác vụ**, sẽ bật lại bên chứa nó.
 
 ## Chỉ hiện một bảng trong vài dự án {#show-a-panel-only-in-some-projects}
 

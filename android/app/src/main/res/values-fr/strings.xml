@@ -1506,6 +1506,8 @@
     <string name="commandFocusMainMessage">Aller au message principal</string>
     <string name="commandHomeUpdate">Mettre à jour l’ordinateur du second</string>
     <string name="commandHomeUpdateWords">mise à jour, ordinateur, distance, redémarrer, version</string>
+    <string name="commandLeftSideToggle">Afficher ou masquer le côté gauche</string>
+    <string name="commandLeftSideToggleWords">gauche, côté, colonne, onglet, barre latérale, panneau, panneaux, barre</string>
     <string name="commandMessageDeleteToLineEnd">Supprimer jusqu’à la fin de la ligne</string>
     <string name="commandMessageDeleteToLineStart">Supprimer jusqu’au début de la ligne</string>
     <string name="commandMessageDeleteWordBefore">Supprimer le mot avant le curseur</string>
@@ -1598,6 +1600,8 @@
     <string name="commandRegionsRightWords">volet, panneau, droite</string>
     <string name="commandRegionsUp">Aller à la partie de la fenêtre au-dessus</string>
     <string name="commandRegionsUpWords">volet, panneau, haut</string>
+    <string name="commandRightSideToggle">Afficher ou masquer le côté droit</string>
+    <string name="commandRightSideToggleWords">droite, côté, colonne, onglet, barre latérale, panneau, panneaux, barre</string>
     <string name="commandRunbooksOpenFolder">Ouvrir votre dossier de procédures</string>
     <string name="commandRunbooksOpenFolderWords">répertoire, consignes, personnaliser</string>
     <string name="commandSecretsMove">Importer des secrets d’un autre outil</string>
@@ -3342,6 +3346,7 @@
     <string name="panelChangeIntegrationSettings">Les réglages d’une intégration</string>
     <string name="panelChangeKeptJobCheck">Vérifier une tâche conservée</string>
     <string name="panelChangeLanguage">Langue</string>
+    <string name="panelChangeLeftSide">Afficher le côté gauche de la fenêtre</string>
     <string name="panelChangeModelPins">Le modèle de chaque type de tâche</string>
     <string name="panelChangeModelsCheck">Rechercher de nouveaux modèles</string>
     <string name="panelChangeNoDelete">Un panneau ne supprime jamais rien qui vous appartient. Rien n’a été modifié.</string>
@@ -3363,6 +3368,7 @@
     <string name="panelChangeProjectsFolder">Le dossier des projets</string>
     <string name="panelChangeRefreshUsage">Actualiser l’utilisation</string>
     <string name="panelChangeReleasePage">Ouvrir la page d’une version</string>
+    <string name="panelChangeRightSide">Afficher le côté droit de la fenêtre</string>
     <string name="panelChangeRunbook">Les procédures activées</string>
     <string name="panelChangeRunbookCopy">Faire votre copie d’une procédure</string>
     <string name="panelChangeShowInDock">Afficher dans le Dock</string>
@@ -6462,6 +6468,8 @@
     <string name="settingsPanelsKeysShowOrHide">afficher ou masquer ·</string>
     <string name="settingsPanelsLeftBottom">Colonne de gauche, bas</string>
     <string name="settingsPanelsLeftRail">Colonne de gauche</string>
+    <string name="settingsPanelsLeftSide">Côté gauche</string>
+    <string name="settingsPanelsLeftSideDescription">Ses panneaux. Désactivé, sa place revient aux cartes et à la zone de message.</string>
     <string name="settingsPanelsLeftTop">Colonne de gauche, haut</string>
     <string name="settingsPanelsMore">Dans la ligne Plus</string>
     <string name="settingsPanelsNone">Aucun panneau</string>
@@ -6475,11 +6483,15 @@
     <string name="settingsPanelsResetConfirm">Confirmer la réinitialisation</string>
     <string name="settingsPanelsRightBottom">Colonne de droite, bas</string>
     <string name="settingsPanelsRightRail">Colonne de droite</string>
+    <string name="settingsPanelsRightSide">Côté droit</string>
+    <string name="settingsPanelsRightSideDescription">Ses panneaux. Désactivé, sa place revient aux cartes et à la zone de message.</string>
     <string name="settingsPanelsRightTop">Colonne de droite, haut</string>
     <string name="settingsPanelsRunbookOnly">Fourni par une procédure : désactivez la procédure pour le retirer</string>
     <string name="settingsPanelsRunbooks">Procédures</string>
     <string name="settingsPanelsShow">Afficher %1$s</string>
     <string name="settingsPanelsShown">Affiché</string>
+    <string name="settingsPanelsSideOff">Côté désactivé</string>
+    <string name="settingsPanelsSides">Côtés</string>
     <string name="settingsPanelsTop">Haut</string>
     <string name="settingsPanelsWaitsForKnowledge">S’affiche dès qu’il y a des connaissances</string>
     <string name="settingsPanelsWaitsForRule">S’affiche quand une règle est enregistrée</string>

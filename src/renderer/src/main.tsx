@@ -8,6 +8,7 @@ import { LanguageRoot } from "./app/LanguageRoot";
 import { documentLanguage, followLanguage } from "./app/language";
 import { hydratePreferences } from "./app/preferences";
 import { countPresses } from "./app/presses";
+import { startSides } from "./app/sides";
 import { useShellStore } from "./app/store";
 import { followUnsentWords } from "./app/unsentWords";
 import { registerDesignFixtures } from "./design/fixtures";
@@ -32,6 +33,7 @@ followCaretBlink();
 // The app's own UI is the first plugin (docs/ui-plugins.md); it registers
 // before the first render so every registry is populated when read.
 registerBuiltinPlugin(pluginHost);
+startSides();
 // The card overlay's page draws the stack and the first mate's message box
 // (docs/card-overlay.md): no panel, no music, nothing else of the window's own.
 const overlay = isCardOverlayPage();

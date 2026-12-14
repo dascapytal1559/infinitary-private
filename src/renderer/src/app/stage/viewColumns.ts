@@ -78,21 +78,57 @@ export function columnsOnScreen({ band, count, conversation }: ColumnFacts): Cen
   return list ? ["list", "stack", "conversation"] : ["stack", "conversation"];
 }
 
+/**
+ * The card's column with a side off (docs/renderer.md, "Sides"): the stage
+ * less its margins, the other columns on it and the air between them.
+ */
+export function filledCardColumn(views: readonly CenterView[], stage: number): number {
+  const others = views.reduce(
+    (sum, view) =>
+      view === "stack"
+        ? sum
+        : sum + (view === "list" ? LIST_COLUMN : CONVERSATION_COLUMN) + COLUMN_GAP,
+    0,
+  );
+  return stage - THREAD_STAGE_MARGIN - others;
+}
+
+/**
+ * The stage the columns are counted on. With a side off it is what the window
+ * would keep centred beside the rails still on, so the switch alone never
+ * brings or takes a column and collapsing a panel moves nothing.
+ */
+export function columnStage(layout: {
+  windowWidth: number;
+  left: number;
+  right: number;
+  railsWidth: number;
+  fill?: true;
+}): number {
+  return layout.fill
+    ? layout.windowWidth - 2 * Math.max(layout.left, layout.right)
+    : layout.windowWidth - layout.railsWidth;
+}
+
 /** Where each column on screen stands, in px from the stage's centre to its left edge, and how wide. */
 export type ColumnPlace = { view: CenterView; left: number; width: number };
 
 /**
  * The columns' places: the list 440, the card at `card` (its own width up to
- * `CARD_COLUMN`), the conversation 560, `COLUMN_GAP` apart, the group
+ * `most`, the card's column), the conversation 560, `COLUMN_GAP` apart, the group
  * centred on the stage; room left over stays as even margins.
  */
-export function columnPlaces(views: readonly CenterView[], card: number): ColumnPlace[] {
+export function columnPlaces(
+  views: readonly CenterView[],
+  card: number,
+  most: number = CARD_COLUMN,
+): ColumnPlace[] {
   const widthOf = (view: CenterView) =>
     view === "list"
       ? LIST_COLUMN
       : view === "conversation"
         ? CONVERSATION_COLUMN
-        : Math.min(card, CARD_COLUMN);
+        : Math.min(card, most);
   const total =
     views.reduce((sum, view) => sum + widthOf(view), 0) +
     COLUMN_GAP * Math.max(0, views.length - 1);

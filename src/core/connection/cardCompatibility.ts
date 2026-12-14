@@ -36,6 +36,8 @@ export const CREW_GROUPING = contractChange("crew-grouping");
 export const CARD_VIEW = contractChange("card-view");
 /** Side-by-side views on wide windows in the look (`side-by-side-views.md`). */
 export const SIDE_BY_SIDE_VIEWS = contractChange("side-by-side-views");
+/** The window's left and right side switches in the look (`side-switches.md`). */
+export const SIDE_SWITCHES = contractChange("side-switches");
 /** Sizes below 100 in the look (`smaller-sizes.md`). */
 export const SMALLER_SIZES = contractChange("smaller-sizes");
 /**

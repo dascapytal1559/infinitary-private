@@ -103,7 +103,7 @@ export function KeyReminder() {
       data-in-place-reveal="fade"
       style={{
         position: "absolute",
-        left: "50%",
+        left: "calc(50% + var(--stage-shift, 0px))",
         bottom: "var(--space-3)",
         transform: "translateX(-50%)",
         maxWidth: "calc(100% - 2 * var(--space-4))",

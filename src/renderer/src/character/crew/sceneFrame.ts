@@ -27,6 +27,8 @@ export type SceneFrameInput = {
   /** The fit to the window's height, already at or over its floor where it has one. */
   heightFit: number;
   firstMate?: FirstMatePlace;
+  /** Px right of the window's center the first mate stands while the room allows; 0 is the center. */
+  prefer?: number;
 };
 
 /** The scene's scale, and how far the first mate sits right of the window's center, px. */
@@ -81,7 +83,10 @@ export function frameScene(input: SceneFrameInput): SceneFrame {
   const firstMate = input.firstMate ?? "slide";
   const left = Math.max(0, reach.left);
   const right = Math.max(0, reach.right);
-  const mid = width / 2;
+  // Where the first mate stands while the room allows: the window's center,
+  // or the stage's with a side off (docs/renderer.md, "Sides").
+  const prefer = input.prefer ?? 0;
+  const mid = width / 2 + prefer;
   const roomLeft = rails.left;
   const roomRight = width - rails.right;
   const room = Math.max(0, roomRight - roomLeft);
@@ -93,10 +98,10 @@ export function frameScene(input: SceneFrameInput): SceneFrame {
     if (right > 0) widthFit = Math.min(widthFit, Math.max(0, roomRight - mid) / right);
   }
   const scale = Math.min(heightFit, Math.max(CLUSTER_LAYOUT.minFit, widthFit));
-  if (firstMate === "keep") return { scale, offset: 0 };
-  const lo = roomLeft + left * scale - mid;
-  const hi = roomRight - right * scale - mid;
-  const offset = lo <= hi ? Math.min(Math.max(0, lo), hi) : (lo + hi) / 2;
+  if (firstMate === "keep") return { scale, offset: prefer };
+  const lo = roomLeft + left * scale - width / 2;
+  const hi = roomRight - right * scale - width / 2;
+  const offset = lo <= hi ? Math.min(Math.max(prefer, lo), hi) : (lo + hi) / 2;
   return { scale, offset };
 }
 
@@ -122,5 +127,5 @@ export const FRAME_SCENE_OFFSET_CSS = (() => {
   const middle = `((${lo} + ${hi}) / 2)`;
   // CSS clamp lets its lower bound win when the bounds cross; widening both
   // to the middle makes the crossed case the room's middle, as frameScene does.
-  return `clamp(min(${lo}, ${middle}), 0px, max(${hi}, ${middle}))`;
+  return `clamp(min(${lo}, ${middle}), var(--stage-shift, 0px), max(${hi}, ${middle}))`;
 })();

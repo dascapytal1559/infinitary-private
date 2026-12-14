@@ -7,6 +7,7 @@ import { builtinSurface } from "@shared/surfaces";
 import type React from "react";
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useProjectFocus } from "../app/projectFocus";
+import { useShellStore } from "../app/store";
 import { Button, focusWithRing, KeyCap, MicroLabel, Switch } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import type { SidePanelContribution } from "../plugins/contributions";
@@ -41,7 +42,7 @@ import {
   rowStep,
   stateWords,
 } from "./panelsWords";
-import { ROW_GAP, SECTION_GAP, SectionLabel } from "./settingRows";
+import { ROW_GAP, SECTION_GAP, SectionLabel, SettingRow } from "./settingRows";
 
 /**
  * Settings → Panels (INF-2344; design skill
@@ -161,6 +162,14 @@ export function PanelsTab() {
   const [picking, setPicking] = useState<string | null>(null);
   const pickerProjects = usePickerProjects();
   const { focus, projectNames } = useProjectFocus();
+  const sideOn = {
+    left: useShellStore((s) => s.leftSide),
+    right: useShellStore((s) => s.rightSide),
+  };
+  const setSide = useShellStore((s) => s.setSide);
+  const appearanceError = useShellStore((s) => s.appearanceError);
+  const sideError = (choice: "leftSide" | "rightSide") =>
+    appearanceError?.choice === choice ? appearanceError.message : null;
 
   const byId = new Map(registered.map((panel) => [panel.id, panel]));
   const known = knownArrangedPanels(registered);
@@ -222,6 +231,7 @@ export function PanelsTab() {
     const said = panelRail.get(id);
     return panelRowState({
       hidden: isPanelHidden(layout, id),
+      sideOff: !sideOn[side],
       offInFocus: offForFocus(layout, id, focus),
       present: waiting(id) ?? true,
       empty:
@@ -297,6 +307,37 @@ export function PanelsTab() {
 
   return (
     <div data-panels-settings="">
+      <div style={{ marginBottom: SECTION_GAP }}>
+        <SectionLabel>{PANELS_WORDS.sides}</SectionLabel>
+        <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
+          <SettingRow
+            id="left-side"
+            error={sideError("leftSide")}
+            title={PANELS_WORDS.side.left.title}
+            description={PANELS_WORDS.side.left.description}
+            control={
+              <Switch
+                checked={sideOn.left}
+                aria-label={PANELS_WORDS.side.left.title}
+                onChange={(on) => setSide("left", on)}
+              />
+            }
+          />
+          <SettingRow
+            id="right-side"
+            error={sideError("rightSide")}
+            title={PANELS_WORDS.side.right.title}
+            description={PANELS_WORDS.side.right.description}
+            control={
+              <Switch
+                checked={sideOn.right}
+                aria-label={PANELS_WORDS.side.right.title}
+                onChange={(on) => setSide("right", on)}
+              />
+            }
+          />
+        </div>
+      </div>
       <SectionLabel>{PANELS_WORDS.heading}</SectionLabel>
       <p
         style={{

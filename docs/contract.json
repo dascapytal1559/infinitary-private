@@ -94368,6 +94368,12 @@
           "sideBySideViews": {
             "type": "boolean"
           },
+          "leftSide": {
+            "type": "boolean"
+          },
+          "rightSide": {
+            "type": "boolean"
+          },
           "ambientMusic": {
             "type": "boolean"
           },
@@ -107218,6 +107224,12 @@
               "sideBySideViews": {
                 "type": "boolean"
               },
+              "leftSide": {
+                "type": "boolean"
+              },
+              "rightSide": {
+                "type": "boolean"
+              },
               "ambientMusic": {
                 "type": "boolean"
               },
@@ -109204,6 +109216,12 @@
             ]
           },
           "sideBySideViews": {
+            "type": "boolean"
+          },
+          "leftSide": {
+            "type": "boolean"
+          },
+          "rightSide": {
             "type": "boolean"
           },
           "ambientMusic": {
@@ -111843,6 +111861,12 @@
                 ]
               },
               "sideBySideViews": {
+                "type": "boolean"
+              },
+              "leftSide": {
+                "type": "boolean"
+              },
+              "rightSide": {
                 "type": "boolean"
               },
               "ambientMusic": {
@@ -132283,6 +132307,8 @@
                       "crew-model-names",
                       "crew-grouping",
                       "side-by-side-views",
+                      "left-side",
+                      "right-side",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -132970,6 +132996,8 @@
                       "crew-model-names",
                       "crew-grouping",
                       "side-by-side-views",
+                      "left-side",
+                      "right-side",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -133897,6 +133925,8 @@
                       "crew-model-names",
                       "crew-grouping",
                       "side-by-side-views",
+                      "left-side",
+                      "right-side",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -166094,6 +166124,8 @@
                       "crew-model-names",
                       "crew-grouping",
                       "side-by-side-views",
+                      "left-side",
+                      "right-side",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -166781,6 +166813,8 @@
                       "crew-model-names",
                       "crew-grouping",
                       "side-by-side-views",
+                      "left-side",
+                      "right-side",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -167568,6 +167602,8 @@
                       "crew-model-names",
                       "crew-grouping",
                       "side-by-side-views",
+                      "left-side",
+                      "right-side",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -167938,6 +167974,12 @@
                 ]
               },
               "sideBySideViews": {
+                "type": "boolean"
+              },
+              "leftSide": {
+                "type": "boolean"
+              },
+              "rightSide": {
                 "type": "boolean"
               },
               "ambientMusic": {

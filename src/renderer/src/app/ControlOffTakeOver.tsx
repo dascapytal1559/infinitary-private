@@ -18,7 +18,7 @@ export function ControlOffTakeOver() {
       data-control-off-take-over=""
       style={{
         position: "absolute",
-        left: "50%",
+        left: "calc(50% + var(--stage-shift, 0px))",
         // Under the crew in the middle of the window, never over it.
         bottom: "var(--space-8)",
         transform: "translateX(-50%)",

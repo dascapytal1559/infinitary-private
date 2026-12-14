@@ -1446,6 +1446,34 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandCrewGroupingToggleWords());
     },
   },
+  // Settings → Panels' Left side and Right side switches, flipped
+  // (docs/renderer.md, "Sides"). No default key.
+  "left-side.toggle": {
+    get label() {
+      return m.commandLeftSideToggle();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandLeftSideToggleWords());
+    },
+  },
+  "right-side.toggle": {
+    get label() {
+      return m.commandRightSideToggle();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandRightSideToggleWords());
+    },
+  },
   // Tokens or estimated dollars, everywhere in Usage at once; it opens
   // Usage, so the switch is seen, and the core remembers the choice.
   "usage.unit": {

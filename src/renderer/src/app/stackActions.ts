@@ -137,6 +137,11 @@ export type StackSlice = {
    * message and its strip stand under the card's column, as the pager does.
    */
   cardColumnShift: number;
+  /**
+   * With a side off (docs/renderer.md, "Sides"), the width of the card the
+   * main message stands under, which it takes; else null, its own width.
+   */
+  cardSpan: number | null;
   /** The column last asked to take the keyboard (`focusColumn`), for the card layer to focus. */
   columnFocus: { view: CenterView; seq: number };
   /**
@@ -528,6 +533,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     viewMove: { seq: 0, to: "stack", motion: "slide" },
     viewBand: 1,
     cardColumnShift: 0,
+    cardSpan: null,
     columnFocus: { view: "stack", seq: 0 },
     focusColumn: (view) => {
       const s = get();

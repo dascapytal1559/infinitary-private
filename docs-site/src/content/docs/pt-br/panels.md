@@ -6,6 +6,8 @@ source:
     "34f3e368de2569f9"
   "#arrange-your-panels":
     "03bec221a1bf3117"
+  "#turn-a-side-off":
+    "4e4b4bb0e22b22d1"
   "#show-a-panel-only-in-some-projects":
     "64037fac2732e70e"
   "#remove-a-panel":
@@ -68,6 +70,15 @@ Um painel que você oculta continua na lista em **Ajustes**, então você pode m
 Quando falta espaço em uma barra lateral, os painéis mais perto do meio dela se recolhem primeiro.
 Se nem os cabeçalhos deles couberem, uma linha como **mais 2** lista o resto.
 Escolha um ali para trazê-lo de volta à barra lateral.
+
+## Desativar um lado {#turn-a-side-off}
+
+Você pode desativar um lado inteiro da janela e dar o espaço dele aos seus cartões e à caixa de mensagem.
+Abra **Configurações**, depois **Painéis**, e desative **Lado esquerdo** ou **Lado direito** em **Lados**.
+Você também pode executar **Mostrar ou ocultar o lado esquerdo** ou **Mostrar ou ocultar o lado direito** na busca de comandos, ou pedir ao seu imediato.
+Enquanto um lado está desativado, os painéis dele ficam ocultos, F6 e Tab o pulam e um cartão aberto vai até essa borda da janela.
+Cada painel mantém seu lugar e seu estado, e volta quando você ativa o lado novamente.
+Um comando próprio de um painel, como **Buscar uma tarefa**, ativa o lado dele de novo.
 
 ## Mostrar um painel só em alguns projetos {#show-a-panel-only-in-some-projects}
 

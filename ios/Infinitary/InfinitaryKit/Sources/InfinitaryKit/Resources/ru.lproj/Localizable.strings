@@ -1184,6 +1184,8 @@
 "commandFocusMainMessage" = "Перейти к главному сообщению";
 "commandHomeUpdate" = "Обновить компьютер старпома";
 "commandHomeUpdateWords" = "обновить, компьютер, удалённый, перезапустить, версия";
+"commandLeftSideToggle" = "Показать или скрыть левую сторону";
+"commandLeftSideToggleWords" = "левая, слева, сторона, колонка, вкладка, боковая панель, панель, панели";
 "commandMessageDeleteToLineEnd" = "Удалить до конца строки";
 "commandMessageDeleteToLineStart" = "Удалить до начала строки";
 "commandMessageDeleteWordBefore" = "Удалить слово перед курсором";
@@ -1276,6 +1278,8 @@
 "commandRegionsRightWords" = "область, панель, вправо";
 "commandRegionsUp" = "Перейти к части окна выше";
 "commandRegionsUpWords" = "область, панель, вверх";
+"commandRightSideToggle" = "Показать или скрыть правую сторону";
+"commandRightSideToggleWords" = "правая, справа, сторона, колонка, вкладка, боковая панель, панель, панели";
 "commandRunbooksOpenFolder" = "Открыть папку руководств";
 "commandRunbooksOpenFolderWords" = "каталог, рекомендации, настроить";
 "commandSecretsMove" = "Перенести секреты из другой программы";
@@ -2780,6 +2784,7 @@
 "panelChangeIntegrationSettings" = "Настройки интеграции";
 "panelChangeKeptJobCheck" = "Проверить оставленное задание";
 "panelChangeLanguage" = "Язык";
+"panelChangeLeftSide" = "Показывать левую сторону окна";
 "panelChangeModelPins" = "Какую модель использует каждый вид задач";
 "panelChangeModelsCheck" = "Проверить наличие новых моделей";
 "panelChangeNoDelete" = "Панель никогда не удаляет ваши данные. Ничего не изменено.";
@@ -2801,6 +2806,7 @@
 "panelChangeProjectsFolder" = "Папка проектов";
 "panelChangeRefreshUsage" = "Обновить данные об использовании";
 "panelChangeReleasePage" = "Открыть страницу выпуска версии";
+"panelChangeRightSide" = "Показывать правую сторону окна";
 "panelChangeRunbook" = "Какие руководства включены";
 "panelChangeRunbookCopy" = "Сделать свою копию руководства";
 "panelChangeShowInDock" = "Показывать в Dock";
@@ -5420,6 +5426,8 @@
 "settingsPanelsKeysShowOrHide" = "показать или скрыть ·";
 "settingsPanelsLeftBottom" = "Левая колонка, внизу";
 "settingsPanelsLeftRail" = "Левая колонка";
+"settingsPanelsLeftSide" = "Левая сторона";
+"settingsPanelsLeftSideDescription" = "Панели этой стороны. Если выключить, место достанется карточкам и полю сообщения.";
 "settingsPanelsLeftTop" = "Левая колонка, вверху";
 "settingsPanelsMore" = "В строке «Ещё»";
 "settingsPanelsNone" = "Нет панелей";
@@ -5433,11 +5441,15 @@
 "settingsPanelsResetConfirm" = "Подтвердить сброс";
 "settingsPanelsRightBottom" = "Правая колонка, внизу";
 "settingsPanelsRightRail" = "Правая колонка";
+"settingsPanelsRightSide" = "Правая сторона";
+"settingsPanelsRightSideDescription" = "Панели этой стороны. Если выключить, место достанется карточкам и полю сообщения.";
 "settingsPanelsRightTop" = "Правая колонка, вверху";
 "settingsPanelsRunbookOnly" = "Входит в руководство: чтобы удалить её, выключите руководство";
 "settingsPanelsRunbooks" = "Руководства";
 "settingsPanelsShow" = "Показать панель «%1$@»";
 "settingsPanelsShown" = "Показана";
+"settingsPanelsSideOff" = "Сторона выключена";
+"settingsPanelsSides" = "Стороны";
 "settingsPanelsTop" = "Вверху";
 "settingsPanelsWaitsForKnowledge" = "Появится, когда будут знания";
 "settingsPanelsWaitsForRule" = "Появится, когда будет сохранено правило";

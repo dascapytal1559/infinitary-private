@@ -167,6 +167,51 @@ html {
   --crew-stage-rail-left: var(--rail-docked-left);
   --crew-stage-rail-right: var(--rail-docked-right);
 }
+/* Sides (docs/renderer.md, "Sides"): while either side is switched off the
+   stage is the window less the whole rail width of each side still on,
+   whatever its panels do, and what is centred on the window moves by
+   --stage-shift to the middle of that stage. With both sides on nothing
+   here applies. The fold rules below still win, as they come later. */
+@property --side-room-left {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --side-room-right {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --stage-shift {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+html[data-left-side-off],
+html[data-right-side-off] {
+  --side-room-left: var(--rail-width);
+  --side-room-right: var(--rail-width);
+  --occupied-rail-left: var(--side-room-left);
+  --occupied-rail-right: var(--side-room-right);
+  --crew-stage-rail-left: var(--side-room-left);
+  --crew-stage-rail-right: var(--side-room-right);
+  --stage-shift: calc((var(--occupied-rail-left) - var(--occupied-rail-right)) / 2);
+  --stage-insets: calc(var(--occupied-rail-left) + var(--occupied-rail-right));
+}
+html[data-left-side-off] {
+  --side-room-left: 0px;
+}
+html[data-right-side-off] {
+  --side-room-right: 0px;
+}
+/* A side that is off keeps its panels mounted, out of sight and out of
+   reach of F6 and Tab. */
+html[data-left-side-off] [data-rail="left"],
+html[data-right-side-off] [data-rail="right"] {
+  width: 0;
+  padding: 0;
+  visibility: hidden;
+}
 /* The text cursor holds steady 10 s after the last key, press or move of
    focus (app/caretBlink.ts); the property is inherited by every field. */
 html[data-caret-steady] {

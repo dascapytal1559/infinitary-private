@@ -1247,6 +1247,8 @@ commandFocusCardReplyWords
 commandFocusMainMessage		
 commandHomeUpdate		
 commandHomeUpdateWords		
+commandLeftSideToggle		
+commandLeftSideToggleWords		
 commandMessageDeleteToLineEnd		
 commandMessageDeleteToLineStart		
 commandMessageDeleteWordBefore		
@@ -1339,6 +1341,8 @@ commandRegionsRight
 commandRegionsRightWords		
 commandRegionsUp		
 commandRegionsUpWords		
+commandRightSideToggle		
+commandRightSideToggleWords		
 commandRunbooksOpenFolder		
 commandRunbooksOpenFolderWords		
 commandSecretsMove		
@@ -2891,6 +2895,7 @@ panelChangeIntegrationCheck
 panelChangeIntegrationSettings		
 panelChangeKeptJobCheck		
 panelChangeLanguage		
+panelChangeLeftSide		
 panelChangeModelPins		
 panelChangeModelsCheck		
 panelChangeNoDelete		
@@ -2912,6 +2917,7 @@ panelChangeProjectSettings
 panelChangeProjectsFolder		
 panelChangeRefreshUsage		
 panelChangeReleasePage		
+panelChangeRightSide		
 panelChangeRunbook		
 panelChangeRunbookCopy		
 panelChangeShowInDock		
@@ -5627,6 +5633,8 @@ settingsPanelsKeysRemove
 settingsPanelsKeysShowOrHide		
 settingsPanelsLeftBottom		
 settingsPanelsLeftRail		
+settingsPanelsLeftSide		
+settingsPanelsLeftSideDescription		
 settingsPanelsLeftTop		
 settingsPanelsMore		
 settingsPanelsNone		
@@ -5640,11 +5648,15 @@ settingsPanelsReset
 settingsPanelsResetConfirm		
 settingsPanelsRightBottom		
 settingsPanelsRightRail		
+settingsPanelsRightSide		
+settingsPanelsRightSideDescription		
 settingsPanelsRightTop		
 settingsPanelsRunbookOnly		
 settingsPanelsRunbooks		
 settingsPanelsShow	title	
 settingsPanelsShown		
+settingsPanelsSideOff		
+settingsPanelsSides		
 settingsPanelsTop		
 settingsPanelsWaitsForKnowledge		
 settingsPanelsWaitsForRule		

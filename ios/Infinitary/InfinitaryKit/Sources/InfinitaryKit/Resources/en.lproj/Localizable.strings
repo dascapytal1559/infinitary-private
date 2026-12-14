@@ -1184,6 +1184,8 @@
 "commandFocusMainMessage" = "Go to the main message";
 "commandHomeUpdate" = "Update the first mate's computer";
 "commandHomeUpdateWords" = "update, computer, remote, restart, version";
+"commandLeftSideToggle" = "Show or hide the left side";
+"commandLeftSideToggleWords" = "left, side, column, tab, sidebar, panel, panels, rail";
 "commandMessageDeleteToLineEnd" = "Delete to the end of the line";
 "commandMessageDeleteToLineStart" = "Delete back to the start of the line";
 "commandMessageDeleteWordBefore" = "Delete the word before the cursor";
@@ -1276,6 +1278,8 @@
 "commandRegionsRightWords" = "pane, panel, right";
 "commandRegionsUp" = "Go to the part of the window above";
 "commandRegionsUpWords" = "pane, panel, up";
+"commandRightSideToggle" = "Show or hide the right side";
+"commandRightSideToggleWords" = "right, side, column, tab, sidebar, panel, panels, rail";
 "commandRunbooksOpenFolder" = "Open your runbooks folder";
 "commandRunbooksOpenFolderWords" = "directory, guidance, customize";
 "commandSecretsMove" = "Move secrets from another tool";
@@ -2780,6 +2784,7 @@
 "panelChangeIntegrationSettings" = "An integration's settings";
 "panelChangeKeptJobCheck" = "Check a kept job";
 "panelChangeLanguage" = "Language";
+"panelChangeLeftSide" = "Show the left side of the window";
 "panelChangeModelPins" = "Which model each kind of task uses";
 "panelChangeModelsCheck" = "Check for new models";
 "panelChangeNoDelete" = "A panel never deletes anything of yours. Nothing was changed.";
@@ -2801,6 +2806,7 @@
 "panelChangeProjectsFolder" = "The projects folder";
 "panelChangeRefreshUsage" = "Refresh usage";
 "panelChangeReleasePage" = "Open a version's release page";
+"panelChangeRightSide" = "Show the right side of the window";
 "panelChangeRunbook" = "Which runbooks are on";
 "panelChangeRunbookCopy" = "Make your own copy of a runbook";
 "panelChangeShowInDock" = "Show in the Dock";
@@ -5420,6 +5426,8 @@
 "settingsPanelsKeysShowOrHide" = "show or hide ·";
 "settingsPanelsLeftBottom" = "Left rail, bottom";
 "settingsPanelsLeftRail" = "Left rail";
+"settingsPanelsLeftSide" = "Left side";
+"settingsPanelsLeftSideDescription" = "Its panels. Off gives the room to the cards and the message box.";
 "settingsPanelsLeftTop" = "Left rail, top";
 "settingsPanelsMore" = "In the More row";
 "settingsPanelsNone" = "No panels";
@@ -5433,11 +5441,15 @@
 "settingsPanelsResetConfirm" = "Confirm reset";
 "settingsPanelsRightBottom" = "Right rail, bottom";
 "settingsPanelsRightRail" = "Right rail";
+"settingsPanelsRightSide" = "Right side";
+"settingsPanelsRightSideDescription" = "Its panels. Off gives the room to the cards and the message box.";
 "settingsPanelsRightTop" = "Right rail, top";
 "settingsPanelsRunbookOnly" = "Comes with a runbook: turn the runbook off to remove it";
 "settingsPanelsRunbooks" = "Runbooks";
 "settingsPanelsShow" = "Show %1$@";
 "settingsPanelsShown" = "Shown";
+"settingsPanelsSideOff" = "Side off";
+"settingsPanelsSides" = "Sides";
 "settingsPanelsTop" = "Top";
 "settingsPanelsWaitsForKnowledge" = "Shows once there is knowledge";
 "settingsPanelsWaitsForRule" = "Shows when a rule is saved";

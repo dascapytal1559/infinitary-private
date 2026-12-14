@@ -1184,6 +1184,8 @@
 "commandFocusMainMessage" = "メインのメッセージ欄へ移動";
 "commandHomeUpdate" = "一等航海士のコンピューターをアップデート";
 "commandHomeUpdateWords" = "アップデート, コンピューター, リモート, 再起動, バージョン";
+"commandLeftSideToggle" = "左側の表示を切り替え";
+"commandLeftSideToggleWords" = "左, 側, 列, タブ, サイドバー, パネル, パネル列";
 "commandMessageDeleteToLineEnd" = "行末まで削除";
 "commandMessageDeleteToLineStart" = "行頭まで削除";
 "commandMessageDeleteWordBefore" = "カーソルの前の単語を削除";
@@ -1276,6 +1278,8 @@
 "commandRegionsRightWords" = "ペイン, パネル, 右";
 "commandRegionsUp" = "ウインドウの上の部分へ移動";
 "commandRegionsUpWords" = "ペイン, パネル, 上";
+"commandRightSideToggle" = "右側の表示を切り替え";
+"commandRightSideToggleWords" = "右, 側, 列, タブ, サイドバー, パネル, パネル列";
 "commandRunbooksOpenFolder" = "ランブックのフォルダを開く";
 "commandRunbooksOpenFolderWords" = "ディレクトリ, 手引き, カスタマイズ";
 "commandSecretsMove" = "別のツールからシークレットを移す";
@@ -2780,6 +2784,7 @@
 "panelChangeIntegrationSettings" = "連携の設定";
 "panelChangeKeptJobCheck" = "保持中のジョブを確認";
 "panelChangeLanguage" = "言語";
+"panelChangeLeftSide" = "ウィンドウの左側を表示";
 "panelChangeModelPins" = "タスクの種類ごとのモデル";
 "panelChangeModelsCheck" = "新しいモデルを確認";
 "panelChangeNoDelete" = "パネルがあなたのものを削除することはありません。何も変更されていません。";
@@ -2801,6 +2806,7 @@
 "panelChangeProjectsFolder" = "プロジェクトフォルダ";
 "panelChangeRefreshUsage" = "使用量を更新";
 "panelChangeReleasePage" = "バージョンのリリースページを開く";
+"panelChangeRightSide" = "ウィンドウの右側を表示";
 "panelChangeRunbook" = "有効なランブック";
 "panelChangeRunbookCopy" = "ランブックの自分用コピーを作る";
 "panelChangeShowInDock" = "Dockに表示";
@@ -5420,6 +5426,8 @@
 "settingsPanelsKeysShowOrHide" = "表示/非表示 ·";
 "settingsPanelsLeftBottom" = "左のパネル列、下";
 "settingsPanelsLeftRail" = "左のパネル列";
+"settingsPanelsLeftSide" = "左側";
+"settingsPanelsLeftSideDescription" = "こちら側のパネルです。オフにすると、その場所はカードとメッセージ欄に使われます。";
 "settingsPanelsLeftTop" = "左のパネル列、上";
 "settingsPanelsMore" = "「その他」の行にあります";
 "settingsPanelsNone" = "パネルなし";
@@ -5433,11 +5441,15 @@
 "settingsPanelsResetConfirm" = "リセットを確定";
 "settingsPanelsRightBottom" = "右のパネル列、下";
 "settingsPanelsRightRail" = "右のパネル列";
+"settingsPanelsRightSide" = "右側";
+"settingsPanelsRightSideDescription" = "こちら側のパネルです。オフにすると、その場所はカードとメッセージ欄に使われます。";
 "settingsPanelsRightTop" = "右のパネル列、上";
 "settingsPanelsRunbookOnly" = "ランブックに付属：ランブックをオフにすると削除されます";
 "settingsPanelsRunbooks" = "ランブック";
 "settingsPanelsShow" = "%1$@ を表示";
 "settingsPanelsShown" = "表示";
+"settingsPanelsSideOff" = "この側はオフ";
+"settingsPanelsSides" = "左右の表示";
 "settingsPanelsTop" = "上";
 "settingsPanelsWaitsForKnowledge" = "ナレッジができると表示されます";
 "settingsPanelsWaitsForRule" = "ルールが保存されると表示されます";

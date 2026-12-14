@@ -53,6 +53,8 @@ export const crewGroupingValue = (c: unknown) => ({
   grouping: look(c).crewGrouping ?? ("computer" as const),
 });
 export const sideBySideValue = (c: unknown) => ({ on: look(c).sideBySideViews ?? true });
+export const leftSideValue = (c: unknown) => ({ on: look(c).leftSide ?? true });
+export const rightSideValue = (c: unknown) => ({ on: look(c).rightSide ?? true });
 export const ambientMusicValue = (c: unknown) => ({
   on: look(c).ambientMusic ?? false,
   volume: look(c).ambientVolume ?? DEFAULT_AMBIENT_VOLUME,
