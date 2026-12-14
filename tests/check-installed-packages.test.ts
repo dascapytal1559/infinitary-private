@@ -183,7 +183,9 @@ describe(script, () => {
       "--frozen-lockfile",
     ]);
     const core = join(copyUnder(deadlineTimerPatch), "node_modules", "runner-core", "core.js");
-    expect(readFileSync(core, "utf8"), "the project's pnpm left the core as published").toBe(runnerCore);
+    expect(readFileSync(core, "utf8"), "the project's pnpm left the core as published").toBe(
+      runnerCore,
+    );
     expect(existsSync(copyUnder(deadlineTimePatch))).toBe(true);
     expect(unpatched.status, unpatched.output).not.toBe(0);
     expect(unpatched.output).toContain("pnpm left 1 patched package(s) without its patch");
