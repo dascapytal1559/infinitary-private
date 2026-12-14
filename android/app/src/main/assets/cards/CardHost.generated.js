@@ -242517,7 +242517,7 @@ ${startersHtml()}`;
     /**
      * When these windows were actually measured. Present whenever a row is
      * carried forward, so a stale card can state its age instead of borrowing
-     * the new snapshot's fetch time.
+     * the new snapshot's fetch time - save one an older build saved undated.
      */
     measuredAt: number().optional(),
     /**
