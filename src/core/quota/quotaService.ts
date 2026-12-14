@@ -20,7 +20,7 @@ import { CLAUDE_ACCESS_REASON } from "./outcome";
 
 export type QuotaRefresh = (reason?: string) => Promise<QuotaFetchResult>;
 
-const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
+export const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 /**
  * Refreshes an in-flight background one never swallows: a person's Retry
  * (`demand`, the only one that may ask for access) and a changed login,

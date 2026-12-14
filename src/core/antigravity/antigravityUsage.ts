@@ -9,6 +9,7 @@ import { killGroup } from "../jobs/jobManager";
 import { windowsJobs } from "../placed/windowsProcesses";
 import { hostPlatform } from "../platform";
 import type { PushedWindow } from "../quota/pushedQuota";
+import { REFRESH_INTERVAL_MS } from "../quota/quotaService";
 import { resolveAgyExecutable } from "./agyExecutable";
 import {
   buildAgyFolderLaunch,
@@ -293,9 +294,6 @@ function endLeftovers(group: RunGroup): void {
 /** How often the allowance is read while work runs on the program. */
 export const WORKING_READ_MS = 5 * 60_000;
 
-/** How often the app's own timer comes round (`QuotaService`, `startComputerAccounts`). */
-const TICK_MS = 5 * 60_000;
-
 /**
  * The longest a read takes to end. A reading is dated when its read ends, so
  * the tick that should replace it finds it this much short of its full age.
@@ -417,10 +415,14 @@ export class AntigravityAllowance {
     const readingAt = this.deps.readingAt?.(account.id);
     if (
       readingAt !== undefined &&
-      now - readingAt + TICK_MS + LONGEST_READ_MS <= READING_STALE_AFTER_MS
+      now - readingAt + REFRESH_INTERVAL_MS + LONGEST_READ_MS <= READING_STALE_AFTER_MS
     )
       return;
-    if (this.idleReadAt !== undefined && now - this.idleReadAt < TICK_MS - LONGEST_READ_MS) return;
+    if (
+      this.idleReadAt !== undefined &&
+      now - this.idleReadAt < REFRESH_INTERVAL_MS - LONGEST_READ_MS
+    )
+      return;
     this.idleReadAt = now;
     this.workingRead();
   }
