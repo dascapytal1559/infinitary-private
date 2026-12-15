@@ -1,3 +1,4 @@
+import { HOME_GROUP } from "./crewGroups";
 import type { CrewmateFrame } from "./orbit";
 import { CREW_NAMES_UP_TO } from "./orbitalPlanes";
 
@@ -85,6 +86,15 @@ function ringOrder(labels: readonly StackedLabel[]): StackedLabel[] {
     widest = gap;
   }
   return [...ring.slice(start), ...ring.slice(0, start)];
+}
+
+/**
+ * The groups' stacking order, back to front: the center orbit (`HOME_GROUP`,
+ * holding Scratch and built-in projects) sits above the other groups, and
+ * between two other groups the later one stays in front.
+ */
+export function crewRingOrder(groups: readonly string[]): string[] {
+  return [...groups.filter((id) => id !== HOME_GROUP), ...groups.filter((id) => id === HOME_GROUP)];
 }
 
 /**

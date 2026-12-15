@@ -100,4 +100,72 @@ final class PhoneCrewGroupsTests: XCTestCase {
         XCTAssertEqual(focused.program, [], "Its group left the plan, so the program draws nothing, as on the desktop")
         XCTAssertEqual(read(between, revision: 2, focus: nil).program, ["project:north"], "At All projects it is back in north-pier's group")
     }
+
+    /// The captain's ask: Scratch workers orbiting in the center sit above other projects' workers and shapes.
+    @MainActor func testScratchCenterOrbitDrawsAboveOtherProjects() throws {
+        func task(_ id: String, _ project: String, at createdAt: Double) -> [String: Any] {
+            ["id": id, "key": id, "projectId": project, "kind": "work", "title": id, "status": "active",
+             "createdAt": createdAt, "blockedBy": [String](), "activity": "idle"]
+        }
+        let json: [String: Any] = [
+            "seq": 1, "links": [[String: Any]](),
+            "projects": [
+                ["id": "scratch", "name": "Scratch"],
+                ["id": "north", "name": "north-pier", "repo": ["name": "north-pier", "kind": "git"]],
+                ["id": "south", "name": "south-pier", "repo": ["name": "south-pier", "kind": "git"]],
+            ],
+            "tasks": [
+                task("scratch-1", "scratch", at: 1), task("scratch-2", "scratch", at: 2),
+                task("scratch-3", "scratch", at: 3), task("scratch-4", "scratch", at: 4),
+                task("north-1", "north", at: 5), task("north-2", "north", at: 6),
+                task("north-3", "north", at: 7), task("north-4", "north", at: 8),
+                task("south-1", "south", at: 9), task("south-2", "south", at: 10),
+            ],
+        ]
+        let board = try JSONDecoder().decode(PhoneBoard.self, from: JSONSerialization.data(withJSONObject: json))
+        let roster = PhoneSceneRoster(board: board, presence: [], homeName: "Mac", inReach: true, generation: 1,
+                                      grouping: "project", focus: nil)
+        let motion = PhoneSceneMotion()
+        let frame = motion.frame(roster: roster, now: 0, settled: true)
+        let firstHome = try XCTUnwrap(frame.glyphs.firstIndex { $0.group == PhoneCrewGroups.home })
+        let lastOther = try XCTUnwrap(frame.glyphs.lastIndex { $0.group != PhoneCrewGroups.home })
+        XCTAssertGreaterThan(firstHome, lastOther, "Every center (Scratch) glyph sorts after other projects' glyphs")
+        let otherDepths = frame.glyphs[..<firstHome].map(\.depth)
+        let homeDepths = frame.glyphs[firstHome...].map(\.depth)
+        XCTAssertEqual(otherDepths, otherDepths.sorted())
+        XCTAssertEqual(homeDepths, homeDepths.sorted())
+
+        // Painter draw order: other far -> project sun image -> other near -> Scratch far (even at depth 0.1).
+        let otherTask = try XCTUnwrap(roster.tasks.first { $0.id == "north-1" })
+        let scratchTask = try XCTUnwrap(roster.tasks.first { $0.id == "scratch-1" })
+        var otherFar = PhoneSceneMotion.Glyph(task: otherTask, point: CGPoint(x: 60, y: 120), center: CGPoint(x: 60, y: 120), group: "project:north", depth: 0.2)
+        otherFar.alpha = 1; otherFar.unfold = 1
+        var otherNear = PhoneSceneMotion.Glyph(task: otherTask, point: CGPoint(x: 260, y: 120), center: CGPoint(x: 260, y: 120), group: "project:north", depth: 0.8)
+        otherNear.alpha = 1; otherNear.unfold = 1
+        var scratchFar = PhoneSceneMotion.Glyph(task: scratchTask, point: CGPoint(x: 360, y: 120), center: CGPoint(x: 360, y: 120), group: PhoneCrewGroups.home, depth: 0.1)
+        scratchFar.alpha = 1; scratchFar.unfold = 1
+        let drawFrame = PhoneSceneMotion.Frame(glyphs: [otherFar, otherNear, scratchFar], marks: [], packets: [], links: [])
+
+        let colorSpace = CGColorSpaceCreateDeviceRGB()
+        let bitmap = try XCTUnwrap(CGContext(data: nil, width: 4, height: 4, bitsPerComponent: 8, bytesPerRow: 16,
+                                             space: colorSpace, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let sunImage = try XCTUnwrap(bitmap.makeImage())
+        let suns = PhoneSceneSuns(images: ["project:north": sunImage], glow: 0.1)
+
+        let batch = PenBatch()
+        batch.reset(width: 500, height: 300, scale: 1)
+        var pen = ScenePen(batch)
+        let palette = CharacterPainter.Palette(.dark)
+        PhoneCrewPainter.draw(drawFrame, roster: roster, now: 0, still: true, in: &pen, palette: palette, suns: suns)
+
+        let instances = batch.targets[0].instances
+        let sunIdx = try XCTUnwrap(instances.firstIndex { $0.kind == .layer })
+        let otherFarLast = try XCTUnwrap(instances.lastIndex { $0.kind != .layer && abs($0.quad.x - 60) < 35 })
+        let otherNearFirst = try XCTUnwrap(instances.firstIndex { $0.kind != .layer && abs($0.quad.x - 260) < 35 })
+        let otherNearLast = try XCTUnwrap(instances.lastIndex { $0.kind != .layer && abs($0.quad.x - 260) < 35 })
+        let scratchFarFirst = try XCTUnwrap(instances.firstIndex { $0.kind != .layer && abs($0.quad.x - 360) < 35 })
+        XCTAssertLessThan(otherFarLast, sunIdx, "Other project's far worker draws behind its sun")
+        XCTAssertLessThan(sunIdx, otherNearFirst, "Other project's near worker draws above its sun")
+        XCTAssertLessThan(otherNearLast, scratchFarFirst, "Scratch center far worker draws above other projects' near workers and suns")
+    }
 }

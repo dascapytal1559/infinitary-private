@@ -403,4 +403,39 @@ describe("the stage grouped by project", () => {
     expect(alpha(lit, "web-home")).toBeCloseTo(alpha(frame, "web-home") * OUT_OF_FOCUS_LIGHT);
     expect(alpha(lit, "shop-home")).toBeCloseTo(alpha(frame, "shop-home") * OUT_OF_FOCUS_LIGHT);
   });
+
+  // The captain's ask: Scratch workers orbiting in the center sit above other projects.
+  it("orders center (Scratch) crew and programs after other projects' regardless of depth", () => {
+    const model = stage([
+      "web-home",
+      "web-studio",
+      "shop-home",
+      "shop-studio",
+      "scratch-studio",
+      "workspace-home",
+    ]);
+    model.setPrograms(
+      [
+        { id: "prog-web", state: "live", parts: [{ id: "web-home", state: "live" }] },
+        { id: "prog-scratch", state: "live", parts: [{ id: "scratch-studio", state: "live" }] },
+      ],
+      0,
+    );
+    const frame = model.update(0, true);
+    const isHome = (id?: string) => id === HOME_COMPUTER;
+    const firstHomeCrew = frame.crew.findIndex((c) => isHome(c.computerId));
+    const lastOtherCrew = frame.crew.findLastIndex((c) => !isHome(c.computerId));
+    expect(firstHomeCrew).toBeGreaterThan(lastOtherCrew);
+    expect(lastOtherCrew).toBeGreaterThanOrEqual(0);
+    // Within each side, crew remain ordered far to near.
+    const otherDepths = frame.crew.slice(0, firstHomeCrew).map((c) => c.depth);
+    const homeDepths = frame.crew.slice(firstHomeCrew).map((c) => c.depth);
+    expect(otherDepths).toEqual([...otherDepths].sort((a, b) => a - b));
+    expect(homeDepths).toEqual([...homeDepths].sort((a, b) => a - b));
+    // Programs carry their group id and follow the same order.
+    const firstHomeProg = frame.programs.findIndex((p) => isHome(p.computerId));
+    const lastOtherProg = frame.programs.findLastIndex((p) => !isHome(p.computerId));
+    expect(firstHomeProg).toBeGreaterThan(lastOtherProg);
+    expect(lastOtherProg).toBeGreaterThanOrEqual(0);
+  });
 });

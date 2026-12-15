@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "crew-scratch-zorder",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Scratch crewmates stay in front of other projects in the crew animation",
+      "body": "When the crew animation is grouped by project, Scratch workers orbiting in the center now draw in front of other projects' workers, icons and labels on desktop, iPhone, iPad and Android.",
+      "picture": {
+        "dark": "crew-scratch-zorder-dark.webp",
+        "light": "crew-scratch-zorder-light.webp",
+        "alt": "The home page crew animation grouped by project, with the center Scratch worker label Check shop overlap drawn sharply in front of the blurred Shop label Cart drawer animation"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

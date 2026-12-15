@@ -5,6 +5,7 @@ import {
   crewLabelOrder,
   crewModelLabelPlacement,
   crewModelLabelsVisible,
+  crewRingOrder,
 } from "./modelLabels";
 import { CrewOrbit, DEFAULT_ORBIT } from "./orbit";
 
@@ -213,5 +214,21 @@ describe("crewLabelOrder", () => {
   it("stacks a later group's labels over an earlier group's", () => {
     const order = crewLabelOrder([...groupAt(4, 0, 1), ...groupAt(4, 0, 0)], null);
     expect(order.slice(4).every((id) => id.endsWith("-1"))).toBe(true);
+  });
+
+  // The captain's ask: Scratch workers orbiting in the center sit above other projects.
+  it("puts the center orbit (home) after every other group so its labels sit on top", () => {
+    const rings = crewRingOrder(["home", "project:website", "project:shop"]);
+    expect(rings).toEqual(["project:website", "project:shop", "home"]);
+    const web = groupAt(4, 0, rings.indexOf("project:website"));
+    const shop = groupAt(4, 0, rings.indexOf("project:shop"));
+    const scratch = groupAt(4, 0, rings.indexOf("home"));
+    const order = crewLabelOrder([...web, ...shop, ...scratch], null);
+    const scratchIds = new Set(scratch.map((l) => l.id));
+    expect(order.slice(-scratch.length).every((id) => scratchIds.has(id))).toBe(true);
+    // A lit other project still sits above an unlit Scratch label, and a read label stays on top.
+    const litOrder = crewLabelOrder([...web, ...scratch.map((l) => ({ ...l, lit: false }))], null);
+    expect(litOrder.slice(-web.length).every((id) => !scratchIds.has(id))).toBe(true);
+    expect(crewLabelOrder([...web, ...scratch], web[0]?.id ?? null).at(-1)).toBe(web[0]?.id);
   });
 });

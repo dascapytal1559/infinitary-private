@@ -27,19 +27,8 @@ import { catchUp } from "./catchUp";
 import { CLUSTER_LAYOUT, ComputerOrbits, HOME_COMPUTER } from "./computers";
 import "./computers.css";
 import "./scene.css";
-import { drawMeteorSky, type MeteorFrame } from "../meteors";
-import { drawSupernovaBlast, type SupernovaFrame } from "../supernova";
-import { drawWarpBackdrop, type WarpFrame } from "../warp";
 import { CrewSummary } from "./CrewSummary";
-import {
-  type CrewColors,
-  drawConstellation,
-  drawCrewmate,
-  drawDependencyLink,
-  drawGalaxyDust,
-  drawPacket,
-  drawStarJoin,
-} from "./crewmate";
+import type { CrewColors } from "./crewmate";
 import { parseRgb, writeStyle } from "./domWrites";
 import { type FocusLightInput, type FocusLightState, lightFrame, restedLight } from "./focusLight";
 import {
@@ -60,14 +49,19 @@ import {
 } from "./labelButtons";
 import { markOf, programMarks, stageMarks } from "./marks";
 import { crewMeteors } from "./meteors";
-import { CREW_MODEL_LABEL, crewModelLabelPlacement, crewModelLabelsVisible } from "./modelLabels";
+import {
+  CREW_MODEL_LABEL,
+  crewModelLabelPlacement,
+  crewModelLabelsVisible,
+  crewRingOrder,
+} from "./modelLabels";
 import type { CrewOrbit as CrewOrbitModel, OrbitFrame } from "./orbit";
 import { CROWDED_PLANES } from "./orbitalPlanes";
+import { type CanvasBox, layerOf, paintFrame } from "./paintFrame";
 import {
   groupsWithNames,
   inFrontOf,
   ProjectSuns,
-  paintSunGlows,
   pointSun,
   sunGlowStrength,
   sunUnder,
@@ -182,114 +176,6 @@ const NO_FOCUS: FocusLightInput = { project: null, projectOf: () => undefined };
 const SUMMARY_MARGIN_PX = 8;
 const targetId = (target: Element | null) =>
   target?.getAttribute("data-crew-model-name") ?? target?.getAttribute("data-crew-mark") ?? null;
-
-type Layer = { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D };
-/** A crew canvas's size, CSS px, centered on the Firstmate. */
-type CanvasBox = { width: number; height: number };
-
-function layerOf(canvas: HTMLCanvasElement | null, box: CanvasBox): Layer | null {
-  if (!canvas) return null;
-  const dpr = window.devicePixelRatio || 1;
-  const w = Math.round(box.width * dpr);
-  const h = Math.round(box.height * dpr);
-  if (canvas.width !== w || canvas.height !== h) {
-    canvas.width = w;
-    canvas.height = h;
-  }
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return null;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  return { canvas, ctx };
-}
-
-/** Clear both layers and paint a frame's crew and packets on them. */
-function paintFrame(
-  near: Layer,
-  far: Layer,
-  box: CanvasBox,
-  frame: OrbitFrame,
-  colors: CrewColors,
-  now: number,
-  inspected: string | null,
-  warp: WarpFrame | null,
-  supernova: SupernovaFrame | null,
-  meteors: MeteorFrame | null,
-  scale: number,
-): void {
-  near.ctx.clearRect(0, 0, box.width, box.height);
-  far.ctx.clearRect(0, 0, box.width, box.height);
-  const cx = box.width / 2;
-  const cy = box.height / 2;
-  // A warp's wormhole and stars lie behind every crewmate and the character.
-  if (warp) {
-    const seated = new Set(frame.programs.flatMap((p) => p.nodes.map((n) => n.id)));
-    const riders = frame.crew.filter(
-      (cm) =>
-        cm.phase === "orbiting" &&
-        (cm.computerId ?? HOME_COMPUTER) === HOME_COMPUTER &&
-        !seated.has(cm.id) &&
-        (cm.star ?? 0) < 0.5,
-    ).length;
-    drawWarpBackdrop(
-      far.ctx,
-      warp,
-      cx,
-      cy,
-      { acc: colors.accent, hot: colors.hot, boost: colors.boost },
-      riders,
-    );
-  }
-  // So do a supernova's blast and a meteor fidget's sky, which reach through the crew's orbits.
-  const lightOf = (heat: number) => ({
-    wire: [0, 1, 2].map(
-      (i) =>
-        (colors.accent[i] as number) +
-        ((colors.hot[i] as number) - (colors.accent[i] as number)) * heat,
-    ) as [number, number, number],
-    bg: colors.bg ?? [5, 7, 13],
-    boost: colors.boost,
-  });
-  if (supernova) drawSupernovaBlast(far.ctx, supernova, cx, cy, lightOf(supernova.heat));
-  if (meteors) drawMeteorSky(far.ctx, meteors, cx, cy, lightOf(meteors.heat), false);
-  // The large fleet's star dust lies along the galaxy's arms, behind every crewmate.
-  if (frame.galaxy) drawGalaxyDust(far.ctx, frame.galaxy.dust, cx, cy, colors);
-  paintSunGlows(far.ctx, frame.suns ?? [], cx, cy, scale, colors);
-  const byId = new Map(frame.crew.map((cm) => [cm.id, cm]));
-  // A constellation lies flat at its mark's depth, under the crew it seats.
-  for (const program of frame.programs)
-    drawConstellation(program.depth >= 0.5 ? near.ctx : far.ctx, program, cx, cy, colors);
-  // The hairline joining the fixed stars lies under them (INF-3634).
-  for (const join of frame.starJoins ?? []) {
-    const from = byId.get(join.fromId);
-    const to = byId.get(join.toId);
-    if (from && to) drawStarJoin(near.ctx, from, to, cx, cy, colors);
-  }
-  for (const link of frame.links) {
-    const from = byId.get(link.fromId);
-    const to = byId.get(link.toId);
-    if (!from || !to) continue;
-    drawDependencyLink(
-      near.ctx,
-      from,
-      to,
-      cx,
-      cy,
-      colors,
-      inspected === from.id || inspected === to.id,
-      link.kind,
-    );
-  }
-  for (const cm of frame.crew) {
-    // The far leg goes behind the character; a spark still inside the
-    // core (early travel) stays in front, where the eyes' light lives.
-    const inFront = cm.depth >= 0.5 || cm.spark > 0.7;
-    const ctx = inFront ? near.ctx : far.ctx;
-    drawCrewmate(ctx, cm, cx, cy, colors, now);
-  }
-  for (const p of frame.packets) drawPacket(near.ctx, p, cx, cy, colors);
-  // The storm's nearest streaks fall in front of the crew and the first mate.
-  if (meteors) drawMeteorSky(near.ctx, meteors, cx, cy, lightOf(meteors.heat), true);
-}
 
 /** The home formation's square, and the window height it keeps for the activity line and input. */
 export const CREW_FIT = { extentPx: 560, reservePx: 224 } as const;
@@ -452,6 +338,7 @@ export function CrewOrbit({
   );
   const rootRef = useRef<HTMLDivElement>(null);
   const farRef = useRef<HTMLCanvasElement>(null);
+  const middleRef = useRef<HTMLCanvasElement>(null);
   const nearRef = useRef<HTMLCanvasElement>(null);
   const nameRefs = useRef(new Map<string, HTMLButtonElement>());
   // A program's root and its finished or unstarted parts, each a button of
@@ -1113,7 +1000,7 @@ export function CrewOrbit({
       }
       const viewport = { width: viewportWidth, height: viewportHeight };
       const box = sceneBox(frame.scene, viewport, extent);
-      for (const canvas of [nearRef.current, farRef.current]) {
+      for (const canvas of [nearRef.current, middleRef.current, farRef.current]) {
         if (!canvas) continue;
         writeStyle(canvas, "width", `${box.width}px`);
         writeStyle(canvas, "height", `${box.height}px`);
@@ -1121,6 +1008,7 @@ export function CrewOrbit({
         writeStyle(canvas, "top", `${(extent - box.height) / 2}px`);
       }
       const near = layerOf(nearRef.current, box);
+      const middle = layerOf(middleRef.current, box);
       const far = layerOf(farRef.current, box);
       if (!near || !far) return;
       pictureRef.current = true;
@@ -1265,7 +1153,7 @@ export function CrewOrbit({
       if (shownRef.current) placeSummary();
       placeLit();
       const present = new Set<string>();
-      const rings = clusters.map((cluster) => cluster.id);
+      const rings = crewRingOrder(clusters.map((cluster) => cluster.id));
       const stacked: DrawnLabel[] = [];
       for (const cm of frame.crew) {
         const element = nameRefs.current.get(cm.id);
@@ -1421,6 +1309,7 @@ export function CrewOrbit({
       paintFrame(
         near,
         far,
+        middle,
         box,
         frame,
         colorsRef.current,
@@ -1453,11 +1342,13 @@ export function CrewOrbit({
         const view = viewRef.current;
         if (!view) return;
         const near = layerOf(nearRef.current, view.box);
+        const middle = layerOf(middleRef.current, view.box);
         const far = layerOf(farRef.current, view.box);
         if (!near || !far) return;
         paintFrame(
           near,
           far,
+          middle,
           view.box,
           view.frame,
           colorsRef.current,
@@ -1553,6 +1444,14 @@ export function CrewOrbit({
         }
       >
         <canvas ref={farRef} data-crew-layer="far" style={layerStyle} />
+        <ProjectSuns
+          suns={suns}
+          stage={sunStage}
+          extent={extent}
+          interactive={interactive}
+          icons={projectIcons}
+        />
+        {computers && <canvas ref={middleRef} data-crew-layer="middle" style={layerStyle} />}
         <div
           style={{
             position: "absolute",
@@ -1564,13 +1463,6 @@ export function CrewOrbit({
         >
           {children}
         </div>
-        <ProjectSuns
-          suns={suns}
-          stage={sunStage}
-          extent={extent}
-          interactive={interactive}
-          icons={projectIcons}
-        />
         <canvas
           ref={nearRef}
           data-crew-layer="near"

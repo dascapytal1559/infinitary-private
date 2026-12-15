@@ -4,7 +4,7 @@ import type { CrewmateFrame, OrbitFrame } from "./orbit";
 /** Something painted on the stage that the pointer and the keyboard can reach. */
 export type StageMark = Pick<
   CrewmateFrame,
-  "id" | "x" | "y" | "size" | "depth" | "phase" | "unfold"
+  "id" | "x" | "y" | "size" | "depth" | "phase" | "unfold" | "computerId"
 >;
 
 /**
@@ -27,6 +27,7 @@ export function stageMarks(frame: Pick<OrbitFrame, "crew" | "programs">): StageM
       depth: program.depth,
       phase,
       unfold: 1,
+      ...(program.computerId ? { computerId: program.computerId } : {}),
     });
   }
   return marks;

@@ -228,12 +228,13 @@ While a crewmate's summary is open, the light falls on its computer's crew acros
 While the crew is grouped by project, each project group shows a sun at its seat in place of a name under the group (the captain's INF-20 plan: the icon alone, the worker words kept where they are).
 The first mate's ring keeps its middle project's name under the formation, and groups by computer keep theirs.
 
-- The sun is the project's icon at 30 px with a 7 px corner radius, drawn between the far and near crew canvases, so a worker on the near half of the orbit passes in front of it and one on the far half behind it.
+- The sun is the project's icon at 30 px with a 7 px corner radius, drawn between its group's far and near crew layers, so a worker on the near half of that orbit passes in front of it and one on the far half behind it.
+  The center orbit holding Scratch and built-in workers draws its crew, constellations and labels above the other groups' workers, suns and shapes, on the desktop, iOS and Android apps (`paintFrame.ts`, `CrewOrbit.tsx`, `PhoneCrewPainter.swift`, `PhoneCrewPainter.kt`), while its far half still passes behind the first mate.
   It follows the seat's spring every frame and keeps its size at every scene scale, as labels do.
 - A glow in the wire accent sits behind it, painted on the far canvas: 46 px in radius, 0.10 opacity at the center (0.12 in light themes), 45% of that at 0.45 of the radius and none at the edge.
 - The sun is a button and one Tab stop, named by the project.
   Resting on it or focusing it opens the Project summary and lights that project's crew; Enter or a click focuses the window on the project, as its project pill does, and Esc releases that focus.
-  A near-half worker over the sun takes the pointer; otherwise the sun does.
+  A center-orbit worker or a near-half worker over the sun takes the pointer; otherwise the sun does.
 - While another project has focus, a sun dims as its crew does.
 - Reduced motion paints one settled frame, the sun and glow included.
 
@@ -467,7 +468,7 @@ Every letter of every label carries a 1 px ring of the stage's colour (`--bg-0` 
 The ring is a 2 px stroke painted under each letter's fill; the words' clip box is 4 px wider each side and 3 px taller each way than the line, with matching negative margins, so the ring is not cut and nothing moves.
 Where two labels overlap, the one further along the crew's turn is in front: the right one near six o'clock, the left one near twelve (captain: “at six o'clock position we favor the card on the right, and at twelve o'clock position, we favor the card on the left”).
 The label in front blurs what lies under its words by 3 px, full strength over each line and 2 px each side and gone 6 px further out, with no plate, so the labels and shapes under it soften rather than show through sharp.
-A ring has no first place, so each ring's order starts where the fewest overlapping pairs break the rule (`crewLabelOrder`, `crew/modelLabels.ts`); where two groups' labels overlap, the later group is in front.
+A ring has no first place, so each ring's order starts where the fewest overlapping pairs break the rule (`crewLabelOrder`, `crew/modelLabels.ts`); where two groups' labels overlap, the center orbit (`HOME_GROUP`, holding Scratch and built-in projects) sits in front of every other group (`crewRingOrder`), and between two other groups the later group is in front.
 While one project is lit ("The project focus" above), a lit crewmate's label is in front of every unlit one, whatever the turn, so a dimmed label never covers the lit one; two lit or two unlit labels keep the order.
 The label of the crewmate being read, its shape or name pointed at or its name focused, is in front of every other while it is read.
 Nothing above a label may carry opacity below 1, a filter or a mask once it has faded in, which would leave the blur nothing behind to soften, so the depth fade is on the words.

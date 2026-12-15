@@ -98,4 +98,67 @@ class PhoneCrewGroupsTest {
         assertEquals("Its group left the plan, so the program draws nothing, as on the desktop", emptyList<String>(), focused.second)
         assertEquals("At All projects it is back in north-pier's group", listOf("project:north"), read(between, 2, null).second)
     }
+
+    /** The captain's ask: Scratch workers orbiting in the center sit above other projects' workers and shapes. */
+    @Test
+    fun scratchCenterOrbitDrawsAboveOtherProjects() {
+        val projects = listOf(
+            mapOf("id" to "scratch", "name" to "Scratch"),
+            mapOf("id" to "north", "name" to "north-pier", "repo" to mapOf("name" to "north-pier", "kind" to "git")),
+            mapOf("id" to "south", "name" to "south-pier", "repo" to mapOf("name" to "south-pier", "kind" to "git")),
+        )
+        val board = SceneBoards.board(
+            1,
+            listOf(
+                task("scratch-1", "scratch"), task("scratch-2", "scratch"),
+                task("scratch-3", "scratch"), task("scratch-4", "scratch"),
+                task("north-1", "north"), task("north-2", "north"),
+                task("north-3", "north"), task("north-4", "north"),
+                task("south-1", "south"), task("south-2", "south"),
+            ),
+            projects,
+        )
+        val roster = PhoneSceneRoster(board, emptyList(), "Mac", true, 1, grouping = "project", focus = null)
+        val frame = PhoneSceneMotion().frame(roster, 0.0, true)
+        val firstHome = frame.glyphs.indexOfFirst { it.group == PhoneCrewGroups.HOME }
+        val lastOther = frame.glyphs.indexOfLast { it.group != PhoneCrewGroups.HOME }
+        assertTrue("Every center (Scratch) glyph sorts after other projects' glyphs", firstHome > lastOther && lastOther >= 0)
+        val otherDepths = frame.glyphs.subList(0, firstHome).map { it.depth }
+        val homeDepths = frame.glyphs.subList(firstHome, frame.glyphs.size).map { it.depth }
+        assertEquals(otherDepths.sorted(), otherDepths)
+        assertEquals(homeDepths.sorted(), homeDepths)
+
+        // Painter draw order: other far -> other near -> Scratch far (even at depth 0.1).
+        val otherTask = roster.tasks.first { it.id == "north-1" }
+        val scratchTask = roster.tasks.first { it.id == "scratch-1" }
+        val otherFar = SceneGlyph(otherTask, Pt(60.0, 120.0), Pt(60.0, 120.0)).also { it.group = "project:north"; it.depth = 0.2 }
+        val otherNear = SceneGlyph(otherTask, Pt(220.0, 120.0), Pt(220.0, 120.0)).also { it.group = "project:north"; it.depth = 0.8 }
+        val scratchFar = SceneGlyph(scratchTask, Pt(380.0, 120.0), Pt(380.0, 120.0)).also { it.group = PhoneCrewGroups.HOME; it.depth = 0.1 }
+        val drawFrame = PhoneSceneMotion.Frame(listOf(otherFar, otherNear, scratchFar), emptyList(), emptyList(), emptyList())
+
+        val batch = PenBatch()
+        batch.reset(500, 300, 1.0)
+        val pen = ScenePen(batch)
+        val palette = CharacterPainter.Palette(
+            acc = CharacterPainter.RGB(127.0, 220.0, 255.0),
+            dim = CharacterPainter.RGB(46.0, 106.0, 140.0),
+            hot = CharacterPainter.RGB(255.0, 162.0, 87.0),
+            bg = CharacterPainter.RGB(5.0, 7.0, 13.0),
+            quiet = CharacterPainter.RGB(148.0, 156.0, 168.0),
+            boost = 1.0,
+            haloBoost = 1.0,
+            accent = PenColor(0.5, 0.86, 1.0, 1.0),
+            muted = PenColor(0.6, 0.6, 0.6, 1.0),
+        )
+        PhoneCrewPainter.draw(drawFrame, 0.0, true, pen, palette)
+
+        val target = batch.target(0)
+        val xs = (0 until target.count).map { idx -> target.data[idx * PenBatch.FLOATS] }
+        val otherFarLast = xs.indexOfLast { kotlin.math.abs(it - 60f) < 35f }
+        val otherNearFirst = xs.indexOfFirst { kotlin.math.abs(it - 220f) < 35f }
+        val otherNearLast = xs.indexOfLast { kotlin.math.abs(it - 220f) < 35f }
+        val scratchFarFirst = xs.indexOfFirst { kotlin.math.abs(it - 380f) < 35f }
+        assertTrue("Other far draws before other near", otherFarLast in 0 until otherNearFirst)
+        assertTrue("Other near draws before Scratch far", otherNearLast in 0 until scratchFarFirst)
+    }
 }

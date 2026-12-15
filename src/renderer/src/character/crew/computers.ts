@@ -739,7 +739,11 @@ export class ComputerOrbits extends CrewOrbit {
     const clusters = this.clusters();
     this.positions = new Map(clusters.map((c) => [c.id, c]));
     const frames: OrbitFrame[] = [
-      { ...legacy, crew: legacy.crew.map((c) => ({ ...c, computerId: HOME_COMPUTER })) },
+      {
+        ...legacy,
+        crew: legacy.crew.map((c) => ({ ...c, computerId: HOME_COMPUTER })),
+        programs: legacy.programs.map((p) => ({ ...p, computerId: HOME_COMPUTER })),
+      },
     ];
     // Read before the orbits step: a project group's last fall home landing
     // in this step takes the group off the stage, and its cue must still go.
@@ -841,6 +845,7 @@ export class ComputerOrbits extends CrewOrbit {
               }
             : {}),
         })),
+        programs: frame.programs.map((p) => ({ ...p, computerId: computer.id })),
         packets: computer.reachable ? frame.packets : [],
       };
       frames.push(frame);
@@ -849,15 +854,22 @@ export class ComputerOrbits extends CrewOrbit {
       if (!cueing) this.clusterCues = [];
       return legacy;
     }
+    // Center (home) crew and programs draw above other groups, far to near within each side.
+    const byLayer = (
+      a: { computerId?: string; depth: number },
+      b: { computerId?: string; depth: number },
+    ) =>
+      Number((a.computerId ?? HOME_COMPUTER) === HOME_COMPUTER) -
+        Number((b.computerId ?? HOME_COMPUTER) === HOME_COMPUTER) || a.depth - b.depth;
     return {
       ...legacy,
       clustered: true,
       scene: this.sceneNeed(clusters),
       suns: this.suns(),
-      crew: frames.flatMap((f) => f.crew).sort((a, b) => a.depth - b.depth),
+      crew: frames.flatMap((f) => f.crew).sort(byLayer),
       orbits: frames.flatMap((f) => f.orbits),
       packets: frames.flatMap((f) => f.packets),
-      programs: frames.flatMap((f) => f.programs),
+      programs: frames.flatMap((f) => f.programs).sort(byLayer),
       starJoins: frames.flatMap((f) => f.starJoins ?? []),
       ...(frames.some((f) => f.galaxy)
         ? {

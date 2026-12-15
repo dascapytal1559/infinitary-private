@@ -153,6 +153,8 @@ export type ProgramFrame = {
   nodes: Array<{ id: string; x: number; y: number }>;
   /** Each ring the parts circle on, as a closed line; `near` is its half toward the viewer. */
   rings: Array<Array<{ x: number; y: number; near: boolean }>>;
+  /** Present only in a multi-group scene. */
+  computerId?: string;
 };
 
 export type OrbitFrame = {

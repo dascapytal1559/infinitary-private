@@ -470,7 +470,8 @@ class PhoneSceneMotion(private val uptime: () -> Double = { System.nanoTime() / 
             val lights = CharacterMeteors.crewLights(meteors, PhoneSceneRoster.ringScale)
             for (glyph in glyphs) if (rides(glyph)) CharacterMeteors.light(glyph, firstmate, meteors, lights, PhoneSceneRoster.ringScale)
         }
-        glyphs.sortBy { it.depth }
+        // Center (home) crew draw above other groups' workers, far to near within each side.
+        glyphs.sortWith(compareBy({ if (it.group == PhoneCrewGroups.HOME) 1 else 0 }, { it.depth }))
         val byId = HashMap<String, SceneGlyph>(); for (glyph in glyphs) byId[glyph.taskId] = glyph
         val byKey = HashMap<String, SceneGlyph>(); for (glyph in glyphs) byKey[glyph.task.key] = glyph
         val links = ArrayList<Link>()

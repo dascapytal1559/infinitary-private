@@ -2,7 +2,7 @@ import { type RefObject, useEffect, useMemo, useRef } from "react";
 import { ProjectIcon } from "../../app/ProjectIcon";
 import { projectFocus } from "../../app/projectFocus";
 import { taskPeek } from "../../plugins/point/taskPeek";
-import { PROJECT_GROUP } from "./crewGroups";
+import { HOME_GROUP, PROJECT_GROUP } from "./crewGroups";
 import type { CrewColors } from "./crewmate";
 import { writeStyle } from "./domWrites";
 import type { ProjectSun } from "./orbitFrame";
@@ -46,11 +46,20 @@ export const groupsWithNames = <Cluster extends { id: string }>(clusters: readon
 
 export const sunUnder = (target: Element) => target.closest<HTMLElement>("[data-project-sun]");
 
-/** A sun sits between the crew's layers: a crewmate on the near half is in front of it, one on the far half is not. */
-export const inFrontOf = <Mark extends { depth: number }>(
+/**
+ * A sun sits between its own project's far and near layers, behind the center
+ * orbit: every center crewmate and any near-half crewmate sit in front of it.
+ */
+export const inFrontOf = <Mark extends { depth: number; computerId?: string }>(
   sun: Element | null,
   marks: readonly Mark[],
-) => (sun ? marks.filter((mark) => mark.depth >= 0.5) : marks);
+) =>
+  sun
+    ? marks.filter(
+        (mark) =>
+          mark.depth >= 0.5 || mark.computerId === undefined || mark.computerId === HOME_GROUP,
+      )
+    : marks;
 
 /**
  * Rests on a project's sun: its summary opens beside it and its crew light, as

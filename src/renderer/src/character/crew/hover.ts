@@ -1,3 +1,4 @@
+import { HOME_GROUP } from "./crewGroups";
 import { CREW_HOVER } from "./hoverMeasures";
 import type { CrewmateFrame, OrbitFrame } from "./orbit";
 
@@ -9,7 +10,10 @@ export { CREW_HOVER } from "./hoverMeasures";
 // against the frames the orbit already hands the painter. Pure geometry in
 // screen pixels measured from the formation's centre; no clock, no DOM.
 
-type Target = Pick<CrewmateFrame, "id" | "x" | "y" | "size" | "depth" | "phase" | "unfold">;
+type Target = Pick<
+  CrewmateFrame,
+  "id" | "x" | "y" | "size" | "depth" | "phase" | "unfold" | "computerId"
+>;
 
 /** A departing crewmate, or a spark not yet unfolded, is not there to point at. */
 const pointable = (c: Pick<CrewmateFrame, "phase" | "unfold">) =>
@@ -65,7 +69,7 @@ export function crewHit(
   scale = 1,
   held: string | null = null,
 ): string | null {
-  let best: { id: string; distance: number; depth: number } | null = null;
+  let best: { id: string; distance: number; front: number; depth: number } | null = null;
   let heldDistance: number | null = null;
   let heldRadius = 0;
   for (const c of crew) {
@@ -77,9 +81,17 @@ export function crewHit(
       heldRadius = radius;
     }
     if (distance > radius) continue;
+    const front = c.computerId === undefined || c.computerId === HOME_GROUP ? 1 : 0;
     const tie = best !== null && Math.abs(distance - best.distance) < 0.5;
-    if (!best || (tie ? c.depth > best.depth : distance < best.distance))
-      best = { id: c.id, distance, depth: c.depth };
+    if (
+      !best ||
+      (tie
+        ? front !== best.front
+          ? front > best.front
+          : c.depth > best.depth
+        : distance < best.distance)
+    )
+      best = { id: c.id, distance, front, depth: c.depth };
   }
   if (heldDistance !== null) {
     if (heldDistance <= heldRadius) return held;

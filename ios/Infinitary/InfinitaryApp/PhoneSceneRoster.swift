@@ -713,7 +713,11 @@ final class PhoneSceneMotion: @unchecked Sendable {
                 CharacterMeteors.light(&glyphs[i], around: firstmate, f: meteors, lights: lights, scale: PhoneSceneRoster.ringScale)
             }
         }
-        glyphs.sort { $0.depth < $1.depth }
+        // Center (home) crew draw above other groups' workers, far to near within each side.
+        glyphs.sort {
+            ($0.group == PhoneCrewGroups.home ? 1 : 0, $0.depth)
+                < ($1.group == PhoneCrewGroups.home ? 1 : 0, $1.depth)
+        }
         let byID = Dictionary(uniqueKeysWithValues: glyphs.map { ($0.task.id, $0) })
         let byKey = Dictionary(uniqueKeysWithValues: glyphs.map { ($0.task.key, $0) })
         var links: [(CGPoint, CGPoint, Bool)] = []

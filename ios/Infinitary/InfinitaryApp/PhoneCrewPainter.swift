@@ -20,36 +20,46 @@ enum PhoneCrewPainter {
             path.addLine(to: at); path.addLine(to: CGPoint(x: at.x - cos(angle + 0.5) * 6, y: at.y - sin(angle + 0.5) * 6))
             context.stroke(path, with: .color((review ? palette.hot : palette.dim).color(0.5)), style: StrokeStyle(lineWidth: 1, dash: review ? [] : [3, 4]))
         }
-        for mark in frame.marks { program(mark, in: &context, palette: palette) }
-        // The hairline joining the fixed stars lies under them (INF-3634).
-        if !frame.starJoins.isEmpty {
-            let byID = Dictionary(frame.glyphs.map { ($0.task.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let isHome = { (group: String) in group == PhoneCrewGroups.home }
+        let byID = frame.starJoins.isEmpty ? [:] : Dictionary(frame.glyphs.map { ($0.task.id, $0) }, uniquingKeysWith: { first, _ in first })
+        func drawJoins(homeOnly: Bool) {
             for join in frame.starJoins {
-                if let from = byID[join.from], let to = byID[join.to] { starJoin(from, to, in: &context, palette: palette) }
+                if let from = byID[join.from], let to = byID[join.to],
+                   (isHome(from.group) || isHome(to.group)) == homeOnly {
+                    starJoin(from, to, in: &context, palette: palette)
+                }
             }
         }
-        // A sun sits between its far and near crew: the far half passes behind it, the near half in front.
-        let groups = suns.images.isEmpty ? [] : PhoneSceneSuns.groups(roster)
-        for group in groups { glow(at: CGPoint(x: group.x, y: roster.height / 2), suns: suns, light: sunLights[group.id] ?? 1, zoom: zoom, in: &context, palette: palette) }
-        let near = groups.isEmpty ? frame.glyphs : frame.glyphs.filter { $0.depth >= 0.5 }
-        if !groups.isEmpty {
-            for glyph in frame.glyphs where glyph.depth < 0.5 {
+        func drawCrew(_ glyphs: [PhoneSceneMotion.Glyph]) {
+            for glyph in glyphs {
                 streak(glyph, in: &context, palette: palette)
                 draw(glyph, now: now, still: still, in: &context, palette: palette)
             }
         }
-        for group in groups {
-            guard let image = suns.images[group.id] else { continue }
-            // Its screen size whatever the scene's zoom, as every label keeps its own.
-            let side = PhoneSceneSuns.iconPoints / zoom
-            var pen = context
-            pen.opacity *= sunLights[group.id] ?? 1
-            pen.draw(image, in: CGRect(x: group.x - side / 2, y: roster.height / 2 - side / 2, width: side, height: side))
+        // Other groups' marks, far crew, project suns and near crew draw first, so center (home) workers sit above them.
+        let otherGlyphs = frame.glyphs.filter { !isHome($0.group) }
+        let homeGlyphs = frame.glyphs.filter { isHome($0.group) }
+        for mark in frame.marks where !isHome(mark.computerID) { program(mark, in: &context, palette: palette) }
+        drawJoins(homeOnly: false)
+        let groups = suns.images.isEmpty ? [] : PhoneSceneSuns.groups(roster)
+        if groups.isEmpty {
+            drawCrew(otherGlyphs)
+        } else {
+            for group in groups { glow(at: CGPoint(x: group.x, y: roster.height / 2), suns: suns, light: sunLights[group.id] ?? 1, zoom: zoom, in: &context, palette: palette) }
+            drawCrew(otherGlyphs.filter { $0.depth < 0.5 })
+            for group in groups {
+                guard let image = suns.images[group.id] else { continue }
+                // Its screen size whatever the scene's zoom, as every label keeps its own.
+                let side = PhoneSceneSuns.iconPoints / zoom
+                var pen = context
+                pen.opacity *= sunLights[group.id] ?? 1
+                pen.draw(image, in: CGRect(x: group.x - side / 2, y: roster.height / 2 - side / 2, width: side, height: side))
+            }
+            drawCrew(otherGlyphs.filter { $0.depth >= 0.5 })
         }
-        for glyph in near {
-            streak(glyph, in: &context, palette: palette)
-            draw(glyph, now: now, still: still, in: &context, palette: palette)
-        }
+        for mark in frame.marks where isHome(mark.computerID) { program(mark, in: &context, palette: palette) }
+        drawJoins(homeOnly: true)
+        drawCrew(homeGlyphs)
         for (point, strength) in frame.packets {
             context.fill(circle(point, 5), with: .radialGradient(PenGradient(colors: [palette.acc.color(0.6 * strength), palette.acc.color(0)]), center: point, startRadius: 0, endRadius: 5))
             context.fill(circle(point, 2), with: .color(palette.acc.color(strength)))
