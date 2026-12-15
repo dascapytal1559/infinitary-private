@@ -35801,6 +35801,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `anything to add?`;
   }
+  function cardRequiredActionAdministrator(input2) {
+    const computers = input2.computers;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل بصلاحيات المسؤول على ${computers}. النسخ يضيف sudo في البداية.`;
+      case "de":
+        return `Läuft auf ${computers} mit Administratorrechten. Kopieren setzt sudo davor.`;
+      case "es":
+        return `Se ejecuta como administrador en ${computers}. Copiar antepone sudo.`;
+      case "fr":
+        return `S’exécute en administrateur sur ${computers}. Copier ajoute sudo devant.`;
+      case "ja":
+        return `${computers} で管理者として実行します。コピーすると先頭に sudo が付きます。`;
+      case "ko":
+        return `${computers}에서 관리자로 실행돼요. 복사하면 앞에 sudo가 붙어요.`;
+      case "pt-BR":
+        return `É executado como administrador em ${computers}. Copiar coloca sudo na frente.`;
+      case "ru":
+        return `Выполняется с правами администратора на ${computers}. Копирование добавляет sudo в начало.`;
+      case "vi":
+        return `Chạy với quyền quản trị trên ${computers}. Sao chép sẽ thêm sudo ở đầu.`;
+      case "zh-Hans":
+        return `在 ${computers} 上以管理员身份运行。复制时会在前面加上 sudo。`;
+      case "zh-Hant":
+        return `在 ${computers} 上以管理員身分執行。複製時會在前面加上 sudo。`;
+      case "en-XA":
+        return `[Ŕûñš áš áðɱîñîšţŕáţöŕ öñ ${computers}. Çöþý þûţš šûðö îñ ƒŕöñţ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Runs as administrator on ‬${computers}‮. Copy puts sudo in front.‬`;
+    }
+    return `Runs as administrator on ${computers}. Copy puts sudo in front.`;
+  }
   function cardRequiredActionCrewBrowser() {
     switch (currentLanguage()) {
       case "ar":
@@ -35863,6 +35895,419 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${task}‮ closed without merging, so no tag will hold its work.‬`;
     }
     return `${task} closed without merging, so no tag will hold its work.`;
+  }
+  function cardRequiredActionPasswordChanged() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيّرت هذه الخطوة بعد رسم بطاقتها. اكتب كلمة السر مرة أخرى في أحدث بطاقة.`;
+      case "de":
+        return `Dieser Schritt hat sich geändert, seit seine Karte gezeichnet wurde. Gib das Passwort auf der neuesten Karte noch einmal ein.`;
+      case "es":
+        return `Este paso cambió desde que se dibujó su tarjeta. Vuelve a escribir la contraseña en la tarjeta más reciente.`;
+      case "fr":
+        return `Cette étape a changé depuis l’affichage de sa carte. Saisissez à nouveau le mot de passe sur la carte la plus récente.`;
+      case "ja":
+        return `カードの表示後にこのステップが変わりました。最新のカードでもう一度パスワードを入力してください。`;
+      case "ko":
+        return `카드를 그린 뒤에 이 단계가 바뀌었어요. 최신 카드에서 비밀번호를 다시 입력하세요.`;
+      case "pt-BR":
+        return `Esta etapa mudou desde que o cartão foi desenhado. Digite a senha novamente no cartão mais recente.`;
+      case "ru":
+        return `Шаг изменился после того, как была показана его карточка. Введите пароль ещё раз на новой карточке.`;
+      case "vi":
+        return `Bước này đã thay đổi sau khi thẻ được vẽ. Hãy nhập lại mật khẩu trên thẻ mới nhất.`;
+      case "zh-Hans":
+        return `卡片显示之后，此步骤已发生变化。请在最新的卡片上重新输入密码。`;
+      case "zh-Hant":
+        return `卡片顯示之後，此步驟已有變更。請在最新的卡片上重新輸入密碼。`;
+      case "en-XA":
+        return `[Ţĥîš šţéþ çĥáñĝéð šîñçé îţš çáŕð ŵáš ðŕáŵñ. Ţýþé ţĥé þáššŵöŕð áĝáîñ öñ ţĥé ñéŵéšţ çáŕð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This step changed since its card was drawn. Type the password again on the newest card.‬`;
+    }
+    return `This step changed since its card was drawn. Type the password again on the newest card.`;
+  }
+  function cardRequiredActionPasswordComputer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحاسوب`;
+      case "de":
+        return `Computer`;
+      case "es":
+        return `Ordenador`;
+      case "fr":
+        return `Ordinateur`;
+      case "ja":
+        return `コンピュータ`;
+      case "ko":
+        return `컴퓨터`;
+      case "pt-BR":
+        return `Computador`;
+      case "ru":
+        return `Компьютер`;
+      case "vi":
+        return `Máy tính`;
+      case "zh-Hans":
+        return `电脑`;
+      case "zh-Hant":
+        return `電腦`;
+      case "en-XA":
+        return `[Çöɱþûţéŕ ~~~]`;
+      case "ar-XB":
+        return `‮Computer‬`;
+    }
+    return `Computer`;
+  }
+  function cardRequiredActionPasswordElsewhere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اكتب كلمة السر في الحقل على بطاقة هذه الخطوة في نافذة على Mac.`;
+      case "de":
+        return `Gib das Passwort in das Feld auf der Karte dieses Schritts in einem Mac-Fenster ein.`;
+      case "es":
+        return `Escribe la contraseña en el campo de la tarjeta de este paso en una ventana de Mac.`;
+      case "fr":
+        return `Saisissez le mot de passe dans le champ de la carte de cette étape, dans une fenêtre Mac.`;
+      case "ja":
+        return `Mac のウィンドウで、このステップのカードの欄にパスワードを入力してください。`;
+      case "ko":
+        return `Mac 창에서 이 단계 카드의 입력란에 비밀번호를 입력하세요.`;
+      case "pt-BR":
+        return `Digite a senha no campo do cartão desta etapa em uma janela do Mac.`;
+      case "ru":
+        return `Введите пароль в поле на карточке этого шага в окне на Mac.`;
+      case "vi":
+        return `Hãy nhập mật khẩu vào ô trên thẻ của bước này trong một cửa sổ trên Mac.`;
+      case "zh-Hans":
+        return `请在 Mac 窗口中此步骤卡片的输入框里输入密码。`;
+      case "zh-Hant":
+        return `請在 Mac 視窗中此步驟卡片的欄位裡輸入密碼。`;
+      case "en-XA":
+        return `[Ţýþé ţĥé þáššŵöŕð îñ ţĥé ƒîéļð öñ ţĥîš šţéþ’š çáŕð îñ á Ṁáç ŵîñðöŵ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Type the password in the field on this step’s card in a Mac window.‬`;
+    }
+    return `Type the password in the field on this step’s card in a Mac window.`;
+  }
+  function cardRequiredActionPasswordField(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `كلمة سرك على ${computer}`;
+      case "de":
+        return `Dein Passwort auf ${computer}`;
+      case "es":
+        return `Tu contraseña en ${computer}`;
+      case "fr":
+        return `Votre mot de passe sur ${computer}`;
+      case "ja":
+        return `${computer} のパスワード`;
+      case "ko":
+        return `${computer}의 비밀번호`;
+      case "pt-BR":
+        return `Sua senha em ${computer}`;
+      case "ru":
+        return `Ваш пароль на компьютере ${computer}`;
+      case "vi":
+        return `Mật khẩu của bạn trên ${computer}`;
+      case "zh-Hans":
+        return `你在 ${computer} 上的密码`;
+      case "zh-Hant":
+        return `你在 ${computer} 上的密碼`;
+      case "en-XA":
+        return `[Ýöûŕ þáššŵöŕð öñ ${computer} ~~~~~~]`;
+      case "ar-XB":
+        return `‮Your password on ‬${computer}`;
+    }
+    return `Your password on ${computer}`;
+  }
+  function cardRequiredActionPasswordNotAdmin(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا الحساب على ${computer} لا يُسمح له باستخدام sudo، لذا لم يعمل شيء.`;
+      case "de":
+        return `Dieses Konto auf ${computer} darf sudo nicht verwenden, deshalb wurde nichts ausgeführt.`;
+      case "es":
+        return `Esta cuenta en ${computer} no puede usar sudo, así que no se ejecutó nada.`;
+      case "fr":
+        return `Ce compte sur ${computer} n’a pas le droit d’utiliser sudo, rien n’a donc été exécuté.`;
+      case "ja":
+        return `${computer} のこのアカウントは sudo を使えないため、何も実行されませんでした。`;
+      case "ko":
+        return `${computer}의 이 계정은 sudo를 쓸 수 없어서 아무것도 실행되지 않았어요.`;
+      case "pt-BR":
+        return `Esta conta em ${computer} não pode usar sudo, então nada foi executado.`;
+      case "ru":
+        return `Этой учётной записи на компьютере ${computer} нельзя использовать sudo, поэтому ничего не выполнено.`;
+      case "vi":
+        return `Tài khoản này trên ${computer} không được dùng sudo, nên không có gì được chạy.`;
+      case "zh-Hans":
+        return `${computer} 上的此账户无权使用 sudo，因此什么也没有运行。`;
+      case "zh-Hant":
+        return `${computer} 上的這個帳號無權使用 sudo，因此什麼都沒有執行。`;
+      case "en-XA":
+        return `[Ţĥîš áççöûñţ öñ ${computer} ɱáý ñöţ ûšé šûðö, šö ñöţĥîñĝ ŕáñ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This account on ‬${computer}‮ may not use sudo, so nothing ran.‬`;
+    }
+    return `This account on ${computer} may not use sudo, so nothing ran.`;
+  }
+  function cardRequiredActionPasswordNote(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يقرؤها إلا sudo على ${computer}. لا شيء يحتفظ بها.`;
+      case "de":
+        return `Nur sudo auf ${computer} liest es. Nichts bewahrt es auf.`;
+      case "es":
+        return `Solo sudo en ${computer} la lee. Nada la conserva.`;
+      case "fr":
+        return `Seul sudo sur ${computer} le lit. Rien ne le conserve.`;
+      case "ja":
+        return `${computer} の sudo だけが読み取ります。どこにも保存されません。`;
+      case "ko":
+        return `${computer}의 sudo만 읽어요. 어디에도 저장하지 않아요.`;
+      case "pt-BR":
+        return `Só o sudo em ${computer} a lê. Nada a guarda.`;
+      case "ru":
+        return `Его читает только sudo на компьютере ${computer}. Он нигде не сохраняется.`;
+      case "vi":
+        return `Chỉ sudo trên ${computer} đọc mật khẩu. Không nơi nào lưu lại.`;
+      case "zh-Hans":
+        return `只有 ${computer} 上的 sudo 会读取它。任何地方都不会保存。`;
+      case "zh-Hant":
+        return `只有 ${computer} 上的 sudo 會讀取它。任何地方都不會保存。`;
+      case "en-XA":
+        return `[Öñļý šûðö öñ ${computer} ŕéáðš îţ. Ñöţĥîñĝ ķééþš îţ. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Only sudo on ‬${computer}‮ reads it. Nothing keeps it.‬`;
+    }
+    return `Only sudo on ${computer} reads it. Nothing keeps it.`;
+  }
+  function cardRequiredActionPasswordOlder(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل على ${computer} إصدار أقدم من Infinitary لا يستطيع استقبال كلمة سر. حدّثه، أو استخدم «تشغيل في الطرفية».`;
+      case "de":
+        return `Auf ${computer} läuft ein älteres Infinitary, das kein Passwort annehmen kann. Aktualisiere es oder nutze „Im Terminal ausführen“.`;
+      case "es":
+        return `${computer} tiene una versión anterior de Infinitary que no puede recibir una contraseña. Actualízala o usa Ejecutar en Terminal.`;
+      case "fr":
+        return `${computer} utilise une version plus ancienne d’Infinitary qui ne peut pas recevoir de mot de passe. Mettez-la à jour, ou utilisez Exécuter dans Terminal.`;
+      case "ja":
+        return `${computer} の Infinitary は古く、パスワードを受け取れません。アップデートするか、「ターミナルで実行」を使ってください。`;
+      case "ko":
+        return `${computer}의 Infinitary는 이전 버전이라 비밀번호를 받을 수 없어요. 업데이트하거나 ‘터미널에서 실행’을 사용하세요.`;
+      case "pt-BR":
+        return `${computer} usa uma versão mais antiga do Infinitary que não aceita senha. Atualize-a ou use Executar no Terminal.`;
+      case "ru":
+        return `На компьютере ${computer} стоит старая версия Infinitary, которая не принимает пароль. Обновите её или нажмите «Выполнить в Терминале».`;
+      case "vi":
+        return `${computer} đang chạy Infinitary bản cũ, không nhận được mật khẩu. Hãy cập nhật, hoặc dùng Chạy trong Terminal.`;
+      case "zh-Hans":
+        return `${computer} 上的 Infinitary 版本较旧，无法接收密码。请更新它，或使用“在终端中运行”。`;
+      case "zh-Hant":
+        return `${computer} 上的 Infinitary 版本較舊，無法接收密碼。請更新它，或使用「在終端機中執行」。`;
+      case "en-XA":
+        return `[${computer} ŕûñš áñ öļðéŕ Îñƒîñîţáŕý ţĥáţ çáññöţ ţáķé á þáššŵöŕð. Ûþðáţé îţ, öŕ ûšé Ŕûñ îñ Ţéŕɱîñáļ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ runs an older Infinitary that cannot take a password. Update it, or use Run in Terminal.‬`;
+    }
+    return `${computer} runs an older Infinitary that cannot take a password. Update it, or use Run in Terminal.`;
+  }
+  function cardRequiredActionPasswordRan(input2) {
+    const computer = input2.computer;
+    const exit = input2.exit;
+    switch (currentLanguage()) {
+      case "ar":
+        return `عمل الأمر بصلاحيات المسؤول على ${computer} وانتهى بالحالة ${exit}.`;
+      case "de":
+        return `Er lief auf ${computer} mit Administratorrechten und endete mit Status ${exit}.`;
+      case "es":
+        return `Se ejecutó como administrador en ${computer} y terminó con estado ${exit}.`;
+      case "fr":
+        return `Elle s’est exécutée en administrateur sur ${computer} et s’est terminée avec le statut ${exit}.`;
+      case "ja":
+        return `${computer} で管理者として実行され、終了ステータス ${exit} で終わりました。`;
+      case "ko":
+        return `${computer}에서 관리자로 실행됐고 상태 ${exit}(으)로 끝났어요.`;
+      case "pt-BR":
+        return `Foi executado como administrador em ${computer} e terminou com status ${exit}.`;
+      case "ru":
+        return `Команда выполнилась с правами администратора на компьютере ${computer} и завершилась с кодом ${exit}.`;
+      case "vi":
+        return `Lệnh đã chạy với quyền quản trị trên ${computer} và kết thúc với mã trạng thái ${exit}.`;
+      case "zh-Hans":
+        return `已在 ${computer} 上以管理员身份运行，退出状态为 ${exit}。`;
+      case "zh-Hant":
+        return `已在 ${computer} 上以管理員身分執行，結束狀態為 ${exit}。`;
+      case "en-XA":
+        return `[Îţ ŕáñ áš áðɱîñîšţŕáţöŕ öñ ${computer} áñð éẋîţéð ŵîţĥ šţáţûš ${exit}. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It ran as administrator on ‬${computer}‮ and exited with status ‬${exit}‮.‬`;
+    }
+    return `It ran as administrator on ${computer} and exited with status ${exit}.`;
+  }
+  function cardRequiredActionPasswordRun() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تشغيل بكلمة السر`;
+      case "de":
+        return `Mit Passwort ausführen`;
+      case "es":
+        return `Ejecutar con contraseña`;
+      case "fr":
+        return `Exécuter avec le mot de passe`;
+      case "ja":
+        return `パスワードで実行`;
+      case "ko":
+        return `비밀번호로 실행`;
+      case "pt-BR":
+        return `Executar com senha`;
+      case "ru":
+        return `Выполнить с паролем`;
+      case "vi":
+        return `Chạy bằng mật khẩu`;
+      case "zh-Hans":
+        return `用密码运行`;
+      case "zh-Hant":
+        return `用密碼執行`;
+      case "en-XA":
+        return `[Ŕûñ ŵîţĥ þáššŵöŕð ~~~~~~]`;
+      case "ar-XB":
+        return `‮Run with password‬`;
+    }
+    return `Run with password`;
+  }
+  function cardRequiredActionPasswordRunning(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذه الخطوة تعمل بالفعل على ${computer}.`;
+      case "de":
+        return `Dieser Schritt läuft bereits auf ${computer}.`;
+      case "es":
+        return `Este paso ya se está ejecutando en ${computer}.`;
+      case "fr":
+        return `Cette étape est déjà en cours sur ${computer}.`;
+      case "ja":
+        return `このステップはすでに ${computer} で実行中です。`;
+      case "ko":
+        return `이 단계는 이미 ${computer}에서 실행 중이에요.`;
+      case "pt-BR":
+        return `Esta etapa já está em execução em ${computer}.`;
+      case "ru":
+        return `Этот шаг уже выполняется на компьютере ${computer}.`;
+      case "vi":
+        return `Bước này đang chạy trên ${computer}.`;
+      case "zh-Hans":
+        return `此步骤已在 ${computer} 上运行。`;
+      case "zh-Hant":
+        return `此步驟已在 ${computer} 上執行中。`;
+      case "en-XA":
+        return `[Ţĥîš šţéþ îš áļŕéáðý ŕûññîñĝ öñ ${computer}. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This step is already running on ‬${computer}‮.‬`;
+    }
+    return `This step is already running on ${computer}.`;
+  }
+  function cardRequiredActionPasswordStarted(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل بصلاحيات المسؤول على ${computer}.`;
+      case "de":
+        return `Läuft auf ${computer} mit Administratorrechten.`;
+      case "es":
+        return `Ejecutándose como administrador en ${computer}.`;
+      case "fr":
+        return `Exécution en administrateur sur ${computer}.`;
+      case "ja":
+        return `${computer} で管理者として実行しています。`;
+      case "ko":
+        return `${computer}에서 관리자로 실행 중이에요.`;
+      case "pt-BR":
+        return `Executando como administrador em ${computer}.`;
+      case "ru":
+        return `Выполняется с правами администратора на компьютере ${computer}.`;
+      case "vi":
+        return `Đang chạy với quyền quản trị trên ${computer}.`;
+      case "zh-Hans":
+        return `正在 ${computer} 上以管理员身份运行。`;
+      case "zh-Hant":
+        return `正在 ${computer} 上以管理員身分執行。`;
+      case "en-XA":
+        return `[Ŕûññîñĝ áš áðɱîñîšţŕáţöŕ öñ ${computer}. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Running as administrator on ‬${computer}‮.‬`;
+    }
+    return `Running as administrator on ${computer}.`;
+  }
+  function cardRequiredActionPasswordSudoFailed(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على sudo تشغيل الأمر على ${computer}، لذا ما زالت الخطوة تنتظر.`;
+      case "de":
+        return `sudo konnte den Befehl auf ${computer} nicht ausführen, deshalb wartet der Schritt noch.`;
+      case "es":
+        return `sudo no pudo ejecutar el comando en ${computer}, así que el paso sigue pendiente.`;
+      case "fr":
+        return `sudo n’a pas pu exécuter la commande sur ${computer}, l’étape reste donc en attente.`;
+      case "ja":
+        return `${computer} で sudo がコマンドを実行できなかったため、ステップはまだ待機中です。`;
+      case "ko":
+        return `${computer}에서 sudo가 명령을 실행하지 못해서 단계가 아직 기다리고 있어요.`;
+      case "pt-BR":
+        return `O sudo não conseguiu executar o comando em ${computer}, então a etapa continua pendente.`;
+      case "ru":
+        return `sudo не смог выполнить команду на компьютере ${computer}, поэтому шаг всё ещё ждёт.`;
+      case "vi":
+        return `sudo không chạy được lệnh trên ${computer}, nên bước này vẫn đang chờ.`;
+      case "zh-Hans":
+        return `sudo 无法在 ${computer} 上运行这条命令，因此此步骤仍在等待。`;
+      case "zh-Hant":
+        return `sudo 無法在 ${computer} 上執行這行指令，因此此步驟仍在等待。`;
+      case "en-XA":
+        return `[šûðö çöûļð ñöţ ŕûñ ţĥé çöɱɱáñð öñ ${computer}, šö ţĥé šţéþ šţîļļ ŵáîţš. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮sudo could not run the command on ‬${computer}‮, so the step still waits.‬`;
+    }
+    return `sudo could not run the command on ${computer}, so the step still waits.`;
+  }
+  function cardRequiredActionPasswordWrong(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يقبل ${computer} كلمة السر، لذا لم يعمل شيء. اكتبها مرة أخرى.`;
+      case "de":
+        return `${computer} hat das Passwort nicht angenommen, deshalb wurde nichts ausgeführt. Gib es noch einmal ein.`;
+      case "es":
+        return `${computer} no aceptó la contraseña, así que no se ejecutó nada. Vuelve a escribirla.`;
+      case "fr":
+        return `${computer} n’a pas accepté le mot de passe, rien n’a donc été exécuté. Saisissez-le à nouveau.`;
+      case "ja":
+        return `${computer} がパスワードを受け付けなかったため、何も実行されませんでした。もう一度入力してください。`;
+      case "ko":
+        return `${computer}에서 비밀번호를 받아들이지 않아 아무것도 실행되지 않았어요. 다시 입력하세요.`;
+      case "pt-BR":
+        return `${computer} não aceitou a senha, então nada foi executado. Digite-a novamente.`;
+      case "ru":
+        return `Компьютер ${computer} не принял пароль, поэтому ничего не выполнено. Введите его ещё раз.`;
+      case "vi":
+        return `${computer} không chấp nhận mật khẩu, nên không có gì được chạy. Hãy nhập lại.`;
+      case "zh-Hans":
+        return `${computer} 未接受该密码，因此什么也没有运行。请重新输入。`;
+      case "zh-Hant":
+        return `${computer} 未接受這組密碼，因此什麼都沒有執行。請重新輸入。`;
+      case "en-XA":
+        return `[${computer} ðîð ñöţ áççéþţ ţĥé þáššŵöŕð, šö ñöţĥîñĝ ŕáñ. Ţýþé îţ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ did not accept the password, so nothing ran. Type it again.‬`;
+    }
+    return `${computer} did not accept the password, so nothing ran. Type it again.`;
   }
   function cardRequiredActionTagFound(input2) {
     const tag = input2.tag;
@@ -222467,8 +222912,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardRecordWhy,
     cardRecordYouSaid,
     cardReplyHint,
+    cardRequiredActionAdministrator,
     cardRequiredActionCrewBrowser,
     cardRequiredActionNothingMerged,
+    cardRequiredActionPasswordChanged,
+    cardRequiredActionPasswordComputer,
+    cardRequiredActionPasswordElsewhere,
+    cardRequiredActionPasswordField,
+    cardRequiredActionPasswordNotAdmin,
+    cardRequiredActionPasswordNote,
+    cardRequiredActionPasswordOlder,
+    cardRequiredActionPasswordRan,
+    cardRequiredActionPasswordRun,
+    cardRequiredActionPasswordRunning,
+    cardRequiredActionPasswordStarted,
+    cardRequiredActionPasswordSudoFailed,
+    cardRequiredActionPasswordWrong,
     cardRequiredActionTagFound,
     cardRequiredActionTerminalClosed,
     cardRequiredActionTerminalCompletes,
@@ -228857,8 +229316,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardRecordWhy": [],
     "cardRecordYouSaid": [],
     "cardReplyHint": [],
+    "cardRequiredActionAdministrator": ["computers"],
     "cardRequiredActionCrewBrowser": [],
     "cardRequiredActionNothingMerged": ["task"],
+    "cardRequiredActionPasswordChanged": [],
+    "cardRequiredActionPasswordComputer": [],
+    "cardRequiredActionPasswordElsewhere": [],
+    "cardRequiredActionPasswordField": ["computer"],
+    "cardRequiredActionPasswordNotAdmin": ["computer"],
+    "cardRequiredActionPasswordNote": ["computer"],
+    "cardRequiredActionPasswordOlder": ["computer"],
+    "cardRequiredActionPasswordRan": ["computer", "exit"],
+    "cardRequiredActionPasswordRun": [],
+    "cardRequiredActionPasswordRunning": ["computer"],
+    "cardRequiredActionPasswordStarted": ["computer"],
+    "cardRequiredActionPasswordSudoFailed": ["computer"],
+    "cardRequiredActionPasswordWrong": ["computer"],
     "cardRequiredActionTagFound": ["tag"],
     "cardRequiredActionTerminalClosed": [],
     "cardRequiredActionTerminalCompletes": [],
@@ -234754,11 +235227,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     });
   }
   const computerId = string().min(1).max(128);
+  const ADMINISTRATOR_COMMAND_MAX = 8e3;
   const requiredActionTerminalSchema = object({
     command: string().min(1),
     on: array(computerId).min(1),
     folder: string().min(1).max(1024).optional(),
-    version: string().optional()
+    version: string().optional(),
+    administrator: literal(true).optional()
   }).strict().superRefine((terminal, ctx) => {
     refuseCharacters(terminal.command, true, ["command"], ctx);
     if (terminal.command.trim() === "")
@@ -234788,6 +235263,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           message: "the version is a full 40-character commit id from git rev-parse"
         });
     }
+    if (terminal.administrator && terminal.command.length > ADMINISTRATOR_COMMAND_MAX)
+      ctx.addIssue({
+        code: "custom",
+        path: ["command"],
+        message: `an administrator command is at most ${ADMINISTRATOR_COMMAND_MAX} characters; put longer work in a script the folder's version pins`
+        // i18n-exempt: a refusal served to the model stays English
+      });
     if (new Set(terminal.on).size !== terminal.on.length)
       ctx.addIssue({ code: "custom", path: ["on"], message: "a computer is named twice" });
   });
@@ -234829,6 +235311,59 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   ({
     [TERMINAL_STEP_ORDER]: {
       request: tuple([terminalStepRunSchema])
+    }
+  });
+  const PASSWORD_STEP_OP = "run-step-password";
+  object({
+    task: string().min(1),
+    generation: number().int().positive(),
+    /** A one-time pass for this generation, spent by the run it starts. */
+    pass: string().min(1).max(64),
+    /** The Mac and Linux computers the step names that can take the password, by name. */
+    computers: array(object({ id: computerId, name: string() })).min(1)
+  });
+  const STEP_PASSWORD_MAX = 1024;
+  strictObject({
+    task: string().min(1).max(128),
+    generation: number().int().positive(),
+    pass: string().min(1).max(64),
+    computer: computerId,
+    password: string().min(1).max(STEP_PASSWORD_MAX)
+  });
+  strictObject({
+    started: boolean(),
+    words: string().optional()
+  });
+  const ADMINISTRATOR_STEP_ORDER = "inf:computer:administrator-step";
+  const administratorStepRunSchema = terminalStepRunSchema.extend({
+    password: string().min(1).max(STEP_PASSWORD_MAX)
+  });
+  discriminatedUnion("status", [
+    object({
+      status: literal("ran"),
+      exit: number().int(),
+      output: string().max(TERMINAL_OUTPUT_CHARS)
+    }),
+    object({
+      status: literal("not-run"),
+      reason: _enum([
+        "wrong-password",
+        "not-admin",
+        "sudo-failed",
+        "local-yes",
+        "folder-missing",
+        "folder-version",
+        "folder-edits"
+      ]),
+      /** What the folder was at, for a folder off its version; sudo's last words for its failure. */
+      head: string().max(64).optional(),
+      said: string().max(400).optional()
+    }),
+    object({ status: literal("unknown") })
+  ]);
+  ({
+    [ADMINISTRATOR_STEP_ORDER]: {
+      request: tuple([administratorStepRunSchema])
     }
   });
   const FSEVENTSD_RESTART_OP = "restart-fseventsd";
@@ -234874,7 +235409,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secrets-bring",
     "answer-run-card",
     // Run in Terminal on a step's card (`arg` = `TerminalStepPress` as JSON; docs/required-actions.md).
-    TERMINAL_STEP_OP
+    TERMINAL_STEP_OP,
+    // Run with password on that card (`arg` = `PasswordStepPress` as JSON): the password rides
+    // its own request (`inf:cards:step-password`), never a card choice.
+    PASSWORD_STEP_OP
   ];
   const settleEffectSchema = object({
     kind: literal("settle"),
@@ -235359,7 +235897,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      */
     tag: object({ name: string(), inputs: string() }).optional(),
     /** A terminal step the captain ran: which run exited 0, and on which computer. */
-    ran: object({ runId: string(), computer: string() }).optional(),
+    ran: object({
+      runId: string(),
+      computer: string(),
+      /** Run with password on the card, rather than in their terminal. */
+      password: literal(true).optional()
+    }).optional(),
     /**
      * A Run in Terminal whose result the home still waits for. One left at a
      * start can no longer arrive, so that start offers the step again.
