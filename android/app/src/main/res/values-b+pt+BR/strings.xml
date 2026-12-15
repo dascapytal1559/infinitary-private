@@ -4214,7 +4214,8 @@
     <string name="phoneSettingsComputerSummary">%1$s · %2$s</string>
     <string name="phoneSettingsConversationStays">A conversa fica no seu computador.</string>
     <string name="phoneSettingsCrewGrouping">Agrupar a animação da tripulação por projeto</string>
-    <string name="phoneSettingsCrewGroupingScope">Na animação da tripulação, os tripulantes de cada projeto orbitam juntos, seja qual for o computador que os executa. Definido só neste %2$s. %1$s mantém o próprio ajuste.</string>
+    <string name="phoneSettingsCrewGroupingDeviceScope">Na animação da tripulação, os tripulantes de cada projeto orbitam juntos, seja qual for o computador que os executa. Definido só neste %2$s. %1$s mantém o próprio ajuste.</string>
+    <string name="phoneSettingsCrewGroupingScope">Na animação da tripulação, os tripulantes de cada projeto orbitam juntos, seja qual for o computador que os executa. Definido em %1$s, então as janelas dele também seguem.</string>
     <string name="phoneSettingsDevices">Dispositivos</string>
     <string name="phoneSettingsFoldSplit">Dividir na dobra</string>
     <string name="phoneSettingsFoldSplitScope">Aberto como um livro, este celular mostra Tarefas e Atividade de um lado da dobra e Início do outro. Desative para organizar como um iPad.</string>

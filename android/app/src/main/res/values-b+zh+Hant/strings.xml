@@ -3936,7 +3936,8 @@
     <string name="phoneSettingsComputerSummary">%1$s · %2$s</string>
     <string name="phoneSettingsConversationStays">對話會留在你的電腦上。</string>
     <string name="phoneSettingsCrewGrouping">按專案分組船員動畫</string>
-    <string name="phoneSettingsCrewGroupingScope">在船員動畫中，每個專案的船員一起環繞，無論它們在哪台電腦上執行。只套用在這台 %2$s 上。%1$s 會保留自己的設定。</string>
+    <string name="phoneSettingsCrewGroupingDeviceScope">在船員動畫中，每個專案的船員一起環繞，無論它們在哪台電腦上執行。只套用在這台 %2$s 上。%1$s 會保留自己的設定。</string>
+    <string name="phoneSettingsCrewGroupingScope">在船員動畫中，每個專案的船員一起環繞，無論它們在哪台電腦上執行。此設定保存在 %1$s 上，因此它的視窗也會跟著變。</string>
     <string name="phoneSettingsDevices">裝置</string>
     <string name="phoneSettingsFoldSplit">在摺痕處分開</string>
     <string name="phoneSettingsFoldSplitScope">像書一樣展開時，這支手機會在摺痕一側顯示「任務」和「動態」，另一側顯示「首頁」。關閉後會以 iPad 的方式排列。</string>

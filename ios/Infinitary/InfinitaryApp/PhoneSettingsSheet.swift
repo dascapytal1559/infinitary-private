@@ -532,7 +532,7 @@ struct PhoneSettingsSheet: View {
                     .accessibilityIdentifier("phone-crew-grouping")
             }
             .padding(.top, PhoneTheme.space3)
-            Text(PhoneMessages.phoneSettingsCrewGroupingScope(computer: session.mac.name, device: label))
+            Text(PhoneMessages.phoneSettingsCrewGroupingDeviceScope(computer: session.mac.name, device: label))
                 .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary).fixedSize(horizontal: false, vertical: true)
         }
     }
