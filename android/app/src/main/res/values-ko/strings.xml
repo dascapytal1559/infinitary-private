@@ -6106,6 +6106,7 @@
     <string name="settingsKnowledgeNote">기록 메모</string>
     <string name="settingsKnowledgeNoteDefault">설정에서 작성</string>
     <string name="settingsKnowledgePreview">미리보기</string>
+    <string name="settingsKnowledgeResize">목록과 상세 보기 너비 조절</string>
     <string name="settingsKnowledgeRetire">폐기</string>
     <string name="settingsKnowledgeRetireAsk">이 규칙을 폐기할까요? 크루가 더 이상 읽지 않으며 기록은 남습니다.</string>
     <string name="settingsKnowledgeRuleText">규칙(마크다운)</string>

@@ -1243,6 +1243,7 @@
   "settingsKnowledgeNote": "歷史備註",
   "settingsKnowledgeNoteDefault": "在設定中編寫",
   "settingsKnowledgePreview": "預覽",
+  "settingsKnowledgeResize": "調整列表與檢閱器寬度",
   "settingsKnowledgeRetire": "停用",
   "settingsKnowledgeRetireAsk": "停用這條規則？船員將不再讀取它，歷史紀錄會保留。",
   "settingsKnowledgeRuleText": "規則（Markdown）",

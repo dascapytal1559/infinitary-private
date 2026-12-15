@@ -294,6 +294,11 @@ It opens at what an item names: `d:<id>` a rule, `tab:<tab>` a tab, and `entry:<
 The first mate's `show-settings` takes the same section and items.
 Ask about this switches to Home and starts the message, as everywhere.
 
+While the page is 720 px or wider, the list pane and the inspector split 3 to 9 by default (25% list, 75% inspector), parted by a vertical divider (`KnowledgeSplitDivider.tsx`, `knowledgeSplit.ts`) styled after a card's resize edge (`CardEdges.tsx`).
+Dragging the divider adjusts the split within readable minimums (160 px for the list, 280 px for the inspector), and the window keeps the dragged share in `localStorage` across visits and restarts.
+From the keyboard, the divider is a Tab stop (`role="separator"`): the left and right arrows step it by 16 px, Home and End jump to the list's minimum and maximum widths, and Enter or a double click returns the 3 to 9 default and clears the saved share.
+When the list pane is 340 px or narrower, Concepts and Findings rows stack their metadata under the title instead of beside it, and the Graph view scales to the pane's width.
+
 Directions are edited here: New rule, then per rule Edit and Retire (`KnowledgeDirectionEditor.tsx`).
 The editor takes a title (80 characters, counted), who reads the rule (First mate only, Everywhere or a project), an optional task key to keep it until (`until`), the rule in Markdown with Write and Preview, and a history note; Save sends one `inf:knowledge:direction:set` change through `window.infinitary.knowledge.setDirection`, `revise` with the revision the page read as `expectedRevision`, so a rule that moved meanwhile is refused with its reason shown, and `add` with no id of its own.
 The core stamps a window's change as heard from the captain (`heardFromActor`), as it does for no one else.
@@ -421,3 +426,4 @@ Proactive correction notices, cross-project reads, binary evidence, automatic ex
   The inspector says of the current revision and each one in its history whether it was heard from the captain and where.
   Eight active directions, five for one project, survive carryover and a stable restart; forget and purge remove influence without a notes fallback.
   This is scripted transport/use evidence, not a claim about live-model obedience.
+- `src/renderer/src/settings/knowledgeSplit.test.ts` and `tests/browser/knowledge-split.test.tsx`: the Settings → Knowledge 3-9 default split, clamping within pane minimums, pointer drag and keyboard stepping in LTR and RTL, Enter and double-click reset, narrow single-column collapse, and persistence in window storage.

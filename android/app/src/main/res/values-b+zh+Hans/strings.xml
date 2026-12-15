@@ -6106,6 +6106,7 @@
     <string name="settingsKnowledgeNote">历史备注</string>
     <string name="settingsKnowledgeNoteDefault">在设置中编写</string>
     <string name="settingsKnowledgePreview">预览</string>
+    <string name="settingsKnowledgeResize">调整列表与检查器宽度</string>
     <string name="settingsKnowledgeRetire">停用</string>
     <string name="settingsKnowledgeRetireAsk">停用这条规则？船员将不再读取它，历史记录会保留。</string>
     <string name="settingsKnowledgeRuleText">规则（Markdown）</string>

@@ -6318,6 +6318,7 @@
     <string name="settingsKnowledgeNote">History note</string>
     <string name="settingsKnowledgeNoteDefault">Written in Settings</string>
     <string name="settingsKnowledgePreview">Preview</string>
+    <string name="settingsKnowledgeResize">Resize list and inspector</string>
     <string name="settingsKnowledgeRetire">Retire</string>
     <string name="settingsKnowledgeRetireAsk">Retire this rule? Crew stop reading it; its history stays.</string>
     <string name="settingsKnowledgeRuleText">Rule (markdown)</string>

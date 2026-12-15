@@ -6318,6 +6318,7 @@
     <string name="settingsKnowledgeNote">Verlaufsnotiz</string>
     <string name="settingsKnowledgeNoteDefault">In den Einstellungen geschrieben</string>
     <string name="settingsKnowledgePreview">Vorschau</string>
+    <string name="settingsKnowledgeResize">Breite von Liste und Inspektor ändern</string>
     <string name="settingsKnowledgeRetire">Zurückziehen</string>
     <string name="settingsKnowledgeRetireAsk">Diese Regel zurückziehen? Die Crew liest sie nicht mehr; ihr Verlauf bleibt.</string>
     <string name="settingsKnowledgeRuleText">Regel (Markdown)</string>

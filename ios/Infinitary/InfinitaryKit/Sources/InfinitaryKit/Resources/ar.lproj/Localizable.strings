@@ -5467,6 +5467,7 @@
 "settingsKnowledgeNote" = "ملاحظة السجل";
 "settingsKnowledgeNoteDefault" = "كُتبت في الإعدادات";
 "settingsKnowledgePreview" = "معاينة";
+"settingsKnowledgeResize" = "تغيير حجم القائمة والتفاصيل";
 "settingsKnowledgeRetire" = "إيقاف";
 "settingsKnowledgeRetireAsk" = "إيقاف هذه القاعدة؟ يتوقف الطاقم عن قراءتها ويبقى سجلها.";
 "settingsKnowledgeRuleText" = "القاعدة (ماركداون)";

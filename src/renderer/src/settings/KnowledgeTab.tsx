@@ -6,8 +6,12 @@ import type {
   StoreValue,
 } from "@infinitary/contracts";
 import * as m from "@shared/i18n/messages.generated";
-import { useEffect, useMemo, useState } from "react";
-import KnowledgeBrowser, { type DirectionNote } from "../../../panels/knowledge/browser";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import KnowledgeBrowser, {
+  type BrowserExtras,
+  type BrowserSplit,
+  type DirectionNote,
+} from "../../../panels/knowledge/browser";
 import browserCss from "../../../panels/knowledge/browser.css?raw";
 import { useShellStore } from "../app/store";
 import { Button } from "../design";
@@ -15,6 +19,13 @@ import { panelPoint } from "../plugins/panelPoint";
 import { useLitTaskId } from "../plugins/point/litTask";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
 import { DirectionEditor, DirectionRetire } from "./KnowledgeDirectionEditor";
+import { KnowledgeSplitDivider } from "./KnowledgeSplitDivider";
+import {
+  DEFAULT_KNOWLEDGE_LIST_SHARE,
+  knowledgeSplitCssValue,
+  readKnowledgeSplit,
+  writeKnowledgeSplit,
+} from "./knowledgeSplit";
 
 /**
  * Settings → Knowledge (docs/knowledge.md, "Settings → Knowledge"): the
@@ -109,42 +120,70 @@ export function KnowledgeTab() {
   useEffect(() => reads.subscribe("knowledge.collections", setCollections), []);
   const scopes = collections?.state === "ready" ? collections.collections : [];
   const canEdit = typeof window.infinitary.knowledge.setDirection === "function";
+  const [listShare, setListShare] = useState<number>(() => readKnowledgeSplit());
+  const [dragging, setDragging] = useState(false);
 
-  const extras = canEdit
-    ? {
-        chrome: (
-          <Button
-            variant="secondary"
-            size="sm"
-            data-knowledge-new-rule=""
-            onClick={() => setEditing({ mode: "new" })}
-          >
-            {m.settingsKnowledgeNewRule()}
-          </Button>
-        ),
-        directionActions: (note: DirectionNote) =>
-          note.retired ? null : (
-            <div className="fm-kb-chips" data-knowledge-rule-actions="">
-              <Button
-                variant="secondary"
-                size="sm"
-                data-knowledge-edit=""
-                onClick={() => setEditing({ mode: "edit", note })}
-              >
-                {m.settingsKnowledgeEdit()}
-              </Button>
-              <DirectionRetire note={note} />
-            </div>
+  const onSplitChange = useCallback((next: number, commit: boolean) => {
+    setListShare(next);
+    if (commit) writeKnowledgeSplit(next);
+  }, []);
+  const onSplitReset = useCallback(() => {
+    setListShare(DEFAULT_KNOWLEDGE_LIST_SHARE);
+    writeKnowledgeSplit(null);
+  }, []);
+
+  const split: BrowserSplit = {
+    listShare: knowledgeSplitCssValue(listShare),
+    dragging,
+    divider: (bodyRef) => (
+      <KnowledgeSplitDivider
+        share={listShare}
+        bodyRef={bodyRef}
+        onChange={onSplitChange}
+        onReset={onSplitReset}
+        onDragging={setDragging}
+      />
+    ),
+  };
+
+  const extras: BrowserExtras = {
+    split,
+    ...(canEdit
+      ? {
+          chrome: (
+            <Button
+              variant="secondary"
+              size="sm"
+              data-knowledge-new-rule=""
+              onClick={() => setEditing({ mode: "new" })}
+            >
+              {m.settingsKnowledgeNewRule()}
+            </Button>
           ),
-        editor: editing ? (
-          <DirectionEditor
-            note={editing.mode === "edit" ? editing.note : null}
-            scopes={scopes}
-            onDone={() => setEditing(null)}
-          />
-        ) : null,
-      }
-    : undefined;
+          directionActions: (note: DirectionNote) =>
+            note.retired ? null : (
+              <div className="fm-kb-chips" data-knowledge-rule-actions="">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  data-knowledge-edit=""
+                  onClick={() => setEditing({ mode: "edit", note })}
+                >
+                  {m.settingsKnowledgeEdit()}
+                </Button>
+                <DirectionRetire note={note} />
+              </div>
+            ),
+          editor: editing ? (
+            <DirectionEditor
+              note={editing.mode === "edit" ? editing.note : null}
+              scopes={scopes}
+              onDone={() => setEditing(null)}
+            />
+          ) : null,
+        }
+      : {}),
+  };
 
   return (
     <div
@@ -152,8 +191,6 @@ export function KnowledgeTab() {
       style={{ height: "calc(100vh - 220px)", minHeight: 420, display: "flex" }}
     >
       <style>{browserCss}</style>
-      {/* Settings has room for a wider inspector than a rail card does, and a rule is written in it. */}
-      <style>{".fm-kb-body { grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); }"}</style>
       <KnowledgeBrowser card={card} reads={reads} point={point} view={view} extras={extras} />
     </div>
   );

@@ -5684,6 +5684,7 @@ object PhoneMessages {
     fun `settingsKnowledgeNote`(): String = PhoneWords.format("settingsKnowledgeNote", listOf())
     fun `settingsKnowledgeNoteDefault`(): String = PhoneWords.format("settingsKnowledgeNoteDefault", listOf())
     fun `settingsKnowledgePreview`(): String = PhoneWords.format("settingsKnowledgePreview", listOf())
+    fun `settingsKnowledgeResize`(): String = PhoneWords.format("settingsKnowledgeResize", listOf())
     fun `settingsKnowledgeRetire`(): String = PhoneWords.format("settingsKnowledgeRetire", listOf())
     fun `settingsKnowledgeRetireAsk`(): String = PhoneWords.format("settingsKnowledgeRetireAsk", listOf())
     fun `settingsKnowledgeRuleText`(): String = PhoneWords.format("settingsKnowledgeRuleText", listOf())

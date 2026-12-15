@@ -4766,6 +4766,7 @@
   {"said":{"m":"settingsKnowledgeNote"},"words":"History note"},
   {"said":{"m":"settingsKnowledgeNoteDefault"},"words":"Written in Settings"},
   {"said":{"m":"settingsKnowledgePreview"},"words":"Preview"},
+  {"said":{"m":"settingsKnowledgeResize"},"words":"Resize list and inspector"},
   {"said":{"m":"settingsKnowledgeRetire"},"words":"Retire"},
   {"said":{"m":"settingsKnowledgeRetireAsk"},"words":"Retire this rule? Crew stop reading it; its history stays."},
   {"said":{"m":"settingsKnowledgeRuleText"},"words":"Rule (markdown)"},

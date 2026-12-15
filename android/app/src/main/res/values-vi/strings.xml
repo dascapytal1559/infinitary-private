@@ -6106,6 +6106,7 @@
     <string name="settingsKnowledgeNote">Ghi chú lịch sử</string>
     <string name="settingsKnowledgeNoteDefault">Viết trong Cài đặt</string>
     <string name="settingsKnowledgePreview">Xem trước</string>
+    <string name="settingsKnowledgeResize">Đổi kích thước danh sách và khung chi tiết</string>
     <string name="settingsKnowledgeRetire">Ngừng</string>
     <string name="settingsKnowledgeRetireAsk">Ngừng quy tắc này? Phi hành đoàn sẽ không đọc nữa; lịch sử vẫn còn.</string>
     <string name="settingsKnowledgeRuleText">Quy tắc (markdown)</string>

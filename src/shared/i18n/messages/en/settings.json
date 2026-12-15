@@ -1265,6 +1265,7 @@
   "settingsKnowledgeNote": "History note",
   "settingsKnowledgeNoteDefault": "Written in Settings",
   "settingsKnowledgePreview": "Preview",
+  "settingsKnowledgeResize": "Resize list and inspector",
   "settingsKnowledgeRetire": "Retire",
   "settingsKnowledgeRetireAsk": "Retire this rule? Crew stop reading it; its history stays.",
   "settingsKnowledgeRuleText": "Rule (markdown)",

@@ -7166,6 +7166,7 @@
     <string name="settingsKnowledgeNote">ملاحظة السجل</string>
     <string name="settingsKnowledgeNoteDefault">كُتبت في الإعدادات</string>
     <string name="settingsKnowledgePreview">معاينة</string>
+    <string name="settingsKnowledgeResize">تغيير حجم القائمة والتفاصيل</string>
     <string name="settingsKnowledgeRetire">إيقاف</string>
     <string name="settingsKnowledgeRetireAsk">إيقاف هذه القاعدة؟ يتوقف الطاقم عن قراءتها ويبقى سجلها.</string>
     <string name="settingsKnowledgeRuleText">القاعدة (ماركداون)</string>

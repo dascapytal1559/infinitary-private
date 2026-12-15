@@ -44,7 +44,7 @@ Under the title row, top to bottom:
 - **The tabs**: Directions, Graph, Concepts and Findings, text buttons in `--text-sm` `--fg-2` as a `tablist`; the selected one is `--accent-dim` with an `--accent` border and `--fg-1`. ← → move between them.
   On Directions, a Project filter at the right offers All projects, Everywhere (read by every crewmate in every project), First mate only (the captain scope, which no crewmate reads), and registered projects.
   It filters only directions and leaves the graph unchanged.
-- **The body**: the tab's pane on the left and the inspector on the right, a `--line-1` rule between them; the inspector is 300px wide and both scroll on their own.
+- **The body**: the tab's pane on the left and the inspector on the right, a `--line-1` rule between them; in Settings → Knowledge they split 3 to 9 by default (25% pane, 75% inspector) with a 12 px `role="separator"` divider whose 4 x 32 `--accent` pill grip shows on hover, drag or focus (arrow keys step 16 px, Home/End jump to bounds, Enter or double-click returns 3 to 9), and both scroll on their own.
 - **The live line** under the body: what the last selection or camera move did, `--text-sm` `--fg-3` (`role="status"`), with no height while empty.
 
 Mono `--text-xs` `--fg-3` carries every count and revision number; sentence case everywhere; no emoji.

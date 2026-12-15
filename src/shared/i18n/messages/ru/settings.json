@@ -1309,6 +1309,7 @@
   "settingsKnowledgeNote": "Заметка для истории",
   "settingsKnowledgeNoteDefault": "Записано в настройках",
   "settingsKnowledgePreview": "Просмотр",
+  "settingsKnowledgeResize": "Изменить ширину списка и инспектора",
   "settingsKnowledgeRetire": "Снять",
   "settingsKnowledgeRetireAsk": "Снять это правило? Экипаж перестанет его читать; история останется.",
   "settingsKnowledgeRuleText": "Правило (markdown)",

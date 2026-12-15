@@ -6106,6 +6106,7 @@
     <string name="settingsKnowledgeNote">履歴メモ</string>
     <string name="settingsKnowledgeNoteDefault">設定で記入</string>
     <string name="settingsKnowledgePreview">プレビュー</string>
+    <string name="settingsKnowledgeResize">一覧とインスペクターの幅を調整</string>
     <string name="settingsKnowledgeRetire">廃止</string>
     <string name="settingsKnowledgeRetireAsk">このルールを廃止しますか？クルーは読まなくなりますが、履歴は残ります。</string>
     <string name="settingsKnowledgeRuleText">ルール（Markdown）</string>

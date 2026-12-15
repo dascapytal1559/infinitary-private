@@ -5467,6 +5467,7 @@
 "settingsKnowledgeNote" = "Verlaufsnotiz";
 "settingsKnowledgeNoteDefault" = "In den Einstellungen geschrieben";
 "settingsKnowledgePreview" = "Vorschau";
+"settingsKnowledgeResize" = "Breite von Liste und Inspektor ändern";
 "settingsKnowledgeRetire" = "Zurückziehen";
 "settingsKnowledgeRetireAsk" = "Diese Regel zurückziehen? Die Crew liest sie nicht mehr; ihr Verlauf bleibt.";
 "settingsKnowledgeRuleText" = "Regel (Markdown)";

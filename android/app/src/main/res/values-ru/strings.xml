@@ -6742,6 +6742,7 @@
     <string name="settingsKnowledgeNote">Заметка для истории</string>
     <string name="settingsKnowledgeNoteDefault">Записано в настройках</string>
     <string name="settingsKnowledgePreview">Просмотр</string>
+    <string name="settingsKnowledgeResize">Изменить ширину списка и инспектора</string>
     <string name="settingsKnowledgeRetire">Снять</string>
     <string name="settingsKnowledgeRetireAsk">Снять это правило? Экипаж перестанет его читать; история останется.</string>
     <string name="settingsKnowledgeRuleText">Правило (markdown)</string>

@@ -11,8 +11,10 @@ import type {
 } from "@infinitary/contracts";
 import { focusWithRing, usePanelTaskKeys } from "@infinitary/ui";
 import {
+  type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
+  type RefObject,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -109,6 +111,15 @@ function useRead<T>(
  */
 export type DirectionNote = Extract<PanelKnowledgeDirectionRead, { state: "ready" }>["direction"];
 
+export type BrowserSplit = {
+  /** The list pane's share of the body width as a CSS percentage (e.g. "25%"). */
+  listShare: string;
+  /** True while the captain drags the divider, keeping text selection off. */
+  dragging?: boolean;
+  /** The resizable divider rendered between the pane and the inspector while both show. */
+  divider: (bodyRef: RefObject<HTMLDivElement | null>) => ReactNode;
+};
+
 export type BrowserExtras = {
   /** Beside Find: the New rule button. */
   chrome?: ReactNode;
@@ -116,6 +127,8 @@ export type BrowserExtras = {
   directionActions?: (note: DirectionNote) => ReactNode;
   /** Takes the inspector's place while a rule is written. */
   editor?: ReactNode;
+  /** Adjustable list/inspector split for Settings → Knowledge. */
+  split?: BrowserSplit;
 };
 
 /** What the browser needs of a panel's props: its card view's, or Settings' own. */
@@ -137,6 +150,7 @@ export default function KnowledgeBrowser({ card, reads, point, view, extras }: B
   const say = useCallback((text: string) => setLive(text), []);
 
   const rootRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const findRef = useRef<HTMLInputElement>(null);
   const drawingRef = useRef<HTMLDivElement>(null);
   const [narrow, setNarrow] = useState(false);
@@ -716,7 +730,17 @@ export default function KnowledgeBrowser({ card, reads, point, view, extras }: B
           </label>
         ) : null}
       </div>
-      <div className="fm-kb-body">
+      <div
+        ref={bodyRef}
+        className="fm-kb-body"
+        data-knowledge-split={extras?.split ? "" : undefined}
+        data-knowledge-resizing={extras?.split?.dragging ? "" : undefined}
+        style={
+          !narrow && extras?.split
+            ? ({ "--kb-list-share": extras.split.listShare } as CSSProperties)
+            : undefined
+        }
+      >
         {showPane ? (
           <section
             className="fm-kb-pane"
@@ -727,6 +751,7 @@ export default function KnowledgeBrowser({ card, reads, point, view, extras }: B
             {pane()}
           </section>
         ) : null}
+        {!narrow && extras?.split ? extras.split.divider(bodyRef) : null}
         {showInspector ? (
           <aside
             className="fm-kb-inspector"

@@ -6530,6 +6530,7 @@
     <string name="settingsKnowledgeNote">Nota do histórico</string>
     <string name="settingsKnowledgeNoteDefault">Escrita nas Configurações</string>
     <string name="settingsKnowledgePreview">Pré-visualizar</string>
+    <string name="settingsKnowledgeResize">Redimensionar a lista e o inspetor</string>
     <string name="settingsKnowledgeRetire">Aposentar</string>
     <string name="settingsKnowledgeRetireAsk">Aposentar esta regra? A tripulação deixa de lê-la; o histórico permanece.</string>
     <string name="settingsKnowledgeRuleText">Regra (markdown)</string>

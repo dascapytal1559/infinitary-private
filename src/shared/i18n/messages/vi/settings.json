@@ -1243,6 +1243,7 @@
   "settingsKnowledgeNote": "Ghi chú lịch sử",
   "settingsKnowledgeNoteDefault": "Viết trong Cài đặt",
   "settingsKnowledgePreview": "Xem trước",
+  "settingsKnowledgeResize": "Đổi kích thước danh sách và khung chi tiết",
   "settingsKnowledgeRetire": "Ngừng",
   "settingsKnowledgeRetireAsk": "Ngừng quy tắc này? Phi hành đoàn sẽ không đọc nữa; lịch sử vẫn còn.",
   "settingsKnowledgeRuleText": "Quy tắc (markdown)",

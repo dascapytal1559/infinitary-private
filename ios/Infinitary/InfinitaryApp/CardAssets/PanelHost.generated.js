@@ -154550,6 +154550,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Preview`;
   }
+  function settingsKnowledgeResize() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير حجم القائمة والتفاصيل`;
+      case "de":
+        return `Breite von Liste und Inspektor ändern`;
+      case "es":
+        return `Cambiar el tamaño de la lista y el inspector`;
+      case "fr":
+        return `Redimensionner la liste et l’inspecteur`;
+      case "ja":
+        return `一覧とインスペクターの幅を調整`;
+      case "ko":
+        return `목록과 상세 보기 너비 조절`;
+      case "pt-BR":
+        return `Redimensionar a lista e o inspetor`;
+      case "ru":
+        return `Изменить ширину списка и инспектора`;
+      case "vi":
+        return `Đổi kích thước danh sách và khung chi tiết`;
+      case "zh-Hans":
+        return `调整列表与检查器宽度`;
+      case "zh-Hant":
+        return `調整列表與檢閱器寬度`;
+      case "en-XA":
+        return `[Ŕéšîžé ļîšţ áñð îñšþéçţöŕ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Resize list and inspector‬`;
+    }
+    return `Resize list and inspector`;
+  }
   function settingsKnowledgeRetire() {
     switch (currentLanguage()) {
       case "ar":
@@ -225750,6 +225781,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsKnowledgeNote,
     settingsKnowledgeNoteDefault,
     settingsKnowledgePreview,
+    settingsKnowledgeResize,
     settingsKnowledgeRetire,
     settingsKnowledgeRetireAsk,
     settingsKnowledgeRuleText,
@@ -232125,6 +232157,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsKnowledgeNote": [],
     "settingsKnowledgeNoteDefault": [],
     "settingsKnowledgePreview": [],
+    "settingsKnowledgeResize": [],
     "settingsKnowledgeRetire": [],
     "settingsKnowledgeRetireAsk": [],
     "settingsKnowledgeRuleText": [],

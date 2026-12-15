@@ -5467,6 +5467,7 @@
 "settingsKnowledgeNote" = "履歴メモ";
 "settingsKnowledgeNoteDefault" = "設定で記入";
 "settingsKnowledgePreview" = "プレビュー";
+"settingsKnowledgeResize" = "一覧とインスペクターの幅を調整";
 "settingsKnowledgeRetire" = "廃止";
 "settingsKnowledgeRetireAsk" = "このルールを廃止しますか？クルーは読まなくなりますが、履歴は残ります。";
 "settingsKnowledgeRuleText" = "ルール（Markdown）";

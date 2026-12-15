@@ -5467,6 +5467,7 @@
 "settingsKnowledgeNote" = "Nota del historial";
 "settingsKnowledgeNoteDefault" = "Escrita en Ajustes";
 "settingsKnowledgePreview" = "Vista previa";
+"settingsKnowledgeResize" = "Cambiar el tamaño de la lista y el inspector";
 "settingsKnowledgeRetire" = "Retirar";
 "settingsKnowledgeRetireAsk" = "¿Retirar esta regla? La tripulación deja de leerla; su historial se conserva.";
 "settingsKnowledgeRuleText" = "Regla (markdown)";

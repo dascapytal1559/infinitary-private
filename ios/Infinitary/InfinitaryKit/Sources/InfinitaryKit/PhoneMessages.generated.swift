@@ -5684,6 +5684,7 @@ public enum PhoneMessages {
     public static func `settingsKnowledgeNote`() -> String { PhoneWords.format("settingsKnowledgeNote", []) }
     public static func `settingsKnowledgeNoteDefault`() -> String { PhoneWords.format("settingsKnowledgeNoteDefault", []) }
     public static func `settingsKnowledgePreview`() -> String { PhoneWords.format("settingsKnowledgePreview", []) }
+    public static func `settingsKnowledgeResize`() -> String { PhoneWords.format("settingsKnowledgeResize", []) }
     public static func `settingsKnowledgeRetire`() -> String { PhoneWords.format("settingsKnowledgeRetire", []) }
     public static func `settingsKnowledgeRetireAsk`() -> String { PhoneWords.format("settingsKnowledgeRetireAsk", []) }
     public static func `settingsKnowledgeRuleText`() -> String { PhoneWords.format("settingsKnowledgeRuleText", []) }
@@ -13386,6 +13387,7 @@ extension PhoneWords {
         "settingsKnowledgeNote": [],
         "settingsKnowledgeNoteDefault": [],
         "settingsKnowledgePreview": [],
+        "settingsKnowledgeResize": [],
         "settingsKnowledgeRetire": [],
         "settingsKnowledgeRetireAsk": [],
         "settingsKnowledgeRuleText": [],

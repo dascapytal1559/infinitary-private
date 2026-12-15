@@ -5467,6 +5467,7 @@
 "settingsKnowledgeNote" = "기록 메모";
 "settingsKnowledgeNoteDefault" = "설정에서 작성";
 "settingsKnowledgePreview" = "미리보기";
+"settingsKnowledgeResize" = "목록과 상세 보기 너비 조절";
 "settingsKnowledgeRetire" = "폐기";
 "settingsKnowledgeRetireAsk" = "이 규칙을 폐기할까요? 크루가 더 이상 읽지 않으며 기록은 남습니다.";
 "settingsKnowledgeRuleText" = "규칙(마크다운)";

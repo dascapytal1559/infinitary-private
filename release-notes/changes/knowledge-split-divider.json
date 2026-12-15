@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "knowledge-split-divider",
+      "kind": "improvement",
+      "area": "settings",
+      "title": "Resize the Knowledge page list and inspector",
+      "body": "Settings → Knowledge now opens with a 3 to 9 split between the list and the inspector, giving rules and findings more room to read. Drag the divider between the two panes, or adjust it from the keyboard with the arrow keys, Home and End; the window keeps your chosen width across visits and restarts, and double-clicking or pressing Enter restores the default.",
+      "picture": {
+        "dark": "knowledge-split-divider-dark.webp",
+        "light": "knowledge-split-divider-light.webp",
+        "alt": "Settings, Knowledge on the Directions tab showing the list in the left quarter, a rule open in the wider inspector on the right, and the highlighted drag grip on the vertical divider between them"
+      },
+      "noDocsSite": "The docs site describes the original app, and Settings → Knowledge is the fork's own.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -134,7 +134,8 @@ export function GraphView({
   useLayoutEffect(() => {
     const holder = holderRef.current;
     if (!holder) return;
-    const measure = () => setWidth(Math.max(260, Math.round(holder.clientWidth)));
+    const measure = () =>
+      setWidth(holder.clientWidth > 0 ? Math.max(120, Math.round(holder.clientWidth)) : 260);
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(holder);
