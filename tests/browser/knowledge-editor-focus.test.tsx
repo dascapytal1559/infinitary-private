@@ -115,7 +115,7 @@ test("the rule editor and Retire's question keep the keyboard's focus on a contr
         await pressOn(button, "{Enter}");
       }
       await expect.poll(() => one("[data-knowledge-editor]")).toBeNull();
-      await expect.poll(focusName, `${close} from ${opener}`).toBe(opener);
+      await expect.poll(focusName, { message: `${close} from ${opener}` }).toBe(opener);
     }
   }
 
