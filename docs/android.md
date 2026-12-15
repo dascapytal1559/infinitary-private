@@ -169,11 +169,12 @@ Each line of the thread names who wrote it in their color and the time it came, 
 A card its author ended carries the computer's own line saying so among its thread's lines by when it ended (`PhoneCard.messages`), so a line written after it reads under it.
 A live ask to keep a secret has a back from the start: its face holds no plain field beside the masked ones, and Chat leads its choices and turns it to its back with the caret in the back's field, as Chat opens the Mac's thread.
 A caret in the reply field of the side turning away goes on to the other side's field, and so does a hardware keyboard's focus anywhere on that side; a touch turn with nothing focused leaves the keyboard down.
-When the room between the back's head and foot is shorter than a floor of a few lines, as on a small phone under its last turn or with the keyboard up, the head goes above the card's top edge as on the iPhone, the thread takes its place, and the back scrolls as a whole to bring the head down.
+When the room between the back's head and foot is shorter than a floor of a few lines, as on a small phone under its last turn, the head goes above the card's top edge as on the iPhone, the thread takes its place, and the back scrolls as a whole to bring the head down.
+While the back's own reply holds the keyboard, the head instead stays at the back's top, as the face's bar does, and the thread and foot scroll under it, so a tap on it can put the keyboard down; like the bar, it scrolls with them once the back shows less than twice its height.
 A reply sent from either side turns the card to its back with the keyboard down.
 The back's thread keeps the reader's place by the rule of `docs/card-threads.md`, "Keeping your place" (`ThreadPlace`): it opens at its foot and follows there, new lines taller than the view open at their first line, the reader's own reply goes to the foot, and once the reader scrolls up nothing else moves it, while the jump down over its foot counts the lines that came below.
 Lines that come while the reader's own scroll is under way, a finger still dragging the thread up from its foot included, are counted too and the view stays under the finger; the scroll ends once the finger is up and the view has come to rest, in either order.
-While the reply on a card's face or a text box in its body holds the on-screen keyboard, the pager and the message box step aside, the box keeping its draft and photos, and the card grows down to the keyboard; they come back as the keyboard closes.
+While the reply on a card's face or its back, or a text box in its body, holds the on-screen keyboard, the pager and the message box step aside, the box keeping its draft and photos, and the card grows down to the keyboard; they come back as the keyboard closes.
 The card's scroller keeps the field wholly in view with 16 dp under it wherever its shown height holds both (`PhoneTyping.rest`), and a person's own scroll while typing stays where they put it; the reply sits above the card's choices, so it always has room to rest by that margin.
 A reply holding the keyboard grows no taller than the card shows, scrolling its own lines past that.
 While a field types in a card that runs past its scroller, the card runs 16 dp further at its end, so a field at the foot can rest with that margin too.
@@ -181,7 +182,7 @@ The body's focused text box comes from a script WebView starts in every frame of
 On a phone on its side the keyboard leaves Home about two lines, so while it is up there the status bar, the bar, the reach line and the focus row step aside too, as an iPhone on its side shows no status bar, the pager steps aside, the card drops the 8 dp above and under it, and the message box drops its update controls and grows to two lines at most; a swipe from the screen's edge shows the status bar for a moment.
 Turning the phone makes the window again, and a reply that held the keyboard as it turned takes it back in the new window.
 While a card's reply or the message box holds the software keyboard, a keyboard-down button sits inside the field just before send, on send's center line, as the iPhone's does (`PhoneHideKeyboard.swift`, INF-3106).
-That button, a flick or pull down anywhere on the card, a tap on the card's head and Back each put the keyboard down and keep the typed words; only a finger's drag counts, never the card following the caret, and a press held for text selection or a sideways swipe to the next card is no pull (`KeyboardDown.kt`).
+That button, a flick or pull down anywhere on the card's face or back, a tap on the head of either side and Back each put the keyboard down and keep the typed words; only a finger's drag counts, never the card following the caret, and a press held for text selection or a sideways swipe to the next card is no pull (`KeyboardDown.kt`).
 The focus then returns to the workspace, so its keys keep working.
 A card that takes replies, from a computer that takes notes (`card-annotations`), takes notes on its body as the iPhone does (`CardNotes.kt`): Point at sits inside the face's field before Add photos and steps aside while the field types, and the back's field, whose body has turned away, has none, and words selected in the body offer Annotate right after Copy in their menu.
 The field's hint keeps one line, so the empty field keeps one height however much room its controls leave.
@@ -200,6 +201,7 @@ Each press shows the first new card in the stack's order that it has not shown o
 The walk starts over, as the row's place does, when Home's row is built again, such as after another tab showed on a compact window.
 When the shown card leaves the row, an unread card comes up first, else the card after it, else the one before it, by the Mac's rule (`PhoneCardDeparture`).
 A closed card the computer opens again (`inf:cards:show-past`, heard as `past_card_shown`), or one a task record opens ("Tasks, Activity and the record"), is read with `inf:cards:past` into `PhoneSession.pastCards` and then shown, standing alone on Home, read-only, as the iPhone's past card does (`PastCard.kt`): the Past mark, how it ended and when, the answers and the words its closing choice sent, its thread as it closed, and its choices with no press, the one chosen drawn with an accent edge.
+Above its choices it shows what went with its closing choice from the card's field (`PastCarried`): "Sent with your choice:" with the words, each note naming its part with its comment, the pictures small and the files; the computer sends that `carried` only to a phone whose hello lists `choice-attachments`, as this one's does.
 It has no reply field and is not marked seen; its minus is Hide, which gives the row back on the card it covered, and it also goes once another card is shown or the stack holds it again.
 A window made again, as for a new appearance or language, keeps it, or keeps it hidden.
 A message sent while it stands names it as `pastCardId`.
@@ -277,6 +279,8 @@ A message names the computer's card shown on Home as `visibleCardId`, a hint and
 While a task's record shows beside Home on a wide window, the message names that task as `taskId` instead, the task a related key opened in the record included, and no card goes.
 On a computer that lets the phone only read, the box sends plain words to a home that hears messages while reading, and stays closed otherwise.
 Pressing the rounds opens the Conversation sheet: Everything reads the computer's pages of 30 rounds oldest first, with day and time marks, and Cards lists the cards waiting on the captain and those they answered.
+A card's tile opens it on Home as the iPhone's does (`docs/ios.md`, "Talk and tasks"; `ConversationKept.openOnHome`): one on the stage comes forward and one put aside comes back first, while one no longer live, answered or ended, is read again with `inf:cards:past` and stands alone as a past card; one the computer no longer keeps opens nothing.
+The sheet steps away while the card shows, and once Home showed it and shows it no more, as when it is hidden, put aside, answered or swiped past, the Conversation comes back on the view it was left on; leaving Home for another tab lets it go, and a press on the rounds opens it afresh on Everything.
 While it is open it reads its newest page again each time the session reads a newest page for the message area unlike the one it held (`PhoneSession.conversationRevision`, the iPhone's `conversationRevision`), so a card answered meanwhile shows there.
 A computer from before the Conversation answers no read, so the last turn stands in and the sheet says so.
 The pictures and files the captain sent show under their words in the Conversation, a card's thread and a steer (`SentRows`, `docs/composer.md`, "Pictures you sent" and "Files you sent"): each picture is read small with `inf:pictures:sent` once its row draws, and again each time contact comes back In reach (`PhoneSession.reachCount`) for a picture whose read failed; a read a reconnect cuts off is asked again on the next reach, as a card's own files are, even when the reach line never left In reach; a press opens the picture viewer titled Pictures you sent, which reads each picture in full only while it is open and pages the pictures read when it opened, so one read later joins the next time it opens; a copy that is gone draws a dashed tile that says so once the viewer closes, and a paste is a row named Pasted text with its size, never its words.
@@ -360,6 +364,17 @@ The config's API key is restricted to the app's package with the committed debug
 Settings' Notifications says whether alerts are on for the computer shown, offers Turn on or Android's own notification settings for the app, and names a computer whose hello lacks `phone-push-fcm` for an update.
 The `push` part (`PushJourney`) joins the test home, turns alerts on, reads the kept record back through a fresh `CardAlertStore`, hands the app the stand-in relay's FCM messages as FCM's service would, sees no alert while Home shows that computer, sees a withdrawal cancel only the seen card's alert, opens the other alert's card and relaunches with no second ask; every other journey leaves alerts out (`CardAlerts.isolated`), as the iPhone's isolated checks do, and the benchmarks' join answers Not now; `PhonePushesTest` checks opening, withdrawing, the registration, letters and the resync against the computer's own sealed fixtures.
 
+#### The Phase 2 gate
+
+The gate is the `push-doze` part (`PushDozeJourney`), which proves what the stand-in relay cannot: an alert reaches a phone held idle, through Infinitary's live relay and Firebase.
+The journey joins a test home whose phone sender keeps the relay's own address (the runner sets `INFINITARY_LIVE_PUSH_RELAY`, which leaves out the stand-in relay's address), turns alerts on with no stand-in (`CardAlerts.isolated` off), and waits for the home to keep the phone's registration.
+With the app in the background it runs `dumpsys battery unplug` and `dumpsys deviceidle force-idle`, has the computer send a card, and expects an alert holding the card's title within 30 seconds; then it marks the card seen, steps Doze's maintenance windows while it waits, and expects the withdrawal to remove the alert within 70 seconds.
+When the app's own socket to the test home is refused while idle, the shell user posts the card with `scripts/android-doze-post.sh`, which the runner pushes to the emulator.
+A debuggable build writes each message FCM hands `CardAlertService` to `fcm-raw.jsonl` in the no-backup folder (`RawFcm`; a release build writes nothing), and the journey fails unless every message holds only `sealed` or `grant` beside `v` set to `1`, and none holds the card's words.
+Its `@After` runs `dumpsys deviceidle unforce` and `dumpsys battery reset`.
+The part is marked `live` in `scripts/android-test-plan.ts`: no request that names no part, and no affected request, deals it, so it runs only when a request names it (`parts: push-doze` on the Android check, a manual request that never runs on a pull request), because it sends through the live relay and Firebase on a Google APIs image.
+The gate passes once three such runs pass with no retries and every Phase 2 row of the ledger names a passing journey.
+
 ### Secrets approvals
 
 The phone approves secret uses as the iPhone does (`docs/secrets.md`, "Remote decisions"; `docs/ios.md`, "Settings").
@@ -379,6 +394,16 @@ The `cards-secret` part (`CardsSecretJourney`) keeps a secret from a stale and t
 Out of reach, Your computer offers Take over with each computer that keeps a copy of the record, as the welcome lists them, read live over that computer's own `/phone` link pinned to its key (`inf:standby:offer`), as on the iPhone (`docs/devices.md`, "Taking over from a phone"; `TakeOverSection.kt`, `PhoneTakeOver.kt`).
 Take over asks once in place, then the fingerprint, face or screen lock, and sends `inf:standby:take-over`; the phone then finds the home on that computer with no new code.
 The `take-over` part (`TakeOverJourney`) starts a standby with `tests/helpers/phoneTakeOver.ts`, stops the home, takes over and checks the phone is live at the new home while the old one and a second new one are refused; the journey runner forwards each port the standby lists in `standby-state` while the class runs.
+
+### Reaching a computer at another address
+
+The phone checks the computer a move goes to, as every other device does (`docs/ios.md`, "Moving the first mate"): its hello lists `home-move-reach-phone`, so the old home asks it `inf:devices:reach` by `inf:view:ask` and the phone answers by `inf:view:answer` (`PhoneMoveReach`).
+Each address is dialed at once, as one TLS 1.3 handshake pinned to the pin the ask carries, for 5 seconds (`PinnedTransport.dial`), and through the phone's Tailscale device too for a tailnet address while it is on.
+Another key reads as `other-key`, a refused or dropped connection as `refused` and no answer as `no-answer`.
+Out of reach, the computer's row on Your computer offers Reach <name> at another address under the out-of-reach line (`ReachAnother.kt`): the link opens a field, Cancel and Try it, where a host alone takes port 47623.
+Try it dials that address once and keeps it first in the saved addresses only where the computer answered with its own key, then dials again at once; another key, no answer or text that names no address keeps nothing, and the line above the field says which.
+Once in reach there, the phone gives the computer the address by `inf:devices:added-address:add` when its welcome lists `home-added-addresses`.
+The `move-reach` part (`MoveReachJourney`) has the test home's computers a move could go to listen; the journey runner forwards each port `reach-listens` names and tells the home with `reach-forwarded-<port>`, since the first ask dials them at once.
 
 ### Keyboard
 
@@ -451,6 +476,7 @@ The strip, the message box and the notices blur the screen under them with Haze;
 A view cannot blur a `SurfaceView`'s pixels, so over the crew scene the scene's own pen blurs and tints the region under each floating surface, which then draws only its border.
 Home and Panels also draw the solid panel while they keep a card body or a panel's page taller than the GPU's largest texture (`PhoneGpu`): the frost draws the screen under it in an offscreen layer, where Android cannot fit such a WebView and ends the app.
 Both looks are pictured in the checks.
+A sheet that opens half way goes whole once the software keyboard comes up for a field in it (`PhoneSheet`), since the keyboard would otherwise cover its lower half; it stays whole when the keyboard leaves.
 The app keeps Infinitary's own tokens, fonts and color themes and does not use Dynamic Color; the design skill's `components/devices/PhoneView.prompt.md` gains an Android section before the first screen is built.
 
 ## Quality without a phone of our own
@@ -592,7 +618,7 @@ A journey back without some of its iPhone part's cards names them here with the 
 | `panels` | `testPanelsTab` | `PanelsTabJourney` |
 | `fold` | `testLayoutFollowsTheFold` | Phase 3 |
 | `take-over` | `testTakeOverFromThePhone` | `TakeOverJourney` |
-| `move-reach` | `testMoveReachFromThePhone` | Phase 2 |
+| `move-reach` | `testMoveReachFromThePhone` | `MoveReachJourney` |
 | `push` | `testCardPushes` | `PushJourney` |
 | `homes` | `testSeveralComputers` | `HomesJourney` |
 | `weak-link` | `PhoneWeakLinkTests` (kit tests) | Phase 1, as JVM kit tests |
@@ -602,9 +628,5 @@ A journey back without some of its iPhone part's cards names them here with the 
 | `cards-carried` | `testCardChoiceCarries` | `CardsCarriedJourney` |
 | `talk-compose` | `testComposeAndSend` | `TalkComposeJourney` |
 | `rest` | `testCharacterAndPastChoices` | Phase 1 |
-
-`KeyboardWaysOutJourney` is back without two of its iPhone part's steps: a pull down from the thread's head and a tap on that head, which close the keyboard, owned by INF-13588.
-`CardsCarriedJourney` is back without its iPhone part's past card naming the note and showing the photo that went with the choice, owned by INF-13589.
-`TalkComposeJourney` is back without two of its iPhone part's steps: a Conversation tile opening an answered card, owned by INF-13581, and the words of a line typed under a card on the strip, owned by INF-13580.
 
 The approved exceptions have no part in `PHONE_PARTS` beyond `sample` and `cards-swipe`: the widget and app shortcuts are checked by their own tests in Phase 3, as `PhoneGlanceTests` and `PhoneShortcutTests` check them on the iPhone.

@@ -217,6 +217,7 @@ export type CrewDelegate = {
     shortTitle?: string;
     /** The structured intent (spawn v2); the host renders the brief. */
     intent: SpawnIntent;
+    direction?: string;
     repoId?: string;
     /**
      * The facts the Firstmate alone can see (contract v3.3): the task whose
@@ -548,7 +549,7 @@ export const RESULT_SCHEMA_PARAM = Type.Unsafe<Record<string, unknown>>({ type: 
  */
 export const BRANCH_PARAM = Type.String({
   description:
-    "The final branch name. Use the destination base's naming instructions and applicable standing directions; runbook words fill gaps. Use the plan or a crewmate's read of that base if needed. Omit for a title slug and task code.",
+    "The final branch name. Use the destination base's naming instructions and applicable standing directions; runbook words fill gaps. Omit for a title slug and task code.",
 });
 
 /**
@@ -672,6 +673,12 @@ export function createCrewTools(delegate: CrewDelegate) {
     parameters: Type.Object({
       title: Type.String({ description: "As create_task's title." }),
       short_title: Type.Optional(Type.String({ description: "As create_task's short_title." })),
+      direction: Type.Optional(
+        Type.String({
+          description:
+            "The standing direction behind autonomy_ask, if any. While the merge decision use is on, omit both: the app reads directions at the merge offer.",
+        }),
+      ),
       goal: Type.String({
         description:
           "One plain sentence: only the asked-for change. Preserve via constraints: “leave ... as it is”, not how it works now.",
@@ -831,6 +838,7 @@ export function createCrewTools(delegate: CrewDelegate) {
         title: params.title,
         ...(params.short_title !== undefined ? { shortTitle: params.short_title } : {}),
         intent,
+        ...(params.direction?.trim() ? { direction: params.direction.trim() } : {}),
         ...(params.repo_id ? { repoId: params.repo_id } : {}),
         ...(shape ? { shape } : {}),
         ...(startAfter ? { startAfter } : {}),
@@ -1002,7 +1010,7 @@ export function createCrewTools(delegate: CrewDelegate) {
       "a report, its pull request closed or merged, and its work merged or named elsewhere. " +
       "captain_words passes them all. Use crew_status to pick the task id; never guess among several matches.",
     parameters: Type.Object({
-      task_id: Type.String({ description: "Task id from crew_status or spawn" }),
+      task_id: Type.String({ description: "Task id" }),
       mode: stringEnum(["merge-pr", "land", "discard", "done"]),
       why: Type.Optional(stringEnum([...DONE_WHYS])),
       carried_by: Type.Optional(

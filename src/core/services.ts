@@ -767,6 +767,7 @@ export async function createServices(
   const { personal, panelMounts } = homePersonal;
   startTimings.mark("personal-workspace");
   const { decisions, moveDecisionKeys, programQuestions, classifier } = startHomeQuestions({
+    mergeUseOff: () => ledger.endMergeDecisions(ticker.now()),
     paths,
     standIns,
     settings,
@@ -899,9 +900,8 @@ export async function createServices(
     catalog: () => quota.latestModels()?.models ?? [],
     recordUsage,
   });
-  const actionGate = actionGateAtHome(tasks, crewApproval, crewRecords, decisions);
   const supervisor: CrewSupervisor = startHomeCrew({
-    actionGate,
+    actionGate: actionGateAtHome(tasks, crewApproval, crewRecords, decisions),
     webSearch,
     images,
     captainPlaces,
@@ -925,7 +925,7 @@ export async function createServices(
     classifier,
     workspace,
     repos,
-    timeline,
+    crewRecords,
     taskTime,
     cardStore,
     knowledge,

@@ -70,6 +70,8 @@ export type TaskToolsDelegate = {
     task: string;
     correctRequiredAction?: boolean;
     policies?: TaskPolicyEdits;
+    /** Where the person gave an explicit autonomy instruction for this task. */
+    from?: string;
     /** The standing direction's id behind the model, runs_on and policy edits. */
     direction?: string;
     title?: string;
@@ -287,7 +289,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       doer: Type.Optional(
         stringEnum(["firstmate"], {
           description:
-            "firstmate assigns it to you, for work only you can do with your own tools, such as a change in the app: its start (start_now, the captain's Start, or blocked_by closing for when-ready) hands it to you and no crewmate starts on it; close it with settle_task done, why finished, with evidence, or update_task drop with a reason. Omit for crew work.",
+            "firstmate assigns it to you, for work only you can do with your own tools, such as a change in the app: its start (start_now, the captain's Start, or blocked_by closing for when-ready) hands it to you and no crewmate starts on it. Omit for crew work.",
         }),
       ),
       // Their rule is said once, in the served sequences guide (INF-799).
@@ -518,7 +520,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         Type.String({
           maxLength: 2000,
           description:
-            "With unstick move, on any started task whose report you read as its provider refusing the account (a suspension, a disabled service): the provider's words, quoted. Holds that account, so no new crew work starts there and crew work already on it waits, until the captain resumes it on the card that quotes them, except the account you run on; never pauses a sign-in.",
+            "With unstick move, on any started task whose report you read as its provider refusing the account (a suspension, a disabled service): the provider's words, quoted. What it holds: the delivery guide.",
         }),
       ),
       reasoning: Type.Optional(
@@ -560,7 +562,8 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       ),
       direction: Type.Optional(
         Type.String({
-          description: "Record the standing direction id (d:...) behind this edit.",
+          description:
+            "Record the standing direction id (d:...) behind this edit. When the merge decision use is on, do not set autonomy from directions; the app applies them at the merge offer.",
         }),
       ),
       // What start_again and start_now do is said once, in the description above.
@@ -569,7 +572,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       from: Type.Optional(
         Type.String({
           description:
-            "With start_now on a task its crew stopped: where the captain's words to start it are (as override's from); omit for this turn's, or pass reason naming how what the stop waited for cleared instead.",
+            "With autonomy or start_now on a task its crew stopped: where the captain's words for this edit or start are (as override's from); omit for this turn's, or pass reason naming how what the stop waited for cleared instead.",
         }),
       ),
       // The description says how to drop a task (drop true with reason), and the
@@ -881,6 +884,9 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       const edits = {
         task: params.task,
         ...(params.correct_required_action ? { correctRequiredAction: true } : {}),
+        ...(params.autonomy !== undefined && params.from?.trim()
+          ? { from: params.from.trim() }
+          : {}),
         ...(Object.keys(policies).length ? { policies } : {}),
         ...(params.direction?.trim() ? { direction: params.direction.trim() } : {}),
         ...(params.basis !== undefined ? { basis: params.basis } : {}),
