@@ -10,10 +10,9 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
-import { UPDATE_PROBLEMS, UPDATE_WORDS } from "@shared/updateWords";
+import { UPDATE_PROBLEMS } from "@shared/updateWords";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { updateStep } from "../../renderer/src/app/updateStep";
 import { openDatabase } from "../storage/db";
 import { recordPersistedFormat } from "../storage/savedDataCompatibility";
 import { SOURCE_RUN_COPY_DIR } from "../storage/sourceRunCopy";
@@ -375,25 +374,23 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
 
   // A defect found in the real app: with main unreadable, the Version row
   // offered Open the releases page, which a build of the fork has none of, so
-  // the press did nothing. Try again is the one step that works.
-  it("offers only Try again when main cannot be read", async () => {
+  // the press did nothing. The row offers a copy that names the branch it
+  // follows Try again alone (updateStep.test.ts, "gives a source copy only
+  // controls that do something"), so a failed read still names main.
+  it("still names main when main cannot be read, so Try again is the way on", async () => {
     const f = await fork();
-    const presses = { checking: false, busy: false, problem: null, later: null, now: Date.now() };
     const read = f.start();
     expect((await read.getStatus()).notice).toBe(m.updateSourceUpToDate({ branch: "main" }));
 
     await git(f.repo, ["update-ref", "-d", "refs/heads/main"]);
 
-    const afterRead = updateStep(await read.checkNow(), presses);
-    const neverRead = updateStep(await f.start().getStatus(), presses);
-    for (const failed of [afterRead, neverRead]) {
-      expect(failed).toMatchObject({
-        state: "check-failed",
-        line: UPDATE_PROBLEMS.checkFailed,
-        primary: { action: "check", label: UPDATE_WORDS.retry },
-      });
-      expect(failed?.secondary).toBeUndefined();
-    }
+    const failed = {
+      phase: "error",
+      problem: UPDATE_PROBLEMS.checkFailed,
+      source: { branch: "main" },
+    };
+    expect(await read.checkNow()).toMatchObject(failed);
+    expect(await f.start().getStatus()).toMatchObject(failed);
   });
 
   it("is read only by the copy installed where it was built to go", async () => {
