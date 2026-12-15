@@ -149,6 +149,9 @@ export class ComputerOrbits extends CrewOrbit {
   private plan: GroupPlan | null = null;
   /** The crew box's width over its height: the shape the project groups' ellipse takes (`setBox`). */
   private boxAspect = DEFAULT_BOX_ASPECT;
+  /** The ellipse the groups' seats were last aimed at, drawn as a line (`ellipseSeats`). */
+  private slots = new Map<string, number>();
+  private pathTarget: { a: number; b: number } | null = null;
   private rosterKey = "";
   constructor(now: number, random: () => number = Math.random) {
     super(now, undefined, random, "adaptive");
@@ -487,9 +490,25 @@ export class ComputerOrbits extends CrewOrbit {
     homeEdge: number,
     targets: Map<string, Target>,
   ): void {
-    if (groups.length === 0) return;
+    if (groups.length === 0) {
+      this.pathTarget = null;
+      return;
+    }
+    // A group keeps its slot while it stays on the page, so another joining
+    // or leaving moves no one but by the ellipse's own growth; a newcomer
+    // takes the first free slot.
+    for (const id of [...this.slots.keys()])
+      if (!groups.some((g) => g.id === id)) this.slots.delete(id);
+    for (const group of groups) {
+      if (this.slots.has(group.id)) continue;
+      const taken = new Set(this.slots.values());
+      let slot = 0;
+      while (taken.has(slot) && slot < ELLIPSE_SLOTS.length - 1) slot++;
+      this.slots.set(group.id, slot);
+    }
     const at = (k: number, i: number) => {
-      const angle = ((ELLIPSE_SLOTS[i % ELLIPSE_SLOTS.length] ?? 0) * Math.PI) / 180;
+      const slot = this.slots.get(groups[i]?.id ?? "") ?? i;
+      const angle = ((ELLIPSE_SLOTS[slot % ELLIPSE_SLOTS.length] ?? 0) * Math.PI) / 180;
       return { x: k * this.boxAspect * Math.cos(angle), y: k * Math.sin(angle) };
     };
     const fits = (k: number) =>
@@ -512,6 +531,7 @@ export class ComputerOrbits extends CrewOrbit {
       if (fits(mid)) hi = mid;
       else lo = mid;
     }
+    this.pathTarget = { a: hi * this.boxAspect, b: hi };
     groups.forEach((group, i) => {
       const p = at(hi, i);
       targets.set(group.id, { x: p.x, y: p.y, radius: group.radius, side: p.x < 0 ? -1 : 1 });
@@ -980,6 +1000,7 @@ export class ComputerOrbits extends CrewOrbit {
       clustered: true,
       scene: this.sceneNeed(clusters),
       suns: this.suns(),
+      ...(this.pathTarget ? { projectPath: this.pathTarget } : {}),
       crew: frames.flatMap((f) => f.crew).sort(byLayer),
       orbits: frames.flatMap((f) => f.orbits),
       packets: frames.flatMap((f) => f.packets),

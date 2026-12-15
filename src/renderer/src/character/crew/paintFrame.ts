@@ -12,7 +12,7 @@ import {
   drawStarJoin,
 } from "./crewmate";
 import type { OrbitFrame } from "./orbit";
-import { paintSunGlows } from "./projectSuns";
+import { paintProjectPath, paintSunGlows } from "./projectSuns";
 
 export type Layer = { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D };
 /** A crew canvas's size, CSS px, centered on the Firstmate. */
@@ -97,6 +97,7 @@ export function paintFrame(
   if (meteors) drawMeteorSky(far.ctx, meteors, cx, cy, lightOf(meteors.heat), false);
   // The large fleet's star dust lies along the galaxy's arms, behind every crewmate.
   if (frame.galaxy) drawGalaxyDust(far.ctx, frame.galaxy.dust, cx, cy, colors);
+  paintProjectPath(far.ctx, frame.projectPath, cx, cy, scale, colors);
   paintSunGlows(far.ctx, frame.suns ?? [], cx, cy, scale, colors);
   const byId = new Map(frame.crew.map((cm) => [cm.id, cm]));
 

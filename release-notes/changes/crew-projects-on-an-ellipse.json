@@ -5,7 +5,7 @@
       "kind": "improvement",
       "area": "crewmates",
       "title": "Projects in the crew animation sit on an ellipse that fits the window",
-      "body": "When the crew animation is grouped by project, the project groups now sit on a long ellipse around the first mate instead of two stacked columns. The ellipse takes the shape of the space it has: wide in a wide window, tall in a tall one. Grouped by computer, the layout is unchanged.",
+      "body": "When the crew animation is grouped by project, the project groups now sit on a long ellipse around the first mate instead of two stacked columns, and a faint dashed line shows the path they sit on. The ellipse takes the shape of the space it has: wide in a wide window, tall in a tall one. Grouped by computer, the layout is unchanged.",
       "noDocsSite": "No docs site page describes where the project groups sit in the crew animation.",
       "provenance": {
         "origin": "change"
