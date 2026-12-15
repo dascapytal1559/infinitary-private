@@ -305,7 +305,8 @@ A revise names the Keep until task only when the field changed, and `null` when 
 A refused Save or Retire shows the window's own words in the person's language, never the core's refusal, which is English written for the first mate: the editor reads again the task Keep until names (`tasks.keys`) and says when there is none or it is closed, then the rule (`knowledge.direction`) and says when it changed or was retired meanwhile, and otherwise asks to try again or have the first mate make the change.
 The core stamps a window's change as heard from the captain (`heardFromActor`), as it does for no one else.
 New rule opens an empty editor even while a rule's editor is open, so its Save adds only what was written there.
-Retire asks first, inline, and sends `retire` at that revision; Escape closes the editor unsaved.
+Retire asks first, inline, with focus on Keep so a second Enter never retires, and sends `retire` at that revision; Escape closes the editor unsaved.
+Once the editor closes, by Save, Cancel or Escape, focus goes back to the Edit or New rule that opened it; Keep puts it back on Retire, and a retired rule's inspector takes it on its shown section, as Enter on a row does.
 Concepts and findings are read here and retired only by the first mate or a crewmate; Purge stays in Settings → General.
 
 ### The reads

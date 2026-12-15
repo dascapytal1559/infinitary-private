@@ -258,10 +258,31 @@ export function DirectionEditor({
   );
 }
 
-/** Retire, then an inline question: Retire sends it, Keep leaves the rule as it is. */
-export function DirectionRetire({ note }: { note: DirectionNote }) {
+/**
+ * Retire, then an inline question: Retire sends it, Keep leaves the rule as it
+ * is. Each step takes away the button that was pressed, and Settings has no
+ * lost-focus landing, so focus is placed every time: the question opens on
+ * Keep, so a second Enter never retires; Keep goes back to Retire; a refusal
+ * leaves the question as it is; and once the rule is retired, `onRetired`
+ * lands it, since the page then draws neither Edit nor Retire.
+ */
+export function DirectionRetire({
+  note,
+  onRetired,
+}: {
+  note: DirectionNote;
+  onRetired?: () => void;
+}) {
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const ask = useRef<HTMLSpanElement>(null);
+  const retireButton = useRef<HTMLButtonElement>(null);
+  const kept = useRef(false);
+  useEffect(() => {
+    if (asking || !kept.current) return;
+    kept.current = false;
+    retireButton.current?.focus();
+  }, [asking]);
   const retire = async () => {
     setError(null);
     const change: KnowledgeDirectionChange = {
@@ -272,6 +293,11 @@ export function DirectionRetire({ note }: { note: DirectionNote }) {
     };
     try {
       await window.infinitary.knowledge.setDirection(change);
+      // The question may already be gone, when the page read the rule
+      // retired first; a control the person moved to meanwhile keeps focus.
+      const active = document.activeElement;
+      const held = !active || active === document.body || ask.current?.contains(active) === true;
+      if (held) onRetired?.();
       setAsking(false);
     } catch (caught) {
       setError(await refusalWords(change, caught));
@@ -279,13 +305,20 @@ export function DirectionRetire({ note }: { note: DirectionNote }) {
   };
   if (!asking) {
     return (
-      <Button variant="ghost" size="sm" data-knowledge-retire="" onClick={() => setAsking(true)}>
+      <Button
+        ref={retireButton}
+        variant="ghost"
+        size="sm"
+        data-knowledge-retire=""
+        onClick={() => setAsking(true)}
+      >
         {m.settingsKnowledgeRetire()}
       </Button>
     );
   }
   return (
     <span
+      ref={ask}
       data-knowledge-retire-ask=""
       style={{
         display: "inline-flex",
@@ -303,7 +336,15 @@ export function DirectionRetire({ note }: { note: DirectionNote }) {
       >
         {m.settingsKnowledgeRetire()}
       </Button>
-      <Button variant="ghost" size="sm" onClick={() => setAsking(false)}>
+      <Button
+        variant="ghost"
+        size="sm"
+        autoFocus
+        onClick={() => {
+          kept.current = true;
+          setAsking(false);
+        }}
+      >
         {m.settingsKnowledgeKeep()}
       </Button>
       {error ? <span role="alert">{error}</span> : null}

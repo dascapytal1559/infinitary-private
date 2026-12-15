@@ -6,7 +6,7 @@ import type {
   StoreValue,
 } from "@infinitary/contracts";
 import * as m from "@shared/i18n/messages.generated";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import KnowledgeBrowser, {
   type BrowserExtras,
   type BrowserSplit,
@@ -116,6 +116,29 @@ export function KnowledgeTab() {
   );
 
   const [editing, setEditing] = useState<Editing | null>(null);
+  const page = useRef<HTMLDivElement>(null);
+  // The button that opened the editor, focused again once it closes: Save,
+  // Cancel and Escape take the editor's controls away, and Settings has no
+  // lost-focus landing, so focus would rest on the page's body. A control the
+  // person moved to meanwhile keeps focus.
+  const opener = useRef<string | null>(null);
+  useEffect(() => {
+    const selector = opener.current;
+    if (editing || !selector) return;
+    opener.current = null;
+    const active = document.activeElement;
+    if (active && active !== document.body) return;
+    page.current?.querySelector<HTMLElement>(selector)?.focus();
+  }, [editing]);
+  // A retired rule has no Edit or Retire, so the keyboard goes to its
+  // inspector's shown section, where Enter on a rule's row puts it.
+  const onRetired = useCallback(() => {
+    page.current
+      ?.querySelector<HTMLElement>(
+        '[data-knowledge-inspector] [data-knowledge-section][tabindex="0"]',
+      )
+      ?.focus();
+  }, []);
   const [collections, setCollections] = useState<PanelKnowledgeCollections | null>(null);
   useEffect(() => reads.subscribe("knowledge.collections", setCollections), []);
   const scopes = collections?.state === "ready" ? collections.collections : [];
@@ -171,7 +194,7 @@ export function KnowledgeTab() {
                 >
                   {m.settingsKnowledgeEdit()}
                 </Button>
-                <DirectionRetire note={note} />
+                <DirectionRetire note={note} onRetired={onRetired} />
               </div>
             ),
           editor: editing ? (
@@ -183,7 +206,11 @@ export function KnowledgeTab() {
               key={editing.mode === "edit" ? `edit:${editing.note.id}` : "new"}
               note={editing.mode === "edit" ? editing.note : null}
               scopes={scopes}
-              onDone={() => setEditing(null)}
+              onDone={() => {
+                opener.current =
+                  editing.mode === "edit" ? "[data-knowledge-edit]" : "[data-knowledge-new-rule]";
+                setEditing(null);
+              }}
             />
           ) : null,
         }
@@ -192,6 +219,7 @@ export function KnowledgeTab() {
 
   return (
     <div
+      ref={page}
       data-knowledge-settings=""
       style={{ height: "calc(100vh - 220px)", minHeight: 420, display: "flex" }}
     >
