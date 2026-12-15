@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the iPhone app from one commit of this repository under the captain's
-# own identity ("Infinitary Fork", capytal.phoneapps.infinitary), archives it
+# own identity (capytal.phoneapps.infinitary), archives it
 # signed and uploads it for internal TestFlight testing (FORK.md, "The phone app").
 #
 #   fork/release-phone.sh                  build main, archive signed, upload
@@ -18,9 +18,10 @@
 # It builds in a fresh clone under $TMPDIR, so the checkout it runs from never
 # changes, and gives the clone's ios/ the fork's identity there: every
 # com.getinfinitary.app becomes capytal.phoneapps.infinitary (the app, its
-# .notifications and .widget parts, their keychain groups), upstream's team
-# Y44V95NP6K becomes APPLE_TEAM_ID, and each part's display name becomes
-# "Infinitary Fork". No upstream file is changed in the repository.
+# .notifications and .widget parts, their keychain groups) and upstream's team
+# Y44V95NP6K becomes APPLE_TEAM_ID. The display name stays upstream's
+# "Infinitary", so the build installs over the app already on the phone.
+# No upstream file is changed in the repository.
 #
 # Xcode signs the archive automatically through the App Store Connect key, as
 # upstream's release does, so no Apple ID need be signed into Xcode: it
@@ -36,7 +37,7 @@ set -euo pipefail
 
 APP=infinitary-fork
 BUNDLE_ID=capytal.phoneapps.infinitary
-DISPLAY_NAME="Infinitary Fork"
+DISPLAY_NAME=Infinitary
 UPSTREAM_BUNDLE_ID=com.getinfinitary.app
 UPSTREAM_TEAM=Y44V95NP6K
 
@@ -139,12 +140,8 @@ rewrite() { # rewrite <perl substitution> <fixed string to find>
 }
 rewrite "s/\\Q$UPSTREAM_BUNDLE_ID\\E(?![A-Za-z0-9-])/$BUNDLE_ID/g" "$UPSTREAM_BUNDLE_ID"
 [[ -z "$APPLE_TEAM_ID" ]] || rewrite "s/\\b$UPSTREAM_TEAM\\b/$APPLE_TEAM_ID/g" "$UPSTREAM_TEAM"
-named=0
-while IFS= read -r plist; do
-  /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName $DISPLAY_NAME" "$src/$plist"
-  named=$((named + 1))
-done < <(git -C "$src" grep -lF '<key>CFBundleDisplayName</key>' -- 'ios/*.plist')
-[[ "$named" -gt 0 ]] || die "no part of the phone names a display name to change"
+named="$(git -C "$src" grep -lF '<key>CFBundleDisplayName</key>' -- 'ios/*.plist' | wc -l | tr -d ' ' || true)"
+[[ "$named" -gt 0 ]] || die "no part of the phone names a display name"
 left="$(git -C "$src" grep -lIE "${UPSTREAM_BUNDLE_ID//./\\.}([^A-Za-z0-9-]|$)" -- ios || true)"
 [[ -z "$left" ]] || die "upstream's bundle id is still named in: $left"
 if [[ -n "$APPLE_TEAM_ID" ]]; then
@@ -153,7 +150,7 @@ if [[ -n "$APPLE_TEAM_ID" ]]; then
 else
   step "no APPLE_TEAM_ID in $CONFIG: the check keeps upstream's team in the keychain group names"
 fi
-step "renamed $BUNDLE_ID, team ${APPLE_TEAM_ID:-$UPSTREAM_TEAM}, display name \"$DISPLAY_NAME\" in $named parts"
+step "renamed $BUNDLE_ID, team ${APPLE_TEAM_ID:-$UPSTREAM_TEAM}; $named parts keep upstream's display name \"$DISPLAY_NAME\""
 
 step "building libtailscale for iOS, as upstream's release embeds it"
 run bash "$src/scripts/build-phone-tailscale.sh" --out "$build_root/libtailscale" --target ios
