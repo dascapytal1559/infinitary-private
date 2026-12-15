@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "quiet-messages-fast-forward",
+      "reason": "The quiet messages journey steps the page's virtual clock with fastForward instead of runFor, so it no longer fires an animation frame every 16 ms across 30 virtual seconds and runs out of its time limit; only how the project is checked changes."
+    }
+  ]
+}

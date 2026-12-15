@@ -2,8 +2,8 @@ import type { Page } from "@playwright/test";
 
 /**
  * Stops the page's virtual clock at the runner's present moment, so only
- * `page.clock.runFor` moves its time and fires its timers until
- * `page.clock.resume`.
+ * `page.clock.runFor` or `page.clock.fastForward` moves its time and fires its
+ * timers until `page.clock.resume`.
  *
  * Playwright's clock keeps running with real time once installed, and
  * `pauseAt` refuses a moment the page's clock has already passed. A pause a
