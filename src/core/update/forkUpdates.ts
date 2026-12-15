@@ -202,7 +202,7 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
       last.outcome === "rolled-back"
         ? m.updateForkRolledBack({ commit: short(last.commit) })
         : m.updateForkNotInstalled({ commit: short(last.commit) });
-    // Not tried again by itself; Check for updates asks for it once more.
+    // Not tried again by itself; Build main asks for it once more.
     if (existsSync(dirOf(last.commit))) writeFileSync(join(dirOf(last.commit), "failed"), "");
   }
 
@@ -402,16 +402,49 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
 
   /** Main as it reads now, kept for the status; undefined when it cannot be read. */
   async function readNow(): Promise<Read | undefined> {
+    let fresh: Read;
     try {
-      const fresh = await readMain();
-      read = fresh;
-      checkedAt = now();
-      checkFailed = false;
-      return fresh;
+      fresh = await readMain();
     } catch {
       checkFailed = true;
       return undefined;
     }
+    read = fresh;
+    checkedAt = now();
+    checkFailed = false;
+    if (!fresh.mainAhead) forgetFailure();
+    return fresh;
+  }
+
+  /**
+   * Main no longer past the running build offers neither Build main nor
+   * Restart, so a failed build or install has nothing left to try again: its
+   * warning goes, and so does the record that raises it at each launch.
+   */
+  function forgetFailure(): void {
+    problem = undefined;
+    rmSync(join(builds, "last.json"), { force: true });
+  }
+
+  /**
+   * The read as `readMain` gives it once its ready build stopped being one,
+   * worked out from what it holds: a ready build is past the installed commit
+   * and on main, so main was ahead and every commit past the installed one is
+   * unbuilt again.
+   */
+  function withoutReady(was: Read): Read {
+    return {
+      ...was,
+      ready: null,
+      behind: was.fork.behind,
+      fork: {
+        ...was.fork,
+        built: null,
+        builtCommits: [],
+        unbuilt: was.fork.behind,
+        unbuiltCommits: was.fork.newOnMain,
+      },
+    };
   }
 
   /** A read that fails leaves the last one standing. */
@@ -516,8 +549,9 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
       installing = false;
       problem = m.updateForkNotInstalled({ commit: short(commit) });
       if (existsSync(dirOf(commit))) writeFileSync(join(dirOf(commit), "failed"), "");
-      // Not offered until the next read, which skips the marked build.
-      if (read) read = { ...read, ready: null };
+      // Dropped from the last read at once, as the next read skips the marked
+      // build, so no status meanwhile offers Restart to it.
+      if (read?.ready === commit) read = withoutReady(read);
       saving.release();
     };
     child.once("error", gaveUp);

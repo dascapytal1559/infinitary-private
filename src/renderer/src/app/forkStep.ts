@@ -111,8 +111,8 @@ export function forkStep(
       headline: problem ?? m.updateForkHeadlineFailed({ commit: fork.main.commit }),
       problem: true,
       primary: build,
-      // A failed build of main leaves the older kept build installable. The
-      // core's `install` says one is ready: `built` can lag a read behind it.
+      // A failed build of main leaves the older kept build installable, while
+      // the core's `install` says one is ready.
       ...(fork.built && status.install ? { secondary: restartTo(fork.built) } : {}),
     });
   const said = problem ?? pressed.later;
