@@ -112,6 +112,38 @@ describe("the fork's update step", () => {
     });
   });
 
+  // FORK.md, "Updating itself": while the kept build is older than main,
+  // Restart at it is the secondary beside Build, a failed build of main too.
+  describe("when the build of main fails beside an older kept build", () => {
+    const failed = { ...MOVED, built: { commit: "f4ba5ed" }, unbuilt: 2, failed: true };
+    const said = {
+      problem: m.updateForkBuildFailed({
+        commit: "326c2e7",
+        log: "~/Library/Application Support/infinitary.fork-builds/326c2e7/build.log",
+      }),
+    };
+
+    it("keeps Restart to the kept build as the secondary beside Build main", () => {
+      const ready = status(failed, { ...said, install: { asksPassword: false, restarts: true } });
+      expect(forkStep(ready, pressed)).toMatchObject({
+        state: "failed",
+        problem: true,
+        headline: said.problem,
+        primary: { action: "build" },
+        secondary: { action: "install" },
+      });
+      expect(buttons(ready)).toEqual([
+        m.updateForkRestartTo({ commit: "f4ba5ed" }),
+        m.updateForkBuildMain(),
+      ]);
+    });
+
+    // Only a ready build installs (FORK.md, "Restart"); the core marks one with `install`.
+    it("offers Build main alone once the core says no build can be installed", () => {
+      expect(buttons(status(failed, said))).toEqual([undefined, m.updateForkBuildMain()]);
+    });
+  });
+
   it("offers nothing once the running build is main", () => {
     const current = { ...MOVED, behind: 0, unbuilt: 0, newOnMain: [], main: MOVED.running };
     const step = forkStep(status(current), pressed);

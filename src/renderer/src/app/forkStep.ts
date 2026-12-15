@@ -66,6 +66,11 @@ export function forkStep(
     label: UPDATE_WORDS.ready,
     ...(pressed.busy ? { pending: UPDATE_WORDS.installing } : {}),
   };
+  const restartTo = (built: { commit: string }): ForkStepButton => ({
+    action: "install",
+    label: m.updateForkRestartTo({ commit: built.commit }),
+    ...(pressed.busy ? { pending: UPDATE_WORDS.installing } : {}),
+  });
   if (status.work?.state === "saving")
     return done({
       state: "saving",
@@ -106,6 +111,9 @@ export function forkStep(
       headline: problem ?? m.updateForkHeadlineFailed({ commit: fork.main.commit }),
       problem: true,
       primary: build,
+      // A failed build of main leaves the older kept build installable. The
+      // core's `install` says one is ready: `built` can lag a read behind it.
+      ...(fork.built && status.install ? { secondary: restartTo(fork.built) } : {}),
     });
   const said = problem ?? pressed.later;
   if (fork.built && fork.unbuilt === 0)
@@ -122,11 +130,7 @@ export function forkStep(
         said ?? m.updateForkHeadlineBehind({ commit: fork.built.commit, count: fork.unbuilt }),
       problem: problem !== null,
       primary: build,
-      secondary: {
-        action: "install",
-        label: m.updateForkRestartTo({ commit: fork.built.commit }),
-        ...(pressed.busy ? { pending: UPDATE_WORDS.installing } : {}),
-      },
+      secondary: restartTo(fork.built),
     });
   if (fork.behind > 0)
     return done({
