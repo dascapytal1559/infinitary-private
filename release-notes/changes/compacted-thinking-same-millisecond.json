@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "compacted-thinking-same-millisecond",
+      "reason": "On a custom Anthropic Messages connection, the first turn after a compaction summary keeps its adaptive thinking when it starts in the summary's own millisecond, instead of losing it from later requests; the conversation goes on either way, so nothing a person sees changes."
+    }
+  ]
+}

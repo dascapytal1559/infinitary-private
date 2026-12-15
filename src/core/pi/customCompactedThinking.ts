@@ -18,8 +18,12 @@ type Messages = AgentSession["messages"];
  * beta. Thinking produced after the summary is bound to the conversation as
  * sent here, so it stays.
  *
- * A kept turn is an assistant message older than the summary: Pi stamps the
- * summary when it compacts, after every turn it keeps. Budget thinking
+ * A kept turn is an assistant message strictly older than the summary. Both
+ * stamps are whole milliseconds: a turn's is taken when its request starts,
+ * the summary's when Pi appends it, once the summary's own request has come
+ * back. Every kept turn is therefore at least one request older, while the
+ * first turn after the summary often starts in the same millisecond, and an
+ * equal stamp would drop that new turn's thinking. Budget thinking
  * (Pi's `enabled` type, models without adaptive thinking) is left alone: it
  * requires the final assistant turn of a tool loop to start with its
  * thinking, which a compaction in the middle of a run keeps, and those
@@ -35,7 +39,7 @@ export function withoutCompactedThinking(
   if (!summary) return messages;
   return messages.map((message) =>
     message.role === "assistant" &&
-    message.timestamp <= summary.timestamp &&
+    message.timestamp < summary.timestamp &&
     message.content.some((block) => block.type === "thinking")
       ? { ...message, content: message.content.filter((block) => block.type !== "thinking") }
       : message,
