@@ -91,6 +91,8 @@ public enum PhoneRowMoves {
             return .refused(task.waitingCardId != nil ? PhoneMessages.phoneRowMoveAnswerCardFirst()
                 : PhoneMessages.phoneRowMoveWaitsForYou())
         }
+        // A held step lists under Queued, and takes no Start and no backlog move.
+        if task.requiredAction != nil { return .refused(PhoneMessages.nowPanelBoardMoveHeldStep()) }
         if from == .queued && PhoneTaskFacts.status(task).mark == "starting" { return .refused(PhoneMessages.phoneRowMoveIsStarting()) }
         if task.status == "active" { return startedMove(task, from: from, to: target) }
         if from == .working || !PhoneRecord.unstartedWork(task) { return .refused(PhoneMessages.phoneRowMoveAlreadyStarted()) }

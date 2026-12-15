@@ -341,3 +341,17 @@ describe("a tile's ⋯ menu", () => {
     });
   });
 });
+
+// The captain: a step held by other work is queued. In that lane it takes no move, and says why.
+it("refuses every move on a held step with what brings its card up", () => {
+  const step = task({
+    kind: "operation",
+    blockedBy: ["FI3-3"],
+    flags: { blocked: true, held: true, needsYou: false, ready: false },
+    requiredAction: { cardId: "card-fm-required-action-1", state: "blocked", result: "" },
+  });
+  const why = "Its card comes up for you once that work is done.";
+  expect(lane(step)).toBe("queued");
+  expect(move(step, "backlog")).toEqual({ kind: "refused", text: why });
+  expect(move(step, "working")).toEqual({ kind: "refused", text: why });
+});

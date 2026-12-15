@@ -17,6 +17,7 @@ Tasks, on the right of the window, lists your tasks by where they stand:
   A task only someone else can move, such as another project's maintainers, lists last under **waiting on others**, and one you put off until you say lists under **put off by you**; neither counts as working.
   A task you put off leaves **put off by you** once it goes back to work on its own.
 - **Queued**: it starts by itself once what it waits on is done, such as another task.
+  A step only you can do lists here too while other work holds it, and moves to **Waiting on you** when its card comes up.
 - **Backlog**: it waits for you to start it.
   Press **Start** on its row when you want it to begin.
   A task assigned to your first mate, such as a step it does itself after a merge, waits here too: its **Start** hands it to your first mate instead of a crewmate. Once your first mate has it, it moves to **Working**, reads *With your first mate* and has no **Start**, and it stays until your first mate closes it.

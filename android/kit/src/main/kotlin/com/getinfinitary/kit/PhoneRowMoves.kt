@@ -106,6 +106,8 @@ object PhoneRowMoves {
         if (from == Lane.waiting) {
             return Move.refused(if (task.waitingCardId != null) PhoneMessages.phoneRowMoveAnswerCardFirst() else PhoneMessages.phoneRowMoveWaitsForYou())
         }
+        // A held step lists under Queued, and takes no Start and no backlog move.
+        if (task.requiredAction != null) return Move.refused(PhoneMessages.nowPanelBoardMoveHeldStep())
         if (from == Lane.queued && PhoneTaskFacts.status(task).mark == "starting") return Move.refused(PhoneMessages.phoneRowMoveIsStarting())
         if (task.status == "active") return startedMove(task, from, to)
         if (from == Lane.working || !PhoneRecord.unstartedWork(task)) return Move.refused(PhoneMessages.phoneRowMoveAlreadyStarted())

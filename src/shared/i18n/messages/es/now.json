@@ -75,6 +75,7 @@
   "nowPanelBoardMoveChanged": "{key} cambió, así que se canceló el movimiento. No se escribió nada.",
   "nowPanelBoardMoveClosed": "El trabajo cerrado se queda donde está. Abre su registro.",
   "nowPanelBoardMoveHeld": "Está retenida, así que arrastrarla no puede iniciarla. Iniciar en su registro sí puede.",
+  "nowPanelBoardMoveHeldStep": "Su tarjeta te aparecerá cuando ese trabajo esté terminado.",
   "nowPanelBoardMoveNoMergeCard": "No tiene ninguna tarjeta de fusión a la vista, así que nada puede terminarla desde aquí.",
   "nowPanelBoardMoveNotWaiting": "Solo una decisión lista pone una tarea en Esperándote.",
   "nowPanelBoardMoveParentStart": "Sus partes ya están planificadas. Inicia una parte, no el contenedor.",

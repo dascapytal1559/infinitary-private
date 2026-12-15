@@ -3577,6 +3577,167 @@
       }
     },
     {
+      "name": "a required step held by a task",
+      "row": {
+        "id": "t-3128",
+        "key": "INF-3128",
+        "projectId": "p-har",
+        "parentId": null,
+        "kind": "work",
+        "title": "Post the tide notice",
+        "goal": "Post the tide notice",
+        "priority": 2,
+        "status": "open",
+        "activity": null,
+        "closedReason": null,
+        "startPolicy": "on-request",
+        "flags": {
+          "blocked": false,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [
+          "INF-3101"
+        ],
+        "blocks": [],
+        "children": {
+          "total": 0,
+          "closed": 0
+        },
+        "assignee": null,
+        "model": null,
+        "tier": null,
+        "repo": null,
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": null,
+        "createdAt": 1794018480000,
+        "updatedAt": 1794070740000,
+        "startedAt": null,
+        "closedAt": null,
+        "requiredAction": {
+          "cardId": "card-3128",
+          "state": "blocked"
+        },
+        "moves": {
+          "answer-done": {
+            "ok": false,
+            "text": "This is not an answer task."
+          },
+          "dismiss-question": {
+            "ok": false,
+            "text": "This is not a question."
+          },
+          "start-task": {
+            "ok": false,
+            "text": "This action waits for you, not a crewmate."
+          },
+          "start-again": {
+            "ok": false,
+            "text": "This action waits for you, not a crewmate."
+          },
+          "stop-task": {
+            "ok": false,
+            "text": "This action waits for you, not a crewmate."
+          },
+          "continue-task": {
+            "ok": false,
+            "text": "This action waits for you, not a crewmate."
+          },
+          "drop-task": {
+            "ok": false,
+            "text": "Ask your first mate to cancel this action with a reason."
+          },
+          "queue-task": {
+            "ok": false,
+            "text": "This action waits for you, not a crewmate."
+          },
+          "unqueue-task": {
+            "ok": false,
+            "text": "This action waits for you, not a crewmate."
+          },
+          "show-card": {
+            "ok": false,
+            "text": "Its prerequisites have not finished."
+          }
+        }
+      },
+      "lane": "queued",
+      "menu": [
+        {
+          "id": "open",
+          "label": "Open record"
+        },
+        {
+          "id": "unqueue",
+          "label": "Back to backlog",
+          "detail": "Its card comes up for you once that work is done.",
+          "disabled": true,
+          "target": "backlog"
+        },
+        {
+          "id": "start",
+          "label": "Start now",
+          "detail": "Its card comes up for you once that work is done.",
+          "disabled": true,
+          "target": "working"
+        },
+        {
+          "id": "pin",
+          "label": "Pin",
+          "detail": "Keeps it at the top of Tasks · at once"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "drop",
+          "label": "Drop task",
+          "detail": "This task cannot be dropped here. Open its record instead.",
+          "disabled": true,
+          "danger": true,
+          "target": "drop"
+        }
+      ],
+      "moves": {
+        "waiting": {
+          "kind": "refused",
+          "text": "Only a ready decision puts a task in Waiting on you."
+        },
+        "backlog": {
+          "kind": "refused",
+          "text": "Its card comes up for you once that work is done."
+        },
+        "queued": {
+          "kind": "none",
+          "text": "Already here. The order follows priority and age, so this drop changes nothing."
+        },
+        "working": {
+          "kind": "refused",
+          "text": "Its card comes up for you once that work is done."
+        },
+        "landed": {
+          "kind": "refused",
+          "text": "No merge card is up for it, so nothing can finish it from here."
+        },
+        "drop": {
+          "kind": "refused",
+          "text": "This task cannot be dropped here. Open its record instead."
+        }
+      },
+      "rowStart": {
+        "label": "Start",
+        "reason": "This action waits for you, not a crewmate."
+      },
+      "group": "queued",
+      "home": null,
+      "controls": {
+        "start": null,
+        "pin": "pin"
+      }
+    },
+    {
       "name": "done",
       "row": {
         "id": "t-3122",

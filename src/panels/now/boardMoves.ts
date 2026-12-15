@@ -179,6 +179,10 @@ export function boardMoveOf(
         : m.nowPanelBoardMoveWaitsForYou(),
     };
   }
+  // A held step lists under Queued, and takes no Start and no backlog move.
+  if (task.requiredAction) {
+    return { kind: "refused", text: m.nowPanelBoardMoveHeldStep() };
+  }
   if (from === "queued" && taskStatusOf(task).mark === "starting") {
     return { kind: "refused", text: m.nowPanelBoardMoveStarting() };
   }

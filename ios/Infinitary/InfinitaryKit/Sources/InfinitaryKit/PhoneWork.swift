@@ -247,7 +247,7 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
                  waiting: waitingCardId != nil,
                  starting: startAttempt?.phase == "preparing" || startAttempt?.phase == "checking" || (status == "active" && activity == "starting"),
                  onRequest: startPolicy == "on-request", minimized: minimizedCardId != nil || answerNoteId != nil,
-                 backlog: backlogSince != nil, handed: firstmate == "handed")
+                 backlog: backlogSince != nil, handed: firstmate == "handed", held: requiredAction?.state == "blocked")
     }
     public struct StartAttempt: Decodable, Sendable {
         public let phase: String

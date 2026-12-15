@@ -3188,6 +3188,7 @@
     <string name="nowPanelBoardMoveChanged">%1$s cambió, así que se canceló el movimiento. No se escribió nada.</string>
     <string name="nowPanelBoardMoveClosed">El trabajo cerrado se queda donde está. Abre su registro.</string>
     <string name="nowPanelBoardMoveHeld">Está retenida, así que arrastrarla no puede iniciarla. Iniciar en su registro sí puede.</string>
+    <string name="nowPanelBoardMoveHeldStep">Su tarjeta te aparecerá cuando ese trabajo esté terminado.</string>
     <string name="nowPanelBoardMoveNoMergeCard">No tiene ninguna tarjeta de fusión a la vista, así que nada puede terminarla desde aquí.</string>
     <string name="nowPanelBoardMoveNotWaiting">Solo una decisión lista pone una tarea en Esperándote.</string>
     <string name="nowPanelBoardMoveParentStart">Sus partes ya están planificadas. Inicia una parte, no el contenedor.</string>
@@ -8078,6 +8079,7 @@
     <string name="taskRecordCrashHeldGuidance">Puede que su turno sea lo que tumbó la app, así que la app dejó de ejecutarlo y conserva su mensaje. Tu primer oficial está decidiendo si guiarla, reiniciarla en una conversación nueva o moverla a otro modelo.</string>
     <string name="taskRecordCrashHeldNote">Retenida en lugar de continuar, porque la app se cerró de forma inesperada dos veces durante su turno.</string>
     <string name="taskRecordCrewRefusedNote">Tu primer oficial interpretó el informe de esta tarea como un rechazo de su cuenta por parte de %1$s. Esa cuenta no recibe trabajo nuevo de la tripulación, y el que ya está en ella espera, hasta que la reanudes.</string>
+    <string name="taskRecordHeldStepGuidance">Su tarjeta te aparecerá cuando ese trabajo esté terminado.</string>
     <string name="taskRecordLeftBacklogHeldFirstmate">Tu primer oficial inició esta tarea de nuevo desde tus pendientes. La app se cerró de forma inesperada dos veces durante su turno, así que el turno sigue retenido hasta que tu primer oficial lo guíe, lo reinicie o lo mueva.</string>
     <string name="taskRecordLeftBacklogHeldYou">Iniciaste esta tarea de nuevo desde tus pendientes. La app se cerró de forma inesperada dos veces durante su turno, así que el turno sigue retenido hasta que tu primer oficial lo guíe, lo reinicie o lo mueva.</string>
     <string name="taskStartWaitsTag">Todavía no se puede iniciar %1$s: se inicia cuando uno de los tags de su proyecto contiene todo el trabajo fusionado que espera.</string>

@@ -2779,6 +2779,7 @@ public enum PhoneMessages {
     public static func `nowPanelBoardMoveChanged`(`key`: String) -> String { PhoneWords.format("nowPanelBoardMoveChanged", [`key`]) }
     public static func `nowPanelBoardMoveClosed`() -> String { PhoneWords.format("nowPanelBoardMoveClosed", []) }
     public static func `nowPanelBoardMoveHeld`() -> String { PhoneWords.format("nowPanelBoardMoveHeld", []) }
+    public static func `nowPanelBoardMoveHeldStep`() -> String { PhoneWords.format("nowPanelBoardMoveHeldStep", []) }
     public static func `nowPanelBoardMoveNoMergeCard`() -> String { PhoneWords.format("nowPanelBoardMoveNoMergeCard", []) }
     public static func `nowPanelBoardMoveNotWaiting`() -> String { PhoneWords.format("nowPanelBoardMoveNotWaiting", []) }
     public static func `nowPanelBoardMoveParentStart`() -> String { PhoneWords.format("nowPanelBoardMoveParentStart", []) }
@@ -7121,6 +7122,7 @@ public enum PhoneMessages {
     public static func `taskRecordCrashHeldGuidance`() -> String { PhoneWords.format("taskRecordCrashHeldGuidance", []) }
     public static func `taskRecordCrashHeldNote`() -> String { PhoneWords.format("taskRecordCrashHeldNote", []) }
     public static func `taskRecordCrewRefusedNote`(`provider`: String) -> String { PhoneWords.format("taskRecordCrewRefusedNote", [`provider`]) }
+    public static func `taskRecordHeldStepGuidance`() -> String { PhoneWords.format("taskRecordHeldStepGuidance", []) }
     public static func `taskRecordLeftBacklogHeldFirstmate`() -> String { PhoneWords.format("taskRecordLeftBacklogHeldFirstmate", []) }
     public static func `taskRecordLeftBacklogHeldYou`() -> String { PhoneWords.format("taskRecordLeftBacklogHeldYou", []) }
     public static func `taskStartWaitsTag`(`task`: String) -> String { PhoneWords.format("taskStartWaitsTag", [`task`]) }
@@ -10301,6 +10303,7 @@ extension PhoneWords {
         "nowPanelBoardMoveChanged": ["key"],
         "nowPanelBoardMoveClosed": [],
         "nowPanelBoardMoveHeld": [],
+        "nowPanelBoardMoveHeldStep": [],
         "nowPanelBoardMoveNoMergeCard": [],
         "nowPanelBoardMoveNotWaiting": [],
         "nowPanelBoardMoveParentStart": [],
@@ -14643,6 +14646,7 @@ extension PhoneWords {
         "taskRecordCrashHeldGuidance": [],
         "taskRecordCrashHeldNote": [],
         "taskRecordCrewRefusedNote": ["provider"],
+        "taskRecordHeldStepGuidance": [],
         "taskRecordLeftBacklogHeldFirstmate": [],
         "taskRecordLeftBacklogHeldYou": [],
         "taskStartWaitsTag": ["task"],

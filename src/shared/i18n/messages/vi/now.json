@@ -71,6 +71,7 @@
   "nowPanelBoardMoveChanged": "{key} đã thay đổi nên thao tác di chuyển đã bị hủy. Không có gì được ghi.",
   "nowPanelBoardMoveClosed": "Công việc đã đóng giữ nguyên vị trí. Hãy mở hồ sơ của tác vụ.",
   "nowPanelBoardMoveHeld": "Tác vụ đang tạm giữ nên kéo thả không thể khởi chạy. Bạn có thể dùng nút Bắt đầu trong hồ sơ.",
+  "nowPanelBoardMoveHeldStep": "Thẻ của tác vụ sẽ hiện cho bạn khi công việc đó xong.",
   "nowPanelBoardMoveNoMergeCard": "Chưa có thẻ gộp cho tác vụ này nên không thể hoàn tất từ đây.",
   "nowPanelBoardMoveNotWaiting": "Chỉ quyết định đã sẵn sàng mới đưa tác vụ vào mục Đang chờ bạn.",
   "nowPanelBoardMoveParentStart": "Các phần của tác vụ đã được lập kế hoạch. Hãy khởi chạy một phần, không phải tác vụ gốc.",

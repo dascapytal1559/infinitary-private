@@ -42,6 +42,7 @@ type AttentionDetail = Pick<
   | "parts"
   | "startPolicy"
   | "program"
+  | "requiredAction"
 >;
 
 /** What the record says under "Stuck at its provider". */
@@ -72,7 +73,10 @@ export function recordAttentionOf(task: AttentionDetail, now: number): RecordAtt
     urgent = task.flags.blocked;
   } else if (live && task.blockedBy.length > 0) {
     title = `Waiting on ${task.blockedBy.join(", ")}`;
-    guidance = "This task is blocked by other work.";
+    guidance =
+      task.requiredAction?.state === "blocked"
+        ? m.taskRecordHeldStepGuidance()
+        : "This task is blocked by other work.";
     urgent = true;
   } else if (live && task.waitingCardId) {
     // The status says a decision is waiting, and the bar has Show the card.

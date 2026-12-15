@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "held-step-reads-queued",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "A step that waits on other work no longer reads Waiting on you",
+      "body": "A step only you can do now reads Queued, naming the task it waits on, and stays out of the Waiting on you counts until its card can go up. Its record drops the decision and Start it was not ready for. The iPhone and Android apps read it the same way.",
+      "picture": {
+        "dark": "held-step-reads-queued-dark.webp",
+        "light": "held-step-reads-queued-light.webp",
+        "alt": "A task record marked Queued, waiting on another task, saying its card comes up once that work is done"
+      },
+      "docsSite": ["tasks-and-crewmates"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

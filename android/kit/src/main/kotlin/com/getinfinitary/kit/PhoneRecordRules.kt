@@ -309,7 +309,8 @@ object PhoneRecord {
             urgent = task.flags?.blocked == true
         } else if (live && task.blockedBy.isNotEmpty()) {
             title = PhoneMessages.phoneRecordAttentionWaitingOn(keys = task.blockedBy.joinToString(", "))
-            guidance = PhoneMessages.phoneRecordAttentionBlockedGuidance()
+            guidance = if (task.requiredAction?.state == "blocked") PhoneMessages.taskRecordHeldStepGuidance()
+            else PhoneMessages.phoneRecordAttentionBlockedGuidance()
             urgent = true
         } else if (live && task.waitingCardId != null) {
             // The status says a decision waits, and the bar has Show the card.

@@ -318,3 +318,63 @@ it("names a crew stop on the backlog wait the board's tile shows", () => {
     db.close();
   }
 });
+
+// The captain: a step waiting on other work is not waiting on them. Its record's banner named a
+// decision and a Start that neither Show the card nor Start would take, and its project counted it.
+it("gives a held step only the wait on the work that holds it, and counts it for nobody", () => {
+  const db = openInMemoryDatabase();
+  const tasks = new TaskService({ db, strict: true, now: () => 1_000_000 });
+  const protocol = new TaskProtocol({
+    tasks,
+    repos: { get: () => undefined },
+    cards: { listOpen: () => [], snapshot: () => [] },
+    broadcastEvent: () => {},
+    emit: () => {},
+    waitFacts: () => ({ job: false, timerOwned: false }),
+  });
+  try {
+    seedTask(tasks, {
+      id: "release",
+      title: "Release the phone build",
+      status: "queued",
+      startPolicy: "on-request",
+    });
+    seedTask(tasks, { id: "change", title: "Name the phone app Infinitary", status: "queued" });
+    tasks.delivery.declareRequiredActions("change", {
+      cardId: "card-change",
+      offerId: "offer-change",
+      actions: [
+        {
+          id: "update-testflight",
+          target: "your iPhone",
+          title: "Update Infinitary in TestFlight",
+          consequence: "Until then the phone keeps the old name.",
+          instructions: ["Open TestFlight.", "Choose Update."],
+          criterion: "The Home Screen label reads Infinitary.",
+          prerequisites: ["release"],
+          completion: { kind: "manual", label: "I updated it" },
+        },
+      ],
+    });
+    tasks.close("change", { status: "done", reason: "merged", actor: "host" });
+    const read = () => {
+      const board = protocol.board();
+      const step = board.tasks.find((row) => row.requiredAction);
+      if (!step) throw new Error("The required action filed no step");
+      return {
+        id: step.id,
+        waits: step.waits?.map((wait) => wait.kind),
+        waitingOnYou: board.projects.reduce((sum, p) => sum + p.counts.waitingOnYou, 0),
+      };
+    };
+    const held = read();
+    expect(held).toMatchObject({ waits: ["dependency"], waitingOnYou: 0 });
+    tasks.close("release", { status: "done", reason: "merged", actor: "host" });
+    tasks.delivery.presentCaptainAction(held.id);
+    // Its card can go up: the decision is real, and a step still has no Start.
+    expect(read()).toMatchObject({ waits: ["decision"], waitingOnYou: 1 });
+  } finally {
+    protocol.dispose();
+    db.close();
+  }
+});

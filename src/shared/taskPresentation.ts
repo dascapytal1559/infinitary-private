@@ -75,6 +75,7 @@ export type TaskStatusInput = Pick<
       | "backlogStop"
       | "answerNoteId"
       | "answerSince"
+      | "minimizedCardId"
       | "partsStatus"
       | "firstmate"
       | "modelSwitch"
@@ -181,11 +182,19 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
       task.requiredAction?.result ?? (task.closedReason === "failed" ? "Failed" : ""),
     );
   }
-  if (task.requiredAction)
+  if (task.requiredAction) {
+    // A held step waits on the captain only while a card or an answer of it is theirs to act on.
+    const held =
+      task.requiredAction.state === "blocked" &&
+      !task.waitingCardId &&
+      !task.minimizedCardId &&
+      !task.answerNoteId;
+    if (!held) return reading("waiting", "");
     return reading(
-      "waiting",
-      task.requiredAction.state === "blocked" ? "Waiting for prerequisites" : "",
+      "queued",
+      task.blockedBy?.length ? dependencyWaitWords(task.blockedBy) : "Waiting for prerequisites",
     );
+  }
   if (task.answerNoteId)
     return {
       ...reading(

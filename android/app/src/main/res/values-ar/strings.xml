@@ -3497,6 +3497,7 @@
     <string name="nowPanelBoardMoveChanged">تغيّرت %1$s، لذا أُلغي النقل. لم يُكتب شيء.</string>
     <string name="nowPanelBoardMoveClosed">يبقى العمل المغلق في مكانه. افتح سجل مهمته بدلًا من ذلك.</string>
     <string name="nowPanelBoardMoveHeld">إنها معلّقة، لذا لا يمكن للسحب أن يبدأها. يمكن ذلك بزر «بدء» في سجلها.</string>
+    <string name="nowPanelBoardMoveHeldStep">تظهر لك بطاقتها عندما يكتمل ذلك العمل.</string>
     <string name="nowPanelBoardMoveNoMergeCard">لا توجد بطاقة دمج معروضة لها، لذا لا يمكن إنهاؤها من هنا.</string>
     <string name="nowPanelBoardMoveNotWaiting">وحده قرار جاهز يضع مهمة في «بانتظارك».</string>
     <string name="nowPanelBoardMoveParentStart">أجزاؤها مخطط لها بالفعل. ابدأ جزءًا، لا المهمة الحاوية.</string>
@@ -8798,6 +8799,7 @@
     <string name="taskRecordCrashHeldGuidance">قد يكون دورها هو ما أوقف التطبيق، لذا توقّف التطبيق عن تشغيله ويحتفظ برسالتها. يختار نائب القبطان الآن بين توجيهها أو إعادة تشغيلها في محادثة جديدة أو نقلها إلى نموذج آخر.</string>
     <string name="taskRecordCrashHeldNote">موقوفة ولم تُستأنف، لأن التطبيق توقّف فجأة مرتين أثناء دورها.</string>
     <string name="taskRecordCrewRefusedNote">قرأ نائب القبطان تقرير هذه المهمة على أنه رفض من %1$s لحسابها. لن يبدأ أي عمل جديد للطاقم على ذلك الحساب، وسينتظر عمل الطاقم الجاري عليه، حتى تستأنفه.</string>
+    <string name="taskRecordHeldStepGuidance">تظهر لك بطاقتها عندما يكتمل ذلك العمل.</string>
     <string name="taskRecordLeftBacklogHeldFirstmate">بدأ نائب القبطان هذه المهمة مجددًا من مهامك المؤجلة. توقّف التطبيق فجأة مرتين أثناء دورها، لذا يبقى الدور موقوفًا حتى يوجّهه نائب القبطان أو يعيد تشغيله أو ينقله.</string>
     <string name="taskRecordLeftBacklogHeldYou">بدأتَ هذه المهمة مجددًا من مهامك المؤجلة. توقّف التطبيق فجأة مرتين أثناء دورها، لذا يبقى الدور موقوفًا حتى يوجّهه نائب القبطان أو يعيد تشغيله أو ينقله.</string>
     <string name="taskStartWaitsTag">لا يمكن بدء %1$s بعد: تبدأ حين يحمل أحد وسوم مشروعها كل العمل المدمج الذي تنتظره.</string>

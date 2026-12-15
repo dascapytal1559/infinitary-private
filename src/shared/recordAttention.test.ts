@@ -506,3 +506,18 @@ describe("a closed task's line", () => {
     });
   });
 });
+
+// The captain: a step waiting on other work is not waiting on them, so its record says when it will.
+it("tells the reader of a held step that its card comes up once the work is done", () => {
+  const held = task({
+    kind: "operation",
+    status: "open",
+    activity: null,
+    blockedBy: ["INF-110"],
+    requiredAction: { cardId: "card-fm-required-action-1", state: "blocked", result: "" },
+  });
+  expect(say(held)).toMatchObject({
+    title: "Waiting on INF-110",
+    guidance: "Its card comes up for you once that work is done.",
+  });
+});

@@ -499,7 +499,7 @@ data class PhoneTask(
             status = status, work = kind == "work", required = requiredAction != null, waiting = waitingCardId != null,
             starting = startAttempt?.phase == "preparing" || startAttempt?.phase == "checking" || (status == "active" && activity == "starting"),
             onRequest = startPolicy == "on-request", minimized = minimizedCardId != null || answerNoteId != null,
-            backlog = backlogSince != null, handed = firstmate == "handed",
+            backlog = backlogSince != null, handed = firstmate == "handed", held = requiredAction?.state == "blocked",
         )
 
     val state: String

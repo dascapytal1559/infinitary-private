@@ -463,8 +463,9 @@ export function projectViews(
     if (TaskService.isClosed(record)) continue;
     const view = viewed(record);
     if (view.flags.needsYou) entry.needsYou += 1;
-    if (view.answerNoteId || view.waitingCardId || (view.requiredAction && view.status === "open"))
-      entry.waitingOnYou += 1;
+    const stepUp =
+      view.requiredAction && view.requiredAction.state !== "blocked" && view.status === "open";
+    if (view.answerNoteId || view.waitingCardId || stepUp) entry.waitingOnYou += 1;
   }
   // Scratch first, then repo projects oldest first: a stable order a
   // panel can rely on (the store orders by creation, where Scratch and a

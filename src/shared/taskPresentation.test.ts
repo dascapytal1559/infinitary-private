@@ -479,3 +479,29 @@ describe("where a task runs, in the reader's language", () => {
     expect(inLanguage("ko", () => presentTask(once, []))).toEqual(once);
   });
 });
+
+// The captain: a step waiting on other work cannot be said to wait on them; they would rather see it queued.
+it("reads a step held by other work as Queued until the captain can act on it", () => {
+  const step = (state: "blocked" | "ready" | "deferred", changes: Partial<TaskStatusInput> = {}) =>
+    taskStatusLabel(
+      read({
+        requiredAction: { cardId: "card-fm-required-action-3ea9202e", state, result: "" },
+        ...changes,
+      }),
+    );
+  expect(step("blocked", { blockedBy: ["INF-110"] })).toBe("Queued · Waiting on INF-110");
+  expect(step("blocked", { blockedBy: ["INF-110", "INF-111"] })).toBe(
+    "Queued · Waiting on 2 tasks",
+  );
+  // A tag wait or a dropped prerequisite holds it with no open task to name.
+  expect(step("blocked")).toBe("Queued · Waiting for prerequisites");
+  expect(step("ready")).toBe("Waiting on you");
+  expect(step("deferred")).toBe("Waiting on you");
+  // Held again with a card still up or put aside: the captain can act, so it waits on them.
+  expect(step("blocked", { blockedBy: ["INF-110"], waitingCardId: "card-1" })).toBe(
+    "Waiting on you",
+  );
+  expect(step("blocked", { blockedBy: ["INF-110"], minimizedCardId: "card-1" })).toBe(
+    "Waiting on you",
+  );
+});

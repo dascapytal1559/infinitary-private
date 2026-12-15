@@ -2773,6 +2773,7 @@ nowPanelBoardMoveCannotDrop
 nowPanelBoardMoveChanged	key	
 nowPanelBoardMoveClosed		
 nowPanelBoardMoveHeld		
+nowPanelBoardMoveHeldStep		
 nowPanelBoardMoveNoMergeCard		
 nowPanelBoardMoveNotWaiting		
 nowPanelBoardMoveParentStart		
@@ -7115,6 +7116,7 @@ taskQueueWaitTag	tasks
 taskRecordCrashHeldGuidance		
 taskRecordCrashHeldNote		
 taskRecordCrewRefusedNote	provider	
+taskRecordHeldStepGuidance		
 taskRecordLeftBacklogHeldFirstmate		
 taskRecordLeftBacklogHeldYou		
 taskStartWaitsTag	task	

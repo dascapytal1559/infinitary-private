@@ -71,6 +71,7 @@
   "nowPanelBoardMoveChanged": "{key} が変更されたため、移動をキャンセルしました。何も書き込まれていません。",
   "nowPanelBoardMoveClosed": "終了した作業はその場に残ります。代わりに記録を開いてください。",
   "nowPanelBoardMoveHeld": "保留中のため、ドラッグでは開始できません。記録の「開始」なら開始できます。",
+  "nowPanelBoardMoveHeldStep": "その作業が終わると、このタスクのカードが表示されます。",
   "nowPanelBoardMoveNoMergeCard": "マージカードが表示されていないため、ここから完了させることはできません。",
   "nowPanelBoardMoveNotWaiting": "タスクが「あなた待ち」に入るのは、判断の準備ができたときだけです。",
   "nowPanelBoardMoveParentStart": "パートはすでに計画されています。親タスクではなく、パートを開始してください。",

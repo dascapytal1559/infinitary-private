@@ -73,6 +73,7 @@
   "nowPanelBoardMoveChanged": "{key} changed, so the move was cancelled. Nothing was written.",
   "nowPanelBoardMoveClosed": "Closed work stays where it is. Open its record instead.",
   "nowPanelBoardMoveHeld": "It is held, so a drag cannot start it. Its record's Start can.",
+  "nowPanelBoardMoveHeldStep": "Its card comes up for you once that work is done.",
   "nowPanelBoardMoveNoMergeCard": "No merge card is up for it, so nothing can finish it from here.",
   "nowPanelBoardMoveNotWaiting": "Only a ready decision puts a task in Waiting on you.",
   "nowPanelBoardMoveParentStart": "Its parts are already planned. Start a part, not the container.",

@@ -275,7 +275,8 @@ public enum PhoneRecord {
             urgent = task.flags?.blocked == true
         } else if live && !task.blockedBy.isEmpty {
             title = PhoneMessages.phoneRecordAttentionWaitingOn(keys: task.blockedBy.joined(separator: ", "))
-            guidance = PhoneMessages.phoneRecordAttentionBlockedGuidance()
+            guidance = task.requiredAction?.state == "blocked" ? PhoneMessages.taskRecordHeldStepGuidance()
+                : PhoneMessages.phoneRecordAttentionBlockedGuidance()
             urgent = true
         } else if live && task.waitingCardId != nil {
             // The status says a decision waits, and the bar has Show the card.

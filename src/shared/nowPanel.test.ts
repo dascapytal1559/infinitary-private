@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Card } from "./cards";
-import { nowGroupOf, nowGroupsOf, taskStatusWord } from "./nowPanel";
-import type { TaskView } from "./tasks";
-import { presentBoard } from "./taskWaiting";
+import { nowGroupOf, nowGroupsOf, taskStatusWord, workingCountsOf } from "./nowPanel";
+import type { ProjectView, TaskView } from "./tasks";
+import { presentBoard, presentProjects } from "./taskWaiting";
 
 function task(overrides: Partial<TaskView> = {}): TaskView {
   return {
@@ -370,4 +370,27 @@ describe("taskStatusWord", () => {
     expect(taskStatusWord(task({ status: "done", closedReason: "answered" }))).toBe("Done");
     expect(taskStatusWord(task({ status: "dropped", closedReason: "failed" }))).toBe("Dropped");
   });
+});
+
+// The captain: a step waiting on other work is queued, and Waiting on you counts only what they can act on.
+it("lists a held step under Queued, outside every Waiting on you count", () => {
+  const step = (id: string, state: "blocked" | "ready" | "deferred", changes = {}) =>
+    task({
+      id,
+      kind: "operation",
+      startPolicy: "on-request",
+      requiredAction: { cardId: `card-fm-required-action-${id}`, state, result: "" },
+      ...changes,
+    });
+  const tasks = [step("held", "blocked"), step("ready", "ready"), step("later", "deferred")];
+  expect(tasks.map(nowGroupOf)).toEqual(["queued", "waiting", "waiting"]);
+  expect(workingCountsOf(tasks).waiting).toBe(2);
+  expect(nowGroupOf(step("held", "blocked", { waitingCardId: "card-1" }))).toBe("waiting");
+  const projects = [
+    {
+      id: "scratch",
+      counts: { needsYou: 0, waitingOnYou: 0, open: 3, active: 0, doneRecent: 0 },
+    },
+  ] as ProjectView[];
+  expect(presentProjects(projects, tasks)[0]?.counts.waitingOnYou).toBe(2);
 });

@@ -75,6 +75,7 @@
   "nowPanelBoardMoveChanged": "{key} a changé, donc le déplacement a été annulé. Rien n’a été écrit.",
   "nowPanelBoardMoveClosed": "Le travail clos reste où il est. Ouvrez plutôt sa fiche.",
   "nowPanelBoardMoveHeld": "Elle est retenue, donc un glissement ne peut pas la démarrer. Démarrer dans sa fiche le peut.",
+  "nowPanelBoardMoveHeldStep": "Sa carte vous sera présentée une fois ce travail terminé.",
   "nowPanelBoardMoveNoMergeCard": "Aucune carte de fusion n’est affichée pour elle, donc rien ne peut la terminer d’ici.",
   "nowPanelBoardMoveNotWaiting": "Seule une décision prête place une tâche dans En attente de vous.",
   "nowPanelBoardMoveParentStart": "Ses parties sont déjà planifiées. Démarrez une partie, pas le conteneur.",

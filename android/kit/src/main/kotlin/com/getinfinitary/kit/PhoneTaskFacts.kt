@@ -159,7 +159,11 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
                 return reading("dropped", task.requiredAction?.result ?: (if (task.closedReason == "failed") PhoneMessages.phoneTaskFactsClosedFailed() else ""))
             }
             task.requiredAction?.let { required ->
-                return reading("waiting", if (required.state == "blocked") PhoneMessages.phoneTaskFactsWaitingPrerequisites() else "")
+                // A held step waits on the captain only while a card or an answer of it is theirs to act on.
+                val held = required.state == "blocked" && task.waitingCardId == null && task.minimizedCardId == null &&
+                    task.answerNoteId == null
+                if (!held) return reading("waiting", "")
+                return reading("queued", if (task.blockedBy.isEmpty()) PhoneMessages.phoneTaskFactsWaitingPrerequisites() else dependencyWaitWords(task.blockedBy))
             }
             // A note's answer waits on the captain, with how long (`answerWaitWords`, src/shared/cardLeave.ts).
             if (task.answerNoteId != null) {

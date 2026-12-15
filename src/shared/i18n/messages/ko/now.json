@@ -71,6 +71,7 @@
   "nowPanelBoardMoveChanged": "{key}이(가) 바뀌어서 이동을 취소했어요. 아무것도 기록하지 않았어요.",
   "nowPanelBoardMoveClosed": "끝난 작업은 그대로 있어요. 대신 작업 기록을 여세요.",
   "nowPanelBoardMoveHeld": "보류 중이라 끌어다 놓아서는 시작할 수 없어요. 작업 기록의 시작으로는 할 수 있어요.",
+  "nowPanelBoardMoveHeldStep": "그 작업이 끝나면 카드가 올라와요.",
   "nowPanelBoardMoveNoMergeCard": "이 작업에 올라온 병합 카드가 없어서 여기에서 끝낼 수 없어요.",
   "nowPanelBoardMoveNotWaiting": "결정이 준비되어야만 작업이 선장님을 기다림에 들어가요.",
   "nowPanelBoardMoveParentStart": "부분들이 이미 계획되어 있어요. 상위 작업이 아니라 부분을 시작하세요.",

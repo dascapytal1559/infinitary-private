@@ -3,7 +3,7 @@ source:
   start:
     "806201a37b5f0720"
   "#where-a-task-stands":
-    "efaed21c967abc09"
+    "e53b6aeb4ed7ff2b"
   "#the-mark-beside-each-task":
     "b439081ad954bb46"
   "#the-task-board":
@@ -50,6 +50,7 @@ Tarefas, à direita da janela, lista suas tarefas conforme onde cada uma está:
   Uma tarefa que só outra pessoa pode mover, como os mantenedores de outro projeto, aparece por último em **aguardando outras pessoas**, e uma que você adiou até dizer aparece em **adiado por você**; nenhuma conta como trabalhando.
   Uma tarefa que você adiou sai de **adiado por você** assim que volta a trabalhar por conta própria.
 - **Na fila**: ela começa sozinha assim que aquilo que ela aguarda estiver concluído, como outra tarefa.
+  Uma etapa que só você pode fazer também aparece aqui enquanto outro trabalho a segura, e passa para **Aguardando você** quando o cartão dela aparece.
 - **Backlog**: ela espera você iniciá-la.
   Pressione **Iniciar** na linha dela quando quiser que ela comece.
   Uma tarefa atribuída ao seu imediato, como uma etapa que ele faz sozinho depois de uma mesclagem, também espera aqui: o **Iniciar** dela a entrega ao seu imediato em vez de a um tripulante. Quando seu imediato a recebe, ela passa para **Trabalhando**, mostra *Com seu imediato* e não tem mais **Iniciar**, e fica até seu imediato fechá-la.

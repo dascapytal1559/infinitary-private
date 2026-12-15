@@ -73,6 +73,7 @@
   "nowPanelBoardMoveChanged": "{key} hat sich geändert, daher wurde das Verschieben abgebrochen. Es wurde nichts geschrieben.",
   "nowPanelBoardMoveClosed": "Abgeschlossene Arbeit bleibt, wo sie ist. Öffne stattdessen ihr Protokoll.",
   "nowPanelBoardMoveHeld": "Sie wird zurückgehalten, daher kann Ziehen sie nicht starten. „Starten“ in ihrem Protokoll kann es.",
+  "nowPanelBoardMoveHeldStep": "Ihre Karte erscheint für dich, sobald diese Arbeit erledigt ist.",
   "nowPanelBoardMoveNoMergeCard": "Für sie liegt keine Karte zum Zusammenführen bereit, daher kann sie hier nichts abschließen.",
   "nowPanelBoardMoveNotWaiting": "Nur eine anstehende Entscheidung bringt eine Aufgabe nach „Wartet auf dich“.",
   "nowPanelBoardMoveParentStart": "Ihre Teile sind schon geplant. Starte einen Teil, nicht den Container.",

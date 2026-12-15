@@ -154,9 +154,11 @@ export function taskWaitsOf(input: {
         : {}),
       next: { kind: "start", at: gate.until },
     });
+  // A held step's own captain gate asks nothing yet: its card waits for that work.
+  const step = delivery?.captainAction;
   if (
     decision ||
-    (record.status === "open" && gate?.kind === "captain") ||
+    (record.status === "open" && gate?.kind === "captain" && step?.state !== "blocked") ||
     (posture?.state === "idle" && posture.reason === "captain")
   )
     waits.push({
@@ -167,9 +169,14 @@ export function taskWaitsOf(input: {
     });
   // A parent's parts do its work and it has no Start, so it never waits for
   // one: its record names what its parts do (INF-6805's plan, item 2). A task
-  // handed to the first mate is being done and waits for no Start either.
+  // handed to the first mate is being done and waits for no Start either, and a
+  // required step has none: Start refuses it.
   if (
-    (record.status === "open" && record.startPolicy === "on-request" && !parts && !handed) ||
+    (record.status === "open" &&
+      record.startPolicy === "on-request" &&
+      !parts &&
+      !handed &&
+      !step) ||
     (record.status === "active" && record.backlogSince != null)
   )
     waits.push({

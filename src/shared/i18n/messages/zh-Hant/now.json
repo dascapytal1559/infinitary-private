@@ -71,6 +71,7 @@
   "nowPanelBoardMoveChanged": "{key} 已有變動，所以移動已取消。沒有寫入任何內容。",
   "nowPanelBoardMoveClosed": "已關閉的工作會留在原處。請改為開啟它的紀錄。",
   "nowPanelBoardMoveHeld": "它處於暫緩狀態，所以拖曳無法開始它。它紀錄裡的「開始」可以。",
+  "nowPanelBoardMoveHeldStep": "那項工作完成後，它的卡片會出現給你。",
   "nowPanelBoardMoveNoMergeCard": "它沒有顯示合併卡片，所以無法從這裡完成它。",
   "nowPanelBoardMoveNotWaiting": "只有準備好的決定才會讓任務進入「等你處理」。",
   "nowPanelBoardMoveParentStart": "它的各個部分已經計畫好了。請開始某個部分，而不是上層任務。",

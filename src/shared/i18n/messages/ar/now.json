@@ -81,6 +81,7 @@
   "nowPanelBoardMoveChanged": "تغيّرت {key}، لذا أُلغي النقل. لم يُكتب شيء.",
   "nowPanelBoardMoveClosed": "يبقى العمل المغلق في مكانه. افتح سجل مهمته بدلًا من ذلك.",
   "nowPanelBoardMoveHeld": "إنها معلّقة، لذا لا يمكن للسحب أن يبدأها. يمكن ذلك بزر «بدء» في سجلها.",
+  "nowPanelBoardMoveHeldStep": "تظهر لك بطاقتها عندما يكتمل ذلك العمل.",
   "nowPanelBoardMoveNoMergeCard": "لا توجد بطاقة دمج معروضة لها، لذا لا يمكن إنهاؤها من هنا.",
   "nowPanelBoardMoveNotWaiting": "وحده قرار جاهز يضع مهمة في «بانتظارك».",
   "nowPanelBoardMoveParentStart": "أجزاؤها مخطط لها بالفعل. ابدأ جزءًا، لا المهمة الحاوية.",

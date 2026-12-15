@@ -201738,6 +201738,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your first mate read this task's report as ${provider} refusing its account. That account takes no new crew work, and crew work already on it waits, until you resume it.`;
   }
+  function taskRecordHeldStepGuidance() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تظهر لك بطاقتها عندما يكتمل ذلك العمل.`;
+      case "de":
+        return `Ihre Karte erscheint für dich, sobald diese Arbeit erledigt ist.`;
+      case "es":
+        return `Su tarjeta te aparecerá cuando ese trabajo esté terminado.`;
+      case "fr":
+        return `Sa carte vous sera présentée une fois ce travail terminé.`;
+      case "ja":
+        return `その作業が終わると、このタスクのカードが表示されます。`;
+      case "ko":
+        return `그 작업이 끝나면 카드가 올라와요.`;
+      case "pt-BR":
+        return `O cartão dela aparece para você quando esse trabalho terminar.`;
+      case "ru":
+        return `Её карточка появится, когда эта работа будет завершена.`;
+      case "vi":
+        return `Thẻ của tác vụ sẽ hiện cho bạn khi công việc đó xong.`;
+      case "zh-Hans":
+        return `那项工作完成后，它的卡片会出现给你。`;
+      case "zh-Hant":
+        return `那項工作完成後，它的卡片會出現給你。`;
+      case "en-XA":
+        return `[Îţš çáŕð çöɱéš ûþ ƒöŕ ýöû öñçé ţĥáţ ŵöŕķ îš ðöñé. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its card comes up for you once that work is done.‬`;
+    }
+    return `Its card comes up for you once that work is done.`;
+  }
   function taskRecordLeftBacklogHeldFirstmate() {
     switch (currentLanguage()) {
       case "ar":
@@ -221071,6 +221102,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskRecordCrashHeldGuidance,
     taskRecordCrashHeldNote,
     taskRecordCrewRefusedNote,
+    taskRecordHeldStepGuidance,
     taskRecordLeftBacklogHeldFirstmate,
     taskRecordLeftBacklogHeldYou,
     taskStartWaitsTag,
@@ -227267,6 +227299,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskRecordCrashHeldGuidance": [],
     "taskRecordCrashHeldNote": [],
     "taskRecordCrewRefusedNote": ["provider"],
+    "taskRecordHeldStepGuidance": [],
     "taskRecordLeftBacklogHeldFirstmate": [],
     "taskRecordLeftBacklogHeldYou": [],
     "taskStartWaitsTag": ["task"],
@@ -244960,11 +244993,14 @@ ${FRAME_KEYBOARD_SCRIPT}
         task.requiredAction?.result ?? (task.closedReason === "failed" ? "Failed" : "")
       );
     }
-    if (task.requiredAction)
+    if (task.requiredAction) {
+      const held = task.requiredAction.state === "blocked" && !task.waitingCardId && !task.minimizedCardId && !task.answerNoteId;
+      if (!held) return reading("waiting", "");
       return reading(
-        "waiting",
-        task.requiredAction.state === "blocked" ? "Waiting for prerequisites" : ""
+        "queued",
+        task.blockedBy?.length ? dependencyWaitWords(task.blockedBy) : "Waiting for prerequisites"
       );
+    }
     if (task.answerNoteId)
       return {
         ...reading(
@@ -249145,7 +249181,7 @@ ${autoHeight ? PANEL_AUTO_HEIGHT_STYLE : PANEL_FILL_STYLE}`;
   function presentProjects(projects, tasks) {
     const counts = /* @__PURE__ */ new Map();
     for (const task of tasks) {
-      if (task.answerNoteId || task.waitingCardId || task.minimizedCardId || task.requiredAction && (task.status === "open" || task.status === "active")) {
+      if (task.answerNoteId || task.waitingCardId || task.minimizedCardId || task.requiredAction && task.requiredAction.state !== "blocked" && (task.status === "open" || task.status === "active")) {
         counts.set(task.projectId, (counts.get(task.projectId) ?? 0) + 1);
       }
     }
