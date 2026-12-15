@@ -39,6 +39,17 @@ export const COMPUTERS_PER_PAGE = 6;
 export const PROJECTS_PER_PAGE = 9;
 
 /**
+ * Where project groups sit on the ellipse around the first mate, degrees of
+ * its parametric angle (0 is right, 90 is down), in the order groups arrive:
+ * the first two keep the wings' left and right, and each slot is fixed so a
+ * group joining takes a free seat instead of moving the others to even
+ * spacing.
+ */
+const ELLIPSE_SLOTS = [0, 180, 45, 225, 135, 315, 90, 270] as const;
+/** The box's width over its height before the stage has measured it. */
+const DEFAULT_BOX_ASPECT = 1.6;
+
+/**
  * The multi-computer stage the captain chose on the FI3-1519 plan: every
  * other computer's crew form the home formation at a share of its size, in
  * two wings left and right of the home formation beyond its edge plus a
@@ -136,6 +147,8 @@ export class ComputerOrbits extends CrewOrbit {
   /** The board's own reading, which alone says a closing crewmate's row has gone (`groupOf`). */
   private boardProjectOf: CrewGroupingInput["projectOf"] = () => undefined;
   private plan: GroupPlan | null = null;
+  /** The crew box's width over its height: the shape the project groups' ellipse takes (`setBox`). */
+  private boxAspect = DEFAULT_BOX_ASPECT;
   private rosterKey = "";
   constructor(now: number, random: () => number = Math.random) {
     super(now, undefined, random, "adaptive");
@@ -171,6 +184,17 @@ export class ComputerOrbits extends CrewOrbit {
     if (this.projectIds.get(id) === projectId) return;
     this.projectIds.set(id, projectId);
     if (this.grouping && this.present().includes(id)) this.regroup();
+  }
+  /**
+   * The crew box's size, px, as the stage has room for it. While grouping by
+   * project the groups sit on an ellipse of the same shape, so a wide box
+   * gets a long ellipse and a narrow one a tall one (the captain: "Long
+   * eliptical instead of rectangle. Shape follows div box shape").
+   */
+  setBox(width: number, height: number): void {
+    if (!(width > 0) || !(height > 0)) return;
+    // Quantized so a panel gliding open does not restart every seat's spring each frame.
+    this.boxAspect = Math.max(0.5, Math.min(4, Math.round((width / height) * 20) / 20));
   }
   get page(): number {
     return this.pageIndex;
@@ -410,6 +434,12 @@ export class ComputerOrbits extends CrewOrbit {
     const radiusOf = (id: string) =>
       formationRadius(crewed.get(id) ?? 0) * CLUSTER_LAYOUT.sizeShare;
     const seated = this.pagePeers().filter((peer) => (crewed.get(peer.id) ?? 0) > 0);
+    if (this.plan) {
+      const targets = new Map<string, Target>();
+      const groups = seated.map((peer) => ({ id: peer.id, radius: radiusOf(peer.id) }));
+      this.ellipseSeats(groups, homeEdge, targets);
+      return targets;
+    }
     // A cluster joining or leaving moves only its own wing's stack, by half a
     // step, as an orbit's crew re-space for one arriving; the other wing holds
     // still.
@@ -445,6 +475,47 @@ export class ComputerOrbits extends CrewOrbit {
       -1,
     );
     return targets;
+  }
+  /**
+   * Project groups on an ellipse around the home formation with the box's
+   * shape (`boxAspect`): the smallest one on which every group clears the
+   * home formation's edge and its neighbours by the same gaps the wings
+   * keep. Distances only grow with the ellipse, so bisection finds it.
+   */
+  private ellipseSeats(
+    groups: ReadonlyArray<{ id: string; radius: number }>,
+    homeEdge: number,
+    targets: Map<string, Target>,
+  ): void {
+    if (groups.length === 0) return;
+    const at = (k: number, i: number) => {
+      const angle = (ELLIPSE_SLOTS[i % ELLIPSE_SLOTS.length] * Math.PI) / 180;
+      return { x: k * this.boxAspect * Math.cos(angle), y: k * Math.sin(angle) };
+    };
+    const fits = (k: number) =>
+      groups.every((group, i) => {
+        const p = at(k, i);
+        if (Math.hypot(p.x, p.y) < homeEdge + CLUSTER_LAYOUT.gapPx + group.radius) return false;
+        return groups.slice(0, i).every((other, j) => {
+          const q = at(k, j);
+          return (
+            Math.hypot(p.x - q.x, p.y - q.y) >=
+            group.radius + other.radius + CLUSTER_LAYOUT.gapPx + CLUSTER_LAYOUT.stackPx
+          );
+        });
+      });
+    let lo = 0;
+    let hi = 1;
+    while (!fits(hi) && hi < 1e6) hi *= 2;
+    for (let n = 0; n < 40; n++) {
+      const mid = (lo + hi) / 2;
+      if (fits(mid)) hi = mid;
+      else lo = mid;
+    }
+    groups.forEach((group, i) => {
+      const p = at(hi, i);
+      targets.set(group.id, { x: p.x, y: p.y, radius: group.radius, side: p.x < 0 ? -1 : 1 });
+    });
   }
   /**
    * The seats as they stand: each glides to its target on a spring when the

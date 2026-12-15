@@ -1058,6 +1058,12 @@ export function CrewOrbit({
       // The first reach lands before the glide is switched on (./scene.css).
       if (wrapNow && !wrapNow.hasAttribute("data-crew-reach-glides"))
         wrapNow.setAttribute("data-crew-reach-glides", "");
+      if (model instanceof ComputerOrbits) {
+        model.setBox(
+          viewportWidth - glide.rails.left - glide.rails.right,
+          viewportHeight - CREW_FIT.reservePx,
+        );
+      }
       const { scale: fit, offset } = frameScene({
         width: viewportWidth,
         rails: glide.rails,

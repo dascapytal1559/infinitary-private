@@ -249,6 +249,48 @@ describe("the stage grouped by project", () => {
     expect([...drawn].sort()).toEqual(names.map((name) => `${name}-home`).sort());
   });
 
+  // The captain: "Long eliptical instead of rectangle. Shape follows div box
+  // shape". Eight groups sit on an ellipse whose width over height is the box's.
+  it("seats eight project groups on an ellipse that takes the box's shape, clear of each other", () => {
+    const names = ["a", "b", "c", "d", "e", "f", "g", "h"];
+    const seats = (width: number, height: number) => {
+      const model = stage(
+        names.map((name) => `${name}-home`),
+        null,
+        {
+          ...input(),
+          projects: names.map((name) => ({ id: name, name, builtIn: false })),
+          projectOf: (id) => id.replace(/-home$/, ""),
+        },
+      );
+      model.setBox(width, height);
+      model.update(0, true);
+      return model.clusters().filter((c) => c.id !== HOME_COMPUTER);
+    };
+    const spread = (list: Array<{ x: number; y: number; radius: number }>) => ({
+      x: Math.max(...list.map((c) => Math.abs(c.x))),
+      y: Math.max(...list.map((c) => Math.abs(c.y))),
+    });
+    const wide = seats(1600, 640);
+    const tall = seats(640, 1600);
+    expect(wide).toHaveLength(8);
+    // The ellipse's long axis lies along the box's long side: 4:1 and 1:4 boxes
+    // hit the aspect clamp's 4, so the seats' reach keeps that ratio.
+    expect(spread(wide).x / spread(wide).y).toBeGreaterThan(2);
+    expect(spread(tall).y / spread(tall).x).toBeGreaterThan(1.5);
+    // No two groups overlap, and none touches the first mate's formation.
+    for (const list of [wide, tall]) {
+      for (const [i, c] of list.entries()) {
+        expect(Math.hypot(c.x, c.y)).toBeGreaterThan(c.radius + 150);
+        for (const other of list.slice(i + 1)) {
+          expect(Math.hypot(c.x - other.x, c.y - other.y)).toBeGreaterThanOrEqual(
+            c.radius + other.radius,
+          );
+        }
+      }
+    }
+  });
+
   it("keeps a starting crewmate on its computer's group until the board names its project", () => {
     const starting = {
       ...input(),
