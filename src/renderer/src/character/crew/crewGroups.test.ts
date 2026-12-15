@@ -1,7 +1,7 @@
 import type { DeviceView } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import { describe, expect, it } from "vitest";
-import { ComputerOrbits, HOME_COMPUTER } from "./computers";
+import { CLUSTER_LAYOUT, ComputerOrbits, HOME_COMPUTER, PROJECTS_PER_PAGE } from "./computers";
 import {
   builtInProject,
   type CrewGroupingInput,
@@ -11,6 +11,7 @@ import {
 } from "./crewGroups";
 import { applyCrewEvent } from "./crewSignal";
 import { lightFrame, OUT_OF_FOCUS_LIGHT, restedLight } from "./focusLight";
+import { formationRadius } from "./orbitalPlanes";
 
 // Grouping the crew animation by project (docs/crew-orbits.md, "Grouping by
 // project"), as the captain approved it on INF-6955: the middle ring holds the
@@ -482,5 +483,119 @@ describe("the stage grouped by project", () => {
     const lastOtherProg = frame.programs.findLastIndex((p) => !isHome(p.computerId));
     expect(firstHomeProg).toBeGreaterThan(lastOtherProg);
     expect(lastOtherProg).toBeGreaterThanOrEqual(0);
+  });
+});
+
+// The captain's ask on INF-161: "when a new project worker is added the other
+// project clusters shift too much position rather than shifting minimum needed
+// to produce space, like workers around a project already do". The board lists
+// projects in the order they were added, so docs, added second, gains its
+// first crewmate after projects added later already have groups.
+describe("a project joining the stage grouped by project", () => {
+  const ADDED = [
+    "website",
+    "docs",
+    "shop",
+    "studio",
+    "billing",
+    "notes",
+    "mail",
+    "search",
+    "analytics",
+  ];
+  const joining: CrewGroupingInput = {
+    grouping: "project",
+    projects: ADDED.map((id) => ({ id, name: id, builtIn: false })),
+    projectOf: (id) => id.split("-")[0],
+    focus: null,
+  };
+  function crewed(projects: string[]) {
+    const model = new ComputerOrbits(0);
+    for (const project of projects) {
+      model.setPlacement(`${project}-1`, null);
+      model.spawn(`${project}-1`, "working", 0, true, "high");
+    }
+    model.settleBootRoster(0);
+    model.setGrouping(joining);
+    return model;
+  }
+  // As a task's start reaches the stage: its project and placement, then its spark.
+  function start(model: ComputerOrbits, project: string, now: number) {
+    model.setProject(`${project}-1`, project);
+    model.setPlacement(`${project}-1`, null);
+    model.spawn(`${project}-1`, "working", now);
+  }
+  function settle(model: ComputerOrbits, from: number): number {
+    for (let now = from; now <= from + 4000; now += 16) model.update(now);
+    return from + 4016;
+  }
+  const seats = (model: ComputerOrbits) =>
+    Object.fromEntries(
+      model
+        .clusters()
+        .filter((cluster) => cluster.id !== HOME_COMPUTER)
+        .map((cluster) => [cluster.id.slice("project:".length), { x: cluster.x, y: cluster.y }]),
+    );
+  // Settled springs still close the last fraction of a pixel.
+  const expectAt = (seat: { x: number; y: number } | undefined, at: { x: number; y: number }) => {
+    expect(seat?.x).toBeCloseTo(at.x, 1);
+    expect(seat?.y).toBeCloseTo(at.y, 1);
+  };
+  // Every group here holds one crewmate, so a wing's clusters stand one step apart.
+  const halfStep =
+    (2 * formationRadius(1) * CLUSTER_LAYOUT.sizeShare +
+      CLUSTER_LAYOUT.gapPx +
+      CLUSTER_LAYOUT.stackPx) /
+    2;
+
+  it("keeps every group's wing, moving only the stack it joins or leaves by half a step", () => {
+    const model = crewed(["website", "shop", "studio", "billing"]);
+    let now = settle(model, 16);
+    const before = seats(model);
+    expect(Object.keys(before).sort()).toEqual(["billing", "shop", "studio", "website"]);
+
+    start(model, "docs", now);
+    now = settle(model, now);
+    const joined = seats(model);
+    // Docs joins the right wing, holding as many as the left, below the two there.
+    const right = (["website", "studio"] as const).filter(
+      (id) => Math.sign(before[id]?.x ?? 0) === Math.sign(joined.docs?.x ?? 0),
+    );
+    expect(right).toEqual(["website", "studio"]);
+    for (const id of right) {
+      const was = before[id] ?? { x: Number.NaN, y: Number.NaN };
+      expectAt(joined[id], { x: was.x, y: was.y - halfStep });
+    }
+    expect(joined.docs?.y).toBeCloseTo((joined.studio?.y ?? Number.NaN) + 2 * halfStep, 1);
+    // The left wing holds still.
+    expect(joined.shop).toEqual(before.shop);
+    expect(joined.billing).toEqual(before.billing);
+
+    // Shop leaves the left wing: billing moves up half a step to its middle, and the right wing holds still.
+    model.leave("shop-1", "home", now);
+    settle(model, now);
+    const left = seats(model);
+    expect(left.shop).toBeUndefined();
+    const billing = before.billing ?? { x: Number.NaN, y: Number.NaN };
+    expectAt(left.billing, { x: billing.x, y: billing.y - halfStep });
+    for (const id of ["website", "studio", "docs"])
+      expectAt(left[id], joined[id] ?? { x: Number.NaN, y: Number.NaN });
+  });
+
+  it("seats a project joining a full page on the next page, leaving the full one as it was", () => {
+    const full = ADDED.filter((id) => id !== "docs").slice(0, PROJECTS_PER_PAGE - 1);
+    const model = crewed(full);
+    let now = settle(model, 16);
+    const before = seats(model);
+    expect(Object.keys(before)).toHaveLength(PROJECTS_PER_PAGE - 1);
+    expect(model.pages).toBe(1);
+
+    start(model, "docs", now);
+    now = settle(model, now);
+    expect(model.pages).toBe(2);
+    expect(seats(model)).toEqual(before);
+    model.setPage(1);
+    settle(model, now);
+    expect(Object.keys(seats(model))).toEqual(["docs"]);
   });
 });

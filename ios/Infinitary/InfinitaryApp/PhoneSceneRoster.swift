@@ -45,10 +45,11 @@ struct PhoneSceneRoster {
                 let groups = Set(plan.groups.map(\.id))
                 drawn = retained.mapValues { $0.filter { !$0.hasPrefix(PhoneCrewGroups.prefix) || groups.contains($0) } }
             }
-            // Seats are remembered from the last read of a real board, as the desktop remembers them; a new scene seats everyone afresh.
-            let books = key?.generation == generation && key?.grouping == grouping && (value?.sequence ?? -1) >= 0 ? value?.books : nil
+            // Seats and sides are remembered from the last read of a real board, as the desktop remembers them; a new scene
+            // seats everyone afresh.
+            let kept = key?.generation == generation && key?.grouping == grouping && (value?.sequence ?? -1) >= 0 ? value : nil
             var roster = PhoneSceneRoster(board: board, presence: presence, homeName: homeName, inReach: inReach, generation: generation,
-                                          retainedPrograms: drawn, seats: books, grouping: grouping, focus: focus)
+                                          retainedPrograms: drawn, seats: kept?.books, sides: kept?.sides, grouping: grouping, focus: focus)
             if let previous = value, key?.generation == generation {
                 // Keep the panned extent while work departs; a removal must not clip its flight or move the viewport.
                 let left = max(roster.homeX, previous.homeX), right = max(roster.width - roster.homeX, previous.width - previous.homeX)
@@ -147,9 +148,11 @@ struct PhoneSceneRoster {
     var byProject: Bool { !groups.isEmpty }
 
     var books: [String: SeatBook] { Dictionary(uniqueKeysWithValues: computers.map { ($0.id, $0.book) }) }
+    /// Each group's center from home's, right positive: the side it sits on and how far out, which the next roster keeps.
+    var sides: [String: Double] { Dictionary(uniqueKeysWithValues: computers.filter { $0.id != "home" }.map { ($0.id, $0.x - homeX) }) }
 
     init(board: PhoneBoard?, presence: [PhoneComputerPresence], homeName: String, inReach: Bool, generation: Int, retainedPrograms: [String: Set<String>] = [:], seats previous: [String: SeatBook]? = nil,
-         grouping: String = "computer", focus: String? = nil) {
+         sides kept: [String: Double]? = nil, grouping: String = "computer", focus: String? = nil) {
         self.generation = generation; sequence = board?.seq ?? -1; self.inReach = inReach
         let all = board?.tasks ?? []
         allTasks = all; links = board?.links ?? []
@@ -196,14 +199,33 @@ struct PhoneSceneRoster {
                             pinned: pinned, sky: sky, skyReach: skyReach, book: book, share: share, radius: radius)
         }
         var left = -computers[0].width / 2, right = computers[0].width / 2
-        for i in computers.indices where i > 0 {
+        let index = Dictionary(uniqueKeysWithValues: ids.enumerated().map { ($1, $0) })
+        let wings = Self.wings(Array(ids.dropFirst()), kept: kept ?? [:])
+        for id in wings.right {
+            guard let i = index[id] else { continue }
             let half = computers[i].width / 2
-            if i % 2 == 1 { computers[i].x = right + half; right += half * 2 }
-            else { computers[i].x = left - half; left -= half * 2 }
+            computers[i].x = right + half; right += half * 2
+        }
+        for id in wings.left {
+            guard let i = index[id] else { continue }
+            let half = computers[i].width / 2
+            computers[i].x = left - half; left -= half * 2
         }
         width = right - left; homeX = -left
         for i in computers.indices { computers[i].x -= left }
         height = max(320, (computers.map(\.extent).max() ?? 140) * 2 + 64)
+    }
+    /// Which side of home each group sits on, nearest first (docs/crew-orbits.md, "Multiple work computers"): a group keeps
+    /// its side and its place outward from `kept`, and a new one goes outermost on the side holding fewer, the right on a
+    /// tie, so the first sits right of home and the second left. A group joining or leaving moves no group on the other
+    /// side and none nearer home, as the desktop's wings hold still for a cluster joining the other.
+    static func wings(_ ids: [String], kept: [String: Double]) -> (right: [String], left: [String]) {
+        var right = ids.filter { (kept[$0] ?? 0) > 0 }.sorted { (kept[$0] ?? 0) < (kept[$1] ?? 0) }
+        var left = ids.filter { (kept[$0] ?? 0) < 0 }.sorted { (kept[$0] ?? 0) > (kept[$1] ?? 0) }
+        for id in ids where kept[id] == nil {
+            if right.count <= left.count { right.append(id) } else { left.append(id) }
+        }
+        return (right, left)
     }
     /// Every task the Tasks list shows under Pinned, in its order: each pinned task, oldest pin first, with its parts under it.
     static func pinnedOrder(_ board: PhoneBoard?) -> [String] {

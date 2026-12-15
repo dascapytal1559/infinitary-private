@@ -161,4 +161,30 @@ class PhoneCrewGroupsTest {
         assertTrue("Other far draws before other near", otherFarLast in 0 until otherNearFirst)
         assertTrue("Other near draws before Scratch far", otherNearLast in 0 until scratchFarFirst)
     }
+
+    /**
+     * The captain's ask on INF-161: "when a new project worker is added the other project clusters shift too much position
+     * rather than shifting minimum needed to produce space, like workers around a project already do". The board lists
+     * projects in the order they were added, so docs, added second, gains its first crewmate after projects added later
+     * already have groups; it goes outermost on the right, and every other group keeps its side and its place from home.
+     */
+    @Test
+    fun aProjectJoiningLeavesEveryOtherGroupWhereItWas() {
+        val added = listOf("website", "docs", "shop", "studio", "billing")
+        val projects = added.map { mapOf("id" to it, "name" to it, "repo" to mapOf("name" to it, "kind" to "git")) }
+        val cache = PhoneSceneRoster.Cache()
+        fun sides(crew: List<String>, revision: Int): Map<String, Double> =
+            cache.read(SceneBoards.board(revision, crew.map { task("$it-1", it) }, projects), emptyList(), "Mac", true, 1, revision, "project", null)
+                .sides.mapKeys { it.key.removePrefix(PhoneCrewGroups.PREFIX) }
+        val before = sides(listOf("website", "shop", "studio", "billing"), 1)
+        assertEquals(listOf("billing", "shop", "studio", "website"), before.keys.sorted())
+        val joined = sides(listOf("website", "docs", "shop", "studio", "billing"), 2)
+        for ((id, at) in before) assertEquals("$id keeps its side and its place from home", at, joined[id]!!, 0.0)
+        assertTrue("Docs goes outermost on the right", joined["docs"]!! > maxOf(before["website"]!!, before["studio"]!!))
+        // Shop, nearest home on the left, leaves: billing moves in, and the right holds still.
+        val left = sides(listOf("website", "docs", "studio", "billing"), 3)
+        for (id in listOf("website", "studio", "docs")) assertEquals("$id holds still", joined[id]!!, left[id]!!, 0.0)
+        assertTrue("Billing moves in toward home", left["billing"]!! > joined["billing"]!!)
+        assertTrue("Billing stays on the left", left["billing"]!! < 0)
+    }
 }

@@ -117,7 +117,8 @@ Remote glyphs start at 23 px (18 px past twelve crew) with home's depth cue, nea
 Crew labels follow the home rule cluster by cluster, under the same Appearance choice: shown while that cluster has one occupied orbit with twelve crew or fewer, hidden past that (`crewModelLabelsVisible` over that cluster's frames); a hidden name stays readable to the keyboard.
 
 **Seats.**
-The clusters with crew on the page sit in two wings (`ComputerOrbits.targets`): the first computer in pairing order right of the home formation, the second left, the third right again, stacked top to bottom within a wing and centered on the first mate's height.
+The clusters with crew on the page sit in two wings (`ComputerOrbits.targets`): the first computer in pairing order right of the home formation, the second left, the third right again, stacked top to bottom within a wing in the page's order and centered on the first mate's height.
+A cluster keeps the wing it sits in, and a newly seated one joins the wing holding fewer, the right on a tie, so one joining or leaving moves only its own wing's stack, by half a step, and the other wing holds still, as an orbit's crew re-space for one arriving (the captain: "shifting minimum needed to produce space, like workers around a project already do").
 A wing stands beyond the home formation's edge - its outer occupied orbit or galaxy rim, plus half a glyph - by a 40 px gap plus its widest cluster's radius, and stacked clusters keep that gap plus room for a name between them.
 A computer with no crew keeps no seat, so the others close up; its first crewmate seats it.
 A seat glides on a spring when the formations around it grow or shrink (each of home's first 24 crew moves both wings about 4.6 px out), a new seat appears in place, and reduced motion settles seats at once.
@@ -212,7 +213,7 @@ The rule is `groupPlanOf` and `groupOf` in `character/crew/crewGroups.ts`, pure 
 - A starting crewmate takes its project's group from its first frame: its start's change (`task_changed`'s `projectId`) names its project ahead of the board, which is pushed after it, and the stage prefers the change's word (`ComputerOrbits.setProject`).
 - A crewmate whose project nothing names yet, as when an older core's change carries no project and its spawn arrives before its board row, keeps its computer's group until the row arrives; the others keep theirs.
 - A crewmate the board has named a project for keeps the group it sits in, a project group or the first mate's ring, when the board stops naming it, as when a closing task's row goes before its fall home starts, so it falls home from there (`ComputerOrbits.groupOf`); one the board has never named still follows its computer's group, so a late placement moves it.
-- Every other crewmate sits in its project's group, `project:` and the project's id, named for the project and seated in the board's order.
+- Every other crewmate sits in its project's group, `project:` and the project's id, named for the project; groups are seated in the order they joined the stage, so a project gaining crew takes the last seat, on the last page or a new one, and no group already seated changes wing or page (`ComputerOrbits.steady`).
 - The first mate's ring, which now holds crew from every computer, is named for the middle project while that project's crew sit there, and has no name otherwise (the captain's choice; `ComputerOrbits.computers`, `labeled`).
 
 A group is a cluster as above, with a sun where a computer has its name under it: the same wings, seats, half-size formation, paging, sparks and falls home, and a program whose parts run on two computers draws once in its project's group.
@@ -222,7 +223,7 @@ A project group whose last crewmate is leaving stays on the stage until its fall
 With one group of the person's own and nothing away, everyone sits on the first mate's ring and the stage is the single-computer one.
 Until the board names any project, as before the first board or with an older home, the stage stays grouped by computer.
 While a crewmate's summary is open, the light falls on its computer's crew across every group (the captain's answer: "Its computer's crew, across every group"; `restedLight` with the stage's `computerOf`), in place of its project's.
-`crewGroups.test.ts` holds the rule and the stage: one project across two computers in one group, eight groups on a page with the ninth on the next, an away computer's frozen group, a starting crewmate seated in its project's group from its start's change, a crewmate whose project is not named yet and its late placement, one the board stops naming as it closes in a project group or on the first mate's ring, a stage of one group, a program drawn once, a leaving group's fall home, switching off, and the rest light.
+`crewGroups.test.ts` holds the rule and the stage: one project across two computers in one group, eight groups on a page with the ninth on the next, an away computer's frozen group, a starting crewmate seated in its project's group from its start's change, a crewmate whose project is not named yet and its late placement, one the board stops naming as it closes in a project group or on the first mate's ring, a stage of one group, a program drawn once, a leaving group's fall home, switching off, the rest light, and a project joining or leaving that moves only its own wing's stack or takes the next page.
 
 ## Project suns
 

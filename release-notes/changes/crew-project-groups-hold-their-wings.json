@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "crew-project-groups-hold-their-wings",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Project groups in the crew animation stay put when another project starts work",
+      "body": "When the crew animation is grouped by project and a project gains its first worker, the groups already on the stage keep their sides, and only the groups on the side the new one joins slide apart to make room, on desktop, iPhone, iPad and Android. Before, groups could swap sides, crossing the first mate, or move to another page.",
+      "noPicture": "The change is in how groups move while a project joins, which a still picture cannot show.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -21,6 +21,7 @@ class PhoneSceneRoster(
     val generation: Int,
     retainedPrograms: Map<String, Set<String>> = emptyMap(),
     seats: Map<String, SeatBook>? = null,
+    kept: Map<String, Double>? = null,
     grouping: String = "computer",
     focus: String? = null,
 ) {
@@ -68,9 +69,10 @@ class PhoneSceneRoster(
                 val groups = plan.groups.map { it.id }.toSet()
                 drawn = retained.mapValues { (_, at) -> at.filter { !it.startsWith(PhoneCrewGroups.PREFIX) || it in groups }.toSet() }
             }
-            // Seats are remembered from the last read of a real board, as the desktop remembers them; a new scene seats everyone afresh.
-            val books = if (key?.generation == generation && key?.grouping == grouping && (had?.sequence ?: -1) >= 0) had?.books else null
-            val roster = PhoneSceneRoster(board, presence, homeName, inReach, generation, drawn, books, grouping, focus)
+            // Seats and sides are remembered from the last read of a real board, as the desktop remembers them; a new scene
+            // seats everyone afresh.
+            val kept = if (key?.generation == generation && key?.grouping == grouping && (had?.sequence ?: -1) >= 0) had else null
+            val roster = PhoneSceneRoster(board, presence, homeName, inReach, generation, drawn, kept?.books, kept?.sides, grouping, focus)
             if (had != null && key?.generation == generation) {
                 // Keep the panned extent while work departs; a removal must not clip its flight or move the viewport.
                 val left = max(roster.homeX, had.homeX); val right = max(roster.width - roster.homeX, had.width - had.homeX)
@@ -188,6 +190,9 @@ class PhoneSceneRoster(
     /** Each computer's seats, which the next roster of this scene starts from. */
     val books: Map<String, SeatBook> get() = computers.associate { it.id to it.book }
 
+    /** Each group's center from home's, right positive: the side it sits on and how far out, which the next roster keeps. */
+    val sides: Map<String, Double> get() = computers.filter { it.id != "home" }.associate { it.id to it.x - homeX }
+
     init {
         val all = allTasks
         val programs = all.filter { it.program == true && (it.status == "active" || it.status == "open") }
@@ -237,11 +242,17 @@ class PhoneSceneRoster(
             )
         }
         var left = -computers[0].width / 2; var right = computers[0].width / 2
-        for (i in computers.indices) {
-            if (i == 0) continue
-            val half = computers[i].width / 2
-            if (i % 2 == 1) { computers[i].x = right + half; right += half * 2 }
-            else { computers[i].x = left - half; left -= half * 2 }
+        val byId = computers.associateBy { it.id }
+        val (rightWing, leftWing) = wings(computers.drop(1).map { it.id }, kept.orEmpty())
+        for (id in rightWing) {
+            val computer = byId[id] ?: continue
+            val half = computer.width / 2
+            computer.x = right + half; right += half * 2
+        }
+        for (id in leftWing) {
+            val computer = byId[id] ?: continue
+            val half = computer.width / 2
+            computer.x = left - half; left -= half * 2
         }
         width = right - left; homeX = -left
         for (computer in computers) computer.x -= left
@@ -261,6 +272,19 @@ class PhoneSceneRoster(
     fun groupID(task: SceneTask): String = groups[task.id] ?: computerID(task)
 
     companion object {
+        /**
+         * Which side of home each group sits on, nearest first (docs/crew-orbits.md, "Multiple work computers"): a group
+         * keeps its side and its place outward from `kept`, and a new one goes outermost on the side holding fewer, the
+         * right on a tie, so the first sits right of home and the second left. A group joining or leaving moves no group on
+         * the other side and none nearer home, as the desktop's wings hold still for a cluster joining the other.
+         */
+        fun wings(ids: List<String>, kept: Map<String, Double>): Pair<List<String>, List<String>> {
+            val right = ids.filter { (kept[it] ?: 0.0) > 0.0 }.sortedBy { kept[it] ?: 0.0 }.toMutableList()
+            val left = ids.filter { (kept[it] ?: 0.0) < 0.0 }.sortedByDescending { kept[it] ?: 0.0 }.toMutableList()
+            for (id in ids) if (id !in kept) { if (right.size <= left.size) right += id else left += id }
+            return right to left
+        }
+
         /** The computer a crewmate runs on, whatever group it sits in. */
         fun computerID(task: SceneTask): String {
             task.executionDeviceId?.let { return it }

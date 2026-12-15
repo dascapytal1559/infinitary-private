@@ -168,4 +168,38 @@ final class PhoneCrewGroupsTests: XCTestCase {
         XCTAssertLessThan(sunIdx, otherNearFirst, "Other project's near worker draws above its sun")
         XCTAssertLessThan(otherNearLast, scratchFarFirst, "Scratch center far worker draws above other projects' near workers and suns")
     }
+
+    /// The captain's ask on INF-161: "when a new project worker is added the other project clusters shift too much position
+    /// rather than shifting minimum needed to produce space, like workers around a project already do". The board lists
+    /// projects in the order they were added, so docs, added second, gains its first crewmate after projects added later
+    /// already have groups; it goes outermost on the right, and every other group keeps its side and its place from home.
+    @MainActor func testAProjectJoiningLeavesEveryOtherGroupWhereItWas() throws {
+        let added = ["website", "docs", "shop", "studio", "billing"]
+        func board(_ crew: [String], seq: Int) throws -> PhoneBoard {
+            let json: [String: Any] = [
+                "seq": seq, "links": [[String: Any]](),
+                "projects": added.map { ["id": $0, "name": $0, "repo": ["name": $0, "kind": "git"]] },
+                "tasks": crew.map { ["id": $0 + "-1", "key": $0 + "-1", "projectId": $0, "kind": "work", "title": $0, "status": "active",
+                                     "createdAt": 0.0, "blockedBy": [String](), "activity": "running"] },
+            ]
+            return try JSONDecoder().decode(PhoneBoard.self, from: JSONSerialization.data(withJSONObject: json))
+        }
+        let cache = PhoneSceneRoster.Cache()
+        func sides(_ crew: [String], revision: Int) throws -> [String: Double] {
+            let roster = cache.read(board: try board(crew, seq: revision), presence: [], homeName: "Mac", inReach: true, generation: 1,
+                                    revision: revision, grouping: "project", focus: nil)
+            return Dictionary(uniqueKeysWithValues: roster.sides.map { ("\($0.key.dropFirst(PhoneCrewGroups.prefix.count))", $0.value) })
+        }
+        let before = try sides(["website", "shop", "studio", "billing"], revision: 1)
+        XCTAssertEqual(before.keys.sorted(), ["billing", "shop", "studio", "website"])
+        let joined = try sides(["website", "docs", "shop", "studio", "billing"], revision: 2)
+        for id in before.keys { XCTAssertEqual(joined[id], before[id], "\(id) keeps its side and its place from home") }
+        let docs = try XCTUnwrap(joined["docs"])
+        XCTAssertGreaterThan(docs, max(before["website"] ?? 0, before["studio"] ?? 0), "Docs goes outermost on the right")
+        // Shop, nearest home on the left, leaves: billing moves in, and the right holds still.
+        let left = try sides(["website", "docs", "studio", "billing"], revision: 3)
+        for id in ["website", "studio", "docs"] { XCTAssertEqual(left[id], joined[id], "\(id) holds still") }
+        XCTAssertGreaterThan(left["billing"] ?? 0, joined["billing"] ?? 0, "Billing moves in toward home")
+        XCTAssertLessThan(left["billing"] ?? 0, 0, "Billing stays on the left")
+    }
 }

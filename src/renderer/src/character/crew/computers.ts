@@ -92,8 +92,10 @@ export type ComputerCluster = {
   /** The cluster's outer orbit as painted, px. */
   radius: number;
 };
-/** Where a cluster is headed, and its springs that carry it there. */
-type Seat = { x: Spring; y: Spring; radius: number };
+/** Where a cluster is headed, its springs that carry it there, and its wing: 1 right, -1 left. */
+type Seat = { x: Spring; y: Spring; radius: number; side: Side };
+type Side = 1 | -1;
+type Target = { x: number; y: number; radius: number; side: Side };
 type LocalOrbit = {
   model: CrewOrbit;
   time: number;
@@ -113,6 +115,8 @@ export class ComputerOrbits extends CrewOrbit {
   private projectIds = new Map<string, string>();
   private locals = new Map<string, LocalOrbit>();
   private seats = new Map<string, Seat>();
+  /** While grouping by project, the groups in the order they joined the stage (`steady`). */
+  private arrival: string[] = [];
   private clock: number;
   private pageIndex = 0;
   private positions = new Map<string, ComputerCluster>();
@@ -339,11 +343,24 @@ export class ComputerOrbits extends CrewOrbit {
         : undefined;
       return [
         { id: HOME_COMPUTER, name: middle?.name ?? "", reachable: true },
-        ...groups.map((group) => ({ ...group, reachable: true })),
-        ...held,
+        ...this.steady([...groups.map((group) => ({ ...group, reachable: true })), ...held]),
       ];
     }
+    this.arrival = [];
     return [{ id: HOME_COMPUTER, name: this.homeName, reachable: true }, ...this.machines()];
+  }
+  /**
+   * `peers` in the order they joined the stage: one already there keeps its
+   * place and a new one goes last. The board orders projects by when they were
+   * added, so a project gaining crew would otherwise take a place among the
+   * groups already seated and move every group after it to another wing or
+   * page.
+   */
+  private steady<T extends { id: string }>(peers: readonly T[]): T[] {
+    const byId = new Map(peers.map((peer) => [peer.id, peer]));
+    this.arrival = this.arrival.filter((id) => byId.has(id));
+    for (const peer of peers) if (!this.arrival.includes(peer.id)) this.arrival.push(peer.id);
+    return this.arrival.flatMap((id) => byId.get(id) ?? []);
   }
   /** The other computers, in pairing order, and any removed one whose crew are still here. */
   private machines(): Array<Pick<ComputerCluster, "id" | "name" | "reachable" | "away">> {
@@ -375,13 +392,15 @@ export class ComputerOrbits extends CrewOrbit {
     return this.computers().slice(1 + this.pageIndex * peers, 1 + (this.pageIndex + 1) * peers);
   }
   /**
-   * Where each crewed computer on the page is headed: the wings. The first
-   * sits right of the home formation, the second left, then they stack top
-   * to bottom within a wing; a computer with no crew keeps no seat. Every
-   * seat clears the home formation's edge by the gap, and a wing's seats
-   * stand as far out as its widest cluster needs.
+   * Where each crewed computer on the page is headed: the wings. A cluster
+   * keeps the wing it sits in; a new one joins the wing holding fewer, the
+   * right on a tie, so the first sits right of the home formation and the
+   * second left. They stack top to bottom within a wing in the page's order;
+   * a computer with no crew keeps no seat. Every seat clears the home
+   * formation's edge by the gap, and a wing's seats stand as far out as its
+   * widest cluster needs.
    */
-  private targets(): Map<string, { x: number; y: number; radius: number }> {
+  private targets(): Map<string, Target> {
     const crewed = new Map<string, number>();
     for (const id of this.present()) {
       const computer = this.groupOf(id);
@@ -391,8 +410,19 @@ export class ComputerOrbits extends CrewOrbit {
     const radiusOf = (id: string) =>
       formationRadius(crewed.get(id) ?? 0) * CLUSTER_LAYOUT.sizeShare;
     const seated = this.pagePeers().filter((peer) => (crewed.get(peer.id) ?? 0) > 0);
-    const targets = new Map<string, { x: number; y: number; radius: number }>();
-    const wing = (list: typeof seated, side: 1 | -1) => {
+    // A cluster joining or leaving moves only its own wing's stack, by half a
+    // step, as an orbit's crew re-space for one arriving; the other wing holds
+    // still.
+    const sides = new Map<string, Side>();
+    for (const peer of seated) {
+      const side = this.seats.get(peer.id)?.side;
+      if (side) sides.set(peer.id, side);
+    }
+    const count = (side: Side) => [...sides.values()].filter((each) => each === side).length;
+    for (const peer of seated)
+      if (!sides.has(peer.id)) sides.set(peer.id, count(1) <= count(-1) ? 1 : -1);
+    const targets = new Map<string, Target>();
+    const wing = (list: typeof seated, side: Side) => {
       if (list.length === 0) return;
       const widest = Math.max(...list.map((peer) => radiusOf(peer.id)));
       const step = 2 * widest + CLUSTER_LAYOUT.gapPx + CLUSTER_LAYOUT.stackPx;
@@ -402,15 +432,16 @@ export class ComputerOrbits extends CrewOrbit {
           x,
           y: (j - (list.length - 1) / 2) * step,
           radius: radiusOf(peer.id),
+          side,
         });
       });
     };
     wing(
-      seated.filter((_, i) => i % 2 === 0),
+      seated.filter((peer) => sides.get(peer.id) === 1),
       1,
     );
     wing(
-      seated.filter((_, i) => i % 2 === 1),
+      seated.filter((peer) => sides.get(peer.id) === -1),
       -1,
     );
     return targets;
@@ -429,6 +460,7 @@ export class ComputerOrbits extends CrewOrbit {
           x: new Spring(target.x, 0.7, 1),
           y: new Spring(target.y, 0.7, 1),
           radius: target.radius,
+          side: target.side,
         };
         this.seats.set(id, seat);
       }
