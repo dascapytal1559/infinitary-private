@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "card-place-seen-answer",
+      "reason": "The card-place browser test answers the card's sighting, which the window sends some time after the card draws, so a slow run no longer fails its check for unanswered requests. Test only; no shipped behavior changed."
+    }
+  ]
+}
