@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "keep-open-fixture-drops-project-icons",
+      "reason": "Test only: the keep-open retirement fixture drops the project icon table with the other tables newer than its rebuilt schema, so reopening runs that migration once."
+    }
+  ]
+}
