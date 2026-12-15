@@ -193,6 +193,8 @@ export type OrbitFrame = {
   galaxy?: { blend: number; dust: DustMote[] };
   /** The projects at the middle of their crew's groups, while grouping by project. */
   suns?: ProjectSun[];
+  /** The ellipse the project groups sit on, as half-width and half-height from the Firstmate's center, px; absent with no group seated on it. */
+  projectPath?: { a: number; b: number };
 };
 
 /**

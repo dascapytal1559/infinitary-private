@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "ui-kit-gallery-star-glyph",
+      "reason": "The design library's coherence gallery, a development fixture no product path turns on, now draws the fork's star glyph, so its test that the gallery shows every library export passes again; no app behavior changes."
+    }
+  ]
+}

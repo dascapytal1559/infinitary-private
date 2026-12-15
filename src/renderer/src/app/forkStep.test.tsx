@@ -112,6 +112,38 @@ describe("the fork's update step", () => {
     });
   });
 
+  // FORK.md, "Updating itself": while the kept build is older than main,
+  // Restart at it is the secondary beside Build, a failed build of main too.
+  describe("when the build of main fails beside an older kept build", () => {
+    const failed = { ...MOVED, built: { commit: "f4ba5ed" }, unbuilt: 2, failed: true };
+    const said = {
+      problem: m.updateForkBuildFailed({
+        commit: "326c2e7",
+        log: "~/Library/Application Support/infinitary.fork-builds/326c2e7/build.log",
+      }),
+    };
+
+    it("keeps Restart to the kept build as the secondary beside Build main", () => {
+      const ready = status(failed, { ...said, install: { asksPassword: false, restarts: true } });
+      expect(forkStep(ready, pressed)).toMatchObject({
+        state: "failed",
+        problem: true,
+        headline: said.problem,
+        primary: { action: "build" },
+        secondary: { action: "install" },
+      });
+      expect(buttons(ready)).toEqual([
+        m.updateForkRestartTo({ commit: "f4ba5ed" }),
+        m.updateForkBuildMain(),
+      ]);
+    });
+
+    // Only a ready build installs (FORK.md, "Restart"); the core marks one with `install`.
+    it("offers Build main alone once the core says no build can be installed", () => {
+      expect(buttons(status(failed, said))).toEqual([undefined, m.updateForkBuildMain()]);
+    });
+  });
+
   it("offers nothing once the running build is main", () => {
     const current = { ...MOVED, behind: 0, unbuilt: 0, newOnMain: [], main: MOVED.running };
     const step = forkStep(status(current), pressed);
@@ -250,6 +282,30 @@ describe("the fork's update part", () => {
     expect(out).not.toContain('data-fork-point="upstream"');
     expect(out).not.toContain("stroke-dasharray");
     expect(out).toContain('data-fork-point="main"');
+  });
+
+  // INF-176: once upstream moves past a sync merge, the graph still draws the
+  // merge curve down to local main, the sync point on upstream's line, and the
+  // +N count on the stretch past the sync point.
+  it("draws the sync merge curve and upstream count when upstream moved past the merge", () => {
+    const syncedMoved: ForkUpdate = {
+      ...MOVED,
+      upstream: {
+        commit: "2fee55f",
+        at: NOW - 2 * 60_000,
+        notInMain: 3,
+        commits: [{ commit: "2fee55f", subject: "perf(devices): log move hand-over steps" }],
+        base: { commit: "6bb23d7", tag: "v0.8.19" },
+        synced: { from: { commit: "452b0f0", tag: "v0.8.18" } },
+      },
+    };
+    const out = html(<ForkUpdatePart status={status(syncedMoved)} now={NOW} />);
+    // Default SSR width is 348 px (not wide): xRight = 343, xSync = 343 - 74 = 269.
+    expect(out).toContain('d="M 269 10 C ');
+    expect(out).toContain('cx="269" cy="10" r="3"');
+    expect(out).toContain('cx="343" cy="10" r="4.25"');
+    expect(out).toMatch(/data-fork-span="On upstream, not in main"[\s\S]*\+3/);
+    expect(out).not.toContain(m.updateForkSynced());
   });
 });
 

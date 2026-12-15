@@ -4361,7 +4361,8 @@
     <string name="phoneSettingsComputerSummary">%1$s · %2$s</string>
     <string name="phoneSettingsConversationStays">Разговор остаётся на вашем компьютере.</string>
     <string name="phoneSettingsCrewGrouping">Группировать анимацию экипажа по проектам</string>
-    <string name="phoneSettingsCrewGroupingScope">Члены экипажа каждого проекта кружат вместе в анимации экипажа, на каком бы компьютере они ни работали. Действует только на этом %2$s. У компьютера %1$s своя настройка.</string>
+    <string name="phoneSettingsCrewGroupingDeviceScope">Члены экипажа каждого проекта кружат вместе в анимации экипажа, на каком бы компьютере они ни работали. Действует только на этом %2$s. У компьютера %1$s своя настройка.</string>
+    <string name="phoneSettingsCrewGroupingScope">Члены экипажа каждого проекта кружат вместе в анимации экипажа, на каком бы компьютере они ни работали. Задаётся на компьютере %1$s, поэтому его окна тоже следуют этой настройке.</string>
     <string name="phoneSettingsDevices">Устройства</string>
     <string name="phoneSettingsFoldSplit">Разделять по сгибу</string>
     <string name="phoneSettingsFoldSplitScope">Когда этот телефон раскрыт как книга, по одну сторону сгиба он показывает вкладки «Задачи» и «Активность», а по другую — вкладку «Главная». Выключите, чтобы раскладка была как на iPad.</string>

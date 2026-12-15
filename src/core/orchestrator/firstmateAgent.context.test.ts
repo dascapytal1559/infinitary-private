@@ -16,6 +16,7 @@ import {
 import { pngImage } from "../../../tests/helpers/images";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { readTaskQueryText } from "../../../tests/helpers/taskQueryText";
 import {
   SEQUENCES_SEED,
   SEQUENCES_SKILL_RELATIVE_PATH,
@@ -99,6 +100,72 @@ describe("the roster places started children under their parent", () => {
       expect.objectContaining({ project: "SCR", unstarted: 2 }),
     ]);
     expect(JSON.stringify(context)).not.toContain("An earlier part");
+    session.emitTurnEnd("Listed.");
+    session.resolveNextPrompt();
+    await tick();
+  });
+});
+
+// The captain (FORK.md, "Held steps read Queued"): a step only they can do waits on the work
+// that holds its card, not on them, so the first mate is not told it is waiting on them either.
+describe("a step held by other work, as the first mate reads it", () => {
+  it("counts it waiting on nobody and words its wait as that work until its card can go up", async () => {
+    const { agent, session, specs, tasks } = setup({
+      seedTasks: [
+        {
+          id: "release",
+          title: "Release the phone build",
+          status: "queued",
+          startPolicy: "on-request",
+        },
+        {
+          id: "change",
+          title: "Name the phone app Infinitary",
+          status: "queued",
+          startPolicy: "on-request",
+        },
+      ],
+    });
+    tasks.delivery.declareRequiredActions("change", {
+      cardId: "card-change",
+      offerId: "offer-change",
+      actions: [
+        {
+          id: "update-testflight",
+          target: "your iPhone",
+          title: "Update Infinitary in TestFlight",
+          consequence: "Until then the phone keeps the old name.",
+          instructions: ["Open TestFlight.", "Choose Update."],
+          criterion: "The Home Screen label reads Infinitary.",
+          prerequisites: ["release"],
+          completion: { kind: "manual", label: "I updated it" },
+        },
+      ],
+    });
+    tasks.close("change", { status: "done", reason: "merged", actor: "host" });
+    const step = tasks.list().find((task) => task.delivery?.captainAction);
+    if (!step) throw new Error("The required action filed no step");
+    await agent.converse("what waits on me?");
+    const query = toolsOf(specs).get("tasks");
+    const read = async () => {
+      const backlog = decodeContext(agent.buildContextBlock()).backlog?.projects ?? [];
+      const answer = await query?.execute("read", { key: step.key });
+      const rows = readTaskQueryText(answer?.content[0]?.text ?? "");
+      return {
+        waitingOnYou: backlog.reduce(
+          (sum, project) => sum + Number(project.waiting_on_you ?? 0),
+          0,
+        ),
+        waiting: rows[0]?.waiting,
+      };
+    };
+    expect(await read()).toEqual({
+      waitingOnYou: 0,
+      waiting: `blocked by ${tasks.get("release")?.key}`,
+    });
+    tasks.close("release", { status: "done", reason: "merged", actor: "host" });
+    tasks.delivery.presentCaptainAction(step.id);
+    expect(await read()).toEqual({ waitingOnYou: 1, waiting: "waiting on you" });
     session.emitTurnEnd("Listed.");
     session.resolveNextPrompt();
     await tick();

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-crew-grouping-line",
+      "reason": "Restores the Android app's build: the iPhone's device-only crew grouping line moves to a message of its own, so the Android app's line keeps upstream's words about the computer's switch. No shipped build changes what it shows."
+    }
+  ]
+}

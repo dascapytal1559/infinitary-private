@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "held-step-not-waiting-for-first-mate",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "Your first mate no longer says a step that waits on other work is waiting on you",
+      "body": "A step only you can do, while other work still holds its card, now reads to your first mate as waiting on that work, as Tasks already shows it. Before, your first mate counted it among the tasks waiting on you, though there was nothing for you to do yet.",
+      "noPicture": "No screen changes: this changes what your first mate reads about such a step.",
+      "noDocsSite": "The docs site's Tasks page already says such a step lists under Queued; this fix makes your first mate read it the same way.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

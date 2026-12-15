@@ -3662,7 +3662,8 @@ phoneSettingsCapabilityRead	update
 phoneSettingsComputerSummary	computer,reach	
 phoneSettingsConversationStays		
 phoneSettingsCrewGrouping		
-phoneSettingsCrewGroupingScope	computer,device	
+phoneSettingsCrewGroupingDeviceScope	computer,device	
+phoneSettingsCrewGroupingScope	computer	
 phoneSettingsDevices		
 phoneSettingsFoldSplit		
 phoneSettingsFoldSplitScope		

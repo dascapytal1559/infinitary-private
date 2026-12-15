@@ -99,7 +99,9 @@ export function ForkTab() {
             {features.map(({ name, summary }) => (
               <SettingRow
                 key={name}
-                id={rowId(name)}
+                // Written out, not rowId(name): the place-coverage test reads the
+                // registered fork-feature- prefix from this template's text.
+                id={`fork-feature-${name}`}
                 title={name}
                 description={sentence(summary)}
                 control={null}

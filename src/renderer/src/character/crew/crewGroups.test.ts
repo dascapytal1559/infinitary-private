@@ -249,6 +249,57 @@ describe("the stage grouped by project", () => {
     expect([...drawn].sort()).toEqual(names.map((name) => `${name}-home`).sort());
   });
 
+  // The captain: "Long eliptical instead of rectangle. Shape follows div box
+  // shape". Eight groups sit on an ellipse whose width over height is the box's.
+  it("seats eight project groups on an ellipse that takes the box's shape, clear of each other", () => {
+    const names = ["a", "b", "c", "d", "e", "f", "g", "h"];
+    let lastModel: ComputerOrbits | undefined;
+    const seats = (width: number, height: number) => {
+      const model = stage(
+        names.map((name) => `${name}-home`),
+        null,
+        {
+          ...input(),
+          projects: names.map((name) => ({ id: name, name, builtIn: false })),
+          projectOf: (id) => id.replace(/-home$/, ""),
+        },
+      );
+      model.setBox(width, height);
+      model.update(0, true);
+      lastModel = model;
+      return model.clusters().filter((c) => c.id !== HOME_COMPUTER);
+    };
+    const spread = (list: Array<{ x: number; y: number; radius: number }>) => ({
+      x: Math.max(...list.map((c) => Math.abs(c.x))),
+      y: Math.max(...list.map((c) => Math.abs(c.y))),
+    });
+    const wide = seats(1600, 640);
+    const wideModel = lastModel as ComputerOrbits;
+    const tall = seats(640, 1600);
+    expect(wide).toHaveLength(8);
+    // The drawn line (the captain: "Draw the line where projects should be
+    // scattered around the central tesseract") is the ellipse every seat is on.
+    const path = wideModel.update(0, true).projectPath;
+    expect(path?.a).toBeCloseTo((path?.b ?? 0) * 2.5, 1);
+    for (const c of wide)
+      expect((c.x / (path?.a ?? 1)) ** 2 + (c.y / (path?.b ?? 1)) ** 2).toBeCloseTo(1, 1);
+    // The ellipse's long axis lies along the box's long side: 4:1 and 1:4 boxes
+    // hit the aspect clamp's 4, so the seats' reach keeps that ratio.
+    expect(spread(wide).x / spread(wide).y).toBeGreaterThan(2);
+    expect(spread(tall).y / spread(tall).x).toBeGreaterThan(1.5);
+    // No two groups overlap, and none touches the first mate's formation.
+    for (const list of [wide, tall]) {
+      for (const [i, c] of list.entries()) {
+        expect(Math.hypot(c.x, c.y)).toBeGreaterThan(c.radius + 150);
+        for (const other of list.slice(i + 1)) {
+          expect(Math.hypot(c.x - other.x, c.y - other.y)).toBeGreaterThanOrEqual(
+            c.radius + other.radius,
+          );
+        }
+      }
+    }
+  });
+
   it("keeps a starting crewmate on its computer's group until the board names its project", () => {
     const starting = {
       ...input(),
@@ -502,6 +553,8 @@ describe("a project joining the stage grouped by project", () => {
     "mail",
     "search",
     "analytics",
+    "calendar",
+    "photos",
   ];
   const joining: CrewGroupingInput = {
     grouping: "project",
@@ -548,7 +601,9 @@ describe("a project joining the stage grouped by project", () => {
       CLUSTER_LAYOUT.stackPx) /
     2;
 
-  it("keeps every group's wing, moving only the stack it joins or leaves by half a step", () => {
+  // INF-161's rule, on the ellipse: a group keeps its side and its slot when
+  // another project joins or leaves, so none crosses the first mate.
+  it("keeps every group in its slot on the ellipse when another joins or leaves", () => {
     const model = crewed(["website", "shop", "studio", "billing"]);
     let now = settle(model, 16);
     const before = seats(model);
@@ -557,29 +612,17 @@ describe("a project joining the stage grouped by project", () => {
     start(model, "docs", now);
     now = settle(model, now);
     const joined = seats(model);
-    // Docs joins the right wing, holding as many as the left, below the two there.
-    const right = (["website", "studio"] as const).filter(
-      (id) => Math.sign(before[id]?.x ?? 0) === Math.sign(joined.docs?.x ?? 0),
-    );
-    expect(right).toEqual(["website", "studio"]);
-    for (const id of right) {
-      const was = before[id] ?? { x: Number.NaN, y: Number.NaN };
-      expectAt(joined[id], { x: was.x, y: was.y - halfStep });
-    }
-    expect(joined.docs?.y).toBeCloseTo((joined.studio?.y ?? Number.NaN) + 2 * halfStep, 1);
-    // The left wing holds still.
-    expect(joined.shop).toEqual(before.shop);
-    expect(joined.billing).toEqual(before.billing);
+    const quadrant = (p?: { x: number; y: number }) => [Math.sign(p?.x ?? 0), Math.sign(p?.y ?? 0)];
+    for (const id of ["website", "shop", "studio", "billing"])
+      expect(quadrant(joined[id])).toEqual(quadrant(before[id]));
+    expect(Object.keys(joined)).toContain("docs");
 
-    // Shop leaves the left wing: billing moves up half a step to its middle, and the right wing holds still.
     model.leave("shop-1", "home", now);
     settle(model, now);
     const left = seats(model);
     expect(left.shop).toBeUndefined();
-    const billing = before.billing ?? { x: Number.NaN, y: Number.NaN };
-    expectAt(left.billing, { x: billing.x, y: billing.y - halfStep });
-    for (const id of ["website", "studio", "docs"])
-      expectAt(left[id], joined[id] ?? { x: Number.NaN, y: Number.NaN });
+    for (const id of ["website", "studio", "billing", "docs"])
+      expect(quadrant(left[id])).toEqual(quadrant(joined[id]));
   });
 
   it("seats a project joining a full page on the next page, leaving the full one as it was", () => {
@@ -597,5 +640,48 @@ describe("a project joining the stage grouped by project", () => {
     model.setPage(1);
     settle(model, now);
     expect(Object.keys(seats(model))).toEqual(["docs"]);
+  });
+
+  // FORK.md's "Project groups hold their wings": a group keeps its side,
+  // which the goodnight review of INF-161's change found lost on Next
+  // projects and Previous projects. Docs leaving lets analytics, from the
+  // second page, take its seat on the first.
+  it("brings every group back to its seat after Next projects and Previous projects", () => {
+    const model = crewed(ADDED);
+    let now = settle(model, 16);
+    model.leave("docs-1", "home", now);
+    now = settle(model, now);
+    const before = seats(model);
+    expect(Object.keys(before)).toContain("analytics");
+    expect(model.pages).toBe(2);
+
+    model.setPage(1);
+    now = settle(model, now);
+    model.setPage(0);
+    settle(model, now);
+    const back = seats(model);
+    expect(Object.keys(back).sort()).toEqual(Object.keys(before).sort());
+    for (const [id, seat] of Object.entries(before)) expectAt(back[id], seat);
+  });
+
+  // Analytics sat in the second page's first slot; coming to the first page
+  // it finds that slot held, so it takes the one docs left.
+  it("keeps every group that stayed in its seat when one leaves while the next page shows", () => {
+    const model = crewed(ADDED);
+    let now = settle(model, 16);
+    const { docs, ...stayed } = seats(model);
+    if (!docs) throw new Error("docs had no seat on the first page");
+    model.setPage(1);
+    now = settle(model, now);
+    expect(Object.keys(seats(model))).toEqual(["analytics", "calendar", "photos"]);
+
+    model.leave("docs-1", "home", now);
+    now = settle(model, now);
+    model.setPage(0);
+    settle(model, now);
+    const back = seats(model);
+    expect(Object.keys(back).sort()).toEqual([...Object.keys(stayed), "analytics"].sort());
+    for (const [id, seat] of Object.entries(stayed)) expectAt(back[id], seat);
+    expectAt(back.analytics, docs);
   });
 });

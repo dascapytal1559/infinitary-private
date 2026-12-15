@@ -91,9 +91,9 @@ async function fork() {
     resuming: () => [],
   };
   const notify = vi.fn();
-  const start = (everyMs = 60 * 60 * 1000) => {
+  const start = (everyMs = 60 * 60 * 1000, commit = installed) => {
     const checker = createForkUpdateChecker({
-      build: { commit: installed, repo, installPath },
+      build: { commit, repo, installPath },
       currentVersion: "0.8.17",
       dataDir,
       channel: () => "stable",
@@ -297,6 +297,41 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
     expect((await checker.getStatus()).install).toBeUndefined();
   });
 
+  // A goodnight review found Restart still offered at a kept build whose
+  // install had just given up, until main was read again 30 s later; pressing
+  // it answered that there was nothing to take.
+  it("offers no Restart to a kept build whose install gave up, before main is read again", async () => {
+    const f = await fork();
+    const checker = f.start();
+    const older = await commit(f.repo, "ok", "older");
+    await pressAndWait(checker);
+    const newest = await commit(f.repo, "ok", "newest");
+    await checker.checkNow();
+    expect(await checker.install()).toEqual({ ok: true });
+
+    writeFileSync(join(f.builds, older, "give-up"), "");
+    await vi.waitFor(() => expect(f.work.release).toHaveBeenCalledTimes(1), { timeout: 5_000 });
+
+    const status = await checker.getStatus();
+    expect(status).toMatchObject({
+      problem: m.updateForkNotInstalled({ commit: short(older) }),
+      latestVersion: short(newest),
+      source: { branch: "main", behind: 2 },
+      fork: {
+        built: null,
+        builtCommits: [],
+        behind: 2,
+        unbuilt: 2,
+        unbuiltCommits: [
+          { commit: short(newest), subject: "newest" },
+          { commit: short(older), subject: "older" },
+        ],
+        failed: false,
+      },
+    });
+    expect(status.install).toBeUndefined();
+  });
+
   it("tries a failed build again only when Build main is pressed", async () => {
     const f = await fork();
     const checker = f.start(20);
@@ -349,6 +384,33 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
       timeout: 5_000,
     });
     expect(f.buildsMade()).toBe(1);
+  });
+
+  // A goodnight review found the warning shown at every launch once main was
+  // reset to the running build, with no Build main to press that clears it.
+  it("drops a rolled-back build's warning once main is no longer past the running build", async () => {
+    const f = await fork();
+    const next = await commit(f.repo, "ok", "next");
+    mkdirSync(join(f.builds, next), { recursive: true });
+    writeFileSync(join(f.builds, "last.json"), `{"commit":"${next}","outcome":"rolled-back"}\n`);
+    const warned = { problem: m.updateForkRolledBack({ commit: short(next) }) };
+
+    const checker = f.start();
+    // Build main can still make main again, so the warning stays.
+    await checker.checkNow();
+    expect(await checker.getStatus()).toMatchObject({ ...warned, fork: { failed: true } });
+
+    await git(f.repo, ["reset", "-q", "--hard", f.installed]);
+    await checker.checkNow();
+
+    const status = await checker.getStatus();
+    expect(status).toMatchObject({
+      updateAvailable: false,
+      notice: m.updateSourceUpToDate({ branch: "main" }),
+    });
+    expect(status.problem).toBeUndefined();
+    checker.dispose();
+    expect((await f.start().getStatus()).problem).toBeUndefined();
   });
 
   it("does not install a build that main no longer has", async () => {
@@ -547,6 +609,62 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
       base: { commit: short(tip), tag: "v0.8.19" },
       synced: { from: { commit: short(f.installed), tag: "v0.8.18" } },
     });
+  });
+
+  // INF-176: once upstream advances past the commit main last merged, main still
+  // holds that sync merge until the running build includes it.
+  it("keeps the sync merge after upstream moves past it, until the running build includes it", async () => {
+    const f = await fork();
+    await git(f.repo, ["tag", "v0.8.18", f.installed]);
+    const up = join(scratchDir("fork-upstream-"), "up");
+    await git(f.repo, ["clone", "-q", f.repo, up]);
+    await git(up, ["config", "user.name", "Test"]);
+    await git(up, ["config", "user.email", "test@example.com"]);
+    await commit(up, "ok", "upstream one");
+    const syncedTip = await commit(up, "ok", "upstream two");
+    await git(up, ["tag", "v0.8.19", syncedTip]);
+    await git(f.repo, ["remote", "add", "upstream", up]);
+
+    await commit(f.repo, "ok", "fork work");
+    const checker = f.start();
+    await checker.checkNow();
+    await git(f.repo, [
+      "merge",
+      "-q",
+      "--no-ff",
+      "-X",
+      "ours",
+      "-m",
+      "sync upstream",
+      "upstream/main",
+    ]);
+    const merged = (await git(f.repo, ["rev-parse", "HEAD"])).trim();
+    const afterSync = await commit(f.repo, "ok", "after sync");
+
+    // Upstream moves ahead after the sync merge.
+    await commit(up, "ok", "upstream three");
+    const newerTip = await commit(up, "ok", "upstream four");
+    await checker.checkNow();
+
+    const moved = (await checker.getStatus()).fork;
+    expect(moved?.main.commit).toBe(short(afterSync));
+    expect(moved?.upstream).toMatchObject({
+      commit: short(newerTip),
+      notInMain: 2,
+      base: { commit: short(syncedTip), tag: "v0.8.19" },
+      synced: { from: { commit: short(f.installed), tag: "v0.8.18" } },
+    });
+
+    // Once the running build includes the sync merge, synced clears even with upstream ahead.
+    const installedSync = f.start(undefined, merged);
+    await installedSync.checkNow();
+    const caughtUp = (await installedSync.getStatus()).fork;
+    expect(caughtUp?.upstream).toMatchObject({
+      commit: short(newerTip),
+      notInMain: 2,
+      base: { commit: short(syncedTip), tag: "v0.8.19" },
+    });
+    expect(caughtUp?.upstream?.synced).toBeUndefined();
   });
 
   it("is read only by the copy installed where it was built to go", async () => {

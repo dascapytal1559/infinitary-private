@@ -202,7 +202,7 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
       last.outcome === "rolled-back"
         ? m.updateForkRolledBack({ commit: short(last.commit) })
         : m.updateForkNotInstalled({ commit: short(last.commit) });
-    // Not tried again by itself; Check for updates asks for it once more.
+    // Not tried again by itself; Build main asks for it once more.
     if (existsSync(dirOf(last.commit))) writeFileSync(join(dirOf(last.commit), "failed"), "");
   }
 
@@ -271,8 +271,9 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
       const commit = (
         await repoGit("rev-parse", "--verify", `refs/remotes/${UPSTREAM}/${BRANCH}^{commit}`)
       ).trim();
-      const base = await readBase(main, commit);
-      const synced = await readSynced(main, commit);
+      const baseCommit = await readMergeBase(main, commit);
+      const base = baseCommit ? await pointOf(baseCommit) : undefined;
+      const synced = baseCommit ? await readSynced(main, baseCommit) : undefined;
       return {
         ...(await pointOf(commit)),
         notInMain: await count(`${main}..${commit}`),
@@ -285,9 +286,9 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
     }
   }
 
-  async function readBase(main: string, upstreamTip: string): Promise<ForkPoint | undefined> {
+  async function readMergeBase(a: string, b: string): Promise<string | undefined> {
     try {
-      return await pointOf((await repoGit("merge-base", main, upstreamTip)).trim());
+      return (await repoGit("merge-base", a, b)).trim() || undefined;
     } catch {
       return undefined;
     }
@@ -318,22 +319,31 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
 
   /**
    * The merge of upstream into main that the running build lacks, as where
-   * main had left upstream before it. The merge is the oldest commit that has
-   * upstream's tip and two parents; a fast-forward carries none.
+   * main had left upstream before it. Walks from the merge base of main and
+   * upstream rather than upstream's tip so the merge still shows after
+   * upstream moves on, in topological order so an older side-branch commit
+   * cannot sort before it; a fast-forward carries none.
    */
-  async function readSynced(main: string, upstreamTip: string) {
+  async function readSynced(main: string, base: string) {
     try {
+      if (await descends(base, build.commit)) return undefined;
       const [first] = (
-        await repoGit("rev-list", "--ancestry-path", "--reverse", `${upstreamTip}..${main}`)
+        await repoGit(
+          "rev-list",
+          "--ancestry-path",
+          "--topo-order",
+          "--reverse",
+          `${base}..${main}`,
+        )
       )
         .split("\n")
         .filter(Boolean);
-      if (!first || (await descends(first, build.commit))) return undefined;
+      if (!first) return undefined;
       const parents = (await repoGit("rev-list", "--parents", "-n1", first)).trim().split(" ");
-      const [, forkSide] = parents;
-      if (parents.length !== 3 || !forkSide) return undefined;
-      const from = (await repoGit("merge-base", forkSide, upstreamTip)).trim();
-      return { from: await pointOf(from) };
+      const [, forkSide, upstreamSide] = parents;
+      if (parents.length !== 3 || !forkSide || upstreamSide !== base) return undefined;
+      const from = await readMergeBase(forkSide, base);
+      return from ? { from: await pointOf(from) } : undefined;
     } catch {
       return undefined;
     }
@@ -392,16 +402,49 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
 
   /** Main as it reads now, kept for the status; undefined when it cannot be read. */
   async function readNow(): Promise<Read | undefined> {
+    let fresh: Read;
     try {
-      const fresh = await readMain();
-      read = fresh;
-      checkedAt = now();
-      checkFailed = false;
-      return fresh;
+      fresh = await readMain();
     } catch {
       checkFailed = true;
       return undefined;
     }
+    read = fresh;
+    checkedAt = now();
+    checkFailed = false;
+    if (!fresh.mainAhead) forgetFailure();
+    return fresh;
+  }
+
+  /**
+   * Main no longer past the running build offers neither Build main nor
+   * Restart, so a failed build or install has nothing left to try again: its
+   * warning goes, and so does the record that raises it at each launch.
+   */
+  function forgetFailure(): void {
+    problem = undefined;
+    rmSync(join(builds, "last.json"), { force: true });
+  }
+
+  /**
+   * The read as `readMain` gives it once its ready build stopped being one,
+   * worked out from what it holds: a ready build is past the installed commit
+   * and on main, so main was ahead and every commit past the installed one is
+   * unbuilt again.
+   */
+  function withoutReady(was: Read): Read {
+    return {
+      ...was,
+      ready: null,
+      behind: was.fork.behind,
+      fork: {
+        ...was.fork,
+        built: null,
+        builtCommits: [],
+        unbuilt: was.fork.behind,
+        unbuiltCommits: was.fork.newOnMain,
+      },
+    };
   }
 
   /** A read that fails leaves the last one standing. */
@@ -506,8 +549,9 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
       installing = false;
       problem = m.updateForkNotInstalled({ commit: short(commit) });
       if (existsSync(dirOf(commit))) writeFileSync(join(dirOf(commit), "failed"), "");
-      // Not offered until the next read, which skips the marked build.
-      if (read) read = { ...read, ready: null };
+      // Dropped from the last read at once, as the next read skips the marked
+      // build, so no status meanwhile offers Restart to it.
+      if (read?.ready === commit) read = withoutReady(read);
       saving.release();
     };
     child.once("error", gaveUp);

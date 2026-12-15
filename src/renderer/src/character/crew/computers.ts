@@ -39,6 +39,17 @@ export const COMPUTERS_PER_PAGE = 6;
 export const PROJECTS_PER_PAGE = 9;
 
 /**
+ * Where project groups sit on the ellipse around the first mate, degrees of
+ * its parametric angle (0 is right, 90 is down), in the order groups arrive:
+ * the first two keep the wings' left and right, and each slot is fixed so a
+ * group joining takes a free seat instead of moving the others to even
+ * spacing.
+ */
+const ELLIPSE_SLOTS = [0, 180, 45, 225, 135, 315, 90, 270] as const;
+/** The box's width over its height before the stage has measured it. */
+const DEFAULT_BOX_ASPECT = 1.6;
+
+/**
  * The multi-computer stage the captain chose on the FI3-1519 plan: every
  * other computer's crew form the home formation at a share of its size, in
  * two wings left and right of the home formation beyond its edge plus a
@@ -67,6 +78,8 @@ export const CLUSTER_LAYOUT = {
   sideMarginPx: 24,
   /** ...and from the top bar and the input, px. */
   endMarginPx: 44,
+  /** Room the page controls take under a grouped-by-project ellipse, px. */
+  pagerPx: 40,
   /** The scene never shrinks below this share of its size. */
   minFit: 0.3,
 } as const;
@@ -136,6 +149,14 @@ export class ComputerOrbits extends CrewOrbit {
   /** The board's own reading, which alone says a closing crewmate's row has gone (`groupOf`). */
   private boardProjectOf: CrewGroupingInput["projectOf"] = () => undefined;
   private plan: GroupPlan | null = null;
+  /** The crew box's width over its height: the shape the project groups' ellipse takes (`setBox`). */
+  private boxAspect = DEFAULT_BOX_ASPECT;
+  /** Grouped by computer, each cluster's wing, kept while it has crew (`targets`). */
+  private wings = new Map<string, Side>();
+  /** Each group's slot on the ellipse, kept while it stays on the stage (`ellipseSeats`). */
+  private slots = new Map<string, number>();
+  /** The ellipse the groups' seats were last aimed at, drawn as a line (`ellipseSeats`). */
+  private pathTarget: { a: number; b: number } | null = null;
   private rosterKey = "";
   constructor(now: number, random: () => number = Math.random) {
     super(now, undefined, random, "adaptive");
@@ -171,6 +192,17 @@ export class ComputerOrbits extends CrewOrbit {
     if (this.projectIds.get(id) === projectId) return;
     this.projectIds.set(id, projectId);
     if (this.grouping && this.present().includes(id)) this.regroup();
+  }
+  /**
+   * The crew box's size, px, as the stage has room for it. While grouping by
+   * project the groups sit on an ellipse of the same shape, so a wide box
+   * gets a long ellipse and a narrow one a tall one (the captain: "Long
+   * eliptical instead of rectangle. Shape follows div box shape").
+   */
+  setBox(width: number, height: number): void {
+    if (!(width > 0) || !(height > 0)) return;
+    // Quantized so a panel gliding open does not restart every seat's spring each frame.
+    this.boxAspect = Math.max(0.5, Math.min(4, Math.round((width / height) * 20) / 20));
   }
   get page(): number {
     return this.pageIndex;
@@ -387,9 +419,11 @@ export class ComputerOrbits extends CrewOrbit {
     return list;
   }
   /** The other groups on this page, in order. */
-  private pagePeers(): Array<Pick<ComputerCluster, "id" | "name" | "reachable" | "away">> {
+  private pagePeers(
+    stage = this.computers(),
+  ): Array<Pick<ComputerCluster, "id" | "name" | "reachable" | "away">> {
     const peers = this.perPage - 1;
-    return this.computers().slice(1 + this.pageIndex * peers, 1 + (this.pageIndex + 1) * peers);
+    return stage.slice(1 + this.pageIndex * peers, 1 + (this.pageIndex + 1) * peers);
   }
   /**
    * Where each crewed computer on the page is headed: the wings. A cluster
@@ -409,18 +443,35 @@ export class ComputerOrbits extends CrewOrbit {
     const homeEdge = formationRadius(crewed.get(HOME_COMPUTER) ?? 0) + CLUSTER_LAYOUT.glyphPx;
     const radiusOf = (id: string) =>
       formationRadius(crewed.get(id) ?? 0) * CLUSTER_LAYOUT.sizeShare;
-    const seated = this.pagePeers().filter((peer) => (crewed.get(peer.id) ?? 0) > 0);
+    const stage = this.computers();
+    const seated = this.pagePeers(stage).filter((peer) => (crewed.get(peer.id) ?? 0) > 0);
+    if (this.plan) {
+      // Each cluster takes its wing anew when the stage groups by computer again.
+      this.wings.clear();
+      const targets = new Map<string, Target>();
+      const groups = seated.map((peer) => ({ id: peer.id, radius: radiusOf(peer.id) }));
+      const onStage = new Set(stage.map((peer) => peer.id));
+      this.ellipseSeats(groups, onStage, homeEdge, targets);
+      return targets;
+    }
     // A cluster joining or leaving moves only its own wing's stack, by half a
     // step, as an orbit's crew re-space for one arriving; the other wing holds
-    // still.
+    // still. A cluster keeps its wing while it has crew, on another page too,
+    // since a seat goes with its page and Next computers then Previous
+    // computers must bring every cluster back to its side; one whose crew all
+    // left gives its wing up, and its first crewmate seats it anew. A cluster
+    // that kept its seat on the ellipse while grouped by project keeps that
+    // seat's side.
+    for (const id of [...this.wings.keys()]) if (!crewed.get(id)) this.wings.delete(id);
     const sides = new Map<string, Side>();
     for (const peer of seated) {
-      const side = this.seats.get(peer.id)?.side;
+      const side = this.wings.get(peer.id) ?? this.seats.get(peer.id)?.side;
       if (side) sides.set(peer.id, side);
     }
     const count = (side: Side) => [...sides.values()].filter((each) => each === side).length;
     for (const peer of seated)
       if (!sides.has(peer.id)) sides.set(peer.id, count(1) <= count(-1) ? 1 : -1);
+    for (const [id, side] of sides) this.wings.set(id, side);
     const targets = new Map<string, Target>();
     const wing = (list: typeof seated, side: Side) => {
       if (list.length === 0) return;
@@ -445,6 +496,74 @@ export class ComputerOrbits extends CrewOrbit {
       -1,
     );
     return targets;
+  }
+  /**
+   * Project groups on an ellipse around the home formation with the box's
+   * shape (`boxAspect`): the smallest one on which every group clears the
+   * home formation's edge and its neighbours by the same gaps the wings
+   * keep. Distances only grow with the ellipse, so bisection finds it.
+   */
+  private ellipseSeats(
+    groups: ReadonlyArray<{ id: string; radius: number }>,
+    onStage: ReadonlySet<string>,
+    homeEdge: number,
+    targets: Map<string, Target>,
+  ): void {
+    // A group keeps its slot while it stays on the stage, on another page
+    // too, so another joining or leaving moves no one but by the ellipse's
+    // own growth, and Next and Previous bring every group back where it sat.
+    for (const id of [...this.slots.keys()]) if (!onStage.has(id)) this.slots.delete(id);
+    if (groups.length === 0) {
+      this.pathTarget = null;
+      return;
+    }
+    // Groups claim their slots in page order, the order they joined the
+    // stage, so one already on this page keeps its slot ahead of one moved
+    // here from a later page by a group leaving; a group whose slot is taken,
+    // or a newcomer, takes the first free slot.
+    const taken = new Set<number>();
+    const unseated = groups.filter((group) => {
+      const slot = this.slots.get(group.id);
+      if (slot === undefined || taken.has(slot)) return true;
+      taken.add(slot);
+      return false;
+    });
+    for (const group of unseated) {
+      let slot = 0;
+      while (taken.has(slot) && slot < ELLIPSE_SLOTS.length - 1) slot++;
+      taken.add(slot);
+      this.slots.set(group.id, slot);
+    }
+    const at = (k: number, i: number) => {
+      const slot = this.slots.get(groups[i]?.id ?? "") ?? i;
+      const angle = ((ELLIPSE_SLOTS[slot % ELLIPSE_SLOTS.length] ?? 0) * Math.PI) / 180;
+      return { x: k * this.boxAspect * Math.cos(angle), y: k * Math.sin(angle) };
+    };
+    const fits = (k: number) =>
+      groups.every((group, i) => {
+        const p = at(k, i);
+        if (Math.hypot(p.x, p.y) < homeEdge + CLUSTER_LAYOUT.gapPx + group.radius) return false;
+        return groups.slice(0, i).every((other, j) => {
+          const q = at(k, j);
+          return (
+            Math.hypot(p.x - q.x, p.y - q.y) >=
+            group.radius + other.radius + CLUSTER_LAYOUT.gapPx + CLUSTER_LAYOUT.stackPx
+          );
+        });
+      });
+    let lo = 0;
+    let hi = 1;
+    while (!fits(hi) && hi < 1e6) hi *= 2;
+    for (let n = 0; n < 40; n++) {
+      const mid = (lo + hi) / 2;
+      if (fits(mid)) hi = mid;
+      else lo = mid;
+    }
+    this.pathTarget = { a: hi * this.boxAspect, b: hi };
+    groups.forEach((group, i) => {
+      const p = at(hi, i);
+      targets.set(group.id, { x: p.x, y: p.y, radius: group.radius, side: p.x < 0 ? -1 : 1 });
+    });
   }
   /**
    * The seats as they stand: each glides to its target on a spring when the
@@ -542,6 +661,8 @@ export class ComputerOrbits extends CrewOrbit {
         Math.abs(cluster.y) + cluster.radius + CLUSTER_LAYOUT.endMarginPx,
       );
     }
+    // The ellipse's bottom seat would sit on the page controls under the stage.
+    if (this.plan && this.pages > 1) halfHeight += CLUSTER_LAYOUT.pagerPx;
     return { halfWidth, halfHeight };
   }
   private localTime(id: string): number {
@@ -909,6 +1030,7 @@ export class ComputerOrbits extends CrewOrbit {
       clustered: true,
       scene: this.sceneNeed(clusters),
       suns: this.suns(),
+      ...(this.pathTarget ? { projectPath: this.pathTarget } : {}),
       crew: frames.flatMap((f) => f.crew).sort(byLayer),
       orbits: frames.flatMap((f) => f.orbits),
       packets: frames.flatMap((f) => f.packets),

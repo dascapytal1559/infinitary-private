@@ -21,6 +21,7 @@ import {
   RowMenu,
   SecretField,
   SlotBadge,
+  StarGlyph,
   StatusDot,
   Switch,
   TaskKey,
@@ -211,6 +212,10 @@ export function UiKitGallery() {
       <Item name="PinGlyph">
         <PinGlyph pinned={false} />
         <PinGlyph pinned />
+      </Item>
+      <Item name="StarGlyph">
+        <StarGlyph starred={false} />
+        <StarGlyph starred />
       </Item>
       <Item name="StatusDot">
         <StatusDot tone="ok" label="Signed in" />

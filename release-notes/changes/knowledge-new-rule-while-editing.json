@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "knowledge-new-rule-while-editing",
+      "kind": "fix",
+      "area": "settings",
+      "title": "New rule in Knowledge starts empty while you are editing a rule",
+      "body": "In Settings → Knowledge, pressing New rule while a rule's editor is open now opens an empty editor, and Save adds only the rule you write there. Before, the editor kept the open rule's title and words, and Save added a second rule with them while the rule you were editing kept its old words.",
+      "noPicture": "After the fix the editor looks as New rule always did; what changed is which rule Save writes, which a still picture cannot show.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

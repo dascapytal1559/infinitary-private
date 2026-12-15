@@ -36,6 +36,30 @@ export function paintSunGlows(
   }
 }
 
+/**
+ * The line the project groups sit on: the ellipse around the first mate,
+ * drawn faint and dashed on the far canvas, at one screen pixel wide at any
+ * scene scale (docs/crew-orbits.md, "Grouping by project").
+ */
+export function paintProjectPath(
+  ctx: CanvasRenderingContext2D,
+  path: { a: number; b: number } | undefined,
+  cx: number,
+  cy: number,
+  scale: number,
+  colors: CrewColors,
+): void {
+  if (!path) return;
+  ctx.save();
+  ctx.strokeStyle = `rgba(${colors.accent.join(",")},0.22)`;
+  ctx.lineWidth = 1 / scale;
+  ctx.setLineDash([6 / scale, 8 / scale]);
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, path.a, path.b, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
 /** The theme's glow at a sun's centre. */
 export const sunGlowStrength = (far: Element): number =>
   Number.parseFloat(getComputedStyle(far).getPropertyValue("--project-sun-glow")) || 0.1;

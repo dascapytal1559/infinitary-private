@@ -16,7 +16,7 @@ import type { TaskDelivery, TaskRecord, TaskStatus } from "../storage/taskRecord
 import type { TaskSelection, TaskSelectionInput } from "../storage/taskSelection";
 import type { TagReader } from "../workspace/tagReader";
 import { alreadyAllowed } from "./alreadyAllowed";
-import { crewFilingStateOf, queueWaitOf } from "./queueWait";
+import { crewFilingStateOf, heldStep, queueWaitOf } from "./queueWait";
 import type { ReportEntry } from "./reportEntry";
 import { servedHoldWords } from "./servedHold";
 import { TaskService } from "./taskService";
@@ -659,7 +659,7 @@ function toRow(
           ),
         )?.line
       : undefined) ??
-    (record.gate
+    (record.gate && !heldStep(record)
       ? record.gate.kind === "captain"
         ? (record.gate.reason ?? "waiting on you")
         : record.gate.kind === "quota-reset"

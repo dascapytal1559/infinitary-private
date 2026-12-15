@@ -47,6 +47,7 @@ import type { ScheduleRecord } from "../storage/scheduleStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { standingDependencyWaits } from "../tasks/dependencyWaits";
 import { FIRSTMATE_TASK_CLOSE_WORDS, liveFirstmateTasks } from "../tasks/firstmateTasks";
+import { heldStep } from "../tasks/queueWait";
 import { type TaskCardClick, TaskService } from "../tasks/taskService";
 import { waitedTaskWords } from "../tasks/taskWaits";
 import { cardEmitter } from "./cardEmit";
@@ -1396,19 +1397,21 @@ function scheduleTextOf(record: ScheduleRecord): string {
 /** The status word an index row shows: the record's, or its activity while active. */
 function indexStatus(record: TaskRecord): string {
   if (record.status === "active") return record.activity ?? "active";
-  if (record.status === "open") {
-    if (record.kind === "decision") return "waiting on you";
-    if (record.gate?.kind === "captain") return "waiting on you";
-    return "open";
-  }
+  if (record.status === "open") return waitsOnCaptain(record) ? "waiting on you" : "open";
   return record.closedReason ?? record.status;
+}
+
+/** An open decision or captain gate, but not a step whose card waits for work it needs. */
+function waitsOnCaptain(record: TaskRecord): boolean {
+  return (
+    record.status === "open" &&
+    (record.kind === "decision" || (record.gate?.kind === "captain" && !heldStep(record)))
+  );
 }
 
 /** Index order: needs-you first, then live before closed, then priority, then recency. */
 function indexRank(record: TaskRecord): number {
-  const needsYou =
-    record.status === "open" && (record.kind === "decision" || record.gate?.kind === "captain");
-  if (needsYou) return 0;
+  if (waitsOnCaptain(record)) return 0;
   if (record.status === "active") return 1;
   if (record.status === "open") return 2;
   return 3;

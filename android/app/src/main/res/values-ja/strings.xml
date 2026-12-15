@@ -3944,7 +3944,8 @@
     <string name="phoneSettingsComputerSummary">%1$s · %2$s</string>
     <string name="phoneSettingsConversationStays">会話はコンピューターに残ります。</string>
     <string name="phoneSettingsCrewGrouping">乗組員のアニメーションをプロジェクトごとにまとめる</string>
-    <string name="phoneSettingsCrewGroupingScope">乗組員のアニメーションで、どのコンピューターで動いていても、プロジェクトごとの乗組員が一緒に周回します。この %2$s でのみ設定されます。%1$s では独自の設定が保たれます。</string>
+    <string name="phoneSettingsCrewGroupingDeviceScope">乗組員のアニメーションで、どのコンピューターで動いていても、プロジェクトごとの乗組員が一緒に周回します。この %2$s でのみ設定されます。%1$s では独自の設定が保たれます。</string>
+    <string name="phoneSettingsCrewGroupingScope">乗組員のアニメーションで、どのコンピューターで動いていても、プロジェクトごとの乗組員が一緒に周回します。%1$s で設定されるため、そのウインドウも同じになります。</string>
     <string name="phoneSettingsDevices">デバイス</string>
     <string name="phoneSettingsFoldSplit">折り目で分ける</string>
     <string name="phoneSettingsFoldSplitScope">本のように開くと、このスマートフォンは折り目の片側に「タスク」と「アクティビティ」、もう片側に「ホーム」を表示します。オフにすると iPad と同じ配置になります。</string>
