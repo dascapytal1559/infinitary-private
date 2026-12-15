@@ -12,7 +12,7 @@
         "alt": "Crewmates circling a project, each overlapping label pair with the front one sharp over the blurred one behind"
       },
       "noDocsSite": "The Settings page describes which lines a crewmate's label shows, not how labels stack where they meet.",
-      "provenance": { "origin": "change" }
+      "provenance": { "origin": "change", "covers": ["20e19d62cbee03eb0351334e6970338e95dd3040"] }
     }
   ],
   "exclusions": []
