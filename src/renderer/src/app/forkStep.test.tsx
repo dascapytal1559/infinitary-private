@@ -3,7 +3,7 @@ import type { ForkUpdate, UpdateStatus } from "@shared/update";
 import { UPDATE_WORDS } from "@shared/updateWords";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { ForkUpdatePart } from "./ForkUpdatePart";
+import { ForkUpdatePart, trackPoints } from "./ForkUpdatePart";
 import { forkStep } from "./forkStep";
 
 // The captain's redesign of the fork's update notice (INF-148): Build main is
@@ -138,6 +138,22 @@ describe("the fork's update part", () => {
     expect(markup).toContain(`data-fork-point="upstream"`);
     expect(markup).toContain(m.updateForkNotInMain({ count: "128" }));
     expect(markup).not.toContain(`data-fork-point="built"`);
+  });
+
+  // The captain's ask (INF-150 follow-up): running and local main on one commit are one point.
+  it("draws one point carrying both labels when running is local main", () => {
+    const same = { ...MOVED, running: MOVED.main, behind: 0, unbuilt: 0, newOnMain: [] };
+    const points = trackPoints(same);
+    expect(points).toHaveLength(1);
+    expect(points[0]?.labels).toEqual([m.updateForkTrackRunning(), m.updateForkTrackMain()]);
+    const html = renderToStaticMarkup(<ForkUpdatePart status={status(same)} now={NOW} />);
+    expect(html.match(/data-fork-point="running main"/g)).toHaveLength(1);
+    expect(html.split("326c2e7").length - 1).toBe(1);
+  });
+
+  it("merges a kept build on main's commit, and keeps different commits apart", () => {
+    const built = { ...MOVED, built: MOVED.main, unbuilt: 0 };
+    expect(trackPoints(built).map((p) => p.keys)).toEqual([["running"], ["built", "main"]]);
   });
 
   it("folds both commit lists, newest subject first", () => {

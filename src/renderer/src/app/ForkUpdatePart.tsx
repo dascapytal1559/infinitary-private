@@ -30,14 +30,28 @@ export function ForkUpdatePartFromStore({ status }: { status: UpdateStatus }) {
   return <ForkUpdatePart status={status} presses={{ checking, busy, problem, later }} />;
 }
 
-type Point = { key: string; label: string; commit: string; at?: number | undefined; lit?: boolean };
+type Point = { keys: string[]; labels: string[]; commit: string; at?: number | undefined };
 
-function Track({ fork, now, lit }: { fork: ForkUpdate; now: number; lit: string }) {
-  const points: Point[] = [
+/** Builds that are one commit are one point carrying every label, in track order. */
+export function trackPoints(fork: ForkUpdate): Point[] {
+  const all = [
     { key: "running", label: m.updateForkTrackRunning(), ...fork.running },
     ...(fork.built ? [{ key: "built", label: m.updateForkTrackBuilt(), ...fork.built }] : []),
     { key: "main", label: m.updateForkTrackMain(), ...fork.main },
   ];
+  const points: Point[] = [];
+  for (const { key, label, commit, at } of all) {
+    const same = points.find((point) => point.commit === commit);
+    if (same) {
+      same.keys.push(key);
+      same.labels.push(label);
+    } else points.push({ keys: [key], labels: [label], commit, at });
+  }
+  return points;
+}
+
+function Track({ fork, now, lit }: { fork: ForkUpdate; now: number; lit: string }) {
+  const points = trackPoints(fork);
   const when = (at: number | undefined) => (at === undefined ? "" : forkMoment(at, now));
   return (
     <div data-fork-track="" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -62,8 +76,8 @@ function Track({ fork, now, lit }: { fork: ForkUpdate; now: number; lit: string 
         />
         {points.map((point) => (
           <li
-            key={point.key}
-            data-fork-point={point.key}
+            key={point.keys.join("+")}
+            data-fork-point={point.keys.join(" ")}
             style={{
               position: "relative",
               display: "flex",
@@ -78,13 +92,15 @@ function Track({ fork, now, lit }: { fork: ForkUpdate; now: number; lit: string 
                 width: 9,
                 height: 9,
                 borderRadius: "50%",
-                background: point.key === lit ? "var(--accent)" : "var(--fg-3)",
+                background: point.keys.includes(lit) ? "var(--accent)" : "var(--fg-3)",
                 border: "2px solid var(--bg-2)",
                 boxSizing: "content-box",
                 marginInlineStart: -2,
               }}
             />
-            <span style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)" }}>{point.label}</span>
+            <span style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)" }}>
+              {point.labels.join(" · ")}
+            </span>
             <span
               style={{
                 fontFamily: "var(--font-mono)",

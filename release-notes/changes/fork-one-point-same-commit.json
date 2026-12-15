@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-one-point-same-commit",
+      "reason": "Only a build made by this fork's go-live script follows the fork's main, and only it draws the update timeline, where one commit is now one point; no released build carries the file that turns it on."
+    }
+  ]
+}
