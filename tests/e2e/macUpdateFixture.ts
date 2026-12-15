@@ -1,3 +1,4 @@
+import { builtinModules } from "node:module";
 import { join, resolve } from "node:path";
 import { build } from "vite";
 import { DIRECT_MAC_INSTALLATION } from "../../src/core/update/macInstallation";
@@ -31,7 +32,11 @@ export async function arrangeMacUpdates(
         formats: ["cjs"],
         fileName: () => "fixture.cjs",
       },
-      rollupOptions: { external: [/^node:/, "electron"] },
+      // A library build resolves for the browser and stands an empty module in
+      // for a bare `util` or `fs`, which the database package the updater
+      // reaches requires at load (`promisify(fs.access)`); the fixture runs
+      // in Electron's main process, which has Node's own.
+      rollupOptions: { external: [/^node:/, "electron", ...builtinModules] },
     },
   });
   await launched.app.evaluate(
