@@ -81,7 +81,7 @@ export function crewHit(
       heldRadius = radius;
     }
     if (distance > radius) continue;
-    const front = c.computerId === undefined || c.computerId === HOME_GROUP ? 1 : 0;
+    const front = (c.computerId ?? HOME_GROUP) === HOME_GROUP ? 1 : 0;
     const tie = best !== null && Math.abs(distance - best.distance) < 0.5;
     if (
       !best ||

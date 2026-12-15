@@ -55,10 +55,7 @@ export const inFrontOf = <Mark extends { depth: number; computerId?: string }>(
   marks: readonly Mark[],
 ) =>
   sun
-    ? marks.filter(
-        (mark) =>
-          mark.depth >= 0.5 || mark.computerId === undefined || mark.computerId === HOME_GROUP,
-      )
+    ? marks.filter((mark) => mark.depth >= 0.5 || (mark.computerId ?? HOME_GROUP) === HOME_GROUP)
     : marks;
 
 /**
