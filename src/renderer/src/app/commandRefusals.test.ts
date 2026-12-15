@@ -187,6 +187,7 @@ describe("why a window command cannot run now", () => {
       "settings.integrations",
       "settings.panels",
       "settings.automation",
+      "settings.knowledge",
       "automation.pause-all",
     ] as const)
       expect(commandRefusal(command, windowed, CLEAR)).toBeNull();

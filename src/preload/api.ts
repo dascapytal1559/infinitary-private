@@ -793,6 +793,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
     },
     knowledge: {
       enabled: () => invoke("inf:knowledge:enabled"),
+      setDirection: (change) => invoke("inf:knowledge:direction:set", change),
     },
     voice: {
       status: () => invoke("inf:voice:status"),

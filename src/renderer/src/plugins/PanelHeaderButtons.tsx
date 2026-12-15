@@ -48,6 +48,7 @@ export function PanelHeaderButtons({
  */
 const WINDOW_COMMAND_OF: Readonly<Record<string, CommandId>> = {
   "automation/open": "settings.automation",
+  "knowledge/open": "settings.knowledge",
 };
 
 function HeaderButton({ panel, button }: { panel: HeaderButtonsPanel; button: PanelHeaderButton }) {

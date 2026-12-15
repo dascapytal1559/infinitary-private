@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { scratchDir } from "../helpers/scratchDirs";
-import { frameIn } from "./frames";
+import { leaveSettings } from "./handoverCards";
 import {
   askAboutThis,
   browser,
@@ -19,20 +19,13 @@ import {
   revisionRead,
   section,
 } from "./knowledgeBrowser";
-import { HARBOR, seedKnowledge } from "./knowledgeSeed";
+import { seedKnowledge } from "./knowledgeSeed";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { promptInput } from "./prompt";
 import { openRecordMore, pressRow, recordCard, recordFrame } from "./rails";
 import { readKnowledgeData } from "./savedData";
-import {
-  clickInBody,
-  SHOWN_ENTRY,
-  showCard,
-  shownCard,
-  shownCardFrame,
-  stagePrepared,
-} from "./stack";
+import { clickInBody, showCard, shownCard, shownCardFrame } from "./stack";
 import { focusOn, typeInto, untilFocused } from "./windowKeys";
 
 /**
@@ -69,10 +62,7 @@ async function taskCount(page: Page): Promise<number> {
 }
 
 async function hideBrowser(page: Page): Promise<void> {
-  await page
-    .locator(`${SHOWN_ENTRY} [data-panel-card-chrome]`)
-    .getByRole("button", { name: "Hide", exact: true })
-    .click();
+  await leaveSettings(page);
   await expect(browsersOnStage(page)).toHaveCount(0);
 }
 
@@ -123,7 +113,7 @@ test("an answer's finding opens the inspector, a task's Knowledge used opens the
       await expect(reference(body, "f-zzzzzz")).toHaveCount(0);
     });
 
-    await test.step("a reference brings the browser forward with its inspector on that finding, and Hide returns to the answer", async () => {
+    await test.step("a reference opens Settings → Knowledge with its inspector on that finding, and leaving Settings returns to the answer", async () => {
       await clickInBody(reference(shownCardFrame(page), k.keeps));
       await expect(browserCard(page)).toBeVisible();
       await expect(browser(page)).toHaveAttribute("data-knowledge-scope", "captain");
@@ -174,19 +164,6 @@ test("an answer's finding opens the inspector, a task's Knowledge used opens the
     });
 
     await test.step("Ask about this starts the captain's message about exactly that revision, and sends nothing", async () => {
-      // A page born while the keyboard is in another page has not been told
-      // where focus is: the browser's, born while it was in the record's, and
-      // the card a Hide would bring up, which the stage prepares behind the
-      // browser once it has come forward. The next time the window takes
-      // focus - Playwright's keyboard focuses it with every key - such a page
-      // hands focus to the window's own page for a frame and the key can
-      // reach nothing (docs/keyboard.md, "Cards and frames"). Once the stage
-      // has prepared that card, focus comes into the browser from the
-      // window's own page, as the shell moves it, and Chromium tells every
-      // page then.
-      await stagePrepared(page);
-      await focusOn(promptInput(page));
-      await focusOn(frameIn(browserCard(page)));
       await focusOn(askAboutThis(page));
       await untilFocused(askAboutThis(page));
       await page.keyboard.press("Enter");
@@ -208,7 +185,8 @@ test("an answer's finding opens the inspector, a task's Knowledge used opens the
       );
       expect(sent).toEqual([]);
       await expect(promptInput(page)).toHaveValue(`${words}Is it still true?`);
-      await expect(browserCard(page)).toBeVisible();
+      // The draft is written on Home, so Settings has been left.
+      await expect(browserCard(page)).toHaveCount(0);
     });
 
     await test.step("reading wrote no knowledge, declared no use and filed no task", async () => {

@@ -11,7 +11,7 @@ import styles from "./panel.css";
 import { directionScopeName, directionTitle, EVERYWHERE, UNREADABLE_SUMMARY } from "./words";
 
 /** Accepted direction-first rail; the host supplies its one Knowledge heading. */
-export default function KnowledgePanel({ reads, cards, rail, asks }: PanelProps) {
+export default function KnowledgePanel({ reads, point, rail, asks }: PanelProps) {
   const [collections, setCollections] = useState<PanelKnowledgeCollections | null>(null);
   const [directions, setDirections] = useState<PanelKnowledgeDirections | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -63,23 +63,20 @@ export default function KnowledgePanel({ reads, cards, rail, asks }: PanelProps)
     ...(hasGraph ? ["graph"] : []),
   ];
   const current = stop && keys.includes(stop) ? stop : keys[0];
+  // Settings → Knowledge opens on the tab, or on the rule a row names.
   const open = (tab: "directions" | "graph", direction?: string) => {
-    void cards
-      .emit({
-        id: "browser",
-        view: "browser",
-        title: m.knowledgePanelBrowserTitle(),
-        width: "wide",
-        height: "fill",
-        data: {
-          tab,
-          scope: "all",
-          ...(direction ? { direction } : {}),
-          focus: direction ? "inspector" : "pane",
-        },
-      })
-      .catch(() => {});
+    void point
+      .openSettings("knowledge", direction ? `d:${direction}` : `tab:${tab}`)
+      .catch(() => false);
   };
+  // The header's Open Knowledge: Settings → Knowledge on its Directions.
+  useEffect(
+    () =>
+      asks.subscribe((button) => {
+        if (button === "open") void point.openSettings("knowledge").catch(() => false);
+      }),
+    [asks, point],
+  );
   useEffect(
     () =>
       asks.onFocus(() => {

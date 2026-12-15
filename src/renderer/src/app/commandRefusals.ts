@@ -553,6 +553,8 @@ const REFUSALS: Readonly<
   "settings.usage": () => null,
   // Automation is the home's, like Usage, and a view shows it (docs/automation.md).
   "settings.automation": () => null,
+  // Knowledge reads from the home through the window's own reads, so a view shows it too.
+  "settings.knowledge": () => null,
   // Integrations sign in as the person on the home, like Projects.
   "settings.integrations": () => null,
   // Secrets stay the home's own (docs/secrets.md), and a build without

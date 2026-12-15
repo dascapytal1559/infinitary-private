@@ -245,6 +245,7 @@ const SECTION_COMMANDS: Readonly<Record<string, CommandId>> = {
   runbooks: "settings.runbooks",
   usage: "settings.usage",
   automation: "settings.automation",
+  knowledge: "settings.knowledge",
   integrations: "settings.integrations",
 };
 
@@ -286,14 +287,14 @@ function SettingsTab({
       aria-keyshortcuts={ariaKeys}
       data-key-command={keyCommand}
       // The mark is read after the name, not as part of it: a tab's name is its section's.
-      aria-description={id === "fork" ? m.settingsForkBadge() : undefined}
+      aria-description={id === "fork" || id === "knowledge" ? m.settingsForkBadge() : undefined}
       tabIndex={selected ? 0 : -1}
       onClick={onPick}
     >
       <span data-settings-tab-label="">
         {label}
         {/* The one section that is all the fork's, so it carries the mark for its rows. */}
-        {id === "fork" && (
+        {(id === "fork" || id === "knowledge") && (
           <span aria-hidden="true">
             <ForkBadge />
           </span>

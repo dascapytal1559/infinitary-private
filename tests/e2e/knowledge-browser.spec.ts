@@ -7,7 +7,7 @@ import {
 } from "../../src/panels/knowledge/graph";
 import { connectionSentence, counted } from "../../src/panels/knowledge/words";
 import { scratchDir } from "../helpers/scratchDirs";
-import { frameIn } from "./frames";
+import { leaveSettings } from "./handoverCards";
 import {
   browser,
   browserCard,
@@ -40,7 +40,6 @@ import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { restOnTaskKey, rowSummary, taskKeyLinks } from "./rails";
 import { readKnowledgeData } from "./savedData";
-import { dragCardTo, SHOWN_ENTRY } from "./stack";
 import {
   commandSearch,
   focusOn,
@@ -120,10 +119,13 @@ test("Open Knowledge by name, then the keys walk the graph, orbit and zoom it, o
     });
     const tasksBefore = await taskCount(page);
 
-    await test.step("Open Knowledge puts the browser up on your graph, focus on its graph", async () => {
+    await test.step("Open Knowledge opens Settings on Knowledge, and its Graph tab draws your graph", async () => {
       await runFromSearch(app, page, OPEN_KNOWLEDGE);
       await expect(browserCard(page)).toBeVisible();
       await expect(browser(page)).toHaveAttribute("data-knowledge-scope", "captain");
+      await expect(tab(page, "directions")).toHaveAttribute("aria-selected", "true");
+      await pressIn(tab(page, "graph"));
+      await focusOn(graph(page));
       await expect.poll(() => focusInBrowser(page)).toBe("graph");
       // Concepts only: both projects' saved references now belong to the captain.
       await expect(browser(page).locator("[data-knowledge-node]")).toHaveCount(k.concepts.length);
@@ -322,7 +324,7 @@ test("Open Knowledge by name, then the keys walk the graph, orbit and zoom it, o
       await focusOn(section(page, "used"));
     });
 
-    await test.step("Esc goes back to the list, clears Find, then hides the browser; browsing wrote no knowledge and filed no task", async () => {
+    await test.step("Esc goes back to the list, then clears Find; browsing wrote no knowledge and filed no task", async () => {
       await page.keyboard.press("Escape");
       await expect.poll(() => focusInBrowser(page)).toBe(`row:${k.retains}`);
       await focusOn(browser(page).locator("[data-knowledge-find]"));
@@ -330,8 +332,6 @@ test("Open Knowledge by name, then the keys walk the graph, orbit and zoom it, o
       await page.keyboard.press("Escape");
       await expect(browser(page).locator("[data-knowledge-find]")).toHaveValue("");
       await expect(browsersOnStage(page)).toHaveCount(1);
-      await page.keyboard.press("Escape");
-      await expect(browsersOnStage(page)).toHaveCount(0);
       expect(await taskCount(page)).toBe(tasksBefore);
     });
   } finally {
@@ -347,7 +347,7 @@ test("the graph orbits like a game camera with either button, a drag never selec
   try {
     await expect(knowledgePanel(page)).toBeAttached({ timeout: 30_000 });
     // The header's Open Knowledge, which shows in its collapsed header too,
-    // puts the browser up on Directions; its Graph tab shows the graph.
+    // opens Settings on Knowledge's Directions; its Graph tab shows the graph.
     await knowledgePanel(page).locator('[data-panel-header-button="open"] button').click();
     await expect(browserCard(page)).toBeVisible();
     await pressIn(tab(page, "graph"));
@@ -430,18 +430,18 @@ test("the graph orbits like a game camera with either button, a drag never selec
   }
 });
 
-test("the panel’s Graph link opens the graph, the browser keeps its place while it pages, a narrow card shows detail with Back, and Hide starts it fresh", async () => {
+test("the panel’s Graph link opens the graph, a narrow window shows detail with Back, and leaving Settings starts the browser fresh", async () => {
   const userDataDir = scratchDir("infinitary-knowledge-place-");
   const k = await seedKnowledge(userDataDir);
   const { app, page } = await launchApp({ userDataDir, withMockProvider: true });
   try {
-    // Room for a wide card beside both docks.
     await resizeWindow(app, page, { width: 1600, height: 1000 });
     await expect(knowledgePanel(page)).toBeAttached({ timeout: 30_000 });
     await knowledgePanel(page).getByRole("button", { name: "Expand Knowledge" }).click();
     await pressKnowledgeGraph(page);
     await expect(browserCard(page)).toBeVisible();
     await expect(browser(page)).toHaveAttribute("data-knowledge-scope", "captain");
+    await expect(tab(page, "graph")).toHaveAttribute("aria-selected", "true");
     await expect(concept(page, k.website)).toBeVisible();
     await expect(concept(page, k.evidence)).toBeVisible();
 
@@ -457,29 +457,10 @@ test("the panel’s Graph link opens the graph, the browser keeps its place whil
     await pressIn(section(page, "evidence"));
     await expect(inspector(page)).toHaveAttribute("data-knowledge-inspector", k.pins);
 
-    await runFromSearch(app, page, "panel:now/board");
-    await expect(browserCard(page)).toHaveCount(0);
-    for (let i = 0; i < 6 && (await browserCard(page).count()) === 0; i++) {
-      const from = await page.locator(SHOWN_ENTRY).getAttribute("data-stage-entry-id");
-      await pressWindowKey(app, "]", ["meta", "shift"]);
-      await expect(
-        page.locator(
-          `${SHOWN_ENTRY}[data-stage-entry-id]:not([data-stage-entry-id=${JSON.stringify(from)}])`,
-        ),
-      ).toHaveCount(1);
-    }
-    await expect(browserCard(page)).toBeVisible();
-    await expect(browser(page)).toHaveAttribute("data-knowledge-scope", "captain");
-    await expect(tab(page, "findings")).toHaveAttribute("aria-selected", "true");
-    await expect(browser(page).locator("[data-knowledge-filter]")).toHaveValue("recheck");
-    await expect(inspector(page)).toHaveAttribute("data-knowledge-inspector", k.pins);
-    await expect(section(page, "evidence")).toHaveAttribute("aria-selected", "true");
-
-    await dragCardTo(page, 600);
+    // Under 720 px of page the inspector takes the pane's place, with Back.
+    await resizeWindow(app, page, { width: 760, height: 1000 });
     await expect(browser(page)).toHaveAttribute("data-narrow", "");
     await expect(browser(page).locator("[data-knowledge-aside]")).toHaveCount(0);
-    // The drag left the window's focus on the card's edge: the keyboard comes back into the page.
-    await focusOn(frameIn(browserCard(page)));
     await pressKey(row(page, k.pins), "Enter");
     await expect(browser(page).locator("[data-knowledge-pane]")).toHaveCount(0);
     await expect(inspector(page)).toHaveAttribute("data-knowledge-inspector", k.pins);
@@ -488,18 +469,16 @@ test("the panel’s Graph link opens the graph, the browser keeps its place whil
     await expect(browser(page).locator("[data-knowledge-pane]")).toHaveCount(1);
     await expect(browsersOnStage(page)).toHaveCount(1);
 
-    // Hide lets the place go: the next browser starts on the first
-    // collection with an entry, its Graph and the neutral camera.
-    await page
-      .locator(`${SHOWN_ENTRY} [data-panel-card-chrome]`)
-      .getByRole("button", { name: "Hide", exact: true })
-      .click();
+    // Leaving Settings lets the place go: the next Knowledge page starts on
+    // Directions with the neutral camera and nothing inspected.
+    await leaveSettings(page);
     await expect(browsersOnStage(page)).toHaveCount(0);
     await runFromSearch(app, page, OPEN_KNOWLEDGE);
     await expect(browser(page)).toHaveAttribute("data-knowledge-scope", "captain");
-    await expect(tab(page, "graph")).toHaveAttribute("aria-selected", "true");
-    expect(await camera(page)).toEqual(HOME);
+    await expect(tab(page, "directions")).toHaveAttribute("aria-selected", "true");
     await expect(inspector(page)).toHaveAttribute("data-knowledge-inspector", "");
+    await pressIn(tab(page, "graph"));
+    expect(await camera(page)).toEqual(HOME);
   } finally {
     await app.close();
   }

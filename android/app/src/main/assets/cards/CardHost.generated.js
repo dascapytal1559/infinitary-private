@@ -91718,6 +91718,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Keyboard`;
   }
+  function panelSettingsKnowledge() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المعرفة`;
+      case "de":
+        return `Wissen`;
+      case "es":
+        return `Conocimiento`;
+      case "fr":
+        return `Connaissances`;
+      case "ja":
+        return `ナレッジ`;
+      case "ko":
+        return `지식`;
+      case "pt-BR":
+        return `Conhecimento`;
+      case "ru":
+        return `Знания`;
+      case "vi":
+        return `Kiến thức`;
+      case "zh-Hans":
+        return `知识`;
+      case "zh-Hant":
+        return `知識`;
+      case "en-XA":
+        return `[Ķñöŵļéðĝé ~~~]`;
+      case "ar-XB":
+        return `‮Knowledge‬`;
+    }
+    return `Knowledge`;
+  }
   function panelSettingsObserve() {
     switch (currentLanguage()) {
       case "ar":
@@ -154057,6 +154088,535 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Where ‬${key}‮ for ‬${command}‮ works‬`;
     }
     return `Where ${key} for ${command} works`;
+  }
+  function settingsKnowledgeCancel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إلغاء`;
+      case "de":
+        return `Abbrechen`;
+      case "es":
+        return `Cancelar`;
+      case "fr":
+        return `Annuler`;
+      case "ja":
+        return `キャンセル`;
+      case "ko":
+        return `취소`;
+      case "pt-BR":
+        return `Cancelar`;
+      case "ru":
+        return `Отмена`;
+      case "vi":
+        return `Hủy`;
+      case "zh-Hans":
+        return `取消`;
+      case "zh-Hant":
+        return `取消`;
+      case "en-XA":
+        return `[Çáñçéļ ~~]`;
+      case "ar-XB":
+        return `‮Cancel‬`;
+    }
+    return `Cancel`;
+  }
+  function settingsKnowledgeEdit() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعديل`;
+      case "de":
+        return `Bearbeiten`;
+      case "es":
+        return `Editar`;
+      case "fr":
+        return `Modifier`;
+      case "ja":
+        return `編集`;
+      case "ko":
+        return `편집`;
+      case "pt-BR":
+        return `Editar`;
+      case "ru":
+        return `Изменить`;
+      case "vi":
+        return `Sửa`;
+      case "zh-Hans":
+        return `编辑`;
+      case "zh-Hant":
+        return `編輯`;
+      case "en-XA":
+        return `[Éðîţ ~~]`;
+      case "ar-XB":
+        return `‮Edit‬`;
+    }
+    return `Edit`;
+  }
+  function settingsKnowledgeKeep() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إبقاء`;
+      case "de":
+        return `Behalten`;
+      case "es":
+        return `Conservar`;
+      case "fr":
+        return `Garder`;
+      case "ja":
+        return `残す`;
+      case "ko":
+        return `유지`;
+      case "pt-BR":
+        return `Manter`;
+      case "ru":
+        return `Оставить`;
+      case "vi":
+        return `Giữ lại`;
+      case "zh-Hans":
+        return `保留`;
+      case "zh-Hant":
+        return `保留`;
+      case "en-XA":
+        return `[Ķééþ ~~]`;
+      case "ar-XB":
+        return `‮Keep‬`;
+    }
+    return `Keep`;
+  }
+  function settingsKnowledgeNewRule() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قاعدة جديدة`;
+      case "de":
+        return `Neue Regel`;
+      case "es":
+        return `Nueva regla`;
+      case "fr":
+        return `Nouvelle règle`;
+      case "ja":
+        return `新しいルール`;
+      case "ko":
+        return `새 규칙`;
+      case "pt-BR":
+        return `Nova regra`;
+      case "ru":
+        return `Новое правило`;
+      case "vi":
+        return `Quy tắc mới`;
+      case "zh-Hans":
+        return `新规则`;
+      case "zh-Hant":
+        return `新規則`;
+      case "en-XA":
+        return `[Ñéŵ ŕûļé ~~~]`;
+      case "ar-XB":
+        return `‮New rule‬`;
+    }
+    return `New rule`;
+  }
+  function settingsKnowledgeNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ملاحظة السجل`;
+      case "de":
+        return `Verlaufsnotiz`;
+      case "es":
+        return `Nota del historial`;
+      case "fr":
+        return `Note d’historique`;
+      case "ja":
+        return `履歴メモ`;
+      case "ko":
+        return `기록 메모`;
+      case "pt-BR":
+        return `Nota do histórico`;
+      case "ru":
+        return `Заметка для истории`;
+      case "vi":
+        return `Ghi chú lịch sử`;
+      case "zh-Hans":
+        return `历史备注`;
+      case "zh-Hant":
+        return `歷史備註`;
+      case "en-XA":
+        return `[Ĥîšţöŕý ñöţé ~~~~]`;
+      case "ar-XB":
+        return `‮History note‬`;
+    }
+    return `History note`;
+  }
+  function settingsKnowledgeNoteDefault() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كُتبت في الإعدادات`;
+      case "de":
+        return `In den Einstellungen geschrieben`;
+      case "es":
+        return `Escrita en Ajustes`;
+      case "fr":
+        return `Écrite dans les réglages`;
+      case "ja":
+        return `設定で記入`;
+      case "ko":
+        return `설정에서 작성`;
+      case "pt-BR":
+        return `Escrita nas Configurações`;
+      case "ru":
+        return `Записано в настройках`;
+      case "vi":
+        return `Viết trong Cài đặt`;
+      case "zh-Hans":
+        return `在设置中编写`;
+      case "zh-Hant":
+        return `在設定中編寫`;
+      case "en-XA":
+        return `[Ŵŕîţţéñ îñ Šéţţîñĝš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Written in Settings‬`;
+    }
+    return `Written in Settings`;
+  }
+  function settingsKnowledgePreview() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `معاينة`;
+      case "de":
+        return `Vorschau`;
+      case "es":
+        return `Vista previa`;
+      case "fr":
+        return `Aperçu`;
+      case "ja":
+        return `プレビュー`;
+      case "ko":
+        return `미리보기`;
+      case "pt-BR":
+        return `Pré-visualizar`;
+      case "ru":
+        return `Просмотр`;
+      case "vi":
+        return `Xem trước`;
+      case "zh-Hans":
+        return `预览`;
+      case "zh-Hant":
+        return `預覽`;
+      case "en-XA":
+        return `[Þŕéṽîéŵ ~~~]`;
+      case "ar-XB":
+        return `‮Preview‬`;
+    }
+    return `Preview`;
+  }
+  function settingsKnowledgeRetire() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف`;
+      case "de":
+        return `Zurückziehen`;
+      case "es":
+        return `Retirar`;
+      case "fr":
+        return `Retirer`;
+      case "ja":
+        return `廃止`;
+      case "ko":
+        return `폐기`;
+      case "pt-BR":
+        return `Aposentar`;
+      case "ru":
+        return `Снять`;
+      case "vi":
+        return `Ngừng`;
+      case "zh-Hans":
+        return `停用`;
+      case "zh-Hant":
+        return `停用`;
+      case "en-XA":
+        return `[Ŕéţîŕé ~~]`;
+      case "ar-XB":
+        return `‮Retire‬`;
+    }
+    return `Retire`;
+  }
+  function settingsKnowledgeRetireAsk() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف هذه القاعدة؟ يتوقف الطاقم عن قراءتها ويبقى سجلها.`;
+      case "de":
+        return `Diese Regel zurückziehen? Die Crew liest sie nicht mehr; ihr Verlauf bleibt.`;
+      case "es":
+        return `¿Retirar esta regla? La tripulación deja de leerla; su historial se conserva.`;
+      case "fr":
+        return `Retirer cette règle ? L’équipage cesse de la lire ; son historique reste.`;
+      case "ja":
+        return `このルールを廃止しますか？クルーは読まなくなりますが、履歴は残ります。`;
+      case "ko":
+        return `이 규칙을 폐기할까요? 크루가 더 이상 읽지 않으며 기록은 남습니다.`;
+      case "pt-BR":
+        return `Aposentar esta regra? A tripulação deixa de lê-la; o histórico permanece.`;
+      case "ru":
+        return `Снять это правило? Экипаж перестанет его читать; история останется.`;
+      case "vi":
+        return `Ngừng quy tắc này? Phi hành đoàn sẽ không đọc nữa; lịch sử vẫn còn.`;
+      case "zh-Hans":
+        return `停用这条规则？船员将不再读取它，历史记录会保留。`;
+      case "zh-Hant":
+        return `停用這條規則？船員將不再讀取它，歷史紀錄會保留。`;
+      case "en-XA":
+        return `[Ŕéţîŕé ţĥîš ŕûļé? Çŕéŵ šţöþ ŕéáðîñĝ îţ; îţš ĥîšţöŕý šţáýš. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Retire this rule? Crew stop reading it; its history stays.‬`;
+    }
+    return `Retire this rule? Crew stop reading it; its history stays.`;
+  }
+  function settingsKnowledgeRuleText() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `القاعدة (ماركداون)`;
+      case "de":
+        return `Regel (Markdown)`;
+      case "es":
+        return `Regla (markdown)`;
+      case "fr":
+        return `Règle (markdown)`;
+      case "ja":
+        return `ルール（Markdown）`;
+      case "ko":
+        return `규칙(마크다운)`;
+      case "pt-BR":
+        return `Regra (markdown)`;
+      case "ru":
+        return `Правило (markdown)`;
+      case "vi":
+        return `Quy tắc (markdown)`;
+      case "zh-Hans":
+        return `规则（Markdown）`;
+      case "zh-Hant":
+        return `規則（Markdown）`;
+      case "en-XA":
+        return `[Ŕûļé (ɱáŕķðöŵñ) ~~~~~]`;
+      case "ar-XB":
+        return `‮Rule (markdown)‬`;
+    }
+    return `Rule (markdown)`;
+  }
+  function settingsKnowledgeRuleTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `العنوان`;
+      case "de":
+        return `Titel`;
+      case "es":
+        return `Título`;
+      case "fr":
+        return `Titre`;
+      case "ja":
+        return `タイトル`;
+      case "ko":
+        return `제목`;
+      case "pt-BR":
+        return `Título`;
+      case "ru":
+        return `Заголовок`;
+      case "vi":
+        return `Tiêu đề`;
+      case "zh-Hans":
+        return `标题`;
+      case "zh-Hant":
+        return `標題`;
+      case "en-XA":
+        return `[Ţîţļé ~~]`;
+      case "ar-XB":
+        return `‮Title‬`;
+    }
+    return `Title`;
+  }
+  function settingsKnowledgeSave() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ القاعدة`;
+      case "de":
+        return `Regel speichern`;
+      case "es":
+        return `Guardar regla`;
+      case "fr":
+        return `Enregistrer la règle`;
+      case "ja":
+        return `ルールを保存`;
+      case "ko":
+        return `규칙 저장`;
+      case "pt-BR":
+        return `Salvar regra`;
+      case "ru":
+        return `Сохранить правило`;
+      case "vi":
+        return `Lưu quy tắc`;
+      case "zh-Hans":
+        return `保存规则`;
+      case "zh-Hant":
+        return `儲存規則`;
+      case "en-XA":
+        return `[Šáṽé ŕûļé ~~~]`;
+      case "ar-XB":
+        return `‮Save rule‬`;
+    }
+    return `Save rule`;
+  }
+  function settingsKnowledgeTitleCount(input2) {
+    const count = input2.count;
+    const max = input2.max;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${count} / ${max}`;
+      case "de":
+        return `${count} / ${max}`;
+      case "es":
+        return `${count} / ${max}`;
+      case "fr":
+        return `${count} / ${max}`;
+      case "ja":
+        return `${count} / ${max}`;
+      case "ko":
+        return `${count} / ${max}`;
+      case "pt-BR":
+        return `${count} / ${max}`;
+      case "ru":
+        return `${count} / ${max}`;
+      case "vi":
+        return `${count} / ${max}`;
+      case "zh-Hans":
+        return `${count} / ${max}`;
+      case "zh-Hant":
+        return `${count} / ${max}`;
+      case "en-XA":
+        return `[${count} / ${max} ~]`;
+      case "ar-XB":
+        return `${count}‮ / ‬${max}`;
+    }
+    return `${count} / ${max}`;
+  }
+  function settingsKnowledgeUntil() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإبقاء حتى تُغلق المهمة`;
+      case "de":
+        return `Behalten, bis die Aufgabe schließt`;
+      case "es":
+        return `Conservar hasta que se cierre la tarea`;
+      case "fr":
+        return `Garder jusqu’à la clôture de la tâche`;
+      case "ja":
+        return `タスクが終わるまで保持`;
+      case "ko":
+        return `작업이 닫힐 때까지 유지`;
+      case "pt-BR":
+        return `Manter até a tarefa fechar`;
+      case "ru":
+        return `Хранить, пока задача не закроется`;
+      case "vi":
+        return `Giữ đến khi tác vụ đóng`;
+      case "zh-Hans":
+        return `保留到任务关闭`;
+      case "zh-Hant":
+        return `保留到任務關閉`;
+      case "en-XA":
+        return `[Ķééþ ûñţîļ ţášķ çļöšéš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Keep until task closes‬`;
+    }
+    return `Keep until task closes`;
+  }
+  function settingsKnowledgeUntilPlaceholder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مفتاح المهمة`;
+      case "de":
+        return `Aufgabenschlüssel`;
+      case "es":
+        return `Clave de la tarea`;
+      case "fr":
+        return `Clé de la tâche`;
+      case "ja":
+        return `タスクキー`;
+      case "ko":
+        return `작업 키`;
+      case "pt-BR":
+        return `Chave da tarefa`;
+      case "ru":
+        return `Ключ задачи`;
+      case "vi":
+        return `Khóa tác vụ`;
+      case "zh-Hans":
+        return `任务键`;
+      case "zh-Hant":
+        return `任務鍵`;
+      case "en-XA":
+        return `[Ţášķ ķéý ~~~]`;
+      case "ar-XB":
+        return `‮Task key‬`;
+    }
+    return `Task key`;
+  }
+  function settingsKnowledgeWhoReads() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `من يقرأ هذا`;
+      case "de":
+        return `Wer das liest`;
+      case "es":
+        return `Quién lo lee`;
+      case "fr":
+        return `Qui lit ceci`;
+      case "ja":
+        return `読む人`;
+      case "ko":
+        return `읽는 대상`;
+      case "pt-BR":
+        return `Quem lê isto`;
+      case "ru":
+        return `Кто это читает`;
+      case "vi":
+        return `Ai đọc mục này`;
+      case "zh-Hans":
+        return `谁会读取`;
+      case "zh-Hant":
+        return `誰會讀取`;
+      case "en-XA":
+        return `[Ŵĥö ŕéáðš ţĥîš ~~~~~]`;
+      case "ar-XB":
+        return `‮Who reads this‬`;
+    }
+    return `Who reads this`;
+  }
+  function settingsKnowledgeWrite() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كتابة`;
+      case "de":
+        return `Schreiben`;
+      case "es":
+        return `Escribir`;
+      case "fr":
+        return `Écrire`;
+      case "ja":
+        return `書く`;
+      case "ko":
+        return `작성`;
+      case "pt-BR":
+        return `Escrever`;
+      case "ru":
+        return `Писать`;
+      case "vi":
+        return `Viết`;
+      case "zh-Hans":
+        return `编写`;
+      case "zh-Hant":
+        return `編寫`;
+      case "en-XA":
+        return `[Ŵŕîţé ~~]`;
+      case "ar-XB":
+        return `‮Write‬`;
+    }
+    return `Write`;
   }
   function settingsLanguage() {
     switch (currentLanguage()) {
@@ -222994,6 +223554,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelSettingsIntegrations,
     panelSettingsIntelligence,
     panelSettingsKeyboard,
+    panelSettingsKnowledge,
     panelSettingsObserve,
     panelSettingsPanels,
     panelSettingsProjects,
@@ -224814,6 +225375,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsKeyboardUnknownCommand,
     settingsKeyboardUnreadable,
     settingsKeyboardWhereLabel,
+    settingsKnowledgeCancel,
+    settingsKnowledgeEdit,
+    settingsKnowledgeKeep,
+    settingsKnowledgeNewRule,
+    settingsKnowledgeNote,
+    settingsKnowledgeNoteDefault,
+    settingsKnowledgePreview,
+    settingsKnowledgeRetire,
+    settingsKnowledgeRetireAsk,
+    settingsKnowledgeRuleText,
+    settingsKnowledgeRuleTitle,
+    settingsKnowledgeSave,
+    settingsKnowledgeTitleCount,
+    settingsKnowledgeUntil,
+    settingsKnowledgeUntilPlaceholder,
+    settingsKnowledgeWhoReads,
+    settingsKnowledgeWrite,
     settingsLanguage,
     settingsLanguageDefault,
     settingsLanguageDescription,
@@ -229347,6 +229925,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelSettingsIntegrations": [],
     "panelSettingsIntelligence": [],
     "panelSettingsKeyboard": [],
+    "panelSettingsKnowledge": [],
     "panelSettingsObserve": [],
     "panelSettingsPanels": [],
     "panelSettingsProjects": [],
@@ -231167,6 +231746,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsKeyboardUnknownCommand": [],
     "settingsKeyboardUnreadable": [],
     "settingsKeyboardWhereLabel": ["command", "key"],
+    "settingsKnowledgeCancel": [],
+    "settingsKnowledgeEdit": [],
+    "settingsKnowledgeKeep": [],
+    "settingsKnowledgeNewRule": [],
+    "settingsKnowledgeNote": [],
+    "settingsKnowledgeNoteDefault": [],
+    "settingsKnowledgePreview": [],
+    "settingsKnowledgeRetire": [],
+    "settingsKnowledgeRetireAsk": [],
+    "settingsKnowledgeRuleText": [],
+    "settingsKnowledgeRuleTitle": [],
+    "settingsKnowledgeSave": [],
+    "settingsKnowledgeTitleCount": ["count", "max"],
+    "settingsKnowledgeUntil": [],
+    "settingsKnowledgeUntilPlaceholder": [],
+    "settingsKnowledgeWhoReads": [],
+    "settingsKnowledgeWrite": [],
     "settingsLanguage": [],
     "settingsLanguageDefault": ["language"],
     "settingsLanguageDescription": [],
@@ -241229,6 +241825,20 @@ ${FRAME_KEYBOARD_SCRIPT}
       keys: [],
       get searchWords() {
         return searchWords(commandSettingsAutomationWords());
+      }
+    },
+    // Settings → Knowledge (docs/knowledge.md, "Settings → Knowledge"), chosen by name: no default key.
+    "settings.knowledge": {
+      get label() {
+        return commandPanelKnowledgeOpen();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandPanelKnowledgeOpenWords());
       }
     },
     // Settings → Integrations (docs/integrations.md), chosen by name: no default key.

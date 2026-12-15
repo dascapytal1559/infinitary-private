@@ -1,4 +1,5 @@
 import type {
+  PanelCard,
   PanelKnowledgeCollections,
   PanelKnowledgeConcepts,
   PanelKnowledgeDirectionRead,
@@ -11,6 +12,7 @@ import type {
 import { focusWithRing, usePanelTaskKeys } from "@infinitary/ui";
 import {
   type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -18,13 +20,12 @@ import {
   useRef,
   useState,
 } from "react";
-import styles from "../browser.css";
-import { DirectionInspector } from "../directionInspector";
-import type { Camera } from "../graph";
-import { GraphView } from "../graphView";
-import { Inspector, InspectorTaskKeysContext } from "../inspector";
-import { ConceptList, DirectionList, FindingList } from "../lists";
-import * as m from "../messages.generated";
+import { DirectionInspector } from "./directionInspector";
+import type { Camera } from "./graph";
+import { GraphView } from "./graphView";
+import { Inspector, InspectorTaskKeysContext } from "./inspector";
+import { ConceptList, DirectionList, FindingList } from "./lists";
+import * as m from "./messages.generated";
 import {
   askOf,
   entryIdOf,
@@ -35,8 +36,8 @@ import {
   startOf,
   TABS,
   type Tab,
-} from "../place";
-import { askWords, directionsEverywhere, directionTitle, EVERYWHERE } from "../words";
+} from "./place";
+import { askWords, directionsEverywhere, directionTitle, EVERYWHERE } from "./words";
 
 /**
  * The knowledge browser (docs/knowledge.md, "The browser"; the design
@@ -101,7 +102,29 @@ function useRead<T>(
   return held && held.key === key ? held.value : null;
 }
 
-export default function KnowledgeBrowser({ card, reads, point, view }: PanelProps) {
+/**
+ * What Settings → Knowledge adds around the browser's own parts (docs/knowledge.md,
+ * "Settings → Knowledge"): the rule editor's controls. Each is absent where the
+ * browser only reads.
+ */
+export type DirectionNote = Extract<PanelKnowledgeDirectionRead, { state: "ready" }>["direction"];
+
+export type BrowserExtras = {
+  /** Beside Find: the New rule button. */
+  chrome?: ReactNode;
+  /** In a direction's inspector, under its chips: Edit and Retire for that rule. */
+  directionActions?: (note: DirectionNote) => ReactNode;
+  /** Takes the inspector's place while a rule is written. */
+  editor?: ReactNode;
+};
+
+/** What the browser needs of a panel's props: its card view's, or Settings' own. */
+export type BrowserProps = Pick<PanelProps, "reads" | "point" | "view"> & {
+  card?: PanelCard;
+  extras?: BrowserExtras;
+};
+
+export default function KnowledgeBrowser({ card, reads, point, view, extras }: BrowserProps) {
   const born = useMemo(() => placeOf(card?.kept ?? null), [card?.kept]);
   const [place, setPlace] = useState<Place>(born);
   const patch = useCallback(
@@ -503,6 +526,8 @@ export default function KnowledgeBrowser({ card, reads, point, view }: PanelProp
   const onEscapeKey = useRef<(event: KeyboardEvent) => void>(() => {});
   onEscapeKey.current = (event) => {
     if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
+    // The editor closes itself on Escape; this does not take its key.
+    if (extras?.editor) return;
     const inInspector =
       rootRef.current?.querySelector("[data-knowledge-aside]")?.contains(document.activeElement) ===
       true;
@@ -622,7 +647,6 @@ export default function KnowledgeBrowser({ card, reads, point, view }: PanelProp
       data-knowledge-project={directionScope}
       data-knowledge-tab-shown={place.tab}
     >
-      <style>{styles}</style>
       <div className="fm-kb-chrome">
         <label className="fm-kb-field fm-kb-find">
           <span>{m.knowledgePanelFind()}</span>
@@ -662,6 +686,7 @@ export default function KnowledgeBrowser({ card, reads, point, view }: PanelProp
           </button>
         ))}
         <span className="fm-kb-spacer" />
+        {place.tab === "directions" ? extras?.chrome : null}
         {place.tab === "directions" ? (
           <label className="fm-kb-field">
             <span>{m.knowledgePanelProject()}</span>
@@ -709,7 +734,9 @@ export default function KnowledgeBrowser({ card, reads, point, view }: PanelProp
             data-knowledge-aside=""
           >
             <InspectorTaskKeysContext.Provider value={taskKeys}>
-              {place.selection?.kind === "direction" ? (
+              {extras?.editor ? (
+                extras.editor
+              ) : place.selection?.kind === "direction" ? (
                 <DirectionInspector
                   read={directionRead}
                   section={place.section}
@@ -717,6 +744,11 @@ export default function KnowledgeBrowser({ card, reads, point, view }: PanelProp
                   onPage={(directionPage) => patch({ directionPage })}
                   onBack={narrow ? backToPane : null}
                   onAsk={onAsk}
+                  actions={
+                    directionRead?.state === "ready"
+                      ? extras?.directionActions?.(directionRead.direction)
+                      : null
+                  }
                 />
               ) : (
                 <Inspector

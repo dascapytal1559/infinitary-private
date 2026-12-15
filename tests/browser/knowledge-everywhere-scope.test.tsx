@@ -2,7 +2,7 @@ import type { PanelKnowledgeDirectionRow, PanelProps } from "@infinitary/contrac
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
-import KnowledgeBrowser from "../../src/panels/knowledge/cards/browser";
+import KnowledgeBrowser from "../../src/panels/knowledge/browser";
 import KnowledgePanel from "../../src/panels/knowledge/panel";
 
 // The panels' builds read their stylesheets as text (src/panels/stylesheet.d.ts).

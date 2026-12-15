@@ -599,6 +599,7 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     openSettingsAt("runbooks", "[data-runbooks-open-folder]", (button) => button.click()),
   "settings.usage": openUsage,
   "settings.automation": openAutomation,
+  "settings.knowledge": () => openSettingsAt("knowledge", "[data-knowledge-tab]"),
   "settings.integrations": openIntegrations,
   "settings.secrets": () => openSettingsAt("secrets", "[data-secrets-heading]"),
   "secrets.move": () => {

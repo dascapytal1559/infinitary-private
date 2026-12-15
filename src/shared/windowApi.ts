@@ -112,6 +112,7 @@ import type { KeptFilesComputers, KeptFilesLength, KeptFilesView } from "./keptF
 import type { KeptJobsView, KeptJobView, KeptRemoveResult } from "./keptJobs";
 import type { MainCommandId, PanelCommand, PanelCommandId, ShellCommandId } from "./keyboard";
 import type { KeymapSnapshot, SavedKeymap } from "./keymap";
+import type { KnowledgeDirectionChange, KnowledgeDirectionChanged } from "./knowledge";
 import type { LastTurn } from "./lastTurn";
 import type { LocalOrchestratorSetting, LocalOrchestratorView } from "./localOrchestrator";
 import type { LocalYesAnswer, LocalYesState, LocalYesWorkState } from "./localYes";
@@ -1248,6 +1249,11 @@ export type FirstmateApi = {
      * whether there is any to show (docs/knowledge.md, "The browser").
      */
     enabled: () => Promise<{ enabled: boolean; held: boolean }>;
+    /**
+     * One change to a standing direction from Settings → Knowledge (docs/knowledge.md,
+     * "Settings → Knowledge"): the core stamps it as heard from the window.
+     */
+    setDirection: (change: KnowledgeDirectionChange) => Promise<KnowledgeDirectionChanged>;
   };
   voice: {
     status: () => Promise<VoiceStatus>;

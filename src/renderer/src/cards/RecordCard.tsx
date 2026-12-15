@@ -14,7 +14,6 @@ import { presentTask } from "@shared/taskWaiting";
 import { taskWaitStatus } from "@shared/taskWaits";
 import { RIGOR_LABELS } from "@shared/vocabulary";
 import { type ComponentProps, type RefObject, useEffect, useMemo, useRef, useState } from "react";
-import { focusPanelCard } from "../app/shellCommands";
 import type { RecordView } from "../app/stack";
 import { useShellStore } from "../app/store";
 import { useModelNames } from "../app/useModelNames";
@@ -264,7 +263,7 @@ export function RecordCard({
       // A Knowledge used row: that revision in the Knowledge browser's
       // inspector. It reads; the record and the use stay as they were.
       const entry = knowledgeOpenSchema.safeParse(value);
-      if (entry.success) openKnowledgeEntry(entry.data, focusPanelCard);
+      if (entry.success) openKnowledgeEntry(entry.data);
       return;
     }
     if (id === "record-sections") {

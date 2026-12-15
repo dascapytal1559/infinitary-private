@@ -2,7 +2,7 @@
 
 The knowledge browser shows your standing directions and your knowledge graph - concepts and findings, each with its evidence - as a 3D map of concepts and two structured lists, with one inspector beside them.
 It is the captain's approved design (FI3-1110, with its camera and connection revision) and exists in every build, stable included.
-In the app it is the Knowledge panel's card (`components/cards/PanelCard.prompt.md`), `src/panels/knowledge/cards/browser.tsx`; the behavior is the app's `docs/knowledge.md`, "The browser".
+In the app it is the Knowledge section of Settings (`src/renderer/src/settings/KnowledgeTab.tsx`, drawing `src/panels/knowledge/browser.tsx`); the behavior is the app's `docs/knowledge.md`, "The browser".
 Browsing reads and never writes: rotating, selecting, filtering and opening evidence change no knowledge, record no use and approve nothing.
 The app's other surfaces open the same inspector: a reference in an answer (`../cards/ResponseCard`, Knowledge references in a body) and a task record's Knowledge used row (`../cards/TaskRecord`).
 

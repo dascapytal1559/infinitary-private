@@ -263,14 +263,15 @@ Recording knowledge never edits a project file.
 
 ## The browser
 
-The captain reads knowledge in the Knowledge browser, the approved design of FI3-1110 with its camera and connection revision (the design skill's `components/knowledge/KnowledgeBrowser.prompt.md` owns its look).
+The captain reads knowledge in Settings → Knowledge, the Knowledge browser: the approved design of FI3-1110 with its camera and connection revision (the design skill's `components/knowledge/KnowledgeBrowser.prompt.md` owns its look).
 Browsing reads and never writes: rotating, selecting, filtering and opening evidence record nothing, declare no use, file no task and approve nothing.
 
 ### The panel and the command
 
 The Knowledge panel is an ordinary app panel folder, `src/panels/knowledge/` (`docs/ui-plugins.md`, "The app's own panels are ordinary folders"), under Tasks at the bottom of the right rail, collapsed at first.
 It waits on the `knowledge` gate (`AppPanelFolder.gate`, `src/shared/surfaces.ts`), which is open while this build keeps knowledge and has some to show: an entry in a collection the window reads, or an active direction, or a collection that cannot be read (`KnowledgeService.held`).
-The window asks `inf:knowledge:enabled` once the captain's own panels have their places, and again after each `knowledge_changed`, each project that comes or goes, each home-window resync, and each time the window's link comes back (a welcome after a drop, `thisMac`'s `linkBack`, even when a view stayed in reach throughout, or a view's first mate coming back in reach), and registers the panel, its card and its command while the gate is open (`startGatedPanels`, `src/renderer/src/plugins/builtin/index.ts`).
+The window asks `inf:knowledge:enabled` once the captain's own panels have their places, and again after each `knowledge_changed`, each project that comes or goes, each home-window resync, and each time the window's link comes back (a welcome after a drop, `thisMac`'s `linkBack`, even when a view stayed in reach throughout, or a view's first mate coming back in reach), and registers the panel while the gate is open (`startGatedPanels`, `src/renderer/src/plugins/builtin/index.ts`).
+Its registration holds only the panel; the browser is Settings → Knowledge (below).
 A view of another computer asks the first mate's computer (`reach: "views"`), so it shows that computer's Knowledge; a view of a first mate too old to answer it, and a profile with nothing recorded, have none of them, and the first entry the crew records brings them; a purge takes them away again.
 It takes its place on that rail however many panels the rail already holds.
 The core lists the panel among the first mate's surfaces on the same gate (`listSurfaces`).
@@ -280,9 +281,24 @@ Under a hairline, conditional All N directions and Graph · N concepts links ope
 Collapsed, its header keeps the Knowledge title and says one total beside it as a short summary part (`rail.summarize`), never as a line in the title's place: its directions, or its concepts while there are no directions, since the title and two counts overflow the rail.
 While the collection cannot be read it says so instead.
 That total stays current while the panel is collapsed or the screen is off: a missed ping in that time does not stop the page, and a page the watchdog does stop no longer shows its last total as current.
-A direction line opens its inspector; lines and links share one Tab stop with arrows, Home, End and Enter, and F6 lands there.
-The header’s Open Knowledge opens the browser on Directions, as All N directions does, each time it is pressed (the captain: "when i click the expand button here, it should show the directions tab by default").
-The command `panel:knowledge/open` (Open Knowledge, no default key) opens your graph with the keyboard on the shown tab.
+A direction line opens Settings → Knowledge on that rule (`point.openSettings("knowledge", "d:<id>")`); lines and links share one Tab stop with arrows, Home, End and Enter, and F6 lands there.
+The header’s Open Knowledge opens Settings → Knowledge on Directions, as All N directions does (`tab:directions`), each time it is pressed (the captain: "when i click the expand button here, it should show the directions tab by default"); the Graph link opens `tab:graph`.
+The command `settings.knowledge` (Open Knowledge, no default key, shown with the Fork mark) opens Settings at the tab with the keyboard on its tabs; it replaces the panel's own command.
+
+### Settings → Knowledge
+
+The captain: "lets add knowledge as a page in settings".
+The Knowledge section sits after Runbooks (`order` 22 beside Usage, which sorts after it by id), marked Fork in the tab list and in command search, and offered wherever this build keeps knowledge, empty or not (`inf:knowledge:enabled`), on a view too, which reads its first mate's knowledge (`src/renderer/src/settings/KnowledgeTab.tsx`).
+The tab is the panel's one browser (`src/panels/knowledge/browser.tsx`: Directions, Graph, Concepts and Findings with Find, one inspector and Ask about this) drawn in the window and reading through the window's own read executor, the way a panel's page reads through its frame; a panel's `card` is a stand-in whose place is not kept, so Settings opens on Directions each time.
+It opens at what an item names: `d:<id>` a rule, `tab:<tab>` a tab, and `entry:<id>[@revision]` an entry at a revision, which is what the panel's rows, a card's reference and a Knowledge used row open (`openKnowledgeEntry`).
+The first mate's `show-settings` takes the same section and items.
+Ask about this switches to Home and starts the message, as everywhere.
+
+Directions are edited here: New rule, then per rule Edit and Retire (`KnowledgeDirectionEditor.tsx`).
+The editor takes a title (80 characters, counted), who reads the rule (First mate only, Everywhere or a project), an optional task key to keep it until (`until`), the rule in Markdown with Write and Preview, and a history note; Save sends one `inf:knowledge:direction:set` change through `window.infinitary.knowledge.setDirection`, `revise` with the revision the page read as `expectedRevision`, so a rule that moved meanwhile is refused with its reason shown, and `add` with no id of its own.
+The core stamps a window's change as heard from the captain (`heardFromActor`), as it does for no one else.
+Retire asks first, inline, and sends `retire` at that revision; Escape closes the editor unsaved.
+Concepts and findings are read here and retired only by the first mate or a crewmate; Purge stays in Settings → General.
 
 ### The reads
 
@@ -326,7 +342,7 @@ The selection keeps the revision it reads (`Selection.revision`, `src/panels/kno
 Enter on a selection puts the keyboard on the inspector's section; Escape there goes back to the pane, then clears Find, then hides the card.
 Every task key the inspector writes outside its rows - a report a source came from, the crewmate who observed, checked or revised an entry, a Used in row, a finding's and a check's own words - is a link to that task (FI3-1271; the design skill's core rule "Task keys"): the browser reads `tasks.board` and `tasks.search` for which keys name tasks, and a rest or a click points at the task as a Tasks row does.
 While the card is narrower than 720 px - beside the docks, or drawn narrower - the inspector takes the pane's place with Back.
-The browser keeps its place on its card while it pages (`card.keep`); Hide lets it go.
+The browser keeps its place while it pages; leaving Settings lets it go.
 
 ### Standing directions
 
@@ -358,7 +374,7 @@ Main database schema 81 prevents an older notes-writing build from opening this 
 An answer shows only the findings it relies on, as compact references that open the same inspector (FI3-1110's design, built by FI3-1150).
 Which ones is the author's call: the first mate or a crewmate writes a finding's id - or a concept's - in its card, beside the claim it backs, as the `knowledge` tool says; the host infers nothing from the answer's words.
 The window finds the ids a body writes (`knowledgeIdsIn`, `src/shared/knowledge.ts`), reads which name an entry it reads (`knowledge.refs`, `useKnowledgeLinks`, `src/renderer/src/cards/knowledgeLinks.ts`), and the card bridge links each where text writes it, as it links task keys (`entries` and `entry` messages, `docs/ui-plugins.md`): the id in mono, led by its standing's dot, named in words for a screen reader (the design skill's ResponseCard, "Knowledge references in a body").
-A click or Enter puts the browser up at the front with its inspector on that entry, from the captain's own gesture only (`openKnowledgeEntry`, `src/renderer/src/plugins/point/openKnowledge.ts`); Hide returns to the answer.
+A click or Enter opens Settings → Knowledge with its inspector on that entry, from the captain's own gesture only (`openKnowledgeEntry`, `src/renderer/src/plugins/point/openKnowledge.ts`); leaving Settings returns to the answer.
 Opening one records no use, checks nothing and runs no card effect: it is navigation, on a past card too.
 
 The window links only while it has the Knowledge browser - the Knowledge panel is registered, so the build keeps knowledge and has some to show (`useKnowledgeHere`) - so a view of a first mate too old to answer it and a profile with nothing recorded ask nothing, link nothing and show every answer as its author wrote it.

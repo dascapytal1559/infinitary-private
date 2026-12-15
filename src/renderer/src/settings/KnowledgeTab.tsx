@@ -1,0 +1,160 @@
+import type {
+  PanelCard,
+  PanelKnowledgeCollections,
+  PanelReads,
+  PanelView,
+  StoreValue,
+} from "@infinitary/contracts";
+import * as m from "@shared/i18n/messages.generated";
+import { useEffect, useMemo, useState } from "react";
+import KnowledgeBrowser, { type DirectionNote } from "../../../panels/knowledge/browser";
+import browserCss from "../../../panels/knowledge/browser.css?raw";
+import { useShellStore } from "../app/store";
+import { Button } from "../design";
+import { panelPoint } from "../plugins/panelPoint";
+import { useLitTaskId } from "../plugins/point/litTask";
+import { appReadExecutor } from "../plugins/reads/appExecutor";
+import { DirectionEditor, DirectionRetire } from "./KnowledgeDirectionEditor";
+
+/**
+ * Settings → Knowledge (docs/knowledge.md, "Settings → Knowledge"): the
+ * knowledge browser the Knowledge panel opens, in a Settings tab, reading
+ * through the window's own read executor as a panel's page does, with the
+ * rule editor around its Directions. Every other tab reads only.
+ */
+
+/** A panel's `reads`, answered by the window's own executor. */
+const reads: PanelReads = {
+  subscribe: ((name: string, second: unknown, third?: unknown) => {
+    const [args, listener] =
+      typeof third === "function"
+        ? [second, third as (value: unknown) => void]
+        : [{}, second as (value: unknown) => void];
+    return appReadExecutor().subscribe(name, args as Record<string, unknown>, {
+      onValue: listener,
+      onError: () => {},
+    });
+  }) as PanelReads["subscribe"],
+};
+
+const BROWSER_POINT_READS = ["tasks.board", "tasks.search"];
+const KEPT: StoreValue = { tab: "directions", scope: "all" };
+
+/**
+ * What an item names, as the browser's own ask: `d:<id>` a rule,
+ * `tab:<tab>` a tab, `entry:<id>[@revision]` an entry at a revision.
+ */
+export function knowledgeAsk(item: string): StoreValue | null {
+  const rule = /^d:([a-z0-9][a-z0-9-]{0,63})$/.exec(item);
+  if (rule) return { direction: rule[1] ?? "", focus: "inspector", scope: "all" };
+  const tab = /^tab:(directions|graph|concepts|findings)$/.exec(item);
+  if (tab) return { tab: tab[1] ?? "directions", scope: "all", focus: "pane" };
+  const entry = /^entry:([cf]-[a-z0-9]{6})(?:@([1-9][0-9]*))?$/.exec(item);
+  if (entry) {
+    return {
+      entry: entry[1] ?? "",
+      focus: "inspector",
+      ...(entry[2] ? { revision: Number(entry[2]) } : {}),
+    };
+  }
+  return null;
+}
+
+type Editing = { mode: "new" } | { mode: "edit"; note: DirectionNote };
+
+export function KnowledgeTab() {
+  const item = useShellStore((s) =>
+    s.settingsItem?.section === "knowledge" ? s.settingsItem.item : null,
+  );
+  const [arrival, setArrival] = useState<{ revision: number; data: StoreValue }>({
+    revision: 1,
+    data: null,
+  });
+  // A place Settings was opened at is taken once, as a card put up again.
+  useEffect(() => {
+    if (item === null) return;
+    useShellStore.getState().clearSettingsItem();
+    const data = knowledgeAsk(item);
+    if (data) setArrival((current) => ({ revision: current.revision + 1, data }));
+  }, [item]);
+
+  const card = useMemo<PanelCard>(
+    () => ({
+      id: "settings",
+      data: arrival.data,
+      revision: arrival.revision,
+      kept: KEPT,
+      keep: async () => {},
+    }),
+    [arrival],
+  );
+  const point = useMemo(
+    () =>
+      panelPoint("knowledge", {
+        reads: BROWSER_POINT_READS,
+        // Settings is the window itself: a press here is the captain's own.
+        gate: async () => true,
+        frame: () => null,
+      }),
+    [],
+  );
+  const litTaskId = useLitTaskId();
+  const view = useMemo<PanelView>(
+    () => ({ openTaskIds: [], shownTaskId: null, litTaskId, focusedProjectId: null }),
+    [litTaskId],
+  );
+
+  const [editing, setEditing] = useState<Editing | null>(null);
+  const [collections, setCollections] = useState<PanelKnowledgeCollections | null>(null);
+  useEffect(() => reads.subscribe("knowledge.collections", setCollections), []);
+  const scopes = collections?.state === "ready" ? collections.collections : [];
+  const canEdit = typeof window.infinitary.knowledge.setDirection === "function";
+
+  const extras = canEdit
+    ? {
+        chrome: (
+          <Button
+            variant="secondary"
+            size="sm"
+            data-knowledge-new-rule=""
+            onClick={() => setEditing({ mode: "new" })}
+          >
+            {m.settingsKnowledgeNewRule()}
+          </Button>
+        ),
+        directionActions: (note: DirectionNote) =>
+          note.retired ? null : (
+            <div className="fm-kb-chips" data-knowledge-rule-actions="">
+              <Button
+                variant="secondary"
+                size="sm"
+                data-knowledge-edit=""
+                onClick={() => setEditing({ mode: "edit", note })}
+              >
+                {m.settingsKnowledgeEdit()}
+              </Button>
+              <DirectionRetire note={note} />
+            </div>
+          ),
+        editor: editing ? (
+          <DirectionEditor
+            note={editing.mode === "edit" ? editing.note : null}
+            scopes={scopes}
+            onDone={() => setEditing(null)}
+          />
+        ) : null,
+      }
+    : undefined;
+
+  return (
+    <div
+      data-knowledge-settings=""
+      style={{ height: "calc(100vh - 220px)", minHeight: 420, display: "flex" }}
+    >
+      <style>{browserCss}</style>
+      {/* Settings has room for a wider inspector than a rail card does, and a rule is written in it. */}
+      <style>{".fm-kb-body { grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); }"}</style>
+      <KnowledgeBrowser card={card} reads={reads} point={point} view={view} extras={extras} />
+    </div>
+  );
+}

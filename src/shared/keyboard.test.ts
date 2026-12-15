@@ -122,6 +122,7 @@ describe("the command catalog", () => {
       "runbooks.open-folder",
       "settings.usage",
       "settings.automation",
+      "settings.knowledge",
       "settings.integrations",
       "settings.secrets",
       "secrets.move", // INF-4718 piece 2: starts the ask to move secrets in, chosen by name.
@@ -261,6 +262,7 @@ describe("the command catalog", () => {
       "runbooks.open-folder",
       "settings.usage",
       "settings.automation",
+      "settings.knowledge",
       "settings.integrations",
       "settings.secrets",
       "secrets.move",

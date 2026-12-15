@@ -1326,6 +1326,20 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandSettingsAutomationWords());
     },
   },
+  // Settings → Knowledge (docs/knowledge.md, "Settings → Knowledge"), chosen by name: no default key.
+  "settings.knowledge": {
+    get label() {
+      return m.commandPanelKnowledgeOpen();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandPanelKnowledgeOpenWords());
+    },
+  },
   // Settings → Integrations (docs/integrations.md), chosen by name: no default key.
   "settings.integrations": {
     get label() {

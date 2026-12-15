@@ -7,7 +7,6 @@ import {
 } from "@shared/knowledge";
 import type { FrameEntryRef } from "@shared/plugins/bridge";
 import { useEffect, useMemo, useState } from "react";
-import { focusPanelCard } from "../app/shellCommands";
 import { openKnowledgeEntry, useKnowledgeHere } from "../plugins/point/openKnowledge";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
 
@@ -98,5 +97,5 @@ export function knowledgeReferenceGesture(
 ): void {
   const entry = context.links.entry(id);
   if (!entry || !context.admitted) return;
-  openKnowledgeEntry({ id: entry.id, scope: entry.scope }, focusPanelCard);
+  openKnowledgeEntry({ id: entry.id, scope: entry.scope });
 }

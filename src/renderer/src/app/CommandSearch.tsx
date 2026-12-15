@@ -437,6 +437,7 @@ function SearchPanel({
                   >
                     {row.label}
                     {setting && FORK_SETTINGS[setting.setting.item] && <ForkBadge />}
+                    {command?.id === "settings.knowledge" && <ForkBadge />}
                   </span>
                   {(card ?? setting ?? firstMate) && (
                     <span

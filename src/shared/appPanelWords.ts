@@ -56,10 +56,6 @@ export const APP_PANEL_COMMAND_WORDS: Readonly<
     label: m.commandPanelNowBoardMove,
     words: m.commandPanelNowBoardMoveWords,
   },
-  "panel:knowledge/open": {
-    label: m.commandPanelKnowledgeOpen,
-    words: m.commandPanelKnowledgeOpenWords,
-  },
   "panel:batches-panel/open": {
     label: m.commandPanelBatchesPanelOpen,
     words: m.commandPanelBatchesPanelOpenWords,

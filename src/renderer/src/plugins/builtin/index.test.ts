@@ -78,6 +78,7 @@ describe("the built-in plugin", () => {
       ["projects", "Projects", "wide"],
       ["subscriptions", "Intelligence", "wide"],
       ["runbooks", "Runbooks", "wide"],
+      ["knowledge", "Knowledge", "wide"], // The captain: "lets add knowledge as a page in settings".
       ["usage", "Usage", "wide"],
       ["automation", "Automation", "wide"],
       ["integrations", "Integrations", "wide"],
@@ -88,6 +89,7 @@ describe("the built-in plugin", () => {
     ]);
     expect(sections.find((section) => section.id === "observe")?.enabled).toBeTypeOf("function");
     expect(sections.find((section) => section.id === "devices")?.enabled).toBeTypeOf("function");
+    expect(sections.find((section) => section.id === "knowledge")?.enabled).toBeTypeOf("function");
     expect(sections.find((section) => section.id === "general")?.enabled).toBeUndefined();
     remove();
     expect(host.settingsSections.list()).toHaveLength(0);
@@ -155,12 +157,6 @@ describe("the built-in plugin", () => {
     registerGatedPanels(shut, { knowledge: false });
     expect(shut.sidePanels.get("knowledge")).toBeUndefined();
     expect(shut.capabilitiesOf(gatedPluginId("knowledge"))).toBeUndefined();
-    expect(
-      shut.sidePanels
-        .list()
-        .flatMap((panel) => panel.commands ?? [])
-        .map((command) => command.id),
-    ).not.toContain("open");
 
     const open = appLikeHost();
     registerBuiltinPlugin(open);
@@ -169,14 +165,12 @@ describe("the built-in plugin", () => {
     expect(knowledge?.title).toBe("Knowledge");
     expect(knowledge?.attribution).toBeNull();
     expect(knowledge?.preferredPlacement).toEqual({ x: "right", y: "bottom" });
-    expect(knowledge?.cardViews).toEqual(["browser"]);
+    // Its browser is Settings → Knowledge now: the panel puts up no card and has no command of its own.
+    expect(knowledge?.cardViews ?? []).toEqual([]);
     expect(knowledge?.header?.map((button) => [button.id, button.emits])).toEqual([
-      ["open", "browser"],
-    ]);
-    // Its one command, chosen by name: the app invents no key for it.
-    expect(knowledge?.commands?.map((command) => [command.id, command.key])).toEqual([
       ["open", undefined],
     ]);
+    expect(knowledge?.commands ?? []).toEqual([]);
     expect(knowledge?.source.get()).toEqual(
       appPanelContent(APP_PANEL_FOLDERS.find((folder) => folder.id === "knowledge") as never),
     );

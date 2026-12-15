@@ -24,6 +24,7 @@ import { ForkTab } from "../../settings/ForkTab";
 import { GeneralTab } from "../../settings/GeneralTab";
 import { IntegrationsTab } from "../../settings/IntegrationsTab";
 import { KeyboardTab } from "../../settings/KeyboardTab";
+import { KnowledgeTab } from "../../settings/KnowledgeTab";
 import { PanelsTab } from "../../settings/PanelsTab";
 import { ProjectsTab } from "../../settings/ProjectsTab";
 import { RunbooksTab } from "../../settings/RunbooksTab";
@@ -177,6 +178,17 @@ export const builtinBindings: PluginBindings = {
         window.infinitary.devices
           .shown()
           .then((result) => result.shown)
+          .catch(() => false),
+    },
+    // The knowledge browser the Knowledge panel opens (docs/knowledge.md, "Settings → Knowledge"):
+    // shown wherever this build keeps knowledge, empty or not, so a link into it always lands.
+    knowledge: {
+      Component: KnowledgeTab,
+      onAView: true,
+      enabled: () =>
+        window.infinitary.knowledge
+          .enabled()
+          .then((result) => result.enabled)
           .catch(() => false),
     },
     observe: {

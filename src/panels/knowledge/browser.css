@@ -1,4 +1,4 @@
-/* The knowledge browser, the Knowledge panel's card (./cards/browser.tsx;
+/* The knowledge browser, the Settings → Knowledge page (./browser.tsx, which KnowledgeTab.tsx draws this stylesheet for;
    docs/knowledge.md, "The browser"; the design skill's
    components/knowledge/KnowledgeBrowser): under the app's own title row,
    its Find row and Directions Project filter - and the tabs, then the tab's pane and the

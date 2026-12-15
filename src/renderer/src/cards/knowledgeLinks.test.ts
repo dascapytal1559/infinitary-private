@@ -49,11 +49,10 @@ describe("a knowledge reference", () => {
   });
 
   it("opens only where the window has the Knowledge browser, and only an entry by its id", () => {
-    const panels = (cards?: Record<string, unknown>) => ({
-      get: (id: string) => (id === "knowledge" ? ({ cards } as never) : undefined),
-    });
-    expect(knowledgeHere(panels({ browser: { view: "browser" } }))).toBe(true);
-    expect(knowledgeHere(panels())).toBe(false);
+    const panels = {
+      get: (id: string) => (id === "knowledge" ? ({} as never) : undefined),
+    };
+    expect(knowledgeHere(panels)).toBe(true);
     expect(knowledgeHere({ get: () => undefined })).toBe(false);
     expect(
       knowledgeOpenSchema.safeParse({ id: "f-abc123", scope: "repo-harbor", revision: 1 }).success,

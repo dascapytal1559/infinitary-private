@@ -3075,6 +3075,7 @@ panelSettingsGeneral
 panelSettingsIntegrations		
 panelSettingsIntelligence		
 panelSettingsKeyboard		
+panelSettingsKnowledge		
 panelSettingsObserve		
 panelSettingsPanels		
 panelSettingsProjects		
@@ -5670,6 +5671,23 @@ settingsKeyboardTypingMarkEnabled
 settingsKeyboardUnknownCommand		
 settingsKeyboardUnreadable		
 settingsKeyboardWhereLabel	command,key	
+settingsKnowledgeCancel		
+settingsKnowledgeEdit		
+settingsKnowledgeKeep		
+settingsKnowledgeNewRule		
+settingsKnowledgeNote		
+settingsKnowledgeNoteDefault		
+settingsKnowledgePreview		
+settingsKnowledgeRetire		
+settingsKnowledgeRetireAsk		
+settingsKnowledgeRuleText		
+settingsKnowledgeRuleTitle		
+settingsKnowledgeSave		
+settingsKnowledgeTitleCount	count,max	
+settingsKnowledgeUntil		
+settingsKnowledgeUntilPlaceholder		
+settingsKnowledgeWhoReads		
+settingsKnowledgeWrite		
 settingsLanguage		
 settingsLanguageDefault	language	
 settingsLanguageDescription		

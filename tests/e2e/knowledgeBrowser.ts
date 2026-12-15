@@ -1,24 +1,21 @@
 import type { FrameLocator, Locator, Page } from "@playwright/test";
 import knowledgeManifest from "../../src/panels/knowledge/manifest.json" with { type: "json" };
-import { bodyIn, drawnFrame, frameIn } from "./frames";
+import { bodyIn, frameIn } from "./frames";
 import { holdFrames } from "./heldFrames";
-import { SHOWN_ENTRY } from "./stack";
 
 /**
- * The knowledge browser (docs/knowledge.md, "The browser"): the Knowledge
- * panel's card, drawn in a page of its own like any panel's card, read
- * inside that page by its stable hooks - a concept by its id, a connection
- * by its id, a row, a tab, an inspector section - never by its words.
- * Every spec that reads it goes through here.
+ * The knowledge browser (docs/knowledge.md, "Settings → Knowledge"): the
+ * Knowledge panel's browser, drawn in Settings → Knowledge and read by its
+ * stable hooks - a concept by its id, a connection by its id, a row, a tab,
+ * an inspector section - never by its words. Every spec that reads it goes
+ * through here.
  */
 
-/** The app's own Knowledge panel, whose card the browser is. */
+/** The app's own Knowledge panel, whose rows and header open Settings → Knowledge. */
 export const KNOWLEDGE_PANEL = "knowledge";
 
-/** Its one command: puts the browser up at the front with focus on the shown tab's own stop. */
-export const OPEN_KNOWLEDGE = "panel:knowledge/open";
-
-const cardSelector = `[data-panel-card="${KNOWLEDGE_PANEL}/browser"]`;
+/** Its one command: opens Settings at its Knowledge tab with focus on the shown tab's own stop. */
+export const OPEN_KNOWLEDGE = "settings.knowledge";
 
 /** Its title, as its manifest names it: its section's name and its header's first words. */
 export const KNOWLEDGE_TITLE = knowledgeManifest.title;
@@ -32,21 +29,18 @@ export function knowledgeHeader(page: Page): Locator {
   return knowledgePanel(page).locator("header");
 }
 
+/** The Settings → Knowledge page; there is never a second. */
 export function browserCard(page: Page): Locator {
-  return page.locator(`${SHOWN_ENTRY} ${cardSelector}`);
+  return page.locator("[data-knowledge-settings]");
 }
 
-/** Every knowledge browser on the stage, shown or not: there is never a second. */
+/** Every Knowledge page drawn now: one while Settings shows it, none otherwise. */
 export function browsersOnStage(page: Page): Locator {
-  return page.locator(`[data-card-layer] ${cardSelector}`);
-}
-
-export function browserPage(page: Page): FrameLocator {
-  return drawnFrame(page, `${SHOWN_ENTRY} ${cardSelector} iframe`);
+  return page.locator("[data-knowledge-settings]");
 }
 
 export function browser(page: Page): Locator {
-  return browserPage(page).locator("[data-knowledge-browser]");
+  return page.locator("[data-knowledge-browser]");
 }
 
 /** The graph's drawing: one Tab stop, the concepts its options. */
@@ -108,11 +102,11 @@ export async function drawnAt(
  * the element, or null when the window's focus is not in the page.
  */
 export async function focusInBrowser(page: Page): Promise<string | null> {
-  const holds = await page.evaluate((selector) => {
-    const frame = document.querySelector(selector);
-    return frame !== null && document.activeElement === frame;
-  }, `${SHOWN_ENTRY} ${cardSelector} iframe`);
-  if (!holds || (await browser(page).count()) === 0) return null;
+  if ((await browser(page).count()) === 0) return null;
+  const inside = await browser(page).evaluate((root) =>
+    root.contains(root.ownerDocument.activeElement),
+  );
+  if (!inside) return null;
   return browser(page).evaluate((root) => {
     const active = root.ownerDocument.activeElement;
     if (!active) return null;
@@ -254,9 +248,8 @@ export async function pressIn(control: Locator): Promise<void> {
 
 /**
  * Presses the Graph link in the Knowledge panel as the captain's click
- * does: the click gives the panel's page the window's focus - a card the
- * panel puts up comes to the front only from his own click or key in it -
- * and presses the link, dispatched in the page itself.
+ * does: the click gives the panel's page the window's focus - Settings opens
+ * only from his own click or key in it - and presses the link, dispatched in the page itself.
  */
 export async function pressKnowledgeGraph(page: Page): Promise<void> {
   await frameIn(knowledgePanel(page)).focus();

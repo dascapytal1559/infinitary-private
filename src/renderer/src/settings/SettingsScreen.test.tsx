@@ -44,6 +44,7 @@ describe("Settings column", () => {
         "projects",
         "subscriptions",
         "runbooks", // INF-1988: the approved dedicated Runbooks tab.
+        "knowledge", // The captain: "lets add knowledge as a page in settings"; a view reads it through its reads.
         "usage",
         "automation",
         "integrations",

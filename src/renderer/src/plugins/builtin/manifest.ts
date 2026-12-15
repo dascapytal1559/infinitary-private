@@ -93,6 +93,7 @@ const SECTION_LABELS = {
   devices: m.panelSettingsDevices,
   observe: m.panelSettingsObserve,
   fork: m.panelSettingsFork,
+  knowledge: m.panelSettingsKnowledge,
 } satisfies Record<string, () => string>;
 
 function wordSectionLabels(manifest: PluginManifest): PluginManifest {
@@ -131,6 +132,9 @@ export const builtinManifest: PluginManifest = wordSectionLabels(
         // `open subscriptions` card effect and the e2e ids are unchanged.
         { id: "subscriptions", label: SECTION_LABELS.subscriptions(), order: 20, width: "wide" },
         { id: "runbooks", label: SECTION_LABELS.runbooks(), order: 21, width: "wide" },
+        // Beside Runbooks, ahead of Usage on the shared order (ids break the tie): what the
+        // first mate has kept, its standing rules to edit (docs/knowledge.md, "Settings → Knowledge").
+        { id: "knowledge", label: SECTION_LABELS.knowledge(), order: 22, width: "wide" },
         // Recorded model usage across the fleet, in tokens or estimated
         // dollars (docs/usage.md). This Mac's own: a Mac that controls it has none.
         { id: "usage", label: SECTION_LABELS.usage(), order: 22, width: "wide" },

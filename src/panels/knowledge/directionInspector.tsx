@@ -1,5 +1,6 @@
 import type { PanelKnowledgeDirectionRead } from "@infinitary/contracts";
 import { Button, focusWithRing } from "@infinitary/ui";
+import type { ReactNode } from "react";
 import { AskButton, Block, Words } from "./inspector";
 import { Pager } from "./lists";
 import { Markdown } from "./markdown";
@@ -35,6 +36,7 @@ export function DirectionInspector({
   onPage,
   onBack,
   onAsk,
+  actions,
 }: {
   read: PanelKnowledgeDirectionRead | null;
   section: Section;
@@ -42,6 +44,8 @@ export function DirectionInspector({
   onPage: (page: number) => void;
   onBack: (() => void) | null;
   onAsk: (() => void) | null;
+  /** Settings → Knowledge's Edit and Retire, under the chips. */
+  actions?: ReactNode;
 }) {
   const tab = section === "history" ? "history" : "overview";
   const back = onBack ? (
@@ -95,6 +99,7 @@ export function DirectionInspector({
               : m.knowledgePanelAdvice()}
         </span>
       </div>
+      {actions}
       <div
         className="fm-kb-sections"
         role="tablist"

@@ -9,6 +9,7 @@ import { openDatabase } from "../../src/core/storage/db";
 import * as panelWords from "../../src/panels/knowledge/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { waitForFirstmateIdle } from "./crew";
+import { leaveSettings } from "./handoverCards";
 import {
   browserCard,
   browsersOnStage,
@@ -25,7 +26,7 @@ import { HARBOR, seedKnowledge } from "./knowledgeSeed";
 import { askFirstmate } from "./lastTurn";
 import { launchApp } from "./launch";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
-import { panelCardChrome, panelHeaderButton } from "./panelCards";
+import { panelHeaderButton } from "./panelCards";
 import {
   holdsSegment,
   latestContext,
@@ -128,7 +129,7 @@ test("directions stay distinct from personal facts in the browser and in Firstma
 
   const app = await launchApp({ userDataDir, withMockProvider: true });
   try {
-    await test.step("the Knowledge panel's header Open Knowledge puts the browser up on Directions", async () => {
+    await test.step("the Knowledge panel's header Open Knowledge opens Settings on Knowledge's Directions", async () => {
       // The captain: "when i click the expand button here, it should show the
       // directions tab by default".
       const open = panelHeaderButton(app.page, KNOWLEDGE_PANEL, "open").locator("button");
@@ -137,7 +138,7 @@ test("directions stay distinct from personal facts in the browser and in Firstma
       await expect(browserCard(app.page)).toBeVisible();
       await expect(tab(app.page, "directions")).toHaveAttribute("aria-selected", "true");
       await expect(row(app.page, DIRECTION.id)).toBeVisible();
-      await panelCardChrome(app.page).hide.click();
+      await leaveSettings(app.page);
       await expect(browsersOnStage(app.page)).toHaveCount(0);
     });
 
@@ -146,7 +147,7 @@ test("directions stay distinct from personal facts in the browser and in Firstma
       // inspector's selected section, a frame after it draws: each wait lets
       // that land before the next key, or it takes focus back from that key.
       await runFromSearch(app.app, app.page, OPEN_KNOWLEDGE);
-      await expect.poll(() => focusInBrowser(app.page)).toBe("graph");
+      await expect.poll(() => focusInBrowser(app.page)).not.toBeNull();
       await filterDirections(app.page, HARBOR.id);
       await expect(tab(app.page, "directions")).toHaveAttribute("aria-selected", "true");
       await pressKey(tab(app.page, "directions"), "Enter");
@@ -184,7 +185,6 @@ test("directions stay distinct from personal facts in the browser and in Firstma
       await expect(heard('[data-knowledge-direction-revision="2"]')).toHaveText(
         panelWords.knowledgePanelNotHeard(),
       );
-      await app.page.keyboard.press("Escape");
       await app.page.keyboard.press("Escape");
     });
 
@@ -316,8 +316,7 @@ test("a direction the captain chose on a crewmate's card is saved without him ty
     expect(history.map((row) => row.evidence)).toEqual([RELAYED_DIRECTION_REASON]);
 
     await runFromSearch(app.app, app.page, OPEN_KNOWLEDGE);
-    // With no concept to draw the graph takes no focus; the browser still
-    // holds the keyboard once it lands.
+    // Settings lands on the shown tab's own stop, Directions.
     await expect.poll(() => focusInBrowser(app.page)).not.toBeNull();
     await pressKey(tab(app.page, "directions"), "Enter");
     await pressKey(row(app.page, saved?.id ?? ""), "Enter");

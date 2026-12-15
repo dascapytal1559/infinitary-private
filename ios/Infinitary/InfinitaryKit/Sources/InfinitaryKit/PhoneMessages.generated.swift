@@ -3081,6 +3081,7 @@ public enum PhoneMessages {
     public static func `panelSettingsIntegrations`() -> String { PhoneWords.format("panelSettingsIntegrations", []) }
     public static func `panelSettingsIntelligence`() -> String { PhoneWords.format("panelSettingsIntelligence", []) }
     public static func `panelSettingsKeyboard`() -> String { PhoneWords.format("panelSettingsKeyboard", []) }
+    public static func `panelSettingsKnowledge`() -> String { PhoneWords.format("panelSettingsKnowledge", []) }
     public static func `panelSettingsObserve`() -> String { PhoneWords.format("panelSettingsObserve", []) }
     public static func `panelSettingsPanels`() -> String { PhoneWords.format("panelSettingsPanels", []) }
     public static func `panelSettingsProjects`() -> String { PhoneWords.format("panelSettingsProjects", []) }
@@ -5676,6 +5677,23 @@ public enum PhoneMessages {
     public static func `settingsKeyboardUnknownCommand`() -> String { PhoneWords.format("settingsKeyboardUnknownCommand", []) }
     public static func `settingsKeyboardUnreadable`() -> String { PhoneWords.format("settingsKeyboardUnreadable", []) }
     public static func `settingsKeyboardWhereLabel`(`command`: String, `key`: String) -> String { PhoneWords.format("settingsKeyboardWhereLabel", [`command`, `key`]) }
+    public static func `settingsKnowledgeCancel`() -> String { PhoneWords.format("settingsKnowledgeCancel", []) }
+    public static func `settingsKnowledgeEdit`() -> String { PhoneWords.format("settingsKnowledgeEdit", []) }
+    public static func `settingsKnowledgeKeep`() -> String { PhoneWords.format("settingsKnowledgeKeep", []) }
+    public static func `settingsKnowledgeNewRule`() -> String { PhoneWords.format("settingsKnowledgeNewRule", []) }
+    public static func `settingsKnowledgeNote`() -> String { PhoneWords.format("settingsKnowledgeNote", []) }
+    public static func `settingsKnowledgeNoteDefault`() -> String { PhoneWords.format("settingsKnowledgeNoteDefault", []) }
+    public static func `settingsKnowledgePreview`() -> String { PhoneWords.format("settingsKnowledgePreview", []) }
+    public static func `settingsKnowledgeRetire`() -> String { PhoneWords.format("settingsKnowledgeRetire", []) }
+    public static func `settingsKnowledgeRetireAsk`() -> String { PhoneWords.format("settingsKnowledgeRetireAsk", []) }
+    public static func `settingsKnowledgeRuleText`() -> String { PhoneWords.format("settingsKnowledgeRuleText", []) }
+    public static func `settingsKnowledgeRuleTitle`() -> String { PhoneWords.format("settingsKnowledgeRuleTitle", []) }
+    public static func `settingsKnowledgeSave`() -> String { PhoneWords.format("settingsKnowledgeSave", []) }
+    public static func `settingsKnowledgeTitleCount`(`count`: String, `max`: String) -> String { PhoneWords.format("settingsKnowledgeTitleCount", [`count`, `max`]) }
+    public static func `settingsKnowledgeUntil`() -> String { PhoneWords.format("settingsKnowledgeUntil", []) }
+    public static func `settingsKnowledgeUntilPlaceholder`() -> String { PhoneWords.format("settingsKnowledgeUntilPlaceholder", []) }
+    public static func `settingsKnowledgeWhoReads`() -> String { PhoneWords.format("settingsKnowledgeWhoReads", []) }
+    public static func `settingsKnowledgeWrite`() -> String { PhoneWords.format("settingsKnowledgeWrite", []) }
     public static func `settingsLanguage`() -> String { PhoneWords.format("settingsLanguage", []) }
     public static func `settingsLanguageDefault`(`language`: String) -> String { PhoneWords.format("settingsLanguageDefault", [`language`]) }
     public static func `settingsLanguageDescription`() -> String { PhoneWords.format("settingsLanguageDescription", []) }
@@ -10761,6 +10779,7 @@ extension PhoneWords {
         "panelSettingsIntegrations": [],
         "panelSettingsIntelligence": [],
         "panelSettingsKeyboard": [],
+        "panelSettingsKnowledge": [],
         "panelSettingsObserve": [],
         "panelSettingsPanels": [],
         "panelSettingsProjects": [],
@@ -13356,6 +13375,23 @@ extension PhoneWords {
         "settingsKeyboardUnknownCommand": [],
         "settingsKeyboardUnreadable": [],
         "settingsKeyboardWhereLabel": ["command", "key"],
+        "settingsKnowledgeCancel": [],
+        "settingsKnowledgeEdit": [],
+        "settingsKnowledgeKeep": [],
+        "settingsKnowledgeNewRule": [],
+        "settingsKnowledgeNote": [],
+        "settingsKnowledgeNoteDefault": [],
+        "settingsKnowledgePreview": [],
+        "settingsKnowledgeRetire": [],
+        "settingsKnowledgeRetireAsk": [],
+        "settingsKnowledgeRuleText": [],
+        "settingsKnowledgeRuleTitle": [],
+        "settingsKnowledgeSave": [],
+        "settingsKnowledgeTitleCount": ["count", "max"],
+        "settingsKnowledgeUntil": [],
+        "settingsKnowledgeUntilPlaceholder": [],
+        "settingsKnowledgeWhoReads": [],
+        "settingsKnowledgeWrite": [],
         "settingsLanguage": [],
         "settingsLanguageDefault": ["language"],
         "settingsLanguageDescription": [],
