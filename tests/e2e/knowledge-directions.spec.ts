@@ -16,7 +16,8 @@ import {
   filterDirections,
   focusInBrowser,
   inspector,
-  KNOWLEDGE_PANEL,
+  knowledgeChevron,
+  knowledgeOpen,
   OPEN_KNOWLEDGE,
   row,
   section,
@@ -26,7 +27,6 @@ import { HARBOR, seedKnowledge } from "./knowledgeSeed";
 import { askFirstmate } from "./lastTurn";
 import { launchApp } from "./launch";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
-import { panelHeaderButton } from "./panelCards";
 import {
   holdsSegment,
   latestContext,
@@ -131,10 +131,10 @@ test("directions stay distinct from personal facts in the browser and in Firstma
   try {
     await test.step("the Knowledge panel's header Open Knowledge opens Settings on Knowledge's Directions", async () => {
       // The captain: "when i click the expand button here, it should show the
-      // directions tab by default".
-      const open = panelHeaderButton(app.page, KNOWLEDGE_PANEL, "open").locator("button");
-      await expect(open).toBeVisible({ timeout: 30_000 });
-      await open.click();
+      // directions tab by default". The header draws it once the panel is expanded.
+      await expect(knowledgeChevron(app.page)).toBeVisible({ timeout: 30_000 });
+      await knowledgeChevron(app.page).click();
+      await knowledgeOpen(app.page).click();
       await expect(browserCard(app.page)).toBeVisible();
       await expect(tab(app.page, "directions")).toHaveAttribute("aria-selected", "true");
       await expect(row(app.page, DIRECTION.id)).toBeVisible();
@@ -185,7 +185,8 @@ test("directions stay distinct from personal facts in the browser and in Firstma
       await expect(heard('[data-knowledge-direction-revision="2"]')).toHaveText(
         panelWords.knowledgePanelNotHeard(),
       );
-      await app.page.keyboard.press("Escape");
+      // The first mate the next step waits on is on the home screen.
+      await leaveSettings(app.page);
     });
 
     await test.step("an unrelated ask carries the full standing direction, while a personal fact is read explicitly", async () => {

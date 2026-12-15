@@ -27,7 +27,7 @@ import { BUILDER, linkInTab, openDevices, rowAction, selectDevice } from "./devi
 import { chooseWhereFirstMateLives } from "./firstLaunch";
 import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
 import { type HelperRun, startHelper } from "./helperRun";
-import { knowledgePanel } from "./knowledgeBrowser";
+import { browserCard, knowledgeChevron, knowledgeOpen } from "./knowledgeBrowser";
 import { seedKnowledge } from "./knowledgeSeed";
 import {
   builtAppDir,
@@ -412,18 +412,17 @@ test("another computer controls a first mate with its window: a card's Settings 
         "data-screen-label",
         "Settings",
       );
-      // Its header's open button opens it, by keys. The panel's own page
+      // Its header's Open Knowledge opens Settings → Knowledge, by keys; the
+      // header draws it once the panel is expanded. The panel's own page
       // says when it shows, and Settings closed that page, so the panel is
-      // back but hidden until the page loads again: wait for the button to
+      // back but hidden until the page loads again: wait for the chevron to
       // show, since a key pressed on a hidden button reaches nothing.
-      const open = knowledgePanel(view?.page as Page).locator(
-        '[data-panel-header-button="open"] button',
-      );
-      await expect(open).toBeVisible({ timeout: 30_000 });
-      await pressKey(open, "Enter");
-      await expect(
-        (view as LaunchedApp).page.locator('[data-panel-card="knowledge/browser"]'),
-      ).toBeVisible();
+      const page = view?.page as Page;
+      await expect(knowledgeChevron(page)).toBeVisible({ timeout: 30_000 });
+      await pressKey(knowledgeChevron(page), "Enter");
+      await expect(knowledgeOpen(page)).toBeVisible();
+      await pressKey(knowledgeOpen(page), "Enter");
+      await expect(browserCard(page)).toBeVisible();
     });
 
     await test.step("its Devices adds a stand-in computer to the first mate and removes it", async () => {

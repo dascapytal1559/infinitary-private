@@ -24,7 +24,9 @@ import {
   holdBrowserFrames,
   inspector,
   KNOWLEDGE_TITLE,
+  knowledgeChevron,
   knowledgeHeader,
+  knowledgeOpen,
   knowledgePanel,
   knowledgeSummary,
   OPEN_KNOWLEDGE,
@@ -37,7 +39,7 @@ import {
 } from "./knowledgeBrowser";
 import { PINS_CLAIM, seedKnowledge, WEBSITE } from "./knowledgeSeed";
 import { launchApp } from "./launch";
-import { resizeWindow } from "./layout";
+import { minimumWindowSize, resizeWindow } from "./layout";
 import { restOnTaskKey, rowSummary, taskKeyLinks } from "./rails";
 import { readKnowledgeData } from "./savedData";
 import {
@@ -56,9 +58,9 @@ import {
  * from command search and from the Knowledge panel, the 3D graph and its
  * camera by keys and by either mouse button, a claim and its evidence, the
  * Concepts and Findings lists with Find and the filters, the inspector's
- * sections, the narrow card's Back, and Esc in its order - while browsing
- * writes no knowledge and starts no task. The stable side of the gate is
- * tests/e2e/knowledge-gate.spec.ts.
+ * sections, the narrow page's Back, and Esc in its order inside Settings -
+ * while browsing writes no knowledge and starts no task. The stable side of
+ * the gate is tests/e2e/knowledge-gate.spec.ts.
  */
 
 const HOME = HOME_CAMERA;
@@ -346,9 +348,10 @@ test("the graph orbits like a game camera with either button, a drag never selec
   const { app, page } = await launchApp({ userDataDir, withMockProvider: true });
   try {
     await expect(knowledgePanel(page)).toBeAttached({ timeout: 30_000 });
-    // The header's Open Knowledge, which shows in its collapsed header too,
-    // opens Settings on Knowledge's Directions; its Graph tab shows the graph.
-    await knowledgePanel(page).locator('[data-panel-header-button="open"] button').click();
+    // The header's Open Knowledge, drawn once the panel is expanded, opens
+    // Settings on Knowledge's Directions; its Graph tab shows the graph.
+    await knowledgeChevron(page).click();
+    await knowledgeOpen(page).click();
     await expect(browserCard(page)).toBeVisible();
     await pressIn(tab(page, "graph"));
     await expect(concept(page, k.evidence)).toBeVisible();
@@ -430,7 +433,7 @@ test("the graph orbits like a game camera with either button, a drag never selec
   }
 });
 
-test("the panel’s Graph link opens the graph, a narrow window shows detail with Back, and leaving Settings starts the browser fresh", async () => {
+test("the panel’s Graph link opens the graph, a narrow page shows detail with Back, and leaving Settings starts the browser fresh", async () => {
   const userDataDir = scratchDir("infinitary-knowledge-place-");
   const k = await seedKnowledge(userDataDir);
   const { app, page } = await launchApp({ userDataDir, withMockProvider: true });
@@ -458,7 +461,10 @@ test("the panel’s Graph link opens the graph, a narrow window shows detail wit
     await expect(inspector(page)).toHaveAttribute("data-knowledge-inspector", k.pins);
 
     // Under 720 px of page the inspector takes the pane's place, with Back.
-    await resizeWindow(app, page, { width: 760, height: 1000 });
+    // The smallest window leaves the page about that wide, less any room its
+    // scroll bar takes, so a Size up from there puts it well under.
+    await resizeWindow(app, page, { width: (await minimumWindowSize(app)).width, height: 1000 });
+    await pressWindowKey(app, "=", ["meta"]);
     await expect(browser(page)).toHaveAttribute("data-narrow", "");
     await expect(browser(page).locator("[data-knowledge-aside]")).toHaveCount(0);
     await pressKey(row(page, k.pins), "Enter");
@@ -470,7 +476,9 @@ test("the panel’s Graph link opens the graph, a narrow window shows detail wit
     await expect(browsersOnStage(page)).toHaveCount(1);
 
     // Leaving Settings lets the place go: the next Knowledge page starts on
-    // Directions with the neutral camera and nothing inspected.
+    // Directions with the neutral camera and nothing inspected, which a page
+    // wide enough for the inspector beside the pane shows.
+    await resizeWindow(app, page, { width: 1600, height: 1000 });
     await leaveSettings(page);
     await expect(browsersOnStage(page)).toHaveCount(0);
     await runFromSearch(app, page, OPEN_KNOWLEDGE);

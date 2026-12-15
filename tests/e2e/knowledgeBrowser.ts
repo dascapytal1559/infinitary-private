@@ -29,6 +29,20 @@ export function knowledgeHeader(page: Page): Locator {
   return knowledgePanel(page).locator("header");
 }
 
+/** The header's chevron, which expands the panel while it is collapsed. */
+export function knowledgeChevron(page: Page): Locator {
+  return knowledgePanel(page).locator("[data-side-panel-chevron]");
+}
+
+/**
+ * The header's Open Knowledge, which opens Settings → Knowledge on its
+ * Directions. It names no card of the panel's, so the header draws it only
+ * while the panel is expanded (`PanelHeaderButtons`).
+ */
+export function knowledgeOpen(page: Page): Locator {
+  return knowledgePanel(page).locator('[data-panel-header-button="open"] button');
+}
+
 /** The Settings → Knowledge page; there is never a second. */
 export function browserCard(page: Page): Locator {
   return page.locator("[data-knowledge-settings]");
