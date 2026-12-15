@@ -7177,6 +7177,10 @@
     <string name="settingsKnowledgeNote">ملاحظة السجل</string>
     <string name="settingsKnowledgeNoteDefault">كُتبت في الإعدادات</string>
     <string name="settingsKnowledgePreview">معاينة</string>
+    <string name="settingsKnowledgeRefusedChanged">لم يُحفظ شيء: تغيّرت هذه القاعدة بعد أن فتحتها. افتحها مجددًا لترى حالتها الآن، ثم أعد إجراء تغييرك.</string>
+    <string name="settingsKnowledgeRefusedClosedTask">لم يُحفظ شيء: المهمة %1$s مغلقة بالفعل. اكتب مهمة مفتوحة في «الإبقاء حتى تُغلق المهمة»، أو أفرغ الحقل لتبقى القاعدة حتى توقفها.</string>
+    <string name="settingsKnowledgeRefusedNoTask">لم يُحفظ شيء: لا توجد مهمة %1$s. اكتب مهمة مفتوحة في «الإبقاء حتى تُغلق المهمة»، أو أفرغ الحقل لتبقى القاعدة حتى توقفها.</string>
+    <string name="settingsKnowledgeRefusedOther">لم يُحفظ شيء. حاول مرة أخرى، وإن فشل ذلك مجددًا فاطلب من نائب القبطان إجراء التغيير.</string>
     <string name="settingsKnowledgeResize">تغيير حجم القائمة والتفاصيل</string>
     <string name="settingsKnowledgeRetire">إيقاف</string>
     <string name="settingsKnowledgeRetireAsk">إيقاف هذه القاعدة؟ يتوقف الطاقم عن قراءتها ويبقى سجلها.</string>

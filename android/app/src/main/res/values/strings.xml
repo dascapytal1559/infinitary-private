@@ -6329,6 +6329,10 @@
     <string name="settingsKnowledgeNote">History note</string>
     <string name="settingsKnowledgeNoteDefault">Written in Settings</string>
     <string name="settingsKnowledgePreview">Preview</string>
+    <string name="settingsKnowledgeRefusedChanged">Nothing was saved: this rule changed after you opened it. Open it again to see it as it is now, then make your change again.</string>
+    <string name="settingsKnowledgeRefusedClosedTask">Nothing was saved: %1$s is already closed. Type an open task\'s key under Keep until task closes, or clear it to keep the rule until you retire it.</string>
+    <string name="settingsKnowledgeRefusedNoTask">Nothing was saved: there is no task %1$s. Type an open task\'s key under Keep until task closes, or clear it to keep the rule until you retire it.</string>
+    <string name="settingsKnowledgeRefusedOther">Nothing was saved. Try again, and if it fails again, ask your first mate to make the change.</string>
     <string name="settingsKnowledgeResize">Resize list and inspector</string>
     <string name="settingsKnowledgeRetire">Retire</string>
     <string name="settingsKnowledgeRetireAsk">Retire this rule? Crew stop reading it; its history stays.</string>

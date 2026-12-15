@@ -5478,6 +5478,10 @@
 "settingsKnowledgeNote" = "Nota do histórico";
 "settingsKnowledgeNoteDefault" = "Escrita nas Configurações";
 "settingsKnowledgePreview" = "Pré-visualizar";
+"settingsKnowledgeRefusedChanged" = "Nada foi salvo: esta regra mudou depois que você a abriu. Abra-a de novo para vê-la como está agora e refaça sua alteração.";
+"settingsKnowledgeRefusedClosedTask" = "Nada foi salvo: %1$@ já está fechada. Digite uma tarefa aberta em “Manter até a tarefa fechar” ou limpe o campo para manter a regra até você aposentá-la.";
+"settingsKnowledgeRefusedNoTask" = "Nada foi salvo: a tarefa %1$@ não existe. Digite uma tarefa aberta em “Manter até a tarefa fechar” ou limpe o campo para manter a regra até você aposentá-la.";
+"settingsKnowledgeRefusedOther" = "Nada foi salvo. Tente de novo e, se falhar outra vez, peça ao seu imediato para fazer a alteração.";
 "settingsKnowledgeResize" = "Redimensionar a lista e o inspetor";
 "settingsKnowledgeRetire" = "Aposentar";
 "settingsKnowledgeRetireAsk" = "Aposentar esta regra? A tripulação deixa de lê-la; o histórico permanece.";

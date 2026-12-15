@@ -5478,6 +5478,10 @@
 "settingsKnowledgeNote" = "Nota del historial";
 "settingsKnowledgeNoteDefault" = "Escrita en Ajustes";
 "settingsKnowledgePreview" = "Vista previa";
+"settingsKnowledgeRefusedChanged" = "No se guardó nada: esta regla cambió después de que la abrieras. Ábrela de nuevo para verla como está ahora y vuelve a hacer tu cambio.";
+"settingsKnowledgeRefusedClosedTask" = "No se guardó nada: %1$@ ya está cerrada. Escribe una tarea abierta en «Conservar hasta que se cierre la tarea», o vacía el campo para conservar la regla hasta que la retires.";
+"settingsKnowledgeRefusedNoTask" = "No se guardó nada: no existe la tarea %1$@. Escribe una tarea abierta en «Conservar hasta que se cierre la tarea», o vacía el campo para conservar la regla hasta que la retires.";
+"settingsKnowledgeRefusedOther" = "No se guardó nada. Inténtalo de nuevo y, si vuelve a fallar, pide a tu primer oficial que haga el cambio.";
 "settingsKnowledgeResize" = "Cambiar el tamaño de la lista y el inspector";
 "settingsKnowledgeRetire" = "Retirar";
 "settingsKnowledgeRetireAsk" = "¿Retirar esta regla? La tripulación deja de leerla; su historial se conserva.";

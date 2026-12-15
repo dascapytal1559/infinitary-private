@@ -6117,6 +6117,10 @@
     <string name="settingsKnowledgeNote">Ghi chú lịch sử</string>
     <string name="settingsKnowledgeNoteDefault">Viết trong Cài đặt</string>
     <string name="settingsKnowledgePreview">Xem trước</string>
+    <string name="settingsKnowledgeRefusedChanged">Chưa lưu gì: quy tắc này đã thay đổi sau khi bạn mở nó. Hãy mở lại để xem nó hiện ra sao, rồi thực hiện lại thay đổi của bạn.</string>
+    <string name="settingsKnowledgeRefusedClosedTask">Chưa lưu gì: tác vụ %1$s đã đóng. Hãy nhập một tác vụ đang mở vào “Giữ đến khi tác vụ đóng”, hoặc để trống ô đó để giữ quy tắc cho đến khi bạn ngừng dùng nó.</string>
+    <string name="settingsKnowledgeRefusedNoTask">Chưa lưu gì: không có tác vụ %1$s. Hãy nhập một tác vụ đang mở vào “Giữ đến khi tác vụ đóng”, hoặc để trống ô đó để giữ quy tắc cho đến khi bạn ngừng dùng nó.</string>
+    <string name="settingsKnowledgeRefusedOther">Chưa lưu gì. Hãy thử lại, và nếu vẫn không được, hãy nhờ thuyền phó của bạn thực hiện thay đổi.</string>
     <string name="settingsKnowledgeResize">Đổi kích thước danh sách và khung chi tiết</string>
     <string name="settingsKnowledgeRetire">Ngừng</string>
     <string name="settingsKnowledgeRetireAsk">Ngừng quy tắc này? Phi hành đoàn sẽ không đọc nữa; lịch sử vẫn còn.</string>

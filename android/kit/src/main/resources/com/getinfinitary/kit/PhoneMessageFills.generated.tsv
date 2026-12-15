@@ -5689,6 +5689,10 @@ settingsKnowledgeNewRule
 settingsKnowledgeNote		
 settingsKnowledgeNoteDefault		
 settingsKnowledgePreview		
+settingsKnowledgeRefusedChanged		
+settingsKnowledgeRefusedClosedTask	task	
+settingsKnowledgeRefusedNoTask	task	
+settingsKnowledgeRefusedOther		
 settingsKnowledgeResize		
 settingsKnowledgeRetire		
 settingsKnowledgeRetireAsk		

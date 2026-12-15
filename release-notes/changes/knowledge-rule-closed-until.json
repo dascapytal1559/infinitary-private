@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "knowledge-rule-closed-until",
+      "kind": "fix",
+      "area": "settings",
+      "title": "Rules kept until a closed task can be edited again",
+      "body": "In Settings → Knowledge, Save now works on a rule whose Keep until task closed without finishing it, and the rule keeps that task. When Save or Retire is refused, the editor says why in your language and what to do, such as typing an open task or clearing Keep until. Before, editing such a rule was refused with an English message meant for your first mate, and the only way to save it was to clear Keep until.",
+      "picture": {
+        "dark": "knowledge-rule-closed-until-dark.webp",
+        "light": "knowledge-rule-closed-until-light.webp",
+        "alt": "Settings, Knowledge: the rule editor for Hold releases with Keep until task closes set to a closed task, and under it the refusal Nothing was saved: SCR-2 is already closed, with what to type instead"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

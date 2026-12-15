@@ -6753,6 +6753,10 @@
     <string name="settingsKnowledgeNote">Заметка для истории</string>
     <string name="settingsKnowledgeNoteDefault">Записано в настройках</string>
     <string name="settingsKnowledgePreview">Просмотр</string>
+    <string name="settingsKnowledgeRefusedChanged">Ничего не сохранено: правило изменилось после того, как вы его открыли. Откройте его снова, чтобы увидеть, каким оно стало, и повторите изменение.</string>
+    <string name="settingsKnowledgeRefusedClosedTask">Ничего не сохранено: задача %1$s уже закрыта. Укажите открытую задачу в поле «Хранить, пока задача не закроется» или очистите его, чтобы правило действовало, пока вы его не снимете.</string>
+    <string name="settingsKnowledgeRefusedNoTask">Ничего не сохранено: задачи %1$s нет. Укажите открытую задачу в поле «Хранить, пока задача не закроется» или очистите его, чтобы правило действовало, пока вы его не снимете.</string>
+    <string name="settingsKnowledgeRefusedOther">Ничего не сохранено. Попробуйте ещё раз, а если снова не получится, попросите старпома внести изменение.</string>
     <string name="settingsKnowledgeResize">Изменить ширину списка и инспектора</string>
     <string name="settingsKnowledgeRetire">Снять</string>
     <string name="settingsKnowledgeRetireAsk">Снять это правило? Экипаж перестанет его читать; история останется.</string>

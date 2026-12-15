@@ -6117,6 +6117,10 @@
     <string name="settingsKnowledgeNote">기록 메모</string>
     <string name="settingsKnowledgeNoteDefault">설정에서 작성</string>
     <string name="settingsKnowledgePreview">미리보기</string>
+    <string name="settingsKnowledgeRefusedChanged">아무것도 저장되지 않았어요. 연 뒤에 이 규칙이 바뀌었어요. 다시 열어 지금 내용을 확인한 다음 변경을 다시 하세요.</string>
+    <string name="settingsKnowledgeRefusedClosedTask">아무것도 저장되지 않았어요. %1$s 작업은 이미 닫혔어요. ‘작업이 닫힐 때까지 유지’에 열려 있는 작업을 입력하거나, 칸을 비워 폐기할 때까지 규칙을 유지하세요.</string>
+    <string name="settingsKnowledgeRefusedNoTask">아무것도 저장되지 않았어요. %1$s 작업이 없어요. ‘작업이 닫힐 때까지 유지’에 열려 있는 작업을 입력하거나, 칸을 비워 폐기할 때까지 규칙을 유지하세요.</string>
+    <string name="settingsKnowledgeRefusedOther">아무것도 저장되지 않았어요. 다시 시도하고, 또 실패하면 일등항해사에게 변경을 요청하세요.</string>
     <string name="settingsKnowledgeResize">목록과 상세 보기 너비 조절</string>
     <string name="settingsKnowledgeRetire">폐기</string>
     <string name="settingsKnowledgeRetireAsk">이 규칙을 폐기할까요? 크루가 더 이상 읽지 않으며 기록은 남습니다.</string>
