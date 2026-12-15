@@ -34,7 +34,7 @@ Resolve on your own when one side is clearly right:
 
 - **Fork departure untouched by upstream**: keep the fork's departure per `FORK.md` and take upstream's surrounding changes.
 - **Upstream refactor or fix touching a fork file**: take upstream's refactor or fix and re-apply the fork's departure cleanly on top.
-- **Duplicate fix**: when both sides fixed the same defect the same way, take upstream's version and drop any departure row that no longer differs.
+- **Duplicate fix**: when both sides fixed the same defect the same way, take upstream's version and move any departure row that no longer differs to `FORK.md`'s "Superseded by upstream" table.
 - **Database migration slot collisions** (`src/core/storage/migrations.ts` and `src/core/storage/knowledgeStore.ts`): never move or renumber a migration already applied to the captain's live database (`firstmate.db` slot 175 for `project_icons`, `knowledgeStore` schema 7 for readable directions).
   Keep each fork migration at its existing slot, append upstream's new migrations after it in upstream's order, and backfill any column whose data previously lived in a fork field.
 - **Generated files, catalogs and docs**: resolve hand-edited sources keeping both sides' keys across every catalog language (`docs/i18n.md`), then run the generators.
@@ -46,10 +46,12 @@ Bring to the captain on one decision card only when:
 
 ## Keeping FORK.md up to date
 
-Settings → Features parses the table in `FORK.md` directly (`src/renderer/src/settings/forkFeatures.ts`).
+Settings → Features parses both tables in `FORK.md` directly (`src/renderer/src/settings/forkFeatures.ts`).
 After every sync:
 
-- Drop rows replaced by upstream's own implementation or duplicate fix, and remove any retired fork-only setting from `FORK_SETTINGS`.
+- Move each row that upstream's own implementation or a duplicate fix replaced to the "Superseded by upstream" table, saying what the fork's version did and what upstream built, and remove any retired fork-only setting from `FORK_SETTINGS`.
+  Where upstream built only part of a departure, record that part there and keep the rest as a departure row.
+  Settings → Features keeps these rows greyed out after every area, as a record of how far the fork and upstream overlap.
 - Update file paths, behavior summaries or migration slots on rows whose implementation moved.
 - Keep `AGENTS.md` under its 1,500-word ceiling and list every `docs/` page in `docs/README.md`.
 
@@ -62,7 +64,7 @@ After every sync:
 ## What the report names
 
 1. Range merged (`<old-base>..<upstream-head>`), commit count and any new stable tag fetched.
-2. Fork departures kept untouched, departures adapted onto upstream refactors and departures dropped or changed by captain choice.
+2. Fork departures kept untouched, departures adapted onto upstream refactors and departures moved to "Superseded by upstream" or changed by captain choice.
 3. Database migration slots preserved and any data backfills added.
 4. Exact checks run and outcomes, plus any fix tasks filed during a goodnight run.
 5. Confirmation that nothing was installed or pushed to upstream.

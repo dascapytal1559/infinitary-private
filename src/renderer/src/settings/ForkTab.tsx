@@ -3,7 +3,12 @@ import type React from "react";
 import { useEffect, useState } from "react";
 import { useShellStore } from "../app/store";
 import { focusWithRing, StarGlyph, useRestLabel } from "../design";
-import { forkFeatures, forkFeaturesByArea } from "./forkFeatures";
+import {
+  forkFeatures,
+  forkFeaturesByArea,
+  SUPERSEDED,
+  supersededForkFeatures,
+} from "./forkFeatures";
 import { rowStep } from "./panelsWords";
 import { ROW_GAP, SECTION_GAP, SectionLabel, SettingRow } from "./settingRows";
 
@@ -53,7 +58,7 @@ function Star({
 }
 
 export function ForkTab() {
-  const areas = forkFeaturesByArea(forkFeatures());
+  const areas = forkFeaturesByArea([...forkFeatures(), ...supersededForkFeatures()]);
   const names = areas.flatMap(([, features]) => features.map((feature) => feature.name));
   const starred = useShellStore((s) => s.starredForkFeatures);
   const toggle = useShellStore((s) => s.toggleForkFeatureStar);
@@ -92,37 +97,52 @@ export function ForkTab() {
   return (
     // FORK.md is written in English whatever language the window speaks.
     <div data-fork-features="" lang="en" dir="ltr">
-      {areas.map(([area, features]) => (
-        <div key={area} style={{ marginBottom: SECTION_GAP }}>
-          <SectionLabel>{area}</SectionLabel>
-          <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
-            {features.map(({ name, summary }) => (
-              <SettingRow
-                key={name}
-                // Written out, not rowId(name): the place-coverage test reads the
-                // registered fork-feature- prefix from this template's text.
-                id={`fork-feature-${name}`}
-                title={name}
-                description={sentence(summary)}
-                control={null}
-                error={pressed === name ? saveError : null}
-                afterTitle={
-                  <Star name={name} starred={starred.includes(name)} onToggle={() => press(name)} />
-                }
-                rowProps={{
-                  role: "group",
-                  "aria-label": name,
-                  // i18n-exempt: key names in the ARIA shortcut syntax, not words a person reads
-                  "aria-keyshortcuts": "Space Enter",
-                  tabIndex: name === current ? 0 : -1,
-                  onFocus: () => setFocused(name),
-                  onKeyDown: (event) => onRowKey(event, name),
-                }}
-              />
-            ))}
+      {areas.map(([area, features]) => {
+        const superseded = area === SUPERSEDED;
+        return (
+          <div
+            key={area}
+            data-fork-superseded={superseded ? "" : undefined}
+            style={{ marginBottom: SECTION_GAP }}
+          >
+            <SectionLabel>{area}</SectionLabel>
+            <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
+              {features.map(({ name, summary }) => (
+                <SettingRow
+                  key={name}
+                  // Written out, not rowId(name): the place-coverage test reads the
+                  // registered fork-feature- prefix from this template's text.
+                  id={`fork-feature-${name}`}
+                  title={name}
+                  description={sentence(summary)}
+                  control={null}
+                  quiet={superseded}
+                  error={pressed === name ? saveError : null}
+                  afterTitle={
+                    <Star
+                      name={name}
+                      starred={starred.includes(name)}
+                      onToggle={() => press(name)}
+                    />
+                  }
+                  rowProps={{
+                    role: "group",
+                    "aria-label": name,
+                    // The grey and the label above say it to the eye; arrowing
+                    // from row to row skips the label.
+                    "aria-description": superseded ? SUPERSEDED : undefined,
+                    // i18n-exempt: key names in the ARIA shortcut syntax, not words a person reads
+                    "aria-keyshortcuts": "Space Enter",
+                    tabIndex: name === current ? 0 : -1,
+                    onFocus: () => setFocused(name),
+                    onKeyDown: (event) => onRowKey(event, name),
+                  }}
+                />
+              ))}
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
