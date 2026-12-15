@@ -673,6 +673,54 @@ describe("the multi-computer stage (FI3-1519)", () => {
     expect(single.update(0, true).scene).toBeUndefined();
   });
 
+  // FORK.md's "Project groups hold their wings": a computer cluster keeps the
+  // side it sits on, and one whose crew all left rejoins the side holding
+  // fewer. Next computers takes every first-page cluster off the page, so
+  // unless each keeps its wing, Previous computers seats them afresh in turn
+  // from the right and b and c cross the first mate.
+  it("brings every computer cluster back on its side after Next computers and Previous computers", () => {
+    const model = fleet({ a: 1, b: 1, c: 1, d: 1, e: 1, f: 1 });
+    expect(model.pages).toBe(2);
+    const settle = (from: number) => {
+      for (let now = from; now <= from + 4000; now += 16) model.update(now);
+      return from + 4016;
+    };
+    const rejoin = (computer: string, now: number) => {
+      model.setPlacement(`${computer}-again`, computer);
+      model.spawn(`${computer}-again`, "working", now);
+      return settle(now);
+    };
+    model.leave("b0", "home", 3016);
+    model.leave("c0", "home", 3016);
+    let now = settle(3032);
+    now = rejoin("c", now);
+    now = rejoin("b", now);
+    const seats = () =>
+      Object.fromEntries(
+        model
+          .clusters()
+          .filter((cluster) => cluster.id !== HOME_COMPUTER)
+          .map((cluster) => [cluster.id, { x: cluster.x, y: cluster.y }]),
+      );
+    const before = seats();
+    // c rejoined with the right wing holding a and e, so it took the left; b then found two a side and took the right.
+    expect(
+      Object.fromEntries(Object.entries(before).map(([id, seat]) => [id, Math.sign(seat.x)])),
+    ).toEqual({ a: 1, b: 1, c: -1, d: -1, e: 1 });
+
+    model.setPage(1);
+    now = settle(now);
+    expect(Object.keys(seats())).toEqual(["f"]);
+    model.setPage(0);
+    settle(now);
+    const back = seats();
+    expect(Object.keys(back).sort()).toEqual(Object.keys(before).sort());
+    for (const [id, seat] of Object.entries(before)) {
+      expect(back[id]?.x).toBeCloseTo(seat.x, 1);
+      expect(back[id]?.y).toBeCloseTo(seat.y, 1);
+    }
+  });
+
   it("glides a cluster to its new seat when the home formation grows an orbit, never jumping", () => {
     const model = fleet({ a: 6 }, 8);
     const before = required(model.clusters().find((c) => c.id === "a"));
