@@ -489,7 +489,7 @@ export class ComputerOrbits extends CrewOrbit {
   ): void {
     if (groups.length === 0) return;
     const at = (k: number, i: number) => {
-      const angle = (ELLIPSE_SLOTS[i % ELLIPSE_SLOTS.length] * Math.PI) / 180;
+      const angle = ((ELLIPSE_SLOTS[i % ELLIPSE_SLOTS.length] ?? 0) * Math.PI) / 180;
       return { x: k * this.boxAspect * Math.cos(angle), y: k * Math.sin(angle) };
     };
     const fits = (k: number) =>
