@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "card-tool-test-knowledge-section",
+      "reason": "The card tool unit test now includes the fork's knowledge section in the Settings section refusal list; no app behavior changes."
+    }
+  ]
+}
