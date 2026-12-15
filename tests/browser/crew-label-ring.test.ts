@@ -1,3 +1,4 @@
+import type { InvokeResponse } from "@shared/ipc";
 import { expect, test } from "vitest";
 import { fakeBridge } from "./bridge";
 import { seededHome, subscribed } from "./freshHome";
@@ -38,7 +39,11 @@ test("a crew label's letters carry a ring of the stage's colour that its own box
   expect(lines().map((words) => words.textContent)).toEqual(["mock-1"]);
   for (const words of lines()) expectRing(words);
   // Short title mode: the short title carries the same unclipped ring.
-  bridge.push("inf:settings:appearance", { theme: "dark", crewLabels: "short" });
+  const prefs = home["inf:shell:preferences"] as InvokeResponse<"inf:shell:preferences">;
+  bridge.push("inf:shell:preferences", {
+    ...prefs,
+    appearance: { ...prefs.appearance, crewLabels: "short" },
+  });
   await expect.poll(() => lines().map((words) => words.textContent)).toEqual(["Tide chart labels"]);
   for (const words of lines()) expectRing(words);
   expect([...new Set(bridge.unanswered)]).toEqual([]);
