@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "reply-card-keeps-height",
+      "kind": "fix",
+      "area": "cards",
+      "title": "A card no longer shrinks while its crewmate answers your reply",
+      "body": "With scroll bars always shown, a card with its thread open shrank when working replaced the line saying your reply is saved, and again when the crewmate's turn ended. The thread now keeps room for its scroll bar, so its messages keep their line breaks and the card only grows as answers arrive.",
+      "noPicture": "The fix is that the card stops shrinking between turns, which a single still picture cannot show.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

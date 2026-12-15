@@ -1077,6 +1077,11 @@ export function MessageList({
           flex: 1,
           minHeight: 0,
           overflowY: "auto",
+          // A scroll bar that takes width comes and goes with a pixel of
+          // overflow; without its room kept, it would rewrap every message
+          // and reset the status line's kept height, shrinking the card as
+          // a turn moves on.
+          scrollbarGutter: "stable",
           padding: `${LIST_PAD_TOP}px 16px 10px`,
           display: "flex",
           flexDirection: "column",
