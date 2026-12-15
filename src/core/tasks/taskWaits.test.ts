@@ -365,14 +365,26 @@ it("gives a held step only the wait on the work that holds it, and counts it for
         id: step.id,
         waits: step.waits?.map((wait) => wait.kind),
         waitingOnYou: board.projects.reduce((sum, p) => sum + p.counts.waitingOnYou, 0),
+        needsYou: step.flags.needsYou,
+        projectsNeedYou: board.projects.reduce((sum, p) => sum + p.counts.needsYou, 0),
       };
     };
     const held = read();
-    expect(held).toMatchObject({ waits: ["dependency"], waitingOnYou: 0 });
+    expect(held).toMatchObject({
+      waits: ["dependency"],
+      waitingOnYou: 0,
+      needsYou: false,
+      projectsNeedYou: 0,
+    });
     tasks.close("release", { status: "done", reason: "merged", actor: "host" });
     tasks.delivery.presentCaptainAction(held.id);
     // Its card can go up: the decision is real, and a step still has no Start.
-    expect(read()).toMatchObject({ waits: ["decision"], waitingOnYou: 1 });
+    expect(read()).toMatchObject({
+      waits: ["decision"],
+      waitingOnYou: 1,
+      needsYou: true,
+      projectsNeedYou: 1,
+    });
   } finally {
     protocol.dispose();
     db.close();

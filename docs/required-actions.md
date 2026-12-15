@@ -115,6 +115,7 @@ A merge card's step takes no `waits_for`, since only `start_plan` watches one, a
 
 A cleared wait only raises the step's card: a step never starts a crewmate.
 While its card is held the step reads Queued in Tasks, naming the task that holds it, and counts in no Waiting on you number; its record says its card comes up once that work is done, and names no decision or Start.
+Its captain gate is then no captain hold (`heldStep`, `src/core/tasks/queueWait.ts`): its `flags.needsYou` and its project's `counts.needsYou` leave it out, the first mate's backlog counts it in no `waiting_on_you`, and its `tasks` row's `waiting` names the work that holds it.
 It reads Waiting on you while its card is up or put off, and while a card or answer on it is otherwise yours to act on.
 
 ## A step on a website

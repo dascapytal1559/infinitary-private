@@ -451,6 +451,7 @@ That answer remains Waiting on you in the task’s row and project count after r
 Count each task once, not cards or ancestors.
 
 `flags.needsYou` and project `counts.needsYou` retain broader durable attention (cards, captain holds and dead dependencies); those facts alone never label a task as waiting.
+A step whose card waits for work it needs holds no captain attention until that card can go up (`docs/required-actions.md`, "A step's waits").
 Ready waiting also implies attention.
 A crewmate-declared `captainWait` remains an operational hold, but never creates a waiting label, lane or count without a ready card (FI3-702).
 A cardless paused record keeps the latest report summary in its attention box, even when a later closed note occupies Now; the host displays that authored reason without classifying its prose.

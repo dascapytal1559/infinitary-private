@@ -21,7 +21,7 @@ import type { PartCounts, TaskRecord } from "../storage/taskRecords";
 import { deliveryViewOf } from "./deliveryView";
 import { standingDependencyWaits } from "./dependencyWaits";
 import { holdingWaits, waitsSince } from "./holdingWaits";
-import { crewFilingStateOf, queueWaitOf } from "./queueWait";
+import { crewFilingStateOf, heldStep, queueWaitOf } from "./queueWait";
 import { reportHeadline } from "./recordActivity";
 import type { TaskProtocolOptions } from "./taskProtocolOptions";
 import { TaskService } from "./taskService";
@@ -309,7 +309,7 @@ export function viewOf(
       captainWait ||
       graph.durableDecisions.has(record.id) ||
       gateCard !== null ||
-      (open && record.gate?.kind === "captain") ||
+      (open && record.gate?.kind === "captain" && !heldStep(record)) ||
       deadBlocker);
   const filing = crewFilingStateOf(record, crewFilingOrigin(record, graph) !== undefined, () =>
     options.tasks.starts.stoppedByCaptain(record),
