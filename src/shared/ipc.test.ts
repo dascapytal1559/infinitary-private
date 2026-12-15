@@ -458,6 +458,9 @@ describe("ipc contract", () => {
       // Whether someone is at this computer, for the ambient music (src/main/presence.ts).
       "inf:window:presence",
       "inf:window:state",
+      // This computer's own Light or Dark: a computer that controls another follows its own
+      // mode (docs/themes.md, "Following the computer").
+      "inf:window:system-mode",
     ]);
     const corePush = new Set<string>(CORE_PUSH_CHANNELS);
     expect(PUSH_CHANNELS.filter((channel) => !corePush.has(channel))).toEqual([
@@ -485,6 +488,8 @@ describe("ipc contract", () => {
       "inf:composer:hand-back",
       "inf:composer:kept",
       "inf:window:state",
+      // This computer switched between Light and Dark, told only to its own windows.
+      "inf:window:system-mode",
       "inf:window:presence",
       "inf:window:fence",
       // INF-10846's approved plan: the yes a work computer's own helper keeps, told to its window.
