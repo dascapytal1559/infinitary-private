@@ -4086,6 +4086,7 @@
     <string name="phoneSettingsCrewGroupingDeviceScope">Each project\'s crew orbit together in the crew animation, whichever computer runs them. Set on this %2$s only. %1$s keeps its own.</string>
     <string name="phoneSettingsCrewGroupingScope">Each project\'s crew orbit together in the crew animation, whichever computer runs them. Set on %1$s, so its windows follow it too.</string>
     <string name="phoneSettingsDevices">Devices</string>
+    <string name="phoneSettingsFeaturesSummary">What this fork adds</string>
     <string name="phoneSettingsFoldSplit">Split at the fold</string>
     <string name="phoneSettingsFoldSplitScope">Open like a book, this phone shows Tasks and Activity on one side of the fold and Home on the other. Turn it off to lay out as an iPad does.</string>
     <string name="phoneSettingsGeneral">General</string>

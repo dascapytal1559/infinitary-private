@@ -1,10 +1,13 @@
+// The frames project compiles src/shared with no types, so the `?raw` import names Vite's here.
+/// <reference types="vite/client" />
 /**
  * The fork's departures from upstream, and those upstream has since built its
  * own way, read from FORK.md's tables as the app is built, so Settings lists
  * what this build holds and nothing keeps a second copy (FORK.md, "Every
- * departure from upstream" and "Superseded by upstream").
+ * departure from upstream" and "Superseded by upstream"). Shared by the
+ * desktop's list and the computer's answer to a phone.
  */
-import forkPage from "../../../../FORK.md?raw";
+import forkPage from "../../FORK.md?raw";
 
 export type ForkFeature = {
   name: string;
@@ -95,4 +98,18 @@ export function forkFeaturesByArea(features: ForkFeature[]): [string, ForkFeatur
       features.filter((feature) => feature.area === area),
     ])
     .filter(([, inArea]) => inArea.length > 0);
+}
+
+/**
+ * Settings → Features as the computer answers it to a phone: grouped and
+ * ordered here, so the phone draws the desktop's list without its rules.
+ */
+export function forkFeatureList(page: string = forkPage) {
+  return forkFeaturesByArea([...forkFeatures(page), ...supersededForkFeatures(page)]).map(
+    ([area, features]) => ({
+      area,
+      superseded: area === SUPERSEDED,
+      features: features.map(({ name, summary }) => ({ name, summary })),
+    }),
+  );
 }

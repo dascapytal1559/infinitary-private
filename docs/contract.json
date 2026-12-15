@@ -120595,6 +120595,52 @@
         ]
       }
     },
+    "inf:fork:features": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "area": {
+              "type": "string"
+            },
+            "superseded": {
+              "type": "boolean"
+            },
+            "features": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "summary": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "summary"
+                ]
+              }
+            }
+          },
+          "required": [
+            "area",
+            "superseded",
+            "features"
+          ]
+        }
+      }
+    },
     "inf:settings:runbooks:get": {
       "effect": "read",
       "reach": "views",

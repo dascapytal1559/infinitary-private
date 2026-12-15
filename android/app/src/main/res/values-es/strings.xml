@@ -4225,6 +4225,7 @@
     <string name="phoneSettingsCrewGroupingDeviceScope">En la animación de la tripulación, los tripulantes de cada proyecto orbitan juntos, sea cual sea la computadora que los ejecuta. Solo se aplica en este %2$s. %1$s conserva su propio ajuste.</string>
     <string name="phoneSettingsCrewGroupingScope">En la animación de la tripulación, los tripulantes de cada proyecto orbitan juntos, sea cual sea la computadora que los ejecuta. Se ajusta en %1$s, así que sus ventanas también lo siguen.</string>
     <string name="phoneSettingsDevices">Dispositivos</string>
+    <string name="phoneSettingsFeaturesSummary">Lo que añade este fork</string>
     <string name="phoneSettingsFoldSplit">Dividir en el pliegue</string>
     <string name="phoneSettingsFoldSplitScope">Abierto como un libro, este teléfono muestra Tareas y Actividad a un lado del pliegue e Inicio al otro. Desactívalo para que se organice como un iPad.</string>
     <string name="phoneSettingsGeneral">General</string>

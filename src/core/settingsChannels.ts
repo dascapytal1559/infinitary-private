@@ -4,6 +4,7 @@ import {
   type CrewActionsView,
   crewApprovalMode,
 } from "@shared/approvalMode";
+import { forkFeatureList } from "@shared/forkFeatures";
 import type { HooksChange } from "@shared/hooks";
 import * as m from "@shared/i18n/messages.generated";
 import type { ImageGenerationRow } from "@shared/imageGeneration";
@@ -57,6 +58,7 @@ export function plainSettingsChannels(
   // off whatever the saved switch says (docs/managed-policy.md).
   const personalOff = () => services.policy?.current().effective.disablePersonalResources === true;
   return {
+    "inf:fork:features": () => forkFeatureList(),
     "inf:settings:runbooks:get": () => services.runbooks.list(),
     "inf:settings:runbooks:copy": (id: string, copyId: string, name: string) =>
       services.runbooks.copy(id, copyId, name),

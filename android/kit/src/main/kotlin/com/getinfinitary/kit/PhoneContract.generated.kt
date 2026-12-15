@@ -191,6 +191,7 @@ enum class PhoneRequest(val raw: String) {
     `firstRun`("inf:app:first-run"),
     `viewAnswer`("inf:view:answer"),
     `devicesAddedAddressAdd`("inf:devices:added-address:add"),
+    `forkFeatures`("inf:fork:features"),
     ;
 
     val changes: Boolean

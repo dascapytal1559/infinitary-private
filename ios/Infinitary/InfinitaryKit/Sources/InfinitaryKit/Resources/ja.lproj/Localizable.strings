@@ -3527,6 +3527,7 @@
 "phoneSettingsCrewGroupingDeviceScope" = "乗組員のアニメーションで、どのコンピューターで動いていても、プロジェクトごとの乗組員が一緒に周回します。この %2$@ でのみ設定されます。%1$@ では独自の設定が保たれます。";
 "phoneSettingsCrewGroupingScope" = "乗組員のアニメーションで、どのコンピューターで動いていても、プロジェクトごとの乗組員が一緒に周回します。%1$@ で設定されるため、そのウインドウも同じになります。";
 "phoneSettingsDevices" = "デバイス";
+"phoneSettingsFeaturesSummary" = "このフォークで追加されたもの";
 "phoneSettingsFoldSplit" = "折り目で分ける";
 "phoneSettingsFoldSplitScope" = "本のように開くと、このスマートフォンは折り目の片側に「タスク」と「アクティビティ」、もう片側に「ホーム」を表示します。オフにすると iPad と同じ配置になります。";
 "phoneSettingsGeneral" = "一般";

@@ -68,6 +68,8 @@ const requests = {
   // INF-10525: the phone answers a move's reach check the home asks it by `inf:view:ask` (docs/ios.md, "Moving the first mate").
   viewAnswer: "inf:view:answer",
   devicesAddedAddressAdd: "inf:devices:added-address:add",
+  // The fork's own: Settings → Features (FORK.md).
+  forkFeatures: "inf:fork:features",
 };
 for (const channel of Object.values(requests)) {
   if (contract.requests[channel]?.reach !== "views") throw new Error(`The phone cannot ask ${channel}`);

@@ -5,7 +5,8 @@ extension PhoneJourney {
     /// INF-3563, the approved plan and the captain's choices on it: the phone's Settings shows the computer's
     /// Intelligence (the allowance only), Automation (Pause, Resume, Pause all, and a draft turned on after the
     /// computer's review), Usage (read only), Projects and Runbooks, in the computer's own words, and signing in stays
-    /// on the computer.
+    /// on the computer. INF-190's approved plan adds Features: the computer's build's FORK.md, superseded rows last,
+    /// with this device's own stars.
     /// Data: this part's computer starts with four accounts, the allowance readings of three, two projects, a few weeks
     /// of recorded usage and four automations (tests/helpers/phoneSettings.ts), each written by the app's own writers.
     /// Completion: each page shows what the computer holds; each change asked here is the computer's own afterwards
@@ -24,7 +25,7 @@ extension PhoneJourney {
 
         // The list: the computer's sections in the computer's order, each row saying its state in the computer's words.
         tapOnPhone(app.buttons["phone-settings"], repeatDiscarded: false)
-        let rows = ["general", "appearance", "projects", "intelligence", "runbooks", "automation", "usage", "integrations", "devices"]
+        let rows = ["general", "appearance", "projects", "intelligence", "runbooks", "automation", "features", "usage", "integrations", "devices"]
             .map { app.buttons["phone-settings-\($0)"] }
         for row in rows { XCTAssertTrue(row.waitForPresence(timeout: 20), "\(row)\n\(app.debugDescription)") }
         for (above, below) in zip(rows, rows.dropFirst()) { XCTAssertLessThan(above.frame.maxY, below.frame.minY + 1, "\(above) sits above \(below)") }
@@ -33,7 +34,8 @@ extension PhoneJourney {
         settingsShows(rows[3], "4 accounts · 1 needs a sign-in")
         settingsShows(rows[4], "\(on) on · \(books.count - on) off")
         settingsShows(rows[5], "1 active · 1 paused")
-        settingsShows(rows[6], "19.00M tokens · Last 30 days")
+        settingsShows(rows[6], "What this fork adds")
+        settingsShows(rows[7], "19.00M tokens · Last 30 days")
         try await appearances("settings-pages", showing: rows[3])
 
         try await settingsIntelligence(from: rows[3])
@@ -51,7 +53,13 @@ extension PhoneJourney {
         try await settingsAutomation(morning: morning, weekly: weekly, draft: draft, once: once)
         try await settingsBackToList()
 
+        waitForSteadyTarget(rows[6])
         tapOnPhone(rows[6], repeatDiscarded: false)
+        try await settingsFeatures()
+        try await settingsBackToList()
+
+        waitForSteadyTarget(rows[7])
+        tapOnPhone(rows[7], repeatDiscarded: false)
         try await settingsUsage()
         try await settingsBackToList()
 
@@ -202,6 +210,32 @@ extension PhoneJourney {
         try await settingsKeeps("rules.draft.state", "enabled")
         // Making, changing and deleting a rule stay on the computer.
         for words in ["New automation", "Edit", "Delete"] { XCTAssertFalse(app.buttons[words].exists, words) }
+    }
+
+    /// Data: the computer's own build, so the rows are this repository's FORK.md.
+    private func settingsFeatures() async throws {
+        let first = app.buttons["fork-star-Select chevrons"], second = app.buttons["fork-star-Go-live build"]
+        XCTAssertTrue(second.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(first.isSelected)
+        XCTAssertFalse(second.isSelected)
+        XCTAssertTrue(settingsPart("fork-area-Superseded by upstream").exists, app.debugDescription)
+        let superseded = app.staticTexts["fork-feature-Crew work titles"]
+        XCTAssertLessThan(app.staticTexts["fork-feature-Go-live build"].frame.maxY, superseded.frame.minY, "Superseded rows are last")
+        waitForSteadyTarget(second)
+        picture("settings-features")
+        tapOnPhone(second, repeatDiscarded: false)
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in second.isSelected }, object: nil, timeout: 20), .completed, app.debugDescription)
+        // Down rests on the first feature, and Return stars it, then Space takes the star back.
+        app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
+        app.typeKey("\n", modifierFlags: [])
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in first.isSelected }, object: nil, timeout: 20), .completed, app.debugDescription)
+        app.typeKey(" ", modifierFlags: [])
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in !first.isSelected }, object: nil, timeout: 20), .completed, app.debugDescription)
+        // The stars are the device's own: they are there again when the page opens anew.
+        try await settingsBackToList()
+        tapOnPhone(app.buttons["phone-settings-features"], repeatDiscarded: false)
+        XCTAssertTrue(second.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(second.isSelected)
     }
 
     private func settingsUsage() async throws {

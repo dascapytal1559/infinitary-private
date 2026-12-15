@@ -3527,6 +3527,7 @@
 "phoneSettingsCrewGroupingDeviceScope" = "En la animación de la tripulación, los tripulantes de cada proyecto orbitan juntos, sea cual sea la computadora que los ejecuta. Solo se aplica en este %2$@. %1$@ conserva su propio ajuste.";
 "phoneSettingsCrewGroupingScope" = "En la animación de la tripulación, los tripulantes de cada proyecto orbitan juntos, sea cual sea la computadora que los ejecuta. Se ajusta en %1$@, así que sus ventanas también lo siguen.";
 "phoneSettingsDevices" = "Dispositivos";
+"phoneSettingsFeaturesSummary" = "Lo que añade este fork";
 "phoneSettingsFoldSplit" = "Dividir en el pliegue";
 "phoneSettingsFoldSplitScope" = "Abierto como un libro, este teléfono muestra Tareas y Actividad a un lado del pliegue e Inicio al otro. Desactívalo para que se organice como un iPad.";
 "phoneSettingsGeneral" = "General";

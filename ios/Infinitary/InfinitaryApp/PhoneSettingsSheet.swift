@@ -5,7 +5,8 @@ import SwiftUI
 /// INF-2820 piece 1: Your computer leads the list, the computer's own page with Leave and Forget (`PhoneComputerPage`);
 /// Theme and approvals keep their existing owners.
 /// INF-3563: Projects, Intelligence, Runbooks, Usage and Automation are the computer's own pages in the computer's
-/// words (docs/ios.md, "Settings pages in the computer's words"); signing in stays on the computer.
+/// words (docs/ios.md, "Settings pages in the computer's words"); signing in stays on the computer. The fork's Features
+/// lists what the computer's build adds (FORK.md).
 struct PhoneSettingsSheet: View {
     let session: ReadOnlySession
     /// Where the sheet is asked to show: read as it opens, and again on each later ask while it shows, such as a
@@ -43,7 +44,7 @@ struct PhoneSettingsSheet: View {
     @State private var followed: Place?
 
     private enum Section: String, CaseIterable {
-        case computer, general, appearance, projects, intelligence, runbooks, automation, knowledge, usage, integrations, devices
+        case computer, general, appearance, projects, intelligence, runbooks, automation, knowledge, features, usage, integrations, devices
         var id: String { rawValue }
 
         /// The section's name: the phone's own word for its five sections, and for each of the computer's pages the
@@ -59,6 +60,7 @@ struct PhoneSettingsSheet: View {
             case .usage: PhoneMessages.panelSettingsUsage()
             case .automation: PhoneMessages.panelSettingsAutomation()
             case .knowledge: PhoneMessages.panelSettingsKnowledge()
+            case .features: PhoneMessages.panelSettingsFork()
             case .integrations: PhoneMessages.phoneSettingsIntegrations()
             case .devices: PhoneMessages.phoneSettingsDevices()
             }
@@ -72,6 +74,7 @@ struct PhoneSettingsSheet: View {
             case .runbooks: .runbooks
             case .usage: .usage
             case .automation: .automation
+            case .features: .features
             case .computer, .general, .appearance, .knowledge, .integrations, .devices: nil
             }
         }
@@ -145,7 +148,7 @@ struct PhoneSettingsSheet: View {
         .onAppear { arrive(request) }
         .onChange(of: request) { _, request in arrive(request) }
         .font(PhoneFont.body).foregroundStyle(PhoneTheme.text).tint(PhoneTheme.accent)
-        // Eleven sections do not fit half a screen: Settings opens at full height, with no half stop on the way down.
+        // Twelve sections do not fit half a screen: Settings opens at full height, with no half stop on the way down.
         .presentationDragIndicator(.visible).phoneSheetSurface()
     }
 
@@ -235,7 +238,7 @@ struct PhoneSettingsSheet: View {
                 if !session.isSample, let pushes { PhonePushSection(session: session, pushes: pushes).padding(.top, PhoneTheme.space3) }
                 if !session.isSample { PhoneTailscaleSection(tailscale: model.tailscale).padding(.top, PhoneTheme.space3) }
             }
-        case .knowledge, .projects, .intelligence, .runbooks, .usage, .automation:
+        case .knowledge, .projects, .intelligence, .runbooks, .usage, .automation, .features:
             EmptyView()
         }
     }
@@ -249,6 +252,8 @@ struct PhoneSettingsSheet: View {
             if let page = settings.usage { PhoneUsageView(page: page, settings: settings, back: back) }
         case .runbooks:
             if let page = settings.runbooks { PhoneRunbooksView(page: page, settings: settings, back: back) }
+        case .features:
+            if let areas = settings.features { PhoneFeaturesView(areas: areas, back: back) }
         case .projects:
             if case .project(let id) = detail, let project = settings.projects?.projects.first(where: { $0.id == id }) {
                 PhoneProjectView(project: project, settings: settings, back: back)
@@ -386,7 +391,7 @@ struct PhoneSettingsSheet: View {
             ForEach(shown, id: \.self) { section in
                 Button { open(section) } label: {
                     PhoneRow(title: section.title, line: summary(section), chevron: true,
-                             mark: section == .knowledge ? PhoneMessages.settingsForkBadge() : nil)
+                             mark: section == .knowledge || section == .features ? PhoneMessages.settingsForkBadge() : nil)
                 }
                 .buttonStyle(PhoneRowStyle())
                 .overlay {
@@ -429,6 +434,7 @@ struct PhoneSettingsSheet: View {
             case .runbooks: settings?.read == true && settings?.runbooks != nil
             case .usage: settings?.read == true && settings?.usage != nil
             case .automation: settings?.read == true && settings?.automation != nil
+            case .features: settings?.read == true && settings?.features != nil
             case .knowledge: knowledgePanels?.knowledge != nil
             case .computer, .general, .appearance, .devices: true
             }
@@ -446,6 +452,7 @@ struct PhoneSettingsSheet: View {
         case .usage: settings?.usage?.summary ?? ""
         case .automation: settings?.automation?.summary ?? ""
         case .knowledge: PhoneMessages.phoneSettingsKnowledgeSummary()
+        case .features: PhoneMessages.phoneSettingsFeaturesSummary()
         case .integrations: PhoneMessages.phoneSettingsGoogleSummary(account: google?.row.map { $0.account ?? PhoneMessages.phoneSettingsGoogleSignedIn() } ?? PhoneMessages.phoneSettingsGoogleSignedOut())
         case .devices: device
         }

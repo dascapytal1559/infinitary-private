@@ -1,14 +1,14 @@
-import * as m from "@shared/i18n/messages.generated";
-import type React from "react";
-import { useEffect, useState } from "react";
-import { useShellStore } from "../app/store";
-import { focusWithRing, StarGlyph, useRestLabel } from "../design";
 import {
   forkFeatures,
   forkFeaturesByArea,
   SUPERSEDED,
   supersededForkFeatures,
-} from "./forkFeatures";
+} from "@shared/forkFeatures";
+import * as m from "@shared/i18n/messages.generated";
+import type React from "react";
+import { useEffect, useState } from "react";
+import { useShellStore } from "../app/store";
+import { focusWithRing, StarGlyph, useRestLabel } from "../design";
 import { rowStep } from "./panelsWords";
 import { ROW_GAP, SECTION_GAP, SectionLabel, SettingRow } from "./settingRows";
 

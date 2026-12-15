@@ -530,7 +530,7 @@ Focus that a finger, the trackpad or a hardware key gives the message box or a c
 Nothing moves while a field holds focus or while the Pencil writes on one: a waiting move applies once it lets go (`PhonePencilPlacement`).
 An iPad on its side moves the box to the top of the stage column beside the sidebar the same way; a window with a fold and a maximized card keep the box where it was, and an iPhone, which never sees a Pencil, never changes.
 The placement is held only while the app runs, never saved or sent to the computer.
-Settings is this phone's own sheet, `PhoneSettingsSheet`, opening on Your computer (`PhoneComputerPage`, "Several computers"), then General, Appearance, Projects, Intelligence, Runbooks, Automation, Knowledge, Usage, Integrations and Devices, the desktop's names in the desktop's order.
+Settings is this phone's own sheet, `PhoneSettingsSheet`, opening on Your computer (`PhoneComputerPage`, "Several computers"), then General, Appearance, Projects, Intelligence, Runbooks, Automation, Knowledge, Features, Usage, Integrations and Devices, the desktop's names in the desktop's order.
 The names, the sheet's own Settings title and Back are the catalog's messages, never words typed into the sheet (`docs/i18n.md`, "On the phone").
 The phone's own sections, Your computer among them (`phoneComputerTitle`), Settings, Done and Back to Settings are the phone's own messages (`PhoneMessages.phoneSettings…`, `phoneCommonSettings`, `phoneCommonDone`); the five pages read from the computer take the computer's own tab names (`PhoneMessages.panelSettings…`).
 General ends with **Privacy policy** (`phoneSettingsPrivacy`), which opens the published policy in the browser (`docs/sharing.md`), then **Infinitary on the App Store** (`phoneSettingsAppStore`), which opens the App Store listing.
@@ -539,7 +539,7 @@ Back's spoken name on a page under a section is `phoneSettingsBackTo`, and from 
 On iOS 26 the sheet's top bar draws two matching circles, as Apple's own sheets do: Back is the chevron alone, still speaking where it goes, and the sheet closes with the system's X (`Button(role: .close)`), since each choice saves as it is made; iOS 18 keeps the chevron with the place's name and the word Done.
 Each row has its name, one current-state line and a chevron, with no icon, and opens its page inside the same sheet on iPhone and iPad alike.
 General holds Infinitary and its version, Appearance holds Theme, Text size, Language, Swipe to decide, Group crew animation by project while it shows ("Native shell and component ownership" below) and, on a device that folds, Split at the fold, Integrations holds Google on the computer it controls (below), and Devices holds This phone (This iPad on a tablet), what it can do and the existing Approves secret uses switch while the computer offers it.
-Projects, Intelligence, Runbooks, Automation and Usage are the computer's own pages ("Settings pages in the computer's words", below); Knowledge is the computer's own browser ("Settings → Knowledge", below).
+Projects, Intelligence, Runbooks, Automation and Usage are the computer's own pages ("Settings pages in the computer's words", below); Knowledge is the computer's own browser ("Settings → Knowledge", below) and Features the fork's list from the computer's build ("Settings → Features", below).
 Back goes one page back, from a page under a section to that section and from a section to the list, Command-[ presses Back, Done closes from any page, and Command-Comma opens the list.
 The sheet keeps its own Command-Comma, since the bar's behind it does not answer while the sheet shows.
 A request that reaches Settings while it shows or slides in, such as a held Command-Comma's repeat, moves the open sheet to the list, the asked page or Your computer in place (`PhoneSettingsRequest`), since a new sheet would slide the open one away first and a tap made during that slide is lost.
@@ -1188,6 +1188,16 @@ Writing a runbook and opening its folder stay on the computer.
 
 Every row and control on these pages is a keyboard stop (`PhoneStopsPage`): the up and down arrows and Tab walk them and keep the one under the ring in view, Return or Space presses it, the left and right arrows step a choice, and Esc or Command-[ goes back one page.
 `tests/phone-settings-pages.test.ts` builds every page from a stand-in computer's answers, read as a paired phone reads them, with the committed script; `phonePages.test.ts` owns the grouping by computer; and the settings-pages part of the phone check drives the pages on a home that holds accounts, rules, usage, projects and runbooks (`tests/helpers/phoneSettings.ts`).
+
+## Settings → Features
+
+Features, marked Fork, is the fork's own page: the features of `FORK.md` that the computer's build holds, as the desktop's Settings → Features lists them.
+The phone asks `inf:fork:features`, which a paired view may ask, and draws the areas in the answered order with each feature's name and summary; `src/shared/forkFeatures.ts` owns the grouping and the order for both screens.
+The features upstream has since built its own way come last, greyed.
+The names, summaries and area names are the table's own English in every language.
+Each row has a star after its name, faint until a tap, Return or Space fills it in the accent color.
+Stars are the device's own, saved in the app's defaults by feature name and never sent, as each computer keeps its own (`PhoneForkStars`).
+A computer that refuses the read leaves the row off the list, and out of reach the page keeps its last reading.
 
 ## Installing on a phone
 

@@ -4086,6 +4086,7 @@
     <string name="phoneSettingsCrewGroupingDeviceScope">In der Crew-Animation kreist die Crew jedes Projekts gemeinsam, egal auf welchem Computer sie läuft. Nur auf diesem %2$s eingestellt. %1$s behält seine eigene Einstellung.</string>
     <string name="phoneSettingsCrewGroupingScope">In der Crew-Animation kreist die Crew jedes Projekts gemeinsam, egal auf welchem Computer sie läuft. Auf %1$s eingestellt, daher folgen auch seine Fenster.</string>
     <string name="phoneSettingsDevices">Geräte</string>
+    <string name="phoneSettingsFeaturesSummary">Was dieser Fork hinzufügt</string>
     <string name="phoneSettingsFoldSplit">An der Falz teilen</string>
     <string name="phoneSettingsFoldSplitScope">Wie ein Buch aufgeklappt zeigt dieses Telefon Aufgaben und Aktivität auf der einen Seite der Falz und die Übersicht auf der anderen. Schalte es aus, damit es sich wie ein iPad anordnet.</string>
     <string name="phoneSettingsGeneral">Allgemein</string>

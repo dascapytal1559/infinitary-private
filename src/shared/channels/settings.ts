@@ -343,6 +343,20 @@ export const settingsChannels = {
     request: z.tuple([dictationSettingsSchema]),
     response: dictationSettingsSchema,
   },
+  // The fork's own read: Settings → Features for a phone (FORK.md).
+  "inf:fork:features": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: z.array(
+      z.object({
+        area: z.string(),
+        superseded: z.boolean(),
+        features: z.array(z.object({ name: z.string(), summary: z.string() })),
+      }),
+    ),
+  },
   "inf:settings:runbooks:get": {
     effect: "read",
     surface: "core",

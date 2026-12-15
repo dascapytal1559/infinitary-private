@@ -3,17 +3,19 @@ import Observation
 
 /// The phone's Settings pages over the computer's own Settings (docs/ios.md, "Settings pages in the computer's
 /// words"): Intelligence, Automation, Usage, Projects and Runbooks. Each page reads what the computer's page reads,
-/// hands it to the computer's own row rules (`PhoneSettingsWords`) and keeps the rows they answer. A page the
+/// hands it to the computer's own row rules (`PhoneSettingsWords`) and keeps the rows they answer; the fork's
+/// Features comes ready from the computer (`PhoneForkArea`). A page the
 /// computer does not answer stays nil and its row stays off Settings; out of reach, the last reading stays. What a
 /// page changes goes through the computer's existing actions, and signing in stays on the computer.
 @MainActor @Observable public final class PhoneSettings {
-    public enum Section: String, CaseIterable, Sendable { case intelligence, automation, usage, projects, runbooks }
+    public enum Section: String, CaseIterable, Sendable { case intelligence, automation, usage, projects, runbooks, features }
 
     public private(set) var intelligence: PhoneIntelligencePage?
     public private(set) var automation: PhoneAutomationPage?
     public private(set) var usage: PhoneUsagePage?
     public private(set) var projects: PhoneProjectsPage?
     public private(set) var runbooks: PhoneRunbooksPage?
+    public private(set) var features: [PhoneForkArea]?
     /// The automation whose page is open.
     public private(set) var rule: PhoneRulePage?
     /// Whether every page has been asked for once, so Settings can show its rows together.
@@ -35,7 +37,7 @@ import Observation
     @ObservationIgnored private var away = false
 
     private enum Reading: Hashable {
-        case accounts, quota, providers, flagship, devices, automations, names, summary, repos, folder, books, integrations
+        case accounts, quota, providers, flagship, devices, automations, names, summary, repos, folder, books, integrations, features
         /// This computer's accounts as Projects reads them, apart from Intelligence's, which a refusal here must not empty.
         case projectAccounts
     }
@@ -58,7 +60,8 @@ import Observation
         async let third: Void = refresh(.usage)
         async let fourth: Void = refresh(.projects)
         async let fifth: Void = refresh(.runbooks)
-        _ = await (first, second, third, fourth, fifth)
+        async let sixth: Void = refresh(.features)
+        _ = await (first, second, third, fourth, fifth, sixth)
         // A cancelled reading asked for nothing it can vouch for: its pages stayed as they were, so Settings would read
         // a page it never received as one the computer no longer has, and close a section a panel had just opened.
         if !Task.isCancelled { read = true }
@@ -71,6 +74,7 @@ import Observation
         case .usage: await readUsage()
         case .projects: await readProjects()
         case .runbooks: await readRunbooks()
+        case .features: await readFeatures()
         }
     }
 
@@ -294,6 +298,16 @@ import Observation
             self.answers[.books] = books
             self.buildRunbooks()
         }
+    }
+
+    // MARK: - Features
+
+    private func readFeatures() async {
+        guard keep([(.features, await ask(.forkFeatures))]) else {
+            if !away { features = nil }
+            return
+        }
+        features = answers[.features].map(PhoneForkArea.list)
     }
 
     // MARK: - Reading and changing

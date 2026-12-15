@@ -1,7 +1,7 @@
+import { FORK_AREAS, forkFeatures, SUPERSEDED } from "@shared/forkFeatures";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { ForkTab } from "./ForkTab";
-import { FORK_AREAS, forkFeatures, SUPERSEDED } from "./forkFeatures";
 import { SETTINGS_QUIET_TEXT } from "./settingRows";
 
 /**

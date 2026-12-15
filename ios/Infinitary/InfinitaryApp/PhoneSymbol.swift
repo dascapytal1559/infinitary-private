@@ -11,6 +11,8 @@ enum PhoneSymbol: CaseIterable {
     case pointer
     /// INF-5265: Your computer's Add another computer, Lucide's plus.
     case plus
+    /// Settings → Features' star, Lucide's: outlined until the feature is starred, filled after.
+    case star, starred
 
     @MainActor var image: Image { Image(uiImage: Self.images[self]!) }
 
@@ -68,6 +70,14 @@ enum PhoneSymbol: CaseIterable {
             case .chevron: points([(9, 6), (15, 12), (9, 18)])
             case .plus: points([(5, 12), (19, 12)]); points([(12, 5), (12, 19)])
             case .pointer: points([(4, 4), (11.07, 21), (13.58, 13.61), (21, 11.07), (4, 4)])
+            case .star, .starred:
+                let tips: [(CGFloat, CGFloat)] = [
+                    (12, 2), (15.09, 8.26), (22, 9.27), (17, 14.14), (18.18, 21.02), (12, 17.77), (5.82, 21.02), (7, 14.14), (2, 9.27), (8.91, 8.26),
+                ]
+                context.addLines(between: tips.map { CGPoint(x: $0.0, y: $0.1) })
+                context.closePath()
+                context.setFillColor(UIColor.label.cgColor)
+                context.drawPath(using: symbol == .starred ? .fillStroke : .stroke)
             case .settings:
                 // Lucide's settings: a six-toothed wheel whose every corner is rounded at radius 2, around a hub.
                 context.addEllipse(in: CGRect(x: 9, y: 9, width: 6, height: 6)); context.strokePath()

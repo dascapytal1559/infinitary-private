@@ -674,6 +674,7 @@ describe("ipc contract", () => {
       "inf:forges:sign-in-cli",
       "inf:forges:sign-in-key",
       "inf:forges:sign-out",
+      "inf:fork:features",
       "inf:home-move:cancel",
       "inf:home-move:look-for-space",
       "inf:home-move:now",

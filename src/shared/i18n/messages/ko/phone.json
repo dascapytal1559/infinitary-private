@@ -622,6 +622,7 @@
   "phoneSettingsCrewGroupingDeviceScope": "선원 애니메이션에서 어느 컴퓨터에서 실행되든 프로젝트마다 선원들이 함께 궤도를 돌아요. 이 {device}에서만 설정돼요. {computer}은(는) 자체 설정을 유지해요.",
   "phoneSettingsCrewGroupingScope": "선원 애니메이션에서 어느 컴퓨터에서 실행되든 프로젝트마다 선원들이 함께 궤도를 돌아요. {computer}에서 설정되므로 그 창들도 똑같이 따라요.",
   "phoneSettingsDevices": "기기",
+  "phoneSettingsFeaturesSummary": "이 포크에 추가된 기능",
   "phoneSettingsFoldSplit": "접히는 부분에서 나누기",
   "phoneSettingsFoldSplitScope": "책처럼 펼치면 이 휴대폰은 접히는 부분 한쪽에 작업과 활동을, 다른 쪽에 홈을 표시해요. 끄면 iPad처럼 배치돼요.",
   "phoneSettingsGeneral": "일반",

@@ -3527,6 +3527,7 @@
 "phoneSettingsCrewGroupingDeviceScope" = "Each project's crew orbit together in the crew animation, whichever computer runs them. Set on this %2$@ only. %1$@ keeps its own.";
 "phoneSettingsCrewGroupingScope" = "Each project's crew orbit together in the crew animation, whichever computer runs them. Set on %1$@, so its windows follow it too.";
 "phoneSettingsDevices" = "Devices";
+"phoneSettingsFeaturesSummary" = "What this fork adds";
 "phoneSettingsFoldSplit" = "Split at the fold";
 "phoneSettingsFoldSplitScope" = "Open like a book, this phone shows Tasks and Activity on one side of the fold and Home on the other. Turn it off to lay out as an iPad does.";
 "phoneSettingsGeneral" = "General";

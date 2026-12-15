@@ -622,6 +622,7 @@
   "phoneSettingsCrewGroupingDeviceScope": "在船员动画中，每个项目的船员一起环绕，无论它们在哪台电脑上运行。仅在这台 {device} 上设置。{computer} 保留自己的设置。",
   "phoneSettingsCrewGroupingScope": "在船员动画中，每个项目的船员一起环绕，无论它们在哪台电脑上运行。此设置保存在 {computer} 上，因此它的窗口也会跟随。",
   "phoneSettingsDevices": "设备",
+  "phoneSettingsFeaturesSummary": "此分支新增的内容",
   "phoneSettingsFoldSplit": "在折痕处分开",
   "phoneSettingsFoldSplitScope": "像书一样展开时，这部手机在折痕一侧显示任务和动态，另一侧显示主页。关闭后按 iPad 的方式排布。",
   "phoneSettingsGeneral": "通用",

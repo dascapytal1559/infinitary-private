@@ -3527,6 +3527,7 @@
 "phoneSettingsCrewGroupingDeviceScope" = "يدور طاقم كل مشروع معًا في رسوم الطاقم المتحركة، أيًّا كان الحاسوب الذي يشغّله. يُضبط على جهاز %2$@ هذا فقط. يحتفظ %1$@ بإعداده الخاص.";
 "phoneSettingsCrewGroupingScope" = "يدور طاقم كل مشروع معًا في رسوم الطاقم المتحركة، أيًّا كان الحاسوب الذي يشغّله. يُضبط على %1$@، فتتبعه نوافذه أيضًا.";
 "phoneSettingsDevices" = "الأجهزة";
+"phoneSettingsFeaturesSummary" = "ما يضيفه هذا التفرّع";
 "phoneSettingsFoldSplit" = "التقسيم عند الطيّة";
 "phoneSettingsFoldSplitScope" = "عند فتح هذا الهاتف ككتاب، تظهر المهام والنشاط على جانب من الطيّة والرئيسية على الجانب الآخر. عند إيقافه، يُعرض كما يُعرض على iPad.";
 "phoneSettingsGeneral" = "عام";
