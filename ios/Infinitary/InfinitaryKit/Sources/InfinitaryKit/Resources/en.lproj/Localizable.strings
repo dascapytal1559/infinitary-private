@@ -7237,6 +7237,7 @@
 "updateDownloadRefused" = "The download did not start (the server answered %1$@). Try again later.";
 "updateDownloadStopped" = "The download stopped before it finished. Try again.";
 "updateDownloadUnreachable" = "Infinitary could not reach the download. Check your connection and try again.";
+"updateForkBuild" = "Build";
 "updateForkBuildCopying" = "Building %2$@ from %1$@: copying its code.";
 "updateForkBuildFailed" = "%1$@ did not build. Press Build main to try again. The build log is %2$@.";
 "updateForkBuildInstalling" = "Building %2$@ from %1$@: installing packages.";
@@ -7248,8 +7249,10 @@
 "updateForkChecked" = "Checked %1$@";
 "updateForkHeadlineBuilt" = "%1$@ is built";
 "updateForkHeadlineFailed" = "%1$@ did not build";
+"updateForkListBuilt" = "Built, not running";
 "updateForkListNew" = "New on main";
 "updateForkListNewest" = "Newest first, without merges.";
+"updateForkListUnbuilt" = "Not built yet";
 "updateForkListUpstream" = "On upstream, not in main";
 "updateForkNotInMain" = "%1$@ not in main";
 "updateForkNotInstalled" = "%1$@ was not installed, so nothing changed.";
@@ -7257,6 +7260,7 @@
 "updateForkRestartLater" = "Restart later";
 "updateForkRestartTo" = "Restart to %1$@";
 "updateForkRolledBack" = "%1$@ did not start, so the previous version is back.";
+"updateForkSynced" = "synced";
 "updateForkTrackBuilt" = "Built";
 "updateForkTrackMain" = "Local main";
 "updateForkTrackRunning" = "Running";

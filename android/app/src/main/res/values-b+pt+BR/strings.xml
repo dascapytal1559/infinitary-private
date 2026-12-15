@@ -8505,6 +8505,7 @@
     <string name="updateDownloadRefused">O download não começou (o servidor respondeu %1$s). Tente de novo mais tarde.</string>
     <string name="updateDownloadStopped">O download parou antes de terminar. Tente de novo.</string>
     <string name="updateDownloadUnreachable">O Infinitary não conseguiu acessar o download. Verifique sua conexão e tente de novo.</string>
+    <string name="updateForkBuild">Compilar</string>
     <string name="updateForkBuildCopying">Compilando %2$s de %1$s: copiando o código.</string>
     <string name="updateForkBuildFailed">%1$s não pôde ser compilado. Pressione \"Compilar main\" para tentar de novo. O log da compilação está em %2$s.</string>
     <string name="updateForkBuildInstalling">Compilando %2$s de %1$s: instalando pacotes.</string>
@@ -8526,8 +8527,10 @@
         <item quantity="many">%1$s novos commits no main</item>
         <item quantity="other">%1$s novos commits no main</item>
     </plurals>
+    <string name="updateForkListBuilt">Compilado, não em execução</string>
     <string name="updateForkListNew">Novidades no main</string>
     <string name="updateForkListNewest">Mais recentes primeiro, sem merges.</string>
+    <string name="updateForkListUnbuilt">Ainda não compilado</string>
     <string name="updateForkListUpstream">No upstream, fora do main</string>
     <string name="updateForkNotInMain">%1$s fora do main</string>
     <string name="updateForkNotInstalled">%1$s não foi instalado, então nada mudou.</string>
@@ -8535,6 +8538,7 @@
     <string name="updateForkRestartLater">Reiniciar depois</string>
     <string name="updateForkRestartTo">Reiniciar com %1$s</string>
     <string name="updateForkRolledBack">%1$s não iniciou, então a versão anterior voltou.</string>
+    <string name="updateForkSynced">sincronizado</string>
     <string name="updateForkTrackBuilt">Compilado</string>
     <string name="updateForkTrackMain">main local</string>
     <string name="updateForkTrackRunning">Em execução</string>

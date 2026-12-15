@@ -70888,6 +70888,9 @@
                   },
                   "at": {
                     "type": "number"
+                  },
+                  "tag": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -70902,6 +70905,9 @@
                   },
                   "at": {
                     "type": "number"
+                  },
+                  "tag": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -70918,6 +70924,9 @@
                       },
                       "at": {
                         "type": "number"
+                      },
+                      "tag": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -70963,6 +70972,42 @@
                   ]
                 }
               },
+              "builtCommits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "commit": {
+                      "type": "string"
+                    },
+                    "subject": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "commit",
+                    "subject"
+                  ]
+                }
+              },
+              "unbuiltCommits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "commit": {
+                      "type": "string"
+                    },
+                    "subject": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "commit",
+                    "subject"
+                  ]
+                }
+              },
               "upstream": {
                 "anyOf": [
                   {
@@ -70973,6 +71018,9 @@
                       },
                       "at": {
                         "type": "number"
+                      },
+                      "tag": {
+                        "type": "string"
                       },
                       "notInMain": {
                         "type": "integer",
@@ -70996,6 +71044,48 @@
                             "subject"
                           ]
                         }
+                      },
+                      "base": {
+                        "type": "object",
+                        "properties": {
+                          "commit": {
+                            "type": "string"
+                          },
+                          "at": {
+                            "type": "number"
+                          },
+                          "tag": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "commit"
+                        ]
+                      },
+                      "synced": {
+                        "type": "object",
+                        "properties": {
+                          "from": {
+                            "type": "object",
+                            "properties": {
+                              "commit": {
+                                "type": "string"
+                              },
+                              "at": {
+                                "type": "number"
+                              },
+                              "tag": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "commit"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "from"
+                        ]
                       }
                     },
                     "required": [
@@ -71247,6 +71337,9 @@
                   },
                   "at": {
                     "type": "number"
+                  },
+                  "tag": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -71261,6 +71354,9 @@
                   },
                   "at": {
                     "type": "number"
+                  },
+                  "tag": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -71277,6 +71373,9 @@
                       },
                       "at": {
                         "type": "number"
+                      },
+                      "tag": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -71322,6 +71421,42 @@
                   ]
                 }
               },
+              "builtCommits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "commit": {
+                      "type": "string"
+                    },
+                    "subject": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "commit",
+                    "subject"
+                  ]
+                }
+              },
+              "unbuiltCommits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "commit": {
+                      "type": "string"
+                    },
+                    "subject": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "commit",
+                    "subject"
+                  ]
+                }
+              },
               "upstream": {
                 "anyOf": [
                   {
@@ -71332,6 +71467,9 @@
                       },
                       "at": {
                         "type": "number"
+                      },
+                      "tag": {
+                        "type": "string"
                       },
                       "notInMain": {
                         "type": "integer",
@@ -71355,6 +71493,48 @@
                             "subject"
                           ]
                         }
+                      },
+                      "base": {
+                        "type": "object",
+                        "properties": {
+                          "commit": {
+                            "type": "string"
+                          },
+                          "at": {
+                            "type": "number"
+                          },
+                          "tag": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "commit"
+                        ]
+                      },
+                      "synced": {
+                        "type": "object",
+                        "properties": {
+                          "from": {
+                            "type": "object",
+                            "properties": {
+                              "commit": {
+                                "type": "string"
+                              },
+                              "at": {
+                                "type": "number"
+                              },
+                              "tag": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "commit"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "from"
+                        ]
                       }
                     },
                     "required": [
@@ -71616,6 +71796,9 @@
                   },
                   "at": {
                     "type": "number"
+                  },
+                  "tag": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -71630,6 +71813,9 @@
                   },
                   "at": {
                     "type": "number"
+                  },
+                  "tag": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -71646,6 +71832,9 @@
                       },
                       "at": {
                         "type": "number"
+                      },
+                      "tag": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -71691,6 +71880,42 @@
                   ]
                 }
               },
+              "builtCommits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "commit": {
+                      "type": "string"
+                    },
+                    "subject": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "commit",
+                    "subject"
+                  ]
+                }
+              },
+              "unbuiltCommits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "commit": {
+                      "type": "string"
+                    },
+                    "subject": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "commit",
+                    "subject"
+                  ]
+                }
+              },
               "upstream": {
                 "anyOf": [
                   {
@@ -71701,6 +71926,9 @@
                       },
                       "at": {
                         "type": "number"
+                      },
+                      "tag": {
+                        "type": "string"
                       },
                       "notInMain": {
                         "type": "integer",
@@ -71724,6 +71952,48 @@
                             "subject"
                           ]
                         }
+                      },
+                      "base": {
+                        "type": "object",
+                        "properties": {
+                          "commit": {
+                            "type": "string"
+                          },
+                          "at": {
+                            "type": "number"
+                          },
+                          "tag": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "commit"
+                        ]
+                      },
+                      "synced": {
+                        "type": "object",
+                        "properties": {
+                          "from": {
+                            "type": "object",
+                            "properties": {
+                              "commit": {
+                                "type": "string"
+                              },
+                              "at": {
+                                "type": "number"
+                              },
+                              "tag": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "commit"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "from"
+                        ]
                       }
                     },
                     "required": [
@@ -72061,6 +72331,9 @@
                   },
                   "at": {
                     "type": "number"
+                  },
+                  "tag": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -72075,6 +72348,9 @@
                   },
                   "at": {
                     "type": "number"
+                  },
+                  "tag": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -72091,6 +72367,9 @@
                       },
                       "at": {
                         "type": "number"
+                      },
+                      "tag": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -72136,6 +72415,42 @@
                   ]
                 }
               },
+              "builtCommits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "commit": {
+                      "type": "string"
+                    },
+                    "subject": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "commit",
+                    "subject"
+                  ]
+                }
+              },
+              "unbuiltCommits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "commit": {
+                      "type": "string"
+                    },
+                    "subject": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "commit",
+                    "subject"
+                  ]
+                }
+              },
               "upstream": {
                 "anyOf": [
                   {
@@ -72146,6 +72461,9 @@
                       },
                       "at": {
                         "type": "number"
+                      },
+                      "tag": {
+                        "type": "string"
                       },
                       "notInMain": {
                         "type": "integer",
@@ -72169,6 +72487,48 @@
                             "subject"
                           ]
                         }
+                      },
+                      "base": {
+                        "type": "object",
+                        "properties": {
+                          "commit": {
+                            "type": "string"
+                          },
+                          "at": {
+                            "type": "number"
+                          },
+                          "tag": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "commit"
+                        ]
+                      },
+                      "synced": {
+                        "type": "object",
+                        "properties": {
+                          "from": {
+                            "type": "object",
+                            "properties": {
+                              "commit": {
+                                "type": "string"
+                              },
+                              "at": {
+                                "type": "number"
+                              },
+                              "tag": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "commit"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "from"
+                        ]
                       }
                     },
                     "required": [
@@ -72420,6 +72780,9 @@
                   },
                   "at": {
                     "type": "number"
+                  },
+                  "tag": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -72434,6 +72797,9 @@
                   },
                   "at": {
                     "type": "number"
+                  },
+                  "tag": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -72450,6 +72816,9 @@
                       },
                       "at": {
                         "type": "number"
+                      },
+                      "tag": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -72495,6 +72864,42 @@
                   ]
                 }
               },
+              "builtCommits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "commit": {
+                      "type": "string"
+                    },
+                    "subject": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "commit",
+                    "subject"
+                  ]
+                }
+              },
+              "unbuiltCommits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "commit": {
+                      "type": "string"
+                    },
+                    "subject": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "commit",
+                    "subject"
+                  ]
+                }
+              },
               "upstream": {
                 "anyOf": [
                   {
@@ -72505,6 +72910,9 @@
                       },
                       "at": {
                         "type": "number"
+                      },
+                      "tag": {
+                        "type": "string"
                       },
                       "notInMain": {
                         "type": "integer",
@@ -72528,6 +72936,48 @@
                             "subject"
                           ]
                         }
+                      },
+                      "base": {
+                        "type": "object",
+                        "properties": {
+                          "commit": {
+                            "type": "string"
+                          },
+                          "at": {
+                            "type": "number"
+                          },
+                          "tag": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "commit"
+                        ]
+                      },
+                      "synced": {
+                        "type": "object",
+                        "properties": {
+                          "from": {
+                            "type": "object",
+                            "properties": {
+                              "commit": {
+                                "type": "string"
+                              },
+                              "at": {
+                                "type": "number"
+                              },
+                              "tag": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "commit"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "from"
+                        ]
                       }
                     },
                     "required": [
@@ -140602,6 +141052,9 @@
                               },
                               "at": {
                                 "type": "number"
+                              },
+                              "tag": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -140616,6 +141069,9 @@
                               },
                               "at": {
                                 "type": "number"
+                              },
+                              "tag": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -140632,6 +141088,9 @@
                                   },
                                   "at": {
                                     "type": "number"
+                                  },
+                                  "tag": {
+                                    "type": "string"
                                   }
                                 },
                                 "required": [
@@ -140677,6 +141136,42 @@
                               ]
                             }
                           },
+                          "builtCommits": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "commit": {
+                                  "type": "string"
+                                },
+                                "subject": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "commit",
+                                "subject"
+                              ]
+                            }
+                          },
+                          "unbuiltCommits": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "commit": {
+                                  "type": "string"
+                                },
+                                "subject": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "commit",
+                                "subject"
+                              ]
+                            }
+                          },
                           "upstream": {
                             "anyOf": [
                               {
@@ -140687,6 +141182,9 @@
                                   },
                                   "at": {
                                     "type": "number"
+                                  },
+                                  "tag": {
+                                    "type": "string"
                                   },
                                   "notInMain": {
                                     "type": "integer",
@@ -140710,6 +141208,48 @@
                                         "subject"
                                       ]
                                     }
+                                  },
+                                  "base": {
+                                    "type": "object",
+                                    "properties": {
+                                      "commit": {
+                                        "type": "string"
+                                      },
+                                      "at": {
+                                        "type": "number"
+                                      },
+                                      "tag": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "commit"
+                                    ]
+                                  },
+                                  "synced": {
+                                    "type": "object",
+                                    "properties": {
+                                      "from": {
+                                        "type": "object",
+                                        "properties": {
+                                          "commit": {
+                                            "type": "string"
+                                          },
+                                          "at": {
+                                            "type": "number"
+                                          },
+                                          "tag": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "commit"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "from"
+                                    ]
                                   }
                                 },
                                 "required": [

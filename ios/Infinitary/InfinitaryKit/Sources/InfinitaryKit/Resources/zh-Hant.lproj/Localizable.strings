@@ -7237,6 +7237,7 @@
 "updateDownloadRefused" = "下載未能開始（伺服器回應 %1$@）。請稍後再試。";
 "updateDownloadStopped" = "下載在完成前中斷。請再試一次。";
 "updateDownloadUnreachable" = "Infinitary 無法連線到下載位址。請檢查網路連線後再試一次。";
+"updateForkBuild" = "建置";
 "updateForkBuildCopying" = "正在從 %1$@ 建置 %2$@：正在複製程式碼。";
 "updateForkBuildFailed" = "%1$@ 建置失敗。按「建置 main」可再試一次。建置記錄位於 %2$@。";
 "updateForkBuildInstalling" = "正在從 %1$@ 建置 %2$@：正在安裝套件。";
@@ -7248,8 +7249,10 @@
 "updateForkChecked" = "檢查於 %1$@";
 "updateForkHeadlineBuilt" = "%1$@ 已建置";
 "updateForkHeadlineFailed" = "%1$@ 建置失敗";
+"updateForkListBuilt" = "已建置，未執行";
 "updateForkListNew" = "main 上的新提交";
 "updateForkListNewest" = "最新的在前，不含合併提交。";
+"updateForkListUnbuilt" = "尚未建置";
 "updateForkListUpstream" = "在上游但不在 main 中";
 "updateForkNotInMain" = "%1$@ 個不在 main 中";
 "updateForkNotInstalled" = "%1$@ 未安裝，因此沒有任何變更。";
@@ -7257,6 +7260,7 @@
 "updateForkRestartLater" = "稍後重新啟動";
 "updateForkRestartTo" = "重新啟動到 %1$@";
 "updateForkRolledBack" = "%1$@ 無法啟動，已回到先前的版本。";
+"updateForkSynced" = "已同步";
 "updateForkTrackBuilt" = "已建置";
 "updateForkTrackMain" = "本機 main";
 "updateForkTrackRunning" = "執行中";

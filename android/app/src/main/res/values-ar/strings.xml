@@ -9264,6 +9264,7 @@
     <string name="updateDownloadRefused">لم يبدأ التنزيل (أجاب الخادم بـ %1$s). حاول مرة أخرى لاحقًا.</string>
     <string name="updateDownloadStopped">توقّف التنزيل قبل أن يكتمل. حاول مرة أخرى.</string>
     <string name="updateDownloadUnreachable">تعذّر على Infinitary الوصول إلى التنزيل. تحقّق من اتصالك وحاول مرة أخرى.</string>
+    <string name="updateForkBuild">ابنِ</string>
     <string name="updateForkBuildCopying">يجري بناء %2$s من %1$s: نسخ شيفرته.</string>
     <string name="updateForkBuildFailed">لم يكتمل بناء %1$s. اضغط «ابنِ main» للمحاولة مرة أخرى. سجل البناء في %2$s.</string>
     <string name="updateForkBuildInstalling">يجري بناء %2$s من %1$s: تثبيت الحزم.</string>
@@ -9291,8 +9292,10 @@
         <item quantity="many">%1$s إيداعًا جديدًا في main</item>
         <item quantity="other">%1$s إيداع جديد في main</item>
     </plurals>
+    <string name="updateForkListBuilt">مبني، غير قيد التشغيل</string>
     <string name="updateForkListNew">الجديد في main</string>
     <string name="updateForkListNewest">الأحدث أولًا، بدون عمليات الدمج.</string>
+    <string name="updateForkListUnbuilt">غير مبني بعد</string>
     <string name="updateForkListUpstream">في المصدر الأصلي وليس في main</string>
     <string name="updateForkNotInMain">%1$s ليست في main</string>
     <string name="updateForkNotInstalled">لم يُثبَّت %1$s، فلم يتغير شيء.</string>
@@ -9300,6 +9303,7 @@
     <string name="updateForkRestartLater">أعد التشغيل لاحقًا</string>
     <string name="updateForkRestartTo">أعد التشغيل على %1$s</string>
     <string name="updateForkRolledBack">لم يبدأ %1$s، فعاد الإصدار السابق.</string>
+    <string name="updateForkSynced">متزامن</string>
     <string name="updateForkTrackBuilt">مبني</string>
     <string name="updateForkTrackMain">main المحلي</string>
     <string name="updateForkTrackRunning">قيد التشغيل</string>

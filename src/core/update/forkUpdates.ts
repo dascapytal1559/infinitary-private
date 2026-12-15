@@ -163,6 +163,16 @@ const LOG_FORMAT = "%H%x1f%s";
 
 const short = (commit: string) => commit.slice(0, 7);
 
+type ForkPoint = { commit: string; at?: number; tag?: string };
+
+/** A release tag the timeline shows in place of a commit: stable only, never an alpha. */
+const STABLE_TAG = /^v\d+\.\d+\.\d+$/;
+/** Orders stable tags by version; the parts stay far below 1000. */
+const versionOf = (tag: string) => {
+  const [major = 0, minor = 0, patch = 0] = tag.slice(1).split(".").map(Number);
+  return (major * 1000 + minor) * 1000 + patch;
+};
+
 export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateChecker {
   const { build, saving } = options;
   const now = options.now ?? Date.now;
@@ -261,20 +271,72 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
       const commit = (
         await repoGit("rev-parse", "--verify", `refs/remotes/${UPSTREAM}/${BRANCH}^{commit}`)
       ).trim();
+      const base = await readBase(main, commit);
+      const synced = await readSynced(main, commit);
       return {
-        commit: short(commit),
-        ...(await atField(commit)),
+        ...(await pointOf(commit)),
         notInMain: await count(`${main}..${commit}`),
         commits: await listOf(`${main}..${commit}`),
+        ...(base ? { base } : {}),
+        ...(synced ? { synced } : {}),
       };
     } catch {
       return null;
     }
   }
 
+  async function readBase(main: string, upstreamTip: string): Promise<ForkPoint | undefined> {
+    try {
+      return await pointOf((await repoGit("merge-base", main, upstreamTip)).trim());
+    } catch {
+      return undefined;
+    }
+  }
+
   async function atField(commit: string): Promise<{ at?: number }> {
     const at = await commitAt(commit);
     return at === undefined ? {} : { at };
+  }
+
+  /** The stable release tag (`vX.Y.Z`) this exact commit carries, newest version when it carries several. */
+  async function tagField(commit: string): Promise<{ tag?: string }> {
+    try {
+      const tags = (await repoGit("tag", "--points-at", commit))
+        .split("\n")
+        .filter((tag) => STABLE_TAG.test(tag))
+        .sort((a, b) => versionOf(a) - versionOf(b));
+      const tag = tags.at(-1);
+      return tag === undefined ? {} : { tag };
+    } catch {
+      return {};
+    }
+  }
+
+  async function pointOf(commit: string): Promise<ForkPoint> {
+    return { commit: short(commit), ...(await atField(commit)), ...(await tagField(commit)) };
+  }
+
+  /**
+   * The merge of upstream into main that the running build lacks, as where
+   * main had left upstream before it. The merge is the oldest commit that has
+   * upstream's tip and two parents; a fast-forward carries none.
+   */
+  async function readSynced(main: string, upstreamTip: string) {
+    try {
+      const [first] = (
+        await repoGit("rev-list", "--ancestry-path", "--reverse", `${upstreamTip}..${main}`)
+      )
+        .split("\n")
+        .filter(Boolean);
+      if (!first || (await descends(first, build.commit))) return undefined;
+      const parents = (await repoGit("rev-list", "--parents", "-n1", first)).trim().split(" ");
+      const [, forkSide] = parents;
+      if (parents.length !== 3 || !forkSide) return undefined;
+      const from = (await repoGit("merge-base", forkSide, upstreamTip)).trim();
+      return { from: await pointOf(from) };
+    } catch {
+      return undefined;
+    }
   }
 
   /**
@@ -286,13 +348,7 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
     try {
       await git(
         build.repo,
-        [
-          "fetch",
-          "--quiet",
-          "--no-tags",
-          UPSTREAM,
-          `+refs/heads/${BRANCH}:refs/remotes/${UPSTREAM}/${BRANCH}`,
-        ],
+        ["fetch", "--quiet", UPSTREAM, `+refs/heads/${BRANCH}:refs/remotes/${UPSTREAM}/${BRANCH}`],
         { env: { GIT_TERMINAL_PROMPT: "0", GIT_ASKPASS: "true" }, timeoutMs: 20_000 },
       );
     } catch {
@@ -317,9 +373,9 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
       behind,
       mainAhead,
       fork: {
-        running: { commit: short(build.commit), ...(await atField(build.commit)) },
-        main: { commit: short(main), ...(await atField(main)) },
-        built: ready ? { commit: short(ready), ...(await atField(ready)) } : null,
+        running: await pointOf(build.commit),
+        main: await pointOf(main),
+        built: ready ? await pointOf(ready) : null,
         behind: mainAhead ? await count(`${build.commit}..${main}`) : 0,
         unbuilt: !mainAhead
           ? 0
@@ -327,6 +383,8 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
             ? await count(`${ready}..${main}`)
             : await count(`${build.commit}..${main}`),
         newOnMain: mainAhead ? await listOf(`${build.commit}..${main}`) : [],
+        builtCommits: ready ? await listOf(`${build.commit}..${ready}`) : [],
+        unbuiltCommits: !mainAhead ? [] : await listOf(`${ready ?? build.commit}..${main}`),
         upstream: await readUpstream(main),
       },
     };
@@ -582,9 +640,13 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
 
   return {
     getStatus: async () => {
-      if (upstreamTriedAt === undefined || now() - upstreamTriedAt >= UPSTREAM_EVERY_MS)
-        void fetchUpstream();
+      const fetching =
+        upstreamTriedAt === undefined || now() - upstreamTriedAt >= UPSTREAM_EVERY_MS;
+      // Marked now so a status read while this one reads main starts no second fetch.
+      if (fetching) upstreamTriedAt = now();
       if (!read || now() - (checkedAt ?? 0) >= (options.everyMs ?? EVERY_MS)) await refresh();
+      // After the read: the timeline's first reading never waits on, or races, the fetch.
+      if (fetching) void fetchUpstream();
       return withUpdateWork(status(), saving);
     },
     // Reads main and upstream again; nothing builds until Build main is pressed.

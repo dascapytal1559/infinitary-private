@@ -7999,6 +7999,7 @@
     <string name="updateDownloadRefused">Bản tải xuống không bắt đầu (máy chủ trả lời %1$s). Hãy thử lại sau.</string>
     <string name="updateDownloadStopped">Bản tải xuống đã dừng trước khi hoàn tất. Hãy thử lại.</string>
     <string name="updateDownloadUnreachable">Infinitary không thể liên lạc với bản tải xuống. Hãy kiểm tra kết nối của bạn rồi thử lại.</string>
+    <string name="updateForkBuild">Build</string>
     <string name="updateForkBuildCopying">Đang dựng %2$s từ %1$s: đang sao chép mã.</string>
     <string name="updateForkBuildFailed">Không dựng được %1$s. Nhấn \"Dựng main\" để thử lại. Nhật ký dựng nằm ở %2$s.</string>
     <string name="updateForkBuildInstalling">Đang dựng %2$s từ %1$s: đang cài các gói.</string>
@@ -8016,8 +8017,10 @@
     <plurals name="updateForkHeadlineMoved">
         <item quantity="other">%1$s commit mới trên main</item>
     </plurals>
+    <string name="updateForkListBuilt">Đã build, chưa chạy</string>
     <string name="updateForkListNew">Mới trên main</string>
     <string name="updateForkListNewest">Mới nhất trước, không gồm merge.</string>
+    <string name="updateForkListUnbuilt">Chưa build</string>
     <string name="updateForkListUpstream">Có trên upstream, chưa có trong main</string>
     <string name="updateForkNotInMain">%1$s chưa có trong main</string>
     <string name="updateForkNotInstalled">%1$s chưa được cài đặt nên không có gì thay đổi.</string>
@@ -8025,6 +8028,7 @@
     <string name="updateForkRestartLater">Khởi động lại sau</string>
     <string name="updateForkRestartTo">Khởi động lại với %1$s</string>
     <string name="updateForkRolledBack">%1$s không khởi động được nên đã quay lại phiên bản trước.</string>
+    <string name="updateForkSynced">đã đồng bộ</string>
     <string name="updateForkTrackBuilt">Đã dựng</string>
     <string name="updateForkTrackMain">main cục bộ</string>
     <string name="updateForkTrackRunning">Đang chạy</string>

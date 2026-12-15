@@ -7237,6 +7237,7 @@
 "updateDownloadRefused" = "ダウンロードを開始できませんでした（サーバーの応答: %1$@）。しばらくしてからもう一度お試しください。";
 "updateDownloadStopped" = "ダウンロードが途中で止まりました。もう一度お試しください。";
 "updateDownloadUnreachable" = "Infinitary がダウンロード先に接続できませんでした。接続を確認して、もう一度お試しください。";
+"updateForkBuild" = "ビルド";
 "updateForkBuildCopying" = "%1$@ の %2$@ をビルドしています（コードをコピー中）。";
 "updateForkBuildFailed" = "%1$@ をビルドできませんでした。「main をビルド」を押すともう一度試します。ビルドログは %2$@ にあります。";
 "updateForkBuildInstalling" = "%1$@ の %2$@ をビルドしています（パッケージをインストール中）。";
@@ -7248,8 +7249,10 @@
 "updateForkChecked" = "%1$@ に確認";
 "updateForkHeadlineBuilt" = "%1$@ はビルド済みです";
 "updateForkHeadlineFailed" = "%1$@ をビルドできませんでした";
+"updateForkListBuilt" = "ビルド済み・未実行";
 "updateForkListNew" = "main の新しいコミット";
 "updateForkListNewest" = "新しい順、マージを除く。";
+"updateForkListUnbuilt" = "未ビルド";
 "updateForkListUpstream" = "アップストリームにあり main にないもの";
 "updateForkNotInMain" = "main にない %1$@ 件";
 "updateForkNotInstalled" = "%1$@ はインストールされなかったため、何も変わっていません。";
@@ -7257,6 +7260,7 @@
 "updateForkRestartLater" = "あとで再起動";
 "updateForkRestartTo" = "%1$@ で再起動";
 "updateForkRolledBack" = "%1$@ が起動しなかったため、前のバージョンに戻しました。";
+"updateForkSynced" = "同期済み";
 "updateForkTrackBuilt" = "ビルド済み";
 "updateForkTrackMain" = "ローカルの main";
 "updateForkTrackRunning" = "実行中";

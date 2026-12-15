@@ -21181,11 +21181,16 @@ ${events}` : prompt;
     build: literal(true).optional()
   });
   const forkCommitSchema = object({ commit: string(), subject: string() });
+  const forkPointSchema = object({
+    commit: string(),
+    at: number().optional(),
+    tag: string().optional()
+  });
   const forkUpdateSchema = object({
-    running: object({ commit: string(), at: number().optional() }),
-    main: object({ commit: string(), at: number().optional() }),
+    running: forkPointSchema,
+    main: forkPointSchema,
     /** The newest build of `main` kept and not installed. */
-    built: object({ commit: string(), at: number().optional() }).nullable(),
+    built: forkPointSchema.nullable(),
     /** Commits `main` has that the running build lacks. */
     behind: number().int().min(0),
     /** Commits `main` has beyond the kept build, 0 when `main` is built. */
@@ -21194,13 +21199,22 @@ ${events}` : prompt;
     /** The build of `main` failed and waits to be pressed again. */
     failed: boolean(),
     newOnMain: array(forkCommitSchema),
+    /** The kept build's own commits past the running build; absent from an older core. */
+    builtCommits: array(forkCommitSchema).optional(),
+    /** The commits `main` has past the kept build, or past the running build with none kept; absent from an older core. */
+    unbuiltCommits: array(forkCommitSchema).optional(),
     /** Upstream's main as last fetched; null until a fetch has answered. */
-    upstream: object({
-      commit: string(),
-      at: number().optional(),
+    upstream: forkPointSchema.extend({
       /** Commits upstream has that `main` lacks. */
       notInMain: number().int().min(0),
-      commits: array(forkCommitSchema)
+      commits: array(forkCommitSchema),
+      /** Where `main` and upstream's main share history now (their merge base); absent from an older core. */
+      base: forkPointSchema.optional(),
+      /**
+       * Present when `main` holds a merge of upstream that the running build
+       * lacks: `from` is where `main` had left upstream before that merge.
+       */
+      synced: object({ from: forkPointSchema }).optional()
     }).nullable()
   });
   object({

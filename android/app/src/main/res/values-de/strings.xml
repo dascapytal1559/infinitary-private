@@ -8252,6 +8252,7 @@
     <string name="updateDownloadRefused">Der Download hat nicht begonnen (der Server antwortete %1$s). Versuche es später erneut.</string>
     <string name="updateDownloadStopped">Der Download brach vor dem Ende ab. Versuche es erneut.</string>
     <string name="updateDownloadUnreachable">Infinitary konnte den Download nicht erreichen. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="updateForkBuild">Bauen</string>
     <string name="updateForkBuildCopying">%2$s aus %1$s wird gebaut: Der Code wird kopiert.</string>
     <string name="updateForkBuildFailed">%1$s ließ sich nicht bauen. Drücke „main bauen“, um es erneut zu versuchen. Das Build-Protokoll liegt unter %2$s.</string>
     <string name="updateForkBuildInstalling">%2$s aus %1$s wird gebaut: Pakete werden installiert.</string>
@@ -8271,8 +8272,10 @@
         <item quantity="one">%1$s neuer Commit auf main</item>
         <item quantity="other">%1$s neue Commits auf main</item>
     </plurals>
+    <string name="updateForkListBuilt">Gebaut, läuft nicht</string>
     <string name="updateForkListNew">Neu auf main</string>
     <string name="updateForkListNewest">Neueste zuerst, ohne Merges.</string>
+    <string name="updateForkListUnbuilt">Noch nicht gebaut</string>
     <string name="updateForkListUpstream">Auf Upstream, nicht in main</string>
     <string name="updateForkNotInMain">%1$s nicht in main</string>
     <string name="updateForkNotInstalled">%1$s wurde nicht installiert, daher hat sich nichts geändert.</string>
@@ -8280,6 +8283,7 @@
     <string name="updateForkRestartLater">Später neu starten</string>
     <string name="updateForkRestartTo">Mit %1$s neu starten</string>
     <string name="updateForkRolledBack">%1$s ist nicht gestartet, daher ist die vorherige Version zurück.</string>
+    <string name="updateForkSynced">synchronisiert</string>
     <string name="updateForkTrackBuilt">Gebaut</string>
     <string name="updateForkTrackMain">Lokales main</string>
     <string name="updateForkTrackRunning">Läuft</string>

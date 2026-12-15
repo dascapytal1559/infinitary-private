@@ -8505,6 +8505,7 @@
     <string name="updateDownloadRefused">Le téléchargement n’a pas démarré (le serveur a répondu %1$s). Réessayez plus tard.</string>
     <string name="updateDownloadStopped">Le téléchargement s’est arrêté avant la fin. Réessayez.</string>
     <string name="updateDownloadUnreachable">Infinitary n’a pas pu accéder au téléchargement. Vérifiez votre connexion et réessayez.</string>
+    <string name="updateForkBuild">Compiler</string>
     <string name="updateForkBuildCopying">Compilation de %2$s depuis %1$s : copie de son code.</string>
     <string name="updateForkBuildFailed">%1$s n’a pas pu être compilé. Appuyez sur « Compiler main » pour réessayer. Le journal de compilation est dans %2$s.</string>
     <string name="updateForkBuildInstalling">Compilation de %2$s depuis %1$s : installation des paquets.</string>
@@ -8526,8 +8527,10 @@
         <item quantity="many">%1$s nouveaux commits sur main</item>
         <item quantity="other">%1$s nouveaux commits sur main</item>
     </plurals>
+    <string name="updateForkListBuilt">Compilé, pas en cours</string>
     <string name="updateForkListNew">Nouveautés sur main</string>
     <string name="updateForkListNewest">Les plus récents d’abord, sans fusions.</string>
+    <string name="updateForkListUnbuilt">Pas encore compilé</string>
     <string name="updateForkListUpstream">Sur l’amont, absent de main</string>
     <string name="updateForkNotInMain">%1$s absents de main</string>
     <string name="updateForkNotInstalled">%1$s n’a pas été installé, rien n’a donc changé.</string>
@@ -8535,6 +8538,7 @@
     <string name="updateForkRestartLater">Redémarrer plus tard</string>
     <string name="updateForkRestartTo">Redémarrer sur %1$s</string>
     <string name="updateForkRolledBack">%1$s n’a pas démarré, la version précédente est donc revenue.</string>
+    <string name="updateForkSynced">synchronisé</string>
     <string name="updateForkTrackBuilt">Compilé</string>
     <string name="updateForkTrackMain">main local</string>
     <string name="updateForkTrackRunning">En cours</string>

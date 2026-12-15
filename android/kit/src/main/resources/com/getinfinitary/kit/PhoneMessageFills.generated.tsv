@@ -7489,6 +7489,7 @@ updateDownloadNoWrite	folder
 updateDownloadRefused	status	
 updateDownloadStopped		
 updateDownloadUnreachable		
+updateForkBuild		
 updateForkBuildCopying	branch,commit	
 updateForkBuildFailed	commit,log	
 updateForkBuildInstalling	branch,commit	
@@ -7502,8 +7503,10 @@ updateForkHeadlineBehind	commit,count	count
 updateForkHeadlineBuilt	commit	
 updateForkHeadlineFailed	commit	
 updateForkHeadlineMoved	count	count
+updateForkListBuilt		
 updateForkListNew		
 updateForkListNewest		
+updateForkListUnbuilt		
 updateForkListUpstream		
 updateForkNotInMain	count	
 updateForkNotInstalled	commit	
@@ -7511,6 +7514,7 @@ updateForkReady	commit
 updateForkRestartLater		
 updateForkRestartTo	commit	
 updateForkRolledBack	commit	
+updateForkSynced		
 updateForkTrackBuilt		
 updateForkTrackMain		
 updateForkTrackRunning		

@@ -1,0 +1,177 @@
+import type { ForkUpdate, UpdateStatus } from "@shared/update";
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
+import { afterEach, beforeEach, expect, test } from "vitest";
+import { userEvent } from "vitest/browser";
+import "../../src/renderer/src/design/styles.css";
+import { ForkUpdatePart } from "../../src/renderer/src/app/ForkUpdatePart";
+import { openSize } from "./window";
+
+/**
+ * The fork's branching update graph (INF-154), drawn with the app's own
+ * stylesheet at the notice's 380 px and the Version row's 520 px: the captain
+ * asked for "+N badges as clamped hover/focus/click popups with Esc
+ * dismissal", and for geometry "locked to the panel grid" with the stem flush
+ * left with Checked and the right dots, Upstream caption and Build flush right.
+ */
+
+const NOW = Date.UTC(2026, 11, 15, 6, 0);
+const MAIN_COMMITS = [
+  {
+    commit: "9ad20ec",
+    subject: "fix(fork): draw one point when update-track builds share a commit",
+  },
+];
+const UPSTREAM_COMMITS = [
+  { commit: "b17ed40", subject: "chore(batch): regenerate the generated files in the batch" },
+  { commit: "9f73195", subject: "fix(orchestrator): name the step cards a merge raised" },
+];
+const FORK: ForkUpdate = {
+  running: { commit: "5d45732", at: NOW - 3_600_000 },
+  main: { commit: "9ad20ec", at: NOW - 1_800_000 },
+  built: null,
+  behind: 1,
+  unbuilt: 1,
+  building: false,
+  failed: false,
+  newOnMain: MAIN_COMMITS,
+  upstream: {
+    commit: "b17ed40",
+    at: NOW - 4_000_000,
+    notInMain: 152,
+    commits: UPSTREAM_COMMITS,
+    base: { commit: "260ee2d" },
+  },
+};
+const status = (fork: ForkUpdate): UpdateStatus => ({
+  currentVersion: "0.8.18",
+  channel: "stable",
+  latestVersion: fork.main.commit,
+  updateAvailable: true,
+  releaseUrl: null,
+  upgradeCommand: "",
+  checkedAt: NOW - 60_000,
+  source: { branch: "main", behind: fork.behind },
+  fork,
+});
+
+beforeEach(openSize);
+
+const roots: { unmount: () => void; host: HTMLElement }[] = [];
+afterEach(() => {
+  for (const { unmount, host } of roots.splice(0)) {
+    unmount();
+    host.remove();
+  }
+});
+
+function draw(fork: ForkUpdate, width: number): HTMLElement {
+  const host = document.createElement("div");
+  host.style.cssText = `width:${width}px;box-sizing:border-box;padding:14px 16px;background:var(--bg-2);margin:40px`;
+  document.body.append(host);
+  const root = createRoot(host);
+  flushSync(() => root.render(<ForkUpdatePart status={status(fork)} now={NOW} />));
+  roots.push({ unmount: () => root.unmount(), host });
+  return host;
+}
+
+const rect = (element: Element) => element.getBoundingClientRect();
+const inner = (host: HTMLElement) => {
+  const box = rect(host);
+  return { left: box.left + 16, right: box.right - 16 };
+};
+const badge = (host: HTMLElement, title: string) =>
+  host.querySelector<HTMLButtonElement>(`[data-fork-span="${title}"] button`) as HTMLButtonElement;
+const popup = (host: HTMLElement) => host.querySelector<HTMLElement>("section[aria-label]");
+
+test("a +N badge opens its commits on hover, focus and a press, and Escape puts them away", async () => {
+  const host = draw(FORK, 380);
+  const up = badge(host, "On upstream, not in main");
+  expect(popup(host), "closed until asked").toBeNull();
+
+  await userEvent.hover(up);
+  await expect.poll(() => popup(host)?.textContent).toContain("chore(batch): regenerate");
+  expect(popup(host)?.textContent).toContain("b17ed40");
+  await userEvent.unhover(up);
+  await expect.poll(() => popup(host)).toBeNull();
+
+  up.focus();
+  await expect.poll(() => popup(host)?.textContent).toContain("9f73195");
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(() => popup(host)).toBeNull();
+
+  await userEvent.click(badge(host, "New on main"));
+  await userEvent.unhover(badge(host, "New on main"));
+  await expect.poll(() => popup(host)?.textContent).toContain("draw one point");
+});
+
+test("Escape on an open popup is not heard by the window, so the notice stays open", async () => {
+  const host = draw(FORK, 380);
+  let heard = 0;
+  const count = (event: KeyboardEvent) => {
+    if (event.key === "Escape") heard += 1;
+  };
+  window.addEventListener("keydown", count);
+  try {
+    const up = badge(host, "On upstream, not in main");
+    up.focus();
+    await expect.poll(() => popup(host)).not.toBeNull();
+    await userEvent.keyboard("{Escape}");
+    expect(heard).toBe(0);
+    await userEvent.keyboard("{Escape}");
+    expect(heard).toBe(1);
+  } finally {
+    window.removeEventListener("keydown", count);
+  }
+});
+
+test.each([380, 520])("keeps every popup inside a %s px part's own padding", async (width) => {
+  const host = draw(FORK, width);
+  const box = rect(host);
+  for (const title of ["On upstream, not in main", "New on main"]) {
+    await userEvent.hover(badge(host, title));
+    await expect.poll(() => popup(host)).not.toBeNull();
+    const open = rect(popup(host) as HTMLElement);
+    expect(open.left, `${title} left`).toBeGreaterThanOrEqual(box.left + 4 - 0.5);
+    expect(open.right, `${title} right`).toBeLessThanOrEqual(box.right - 4 + 0.5);
+    await userEvent.unhover(badge(host, title));
+    await expect.poll(() => popup(host)).toBeNull();
+  }
+});
+
+test.each([380, 520])("sits on the panel grid at %s px", (width) => {
+  const host = draw(FORK, width);
+  const { left, right } = inner(host);
+  const line = host.querySelector("[data-update-line]") as HTMLElement;
+  const stem = host.querySelector("svg line") as SVGLineElement;
+  // The stem starts flush with the Checked text: its round cap reaches the text's own edge.
+  expect(Math.abs(rect(stem).left - rect(line).left)).toBeLessThanOrEqual(1);
+  // The right dots, the Upstream caption and the Local main column end on one edge.
+  const dots = [...host.querySelectorAll("svg circle")].map((circle) => rect(circle).right);
+  // A dot's ring (half its stroke) reaches the edge the geometry box stops short of.
+  expect(Math.abs(Math.max(...dots) - right)).toBeLessThanOrEqual(1);
+  const caption = host.querySelector("[data-fork-point=upstream] span") as HTMLElement;
+  expect(rect(caption).right).toBeCloseTo(right, 0);
+  const main = host.querySelector("[data-fork-point=main]") as HTMLElement;
+  expect(rect(main).right).toBeCloseTo(right, 0);
+  const build = main.querySelector("[data-update-action=build]") as HTMLElement;
+  expect(rect(build).right).toBeCloseTo(right, 0);
+  expect(rect(build).left).toBeGreaterThan(left);
+  // Both stretches' counts sit on one vertical axis.
+  const centres = [...host.querySelectorAll("[data-fork-span] button")].map(
+    (b) => rect(b).left + rect(b).width / 2,
+  );
+  expect(centres[0]).toBeCloseTo(centres[1] as number, 0);
+});
+
+test("runs the fork's track to the right edge when running is local main", () => {
+  const same = { ...FORK, running: FORK.main, behind: 0, unbuilt: 0, newOnMain: [] };
+  const host = draw(same, 380);
+  const { right } = inner(host);
+  const track = [...host.querySelectorAll("svg path, svg line")].filter(
+    (element) => element.getAttribute("stroke") === "var(--line-2)",
+  );
+  expect(Math.max(...track.map((element) => rect(element).right))).toBeCloseTo(right - 5, 0);
+  const point = host.querySelector("[data-fork-point='running main']") as HTMLElement;
+  expect(rect(point).right).toBeCloseTo(right, 0);
+});

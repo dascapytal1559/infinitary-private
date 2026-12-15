@@ -7237,6 +7237,7 @@
 "updateDownloadRefused" = "Загрузка не началась (сервер ответил кодом %1$@). Попробуйте позже.";
 "updateDownloadStopped" = "Загрузка остановилась, не завершившись. Попробуйте снова.";
 "updateDownloadUnreachable" = "Infinitary не удалось получить доступ к загрузке. Проверьте подключение и попробуйте снова.";
+"updateForkBuild" = "Собрать";
 "updateForkBuildCopying" = "Идёт сборка %2$@ из %1$@: копирование кода.";
 "updateForkBuildFailed" = "%1$@ не собрался. Нажмите «Собрать main», чтобы попробовать ещё раз. Журнал сборки: %2$@.";
 "updateForkBuildInstalling" = "Идёт сборка %2$@ из %1$@: установка пакетов.";
@@ -7248,8 +7249,10 @@
 "updateForkChecked" = "Проверено в %1$@";
 "updateForkHeadlineBuilt" = "%1$@ собран";
 "updateForkHeadlineFailed" = "%1$@ не собрался";
+"updateForkListBuilt" = "Собрано, не запущено";
 "updateForkListNew" = "Новое в main";
 "updateForkListNewest" = "Сначала новые, без слияний.";
+"updateForkListUnbuilt" = "Ещё не собрано";
 "updateForkListUpstream" = "В апстриме, но не в main";
 "updateForkNotInMain" = "%1$@ нет в main";
 "updateForkNotInstalled" = "%1$@ не установлен, поэтому ничего не изменилось.";
@@ -7257,6 +7260,7 @@
 "updateForkRestartLater" = "Перезапустить позже";
 "updateForkRestartTo" = "Перезапустить на %1$@";
 "updateForkRolledBack" = "%1$@ не запустился, поэтому вернулась предыдущая версия.";
+"updateForkSynced" = "синхронизировано";
 "updateForkTrackBuilt" = "Собрано";
 "updateForkTrackMain" = "Локальный main";
 "updateForkTrackRunning" = "Запущено";

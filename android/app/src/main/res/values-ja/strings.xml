@@ -7999,6 +7999,7 @@
     <string name="updateDownloadRefused">ダウンロードを開始できませんでした（サーバーの応答: %1$s）。しばらくしてからもう一度お試しください。</string>
     <string name="updateDownloadStopped">ダウンロードが途中で止まりました。もう一度お試しください。</string>
     <string name="updateDownloadUnreachable">Infinitary がダウンロード先に接続できませんでした。接続を確認して、もう一度お試しください。</string>
+    <string name="updateForkBuild">ビルド</string>
     <string name="updateForkBuildCopying">%1$s の %2$s をビルドしています（コードをコピー中）。</string>
     <string name="updateForkBuildFailed">%1$s をビルドできませんでした。「main をビルド」を押すともう一度試します。ビルドログは %2$s にあります。</string>
     <string name="updateForkBuildInstalling">%1$s の %2$s をビルドしています（パッケージをインストール中）。</string>
@@ -8016,8 +8017,10 @@
     <plurals name="updateForkHeadlineMoved">
         <item quantity="other">main に新しいコミットが %1$s 件あります</item>
     </plurals>
+    <string name="updateForkListBuilt">ビルド済み・未実行</string>
     <string name="updateForkListNew">main の新しいコミット</string>
     <string name="updateForkListNewest">新しい順、マージを除く。</string>
+    <string name="updateForkListUnbuilt">未ビルド</string>
     <string name="updateForkListUpstream">アップストリームにあり main にないもの</string>
     <string name="updateForkNotInMain">main にない %1$s 件</string>
     <string name="updateForkNotInstalled">%1$s はインストールされなかったため、何も変わっていません。</string>
@@ -8025,6 +8028,7 @@
     <string name="updateForkRestartLater">あとで再起動</string>
     <string name="updateForkRestartTo">%1$s で再起動</string>
     <string name="updateForkRolledBack">%1$s が起動しなかったため、前のバージョンに戻しました。</string>
+    <string name="updateForkSynced">同期済み</string>
     <string name="updateForkTrackBuilt">ビルド済み</string>
     <string name="updateForkTrackMain">ローカルの main</string>
     <string name="updateForkTrackRunning">実行中</string>

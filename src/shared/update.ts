@@ -63,15 +63,26 @@ export type UpdateInstallOptions = z.infer<typeof updateInstallOptionsSchema>;
 export const forkCommitSchema = z.object({ commit: z.string(), subject: z.string() });
 
 /**
+ * One commit of the fork's timeline: its short id, when it was made and, when
+ * that exact commit carries a stable release tag (`vX.Y.Z`), the tag, which
+ * the timeline shows in place of the id.
+ */
+export const forkPointSchema = z.object({
+  commit: z.string(),
+  at: z.number().optional(),
+  tag: z.string().optional(),
+});
+
+/**
  * Where a build of the fork stands against its local `main` and the upstream
  * project (FORK.md, "Updating itself"). Commits are short ids and times are
  * milliseconds since the epoch; a list holds the newest few, without merges.
  */
 export const forkUpdateSchema = z.object({
-  running: z.object({ commit: z.string(), at: z.number().optional() }),
-  main: z.object({ commit: z.string(), at: z.number().optional() }),
+  running: forkPointSchema,
+  main: forkPointSchema,
   /** The newest build of `main` kept and not installed. */
-  built: z.object({ commit: z.string(), at: z.number().optional() }).nullable(),
+  built: forkPointSchema.nullable(),
   /** Commits `main` has that the running build lacks. */
   behind: z.number().int().min(0),
   /** Commits `main` has beyond the kept build, 0 when `main` is built. */
@@ -80,14 +91,23 @@ export const forkUpdateSchema = z.object({
   /** The build of `main` failed and waits to be pressed again. */
   failed: z.boolean(),
   newOnMain: z.array(forkCommitSchema),
+  /** The kept build's own commits past the running build; absent from an older core. */
+  builtCommits: z.array(forkCommitSchema).optional(),
+  /** The commits `main` has past the kept build, or past the running build with none kept; absent from an older core. */
+  unbuiltCommits: z.array(forkCommitSchema).optional(),
   /** Upstream's main as last fetched; null until a fetch has answered. */
-  upstream: z
-    .object({
-      commit: z.string(),
-      at: z.number().optional(),
+  upstream: forkPointSchema
+    .extend({
       /** Commits upstream has that `main` lacks. */
       notInMain: z.number().int().min(0),
       commits: z.array(forkCommitSchema),
+      /** Where `main` and upstream's main share history now (their merge base); absent from an older core. */
+      base: forkPointSchema.optional(),
+      /**
+       * Present when `main` holds a merge of upstream that the running build
+       * lacks: `from` is where `main` had left upstream before that merge.
+       */
+      synced: z.object({ from: forkPointSchema }).optional(),
     })
     .nullable(),
 });

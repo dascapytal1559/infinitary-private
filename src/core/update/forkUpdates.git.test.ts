@@ -488,6 +488,67 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
     expect((await checker.getStatus()).fork?.upstream?.commit).toBe(short(tip));
   });
 
+  // INF-154: the branching timeline names a commit by its exact stable release tag, draws where
+  // main and upstream share history, and draws a merge of upstream that the running build lacks.
+  it("reads release tags, the shared base, the built and unbuilt commits and a sync into main", async () => {
+    const f = await fork();
+    await git(f.repo, ["tag", "v0.8.18", f.installed]);
+    // An alpha is no release a person knows a commit by.
+    await git(f.repo, ["tag", "v0.8.19-alpha.1", f.installed]);
+    const up = join(scratchDir("fork-upstream-"), "up");
+    await git(f.repo, ["clone", "-q", f.repo, up]);
+    await git(up, ["config", "user.name", "Test"]);
+    await git(up, ["config", "user.email", "test@example.com"]);
+    await commit(up, "ok", "upstream one");
+    const tip = await commit(up, "ok", "upstream two");
+    await git(up, ["tag", "v0.8.19", tip]);
+    await git(f.repo, ["remote", "add", "upstream", up]);
+    const checker = f.start();
+    const built = await commit(f.repo, "ok", "next");
+    await pressAndWait(checker);
+    const newest = await commit(f.repo, "ok", "newest");
+
+    await checker.checkNow();
+
+    const before = (await checker.getStatus()).fork;
+    expect(before).toMatchObject({
+      running: { commit: short(f.installed), tag: "v0.8.18" },
+      built: { commit: short(built) },
+      main: { commit: short(newest) },
+      builtCommits: [{ subject: "next" }],
+      unbuiltCommits: [{ commit: short(newest), subject: "newest" }],
+      upstream: {
+        commit: short(tip),
+        tag: "v0.8.19",
+        notInMain: 2,
+        base: { commit: short(f.installed), tag: "v0.8.18" },
+      },
+    });
+    expect(before?.built?.tag).toBeUndefined();
+    expect(before?.upstream?.synced).toBeUndefined();
+
+    await git(f.repo, [
+      "merge",
+      "-q",
+      "--no-ff",
+      "-X",
+      "ours",
+      "-m",
+      "sync upstream",
+      "upstream/main",
+    ]);
+    const merged = (await git(f.repo, ["rev-parse", "HEAD"])).trim();
+    await checker.checkNow();
+
+    const after = (await checker.getStatus()).fork;
+    expect(after?.main.commit).toBe(short(merged));
+    expect(after?.upstream).toMatchObject({
+      notInMain: 0,
+      base: { commit: short(tip), tag: "v0.8.19" },
+      synced: { from: { commit: short(f.installed), tag: "v0.8.18" } },
+    });
+  });
+
   it("is read only by the copy installed where it was built to go", async () => {
     const root = scratchDir("fork-build-");
     const resources = join(root, "Infinitary.app", "Contents", "Resources");

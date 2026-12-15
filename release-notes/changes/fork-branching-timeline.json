@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-branching-timeline",
+      "reason": "Redraws the update notice and the Version row of a go-live build of this fork as a branching graph; upstream's own update screens are untouched."
+    }
+  ]
+}
