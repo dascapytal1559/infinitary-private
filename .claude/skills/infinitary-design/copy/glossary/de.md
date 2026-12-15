@@ -101,11 +101,12 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | font (Settings → Appearance) | Schrift | |
 | forget (a computer, on the phone) | vergessen | Pairs with "Verlassen" for Leave. |
 | Fork (badge on a setting only this fork has) | Fork | One word, after the setting's name. |
+| frame (a frame inside a web page) | Frame | Masculine, plural "Frames", as German web docs say it; in the administrator guide's section on the crew's browser. |
 | Full access | Voller Zugriff | a Crew actions mode |
 | gate (what work passes before it merges) | Kontrolle | Kept apart from "Überprüfungen" and "Review". |
 | Group Policy (Windows) | Gruppenrichtlinie | Windows' own German word. |
 | harness (the program the crew runs in, which enforces its rules) | Laufumgebung | Feminine; "Infinitary ist seine eigene Laufumgebung". |
-| header (a request header) | Header | Masculine, plural "Header"; only in the custom API form and the usage reporting form. |
+| header (a request header) | Header | Masculine, plural "Header"; in the custom API form, the usage reporting form, Settings → General's organization rows for the crew's browser and the administrator guide. |
 | heartbeat (the metric a computer sends its collector) | Heartbeat | Masculine; the established IT word. |
 | held (a batch that stopped) | angehalten | "Bündel angehalten", "Seit {since} angehalten"; "pausiert" stays for what a person pauses. |
 | hold (on a task) | zurückhalten | "sobald sie nicht mehr zurückgehalten wird" instead of a noun |
@@ -215,6 +216,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | task | Aufgabe | Feminine. |
 | task board | Aufgabenboard | "Board" alone for the board itself. |
 | task key (a project's task numbering, "INF") | Aufgabenkürzel, Kürzel | Kept apart from "Schlüssel", which is a key that unlocks something. |
+| tenant (a Microsoft Entra tenant) | Mandant | Microsoft's own German word ("Mandanteneinschränkungen"); in the administrator guide's section on the crew's browser. |
 | Text size; Text Size, Control Center (iOS's own names) | Textgröße; Textgröße, Kontrollzentrum | iOS's own German names for the control. |
 | the checks | die Überprüfungen | GitHub's German docs say "Überprüfungen" and "Statusüberprüfungen". |
 | the checks are running | die Überprüfungen laufen | |
@@ -237,7 +239,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Waiting on you (board lane) | Wartet auf dich | |
 | web search (Settings > Intelligence list) | Websuche | Exa Free keeps its own name. |
 | where the project lives | wo das Projekt liegt | "dort, wo das Projekt liegt". |
-| work title (over a crewmate) | Aufgabentitel | The short title over a crewmate on the home page, two or three words; never "Arbeitstitel", which means a provisional title. |
+| workflow run (GitHub Actions) | Workflow-Lauf | Masculine; "Ein Workflow-Lauf schlägt fehl"; the workflow itself stays "Workflow". |
 | working copy | Arbeitskopie | Replaces worktree. |
 | workspace (the personal one) | Arbeitsbereich | Kept apart from "Arbeitskopie". |
 | Wrapped (the Usage view) | Wrapped | The feature's name, never translated. |

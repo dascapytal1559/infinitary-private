@@ -26,8 +26,18 @@ export type TaskStatus = "open" | "active" | "done" | "dropped";
 /**
  * A parent's parts: how many, how many closed, and the closed ones' ids in
  * the order they closed, oldest first, for the Tasks panel's parts bar.
+ * `tree` counts every task under it at any depth the same way, on a parent
+ * one of whose parts has parts of its own (`TreeCounts`).
  */
-export type PartCounts = { total: number; closed: number; closedIds?: string[] };
+export type PartCounts = {
+  total: number;
+  closed: number;
+  closedIds?: string[];
+  tree?: TreeCounts;
+};
+
+/** Every task under a parent at any depth: how many, how many closed, and the closed ones' ids. */
+export type TreeCounts = { total: number; closed: number; closedIds: string[] };
 export type TaskActivity = "starting" | "running" | "idle" | "interrupted";
 export type TaskClosedReason =
   | "landed"
@@ -572,7 +582,13 @@ export type TaskDelivery = {
    * (`check_change` rebuild, docs/forge.md "A rebuild on a new branch").
    * The move deletes neither branch; this names where the old work stays.
    */
-  formerBranches?: { branch: string; head?: string; at: number }[];
+  formerBranches?: {
+    branch: string;
+    head?: string;
+    at: number;
+    /** The last commit brought to this repository can differ from what was pushed. */
+    homeCopy?: { repoId: string | null; sha: string };
+  }[];
   /** The PR head the last CI read saw, or the assigned commit on an independent review task. */
   headSha?: string;
   /**
@@ -1016,6 +1032,12 @@ export type TaskRecord = {
    * while it is not pinned, and on rows written before the column.
    */
   pinnedAt?: number | null;
+  /**
+   * The task's name in at most three words, as its title's author wrote it
+   * (`SHORT_TITLE_MAX`). Null when none was written, and on rows written
+   * before the column; a reader then uses `taskShortTitle`.
+   */
+  shortTitle?: string | null;
 };
 
 /**

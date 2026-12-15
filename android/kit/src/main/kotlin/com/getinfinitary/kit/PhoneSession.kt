@@ -155,6 +155,13 @@ class PhoneSession(
     private var primed = false
     private val _firstmateBusy = MutableStateFlow(false)
     val firstmateBusy: StateFlow<Boolean> = _firstmateBusy.asStateFlow()
+    private val _firstmateObserved = MutableStateFlow(false)
+    /**
+     * Whether this connection has heard the first mate's activity: the computer's busy read, a numbered
+     * `firstmate_state` or a replay's busy. Until it has, the scene says Activity unknown rather than guess idle, as the
+     * iPhone's `firstmateObserved` does; an older computer that sends neither keeps it unknown.
+     */
+    val firstmateObserved: StateFlow<Boolean> = _firstmateObserved.asStateFlow()
     private val _computers = MutableStateFlow<List<PhoneComputerPresence>>(emptyList())
     /** The joined home's computers and whether each is in reach, read where the home offers scene observations. */
     val computers: StateFlow<List<PhoneComputerPresence>> = _computers.asStateFlow()
@@ -180,6 +187,18 @@ class PhoneSession(
     /** The computer's last turn, with each message this phone is taking back marked taken back at the tap. */
     val lastTurn: StateFlow<JsonElement?> = _lastTurn.asStateFlow()
     private var syncedTurn: JsonElement? = null
+    private val _pastCards = MutableStateFlow<List<PhoneCard>>(emptyList())
+    /** Closed cards the computer opened again, newest first, each as its last read gave it (the iPhone's `pastCards`). */
+    val pastCards: StateFlow<List<PhoneCard>> = _pastCards.asStateFlow()
+    private val strip = PhoneSessionStrip(scope, { contact }, { generation }, { channel, args -> read(channel, args) })
+    /**
+     * INF-6366, the iPhone's `stripRounds`: the message area's rounds, newest first, from the conversation's newest page
+     * with each message's reply taken from the last turn (`PhoneConversation.strip`); the last turn's two messages alone
+     * before the first read and while the computer cannot answer it.
+     */
+    val stripRounds: StateFlow<List<PhoneConversationRound>> = strip.stripRounds
+    /** The iPhone's `conversationRevision`: moves only when the strip reads a newest page unlike the one it held, so an open Conversation reads again. */
+    val conversationRevision: StateFlow<Int> = strip.conversationRevision
     private val _shownCard = MutableStateFlow<PhoneShown?>(null)
     /** A card another screen showed, which Home turns to; each show is its own value, so the same card shows again. */
     val shownCard: StateFlow<PhoneShown?> = _shownCard.asStateFlow()
@@ -220,6 +239,15 @@ class PhoneSession(
     private var homeHearsWhileReading = false
     private var homeHoldsTranscripts = false
     private var sceneObservations = false
+    private val _crewGrouping = MutableStateFlow("computer")
+    /**
+     * How the computer's crew animation groups the crew (`crew-grouping`, docs/android.md, "The crew scene"): `project`
+     * seats each project's crew together, as the computer's own Appearance chose.
+     */
+    val crewGrouping: StateFlow<String> = _crewGrouping.asStateFlow()
+    private val _homeGroupsCrew = MutableStateFlow(false)
+    /** The computer reads and sets the grouping, so the phone's Appearance offers its switch. */
+    val homeGroupsCrew: StateFlow<Boolean> = _homeGroupsCrew.asStateFlow()
     /** The computer takes the scene's settled level: it lists the Android device kinds and the event's change. */
     private var homeTakesSceneLevel = false
     private val usageWaiting = PhoneDiagnosticsQueue()
@@ -248,6 +276,12 @@ class PhoneSession(
      * and Edit while changes are on (docs/android.md, "The message box and the Conversation").
      */
     val homeTakesBack: StateFlow<Boolean> = _homeTakesBack.asStateFlow()
+    private val _homeTakesChoiceAttachments = MutableStateFlow(false)
+    /**
+     * The computer takes a card button's press carrying the field's photos and queued notes (`choice-attachments`); one
+     * without it refuses such a press, so the buttons wait while either waits (`PhoneChoiceCarry`).
+     */
+    val homeTakesChoiceAttachments: StateFlow<Boolean> = _homeTakesChoiceAttachments.asStateFlow()
     private val _homeWorksOwnThemes = MutableStateFlow(false)
     /** The computer works out the person's own themes for the phone (`own-themes-worked`). */
     val homeWorksOwnThemes: StateFlow<Boolean> = _homeWorksOwnThemes.asStateFlow()
@@ -263,8 +297,7 @@ class PhoneSession(
 
     /**
      * A sign-in waits on the browser, which opens over the app and so sends it away: the connection stays while it
-     * waits, so the browser's return reaches the computer, and the away wait starts once it ends (docs/android.md,
-     * "Google in Settings").
+     * waits, so the browser's return reaches the computer, and the away wait starts once it ends (docs/android.md, "Google in Settings").
      */
     var holdsWhileAway = false
         set(value) {
@@ -273,32 +306,26 @@ class PhoneSession(
         }
     private var awayHeld = false
 
+    private val update = PhoneSessionHomeUpdate(scope, { contact }, { _access.value }, { _mac.value.name }, { ask(it) })
     /**
      * The computer answers its own update's requests (`home-update`), said in its welcome or implied by the major that
      * folded it in; `homeUpdate` is its last answer (docs/android.md, "Updating the computer").
      */
-    var homeUpdates = false; private set
-    private val _homeUpdate = MutableStateFlow<PhoneHomeUpdate?>(null)
-    val homeUpdate: StateFlow<PhoneHomeUpdate?> = _homeUpdate.asStateFlow()
-    private val _homeRestarting = MutableStateFlow(false)
+    val homeUpdates: Boolean get() = update.homeUpdates
+    val homeUpdate: StateFlow<PhoneHomeUpdate?> = update.homeUpdate
     /**
      * The connection ended just as the computer was about to restart for its update: the line says Restarting, never
-     * Out of reach, and after `PhoneHomeUpdate.RESTART_PATIENCE_MS` says it has not come back. It never claims the update
-     * worked.
+     * Out of reach, and after `PhoneHomeUpdate.RESTART_PATIENCE_MS` says it has not come back. It never claims the update worked.
      */
-    val homeRestarting: StateFlow<Boolean> = _homeRestarting.asStateFlow()
-    private val _homeNotBack = MutableStateFlow(false)
-    val homeNotBack: StateFlow<Boolean> = _homeNotBack.asStateFlow()
-    private var homeRestartTimer: Job? = null
-    private val _homeUpdateLine = MutableStateFlow<String?>(null)
+    val homeRestarting: StateFlow<Boolean> = update.homeRestarting
+    val homeNotBack: StateFlow<Boolean> = update.homeNotBack
     /** The line under the message box about the computer's update, naming it; null when there is nothing to say. */
-    val homeUpdateLine: StateFlow<String?> = _homeUpdateLine.asStateFlow()
-    private val _homeUpdatePolls = MutableStateFlow(false)
+    val homeUpdateLine: StateFlow<String?> = update.homeUpdateLine
     /**
      * The phone reads the update again every few seconds only while it moves on by itself, or while the versions
      * differ, when bringing the computer up to date is the way back to changes.
      */
-    val homeUpdatePolls: StateFlow<Boolean> = _homeUpdatePolls.asStateFlow()
+    val homeUpdatePolls: StateFlow<Boolean> = update.homeUpdatePolls
 
     private fun refreshChangesOff() {
         _changesOff.value = changeRefusal
@@ -324,6 +351,11 @@ class PhoneSession(
     private val restorers = mutableMapOf<Int, () -> Unit>()
     private var syncedCards: List<PhoneCard> = emptyList()
     private var syncedThreads: Map<String, JsonElement> = emptyMap()
+    /**
+     * Sightings the computer did not take, sent again the next time it comes back in reach (INF-7399), as the iPhone's
+     * `owedSightings`: without them a card the person read stayed new on the phone.
+     */
+    private val owedSightings = mutableSetOf<PhoneIntent.Kind.Seen>()
     private var welcomes = 0
     private var welcomeSeq = 0
     private var epoch: String? = null
@@ -394,6 +426,17 @@ class PhoneSession(
 
     /** A welcome reloaded what the phone held: every panel read runs again once the phone is back in reach. */
     var onPanelResync: (() -> Unit)? = null
+
+    /** The card bodies that read live ([hearReads]), each with the push and reload it hears. */
+    private val readPages = mutableMapOf<Any, Pair<(PhonePanelPush) -> Unit, () -> Unit>>()
+
+    /**
+     * A card's body that reads live hears each push a panel's page hears, as it arrives, a replayed one included, and each
+     * reload once the phone is back in reach, until [stopHearingReads] with the returned handle.
+     */
+    fun hearReads(push: (PhonePanelPush) -> Unit, resync: () -> Unit): Any = Any().also { readPages[it] = push to resync }
+
+    fun stopHearingReads(handle: Any) { readPages.remove(handle) }
 
     /**
      * A welcome reloaded what the phone held, and the pages hear it once the phone is back in reach: a page's store
@@ -470,7 +513,7 @@ class PhoneSession(
         finishLeave(PhoneError.Unavailable)
         failCalls()
         _notice.value = null
-        _access.value = "read"; _firstmateBusy.value = false; refreshChangesOff()
+        _access.value = "read"; _firstmateBusy.value = false; _firstmateObserved.value = false; refreshChangesOff()
         socket?.cancel(1001); socket = null; serving = null
         // A deliberate close has nothing to be patient about: a reopen reads Reaching until its dial is in reach.
         heard = null
@@ -486,7 +529,7 @@ class PhoneSession(
             failCalls()
             pending.clear(); waitingSince.clear(); dirty.clear(); ready.clear()
             _catchingUp.value = null
-            _access.value = "read"; _firstmateBusy.value = false; refreshChangesOff()
+            _access.value = "read"; _firstmateBusy.value = false; _firstmateObserved.value = false; refreshChangesOff()
             // Out of reach stays while later rounds try again on their own; a reopen says it is reaching.
             if (attempt == 0 || woken) setContact(PhoneReach.Reaching)
             woken = false
@@ -655,7 +698,7 @@ class PhoneSession(
         }
         if (current == generation) showHeld()
         owed += pending.values
-        failCalls(); _firstmateBusy.value = false
+        failCalls(); _firstmateBusy.value = false; _firstmateObserved.value = false
         socket.cancel(1001)
         if (current != generation) return reached
         this.socket = null; serving = null; checking = null
@@ -696,65 +739,17 @@ class PhoneSession(
         if (value == PhoneReach.InReach || value == PhoneReach.Removed) _homeLost.value = false
         refreshChangesOff()
         settleReach()
-        if (value != was) noteHomeContact(was)
-    }
-
-    /**
-     * A connection that ends while the computer is about to restart is the restart; one that comes back ends it, and
-     * the update is read again, so what the phone says next is what the computer answers.
-     */
-    private fun noteHomeContact(was: PhoneReach) {
-        if (contact == PhoneReach.InReach) {
-            homeRestartTimer?.cancel(); homeRestartTimer = null
-            // What the computer said before it restarted no longer holds: nothing shows until it answers again.
-            if (_homeRestarting.value) _homeUpdate.value = null
-            _homeRestarting.value = false; _homeNotBack.value = false
-            if (homeUpdates) scope.launch { runCatching { readHomeUpdate() } }
-            refreshHomeUpdateLine()
-            return
-        }
-        refreshHomeUpdateLine()
-        if (was != PhoneReach.InReach || _homeRestarting.value || _homeUpdate.value?.aboutToRestart != true) return
-        _homeRestarting.value = true
-        refreshHomeUpdateLine()
-        homeRestartTimer = scope.launch {
-            delay(PhoneHomeUpdate.RESTART_PATIENCE_MS)
-            if (_homeRestarting.value) { _homeNotBack.value = true; refreshHomeUpdateLine() }
-        }
-    }
-
-    private fun refreshHomeUpdateLine() {
-        val name = _mac.value.name
-        _homeUpdateLine.value = when {
-            _homeNotBack.value -> PhoneMessages.`viewHomeUpdateNotBack`(`name` = name)
-            _homeRestarting.value -> PhoneMessages.`viewHomeUpdateRestarting`(`name` = name)
-            !homeUpdates || contact != PhoneReach.InReach -> null
-            else -> _homeUpdate.value?.line(name)
-        }
-        _homeUpdatePolls.value = homeUpdates && contact == PhoneReach.InReach &&
-            (_homeUpdate.value?.underWay == true || _access.value != "full")
+        if (value != was) update.noteHomeContact(was)
     }
 
     /** Reads the computer's own update; a computer that does not answer it leaves nothing to read. */
-    suspend fun readHomeUpdate() {
-        if (!homeUpdates) return
-        _homeUpdate.value = PhoneHomeUpdate.read(ask(PhoneRequest.`homeUpdate`))
-        refreshHomeUpdateLine()
-    }
+    suspend fun readHomeUpdate() = update.readHomeUpdate()
 
     /** Update: the computer saves its crew's work and installs the offered version, as its own Version row does. */
-    suspend fun installHomeUpdate() {
-        if (!homeUpdates) throw PhoneError.Unavailable
-        _homeUpdate.value = PhoneHomeUpdate.read(ask(PhoneRequest.`homeUpdateInstall`))
-        refreshHomeUpdateLine()
-    }
+    suspend fun installHomeUpdate() = update.installHomeUpdate()
 
     /** Update later: the computer keeps its version, as its own update notice's button does. */
-    suspend fun laterHomeUpdate() {
-        if (!homeUpdates) throw PhoneError.Unavailable
-        _homeUpdate.value = PhoneHomeUpdate.read(ask(PhoneRequest.`homeUpdateLater`))
-        refreshHomeUpdateLine()
-    }
+    suspend fun laterHomeUpdate() = update.laterHomeUpdate()
 
     /** The words follow `contact`, except that In reach stays until the computer was last heard `PATIENCE_MS` ago. */
     private fun settleReach() {
@@ -848,9 +843,12 @@ class PhoneSession(
         homeKeepsDrafts = PhoneContract.cardDrafts in changes
         homeHearsShown = PhoneContract.catchUpShown in changes
         homeTakesSceneLevel = PhoneContract.androidSystem in changes && PhoneContract.phoneSceneLevel in changes
+        _homeGroupsCrew.value = PhoneContract.crewGrouping in changes
+        if (!_homeGroupsCrew.value) _crewGrouping.value = "computer"
         _homeTakesTailscale.value = PhoneContract.phoneTailscale in changes
         _homeTakesPictureSets.value = PhoneContract.pictureSets in changes
         _homeTakesBack.value = PhoneContract.takeBackMessage in changes
+        _homeTakesChoiceAttachments.value = PhoneContract.choiceAttachments in changes
         _homeWorksOwnThemes.value = PhoneContract.ownThemesWorked in changes
         _servesPanels.value = folded || PhonePanelRequest.change in changes
         servesAppPanels = _servesPanels.value && PhonePanelRequest.appPanelsChange in changes
@@ -858,8 +856,7 @@ class PhoneSession(
         if (grants != panelChangesOn) { panelChangesOn = grants; onPanelGrant?.invoke() }
         if (catchUp == "reload") resyncOnReach = true
         homeTakesSignInReturn = folded || PhoneGoogleWords.signInReturn in changes
-        homeUpdates = PhoneHomeUpdate.supported(frame["protocolVersion"].text, changes)
-        if (!homeUpdates) _homeUpdate.value = null
+        update.welcomed(frame["protocolVersion"].text, changes)
         _homeTakesPushes.value = PhoneContract.phonePushFcm in changes
         homeTakesWithdrawals = PhoneContract.phonePushWithdraw in changes
         setContact(PhoneReach.Reaching)
@@ -956,11 +953,18 @@ class PhoneSession(
                     if (!replayed && !holding) supersede(PhoneRequest.`computers`.raw)
                 }
             }
-            if (onPanelPush != null && _servesPanels.value && channel != null && channel in PhonePanelRequest.pushes && payload != null) {
+            // The look, pushed whole whenever a screen changes it; a computer that lists the change always names its grouping's absence.
+            if (_homeGroupsCrew.value && channel == "inf:shell:preferences") (payload["appearance"] as? JsonObject)?.let { look ->
+                _crewGrouping.value = look["crewGrouping"].text ?: "computer"
+            }
+            if ((onPanelPush != null || readPages.isNotEmpty()) && _servesPanels.value && channel != null &&
+                channel in PhonePanelRequest.pushes && payload != null
+            ) {
                 val push = PhonePanelPush(channel, payload)
-                // Each page's reads then run once for the whole replay rather than once a push.
+                // Each panel's reads then run once for the whole replay rather than once a push.
                 val catchUp = held
                 if (catchUp != null) catchUp.panelPushes += push else onPanelPush?.invoke(listOf(push))
+                for ((page, _) in readPages.values.toList()) page(push)
             }
         } finally {
             if (seq >= welcomeSeq) { showHeld(); settleCatchUp() }
@@ -970,7 +974,7 @@ class PhoneSession(
     private suspend fun event(event: JsonElement, replayed: Boolean, holding: Boolean, socket: PhoneSocket) {
         val type = event["type"].text ?: return
         if (type == "firstmate_state") event["busy"].bool?.let { busy ->
-            if (holding) held?.busy = busy else _firstmateBusy.value = busy
+            if (holding) held?.busy = busy else { _firstmateBusy.value = busy; _firstmateObserved.value = true }
             if (sceneObservations) supersede(PhoneRequest.`conversationState`.raw)
         }
         if (contact == PhoneReach.InReach && !replayed) {
@@ -979,6 +983,14 @@ class PhoneSession(
         }
         if (type == "user_turn" || type == "firstmate_reply") refresh(PhoneRequest.`lastTurn`.raw, socket)
         if (type == "open_card_shown" && !replayed) event["cardId"].text?.let(::show)
+        // A closed card is read first, so Home finds it among the past cards when the show reaches it; the read runs off
+        // the frame loop, which must not wait on its own answer. Home still turns to it when the read fails, as on the iPhone.
+        if (type == "past_card_shown" && !replayed) event["cardId"].text?.let { id ->
+            scope.launch {
+                try { readPast(id) } catch (error: CancellationException) { throw error } catch (_: Exception) {}
+                show(id)
+            }
+        }
         // The computer owns the feed's wording; only the kinds that can change it are read again.
         if (FeedChange.entries.any { it.raw == type } && (type != "task_event" || event["feed"].flag)) {
             refresh(PhoneContract.feed, socket)
@@ -1010,7 +1022,7 @@ class PhoneSession(
             }
             PhoneContract.feed -> _feed.value = value
             PhoneRequest.`board`.raw -> { val board = decoded.board(); syncedBoard = board; saw(PhoneSnapshot.Board(board)) }
-            PhoneRequest.`conversationState`.raw -> value["busy"].bool?.let { _firstmateBusy.value = it }
+            PhoneRequest.`conversationState`.raw -> value["busy"].bool?.let { _firstmateBusy.value = it; _firstmateObserved.value = true }
             PhoneRequest.`computers`.raw -> PhoneComputerPresence.list(value)?.let { _computers.value = it }
             PhoneRequest.`lastTurn`.raw -> { syncedTurn = value.takeUnless { it is JsonNull }; saw(PhoneSnapshot.Turn(syncedTurn)) }
         }
@@ -1036,8 +1048,15 @@ class PhoneSession(
             onSecretsChanged?.invoke()
             wakeReachWaiters()
             readDrafts()
+            readCrewGrouping()
             handUsage()
-            if (resyncOnReach) { resyncOnReach = false; onPanelResync?.invoke() }
+            sendOwedSightings()
+            strip.reached()
+            if (resyncOnReach) {
+                resyncOnReach = false
+                onPanelResync?.invoke()
+                for ((_, resync) in readPages.values.toList()) resync()
+            }
             onReached?.invoke()
             serving?.let { address ->
                 val preferred = PhoneAddresses.preferred(_mac.value.addresses + address).take(25)
@@ -1070,13 +1089,14 @@ class PhoneSession(
         foldHeldBoard()
         val catchUp = held ?: return
         held = null
-        catchUp.busy?.let { _firstmateBusy.value = it }
+        catchUp.busy?.let { _firstmateBusy.value = it; _firstmateObserved.value = true }
         catchUp.computers?.let { _computers.value = it }
         if (catchUp.cardsChanged) {
             if (drafts.cards(syncedCards)) readDrafts()
             observeCards(syncedCards)
         }
         refold()
+        strip.readStrip()
         if (catchUp.panelPushes.isNotEmpty()) onPanelPush?.invoke(catchUp.panelPushes.toList())
     }
 
@@ -1158,8 +1178,7 @@ class PhoneSession(
 
     /**
      * One of the asks a panel's page makes, on a channel the generated list allows. A read waits for the computer to be in
-     * reach and asks again after a reconnect, so a panel out of reach keeps what it last drew; a change is sent once and
-     * never repeated.
+     * reach and asks again after a reconnect, so a panel out of reach keeps what it last drew; a change is sent once and never repeated.
      */
     suspend fun panelAsk(channel: PhonePanelRequest, args: List<JsonElement>): JsonElement {
         if (!_servesPanels.value) throw PhoneError.Unavailable
@@ -1379,19 +1398,52 @@ class PhoneSession(
 
     private fun unprime() { primed = false; notified = emptyMap(); awaited = emptySet() }
 
-    /** The person read this card's current update: N new and the row's marks skip it before the home's own mark returns. */
+    /**
+     * The person read this card's current update: its body drew while it was shown at rest. N new and the row's marks
+     * skip it at once, before the home's own mark returns.
+     */
     fun markSeen(card: PhoneCard) {
         if (_notice.value?.cardId == card.id) _notice.value = null
         val update = card.currentUpdateId ?: return
         val lifecycle = card.lifecycleId ?: return
         if (card.currentUpdateSeen || !canChange) return
-        val kind = PhoneIntent.Kind.Seen(card.id, lifecycle, update)
+        sendSighting(PhoneIntent.Kind.Seen(card.id, lifecycle, update))
+    }
+
+    /** Sends a sighting shown at once; one the computer did not take leaves the card new and is owed until it is back in reach. */
+    private fun sendSighting(kind: PhoneIntent.Kind.Seen) {
         if (ledger.intents.any { it.kind == kind }) return
         scope.launch {
-            runCatching {
-                change(kind, PhoneCardRequest.`seenUpdate`, listOf(JsonPrimitive(card.id), JsonPrimitive(lifecycle), JsonPrimitive(update)))
+            // Checked again where the intent is added, with no suspension between, so a sighting goes once at a time.
+            if (ledger.intents.any { it.kind == kind }) return@launch
+            try {
+                change(kind, PhoneCardRequest.`seenUpdate`, listOf(JsonPrimitive(kind.card), JsonPrimitive(kind.lifecycle), JsonPrimitive(kind.update)))
+                owedSightings -= kind
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Throwable) {
+                owedSightings += kind
             }
         }
+    }
+
+    /** A sighting owed for an update the card no longer shows, or one the computer has marked since, is let go. */
+    private fun sendOwedSightings() {
+        val owed = owedSightings.toList()
+        owedSightings.clear()
+        for (kind in owed) {
+            val card = syncedCards.firstOrNull { it.id == kind.card } ?: continue
+            if (card.lifecycleId != kind.lifecycle || card.currentUpdateId != kind.update || card.currentUpdateSeen) continue
+            sendSighting(kind)
+        }
+    }
+
+    /** Reads a closed card again, as `inf:cards:past` gives it, and keeps it first among the past cards; one gone reads nothing. */
+    suspend fun readPast(id: String) {
+        val value = read(PhoneCardRequest.`past`.raw, listOf(JsonPrimitive(id)))
+        if (value is JsonNull) return
+        val card = PhoneCard.read(value)
+        _pastCards.value = listOf(card) + _pastCards.value.filter { it.id != id }
     }
 
     /** Reads a card's thread; its pushes keep it current while the card is open. */
@@ -1480,10 +1532,26 @@ class PhoneSession(
 
     private fun clearContent() {
         wakeReachWaiters()
-        syncedCards = emptyList(); syncedThreads = emptyMap(); ledger.clear(); restorers.clear()
+        syncedCards = emptyList(); syncedThreads = emptyMap(); ledger.clear(); restorers.clear(); owedSightings.clear()
         syncedBoard = null
         _notice.value = null; unprime()
-        _cards.value = emptyList(); _threads.value = emptyMap(); _taskBoard.value = null; _computers.value = emptyList(); _intents.value = emptyList(); _feed.value = null; _lastTurn.value = null; syncedTurn = null
+        _cards.value = emptyList(); _threads.value = emptyMap(); _pastCards.value = emptyList(); _taskBoard.value = null; _computers.value = emptyList(); _intents.value = emptyList(); _feed.value = null; _lastTurn.value = null; syncedTurn = null
+        strip.clear()
+    }
+
+    /** Reads the computer's crew grouping at each reach; a look push carries each later change. */
+    private fun readCrewGrouping() {
+        if (!_homeGroupsCrew.value || contact != PhoneReach.InReach) return
+        scope.launch {
+            val value = runCatching { read(PhoneRequest.`crewGrouping`.raw) }.getOrNull() ?: return@launch
+            if (_homeGroupsCrew.value) value["grouping"].text?.let { _crewGrouping.value = it }
+        }
+    }
+
+    /** The phone's Appearance switch: the computer's own look changes, and every screen of it follows. */
+    suspend fun setCrewGrouping(grouping: String) {
+        val value = change(PhoneRequest.`crewGroupingSet`, listOf(PhoneJson.obj("grouping" to JsonPrimitive(grouping))))
+        _crewGrouping.value = value["grouping"].text ?: grouping
     }
 
     private fun readDrafts() {
@@ -1525,13 +1593,26 @@ class PhoneSession(
         before.filterNot(after::contains).forEach { restorers.remove(it) }
         _intents.value = ledger.intents
         contradicted.lastOrNull()?.let { _changeNotice.value = PhoneChangeNotice(PhoneError.Unconfirmed.message.orEmpty(), it.place) }
-        if (show) refold()
+        if (!show) return
+        refold()
+        // A card's press, a line under a card or a message each change the rounds; cards and threads push for the first two.
+        if (snapshot is PhoneSnapshot.Cards || snapshot is PhoneSnapshot.Thread || snapshot is PhoneSnapshot.Turn) strip.readStrip()
     }
+
+    /**
+     * The phone's project focus as the conversation's reads ask for it (docs/project-focus.md): null for All projects and
+     * until the board is read. A focus that moves off the one the strip was read for reads the strip again, and so does
+     * one that moves while a read is out: that read, for the focus left, will not show, and the page it would have
+     * replaced may predate a change it was asked for.
+     */
+    fun focusConversation(project: String?) = strip.focusConversation(project)
 
     private fun refold() {
         _intents.value = ledger.intents
         // The last turn shows as soon as it is read, as it did before it held marks, catch-up or not.
         _lastTurn.value = PhoneIntentFold.lastTurn(syncedTurn, ledger.intents)
+        // The strip reads the folded turn, so a message taken back shows struck there at the tap too.
+        strip.folded(_lastTurn.value)
         if (held != null) return
         _cards.value = PhoneIntentFold.cards(syncedCards, ledger.intents)
         _threads.value = PhoneIntentFold.threads(syncedThreads, ledger.intents)
@@ -1567,9 +1648,13 @@ class PhoneSession(
             PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown, PhoneContract.removalNotice,
             PhoneContract.planStepsInBody, PhoneContract.sentPictures, PhoneContract.sentFiles, PhoneContract.pastCardFiles,
             PhoneContract.secretsAsk, PhoneContract.secretsBring,
+            // A card line's notes come as notes for the thread to draw; a phone without this reads them folded into words.
+            PhoneContract.cardAnnotations,
             // A panel that reads the computer's settings is sent to a phone that says it reads them.
             PhoneContract.settingsCurrent,
             PhoneGoogleWords.signInReturn,
+            // The look's crew grouping, which a computer leaves out of the look for a phone that does not list it.
+            PhoneContract.crewGrouping,
         )
 
         /**

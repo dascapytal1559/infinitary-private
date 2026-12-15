@@ -23,6 +23,8 @@ export type AndroidPartRow = {
 };
 
 const TASK_LIST_JOURNEY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/TaskListJourney.kt";
+const KEYBOARD_PROBE = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/KeyboardJourney.kt";
+const CARD_BODY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/CardBodyJourney.kt";
 const TALK_JOURNEY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/TalkJourney.kt";
 
 export const ANDROID_PARTS = [
@@ -56,13 +58,24 @@ export const ANDROID_PARTS = [
   { name: "task-updates-finish-short", test: "com.getinfinitary.app.journeys.TaskListFamilyFinishesToFitJourney", iphone: "task-updates-finish-short", owns: [TASK_LIST_JOURNEY] },
   { name: "pick", test: "com.getinfinitary.app.journeys.PickJourney", iphone: "pick" },
   { name: "cards-form", test: "com.getinfinitary.app.journeys.CardsFormJourney", iphone: "cards-form" },
+  { name: "talk-tasks", test: "com.getinfinitary.app.journeys.TalkTasksJourney", iphone: "talk-tasks" },
+  { name: "cards-media", test: "com.getinfinitary.app.journeys.CardsMediaJourney", iphone: "cards-media" },
+  { name: "cards-top-bar", test: "com.getinfinitary.app.journeys.CardsTopBarJourney", iphone: "cards-top-bar" },
   { name: "cards-revised-scroll", test: "com.getinfinitary.app.journeys.CardsRevisedScrollJourney", iphone: "cards-revised-scroll" },
+  { name: "cards-merge", test: "com.getinfinitary.app.journeys.CardsMergeJourney", iphone: "cards-merge" },
+  { name: "cards-revise", test: "com.getinfinitary.app.journeys.CardsReviseJourney", iphone: "cards-revise" },
+  { name: "cards-drafts", test: "com.getinfinitary.app.journeys.CardsDraftsJourney", iphone: "cards-drafts" },
   { name: "cards-reader", test: "com.getinfinitary.app.journeys.CardsReaderJourney", iphone: "cards-reader" },
   { name: "cards-edges", test: "com.getinfinitary.app.journeys.CardsEdgesJourney", iphone: "cards-edges" },
+  { name: "cards-new", test: "com.getinfinitary.app.journeys.CardsNewJourney", iphone: "cards-new" },
+  { name: "cards-notes", test: "com.getinfinitary.app.journeys.CardsNotesJourney", iphone: "cards-notes" },
   // The iPhone's card parts on the diagram's cover and a run's card: each joins its own
   // home through `Journey` and reads a card body's page through `CardNodes`, beside them.
   { name: "cards-diagram", test: "com.getinfinitary.app.journeys.CardsDiagramJourney", iphone: "cards-diagram" },
   { name: "cards-run", test: "com.getinfinitary.app.journeys.CardsRunJourney", iphone: "cards-run" },
+  // A card's live reads: it reads the shown card's body through `CardBodyJourney`, which it shares only with the keyboard parts.
+  { name: "cards-reads", test: "com.getinfinitary.app.journeys.CardsReadsJourney", iphone: "cards-reads", owns: [CARD_BODY] },
+  { name: "cards-place", test: "com.getinfinitary.app.journeys.CardsPlaceJourney", iphone: "cards-place" },
   // The iPhone's file parts: they share `TalkJourney`, which stands the emulator's night mode, rotation and app language
   // in for the simulator controls, so a change to it reaches these parts alone.
   { name: "cards-files", test: "com.getinfinitary.app.journeys.CardsFilesJourney", iphone: "cards-files", owns: [TALK_JOURNEY] },
@@ -70,9 +83,19 @@ export const ANDROID_PARTS = [
   { name: "sent-rows", test: "com.getinfinitary.app.journeys.SentRowsJourney", iphone: "sent-rows", owns: [TALK_JOURNEY] },
   { name: "panels", test: "com.getinfinitary.app.journeys.PanelsTabJourney", iphone: "panels", owns: [TALK_JOURNEY] },
   { name: "panels-files", test: "com.getinfinitary.app.journeys.PanelFilesJourney", iphone: "panels-files", owns: [TALK_JOURNEY] },
+  // The talk area's question stepper at a card's foot shares `TalkJourney` with them.
+  { name: "card-questions", test: "com.getinfinitary.app.journeys.CardQuestionsJourney", iphone: "card-questions", owns: [TALK_JOURNEY] },
+  // A card body read whole through accessibility each time a new body follows a closed one: an Android-only device
+  // check, as Android System WebView's accessibility tree is the boundary it proves.
+  { name: "card-body-read", test: "com.getinfinitary.app.journeys.CardBodyReadJourney", owns: [TALK_JOURNEY] },
+  // A choice carrying a note and a photo, and the message box's compose, send and take back, share `TalkJourney` too.
+  { name: "cards-carried", test: "com.getinfinitary.app.journeys.CardsCarriedJourney", iphone: "cards-carried", owns: [TALK_JOURNEY] },
+  { name: "talk-compose", test: "com.getinfinitary.app.journeys.TalkComposeJourney", iphone: "talk-compose", owns: [TALK_JOURNEY] },
   { name: "project-filter", test: "com.getinfinitary.app.journeys.ProjectFilterJourney", iphone: "project-filter" },
+  { name: "project-filter-cards", test: "com.getinfinitary.app.journeys.ProjectFilterCardsJourney", iphone: "project-filter-cards" },
   { name: "tasks-rest", test: "com.getinfinitary.app.journeys.TasksRestJourney", iphone: "tasks-rest" },
   { name: "talk-drafts", test: "com.getinfinitary.app.journeys.TalkDraftsJourney", iphone: "talk-drafts" },
+  { name: "scene-drift", test: "com.getinfinitary.app.journeys.SceneDriftJourney", iphone: "scene-drift" },
   // Google in Settings (docs/android.md, "Google in Settings"): the sign-in's setup, notice, caught and pasted returns,
   // Google Cloud's return checks and Sign out, against the test home's stand-in Google; then the computer's own update
   // under the message box, which the iPhone checks in talk-drafts.
@@ -84,6 +107,12 @@ export const ANDROID_PARTS = [
   { name: "cards-secret-bring", test: "com.getinfinitary.app.journeys.CardsSecretBringJourney", iphone: "cards-secret-bring" },
   { name: "secrets-approvals", test: "com.getinfinitary.app.journeys.SecretsApprovalsJourney" },
   { name: "take-over", test: "com.getinfinitary.app.journeys.TakeOverJourney", iphone: "take-over", standby: true },
+  // The keyboard's room over a card (docs/android.md, "Home cards"): these parts read the screen through `KeyboardJourney`,
+  // which only they read, and the card's body through `CardBodyJourney`, which only they and `cards-reads` read.
+  { name: "keyboard-pinned", test: "com.getinfinitary.app.journeys.KeyboardPinnedJourney", iphone: "keyboard-pinned", owns: [KEYBOARD_PROBE, CARD_BODY] },
+  { name: "keyboard-ways-out", test: "com.getinfinitary.app.journeys.KeyboardWaysOutJourney", iphone: "keyboard-ways-out", owns: [KEYBOARD_PROBE, CARD_BODY] },
+  { name: "body-field", test: "com.getinfinitary.app.journeys.BodyFieldJourney", iphone: "body-field", owns: [KEYBOARD_PROBE, CARD_BODY] },
+  { name: "keyboard-scrolling", test: "com.getinfinitary.app.journeys.KeyboardScrollingJourney", iphone: "keyboard-scrolling", owns: [KEYBOARD_PROBE, CARD_BODY] },
   // The first screen's sample (docs/android.md, "The sample"): its made-up cards, tasks and Activity, and both ways out.
   { name: "sample", test: "com.getinfinitary.app.journeys.SampleJourney", iphone: "sample" },
 ] as const satisfies readonly AndroidPartRow[];
@@ -164,13 +193,29 @@ export function journeyReach(
   return { parts: parts.filter((part) => reached.has(part.name)).map((part) => part.name), why };
 }
 
-/** A dealt job's recorded budget: about 20 minutes of journeys beside its emulator's start. */
-export const ANDROID_JOB_BUDGET_MS = 20 * 60_000;
+/**
+ * A dealt job's budget of recorded part minutes. Jobs on GitHub's hosted runners start together and cost nothing a
+ * minute, so a run of every part takes about as long as one job's start and budget.
+ */
+export const ANDROID_JOB_BUDGET_MS = 10 * 60_000;
+
+/**
+ * The longest a journeys job takes before its first part: the checkout and installs, the SDK and the emulator's boot,
+ * and the one build, which waits about five minutes more on a runner Maven Central refuses.
+ */
+export const ANDROID_JOB_START_MS = 13 * 60_000;
+
+/** How much longer than its parts' recorded times a slow runner takes to run them, as the times are medians. */
+export const ANDROID_SLOW_RUNNER_FACTOR = 1.5;
 
 /** A part with no recorded time yet counts as this long until a run records one. */
 export const UNRECORDED_PART_MS = 5 * 60_000;
 
-/** Each part's recorded milliseconds on the emulator, from the Android check's own runs. */
+/**
+ * Each part's milliseconds on the emulator: the median of the times the runner prints (`journey time`, from
+ * scripts/android-journeys.ts) in the Android check's passing runs, which hold the test home's start, Gradle's offline
+ * pass and the class itself.
+ */
 export type AndroidPartTimes = Record<string, number>;
 
 export function readAndroidPartTimes(path = new URL("./android-part-times.json", import.meta.url)): AndroidPartTimes {

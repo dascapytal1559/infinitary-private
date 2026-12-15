@@ -25,8 +25,9 @@ What a view keeps is `JoinedHome`'s (`src/core/devices/joinedHome.ts`) and the l
 | --- | --- |
 | `home.json` | The grant (`docs/devices.md`, "Joining"), with this Mac's own key, the other Mac's name once it has said it, and when it joined |
 | `home-addresses.json` | The other Mac's other addresses, refreshed from each welcome, kept beside the grant so a version that knows only the grant still reads `home.json` (`docs/devices.md`, "Finding the home again") |
-| `appearance.json` | This Mac's own look while it controls the other: size, theme, wash, crew work titles and model names, default card size and how its panels sit, and the keys a person changed here (`docs/keyboard.md`) |
+| `appearance.json` | This Mac's own look while it controls the other: size, theme, wash, crew labels, default card size and how its panels sit, and the keys a person changed here (`docs/keyboard.md`) |
 | `color-theme.json` | The color theme of that look and the base it was chosen on, beside it so an older version still reads `appearance.json` (`docs/themes.md`) |
+| `crew-labels.json` | The crew labels of that look when they show task keys or short titles, beside it so an older version still reads `appearance.json`, which keeps its crew model names switch on meanwhile (`docs/crew-orbits.md`, "Crew labels") |
 | `smaller-size.json` | The size of that look when it is below 100%, beside it so an older version still reads `appearance.json`, which keeps 100% meanwhile (`docs/saved-data-compatibility.md`, "Sizes below 100%") |
 | `own-color-themes.json` | The person's own color themes that look can wear, beside it for the same reason; since the other Mac keeps them, a copy of the shown first mate's list ("Your own styles and themes" below) |
 | `own-list-joined.json` | That this Mac's own styles and themes joined the other Mac's list once, so no later connect joins them again; it goes with the grant |
@@ -220,6 +221,8 @@ A Mac (`mac`, `docs/devices.md`) both controls that Mac's first mate from its wi
   A Linux computer joins a Mac's or a Linux computer's first mate this way, and a Mac a Linux computer's, each with its own system's Infinitary.
   Nothing runs there until a project is set to run on it.
 - **Added by a command or its address**: Infinitary opened here with no grant of its own starts as a view of the home its work runs for, with that grant and no new link (`Shell.start`, `windowFromWork`); one already open at its first launch follows along (above, "Following along").
+  A window that opens that way beside no command lets this computer's run agent go for good, as a join does, when Start at login or an earlier start left it in place (`letViewAgentGo`, `src/main/commandStarter.ts`); a run that agent starts on a folder whose window already opened as the view - as an earlier version left it, or where that let-go failed - ends with 0 and takes the agent's files away itself (`docs/run.md`, "Stopping and its reasons").
+  A run with no window before then starts this computer's own first mate, since only a window adopts a waiting grant (above).
   It follows where the work's grant dials, and dials through the route the home's SSH keeps when the home reaches it that way.
 - **Clicking Infinitary there** while its work runs opens its window as a view of the home, however it joined.
   On a Mac joined here at its first launch the work runs this same app, so macOS may hand the click to the work, which opens the app beside itself as a new copy that becomes this view (`docs/helper.md`, "What it is").
@@ -271,7 +274,7 @@ A window that only controls, or a computer that runs no work, checks nothing; a 
 
 What the check found (`WorkSetupReport`, `src/shared/workSetup.ts`) is never only logged.
 The window keeps it for its own notice and tells its home over the connection (`inf:devices:work-setup`), only when the home lists the `work-setup` change; an older home hears nothing and the notice still shows here.
-The home's list says what it reads of this Mac's own row, so the window clears the notice once its work is in reach there, and shows the home's reading, `local-network` or `not-reached`, while its own check found a run.
+The home's list says what it reads of this Mac's own row, so the window clears the notice once its work is in reach there, and shows the home's reading, `local-network` or `not-reached`, while its own check found a run; while the home updates or restarts that work, it reads nothing of its reach and the window shows no notice for it (`docs/devices.md`, "A Mac that has not finished setting up").
 The notice sits under the input, in the quiet strip the other notices wear (`WorkSetupNotice`, design skill `components/devices/DevicesTab`, "A Mac that has not finished setting up"), with the reason, Not now and Try again, which checks again now.
 Not now folds it, for as long as the window runs, into a quiet line at the top bar's left that opens it again; a new reason, or a stop after the work ran, shows it whole again.
 A maximized card puts it aside with the main message, its buttons' labels included.
@@ -362,6 +365,7 @@ It answers its value after the change and its value just before (`before`).
 The core hears the answer only from the window it asked, as the captain at that computer, and uses it only once both values match the contract.
 It runs the catalog line's checks, trail and operation as for any change, reading the window's own before and after values rather than the first mate's reading, so an edit made there since is no line of the first mate's, and the trail names the computer ("usage shown in usd on Studio"); Check for updates there is a line of its own too.
 A window's changes wait only on that window's other changes, never on this computer's Settings writes.
+A sign-in, to a subscription or an integration, waits in neither line (`ActionLine.waitsOnPerson`): it can wait on a person for minutes, and a Settings write that never ended once held a welcome screen's Connect for hours with nothing shown.
 A panel pressed in that computer's window asks its window's own settings the same way, as the captain there, and the trail names the panel and the computer (`panelChange.ts`, `docs/ui-plugins.md`, "Changing settings").
 The key reminder only a window's own program keeps, so the first mate's computer asks its own window for it through the local door (`LocalWindow`, and the window beside a command), and a reminder no window answers reads as unknown in `app_state`.
 When no such window is connected, nothing is sent and nothing changes, and the first mate is told so.
@@ -487,6 +491,7 @@ The browser then shows the sign-in's own page, passed back as it answered, and t
 When the view cannot listen on that port, such as when the first mate runs on the same computer, or the first mate's computer refused what it passed on, Settings → Integrations asks for the address the browser ended on (`RETURN_PASTE_WORDS`, `src/renderer/src/devices/viewWords.ts`).
 A pasted address gives only its path and query; its host and port are never used, and anything but an `http` loopback address is refused.
 The wait ends with the push `inf:app:sign-in-ended`, whatever ended the sign-in, and the field goes with it; a reconnect that reads everything again clears it too, while one that replays what it missed keeps it and keeps listening.
+A Google sign-in sends that push only once the sign-in it brought is kept and the connections pushed, so a computer or phone that reads the connections as it hears the push reads the new sign-in, even when its own sign-in request lost its answer (`IntegrationBinding.signIn`).
 A browser that comes back while the connection is down is not passed on, since a request that changes something is refused while the first mate's computer is out of reach: the browser shows a page saying it could not reach that computer, and Settings asks for the address.
 A first mate older than major 16 that does not list `sign-in-return` sends the view nothing for this sign-in, so the view's Google notice says to update that computer and its accept stays off (`googleUpdateThereWords`).
 A view older than major 16 that does not list it is refused before any page opens, with words saying to update the view; the first mate's own window, and a first mate started by a command, sign in as before at home.
@@ -548,7 +553,13 @@ A copy never goes past the version the home was updated to, which waits for a pe
 Homebrew 5.1.12 to 6.0.21 quits the app while it replaces it, even when brew runs inside it, and opens it again itself, so the upgrade runs in a shell of its own that outlives the app and sends brew's output nowhere, where a closed pipe would end brew halfway (`runCaskUpgrade`).
 A Homebrew before 5.1.12 or from 6.0.22 does not quit the app, which hears that the upgrade succeeded and starts again itself on what brew installed.
 A copy whose installed cask is another channel than the one a policy locks answers `cannot` with `package-manager`, since the locked channel's cask is not installed there.
-A deb or an rpm, whose install asks a password, a Windows PC, which installs nothing there since the installer would end the work it runs, an Arch or NixOS package, a copy whose installation is unconfirmed, whose own words say why, and a run from source answer `cannot` and change nothing, so the home's card asks for it to be updated there (`docs/devices.md`, "Updating the app open there").
+A Windows PC whose work keeps a copy of its own, kept apart from the installed app (`docs/helper.md`, "A Windows PC's own copy"), gets that exact version's installer from the builds file (`windows`, `x64`, `exe`), checks its SHA-256, saves the crew's work and hands it to the installer as its own update does (`followWindows`, `src/core/update/updateChecker.ts`; `docs/alpha.md`, "Updates on Windows"); it looks again just before it hands over that the work still runs its own copy.
+While the work's first copy is on trial (`firstCopyOnTrial`, `src/core/helper/firstCopyTrial.ts`; `docs/helper.md`, "A copy that does not start") the window does not follow: the first copy names itself in `installed.json` before its trial decides, and that trial goes back to the installed app the window's installer would replace.
+A later copy's trial goes back to the copy before, which the installer never touches, so it holds nothing.
+A Windows window whose work still starts the installed app answers `cannot` with `installation`, and then looks every 15 seconds whether the work keeps its own copy, which the work writes to `installed.json` from its own process, as it does at its first update (`whenFollowable`, `WINDOWS_COPY_LOOK_MS`); once it does and its first copy is no longer on trial, the window catches up again, as at a connection, and starts again once nobody uses it, so the home's card that asked for it there comes down with the next step it hears.
+The look ends with the connection.
+The installer stops only programs inside its own folder where PowerShell tells it each program's path, so the work's copy runs on; where PowerShell cannot answer, it stops every Infinitary.exe by name, the work's copy too, and the hand-over starts the work's Task Scheduler entry again once the installer ends (`afterInstall`, `src/core/update/windowsInstall.ts`).
+A deb or an rpm, whose install asks a password, a Windows PC whose work still runs the installed app, since the installer would end the work it runs, an Arch or NixOS package, a copy whose installation is unconfirmed, whose own words say why, and a run from source answer `cannot` and change nothing, so the home's card asks for it to be updated there (`docs/devices.md`, "Updating the app open there").
 An app whose computer's administrator policy keeps it on Stable answers `cannot` with `policy` for a home on an alpha, gets nothing and waits for a stable home; a home built before `policy-locked-values` hears `installation` with the policy's words (`docs/managed-policy.md`, "The update channel").
 Update app on the home's Devices row sends the live frame `inf:devices:update-app-now`, and the app catches up at once and starts again as soon as it has the version, even with a window in front, but never while a window holds words not yet sent: those keep it waiting, and it starts again once they are sent or cleared (`wordsLeft`), since they were typed in that window and someone may still be writing them there.
 The press holds for that catching up and the version it got while that waits, so one that ends short of installing leaves the next one to wait for nobody to use the app.
@@ -609,10 +620,11 @@ Dictation runs only in the window on the first mate's own computer, so a compute
 
 ## Live, catching up or out of reach
 
-The top line, at the top bar's left (`RemoteControlLine`), says how fresh what the window shows is (`freshnessOf`, `src/renderer/src/devices/viewWords.ts`):
+The top line, at the top bar's left (`RemoteControlLine`), names the other computer after a dot and says how fresh what the window shows is (`freshnessOf`, `src/renderer/src/devices/viewWords.ts`).
+The dot's words, on rest and focus, say what the short line leaves out: "Controlling MacBook Pro", or "MacBook Pro is out of reach".
 
-- **Live**: "Controlling your first mate on MacBook Pro · live", once every change there is shown here.
-- **Catching up**: "· catching up on what was missed" while a replay's pushes arrive, or "· catching up, reading everything again" while a reload's reads are under way (`catchUpOf`).
+- **Live**: "MacBook Pro" alone after an `ok` dot, once every change there is shown here.
+- **Catching up**: "MacBook Pro · catching up" after a ring, while a replay's pushes arrive or a reload's reads are under way (`catchUpOf`).
   The window counts a reload read once `resync` has answered: the store's `rereadThrough` follows `caughtUp` only then.
   A reload is counted in the same word that says the Mac is in reach, so nothing reads live between out of reach and catching up.
 - **Out of reach**: "MacBook Pro is out of reach · since 14:32", the time in mono, and "since Nov 11 14:32" when that was not today (`sinceWhen`).

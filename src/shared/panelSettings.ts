@@ -4,8 +4,8 @@ import {
   ambientMusicValue,
   ambientPausedValue,
   costLimitValue,
+  crewLabelsValue,
   crewModelNamesValue,
-  crewWorkTitlesValue,
   dependencyArrowsValue,
   enabledValue,
   fontsValue,
@@ -52,7 +52,7 @@ const readable = {
   "window-wash": { value: washValue },
   "window-size": { value: sizeValue },
   "crew-model-names": { value: crewModelNamesValue },
-  "crew-work-titles": { value: crewWorkTitlesValue },
+  "crew-labels": { value: crewLabelsValue },
   "dependency-arrows": { value: dependencyArrowsValue },
   "queued-rows": { value: queuedRowsValue },
   // A momentary hush stays inside the window; a pause is saved, so it reads.

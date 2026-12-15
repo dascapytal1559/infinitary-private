@@ -61,13 +61,14 @@ import {
 import { deliverableOf } from "./workShape";
 
 /**
- * A policy, override, allowance, kept-copy or Review carefully notice: guidance a turn
+ * A policy, override, allowance, kept-copy, quiet hand-over or Review carefully notice: guidance a turn
  * carries, never a reason to start or resume one, nor the task moving.
  */
 export function isStandingNotice(row: InboxRow): boolean {
   return (
     row.facts?.kind === "task-policies-changed" ||
     row.facts?.kind === "away-copy-kept" ||
+    (row.facts?.kind === "work-handed-over" && !row.facts.running) ||
     row.facts?.kind === "task-override-changed" ||
     row.facts?.kind === "task-allowed-changed" ||
     row.facts?.kind === "review-from-card"
@@ -657,7 +658,8 @@ export class CrewFacts {
     if (this.core.updates.heldForUpdate(taskId)) return { kind: "update" };
     if (this.core.updates.waitsForUpdateThere(taskId)) return { kind: "update" };
     if (this.outOfReach(taskId))
-      return this.core.updates.isUpdating(this.machineOf(taskId))
+      return this.core.updates.isUpdating(this.machineOf(taskId)) ||
+        this.core.updates.lettingGoThere(this.machineOf(taskId))
         ? { kind: "update" }
         : { kind: "out-of-reach" };
     return undefined;
@@ -697,6 +699,8 @@ export class CrewFacts {
     if (machine === LOCAL_MACHINE_ID) return false;
     // Being updated, it stops for a moment: nothing is handed to it meanwhile.
     if (this.core.updates.isUpdating(machine)) return true;
+    // It refused a turn for a save no update of this Mac's follows: nothing goes until it is let go.
+    if (this.core.updates.lettingGoThere(machine)) return true;
     return this.core.options.machines?.ready(machine, taskId) !== true;
   }
 

@@ -3,6 +3,7 @@ import { placeKey } from "@shared/cardNotes";
 import { isDrawingSource, withDrawingFaces } from "@shared/cardPictures";
 import { cardTakesReplies } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
+import { TOP_BAR_HEIGHT } from "@shared/macWindowButtons";
 import type { FramePicture } from "@shared/plugins/bridge";
 import type { DefaultCardSize } from "@shared/preferences";
 import {
@@ -98,7 +99,6 @@ import {
 } from "../stack";
 import { cardsPutAside } from "../stackActions";
 import { useShellStore } from "../store";
-import { TOP_BAR_HEIGHT } from "../TopBar";
 import { useAtRest } from "./atRest";
 import { CardEdges, FocusEdge, FoldedRailTabs } from "./CardEdges";
 import { CardList } from "./CardList";
@@ -340,10 +340,13 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   // Each newly shown entry starts from the saved size. Manual restore and
   // Go to the main message override it for this visit, never the next card,
   // unless Keep cards maximized carries the maximize or restore to every card.
-  const mainFocusRequest = useShellStore((s) => s.focusRequest);
+  // Only the main message's focus request ends a maximize: a request to focus
+  // a card (a Now panel row pointing at the card already in front, or at a
+  // put-aside card brought back) keeps it, and another column taking focus
+  // restores it through useColumnFocusRequest.
+  const focusRequest = useShellStore((s) => s.focusRequest);
   const cardFocusRequest = useShellStore((s) => s.cardFocusRequest);
   const cardFocusTarget = useShellStore((s) => s.cardFocusTarget);
-  const focusRequest = mainFocusRequest + cardFocusRequest;
   const openingSize = {
     cardId,
     defaultCardSize,
@@ -1035,8 +1038,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
         ? null
         : {
             entryId: cardId,
-            focusRequest:
-              useShellStore.getState().focusRequest + useShellStore.getState().cardFocusRequest,
+            focusRequest: useShellStore.getState().focusRequest,
           },
     });
     // Every card follows this one from now on, until the next maximize or restore.

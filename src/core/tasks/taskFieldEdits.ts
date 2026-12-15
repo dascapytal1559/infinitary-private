@@ -8,7 +8,7 @@ import {
   POLICY_MERGING_WORDS,
   POLICY_SOURCE_WORDS,
 } from "@shared/taskPolicies";
-import { flatShortTitle, shortTitleRefusal, taskTitleRefusal } from "@shared/taskTitle";
+import { savedShortTitle, shortTitleRefusal, taskTitleRefusal } from "@shared/taskTitle";
 import { cutText } from "@shared/textCut";
 import { RIGOR_WORDS } from "@shared/vocabulary";
 import { amendBriefGoal } from "../orchestrator/intentBrief";
@@ -125,10 +125,10 @@ export function updateTaskFields(
   actor: TaskEventActor,
 ): string[] {
   // A new title is its author's words: past the room it is refused whole, never cut.
-  const titleRefused =
-    (patch.title !== undefined ? taskTitleRefusal(patch.title) : undefined) ??
-    (patch.shortTitle !== undefined ? shortTitleRefusal(patch.shortTitle) : undefined);
+  const titleRefused = patch.title !== undefined ? taskTitleRefusal(patch.title) : undefined;
   if (titleRefused) throw new TaskGraphRefusal(titleRefused);
+  const shortRefused = patch.shortTitle ? shortTitleRefusal(patch.shortTitle) : undefined;
+  if (shortRefused) throw new TaskGraphRefusal(shortRefused);
   const at = writer.now();
   const run = writer.write((): string[] => {
     let record = writer.mustGet(id);
@@ -465,17 +465,10 @@ export function updateTaskFields(
         changes.push(`needs_merge ${keys.length ? keys.join(", ") : "[]"}`);
       }
     }
-    const branch = patch.branch?.trim() || undefined;
+    const branch = patch.branch || undefined;
     if (patch.branch !== undefined && branch !== record.shape?.branch) {
       update.shape = withShapeKey(update.shape ?? record.shape, "branch", branch);
       changes.push(branch ? `branch ${branch}` : "branch name cleared");
-    }
-    // Any work takes one, started work too: the home page draws it while its crewmate works.
-    const shortTitle = flatShortTitle(patch.shortTitle ?? "") || undefined;
-    if (patch.shortTitle !== undefined && shortTitle !== record.shape?.short_title) {
-      update.shape = withShapeKey(update.shape ?? record.shape, "short_title", shortTitle);
-      // i18n-exempt: the update's answer served to the first mate, never shown to a person
-      changes.push(shortTitle ? `short title "${shortTitle}"` : "short title cleared");
     }
     const into = patch.into?.trim() || undefined;
     if (patch.into !== undefined && into !== record.shape?.into) {
@@ -619,6 +612,17 @@ export function updateTaskFields(
     if (patch.title !== undefined && patch.title !== record.title) {
       update.title = patch.title;
       changes.push(`title "${patch.title}"`);
+    }
+    const shortTitle =
+      patch.shortTitle !== undefined
+        ? (savedShortTitle(patch.shortTitle) ?? null)
+        : "title" in update
+          ? null
+          : (record.shortTitle ?? null);
+    if (shortTitle !== (record.shortTitle ?? null)) {
+      update.shortTitle = shortTitle;
+      // i18n-exempt: the update's answer to the first mate's tool, never shown to a person
+      changes.push(shortTitle ? `short title "${shortTitle}"` : "short title cleared");
     }
     if (
       patch.goal !== undefined &&

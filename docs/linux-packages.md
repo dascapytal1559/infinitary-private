@@ -128,13 +128,14 @@ With no store the install must add GNOME Keyring alone, with KWallet's store or 
 The no-store case is the check's own container, which the journey then runs on, and each other case runs in a throwaway container of the same image.
 On Ubuntu every case's container keeps apt's package lists, the packages it downloads and its mirror list in one folder of the runner's, so the first case downloads them and a later case downloads only the store it puts there first and what that store needs.
 
-The Ubuntu package depends on `libfuse2t64 | libfuse2` so a joined worker that can create a user namespace can run the AppImage it receives from its home.
+The Ubuntu package depends on `libfuse2t64 | libfuse2` so a joined worker whose user's systemd can create a user namespace can run the AppImage it receives from its home.
 The package remains installed when that worker changes to its own copy (`docs/devices.md`, "Keeping a copy on a Linux package computer").
 
 ## The sandbox
 
 Chromium's sandbox stays on in every package wherever it can start: no package, desktop entry or AppImage names `--no-sandbox` in how it is started, and only a launcher adds it, where the sandbox cannot start.
 On Ubuntu 24.04 and newer, which restrict user namespaces, the Ubuntu package's install script loads electron-builder's AppArmor profile that allows them.
+The profile follows the package's program and every program it starts, never a unit the user's systemd starts, so a joined worker there keeps no AppImage of its own (`docs/devices.md`, "Keeping a copy on a Linux package computer").
 Elsewhere it tests user namespaces as a person, with a uid map (`runuser -u nobody -- unshare -Ur true`), as Chromium makes them; where that fails and no profile loaded, it makes the sandbox helper setuid instead.
 The test runs as a person because a privileged container on a system that restricts user namespaces lets root make one but no other user, while its setuid helper works.
 Fedora, Arch and NixOS allow user namespaces, so the Arch recipe and the Nix package keep the helper an ordinary program.
@@ -217,6 +218,9 @@ The archive's own names also lead to several hosts that can disagree for hours a
 The main archive holds x64 for every release and arm64 from Ubuntu 26.04 on, so the arm64 `ubuntu:26.04` container takes the same mirrors as x64; the arm64 `ubuntu:24.04` container fetches from Ubuntu Ports, which none of them carries, so it keeps its image's own sources.
 But apt's mirror method moves to the next mirror only when one fails, and a mirror can keep answering at a hundred kB/s, as a runner's own EC2 mirror did for two hours.
 So every download in a case goes through `scripts/apt-next-mirror.sh`, which ends apt when a minute brings less than 1 MiB a second, drops the mirror in use and runs apt again from the next; it never drops the last mirror.
+A hosted runner can also lose the network for minutes, when a minute brings nothing from any mirror, so the helper drops a slow mirror only while some mirror in the list takes a connection, and keeps the mirror in use through a minute in which none does and through the minute after.
+When apt fails after such a minute, or while no mirror takes a connection, the helper waits for one to take a connection and runs apt again, for ten minutes at most over the whole download, which still fails a check whose network never comes back well within its step's limit.
+The arm64 `ubuntu:24.04` container has no mirror list to try, so there every failure stays apt's own and ends the download.
 Each install first downloads with `--download-only` through it, then installs with nothing left to download, so unpacking is never read as a slow mirror.
 It runs privileged so Chromium can make its sandbox's namespaces, and the runner lifts Ubuntu's restriction on user namespaces for it, as Fedora, openSUSE, Arch and NixOS have none; the Ubuntu machine jobs keep the restriction and the package's own profile.
 It shares the runner's shared memory (`--ipc host`), as an app shares its computer's: Chromium keeps the window's frames and pictures in `/dev/shm`, and the journey needs nearly 58 MiB there, within a few MiB of Docker's own 64 MiB, where a copy that finds no room makes the browser stop the GPU process and the window's screenshot fail.
@@ -225,6 +229,10 @@ Each zypper, dnf and pacman call in the install checks, including Fedora's store
 The check retries once after a failed or timed-out call and fails if the retry fails; it does not treat a failed Fedora query as a missing store.
 The download hosts of openSUSE, `download.opensuse.org` and `cdn.opensuse.org`, send each file on to a mirror they list for it, and a listed mirror can answer 404 for a file the repository's own index names while the hosts keep sending the same country to it for five minutes.
 So before a zypper retry the check points every openSUSE repository at `downloadcontent.opensuse.org`, which serves the same files itself, in the repositories' own files and in the index of Leap's openSUSE service, which rewrites them on every zypper call (`scripts/package-check-attempts.sh`); the first try reads the repositories the image ships, as a person's would.
+A pacman call the limit ends leaves its database lock, `/var/lib/pacman/db.lck`, behind, since pacman catches only SIGINT and SIGHUP, and a retry would stop at once on that lock.
+So before a pacman retry after the limit ended the call, the check removes that lock; the limit signals the call's whole process group, so nothing of the ended call still holds it.
+A slow mirror is what runs a pacman call past the limit, and pacman moves to the next mirror only when one fails: Arch Linux ARM's `mirror.archlinuxarm.org` sends most requests from GitHub's hosted runners to one mirror, which has served a few hundred kB/s while the others it lists served 10 MB/s.
+So that retry first times a download of the extra database from each mirror the image lists, without following redirects, and puts the fastest first in the mirror list, which the retry and every later pacman call in the container read; until a call runs past the limit, pacman reads the mirrors the image ships.
 The install, open and crew-turn step has a 30-minute limit on x64 and arm64, separate from the artifact fetch.
 
 On each, `tests/installed/installed-package.spec.ts` opens the installed app as its desktop entry does, on the runner's virtual screen with a throwaway HOME, profile and mock model provider (`playwright.installed.config.ts`, never the journey suite's).

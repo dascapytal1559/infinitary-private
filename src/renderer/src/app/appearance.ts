@@ -7,6 +7,8 @@ import {
   type Appearance,
   type CardView,
   type CrewGrouping,
+  type CrewLabels,
+  crewLabelsOf,
   DEFAULT_AMBIENT_STYLE,
   DEFAULT_AMBIENT_VOLUME,
   DEFAULT_APPEARANCE,
@@ -73,8 +75,8 @@ export type AppearanceSlice = {
   size: UiSize;
   setSize: (size: UiSize) => void;
   washStrength: number;
-  showCrewModelNames: boolean;
-  showCrewWorkTitles: boolean;
+  /** What each crewmate's label shows (docs/crew-orbits.md, "Crew labels"). */
+  crewLabels: CrewLabels;
   dependencyArrows: DependencyArrows;
   queuedRows: QueuedRows;
   /** The fork features starred in Settings → Features, by name. */
@@ -137,8 +139,7 @@ export type AppearanceSlice = {
   refreshAppearance: () => void;
   setTheme: (theme: Theme) => void;
   setWashStrength: (strength: number) => void;
-  setShowCrewModelNames: (shown: boolean) => void;
-  setShowCrewWorkTitles: (shown: boolean) => void;
+  setCrewLabels: (labels: CrewLabels) => void;
   setDependencyArrows: (side: DependencyArrows) => void;
   setQueuedRows: (lines: QueuedRows) => void;
   setCrewGrouping: (grouping: CrewGrouping) => void;
@@ -171,8 +172,7 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
     cardsMaximized: appearance.cardsMaximized ?? false,
     size: appearance.size ?? 100,
     washStrength: appearance.washStrength ?? DEFAULT_APPEARANCE.washStrength ?? 0,
-    showCrewModelNames: appearance.showCrewModelNames ?? true,
-    showCrewWorkTitles: appearance.showCrewWorkTitles ?? true,
+    crewLabels: crewLabelsOf(appearance),
     dependencyArrows: appearance.dependencyArrows ?? "right",
     queuedRows: appearance.queuedRows ?? "one",
     starredForkFeatures: appearance.starredForkFeatures ?? NO_STARS,
@@ -280,8 +280,8 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         cardsMaximized: s.cardsMaximized,
         size: s.size,
         washStrength: s.washStrength,
-        showCrewModelNames: s.showCrewModelNames,
-        showCrewWorkTitles: s.showCrewWorkTitles,
+        showCrewModelNames: s.crewLabels !== "off",
+        crewLabels: s.crewLabels,
         dependencyArrows: s.dependencyArrows,
         queuedRows: s.queuedRows,
         starredForkFeatures: s.starredForkFeatures,
@@ -339,8 +339,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     cardsMaximized: false,
     size: 100,
     washStrength: DEFAULT_APPEARANCE.washStrength ?? 0,
-    showCrewModelNames: DEFAULT_APPEARANCE.showCrewModelNames ?? true,
-    showCrewWorkTitles: true,
+    crewLabels: crewLabelsOf(DEFAULT_APPEARANCE),
     dependencyArrows: "right",
     queuedRows: "one",
     starredForkFeatures: NO_STARS,
@@ -429,13 +428,10 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
       document.documentElement.style.setProperty("--wash-strength", `${washStrength}%`);
       saveAppearance("washStrength", { washStrength });
     },
-    setShowCrewModelNames: (showCrewModelNames) => {
-      set({ showCrewModelNames });
-      saveAppearance("showCrewModelNames", { showCrewModelNames });
-    },
-    setShowCrewWorkTitles: (showCrewWorkTitles) => {
-      set({ showCrewWorkTitles });
-      saveAppearance("showCrewWorkTitles", { showCrewWorkTitles });
+    // Off is the look an older build reads as the switch off (`crewLabelsOf`).
+    setCrewLabels: (crewLabels) => {
+      set({ crewLabels });
+      saveAppearance("crewLabels", { crewLabels, showCrewModelNames: crewLabels !== "off" });
     },
     setDependencyArrows: (dependencyArrows) => {
       set({ dependencyArrows });

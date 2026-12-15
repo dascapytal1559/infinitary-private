@@ -136,7 +136,8 @@ class PhoneSessionTest {
         h.welcome(second, seq = 1, catchUp = "replay")
         assertEquals(PhoneReach.CatchingUp, h.session.reach.value)
         assertEquals(PhoneCatchUp.Replay, h.session.catchingUp.value)
-        assertTrue("A replay sends no first reads again", second.invokes.isEmpty())
+        // The message area's rounds are read at each reach, as on the iPhone (INF-6366); no first read is sent again.
+        assertEquals("A replay sends no first reads again", listOf(PhoneRequest.`conversation`.raw), second.invokes.map { it["channel"].text })
         val withoutChart = JsonArray(home.list.filter { it["id"].text != "c-chart" })
         second.frame("t" to "push", "seq" to 1, "channel" to "inf:cards", "payload" to withoutChart)
         runCurrent()
@@ -313,6 +314,48 @@ class PhoneSessionTest {
         computer.frame("t" to "result", "id" to sighting["id"].whole, "ok" to false, "error" to mapOf("message" to "Rejected inf:cards:seen-update: malformed request"))
         runCurrent()
         assertNull("A refused sighting says nothing", h.session.changeNotice.value)
+    }
+
+    /**
+     * INF-11813, as the iPhone's `owedSightings`: a sighting the computer refused is sent again once a reconnect brings it
+     * back in reach, so a card the person read does not stay new; one for a card the computer has marked since is let go.
+     */
+    @Test fun aRefusedSightingIsSentAgainOnceTheComputerIsBackInReach() = runTest {
+        val h = harness()
+        val first = h.computer()
+        h.session.start()
+        runCurrent()
+        h.welcome(first, 0, "reload")
+        h.answer(first)
+        fun sightings(computer: Computer) = computer.invokes.filter { it["channel"].text == PhoneCardRequest.`seenUpdate`.raw }
+        fun refuse(computer: Computer) {
+            computer.frame("t" to "result", "id" to sightings(computer).last()["id"].whole, "ok" to false, "error" to mapOf("message" to "This home does not take the sighting"))
+            runCurrent()
+        }
+        h.session.markSeen(h.session.cards.value.first { it.id == "c-chart" })
+        runCurrent()
+        refuse(first)
+        h.session.markSeen(h.session.cards.value.first { it.id == "c-buoys" })
+        runCurrent()
+        refuse(first)
+        assertFalse("A refused card stays new", h.session.cards.value.first { it.id == "c-chart" }.currentUpdateSeen)
+        assertEquals(2, sightings(first).size)
+
+        // The computer marked the buoys card seen while the phone was away, as when the person read it there.
+        val buoysMarked = JsonArray(home.list.map { card ->
+            if (card["id"].text == "c-buoys") JsonObject(card as JsonObject + ("currentUpdateSeen" to JsonPrimitive(true))) else card
+        })
+        val second = h.computer()
+        first.cancel(1001)
+        advanceTimeBy(PhoneSession.PATIENCE_MS + 1)
+        runCurrent()
+        h.welcome(second, 0, "reload")
+        assertTrue("Nothing goes before the computer is back in reach", sightings(second).isEmpty())
+        h.answer(second, buoysMarked)
+        assertEquals(PhoneReach.InReach, h.session.reach.value)
+        assertEquals("Only the chart's sighting is owed",
+            listOf(JsonArray(listOf(JsonPrimitive("c-chart"), JsonPrimitive("life-chart-1"), JsonPrimitive("update-chart-1")))),
+            sightings(second).map { it["args"] })
     }
 
     /**

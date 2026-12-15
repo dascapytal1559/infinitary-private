@@ -201,8 +201,12 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
   { section: "panels", item: "right-side", title: m.settingsPanelsRightSide },
   { section: "panels", item: "dependency-arrows", title: m.settingsPanelsDependencyArrows },
   { section: "panels", item: "queued-rows", title: m.settingsPanelsQueuedRows },
-  { section: "appearance", item: "crew-work-titles", title: m.settingsAppearanceCrewWorkTitles },
-  { section: "appearance", item: "crew-model-names", title: m.settingsAppearanceCrewModelNames },
+  {
+    section: "appearance",
+    item: "crew-labels",
+    title: m.settingsAppearanceCrewLabels,
+    words: m.settingsPlaceWordsCrewLabels,
+  },
   {
     section: "appearance",
     item: "crew-grouping",

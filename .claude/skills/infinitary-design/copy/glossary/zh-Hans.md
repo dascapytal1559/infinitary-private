@@ -96,6 +96,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | font (Settings → Appearance) | 字体 | |
 | forget (a computer, on the phone) | 忘记 | Leave stays 离开. |
 | Fork (badge on a setting only this fork has) | 复刻 | One word, after the setting's name. |
+| frame (a frame inside a web page) | 框架 | In the administrator guide's section on the crew's browser. |
 | Full access | 完全访问 | a Crew actions mode |
 | gate (the checks work passes before it merges) | 把关 | The same word as the Rigor setting: 不经过任何把关. |
 | Group Policy (Windows) | 组策略 | Microsoft's own Simplified Chinese name. |
@@ -221,6 +222,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | task | 任务 | |
 | task board | 任务看板 | 看板 alone for the Board view. |
 | task key | 任务编号前缀 | The letters tasks are numbered with, such as {key}-1; 键 alone would read as a keyboard key. |
+| tenant (a Microsoft Entra tenant) | 租户 | Microsoft's own Chinese word; in the administrator guide's section on the crew's browser. |
 | Text size; Text Size, Control Center (iOS's own names) | 文字大小; 文字大小, 控制中心 | iOS's own Chinese names for the control. |
 | the checks passed / failed / running | 检查已通过 / 检查未通过 / 检查正在运行 | 检查 always appears, matching GitHub's own checks wording. |
 | the code (the join code to scan) | 二维码 |  |
@@ -242,7 +244,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | waiting on others (sub-line under Working) | 等待他人 | |
 | web search (Settings > Intelligence list) | 网页搜索 | Exa Free keeps its own name. |
 | where the project lives | 项目托管处 | Used instead of remote, origin or upstream. |
-| work title (over a crewmate) | 工作标题 | The short title over a crewmate on the home page, two or three words. |
+| workflow run (GitHub Actions) | 工作流运行 | 「工作流运行失败」; the workflow itself is 工作流. |
 | working copy | 工作副本 | Used instead of worktree. |
 | workspace (the personal workspace) | 工作区 | |
 | Wrapped (the Usage view) | Wrapped | The feature's name, never translated. |

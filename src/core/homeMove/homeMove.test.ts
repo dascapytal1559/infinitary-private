@@ -17,11 +17,13 @@ import {
   HOME_ARRIVE_ORDER,
   HOME_MOVE_MANIFEST_LINES,
   HOME_MOVE_ORDERS_IN_FLIGHT,
+  HOME_MOVE_STEPS,
   HOME_PACK_ORDER,
   HOME_PROGRAMS_ORDER,
   HOME_REACH_ORDER,
   type HomeMoveOrderChannel,
   type HomeMoveProgress,
+  moveShare,
   type RecordFile,
 } from "@shared/homeMove";
 import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
@@ -48,8 +50,9 @@ import { openDatabase } from "../storage/db";
 import { TaskService } from "../tasks/taskService";
 import { HOME_ARRIVING_DIR } from "./arriving";
 import { leaveBehind } from "./leaveBehind";
-import { movePending, START_HERE_OFFER_MS } from "./outgoing";
+import { START_HERE_OFFER_MS } from "./outgoing";
 import { PACK_BYTES, packBytes, readLines, readManifest } from "./packs";
+import { movePending } from "./pendingMove";
 import { MOVED_AWAY_DIR, restoreAside, setAsideRecord } from "./record";
 import {
   askSignInsAgain,
@@ -272,10 +275,15 @@ describe("moving the first mate to a computer that runs work", () => {
     const cards = {
       ask: (id: string, signIn: SignInToAsk, from: string) =>
         asked.push(`${id} ${signIn.name} from ${from}`),
+      revise: () => {},
       clear: (id: string) => cleared.push(id),
     };
     const signedIn = { providers: [] as string[], forges: [] as string[] };
-    const here = { providers: () => signedIn.providers, forges: () => signedIn.forges };
+    const here = {
+      providers: () => signedIn.providers,
+      forges: () => signedIn.forges,
+      forgeInUse: () => true,
+    };
     askSignInsAgain(to.homeData, here, cards);
     expect(asked).toEqual([
       `${SIGN_IN_AGAIN_CARD}provider-claude Claude from MacBook Pro`,
@@ -403,6 +411,43 @@ describe("moving the first mate to a computer that runs work", () => {
     expect(gaps.filter((gap) => gap.text.includes("GitHub"))).toHaveLength(1);
   });
 
+  // INF-13042: the destination's work service hands its own sign-ins to the first mate arriving
+  // there, so the Ready list names only the sign-ins the destination lacks.
+  it("names only the sign-ins the destination does not hold itself", async () => {
+    const old = oldHome();
+    const to = destination();
+    const signedIn = {
+      providers: () => [
+        { id: "claude", name: "Claude" },
+        { id: "openai-codex", name: "Codex" },
+      ],
+      forges: () => [
+        { host: "github.com", name: "GitHub" },
+        { host: "gitlab.com", name: "GitLab" },
+      ],
+    };
+    const some = move(old, to, {
+      ...signedIn,
+      signInsThere: async () => ({ providers: ["claude"], forges: ["github.com"] }),
+    });
+    expect(
+      (await some.outgoing.ready("mini")).gaps.find((gap) => gap.id === "sign-ins")?.text,
+    ).toBe(HOME_MOVE_WORDS.signInAgain("Mac mini", ["Codex", "GitLab"]));
+    const all = move(old, to, {
+      ...signedIn,
+      signInsThere: async () => ({
+        providers: ["claude", "openai-codex"],
+        forges: ["github.com", "gitlab.com"],
+      }),
+    });
+    expect((await all.outgoing.ready("mini")).gaps.map((gap) => gap.id)).not.toContain("sign-ins");
+    // A destination that cannot say what it holds is asked for every sign-in, as before.
+    const unknown = move(old, to, { ...signedIn, signInsThere: async () => null });
+    expect(
+      (await unknown.outgoing.ready("mini")).gaps.find((gap) => gap.id === "sign-ins")?.text,
+    ).toBe(HOME_MOVE_WORDS.signInAgain("Mac mini", ["Claude", "Codex", "GitHub", "GitLab"]));
+  });
+
   it("blocks the move to a computer that cannot take it now, and asks it nothing", async () => {
     const old = oldHome();
     const to = destination();
@@ -461,8 +506,8 @@ describe("moving the first mate to a computer that runs work", () => {
     const asked: string[] = [];
     askSignInsAgain(
       to.homeData,
-      { providers: () => ["claude"], forges: () => [] },
-      { ask: (id) => asked.push(id), clear: () => {} },
+      { providers: () => ["claude"], forges: () => [], forgeInUse: () => true },
+      { ask: (id) => asked.push(id), revise: () => {}, clear: () => {} },
     );
     expect(asked).toEqual([`${SIGN_IN_AGAIN_CARD}forge-github.com`]);
   });
@@ -989,6 +1034,12 @@ describe("moving the first mate to a computer that runs work", () => {
         name: "Mac mini",
         stage: "copying",
         text: HOME_MOVE_WORDS.started("Mac mini"),
+        // The move panel shows from this push: the first step runs, nothing has filled.
+        move: expect.objectContaining({
+          steps: HOME_MOVE_STEPS.map((id) =>
+            expect.objectContaining({ id, state: id === "tasks" ? "now" : "next", fill: 0 }),
+          ),
+        }),
       },
     ]);
     expect(await finished(progress)).toMatchObject({ stage: "moved" });
@@ -1021,6 +1072,7 @@ describe("moving the first mate to a computer that runs work", () => {
     // A clock a second on at each read, so the record's walk says its count at every file it lists.
     let clock = 0;
     const lastBefore: Record<string, HomeMoveProgress | undefined> = {};
+    const nowAt: Record<string, HomeMoveProgress | null> = {};
     const { outgoing, progress } = move(old, to, {
       localTasks: async () => {
         if (asked.size < tasks.length)
@@ -1047,6 +1099,8 @@ describe("moving the first mate to a computer that runs work", () => {
           const [order] = args as [{ files?: RecordFile[]; piece?: { path: string } }];
           const what = order.piece?.path.startsWith("projects/") ? order.piece.path : "record";
           if (!(what in lastBefore)) lastBefore[what] = progress.at(-1);
+          // A Devices tab opened now reads the push it would have heard last.
+          if (!(what in nowAt)) nowAt[what] = outgoing.now();
         }
         const answer = await to.incoming.answer(
           channel as HomeMoveOrderChannel,
@@ -1098,6 +1152,37 @@ describe("moving the first mate to a computer that runs work", () => {
       stage: "stopping",
       done: 0,
     });
+
+    // The steps beside each line (the captain: the window "showed 2/3 "moving
+    // first task" for a long time when it was not doing that"): every push
+    // carries them, and once a later step runs, every earlier one reads done.
+    const state = (push: HomeMoveProgress, id: string) =>
+      push.move?.steps.find((step) => step.id === id)?.state;
+    for (const push of progress)
+      expect(push.move?.steps.map((step) => step.id)).toEqual(HOME_MOVE_STEPS);
+    for (const push of progress.filter((each) => each.text.startsWith("Packing")))
+      expect([state(push, "tasks"), state(push, "projects")]).toEqual(["done", "now"]);
+    for (const push of progress.filter(
+      (each) => each.stage === "copying" && each.done !== undefined,
+    ))
+      expect(["tasks", "projects", "list"].map((id) => state(push, id))).toEqual([
+        "done",
+        "done",
+        "done",
+      ]);
+    expect(lastBefore.record?.move?.steps.find((step) => step.id === "tasks")).toMatchObject({
+      state: "done",
+      done: 3,
+      total: 3,
+    });
+    // The whole move's share never goes down, and is whole only once the first mate runs there.
+    const shares = progress.map((push) => moveShare(push.move?.steps ?? []));
+    for (let n = 1; n < shares.length; n++)
+      expect(shares[n]).toBeGreaterThanOrEqual(shares[n - 1] ?? 0);
+    expect(shares.indexOf(1)).toBe(progress.length - 1);
+    expect(progress.at(-1)?.stage).toBe("moved");
+    expect(nowAt.record).toEqual(lastBefore.record);
+    expect(nowAt["projects/1.bundle"]).toEqual(lastBefore["projects/1.bundle"]);
   });
 
   it("refuses a second click while the first one's Ready list is still read", async () => {
@@ -1260,6 +1345,12 @@ describe("moving the first mate to a computer that runs work", () => {
           ],
         }),
       },
+      // A project lives on each host, so each one's sign-in is in use here.
+      repos: {
+        list: () =>
+          ["github.com", "gitlab.com", "codeberg.org"].map((name) => ({ host: { name } })),
+      },
+      scheduler: { listeners: () => 0 },
     } as unknown as CoreServices;
     askSignInsAgainAt(services, (sink) => {
       sinks.push(sink);
@@ -1281,9 +1372,10 @@ describe("moving the first mate to a computer that runs work", () => {
       title: expect.stringContaining("Claude"),
     });
     // It lands with Claude's new account's sign-in started (INF-8749's spec).
-    expect(cards.get(`${SIGN_IN_AGAIN_CARD}provider-claude`)?.actions.map((a) => a.effect)).toEqual(
-      [{ kind: "open", target: "subscriptions", addAccount: "claude" }],
-    );
+    expect(
+      cards.get(`${SIGN_IN_AGAIN_CARD}provider-claude`)?.actions.find((a) => a.id === "sign-in")
+        ?.effect,
+    ).toEqual({ kind: "open", target: "subscriptions", addAccount: "claude" });
     // Claude is signed in there: the next quota push takes its card down, and Codeberg's stays.
     accounts.push({ providerId: "claude" });
     for (const sink of sinks) sink("inf:quota", {} as never);

@@ -62,8 +62,6 @@ import { markOf, programMarks, stageMarks } from "./marks";
 import { crewMeteors } from "./meteors";
 import {
   CREW_MODEL_LABEL,
-  type CrewLabel,
-  crewLabelText,
   crewModelLabelPlacement,
   crewModelLabelsVisible,
 } from "./modelLabels";
@@ -149,8 +147,10 @@ export type CrewOrbitProps = {
   extent?: number;
   /** The Firstmate, painted between the far and near layers. */
   children?: React.ReactNode;
-  /** Display words only; identity and routing remain on the task board. */
-  labels?: Readonly<Record<string, CrewLabel>>;
+  /** Display labels only; identity and routing remain on the task board. */
+  names?: Readonly<Record<string, string>>;
+  /** The labels are task keys, which sit in the code font as keys do everywhere. */
+  labelsInMono?: boolean;
   /** What each crewmate's summary says, by task id. */
   facts?: Readonly<Record<string, CrewFacts>>;
   /** A click on the crewmate being read. */
@@ -401,7 +401,8 @@ export function CrewOrbit({
   model,
   extent = CREW_FIT.extentPx,
   children,
-  labels,
+  names,
+  labelsInMono = false,
   facts,
   onOpen,
   summaryRoom,
@@ -629,22 +630,22 @@ export function CrewOrbit({
     read();
     return observeSummaryRoom?.(read);
   }, [observeSummaryRoom]);
-  const labelKey = JSON.stringify(labels);
+  const labelKey = JSON.stringify(names);
   // A reroute or a retitle writes other words on the same button. Its fade
   // (./modelLabels.css) replays there, so the keyboard focus stays on it.
-  const labelsShown = useRef(labels);
+  const labelsShown = useRef(names);
   useLayoutEffect(() => {
     const before = labelsShown.current;
-    labelsShown.current = labels;
-    for (const [id, label] of Object.entries(labels ?? {})) {
+    labelsShown.current = names;
+    for (const [id, label] of Object.entries(names ?? {})) {
       const element = nameRefs.current.get(id);
       const was = before?.[id];
-      if (!element || !was || crewLabelText(was) === crewLabelText(label)) continue;
+      if (!element || !was || was === label) continue;
       element.style.animation = "none";
       void element.offsetWidth;
       element.style.removeProperty("animation");
     }
-  }, [labels]);
+  }, [names]);
   const colorsRef = useRef<CrewColors>({
     accent: [127, 220, 255],
     hot: [255, 162, 87],
@@ -1281,7 +1282,7 @@ export function CrewOrbit({
         if (element.parentElement?.style.transform !== transform)
           element.parentElement?.style.setProperty("transform", transform);
         const glyphTarget = Boolean(
-          computers && (!namedClusters.has(cm.computerId ?? HOME_COMPUTER) || !labels?.[cm.id]),
+          computers && (!namedClusters.has(cm.computerId ?? HOME_COMPUTER) || !names?.[cm.id]),
         );
         const hidden = writeLabelButton(element, cm, placement.width, glyphTarget);
         const ring = rings.indexOf(cm.computerId ?? HOME_COMPUTER);
@@ -1584,14 +1585,15 @@ export function CrewOrbit({
         <fieldset
           className="fm-crew-model-names"
           aria-label={m.crewLabels()}
+          data-crew-labels-mono={labelsInMono ? "" : undefined}
           hidden={!singleOrbit && !computers}
         >
           {Object.entries(
             computers
-              ? Object.fromEntries(model.present().map((id) => [id, labels?.[id]]))
-              : (labels ?? {}),
+              ? Object.fromEntries(model.present().map((id) => [id, names?.[id]]))
+              : (names ?? {}),
           ).map(([id, label]) => {
-            const name = crewLabelText(label) || (facts?.[id]?.task.title ?? id);
+            const name = label || (facts?.[id]?.task.title ?? id);
             return (
               <div className="fm-crew-model-anchor" data-crew-model-anchor={id} key={id}>
                 <button
@@ -1616,7 +1618,7 @@ export function CrewOrbit({
                   {computers && (!namedClusters.has(computers.groupOf(id)) || !label) ? (
                     <span className="fm-computer-crew-accessible">{name}</span>
                   ) : (
-                    <LabelLines label={label} />
+                    <LabelLines text={label} />
                   )}
                 </button>
               </div>

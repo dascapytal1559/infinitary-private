@@ -883,25 +883,6 @@ describe("crew tools", () => {
 });
 
 describe("spawn_crewmate on the graph (task-system P2)", () => {
-  // The approved plan for short work titles: the first mate writes one as it starts work.
-  it("carries the short title the first mate wrote beside the title", async () => {
-    const { delegate, byName } = toolset();
-    await byName.get("spawn_crewmate")?.execute("t1", {
-      title: "Write the setup guide for new contributors",
-      short_title: "Setup guide",
-      goal: "A new contributor can set the project up from the guide alone",
-      user_words: "write the setup guide",
-    });
-    expect(delegate.commission).toHaveBeenCalledWith({
-      title: "Write the setup guide for new contributors",
-      intent: {
-        goal: "A new contributor can set the project up from the guide alone",
-        userWords: "write the setup guide",
-      },
-      shape: { short_title: "Setup guide" },
-    });
-  });
-
   it("carries parent, blocked_by and priority, and after_task stays an alias", async () => {
     const { delegate, byName } = toolset();
     await byName.get("spawn_crewmate")?.execute("t1", {
@@ -955,9 +936,9 @@ describe("spawn_crewmate's groups (contract v4.12, primitives P7)", () => {
     return tools.find((tool) => tool.name === "spawn_crewmate")?.parameters as Schema;
   };
 
-  // Twenty with short_title, which the approved plan for the home page's short work titles adds.
   it("serves twenty top-level parameters, the two groups one level deep", () => {
     const properties = spawnSchema().properties ?? {};
+    // The twentieth is short_title (docs/task-record.md, "A task's short title").
     expect(Object.keys(properties)).toHaveLength(20);
     expect(Object.keys(properties.shape?.properties ?? {})).toEqual([
       "ongoing",

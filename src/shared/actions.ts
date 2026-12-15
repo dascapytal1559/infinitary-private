@@ -61,7 +61,7 @@ import type { Appearance, Layout } from "./preferences";
 import { normalizePrivateSite, type PrivateSitesView } from "./privateSites";
 import { projectSettingsRead } from "./projectSettingsRead";
 import { projectSetupProposalSchema } from "./projectSetup";
-import { catalogEntry } from "./providers";
+import { catalogEntry, speedOffersLine } from "./providers";
 import { type RoutingSettings, restoredPins } from "./quota";
 import { reasoningWordInEnglish } from "./reasoning";
 import type { ReleaseNotesView } from "./releaseTracking";
@@ -605,7 +605,7 @@ const actionLines = {
         throw new Error(
           [m.devicesSourceNotMac({ device: label }), m.devicesSourceKeepsVersion()].join(" "),
         );
-      if (installedThere(device)) throw new Error(installItThereWords(label));
+      if (installedThere(device, device.otherVersion)) throw new Error(installItThereWords(label));
       const cardId = `app-device-update-${cardSlug(device.id)}`;
       const title = `Update Infinitary on ${label}`;
       const stops = "Its running work stops for a moment and goes on after.";
@@ -875,14 +875,17 @@ const actionLines = {
     toRequest: () => [],
     readValue: (c) => ({ ready: (c as { modelReady: boolean }).modelReady }),
   },
-  "account-sign-in": guidance(
-    "intelligence",
-    "hands",
-    "Add or sign in again to an account in Settings → Intelligence.",
-    ["inf:accounts:add", "inf:accounts:sign-in"],
-    "subscriptions",
-    "account sign-in requested",
-  ),
+  "account-sign-in": {
+    ...guidance(
+      "intelligence",
+      "hands",
+      "Add or sign in again to an account in Settings → Intelligence.",
+      ["inf:accounts:add", "inf:accounts:sign-in"],
+      "subscriptions",
+      "account sign-in requested",
+    ),
+    waitsOnPerson: true,
+  },
   "custom-connection": guidance(
     "intelligence",
     "hands",
@@ -1050,7 +1053,16 @@ const actionLines = {
     line: "Check an integration's connection now when asked; its row and integrations read the same answer.",
     toRequest: (v) => [v.id],
     readValue: (c) => ({ integrations: integrationsBrief(c as IntegrationsView) }),
-    done: (v) => `Checked integration ${v.id}`,
+    // A check whose answer changed the checked row names it; one that found it as it was is no line.
+    trailOf: ([id], result, before) => {
+      const rowOf = (view: unknown) =>
+        integrationsBrief(view as IntegrationsView).find((row) => row.id === id);
+      const now = rowOf(result);
+      return now && JSON.stringify(now) !== JSON.stringify(rowOf(before))
+        ? { name: now.name }
+        : null;
+    },
+    done: (v) => `Checked integration ${v.name}`,
   },
   "forge-sign-out": {
     area: "projects",
@@ -1205,7 +1217,7 @@ const actionLines = {
     change: "inf:models:speed:set",
     current: "inf:models:slots",
     value: z.strictObject({ key: z.string().regex(/^[^/]+\/.+$/), speed: crewSpeedSchema }),
-    line: "Set one Codex model’s crew speed across supporting accounts. Ultrafast uses 8× plan allowance or 6× purchased credits; Standard is the default. The first mate and Decisions stay Standard.",
+    line: `Set one model’s crew speed across supporting accounts, for a provider that offers one. ${speedOffersLine()} Standard is the default. The first mate and Decisions stay Standard.`,
     toRequest: (v) => [v.key, v.speed],
     readValue: (c) => ({ slots: c }),
     done: (v) => `${v.key}: ${SPEED_NAMES[crewSpeedSchema.parse(v.speed)]}`,

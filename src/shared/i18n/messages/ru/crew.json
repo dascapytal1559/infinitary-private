@@ -1,7 +1,7 @@
 {
   "crewAPart": "Часть",
   "crewFirstmateLabel": "Старпом — {state}",
-  "crewLabels": "Названия работ и моделей экипажа",
+  "crewLabels": "Подписи экипажа",
   "crewNextComputers": "Следующие компьютеры",
   "crewNextProjects": "Следующие проекты",
   "crewOrbitLabel": "Экипаж — работают: {working}, свободны: {idle}",

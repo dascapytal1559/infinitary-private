@@ -7,7 +7,7 @@ source:
   "#general":
     "29a5c99d0d2bd918"
   "#appearance":
-    "5874f4752b326aea"
+    "8bed6807b7926c5d"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -112,9 +112,8 @@ Com **Seus painéis** desativado, a lista aparece abaixo do interruptor em **Aju
   Você ainda pode redimensionar cada cartão.
 - **Manter os cartões maximizados** mantém todos os cartões maximizados depois que você maximiza um, até você restaurar um.
 - **Mostrar as visualizações lado a lado em janelas largas** vem ativado e mostra a lista de cartões, o cartão e a conversa como colunas em uma janela larga.
-- **Títulos dos trabalhos da tripulação** mostra um título curto para o trabalho de cada tripulante, escrito pelo seu imediato, enquanto seus tripulantes usam só uma órbita.
-  Vem ativado.
-- **Nomes dos modelos da tripulação** mostra os nomes dos modelos enquanto seus tripulantes usam só uma órbita.
+- **Rótulos da tripulação** escolhe o que o rótulo de cada tripulante mostra na animação da tripulação: **Modelo**, o padrão, **Chave da tarefa**, **Título curto**, poucas palavras que nomeiam a tarefa, ou **Desativado**.
+  Os rótulos aparecem enquanto uma órbita tem 12 tripulantes ou menos, e apontar para um tripulante ainda abre o resumo dele.
 - **Agrupar a animação da tripulação por projeto** reúne os tripulantes de cada projeto na animação da tripulação, seja qual for o computador que os executa.
   Vem desligado e aparece enquanto você tiver dois projetos ou mais.
   A busca de comandos e o seu imediato também podem alterá-lo.

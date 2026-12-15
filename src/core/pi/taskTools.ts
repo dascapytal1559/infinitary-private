@@ -5,10 +5,11 @@ import { HOLD_KINDS, isOverridable, type OverridableHold, overrideRefusal } from
 import { type ReasoningChoice, reasoningChoiceSchema } from "@shared/modelSlots";
 import type { PlacementRequirements } from "@shared/placement";
 import type { PlanChange } from "@shared/planParts";
+import { speedOffersLine } from "@shared/providers";
 import type { RequiredActionRevisionInput } from "@shared/requiredActions";
 import { CLASSIFIABLE_KINDS, type WorkShapeAsk } from "@shared/routingPolicy";
 import type { TaskPolicyEdits } from "@shared/taskPolicies";
-import { SHORT_TITLE_MAX } from "@shared/taskTitle";
+import { SHORT_TITLE_MAX, SHORT_TITLE_WORDS } from "@shared/taskTitle";
 import { type Static, Type } from "typebox";
 import { answerKindRefusal, parseSpawnIntent, type SpawnIntent } from "../orchestrator/intentBrief";
 import { ANSWER_WHOLE_MAX_CHARACTERS } from "../session/answerFiles";
@@ -51,6 +52,7 @@ import {
 export type TaskToolsDelegate = {
   plan(input: {
     title: string;
+    shortTitle?: string;
     intent: SpawnIntent;
     repoId?: string;
     parent?: string;
@@ -71,6 +73,7 @@ export type TaskToolsDelegate = {
     /** The standing direction's id behind the model, runs_on and policy edits. */
     direction?: string;
     title?: string;
+    shortTitle?: string;
     goal?: string;
     priority?: number;
     /** A task ref, or the empty string to clear the parent. */
@@ -99,8 +102,6 @@ export type TaskToolsDelegate = {
     mergeFrom?: string[];
     /** The branch name the first mate wrote, before it starts; empty clears it. */
     branch?: string;
-    /** The two or three words the home page draws over its crewmate; empty clears them. */
-    shortTitle?: string;
     /** The branch it starts from and its change goes into, checked, before it starts; empty clears it. */
     into?: string;
     /** The blocked_by task whose approved merge starts it, before it starts; empty clears it. */
@@ -206,15 +207,6 @@ const PRIORITY = Type.Optional(
   }),
 );
 
-/**
- * The two or three words the home page draws over a task's crewmate
- * (docs/task-record.md, "A task's short title"). Its rule is said here alone;
- * spawn_crewmate and update_task point to it.
- */
-const SHORT_TITLE_PARAM = Type.String({
-  description: `The work in two or three words for the home page, at most ${SHORT_TITLE_MAX} characters, e.g. "Setup guide": written by you, never the title cut short. Always give one, and a new one with a new title.`,
-});
-
 const START_POLICY_VALUES = ["when-ready", "on-request"] as const;
 
 const START_POLICY = stringEnum(START_POLICY_VALUES, {
@@ -234,6 +226,9 @@ const TAGS_PARAM = Type.Array(Type.String(), {
     "Its project's tag names (project-tags): exactly these, an empty list none. Set only as the captain asks.",
 });
 
+/** A task's short title as every tool that writes a title asks for it (docs/task-record.md). */
+export const SHORT_TITLE_DESCRIPTION = `Its name in at most ${SHORT_TITLE_WORDS} words and ${SHORT_TITLE_MAX} chars, in the title's language, where a label holds only a few words, e.g. "Bridge alpha". Write one with every title.`;
+
 export function createTaskTools(delegate: TaskToolsDelegate) {
   const tagsOf = (task: string, names: string[]): string =>
     delegate.tags ? delegate.tags({ task, names }) : "Tags are not available here.";
@@ -250,7 +245,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         description:
           'Sentence-case title saying what it does (max 64 chars), e.g. "Ship the bridge to alpha", not its place in a plan',
       }),
-      short_title: Type.Optional(SHORT_TITLE_PARAM),
+      short_title: Type.Optional(Type.String({ description: SHORT_TITLE_DESCRIPTION })),
       goal: Type.String({ description: "As spawn_crewmate's goal." }),
       user_words: Type.Optional(Type.String({ description: "As spawn_crewmate's user_words." })),
       constraints: Type.Optional({
@@ -372,8 +367,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(params.moment ? { side_effect_moment: params.moment } : {}),
         ...(params.moment_tag?.trim() ? { side_effect_tag: params.moment_tag.trim() } : {}),
         ...(params.unsafe_data_reader ? { unsafe_data_reader: true } : {}),
-        ...(params.branch?.trim() ? { branch: params.branch.trim() } : {}),
-        ...(params.short_title?.trim() ? { short_title: params.short_title } : {}),
+        ...(params.branch === undefined ? {} : { branch: params.branch }),
         ...(into && "into" in into && into.into ? { into: into.into } : {}),
       };
       const intent = parseSpawnIntent({
@@ -386,6 +380,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       if (contradicts) return { text: `Nothing was filed. ${contradicts}` };
       const planned = delegate.plan({
         title: params.title,
+        ...(params.short_title !== undefined ? { shortTitle: params.short_title } : {}),
         intent,
         ...(params.repo_id ? { repoId: params.repo_id } : {}),
         ...(params.parent ? { parent: params.parent } : {}),
@@ -409,7 +404,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
     description: [
       "Edit tasks; only unstarted open work can change project.",
       "Only captain-requested start_again replaces dropped work, keeping saved work/waits and returning a new key.",
-      "Drop with drop true and reason; confirm true also supersedes open children. Use replaced_by for replacement, settle_task for started work.",
+      "Drop with drop true and reason; confirm true also supersedes open children. Use replaced_by for replacement, including a required action another task already does; settle_task for started work.",
       "start_now applies edits first, stops on refusals, and starts queued work on an available model despite allowance waits.",
       "When the user names a model, pass override_model_id (start_now starts it): it keeps its key and links; never drop it to spawn a replacement.",
       "When their words keep started work going on another model, named or described (stronger, cheaper, another provider), override_model_id switches it in place, keeping its cards; with none named, pick from models_by_intelligence_bucket. A rejected result is the escalation guide's.",
@@ -421,7 +416,8 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       title: Type.Optional(Type.String({ description: "As create_task's title." })),
       short_title: Type.Optional(
         Type.String({
-          description: "As create_task's short_title, also on started work; empty clears.",
+          description:
+            "As create_task's short_title. A new title without one drops the old short title.",
         }),
       ),
       goal: Type.Optional(Type.String({ description: "New goal, one sentence" })),
@@ -503,8 +499,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       program_bound: Type.Optional(Type.Integer()),
       crew_speed: Type.Optional(
         Type.Union([stringEnum(["standard", "fast", "ultrafast"]), Type.Null()], {
-          description:
-            "Captain-only crew/summary speed next request; null inherits Models. First mate/Decisions stay Standard. Unavailable: explained Standard, same model/account. Ultrafast: 8× allowance/6× credits.",
+          description: `Captain-only crew/summary speed next request; null inherits Models. First mate/Decisions stay Standard. Unavailable: explained Standard, same model/account. Offers: ${speedOffersLine(true)}.`,
         }),
       ),
       override_model_id: Type.Optional(
@@ -600,7 +595,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           },
           {
             description:
-              "On an approved plan's key: files every part and step its card declared, with each link, in one write, and answers each key and when it starts; a second call files nothing new. changes: each part's short_title and your reading of words sent with the approval, shaped as the start-plan guide says.",
+              "On an approved plan's key: files every part and step its card declared, with each link, in one write, and answers each key and when it starts; a second call files nothing new. changes: your reading of words sent with the approval, shaped as the start-plan guide says.",
           },
         ),
       ),

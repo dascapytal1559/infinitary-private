@@ -1,9 +1,11 @@
+import type { CrewLabels } from "@shared/preferences";
 import { type TaskFacts, taskFactsOf } from "@shared/taskFacts";
 import type { ProjectView, TaskBoard, TaskDetail, TaskView } from "@shared/tasks";
+import { taskShortTitle } from "@shared/taskTitle";
 import { useEffect, useMemo, useState } from "react";
 import { useModelNames } from "../../app/useModelNames";
 import { appReadExecutor } from "../../plugins/reads/appExecutor";
-import { type CrewLabel, shortModelName } from "./modelLabels";
+import { shortModelName } from "./modelLabels";
 import { projectFact } from "./projectFact";
 
 /**
@@ -76,48 +78,60 @@ export function useBoardRows(): readonly TaskView[] | null {
   return tasks;
 }
 
-/** Which lines Settings → Appearance shows on each crewmate's label. */
-export type CrewLabelLines = { titles: boolean; models: boolean };
-
 /** Labels and facts follow the same sequenced board as Tasks, including reroutes,
  * and the one model-name lookup (`useModelNames`), including by-name models.
+ * Off shows no labels, so it has none.
  */
-export function useCrewBoard({ titles, models }: CrewLabelLines): {
-  labels: Readonly<Record<string, CrewLabel>>;
+export function useCrewBoard(labels: CrewLabels): {
+  names: Readonly<Record<string, string>> | undefined;
   facts: Readonly<Record<string, CrewFacts>>;
 } {
   const tasks = useBoardTasks();
   const modelName = useModelNames();
-  const labels = useMemo(
-    () => crewLabels(tasks, modelName, { titles, models }),
-    [tasks, modelName, titles, models],
+  return useMemo(
+    () => ({
+      names: labels === "off" ? undefined : crewLabelNames(tasks, labels, modelName),
+      facts: crewFacts(tasks, modelName),
+    }),
+    [tasks, labels, modelName],
   );
-  const facts = useMemo(() => crewFacts(tasks, modelName), [tasks, modelName]);
-  return { labels, facts };
 }
 
 function inOrbit(task: Pick<TaskView, "kind" | "status">): boolean {
   return task.kind === "work" && task.status === "active";
 }
 
-/** A reroute or late catalog changes only the display projection. Work with
- * no short title shows its model alone, never its title cut short, and a
- * crewmate with no line to show has no entry. */
-export function crewLabels(
-  tasks: readonly Pick<TaskView, "id" | "kind" | "status" | "model" | "shortTitle">[],
+/**
+ * Each crewmate's label for a choice other than Off: its model, or its task's
+ * key or short title (`taskShortTitle`), which a task has from its arrival.
+ */
+export function crewLabelNames(
+  tasks: readonly Pick<
+    TaskView,
+    "id" | "kind" | "status" | "model" | "key" | "title" | "shortTitle"
+  >[],
+  labels: Exclude<CrewLabels, "off">,
   modelName: (model: string) => string,
-  lines: CrewLabelLines,
-): Readonly<Record<string, CrewLabel>> {
+): Readonly<Record<string, string>> {
+  if (labels === "model") return crewModelNames(tasks, modelName);
   return Object.fromEntries(
-    tasks.flatMap((task) => {
-      const title = lines.titles && inOrbit(task) ? task.shortTitle : undefined;
-      const model =
-        lines.models && inOrbit(task) && task.model
-          ? shortModelName(modelName(task.model))
-          : undefined;
-      if (!title && !model) return [];
-      return [[task.id, { ...(title ? { title } : {}), ...(model ? { model } : {}) }]];
-    }),
+    tasks.flatMap((task) =>
+      inOrbit(task) ? [[task.id, labels === "key" ? task.key : taskShortTitle(task)]] : [],
+    ),
+  );
+}
+
+/** A reroute or late catalog changes only the display projection. Before
+ * assignment a crewmate has no entry, so its label stays empty. Drops a leading
+ * "Claude " on the home page while Settings and summaries keep the full name. */
+export function crewModelNames(
+  tasks: readonly Pick<TaskView, "id" | "kind" | "status" | "model">[],
+  modelName: (model: string) => string,
+): Readonly<Record<string, string>> {
+  return Object.fromEntries(
+    tasks.flatMap((task) =>
+      inOrbit(task) && task.model ? [[task.id, shortModelName(modelName(task.model))]] : [],
+    ),
   );
 }
 

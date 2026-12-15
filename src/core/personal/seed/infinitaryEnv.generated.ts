@@ -239,7 +239,10 @@ declare module "@infinitary/contracts" {
     firstmate?: "assigned" | "handed";
     kind: "work" | "question" | "decision" | "operation";
     title: string;
-    /** The work in two or three words, at most 24 characters, when the first mate gave it one. Absent otherwise, and on older homes. */
+    /**
+     * Its name in at most three words, as its title's author wrote it. Absent when none was written,
+     * and on an older home: the title's first three words stand in for it.
+     */
     shortTitle?: string;
     goal: string | null;
     /** 0 urgent .. 3 low. */
@@ -284,8 +287,16 @@ declare module "@infinitary/contracts" {
      * state. Absent while it is not pinned, and on an older home.
      */
     pinnedAt?: number;
-    /** Its parts: how many, how many are closed, and the closed ones' ids in the order they closed, oldest first (absent on an older home). */
-    children: { total: number; closed: number; closedIds?: string[] };
+    /**
+     * Its parts: how many, how many are closed, and the closed ones' ids in the order they closed, oldest first (absent on an older home).
+     * \`tree\` counts every task under it at any depth the same way, on a board row one of whose parts has parts of its own.
+     */
+    children: {
+      total: number;
+      closed: number;
+      closedIds?: string[];
+      tree?: { total: number; closed: number; closedIds: string[] };
+    };
     /** Reachable shown ready decision, null on hidden/working/closed tasks. */
     waitingCardId: string | null;
     /** A saved marked answer waits for the captain’s Done, even after it is read. */
@@ -1018,8 +1029,10 @@ declare module "@infinitary/contracts" {
     font: { fonts: { app?: string; reading?: string; code?: string } };
     "window-wash": { strength: number };
     "window-size": { size: number };
+    /** Whether the crew labels show at all, whatever they show. */
     "crew-model-names": { visible: boolean };
-    "crew-work-titles": { visible: boolean };
+    /** What each crewmate's label in the crew animation shows: its model, its task's key, its task's short title, or nothing. */
+    "crew-labels": { label: "model" | "key" | "short" | "off" };
     "dependency-arrows": { side: "off" | "left" | "right" };
     "queued-rows": { lines: "one" | "two" };
     /** Whether the ambient music is on, paused by the captain, its style and its volume in percent. */
@@ -1518,12 +1531,12 @@ declare module "@infinitary/contracts" {
     | "copy-stop"
     | "cost-limit"
     | "crew-grouping"
+    | "crew-labels"
     | "crew-model-names"
     | "crew-reasoning"
     | "crew-slots"
     | "crew-slots-reset"
     | "crew-speed"
-    | "crew-work-titles"
     | "custom-connection-file"
     | "decision-model"
     | "decision-use-off"

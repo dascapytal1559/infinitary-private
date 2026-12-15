@@ -93,6 +93,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | folder picker | sélecteur de dossier | The system window for choosing a folder, as the app's own message names it. |
 | font (Settings → Appearance) | police | |
 | Fork (badge on a setting only this fork has) | Fork | One word, after the setting's name. |
+| frame (a frame inside a web page) | cadre | Masculine; in the administrator guide's section on the crew's browser. |
 | Full access | Accès complet | a Crew actions mode |
 | gate (the checks work passes before it merges) | point de contrôle | "Ici, rien ne passe par un point de contrôle"; kept apart from "les vérifications". |
 | Group Policy (Windows) | stratégie de groupe | Windows’s own French name. |
@@ -212,6 +213,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | tag (a project's name for a kind of task) | étiquette | The catalog's own word ("Étiquettes", "Ajouter une étiquette"), plain French for a label put on a thing; feminine, so "une étiquette renommée"; a task "porte" one and the verb is "étiqueter". |
 | task | tâche | Feminine, so feed lines about a task agree ("Terminée", "Écartée"). |
 | task board / its lanes | tableau des tâches / En attente de vous, Réserve, En attente, En cours, Terminées · 7 j | |
+| tenant (a Microsoft Entra tenant) | locataire | Microsoft's own French word ("restrictions de locataire"); in the administrator guide's section on the crew's browser. |
 | Text size; Text Size, Control Center (iOS's own names) | Taille du texte; Taille du texte, centre de contrôle | iOS's own French names for the control. |
 | the checks | les vérifications | "Les vérifications ont réussi", "ont échoué", "sont en cours". |
 | the project's host | l’hébergeur du projet | |
@@ -233,7 +235,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | web search (Settings > Intelligence list) | recherche web | Exa Free keeps its own name. |
 | where the project lives | là où le projet est hébergé | |
 | window wash | voile de la fenêtre | The theme color laid over the blurred background. |
-| work title (over a crewmate) | titre du travail | The short title over a crewmate on the home page, two or three words; never "titre provisoire". |
+| workflow run (GitHub Actions) | exécution de workflow | "Une exécution de workflow échoue"; the workflow itself stays "workflow" (masculine). |
 | working copy | copie de travail | |
 | workspace (the personal one) | espace de travail | It "construit sur place", with no "copie de travail". |
 | worktree (never said) | copie de travail | |

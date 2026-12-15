@@ -254,7 +254,7 @@ export class CrewSessions {
     if (this.core.options.runbooks) {
       const served = this.core.options.runbooks.crew(
         this.core.briefs.runbookFacts(task.id, briefed.procedure, binding.backend),
-        crewServing(policy),
+        crewServing(policy, this.core.options.computerPolicyOf?.(task.id)),
       );
       servedRunbooks = runbooksUnder(served.served, policy);
       Object.assign(briefed, {
@@ -746,6 +746,7 @@ export class CrewSessions {
             from: movedFrom,
             changed: "computer",
             to: this.core.moves.computerName(this.core.moves.computerOf(record)),
+            ...(moved?.joined ? { joined: true as const } : {}),
             ...(moved?.away
               ? {
                   leftBehind: {

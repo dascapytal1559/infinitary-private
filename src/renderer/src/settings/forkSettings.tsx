@@ -8,7 +8,6 @@ import { Badge } from "../design";
  * the fork only reshaped are not listed.
  */
 export const FORK_SETTINGS: Readonly<Record<string, "row" | "heading">> = {
-  "crew-work-titles": "row",
   "dependency-arrows": "heading",
   "left-side": "heading",
   // A project page's Icon row has no Settings place; this names it for the list.

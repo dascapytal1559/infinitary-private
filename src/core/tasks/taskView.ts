@@ -339,7 +339,7 @@ export function viewOf(
     ...computerMove,
     kind: record.kind,
     title: record.title,
-    ...(record.shape?.short_title ? { shortTitle: record.shape.short_title } : {}),
+    ...(record.shortTitle ? { shortTitle: record.shortTitle } : {}),
     goal: record.goal,
     priority: record.priority,
     status: record.status,

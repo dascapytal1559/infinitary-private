@@ -7,7 +7,7 @@ source:
   "#general":
     "29a5c99d0d2bd918"
   "#appearance":
-    "5874f4752b326aea"
+    "8bed6807b7926c5d"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -112,9 +112,8 @@ Con **Tus paneles** desactivado, la lista aparece debajo del interruptor en **Aj
   Aun así puedes cambiar el tamaño de cada tarjeta.
 - **Mantener las tarjetas maximizadas** mantiene maximizada cada tarjeta después de que maximizas una, hasta que restauras una.
 - **Mostrar las vistas lado a lado en ventanas anchas** está activado de forma predeterminada y muestra la lista de tarjetas, la tarjeta y la conversación como columnas en una ventana ancha.
-- **Títulos de trabajo de la tripulación** muestra un título corto del trabajo de cada tripulante, que escribe tu primer oficial, mientras tus tripulantes usan una sola órbita.
-  Viene activado.
-- **Nombres de los modelos de la tripulación** muestra los nombres de los modelos mientras tus tripulantes usan una sola órbita.
+- **Etiquetas de la tripulación** elige qué muestra la etiqueta de cada tripulante en la animación de la tripulación: **Modelo**, la opción predeterminada, **Clave de tarea**, **Título corto**, unas pocas palabras que nombran su tarea, o **Desactivado**.
+  Las etiquetas se muestran mientras una órbita tiene 12 tripulantes o menos, y al señalar a un tripulante se sigue abriendo su resumen.
 - **Agrupar la animación de la tripulación por proyecto** junta a los tripulantes de cada proyecto en la animación de la tripulación, sea cual sea la computadora que los ejecuta.
   Viene desactivado y aparece mientras tengas dos proyectos o más.
   También puedes cambiarlo desde la búsqueda de comandos o pedírselo a tu primer oficial.

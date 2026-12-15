@@ -25,9 +25,8 @@ const shownHead = (selector: string) => inShown(`[data-card-head] ${selector}`);
 
 test("a card from a task on another Mac names where it runs whole, however long its task's title", async () => {
   const bridge = fakeBridge(await seededHome({ title: TITLE, place: PLACE, card: CARD }));
-  // The core records that the captain saw the card, as it does. The window
-  // sends that sighting some time after the card draws, so a slow run sends
-  // it before the last check and a fast one after it.
+  // The window reports the card it draws as seen whenever its page holds the
+  // focus, which an earlier file in the same browser session can leave it holding.
   bridge.answer("inf:cards:seen-update", { ok: true });
   await openWindow(bridge);
   for (const size of [SMALLEST_WINDOW, { width: 1200, height: 800 }]) {

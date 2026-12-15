@@ -80,20 +80,6 @@ describe("a look sent to a view that may not know sizes below 100", () => {
   });
 });
 
-// A view reads the look strictly, so one whose hello does not list
-// `crew-work-titles` is never sent the switch, on either way it hears the look.
-it("leaves the crew work titles switch out of the look for a view that does not list it", () => {
-  const older = { protocolVersion: "16.0.0", system: "macos", changes: ["side-by-side-views"] };
-  const newer = { ...older, changes: ["side-by-side-views", "crew-work-titles"] };
-  const known = { theme: "dark", showCrewModelNames: true, sideBySideViews: false };
-  const look = { ...known, showCrewWorkTitles: false };
-  expect(lookFor("inf:settings:appearance:get", look, unreadLook(older))).toEqual(known);
-  expect(
-    lookFor("inf:shell:preferences", { appearance: look, layout: {} }, unreadLook(older)),
-  ).toEqual({ appearance: known, layout: {} });
-  expect(lookFor("inf:settings:appearance:get", look, unreadLook(newer))).toEqual(look);
-});
-
 it("answers and pushes an android phone as ios to a connected view that does not list android-system", async () => {
   const pixel: DeviceView = {
     id: "pixel",
@@ -125,4 +111,26 @@ it("answers and pushes an android phone as ios to a connected view that does not
   expect((await current.push((push) => push.channel === "inf:devices")).payload).toEqual([pixel]);
   await older.close();
   await current.close();
+});
+
+// INF-13043: a work service's join into its home that was taken back is a new
+// field of the device list, which a view whose hello does not list
+// `work-joins-home` reads strictly, so it hears the row without it.
+describe("a device list sent to a view that may not know a work service's join", () => {
+  const service = {
+    id: "d-work",
+    name: "Studio Mac",
+    kind: "work",
+    system: "macos",
+    joinFailed: true,
+  };
+  const older = { protocolVersion: "16.0.0", system: "ios", changes: ["card-files"] };
+  const newer = { ...older, changes: ["card-files", "work-joins-home"] };
+
+  it("leaves joinFailed out for a view that does not list work-joins-home, and keeps it for one that does", () => {
+    const { joinFailed: _, ...without } = service;
+    expect(lookFor("inf:devices", [service], unreadLook(older))).toEqual([without]);
+    expect(lookFor("inf:devices:push", service, unreadLook(older))).toEqual(without);
+    expect(lookFor("inf:devices", [service], unreadLook(newer))).toEqual([service]);
+  });
 });

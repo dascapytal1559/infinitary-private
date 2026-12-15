@@ -14,6 +14,19 @@ import type { CoreInvokeChannel } from "./ipc";
 export type ActionTier = "asked" | "own-words" | "hands" | "yours" | "judgment";
 export type ActionLine = {
   alwaysTrail?: boolean;
+  /**
+   * Its channels wait on a person, such as a browser sign-in that can take
+   * minutes: they run at once, beside the ordered Settings writes, never in
+   * line with them. Queued, one Settings write that never ended held a
+   * Connect on the welcome screen with no end and no word.
+   */
+  waitsOnPerson?: true;
+  /**
+   * Another line on the same request whose value also shows every change
+   * this one's does: when both changed, that line's trail says it, so one
+   * step writes one Activity line, never two for the same change.
+   */
+  saidBy?: string;
   /** Settings owned inside a shared request object (or its selector enum). */
   fields?: string[];
   /**
@@ -110,6 +123,15 @@ export type ActionLine = {
     result: unknown,
     before: unknown,
   ) => Record<string, unknown> | null;
+  /**
+   * A `trailOf` line whose act changes one setting of several (an
+   * integration's action, a computer's switch): which one, and its state
+   * before and after, from the value `trailOf` said, so the captain's steps
+   * on it settle as one run and steps on another never join it
+   * (docs/orchestrator-contract.md, "Settled runs"). Absent, each act is a
+   * line of its own.
+   */
+  settlesAs?: (said: Record<string, unknown>) => { target: string; from: unknown; to: unknown };
   /** What the handler's answer tells the first mate beside the value read after, for an act. */
   answers?: (result: unknown) => Record<string, unknown>;
   /**

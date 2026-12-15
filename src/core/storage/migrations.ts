@@ -7,6 +7,7 @@ import {
   addCardLiveReads,
   addCardMessageFiles,
   addCardMessagePictures,
+  addCardWriterColumns,
   clearInterimAnswers,
   migrateCardEffects,
   migrateOneMergeEffect,
@@ -1707,11 +1708,48 @@ export const MIGRATIONS: readonly Migration[] = [
   addTaskTimeTotals,
   // A project's optional icon (docs/saved-data-compatibility.md). A new table
   // no published view reads; ProjectIconStore is its one writer. Dropping the
-  // table reverses it.
+  // table reverses it. Kept at slot 175 so existing fork databases keep their
+  // applied migration history intact (FORK.md).
   `CREATE TABLE project_icons (
      project_id TEXT PRIMARY KEY,
      hash TEXT,
      png BLOB,
      asked INTEGER NOT NULL DEFAULT 0
    )`,
+  // CardStore alone writes attribution; drop the three nullable columns to reverse.
+  addCardWriterColumns,
+  // A task's short title (docs/task-record.md, "A task's short title"): null
+  // on every existing task, which reads its title's first three words, after
+  // carrying forward any short title earlier fork builds kept in task_contracts.
+  // `TaskService` is the only writer; no published view reads it. Dropping
+  // the column reverses it.
+  (db) => {
+    addColumn(db, "tasks", "short_title", "TEXT");
+    db.exec(
+      `UPDATE tasks
+         SET short_title = (
+           SELECT trim(json_extract(c.value_json, '$.short_title'))
+             FROM task_contracts c
+            WHERE c.task_id = tasks.id
+              AND json_valid(c.value_json)
+              AND json_type(c.value_json, '$.short_title') = 'text'
+              AND length(trim(json_extract(c.value_json, '$.short_title'))) > 0
+         )
+       WHERE short_title IS NULL
+         AND EXISTS (
+           SELECT 1 FROM task_contracts c
+            WHERE c.task_id = tasks.id
+              AND json_valid(c.value_json)
+              AND json_type(c.value_json, '$.short_title') = 'text'
+              AND length(trim(json_extract(c.value_json, '$.short_title'))) > 0
+         )`,
+    );
+  },
+  // The registry an added npm runbook or panel was packed from, which the
+  // administrator's install sources judge it by (docs/managed-policy.md,
+  // "Install sources"). Null on every existing row: such an item counts as
+  // from an unknown registry, so a policy that limits npm keeps it from
+  // serving until it is added again. `PluginRecords` is the only writer; no
+  // published view reads it. Dropping the column reverses it.
+  (db) => addColumn(db, "plugins", "registry", "TEXT"),
 ];

@@ -95,6 +95,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | font (Settings → Appearance) | 字體 | |
 | forget (a computer, on the phone) | 忘記 | As Apple's 忘記此網路; Leave stays 退出. |
 | Fork (badge on a setting only this fork has) | 分叉 | One word, after the setting's name. |
+| frame (a frame inside a web page) | 框架 | In the administrator guide's section on the crew's browser. |
 | Full access | 完整存取 | a Crew actions mode |
 | gate (the checks work passes before it merges) | 把關 | As in 不經過把關; 閘門 and 關卡 are avoided. |
 | Group Policy (Windows) | 群組原則 | Microsoft's own Taiwan name. |
@@ -229,6 +230,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | task | 任務 | Counter 項, as in 另一項任務. |
 | task board | 任務看板 | 看板 alone for the Board view. |
 | task key | 任務編號前綴 | The letters tasks are numbered with, such as {key}-1; 鍵 alone would read as a keyboard key. |
+| tenant (a Microsoft Entra tenant) | 租用戶 | Microsoft Taiwan's word; in the administrator guide's section on the crew's browser. |
 | Text size; Text Size, Control Center (iOS's own names) | 文字大小; 文字大小, 控制中心 | iOS's own Chinese names for the control. |
 | the app (thread author, "app") | 程式 / Infinitary | 程式 as a short label, Infinitary where a sentence needs the app's name. |
 | the checks (passed / failed / running) | 檢查（已通過 / 未通過 / 執行中） | Always keeps the word 檢查, as the English keeps "checks". |
@@ -251,7 +253,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | waiting on others (sub-line under Working) | 等待他人 | |
 | web search (Settings > Intelligence list) | 網頁搜尋 | Exa Free keeps its own name. |
 | where the project lives | 專案所在處 | Used for the host in general; a named host follows 在, as in 在 GitHub 合併. |
-| work title (over a crewmate) | 工作標題 | The short title over a crewmate on the home page, two or three words. |
+| workflow run (GitHub Actions) | 工作流程執行 | 「工作流程執行失敗」; the workflow itself is 工作流程. |
 | working copy | 工作副本 | Not 工作樹 (worktree). |
 | workspace (the personal workspace) | 工作區 | Taiwan's software word; 工作空間 is avoided. |
 | worktree (never said) | 工作副本 | Never 工作樹. |

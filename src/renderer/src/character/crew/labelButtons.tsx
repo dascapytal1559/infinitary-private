@@ -3,7 +3,7 @@
 import { type RefObject, useCallback, useLayoutEffect, useRef } from "react";
 import { writeStyle } from "./domWrites";
 import { type FocusLightInput, lightTarget } from "./focusLight";
-import { CREW_MODEL_LABEL, type CrewLabel, crewLabelOrder, type StackedLabel } from "./modelLabels";
+import { CREW_MODEL_LABEL, crewLabelOrder, type StackedLabel } from "./modelLabels";
 import type { CrewmateFrame } from "./orbitFrame";
 
 /** The class a crewmate's name button takes while it stands in for its glyph. */
@@ -15,20 +15,12 @@ export type DrawnLabel = Pick<StackedLabel, "id" | "ring" | "angle" | "lit"> & {
   y: number;
 };
 
-export function LabelLines({ label }: { label: CrewLabel | undefined }) {
+export function LabelLines({ text }: { text: string | undefined }) {
+  if (!text) return null;
   return (
-    <>
-      {label?.title && (
-        <span className="fm-crew-label-title">
-          <span className="fm-crew-label-words">{label.title}</span>
-        </span>
-      )}
-      {label?.model && (
-        <span className="fm-crew-label-model">
-          <span className="fm-crew-label-words">{label.model}</span>
-        </span>
-      )}
-    </>
+    <span className="fm-crew-label-model">
+      <span className="fm-crew-label-words">{text}</span>
+    </span>
   );
 }
 

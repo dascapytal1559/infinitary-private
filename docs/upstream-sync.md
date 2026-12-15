@@ -1,0 +1,68 @@
+# Upstream sync runbook
+
+This runbook governs merging `upstream/main` into `infinitary-fork`'s local `main`.
+It keeps every departure listed in `FORK.md` and accepts upstream everywhere else.
+Nothing in a sync pushes to `upstream` or installs `/Applications/Infinitary.app`: the captain's go-live (`fork/go-live.sh` or Settings → Version → Build main and Restart) installs builds.
+
+## When it runs
+
+1. Every goodnight run (`d:goodnight-review`) runs this sync first on a normal-priority crewmate before the full unit suite, journeys and review read.
+2. A daytime sync runs on a task branch when the captain asks, using the lighter day checks in `FORK.md`, "Checks by day".
+
+## Steps
+
+1. Confirm a clean working copy on a fresh task branch off local `main`.
+2. Fetch upstream's `main` and release tags without pulling upstream's feature branches: `git fetch upstream +refs/heads/main:refs/remotes/upstream/main --tags`.
+   Fetching tags ensures `go-live.sh` and `release-phone.sh` stamp the newest upstream stable tag.
+3. Count new commits with `git rev-list --count HEAD..upstream/main`.
+   If the count is 0, report that `main` is already up to date and move straight to checks (or close a daytime sync).
+4. Preview conflicts and overlaps read-only before editing: run `git merge-tree --write-tree --name-only HEAD upstream/main`, read `git log --no-merges --oneline $(git merge-base HEAD upstream/main)..upstream/main`, and compare every upstream commit against every row of `FORK.md`, including non-conflicting commits that may build an upstream version of a fork departure or fix an issue a departure waits on.
+5. Classify every conflict and overlap under "Conflict rules" below.
+   If any item needs a captain decision, pause before committing and put all such items on one decision card, showing both sides, what each keeps and loses, and your recommended pick.
+6. Merge with history preserved: `git merge --no-ff --no-commit upstream/main`.
+   Never squash or cherry-pick upstream commits, so future syncs advance the merge base cleanly.
+7. Resolve conflicts per the rules below and any captain choices.
+8. If `pnpm-lock.yaml` or `patches/` changed, run `pnpm install --frozen-lockfile`.
+9. Regenerate every derived file whose source changed (never hand-merge `*.generated.*`, `docs/contract.json`, `Localizable.strings`, `strings.xml` or `PhoneWords.generated.json`): `pnpm generate:messages`, `node scripts/generate-messages.ts --compiled`, `pnpm generate:contract`, `node scripts/generate-phone-theme.ts`, `node scripts/generate-phone-scene.ts`, `node scripts/generate-phone-conversation.ts`, `node scripts/generate-phone-cards.ts`, `node scripts/generate-phone-settings.ts`, `node scripts/generate-runbook-fallback.ts`, `node scripts/generate-card-sections.ts`, `node scripts/generate-runbook-parts.ts`, `node scripts/generate-validation-shape.ts`, `node scripts/generate-project-file-schemas.ts`, `pnpm generate:personal-env`, `node scripts/docs-site-keyboard.ts`, `node scripts/docs-site-languages.ts --stamp docs-site/src/content/docs/<lang>/<page>` for any edited translated docs-site page, and `node scripts/reflow-docs.ts --write`.
+10. Update `FORK.md` per "Keeping FORK.md up to date" below.
+11. Commit the merge as `chore(fork): sync with upstream main (<short-sha>, <N> commits)`, listing kept departures, resolved overlaps and any captain decisions in the body.
+12. Run the checks for the time of day, then deliver through the local-only merge card and report.
+
+## Conflict rules
+
+Resolve on your own when one side is clearly right:
+
+- **Fork departure untouched by upstream**: keep the fork's departure per `FORK.md` and take upstream's surrounding changes.
+- **Upstream refactor or fix touching a fork file**: take upstream's refactor or fix and re-apply the fork's departure cleanly on top.
+- **Duplicate fix**: when both sides fixed the same defect the same way, take upstream's version and drop any departure row that no longer differs.
+- **Database migration slot collisions** (`src/core/storage/migrations.ts` and `src/core/storage/knowledgeStore.ts`): never move or renumber a migration already applied to the captain's live database (`firstmate.db` slot 175 for `project_icons`, `knowledgeStore` schema 7 for readable directions).
+  Keep each fork migration at its existing slot, append upstream's new migrations after it in upstream's order, and backfill any column whose data previously lived in a fork field.
+- **Generated files, catalogs and docs**: resolve hand-edited sources keeping both sides' keys across every catalog language (`docs/i18n.md`), then run the generators.
+
+Bring to the captain on one decision card only when:
+
+- Upstream built its own version of a feature listed in `FORK.md` or resolved an upstream issue a departure waits on; or
+- A conflict has two competing product or design directions with no clearly right side.
+
+## Keeping FORK.md up to date
+
+Settings → Features parses the table in `FORK.md` directly (`src/renderer/src/settings/forkFeatures.ts`).
+After every sync:
+
+- Drop rows replaced by upstream's own implementation or duplicate fix, and remove any retired fork-only setting from `FORK_SETTINGS`.
+- Update file paths, behavior summaries or migration slots on rows whose implementation moved.
+- Keep `AGENTS.md` under its 1,500-word ceiling and list every `docs/` page in `docs/README.md`.
+
+## Checks
+
+- **By day** (`d:fork-day-checks`, `FORK.md`, "Checks by day"): run `pnpm check:changed` bare, plus the unit and browser tests covering resolved conflicts and touched fork departures (three runs and a break check for any test file the sync itself edited).
+  Run no importer sweep, directory sweep, whole unit suite or journey loop by day.
+- **At goodnight** (`d:goodnight-review`): run `pnpm check:changed`, then the whole unit suite (`unit`, `unit-isolated`, `pure`, `browser`), the journeys covering the day's merges and the upstream merge, and one review read of the day's merges and every upstream commit touching a fork feature; file a ready-to-start fix task for each failure.
+
+## What the report names
+
+1. Range merged (`<old-base>..<upstream-head>`), commit count and any new stable tag fetched.
+2. Fork departures kept untouched, departures adapted onto upstream refactors and departures dropped or changed by captain choice.
+3. Database migration slots preserved and any data backfills added.
+4. Exact checks run and outcomes, plus any fix tasks filed during a goodnight run.
+5. Confirmation that nothing was installed or pushed to upstream.

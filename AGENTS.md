@@ -52,7 +52,7 @@ Product vision and interaction model: `.claude/skills/infinitary-design/readme.m
 8. Commit subjects are `type(scope): summary` (`CONTRIBUTING.md`). Final reports carry Intent, What changed, Verified, Risk, Not done (`docs/delivery-rigor.md`).
 9. When proposing changes (plans, merge cards, reports), label each piece plainly as a repo rule (only how we work in our own repositories) or an app change (exposed to all Infinitary users).
    Work grown from an outside issue or pull request opens its reports, plans and merge cards with the outside request (`docs/outside-intake.md`, "The outside request first").
-10. In this fork, a change's checks by day are the ones in [FORK.md](FORK.md), "Checks by day".
+10. In this fork, a change's checks by day are in [FORK.md](FORK.md), "Checks by day", and an upstream sync follows `docs/upstream-sync.md`.
 
 ## Where the ground truth lives
 

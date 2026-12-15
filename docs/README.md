@@ -123,6 +123,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `forge.md`: where a project lives, pull requests, saved change stories, batches and verification requests.
 - `public-ci.md`: public CI admission and release credential boundaries.
 - `outside-intake.md`: the daily intake rounds that answer outside issues and pull requests, the method each round's list, reader, proposer and picks task follow, how a large wave is paced, and how an accepted pull request's review starts.
+- `upstream-sync.md`: how this fork merges `upstream/main` into local `main`, conflict rules, `FORK.md` upkeep, day and goodnight checks, and what each sync reports.
 
 ## Tests, checks and releases
 

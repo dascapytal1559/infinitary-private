@@ -8,6 +8,7 @@ import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
@@ -166,12 +167,21 @@ abstract class Journey {
         repeat(MOST_CARDS) {
             if (runCatching { card()?.text }.getOrNull() == title) return
             val pager = waitFor(By.res("card-pager"), 2_000) ?: return@repeat
+            val before = rowPlace()
             val chevrons = pager.children.filter { it.isClickable }
             chevrons.lastOrNull()?.click()
-            device.waitForIdle()
+            // The chevron turns the row in an animation waitForIdle does not wait for. While it runs both cards' titles
+            // show, and the first found is the card being left, which then slides away; read then, it names the wrong
+            // card and the next press turns the row back. So the title is read once the pager names the row's new place
+            // and one title is left on the stage.
+            CardNodes.waitUntil(TURN_MS) { rowPlace() != before && device.findObjects(By.res("card-title")).size <= 1 }
         }
         assertEquals("The card never came to the stage\n${dump()}", title, card()?.text)
     }
+
+    /** The row's place as its pager names it, such as 2 of 3; null while the pager is not drawn. */
+    private fun rowPlace(): String? =
+        runCatching { device.findObject(By.res("card-pager"))?.children?.firstOrNull { !it.isClickable }?.text }.getOrNull()
 
     /** The shown card's title, or null. */
     protected fun card(): UiObject2? = waitFor(By.res("card-title"), 5_000)
@@ -213,6 +223,26 @@ abstract class Journey {
         return target
     }
 
+    /**
+     * Taps a control the app may draw again between its find and the tap, such as the message area's newest round, which
+     * the conversation page read at each reach replaces with the page's own round. UiAutomator throws
+     * StaleObjectException before it sends any touch to a node gone by the tap, so finding it again taps once; a control
+     * still gone each time fails once the wait is spent.
+     */
+    protected fun tapRedrawn(selector: BySelector, timeout: Long = WAIT_MS) {
+        val deadline = SystemClock.uptimeMillis() + timeout
+        while (true) {
+            val target = waitFor(selector, maxOf(0L, deadline - SystemClock.uptimeMillis()))
+                ?: fail("Nothing to tap: $selector\n${dump()}").let { error("unreachable") }
+            try {
+                target.click()
+                return
+            } catch (gone: StaleObjectException) {
+                if (SystemClock.uptimeMillis() >= deadline) throw AssertionError("$selector left the window each time it was found\n${dump()}", gone)
+            }
+        }
+    }
+
     protected fun requireVisible(selector: BySelector, why: String = "$selector", timeout: Long = WAIT_MS): UiObject2 =
         waitFor(selector, timeout) ?: run { fail("Never showed: $why\n${dump()}"); error("unreachable") }
 
@@ -246,6 +276,8 @@ abstract class Journey {
         const val OUT_OF_REACH_MS = 35_000L
         const val LAUNCH_MS = 20_000L
         private const val MOST_CARDS = 12
+        /** The longest a turn of the row is waited for; on a busy emulator a turn takes about a second. */
+        private const val TURN_MS = 5_000L
         private const val CONTROL_BUDGET_MS = 60_000
         private const val DUMP_LIMIT = 8_000
     }

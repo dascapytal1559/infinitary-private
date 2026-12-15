@@ -135,9 +135,8 @@ export const HomeMate = memo(function HomeMate() {
   const firstmateFolding = useShellStore((s) => s.firstmateFolding);
   const firstmateFoldStarts = useShellStore((s) => s.firstmateFoldStarts);
   const showCards = useCardUp();
-  const titles = useShellStore((s) => s.showCrewWorkTitles);
-  const models = useShellStore((s) => s.showCrewModelNames);
-  const { labels, facts } = useCrewBoard({ titles, models });
+  const crewLabels = useShellStore((s) => s.crewLabels);
+  const { names, facts } = useCrewBoard(crewLabels);
   // The project in light (docs/project-focus.md): the pill a pointer or the
   // keyboard rests on in the open row, else the focus; All projects lights all.
   const { focus, rest } = useProjectFocus();
@@ -225,7 +224,8 @@ export const HomeMate = memo(function HomeMate() {
       >
         <CrewOrbit
           model={orbit}
-          labels={labels}
+          names={names}
+          labelsInMono={crewLabels === "key"}
           facts={facts}
           onOpen={openRecord}
           summaryRoom={crewSummaryRoom}

@@ -1,7 +1,7 @@
 {
   "crewAPart": "Una parte",
   "crewFirstmateLabel": "Primer oficial - {state}",
-  "crewLabels": "Títulos de trabajo y nombres de modelo de la tripulación",
+  "crewLabels": "Etiquetas de la tripulación",
   "crewNextComputers": "Computadoras siguientes",
   "crewNextProjects": "Proyectos siguientes",
   "crewOrbitLabel": "Tripulación - {working} trabajando, {idle} en reposo",

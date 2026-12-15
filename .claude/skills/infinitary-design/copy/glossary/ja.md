@@ -101,6 +101,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | font (Settings → Appearance) | フォント | |
 | forget (a computer, on the phone) | 登録を解除 | Kept apart from 削除 (Remove) and 離脱 (Leave). |
 | Fork (badge on a setting only this fork has) | フォーク | One word, after the setting's name. |
+| frame (a frame inside a web page) | フレーム | In the administrator guide's section on the crew's browser. |
 | Full access | フルアクセス | a Crew actions mode |
 | gate | 関門 | The checks work passes before it merges; ゲート would read as a physical gate. |
 | Group Policy (Windows) | グループ ポリシー | Windows's own Japanese name. |
@@ -223,6 +224,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | task | タスク | Standard in Japanese software. |
 | task board | タスクボード | The Tasks panel's board; 列 for its columns. |
 | task key | タスクキー | The letters tasks are numbered with, such as {key}-1, as Japanese project tools say. |
+| tenant (a Microsoft Entra tenant) | テナント | Microsoft's own Japanese word; in the administrator guide's section on the crew's browser. |
 | Text size; Text Size, Control Center (iOS's own names) | テキストサイズ; テキストサイズ, コントロールセンター | iOS's own Japanese names for the control. |
 | the checks are running | チェック実行中 | Short state label. |
 | the checks failed | チェックに失敗しました | GitHub's Japanese status wording. |
@@ -246,7 +248,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Where changes go | 変更の届け先 | Row title in Settings → Projects; pairs with 届け方 for Delivery. |
 | where the project lives | プロジェクトの保管先 | Plain phrase for the remote; never リモート or オリジン. |
 | window | ウインドウ | Apple's Japanese spelling. |
-| work title (over a crewmate) | 作業タイトル | The short title over a crewmate on the home page, two or three words. |
+| workflow run (GitHub Actions) | ワークフローの実行 | 「ワークフローの実行が失敗」; the workflow itself is ワークフロー. |
 | working copy | 作業コピー | The isolated copy the app makes. |
 | workspace (the personal workspace) | ワークスペース | Plain loanword, standard in Japanese software. |
 | Wrapped (the Usage view) | Wrapped | The feature's name, never translated. |

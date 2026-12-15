@@ -101,6 +101,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | font (Settings → Appearance) | phông chữ | |
 | forget (a computer, on the phone) | Quên | Pairs with "Rời khỏi" for Leave. |
 | Fork (badge on a setting only this fork has) | Fork | One word, after the setting's name. |
+| frame (a frame inside a web page) | khung | In the administrator guide's section on the crew's browser. |
 | Full access | Toàn quyền | a Crew actions mode |
 | gate (the checks work passes before it merges) | cổng kiểm duyệt | Kept apart from "các kiểm tra" (the checks). |
 | Group Policy (Windows) | Chính sách Nhóm | |
@@ -235,6 +236,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | Take control / Return control (browser) | Tiếp quản / Trả lại quyền điều khiển | |
 | task | tác vụ | |
 | task board / its lanes | bảng tác vụ / Đang chờ bạn, Kho chờ, Đang xếp hàng, Đang làm, Xong · 7 ng | |
+| tenant (a Microsoft Entra tenant) | đối tượng thuê | Microsoft's own Vietnamese word ("hạn chế đối tượng thuê"); in the administrator guide's section on the crew's browser. |
 | terminal | cửa sổ dòng lệnh | "Terminal" stays as written when it names the macOS app. |
 | Text size; Text Size, Control Center (iOS's own names) | Cỡ chữ; Cỡ chữ, Trung tâm điều khiển | iOS's own Vietnamese names for the control. |
 | the checks | các kiểm tra | "Các kiểm tra đã đạt", "Các kiểm tra thất bại", "Các kiểm tra đang chạy". |
@@ -261,7 +263,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | where the project lives | nơi lưu trữ dự án | |
 | widget (Home Screen) | tiện ích | iOS's own word; Home Screen is "Màn hình chính". |
 | window wash | lớp phủ cửa sổ | The theme color laid over the blurred background. |
-| work title (over a crewmate) | tiêu đề công việc | The short title over a crewmate on the home page, two or three words. |
+| workflow run (GitHub Actions) | lần chạy workflow | "Một lần chạy workflow thất bại"; "workflow" stays in English. |
 | working copy | bản sao làm việc | |
 | workspace (the personal one) | không gian làm việc | |
 | worktree (never said) | bản sao làm việc | |

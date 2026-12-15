@@ -37,7 +37,7 @@ export type CrewRosterOptions = {
   /** Task ids are `<idPrefix>-<index>`. */
   idPrefix?: string;
   title?: (index: number) => string;
-  /** The short work title the first mate wrote, drawn over the crewmate's model on the home page. */
+  /** Each crewmate's short title, as its title's author wrote it; none when absent. */
   shortTitle?: (index: number) => string | undefined;
   /** A crewmate's own progress note, the newest row of that record's Activity. */
   note?: (index: number) => string | undefined;
@@ -167,14 +167,6 @@ export async function crewRoster(count: number, options: CrewRosterOptions = {})
     const worktreeDir = join(userDataDir, "crew", String(i));
     mkdirSync(worktreeDir, { recursive: true });
     const routing = options.routing?.(i);
-    const shortTitle = options.shortTitle?.(i);
-    const shape: WorkShape | undefined =
-      routing || shortTitle
-        ? {
-            ...(routing?.shape ?? { kind: "unclear" }),
-            ...(shortTitle ? { short_title: shortTitle } : {}),
-          }
-        : undefined;
     const reasoning = routing
       ? opening.get(openingKey(model, routing.served, routing.shape.rigor === "quick"))
       : undefined;
@@ -182,11 +174,12 @@ export async function crewRoster(count: number, options: CrewRosterOptions = {})
     seedTask(tasks, {
       id: `${idPrefix}-${i}`,
       title: title(i),
+      ...(options.shortTitle?.(i) ? { shortTitle: options.shortTitle(i) } : {}),
       status: "idle",
       worktreeDir,
       model,
       ...(reasoning ? { reasoning } : {}),
-      ...(shape ? { shape } : {}),
+      ...(routing ? { shape: routing.shape } : {}),
       outcome: "Preview crew waiting for the captain.",
       // In roster order, and before each row's own dispatch and report.
       createdAt: Date.now() - (count - i),
