@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-sync-merge-after-upstream-moves",
+      "reason": "Only a build made by this fork's go-live script draws the fork's branching update graph, which now keeps showing the last upstream sync merge after upstream's main advances; no released build carries the file that turns it on."
+    }
+  ]
+}

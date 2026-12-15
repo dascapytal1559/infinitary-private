@@ -91,9 +91,9 @@ async function fork() {
     resuming: () => [],
   };
   const notify = vi.fn();
-  const start = (everyMs = 60 * 60 * 1000) => {
+  const start = (everyMs = 60 * 60 * 1000, commit = installed) => {
     const checker = createForkUpdateChecker({
-      build: { commit: installed, repo, installPath },
+      build: { commit, repo, installPath },
       currentVersion: "0.8.17",
       dataDir,
       channel: () => "stable",
@@ -547,6 +547,62 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
       base: { commit: short(tip), tag: "v0.8.19" },
       synced: { from: { commit: short(f.installed), tag: "v0.8.18" } },
     });
+  });
+
+  // INF-176: once upstream advances past the commit main last merged, main still
+  // holds that sync merge until the running build includes it.
+  it("keeps the sync merge after upstream moves past it, until the running build includes it", async () => {
+    const f = await fork();
+    await git(f.repo, ["tag", "v0.8.18", f.installed]);
+    const up = join(scratchDir("fork-upstream-"), "up");
+    await git(f.repo, ["clone", "-q", f.repo, up]);
+    await git(up, ["config", "user.name", "Test"]);
+    await git(up, ["config", "user.email", "test@example.com"]);
+    await commit(up, "ok", "upstream one");
+    const syncedTip = await commit(up, "ok", "upstream two");
+    await git(up, ["tag", "v0.8.19", syncedTip]);
+    await git(f.repo, ["remote", "add", "upstream", up]);
+
+    await commit(f.repo, "ok", "fork work");
+    const checker = f.start();
+    await checker.checkNow();
+    await git(f.repo, [
+      "merge",
+      "-q",
+      "--no-ff",
+      "-X",
+      "ours",
+      "-m",
+      "sync upstream",
+      "upstream/main",
+    ]);
+    const merged = (await git(f.repo, ["rev-parse", "HEAD"])).trim();
+    const afterSync = await commit(f.repo, "ok", "after sync");
+
+    // Upstream moves ahead after the sync merge.
+    await commit(up, "ok", "upstream three");
+    const newerTip = await commit(up, "ok", "upstream four");
+    await checker.checkNow();
+
+    const moved = (await checker.getStatus()).fork;
+    expect(moved?.main.commit).toBe(short(afterSync));
+    expect(moved?.upstream).toMatchObject({
+      commit: short(newerTip),
+      notInMain: 2,
+      base: { commit: short(syncedTip), tag: "v0.8.19" },
+      synced: { from: { commit: short(f.installed), tag: "v0.8.18" } },
+    });
+
+    // Once the running build includes the sync merge, synced clears even with upstream ahead.
+    const installedSync = f.start(undefined, merged);
+    await installedSync.checkNow();
+    const caughtUp = (await installedSync.getStatus()).fork;
+    expect(caughtUp?.upstream).toMatchObject({
+      commit: short(newerTip),
+      notInMain: 2,
+      base: { commit: short(syncedTip), tag: "v0.8.19" },
+    });
+    expect(caughtUp?.upstream?.synced).toBeUndefined();
   });
 
   it("is read only by the copy installed where it was built to go", async () => {
