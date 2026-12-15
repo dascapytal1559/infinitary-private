@@ -34,8 +34,12 @@ test("a crew label's letters carry a ring of the stage's colour that its own box
   bridge.push("inf:tasks", board);
   const lines = () => [...document.querySelectorAll<HTMLElement>(".fm-crew-label-words")];
   await expect.poll(() => lines()[0]?.getBoundingClientRect().width ?? 0).toBeGreaterThan(0);
-  // The work's title and the model under it: every line, over nothing at all.
-  expect(lines().map((words) => words.textContent)).toEqual(["Tide chart labels", "mock-1"]);
+  // Model mode (default): the model label carries the ring.
+  expect(lines().map((words) => words.textContent)).toEqual(["mock-1"]);
+  for (const words of lines()) expectRing(words);
+  // Short title mode: the short title carries the same unclipped ring.
+  bridge.push("inf:settings:appearance", { theme: "dark", crewLabels: "short" });
+  await expect.poll(() => lines().map((words) => words.textContent)).toEqual(["Tide chart labels"]);
   for (const words of lines()) expectRing(words);
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });

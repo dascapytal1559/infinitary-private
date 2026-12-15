@@ -2,15 +2,11 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { modelDisplayName } from "../../src/shared/modelDisplayName";
-import {
-  crewModelName,
-  crewModelNames,
-  crewPlaneCounts,
-  crewSummary,
-} from "./crew";
+import { crewModelName, crewModelNames, crewPlaneCounts, crewSummary } from "./crew";
 import { crewRoster } from "./crewRoster";
 import { type LaunchedApp, launchApp } from "./launch";
 import { CANCEL_PROMPT_MARKER, SPAWN_PROMPT_MARKER } from "./mockProvider";
+import { promptInput } from "./prompt";
 import { expandDock, expectRecordBody, hideRecord, pressRow, recordCard, taskFact } from "./rails";
 import { setThemeViaSettings } from "./theme";
 import { focusOn } from "./windowKeys";

@@ -60,11 +60,7 @@ import {
 } from "./labelButtons";
 import { markOf, programMarks, stageMarks } from "./marks";
 import { crewMeteors } from "./meteors";
-import {
-  CREW_MODEL_LABEL,
-  crewModelLabelPlacement,
-  crewModelLabelsVisible,
-} from "./modelLabels";
+import { CREW_MODEL_LABEL, crewModelLabelPlacement, crewModelLabelsVisible } from "./modelLabels";
 import type { CrewOrbit as CrewOrbitModel, OrbitFrame } from "./orbit";
 import { CROWDED_PLANES } from "./orbitalPlanes";
 import {

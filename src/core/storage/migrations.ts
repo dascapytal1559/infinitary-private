@@ -1725,6 +1725,7 @@ export const MIGRATIONS: readonly Migration[] = [
   // the column reverses it.
   (db) => {
     addColumn(db, "tasks", "short_title", "TEXT");
+    // i18n-exempt: SQL, never shown
     db.exec(
       `UPDATE tasks
          SET short_title = (
