@@ -188,8 +188,8 @@ it("preserves fork slot 175 project_icons and backfills tasks.short_title from t
   const at175 = openDatabase(dir, 175);
   at175
     .prepare(
-      `INSERT INTO tasks (id, kind, title, prompt, repo_id, repo_dir, worktree_dir, branch, status, created_at)
-       VALUES ('fork-t1', 'work', 'Rehearse the upstream sync', 'brief', NULL, '/repo', '/worktrees/t1', 'inf/sync', 'active', 1000)`,
+      `INSERT INTO tasks (id, kind, title, repo_id, repo_dir, worktree_dir, branch, status, created_at)
+       VALUES ('fork-t1', 'work', 'Rehearse the upstream sync', NULL, '/repo', '/worktrees/t1', 'inf/sync', 'active', 1000)`,
     )
     .run();
   at175
