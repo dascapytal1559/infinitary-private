@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "diagram-tests-window-size",
+      "reason": "The card diagram browser tests open their page at the app window's size, so Chromium's selection autoscroll no longer moves the page under a drag and the drag tests stop dropping letters on a busy computer; no app behavior changes."
+    }
+  ]
+}

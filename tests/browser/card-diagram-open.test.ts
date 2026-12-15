@@ -6,6 +6,7 @@ import { WEBKIT_HIGHLIGHT_DELAY_MS } from "@shared/plugins/framePressScript";
 import { expect, test } from "vitest";
 import { commands } from "vitest/browser";
 import { cardBodyMarkup, cardStylesheet } from "../../src/renderer/src/cards/prototypeSrcdoc";
+import { openSize } from "./window";
 
 /**
  * INF-3107 (the captain's Approve and build: "tapped diagrams now open the
@@ -108,6 +109,12 @@ const press = (id: string) =>
   }, id);
 
 async function mounted(annotations = false, card = DIAGRAMS): Promise<Heard[]> {
+  // The page holds the whole frame, as the app's window holds a card. A
+  // narrower page scrolls sideways, and reading a word's place can leave it
+  // at the page's edge, inside Chromium's 20 px selection autoscroll band: a
+  // drag pressed there scrolls the page under it every frame, so on a busy
+  // computer it ends a letter or more short of the words read before it.
+  await openSize();
   const heard: Heard[] = [];
   const frame = document.createElement("iframe");
   frame.name = FRAME;
