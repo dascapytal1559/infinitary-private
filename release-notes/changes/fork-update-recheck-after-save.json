@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-update-recheck-after-save",
+      "reason": "Only a build made by this fork's go-live script updates itself from the fork's main, and only its Update and restart reads main again after saving work; no released build carries the file that turns it on."
+    }
+  ]
+}
