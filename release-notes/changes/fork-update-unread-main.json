@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-update-unread-main",
+      "reason": "Only a build made by this fork's go-live script updates itself from the fork's main, and only its Update and restart now refuses when main cannot be read; no released build carries the file that turns it on."
+    }
+  ]
+}

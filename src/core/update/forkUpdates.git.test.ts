@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
+import { UPDATE_PROBLEMS } from "@shared/updateWords";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { openDatabase } from "../storage/db";
@@ -328,6 +329,21 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
     });
     expect(f.work.save).not.toHaveBeenCalled();
     expect((await checker.getStatus()).notice).toBe(m.updateSourceUpToDate({ branch: "main" }));
+  });
+
+  // A defect a review of main found: with main unreadable at the press, Update
+  // and restart saved the work and handed over the build an earlier read offered.
+  it("installs nothing when main cannot be read at the press", async () => {
+    const f = await fork();
+    const checker = f.start();
+    await commit(f.repo, "ok", "next");
+    await pressAndWait(checker);
+    expect((await checker.getStatus()).updateAvailable).toBe(true);
+
+    await git(f.repo, ["update-ref", "-d", "refs/heads/main"]);
+
+    expect(await checker.install()).toEqual({ ok: false, problem: UPDATE_PROBLEMS.checkFailed });
+    expect(f.work.save).not.toHaveBeenCalled();
   });
 
   it("is read only by the copy installed where it was built to go", async () => {

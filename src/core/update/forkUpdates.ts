@@ -214,15 +214,23 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
     return { main, ready, behind };
   }
 
-  async function refresh(): Promise<Read | undefined> {
+  /** Main as it reads now, kept for the status; undefined when it cannot be read. */
+  async function readNow(): Promise<Read | undefined> {
     try {
-      read = await readMain();
+      const fresh = await readMain();
+      read = fresh;
       checkedAt = now();
       checkFailed = false;
+      return fresh;
     } catch {
       checkFailed = true;
+      return undefined;
     }
-    return read;
+  }
+
+  /** A read that fails leaves the last one standing. */
+  async function refresh(): Promise<Read | undefined> {
+    return (await readNow()) ?? read;
   }
 
   /**
@@ -335,7 +343,13 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
     if (installing || installRunning())
       return { ok: false, problem: m.updateSourceAlreadyUpdating() };
     installing = true;
-    const ready = (await refresh())?.ready;
+    // Never the last read's build: main may have moved off it, or gone, since.
+    const fresh = await readNow();
+    if (!fresh) {
+      installing = false;
+      return { ok: false, problem: UPDATE_PROBLEMS.checkFailed };
+    }
+    const { ready } = fresh;
     if (!ready) {
       installing = false;
       return { ok: false, problem: m.updateSourceNothingToTake() };
