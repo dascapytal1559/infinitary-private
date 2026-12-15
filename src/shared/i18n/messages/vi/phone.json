@@ -629,6 +629,7 @@
   "phoneSettingsGoogleSignedOut": "Chưa đăng nhập",
   "phoneSettingsGoogleSummary": "Google: {account}",
   "phoneSettingsIntegrations": "Tích hợp",
+  "phoneSettingsKnowledgeSummary": "Chỉ dẫn, khái niệm và phát hiện",
   "phoneSettingsLanguageFollowsAndroid": "Infinitary dùng theo ngôn ngữ của điện thoại này. {computer} giữ nguyên ngôn ngữ riêng của máy và thủy thủ đoàn viết bằng ngôn ngữ đó.",
   "phoneSettingsLanguageOpen": "Thay đổi trong Cài đặt",
   "phoneSettingsLanguageScope": "Đặt trên trang của Infinitary trong Cài đặt của {device} này. {computer} giữ nguyên ngôn ngữ riêng của máy và thủy thủ đoàn viết bằng ngôn ngữ đó.",

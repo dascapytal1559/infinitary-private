@@ -337,12 +337,21 @@ struct PhoneRow: View {
     let line: String
     var lineFont = PhoneFont.caption
     var chevron = false
+    /// A short word after the name, such as Fork on a section only this fork has, as the Mac's badge marks it.
+    var mark: String?
 
     var body: some View {
         HStack(spacing: PhoneTheme.space3) {
             if let symbol { symbol.image.foregroundStyle(PhoneTheme.accent).accessibilityHidden(true) }
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(PhoneFont.body).foregroundStyle(PhoneTheme.text)
+                HStack(spacing: PhoneTheme.space2) {
+                    Text(title).font(PhoneFont.body).foregroundStyle(PhoneTheme.text)
+                    if let mark {
+                        Text(mark).font(PhoneFont.micro).foregroundStyle(PhoneTheme.accent)
+                            .padding(.horizontal, 5).padding(.vertical, 1)
+                            .background(PhoneTheme.accent.opacity(0.14), in: RoundedRectangle(cornerRadius: 4))
+                    }
+                }
                 Text(line).font(lineFont).foregroundStyle(PhoneTheme.secondary)
             }.multilineTextAlignment(.leading)
             Spacer(minLength: 0)

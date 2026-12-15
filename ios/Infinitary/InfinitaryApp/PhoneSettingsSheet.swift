@@ -12,6 +12,8 @@ struct PhoneSettingsSheet: View {
     /// panel's `point.openSettings`, Command-Comma for the list and Command-I or the reach line for Your computer.
     let request: PhoneSettingsRequest
     let model: PhoneModel
+    /// The workspace's panels, which draw Settings → Knowledge (`PhonePanelsModel.openKnowledge`).
+    let panels: PhonePanelsModel?
     /// What Your computer's choices do once Settings has closed (`PhoneComputerPage`).
     let leave: (ReadOnlySession) -> Void
     let forget: (String) -> Void
@@ -41,7 +43,7 @@ struct PhoneSettingsSheet: View {
     @State private var followed: Place?
 
     private enum Section: String, CaseIterable {
-        case computer, general, appearance, projects, intelligence, runbooks, usage, automation, integrations, devices
+        case computer, general, appearance, projects, intelligence, runbooks, automation, knowledge, usage, integrations, devices
         var id: String { rawValue }
 
         /// The section's name: the phone's own word for its five sections, and for each of the computer's pages the
@@ -56,6 +58,7 @@ struct PhoneSettingsSheet: View {
             case .runbooks: PhoneMessages.panelSettingsRunbooks()
             case .usage: PhoneMessages.panelSettingsUsage()
             case .automation: PhoneMessages.panelSettingsAutomation()
+            case .knowledge: PhoneMessages.panelSettingsKnowledge()
             case .integrations: PhoneMessages.phoneSettingsIntegrations()
             case .devices: PhoneMessages.phoneSettingsDevices()
             }
@@ -69,7 +72,7 @@ struct PhoneSettingsSheet: View {
             case .runbooks: .runbooks
             case .usage: .usage
             case .automation: .automation
-            case .computer, .general, .appearance, .integrations, .devices: nil
+            case .computer, .general, .appearance, .knowledge, .integrations, .devices: nil
             }
         }
 
@@ -134,6 +137,7 @@ struct PhoneSettingsSheet: View {
         // INF-3454: Integrations shows once the computer answered its connections; one that cannot hides it.
         .task(id: session.contact) { await google?.refresh() }
         .task(id: watch) { await follow() }
+        .onDisappear { knowledgePanels?.closeKnowledge() }
         // A page the computer stopped answering leaves the list, and the sheet with it.
         .onChange(of: shown) { _, shown in
             if let section, !shown.contains(section), !waiting(section) { path = []; settings?.closeRule(); self.section = nil }
@@ -141,12 +145,18 @@ struct PhoneSettingsSheet: View {
         .onAppear { arrive(request) }
         .onChange(of: request) { _, request in arrive(request) }
         .font(PhoneFont.body).foregroundStyle(PhoneTheme.text).tint(PhoneTheme.accent)
-        // Ten sections do not fit half a screen: Settings opens at full height, with no half stop on the way down.
+        // Eleven sections do not fit half a screen: Settings opens at full height, with no half stop on the way down.
         .presentationDragIndicator(.visible).phoneSheetSurface()
     }
 
     @ViewBuilder private var content: some View {
-        if let section {
+        if section == .knowledge {
+            // The browser fills the sheet and scrolls inside itself, as the panel's card view does.
+            if let host = knowledgePanels?.knowledgeHost {
+                PhoneKnowledgePage(host: host)
+                    .onDisappear { knowledgePanels?.closeKnowledge() }
+            }
+        } else if let section {
             if section.live == nil {
                 page { own(section) }
             } else if let settings {
@@ -225,7 +235,7 @@ struct PhoneSettingsSheet: View {
                 if !session.isSample, let pushes { PhonePushSection(session: session, pushes: pushes).padding(.top, PhoneTheme.space3) }
                 if !session.isSample { PhoneTailscaleSection(tailscale: model.tailscale).padding(.top, PhoneTheme.space3) }
             }
-        case .projects, .intelligence, .runbooks, .usage, .automation:
+        case .knowledge, .projects, .intelligence, .runbooks, .usage, .automation:
             EmptyView()
         }
     }
@@ -253,7 +263,7 @@ struct PhoneSettingsSheet: View {
             } else if let page = settings.automation {
                 PhoneAutomationView(page: page, settings: settings, open: { open(.rule($0)) }, review: { open(.review($0)) }, back: back)
             }
-        case .computer, .general, .appearance, .integrations, .devices:
+        case .computer, .general, .appearance, .knowledge, .integrations, .devices:
             EmptyView()
         }
     }
@@ -375,7 +385,8 @@ struct PhoneSettingsSheet: View {
         PhoneList {
             ForEach(shown, id: \.self) { section in
                 Button { open(section) } label: {
-                    PhoneRow(title: section.title, line: summary(section), chevron: true)
+                    PhoneRow(title: section.title, line: summary(section), chevron: true,
+                             mark: section == .knowledge ? PhoneMessages.settingsForkBadge() : nil)
                 }
                 .buttonStyle(PhoneRowStyle())
                 .overlay {
@@ -418,6 +429,7 @@ struct PhoneSettingsSheet: View {
             case .runbooks: settings?.read == true && settings?.runbooks != nil
             case .usage: settings?.read == true && settings?.usage != nil
             case .automation: settings?.read == true && settings?.automation != nil
+            case .knowledge: knowledgePanels?.knowledge != nil
             case .computer, .general, .appearance, .devices: true
             }
         }
@@ -433,6 +445,7 @@ struct PhoneSettingsSheet: View {
         case .runbooks: settings?.runbooks?.summary ?? ""
         case .usage: settings?.usage?.summary ?? ""
         case .automation: settings?.automation?.summary ?? ""
+        case .knowledge: PhoneMessages.phoneSettingsKnowledgeSummary()
         case .integrations: PhoneMessages.phoneSettingsGoogleSummary(account: google?.row.map { $0.account ?? PhoneMessages.phoneSettingsGoogleSignedIn() } ?? PhoneMessages.phoneSettingsGoogleSignedOut())
         case .devices: device
         }
@@ -442,7 +455,14 @@ struct PhoneSettingsSheet: View {
         lastSection = section
         path = []
         settings?.problem = nil
+        if section == .knowledge { openKnowledge(item: nil) }
         self.section = section
+    }
+
+    private var knowledgePanels: PhonePanelsModel? { panels.flatMap { $0.reads(session) ? $0 : nil } }
+
+    private func openKnowledge(item: String?) {
+        knowledgePanels?.openKnowledge(item: item, left: { dismiss() }, escape: { if section == .knowledge { back() } })
     }
 
     /// A section opened at a panel's word before its answer came: the computer's pages wait for the list's first reading,
@@ -467,6 +487,7 @@ struct PhoneSettingsSheet: View {
         switch opening.detail {
         case .rule(let id): open(.rule(id))
         case .project(let id): open(.project(id))
+        case .knowledge(let item): openKnowledge(item: item)
         case nil: break
         }
     }

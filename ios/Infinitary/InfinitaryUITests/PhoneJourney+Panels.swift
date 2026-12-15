@@ -186,6 +186,35 @@ extension PhoneJourney {
         _ = try await home("panel-automation-off")
         XCTAssertTrue(panelsTab.waitForAbsence(timeout: 30), "The tab leaves once no rule is saved")
         try await verifyPanelPresses(panelsTab: panelsTab)
+        try await verifyKnowledgePage()
+    }
+
+    /// Bring knowledge to the phone (the captain: "Bring knowledge and fork features to our mobile app"). Data: the test
+    /// home's real core records one direction, two concepts and a finding (`panel-knowledge-on`). Completion: a tap on the
+    /// direction in the Knowledge panel opens Settings → Knowledge on that rule, on iPhone and iPad alike; the
+    /// inspector's Back returns to the list; Ask about this closes Settings and starts the message on Home.
+    private func verifyKnowledgePage() async throws {
+        _ = try await home("panel-knowledge-on")
+        XCTAssertTrue(app.buttons["tab-panels"].waitForPresence(timeout: 30), app.debugDescription)
+        try await pressPhoneKey("4", modifiers: .command, in: app)
+        XCTAssertTrue(app.buttons["panel-header-knowledge"].waitForPresence(timeout: 20), app.debugDescription)
+        let rule = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Ask before merging on Fridays")).firstMatch
+        XCTAssertTrue(rule.waitForPresence(timeout: 60), app.debugDescription)
+        tapOnPhone(rule, repeatDiscarded: false)
+        let ask = app.webViews.buttons["Ask about this"]
+        XCTAssertTrue(ask.waitForPresence(timeout: 60), app.debugDescription)
+        XCTAssertTrue(app.webViews.staticTexts["Do not merge on a Friday without asking first."].exists, app.debugDescription)
+        picture("panels-knowledge")
+        tapOnPhone(app.webViews.buttons["Back"], repeatDiscarded: false)
+        XCTAssertTrue(ask.waitForAbsence(timeout: 10), app.debugDescription)
+        tapOnPhone(app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Ask before merging on Fridays")).firstMatch,
+                   repeatDiscarded: false)
+        XCTAssertTrue(ask.waitForPresence(timeout: 20), app.debugDescription)
+        tapOnPhone(ask, repeatDiscarded: false)
+        XCTAssertTrue(app.buttons["close-phone-settings"].waitForAbsence(timeout: 10), app.debugDescription)
+        let drafted = NSPredicate(format: "value CONTAINS %@", "d:phone-knowledge-rule")
+        let box = keyboardInput("message-box")
+        XCTAssertEqual(waitForPhonePredicate(drafted, object: box, timeout: 10), .completed, "\(String(describing: box.value))")
     }
 
     /// Part 2 of the plan for the Batches panel's controls on the phone: the captain asked why the Batches panel on

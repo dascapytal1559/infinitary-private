@@ -3678,6 +3678,7 @@ object PhoneMessages {
     fun `phoneSettingsGoogleSignedOut`(): String = PhoneWords.format("phoneSettingsGoogleSignedOut", listOf())
     fun `phoneSettingsGoogleSummary`(`account`: String): String = PhoneWords.format("phoneSettingsGoogleSummary", listOf(`account`))
     fun `phoneSettingsIntegrations`(): String = PhoneWords.format("phoneSettingsIntegrations", listOf())
+    fun `phoneSettingsKnowledgeSummary`(): String = PhoneWords.format("phoneSettingsKnowledgeSummary", listOf())
     fun `phoneSettingsLanguageFollowsAndroid`(`computer`: String): String = PhoneWords.format("phoneSettingsLanguageFollowsAndroid", listOf(`computer`))
     fun `phoneSettingsLanguageOpen`(): String = PhoneWords.format("phoneSettingsLanguageOpen", listOf())
     fun `phoneSettingsLanguageScope`(`computer`: String, `device`: String): String = PhoneWords.format("phoneSettingsLanguageScope", listOf(`computer`, `device`))

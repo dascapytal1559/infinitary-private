@@ -43,9 +43,9 @@ import { askWords, directionsEverywhere, directionTitle, EVERYWHERE } from "./wo
 
 /**
  * The knowledge browser (docs/knowledge.md, "The browser"; the design
- * skill's `components/knowledge/KnowledgeBrowser`): the Knowledge panel's
- * one card view, put up by its header's Open Knowledge, its command and its
- * rows, and drawn in its own page like any panel's card. Under the app's
+ * skill's `components/knowledge/KnowledgeBrowser`), drawn by the desktop's
+ * Settings → Knowledge (KnowledgeTab.tsx) and by the panel's card view
+ * (./cards/browser.tsx), which the phone's Settings hosts. Under the app's
  * title row: Find and Directions, Graph, Concepts and Findings tabs,
  * with a Project filter only on Directions and the selection and one
  * inspector beside them. It reads; it never writes.

@@ -629,6 +629,7 @@
   "phoneSettingsGoogleSignedOut": "サインインしていません",
   "phoneSettingsGoogleSummary": "Google：{account}",
   "phoneSettingsIntegrations": "連携",
+  "phoneSettingsKnowledgeSummary": "方針、概念、知見",
   "phoneSettingsLanguageFollowsAndroid": "Infinitary はこの電話の言語に従います。{computer} は独自の言語を保ち、乗組員はその言語で書きます。",
   "phoneSettingsLanguageOpen": "設定で変更",
   "phoneSettingsLanguageScope": "この {device} の設定にある Infinitary のページで設定します。{computer} は独自の言語を保ち、乗組員はその言語で書きます。",

@@ -3954,6 +3954,7 @@
     <string name="phoneSettingsGoogleSignedOut">Chưa đăng nhập</string>
     <string name="phoneSettingsGoogleSummary">Google: %1$s</string>
     <string name="phoneSettingsIntegrations">Tích hợp</string>
+    <string name="phoneSettingsKnowledgeSummary">Chỉ dẫn, khái niệm và phát hiện</string>
     <string name="phoneSettingsLanguageFollowsAndroid">Infinitary dùng theo ngôn ngữ của điện thoại này. %1$s giữ nguyên ngôn ngữ riêng của máy và thủy thủ đoàn viết bằng ngôn ngữ đó.</string>
     <string name="phoneSettingsLanguageOpen">Thay đổi trong Cài đặt</string>
     <string name="phoneSettingsLanguageScope">Đặt trên trang của Infinitary trong Cài đặt của %2$s này. %1$s giữ nguyên ngôn ngữ riêng của máy và thủy thủ đoàn viết bằng ngôn ngữ đó.</string>

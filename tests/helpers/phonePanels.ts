@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Core } from "@core/index";
+import type { RecordInput } from "@core/knowledge/writes";
 import { openDatabase } from "@core/storage/db";
 import { seedTask } from "@core/tasks/seedTask";
 import { seedProject } from "@core/workspace/seedProject";
@@ -110,6 +111,13 @@ export const PHONE_RUNBOOK_ID = "phone-desk";
 /** That panel's id: its runbook's and its folder's. */
 export const PHONE_RUNBOOK_PANEL_ID = `${PHONE_RUNBOOK_ID}-reading`;
 
+/** The captain's rule and the saved knowledge the Knowledge panel and Settings → Knowledge show on the phone. */
+export const PHONE_DIRECTION = {
+  id: "phone-knowledge-rule",
+  title: "Ask before merging on Fridays",
+  text: "Do not merge on a Friday without asking first.",
+} as const;
+
 /** The saved rule the Automation panel lists on the phone. */
 export const PHONE_AUTOMATION_RULE = "Morning summary";
 
@@ -187,6 +195,7 @@ export function phonePanelControls(
         "POST panel-runbook-off": () => this.runbookOff(),
         "POST panel-automation-on": () => this.automationOn(),
         "POST panel-automation-off": () => this.automationOff(),
+        "POST panel-knowledge-on": () => this.knowledgeOn(),
         "POST panel-desk-seed": () => this.deskSeed(),
         "POST panel-desk-remove": () => this.deskRemove(),
         "GET panel-desk-state": () => this.deskState(),
@@ -352,6 +361,60 @@ export function phonePanelControls(
     async automationOff() {
       if (automationRule) await core.dispatch("inf:automation:delete", [automationRule]);
       automationRule = undefined;
+      return { ok: true };
+    },
+    /**
+     * One rule of the captain's and two linked concepts with a finding between them, which the app's own Knowledge
+     * panel lists (docs/knowledge.md), each written by the writer the app writes them with.
+     */
+    async knowledgeOn() {
+      await library();
+      await core.dispatch("inf:knowledge:direction:set", [
+        {
+          op: "add",
+          id: PHONE_DIRECTION.id,
+          title: PHONE_DIRECTION.title,
+          text: PHONE_DIRECTION.text,
+          words: "Don't merge on Fridays without asking me.",
+          scope: "everywhere",
+          reason: "The phone journey's rule.",
+        },
+      ]);
+      const knowledge = core.services.knowledge;
+      if (!knowledge) throw new Error("This test home holds no knowledge.");
+      const actor = { kind: "firstmate", origin: "captain-turn", canCreate: true } as const;
+      const record = async (
+        requestId: string,
+        input: Omit<RecordInput, "requestId" | "action">,
+      ) => {
+        const outcome = await knowledge.record(actor, {
+          requestId,
+          action: "publish",
+          scope: "captain",
+          lane: "personal",
+          ...input,
+        });
+        if (!outcome.committed) throw new Error(`seed refused: ${outcome.text}`);
+        return outcome.ids[0] as string;
+      };
+      const reviews = await record("phone-reviews", {
+        kind: "concept",
+        title: "Release review",
+        explanation: "A second read of a change before it ships.",
+      });
+      const releases = await record("phone-releases", {
+        kind: "concept",
+        title: "Friday releases",
+        explanation: "A release that goes out as the week ends.",
+      });
+      await record("phone-finding", {
+        kind: "finding",
+        statement: "A release reviewed the same day ships with fewer reverts.",
+        basis: "inference",
+        about: [reviews, releases],
+        relationship: { from: reviews, predicate: "protects", to: releases },
+        conditions: "Releases on a Friday.",
+      });
       return { ok: true };
     },
     /**

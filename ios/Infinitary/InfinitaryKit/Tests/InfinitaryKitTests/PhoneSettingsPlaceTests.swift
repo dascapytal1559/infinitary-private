@@ -15,6 +15,19 @@ struct PhoneSettingsPlaceTests {
         #expect(place?.detail == nil)
     }
 
+    /// INF-190's approved plan: the Knowledge panel's rows, All directions, Graph and Open Knowledge open the phone's
+    /// Knowledge page, with the items src/panels/knowledge/panel.tsx passes.
+    @Test func theKnowledgePanelsItemsOpenKnowledgeWithTheItem() {
+        for item in ["d:dir-7", "tab:graph", "tab:directions"] {
+            let place = PhoneSettingsPlace(section: "knowledge", item: item)
+            #expect(place?.section == .knowledge, "\(item)")
+            #expect(place?.detail == .knowledge(item), "\(item)")
+        }
+        let header = PhoneSettingsPlace(section: "knowledge", item: nil)
+        #expect(header?.section == .knowledge)
+        #expect(header?.detail == nil)
+    }
+
     @Test func theDesktopsIntelligenceIdOpensIntelligence() {
         #expect(PhoneSettingsPlace(section: "subscriptions", item: nil)?.section == .intelligence)
     }

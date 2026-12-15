@@ -651,6 +651,7 @@
   "phoneSettingsGoogleSignedOut": "Not signed in",
   "phoneSettingsGoogleSummary": "Google: {account}",
   "phoneSettingsIntegrations": "Integrations",
+  "phoneSettingsKnowledgeSummary": "Directions, concepts and findings",
   "phoneSettingsLanguageFollowsAndroid": "Infinitary follows this phone's language. {computer} keeps its own language, and the crew writes in it.",
   "phoneSettingsLanguageOpen": "Change in Settings",
   "phoneSettingsLanguageScope": "Set on Infinitary's page in this {device}'s Settings. {computer} keeps its own language, and the crew writes in it.",

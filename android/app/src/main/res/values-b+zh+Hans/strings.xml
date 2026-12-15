@@ -3954,6 +3954,7 @@
     <string name="phoneSettingsGoogleSignedOut">未登录</string>
     <string name="phoneSettingsGoogleSummary">Google：%1$s</string>
     <string name="phoneSettingsIntegrations">集成</string>
+    <string name="phoneSettingsKnowledgeSummary">指引、概念和发现</string>
     <string name="phoneSettingsLanguageFollowsAndroid">Infinitary 跟随这部手机的语言。%1$s 保留自己的语言，船员们用它来写。</string>
     <string name="phoneSettingsLanguageOpen">在设置中更改</string>
     <string name="phoneSettingsLanguageScope">在这台 %2$s 的“设置”里 Infinitary 的页面上设置。%1$s 保留自己的语言，船员们用它来写。</string>

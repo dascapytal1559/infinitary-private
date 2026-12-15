@@ -24,7 +24,7 @@ extension PhoneJourney {
 
         // The list: the computer's sections in the computer's order, each row saying its state in the computer's words.
         tapOnPhone(app.buttons["phone-settings"], repeatDiscarded: false)
-        let rows = ["general", "appearance", "projects", "intelligence", "runbooks", "usage", "automation", "integrations", "devices"]
+        let rows = ["general", "appearance", "projects", "intelligence", "runbooks", "automation", "usage", "integrations", "devices"]
             .map { app.buttons["phone-settings-\($0)"] }
         for row in rows { XCTAssertTrue(row.waitForPresence(timeout: 20), "\(row)\n\(app.debugDescription)") }
         for (above, below) in zip(rows, rows.dropFirst()) { XCTAssertLessThan(above.frame.maxY, below.frame.minY + 1, "\(above) sits above \(below)") }
@@ -32,8 +32,8 @@ extension PhoneJourney {
         settingsShows(rows[2], "2 projects")
         settingsShows(rows[3], "4 accounts · 1 needs a sign-in")
         settingsShows(rows[4], "\(on) on · \(books.count - on) off")
-        settingsShows(rows[5], "19.00M tokens · Last 30 days")
-        settingsShows(rows[6], "1 active · 1 paused")
+        settingsShows(rows[5], "1 active · 1 paused")
+        settingsShows(rows[6], "19.00M tokens · Last 30 days")
         try await appearances("settings-pages", showing: rows[3])
 
         try await settingsIntelligence(from: rows[3])
@@ -44,14 +44,14 @@ extension PhoneJourney {
         XCTAssertTrue(app.buttons["phone-settings-back"].waitForAbsence(timeout: 10), app.debugDescription)
         XCTAssertTrue(rows[0].waitForPresence(timeout: 10), app.debugDescription)
 
-        // The ring rests where the last page opened, on Intelligence: three rows down is Automation.
-        waitForSteadyTarget(rows[6])
-        for _ in 0..<3 { app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: []) }
+        // The ring rests where the last page opened, on Intelligence: two rows down is Automation.
+        waitForSteadyTarget(rows[5])
+        for _ in 0..<2 { app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: []) }
         app.typeKey("\n", modifierFlags: [])
         try await settingsAutomation(morning: morning, weekly: weekly, draft: draft, once: once)
         try await settingsBackToList()
 
-        tapOnPhone(rows[5], repeatDiscarded: false)
+        tapOnPhone(rows[6], repeatDiscarded: false)
         try await settingsUsage()
         try await settingsBackToList()
 

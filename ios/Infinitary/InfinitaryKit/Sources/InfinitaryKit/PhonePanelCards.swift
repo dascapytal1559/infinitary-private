@@ -18,6 +18,13 @@ public struct PhonePanelCardEntry: Sendable, Equatable, Identifiable {
     /// Its place, as its page last kept it (`card.keep`), handed to the next page it is born into.
     public var kept: PhoneJSON
 
+    /// The Knowledge panel's browser card view as Settings → Knowledge draws it (docs/ios.md, "Settings → Knowledge"):
+    /// the whole page, never on Home. A new `revision` is a new ask, with the place the page last kept.
+    public static func knowledgePage(panel: String, title: String, item: String?, revision: Int, kept: PhoneJSON) -> PhonePanelCardEntry {
+        PhonePanelCardEntry(panel: panel, id: "settings", view: "browser", title: title, width: "wide", height: "fill",
+                            data: item.map { .object(["item": .string($0)]) } ?? .null, revision: revision, kept: kept)
+    }
+
     /// The stack entry's id, as the desktop names it (`panelCardEntryId`).
     public var entryID: String { Self.entryID(panel: panel, id: id) }
     public static func entryID(panel: String, id: String) -> String { "panel-card:\(panel)/\(id)" }

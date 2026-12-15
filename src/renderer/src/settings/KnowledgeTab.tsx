@@ -13,6 +13,7 @@ import KnowledgeBrowser, {
   type DirectionNote,
 } from "../../../panels/knowledge/browser";
 import browserCss from "../../../panels/knowledge/browser.css?raw";
+import { knowledgeAsk } from "../../../panels/knowledge/place";
 import { useShellStore } from "../app/store";
 import { Button } from "../design";
 import { panelPoint } from "../plugins/panelPoint";
@@ -50,26 +51,6 @@ const reads: PanelReads = {
 
 const BROWSER_POINT_READS = ["tasks.board", "tasks.search"];
 const KEPT: StoreValue = { tab: "directions", scope: "all" };
-
-/**
- * What an item names, as the browser's own ask: `d:<id>` a rule,
- * `tab:<tab>` a tab, `entry:<id>[@revision]` an entry at a revision.
- */
-export function knowledgeAsk(item: string): StoreValue | null {
-  const rule = /^d:([a-z0-9][a-z0-9-]{0,63})$/.exec(item);
-  if (rule) return { direction: rule[1] ?? "", focus: "inspector", scope: "all" };
-  const tab = /^tab:(directions|graph|concepts|findings)$/.exec(item);
-  if (tab) return { tab: tab[1] ?? "directions", scope: "all", focus: "pane" };
-  const entry = /^entry:([cf]-[a-z0-9]{6})(?:@([1-9][0-9]*))?$/.exec(item);
-  if (entry) {
-    return {
-      entry: entry[1] ?? "",
-      focus: "inspector",
-      ...(entry[2] ? { revision: Number(entry[2]) } : {}),
-    };
-  }
-  return null;
-}
 
 type Editing = { mode: "new" } | { mode: "edit"; note: DirectionNote };
 

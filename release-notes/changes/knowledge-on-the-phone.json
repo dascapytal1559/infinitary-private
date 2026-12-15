@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "knowledge-on-the-phone",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Knowledge on iPhone and iPad",
+      "body": "Settings on iPhone and iPad has Knowledge, marked Fork: directions, the graph, concepts and findings, with Ask about this. It reads only; ask the first mate to change a direction. The Knowledge panel opens it.",
+      "picture": {
+        "dark": "knowledge-on-the-phone-dark.webp",
+        "light": "knowledge-on-the-phone-light.webp",
+        "alt": "Knowledge in Settings on an iPad, on its Directions tab with one rule, Ask before merging on Fridays"
+      },
+      "noDocsSite": "The docs site describes the original app, and this page is the fork's own.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

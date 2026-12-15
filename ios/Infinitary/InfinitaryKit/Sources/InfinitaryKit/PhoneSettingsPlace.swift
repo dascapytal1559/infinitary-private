@@ -7,8 +7,9 @@ import Foundation
 /// (`PanelPoint.openSettings` in src/shared/personal/contracts.ts).
 public struct PhoneSettingsPlace: Equatable, Sendable {
     /// The phone's Settings sections, by the raw value the sheet's own sections carry.
-    public enum Section: String, Sendable { case general, appearance, projects, intelligence, runbooks, usage, automation, integrations, devices }
-    public enum Detail: Equatable, Sendable { case rule(String), project(String) }
+    public enum Section: String, Sendable { case general, appearance, projects, intelligence, runbooks, automation, knowledge, usage, integrations, devices }
+    /// `knowledge` carries the item as the panel passed it: the desktop's browser reads it (`knowledgeAsk` in src/panels/knowledge/place.ts).
+    public enum Detail: Equatable, Sendable { case rule(String), project(String), knowledge(String) }
 
     public let section: Section
     public let detail: Detail?
@@ -17,7 +18,8 @@ public struct PhoneSettingsPlace: Equatable, Sendable {
     /// one is the phone's own name but Intelligence, which the desktop registers as `subscriptions`.
     private static let sections: [String: Section] = [
         "general": .general, "appearance": .appearance, "projects": .projects, "subscriptions": .intelligence,
-        "runbooks": .runbooks, "usage": .usage, "automation": .automation, "integrations": .integrations, "devices": .devices,
+        "runbooks": .runbooks, "automation": .automation, "knowledge": .knowledge, "usage": .usage, "integrations": .integrations,
+        "devices": .devices,
     ]
 
     /// The item that names a kept job in Automation (`KEPT_ITEM_PREFIX` in src/shared/keptJobs.ts); the phone lists no kept jobs.
@@ -29,6 +31,7 @@ public struct PhoneSettingsPlace: Equatable, Sendable {
         switch (known, item) {
         case (.automation, let id?) where !id.hasPrefix(Self.keptPrefix): detail = .rule(id)
         case (.projects, let id?): detail = .project(id)
+        case (.knowledge, let item?): detail = .knowledge(item)
         default: detail = nil
         }
     }

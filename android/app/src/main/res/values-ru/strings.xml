@@ -4371,6 +4371,7 @@
     <string name="phoneSettingsGoogleSignedOut">Вход не выполнен</string>
     <string name="phoneSettingsGoogleSummary">Google: %1$s</string>
     <string name="phoneSettingsIntegrations">Интеграции</string>
+    <string name="phoneSettingsKnowledgeSummary">Указания, понятия и выводы</string>
     <string name="phoneSettingsLanguageFollowsAndroid">Infinitary следует языку этого телефона. Компьютер %1$s использует свой язык, и экипаж пишет на нём.</string>
     <string name="phoneSettingsLanguageOpen">Изменить в Настройках</string>
     <string name="phoneSettingsLanguageScope">Задаётся на странице Infinitary в Настройках этого %2$s. Компьютер %1$s использует свой язык, и экипаж пишет на нём.</string>

@@ -4649,6 +4649,7 @@
     <string name="phoneSettingsGoogleSignedOut">لم يُسجَّل الدخول</string>
     <string name="phoneSettingsGoogleSummary">Google: %1$s</string>
     <string name="phoneSettingsIntegrations">التكاملات</string>
+    <string name="phoneSettingsKnowledgeSummary">التوجيهات والمفاهيم والنتائج</string>
     <string name="phoneSettingsLanguageFollowsAndroid">يتبع Infinitary لغة هذا الهاتف. يحتفظ %1$s بلغته الخاصة، ويكتب بها الطاقم.</string>
     <string name="phoneSettingsLanguageOpen">التغيير في الإعدادات</string>
     <string name="phoneSettingsLanguageScope">تُضبط في صفحة Infinitary ضمن إعدادات جهاز %2$s هذا. يحتفظ %1$s بلغته الخاصة، ويكتب بها الطاقم.</string>

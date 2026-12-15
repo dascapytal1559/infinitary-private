@@ -3534,6 +3534,7 @@
 "phoneSettingsGoogleSignedOut" = "Not signed in";
 "phoneSettingsGoogleSummary" = "Google: %1$@";
 "phoneSettingsIntegrations" = "Integrations";
+"phoneSettingsKnowledgeSummary" = "Directions, concepts and findings";
 "phoneSettingsLanguageFollowsAndroid" = "Infinitary follows this phone's language. %1$@ keeps its own language, and the crew writes in it.";
 "phoneSettingsLanguageOpen" = "Change in Settings";
 "phoneSettingsLanguageScope" = "Set on Infinitary's page in this %2$@'s Settings. %1$@ keeps its own language, and the crew writes in it.";

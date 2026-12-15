@@ -31,6 +31,12 @@ import SwiftUI
     /// The page of the card Home shows. Only the shown card runs a page, as on the desktop: a card paged away from is
     /// born again from its kept place when it shows again.
     private(set) var cardHosts: [String: PanelWebHost] = [:]
+    /// The page Settings → Knowledge draws while it shows (docs/ios.md, "Settings → Knowledge").
+    private(set) var knowledgeHost: PanelWebHost?
+    /// Where that page was, kept while the app runs; the browser keeps it as a card keeps its place.
+    /// It starts where the Mac's Settings → Knowledge opens (`KEPT` in KnowledgeTab.tsx).
+    private var knowledgeKept = PhoneJSON.object(["tab": .string("directions"), "scope": .string("all")])
+    private var knowledgeAsks = 0
     /// The entry Home shows, when it is one of the panels' cards.
     var shownCard: String? { didSet { if shownCard != oldValue { releaseCardPages() } } }
 
@@ -121,7 +127,7 @@ import SwiftUI
 
     /// Every page the phone runs: each panel's, and the page of the card Home shows, which reads and keeps a store as
     /// its panel does, so both hear the computer's pushes and read again after a reload (docs/ios.md, "Panels").
-    private var pages: [PanelWebHost] { Array(hosts.values) + Array(cardHosts.values) }
+    private var pages: [PanelWebHost] { Array(hosts.values) + Array(cardHosts.values) + [knowledgeHost].compactMap { $0 } }
 
     private func apply(panels next: [PhonePanel], app nextApp: [PhonePanel], layout: PhonePanelLayout) {
         personal = next; app = nextApp; self.layout = layout
@@ -136,6 +142,7 @@ import SwiftUI
         // A panel that left the computer's list, or whose code is not built, takes its cards with it (`closeCards`).
         cards.keepOnly(panels: Set(all.filter { $0.frame != nil }.map(\.id)))
         syncCardPages()
+        if let knowledge { knowledgeHost?.update(knowledge) } else { closeKnowledge() }
         tellStates()
     }
 
@@ -155,6 +162,51 @@ import SwiftUI
         }
         host.onPoint = { [weak self] payload in self?.point(payload) ?? false }
         return host
+    }
+
+    // MARK: Settings → Knowledge
+
+    /// The computer's Knowledge panel, while it serves the panel's browser card view (docs/knowledge.md, "The browser").
+    var knowledge: PhonePanel? {
+        app.first { $0.id == "knowledge" && $0.frame != nil && ($0.cardViews ?? []).contains("browser") }
+    }
+
+    /// Whether this model reads `computer`'s panels: Settings asks the workspace's own, which another computer's replaces.
+    func reads(_ computer: ReadOnlySession) -> Bool { computer === session }
+
+    /// Opens the Knowledge page at `item`, or moves the open one there. `left` runs once the page's own tap moved the
+    /// captain elsewhere (Ask about this, a task), and `escape` on an Escape its view did not use.
+    func openKnowledge(item: String?, left: @escaping () -> Void, escape: @escaping () -> Void) {
+        guard let panel = knowledge else { return }
+        knowledgeAsks += 1
+        let entry = PhonePanelCardEntry.knowledgePage(panel: panel.id, title: PhoneMessages.panelSettingsKnowledge(),
+                                                      item: item, revision: knowledgeAsks, kept: knowledgeKept)
+        if let host = knowledgeHost { host.setCard(entry); return }
+        let host = makeHost(panel, card: entry)
+        // The page keeps its place as a card does, but no card of it goes up on Home.
+        host.onCards = { [weak self] payload throws(PhoneRequestError) in
+            guard payload["op"].text == "keep" else { throw PhoneRequestError(PhoneMessages.phonePanelWebCannotDo()) }
+            guard let self else { return .null }
+            knowledgeKept = payload["kept"]
+            if var page = knowledgeHost?.card {
+                page.kept = knowledgeKept
+                knowledgeHost?.setCard(page)
+            }
+            return .null
+        }
+        host.onPoint = { [weak self] payload in
+            guard let self, point(payload) else { return false }
+            if payload["op"].text != "settings" { left() }
+            return true
+        }
+        host.onEscape = escape
+        host.setState(collapsed: false, shown: true)
+        knowledgeHost = host
+    }
+
+    func closeKnowledge() {
+        knowledgeHost?.close()
+        knowledgeHost = nil
     }
 
     // MARK: Piece 3: a panel's cards, header buttons and pointing

@@ -3534,6 +3534,7 @@
 "phoneSettingsGoogleSignedOut" = "لم يُسجَّل الدخول";
 "phoneSettingsGoogleSummary" = "Google: %1$@";
 "phoneSettingsIntegrations" = "التكاملات";
+"phoneSettingsKnowledgeSummary" = "التوجيهات والمفاهيم والنتائج";
 "phoneSettingsLanguageFollowsAndroid" = "يتبع Infinitary لغة هذا الهاتف. يحتفظ %1$@ بلغته الخاصة، ويكتب بها الطاقم.";
 "phoneSettingsLanguageOpen" = "التغيير في الإعدادات";
 "phoneSettingsLanguageScope" = "تُضبط في صفحة Infinitary ضمن إعدادات جهاز %2$@ هذا. يحتفظ %1$@ بلغته الخاصة، ويكتب بها الطاقم.";

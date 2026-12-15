@@ -100,7 +100,7 @@ export const APP_PANEL_FOLDERS: readonly AppPanelFolder[] = [
   {
     id: "knowledge",
     manifest: personalManifestSchema.parse(knowledgeManifest),
-    views: [],
+    views: ["browser"],
     gate: "knowledge",
   },
   {

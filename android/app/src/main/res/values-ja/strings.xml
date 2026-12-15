@@ -3954,6 +3954,7 @@
     <string name="phoneSettingsGoogleSignedOut">サインインしていません</string>
     <string name="phoneSettingsGoogleSummary">Google：%1$s</string>
     <string name="phoneSettingsIntegrations">連携</string>
+    <string name="phoneSettingsKnowledgeSummary">方針、概念、知見</string>
     <string name="phoneSettingsLanguageFollowsAndroid">Infinitary はこの電話の言語に従います。%1$s は独自の言語を保ち、乗組員はその言語で書きます。</string>
     <string name="phoneSettingsLanguageOpen">設定で変更</string>
     <string name="phoneSettingsLanguageScope">この %2$s の設定にある Infinitary のページで設定します。%1$s は独自の言語を保ち、乗組員はその言語で書きます。</string>

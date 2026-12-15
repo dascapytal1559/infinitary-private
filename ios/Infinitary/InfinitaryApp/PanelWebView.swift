@@ -36,6 +36,8 @@ import SwiftUI
     var onCards: ((PhoneJSON) throws(PhoneRequestError) -> PhoneJSON)?
     /// The page's pointing at a task or a card, answered by the panels model with whether it happened.
     var onPoint: ((PhoneJSON) -> Bool)?
+    /// Set before the page's first load, by the page that leaves on an Escape its view did not use.
+    var onEscape: (() -> Void)?
     /// The file the page's `files.show` reads and the system viewer shows (docs/ios.md, "Files a panel shows"): its read
     /// stops and its copy goes with this page.
     let files = PhoneCardFileOpening()
@@ -152,6 +154,7 @@ import SwiftUI
                         "data": card.data, "kept": card.kept, "revision": .number(Double(card.revision)),
                     ])
                 }
+                if onEscape != nil { fields["escapes"] = .bool(true) }
                 input = .object(fields)
                 view?.loadHTMLString(Self.page, baseURL: nil)
             } catch {
@@ -344,6 +347,9 @@ import SwiftUI
             do throws(PhoneRequestError) { answer = try onCards(payload) }
             catch { replyHandler(nil, error.words); return }
             replyHandler((try? answer.foundation) ?? NSNull(), nil)
+        case "escape":
+            onEscape?()
+            replyHandler(true, nil)
         case "point":
             replyHandler(onPoint?(payload) ?? false, nil)
         case "files":

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { knowledgeAsk } from "./KnowledgeTab";
+import { knowledgeAsk } from "../../../panels/knowledge/place";
 
 /**
  * The captain: "lets add knowledge as a page in settings". The first mate and

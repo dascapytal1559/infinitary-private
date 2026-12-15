@@ -4232,6 +4232,7 @@
     <string name="phoneSettingsGoogleSignedOut">Sem login</string>
     <string name="phoneSettingsGoogleSummary">Google: %1$s</string>
     <string name="phoneSettingsIntegrations">Integrações</string>
+    <string name="phoneSettingsKnowledgeSummary">Diretrizes, conceitos e constatações</string>
     <string name="phoneSettingsLanguageFollowsAndroid">O Infinitary segue o idioma deste celular. %1$s mantém o próprio idioma, e a tripulação escreve nele.</string>
     <string name="phoneSettingsLanguageOpen">Mudar nos Ajustes</string>
     <string name="phoneSettingsLanguageScope">Definido na página do Infinitary nos Ajustes deste %2$s. %1$s mantém o próprio idioma, e a tripulação escreve nele.</string>

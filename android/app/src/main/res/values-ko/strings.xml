@@ -3954,6 +3954,7 @@
     <string name="phoneSettingsGoogleSignedOut">로그인 안 됨</string>
     <string name="phoneSettingsGoogleSummary">Google: %1$s</string>
     <string name="phoneSettingsIntegrations">연동</string>
+    <string name="phoneSettingsKnowledgeSummary">지침, 개념, 발견</string>
     <string name="phoneSettingsLanguageFollowsAndroid">Infinitary는 이 휴대전화의 언어를 따라요. %1$s은(는) 자체 언어를 유지하고, 선원들은 그 언어로 작성해요.</string>
     <string name="phoneSettingsLanguageOpen">설정에서 변경</string>
     <string name="phoneSettingsLanguageScope">이 %2$s의 설정에 있는 Infinitary 페이지에서 설정해요. %1$s은(는) 자체 언어를 유지하고, 선원들은 그 언어로 작성해요.</string>

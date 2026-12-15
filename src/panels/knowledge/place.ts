@@ -194,3 +194,23 @@ export function entryIdOf(selection: Selection | null): string | null {
   const [kind, first] = selection.id.split(":");
   return kind === "claim" || kind === "context" ? (first ?? null) : null;
 }
+
+/**
+ * What an item Settings → Knowledge is opened with names, as the browser's own ask (the Mac's page and the phone's): `d:<id>` a rule,
+ * `tab:<tab>` a tab, `entry:<id>[@revision]` an entry at a revision.
+ */
+export function knowledgeAsk(item: string): StoreValue | null {
+  const rule = /^d:([a-z0-9][a-z0-9-]{0,63})$/.exec(item);
+  if (rule) return { direction: rule[1] ?? "", focus: "inspector", scope: "all" };
+  const tab = /^tab:(directions|graph|concepts|findings)$/.exec(item);
+  if (tab) return { tab: tab[1] ?? "directions", scope: "all", focus: "pane" };
+  const entry = /^entry:([cf]-[a-z0-9]{6})(?:@([1-9][0-9]*))?$/.exec(item);
+  if (entry) {
+    return {
+      entry: entry[1] ?? "",
+      focus: "inspector",
+      ...(entry[2] ? { revision: Number(entry[2]) } : {}),
+    };
+  }
+  return null;
+}

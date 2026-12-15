@@ -3534,6 +3534,7 @@
 "phoneSettingsGoogleSignedOut" = "サインインしていません";
 "phoneSettingsGoogleSummary" = "Google：%1$@";
 "phoneSettingsIntegrations" = "連携";
+"phoneSettingsKnowledgeSummary" = "方針、概念、知見";
 "phoneSettingsLanguageFollowsAndroid" = "Infinitary はこの電話の言語に従います。%1$@ は独自の言語を保ち、乗組員はその言語で書きます。";
 "phoneSettingsLanguageOpen" = "設定で変更";
 "phoneSettingsLanguageScope" = "この %2$@ の設定にある Infinitary のページで設定します。%1$@ は独自の言語を保ち、乗組員はその言語で書きます。";

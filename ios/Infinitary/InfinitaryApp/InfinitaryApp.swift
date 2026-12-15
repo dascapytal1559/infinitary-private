@@ -76,6 +76,8 @@ struct PhoneView: View {
     /// Settings while it shows, and where it was last asked to show: a panel's `point.openSettings` names a place,
     /// Settings' own button none, and Command-I and the reach line Your computer (`openSettings`).
     @State private var settings: PhoneSettingsOpening?
+    /// The workspace's panels, for the Knowledge page Settings draws.
+    @State private var panels: PhonePanelsModel?
     @State private var filtering = false
     @State private var keyboardVisible = false
     /// The first screen's get-Infinitary link or sample row, while a keyboard rings it; nowhere until a key is pressed.
@@ -152,7 +154,7 @@ struct PhoneView: View {
             }
             .sheet(item: $settings, onDismiss: openAddWay) { opening in
                 if let session = model.shown {
-                    PhoneSettingsSheet(session: session, request: opening.request, model: model,
+                    PhoneSettingsSheet(session: session, request: opening.request, model: model, panels: panels,
                                        leave: { named in Task { await model.leave(named) } },
                                        forget: { pin in model.forgetMac(pin) }, add: { way in addWay = way })
                         .environment(model.secrets).environment(model.google).environment(model.settings).environment(model.pushes)
@@ -383,6 +385,7 @@ struct PhoneView: View {
         return workspace
             .environment(model.secrets)
             .environment(\.phoneOpenSettings) { place in openSettings(.place(place)) }
+            .environment(\.phoneHoldPanels) { panels = $0 }
             .environment(\.phoneOpenComputer) { openSettings(.computer) }
             .environment(\.phoneOpenFilter) { filtering = true }
             .environment(\.phoneSentSession, session)

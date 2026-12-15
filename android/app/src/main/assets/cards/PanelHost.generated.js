@@ -257110,6 +257110,10 @@ svg { ${pinned} }
             void native({ type: "height", height: Math.max(0, Math.ceil(height)) }).catch(() => {
             });
           },
+          ...value.escapes ? { onEscape: () => {
+            void native({ type: "escape" }).catch(() => {
+            });
+          } } : {},
           onDrawn: (height) => {
             sendScale();
             void native({ type: "drawn", height: Math.max(0, Math.ceil(height)) }).catch(() => {

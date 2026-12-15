@@ -5,6 +5,8 @@ import Observation
 extension EnvironmentValues {
     /// Opens the phone's Settings sheet at a place, which the window that presents Settings supplies; with none, nothing opens.
     @Entry var phoneOpenSettings: @MainActor (PhoneSettingsPlace) -> Void = { _ in }
+    /// Hands the app the workspace's panels, whose Knowledge page Settings draws.
+    @Entry var phoneHoldPanels: @MainActor (PhonePanelsModel) -> Void = { _ in }
     /// Opens Settings at Your computer, which the same window supplies; with none, nothing opens.
     @Entry var phoneOpenComputer: @MainActor () -> Void = {}
     /// Leaves the sample for the first screen, which the same window supplies; with none, nothing happens.
@@ -171,6 +173,7 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
     @Environment(PhoneAppearance.self) private var appearance: PhoneAppearance?
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.phoneOpenSettings) private var openSettings
+    @Environment(\.phoneHoldPanels) private var holdPanels
     @Environment(\.phoneOpenComputer) private var openComputer
     @Environment(\.phoneGlanceOpening) private var glanceOpening
     @Environment(\.phoneLeaveSample) private var leaveSample
@@ -399,6 +402,7 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
         }
         .task { PhoneMenuTapProbe.shared?.install(session) }
         .task(id: session.servesPanels) { await panels.run() }
+        .onAppear { holdPanels(panels) }
         // A panel that decides for itself whether it shows runs out of sight until it says so.
         .background { PhonePanelsOutOfSight(model: panels) }
         // A folded or hidden panel keeps running; one on the screen is told so, and the tab leaves once none is left.
