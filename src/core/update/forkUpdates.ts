@@ -409,7 +409,17 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
       ...(installing ? { phase: "installing" as const } : {}),
       ...(problem ? { problem } : {}),
     };
-    if (checkFailed) return { ...base, phase: "error", problem: UPDATE_PROBLEMS.checkFailed };
+    // A failed read still follows main, as upstream's source copy does: with
+    // `source` the Version row's way on is Try again, never a releases page this
+    // build has none of. Its count is the last read's, or 0 before one; the
+    // status offers nothing either way.
+    if (checkFailed)
+      return {
+        ...base,
+        source: { branch: BRANCH, behind: read?.behind ?? 0 },
+        phase: "error",
+        problem: UPDATE_PROBLEMS.checkFailed,
+      };
     if (!read) return base;
     const source = { branch: BRANCH, behind: read.behind };
     const offer = read.ready
