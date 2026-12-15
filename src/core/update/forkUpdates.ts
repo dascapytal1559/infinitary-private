@@ -359,6 +359,13 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
       installing = false;
       return { ok: false, later: true, problem: UPDATE_LATER };
     }
+    // The save can take minutes, in which main may move back past the build or
+    // a newer build may replace it; a read that fails confirms nothing.
+    if ((await readNow())?.ready !== ready) {
+      installing = false;
+      saving.release();
+      return { ok: false, problem: m.updateForkNotInstalled({ commit: short(ready) }) };
+    }
     stopBuild();
     try {
       rmSync(join(builds, "last.json"), { force: true });

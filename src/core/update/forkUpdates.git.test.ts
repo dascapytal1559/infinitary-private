@@ -346,6 +346,32 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
     expect(f.work.save).not.toHaveBeenCalled();
   });
 
+  // A night review found the build handed over after main moved back during
+  // the save, which can run for minutes; the same move before the press was refused.
+  it("does not install a build that main moved back from while the work was saved", async () => {
+    const f = await fork();
+    const checker = f.start();
+    const next = await commit(f.repo, "ok", "next");
+    await pressAndWait(checker);
+    f.work.save.mockImplementationOnce(async () => {
+      await git(f.repo, ["reset", "-q", "--hard", f.installed]);
+      return "saved" as const;
+    });
+
+    expect(await checker.install()).toEqual({
+      ok: false,
+      problem: m.updateForkNotInstalled({ commit: short(next) }),
+    });
+    expect(f.work.release).toHaveBeenCalledTimes(1);
+    expect(f.handedOver(next)).toBe(false);
+    const status = await checker.getStatus();
+    expect(status).toMatchObject({
+      updateAvailable: false,
+      notice: m.updateSourceUpToDate({ branch: "main" }),
+    });
+    expect(status.phase).toBeUndefined();
+  });
+
   it("is read only by the copy installed where it was built to go", async () => {
     const root = scratchDir("fork-build-");
     const resources = join(root, "Infinitary.app", "Contents", "Resources");
