@@ -7219,6 +7219,7 @@
 "updateDownloadRefused" = "Bản tải xuống không bắt đầu (máy chủ trả lời %1$@). Hãy thử lại sau.";
 "updateDownloadStopped" = "Bản tải xuống đã dừng trước khi hoàn tất. Hãy thử lại.";
 "updateDownloadUnreachable" = "Infinitary không thể liên lạc với bản tải xuống. Hãy kiểm tra kết nối của bạn rồi thử lại.";
+"updateForkBuild" = "Build";
 "updateForkBuildCopying" = "Đang dựng %2$@ từ %1$@: đang sao chép mã.";
 "updateForkBuildFailed" = "Không dựng được %1$@. Nhấn \"Dựng main\" để thử lại. Nhật ký dựng nằm ở %2$@.";
 "updateForkBuildInstalling" = "Đang dựng %2$@ từ %1$@: đang cài các gói.";
@@ -7230,8 +7231,10 @@
 "updateForkChecked" = "Đã kiểm tra lúc %1$@";
 "updateForkHeadlineBuilt" = "%1$@ đã dựng xong";
 "updateForkHeadlineFailed" = "Không dựng được %1$@";
+"updateForkListBuilt" = "Đã build, chưa chạy";
 "updateForkListNew" = "Mới trên main";
 "updateForkListNewest" = "Mới nhất trước, không gồm merge.";
+"updateForkListUnbuilt" = "Chưa build";
 "updateForkListUpstream" = "Có trên upstream, chưa có trong main";
 "updateForkNotInMain" = "%1$@ chưa có trong main";
 "updateForkNotInstalled" = "%1$@ chưa được cài đặt nên không có gì thay đổi.";
@@ -7239,6 +7242,7 @@
 "updateForkRestartLater" = "Khởi động lại sau";
 "updateForkRestartTo" = "Khởi động lại với %1$@";
 "updateForkRolledBack" = "%1$@ không khởi động được nên đã quay lại phiên bản trước.";
+"updateForkSynced" = "đã đồng bộ";
 "updateForkTrackBuilt" = "Đã dựng";
 "updateForkTrackMain" = "main cục bộ";
 "updateForkTrackRunning" = "Đang chạy";

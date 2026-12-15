@@ -8740,6 +8740,7 @@
     <string name="updateDownloadRefused">Загрузка не началась (сервер ответил кодом %1$s). Попробуйте позже.</string>
     <string name="updateDownloadStopped">Загрузка остановилась, не завершившись. Попробуйте снова.</string>
     <string name="updateDownloadUnreachable">Infinitary не удалось получить доступ к загрузке. Проверьте подключение и попробуйте снова.</string>
+    <string name="updateForkBuild">Собрать</string>
     <string name="updateForkBuildCopying">Идёт сборка %2$s из %1$s: копирование кода.</string>
     <string name="updateForkBuildFailed">%1$s не собрался. Нажмите «Собрать main», чтобы попробовать ещё раз. Журнал сборки: %2$s.</string>
     <string name="updateForkBuildInstalling">Идёт сборка %2$s из %1$s: установка пакетов.</string>
@@ -8763,8 +8764,10 @@
         <item quantity="many">%1$s новых коммитов в main</item>
         <item quantity="other">%1$s новых коммита в main</item>
     </plurals>
+    <string name="updateForkListBuilt">Собрано, не запущено</string>
     <string name="updateForkListNew">Новое в main</string>
     <string name="updateForkListNewest">Сначала новые, без слияний.</string>
+    <string name="updateForkListUnbuilt">Ещё не собрано</string>
     <string name="updateForkListUpstream">В апстриме, но не в main</string>
     <string name="updateForkNotInMain">%1$s нет в main</string>
     <string name="updateForkNotInstalled">%1$s не установлен, поэтому ничего не изменилось.</string>
@@ -8772,6 +8775,7 @@
     <string name="updateForkRestartLater">Перезапустить позже</string>
     <string name="updateForkRestartTo">Перезапустить на %1$s</string>
     <string name="updateForkRolledBack">%1$s не запустился, поэтому вернулась предыдущая версия.</string>
+    <string name="updateForkSynced">синхронизировано</string>
     <string name="updateForkTrackBuilt">Собрано</string>
     <string name="updateForkTrackMain">Локальный main</string>
     <string name="updateForkTrackRunning">Запущено</string>

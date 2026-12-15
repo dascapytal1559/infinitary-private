@@ -213698,6 +213698,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Infinitary could not reach the download. Check your connection and try again.`;
   }
+  function updateForkBuild() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ابنِ`;
+      case "de":
+        return `Bauen`;
+      case "es":
+        return `Compilar`;
+      case "fr":
+        return `Compiler`;
+      case "ja":
+        return `ビルド`;
+      case "ko":
+        return `빌드`;
+      case "pt-BR":
+        return `Compilar`;
+      case "ru":
+        return `Собрать`;
+      case "vi":
+        return `Build`;
+      case "zh-Hans":
+        return `构建`;
+      case "zh-Hant":
+        return `建置`;
+      case "en-XA":
+        return `[Ɓûîļð ~~]`;
+      case "ar-XB":
+        return `‮Build‬`;
+    }
+    return `Build`;
+  }
   function updateForkBuildCopying(input2) {
     const branch = input2.branch;
     const commit = input2.commit;
@@ -214275,6 +214306,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} new commits on main`;
     }
   }
+  function updateForkListBuilt() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مبني، غير قيد التشغيل`;
+      case "de":
+        return `Gebaut, läuft nicht`;
+      case "es":
+        return `Compilado, sin ejecutar`;
+      case "fr":
+        return `Compilé, pas en cours`;
+      case "ja":
+        return `ビルド済み・未実行`;
+      case "ko":
+        return `빌드됨, 실행 안 됨`;
+      case "pt-BR":
+        return `Compilado, não em execução`;
+      case "ru":
+        return `Собрано, не запущено`;
+      case "vi":
+        return `Đã build, chưa chạy`;
+      case "zh-Hans":
+        return `已构建，未运行`;
+      case "zh-Hant":
+        return `已建置，未執行`;
+      case "en-XA":
+        return `[Ɓûîļţ, ñöţ ŕûññîñĝ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Built, not running‬`;
+    }
+    return `Built, not running`;
+  }
   function updateForkListNew() {
     switch (currentLanguage()) {
       case "ar":
@@ -214336,6 +214398,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Newest first, without merges.‬`;
     }
     return `Newest first, without merges.`;
+  }
+  function updateForkListUnbuilt() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `غير مبني بعد`;
+      case "de":
+        return `Noch nicht gebaut`;
+      case "es":
+        return `Aún sin compilar`;
+      case "fr":
+        return `Pas encore compilé`;
+      case "ja":
+        return `未ビルド`;
+      case "ko":
+        return `아직 빌드 안 됨`;
+      case "pt-BR":
+        return `Ainda não compilado`;
+      case "ru":
+        return `Ещё не собрано`;
+      case "vi":
+        return `Chưa build`;
+      case "zh-Hans":
+        return `尚未构建`;
+      case "zh-Hant":
+        return `尚未建置`;
+      case "en-XA":
+        return `[Ñöţ ƀûîļţ ýéţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Not built yet‬`;
+    }
+    return `Not built yet`;
   }
   function updateForkListUpstream() {
     switch (currentLanguage()) {
@@ -214558,6 +214651,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${commit}‮ did not start, so the previous version is back.‬`;
     }
     return `${commit} did not start, so the previous version is back.`;
+  }
+  function updateForkSynced() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متزامن`;
+      case "de":
+        return `synchronisiert`;
+      case "es":
+        return `sincronizado`;
+      case "fr":
+        return `synchronisé`;
+      case "ja":
+        return `同期済み`;
+      case "ko":
+        return `동기화됨`;
+      case "pt-BR":
+        return `sincronizado`;
+      case "ru":
+        return `синхронизировано`;
+      case "vi":
+        return `đã đồng bộ`;
+      case "zh-Hans":
+        return `已同步`;
+      case "zh-Hant":
+        return `已同步`;
+      case "en-XA":
+        return `[šýñçéð ~~]`;
+      case "ar-XB":
+        return `‮synced‬`;
+    }
+    return `synced`;
   }
   function updateForkTrackBuilt() {
     switch (currentLanguage()) {
@@ -226615,6 +226739,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updateDownloadRefused,
     updateDownloadStopped,
     updateDownloadUnreachable,
+    updateForkBuild,
     updateForkBuildCopying,
     updateForkBuildFailed,
     updateForkBuildInstalling,
@@ -226628,8 +226753,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updateForkHeadlineBuilt,
     updateForkHeadlineFailed,
     updateForkHeadlineMoved,
+    updateForkListBuilt,
     updateForkListNew,
     updateForkListNewest,
+    updateForkListUnbuilt,
     updateForkListUpstream,
     updateForkNotInMain,
     updateForkNotInstalled,
@@ -226637,6 +226764,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updateForkRestartLater,
     updateForkRestartTo,
     updateForkRolledBack,
+    updateForkSynced,
     updateForkTrackBuilt,
     updateForkTrackMain,
     updateForkTrackRunning,
@@ -232968,6 +233096,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updateDownloadRefused": ["status"],
     "updateDownloadStopped": [],
     "updateDownloadUnreachable": [],
+    "updateForkBuild": [],
     "updateForkBuildCopying": ["branch", "commit"],
     "updateForkBuildFailed": ["commit", "log"],
     "updateForkBuildInstalling": ["branch", "commit"],
@@ -232981,8 +233110,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updateForkHeadlineBuilt": ["commit"],
     "updateForkHeadlineFailed": ["commit"],
     "updateForkHeadlineMoved": ["count"],
+    "updateForkListBuilt": [],
     "updateForkListNew": [],
     "updateForkListNewest": [],
+    "updateForkListUnbuilt": [],
     "updateForkListUpstream": [],
     "updateForkNotInMain": ["count"],
     "updateForkNotInstalled": ["commit"],
@@ -232990,6 +233121,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updateForkRestartLater": [],
     "updateForkRestartTo": ["commit"],
     "updateForkRolledBack": ["commit"],
+    "updateForkSynced": [],
     "updateForkTrackBuilt": [],
     "updateForkTrackMain": [],
     "updateForkTrackRunning": [],
@@ -247687,11 +247819,16 @@ ${startersHtml()}`;
     build: literal(true).optional()
   });
   const forkCommitSchema = object({ commit: string(), subject: string() });
+  const forkPointSchema = object({
+    commit: string(),
+    at: number().optional(),
+    tag: string().optional()
+  });
   const forkUpdateSchema = object({
-    running: object({ commit: string(), at: number().optional() }),
-    main: object({ commit: string(), at: number().optional() }),
+    running: forkPointSchema,
+    main: forkPointSchema,
     /** The newest build of `main` kept and not installed. */
-    built: object({ commit: string(), at: number().optional() }).nullable(),
+    built: forkPointSchema.nullable(),
     /** Commits `main` has that the running build lacks. */
     behind: number().int().min(0),
     /** Commits `main` has beyond the kept build, 0 when `main` is built. */
@@ -247700,13 +247837,22 @@ ${startersHtml()}`;
     /** The build of `main` failed and waits to be pressed again. */
     failed: boolean(),
     newOnMain: array(forkCommitSchema),
+    /** The kept build's own commits past the running build; absent from an older core. */
+    builtCommits: array(forkCommitSchema).optional(),
+    /** The commits `main` has past the kept build, or past the running build with none kept; absent from an older core. */
+    unbuiltCommits: array(forkCommitSchema).optional(),
     /** Upstream's main as last fetched; null until a fetch has answered. */
-    upstream: object({
-      commit: string(),
-      at: number().optional(),
+    upstream: forkPointSchema.extend({
       /** Commits upstream has that `main` lacks. */
       notInMain: number().int().min(0),
-      commits: array(forkCommitSchema)
+      commits: array(forkCommitSchema),
+      /** Where `main` and upstream's main share history now (their merge base); absent from an older core. */
+      base: forkPointSchema.optional(),
+      /**
+       * Present when `main` holds a merge of upstream that the running build
+       * lacks: `from` is where `main` had left upstream before that merge.
+       */
+      synced: object({ from: forkPointSchema }).optional()
     }).nullable()
   });
   object({

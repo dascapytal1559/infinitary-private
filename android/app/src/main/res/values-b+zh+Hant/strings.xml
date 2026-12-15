@@ -7981,6 +7981,7 @@
     <string name="updateDownloadRefused">下載未能開始（伺服器回應 %1$s）。請稍後再試。</string>
     <string name="updateDownloadStopped">下載在完成前中斷。請再試一次。</string>
     <string name="updateDownloadUnreachable">Infinitary 無法連線到下載位址。請檢查網路連線後再試一次。</string>
+    <string name="updateForkBuild">建置</string>
     <string name="updateForkBuildCopying">正在從 %1$s 建置 %2$s：正在複製程式碼。</string>
     <string name="updateForkBuildFailed">%1$s 建置失敗。按「建置 main」可再試一次。建置記錄位於 %2$s。</string>
     <string name="updateForkBuildInstalling">正在從 %1$s 建置 %2$s：正在安裝套件。</string>
@@ -7998,8 +7999,10 @@
     <plurals name="updateForkHeadlineMoved">
         <item quantity="other">main 上有 %1$s 個新提交</item>
     </plurals>
+    <string name="updateForkListBuilt">已建置，未執行</string>
     <string name="updateForkListNew">main 上的新提交</string>
     <string name="updateForkListNewest">最新的在前，不含合併提交。</string>
+    <string name="updateForkListUnbuilt">尚未建置</string>
     <string name="updateForkListUpstream">在上游但不在 main 中</string>
     <string name="updateForkNotInMain">%1$s 個不在 main 中</string>
     <string name="updateForkNotInstalled">%1$s 未安裝，因此沒有任何變更。</string>
@@ -8007,6 +8010,7 @@
     <string name="updateForkRestartLater">稍後重新啟動</string>
     <string name="updateForkRestartTo">重新啟動到 %1$s</string>
     <string name="updateForkRolledBack">%1$s 無法啟動，已回到先前的版本。</string>
+    <string name="updateForkSynced">已同步</string>
     <string name="updateForkTrackBuilt">已建置</string>
     <string name="updateForkTrackMain">本機 main</string>
     <string name="updateForkTrackRunning">執行中</string>

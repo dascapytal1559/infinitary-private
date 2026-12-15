@@ -8487,6 +8487,7 @@
     <string name="updateDownloadRefused">La descarga no empezó (el servidor respondió %1$s). Inténtalo de nuevo más tarde.</string>
     <string name="updateDownloadStopped">La descarga se detuvo antes de terminar. Inténtalo de nuevo.</string>
     <string name="updateDownloadUnreachable">Infinitary no pudo acceder a la descarga. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="updateForkBuild">Compilar</string>
     <string name="updateForkBuildCopying">Compilando %2$s de %1$s: copiando su código.</string>
     <string name="updateForkBuildFailed">%1$s no se pudo compilar. Pulsa «Compilar main» para volver a intentarlo. El registro de compilación está en %2$s.</string>
     <string name="updateForkBuildInstalling">Compilando %2$s de %1$s: instalando paquetes.</string>
@@ -8508,8 +8509,10 @@
         <item quantity="many">%1$s de confirmaciones nuevas en main</item>
         <item quantity="other">%1$s confirmaciones nuevas en main</item>
     </plurals>
+    <string name="updateForkListBuilt">Compilado, sin ejecutar</string>
     <string name="updateForkListNew">Novedades en main</string>
     <string name="updateForkListNewest">Las más recientes primero, sin fusiones.</string>
+    <string name="updateForkListUnbuilt">Aún sin compilar</string>
     <string name="updateForkListUpstream">En upstream, no en main</string>
     <string name="updateForkNotInMain">%1$s que main no tiene</string>
     <string name="updateForkNotInstalled">%1$s no se instaló, así que nada cambió.</string>
@@ -8517,6 +8520,7 @@
     <string name="updateForkRestartLater">Reiniciar más tarde</string>
     <string name="updateForkRestartTo">Reiniciar con %1$s</string>
     <string name="updateForkRolledBack">%1$s no arrancó, así que ha vuelto la versión anterior.</string>
+    <string name="updateForkSynced">sincronizado</string>
     <string name="updateForkTrackBuilt">Compilado</string>
     <string name="updateForkTrackMain">main local</string>
     <string name="updateForkTrackRunning">En ejecución</string>

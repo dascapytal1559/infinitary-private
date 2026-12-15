@@ -7477,6 +7477,7 @@ public enum PhoneMessages {
     public static func `updateDownloadRefused`(`status`: String) -> String { PhoneWords.format("updateDownloadRefused", [`status`]) }
     public static func `updateDownloadStopped`() -> String { PhoneWords.format("updateDownloadStopped", []) }
     public static func `updateDownloadUnreachable`() -> String { PhoneWords.format("updateDownloadUnreachable", []) }
+    public static func `updateForkBuild`() -> String { PhoneWords.format("updateForkBuild", []) }
     public static func `updateForkBuildCopying`(`branch`: String, `commit`: String) -> String { PhoneWords.format("updateForkBuildCopying", [`branch`, `commit`]) }
     public static func `updateForkBuildFailed`(`commit`: String, `log`: String) -> String { PhoneWords.format("updateForkBuildFailed", [`commit`, `log`]) }
     public static func `updateForkBuildInstalling`(`branch`: String, `commit`: String) -> String { PhoneWords.format("updateForkBuildInstalling", [`branch`, `commit`]) }
@@ -7490,8 +7491,10 @@ public enum PhoneMessages {
     public static func `updateForkHeadlineBuilt`(`commit`: String) -> String { PhoneWords.format("updateForkHeadlineBuilt", [`commit`]) }
     public static func `updateForkHeadlineFailed`(`commit`: String) -> String { PhoneWords.format("updateForkHeadlineFailed", [`commit`]) }
     public static func `updateForkHeadlineMoved`(`count`: Int) -> String { PhoneWords.format("updateForkHeadlineMoved", [`count`]) }
+    public static func `updateForkListBuilt`() -> String { PhoneWords.format("updateForkListBuilt", []) }
     public static func `updateForkListNew`() -> String { PhoneWords.format("updateForkListNew", []) }
     public static func `updateForkListNewest`() -> String { PhoneWords.format("updateForkListNewest", []) }
+    public static func `updateForkListUnbuilt`() -> String { PhoneWords.format("updateForkListUnbuilt", []) }
     public static func `updateForkListUpstream`() -> String { PhoneWords.format("updateForkListUpstream", []) }
     public static func `updateForkNotInMain`(`count`: String) -> String { PhoneWords.format("updateForkNotInMain", [`count`]) }
     public static func `updateForkNotInstalled`(`commit`: String) -> String { PhoneWords.format("updateForkNotInstalled", [`commit`]) }
@@ -7499,6 +7502,7 @@ public enum PhoneMessages {
     public static func `updateForkRestartLater`() -> String { PhoneWords.format("updateForkRestartLater", []) }
     public static func `updateForkRestartTo`(`commit`: String) -> String { PhoneWords.format("updateForkRestartTo", [`commit`]) }
     public static func `updateForkRolledBack`(`commit`: String) -> String { PhoneWords.format("updateForkRolledBack", [`commit`]) }
+    public static func `updateForkSynced`() -> String { PhoneWords.format("updateForkSynced", []) }
     public static func `updateForkTrackBuilt`() -> String { PhoneWords.format("updateForkTrackBuilt", []) }
     public static func `updateForkTrackMain`() -> String { PhoneWords.format("updateForkTrackMain", []) }
     public static func `updateForkTrackRunning`() -> String { PhoneWords.format("updateForkTrackRunning", []) }
@@ -15157,6 +15161,7 @@ extension PhoneWords {
         "updateDownloadRefused": ["status"],
         "updateDownloadStopped": [],
         "updateDownloadUnreachable": [],
+        "updateForkBuild": [],
         "updateForkBuildCopying": ["branch", "commit"],
         "updateForkBuildFailed": ["commit", "log"],
         "updateForkBuildInstalling": ["branch", "commit"],
@@ -15170,8 +15175,10 @@ extension PhoneWords {
         "updateForkHeadlineBuilt": ["commit"],
         "updateForkHeadlineFailed": ["commit"],
         "updateForkHeadlineMoved": ["count"],
+        "updateForkListBuilt": [],
         "updateForkListNew": [],
         "updateForkListNewest": [],
+        "updateForkListUnbuilt": [],
         "updateForkListUpstream": [],
         "updateForkNotInMain": ["count"],
         "updateForkNotInstalled": ["commit"],
@@ -15179,6 +15186,7 @@ extension PhoneWords {
         "updateForkRestartLater": [],
         "updateForkRestartTo": ["commit"],
         "updateForkRolledBack": ["commit"],
+        "updateForkSynced": [],
         "updateForkTrackBuilt": [],
         "updateForkTrackMain": [],
         "updateForkTrackRunning": [],

@@ -7219,6 +7219,7 @@
 "updateDownloadRefused" = "لم يبدأ التنزيل (أجاب الخادم بـ %1$@). حاول مرة أخرى لاحقًا.";
 "updateDownloadStopped" = "توقّف التنزيل قبل أن يكتمل. حاول مرة أخرى.";
 "updateDownloadUnreachable" = "تعذّر على Infinitary الوصول إلى التنزيل. تحقّق من اتصالك وحاول مرة أخرى.";
+"updateForkBuild" = "ابنِ";
 "updateForkBuildCopying" = "يجري بناء %2$@ من %1$@: نسخ شيفرته.";
 "updateForkBuildFailed" = "لم يكتمل بناء %1$@. اضغط «ابنِ main» للمحاولة مرة أخرى. سجل البناء في %2$@.";
 "updateForkBuildInstalling" = "يجري بناء %2$@ من %1$@: تثبيت الحزم.";
@@ -7230,8 +7231,10 @@
 "updateForkChecked" = "آخر تحقق %1$@";
 "updateForkHeadlineBuilt" = "%1$@ مبني";
 "updateForkHeadlineFailed" = "لم يكتمل بناء %1$@";
+"updateForkListBuilt" = "مبني، غير قيد التشغيل";
 "updateForkListNew" = "الجديد في main";
 "updateForkListNewest" = "الأحدث أولًا، بدون عمليات الدمج.";
+"updateForkListUnbuilt" = "غير مبني بعد";
 "updateForkListUpstream" = "في المصدر الأصلي وليس في main";
 "updateForkNotInMain" = "%1$@ ليست في main";
 "updateForkNotInstalled" = "لم يُثبَّت %1$@، فلم يتغير شيء.";
@@ -7239,6 +7242,7 @@
 "updateForkRestartLater" = "أعد التشغيل لاحقًا";
 "updateForkRestartTo" = "أعد التشغيل على %1$@";
 "updateForkRolledBack" = "لم يبدأ %1$@، فعاد الإصدار السابق.";
+"updateForkSynced" = "متزامن";
 "updateForkTrackBuilt" = "مبني";
 "updateForkTrackMain" = "main المحلي";
 "updateForkTrackRunning" = "قيد التشغيل";

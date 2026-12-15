@@ -7981,6 +7981,7 @@
     <string name="updateDownloadRefused">다운로드가 시작되지 않았습니다(서버 응답: %1$s). 나중에 다시 시도하세요.</string>
     <string name="updateDownloadStopped">다운로드가 완료되기 전에 중단되었습니다. 다시 시도하세요.</string>
     <string name="updateDownloadUnreachable">Infinitary가 다운로드에 연결할 수 없습니다. 연결을 확인한 후 다시 시도하세요.</string>
+    <string name="updateForkBuild">빌드</string>
     <string name="updateForkBuildCopying">%1$s의 %2$s을(를) 빌드하고 있습니다(코드 복사 중).</string>
     <string name="updateForkBuildFailed">%1$s 빌드에 실패했습니다. ‘main 빌드’를 누르면 다시 시도합니다. 빌드 로그는 %2$s에 있습니다.</string>
     <string name="updateForkBuildInstalling">%1$s의 %2$s을(를) 빌드하고 있습니다(패키지 설치 중).</string>
@@ -7998,8 +7999,10 @@
     <plurals name="updateForkHeadlineMoved">
         <item quantity="other">main에 새 커밋 %1$s개</item>
     </plurals>
+    <string name="updateForkListBuilt">빌드됨, 실행 안 됨</string>
     <string name="updateForkListNew">main의 새 커밋</string>
     <string name="updateForkListNewest">최신순, 병합 제외.</string>
+    <string name="updateForkListUnbuilt">아직 빌드 안 됨</string>
     <string name="updateForkListUpstream">업스트림에는 있고 main에는 없음</string>
     <string name="updateForkNotInMain">main에 없는 %1$s개</string>
     <string name="updateForkNotInstalled">%1$s이(가) 설치되지 않아 아무것도 바뀌지 않았습니다.</string>
@@ -8007,6 +8010,7 @@
     <string name="updateForkRestartLater">나중에 재시작</string>
     <string name="updateForkRestartTo">%1$s(으)로 재시작</string>
     <string name="updateForkRolledBack">%1$s이(가) 시작되지 않아 이전 버전으로 되돌렸습니다.</string>
+    <string name="updateForkSynced">동기화됨</string>
     <string name="updateForkTrackBuilt">빌드됨</string>
     <string name="updateForkTrackMain">로컬 main</string>
     <string name="updateForkTrackRunning">실행 중</string>

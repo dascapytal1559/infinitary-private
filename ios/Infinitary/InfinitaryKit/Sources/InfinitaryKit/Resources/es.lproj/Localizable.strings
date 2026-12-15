@@ -7219,6 +7219,7 @@
 "updateDownloadRefused" = "La descarga no empezó (el servidor respondió %1$@). Inténtalo de nuevo más tarde.";
 "updateDownloadStopped" = "La descarga se detuvo antes de terminar. Inténtalo de nuevo.";
 "updateDownloadUnreachable" = "Infinitary no pudo acceder a la descarga. Comprueba tu conexión e inténtalo de nuevo.";
+"updateForkBuild" = "Compilar";
 "updateForkBuildCopying" = "Compilando %2$@ de %1$@: copiando su código.";
 "updateForkBuildFailed" = "%1$@ no se pudo compilar. Pulsa «Compilar main» para volver a intentarlo. El registro de compilación está en %2$@.";
 "updateForkBuildInstalling" = "Compilando %2$@ de %1$@: instalando paquetes.";
@@ -7230,8 +7231,10 @@
 "updateForkChecked" = "Comprobado %1$@";
 "updateForkHeadlineBuilt" = "%1$@ está compilado";
 "updateForkHeadlineFailed" = "%1$@ no se pudo compilar";
+"updateForkListBuilt" = "Compilado, sin ejecutar";
 "updateForkListNew" = "Novedades en main";
 "updateForkListNewest" = "Las más recientes primero, sin fusiones.";
+"updateForkListUnbuilt" = "Aún sin compilar";
 "updateForkListUpstream" = "En upstream, no en main";
 "updateForkNotInMain" = "%1$@ que main no tiene";
 "updateForkNotInstalled" = "%1$@ no se instaló, así que nada cambió.";
@@ -7239,6 +7242,7 @@
 "updateForkRestartLater" = "Reiniciar más tarde";
 "updateForkRestartTo" = "Reiniciar con %1$@";
 "updateForkRolledBack" = "%1$@ no arrancó, así que ha vuelto la versión anterior.";
+"updateForkSynced" = "sincronizado";
 "updateForkTrackBuilt" = "Compilado";
 "updateForkTrackMain" = "main local";
 "updateForkTrackRunning" = "En ejecución";

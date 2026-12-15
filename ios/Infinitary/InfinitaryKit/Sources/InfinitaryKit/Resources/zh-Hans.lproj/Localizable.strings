@@ -7219,6 +7219,7 @@
 "updateDownloadRefused" = "下载未能开始（服务器返回 %1$@）。请稍后重试。";
 "updateDownloadStopped" = "下载在完成前中断了。请重试。";
 "updateDownloadUnreachable" = "Infinitary 无法连接到下载地址。请检查网络连接后重试。";
+"updateForkBuild" = "构建";
 "updateForkBuildCopying" = "正在从 %1$@ 构建 %2$@：正在复制代码。";
 "updateForkBuildFailed" = "%1$@ 构建失败。按“构建 main”可重试。构建日志位于 %2$@。";
 "updateForkBuildInstalling" = "正在从 %1$@ 构建 %2$@：正在安装软件包。";
@@ -7230,8 +7231,10 @@
 "updateForkChecked" = "检查于 %1$@";
 "updateForkHeadlineBuilt" = "%1$@ 已构建";
 "updateForkHeadlineFailed" = "%1$@ 构建失败";
+"updateForkListBuilt" = "已构建，未运行";
 "updateForkListNew" = "main 上的新提交";
 "updateForkListNewest" = "最新的在前，不含合并提交。";
+"updateForkListUnbuilt" = "尚未构建";
 "updateForkListUpstream" = "在上游但不在 main 中";
 "updateForkNotInMain" = "%1$@ 个不在 main 中";
 "updateForkNotInstalled" = "%1$@ 未安装，因此没有任何改变。";
@@ -7239,6 +7242,7 @@
 "updateForkRestartLater" = "稍后重启";
 "updateForkRestartTo" = "重启到 %1$@";
 "updateForkRolledBack" = "%1$@ 未能启动，已恢复到之前的版本。";
+"updateForkSynced" = "已同步";
 "updateForkTrackBuilt" = "已构建";
 "updateForkTrackMain" = "本地 main";
 "updateForkTrackRunning" = "运行中";

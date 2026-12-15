@@ -8234,6 +8234,7 @@
     <string name="updateDownloadRefused">The download did not start (the server answered %1$s). Try again later.</string>
     <string name="updateDownloadStopped">The download stopped before it finished. Try again.</string>
     <string name="updateDownloadUnreachable">Infinitary could not reach the download. Check your connection and try again.</string>
+    <string name="updateForkBuild">Build</string>
     <string name="updateForkBuildCopying">Building %2$s from %1$s: copying its code.</string>
     <string name="updateForkBuildFailed">%1$s did not build. Press Build main to try again. The build log is %2$s.</string>
     <string name="updateForkBuildInstalling">Building %2$s from %1$s: installing packages.</string>
@@ -8253,8 +8254,10 @@
         <item quantity="one">%1$s new commit on main</item>
         <item quantity="other">%1$s new commits on main</item>
     </plurals>
+    <string name="updateForkListBuilt">Built, not running</string>
     <string name="updateForkListNew">New on main</string>
     <string name="updateForkListNewest">Newest first, without merges.</string>
+    <string name="updateForkListUnbuilt">Not built yet</string>
     <string name="updateForkListUpstream">On upstream, not in main</string>
     <string name="updateForkNotInMain">%1$s not in main</string>
     <string name="updateForkNotInstalled">%1$s was not installed, so nothing changed.</string>
@@ -8262,6 +8265,7 @@
     <string name="updateForkRestartLater">Restart later</string>
     <string name="updateForkRestartTo">Restart to %1$s</string>
     <string name="updateForkRolledBack">%1$s did not start, so the previous version is back.</string>
+    <string name="updateForkSynced">synced</string>
     <string name="updateForkTrackBuilt">Built</string>
     <string name="updateForkTrackMain">Local main</string>
     <string name="updateForkTrackRunning">Running</string>

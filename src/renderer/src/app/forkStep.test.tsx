@@ -4,13 +4,15 @@ import { UPDATE_WORDS } from "@shared/updateWords";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ForkUpdatePart, trackPoints } from "./ForkUpdatePart";
+import { graphLayout, upstreamBadgeX } from "./forkGraph";
 import { forkStep } from "./forkStep";
 
 // The captain's redesign of the fork's update notice (INF-148): Build main is
 // the primary until main is built, then Restart is; a kept build older than
-// main adds Restart to its commit as the secondary; Check for updates is a
-// small icon beside the version. The readings are those the plan was drawn
-// from: running 1d9fcec, main 326c2e7 with 31 new commits, upstream 4714c40.
+// main adds Restart to its commit as the secondary. The readings are those
+// the plan was drawn from: running 1d9fcec, main 326c2e7 with 31 new commits,
+// upstream 4714c40. The branching graph is INF-154's approved timeline: the
+// captain's words are quoted where a test holds one.
 
 const NOW = Date.UTC(2026, 11, 15, 6, 0);
 const MOVED: ForkUpdate = {
@@ -126,17 +128,20 @@ describe("the fork's update step", () => {
   });
 });
 
+/** The text of the element a hook names, tags and the empty comments React writes between texts removed. */
+const html = (node: React.ReactElement) => renderToStaticMarkup(node).replace(/<!-- -->/g, "");
+const text = (markup: string) => markup.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+/** One point's list item, from its opening to the next point's or the end of the track. */
+const pointHtml = (markup: string, keys: string) =>
+  markup.match(new RegExp(`<li data-fork-point="${keys}"[\\s\\S]*?</li>`))?.[0] ?? "";
+
 describe("the fork's update part", () => {
-  const markup = renderToStaticMarkup(<ForkUpdatePart status={status(MOVED)} now={NOW} />).replace(
-    /<!-- -->/g,
-    "",
-  );
+  const markup = html(<ForkUpdatePart status={status(MOVED)} now={NOW} />);
 
   it("draws the track with running, local main and upstream's lane", () => {
     expect(markup).toMatch(/data-fork-point="running"[\s\S]*1d9fcec/);
     expect(markup).toMatch(/data-fork-point="main"[\s\S]*326c2e7/);
     expect(markup).toContain(`data-fork-point="upstream"`);
-    expect(markup).toContain(m.updateForkNotInMain({ count: "128" }));
     expect(markup).not.toContain(`data-fork-point="built"`);
   });
 
@@ -146,9 +151,9 @@ describe("the fork's update part", () => {
     const points = trackPoints(same);
     expect(points).toHaveLength(1);
     expect(points[0]?.labels).toEqual([m.updateForkTrackRunning(), m.updateForkTrackMain()]);
-    const html = renderToStaticMarkup(<ForkUpdatePart status={status(same)} now={NOW} />);
-    expect(html.match(/data-fork-point="running main"/g)).toHaveLength(1);
-    expect(html.split("326c2e7").length - 1).toBe(1);
+    const one = html(<ForkUpdatePart status={status(same)} now={NOW} />);
+    expect(one.match(/data-fork-point="running main"/g)).toHaveLength(1);
+    expect(one.split("326c2e7").length - 1).toBe(2);
   });
 
   it("merges a kept build on main's commit, and keeps different commits apart", () => {
@@ -156,16 +161,115 @@ describe("the fork's update part", () => {
     expect(trackPoints(built).map((p) => p.keys)).toEqual([["running"], ["built", "main"]]);
   });
 
-  it("folds both commit lists, newest subject first", () => {
-    expect(markup).toMatch(/<details[^>]*data-fork-list="main"/);
-    expect(markup).toMatch(/<details[^>]*data-fork-list="upstream"/);
-    expect(markup).not.toMatch(/<details[^>]* open/);
-    expect(markup.indexOf("326c2e7")).toBeLessThan(markup.indexOf("fed43fd"));
+  // "Replace idle headline and footer with one left-aligned top row (Checked <time> + refresh icon beside it".
+  it("has one top row: when main was read, then Check for updates beside it, and no footer", () => {
+    const top = markup.match(/data-update-top=""[\s\S]*?<\/button>/)?.[0] ?? "";
+    expect(text(top)).toContain(m.updateForkChecked({ time: "4:59 PM" }));
+    expect(top).toMatch(/<button[^>]*aria-label="Check for updates"[^>]*data-update-check=""/);
+    expect(top).toContain("justify-content:flex-start");
+    expect(markup.match(/data-update-check=""/g)).toHaveLength(1);
+    expect(markup).not.toContain(m.shellUpdateInstalled({ version: "0.8.18" }));
+    expect(markup).not.toContain(m.updateForkHeadlineMoved({ count: 31 }));
+    expect(markup).not.toContain("data-update-installed");
   });
 
-  it("puts Check for updates in the footer as a labelled icon button", () => {
-    expect(markup).toMatch(/<button[^>]*aria-label="Check for updates"[^>]*data-update-check=""/);
-    expect(markup).toContain(`${m.shellUpdateInstalled({ version: "0.8.18" })} · `);
-    expect(markup).toContain('data-update-action="build"');
+  it("says what a build, a save or a failure is doing in the top row only while it does", () => {
+    const building = html(
+      <ForkUpdatePart
+        status={status(
+          { ...MOVED, building: true },
+          { phase: "checking", percent: 50, notice: "Building." },
+        )}
+        now={NOW}
+      />,
+    );
+    const top = building.match(/data-update-top=""[\s\S]*?<\/button>/)?.[0] ?? "";
+    expect(text(top)).toContain("Building.");
+    expect(text(top)).not.toContain("Checked");
+    const failed = html(<ForkUpdatePart status={status({ ...MOVED, failed: true })} now={NOW} />);
+    expect(failed).toMatch(/role="alert"[^>]*>[^<]*did not build/);
+  });
+
+  // "Put actions at their commit (Build at Local main, Restart at Built)".
+  it("puts Build at local main and Restart at the kept build, with no row of buttons", () => {
+    expect(pointHtml(markup, "main")).toContain('data-update-action="build"');
+    expect(pointHtml(markup, "running")).not.toContain("data-update-action");
+    expect(markup).not.toContain("data-update-buttons");
+    const older = { ...MOVED, built: { commit: "f4ba5ed", at: NOW - 3_600_000 }, unbuilt: 2 };
+    const kept = html(<ForkUpdatePart status={status(older)} now={NOW} />);
+    expect(pointHtml(kept, "built")).toContain('data-update-action="install"');
+    expect(pointHtml(kept, "built")).toContain(
+      `aria-label="${m.updateForkRestartTo({ commit: "f4ba5ed" })}"`,
+    );
+    expect(pointHtml(kept, "main")).toContain('data-update-action="build"');
+    const done = html(
+      <ForkUpdatePart status={status({ ...MOVED, built: MOVED.main, unbuilt: 0 })} now={NOW} />,
+    );
+    expect(pointHtml(done, "built main")).toContain('data-update-action="install"');
+    expect(done).not.toContain('data-update-action="build"');
+  });
+
+  it("puts Restart later beside the waiting line while work is saved", () => {
+    const saving = html(
+      <ForkUpdatePart
+        status={status(
+          { ...MOVED, built: MOVED.main, unbuilt: 0 },
+          { work: { state: "saving", tasks: ["Fix login"] } },
+        )}
+        now={NOW}
+      />,
+    );
+    expect(saving).toMatch(/data-update-waiting[\s\S]*data-update-action="later"/);
+    expect(saving).not.toMatch(/data-fork-point[^>]*>[\s\S]*data-update-action="later"/);
+  });
+
+  // "+N badges as clamped hover/focus/click popups": each stretch's count sits on its own line.
+  it("counts the commits of each stretch beside its line, upstream's over its dotted track", () => {
+    expect(markup).toMatch(/data-fork-span="On upstream, not in main"[\s\S]*\+128/);
+    expect(markup).toMatch(/data-fork-span="New on main"[\s\S]*\+31/);
+    expect(markup).not.toContain("data-fork-list");
+    expect(markup).not.toContain(m.updateForkNotInMain({ count: "128" }));
+  });
+
+  // "commitLabel tag-if-exact (hash in title)".
+  it("names a commit by its release tag when it has one, keeping the hash as its title", () => {
+    const tagged = {
+      ...MOVED,
+      main: { ...MOVED.main, tag: "v0.8.19" },
+      upstream: MOVED.upstream && { ...MOVED.upstream, tag: "v0.8.20" },
+    };
+    const out = html(<ForkUpdatePart status={status(tagged)} now={NOW} />);
+    expect(pointHtml(out, "main")).toContain('title="326c2e7">v0.8.19<');
+    expect(out).toContain('title="4714c40">v0.8.20<');
+    expect(pointHtml(out, "running")).toContain(">1d9fcec<");
+  });
+
+  // INF-154: with no upstream remote the fork's track is drawn straight, with no dotted line.
+  it("draws a straight track and no upstream lane when upstream is not known", () => {
+    const out = html(<ForkUpdatePart status={status({ ...MOVED, upstream: null })} now={NOW} />);
+    expect(out).not.toContain('data-fork-point="upstream"');
+    expect(out).not.toContain("stroke-dasharray");
+    expect(out).toContain('data-fork-point="main"');
+  });
+});
+
+describe("the fork's branching graph geometry", () => {
+  // "fork track always runs to the right edge (including 1-point Up to date ...)".
+  it.each([348, 520])("runs the last point flush to the right edge of a %s px part", (width) => {
+    for (const points of [1, 2, 3] as const) {
+      const layout = graphLayout(width, points, true);
+      expect(layout.xs.at(-1)).toBe(width - 5);
+      expect(layout.aligns.at(-1)).toBe("end");
+      expect(layout.xStart).toBe(1);
+    }
+  });
+
+  // "upstream +N on one axis in 1- and 2-point states (Built center in 3-node)".
+  it("keeps upstream's count on one axis for one and two points and over Built for three", () => {
+    const one = upstreamBadgeX(graphLayout(348, 1, true), 1, null);
+    const two = upstreamBadgeX(graphLayout(348, 2, true), 2, null);
+    expect(one).toBe(two);
+    const three = graphLayout(348, 3, true);
+    expect(upstreamBadgeX(three, 3, null)).toBe(three.xs[1]);
   });
 });
