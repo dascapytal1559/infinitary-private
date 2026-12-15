@@ -4,7 +4,13 @@ import { useEffect, useState } from "react";
 import { Button } from "../design";
 import { useMinute } from "../design/core/useMinute";
 import { useCommandKeys } from "./keyHints";
-import { checkForUpdates, installOfferedUpdate, updateLater, useUpdateState } from "./updateState";
+import {
+  buildMain,
+  checkForUpdates,
+  installOfferedUpdate,
+  updateLater,
+  useUpdateState,
+} from "./updateState";
 import {
   type UpdateStep,
   type UpdateStepAction,
@@ -33,6 +39,8 @@ export function runUpdateStep(action: UpdateStepAction, command?: string): Promi
       return installOfferedUpdate();
     case "later":
       return updateLater();
+    case "build":
+      return buildMain();
     case "release":
       return window.infinitary.update.openReleasePage();
     case "copy":

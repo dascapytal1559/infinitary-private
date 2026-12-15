@@ -4485,6 +4485,42 @@
       <string>attend depuis %1$ld minutes</string>
     </dict>
   </dict>
+  <key>updateForkHeadlineBehind</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$@ est compilé, %2$ld commit de retard sur main</string>
+      <key>many</key>
+      <string>%1$@ est compilé, %2$ld commits de retard sur main</string>
+      <key>other</key>
+      <string>%1$@ est compilé, %2$ld commits de retard sur main</string>
+    </dict>
+  </dict>
+  <key>updateForkHeadlineMoved</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld nouveau commit sur main</string>
+      <key>many</key>
+      <string>%1$ld nouveaux commits sur main</string>
+      <key>other</key>
+      <string>%1$ld nouveaux commits sur main</string>
+    </dict>
+  </dict>
   <key>updateSourceAvailable</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

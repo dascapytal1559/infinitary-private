@@ -69605,6 +69605,151 @@
               "behind"
             ]
           },
+          "fork": {
+            "type": "object",
+            "properties": {
+              "running": {
+                "type": "object",
+                "properties": {
+                  "commit": {
+                    "type": "string"
+                  },
+                  "at": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "commit"
+                ]
+              },
+              "main": {
+                "type": "object",
+                "properties": {
+                  "commit": {
+                    "type": "string"
+                  },
+                  "at": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "commit"
+                ]
+              },
+              "built": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "commit": {
+                        "type": "string"
+                      },
+                      "at": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "commit"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "behind": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "unbuilt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "building": {
+                "type": "boolean"
+              },
+              "failed": {
+                "type": "boolean"
+              },
+              "newOnMain": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "commit": {
+                      "type": "string"
+                    },
+                    "subject": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "commit",
+                    "subject"
+                  ]
+                }
+              },
+              "upstream": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "commit": {
+                        "type": "string"
+                      },
+                      "at": {
+                        "type": "number"
+                      },
+                      "notInMain": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "commits": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "commit": {
+                              "type": "string"
+                            },
+                            "subject": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "commit",
+                            "subject"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "commit",
+                      "notInMain",
+                      "commits"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "running",
+              "main",
+              "built",
+              "behind",
+              "unbuilt",
+              "building",
+              "failed",
+              "newOnMain",
+              "upstream"
+            ]
+          },
           "askedFrom": {
             "type": "string"
           },
@@ -69817,6 +69962,151 @@
             "required": [
               "branch",
               "behind"
+            ]
+          },
+          "fork": {
+            "type": "object",
+            "properties": {
+              "running": {
+                "type": "object",
+                "properties": {
+                  "commit": {
+                    "type": "string"
+                  },
+                  "at": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "commit"
+                ]
+              },
+              "main": {
+                "type": "object",
+                "properties": {
+                  "commit": {
+                    "type": "string"
+                  },
+                  "at": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "commit"
+                ]
+              },
+              "built": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "commit": {
+                        "type": "string"
+                      },
+                      "at": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "commit"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "behind": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "unbuilt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "building": {
+                "type": "boolean"
+              },
+              "failed": {
+                "type": "boolean"
+              },
+              "newOnMain": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "commit": {
+                      "type": "string"
+                    },
+                    "subject": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "commit",
+                    "subject"
+                  ]
+                }
+              },
+              "upstream": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "commit": {
+                        "type": "string"
+                      },
+                      "at": {
+                        "type": "number"
+                      },
+                      "notInMain": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "commits": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "commit": {
+                              "type": "string"
+                            },
+                            "subject": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "commit",
+                            "subject"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "commit",
+                      "notInMain",
+                      "commits"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "running",
+              "main",
+              "built",
+              "behind",
+              "unbuilt",
+              "building",
+              "failed",
+              "newOnMain",
+              "upstream"
             ]
           },
           "askedFrom": {
@@ -70043,6 +70333,151 @@
               "behind"
             ]
           },
+          "fork": {
+            "type": "object",
+            "properties": {
+              "running": {
+                "type": "object",
+                "properties": {
+                  "commit": {
+                    "type": "string"
+                  },
+                  "at": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "commit"
+                ]
+              },
+              "main": {
+                "type": "object",
+                "properties": {
+                  "commit": {
+                    "type": "string"
+                  },
+                  "at": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "commit"
+                ]
+              },
+              "built": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "commit": {
+                        "type": "string"
+                      },
+                      "at": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "commit"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "behind": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "unbuilt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "building": {
+                "type": "boolean"
+              },
+              "failed": {
+                "type": "boolean"
+              },
+              "newOnMain": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "commit": {
+                      "type": "string"
+                    },
+                    "subject": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "commit",
+                    "subject"
+                  ]
+                }
+              },
+              "upstream": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "commit": {
+                        "type": "string"
+                      },
+                      "at": {
+                        "type": "number"
+                      },
+                      "notInMain": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "commits": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "commit": {
+                              "type": "string"
+                            },
+                            "subject": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "commit",
+                            "subject"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "commit",
+                      "notInMain",
+                      "commits"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "running",
+              "main",
+              "built",
+              "behind",
+              "unbuilt",
+              "building",
+              "failed",
+              "newOnMain",
+              "upstream"
+            ]
+          },
           "askedFrom": {
             "type": "string"
           },
@@ -70125,6 +70560,10 @@
                 "const": true
               },
               "allowPasswordFree": {
+                "type": "boolean",
+                "const": true
+              },
+              "build": {
                 "type": "boolean",
                 "const": true
               }
@@ -70337,6 +70776,151 @@
             "required": [
               "branch",
               "behind"
+            ]
+          },
+          "fork": {
+            "type": "object",
+            "properties": {
+              "running": {
+                "type": "object",
+                "properties": {
+                  "commit": {
+                    "type": "string"
+                  },
+                  "at": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "commit"
+                ]
+              },
+              "main": {
+                "type": "object",
+                "properties": {
+                  "commit": {
+                    "type": "string"
+                  },
+                  "at": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "commit"
+                ]
+              },
+              "built": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "commit": {
+                        "type": "string"
+                      },
+                      "at": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "commit"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "behind": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "unbuilt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "building": {
+                "type": "boolean"
+              },
+              "failed": {
+                "type": "boolean"
+              },
+              "newOnMain": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "commit": {
+                      "type": "string"
+                    },
+                    "subject": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "commit",
+                    "subject"
+                  ]
+                }
+              },
+              "upstream": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "commit": {
+                        "type": "string"
+                      },
+                      "at": {
+                        "type": "number"
+                      },
+                      "notInMain": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "commits": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "commit": {
+                              "type": "string"
+                            },
+                            "subject": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "commit",
+                            "subject"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "commit",
+                      "notInMain",
+                      "commits"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "running",
+              "main",
+              "built",
+              "behind",
+              "unbuilt",
+              "building",
+              "failed",
+              "newOnMain",
+              "upstream"
             ]
           },
           "askedFrom": {
@@ -70553,6 +71137,151 @@
               "behind"
             ]
           },
+          "fork": {
+            "type": "object",
+            "properties": {
+              "running": {
+                "type": "object",
+                "properties": {
+                  "commit": {
+                    "type": "string"
+                  },
+                  "at": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "commit"
+                ]
+              },
+              "main": {
+                "type": "object",
+                "properties": {
+                  "commit": {
+                    "type": "string"
+                  },
+                  "at": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "commit"
+                ]
+              },
+              "built": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "commit": {
+                        "type": "string"
+                      },
+                      "at": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "commit"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "behind": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "unbuilt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "building": {
+                "type": "boolean"
+              },
+              "failed": {
+                "type": "boolean"
+              },
+              "newOnMain": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "commit": {
+                      "type": "string"
+                    },
+                    "subject": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "commit",
+                    "subject"
+                  ]
+                }
+              },
+              "upstream": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "commit": {
+                        "type": "string"
+                      },
+                      "at": {
+                        "type": "number"
+                      },
+                      "notInMain": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "commits": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "commit": {
+                              "type": "string"
+                            },
+                            "subject": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "commit",
+                            "subject"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "commit",
+                      "notInMain",
+                      "commits"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "running",
+              "main",
+              "built",
+              "behind",
+              "unbuilt",
+              "building",
+              "failed",
+              "newOnMain",
+              "upstream"
+            ]
+          },
           "askedFrom": {
             "type": "string"
           },
@@ -70717,6 +71446,10 @@
                 "const": true
               },
               "allowPasswordFree": {
+                "type": "boolean",
+                "const": true
+              },
+              "build": {
                 "type": "boolean",
                 "const": true
               }
@@ -135896,6 +136629,151 @@
                           "behind"
                         ]
                       },
+                      "fork": {
+                        "type": "object",
+                        "properties": {
+                          "running": {
+                            "type": "object",
+                            "properties": {
+                              "commit": {
+                                "type": "string"
+                              },
+                              "at": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "commit"
+                            ]
+                          },
+                          "main": {
+                            "type": "object",
+                            "properties": {
+                              "commit": {
+                                "type": "string"
+                              },
+                              "at": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "commit"
+                            ]
+                          },
+                          "built": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "commit": {
+                                    "type": "string"
+                                  },
+                                  "at": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "commit"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "behind": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "unbuilt": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "building": {
+                            "type": "boolean"
+                          },
+                          "failed": {
+                            "type": "boolean"
+                          },
+                          "newOnMain": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "commit": {
+                                  "type": "string"
+                                },
+                                "subject": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "commit",
+                                "subject"
+                              ]
+                            }
+                          },
+                          "upstream": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "commit": {
+                                    "type": "string"
+                                  },
+                                  "at": {
+                                    "type": "number"
+                                  },
+                                  "notInMain": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "commits": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "commit": {
+                                          "type": "string"
+                                        },
+                                        "subject": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "commit",
+                                        "subject"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "commit",
+                                  "notInMain",
+                                  "commits"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "running",
+                          "main",
+                          "built",
+                          "behind",
+                          "unbuilt",
+                          "building",
+                          "failed",
+                          "newOnMain",
+                          "upstream"
+                        ]
+                      },
                       "askedFrom": {
                         "type": "string"
                       },
@@ -136587,6 +137465,10 @@
                 "const": true
               },
               "allowPasswordFree": {
+                "type": "boolean",
+                "const": true
+              },
+              "build": {
                 "type": "boolean",
                 "const": true
               }

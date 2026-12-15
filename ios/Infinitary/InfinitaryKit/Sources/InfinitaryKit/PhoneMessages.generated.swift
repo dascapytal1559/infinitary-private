@@ -7342,13 +7342,29 @@ public enum PhoneMessages {
     public static func `updateForkBuildCopying`(`branch`: String, `commit`: String) -> String { PhoneWords.format("updateForkBuildCopying", [`branch`, `commit`]) }
     public static func `updateForkBuildFailed`(`commit`: String, `log`: String) -> String { PhoneWords.format("updateForkBuildFailed", [`commit`, `log`]) }
     public static func `updateForkBuildInstalling`(`branch`: String, `commit`: String) -> String { PhoneWords.format("updateForkBuildInstalling", [`branch`, `commit`]) }
+    public static func `updateForkBuildMain`() -> String { PhoneWords.format("updateForkBuildMain", []) }
     public static func `updateForkBuildPackaging`(`branch`: String, `commit`: String) -> String { PhoneWords.format("updateForkBuildPackaging", [`branch`, `commit`]) }
     public static func `updateForkBuildSigning`(`branch`: String, `commit`: String) -> String { PhoneWords.format("updateForkBuildSigning", [`branch`, `commit`]) }
     public static func `updateForkBuilding`(`branch`: String, `commit`: String) -> String { PhoneWords.format("updateForkBuilding", [`branch`, `commit`]) }
+    public static func `updateForkBuildingButton`() -> String { PhoneWords.format("updateForkBuildingButton", []) }
+    public static func `updateForkChecked`(`time`: String) -> String { PhoneWords.format("updateForkChecked", [`time`]) }
+    public static func `updateForkHeadlineBehind`(`commit`: String, `count`: Int) -> String { PhoneWords.format("updateForkHeadlineBehind", [`commit`, `count`]) }
+    public static func `updateForkHeadlineBuilt`(`commit`: String) -> String { PhoneWords.format("updateForkHeadlineBuilt", [`commit`]) }
+    public static func `updateForkHeadlineFailed`(`commit`: String) -> String { PhoneWords.format("updateForkHeadlineFailed", [`commit`]) }
+    public static func `updateForkHeadlineMoved`(`count`: Int) -> String { PhoneWords.format("updateForkHeadlineMoved", [`count`]) }
+    public static func `updateForkListNew`() -> String { PhoneWords.format("updateForkListNew", []) }
+    public static func `updateForkListNewest`() -> String { PhoneWords.format("updateForkListNewest", []) }
+    public static func `updateForkListUpstream`() -> String { PhoneWords.format("updateForkListUpstream", []) }
+    public static func `updateForkNotInMain`(`count`: String) -> String { PhoneWords.format("updateForkNotInMain", [`count`]) }
     public static func `updateForkNotInstalled`(`commit`: String) -> String { PhoneWords.format("updateForkNotInstalled", [`commit`]) }
-    public static func `updateForkPressToBuild`() -> String { PhoneWords.format("updateForkPressToBuild", []) }
     public static func `updateForkReady`(`commit`: String) -> String { PhoneWords.format("updateForkReady", [`commit`]) }
+    public static func `updateForkRestartLater`() -> String { PhoneWords.format("updateForkRestartLater", []) }
+    public static func `updateForkRestartTo`(`commit`: String) -> String { PhoneWords.format("updateForkRestartTo", [`commit`]) }
     public static func `updateForkRolledBack`(`commit`: String) -> String { PhoneWords.format("updateForkRolledBack", [`commit`]) }
+    public static func `updateForkTrackBuilt`() -> String { PhoneWords.format("updateForkTrackBuilt", []) }
+    public static func `updateForkTrackMain`() -> String { PhoneWords.format("updateForkTrackMain", []) }
+    public static func `updateForkTrackRunning`() -> String { PhoneWords.format("updateForkTrackRunning", []) }
+    public static func `updateForkTrackUpstream`() -> String { PhoneWords.format("updateForkTrackUpstream", []) }
     public static func `updateInstallerNoStart`() -> String { PhoneWords.format("updateInstallerNoStart", []) }
     public static func `updateLinuxInstallerNeeds`(`needs`: String) -> String { PhoneWords.format("updateLinuxInstallerNeeds", [`needs`]) }
     public static func `updateNotFollowed`() -> String { PhoneWords.format("updateNotFollowed", []) }
@@ -14868,13 +14884,29 @@ extension PhoneWords {
         "updateForkBuildCopying": ["branch", "commit"],
         "updateForkBuildFailed": ["commit", "log"],
         "updateForkBuildInstalling": ["branch", "commit"],
+        "updateForkBuildMain": [],
         "updateForkBuildPackaging": ["branch", "commit"],
         "updateForkBuildSigning": ["branch", "commit"],
         "updateForkBuilding": ["branch", "commit"],
+        "updateForkBuildingButton": [],
+        "updateForkChecked": ["time"],
+        "updateForkHeadlineBehind": ["commit", "count"],
+        "updateForkHeadlineBuilt": ["commit"],
+        "updateForkHeadlineFailed": ["commit"],
+        "updateForkHeadlineMoved": ["count"],
+        "updateForkListNew": [],
+        "updateForkListNewest": [],
+        "updateForkListUpstream": [],
+        "updateForkNotInMain": ["count"],
         "updateForkNotInstalled": ["commit"],
-        "updateForkPressToBuild": [],
         "updateForkReady": ["commit"],
+        "updateForkRestartLater": [],
+        "updateForkRestartTo": ["commit"],
         "updateForkRolledBack": ["commit"],
+        "updateForkTrackBuilt": [],
+        "updateForkTrackMain": [],
+        "updateForkTrackRunning": [],
+        "updateForkTrackUpstream": [],
         "updateInstallerNoStart": [],
         "updateLinuxInstallerNeeds": ["needs"],
         "updateNotFollowed": [],
@@ -15304,6 +15336,8 @@ extension PhoneWords {
         "uiTaskResourceRunFree": "processors",
         "uiTaskResourceRunProgramEnded": "processes",
         "uiTaskResourceRunWaited": "minutes",
+        "updateForkHeadlineBehind": "count",
+        "updateForkHeadlineMoved": "count",
         "updateSourceAvailable": "count",
         "updateSourceStillAvailable": "count",
         "wrappedRunUnit": "count",

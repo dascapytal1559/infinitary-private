@@ -21105,7 +21105,36 @@ ${events}` : prompt;
      * then this install and every later one runs it with none. Only this
      * computer's own window sends it; a view's install never does.
      */
-    allowPasswordFree: literal(true).optional()
+    allowPasswordFree: literal(true).optional(),
+    /**
+     * A build of the fork (FORK.md, "Updating itself"): build `main`'s newest
+     * commit now, without installing; it answers at once and the build's
+     * progress is read from the status. Any other copy ignores it.
+     */
+    build: literal(true).optional()
+  });
+  const forkCommitSchema = object({ commit: string(), subject: string() });
+  const forkUpdateSchema = object({
+    running: object({ commit: string(), at: number().optional() }),
+    main: object({ commit: string(), at: number().optional() }),
+    /** The newest build of `main` kept and not installed. */
+    built: object({ commit: string(), at: number().optional() }).nullable(),
+    /** Commits `main` has that the running build lacks. */
+    behind: number().int().min(0),
+    /** Commits `main` has beyond the kept build, 0 when `main` is built. */
+    unbuilt: number().int().min(0),
+    building: boolean(),
+    /** The build of `main` failed and waits to be pressed again. */
+    failed: boolean(),
+    newOnMain: array(forkCommitSchema),
+    /** Upstream's main as last fetched; null until a fetch has answered. */
+    upstream: object({
+      commit: string(),
+      at: number().optional(),
+      /** Commits upstream has that `main` lacks. */
+      notInMain: number().int().min(0),
+      commits: array(forkCommitSchema)
+    }).nullable()
   });
   object({
     currentVersion: string(),
@@ -21167,6 +21196,8 @@ ${events}` : prompt;
       behind: number().int().min(0),
       held: _enum(["edited", "ahead"]).optional()
     }).optional(),
+    /** A build of the fork: the timeline of running, built, local main and upstream. */
+    fork: forkUpdateSchema.optional(),
     /**
      * The paired phone or Mac, by its name, that started the update under way
      * (`home-update.md`): the notice says so, beside Update later.

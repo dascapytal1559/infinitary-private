@@ -5979,6 +5979,54 @@
       <string>ينتظر منذ %1$ld دقيقة</string>
     </dict>
   </dict>
+  <key>updateForkHeadlineBehind</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$@ مبني، متأخر عن main بمقدار %2$ld إيداع</string>
+      <key>one</key>
+      <string>%1$@ مبني، متأخر عن main بإيداع واحد</string>
+      <key>two</key>
+      <string>%1$@ مبني، متأخر عن main بإيداعين</string>
+      <key>few</key>
+      <string>%1$@ مبني، متأخر عن main بمقدار %2$ld إيداعات</string>
+      <key>many</key>
+      <string>%1$@ مبني، متأخر عن main بمقدار %2$ld إيداعًا</string>
+      <key>other</key>
+      <string>%1$@ مبني، متأخر عن main بمقدار %2$ld إيداع</string>
+    </dict>
+  </dict>
+  <key>updateForkHeadlineMoved</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld إيداع جديد في main</string>
+      <key>one</key>
+      <string>إيداع جديد واحد في main</string>
+      <key>two</key>
+      <string>إيداعان جديدان في main</string>
+      <key>few</key>
+      <string>%1$ld إيداعات جديدة في main</string>
+      <key>many</key>
+      <string>%1$ld إيداعًا جديدًا في main</string>
+      <key>other</key>
+      <string>%1$ld إيداع جديد في main</string>
+    </dict>
+  </dict>
   <key>updateSourceAvailable</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

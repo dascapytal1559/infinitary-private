@@ -7336,13 +7336,29 @@ updateDownloadUnreachable
 updateForkBuildCopying	branch,commit	
 updateForkBuildFailed	commit,log	
 updateForkBuildInstalling	branch,commit	
+updateForkBuildMain		
 updateForkBuildPackaging	branch,commit	
 updateForkBuildSigning	branch,commit	
 updateForkBuilding	branch,commit	
+updateForkBuildingButton		
+updateForkChecked	time	
+updateForkHeadlineBehind	commit,count	count
+updateForkHeadlineBuilt	commit	
+updateForkHeadlineFailed	commit	
+updateForkHeadlineMoved	count	count
+updateForkListNew		
+updateForkListNewest		
+updateForkListUpstream		
+updateForkNotInMain	count	
 updateForkNotInstalled	commit	
-updateForkPressToBuild		
 updateForkReady	commit	
+updateForkRestartLater		
+updateForkRestartTo	commit	
 updateForkRolledBack	commit	
+updateForkTrackBuilt		
+updateForkTrackMain		
+updateForkTrackRunning		
+updateForkTrackUpstream		
 updateInstallerNoStart		
 updateLinuxInstallerNeeds	needs	
 updateNotFollowed		

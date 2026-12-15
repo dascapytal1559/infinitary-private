@@ -11,7 +11,13 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
-import type { UpdateChannel, UpdateInstallResult, UpdateStatus } from "@shared/update";
+import type {
+  ForkUpdate,
+  UpdateChannel,
+  UpdateInstallOptions,
+  UpdateInstallResult,
+  UpdateStatus,
+} from "@shared/update";
 import { UPDATE_LATER, UPDATE_PROBLEMS } from "@shared/updateWords";
 import { z } from "zod";
 import { holderAlive } from "../helper/lock";
@@ -34,6 +40,11 @@ import { type UpdateSaving, withUpdateWork } from "./updateWork";
  * restart, which alone installs it, saving running work first as an
  * installed update does. The script stops the app, keeps a copy, swaps the
  * build in, starts it again and goes back when it does not start.
+ *
+ * Main past the installed commit is offered at once, before any build of it
+ * (Build main, `install({ build: true })`); Check for updates only reads
+ * main and upstream again. The status carries a `fork` timeline of the
+ * running build, the kept build, main and upstream's main.
  */
 
 const FILE = "fork-build.json";
@@ -46,6 +57,11 @@ const INSTALLING_FILE = "installing";
 const KEPT_FOR_FILE = "fork-commit";
 /** In a build's folder: the step its go-live script is at (`FORK_BUILD_PROGRESS`). */
 const PROGRESS_FILE = "progress";
+/** The checkout's remote of the project this fork departs from, and how often its main is fetched. */
+const UPSTREAM = "upstream";
+const UPSTREAM_EVERY_MS = 4 * 60 * 60 * 1000;
+/** How many commits each folded list of the timeline holds. */
+const LIST_LENGTH = 5;
 
 const forkBuildSchema = z.object({
   commit: z.string().regex(/^[0-9a-f]{40}$/),
@@ -132,7 +148,18 @@ export type ForkUpdateOptions = {
 
 export type ForkUpdateChecker = UpdateChecker & { dispose: () => void };
 
-type Read = { main: string; ready: string | null; behind: number };
+type Read = {
+  main: string;
+  ready: string | null;
+  /** Commits the offered target (the kept build, else main) has past the installed one. */
+  behind: number;
+  /** Main descends from the installed commit and is not it. */
+  mainAhead: boolean;
+  fork: Omit<ForkUpdate, "building" | "failed">;
+};
+
+/** Commits of a list, newest first: short id and subject, no merges. */
+const LOG_FORMAT = "%H%x1f%s";
 
 const short = (commit: string) => commit.slice(0, 7);
 
@@ -148,6 +175,7 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
 
   let read: Read | undefined;
   let checkedAt: number | undefined;
+  let upstreamTriedAt: number | undefined;
   let checkFailed = false;
   // Set before the script starts, so a status read right after the press says it builds.
   let building: { commit: string; child?: ChildProcess } | undefined;
@@ -198,6 +226,80 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
     }
   };
 
+  async function commitAt(commit: string): Promise<number | undefined> {
+    try {
+      const seconds = Number((await repoGit("show", "-s", "--format=%ct", commit)).trim());
+      return Number.isFinite(seconds) ? seconds * 1000 : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  async function listOf(range: string): Promise<{ commit: string; subject: string }[]> {
+    const log = await repoGit(
+      "log",
+      "--no-merges",
+      `-n${LIST_LENGTH}`,
+      `--format=${LOG_FORMAT}`,
+      range,
+    );
+    return log
+      .split("\n")
+      .filter(Boolean)
+      .map((line) => {
+        const [sha = "", subject = ""] = line.split("\u001f");
+        return { commit: short(sha), subject };
+      });
+  }
+
+  const count = async (range: string) =>
+    Number((await repoGit("rev-list", "--count", range)).trim());
+
+  /** Upstream's main as last fetched, against main; null before a fetch has answered. */
+  async function readUpstream(main: string): Promise<ForkUpdate["upstream"]> {
+    try {
+      const commit = (
+        await repoGit("rev-parse", "--verify", `refs/remotes/${UPSTREAM}/${BRANCH}^{commit}`)
+      ).trim();
+      return {
+        commit: short(commit),
+        ...(await atField(commit)),
+        notInMain: await count(`${main}..${commit}`),
+        commits: await listOf(`${main}..${commit}`),
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  async function atField(commit: string): Promise<{ at?: number }> {
+    const at = await commitAt(commit);
+    return at === undefined ? {} : { at };
+  }
+
+  /**
+   * Fetches upstream's main with no password prompt; a failed fetch keeps
+   * the last reading. Upstream is information only: nothing merges it.
+   */
+  async function fetchUpstream(): Promise<void> {
+    upstreamTriedAt = now();
+    try {
+      await git(
+        build.repo,
+        [
+          "fetch",
+          "--quiet",
+          "--no-tags",
+          UPSTREAM,
+          `+refs/heads/${BRANCH}:refs/remotes/${UPSTREAM}/${BRANCH}`,
+        ],
+        { env: { GIT_TERMINAL_PROMPT: "0", GIT_ASKPASS: "true" }, timeoutMs: 20_000 },
+      );
+    } catch {
+      // Offline or no such remote: the timeline keeps what it last read.
+    }
+  }
+
   async function readMain(): Promise<Read> {
     const main = (await repoGit("rev-parse", "--verify", `refs/heads/${BRANCH}^{commit}`)).trim();
     let ready: string | null = null;
@@ -206,12 +308,28 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
       // Past the installed commit and still on main: main rewound leaves a build behind.
       if ((await descends(build.commit, commit)) && (await descends(commit, main))) ready = commit;
     }
+    const mainAhead = main !== build.commit && (await descends(build.commit, main));
     const target = ready ?? main;
-    const behind =
-      target === build.commit
-        ? 0
-        : Number((await repoGit("rev-list", "--count", `${build.commit}..${target}`)).trim());
-    return { main, ready, behind };
+    const behind = target === build.commit ? 0 : await count(`${build.commit}..${target}`);
+    return {
+      main,
+      ready,
+      behind,
+      mainAhead,
+      fork: {
+        running: { commit: short(build.commit), ...(await atField(build.commit)) },
+        main: { commit: short(main), ...(await atField(main)) },
+        built: ready ? { commit: short(ready), ...(await atField(ready)) } : null,
+        behind: mainAhead ? await count(`${build.commit}..${main}`) : 0,
+        unbuilt: !mainAhead
+          ? 0
+          : ready
+            ? await count(`${ready}..${main}`)
+            : await count(`${build.commit}..${main}`),
+        newOnMain: mainAhead ? await listOf(`${build.commit}..${main}`) : [],
+        upstream: await readUpstream(main),
+      },
+    };
   }
 
   /** Main as it reads now, kept for the status; undefined when it cannot be read. */
@@ -234,16 +352,16 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
   }
 
   /**
-   * Whether main is past the installed commit with no build of it, made or
-   * refused. Never while a build installs: a copy opened then runs from a
-   * bundle in the builds folder, which a new build would delete.
+   * Whether main is past the installed commit with no good build of it: none,
+   * or one that failed or was rolled back. Never while a build installs: a
+   * copy opened then runs from a bundle in the builds folder, which a new
+   * build would delete.
    */
   async function due(main: string): Promise<boolean> {
     return (
       !installRunning() &&
       main !== build.commit &&
-      !built(main) &&
-      !failed(main) &&
+      (!built(main) || failed(main)) &&
       (await descends(build.commit, main))
     );
   }
@@ -339,7 +457,24 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
     child.unref();
   }
 
-  async function install(): Promise<UpdateInstallResult> {
+  /** Build main: starts the build of its newest commit, which the status then reports. */
+  async function buildMain(): Promise<UpdateInstallResult> {
+    if (building || installing || installRunning()) return { ok: true };
+    const fresh = await readNow();
+    if (!fresh) return { ok: false, problem: UPDATE_PROBLEMS.checkFailed };
+    // Asked again after the read too: a second press may have started it meanwhile.
+    if (building || installing || !(await due(fresh.main)))
+      return building ? { ok: true } : { ok: false, problem: m.updateSourceNothingToTake() };
+    if (building || installing) return { ok: true };
+    // A press asks again for a build that failed; making it clears that build's folder.
+    rmSync(join(builds, "last.json"), { force: true });
+    problem = undefined;
+    void make(fresh.main);
+    return { ok: true };
+  }
+
+  async function install(asked?: UpdateInstallOptions): Promise<UpdateInstallResult> {
+    if (asked?.build) return buildMain();
     if (installing || installRunning())
       return { ok: false, problem: m.updateSourceAlreadyUpdating() };
     installing = true;
@@ -422,43 +557,40 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
       };
     if (!read) return base;
     const source = { branch: BRANCH, behind: read.behind };
-    const offer = read.ready
+    const forkPart: ForkUpdate = {
+      ...read.fork,
+      building: building !== undefined && !installing,
+      failed: read.mainAhead && failed(read.main),
+    };
+    // Main past the installed commit is offered at once, built or not; only
+    // a ready build can be installed.
+    const target = read.ready ?? (read.mainAhead ? read.main : null);
+    const offer = target
       ? {
-          latestVersion: short(read.ready),
+          latestVersion: short(target),
           updateAvailable: true,
-          install: { asksPassword: false, restarts: true },
+          ...(read.ready ? { install: { asksPassword: false, restarts: true } } : {}),
         }
       : {};
+    const withFork = { ...base, ...offer, source, fork: forkPart };
     // A pressed build is the check still under way; an older ready build stays offered.
     if (building && !installing)
-      return { ...base, ...offer, source, phase: "checking", ...buildProgress(building.commit) };
-    if (read.ready) return { ...base, ...offer, source };
-    if (read.main === build.commit)
-      return { ...base, source, notice: m.updateSourceUpToDate({ branch: BRANCH }) };
-    return {
-      ...base,
-      source,
-      notice: `${m.updateSourceAvailable({ branch: BRANCH, count: read.behind, commit: short(read.main) })} ${m.updateForkPressToBuild()}`,
-    };
+      return { ...withFork, phase: "checking", ...buildProgress(building.commit) };
+    if (target) return withFork;
+    return { ...withFork, notice: m.updateSourceUpToDate({ branch: BRANCH }) };
   }
 
   return {
     getStatus: async () => {
+      if (upstreamTriedAt === undefined || now() - upstreamTriedAt >= UPSTREAM_EVERY_MS)
+        void fetchUpstream();
       if (!read || now() - (checkedAt ?? 0) >= (options.everyMs ?? EVERY_MS)) await refresh();
       return withUpdateWork(status(), saving);
     },
+    // Reads main and upstream again; nothing builds until Build main is pressed.
     checkNow: async () => {
-      const state = await refresh();
-      if (state) {
-        // A press asks again for a build or an install that failed.
-        rmSync(join(dirOf(state.main), "failed"), { force: true });
-        rmSync(join(builds, "last.json"), { force: true });
-        problem = undefined;
-        const next = await refresh();
-        // Asked again after the await too: a second press may have started it meanwhile.
-        if (next && !building && !installing && (await due(next.main)) && !building && !installing)
-          void make(next.main);
-      }
+      await fetchUpstream();
+      await refresh();
       return withUpdateWork(status(), saving);
     },
     openReleasePage: async () => {},

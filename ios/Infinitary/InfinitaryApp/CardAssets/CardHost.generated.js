@@ -209058,33 +209058,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const log = input2.log;
     switch (currentLanguage()) {
       case "ar":
-        return `لم يكتمل بناء ${commit}. اضغط «التحقق من التحديثات» للمحاولة مرة أخرى. سجل البناء في ${log}.`;
+        return `لم يكتمل بناء ${commit}. اضغط «ابنِ main» للمحاولة مرة أخرى. سجل البناء في ${log}.`;
       case "de":
-        return `${commit} ließ sich nicht bauen. Drücke „Nach Updates suchen“, um es erneut zu versuchen. Das Build-Protokoll liegt unter ${log}.`;
+        return `${commit} ließ sich nicht bauen. Drücke „main bauen“, um es erneut zu versuchen. Das Build-Protokoll liegt unter ${log}.`;
       case "es":
-        return `${commit} no se pudo compilar. Pulsa «Buscar actualizaciones» para volver a intentarlo. El registro de compilación está en ${log}.`;
+        return `${commit} no se pudo compilar. Pulsa «Compilar main» para volver a intentarlo. El registro de compilación está en ${log}.`;
       case "fr":
-        return `${commit} n’a pas pu être compilé. Appuyez sur « Rechercher des mises à jour » pour réessayer. Le journal de compilation est dans ${log}.`;
+        return `${commit} n’a pas pu être compilé. Appuyez sur « Compiler main » pour réessayer. Le journal de compilation est dans ${log}.`;
       case "ja":
-        return `${commit} をビルドできませんでした。「アップデートを確認」を押すともう一度試します。ビルドログは ${log} にあります。`;
+        return `${commit} をビルドできませんでした。「main をビルド」を押すともう一度試します。ビルドログは ${log} にあります。`;
       case "ko":
-        return `${commit} 빌드에 실패했습니다. ‘업데이트 확인’을 누르면 다시 시도합니다. 빌드 로그는 ${log}에 있습니다.`;
+        return `${commit} 빌드에 실패했습니다. ‘main 빌드’를 누르면 다시 시도합니다. 빌드 로그는 ${log}에 있습니다.`;
       case "pt-BR":
-        return `${commit} não pôde ser compilado. Pressione "Verificar atualizações" para tentar de novo. O log da compilação está em ${log}.`;
+        return `${commit} não pôde ser compilado. Pressione "Compilar main" para tentar de novo. O log da compilação está em ${log}.`;
       case "ru":
-        return `${commit} не собрался. Нажмите «Проверить обновления», чтобы попробовать ещё раз. Журнал сборки: ${log}.`;
+        return `${commit} не собрался. Нажмите «Собрать main», чтобы попробовать ещё раз. Журнал сборки: ${log}.`;
       case "vi":
-        return `Không dựng được ${commit}. Nhấn "Kiểm tra cập nhật" để thử lại. Nhật ký dựng nằm ở ${log}.`;
+        return `Không dựng được ${commit}. Nhấn "Dựng main" để thử lại. Nhật ký dựng nằm ở ${log}.`;
       case "zh-Hans":
-        return `${commit} 构建失败。按“检查更新”可重试。构建日志位于 ${log}。`;
+        return `${commit} 构建失败。按“构建 main”可重试。构建日志位于 ${log}。`;
       case "zh-Hant":
-        return `${commit} 建置失敗。按「檢查更新」可再試一次。建置記錄位於 ${log}。`;
+        return `${commit} 建置失敗。按「建置 main」可再試一次。建置記錄位於 ${log}。`;
       case "en-XA":
-        return `[${commit} ðîð ñöţ ƀûîļð. Þŕéšš Çĥéçķ ƒöŕ ûþðáţéš ţö ţŕý áĝáîñ. Ţĥé ƀûîļð ļöĝ îš ${log}. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[${commit} ðîð ñöţ ƀûîļð. Þŕéšš Ɓûîļð ɱáîñ ţö ţŕý áĝáîñ. Ţĥé ƀûîļð ļöĝ îš ${log}. ~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${commit}‮ did not build. Press Check for updates to try again. The build log is ‬${log}‮.‬`;
+        return `${commit}‮ did not build. Press Build main to try again. The build log is ‬${log}‮.‬`;
     }
-    return `${commit} did not build. Press Check for updates to try again. The build log is ${log}.`;
+    return `${commit} did not build. Press Build main to try again. The build log is ${log}.`;
   }
   function updateForkBuildInstalling(input2) {
     const branch = input2.branch;
@@ -209118,6 +209118,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Building ‬${commit}‮ from ‬${branch}‮: installing packages.‬`;
     }
     return `Building ${commit} from ${branch}: installing packages.`;
+  }
+  function updateForkBuildMain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ابنِ main`;
+      case "de":
+        return `main bauen`;
+      case "es":
+        return `Compilar main`;
+      case "fr":
+        return `Compiler main`;
+      case "ja":
+        return `main をビルド`;
+      case "ko":
+        return `main 빌드`;
+      case "pt-BR":
+        return `Compilar main`;
+      case "ru":
+        return `Собрать main`;
+      case "vi":
+        return `Dựng main`;
+      case "zh-Hans":
+        return `构建 main`;
+      case "zh-Hant":
+        return `建置 main`;
+      case "en-XA":
+        return `[Ɓûîļð ɱáîñ ~~~~]`;
+      case "ar-XB":
+        return `‮Build main‬`;
+    }
+    return `Build main`;
   }
   function updateForkBuildPackaging(input2) {
     const branch = input2.branch;
@@ -209218,6 +209249,479 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Building ${commit} from ${branch}.`;
   }
+  function updateForkBuildingButton() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ البناء…`;
+      case "de":
+        return `Wird gebaut…`;
+      case "es":
+        return `Compilando…`;
+      case "fr":
+        return `Compilation…`;
+      case "ja":
+        return `ビルド中…`;
+      case "ko":
+        return `빌드 중…`;
+      case "pt-BR":
+        return `Compilando…`;
+      case "ru":
+        return `Сборка…`;
+      case "vi":
+        return `Đang dựng…`;
+      case "zh-Hans":
+        return `正在构建…`;
+      case "zh-Hant":
+        return `建置中…`;
+      case "en-XA":
+        return `[Ɓûîļðîñĝ… ~~~]`;
+      case "ar-XB":
+        return `‮Building…‬`;
+    }
+    return `Building…`;
+  }
+  function updateForkChecked(input2) {
+    const time2 = input2.time;
+    switch (currentLanguage()) {
+      case "ar":
+        return `آخر تحقق ${time2}`;
+      case "de":
+        return `Geprüft um ${time2}`;
+      case "es":
+        return `Comprobado ${time2}`;
+      case "fr":
+        return `Vérifié à ${time2}`;
+      case "ja":
+        return `${time2} に確認`;
+      case "ko":
+        return `${time2}에 확인`;
+      case "pt-BR":
+        return `Verificado às ${time2}`;
+      case "ru":
+        return `Проверено в ${time2}`;
+      case "vi":
+        return `Đã kiểm tra lúc ${time2}`;
+      case "zh-Hans":
+        return `检查于 ${time2}`;
+      case "zh-Hant":
+        return `檢查於 ${time2}`;
+      case "en-XA":
+        return `[Çĥéçķéð ${time2} ~~~]`;
+      case "ar-XB":
+        return `‮Checked ‬${time2}`;
+    }
+    return `Checked ${time2}`;
+  }
+  function updateForkHeadlineBehind(input2) {
+    const commit = input2.commit;
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${commit} مبني، متأخر عن main بمقدار ${count} إيداع`;
+          case "one":
+            return `${commit} مبني، متأخر عن main بإيداع واحد`;
+          case "two":
+            return `${commit} مبني، متأخر عن main بإيداعين`;
+          case "few":
+            return `${commit} مبني، متأخر عن main بمقدار ${count} إيداعات`;
+          case "many":
+            return `${commit} مبني، متأخر عن main بمقدار ${count} إيداعًا`;
+          default:
+            return `${commit} مبني، متأخر عن main بمقدار ${count} إيداع`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${commit} ist gebaut, ${count} Commit hinter main`;
+          default:
+            return `${commit} ist gebaut, ${count} Commits hinter main`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${commit} está compilado, ${count} confirmación por detrás de main`;
+          case "many":
+            return `${commit} está compilado, ${count} de confirmaciones por detrás de main`;
+          default:
+            return `${commit} está compilado, ${count} confirmaciones por detrás de main`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${commit} est compilé, ${count} commit de retard sur main`;
+          case "many":
+            return `${commit} est compilé, ${count} commits de retard sur main`;
+          default:
+            return `${commit} est compilé, ${count} commits de retard sur main`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${commit} はビルド済みです（main より ${count} 件前）`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${commit} 빌드 완료, main보다 ${count}개 뒤`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${commit} está compilado, ${count} commit atrás do main`;
+          case "many":
+            return `${commit} está compilado, ${count} commits atrás do main`;
+          default:
+            return `${commit} está compilado, ${count} commits atrás do main`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${commit} собран, отстаёт от main на ${count} коммит`;
+          case "few":
+            return `${commit} собран, отстаёт от main на ${count} коммита`;
+          case "many":
+            return `${commit} собран, отстаёт от main на ${count} коммитов`;
+          default:
+            return `${commit} собран, отстаёт от main на ${count} коммита`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${commit} đã dựng xong, chậm hơn main ${count} commit`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${commit} 已构建，落后 main ${count} 个提交`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${commit} 已建置，落後 main ${count} 個提交`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${commit} îš ƀûîļţ, ${count} çöɱɱîţ ƀéĥîñð ɱáîñ ~~~~~~~~~~]`;
+          default:
+            return `[${commit} îš ƀûîļţ, ${count} çöɱɱîţš ƀéĥîñð ɱáîñ ~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${commit}‮ is built, ‬${count}‮ commit behind main‬`;
+          default:
+            return `${commit}‮ is built, ‬${count}‮ commits behind main‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${commit} is built, ${count} commit behind main`;
+      default:
+        return `${commit} is built, ${count} commits behind main`;
+    }
+  }
+  function updateForkHeadlineBuilt(input2) {
+    const commit = input2.commit;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${commit} مبني`;
+      case "de":
+        return `${commit} ist gebaut`;
+      case "es":
+        return `${commit} está compilado`;
+      case "fr":
+        return `${commit} est compilé`;
+      case "ja":
+        return `${commit} はビルド済みです`;
+      case "ko":
+        return `${commit} 빌드 완료`;
+      case "pt-BR":
+        return `${commit} está compilado`;
+      case "ru":
+        return `${commit} собран`;
+      case "vi":
+        return `${commit} đã dựng xong`;
+      case "zh-Hans":
+        return `${commit} 已构建`;
+      case "zh-Hant":
+        return `${commit} 已建置`;
+      case "en-XA":
+        return `[${commit} îš ƀûîļţ ~~~]`;
+      case "ar-XB":
+        return `${commit}‮ is built‬`;
+    }
+    return `${commit} is built`;
+  }
+  function updateForkHeadlineFailed(input2) {
+    const commit = input2.commit;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يكتمل بناء ${commit}`;
+      case "de":
+        return `${commit} ließ sich nicht bauen`;
+      case "es":
+        return `${commit} no se pudo compilar`;
+      case "fr":
+        return `${commit} n’a pas pu être compilé`;
+      case "ja":
+        return `${commit} をビルドできませんでした`;
+      case "ko":
+        return `${commit} 빌드 실패`;
+      case "pt-BR":
+        return `${commit} não pôde ser compilado`;
+      case "ru":
+        return `${commit} не собрался`;
+      case "vi":
+        return `Không dựng được ${commit}`;
+      case "zh-Hans":
+        return `${commit} 构建失败`;
+      case "zh-Hant":
+        return `${commit} 建置失敗`;
+      case "en-XA":
+        return `[${commit} ðîð ñöţ ƀûîļð ~~~~~]`;
+      case "ar-XB":
+        return `${commit}‮ did not build‬`;
+    }
+    return `${commit} did not build`;
+  }
+  function updateForkHeadlineMoved(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${count} إيداع جديد في main`;
+          case "one":
+            return `إيداع جديد واحد في main`;
+          case "two":
+            return `إيداعان جديدان في main`;
+          case "few":
+            return `${count} إيداعات جديدة في main`;
+          case "many":
+            return `${count} إيداعًا جديدًا في main`;
+          default:
+            return `${count} إيداع جديد في main`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} neuer Commit auf main`;
+          default:
+            return `${count} neue Commits auf main`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} confirmación nueva en main`;
+          case "many":
+            return `${count} de confirmaciones nuevas en main`;
+          default:
+            return `${count} confirmaciones nuevas en main`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} nouveau commit sur main`;
+          case "many":
+            return `${count} nouveaux commits sur main`;
+          default:
+            return `${count} nouveaux commits sur main`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `main に新しいコミットが ${count} 件あります`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `main에 새 커밋 ${count}개`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} novo commit no main`;
+          case "many":
+            return `${count} novos commits no main`;
+          default:
+            return `${count} novos commits no main`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} новый коммит в main`;
+          case "few":
+            return `${count} новых коммита в main`;
+          case "many":
+            return `${count} новых коммитов в main`;
+          default:
+            return `${count} новых коммита в main`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} commit mới trên main`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `main 上有 ${count} 个新提交`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `main 上有 ${count} 個新提交`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} ñéŵ çöɱɱîţ öñ ɱáîñ ~~~~~~~]`;
+          default:
+            return `[${count} ñéŵ çöɱɱîţš öñ ɱáîñ ~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ new commit on main‬`;
+          default:
+            return `${count}‮ new commits on main‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} new commit on main`;
+      default:
+        return `${count} new commits on main`;
+    }
+  }
+  function updateForkListNew() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الجديد في main`;
+      case "de":
+        return `Neu auf main`;
+      case "es":
+        return `Novedades en main`;
+      case "fr":
+        return `Nouveautés sur main`;
+      case "ja":
+        return `main の新しいコミット`;
+      case "ko":
+        return `main의 새 커밋`;
+      case "pt-BR":
+        return `Novidades no main`;
+      case "ru":
+        return `Новое в main`;
+      case "vi":
+        return `Mới trên main`;
+      case "zh-Hans":
+        return `main 上的新提交`;
+      case "zh-Hant":
+        return `main 上的新提交`;
+      case "en-XA":
+        return `[Ñéŵ öñ ɱáîñ ~~~~]`;
+      case "ar-XB":
+        return `‮New on main‬`;
+    }
+    return `New on main`;
+  }
+  function updateForkListNewest() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأحدث أولًا، بدون عمليات الدمج.`;
+      case "de":
+        return `Neueste zuerst, ohne Merges.`;
+      case "es":
+        return `Las más recientes primero, sin fusiones.`;
+      case "fr":
+        return `Les plus récents d’abord, sans fusions.`;
+      case "ja":
+        return `新しい順、マージを除く。`;
+      case "ko":
+        return `최신순, 병합 제외.`;
+      case "pt-BR":
+        return `Mais recentes primeiro, sem merges.`;
+      case "ru":
+        return `Сначала новые, без слияний.`;
+      case "vi":
+        return `Mới nhất trước, không gồm merge.`;
+      case "zh-Hans":
+        return `最新的在前，不含合并提交。`;
+      case "zh-Hant":
+        return `最新的在前，不含合併提交。`;
+      case "en-XA":
+        return `[Ñéŵéšţ ƒîŕšţ, ŵîţĥöûţ ɱéŕĝéš. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Newest first, without merges.‬`;
+    }
+    return `Newest first, without merges.`;
+  }
+  function updateForkListUpstream() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في المصدر الأصلي وليس في main`;
+      case "de":
+        return `Auf Upstream, nicht in main`;
+      case "es":
+        return `En upstream, no en main`;
+      case "fr":
+        return `Sur l’amont, absent de main`;
+      case "ja":
+        return `アップストリームにあり main にないもの`;
+      case "ko":
+        return `업스트림에는 있고 main에는 없음`;
+      case "pt-BR":
+        return `No upstream, fora do main`;
+      case "ru":
+        return `В апстриме, но не в main`;
+      case "vi":
+        return `Có trên upstream, chưa có trong main`;
+      case "zh-Hans":
+        return `在上游但不在 main 中`;
+      case "zh-Hant":
+        return `在上游但不在 main 中`;
+      case "en-XA":
+        return `[Öñ ûþšţŕéáɱ, ñöţ îñ ɱáîñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On upstream, not in main‬`;
+    }
+    return `On upstream, not in main`;
+  }
+  function updateForkNotInMain(input2) {
+    const count = input2.count;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${count} ليست في main`;
+      case "de":
+        return `${count} nicht in main`;
+      case "es":
+        return `${count} que main no tiene`;
+      case "fr":
+        return `${count} absents de main`;
+      case "ja":
+        return `main にない ${count} 件`;
+      case "ko":
+        return `main에 없는 ${count}개`;
+      case "pt-BR":
+        return `${count} fora do main`;
+      case "ru":
+        return `${count} нет в main`;
+      case "vi":
+        return `${count} chưa có trong main`;
+      case "zh-Hans":
+        return `${count} 个不在 main 中`;
+      case "zh-Hant":
+        return `${count} 個不在 main 中`;
+      case "en-XA":
+        return `[${count} ñöţ îñ ɱáîñ ~~~~]`;
+      case "ar-XB":
+        return `${count}‮ not in main‬`;
+    }
+    return `${count} not in main`;
+  }
   function updateForkNotInstalled(input2) {
     const commit = input2.commit;
     switch (currentLanguage()) {
@@ -209250,68 +209754,100 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${commit} was not installed, so nothing changed.`;
   }
-  function updateForkPressToBuild() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `اضغط «التحقق من التحديثات» لبنائه.`;
-      case "de":
-        return `Drücke „Nach Updates suchen“, um ihn zu bauen.`;
-      case "es":
-        return `Pulsa «Buscar actualizaciones» para compilarla.`;
-      case "fr":
-        return `Appuyez sur « Rechercher des mises à jour » pour le compiler.`;
-      case "ja":
-        return `「アップデートを確認」を押すとビルドします。`;
-      case "ko":
-        return `‘업데이트 확인’을 누르면 빌드합니다.`;
-      case "pt-BR":
-        return `Pressione "Verificar atualizações" para compilá-lo.`;
-      case "ru":
-        return `Нажмите «Проверить обновления», чтобы собрать его.`;
-      case "vi":
-        return `Nhấn "Kiểm tra cập nhật" để dựng.`;
-      case "zh-Hans":
-        return `按“检查更新”即可构建。`;
-      case "zh-Hant":
-        return `按「檢查更新」即可建置。`;
-      case "en-XA":
-        return `[Þŕéšš Çĥéçķ ƒöŕ ûþðáţéš ţö ƀûîļð îţ. ~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Press Check for updates to build it.‬`;
-    }
-    return `Press Check for updates to build it.`;
-  }
   function updateForkReady(input2) {
     const commit = input2.commit;
     switch (currentLanguage()) {
       case "ar":
-        return `بناء ${commit} جاهز. اختر «Update and restart» لتثبيته.`;
+        return `بناء ${commit} جاهز. اختر «Restart» لتثبيته.`;
       case "de":
-        return `Ein Build von ${commit} ist bereit. Wähle „Update and restart“, um ihn zu installieren.`;
+        return `Ein Build von ${commit} ist bereit. Wähle „Restart“, um ihn zu installieren.`;
       case "es":
-        return `Hay una compilación de ${commit} lista. Elige «Update and restart» para instalarla.`;
+        return `Hay una compilación de ${commit} lista. Elige «Restart» para instalarla.`;
       case "fr":
-        return `Une compilation de ${commit} est prête. Choisissez « Update and restart » pour l’installer.`;
+        return `Une compilation de ${commit} est prête. Choisissez « Restart » pour l’installer.`;
       case "ja":
-        return `${commit} のビルドができました。「Update and restart」を選ぶとインストールします。`;
+        return `${commit} のビルドができました。「Restart」を選ぶとインストールします。`;
       case "ko":
-        return `${commit} 빌드가 준비되었습니다. 설치하려면 “Update and restart”를 선택하세요.`;
+        return `${commit} 빌드가 준비되었습니다. 설치하려면 “Restart”를 선택하세요.`;
       case "pt-BR":
-        return `Uma compilação de ${commit} está pronta. Escolha “Update and restart” para instalá-la.`;
+        return `Uma compilação de ${commit} está pronta. Escolha “Restart” para instalá-la.`;
       case "ru":
-        return `Сборка ${commit} готова. Нажмите «Update and restart», чтобы установить её.`;
+        return `Сборка ${commit} готова. Нажмите «Restart», чтобы установить её.`;
       case "vi":
-        return `Bản dựng của ${commit} đã sẵn sàng. Chọn "Update and restart" để cài đặt.`;
+        return `Bản dựng của ${commit} đã sẵn sàng. Chọn "Restart" để cài đặt.`;
       case "zh-Hans":
-        return `${commit} 的构建已就绪。选择“Update and restart”即可安装。`;
+        return `${commit} 的构建已就绪。选择“Restart”即可安装。`;
       case "zh-Hant":
-        return `${commit} 的建置已就緒。選擇「Update and restart」即可安裝。`;
+        return `${commit} 的建置已就緒。選擇「Restart」即可安裝。`;
       case "en-XA":
-        return `[Å ƀûîļð öƒ ${commit} îš ŕéáðý. Çĥööšé Ûþðáţé áñð ŕéšţáŕţ ţö îñšţáļļ îţ. ~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Å ƀûîļð öƒ ${commit} îš ŕéáðý. Çĥööšé Ŕéšţáŕţ ţö îñšţáļļ îţ. ~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮A build of ‬${commit}‮ is ready. Choose Update and restart to install it.‬`;
+        return `‮A build of ‬${commit}‮ is ready. Choose Restart to install it.‬`;
     }
-    return `A build of ${commit} is ready. Choose Update and restart to install it.`;
+    return `A build of ${commit} is ready. Choose Restart to install it.`;
+  }
+  function updateForkRestartLater() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أعد التشغيل لاحقًا`;
+      case "de":
+        return `Später neu starten`;
+      case "es":
+        return `Reiniciar más tarde`;
+      case "fr":
+        return `Redémarrer plus tard`;
+      case "ja":
+        return `あとで再起動`;
+      case "ko":
+        return `나중에 재시작`;
+      case "pt-BR":
+        return `Reiniciar depois`;
+      case "ru":
+        return `Перезапустить позже`;
+      case "vi":
+        return `Khởi động lại sau`;
+      case "zh-Hans":
+        return `稍后重启`;
+      case "zh-Hant":
+        return `稍後重新啟動`;
+      case "en-XA":
+        return `[Ŕéšţáŕţ ļáţéŕ ~~~~~]`;
+      case "ar-XB":
+        return `‮Restart later‬`;
+    }
+    return `Restart later`;
+  }
+  function updateForkRestartTo(input2) {
+    const commit = input2.commit;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أعد التشغيل على ${commit}`;
+      case "de":
+        return `Mit ${commit} neu starten`;
+      case "es":
+        return `Reiniciar con ${commit}`;
+      case "fr":
+        return `Redémarrer sur ${commit}`;
+      case "ja":
+        return `${commit} で再起動`;
+      case "ko":
+        return `${commit}(으)로 재시작`;
+      case "pt-BR":
+        return `Reiniciar com ${commit}`;
+      case "ru":
+        return `Перезапустить на ${commit}`;
+      case "vi":
+        return `Khởi động lại với ${commit}`;
+      case "zh-Hans":
+        return `重启到 ${commit}`;
+      case "zh-Hant":
+        return `重新啟動到 ${commit}`;
+      case "en-XA":
+        return `[Ŕéšţáŕţ ţö ${commit} ~~~~]`;
+      case "ar-XB":
+        return `‮Restart to ‬${commit}`;
+    }
+    return `Restart to ${commit}`;
   }
   function updateForkRolledBack(input2) {
     const commit = input2.commit;
@@ -209344,6 +209880,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${commit}‮ did not start, so the previous version is back.‬`;
     }
     return `${commit} did not start, so the previous version is back.`;
+  }
+  function updateForkTrackBuilt() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مبني`;
+      case "de":
+        return `Gebaut`;
+      case "es":
+        return `Compilado`;
+      case "fr":
+        return `Compilé`;
+      case "ja":
+        return `ビルド済み`;
+      case "ko":
+        return `빌드됨`;
+      case "pt-BR":
+        return `Compilado`;
+      case "ru":
+        return `Собрано`;
+      case "vi":
+        return `Đã dựng`;
+      case "zh-Hans":
+        return `已构建`;
+      case "zh-Hant":
+        return `已建置`;
+      case "en-XA":
+        return `[Ɓûîļţ ~~]`;
+      case "ar-XB":
+        return `‮Built‬`;
+    }
+    return `Built`;
+  }
+  function updateForkTrackMain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `main المحلي`;
+      case "de":
+        return `Lokales main`;
+      case "es":
+        return `main local`;
+      case "fr":
+        return `main local`;
+      case "ja":
+        return `ローカルの main`;
+      case "ko":
+        return `로컬 main`;
+      case "pt-BR":
+        return `main local`;
+      case "ru":
+        return `Локальный main`;
+      case "vi":
+        return `main cục bộ`;
+      case "zh-Hans":
+        return `本地 main`;
+      case "zh-Hant":
+        return `本機 main`;
+      case "en-XA":
+        return `[Ļöçáļ ɱáîñ ~~~~]`;
+      case "ar-XB":
+        return `‮Local main‬`;
+    }
+    return `Local main`;
+  }
+  function updateForkTrackRunning() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قيد التشغيل`;
+      case "de":
+        return `Läuft`;
+      case "es":
+        return `En ejecución`;
+      case "fr":
+        return `En cours`;
+      case "ja":
+        return `実行中`;
+      case "ko":
+        return `실행 중`;
+      case "pt-BR":
+        return `Em execução`;
+      case "ru":
+        return `Запущено`;
+      case "vi":
+        return `Đang chạy`;
+      case "zh-Hans":
+        return `运行中`;
+      case "zh-Hant":
+        return `執行中`;
+      case "en-XA":
+        return `[Ŕûññîñĝ ~~~]`;
+      case "ar-XB":
+        return `‮Running‬`;
+    }
+    return `Running`;
+  }
+  function updateForkTrackUpstream() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المصدر الأصلي`;
+      case "de":
+        return `Upstream`;
+      case "es":
+        return `Upstream`;
+      case "fr":
+        return `Amont`;
+      case "ja":
+        return `アップストリーム`;
+      case "ko":
+        return `업스트림`;
+      case "pt-BR":
+        return `Upstream`;
+      case "ru":
+        return `Апстрим`;
+      case "vi":
+        return `Upstream`;
+      case "zh-Hans":
+        return `上游`;
+      case "zh-Hant":
+        return `上游`;
+      case "en-XA":
+        return `[Ûþšţŕéáɱ ~~~]`;
+      case "ar-XB":
+        return `‮Upstream‬`;
+    }
+    return `Upstream`;
   }
   function updateInstallerNoStart() {
     switch (currentLanguage()) {
@@ -221142,13 +221802,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updateForkBuildCopying,
     updateForkBuildFailed,
     updateForkBuildInstalling,
+    updateForkBuildMain,
     updateForkBuildPackaging,
     updateForkBuildSigning,
     updateForkBuilding,
+    updateForkBuildingButton,
+    updateForkChecked,
+    updateForkHeadlineBehind,
+    updateForkHeadlineBuilt,
+    updateForkHeadlineFailed,
+    updateForkHeadlineMoved,
+    updateForkListNew,
+    updateForkListNewest,
+    updateForkListUpstream,
+    updateForkNotInMain,
     updateForkNotInstalled,
-    updateForkPressToBuild,
     updateForkReady,
+    updateForkRestartLater,
+    updateForkRestartTo,
     updateForkRolledBack,
+    updateForkTrackBuilt,
+    updateForkTrackMain,
+    updateForkTrackRunning,
+    updateForkTrackUpstream,
     updateInstallerNoStart,
     updateLinuxInstallerNeeds,
     updateNotFollowed,
@@ -227341,13 +228017,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updateForkBuildCopying": ["branch", "commit"],
     "updateForkBuildFailed": ["commit", "log"],
     "updateForkBuildInstalling": ["branch", "commit"],
+    "updateForkBuildMain": [],
     "updateForkBuildPackaging": ["branch", "commit"],
     "updateForkBuildSigning": ["branch", "commit"],
     "updateForkBuilding": ["branch", "commit"],
+    "updateForkBuildingButton": [],
+    "updateForkChecked": ["time"],
+    "updateForkHeadlineBehind": ["commit", "count"],
+    "updateForkHeadlineBuilt": ["commit"],
+    "updateForkHeadlineFailed": ["commit"],
+    "updateForkHeadlineMoved": ["count"],
+    "updateForkListNew": [],
+    "updateForkListNewest": [],
+    "updateForkListUpstream": [],
+    "updateForkNotInMain": ["count"],
     "updateForkNotInstalled": ["commit"],
-    "updateForkPressToBuild": [],
     "updateForkReady": ["commit"],
+    "updateForkRestartLater": [],
+    "updateForkRestartTo": ["commit"],
     "updateForkRolledBack": ["commit"],
+    "updateForkTrackBuilt": [],
+    "updateForkTrackMain": [],
+    "updateForkTrackRunning": [],
+    "updateForkTrackUpstream": [],
     "updateInstallerNoStart": [],
     "updateLinuxInstallerNeeds": ["needs"],
     "updateNotFollowed": [],
@@ -241973,7 +242665,36 @@ ${startersHtml()}`;
      * then this install and every later one runs it with none. Only this
      * computer's own window sends it; a view's install never does.
      */
-    allowPasswordFree: literal(true).optional()
+    allowPasswordFree: literal(true).optional(),
+    /**
+     * A build of the fork (FORK.md, "Updating itself"): build `main`'s newest
+     * commit now, without installing; it answers at once and the build's
+     * progress is read from the status. Any other copy ignores it.
+     */
+    build: literal(true).optional()
+  });
+  const forkCommitSchema = object({ commit: string(), subject: string() });
+  const forkUpdateSchema = object({
+    running: object({ commit: string(), at: number().optional() }),
+    main: object({ commit: string(), at: number().optional() }),
+    /** The newest build of `main` kept and not installed. */
+    built: object({ commit: string(), at: number().optional() }).nullable(),
+    /** Commits `main` has that the running build lacks. */
+    behind: number().int().min(0),
+    /** Commits `main` has beyond the kept build, 0 when `main` is built. */
+    unbuilt: number().int().min(0),
+    building: boolean(),
+    /** The build of `main` failed and waits to be pressed again. */
+    failed: boolean(),
+    newOnMain: array(forkCommitSchema),
+    /** Upstream's main as last fetched; null until a fetch has answered. */
+    upstream: object({
+      commit: string(),
+      at: number().optional(),
+      /** Commits upstream has that `main` lacks. */
+      notInMain: number().int().min(0),
+      commits: array(forkCommitSchema)
+    }).nullable()
   });
   object({
     currentVersion: string(),
@@ -242035,6 +242756,8 @@ ${startersHtml()}`;
       behind: number().int().min(0),
       held: _enum(["edited", "ahead"]).optional()
     }).optional(),
+    /** A build of the fork: the timeline of running, built, local main and upstream. */
+    fork: forkUpdateSchema.optional(),
     /**
      * The paired phone or Mac, by its name, that started the update under way
      * (`home-update.md`): the notice says so, beside Update later.

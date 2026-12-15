@@ -256,3 +256,21 @@ export async function turnOffPasswordFree(): Promise<void> {
     await refreshUpdateStatus();
   }
 }
+
+/**
+ * Build main (FORK.md, "Updating itself"): starts the build of the fork's
+ * newest commit and returns at once. The build's progress comes back in the
+ * status, read every second until it ends (`followCheck`).
+ */
+export async function buildMain(): Promise<void> {
+  useUpdateState.setState({ problem: null, later: null });
+  try {
+    const result = await window.infinitary.update.install({ build: true });
+    if (!result.ok) useUpdateState.setState({ problem: result.problem });
+  } catch {
+    useUpdateState.setState({ problem: UPDATE_STEP_WORDS.unconfirmed });
+  }
+  await refreshUpdateStatus();
+  const status = useUpdateState.getState().status;
+  if (status) followCheck(status);
+}

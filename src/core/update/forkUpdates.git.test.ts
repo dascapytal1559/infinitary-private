@@ -30,6 +30,9 @@ import { createUpdateSaving } from "./updateWork";
 // the slow self-update they approved, which dropped install-when-quiet).
 // Their later ask, "Build only when I press Check for updates": nothing builds
 // until that press, and the build shows its progress while it runs.
+// Their redesign (INF-148): main past the installed commit is offered at once,
+// Build main is the press that builds, Check for updates only reads main and
+// upstream, and a timeline of running, built, main and upstream goes with it.
 
 /**
  * Stands in for `fork/go-live.sh`, which needs a Mac and a signing identity:
@@ -130,16 +133,16 @@ async function fork() {
 
 const short = (sha: string) => sha.slice(0, 7);
 
-/** Check for updates, then the build it started, to its end. */
+/** Build main, then the build it started, to its end. */
 async function pressAndWait(checker: ForkUpdateChecker): Promise<void> {
-  await checker.checkNow();
+  expect(await checker.install({ build: true })).toEqual({ ok: true });
   await vi.waitFor(async () => expect((await checker.getStatus()).phase).not.toBe("checking"), {
     timeout: 5_000,
   });
 }
 
 describe("the fork's updater", { timeout: 30_000 }, () => {
-  it("builds main only when Check for updates is pressed, and offers it", async () => {
+  it("offers main at once, and builds it only when Build main is pressed", async () => {
     const f = await fork();
     // Reads of main come due every 20 ms, so a read that builds would build here.
     const checker = f.start(20);
@@ -148,20 +151,39 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
     const next = await commit(f.repo, "ok", "next");
     for (let read = 0; read < 5; read++) {
       await new Promise((resolve) => setTimeout(resolve, 50));
-      expect((await checker.getStatus()).notice).toBe(
-        `${m.updateSourceAvailable({ branch: "main", count: 1, commit: short(next) })} ${m.updateForkPressToBuild()}`,
-      );
+      const status = await checker.getStatus();
+      expect(status).toMatchObject({
+        updateAvailable: true,
+        latestVersion: short(next),
+        source: { branch: "main", behind: 1 },
+        fork: {
+          running: { commit: short(f.installed) },
+          main: { commit: short(next) },
+          built: null,
+          behind: 1,
+          unbuilt: 1,
+          building: false,
+          failed: false,
+          newOnMain: [{ commit: short(next), subject: "next" }],
+        },
+      });
+      // Nothing is built, so nothing can be installed yet.
+      expect(status.install).toBeUndefined();
     }
+    // Check for updates only reads again.
+    await checker.checkNow();
     expect(f.buildsMade()).toBe(0);
     expect(f.notify).not.toHaveBeenCalled();
 
     // The press answers at once that the build has begun.
-    expect(await checker.checkNow()).toMatchObject({
+    expect(await checker.install({ build: true })).toEqual({ ok: true });
+    expect(await checker.getStatus()).toMatchObject({
       phase: "checking",
       notice: m.updateForkBuilding({ commit: short(next), branch: "main" }),
       percent: 0,
+      fork: { building: true },
     });
-    await vi.waitFor(async () => expect((await checker.getStatus()).updateAvailable).toBe(true), {
+    await vi.waitFor(async () => expect((await checker.getStatus()).install).toBeDefined(), {
       timeout: 5_000,
     });
 
@@ -172,6 +194,7 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
       latestVersion: short(next),
       source: { branch: "main", behind: 1 },
       install: { restarts: true, asksPassword: false },
+      fork: { built: { commit: short(next) }, unbuilt: 0, building: false },
     });
     expect(f.notify.mock.calls).toEqual([[m.updateForkReady({ commit: short(next) })]]);
   });
@@ -182,7 +205,7 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
     const next = await commit(f.repo, "ok", "next");
     writeFileSync(join(f.builds, "hold"), "");
 
-    await checker.checkNow();
+    await checker.install({ build: true });
 
     // The stand-in is installing packages: one of the build's four steps is done.
     await vi.waitFor(
@@ -191,12 +214,12 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
           phase: "checking",
           notice: m.updateForkBuildInstalling({ commit: short(next), branch: "main" }),
           percent: 25,
-          updateAvailable: false,
+          fork: { building: true },
         }),
       { timeout: 5_000 },
     );
     rmSync(join(f.builds, "hold"));
-    await vi.waitFor(async () => expect((await checker.getStatus()).updateAvailable).toBe(true), {
+    await vi.waitFor(async () => expect((await checker.getStatus()).install).toBeDefined(), {
       timeout: 5_000,
     });
     expect((await checker.getStatus()).phase).toBeUndefined();
@@ -210,7 +233,7 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
     await pressAndWait(checker);
     for (let read = 0; read < 4; read++) await checker.getStatus();
 
-    expect((await checker.getStatus()).updateAvailable).toBe(true);
+    expect((await checker.getStatus()).install).toBeDefined();
     expect(f.work.save).not.toHaveBeenCalled();
     expect(f.handedOver(next)).toBe(false);
   });
@@ -269,11 +292,12 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
     await vi.waitFor(() => expect(f.work.release).toHaveBeenCalledTimes(1), { timeout: 5_000 });
     expect(await checker.getStatus()).toMatchObject({
       problem: m.updateForkNotInstalled({ commit: short(next) }),
-      updateAvailable: false,
+      fork: { failed: true },
     });
+    expect((await checker.getStatus()).install).toBeUndefined();
   });
 
-  it("tries a failed build again only when asked to check", async () => {
+  it("tries a failed build again only when Build main is pressed", async () => {
     const f = await fork();
     const checker = f.start(20);
     const broken = await commit(f.repo, "fails", "broken");
@@ -283,14 +307,17 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
       await new Promise((resolve) => setTimeout(resolve, 50));
       await checker.getStatus();
     }
+    // Neither a read nor Check for updates asks for it again.
+    await checker.checkNow();
 
     expect(f.buildsMade()).toBe(1);
     expect(await checker.getStatus()).toMatchObject({
-      updateAvailable: false,
+      updateAvailable: true,
       problem: m.updateForkBuildFailed({
         commit: short(broken),
         log: join(f.builds, broken, "build.log"),
       }),
+      fork: { failed: true, building: false },
     });
 
     await pressAndWait(checker);
@@ -308,11 +335,20 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
 
     const checker = f.start();
 
-    expect(await checker.getStatus()).toMatchObject({
-      updateAvailable: false,
+    const status = await checker.getStatus();
+    expect(status).toMatchObject({
       problem: m.updateForkRolledBack({ commit: short(next) }),
+      fork: { built: null, failed: true },
     });
+    expect(status.install).toBeUndefined();
     expect(f.work.save).not.toHaveBeenCalled();
+
+    // Build main makes the commit again, though a folder of it is kept.
+    await pressAndWait(checker);
+    await vi.waitFor(async () => expect((await checker.getStatus()).install).toBeDefined(), {
+      timeout: 5_000,
+    });
+    expect(f.buildsMade()).toBe(1);
   });
 
   it("does not install a build that main no longer has", async () => {
@@ -391,6 +427,65 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
     };
     expect(await read.checkNow()).toMatchObject(failed);
     expect(await f.start().getStatus()).toMatchObject(failed);
+  });
+
+  it("keeps an older build to restart to while main has moved on", async () => {
+    const f = await fork();
+    const checker = f.start();
+    const older = await commit(f.repo, "ok", "older");
+    await pressAndWait(checker);
+    const newest = await commit(f.repo, "ok", "newest");
+
+    await checker.checkNow();
+
+    const status = await checker.getStatus();
+    expect(status).toMatchObject({
+      latestVersion: short(older),
+      install: { restarts: true },
+      fork: {
+        built: { commit: short(older) },
+        main: { commit: short(newest) },
+        behind: 2,
+        unbuilt: 1,
+      },
+    });
+    // Restart to the older build takes that build, not main.
+    expect(await checker.install()).toEqual({ ok: true });
+    await vi.waitFor(() => expect(f.handedOver(older)).toBe(true));
+  });
+
+  it("reads upstream's main only into the timeline, on Check for updates", async () => {
+    const f = await fork();
+    const up = join(scratchDir("fork-upstream-"), "up");
+    await git(f.repo, ["clone", "-q", f.repo, up]);
+    await git(up, ["config", "user.name", "Test"]);
+    await git(up, ["config", "user.email", "test@example.com"]);
+    await commit(up, "ok", "upstream one");
+    const tip = await commit(up, "ok", "upstream two");
+    await git(f.repo, ["remote", "add", "upstream", up]);
+    const checker = f.start();
+    // The first read is not Check for updates: it fetches in the background, and the timeline has none yet.
+    expect((await checker.getStatus()).fork?.upstream ?? null).toBeNull();
+
+    await checker.checkNow();
+
+    const status = await checker.getStatus();
+    expect(status.fork?.upstream).toMatchObject({
+      commit: short(tip),
+      notInMain: 2,
+      commits: [
+        { commit: short(tip), subject: "upstream two" },
+        { commit: expect.any(String), subject: "upstream one" },
+      ],
+    });
+    // Upstream never raises the offer, and nothing merges it.
+    expect(status.updateAvailable).toBe(false);
+    expect(await git(f.repo, ["rev-parse", "main"])).toContain(f.installed);
+
+    // A fetch that fails keeps the last reading.
+    await git(f.repo, ["remote", "set-url", "upstream", join(up, "gone")]);
+    await checker.checkNow();
+    expect((await checker.getStatus()).fork?.upstream?.commit).toBe(short(tip));
   });
 
   it("is read only by the copy installed where it was built to go", async () => {

@@ -1,5 +1,6 @@
 import * as m from "@shared/i18n/messages.generated";
 import { useEffect, useState } from "react";
+import { ForkUpdatePartFromStore } from "../app/ForkUpdatePart";
 import { UpdateStepButtons, UpdateStepText, useUpdateStep } from "../app/UpdateStepView";
 import { refreshUpdateStatus, turnOffPasswordFree, useUpdateState } from "../app/updateState";
 import { Button } from "../design";
@@ -16,11 +17,18 @@ import { SettingError } from "./settingRows";
  */
 
 export function UpdateRowLine() {
-  const { step } = useUpdateStep();
+  const { status, step } = useUpdateStep();
   useEffect(() => {
     void refreshUpdateStatus();
   }, []);
   if (!step) return null;
+  // A build of the fork draws its own part, whose footer holds Check for updates.
+  if (status?.fork)
+    return (
+      <div style={{ marginTop: "var(--space-2)", maxWidth: 520 }}>
+        <ForkUpdatePartFromStore status={status} />
+      </div>
+    );
   return (
     <div
       style={{
@@ -119,8 +127,8 @@ function PasswordFree() {
 }
 
 export function UpdateRowControl() {
-  const { step } = useUpdateStep();
-  if (!step) return null;
+  const { status, step } = useUpdateStep();
+  if (!step || status?.fork) return null;
   // Check for updates, or the next step where it is not offered, is what command
   // search's Check for updates focuses.
   return <UpdateStepButtons step={step} hook />;

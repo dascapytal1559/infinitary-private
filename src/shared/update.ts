@@ -50,8 +50,48 @@ export const updateInstallOptionsSchema = z.strictObject({
    * computer's own window sends it; a view's install never does.
    */
   allowPasswordFree: z.literal(true).optional(),
+  /**
+   * A build of the fork (FORK.md, "Updating itself"): build `main`'s newest
+   * commit now, without installing; it answers at once and the build's
+   * progress is read from the status. Any other copy ignores it.
+   */
+  build: z.literal(true).optional(),
 });
 export type UpdateInstallOptions = z.infer<typeof updateInstallOptionsSchema>;
+
+/** One commit of a list the fork's update notice folds: its short id and subject line. */
+export const forkCommitSchema = z.object({ commit: z.string(), subject: z.string() });
+
+/**
+ * Where a build of the fork stands against its local `main` and the upstream
+ * project (FORK.md, "Updating itself"). Commits are short ids and times are
+ * milliseconds since the epoch; a list holds the newest few, without merges.
+ */
+export const forkUpdateSchema = z.object({
+  running: z.object({ commit: z.string(), at: z.number().optional() }),
+  main: z.object({ commit: z.string(), at: z.number().optional() }),
+  /** The newest build of `main` kept and not installed. */
+  built: z.object({ commit: z.string(), at: z.number().optional() }).nullable(),
+  /** Commits `main` has that the running build lacks. */
+  behind: z.number().int().min(0),
+  /** Commits `main` has beyond the kept build, 0 when `main` is built. */
+  unbuilt: z.number().int().min(0),
+  building: z.boolean(),
+  /** The build of `main` failed and waits to be pressed again. */
+  failed: z.boolean(),
+  newOnMain: z.array(forkCommitSchema),
+  /** Upstream's main as last fetched; null until a fetch has answered. */
+  upstream: z
+    .object({
+      commit: z.string(),
+      at: z.number().optional(),
+      /** Commits upstream has that `main` lacks. */
+      notInMain: z.number().int().min(0),
+      commits: z.array(forkCommitSchema),
+    })
+    .nullable(),
+});
+export type ForkUpdate = z.infer<typeof forkUpdateSchema>;
 
 export const updateStatusSchema = z.object({
   currentVersion: z.string(),
@@ -117,6 +157,8 @@ export const updateStatusSchema = z.object({
       held: z.enum(["edited", "ahead"]).optional(),
     })
     .optional(),
+  /** A build of the fork: the timeline of running, built, local main and upstream. */
+  fork: forkUpdateSchema.optional(),
   /**
    * The paired phone or Mac, by its name, that started the update under way
    * (`home-update.md`): the notice says so, beside Update later.

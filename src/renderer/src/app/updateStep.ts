@@ -24,7 +24,7 @@ import {
  */
 
 /** What a step's button does: each runs one existing update request. */
-export type UpdateStepAction = "check" | "install" | "release" | "copy" | "later";
+export type UpdateStepAction = "check" | "install" | "release" | "copy" | "later" | "build";
 
 export type UpdateStepButton = {
   action: UpdateStepAction;

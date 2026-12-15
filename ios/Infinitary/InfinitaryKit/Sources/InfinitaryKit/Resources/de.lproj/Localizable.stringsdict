@@ -3987,6 +3987,38 @@
       <string>wartet seit %1$ld Minuten</string>
     </dict>
   </dict>
+  <key>updateForkHeadlineBehind</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$@ ist gebaut, %2$ld Commit hinter main</string>
+      <key>other</key>
+      <string>%1$@ ist gebaut, %2$ld Commits hinter main</string>
+    </dict>
+  </dict>
+  <key>updateForkHeadlineMoved</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld neuer Commit auf main</string>
+      <key>other</key>
+      <string>%1$ld neue Commits auf main</string>
+    </dict>
+  </dict>
   <key>updateSourceAvailable</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

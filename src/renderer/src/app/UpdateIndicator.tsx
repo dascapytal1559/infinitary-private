@@ -6,6 +6,7 @@ import { IconButton, MicroLabel } from "../design";
 import { useMinute } from "../design/core/useMinute";
 import { focusWithRing } from "../design/focus";
 import { usePopoverPresence } from "../design/motion";
+import { ForkUpdatePart } from "./ForkUpdatePart";
 import { useCommandKeys } from "./keyHints";
 import { UpdateStepButtons, UpdateStepText } from "./UpdateStepView";
 import {
@@ -169,7 +170,7 @@ export function UpdatePanel({
         position: "absolute",
         top: "calc(100% + 8px)",
         right: 0,
-        width: 340,
+        width: status.fork ? 380 : 340,
         background: "var(--bg-2)",
         border: "1px solid var(--line-1)",
         borderRadius: "var(--radius-m)",
@@ -181,21 +182,45 @@ export function UpdatePanel({
         zIndex: 20,
       }}
     >
-      <MicroLabel>
-        {status.source
-          ? m.shellUpdateSource({ branch: status.source.branch })
-          : CHANNEL_LABEL[status.channel]()}
-      </MicroLabel>
-      {step && <UpdateStepText step={step} strong {...(onAction ? { onAction } : {})} />}
-      {status.askedFrom && (
-        <div data-update-asked-from style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)" }}>
-          {m.viewHomeUpdateAskedFrom({ name: status.askedFrom })}
-        </div>
+      {status.fork ? (
+        <>
+          {status.askedFrom && (
+            <div
+              data-update-asked-from
+              style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)" }}
+            >
+              {m.viewHomeUpdateAskedFrom({ name: status.askedFrom })}
+            </div>
+          )}
+          <ForkUpdatePart
+            status={status}
+            presses={presses}
+            now={now}
+            {...(onAction ? { onAction } : {})}
+          />
+        </>
+      ) : (
+        <>
+          <MicroLabel>
+            {status.source
+              ? m.shellUpdateSource({ branch: status.source.branch })
+              : CHANNEL_LABEL[status.channel]()}
+          </MicroLabel>
+          {step && <UpdateStepText step={step} strong {...(onAction ? { onAction } : {})} />}
+          {status.askedFrom && (
+            <div
+              data-update-asked-from
+              style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)" }}
+            >
+              {m.viewHomeUpdateAskedFrom({ name: status.askedFrom })}
+            </div>
+          )}
+          <div data-update-installed style={{ fontSize: "var(--text-sm)", color: "var(--fg-3)" }}>
+            {m.shellUpdateInstalled({ version: status.currentVersion })}
+          </div>
+          {step && <UpdateStepButtons step={step} {...(onAction ? { onAction } : {})} />}
+        </>
       )}
-      <div data-update-installed style={{ fontSize: "var(--text-sm)", color: "var(--fg-3)" }}>
-        {m.shellUpdateInstalled({ version: status.currentVersion })}
-      </div>
-      {step && <UpdateStepButtons step={step} {...(onAction ? { onAction } : {})} />}
     </div>
   );
 }

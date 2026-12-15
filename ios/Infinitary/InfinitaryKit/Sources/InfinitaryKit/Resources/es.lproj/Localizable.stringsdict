@@ -4485,6 +4485,42 @@
       <string>lleva %1$ld minutos esperando</string>
     </dict>
   </dict>
+  <key>updateForkHeadlineBehind</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$@ está compilado, %2$ld confirmación por detrás de main</string>
+      <key>many</key>
+      <string>%1$@ está compilado, %2$ld de confirmaciones por detrás de main</string>
+      <key>other</key>
+      <string>%1$@ está compilado, %2$ld confirmaciones por detrás de main</string>
+    </dict>
+  </dict>
+  <key>updateForkHeadlineMoved</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld confirmación nueva en main</string>
+      <key>many</key>
+      <string>%1$ld de confirmaciones nuevas en main</string>
+      <key>other</key>
+      <string>%1$ld confirmaciones nuevas en main</string>
+    </dict>
+  </dict>
   <key>updateSourceAvailable</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
