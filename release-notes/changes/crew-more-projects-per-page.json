@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "crew-more-projects-per-page",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "The crew animation shows up to eight projects at once",
+      "body": "When the crew animation is grouped by project, up to eight projects now sit around the first mate, four on each side, before Previous projects and Next projects appear. It showed five before. Grouped by computer, a page still shows five other computers.",
+      "picture": {
+        "dark": "crew-more-projects-per-page-dark.webp",
+        "light": "crew-more-projects-per-page-light.webp",
+        "alt": "The crew animation grouped by project, with seven project icons and their crewmates around the first mate, four on the right and three on the left, on one page"
+      },
+      "noDocsSite": "No docs site page says how many projects or computers the crew animation shows on one page.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

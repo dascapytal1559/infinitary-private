@@ -31,6 +31,12 @@ import type { ProjectSun } from "./orbitFrame";
 
 export const HOME_COMPUTER = HOME_GROUP;
 export const COMPUTERS_PER_PAGE = 6;
+/**
+ * Grouped by project, a page holds the first mate's ring and eight project
+ * groups, four a wing, where by computer it holds five others (the captain:
+ * "allow more projects in a single page").
+ */
+export const PROJECTS_PER_PAGE = 9;
 
 /**
  * The multi-computer stage the captain chose on the FI3-1519 plan: every
@@ -165,8 +171,12 @@ export class ComputerOrbits extends CrewOrbit {
   get page(): number {
     return this.pageIndex;
   }
+  /** The groups a page holds, the first mate's ring among them. */
+  private get perPage(): number {
+    return this.plan ? PROJECTS_PER_PAGE : COMPUTERS_PER_PAGE;
+  }
   get pages(): number {
-    return Math.max(1, Math.ceil((this.computers().length - 1) / (COMPUTERS_PER_PAGE - 1)));
+    return Math.max(1, Math.ceil((this.computers().length - 1) / (this.perPage - 1)));
   }
   setPage(page: number): void {
     const next = Math.max(0, Math.min(this.pages - 1, page));
@@ -361,7 +371,8 @@ export class ComputerOrbits extends CrewOrbit {
   }
   /** The other groups on this page, in order. */
   private pagePeers(): Array<Pick<ComputerCluster, "id" | "name" | "reachable" | "away">> {
-    return this.computers().slice(1 + this.pageIndex * 5, 1 + (this.pageIndex + 1) * 5);
+    const peers = this.perPage - 1;
+    return this.computers().slice(1 + this.pageIndex * peers, 1 + (this.pageIndex + 1) * peers);
   }
   /**
    * Where each crewed computer on the page is headed: the wings. The first

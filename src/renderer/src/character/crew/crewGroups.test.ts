@@ -203,6 +203,51 @@ describe("the stage grouped by project", () => {
     expect(clusterOf(model, "web-away")).toBe("away-mac");
   });
 
+  // The captain's ask: "allow more projects in a single page". A page held
+  // five project groups; it now holds eight, and the ninth pages on.
+  it("shows eight project groups on a page and pages the ninth, drawing every crewmate", () => {
+    const names = [
+      "website",
+      "shop",
+      "docs",
+      "mobile-app",
+      "billing",
+      "analytics",
+      "design-system",
+      "search",
+      "mail",
+    ];
+    const model = stage(
+      names.map((name) => `${name}-home`),
+      null,
+      {
+        ...input(),
+        projects: names.map((name) => ({ id: name, name, builtIn: false })),
+        projectOf: (id) => id.replace(/-home$/, ""),
+      },
+    );
+    const onPage = (page: number) => {
+      model.setPage(page);
+      const crew = model.update(0, true).crew.map((c) => c.id);
+      return { groups: model.clusters().map((c) => c.id), crew };
+    };
+    expect(model.pages).toBe(2);
+    expect(onPage(0).groups).toEqual([
+      HOME_COMPUTER,
+      "project:website",
+      "project:shop",
+      "project:docs",
+      "project:mobile-app",
+      "project:billing",
+      "project:analytics",
+      "project:design-system",
+      "project:search",
+    ]);
+    expect(onPage(1).groups).toEqual([HOME_COMPUTER, "project:mail"]);
+    const drawn = new Set([...onPage(0).crew, ...onPage(1).crew]);
+    expect([...drawn].sort()).toEqual(names.map((name) => `${name}-home`).sort());
+  });
+
   it("keeps a starting crewmate on its computer's group until the board names its project", () => {
     const starting = {
       ...input(),
