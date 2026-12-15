@@ -271,8 +271,9 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
       const commit = (
         await repoGit("rev-parse", "--verify", `refs/remotes/${UPSTREAM}/${BRANCH}^{commit}`)
       ).trim();
-      const base = await readBase(main, commit);
-      const synced = await readSynced(main, commit);
+      const baseCommit = await readMergeBase(main, commit);
+      const base = baseCommit ? await pointOf(baseCommit) : undefined;
+      const synced = baseCommit ? await readSynced(main, baseCommit) : undefined;
       return {
         ...(await pointOf(commit)),
         notInMain: await count(`${main}..${commit}`),
@@ -285,9 +286,9 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
     }
   }
 
-  async function readBase(main: string, upstreamTip: string): Promise<ForkPoint | undefined> {
+  async function readMergeBase(a: string, b: string): Promise<string | undefined> {
     try {
-      return await pointOf((await repoGit("merge-base", main, upstreamTip)).trim());
+      return (await repoGit("merge-base", a, b)).trim() || undefined;
     } catch {
       return undefined;
     }
@@ -318,22 +319,31 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
 
   /**
    * The merge of upstream into main that the running build lacks, as where
-   * main had left upstream before it. The merge is the oldest commit that has
-   * upstream's tip and two parents; a fast-forward carries none.
+   * main had left upstream before it. Walks from the merge base of main and
+   * upstream rather than upstream's tip so the merge still shows after
+   * upstream moves on, in topological order so an older side-branch commit
+   * cannot sort before it; a fast-forward carries none.
    */
-  async function readSynced(main: string, upstreamTip: string) {
+  async function readSynced(main: string, base: string) {
     try {
+      if (await descends(base, build.commit)) return undefined;
       const [first] = (
-        await repoGit("rev-list", "--ancestry-path", "--reverse", `${upstreamTip}..${main}`)
+        await repoGit(
+          "rev-list",
+          "--ancestry-path",
+          "--topo-order",
+          "--reverse",
+          `${base}..${main}`,
+        )
       )
         .split("\n")
         .filter(Boolean);
-      if (!first || (await descends(first, build.commit))) return undefined;
+      if (!first) return undefined;
       const parents = (await repoGit("rev-list", "--parents", "-n1", first)).trim().split(" ");
-      const [, forkSide] = parents;
-      if (parents.length !== 3 || !forkSide) return undefined;
-      const from = (await repoGit("merge-base", forkSide, upstreamTip)).trim();
-      return { from: await pointOf(from) };
+      const [, forkSide, upstreamSide] = parents;
+      if (parents.length !== 3 || !forkSide || upstreamSide !== base) return undefined;
+      const from = await readMergeBase(forkSide, base);
+      return from ? { from: await pointOf(from) } : undefined;
     } catch {
       return undefined;
     }

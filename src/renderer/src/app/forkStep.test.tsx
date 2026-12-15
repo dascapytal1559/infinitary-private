@@ -283,6 +283,30 @@ describe("the fork's update part", () => {
     expect(out).not.toContain("stroke-dasharray");
     expect(out).toContain('data-fork-point="main"');
   });
+
+  // INF-176: once upstream moves past a sync merge, the graph still draws the
+  // merge curve down to local main, the sync point on upstream's line, and the
+  // +N count on the stretch past the sync point.
+  it("draws the sync merge curve and upstream count when upstream moved past the merge", () => {
+    const syncedMoved: ForkUpdate = {
+      ...MOVED,
+      upstream: {
+        commit: "2fee55f",
+        at: NOW - 2 * 60_000,
+        notInMain: 3,
+        commits: [{ commit: "2fee55f", subject: "perf(devices): log move hand-over steps" }],
+        base: { commit: "6bb23d7", tag: "v0.8.19" },
+        synced: { from: { commit: "452b0f0", tag: "v0.8.18" } },
+      },
+    };
+    const out = html(<ForkUpdatePart status={status(syncedMoved)} now={NOW} />);
+    // Default SSR width is 348 px (not wide): xRight = 343, xSync = 343 - 74 = 269.
+    expect(out).toContain('d="M 269 10 C ');
+    expect(out).toContain('cx="269" cy="10" r="3"');
+    expect(out).toContain('cx="343" cy="10" r="4.25"');
+    expect(out).toMatch(/data-fork-span="On upstream, not in main"[\s\S]*\+3/);
+    expect(out).not.toContain(m.updateForkSynced());
+  });
 });
 
 describe("the fork's branching graph geometry", () => {
