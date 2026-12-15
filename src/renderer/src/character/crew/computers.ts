@@ -78,6 +78,8 @@ export const CLUSTER_LAYOUT = {
   sideMarginPx: 24,
   /** ...and from the top bar and the input, px. */
   endMarginPx: 44,
+  /** Room the page controls take under a grouped-by-project ellipse, px. */
+  pagerPx: 40,
   /** The scene never shrinks below this share of its size. */
   minFit: 0.3,
 } as const;
@@ -633,6 +635,8 @@ export class ComputerOrbits extends CrewOrbit {
         Math.abs(cluster.y) + cluster.radius + CLUSTER_LAYOUT.endMarginPx,
       );
     }
+    // The ellipse's bottom seat would sit on the page controls under the stage.
+    if (this.plan && this.pages > 1) halfHeight += CLUSTER_LAYOUT.pagerPx;
     return { halfWidth, halfHeight };
   }
   private localTime(id: string): number {
