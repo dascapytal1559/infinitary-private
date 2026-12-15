@@ -241,6 +241,7 @@ The first mate's ring keeps its middle project's name under the formation, and g
 A project's icon is optional: a square PNG of at most 256 px kept in `project_icons` with the project's record (`ProjectIconStore`), chosen from a PNG, JPEG, WebP or SVG of at most 5 MB.
 The home draws the chosen picture to PNG (`ProjectIcons`, `src/main/mediaProbe.ts`), so nothing in an SVG runs or loads, and names it by its content hash.
 The board's project view carries that hash, `inf:projects:icon` reads the picture by it, and `inf:projects:set-icon` sets or clears it, so a phone and a Windows computer read a picture once and keep it.
+Both reach every paired view (`reach: "views"`): a window on another computer sends the bytes of the picture chosen there, and a path names a file on the first mate's computer whichever device asks, as a whole path typed in a view's Settings does (`docs/custom-api.md`, "Connection file").
 Settings → Projects shows the icon beside each project and offers Change and Remove on the project's page.
 The first mate sets or clears one with `app_change`'s `project-icon`: when asked, when it sets up a project, and once for each project a `project-icons` wake names while the crew are grouped by project.
 A project without an icon shows its initial on a tile: `--bg-3`, a 1 px `--line-2` border, the letter in `--fg-2` at weight 500.
