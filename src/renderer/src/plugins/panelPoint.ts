@@ -67,6 +67,12 @@ export type PointPage = {
    * a box it names. Null in the window itself, whose boxes are its own.
    */
   frame: () => HTMLIFrameElement | null;
+  /**
+   * Where the window draws the page itself, outside its panel's rail and
+   * cards, as Settings → Knowledge draws the Knowledge panel's browser: a
+   * task the page rests on opens its summary beside the task there.
+   */
+  at?: () => HTMLElement | null;
 };
 
 /** The page in the window a panel's code draws in: its panel on its rail, or its card on the stack. */
@@ -160,7 +166,7 @@ export function panelPoint(panel: string, page: PointPage): PanelPoint {
       const parsed = linePeekSchema.safeParse(peek);
       if (!parsed.success)
         throw new Error("point.peekLine: a recorded feed line and its box, or null");
-      const where = pageOf(panel, page.card);
+      const where = page.at ? page.at() : pageOf(panel, page.card);
       if (!where) return;
       peekFeedLine(parsed.data, where, page.frame());
     },
@@ -171,7 +177,7 @@ export function panelPoint(panel: string, page: PointPage): PanelPoint {
         throw new Error(
           "point.peekTask: a task's id, its box and the key part it rests on, or null",
         );
-      const where = pageOf(panel, page.card);
+      const where = page.at ? page.at() : pageOf(panel, page.card);
       if (!parsed.data || !listed(parsed.data.taskId) || !where) {
         if (where) taskPeek.release(where);
         return;

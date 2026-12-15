@@ -228,7 +228,7 @@ They were the catalog's `tasks.find`, `tasks.board`, `tasks.board-find`, `tasks.
 ### The Knowledge panel's command
 
 The Knowledge panel declares no command of its own: its header's Open Knowledge button and `settings.knowledge` (Open Knowledge, no default key, chosen by name) open Settings → Knowledge (`docs/knowledge.md`, "Settings → Knowledge").
-Inside the browser the graph is one Tab stop: the arrows choose concepts, Enter opens one in the inspector, Shift with the arrows orbits, + and − zoom, and Home resets the camera; the lists and the inspector's sections are one stop each, walked by the arrows; Escape goes from the inspector back to the pane, then clears Find, then hides the card.
+Inside the browser the graph is one Tab stop: the arrows choose concepts, Enter opens one in the inspector, Shift with the arrows orbits, + and − zoom, and Home resets the camera; the lists and the inspector's sections are one stop each, walked by the arrows; Escape goes from the inspector back to the pane, then clears Find, then closes Settings.
 
 ## Chords
 

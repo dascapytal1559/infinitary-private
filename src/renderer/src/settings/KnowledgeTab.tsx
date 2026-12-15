@@ -99,6 +99,7 @@ export function KnowledgeTab() {
     }),
     [arrival],
   );
+  const page = useRef<HTMLDivElement>(null);
   const point = useMemo(
     () =>
       panelPoint("knowledge", {
@@ -106,6 +107,7 @@ export function KnowledgeTab() {
         // Settings is the window itself: a press here is the captain's own.
         gate: async () => true,
         frame: () => null,
+        at: () => page.current,
       }),
     [],
   );
@@ -116,7 +118,6 @@ export function KnowledgeTab() {
   );
 
   const [editing, setEditing] = useState<Editing | null>(null);
-  const page = useRef<HTMLDivElement>(null);
   // The button that opened the editor, focused again once it closes: Save,
   // Cancel and Escape take the editor's controls away, and Settings has no
   // lost-focus landing, so focus would rest on the page's body. A control the
@@ -130,6 +131,23 @@ export function KnowledgeTab() {
     if (active && active !== document.body) return;
     page.current?.querySelector<HTMLElement>(selector)?.focus();
   }, [editing]);
+  // An Escape the browser used - from the inspector back to the pane, or
+  // clearing Find - goes no further, so Settings around it stays open. The
+  // browser takes its key on the window before the page hears it and says so
+  // by preventing its default; the window's own Escape (App.tsx) closes
+  // Settings whatever was prevented, so only stopping the key here keeps it.
+  // A listener of the page's own, not React's onKeyDown: going back can
+  // remove the focused section before React hears the key (a narrow page
+  // swaps the inspector for the pane), and React then hands it to no handler.
+  useEffect(() => {
+    const root = page.current;
+    if (!root) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && event.defaultPrevented) event.stopPropagation();
+    };
+    root.addEventListener("keydown", onKey);
+    return () => root.removeEventListener("keydown", onKey);
+  }, []);
   // A retired rule has no Edit or Retire, so the keyboard goes to its
   // inspector's shown section, where Enter on a rule's row puts it.
   const onRetired = useCallback(() => {
