@@ -743,8 +743,14 @@ describe("ipc contract", () => {
       "inf:plugins:settings:change",
       "inf:plugins:update",
       "inf:policy:get",
+      // The fork's Project suns, the captain's approved plan (docs/crew-orbits.md, "Project
+      // suns"): a phone or another computer's window draws a project's icon by its hash...
+      "inf:projects:icon",
       "inf:projects:list",
       "inf:projects:rename",
+      // ...and Settings -> Projects there changes it, from the picture's bytes or a path on
+      // the first mate's computer, as a view's Settings takes a typed path for the connection file.
+      "inf:projects:set-icon",
       "inf:projects:suggest-tags",
       "inf:projects:tag-check",
       "inf:projects:tag-checks",
