@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "crew-label-ring",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "Work titles on the home page stay readable over project icons",
+      "body": "Each letter of a crewmate's work title and model name now has a thin edge in the background's color, so the words read even where they cross a project's icon.",
+      "picture": {
+        "dark": "crew-label-ring-dark.webp",
+        "light": "crew-label-ring-light.webp",
+        "alt": "Crewmates circling a project's icon, each work title readable, two of them crossing the icon"
+      },
+      "noDocsSite": "No page describes how crew labels are drawn over the stage",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -3,7 +3,9 @@
    glyph. Counter-scale the text when crowded crew fit to a short window, so
    each line keeps its own size.
    The label stays plain text: no plate behind it, including while pointed at
-   or focused. Where two overlap, the one in front blurs what lies under its
+   or focused. A ring of the stage's colour round each letter keeps the words
+   readable over whatever passes under them, a project's icon above all,
+   whose colours the blur alone keeps. Where two labels overlap, the one in front blurs what lies under its
    words, so it alone reads; CrewOrbit writes the order (modelLabels.ts).
    Nothing above a label may carry opacity below 1, a filter or a mask once it
    has faded in: each would become the blur's backdrop root, leaving it nothing
@@ -69,6 +71,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
   opacity: var(--crew-label-depth, 1);
+  /* Twice the 1 px ring: the stroke is centred on each letter's edge, and the
+     fill painted after it covers the inner half. */
+  -webkit-text-stroke: 2px color-mix(in srgb, var(--bg-0) 90%, transparent);
+  paint-order: stroke fill;
+  /* The box that clips the ellipsis must not clip the ring; the margins give
+     the room back, so the words stand where they did. */
+  margin: -3px -4px;
+  padding: 3px 4px;
 }
 /* The blur round each line: full over the words and 2 px each side, gone 6 px
    further out. Two masks intersected, so the corners fade both ways. */

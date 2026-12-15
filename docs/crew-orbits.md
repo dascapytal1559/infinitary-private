@@ -457,6 +457,8 @@ Both lines share a 1.3 line height, and each is at most 160 px wide (`CREW_MODEL
 The label's button is only as wide as its words.
 A line with nothing to say is not drawn: work without a short title shows its model alone, and a crewmate with no model yet shows its title alone.
 A label is drawn over the first mate's own wires where the two cross.
+Every letter of every label carries a 1 px ring of the stage's colour (`--bg-0` at 90%), so a title reads over whatever passes under it, a project's sun above all, whose colours a blur alone keeps (captain's picked answer: the halo “on every label, all the time”).
+The ring is a 2 px stroke painted under each letter's fill; the words' clip box is 4 px wider each side and 3 px taller each way than the line, with matching negative margins, so the ring is not cut and nothing moves.
 
 Where two labels overlap, the one further along the crew's turn is in front: the right one near six o'clock, the left one near twelve (captain: “at six o'clock position we favor the card on the right, and at twelve o'clock position, we favor the card on the left”).
 The label in front blurs what lies under its words by 3 px, full strength over each line and 2 px each side and gone 6 px further out, with no plate, so the labels and shapes under it soften rather than show through sharp (captain: “Can we try removing the plate but still keeping the blur?”).

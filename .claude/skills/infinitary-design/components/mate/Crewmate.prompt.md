@@ -30,6 +30,7 @@ Where a label crosses the first mate's wires it is drawn over them.
 Where two labels overlap, the one further along the crew's turn is in front, the right one near six o'clock and the left one near twelve (captain, 2026-12-14); a later group's labels are over an earlier group's, and the label of the crewmate being pointed at or focused is in front of all.
 While one project is lit, its labels are in front of every unlit one, and the turn's order holds between two of the same light (captain's picked answer, 2026-12-14).
 The front label blurs what lies under each of its lines by 3px, through a mask that fades out over 6px, with no plate, border or fill.
+Each letter of every label carries a 1px ring of `--bg-0` at 90%, painted under its fill, at all times, so a title reads over a project's icon (captain's picked answer, 2026-12-15).
 A label's button is only as wide as its words, and its depth fade is on the words: once it has faded in, nothing above them carries opacity below 1, a filter or a mask, which would stop the blur.
 Pointing at a label, or focusing it from the keyboard, points at its crewmate and opens that crewmate's summary, which carries the whole title and the full model name (below).
 Crowded formation fitting scales positions and glyphs, not label text.
