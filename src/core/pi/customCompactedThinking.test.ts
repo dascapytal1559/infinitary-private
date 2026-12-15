@@ -27,7 +27,11 @@ function readTurn(n: number, part: number, timestamp: number): AssistantMessage 
   return {
     role: "assistant",
     content: [
-      { type: "thinking", thinking: `Thought ${n}: read the next part.`, thinkingSignature: `sig-${n}` },
+      {
+        type: "thinking",
+        thinking: `Thought ${n}: read the next part.`,
+        thinkingSignature: `sig-${n}`,
+      },
       { type: "toolCall", id: `toolu_${n}`, name: "session_read", arguments: { part } },
     ],
     api: "anthropic-messages",
