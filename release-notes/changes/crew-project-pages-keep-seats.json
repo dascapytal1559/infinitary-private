@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "crew-project-pages-keep-seats",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Project groups in the crew animation stay in their seats when you page away and back",
+      "body": "When the crew animation is grouped by project and has more than one page, going to Next projects and back to Previous projects now finds every project where it sat. Before, the projects on the first page could take each other's places, some crossing to the other side of the first mate.",
+      "noPicture": "The change is in where groups sit after paging away and back, which a single still picture cannot show.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

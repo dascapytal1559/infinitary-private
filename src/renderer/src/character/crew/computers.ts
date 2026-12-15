@@ -151,8 +151,9 @@ export class ComputerOrbits extends CrewOrbit {
   private plan: GroupPlan | null = null;
   /** The crew box's width over its height: the shape the project groups' ellipse takes (`setBox`). */
   private boxAspect = DEFAULT_BOX_ASPECT;
-  /** The ellipse the groups' seats were last aimed at, drawn as a line (`ellipseSeats`). */
+  /** Each group's slot on the ellipse, kept while it stays on the stage (`ellipseSeats`). */
   private slots = new Map<string, number>();
+  /** The ellipse the groups' seats were last aimed at, drawn as a line (`ellipseSeats`). */
   private pathTarget: { a: number; b: number } | null = null;
   private rosterKey = "";
   constructor(now: number, random: () => number = Math.random) {
@@ -416,9 +417,11 @@ export class ComputerOrbits extends CrewOrbit {
     return list;
   }
   /** The other groups on this page, in order. */
-  private pagePeers(): Array<Pick<ComputerCluster, "id" | "name" | "reachable" | "away">> {
+  private pagePeers(
+    stage = this.computers(),
+  ): Array<Pick<ComputerCluster, "id" | "name" | "reachable" | "away">> {
     const peers = this.perPage - 1;
-    return this.computers().slice(1 + this.pageIndex * peers, 1 + (this.pageIndex + 1) * peers);
+    return stage.slice(1 + this.pageIndex * peers, 1 + (this.pageIndex + 1) * peers);
   }
   /**
    * Where each crewed computer on the page is headed: the wings. A cluster
@@ -438,11 +441,13 @@ export class ComputerOrbits extends CrewOrbit {
     const homeEdge = formationRadius(crewed.get(HOME_COMPUTER) ?? 0) + CLUSTER_LAYOUT.glyphPx;
     const radiusOf = (id: string) =>
       formationRadius(crewed.get(id) ?? 0) * CLUSTER_LAYOUT.sizeShare;
-    const seated = this.pagePeers().filter((peer) => (crewed.get(peer.id) ?? 0) > 0);
+    const stage = this.computers();
+    const seated = this.pagePeers(stage).filter((peer) => (crewed.get(peer.id) ?? 0) > 0);
     if (this.plan) {
       const targets = new Map<string, Target>();
       const groups = seated.map((peer) => ({ id: peer.id, radius: radiusOf(peer.id) }));
-      this.ellipseSeats(groups, homeEdge, targets);
+      const onStage = new Set(stage.map((peer) => peer.id));
+      this.ellipseSeats(groups, onStage, homeEdge, targets);
       return targets;
     }
     // A cluster joining or leaving moves only its own wing's stack, by half a
@@ -489,23 +494,33 @@ export class ComputerOrbits extends CrewOrbit {
    */
   private ellipseSeats(
     groups: ReadonlyArray<{ id: string; radius: number }>,
+    onStage: ReadonlySet<string>,
     homeEdge: number,
     targets: Map<string, Target>,
   ): void {
+    // A group keeps its slot while it stays on the stage, on another page
+    // too, so another joining or leaving moves no one but by the ellipse's
+    // own growth, and Next and Previous bring every group back where it sat.
+    for (const id of [...this.slots.keys()]) if (!onStage.has(id)) this.slots.delete(id);
     if (groups.length === 0) {
       this.pathTarget = null;
       return;
     }
-    // A group keeps its slot while it stays on the page, so another joining
-    // or leaving moves no one but by the ellipse's own growth; a newcomer
-    // takes the first free slot.
-    for (const id of [...this.slots.keys()])
-      if (!groups.some((g) => g.id === id)) this.slots.delete(id);
-    for (const group of groups) {
-      if (this.slots.has(group.id)) continue;
-      const taken = new Set(this.slots.values());
+    // Groups claim their slots in page order, the order they joined the
+    // stage, so one already on this page keeps its slot ahead of one moved
+    // here from a later page by a group leaving; a group whose slot is taken,
+    // or a newcomer, takes the first free slot.
+    const taken = new Set<number>();
+    const unseated = groups.filter((group) => {
+      const slot = this.slots.get(group.id);
+      if (slot === undefined || taken.has(slot)) return true;
+      taken.add(slot);
+      return false;
+    });
+    for (const group of unseated) {
       let slot = 0;
       while (taken.has(slot) && slot < ELLIPSE_SLOTS.length - 1) slot++;
+      taken.add(slot);
       this.slots.set(group.id, slot);
     }
     const at = (k: number, i: number) => {

@@ -553,6 +553,8 @@ describe("a project joining the stage grouped by project", () => {
     "mail",
     "search",
     "analytics",
+    "calendar",
+    "photos",
   ];
   const joining: CrewGroupingInput = {
     grouping: "project",
@@ -638,5 +640,48 @@ describe("a project joining the stage grouped by project", () => {
     model.setPage(1);
     settle(model, now);
     expect(Object.keys(seats(model))).toEqual(["docs"]);
+  });
+
+  // FORK.md's "Project groups hold their wings": a group keeps its side,
+  // which the goodnight review of INF-161's change found lost on Next
+  // projects and Previous projects. Docs leaving lets analytics, from the
+  // second page, take its seat on the first.
+  it("brings every group back to its seat after Next projects and Previous projects", () => {
+    const model = crewed(ADDED);
+    let now = settle(model, 16);
+    model.leave("docs-1", "home", now);
+    now = settle(model, now);
+    const before = seats(model);
+    expect(Object.keys(before)).toContain("analytics");
+    expect(model.pages).toBe(2);
+
+    model.setPage(1);
+    now = settle(model, now);
+    model.setPage(0);
+    settle(model, now);
+    const back = seats(model);
+    expect(Object.keys(back).sort()).toEqual(Object.keys(before).sort());
+    for (const [id, seat] of Object.entries(before)) expectAt(back[id], seat);
+  });
+
+  // Analytics sat in the second page's first slot; coming to the first page
+  // it finds that slot held, so it takes the one docs left.
+  it("keeps every group that stayed in its seat when one leaves while the next page shows", () => {
+    const model = crewed(ADDED);
+    let now = settle(model, 16);
+    const { docs, ...stayed } = seats(model);
+    if (!docs) throw new Error("docs had no seat on the first page");
+    model.setPage(1);
+    now = settle(model, now);
+    expect(Object.keys(seats(model))).toEqual(["analytics", "calendar", "photos"]);
+
+    model.leave("docs-1", "home", now);
+    now = settle(model, now);
+    model.setPage(0);
+    settle(model, now);
+    const back = seats(model);
+    expect(Object.keys(back).sort()).toEqual([...Object.keys(stayed), "analytics"].sort());
+    for (const [id, seat] of Object.entries(stayed)) expectAt(back[id], seat);
+    expectAt(back.analytics, docs);
   });
 });
