@@ -288,7 +288,7 @@ The command `settings.knowledge` (Open Knowledge, no default key, shown with the
 ### Settings → Knowledge
 
 The captain: "lets add knowledge as a page in settings".
-The Knowledge section sits after Runbooks (`order` 22 beside Usage, which sorts after it by id), marked Fork in the tab list and in command search, and offered wherever this build keeps knowledge, empty or not (`inf:knowledge:enabled`), on a view too, which reads its first mate's knowledge (`src/renderer/src/settings/KnowledgeTab.tsx`).
+The Knowledge section stands in one group with Runbooks, Automation and Features, after Automation (`order` 22 beside Automation, which sorts before it by id), marked Fork in the tab list and in command search, and offered wherever this build keeps knowledge, empty or not (`inf:knowledge:enabled`), on a view too, which reads its first mate's knowledge (`src/renderer/src/settings/KnowledgeTab.tsx`).
 The tab is the panel's one browser (`src/panels/knowledge/browser.tsx`: Directions, Graph, Concepts and Findings with Find, one inspector and Ask about this) drawn in the window and reading through the window's own read executor, the way a panel's page reads through its frame; a panel's `card` is a stand-in whose place is not kept, so Settings opens on Directions each time.
 It opens at what an item names: `d:<id>` a rule, `tab:<tab>` a tab, and `entry:<id>[@revision]` an entry at a revision, which is what the panel's rows, a card's reference and a Knowledge used row open (`openKnowledgeEntry`).
 The first mate's `show-settings` takes the same section and items.
