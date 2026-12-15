@@ -302,6 +302,7 @@ When the list pane is 340 px or narrower, Concepts and Findings rows stack their
 Directions are edited here: New rule, then per rule Edit and Retire (`KnowledgeDirectionEditor.tsx`).
 The editor takes a title (80 characters, counted), who reads the rule (First mate only, Everywhere or a project), an optional task key to keep it until (`until`), the rule in Markdown with Write and Preview, and a history note; Save sends one `inf:knowledge:direction:set` change through `window.infinitary.knowledge.setDirection`, `revise` with the revision the page read as `expectedRevision`, so a rule that moved meanwhile is refused with its reason shown, and `add` with no id of its own.
 The core stamps a window's change as heard from the captain (`heardFromActor`), as it does for no one else.
+New rule opens an empty editor even while a rule's editor is open, so its Save adds only what was written there.
 Retire asks first, inline, and sends `retire` at that revision; Escape closes the editor unsaved.
 Concepts and findings are read here and retired only by the first mate or a crewmate; Purge stays in Settings → General.
 

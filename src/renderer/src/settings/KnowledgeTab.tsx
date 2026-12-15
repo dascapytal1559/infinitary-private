@@ -175,7 +175,12 @@ export function KnowledgeTab() {
               </div>
             ),
           editor: editing ? (
+            // The editor copies its fields from its rule only when it mounts, so
+            // each rule and New rule get an editor of their own: New rule pressed
+            // while a rule is open starts empty instead of saving that rule's
+            // words as a new rule.
             <DirectionEditor
+              key={editing.mode === "edit" ? `edit:${editing.note.id}` : "new"}
               note={editing.mode === "edit" ? editing.note : null}
               scopes={scopes}
               onDone={() => setEditing(null)}
