@@ -6107,6 +6107,10 @@
     <string name="settingsKnowledgeNote">历史备注</string>
     <string name="settingsKnowledgeNoteDefault">在设置中编写</string>
     <string name="settingsKnowledgePreview">预览</string>
+    <string name="settingsKnowledgeRefusedChanged">未保存任何内容：你打开这条规则后，它已被更改。请重新打开查看它现在的内容，然后再做一次修改。</string>
+    <string name="settingsKnowledgeRefusedClosedTask">未保存任何内容：%1$s 已关闭。请在“保留到任务关闭”中填写一个未关闭的任务，或清空该栏，让规则一直保留到你停用它。</string>
+    <string name="settingsKnowledgeRefusedNoTask">未保存任何内容：没有任务 %1$s。请在“保留到任务关闭”中填写一个未关闭的任务，或清空该栏，让规则一直保留到你停用它。</string>
+    <string name="settingsKnowledgeRefusedOther">未保存任何内容。请重试；如果仍然失败，请让你的大副来做这项修改。</string>
     <string name="settingsKnowledgeResize">调整列表与检查器宽度</string>
     <string name="settingsKnowledgeRetire">停用</string>
     <string name="settingsKnowledgeRetireAsk">停用这条规则？船员将不再读取它，历史记录会保留。</string>

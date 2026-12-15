@@ -5468,6 +5468,10 @@
 "settingsKnowledgeNote" = "Verlaufsnotiz";
 "settingsKnowledgeNoteDefault" = "In den Einstellungen geschrieben";
 "settingsKnowledgePreview" = "Vorschau";
+"settingsKnowledgeRefusedChanged" = "Nichts wurde gespeichert: Diese Regel hat sich geändert, nachdem du sie geöffnet hast. Öffne sie erneut, um sie im aktuellen Stand zu sehen, und nimm deine Änderung dann noch einmal vor.";
+"settingsKnowledgeRefusedClosedTask" = "Nichts wurde gespeichert: %1$@ ist bereits geschlossen. Gib unter „Behalten, bis die Aufgabe schließt“ eine offene Aufgabe an, oder leere das Feld, damit die Regel bleibt, bis du sie zurückziehst.";
+"settingsKnowledgeRefusedNoTask" = "Nichts wurde gespeichert: Es gibt keine Aufgabe %1$@. Gib unter „Behalten, bis die Aufgabe schließt“ eine offene Aufgabe an, oder leere das Feld, damit die Regel bleibt, bis du sie zurückziehst.";
+"settingsKnowledgeRefusedOther" = "Nichts wurde gespeichert. Versuche es noch einmal, und wenn es wieder fehlschlägt, bitte deinen ersten Offizier, die Änderung vorzunehmen.";
 "settingsKnowledgeResize" = "Breite von Liste und Inspektor ändern";
 "settingsKnowledgeRetire" = "Zurückziehen";
 "settingsKnowledgeRetireAsk" = "Diese Regel zurückziehen? Die Crew liest sie nicht mehr; ihr Verlauf bleibt.";

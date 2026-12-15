@@ -7,7 +7,6 @@ import type { DirectionNote } from "../../../panels/knowledge/browser";
 import { Markdown } from "../../../panels/knowledge/markdown";
 import * as words from "../../../panels/knowledge/messages.generated";
 import { Button, focusWithRing } from "../design";
-import { messageOf } from "./automationParts";
 
 /**
  * The rule editor of Settings → Knowledge (docs/knowledge.md, "Settings →
@@ -15,6 +14,35 @@ import { messageOf } from "./automationParts";
  * mate's app_change also uses; the core stamps a window's change as heard from
  * the captain, and `expectedRevision` refuses a rule that moved meanwhile.
  */
+
+/**
+ * What a person reads when Save or Retire is refused. The core's refusal is
+ * English written for the first mate, so the window words its own from what
+ * it reads again: the task Keep until names, then the rule as it is now.
+ */
+async function refusalWords(change: KnowledgeDirectionChange, caught: unknown): Promise<string> {
+  const worded = await refusalCause(change).catch(() => undefined);
+  if (worded) return worded;
+  console.warn("[knowledge] a rule change was refused:", caught);
+  return m.settingsKnowledgeRefusedOther();
+}
+
+async function refusalCause(change: KnowledgeDirectionChange): Promise<string | undefined> {
+  const named = change.op === "retire" ? undefined : change.until?.task;
+  if (named) {
+    const [task] = await window.infinitary.plugins.read("tasks.keys", { keys: [named] });
+    if (!task) return m.settingsKnowledgeRefusedNoTask({ task: named });
+    if (task.status !== "open" && task.status !== "active")
+      return m.settingsKnowledgeRefusedClosedTask({ task: task.key });
+  }
+  if (change.op === "add") return undefined;
+  const now = await window.infinitary.plugins.read("knowledge.direction", { id: change.id });
+  const moved =
+    now.state === "missing" ||
+    (now.state === "ready" &&
+      (now.direction.retired || now.direction.revision !== change.expectedRevision));
+  return moved ? m.settingsKnowledgeRefusedChanged() : undefined;
+}
 
 const EVERYWHERE = "everywhere";
 const FIRST_MATE_ONLY = "captain";
@@ -74,6 +102,10 @@ export function DirectionEditor({
     const why = reason.trim() || m.settingsKnowledgeNoteDefault();
     const heldTitle = title.trim();
     const task = until.trim();
+    // A rule keeps its task when Keep until is left as it was: the core
+    // refuses a closed task only when a change names one, so a rule whose
+    // task closed without meeting it still saves.
+    const keptTask = task !== "" && task === note?.until?.key;
     const change: KnowledgeDirectionChange = note
       ? {
           op: "revise",
@@ -81,7 +113,7 @@ export function DirectionEditor({
           text: text.trim(),
           ...(heldTitle ? { title: heldTitle } : {}),
           scope,
-          until: task ? { task } : null,
+          ...(keptTask ? {} : { until: task ? { task } : null }),
           expectedRevision: note.revision,
           reason: why,
         }
@@ -97,7 +129,7 @@ export function DirectionEditor({
       await window.infinitary.knowledge.setDirection(change);
       onDone();
     } catch (caught) {
-      setError(messageOf(caught));
+      setError(await refusalWords(change, caught));
       setSaving(false);
     }
   };
@@ -232,16 +264,17 @@ export function DirectionRetire({ note }: { note: DirectionNote }) {
   const [error, setError] = useState<string | null>(null);
   const retire = async () => {
     setError(null);
+    const change: KnowledgeDirectionChange = {
+      op: "retire",
+      id: note.id,
+      expectedRevision: note.revision,
+      reason: m.settingsKnowledgeNoteDefault(),
+    };
     try {
-      await window.infinitary.knowledge.setDirection({
-        op: "retire",
-        id: note.id,
-        expectedRevision: note.revision,
-        reason: m.settingsKnowledgeNoteDefault(),
-      });
+      await window.infinitary.knowledge.setDirection(change);
       setAsking(false);
     } catch (caught) {
-      setError(messageOf(caught));
+      setError(await refusalWords(change, caught));
     }
   };
   if (!asking) {

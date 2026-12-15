@@ -5468,6 +5468,10 @@
 "settingsKnowledgeNote" = "Ghi chú lịch sử";
 "settingsKnowledgeNoteDefault" = "Viết trong Cài đặt";
 "settingsKnowledgePreview" = "Xem trước";
+"settingsKnowledgeRefusedChanged" = "Chưa lưu gì: quy tắc này đã thay đổi sau khi bạn mở nó. Hãy mở lại để xem nó hiện ra sao, rồi thực hiện lại thay đổi của bạn.";
+"settingsKnowledgeRefusedClosedTask" = "Chưa lưu gì: tác vụ %1$@ đã đóng. Hãy nhập một tác vụ đang mở vào “Giữ đến khi tác vụ đóng”, hoặc để trống ô đó để giữ quy tắc cho đến khi bạn ngừng dùng nó.";
+"settingsKnowledgeRefusedNoTask" = "Chưa lưu gì: không có tác vụ %1$@. Hãy nhập một tác vụ đang mở vào “Giữ đến khi tác vụ đóng”, hoặc để trống ô đó để giữ quy tắc cho đến khi bạn ngừng dùng nó.";
+"settingsKnowledgeRefusedOther" = "Chưa lưu gì. Hãy thử lại, và nếu vẫn không được, hãy nhờ thuyền phó của bạn thực hiện thay đổi.";
 "settingsKnowledgeResize" = "Đổi kích thước danh sách và khung chi tiết";
 "settingsKnowledgeRetire" = "Ngừng";
 "settingsKnowledgeRetireAsk" = "Ngừng quy tắc này? Phi hành đoàn sẽ không đọc nữa; lịch sử vẫn còn.";

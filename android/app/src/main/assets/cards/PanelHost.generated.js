@@ -154550,6 +154550,132 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Preview`;
   }
+  function settingsKnowledgeRefusedChanged() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُحفظ شيء: تغيّرت هذه القاعدة بعد أن فتحتها. افتحها مجددًا لترى حالتها الآن، ثم أعد إجراء تغييرك.`;
+      case "de":
+        return `Nichts wurde gespeichert: Diese Regel hat sich geändert, nachdem du sie geöffnet hast. Öffne sie erneut, um sie im aktuellen Stand zu sehen, und nimm deine Änderung dann noch einmal vor.`;
+      case "es":
+        return `No se guardó nada: esta regla cambió después de que la abrieras. Ábrela de nuevo para verla como está ahora y vuelve a hacer tu cambio.`;
+      case "fr":
+        return `Rien n’a été enregistré : cette règle a changé après que vous l’avez ouverte. Rouvrez-la pour la voir telle qu’elle est maintenant, puis refaites votre modification.`;
+      case "ja":
+        return `何も保存されませんでした。開いた後にこのルールが変更されました。もう一度開いて今の内容を確認してから、変更をやり直してください。`;
+      case "ko":
+        return `아무것도 저장되지 않았어요. 연 뒤에 이 규칙이 바뀌었어요. 다시 열어 지금 내용을 확인한 다음 변경을 다시 하세요.`;
+      case "pt-BR":
+        return `Nada foi salvo: esta regra mudou depois que você a abriu. Abra-a de novo para vê-la como está agora e refaça sua alteração.`;
+      case "ru":
+        return `Ничего не сохранено: правило изменилось после того, как вы его открыли. Откройте его снова, чтобы увидеть, каким оно стало, и повторите изменение.`;
+      case "vi":
+        return `Chưa lưu gì: quy tắc này đã thay đổi sau khi bạn mở nó. Hãy mở lại để xem nó hiện ra sao, rồi thực hiện lại thay đổi của bạn.`;
+      case "zh-Hans":
+        return `未保存任何内容：你打开这条规则后，它已被更改。请重新打开查看它现在的内容，然后再做一次修改。`;
+      case "zh-Hant":
+        return `未儲存任何內容：你開啟這條規則後，它已被變更。請重新開啟查看它現在的內容，然後再做一次修改。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ ŵáš šáṽéð: ţĥîš ŕûļé çĥáñĝéð áƒţéŕ ýöû öþéñéð îţ. Öþéñ îţ áĝáîñ ţö šéé îţ áš îţ îš ñöŵ, ţĥéñ ɱáķé ýöûŕ çĥáñĝé áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing was saved: this rule changed after you opened it. Open it again to see it as it is now, then make your change again.‬`;
+    }
+    return `Nothing was saved: this rule changed after you opened it. Open it again to see it as it is now, then make your change again.`;
+  }
+  function settingsKnowledgeRefusedClosedTask(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُحفظ شيء: المهمة ${task} مغلقة بالفعل. اكتب مهمة مفتوحة في «الإبقاء حتى تُغلق المهمة»، أو أفرغ الحقل لتبقى القاعدة حتى توقفها.`;
+      case "de":
+        return `Nichts wurde gespeichert: ${task} ist bereits geschlossen. Gib unter „Behalten, bis die Aufgabe schließt“ eine offene Aufgabe an, oder leere das Feld, damit die Regel bleibt, bis du sie zurückziehst.`;
+      case "es":
+        return `No se guardó nada: ${task} ya está cerrada. Escribe una tarea abierta en «Conservar hasta que se cierre la tarea», o vacía el campo para conservar la regla hasta que la retires.`;
+      case "fr":
+        return `Rien n’a été enregistré : la tâche ${task} est déjà clôturée. Indiquez une tâche ouverte dans « Garder jusqu’à la clôture de la tâche », ou videz le champ pour garder la règle jusqu’à ce que vous la retiriez.`;
+      case "ja":
+        return `何も保存されませんでした。${task} はすでに閉じています。「タスクが終わるまで保持」に開いているタスクを入力するか、欄を空にして、廃止するまでルールを保持してください。`;
+      case "ko":
+        return `아무것도 저장되지 않았어요. ${task} 작업은 이미 닫혔어요. ‘작업이 닫힐 때까지 유지’에 열려 있는 작업을 입력하거나, 칸을 비워 폐기할 때까지 규칙을 유지하세요.`;
+      case "pt-BR":
+        return `Nada foi salvo: ${task} já está fechada. Digite uma tarefa aberta em “Manter até a tarefa fechar” ou limpe o campo para manter a regra até você aposentá-la.`;
+      case "ru":
+        return `Ничего не сохранено: задача ${task} уже закрыта. Укажите открытую задачу в поле «Хранить, пока задача не закроется» или очистите его, чтобы правило действовало, пока вы его не снимете.`;
+      case "vi":
+        return `Chưa lưu gì: tác vụ ${task} đã đóng. Hãy nhập một tác vụ đang mở vào “Giữ đến khi tác vụ đóng”, hoặc để trống ô đó để giữ quy tắc cho đến khi bạn ngừng dùng nó.`;
+      case "zh-Hans":
+        return `未保存任何内容：${task} 已关闭。请在“保留到任务关闭”中填写一个未关闭的任务，或清空该栏，让规则一直保留到你停用它。`;
+      case "zh-Hant":
+        return `未儲存任何內容：${task} 已關閉。請在「保留到任務關閉」中填寫一項未關閉的任務，或清空該欄，讓規則一直保留到你停用它。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ ŵáš šáṽéð: ${task} îš áļŕéáðý çļöšéð. Ţýþé áñ öþéñ ţášķ'š ķéý ûñðéŕ Ķééþ ûñţîļ ţášķ çļöšéš, öŕ çļéáŕ îţ ţö ķééþ ţĥé ŕûļé ûñţîļ ýöû ŕéţîŕé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing was saved: ‬${task}‮ is already closed. Type an open task's key under Keep until task closes, or clear it to keep the rule until you retire it.‬`;
+    }
+    return `Nothing was saved: ${task} is already closed. Type an open task's key under Keep until task closes, or clear it to keep the rule until you retire it.`;
+  }
+  function settingsKnowledgeRefusedNoTask(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُحفظ شيء: لا توجد مهمة ${task}. اكتب مهمة مفتوحة في «الإبقاء حتى تُغلق المهمة»، أو أفرغ الحقل لتبقى القاعدة حتى توقفها.`;
+      case "de":
+        return `Nichts wurde gespeichert: Es gibt keine Aufgabe ${task}. Gib unter „Behalten, bis die Aufgabe schließt“ eine offene Aufgabe an, oder leere das Feld, damit die Regel bleibt, bis du sie zurückziehst.`;
+      case "es":
+        return `No se guardó nada: no existe la tarea ${task}. Escribe una tarea abierta en «Conservar hasta que se cierre la tarea», o vacía el campo para conservar la regla hasta que la retires.`;
+      case "fr":
+        return `Rien n’a été enregistré : la tâche ${task} n’existe pas. Indiquez une tâche ouverte dans « Garder jusqu’à la clôture de la tâche », ou videz le champ pour garder la règle jusqu’à ce que vous la retiriez.`;
+      case "ja":
+        return `何も保存されませんでした。タスク ${task} はありません。「タスクが終わるまで保持」に開いているタスクを入力するか、欄を空にして、廃止するまでルールを保持してください。`;
+      case "ko":
+        return `아무것도 저장되지 않았어요. ${task} 작업이 없어요. ‘작업이 닫힐 때까지 유지’에 열려 있는 작업을 입력하거나, 칸을 비워 폐기할 때까지 규칙을 유지하세요.`;
+      case "pt-BR":
+        return `Nada foi salvo: a tarefa ${task} não existe. Digite uma tarefa aberta em “Manter até a tarefa fechar” ou limpe o campo para manter a regra até você aposentá-la.`;
+      case "ru":
+        return `Ничего не сохранено: задачи ${task} нет. Укажите открытую задачу в поле «Хранить, пока задача не закроется» или очистите его, чтобы правило действовало, пока вы его не снимете.`;
+      case "vi":
+        return `Chưa lưu gì: không có tác vụ ${task}. Hãy nhập một tác vụ đang mở vào “Giữ đến khi tác vụ đóng”, hoặc để trống ô đó để giữ quy tắc cho đến khi bạn ngừng dùng nó.`;
+      case "zh-Hans":
+        return `未保存任何内容：没有任务 ${task}。请在“保留到任务关闭”中填写一个未关闭的任务，或清空该栏，让规则一直保留到你停用它。`;
+      case "zh-Hant":
+        return `未儲存任何內容：沒有任務 ${task}。請在「保留到任務關閉」中填寫一項未關閉的任務，或清空該欄，讓規則一直保留到你停用它。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ ŵáš šáṽéð: ţĥéŕé îš ñö ţášķ ${task}. Ţýþé áñ öþéñ ţášķ'š ķéý ûñðéŕ Ķééþ ûñţîļ ţášķ çļöšéš, öŕ çļéáŕ îţ ţö ķééþ ţĥé ŕûļé ûñţîļ ýöû ŕéţîŕé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing was saved: there is no task ‬${task}‮. Type an open task's key under Keep until task closes, or clear it to keep the rule until you retire it.‬`;
+    }
+    return `Nothing was saved: there is no task ${task}. Type an open task's key under Keep until task closes, or clear it to keep the rule until you retire it.`;
+  }
+  function settingsKnowledgeRefusedOther() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُحفظ شيء. حاول مرة أخرى، وإن فشل ذلك مجددًا فاطلب من نائب القبطان إجراء التغيير.`;
+      case "de":
+        return `Nichts wurde gespeichert. Versuche es noch einmal, und wenn es wieder fehlschlägt, bitte deinen ersten Offizier, die Änderung vorzunehmen.`;
+      case "es":
+        return `No se guardó nada. Inténtalo de nuevo y, si vuelve a fallar, pide a tu primer oficial que haga el cambio.`;
+      case "fr":
+        return `Rien n’a été enregistré. Réessayez, et si l’échec se répète, demandez à votre second de faire la modification.`;
+      case "ja":
+        return `何も保存されませんでした。もう一度お試しください。再び失敗する場合は、一等航海士に変更を依頼してください。`;
+      case "ko":
+        return `아무것도 저장되지 않았어요. 다시 시도하고, 또 실패하면 일등항해사에게 변경을 요청하세요.`;
+      case "pt-BR":
+        return `Nada foi salvo. Tente de novo e, se falhar outra vez, peça ao seu imediato para fazer a alteração.`;
+      case "ru":
+        return `Ничего не сохранено. Попробуйте ещё раз, а если снова не получится, попросите старпома внести изменение.`;
+      case "vi":
+        return `Chưa lưu gì. Hãy thử lại, và nếu vẫn không được, hãy nhờ thuyền phó của bạn thực hiện thay đổi.`;
+      case "zh-Hans":
+        return `未保存任何内容。请重试；如果仍然失败，请让你的大副来做这项修改。`;
+      case "zh-Hant":
+        return `未儲存任何內容。請再試一次；如果仍然失敗，請讓你的大副來做這項修改。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ ŵáš šáṽéð. Ţŕý áĝáîñ, áñð îƒ îţ ƒáîļš áĝáîñ, ášķ ýöûŕ ƒîŕšţ ɱáţé ţö ɱáķé ţĥé çĥáñĝé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing was saved. Try again, and if it fails again, ask your first mate to make the change.‬`;
+    }
+    return `Nothing was saved. Try again, and if it fails again, ask your first mate to make the change.`;
+  }
   function settingsKnowledgeResize() {
     switch (currentLanguage()) {
       case "ar":
@@ -225781,6 +225907,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsKnowledgeNote,
     settingsKnowledgeNoteDefault,
     settingsKnowledgePreview,
+    settingsKnowledgeRefusedChanged,
+    settingsKnowledgeRefusedClosedTask,
+    settingsKnowledgeRefusedNoTask,
+    settingsKnowledgeRefusedOther,
     settingsKnowledgeResize,
     settingsKnowledgeRetire,
     settingsKnowledgeRetireAsk,
@@ -232157,6 +232287,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsKnowledgeNote": [],
     "settingsKnowledgeNoteDefault": [],
     "settingsKnowledgePreview": [],
+    "settingsKnowledgeRefusedChanged": [],
+    "settingsKnowledgeRefusedClosedTask": ["task"],
+    "settingsKnowledgeRefusedNoTask": ["task"],
+    "settingsKnowledgeRefusedOther": [],
     "settingsKnowledgeResize": [],
     "settingsKnowledgeRetire": [],
     "settingsKnowledgeRetireAsk": [],

@@ -5468,6 +5468,10 @@
 "settingsKnowledgeNote" = "Note d’historique";
 "settingsKnowledgeNoteDefault" = "Écrite dans les réglages";
 "settingsKnowledgePreview" = "Aperçu";
+"settingsKnowledgeRefusedChanged" = "Rien n’a été enregistré : cette règle a changé après que vous l’avez ouverte. Rouvrez-la pour la voir telle qu’elle est maintenant, puis refaites votre modification.";
+"settingsKnowledgeRefusedClosedTask" = "Rien n’a été enregistré : la tâche %1$@ est déjà clôturée. Indiquez une tâche ouverte dans « Garder jusqu’à la clôture de la tâche », ou videz le champ pour garder la règle jusqu’à ce que vous la retiriez.";
+"settingsKnowledgeRefusedNoTask" = "Rien n’a été enregistré : la tâche %1$@ n’existe pas. Indiquez une tâche ouverte dans « Garder jusqu’à la clôture de la tâche », ou videz le champ pour garder la règle jusqu’à ce que vous la retiriez.";
+"settingsKnowledgeRefusedOther" = "Rien n’a été enregistré. Réessayez, et si l’échec se répète, demandez à votre second de faire la modification.";
 "settingsKnowledgeResize" = "Redimensionner la liste et l’inspecteur";
 "settingsKnowledgeRetire" = "Retirer";
 "settingsKnowledgeRetireAsk" = "Retirer cette règle ? L’équipage cesse de la lire ; son historique reste.";

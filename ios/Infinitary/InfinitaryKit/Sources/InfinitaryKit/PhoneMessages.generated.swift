@@ -5685,6 +5685,10 @@ public enum PhoneMessages {
     public static func `settingsKnowledgeNote`() -> String { PhoneWords.format("settingsKnowledgeNote", []) }
     public static func `settingsKnowledgeNoteDefault`() -> String { PhoneWords.format("settingsKnowledgeNoteDefault", []) }
     public static func `settingsKnowledgePreview`() -> String { PhoneWords.format("settingsKnowledgePreview", []) }
+    public static func `settingsKnowledgeRefusedChanged`() -> String { PhoneWords.format("settingsKnowledgeRefusedChanged", []) }
+    public static func `settingsKnowledgeRefusedClosedTask`(`task`: String) -> String { PhoneWords.format("settingsKnowledgeRefusedClosedTask", [`task`]) }
+    public static func `settingsKnowledgeRefusedNoTask`(`task`: String) -> String { PhoneWords.format("settingsKnowledgeRefusedNoTask", [`task`]) }
+    public static func `settingsKnowledgeRefusedOther`() -> String { PhoneWords.format("settingsKnowledgeRefusedOther", []) }
     public static func `settingsKnowledgeResize`() -> String { PhoneWords.format("settingsKnowledgeResize", []) }
     public static func `settingsKnowledgeRetire`() -> String { PhoneWords.format("settingsKnowledgeRetire", []) }
     public static func `settingsKnowledgeRetireAsk`() -> String { PhoneWords.format("settingsKnowledgeRetireAsk", []) }
@@ -13389,6 +13393,10 @@ extension PhoneWords {
         "settingsKnowledgeNote": [],
         "settingsKnowledgeNoteDefault": [],
         "settingsKnowledgePreview": [],
+        "settingsKnowledgeRefusedChanged": [],
+        "settingsKnowledgeRefusedClosedTask": ["task"],
+        "settingsKnowledgeRefusedNoTask": ["task"],
+        "settingsKnowledgeRefusedOther": [],
         "settingsKnowledgeResize": [],
         "settingsKnowledgeRetire": [],
         "settingsKnowledgeRetireAsk": [],

@@ -6319,6 +6319,10 @@
     <string name="settingsKnowledgeNote">Verlaufsnotiz</string>
     <string name="settingsKnowledgeNoteDefault">In den Einstellungen geschrieben</string>
     <string name="settingsKnowledgePreview">Vorschau</string>
+    <string name="settingsKnowledgeRefusedChanged">Nichts wurde gespeichert: Diese Regel hat sich geändert, nachdem du sie geöffnet hast. Öffne sie erneut, um sie im aktuellen Stand zu sehen, und nimm deine Änderung dann noch einmal vor.</string>
+    <string name="settingsKnowledgeRefusedClosedTask">Nichts wurde gespeichert: %1$s ist bereits geschlossen. Gib unter „Behalten, bis die Aufgabe schließt“ eine offene Aufgabe an, oder leere das Feld, damit die Regel bleibt, bis du sie zurückziehst.</string>
+    <string name="settingsKnowledgeRefusedNoTask">Nichts wurde gespeichert: Es gibt keine Aufgabe %1$s. Gib unter „Behalten, bis die Aufgabe schließt“ eine offene Aufgabe an, oder leere das Feld, damit die Regel bleibt, bis du sie zurückziehst.</string>
+    <string name="settingsKnowledgeRefusedOther">Nichts wurde gespeichert. Versuche es noch einmal, und wenn es wieder fehlschlägt, bitte deinen ersten Offizier, die Änderung vorzunehmen.</string>
     <string name="settingsKnowledgeResize">Breite von Liste und Inspektor ändern</string>
     <string name="settingsKnowledgeRetire">Zurückziehen</string>
     <string name="settingsKnowledgeRetireAsk">Diese Regel zurückziehen? Die Crew liest sie nicht mehr; ihr Verlauf bleibt.</string>

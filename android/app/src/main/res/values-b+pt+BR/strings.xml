@@ -6531,6 +6531,10 @@
     <string name="settingsKnowledgeNote">Nota do histórico</string>
     <string name="settingsKnowledgeNoteDefault">Escrita nas Configurações</string>
     <string name="settingsKnowledgePreview">Pré-visualizar</string>
+    <string name="settingsKnowledgeRefusedChanged">Nada foi salvo: esta regra mudou depois que você a abriu. Abra-a de novo para vê-la como está agora e refaça sua alteração.</string>
+    <string name="settingsKnowledgeRefusedClosedTask">Nada foi salvo: %1$s já está fechada. Digite uma tarefa aberta em “Manter até a tarefa fechar” ou limpe o campo para manter a regra até você aposentá-la.</string>
+    <string name="settingsKnowledgeRefusedNoTask">Nada foi salvo: a tarefa %1$s não existe. Digite uma tarefa aberta em “Manter até a tarefa fechar” ou limpe o campo para manter a regra até você aposentá-la.</string>
+    <string name="settingsKnowledgeRefusedOther">Nada foi salvo. Tente de novo e, se falhar outra vez, peça ao seu imediato para fazer a alteração.</string>
     <string name="settingsKnowledgeResize">Redimensionar a lista e o inspetor</string>
     <string name="settingsKnowledgeRetire">Aposentar</string>
     <string name="settingsKnowledgeRetireAsk">Aposentar esta regra? A tripulação deixa de lê-la; o histórico permanece.</string>
