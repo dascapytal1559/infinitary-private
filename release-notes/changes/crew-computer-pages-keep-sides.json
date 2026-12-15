@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "crew-computer-pages-keep-sides",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Other computers' crew stay on their side of the first mate when you page away and back",
+      "body": "When the crew animation shows more than five other computers, going to Next computers and back to Previous computers now finds each computer's crew on the side where they sat. Before, after one computer's last task ended, the others could swap sides across the first mate.",
+      "noPicture": "The change is in where computers' crew sit after paging away and back, which a single still picture cannot show.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

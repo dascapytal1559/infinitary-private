@@ -151,6 +151,8 @@ export class ComputerOrbits extends CrewOrbit {
   private plan: GroupPlan | null = null;
   /** The crew box's width over its height: the shape the project groups' ellipse takes (`setBox`). */
   private boxAspect = DEFAULT_BOX_ASPECT;
+  /** Grouped by computer, each cluster's wing, kept while it has crew (`targets`). */
+  private wings = new Map<string, Side>();
   /** Each group's slot on the ellipse, kept while it stays on the stage (`ellipseSeats`). */
   private slots = new Map<string, number>();
   /** The ellipse the groups' seats were last aimed at, drawn as a line (`ellipseSeats`). */
@@ -444,6 +446,8 @@ export class ComputerOrbits extends CrewOrbit {
     const stage = this.computers();
     const seated = this.pagePeers(stage).filter((peer) => (crewed.get(peer.id) ?? 0) > 0);
     if (this.plan) {
+      // Each cluster takes its wing anew when the stage groups by computer again.
+      this.wings.clear();
       const targets = new Map<string, Target>();
       const groups = seated.map((peer) => ({ id: peer.id, radius: radiusOf(peer.id) }));
       const onStage = new Set(stage.map((peer) => peer.id));
@@ -452,15 +456,22 @@ export class ComputerOrbits extends CrewOrbit {
     }
     // A cluster joining or leaving moves only its own wing's stack, by half a
     // step, as an orbit's crew re-space for one arriving; the other wing holds
-    // still.
+    // still. A cluster keeps its wing while it has crew, on another page too,
+    // since a seat goes with its page and Next computers then Previous
+    // computers must bring every cluster back to its side; one whose crew all
+    // left gives its wing up, and its first crewmate seats it anew. A cluster
+    // that kept its seat on the ellipse while grouped by project keeps that
+    // seat's side.
+    for (const id of [...this.wings.keys()]) if (!crewed.get(id)) this.wings.delete(id);
     const sides = new Map<string, Side>();
     for (const peer of seated) {
-      const side = this.seats.get(peer.id)?.side;
+      const side = this.wings.get(peer.id) ?? this.seats.get(peer.id)?.side;
       if (side) sides.set(peer.id, side);
     }
     const count = (side: Side) => [...sides.values()].filter((each) => each === side).length;
     for (const peer of seated)
       if (!sides.has(peer.id)) sides.set(peer.id, count(1) <= count(-1) ? 1 : -1);
+    for (const [id, side] of sides) this.wings.set(id, side);
     const targets = new Map<string, Target>();
     const wing = (list: typeof seated, side: Side) => {
       if (list.length === 0) return;
