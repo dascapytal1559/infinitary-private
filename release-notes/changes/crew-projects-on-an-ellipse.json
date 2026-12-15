@@ -9,6 +9,11 @@
       "noDocsSite": "No docs site page describes where the project groups sit in the crew animation.",
       "provenance": {
         "origin": "change"
+      },
+      "picture": {
+        "dark": "crew-projects-on-an-ellipse-dark.webp",
+        "light": "crew-projects-on-an-ellipse-light.webp",
+        "alt": "The crew animation grouped by project: seven project icons sit on a faint dashed ellipse, wider than tall, around the first mate in the middle"
       }
     }
   ],
