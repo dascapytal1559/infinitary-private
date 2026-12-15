@@ -40,7 +40,8 @@ export const themeChoiceValue = (c: unknown) => {
   return {
     ...value,
     follow: true,
-    ...follow,
+    light: follow.light,
+    dark: follow.dark,
     ...(lightName ? { lightName } : {}),
     ...(darkName ? { darkName } : {}),
   };
