@@ -285,6 +285,17 @@ const actionLines = {
         .filter((project) => project.repo?.kind !== "personal")
         .map(({ id, key, name, icon }) => ({ id, key, name, hasIcon: icon !== undefined })),
     }),
+    // The handler's answer names the one project the act changed, which the
+    // list read back does not. A line is written only when what the value
+    // shows changed, whether the project has an icon, so neither a picture
+    // replaced nor a clear of none writes one.
+    trailOf: ([projectId], result, before) => {
+      const answer = result as { name: string; cleared: boolean };
+      const had = (before as ProjectView[]).some(
+        (project) => project.id === projectId && project.icon !== undefined,
+      );
+      return had === answer.cleared ? answer : null;
+    },
     // i18n-exempt: activity trail line matching sibling actions
     done: (v) => `${v.cleared ? "Cleared" : "Set"} the icon of ${v.name as string}`,
   },
