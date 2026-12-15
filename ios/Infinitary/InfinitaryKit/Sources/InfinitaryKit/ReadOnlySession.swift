@@ -187,7 +187,7 @@ import Observation
     public var canMessage: Bool { canChange || messagesWhileReading }
     /// INF-7418: the computer is in reach and what this phone shows of it is current: every first read, the board
     /// included, has answered and no catch-up is still being read, so Check what's waiting answers from it.
-    public var readsCurrent: Bool { contact == "in-reach" && caughtUp && catchingUp == nil && held == nil }
+    public var readsCurrent: Bool { contact == "in-reach" && caughtUp && catchingUp == nil && held == nil && keptBoard == nil }
     /// The line under the message box: that the first mate still hears this phone, or why changes are off.
     public var messageLine: String? {
         guard reach == "in-reach", messagesWhileReading else { return nil }
@@ -360,6 +360,11 @@ import Observation
     /// INF-2773, the captain's pick "keep what they showed, then change once when the catch-up is read": while a
     /// welcome's replay is read, its pushes update the synced copies and this record, and the screens change once.
     @ObservationIgnored private var held: HeldCatchUp?
+    /// The board as it stood before a replay, while a board read is out whose answer follows that replay: one a cut left
+    /// unanswered, or one a replayed delta that does not fit the board held asks for. The screens keep this board until
+    /// then, so a return changes theirs once (INF-2773). Cards and the rest show at the replay's last push, since a
+    /// large board's read can take long (INF-3750).
+    @ObservationIgnored private var keptBoard: PhoneBoard?
     private struct HeldCatchUp {
         /// The cards before the replay, so the cards that left while away are read into Past once.
         let cards: [PhoneCard]
@@ -639,7 +644,7 @@ import Observation
 
     private func clearContent() {
         computers = []
-        held = nil
+        held = nil; keptBoard = nil
         syncedCards = []; activity = []; syncedBoard = nil; syncedTurn = nil; notice = nil; firstmateBusy = false; firstmateObserved = false; firstmateFolding = false
         syncedThreads = [:]; pastCards = []; showCardID = nil; threadRevisions = [:]; seenCards = []
         stripPage = nil; stripReadAt = nil; stripFocus = nil; conversationReadable = true
@@ -892,7 +897,7 @@ import Observation
         switch snapshot {
         case .cards: cards = PhoneIntentFold.cards(syncedCards, ledger.intents)
         case .thread: threads = PhoneIntentFold.threads(syncedThreads, ledger.intents)
-        case .board: board = PhoneIntentFold.board(syncedBoard, ledger.intents)
+        case .board: if keptBoard == nil { board = PhoneIntentFold.board(syncedBoard, ledger.intents) }
         case .turn: lastTurn = PhoneIntentFold.lastTurn(syncedTurn, ledger.intents)
         case .task, .crew: break
         }
@@ -918,17 +923,19 @@ import Observation
             for id in departed { Task { try? await self.readPast(id) } }
             observeCards(syncedCards)
         }
-        refold(); readStrip()
+        refold(board: keptBoard == nil); readStrip()
         if fold.work { workRevision += 1 }
         if let busy = fold.busy { firstmateBusy = busy; firstmateObserved = true }
         if let computers = fold.computers { self.computers = computers }
         if !fold.panelPushes.isEmpty { onPanelPush?(fold.panelPushes) }
     }
 
-    private func refold() {
+    /// `board` false leaves the shown board alone, rather than assigning the kept one again. A change of the captain's
+    /// own still folds over the kept board, so it shows at the tap.
+    private func refold(board boardToo: Bool = true) {
         cards = PhoneIntentFold.cards(syncedCards, ledger.intents)
         threads = PhoneIntentFold.threads(syncedThreads, ledger.intents)
-        board = PhoneIntentFold.board(syncedBoard, ledger.intents)
+        if boardToo { board = PhoneIntentFold.board(keptBoard ?? syncedBoard, ledger.intents) }
         lastTurn = PhoneIntentFold.lastTurn(syncedTurn, ledger.intents)
     }
 
@@ -1122,8 +1129,18 @@ import Observation
         continuation?.resume()
     }
 
+    /// Shows the board read so far, once a live push replaced the kept one's read or the connection ended.
+    private func showKeptBoard() {
+        guard keptBoard != nil else { return }
+        keptBoard = nil
+        board = PhoneIntentFold.board(syncedBoard, ledger.intents)
+    }
+
     public func stop() {
-        showHeld()
+        showHeld(); showKeptBoard()
+        // Kept here, not by `serve`: a stop on a quiet connection cancels the waiting receive, which returns before
+        // `serve` keeps the reads still out, so the next replaying welcome would never send them again.
+        owed.formUnion(pending.values)
         generation += 1
         loop?.cancel(); loop = nil
         endPause()
@@ -1348,7 +1365,7 @@ import Observation
             }
         } catch {
             guard current == generation, !Task.isCancelled else {
-                if current == generation { showHeld() }
+                if current == generation { showHeld(); showKeptBoard() }
                 transport?.close(); return reached
             }
             lastCut = cutting ?? .failed; cutting = nil
@@ -1359,7 +1376,7 @@ import Observation
                 finishLeave(PhoneError.unavailable)
             }
         }
-        if current == generation { showHeld() }
+        if current == generation { showHeld(); showKeptBoard() }
         owed.formUnion(pending.values)
         failCalls(); firstmateBusy = false; firstmateObserved = false; firstmateFolding = false
         transport?.close()
@@ -1462,6 +1479,7 @@ import Observation
             if catchUp == "replay", caughtUp, !lost {
                 catchingUp = named && seq > sequence ? "replay" : nil
                 let again = owed.union(sceneObservations ? [PhoneRequest.conversationState.rawValue, PhoneRequest.computers.rawValue] : [])
+                if held != nil, again.contains(PhoneRequest.board.rawValue) { keptBoard = syncedBoard }
                 ready.formUnion(initialReads); markReady(PhoneContract.cards)
                 for channel in again.sorted() {
                     guard self.socket === socket, !Task.isCancelled else { return }
@@ -1523,8 +1541,13 @@ import Observation
                     // A change waiting on the computer sees every board, as it does one push at a time.
                     if !ledger.intents.isEmpty { foldHeldBoard() }
                 } else {
+                    if keptBoard == nil { keptBoard = syncedBoard }
                     foldHeldBoard()
-                    try await refresh(PhoneRequest.board.rawValue, on: socket)
+                    // One read covers the whole replay: the computer reads it only after writing every replayed push,
+                    // so asking again for a later one would only change the board a second time.
+                    if !pending.values.contains(PhoneRequest.board.rawValue) {
+                        try await refresh(PhoneRequest.board.rawValue, on: socket)
+                    }
                 }
             } else if frame["channel"] as? String == "inf:tasks:delta", frame["payload"] != nil {
                 let delta = try decoded.delta()
@@ -1619,7 +1642,7 @@ import Observation
             switch channel {
             case PhoneContract.cards: syncedCards = try decoded.cards(); observeCards(syncedCards); saw(.cards(syncedCards))
             case PhoneContract.feed: activity = try decoded.feed()
-            case PhoneRequest.board.rawValue: syncedBoard = try decoded.board(); saw(.board(syncedBoard!)); workRevision += 1
+            case PhoneRequest.board.rawValue: syncedBoard = try decoded.board(); keptBoard = nil; saw(.board(syncedBoard!)); workRevision += 1
             case PhoneRequest.conversationState.rawValue: firstmateBusy = try decoded.conversation().busy; firstmateObserved = true
             case PhoneRequest.computers.rawValue: computers = try decoded.computers()
             case PhoneRequest.lastTurn.rawValue: syncedTurn = try decoded.lastTurn(); saw(.turn(syncedTurn))
@@ -1664,6 +1687,7 @@ import Observation
         if let id = pending.first(where: { $0.value == channel })?.key {
             pending.removeValue(forKey: id); waitingSince.removeValue(forKey: id)
         }
+        if channel == PhoneRequest.board.rawValue { showKeptBoard() }
         markReady(channel)
     }
 
@@ -1685,7 +1709,7 @@ import Observation
 
     /// INF-4207 piece 2: the catch-up ends once every first read has answered and the replay's last push is shown.
     private func settleCatchUp() {
-        guard contact == "in-reach", caughtUp, sequence >= welcomeSeq, held == nil else { return }
+        guard contact == "in-reach", caughtUp, sequence >= welcomeSeq, held == nil, keptBoard == nil else { return }
         tellShown()
         catchingUp = nil
     }

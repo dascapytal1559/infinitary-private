@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-catch-up-cut-board-read",
+      "reason": "After a reconnect that cut a task board read, the phone redraws the board once instead of twice in quick succession; too brief for a person to notice."
+    }
+  ]
+}
