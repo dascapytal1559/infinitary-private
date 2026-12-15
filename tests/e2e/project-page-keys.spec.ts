@@ -7,8 +7,9 @@ import { focusOn, pressKey, pressWindowKey } from "./windowKeys";
 /**
  * The captain's ask: a project's settings open on a page of their own, not
  * inline in an open row, and every feature works from the keyboard. A person
- * opens a project of two repositories from its line, moves between the
- * repositories' tabs with the arrows, chooses one with Enter, and goes back
+ * opens a project of two repositories from its line, passes its icon's Change
+ * button on the way to the tags, moves between the repositories' tabs with
+ * the arrows, chooses one with Enter, and goes back
  * to the list and out of Settings with Escape. Its data is two disposable
  * repositories made in the launcher's private home; completion is focus and
  * which repository's settings the page shows.
@@ -41,9 +42,16 @@ test("a project's page opens, moves between its repositories and goes back by ke
     const name = page
       .locator("[data-project-box]")
       .getByLabel(m.settingsProjectsNameLabel(), { exact: true });
+    const changeIcon = page
+      .locator("[data-project-icon-row]")
+      .getByRole("button", { name: m.settingsProjectsIconChange(), exact: true });
     const suggestTags = page.getByRole("button", { name: m.settingsProjectsTagsSuggest() });
     const addTag = page.locator("[data-tag-add]");
+    // The fork's icon row sits between Name and Tags; Name's Save stays
+    // disabled until the name changes, so Tab reaches Change next.
     await pressKey(name, "Tab");
+    await expect(changeIcon).toBeFocused();
+    await pressKey(changeIcon, "Tab");
     await expect(suggestTags).toBeFocused();
     await pressKey(suggestTags, "Tab");
     await expect(addTag).toBeFocused();

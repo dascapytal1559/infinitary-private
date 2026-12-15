@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "project-page-keys-icon-row",
+      "reason": "The project page's keyboard journey now steps through the fork's project icon row, whose Change button sits between the Name field and the Tags box, so the journey passes again; no app behavior changes."
+    }
+  ]
+}
