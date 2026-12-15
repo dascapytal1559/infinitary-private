@@ -1,0 +1,160 @@
+{
+  "entries": [
+    {
+      "id": "cards-short-question-beside-you-asked",
+      "kind": "fix",
+      "area": "cards",
+      "title": "A short question stays beside You asked",
+      "body": "A short question now sits on the same line as You asked, and the space under that row is kept clear of the card's text.",
+      "noPicture": "Recorded after the change merged, without a picture; a release review takes one if this becomes a highlight.",
+      "provenance": {
+        "origin": "change",
+        "covers": ["8e8ecd148fd698724989712306f5f49c192bc070", "b29edd84fb1691a88f9949f1bffaf28b2e0e78aa"]
+      }
+    },
+    {
+      "id": "cards-text-fills-the-card",
+      "kind": "feature",
+      "area": "cards",
+      "title": "Card text fills the card, with lines up to 132 characters",
+      "body": "Text in a card now takes the card's full width, and a line runs up to 132 characters before it wraps.",
+      "noPicture": "Recorded after the change merged, without a picture; a release review takes one if this becomes a highlight.",
+      "provenance": {
+        "origin": "change",
+        "covers": ["eee1c4d2274bfa7ce61d9877df549fe95da728f9"]
+      }
+    },
+    {
+      "id": "settings-features-tab-name",
+      "kind": "fix",
+      "area": "settings",
+      "title": "The Features tab name no longer runs into its Fork mark",
+      "body": "The name of the Features tab in Settings is kept apart from the Fork mark beside it.",
+      "noPicture": "Recorded after the change merged, without a picture; a release review takes one if this becomes a highlight.",
+      "provenance": {
+        "origin": "change",
+        "covers": ["f1787ad34f749b48664e8fb7c95660c5a9451325"]
+      }
+    },
+    {
+      "id": "settings-theme-set-in-each-group",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Each theme group sets its own theme",
+      "body": "In Appearance, each group of themes sets its own theme, and the pick from each group is kept when you switch between them.",
+      "noPicture": "Recorded after the change merged, without a picture; a release review takes one if this becomes a highlight.",
+      "provenance": {
+        "origin": "change",
+        "covers": ["f98dadce949fdc62917d50ecfb5dedafff471f44"]
+      }
+    },
+    {
+      "id": "settings-system-light-dark-inside-theme",
+      "kind": "improvement",
+      "area": "settings",
+      "title": "System Light and System Dark sit inside the Theme section",
+      "body": "In Appearance, System Light and System Dark are part of the Theme section and are drawn without a box of their own.",
+      "noPicture": "Recorded after the change merged, without a picture; a release review takes one if this becomes a highlight.",
+      "provenance": {
+        "origin": "change",
+        "covers": ["eab495b4b5f4d1fce2a0acdc908d44ec54609ccf", "6f05d9bae04f9e593e926945904edf44dac87d10"]
+      }
+    },
+    {
+      "id": "side-panel-slim-scroll-line",
+      "kind": "feature",
+      "area": "other",
+      "title": "Side panels show a slim scroll line",
+      "body": "A side panel's scroll bar is a slim line you drag. Dragging it ends when the pointer leaves the line.",
+      "noPicture": "Recorded after the change merged, without a picture; a release review takes one if this becomes a highlight.",
+      "provenance": {
+        "origin": "change",
+        "covers": ["9ad79e70379fec08da1137b39a3e900c527e0915", "7bac2bed0ac46e2cba204b76345b6e13197793e6"]
+      }
+    },
+    {
+      "id": "updates-reopen-after-an-update",
+      "kind": "fix",
+      "area": "updates",
+      "title": "The app reopens within seconds after an update",
+      "body": "When an update restarts the app, it opens again within seconds.",
+      "noPicture": "Recorded after the change merged, without a picture; a release review takes one if this becomes a highlight.",
+      "provenance": {
+        "origin": "change",
+        "covers": ["a54e976e6056277df43bfb1a2e741bd36f676e15"]
+      }
+    }
+  ],
+  "exclusions": [
+    {
+      "id": "fork-cards-tests-exclusion",
+      "reason": "Test-only: draws the risk chart on the seeded drawing card and covers a preview card's maximized You asked line. Nothing in the shipped app changes.",
+      "covers": ["d568924e2dfae0dd73d39fce64e16839ad3d3e2b", "0f8811ea3f1ea6b7debe7cf724a0ef306709f504"]
+    },
+    {
+      "id": "fork-release-notes-pictures-exclusion",
+      "reason": "Release notes pictures only: retakes the Features section pictures, and shows a chosen theme in each group on the following-theme pictures. No app source changes.",
+      "covers": ["5fbd34ec2b0beb1c161146212e15faf01c84a8e9", "f9504b5c5ee7c14d5ea1ba865dc1d3506ea79904", "7810db4191093d284600f8b1cb356ea6eb47dc16"]
+    },
+    {
+      "id": "fork-settings-format-exclusion",
+      "reason": "Formatting and FORK.md wording: formats the Features section's code and marks FORK.md's own words. Nothing in the shipped app changes.",
+      "covers": ["e8bf3403005fcd744abae67e7c33c946ab473d9f", "e26198f2d54673b3b38ca8f0d68d8fefaf71ddcd"]
+    },
+    {
+      "id": "fork-quota-idle-read-refactor-exclusion",
+      "reason": "Refactor: takes the idle quota read's tick from the quota timer. What the quota shows is unchanged.",
+      "covers": ["c2ae166bac6f8d28cad1924fdf54b156c19b1e46"]
+    },
+    {
+      "id": "fork-design-settings-tabs-exclusion",
+      "reason": "Design skill only: removes a Settings tabs prompt line the fork had added, so the skill matches upstream. Nothing in the shipped app changes.",
+      "covers": ["693a534addc94a045ad01f56263a98c2c9c4a344"]
+    },
+    {
+      "id": "fork-tasks-compact-backlog-test-exclusion",
+      "reason": "Test-only: shows the compact backlog check against two-line queued rows. Nothing in the shipped app changes.",
+      "covers": ["38a1a049c26271f740965c877ed599643354a1dd"]
+    },
+    {
+      "id": "fork-settings-first-mate-action-test-exclusion",
+      "reason": "Test-only: turns crew work titles on and off through the first mate's action. Nothing in the shipped app changes.",
+      "covers": ["b46660009c814935fe266862097941cc10d25455"]
+    },
+    {
+      "id": "fork-install-patch-case-format-exclusion",
+      "reason": "Format and docs only: reflows the install check's patch test and its docs. Nothing in the shipped app changes.",
+      "covers": ["c0d8e4ed7191215aeeab6a7b78256da32e8d34c2", "35fae408230b0ce818e603a82e177c2de03e164f"]
+    },
+    {
+      "id": "fork-readme-departures-exclusion",
+      "reason": "Fork documentation only: FORK.md's list of departures from upstream and its deployment rules. Nothing in the shipped app changes.",
+      "covers": ["914c19b42fc2a616d9499b0ac8045dde8aa67046", "0b119c61800c15ad5d6a237d94f0c3f19229f675"]
+    },
+    {
+      "id": "fork-quota-carried-forward-comment-exclusion",
+      "reason": "Comment only: the bundled card and settings scripts gain a comment on a carried-forward quota row. The words a person reads do not change.",
+      "covers": ["97d738075c919fc6258587a06bf81819ae198577"]
+    },
+    {
+      "id": "fork-devlog-testflight-exclusion",
+      "reason": "Devlog only: a dated note in the fork's devlog about the phone app on TestFlight. Nothing in the shipped app changes.",
+      "covers": ["0df4568d6f65314afb6846728ed62ed71c532125"]
+    },
+    {
+      "id": "fork-testflight-release-script-exclusion",
+      "reason": "Release work only: the fork's script that sends the iPhone app to internal TestFlight, and its FORK.md notes. No app source changes.",
+      "covers": ["fbfcd51bcc876203622ff3170472a7da22eab913"]
+    },
+    {
+      "id": "fork-go-live-build-script-exclusion",
+      "reason": "Release work only: the fork's script that builds, signs and installs the fork with its updater off, and its FORK.md notes. No app source changes.",
+      "covers": ["b26d6116b6c68035efb846e1aa6d8492ea0c917c"]
+    },
+    {
+      "id": "crew-combined-label-switches-net-no-change-exclusion",
+      "reason": "Net no change: combines the crew label switches into one tick box row, then splits them back into two switch rows, so Settings shows what it showed before the pair.",
+      "covers": ["07dcd683495823c5d1c9ee81b63e0aca0593e0e8", "b787563b1cde8d8a4d2759cf0bcbcb78c45c5259"]
+    }
+  ]
+}
