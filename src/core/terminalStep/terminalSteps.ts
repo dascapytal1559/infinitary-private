@@ -1,7 +1,14 @@
 import { randomUUID } from "node:crypto";
+import type { DeviceSystem } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
 import type { CaptainAction } from "@shared/requiredActions";
 import {
+  type AdministratorStepResult,
+  administratorCommand,
+  type PasswordStepAnswer,
+  type PasswordStepInput,
+  type PasswordStepPress,
+  type RequiredActionTerminal,
   type TerminalStepPress,
   type TerminalStepResult,
   type TerminalStepRun,
@@ -16,8 +23,13 @@ export type TerminalStepRefusal = { refused: "changed" } | { refused: "words"; w
 export type TerminalStepComputer = {
   id: string;
   name: string;
+  system?: DeviceSystem | undefined;
   /** False for a computer that runs work on an Infinitary from before terminal steps. */
   opens: boolean;
+  /** False for one that cannot run a step with a typed password: older, or Windows. */
+  administers: boolean;
+  /** A Windows PC's commands carry their own elevation, so sudo never goes in front there. */
+  windows: boolean;
 };
 
 export type TerminalStepsHost = {
@@ -26,7 +38,21 @@ export type TerminalStepsHost = {
     id: string,
   ) => { key: string; status: string; action: CaptainAction | undefined } | undefined;
   ready: (id: string) => boolean;
-  complete: (id: string, generation: number, ran: { runId: string; computer: string }) => boolean;
+  complete: (
+    id: string,
+    generation: number,
+    ran: { runId: string; computer: string; password?: true },
+  ) => boolean;
+  /** Run with password's press as the step's shown card offers it, or none. */
+  passwordPress: (cardId: string) => PasswordStepPress | undefined;
+  /** Takes the step's card down while its command runs, as the click on Run in Terminal does. */
+  takeDown: (id: string) => void;
+  /** Runs the step under sudo on the home, or sends its secret order to a computer that runs work. */
+  administer: (
+    computerId: string,
+    run: TerminalStepRun,
+    password: string,
+  ) => Promise<AdministratorStepResult>;
   /** Keeps the run still out on the step, or drops it once heard (`CaptainAction.opened`). */
   opened: (id: string, run: { runId: string; computer: string } | undefined) => void;
   /** Offers the step's card again, as It failed does. */
@@ -119,6 +145,77 @@ export class TerminalSteps {
     return undefined;
   }
 
+  /**
+   * Run with password on a step's card (docs/required-actions.md, "Run with
+   * password"): from any window that draws the field, with the shown card's
+   * one-time pass. It answers once the run is under way; the card comes down
+   * with it, which spends the pass, and comes back with the outcome.
+   */
+  runWithPassword(input: PasswordStepInput): PasswordStepAnswer {
+    const task = this.host.task(input.task);
+    const action = task?.action;
+    const terminal = action?.requirements.find((entry) => entry.action.terminal)?.action.terminal;
+    const press = action ? this.host.passwordPress(action.cardId) : undefined;
+    const gone = { started: false, words: m.cardRequiredActionPasswordChanged() };
+    if (
+      !task ||
+      !action ||
+      !terminal?.administrator ||
+      !press ||
+      press.task !== input.task ||
+      press.pass !== input.pass ||
+      action.generation !== input.generation ||
+      action.presentedGeneration !== input.generation ||
+      !this.host.ready(input.task) ||
+      !terminal.on.includes(input.computer)
+    )
+      return gone;
+    const open = this.running.get(input.task);
+    if (open)
+      return {
+        started: false,
+        words: m.cardRequiredActionPasswordRunning({ computer: this.name(open) }),
+      };
+    const computer = this.host.computers().find((entry) => entry.id === input.computer);
+    if (!computer) return gone;
+    if (!computer.administers)
+      return {
+        started: false,
+        words: m.cardRequiredActionPasswordOlder({ computer: computer.name }),
+      };
+    const run = this.runOf(input.task, task.key, action, input.generation, terminal);
+    this.running.set(input.task, computer.id);
+    this.host.takeDown(input.task);
+    this.host.opened(input.task, { runId: run.runId, computer: computer.id });
+    this.host.say(action.cardId, m.cardRequiredActionPasswordStarted({ computer: computer.name }));
+    void this.host
+      .administer(computer.id, run, input.password)
+      .catch((): AdministratorStepResult => ({ status: "unknown" }))
+      .then((result) => {
+        this.running.delete(input.task);
+        this.heard(input.task, action, run, computer.id, result, true);
+      });
+    return { started: true };
+  }
+
+  private runOf(
+    taskId: string,
+    key: string,
+    action: CaptainAction,
+    generation: number,
+    terminal: RequiredActionTerminal,
+  ): TerminalStepRun {
+    return {
+      runId: randomUUID(),
+      task: taskId,
+      generation,
+      title: action.requirements[0]?.action.title ?? key,
+      command: terminal.command,
+      ...(terminal.folder ? { folder: terminal.folder } : {}),
+      ...(terminal.version ? { version: terminal.version } : {}),
+    };
+  }
+
   /** Opens the checked press and hears how it ended. */
   async start(arg: string | undefined): Promise<void> {
     const press = this.press(arg);
@@ -130,15 +227,14 @@ export class TerminalSteps {
     const terminal = action?.requirements.find((entry) => entry.action.terminal)?.action.terminal;
     if (!computerId || !task || !action || !terminal || action.generation !== press.generation)
       return;
-    const run: TerminalStepRun = {
-      runId: randomUUID(),
-      task: press.task,
-      generation: press.generation,
-      title: action.requirements[0]?.action.title ?? task.key,
-      command: terminal.command,
-      ...(terminal.folder ? { folder: terminal.folder } : {}),
-      ...(terminal.version ? { version: terminal.version } : {}),
-    };
+    const declared = this.runOf(press.task, task.key, action, press.generation, terminal);
+    // A terminal asks for the password itself, from a command with sudo in front, so a
+    // computer on an Infinitary from before this takes it as any other command.
+    const windows = this.host.computers().find((entry) => entry.id === computerId)?.windows;
+    const run =
+      terminal.administrator && !windows
+        ? { ...declared, command: administratorCommand(declared.command) }
+        : declared;
     const computer = this.name(computerId);
     this.running.set(press.task, computerId);
     this.host.opened(press.task, { runId: run.runId, computer: computerId });
@@ -172,7 +268,8 @@ export class TerminalSteps {
     action: CaptainAction,
     run: Pick<TerminalStepRun, "runId" | "generation">,
     computerId: string,
-    result: TerminalStepResult,
+    result: TerminalStepResult | AdministratorStepResult,
+    password = false,
   ): void {
     this.host.opened(taskId, undefined);
     const computer = this.name(computerId);
@@ -181,12 +278,17 @@ export class TerminalSteps {
       (entry) => entry.action.completion.kind === "terminal",
     );
     if (result.status === "ran") {
-      const line = m.cardRequiredActionTerminalRan({ computer, exit: String(result.exit) });
+      const words = password ? m.cardRequiredActionPasswordRan : m.cardRequiredActionTerminalRan;
+      const line = words({ computer, exit: String(result.exit) });
       say(result.output ? `${line}\n\n${result.output}` : line);
       if (
         result.exit === 0 &&
         completes &&
-        this.host.complete(taskId, run.generation, { runId: run.runId, computer: computerId })
+        this.host.complete(taskId, run.generation, {
+          runId: run.runId,
+          computer: computerId,
+          ...(password ? { password: true as const } : {}),
+        })
       )
         return;
       this.host.offerAgain(taskId);
@@ -195,6 +297,27 @@ export class TerminalSteps {
       return;
     }
     if (result.status === "not-run") {
+      if (result.reason === "local-yes") {
+        say(result.said ?? m.cardRequiredActionPasswordSudoFailed({ computer }));
+        this.host.offerAgain(taskId);
+        return;
+      }
+      // sudo's own answer is the person's to read on the card: a typo wakes no one.
+      if (
+        result.reason === "wrong-password" ||
+        result.reason === "not-admin" ||
+        result.reason === "sudo-failed"
+      ) {
+        say(
+          result.reason === "wrong-password"
+            ? m.cardRequiredActionPasswordWrong({ computer })
+            : result.reason === "not-admin"
+              ? m.cardRequiredActionPasswordNotAdmin({ computer })
+              : `${m.cardRequiredActionPasswordSudoFailed({ computer })}${result.said ? `\n\n${result.said}` : ""}`,
+        );
+        this.host.offerAgain(taskId);
+        return;
+      }
       const words = {
         closed: m.cardRequiredActionTerminalClosed(),
         declined: m.cardRequiredActionTerminalDeclined(),

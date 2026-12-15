@@ -38,6 +38,7 @@ import {
 import { HOME } from "@shared/deviceNames";
 import {
   type DeviceRole,
+  type DeviceSystem,
   deviceMayBe,
   deviceNameSchema,
   isPhone,
@@ -72,6 +73,7 @@ import type { BrowserViewer } from "../browser/browserViews";
 import { createKeyIdentity } from "../devices/identity";
 import type { CoreActor } from "../dispatcher";
 import type { LoopbackEnds } from "../placed/loopbackCaller";
+import { hostPlatform } from "../platform";
 import { LocalYesRefusal } from "../policy/localYes";
 import { isLoopback, listenAddresses, listenOn } from "./addresses";
 import { automationFor } from "./automationCompatibility";
@@ -134,6 +136,7 @@ import { socketRoute } from "./remoteRoute";
 import { readBody } from "./requestBody";
 import { secretConsumersFor } from "./secretConsumersCompatibility";
 import {
+  ADMINISTRATOR_STEP,
   carriesTerminalStep,
   TERMINAL_STEP,
   type TerminalStepReads,
@@ -221,6 +224,7 @@ function terminalReadsOf(client: {
   device: PairedDevice;
   changes: readonly string[] | undefined;
   phone?: boolean;
+  helloSystem?: DeviceSystem | undefined;
 }): TerminalStepReads {
   const local = client.device === LOCAL_DEVICE;
   const here = client.phone
@@ -228,7 +232,15 @@ function terminalReadsOf(client: {
     : local || client.device.onThisMac
       ? [TERMINAL_HOME_ID, ...(local ? [] : [client.device.id])]
       : [client.device.id];
-  return { reads: local || listsChange(client.changes, TERMINAL_STEP), here };
+  const administrator = local || listsChange(client.changes, ADMINISTRATOR_STEP);
+  // Only a Mac window draws the password field: this home's own on a Mac, or a view's on one.
+  const mac = local ? hostPlatform() === "darwin" : client.helloSystem === "macos";
+  return {
+    reads: local || listsChange(client.changes, TERMINAL_STEP),
+    here,
+    administrator,
+    password: administrator && mac && !client.phone,
+  };
 }
 
 /** A pushed frame with its terminal steps as this window reads them. */

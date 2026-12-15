@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { DeviceSystem } from "./devices.ts";
 
 /**
  * A step only the captain can do that runs in their own terminal
@@ -88,7 +89,17 @@ export type RequiredActionTerminal = {
   on: string[];
   folder?: string;
   version?: string;
+  /**
+   * The whole command runs as root, and is written without `sudo`: on a Mac
+   * or Linux computer the captain may type their password on the step's card,
+   * and everywhere else the command reads with sudo in front
+   * (`administratorCommand`).
+   */
+  administrator?: true;
 };
+
+/** The longest administrator command: it rides the password's own order, which is bounded. */
+export const ADMINISTRATOR_COMMAND_MAX = 8_000;
 
 export const requiredActionTerminalSchema: z.ZodType<RequiredActionTerminal> = z
   .object({
@@ -96,6 +107,7 @@ export const requiredActionTerminalSchema: z.ZodType<RequiredActionTerminal> = z
     on: z.array(computerId).min(1),
     folder: z.string().min(1).max(1024).optional(),
     version: z.string().optional(),
+    administrator: z.literal(true).optional(),
   })
   .strict()
   .superRefine((terminal, ctx) => {
@@ -126,6 +138,12 @@ export const requiredActionTerminalSchema: z.ZodType<RequiredActionTerminal> = z
           message: "the version is a full 40-character commit id from git rev-parse",
         });
     }
+    if (terminal.administrator && terminal.command.length > ADMINISTRATOR_COMMAND_MAX)
+      ctx.addIssue({
+        code: "custom",
+        path: ["command"],
+        message: `an administrator command is at most ${ADMINISTRATOR_COMMAND_MAX} characters; put longer work in a script the folder's version pins`, // i18n-exempt: a refusal served to the model stays English
+      });
     if (new Set(terminal.on).size !== terminal.on.length)
       ctx.addIssue({ code: "custom", path: ["on"], message: "a computer is named twice" }); // i18n-exempt: a refusal served to the model stays English
   });
@@ -135,8 +153,22 @@ export function isAbsoluteFolder(folder: string): boolean {
   return /^\//.test(folder) || /^[A-Za-z]:[\\/]/.test(folder) || /^\\\\[^\\]/.test(folder);
 }
 
+/** A POSIX shell word holding exactly `text`. */
+export function shellQuote(text: string): string {
+  return `'${text.replaceAll("'", `'\\''`)}'`;
+}
+
+/**
+ * An administrator command as a terminal, an older window and an older
+ * computer read it: sudo in front of the whole of it, so no `&&` or pipe
+ * leaves part of it outside root.
+ */
+export function administratorCommand(command: string): string {
+  return `sudo /bin/sh -c ${shellQuote(command)}`; // i18n-exempt: shell code
+}
+
 /** A computer a step may name, as the home knows it now. */
-export type TerminalComputer = { id: string; name: string };
+export type TerminalComputer = { id: string; name: string; system?: DeviceSystem };
 
 /**
  * The refusal for a step's computers the home does not know, naming every
@@ -210,4 +242,106 @@ export function outputTail(output: string): string {
   const lines = output.replace(/\r\n/g, "\n").replace(/\n$/, "").split("\n");
   const tail = lines.slice(-TERMINAL_OUTPUT_LINES).join("\n");
   return tail.length > TERMINAL_OUTPUT_CHARS ? tail.slice(-TERMINAL_OUTPUT_CHARS) : tail;
+}
+
+/** The host op the step's Run with password button carries (`PasswordStepPress` as JSON). */
+export const PASSWORD_STEP_OP = "run-step-password" as const;
+export const passwordStepPressSchema = z.object({
+  task: z.string().min(1),
+  generation: z.number().int().positive(),
+  /** A one-time pass for this generation, spent by the run it starts. */
+  pass: z.string().min(1).max(64),
+  /** The Mac and Linux computers the step names that can take the password, by name. */
+  computers: z.array(z.object({ id: computerId, name: z.string() })).min(1),
+});
+export type PasswordStepPress = z.infer<typeof passwordStepPressSchema>;
+
+/** The longest account password a step's run carries, in characters. */
+export const STEP_PASSWORD_MAX = 1_024;
+
+/**
+ * Run with password (`inf:terminal-step:password`): the card's pass and the
+ * password, in their own request, never a card choice.
+ */
+export const passwordStepInputSchema = z.strictObject({
+  task: z.string().min(1).max(128),
+  generation: z.number().int().positive(),
+  pass: z.string().min(1).max(64),
+  computer: computerId,
+  password: z.string().min(1).max(STEP_PASSWORD_MAX),
+});
+export type PasswordStepInput = z.infer<typeof passwordStepInputSchema>;
+/** Whether the run started, and the host's words for the card when it did not. */
+export const passwordStepAnswerSchema = z.strictObject({
+  started: z.boolean(),
+  words: z.string().optional(),
+});
+export type PasswordStepAnswer = z.infer<typeof passwordStepAnswerSchema>;
+
+/**
+ * The secret order the home sends a Mac or Linux computer that runs work to
+ * run an administrator step there under sudo (`administrator-step.md`).
+ */
+export const ADMINISTRATOR_STEP_ORDER = "inf:computer:administrator-step";
+export const administratorStepRunSchema = terminalStepRunSchema.extend({
+  password: z.string().min(1).max(STEP_PASSWORD_MAX),
+});
+export type AdministratorStepRun = z.infer<typeof administratorStepRunSchema>;
+
+/**
+ * How an administrator run ended. Nothing ran for `not-run`: sudo refused the
+ * password (`wrong-password`) or the account (`not-admin`), sudo itself
+ * failed, or the folder was not ready.
+ */
+export const administratorStepResultSchema = z.discriminatedUnion("status", [
+  z.object({
+    status: z.literal("ran"),
+    exit: z.number().int(),
+    output: z.string().max(TERMINAL_OUTPUT_CHARS),
+  }),
+  z.object({
+    status: z.literal("not-run"),
+    reason: z.enum([
+      "wrong-password",
+      "not-admin",
+      "sudo-failed",
+      "local-yes",
+      "folder-missing",
+      "folder-version",
+      "folder-edits",
+    ]),
+    /** What the folder was at, for a folder off its version; sudo's last words for its failure. */
+    head: z.string().max(64).optional(),
+    said: z.string().max(400).optional(),
+  }),
+  z.object({ status: z.literal("unknown") }),
+]);
+export type AdministratorStepResult = z.infer<typeof administratorStepResultSchema>;
+
+export const administratorStepOrders = {
+  [ADMINISTRATOR_STEP_ORDER]: {
+    effect: "change",
+    request: z.tuple([administratorStepRunSchema]),
+    response: administratorStepResultSchema,
+  },
+} as const;
+
+/** An administrator step card's password press: the button that runs it and what it names. */
+export function stepPasswordPress(card: {
+  author: string;
+  actions: readonly { id: string; effect?: unknown }[];
+}): (PasswordStepPress & { actionId: string }) | undefined {
+  if (card.author !== "firstmate") return undefined;
+  for (const action of card.actions) {
+    const effect = action.effect as { kind?: unknown; op?: unknown; arg?: unknown } | undefined;
+    if (effect?.kind !== "host" || effect.op !== PASSWORD_STEP_OP || typeof effect.arg !== "string")
+      continue;
+    try {
+      const press = passwordStepPressSchema.safeParse(JSON.parse(effect.arg));
+      if (press.success) return { ...press.data, actionId: action.id };
+    } catch {
+      return undefined;
+    }
+  }
+  return undefined;
 }

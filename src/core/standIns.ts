@@ -114,6 +114,8 @@ export type StandIns = {
    * called with the wrapper's path (docs/required-actions.md, "A step that runs in your terminal").
    */
   terminalOpener?: string;
+  /** The program that stands in for `sudo` in an administrator step run with a typed password. */
+  sudo?: string;
 };
 
 const PACKAGED: StandIns = { joinsFromAnotherMac: false };
@@ -180,6 +182,7 @@ export function readStandIns(
     ...(ownSshPort > 0 && ownSshPort < 65_536 ? { ownSshPort } : {}),
     publishedTap: text(env, "PUBLISHED_TAP"),
     terminalOpener: text(env, "TERMINAL_OPENER"),
+    sudo: text(env, "STEP_SUDO"),
     ssh: text(env, "SSH"),
     dnsSd: text(env, "DNS_SD"),
     privacyLog: text(env, "PRIVACY_LOG"),

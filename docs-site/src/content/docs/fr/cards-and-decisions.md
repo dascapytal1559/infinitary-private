@@ -37,7 +37,7 @@ source:
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
-    "c5bd2015e84244b6"
+    "fec07919567b1a5e"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Cartes et décisions
@@ -328,6 +328,8 @@ Dans la fenêtre d’Infinitary sur un ordinateur que l’étape nomme, **Exécu
 Votre terminal affiche à nouveau la commande et ne l’exécute que lorsque vous appuyez sur Retour ; fermer la fenêtre n’exécute rien.
 Son issue revient dans le fil de la carte avec la fin de sa sortie, et une étape terminée par la réussite de sa commande se termine d’elle-même.
 Dans une fenêtre sur un autre ordinateur, ou sur votre téléphone, la carte indique où appuyer sur **Exécuter dans Terminal**.
+Quand une commande entière nécessite un administrateur sur un Mac ou un ordinateur Linux, la carte dans une fenêtre Mac a aussi un champ de mot de passe : saisissez le mot de passe de cet ordinateur et appuyez sur **Exécuter avec le mot de passe**, ou sur Return.
+Seul sudo sur cet ordinateur lit le mot de passe, et rien ne le conserve.
 Quand un équipier a besoin d’une telle étape avant toute approbation, comme un rapport du disque que seul un administrateur peut lancer, la carte propre à l’étape s’affiche aussitôt, et la carte de l’équipier indique qu’elle est affichée.
 
 ## Cartes passées {#past-cards}

@@ -1004,8 +1004,22 @@ public enum PhoneMessages {
     public static func `cardRecordWhy`() -> String { PhoneWords.format("cardRecordWhy", []) }
     public static func `cardRecordYouSaid`() -> String { PhoneWords.format("cardRecordYouSaid", []) }
     public static func `cardReplyHint`() -> String { PhoneWords.format("cardReplyHint", []) }
+    public static func `cardRequiredActionAdministrator`(`computers`: String) -> String { PhoneWords.format("cardRequiredActionAdministrator", [`computers`]) }
     public static func `cardRequiredActionCrewBrowser`() -> String { PhoneWords.format("cardRequiredActionCrewBrowser", []) }
     public static func `cardRequiredActionNothingMerged`(`task`: String) -> String { PhoneWords.format("cardRequiredActionNothingMerged", [`task`]) }
+    public static func `cardRequiredActionPasswordChanged`() -> String { PhoneWords.format("cardRequiredActionPasswordChanged", []) }
+    public static func `cardRequiredActionPasswordComputer`() -> String { PhoneWords.format("cardRequiredActionPasswordComputer", []) }
+    public static func `cardRequiredActionPasswordElsewhere`() -> String { PhoneWords.format("cardRequiredActionPasswordElsewhere", []) }
+    public static func `cardRequiredActionPasswordField`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionPasswordField", [`computer`]) }
+    public static func `cardRequiredActionPasswordNotAdmin`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionPasswordNotAdmin", [`computer`]) }
+    public static func `cardRequiredActionPasswordNote`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionPasswordNote", [`computer`]) }
+    public static func `cardRequiredActionPasswordOlder`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionPasswordOlder", [`computer`]) }
+    public static func `cardRequiredActionPasswordRan`(`computer`: String, `exit`: String) -> String { PhoneWords.format("cardRequiredActionPasswordRan", [`computer`, `exit`]) }
+    public static func `cardRequiredActionPasswordRun`() -> String { PhoneWords.format("cardRequiredActionPasswordRun", []) }
+    public static func `cardRequiredActionPasswordRunning`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionPasswordRunning", [`computer`]) }
+    public static func `cardRequiredActionPasswordStarted`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionPasswordStarted", [`computer`]) }
+    public static func `cardRequiredActionPasswordSudoFailed`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionPasswordSudoFailed", [`computer`]) }
+    public static func `cardRequiredActionPasswordWrong`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionPasswordWrong", [`computer`]) }
     public static func `cardRequiredActionTagFound`(`tag`: String) -> String { PhoneWords.format("cardRequiredActionTagFound", [`tag`]) }
     public static func `cardRequiredActionTerminalClosed`() -> String { PhoneWords.format("cardRequiredActionTerminalClosed", []) }
     public static func `cardRequiredActionTerminalCompletes`() -> String { PhoneWords.format("cardRequiredActionTerminalCompletes", []) }
@@ -8724,8 +8738,22 @@ extension PhoneWords {
         "cardRecordWhy": [],
         "cardRecordYouSaid": [],
         "cardReplyHint": [],
+        "cardRequiredActionAdministrator": ["computers"],
         "cardRequiredActionCrewBrowser": [],
         "cardRequiredActionNothingMerged": ["task"],
+        "cardRequiredActionPasswordChanged": [],
+        "cardRequiredActionPasswordComputer": [],
+        "cardRequiredActionPasswordElsewhere": [],
+        "cardRequiredActionPasswordField": ["computer"],
+        "cardRequiredActionPasswordNotAdmin": ["computer"],
+        "cardRequiredActionPasswordNote": ["computer"],
+        "cardRequiredActionPasswordOlder": ["computer"],
+        "cardRequiredActionPasswordRan": ["computer", "exit"],
+        "cardRequiredActionPasswordRun": [],
+        "cardRequiredActionPasswordRunning": ["computer"],
+        "cardRequiredActionPasswordStarted": ["computer"],
+        "cardRequiredActionPasswordSudoFailed": ["computer"],
+        "cardRequiredActionPasswordWrong": ["computer"],
         "cardRequiredActionTagFound": ["tag"],
         "cardRequiredActionTerminalClosed": [],
         "cardRequiredActionTerminalCompletes": [],

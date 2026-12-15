@@ -63,6 +63,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "credential",
     "The enrolled Mac requests and signs one exact clipboard copy after its own Touch ID; no agent or renderer receives the value",
   ],
+  "inf:cards:step-password": [
+    "credential",
+    "The captain's computer password typed on a step's card, sent with its one-time pass to sudo alone; never a first mate operation",
+  ],
   "inf:secrets:keep": [
     "credential",
     "The captain's typed values on an ask card the app drew, sent with its one-time pass; never a first mate operation or an agent-authored form",

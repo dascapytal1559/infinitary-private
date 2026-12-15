@@ -1,5 +1,6 @@
 import { FILE_ORDER_CHANNELS } from "@shared/files";
 import type { LocalYesKind, LocalYesVersions } from "@shared/localYes";
+import { ADMINISTRATOR_STEP_ORDER } from "@shared/terminalStep";
 import {
   WORK_DOWNLOAD_ORDER,
   WORK_PACKAGE_ORDER,
@@ -19,6 +20,8 @@ export const LOCAL_YES_ORDERS: Readonly<Record<string, LocalYesKind>> = {
   "inf:session:open": "session",
   "inf:session:prompt": "session",
   "inf:session:steer": "session",
+  // A command run as administrator here, with no one at this computer to press Return.
+  [ADMINISTRATOR_STEP_ORDER]: "session",
   ...Object.fromEntries(
     FILE_ORDER_CHANNELS.filter((channel) => channel !== "inf:files:release").map((channel) => [
       channel,

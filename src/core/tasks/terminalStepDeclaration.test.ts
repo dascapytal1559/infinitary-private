@@ -30,6 +30,7 @@ function setup() {
   tasks.delivery.terminalComputers.set(() => [
     { id: "this-mac", name: "Studio" },
     { id: "dev-1", name: "Build box" },
+    { id: "pc-1", name: "Office PC", system: "windows" as const },
   ]);
   const file = (source: string, actions: RequiredAction[]) => {
     seedTask(tasks, { id: source, title: `Source ${source}`, status: "completed" });
@@ -53,7 +54,15 @@ describe("a terminal step's declaration and completion", () => {
     expect(() =>
       f.file("nix1", [rebuild({ terminal: { command: REBUILD, on: ["old-mini"] } })]),
     ).toThrow(
-      'Required action rebuild: terminal.on names "old-mini", which is no computer of this first mate\'s. Name one or more of: this-mac (Studio), dev-1 (Build box).',
+      'Required action rebuild: terminal.on names "old-mini", which is no computer of this first mate\'s. Name one or more of: this-mac (Studio), dev-1 (Build box), pc-1 (Office PC).',
+    );
+  });
+
+  // INF-197's approved plan: a typed password runs a step on Mac and Linux computers only.
+  it("refuses an administrator command on a Windows PC, naming it", () => {
+    const terminal = { command: "shutdown /r", on: ["pc-1"], administrator: true as const };
+    expect(() => setup().file("nix1", [rebuild({ terminal })])).toThrow(
+      /administrator is for Mac and Linux computers, and Office PC is a Windows PC/,
     );
   });
 

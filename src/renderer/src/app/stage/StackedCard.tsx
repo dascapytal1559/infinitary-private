@@ -23,6 +23,7 @@ import type { FrameAnswers } from "@shared/plugins/bridge";
 import type { Theme } from "@shared/preferences";
 import { secretBringRows } from "@shared/secretBring";
 import { secretKeepFields } from "@shared/secrets";
+import { stepPasswordPress } from "@shared/terminalStep";
 import { isWelcomeFirstmateStarter, isWelcomeFolderStarter, wordedTitle } from "@shared/welcome";
 import {
   type CSSProperties,
@@ -62,6 +63,7 @@ import { noteAsking, sendFromQuestion } from "../../cards/questionSend";
 import { revisedLine } from "../../cards/revisedLine";
 import { SecretAskFields } from "../../cards/SecretAskFields";
 import { SecretBringPicks } from "../../cards/SecretBringPicks";
+import { StepPasswordField } from "../../cards/StepPasswordField";
 import { useBodyEntrance } from "../../cards/SurfaceReveal";
 import { CardProjectParts, CardTaskKey, KeyedText } from "../../cards/TaskKey";
 import { useChoiceAttachmentsHome } from "../../cards/useAnnotationHome";
@@ -213,6 +215,7 @@ export function StackedCard({
   const clearRefusedLink = () => setRefusedState(null);
   // Infinitary's own ask to keep a secret draws its masked fields here (docs/secrets.md).
   const secretAsk = useMemo(() => secretKeepFields(card), [card]);
+  const stepPassword = useMemo(() => stepPasswordPress(card), [card]);
   // Its bring card draws one tick box per secret the source named (docs/secrets.md).
   const secretBring = useMemo(() => secretBringRows(card), [card]);
   const error = useShellStore((s) => s.cardActionErrors[card.id]);
@@ -777,7 +780,8 @@ export function StackedCard({
             card.files?.length ||
             sound ||
             secretAsk ||
-            secretBring) ? (
+            secretBring ||
+            stepPassword) ? (
             <>
               {error && <ActionError text={error} />}
               {refusedLink !== null && (
@@ -791,6 +795,18 @@ export function StackedCard({
                   fields={secretAsk.fields}
                   disabled={Boolean(pending) || offWords !== null}
                   onKeep={() => void onAction(secretAsk.pass, "chrome", undefined, undefined, card)}
+                />
+              )}
+              {stepPassword && (
+                <StepPasswordField
+                  // A step offered again starts with an empty field.
+                  key={stepPassword.pass}
+                  cardId={card.id}
+                  computers={stepPassword.computers}
+                  disabled={Boolean(pending) || offWords !== null}
+                  onRun={() =>
+                    void onAction(stepPassword.actionId, "chrome", undefined, undefined, card)
+                  }
                 />
               )}
               {secretBring && (

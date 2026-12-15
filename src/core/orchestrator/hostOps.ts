@@ -36,7 +36,12 @@ import {
   queueStartedRefusal,
 } from "@shared/taskQueue";
 import { type CrewStop, isUnstartedWork } from "@shared/tasks";
-import { TERMINAL_STEP_OP } from "@shared/terminalStep";
+import {
+  PASSWORD_STEP_OP,
+  type PasswordStepAnswer,
+  type PasswordStepInput,
+  TERMINAL_STEP_OP,
+} from "@shared/terminalStep";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
@@ -215,11 +220,21 @@ export class HostOps {
     this.fseventsdOff.check(id);
   }
 
-  private terminalSteps: Pick<TerminalSteps, "check" | "start"> | undefined;
+  private terminalSteps: Pick<TerminalSteps, "check" | "start" | "runWithPassword"> | undefined;
 
   /** Run in Terminal on a step's card (docs/required-actions.md, "A step that runs in your terminal"). */
-  setTerminalSteps(handler: Pick<TerminalSteps, "check" | "start">): void {
+  setTerminalSteps(handler: Pick<TerminalSteps, "check" | "start" | "runWithPassword">): void {
     this.terminalSteps = handler;
+  }
+
+  /** Run with password on a step's card, from its own request (`inf:cards:step-password`). */
+  runStepPassword(input: PasswordStepInput): PasswordStepAnswer {
+    return (
+      this.terminalSteps?.runWithPassword(input) ?? {
+        started: false,
+        words: m.cardRequiredActionPasswordChanged(),
+      }
+    );
   }
 
   /**
@@ -233,6 +248,10 @@ export class HostOps {
     source: "chrome" | "frame",
     cardTaskId: string | undefined,
   ): void {
+    // The password goes with its pass on `inf:cards:step-password`, never as a choice: a
+    // window or phone that draws no field leaves the card up, and Run in Terminal stays.
+    if (chosen.effect?.kind === "host" && chosen.effect.op === PASSWORD_STEP_OP)
+      throw new Error(m.cardRequiredActionPasswordElsewhere());
     if (chosen.effect?.kind !== "host" || chosen.effect.op !== TERMINAL_STEP_OP) return;
     if (source !== "chrome" || chosen.id !== REQUIRED_ACTION_TERMINAL)
       throw new CardChoiceUnavailableError("undeclared");
@@ -299,6 +318,9 @@ export class HostOps {
       }
       case "defer-required-action":
         if (effect.arg) this.core.options.tasks.delivery.deferCaptainAction(effect.arg);
+        return {};
+      case PASSWORD_STEP_OP:
+        // Its password rides its own request (`inf:cards:step-password`), never a card choice.
         return {};
       case TERMINAL_STEP_OP:
         void this.terminalSteps?.start(effect.arg);

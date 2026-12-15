@@ -43,7 +43,12 @@ import {
   tailscaleOrders,
   tailscaleTargetsOf,
 } from "@shared/tailscale";
-import { TERMINAL_STEP_ORDER, terminalStepOrders } from "@shared/terminalStep";
+import {
+  ADMINISTRATOR_STEP_ORDER,
+  administratorStepOrders,
+  TERMINAL_STEP_ORDER,
+  terminalStepOrders,
+} from "@shared/terminalStep";
 import { worktreesDirOf } from "@shared/work";
 import { browserOrders, isBrowserOrderChannel } from "@shared/workBrowsers";
 import {
@@ -112,6 +117,7 @@ import {
 import { runKeptJobHere } from "../tasks/keptRunning";
 import { leftBehindHere } from "../tasks/leftoverPrograms";
 import { keptRoot } from "../tasks/taskStops";
+import { runAsAdministrator } from "../terminalStep/administratorRun";
 import { runInTerminal } from "../terminalStep/opener";
 import { readAutomaticStartup, retireStrays, separateMac } from "./background";
 import { type CleanUpResult, LEFT_CLAUDE_ACCOUNTS, signOutLeftClaude } from "./cleanUp";
@@ -257,6 +263,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     comingSoonRuns,
     antigravityMultiAccount,
     terminalOpener,
+    sudo: stepSudo,
   } = readStandIns(packaged, process.env);
   if (comingSoonRuns) runComingSoonProviders(true);
   if (antigravityMultiAccount) runAntigravityMultiAccount(true);
@@ -942,6 +949,14 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           platform: hostPlatform(),
           ...(terminalOpener ? { standIn: terminalOpener } : {}),
         });
+      }
+      // A step the captain typed this account's password for, on its card at the home.
+      if (channel === ADMINISTRATOR_STEP_ORDER) {
+        const [{ password, ...run }] =
+          administratorStepOrders[ADMINISTRATOR_STEP_ORDER].request.parse(args);
+        if (hostPlatform() === "win32") return { status: "not-run", reason: "sudo-failed" };
+        const sudo = options.sudo ?? stepSudo;
+        return runAsAdministrator(run, Buffer.from(password, "utf8"), sudo ? { sudo } : {});
       }
       if (channel === FSEVENTSD_AUTO_OFF_ORDER) {
         resourceOrders[FSEVENTSD_AUTO_OFF_ORDER].request.parse(args);

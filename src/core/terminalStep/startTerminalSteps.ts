@@ -1,21 +1,30 @@
 import { deviceRunsWork, isPhone } from "@shared/devices";
 import {
+  ADMINISTRATOR_STEP_ORDER,
+  administratorStepResultSchema,
+  PASSWORD_STEP_OP,
+  passwordStepPressSchema,
   TERMINAL_HOME_ID,
   TERMINAL_STEP_ORDER,
   terminalStepResultSchema,
 } from "@shared/terminalStep";
 import { listsChange } from "../connection/contractChanges";
-import { TERMINAL_STEP } from "../connection/terminalStepCompatibility";
+import { ADMINISTRATOR_STEP, TERMINAL_STEP } from "../connection/terminalStepCompatibility";
 import { askedInFrontOf } from "../devices/askedInFrontOf";
 import type { DevicePairing } from "../devices/pairing";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import type { TypedWake } from "../orchestrator/wakes";
 import type { WorkDevices } from "../placed/workDevices";
 import { hostPlatform } from "../platform";
+import { LocalYesRefusal } from "../policy/localYes";
 import type { StandIns } from "../standIns";
 import type { TaskService } from "../tasks/taskService";
+import { runAsAdministrator } from "./administratorRun";
 import { runInTerminal } from "./opener";
 import { type TerminalStepComputer, TerminalSteps } from "./terminalSteps";
+
+const homeSystem = () =>
+  hostPlatform() === "win32" ? "windows" : hostPlatform() === "darwin" ? "macos" : "linux";
 
 /**
  * Run in Terminal on the home (docs/required-actions.md, "A step that runs
@@ -37,19 +46,33 @@ export function startTerminalSteps({
   supervisor: Pick<CrewSupervisor, "cards" | "hostOps">;
   devices: Pick<DevicePairing, "list">;
   workDevices: Pick<WorkDevices, "ask" | "version">;
-  standIns: Pick<StandIns, "terminalOpener">;
+  standIns: Pick<StandIns, "terminalOpener" | "sudo">;
   tell: (wake: TypedWake) => void;
 }): TerminalSteps {
   const computers = (): TerminalStepComputer[] => [
-    { id: TERMINAL_HOME_ID, name: homeName(), opens: true },
+    {
+      id: TERMINAL_HOME_ID,
+      name: homeName(),
+      opens: true,
+      system: homeSystem(),
+      administers: homeSystem() !== "windows",
+      windows: homeSystem() === "windows",
+    },
     ...devices
       .list()
       .filter((device) => deviceRunsWork(device.kind) && !isPhone(device))
-      .map((device) => ({
-        id: device.id,
-        name: device.name,
-        opens: listsChange(workDevices.version(device.id)?.changes, TERMINAL_STEP),
-      })),
+      .map((device) => {
+        const changes = workDevices.version(device.id)?.changes;
+        const unix = device.system === "macos" || device.system === "linux";
+        return {
+          id: device.id,
+          name: device.name,
+          system: device.system,
+          opens: listsChange(changes, TERMINAL_STEP),
+          administers: unix && listsChange(changes, ADMINISTRATOR_STEP),
+          windows: device.system === "windows",
+        };
+      }),
   ];
   tasks.delivery.terminalComputers.set(computers);
   const steps = new TerminalSteps({
@@ -72,6 +95,35 @@ export function startTerminalSteps({
       run
         ? tasks.delivery.deferCaptainAction(id, { state: "deferred", opened: run })
         : tasks.delivery.dropTerminalRun(id),
+    passwordPress: (cardId) => {
+      const arg = supervisor.cards
+        .get(cardId)
+        ?.actions.find(
+          (entry) => entry.effect?.kind === "host" && entry.effect.op === PASSWORD_STEP_OP,
+        )?.effect;
+      if (arg?.kind !== "host") return undefined;
+      return passwordStepPressSchema.safeParse(JSON.parse(arg.arg ?? "null")).data;
+    },
+    takeDown: (id) => supervisor.cards.retireTaskCards(id, "answered"),
+    administer: async (computerId, run, password) => {
+      if (computerId === TERMINAL_HOME_ID)
+        return runAsAdministrator(run, Buffer.from(password, "utf8"), {
+          ...(standIns.sudo ? { sudo: standIns.sudo } : {}),
+        });
+      // Sent once and never replayed, its frame made only as it goes (`secret`).
+      try {
+        return administratorStepResultSchema.parse(
+          await workDevices.ask(computerId, ADMINISTRATOR_STEP_ORDER, [{ ...run, password }], {
+            secret: true,
+          }),
+        );
+      } catch (error) {
+        // That computer's own policy waits for a yes there: nothing ran, and its words say so.
+        if (error instanceof LocalYesRefusal)
+          return { status: "not-run", reason: "local-yes", said: error.message.slice(0, 400) };
+        throw error;
+      }
+    },
     offerAgain: (id) => {
       supervisor.cards.presentRequiredAction(id);
     },

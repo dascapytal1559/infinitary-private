@@ -1,9 +1,13 @@
+import { randomUUID } from "node:crypto";
 import type { CardFile } from "@shared/cardFiles";
 import type { Card } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import { said, saidMark } from "@shared/i18n/said";
 import type { CaptainAction, RequiredAction } from "@shared/requiredActions";
 import {
+  administratorCommand,
+  PASSWORD_STEP_OP,
+  type PasswordStepPress,
   type RequiredActionTerminal,
   TERMINAL_STEP_OP,
   type TerminalStepPress,
@@ -29,6 +33,8 @@ export type RequiredActionProvenance = {
   waitEnded?: (taskId: string) => { tag?: string; unmerged?: string[] };
   /** A computer's name by the id a terminal step names it with; absent, the card shows the id. */
   computerName?: (id: string) => string;
+  /** The named computers a typed password can run an administrator step on; absent, none. */
+  passwordComputers?: (on: readonly string[]) => { id: string; name: string }[];
   /**
    * The files on the version of the card a requirement's offer recorded, as the captain saw
    * them (docs/required-actions.md, "The step's own card"); absent or undefined, none.
@@ -51,6 +57,7 @@ export function requiredActionProvenance(
       };
     },
     computerName: (id) => tasks.delivery.terminalComputers.name(id),
+    passwordComputers: (on) => tasks.delivery.terminalComputers.passwordComputers(on),
     ...(cards
       ? {
           offerFiles: (offerId: string) => {
@@ -93,6 +100,12 @@ export function requiredActionCard(
   const ended = provenance?.waitEnded?.(taskId);
   const name = provenance?.computerName ?? ((id: string) => id);
   const files = stepFiles(action, provenance);
+  const computers = terminal?.administrator
+    ? (provenance?.passwordComputers?.(terminal.on) ?? [])
+    : [];
+  // The password button leads where the card draws its field; a view that draws none drops
+  // it and Run in Terminal leads instead (`terminalStepFor`).
+  const password = computers.length > 0;
   return {
     id: action.cardId,
     taskId,
@@ -150,13 +163,33 @@ export function requiredActionCard(
         : []),
       // Each window drops it unless it stands in front of one of `on`
       // (`terminalStepPress`); the step's own press, not a confirmation.
+      ...(password
+        ? [
+            {
+              id: REQUIRED_ACTION_PASSWORD,
+              label: m.cardRequiredActionPasswordRun(),
+              variant: ranCompletes ? ("primary" as const) : ("secondary" as const),
+              ...(ranCompletes ? { default: true } : {}),
+              effect: {
+                kind: "host" as const,
+                op: PASSWORD_STEP_OP,
+                arg: JSON.stringify({
+                  task: taskId,
+                  generation: action.generation,
+                  pass: randomUUID(),
+                  computers,
+                } satisfies PasswordStepPress),
+              },
+            },
+          ]
+        : []),
       ...(terminal
         ? [
             {
               id: REQUIRED_ACTION_TERMINAL,
               label: m.cardRequiredActionTerminalRun(),
-              variant: ranCompletes ? ("primary" as const) : ("secondary" as const),
-              ...(ranCompletes ? { default: true } : {}),
+              variant: ranCompletes && !password ? ("primary" as const) : ("secondary" as const),
+              ...(ranCompletes && !password ? { default: true } : {}),
               effect: {
                 kind: "host" as const,
                 op: TERMINAL_STEP_OP,
@@ -203,6 +236,7 @@ export function requiredActionCard(
 
 export const REQUIRED_ACTION_CREW_BROWSER = "crew-browser";
 export const REQUIRED_ACTION_TERMINAL = "run-in-terminal";
+export const REQUIRED_ACTION_PASSWORD = "run-with-password";
 
 /** The step's terminal command: shared requirements of one step declare the same one. */
 export function terminalOf(action: CaptainAction | undefined): RequiredActionTerminal | undefined {
@@ -220,12 +254,23 @@ function terminalBlock(
 ): string {
   const e = escapeCardText;
   const computers = terminal.on.map(name).join(", ");
+  // Copy and a view from before `administrator-step` get the command with sudo in front.
+  const sudo = terminal.administrator
+    ? ` data-inf-administrator="${e(administratorCommand(terminal.command))}"`
+    : "";
   return (
-    `<figure data-inf-terminal-command aria-label="${e(terminal.command.split("\n")[0] ?? "")}">` +
+    `<figure data-inf-terminal-command${sudo} aria-label="${e(terminal.command.split("\n")[0] ?? "")}">` +
     `<pre class="inf-mono">${e(terminal.command)}</pre>` +
     // i18n-exempt: HTML attributes, not words
     saidMark(said("cardNoteCopy"), "button", 'type="button" data-inf-copy') +
     "</figure>" +
+    (terminal.administrator
+      ? saidMark(
+          said("cardRequiredActionAdministrator", { computers }),
+          "p",
+          "data-inf-administrator-note", // i18n-exempt: an HTML attribute, not words
+        )
+      : "") +
     saidMark(said("cardRequiredActionTerminalWhere", { computers }), "p") +
     (terminal.folder
       ? saidMark(said("cardRequiredActionTerminalFolder", { folder: terminal.folder }), "p")
@@ -245,7 +290,7 @@ function terminalBlock(
  * frame has no clipboard permission of its own, and a selection copy needs none.
  */
 const COPY_SCRIPT =
-  "<script>document.querySelectorAll('[data-inf-terminal-command]').forEach(function(f){var b=f.querySelector('[data-inf-copy]'),p=f.querySelector('pre');if(!b||!p)return;b.addEventListener('click',function(){var r=document.createRange();r.selectNodeContents(p);var s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy');});});</script>";
+  "<script>document.querySelectorAll('[data-inf-terminal-command]').forEach(function(f){var b=f.querySelector('[data-inf-copy]'),p=f.querySelector('pre');if(!b||!p)return;b.addEventListener('click',function(){var t=f.getAttribute('data-inf-administrator'),h=null,r=document.createRange(),s=getSelection();if(t){h=document.createElement('pre');h.textContent=t;f.appendChild(h)}r.selectNodeContents(h||p);s.removeAllRanges();s.addRange(r);document.execCommand('copy');if(h)h.remove();});});</script>";
 
 /**
  * The website a step the captain confirms is done on, with the label of its

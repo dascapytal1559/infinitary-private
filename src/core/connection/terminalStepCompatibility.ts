@@ -1,31 +1,56 @@
 import * as m from "@shared/i18n/messages.generated";
-import { TERMINAL_STEP_OP, terminalStepPressSchema } from "@shared/terminalStep";
+import {
+  administratorCommand,
+  PASSWORD_STEP_OP,
+  TERMINAL_STEP_OP,
+  terminalStepPressSchema,
+} from "@shared/terminalStep";
 import { contractChange } from "./contractChanges";
 
 /** A step that runs in the captain's terminal (`terminal-step.md`). */
 export const TERMINAL_STEP = contractChange("terminal-step");
+/** An administrator step's password on its card (`administrator-step.md`). */
+export const ADMINISTRATOR_STEP = contractChange("administrator-step");
 
 /**
  * What a window reads of a terminal step: whether it lists the change, and
  * the computers it stands in front of (the home's own window and a view on
  * the same Mac stand in front of the home; a paired window, of its own
- * computer). Run in Terminal shows only where it would open.
+ * computer). Run in Terminal shows only where it would open. `administrator`
+ * is whether it lists `administrator-step`, and `password` whether it also
+ * draws the password field, as a Mac window does.
  */
-export type TerminalStepReads = { reads: boolean; here: readonly string[] };
+export type TerminalStepReads = {
+  reads: boolean;
+  here: readonly string[];
+  administrator: boolean;
+  password: boolean;
+};
 
 // A step's `terminal` and a captain action's `ran` and `opened` are objects, and JSON.stringify writes no spaces.
-const MARKS = [TERMINAL_STEP_OP, '"terminal":{', '"ran":{', '"opened":{'];
+const MARKS = [
+  TERMINAL_STEP_OP,
+  PASSWORD_STEP_OP,
+  "data-inf-administrator",
+  '"terminal":{',
+  '"ran":{',
+  '"opened":{',
+];
 
 /** Whether a serialized frame may hold anything this window reads differently. */
 export function carriesTerminalStep(text: string): boolean {
   return MARKS.some((mark) => text.includes(mark));
 }
 
-function shownHere(action: { effect?: { arg?: unknown } }, reads: TerminalStepReads): boolean {
+type StepAction = { effect?: { op?: unknown; arg?: unknown }; default?: boolean };
+
+function shown(action: StepAction, reads: TerminalStepReads): boolean {
+  if (action.effect?.op === PASSWORD_STEP_OP) return reads.password;
+  if (action.effect?.op !== TERMINAL_STEP_OP) return true;
   if (!reads.reads) return false;
   let press: unknown;
   try {
-    press = JSON.parse(String(action.effect?.arg ?? ""));
+    press = JSON.parse(String(action.effect.arg ?? ""));
   } catch {
     return false;
   }
@@ -33,38 +58,67 @@ function shownHere(action: { effect?: { arg?: unknown } }, reads: TerminalStepRe
   return parsed.success && parsed.data.on.some((id) => reads.here.includes(id));
 }
 
+/** A card's body with each administrator command read with sudo in front, and no note of it. */
+function withSudo(body: string): string {
+  return body
+    .replace(
+      /<figure data-inf-terminal-command data-inf-administrator="([^"]*)"([^>]*)><pre class="inf-mono">[^<]*<\/pre>/g,
+      '<figure data-inf-terminal-command$2><pre class="inf-mono">$1</pre>',
+    )
+    .replace(/<p data-inf-administrator-note[^>]*>[^<]*<\/p>/g, "");
+}
+
 /**
  * `value` as this window reads it: Run in Terminal only where it would open,
- * and for a window from before the change, each terminal step as a step the
- * captain confirms by hand, its command the last instruction. A part with
- * nothing to change comes back as the same object, so a reply without a
- * terminal step costs one walk and no copy.
+ * Run with password only where its field is drawn, an administrator command
+ * with sudo in front for a window from before `administrator-step`, and for
+ * a window from before terminal steps each as a step the captain confirms by
+ * hand, its command the last instruction. A part with nothing to change comes
+ * back as the same object, so a reply without a terminal step costs one walk
+ * and no copy.
  */
 export function terminalStepFor(value: unknown, reads: TerminalStepReads): unknown {
   if (Array.isArray(value)) {
     let changed = false;
-    const kept: unknown[] = [];
+    let lostDefault = false;
+    let kept: unknown[] = [];
     for (const item of value) {
-      if (
-        item &&
-        typeof item === "object" &&
-        (item as { effect?: { op?: unknown } }).effect?.op === TERMINAL_STEP_OP &&
-        !shownHere(item as { effect?: { arg?: unknown } }, reads)
-      ) {
+      if (item && typeof item === "object" && !shown(item as StepAction, reads)) {
         changed = true;
+        lostDefault ||= (item as StepAction).default === true;
         continue;
       }
       const next = terminalStepFor(item, reads);
       if (next !== item) changed = true;
       kept.push(next);
     }
+    // Where the password button led the card, Run in Terminal leads it instead.
+    if (lostDefault)
+      kept = kept.map((item) =>
+        (item as StepAction).effect?.op === TERMINAL_STEP_OP
+          ? { ...(item as object), variant: "primary", default: true }
+          : item,
+      );
     return changed ? kept : value;
   }
   if (!value || typeof value !== "object") return value;
   let object = value as Record<string, unknown>;
   for (const [key, inner] of Object.entries(object)) {
-    const next = terminalStepFor(inner, reads);
+    const next =
+      key === "body" && typeof inner === "string" && !reads.administrator
+        ? inner.includes("data-inf-administrator")
+          ? withSudo(inner)
+          : inner
+        : terminalStepFor(inner, reads);
     if (next !== inner) object = { ...object, [key]: next };
+  }
+  const declared = object.terminal as { command?: unknown; administrator?: unknown } | undefined;
+  if (!reads.administrator && declared?.administrator === true) {
+    const { administrator: _root, ...rest } = declared;
+    object = {
+      ...object,
+      terminal: { ...rest, command: administratorCommand(String(declared.command)) },
+    };
   }
   if (reads.reads) return object;
   const completion = object.completion as { kind?: unknown } | undefined;

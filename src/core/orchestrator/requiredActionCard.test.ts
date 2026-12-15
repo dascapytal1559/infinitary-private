@@ -1,5 +1,5 @@
 import type { CaptainAction, RequiredAction } from "@shared/requiredActions";
-import { TERMINAL_STEP_OP } from "@shared/terminalStep";
+import { stepPasswordPress, TERMINAL_STEP_OP } from "@shared/terminalStep";
 import { describe, expect, it } from "vitest";
 import { REQUIRED_ACTION_TERMINAL, requiredActionCard } from "./requiredActionCard";
 
@@ -90,5 +90,48 @@ describe("a terminal step's card", () => {
       [REQUIRED_ACTION_TERMINAL, false],
       ["confirm", true],
     ]);
+  });
+});
+
+// INF-197's approved plan (docs/required-actions.md, "Run with password"): an administrator
+// step leads with Run with password, carrying a one-time pass, over its named computers.
+describe("an administrator step's card", () => {
+  function administrator() {
+    const action = step({ kind: "terminal" });
+    const terminal = action.requirements[0]?.action.terminal;
+    if (!terminal) throw new Error("The step has no command");
+    terminal.command = "xcodebuild -runFirstLaunch";
+    terminal.administrator = true;
+    return requiredActionCard("task-1", action, 10, {
+      filedFrom: () => "INF-1",
+      computerName: (id) => NAMES[id] ?? id,
+      passwordComputers: (on) => on.map((id) => ({ id, name: NAMES[id] ?? id })),
+    });
+  }
+
+  it("leads with Run with password beside Run in Terminal, its pass new on each drawing", () => {
+    const [first, second] = [administrator(), administrator()];
+    expect(first.actions.map((action) => [action.id, action.default === true])).toEqual([
+      ["defer", false],
+      ["failed", false],
+      ["run-with-password", true],
+      [REQUIRED_ACTION_TERMINAL, false],
+    ]);
+    const press = stepPasswordPress(first);
+    expect(press).toMatchObject({
+      task: "task-1",
+      generation: 3,
+      computers: [
+        { id: "this-mac", name: "Studio" },
+        { id: "dev-1", name: "Build box" },
+      ],
+    });
+    expect(stepPasswordPress(second)?.pass).not.toBe(press?.pass);
+  });
+
+  it("shows the command without sudo and says who it runs as", () => {
+    const { body } = administrator();
+    expect(body).toContain('<pre class="inf-mono">xcodebuild -runFirstLaunch</pre>');
+    expect(body).toContain("Runs as administrator on Studio, Build box. Copy puts sudo in front.");
   });
 });

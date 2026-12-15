@@ -221,6 +221,7 @@ import type {
   TaskBoardRead,
   TaskDetail,
 } from "./tasks";
+import type { PasswordStepAnswer, PasswordStepInput } from "./terminalStep";
 import type {
   PresenceSettings,
   UpdateChannel,
@@ -811,6 +812,8 @@ export type FirstmateApi = {
     ) => Promise<InvokeResponse<"inf:cards:act">>;
     minimize: (cardId: string, minimized: boolean) => Promise<{ ok: true }>;
     close: (cardId: string, submission?: CardSubmission) => Promise<{ ok: true }>;
+    /** Run with password on an administrator step (docs/required-actions.md). */
+    stepPassword: (input: PasswordStepInput) => Promise<PasswordStepAnswer>;
     /**
      * A live note's own button: Done or Got it (INF-2794), with the words
      * left in the card's field as act's chrome value carries them.

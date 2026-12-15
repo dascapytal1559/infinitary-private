@@ -38,10 +38,12 @@ import {
   toTurnFile,
 } from "@shared/pictureSets";
 import type { FrameAnswers, FrameBox } from "@shared/plugins/bridge";
+import { PASSWORD_STEP_OP, stepPasswordPress } from "@shared/terminalStep";
 import { isPreparing } from "../attachments/intake";
 import { forgetMarked, markedPictureCount, markedPictures } from "../cards/markedPictures";
 import { clearSecretValues, readSecretValues } from "../cards/SecretAskFields";
 import { readBringPicks } from "../cards/SecretBringPicks";
+import { takeStepPassword } from "../cards/StepPasswordField";
 import type { ImageAttachment } from "../design";
 import {
   changesOff,
@@ -348,7 +350,28 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
       });
       return answer.words;
     });
-  /** A press on a Secrets card's own button: pending while it runs, and the host's words beside the buttons when it did not finish. */
+  /**
+   * Run with password on an administrator step: reads the masked field once
+   * and sends it with the button's one-time pass, in its own request
+   * (docs/required-actions.md, "Run with password"). The step's card is
+   * withdrawn while the command runs; a refusal shows beside the buttons.
+   */
+  const runWithPassword = async (cardId: string, actionId: string): Promise<void> => {
+    const card = get().cards.find((entry) => entry.id === cardId);
+    const press = card ? stepPasswordPress(card) : undefined;
+    const typed = press ? takeStepPassword(cardId) : undefined;
+    if (!press || !typed) return;
+    await secretsPress(cardId, actionId, async () => {
+      const answer = await window.infinitary.cards.stepPassword({
+        task: press.task,
+        generation: press.generation,
+        pass: press.pass,
+        ...typed,
+      });
+      return answer.started ? undefined : answer.words;
+    });
+  };
+  /** A press on a card button that sends what was typed beside it: pending while it runs, and the host's words beside the buttons when it did not finish. */
   const secretsPress = async (
     cardId: string,
     pass: string,
@@ -437,6 +460,12 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         // secrets from another tool").
         if (source !== "chrome") return;
         await bringSecrets(cardId, actionId);
+        return;
+      }
+      if (chosen?.effect?.kind === "host" && chosen.effect.op === PASSWORD_STEP_OP) {
+        // The password goes from its masked field in its own request, never as a card answer.
+        if (source !== "chrome") return;
+        await runWithPassword(cardId, actionId);
         return;
       }
       // A footer press carries what waits in the card's field (`choice-attachments.md`). A

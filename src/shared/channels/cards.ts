@@ -30,6 +30,7 @@ import {
 import { FILE_VIEW_ID, fileViewAnswerSchema } from "../fileViewer";
 import { messageFilesSchema, messagePicturesSchema } from "../pictureSets";
 import { taskBrowserHandleSchema } from "../taskBrowser";
+import { passwordStepAnswerSchema, passwordStepInputSchema } from "../terminalStep";
 import { type ChannelDeclaration, okSchema, pastedFilesSchema } from "./common";
 
 export const cardChannels = {
@@ -103,6 +104,15 @@ export const cardChannels = {
     reach: "views",
     request: z.tuple([z.string().max(256), z.string().max(64)]),
     response: okSchema,
+  },
+  // Run with password on a step's card (docs/required-actions.md): a Mac window sends the
+  // card's one-time pass and the typed password alone, never as a card choice.
+  "inf:cards:step-password": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([passwordStepInputSchema]),
+    response: passwordStepAnswerSchema,
   },
   // Exact released-update sightings, additive to the legacy two-argument offer sighting.
   "inf:cards:seen-update": {

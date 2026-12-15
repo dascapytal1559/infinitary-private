@@ -998,8 +998,22 @@ cardRecordWaitsOn
 cardRecordWhy		
 cardRecordYouSaid		
 cardReplyHint		
+cardRequiredActionAdministrator	computers	
 cardRequiredActionCrewBrowser		
 cardRequiredActionNothingMerged	task	
+cardRequiredActionPasswordChanged		
+cardRequiredActionPasswordComputer		
+cardRequiredActionPasswordElsewhere		
+cardRequiredActionPasswordField	computer	
+cardRequiredActionPasswordNotAdmin	computer	
+cardRequiredActionPasswordNote	computer	
+cardRequiredActionPasswordOlder	computer	
+cardRequiredActionPasswordRan	computer,exit	
+cardRequiredActionPasswordRun		
+cardRequiredActionPasswordRunning	computer	
+cardRequiredActionPasswordStarted	computer	
+cardRequiredActionPasswordSudoFailed	computer	
+cardRequiredActionPasswordWrong	computer	
 cardRequiredActionTagFound	tag	
 cardRequiredActionTerminalClosed		
 cardRequiredActionTerminalCompletes		

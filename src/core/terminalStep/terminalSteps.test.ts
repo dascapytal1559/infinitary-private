@@ -1,5 +1,9 @@
 import type { CaptainAction } from "@shared/requiredActions";
-import type { TerminalStepResult, TerminalStepRun } from "@shared/terminalStep";
+import type {
+  AdministratorStepResult,
+  TerminalStepResult,
+  TerminalStepRun,
+} from "@shared/terminalStep";
 import { describe, expect, it } from "vitest";
 import type { TypedWake } from "../orchestrator/wakes";
 import { type TerminalStepComputer, TerminalSteps, type TerminalStepsHost } from "./terminalSteps";
@@ -72,8 +76,8 @@ function setup(options: {
     say: (_card, text) => said.push(text),
     computers: () =>
       options.computers ?? [
-        { id: "this-mac", name: "Studio", opens: true },
-        { id: "dev-1", name: "Build box", opens: true },
+        { id: "this-mac", name: "Studio", opens: true, administers: false, windows: false },
+        { id: "dev-1", name: "Build box", opens: true, administers: false, windows: false },
       ],
     inFrontOf: (id) => options.front.includes(id),
     open: async (computer, run) => {
@@ -83,6 +87,9 @@ function setup(options: {
       return options.result ?? { status: "ran", exit: 0, output: "done" };
     },
     tell: (wake) => told.push(wake),
+    passwordPress: () => undefined,
+    takeDown: () => {},
+    administer: async () => ({ status: "unknown" }),
   };
   const steps = new TerminalSteps(host);
   const press = JSON.stringify({ task: "task-1", generation: 2, on: options.on });
@@ -114,7 +121,9 @@ describe("Run in Terminal", () => {
     const f = setup({
       on: ["dev-1"],
       front: ["dev-1"],
-      computers: [{ id: "dev-1", name: "Build box", opens: false }],
+      computers: [
+        { id: "dev-1", name: "Build box", opens: false, administers: false, windows: false },
+      ],
     });
     expect(f.steps.check(f.press, "task-1")).toEqual({
       refused: "words",
@@ -214,10 +223,15 @@ describe("Run in Terminal", () => {
       task: () => ({ key: "INF-7", status: "open", action: action(["this-mac"]) }),
       ready: () => true,
       complete: () => true,
+      passwordPress: () => undefined,
+      takeDown: () => {},
+      administer: async () => ({ status: "unknown" }),
       opened: () => {},
       offerAgain: () => {},
       say: () => {},
-      computers: () => [{ id: "this-mac", name: "Studio", opens: true }],
+      computers: () => [
+        { id: "this-mac", name: "Studio", opens: true, administers: false, windows: false },
+      ],
       inFrontOf: () => true,
       open: () => new Promise((resolve) => (finish = resolve)),
       tell: () => {},
@@ -263,5 +277,95 @@ describe("Run in Terminal", () => {
     expect(f.step.opened).toBeUndefined();
     new TerminalSteps(f.host).lost("task-1");
     expect(f.offered).toEqual(["task-1"]);
+  });
+});
+
+// INF-197's approved plan (docs/required-actions.md, "Run with password"): the typed password
+// goes to the named computer with the shown card's one-time pass and to nothing else.
+describe("Run with password", () => {
+  const PASSWORD = "correct horse battery staple";
+
+  function administrator(result: AdministratorStepResult, administers = true) {
+    const f = setup({
+      on: ["this-mac"],
+      front: ["this-mac"],
+      computers: [{ id: "this-mac", name: "Studio", opens: true, administers, windows: false }],
+    });
+    const terminal = f.step.requirements[0]?.action.terminal;
+    if (!terminal) throw new Error("The step has no command");
+    terminal.administrator = true;
+    const handed: { computer: string; command: string; password: string }[] = [];
+    f.host.passwordPress = () => ({
+      task: "task-1",
+      generation: 2,
+      pass: "pass-1",
+      computers: [{ id: "this-mac", name: "Studio" }],
+    });
+    f.host.administer = async (computer, run, password) => {
+      handed.push({ computer, command: run.command, password });
+      return result;
+    };
+    const press = (pass = "pass-1") =>
+      f.steps.runWithPassword({
+        task: "task-1",
+        generation: 2,
+        pass,
+        computer: "this-mac",
+        password: PASSWORD,
+      });
+    return { ...f, handed, press, terminalPress: f.press };
+  }
+
+  /** The run is heard after the press is answered. */
+  const heard = () => new Promise((resolve) => setImmediate(resolve));
+
+  it("hands the password to the computer alone and completes the step on exit 0", async () => {
+    const f = administrator({ status: "ran", exit: 0, output: "switched" });
+    expect(f.press()).toEqual({ started: true });
+    await heard();
+    expect(f.handed).toEqual([{ computer: "this-mac", command: COMMAND, password: PASSWORD }]);
+    expect(f.said.at(-1)).toBe(
+      "It ran as administrator on Studio and exited with status 0.\n\nswitched",
+    );
+    expect(f.completed).toEqual([
+      expect.objectContaining({ ran: expect.objectContaining({ password: true }) }),
+    ]);
+    expect(JSON.stringify([f.said, f.told, f.completed, f.step])).not.toContain(PASSWORD);
+  });
+
+  it("refuses a spent pass without running anything", () => {
+    const f = administrator({ status: "ran", exit: 0, output: "" });
+    expect(f.press("pass-0")).toMatchObject({ started: false });
+    expect(f.handed).toEqual([]);
+  });
+
+  it("sends no password to a computer on an older Infinitary", () => {
+    const f = administrator({ status: "ran", exit: 0, output: "" }, false);
+    expect(f.press()).toEqual({
+      started: false,
+      words:
+        "Studio runs an older Infinitary that cannot take a password. Update it, or use Run in Terminal.",
+    });
+    expect(f.handed).toEqual([]);
+  });
+
+  it("offers the step again on a wrong password and wakes no one", async () => {
+    const f = administrator({ status: "not-run", reason: "wrong-password" });
+    f.press();
+    await heard();
+    expect(f.said.at(-1)).toBe(
+      "Studio did not accept the password, so nothing ran. Type it again.",
+    );
+    expect(f.offered).toEqual(["task-1"]);
+    expect(f.told).toEqual([]);
+  });
+
+  it("opens an administrator step in the terminal with sudo in front", async () => {
+    const f = administrator({ status: "unknown" });
+    f.steps.check(f.terminalPress, "task-1");
+    await f.steps.start(f.terminalPress);
+    expect(f.opened.map((entry) => entry.run.command)).toEqual([
+      `sudo /bin/sh -c '${COMMAND.replaceAll("'", "'\\''")}'`,
+    ]);
   });
 });

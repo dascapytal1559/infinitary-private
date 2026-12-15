@@ -1,4 +1,4 @@
-import { firstRefusedCharacter, refusedCharacter } from "@shared/terminalStep";
+import { firstRefusedCharacter, refusedCharacter, shellQuote } from "@shared/terminalStep";
 
 /**
  * The words a step's terminal prints, in the person's language, each read
@@ -58,11 +58,6 @@ export function refuseUnprintable(
     throw new Error("The step's folder holds a character a terminal could hide.");
   if (input.version !== undefined && !/^[0-9a-f]{40}$/.test(input.version))
     throw new Error("The step's version is not a full commit id.");
-}
-
-/** A POSIX shell word holding exactly `text`. */
-export function shellQuote(text: string): string {
-  return `'${text.replaceAll("'", `'\\''`)}'`;
 }
 
 /**

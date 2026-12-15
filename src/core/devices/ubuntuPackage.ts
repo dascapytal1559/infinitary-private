@@ -153,7 +153,7 @@ export function lingerOff(stdout: string): boolean {
  * the command it sent never reads as a prompt.
  */
 export const SUDO_PROMPT = "infinitary%password:";
-const SUDO_PROMPT_ARGUMENT = "infinitary%%password:";
+export const SUDO_PROMPT_ARGUMENT = "infinitary%%password:";
 
 /** What `STAGE_AS_ROOT` says once sudo let it run, before anything is sent. */
 export const STAGE_READY_LINE = "infinitary:ready";

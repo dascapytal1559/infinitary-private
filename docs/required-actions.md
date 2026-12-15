@@ -143,6 +143,8 @@ A required action may carry `terminal` (`requiredActionTerminalSchema`, `src/sha
   A phone is never one.
 - `folder`: optional, an absolute folder it runs in.
 - `version`: optional, the full commit the folder must be at; it needs `folder`.
+- `administrator`: optional, `true` for a command that runs whole as root.
+  It is written without `sudo`, is at most 8,000 characters (`ADMINISTRATOR_COMMAND_MAX`) and names Mac and Linux computers only; the check refuses a Windows PC.
 
 Its completion can be `{ kind: "terminal" }`, which the command's exit status 0 completes; a step with manual completion and a `terminal` keeps its own completion button and offers Run in Terminal beside it.
 The declaration check refuses, naming the character's position and code, any control character other than newline and tab, any direction-changing or other invisible (Unicode default-ignorable) character and any lone surrogate in the command, and the same, newline and tab included, in the folder: such a character would let a terminal show something other than what runs.
@@ -164,6 +166,8 @@ Run in Terminal shows only in a window in front of a computer the step names (`t
 | A phone | The command, Copy, and where to press | A phone runs no terminal step. |
 | A window from an Infinitary before this change | The command and Copy, with no Run in Terminal; a step with completion `terminal` offers no completing button there and completes from an updated window | It cannot read the step's `terminal` (`src/shared/contract-changes/terminal-step.md`). |
 | A named computer with no display of the person's own, or no terminal the app can find | Copy, after a host line says no terminal opened | Nothing can show the command there. |
+
+For an `administrator` step, Run in Terminal and Copy give the command as `sudo /bin/sh -c '…'`, and a window or computer from before this change reads it that way everywhere (`src/shared/contract-changes/administrator-step.md`).
 
 The press is checked again before the card closes (`TerminalSteps.check`): the step must be the generation the card shows, the window must stand in front of one of its computers (`askedInFrontOf`, the same check the file change service's restart uses), and a computer that runs work must list the change; otherwise the card stays up and says where to press, or to update that computer.
 
@@ -188,6 +192,27 @@ Any other outcome offers the step again, as It failed does; a non-zero exit and 
 A terminal that ends with no word of its own, such as a killed one or a window closed without a hang-up signal, reads as a closed window before Return and as unknown once the command started; the wrapper's process number and a mark it leaves before the command tell the two apart.
 A run whose result can no longer arrive, because the app restarted while it waited, is offered again at the next start with an unknown outcome.
 A wait the first mate puts on the step while its run is out, such as work it needs, a tag or an outside event, keeps the run on the step, and when the run ends with the wait still holding, the step waits as blocked and its card comes back once the wait clears (`TaskDeliveries.dropTerminalRun`).
+
+### Run with password
+
+On an `administrator` step, every Mac window that lists the change also draws a masked password field under the card's body, outside its frame, with Run with password beside Run in Terminal; a step on several computers picks one above the field (`StepPasswordField`).
+Tab reaches the field and Enter runs.
+A phone and a window on another system draw neither.
+
+The password goes in its own request, `inf:cards:step-password`, with the step's task, generation and computer and the shown card's one-time pass; no card choice, answer, thread line, feed line, log, journal or task record holds it.
+The card comes down while the command runs, which spends the pass.
+The home runs the command itself for `this-mac` and sends another computer that runs work the secret `inf:computer:administrator-step` order, which waits for that computer's own yes where its policy asks for one.
+
+The named computer runs the same folder and version checks as the terminal wrapper, then `sudo -k -S` with Infinitary's fixed prompt and `/bin/sh -c` and the command, in the C locale (`runAsAdministrator`, `src/core/terminalStep/administratorRun.ts`).
+It writes the password once, only when sudo's own prompt asks, then zeroes it and closes sudo's input, so nothing the command starts can read it.
+`-k` asks every time and leaves no sudo ticket.
+Where sudo asks for nothing, no password is written.
+The command has no terminal and no input, so it must ask nothing once it starts.
+It is stopped after an hour, and its step then reads as unknown.
+
+The result is the terminal step's: exit 0 completes a step with completion `terminal`, and any other end offers the step again.
+A wrong password and an account sudo refuses say so on the card and wake no one.
+Windows has no field, since its elevation is a consent dialog no typed password answers.
 
 ## Confirmation and deferral
 

@@ -869,6 +869,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return { ...note, open };
     },
 
+    "inf:cards:step-password": (input) => services.supervisor.hostOps.runStepPassword(input),
+
     "inf:cards:seen": (cardId, offerId) => {
       services.supervisor.cards.seen(cardId, offerId);
       return { ok: true as const };

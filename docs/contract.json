@@ -33610,6 +33610,10 @@
                       },
                       "version": {
                         "type": "string"
+                      },
+                      "administrator": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -34028,7 +34032,8 @@
                               "turn-on-event-screen",
                               "secrets-bring",
                               "answer-run-card",
-                              "run-terminal-step"
+                              "run-terminal-step",
+                              "run-step-password"
                             ]
                           },
                           "arg": {
@@ -35402,6 +35407,10 @@
                         },
                         "version": {
                           "type": "string"
+                        },
+                        "administrator": {
+                          "type": "boolean",
+                          "const": true
                         }
                       },
                       "required": [
@@ -35820,7 +35829,8 @@
                                 "turn-on-event-screen",
                                 "secrets-bring",
                                 "answer-run-card",
-                                "run-terminal-step"
+                                "run-terminal-step",
+                                "run-step-password"
                               ]
                             },
                             "arg": {
@@ -37001,6 +37011,10 @@
                         },
                         "version": {
                           "type": "string"
+                        },
+                        "administrator": {
+                          "type": "boolean",
+                          "const": true
                         }
                       },
                       "required": [
@@ -38602,6 +38616,70 @@
         },
         "required": [
           "ok"
+        ]
+      }
+    },
+    "inf:cards:step-password": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "task": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "generation": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "pass": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "computer": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "password": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              }
+            },
+            "required": [
+              "task",
+              "generation",
+              "pass",
+              "computer",
+              "password"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "started": {
+            "type": "boolean"
+          },
+          "words": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "started"
         ]
       }
     },
@@ -41143,6 +41221,10 @@
                         },
                         "version": {
                           "type": "string"
+                        },
+                        "administrator": {
+                          "type": "boolean",
+                          "const": true
                         }
                       },
                       "required": [
@@ -43080,6 +43162,10 @@
                     },
                     "version": {
                       "type": "string"
+                    },
+                    "administrator": {
+                      "type": "boolean",
+                      "const": true
                     }
                   },
                   "required": [
@@ -78406,6 +78492,10 @@
                                           },
                                           "version": {
                                             "type": "string"
+                                          },
+                                          "administrator": {
+                                            "type": "boolean",
+                                            "const": true
                                           }
                                         },
                                         "required": [
@@ -78581,6 +78671,10 @@
                                 },
                                 "computer": {
                                   "type": "string"
+                                },
+                                "password": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -80753,6 +80847,10 @@
                                     },
                                     "version": {
                                       "type": "string"
+                                    },
+                                    "administrator": {
+                                      "type": "boolean",
+                                      "const": true
                                     }
                                   },
                                   "required": [
@@ -80928,6 +81026,10 @@
                           },
                           "computer": {
                             "type": "string"
+                          },
+                          "password": {
+                            "type": "boolean",
+                            "const": true
                           }
                         },
                         "required": [
@@ -83004,6 +83106,10 @@
                                           },
                                           "version": {
                                             "type": "string"
+                                          },
+                                          "administrator": {
+                                            "type": "boolean",
+                                            "const": true
                                           }
                                         },
                                         "required": [
@@ -83179,6 +83285,10 @@
                                 },
                                 "computer": {
                                   "type": "string"
+                                },
+                                "password": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -85231,6 +85341,10 @@
                                           },
                                           "version": {
                                             "type": "string"
+                                          },
+                                          "administrator": {
+                                            "type": "boolean",
+                                            "const": true
                                           }
                                         },
                                         "required": [
@@ -85406,6 +85520,10 @@
                                 },
                                 "computer": {
                                   "type": "string"
+                                },
+                                "password": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -92640,6 +92758,10 @@
                                       },
                                       "version": {
                                         "type": "string"
+                                      },
+                                      "administrator": {
+                                        "type": "boolean",
+                                        "const": true
                                       }
                                     },
                                     "required": [
@@ -92815,6 +92937,10 @@
                             },
                             "computer": {
                               "type": "string"
+                            },
+                            "password": {
+                              "type": "boolean",
+                              "const": true
                             }
                           },
                           "required": [
@@ -94889,6 +95015,10 @@
                                       },
                                       "version": {
                                         "type": "string"
+                                      },
+                                      "administrator": {
+                                        "type": "boolean",
+                                        "const": true
                                       }
                                     },
                                     "required": [
@@ -95064,6 +95194,10 @@
                             },
                             "computer": {
                               "type": "string"
+                            },
+                            "password": {
+                              "type": "boolean",
+                              "const": true
                             }
                           },
                           "required": [
@@ -142824,7 +142958,8 @@
                                     "turn-on-event-screen",
                                     "secrets-bring",
                                     "answer-run-card",
-                                    "run-terminal-step"
+                                    "run-terminal-step",
+                                    "run-step-password"
                                   ]
                                 },
                                 "arg": {
@@ -143492,6 +143627,10 @@
                             },
                             "version": {
                               "type": "string"
+                            },
+                            "administrator": {
+                              "type": "boolean",
+                              "const": true
                             }
                           },
                           "required": [
@@ -146865,6 +147004,10 @@
                             },
                             "version": {
                               "type": "string"
+                            },
+                            "administrator": {
+                              "type": "boolean",
+                              "const": true
                             }
                           },
                           "required": [
@@ -148291,6 +148434,10 @@
                                 },
                                 "version": {
                                   "type": "string"
+                                },
+                                "administrator": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -164524,6 +164671,10 @@
                       },
                       "version": {
                         "type": "string"
+                      },
+                      "administrator": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -164942,7 +165093,8 @@
                               "turn-on-event-screen",
                               "secrets-bring",
                               "answer-run-card",
-                              "run-terminal-step"
+                              "run-terminal-step",
+                              "run-step-password"
                             ]
                           },
                           "arg": {
@@ -168265,6 +168417,10 @@
                                           },
                                           "version": {
                                             "type": "string"
+                                          },
+                                          "administrator": {
+                                            "type": "boolean",
+                                            "const": true
                                           }
                                         },
                                         "required": [
@@ -168440,6 +168596,10 @@
                                 },
                                 "computer": {
                                   "type": "string"
+                                },
+                                "password": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -170563,6 +170723,10 @@
                                           },
                                           "version": {
                                             "type": "string"
+                                          },
+                                          "administrator": {
+                                            "type": "boolean",
+                                            "const": true
                                           }
                                         },
                                         "required": [
@@ -170738,6 +170902,10 @@
                                 },
                                 "computer": {
                                   "type": "string"
+                                },
+                                "password": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -200167,6 +200335,144 @@
               },
               "required": [
                 "status"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "unknown"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "administratorStepOrders": {
+    "change": "administrator-step",
+    "requests": {
+      "inf:computer:administrator-step": {
+        "effect": "change",
+        "request": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "runId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "task": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "generation": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "command": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "folder": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "version": {
+                  "type": "string"
+                },
+                "password": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                }
+              },
+              "required": [
+                "runId",
+                "task",
+                "generation",
+                "title",
+                "command",
+                "password"
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "response": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "ran"
+                },
+                "exit": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "output": {
+                  "type": "string",
+                  "maxLength": 16000
+                }
+              },
+              "required": [
+                "status",
+                "exit",
+                "output"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "not-run"
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "wrong-password",
+                    "not-admin",
+                    "sudo-failed",
+                    "local-yes",
+                    "folder-missing",
+                    "folder-version",
+                    "folder-edits"
+                  ]
+                },
+                "head": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "said": {
+                  "type": "string",
+                  "maxLength": 400
+                }
+              },
+              "required": [
+                "status",
+                "reason"
               ]
             },
             {

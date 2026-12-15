@@ -35,7 +35,7 @@ import { homeDialOptions } from "./route";
 const STAGE_MISMATCH_EXIT = 4;
 
 /** What sudo says, in the C locale, of an account it lets run nothing as root. */
-const NOT_A_SUDOER =
+export const NOT_A_SUDOER =
   /is not in the sudoers file|is not allowed to (run sudo|execute)|may not run sudo/i;
 
 /** The deb's size and SHA-256 its home named. */

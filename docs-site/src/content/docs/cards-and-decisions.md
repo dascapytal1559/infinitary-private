@@ -287,6 +287,8 @@ In Infinitary's window on a computer the step names, **Run in Terminal** opens t
 Your terminal shows the command again and runs it only when you press Return; closing the window runs nothing.
 How it ended comes back to the card's thread with the end of its output, and a step that is done when its command succeeds completes on its own.
 In a window on another computer, or on your phone, the card says where to press **Run in Terminal**.
+When a whole command needs an administrator on a Mac or a Linux computer, the card in a Mac window also has a password field: type that computer's password and press **Run with password**, or Return.
+Only sudo on that computer reads the password, and nothing keeps it.
 When a crewmate needs such a step before anything is approved, such as a disk report only an administrator can run, the step's own card comes up at once, and the crewmate's card says it is up now.
 
 ## Past cards

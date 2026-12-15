@@ -1,4 +1,4 @@
-import { TERMINAL_STEP_OP } from "./terminalStep.ts";
+import { PASSWORD_STEP_OP, TERMINAL_STEP_OP } from "./terminalStep.ts";
 
 /**
  * The host's own operations, carried only by the cards it authors (the
@@ -97,4 +97,7 @@ export const HOST_OPS = [
   "answer-run-card",
   // Run in Terminal on a step's card (`arg` = `TerminalStepPress` as JSON; docs/required-actions.md).
   TERMINAL_STEP_OP,
+  // Run with password on that card (`arg` = `PasswordStepPress` as JSON): the password rides
+  // its own request (`inf:cards:step-password`), never a card choice.
+  PASSWORD_STEP_OP,
 ] as const;
