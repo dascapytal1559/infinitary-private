@@ -77,6 +77,10 @@ export type AppearanceSlice = {
   showCrewWorkTitles: boolean;
   dependencyArrows: DependencyArrows;
   queuedRows: QueuedRows;
+  /** The fork features starred in Settings → Features, by name. */
+  starredForkFeatures: string[];
+  /** Stars the named fork feature, or unstars it. */
+  toggleForkFeatureStar: (name: string) => void;
   /** How the crew animation groups the crew (docs/crew-orbits.md, "Grouping by project"). */
   crewGrouping: CrewGrouping;
   /** Whether the main stage shows the stack or the list of its cards (docs/renderer.md, "The list view"). */
@@ -171,6 +175,7 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
     showCrewWorkTitles: appearance.showCrewWorkTitles ?? true,
     dependencyArrows: appearance.dependencyArrows ?? "right",
     queuedRows: appearance.queuedRows ?? "one",
+    starredForkFeatures: appearance.starredForkFeatures ?? NO_STARS,
     crewGrouping: appearance.crewGrouping ?? "computer",
     // The card overlay always shows the stack, one card alone, whatever view
     // the window keeps (docs/card-overlay.md). A save starts from the look on
@@ -198,6 +203,7 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
       key === "ownColorThemes" ||
       key === "themeFollow" ||
       key === "themePicks" ||
+      key === "starredForkFeatures" ||
       key === "usageWrapped"
         ? JSON.stringify(s[key]) !== JSON.stringify(value)
         : s[key as keyof typeof look] !== value,
@@ -206,6 +212,8 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
 }
 
 const NO_FONTS: FontChoices = {};
+/** No fork feature starred. */
+const NO_STARS: string[] = [];
 /** No own style saved. */
 const NO_OWN_STYLES: SavedOwnStyle[] = [];
 /** No own color theme saved. */
@@ -276,6 +284,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         showCrewWorkTitles: s.showCrewWorkTitles,
         dependencyArrows: s.dependencyArrows,
         queuedRows: s.queuedRows,
+        starredForkFeatures: s.starredForkFeatures,
         crewGrouping: s.crewGrouping,
         cardView: s.cardView,
         sideBySideViews: s.sideBySideViews,
@@ -334,6 +343,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     showCrewWorkTitles: true,
     dependencyArrows: "right",
     queuedRows: "one",
+    starredForkFeatures: NO_STARS,
     crewGrouping: "computer",
     cardView: "stack",
     sideBySideViews: true,
@@ -434,6 +444,14 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     setQueuedRows: (queuedRows) => {
       set({ queuedRows });
       saveAppearance("queuedRows", { queuedRows });
+    },
+    toggleForkFeatureStar: (name) => {
+      const before = get().starredForkFeatures;
+      const starredForkFeatures = before.includes(name)
+        ? before.filter((starred) => starred !== name)
+        : [...before, name];
+      set({ starredForkFeatures });
+      saveAppearance("starredForkFeatures", { starredForkFeatures });
     },
     setCrewGrouping: (crewGrouping) => {
       set({ crewGrouping });

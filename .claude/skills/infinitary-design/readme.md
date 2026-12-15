@@ -205,6 +205,7 @@ The product feeling: **calm, peaceful, confident, futuristic, a bit of space-tra
   A view reads only the tokens and never names a color a theme would have to override; words on an accent fill use `--on-accent`, never a fixed dark.
   A theme sits on Dark or Light, its base, so a view that asks `data-theme` still gets one of the two.
   One accent at a time within each thing being read - a screen's chrome, and inside a card each figure on its own, so a card with several figures may light one element per figure; large areas are the tint over the desktop - `--material-tint`, the void at 40% by default - and read against the blurred desktop rather than as a fixed opaque color.
+  One exception: each starred row of Settings → Features keeps its star solid `--accent`, so a star a person set reads apart from the unfilled `--fg-3` outline a resting pointer draws, however many rows are starred.
 - **Type:** Space Grotesk (UI/display, weights 300–600); JetBrains Mono (data).
   **The font choice:** Settings → Appearance lets a person put any installed font, or the computer's own, in three places - the app (`--font-ui`), reading, what the crew writes on cards (`--font-text`, the app's face unless chosen), and code (`--font-mono`).
   The choice sets only each stack's face (`--font-ui-face`, `--font-text-face`, `--font-mono-face`), with Infinitary's own face after it for any letter it lacks, so every view follows by reading the tokens; a view never names a font outright.

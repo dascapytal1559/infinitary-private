@@ -6718,6 +6718,8 @@
     <string name="settingsForgeTryAgain">المحاولة مجددًا</string>
     <string name="settingsForgeUnreachable">تعذّر الوصول إلى %1$s - حاول مجددًا.</string>
     <string name="settingsForkBadge">فورك</string>
+    <string name="settingsForkStar">تمييز %1$s بنجمة</string>
+    <string name="settingsForkUnstar">إزالة النجمة من %1$s</string>
     <string name="settingsGeneralCustomApi">واجهة API مخصصة</string>
     <string name="settingsGeneralDictation">الإملاء</string>
     <string name="settingsGeneralDictationDescription">اضغط المفتاح أو اضغط عليه مطولًا لتتحدث بدل الكتابة، ويُحوَّل كلامك إلى نص على %1$s. الإيقاف يترك المفتاح والميكروفون للتطبيقات الأخرى.</string>

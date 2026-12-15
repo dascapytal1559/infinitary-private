@@ -5100,6 +5100,8 @@
 "settingsForgeTryAgain" = "Erneut versuchen";
 "settingsForgeUnreachable" = "%1$@ war nicht erreichbar – versuch es erneut.";
 "settingsForkBadge" = "Fork";
+"settingsForkStar" = "%1$@ mit Stern markieren";
+"settingsForkUnstar" = "Stern von %1$@ entfernen";
 "settingsGeneralCustomApi" = "Eigene API";
 "settingsGeneralDictation" = "Diktat";
 "settingsGeneralDictationDescription" = "Drück oder halte die Taste, um zu sprechen statt zu tippen, transkribiert auf %1$@. Aus überlässt die Taste und das Mikrofon anderen Apps.";

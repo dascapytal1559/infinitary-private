@@ -53,6 +53,8 @@ export function SettingRow({
   control,
   controlOnTitle = false,
   error,
+  afterTitle,
+  rowProps,
 }: {
   /** A stable hook for the row, so a control with no visible label is findable. */
   id: string;
@@ -69,17 +71,23 @@ export function SettingRow({
    */
   controlOnTitle?: boolean;
   error?: string | null;
+  /** A small control on the title's line, right after its words. */
+  afterTitle?: React.ReactNode;
+  /** For a row the keyboard reaches itself, as one in a list is. */
+  rowProps?: React.HTMLAttributes<HTMLDivElement>;
 }) {
   const titleText = (
     <div style={{ fontSize: "var(--text-base)", color: "var(--fg-1)", fontWeight: 500 }}>
       {title}
       {FORK_SETTINGS[id] === "row" && <ForkBadge />}
+      {afterTitle}
     </div>
   );
   return (
     // Its fill, hairline and corners live in settingsScreen.css, so the
     // see-through window can join neighboring rows into one box.
     <div
+      {...rowProps}
       data-setting={id}
       data-setting-row=""
       style={{

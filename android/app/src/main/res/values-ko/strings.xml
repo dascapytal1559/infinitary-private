@@ -5708,6 +5708,8 @@
     <string name="settingsForgeTryAgain">다시 시도</string>
     <string name="settingsForgeUnreachable">%1$s에 연결할 수 없어요. 다시 시도하세요.</string>
     <string name="settingsForkBadge">포크</string>
+    <string name="settingsForkStar">%1$s에 별표 표시</string>
+    <string name="settingsForkUnstar">%1$s 별표 해제</string>
     <string name="settingsGeneralCustomApi">사용자 지정 API</string>
     <string name="settingsGeneralDictation">받아쓰기</string>
     <string name="settingsGeneralDictationDescription">타이핑 대신 말하려면 키를 누르거나 누르고 있으세요. 받아쓰기는 %1$s에서 처리돼요. 끄면 키와 마이크를 다른 앱이 쓸 수 있어요.</string>

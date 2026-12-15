@@ -5100,6 +5100,8 @@
 "settingsForgeTryAgain" = "Thử lại";
 "settingsForgeUnreachable" = "Không thể liên lạc với %1$@ — hãy thử lại.";
 "settingsForkBadge" = "Fork";
+"settingsForkStar" = "Gắn sao cho %1$@";
+"settingsForkUnstar" = "Bỏ gắn sao %1$@";
 "settingsGeneralCustomApi" = "API tùy chỉnh";
 "settingsGeneralDictation" = "Đọc chính tả";
 "settingsGeneralDictationDescription" = "Nhấn hoặc giữ phím để nói thay vì gõ, được chuyển thành chữ trên %1$@. Khi tắt, phím và micrô được dành cho các ứng dụng khác.";

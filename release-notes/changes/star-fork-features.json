@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "star-fork-features",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Star the fork features that matter to you",
+      "body": "In Settings, Features, point at a feature and click the star after its name to keep it marked; click again to unstar. By keyboard, the arrows move through the list and Space or Enter stars. Each computer keeps its own stars.",
+      "picture": {
+        "dark": "star-fork-features-dark.webp",
+        "light": "star-fork-features-light.webp",
+        "alt": "Rows of Settings, Features, two of them with a solid blue star after the name"
+      },
+      "noDocsSite": "The docs site describes the original app, and the Features section lists only what the fork adds to it.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

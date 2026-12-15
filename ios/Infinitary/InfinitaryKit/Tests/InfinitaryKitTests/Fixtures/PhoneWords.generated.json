@@ -4359,6 +4359,8 @@
   {"said":{"m":"settingsForgeTryAgain"},"words":"Try again"},
   {"said":{"m":"settingsForgeUnreachable","a":{"host":"‹host›"}},"words":"Could not reach ‹host› - try again."},
   {"said":{"m":"settingsForkBadge"},"words":"Fork"},
+  {"said":{"m":"settingsForkStar","a":{"name":"‹name›"}},"words":"Star ‹name›"},
+  {"said":{"m":"settingsForkUnstar","a":{"name":"‹name›"}},"words":"Unstar ‹name›"},
   {"said":{"m":"settingsGeneralCustomApi"},"words":"Custom API"},
   {"said":{"m":"settingsGeneralDictation"},"words":"Dictation"},
   {"said":{"m":"settingsGeneralDictationDescription","a":{"place":"‹place›"}},"words":"Press or hold the key to talk instead of typing, transcribed on ‹place›. Off leaves the key and the microphone to other apps."},

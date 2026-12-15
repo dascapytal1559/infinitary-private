@@ -937,6 +937,8 @@
   "settingsForgeTryAgain": "다시 시도",
   "settingsForgeUnreachable": "{host}에 연결할 수 없어요. 다시 시도하세요.",
   "settingsForkBadge": "포크",
+  "settingsForkStar": "{name}에 별표 표시",
+  "settingsForkUnstar": "{name} 별표 해제",
   "settingsGeneralCustomApi": "사용자 지정 API",
   "settingsGeneralDictation": "받아쓰기",
   "settingsGeneralDictationDescription": "타이핑 대신 말하려면 키를 누르거나 누르고 있으세요. 받아쓰기는 {place}에서 처리돼요. 끄면 키와 마이크를 다른 앱이 쓸 수 있어요.",

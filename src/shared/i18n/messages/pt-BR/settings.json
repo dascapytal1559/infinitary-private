@@ -967,6 +967,8 @@
   "settingsForgeTryAgain": "Tentar de novo",
   "settingsForgeUnreachable": "Não foi possível alcançar o {host} - tente de novo.",
   "settingsForkBadge": "Fork",
+  "settingsForkStar": "Marcar {name} com estrela",
+  "settingsForkUnstar": "Remover estrela de {name}",
   "settingsGeneralCustomApi": "API personalizada",
   "settingsGeneralDictation": "Ditado",
   "settingsGeneralDictationDescription": "Pressione ou segure a tecla para falar em vez de digitar, com transcrição em {place}. Desligado deixa a tecla e o microfone para outros apps.",

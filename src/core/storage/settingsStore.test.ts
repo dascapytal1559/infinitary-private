@@ -224,6 +224,26 @@ describe("SettingsStore preferences", () => {
     expect(new SettingsStore(db).getAppearance().showCrewWorkTitles).toBeUndefined();
   });
 
+  // The captain: "click a star next to the title or unclick it if it's already
+  // starred". Approved plan for those stars: their own row, written only while
+  // some are starred, so an older build's stricter look never meets them; a look
+  // without them, as an older view saves, keeps them.
+  it("keeps the starred fork features in a row of their own until the last is unstarred", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const row = (key: string) =>
+      db.prepare("SELECT value FROM settings WHERE key = ?").get(key) as
+        | { value: string }
+        | undefined;
+    settings.setAppearance({ theme: "dark", starredForkFeatures: ["Project suns"] });
+    expect(row("appearance")?.value).not.toContain("starredForkFeatures");
+    settings.setAppearance({ theme: "light", washStrength: 30 });
+    expect(new SettingsStore(db).getAppearance().starredForkFeatures).toEqual(["Project suns"]);
+    settings.setAppearance({ theme: "light", starredForkFeatures: [] });
+    expect(row("fork-feature-stars")).toBeUndefined();
+    expect(new SettingsStore(db).getAppearance().starredForkFeatures).toBeUndefined();
+  });
+
   // Settings → Panels, "Tasks": arrows start on the right and queued rows on one
   // line, on an older install too; another choice is kept in its own row, which
   // an older build's stricter look never meets; a later write of the look keeps it.

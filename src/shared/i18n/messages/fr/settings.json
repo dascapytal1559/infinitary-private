@@ -967,6 +967,8 @@
   "settingsForgeTryAgain": "Réessayer",
   "settingsForgeUnreachable": "Impossible de joindre {host} – réessayez.",
   "settingsForkBadge": "Fork",
+  "settingsForkStar": "Ajouter une étoile à {name}",
+  "settingsForkUnstar": "Retirer l’étoile de {name}",
   "settingsGeneralCustomApi": "API personnalisée",
   "settingsGeneralDictation": "Dictée",
   "settingsGeneralDictationDescription": "Appuyez sur la touche ou maintenez-la pour parler au lieu d’écrire, avec une transcription sur {place}. Désactivé, la touche et le micro restent aux autres apps.",

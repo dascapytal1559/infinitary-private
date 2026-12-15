@@ -108,6 +108,7 @@ export { PinGlyph } from "./core/PinGlyph";
 export { RowMenu, type RowMenuItem, type RowMenuProps } from "./core/RowMenu";
 export { useRestLabel } from "./core/restLabel";
 export { SecretField, type SecretFieldHandle, type SecretFieldProps } from "./core/SecretField";
+export { StarGlyph } from "./core/StarGlyph";
 export { StatusDot, type StatusDotProps, type StatusDotTone } from "./core/StatusDot";
 export { Switch, type SwitchProps } from "./core/Switch";
 export { TaskPriorityGlyph, TaskPriorityMark } from "./core/TaskPriorityMark";

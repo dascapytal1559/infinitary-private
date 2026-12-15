@@ -499,6 +499,9 @@ The appearance it hands a view carries `leftSide` and `rightSide` only for a vie
 
 The Tasks panel's blocked-by lines and queued rows (design skill `NowPanel`, "Blocked by") are the `dependency-arrows` and `queued-rows` settings rows, written only for a choice other than right and one line, so a profile with nothing chosen needs no migration and an older build ignores the rows and draws Tasks as it always did.
 The appearance it hands a view carries `dependencyArrows` and `queuedRows` only for a view whose hello lists the `tasks-rows` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
+
+The features starred in Settings → Features are the `fork-feature-stars` settings row, a list of feature names written only while some are starred, so a profile with none needs no migration and an older build ignores the row.
+The appearance it hands a view carries `starredForkFeatures` only for a view whose hello lists the `fork-feature-stars` change.
 A computer that controls another keeps the choices in its own `appearance.json`, as it keeps side-by-side views.
 
 ## Theme following the computer

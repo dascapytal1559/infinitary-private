@@ -5100,6 +5100,8 @@
 "settingsForgeTryAgain" = "Volver a intentar";
 "settingsForgeUnreachable" = "No se pudo conectar con %1$@: vuelve a intentarlo.";
 "settingsForkBadge" = "Fork";
+"settingsForkStar" = "Marcar %1$@ con estrella";
+"settingsForkUnstar" = "Quitar estrella de %1$@";
 "settingsGeneralCustomApi" = "API personalizada";
 "settingsGeneralDictation" = "Dictado";
 "settingsGeneralDictationDescription" = "Presiona o mantén la tecla para hablar en lugar de escribir; se transcribe en %1$@. Desactivado deja la tecla y el micrófono a otras apps.";

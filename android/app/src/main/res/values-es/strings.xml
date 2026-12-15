@@ -6112,6 +6112,8 @@
     <string name="settingsForgeTryAgain">Volver a intentar</string>
     <string name="settingsForgeUnreachable">No se pudo conectar con %1$s: vuelve a intentarlo.</string>
     <string name="settingsForkBadge">Fork</string>
+    <string name="settingsForkStar">Marcar %1$s con estrella</string>
+    <string name="settingsForkUnstar">Quitar estrella de %1$s</string>
     <string name="settingsGeneralCustomApi">API personalizada</string>
     <string name="settingsGeneralDictation">Dictado</string>
     <string name="settingsGeneralDictationDescription">Presiona o mantén la tecla para hablar en lugar de escribir; se transcribe en %1$s. Desactivado deja la tecla y el micrófono a otras apps.</string>

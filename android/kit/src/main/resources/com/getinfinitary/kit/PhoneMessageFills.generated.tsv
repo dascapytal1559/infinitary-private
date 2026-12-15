@@ -5301,6 +5301,8 @@ settingsForgeThisMacRole
 settingsForgeTryAgain		
 settingsForgeUnreachable	host	
 settingsForkBadge		
+settingsForkStar	name	
+settingsForkUnstar	name	
 settingsGeneralCustomApi		
 settingsGeneralDictation		
 settingsGeneralDictationDescription	place	

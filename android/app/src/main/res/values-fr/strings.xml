@@ -6112,6 +6112,8 @@
     <string name="settingsForgeTryAgain">Réessayer</string>
     <string name="settingsForgeUnreachable">Impossible de joindre %1$s – réessayez.</string>
     <string name="settingsForkBadge">Fork</string>
+    <string name="settingsForkStar">Ajouter une étoile à %1$s</string>
+    <string name="settingsForkUnstar">Retirer l’étoile de %1$s</string>
     <string name="settingsGeneralCustomApi">API personnalisée</string>
     <string name="settingsGeneralDictation">Dictée</string>
     <string name="settingsGeneralDictationDescription">Appuyez sur la touche ou maintenez-la pour parler au lieu d’écrire, avec une transcription sur %1$s. Désactivé, la touche et le micro restent aux autres apps.</string>

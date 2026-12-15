@@ -5100,6 +5100,8 @@
 "settingsForgeTryAgain" = "再試行";
 "settingsForgeUnreachable" = "%1$@ に接続できませんでした - もう一度お試しください。";
 "settingsForkBadge" = "フォーク";
+"settingsForkStar" = "%1$@にスターを付ける";
+"settingsForkUnstar" = "%1$@のスターを外す";
 "settingsGeneralCustomApi" = "カスタム API";
 "settingsGeneralDictation" = "音声入力";
 "settingsGeneralDictationDescription" = "キーを押すか押し続けると、入力する代わりに話せます。文字起こしは %1$@ で行われます。オフにすると、キーとマイクはほかのアプリが使えます。";

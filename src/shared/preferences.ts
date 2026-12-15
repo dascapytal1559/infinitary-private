@@ -235,6 +235,13 @@ export const appearanceSchema = z.strictObject({
   dependencyArrows: dependencyArrowsSchema.optional(),
   queuedRows: queuedRowsSchema.optional(),
   /**
+   * The fork's features the person starred in Settings → Features, each by its
+   * name in FORK.md's table. The core keeps them in a row of their own, written
+   * only while some are starred. A look without the field keeps the saved ones;
+   * an empty list clears them.
+   */
+  starredForkFeatures: z.array(z.string()).optional(),
+  /**
    * Whether the ambient music plays in this window (docs/ambient-music.md);
    * missing means off, as on a fresh install. The core keeps it and
    * `ambientVolume` in a row of their own, so an older build never meets them.

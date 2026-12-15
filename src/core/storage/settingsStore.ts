@@ -608,6 +608,7 @@ export class SettingsStore {
       ...(this.get("right-side") === false ? { rightSide: false } : {}),
       ...(this.get("crew-work-titles") === false ? { showCrewWorkTitles: false } : {}),
       ...this.tasksRows(),
+      ...this.forkFeatureStars(),
       ...(ambient.success
         ? { ambientMusic: ambient.data.on, ambientVolume: ambient.data.volume }
         : {}),
@@ -630,6 +631,13 @@ export class SettingsStore {
     });
   }
 
+  private forkFeatureStars(): Pick<Appearance, "starredForkFeatures"> {
+    const stars = appearanceSchema.shape.starredForkFeatures.safeParse(
+      this.get("fork-feature-stars"),
+    );
+    return stars.success && stars.data?.length ? { starredForkFeatures: stars.data } : {};
+  }
+
   /**
    * Saves the look. Keep cards maximized and whether cards are maximized go
    * to their own row (`card-maximize`), so the `appearance` row stays one an
@@ -648,7 +656,8 @@ export class SettingsStore {
    * while off, as each side switched off is `left-side` or `right-side` and
    * the crew's short work titles are `crew-work-titles`, and the Tasks arrows
    * and queued rows are `dependency-arrows` and `queued-rows`, kept only for a
-   * choice other than the default. A look saved paused, by this
+   * choice other than the default, as the starred fork features are
+   * `fork-feature-stars`, kept only while some are. A look saved paused, by this
    * build's read of the old `ambient-paused` row or by an older view, is
    * saved off and the row removed (`foldAmbientPause`). The person's own
    * styles and color themes are never saved here: they are the one list every
@@ -705,6 +714,7 @@ export class SettingsStore {
       showCrewWorkTitles,
       dependencyArrows,
       queuedRows,
+      starredForkFeatures,
       usageWrapped,
       usageWrappedOpened,
       size: chosenSize,
@@ -744,6 +754,8 @@ export class SettingsStore {
     else this.remove("dependency-arrows");
     if (queuedRows === "two") this.set("queued-rows", queuedRows);
     else this.remove("queued-rows");
+    if (starredForkFeatures?.length) this.set("fork-feature-stars", starredForkFeatures);
+    else this.remove("fork-feature-stars");
     if (colorTheme === undefined) this.remove("color-theme");
     else this.set("color-theme", { theme: colorTheme, base: look.theme });
     if (themeFollow === undefined) this.remove("theme-follow");

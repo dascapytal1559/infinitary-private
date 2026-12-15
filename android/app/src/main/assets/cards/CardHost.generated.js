@@ -141676,6 +141676,70 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Fork`;
   }
+  function settingsForkStar(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تمييز ${name} بنجمة`;
+      case "de":
+        return `${name} mit Stern markieren`;
+      case "es":
+        return `Marcar ${name} con estrella`;
+      case "fr":
+        return `Ajouter une étoile à ${name}`;
+      case "ja":
+        return `${name}にスターを付ける`;
+      case "ko":
+        return `${name}에 별표 표시`;
+      case "pt-BR":
+        return `Marcar ${name} com estrela`;
+      case "ru":
+        return `Отметить «${name}» звездой`;
+      case "vi":
+        return `Gắn sao cho ${name}`;
+      case "zh-Hans":
+        return `为${name}加星标`;
+      case "zh-Hant":
+        return `為${name}加上星號`;
+      case "en-XA":
+        return `[Šţáŕ ${name} ~~]`;
+      case "ar-XB":
+        return `‮Star ‬${name}`;
+    }
+    return `Star ${name}`;
+  }
+  function settingsForkUnstar(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إزالة النجمة من ${name}`;
+      case "de":
+        return `Stern von ${name} entfernen`;
+      case "es":
+        return `Quitar estrella de ${name}`;
+      case "fr":
+        return `Retirer l’étoile de ${name}`;
+      case "ja":
+        return `${name}のスターを外す`;
+      case "ko":
+        return `${name} 별표 해제`;
+      case "pt-BR":
+        return `Remover estrela de ${name}`;
+      case "ru":
+        return `Убрать звезду у «${name}»`;
+      case "vi":
+        return `Bỏ gắn sao ${name}`;
+      case "zh-Hans":
+        return `取消${name}的星标`;
+      case "zh-Hant":
+        return `移除${name}的星號`;
+      case "en-XA":
+        return `[Ûñšţáŕ ${name} ~~~]`;
+      case "ar-XB":
+        return `‮Unstar ‬${name}`;
+    }
+    return `Unstar ${name}`;
+  }
   function settingsGeneralCustomApi() {
     switch (currentLanguage()) {
       case "ar":
@@ -219043,6 +219107,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsForgeTryAgain,
     settingsForgeUnreachable,
     settingsForkBadge,
+    settingsForkStar,
+    settingsForkUnstar,
     settingsGeneralCustomApi,
     settingsGeneralDictation,
     settingsGeneralDictationDescription,
@@ -225240,6 +225306,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsForgeTryAgain": [],
     "settingsForgeUnreachable": ["host"],
     "settingsForkBadge": [],
+    "settingsForkStar": ["name"],
+    "settingsForkUnstar": ["name"],
     "settingsGeneralCustomApi": [],
     "settingsGeneralDictation": [],
     "settingsGeneralDictationDescription": ["place"],

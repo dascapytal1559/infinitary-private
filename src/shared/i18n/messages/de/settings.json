@@ -952,6 +952,8 @@
   "settingsForgeTryAgain": "Erneut versuchen",
   "settingsForgeUnreachable": "{host} war nicht erreichbar – versuch es erneut.",
   "settingsForkBadge": "Fork",
+  "settingsForkStar": "{name} mit Stern markieren",
+  "settingsForkUnstar": "Stern von {name} entfernen",
   "settingsGeneralCustomApi": "Eigene API",
   "settingsGeneralDictation": "Diktat",
   "settingsGeneralDictationDescription": "Drück oder halte die Taste, um zu sprechen statt zu tippen, transkribiert auf {place}. Aus überlässt die Taste und das Mikrofon anderen Apps.",

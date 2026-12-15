@@ -42,6 +42,8 @@ export const SIDE_SWITCHES = contractChange("side-switches");
 export const CREW_WORK_TITLES = contractChange("crew-work-titles");
 /** The Tasks arrows and queued rows choices in the look (`tasks-rows.md`). */
 export const TASKS_ROWS = contractChange("tasks-rows");
+/** The fork features starred in the look (`fork-feature-stars.md`). */
+export const FORK_FEATURE_STARS = contractChange("fork-feature-stars");
 /** Sizes below 100 in the look (`smaller-sizes.md`). */
 export const SMALLER_SIZES = contractChange("smaller-sizes");
 /**

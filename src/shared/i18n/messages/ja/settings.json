@@ -937,6 +937,8 @@
   "settingsForgeTryAgain": "再試行",
   "settingsForgeUnreachable": "{host} に接続できませんでした - もう一度お試しください。",
   "settingsForkBadge": "フォーク",
+  "settingsForkStar": "{name}にスターを付ける",
+  "settingsForkUnstar": "{name}のスターを外す",
   "settingsGeneralCustomApi": "カスタム API",
   "settingsGeneralDictation": "音声入力",
   "settingsGeneralDictationDescription": "キーを押すか押し続けると、入力する代わりに話せます。文字起こしは {place} で行われます。オフにすると、キーとマイクはほかのアプリが使えます。",

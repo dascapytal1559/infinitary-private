@@ -5100,6 +5100,8 @@
 "settingsForgeTryAgain" = "Réessayer";
 "settingsForgeUnreachable" = "Impossible de joindre %1$@ – réessayez.";
 "settingsForkBadge" = "Fork";
+"settingsForkStar" = "Ajouter une étoile à %1$@";
+"settingsForkUnstar" = "Retirer l’étoile de %1$@";
 "settingsGeneralCustomApi" = "API personnalisée";
 "settingsGeneralDictation" = "Dictée";
 "settingsGeneralDictationDescription" = "Appuyez sur la touche ou maintenez-la pour parler au lieu d’écrire, avec une transcription sur %1$@. Désactivé, la touche et le micro restent aux autres apps.";

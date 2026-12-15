@@ -5307,6 +5307,8 @@ public enum PhoneMessages {
     public static func `settingsForgeTryAgain`() -> String { PhoneWords.format("settingsForgeTryAgain", []) }
     public static func `settingsForgeUnreachable`(`host`: String) -> String { PhoneWords.format("settingsForgeUnreachable", [`host`]) }
     public static func `settingsForkBadge`() -> String { PhoneWords.format("settingsForkBadge", []) }
+    public static func `settingsForkStar`(`name`: String) -> String { PhoneWords.format("settingsForkStar", [`name`]) }
+    public static func `settingsForkUnstar`(`name`: String) -> String { PhoneWords.format("settingsForkUnstar", [`name`]) }
     public static func `settingsGeneralCustomApi`() -> String { PhoneWords.format("settingsGeneralCustomApi", []) }
     public static func `settingsGeneralDictation`() -> String { PhoneWords.format("settingsGeneralDictation", []) }
     public static func `settingsGeneralDictationDescription`(`place`: String) -> String { PhoneWords.format("settingsGeneralDictationDescription", [`place`]) }
@@ -12831,6 +12833,8 @@ extension PhoneWords {
         "settingsForgeTryAgain": [],
         "settingsForgeUnreachable": ["host"],
         "settingsForkBadge": [],
+        "settingsForkStar": ["name"],
+        "settingsForkUnstar": ["name"],
         "settingsGeneralCustomApi": [],
         "settingsGeneralDictation": [],
         "settingsGeneralDictationDescription": ["place"],

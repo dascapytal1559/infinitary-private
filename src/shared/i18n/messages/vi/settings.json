@@ -937,6 +937,8 @@
   "settingsForgeTryAgain": "Thử lại",
   "settingsForgeUnreachable": "Không thể liên lạc với {host} — hãy thử lại.",
   "settingsForkBadge": "Fork",
+  "settingsForkStar": "Gắn sao cho {name}",
+  "settingsForkUnstar": "Bỏ gắn sao {name}",
   "settingsGeneralCustomApi": "API tùy chỉnh",
   "settingsGeneralDictation": "Đọc chính tả",
   "settingsGeneralDictationDescription": "Nhấn hoặc giữ phím để nói thay vì gõ, được chuyển thành chữ trên {place}. Khi tắt, phím và micrô được dành cho các ứng dụng khác.",

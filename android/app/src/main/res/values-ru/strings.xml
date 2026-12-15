@@ -6314,6 +6314,8 @@
     <string name="settingsForgeTryAgain">Повторить</string>
     <string name="settingsForgeUnreachable">Не удалось связаться с %1$s — попробуйте снова.</string>
     <string name="settingsForkBadge">Форк</string>
+    <string name="settingsForkStar">Отметить «%1$s» звездой</string>
+    <string name="settingsForkUnstar">Убрать звезду у «%1$s»</string>
     <string name="settingsGeneralCustomApi">Свой API</string>
     <string name="settingsGeneralDictation">Диктовка</string>
     <string name="settingsGeneralDictationDescription">Нажмите или удерживайте клавишу, чтобы говорить вместо набора текста; речь распознаёт %1$s. Если выключено, клавиша и микрофон остаются другим приложениям.</string>

@@ -94614,6 +94614,12 @@
               "two"
             ]
           },
+          "starredForkFeatures": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "ambientMusic": {
             "type": "boolean"
           },
@@ -107532,6 +107538,12 @@
                   "two"
                 ]
               },
+              "starredForkFeatures": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
               "ambientMusic": {
                 "type": "boolean"
               },
@@ -109585,6 +109597,12 @@
               "one",
               "two"
             ]
+          },
+          "starredForkFeatures": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "ambientMusic": {
             "type": "boolean"
@@ -112293,6 +112311,12 @@
                   "one",
                   "two"
                 ]
+              },
+              "starredForkFeatures": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               },
               "ambientMusic": {
                 "type": "boolean"
@@ -168496,6 +168520,12 @@
                   "one",
                   "two"
                 ]
+              },
+              "starredForkFeatures": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               },
               "ambientMusic": {
                 "type": "boolean"

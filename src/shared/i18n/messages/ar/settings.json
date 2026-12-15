@@ -1012,6 +1012,8 @@
   "settingsForgeTryAgain": "المحاولة مجددًا",
   "settingsForgeUnreachable": "تعذّر الوصول إلى {host} - حاول مجددًا.",
   "settingsForkBadge": "فورك",
+  "settingsForkStar": "تمييز {name} بنجمة",
+  "settingsForkUnstar": "إزالة النجمة من {name}",
   "settingsGeneralCustomApi": "واجهة API مخصصة",
   "settingsGeneralDictation": "الإملاء",
   "settingsGeneralDictationDescription": "اضغط المفتاح أو اضغط عليه مطولًا لتتحدث بدل الكتابة، ويُحوَّل كلامك إلى نص على {place}. الإيقاف يترك المفتاح والميكروفون للتطبيقات الأخرى.",

@@ -952,6 +952,8 @@
   "settingsForgeTryAgain": "Try again",
   "settingsForgeUnreachable": "Could not reach {host} - try again.",
   "settingsForkBadge": "Fork",
+  "settingsForkStar": "Star {name}",
+  "settingsForkUnstar": "Unstar {name}",
   "settingsGeneralCustomApi": "Custom API",
   "settingsGeneralDictation": "Dictation",
   "settingsGeneralDictationDescription": "Press or hold the key to talk instead of typing, transcribed on {place}. Off leaves the key and the microphone to other apps.",

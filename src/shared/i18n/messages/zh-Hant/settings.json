@@ -937,6 +937,8 @@
   "settingsForgeTryAgain": "再試一次",
   "settingsForgeUnreachable": "無法連絡 {host}，請再試一次。",
   "settingsForkBadge": "分叉",
+  "settingsForkStar": "為{name}加上星號",
+  "settingsForkUnstar": "移除{name}的星號",
   "settingsGeneralCustomApi": "自訂 API",
   "settingsGeneralDictation": "聽寫",
   "settingsGeneralDictationDescription": "按下或按住這個鍵，就能用說的代替打字，在 {place} 上轉成文字。關閉後，這個鍵和麥克風會留給其他 App 使用。",
