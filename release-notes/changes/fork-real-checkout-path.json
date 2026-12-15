@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-real-checkout-path",
+      "reason": "Only this fork's go-live script records the checkout a build came from, and no released build runs it."
+    }
+  ]
+}

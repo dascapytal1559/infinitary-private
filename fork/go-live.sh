@@ -347,7 +347,10 @@ fi
 # Refuse before spending a build on an install that cannot happen.
 [ "$build_only" = 1 ] || refuse_if_running
 
-[ -n "$repo" ] || repo=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
+[ -n "$repo" ] || repo=$(dirname "$0")
+# The build records this folder and the next one is handed what it recorded, so
+# a link left where a moved checkout was would be followed for good.
+repo=$(git -C "$repo" rev-parse --show-toplevel) || fail "no git checkout at $repo"
 commit=$(git -C "$repo" rev-parse --verify --quiet "${ref}^{commit}") || fail "no commit named $ref"
 # The version the app reports is upstream's newest stable tag under the commit,
 # stamped as upstream's release workflow stamps it; package.json's own version

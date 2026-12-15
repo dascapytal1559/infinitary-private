@@ -1,10 +1,13 @@
 import { execFile, spawn } from "node:child_process";
 import {
   chmodSync,
+  copyFileSync,
   existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
+  realpathSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { join, resolve } from "node:path";
@@ -12,6 +15,8 @@ import { promisify } from "node:util";
 import { afterEach, describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../hostEnv";
+import { git } from "../workspace/git";
+import { readForkBuild } from "./forkUpdates";
 
 // The captain's report that the app closed for its update and did not reopen,
 // and the fix they approved: the way back holds no working copies, the app
@@ -171,3 +176,66 @@ fi`);
     });
   },
 );
+
+// A checkout moved, with a link left at its old path: the app's updater hands the
+// script the path the last build recorded, so a link would be recorded for good.
+describe.runIf(process.platform === "darwin")("building the fork", { timeout: 30_000 }, () => {
+  it("records the checkout's real folder when it is handed a linked one", async () => {
+    const root = scratchDir("go-live-");
+    const bin = join(root, "bin");
+    const repo = join(root, "repo");
+    const linked = join(root, "linked");
+    const installPath = join(root, "Applications", "Infinitary.app");
+    const into = join(root, "into");
+    for (const dir of [bin, join(repo, "packaging")]) mkdirSync(dir, { recursive: true });
+    writeFileSync(
+      join(repo, "packaging", "mac-installation.json"),
+      JSON.stringify({ attribute: "inf.test.receipt", path: "Contents/Resources/receipt" }),
+    );
+    await git(repo, ["init", "-q", "-b", "main"]);
+    await git(repo, ["config", "user.name", "Test"]);
+    await git(repo, ["config", "user.email", "test@example.com"]);
+    await git(repo, ["add", "-A"]);
+    await git(repo, ["commit", "-q", "-m", "release"]);
+    await git(repo, ["tag", "v0.8.17"]);
+    symlinkSync(repo, linked);
+
+    // The build's tools: packaging leaves an app of the tagged version, and
+    // node still runs the script's own one-line programs.
+    program(
+      join(bin, "pnpm"),
+      `if [ "$2" = electron-builder ]; then
+  app=dist/mac-universal/Infinitary.app/Contents
+  mkdir -p "$app/Resources"
+  /usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string 0.8.17" "$app/Info.plist"
+fi`,
+    );
+    program(
+      join(bin, "node"),
+      `case "$1" in scripts/*) exit 0 ;; esac\nexec "${process.execPath}" "$@"`,
+    );
+    program(join(bin, "xattr"), `[ "$1" != -p ]`);
+    program(join(bin, "codesign"), "exit 0");
+    program(join(bin, "go"), "exit 0");
+
+    await promisify(execFile)("bash", [SCRIPT, "--build-only", "--repo", linked, "--into", into], {
+      env: {
+        ...hostEnv({
+          FORK_INSTALL_PATH: installPath,
+          FORK_SIGN_IDENTITY: "-",
+          TMPDIR: root,
+        }),
+        PATH: `${bin}:/usr/bin:/bin:/usr/sbin:/sbin`,
+      },
+    });
+
+    // Read as the installed app reads it, from where it was built to install into.
+    const resources = join(installPath, "Contents", "Resources");
+    mkdirSync(resources, { recursive: true });
+    copyFileSync(
+      join(into, "Infinitary.app", "Contents", "Resources", "fork-build.json"),
+      join(resources, "fork-build.json"),
+    );
+    expect(readForkBuild(resources)?.repo).toBe(realpathSync(repo));
+  });
+});
