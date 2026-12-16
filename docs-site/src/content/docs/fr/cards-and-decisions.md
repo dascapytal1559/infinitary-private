@@ -17,7 +17,7 @@ source:
   "#old-and-new-wording":
     "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
-    "8861058583725f9d"
+    "c82dff0af2d8a52c"
   "#pointing-at-part-of-a-card":
     "59a116f170d01d5d"
   "#pointing-at-a-picture":
@@ -37,7 +37,7 @@ source:
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
-    "fec07919567b1a5e"
+    "ccde36ef90af56b9"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Cartes et décisions
@@ -141,6 +141,7 @@ Une formulation très longue, ou qui n'a presque rien en commun avec la formulat
 ## Le champ de réponse et le fil {#the-reply-field-and-the-thread}
 
 Chaque carte a, sous son corps, un champ qui indique « quelque chose à ajouter ? », sauf la carte de bienvenue.
+Une carte qui a son propre champ masqué, comme un champ de mot de passe, n’a pas ce champ : appuyez sur **Discuter** pour ouvrir son fil et écrivez-y.
 Une réponse sous une carte affichée pendant que votre second est arrêté attend son retour, et la carte reste affichée jusqu’à ce que votre second y réponde.
 
 - Tapez-y et appuyez sur **Discuter** pour envoyer une réponse sans choisir.
@@ -319,6 +320,7 @@ La carte qui annonce l’étape et la carte de l’étape elle-même expliquent 
 Après la fusion du changement ou l’approbation du plan, chacune de ces actions revient sous forme de carte à part.
 Faites ce qu’elle dit, puis appuyez sur son bouton pour confirmer.
 Si cela n’a pas marché, collez ce que vous avez vu dans son champ et choisissez **Ça n’a pas marché**, et votre second organise une correction.
+Une carte avec un champ de mot de passe n’a pas de tel champ : appuyez sur **Discuter**, envoyez ce que vous avez vu, puis choisissez **Ça n’a pas marché**.
 Une étape sur un site web peut aussi proposer **Le faire dans le navigateur de l’équipage** : votre second lance une tâche qui fait l’étape dans le navigateur de l’équipage, et vous n’y faites que vous connecter, saisir un code, payer ou choisir.
 **Pas maintenant** la laisse sous En attente de vous dans Tâches.
 **Refuser** indique que vous ne le ferez pas : la carte se ferme, l’étape est abandonnée, et votre second reçoit votre refus avec ce que vous avez écrit.

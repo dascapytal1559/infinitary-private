@@ -17,7 +17,7 @@ source:
   "#old-and-new-wording":
     "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
-    "8861058583725f9d"
+    "c82dff0af2d8a52c"
   "#pointing-at-part-of-a-card":
     "59a116f170d01d5d"
   "#pointing-at-a-picture":
@@ -37,7 +37,7 @@ source:
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
-    "fec07919567b1a5e"
+    "ccde36ef90af56b9"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Thẻ và quyết định
@@ -141,6 +141,7 @@ Cách viết rất dài, hoặc gần như không có gì chung với cách vi�
 ## Ô trả lời và chuỗi trao đổi {#the-reply-field-and-the-thread}
 
 Mọi thẻ đều có một ô dưới phần thân ghi “có gì muốn thêm không?”, trừ thẻ chào mừng.
+Thẻ có ô che riêng, chẳng hạn ô mật khẩu, thì không có ô này: nhấn **Trò chuyện** để mở chuỗi trao đổi của thẻ và viết ở đó.
 Câu trả lời dưới một thẻ được hiển thị khi thuyền phó của bạn đang ngừng hoạt động sẽ chờ đến khi thuyền phó trở lại, và thẻ vẫn ở đó cho đến khi thuyền phó trả lời tại đó.
 
 - Gõ vào ô và nhấn **TrÃ² chuyá»n** để gửi câu trả lời mà không chọn.
@@ -319,6 +320,7 @@ Lời đề xuất và thẻ riêng của bước giải thích vì sao thủy t
 Sau khi bạn gộp thay đổi hoặc phê duyệt kế hoạch, mỗi việc như vậy trở lại thành một thẻ riêng.
 Hãy làm theo những gì thẻ nói, rồi nhấn nút của thẻ để xác nhận.
 Nếu không được, hãy dán những gì bạn thấy vào ô của thẻ và chọn **Không thành công**, và thuyền phó của bạn sẽ sắp xếp cách khắc phục.
+Thẻ có ô mật khẩu thì không có ô đó: nhấn **Trò chuyện**, gửi những gì bạn thấy, rồi chọn **Không thành công**.
 Một bước làm trên trang web cũng có thể có **Làm trong trình duyệt của thủy thủ đoàn**: thuyền phó của bạn bắt đầu một tác vụ làm bước đó trong trình duyệt của thủy thủ đoàn, còn bạn chỉ đăng nhập, nhập mã, thanh toán hoặc chọn ở đó.
 **Để sau** để nó lại dưới Đang chờ bạn trong Tác vụ.
 **Từ chối** cho biết bạn sẽ không làm việc đó: thẻ đóng lại, bước bị bỏ qua, và thuyền phó của bạn nhận được lời từ chối của bạn kèm mọi điều bạn đã gõ.

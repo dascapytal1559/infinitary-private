@@ -17,7 +17,7 @@ source:
   "#old-and-new-wording":
     "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
-    "8861058583725f9d"
+    "c82dff0af2d8a52c"
   "#pointing-at-part-of-a-card":
     "59a116f170d01d5d"
   "#pointing-at-a-picture":
@@ -37,7 +37,7 @@ source:
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
-    "fec07919567b1a5e"
+    "ccde36ef90af56b9"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Karten und Entscheidungen
@@ -141,6 +141,7 @@ Eine sehr lange Formulierung oder eine, die kaum etwas mit der aktuellen gemeins
 ## Das Antwortfeld und der Verlauf {#the-reply-field-and-the-thread}
 
 Jede Karte hat unter ihrem Text ein Feld mit dem Hinweis „noch etwas hinzuzufügen?“, außer der Begrüßungskarte.
+Eine Karte mit einem eigenen verdeckten Feld, etwa einem Passwortfeld, hat dieses Feld nicht: Drück auf **Chat**, um ihren Verlauf zu öffnen, und schreib dort.
 Eine Antwort unter einer Karte, die erscheint, während dein erster Offizier ausfällt, wartet, bis er zurück ist, und die Karte bleibt, bis dein erster Offizier dort antwortet.
 
 - Schreib hinein und drück auf **Chat**, um eine Antwort zu senden, ohne zu wählen.
@@ -319,6 +320,7 @@ Die Karte, die den Schritt ankündigt, und die Karte des Schritts selbst erklär
 Nachdem du die Änderung zusammengeführt oder den Plan genehmigt hast, kommt jedes davon als eigene Karte zurück.
 Tu, was sie sagt, und drück dann ihre Schaltfläche zur Bestätigung.
 Hat es nicht funktioniert, füg in ihr Feld ein, was du gesehen hast, und wähl **Es ist fehlgeschlagen**, und dein erster Offizier sorgt für eine Lösung.
+Eine Karte mit Passwortfeld hat kein solches Feld: Drück auf **Chat**, schick, was du gesehen hast, und wähl dann **Es ist fehlgeschlagen**.
 Ein Schritt auf einer Website kann außerdem **Im Browser der Crew erledigen** anbieten: Dein erster Offizier startet eine Aufgabe, die den Schritt im Browser der Crew erledigt, und du meldest dich dort nur an, gibst einen Code ein, bezahlst oder wählst.
 **Nicht jetzt** lässt es in „Aufgaben“ unter „Wartet auf dich“ liegen.
 **Ablehnen** heißt, dass du es nicht tust: Die Karte schließt sich, der Schritt wird verworfen, und dein erster Offizier erfährt dein Nein mit allem, was du geschrieben hast.

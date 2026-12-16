@@ -100,6 +100,7 @@ Wording that is very long, or shares almost nothing with the current wording, sh
 ## The reply field and the thread
 
 Every card has a field under its body that reads "anything to add?", except the welcome.
+A card with a masked field of its own, such as a password field, has no such field: press **Chat** to open its thread and write there.
 A reply under a card shown while your first mate is down waits until it is back, and the card stays up until your first mate answers there.
 
 - Type in it and press **Chat** to send a reply without choosing.
@@ -278,6 +279,7 @@ The offer and the step’s own card explain why the crew cannot do the step for 
 After you merge the change or approve the plan, each of these comes back as a card of its own.
 Do what it says, then press its button to confirm.
 If it did not work, paste what you saw into its field and choose **It failed**, and your first mate arranges a fix.
+A card with a password field has no such field: press **Chat**, send what you saw, then choose **It failed**.
 A step done on a website can also offer **Do it in the crew's browser**: your first mate starts a task that does the step in the crew's browser, and you only sign in, enter a code, pay or choose there.
 **Not now** leaves it under Waiting on you in Tasks.
 **Decline** says you will not do it: the card closes, the step is dropped, and your first mate hears your no with anything you typed.

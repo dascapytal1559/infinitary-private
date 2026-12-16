@@ -985,7 +985,7 @@ export class TaskDeliveries {
         cardId: `card-fm-required-action-${id}`,
         presentedGeneration: prior?.presentedGeneration ?? 0,
         activatedAt: prior?.activatedAt ?? this.writer.now(),
-        // A re-filing leaves a Run in Terminal still out on the step (`dropTerminalRun`).
+        // A re-filing leaves a run still out on the step (`dropTerminalRun`).
         ...(prior?.opened ? { opened: prior.opened } : {}),
       };
       this.writer.writeDeliveryRecords(id, { captainAction: state });
@@ -1272,7 +1272,7 @@ export class TaskDeliveries {
   }
 
   /**
-   * "blocked" waits for work it needs; `opened` marks a Run in Terminal still out, and a
+   * "blocked" waits for work it needs; `opened` marks a run from the card still out, and a
    * deferral keeps it, since only the run's own result or loss ends it (`dropTerminalRun`).
    */
   deferCaptainAction(id: string, to?: Pick<CaptainAction, "state" | "opened">): void {
@@ -1284,7 +1284,7 @@ export class TaskDeliveries {
   }
 
   /**
-   * A Run in Terminal was heard or lost: `opened` goes. Its start put the card away as
+   * A run from the card was heard or lost: `opened` goes. Its start put the card away as
    * deferred; an open step a wait holds now waits as blocked instead, so the sweep shows it
    * once its waits clear, whichever wait came during the run: work linked meanwhile marks
    * nothing blocked while the card is away (`holdRequiredAction`), unlike a tag or event wait.

@@ -237,6 +237,7 @@ The existing card-button command and Tab/Enter reach the controls; reopening is 
 The record survives restart without a worker, repeated cards or a new reminder scheduler.
 It failed is an ordinary action button beside the completion button, with the same action keys and submission as every other choice.
 The captain can paste output into the card's field, then choose It failed to send the failure and those words together.
+A card with a password field draws no field of its own, so they send the output in its thread (Chat) and then choose It failed.
 The choice closes its offer without completing the operation; the host offers the outstanding action again on the same card and delivers the failure to the first mate through its thread, which only It failed does.
 The first mate arranges repair through the crew and answers with repair status there.
 Chat still sends a reply without choosing an action.

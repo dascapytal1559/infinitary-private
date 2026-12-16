@@ -17,7 +17,7 @@ source:
   "#old-and-new-wording":
     "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
-    "8861058583725f9d"
+    "c82dff0af2d8a52c"
   "#pointing-at-part-of-a-card":
     "59a116f170d01d5d"
   "#pointing-at-a-picture":
@@ -37,7 +37,7 @@ source:
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
-    "fec07919567b1a5e"
+    "ccde36ef90af56b9"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Tarjetas y decisiones
@@ -141,6 +141,7 @@ Una redacción muy larga, o que casi no comparte nada con la actual, se muestra 
 ## El campo de respuesta y el hilo {#the-reply-field-and-the-thread}
 
 Cada tarjeta tiene, debajo de su cuerpo, un campo que dice «¿algo que agregar?», salvo la de bienvenida.
+Una tarjeta con un campo oculto propio, como el de una contraseña, no tiene ese campo: presiona **Conversar** para abrir su hilo y escribe allí.
 Una respuesta bajo una tarjeta que aparece mientras tu primer oficial está detenido espera a que vuelva, y la tarjeta sigue ahí hasta que tu primer oficial responde en ella.
 
 - Escribe en él y presiona **Conversar** para enviar una respuesta sin elegir.
@@ -319,6 +320,7 @@ La tarjeta que anuncia el paso y la tarjeta del propio paso explican por qué la
 Después de fusionar el cambio o aprobar el plan, cada una de estas cosas vuelve como una tarjeta propia.
 Haz lo que dice y luego presiona su botón para confirmarlo.
 Si no funcionó, pega lo que viste en su campo y elige **Falló**, y tu primer oficial organiza una corrección.
+Una tarjeta con campo de contraseña no tiene ese campo: presiona **Conversar**, envía lo que viste y luego elige **Falló**.
 Un paso que se hace en un sitio web también puede ofrecer **Hacerlo en el navegador de la tripulación**: tu primer oficial inicia una tarea que hace el paso en el navegador de la tripulación, y tú allí solo inicias sesión, escribes un código, pagas o eliges.
 **Ahora no** la deja en Esperándote, en Tareas.
 **Rechazar** dice que no lo harás: la tarjeta se cierra, el paso se descarta y tu primer oficial recibe tu negativa con lo que hayas escrito.

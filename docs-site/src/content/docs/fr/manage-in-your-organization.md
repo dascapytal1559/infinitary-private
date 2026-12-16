@@ -7,7 +7,7 @@ source:
   "#allow-only-some-kinds-of-remote-connection":
     "7fd06f337df30086"
   "#ask-the-person-before-another-device-drives-a-computer":
-    "afd182ab4ca0e4e3"
+    "2441780854a6130c"
   "#approval-modes-and-automatic-review":
     "66c1a478bc69b9e8"
   "#the-reviewers-rules":
@@ -125,12 +125,13 @@ Sous Windows, régler cette stratégie sur **Désactivé**, ou l’activer sans 
 Un interrupteur de plus, `requireLocalApproval`, laisse l’accès à distance actif mais demande d’abord.
 Sur un ordinateur dont la propre stratégie le met à `true`, aucun autre appareil ne pilote Infinitary sur place tant que la personne devant cet ordinateur n’a pas donné son accord :
 
-- le second d’un autre ordinateur qui y ouvre une conversation de l’équipage, lui envoie des messages, en copie un fichier ou y met à jour Infinitary ;
+- le second d’un autre ordinateur qui y ouvre une conversation de l’équipage, lui envoie des messages, en copie un fichier ou y met à jour Infinitary, ou y exécute une étape administrateur avec un mot de passe saisi sur sa carte;
 - une fenêtre sur un autre ordinateur, ou un téléphone ou une tablette, qui pilote le second qui y vit.
 
 La personne répond dans la fenêtre d’Infinitary sur cet ordinateur, dans une notification du système avec **Autoriser** et **Pas maintenant**, ou, sur un ordinateur sans écran, avec `work allow` et `work end` dans un terminal.
 Un programme lancé par l’équipage ne peut pas répondre.
 Un accord nomme l’appareil qui l’a demandé et dure 8 heures, sauf si la personne y met fin plus tôt dans les Réglages ou avec `work end`.
+Un accord couvre tout ce qui précède sauf une mise à jour, y compris les étapes administrateur avec un mot de passe saisi.
 Une mise à jour demande à chaque fois, en nommant la version présente et celle qu’elle deviendrait.
 Dans un terminal, `work allow --update` autorise cette seule mise à jour.
 Pendant qu’un ordinateur attend, la tâche de l’autre appareil affiche **En attente d’un accord sur** cet ordinateur.

@@ -7,7 +7,7 @@ source:
   "#allow-only-some-kinds-of-remote-connection":
     "7fd06f337df30086"
   "#ask-the-person-before-another-device-drives-a-computer":
-    "afd182ab4ca0e4e3"
+    "2441780854a6130c"
   "#approval-modes-and-automatic-review":
     "66c1a478bc69b9e8"
   "#the-reviewers-rules":
@@ -125,12 +125,13 @@ description: 給管理員看的。透過 Mac 設定描述檔、Windows 群組原
 另一個開關 `requireLocalApproval` 會讓遠端存取保持開啟，但會先詢問。
 在自己的原則把它設為 `true` 的電腦上，在那台電腦前的人同意之前，其他裝置都不能在那裡操作 Infinitary：
 
-- 另一台電腦上的大副在那裡開啟船員對話、傳訊息給它、從那裡複製檔案，或在那裡更新 Infinitary；
+- 另一台電腦上的大副在那裡開啟船員對話、傳訊息給它、從那裡複製檔案，或在那裡更新 Infinitary，或用在卡片上輸入的密碼在那裡執行管理員步驟；
 - 另一台電腦上的視窗，或手機、平板，操作住在那裡的大副。
 
 那個人可以在那台電腦的 Infinitary 視窗中回答，也可以在有 **允許** 和 **暫時不要** 的系統通知中回答；在沒有螢幕的電腦上，則在終端機中用 `work allow` 和 `work end` 回答。
 船員啟動的程式無法回答。
 許可會寫明提出請求的裝置，持續 8 小時，除非那個人提前在設定中或用 `work end` 結束它。
+一次許可涵蓋上述除更新以外的所有操作，包括用輸入的密碼執行的管理員步驟。
 更新每次都會詢問，並寫明那裡的版本和將要更新到的版本。
 在終端機中，`work allow --update` 只允許這一次更新。
 電腦等待期間，另一台裝置上的任務會顯示 **正在等待許可**，並寫明那台電腦。

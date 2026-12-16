@@ -7,7 +7,9 @@ import {
   type TerminalStepRun,
 } from "@shared/terminalStep";
 import { describe, expect, it } from "vitest";
-import type { TypedWake } from "../orchestrator/wakes";
+import { renderWake, type TypedWake } from "../orchestrator/wakes";
+import { openInMemoryDatabase } from "../storage/db";
+import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
 import { type TerminalStepComputer, TerminalSteps, type TerminalStepsHost } from "./terminalSteps";
 
 // The #399 plan (docs/required-actions.md, "A step that runs in your
@@ -383,6 +385,22 @@ describe("Run with password", () => {
     );
     expect(f.offered).toEqual(["task-1"]);
     expect(f.told).toEqual([]);
+  });
+
+  // The first mate diagnoses a failure by the way the person ran the step.
+  it("tells the first mate the step was run with the password when it fails", async () => {
+    const f = administrator({ status: "ran", exit: 3, output: "error: flake" });
+    f.press();
+    expect(f.steps.check(f.terminalPress, "task-1")).toEqual({
+      refused: "words",
+      words: "This step is already running on Studio.",
+    });
+    await heard();
+    const inbox = new InboxStore(openInMemoryDatabase());
+    for (const wake of f.told) inbox.enqueue(FIRSTMATE_RECIPIENT, wake);
+    expect(inbox.allFor(FIRSTMATE_RECIPIENT).map(renderWake)).toEqual([
+      expect.stringContaining('the captain pressed Run with password on step "'),
+    ]);
   });
 
   it("opens an administrator step in the terminal with sudo in front", async () => {

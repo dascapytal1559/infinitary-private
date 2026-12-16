@@ -231,16 +231,19 @@ export type CaptainFacts =
     }
   | {
       /**
-       * The captain pressed Run in Terminal on a step's card and it did not
-       * complete the step: the command exited non-zero, or its folder was not
-       * ready, so nothing ran (docs/required-actions.md, "A step that runs in
-       * your terminal"). The card is offered again, as It failed does.
+       * The captain ran a step from its card, in their terminal or with their
+       * password, and it did not complete the step: the command exited
+       * non-zero, or its folder was not ready, so nothing ran
+       * (docs/required-actions.md, "A step that runs in your terminal"). The
+       * card is offered again, as It failed does.
        */
       kind: "terminal-step";
       task: { id: string; key: string };
       card: { id: string; title: string };
       /** The computer's name it ran on. */
       computer: string;
+      /** They ran it with Run with password, not in their terminal. */
+      password?: true;
       exit?: number;
       /** The end of its output, as the card's thread shows it. */
       output?: string;
@@ -670,9 +673,9 @@ function renderDeviceAdd(facts: Extract<WakeFacts, { kind: "device-add" }>): str
   return `[fm-op] the captain chose on your card to add the ${COMPUTER.one} at ${facts.address}, and it was not added. The app said: ${said} Tell the captain in full what happened and what it says to do, and offer the next step on one card: what those words say to try, or another way to add it.`;
 }
 
-/** How Run in Terminal ended without completing the step, as the first mate hears it once. */
+/** How a step's run ended without completing it, as the first mate hears it once. */
 function renderTerminalStep(facts: Extract<WakeFacts, { kind: "terminal-step" }>): string {
-  const lead = `[fm-op] the captain pressed Run in Terminal on step "${facts.card.title}" (${facts.task.key}, card ${facts.card.id}) on ${facts.computer}`;
+  const lead = `[fm-op] the captain pressed ${facts.password ? "Run with password" : "Run in Terminal"} on step "${facts.card.title}" (${facts.task.key}, card ${facts.card.id}) on ${facts.computer}`;
   // i18n-exempt: a wake served to the first mate, never shown to a person
   const how =
     facts.exit !== undefined

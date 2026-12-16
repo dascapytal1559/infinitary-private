@@ -1,7 +1,6 @@
 import { execFile, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { existsSync, statSync } from "node:fs";
-import { promisify } from "node:util";
 import {
   ADMINISTRATOR_STEP_ORDER,
   type AdministratorStepResult,
@@ -92,15 +91,29 @@ async function folderRefusal(
   if (!statSync(run.folder, { throwIfNoEntry: false })?.isDirectory())
     return { status: "not-run", reason: "folder-missing" };
   if (!run.version) return undefined;
-  const git = async (...args: string[]) =>
-    (
-      await promisify(execFile)(program, args, {
-        cwd: run.folder,
-        env: hostEnv(),
-        signal,
-        killSignal: "SIGKILL",
-      })
-    ).stdout.trim();
+  // Settled by the deadline itself: a git that exited can leave a helper holding
+  // its pipes, which `execFile` would wait for and its `signal` no longer ends.
+  const git = (...args: string[]) =>
+    new Promise<string>((resolve, reject) => {
+      if (signal.aborted) return reject(signal.reason);
+      const child = execFile(
+        program,
+        args,
+        { cwd: run.folder, env: hostEnv() },
+        (error, stdout) => {
+          signal.removeEventListener("abort", stop);
+          if (error) reject(error);
+          else resolve(stdout.trim());
+        },
+      );
+      const stop = () => {
+        child.stdout?.destroy();
+        child.stderr?.destroy();
+        child.kill("SIGKILL");
+        reject(signal.reason);
+      };
+      signal.addEventListener("abort", stop, { once: true });
+    });
   const head = await git("rev-parse", "HEAD").catch(() => "");
   if (head !== run.version) return { status: "not-run", reason: "folder-version", head };
   const edits = await git("status", "--porcelain").catch(() => "unreadable");

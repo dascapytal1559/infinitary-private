@@ -17,7 +17,7 @@ source:
   "#old-and-new-wording":
     "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
-    "8861058583725f9d"
+    "c82dff0af2d8a52c"
   "#pointing-at-part-of-a-card":
     "59a116f170d01d5d"
   "#pointing-at-a-picture":
@@ -37,7 +37,7 @@ source:
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
-    "fec07919567b1a5e"
+    "ccde36ef90af56b9"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Cartões e decisões
@@ -141,6 +141,7 @@ Uma redação muito longa, ou que quase não tem nada em comum com a atual, apar
 ## O campo de resposta e a conversa {#the-reply-field-and-the-thread}
 
 Todo cartão tem, embaixo do corpo, um campo que diz “algo a acrescentar?”, exceto o de boas-vindas.
+Um cartão com um campo oculto próprio, como o de senha, não tem esse campo: pressione **Chat** para abrir a conversa dele e escreva ali.
 Uma resposta em um cartão que aparece enquanto seu imediato está parado espera até ele voltar, e o cartão continua ali até seu imediato responder nele.
 
 - Digite nele e pressione **Chat** para enviar uma resposta sem escolher.
@@ -319,6 +320,7 @@ O cartão que anuncia a etapa e o cartão da própria etapa explicam por que a t
 Depois que você mescla a mudança ou aprova o plano, cada um desses itens volta como um cartão próprio.
 Faça o que ele diz e depois pressione o botão dele para confirmar.
 Se não deu certo, cole o que você viu no campo dele e escolha **Falhou**, e o seu imediato providencia uma correção.
+Um cartão com campo de senha não tem esse campo: pressione **Chat**, envie o que você viu e depois escolha **Falhou**.
 Uma etapa feita num site também pode oferecer **Fazer no navegador da tripulação**: o seu imediato inicia uma tarefa que faz a etapa no navegador da tripulação, e lá você só entra na conta, digita um código, paga ou escolhe.
 **Agora não** deixa o cartão em Aguardando você, em Tarefas.
 **Recusar** diz que você não vai fazer: o cartão fecha, a etapa é descartada e o seu imediato recebe a sua recusa com o que você escreveu.

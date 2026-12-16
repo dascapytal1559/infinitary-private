@@ -7,7 +7,7 @@ source:
   "#allow-only-some-kinds-of-remote-connection":
     "7fd06f337df30086"
   "#ask-the-person-before-another-device-drives-a-computer":
-    "afd182ab4ca0e4e3"
+    "2441780854a6130c"
   "#approval-modes-and-automatic-review":
     "66c1a478bc69b9e8"
   "#the-reviewers-rules":
@@ -125,12 +125,13 @@ En Windows, poner esa directiva en **Deshabilitada**, o habilitarla sin ninguna 
 Un interruptor más, `requireLocalApproval`, mantiene el acceso remoto activado, pero pregunta antes.
 En una computadora cuya propia directiva lo pone en `true`, ningún otro dispositivo controla Infinitary allí hasta que la persona frente a esa computadora lo permita:
 
-- el primer oficial de otra computadora que abre allí una conversación de la tripulación, le envía mensajes, copia un archivo desde ella o actualiza Infinitary allí;
+- el primer oficial de otra computadora que abre allí una conversación de la tripulación, le envía mensajes, copia un archivo desde ella o actualiza Infinitary allí, o ejecuta allí un paso de administrador con una contraseña escrita en su tarjeta;
 - una ventana en otra computadora, o un teléfono o una tableta, que controla al primer oficial que vive allí.
 
 La persona responde en la ventana de Infinitary en esa computadora, en una notificación del sistema con **Permitir** y **Ahora no**, o, en una computadora sin pantalla, con `work allow` y `work end` en una terminal.
 Un programa que inició la tripulación no puede responder.
 Un permiso nombra el dispositivo que lo pidió y dura 8 horas, salvo que la persona lo retire antes en Configuración o con `work end`.
+Un permiso cubre todo lo anterior salvo una actualización, incluidos los pasos de administrador con contraseña escrita.
 Una actualización pregunta cada vez, y nombra la versión que hay allí y la versión a la que pasaría.
 En una terminal, `work allow --update` permite solo esa actualización.
 Mientras una computadora espera, la tarea del otro dispositivo indica **Esperando permiso en** esa computadora.

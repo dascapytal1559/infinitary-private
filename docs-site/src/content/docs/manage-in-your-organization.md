@@ -52,12 +52,13 @@ On Windows, setting that policy to **Disabled**, or enabling it with no line, li
 One more switch, `requireLocalApproval`, keeps remote access on but asks first.
 On a computer whose own policy sets it to `true`, no other device drives Infinitary there until the person at that computer says yes:
 
-- the first mate on another computer opening a crew conversation there, giving one words, copying a file from it, or updating Infinitary there;
+- the first mate on another computer opening a crew conversation there, giving one words, copying a file from it, updating Infinitary there, or running an administrator step there with a password typed on its card;
 - a window on another computer, or a phone or tablet, controlling the first mate that lives there.
 
 The person answers in Infinitary's window on that computer, in a system notification with **Allow** and **Not now**, or, on a computer with no screen, with `work allow` and `work end` in a terminal.
 A program the crew started cannot answer.
 A yes names the device that asked and lasts 8 hours, unless the person ends it sooner in Settings or with `work end`.
+One yes covers everything above except an update, administrator steps run with a typed password included.
 An update asks every time, naming the version there and the version it would become.
 In a terminal, `work allow --update` lets that one update run.
 While a computer waits, the other device's task reads **Waiting for a yes on** that computer.

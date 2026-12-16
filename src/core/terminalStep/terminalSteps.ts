@@ -81,7 +81,7 @@ export class TerminalSteps {
   /** The computer each pressed step opens on, from its click's check to its start. */
   private readonly chosen = new Map<string, string>();
   /** Steps open in a terminal now, by task, with the computer. */
-  private readonly running = new Map<string, string>();
+  private readonly running = new Map<string, { computer: string; password: boolean }>();
 
   constructor(private readonly host: TerminalStepsHost) {}
 
@@ -126,7 +126,9 @@ export class TerminalSteps {
     if (open)
       return {
         refused: "words",
-        words: m.cardRequiredActionTerminalOpen({ computer: this.name(open) }),
+        words: open.password
+          ? m.cardRequiredActionPasswordRunning({ computer: this.name(open.computer) })
+          : m.cardRequiredActionTerminalOpen({ computer: this.name(open.computer) }),
       };
     const here = terminal.on.find((id) => this.host.inFrontOf(id));
     if (!here)
@@ -180,7 +182,7 @@ export class TerminalSteps {
     if (open)
       return {
         started: false,
-        words: m.cardRequiredActionPasswordRunning({ computer: this.name(open) }),
+        words: m.cardRequiredActionPasswordRunning({ computer: this.name(open.computer) }),
       };
     const computer = this.host.computers().find((entry) => entry.id === computerId);
     if (!computer) return gone;
@@ -192,7 +194,7 @@ export class TerminalSteps {
     const run = this.runOf(taskId, task.key, action, generation, terminal);
     const unsendable = this.host.unsendable(computerId, run, input.password);
     if (unsendable) return { started: false, words: unsendable };
-    this.running.set(taskId, computerId);
+    this.running.set(taskId, { computer: computerId, password: true });
     this.host.takeDown(taskId);
     this.host.opened(taskId, { runId: run.runId, computer: computerId });
     this.host.say(action.cardId, m.cardRequiredActionPasswordStarted({ computer: computer.name }));
@@ -244,7 +246,7 @@ export class TerminalSteps {
         ? { ...declared, command: administratorCommand(declared.command) }
         : declared;
     const computer = this.name(computerId);
-    this.running.set(press.task, computerId);
+    this.running.set(press.task, { computer: computerId, password: false });
     this.host.opened(press.task, { runId: run.runId, computer: computerId });
     this.host.say(action.cardId, m.cardRequiredActionTerminalOpened({ computer }));
     let result: TerminalStepResult;
@@ -301,7 +303,11 @@ export class TerminalSteps {
         return;
       this.host.offerAgain(taskId);
       if (result.exit !== 0)
-        this.tellFailed(taskId, action, computer, { exit: result.exit, output: result.output });
+        this.tellFailed(taskId, action, computer, {
+          exit: result.exit,
+          output: result.output,
+          ...(password ? { password: true as const } : {}),
+        });
       return;
     }
     if (result.status === "not-run") {
@@ -339,6 +345,7 @@ export class TerminalSteps {
       if (result.reason !== "closed" && result.reason !== "declined")
         this.tellFailed(taskId, action, computer, {
           refused: result.reason,
+          ...(password ? { password: true as const } : {}),
           ...(result.head ? { head: result.head } : {}),
         });
       return;
@@ -355,7 +362,9 @@ export class TerminalSteps {
     taskId: string,
     action: CaptainAction,
     computer: string,
-    outcome: { exit: number; output: string } | { refused: string; head?: string },
+    outcome: ({ exit: number; output: string } | { refused: string; head?: string }) & {
+      password?: true;
+    },
   ): void {
     const task = this.host.task(taskId);
     this.host.tell({

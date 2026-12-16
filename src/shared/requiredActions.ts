@@ -222,7 +222,7 @@ export const captainActionSchema = z.object({
     })
     .optional(),
   /**
-   * A Run in Terminal whose result the home still waits for. One left at a
+   * A run from the card, in a terminal or with a password, whose result the home still waits for. One left at a
    * start can no longer arrive, so that start offers the step again.
    */
   opened: z.object({ runId: z.string(), computer: z.string() }).optional(),

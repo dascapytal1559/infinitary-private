@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -92,19 +92,24 @@ describe("an administrator step run with a typed password", () => {
     expect(sudo.argv()).toBe("");
   });
 
-  it("starts no sudo when the folder's git outlasts the limit", async () => {
+  // A git that exited can still leave a helper holding its output.
+  it.each([
+    ["is still running", "exec sleep 8"],
+    ["left a program holding its output", 'sleep 8 & echo $! > "$0.left"'],
+  ])("starts no sudo when the folder's git %s past the limit", async (_, script) => {
     const sudo = standInSudo("asks", PASSWORD);
     const git = join(sudo.root, "git");
-    writeFileSync(git, "#!/bin/sh\nexec sleep 8\n", { mode: 0o700 });
+    writeFileSync(git, `#!/bin/sh\n${script}\n`, { mode: 0o700 });
     const password = Buffer.from(PASSWORD);
     const started = Date.now();
     const result = await runAsAdministrator(
       { ...run("echo switched"), folder: sudo.root, version: "a".repeat(40) },
       password,
-      { sudo: sudo.program, git, limitMs: 300 },
+      { sudo: sudo.program, git, limitMs: 2_000 },
     );
+    if (existsSync(`${git}.left`)) process.kill(Number(readFileSync(`${git}.left`, "utf8")));
     expect(result).toEqual({ status: "not-run", reason: "sudo-failed" });
-    expect(Date.now() - started).toBeLessThan(5_000);
+    expect(Date.now() - started).toBeLessThan(6_000);
     expect(sudo.argv()).toBe("");
     expect(password.every((byte) => byte === 0)).toBe(true);
   });
