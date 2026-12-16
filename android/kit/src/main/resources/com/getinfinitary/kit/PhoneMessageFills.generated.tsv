@@ -1008,12 +1008,15 @@ cardRequiredActionPasswordField	computer
 cardRequiredActionPasswordNotAdmin	computer	
 cardRequiredActionPasswordNote	computer	
 cardRequiredActionPasswordOlder	computer	
+cardRequiredActionPasswordOneLine		
 cardRequiredActionPasswordRan	computer,exit	
 cardRequiredActionPasswordRun		
 cardRequiredActionPasswordRunning	computer	
 cardRequiredActionPasswordStarted	computer	
 cardRequiredActionPasswordSudoFailed	computer	
+cardRequiredActionPasswordTooLong	computer	
 cardRequiredActionPasswordWrong	computer	
+cardRequiredActionRanWithPassword		
 cardRequiredActionTagFound	tag	
 cardRequiredActionTerminalClosed		
 cardRequiredActionTerminalCompletes		
@@ -2646,6 +2649,7 @@ knowledgePanelWords
 knowledgePanelZoomIn		
 knowledgePanelZoomOut		
 knowledgePanelZoomSaid	percent	
+localYesAdministrator		
 localYesAllow		
 localYesAsksTo		
 localYesCliAllowed	devices	

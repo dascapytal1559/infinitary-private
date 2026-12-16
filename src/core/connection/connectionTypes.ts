@@ -363,10 +363,14 @@ export type HomeConnection = {
   ): Promise<unknown>;
   /**
    * How `ask` would frame an order on `channel` to a computer that runs work if it went now: the
-   * request id it would give and that computer's spelling of the channel; undefined while none in
+   * request id it would give, that computer's spelling of the channel and the changes that
+   * link's hello listed; undefined while none in
    * reach takes work. The id only grows while this connection lasts, and a new one starts again.
    */
-  framing?(deviceId: string, channel: string): { id: number; spelled: string } | undefined;
+  framing?(
+    deviceId: string,
+    channel: string,
+  ): { id: number; spelled: string; changes?: readonly string[] | undefined } | undefined;
   /**
    * Hears each computer that runs work come into reach, welcomed and taking
    * work, and go; answers its own unsubscribe.

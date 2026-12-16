@@ -1014,12 +1014,15 @@ public enum PhoneMessages {
     public static func `cardRequiredActionPasswordNotAdmin`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionPasswordNotAdmin", [`computer`]) }
     public static func `cardRequiredActionPasswordNote`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionPasswordNote", [`computer`]) }
     public static func `cardRequiredActionPasswordOlder`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionPasswordOlder", [`computer`]) }
+    public static func `cardRequiredActionPasswordOneLine`() -> String { PhoneWords.format("cardRequiredActionPasswordOneLine", []) }
     public static func `cardRequiredActionPasswordRan`(`computer`: String, `exit`: String) -> String { PhoneWords.format("cardRequiredActionPasswordRan", [`computer`, `exit`]) }
     public static func `cardRequiredActionPasswordRun`() -> String { PhoneWords.format("cardRequiredActionPasswordRun", []) }
     public static func `cardRequiredActionPasswordRunning`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionPasswordRunning", [`computer`]) }
     public static func `cardRequiredActionPasswordStarted`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionPasswordStarted", [`computer`]) }
     public static func `cardRequiredActionPasswordSudoFailed`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionPasswordSudoFailed", [`computer`]) }
+    public static func `cardRequiredActionPasswordTooLong`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionPasswordTooLong", [`computer`]) }
     public static func `cardRequiredActionPasswordWrong`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionPasswordWrong", [`computer`]) }
+    public static func `cardRequiredActionRanWithPassword`() -> String { PhoneWords.format("cardRequiredActionRanWithPassword", []) }
     public static func `cardRequiredActionTagFound`(`tag`: String) -> String { PhoneWords.format("cardRequiredActionTagFound", [`tag`]) }
     public static func `cardRequiredActionTerminalClosed`() -> String { PhoneWords.format("cardRequiredActionTerminalClosed", []) }
     public static func `cardRequiredActionTerminalCompletes`() -> String { PhoneWords.format("cardRequiredActionTerminalCompletes", []) }
@@ -2652,6 +2655,7 @@ public enum PhoneMessages {
     public static func `knowledgePanelZoomIn`() -> String { PhoneWords.format("knowledgePanelZoomIn", []) }
     public static func `knowledgePanelZoomOut`() -> String { PhoneWords.format("knowledgePanelZoomOut", []) }
     public static func `knowledgePanelZoomSaid`(`percent`: String) -> String { PhoneWords.format("knowledgePanelZoomSaid", [`percent`]) }
+    public static func `localYesAdministrator`() -> String { PhoneWords.format("localYesAdministrator", []) }
     public static func `localYesAllow`() -> String { PhoneWords.format("localYesAllow", []) }
     public static func `localYesAsksTo`() -> String { PhoneWords.format("localYesAsksTo", []) }
     public static func `localYesCliAllowed`(`devices`: String) -> String { PhoneWords.format("localYesCliAllowed", [`devices`]) }
@@ -8748,12 +8752,15 @@ extension PhoneWords {
         "cardRequiredActionPasswordNotAdmin": ["computer"],
         "cardRequiredActionPasswordNote": ["computer"],
         "cardRequiredActionPasswordOlder": ["computer"],
+        "cardRequiredActionPasswordOneLine": [],
         "cardRequiredActionPasswordRan": ["computer", "exit"],
         "cardRequiredActionPasswordRun": [],
         "cardRequiredActionPasswordRunning": ["computer"],
         "cardRequiredActionPasswordStarted": ["computer"],
         "cardRequiredActionPasswordSudoFailed": ["computer"],
+        "cardRequiredActionPasswordTooLong": ["computer"],
         "cardRequiredActionPasswordWrong": ["computer"],
+        "cardRequiredActionRanWithPassword": [],
         "cardRequiredActionTagFound": ["tag"],
         "cardRequiredActionTerminalClosed": [],
         "cardRequiredActionTerminalCompletes": [],
@@ -10386,6 +10393,7 @@ extension PhoneWords {
         "knowledgePanelZoomIn": [],
         "knowledgePanelZoomOut": [],
         "knowledgePanelZoomSaid": ["percent"],
+        "localYesAdministrator": [],
         "localYesAllow": [],
         "localYesAsksTo": [],
         "localYesCliAllowed": ["devices"],

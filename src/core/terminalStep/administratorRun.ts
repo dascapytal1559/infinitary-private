@@ -31,10 +31,14 @@ const SUDO_PROGRAMS = ["/usr/bin/sudo", "/run/wrappers/bin/sudo", "/bin/sudo"];
 /** How long a command may run before its outcome is unknown. */
 export const ADMINISTRATOR_STEP_LIMIT_MS = 3_600_000;
 
+/** How long a run that ended, or was told to, may still hold its pipes open. */
+const LET_GO_MS = 5_000;
+
 export type AdministratorRunOptions = {
   /** The program that runs the command as root, for tests and journeys. */
   sudo?: string;
   limitMs?: number;
+  letGoMs?: number;
 };
 
 /**
@@ -52,7 +56,10 @@ export async function runAsAdministrator(
     if (folder) return folder;
     const sudo = options.sudo ?? SUDO_PROGRAMS.find((program) => existsSync(program));
     if (!sudo) return { status: "not-run", reason: "sudo-failed" };
-    return await underSudo(sudo, run, password, options.limitMs ?? ADMINISTRATOR_STEP_LIMIT_MS);
+    return await underSudo(sudo, run, password, {
+      limitMs: options.limitMs ?? ADMINISTRATOR_STEP_LIMIT_MS,
+      letGoMs: options.letGoMs ?? LET_GO_MS,
+    });
   } finally {
     password.fill(0);
   }
@@ -75,7 +82,7 @@ function underSudo(
   sudo: string,
   run: TerminalStepRun,
   password: Buffer,
-  limitMs: number,
+  { limitMs, letGoMs }: { limitMs: number; letGoMs: number },
 ): Promise<AdministratorStepResult> {
   // Root's shell says this on the error stream before the command: everything
   // earlier is sudo's own, and nothing the command prints is read as sudo's.
@@ -83,7 +90,7 @@ function underSudo(
   return new Promise((resolve) => {
     const child = spawn(
       sudo,
-      // `-k` checks the typed password itself and leaves no sudo ticket.
+      // `-k` checks the typed password itself and makes no sudo ticket.
       [
         "-k",
         "-S",
@@ -92,7 +99,8 @@ function underSudo(
         "--",
         "/bin/sh",
         "-c",
-        `echo ${started} >&2; exec /bin/sh -c "$0"`, // i18n-exempt: shell code
+        // The command's own input is empty, whatever is left on sudo's.
+        `echo ${started} >&2; exec /bin/sh -c "$0" </dev/null`, // i18n-exempt: shell code
         run.command,
       ],
       {
@@ -110,14 +118,10 @@ function underSudo(
     const keep = (text: string) => {
       output = (output + text).slice(-2 * TERMINAL_OUTPUT_CHARS);
     };
-    // Nothing more goes on the input: the command reads its end, never the password.
+    // Nothing more goes on the input once sudo is past asking.
     const closeInput = () => {
       if (!child.stdin.writableEnded) child.stdin.end();
     };
-    const limit = setTimeout(() => {
-      timedOut = true;
-      child.kill("SIGTERM");
-    }, limitMs);
     child.stdin.on("error", () => {});
     child.stdout.setEncoding("utf8");
     child.stdout.on("data", keep);
@@ -128,6 +132,8 @@ function underSudo(
       const marker = before.indexOf(`${started}\n`);
       if (marker >= 0) {
         running = true;
+        // A sudo that asked for nothing leaves the password unused.
+        if (!typed) password.fill(0);
         closeInput();
         keep(before.slice(marker + started.length + 1));
         before = before.slice(0, marker);
@@ -137,6 +143,7 @@ function underSudo(
       else if (before.split(SUDO_PROMPT).length > 2 || sudoRejected(before))
         refused = "wrong-password";
       if (refused) {
+        password.fill(0);
         closeInput();
         return;
       }
@@ -152,14 +159,15 @@ function underSudo(
       }
     });
     let settled = false;
+    let lettingGo: NodeJS.Timeout | undefined;
     const settle = (result: AdministratorStepResult) => {
       if (settled) return;
       settled = true;
       clearTimeout(limit);
+      clearTimeout(lettingGo);
       resolve(result);
     };
-    child.once("error", () => settle({ status: "not-run", reason: "sudo-failed" }));
-    child.once("close", (code) => {
+    const ended = (code: number | null) => {
       if (timedOut) return settle({ status: "unknown" });
       if (running)
         return settle(
@@ -170,6 +178,32 @@ function underSudo(
       if (refused) return settle({ status: "not-run", reason: refused });
       const said = before.replaceAll(SUDO_PROMPT, "").trim().slice(-400);
       settle({ status: "not-run", reason: "sudo-failed", ...(said ? { said } : {}) });
-    });
+    };
+    // A program the command left behind can hold the pipes, and root's may ignore
+    // the signal or outlive sudo, so no run waits for them past `letGoMs`.
+    const letGo = (code: number | null) => {
+      lettingGo ??= setTimeout(() => {
+        for (const stream of [child.stdin, child.stdout, child.stderr]) stream.destroy();
+        child.kill("SIGKILL");
+        child.unref();
+        ended(code);
+      }, letGoMs);
+    };
+    const limit = setTimeout(() => {
+      timedOut = true;
+      child.kill("SIGTERM");
+      letGo(null);
+    }, limitMs);
+    // No process id means nothing started; any later error, such as a signal
+    // that was refused, says nothing of what ran.
+    child.on("error", () =>
+      settle(
+        child.pid === undefined
+          ? { status: "not-run", reason: "sudo-failed" }
+          : { status: "unknown" },
+      ),
+    );
+    child.once("exit", (code) => letGo(code));
+    child.once("close", ended);
   });
 }

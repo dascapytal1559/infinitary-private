@@ -955,12 +955,15 @@
 "cardRequiredActionPasswordNotAdmin" = "%1$@의 이 계정은 sudo를 쓸 수 없어서 아무것도 실행되지 않았어요.";
 "cardRequiredActionPasswordNote" = "%1$@의 sudo만 읽어요. 어디에도 저장하지 않아요.";
 "cardRequiredActionPasswordOlder" = "%1$@의 Infinitary는 이전 버전이라 비밀번호를 받을 수 없어요. 업데이트하거나 ‘터미널에서 실행’을 사용하세요.";
+"cardRequiredActionPasswordOneLine" = "비밀번호는 한 줄입니다. 다시 입력하세요.";
 "cardRequiredActionPasswordRan" = "%1$@에서 관리자로 실행됐고 상태 %2$@(으)로 끝났어요.";
 "cardRequiredActionPasswordRun" = "비밀번호로 실행";
 "cardRequiredActionPasswordRunning" = "이 단계는 이미 %1$@에서 실행 중이에요.";
 "cardRequiredActionPasswordStarted" = "%1$@에서 관리자로 실행 중이에요.";
 "cardRequiredActionPasswordSudoFailed" = "%1$@에서 sudo가 명령을 실행하지 못해서 단계가 아직 기다리고 있어요.";
+"cardRequiredActionPasswordTooLong" = "명령이 너무 길어 비밀번호와 함께 %1$@에 보낼 수 없습니다. 터미널에서 실행을 사용하세요.";
 "cardRequiredActionPasswordWrong" = "%1$@에서 비밀번호를 받아들이지 않아 아무것도 실행되지 않았어요. 다시 입력하세요.";
+"cardRequiredActionRanWithPassword" = "내 비밀번호로 실행함";
 "cardRequiredActionTagFound" = "태그 %1$@에 이 단계가 기다리던 작업이 포함되어 있어요.";
 "cardRequiredActionTerminalClosed" = "아무것도 실행되지 않았어요. Return 키를 누르기 전에 터미널이 닫혔어요.";
 "cardRequiredActionTerminalCompletes" = "명령이 상태 0으로 끝나면 이 단계가 완료돼요.";
@@ -2545,6 +2548,7 @@
 "knowledgePanelZoomIn" = "확대";
 "knowledgePanelZoomOut" = "축소";
 "knowledgePanelZoomSaid" = "확대 %1$@%%.";
+"localYesAdministrator" = "여기에서 관리자 권한으로 명령 실행. 허용하면 여기에서 크루 대화를 열고 파일에 접근할 수도 있습니다";
 "localYesAllow" = "허용";
 "localYesAsksTo" = "요청";
 "localYesCliAllowed" = "%1$@ 허용됨. 허용은 8시간 동안, 또는 끝낼 때까지 유지돼요. 업데이트는 매번 다시 물어요.";

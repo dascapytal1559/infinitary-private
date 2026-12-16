@@ -1,4 +1,5 @@
 {
+  "localYesAdministrator": "Ejecutar aquí un comando como administrador. Un sí también le permite abrir aquí conversaciones de la tripulación y acceder a archivos",
   "localYesAllow": "Permitir",
   "localYesAsksTo": "Pide",
   "localYesCliAllowed": "Permitido a {devices}. Un permiso dura 8 horas, o hasta que lo retires; una actualización vuelve a preguntar cada vez.",

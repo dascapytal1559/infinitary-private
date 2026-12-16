@@ -1,4 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
+import type { PasswordStepPress } from "@shared/terminalStep";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { SecretField, type SecretFieldHandle } from "../design";
@@ -13,16 +14,18 @@ import { SecretField, type SecretFieldHandle } from "../design";
  */
 export function StepPasswordField({
   cardId,
-  computers,
+  press,
   disabled,
   onRun,
 }: {
   cardId: string;
-  computers: readonly { id: string; name: string }[];
+  /** The offer this field was drawn for: what is typed here goes with no other. */
+  press: PasswordStepPress;
   disabled?: boolean;
   onRun: () => void;
 }) {
   const input = useRef<SecretFieldHandle>(null);
+  const { computers } = press;
   const [picked, setPicked] = useState(computers[0]?.id ?? "");
   const computer = computers.find((entry) => entry.id === picked) ?? computers[0];
   const computerId = computer?.id ?? "";
@@ -36,13 +39,13 @@ export function StepPasswordField({
         return undefined;
       }
       if (input.current) input.current.value = "";
-      return { computer: computerId, password };
+      return { press, computer: computerId, password };
     };
     readers.set(cardId, reader);
     return () => {
       if (readers.get(cardId) === reader) readers.delete(cardId);
     };
-  }, [cardId, computerId]);
+  }, [cardId, press, computerId]);
   useEffect(
     () => () => {
       if (input.current) input.current.value = "";
@@ -122,14 +125,14 @@ const SELECT: React.CSSProperties = {
 };
 
 /** The drawn fields, by card id: only Run with password reads them. */
-const readers = new Map<string, () => { computer: string; password: string } | undefined>();
+const readers = new Map<string, () => TypedStepPassword | undefined>();
+
+type TypedStepPassword = { press: PasswordStepPress; computer: string; password: string };
 
 /**
- * The password typed on a card and the computer it is for, read once: the
- * field empties. Undefined, with the field focused, when nothing is typed.
+ * The password typed on a card, the offer its field was drawn for and the
+ * computer it is for, read once: the field empties. Undefined, with the field focused, when nothing is typed.
  */
-export function takeStepPassword(
-  cardId: string,
-): { computer: string; password: string } | undefined {
+export function takeStepPassword(cardId: string): TypedStepPassword | undefined {
   return readers.get(cardId)?.();
 }

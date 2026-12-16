@@ -136,7 +136,7 @@ The served fleet-work text tells the crew to seek a way without administrator ri
 
 ### The declaration
 
-A required action may carry `terminal` (`requiredActionTerminalSchema`, `src/shared/terminalStep.ts`):
+A required action may carry `terminal` (`requiredActionTerminalSchema`, `src/shared/terminalStep.ts`), which the captain runs in their terminal or, for an `administrator` command, by typing their password on the card:
 
 - `command`: the exact text to run, newlines and tabs allowed.
 - `on`: the ids of the computers where it may open: `this-mac` for the first mate's own computer and a paired computer that runs work by its device id.
@@ -197,18 +197,24 @@ A wait the first mate puts on the step while its run is out, such as work it nee
 
 On an `administrator` step, every Mac window that lists the change also draws a masked password field under the card's body, outside its frame, with Run with password beside Run in Terminal; a step on several computers picks one above the field (`StepPasswordField`).
 Tab reaches the field and Enter runs.
+As on a secret's card, no reply field is drawn under it; Chat opens the thread beside the card (`docs/card-threads.md`).
 A phone and a window on another system draw neither.
 
-The password goes in its own request, `inf:cards:step-password`, with the step's task, generation and computer and the shown card's one-time pass; no card choice, answer, thread line, feed line, log, journal or task record holds it.
+The password goes in its own request, `inf:cards:step-password`, with the step's task, generation and computer and the one-time pass the field was drawn with; no card choice, answer, thread line, feed line, log, journal or task record holds it.
+It is one line.
+Only the person sends it: the command never reaches the request, and the local door refuses a crew program.
+A computer is sent it only while the link the order goes on lists the change and the order fits one secret frame; otherwise the card stays up and says so.
 The card comes down while the command runs, which spends the pass.
 The home runs the command itself for `this-mac` and sends another computer that runs work the secret `inf:computer:administrator-step` order, which waits for that computer's own yes where its policy asks for one.
 
 The named computer runs the same folder and version checks as the terminal wrapper, then `sudo -k -S` with Infinitary's fixed prompt and `/bin/sh -c` and the command, in the C locale (`runAsAdministrator`, `src/core/terminalStep/administratorRun.ts`).
-It writes the password once, only when sudo's own prompt asks, then zeroes it and closes sudo's input, so nothing the command starts can read it.
-`-k` asks every time and leaves no sudo ticket.
+It writes the password once, only when sudo's own prompt asks, then zeroes it and closes sudo's input.
+The command's own input is empty.
+`-k` asks every time and makes no sudo ticket; one the person's own terminal already holds is left as it was.
 Where sudo asks for nothing, no password is written.
 The command has no terminal and no input, so it must ask nothing once it starts.
-It is stopped after an hour, and its step then reads as unknown.
+It is stopped after an hour, and its step then reads as unknown, even where the command ignores the signal and keeps running.
+A program the command leaves holding its output is waited for a few seconds only.
 
 The result is the terminal step's: exit 0 completes a step with completion `terminal`, and any other end offers the step again.
 A wrong password and an account sudo refuses say so on the card and wake no one.
@@ -276,4 +282,4 @@ The observer consumes only a fresh authenticated connection hello through `WorkD
 Every requirement must match that device and version, the connection must take work, and prerequisites must already be satisfied.
 Unreachable, incompatible or stale facts leave the action unconfirmed.
 Observed results read “Checked by your first mate”.
-There is no arbitrary remote check or command runner: a terminal step runs only after the captain's Return in their own terminal.
+There is no arbitrary remote check or command runner: a terminal step runs only what its card shows, after the captain's Return in their own terminal or their password on the card ("Run with password").

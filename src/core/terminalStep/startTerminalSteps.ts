@@ -1,14 +1,18 @@
 import { deviceRunsWork, isPhone } from "@shared/devices";
+import * as m from "@shared/i18n/messages.generated";
 import {
   ADMINISTRATOR_STEP_ORDER,
+  type AdministratorStepResult,
   administratorStepResultSchema,
-  PASSWORD_STEP_OP,
-  passwordStepPressSchema,
+  stepPasswordPress,
   TERMINAL_HOME_ID,
   TERMINAL_STEP_ORDER,
+  type TerminalStepRun,
   terminalStepResultSchema,
 } from "@shared/terminalStep";
 import { listsChange } from "../connection/contractChanges";
+import { orderFrameBytes } from "../connection/orderFrame";
+import { SECRET_ORDER_MAX_BYTES } from "../connection/outbox";
 import { ADMINISTRATOR_STEP, TERMINAL_STEP } from "../connection/terminalStepCompatibility";
 import { askedInFrontOf } from "../devices/askedInFrontOf";
 import type { DevicePairing } from "../devices/pairing";
@@ -45,7 +49,7 @@ export function startTerminalSteps({
   tasks: TaskService;
   supervisor: Pick<CrewSupervisor, "cards" | "hostOps">;
   devices: Pick<DevicePairing, "list">;
-  workDevices: Pick<WorkDevices, "ask" | "version">;
+  workDevices: Pick<WorkDevices, "ask" | "framing">;
   standIns: Pick<StandIns, "terminalOpener" | "sudo">;
   tell: (wake: TypedWake) => void;
 }): TerminalSteps {
@@ -62,7 +66,9 @@ export function startTerminalSteps({
       .list()
       .filter((device) => deviceRunsWork(device.kind) && !isPhone(device))
       .map((device) => {
-        const changes = workDevices.version(device.id)?.changes;
+        // What the connection an order would go on lists, which an older one of
+        // the same computer may not.
+        const changes = workDevices.framing(device.id, ADMINISTRATOR_STEP_ORDER)?.changes;
         const unix = device.system === "macos" || device.system === "linux";
         return {
           id: device.id,
@@ -75,6 +81,21 @@ export function startTerminalSteps({
       }),
   ];
   tasks.delivery.terminalComputers.set(computers);
+  const nameOf = (id: string) => computers().find((computer) => computer.id === id)?.name ?? id;
+  const sudo = standIns.sudo ? { sudo: standIns.sudo } : {};
+  const sendAdministratorOrder = (computerId: string, run: TerminalStepRun, password: string) =>
+    // Sent once and never replayed, its frame made only as it goes (`secret`).
+    workDevices
+      .ask(computerId, ADMINISTRATOR_STEP_ORDER, [{ ...run, password }], { secret: true })
+      .then(
+        (answer) => administratorStepResultSchema.parse(answer),
+        (error): AdministratorStepResult => {
+          // That computer's own policy waits for a yes there: nothing ran, and its words say so.
+          if (error instanceof LocalYesRefusal)
+            return { status: "not-run", reason: "local-yes", said: error.message.slice(0, 400) };
+          throw error;
+        },
+      );
   const steps = new TerminalSteps({
     task: (id) => {
       const record = tasks.get(id);
@@ -96,34 +117,24 @@ export function startTerminalSteps({
         ? tasks.delivery.deferCaptainAction(id, { state: "deferred", opened: run })
         : tasks.delivery.dropTerminalRun(id),
     passwordPress: (cardId) => {
-      const arg = supervisor.cards
-        .get(cardId)
-        ?.actions.find(
-          (entry) => entry.effect?.kind === "host" && entry.effect.op === PASSWORD_STEP_OP,
-        )?.effect;
-      if (arg?.kind !== "host") return undefined;
-      return passwordStepPressSchema.safeParse(JSON.parse(arg.arg ?? "null")).data;
+      const card = supervisor.cards.get(cardId);
+      return card ? stepPasswordPress(card) : undefined;
+    },
+    unsendable: (computerId, run, password) => {
+      if (computerId === TERMINAL_HOME_ID) return undefined;
+      const framing = workDevices.framing(computerId, ADMINISTRATOR_STEP_ORDER);
+      if (!framing) return undefined;
+      const order = [{ ...run, password }];
+      return orderFrameBytes(framing.spelled, order, framing.id) > SECRET_ORDER_MAX_BYTES
+        ? m.cardRequiredActionPasswordTooLong({ computer: nameOf(computerId) })
+        : undefined;
     },
     takeDown: (id) => supervisor.cards.retireTaskCards(id, "answered"),
-    administer: async (computerId, run, password) => {
-      if (computerId === TERMINAL_HOME_ID)
-        return runAsAdministrator(run, Buffer.from(password, "utf8"), {
-          ...(standIns.sudo ? { sudo: standIns.sudo } : {}),
-        });
-      // Sent once and never replayed, its frame made only as it goes (`secret`).
-      try {
-        return administratorStepResultSchema.parse(
-          await workDevices.ask(computerId, ADMINISTRATOR_STEP_ORDER, [{ ...run, password }], {
-            secret: true,
-          }),
-        );
-      } catch (error) {
-        // That computer's own policy waits for a yes there: nothing ran, and its words say so.
-        if (error instanceof LocalYesRefusal)
-          return { status: "not-run", reason: "local-yes", said: error.message.slice(0, 400) };
-        throw error;
-      }
-    },
+    // Not async: a suspended frame would keep the password for the command's life.
+    administer: (computerId, run, password) =>
+      computerId === TERMINAL_HOME_ID
+        ? runAsAdministrator(run, Buffer.from(password, "utf8"), sudo)
+        : sendAdministratorOrder(computerId, run, password),
     offerAgain: (id) => {
       supervisor.cards.presentRequiredAction(id);
     },

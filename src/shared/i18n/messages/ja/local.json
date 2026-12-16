@@ -1,4 +1,5 @@
 {
+  "localYesAdministrator": "ここで管理者としてコマンドを実行する。許可すると、ここで乗組員の会話を開くことやファイルへのアクセスもできます",
   "localYesAllow": "許可",
   "localYesAsksTo": "依頼内容",
   "localYesCliAllowed": "{devices} を許可しました。許可は 8 時間、または終了するまで続きます。アップデートは毎回あらためて確認します。",

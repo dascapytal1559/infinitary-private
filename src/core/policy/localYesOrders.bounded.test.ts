@@ -20,7 +20,8 @@ import { gateHomeOrder } from "./localYesOrders";
  * The rule (INF-10846's approved plan; docs/managed-policy.md, "A yes on
  * this computer"): on a computer whose own policy sets
  * `requireLocalApproval`, no order from its home that opens a crew
- * conversation or gives one words, reaches a file, or replaces Infinitary
+ * conversation or gives one words, runs a command as administrator, reaches a
+ * file, or replaces Infinitary
  * there runs until the person at that computer said yes to that home; an
  * update runs only on a yes to that very update, naming its two versions,
  * and that yes is spent by it; while the policy does not ask, and for every
@@ -46,6 +47,8 @@ const UPDATES = [
   "inf:package:install",
 ];
 
+const ADMINISTRATOR = ["inf:computer:administrator-step"];
+
 /** Every order a home sends a computer that runs work. */
 const EVERY_ORDER = [
   ...new Set([
@@ -60,6 +63,7 @@ const EVERY_ORDER = [
     LOAD_ORDER,
     LEFT_BEHIND_ORDER,
     "inf:app:healthcheck",
+    ...ADMINISTRATOR,
   ]),
 ];
 
@@ -162,7 +166,8 @@ function reach(state: YesState, required: boolean): LocalYes {
 function expected(channel: string, state: YesState, required: boolean): boolean {
   if (!required) return true;
   if (UPDATES.includes(channel)) return state === "update-yes";
-  if (SESSION.includes(channel) || FILES.includes(channel)) return state === "yes";
+  if (SESSION.includes(channel) || FILES.includes(channel) || ADMINISTRATOR.includes(channel))
+    return state === "yes";
   return true;
 }
 

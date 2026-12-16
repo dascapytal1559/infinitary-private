@@ -53,6 +53,8 @@ export const localYesAskSchema = z.object({
   /** The asking device's name, as this computer knows it. */
   device: nameSchema,
   kind: localYesKindSchema,
+  /** One of the orders this ask holds runs a command as administrator. */
+  administrator: z.literal(true).optional(),
   /** An update's two versions; absent for every other kind. */
   versions: localYesVersionsSchema.optional(),
   /** When it was first asked, in ms since the epoch. */
@@ -161,7 +163,11 @@ export const localYesWorkStateSchema = z.object({
 export type LocalYesWorkState = z.infer<typeof localYesWorkStateSchema>;
 
 /** What one ask asks to do, as the window's sheet and the notification say it. */
-export function localYesAsksTo(ask: Pick<LocalYesAsk, "kind" | "versions">): string {
+export function localYesAsksTo(
+  ask: Pick<LocalYesAsk, "kind" | "versions" | "administrator">,
+): string {
+  // One yes covers every ask of the device but an update, so this one says so.
+  if (ask.administrator) return m.localYesAdministrator();
   switch (ask.kind) {
     case "session":
       return m.localYesSession();

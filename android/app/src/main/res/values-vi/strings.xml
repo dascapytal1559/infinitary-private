@@ -1120,12 +1120,15 @@
     <string name="cardRequiredActionPasswordNotAdmin">Tài khoản này trên %1$s không được dùng sudo, nên không có gì được chạy.</string>
     <string name="cardRequiredActionPasswordNote">Chỉ sudo trên %1$s đọc mật khẩu. Không nơi nào lưu lại.</string>
     <string name="cardRequiredActionPasswordOlder">%1$s đang chạy Infinitary bản cũ, không nhận được mật khẩu. Hãy cập nhật, hoặc dùng Chạy trong Terminal.</string>
+    <string name="cardRequiredActionPasswordOneLine">Mật khẩu chỉ có một dòng. Hãy nhập lại.</string>
     <string name="cardRequiredActionPasswordRan">Lệnh đã chạy với quyền quản trị trên %1$s và kết thúc với mã trạng thái %2$s.</string>
     <string name="cardRequiredActionPasswordRun">Chạy bằng mật khẩu</string>
     <string name="cardRequiredActionPasswordRunning">Bước này đang chạy trên %1$s.</string>
     <string name="cardRequiredActionPasswordStarted">Đang chạy với quyền quản trị trên %1$s.</string>
     <string name="cardRequiredActionPasswordSudoFailed">sudo không chạy được lệnh trên %1$s, nên bước này vẫn đang chờ.</string>
+    <string name="cardRequiredActionPasswordTooLong">Lệnh quá dài để gửi đến %1$s cùng mật khẩu. Hãy dùng Chạy trong Terminal.</string>
     <string name="cardRequiredActionPasswordWrong">%1$s không chấp nhận mật khẩu, nên không có gì được chạy. Hãy nhập lại.</string>
+    <string name="cardRequiredActionRanWithPassword">Đã chạy bằng mật khẩu của bạn</string>
     <string name="cardRequiredActionTagFound">Tag %1$s đã chứa công việc mà bước này chờ.</string>
     <string name="cardRequiredActionTerminalClosed">Không có gì chạy: terminal đã đóng trước khi bạn nhấn Return.</string>
     <string name="cardRequiredActionTerminalCompletes">Bước này hoàn tất khi lệnh kết thúc với mã trạng thái 0.</string>
@@ -2854,6 +2857,7 @@
     <string name="knowledgePanelZoomIn">Phóng to</string>
     <string name="knowledgePanelZoomOut">Thu nhỏ</string>
     <string name="knowledgePanelZoomSaid">Thu phóng %1$s%%.</string>
+    <string name="localYesAdministrator">Chạy một lệnh với quyền quản trị tại đây. Đồng ý cũng cho phép mở cuộc trò chuyện của đội và truy cập tệp tại đây</string>
     <string name="localYesAllow">Cho phép</string>
     <string name="localYesAsksTo">Muốn</string>
     <string name="localYesCliAllowed">Đã cho phép %1$s. Sự đồng ý kéo dài 8 giờ, hoặc đến khi bạn kết thúc; bản cập nhật lần nào cũng hỏi lại.</string>

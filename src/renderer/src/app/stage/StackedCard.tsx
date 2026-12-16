@@ -802,7 +802,7 @@ export function StackedCard({
                   // A step offered again starts with an empty field.
                   key={stepPassword.pass}
                   cardId={card.id}
-                  computers={stepPassword.computers}
+                  press={stepPassword}
                   disabled={Boolean(pending) || offWords !== null}
                   onRun={() =>
                     void onAction(stepPassword.actionId, "chrome", undefined, undefined, card)

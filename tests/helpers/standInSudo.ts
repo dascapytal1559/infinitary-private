@@ -8,9 +8,10 @@ export type SudoPolicy = "asks" | "nopasswd" | "not-admin";
 
 /**
  * A stand-in sudo saying sudo 1.9's own messages: it asks once for
- * `password`, runs what follows `--` as this user, and keeps every argument
- * and environment variable it was started with. It holds only the
- * password's checksum, so a search for the password finds no file of its own.
+ * `password`, runs what follows `--` as this user, and keeps every argument it
+ * was started with and whether its environment held the password, never the
+ * environment itself. It holds the password only as a checksum and in base64,
+ * so a search for the password finds no file of its own.
  */
 export function standInSudo(policy: SudoPolicy, password: string) {
   const root = scratchDir("infinitary-sudo-");
@@ -20,7 +21,7 @@ export function standInSudo(policy: SudoPolicy, password: string) {
     program,
     `#!/bin/sh
 printf '%s\\n' "$@" >> '${root}/argv'
-env >> '${root}/env'
+if env | grep -qF -- "$(printf '%s' '${Buffer.from(password).toString("base64")}' | base64 -d)"; then : > '${root}/env-held'; fi
 prompt=$(printf '%s' "$4" | sed 's/%%/%/g')
 while [ "$1" != "--" ]; do shift; done
 shift
@@ -38,5 +39,10 @@ exit 1
   );
   const read = (name: string) =>
     existsSync(join(root, name)) ? readFileSync(join(root, name), "utf8") : "";
-  return { program, root, argv: () => read("argv"), env: () => read("env") };
+  return {
+    program,
+    root,
+    argv: () => read("argv"),
+    environmentHeld: () => existsSync(join(root, "env-held")),
+  };
 }

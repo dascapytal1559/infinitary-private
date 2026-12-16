@@ -8,6 +8,7 @@ import { WebSocket } from "ws";
 import { connectClient } from "../../../tests/helpers/connectionClient";
 import { answersAt, changed, home, postPair } from "../../../tests/helpers/connectionHome";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { commandReaches } from "../axi/commandDoor";
 import { homeSocketUrl, pinnedSocket } from "../devices/dial";
 import type { ViewDeviceContact } from "./connection";
 import { dialLocalDoor, localDoorRunOf, readLocalDoor } from "./localDoor";
@@ -286,6 +287,18 @@ describe("the local door's yes at this computer", () => {
     // It read the socket's own two loopback ports, which name the program at the other end.
     expect(at.seen[0]?.clientPort).toBeGreaterThan(0);
     expect(at.seen[0]?.serverPort).toBeGreaterThan(0);
+  });
+
+  // INF-197's approved plan (docs/required-actions.md, "Run with password"): the card's
+  // press is the person's, so neither the command nor a crew program may send one.
+  it("refuses Run with password from a program the crew started and from the command", async () => {
+    const at = await withCaller("A program Infinitary started asked.");
+    const input = { task: "t", generation: 1, pass: "p", computer: "this-mac", password: "x" };
+    await expect(at.local.invoke("inf:cards:step-password", [input])).rejects.toThrow(
+      "A program Infinitary started asked.",
+    );
+    expect(at.asked.map((each) => each.channel)).not.toContain("inf:cards:step-password");
+    expect(commandReaches("inf:cards:step-password")).toBe(false);
   });
 
   it("passes the person's own answer on, and reads nothing for a channel that is not theirs", async () => {

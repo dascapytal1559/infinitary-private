@@ -23,6 +23,8 @@ export type LocalYesOrder = {
   /** The device's name as this computer knows it; its id when it knows none. */
   device: string;
   kind: LocalYesKind;
+  /** The order runs a command as administrator here. */
+  administrator?: true;
   /** An update's two versions; every update asks for its own yes. */
   versions?: LocalYesVersions;
 };
@@ -163,7 +165,19 @@ export class LocalYes {
       )
     )
       return { allowed: false, refusal: { kind: "local-yes", state: "refused", computer } };
-    if (!this.asks.some((ask) => sameAsk(ask, order))) {
+    const waiting = this.asks.findIndex((ask) => sameAsk(ask, order));
+    const held = this.asks[waiting];
+    if (held && order.administrator && !held.administrator) {
+      // Shown again, so no sheet or notice keeps the narrower words.
+      const ask: LocalYesAsk = { ...held, administrator: true };
+      this.asks[waiting] = ask;
+      this.changed();
+      for (const asker of this.askers) {
+        asker.withdraw(ask.id);
+        asker.show(ask);
+      }
+    }
+    if (!held) {
       if (this.asks.length >= LOCAL_YES_ASKS_MAX)
         return { allowed: false, refusal: { kind: "local-yes", state: "refused", computer } };
       const ask: LocalYesAsk = {
@@ -171,6 +185,7 @@ export class LocalYes {
         deviceId: order.deviceId,
         device: order.device,
         kind: order.kind,
+        ...(order.administrator ? { administrator: true as const } : {}),
         ...(order.kind === "update" && order.versions ? { versions: order.versions } : {}),
         at: now,
       };

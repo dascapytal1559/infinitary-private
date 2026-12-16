@@ -955,12 +955,15 @@
 "cardRequiredActionPasswordNotAdmin" = "Ce compte sur %1$@ n’a pas le droit d’utiliser sudo, rien n’a donc été exécuté.";
 "cardRequiredActionPasswordNote" = "Seul sudo sur %1$@ le lit. Rien ne le conserve.";
 "cardRequiredActionPasswordOlder" = "%1$@ utilise une version plus ancienne d’Infinitary qui ne peut pas recevoir de mot de passe. Mettez-la à jour, ou utilisez Exécuter dans Terminal.";
+"cardRequiredActionPasswordOneLine" = "Un mot de passe tient sur une ligne. Saisissez-le à nouveau.";
 "cardRequiredActionPasswordRan" = "Elle s’est exécutée en administrateur sur %1$@ et s’est terminée avec le statut %2$@.";
 "cardRequiredActionPasswordRun" = "Exécuter avec le mot de passe";
 "cardRequiredActionPasswordRunning" = "Cette étape est déjà en cours sur %1$@.";
 "cardRequiredActionPasswordStarted" = "Exécution en administrateur sur %1$@.";
 "cardRequiredActionPasswordSudoFailed" = "sudo n’a pas pu exécuter la commande sur %1$@, l’étape reste donc en attente.";
+"cardRequiredActionPasswordTooLong" = "La commande est trop longue pour être envoyée à %1$@ avec un mot de passe. Utilisez Exécuter dans Terminal.";
 "cardRequiredActionPasswordWrong" = "%1$@ n’a pas accepté le mot de passe, rien n’a donc été exécuté. Saisissez-le à nouveau.";
+"cardRequiredActionRanWithPassword" = "Exécutée avec votre mot de passe";
 "cardRequiredActionTagFound" = "Le tag %1$@ contient le travail qu'attendait cette étape.";
 "cardRequiredActionTerminalClosed" = "Rien ne s’est exécuté : le terminal s’est fermé avant que vous appuyiez sur Retour.";
 "cardRequiredActionTerminalCompletes" = "L’étape est terminée quand la commande se termine avec le statut 0.";
@@ -2545,6 +2548,7 @@
 "knowledgePanelZoomIn" = "Zoom avant";
 "knowledgePanelZoomOut" = "Zoom arrière";
 "knowledgePanelZoomSaid" = "Zoom %1$@ %%.";
+"localYesAdministrator" = "Exécuter ici une commande en administrateur. Un oui permet aussi d’ouvrir ici des conversations de l’équipage et d’accéder aux fichiers";
 "localYesAllow" = "Autoriser";
 "localYesAsksTo" = "Demande";
 "localYesCliAllowed" = "%1$@ autorisé. Un accord dure 8 heures, ou jusqu’à ce que vous y mettiez fin ; une mise à jour redemande à chaque fois.";

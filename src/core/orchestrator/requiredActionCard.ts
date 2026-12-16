@@ -134,7 +134,10 @@ export function requiredActionCard(
       (provenance?.waitingOn?.(taskId) ?? [])
         .map((title) => `<p>${saidMark(said("cardRequiredActionWaits", { task: title }))}</p>`)
         .join("") +
-      "<p>If this fails, paste the output below and choose It failed.</p>" +
+      // A card that draws the password field draws no reply field under it.
+      (password
+        ? "<p>If this fails in a terminal, paste its output in a reply and choose It failed.</p>"
+        : "<p>If this fails, paste the output below and choose It failed.</p>") +
       (ranCompletes
         ? saidMark(said("cardRequiredActionTerminalCompletes"), "p")
         : manual

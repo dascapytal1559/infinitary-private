@@ -1120,12 +1120,15 @@
     <string name="cardRequiredActionPasswordNotAdmin">%1$s のこのアカウントは sudo を使えないため、何も実行されませんでした。</string>
     <string name="cardRequiredActionPasswordNote">%1$s の sudo だけが読み取ります。どこにも保存されません。</string>
     <string name="cardRequiredActionPasswordOlder">%1$s の Infinitary は古く、パスワードを受け取れません。アップデートするか、「ターミナルで実行」を使ってください。</string>
+    <string name="cardRequiredActionPasswordOneLine">パスワードは 1 行です。もう一度入力してください。</string>
     <string name="cardRequiredActionPasswordRan">%1$s で管理者として実行され、終了ステータス %2$s で終わりました。</string>
     <string name="cardRequiredActionPasswordRun">パスワードで実行</string>
     <string name="cardRequiredActionPasswordRunning">このステップはすでに %1$s で実行中です。</string>
     <string name="cardRequiredActionPasswordStarted">%1$s で管理者として実行しています。</string>
     <string name="cardRequiredActionPasswordSudoFailed">%1$s で sudo がコマンドを実行できなかったため、ステップはまだ待機中です。</string>
+    <string name="cardRequiredActionPasswordTooLong">コマンドが長すぎるため、パスワードと一緒に %1$s へ送れません。「ターミナルで実行」を使ってください。</string>
     <string name="cardRequiredActionPasswordWrong">%1$s がパスワードを受け付けなかったため、何も実行されませんでした。もう一度入力してください。</string>
+    <string name="cardRequiredActionRanWithPassword">あなたのパスワードで実行しました</string>
     <string name="cardRequiredActionTagFound">タグ %1$s に、このステップが待っていた作業が含まれています。</string>
     <string name="cardRequiredActionTerminalClosed">何も実行されませんでした。Return キーを押す前にターミナルが閉じられました。</string>
     <string name="cardRequiredActionTerminalCompletes">コマンドが終了ステータス 0 で終わると、このステップは完了します。</string>
@@ -2854,6 +2857,7 @@
     <string name="knowledgePanelZoomIn">拡大</string>
     <string name="knowledgePanelZoomOut">縮小</string>
     <string name="knowledgePanelZoomSaid">ズーム %1$s%%。</string>
+    <string name="localYesAdministrator">ここで管理者としてコマンドを実行する。許可すると、ここで乗組員の会話を開くことやファイルへのアクセスもできます</string>
     <string name="localYesAllow">許可</string>
     <string name="localYesAsksTo">依頼内容</string>
     <string name="localYesCliAllowed">%1$s を許可しました。許可は 8 時間、または終了するまで続きます。アップデートは毎回あらためて確認します。</string>

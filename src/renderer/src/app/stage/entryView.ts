@@ -8,6 +8,7 @@ import {
 } from "@shared/cards";
 import type { DefaultCardSize } from "@shared/preferences";
 import { secretKeepFields } from "@shared/secrets";
+import { stepPasswordPress } from "@shared/terminalStep";
 import { dockedCardOf } from "../../cards/browserRequest";
 import {
   CONVERSATION_WIDTH,
@@ -112,7 +113,13 @@ export function entryView(
     (facts.threads[entry.id] ?? []).length +
     (facts.replyNotes?.[entry.id]?.length ?? 0) +
     (ended ? 1 : 0);
-  const chatFirst = replyable && !pastCard && secretKeepFields(entry) !== undefined;
+  // A card with a masked field keeps no reply field under it, where a mistaken
+  // paste and Return would post what was typed to the thread.
+  const chatFirst =
+    replyable &&
+    !pastCard &&
+    (secretKeepFields(entry) !== undefined ||
+      (!isHeldEntry(entry) && stepPasswordPress(entry) !== undefined));
   // A thread is there once it has a message, or on a Chat-first card once
   // the captain opened it.
   const there = count > 0 || (chatFirst && (facts.openedThreadIds?.includes(entry.id) ?? false));

@@ -1,4 +1,5 @@
 {
+  "localYesAdministrator": "Run a command as administrator here. A yes also lets it open crew conversations and reach files here",
   "localYesAllow": "Allow",
   "localYesAsksTo": "Asks to",
   "localYesCliAllowed": "Allowed {devices}. A yes lasts 8 hours, or until you end it; an update asks again each time.",

@@ -295,6 +295,22 @@ describe("the home's connection", () => {
     await again.close();
   });
 
+  // INF-197's approved plan: a password goes only on a link that lists the change, so the
+  // framing reads the link an order takes, not what a newer one that closed had said.
+  it("frames by the link an order goes on when a newer one closes over an older", async () => {
+    const at = await home();
+    const grant = await at.join("work", "Mini");
+    const listed = () =>
+      at.connection.framing?.(grant.deviceId, "inf:session:personal")?.changes ?? [];
+    const older = await connectClient(grant, { changes: ["older-change"] });
+    await expect.poll(listed).toEqual(["older-change"]);
+    const newer = await connectClient(grant, { changes: ["administrator-step"] });
+    await expect.poll(listed).toEqual(["administrator-step"]);
+    await newer.close();
+    await expect.poll(listed).toEqual(["older-change"]);
+    await older.close();
+  });
+
   it("gives work only to a computer whose version can hold a conversation", async () => {
     const at = await home();
     const grant = await at.join("work", "Mini");

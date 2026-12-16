@@ -6,3 +6,4 @@ A view that does not list it reads the step's command with sudo in front of it, 
 The home sends the inf:computer:administrator-step secret order, which runs the step there under sudo with the password on sudo's input, only to a Mac or Linux computer that lists this change.
 Run in Terminal on any computer is sent the command with sudo in front of it, so a computer that does not list this change opens it as before and never gets the new order.
 A captain action's `ran` can carry `password: true`, a run started by the typed password, which an older side drops.
+A computer's yes ask can carry `administrator: true`, which an older reader drops.

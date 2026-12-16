@@ -1390,12 +1390,15 @@
     <string name="cardRequiredActionPasswordNotAdmin">هذا الحساب على %1$s لا يُسمح له باستخدام sudo، لذا لم يعمل شيء.</string>
     <string name="cardRequiredActionPasswordNote">لا يقرؤها إلا sudo على %1$s. لا شيء يحتفظ بها.</string>
     <string name="cardRequiredActionPasswordOlder">يعمل على %1$s إصدار أقدم من Infinitary لا يستطيع استقبال كلمة سر. حدّثه، أو استخدم «تشغيل في الطرفية».</string>
+    <string name="cardRequiredActionPasswordOneLine">كلمة المرور سطر واحد. اكتبها مرة أخرى.</string>
     <string name="cardRequiredActionPasswordRan">عمل الأمر بصلاحيات المسؤول على %1$s وانتهى بالحالة %2$s.</string>
     <string name="cardRequiredActionPasswordRun">تشغيل بكلمة السر</string>
     <string name="cardRequiredActionPasswordRunning">هذه الخطوة تعمل بالفعل على %1$s.</string>
     <string name="cardRequiredActionPasswordStarted">يعمل بصلاحيات المسؤول على %1$s.</string>
     <string name="cardRequiredActionPasswordSudoFailed">تعذّر على sudo تشغيل الأمر على %1$s، لذا ما زالت الخطوة تنتظر.</string>
+    <string name="cardRequiredActionPasswordTooLong">الأمر أطول من أن يُرسل إلى %1$s مع كلمة مرور. استخدم «تشغيل في الطرفية».</string>
     <string name="cardRequiredActionPasswordWrong">لم يقبل %1$s كلمة السر، لذا لم يعمل شيء. اكتبها مرة أخرى.</string>
+    <string name="cardRequiredActionRanWithPassword">نُفِّذ بكلمة مرورك</string>
     <string name="cardRequiredActionTagFound">يتضمن الوسم %1$s العمل الذي انتظرته هذه الخطوة.</string>
     <string name="cardRequiredActionTerminalClosed">لم يعمل شيء: أُغلقت الطرفية قبل أن تضغط Return.</string>
     <string name="cardRequiredActionTerminalCompletes">تكتمل الخطوة عندما ينتهي الأمر بالحالة 0.</string>
@@ -3364,6 +3367,7 @@
     <string name="knowledgePanelZoomIn">تكبير</string>
     <string name="knowledgePanelZoomOut">تصغير</string>
     <string name="knowledgePanelZoomSaid">التكبير %1$s%%.</string>
+    <string name="localYesAdministrator">تشغيل أمر بصلاحيات المسؤول هنا. الموافقة تسمح أيضًا بفتح محادثات الطاقم هنا والوصول إلى الملفات</string>
     <string name="localYesAllow">سماح</string>
     <string name="localYesAsksTo">يطلب</string>
     <string name="localYesCliAllowed">سُمح لـ %1$s. تدوم الموافقة 8 ساعات، أو حتى تنهيها؛ ويسأل التحديث من جديد في كل مرة.</string>

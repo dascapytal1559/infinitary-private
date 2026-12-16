@@ -1,4 +1,5 @@
 {
+  "localYesAdministrator": "在此以管理员身份运行命令。同意后也可在此打开船员对话并访问文件",
   "localYesAllow": "允许",
   "localYesAsksTo": "请求",
   "localYesCliAllowed": "已允许 {devices}。许可持续 8 小时，或直到你结束它；更新每次都会重新询问。",

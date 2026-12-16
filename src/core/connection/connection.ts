@@ -1033,7 +1033,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         });
         return;
       }
-      // Only the person at this computer answers its yes: a program the crew
+      // What only the person at this computer answers: a program the crew
       // started that reached the local door is refused (docs/managed-policy.md,
       // "A yes on this computer").
       if (client.local && PERSON_HERE_CHANNELS.has(channel) && options.crewAtDoor) {
@@ -1605,7 +1605,9 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     },
     framing: (deviceId, channel) => {
       const client = workClient(deviceId, false);
-      return client ? { id: nextAsk, spelled: channelIn(channel, client.spelling) } : undefined;
+      return client
+        ? { id: nextAsk, spelled: channelIn(channel, client.spelling), changes: client.changes }
+        : undefined;
     },
     ask: (deviceId, channel, args, askOptions) => {
       const client = workClient(deviceId, askOptions?.anyVersion === true);

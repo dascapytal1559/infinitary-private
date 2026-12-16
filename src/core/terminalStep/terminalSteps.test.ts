@@ -1,8 +1,10 @@
 import type { CaptainAction } from "@shared/requiredActions";
-import type {
-  AdministratorStepResult,
-  TerminalStepResult,
-  TerminalStepRun,
+import {
+  type AdministratorStepResult,
+  administratorStepRunSchema,
+  passwordStepInputSchema,
+  type TerminalStepResult,
+  type TerminalStepRun,
 } from "@shared/terminalStep";
 import { describe, expect, it } from "vitest";
 import type { TypedWake } from "../orchestrator/wakes";
@@ -88,6 +90,7 @@ function setup(options: {
     },
     tell: (wake) => told.push(wake),
     passwordPress: () => undefined,
+    unsendable: () => undefined,
     takeDown: () => {},
     administer: async () => ({ status: "unknown" }),
   };
@@ -224,6 +227,7 @@ describe("Run in Terminal", () => {
       ready: () => true,
       complete: () => true,
       passwordPress: () => undefined,
+      unsendable: () => undefined,
       takeDown: () => {},
       administer: async () => ({ status: "unknown" }),
       opened: () => {},
@@ -339,6 +343,27 @@ describe("Run with password", () => {
     expect(f.handed).toEqual([]);
   });
 
+  it("refuses a generation the step has moved past", () => {
+    const f = administrator({ status: "ran", exit: 0, output: "" });
+    const superseded = { task: "task-1", generation: 1, pass: "pass-1" };
+    expect(
+      f.steps.runWithPassword({ ...superseded, computer: "this-mac", password: PASSWORD }),
+    ).toMatchObject({ started: false });
+    f.step.generation = 3;
+    f.step.presentedGeneration = 3;
+    expect(f.press()).toMatchObject({ started: false });
+    expect(f.handed).toEqual([]);
+  });
+
+  it("takes a password of one line only", () => {
+    const input = { task: "task-1", generation: 2, pass: "pass-1", computer: "this-mac" };
+    const run = { runId: "run-1", task: "task-1", generation: 2, title: "Set up", command: "true" };
+    for (const password of ["secret\nrm -rf /", "secret\rmore"]) {
+      expect(passwordStepInputSchema.safeParse({ ...input, password }).success).toBe(false);
+      expect(administratorStepRunSchema.safeParse({ ...run, password }).success).toBe(false);
+    }
+  });
+
   it("sends no password to a computer on an older Infinitary", () => {
     const f = administrator({ status: "ran", exit: 0, output: "" }, false);
     expect(f.press()).toEqual({
@@ -362,10 +387,12 @@ describe("Run with password", () => {
 
   it("opens an administrator step in the terminal with sudo in front", async () => {
     const f = administrator({ status: "unknown" });
+    const terminal = f.step.requirements[0]?.action.terminal;
+    if (terminal) terminal.command = "echo 'set up' && id";
     f.steps.check(f.terminalPress, "task-1");
     await f.steps.start(f.terminalPress);
     expect(f.opened.map((entry) => entry.run.command)).toEqual([
-      `sudo /bin/sh -c '${COMMAND.replaceAll("'", "'\\''")}'`,
+      "sudo /bin/sh -c 'echo '\\''set up'\\'' && id'",
     ]);
   });
 });

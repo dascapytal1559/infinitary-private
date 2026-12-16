@@ -955,12 +955,15 @@
 "cardRequiredActionPasswordNotAdmin" = "هذا الحساب على %1$@ لا يُسمح له باستخدام sudo، لذا لم يعمل شيء.";
 "cardRequiredActionPasswordNote" = "لا يقرؤها إلا sudo على %1$@. لا شيء يحتفظ بها.";
 "cardRequiredActionPasswordOlder" = "يعمل على %1$@ إصدار أقدم من Infinitary لا يستطيع استقبال كلمة سر. حدّثه، أو استخدم «تشغيل في الطرفية».";
+"cardRequiredActionPasswordOneLine" = "كلمة المرور سطر واحد. اكتبها مرة أخرى.";
 "cardRequiredActionPasswordRan" = "عمل الأمر بصلاحيات المسؤول على %1$@ وانتهى بالحالة %2$@.";
 "cardRequiredActionPasswordRun" = "تشغيل بكلمة السر";
 "cardRequiredActionPasswordRunning" = "هذه الخطوة تعمل بالفعل على %1$@.";
 "cardRequiredActionPasswordStarted" = "يعمل بصلاحيات المسؤول على %1$@.";
 "cardRequiredActionPasswordSudoFailed" = "تعذّر على sudo تشغيل الأمر على %1$@، لذا ما زالت الخطوة تنتظر.";
+"cardRequiredActionPasswordTooLong" = "الأمر أطول من أن يُرسل إلى %1$@ مع كلمة مرور. استخدم «تشغيل في الطرفية».";
 "cardRequiredActionPasswordWrong" = "لم يقبل %1$@ كلمة السر، لذا لم يعمل شيء. اكتبها مرة أخرى.";
+"cardRequiredActionRanWithPassword" = "نُفِّذ بكلمة مرورك";
 "cardRequiredActionTagFound" = "يتضمن الوسم %1$@ العمل الذي انتظرته هذه الخطوة.";
 "cardRequiredActionTerminalClosed" = "لم يعمل شيء: أُغلقت الطرفية قبل أن تضغط Return.";
 "cardRequiredActionTerminalCompletes" = "تكتمل الخطوة عندما ينتهي الأمر بالحالة 0.";
@@ -2545,6 +2548,7 @@
 "knowledgePanelZoomIn" = "تكبير";
 "knowledgePanelZoomOut" = "تصغير";
 "knowledgePanelZoomSaid" = "التكبير %1$@%%.";
+"localYesAdministrator" = "تشغيل أمر بصلاحيات المسؤول هنا. الموافقة تسمح أيضًا بفتح محادثات الطاقم هنا والوصول إلى الملفات";
 "localYesAllow" = "سماح";
 "localYesAsksTo" = "يطلب";
 "localYesCliAllowed" = "سُمح لـ %1$@. تدوم الموافقة 8 ساعات، أو حتى تنهيها؛ ويسأل التحديث من جديد في كل مرة.";

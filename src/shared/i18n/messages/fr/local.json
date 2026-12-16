@@ -1,4 +1,5 @@
 {
+  "localYesAdministrator": "Exécuter ici une commande en administrateur. Un oui permet aussi d’ouvrir ici des conversations de l’équipage et d’accéder aux fichiers",
   "localYesAllow": "Autoriser",
   "localYesAsksTo": "Demande",
   "localYesCliAllowed": "{devices} autorisé. Un accord dure 8 heures, ou jusqu’à ce que vous y mettiez fin ; une mise à jour redemande à chaque fois.",

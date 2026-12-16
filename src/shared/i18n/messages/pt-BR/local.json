@@ -1,4 +1,5 @@
 {
+  "localYesAdministrator": "Executar aqui um comando como administrador. Um sim também permite abrir aqui conversas da equipe e acessar arquivos",
   "localYesAllow": "Permitir",
   "localYesAsksTo": "Pede",
   "localYesCliAllowed": "Permitido para {devices}. Uma permissão dura 8 horas, ou até você encerrá-la; uma atualização pergunta de novo toda vez.",

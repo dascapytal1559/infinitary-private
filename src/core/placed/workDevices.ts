@@ -119,7 +119,7 @@ export class WorkDevices {
   }
 
   /** How the connection would frame an order on `channel` to `deviceId` now (`HomeConnection.framing`). */
-  framing(deviceId: string, channel: string): { id: number; spelled: string } | undefined {
+  framing(deviceId: string, channel: string): ReturnType<NonNullable<WorkDeviceLink["framing"]>> {
     return this.link?.framing?.(deviceId, channel);
   }
 

@@ -955,12 +955,15 @@
 "cardRequiredActionPasswordNotAdmin" = "This account on %1$@ may not use sudo, so nothing ran.";
 "cardRequiredActionPasswordNote" = "Only sudo on %1$@ reads it. Nothing keeps it.";
 "cardRequiredActionPasswordOlder" = "%1$@ runs an older Infinitary that cannot take a password. Update it, or use Run in Terminal.";
+"cardRequiredActionPasswordOneLine" = "A password is one line. Type it again.";
 "cardRequiredActionPasswordRan" = "It ran as administrator on %1$@ and exited with status %2$@.";
 "cardRequiredActionPasswordRun" = "Run with password";
 "cardRequiredActionPasswordRunning" = "This step is already running on %1$@.";
 "cardRequiredActionPasswordStarted" = "Running as administrator on %1$@.";
 "cardRequiredActionPasswordSudoFailed" = "sudo could not run the command on %1$@, so the step still waits.";
+"cardRequiredActionPasswordTooLong" = "The command is too long to send to %1$@ with a password. Use Run in Terminal.";
 "cardRequiredActionPasswordWrong" = "%1$@ did not accept the password, so nothing ran. Type it again.";
+"cardRequiredActionRanWithPassword" = "Ran with your password";
 "cardRequiredActionTagFound" = "%1$@ holds the work this step waited for.";
 "cardRequiredActionTerminalClosed" = "Nothing ran: the terminal closed before you pressed Return.";
 "cardRequiredActionTerminalCompletes" = "The step completes when the command exits with status 0.";
@@ -2545,6 +2548,7 @@
 "knowledgePanelZoomIn" = "Zoom in";
 "knowledgePanelZoomOut" = "Zoom out";
 "knowledgePanelZoomSaid" = "Zoom %1$@%%.";
+"localYesAdministrator" = "Run a command as administrator here. A yes also lets it open crew conversations and reach files here";
 "localYesAllow" = "Allow";
 "localYesAsksTo" = "Asks to";
 "localYesCliAllowed" = "Allowed %1$@. A yes lasts 8 hours, or until you end it; an update asks again each time.";

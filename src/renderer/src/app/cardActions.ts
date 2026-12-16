@@ -38,7 +38,7 @@ import {
   toTurnFile,
 } from "@shared/pictureSets";
 import type { FrameAnswers, FrameBox } from "@shared/plugins/bridge";
-import { PASSWORD_STEP_OP, stepPasswordPress } from "@shared/terminalStep";
+import { PASSWORD_STEP_OP } from "@shared/terminalStep";
 import { isPreparing } from "../attachments/intake";
 import { forgetMarked, markedPictureCount, markedPictures } from "../cards/markedPictures";
 import { clearSecretValues, readSecretValues } from "../cards/SecretAskFields";
@@ -352,21 +352,22 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
     });
   /**
    * Run with password on an administrator step: reads the masked field once
-   * and sends it with the button's one-time pass, in its own request
+   * and sends it with the one-time pass that field was drawn with, in its own request
    * (docs/required-actions.md, "Run with password"). The step's card is
    * withdrawn while the command runs; a refusal shows beside the buttons.
    */
   const runWithPassword = async (cardId: string, actionId: string): Promise<void> => {
-    const card = get().cards.find((entry) => entry.id === cardId);
-    const press = card ? stepPasswordPress(card) : undefined;
-    const typed = press ? takeStepPassword(cardId) : undefined;
-    if (!press || !typed) return;
+    const typed = takeStepPassword(cardId);
+    if (!typed) return;
+    const { press, computer, password } = typed;
     await secretsPress(cardId, actionId, async () => {
+      if (/[\r\n]/.test(password)) return m.cardRequiredActionPasswordOneLine();
       const answer = await window.infinitary.cards.stepPassword({
         task: press.task,
         generation: press.generation,
         pass: press.pass,
-        ...typed,
+        computer,
+        password,
       });
       return answer.started ? undefined : answer.words;
     });

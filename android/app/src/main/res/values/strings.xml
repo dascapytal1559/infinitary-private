@@ -1174,12 +1174,15 @@
     <string name="cardRequiredActionPasswordNotAdmin">This account on %1$s may not use sudo, so nothing ran.</string>
     <string name="cardRequiredActionPasswordNote">Only sudo on %1$s reads it. Nothing keeps it.</string>
     <string name="cardRequiredActionPasswordOlder">%1$s runs an older Infinitary that cannot take a password. Update it, or use Run in Terminal.</string>
+    <string name="cardRequiredActionPasswordOneLine">A password is one line. Type it again.</string>
     <string name="cardRequiredActionPasswordRan">It ran as administrator on %1$s and exited with status %2$s.</string>
     <string name="cardRequiredActionPasswordRun">Run with password</string>
     <string name="cardRequiredActionPasswordRunning">This step is already running on %1$s.</string>
     <string name="cardRequiredActionPasswordStarted">Running as administrator on %1$s.</string>
     <string name="cardRequiredActionPasswordSudoFailed">sudo could not run the command on %1$s, so the step still waits.</string>
+    <string name="cardRequiredActionPasswordTooLong">The command is too long to send to %1$s with a password. Use Run in Terminal.</string>
     <string name="cardRequiredActionPasswordWrong">%1$s did not accept the password, so nothing ran. Type it again.</string>
+    <string name="cardRequiredActionRanWithPassword">Ran with your password</string>
     <string name="cardRequiredActionTagFound">%1$s holds the work this step waited for.</string>
     <string name="cardRequiredActionTerminalClosed">Nothing ran: the terminal closed before you pressed Return.</string>
     <string name="cardRequiredActionTerminalCompletes">The step completes when the command exits with status 0.</string>
@@ -2956,6 +2959,7 @@
     <string name="knowledgePanelZoomIn">Zoom in</string>
     <string name="knowledgePanelZoomOut">Zoom out</string>
     <string name="knowledgePanelZoomSaid">Zoom %1$s%%.</string>
+    <string name="localYesAdministrator">Run a command as administrator here. A yes also lets it open crew conversations and reach files here</string>
     <string name="localYesAllow">Allow</string>
     <string name="localYesAsksTo">Asks to</string>
     <string name="localYesCliAllowed">Allowed %1$s. A yes lasts 8 hours, or until you end it; an update asks again each time.</string>

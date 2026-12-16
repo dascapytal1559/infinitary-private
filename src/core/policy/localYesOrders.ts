@@ -55,6 +55,7 @@ export function gateHomeOrder(
     deviceId: home.deviceId,
     device: home.name,
     kind,
+    ...(channel === ADMINISTRATOR_STEP_ORDER ? { administrator: true as const } : {}),
     ...(kind === "update" ? { versions: home.versions } : {}),
   });
   if (!verdict.allowed) throw new LocalYesRefusal(verdict.refusal);

@@ -2,11 +2,11 @@ import { z } from "zod";
 import type { DeviceSystem } from "./devices.ts";
 
 /**
- * A step only the captain can do that runs in their own terminal
- * (docs/required-actions.md, "A step that runs in your terminal"): the exact
- * command, the computers where Run in Terminal may open it, and the folder
- * and version it must run in. The host never runs it: the person reads it in
- * their terminal and presses Return.
+ * A step only the captain can do that runs a command (docs/required-actions.md,
+ * "A step that runs in your terminal"): the exact command, the computers where
+ * it may run, and the folder and version it must run in. Nothing runs on the
+ * host's own say: the person presses Return in their terminal, or, for an
+ * administrator command, types their password on the card.
  */
 /** The id of the first mate's own computer, as `computer_versions` and `move_task` name it. */
 export const TERMINAL_HOME_ID = "this-mac";
@@ -98,7 +98,10 @@ export type RequiredActionTerminal = {
   administrator?: true;
 };
 
-/** The longest administrator command: it rides the password's own order, which is bounded. */
+/**
+ * The longest administrator command a step declares. Whether it also fits the
+ * password's order to another computer is measured in bytes at the press.
+ */
 export const ADMINISTRATOR_COMMAND_MAX = 8_000;
 
 export const requiredActionTerminalSchema: z.ZodType<RequiredActionTerminal> = z
@@ -251,7 +254,7 @@ export const passwordStepPressSchema = z.object({
   generation: z.number().int().positive(),
   /** A one-time pass for this generation, spent by the run it starts. */
   pass: z.string().min(1).max(64),
-  /** The Mac and Linux computers the step names that can take the password, by name. */
+  /** The Mac and Linux computers the step names, by name; one too old says so at the press. */
   computers: z.array(z.object({ id: computerId, name: z.string() })).min(1),
 });
 export type PasswordStepPress = z.infer<typeof passwordStepPressSchema>;
@@ -259,8 +262,15 @@ export type PasswordStepPress = z.infer<typeof passwordStepPressSchema>;
 /** The longest account password a step's run carries, in characters. */
 export const STEP_PASSWORD_MAX = 1_024;
 
+/** One line: sudo reads up to a break, and the rest would be left on its input. */
+const stepPasswordSchema = z
+  .string()
+  .min(1)
+  .max(STEP_PASSWORD_MAX)
+  .regex(/^[^\r\n]*$/);
+
 /**
- * Run with password (`inf:terminal-step:password`): the card's pass and the
+ * Run with password (`inf:cards:step-password`): the card's pass and the
  * password, in their own request, never a card choice.
  */
 export const passwordStepInputSchema = z.strictObject({
@@ -268,7 +278,7 @@ export const passwordStepInputSchema = z.strictObject({
   generation: z.number().int().positive(),
   pass: z.string().min(1).max(64),
   computer: computerId,
-  password: z.string().min(1).max(STEP_PASSWORD_MAX),
+  password: stepPasswordSchema,
 });
 export type PasswordStepInput = z.infer<typeof passwordStepInputSchema>;
 /** Whether the run started, and the host's words for the card when it did not. */
@@ -284,7 +294,7 @@ export type PasswordStepAnswer = z.infer<typeof passwordStepAnswerSchema>;
  */
 export const ADMINISTRATOR_STEP_ORDER = "inf:computer:administrator-step";
 export const administratorStepRunSchema = terminalStepRunSchema.extend({
-  password: z.string().min(1).max(STEP_PASSWORD_MAX),
+  password: stepPasswordSchema,
 });
 export type AdministratorStepRun = z.infer<typeof administratorStepRunSchema>;
 

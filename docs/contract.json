@@ -38651,7 +38651,8 @@
               "password": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 1024
+                "maxLength": 1024,
+                "pattern": "^[^\\r\\n]*$"
               }
             },
             "required": [
@@ -142261,6 +142262,10 @@
                     "control"
                   ]
                 },
+                "administrator": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "versions": {
                   "type": "object",
                   "properties": {
@@ -142396,6 +142401,10 @@
                     "control"
                   ]
                 },
+                "administrator": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "versions": {
                   "type": "object",
                   "properties": {
@@ -142522,6 +142531,10 @@
                     "update",
                     "control"
                   ]
+                },
+                "administrator": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "versions": {
                   "type": "object",
@@ -182846,6 +182859,10 @@
                     "control"
                   ]
                 },
+                "administrator": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "versions": {
                   "type": "object",
                   "properties": {
@@ -200400,7 +200417,8 @@
                 "password": {
                   "type": "string",
                   "minLength": 1,
-                  "maxLength": 1024
+                  "maxLength": 1024,
+                  "pattern": "^[^\\r\\n]*$"
                 }
               },
               "required": [

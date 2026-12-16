@@ -1,4 +1,5 @@
 {
+  "localYesAdministrator": "Hier einen Befehl mit Administratorrechten ausführen. Ein Ja erlaubt auch, hier Unterhaltungen der Crew zu öffnen und auf Dateien zuzugreifen",
   "localYesAllow": "Erlauben",
   "localYesAsksTo": "Möchte",
   "localYesCliAllowed": "{devices} erlaubt. Eine Zustimmung gilt 8 Stunden oder bis du sie beendest; ein Update fragt jedes Mal erneut.",

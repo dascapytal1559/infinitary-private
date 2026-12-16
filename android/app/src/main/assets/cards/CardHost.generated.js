@@ -36117,6 +36117,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${computer} runs an older Infinitary that cannot take a password. Update it, or use Run in Terminal.`;
   }
+  function cardRequiredActionPasswordOneLine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كلمة المرور سطر واحد. اكتبها مرة أخرى.`;
+      case "de":
+        return `Ein Passwort ist eine Zeile. Gib es noch einmal ein.`;
+      case "es":
+        return `Una contraseña es una sola línea. Vuelve a escribirla.`;
+      case "fr":
+        return `Un mot de passe tient sur une ligne. Saisissez-le à nouveau.`;
+      case "ja":
+        return `パスワードは 1 行です。もう一度入力してください。`;
+      case "ko":
+        return `비밀번호는 한 줄입니다. 다시 입력하세요.`;
+      case "pt-BR":
+        return `Uma senha tem uma só linha. Digite-a novamente.`;
+      case "ru":
+        return `Пароль — это одна строка. Введите его ещё раз.`;
+      case "vi":
+        return `Mật khẩu chỉ có một dòng. Hãy nhập lại.`;
+      case "zh-Hans":
+        return `密码只有一行。请重新输入。`;
+      case "zh-Hant":
+        return `密碼只有一行。請重新輸入。`;
+      case "en-XA":
+        return `[Å þáššŵöŕð îš öñé ļîñé. Ţýþé îţ áĝáîñ. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A password is one line. Type it again.‬`;
+    }
+    return `A password is one line. Type it again.`;
+  }
   function cardRequiredActionPasswordRan(input2) {
     const computer = input2.computer;
     const exit = input2.exit;
@@ -36277,6 +36308,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `sudo could not run the command on ${computer}, so the step still waits.`;
   }
+  function cardRequiredActionPasswordTooLong(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأمر أطول من أن يُرسل إلى ${computer} مع كلمة مرور. استخدم «تشغيل في الطرفية».`;
+      case "de":
+        return `Der Befehl ist zu lang, um ihn mit einem Passwort an ${computer} zu senden. Nutze „Im Terminal ausführen“.`;
+      case "es":
+        return `El comando es demasiado largo para enviarlo a ${computer} con una contraseña. Usa Ejecutar en Terminal.`;
+      case "fr":
+        return `La commande est trop longue pour être envoyée à ${computer} avec un mot de passe. Utilisez Exécuter dans Terminal.`;
+      case "ja":
+        return `コマンドが長すぎるため、パスワードと一緒に ${computer} へ送れません。「ターミナルで実行」を使ってください。`;
+      case "ko":
+        return `명령이 너무 길어 비밀번호와 함께 ${computer}에 보낼 수 없습니다. 터미널에서 실행을 사용하세요.`;
+      case "pt-BR":
+        return `O comando é longo demais para enviar a ${computer} com uma senha. Use Executar no Terminal.`;
+      case "ru":
+        return `Команда слишком длинная, чтобы отправить её на ${computer} с паролем. Используйте «Выполнить в Терминале».`;
+      case "vi":
+        return `Lệnh quá dài để gửi đến ${computer} cùng mật khẩu. Hãy dùng Chạy trong Terminal.`;
+      case "zh-Hans":
+        return `命令太长，无法连同密码发送到 ${computer}。请使用“在终端中运行”。`;
+      case "zh-Hant":
+        return `指令太長，無法連同密碼傳送到 ${computer}。請使用「在終端機中執行」。`;
+      case "en-XA":
+        return `[Ţĥé çöɱɱáñð îš ţöö ļöñĝ ţö šéñð ţö ${computer} ŵîţĥ á þáššŵöŕð. Ûšé Ŕûñ îñ Ţéŕɱîñáļ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The command is too long to send to ‬${computer}‮ with a password. Use Run in Terminal.‬`;
+    }
+    return `The command is too long to send to ${computer} with a password. Use Run in Terminal.`;
+  }
   function cardRequiredActionPasswordWrong(input2) {
     const computer = input2.computer;
     switch (currentLanguage()) {
@@ -36308,6 +36371,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${computer}‮ did not accept the password, so nothing ran. Type it again.‬`;
     }
     return `${computer} did not accept the password, so nothing ran. Type it again.`;
+  }
+  function cardRequiredActionRanWithPassword() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نُفِّذ بكلمة مرورك`;
+      case "de":
+        return `Mit deinem Passwort ausgeführt`;
+      case "es":
+        return `Se ejecutó con tu contraseña`;
+      case "fr":
+        return `Exécutée avec votre mot de passe`;
+      case "ja":
+        return `あなたのパスワードで実行しました`;
+      case "ko":
+        return `내 비밀번호로 실행함`;
+      case "pt-BR":
+        return `Executado com a sua senha`;
+      case "ru":
+        return `Выполнено с вашим паролем`;
+      case "vi":
+        return `Đã chạy bằng mật khẩu của bạn`;
+      case "zh-Hans":
+        return `已用你的密码运行`;
+      case "zh-Hant":
+        return `已用你的密碼執行`;
+      case "en-XA":
+        return `[Ŕáñ ŵîţĥ ýöûŕ þáššŵöŕð ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Ran with your password‬`;
+    }
+    return `Ran with your password`;
   }
   function cardRequiredActionTagFound(input2) {
     const tag = input2.tag;
@@ -82750,6 +82844,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮now heard from you‬`;
     }
     return `now heard from you`;
+  }
+  function localYesAdministrator() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تشغيل أمر بصلاحيات المسؤول هنا. الموافقة تسمح أيضًا بفتح محادثات الطاقم هنا والوصول إلى الملفات`;
+      case "de":
+        return `Hier einen Befehl mit Administratorrechten ausführen. Ein Ja erlaubt auch, hier Unterhaltungen der Crew zu öffnen und auf Dateien zuzugreifen`;
+      case "es":
+        return `Ejecutar aquí un comando como administrador. Un sí también le permite abrir aquí conversaciones de la tripulación y acceder a archivos`;
+      case "fr":
+        return `Exécuter ici une commande en administrateur. Un oui permet aussi d’ouvrir ici des conversations de l’équipage et d’accéder aux fichiers`;
+      case "ja":
+        return `ここで管理者としてコマンドを実行する。許可すると、ここで乗組員の会話を開くことやファイルへのアクセスもできます`;
+      case "ko":
+        return `여기에서 관리자 권한으로 명령 실행. 허용하면 여기에서 크루 대화를 열고 파일에 접근할 수도 있습니다`;
+      case "pt-BR":
+        return `Executar aqui um comando como administrador. Um sim também permite abrir aqui conversas da equipe e acessar arquivos`;
+      case "ru":
+        return `Выполнить здесь команду от имени администратора. Согласие также разрешает открывать здесь разговоры команды и обращаться к файлам`;
+      case "vi":
+        return `Chạy một lệnh với quyền quản trị tại đây. Đồng ý cũng cho phép mở cuộc trò chuyện của đội và truy cập tệp tại đây`;
+      case "zh-Hans":
+        return `在此以管理员身份运行命令。同意后也可在此打开船员对话并访问文件`;
+      case "zh-Hant":
+        return `在此以管理員身分執行指令。同意後也可在此開啟船員對話並存取檔案`;
+      case "en-XA":
+        return `[Ŕûñ á çöɱɱáñð áš áðɱîñîšţŕáţöŕ ĥéŕé. Å ýéš áļšö ļéţš îţ öþéñ çŕéŵ çöñṽéŕšáţîöñš áñð ŕéáçĥ ƒîļéš ĥéŕé ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Run a command as administrator here. A yes also lets it open crew conversations and reach files here‬`;
+    }
+    return `Run a command as administrator here. A yes also lets it open crew conversations and reach files here`;
   }
   function localYesAllow() {
     switch (currentLanguage()) {
@@ -222922,12 +223047,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardRequiredActionPasswordNotAdmin,
     cardRequiredActionPasswordNote,
     cardRequiredActionPasswordOlder,
+    cardRequiredActionPasswordOneLine,
     cardRequiredActionPasswordRan,
     cardRequiredActionPasswordRun,
     cardRequiredActionPasswordRunning,
     cardRequiredActionPasswordStarted,
     cardRequiredActionPasswordSudoFailed,
+    cardRequiredActionPasswordTooLong,
     cardRequiredActionPasswordWrong,
+    cardRequiredActionRanWithPassword,
     cardRequiredActionTagFound,
     cardRequiredActionTerminalClosed,
     cardRequiredActionTerminalCompletes,
@@ -224320,6 +224448,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     knowledgeDirectionActivityNoLongerHeard,
     knowledgeDirectionActivityNotHeard,
     knowledgeDirectionActivityNowHeard,
+    localYesAdministrator,
     localYesAllow,
     localYesAsksTo,
     localYesCliAllowed,
@@ -229326,12 +229455,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardRequiredActionPasswordNotAdmin": ["computer"],
     "cardRequiredActionPasswordNote": ["computer"],
     "cardRequiredActionPasswordOlder": ["computer"],
+    "cardRequiredActionPasswordOneLine": [],
     "cardRequiredActionPasswordRan": ["computer", "exit"],
     "cardRequiredActionPasswordRun": [],
     "cardRequiredActionPasswordRunning": ["computer"],
     "cardRequiredActionPasswordStarted": ["computer"],
     "cardRequiredActionPasswordSudoFailed": ["computer"],
+    "cardRequiredActionPasswordTooLong": ["computer"],
     "cardRequiredActionPasswordWrong": ["computer"],
+    "cardRequiredActionRanWithPassword": [],
     "cardRequiredActionTagFound": ["tag"],
     "cardRequiredActionTerminalClosed": [],
     "cardRequiredActionTerminalCompletes": [],
@@ -230724,6 +230856,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "knowledgeDirectionActivityNoLongerHeard": [],
     "knowledgeDirectionActivityNotHeard": [],
     "knowledgeDirectionActivityNowHeard": [],
+    "localYesAdministrator": [],
     "localYesAllow": [],
     "localYesAsksTo": [],
     "localYesCliAllowed": ["devices"],
@@ -235319,16 +235452,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     generation: number().int().positive(),
     /** A one-time pass for this generation, spent by the run it starts. */
     pass: string().min(1).max(64),
-    /** The Mac and Linux computers the step names that can take the password, by name. */
+    /** The Mac and Linux computers the step names, by name; one too old says so at the press. */
     computers: array(object({ id: computerId, name: string() })).min(1)
   });
   const STEP_PASSWORD_MAX = 1024;
+  const stepPasswordSchema = string().min(1).max(STEP_PASSWORD_MAX).regex(/^[^\r\n]*$/);
   strictObject({
     task: string().min(1).max(128),
     generation: number().int().positive(),
     pass: string().min(1).max(64),
     computer: computerId,
-    password: string().min(1).max(STEP_PASSWORD_MAX)
+    password: stepPasswordSchema
   });
   strictObject({
     started: boolean(),
@@ -235336,7 +235470,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   });
   const ADMINISTRATOR_STEP_ORDER = "inf:computer:administrator-step";
   const administratorStepRunSchema = terminalStepRunSchema.extend({
-    password: string().min(1).max(STEP_PASSWORD_MAX)
+    password: stepPasswordSchema
   });
   discriminatedUnion("status", [
     object({
@@ -235824,8 +235958,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      */
     waits_for: planEventSchema.optional(),
     /**
-     * The exact command the step runs in the captain's own terminal, on their
-     * press and Return (docs/required-actions.md, "A step that runs in your terminal").
+     * The exact command the step runs, in the captain's own terminal on their
+     * press and Return, or as administrator on the password they type on its
+     * card (docs/required-actions.md, "A step that runs in your terminal").
      */
     terminal: requiredActionTerminalSchema.optional(),
     /**
@@ -256238,6 +256373,8 @@ ${startersHtml()}`;
     /** The asking device's name, as this computer knows it. */
     device: nameSchema,
     kind: localYesKindSchema,
+    /** One of the orders this ask holds runs a command as administrator. */
+    administrator: literal(true).optional(),
     /** An update's two versions; absent for every other kind. */
     versions: localYesVersionsSchema.optional(),
     /** When it was first asked, in ms since the epoch. */

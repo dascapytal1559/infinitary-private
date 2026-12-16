@@ -1120,12 +1120,15 @@
     <string name="cardRequiredActionPasswordNotAdmin">%1$s의 이 계정은 sudo를 쓸 수 없어서 아무것도 실행되지 않았어요.</string>
     <string name="cardRequiredActionPasswordNote">%1$s의 sudo만 읽어요. 어디에도 저장하지 않아요.</string>
     <string name="cardRequiredActionPasswordOlder">%1$s의 Infinitary는 이전 버전이라 비밀번호를 받을 수 없어요. 업데이트하거나 ‘터미널에서 실행’을 사용하세요.</string>
+    <string name="cardRequiredActionPasswordOneLine">비밀번호는 한 줄입니다. 다시 입력하세요.</string>
     <string name="cardRequiredActionPasswordRan">%1$s에서 관리자로 실행됐고 상태 %2$s(으)로 끝났어요.</string>
     <string name="cardRequiredActionPasswordRun">비밀번호로 실행</string>
     <string name="cardRequiredActionPasswordRunning">이 단계는 이미 %1$s에서 실행 중이에요.</string>
     <string name="cardRequiredActionPasswordStarted">%1$s에서 관리자로 실행 중이에요.</string>
     <string name="cardRequiredActionPasswordSudoFailed">%1$s에서 sudo가 명령을 실행하지 못해서 단계가 아직 기다리고 있어요.</string>
+    <string name="cardRequiredActionPasswordTooLong">명령이 너무 길어 비밀번호와 함께 %1$s에 보낼 수 없습니다. 터미널에서 실행을 사용하세요.</string>
     <string name="cardRequiredActionPasswordWrong">%1$s에서 비밀번호를 받아들이지 않아 아무것도 실행되지 않았어요. 다시 입력하세요.</string>
+    <string name="cardRequiredActionRanWithPassword">내 비밀번호로 실행함</string>
     <string name="cardRequiredActionTagFound">태그 %1$s에 이 단계가 기다리던 작업이 포함되어 있어요.</string>
     <string name="cardRequiredActionTerminalClosed">아무것도 실행되지 않았어요. Return 키를 누르기 전에 터미널이 닫혔어요.</string>
     <string name="cardRequiredActionTerminalCompletes">명령이 상태 0으로 끝나면 이 단계가 완료돼요.</string>
@@ -2854,6 +2857,7 @@
     <string name="knowledgePanelZoomIn">확대</string>
     <string name="knowledgePanelZoomOut">축소</string>
     <string name="knowledgePanelZoomSaid">확대 %1$s%%.</string>
+    <string name="localYesAdministrator">여기에서 관리자 권한으로 명령 실행. 허용하면 여기에서 크루 대화를 열고 파일에 접근할 수도 있습니다</string>
     <string name="localYesAllow">허용</string>
     <string name="localYesAsksTo">요청</string>
     <string name="localYesCliAllowed">%1$s 허용됨. 허용은 8시간 동안, 또는 끝낼 때까지 유지돼요. 업데이트는 매번 다시 물어요.</string>

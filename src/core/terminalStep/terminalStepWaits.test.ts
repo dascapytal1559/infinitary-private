@@ -81,7 +81,7 @@ async function stepOnTheBuildBox() {
       workDevices: {
         // The build box's terminal: its result arrives when the case says how the run ended.
         ask: () => new Promise((resolve) => (finish = resolve)),
-        version: () => ({ contract: "1.0.0", takesWork: true, changes: [TERMINAL_STEP] }),
+        framing: (_id, channel) => ({ id: 1, spelled: channel, changes: [TERMINAL_STEP] }),
       },
       standIns: {},
       tell: () => {},

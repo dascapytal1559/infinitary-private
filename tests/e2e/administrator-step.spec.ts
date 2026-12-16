@@ -96,6 +96,8 @@ test("a password typed on the step's card runs it, after a wrong one asks again"
         `card-fm-required-action-${row.id}`,
       );
     await expect(field).toHaveAttribute("type", "password");
+    // No reply field under the masked one, where a mistaken paste would post to the thread.
+    await expect(page.getByPlaceholder("anything to add?")).toHaveCount(0);
 
     await focusOn(field);
     await typeInto(field, "letmein");

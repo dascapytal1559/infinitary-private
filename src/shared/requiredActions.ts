@@ -28,7 +28,7 @@ export const requiredActionWhenSchema: z.ZodType<RequiredActionWhen> = z.object(
 export type RequiredActionCompletion =
   | { kind: "manual"; label: string }
   | { kind: "device-version"; deviceId: string; minVersion: string }
-  /** Exit 0 of the step's `terminal` command, run on the captain's Return, completes it. */
+  /** Exit 0 of the step's `terminal` command, run on the captain's Return or typed password, completes it. */
   | { kind: "terminal" };
 const requiredActionCompletionSchema: z.ZodType<RequiredActionCompletion> = z.discriminatedUnion(
   "kind",
@@ -96,8 +96,9 @@ export const requiredActionSchema: z.ZodObject<RequiredActionShape, z.core.$stri
    */
   waits_for: (planEventSchema as z.ZodType<PlanEvent>).optional(),
   /**
-   * The exact command the step runs in the captain's own terminal, on their
-   * press and Return (docs/required-actions.md, "A step that runs in your terminal").
+   * The exact command the step runs, in the captain's own terminal on their
+   * press and Return, or as administrator on the password they type on its
+   * card (docs/required-actions.md, "A step that runs in your terminal").
    */
   terminal: requiredActionTerminalSchema.optional(),
   /**
@@ -239,10 +240,10 @@ export type RequiredActionOffer = {
 export function captainActionResult(action: CaptainAction): string {
   return action.state === "confirmed"
     ? action.ran
-      ? // i18n-exempt: the task record's result line, as the other states' are
-        action.ran.password
-        ? "Ran with your password"
-        : "Ran in your terminal"
+      ? action.ran.password
+        ? m.cardRequiredActionRanWithPassword()
+        : // i18n-exempt: the task record's result line, as the other states' are
+          "Ran in your terminal"
       : "Confirmed by you"
     : action.state === "checked"
       ? "Checked by your first mate"

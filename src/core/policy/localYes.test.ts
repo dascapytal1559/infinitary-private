@@ -1,10 +1,11 @@
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { LOCAL_YES_FILE } from "@shared/localYes";
+import { LOCAL_YES_FILE, localYesAsksTo } from "@shared/localYes";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { createLocalYes, type LocalYesOrder, readLocalYes } from "./localYes";
 import { localYesNotices } from "./localYesNotices";
+import { gateHomeOrder } from "./localYesOrders";
 
 /**
  * The yes at a computer (INF-10846's approved plan; docs/managed-policy.md,
@@ -72,6 +73,23 @@ describe("the yes at a computer", () => {
     ]);
     // Another device still waits: the yes names the device it answered.
     expect(yes.gate(PHONE)).toMatchObject({ allowed: false });
+  });
+
+  it("says an administrator command is among what a waiting ask covers", () => {
+    const { yes } = computer();
+    const shown: string[] = [];
+    yes.addAsker({ show: (ask) => shown.push(localYesAsksTo(ask)), withdraw: () => {} });
+    const home = { deviceId: "laptop-key", name: "Work laptop", versions: UPDATE.versions! };
+    const send = (channel: string) =>
+      expect(() => gateHomeOrder(yes, channel, home)).toThrow("Waiting for a yes on Build Mac.");
+    send("inf:session:prompt");
+    send("inf:computer:administrator-step");
+    expect(shown).toEqual([
+      "Open crew conversations here and give them words",
+      "Run a command as administrator here. A yes also lets it open crew conversations and reach files here",
+    ]);
+    expect(yes.state().asks).toHaveLength(1);
+    yes.stop();
   });
 
   it("lasts 8 hours, then asks again", () => {

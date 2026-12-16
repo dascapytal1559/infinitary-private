@@ -1,4 +1,5 @@
 {
+  "localYesAdministrator": "在此以管理員身分執行指令。同意後也可在此開啟船員對話並存取檔案",
   "localYesAllow": "允許",
   "localYesAsksTo": "請求",
   "localYesCliAllowed": "已允許 {devices}。許可持續 8 小時，或直到你結束它；更新每次都會重新詢問。",

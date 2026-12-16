@@ -1228,12 +1228,15 @@
     <string name="cardRequiredActionPasswordNotAdmin">Ce compte sur %1$s n’a pas le droit d’utiliser sudo, rien n’a donc été exécuté.</string>
     <string name="cardRequiredActionPasswordNote">Seul sudo sur %1$s le lit. Rien ne le conserve.</string>
     <string name="cardRequiredActionPasswordOlder">%1$s utilise une version plus ancienne d’Infinitary qui ne peut pas recevoir de mot de passe. Mettez-la à jour, ou utilisez Exécuter dans Terminal.</string>
+    <string name="cardRequiredActionPasswordOneLine">Un mot de passe tient sur une ligne. Saisissez-le à nouveau.</string>
     <string name="cardRequiredActionPasswordRan">Elle s’est exécutée en administrateur sur %1$s et s’est terminée avec le statut %2$s.</string>
     <string name="cardRequiredActionPasswordRun">Exécuter avec le mot de passe</string>
     <string name="cardRequiredActionPasswordRunning">Cette étape est déjà en cours sur %1$s.</string>
     <string name="cardRequiredActionPasswordStarted">Exécution en administrateur sur %1$s.</string>
     <string name="cardRequiredActionPasswordSudoFailed">sudo n’a pas pu exécuter la commande sur %1$s, l’étape reste donc en attente.</string>
+    <string name="cardRequiredActionPasswordTooLong">La commande est trop longue pour être envoyée à %1$s avec un mot de passe. Utilisez Exécuter dans Terminal.</string>
     <string name="cardRequiredActionPasswordWrong">%1$s n’a pas accepté le mot de passe, rien n’a donc été exécuté. Saisissez-le à nouveau.</string>
+    <string name="cardRequiredActionRanWithPassword">Exécutée avec votre mot de passe</string>
     <string name="cardRequiredActionTagFound">Le tag %1$s contient le travail qu\'attendait cette étape.</string>
     <string name="cardRequiredActionTerminalClosed">Rien ne s’est exécuté : le terminal s’est fermé avant que vous appuyiez sur Retour.</string>
     <string name="cardRequiredActionTerminalCompletes">L’étape est terminée quand la commande se termine avec le statut 0.</string>
@@ -3058,6 +3061,7 @@
     <string name="knowledgePanelZoomIn">Zoom avant</string>
     <string name="knowledgePanelZoomOut">Zoom arrière</string>
     <string name="knowledgePanelZoomSaid">Zoom %1$s %%.</string>
+    <string name="localYesAdministrator">Exécuter ici une commande en administrateur. Un oui permet aussi d’ouvrir ici des conversations de l’équipage et d’accéder aux fichiers</string>
     <string name="localYesAllow">Autoriser</string>
     <string name="localYesAsksTo">Demande</string>
     <string name="localYesCliAllowed">%1$s autorisé. Un accord dure 8 heures, ou jusqu’à ce que vous y mettiez fin ; une mise à jour redemande à chaque fois.</string>

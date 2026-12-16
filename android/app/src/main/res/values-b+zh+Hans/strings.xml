@@ -1120,12 +1120,15 @@
     <string name="cardRequiredActionPasswordNotAdmin">%1$s 上的此账户无权使用 sudo，因此什么也没有运行。</string>
     <string name="cardRequiredActionPasswordNote">只有 %1$s 上的 sudo 会读取它。任何地方都不会保存。</string>
     <string name="cardRequiredActionPasswordOlder">%1$s 上的 Infinitary 版本较旧，无法接收密码。请更新它，或使用“在终端中运行”。</string>
+    <string name="cardRequiredActionPasswordOneLine">密码只有一行。请重新输入。</string>
     <string name="cardRequiredActionPasswordRan">已在 %1$s 上以管理员身份运行，退出状态为 %2$s。</string>
     <string name="cardRequiredActionPasswordRun">用密码运行</string>
     <string name="cardRequiredActionPasswordRunning">此步骤已在 %1$s 上运行。</string>
     <string name="cardRequiredActionPasswordStarted">正在 %1$s 上以管理员身份运行。</string>
     <string name="cardRequiredActionPasswordSudoFailed">sudo 无法在 %1$s 上运行这条命令，因此此步骤仍在等待。</string>
+    <string name="cardRequiredActionPasswordTooLong">命令太长，无法连同密码发送到 %1$s。请使用“在终端中运行”。</string>
     <string name="cardRequiredActionPasswordWrong">%1$s 未接受该密码，因此什么也没有运行。请重新输入。</string>
+    <string name="cardRequiredActionRanWithPassword">已用你的密码运行</string>
     <string name="cardRequiredActionTagFound">标签 %1$s 已包含此步骤等待的工作。</string>
     <string name="cardRequiredActionTerminalClosed">什么都没有运行：在你按下 Return 键之前终端已关闭。</string>
     <string name="cardRequiredActionTerminalCompletes">命令以状态 0 退出时，此步骤即完成。</string>
@@ -2854,6 +2857,7 @@
     <string name="knowledgePanelZoomIn">放大</string>
     <string name="knowledgePanelZoomOut">缩小</string>
     <string name="knowledgePanelZoomSaid">缩放 %1$s%%。</string>
+    <string name="localYesAdministrator">在此以管理员身份运行命令。同意后也可在此打开船员对话并访问文件</string>
     <string name="localYesAllow">允许</string>
     <string name="localYesAsksTo">请求</string>
     <string name="localYesCliAllowed">已允许 %1$s。许可持续 8 小时，或直到你结束它；更新每次都会重新询问。</string>

@@ -45,6 +45,8 @@ export type TerminalStepsHost = {
   ) => boolean;
   /** Run with password's press as the step's shown card offers it, or none. */
   passwordPress: (cardId: string) => PasswordStepPress | undefined;
+  /** The words for a password order that could not be sent as it stands, or none. */
+  unsendable: (computerId: string, run: TerminalStepRun, password: string) => string | undefined;
   /** Takes the step's card down while its command runs, as the click on Run in Terminal does. */
   takeDown: (id: string) => void;
   /** Runs the step under sudo on the home, or sends its secret order to a computer that runs work. */
@@ -152,7 +154,9 @@ export class TerminalSteps {
    * with it, which spends the pass, and comes back with the outcome.
    */
   runWithPassword(input: PasswordStepInput): PasswordStepAnswer {
-    const task = this.host.task(input.task);
+    // Read apart, so no callback that outlives the press keeps the password.
+    const { task: taskId, computer: computerId, generation, pass } = input;
+    const task = this.host.task(taskId);
     const action = task?.action;
     const terminal = action?.requirements.find((entry) => entry.action.terminal)?.action.terminal;
     const press = action ? this.host.passwordPress(action.cardId) : undefined;
@@ -162,38 +166,42 @@ export class TerminalSteps {
       !action ||
       !terminal?.administrator ||
       !press ||
-      press.task !== input.task ||
-      press.pass !== input.pass ||
-      action.generation !== input.generation ||
-      action.presentedGeneration !== input.generation ||
-      !this.host.ready(input.task) ||
-      !terminal.on.includes(input.computer)
+      press.task !== taskId ||
+      press.pass !== pass ||
+      press.generation !== generation ||
+      action.generation !== generation ||
+      action.presentedGeneration !== generation ||
+      !this.host.ready(taskId) ||
+      !terminal.on.includes(computerId) ||
+      !press.computers.some((offered) => offered.id === computerId)
     )
       return gone;
-    const open = this.running.get(input.task);
+    const open = this.running.get(taskId);
     if (open)
       return {
         started: false,
         words: m.cardRequiredActionPasswordRunning({ computer: this.name(open) }),
       };
-    const computer = this.host.computers().find((entry) => entry.id === input.computer);
+    const computer = this.host.computers().find((entry) => entry.id === computerId);
     if (!computer) return gone;
     if (!computer.administers)
       return {
         started: false,
         words: m.cardRequiredActionPasswordOlder({ computer: computer.name }),
       };
-    const run = this.runOf(input.task, task.key, action, input.generation, terminal);
-    this.running.set(input.task, computer.id);
-    this.host.takeDown(input.task);
-    this.host.opened(input.task, { runId: run.runId, computer: computer.id });
+    const run = this.runOf(taskId, task.key, action, generation, terminal);
+    const unsendable = this.host.unsendable(computerId, run, input.password);
+    if (unsendable) return { started: false, words: unsendable };
+    this.running.set(taskId, computerId);
+    this.host.takeDown(taskId);
+    this.host.opened(taskId, { runId: run.runId, computer: computerId });
     this.host.say(action.cardId, m.cardRequiredActionPasswordStarted({ computer: computer.name }));
     void this.host
-      .administer(computer.id, run, input.password)
+      .administer(computerId, run, input.password)
       .catch((): AdministratorStepResult => ({ status: "unknown" }))
       .then((result) => {
-        this.running.delete(input.task);
-        this.heard(input.task, action, run, computer.id, result, true);
+        this.running.delete(taskId);
+        this.heard(taskId, action, run, computerId, result, true);
       });
     return { started: true };
   }

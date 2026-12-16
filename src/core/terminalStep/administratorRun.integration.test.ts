@@ -1,7 +1,10 @@
-import { existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { standInSudo } from "../../../tests/helpers/standInSudo";
+import { hostEnv } from "../hostEnv";
 import { runAsAdministrator } from "./administratorRun";
 
 // The captain's ask that a password typed on a card be entered securely (docs/required-actions.md,
@@ -28,8 +31,65 @@ describe("an administrator step run with a typed password", () => {
     expect(result).toEqual({ status: "ran", exit: 3, output: "switched" });
     expect(sudo.argv().split("\n").slice(0, 2)).toEqual(["-k", "-S"]);
     expect(sudo.argv()).not.toContain("Tr0ub4dor");
-    expect(sudo.env()).not.toContain("Tr0ub4dor");
+    expect(sudo.environmentHeld()).toBe(false);
     expect(password.every((byte) => byte === 0)).toBe(true);
+  });
+
+  it("gives the command none of a password pasted with a second line", async () => {
+    const sudo = standInSudo("asks", PASSWORD);
+    const result = await runAsAdministrator(
+      run("cat; echo switched"),
+      Buffer.from(`${PASSWORD}\nleftover`),
+      { sudo: sudo.program },
+    );
+    expect(result).toEqual({ status: "ran", exit: 0, output: "switched" });
+  });
+
+  // The deadline is the only bound on a run: neither a command that ignores its
+  // signal nor a program it left behind may hold the step past it.
+  it("is unknown past its limit though the command ignores the signal", async () => {
+    const sudo = standInSudo("nopasswd", PASSWORD);
+    const started = Date.now();
+    const result = await runAsAdministrator(run("trap '' TERM; sleep 8"), Buffer.from("x"), {
+      sudo: sudo.program,
+      limitMs: 300,
+      letGoMs: 300,
+    });
+    expect(result).toEqual({ status: "unknown" });
+    expect(Date.now() - started).toBeLessThan(5_000);
+  });
+
+  it("reports the exit of a command that left a program holding its output", async () => {
+    const sudo = standInSudo("nopasswd", PASSWORD);
+    const started = Date.now();
+    const result = await runAsAdministrator(run("sleep 8 & echo done"), Buffer.from("x"), {
+      sudo: sudo.program,
+      letGoMs: 300,
+    });
+    expect(result).toEqual({ status: "ran", exit: 0, output: "done" });
+    expect(Date.now() - started).toBeLessThan(5_000);
+  });
+
+  it("runs nothing as root in a checkout at another version or with edits", async () => {
+    const sudo = standInSudo("asks", PASSWORD);
+    const folder = scratchDir("infinitary-pinned-");
+    const git = (...args: string[]) =>
+      execFileSync("git", args, { cwd: folder, env: hostEnv() }).toString().trim();
+    git("init", "--quiet");
+    git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "--allow-empty", "-qm", "one");
+    const head = git("rev-parse", "HEAD");
+    const at = (version: string) =>
+      runAsAdministrator({ ...run("echo switched"), folder, version }, Buffer.from(PASSWORD), {
+        sudo: sudo.program,
+      });
+    expect(await at("a".repeat(40))).toEqual({
+      status: "not-run",
+      reason: "folder-version",
+      head,
+    });
+    writeFileSync(join(folder, "edited"), "changed");
+    expect(await at(head)).toEqual({ status: "not-run", reason: "folder-edits" });
+    expect(sudo.argv()).toBe("");
   });
 
   it("writes nothing where sudo asks for no password", async () => {
