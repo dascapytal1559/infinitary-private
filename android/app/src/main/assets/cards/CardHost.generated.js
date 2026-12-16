@@ -236072,7 +236072,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       password: literal(true).optional()
     }).optional(),
     /**
-     * A Run in Terminal whose result the home still waits for. One left at a
+     * A run from the card, in a terminal or with a password, whose result the home still waits for. One left at a
      * start can no longer arrive, so that start offers the step again.
      */
     opened: object({ runId: string(), computer: string() }).optional()
