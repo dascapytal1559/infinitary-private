@@ -55,9 +55,9 @@ export type AccountCandidate = {
   /** Round-robin cursor among unknown-quota accounts. */
   lastSelectedAt?: number;
   /**
-   * The account scope's spend priority (positive =
-   * paid allowance on track to expire unused, negative = overdrawn against
-   * the reset clock). The primary comparison among measured accounts;
+   * The account scope's spend priority (higher = paid allowance more urgent
+   * to use before it expires; negative = placed work has charged a session
+   * window past empty). The primary comparison among measured accounts;
    * absent means unmeasurable, which is never ranked as zero.
    */
   spendPriority?: number;
@@ -92,7 +92,7 @@ export type AccountSelectionInput = {
   protect?: { accountId: string; floorPercent: number };
   /**
    * Rank by the crew allowance bands (INF-1714), as crew routing ranks the
-   * model; absent, the decision models keep the three spend groups.
+   * model; absent, the decision models keep the two spend groups.
    */
   bands?: boolean;
   /** The project the work is in. Null or absent is work tied to no project,

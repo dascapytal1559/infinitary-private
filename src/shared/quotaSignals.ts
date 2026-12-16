@@ -279,10 +279,9 @@ export function scopeSignals(input: {
   const nearFloor = perWindow.some((entry) => {
     const { percentRemaining, resetsAtMs } = entry.window;
     if (percentRemaining === undefined) return false;
-    const lastDay =
-      cycleOf(entry) > DAY_SECONDS &&
-      resetsAtMs !== undefined &&
-      resetsAtMs - input.nowMs < DAY_SECONDS * 1000;
+    // A reset already past is a stale reading, not a last day.
+    const left = resetsAtMs === undefined ? 0 : resetsAtMs - input.nowMs;
+    const lastDay = cycleOf(entry) > DAY_SECONDS && left > 0 && left < DAY_SECONDS * 1000;
     return percentRemaining <= (lastDay ? CREW_LAST_DAY_FLOOR_PERCENT : CREW_NEAR_FLOOR_PERCENT);
   });
 
@@ -440,7 +439,7 @@ export const CREW_LAST_DAY_FLOOR_PERCENT = 2;
  * a known allowance at or below the floor; unknown - no usable reading.
  * Room and conserve name the runway and rank as one tier (`bandTier`).
  * A band is read from the unadjusted reading only: an estimate of placed
- * work orders candidates inside a band and never moves one between bands.
+ * work orders candidates inside a tier and never moves one between bands.
  * A fifth band, credits, comes last (INF-4104 piece 2): a spent allowance
  * whose account keeps going on credits, after every included allowance.
  */

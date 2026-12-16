@@ -3096,7 +3096,7 @@
     <string name="modelWhyModelOnlyUnleveled">Das einzige Modell, das die Arbeit übernehmen konnte</string>
     <string name="modelWhyModelPinned">In den Einstellungen angeheftet</string>
     <string name="modelWhyModelRecency">Das neueste Modell seiner Reihe</string>
-    <string name="modelWhyModelSpend">Gleiche Aussicht – sein Kontingent bliebe eher ungenutzt</string>
+    <string name="modelWhyModelSpend">Gleich eingestuft – sein Kontingent sollte dringender genutzt werden</string>
     <string name="modelWhyModelTurns">Kein Kontingent gelesen, daher kamen die Modelle abwechselnd dran</string>
     <string name="modelWhyModelUsual">Kein Kontingent gelesen, daher entschied die übliche Reihenfolge</string>
     <string name="modelWhyNamedSkips">Du hast das Modell genannt</string>

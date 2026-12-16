@@ -37,13 +37,13 @@ import { capabilityMiss, type ModelCapabilityLookup, type TurnNeeds } from "./ca
  *    offered model while the catalog is empty: no allowance has been read
  *    yet (before the first reading, or when none lands), which is unknown,
  *    never zero.
- * 3. Within a slot, serveable candidates rank band first (INF-1714): an
- *    unadjusted reading projected to last through every reset, then one
- *    projected to run out, then one at or below the near-floor, then an
- *    unknown one. Inside a band they rank by spend priority (adjusted for
- *    placed work: highest first); unmeasurable
- *    signals keep runway order among themselves, and a newer id of the
- *    same model line in the same band still overrides (recency within slot).
+ * 3. Within a slot, serveable candidates rank band tier first (INF-1714,
+ *    `bandTier`): an unadjusted reading above the near-floor, whether or not
+ *    it is projected to last, then one at or below it, then an unknown one.
+ *    Inside a tier they rank by spend priority (adjusted for placed work:
+ *    highest first); unmeasurable signals keep runway order among
+ *    themselves, and a newer id of the same model line in the same tier
+ *    still overrides (recency within slot).
  *    Models no allowance is read for, placed by a person, take turns: the
  *    one picked least recently goes (`turns`, INF-3782).
  * 4. Pins always win. Unoffered providers never become a choice.
@@ -191,8 +191,9 @@ export type RoutingDecision = {
   unplaced?: number;
   /**
    * What decided the choice, as a typed fact for the record (INF-1714):
-   * a pin, the band (the runner-up sat in a lower one), spend priority
-   * inside the band, same-line recency, runway order, or the only candidate.
+   * a pin, the band (the runner-up sat in a lower tier, `bandTier`), spend
+   * priority inside the tier, same-line recency, runway order, or the only
+   * candidate.
    */
   decidedBy?: DecidedBy;
   /**

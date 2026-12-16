@@ -87151,33 +87151,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function modelWhyModelSpend() {
     switch (currentLanguage()) {
       case "ar":
-        return `التوقع نفسه؛ ورصيده أرجح أن يبقى دون استخدام`;
+        return `المرتبة نفسها؛ واستخدام رصيده أكثر إلحاحًا`;
       case "de":
-        return `Gleiche Aussicht – sein Kontingent bliebe eher ungenutzt`;
+        return `Gleich eingestuft – sein Kontingent sollte dringender genutzt werden`;
       case "es":
-        return `Misma previsión; es más probable que su asignación quede sin usar`;
+        return `Misma categoría; es más urgente usar su asignación`;
       case "fr":
-        return `Même perspective ; son allocation risque davantage de rester inutilisée`;
+        return `Même rang ; il est plus urgent d’utiliser son allocation`;
       case "ja":
-        return `見通しは同じで、利用枠が使われずに残りやすいモデル`;
+        return `順位は同じで、利用枠をより急いで使いたいモデル`;
       case "ko":
-        return `전망은 같고, 한도가 쓰이지 않고 남을 가능성이 더 커요`;
+        return `순위는 같고, 한도를 써야 할 시급성이 더 커요`;
       case "pt-BR":
-        return `Mesma previsão; a franquia dele tem mais chance de ficar sem uso`;
+        return `Mesma posição; é mais urgente usar a franquia dele`;
       case "ru":
-        return `Прогноз тот же, но её лимит скорее останется неиспользованным`;
+        return `Ранг тот же, но её лимит нужно использовать срочнее`;
       case "vi":
-        return `Triển vọng như nhau; hạn mức của nó dễ bị bỏ phí hơn`;
+        return `Xếp hạng như nhau; hạn mức của nó cần dùng gấp hơn`;
       case "zh-Hans":
-        return `前景相同；它的额度更可能用不完`;
+        return `排序相同；它的额度更急需用掉`;
       case "zh-Hant":
-        return `前景相同；它的額度更可能用不完`;
+        return `排序相同；它的額度更急需用掉`;
       case "en-XA":
-        return `[Šáɱé öûţļööķ; îţš áļļöŵáñçé îš ļîķéļîéŕ ţö ĝö ûñûšéð ~~~~~~~~~~~~~~~~~~]`;
+        return `[Ŕáñķéð áļîķé; îţš áļļöŵáñçé îš ɱöŕé ûŕĝéñţ ţö ûšé ~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Same outlook; its allowance is likelier to go unused‬`;
+        return `‮Ranked alike; its allowance is more urgent to use‬`;
     }
-    return `Same outlook; its allowance is likelier to go unused`;
+    return `Ranked alike; its allowance is more urgent to use`;
   }
   function modelWhyModelTurns() {
     switch (currentLanguage()) {

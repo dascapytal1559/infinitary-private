@@ -232,7 +232,7 @@ describe("selectAccount (the per-account selection policy)", () => {
 });
 
 // INF-1714: a crewmate's account is ranked by the same bands as its model;
-// a decision model's call keeps the three spend groups.
+// a decision model's call keeps the two spend groups.
 describe("selectAccount - crew allowance bands (INF-1714)", () => {
   const roomy = candidate({
     accountId: "work",

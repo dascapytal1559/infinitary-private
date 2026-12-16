@@ -2681,7 +2681,7 @@
 "modelWhyModelOnlyUnleveled" = "النموذج الوحيد الذي أمكنه تولّي العمل";
 "modelWhyModelPinned" = "مثبّت في الإعدادات";
 "modelWhyModelRecency" = "أحدث نموذج في سلسلته";
-"modelWhyModelSpend" = "التوقع نفسه؛ ورصيده أرجح أن يبقى دون استخدام";
+"modelWhyModelSpend" = "المرتبة نفسها؛ واستخدام رصيده أكثر إلحاحًا";
 "modelWhyModelTurns" = "لا قراءة، لذا تناوبت النماذج";
 "modelWhyModelUsual" = "لا قراءة، لذا حسم الترتيب المعتاد";
 "modelWhyNamedSkips" = "أنت حددت النموذج";

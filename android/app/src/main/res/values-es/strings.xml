@@ -3199,7 +3199,7 @@
     <string name="modelWhyModelOnlyUnleveled">El único modelo que podía encargarse</string>
     <string name="modelWhyModelPinned">Fijado en Configuración</string>
     <string name="modelWhyModelRecency">El modelo más nuevo de su línea</string>
-    <string name="modelWhyModelSpend">Misma previsión; es más probable que su asignación quede sin usar</string>
+    <string name="modelWhyModelSpend">Misma categoría; es más urgente usar su asignación</string>
     <string name="modelWhyModelTurns">Sin lectura, así que los modelos se turnaron</string>
     <string name="modelWhyModelUsual">Sin lectura, así que decidió el orden habitual</string>
     <string name="modelWhyNamedSkips">Elegiste el modelo</string>

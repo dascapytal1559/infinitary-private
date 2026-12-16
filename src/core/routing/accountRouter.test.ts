@@ -262,7 +262,7 @@ describe("AccountSelector", () => {
         latest: () =>
           snapshot([
             { accountId: "acct_flag", percent: 15 },
-            { accountId: "acct_b", percent: 25 },
+            { accountId: "acct_b", percent: 11 },
           ]),
       },
       flagshipAccountId: () => "acct_flag",

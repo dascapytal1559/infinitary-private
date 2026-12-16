@@ -2993,7 +2993,7 @@
     <string name="modelWhyModelOnlyUnleveled">Mô hình duy nhất nhận được việc này</string>
     <string name="modelWhyModelPinned">Đã ghim trong Cài đặt</string>
     <string name="modelWhyModelRecency">Mô hình mới nhất trong dòng của nó</string>
-    <string name="modelWhyModelSpend">Triển vọng như nhau; hạn mức của nó dễ bị bỏ phí hơn</string>
+    <string name="modelWhyModelSpend">Xếp hạng như nhau; hạn mức của nó cần dùng gấp hơn</string>
     <string name="modelWhyModelTurns">Chưa đọc được hạn mức nên các mô hình lần lượt nhận việc</string>
     <string name="modelWhyModelUsual">Chưa đọc được hạn mức nên theo thứ tự thường lệ</string>
     <string name="modelWhyNamedSkips">Bạn đã chỉ định mô hình</string>

@@ -25722,7 +25722,8 @@ ${events}` : prompt;
     const nearFloor = perWindow.some((entry) => {
       const { percentRemaining, resetsAtMs } = entry.window;
       if (percentRemaining === void 0) return false;
-      const lastDay = cycleOf(entry) > DAY_SECONDS && resetsAtMs !== void 0 && resetsAtMs - input.nowMs < DAY_SECONDS * 1e3;
+      const left = resetsAtMs === void 0 ? 0 : resetsAtMs - input.nowMs;
+      const lastDay = cycleOf(entry) > DAY_SECONDS && left > 0 && left < DAY_SECONDS * 1e3;
       return percentRemaining <= (lastDay ? CREW_LAST_DAY_FLOOR_PERCENT : CREW_NEAR_FLOOR_PERCENT);
     });
     return {

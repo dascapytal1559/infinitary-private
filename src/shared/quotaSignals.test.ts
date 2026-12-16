@@ -328,6 +328,8 @@ describe("scopeSignals - expiry curve and last-day cliff", () => {
     expect(near(week(8, 18))).toBe(false);
     expect(near(week(2, 18))).toBe(true);
     expect(near(week(8, 72))).toBe(true);
+    // A reset already past says nothing about a last day.
+    expect(near(week(8, -1))).toBe(true);
     expect(near(session(10), week(60, 18))).toBe(true);
     expect(near({ ...week(8, 12), id: "budget", windowSeconds: 86_400 })).toBe(true);
     // An expiring week under 10% still has its band above the floor.

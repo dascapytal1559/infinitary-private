@@ -144,7 +144,7 @@ describe("Why this model over the eight real routing rows (INF-11730)", () => {
     expect(seen(drawn(row("INF-11696")))).toEqual({
       kind: { used: true, word: "Lookup", note: null },
       level: { used: true, asked: "low", served: "low", note: "This kind of work asks for Simple" },
-      model: "Same outlook; its allowance is likelier to go unused",
+      model: "Ranked alike; its allowance is more urgent to use",
       others: [{ name: "gpt-6.2-sol", note: null, dimmed: false }],
       unplaced: null,
     });

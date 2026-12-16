@@ -14,7 +14,7 @@ There is no global switch for model choice or requested recovery moves.
 ### Which model reviews
 
 An independent review (rule R9, `avoidProvider` in `route()`) ranks among the models of providers other than its builder's at its level, so a second model family reads the change; with none there, it falls back to the builder's provider and says so.
-The exception is allowance (INF-9161, the captain's near-floor answer): while a model of the builder's provider at that level is above the near-floor (10%, `CREW_NEAR_FLOOR_PERCENT`), the review leaves every other provider's model at or below it or on credits.
+The exception is allowance (INF-9161, the captain's near-floor answer): while a model of the builder's provider at that level is above the near-floor (10%, or 2% for a cycle longer than a day inside its last 24 hours, `atNearFloor`), the review leaves every other provider's model at or below it or on credits.
 It then goes to another provider's model above the floor or with no reading, and stays on the builder's provider only when every other provider's model there is at or below the floor or on credits, ranking only the builder's models above the floor.
 With the builder's side at or below the floor too, the review goes to another provider as before.
 A model with no reading counts as unknown, never as nearly spent; a review never drops a level for any of this, premium stays out of automatic picks, and pins, a named model and a review's preferred model still come first.
@@ -405,7 +405,7 @@ It includes open tasks with a committed routing choice, including an Automatic p
 The newest route's saved account identity attributes pre-attachment work to the login behind that score; an attached task's recorded account takes precedence.
 Older decisions without that identity fall back to the first observed sign-in for that provider on the task's computer.
 The first mate's own calls are not placed-task charges.
-The router recomputes spend priority over charged windows to order candidates inside a band, but the band itself and every eligibility check read the raw headroom and runway, so a charge never moves a candidate between bands and a negative projection never invents an exhaustion hold.
+The router recomputes spend priority over charged windows to order candidates inside a band tier, but the band itself and every eligibility check read the raw headroom and runway, so a charge never moves a candidate between bands and a negative projection never invents an exhaustion hold.
 Automatic placement commits its chosen route in the existing transaction, so the next start sees that choice without an additional allowance reservation.
 
 ## Why this model on the task record
