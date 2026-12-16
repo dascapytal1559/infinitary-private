@@ -116,17 +116,37 @@ describe("selectAccount (the per-account selection policy)", () => {
     expect(decision.reasons.join(" ")).toContain("every openai-codex account is exhausted");
   });
 
-  it("deprioritizes the protected flagship account and says so", () => {
+  // INF-215, the submitted answer "enforce-15": the floor keeps the first
+  // mate's account from crew work, and above it expiring allowance drains.
+  it.each([15, undefined])("reserves the first mate's account at %s%% left", (left) => {
     const decision = selectAccount({
       providerId: "openai-codex",
       candidates: [
-        candidate({ accountId: "flag", label: "Personal", effectivePercentRemaining: 95 }),
+        candidate({
+          accountId: "flag",
+          label: "Personal",
+          ...(left !== undefined ? { effectivePercentRemaining: left, spendPriority: 9 } : {}),
+        }),
         candidate({ accountId: "b", label: "Work #2", effectivePercentRemaining: 30 }),
       ],
       protect: { accountId: "flag", floorPercent: 15 },
     });
     expect(decision.accountId).toBe("b");
     expect(decision.reasons.join(" ")).toContain("skipped Personal: reserved for the first mate");
+    expect(decision.candidates[0]?.status).toBe("skipped: reserved for the first mate");
+  });
+
+  it("lets the first mate's expiring account compete above its floor", () => {
+    const decision = selectAccount({
+      providerId: "openai-codex",
+      candidates: [
+        candidate({ accountId: "flag", effectivePercentRemaining: 40, spendPriority: 9 }),
+        candidate({ accountId: "b", effectivePercentRemaining: 90, spendPriority: 1 }),
+      ],
+      protect: { accountId: "flag", floorPercent: 15 },
+    });
+    expect(decision.accountId).toBe("flag");
+    expect(decision.reasons.join(" ")).not.toContain("reserved");
   });
 
   it("still uses the flagship when it is the only candidate (one-account users lose nothing)", () => {
@@ -182,9 +202,8 @@ describe("selectAccount (the per-account selection policy)", () => {
     expect(decision.reasons.join(" ")).toContain("spend priority -0.40");
   });
 
-  it("prefers an account projected to last through its resets over a higher-priority one that runs out (INF-898)", () => {
-    // INF-898's Claude scores: 0.63 with the session running out, against a
-    // second sign-in at 0.25 that lasts.
+  it("picks the higher spend priority even where that account is projected to run out", () => {
+    // INF-215's all-crew answer: an expiring allowance wins over one that lasts.
     const decision = selectAccount({
       providerId: "anthropic-claude",
       candidates: [
@@ -204,10 +223,10 @@ describe("selectAccount (the per-account selection policy)", () => {
         }),
       ],
     });
-    expect(decision.accountId).toBe("b");
+    expect(decision.accountId).toBe("a");
     expect(decision.candidates.find((fact) => fact.accountId === "a")).toMatchObject({
       lastsThroughReset: false,
-      status: "eligible",
+      status: "picked",
     });
   });
 });

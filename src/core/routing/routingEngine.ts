@@ -14,7 +14,8 @@ import {
   allowanceSpent,
   type BandRank,
   bandOf,
-  CREW_NEAR_FLOOR_PERCENT,
+  atNearFloor,
+  bandTier,
   compareBandRank,
   type SpendBand,
 } from "@shared/quotaSignals";
@@ -233,9 +234,7 @@ function aboveFloor(rank: BandRank): boolean {
   const band = bandOf(rank);
   if (band === "room" || band === "conserve") return true;
   return (
-    band === "unknown" &&
-    typeof rank.effectivePercentRemaining === "number" &&
-    rank.effectivePercentRemaining > CREW_NEAR_FLOOR_PERCENT
+    band === "unknown" && typeof rank.effectivePercentRemaining === "number" && !atNearFloor(rank)
   );
 }
 
@@ -674,8 +673,8 @@ export function route(input: RoutingInput): RoutingDecision {
         : inSlot;
     const ranked = [...pool].sort((a, b) => compareBandRank(a.model, b.model));
     let chosen = ranked[0] as (typeof ranked)[number];
-    // Recency overrides only inside the leader's band, so a newer id never
-    // brings back a model in a lower band.
+    // Recency overrides only inside the leader's tier, so a newer id never
+    // brings back a model in a lower one.
     const band = bandOf(chosen.model);
     const highest = ranked.reduce(
       (best, entry) =>
@@ -687,7 +686,7 @@ export function route(input: RoutingInput): RoutingDecision {
     );
     let recencyOverride = false;
     for (const entry of ranked) {
-      if (bandOf(entry.model) !== band) continue;
+      if (bandTier(bandOf(entry.model)) !== bandTier(band)) continue;
       if (newerId(entry.model.id, chosen.model.id) === true) {
         chosen = entry;
         recencyOverride = true;
@@ -770,7 +769,7 @@ export function route(input: RoutingInput): RoutingDecision {
         ? "runway-order"
         : !runnerUp
           ? "only-candidate"
-          : bandOf(runnerUp.model) !== band
+          : bandTier(bandOf(runnerUp.model)) !== bandTier(band)
             ? "band"
             : typeof chosen.model.spendPriority === "number"
               ? "spend-priority"
@@ -782,7 +781,7 @@ export function route(input: RoutingInput): RoutingDecision {
         : typeof chosen.model.spendPriority === "number"
           ? `spend priority ${chosen.model.spendPriority.toFixed(2)}`
           : "runway order";
-    if (highest !== ranked[0] && bandOf(highest.model) !== band) {
+    if (highest !== ranked[0] && bandTier(bandOf(highest.model)) !== bandTier(band)) {
       reasons.push(
         `${highest.model.provider}/${highest.model.id} has a higher spend priority but ${BAND_WORDS[bandOf(highest.model)]}`,
       );

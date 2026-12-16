@@ -234,7 +234,7 @@ describe("AccountSelector", () => {
       quota: {
         latest: () =>
           snapshot([
-            { accountId: "acct_flag", percent: 90 },
+            { accountId: "acct_flag", percent: 15 },
             { accountId: "acct_b", percent: 25 },
           ]),
       },

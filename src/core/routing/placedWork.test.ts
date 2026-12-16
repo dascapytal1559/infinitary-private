@@ -79,7 +79,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 describe("INF-443 learned placed-work ranking", () => {
-  it("replays the twelve-task burst through Router commits: one Grok, then eleven Codex; the raw meter is unchanged", () => {
+  it("replays the twelve-task burst through Router commits: two Grok, then ten Codex; the raw meter is unchanged", () => {
     vi.useFakeTimers();
     vi.setSystemTime(AT);
     const w = world();
@@ -120,7 +120,9 @@ describe("INF-443 learned placed-work ranking", () => {
         )!.choice!.provider,
       );
     }
-    expect(picked).toEqual(["xai", ...Array<string>(11).fill("openai-codex")]);
+    // Grok's week is nearer its reset, so it takes a second task before its
+    // charged share falls under Codex's.
+    expect(picked).toEqual(["xai", "xai", ...Array<string>(10).fill("openai-codex")]);
     const facts = w.db
       .prepare("SELECT facts_json FROM decisions WHERE task_id = 'audit-1' AND kind = 'routing'")
       .get() as { facts_json: string };
@@ -298,7 +300,8 @@ describe("INF-443 learned placed-work ranking", () => {
       );
       expect(routed.map((route) => route?.choice?.provider)).toEqual([
         GROK.provider,
-        ...ids.slice(1).map(() => CODEX.provider),
+        GROK.provider,
+        ...ids.slice(2).map(() => CODEX.provider),
       ]);
       const failed = h.router.inOrder(async () => {
         throw new Error("placement refused");
@@ -316,7 +319,9 @@ describe("INF-443 learned placed-work ranking", () => {
     vi.setSystemTime(AT);
     const w = world();
     w.learn();
-    const rows = [row("grok", "home-grok"), row("codex", "home-codex", 84)];
+    // 14% of Grok's week still scores above Codex's 84% until one task's
+    // charge is counted against it.
+    const rows = [row("grok", "home-grok", 14), row("codex", "home-codex", 84)];
     const catalog = buildModelsCatalog([GROK, CODEX], rows, new Date(AT).toISOString(), AT);
     const router = new Router({
       settings: w.settings,

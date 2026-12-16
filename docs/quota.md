@@ -369,6 +369,21 @@ The fact lives on the account's registry row (`cutOff`, additive: a row an older
   `AccountVault.renew` answers `withheld` without asking the backend while a refusal stands; the health tick already skips a degraded account, and the sensor's 401 path reads `withheld` as `renewal_withheld` (not knowing), never a sign-out.
   A lost sign-in may still renew: only a 401 renews, and that is the path to proof.
 
+## Spend priority
+
+Spend priority says how urgently an allowance should be used before it expires, and it ranks both the models and the accounts (`scopeSignals` in `src/shared/quotaSignals.ts`).
+
+- Each window longer than five hours scores its share left over its share of time left, so 1 is an even pace; the scope takes the lowest score, clamped to 100 either way.
+  A scope with no window longer than five hours is scored by all its windows.
+- A cycle longer than a day weighs its score by how near its reset is: 1 with seven days or more left, rising to 2 a day out, then 10 inside the last 24 hours.
+  A cycle of a day or less has no weight.
+- Past burn is not subtracted: what was spent says nothing about whether the rest will be used.
+- A long window that has not started counts as a full share: a scope with no other scores 1.
+- A window of five hours or less joins the score only when work already running is charged past what it has left (`docs/routing.md`, "Placed work in the ranking"): the score is then capped at that remainder, 0 or below.
+- A window with no usable pace leaves the whole scope unmeasured, a five-hour one included.
+
+The near-floor, below which crew work ranks an allowance after every other, is 10% left, and 2% for a cycle longer than a day inside its last 24 hours, so an expiring week is drained and a spent five-hour window still is not picked.
+
 ## Which account serves
 
 One rule chooses the account for a task on every computer: this Mac's own accounts and each computer that runs work's own are read by the same selector (`AccountSelector`, `selectAccount` in `src/core/routing/accountRouter.ts`) through the same pool (`reportedAccountPool` in `src/core/computers/accountChoice.ts`; `AccountSelectors.at`, where null is this Mac), over one shape of facts (`AccountFacts` in `src/core/computers/accountFacts.ts`): each account's row, the allowance reading with what sessions said laid over it, and each account's model list.
@@ -377,7 +392,8 @@ Only the home picks, on this Mac and for every computer, so a computer that runs
 
 - An account serves when it is on, signed in, needs no new sign-in and nothing withholds it: on a computer that runs work, a missing or outdated client its row names, or a standing refusal or lost sign-in, withholds it as the vault withholds its own.
 - The Prefer for crew work pin wins while it serves and its allowance is not spent.
-- Otherwise the allowance band, then spend priority, then headroom rank the rest, an account whose allowance is spent passed over; accounts whose allowance is unknown or tied take turns, the least recently picked first.
+- The first mate's account is kept from crew work while its allowance is 15% or less (`FLAGSHIP_RESERVE_FLOOR_PERCENT`) or unread, unless it is the only account left; above that it is ranked like any other.
+- Otherwise the allowance band, room and conserve as one tier, then spend priority ("Spend priority" above), then headroom rank the rest, an account whose allowance is spent passed over; accounts whose allowance is unknown or tied take turns, the least recently picked first.
   The home keeps when it last picked each account, its own by its id and a computer that runs work's by its key (`SelectionMarks`, `<accountId>@<deviceId>`); an account's first read after a restart takes its newest pick from the home's decision record (`DecisionStore.lastAccountPick`), so equal accounts keep taking turns across a restart on every computer.
 - The work already running on each account counts against its reading on every computer (`PlacedWorkScores`): a task on a computer that runs work charges that computer's reading of its account, never the home's.
 - A reading older than 30 minutes (`READING_STALE_AFTER_MS`, the age a pushed reading turns stale) reads as unknown on every computer, never as room or as spent (`readingNow`).

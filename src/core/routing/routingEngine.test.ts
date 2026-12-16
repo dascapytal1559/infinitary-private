@@ -945,7 +945,9 @@ describe("no allowance read yet (INF-2654)", () => {
 // reset at 3:10 PM, its week 86% left until Tuesday 2:00 PM, Codex's week 99%
 // left until next Thursday 10:09 AM. They arrived stale; here they are read
 // as if fresh, the case the accepted plan changes.
-describe("route - a session projected to run out is conserved (INF-898)", () => {
+// INF-215's all-crew answer replaces INF-898's ordering: the runway still
+// names the band, and the expiry score decides between room and conserve.
+describe("route - a projected run-out no longer outranks an expiring week", () => {
   const at = Date.parse("2026-10-22T19:23:29Z");
   const claudeRow = (sessionUsed: number) => ({
     provider: "claude",
@@ -1003,22 +1005,20 @@ describe("route - a session projected to run out is conserved (INF-898)", () => 
     };
   };
 
-  it("serves Codex when Claude's session runs out before its reset, though Claude's spend priority is higher", () => {
+  it("serves Claude, whose week expires sooner, though its session is projected to run out", () => {
     const { catalog, decision } = decide(75);
     const claude = catalog.find((model) => model.provider === "claude");
     const codex = catalog.find((model) => model.provider === "codex");
-    // The metric is kept: the weekly surplus still scores Claude higher.
-    expect(claude?.spendPriority).toBeCloseTo(0.6257, 4);
-    expect(claude?.spendPriority).toBeGreaterThan(codex?.spendPriority ?? Number.POSITIVE_INFINITY);
+    // 86% of the week with 5 days 1h 37m of 7 days left (72.4%), weighted 1.32.
+    expect(claude?.spendPriority).toBeCloseTo(1.5708, 4);
     expect(claude?.lastsThroughReset).toBe(false);
     expect(codex?.lastsThroughReset).toBe(true);
-    expect(decision.choice).toEqual({ provider: "openai-codex", id: "gpt-6-astra" });
-    expect(decision.reasons).toContain(
-      "claude/claude-opus-5-5 has a higher spend priority but is projected to run out before its reset",
-    );
+    expect(decision.choice).toEqual({ provider: "anthropic-claude", id: "claude-opus-5-5" });
+    expect(decision.decidedBy).toBe("spend-priority");
     expect(decision.candidates.find((fact) => fact.provider === "anthropic-claude")).toMatchObject({
       lastsThroughReset: false,
-      status: "eligible at high",
+      band: "conserve",
+      status: "picked at high",
     });
   });
 
@@ -1029,8 +1029,8 @@ describe("route - a session projected to run out is conserved (INF-898)", () => 
     expect(decision.choice).toEqual({ provider: "anthropic-claude", id: "claude-opus-5-5" });
   });
 
-  it("never lets a newer id of the same line bring back a model projected to run out", () => {
-    // A model-scoped window can leave one Codex model short while another lasts.
+  it("never lets a newer id of the same line bring back a model at its near-floor", () => {
+    // A model-scoped window can leave one Codex model nearly spent.
     const decision = route({
       catalog: [
         {
@@ -1047,7 +1047,7 @@ describe("route - a session projected to run out is conserved (INF-898)", () => 
           label: "GPT-6.1 Astra",
           spendPriority: 0.6,
           lastsThroughReset: false,
-          effectivePercentRemaining: 25,
+          effectivePercentRemaining: 8,
         },
       ],
       available: [

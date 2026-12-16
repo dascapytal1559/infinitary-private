@@ -189,9 +189,9 @@ export function modelChoiceLine(
         ? `${name} had more allowance to spare than ${modelName(runnerUp.model)}, which ${lowerBandClause(runnerUp.band, choice.floorPercent, runnerUp.onCredits)}.`
         : `${name} had more allowance to spare than the other models.`;
     case "spend-priority":
-      return "Of the models with the same allowance outlook, its allowance was the most likely to go unused before its reset.";
+      return "Of the models ranked alike, its allowance was the most urgent to use before it expires.";
     case "recency":
-      return "It is the newest model in its line, with the same allowance outlook as the others.";
+      return "It is the newest model in its line among those ranked alike.";
     case "runway-order":
       if (choice.turns) {
         return "No allowance is read for these models, so they take turns; it was the one picked least recently.";
