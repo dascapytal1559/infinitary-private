@@ -142,6 +142,8 @@ export const PHONE_PARTS = [
   // INF-4239 piece 4: an ask to keep a secret, typed into the phone's masked field and kept in Secrets.
   { name: "cards-secret", test: "testSecretAskKeptFromPhone", photos: false },
   { name: "cards-secret-bring", test: "testSecretBringFromPhone", photos: false, devices: ["ipad"], why: "an iPad with a keyboard reaches a bring card's tick rows by Tab, ticks with Space and brings with Return" },
+  // INF-197's approved plan, part 2: an administrator step's masked password field empties once sent, once its card is drawn again and once its card is left.
+  { name: "cards-step-password", test: "testStepPasswordFieldEmpties", photos: false },
   // INF-5445 piece 2: a card's picks and words shared with every other screen through the test home's real core.
   { name: "cards-drafts", test: "testCardDrafts", photos: false },
   // A rule's run card: its rows drawn, a pick kept on its row when an earlier row leaves and cleared when its row's own

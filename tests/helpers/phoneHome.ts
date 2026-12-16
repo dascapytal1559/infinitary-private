@@ -56,7 +56,7 @@ import {
   startMockProvider,
 } from "../e2e/mockProvider";
 import { encodePng } from "../e2e/pictureFixtures";
-import { fillMapPart, MAP_DATA } from "./architectureMap";
+import { fillMapPart, MAP_DATA, MAP_PART } from "./architectureMap";
 import { budgetTimer, type DeadlineTimer, keepControlConnection } from "./budgets";
 import { claimedPort } from "./claimedPort";
 import { disposableCustody } from "./disposableCustody";
@@ -108,6 +108,7 @@ import {
   seedPhoneSettings,
 } from "./phoneSettings";
 import { phoneSshControls } from "./phoneSsh";
+import { phoneStepPassword, phoneStepSudo } from "./phoneStepPassword";
 import { phoneTakeOverControls } from "./phoneTakeOver";
 import { phoneTalkControls, TALK_WRITES } from "./phoneTalk";
 import { seedTaskList, updateTaskList } from "./phoneTaskFixtures";
@@ -116,14 +117,6 @@ import { raiseConversationCard, seedReplyReading, THREAD_WORDS } from "./replyRe
 import { startScriptedClient } from "./scriptedClient";
 import { bundleSqlProcess } from "./sqlProcessBundle";
 
-/** INF-3881: the map part as the Advanced architecture runbook ships it, which a card copies whole. */
-const MAP_PART = readFileSync(
-  new URL(
-    "../../resources/runbooks/architecture/skills/advanced-architecture/parts/map.html",
-    import.meta.url,
-  ),
-  "utf8",
-);
 /** The crewmate's summary on the merge card that came back after the captain saw it (INF-5035). */
 const MERGE_SINCE_SEEN_SUMMARY =
   "I added the evening tide you asked about. The north entrance change is unchanged.";
@@ -174,6 +167,7 @@ export async function startPhoneHome(
   let port = await claimedPort();
   process.env.INFINITARY_CONNECTION_LOOPBACK_PORT = String(port);
   process.env.INFINITARY_DNS_SD = standInDnsSd([]);
+  process.env.INFINITARY_STEP_SUDO = phoneStepSudo();
   const provider = await startMockProvider({ scenarios: [phoneRunCardCrew] });
   const googleStandIn = await startPhoneGoogle();
   // INF-4794: the home's phone sender posts to a stand-in relay, which pushes to the part's simulator.
@@ -1074,6 +1068,10 @@ export async function startPhoneHome(
           };
           break;
         }
+        case "POST step-password":
+        case "POST step-password-redraw":
+          result = phoneStepPassword(core, command === "step-password-redraw");
+          break;
         // A Keep that cannot finish (docs/secrets.md, "Asking to keep a secret"): the task asks to replace the kept
         // calendar sign-in, which then changes on this computer, so the phone's Keep finds it stale and the card comes
         // back with new passes and the words saying why.

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { fillMapPart } from "../../src/shared/mapPart";
 import fixture from "./architectureMap.json" with { type: "json" };
 
@@ -26,3 +27,12 @@ export function mapPartNaming(part: string, src: string): string {
     `<script type="application/json" data-map src="${src}">`,
   );
 }
+
+/** INF-3881: the map part as the Advanced architecture runbook ships it, which a card copies whole. */
+export const MAP_PART = readFileSync(
+  new URL(
+    "../../resources/runbooks/architecture/skills/advanced-architecture/parts/map.html",
+    import.meta.url,
+  ),
+  "utf8",
+);
