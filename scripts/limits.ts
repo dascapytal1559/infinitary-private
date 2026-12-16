@@ -1216,6 +1216,16 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       rests: "consent",
       way: "none needed: a near-floor allowance still serves, after every one above it",
     },
+    // INF-215: the captain approved draining an expiring week down to 2%.
+    CREW_LAST_DAY_FLOOR_PERCENT: {
+      rests: "consent",
+      way: "none needed: a near-floor allowance still serves, after every one above it",
+    },
+    // INF-215: the captain approved scoring only windows longer than a session.
+    SESSION_MAX_SECONDS: {
+      rests: "consent",
+      way: "none needed: a scope with no longer window is scored by the ones it has",
+    },
   },
   "src/shared/plugins/bridge.ts": {
     ACTION_VALUE_MAX_BYTES: physical("refused with value_too_large naming the bound; send less"),

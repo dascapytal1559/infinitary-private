@@ -12,9 +12,9 @@ import {
 } from "@shared/quota";
 import {
   allowanceSpent,
+  atNearFloor,
   type BandRank,
   bandOf,
-  atNearFloor,
   bandTier,
   compareBandRank,
   type SpendBand,
