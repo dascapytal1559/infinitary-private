@@ -34,8 +34,9 @@ const cards = [
   },
 ];
 
-// INF-197's approved plan (src/shared/contract-changes/administrator-step.md): only a Mac window
-// draws the password button, and a window from before the change reads the command with sudo.
+// INF-197's approved plan (src/shared/contract-changes/administrator-step.md): a Mac window
+// draws the password button (and an Android phone, terminalReads.test.ts), and a window from before the
+// change reads the command with sudo.
 const administratorCard = () => {
   const card = requiredActionCard(
     "task-1",

@@ -16,6 +16,7 @@ public enum PhoneContract {
     public static let boardWithoutClosed = "board-without-closed"
     public static let secretsAsk = "secrets-ask"
     public static let secretsBring = "secrets-bring"
+    public static let administratorStep = "administrator-step"
     public static let secretBringCardPrefix = "card-secrets-bring-"
     public static let cardAnswerSkipped = "card-answer-skipped"
     public static let cardAnsweredByCrewmate = "card-answered-by-crewmate"
@@ -105,8 +106,9 @@ public enum PhoneCardRequest: String, Sendable {
     case `drafts` = "inf:cards:drafts"
     case `draft` = "inf:cards:draft"
     case `file` = "inf:cards:file"
+    case `stepPassword` = "inf:cards:step-password"
     public var changes: Bool {
-        switch self { case .act, .close, .seen, .seenUpdate, .reply, .minimize, .noteDone, .draft: true; default: false }
+        switch self { case .act, .close, .seen, .seenUpdate, .reply, .minimize, .noteDone, .draft, .stepPassword: true; default: false }
     }
 }
 

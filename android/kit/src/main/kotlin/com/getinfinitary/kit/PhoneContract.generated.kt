@@ -18,6 +18,7 @@ object PhoneContract {
     const val boardWithoutClosed = "board-without-closed"
     const val secretsAsk = "secrets-ask"
     const val secretsBring = "secrets-bring"
+    const val administratorStep = "administrator-step"
     const val secretBringCardPrefix = "card-secrets-bring-"
     const val cardAnswerSkipped = "card-answer-skipped"
     const val cardAnsweredByCrewmate = "card-answered-by-crewmate"
@@ -115,11 +116,12 @@ enum class PhoneCardRequest(val raw: String) {
     `drafts`("inf:cards:drafts"),
     `draft`("inf:cards:draft"),
     `file`("inf:cards:file"),
+    `stepPassword`("inf:cards:step-password"),
     ;
 
     val changes: Boolean
         get() = when (this) {
-            `act`, `close`, `seen`, `seenUpdate`, `reply`, `minimize`, `noteDone`, `draft` -> true
+            `act`, `close`, `seen`, `seenUpdate`, `reply`, `minimize`, `noteDone`, `draft`, `stepPassword` -> true
             else -> false
         }
 

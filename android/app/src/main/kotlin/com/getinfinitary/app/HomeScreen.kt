@@ -134,6 +134,8 @@ import com.getinfinitary.kit.PhoneNewWalk
 import com.getinfinitary.kit.PhonePictureBudget
 import com.getinfinitary.kit.PhoneReach
 import com.getinfinitary.kit.PhoneSecretAsk
+import com.getinfinitary.kit.PhoneStepPassword
+import com.getinfinitary.kit.stepPasswordHome
 import com.getinfinitary.kit.PhoneSecretBring
 import com.getinfinitary.kit.PhoneSecrets
 import com.getinfinitary.kit.PhoneSession
@@ -616,6 +618,13 @@ private fun CardPage(
     val computer = session.mac.collectAsState().value.name
     val ask = remember(card) { if (card.isPast) null else PhoneSecretAsk.of(card) }
     val bring = remember(card) { if (card.isPast) null else PhoneSecretBring.of(card) }
+    // An administrator step's masked password field: kept here alone, cleared once it is sent and when the step's offer changes.
+    val step = remember(card) { if (card.isPast) null else PhoneStepPassword.of(card) }
+    var stepTyped by remember(card.id, step?.pass) { mutableStateOf("") }
+    var stepComputer by remember(card.id, step?.pass) { mutableStateOf(step?.computers?.firstOrNull()?.id.orEmpty()) }
+    DisposableEffect(card.id, step?.pass) { onDispose { stepTyped = "" } }
+    // Like an ask, a card with a password field draws no plain reply field: its reply is typed on the back.
+    val ownFields = ask != null || step != null
     var secretValues by remember(card.id) { mutableStateOf(emptyMap<String, String>()) }
     // The rows ticked now, kept with the pass they were ticked for: a card raised again carries new passes, so it
     // starts from its own offer.
@@ -630,7 +639,7 @@ private fun CardPage(
     val messages = card.messages(threads[card.id])
     // A live ask to keep a secret has a back from the start: its face holds no plain field beside the masked ones, so its
     // reply is typed on the back, which Chat turns to.
-    val hasBack = messages.isNotEmpty() || ask != null
+    val hasBack = messages.isNotEmpty() || ownFields
     val showsBack = turned && hasBack
     // A step from the back turns the card to its face, where the question is, as the iPhone's `stepQuestion` does.
     fun stepQuestion(step: Int, unpicked: Boolean, keyboard: Boolean) {
@@ -674,7 +683,7 @@ private fun CardPage(
         if (back == showsBack) return
         val from = if (back) focused.face else focused.back
         val carries = from.field || (from.any && inputMode.inputMode == InputMode.Keyboard)
-        if (carries && !back && ask != null) { focusTo = null; focusManager.clearFocus() } else if (carries) focusTo = back
+        if (carries && !back && ownFields) { focusTo = null; focusManager.clearFocus() } else if (carries) focusTo = back
         turned = back
     }
     CardTurnKeys.Register(shown && hasBack) { turnOver(!showsBack) }
@@ -854,6 +863,21 @@ private fun CardPage(
         }
     }
 
+    /** Sends the typed password with the button's pass in its own request, never as a card choice, and lets go of it first. */
+    fun runWithPassword(step: PhoneStepPassword) {
+        val typed = stepTyped.trimEnd('\r', '\n')
+        if (typed.isEmpty()) return
+        val computer = stepComputer
+        CharacterReactions.pressed(card.id)
+        stepTyped = ""
+        perform {
+            when (val outcome = step.run(computer, typed, session.stepPasswordHome)) {
+                PhoneStepPassword.Outcome.Started -> null
+                is PhoneStepPassword.Outcome.Refused -> outcome.words
+            }
+        }
+    }
+
     /**
      * Sends the pass and the ticked rows in their own request. A bring that gives kept keys to its program goes with this
      * phone's confirmed Allow, read from the computer's answer now; a phone not set up says how and sends nothing.
@@ -887,6 +911,7 @@ private fun CardPage(
         if (PhoneSecrets.onComputer(action, card)) { session.say(PhoneMessages.`phoneCardsDoThisOn`(`computer` = computer), card.id); return }
         if (ask != null && PhoneSecretAsk.isKeep(action)) { keepSecrets(ask); return }
         if (bring != null && PhoneSecretBring.isBring(action)) { bringSecrets(bring); return }
+        if (step != null && PhoneStepPassword.isRun(action)) { runWithPassword(step); return }
         if (unread()) return
         if (action["default"].flag && card.waitsOnAnswers(reading)) {
             session.say(PhoneMessages.`phoneCardsAnswerRequiredFirst`(), card.id); return
@@ -1033,11 +1058,11 @@ private fun CardPage(
                 card, reading, enabled = enabled && !carry.holds, onChoose = ::choose, onNoteDone = ::noteDone,
                 waiting = if (bring != null && ticks.isEmpty()) card.actions.filter(PhoneSecretBring::isBring).mapNotNull { it["id"].text }.toSet() else emptySet(),
                 // Chat turns an ask to its back with the caret in the back's field, as Chat opens the Mac's thread.
-                leading = if (!back && ask != null) {
+                leading = if (!back && ownFields) {
                     { PhoneButton(PhoneCardWords.chat, enabled = refusal == null, tag = "card-chat") { focusTo = true; turned = true } }
                 } else null,
                 onStep = if (drawsBody) { step, unpicked -> stepQuestion(step, unpicked, keyboard = false) } else null,
-                omitted = { back && ((ask != null && PhoneSecretAsk.isKeep(it)) || (bring != null && PhoneSecretBring.isBring(it))) },
+                omitted = { back && ((ask != null && PhoneSecretAsk.isKeep(it)) || (bring != null && PhoneSecretBring.isBring(it)) || (step != null && PhoneStepPassword.isRun(it))) },
             )
         }
     }
@@ -1218,6 +1243,7 @@ private fun CardPage(
                     PhoneCardFile.list(card.value["files"]).takeIf { it.isNotEmpty() }?.let { CardFileRows(session, card.id, it) }
                     if (messages.isNotEmpty()) ThreadCue(messages, working, unread) { turnOver(true) }
                     ask?.let { SecretAskFields(it, secretValues, enabled, onValue = { field, value -> secretValues = secretValues + (field to value) }, onKeep = { keepSecrets(it) }) }
+                    step?.let { StepPasswordField(it, stepTyped, stepComputer, enabled, onValue = { typed -> stepTyped = typed }, onComputer = { id -> stepTyped = ""; stepComputer = id }, onRun = { runWithPassword(it) }) }
                     bring?.let { b ->
                         BringRows(b, ticks, bringNote(secrets, card, computer), enabled) { row ->
                             bringTicked = b.pass to (if (row.id in ticks) ticks - row.id else ticks + row.id)
@@ -1225,7 +1251,7 @@ private fun CardPage(
                     }
                     // The iPhone's foot order: the thread's latest line, then the reply, then the choices last, so the card's end
                     // shows them. On an ask to keep a secret no plain field sits beside the masked ones: its reply is on the back.
-                    if (!card.isPast && ask == null) {
+                    if (!card.isPast && !ownFields) {
                         Field(face = true, focus = faceReply, onFocus = { focused.face.field = it; replyFocused = it }, onPlaced = { placed -> placedIn(placed)?.let { replyAt = it } }, room = replyRoom,
                             modifier = Modifier.bringIntoViewRequester(fieldInView))
                         if (focusTo == false) LaunchedEffect(Unit) { faceReply.requestFocus(); focusTo = null }

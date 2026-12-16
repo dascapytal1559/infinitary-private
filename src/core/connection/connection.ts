@@ -220,7 +220,7 @@ const CREW_AT_DOOR_UNREAD = "Infinitary could not tell which program asked, so n
  * home's own window and a view on the home's Mac stand in front of the home;
  * a paired window, of its own computer. A phone stands in front of none.
  */
-function terminalReadsOf(client: {
+export function terminalReadsOf(client: {
   device: PairedDevice;
   changes: readonly string[] | undefined;
   phone?: boolean;
@@ -233,13 +233,14 @@ function terminalReadsOf(client: {
       ? [TERMINAL_HOME_ID, ...(local ? [] : [client.device.id])]
       : [client.device.id];
   const administrator = local || listsChange(client.changes, ADMINISTRATOR_STEP);
-  // Only a Mac window draws the password field: this home's own on a Mac, or a view's on one.
+  // A Mac window draws the password field (this home's own on a Mac, or a view's on one), and so does a
+  // phone whose hello lists `administrator-step`, which an Android phone lists only because it draws it.
   const mac = local ? hostPlatform() === "darwin" : client.helloSystem === "macos";
   return {
     reads: local || listsChange(client.changes, TERMINAL_STEP),
     here,
     administrator,
-    password: administrator && mac && !client.phone,
+    password: administrator && (client.phone === true ? !local : mac),
   };
 }
 

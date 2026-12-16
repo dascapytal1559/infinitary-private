@@ -1,0 +1,61 @@
+import { PASSWORD_STEP_OP, TERMINAL_STEP_OP } from "@shared/terminalStep";
+import { describe, expect, it } from "vitest";
+import { terminalReadsOf } from "./connection";
+import { terminalStepFor } from "./terminalStepCompatibility";
+
+// INF-197's approved plan, part 3 (src/shared/contract-changes/administrator-step.md): an Android
+// phone whose hello lists `administrator-step` draws the password field, so the home leaves
+// Run with password on its cards; a phone that does not list it, and an iPhone, get none.
+
+const card = {
+  id: "card-xcode",
+  actions: [
+    { id: "defer", label: "Not now" },
+    {
+      id: "password",
+      label: "Run with password",
+      effect: { kind: "host", op: PASSWORD_STEP_OP, arg: "{}" },
+    },
+    {
+      id: "run-in-terminal",
+      label: "Run in Terminal",
+      effect: {
+        kind: "host",
+        op: TERMINAL_STEP_OP,
+        arg: JSON.stringify({ task: "task-1", generation: 1, on: ["this-mac"] }),
+      },
+    },
+  ],
+};
+const ids = (value: unknown) =>
+  (value as (typeof card)[]).flatMap((entry) => entry.actions.map((action) => action.id));
+
+const read = (client: Parameters<typeof terminalReadsOf>[0]) =>
+  ids(terminalStepFor([card], terminalReadsOf(client)));
+
+const phone = { id: "pixel", kind: "view" } as const;
+const listed = ["terminal-step", "administrator-step"];
+
+describe("Run with password as each phone reads it", () => {
+  it("keeps the password button for an Android phone that lists the change, and never Run in Terminal", () => {
+    expect(read({ device: phone, changes: listed, phone: true, helloSystem: "android" })).toEqual([
+      "defer",
+      "password",
+    ]);
+  });
+
+  it("drops it for a phone that does not list the change", () => {
+    expect(
+      read({ device: phone, changes: ["terminal-step"], phone: true, helloSystem: "android" }),
+    ).toEqual(["defer"]);
+  });
+
+  it("keeps it for a Mac view that lists the change and drops it for a Windows one", () => {
+    const view = { id: "mac-2", kind: "view" } as const;
+    expect(read({ device: view, changes: listed, helloSystem: "macos" })).toEqual([
+      "defer",
+      "password",
+    ]);
+    expect(read({ device: view, changes: listed, helloSystem: "windows" })).toEqual(["defer"]);
+  });
+});

@@ -167,7 +167,7 @@ A press on it, or Ctrl+backslash, turns the card over to its back (`CardBack`): 
 The back's foot keeps the answers count and its stepper, and a step from the back turns the card to its face, where the question is; Ctrl+J and Ctrl+Shift+J step only while the face shows, as on the iPhone.
 Each line of the thread names who wrote it in their color and the time it came, or Sending… while the computer has not carried a reply yet, then its words, the app's own in the quiet color, as the iPhone's `PhoneThreadMessage` draws it.
 A card its author ended carries the computer's own line saying so among its thread's lines by when it ended (`PhoneCard.messages`), so a line written after it reads under it.
-A live ask to keep a secret has a back from the start: its face holds no plain field beside the masked ones, and Chat leads its choices and turns it to its back with the caret in the back's field, as Chat opens the Mac's thread.
+A live ask to keep a secret, or an administrator step's card with its password field, has a back from the start: its face holds no plain field beside the masked ones, and Chat leads its choices and turns it to its back with the caret in the back's field, as Chat opens the Mac's thread.
 A caret in the reply field of the side turning away goes on to the other side's field, and so does a hardware keyboard's focus anywhere on that side; a touch turn with nothing focused leaves the keyboard down.
 When the room between the back's head and foot is shorter than a floor of a few lines, as on a small phone under its last turn, the head goes above the card's top edge as on the iPhone, the thread takes its place, and the back scrolls as a whole to bring the head down.
 While the back's own reply holds the keyboard, the head instead stays at the back's top, as the face's bar does, and the thread and foot scroll under it, so a tap on it can put the keyboard down; like the bar, it scrolls with them once the back shows less than twice its height.
@@ -387,6 +387,17 @@ The enrollment card's Confirm stays the computer's: the phone says to do it ther
 On a use's card the phone keeps Only this time, Not now and Allow for this task, signs every row its press did not read unticked in `infinitary-secrets-decision/2`, and a cancelled prompt leaves the use waiting with a line saying nothing was confirmed.
 An ask to keep a secret draws one masked field per secret on the card's face, and a bring card one tick row per secret, sending only the pass and the ticked ids; a bring that hands kept keys to its program is signed as an Only this time is (`PhoneSecretAsk.kt`, `PhoneSecretBring.kt`).
 The phone lists `secrets-ask` and `secrets-bring` in its hello, so the computer keeps Save and Bring into Secrets on its cards.
+
+### Run with password
+
+An administrator step's card draws one masked password field under its command, labelled with the computer's name, with Run with password among the choices (`PhoneStepPassword.kt`, `StepPasswordField.kt`; `docs/required-actions.md`, "Run with password"); a step on several computers picks one first, which empties the field.
+The words are the Mac's, from the same catalog in every language.
+A press sends the task, generation, computer, password and the button's one-time pass in `inf:cards:step-password`, never as a card choice, and the phone empties its copy before the request goes; a Return on the keyboard runs it too.
+A Kotlin string cannot be zeroed, so the phone lets go of the reference and nothing else holds it.
+The field sets no autofill content type, so no password manager offers to save it.
+Like an ask, the card draws no plain reply field: Chat turns it to its back, where the reply is typed.
+A wrong password, an account that cannot use sudo or a computer too old to take a password shows the computer's own line beside the buttons; the card stays up and the field starts empty.
+The phone lists `administrator-step` in its hello, so the computer leaves Run with password on its cards; a phone that does not list it reads the command with `sudo` in front and no button.
 The `cards-secret` part (`CardsSecretJourney`) keeps a secret from a stale and then a fresh ask, after Chat turns the ask to its back with the caret in the back's field and a reply shows in the back's thread, `cards-secret-bring` (`CardsSecretBringJourney`) ticks and brings one row and ends a `.env` read without bringing, and `secrets-approvals` (`SecretsApprovalsJourney`) turns approvals on, compares the code, allows one use with the emulator's screen lock PIN, refuses one, cancels the prompt and allows three rows with one press, all against the test home's real Secrets; the kit's `ApprovalTest` checks the Kotlin `PhoneDecision` bytes against the iPhone's signed fixtures.
 
 ### Take over

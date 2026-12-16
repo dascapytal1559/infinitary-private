@@ -1725,6 +1725,9 @@ class PhoneSession(
             PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown, PhoneContract.removalNotice,
             PhoneContract.planStepsInBody, PhoneContract.sentPictures, PhoneContract.sentFiles, PhoneContract.pastCardFiles,
             PhoneContract.secretsAsk, PhoneContract.secretsBring,
+            // An administrator step's card keeps Run with password for a phone that draws its masked field; one that does
+            // not list it reads the step as a command to copy, with sudo in front.
+            PhoneContract.administratorStep,
             // A past card's `carried`, the notes, pictures and files that went with its closing choice, which the computer
             // leaves out for a phone that does not list it.
             PhoneContract.choiceAttachments,

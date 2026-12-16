@@ -8,7 +8,7 @@ What the crew and the first mate are now told:
 - The fleet-work text (both personas): a step needing an administrator marks its terminal administrator, writes it without sudo and asking nothing once it starts.
 - `emit_card`'s `required_actions` description: `terminal` takes `administrator?`.
 
-The host holds the rest: it refuses administrator on a Windows computer, draws the password field only in a Mac window, and hands the password to sudo's own prompt alone.
+The host holds the rest: it refuses administrator on a Windows computer, draws the password field only in a Mac window or an Android phone, and hands the password to sudo's own prompt alone.
 
 The words cost about 40 more tokens in each persona's fixed prompt and about 35 more on the `required_actions` description.
 

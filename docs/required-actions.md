@@ -198,7 +198,8 @@ A wait the first mate puts on the step while its run is out, such as work it nee
 On an `administrator` step, every Mac window that lists the change also draws a masked password field under the card's body, outside its frame, with Run with password beside Run in Terminal; a step on several computers picks one above the field (`StepPasswordField`).
 Tab reaches the field and Enter runs.
 As on a secret's card, no reply field is drawn under it; Chat opens the thread beside the card (`docs/card-threads.md`).
-A phone and a window on another system draw neither.
+An Android phone whose hello lists `administrator-step` draws the same field under the command, with Run with password among its choices (`docs/android.md`, "Run with password"); it sends the same request.
+An iPhone and a window on another system draw neither.
 
 The password goes in its own request, `inf:cards:step-password`, with the step's task, generation and computer and the one-time pass the field was drawn with; no card choice, answer, thread line, feed line, log, journal or task record holds it.
 It is one line.
