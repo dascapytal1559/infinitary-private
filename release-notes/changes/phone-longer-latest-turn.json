@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "phone-longer-latest-turn",
+      "kind": "improvement",
+      "area": "message-box",
+      "title": "Read more of the latest exchange on your iPhone and iPad",
+      "body": "Above the message box on Home, your newest message now shows on up to two lines and your first mate's reply on the rest of five, each ending on a whole word. The exchange before it shows when there is room for it. While a card is up, each stays on one line.",
+      "noDocsSite": "The first mate page says the last two messages and short replies stay above the box, which is still true, and no page gives a line count.",
+      "noPicture": "The change shows only on the phone's Home, above the message box; the change itself carries before and after pictures.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

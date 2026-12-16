@@ -26,6 +26,15 @@ struct MessageComposer: View {
     @State private var fadeKey: String?
     @State private var remaining = Self.readingTime
     @State private var faded = false
+    /// The strip as drawn: its width, one line's height, the heights of its rounds and of two one-line rounds, the
+    /// newest bubble's height and the Reverted word's width, from which `PhoneStrip` gives the lines and the room.
+    @State private var stripWidth: CGFloat = 0
+    @State private var lineHeight: CGFloat = 0
+    @State private var newestHeight: CGFloat = 0
+    @State private var olderHeight: CGFloat = 0
+    @State private var twoRoundsHeight: CGFloat = 0
+    @State private var wordsHeight: CGFloat = 0
+    @State private var revertedWidth: CGFloat = 0
     /// INF-6763's plan, part 3: the message an Edit put back in the box, which the next send replaces; and a tick that
     /// draws the strip again when the newest message leaves the minute. The window rule reads the clock itself.
     @State private var replacing: String?
@@ -203,7 +212,8 @@ struct MessageComposer: View {
     /// is one row: a card glyph and the card's title, then Chose “…” or the typed words in the filled bubble (INF-9586's
     /// plan); every press on it opens the Conversation, whose tile opens the card (INF-6623's plan). After 15 seconds of a complete newest round on screen the older round
     /// dissolves and keeps its room, so the input never moves. INF-1846 chose "A quiet glance": 15-point rows, 12 points
-    /// between rounds and 12 above the box, one line each. With the box at the top for Apple Pencil only the newest round
+    /// between rounds and 12 above the box, one line each, which the older round keeps. The newest round runs to five lines in the room two one-line
+    /// rounds take, and the older round draws only where it fits (`PhoneStrip`). With the box at the top for Apple Pencil only the newest round
     /// shows, card or no card, so a card coming or going never moves the box. Pressing a round anywhere else opens the
     /// Conversation at it.
     private func lastTurn(_ rounds: [PhoneConversationRound]) -> some View {
@@ -213,15 +223,32 @@ struct MessageComposer: View {
         let readable = messageContext.cardsVisible && phase == .active && !compact && !session.firstmateBusy
         let cardUp = messageContext.cardsVisible && messageContext.cardShown
         let older = cardUp || messageContext.pencilRoom || rounds.count < 2 ? nil : rounds[1]
-        return VStack(spacing: 12) {
-            if let older {
-                round(older, newest: false)
-                    .opacity(hidden ? 0 : 1).accessibilityHidden(hidden).disabled(hidden)
+        let longer = PhoneStrip.runsLonger(cardUp: cardUp, pencilRoom: messageContext.pencilRoom)
+        let room = PhoneStrip.room(newest: newestHeight, older: older == nil ? nil : olderHeight,
+                                   newestHasReply: rounds[0].sentAsMessage, twoOneLineRounds: twoRoundsHeight, gap: 12)
+        let olderGone = hidden || !room.showsOlder
+        return round(rounds[0], newest: true, longer: longer)
+            .fixedSize(horizontal: false, vertical: true)
+            .onGeometryChange(for: CGFloat.self, of: \.size.height) { newestHeight = $0 }
+            // Laid over the space above the newest round, so it is measured while it has no room and takes none.
+            .overlay(alignment: .bottom) {
+                if let older {
+                    round(older, newest: false, longer: false)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .onGeometryChange(for: CGFloat.self, of: \.size.height) { olderHeight = $0 }
+                        .opacity(room.showsOlder ? 1 : 0)
+                        .animation(reduceMotion ? nil : .linear(duration: 0.16), value: room.showsOlder)
+                        .opacity(hidden ? 0 : 1)
+                        .accessibilityHidden(olderGone).disabled(olderGone).allowsHitTesting(!olderGone)
+                        .offset(y: -(newestHeight + 12))
+                }
             }
-            round(rounds[0], newest: true)
-        }.font(PhoneFont.subheadline).lineLimit(1)
+            .frame(maxWidth: .infinity, minHeight: room.height, alignment: .bottom)
+            .background(alignment: .bottom) { stripMeasures }
+            .onGeometryChange(for: CGFloat.self, of: \.size.width) { stripWidth = $0 }
+            .font(PhoneFont.subheadline).lineLimit(1)
             // The composer's stack adds 8 points; these 4 make the 12 above the box.
-            .frame(maxWidth: .infinity).padding(.bottom, 4)
+            .padding(.bottom, 4)
             .task(id: "\(key ?? "")|\(readable)") { await read(key, readable: readable) }
             // The revert icon and Edit leave when the minute ends: the clock moves on then and draws the strip again.
             .task(id: PhoneTakeBack.remaining(rounds[0], now: Date()) == nil ? nil : rounds[0].askId) {
@@ -231,10 +258,27 @@ struct MessageComposer: View {
             }
     }
 
+    /// Never drawn: one line of the strip's words, and two one-line message rounds, the newer as tall as its revert icon
+    /// makes it, both at the current text size.
+    private var stripMeasures: some View {
+        func oneLine(revert: Bool) -> some View {
+            VStack(spacing: 4) {
+                Text(verbatim: " ").padding(.vertical, 4).frame(minHeight: revert ? 32 : nil)
+                Text(verbatim: " ").frame(minHeight: 24)
+            }
+        }
+        return ZStack {
+            Text(verbatim: " ").onGeometryChange(for: CGFloat.self, of: \.size.height) { lineHeight = $0 }
+            VStack(spacing: 12) { oneLine(revert: false); oneLine(revert: revertible != nil) }
+                .onGeometryChange(for: CGFloat.self, of: \.size.height) { twoRoundsHeight = $0 }
+        }.fixedSize().hidden().accessibilityHidden(true)
+    }
+
     /// One round: the captain's bubble, then the first mate's line, 4 points apart. The bubble hugs its words up to three
-    /// quarters of the column, and the reply row is 24 points tall, in the secondary colour, pressable across its width.
+    /// quarters of the column, and the reply row is at least 24 points tall, in the secondary colour, pressable across its
+    /// width, the mark beside its first line.
     /// A card round has no reply row unless its words were also a message. The older round's identifiers carry `older`.
-    private func round(_ round: PhoneConversationRound, newest: Bool) -> some View {
+    private func round(_ round: PhoneConversationRound, newest: Bool, longer: Bool) -> some View {
         let id = newest ? "last-turn" : "last-turn-older"
         let busy = newest && session.firstmateBusy && round.sentAsMessage
         let strength = newest ? 1.0 : 0.5
@@ -244,6 +288,16 @@ struct MessageComposer: View {
             conversation = PhoneConversationModel()
             conversationOpen = ConversationOpening(landing: PhoneConversation.heldOnPhone(round) ? nil : round.id)
         }
+        let wordsLimit = longer && round.card == nil ? PhoneStrip.wordsLines : 1
+        // The lines the words took, from the bubble as drawn, its 4 points above and below aside.
+        let taken = round.card == nil && lineHeight > 0 ? Int(((wordsHeight - 8) / lineHeight).rounded()) : 1
+        let replyLimit = longer ? PhoneStrip.replyLines(afterWords: taken) : 1
+        // The room the words are cut to: the bubble's three quarters less its padding and what stands beside it.
+        let beside = (newest && revertible != nil && revertible == round.askId ? 48 : 0) + (round.takenBack ? revertedWidth + 4 : 0)
+        let wordsRoom = stripWidth * 0.75 - 24 - beside
+        // A first line of the reply, and the mark beside it, sit as a one-line row does.
+        let firstRow = max(24, lineHeight)
+        let inset = max(0, (24 - lineHeight) / 2)
         return VStack(alignment: .leading, spacing: 4) {
             if let card = round.card {
                 cardRow(round, card: card, id: id, working: newest && session.firstmateBusy && !round.sentAsMessage, open: open)
@@ -262,17 +316,21 @@ struct MessageComposer: View {
                         if round.takenBack {
                             Text(PhoneMessages.shellLastTurnReverted()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
                                 .fixedSize().accessibilityIdentifier("\(id)-reverted")
+                                .onGeometryChange(for: CGFloat.self, of: \.size.width) { if newest { revertedWidth = $0 } }
                         }
-                        bubble(round, id: id, open: open)
+                        bubble(round, id: id, lines: wordsLimit, room: wordsRoom, open: open)
+                            .onGeometryChange(for: CGFloat.self, of: \.size.height) { if newest { wordsHeight = $0 } }
                     }.opacity(strength)
                 }
             }
             if round.sentAsMessage && (round.reply != nil || busy || (newest && session.messageSending && round.card == nil)) {
-                HStack(spacing: 8) {
-                    MateMark(working: busy, still: reduceMotion).frame(width: 16, height: 16)
+                HStack(alignment: .top, spacing: 8) {
+                    MateMark(working: busy, still: reduceMotion).frame(width: 16, height: 16).frame(height: firstRow)
                     if let reply = round.reply {
                         Button(action: open) {
-                            WholeWordsLine(words: reply.shown).foregroundStyle(reply.problem == true ? PhoneTheme.danger : PhoneTheme.secondary)
+                            StripWords(words: reply.shown, lines: replyLimit, room: stripWidth - 24)
+                                .foregroundStyle(reply.problem == true ? PhoneTheme.danger : PhoneTheme.secondary)
+                                .padding(.vertical, inset)
                                 .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading).contentShape(Rectangle())
                         }.buttonStyle(.plain).accessibilityHint(PhoneMessages.phoneComposerConversationHint())
                             .accessibilityIdentifier("\(id)-reply")
@@ -296,12 +354,13 @@ struct MessageComposer: View {
     /// behind it is hidden. A message's bubble stays words with a tap, its reply line the round's button; a card round's
     /// bubble is its button.
     @ViewBuilder
-    private func bubble(_ round: PhoneConversationRound, id: String, open: @escaping () -> Void) -> some View {
+    private func bubble(_ round: PhoneConversationRound, id: String, lines: Int = 1, room: CGFloat = 0,
+                        open: @escaping () -> Void) -> some View {
         let shape = PhoneConversationBubble()
         // A message taken back, as on the Mac: its words struck in the muted colour, its bubble faint.
         let struck = round.takenBack
         let label = round.kind == .choice ? PhoneMessages.shellConversationChose(label: round.cue) : round.cue
-        let words = WholeWordsLine(words: label)
+        let words = StripWords(words: label, lines: lines, room: room)
             .strikethrough(struck).foregroundStyle(struck ? PhoneTheme.muted : PhoneTheme.text)
             .padding(.vertical, 4).padding(.horizontal, 12)
             .background(PhoneTheme.text.opacity(struck ? 0.04 : 0.1), in: shape)
@@ -496,6 +555,28 @@ struct CardMark: Shape {
         path.move(to: at(3.75, 5)); path.addLine(to: at(8.25, 5))
         path.move(to: at(3.75, 7.25)); path.addLine(to: at(6.5, 7.25))
         return path
+    }
+}
+
+/// A row's words on up to `lines` lines of `room` points, each cut after a whole word; a reader hears them all. Before
+/// iOS 26 the text's own font is out of reach, so the text keeps its own cut.
+private struct StripWords: View {
+    let words: String
+    let lines: Int
+    let room: CGFloat
+    @Environment(\.font) private var font
+    @Environment(\.fontResolutionContext) private var fontContext
+
+    var body: some View {
+        if lines == 1 {
+            WholeWordsLine(words: words)
+        } else if #available(iOS 26, *), room > 1 {
+            // A point inside the room, so the text never wraps a line this broke to fit it.
+            Text(WholeWords.shown(words, font: (font ?? .body).resolve(in: fontContext).ctFont, room: room - 1, lines: lines))
+                .lineLimit(lines).accessibilityLabel(words)
+        } else {
+            Text(words).lineLimit(lines)
+        }
     }
 }
 
