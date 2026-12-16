@@ -91,7 +91,7 @@ export type RequiredActionTerminal = {
   version?: string;
   /**
    * The whole command runs as root, and is written without `sudo`. For a Mac
-   * or Linux computer that supports it, a Mac window (a paired view included) or an Android phone
+   * or Linux computer that supports it, a Mac window or a phone (a paired view included)
    * draws a password field on the step's card and sends the password by its own
    * request. Run in Terminal on a Mac or Linux computer runs it with sudo in
    * front, and a window from before this fact reads it that way

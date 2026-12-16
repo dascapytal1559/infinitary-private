@@ -13,7 +13,7 @@ source:
   "#what-it-shows":
     "d1dac04ffb8c65a6"
   "#swipe-to-decide":
-    "e09f1059c2e57852"
+    "4cc4d0e5703cdfd4"
   "#open-a-cards-files":
     "97fd70c6ffe7b5f2"
   "#a-tasks-files-in-one-place":
@@ -118,7 +118,7 @@ Tùy chọn này mặc định tắt và chỉ được lưu trên iPhone hoặc
 - Vuốt thẻ về phía nút chính để chọn hành động mặc định, hoặc **Đã hiểu** / **Xong** trên một ghi chú.
 - Vuốt hoạt động giống hệt khi thẻ đang hiện chuỗi trò chuyện của nó.
 - Vuốt ngược lại để đặt ghi chú sang một bên, nhấn nút còn lại duy nhất của thẻ, hoặc mở trình đơn phía trên các mũi tên khi thẻ có nhiều hơn một nút khác hoặc có lựa chọn màu đỏ.
-- Chỉ riêng thao tác vuốt không bao giờ nhấn một lựa chọn màu đỏ, một lựa chọn cần trả lời trên máy tính của bạn, một hành động Bí mật, hay lựa chọn mặc định khi còn câu hỏi bắt buộc chưa trả lời.
+- Chỉ riêng thao tác vuốt không bao giờ nhấn một lựa chọn màu đỏ, một lựa chọn cần trả lời trên máy tính của bạn, một hành động Bí mật, **Chạy bằng mật khẩu**, hay lựa chọn mặc định khi còn câu hỏi bắt buộc chưa trả lời.
 - Một dải đánh dấu trượt ra từ phía sau thẻ và nêu tên lựa chọn trước khi bạn thả tay; khi một lần vuốt không thể quyết định, lý do hiện ở đầu màn hình thay cho các thẻ chuyển trang.
 - **Hoàn tác** giữ câu trả lời vừa vuốt trên điện thoại của bạn trong 4 giây trước khi gửi.
 

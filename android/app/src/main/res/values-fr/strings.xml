@@ -1223,7 +1223,7 @@
     <string name="cardRequiredActionNothingMerged">%1$s s\'est fermée sans fusion, donc aucun tag ne contiendra son travail.</string>
     <string name="cardRequiredActionPasswordChanged">Cette étape a changé depuis l’affichage de sa carte. Saisissez à nouveau le mot de passe sur la carte la plus récente.</string>
     <string name="cardRequiredActionPasswordComputer">Ordinateur</string>
-    <string name="cardRequiredActionPasswordElsewhere">Saisissez le mot de passe dans le champ de la carte de cette étape, dans une fenêtre Mac.</string>
+    <string name="cardRequiredActionPasswordElsewhere">Saisissez le mot de passe dans le champ de la carte de cette étape, dans une fenêtre Mac ou sur un iPhone ou iPad.</string>
     <string name="cardRequiredActionPasswordFailed">Si cela échoue dans un terminal, collez sa sortie dans une réponse et choisissez It failed.</string>
     <string name="cardRequiredActionPasswordField">Votre mot de passe sur %1$s</string>
     <string name="cardRequiredActionPasswordNotAdmin">Ce compte sur %1$s n’a pas le droit d’utiliser sudo, rien n’a donc été exécuté.</string>

@@ -13,7 +13,7 @@ source:
   "#what-it-shows":
     "d1dac04ffb8c65a6"
   "#swipe-to-decide":
-    "e09f1059c2e57852"
+    "4cc4d0e5703cdfd4"
   "#open-a-cards-files":
     "97fd70c6ffe7b5f2"
   "#a-tasks-files-in-one-place":
@@ -118,7 +118,7 @@ Il est désactivé par défaut et enregistré uniquement sur cet iPhone ou cet i
 - Balayez une carte vers son bouton principal pour choisir l’action par défaut ou le bouton d’une note.
 - Le balayage fonctionne de la même façon quand une carte affiche son fil de discussion.
 - Balayez dans l’autre sens pour mettre une note de côté, appuyer sur l’unique autre bouton de la carte ou ouvrir un menu au-dessus des flèches lorsque la carte comporte plusieurs autres boutons ou un choix rouge.
-- Un balayage seul n’appuie jamais sur un choix rouge, un choix traité sur votre ordinateur, une action de Secrets ou un choix par défaut dont une question obligatoire reste sans réponse.
+- Un balayage seul n’appuie jamais sur un choix rouge, un choix traité sur votre ordinateur, une action de Secrets, **Exécuter avec le mot de passe** ou un choix par défaut dont une question obligatoire reste sans réponse.
 - Un marque-page glisse de derrière la carte et indique le choix avant que vous relâchiez ; quand un balayage ne peut pas décider, la raison s’affiche en haut de l’écran à la place des onglets.
 - **Annuler** retient une réponse balayée sur votre téléphone pendant 4 secondes avant de l’envoyer.
 

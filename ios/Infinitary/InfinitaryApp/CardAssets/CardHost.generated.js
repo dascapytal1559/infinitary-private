@@ -35961,33 +35961,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function cardRequiredActionPasswordElsewhere() {
     switch (currentLanguage()) {
       case "ar":
-        return `اكتب كلمة السر في الحقل على بطاقة هذه الخطوة في نافذة على Mac.`;
+        return `اكتب كلمة السر في الحقل على بطاقة هذه الخطوة في نافذة على Mac أو على iPhone أو iPad.`;
       case "de":
-        return `Gib das Passwort in das Feld auf der Karte dieses Schritts in einem Mac-Fenster ein.`;
+        return `Gib das Passwort in das Feld auf der Karte dieses Schritts in einem Mac-Fenster oder auf einem iPhone oder iPad ein.`;
       case "es":
-        return `Escribe la contraseña en el campo de la tarjeta de este paso en una ventana de Mac.`;
+        return `Escribe la contraseña en el campo de la tarjeta de este paso en una ventana de Mac o en un iPhone o iPad.`;
       case "fr":
-        return `Saisissez le mot de passe dans le champ de la carte de cette étape, dans une fenêtre Mac.`;
+        return `Saisissez le mot de passe dans le champ de la carte de cette étape, dans une fenêtre Mac ou sur un iPhone ou iPad.`;
       case "ja":
-        return `Mac のウィンドウで、このステップのカードの欄にパスワードを入力してください。`;
+        return `Mac のウィンドウまたは iPhone や iPad で、このステップのカードの欄にパスワードを入力してください。`;
       case "ko":
-        return `Mac 창에서 이 단계 카드의 입력란에 비밀번호를 입력하세요.`;
+        return `Mac 창이나 iPhone, iPad에서 이 단계 카드의 입력란에 비밀번호를 입력하세요.`;
       case "pt-BR":
-        return `Digite a senha no campo do cartão desta etapa em uma janela do Mac.`;
+        return `Digite a senha no campo do cartão desta etapa em uma janela do Mac ou em um iPhone ou iPad.`;
       case "ru":
-        return `Введите пароль в поле на карточке этого шага в окне на Mac.`;
+        return `Введите пароль в поле на карточке этого шага в окне на Mac или на iPhone и iPad.`;
       case "vi":
-        return `Hãy nhập mật khẩu vào ô trên thẻ của bước này trong một cửa sổ trên Mac.`;
+        return `Hãy nhập mật khẩu vào ô trên thẻ của bước này trong một cửa sổ trên Mac hoặc trên iPhone hay iPad.`;
       case "zh-Hans":
-        return `请在 Mac 窗口中此步骤卡片的输入框里输入密码。`;
+        return `请在 Mac 窗口或 iPhone、iPad 中此步骤卡片的输入框里输入密码。`;
       case "zh-Hant":
-        return `請在 Mac 視窗中此步驟卡片的欄位裡輸入密碼。`;
+        return `請在 Mac 視窗或 iPhone、iPad 中此步驟卡片的欄位裡輸入密碼。`;
       case "en-XA":
-        return `[Ţýþé ţĥé þáššŵöŕð îñ ţĥé ƒîéļð öñ ţĥîš šţéþ’š çáŕð îñ á Ṁáç ŵîñðöŵ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţýþé ţĥé þáššŵöŕð îñ ţĥé ƒîéļð öñ ţĥîš šţéþ’š çáŕð îñ á Ṁáç ŵîñðöŵ öŕ öñ áñ îÞĥöñé öŕ îÞáð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Type the password in the field on this step’s card in a Mac window.‬`;
+        return `‮Type the password in the field on this step’s card in a Mac window or on an iPhone or iPad.‬`;
     }
-    return `Type the password in the field on this step’s card in a Mac window.`;
+    return `Type the password in the field on this step’s card in a Mac window or on an iPhone or iPad.`;
   }
   function cardRequiredActionPasswordFailed() {
     switch (currentLanguage()) {

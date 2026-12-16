@@ -950,7 +950,7 @@
 "cardRequiredActionNothingMerged" = "%1$@ はマージされずに閉じたため、その作業を含むタグはできません。";
 "cardRequiredActionPasswordChanged" = "カードの表示後にこのステップが変わりました。最新のカードでもう一度パスワードを入力してください。";
 "cardRequiredActionPasswordComputer" = "コンピュータ";
-"cardRequiredActionPasswordElsewhere" = "Mac のウィンドウで、このステップのカードの欄にパスワードを入力してください。";
+"cardRequiredActionPasswordElsewhere" = "Mac のウィンドウまたは iPhone や iPad で、このステップのカードの欄にパスワードを入力してください。";
 "cardRequiredActionPasswordFailed" = "ターミナルで失敗した場合は、その出力を返信に貼り付けて It failed を選んでください。";
 "cardRequiredActionPasswordField" = "%1$@ のパスワード";
 "cardRequiredActionPasswordNotAdmin" = "%1$@ のこのアカウントは sudo を使えないため、何も実行されませんでした。";

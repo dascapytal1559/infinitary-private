@@ -1169,7 +1169,7 @@
     <string name="cardRequiredActionNothingMerged">%1$s closed without merging, so no tag will hold its work.</string>
     <string name="cardRequiredActionPasswordChanged">This step changed since its card was drawn. Type the password again on the newest card.</string>
     <string name="cardRequiredActionPasswordComputer">Computer</string>
-    <string name="cardRequiredActionPasswordElsewhere">Type the password in the field on this step’s card in a Mac window.</string>
+    <string name="cardRequiredActionPasswordElsewhere">Type the password in the field on this step’s card in a Mac window or on an iPhone or iPad.</string>
     <string name="cardRequiredActionPasswordFailed">If this fails in a terminal, paste its output in a reply and choose It failed.</string>
     <string name="cardRequiredActionPasswordField">Your password on %1$s</string>
     <string name="cardRequiredActionPasswordNotAdmin">This account on %1$s may not use sudo, so nothing ran.</string>

@@ -13,7 +13,7 @@ source:
   "#what-it-shows":
     "d1dac04ffb8c65a6"
   "#swipe-to-decide":
-    "e09f1059c2e57852"
+    "4cc4d0e5703cdfd4"
   "#open-a-cards-files":
     "97fd70c6ffe7b5f2"
   "#a-tasks-files-in-one-place":
@@ -118,7 +118,7 @@ Es ist standardmäßig aus und wird nur auf diesem iPhone oder iPad gespeichert.
 - Wische eine Karte in Richtung ihrer Hauptschaltfläche, um die Standardoption zu wählen, oder den Knopf einer Notiz zu drücken.
 - Wischen funktioniert genauso, während eine Karte ihren Chatverlauf zeigt.
 - Wische in die andere Richtung, um eine Notiz beiseitezulegen, die einzige andere Schaltfläche der Karte zu drücken oder über den Pfeilen ein Menü zu öffnen, wenn die Karte mehr als eine weitere Schaltfläche oder eine rote Option hat.
-- Ein Wisch allein drückt niemals eine rote Option, eine Option, die auf deinem Computer beantwortet wird, eine Geheimnis-Aktion oder eine Standardoption mit unbeantworteter Pflichtfrage.
+- Ein Wisch allein drückt niemals eine rote Option, eine Option, die auf deinem Computer beantwortet wird, eine Geheimnis-Aktion, **Mit Passwort ausführen** oder eine Standardoption mit unbeantworteter Pflichtfrage.
 - Ein Lesezeichen gleitet hinter der Karte hervor und nennt die Option, bevor du loslässt; kann ein Wischen nicht entscheiden, steht der Grund oben auf dem Bildschirm anstelle der Tabs.
 - **Rückgängig** hält eine gewischte Antwort 4 Sekunden lang auf deinem Telefon zurück, bevor sie gesendet wird.
 

@@ -72,7 +72,7 @@ extension PhoneCardPane {
                     set: { stepComputer = $0; stepPassword = "" })) {
                     ForEach(press.computers) { Text($0.name).tag($0.id) }
                 }
-                .pickerStyle(.menu).disabled(host.changing)
+                .pickerStyle(.menu).disabled(host.changing || !session.canChange)
                 .accessibilityIdentifier("step-password-computer")
             }
             VStack(alignment: .leading, spacing: 6) {
@@ -92,6 +92,8 @@ extension PhoneCardPane {
                     .font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
             }
         }
+        // The password was typed for this offer alone: a card raised again with a new pass starts empty.
+        .onChange(of: press.pass) { stepPassword = ""; stepComputer = nil }
         .onDisappear { stepPassword = "" }
     }
 
@@ -99,11 +101,14 @@ extension PhoneCardPane {
     /// the press, so a wrong password or a refusal leaves it empty for the next try. The home takes the card down while
     /// the command runs and raises it again with its outcome; a run it cannot start keeps the card and says why.
     func runStepPassword(_ press: PhoneStepPassword) {
+        // The button's own guards: a Return in the field passes no other check, and the field empties only for a send.
+        guard !card.isPast, !host.changing, session.canChange, host.revealed else { return }
         let computer = (press.computers.first { $0.id == stepComputer } ?? press.computers[0]).id
         switch PhoneStepPassword.typed(stepPassword) {
         case .nothing: stepFocus = true
         case .severalLines:
             stepPassword = ""
+            problem = nil
             side.refused = PhoneStepPassword.oneLineWords
         case .oneLine(let password):
             stepPassword = ""

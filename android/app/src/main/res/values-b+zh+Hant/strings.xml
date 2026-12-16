@@ -1115,7 +1115,7 @@
     <string name="cardRequiredActionNothingMerged">%1$s 未合併就已關閉，因此不會有標籤包含它的工作。</string>
     <string name="cardRequiredActionPasswordChanged">卡片顯示之後，此步驟已有變更。請在最新的卡片上重新輸入密碼。</string>
     <string name="cardRequiredActionPasswordComputer">電腦</string>
-    <string name="cardRequiredActionPasswordElsewhere">請在 Mac 視窗中此步驟卡片的欄位裡輸入密碼。</string>
+    <string name="cardRequiredActionPasswordElsewhere">請在 Mac 視窗或 iPhone、iPad 中此步驟卡片的欄位裡輸入密碼。</string>
     <string name="cardRequiredActionPasswordFailed">如果在終端機中失敗，請將輸出貼到回覆中，然後選擇 It failed。</string>
     <string name="cardRequiredActionPasswordField">你在 %1$s 上的密碼</string>
     <string name="cardRequiredActionPasswordNotAdmin">%1$s 上的這個帳號無權使用 sudo，因此什麼都沒有執行。</string>

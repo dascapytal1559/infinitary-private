@@ -1169,7 +1169,7 @@
     <string name="cardRequiredActionNothingMerged">%1$s wurde ohne Merge geschlossen, daher wird kein Tag ihre Arbeit enthalten.</string>
     <string name="cardRequiredActionPasswordChanged">Dieser Schritt hat sich geändert, seit seine Karte gezeichnet wurde. Gib das Passwort auf der neuesten Karte noch einmal ein.</string>
     <string name="cardRequiredActionPasswordComputer">Computer</string>
-    <string name="cardRequiredActionPasswordElsewhere">Gib das Passwort in das Feld auf der Karte dieses Schritts in einem Mac-Fenster ein.</string>
+    <string name="cardRequiredActionPasswordElsewhere">Gib das Passwort in das Feld auf der Karte dieses Schritts in einem Mac-Fenster oder auf einem iPhone oder iPad ein.</string>
     <string name="cardRequiredActionPasswordFailed">Wenn das in einem Terminal fehlschlägt, füge die Ausgabe in eine Antwort ein und wähle It failed.</string>
     <string name="cardRequiredActionPasswordField">Dein Passwort auf %1$s</string>
     <string name="cardRequiredActionPasswordNotAdmin">Dieses Konto auf %1$s darf sudo nicht verwenden, deshalb wurde nichts ausgeführt.</string>

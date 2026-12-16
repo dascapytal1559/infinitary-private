@@ -529,7 +529,7 @@
   "cardRequiredActionNothingMerged": "{task} se cerró sin fusionarse, así que ningún tag contendrá su trabajo.",
   "cardRequiredActionPasswordChanged": "Este paso cambió desde que se dibujó su tarjeta. Vuelve a escribir la contraseña en la tarjeta más reciente.",
   "cardRequiredActionPasswordComputer": "Ordenador",
-  "cardRequiredActionPasswordElsewhere": "Escribe la contraseña en el campo de la tarjeta de este paso en una ventana de Mac.",
+  "cardRequiredActionPasswordElsewhere": "Escribe la contraseña en el campo de la tarjeta de este paso en una ventana de Mac o en un iPhone o iPad.",
   "cardRequiredActionPasswordFailed": "Si esto falla en una terminal, pega su salida en una respuesta y elige It failed.",
   "cardRequiredActionPasswordField": "Tu contraseña en {computer}",
   "cardRequiredActionPasswordNotAdmin": "Esta cuenta en {computer} no puede usar sudo, así que no se ejecutó nada.",

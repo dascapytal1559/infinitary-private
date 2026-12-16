@@ -1385,7 +1385,7 @@
     <string name="cardRequiredActionNothingMerged">أُغلقت %1$s دون دمج، لذا لن يتضمن أي وسم عملها.</string>
     <string name="cardRequiredActionPasswordChanged">تغيّرت هذه الخطوة بعد رسم بطاقتها. اكتب كلمة السر مرة أخرى في أحدث بطاقة.</string>
     <string name="cardRequiredActionPasswordComputer">الحاسوب</string>
-    <string name="cardRequiredActionPasswordElsewhere">اكتب كلمة السر في الحقل على بطاقة هذه الخطوة في نافذة على Mac.</string>
+    <string name="cardRequiredActionPasswordElsewhere">اكتب كلمة السر في الحقل على بطاقة هذه الخطوة في نافذة على Mac أو على iPhone أو iPad.</string>
     <string name="cardRequiredActionPasswordFailed">إذا فشل ذلك في الطرفية، فالصق ناتجه في ردّ واختر It failed.</string>
     <string name="cardRequiredActionPasswordField">كلمة سرك على %1$s</string>
     <string name="cardRequiredActionPasswordNotAdmin">هذا الحساب على %1$s لا يُسمح له باستخدام sudo، لذا لم يعمل شيء.</string>

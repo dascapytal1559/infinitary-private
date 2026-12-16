@@ -950,7 +950,7 @@
 "cardRequiredActionNothingMerged" = "%1$@ đã đóng mà không được hợp nhất, nên sẽ không có tag nào chứa công việc của nó.";
 "cardRequiredActionPasswordChanged" = "Bước này đã thay đổi sau khi thẻ được vẽ. Hãy nhập lại mật khẩu trên thẻ mới nhất.";
 "cardRequiredActionPasswordComputer" = "Máy tính";
-"cardRequiredActionPasswordElsewhere" = "Hãy nhập mật khẩu vào ô trên thẻ của bước này trong một cửa sổ trên Mac.";
+"cardRequiredActionPasswordElsewhere" = "Hãy nhập mật khẩu vào ô trên thẻ của bước này trong một cửa sổ trên Mac hoặc trên iPhone hay iPad.";
 "cardRequiredActionPasswordFailed" = "Nếu lệnh thất bại trong terminal, hãy dán đầu ra vào câu trả lời rồi chọn It failed.";
 "cardRequiredActionPasswordField" = "Mật khẩu của bạn trên %1$@";
 "cardRequiredActionPasswordNotAdmin" = "Tài khoản này trên %1$@ không được dùng sudo, nên không có gì được chạy.";

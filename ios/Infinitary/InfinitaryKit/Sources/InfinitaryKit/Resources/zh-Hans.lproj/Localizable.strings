@@ -950,7 +950,7 @@
 "cardRequiredActionNothingMerged" = "%1$@ 未合并就已关闭，因此不会有标签包含它的工作。";
 "cardRequiredActionPasswordChanged" = "卡片显示之后，此步骤已发生变化。请在最新的卡片上重新输入密码。";
 "cardRequiredActionPasswordComputer" = "电脑";
-"cardRequiredActionPasswordElsewhere" = "请在 Mac 窗口中此步骤卡片的输入框里输入密码。";
+"cardRequiredActionPasswordElsewhere" = "请在 Mac 窗口或 iPhone、iPad 中此步骤卡片的输入框里输入密码。";
 "cardRequiredActionPasswordFailed" = "如果在终端中失败，请把输出粘贴到回复里，然后选择 It failed。";
 "cardRequiredActionPasswordField" = "你在 %1$@ 上的密码";
 "cardRequiredActionPasswordNotAdmin" = "%1$@ 上的此账户无权使用 sudo，因此什么也没有运行。";

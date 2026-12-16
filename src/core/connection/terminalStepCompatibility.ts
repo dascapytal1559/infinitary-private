@@ -21,7 +21,7 @@ export const ADMINISTRATOR_STEP = contractChange("administrator-step");
  * the same Mac stand in front of the home; a paired window, of its own
  * computer). Run in Terminal shows only where it would open. `administrator`
  * is whether it lists `administrator-step`, and `password` whether it also
- * draws the password field, as a Mac window does.
+ * draws the password field, as a Mac window or a phone does.
  */
 export type TerminalStepReads = {
   reads: boolean;
@@ -148,7 +148,8 @@ export function terminalStepFor(value: unknown, reads: TerminalStepReads): unkno
     if (next !== inner) object = { ...object, [key]: next };
   }
   const declared = object.terminal as { command?: unknown; administrator?: unknown } | undefined;
-  if (!reads.administrator && declared?.administrator === true) {
+  // A window that cannot run the step either reads the command with sudo in front, since it ends up as an instruction to copy.
+  if ((!reads.administrator || !reads.reads) && declared?.administrator === true) {
     const { administrator: _root, ...rest } = declared;
     object = {
       ...object,

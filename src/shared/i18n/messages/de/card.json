@@ -503,7 +503,7 @@
   "cardRequiredActionNothingMerged": "{task} wurde ohne Merge geschlossen, daher wird kein Tag ihre Arbeit enthalten.",
   "cardRequiredActionPasswordChanged": "Dieser Schritt hat sich geändert, seit seine Karte gezeichnet wurde. Gib das Passwort auf der neuesten Karte noch einmal ein.",
   "cardRequiredActionPasswordComputer": "Computer",
-  "cardRequiredActionPasswordElsewhere": "Gib das Passwort in das Feld auf der Karte dieses Schritts in einem Mac-Fenster ein.",
+  "cardRequiredActionPasswordElsewhere": "Gib das Passwort in das Feld auf der Karte dieses Schritts in einem Mac-Fenster oder auf einem iPhone oder iPad ein.",
   "cardRequiredActionPasswordFailed": "Wenn das in einem Terminal fehlschlägt, füge die Ausgabe in eine Antwort ein und wähle It failed.",
   "cardRequiredActionPasswordField": "Dein Passwort auf {computer}",
   "cardRequiredActionPasswordNotAdmin": "Dieses Konto auf {computer} darf sudo nicht verwenden, deshalb wurde nichts ausgeführt.",

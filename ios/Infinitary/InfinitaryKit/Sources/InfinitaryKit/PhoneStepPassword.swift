@@ -1,7 +1,7 @@
 import Foundation
 
 /// An administrator step's Run with password, typed on the phone (docs/required-actions.md, "Run with password";
-/// docs/ios.md, "Typing an administrator step's password"). The step's card carries the button as a host effect
+/// docs/ios.md, "Cards on the phone"). The step's card carries the button as a host effect
 /// whose argument names the task, the step's generation, a one-time pass and the Mac and Linux computers that can take
 /// the password, as the Mac reads it (`stepPasswordPress`). The phone draws one masked field, labelled with the
 /// computer's name, and sends what was typed with that pass in its own request, never as a card choice, so the
@@ -20,8 +20,6 @@ public struct PhoneStepPassword: Equatable, Sendable {
     public let pass: String
     public let computers: [Computer]
 
-    /// The longest password the home takes, in characters (`STEP_PASSWORD_MAX`).
-    public static let longest = 1_024
     /// The host operation the button carries (`PASSWORD_STEP_OP`).
     static let op = "run-step-password"
 

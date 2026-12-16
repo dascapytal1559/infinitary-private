@@ -49,7 +49,7 @@ extension PhoneCardPane {
             if pick == nil, !card.isPast, let bring = PhoneSecretBring.of(card) {
                 bringRows(bring).modifier(PhoneFaceOnly(angle: turnAngle))
             }
-            // On an ask to keep a secret no plain field sits beside the masked ones: the reply is on the thread's back,
+            // On an ask to keep a secret or an administrator step's password no plain field sits beside the masked ones: the reply is on the thread's back,
             // as on the Mac, where Chat opens the thread beside the card.
             if takesReply && pick == nil && !masksReply {
                 replyField(.face).modifier(PhoneFaceOnly(angle: turnAngle))

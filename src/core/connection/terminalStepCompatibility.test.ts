@@ -34,9 +34,8 @@ const cards = [
   },
 ];
 
-// INF-197's approved plan (src/shared/contract-changes/administrator-step.md): a Mac window
-// draws the password button (and an Android phone, terminalReads.test.ts), and a window from before the
-// change reads the command with sudo.
+// INF-197's approved plan (src/shared/contract-changes/administrator-step.md): only a Mac window or
+// a phone draws the password button, and a window from before the change reads the command with sudo.
 const administratorCard = () => {
   const card = requiredActionCard(
     "task-1",
@@ -124,10 +123,28 @@ describe("which windows draw the password field", () => {
   it("gives a phone that lists the change the password button and no Run in Terminal place", () => {
     const reads = phone(["administrator-step"]);
     expect(reads).toMatchObject({ administrator: true, password: true, here: [] });
-    expect(ids(terminalStepFor(administratorCard(), { ...reads, reads: true }))).toEqual([
+    expect(ids(terminalStepFor(administratorCard(), reads))).toEqual([
       ["defer", false],
       ["failed", false],
       ["run-with-password", true],
+    ]);
+  });
+
+  it("gives a phone that lists only this change the command with sudo among the instructions", () => {
+    const reads = phone(["administrator-step"]);
+    expect(reads.reads).toBe(false);
+    const step = {
+      id: "xcode",
+      instructions: ["Run the command."],
+      completion: { kind: "terminal" },
+      terminal: { command: "xcodebuild -runFirstLaunch", on: ["dev-1"], administrator: true },
+    };
+    expect(terminalStepFor([step], reads)).toEqual([
+      {
+        id: "xcode",
+        instructions: ["Run the command.", "sudo /bin/sh -c 'xcodebuild -runFirstLaunch'"],
+        completion: { kind: "manual", label: expect.any(String) },
+      },
     ]);
   });
 

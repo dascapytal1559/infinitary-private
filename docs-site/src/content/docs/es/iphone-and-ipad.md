@@ -13,7 +13,7 @@ source:
   "#what-it-shows":
     "d1dac04ffb8c65a6"
   "#swipe-to-decide":
-    "e09f1059c2e57852"
+    "4cc4d0e5703cdfd4"
   "#open-a-cards-files":
     "97fd70c6ffe7b5f2"
   "#a-tasks-files-in-one-place":
@@ -118,7 +118,7 @@ Está desactivado de forma predeterminada y se guarda solo en ese iPhone o iPad.
 - Desliza una tarjeta hacia su botón principal para elegir su opción predeterminada o el botón de una nota.
 - Deslizar funciona igual mientras una tarjeta muestra su hilo de chat.
 - Desliza hacia el otro lado para apartar una nota, pulsar el único otro botón de la tarjeta o abrir un menú sobre las flechas cuando la tarjeta tiene más de otro botón o una opción roja.
-- Un deslizamiento por sí solo nunca pulsa una opción roja, una opción que se responde en tu computadora, una acción de Secretos ni una opción predeterminada con una pregunta obligatoria sin responder.
+- Un deslizamiento por sí solo nunca pulsa una opción roja, una opción que se responde en tu computadora, una acción de Secretos, **Ejecutar con contraseña** ni una opción predeterminada con una pregunta obligatoria sin responder.
 - Un marcador sale de detrás de la tarjeta y muestra el nombre de la opción antes de soltar; cuando un deslizamiento no puede decidir, el motivo aparece arriba en la pantalla en lugar de las pestañas.
 - **Deshacer** retiene una respuesta deslizada en tu teléfono durante 4 segundos antes de enviarla.
 

@@ -950,7 +950,7 @@
 "cardRequiredActionNothingMerged" = "%1$@ closed without merging, so no tag will hold its work.";
 "cardRequiredActionPasswordChanged" = "This step changed since its card was drawn. Type the password again on the newest card.";
 "cardRequiredActionPasswordComputer" = "Computer";
-"cardRequiredActionPasswordElsewhere" = "Type the password in the field on this step’s card in a Mac window.";
+"cardRequiredActionPasswordElsewhere" = "Type the password in the field on this step’s card in a Mac window or on an iPhone or iPad.";
 "cardRequiredActionPasswordFailed" = "If this fails in a terminal, paste its output in a reply and choose It failed.";
 "cardRequiredActionPasswordField" = "Your password on %1$@";
 "cardRequiredActionPasswordNotAdmin" = "This account on %1$@ may not use sudo, so nothing ran.";

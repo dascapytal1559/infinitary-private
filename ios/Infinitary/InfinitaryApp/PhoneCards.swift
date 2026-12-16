@@ -1016,7 +1016,7 @@ struct PhoneCardPane: View {
     /// INF-1524: the reply field (and INF-6136 a secret ask's) sits in the pinned foot; moving the foot makes a new field,
     /// so the keyboard its focus raises, which shortens the stage, never reshapes the frame; the shape settles once it closes.
     func shapeFrame() {
-        guard paneHeight > 0, replyFocus == nil, secretFocus == nil, pick == nil else { return }
+        guard paneHeight > 0, replyFocus == nil, secretFocus == nil, !stepFocus, pick == nil else { return }
         let pins = barHeight + footHeight <= paneHeight * Self.pinShare
         let measured = [paneHeight, barHeight, footHeight].map { $0.rounded() }
         guard pins != pinsFrame, !shapedAt.contains(measured) else { return }
@@ -1081,19 +1081,20 @@ struct PhoneCardPane: View {
         .onChange(of: backMounted) { _, mounted in if !mounted { footHeight = footMeasured } }
         .onChange(of: replyFocus == nil) { _, unfocused in if unfocused { shapeFrame() } }
         .onChange(of: secretFocus == nil) { _, unfocused in if unfocused { shapeFrame() } }
+        .onChange(of: stepFocus) { _, focused in if !focused { shapeFrame() } }
         .onChange(of: pick == nil) { _, closed in if closed { shapeFrame() } }
         // Only the shown card speaks for the reply's focus; one that slides aside lets its field go.
         // INF-3427: a text box in the body that holds the keyboard counts as the card's own field here too.
         // INF-3746: the note editor's comment counts too, so the pager and the message box step aside for it.
-        .onChange(of: shown && (replyFocus != nil || noteFocus || host.typing), initial: shown) { was, focused in
+        .onChange(of: shown && (replyFocus != nil || noteFocus || host.typing || stepFocus), initial: shown) { was, focused in
             if shown || was { messageContext.replyFocused = focused }
         }
         // Another screen's words wait while this card's field is typed in, so they never move the caret.
         .onChange(of: replyFocus != nil) { _, typing in if !card.isPast { session.cardDrafts.typing(card.id, typing) } }
-        .onChange(of: shown) { _, shown in connectHost(); if !shown { replyFocus = nil; pointAt = false; pick = nil } }
+        .onChange(of: shown) { _, shown in connectHost(); if !shown { replyFocus = nil; stepFocus = false; stepPassword = ""; pointAt = false; pick = nil } }
         .onDisappear {
             atRest.visible = false
-            if shown && (replyFocus != nil || noteFocus || host.typing) { messageContext.replyFocused = false }
+            if shown && (replyFocus != nil || noteFocus || host.typing || stepFocus) { messageContext.replyFocused = false }
             if replyFocus != nil && !card.isPast { session.cardDrafts.typing(card.id, false) }
         }
         // INF-3460: a body the row kept loaded beside the shown card has drawn already, so a card opened from the count's
@@ -1243,7 +1244,7 @@ struct PhoneCardPane: View {
         turned = back
     }
 
-    /// Chat on a secret ask's face: the card turns to its back with the caret in the back's field.
+    /// Chat on a secret ask's or a step password card's face: the card turns to its back with the caret in the back's field.
     func chatOnBack() {
         pendingFocus = .back
         turned = true
