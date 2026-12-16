@@ -60,7 +60,7 @@ import { askWords, directionsEverywhere, directionTitle, EVERYWHERE } from "./wo
  *
  * Under 720px of card it is one column: opening something puts the
  * inspector in the pane's place with Back. Escape leaves that, then clears
- * Find; an Escape it did not use hides the card.
+ * Find; an Escape it did not use is left for Settings to close.
  */
 
 /** The width under which the inspector takes the pane's place instead of sitting beside it. */
@@ -536,7 +536,7 @@ export default function KnowledgeBrowser({ card, reads, point, view, extras }: B
   };
 
   // Esc, in its order: from the inspector back to the pane (Back, in a
-  // narrow card), then clear Find; an Escape neither used hides the card.
+  // narrow card), then clear Find; an Escape neither used is left for Settings.
   const onEscapeKey = useRef<(event: KeyboardEvent) => void>(() => {});
   onEscapeKey.current = (event) => {
     if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
