@@ -64,7 +64,7 @@ Rules every caller gets for free and cannot opt out of:
 ## The implementations
 
 **The adapter** (`AdaptedDecisionModel`) is S3's machinery, generalised: any chat model in the routable pool qualifies, because a typed question renders as a byte-stable instruction plus the state as one user message, the abstention is offered as a word among the others, and the answer is one word parsed by code.
-Same low-first walk (`orderCandidates`, premium never a candidate, the flagship account only as a last resort), same stateless session, same fail-soft discipline.
+Same low-first walk (`orderCandidates`, premium never a candidate, the flagship account only above its floor or as a last resort), same stateless session, same fail-soft discipline.
 
 A consumer whose wording was tuned against a chat model **pins its served bytes** - `question.adapterInstruction` and `state.adapterText` - so the answer's fingerprint does not move when the class is introduced around it.
 The kind question does exactly that, so the fingerprint does not move when the class is introduced around it.
