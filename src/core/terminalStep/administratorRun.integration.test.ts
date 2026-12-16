@@ -144,13 +144,17 @@ describe("an administrator step run with a typed password", () => {
     expect(existsSync(ran)).toBe(false);
   });
 
-  it("says when sudo refuses the account", async () => {
-    const sudo = standInSudo("not-admin", PASSWORD);
-    const result = await runAsAdministrator(run("echo switched"), Buffer.from(PASSWORD), {
-      sudo: sudo.program,
-    });
-    expect(result).toEqual({ status: "not-run", reason: "not-admin" });
-  });
+  // Both sudos a Linux computer may have: sudo 1.9's refusal and sudo-rs's.
+  it.each(["not-admin", "not-admin-sudo-rs"] as const)(
+    "says when sudo refuses the account (%s)",
+    async (policy) => {
+      const sudo = standInSudo(policy, PASSWORD);
+      const result = await runAsAdministrator(run("echo switched"), Buffer.from(PASSWORD), {
+        sudo: sudo.program,
+      });
+      expect(result).toEqual({ status: "not-run", reason: "not-admin" });
+    },
+  );
 
   it("never starts sudo for a folder that is not there", async () => {
     const sudo = standInSudo("asks", PASSWORD);

@@ -29,6 +29,9 @@ import { refuseUnprintable } from "./wrapper";
 /** Where sudo lives, never a lookup on PATH: a program of that name there would be handed the password. */
 const SUDO_PROGRAMS = ["/usr/bin/sudo", "/run/wrappers/bin/sudo", "/bin/sudo"];
 
+/** sudo-rs, Ubuntu's sudo, words an account it lets run nothing its own way. */
+const SUDO_RS_REFUSED = /I'm sorry .+\. I'm afraid I can't do that/; // i18n-exempt: sudo's own words
+
 /** How long a command may run before its outcome is unknown. */
 export const ADMINISTRATOR_STEP_LIMIT_MS = 3_600_000;
 
@@ -181,7 +184,7 @@ function underSudo(
         before = before.slice(0, marker);
         return;
       }
-      if (NOT_A_SUDOER.test(before)) refused = "not-admin";
+      if (NOT_A_SUDOER.test(before) || SUDO_RS_REFUSED.test(before)) refused = "not-admin";
       else if (before.split(SUDO_PROMPT).length > 2 || sudoRejected(before))
         refused = "wrong-password";
       if (refused) {
