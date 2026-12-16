@@ -147,35 +147,32 @@ describe("windowSignals", () => {
 });
 
 describe("scopeSignals - spendPriority", () => {
-  it("computes claude all_models = 0.8130 (cycle-weighted mean over 5h + 7d)", () => {
-    // gap(5h) = (90 - 0.25 * 60) / 60 = 1.25; gap(7d) = (40 - 0.8 * 25) / 25 = 0.8.
-    // (1.25 * 18,000 + 0.8 * 604,800) / 622,800 = 506,340 / 622,800 = 0.81301.
+  it("scores claude all_models = 3.0 from the week alone, the session window left out", () => {
+    // 7d: 40 / 25 = 1.6, and 1.75 days out weighs 1 + 5.25 / 6 = 1.875.
     const scope = scopeSignals({
       scope: "all_models",
       windows: [claudeFiveHour, claudeSevenDay],
       nowMs: NOW,
     });
-    expect(scope.spendPriority).toBeCloseTo(0.813, 3);
+    expect(scope.spendPriority).toBeCloseTo(3, 3);
     expect(scope.effectivePercentRemaining).toBe(40);
     expect(scope.limitingWindowId).toBe("seven_day");
     expect(scope.runway.status).toBe("through_reset");
   });
 
-  it("computes claude model:fable = 0.8591 (the model window joins the bound)", () => {
-    // gap(fable) = (42 - (58 / 75) * 25) / 25 = 0.90667, weighted 604,800 beside
-    // the two account-wide gaps: 1,054,692 / 1,227,600 = 0.85915.
+  it("takes the tightest week, so a short model window lowers its scope", () => {
+    // fable: 30 / 25 * 1.875 = 2.25, under the all-models week's 3.0.
     const scope = scopeSignals({
       scope: "model:fable",
-      windows: [claudeFiveHour, claudeSevenDay, claudeFable],
+      windows: [claudeFiveHour, claudeSevenDay, { ...claudeFable, percentRemaining: 30 }],
       nowMs: NOW,
     });
-    expect(scope.spendPriority).toBeCloseTo(0.8591, 3);
+    expect(scope.spendPriority).toBeCloseTo(2.25, 3);
   });
 
-  it("computes cursor all_models = 1.4167 (equal cycles reduce to a plain mean)", () => {
-    // 12 of 30 days left: timeRemaining 40, elapsed 60.
-    // gap(70) = (70 - 0.5 * 40) / 40 = 1.25; gap(52) = (52 - 0.8 * 40) / 40 = 0.5;
-    // gap(100) = 100 / 40 = 2.5; mean = 4.25 / 3 = 1.41667.
+  it("scores cursor all_models = 1.3 by its lowest monthly window", () => {
+    // 12 of 30 days left (timeRemaining 40, weight 1 past a week):
+    // the lowest of 70, 52 and 100 over 40 is 1.3.
     const resetsAtMs = Date.parse("2026-10-26T12:00:00.000Z");
     const cycle = 30 * 24 * 3600;
     const scope = scopeSignals({
@@ -205,7 +202,7 @@ describe("scopeSignals - spendPriority", () => {
       ],
       nowMs: NOW,
     });
-    expect(scope.spendPriority).toBeCloseTo(1.4167, 3);
+    expect(scope.spendPriority).toBeCloseTo(1.3, 3);
     expect(scope.effectivePercentRemaining).toBe(52);
     expect(scope.limitingWindowId).toBe("auto_usage");
   });
@@ -229,8 +226,8 @@ describe("scopeSignals - spendPriority", () => {
       windows: [claudeSevenDay, { id: "five_hour", label: "session", percentRemaining: 100 }],
       nowMs: NOW,
     });
-    // Only the weekly gap counts: (40 - 0.8 * 25) / 25 = 0.8.
-    expect(scope.spendPriority).toBeCloseTo(0.8, 3);
+    // Only the week counts: 40 / 25 * 1.875 = 3.
+    expect(scope.spendPriority).toBeCloseTo(3, 3);
     expect(scope.unmeasurableWindowIds).toBeUndefined();
   });
 
@@ -275,7 +272,72 @@ describe("scopeSignals - spendPriority", () => {
     expect(scope.runway.status).toBe("projected_exhaustion");
     expect(scope.runway.limitingWindowId).toBe("weekly");
     expect(scope.runway.projectedExhaustedAtMs).toBeGreaterThan(NOW);
-    expect(scope.spendPriority).toBeLessThan(0);
+    // Past burn is not subtracted: 9 / (500 / 7) = 0.126, times 1 + 2 / 6.
+    expect(scope.spendPriority).toBeCloseTo(0.168, 3);
+  });
+});
+
+// INF-215, the captain: the old first mate's strategy "was based on like a
+// curve of how close an account is to expiry. And with a cliff of like if an
+// account is twenty-four hours within expiry everything tries to go on that
+// account." The floors are the approved plan's.
+describe("scopeSignals - expiry curve and last-day cliff", () => {
+  const HOUR = 3_600_000;
+  const week = (percentRemaining: number, hoursLeft: number): QuotaWindowView => ({
+    id: "seven_day",
+    label: "weekly",
+    percentRemaining,
+    resetsAtMs: NOW + hoursLeft * HOUR,
+    windowSeconds: 604_800,
+  });
+  const session = (percentRemaining: number): QuotaWindowView => ({
+    ...claudeFiveHour,
+    percentRemaining,
+  });
+  const read = (...windows: QuotaWindowView[]) =>
+    scopeSignals({ scope: "all_models", windows, nowMs: NOW });
+
+  it("ranks a nearer reset above a fresh week, and the last day above everything", () => {
+    // 38% with 2 days: 38 / (200 / 7) * (1 + 5 / 6). Fresh, 6.9 days:
+    // 100 / (690 / 7) * (1 + 0.1 / 6). 20% with 18h: 20 / (75 / 7) * 10.
+    expect(read(week(38, 48)).spendPriority).toBeCloseTo(2.4383, 3);
+    expect(read(week(100, 165.6)).spendPriority).toBeCloseTo(1.0314, 3);
+    expect(read(week(20, 18)).spendPriority).toBeCloseTo(18.6667, 3);
+  });
+
+  it("gives a one-day cycle no weight, so a daily budget never sits on the cliff", () => {
+    const daily = { ...week(50, 12), id: "budget", windowSeconds: 86_400 };
+    expect(read(daily).spendPriority).toBeCloseTo(1, 3);
+  });
+
+  it("scores a session-only scope by its session, and an unstarted week as 1", () => {
+    // 90% left with 60% of the clock left.
+    expect(read(claudeFiveHour).spendPriority).toBeCloseTo(1.5, 3);
+    expect(
+      read({ id: "seven_day", label: "weekly", percentRemaining: 100, windowSeconds: 604_800 })
+        .spendPriority,
+    ).toBe(1);
+  });
+
+  it("caps the score at a session charged past empty", () => {
+    expect(read(session(-5), week(20, 18)).spendPriority).toBe(-5);
+  });
+
+  it("holds the near-floor at 10%, and at 2% inside a long cycle's last day", () => {
+    const near = (...windows: QuotaWindowView[]) => read(...windows).nearFloor;
+    expect(near(week(8, 18))).toBe(false);
+    expect(near(week(2, 18))).toBe(true);
+    expect(near(week(8, 72))).toBe(true);
+    // A reset already past says nothing about a last day.
+    expect(near(week(8, -1))).toBe(true);
+    expect(near(session(10), week(60, 18))).toBe(true);
+    expect(near({ ...week(8, 12), id: "budget", windowSeconds: 86_400 })).toBe(true);
+    // An expiring week under 10% still has its band above the floor.
+    expect(spendBand({ effectivePercentRemaining: 8, nearFloor: false, spendPriority: 7 })).toBe(
+      "conserve",
+    );
+    // A spent allowance is at the floor whatever the reading beside it says.
+    expect(spendBand({ effectivePercentRemaining: 0, nearFloor: false })).toBe("near_floor");
   });
 });
 
@@ -352,25 +414,25 @@ describe("spendBand / compareBandRank (crew allowance bands)", () => {
     expect(spendBand({ effectivePercentRemaining: 4 })).toBe("near_floor");
   });
 
-  it("never lets a higher score cross a band, and orders by score inside one", () => {
+  it("ranks room and conserve as one tier by score, above the floor and unknown", () => {
     const room = { effectivePercentRemaining: 60, spendPriority: -2, lastsThroughReset: true };
     const conserve = { effectivePercentRemaining: 20, spendPriority: 5, lastsThroughReset: false };
     const nearFloor = { effectivePercentRemaining: 4, spendPriority: 9, lastsThroughReset: true };
     const unknown = { effectivePercentRemaining: 90 };
     const sorted = [unknown, nearFloor, conserve, room].sort(compareBandRank);
-    expect(sorted).toEqual([room, conserve, nearFloor, unknown]);
+    expect(sorted).toEqual([conserve, room, nearFloor, unknown]);
     expect(compareBandRank({ ...room, spendPriority: 1 }, room)).toBeLessThan(0);
   });
 
   it("keeps a carried band over the adjusted facts beside it", () => {
-    // Placed work charged this room reading into a projected run-out; the band stays.
+    // Placed work charged this reading; the carried band stays above the floor.
     const charged = {
-      effectivePercentRemaining: 22,
+      effectivePercentRemaining: 4,
       spendPriority: -0.4,
       lastsThroughReset: false,
       band: "room" as const,
     };
-    const other = { effectivePercentRemaining: 70, spendPriority: 0.2, lastsThroughReset: false };
+    const other = { effectivePercentRemaining: 4, spendPriority: 9, lastsThroughReset: true };
     expect(bandOf(charged)).toBe("room");
     expect(compareBandRank(charged, other)).toBeLessThan(0);
   });

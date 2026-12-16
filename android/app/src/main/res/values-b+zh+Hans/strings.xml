@@ -2993,7 +2993,7 @@
     <string name="modelWhyModelOnlyUnleveled">唯一能接手的模型</string>
     <string name="modelWhyModelPinned">已在设置中固定</string>
     <string name="modelWhyModelRecency">同系列中最新的模型</string>
-    <string name="modelWhyModelSpend">前景相同；它的额度更可能用不完</string>
+    <string name="modelWhyModelSpend">排序相同；它的额度更急需用掉</string>
     <string name="modelWhyModelTurns">没有读数，所以模型轮流接手</string>
     <string name="modelWhyModelUsual">没有读数，所以按通常顺序决定</string>
     <string name="modelWhyNamedSkips">你指定了模型</string>

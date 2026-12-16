@@ -3199,7 +3199,7 @@
     <string name="modelWhyModelOnlyUnleveled">O único modelo que podia assumir</string>
     <string name="modelWhyModelPinned">Fixado nos Ajustes</string>
     <string name="modelWhyModelRecency">O modelo mais novo da sua linha</string>
-    <string name="modelWhyModelSpend">Mesma previsão; a franquia dele tem mais chance de ficar sem uso</string>
+    <string name="modelWhyModelSpend">Mesma posição; é mais urgente usar a franquia dele</string>
     <string name="modelWhyModelTurns">Sem leitura, então os modelos se revezaram</string>
     <string name="modelWhyModelUsual">Sem leitura, então a ordem de sempre decidiu</string>
     <string name="modelWhyNamedSkips">Você indicou o modelo</string>

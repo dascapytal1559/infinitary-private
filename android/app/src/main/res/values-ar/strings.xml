@@ -3508,7 +3508,7 @@
     <string name="modelWhyModelOnlyUnleveled">النموذج الوحيد الذي أمكنه تولّي العمل</string>
     <string name="modelWhyModelPinned">مثبّت في الإعدادات</string>
     <string name="modelWhyModelRecency">أحدث نموذج في سلسلته</string>
-    <string name="modelWhyModelSpend">التوقع نفسه؛ ورصيده أرجح أن يبقى دون استخدام</string>
+    <string name="modelWhyModelSpend">المرتبة نفسها؛ واستخدام رصيده أكثر إلحاحًا</string>
     <string name="modelWhyModelTurns">لا قراءة، لذا تناوبت النماذج</string>
     <string name="modelWhyModelUsual">لا قراءة، لذا حسم الترتيب المعتاد</string>
     <string name="modelWhyNamedSkips">أنت حددت النموذج</string>

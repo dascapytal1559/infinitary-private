@@ -3302,7 +3302,7 @@
     <string name="modelWhyModelOnlyUnleveled">Единственная модель, которая могла взять эту работу</string>
     <string name="modelWhyModelPinned">Закреплена в Настройках</string>
     <string name="modelWhyModelRecency">Самая новая модель своей линейки</string>
-    <string name="modelWhyModelSpend">Прогноз тот же, но её лимит скорее останется неиспользованным</string>
+    <string name="modelWhyModelSpend">Ранг тот же, но её лимит нужно использовать срочнее</string>
     <string name="modelWhyModelTurns">Лимит не прочитан, поэтому модели работали по очереди</string>
     <string name="modelWhyModelUsual">Лимит не прочитан, поэтому решил обычный порядок</string>
     <string name="modelWhyNamedSkips">Вы указали модель</string>

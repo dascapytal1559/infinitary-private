@@ -697,6 +697,7 @@ export class AccountSelector {
         ...(effective.spendPriority !== undefined
           ? { spendPriority: effective.spendPriority }
           : {}),
+        ...(effective.nearFloor !== undefined ? { nearFloor: effective.nearFloor } : {}),
         ...(effective.lastsThroughReset !== undefined
           ? { lastsThroughReset: effective.lastsThroughReset }
           : {}),

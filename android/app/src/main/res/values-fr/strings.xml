@@ -3199,7 +3199,7 @@
     <string name="modelWhyModelOnlyUnleveled">Le seul modèle qui pouvait le prendre</string>
     <string name="modelWhyModelPinned">Épinglé dans les Réglages</string>
     <string name="modelWhyModelRecency">Le modèle le plus récent de sa gamme</string>
-    <string name="modelWhyModelSpend">Même perspective ; son allocation risque davantage de rester inutilisée</string>
+    <string name="modelWhyModelSpend">Même rang ; il est plus urgent d’utiliser son allocation</string>
     <string name="modelWhyModelTurns">Aucune mesure, donc les modèles ont alterné</string>
     <string name="modelWhyModelUsual">Aucune mesure, donc l’ordre habituel a décidé</string>
     <string name="modelWhyNamedSkips">Vous avez choisi le modèle</string>

@@ -2681,7 +2681,7 @@
 "modelWhyModelOnlyUnleveled" = "El único modelo que podía encargarse";
 "modelWhyModelPinned" = "Fijado en Configuración";
 "modelWhyModelRecency" = "El modelo más nuevo de su línea";
-"modelWhyModelSpend" = "Misma previsión; es más probable que su asignación quede sin usar";
+"modelWhyModelSpend" = "Misma categoría; es más urgente usar su asignación";
 "modelWhyModelTurns" = "Sin lectura, así que los modelos se turnaron";
 "modelWhyModelUsual" = "Sin lectura, así que decidió el orden habitual";
 "modelWhyNamedSkips" = "Elegiste el modelo";

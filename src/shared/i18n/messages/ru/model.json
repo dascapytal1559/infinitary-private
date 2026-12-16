@@ -38,7 +38,7 @@
   "modelWhyModelOnlyUnleveled": "Единственная модель, которая могла взять эту работу",
   "modelWhyModelPinned": "Закреплена в Настройках",
   "modelWhyModelRecency": "Самая новая модель своей линейки",
-  "modelWhyModelSpend": "Прогноз тот же, но её лимит скорее останется неиспользованным",
+  "modelWhyModelSpend": "Ранг тот же, но её лимит нужно использовать срочнее",
   "modelWhyModelTurns": "Лимит не прочитан, поэтому модели работали по очереди",
   "modelWhyModelUsual": "Лимит не прочитан, поэтому решил обычный порядок",
   "modelWhyNamedSkips": "Вы указали модель",

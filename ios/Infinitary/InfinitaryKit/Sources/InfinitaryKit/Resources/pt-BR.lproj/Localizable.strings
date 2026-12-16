@@ -2681,7 +2681,7 @@
 "modelWhyModelOnlyUnleveled" = "O único modelo que podia assumir";
 "modelWhyModelPinned" = "Fixado nos Ajustes";
 "modelWhyModelRecency" = "O modelo mais novo da sua linha";
-"modelWhyModelSpend" = "Mesma previsão; a franquia dele tem mais chance de ficar sem uso";
+"modelWhyModelSpend" = "Mesma posição; é mais urgente usar a franquia dele";
 "modelWhyModelTurns" = "Sem leitura, então os modelos se revezaram";
 "modelWhyModelUsual" = "Sem leitura, então a ordem de sempre decidiu";
 "modelWhyNamedSkips" = "Você indicou o modelo";

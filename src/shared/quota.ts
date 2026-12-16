@@ -445,9 +445,9 @@ export const catalogModelViewSchema = z.object({
   effectivePercentRemaining: z.number().optional(),
   paceStatus: z.enum(["ahead", "on_pace", "behind", "unknown"]).optional(),
   /**
-   * The per-scope selection signal: positive means paid
-   * allowance is on track to reach reset unused (spend here first), zero is
-   * exact utilization, negative is overdrawn against the reset clock.
+   * The per-scope selection signal: how urgent its paid allowance is to use
+   * before it expires (higher first, `scopeSignals`), negative when placed
+   * work has overfilled it.
    * Absent means unmeasurable - never rendered or ranked as zero.
    */
   spendPriority: z.number().optional(),

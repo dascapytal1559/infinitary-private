@@ -509,13 +509,10 @@ describe("buildModelsCatalog across accounts", () => {
   });
 
   it("orders models by spend priority computed from fixture windows", () => {
-    // Constructed readings: claude's account-wide scalar is 0.8130 and
-    // codex's 0.6933, so claude ranks first even though codex has far more
-    // raw headroom (88% vs 40%). By hand, at 3h of 5h and 1.75 of 7 days
-    // left: codex gap = (88 - 0.48 * 75) / 75 = 0.69333; claude 5h gap =
-    // (90 - 0.25 * 60) / 60 = 1.25 and 7d gap = (40 - 0.8 * 25) / 25 = 0.8,
-    // cycle-weighted to 506,340 / 622,800 = 0.81301; the fable window adds
-    // gap (42 - (58 / 75) * 25) / 25 = 0.90667, giving 0.85915.
+    // Constructed readings, each week's share left over its share of time
+    // left, times the expiry weight: claude 40 / 25 * 1.875 = 3.0, its fable
+    // week 30 / 25 * 1.875 = 2.25, codex 88 / 75 * (1 + 1.75 / 6) = 1.5156.
+    // So claude ranks first though codex has far more raw headroom.
     const parityNow = Date.parse("2026-10-14T12:00:00.000Z");
     const catalog = buildModelsCatalog(
       [
@@ -566,7 +563,7 @@ describe("buildModelsCatalog across accounts", () => {
             {
               id: "model:fable",
               label: "Fable week",
-              percentRemaining: 42,
+              percentRemaining: 30,
               resetsAtMs: Date.parse("2026-10-16T06:00:00.000Z"),
               windowSeconds: 604_800,
             },
@@ -577,16 +574,16 @@ describe("buildModelsCatalog across accounts", () => {
       parityNow,
     );
     expect(catalog.models.map((model) => model.id)).toEqual([
-      "claude-fable-5",
       "claude-opus-5-5",
+      "claude-fable-5",
       "gpt-5.5",
     ]);
     const byId = new Map(catalog.models.map((model) => [model.id, model]));
     // The account-wide scope serves models without a model window...
-    expect(byId.get("claude-opus-5-5")?.spendPriority).toBeCloseTo(0.813, 3);
-    expect(byId.get("gpt-5.5")?.spendPriority).toBeCloseTo(0.6933, 3);
+    expect(byId.get("claude-opus-5-5")?.spendPriority).toBeCloseTo(3, 3);
+    expect(byId.get("gpt-5.5")?.spendPriority).toBeCloseTo(1.5156, 3);
     // ...and the fable model window narrows only its own model's scope.
-    expect(byId.get("claude-fable-5")?.spendPriority).toBeCloseTo(0.8591, 3);
+    expect(byId.get("claude-fable-5")?.spendPriority).toBeCloseTo(2.25, 3);
     // The model window never drags the account-wide minimum down: opus's
     // effective remaining is bounded by five_hour+seven_day only.
     expect(byId.get("claude-opus-5-5")?.effectivePercentRemaining).toBe(40);

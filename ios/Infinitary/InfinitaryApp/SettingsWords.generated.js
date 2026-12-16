@@ -19767,9 +19767,9 @@ ${events}` : prompt;
     effectivePercentRemaining: number().optional(),
     paceStatus: _enum(["ahead", "on_pace", "behind", "unknown"]).optional(),
     /**
-     * The per-scope selection signal: positive means paid
-     * allowance is on track to reach reset unused (spend here first), zero is
-     * exact utilization, negative is overdrawn against the reset clock.
+     * The per-scope selection signal: how urgent its paid allowance is to use
+     * before it expires (higher first, `scopeSignals`), negative when placed
+     * work has overfilled it.
      * Absent means unmeasurable - never rendered or ranked as zero.
      */
     spendPriority: number().optional(),
@@ -25592,6 +25592,15 @@ ${events}` : prompt;
   const PACE_DEADBAND = 1;
   const EARLY_ELAPSED_PERCENT = 10;
   const SPEND_PRIORITY_CLAMP = 100;
+  const SESSION_MAX_SECONDS = 5 * 3600;
+  const DAY_SECONDS = 86400;
+  const LAST_DAY_WEIGHT = 10;
+  function expiryWeight(cycleSeconds, remainingSeconds) {
+    if (cycleSeconds <= DAY_SECONDS) return 1;
+    const days = remainingSeconds / DAY_SECONDS;
+    if (days < 1) return LAST_DAY_WEIGHT;
+    return days >= 7 ? 1 : 1 + (7 - days) / 6;
+  }
   function windowSignals(window, nowMs) {
     const remaining = window.percentRemaining;
     if (window.resetsAtMs === void 0) {
@@ -25690,24 +25699,33 @@ ${events}` : prompt;
         confidence: earliest.confidence
       } : { status: "through_reset", confidence: anyEarly ? "early" : "established" };
     }
+    const cycleOf = (entry) => entry.signals.kind === "measured" ? entry.signals.cycleSeconds : entry.window.windowSeconds ?? 0;
     let spendPriority;
-    if (unmeasurableWindowIds.length === 0) {
-      let weighted = 0;
-      let totalCycle = 0;
-      for (const { signals } of perWindow) {
-        if (signals.kind !== "measured") continue;
-        const s = signals.reservePercentPoints + signals.timeRemainingPercent - signals.burnMultiple * signals.timeRemainingPercent;
-        const gap = s / signals.timeRemainingPercent;
-        weighted += gap * signals.cycleSeconds;
-        totalCycle += signals.cycleSeconds;
+    if (unmeasurableWindowIds.length === 0 && perWindow.length > 0) {
+      const long = perWindow.filter((entry) => cycleOf(entry) > SESSION_MAX_SECONDS);
+      const scores = (long.length > 0 ? long : perWindow).flatMap(({ signals }) => {
+        if (signals.kind !== "measured") return [];
+        const remaining = signals.reservePercentPoints + signals.timeRemainingPercent;
+        const remainingSeconds = signals.cycleSeconds * signals.timeRemainingPercent / 100;
+        return [
+          remaining / signals.timeRemainingPercent * expiryWeight(signals.cycleSeconds, remainingSeconds)
+        ];
+      });
+      let score = scores.length > 0 ? Math.min(...scores) : 1;
+      for (const entry of perWindow) {
+        const left = entry.window.percentRemaining;
+        if (left !== void 0 && left <= 0 && cycleOf(entry) <= SESSION_MAX_SECONDS)
+          score = Math.min(score, left);
       }
-      if (totalCycle > 0) {
-        spendPriority = Math.max(
-          -SPEND_PRIORITY_CLAMP,
-          Math.min(SPEND_PRIORITY_CLAMP, weighted / totalCycle)
-        );
-      }
+      spendPriority = Math.max(-SPEND_PRIORITY_CLAMP, Math.min(SPEND_PRIORITY_CLAMP, score));
     }
+    const nearFloor = perWindow.some((entry) => {
+      const { percentRemaining, resetsAtMs } = entry.window;
+      if (percentRemaining === void 0) return false;
+      const left = resetsAtMs === void 0 ? 0 : resetsAtMs - input.nowMs;
+      const lastDay = cycleOf(entry) > DAY_SECONDS && left > 0 && left < DAY_SECONDS * 1e3;
+      return percentRemaining <= (lastDay ? CREW_LAST_DAY_FLOOR_PERCENT : CREW_NEAR_FLOOR_PERCENT);
+    });
     return {
       scope: input.scope,
       boundedBy,
@@ -25716,6 +25734,7 @@ ${events}` : prompt;
       pace,
       runway,
       ...spendPriority !== void 0 ? { spendPriority } : {},
+      ...effectivePercentRemaining !== void 0 ? { nearFloor } : {},
       ...unmeasurableWindowIds.length > 0 ? { unmeasurableWindowIds } : {}
     };
   }
@@ -25773,6 +25792,8 @@ ${events}` : prompt;
     );
     return { combined, ...allModels ? { allModels } : {}, scopes };
   }
+  const CREW_NEAR_FLOOR_PERCENT = 10;
+  const CREW_LAST_DAY_FLOOR_PERCENT = 2;
   function formatDurationShort(ms) {
     const totalMinutes = Math.max(0, Math.round(ms / 6e4));
     const days = Math.floor(totalMinutes / (60 * 24));

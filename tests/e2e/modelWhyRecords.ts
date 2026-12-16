@@ -24,8 +24,8 @@ import { starterFor } from "./starters";
  *   and Normal, has used up its allowance, so the review falls to Normal and
  *   Antigravity's Gemini, which has no reading.
  * - `lookupOutlook` (INF-11696): a lookup at Simple, where Claude's Sonnet
- *   and Codex's Sol share an outlook and Sonnet's allowance is the likelier
- *   to go unused.
+ *   and Codex's Sol rank alike and Sonnet's allowance is the more urgent
+ *   to use.
  */
 // Each model is read from the starter table by the level it starts at, so
 // the records follow the catalog; where a record places it is the record's.

@@ -14,6 +14,8 @@ type EffectiveView = {
   effectivePercentRemaining?: number;
   paceStatus?: CatalogModelView["paceStatus"];
   spendPriority?: number;
+  /** Read by crew ranking (`atNearFloor`). */
+  nearFloor?: boolean;
   lastsThroughReset?: boolean;
   /** Spent, and the account answers on credits (`answersOnCredits`). */
   onCredits?: true;
@@ -182,6 +184,7 @@ export function effectiveFromProvider(
       : {}),
     ...(paceStatus ? { paceStatus } : {}),
     ...(scope.spendPriority !== undefined ? { spendPriority: scope.spendPriority } : {}),
+    ...(scope.nearFloor !== undefined ? { nearFloor: scope.nearFloor } : {}),
     ...(scope.runway.status === "through_reset"
       ? { lastsThroughReset: true }
       : scope.runway.status === "unknown"
@@ -231,9 +234,8 @@ function creditsRank(effective: EffectiveView): number {
  * With N accounts per provider (broker phase 2), a model's catalog signals
  * are the BEST account's - the routing engine picks the model, then the
  * account-selection step picks which account serves it. Best is the highest
- * spend priority when any account has one (that is the account with paid
- * allowance on track to expire unused), an account projected to last
- * through its resets before one projected to run out, and highest
+ * spend priority when any account has one (that is the account whose paid
+ * allowance is most urgent to use before it expires), and highest
  * effective remaining otherwise; an unmeasurable signal is never ranked as
  * zero.
  */
@@ -376,9 +378,8 @@ export function buildModelsCatalog(
     ];
   });
   // Spend-priority order: the scope whose paid
-  // allowance is most on track to expire unused comes first, among models
-  // projected to last through their resets before those projected to run
-  // out (INF-898). Models without a measurable signal keep runway order
+  // allowance is most urgent to use before it expires comes first. Models
+  // without a measurable signal keep runway order
   // among themselves - unknown is not zero, and headroom is still real
   // evidence.
   catalog.sort(

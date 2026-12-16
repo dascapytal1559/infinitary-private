@@ -2993,7 +2993,7 @@
     <string name="modelWhyModelOnlyUnleveled">맡을 수 있는 유일한 모델</string>
     <string name="modelWhyModelPinned">설정에서 고정됨</string>
     <string name="modelWhyModelRecency">같은 계열의 최신 모델</string>
-    <string name="modelWhyModelSpend">전망은 같고, 한도가 쓰이지 않고 남을 가능성이 더 커요</string>
+    <string name="modelWhyModelSpend">순위는 같고, 한도를 써야 할 시급성이 더 커요</string>
     <string name="modelWhyModelTurns">한도 정보가 없어 모델이 번갈아 맡았어요</string>
     <string name="modelWhyModelUsual">한도 정보가 없어 평소 순서로 정했어요</string>
     <string name="modelWhyNamedSkips">모델이 지정됨</string>

@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-expiring-allowance-first",
+      "kind": "improvement",
+      "area": "subscriptions",
+      "title": "Allowance close to expiring is used first",
+      "body": "Before, your crew could leave a week's allowance to expire: a fresh week could rank above one ending tomorrow, and your first mate's account was used only when no other could serve. Now your crew goes first to the allowance nearest to expiring unused, strongly in its last 24 hours, and uses your first mate's account while more than 15% of it is left.",
+      "noPicture": "No screen changes: only which account and model a task gets.",
+      "noDocsSite": "The docs site describes the original app, and this ranking is the fork's own.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

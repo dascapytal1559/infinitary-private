@@ -2993,7 +2993,7 @@
     <string name="modelWhyModelOnlyUnleveled">引き受けられる唯一のモデル</string>
     <string name="modelWhyModelPinned">設定で固定</string>
     <string name="modelWhyModelRecency">同じ系列で最新のモデル</string>
-    <string name="modelWhyModelSpend">見通しは同じで、利用枠が使われずに残りやすいモデル</string>
+    <string name="modelWhyModelSpend">順位は同じで、利用枠をより急いで使いたいモデル</string>
     <string name="modelWhyModelTurns">読み取りがないため、モデルを順番に使いました</string>
     <string name="modelWhyModelUsual">読み取りがないため、通常の順番で決めました</string>
     <string name="modelWhyNamedSkips">モデルが指定されています</string>

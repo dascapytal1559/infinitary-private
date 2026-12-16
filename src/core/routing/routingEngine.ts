@@ -12,9 +12,10 @@ import {
 } from "@shared/quota";
 import {
   allowanceSpent,
+  atNearFloor,
   type BandRank,
   bandOf,
-  CREW_NEAR_FLOOR_PERCENT,
+  bandTier,
   compareBandRank,
   type SpendBand,
 } from "@shared/quotaSignals";
@@ -36,13 +37,13 @@ import { capabilityMiss, type ModelCapabilityLookup, type TurnNeeds } from "./ca
  *    offered model while the catalog is empty: no allowance has been read
  *    yet (before the first reading, or when none lands), which is unknown,
  *    never zero.
- * 3. Within a slot, serveable candidates rank band first (INF-1714): an
- *    unadjusted reading projected to last through every reset, then one
- *    projected to run out, then one at or below the near-floor, then an
- *    unknown one. Inside a band they rank by spend priority (adjusted for
- *    placed work: highest first); unmeasurable
- *    signals keep runway order among themselves, and a newer id of the
- *    same model line in the same band still overrides (recency within slot).
+ * 3. Within a slot, serveable candidates rank band tier first (INF-1714,
+ *    `bandTier`): an unadjusted reading above the near-floor, whether or not
+ *    it is projected to last, then one at or below it, then an unknown one.
+ *    Inside a tier they rank by spend priority (adjusted for placed work:
+ *    highest first); unmeasurable signals keep runway order among
+ *    themselves, and a newer id of the same model line in the same tier
+ *    still overrides (recency within slot).
  *    Models no allowance is read for, placed by a person, take turns: the
  *    one picked least recently goes (`turns`, INF-3782).
  * 4. Pins always win. Unoffered providers never become a choice.
@@ -190,8 +191,9 @@ export type RoutingDecision = {
   unplaced?: number;
   /**
    * What decided the choice, as a typed fact for the record (INF-1714):
-   * a pin, the band (the runner-up sat in a lower one), spend priority
-   * inside the band, same-line recency, runway order, or the only candidate.
+   * a pin, the band (the runner-up sat in a lower tier, `bandTier`), spend
+   * priority inside the tier, same-line recency, runway order, or the only
+   * candidate.
    */
   decidedBy?: DecidedBy;
   /**
@@ -233,9 +235,7 @@ function aboveFloor(rank: BandRank): boolean {
   const band = bandOf(rank);
   if (band === "room" || band === "conserve") return true;
   return (
-    band === "unknown" &&
-    typeof rank.effectivePercentRemaining === "number" &&
-    rank.effectivePercentRemaining > CREW_NEAR_FLOOR_PERCENT
+    band === "unknown" && typeof rank.effectivePercentRemaining === "number" && !atNearFloor(rank)
   );
 }
 
@@ -674,8 +674,8 @@ export function route(input: RoutingInput): RoutingDecision {
         : inSlot;
     const ranked = [...pool].sort((a, b) => compareBandRank(a.model, b.model));
     let chosen = ranked[0] as (typeof ranked)[number];
-    // Recency overrides only inside the leader's band, so a newer id never
-    // brings back a model in a lower band.
+    // Recency overrides only inside the leader's tier, so a newer id never
+    // brings back a model in a lower one.
     const band = bandOf(chosen.model);
     const highest = ranked.reduce(
       (best, entry) =>
@@ -687,7 +687,7 @@ export function route(input: RoutingInput): RoutingDecision {
     );
     let recencyOverride = false;
     for (const entry of ranked) {
-      if (bandOf(entry.model) !== band) continue;
+      if (bandTier(bandOf(entry.model)) !== bandTier(band)) continue;
       if (newerId(entry.model.id, chosen.model.id) === true) {
         chosen = entry;
         recencyOverride = true;
@@ -770,7 +770,7 @@ export function route(input: RoutingInput): RoutingDecision {
         ? "runway-order"
         : !runnerUp
           ? "only-candidate"
-          : bandOf(runnerUp.model) !== band
+          : bandTier(bandOf(runnerUp.model)) !== bandTier(band)
             ? "band"
             : typeof chosen.model.spendPriority === "number"
               ? "spend-priority"
@@ -782,7 +782,7 @@ export function route(input: RoutingInput): RoutingDecision {
         : typeof chosen.model.spendPriority === "number"
           ? `spend priority ${chosen.model.spendPriority.toFixed(2)}`
           : "runway order";
-    if (highest !== ranked[0] && bandOf(highest.model) !== band) {
+    if (highest !== ranked[0] && bandTier(bandOf(highest.model)) !== bandTier(band)) {
       reasons.push(
         `${highest.model.provider}/${highest.model.id} has a higher spend priority but ${BAND_WORDS[bandOf(highest.model)]}`,
       );

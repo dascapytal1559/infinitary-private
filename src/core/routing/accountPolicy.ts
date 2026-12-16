@@ -16,9 +16,8 @@ import type { ChargeFact } from "./placedWork";
  * serves the spawn. It reuses the quota-array-dispatch reasoning shape:
  *
  * - Spend priority is the primary measured
- *   axis: the account whose paid allowance is most on track to expire
- *   unused wins, among accounts projected to last through their resets
- *   before those projected to run out (INF-898). Headroom (effective percent remaining, the min across the
+ *   axis: the account whose paid allowance is most urgent to use before it
+ *   expires wins. Headroom (effective percent remaining, the min across the
  *   account's bounding windows) breaks the remaining cases.
  * - Uncertainty and ineligibility are different findings: an account with
  *   unknown quota STAYS eligible and is never read as zero or as healthy -
@@ -32,8 +31,9 @@ import type { ChargeFact } from "./placedWork";
  *   `connected: undefined` (not yet checked) keeps the account eligible.
  * - The pinned account always wins while it is healthy.
  * - `protect` implements the one-pool asymmetric rule: the Firstmate
- *   flagship account is deprioritized - chosen only when it is the only
- *   candidate left - and the reasons say so.
+ *   flagship account at or below its floor, or unread, is chosen only when it
+ *   is the only candidate left - and the reasons say so. Above the floor it
+ *   competes like any account.
  *
  * Every decision carries its reasons (the "why this account" surface).
  */
@@ -55,9 +55,9 @@ export type AccountCandidate = {
   /** Round-robin cursor among unknown-quota accounts. */
   lastSelectedAt?: number;
   /**
-   * The account scope's spend priority (positive =
-   * paid allowance on track to expire unused, negative = overdrawn against
-   * the reset clock). The primary comparison among measured accounts;
+   * The account scope's spend priority (higher = paid allowance more urgent
+   * to use before it expires; negative = placed work has charged a session
+   * window past empty). The primary comparison among measured accounts;
    * absent means unmeasurable, which is never ranked as zero.
    */
   spendPriority?: number;
@@ -66,6 +66,8 @@ export type AccountCandidate = {
    * its observed burn (INF-898); absent means unknown.
    */
   lastsThroughReset?: boolean;
+  /** The unadjusted reading's near-floor (`atNearFloor`). */
+  nearFloor?: boolean;
   /** The band of the unadjusted reading, beside a placed-work-adjusted score. */
   band?: SpendBand;
   /** Ranked on a held Claude row's last reading (`routingRow`), measured then. */
@@ -90,7 +92,7 @@ export type AccountSelectionInput = {
   protect?: { accountId: string; floorPercent: number };
   /**
    * Rank by the crew allowance bands (INF-1714), as crew routing ranks the
-   * model; absent, the decision models keep the three spend groups.
+   * model; absent, the decision models keep the two spend groups.
    */
   bands?: boolean;
   /** The project the work is in. Null or absent is work tied to no project,
@@ -169,8 +171,7 @@ function statusOf(
   // i18n-exempt: a record word the decision is searched by, never shown as is.
   if (leftOut(candidate, input.project)) return "skipped: not used on this project";
   if (isExhausted(candidate)) return "skipped: exhausted";
-  if (candidate.accountId === input.protect?.accountId)
-    return "skipped: reserved for the first mate";
+  if (reserved(candidate, input.protect)) return "skipped: reserved for the first mate";
   return "eligible";
 }
 
@@ -287,10 +288,9 @@ function choose(input: AccountSelectionInput): Omit<AccountSelectionDecision, "c
       reasons.push(`${candidate.label}: on credits, kept for after every included allowance`);
   }
 
-  // The flagship reservation: deprioritized to last resort.
-  const protectedId = input.protect?.accountId;
-  const alternatives = live.filter((candidate) => candidate.accountId !== protectedId);
-  const flagship = live.find((candidate) => candidate.accountId === protectedId);
+  // The flagship reservation: at or below the floor, a last resort.
+  const alternatives = live.filter((candidate) => !reserved(candidate, input.protect));
+  const flagship = live.find((candidate) => reserved(candidate, input.protect));
   if (flagship && alternatives.length === 0) {
     reasons.push(
       `picked ${flagship.label}: reserved for the first mate, but it is the only candidate`,
@@ -340,14 +340,20 @@ function choose(input: AccountSelectionInput): Omit<AccountSelectionDecision, "c
   return { accountId: chosen.accountId, reasons };
 }
 
+/** The first mate's account while its floor keeps it from crew work. */
+function reserved(candidate: AccountCandidate, protect: AccountSelectionInput["protect"]): boolean {
+  if (candidate.accountId !== protect?.accountId) return false;
+  const left = candidate.effectivePercentRemaining;
+  return typeof left !== "number" || left <= protect.floorPercent;
+}
+
 export function isExhausted(candidate: AccountCandidate): boolean {
   return allowanceSpent(candidate);
 }
 
 /**
  * Spend priority first (the account whose paid
- * allowance is most on track to expire unused), an account projected to
- * last through its resets before one projected to run out (INF-898); a
+ * allowance is most urgent to use before it expires); a
  * known signal outranks an unmeasurable one; then headroom beyond the tie
  * delta; then LRU.
  */

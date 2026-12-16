@@ -13,13 +13,13 @@ import type { QuotaProviderView, QuotaWindowView } from "./quota";
  *   to go unused.
  * - burnMultiple = percentUsed / elapsedPercent: the cycle-average spend
  *   rate against the clock.
- * - spendPriority (per scope): for each bounding window,
- *   S_w = percentRemaining - burnMultiple * timeRemainingPercent (the
- *   percentage points projected to reach reset unused at the observed burn);
- *   gap_w = S_w / timeRemainingPercent; the scope scalar is the
- *   cycle-length-weighted mean of gap_w, clamped to [-100, +100]. Positive
- *   means spending here reclaims allowance that would otherwise expire;
- *   zero is exact utilization; negative is overdrawn.
+ * - spendPriority (per scope): how urgently its allowance should be spent
+ *   before it expires. For each bounding window longer than a session (all
+ *   of them when none is), percentRemaining / timeRemainingPercent, times a
+ *   weight that rises as the reset nears (`expiryWeight`); the scope scalar
+ *   is the lowest of these, clamped to [-100, +100]. 1 is a share left equal
+ *   to the share of the cycle left. Past burn is not subtracted: what was
+ *   spent says nothing about whether the rest will be used.
  *
  * Uncertainty is disclosed, never invented: a bounding window without usable
  *   pace makes the whole scope's runway/spendPriority unknown (an unknown
@@ -36,6 +36,22 @@ const PACE_DEADBAND = 1;
 const EARLY_ELAPSED_PERCENT = 10;
 /** spendPriority is clamped so one near-reset window cannot dwarf the scale. */
 const SPEND_PRIORITY_CLAMP = 100;
+/** A window of five hours or less caps a burst; it is not what expires unused. */
+const SESSION_MAX_SECONDS = 5 * 3600;
+const DAY_SECONDS = 86_400;
+/** The weight inside a long cycle's last day, above anything further out. */
+const LAST_DAY_WEIGHT = 10;
+
+/**
+ * 1 with a week or more left, rising to 2 a day out, then the last-day cliff.
+ * A cycle of a day or less is always inside its last day, so it gets no weight.
+ */
+function expiryWeight(cycleSeconds: number, remainingSeconds: number): number {
+  if (cycleSeconds <= DAY_SECONDS) return 1;
+  const days = remainingSeconds / DAY_SECONDS;
+  if (days < 1) return LAST_DAY_WEIGHT;
+  return days >= 7 ? 1 : 1 + (7 - days) / 6;
+}
 
 export type WindowSignals =
   | {
@@ -133,6 +149,8 @@ export type ScopeSignals = {
   };
   /** Absent means unmeasurable - a completely different claim from 0. */
   spendPriority?: number;
+  /** Some bound is at or below its near-floor; absent when headroom is unknown. */
+  nearFloor?: boolean;
   /** The bounding windows that block runway/spendPriority, when any do. */
   unmeasurableWindowIds?: string[];
 };
@@ -227,32 +245,45 @@ export function scopeSignals(input: {
       : { status: "through_reset", confidence: anyEarly ? "early" : "established" };
   }
 
-  // spendPriority: the cycle-weighted mean of per-window gaps. Untriggered
-  // windows contribute nothing and block nothing; any unmeasurable bound
-  // makes the whole scope unknown.
+  // spendPriority: the lowest expiry score across the bounds longer than a
+  // session; any unmeasurable bound makes the whole scope unknown.
+  const cycleOf = (entry: (typeof perWindow)[number]) =>
+    entry.signals.kind === "measured"
+      ? entry.signals.cycleSeconds
+      : (entry.window.windowSeconds ?? 0);
   let spendPriority: number | undefined;
-  if (unmeasurableWindowIds.length === 0) {
-    let weighted = 0;
-    let totalCycle = 0;
-    for (const { signals } of perWindow) {
-      if (signals.kind !== "measured") continue;
-      // S_w = percentRemaining - burnMultiple * timeRemaining, written via
-      // the identity percentRemaining = reserve + timeRemaining.
-      const s =
-        signals.reservePercentPoints +
-        signals.timeRemainingPercent -
-        signals.burnMultiple * signals.timeRemainingPercent;
-      const gap = s / signals.timeRemainingPercent;
-      weighted += gap * signals.cycleSeconds;
-      totalCycle += signals.cycleSeconds;
+  if (unmeasurableWindowIds.length === 0 && perWindow.length > 0) {
+    const long = perWindow.filter((entry) => cycleOf(entry) > SESSION_MAX_SECONDS);
+    const scores = (long.length > 0 ? long : perWindow).flatMap(({ signals }) => {
+      if (signals.kind !== "measured") return [];
+      const remaining = signals.reservePercentPoints + signals.timeRemainingPercent;
+      const remainingSeconds = (signals.cycleSeconds * signals.timeRemainingPercent) / 100;
+      return [
+        (remaining / signals.timeRemainingPercent) *
+          expiryWeight(signals.cycleSeconds, remainingSeconds),
+      ];
+    });
+    // A scope whose every long cycle has not started is a full share of a full cycle.
+    let score = scores.length > 0 ? Math.min(...scores) : 1;
+    // Placed work can charge a session window past empty: the overflow caps the
+    // score, so an expiring week cannot keep drawing work its session cannot hold.
+    for (const entry of perWindow) {
+      const left = entry.window.percentRemaining;
+      if (left !== undefined && left <= 0 && cycleOf(entry) <= SESSION_MAX_SECONDS)
+        score = Math.min(score, left);
     }
-    if (totalCycle > 0) {
-      spendPriority = Math.max(
-        -SPEND_PRIORITY_CLAMP,
-        Math.min(SPEND_PRIORITY_CLAMP, weighted / totalCycle),
-      );
-    }
+    spendPriority = Math.max(-SPEND_PRIORITY_CLAMP, Math.min(SPEND_PRIORITY_CLAMP, score));
   }
+
+  // A long cycle in its last day is drained down to the lower floor.
+  const nearFloor = perWindow.some((entry) => {
+    const { percentRemaining, resetsAtMs } = entry.window;
+    if (percentRemaining === undefined) return false;
+    // A reset already past is a stale reading, not a last day.
+    const left = resetsAtMs === undefined ? 0 : resetsAtMs - input.nowMs;
+    const lastDay = cycleOf(entry) > DAY_SECONDS && left > 0 && left < DAY_SECONDS * 1000;
+    return percentRemaining <= (lastDay ? CREW_LAST_DAY_FLOOR_PERCENT : CREW_NEAR_FLOOR_PERCENT);
+  });
 
   return {
     scope: input.scope,
@@ -262,6 +293,7 @@ export function scopeSignals(input: {
     pace,
     runway,
     ...(spendPriority !== undefined ? { spendPriority } : {}),
+    ...(effectivePercentRemaining !== undefined ? { nearFloor } : {}),
     ...(unmeasurableWindowIds.length > 0 ? { unmeasurableWindowIds } : {}),
   };
 }
@@ -369,20 +401,17 @@ export function providerScopes(row: QuotaProviderView, nowMs: number): ProviderS
 export type SpendRank = { spendPriority?: number; lastsThroughReset?: boolean };
 
 /**
- * The spend-ranking group (INF-898): a known score projected to last through
- * every reset (0), a known score projected to run out first (1), then an
- * unmeasurable score (2). Spend priority orders candidates within a group.
+ * The spend-ranking group: a known score (0), then an unmeasurable one (1).
+ * Whether it is projected to run out first does not divide them: that reads
+ * past burn, which would hold work back from an allowance about to expire.
  */
 export function spendGroup(rank: SpendRank): number {
-  if (typeof rank.spendPriority !== "number") return 2;
-  return rank.lastsThroughReset === true ? 0 : 1;
+  return typeof rank.spendPriority === "number" ? 0 : 1;
 }
 
 /**
- * Highest spend priority first, but never above a candidate of an earlier
- * group: conserving a scope that will run out before its reset outranks
- * spending one whose allowance may go unused. Equal ranks compare 0, so
- * the caller's own tiebreak decides.
+ * Highest spend priority first, any known score above an unmeasurable one.
+ * Equal ranks compare 0, so the caller's own tiebreak decides.
  */
 export function compareSpendRank(a: SpendRank, b: SpendRank): number {
   const group = spendGroup(a) - spendGroup(b);
@@ -400,14 +429,17 @@ export function compareSpendRank(a: SpendRank, b: SpendRank): number {
  * the first mate's 15% reserve.
  */
 export const CREW_NEAR_FLOOR_PERCENT = 10;
+/** The near-floor of a cycle longer than a day inside its last 24 hours. */
+export const CREW_LAST_DAY_FLOOR_PERCENT = 2;
 
 /**
  * The four crew allowance bands, in order (INF-1714): room - above the
  * floor, a known score, projected to last through every reset; conserve -
  * above the floor, a known score, projected to run out first; near-floor -
  * a known allowance at or below the floor; unknown - no usable reading.
+ * Room and conserve name the runway and rank as one tier (`bandTier`).
  * A band is read from the unadjusted reading only: an estimate of placed
- * work orders candidates inside a band and never moves one between bands.
+ * work orders candidates inside a tier and never moves one between bands.
  * A fifth band, credits, comes last (INF-4104 piece 2): a spent allowance
  * whose account keeps going on credits, after every included allowance.
  */
@@ -421,7 +453,22 @@ export const SPEND_BANDS: readonly SpendBand[] = [
   "credits",
 ];
 
-export type BandFacts = SpendRank & { effectivePercentRemaining?: number; onCredits?: boolean };
+export type BandFacts = SpendRank & {
+  effectivePercentRemaining?: number;
+  /** The scope's own near-floor reading (`ScopeSignals.nearFloor`). */
+  nearFloor?: boolean;
+  onCredits?: boolean;
+};
+
+/**
+ * A known allowance at or below its near-floor. A spent one always is, since a
+ * held account reads as spent beside a reading that still shows room.
+ */
+export function atNearFloor(raw: BandFacts, floorPercent = CREW_NEAR_FLOOR_PERCENT): boolean {
+  const left = raw.effectivePercentRemaining;
+  if (typeof left !== "number") return false;
+  return left <= 0 || (raw.nearFloor ?? left <= floorPercent);
+}
 
 /**
  * A known allowance that is spent and not carried on credits: nothing
@@ -437,11 +484,7 @@ export function allowanceSpent(raw: BandFacts): boolean {
 
 export function spendBand(raw: BandFacts, floorPercent = CREW_NEAR_FLOOR_PERCENT): SpendBand {
   if (raw.onCredits === true) return "credits";
-  if (
-    typeof raw.effectivePercentRemaining === "number" &&
-    raw.effectivePercentRemaining <= floorPercent
-  )
-    return "near_floor";
+  if (atNearFloor(raw, floorPercent)) return "near_floor";
   if (typeof raw.spendPriority !== "number") return "unknown";
   return raw.lastsThroughReset === true ? "room" : "conserve";
 }
@@ -475,14 +518,19 @@ export function compareRunOutRoom(
   );
 }
 
+/** A band's place in the order: room and conserve share the first. */
+export function bandTier(band: SpendBand): number {
+  return band === "conserve" ? SPEND_BANDS.indexOf("room") : SPEND_BANDS.indexOf(band);
+}
+
 /**
- * Crew ranking (INF-1714): the band first, then the highest spend priority
- * inside it (adjusted for placed work where it was). Equal ranks compare 0,
+ * Crew ranking (INF-1714): the band's tier first, then the highest spend
+ * priority inside it (adjusted for placed work where it was). Equal ranks compare 0,
  * so the caller's own tiebreak decides. The first mate and the decision
  * models keep `compareSpendRank`.
  */
 export function compareBandRank(a: BandRank, b: BandRank): number {
-  const band = SPEND_BANDS.indexOf(bandOf(a)) - SPEND_BANDS.indexOf(bandOf(b));
+  const band = bandTier(bandOf(a)) - bandTier(bandOf(b));
   if (band !== 0) return band;
   if (typeof a.spendPriority === "number" && typeof b.spendPriority === "number") {
     return b.spendPriority - a.spendPriority;
