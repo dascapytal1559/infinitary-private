@@ -4266,6 +4266,10 @@
     <string name="phoneSettingsPencilTop">Mover el cuadro de mensaje para el Apple Pencil</string>
     <string name="phoneSettingsPencilTopScope">Con el Apple Pencil, este iPad sube el cuadro de mensaje y le da espacio para escribir. Un dedo o el teclado lo devuelven a su sitio. Solo se aplica en este iPad.</string>
     <string name="phoneSettingsPrivacy">Política de privacidad</string>
+    <string name="phoneSettingsProjectLabels">Etiquetas de proyecto</string>
+    <string name="phoneSettingsProjectLabelsDeviceScope">Se ve en Inicio cuando la tripulación está agrupada por proyecto. Se configura solo en este %1$s.</string>
+    <string name="phoneSettingsProjectLabelsIcons">Iconos</string>
+    <string name="phoneSettingsProjectLabelsNames">Nombres</string>
     <string name="phoneSettingsSecretsApprovals">Aprobaciones de Secretos</string>
     <string name="phoneSettingsSetUpAgain">Volver a configurar aprobaciones</string>
     <string name="phoneSettingsSwipeToDecide">Deslizar para decidir</string>
@@ -5369,6 +5373,10 @@
     <string name="settingsAppearanceKeepMaximized">Mantener las tarjetas maximizadas</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Después de maximizar una tarjeta, todas siguen maximizadas hasta que restaures una.</string>
     <string name="settingsAppearanceOwnLook">Solo se aplica en %2$s. %1$s conserva el suyo.</string>
+    <string name="settingsAppearanceProjectLabels">Etiquetas de proyecto</string>
+    <string name="settingsAppearanceProjectLabelsDescription">Cómo aparecen los proyectos en Inicio cuando agrupas la tripulación por proyecto.</string>
+    <string name="settingsAppearanceProjectLabelsIcons">Iconos</string>
+    <string name="settingsAppearanceProjectLabelsNames">Nombres</string>
     <string name="settingsAppearanceSideBySide">Mostrar las vistas lado a lado en ventanas anchas</string>
     <string name="settingsAppearanceSideBySideDescription">En una ventana ancha, la lista, la tarjeta y la conversación se muestran como columnas.</string>
     <string name="settingsAppearanceSize">Tamaño</string>
@@ -6749,6 +6757,7 @@
     <string name="settingsPlaceWordsInbox">bandeja de entrada, notas, línea de comandos, terminal</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, atajos, teclas</string>
     <string name="settingsPlaceWordsNotifications">notificaciones, alertas, avisos</string>
+    <string name="settingsPlaceWordsProjectLabels">iconos, nombres, nombres de proyecto, animación de la tripulación</string>
     <string name="settingsPlaceWordsPurge">eliminar, borrar, limpiar, espacio en disco</string>
     <string name="settingsPlaceWordsReset">empezar de nuevo, borrar, fábrica</string>
     <string name="settingsPlaceWordsSize">zoom, escala, tamaño del texto, más grande, más pequeño</string>
@@ -7010,7 +7019,7 @@
     <string name="settingsProjectsGroupNameDescription">Tu proyecto mantiene su clave %1$s y su historial. Cada repositorio mantiene su propio nombre.</string>
     <string name="settingsProjectsIcon">Icono</string>
     <string name="settingsProjectsIconChange">Cambiar</string>
-    <string name="settingsProjectsIconDescription">Se muestra en el centro de la tripulación de este proyecto en la página de inicio.</string>
+    <string name="settingsProjectsIconDescription">Se muestra en el centro de la tripulación de este proyecto en la página de inicio cuando Etiquetas de proyecto está en Iconos.</string>
     <string name="settingsProjectsIconRemove">Quitar</string>
     <string name="settingsProjectsIntro">Agrega un proyecto aquí o pídeselo a tu primer oficial, y abre uno para cambiar cómo funciona. Una fila solo indica lo que difiere de un proyecto nuevo, que se ofrece como solicitudes de incorporación de cambios donde se aloja, espera tu palabra antes de fusionar, usa el cuidado Predeterminado y se ejecuta en una computadora elegida automáticamente.</string>
     <string name="settingsProjectsLabel">Proyectos</string>

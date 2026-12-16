@@ -157,6 +157,7 @@ export const PANEL_CHANGES = {
   "crew-model-names": true,
   "crew-labels": true,
   "crew-grouping": true,
+  "project-labels": true,
   "side-by-side-views": true,
   "left-side": true,
   "right-side": true,

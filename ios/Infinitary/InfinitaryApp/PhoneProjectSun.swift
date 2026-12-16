@@ -5,7 +5,7 @@ import UIKit
 /// The project groups' suns (docs/crew-orbits.md, "Project suns"): each one's picture, made on the main thread for the
 /// render thread to draw between the far and near crew.
 struct PhoneSceneSuns: @unchecked Sendable {
-    /// Each project group's picture by its group id, corners already rounded.
+    /// Each project group's picture by its group id, three pixels a point: its icon with rounded corners, or its name.
     var images: [String: CGImage] = [:]
     /// The glow's opacity at its centre.
     var glow = 0.1
@@ -13,6 +13,22 @@ struct PhoneSceneSuns: @unchecked Sendable {
     static let none = PhoneSceneSuns()
     /// A sun's icon and its glow, in screen points.
     static let iconPoints = 30.0, glowPoints = 46.0
+    /// The widest a name is drawn, in screen points.
+    static let namePoints = 150.0
+    static let pixelsPerPoint = 3.0
+
+    /// A picture's size in screen points.
+    static func points(_ image: CGImage) -> CGSize {
+        CGSize(width: Double(image.width) / pixelsPerPoint, height: Double(image.height) / pixelsPerPoint)
+    }
+
+    /// The widest a group's name may be drawn, in screen points: the groups sit on one row, so two names held to the
+    /// distance between their centers never cover each other. 8 points keep them apart, and a touch target's 44 stay.
+    static func nameRoom(_ group: PhoneSceneRoster.Computer, roster: PhoneSceneRoster, scale: CGFloat) -> Double {
+        let nearest = roster.computers.filter { $0.id != group.id }.map { abs($0.x - group.x) }.min()
+        let room = nearest.map { Double($0 * scale) - 8 } ?? namePoints
+        return min(namePoints, max(44, room)).rounded()
+    }
 
     /// The groups that show a sun, in the scene's order: the project groups, never the first mate's ring.
     static func groups(_ roster: PhoneSceneRoster) -> [PhoneSceneRoster.Computer] {
@@ -23,20 +39,49 @@ struct PhoneSceneSuns: @unchecked Sendable {
     @MainActor final class Cache {
         private var drawn: [String: (key: String, image: CGImage)] = [:]
 
-        func read(_ roster: PhoneSceneRoster, board: PhoneBoard?, icons: [String: Data], scheme: ColorScheme, theme: String) -> PhoneSceneSuns {
+        func read(_ roster: PhoneSceneRoster, board: PhoneBoard?, icons: [String: Data], labels: PhoneProjectLabels,
+                  scale: CGFloat, scheme: ColorScheme, theme: String) -> PhoneSceneSuns {
             var suns = PhoneSceneSuns(glow: scheme == .light ? 0.12 : 0.1)
             for group in PhoneSceneSuns.groups(roster) {
                 let project = String(group.id.dropFirst(PhoneCrewGroups.prefix.count))
                 let hash = board?.projects.first { $0.id == project }?.icon
                 let data = hash.flatMap { icons[$0] }
-                let key = [data == nil ? "initial" : hash ?? "", group.name, scheme == .light ? "light" : "dark", theme].joined(separator: "\n")
+                let room = PhoneSceneSuns.nameRoom(group, roster: roster, scale: scale)
+                let mark = labels == .names ? "name \(room)" : data == nil ? "initial" : hash ?? ""
+                let key = [mark, group.name, scheme == .light ? "light" : "dark", theme].joined(separator: "\n")
                 if let held = drawn[group.id], held.key == key { suns.images[group.id] = held.image; continue }
-                guard let image = PhoneSceneSuns.picture(name: group.name, icon: data, scheme: scheme) else { continue }
+                let image = labels == .names ? PhoneSceneSuns.namePicture(group.name, room: room, scheme: scheme)
+                    : PhoneSceneSuns.picture(name: group.name, icon: data, scheme: scheme)
+                guard let image else { continue }
                 drawn[group.id] = (key, image)
                 suns.images[group.id] = image
             }
             return suns
         }
+    }
+
+    /// The project's name on one line at 14 points medium, cut with an ellipsis at `room`, three pixels a point.
+    @MainActor static func namePicture(_ name: String, room: Double, scheme: ColorScheme) -> CGImage? {
+        let traits = UITraitCollection(userInterfaceStyle: scheme == .light ? .light : .dark)
+        let line = NSMutableParagraphStyle()
+        line.lineBreakMode = .byTruncatingTail
+        line.alignment = .center
+        let medium = UIFontDescriptor(fontAttributes: [
+            .name: "SpaceGrotesk-Light",
+            UIFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String): [0x7767_6874: 500], // the weight axis, `wght`
+        ])
+        let words = NSAttributedString(string: name, attributes: [
+            .font: UIFont(descriptor: medium, size: 14), .paragraphStyle: line,
+            .foregroundColor: UIColor(PhoneTheme.text).resolvedColor(with: traits),
+        ])
+        let bounds = CGRect(x: 0, y: 0, width: min(room, words.size().width.rounded(.up)), height: iconPoints)
+        let format = UIGraphicsImageRendererFormat(for: traits)
+        format.scale = pixelsPerPoint; format.opaque = false; format.preferredRange = .standard
+        return UIGraphicsImageRenderer(bounds: bounds, format: format).image { _ in
+            let height = words.size().height
+            words.draw(with: CGRect(x: 0, y: (iconPoints - height) / 2, width: bounds.width, height: height),
+                       options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine], context: nil)
+        }.cgImage
     }
 
     /// The project's icon, or its initial on a quiet tile, at three pixels a point with a 7-point corner radius.
@@ -45,7 +90,7 @@ struct PhoneSceneSuns: @unchecked Sendable {
         let traits = UITraitCollection(userInterfaceStyle: scheme == .light ? .light : .dark)
         let resolved = { (color: Color) in UIColor(color).resolvedColor(with: traits) }
         let format = UIGraphicsImageRendererFormat(for: traits)
-        format.scale = 3; format.opaque = false; format.preferredRange = .standard
+        format.scale = pixelsPerPoint; format.opaque = false; format.preferredRange = .standard
         return UIGraphicsImageRenderer(bounds: bounds, format: format).image { _ in
             let tile = UIBezierPath(roundedRect: bounds, cornerRadius: 7)
             if let picture = icon.flatMap(UIImage.init(data:)) {

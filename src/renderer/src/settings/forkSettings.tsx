@@ -12,6 +12,7 @@ export const FORK_SETTINGS: Readonly<Record<string, "row" | "heading">> = {
   "left-side": "heading",
   // A project page's Icon row has no Settings place; this names it for the list.
   "project-icon": "row",
+  "project-labels": "row",
   "queued-rows": "heading",
   "right-side": "heading",
   "theme-follow": "row",

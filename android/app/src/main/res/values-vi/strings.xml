@@ -3988,6 +3988,10 @@
     <string name="phoneSettingsPencilTop">Di chuyển ô tin nhắn lên trên cho Apple Pencil</string>
     <string name="phoneSettingsPencilTopScope">Với Apple Pencil, iPad này sẽ chuyển ô tin nhắn lên trên cùng để có không gian viết. Chạm bằng ngón tay hoặc bàn phím sẽ đưa ô về chỗ cũ. Chỉ áp dụng trên iPad này.</string>
     <string name="phoneSettingsPrivacy">Chính sách quyền riêng tư</string>
+    <string name="phoneSettingsProjectLabels">Nhãn dự án</string>
+    <string name="phoneSettingsProjectLabelsDeviceScope">Áp dụng trên Trang chủ khi phi hành đoàn được nhóm theo dự án. Chỉ đặt trên %1$s này.</string>
+    <string name="phoneSettingsProjectLabelsIcons">Biểu tượng</string>
+    <string name="phoneSettingsProjectLabelsNames">Tên</string>
     <string name="phoneSettingsSecretsApprovals">Quyền duyệt Bí mật</string>
     <string name="phoneSettingsSetUpAgain">Thiết lập lại quyền duyệt</string>
     <string name="phoneSettingsSwipeToDecide">Vuốt để quyết định</string>
@@ -4985,6 +4989,10 @@
     <string name="settingsAppearanceKeepMaximized">Giữ thẻ ở trạng thái phóng to</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Sau khi bạn phóng to một thẻ, mọi thẻ đều giữ nguyên trạng thái phóng to cho đến khi bạn thu nhỏ lại một thẻ.</string>
     <string name="settingsAppearanceOwnLook">Chỉ đặt trên %2$s. %1$s giữ cài đặt riêng.</string>
+    <string name="settingsAppearanceProjectLabels">Nhãn dự án</string>
+    <string name="settingsAppearanceProjectLabelsDescription">Cách các dự án hiện trên Trang chủ khi bạn nhóm phi hành đoàn theo dự án.</string>
+    <string name="settingsAppearanceProjectLabelsIcons">Biểu tượng</string>
+    <string name="settingsAppearanceProjectLabelsNames">Tên</string>
     <string name="settingsAppearanceSideBySide">Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng</string>
     <string name="settingsAppearanceSideBySideDescription">Trên cửa sổ rộng, danh sách, thẻ và cuộc trò chuyện hiển thị thành các cột.</string>
     <string name="settingsAppearanceSize">Kích thước</string>
@@ -6323,6 +6331,7 @@
     <string name="settingsPlaceWordsInbox">hộp thư đến, ghi chú, dòng lệnh, terminal</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, phím tắt, phím</string>
     <string name="settingsPlaceWordsNotifications">thông báo, cảnh báo, biểu ngữ</string>
+    <string name="settingsPlaceWordsProjectLabels">biểu tượng, tên, tên dự án, hoạt ảnh phi hành đoàn</string>
     <string name="settingsPlaceWordsPurge">xóa, xóa sạch, dọn dẹp, dung lượng ổ đĩa</string>
     <string name="settingsPlaceWordsReset">bắt đầu lại, xóa, khôi phục gốc</string>
     <string name="settingsPlaceWordsSize">thu phóng, tỉ lệ, cỡ chữ, to hơn, nhỏ hơn</string>
@@ -6570,7 +6579,7 @@
     <string name="settingsProjectsGroupNameDescription">Dự án của bạn vẫn giữ mã %1$s và lịch sử của nó. Mỗi kho lưu trữ giữ nguyên tên riêng.</string>
     <string name="settingsProjectsIcon">Biểu tượng</string>
     <string name="settingsProjectsIconChange">Thay đổi</string>
-    <string name="settingsProjectsIconDescription">Hiện ở giữa đội của dự án này trên trang chủ.</string>
+    <string name="settingsProjectsIconDescription">Hiện ở giữa phi hành đoàn của dự án này trên trang chủ khi Nhãn dự án đặt là Biểu tượng.</string>
     <string name="settingsProjectsIconRemove">Gỡ</string>
     <string name="settingsProjectsIntro">Thêm dự án tại đây hoặc nhờ thuyền phó, và mở một dự án để chỉnh cách vận hành. Mỗi dòng chỉ nêu những điểm khác với dự án mới: mặc định dự án mới được đề xuất dưới dạng pull request tại nơi lưu trữ, chờ bạn đồng ý trước khi gộp, dùng Độ kỹ lưỡng Mặc định và chạy trên máy tính được chọn tự động.</string>
     <string name="settingsProjectsLabel">Dự án</string>

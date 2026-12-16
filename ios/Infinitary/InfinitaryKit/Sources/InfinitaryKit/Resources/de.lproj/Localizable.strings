@@ -3568,6 +3568,10 @@
 "phoneSettingsPencilTop" = "Nachrichtenfeld für den Apple Pencil verschieben";
 "phoneSettingsPencilTopScope" = "Mit dem Apple Pencil verschiebt dieses iPad das Nachrichtenfeld nach oben, mit Platz zum Schreiben. Ein Finger oder die Tastatur setzt es zurück. Nur auf diesem iPad eingestellt.";
 "phoneSettingsPrivacy" = "Datenschutzerklärung";
+"phoneSettingsProjectLabels" = "Projektbeschriftungen";
+"phoneSettingsProjectLabelsDeviceScope" = "Wirkt auf der Startseite, wenn die Crew nach Projekt gruppiert ist. Gilt nur für dieses %1$@.";
+"phoneSettingsProjectLabelsIcons" = "Symbole";
+"phoneSettingsProjectLabelsNames" = "Namen";
 "phoneSettingsSecretsApprovals" = "Geheimnisfreigaben";
 "phoneSettingsSetUpAgain" = "Freigaben neu einrichten";
 "phoneSettingsSwipeToDecide" = "Wischen zum Entscheiden";
@@ -4406,6 +4410,10 @@
 "settingsAppearanceKeepMaximized" = "Karten maximiert lassen";
 "settingsAppearanceKeepMaximizedDescription" = "Nachdem du eine Karte maximiert hast, bleibt jede Karte maximiert, bis du eine wiederherstellst.";
 "settingsAppearanceOwnLook" = "Nur auf %2$@ eingestellt. %1$@ behält seine eigene Einstellung.";
+"settingsAppearanceProjectLabels" = "Projektbeschriftungen";
+"settingsAppearanceProjectLabelsDescription" = "Wie Projekte auf der Startseite erscheinen, wenn du die Crew nach Projekt gruppierst.";
+"settingsAppearanceProjectLabelsIcons" = "Symbole";
+"settingsAppearanceProjectLabelsNames" = "Namen";
 "settingsAppearanceSideBySide" = "Ansichten in breiten Fenstern nebeneinander zeigen";
 "settingsAppearanceSideBySideDescription" = "In einem breiten Fenster erscheinen die Liste, die Karte und die Unterhaltung als Spalten.";
 "settingsAppearanceSize" = "Größe";
@@ -5681,6 +5689,7 @@
 "settingsPlaceWordsInbox" = "Posteingang, Notizen, Befehlszeile, Terminal";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, Tastenkürzel, Tasten";
 "settingsPlaceWordsNotifications" = "Mitteilungen, Benachrichtigungen, Hinweise";
+"settingsPlaceWordsProjectLabels" = "Symbole, Namen, Projektnamen, Crew-Animation";
 "settingsPlaceWordsPurge" = "löschen, entfernen, aufräumen, Speicherplatz";
 "settingsPlaceWordsReset" = "neu beginnen, löschen, Werkseinstellungen";
 "settingsPlaceWordsSize" = "Zoom, Skalierung, Schriftgröße, größer, kleiner";
@@ -5907,7 +5916,7 @@
 "settingsProjectsGroupNameDescription" = "Dein Projekt behält sein Kürzel %1$@ und seinen Verlauf. Jedes Repository behält seinen eigenen Namen.";
 "settingsProjectsIcon" = "Symbol";
 "settingsProjectsIconChange" = "Ändern";
-"settingsProjectsIconDescription" = "Wird auf der Startseite in der Mitte der Crew dieses Projekts angezeigt.";
+"settingsProjectsIconDescription" = "Wird auf der Startseite in der Mitte der Crew dieses Projekts angezeigt, wenn Projektbeschriftungen auf Symbole steht.";
 "settingsProjectsIconRemove" = "Entfernen";
 "settingsProjectsIntro" = "Füg hier ein Projekt hinzu oder frag deinen ersten Offizier, und öffne eines, um zu ändern, wie es arbeitet. Eine Zeile nennt nur, was anders eingestellt ist als bei einem neuen Projekt: Das wird als Pull Requests dort angeboten, wo es liegt, wartet vor dem Zusammenführen auf dein Wort, nutzt Sorgfalt Standard und läuft auf einem automatisch gewählten Computer.";
 "settingsProjectsLabel" = "Projekte";

@@ -50,10 +50,11 @@ enum PhoneCrewPainter {
             for group in groups {
                 guard let image = suns.images[group.id] else { continue }
                 // Its screen size whatever the scene's zoom, as every label keeps its own.
-                let side = PhoneSceneSuns.iconPoints / zoom
+                let points = PhoneSceneSuns.points(image)
+                let width = points.width / zoom, height = points.height / zoom
                 var pen = context
                 pen.opacity *= sunLights[group.id] ?? 1
-                pen.draw(image, in: CGRect(x: group.x - side / 2, y: roster.height / 2 - side / 2, width: side, height: side))
+                pen.draw(image, in: CGRect(x: group.x - width / 2, y: roster.height / 2 - height / 2, width: width, height: height))
             }
             drawCrew(otherGlyphs.filter { $0.depth >= 0.5 })
         }

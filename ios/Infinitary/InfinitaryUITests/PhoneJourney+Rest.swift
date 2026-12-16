@@ -246,6 +246,23 @@ extension PhoneJourney {
         XCTAssertFalse(ring.exists, "With two projects' crew and no focus, the first mate's ring has no name to press")
         picture("native-scene-grouped-two-projects")
 
+        // INF-219's ask: Appearance's Project labels puts each group's name where its icon was, and back.
+        _ = try openCrewGrouping()
+        let labels = app.segmentedControls["phone-project-labels"]
+        XCTAssertTrue(labels.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(labels.buttons.element(boundBy: 0).isSelected, "Icons is the default")
+        tapOnPhone(labels.buttons.element(boundBy: 1))
+        picture("native-scene-project-labels-setting")
+        closeCrewGrouping()
+        XCTAssertTrue(harbour.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertGreaterThan(harbour.frame.width, 44, "The press covers the whole name")
+        XCTAssertEqual(harbour.label, "harbour-charts")
+        picture("native-scene-project-names")
+        _ = try openCrewGrouping()
+        XCTAssertTrue(labels.buttons.element(boundBy: 1).isSelected, "Names is kept")
+        tapOnPhone(labels.buttons.element(boundBy: 0))
+        closeCrewGrouping()
+
         // docs/crew-orbits.md, "Grouping by project": the middle project is the only one with crew, "else the window's
         // focused project". The phone's own focus (the Filter) picks it as the computer's window focus does, and the
         // other project keeps its group.

@@ -7,7 +7,7 @@ source:
   "#general":
     "29a5c99d0d2bd918"
   "#appearance":
-    "8bed6807b7926c5d"
+    "9c2e6be4316dd89b"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -118,6 +118,8 @@ Con **Tus paneles** desactivado, la lista aparece debajo del interruptor en **Aj
   Viene desactivado y aparece mientras tengas dos proyectos o más.
   También puedes cambiarlo desde la búsqueda de comandos o pedírselo a tu primer oficial.
   Cada proyecto aparece con su icono en el centro de su tripulación.
+- **Etiquetas de proyecto** elige qué marca a la tripulación de cada proyecto en Inicio mientras está agrupada por proyecto: **Iconos**, la opción predeterminada, o **Nombres**, que muestra allí el nombre de cada proyecto.
+  Aparece junto al interruptor de agrupación y conserva tu elección mientras no se agrupa.
 - **Velo de la ventana**, en una Mac, define cuánto del color del tema cubre el fondo difuminado.
   40 % es el valor predeterminado, que mantiene el texto legible sobre un escritorio claro.
 - **Claro/Oscuro del sistema**, un interruptor dentro de **Tema**, está desactivado de forma predeterminada.

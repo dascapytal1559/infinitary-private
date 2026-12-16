@@ -1531,6 +1531,7 @@ declare module "@infinitary/contracts" {
     | "copy-stop"
     | "cost-limit"
     | "crew-grouping"
+    | "project-labels"
     | "crew-labels"
     | "crew-model-names"
     | "crew-reasoning"

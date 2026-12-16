@@ -229,6 +229,8 @@ export function AppearanceTab() {
   const setCrewLabels = useShellStore((s) => s.setCrewLabels);
   const crewGrouping = useShellStore((s) => s.crewGrouping);
   const setCrewGrouping = useShellStore((s) => s.setCrewGrouping);
+  const projectLabels = useShellStore((s) => s.projectLabels);
+  const setProjectLabels = useShellStore((s) => s.setProjectLabels);
   const themeFollow = useShellStore((s) => s.themeFollow);
   const systemMode = useSystemMode();
   // Grouping by project matters to someone with two projects or more, so the
@@ -353,6 +355,26 @@ export function AppearanceTab() {
                 checked={crewGrouping === "project"}
                 aria-label={m.settingsAppearanceCrewGrouping()}
                 onChange={(on) => setCrewGrouping(on ? "project" : "computer")}
+              />
+            }
+          />
+        )}
+        {(projectsShown || crewGrouping === "project") && (
+          <SettingRow
+            id="project-labels"
+            error={errorFor("projectLabels")}
+            title={m.settingsAppearanceProjectLabels()}
+            description={m.settingsAppearanceProjectLabelsDescription()}
+            control={
+              <GroupedPills
+                name={m.settingsAppearanceProjectLabels()}
+                htmlName="project-labels"
+                value={projectLabels}
+                options={[
+                  { value: "icons", label: m.settingsAppearanceProjectLabelsIcons() },
+                  { value: "names", label: m.settingsAppearanceProjectLabelsNames() },
+                ]}
+                onChange={setProjectLabels}
               />
             }
           />

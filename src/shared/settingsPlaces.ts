@@ -215,6 +215,13 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
   },
   {
     section: "appearance",
+    item: "project-labels",
+    title: m.settingsAppearanceProjectLabels,
+    words: m.settingsPlaceWordsProjectLabels,
+    drawnOn: "projects",
+  },
+  {
+    section: "appearance",
     item: "window-wash",
     title: m.settingsAppearanceWash,
     drawnOn: "material",

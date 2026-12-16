@@ -3568,6 +3568,10 @@
 "phoneSettingsPencilTop" = "Mover a caixa de mensagem para o Apple Pencil";
 "phoneSettingsPencilTopScope" = "Com o Apple Pencil, este iPad leva a caixa de mensagem para o topo, com espaço para escrever. Um dedo ou o teclado a devolve ao lugar. Definido só neste iPad.";
 "phoneSettingsPrivacy" = "Política de privacidade";
+"phoneSettingsProjectLabels" = "Rótulos de projeto";
+"phoneSettingsProjectLabelsDeviceScope" = "Aparece no Início quando a tripulação está agrupada por projeto. Definido apenas neste %1$@.";
+"phoneSettingsProjectLabelsIcons" = "Ícones";
+"phoneSettingsProjectLabelsNames" = "Nomes";
 "phoneSettingsSecretsApprovals" = "Aprovações de Segredos";
 "phoneSettingsSetUpAgain" = "Configurar aprovações de novo";
 "phoneSettingsSwipeToDecide" = "Deslizar para decidir";
@@ -4406,6 +4410,10 @@
 "settingsAppearanceKeepMaximized" = "Manter os cartões maximizados";
 "settingsAppearanceKeepMaximizedDescription" = "Depois que você maximiza um cartão, todos ficam maximizados até você restaurar um.";
 "settingsAppearanceOwnLook" = "Definido só em %2$@. %1$@ mantém o próprio.";
+"settingsAppearanceProjectLabels" = "Rótulos de projeto";
+"settingsAppearanceProjectLabelsDescription" = "Como os projetos aparecem no Início quando você agrupa a tripulação por projeto.";
+"settingsAppearanceProjectLabelsIcons" = "Ícones";
+"settingsAppearanceProjectLabelsNames" = "Nomes";
 "settingsAppearanceSideBySide" = "Mostrar as visualizações lado a lado em janelas largas";
 "settingsAppearanceSideBySideDescription" = "Em uma janela larga, a lista, o cartão e a conversa aparecem como colunas.";
 "settingsAppearanceSize" = "Tamanho";
@@ -5681,6 +5689,7 @@
 "settingsPlaceWordsInbox" = "caixa de entrada, notas, linha de comando, terminal";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, atalhos, teclas";
 "settingsPlaceWordsNotifications" = "notificações, alertas, avisos";
+"settingsPlaceWordsProjectLabels" = "ícones, nomes, nomes de projetos, animação da tripulação";
 "settingsPlaceWordsPurge" = "apagar, excluir, limpar, espaço em disco";
 "settingsPlaceWordsReset" = "começar de novo, apagar, fábrica";
 "settingsPlaceWordsSize" = "zoom, escala, tamanho do texto, maior, menor";
@@ -5907,7 +5916,7 @@
 "settingsProjectsGroupNameDescription" = "Seu projeto mantém a chave %1$@ e o histórico. Cada repositório mantém o próprio nome.";
 "settingsProjectsIcon" = "Ícone";
 "settingsProjectsIconChange" = "Alterar";
-"settingsProjectsIconDescription" = "Aparece no centro da tripulação deste projeto na tela inicial.";
+"settingsProjectsIconDescription" = "Aparece no centro da tripulação deste projeto na página inicial quando Rótulos de projeto está em Ícones.";
 "settingsProjectsIconRemove" = "Remover";
 "settingsProjectsIntro" = "Adicione um projeto aqui ou peça ao seu imediato, e abra um para mudar como ele funciona. Uma linha mostra só o que está diferente de um projeto novo, que é oferecido como solicitações de pull onde fica, espera sua palavra antes de mesclar, usa o cuidado Padrão e roda em um computador escolhido automaticamente.";
 "settingsProjectsLabel" = "Projetos";

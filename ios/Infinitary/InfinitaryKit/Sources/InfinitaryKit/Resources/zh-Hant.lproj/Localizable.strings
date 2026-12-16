@@ -3568,6 +3568,10 @@
 "phoneSettingsPencilTop" = "為 Apple Pencil 移動訊息框";
 "phoneSettingsPencilTopScope" = "使用 Apple Pencil 時，這台 iPad 會把訊息框移到頂端並留出書寫空間。用手指或鍵盤時會移回原處。只套用在這台 iPad 上。";
 "phoneSettingsPrivacy" = "隱私權政策";
+"phoneSettingsProjectLabels" = "專案標籤";
+"phoneSettingsProjectLabelsDeviceScope" = "依專案將組員分組時於首頁生效。僅在此%1$@上設定。";
+"phoneSettingsProjectLabelsIcons" = "圖示";
+"phoneSettingsProjectLabelsNames" = "名稱";
 "phoneSettingsSecretsApprovals" = "機密核准";
 "phoneSettingsSetUpAgain" = "重新設定核准";
 "phoneSettingsSwipeToDecide" = "滑動決定";
@@ -4406,6 +4410,10 @@
 "settingsAppearanceKeepMaximized" = "讓卡片保持最大化";
 "settingsAppearanceKeepMaximizedDescription" = "最大化一張卡片後，所有卡片都會保持最大化，直到你還原其中一張。";
 "settingsAppearanceOwnLook" = "只在 %2$@ 上設定。%1$@ 保留自己的設定。";
+"settingsAppearanceProjectLabels" = "專案標籤";
+"settingsAppearanceProjectLabelsDescription" = "依專案將組員分組時，專案在首頁上的顯示方式。";
+"settingsAppearanceProjectLabelsIcons" = "圖示";
+"settingsAppearanceProjectLabelsNames" = "名稱";
 "settingsAppearanceSideBySide" = "在寬視窗中並排顯示檢視";
 "settingsAppearanceSideBySideDescription" = "在寬視窗中，清單、卡片和對話會以欄的形式並排顯示。";
 "settingsAppearanceSize" = "大小";
@@ -5681,6 +5689,7 @@
 "settingsPlaceWordsInbox" = "收件匣, 筆記, 命令列, 終端機";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, 快捷鍵, 按鍵";
 "settingsPlaceWordsNotifications" = "通知, 提醒, 橫幅";
+"settingsPlaceWordsProjectLabels" = "圖示、名稱、專案名稱、組員動畫";
 "settingsPlaceWordsPurge" = "刪除, 清除, 清理, 磁碟空間";
 "settingsPlaceWordsReset" = "重新開始, 清除, 回復原廠";
 "settingsPlaceWordsSize" = "縮放, 比例, 文字大小, 放大, 縮小";
@@ -5907,7 +5916,7 @@
 "settingsProjectsGroupNameDescription" = "你的專案會保留它的任務編號前綴 %1$@ 和歷史。每個存放庫保留自己的名稱。";
 "settingsProjectsIcon" = "圖示";
 "settingsProjectsIconChange" = "更換";
-"settingsProjectsIconDescription" = "顯示在首頁上此專案隊員的中心。";
+"settingsProjectsIconDescription" = "當專案標籤設為圖示時，顯示在首頁上此專案組員的中央。";
 "settingsProjectsIconRemove" = "移除";
 "settingsProjectsIntro" = "在這裡加入專案或請你的大副加入，開啟專案就能更改它的運作方式。每一列只顯示和新專案不同的設定；新專案預設在專案所在處以 pull request 提出、合併前等你同意、使用預設謹慎度，並在自動選擇的電腦上執行。";
 "settingsProjectsLabel" = "專案";

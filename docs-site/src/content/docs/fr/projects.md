@@ -23,7 +23,7 @@ source:
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#project-icons":
-    "44c63d9d7c0ae536"
+    "734f98db777a423e"
   "#remove-a-project":
     "075fb61057ceb150"
   "#next":
@@ -292,6 +292,7 @@ Si aucun compte ne peut faire tourner le projet, son travail attend qu’un comp
 ## Icônes des projets {#project-icons}
 
 Tant que **Grouper l’animation de l’équipage par projet** est activé, chaque projet apparaît sur l’accueil avec son icône au centre de son équipage.
+Choisissez **Noms** sous **Réglages → Apparence → Étiquettes de projet** pour y afficher à la place le nom de chaque projet.
 Laissez le pointeur dessus, ou atteignez-la avec Tab, pour voir son nom et ses nombres.
 Appuyez dessus pour concentrer la fenêtre sur ce projet, puis sur Échap pour revoir tous les projets.
 Un projet sans icône affiche la première lettre de son nom.

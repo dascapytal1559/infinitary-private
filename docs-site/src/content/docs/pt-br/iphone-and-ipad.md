@@ -21,7 +21,7 @@ source:
   "#where-a-tasks-time-went":
     "f7785ecd38503d70"
   "#your-phones-own-theme":
-    "fb80da0a1f346420"
+    "35ce76e3b3aec7a4"
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
@@ -157,6 +157,7 @@ Com vários computadores, **Seus** mostra os temas de cada um, e o que você esc
 **Agrupar a animação da tripulação por projeto**, em Ajustes → Aparência, também é uma opção própria do seu iPhone ou iPad.
 Ela começa desativada e aparece quando o seu computador tem dois projetos ou mais.
 Ativar ou desativar muda só esse dispositivo, e o seu computador mantém o próprio ajuste.
+**Rótulos de projeto**, logo abaixo, escolhe **Ícones** ou **Nomes** para esses grupos e também vale só para esse dispositivo.
 
 ## Ler um cartão em um iPhone dobrável aberto {#read-a-card-on-an-open-foldable-iphone}
 

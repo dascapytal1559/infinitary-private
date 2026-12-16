@@ -14,6 +14,7 @@ import {
   DEFAULT_APPEARANCE,
   type DefaultCardSize,
   type DependencyArrows,
+  type ProjectLabels,
   type QueuedRows,
   type Theme,
   type UiSize,
@@ -85,6 +86,8 @@ export type AppearanceSlice = {
   toggleForkFeatureStar: (name: string) => void;
   /** How the crew animation groups the crew (docs/crew-orbits.md, "Grouping by project"). */
   crewGrouping: CrewGrouping;
+  /** What names a project group on the home page (docs/crew-orbits.md, "Project suns"). */
+  projectLabels: ProjectLabels;
   /** Whether the main stage shows the stack or the list of its cards (docs/renderer.md, "The list view"). */
   cardView: CardView;
   /** Whether a wide window shows the views side by side as columns (docs/renderer.md, "Side-by-side views"). */
@@ -143,6 +146,7 @@ export type AppearanceSlice = {
   setDependencyArrows: (side: DependencyArrows) => void;
   setQueuedRows: (lines: QueuedRows) => void;
   setCrewGrouping: (grouping: CrewGrouping) => void;
+  setProjectLabels: (labels: ProjectLabels) => void;
   setCardView: (view: CardView) => void;
   setSideBySideViews: (on: boolean) => void;
   setSide: (side: "left" | "right", on: boolean) => void;
@@ -177,6 +181,7 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
     queuedRows: appearance.queuedRows ?? "one",
     starredForkFeatures: appearance.starredForkFeatures ?? NO_STARS,
     crewGrouping: appearance.crewGrouping ?? "computer",
+    projectLabels: appearance.projectLabels ?? "icons",
     // The card overlay always shows the stack, one card alone, whatever view
     // the window keeps (docs/card-overlay.md). A save starts from the look on
     // disk, never from these, so the overlay leaves the window's look as it is.
@@ -286,6 +291,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         queuedRows: s.queuedRows,
         starredForkFeatures: s.starredForkFeatures,
         crewGrouping: s.crewGrouping,
+        projectLabels: s.projectLabels,
         cardView: s.cardView,
         sideBySideViews: s.sideBySideViews,
         leftSide: s.leftSide,
@@ -344,6 +350,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     queuedRows: "one",
     starredForkFeatures: NO_STARS,
     crewGrouping: "computer",
+    projectLabels: "icons",
     cardView: "stack",
     sideBySideViews: true,
     leftSide: true,
@@ -452,6 +459,10 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     setCrewGrouping: (crewGrouping) => {
       set({ crewGrouping });
       saveAppearance("crewGrouping", { crewGrouping });
+    },
+    setProjectLabels: (projectLabels) => {
+      set({ projectLabels });
+      saveAppearance("projectLabels", { projectLabels });
     },
     // A switch to the list shows it, whatever was open in front of it,
     // the conversation included, sliding by the views' row order.

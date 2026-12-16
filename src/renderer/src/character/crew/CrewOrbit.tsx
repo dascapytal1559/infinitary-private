@@ -2,7 +2,7 @@ import { awayWord } from "@shared/devices";
 import type { CrewWord } from "@shared/firstRun";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import type { Theme } from "@shared/preferences";
+import type { ProjectLabels, Theme } from "@shared/preferences";
 import type React from "react";
 import {
   useCallback,
@@ -168,6 +168,8 @@ export type CrewOrbitProps = {
   focus?: FocusLightInput;
   /** Each project's icon hash, by project id, for the suns of a grouped scene. */
   projectIcons?: Readonly<Record<string, string | undefined>>;
+  /** What names each project's sun: its icon or its name. */
+  projectLabels?: ProjectLabels;
 };
 
 const NO_FOCUS: FocusLightInput = { project: null, projectOf: () => undefined };
@@ -294,6 +296,7 @@ export function CrewOrbit({
   teach = null,
   focus,
   projectIcons,
+  projectLabels,
 }: CrewOrbitProps) {
   // A command bumps the version: the loop restarts on it, so a reduced-motion
   // still repaints the new roster.
@@ -1456,6 +1459,7 @@ export function CrewOrbit({
           extent={extent}
           interactive={interactive}
           icons={projectIcons}
+          labels={projectLabels}
         />
         {computers && <canvas ref={middleRef} data-crew-layer="middle" style={layerStyle} />}
         <div

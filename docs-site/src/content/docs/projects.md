@@ -263,6 +263,7 @@ If no account may run the project, its work waits until one does.
 ## Project icons
 
 While **Group crew animation by project** is on, each project shows as its icon at the center of its crew on Home.
+Choose **Names** under **Settings → Appearance → Project labels** to show each project's name there instead.
 Rest the pointer on it, or Tab to it, to see its name and counts.
 Press it to focus the window on that project, and press Esc to show every project again.
 A project without an icon shows the first letter of its name.

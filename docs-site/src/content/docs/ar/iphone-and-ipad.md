@@ -21,7 +21,7 @@ source:
   "#where-a-tasks-time-went":
     "f7785ecd38503d70"
   "#your-phones-own-theme":
-    "fb80da0a1f346420"
+    "35ce76e3b3aec7a4"
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
@@ -157,6 +157,7 @@ description: احصل على Infinitary لـ iPhone وiPad من App Store، ثم
 **تجميع رسوم الطاقم المتحركة حسب المشروع** في الإعدادات ← المظهر مفتاح خاص بجهاز iPhone أو iPad أيضًا.
 يكون متوقفًا في البداية، ويظهر حين يكون على حاسوبك مشروعان أو أكثر.
 تشغيله أو إيقافه يغيّر ذلك الجهاز وحده، ويحتفظ حاسوبك بإعداده الخاص.
+**تسميات المشاريع** تحته يختار **الأيقونات** أو **الأسماء** لتلك المجموعات، وهو خاص بذلك الجهاز أيضًا.
 
 ## قراءة بطاقة على iPhone قابل للطي وهو مفتوح {#read-a-card-on-an-open-foldable-iphone}
 

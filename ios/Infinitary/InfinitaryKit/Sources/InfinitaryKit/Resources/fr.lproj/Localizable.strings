@@ -3568,6 +3568,10 @@
 "phoneSettingsPencilTop" = "Déplacer la zone de message pour l’Apple Pencil";
 "phoneSettingsPencilTopScope" = "Avec l’Apple Pencil, cet iPad place la zone de message en haut, avec de la place pour écrire. Un doigt ou le clavier la remet en place. Réglé sur cet iPad uniquement.";
 "phoneSettingsPrivacy" = "Politique de confidentialité";
+"phoneSettingsProjectLabels" = "Étiquettes de projet";
+"phoneSettingsProjectLabelsDeviceScope" = "S’applique à l’accueil quand l’équipage est regroupé par projet. Réglé sur cet %1$@ uniquement.";
+"phoneSettingsProjectLabelsIcons" = "Icônes";
+"phoneSettingsProjectLabelsNames" = "Noms";
 "phoneSettingsSecretsApprovals" = "Approbations des secrets";
 "phoneSettingsSetUpAgain" = "Reconfigurer les approbations";
 "phoneSettingsSwipeToDecide" = "Balayer pour décider";
@@ -4406,6 +4410,10 @@
 "settingsAppearanceKeepMaximized" = "Garder les cartes agrandies";
 "settingsAppearanceKeepMaximizedDescription" = "Après avoir agrandi une carte, toutes les cartes restent agrandies jusqu’à ce que vous en restauriez une.";
 "settingsAppearanceOwnLook" = "Réglé sur %2$@ seulement. %1$@ garde le sien.";
+"settingsAppearanceProjectLabels" = "Étiquettes de projet";
+"settingsAppearanceProjectLabelsDescription" = "Comment les projets apparaissent sur l’accueil quand vous regroupez l’équipage par projet.";
+"settingsAppearanceProjectLabelsIcons" = "Icônes";
+"settingsAppearanceProjectLabelsNames" = "Noms";
 "settingsAppearanceSideBySide" = "Afficher les vues côte à côte dans les fenêtres larges";
 "settingsAppearanceSideBySideDescription" = "Dans une fenêtre large, la liste, la carte et la conversation s’affichent en colonnes.";
 "settingsAppearanceSize" = "Taille";
@@ -5681,6 +5689,7 @@
 "settingsPlaceWordsInbox" = "boîte de réception, notes, ligne de commande, terminal";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, raccourcis, touches";
 "settingsPlaceWordsNotifications" = "notifications, alertes, bannières";
+"settingsPlaceWordsProjectLabels" = "icônes, noms, noms de projet, animation de l’équipage";
 "settingsPlaceWordsPurge" = "supprimer, effacer, nettoyer, espace disque";
 "settingsPlaceWordsReset" = "recommencer, effacer, usine";
 "settingsPlaceWordsSize" = "zoom, échelle, taille du texte, plus grand, plus petit";
@@ -5907,7 +5916,7 @@
 "settingsProjectsGroupNameDescription" = "Votre projet garde sa clé %1$@ et son historique. Chaque dépôt garde son propre nom.";
 "settingsProjectsIcon" = "Icône";
 "settingsProjectsIconChange" = "Changer";
-"settingsProjectsIconDescription" = "Affichée au centre de l’équipage de ce projet sur la page d’accueil.";
+"settingsProjectsIconDescription" = "Affichée au centre de l’équipage de ce projet sur la page d’accueil quand Étiquettes de projet est réglé sur Icônes.";
 "settingsProjectsIconRemove" = "Retirer";
 "settingsProjectsIntro" = "Ajoutez un projet ici ou demandez-le à votre second, et ouvrez-en un pour changer son fonctionnement. Une ligne indique seulement ce qui diffère d’un nouveau projet, qui est proposé en demandes de tirage là où il est hébergé, attend votre accord avant de fusionner, prend le soin Par défaut et s’exécute sur un ordinateur choisi automatiquement.";
 "settingsProjectsLabel" = "Projets";

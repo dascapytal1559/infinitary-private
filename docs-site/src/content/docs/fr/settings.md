@@ -7,7 +7,7 @@ source:
   "#general":
     "29a5c99d0d2bd918"
   "#appearance":
-    "8bed6807b7926c5d"
+    "9c2e6be4316dd89b"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -118,6 +118,8 @@ Quand **Vos panneaux** est désactivé, la liste apparaît sous l’interrupteur
   Il est désactivé par défaut et apparaît tant que vous avez au moins deux projets.
   La recherche de commandes et votre second peuvent aussi le basculer.
   Chaque projet apparaît avec son icône au centre de son équipage.
+- **Étiquettes de projet** choisit ce qui désigne l’équipage de chaque projet sur l’accueil quand l’équipage est groupé par projet : **Icônes**, par défaut, ou **Noms**, qui y affiche à la place le nom de chaque projet.
+  Il apparaît près du réglage de groupement et garde votre choix tant que le groupement est désactivé.
 - **Voile de la fenêtre**, sur un Mac, règle la part de la couleur du thème qui recouvre l’arrière-plan flouté.
   40 % est la valeur par défaut, qui garde le texte lisible sur un bureau clair.
 - **Clair/Sombre du système**, un interrupteur sous **Thème**, est désactivé par défaut.

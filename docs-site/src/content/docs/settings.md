@@ -99,6 +99,8 @@ On the computer where your first mate lives, they are under **Signed-in sites** 
   It is off by default, and shows while you have two projects or more.
   Command search and your first mate can switch it too.
   Each project shows as its icon at the center of its crew.
+- **Project labels** picks what marks each project's crew on Home while the crew are grouped by project: **Icons**, the default, or **Names**, which shows each project's name there instead.
+  It shows beside the grouping switch and keeps your choice while grouping is off.
 - **Window wash**, on a Mac, sets how much of the theme color covers the blurred background.
   40% is the default, which keeps words readable over a bright desktop.
 - **System Light/Dark**, a switch under **Theme**, is off by default.

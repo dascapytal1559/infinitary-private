@@ -6543,6 +6543,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crew-model-names": true,
     "crew-labels": true,
     "crew-grouping": true,
+    "project-labels": true,
     "side-by-side-views": true,
     "left-side": true,
     "right-side": true,
@@ -118971,6 +118972,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Set on ${place} only. ${computer} keeps its own.`;
   }
+  function settingsAppearanceProjectLabels() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسميات المشاريع`;
+      case "de":
+        return `Projektbeschriftungen`;
+      case "es":
+        return `Etiquetas de proyecto`;
+      case "fr":
+        return `Étiquettes de projet`;
+      case "ja":
+        return `プロジェクトの表示`;
+      case "ko":
+        return `프로젝트 라벨`;
+      case "pt-BR":
+        return `Rótulos de projeto`;
+      case "ru":
+        return `Метки проектов`;
+      case "vi":
+        return `Nhãn dự án`;
+      case "zh-Hans":
+        return `项目标签`;
+      case "zh-Hant":
+        return `專案標籤`;
+      case "en-XA":
+        return `[Þŕöĵéçţ ļáƀéļš ~~~~~]`;
+      case "ar-XB":
+        return `‮Project labels‬`;
+    }
+    return `Project labels`;
+  }
+  function settingsAppearanceProjectLabelsDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طريقة ظهور المشاريع في الصفحة الرئيسية عند تجميع الطاقم حسب المشروع.`;
+      case "de":
+        return `Wie Projekte auf der Startseite erscheinen, wenn du die Crew nach Projekt gruppierst.`;
+      case "es":
+        return `Cómo aparecen los proyectos en Inicio cuando agrupas la tripulación por proyecto.`;
+      case "fr":
+        return `Comment les projets apparaissent sur l’accueil quand vous regroupez l’équipage par projet.`;
+      case "ja":
+        return `クルーをプロジェクトごとにまとめたときの、ホームでのプロジェクトの表示方法です。`;
+      case "ko":
+        return `크루를 프로젝트별로 묶었을 때 홈에 프로젝트가 표시되는 방식입니다.`;
+      case "pt-BR":
+        return `Como os projetos aparecem no Início quando você agrupa a tripulação por projeto.`;
+      case "ru":
+        return `Как проекты отображаются на главном экране, когда экипаж сгруппирован по проектам.`;
+      case "vi":
+        return `Cách các dự án hiện trên Trang chủ khi bạn nhóm phi hành đoàn theo dự án.`;
+      case "zh-Hans":
+        return `按项目对船员分组时，项目在主页上的显示方式。`;
+      case "zh-Hant":
+        return `依專案將組員分組時，專案在首頁上的顯示方式。`;
+      case "en-XA":
+        return `[Ĥöŵ þŕöĵéçţš áþþéáŕ öñ Ĥöɱé ŵĥéñ ýöû ĝŕöûþ ţĥé çŕéŵ ƀý þŕöĵéçţ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮How projects appear on Home when you group the crew by project.‬`;
+    }
+    return `How projects appear on Home when you group the crew by project.`;
+  }
+  function settingsAppearanceProjectLabelsIcons() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأيقونات`;
+      case "de":
+        return `Symbole`;
+      case "es":
+        return `Iconos`;
+      case "fr":
+        return `Icônes`;
+      case "ja":
+        return `アイコン`;
+      case "ko":
+        return `아이콘`;
+      case "pt-BR":
+        return `Ícones`;
+      case "ru":
+        return `Значки`;
+      case "vi":
+        return `Biểu tượng`;
+      case "zh-Hans":
+        return `图标`;
+      case "zh-Hant":
+        return `圖示`;
+      case "en-XA":
+        return `[Îçöñš ~~]`;
+      case "ar-XB":
+        return `‮Icons‬`;
+    }
+    return `Icons`;
+  }
+  function settingsAppearanceProjectLabelsNames() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأسماء`;
+      case "de":
+        return `Namen`;
+      case "es":
+        return `Nombres`;
+      case "fr":
+        return `Noms`;
+      case "ja":
+        return `名前`;
+      case "ko":
+        return `이름`;
+      case "pt-BR":
+        return `Nomes`;
+      case "ru":
+        return `Названия`;
+      case "vi":
+        return `Tên`;
+      case "zh-Hans":
+        return `名称`;
+      case "zh-Hant":
+        return `名稱`;
+      case "en-XA":
+        return `[Ñáɱéš ~~]`;
+      case "ar-XB":
+        return `‮Names‬`;
+    }
+    return `Names`;
+  }
   function settingsAppearanceSideBySide() {
     switch (currentLanguage()) {
       case "ar":
@@ -161283,6 +161408,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `notifications, alerts, banners`;
   }
+  function settingsPlaceWordsProjectLabels() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أيقونات، أسماء، أسماء المشاريع، حركة الطاقم`;
+      case "de":
+        return `Symbole, Namen, Projektnamen, Crew-Animation`;
+      case "es":
+        return `iconos, nombres, nombres de proyecto, animación de la tripulación`;
+      case "fr":
+        return `icônes, noms, noms de projet, animation de l’équipage`;
+      case "ja":
+        return `アイコン、名前、プロジェクト名、クルーのアニメーション`;
+      case "ko":
+        return `아이콘, 이름, 프로젝트 이름, 크루 애니메이션`;
+      case "pt-BR":
+        return `ícones, nomes, nomes de projetos, animação da tripulação`;
+      case "ru":
+        return `значки, названия, названия проектов, анимация экипажа`;
+      case "vi":
+        return `biểu tượng, tên, tên dự án, hoạt ảnh phi hành đoàn`;
+      case "zh-Hans":
+        return `图标、名称、项目名称、船员动画`;
+      case "zh-Hant":
+        return `圖示、名稱、專案名稱、組員動畫`;
+      case "en-XA":
+        return `[îçöñš, ñáɱéš, þŕöĵéçţ ñáɱéš, çŕéŵ áñîɱáţîöñ ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮icons, names, project names, crew animation‬`;
+    }
+    return `icons, names, project names, crew animation`;
+  }
   function settingsPlaceWordsPurge() {
     switch (currentLanguage()) {
       case "ar":
@@ -169128,33 +169284,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsProjectsIconDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `تظهر في مركز طاقم هذا المشروع في الصفحة الرئيسية.`;
+        return `تظهر في وسط طاقم هذا المشروع في الصفحة الرئيسية عند ضبط تسميات المشاريع على الأيقونات.`;
       case "de":
-        return `Wird auf der Startseite in der Mitte der Crew dieses Projekts angezeigt.`;
+        return `Wird auf der Startseite in der Mitte der Crew dieses Projekts angezeigt, wenn Projektbeschriftungen auf Symbole steht.`;
       case "es":
-        return `Se muestra en el centro de la tripulación de este proyecto en la página de inicio.`;
+        return `Se muestra en el centro de la tripulación de este proyecto en la página de inicio cuando Etiquetas de proyecto está en Iconos.`;
       case "fr":
-        return `Affichée au centre de l’équipage de ce projet sur la page d’accueil.`;
+        return `Affichée au centre de l’équipage de ce projet sur la page d’accueil quand Étiquettes de projet est réglé sur Icônes.`;
       case "ja":
-        return `ホーム画面で、このプロジェクトのクルーの中心に表示されます。`;
+        return `プロジェクトの表示がアイコンのとき、ホームでこのプロジェクトのクルーの中心に表示されます。`;
       case "ko":
-        return `홈 화면에서 이 프로젝트 크루의 가운데에 표시됩니다.`;
+        return `프로젝트 라벨이 아이콘일 때 홈에서 이 프로젝트 크루의 중앙에 표시됩니다.`;
       case "pt-BR":
-        return `Aparece no centro da tripulação deste projeto na tela inicial.`;
+        return `Aparece no centro da tripulação deste projeto na página inicial quando Rótulos de projeto está em Ícones.`;
       case "ru":
-        return `Показывается в центре команды этого проекта на главном экране.`;
+        return `Показывается в центре экипажа этого проекта на главной странице, когда для меток проектов выбраны значки.`;
       case "vi":
-        return `Hiện ở giữa đội của dự án này trên trang chủ.`;
+        return `Hiện ở giữa phi hành đoàn của dự án này trên trang chủ khi Nhãn dự án đặt là Biểu tượng.`;
       case "zh-Hans":
-        return `显示在主页上此项目队员的中心。`;
+        return `当项目标签设为图标时，显示在主页上此项目船员的中心。`;
       case "zh-Hant":
-        return `顯示在首頁上此專案隊員的中心。`;
+        return `當專案標籤設為圖示時，顯示在首頁上此專案組員的中央。`;
       case "en-XA":
-        return `[Šĥöŵñ áţ ţĥé çéñţéŕ öƒ ţĥîš þŕöĵéçţ'š çŕéŵ öñ ţĥé ĥöɱé þáĝé. ~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Šĥöŵñ áţ ţĥé çéñţéŕ öƒ ţĥîš þŕöĵéçţ'š çŕéŵ öñ ţĥé ĥöɱé þáĝé ŵĥéñ Þŕöĵéçţ ļáƀéļš îš šéţ ţö Îçöñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Shown at the center of this project's crew on the home page.‬`;
+        return `‮Shown at the center of this project's crew on the home page when Project labels is set to Icons.‬`;
     }
-    return `Shown at the center of this project's crew on the home page.`;
+    return `Shown at the center of this project's crew on the home page when Project labels is set to Icons.`;
   }
   function settingsProjectsIconRemove() {
     switch (currentLanguage()) {
@@ -225740,6 +225896,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceKeepMaximized,
     settingsAppearanceKeepMaximizedDescription,
     settingsAppearanceOwnLook,
+    settingsAppearanceProjectLabels,
+    settingsAppearanceProjectLabelsDescription,
+    settingsAppearanceProjectLabelsIcons,
+    settingsAppearanceProjectLabelsNames,
     settingsAppearanceSideBySide,
     settingsAppearanceSideBySideDescription,
     settingsAppearanceSize,
@@ -227036,6 +227196,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPlaceWordsInbox,
     settingsPlaceWordsKeyboardPreset,
     settingsPlaceWordsNotifications,
+    settingsPlaceWordsProjectLabels,
     settingsPlaceWordsPurge,
     settingsPlaceWordsReset,
     settingsPlaceWordsSize,
@@ -232149,6 +232310,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceKeepMaximized": [],
     "settingsAppearanceKeepMaximizedDescription": [],
     "settingsAppearanceOwnLook": ["computer", "place"],
+    "settingsAppearanceProjectLabels": [],
+    "settingsAppearanceProjectLabelsDescription": [],
+    "settingsAppearanceProjectLabelsIcons": [],
+    "settingsAppearanceProjectLabelsNames": [],
     "settingsAppearanceSideBySide": [],
     "settingsAppearanceSideBySideDescription": [],
     "settingsAppearanceSize": [],
@@ -233445,6 +233610,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPlaceWordsInbox": [],
     "settingsPlaceWordsKeyboardPreset": [],
     "settingsPlaceWordsNotifications": [],
+    "settingsPlaceWordsProjectLabels": [],
     "settingsPlaceWordsPurge": [],
     "settingsPlaceWordsReset": [],
     "settingsPlaceWordsSize": [],

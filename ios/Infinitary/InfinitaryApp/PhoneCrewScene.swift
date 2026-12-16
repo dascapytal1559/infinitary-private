@@ -35,7 +35,8 @@ struct PhoneCrewScene: View {
         let roster = rosters.read(board: session.board, presence: session.computers, homeName: session.mac.name,
                                   inReach: session.contact == "in-reach", generation: session.sceneGeneration, revision: session.workRevision,
                                   grouping: appearance?.groupsCrew == true ? "project" : "computer", focus: session.projectFocus)
-        let suns = sunPictures.read(roster, board: session.board, icons: session.projectIcons, scheme: colorScheme,
+        let suns = sunPictures.read(roster, board: session.board, icons: session.projectIcons,
+                                    labels: appearance?.projectLabels ?? .icons, scale: scale, scheme: colorScheme,
                                     theme: colorTheme.map { String(describing: $0) } ?? "")
         let still = reduceMotion || phase != .active || !messageContext.cardsVisible || !visible || record != nil
         GeometryReader { geometry in
@@ -45,7 +46,8 @@ struct PhoneCrewScene: View {
             ScrollView([.horizontal, .vertical]) {
                 PhoneSceneControls(roster: roster, crew: renderer.crew, state: session.firstmateBusy ? .working : .idle, observed: session.firstmateObserved,
                                    offset: viewport.offset, scale: viewport.scale, preview: $preview, computerPreview: $computerPreview,
-                                   previewComputer: $previewComputer, selection: selectedCrew, magnifying: pinching)
+                                   previewComputer: $previewComputer, selection: selectedCrew, magnifying: pinching,
+                                   sunWidths: suns.images.mapValues { PhoneSceneSuns.points($0).width })
                     .frame(width: viewport.content.width, height: viewport.content.height)
             }
             .simultaneousGesture(MagnifyGesture()
@@ -302,6 +304,8 @@ struct PhoneSceneControls: View {
     @Binding var previewComputer: String?
     var selection: String? = nil
     var magnifying = false
+    /// Each sun's drawn width in screen points, which its press covers.
+    var sunWidths: [String: CGFloat] = [:]
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -309,7 +313,7 @@ struct PhoneSceneControls: View {
             // crewmate passing it takes its own tap.
             ForEach(PhoneSceneSuns.groups(roster)) { group in
                 Button { preview = nil; computerPreview = group.id } label: {
-                    Color.clear.frame(width: 44, height: 44).contentShape(Circle())
+                    Color.clear.frame(width: max(44, sunWidths[group.id] ?? 44), height: 44).contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
                 .disabled(magnifying)

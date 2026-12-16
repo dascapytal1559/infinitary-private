@@ -167,6 +167,19 @@ describe("the first mate's Settings actions, driven through the whole core", () 
     ).toEqual(["Crew animation grouped by computer"]);
   });
 
+  // INF-219, the captain's "toggle between project icon and project names":
+  // the first mate turns it as the Settings row does, and each turn leaves one
+  // Activity line.
+  it("names the project groups and shows their icons again when asked", async () => {
+    const was = await appearance();
+    const named = await asked("project-labels", { labels: "names" });
+    expect(await appearance()).toEqual({ ...was, projectLabels: "names" });
+    expect(named.lines).toEqual(["project labels show names"]);
+    const icons = await asked("project-labels", { labels: "icons" });
+    expect((await appearance()).projectLabels).toBeUndefined();
+    expect(icons.lines).toEqual(["project labels show icons"]);
+  });
+
   // INF-10333, from the captain's rename of the default style to Infinitary
   // (INF-8184): the music's Activity line names a style as Settings names it,
   // a shipped one by its name in the reader's language and an own one by its

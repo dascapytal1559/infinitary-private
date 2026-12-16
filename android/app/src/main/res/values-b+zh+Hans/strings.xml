@@ -3988,6 +3988,10 @@
     <string name="phoneSettingsPencilTop">为 Apple Pencil 移动消息框</string>
     <string name="phoneSettingsPencilTopScope">使用 Apple Pencil 时，这台 iPad 会把消息框移到顶部并留出书写空间。用手指或键盘时会移回原处。仅在这台 iPad 上设置。</string>
     <string name="phoneSettingsPrivacy">隐私政策</string>
+    <string name="phoneSettingsProjectLabels">项目标签</string>
+    <string name="phoneSettingsProjectLabelsDeviceScope">按项目对船员分组时在主页生效。仅在此%1$s上设置。</string>
+    <string name="phoneSettingsProjectLabelsIcons">图标</string>
+    <string name="phoneSettingsProjectLabelsNames">名称</string>
     <string name="phoneSettingsSecretsApprovals">机密批准</string>
     <string name="phoneSettingsSetUpAgain">重新设置批准</string>
     <string name="phoneSettingsSwipeToDecide">滑动决定</string>
@@ -4985,6 +4989,10 @@
     <string name="settingsAppearanceKeepMaximized">保持卡片最大化</string>
     <string name="settingsAppearanceKeepMaximizedDescription">最大化一张卡片后，所有卡片都会保持最大化，直到你还原其中一张。</string>
     <string name="settingsAppearanceOwnLook">仅在 %2$s 上设置。%1$s 保留自己的设置。</string>
+    <string name="settingsAppearanceProjectLabels">项目标签</string>
+    <string name="settingsAppearanceProjectLabelsDescription">按项目对船员分组时，项目在主页上的显示方式。</string>
+    <string name="settingsAppearanceProjectLabelsIcons">图标</string>
+    <string name="settingsAppearanceProjectLabelsNames">名称</string>
     <string name="settingsAppearanceSideBySide">在宽窗口中并排显示视图</string>
     <string name="settingsAppearanceSideBySideDescription">在宽窗口中，列表、卡片和对话以列的形式并排显示。</string>
     <string name="settingsAppearanceSize">大小</string>
@@ -6323,6 +6331,7 @@
     <string name="settingsPlaceWordsInbox">收件箱, 笔记, 命令行, 终端</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, 快捷键, 按键</string>
     <string name="settingsPlaceWordsNotifications">通知, 提醒, 横幅</string>
+    <string name="settingsPlaceWordsProjectLabels">图标、名称、项目名称、船员动画</string>
     <string name="settingsPlaceWordsPurge">删除, 清除, 清理, 磁盘空间</string>
     <string name="settingsPlaceWordsReset">重新开始, 清除, 恢复出厂</string>
     <string name="settingsPlaceWordsSize">缩放, 比例, 文字大小, 放大, 缩小</string>
@@ -6570,7 +6579,7 @@
     <string name="settingsProjectsGroupNameDescription">你的项目会保留它的任务编号前缀 %1$s 和历史。每个仓库保留自己的名称。</string>
     <string name="settingsProjectsIcon">图标</string>
     <string name="settingsProjectsIconChange">更换</string>
-    <string name="settingsProjectsIconDescription">显示在主页上此项目队员的中心。</string>
+    <string name="settingsProjectsIconDescription">当项目标签设为图标时，显示在主页上此项目船员的中心。</string>
     <string name="settingsProjectsIconRemove">移除</string>
     <string name="settingsProjectsIntro">在这里添加项目或询问你的大副，打开一个项目即可更改它的工作方式。每一行只显示与新项目不同的设置；新项目默认在项目托管处以拉取请求提交、合并前等你确认、使用默认把关，并在自动选择的电脑上运行。</string>
     <string name="settingsProjectsLabel">项目</string>

@@ -1199,6 +1199,7 @@ export type PanelChangeSetting =
   | "copy-stop"
   | "cost-limit"
   | "crew-grouping"
+  | "project-labels"
   | "crew-labels"
   | "crew-model-names"
   | "crew-reasoning"

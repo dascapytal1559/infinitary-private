@@ -23,7 +23,7 @@ source:
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#project-icons":
-    "44c63d9d7c0ae536"
+    "734f98db777a423e"
   "#remove-a-project":
     "075fb61057ceb150"
   "#next":
@@ -292,6 +292,7 @@ Darf kein Konto das Projekt ausführen, wartet seine Arbeit, bis eines es darf.
 ## Projektsymbole {#project-icons}
 
 Solange **Crew-Animation nach Projekt gruppieren** an ist, steht jedes Projekt auf Home mit seinem Symbol in der Mitte seiner Crew.
+Wähle unter **Einstellungen → Erscheinungsbild → Projektbeschriftungen** die Option **Namen**, damit dort stattdessen der Name jedes Projekts steht.
 Lass den Zeiger darauf ruhen oder geh mit Tab darauf, um Namen und Zahlen zu sehen.
 Drück darauf, um das Fenster auf dieses Projekt zu fokussieren, und drück Esc, um wieder alle Projekte zu zeigen.
 Ein Projekt ohne Symbol zeigt den ersten Buchstaben seines Namens.

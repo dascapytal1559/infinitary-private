@@ -21,7 +21,7 @@ source:
   "#where-a-tasks-time-went":
     "f7785ecd38503d70"
   "#your-phones-own-theme":
-    "fb80da0a1f346420"
+    "35ce76e3b3aec7a4"
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
@@ -157,6 +157,7 @@ Con varias computadoras, **Tuyos** muestra los temas de cada una, y el que elegi
 **Agrupar la animación de la tripulación por proyecto**, en Configuración → Apariencia, también es un interruptor propio de tu iPhone o iPad.
 Al principio está desactivado y aparece cuando tu computadora tiene dos proyectos o más.
 Activarlo o desactivarlo cambia solo ese dispositivo, y tu computadora conserva su propio ajuste.
+**Etiquetas de proyecto**, debajo, elige **Iconos** o **Nombres** para esos grupos y también es propio de ese dispositivo.
 
 ## Leer una tarjeta en un iPhone plegable abierto {#read-a-card-on-an-open-foldable-iphone}
 

@@ -3988,6 +3988,10 @@
     <string name="phoneSettingsPencilTop">Apple Pencil 用にメッセージ欄を移動</string>
     <string name="phoneSettingsPencilTopScope">Apple Pencil で書くと、この iPad はメッセージ欄を上部に移動し、書くための余白を空けます。指やキーボードを使うと元に戻ります。この iPad でのみ設定されます。</string>
     <string name="phoneSettingsPrivacy">プライバシーポリシー</string>
+    <string name="phoneSettingsProjectLabels">プロジェクトの表示</string>
+    <string name="phoneSettingsProjectLabelsDeviceScope">クルーをプロジェクトごとにまとめたとき、ホームに反映されます。この%1$sだけの設定です。</string>
+    <string name="phoneSettingsProjectLabelsIcons">アイコン</string>
+    <string name="phoneSettingsProjectLabelsNames">名前</string>
     <string name="phoneSettingsSecretsApprovals">シークレットの承認</string>
     <string name="phoneSettingsSetUpAgain">承認をもう一度設定</string>
     <string name="phoneSettingsSwipeToDecide">スワイプで決定</string>
@@ -4985,6 +4989,10 @@
     <string name="settingsAppearanceKeepMaximized">カードを最大化したままにする</string>
     <string name="settingsAppearanceKeepMaximizedDescription">カードを最大化すると、どれかを元に戻すまで、すべてのカードが最大化されたままになります。</string>
     <string name="settingsAppearanceOwnLook">%2$s だけの設定です。%1$s は独自の設定を保ちます。</string>
+    <string name="settingsAppearanceProjectLabels">プロジェクトの表示</string>
+    <string name="settingsAppearanceProjectLabelsDescription">クルーをプロジェクトごとにまとめたときの、ホームでのプロジェクトの表示方法です。</string>
+    <string name="settingsAppearanceProjectLabelsIcons">アイコン</string>
+    <string name="settingsAppearanceProjectLabelsNames">名前</string>
     <string name="settingsAppearanceSideBySide">広いウィンドウでビューを並べて表示</string>
     <string name="settingsAppearanceSideBySideDescription">広いウィンドウでは、リスト、カード、会話が列として並びます。</string>
     <string name="settingsAppearanceSize">サイズ</string>
@@ -6323,6 +6331,7 @@
     <string name="settingsPlaceWordsInbox">受信箱, メモ, コマンドライン, ターミナル</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, ショートカット, キー</string>
     <string name="settingsPlaceWordsNotifications">通知, アラート, バナー</string>
+    <string name="settingsPlaceWordsProjectLabels">アイコン、名前、プロジェクト名、クルーのアニメーション</string>
     <string name="settingsPlaceWordsPurge">削除, 消去, 片付け, ディスク容量</string>
     <string name="settingsPlaceWordsReset">やり直す, 消去, 初期化</string>
     <string name="settingsPlaceWordsSize">ズーム, 拡大縮小, 文字サイズ, 大きく, 小さく</string>
@@ -6570,7 +6579,7 @@
     <string name="settingsProjectsGroupNameDescription">プロジェクトのタスクキー %1$s と履歴はそのまま残ります。各リポジトリは自分の名前を保ちます。</string>
     <string name="settingsProjectsIcon">アイコン</string>
     <string name="settingsProjectsIconChange">変更</string>
-    <string name="settingsProjectsIconDescription">ホーム画面で、このプロジェクトのクルーの中心に表示されます。</string>
+    <string name="settingsProjectsIconDescription">プロジェクトの表示がアイコンのとき、ホームでこのプロジェクトのクルーの中心に表示されます。</string>
     <string name="settingsProjectsIconRemove">削除</string>
     <string name="settingsProjectsIntro">ここでプロジェクトを追加するか、一等航海士に頼んでください。プロジェクトを開くと動作を変更できます。各行には、新しいプロジェクトと異なる設定だけが表示されます。新しいプロジェクトは、保管先でプルリクエストとして出され、マージ前にあなたの承認を待ち、慎重さは標準で、自動で選ばれたコンピューターで実行されます。</string>
     <string name="settingsProjectsLabel">プロジェクト</string>

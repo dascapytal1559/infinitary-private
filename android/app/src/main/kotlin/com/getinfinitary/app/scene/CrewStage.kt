@@ -1,5 +1,9 @@
 package com.getinfinitary.app.scene
 
+import kotlin.math.abs
+import com.getinfinitary.kit.PhoneProjectLabels
+import com.getinfinitary.app.R
+import com.getinfinitary.app.LocalProjectLabels
 import android.view.accessibility.AccessibilityManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -231,7 +235,18 @@ fun CrewStage(
         }
     }
     val tile = PhoneSceneSuns.Tile(palette.panel.toArgb(), palette.lineStrong.toArgb(), palette.secondary.toArgb())
-    val pictures = host.suns.read(roster, read?.projects.orEmpty(), host.projectIcons.toMap(), tile, light = !dark)
+    val context = LocalContext.current
+    val face = remember(context) { context.resources.getFont(R.font.space_grotesk) }
+    val names = PhoneSceneSuns.Names(palette.text.toArgb(), face).takeIf { LocalProjectLabels.current == PhoneProjectLabels.Names }
+    val pictures = host.suns.read(
+        roster, read?.projects.orEmpty(), host.projectIcons.toMap(), tile, light = !dark, names = names, scale = viewport.scale,
+    )
+    // Each project group's marker where the scene draws it: its press and what accessibility reads.
+    val suns = PhoneSceneSuns.groups(roster).mapNotNull { group ->
+        val image = pictures.images[group.id] ?: return@mapNotNull null
+        SunTarget(group.id, group.name, group.x, maxOf(44.0, PhoneSceneSuns.width(image)))
+    }
+    val latestSuns by rememberUpdatedState(suns)
     val input = CrewScenePainter.Input(
         roster = roster,
         state = if (busy) CharacterState.WORKING else CharacterState.IDLE,
@@ -291,7 +306,13 @@ fun CrewStage(
                     val current = pan.viewport ?: return@awaitEachGesture
                     val at = with(density) { Pt(down.position.x.toDp().value + pan.point.x, down.position.y.toDp().value + pan.point.y) }
                     val drawn = PhoneSceneTouches.targets(host.painter.crew.frame(at = down.uptimeMillis / 1000.0), latest, current.offset, current.scale)
-                    PhoneSceneTouches.target(at, drawn)?.let { open(it.task, it.computer) }
+                    val crewmate = PhoneSceneTouches.target(at, drawn)
+                    // A crewmate passing a project's marker takes its own tap; the marker takes the rest.
+                    if (crewmate != null) open(crewmate.task, crewmate.computer) else {
+                        val row = latest.height / 2 * current.scale + current.offset.height
+                        latestSuns.firstOrNull { abs(at.x - (it.x * current.scale + current.offset.width)) <= it.width / 2 && abs(at.y - row) <= 22 }
+                            ?.let { preview = null; computerPreview = it.id }
+                    }
                 }
             }
             .onFocusChanged { focused = it.isFocused; if (!it.hasFocus) stopBrowsing() }
@@ -346,6 +367,20 @@ fun CrewStage(
         // Each crewmate and program as accessibility reads it: its 44-point square where the last frame drew it, inside
         // the stage. These take no touch; the stage's own tap answers it.
         Box(Modifier.matchParentSize().clipToBounds()) {
+            // The markers come before the crewmates' squares, as they lie under them; the stage's tap answers their press.
+            for (sun in suns) key(sun.id) {
+                val x = sun.x * viewport.scale + viewport.offset.width - point.x
+                val y = roster.height / 2 * viewport.scale + viewport.offset.height - point.y
+                Box(
+                    Modifier.offset((x - sun.width / 2).dp, (y - 22).dp).size(sun.width.dp, 44.dp)
+                        .testTag("crew-computer-" + sun.id)
+                        .semantics {
+                            contentDescription = sun.name
+                            role = Role.Button
+                            onClick { preview = null; computerPreview = sun.id; true }
+                        },
+                )
+            }
             for (target in targets) key(target.id) {
                 val chosen = selected == target.id
                 Box(
@@ -364,8 +399,9 @@ fun CrewStage(
         // Each computer's or project's name under its ring, cut at the stage's edge as the iPhone's scroller cuts it, so a
         // name never lies over the conversation below.
         if (roster.computers.size > 1) Box(Modifier.matchParentSize().clipToBounds()) {
-            // An unnamed group, the first mate's ring with no project of its own, shows no name to press.
-            for (computer in roster.computers.filter { it.name.isNotEmpty() }) key(computer.id) {
+            // An unnamed group, the first mate's ring with no project of its own, shows no name to press; a project's
+            // group has its marker at its center instead.
+            for (computer in roster.computers.filter { it.name.isNotEmpty() && suns.none { sun -> sun.id == it.id } }) key(computer.id) {
                 val x = computer.x * viewport.scale + viewport.offset.width - point.x
                 val y = (roster.height / 2 + computer.radius + 24) * viewport.scale + viewport.offset.height - point.y
                 Column(
@@ -405,6 +441,9 @@ fun CrewStage(
         }
     }
 }
+
+/** A project group's marker: its press is `width` screen points wide, centered on the group at `x` scene points. */
+private data class SunTarget(val id: String, val name: String, val x: Double, val width: Double)
 
 /** An open summary: the task, and the group it was opened in, which the brackets mark. */
 private data class Opened(val task: String, val computer: String)

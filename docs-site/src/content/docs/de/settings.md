@@ -7,7 +7,7 @@ source:
   "#general":
     "29a5c99d0d2bd918"
   "#appearance":
-    "8bed6807b7926c5d"
+    "9c2e6be4316dd89b"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -118,6 +118,8 @@ Wenn **Deine Panels** ausgeschaltet ist, steht die Liste unter dem Schalter in *
   Es ist standardmäßig aus und erscheint, solange du zwei oder mehr Projekte hast.
   Auch die Befehlssuche und dein erster Offizier können es umschalten.
   Jedes Projekt steht mit seinem Symbol in der Mitte seiner Crew.
+- **Projektbeschriftungen** legt fest, womit die Crew jedes Projekts auf Home gekennzeichnet wird, während nach Projekt gruppiert ist: **Symbole**, die Voreinstellung, oder **Namen**, womit dort stattdessen der Name jedes Projekts steht.
+  Die Auswahl steht beim Gruppierungsschalter und bleibt erhalten, solange nicht gruppiert wird.
 - **Fenstertönung** legt auf einem Mac fest, wie viel von der Farbe des Designs den unscharfen Hintergrund bedeckt.
   40 % ist die Standardeinstellung, damit Text auch über einem hellen Schreibtisch lesbar bleibt.
 - **System: Hell/Dunkel**, ein Schalter unter **Design**, ist standardmäßig aus.

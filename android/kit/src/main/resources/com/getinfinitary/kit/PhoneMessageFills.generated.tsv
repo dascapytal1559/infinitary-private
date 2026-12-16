@@ -3706,6 +3706,10 @@ phoneSettingsNotificationsUpdate	computer
 phoneSettingsPencilTop		
 phoneSettingsPencilTopScope		
 phoneSettingsPrivacy		
+phoneSettingsProjectLabels		
+phoneSettingsProjectLabelsDeviceScope	device	
+phoneSettingsProjectLabelsIcons		
+phoneSettingsProjectLabelsNames		
 phoneSettingsSecretsApprovals		
 phoneSettingsSetUpAgain		
 phoneSettingsSwipeToDecide		
@@ -4597,6 +4601,10 @@ settingsAppearanceHeading
 settingsAppearanceKeepMaximized		
 settingsAppearanceKeepMaximizedDescription		
 settingsAppearanceOwnLook	computer,place	
+settingsAppearanceProjectLabels		
+settingsAppearanceProjectLabelsDescription		
+settingsAppearanceProjectLabelsIcons		
+settingsAppearanceProjectLabelsNames		
 settingsAppearanceSideBySide		
 settingsAppearanceSideBySideDescription		
 settingsAppearanceSize		
@@ -5893,6 +5901,7 @@ settingsPlaceWordsDictation
 settingsPlaceWordsInbox		
 settingsPlaceWordsKeyboardPreset		
 settingsPlaceWordsNotifications		
+settingsPlaceWordsProjectLabels		
 settingsPlaceWordsPurge		
 settingsPlaceWordsReset		
 settingsPlaceWordsSize		

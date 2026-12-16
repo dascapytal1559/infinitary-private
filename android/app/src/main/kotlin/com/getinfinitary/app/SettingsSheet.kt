@@ -1,5 +1,8 @@
 package com.getinfinitary.app
 
+import com.getinfinitary.kit.PhoneProjectLabels
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.selectable
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -219,7 +222,7 @@ private fun AppearancePage(session: PhoneSession, appearance: PhoneAppearance, c
     val ownThemes by appearance.ownThemes.collectAsState()
     val device = deviceName(context)
 
-    CrewGrouping(session, computer)
+    CrewGrouping(session, computer, appearance)
     Text(PhoneMessages.`phoneSettingsTheme`(), style = PhoneFonts.headline, color = palette.text)
     ThemeTiles(look, ownThemes, appearance::choose, appearance::step)
     Text(PhoneMessages.`phoneSettingsThemeScope`(`computer` = computer, `device` = device), style = PhoneFonts.caption, color = palette.secondary)
@@ -264,7 +267,7 @@ private fun AppearancePage(session: PhoneSession, appearance: PhoneAppearance, c
  * phone's follow.
  */
 @Composable
-private fun CrewGrouping(session: PhoneSession, computer: String) {
+private fun CrewGrouping(session: PhoneSession, computer: String, appearance: PhoneAppearance) {
     val palette = LocalPalette.current
     val scope = rememberCoroutineScope()
     val groups by session.homeGroupsCrew.collectAsState()
@@ -300,6 +303,38 @@ private fun CrewGrouping(session: PhoneSession, computer: String) {
         }
         Text(PhoneMessages.`phoneSettingsCrewGroupingScope`(`computer` = computer), style = PhoneFonts.callout, color = palette.secondary)
         problem?.let { Text(it, style = PhoneFonts.callout, color = palette.danger, modifier = Modifier.testTag("phone-crew-grouping-problem")) }
+    }
+    Spacer(Modifier.height(PhoneTheme.space2))
+    ProjectLabelsChoice(appearance)
+}
+
+/**
+ * Project labels is this phone's own choice (`PhoneProjectLabels`), shown with the grouping switch and kept while grouping
+ * is off.
+ */
+@Composable
+private fun ProjectLabelsChoice(appearance: PhoneAppearance) {
+    val palette = LocalPalette.current
+    val chosen by appearance.projectLabels.collectAsState()
+    val device = deviceName(LocalContext.current)
+    Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+        Text(PhoneMessages.`phoneSettingsProjectLabels`(), style = PhoneFonts.headline, color = palette.text)
+        Row(Modifier.selectableGroup().testTag("phone-project-labels"), horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+            for (labels in PhoneProjectLabels.entries) {
+                val words = if (labels == PhoneProjectLabels.Icons) PhoneMessages.`phoneSettingsProjectLabelsIcons`()
+                    else PhoneMessages.`phoneSettingsProjectLabelsNames`()
+                val picked = labels == chosen
+                Box(
+                    Modifier.weight(1f).heightIn(min = 48.dp)
+                        .background(if (picked) palette.raised else palette.panel, RoundedCornerShape(PhoneTheme.controlRadius))
+                        .border(1.dp, if (picked) palette.accent else palette.line, RoundedCornerShape(PhoneTheme.controlRadius))
+                        .testTag("phone-project-labels-" + labels.raw)
+                        .selectable(selected = picked, role = Role.RadioButton) { appearance.label(labels) },
+                    contentAlignment = Alignment.Center,
+                ) { Text(words, style = PhoneFonts.callout, color = palette.text) }
+            }
+        }
+        Text(PhoneMessages.`phoneSettingsProjectLabelsDeviceScope`(`device` = device), style = PhoneFonts.callout, color = palette.secondary)
     }
     Spacer(Modifier.height(PhoneTheme.space2))
 }

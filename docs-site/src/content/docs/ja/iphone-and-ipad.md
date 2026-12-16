@@ -21,7 +21,7 @@ source:
   "#where-a-tasks-time-went":
     "f7785ecd38503d70"
   "#your-phones-own-theme":
-    "fb80da0a1f346420"
+    "35ce76e3b3aec7a4"
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
@@ -157,6 +157,7 @@ iPhone や iPad の設定 → 外観 → **テーマ** は、その端末だけ�
 設定 → 外観の **乗組員のアニメーションをプロジェクトごとにまとめる** も、iPhone や iPad ごとのスイッチです。
 最初はオフで、コンピューターにプロジェクトが 2 つ以上あると表示されます。
 オンとオフを切り替えても変わるのはその端末だけで、コンピューターは独自の設定を保ちます。
+その下の **プロジェクトの表示** では、これらのグループに **アイコン** か **名前** を選びます。これも端末ごとの設定です。
 
 ## 開いた折りたたみ式 iPhone でカードを読む {#read-a-card-on-an-open-foldable-iphone}
 

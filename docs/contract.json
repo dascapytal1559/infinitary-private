@@ -99737,6 +99737,13 @@
               "project"
             ]
           },
+          "projectLabels": {
+            "type": "string",
+            "enum": [
+              "icons",
+              "names"
+            ]
+          },
           "cardView": {
             "type": "string",
             "enum": [
@@ -112667,6 +112674,13 @@
                   "project"
                 ]
               },
+              "projectLabels": {
+                "type": "string",
+                "enum": [
+                  "icons",
+                  "names"
+                ]
+              },
               "cardView": {
                 "type": "string",
                 "enum": [
@@ -114731,6 +114745,13 @@
             "enum": [
               "computer",
               "project"
+            ]
+          },
+          "projectLabels": {
+            "type": "string",
+            "enum": [
+              "icons",
+              "names"
             ]
           },
           "cardView": {
@@ -117451,6 +117472,13 @@
                 "enum": [
                   "computer",
                   "project"
+                ]
+              },
+              "projectLabels": {
+                "type": "string",
+                "enum": [
+                  "icons",
+                  "names"
                 ]
               },
               "cardView": {
@@ -138074,6 +138102,7 @@
                       "crew-model-names",
                       "crew-labels",
                       "crew-grouping",
+                      "project-labels",
                       "side-by-side-views",
                       "left-side",
                       "right-side",
@@ -138766,6 +138795,7 @@
                       "crew-model-names",
                       "crew-labels",
                       "crew-grouping",
+                      "project-labels",
                       "side-by-side-views",
                       "left-side",
                       "right-side",
@@ -139698,6 +139728,7 @@
                       "crew-model-names",
                       "crew-labels",
                       "crew-grouping",
+                      "project-labels",
                       "side-by-side-views",
                       "left-side",
                       "right-side",
@@ -172422,6 +172453,7 @@
                       "crew-model-names",
                       "crew-labels",
                       "crew-grouping",
+                      "project-labels",
                       "side-by-side-views",
                       "left-side",
                       "right-side",
@@ -173114,6 +173146,7 @@
                       "crew-model-names",
                       "crew-labels",
                       "crew-grouping",
+                      "project-labels",
                       "side-by-side-views",
                       "left-side",
                       "right-side",
@@ -173906,6 +173939,7 @@
                       "crew-model-names",
                       "crew-labels",
                       "crew-grouping",
+                      "project-labels",
                       "side-by-side-views",
                       "left-side",
                       "right-side",
@@ -174322,6 +174356,13 @@
                 "enum": [
                   "computer",
                   "project"
+                ]
+              },
+              "projectLabels": {
+                "type": "string",
+                "enum": [
+                  "icons",
+                  "names"
                 ]
               },
               "cardView": {

@@ -21,7 +21,7 @@ source:
   "#where-a-tasks-time-went":
     "f7785ecd38503d70"
   "#your-phones-own-theme":
-    "fb80da0a1f346420"
+    "35ce76e3b3aec7a4"
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
@@ -157,6 +157,7 @@ Avec plusieurs ordinateurs, **Les vôtres** montre les thèmes de chacun, et cel
 **Grouper l’animation de l’équipage par projet**, sous Réglages → Apparence, est aussi un réglage propre à votre iPhone ou iPad.
 Il est désactivé au départ et apparaît dès que votre ordinateur a deux projets ou plus.
 L’activer ou le désactiver ne change que cet appareil, et votre ordinateur garde son propre réglage.
+**Étiquettes de projet**, en dessous, choisit **Icônes** ou **Noms** pour ces groupes et reste propre à cet appareil.
 
 ## Lire une carte sur un iPhone pliable ouvert {#read-a-card-on-an-open-foldable-iphone}
 

@@ -3568,6 +3568,10 @@
 "phoneSettingsPencilTop" = "Mover el cuadro de mensaje para el Apple Pencil";
 "phoneSettingsPencilTopScope" = "Con el Apple Pencil, este iPad sube el cuadro de mensaje y le da espacio para escribir. Un dedo o el teclado lo devuelven a su sitio. Solo se aplica en este iPad.";
 "phoneSettingsPrivacy" = "Política de privacidad";
+"phoneSettingsProjectLabels" = "Etiquetas de proyecto";
+"phoneSettingsProjectLabelsDeviceScope" = "Se ve en Inicio cuando la tripulación está agrupada por proyecto. Se configura solo en este %1$@.";
+"phoneSettingsProjectLabelsIcons" = "Iconos";
+"phoneSettingsProjectLabelsNames" = "Nombres";
 "phoneSettingsSecretsApprovals" = "Aprobaciones de Secretos";
 "phoneSettingsSetUpAgain" = "Volver a configurar aprobaciones";
 "phoneSettingsSwipeToDecide" = "Deslizar para decidir";
@@ -4406,6 +4410,10 @@
 "settingsAppearanceKeepMaximized" = "Mantener las tarjetas maximizadas";
 "settingsAppearanceKeepMaximizedDescription" = "Después de maximizar una tarjeta, todas siguen maximizadas hasta que restaures una.";
 "settingsAppearanceOwnLook" = "Solo se aplica en %2$@. %1$@ conserva el suyo.";
+"settingsAppearanceProjectLabels" = "Etiquetas de proyecto";
+"settingsAppearanceProjectLabelsDescription" = "Cómo aparecen los proyectos en Inicio cuando agrupas la tripulación por proyecto.";
+"settingsAppearanceProjectLabelsIcons" = "Iconos";
+"settingsAppearanceProjectLabelsNames" = "Nombres";
 "settingsAppearanceSideBySide" = "Mostrar las vistas lado a lado en ventanas anchas";
 "settingsAppearanceSideBySideDescription" = "En una ventana ancha, la lista, la tarjeta y la conversación se muestran como columnas.";
 "settingsAppearanceSize" = "Tamaño";
@@ -5681,6 +5689,7 @@
 "settingsPlaceWordsInbox" = "bandeja de entrada, notas, línea de comandos, terminal";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, atajos, teclas";
 "settingsPlaceWordsNotifications" = "notificaciones, alertas, avisos";
+"settingsPlaceWordsProjectLabels" = "iconos, nombres, nombres de proyecto, animación de la tripulación";
 "settingsPlaceWordsPurge" = "eliminar, borrar, limpiar, espacio en disco";
 "settingsPlaceWordsReset" = "empezar de nuevo, borrar, fábrica";
 "settingsPlaceWordsSize" = "zoom, escala, tamaño del texto, más grande, más pequeño";
@@ -5907,7 +5916,7 @@
 "settingsProjectsGroupNameDescription" = "Tu proyecto mantiene su clave %1$@ y su historial. Cada repositorio mantiene su propio nombre.";
 "settingsProjectsIcon" = "Icono";
 "settingsProjectsIconChange" = "Cambiar";
-"settingsProjectsIconDescription" = "Se muestra en el centro de la tripulación de este proyecto en la página de inicio.";
+"settingsProjectsIconDescription" = "Se muestra en el centro de la tripulación de este proyecto en la página de inicio cuando Etiquetas de proyecto está en Iconos.";
 "settingsProjectsIconRemove" = "Quitar";
 "settingsProjectsIntro" = "Agrega un proyecto aquí o pídeselo a tu primer oficial, y abre uno para cambiar cómo funciona. Una fila solo indica lo que difiere de un proyecto nuevo, que se ofrece como solicitudes de incorporación de cambios donde se aloja, espera tu palabra antes de fusionar, usa el cuidado Predeterminado y se ejecuta en una computadora elegida automáticamente.";
 "settingsProjectsLabel" = "Proyectos";

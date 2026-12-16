@@ -7,6 +7,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
+import com.getinfinitary.kit.PhoneProjectLabels
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -22,6 +23,9 @@ val LocalPalette = staticCompositionLocalOf { PhonePalette.Dark }
 val LocalDark = staticCompositionLocalOf { true }
 /** What a card's page takes as `colorTheme` under the look on screen: a built-in theme's id, own tokens, or null. */
 val LocalColorTheme = staticCompositionLocalOf<JsonElement> { JsonNull }
+
+/** This phone's Project labels choice, which the crew stage draws. */
+val LocalProjectLabels = staticCompositionLocalOf { PhoneProjectLabels.Icons }
 
 /** Space Grotesk for words and JetBrains Mono for data, as on the iPhone; both are variable fonts set by weight. */
 object PhoneFonts {
@@ -60,7 +64,8 @@ fun PhoneLook(dark: Boolean = isSystemInDarkTheme(), appearance: PhoneAppearance
     val palette = if (appearance != null && look != null) appearance.palette(look, dark)
         else if (dark) PhonePalette.Dark else PhonePalette.Light
     val frame = if (appearance != null && look != null) appearance.frameValue(look) else JsonNull
-    PhoneScheme(palette, drawnDark, frame, content)
+    val labels = appearance?.projectLabels?.collectAsState()?.value ?: PhoneProjectLabels.Icons
+    CompositionLocalProvider(LocalProjectLabels provides labels) { PhoneScheme(palette, drawnDark, frame, content) }
 }
 
 @Composable

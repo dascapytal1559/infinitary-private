@@ -4405,6 +4405,10 @@
     <string name="phoneSettingsPencilTop">Перемещать поле сообщения для Apple Pencil</string>
     <string name="phoneSettingsPencilTopScope">С Apple Pencil этот iPad переносит поле сообщения наверх, оставляя место для письма. Касание пальцем или клавиатура возвращают его на место. Действует только на этом iPad.</string>
     <string name="phoneSettingsPrivacy">Политика конфиденциальности</string>
+    <string name="phoneSettingsProjectLabels">Метки проектов</string>
+    <string name="phoneSettingsProjectLabelsDeviceScope">Действует на главном экране, когда экипаж сгруппирован по проектам. Настраивается только на этом %1$s.</string>
+    <string name="phoneSettingsProjectLabelsIcons">Значки</string>
+    <string name="phoneSettingsProjectLabelsNames">Названия</string>
     <string name="phoneSettingsSecretsApprovals">Одобрение секретов</string>
     <string name="phoneSettingsSetUpAgain">Настроить одобрения заново</string>
     <string name="phoneSettingsSwipeToDecide">Смахивание для выбора</string>
@@ -5561,6 +5565,10 @@
     <string name="settingsAppearanceKeepMaximized">Оставлять карточки развёрнутыми</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Если развернуть карточку, все карточки остаются развёрнутыми, пока вы не вернёте одной из них прежний размер.</string>
     <string name="settingsAppearanceOwnLook">Задано только для одного компьютера: %2$s. У компьютера %1$s своё оформление.</string>
+    <string name="settingsAppearanceProjectLabels">Метки проектов</string>
+    <string name="settingsAppearanceProjectLabelsDescription">Как проекты отображаются на главном экране, когда экипаж сгруппирован по проектам.</string>
+    <string name="settingsAppearanceProjectLabelsIcons">Значки</string>
+    <string name="settingsAppearanceProjectLabelsNames">Названия</string>
     <string name="settingsAppearanceSideBySide">Показывать виды рядом в широких окнах</string>
     <string name="settingsAppearanceSideBySideDescription">В широком окне список, карточка и разговор показываются колонками.</string>
     <string name="settingsAppearanceSize">Размер</string>
@@ -6962,6 +6970,7 @@
     <string name="settingsPlaceWordsInbox">входящие, заметки, командная строка, терминал</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, сочетания, клавиши</string>
     <string name="settingsPlaceWordsNotifications">уведомления, оповещения, баннеры</string>
+    <string name="settingsPlaceWordsProjectLabels">значки, названия, названия проектов, анимация экипажа</string>
     <string name="settingsPlaceWordsPurge">удалить, стереть, очистить, место на диске</string>
     <string name="settingsPlaceWordsReset">начать заново, стереть, заводские</string>
     <string name="settingsPlaceWordsSize">масштаб, увеличение, размер текста, больше, меньше</string>
@@ -7230,7 +7239,7 @@
     <string name="settingsProjectsGroupNameDescription">Ваш проект сохраняет префикс задач %1$s и свою историю. Каждый репозиторий сохраняет своё имя.</string>
     <string name="settingsProjectsIcon">Значок</string>
     <string name="settingsProjectsIconChange">Изменить</string>
-    <string name="settingsProjectsIconDescription">Показывается в центре команды этого проекта на главном экране.</string>
+    <string name="settingsProjectsIconDescription">Показывается в центре экипажа этого проекта на главной странице, когда для меток проектов выбраны значки.</string>
     <string name="settingsProjectsIconRemove">Убрать</string>
     <string name="settingsProjectsIntro">Добавьте проект здесь или попросите об этом старпома. Откройте проект, чтобы изменить, как он работает. В строке проекта указано только то, что настроено иначе, чем у нового: изменения нового проекта предлагаются пул-реквестами там, где он размещён, ждут вашего слова перед слиянием, проверяются с тщательностью «Стандартно», а сам проект работает на автоматически выбранном компьютере.</string>
     <string name="settingsProjectsLabel">Проекты</string>

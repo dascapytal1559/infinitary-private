@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Color
 import com.getinfinitary.kit.PhoneLook as LookChoice
 import com.getinfinitary.kit.PhoneOwnTheme
 import com.getinfinitary.kit.PhoneOwnThemes
+import com.getinfinitary.kit.PhoneProjectLabels
 import com.getinfinitary.kit.PhoneSaved
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,6 +34,15 @@ class PhoneAppearance(private val saved: PhoneSaved) {
     private val _ownThemes = MutableStateFlow(PhoneOwnThemes.together(lists))
     /** Every kept computer's own themes together, as Yours lists them. */
     val ownThemes: StateFlow<List<PhoneOwnTheme>> = _ownThemes.asStateFlow()
+
+    private val _projectLabels = MutableStateFlow(PhoneProjectLabels.saved(saved))
+    /** Project labels, icons by default: what marks a project's group on Home. */
+    val projectLabels: StateFlow<PhoneProjectLabels> = _projectLabels.asStateFlow()
+
+    fun label(labels: PhoneProjectLabels) {
+        _projectLabels.value = labels
+        labels.save(saved)
+    }
 
     fun choose(look: LookChoice) {
         _look.value = look

@@ -21,7 +21,7 @@ source:
   "#where-a-tasks-time-went":
     "f7785ecd38503d70"
   "#your-phones-own-theme":
-    "fb80da0a1f346420"
+    "35ce76e3b3aec7a4"
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
@@ -157,6 +157,7 @@ iPhone 或 iPad 上的設定 → 外觀 → **主題** 只屬於這台裝置。
 設定 → 外觀下的 **按專案分組船員動畫** 也是 iPhone 或 iPad 自己的開關。
 它預設為關閉，當電腦上有兩個或更多專案時顯示。
 開啟或關閉它只影響這台裝置，你的電腦會保留自己的設定。
+它下面的 **專案標籤** 為這些分組選擇 **圖示** 或 **名稱**，同樣只影響這台裝置。
 
 ## 在打開的摺疊 iPhone 上讀卡片 {#read-a-card-on-an-open-foldable-iphone}
 

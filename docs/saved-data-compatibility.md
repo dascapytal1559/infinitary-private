@@ -488,6 +488,13 @@ So a profile with nothing chosen needs no migration and reads Model, one whose s
 A computer showing another's first mate keeps the same choice beside its own look in `crew-labels.json` (`docs/view.md`), since an older version reads `appearance.json` strictly.
 The appearance it hands a view carries `crewLabels` only for a view whose hello lists the `crew-labels` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
 
+## What Project labels show
+
+Project labels (`docs/crew-orbits.md`, "Project suns") is the `project-labels` settings row, written only while it is `names`, so a profile with nothing chosen needs no migration and an older build ignores the row and shows icons.
+A computer showing another's first mate keeps the same choice beside its own look in `project-labels.json` (`docs/view.md`), since an older version reads `appearance.json` strictly.
+The appearance it hands a view carries `projectLabels` only for a view whose hello lists the `project-labels` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
+A phone keeps its own choice on the device (`PhoneProjectLabels`) and sends nothing.
+
 ## The card list view
 
 The card list view (`docs/renderer.md`, "The list view") is the `card-view` settings row, written only while it is `list`, so a profile with nothing chosen needs no migration and an older build ignores the row and shows the stack.

@@ -3568,6 +3568,10 @@
 "phoneSettingsPencilTop" = "Di chuyển ô tin nhắn lên trên cho Apple Pencil";
 "phoneSettingsPencilTopScope" = "Với Apple Pencil, iPad này sẽ chuyển ô tin nhắn lên trên cùng để có không gian viết. Chạm bằng ngón tay hoặc bàn phím sẽ đưa ô về chỗ cũ. Chỉ áp dụng trên iPad này.";
 "phoneSettingsPrivacy" = "Chính sách quyền riêng tư";
+"phoneSettingsProjectLabels" = "Nhãn dự án";
+"phoneSettingsProjectLabelsDeviceScope" = "Áp dụng trên Trang chủ khi phi hành đoàn được nhóm theo dự án. Chỉ đặt trên %1$@ này.";
+"phoneSettingsProjectLabelsIcons" = "Biểu tượng";
+"phoneSettingsProjectLabelsNames" = "Tên";
 "phoneSettingsSecretsApprovals" = "Quyền duyệt Bí mật";
 "phoneSettingsSetUpAgain" = "Thiết lập lại quyền duyệt";
 "phoneSettingsSwipeToDecide" = "Vuốt để quyết định";
@@ -4406,6 +4410,10 @@
 "settingsAppearanceKeepMaximized" = "Giữ thẻ ở trạng thái phóng to";
 "settingsAppearanceKeepMaximizedDescription" = "Sau khi bạn phóng to một thẻ, mọi thẻ đều giữ nguyên trạng thái phóng to cho đến khi bạn thu nhỏ lại một thẻ.";
 "settingsAppearanceOwnLook" = "Chỉ đặt trên %2$@. %1$@ giữ cài đặt riêng.";
+"settingsAppearanceProjectLabels" = "Nhãn dự án";
+"settingsAppearanceProjectLabelsDescription" = "Cách các dự án hiện trên Trang chủ khi bạn nhóm phi hành đoàn theo dự án.";
+"settingsAppearanceProjectLabelsIcons" = "Biểu tượng";
+"settingsAppearanceProjectLabelsNames" = "Tên";
 "settingsAppearanceSideBySide" = "Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng";
 "settingsAppearanceSideBySideDescription" = "Trên cửa sổ rộng, danh sách, thẻ và cuộc trò chuyện hiển thị thành các cột.";
 "settingsAppearanceSize" = "Kích thước";
@@ -5681,6 +5689,7 @@
 "settingsPlaceWordsInbox" = "hộp thư đến, ghi chú, dòng lệnh, terminal";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, phím tắt, phím";
 "settingsPlaceWordsNotifications" = "thông báo, cảnh báo, biểu ngữ";
+"settingsPlaceWordsProjectLabels" = "biểu tượng, tên, tên dự án, hoạt ảnh phi hành đoàn";
 "settingsPlaceWordsPurge" = "xóa, xóa sạch, dọn dẹp, dung lượng ổ đĩa";
 "settingsPlaceWordsReset" = "bắt đầu lại, xóa, khôi phục gốc";
 "settingsPlaceWordsSize" = "thu phóng, tỉ lệ, cỡ chữ, to hơn, nhỏ hơn";
@@ -5907,7 +5916,7 @@
 "settingsProjectsGroupNameDescription" = "Dự án của bạn vẫn giữ mã %1$@ và lịch sử của nó. Mỗi kho lưu trữ giữ nguyên tên riêng.";
 "settingsProjectsIcon" = "Biểu tượng";
 "settingsProjectsIconChange" = "Thay đổi";
-"settingsProjectsIconDescription" = "Hiện ở giữa đội của dự án này trên trang chủ.";
+"settingsProjectsIconDescription" = "Hiện ở giữa phi hành đoàn của dự án này trên trang chủ khi Nhãn dự án đặt là Biểu tượng.";
 "settingsProjectsIconRemove" = "Gỡ";
 "settingsProjectsIntro" = "Thêm dự án tại đây hoặc nhờ thuyền phó, và mở một dự án để chỉnh cách vận hành. Mỗi dòng chỉ nêu những điểm khác với dự án mới: mặc định dự án mới được đề xuất dưới dạng pull request tại nơi lưu trữ, chờ bạn đồng ý trước khi gộp, dùng Độ kỹ lưỡng Mặc định và chạy trên máy tính được chọn tự động.";
 "settingsProjectsLabel" = "Dự án";

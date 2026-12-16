@@ -23,7 +23,7 @@ source:
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#project-icons":
-    "44c63d9d7c0ae536"
+    "734f98db777a423e"
   "#remove-a-project":
     "075fb61057ceb150"
   "#next":
@@ -292,6 +292,7 @@ Se nenhuma conta puder rodar o projeto, o trabalho dele espera até que alguma p
 ## Ícones dos projetos {#project-icons}
 
 Enquanto **Agrupar a animação da tripulação por projeto** está ligado, cada projeto aparece no Início com seu ícone no centro da sua tripulação.
+Escolha **Nomes** em **Ajustes → Aparência → Rótulos de projeto** para mostrar ali o nome de cada projeto.
 Deixe o ponteiro sobre ele, ou chegue com Tab, para ver o nome e as contagens.
 Pressione-o para focar a janela nesse projeto, e pressione Esc para ver todos os projetos de novo.
 Um projeto sem ícone mostra a primeira letra do nome.

@@ -4266,6 +4266,10 @@
     <string name="phoneSettingsPencilTop">Déplacer la zone de message pour l’Apple Pencil</string>
     <string name="phoneSettingsPencilTopScope">Avec l’Apple Pencil, cet iPad place la zone de message en haut, avec de la place pour écrire. Un doigt ou le clavier la remet en place. Réglé sur cet iPad uniquement.</string>
     <string name="phoneSettingsPrivacy">Politique de confidentialité</string>
+    <string name="phoneSettingsProjectLabels">Étiquettes de projet</string>
+    <string name="phoneSettingsProjectLabelsDeviceScope">S’applique à l’accueil quand l’équipage est regroupé par projet. Réglé sur cet %1$s uniquement.</string>
+    <string name="phoneSettingsProjectLabelsIcons">Icônes</string>
+    <string name="phoneSettingsProjectLabelsNames">Noms</string>
     <string name="phoneSettingsSecretsApprovals">Approbations des secrets</string>
     <string name="phoneSettingsSetUpAgain">Reconfigurer les approbations</string>
     <string name="phoneSettingsSwipeToDecide">Balayer pour décider</string>
@@ -5369,6 +5373,10 @@
     <string name="settingsAppearanceKeepMaximized">Garder les cartes agrandies</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Après avoir agrandi une carte, toutes les cartes restent agrandies jusqu’à ce que vous en restauriez une.</string>
     <string name="settingsAppearanceOwnLook">Réglé sur %2$s seulement. %1$s garde le sien.</string>
+    <string name="settingsAppearanceProjectLabels">Étiquettes de projet</string>
+    <string name="settingsAppearanceProjectLabelsDescription">Comment les projets apparaissent sur l’accueil quand vous regroupez l’équipage par projet.</string>
+    <string name="settingsAppearanceProjectLabelsIcons">Icônes</string>
+    <string name="settingsAppearanceProjectLabelsNames">Noms</string>
     <string name="settingsAppearanceSideBySide">Afficher les vues côte à côte dans les fenêtres larges</string>
     <string name="settingsAppearanceSideBySideDescription">Dans une fenêtre large, la liste, la carte et la conversation s’affichent en colonnes.</string>
     <string name="settingsAppearanceSize">Taille</string>
@@ -6749,6 +6757,7 @@
     <string name="settingsPlaceWordsInbox">boîte de réception, notes, ligne de commande, terminal</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, raccourcis, touches</string>
     <string name="settingsPlaceWordsNotifications">notifications, alertes, bannières</string>
+    <string name="settingsPlaceWordsProjectLabels">icônes, noms, noms de projet, animation de l’équipage</string>
     <string name="settingsPlaceWordsPurge">supprimer, effacer, nettoyer, espace disque</string>
     <string name="settingsPlaceWordsReset">recommencer, effacer, usine</string>
     <string name="settingsPlaceWordsSize">zoom, échelle, taille du texte, plus grand, plus petit</string>
@@ -7010,7 +7019,7 @@
     <string name="settingsProjectsGroupNameDescription">Votre projet garde sa clé %1$s et son historique. Chaque dépôt garde son propre nom.</string>
     <string name="settingsProjectsIcon">Icône</string>
     <string name="settingsProjectsIconChange">Changer</string>
-    <string name="settingsProjectsIconDescription">Affichée au centre de l’équipage de ce projet sur la page d’accueil.</string>
+    <string name="settingsProjectsIconDescription">Affichée au centre de l’équipage de ce projet sur la page d’accueil quand Étiquettes de projet est réglé sur Icônes.</string>
     <string name="settingsProjectsIconRemove">Retirer</string>
     <string name="settingsProjectsIntro">Ajoutez un projet ici ou demandez-le à votre second, et ouvrez-en un pour changer son fonctionnement. Une ligne indique seulement ce qui diffère d’un nouveau projet, qui est proposé en demandes de tirage là où il est hébergé, attend votre accord avant de fusionner, prend le soin Par défaut et s’exécute sur un ordinateur choisi automatiquement.</string>
     <string name="settingsProjectsLabel">Projets</string>

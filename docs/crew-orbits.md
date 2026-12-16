@@ -233,6 +233,9 @@ While a crewmate's summary is open, the light falls on its computer's crew acros
 While the crew is grouped by project, each project group shows a sun at its seat in place of a name under the group (the captain's INF-20 plan: the icon alone, the worker words kept where they are).
 The first mate's ring keeps its middle project's name under the formation, and groups by computer keep theirs.
 
+- **Settings → Appearance → Project labels** chooses the sun's mark: **Icons**, the default, or **Names**, which puts the project's name where the icon was, inside the same button over the same glow.
+  A name is one line of 14 px medium, at most 150 px wide and no wider than the room to the next group on its row less 8 px, cut with an ellipsis; the summary and the accessible name keep it whole.
+  Each computer and each phone keeps its own choice, and it is kept while grouping is off.
 - The sun is the project's icon at 30 px with a 7 px corner radius, drawn between its group's far and near crew layers, so a worker on the near half of that orbit passes in front of it and one on the far half behind it.
   The center orbit holding Scratch and built-in workers draws its crew, constellations and labels above the other groups' workers, suns and shapes, on the desktop, iOS and Android apps (`paintFrame.ts`, `CrewOrbit.tsx`, `PhoneCrewPainter.swift`, `PhoneCrewPainter.kt`), while its far half still passes behind the first mate.
   It follows the seat's spring every frame and keeps its size at every scene scale, as labels do.

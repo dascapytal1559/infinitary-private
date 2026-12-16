@@ -4683,6 +4683,10 @@
     <string name="phoneSettingsPencilTop">نقل مربع الرسالة من أجل Apple Pencil</string>
     <string name="phoneSettingsPencilTopScope">عند الكتابة بـ Apple Pencil، ينقل جهاز iPad هذا مربع الرسالة إلى الأعلى مع مساحة للكتابة. يعيده الإصبع أو لوحة المفاتيح إلى مكانه. مضبوط على جهاز iPad هذا فقط.</string>
     <string name="phoneSettingsPrivacy">سياسة الخصوصية</string>
+    <string name="phoneSettingsProjectLabels">تسميات المشاريع</string>
+    <string name="phoneSettingsProjectLabelsDeviceScope">يظهر في الصفحة الرئيسية عندما يكون الطاقم مجمعًا حسب المشروع. يُضبط على هذا %1$s فقط.</string>
+    <string name="phoneSettingsProjectLabelsIcons">الأيقونات</string>
+    <string name="phoneSettingsProjectLabelsNames">الأسماء</string>
     <string name="phoneSettingsSecretsApprovals">موافقات الأسرار</string>
     <string name="phoneSettingsSetUpAgain">إعادة إعداد الموافقات</string>
     <string name="phoneSettingsSwipeToDecide">السحب لاتخاذ القرار</string>
@@ -5945,6 +5949,10 @@
     <string name="settingsAppearanceKeepMaximized">إبقاء البطاقات مكبّرة</string>
     <string name="settingsAppearanceKeepMaximizedDescription">بعد تكبير بطاقة، تبقى كل البطاقات مكبّرة حتى تعيد إحداها إلى حجمها.</string>
     <string name="settingsAppearanceOwnLook">مضبوط على %2$s فقط. يحتفظ %1$s بإعداده الخاص.</string>
+    <string name="settingsAppearanceProjectLabels">تسميات المشاريع</string>
+    <string name="settingsAppearanceProjectLabelsDescription">طريقة ظهور المشاريع في الصفحة الرئيسية عند تجميع الطاقم حسب المشروع.</string>
+    <string name="settingsAppearanceProjectLabelsIcons">الأيقونات</string>
+    <string name="settingsAppearanceProjectLabelsNames">الأسماء</string>
     <string name="settingsAppearanceSideBySide">عرض طرق العرض جنبًا إلى جنب في النوافذ العريضة</string>
     <string name="settingsAppearanceSideBySideDescription">في نافذة عريضة، تظهر القائمة والبطاقة والمحادثة كأعمدة.</string>
     <string name="settingsAppearanceSize">الحجم</string>
@@ -7388,6 +7396,7 @@
     <string name="settingsPlaceWordsInbox">صندوق الوارد, ملاحظات, سطر الأوامر, الطرفية</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, اختصارات, مفاتيح</string>
     <string name="settingsPlaceWordsNotifications">إشعارات, تنبيهات, لافتات</string>
+    <string name="settingsPlaceWordsProjectLabels">أيقونات، أسماء، أسماء المشاريع، حركة الطاقم</string>
     <string name="settingsPlaceWordsPurge">حذف, مسح, تنظيف, مساحة القرص</string>
     <string name="settingsPlaceWordsReset">البدء من جديد, مسح, ضبط المصنع</string>
     <string name="settingsPlaceWordsSize">تكبير, مقياس, حجم النص, أكبر, أصغر</string>
@@ -7670,7 +7679,7 @@
     <string name="settingsProjectsGroupNameDescription">يحتفظ مشروعك برمزه %1$s وسجله. ويحتفظ كل مستودع باسمه.</string>
     <string name="settingsProjectsIcon">الأيقونة</string>
     <string name="settingsProjectsIconChange">تغيير</string>
-    <string name="settingsProjectsIconDescription">تظهر في مركز طاقم هذا المشروع في الصفحة الرئيسية.</string>
+    <string name="settingsProjectsIconDescription">تظهر في وسط طاقم هذا المشروع في الصفحة الرئيسية عند ضبط تسميات المشاريع على الأيقونات.</string>
     <string name="settingsProjectsIconRemove">إزالة</string>
     <string name="settingsProjectsIntro">أضف مشروعًا هنا أو اطلب ذلك من نائب القبطان، وافتح مشروعًا لتغيير طريقة عمله. لا يذكر الصف إلا ما يختلف عن المشروع الجديد، الذي يُقدَّم كطلبات سحب حيث يُستضاف، وينتظر كلمتك قبل الدمج، ويأخذ العناية الافتراضية، ويعمل على حاسوب يُختار تلقائيًا.</string>
     <string name="settingsProjectsLabel">المشاريع</string>

@@ -30,6 +30,8 @@ import UIKit
     var swipeToDecide: Bool { didSet { PhoneSwipeToDecide.save(swipeToDecide) } }
     /// Group crew animation by project (`PhoneCrewGrouping`), off by default, saved on this device only.
     var groupsCrew: Bool { didSet { PhoneCrewGrouping.save(groupsCrew) } }
+    /// Project labels (`PhoneProjectLabels`), icons by default, saved on this device only.
+    var projectLabels: PhoneProjectLabels { didSet { PhoneProjectLabels.save(projectLabels) } }
 
     init() {
         look = PhoneLook.saved()
@@ -44,6 +46,7 @@ import UIKit
         pencilSeen = PhonePencilTop.pencilSeen()
         swipeToDecide = PhoneSwipeToDecide.saved()
         groupsCrew = PhoneCrewGrouping.saved()
+        projectLabels = PhoneProjectLabels.saved()
         duoPanelsShown = UserDefaults.standard.bool(forKey: Self.duoPanelsKey)
     }
 

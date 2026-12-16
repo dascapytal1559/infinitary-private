@@ -82,6 +82,23 @@
   cursor: pointer;
   pointer-events: auto;
 }
+/* The project's name in place of its icon, one line in the icon's target height. */
+.fm-project-sun-name {
+  display: block;
+  /* The room between seats is scene px, so the camera's fit turns it into screen px; 8px keeps two names apart. */
+  max-width: min(150px, calc(var(--sun-room, 10000) * var(--crew-fit-scale) * 1px - 8px));
+  height: 30px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 500 14px / 30px var(--font-ui);
+  color: var(--fg-1);
+  /* Unlike an icon's tile, bare words let the orbit's dashed line show through them. */
+  text-shadow:
+    0 0 4px var(--bg-0),
+    0 0 4px var(--bg-0),
+    0 0 8px var(--bg-0);
+}
 .fm-project-sun:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);

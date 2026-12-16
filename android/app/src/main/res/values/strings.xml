@@ -4127,6 +4127,10 @@
     <string name="phoneSettingsPencilTop">Move the message box for Apple Pencil</string>
     <string name="phoneSettingsPencilTopScope">With Apple Pencil, this iPad moves the message box to the top with room to write. A finger or keyboard puts it back. Set on this iPad only.</string>
     <string name="phoneSettingsPrivacy">Privacy policy</string>
+    <string name="phoneSettingsProjectLabels">Project labels</string>
+    <string name="phoneSettingsProjectLabelsDeviceScope">Shows on Home when the crew is grouped by project. Set on this %1$s only.</string>
+    <string name="phoneSettingsProjectLabelsIcons">Icons</string>
+    <string name="phoneSettingsProjectLabelsNames">Names</string>
     <string name="phoneSettingsSecretsApprovals">Secrets approvals</string>
     <string name="phoneSettingsSetUpAgain">Set up approvals again</string>
     <string name="phoneSettingsSwipeToDecide">Swipe to decide</string>
@@ -5177,6 +5181,10 @@
     <string name="settingsAppearanceKeepMaximized">Keep cards maximized</string>
     <string name="settingsAppearanceKeepMaximizedDescription">After you maximize a card, every card stays maximized until you restore one.</string>
     <string name="settingsAppearanceOwnLook">Set on %2$s only. %1$s keeps its own.</string>
+    <string name="settingsAppearanceProjectLabels">Project labels</string>
+    <string name="settingsAppearanceProjectLabelsDescription">How projects appear on Home when you group the crew by project.</string>
+    <string name="settingsAppearanceProjectLabelsIcons">Icons</string>
+    <string name="settingsAppearanceProjectLabelsNames">Names</string>
     <string name="settingsAppearanceSideBySide">Show views side by side on wide windows</string>
     <string name="settingsAppearanceSideBySideDescription">On a wide window, the list, the card and the conversation show as columns.</string>
     <string name="settingsAppearanceSize">Size</string>
@@ -6536,6 +6544,7 @@
     <string name="settingsPlaceWordsInbox">inbox, notes, command line, terminal</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, shortcuts, keys</string>
     <string name="settingsPlaceWordsNotifications">notifications, alerts, banners</string>
+    <string name="settingsPlaceWordsProjectLabels">icons, names, project names, crew animation</string>
     <string name="settingsPlaceWordsPurge">delete, erase, clean up, disk space</string>
     <string name="settingsPlaceWordsReset">start over, erase, factory</string>
     <string name="settingsPlaceWordsSize">zoom, scale, text size, bigger, smaller</string>
@@ -6790,7 +6799,7 @@
     <string name="settingsProjectsGroupNameDescription">Your project keeps its key %1$s and its history. Each repository keeps its own name.</string>
     <string name="settingsProjectsIcon">Icon</string>
     <string name="settingsProjectsIconChange">Change</string>
-    <string name="settingsProjectsIconDescription">Shown at the center of this project\'s crew on the home page.</string>
+    <string name="settingsProjectsIconDescription">Shown at the center of this project\'s crew on the home page when Project labels is set to Icons.</string>
     <string name="settingsProjectsIconRemove">Remove</string>
     <string name="settingsProjectsIntro">Add a project here or ask your first mate, and open one to change how it works. A row says only what is set differently from a new project, which is offered as pull requests where it lives, waits for your word before merging, takes Default rigor and runs on a computer chosen automatically.</string>
     <string name="settingsProjectsLabel">Projects</string>

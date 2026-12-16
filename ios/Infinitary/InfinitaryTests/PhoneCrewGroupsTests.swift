@@ -101,6 +101,44 @@ final class PhoneCrewGroupsTests: XCTestCase {
         XCTAssertEqual(read(between, revision: 2, focus: nil).program, ["project:north"], "At All projects it is back in north-pier's group")
     }
 
+    /// The captain's ask on INF-219: "a toggle settings in appearance that allows us to toggle between project icon and
+    /// project names", with the approved plan's "up to 150 px or the available gap". Names marks each project's group
+    /// with its name in the icon's place; Icons keeps the 30-point picture.
+    @MainActor func testAProjectsGroupWearsItsIconOrItsName() throws {
+        let long = "infinitary-fork-long-project-name"
+        func task(_ id: String, _ project: String) -> [String: Any] {
+            ["id": id, "key": id, "projectId": project, "kind": "work", "title": id, "status": "active",
+             "createdAt": 0.0, "blockedBy": [String](), "activity": "running"]
+        }
+        let json: [String: Any] = [
+            "seq": 1, "links": [[String: Any]](),
+            "projects": [["id": "long", "name": long, "repo": ["name": long, "kind": "git"]],
+                         ["id": "shop", "name": "shop", "repo": ["name": "shop", "kind": "git"]]],
+            "tasks": [task("long-crew", "long"), task("shop-crew", "shop")],
+        ]
+        let board = try JSONDecoder().decode(PhoneBoard.self, from: JSONSerialization.data(withJSONObject: json))
+        let roster = PhoneSceneRoster(board: board, presence: [], homeName: "Mac", inReach: true, generation: 1,
+                                      grouping: "project", focus: nil)
+        let cache = PhoneSceneSuns.Cache()
+        func sizes(_ labels: PhoneProjectLabels, scale: CGFloat = 100) -> [String: CGSize] {
+            cache.read(roster, board: board, icons: [:], labels: labels, scale: scale, scheme: .dark, theme: "")
+                .images.mapValues(PhoneSceneSuns.points)
+        }
+        let icon = CGSize(width: 30, height: 30)
+        XCTAssertEqual(sizes(.icons), ["project:long": icon, "project:shop": icon])
+        let names = sizes(.names)
+        let longName = try XCTUnwrap(names["project:long"]), shortName = try XCTUnwrap(names["project:shop"])
+        XCTAssertEqual(longName.height, 30, accuracy: 0.5)
+        XCTAssertGreaterThan(longName.width, shortName.width, "A longer name is a wider picture")
+        XCTAssertEqual(longName.width, 150, accuracy: 0.5, "A long name is cut at 150 points")
+
+        // Zoomed so that the nearest group is 100 screen points away, the name keeps to that room less 8 points.
+        let group = try XCTUnwrap(roster.computers.first { $0.id == "project:long" })
+        let gap = try XCTUnwrap(roster.computers.filter { $0.id != group.id }.map { abs($0.x - group.x) }.min())
+        XCTAssertEqual(try XCTUnwrap(sizes(.names, scale: 100 / gap)["project:long"]).width, 92, accuracy: 0.5)
+        XCTAssertEqual(sizes(.icons), ["project:long": icon, "project:shop": icon], "Back to Icons, the picture returns")
+    }
+
     /// The captain's ask: Scratch workers orbiting in the center sit above other projects' workers and shapes.
     @MainActor func testScratchCenterOrbitDrawsAboveOtherProjects() throws {
         func task(_ id: String, _ project: String, at createdAt: Double) -> [String: Any] {

@@ -148,6 +148,10 @@ export function crewLabelsOf(
   return look.crewLabels ?? "model";
 }
 
+/** What names a project group on the home page: its icon or initial, the default, or its name. */
+export const projectLabelsSchema = z.enum(["icons", "names"]);
+export type ProjectLabels = z.infer<typeof projectLabelsSchema>;
+
 /** How the main stage shows the cards that wait: the stack, or the list of them (docs/renderer.md, "The list view"). */
 export const cardViewSchema = z.enum(["stack", "list"]);
 export type CardView = z.infer<typeof cardViewSchema>;
@@ -227,6 +231,13 @@ export const appearanceSchema = z.strictObject({
    * row of its own, so an older build never meets it.
    */
   crewGrouping: crewGroupingSchema.optional(),
+  /**
+   * What names a project group on the home page while the crew are grouped by
+   * project (docs/crew-orbits.md, "Project suns"). Missing means icons, on a
+   * fresh install and an older one. The core keeps it in a row of its own, so
+   * an older build never meets it.
+   */
+  projectLabels: projectLabelsSchema.optional(),
   /**
    * How the main stage shows the cards that wait (docs/renderer.md, "The
    * list view"): the stack, or a list of one row per card. Missing means

@@ -21,7 +21,7 @@ source:
   "#where-a-tasks-time-went":
     "f7785ecd38503d70"
   "#your-phones-own-theme":
-    "fb80da0a1f346420"
+    "35ce76e3b3aec7a4"
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
@@ -157,6 +157,7 @@ Mit mehreren Computern zeigt **Deine** die Designs von jedem davon, und das gew�
 Auch **Crew-Animation nach Projekt gruppieren** unter Einstellungen → Erscheinungsbild ist ein eigener Schalter deines iPhone oder iPad.
 Er ist zunächst aus und erscheint, sobald dein Computer zwei oder mehr Projekte hat.
 Ein- oder Ausschalten ändert nur dieses Gerät, und dein Computer behält seine eigene Einstellung.
+**Projektbeschriftungen** darunter wählt für diese Gruppen **Symbole** oder **Namen** und gilt ebenfalls nur für dieses Gerät.
 
 ## Eine Karte auf einem aufgeklappten faltbaren iPhone lesen {#read-a-card-on-an-open-foldable-iphone}
 

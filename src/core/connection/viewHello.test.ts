@@ -53,6 +53,24 @@ describe("a device list sent to a view that may not know android", () => {
   });
 });
 
+// INF-219's approved plan asks for backward compatibility: an older view reads
+// the look strictly, so it hears it without Project labels.
+describe("a look sent to a view that may not know Project labels", () => {
+  const older = { protocolVersion: "16.0.0", system: "macos", changes: ["side-by-side-views"] };
+  const newer = { ...older, changes: ["side-by-side-views", "project-labels"] };
+  const look = { theme: "dark", projectLabels: "names" };
+
+  it("leaves the field out for an older view and keeps it for a newer one", () => {
+    expect(lookFor("inf:settings:appearance:get", look, unreadLook(older))).toEqual({
+      theme: "dark",
+    });
+    expect(
+      lookFor("inf:shell:preferences", { appearance: look, layout: {} }, unreadLook(older)),
+    ).toEqual({ appearance: { theme: "dark" }, layout: {} });
+    expect(lookFor("inf:settings:appearance:get", look, unreadLook(newer))).toEqual(look);
+  });
+});
+
 // #430's approved plan: Size gains 80% and 90%, and a view whose hello does
 // not list `smaller-sizes` reads the look's size strictly, so it hears 100 in
 // their place and every other size and choice as it was. Bounded check over

@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "project-labels",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Name your projects on Home instead of showing icons",
+      "body": "With the crew grouped by project, Settings → Appearance → Project labels now picks what sits at the center of each project's crew: its icon, as before, or its name. Each computer and each phone keeps its own choice.",
+      "picture": {
+        "dark": "project-labels-dark.webp",
+        "light": "project-labels-light.webp",
+        "alt": "Home with the crew grouped by project, each group marked at its center by the project's name."
+      },
+      "docsSite": ["settings", "projects", "iphone-and-ipad"],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

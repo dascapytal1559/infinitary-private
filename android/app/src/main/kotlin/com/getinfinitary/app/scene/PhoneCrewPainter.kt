@@ -73,11 +73,11 @@ object PhoneCrewPainter {
         if (suns.at.isEmpty()) crew(otherGlyphs) else {
             for (sun in suns.at) glow(sun, PhoneSceneSuns.GLOW_POINTS / zoom, suns.glow * (sunLights[sun.id] ?: 1.0), pen, palette)
             crew(otherGlyphs.filter { it.depth < 0.5 })
-            val side = PhoneSceneSuns.ICON_POINTS / zoom
             for (sun in suns.at) {
+                val width = PhoneSceneSuns.width(sun.image) / zoom; val height = PhoneSceneSuns.height(sun.image) / zoom
                 val picture = pen.copy()
                 picture.opacity *= sunLights[sun.id] ?: 1.0
-                picture.image(sun.image, Rect(sun.center.x - side / 2, sun.center.y - side / 2, side, side))
+                picture.image(sun.image, Rect(sun.center.x - width / 2, sun.center.y - height / 2, width, height))
             }
             crew(otherGlyphs.filter { it.depth >= 0.5 })
         }

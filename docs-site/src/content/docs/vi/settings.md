@@ -7,7 +7,7 @@ source:
   "#general":
     "29a5c99d0d2bd918"
   "#appearance":
-    "8bed6807b7926c5d"
+    "9c2e6be4316dd89b"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -116,6 +116,8 @@ Trên máy tính nơi thuyền phó của bạn sống, chúng nằm dưới **T
   Mặc định công tắc này tắt, và chỉ hiện khi bạn có từ hai dự án trở lên.
   Tìm kiếm lệnh và thuyền phó cũng có thể chuyển nó.
   Mỗi dự án hiện bằng biểu tượng của nó ở giữa thủy thủ đoàn của dự án.
+- **Nhãn dự án** chọn dấu hiệu của thủy thủ đoàn mỗi dự án trên Trang chủ khi đang nhóm theo dự án: **Biểu tượng**, mặc định, hoặc **Tên** để hiện tên từng dự án ở đó.
+  Mục này nằm cạnh công tắc nhóm và giữ lựa chọn của bạn khi không nhóm.
 - **Lớp phủ cửa sổ**, trên máy Mac, đặt mức màu chủ đề phủ lên nền mờ.
   Mặc định là 40%, giúp chữ vẫn dễ đọc trên một màn hình nền sáng.
 - **Sáng/Tối theo hệ thống**, một công tắc trong **Chủ đề**, mặc định tắt.

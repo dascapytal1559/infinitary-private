@@ -130,6 +130,12 @@ const crewLabelsFileSchema = z.strictObject({
   version: z.literal(1),
   labels: z.enum(["key", "short"]),
 });
+/** Project names on the home page, beside the look since an older version reads `appearance.json` strictly. */
+const PROJECT_LABELS_FILE = "project-labels.json";
+const projectLabelsFileSchema = z.strictObject({
+  version: z.literal(1),
+  labels: z.literal("names"),
+});
 /** The person's own color themes, beside the look for the same reason (docs/themes.md, "Your own themes"). */
 const OWN_THEMES_FILE = "own-color-themes.json";
 const ownThemesFileSchema = z.strictObject({
@@ -613,6 +619,7 @@ export class JoinedHome {
         ...saved,
         ...(size === undefined ? {} : { size }),
         ...(crewLabels === null ? {} : { crewLabels }),
+        ...(this.namesProjects() ? { projectLabels: "names" as const } : {}),
         ...(colorTheme === null ? {} : { colorTheme }),
         ...(themeFollow === null ? {} : { themeFollow }),
         ...(themePicks === null ? {} : { themePicks }),
@@ -631,6 +638,7 @@ export class JoinedHome {
       themePicks,
       ownColorThemes,
       crewLabels: _crewLabels,
+      projectLabels,
       size: chosenSize,
       ...rest
     } = look.appearance;
@@ -644,6 +652,9 @@ export class JoinedHome {
     if (labels === "key" || labels === "short")
       this.write(CREW_LABELS_FILE, { version: 1, labels });
     else rmSync(join(this.dir, CREW_LABELS_FILE), { force: true });
+    if (projectLabels === "names")
+      this.write(PROJECT_LABELS_FILE, { version: 1, labels: projectLabels });
+    else rmSync(join(this.dir, PROJECT_LABELS_FILE), { force: true });
     if (size.below === undefined) rmSync(join(this.dir, SMALLER_SIZE_FILE), { force: true });
     else this.write(SMALLER_SIZE_FILE, { version: 1, size: size.below });
     // The marker goes first for a 0% look, and its failure fails the save:
@@ -739,6 +750,17 @@ export class JoinedHome {
       return crewLabelsFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).labels;
     } catch {
       return null;
+    }
+  }
+
+  /** Whether project names were chosen beside the look; a file that cannot be read is no. */
+  private namesProjects(): boolean {
+    const path = join(this.dir, PROJECT_LABELS_FILE);
+    if (!existsSync(path)) return false;
+    try {
+      return projectLabelsFileSchema.safeParse(JSON.parse(readFileSync(path, "utf8"))).success;
+    } catch {
+      return false;
     }
   }
 

@@ -118,6 +118,7 @@ With several computers, **Yours** lists the themes from each of them, and the on
 **Group crew animation by project** under Settings → Appearance is your iPhone's or iPad's own switch too.
 It is off at first, and shows once your computer has two projects or more.
 Turning it on or off changes only that device, and your computer keeps its own.
+**Project labels** under it picks **Icons** or **Names** for those groups, and is that device's own too.
 
 ## Read a card on an open foldable iPhone
 

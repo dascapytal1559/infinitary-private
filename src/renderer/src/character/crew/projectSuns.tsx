@@ -1,3 +1,4 @@
+import type { ProjectLabels } from "@shared/preferences";
 import { type RefObject, useEffect, useMemo, useRef } from "react";
 import { ProjectIcon } from "../../app/ProjectIcon";
 import { projectFocus } from "../../app/projectFocus";
@@ -102,6 +103,20 @@ export function pointSun(sun: HTMLElement | null, crewmate: string | null): void
   else restSun(sun);
 }
 
+/** Two names on rows closer than this, scene px, share the room between their seats. */
+const NAME_ROW_PX = 40;
+
+/**
+ * The room a sun's name has, scene px: the distance across to its nearest neighbor on the same row. Two names centered
+ * on their seats and held to it never cover each other; with no such neighbor, the name has no limit but its own.
+ */
+export function sunRoom(sun: ProjectSun, suns: readonly ProjectSun[]): number | undefined {
+  const across = suns
+    .filter((other) => other !== sun && Math.abs(other.y - sun.y) < NAME_ROW_PX)
+    .map((other) => Math.abs(other.x - sun.x));
+  return across.length ? Math.round(Math.min(...across)) : undefined;
+}
+
 /** A sun on its seat, counter-scaled like every label. */
 function sunTransform(sun: { x: number; y: number }, extent: number): string {
   const px = (value: number) => `${Math.round(value * 10) / 10}px`;
@@ -136,6 +151,8 @@ export function useProjectSuns(wrapRef: RefObject<HTMLElement | null>) {
           if (!element) continue;
           writeStyle(element, "transform", sunTransform(sun, extent));
           writeStyle(element, "opacity", String(sun.light ?? 1));
+          const room = sunRoom(sun, suns);
+          writeStyle(element, "--sun-room", room === undefined ? "" : String(room));
         }
       },
       pick(projectId: string): void {
@@ -156,12 +173,14 @@ export function ProjectSuns({
   extent,
   interactive,
   icons,
+  labels,
 }: {
   suns: ReadonlyArray<ProjectSun & { name: string }>;
   stage: ReturnType<typeof useProjectSuns>;
   extent: number;
   interactive: boolean;
   icons: Readonly<Record<string, string | undefined>> | undefined;
+  labels: ProjectLabels | undefined;
 }) {
   return suns.map((sun) => (
     <button
@@ -187,7 +206,11 @@ export function ProjectSuns({
         stage.pick(sun.projectId);
       }}
     >
-      <ProjectIcon name={sun.name} hash={icons?.[sun.projectId]} size={SUN_ICON_PX} />
+      {labels === "names" ? (
+        <span className="fm-project-sun-name">{sun.name}</span>
+      ) : (
+        <ProjectIcon name={sun.name} hash={icons?.[sun.projectId]} size={SUN_ICON_PX} />
+      )}
     </button>
   ));
 }

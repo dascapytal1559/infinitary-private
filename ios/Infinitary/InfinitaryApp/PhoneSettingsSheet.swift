@@ -533,7 +533,7 @@ struct PhoneSettingsSheet: View {
             swipeToDecide(appearance)
             if appearance.foldSeen { foldSplit(appearance) }
             if appearance.pencilSeen { pencilTop(appearance) }
-            if groupingShown(appearance) { crewGrouping(appearance) }
+            if groupingShown(appearance) { crewGrouping(appearance); projectLabels(appearance) }
         }
     }
 
@@ -563,6 +563,24 @@ struct PhoneSettingsSheet: View {
             Text(PhoneMessages.phoneSettingsCrewGroupingDeviceScope(computer: session.mac.name, device: label))
                 .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary).fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// Which mark a project's group wears on Home (`PhoneProjectLabels`), shown with the grouping switch and kept while
+    /// grouping is off.
+    private func projectLabels(_ appearance: PhoneAppearance) -> some View {
+        @Bindable var appearance = appearance
+        return VStack(alignment: .leading, spacing: PhoneTheme.space2) {
+            Text(PhoneMessages.phoneSettingsProjectLabels()).font(PhoneFont.headline)
+            Picker(PhoneMessages.phoneSettingsProjectLabels(), selection: $appearance.projectLabels) {
+                Text(PhoneMessages.phoneSettingsProjectLabelsIcons()).tag(PhoneProjectLabels.icons)
+                Text(PhoneMessages.phoneSettingsProjectLabelsNames()).tag(PhoneProjectLabels.names)
+            }
+            .pickerStyle(.segmented).labelsHidden()
+            .accessibilityIdentifier("phone-project-labels")
+            Text(PhoneMessages.phoneSettingsProjectLabelsDeviceScope(device: label))
+                .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.top, PhoneTheme.space3)
     }
 
     /// The captain's Approve and build (INF-4713): Infinitary, cards and panels included, follows the device's own Text

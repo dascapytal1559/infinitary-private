@@ -10,6 +10,7 @@ import {
   crewLabelsOf,
   crewLabelsSchema,
   defaultCardSizeSchema,
+  projectLabelsSchema,
   uiSizeSchema,
   washStrengthSchema,
 } from "./preferences";
@@ -19,6 +20,7 @@ import {
   crewModelNamesValue,
   dependencyArrowsValue,
   leftSideValue,
+  projectLabelsValue,
   queuedRowsValue,
   rightSideValue,
   sideBySideValue,
@@ -197,6 +199,20 @@ export const appearanceLines = {
       v.grouping === "project"
         ? m.settingsAppearanceCrewGroupedByProject()
         : m.settingsAppearanceCrewGroupedByComputer(),
+  },
+  "project-labels": {
+    fields: ["projectLabels"],
+    area: "appearance",
+    tier: "asked",
+    change: "inf:settings:appearance:set",
+    current: "inf:settings:appearance:get",
+    value: z.strictObject({ labels: projectLabelsSchema }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "What names each project group in the crew animation, when asked: icons (the default) shows the project's icon or initial, names shows its name in the icon's place. Only while the crew is grouped by project; it changes no project, task or grouping.",
+    toRequest: (v, current) => [{ ...(current as Appearance), projectLabels: v.labels }],
+    readValue: projectLabelsValue,
+    // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
+    done: (v) => `project labels show ${v.labels}`,
   },
   "ambient-away": {
     fields: ["ambientPlaysWhenAway"],

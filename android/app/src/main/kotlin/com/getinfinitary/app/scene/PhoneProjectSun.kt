@@ -6,6 +6,11 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
+import android.text.TextPaint
+import android.text.TextUtils
+import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.roundToInt
 
 /**
  * The project groups' suns in one frame (docs/crew-orbits.md, "Project suns"), as the iPhone's `PhoneSceneSuns`: each
@@ -24,18 +29,28 @@ class PhoneSceneSuns(val at: List<Sun>, val glow: Double) {
     /** The colors a project without an icon draws its initial in, as packed ARGB. */
     data class Tile(val fill: Int, val line: Int, val letter: Int)
 
+    /** What Names draws a project's name with: its color and Space Grotesk. */
+    data class Names(val color: Int, val face: Typeface)
+
     /** The pictures of the last roster drawn, so a board change redraws only what changed. */
     class Cache {
         private val drawn = HashMap<String, Pair<String, Bitmap>>()
 
-        fun read(roster: PhoneSceneRoster, projects: List<SceneBoard.Project>, icons: Map<String, ByteArray>, tile: Tile, light: Boolean): Pictures {
+        fun read(
+            roster: PhoneSceneRoster, projects: List<SceneBoard.Project>, icons: Map<String, ByteArray>, tile: Tile, light: Boolean,
+            names: Names? = null, scale: Double = 1.0,
+        ): Pictures {
             val images = HashMap<String, Bitmap>()
             for (group in groups(roster)) {
                 val hash = projects.firstOrNull { it.id == group.id.removePrefix(PhoneCrewGroups.PREFIX) }?.icon
                 val data = hash?.let { icons[it] }
-                val key = listOf(if (data == null) "initial" else hash, group.name, tile.toString()).joinToString("\n")
+                val room = nameRoom(group, roster, scale)
+                val mark = if (names != null) "name $room $names" else if (data == null) "initial" else hash
+                val key = listOf(mark, group.name, tile.toString()).joinToString("\n")
                 val held = drawn[group.id]?.takeIf { it.first == key }
-                val image = held?.second ?: picture(group.name, data, tile).also { drawn[group.id] = key to it }
+                val image = held?.second
+                    ?: (if (names != null) namePicture(group.name, room, names) else picture(group.name, data, tile))
+                        .also { drawn[group.id] = key to it }
                 images[group.id] = image
             }
             return Pictures(images, if (light) 0.12 else 0.1)
@@ -46,6 +61,37 @@ class PhoneSceneSuns(val at: List<Sun>, val glow: Double) {
         /** A sun's icon and its glow, in screen points. */
         const val ICON_POINTS = 30.0
         const val GLOW_POINTS = 46.0
+
+        /** The widest a name is drawn, in screen points. */
+        const val NAME_POINTS = 150.0
+
+        /** A picture's size in screen points. */
+        fun width(image: Bitmap): Double = image.width.toDouble() / SCALE
+        fun height(image: Bitmap): Double = image.height.toDouble() / SCALE
+
+        /**
+         * The widest a group's name may be drawn, in screen points: the groups sit on one row, so two names held to the
+         * distance between their centers never cover each other. 8 points keep them apart, and a touch target's 44 stay.
+         */
+        fun nameRoom(group: PhoneSceneRoster.Computer, roster: PhoneSceneRoster, scale: Double): Int {
+            val nearest = roster.computers.filter { it.id != group.id }.minOfOrNull { abs(it.x - group.x) }
+            val room = nearest?.let { it * scale - 8 } ?: NAME_POINTS
+            return room.coerceIn(44.0, NAME_POINTS).roundToInt()
+        }
+
+        /** The project's name on one line at 14 points medium, cut with an ellipsis at `room` points. */
+        fun namePicture(name: String, room: Int, names: Names): Bitmap {
+            val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = names.color; typeface = names.face; textSize = 14f * SCALE; textAlign = Paint.Align.CENTER
+                fontVariationSettings = "'wght' 500"
+            }
+            val line = TextUtils.ellipsize(name, paint, (room * SCALE).toFloat(), TextUtils.TruncateAt.END).toString()
+            val wide = ceil(paint.measureText(line).toDouble()).toInt().coerceIn(1, room * SCALE)
+            val tall = (ICON_POINTS * SCALE).toInt()
+            val bitmap = Bitmap.createBitmap(wide, tall, Bitmap.Config.ARGB_8888)
+            Canvas(bitmap).drawText(line, wide / 2f, tall / 2f - (paint.ascent() + paint.descent()) / 2, paint)
+            return bitmap
+        }
 
         /** Pixels a point of a sun's picture, enough for the densest screens. */
         private const val SCALE = 4

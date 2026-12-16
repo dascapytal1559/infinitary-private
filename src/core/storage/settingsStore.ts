@@ -612,6 +612,7 @@ export class SettingsStore {
       ...(this.get("ambient-away-plays") === true ? { ambientPlaysWhenAway: true } : {}),
       ...(this.get("crew-grouping") === "project" ? { crewGrouping: "project" as const } : {}),
       ...crewLabelsRow(this.get("crew-labels")),
+      ...(this.get("project-labels") === "names" ? { projectLabels: "names" as const } : {}),
       ...(this.get("card-view") === "list" ? { cardView: "list" as const } : {}),
       ...(this.get("side-by-side-views") === false ? { sideBySideViews: false } : {}),
       ...(this.get("left-side") === false ? { leftSide: false } : {}),
@@ -663,7 +664,8 @@ export class SettingsStore {
    * project is `crew-grouping`, kept only while chosen. Crew labels showing
    * a task's key or short title are `crew-labels`, kept only while chosen,
    * and the look keeps `showCrewModelNames` false for Off and true for every
-   * other choice, which an older build reads (`crewLabelsOf`), as the list view is
+   * other choice, which an older build reads (`crewLabelsOf`). Project names on
+   * the home page are `project-labels`, kept only while chosen, as the list view is
    * `card-view`, and side-by-side views are `side-by-side-views`, kept only
    * while off, as each side switched off is `left-side` or `right-side` and
    * the Tasks arrows
@@ -720,6 +722,7 @@ export class SettingsStore {
       ownColorThemes: _ownThemes,
       crewGrouping,
       crewLabels: _crewLabels,
+      projectLabels,
       cardView,
       sideBySideViews,
       leftSide,
@@ -758,6 +761,8 @@ export class SettingsStore {
     else this.remove("crew-grouping");
     if (labels === "key" || labels === "short") this.set("crew-labels", labels);
     else this.remove("crew-labels");
+    if (projectLabels === "names") this.set("project-labels", "names");
+    else this.remove("project-labels");
     if (cardView === "list") this.set("card-view", "list");
     else this.remove("card-view");
     if (sideBySideViews === false) this.set("side-by-side-views", false);

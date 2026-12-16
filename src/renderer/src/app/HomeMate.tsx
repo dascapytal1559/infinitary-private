@@ -151,6 +151,7 @@ export const HomeMate = memo(function HomeMate() {
   // Grouping the crew animation by project (docs/crew-orbits.md, "Grouping
   // by project"): the focused project, not a rest, picks the middle.
   const crewGrouping = useShellStore((s) => s.crewGrouping);
+  const projectLabels = useShellStore((s) => s.projectLabels);
   const projects = useBoardProjects();
   const grouping = useMemo(
     () =>
@@ -235,6 +236,7 @@ export const HomeMate = memo(function HomeMate() {
           teach={teach}
           focus={crewFocus}
           projectIcons={projectIcons}
+          projectLabels={projectLabels}
         >
           <Firstmate
             listening={listening}

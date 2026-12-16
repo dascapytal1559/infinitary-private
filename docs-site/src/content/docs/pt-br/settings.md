@@ -7,7 +7,7 @@ source:
   "#general":
     "29a5c99d0d2bd918"
   "#appearance":
-    "8bed6807b7926c5d"
+    "9c2e6be4316dd89b"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -118,6 +118,8 @@ Com **Seus painéis** desativado, a lista aparece abaixo do interruptor em **Aju
   Vem desligado e aparece enquanto você tiver dois projetos ou mais.
   A busca de comandos e o seu imediato também podem alterá-lo.
   Cada projeto aparece com seu ícone no centro da sua tripulação.
+- **Rótulos de projeto** escolhe o que identifica a tripulação de cada projeto no Início quando ela está agrupada por projeto: **Ícones**, o padrão, ou **Nomes**, que mostra ali o nome de cada projeto.
+  Aparece junto à opção de agrupamento e guarda a sua escolha enquanto o agrupamento está desligado.
 - **Véu da janela**, no Mac, define quanto da cor do tema cobre o fundo desfocado.
   40% é o padrão, o que mantém o texto legível sobre uma área de trabalho clara.
 - **Claro/Escuro do sistema**, uma chave dentro de **Tema**, vem desativado.

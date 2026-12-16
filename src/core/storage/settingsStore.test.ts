@@ -146,6 +146,27 @@ describe("SettingsStore preferences", () => {
     expect(new SettingsStore(db).getAppearance().crewGrouping).toBeUndefined();
   });
 
+  // INF-219, the captain's "toggle between project icon and project names",
+  // and the approved plan's "Icons by default": only Names is kept, in its own
+  // row, which an older build's stricter look never meets.
+  it("keeps Project labels set to Names only in its own row, and only while chosen", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const readRow = (key: string) =>
+      db.prepare("SELECT value FROM settings WHERE key = ?").get(key);
+    expect(settings.getAppearance().projectLabels).toBeUndefined();
+    settings.setAppearance({ theme: "dark", projectLabels: "names" });
+    expect(readRow("project-labels")).toBeDefined();
+    expect(String((readRow("appearance") as { value: string }).value)).not.toContain(
+      "projectLabels",
+    );
+    settings.setAppearance({ theme: "light", washStrength: 30 });
+    expect(new SettingsStore(db).getAppearance().projectLabels).toBe("names");
+    settings.setAppearance({ theme: "light", projectLabels: "icons" });
+    expect(readRow("project-labels")).toBeUndefined();
+    expect(new SettingsStore(db).getAppearance().projectLabels).toBeUndefined();
+  });
+
   // INF-10197's approved plan: "Show views side by side on wide windows" is
   // on by default and its off is kept in its own row, which an older build's
   // stricter look never meets; a later write of the look keeps the choice.

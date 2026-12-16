@@ -3712,6 +3712,10 @@ public enum PhoneMessages {
     public static func `phoneSettingsPencilTop`() -> String { PhoneWords.format("phoneSettingsPencilTop", []) }
     public static func `phoneSettingsPencilTopScope`() -> String { PhoneWords.format("phoneSettingsPencilTopScope", []) }
     public static func `phoneSettingsPrivacy`() -> String { PhoneWords.format("phoneSettingsPrivacy", []) }
+    public static func `phoneSettingsProjectLabels`() -> String { PhoneWords.format("phoneSettingsProjectLabels", []) }
+    public static func `phoneSettingsProjectLabelsDeviceScope`(`device`: String) -> String { PhoneWords.format("phoneSettingsProjectLabelsDeviceScope", [`device`]) }
+    public static func `phoneSettingsProjectLabelsIcons`() -> String { PhoneWords.format("phoneSettingsProjectLabelsIcons", []) }
+    public static func `phoneSettingsProjectLabelsNames`() -> String { PhoneWords.format("phoneSettingsProjectLabelsNames", []) }
     public static func `phoneSettingsSecretsApprovals`() -> String { PhoneWords.format("phoneSettingsSecretsApprovals", []) }
     public static func `phoneSettingsSetUpAgain`() -> String { PhoneWords.format("phoneSettingsSetUpAgain", []) }
     public static func `phoneSettingsSwipeToDecide`() -> String { PhoneWords.format("phoneSettingsSwipeToDecide", []) }
@@ -4603,6 +4607,10 @@ public enum PhoneMessages {
     public static func `settingsAppearanceKeepMaximized`() -> String { PhoneWords.format("settingsAppearanceKeepMaximized", []) }
     public static func `settingsAppearanceKeepMaximizedDescription`() -> String { PhoneWords.format("settingsAppearanceKeepMaximizedDescription", []) }
     public static func `settingsAppearanceOwnLook`(`computer`: String, `place`: String) -> String { PhoneWords.format("settingsAppearanceOwnLook", [`computer`, `place`]) }
+    public static func `settingsAppearanceProjectLabels`() -> String { PhoneWords.format("settingsAppearanceProjectLabels", []) }
+    public static func `settingsAppearanceProjectLabelsDescription`() -> String { PhoneWords.format("settingsAppearanceProjectLabelsDescription", []) }
+    public static func `settingsAppearanceProjectLabelsIcons`() -> String { PhoneWords.format("settingsAppearanceProjectLabelsIcons", []) }
+    public static func `settingsAppearanceProjectLabelsNames`() -> String { PhoneWords.format("settingsAppearanceProjectLabelsNames", []) }
     public static func `settingsAppearanceSideBySide`() -> String { PhoneWords.format("settingsAppearanceSideBySide", []) }
     public static func `settingsAppearanceSideBySideDescription`() -> String { PhoneWords.format("settingsAppearanceSideBySideDescription", []) }
     public static func `settingsAppearanceSize`() -> String { PhoneWords.format("settingsAppearanceSize", []) }
@@ -5899,6 +5907,7 @@ public enum PhoneMessages {
     public static func `settingsPlaceWordsInbox`() -> String { PhoneWords.format("settingsPlaceWordsInbox", []) }
     public static func `settingsPlaceWordsKeyboardPreset`() -> String { PhoneWords.format("settingsPlaceWordsKeyboardPreset", []) }
     public static func `settingsPlaceWordsNotifications`() -> String { PhoneWords.format("settingsPlaceWordsNotifications", []) }
+    public static func `settingsPlaceWordsProjectLabels`() -> String { PhoneWords.format("settingsPlaceWordsProjectLabels", []) }
     public static func `settingsPlaceWordsPurge`() -> String { PhoneWords.format("settingsPlaceWordsPurge", []) }
     public static func `settingsPlaceWordsReset`() -> String { PhoneWords.format("settingsPlaceWordsReset", []) }
     public static func `settingsPlaceWordsSize`() -> String { PhoneWords.format("settingsPlaceWordsSize", []) }
@@ -11451,6 +11460,10 @@ extension PhoneWords {
         "phoneSettingsPencilTop": [],
         "phoneSettingsPencilTopScope": [],
         "phoneSettingsPrivacy": [],
+        "phoneSettingsProjectLabels": [],
+        "phoneSettingsProjectLabelsDeviceScope": ["device"],
+        "phoneSettingsProjectLabelsIcons": [],
+        "phoneSettingsProjectLabelsNames": [],
         "phoneSettingsSecretsApprovals": [],
         "phoneSettingsSetUpAgain": [],
         "phoneSettingsSwipeToDecide": [],
@@ -12342,6 +12355,10 @@ extension PhoneWords {
         "settingsAppearanceKeepMaximized": [],
         "settingsAppearanceKeepMaximizedDescription": [],
         "settingsAppearanceOwnLook": ["computer", "place"],
+        "settingsAppearanceProjectLabels": [],
+        "settingsAppearanceProjectLabelsDescription": [],
+        "settingsAppearanceProjectLabelsIcons": [],
+        "settingsAppearanceProjectLabelsNames": [],
         "settingsAppearanceSideBySide": [],
         "settingsAppearanceSideBySideDescription": [],
         "settingsAppearanceSize": [],
@@ -13638,6 +13655,7 @@ extension PhoneWords {
         "settingsPlaceWordsInbox": [],
         "settingsPlaceWordsKeyboardPreset": [],
         "settingsPlaceWordsNotifications": [],
+        "settingsPlaceWordsProjectLabels": [],
         "settingsPlaceWordsPurge": [],
         "settingsPlaceWordsReset": [],
         "settingsPlaceWordsSize": [],
