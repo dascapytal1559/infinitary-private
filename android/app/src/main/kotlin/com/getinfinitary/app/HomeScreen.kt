@@ -622,7 +622,7 @@ private fun CardPage(
     val step = remember(card) { if (card.isPast) null else PhoneStepPassword.of(card) }
     var stepTyped by remember(card.id, step?.pass) { mutableStateOf("") }
     var stepComputer by remember(card.id, step?.pass) { mutableStateOf(step?.computers?.firstOrNull()?.id.orEmpty()) }
-    DisposableEffect(card.id, step?.pass) { onDispose { stepTyped = ""; stepFocused = false } }
+    DisposableEffect(card.id, step?.pass) { onDispose { stepTyped = "" } }
     // Like an ask, a card with a password field draws no plain reply field: its reply is typed on the back.
     val ownFields = ask != null || step != null
     var secretValues by remember(card.id) { mutableStateOf(emptyMap<String, String>()) }

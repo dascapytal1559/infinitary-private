@@ -17,6 +17,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentDataType
@@ -68,6 +69,8 @@ internal fun StepPasswordField(
     val named = step.computers.firstOrNull { it.id == computer } ?: step.computers.first()
     val label = PhoneMessages.`cardRequiredActionPasswordField`(`computer` = named.name)
     val shape = RoundedCornerShape(PhoneTheme.controlRadius)
+    // The field leaves the card with a turn to its back too, which must not leave the card thinking it still types.
+    DisposableEffect(step.pass) { onDispose { onFocus(false) } }
     Column(Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space2).onGloballyPositioned(onPlaced), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (step.computers.size > 1) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2), verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
