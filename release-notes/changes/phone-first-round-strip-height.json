@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "phone-first-round-strip-height",
+      "kind": "fix",
+      "area": "message-box",
+      "title": "Keep Home steady during a conversation's first reply on iPhone and iPad",
+      "body": "On iPhone and iPad Home, the space above the message box now keeps the height of two short exchanges on a conversation's first message too, so the first mate and crew stay still as the first reply grows.",
+      "noPicture": "The change shows only on iPhone and iPad Home above the message box; the change itself carries before and after pictures.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
