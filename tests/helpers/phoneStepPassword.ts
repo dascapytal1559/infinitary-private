@@ -11,9 +11,19 @@ const TITLE = "Finish setting up Xcode";
 const PASSWORD = "invented-phone-admin-password";
 const WRONG = "invented-wrong-password";
 
-/** The sudo the home's run asks; set before the core starts. */
-export function phoneStepSudo(): string {
-  return standInSudo("asks", PASSWORD).program;
+/**
+ * Runs `start` with the stand-in sudo the home's run asks, then puts the variable back: the core reads it once at
+ * boot, and a test worker's later homes must not inherit it.
+ */
+export async function withPhoneStepSudo<T>(start: () => Promise<T>): Promise<T> {
+  const prior = process.env.INFINITARY_STEP_SUDO;
+  process.env.INFINITARY_STEP_SUDO = standInSudo("asks", PASSWORD).program;
+  try {
+    return await start();
+  } finally {
+    if (prior === undefined) delete process.env.INFINITARY_STEP_SUDO;
+    else process.env.INFINITARY_STEP_SUDO = prior;
+  }
 }
 
 const steps = new WeakMap<Core, string>();

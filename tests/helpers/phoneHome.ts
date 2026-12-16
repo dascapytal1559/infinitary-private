@@ -108,7 +108,7 @@ import {
   seedPhoneSettings,
 } from "./phoneSettings";
 import { phoneSshControls } from "./phoneSsh";
-import { phoneStepPassword, phoneStepSudo } from "./phoneStepPassword";
+import { phoneStepPassword, withPhoneStepSudo } from "./phoneStepPassword";
 import { phoneTakeOverControls } from "./phoneTakeOver";
 import { phoneTalkControls, TALK_WRITES } from "./phoneTalk";
 import { seedTaskList, updateTaskList } from "./phoneTaskFixtures";
@@ -167,7 +167,6 @@ export async function startPhoneHome(
   let port = await claimedPort();
   process.env.INFINITARY_CONNECTION_LOOPBACK_PORT = String(port);
   process.env.INFINITARY_DNS_SD = standInDnsSd([]);
-  process.env.INFINITARY_STEP_SUDO = phoneStepSudo();
   const provider = await startMockProvider({ scenarios: [phoneRunCardCrew] });
   const googleStandIn = await startPhoneGoogle();
   // INF-4794: the home's phone sender posts to a stand-in relay, which pushes to the part's simulator.
@@ -213,47 +212,54 @@ export async function startPhoneHome(
   // INF-5531 piece 2: the `sql` read's query process, the core's own entry built as the app builds it. Only the
   // cards-reads part asks for it, so its controls build it there, before a card first reads the record.
   let sqlEntry: string | undefined;
-  const core = await startCore({
-    frameLib,
-    sqlProcess: {
-      spawn: () => {
-        if (!sqlEntry) throw new Error("The phone test home built no query process for this part");
-        return forkChildProcess(sqlEntry).spawn();
-      },
-    },
-    // A panel's background work runs in the real panel process, as in the app.
-    panelProcess: forkChildProcess(
-      join(import.meta.dirname, "..", "..", "src", "core", "panels", "panelProcess.ts"),
-    ),
-    app: {
-      version: "0.1.0",
-      platform: "test-os",
-      packaged: false,
-      userDataDir: userData,
-      appDir: join(import.meta.dirname, "..", ".."),
-      resourcesDir: join(root, "resources"),
-    },
-    openExternal: async () => {
-      throw new Error("The phone test home never opens an external page");
-    },
-    notifications: { supported: () => false, focused: () => false, show: () => {} },
-    presence: { getStartAtLogin: () => false, setStartAtLogin: () => {}, setShowInDock: () => {} },
-    voice: { modelReady: async () => false, ensureModel: async () => {} },
-    keychain: absentKeychain,
-    // INF-9469: keep the phone test home off the host disk so a filling CI disk never raises a warning.
-    diskDiscovery: async (paths) => new Map(paths.map((path) => [path, null])),
-    // INF-1109's phone approvals: real Secrets over disposable custody; this computer's confirmation counts each ask.
-    secrets: {
-      custody: disposableCustody(),
-      authentication: {
-        available: async () => phoneSecretsElsewhere.confirms,
-        confirm: async () => {
-          secretConfirms += 1;
-          return true;
+  const core = await withPhoneStepSudo(() =>
+    startCore({
+      frameLib,
+      sqlProcess: {
+        spawn: () => {
+          if (!sqlEntry)
+            throw new Error("The phone test home built no query process for this part");
+          return forkChildProcess(sqlEntry).spawn();
         },
       },
-    },
-  });
+      // A panel's background work runs in the real panel process, as in the app.
+      panelProcess: forkChildProcess(
+        join(import.meta.dirname, "..", "..", "src", "core", "panels", "panelProcess.ts"),
+      ),
+      app: {
+        version: "0.1.0",
+        platform: "test-os",
+        packaged: false,
+        userDataDir: userData,
+        appDir: join(import.meta.dirname, "..", ".."),
+        resourcesDir: join(root, "resources"),
+      },
+      openExternal: async () => {
+        throw new Error("The phone test home never opens an external page");
+      },
+      notifications: { supported: () => false, focused: () => false, show: () => {} },
+      presence: {
+        getStartAtLogin: () => false,
+        setStartAtLogin: () => {},
+        setShowInDock: () => {},
+      },
+      voice: { modelReady: async () => false, ensureModel: async () => {} },
+      keychain: absentKeychain,
+      // INF-9469: keep the phone test home off the host disk so a filling CI disk never raises a warning.
+      diskDiscovery: async (paths) => new Map(paths.map((path) => [path, null])),
+      // INF-1109's phone approvals: real Secrets over disposable custody; this computer's confirmation counts each ask.
+      secrets: {
+        custody: disposableCustody(),
+        authentication: {
+          available: async () => phoneSecretsElsewhere.confirms,
+          confirm: async () => {
+            secretConfirms += 1;
+            return true;
+          },
+        },
+      },
+    }),
+  );
   const scene = phoneSceneFixture(core, userData, () => connection.settled());
   const driftCard = phoneSceneDrift(core);
   const google = phoneGoogleControls(core, googleStandIn);

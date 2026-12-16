@@ -39,6 +39,9 @@ extension PhoneJourney {
         // The press takes the card off the phone while the command runs; the stand-in sudo refuses the wrong password
         // and the home raises the card again, which the pager then lists.
         showCard(title)
+        // The card still on screen at the press is the one the home takes down; the re-offered card carries the home's
+        // thread line about the refused run, which the first card never had.
+        XCTAssertTrue(app.buttons["thread-cue"].waitForPresence(timeout: 20), app.debugDescription)
         XCTAssertEqual(waitForPhonePredicate(emptied, object: nil, timeout: 20), .completed, "Run with password left the password in the field\n\(app.debugDescription)")
 
         // Drawn again with a new pass.

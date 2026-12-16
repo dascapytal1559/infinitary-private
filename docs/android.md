@@ -616,6 +616,7 @@ A journey back without some of its iPhone part's cards names them here with the 
 | `cards-diagram` | `testCardDiagramCover` | `CardsDiagramJourney` |
 | `cards-secret` | `testSecretAskKeptFromPhone` | `CardsSecretJourney` |
 | `cards-secret-bring` | `testSecretBringFromPhone` | `CardsSecretBringJourney` |
+| `cards-step-password` | `testStepPasswordFieldEmpties` | Phase 3 |
 | `cards-drafts` | `testCardDrafts` | `CardsDraftsJourney` |
 | `cards-run` | `testRunCard` | `CardsRunJourney` |
 | `cards-reads` | `testCardLiveReads` | `CardsReadsJourney` |

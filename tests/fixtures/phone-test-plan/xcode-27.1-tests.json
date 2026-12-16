@@ -141,6 +141,7 @@
   "InfinitaryUITests/PhoneJourney/testSentPicturesAndFiles",
   "InfinitaryUITests/PhoneJourney/testSettingsPages",
   "InfinitaryUITests/PhoneJourney/testSeveralComputers",
+  "InfinitaryUITests/PhoneJourney/testStepPasswordFieldEmpties",
   "InfinitaryUITests/PhoneJourney/testTakeOverFromThePhone",
   "InfinitaryUITests/PhoneJourney/testTaskFiles",
   "InfinitaryUITests/PhoneJourney/testTaskListFamilyFinishes",
