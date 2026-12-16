@@ -6,7 +6,7 @@ import type { DeviceSystem } from "./devices.ts";
  * "A step that runs in your terminal"): the exact command, the computers where
  * it may run, and the folder and version it must run in. Nothing runs on the
  * host's own say: the person presses Return in their terminal, or, for an
- * administrator command, types their password on the card.
+ * administrator command a window offers it for, types their password on the card.
  */
 /** The id of the first mate's own computer, as `computer_versions` and `move_task` name it. */
 export const TERMINAL_HOME_ID = "this-mac";
@@ -90,9 +90,11 @@ export type RequiredActionTerminal = {
   folder?: string;
   version?: string;
   /**
-   * The whole command runs as root, and is written without `sudo`: on a Mac
-   * or Linux computer the captain may type their password on the step's card,
-   * and everywhere else the command reads with sudo in front
+   * The whole command runs as root, and is written without `sudo`. For a Mac
+   * or Linux computer that supports it, a Mac window (a paired view included)
+   * draws a password field on the step's card and sends the password by its own
+   * request. Run in Terminal on a Mac or Linux computer runs it with sudo in
+   * front, and a window from before this fact reads it that way
    * (`administratorCommand`).
    */
   administrator?: true;

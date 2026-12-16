@@ -248,8 +248,9 @@ export class HostOps {
     source: "chrome" | "frame",
     cardTaskId: string | undefined,
   ): void {
-    // The password goes with its pass on `inf:cards:step-password`, never as a choice: a
-    // window or phone that draws no field leaves the card up, and Run in Terminal stays.
+    // The password goes with its pass on `inf:cards:step-password`, from a Mac window that
+    // draws the field, a paired view included. Chosen as a card choice it is refused, so the
+    // card stays up.
     if (chosen.effect?.kind === "host" && chosen.effect.op === PASSWORD_STEP_OP)
       throw new Error(m.cardRequiredActionPasswordElsewhere());
     if (chosen.effect?.kind !== "host" || chosen.effect.op !== TERMINAL_STEP_OP) return;

@@ -1298,7 +1298,7 @@ export class TaskDeliveries {
     this.writer.writeDeliveryRecords(id, { captainAction: kept });
   }
 
-  /** Only the captain's button, a fresh typed observation or their terminal's exit 0 finish this. */
+  /** Only the captain's button, a fresh typed observation or exit 0 of the step's own run finish this. */
   completeCaptainAction(
     id: string,
     generation: number,

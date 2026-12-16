@@ -71,8 +71,8 @@ export type TerminalStepsHost = {
 };
 
 /**
- * Run in Terminal on a step's card (docs/required-actions.md, "A step that
- * runs in your terminal"): the click checks the step is the one the card
+ * Run in Terminal and Run with password on a step's card (docs/required-actions.md).
+ * A Run in Terminal click checks the step is the one the card
  * shows and the window stands in front of a computer it names, then opens
  * it there; how it ended goes to the step's thread, completes a terminal
  * step on exit 0, and offers any other outcome again as It failed does.
@@ -80,7 +80,7 @@ export type TerminalStepsHost = {
 export class TerminalSteps {
   /** The computer each pressed step opens on, from its click's check to its start. */
   private readonly chosen = new Map<string, string>();
-  /** Steps open in a terminal now, by task, with the computer. */
+  /** Steps running now, by task: the computer, and which of the two buttons started the run. */
   private readonly running = new Map<string, { computer: string; password: boolean }>();
 
   constructor(private readonly host: TerminalStepsHost) {}
@@ -104,7 +104,7 @@ export class TerminalSteps {
    * Refuses a press before its card closes: `changed` for a press that is not
    * the step the card shows now, or the words to show for a window in front
    * of none of its computers (naming where to press), a computer that cannot
-   * open it, or a step already open in a terminal.
+   * open it, or a step already running.
    */
   check(arg: string | undefined, cardTaskId: string | undefined): TerminalStepRefusal | undefined {
     const press = this.press(arg);

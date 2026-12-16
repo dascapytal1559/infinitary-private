@@ -164,8 +164,7 @@ export function requiredActionCard(
             },
           ]
         : []),
-      // Each window drops it unless it stands in front of one of `on`
-      // (`terminalStepPress`); the step's own press, not a confirmation.
+      // A window that draws no password field drops it (`terminalStepFor`).
       ...(password
         ? [
             {
@@ -186,6 +185,8 @@ export function requiredActionCard(
             },
           ]
         : []),
+      // Each window drops it unless it stands in front of one of `on`
+      // (`terminalStepPress`); the step's own press, not a confirmation.
       ...(terminal
         ? [
             {

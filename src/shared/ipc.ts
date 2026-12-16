@@ -261,9 +261,9 @@ export const WORK_INVOKE_CHANNELS = CORE_INVOKE_CHANNELS.filter(isWorkInvokeChan
 
 /**
  * What only the person at this computer answers, in its own window: its yes
- * (docs/managed-policy.md, "A yes on this computer") and Run with password
- * (docs/required-actions.md). A command never reaches them, as the crew's
- * programs run commands.
+ * (docs/managed-policy.md, "A yes on this computer") and Run with password,
+ * which a paired view's window sends too (docs/required-actions.md). A command
+ * never reaches them, as the crew's programs run commands.
  */
 export const PERSON_HERE_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvokeChannel>([
   "inf:local-yes:answer",
