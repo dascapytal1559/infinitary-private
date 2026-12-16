@@ -675,6 +675,7 @@ function renderDeviceAdd(facts: Extract<WakeFacts, { kind: "device-add" }>): str
 
 /** How a step's run ended without completing it, as the first mate hears it once. */
 function renderTerminalStep(facts: Extract<WakeFacts, { kind: "terminal-step" }>): string {
+  // i18n-exempt: a wake served to the first mate, never shown to a person
   const lead = `[fm-op] the captain pressed ${facts.password ? "Run with password" : "Run in Terminal"} on step "${facts.card.title}" (${facts.task.key}, card ${facts.card.id}) on ${facts.computer}`;
   // i18n-exempt: a wake served to the first mate, never shown to a person
   const how =
