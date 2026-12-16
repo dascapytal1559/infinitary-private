@@ -314,6 +314,38 @@ describe("a builder's no-commit answer to its review's findings (INF-9867)", () 
     }
   });
 
+  // The host reads the builder's version before it returns a report, and the
+  // captain's merge click can land during that read: in agents-reach.spec.ts
+  // the builder's report on a check notice came 27 ms before the click, and
+  // its reviewer was steered to re-review the version being merged.
+  it("returns no report when the captain's merge click lands while the host reads its version", async () => {
+    const env = await reviewedBuilder();
+    try {
+      const builderId = env.taskId;
+      const reviewedAt = env.tasks.get(builderId)?.delivery?.reviewedAt ?? 0;
+      // Only the read for a reviewer fetches the task's own base.
+      let clicked = false;
+      vi.mocked(env.workspace.taskReviewBase).mockImplementation(async (_dir, _task, fetch) => {
+        if (fetch && !clicked) {
+          clicked = true;
+          seedDelivery(env.tasks, builderId, {
+            mergeAuthorization: standingApproval({ approvedHead: env.head, at: reviewedAt + 1 }),
+          });
+        }
+        return undefined;
+      });
+      const ops = env.ops.length;
+      await env.builderReports("call", HAND_OVER);
+      expect(clicked).toBe(true);
+      expect(env.rereads()).toHaveLength(0);
+      expect(env.ops.slice(ops)).toContainEqual(
+        expect.stringContaining(REVIEW_NEW_HEAD_NEXT.captain),
+      );
+    } finally {
+      env.repo.dispose();
+    }
+  });
+
   // The merge closes the builder before its review is dropped: a report
   // landing between the two is not re-reviewed.
   it("returns no report once the builder closed while its review is still open", async () => {
