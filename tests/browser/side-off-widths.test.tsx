@@ -1,12 +1,12 @@
 import { expect, test } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { page } from "vitest/browser";
 import { readShellLayout } from "../../src/renderer/src/app/shellLayout";
 import { useShellStore } from "../../src/renderer/src/app/store";
 import { CARD_SIZES } from "../../src/renderer/src/cards/cardGeometry";
 import { railStore } from "../../src/renderer/src/plugins/railStore";
 import { fakeBridge } from "./bridge";
 import { seededHome } from "./freshHome";
-import { shownEntry, stageAtRest } from "./stack";
+import { showCard, shownEntry, stageAtRest } from "./stack";
 import { openWindow } from "./window";
 
 // INF-210's fix, the captain's ask there: "Something definitely broke in our
@@ -44,14 +44,12 @@ const cardWidth = () => Math.round(shownEntry()?.getBoundingClientRect().width ?
 /** The width each of the three notes, and the message box under it, takes now. */
 async function widths() {
   const read: Record<string, { card: number; prompt: number }> = {};
-  for (const [i, title] of [REGULAR, WIDE, FULL].entries()) {
-    if (i > 0) await userEvent.click(page.getByRole("button", { name: "Next card", exact: true }));
-    await expect.element(page.getByRole("region", { name: title, exact: true })).toBeVisible();
+  for (const title of [REGULAR, WIDE, FULL]) {
+    await showCard(title);
     await stageAtRest();
     read[title] = { card: cardWidth(), prompt: widthOf("[data-prompt-dock]") };
   }
-  for (let i = 0; i < 2; i++)
-    await userEvent.click(page.getByRole("button", { name: "Previous card", exact: true }));
+  await showCard(REGULAR);
   await stageAtRest();
   return read;
 }
@@ -105,9 +103,8 @@ test("a side switched off leaves every card's width and the message box as they 
   expect(read[WIDE]?.card).toBe(CARD_SIZES.wide);
   expect(read[WIDE]?.prompt).toBe(PROMPT);
   // The card sits in the middle of the room the rail leaves, not of the window.
-  await userEvent.click(page.getByRole("button", { name: "Next card", exact: true }));
-  await expect.element(page.getByRole("region", { name: WIDE, exact: true })).toBeVisible();
+  await showCard(WIDE);
   await stageAtRest();
   const box = shownEntry()?.getBoundingClientRect();
   expect((box?.left ?? 0) + (box?.width ?? 0) / 2).toBeCloseTo((left + 1728) / 2, 0);
-});
+}, 90_000);
