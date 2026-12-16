@@ -523,6 +523,7 @@ export class JoinedHome {
       rmSync(join(this.dir, SMALLER_SIZE_FILE), { force: true });
       rmSync(join(this.dir, PANEL_PROJECTS_FILE), { force: true });
       rmSync(join(this.dir, CREW_LABELS_FILE), { force: true });
+      rmSync(join(this.dir, PROJECT_LABELS_FILE), { force: true });
     }
     this.noteLeft(note, unfinished, deviceId);
   }

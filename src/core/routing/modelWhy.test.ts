@@ -260,4 +260,57 @@ describe("a decision saved today keeps each model's levels and outcome (INF-1173
       unplaced: 4,
     });
   });
+
+  // INF-234: Why this model states each candidate's applied floor (2% vs 10%).
+  it("states a candidate's applied 2% floor on the kept-review note and passed-over row", () => {
+    const why = taskFactsOf(
+      {
+        key: "INF-234",
+        status: "done",
+        title: "Review the change",
+        model: "anthropic-claude/claude-opus-5-5",
+        tier: "high",
+        delivery: null,
+        modelReason: {
+          rule: "R9",
+          asked: "high",
+          served: "high",
+          work: "review",
+          kind: "review",
+        },
+        modelChoice: {
+          decidedBy: "only-candidate",
+          floorPercent: 10,
+          reviewer: "kept",
+          candidates: [
+            {
+              model: "anthropic-claude/claude-opus-5-5",
+              picked: true,
+              band: "conserve",
+              percentRemaining: 40,
+              floorPercent: 10,
+              outcome: "chosen",
+              levels: ["high"],
+            },
+            {
+              model: "openai-codex/gpt-6.1-sol",
+              picked: false,
+              band: "near_floor",
+              percentRemaining: 2,
+              floorPercent: 2,
+              passedOver: true,
+              outcome: "allowance",
+              levels: ["high"],
+            },
+          ],
+        },
+      } as never,
+      nameOf,
+    ).why;
+    expect(seen(why)).toMatchObject({
+      model:
+        "gpt-6.1-sol, the other provider's model at this level, had 2% or less left, so the review stayed on the builder's provider.",
+      others: [{ name: "gpt-6.1-sol", note: "2% or less left", dimmed: true }],
+    });
+  });
 });

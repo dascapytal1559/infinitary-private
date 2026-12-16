@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "id": "fork-expiry-ranking-fixes",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "Expiring allowance ranking keeps budgets, reserves and floor marks accurate",
+      "body": "Spending budgets no longer get a last-day pull, your first mate's 15% reserve now counts work already running on that account, quick classification and program questions use your first mate's account above its floor without skipping sibling accounts, and Why this model draws each model's actual 2% or 10% floor.",
+      "picture": {
+        "dark": "fork-expiry-ranking-fixes-dark.webp",
+        "light": "fork-expiry-ranking-fixes-light.webp",
+        "alt": "Why this model for a review showing Claude Opus 5.5 at 40% with a 10% floor mark and GPT-6.1 Sol at 2% with a 2% floor mark and the line noting it had 2% or less left."
+      },
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

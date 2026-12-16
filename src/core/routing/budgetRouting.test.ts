@@ -87,6 +87,65 @@ describe("a budgeted connection beside a subscription on pace", () => {
     expect(serves(10)).toEqual({ provider: codex.provider, id: codex.id });
     expect(serves(12)).toEqual({ provider: codex.provider, id: codex.id });
   });
+
+  // INF-234: a weekly spending budget in its last day gets neither the 10x
+  // expiry pull nor the 2% last-day floor, so real-money spend is not pulled
+  // ahead of a subscription.
+  it("gives a weekly spending budget no last-day pull or 2% floor drop", () => {
+    // Sunday 18:00 local: 6 hours left in the Monday-start week.
+    const sundayEvening = new Date(2026, 10, 22, 18).getTime();
+    const ledger: AccountSpend[] = [
+      { accountId: "acct_gateway", cost: 92, records: 5, unpriced: 0, uncounted: 0 },
+    ];
+    const budget = budgetRow(
+      {
+        accountId: "acct_gateway",
+        providerId: PROVIDER,
+        providerLabel: "Team gateway",
+        label: "Team gateway",
+        budget: { usd: 100, period: "week" },
+      },
+      () => ledger,
+      sundayEvening,
+    );
+    if (!budget) throw new Error("A priced week gives a reading");
+    const evenCodex = {
+      ...codexRow,
+      windows: parseCodexUsage(
+        {
+          plan_type: "pro",
+          rate_limit: {
+            primary_window: {
+              used_percent: 50,
+              reset_after_seconds: 3.5 * 86_400,
+              limit_window_seconds: 604_800,
+            },
+          },
+        },
+        sundayEvening,
+      ).windows,
+    };
+    const models = [custom, codex];
+    const catalog = buildModelsCatalog(
+      models,
+      [budget, evenCodex],
+      new Date(sundayEvening).toISOString(),
+      sundayEvening,
+    ).models;
+    const budgetModel = catalog.find((m) => m.provider === PROVIDER);
+    expect(budgetModel?.floorPercent).toBe(10);
+    // 8% left in the last 6 hours of a weekly budget stays near-floor (10%), so
+    // the subscription on pace wins rather than pulling work onto pay-per-use.
+    const decision = route({
+      catalog,
+      available: models,
+      slotted: models.map((model) => ({ provider: model.provider, id: model.id, slot: "medium" })),
+      pins: [],
+      bucket: "medium",
+    });
+    expect(decision.choice).toEqual({ provider: codex.provider, id: codex.id });
+    expect(decision.candidates.find((c) => c.provider === PROVIDER)?.band).toBe("near_floor");
+  });
 });
 
 /**

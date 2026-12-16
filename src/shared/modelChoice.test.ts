@@ -69,4 +69,32 @@ describe("modelChoiceLine - a review's provider (INF-9161)", () => {
       "The review went to a provider other than the builder's, passing over Claude Opus 5.5, which had more allowance to spare.",
     );
   });
+
+  // INF-234: each candidate's own floorPercent overrides ModelChoice.floorPercent.
+  it("uses a candidate's applied 2% floor for kept reviews and band comparisons", () => {
+    const kept: ModelChoice = {
+      decidedBy: "only-candidate",
+      floorPercent: 10,
+      reviewer: "kept",
+      candidates: [
+        { ...claude, picked: true, floorPercent: 10 },
+        { ...sol, percentRemaining: 2, picked: false, passedOver: true, floorPercent: 2 },
+      ],
+    };
+    expect(modelChoiceLine(kept, name)).toBe(
+      "GPT-6.1 Sol, the other provider's model at this level, had 2% or less left, so the review stayed on the builder's provider.",
+    );
+
+    const byBand: ModelChoice = {
+      decidedBy: "band",
+      floorPercent: 10,
+      candidates: [
+        { ...claude, picked: true, floorPercent: 10 },
+        { ...sol, percentRemaining: 2, picked: false, floorPercent: 2 },
+      ],
+    };
+    expect(modelChoiceLine(byBand, name)).toBe(
+      "Claude Opus 5.5 had more allowance to spare than GPT-6.1 Sol, which had 2% or less left.",
+    );
+  });
 });

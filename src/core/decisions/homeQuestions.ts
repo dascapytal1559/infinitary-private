@@ -56,8 +56,14 @@ export function startHomeQuestions({
     // Whoever observes a typed cut-off records it on the account.
     noteCutOff,
   };
-  const selectQuestionAccount = (taskId: string, piProviderId: string) =>
-    accounts.selectForSpawn(taskId, piProviderId);
+  const selectQuestionAccount = async (taskId: string, piProviderId: string) => {
+    const pick = await accounts.pickForSpawn(taskId, piProviderId);
+    pick.record();
+    pick.selected();
+    return pick.accountId
+      ? { accountId: pick.accountId, ...(pick.reserved ? { reserved: true as const } : {}) }
+      : undefined;
+  };
   const { decisions, moveKeys: moveDecisionKeys } = startHomeDecisions({
     paths,
     standIns,

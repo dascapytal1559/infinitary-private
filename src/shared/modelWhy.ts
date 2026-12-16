@@ -1,7 +1,7 @@
 import { formatDate, formatNumber } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
 import { levelWord } from "./levelWords";
-import type { ModelChoice, ModelChoiceCandidate } from "./modelChoice";
+import { candidateFloorPercent, type ModelChoice, type ModelChoiceCandidate } from "./modelChoice";
 import type { ModelReason } from "./modelReason";
 
 /**
@@ -128,7 +128,7 @@ export function modelNote(
       ? m.modelChoiceReviewKeptCredits({ model: modelName(passed.model) })
       : m.modelChoiceReviewKept({
           model: modelName(passed.model),
-          floor: formatNumber(choice.floorPercent),
+          floor: formatNumber(candidateFloorPercent(passed, choice.floorPercent)),
         });
   if (choice.reviewer === "away" && passed)
     return m.modelChoiceReviewAway({ model: modelName(passed.model) });
@@ -181,7 +181,9 @@ export function otherModelNote(
     case "reviewer":
       return m.modelWhyOutcomeReviewer();
     case "allowance":
-      return m.modelWhyOutcomeAllowance({ floor: formatNumber(choice.floorPercent) });
+      return m.modelWhyOutcomeAllowance({
+        floor: formatNumber(candidateFloorPercent(candidate, choice.floorPercent)),
+      });
     case "turns":
       return m.modelWhyOutcomeTurns();
     default:
@@ -191,7 +193,9 @@ export function otherModelNote(
   // placement passed over (INF-9161).
   if (candidate.passedOver)
     return choice.reviewer === "kept"
-      ? m.modelWhyOutcomeAllowance({ floor: formatNumber(choice.floorPercent) })
+      ? m.modelWhyOutcomeAllowance({
+          floor: formatNumber(candidateFloorPercent(candidate, choice.floorPercent)),
+        })
       : m.modelWhyOutcomeReviewer();
   if (candidate.placedWorkPoints !== undefined)
     return m.modelWhyPlacedWork({

@@ -487,6 +487,7 @@ export function route(input: RoutingInput): RoutingDecision {
       ...(typeof model.lastsThroughReset === "boolean"
         ? { lastsThroughReset: model.lastsThroughReset }
         : {}),
+      ...(typeof model.floorPercent === "number" ? { floorPercent: model.floorPercent } : {}),
       band: bandOf(model),
       status: "not reached",
       ...(placed.levels.length > 0 ? { outcome: "not-reached" as const } : {}),

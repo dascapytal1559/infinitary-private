@@ -222,10 +222,11 @@ struct MessageComposer: View {
         // The count runs only while Home is shown, the app is open, the phone is upright and the first mate is idle.
         let readable = messageContext.cardsVisible && phase == .active && !compact && !session.firstmateBusy
         let cardUp = messageContext.cardsVisible && messageContext.cardShown
-        let older = cardUp || messageContext.pencilRoom || rounds.count < 2 ? nil : rounds[1]
         let longer = PhoneStrip.runsLonger(cardUp: cardUp, pencilRoom: messageContext.pencilRoom)
+        let older = longer && rounds.count >= 2 ? rounds[1] : nil
         let room = PhoneStrip.room(newest: newestHeight, older: older == nil ? nil : olderHeight,
-                                   newestHasReply: rounds[0].sentAsMessage, twoOneLineRounds: twoRoundsHeight, gap: 12)
+                                   newestHasReply: rounds[0].sentAsMessage, longer: longer,
+                                   twoOneLineRounds: twoRoundsHeight, gap: 12)
         let olderGone = hidden || !room.showsOlder
         return round(rounds[0], newest: true, longer: longer)
             .fixedSize(horizontal: false, vertical: true)

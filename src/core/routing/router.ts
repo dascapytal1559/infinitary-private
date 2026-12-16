@@ -644,6 +644,35 @@ export class Router {
         : offset +
           pins.length +
           fallbackRank(decision.bucket, decision.servedBucket ?? decision.bucket);
+    const candidates = decision.candidates.map((candidate) => {
+      const ranked = (catalog as RankedModel[]).find(
+        (model) => servedModelKey(model) === `${candidate.provider}/${candidate.model}`,
+      );
+      return {
+        ...candidate,
+        ...(ranked?.rawSpendPriority !== undefined
+          ? { rawSpendPriority: ranked.rawSpendPriority }
+          : {}),
+        ...(ranked?.accountId ? { accountId: ranked.accountId } : {}),
+        ...(ranked?.measuredAt !== undefined ? { measuredAt: ranked.measuredAt } : {}),
+        ...(ranked?.resetsAtMs !== undefined ? { resetsAtMs: ranked.resetsAtMs } : {}),
+        ...(ranked?.heldReadingAt !== undefined ? { heldReadingAt: ranked.heldReadingAt } : {}),
+        ...(ranked?.budget ? { budget: ranked.budget } : {}),
+        ...(ranked?.charge ? { charge: ranked.charge } : {}),
+      };
+    });
+    const candidateFloors = new Set(
+      candidates
+        .filter(
+          (candidate) =>
+            candidate.status.startsWith("picked") || candidate.status.startsWith("eligible"),
+        )
+        .flatMap((candidate) =>
+          candidate.floorPercent !== undefined ? [candidate.floorPercent] : [],
+        ),
+    );
+    const floorPercent =
+      candidateFloors.size === 1 ? ([...candidateFloors][0] as number) : CREW_NEAR_FLOOR_PERCENT;
     return {
       result,
       accountId: decision.choice
@@ -660,23 +689,7 @@ export class Router {
       ...spentAt,
       ...creditsAtLevel(decision, catalog as RankedModel[], options.pool),
       ...(decision.unplaced !== undefined ? { unplaced: decision.unplaced } : {}),
-      candidates: decision.candidates.map((candidate) => {
-        const ranked = (catalog as RankedModel[]).find(
-          (model) => servedModelKey(model) === `${candidate.provider}/${candidate.model}`,
-        );
-        return {
-          ...candidate,
-          ...(ranked?.rawSpendPriority !== undefined
-            ? { rawSpendPriority: ranked.rawSpendPriority }
-            : {}),
-          ...(ranked?.accountId ? { accountId: ranked.accountId } : {}),
-          ...(ranked?.measuredAt !== undefined ? { measuredAt: ranked.measuredAt } : {}),
-          ...(ranked?.resetsAtMs !== undefined ? { resetsAtMs: ranked.resetsAtMs } : {}),
-          ...(ranked?.heldReadingAt !== undefined ? { heldReadingAt: ranked.heldReadingAt } : {}),
-          ...(ranked?.budget ? { budget: ranked.budget } : {}),
-          ...(ranked?.charge ? { charge: ranked.charge } : {}),
-        };
-      }),
+      candidates,
       ...(decision.decidedBy
         ? {
             selection: {
@@ -687,7 +700,7 @@ export class Router {
                     ? ("named" as const)
                     : ("pinned" as const)
                   : decision.decidedBy,
-              floorPercent: CREW_NEAR_FLOOR_PERCENT,
+              floorPercent,
               computer: pool?.place ?? "home",
               ...(decision.turns ? { turns: true as const } : {}),
               ...(decision.reviewer

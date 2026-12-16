@@ -628,6 +628,62 @@ describe("INF-443 learned placed-work ranking", () => {
     expect(candidate.charge.windows[0].points).toBeGreaterThan(0);
     w.db.close();
   });
+
+  // INF-234: several crew starts within one reading period must not drain the
+  // first mate's account past its 15% reserve; raw percentRemaining on the
+  // record stays untouched.
+  it("reserves the first mate's account once placed work brings headroom to 15% or less", async () => {
+    const w = world();
+    w.learn();
+    const lastDayFlagship: QuotaProviderView = {
+      ...row("grok", "mini-grok", 19),
+      windows: [{ ...row("grok", "mini-grok", 19).windows[0]!, resetsAtMs: AT + 6 * 3600_000 }],
+    };
+    const freshSibling: QuotaProviderView = {
+      ...row("grok", "mini-grok-2", 80),
+      windows: [{ ...row("grok", "mini-grok-2", 80).windows[0]!, resetsAtMs: AT + 5 * 86_400_000 }],
+    };
+    w.scores.observe("mini", snapshot(AT, [lastDayFlagship, freshSibling]));
+    const selector = new AccountSelector({
+      decisions: w.decisions,
+      placedWork: w.scores,
+      quota: { latest: () => snapshot(AT, [lastDayFlagship, freshSibling]) },
+      flagshipAccountId: () => "mini-grok",
+      pool: {
+        list: () => [
+          { id: "mini-grok", providerId: "xai", label: "Personal", enabled: true },
+          { id: "mini-grok-2", providerId: "xai", label: "Work", enabled: true },
+        ],
+        connectedSync: () => true,
+        withheldReason: () => undefined,
+        pinnedAccount: () => undefined,
+        markSelected: () => {},
+      },
+    });
+    // Before work is placed, 19% > 15% in its last day beats the fresh sibling.
+    expect(await selector.selectForSpawn("burst-1", "xai")).toBe("mini-grok");
+    w.seed("burst-1", "mini");
+    w.route("burst-1");
+
+    // Once placed tasks charge mini-grok to 15% or less, the next start in the
+    // same reading period shifts to the sibling even though mini-grok's raw
+    // 19% reading and last-day spendPriority still beat it.
+    w.seed("burst-2", "mini");
+    w.route("burst-2");
+    expect(await selector.selectForSpawn("burst-3", "xai")).toBe("mini-grok-2");
+    const saved = w.db
+      .prepare(
+        "SELECT reasons_json, facts_json FROM decisions WHERE kind = 'account' AND task_id = 'burst-3'",
+      )
+      .get() as { reasons_json: string; facts_json: string };
+    const flagshipFact = JSON.parse(saved.facts_json).candidates.find(
+      (c: { accountId: string }) => c.accountId === "mini-grok",
+    );
+    expect(flagshipFact.percentRemaining).toBe(19);
+    expect(flagshipFact.status).toBe("skipped: reserved for the first mate");
+    expect(JSON.parse(saved.reasons_json).join(" ")).toContain("after placed work (19% read)");
+    w.db.close();
+  });
   it("a fresh unpriced allowance keeps the old twelve-task order, without a one-task restriction", () => {
     vi.useFakeTimers();
     vi.setSystemTime(AT);

@@ -25,8 +25,8 @@ import { ProviderDecisionModel } from "./providerDecisionModel";
 /**
  * The home's decision models (S7): one core-wide service any module may ask
  * a typed, bounded question of. Its default answerer is the ADAPTER - one
- * bounded call on the cheapest slotted model, with the same
- * non-flagship-first account walk S3 shipped - served by Pi in process or,
+ * bounded call on the cheapest slotted model, using the flagship account
+ * only above its floor or as a last resort - served by Pi in process or,
  * since W1 S10, by the machine's own Claude client on its default login.
  */
 export function startHomeDecisions(options: {
@@ -56,11 +56,8 @@ export function startHomeDecisions(options: {
     AdaptedDecisionModelOptions,
     "availableModels" | "namedModels" | "capabilityFor" | "quotaModels" | "sessions" | "noteCutOff"
   >;
-  /** AccountSelector.selectForSpawn, so the burn is attributable. */
-  selectAccount: (
-    taskId: string,
-    piProviderId: string,
-  ) => string | undefined | Promise<string | undefined>;
+  /** AccountSelector.pickForSpawn / selectForSpawn, so the burn is attributable. */
+  selectAccount: AdaptedDecisionModelOptions["selectAccount"];
   mergeUseOff?: () => void;
   recordUsage: NonNullable<DecisionModelsOptions["recordUsage"]>;
   onNote: (text: string) => void;
@@ -139,7 +136,10 @@ export function startHomeDecisions(options: {
         return new ProviderDecisionModel({
           provider,
           model,
-          selectAccount: (taskId) => selectAccount(taskId, provider),
+          selectAccount: async (taskId) => {
+            const picked = await selectAccount(taskId, provider);
+            return typeof picked === "string" ? picked : picked?.accountId;
+          },
           runtimeFor: (accountId) => vault.runtimeFor(accountId),
           onUnauthorized: (accountId) => vault.renew(accountId, "vendor_rejected"),
           ...(baseUrl ? { baseUrl } : {}),

@@ -20868,6 +20868,7 @@ ${events}` : prompt;
     usd: number().finite().positive(),
     period: _enum(SPEND_PERIODS)
   });
+  const SPEND_WINDOW_ID = "budget";
   const quotaBudgetSchema = accountBudgetSchema.extend({
     spent: number().nonnegative(),
     partial: boolean()
@@ -21468,6 +21469,12 @@ ${events}` : prompt;
      * first (or is spent). Absent means the runway is unknown.
      */
     lastsThroughReset: boolean().optional(),
+    /**
+     * The near-floor percentage that applied to this model's scope
+     * (`ScopeSignals.floorPercent`): 2 in a non-budget long cycle's last day,
+     * 10 otherwise. Absent when headroom is unknown or on older catalogs.
+     */
+    floorPercent: number().optional(),
     /**
      * Every allowance serving this model is spent, and an account serving it
      * answers on credits (`answersOnCredits`): the model still routes, in the
@@ -27394,16 +27401,17 @@ ${events}` : prompt;
       } : { status: "through_reset", confidence: anyEarly ? "early" : "established" };
     }
     const cycleOf = (entry) => entry.signals.kind === "measured" ? entry.signals.cycleSeconds : entry.window.windowSeconds ?? 0;
+    const isBudgetWindow = (entry) => input.budget === true || entry.window.id === SPEND_WINDOW_ID;
     let spendPriority;
     if (unmeasurableWindowIds.length === 0 && perWindow.length > 0) {
       const long = perWindow.filter((entry) => cycleOf(entry) > SESSION_MAX_SECONDS);
-      const scores = (long.length > 0 ? long : perWindow).flatMap(({ signals }) => {
+      const scores = (long.length > 0 ? long : perWindow).flatMap((entry) => {
+        const { signals } = entry;
         if (signals.kind !== "measured") return [];
         const remaining = signals.reservePercentPoints + signals.timeRemainingPercent;
         const remainingSeconds = signals.cycleSeconds * signals.timeRemainingPercent / 100;
-        return [
-          remaining / signals.timeRemainingPercent * expiryWeight(signals.cycleSeconds, remainingSeconds)
-        ];
+        const weight = isBudgetWindow(entry) ? 1 : expiryWeight(signals.cycleSeconds, remainingSeconds);
+        return [remaining / signals.timeRemainingPercent * weight];
       });
       let score = scores.length > 0 ? Math.min(...scores) : 1;
       for (const entry of perWindow) {
@@ -27413,13 +27421,26 @@ ${events}` : prompt;
       }
       spendPriority = Math.max(-SPEND_PRIORITY_CLAMP, Math.min(SPEND_PRIORITY_CLAMP, score));
     }
-    const nearFloor = perWindow.some((entry) => {
-      const { percentRemaining, resetsAtMs } = entry.window;
-      if (percentRemaining === void 0) return false;
+    const windowFloor = (entry) => {
+      if (isBudgetWindow(entry)) return CREW_NEAR_FLOOR_PERCENT;
+      const { resetsAtMs } = entry.window;
       const left = resetsAtMs === void 0 ? 0 : resetsAtMs - input.nowMs;
       const lastDay = cycleOf(entry) > DAY_SECONDS && left > 0 && left < DAY_SECONDS * 1e3;
-      return percentRemaining <= (lastDay ? CREW_LAST_DAY_FLOOR_PERCENT : CREW_NEAR_FLOOR_PERCENT);
-    });
+      return lastDay ? CREW_LAST_DAY_FLOOR_PERCENT : CREW_NEAR_FLOOR_PERCENT;
+    };
+    let triggeredFloor;
+    let limitingFloor;
+    for (const entry of perWindow) {
+      const { percentRemaining } = entry.window;
+      if (percentRemaining === void 0) continue;
+      const floor = windowFloor(entry);
+      if (entry.window.id === limitingWindowId) limitingFloor = floor;
+      if (percentRemaining <= floor) {
+        triggeredFloor = triggeredFloor === void 0 ? floor : Math.max(triggeredFloor, floor);
+      }
+    }
+    const nearFloor = triggeredFloor !== void 0;
+    const floorPercent = effectivePercentRemaining === void 0 ? void 0 : triggeredFloor ?? limitingFloor ?? CREW_NEAR_FLOOR_PERCENT;
     return {
       scope: input.scope,
       boundedBy,
@@ -27429,6 +27450,7 @@ ${events}` : prompt;
       runway,
       ...spendPriority !== void 0 ? { spendPriority } : {},
       ...effectivePercentRemaining !== void 0 ? { nearFloor } : {},
+      ...floorPercent !== void 0 ? { floorPercent } : {},
       ...unmeasurableWindowIds.length > 0 ? { unmeasurableWindowIds } : {}
     };
   }
@@ -27475,13 +27497,15 @@ ${events}` : prompt;
   function providerScopes(row, nowMs) {
     if (row.status !== "ok" || row.stale) return { combined: false, scopes: [] };
     const { combined, bounding, scoped } = classifyProviderWindows(row.provider, row.windows);
-    const allModels = bounding.length > 0 ? scopeSignals({ scope: "all_models", windows: bounding, nowMs }) : void 0;
+    const budget = row.budget ? { budget: true } : {};
+    const allModels = bounding.length > 0 ? scopeSignals({ scope: "all_models", windows: bounding, nowMs, ...budget }) : void 0;
     const scopes = [...scoped.entries()].map(
       ([scope, extra]) => scopeSignals({
         scope,
         // A named scope is bounded by the account-wide windows plus its own.
         windows: [...bounding, ...extra],
-        nowMs
+        nowMs,
+        ...budget
       })
     );
     return { combined, ...allModels ? { allModels } : {}, scopes };

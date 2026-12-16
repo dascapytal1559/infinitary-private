@@ -73,6 +73,12 @@ export const modelChoiceCandidateSchema = z.object({
    * (routing's `credits` band); its `band` then reads `near_floor`.
    */
   onCredits: z.literal(true).optional(),
+  /**
+   * The near-floor percentage that applied to this model (2 in a non-budget
+   * long cycle's last day, 10 otherwise); absent on older rows, which fall
+   * back to `ModelChoice.floorPercent`.
+   */
+  floorPercent: z.number().optional(),
   percentRemaining: z.number().optional(),
   /** The score it was ranked by, after placed work where placed work applied. */
   spendPriority: z.number().optional(),
@@ -127,6 +133,14 @@ export const modelChoiceSchema = z.object({
 });
 export type ModelChoice = z.infer<typeof modelChoiceSchema>;
 
+/** The near-floor percentage that applied to one candidate, falling back to the decision's floor. */
+export function candidateFloorPercent(
+  candidate: Pick<ModelChoiceCandidate, "floorPercent">,
+  fallback: number,
+): number {
+  return candidate.floorPercent ?? fallback;
+}
+
 /** Each allowance band, as the comparison names it. */
 export function bandWords(band: CrewBand, floorPercent: number, onCredits?: boolean): string {
   if (onCredits) return "Allowance used up, keeps going on credits";
@@ -175,7 +189,7 @@ export function modelChoiceLine(
       ? m.modelChoiceReviewKeptCredits({ model: modelName(passed.model) })
       : m.modelChoiceReviewKept({
           model: modelName(passed.model),
-          floor: formatNumber(choice.floorPercent),
+          floor: formatNumber(candidateFloorPercent(passed, choice.floorPercent)),
         });
   }
   if (choice.reviewer === "away" && passed)
@@ -186,7 +200,7 @@ export function modelChoiceLine(
   switch (choice.decidedBy) {
     case "band":
       return runnerUp?.band
-        ? `${name} had more allowance to spare than ${modelName(runnerUp.model)}, which ${lowerBandClause(runnerUp.band, choice.floorPercent, runnerUp.onCredits)}.`
+        ? `${name} had more allowance to spare than ${modelName(runnerUp.model)}, which ${lowerBandClause(runnerUp.band, candidateFloorPercent(runnerUp, choice.floorPercent), runnerUp.onCredits)}.`
         : `${name} had more allowance to spare than the other models.`;
     case "spend-priority":
       return "Of the models ranked alike, its allowance was the most urgent to use before it expires.";

@@ -1,6 +1,6 @@
 import { modelChoiceLine, modelChoiceSchema } from "@shared/modelChoice";
 import type { CatalogModelView } from "@shared/quota";
-import { CREW_NEAR_FLOOR_PERCENT } from "@shared/quotaSignals";
+import { CREW_LAST_DAY_FLOOR_PERCENT, CREW_NEAR_FLOOR_PERCENT } from "@shared/quotaSignals";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
 import type { QuotaService } from "../quota/quotaService";
@@ -166,6 +166,117 @@ describe("modelChoiceOf (INF-1714)", () => {
       model: CODEX,
     });
     expect(modelChoiceOf(w.record("older"), new DecisionStore(w.db))).toBeUndefined();
+    w.db.close();
+  });
+
+  // INF-234: Why this model records and states each candidate's applied floor
+  // (2% in a non-budget long cycle's last day vs 10% otherwise).
+  it("records each candidate's applied floor and uses it for Why this model sentences", () => {
+    const w = world();
+    w.setModels([
+      {
+        provider: "claude",
+        id: CLAUDE.id,
+        label: "Claude Opus 5.5",
+        effectivePercentRemaining: 40,
+        spendPriority: 0.9,
+        lastsThroughReset: false,
+        floorPercent: CREW_NEAR_FLOOR_PERCENT,
+      },
+      {
+        provider: "codex",
+        id: CODEX.id,
+        label: "GPT-6 Astra",
+        effectivePercentRemaining: 2,
+        spendPriority: 14,
+        lastsThroughReset: false,
+        floorPercent: CREW_LAST_DAY_FLOOR_PERCENT,
+      },
+    ]);
+    seedTask(w.tasks, { id: "review-1", title: "Review the change", status: "queued" });
+    const routed = w.router.decide(
+      "review-1",
+      "Review the change",
+      { kind: "review", kind_source: "host:review", basis: "builder", basis_verified: true },
+      { avoidProvider: CLAUDE.provider, placed: { work: [], samples: [], charges: {} } },
+    );
+    expect(routed?.choice).toEqual(CLAUDE);
+    w.tasks.starts.dispatch("review-1", {
+      workspace: WORKSPACE,
+      accountId: null,
+      assignee: "crewmate",
+      model: routed?.choice,
+    });
+    const choice = modelChoiceOf(w.record("review-1"), new DecisionStore(w.db));
+    expect(choice).toMatchObject({
+      floorPercent: CREW_NEAR_FLOOR_PERCENT,
+      reviewer: "kept",
+      candidates: [
+        {
+          model: `${CLAUDE.provider}/${CLAUDE.id}`,
+          picked: true,
+          floorPercent: CREW_NEAR_FLOOR_PERCENT,
+        },
+        {
+          model: `${CODEX.provider}/${CODEX.id}`,
+          picked: false,
+          passedOver: true,
+          floorPercent: CREW_LAST_DAY_FLOOR_PERCENT,
+        },
+      ],
+    });
+    expect(modelChoiceSchema.parse(choice)).toEqual(choice);
+    expect(
+      choice &&
+        modelChoiceLine(choice, (id) =>
+          id === `${CODEX.provider}/${CODEX.id}` ? "GPT-6 Astra" : "Claude Opus 5.5",
+        ),
+    ).toBe(
+      "GPT-6 Astra, the other provider's model at this level, had 2% or less left, so the review stayed on the builder's provider.",
+    );
+
+    // When every weighed candidate shares the 2% last-day floor, selection.floorPercent is 2 too.
+    w.setModels([
+      {
+        provider: "claude",
+        id: CLAUDE.id,
+        label: "Claude Opus 5.5",
+        effectivePercentRemaining: 8,
+        spendPriority: 18,
+        lastsThroughReset: false,
+        floorPercent: CREW_LAST_DAY_FLOOR_PERCENT,
+      },
+      {
+        provider: "codex",
+        id: CODEX.id,
+        label: "GPT-6 Astra",
+        effectivePercentRemaining: 2,
+        spendPriority: 14,
+        lastsThroughReset: false,
+        floorPercent: CREW_LAST_DAY_FLOOR_PERCENT,
+      },
+    ]);
+    seedTask(w.tasks, { id: "last-day-both", title: "Audit both", status: "queued" });
+    const both = w.router.decide("last-day-both", "Audit both", BUILD, {
+      placed: { work: [], samples: [], charges: {} },
+    });
+    expect(both?.choice).toEqual(CLAUDE);
+    w.tasks.starts.dispatch("last-day-both", {
+      workspace: WORKSPACE,
+      accountId: null,
+      assignee: "crewmate",
+      model: both?.choice,
+    });
+    const bothChoice = modelChoiceOf(w.record("last-day-both"), new DecisionStore(w.db));
+    expect(bothChoice?.floorPercent).toBe(CREW_LAST_DAY_FLOOR_PERCENT);
+    expect(
+      bothChoice &&
+        modelChoiceLine(bothChoice, (id) =>
+          id === `${CODEX.provider}/${CODEX.id}` ? "GPT-6 Astra" : "Claude Opus 5.5",
+        ),
+    ).toBe(
+      "Claude Opus 5.5 had more allowance to spare than GPT-6 Astra, which had 2% or less left.",
+    );
     w.db.close();
   });
 });

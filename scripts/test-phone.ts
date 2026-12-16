@@ -29,7 +29,7 @@ import { phoneBuildArguments, readPhoneBuildIdentity, useSharedPhoneBuild } from
 import { checkPhoneBundleLoads } from "./phone-bundle-loads.ts";
 import { endPhoneHang, PHONE_COMMAND_BUDGET_MS, PHONE_WRAP_UP_BUDGET_MS, PhoneDeadlinePassed, phoneCommandBudget, phoneCommandName, phonePartBudget, withinPhoneDeadline } from "./phone-deadlines.ts";
 import { startPhoneGuestObserver } from "./phone-guest-observer.ts";
-import { buildPhoneFaceId, PHONE_BOOT_BUDGET_MS, PHONE_FACE_ID_BUDGET_MS, PHONE_PREWARM_BUDGET_MS, phoneFaceIdStarted, phonePosterExtensions, phonePrewarmFinished, phoneSharedCacheFolder, phoneSimulator, phoneSimulatorBooted, phoneSimulatorIgnorePosterExtensions, phoneSimulatorInEnglish, phoneXcode, removeEmptyPhoneSharedCache } from "./phone-simulator.ts";
+import { buildPhoneFaceId, PHONE_BOOT_BUDGET_MS, PHONE_FACE_ID_BUDGET_MS, PHONE_PIN, PHONE_PREWARM_BUDGET_MS, phoneFaceIdStarted, phoneInstalledSimulator, phoneInstalledXcode, phonePosterExtensions, phonePrewarmFinished, phoneSharedCacheFolder, phoneSimulator, phoneSimulatorBooted, phoneSimulatorIgnorePosterExtensions, phoneSimulatorInEnglish, phoneXcode, removeEmptyPhoneSharedCache } from "./phone-simulator.ts";
 import { devicePartNames, PHONE_APP, PHONE_STORE_TEST, devicePhotos, endPhoneGate, firstPhoneLanes, macTestFilter, partHinge, PHONE_DEVICES, PHONE_PARTS, partOnMac, partPlanEdits, partPlanPath, type PhoneWork, phoneWork, phoneWorkPast, runSideBySide, type PhoneDevice, type PhoneJob, type PhonePassEnd, phonePassName, phoneCasesEnded, phoneSelectedCases, phoneSelectionRunsJourney, phoneTestSelection, phoneTestsStarted, phoneAnimationWaits, phoneExecutionArguments, phoneLanePlan, phoneLanes, phonePasses, phoneStopsEarly, PHONE_PART_TIMES, partTimes, runDeviceLanes } from "./phone-test-plan.ts";
 
 // INF-800: with CI mode on, the phone check runs only through CI (docs/testing.md).
@@ -93,6 +93,9 @@ const { values } = parseArgs({ options: {
   // INF-4326: one part on the Mac itself (PHONE_PARTS' `mac`), with the package build the gate's package tests made.
   mac: { type: "boolean", default: false },
   "swift-build": { type: "string" },
+  // FORK.md: opt-in for local runs on a Mac holding another Xcode or iOS runtime (such as Xcode 27.3 and iOS 27.2)
+  // without editing scripts/phone-pin.json; refused in CI and on dealt plans or shared builds so CI stays pinned.
+  "installed-runtime": { type: "boolean", default: false },
 } });
 if (process.platform !== "darwin") throw new Error("The native gate needs Xcode on a Mac");
 if (!values.evidence) throw new Error("Pass --evidence with a folder outside the working copy");
@@ -128,6 +131,11 @@ if (values["store-sizes"] && (values.part?.length !== 1 || values.part[0] !== "s
   || values.device?.some((device) => device === "duo")))
   throw new Error("--store-sizes runs only the store test in the sample part, on the iPhone and the iPad it names with --device");
 const storeSizes = values["store-sizes"];
+const installedRuntime = values["installed-runtime"];
+if (installedRuntime && process.env.CI)
+  throw new Error("--installed-runtime is only for local runs, never CI");
+if (installedRuntime && (values.plan || values["shared-build"] || values.xctestrun || values.mac))
+  throw new Error("--installed-runtime is only for local gate runs, not dealt plans, shared builds or child parts");
 // The store test seeds the launch's work and joins two more computers in one test, so it takes its own deadline rather
 // than the sample part's, which its recorded times set.
 const STORE_TEST_BUDGET_MS = 15 * 60_000;
@@ -503,7 +511,16 @@ const faceIdStarted = async (device: PhoneDevice, owned: string) => phoneFaceIdS
     heard ? PHONE_FACE_ID_BUDGET_MS + PHONE_COMMAND_BUDGET_MS : PHONE_COMMAND_BUDGET_MS) });
 const startSimulator = async (device: PhoneDevice): Promise<Lane> => {
   const catalog = JSON.parse(await run("xcrun", ["simctl", "list", "--json"]));
-  const { kind, runtime } = phoneSimulator(catalog, device, { store: storeSizes });
+  const selected = installedRuntime
+    ? phoneInstalledSimulator(catalog, device, { store: storeSizes })
+    : { ...phoneSimulator(catalog, device, { store: storeSizes }), pinned: true };
+  const { kind, runtime } = selected;
+  if (!selected.pinned) {
+    const pin = PHONE_PIN.devices[device];
+    console.log(
+      `${device}: using installed iOS ${runtime.version} (${runtime.buildversion ?? runtime.identifier}) instead of pinned iOS ${pin.ios} (${pin.iosBuild}) (--installed-runtime)`,
+    );
+  }
   if (!sharedCaches.has(runtime.identifier)) sharedCaches.set(runtime.identifier, (async () => {
     const folder = phoneSharedCacheFolder((await run("sw_vers", ["-buildVersion"])).trim(), runtime);
     const removed = await removeEmptyPhoneSharedCache(folder,
@@ -609,7 +626,12 @@ const pressesKeys = (part: string) => !!PHONE_PARTS.find((each) => each.name ===
 // once as --simulators places hold, an iPhone Duo's lane taking two (INF-4241 piece 3, INF-6407).
 const everyPart = async () => {
   const xcode = await run("xcodebuild", ["-version"]);
-  phoneXcode(xcode);
+  if (installedRuntime) {
+    const found = phoneInstalledXcode(xcode);
+    if (!found.pinned) {
+      console.log(`Using installed Xcode ${found.version} instead of pinned Xcode ${PHONE_PIN.xcode} (--installed-runtime)`);
+    }
+  } else phoneXcode(xcode);
   // INF-2125 piece 3: the simulators the first lanes use start, and wait for their wallpaper prewarm, while Xcode
   // builds, so their first parts begin as the build ends, or as a lane's prewarm finishes when that comes later; a
   // lane past --simulators' places starts its own when its places free.

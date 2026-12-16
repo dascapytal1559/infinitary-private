@@ -239821,6 +239821,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     fileId: string().min(1).max(128)
   });
   _enum(["opened", "revealed", "missing", "failed"]);
+  const SPEND_PERIODS = ["day", "week", "month"];
+  const accountBudgetSchema = object({
+    usd: number().finite().positive(),
+    period: _enum(SPEND_PERIODS)
+  });
+  const quotaBudgetSchema = accountBudgetSchema.extend({
+    spent: number().nonnegative(),
+    partial: boolean()
+  });
   function formatDurationShort(ms) {
     const totalMinutes = Math.max(0, Math.round(ms / 6e4));
     const days = Math.floor(totalMinutes / (60 * 24));
@@ -253417,15 +253426,6 @@ ${startersHtml()}`;
     return STATUS_PATTERNS.some((pattern) => pattern.test(message)) || REASON_PHRASE_PATTERN.test(message) || AUTH_CODE_PATTERN.test(message) || PI_PREFLIGHT_PATTERNS.some((pattern) => pattern.test(message));
   }
   const CUT_OFF_CLASSES = ["signed_out", "no_headroom", "refused"];
-  const SPEND_PERIODS = ["day", "week", "month"];
-  const accountBudgetSchema = object({
-    usd: number().finite().positive(),
-    period: _enum(SPEND_PERIODS)
-  });
-  const quotaBudgetSchema = accountBudgetSchema.extend({
-    spent: number().nonnegative(),
-    partial: boolean()
-  });
   const CLAUDE_ACCESS_SOURCES = ["organization", "claude-settings"];
   const ACCOUNT_LABEL_MAX = 64;
   const credentialKindSchema = _enum(["subscription_oauth", "api_key"]);
@@ -256440,6 +256440,12 @@ ${startersHtml()}`;
      * first (or is spent). Absent means the runway is unknown.
      */
     lastsThroughReset: boolean().optional(),
+    /**
+     * The near-floor percentage that applied to this model's scope
+     * (`ScopeSignals.floorPercent`): 2 in a non-budget long cycle's last day,
+     * 10 otherwise. Absent when headroom is unknown or on older catalogs.
+     */
+    floorPercent: number().optional(),
     /**
      * Every allowance serving this model is spent, and an account serving it
      * answers on credits (`answersOnCredits`): the model still routes, in the
@@ -259733,6 +259739,12 @@ ${startersHtml()}`;
      * (routing's `credits` band); its `band` then reads `near_floor`.
      */
     onCredits: literal(true).optional(),
+    /**
+     * The near-floor percentage that applied to this model (2 in a non-budget
+     * long cycle's last day, 10 otherwise); absent on older rows, which fall
+     * back to `ModelChoice.floorPercent`.
+     */
+    floorPercent: number().optional(),
     percentRemaining: number().optional(),
     /** The score it was ranked by, after placed work where placed work applied. */
     spendPriority: number().optional(),

@@ -176,7 +176,7 @@ export class AccountSelector {
     taskId: string,
     piProviderId: string,
     crew?: { model: string; passing?: readonly string[] },
-  ): Promise<{ accountId?: string; record(): void; selected(): void }> {
+  ): Promise<{ accountId?: string; reserved?: true; record(): void; selected(): void }> {
     const placed = await this.preparePlaced();
     const decision = this.readFacts(() => this.decide(piProviderId, crew, placed, taskId));
     if (!decision) return { record: () => {}, selected: () => {} };
@@ -212,7 +212,12 @@ export class AccountSelector {
     const selected = () => {
       if (decision.accountId) this.options.pool.markSelected(decision.accountId);
     };
-    return { ...(decision.accountId ? { accountId: decision.accountId } : {}), record, selected };
+    return {
+      ...(decision.accountId ? { accountId: decision.accountId } : {}),
+      ...(decision.reserved ? { reserved: true as const } : {}),
+      record,
+      selected,
+    };
   }
 
   /**

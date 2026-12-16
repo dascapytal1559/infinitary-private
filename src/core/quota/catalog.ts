@@ -16,6 +16,8 @@ type EffectiveView = {
   spendPriority?: number;
   /** Read by crew ranking (`atNearFloor`). */
   nearFloor?: boolean;
+  /** The near-floor percentage that applied to this scope (`ScopeSignals.floorPercent`). */
+  floorPercent?: number;
   lastsThroughReset?: boolean;
   /** Spent, and the account answers on credits (`answersOnCredits`). */
   onCredits?: true;
@@ -185,6 +187,7 @@ export function effectiveFromProvider(
     ...(paceStatus ? { paceStatus } : {}),
     ...(scope.spendPriority !== undefined ? { spendPriority: scope.spendPriority } : {}),
     ...(scope.nearFloor !== undefined ? { nearFloor: scope.nearFloor } : {}),
+    ...(scope.floorPercent !== undefined ? { floorPercent: scope.floorPercent } : {}),
     ...(scope.runway.status === "through_reset"
       ? { lastsThroughReset: true }
       : scope.runway.status === "unknown"

@@ -130,6 +130,8 @@ export type RoutingCandidateFact = {
   lastsThroughReset?: boolean;
   /** The band of its unadjusted reading (INF-1714); absent on rows before it. */
   band?: SpendBand;
+  /** The near-floor percentage that applied to this candidate; absent on older rows. */
+  floorPercent?: number;
   /** The score before placed work, when placed work adjusted `spendPriority`. */
   rawSpendPriority?: number;
   /** The account whose reading ranked it, when it was measured and when its tightest window resets. */

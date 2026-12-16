@@ -308,6 +308,8 @@ export class PlacedWorkScores {
     source?: string,
   ): {
     spendPriority?: number;
+    /** Headroom after placed work, read by the first mate's reserve alone. */
+    adjustedPercentRemaining?: number;
     lastsThroughReset?: boolean;
     charge?: ChargeFact;
     band: SpendBand;
@@ -334,6 +336,12 @@ export class PlacedWorkScores {
     );
     return {
       ...(adjusted.spendPriority !== undefined ? { spendPriority: adjusted.spendPriority } : {}),
+      // Placed work also lowers what the first mate's 15% reserve counts as
+      // left, so bursts within one reading period cannot drain past the floor
+      // while the raw meter still reads above it.
+      ...(adjusted.effectivePercentRemaining !== undefined
+        ? { adjustedPercentRemaining: adjusted.effectivePercentRemaining }
+        : {}),
       // Placed work counts toward the runway too: a charge can bring a
       // window's projected exhaustion before its reset, which the record
       // keeps, while the band stays the unadjusted reading's.

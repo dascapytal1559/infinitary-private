@@ -17,11 +17,24 @@ public enum PhoneStrip {
         public let showsOlder: Bool
     }
 
-    /// The height the strip takes and whether the older round draws in it. A newest round with a reply line keeps the
-    /// height of two one-line rounds, `twoOneLineRounds`, so Home does not move as replies land, and the older round
-    /// draws only when it fits in what the newest leaves. A card round with no reply line is one row, so both draw.
-    public static func room(newest: Double, older: Double?, newestHasReply: Bool, twoOneLineRounds: Double, gap: Double) -> Room {
-        guard let older else { return Room(height: newest, showsOlder: false) }
+    /// The height the strip takes and whether the older round draws in it. While `longer` holds (nothing shares Home's
+    /// height with the strip), a newest round with a reply line keeps the height of two one-line rounds,
+    /// `twoOneLineRounds`, whether or not there is an older round, so Home does not move as replies land, and an older
+    /// round draws only when it fits in what the newest leaves. A card round with no reply line is one row, so both
+    /// draw. With a card up or the box at the top for Apple Pencil (`longer == false`), only the newest round draws at
+    /// its own height.
+    public static func room(
+        newest: Double,
+        older: Double?,
+        newestHasReply: Bool,
+        longer: Bool,
+        twoOneLineRounds: Double,
+        gap: Double
+    ) -> Room {
+        guard longer else { return Room(height: newest, showsOlder: false) }
+        guard let older else {
+            return Room(height: newestHasReply ? max(twoOneLineRounds, newest) : newest, showsOlder: false)
+        }
         let both = older + gap + newest
         let kept = newestHasReply ? twoOneLineRounds : both
         // Half a point: measured heights round to the screen's pixels.

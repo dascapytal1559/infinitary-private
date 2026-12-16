@@ -338,6 +338,80 @@ describe("scopeSignals - expiry curve and last-day cliff", () => {
     );
     // A spent allowance is at the floor whatever the reading beside it says.
     expect(spendBand({ effectivePercentRemaining: 0, nearFloor: false })).toBe("near_floor");
+    // Each scope reports the floor that applied to it, matching nearFloor.
+    expect(read(week(8, 18)).floorPercent).toBe(2);
+    expect(read(week(2, 18)).floorPercent).toBe(2);
+    expect(read(week(8, 72)).floorPercent).toBe(10);
+    expect(read(week(8, -1)).floorPercent).toBe(10);
+    // A session window triggering at 10% lifts the applied floor above the week's 2%.
+    expect(read(session(10), week(8, 18))).toMatchObject({ nearFloor: true, floorPercent: 10 });
+    expect(read(session(50), week(8, 18))).toMatchObject({ nearFloor: false, floorPercent: 2 });
+    // Even without nearFloor, a carried floorPercent still governs atNearFloor.
+    expect(spendBand({ effectivePercentRemaining: 8, floorPercent: 2, spendPriority: 7 })).toBe(
+      "conserve",
+    );
+    expect(spendBand({ effectivePercentRemaining: 2, floorPercent: 2, spendPriority: 7 })).toBe(
+      "near_floor",
+    );
+  });
+
+  // INF-234: spending budgets cap real-money pay-per-use spend rather than
+  // prepaid allowance expiring unused, so they take no expiry weight and keep
+  // the regular 10% floor across week, month and 25-hour DST-day periods.
+  it("exempts spending budgets from expiry pull and the last-day 2% floor", () => {
+    const budget = (percentRemaining: number, hoursLeft: number, windowSeconds: number) =>
+      scopeSignals({
+        scope: "all_models",
+        nowMs: NOW,
+        budget: true,
+        windows: [
+          {
+            id: "budget",
+            label: "budget",
+            percentRemaining,
+            resetsAtMs: NOW + hoursLeft * HOUR,
+            windowSeconds,
+          },
+        ],
+      });
+    const weekAt6h = budget(8, 6, 7 * 24 * 3600);
+    // Weight is 1: remaining / timeRemainingPercent = 8 / (6 / 168 * 100) = 2.24, not 22.4.
+    expect(weekAt6h.spendPriority).toBeCloseTo(8 / ((6 / 168) * 100), 5);
+    expect(weekAt6h.nearFloor).toBe(true);
+    expect(weekAt6h.floorPercent).toBe(10);
+
+    const monthAt12h = budget(8, 12, 30 * 24 * 3600);
+    expect(monthAt12h.spendPriority).toBeCloseTo(8 / ((12 / 720) * 100), 5);
+    expect(monthAt12h.nearFloor).toBe(true);
+    expect(monthAt12h.floorPercent).toBe(10);
+
+    // A 25-hour fall-back day exceeds 86,400s but is still a spending budget.
+    const dstDay = budget(8, 6, 25 * 3600);
+    expect(dstDay.spendPriority).toBeCloseTo(8 / ((6 / 25) * 100), 5);
+    expect(dstDay.nearFloor).toBe(true);
+    expect(dstDay.floorPercent).toBe(10);
+
+    // providerScopes marks any row carrying row.budget even if window ids differ.
+    const row: QuotaProviderView = {
+      provider: "openrouter",
+      label: "OpenRouter",
+      status: "ok",
+      stale: false,
+      budget: { usd: 20, period: "week", spent: 18.4, partial: false },
+      windows: [
+        {
+          id: "budget",
+          label: "week budget",
+          percentRemaining: 8,
+          resetsAtMs: NOW + 6 * HOUR,
+          windowSeconds: 7 * 24 * 3600,
+        },
+      ],
+    };
+    const scoped = providerScopes(row, NOW).allModels;
+    expect(scoped?.spendPriority).toBeCloseTo(8 / ((6 / 168) * 100), 5);
+    expect(scoped?.nearFloor).toBe(true);
+    expect(scoped?.floorPercent).toBe(10);
   });
 });
 
