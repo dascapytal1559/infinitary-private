@@ -1,5 +1,6 @@
+import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { budgetTimer, type DeadlineTimer } from "../tests/helpers/budgets.ts";
 import { logTime } from "../tests/helpers/phonePhotos.ts";
@@ -39,6 +40,24 @@ export function phoneXcode(reading: string) {
   }
 }
 
+/** Reads `xcodebuild -version` for a local `--installed-runtime` run (FORK.md): accepts any readable Xcode while
+ * reporting whether it matches `PHONE_PIN.xcode`, and still refuses an unreadable reading. */
+export function phoneInstalledXcode(reading: string): { version: string; pinned: boolean } {
+  const version = /^Xcode (\S+)$/m.exec(reading)?.[1];
+  if (!version) throw new Error("The phone check could not read Xcode from xcodebuild -version");
+  return { version, pinned: version === PHONE_PIN.xcode };
+}
+
+const compareVersions = (left: string, right: string) => {
+  const a = left.split(".").map((part) => Number.parseInt(part, 10) || 0);
+  const b = right.split(".").map((part) => Number.parseInt(part, 10) || 0);
+  for (let index = 0; index < Math.max(a.length, b.length); index += 1) {
+    const diff = (a[index] ?? 0) - (b[index] ?? 0);
+    if (diff !== 0) return diff;
+  }
+  return 0;
+};
+
 /** The App Store's picture sizes: the device types whose screens are the 6.9-inch iPhone's 1320 x 2868 and the 13-inch
  * iPad's 2064 x 2752, on the device's own pinned iOS simulator, so store pictures come from the runtime the check uses. */
 export const PHONE_STORE_SIZES: Readonly<Record<"iphone" | "ipad", string>> = { iphone: "iPhone 17 Pro Max", ipad: "iPad Pro 13-inch (M4)" };
@@ -57,6 +76,28 @@ export function phoneSimulator(catalog: SimulatorCatalog, device: PhoneDevice, {
     throw new Error(`The pinned iOS ${pin.ios} simulator ${pin.iosBuild} does not support ${pin.name}`);
   }
   return { kind, runtime };
+}
+
+/** Selects `device`'s simulator type with the pinned runtime when installed, or else the newest available iOS runtime
+ * on this Mac that supports that device type, for local `--installed-runtime` runs (FORK.md). Refuses a device type
+ * that no installed iOS runtime supports rather than substituting another device. */
+export function phoneInstalledSimulator(catalog: SimulatorCatalog, device: PhoneDevice, { store = false } = {}) {
+  if (store && device === "duo") throw new Error("The App Store takes pictures of the iPhone and the iPad, not the iPhone Duo");
+  const pin = store ? { ...PHONE_PIN.devices[device], name: PHONE_STORE_SIZES[device as "iphone" | "ipad"] } : PHONE_PIN.devices[device];
+  const kind = catalog.devicetypes.find((item) => item.name === pin.name);
+  if (!kind) throw new Error(`Install the ${pin.name} simulator device type in Xcode`);
+  const supporting = catalog.runtimes.filter((item) => item.isAvailable && item.identifier.includes(".iOS-")
+    && item.supportedDeviceTypes?.some((supported) => supported.identifier === kind.identifier));
+  const pinned = supporting.find((item) => item.version === pin.ios && item.buildversion === pin.iosBuild);
+  if (pinned) return { kind, runtime: pinned, pinned: true };
+  const installed = supporting.toSorted((left, right) =>
+    compareVersions(right.version, left.version)
+    || (right.buildversion ?? "").localeCompare(left.buildversion ?? "")
+    || right.identifier.localeCompare(left.identifier))[0];
+  if (!installed) {
+    throw new Error(`No installed iOS simulator runtime supports ${pin.name}. ${download(pin)}.`);
+  }
+  return { kind, runtime: installed, pinned: false };
 }
 
 /** The language and region of every simulator the gate creates: English with US forms, as the Macs CI runs it on speak. */
@@ -127,6 +168,24 @@ export async function phonePosterExtensions(
   return [...ids].toSorted();
 }
 
+async function writePosterBoardIgnoredExtensions(
+  dataPath: string,
+  extensions: readonly string[],
+  run: (command: string, args: string[]) => Promise<string>,
+) {
+  if (extensions.length === 0) return;
+  const preferences = join(dataPath, "Library", "Preferences", POSTER_BOARD_DEFAULTS);
+  mkdirSync(dirname(preferences), { recursive: true });
+  if (!existsSync(preferences)) await run("plutil", ["-create", "xml1", preferences]);
+  await run("plutil", [
+    "-replace",
+    "IgnoredExtensionIdentifiers",
+    "-json",
+    JSON.stringify(extensions),
+    preferences,
+  ]);
+}
+
 /**
  * Sets `PosterBoard`'s `IgnoredExtensionIdentifiers` on `simulator`, which `simctl create` has just made and nothing
  * has booted yet, through `run` (FORK.md). PosterBoard preserves this list across migrations and reboots, skips loading
@@ -143,16 +202,44 @@ export async function phoneSimulatorIgnorePosterExtensions(
     { devices: Record<string, { udid: string; dataPath: string }[]> };
   const device = Object.values(listing.devices).flat().find((each) => each.udid === simulator);
   if (!device) throw new Error(`simctl lists no simulator ${simulator} to ignore poster extensions`);
-  const preferences = join(device.dataPath, "Library", "Preferences", POSTER_BOARD_DEFAULTS);
-  mkdirSync(dirname(preferences), { recursive: true });
-  if (!existsSync(preferences)) await run("plutil", ["-create", "xml1", preferences]);
-  await run("plutil", [
-    "-replace",
-    "IgnoredExtensionIdentifiers",
-    "-json",
-    JSON.stringify(extensions),
-    preferences,
-  ]);
+  await writePosterBoardIgnoredExtensions(device.dataPath, extensions, run);
+}
+
+type ListedDevice = { udid: string; dataPath: string; state?: string; name?: string };
+type SimulatorListing = { devices: Record<string, ListedDevice[]>; runtimes: Runtime[] };
+
+/**
+ * Quiets `PosterBoard` on one shutdown disposable simulator created outside `scripts/test-phone.ts` (for example a
+ * throwaway simulator made with `xcrun simctl create` for screenshots) by reading its runtime's wallpaper extensions
+ * and writing `IgnoredExtensionIdentifiers` into that simulator's own defaults before its first boot (FORK.md).
+ * Refuses booted or unlisted simulators and never touches the Mac's own crash reporting.
+ */
+export async function quietPhoneSimulatorPosterBoard(
+  simulator: string,
+  run: (command: string, args: string[]) => Promise<string>,
+): Promise<{ simulator: string; runtime: string; version: string; build?: string; ignored: string[] }> {
+  const catalog = JSON.parse(await run("xcrun", ["simctl", "list", "--json"])) as SimulatorListing;
+  let runtimeId: string | undefined;
+  let device: ListedDevice | undefined;
+  for (const [id, devices] of Object.entries(catalog.devices)) {
+    const found = devices.find((each) => each.udid === simulator);
+    if (found) {
+      runtimeId = id;
+      device = found;
+      break;
+    }
+  }
+  if (!device || !runtimeId) throw new Error(`simctl lists no simulator ${simulator} to quiet PosterBoard`);
+  if (device.state !== "Shutdown") {
+    throw new Error(`Simulator ${simulator} is ${device.state ?? "not Shutdown"}; quiet PosterBoard before its first boot while it is Shutdown`);
+  }
+  const runtime = catalog.runtimes.find((item) => item.identifier === runtimeId);
+  if (!runtime?.runtimeRoot) {
+    throw new Error(`simctl lists no installed runtime root for ${runtimeId} on simulator ${simulator}`);
+  }
+  const ignored = await phonePosterExtensions(runtime.runtimeRoot, run);
+  await writePosterBoardIgnoredExtensions(device.dataPath, ignored, run);
+  return { simulator, runtime: runtime.identifier, version: runtime.version, build: runtime.buildversion, ignored };
 }
 
 /** Where CoreSimulator keeps the shared library caches it built on this Mac, one folder per Mac build and runtime. */
@@ -470,3 +557,22 @@ export async function phoneFaceIdStarted({
       : `${device}: simulator ${simulator}'s log stream ended before its Face ID interface started${why}`,
   );
 }
+
+async function main() {
+  const [command, simulator] = process.argv.slice(2);
+  if (command !== "quiet-posterboard" || !simulator || process.argv.length !== 4) {
+    throw new Error("Usage: node scripts/phone-simulator.ts quiet-posterboard <disposable-simulator-udid>");
+  }
+  const run = (program: string, args: string[]) =>
+    new Promise<string>((resolveRun, reject) => {
+      execFile(program, args, { env: process.env, maxBuffer: 64 * 1024 * 1024 }, (error, stdout, stderr) => {
+        if (error) reject(new Error(`${program} ${args.join(" ")} failed: ${stderr || error.message}`));
+        else resolveRun(stdout);
+      });
+    });
+  const result = await quietPhoneSimulatorPosterBoard(simulator, run);
+  const runtime = result.build ? `iOS ${result.version} (${result.build})` : `iOS ${result.version}`;
+  console.log(`PosterBoard on simulator ${result.simulator} (${runtime}) will ignore ${result.ignored.length} wallpaper extensions.`);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

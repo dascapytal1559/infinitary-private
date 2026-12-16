@@ -9,10 +9,13 @@ import {
   PHONE_IOS_BUILDS,
   PHONE_PIN,
   PHONE_PREWARM_BUDGET_MS,
+  PHONE_STORE_SIZES,
   POSTER_BOARD_DEFAULTS,
   PREWARM_FAILURE_LOG,
   PREWARM_LOG,
   phoneFaceIdStarted,
+  phoneInstalledSimulator,
+  phoneInstalledXcode,
   phonePosterExtensions,
   phonePrewarmFinished,
   phoneSharedCacheFolder,
@@ -20,6 +23,7 @@ import {
   phoneSimulatorBooted,
   phoneSimulatorIgnorePosterExtensions,
   phoneXcode,
+  quietPhoneSimulatorPosterBoard,
   removeEmptyPhoneSharedCache,
   SIMULATOR_CACHES,
   type SimulatorCatalog,
@@ -763,5 +767,232 @@ describe("quieting PosterBoard on phone test simulators", () => {
         async () => JSON.stringify({ devices: {} }),
       ),
     ).rejects.toThrow(`simctl lists no simulator ${POSTER_SIMULATOR} to ignore poster extensions`);
+  });
+
+  it("quiets PosterBoard on a shutdown disposable simulator created outside test-phone.ts", async () => {
+    const runtimeRoot = scratchDir("phone-poster-cli-runtime-");
+    const launchd = join(runtimeRoot, "System", "Library", "xpc", "launchd.plist");
+    mkdirSync(join(runtimeRoot, "System", "Library", "xpc"), { recursive: true });
+    writeFileSync(launchd, "plist");
+    const dataPath = scratchDir("phone-poster-cli-data-");
+    const preferences = join(dataPath, "Library", "Preferences", POSTER_BOARD_DEFAULTS);
+    const catalogJson = JSON.stringify({
+      devices: {
+        "com.apple.CoreSimulator.SimRuntime.iOS-27-2": [
+          { udid: POSTER_SIMULATOR, dataPath, state: "Shutdown", name: "shot-iphone" },
+        ],
+      },
+      runtimes: [
+        {
+          identifier: "com.apple.CoreSimulator.SimRuntime.iOS-27-2",
+          isAvailable: true,
+          version: "27.2",
+          buildversion: "24B8117",
+          runtimeRoot,
+        },
+      ],
+    });
+    const calls: [string, string[]][] = [];
+    const result = await quietPhoneSimulatorPosterBoard(POSTER_SIMULATOR, async (command, args) => {
+      calls.push([command, args]);
+      if (command === "xcrun") return catalogJson;
+      if (command === "plutil" && args[0] === "-extract") return LAUNCHD_APP_EXTENSIONS;
+      if (command === "plutil" && args[0] === "-create" && args[2]) {
+        writeFileSync(args[2], "<plist/>");
+      }
+      return "";
+    });
+    const expected = [
+      "com.apple.ClockPoster.ClockPosterExtension",
+      "com.apple.WallpaperKit.CollectionsPoster",
+      "com.apple.ambient.AmbientUI.InfographPoster",
+    ];
+    expect(result).toEqual({
+      simulator: POSTER_SIMULATOR,
+      runtime: "com.apple.CoreSimulator.SimRuntime.iOS-27-2",
+      version: "27.2",
+      build: "24B8117",
+      ignored: expected,
+    });
+    expect(calls).toEqual([
+      ["xcrun", ["simctl", "list", "--json"]],
+      ["plutil", ["-extract", "AppExtensions", "json", "-o", "-", launchd]],
+      ["plutil", ["-create", "xml1", preferences]],
+      [
+        "plutil",
+        ["-replace", "IgnoredExtensionIdentifiers", "-json", JSON.stringify(expected), preferences],
+      ],
+    ]);
+  });
+
+  it("refuses booted, unlisted or runtime-less simulators without writing defaults", async () => {
+    const calls: [string, string[]][] = [];
+    const runWith = (listing: unknown) => async (command: string, args: string[]) => {
+      calls.push([command, args]);
+      return JSON.stringify(listing);
+    };
+    await expect(
+      quietPhoneSimulatorPosterBoard(
+        POSTER_SIMULATOR,
+        runWith({
+          devices: {
+            "com.apple.CoreSimulator.SimRuntime.iOS-27-2": [
+              { udid: POSTER_SIMULATOR, dataPath: "/tmp/unused", state: "Booted" },
+            ],
+          },
+          runtimes: [],
+        }),
+      ),
+    ).rejects.toThrow(
+      `Simulator ${POSTER_SIMULATOR} is Booted; quiet PosterBoard before its first boot while it is Shutdown`,
+    );
+
+    await expect(
+      quietPhoneSimulatorPosterBoard(POSTER_SIMULATOR, runWith({ devices: {}, runtimes: [] })),
+    ).rejects.toThrow(`simctl lists no simulator ${POSTER_SIMULATOR} to quiet PosterBoard`);
+
+    await expect(
+      quietPhoneSimulatorPosterBoard(
+        POSTER_SIMULATOR,
+        runWith({
+          devices: {
+            "com.apple.CoreSimulator.SimRuntime.iOS-27-2": [
+              { udid: POSTER_SIMULATOR, dataPath: "/tmp/unused", state: "Shutdown" },
+            ],
+          },
+          runtimes: [
+            {
+              identifier: "com.apple.CoreSimulator.SimRuntime.iOS-27-2",
+              isAvailable: true,
+              version: "27.2",
+            },
+          ],
+        }),
+      ),
+    ).rejects.toThrow(
+      `simctl lists no installed runtime root for com.apple.CoreSimulator.SimRuntime.iOS-27-2 on simulator ${POSTER_SIMULATOR}`,
+    );
+    expect(calls.every(([command]) => command === "xcrun")).toBe(true);
+  });
+});
+
+// FORK.md ("Local phone check on installed Xcode"): a local `--installed-runtime` run on a Mac holding Xcode 27.3
+// (27C47) and iOS 27.2 (24B8117) selects the installed supporting runtime without editing scripts/phone-pin.json,
+// while preferring the pinned runtime whenever installed and refusing devices no installed runtime supports.
+describe("the phone check's --installed-runtime local selection", () => {
+  const ios272Runtime = {
+    identifier: "com.apple.CoreSimulator.SimRuntime.iOS-27-2",
+    isAvailable: true,
+    version: "27.2",
+    buildversion: "24B8117",
+    supportedDeviceTypes: [
+      { identifier: "com.apple.CoreSimulator.SimDeviceType.iPhone-16" },
+      { identifier: "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M4-8GB" },
+      { identifier: "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max" },
+      { identifier: "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M4-8GB" },
+    ],
+  };
+  const installedCatalog: SimulatorCatalog = {
+    devicetypes: [
+      ...catalog.devicetypes,
+      {
+        name: PHONE_STORE_SIZES.iphone,
+        identifier: "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max",
+      },
+      {
+        name: PHONE_STORE_SIZES.ipad,
+        identifier: "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M4-8GB",
+      },
+    ],
+    runtimes: [
+      {
+        identifier: "com.apple.CoreSimulator.SimRuntime.iOS-26-4",
+        isAvailable: true,
+        version: "26.4",
+        buildversion: "23E244",
+        supportedDeviceTypes: ios272Runtime.supportedDeviceTypes,
+      },
+      {
+        identifier: "com.apple.CoreSimulator.SimRuntime.iOS-28-0",
+        isAvailable: false,
+        version: "28.0",
+        buildversion: "25A100",
+        supportedDeviceTypes: ios272Runtime.supportedDeviceTypes,
+      },
+      {
+        identifier: "com.apple.CoreSimulator.SimRuntime.watchOS-27-2",
+        isAvailable: true,
+        version: "27.2",
+        buildversion: "24S100",
+        supportedDeviceTypes: ios272Runtime.supportedDeviceTypes,
+      },
+      ios272Runtime,
+    ],
+  };
+
+  it("reads any installed Xcode version, flags whether it matches the pin, and refuses unreadable output", () => {
+    expect(phoneInstalledXcode("Xcode 27.3\nBuild version 27C47\n")).toEqual({
+      version: "27.3",
+      pinned: false,
+    });
+    expect(phoneInstalledXcode(`Xcode ${PHONE_PIN.xcode}\nBuild version 27A9275\n`)).toEqual({
+      version: PHONE_PIN.xcode,
+      pinned: true,
+    });
+    expect(() => phoneInstalledXcode("")).toThrow("could not read Xcode");
+  });
+
+  it("prefers the pinned runtime when installed even beside a newer runtime", () => {
+    const withNewer: SimulatorCatalog = {
+      devicetypes: catalog.devicetypes,
+      runtimes: [ios272Runtime, ...catalog.runtimes],
+    };
+    const selected = phoneInstalledSimulator(withNewer, "iphone");
+    expect(selected.pinned).toBe(true);
+    expect([selected.runtime.version, selected.runtime.buildversion]).toEqual([
+      PHONE_PIN.devices.iphone.ios,
+      PHONE_PIN.devices.iphone.iosBuild,
+    ]);
+  });
+
+  it("picks the newest available supporting iOS runtime regardless of catalog order, including store sizes", () => {
+    const newerMinor = {
+      ...ios272Runtime,
+      identifier: "com.apple.CoreSimulator.SimRuntime.iOS-27-10",
+      version: "27.10",
+      buildversion: "24J100",
+    };
+    const forward = phoneInstalledSimulator(
+      { ...installedCatalog, runtimes: [...installedCatalog.runtimes, newerMinor] },
+      "iphone",
+    );
+    const reversed = phoneInstalledSimulator(
+      { ...installedCatalog, runtimes: [newerMinor, ...installedCatalog.runtimes].reverse() },
+      "iphone",
+    );
+    expect(forward).toEqual(reversed);
+    expect(forward.pinned).toBe(false);
+    expect(forward.kind.name).toBe(PHONE_PIN.devices.iphone.name);
+    expect([forward.runtime.version, forward.runtime.buildversion]).toEqual(["27.10", "24J100"]);
+
+    const ipadStore = phoneInstalledSimulator(installedCatalog, "ipad", { store: true });
+    expect(ipadStore.pinned).toBe(false);
+    expect(ipadStore.kind.name).toBe(PHONE_STORE_SIZES.ipad);
+    expect([ipadStore.runtime.version, ipadStore.runtime.buildversion]).toEqual([
+      "27.2",
+      "24B8117",
+    ]);
+  });
+
+  it("refuses devices that no installed iOS runtime supports and refuses missing device types or Duo store sizes", () => {
+    expect(() => phoneInstalledSimulator(installedCatalog, "duo")).toThrow(
+      `No installed iOS simulator runtime supports ${PHONE_PIN.devices.duo.name}`,
+    );
+    expect(() => phoneInstalledSimulator(installedCatalog, "duo", { store: true })).toThrow(
+      "not the iPhone Duo",
+    );
+    expect(() =>
+      phoneInstalledSimulator({ ...installedCatalog, devicetypes: [] }, "iphone"),
+    ).toThrow(`Install the ${PHONE_PIN.devices.iphone.name} simulator device type in Xcode`);
   });
 });
