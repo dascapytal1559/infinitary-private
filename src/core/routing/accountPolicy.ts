@@ -51,6 +51,8 @@ export type AccountCandidate = {
   withheld?: string;
   /** Min percent remaining across the account's windows; undefined = unknown. */
   effectivePercentRemaining?: number;
+  /** Effective percent remaining after placed work, read by the first mate's reserve alone. */
+  adjustedPercentRemaining?: number;
   paceStatus?: "ahead" | "on_pace" | "behind" | "unknown";
   /** Round-robin cursor among unknown-quota accounts. */
   lastSelectedAt?: number;
@@ -115,6 +117,8 @@ export type AccountSelectionDecision = {
   candidates: AccountCandidateFact[];
   /** The provider's account pin chose it. */
   pinned?: true;
+  /** Chosen only as the reserved first mate account (at or below its floor, or unread). */
+  reserved?: true;
 };
 
 /** An account whose Use on leaves out the work's project, which nothing may pick. */
@@ -220,7 +224,12 @@ function choose(input: AccountSelectionInput): Omit<AccountSelectionDecision, "c
     }
     // i18n-exempt: a routing record's reason, read by the first mate's model, never shown as is.
     reasons.push(`picked ${active.label}: active`);
-    return { accountId: active.accountId, reasons, pinned: true };
+    return {
+      accountId: active.accountId,
+      reasons,
+      pinned: true,
+      ...(reserved(active, input.protect) ? { reserved: true as const } : {}),
+    };
   }
   const eligible: AccountCandidate[] = [];
   for (const candidate of input.candidates) {
@@ -295,13 +304,18 @@ function choose(input: AccountSelectionInput): Omit<AccountSelectionDecision, "c
     reasons.push(
       `picked ${flagship.label}: reserved for the first mate, but it is the only candidate`,
     );
-    return { accountId: flagship.accountId, reasons };
+    return { accountId: flagship.accountId, reasons, reserved: true };
   }
   if (flagship) {
     const floor = input.protect?.floorPercent ?? 0;
+    const adjusted = reserveRemaining(flagship);
     const remaining =
-      typeof flagship.effectivePercentRemaining === "number"
-        ? `${Math.round(flagship.effectivePercentRemaining)}% left`
+      typeof adjusted === "number"
+        ? typeof flagship.effectivePercentRemaining === "number" &&
+          adjusted < flagship.effectivePercentRemaining
+          ? // i18n-exempt: a routing record's reason, read by the first mate's model, never shown as is.
+            `${Math.round(adjusted)}% left after placed work (${Math.round(flagship.effectivePercentRemaining)}% read)`
+          : `${Math.round(adjusted)}% left`
         : "quota unknown";
     reasons.push(
       `skipped ${flagship.label}: reserved for the first mate (floor ${floor}%, ${remaining})`,
@@ -340,10 +354,21 @@ function choose(input: AccountSelectionInput): Omit<AccountSelectionDecision, "c
   return { accountId: chosen.accountId, reasons };
 }
 
+/** Effective headroom for the first mate's reserve: placed work can only lower it. */
+function reserveRemaining(candidate: AccountCandidate): number | undefined {
+  if (
+    typeof candidate.adjustedPercentRemaining === "number" &&
+    typeof candidate.effectivePercentRemaining === "number"
+  ) {
+    return Math.min(candidate.effectivePercentRemaining, candidate.adjustedPercentRemaining);
+  }
+  return candidate.adjustedPercentRemaining ?? candidate.effectivePercentRemaining;
+}
+
 /** The first mate's account while its floor keeps it from crew work. */
 function reserved(candidate: AccountCandidate, protect: AccountSelectionInput["protect"]): boolean {
   if (candidate.accountId !== protect?.accountId) return false;
-  const left = candidate.effectivePercentRemaining;
+  const left = reserveRemaining(candidate);
   return typeof left !== "number" || left <= protect.floorPercent;
 }
 

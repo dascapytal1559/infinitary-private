@@ -618,4 +618,23 @@ describe("AccountSelector keeps to each account's Use on", () => {
     enabled = false;
     expect(await accounts.reselectForResume("task-other", "seat")).not.toHaveProperty("leftOut");
   });
+
+  // INF-234: pickForSpawn carries reserved so QuestionTurns binds the flagship
+  // above its floor and defers it only when reserved.
+  it("marks pickForSpawn reserved only when the sole flagship pick is at or below its floor", async () => {
+    const accounts = (percent: number) =>
+      new AccountSelector({
+        pool: pool([{ id: "flag" }]),
+        quota: { latest: () => snapshot([{ accountId: "flag", percent }]) },
+        flagshipAccountId: () => "flag",
+        decisions: new DecisionStore(openInMemoryDatabase()),
+      });
+    const below = await accounts(12).pickForSpawn("q-1", "openai-codex");
+    expect(below.accountId).toBe("flag");
+    expect(below.reserved).toBe(true);
+
+    const above = await accounts(40).pickForSpawn("q-2", "openai-codex");
+    expect(above.accountId).toBe("flag");
+    expect(above.reserved).toBeUndefined();
+  });
 });

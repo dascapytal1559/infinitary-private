@@ -1,7 +1,7 @@
 import type { CutOff } from "@shared/authFailure";
 import { DEFAULT_DECISIONS, type DecisionsSettings } from "@shared/decisions";
 import type { FmUsage } from "@shared/events";
-import type { ModelsCatalogView } from "@shared/quota";
+import type { ModelsCatalogView, QuotaSnapshotView } from "@shared/quota";
 import { CLASSIFIABLE_KINDS, KINDS_BY_DELIVERABLE, type WorkKind } from "@shared/routingPolicy";
 import { describe, expect, it, vi } from "vitest";
 import { deliverableOf, readBoundaryCorpus } from "../../../scripts/score-kind-classifier";
@@ -20,6 +20,9 @@ import type {
   SessionFactories,
   SessionSpec,
 } from "../session/session";
+import { openInMemoryDatabase } from "../storage/db";
+import { DecisionStore } from "../storage/decisionStore";
+import { AccountSelector } from "./accountRouter";
 import {
   buildClassifierPrompt,
   CLASSIFY_TIMEOUT_MS,
@@ -502,6 +505,161 @@ describe("DecisionKindClassifier over the adapter", () => {
     }).classify(INPUT, new AbortController().signal);
     expect(skipped.length).toBeGreaterThan(0);
     expect(verdict).toMatchObject({ kind: "unclear", source: `${KIND_SOURCE.failed}no-model` });
+  });
+
+  // INF-234: docs/decision-models.md:67 says the flagship account answers above
+  // its floor or as a last resort; QuestionTurns binds it directly unless
+  // selectAccount marks it reserved, instead of skipping the provider.
+  it("binds the flagship account above its floor and defers it only when reserved", async () => {
+    const boundAbove: string[] = [];
+    const above = await classifierWith(stubSession("fix").session, {
+      availableModels: () => [
+        { provider: "xai", id: "grok-cheap", slot: "low" },
+        { provider: "openai-codex", id: "gpt-cheap", slot: "low" },
+      ],
+      selectAccount: (_taskId, provider) =>
+        provider === "xai" ? { accountId: "acct_flagship" } : { accountId: "acct_codex" },
+      flagshipAccountId: () => "acct_flagship",
+      runtimeFor: async (accountId) => {
+        boundAbove.push(accountId);
+        return RUNTIME;
+      },
+    }).classify(INPUT, new AbortController().signal);
+    expect(above.source).toBe(`${KIND_SOURCE.classified}xai/grok-cheap`);
+    expect(boundAbove).toEqual(["acct_flagship"]);
+
+    const boundReserved: string[] = [];
+    const deferred = await classifierWith(stubSession("fix").session, {
+      availableModels: () => [
+        { provider: "xai", id: "grok-cheap", slot: "low" },
+        { provider: "openai-codex", id: "gpt-cheap", slot: "low" },
+      ],
+      selectAccount: (_taskId, provider) =>
+        provider === "xai"
+          ? { accountId: "acct_flagship", reserved: true }
+          : { accountId: "acct_codex" },
+      flagshipAccountId: () => "acct_flagship",
+      runtimeFor: async (accountId) => {
+        boundReserved.push(accountId);
+        return RUNTIME;
+      },
+    }).classify(INPUT, new AbortController().signal);
+    expect(deferred.source).toBe(`${KIND_SOURCE.classified}openai-codex/gpt-cheap`);
+    expect(boundReserved).toEqual(["acct_codex"]);
+
+    const boundFallback: string[] = [];
+    const fallback = await classifierWith(stubSession("fix").session, {
+      availableModels: () => [{ provider: "xai", id: "grok-cheap", slot: "low" }],
+      selectAccount: () => ({ accountId: "acct_flagship", reserved: true }),
+      flagshipAccountId: () => "acct_flagship",
+      runtimeFor: async (accountId) => {
+        boundFallback.push(accountId);
+        return RUNTIME;
+      },
+    }).classify(INPUT, new AbortController().signal);
+    expect(fallback.source).toBe(`${KIND_SOURCE.classified}xai/grok-cheap`);
+    expect(boundFallback).toEqual(["acct_flagship"]);
+  });
+
+  // INF-234: end-to-end AccountSelector.pickForSpawn -> QuestionTurns wiring
+  // (as homeQuestions wires it): an expiring flagship above 15% answers
+  // directly, at 15% or less its sibling answers, and when alone at 15% or
+  // less QuestionTurns tries another provider before falling back.
+  it("wires AccountSelector.pickForSpawn reserved status into QuestionTurns end to end", async () => {
+    const now = Date.parse("2026-12-16T12:00:00Z");
+    const ask = async (
+      accounts: { id: string; providerId: string; percent: number; hoursLeft: number }[],
+    ) => {
+      const snapshot: QuotaSnapshotView = {
+        generatedAt: new Date(now).toISOString(),
+        fetchedAt: now,
+        providers: accounts.map((acct) => ({
+          provider: acct.providerId === "xai" ? "grok" : "codex",
+          label: acct.providerId,
+          accountId: acct.id,
+          status: "ok",
+          stale: false,
+          measuredAt: now - 60_000,
+          windows: [
+            {
+              id: "weekly",
+              label: "weekly",
+              percentRemaining: acct.percent,
+              resetsAtMs: now + acct.hoursLeft * 3600_000,
+              windowSeconds: 604_800,
+            },
+          ],
+        })),
+      };
+      const selector = new AccountSelector({
+        decisions: new DecisionStore(openInMemoryDatabase()),
+        quota: { latest: () => snapshot },
+        now: () => now,
+        flagshipAccountId: () => "acct_flagship",
+        pool: {
+          list: (providerId?: string) =>
+            accounts
+              .filter((acct) => !providerId || acct.providerId === providerId)
+              .map((acct) => ({
+                id: acct.id,
+                providerId: acct.providerId,
+                label: acct.id,
+                enabled: true,
+              })),
+          connectedSync: () => true,
+          withheldReason: () => undefined,
+          pinnedAccount: () => undefined,
+          markSelected: () => {},
+        },
+      });
+      const bound: string[] = [];
+      const verdict = await classifierWith(stubSession("fix").session, {
+        availableModels: () => [
+          { provider: "xai", id: "grok-cheap", slot: "low" },
+          { provider: "openai-codex", id: "gpt-cheap", slot: "low" },
+        ],
+        selectAccount: async (taskId, piProviderId) => {
+          const pick = await selector.pickForSpawn(taskId, piProviderId);
+          pick.record();
+          pick.selected();
+          return pick.accountId
+            ? { accountId: pick.accountId, ...(pick.reserved ? { reserved: true as const } : {}) }
+            : undefined;
+        },
+        flagshipAccountId: () => "acct_flagship",
+        runtimeFor: async (accountId) => {
+          bound.push(accountId);
+          return RUNTIME;
+        },
+      }).classify(INPUT, new AbortController().signal);
+      return { source: verdict.source, bound };
+    };
+
+    // Flagship above 15% expiring soon beats sibling -> QuestionTurns binds flagship directly.
+    expect(
+      await ask([
+        { id: "acct_flagship", providerId: "xai", percent: 40, hoursLeft: 6 },
+        { id: "acct_sibling", providerId: "xai", percent: 80, hoursLeft: 120 },
+        { id: "acct_codex", providerId: "openai-codex", percent: 80, hoursLeft: 120 },
+      ]),
+    ).toEqual({ source: `${KIND_SOURCE.classified}xai/grok-cheap`, bound: ["acct_flagship"] });
+
+    // Flagship at 12% with sibling -> selectAccount picks sibling, QuestionTurns stays on xai.
+    expect(
+      await ask([
+        { id: "acct_flagship", providerId: "xai", percent: 12, hoursLeft: 6 },
+        { id: "acct_sibling", providerId: "xai", percent: 80, hoursLeft: 120 },
+        { id: "acct_codex", providerId: "openai-codex", percent: 80, hoursLeft: 120 },
+      ]),
+    ).toEqual({ source: `${KIND_SOURCE.classified}xai/grok-cheap`, bound: ["acct_sibling"] });
+
+    // Flagship alone on xai at 12% -> selectAccount marks reserved, QuestionTurns moves to codex.
+    expect(
+      await ask([
+        { id: "acct_flagship", providerId: "xai", percent: 12, hoursLeft: 6 },
+        { id: "acct_codex", providerId: "openai-codex", percent: 80, hoursLeft: 120 },
+      ]),
+    ).toEqual({ source: `${KIND_SOURCE.classified}openai-codex/gpt-cheap`, bound: ["acct_codex"] });
   });
 
   it("records the burn under the task and the account that served it", async () => {

@@ -458,6 +458,12 @@ export const catalogModelViewSchema = z.object({
    */
   lastsThroughReset: z.boolean().optional(),
   /**
+   * The near-floor percentage that applied to this model's scope
+   * (`ScopeSignals.floorPercent`): 2 in a non-budget long cycle's last day,
+   * 10 otherwise. Absent when headroom is unknown or on older catalogs.
+   */
+  floorPercent: z.number().optional(),
+  /**
    * Every allowance serving this model is spent, and an account serving it
    * answers on credits (`answersOnCredits`): the model still routes, in the
    * last band, after every included allowance. Absent is not on credits.

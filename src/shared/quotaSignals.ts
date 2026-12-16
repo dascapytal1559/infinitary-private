@@ -1,3 +1,4 @@
+import { SPEND_WINDOW_ID } from "./budget.ts";
 import type { QuotaProviderView, QuotaWindowView } from "./quota";
 
 /**
@@ -151,6 +152,8 @@ export type ScopeSignals = {
   spendPriority?: number;
   /** Some bound is at or below its near-floor; absent when headroom is unknown. */
   nearFloor?: boolean;
+  /** The near-floor percentage that applied to this scope; absent when headroom is unknown. */
+  floorPercent?: number;
   /** The bounding windows that block runway/spendPriority, when any do. */
   unmeasurableWindowIds?: string[];
 };
@@ -159,6 +162,8 @@ export function scopeSignals(input: {
   scope: string;
   windows: QuotaWindowView[];
   nowMs: number;
+  /** A pay-per-use spending budget: no expiry weight and no last-day floor drop. */
+  budget?: boolean;
 }): ScopeSignals {
   const boundedBy = input.windows.map((window) => window.id);
   const perWindow = input.windows.map((window) => ({
@@ -251,17 +256,22 @@ export function scopeSignals(input: {
     entry.signals.kind === "measured"
       ? entry.signals.cycleSeconds
       : (entry.window.windowSeconds ?? 0);
+  // A spending budget caps real-money pay-per-use spend rather than prepaid
+  // allowance expiring unused, so it keeps pace weight 1 and the regular floor.
+  const isBudgetWindow = (entry: (typeof perWindow)[number]) =>
+    input.budget === true || entry.window.id === SPEND_WINDOW_ID;
   let spendPriority: number | undefined;
   if (unmeasurableWindowIds.length === 0 && perWindow.length > 0) {
     const long = perWindow.filter((entry) => cycleOf(entry) > SESSION_MAX_SECONDS);
-    const scores = (long.length > 0 ? long : perWindow).flatMap(({ signals }) => {
+    const scores = (long.length > 0 ? long : perWindow).flatMap((entry) => {
+      const { signals } = entry;
       if (signals.kind !== "measured") return [];
       const remaining = signals.reservePercentPoints + signals.timeRemainingPercent;
       const remainingSeconds = (signals.cycleSeconds * signals.timeRemainingPercent) / 100;
-      return [
-        (remaining / signals.timeRemainingPercent) *
-          expiryWeight(signals.cycleSeconds, remainingSeconds),
-      ];
+      const weight = isBudgetWindow(entry)
+        ? 1
+        : expiryWeight(signals.cycleSeconds, remainingSeconds);
+      return [(remaining / signals.timeRemainingPercent) * weight];
     });
     // A scope whose every long cycle has not started is a full share of a full cycle.
     let score = scores.length > 0 ? Math.min(...scores) : 1;
@@ -275,15 +285,31 @@ export function scopeSignals(input: {
     spendPriority = Math.max(-SPEND_PRIORITY_CLAMP, Math.min(SPEND_PRIORITY_CLAMP, score));
   }
 
-  // A long cycle in its last day is drained down to the lower floor.
-  const nearFloor = perWindow.some((entry) => {
-    const { percentRemaining, resetsAtMs } = entry.window;
-    if (percentRemaining === undefined) return false;
+  // A non-budget long cycle in its last day is drained down to the lower floor.
+  const windowFloor = (entry: (typeof perWindow)[number]): number => {
+    if (isBudgetWindow(entry)) return CREW_NEAR_FLOOR_PERCENT;
+    const { resetsAtMs } = entry.window;
     // A reset already past is a stale reading, not a last day.
     const left = resetsAtMs === undefined ? 0 : resetsAtMs - input.nowMs;
     const lastDay = cycleOf(entry) > DAY_SECONDS && left > 0 && left < DAY_SECONDS * 1000;
-    return percentRemaining <= (lastDay ? CREW_LAST_DAY_FLOOR_PERCENT : CREW_NEAR_FLOOR_PERCENT);
-  });
+    return lastDay ? CREW_LAST_DAY_FLOOR_PERCENT : CREW_NEAR_FLOOR_PERCENT;
+  };
+  let triggeredFloor: number | undefined;
+  let limitingFloor: number | undefined;
+  for (const entry of perWindow) {
+    const { percentRemaining } = entry.window;
+    if (percentRemaining === undefined) continue;
+    const floor = windowFloor(entry);
+    if (entry.window.id === limitingWindowId) limitingFloor = floor;
+    if (percentRemaining <= floor) {
+      triggeredFloor = triggeredFloor === undefined ? floor : Math.max(triggeredFloor, floor);
+    }
+  }
+  const nearFloor = triggeredFloor !== undefined;
+  const floorPercent =
+    effectivePercentRemaining === undefined
+      ? undefined
+      : (triggeredFloor ?? limitingFloor ?? CREW_NEAR_FLOOR_PERCENT);
 
   return {
     scope: input.scope,
@@ -294,6 +320,7 @@ export function scopeSignals(input: {
     runway,
     ...(spendPriority !== undefined ? { spendPriority } : {}),
     ...(effectivePercentRemaining !== undefined ? { nearFloor } : {}),
+    ...(floorPercent !== undefined ? { floorPercent } : {}),
     ...(unmeasurableWindowIds.length > 0 ? { unmeasurableWindowIds } : {}),
   };
 }
@@ -382,9 +409,10 @@ export type ProviderScopeView = {
 export function providerScopes(row: QuotaProviderView, nowMs: number): ProviderScopeView {
   if (row.status !== "ok" || row.stale) return { combined: false, scopes: [] };
   const { combined, bounding, scoped } = classifyProviderWindows(row.provider, row.windows);
+  const budget = row.budget ? { budget: true as const } : {};
   const allModels =
     combined && bounding.length > 0
-      ? scopeSignals({ scope: "all_models", windows: bounding, nowMs })
+      ? scopeSignals({ scope: "all_models", windows: bounding, nowMs, ...budget })
       : undefined;
   const scopes = [...scoped.entries()].map(([scope, extra]) =>
     scopeSignals({
@@ -392,6 +420,7 @@ export function providerScopes(row: QuotaProviderView, nowMs: number): ProviderS
       // A named scope is bounded by the account-wide windows plus its own.
       windows: combined ? [...bounding, ...extra] : extra,
       nowMs,
+      ...budget,
     }),
   );
   return { combined, ...(allModels ? { allModels } : {}), scopes };
@@ -457,6 +486,8 @@ export type BandFacts = SpendRank & {
   effectivePercentRemaining?: number;
   /** The scope's own near-floor reading (`ScopeSignals.nearFloor`). */
   nearFloor?: boolean;
+  /** The near-floor percentage that applied to the scope (`ScopeSignals.floorPercent`). */
+  floorPercent?: number;
   onCredits?: boolean;
 };
 
@@ -467,7 +498,7 @@ export type BandFacts = SpendRank & {
 export function atNearFloor(raw: BandFacts, floorPercent = CREW_NEAR_FLOOR_PERCENT): boolean {
   const left = raw.effectivePercentRemaining;
   if (typeof left !== "number") return false;
-  return left <= 0 || (raw.nearFloor ?? left <= floorPercent);
+  return left <= 0 || (raw.nearFloor ?? left <= (raw.floorPercent ?? floorPercent));
 }
 
 /**

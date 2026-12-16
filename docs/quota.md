@@ -375,14 +375,14 @@ Spend priority says how urgently an allowance should be used before it expires, 
 
 - Each window longer than five hours scores its share left over its share of time left, so 1 is an even pace; the scope takes the lowest score, clamped to 100 either way.
   A scope with no window longer than five hours is scored by all its windows.
-- A cycle longer than a day weighs its score by how near its reset is: 1 with seven days or more left, rising to 2 a day out, then 10 inside the last 24 hours.
-  A cycle of a day or less has no weight.
+- A non-budget cycle longer than a day weighs its score by how near its reset is: 1 with seven days or more left, rising to 2 a day out, then 10 inside the last 24 hours.
+  A cycle of a day or less, and any spending budget ("A spending budget" above), keep weight 1, so pay-per-use spend is never pulled in on its last day.
 - Past burn is not subtracted: what was spent says nothing about whether the rest will be used.
 - A long window that has not started counts as a full share: a scope with no other scores 1.
 - A window of five hours or less joins the score only when work already running is charged past what it has left (`docs/routing.md`, "Placed work in the ranking"): the score is then capped at that remainder, 0 or below.
 - A window with no usable pace leaves the whole scope unmeasured, a five-hour one included.
 
-The near-floor, below which crew work ranks an allowance after every other, is 10% left, and 2% for a cycle longer than a day inside its last 24 hours, so an expiring week is drained and a spent five-hour window still is not picked.
+The near-floor, below which crew work ranks an allowance after every other, is 10% left, and 2% for a non-budget cycle longer than a day inside its last 24 hours, so an expiring week is drained while a spent five-hour window or a spending budget still stops at 10%.
 
 ## Which account serves
 
@@ -392,7 +392,7 @@ Only the home picks, on this Mac and for every computer, so a computer that runs
 
 - An account serves when it is on, signed in, needs no new sign-in and nothing withholds it: on a computer that runs work, a missing or outdated client its row names, or a standing refusal or lost sign-in, withholds it as the vault withholds its own.
 - The Prefer for crew work pin wins while it serves and its allowance is not spent.
-- The first mate's account is kept from crew work while its allowance is 15% or less (`FLAGSHIP_RESERVE_FLOOR_PERCENT`) or unread, unless it is the only account left; above that it is ranked like any other.
+- The first mate's account is kept from crew work while its allowance is 15% or less (`FLAGSHIP_RESERVE_FLOOR_PERCENT`) after work already placed on it, or unread, unless it is the only account left; above that it is ranked like any other.
 - Otherwise the allowance band, room and conserve as one tier, then spend priority ("Spend priority" above), then headroom rank the rest, an account whose allowance is spent passed over; accounts whose allowance is unknown or tied take turns, the least recently picked first.
   The home keeps when it last picked each account, its own by its id and a computer that runs work's by its key (`SelectionMarks`, `<accountId>@<deviceId>`); an account's first read after a restart takes its newest pick from the home's decision record (`DecisionStore.lastAccountPick`), so equal accounts keep taking turns across a restart on every computer.
 - The work already running on each account counts against its reading on every computer (`PlacedWorkScores`): a task on a computer that runs work charges that computer's reading of its account, never the home's.

@@ -65601,6 +65601,9 @@
                     "lastsThroughReset": {
                       "type": "boolean"
                     },
+                    "floorPercent": {
+                      "type": "number"
+                    },
                     "onCredits": {
                       "type": "boolean"
                     }
@@ -88382,6 +88385,9 @@
                       "type": "boolean",
                       "const": true
                     },
+                    "floorPercent": {
+                      "type": "number"
+                    },
                     "percentRemaining": {
                       "type": "number"
                     },
@@ -88500,6 +88506,9 @@
                     "onCredits": {
                       "type": "boolean",
                       "const": true
+                    },
+                    "floorPercent": {
+                      "type": "number"
                     },
                     "percentRemaining": {
                       "type": "number"

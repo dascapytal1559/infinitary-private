@@ -484,4 +484,83 @@ describe("Why this model's drawing", () => {
       ["model", false, expect.stringContaining("You named this model")],
     ]);
   });
+
+  // INF-234: Why this model draws each candidate's applied floor tick and words
+  // (2% in a non-budget long cycle's last day vs 10% otherwise).
+  it("draws each candidate's own floor mark and floor words on Why this model", () => {
+    const mixed = {
+      ...task,
+      model: "anthropic-claude/claude-opus-5-5",
+      modelReason: { rule: "R9", asked: "high", served: "high", work: "review", kind: "review" },
+      modelChoice: {
+        decidedBy: "only-candidate",
+        floorPercent: 10,
+        reviewer: "kept",
+        candidates: [
+          {
+            model: "anthropic-claude/claude-opus-5-5",
+            picked: true,
+            band: "conserve",
+            percentRemaining: 40,
+            floorPercent: 10,
+            outcome: "chosen",
+            levels: ["high"],
+          },
+          {
+            model: "openai-codex/gpt-6.1-sol",
+            picked: false,
+            band: "near_floor",
+            percentRemaining: 2,
+            floorPercent: 2,
+            passedOver: true,
+            outcome: "allowance",
+            levels: ["high"],
+          },
+        ],
+      },
+    } as unknown as TaskDetail;
+    const html = renderToStaticMarkup(<TaskFactStrip facts={taskFactsOf(mixed, modelName)} why />);
+    const floors: string[] = [];
+    walk(parseDocument(html) as unknown as Node, (node) => {
+      if (node.attribs?.class === "why-bar-floor" && node.attribs.style) {
+        floors.push(node.attribs.style);
+      }
+    });
+    expect(floors).toEqual(["inset-inline-start:10%", "inset-inline-start:2%"]);
+    const drawn = drawingOf(mixed);
+    expect(drawn.steps[2]?.text).toContain("had 2% or less left");
+    expect(drawn.others[0]?.text).toContain("2% or less left");
+
+    const pickedNearFloor = {
+      ...task,
+      model: "openai-codex/gpt-6.1-sol",
+      modelReason: { rule: "R4", asked: "medium", served: "medium", work: "implement" },
+      modelChoice: {
+        decidedBy: "only-candidate",
+        floorPercent: 10,
+        candidates: [
+          {
+            model: "openai-codex/gpt-6.1-sol",
+            picked: true,
+            band: "near_floor",
+            percentRemaining: 2,
+            floorPercent: 2,
+            outcome: "chosen",
+            levels: ["medium"],
+          },
+        ],
+      },
+    } as unknown as TaskDetail;
+    const pickedHtml = renderToStaticMarkup(
+      <TaskFactStrip facts={taskFactsOf(pickedNearFloor, modelName)} why />,
+    );
+    const pickedFloors: string[] = [];
+    walk(parseDocument(pickedHtml) as unknown as Node, (node) => {
+      if (node.attribs?.class === "why-bar-floor" && node.attribs.style) {
+        pickedFloors.push(node.attribs.style);
+      }
+    });
+    expect(pickedFloors).toEqual(["inset-inline-start:2%"]);
+    expect(drawingOf(pickedNearFloor).steps[2]?.text).toContain("At 2% or less");
+  });
 });

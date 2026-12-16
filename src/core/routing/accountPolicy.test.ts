@@ -146,7 +146,37 @@ describe("selectAccount (the per-account selection policy)", () => {
       protect: { accountId: "flag", floorPercent: 15 },
     });
     expect(decision.accountId).toBe("flag");
+    expect(decision.reserved).toBeUndefined();
     expect(decision.reasons.join(" ")).not.toContain("reserved");
+  });
+
+  // INF-234: placed work lowers what the 15% reserve counts as left so bursts
+  // within one reading period cannot drain past the floor.
+  it("reserves the first mate's account when placed work lowers headroom to 15% or less", () => {
+    const decision = selectAccount({
+      providerId: "openai-codex",
+      candidates: [
+        candidate({
+          accountId: "flag",
+          label: "Personal",
+          effectivePercentRemaining: 20,
+          adjustedPercentRemaining: 14,
+          spendPriority: 9,
+        }),
+        candidate({
+          accountId: "b",
+          label: "Work #2",
+          effectivePercentRemaining: 80,
+          spendPriority: 1,
+        }),
+      ],
+      protect: { accountId: "flag", floorPercent: 15 },
+    });
+    expect(decision.accountId).toBe("b");
+    expect(decision.reserved).toBeUndefined();
+    expect(decision.reasons.join(" ")).toContain("14% left after placed work (20% read)");
+    expect(decision.candidates[0]?.percentRemaining).toBe(20);
+    expect(decision.candidates[0]?.status).toBe("skipped: reserved for the first mate");
   });
 
   it("still uses the flagship when it is the only candidate (one-account users lose nothing)", () => {
@@ -158,7 +188,30 @@ describe("selectAccount (the per-account selection policy)", () => {
       protect: { accountId: "flag", floorPercent: 15 },
     });
     expect(decision.accountId).toBe("flag");
+    expect(decision.reserved).toBe(true);
     expect(decision.reasons.join(" ")).toContain("only candidate");
+  });
+
+  // INF-234: one_active providers also report reserved when the active flagship
+  // is at or below its floor so questions try another provider first.
+  it("marks one-active flagship picks reserved only when at or below the floor", () => {
+    const below = selectAccount({
+      providerId: "google-antigravity",
+      pinnedAccountId: "flag",
+      candidates: [candidate({ accountId: "flag", effectivePercentRemaining: 12 })],
+      protect: { accountId: "flag", floorPercent: 15 },
+    });
+    expect(below.accountId).toBe("flag");
+    expect(below.reserved).toBe(true);
+
+    const above = selectAccount({
+      providerId: "google-antigravity",
+      pinnedAccountId: "flag",
+      candidates: [candidate({ accountId: "flag", effectivePercentRemaining: 40 })],
+      protect: { accountId: "flag", floorPercent: 15 },
+    });
+    expect(above.accountId).toBe("flag");
+    expect(above.reserved).toBeUndefined();
   });
 
   it("prefers the higher spend priority over raw headroom", () => {

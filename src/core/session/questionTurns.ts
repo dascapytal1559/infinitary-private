@@ -36,6 +36,13 @@ export type QuestionTurn = (
 /** What a named model comes to right now: it answers, the walk answers for it, or nothing does. */
 export type QuestionPinState = "ready" | "fallback" | "held";
 
+/**
+ * One account pick for a question: a bare account id (treated as reserved
+ * when it matches `flagshipAccountId`) or an id with whether `selectAccount`
+ * picked it only because the reserved first mate account was the sole option.
+ */
+export type QuestionAccountPick = string | { accountId: string; reserved?: boolean };
+
 export type QuestionTurnsOptions = {
   /** A neutral cwd for the stateless session (the firstmate home). */
   homeDir: string;
@@ -57,12 +64,12 @@ export type QuestionTurnsOptions = {
   /** Resolves a candidate's def so it is checked before it is bound. */
   capabilityFor?: ModelCapabilityLookup;
   quotaModels: () => ModelsCatalogView | undefined;
-  /** AccountSelector.selectForSpawn, so the burn is attributable. */
+  /** AccountSelector.pickForSpawn / selectForSpawn, so the burn is attributable. */
   selectAccount: (
     taskId: string,
     piProviderId: string,
-  ) => string | undefined | Promise<string | undefined>;
-  /** The flagship account answers only as a last resort. */
+  ) => QuestionAccountPick | undefined | Promise<QuestionAccountPick | undefined>;
+  /** The flagship account answers above its floor, or as a last resort when reserved. */
   flagshipAccountId: () => string | null;
   runtimeFor: (accountId: string) => Promise<ModelRuntime>;
   /** Unneeded when the candidate pool is Claude-only. */
@@ -248,9 +255,11 @@ export class QuestionTurns {
    * skipped, and a dead account store is tried past. Pi-served and
    * Claude-served models compete in that one walk (the owner's Q3 a); a
    * model whose backend has no session factory is passed over. The
-   * flagship account is held back while anything else can bind and spent
-   * only as the last resort - on a single-account install, one cheap
-   * question on the flagship is pennies against the alternative.
+   * flagship account answers directly when `selectAccount` picks it above
+   * its floor, and is held back as a last resort only when `selectAccount`
+   * reports it reserved (at or below its floor, or unread) - on a
+   * single-account install, one cheap question on the flagship is pennies
+   * against the alternative.
    *
    * A model the person NAMED is honored first; naming a model is its own
    * placement, so a premium model, or one that is not in use, is allowed
@@ -267,23 +276,21 @@ export class QuestionTurns {
       if (bound) return bound;
       if (!fallsBack(named)) return undefined;
     }
-    const flagship = this.options.flagshipAccountId();
     let lastResort: { model: { provider: string; id: string }; accountId: string } | undefined;
     for (const model of this.candidateModels()) {
       if (!this.answers(model)) continue;
-      const selecting = this.options.selectAccount(attribution, model.provider);
-      const accountId = selecting instanceof Promise ? await selecting : selecting;
-      if (!accountId) {
+      const picked = await this.selectAccount(attribution, model.provider);
+      if (!picked) {
         const unmanaged = this.unmanaged(model);
         if (unmanaged) return unmanaged;
         continue;
       }
-      if (flagship && accountId === flagship) {
-        lastResort ??= { model, accountId };
+      if (picked.reserved) {
+        lastResort ??= { model, accountId: picked.accountId };
         continue;
       }
       try {
-        return await this.bindAccount(model, accountId);
+        return await this.bindAccount(model, picked.accountId);
       } catch {
         // A dead account store: try the next candidate.
       }
@@ -319,16 +326,29 @@ export class QuestionTurns {
     );
   }
 
+  private async selectAccount(
+    attribution: string,
+    provider: string,
+  ): Promise<{ accountId: string; reserved: boolean } | undefined> {
+    const selecting = this.options.selectAccount(attribution, provider);
+    const picked = selecting instanceof Promise ? await selecting : selecting;
+    if (!picked) return undefined;
+    if (typeof picked === "string") {
+      const flagship = this.options.flagshipAccountId();
+      return { accountId: picked, reserved: Boolean(flagship && picked === flagship) };
+    }
+    return { accountId: picked.accountId, reserved: picked.reserved === true };
+  }
+
   private async bind(
     model: { provider: string; id: string },
     attribution: string,
   ): Promise<BoundCandidate | undefined> {
     if (!this.canBind(model)) return undefined;
-    const selecting = this.options.selectAccount(attribution, model.provider);
-    const accountId = selecting instanceof Promise ? await selecting : selecting;
-    if (!accountId) return this.unmanaged(model);
+    const picked = await this.selectAccount(attribution, model.provider);
+    if (!picked) return this.unmanaged(model);
     try {
-      return await this.bindAccount(model, accountId);
+      return await this.bindAccount(model, picked.accountId);
     } catch {
       return undefined;
     }

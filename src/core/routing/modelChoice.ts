@@ -46,6 +46,7 @@ export function modelChoiceOf(
       picked: `${fact.provider}/${fact.model}` === served,
       ...(band.success ? { band: band.data } : {}),
       ...(onCredits ? { onCredits: true as const } : {}),
+      ...(typeof fact.floorPercent === "number" ? { floorPercent: fact.floorPercent } : {}),
       ...(fact.percentRemaining !== undefined ? { percentRemaining: fact.percentRemaining } : {}),
       ...(fact.spendPriority !== undefined ? { spendPriority: fact.spendPriority } : {}),
       ...(fact.rawSpendPriority !== undefined && fact.rawSpendPriority !== fact.spendPriority

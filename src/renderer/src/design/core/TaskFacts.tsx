@@ -8,7 +8,7 @@ import { budgetSpentWords } from "@shared/budgetWords";
 import { checksFinishedAgo, checksRestWords, checksSpanWords } from "@shared/checksSpan";
 import { FACT_DOT, type FactDotState } from "@shared/factDot";
 import { feedRelativeAge } from "@shared/feed";
-import { bandWords, MODEL_WHY_WORDS } from "@shared/modelChoice";
+import { bandWords, candidateFloorPercent, MODEL_WHY_WORDS } from "@shared/modelChoice";
 import { resetWhen } from "@shared/modelWhy";
 import { reasoningWord } from "@shared/reasoning";
 import type { TaskChecks, TaskFacts, TaskModelWhy, TaskWhyModel } from "@shared/taskFacts";
@@ -718,7 +718,11 @@ function ModelWhy({ why, model }: { why: TaskModelWhy; model: string | null }) {
     ? [
         // An unread model's band says it has no reading, which its percent already says.
         picked.band && picked.band !== "unknown"
-          ? bandWords(picked.band, comparison?.floorPercent ?? 0, picked.onCredits)
+          ? bandWords(
+              picked.band,
+              candidateFloorPercent(picked, comparison?.floorPercent ?? 0),
+              picked.onCredits,
+            )
           : undefined,
         picked.measuredAt !== undefined ? readBefore(picked.measuredAt, at) : undefined,
         picked.resetsAtMs !== undefined
@@ -740,7 +744,10 @@ function ModelWhy({ why, model }: { why: TaskModelWhy; model: string | null }) {
           <span data-task-why-name="">{picked?.name ?? model}</span>
           {picked && (
             <>
-              <WhyBar candidate={picked} floorPercent={comparison?.floorPercent ?? 0} />
+              <WhyBar
+                candidate={picked}
+                floorPercent={candidateFloorPercent(picked, comparison?.floorPercent ?? 0)}
+              />
               <span className="why-left">
                 {picked.percentRemaining !== undefined
                   ? formatPercent(picked.percentRemaining)
@@ -770,7 +777,10 @@ function ModelWhy({ why, model }: { why: TaskModelWhy; model: string | null }) {
                     <span data-task-why-name="">{other.name}</span>
                     {other.note && <span className="why-other-why">{other.note}</span>}
                   </span>
-                  <WhyBar candidate={other} floorPercent={comparison?.floorPercent ?? 0} />
+                  <WhyBar
+                    candidate={other}
+                    floorPercent={candidateFloorPercent(other, comparison?.floorPercent ?? 0)}
+                  />
                   <span className="why-other-left">
                     {other.outcome === "used-up"
                       ? formatPercent(0)
