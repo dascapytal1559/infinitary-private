@@ -726,7 +726,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     DECISION_ACTIONS_MAX: record("refused in words naming the count; keep the 2 or 3 that matter"),
     MIN_RENDERED_TYPE: record("refused in words; draw at most 750 units or use larger type"),
   },
-  "src/shared/cardPlainCopy.ts": {
+  "src/core/pi/cardWidth.ts": {
     NARROW_COPY_LIMIT: record("none needed: it only picks width; a wide/full hint or setting widens"),
   },
   "src/core/pi/customApiCertificates.ts": {

@@ -75,10 +75,11 @@ Escolha um ali para trazê-lo de volta à barra lateral.
 
 ## Desativar um lado {#turn-a-side-off}
 
-Você pode desativar um lado inteiro da janela e dar o espaço dele aos seus cartões e à caixa de mensagem.
+Você pode desativar um lado inteiro da janela e ocultar os painéis dele.
 Abra **Configurações**, depois **Painéis**, e desative **Lado esquerdo** ou **Lado direito** em **Lados**.
 Você também pode executar **Mostrar ou ocultar o lado esquerdo** ou **Mostrar ou ocultar o lado direito** na busca de comandos, ou pedir ao seu imediato.
-Enquanto um lado está desativado, os painéis dele ficam ocultos, F6 e Tab o pulam e um cartão aberto vai até essa borda da janela.
+Enquanto um lado está desativado, os painéis dele ficam ocultos, e F6 e Tab o pulam.
+Os cartões e a caixa de mensagem mantêm a largura que têm com os dois lados ativados e ficam no meio do espaço que o outro lado deixa.
 Cada painel mantém seu lugar e seu estado, e volta quando você ativa o lado novamente.
 Um comando próprio de um painel, como **Buscar uma tarefa**, ativa o lado dele de novo.
 

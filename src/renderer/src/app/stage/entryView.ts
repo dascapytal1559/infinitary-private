@@ -12,12 +12,11 @@ import { stepPasswordPress } from "@shared/terminalStep";
 import { dockedCardOf } from "../../cards/browserRequest";
 import {
   CONVERSATION_WIDTH,
-  cardCeiling,
   cardPlacement,
   maximizedPlacement,
   openingCardWidth,
+  requestedCardWidth,
   requestPlacement,
-  shownWidth,
 } from "../../cards/cardGeometry";
 import type { PastRead } from "../../cards/PastCard";
 import type { Unprepared } from "../../cards/stageMarks";
@@ -128,13 +127,9 @@ export function entryView(
   const collapsed =
     !pastCard && !ended && replyable && there && facts.closedThreadIds.includes(entry.id);
   const threadOpen = pastCard ? pastCard.messages.length > 0 : replyable && there && !collapsed;
-  // A view the shell holds is no card of text: its empty body decides nothing.
-  const content = pastCard ?? (isHeldEntry(entry) ? undefined : entry);
   const sized = {
-    width: openingCardWidth(content ? shownWidth(content) : entry.width, facts.defaultCardSize),
+    width: openingCardWidth(pastCard?.width ?? entry.width, facts.defaultCardSize),
     dragged: facts.cardDrags[entry.id] ?? (entry.conversation ? CONVERSATION_WIDTH : undefined),
-    // The conversation keeps its own width, with a side off as without.
-    fill: facts.layout.fill === true && !entry.conversation,
   };
   const { windowWidth, railsWidth } = facts.layout;
   const request = facts.cards ? dockedCardOf(facts.cards, entry)?.card : undefined;
@@ -175,7 +170,7 @@ export function entryView(
     };
   }
   const placement = threadOpen
-    ? threadPlacement(windowWidth, railsWidth, cardCeiling(sized))
+    ? threadPlacement(windowWidth, railsWidth, requestedCardWidth(sized))
     : undefined;
   const beside = placement?.home === "beside" ? placement : undefined;
   const lone = placement ? undefined : cardPlacement(windowWidth, railsWidth, sized);

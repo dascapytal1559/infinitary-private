@@ -248576,9 +248576,7 @@ a:hover {
     ].join("\n");
     return cached;
   }
-  const CARD_SIZES = {
-    full: 1040
-  };
+  const CARD_SIZES = { full: 1040 };
   const CHANGE_GUTTER_PX = 8;
   const CARD_MEASURE_STYLE = `
   /* HtmlCardBody owns the vertical inset outside this auto-sized viewport.

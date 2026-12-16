@@ -133,7 +133,6 @@ const PromptRoom = memo(function PromptRoom() {
 export const HomePrompt = memo(function HomePrompt() {
   const [focused, setFocused] = useState(false);
   const cardShift = useShellStore((s) => s.cardColumnShift);
-  const cardSpan = useShellStore((s) => s.cardSpan);
   const inputText = useShellStore((s) => s.inputText);
   const setInputText = useShellStore((s) => s.setInputText);
   const setInputCaret = useShellStore((s) => s.setInputCaret);
@@ -308,7 +307,7 @@ export const HomePrompt = memo(function HomePrompt() {
           // clear of the collapsed panel headers under it.
           bottom: "var(--prompt-floor)",
           transform: "translateX(-50%)",
-          width: cardSpan ?? PROMPT_WIDTH,
+          width: PROMPT_WIDTH,
           pointerEvents: "auto",
         }}
       >

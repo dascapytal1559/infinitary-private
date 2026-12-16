@@ -75,10 +75,11 @@ Wähl dort eines aus, um es zurück auf die Leiste zu holen.
 
 ## Eine Seite ausschalten {#turn-a-side-off}
 
-Du kannst eine ganze Seite des Fensters ausschalten und ihren Platz deinen Karten und dem Nachrichtenfeld geben.
+Du kannst eine ganze Seite des Fensters ausschalten und ihre Panels ausblenden.
 Öffne **Einstellungen**, dann **Panels**, und schalte unter **Seiten** die **Linke Seite** oder die **Rechte Seite** aus.
 Du kannst auch in der Befehlssuche **Linke Seite ein- oder ausblenden** oder **Rechte Seite ein- oder ausblenden** ausführen oder deinen ersten Offizier darum bitten.
-Solange eine Seite aus ist, sind ihre Panels verborgen, F6 und Tab überspringen sie, und eine offene Karte reicht bis an diesen Rand des Fensters.
+Solange eine Seite aus ist, sind ihre Panels verborgen, und F6 und Tab überspringen sie.
+Karten und das Nachrichtenfeld behalten die Breiten, die sie bei zwei eingeschalteten Seiten haben, und stehen in der Mitte des Platzes, den die andere Seite lässt.
 Jedes Panel behält seinen Platz und seinen Zustand und kommt zurück, wenn du die Seite wieder einschaltest.
 Ein eigener Befehl eines Panels, etwa **Aufgabe suchen**, schaltet seine Seite wieder ein.
 

@@ -385,10 +385,10 @@ How the keyboard moves among the columns is in `docs/keyboard.md`, "Side-by-side
 Settings → Panels → Sides holds a switch per side of the window, both on by default (`appearance.leftSide`, `appearance.rightSide`), with the commands `left-side.toggle` and `right-side.toggle`; the card overlay reads both as on.
 `app/sides.ts` marks the document (`data-left-side-off`, `data-right-side-off`), and `design/styles.css` gives an off rail no width and hides it, so F6 and Tab pass it by; its panels keep their places and state.
 A panel's command that presses a button or asks the panel turns its side on first (`runPanelCommand`); a command that only puts up a card leaves the sides alone.
-While a side is off the room is the whole rail width of each side still on (`--side-room-*`), whatever is collapsed there, and `--stage-shift` moves the stage's centre by half the difference, which the card layer, the message box and the first mate read.
-A card, with any thread, maximized view or browser page, takes that stage less `THREAD_STAGE_MARGIN` rather than its own size (`cardCeiling`), and a drag makes it narrower only; a card as wide as its text keeps that width instead until it is dragged (`docs/card-authoring.md`, "Card width"); the fold still reads the card's own size, so a switch folds no panel sooner.
-Side-by-side columns are counted on the window less twice the larger room (`columnStage`), so a full-size card always fits beside them, and the card's column takes what the list and the conversation leave (`filledCardColumn`); the conversation shown alone keeps its own width.
-The message box is as wide as the card, both edges level (`cardSpan`), and its own width where no card is shown.
+A side that is off asks for no room: the docked-rail rules skip it, so `--rail-docked-left` or `--rail-docked-right` is 0 there, and `readShellLayout` reads 0 for it.
+The room the stage gives up is then the sum of the two asks (`railsWidth`), where with both sides on it is twice the larger, and a collapsed panel on the side still on asks nothing, as it does with both sides on.
+`--stage-shift` moves the stage's centre by half the difference of the rooms the two sides occupy, and `--stage-insets` is their sum, which the card layer, the message box and the first mate read.
+Cards, threads, maximized views, browser pages, side-by-side columns and the message box keep the widths and the ladder they have with both sides on; a side being off only frees the room the rails would have kept.
 With both sides on, every width and place is what it would be without the switches.
 
 ## The list view

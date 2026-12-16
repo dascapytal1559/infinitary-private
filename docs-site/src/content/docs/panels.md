@@ -52,10 +52,11 @@ Pick one there to bring it back to the rail.
 
 ## Turn a side off
 
-You can switch off a whole side of the window and give its room to your cards and the message box.
+You can switch off a whole side of the window and hide its panels.
 Open **Settings**, then **Panels**, and turn off **Left side** or **Right side** under **Sides**.
 You can also run **Show or hide the left side** or **Show or hide the right side** from command search, or ask your first mate.
-While a side is off, its panels are hidden, F6 and Tab skip it, and an open card reaches to that edge of the window.
+While a side is off, its panels are hidden and F6 and Tab skip it.
+Cards and the message box keep the widths they have with both sides on, and stand in the middle of the room the other side leaves.
 Each panel keeps its place and state, and comes back when you turn the side on again.
 A panel's own command, such as **Find a task**, turns its side back on.
 
