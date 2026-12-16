@@ -517,18 +517,27 @@ export default function KnowledgeBrowser({ card, reads, point, view, extras }: B
 
   /**
    * Back from the inspector to the pane, where the keyboard was: the graph,
-   * or the list's selected row; in a narrow card the pane takes the
-   * inspector's place again.
+   * or the list's selected row, or the shown tab when the list has no row;
+   * in a narrow card the pane takes the inspector's place again.
    */
   const backToPane = () => {
     patch({ detail: false });
     const land = (frames: number) => {
+      const pane = rootRef.current?.querySelector<HTMLElement>("[data-knowledge-pane]");
+      const shownTab = rootRef.current?.querySelector<HTMLElement>(
+        `[data-knowledge-tab="${place.tab}"]`,
+      );
+      // A list with no row (no directions, or a Find that matches nothing)
+      // must still take focus out of the inspector: left there, every later
+      // Escape comes back here, and Settings never closes.
       const target =
         place.tab === "graph"
           ? drawingRef.current
-          : (rootRef.current?.querySelector<HTMLElement>(
-              '[data-knowledge-pane] [data-knowledge-row][tabindex="0"]',
-            ) ?? null);
+          : pane
+            ? (pane.querySelector<HTMLElement>('[data-knowledge-row][tabindex="0"]') ??
+              shownTab ??
+              null)
+            : null;
       if (target) focusWithRing(target, { preventScroll: true });
       else if (frames > 0) requestAnimationFrame(() => land(frames - 1));
     };
