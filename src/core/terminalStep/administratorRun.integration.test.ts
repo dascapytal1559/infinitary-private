@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { standInSudo } from "../../../tests/helpers/standInSudo";
 import { hostEnv } from "../hostEnv";
-import { runAsAdministrator } from "./administratorRun";
+import { runAsAdministrator, takeAdministratorOrder } from "./administratorRun";
 
 // The captain's ask that a password typed on a card be entered securely (docs/required-actions.md,
 // "Run with password"): sudo alone reads it, once, at its own prompt, and leaves no ticket. The
@@ -92,12 +92,41 @@ describe("an administrator step run with a typed password", () => {
     expect(sudo.argv()).toBe("");
   });
 
+  it("starts no sudo when the folder's git outlasts the limit", async () => {
+    const sudo = standInSudo("asks", PASSWORD);
+    const git = join(sudo.root, "git");
+    writeFileSync(git, "#!/bin/sh\nexec sleep 8\n", { mode: 0o700 });
+    const password = Buffer.from(PASSWORD);
+    const started = Date.now();
+    const result = await runAsAdministrator(
+      { ...run("echo switched"), folder: sudo.root, version: "a".repeat(40) },
+      password,
+      { sudo: sudo.program, git, limitMs: 300 },
+    );
+    expect(result).toEqual({ status: "not-run", reason: "sudo-failed" });
+    expect(Date.now() - started).toBeLessThan(5_000);
+    expect(sudo.argv()).toBe("");
+    expect(password.every((byte) => byte === 0)).toBe(true);
+  });
+
+  // The home link holds an order's arguments until it answers, so the worker
+  // lets go of the password in them before the command ends.
+  it("leaves no password in the order's arguments while the command runs", async () => {
+    const sudo = standInSudo("asks", PASSWORD);
+    const args = [{ ...run("sleep 1; echo switched"), password: PASSWORD }];
+    const order = takeAdministratorOrder(args);
+    const pending = runAsAdministrator(order.run, order.password, { sudo: sudo.program });
+    expect(args).toEqual([]);
+    expect(await pending).toEqual({ status: "ran", exit: 0, output: "switched" });
+  });
+
   it("writes nothing where sudo asks for no password", async () => {
-    const sudo = standInSudo("nopasswd", PASSWORD);
+    const sudo = standInSudo("nopasswd-watched", PASSWORD);
     const result = await runAsAdministrator(run("cat; echo switched"), Buffer.from(PASSWORD), {
       sudo: sudo.program,
     });
     expect(result).toEqual({ status: "ran", exit: 0, output: "switched" });
+    expect(sudo.inputReceived()).toBe(false);
   });
 
   it("runs nothing on a wrong password", async () => {

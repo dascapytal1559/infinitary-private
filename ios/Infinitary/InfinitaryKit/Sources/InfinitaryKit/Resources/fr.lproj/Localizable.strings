@@ -951,6 +951,7 @@
 "cardRequiredActionPasswordChanged" = "Cette étape a changé depuis l’affichage de sa carte. Saisissez à nouveau le mot de passe sur la carte la plus récente.";
 "cardRequiredActionPasswordComputer" = "Ordinateur";
 "cardRequiredActionPasswordElsewhere" = "Saisissez le mot de passe dans le champ de la carte de cette étape, dans une fenêtre Mac.";
+"cardRequiredActionPasswordFailed" = "Si cela échoue dans un terminal, collez sa sortie dans une réponse et choisissez It failed.";
 "cardRequiredActionPasswordField" = "Votre mot de passe sur %1$@";
 "cardRequiredActionPasswordNotAdmin" = "Ce compte sur %1$@ n’a pas le droit d’utiliser sudo, rien n’a donc été exécuté.";
 "cardRequiredActionPasswordNote" = "Seul sudo sur %1$@ le lit. Rien ne le conserve.";
@@ -2563,7 +2564,7 @@
 "localYesCliWhich" = "Plusieurs appareils demandent un accord ici : %1$@.";
 "localYesControl" = "Piloter le second de cet ordinateur";
 "localYesDevice" = "Appareil";
-"localYesFiles" = "Copier des fichiers depuis cet ordinateur";
+"localYesFiles" = "Copier des fichiers depuis cet ordinateur. Un oui permet aussi d’ouvrir ici des conversations de l’équipage et d’exécuter des étapes administrateur avec un mot de passe saisi sur leur carte";
 "localYesFor" = "Durée";
 "localYesForHours" = "8 heures, ou jusqu’à ce que vous y mettiez fin dans les Réglages";
 "localYesForUpdate" = "Cette mise à jour seulement";
@@ -2572,7 +2573,7 @@
 "localYesNoRunOn" = "Infinitary ne tourne pas sur %1$@, donc rien là-bas ne peut demander son accord à la personne. Lancez Infinitary là-bas, puis relancez la mise à jour.";
 "localYesNotNow" = "Pas maintenant";
 "localYesRefusedOn" = "« Pas maintenant », a dit la personne devant %1$@.";
-"localYesSession" = "Ouvrir ici des conversations de l’équipage et leur envoyer des messages";
+"localYesSession" = "Ouvrir ici des conversations de l’équipage et leur envoyer des messages. Un oui permet aussi d’accéder ici aux fichiers et d’exécuter des étapes administrateur avec un mot de passe saisi sur leur carte";
 "localYesTitle" = "%1$@ demande à utiliser cet ordinateur";
 "localYesUpdate" = "Mettre à jour Infinitary ici de %1$@ vers %2$@";
 "localYesUpdateThere" = "Infinitary reste tel quel là-bas jusqu’à ce que la personne devant cet ordinateur autorise cette mise à jour.";

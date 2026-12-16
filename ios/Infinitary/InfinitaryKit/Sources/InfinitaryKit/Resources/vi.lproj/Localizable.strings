@@ -951,6 +951,7 @@
 "cardRequiredActionPasswordChanged" = "Bước này đã thay đổi sau khi thẻ được vẽ. Hãy nhập lại mật khẩu trên thẻ mới nhất.";
 "cardRequiredActionPasswordComputer" = "Máy tính";
 "cardRequiredActionPasswordElsewhere" = "Hãy nhập mật khẩu vào ô trên thẻ của bước này trong một cửa sổ trên Mac.";
+"cardRequiredActionPasswordFailed" = "Nếu lệnh thất bại trong terminal, hãy dán đầu ra vào câu trả lời rồi chọn It failed.";
 "cardRequiredActionPasswordField" = "Mật khẩu của bạn trên %1$@";
 "cardRequiredActionPasswordNotAdmin" = "Tài khoản này trên %1$@ không được dùng sudo, nên không có gì được chạy.";
 "cardRequiredActionPasswordNote" = "Chỉ sudo trên %1$@ đọc mật khẩu. Không nơi nào lưu lại.";
@@ -2563,7 +2564,7 @@
 "localYesCliWhich" = "Nhiều thiết bị đang xin sự đồng ý ở đây: %1$@.";
 "localYesControl" = "Điều khiển thuyền phó của máy tính này";
 "localYesDevice" = "Thiết bị";
-"localYesFiles" = "Sao chép tệp từ máy tính này";
+"localYesFiles" = "Sao chép tệp từ máy tính này. Đồng ý cũng cho phép mở cuộc trò chuyện của đội tại đây và chạy các bước quản trị bằng mật khẩu gõ trên thẻ của bước";
 "localYesFor" = "Thời hạn";
 "localYesForHours" = "8 giờ, hoặc đến khi bạn kết thúc trong Cài đặt";
 "localYesForUpdate" = "Chỉ lần cập nhật này";
@@ -2572,7 +2573,7 @@
 "localYesNoRunOn" = "Infinitary không chạy trên %1$@, nên không có gì ở đó hỏi được người ở đó để xin đồng ý. Hãy mở Infinitary ở đó rồi cập nhật lại.";
 "localYesNotNow" = "Để sau";
 "localYesRefusedOn" = "Người ngồi trước %1$@ đã chọn «Để sau».";
-"localYesSession" = "Mở các cuộc trò chuyện của thủy thủ đoàn ở đây và gửi tin nhắn cho chúng";
+"localYesSession" = "Mở các cuộc trò chuyện của thủy thủ đoàn ở đây và gửi tin nhắn cho chúng. Đồng ý cũng cho phép truy cập tệp tại đây và chạy các bước quản trị bằng mật khẩu gõ trên thẻ của bước";
 "localYesTitle" = "%1$@ muốn dùng máy tính này";
 "localYesUpdate" = "Cập nhật Infinitary ở đây từ %1$@ lên %2$@";
 "localYesUpdateThere" = "Infinitary ở đó giữ nguyên cho đến khi người ở máy tính đó cho phép bản cập nhật này.";

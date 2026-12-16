@@ -1224,6 +1224,7 @@
     <string name="cardRequiredActionPasswordChanged">Cette étape a changé depuis l’affichage de sa carte. Saisissez à nouveau le mot de passe sur la carte la plus récente.</string>
     <string name="cardRequiredActionPasswordComputer">Ordinateur</string>
     <string name="cardRequiredActionPasswordElsewhere">Saisissez le mot de passe dans le champ de la carte de cette étape, dans une fenêtre Mac.</string>
+    <string name="cardRequiredActionPasswordFailed">Si cela échoue dans un terminal, collez sa sortie dans une réponse et choisissez It failed.</string>
     <string name="cardRequiredActionPasswordField">Votre mot de passe sur %1$s</string>
     <string name="cardRequiredActionPasswordNotAdmin">Ce compte sur %1$s n’a pas le droit d’utiliser sudo, rien n’a donc été exécuté.</string>
     <string name="cardRequiredActionPasswordNote">Seul sudo sur %1$s le lit. Rien ne le conserve.</string>
@@ -3081,7 +3082,7 @@
     <string name="localYesCliWhich">Plusieurs appareils demandent un accord ici : %1$s.</string>
     <string name="localYesControl">Piloter le second de cet ordinateur</string>
     <string name="localYesDevice">Appareil</string>
-    <string name="localYesFiles">Copier des fichiers depuis cet ordinateur</string>
+    <string name="localYesFiles">Copier des fichiers depuis cet ordinateur. Un oui permet aussi d’ouvrir ici des conversations de l’équipage et d’exécuter des étapes administrateur avec un mot de passe saisi sur leur carte</string>
     <string name="localYesFor">Durée</string>
     <string name="localYesForHours">8 heures, ou jusqu’à ce que vous y mettiez fin dans les Réglages</string>
     <string name="localYesForUpdate">Cette mise à jour seulement</string>
@@ -3090,7 +3091,7 @@
     <string name="localYesNoRunOn">Infinitary ne tourne pas sur %1$s, donc rien là-bas ne peut demander son accord à la personne. Lancez Infinitary là-bas, puis relancez la mise à jour.</string>
     <string name="localYesNotNow">Pas maintenant</string>
     <string name="localYesRefusedOn">« Pas maintenant », a dit la personne devant %1$s.</string>
-    <string name="localYesSession">Ouvrir ici des conversations de l’équipage et leur envoyer des messages</string>
+    <string name="localYesSession">Ouvrir ici des conversations de l’équipage et leur envoyer des messages. Un oui permet aussi d’accéder ici aux fichiers et d’exécuter des étapes administrateur avec un mot de passe saisi sur leur carte</string>
     <string name="localYesTitle">%1$s demande à utiliser cet ordinateur</string>
     <string name="localYesUpdate">Mettre à jour Infinitary ici de %1$s vers %2$s</string>
     <string name="localYesUpdateThere">Infinitary reste tel quel là-bas jusqu’à ce que la personne devant cet ordinateur autorise cette mise à jour.</string>

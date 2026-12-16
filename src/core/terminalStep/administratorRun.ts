@@ -3,7 +3,9 @@ import { randomUUID } from "node:crypto";
 import { existsSync, statSync } from "node:fs";
 import { promisify } from "node:util";
 import {
+  ADMINISTRATOR_STEP_ORDER,
   type AdministratorStepResult,
+  administratorStepOrders,
   outputTail,
   TERMINAL_OUTPUT_CHARS,
   type TerminalStepRun,
@@ -37,6 +39,8 @@ const LET_GO_MS = 5_000;
 export type AdministratorRunOptions = {
   /** The program that runs the command as root, for tests and journeys. */
   sudo?: string;
+  /** The git that reads a pinned folder, for tests. */
+  git?: string;
   limitMs?: number;
   letGoMs?: number;
 };
@@ -52,12 +56,18 @@ export async function runAsAdministrator(
 ): Promise<AdministratorStepResult> {
   try {
     refuseUnprintable(run);
-    const folder = await folderRefusal(run);
+    const limitMs = options.limitMs ?? ADMINISTRATOR_STEP_LIMIT_MS;
+    const began = Date.now();
+    // The folder's checks spend the same limit, so a git that hangs cannot keep
+    // the password; whatever it answers late starts no sudo.
+    const deadline = AbortSignal.timeout(limitMs);
+    const folder = await folderRefusal(run, options.git ?? "git", deadline);
+    if (deadline.aborted) return { status: "not-run", reason: "sudo-failed" };
     if (folder) return folder;
     const sudo = options.sudo ?? SUDO_PROGRAMS.find((program) => existsSync(program));
     if (!sudo) return { status: "not-run", reason: "sudo-failed" };
     return await underSudo(sudo, run, password, {
-      limitMs: options.limitMs ?? ADMINISTRATOR_STEP_LIMIT_MS,
+      limitMs: limitMs - (Date.now() - began),
       letGoMs: options.letGoMs ?? LET_GO_MS,
     });
   } finally {
@@ -65,13 +75,32 @@ export async function runAsAdministrator(
   }
 }
 
-async function folderRefusal(run: TerminalStepRun): Promise<AdministratorStepResult | undefined> {
+/** Takes the password out of an order's `args`: the link that delivered them holds them until it answers. */
+export function takeAdministratorOrder(args: unknown): { run: TerminalStepRun; password: Buffer } {
+  const [{ password, ...run }] =
+    administratorStepOrders[ADMINISTRATOR_STEP_ORDER].request.parse(args);
+  if (Array.isArray(args)) args.length = 0;
+  return { run, password: Buffer.from(password, "utf8") };
+}
+
+async function folderRefusal(
+  run: TerminalStepRun,
+  program: string,
+  signal: AbortSignal,
+): Promise<AdministratorStepResult | undefined> {
   if (!run.folder) return undefined;
   if (!statSync(run.folder, { throwIfNoEntry: false })?.isDirectory())
     return { status: "not-run", reason: "folder-missing" };
   if (!run.version) return undefined;
   const git = async (...args: string[]) =>
-    (await promisify(execFile)("git", args, { cwd: run.folder, env: hostEnv() })).stdout.trim();
+    (
+      await promisify(execFile)(program, args, {
+        cwd: run.folder,
+        env: hostEnv(),
+        signal,
+        killSignal: "SIGKILL",
+      })
+    ).stdout.trim();
   const head = await git("rev-parse", "HEAD").catch(() => "");
   if (head !== run.version) return { status: "not-run", reason: "folder-version", head };
   const edits = await git("status", "--porcelain").catch(() => "unreadable");

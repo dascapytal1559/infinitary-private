@@ -504,6 +504,7 @@
   "cardRequiredActionPasswordChanged": "This step changed since its card was drawn. Type the password again on the newest card.",
   "cardRequiredActionPasswordComputer": "Computer",
   "cardRequiredActionPasswordElsewhere": "Type the password in the field on this step’s card in a Mac window.",
+  "cardRequiredActionPasswordFailed": "If this fails in a terminal, paste its output in a reply and choose It failed.",
   "cardRequiredActionPasswordField": "Your password on {computer}",
   "cardRequiredActionPasswordNotAdmin": "This account on {computer} may not use sudo, so nothing ran.",
   "cardRequiredActionPasswordNote": "Only sudo on {computer} reads it. Nothing keeps it.",

@@ -45,7 +45,6 @@ import {
 } from "@shared/tailscale";
 import {
   ADMINISTRATOR_STEP_ORDER,
-  administratorStepOrders,
   TERMINAL_STEP_ORDER,
   terminalStepOrders,
 } from "@shared/terminalStep";
@@ -117,7 +116,7 @@ import {
 import { runKeptJobHere } from "../tasks/keptRunning";
 import { leftBehindHere } from "../tasks/leftoverPrograms";
 import { keptRoot } from "../tasks/taskStops";
-import { runAsAdministrator } from "../terminalStep/administratorRun";
+import { runAsAdministrator, takeAdministratorOrder } from "../terminalStep/administratorRun";
 import { runInTerminal } from "../terminalStep/opener";
 import { readAutomaticStartup, retireStrays, separateMac } from "./background";
 import { type CleanUpResult, LEFT_CLAUDE_ACCOUNTS, signOutLeftClaude } from "./cleanUp";
@@ -952,11 +951,13 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       }
       // A step the captain typed this account's password for, on its card at the home.
       if (channel === ADMINISTRATOR_STEP_ORDER) {
-        const [{ password, ...run }] =
-          administratorStepOrders[ADMINISTRATOR_STEP_ORDER].request.parse(args);
-        if (hostPlatform() === "win32") return { status: "not-run", reason: "sudo-failed" };
+        const { run, password } = takeAdministratorOrder(args);
+        if (hostPlatform() === "win32") {
+          password.fill(0);
+          return { status: "not-run", reason: "sudo-failed" };
+        }
         const sudo = options.sudo ?? stepSudo;
-        return runAsAdministrator(run, Buffer.from(password, "utf8"), sudo ? { sudo } : {});
+        return runAsAdministrator(run, password, sudo ? { sudo } : {});
       }
       if (channel === FSEVENTSD_AUTO_OFF_ORDER) {
         resourceOrders[FSEVENTSD_AUTO_OFF_ORDER].request.parse(args);

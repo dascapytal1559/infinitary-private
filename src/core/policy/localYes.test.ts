@@ -85,7 +85,7 @@ describe("the yes at a computer", () => {
     send("inf:session:prompt");
     send("inf:computer:administrator-step");
     expect(shown).toEqual([
-      "Open crew conversations here and give them words",
+      "Open crew conversations here and give them words. A yes also lets it reach files here and run administrator steps with a password typed on their card",
       "Run a command as administrator here. A yes also lets it open crew conversations and reach files here",
     ]);
     expect(yes.state().asks).toHaveLength(1);
@@ -215,7 +215,7 @@ describe("the yes at a computer", () => {
     expect(posted.map(({ title, body, actions }) => ({ title, body, actions }))).toEqual([
       {
         title: "Work laptop asks to use this computer",
-        body: "Open crew conversations here and give them words",
+        body: "Open crew conversations here and give them words. A yes also lets it reach files here and run administrator steps with a password typed on their card",
         actions: ["Allow", "Not now"],
       },
       {

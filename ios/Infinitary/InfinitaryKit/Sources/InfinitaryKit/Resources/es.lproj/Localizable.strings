@@ -951,6 +951,7 @@
 "cardRequiredActionPasswordChanged" = "Este paso cambió desde que se dibujó su tarjeta. Vuelve a escribir la contraseña en la tarjeta más reciente.";
 "cardRequiredActionPasswordComputer" = "Ordenador";
 "cardRequiredActionPasswordElsewhere" = "Escribe la contraseña en el campo de la tarjeta de este paso en una ventana de Mac.";
+"cardRequiredActionPasswordFailed" = "Si esto falla en una terminal, pega su salida en una respuesta y elige It failed.";
 "cardRequiredActionPasswordField" = "Tu contraseña en %1$@";
 "cardRequiredActionPasswordNotAdmin" = "Esta cuenta en %1$@ no puede usar sudo, así que no se ejecutó nada.";
 "cardRequiredActionPasswordNote" = "Solo sudo en %1$@ la lee. Nada la conserva.";
@@ -2563,7 +2564,7 @@
 "localYesCliWhich" = "Varios dispositivos piden permiso aquí: %1$@.";
 "localYesControl" = "Controlar al primer oficial de esta computadora";
 "localYesDevice" = "Dispositivo";
-"localYesFiles" = "Copiar archivos desde esta computadora";
+"localYesFiles" = "Copiar archivos desde esta computadora. Un sí también le permite abrir aquí conversaciones de la tripulación y ejecutar pasos de administrador con una contraseña escrita en su tarjeta";
 "localYesFor" = "Durante";
 "localYesForHours" = "8 horas, o hasta que lo retires en Configuración";
 "localYesForUpdate" = "Solo esta actualización";
@@ -2572,7 +2573,7 @@
 "localYesNoRunOn" = "Infinitary no se está ejecutando en %1$@, así que nada allí puede pedirle permiso a la persona. Abre Infinitary allí y vuelve a actualizar.";
 "localYesNotNow" = "Ahora no";
 "localYesRefusedOn" = "“Ahora no”, dijo la persona frente a %1$@.";
-"localYesSession" = "Abrir aquí conversaciones de la tripulación y enviarles mensajes";
+"localYesSession" = "Abrir aquí conversaciones de la tripulación y enviarles mensajes. Un sí también le permite acceder aquí a archivos y ejecutar pasos de administrador con una contraseña escrita en su tarjeta";
 "localYesTitle" = "%1$@ pide usar esta computadora";
 "localYesUpdate" = "Actualizar Infinitary aquí de %1$@ a %2$@";
 "localYesUpdateThere" = "Infinitary sigue igual allí hasta que la persona en esa computadora permita esta actualización.";

@@ -478,6 +478,7 @@
   "cardRequiredActionPasswordChanged": "卡片显示之后，此步骤已发生变化。请在最新的卡片上重新输入密码。",
   "cardRequiredActionPasswordComputer": "电脑",
   "cardRequiredActionPasswordElsewhere": "请在 Mac 窗口中此步骤卡片的输入框里输入密码。",
+  "cardRequiredActionPasswordFailed": "如果在终端中失败，请把输出粘贴到回复里，然后选择 It failed。",
   "cardRequiredActionPasswordField": "你在 {computer} 上的密码",
   "cardRequiredActionPasswordNotAdmin": "{computer} 上的此账户无权使用 sudo，因此什么也没有运行。",
   "cardRequiredActionPasswordNote": "只有 {computer} 上的 sudo 会读取它。任何地方都不会保存。",

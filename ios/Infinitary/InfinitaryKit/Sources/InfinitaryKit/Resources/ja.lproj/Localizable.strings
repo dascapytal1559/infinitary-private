@@ -951,6 +951,7 @@
 "cardRequiredActionPasswordChanged" = "カードの表示後にこのステップが変わりました。最新のカードでもう一度パスワードを入力してください。";
 "cardRequiredActionPasswordComputer" = "コンピュータ";
 "cardRequiredActionPasswordElsewhere" = "Mac のウィンドウで、このステップのカードの欄にパスワードを入力してください。";
+"cardRequiredActionPasswordFailed" = "ターミナルで失敗した場合は、その出力を返信に貼り付けて It failed を選んでください。";
 "cardRequiredActionPasswordField" = "%1$@ のパスワード";
 "cardRequiredActionPasswordNotAdmin" = "%1$@ のこのアカウントは sudo を使えないため、何も実行されませんでした。";
 "cardRequiredActionPasswordNote" = "%1$@ の sudo だけが読み取ります。どこにも保存されません。";
@@ -2563,7 +2564,7 @@
 "localYesCliWhich" = "複数のデバイスがここで許可を求めています：%1$@。";
 "localYesControl" = "このコンピューターの一等航海士を操作する";
 "localYesDevice" = "デバイス";
-"localYesFiles" = "このコンピューターからファイルをコピーする";
+"localYesFiles" = "このコンピューターからファイルをコピーする。許可すると、ここで乗組員の会話を開くことや、カードに入力したパスワードで管理者ステップを実行することもできます";
 "localYesFor" = "期間";
 "localYesForHours" = "8 時間、または設定で終了するまで";
 "localYesForUpdate" = "このアップデートのみ";
@@ -2572,7 +2573,7 @@
 "localYesNoRunOn" = "%1$@ で Infinitary が動いていないため、そこの人に許可を求められません。そこで Infinitary を起動してから、もう一度アップデートしてください。";
 "localYesNotNow" = "今はしない";
 "localYesRefusedOn" = "%1$@ の前にいる人が「今はしない」を選びました。";
-"localYesSession" = "ここで乗組員の会話を開き、メッセージを送る";
+"localYesSession" = "ここで乗組員の会話を開き、メッセージを送る。許可すると、ここのファイルへのアクセスや、カードに入力したパスワードで管理者ステップを実行することもできます";
 "localYesTitle" = "%1$@ がこのコンピューターの使用を求めています";
 "localYesUpdate" = "ここの Infinitary を %1$@ から %2$@ にアップデートする";
 "localYesUpdateThere" = "そのコンピュータの前にいる人がこの更新を許可するまで、そこの Infinitary はそのままです。";

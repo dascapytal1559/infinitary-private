@@ -1224,6 +1224,7 @@
     <string name="cardRequiredActionPasswordChanged">Este paso cambió desde que se dibujó su tarjeta. Vuelve a escribir la contraseña en la tarjeta más reciente.</string>
     <string name="cardRequiredActionPasswordComputer">Ordenador</string>
     <string name="cardRequiredActionPasswordElsewhere">Escribe la contraseña en el campo de la tarjeta de este paso en una ventana de Mac.</string>
+    <string name="cardRequiredActionPasswordFailed">Si esto falla en una terminal, pega su salida en una respuesta y elige It failed.</string>
     <string name="cardRequiredActionPasswordField">Tu contraseña en %1$s</string>
     <string name="cardRequiredActionPasswordNotAdmin">Esta cuenta en %1$s no puede usar sudo, así que no se ejecutó nada.</string>
     <string name="cardRequiredActionPasswordNote">Solo sudo en %1$s la lee. Nada la conserva.</string>
@@ -3081,7 +3082,7 @@
     <string name="localYesCliWhich">Varios dispositivos piden permiso aquí: %1$s.</string>
     <string name="localYesControl">Controlar al primer oficial de esta computadora</string>
     <string name="localYesDevice">Dispositivo</string>
-    <string name="localYesFiles">Copiar archivos desde esta computadora</string>
+    <string name="localYesFiles">Copiar archivos desde esta computadora. Un sí también le permite abrir aquí conversaciones de la tripulación y ejecutar pasos de administrador con una contraseña escrita en su tarjeta</string>
     <string name="localYesFor">Durante</string>
     <string name="localYesForHours">8 horas, o hasta que lo retires en Configuración</string>
     <string name="localYesForUpdate">Solo esta actualización</string>
@@ -3090,7 +3091,7 @@
     <string name="localYesNoRunOn">Infinitary no se está ejecutando en %1$s, así que nada allí puede pedirle permiso a la persona. Abre Infinitary allí y vuelve a actualizar.</string>
     <string name="localYesNotNow">Ahora no</string>
     <string name="localYesRefusedOn">“Ahora no”, dijo la persona frente a %1$s.</string>
-    <string name="localYesSession">Abrir aquí conversaciones de la tripulación y enviarles mensajes</string>
+    <string name="localYesSession">Abrir aquí conversaciones de la tripulación y enviarles mensajes. Un sí también le permite acceder aquí a archivos y ejecutar pasos de administrador con una contraseña escrita en su tarjeta</string>
     <string name="localYesTitle">%1$s pide usar esta computadora</string>
     <string name="localYesUpdate">Actualizar Infinitary aquí de %1$s a %2$s</string>
     <string name="localYesUpdateThere">Infinitary sigue igual allí hasta que la persona en esa computadora permita esta actualización.</string>

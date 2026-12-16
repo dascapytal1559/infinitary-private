@@ -4,13 +4,15 @@ import { join } from "node:path";
 import { hostEnv } from "../../src/core/hostEnv";
 import { scratchDir } from "./scratchDirs";
 
-export type SudoPolicy = "asks" | "nopasswd" | "not-admin";
+export type SudoPolicy = "asks" | "nopasswd" | "nopasswd-watched" | "not-admin";
 
 /**
  * A stand-in sudo saying sudo 1.9's own messages: it asks once for
  * `password`, runs what follows `--` as this user, and keeps every argument it
  * was started with and whether its environment held the password, never the
- * environment itself. It holds the password only as a checksum and in base64,
+ * environment itself. `nopasswd-watched` asks for nothing and keeps whether
+ * anything reached its input all the same, staying the command's parent to see it,
+ * so a signal meets it first. It holds the password only as a checksum and in base64,
  * so a search for the password finds no file of its own.
  */
 export function standInSudo(policy: SudoPolicy, password: string) {
@@ -26,6 +28,13 @@ prompt=$(printf '%s' "$4" | sed 's/%%/%/g')
 while [ "$1" != "--" ]; do shift; done
 shift
 if [ '${policy}' = nopasswd ]; then exec "$@"; fi
+if [ '${policy}' = nopasswd-watched ]; then
+  "$@"
+  status=$?
+  # Whatever was written on sudo's input is still there, the command's own being empty.
+  if [ "$(head -c 1 | wc -c)" -gt 0 ]; then : > '${root}/input'; fi
+  exit $status
+fi
 printf '%s' "$prompt" >&2
 IFS= read -r typed
 if [ '${policy}' = not-admin ]; then echo 'casey is not in the sudoers file.' >&2; exit 1; fi
@@ -44,5 +53,6 @@ exit 1
     root,
     argv: () => read("argv"),
     environmentHeld: () => existsSync(join(root, "env-held")),
+    inputReceived: () => existsSync(join(root, "input")),
   };
 }

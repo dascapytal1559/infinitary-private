@@ -1278,6 +1278,7 @@
     <string name="cardRequiredActionPasswordChanged">Шаг изменился после того, как была показана его карточка. Введите пароль ещё раз на новой карточке.</string>
     <string name="cardRequiredActionPasswordComputer">Компьютер</string>
     <string name="cardRequiredActionPasswordElsewhere">Введите пароль в поле на карточке этого шага в окне на Mac.</string>
+    <string name="cardRequiredActionPasswordFailed">Если это не получится в терминале, вставьте вывод в ответ и выберите It failed.</string>
     <string name="cardRequiredActionPasswordField">Ваш пароль на компьютере %1$s</string>
     <string name="cardRequiredActionPasswordNotAdmin">Этой учётной записи на компьютере %1$s нельзя использовать sudo, поэтому ничего не выполнено.</string>
     <string name="cardRequiredActionPasswordNote">Его читает только sudo на компьютере %1$s. Он нигде не сохраняется.</string>
@@ -3184,7 +3185,7 @@
     <string name="localYesCliWhich">Здесь просят согласия несколько устройств: %1$s.</string>
     <string name="localYesControl">Управлять старпомом этого компьютера</string>
     <string name="localYesDevice">Устройство</string>
-    <string name="localYesFiles">Копировать файлы с этого компьютера</string>
+    <string name="localYesFiles">Копировать файлы с этого компьютера. Согласие также разрешает открывать здесь разговоры команды и выполнять административные шаги с паролем, введённым на их карточке</string>
     <string name="localYesFor">Срок</string>
     <string name="localYesForHours">8 часов или пока вы не отзовёте его в Настройках</string>
     <string name="localYesForUpdate">Только это обновление</string>
@@ -3193,7 +3194,7 @@
     <string name="localYesNoRunOn">Infinitary не запущен на %1$s, поэтому там некому спросить согласия человека. Запустите там Infinitary и обновите снова.</string>
     <string name="localYesNotNow">Не сейчас</string>
     <string name="localYesRefusedOn">«Не сейчас», — ответил человек за компьютером %1$s.</string>
-    <string name="localYesSession">Открывать здесь разговоры экипажа и отправлять им сообщения</string>
+    <string name="localYesSession">Открывать здесь разговоры экипажа и отправлять им сообщения. Согласие также разрешает обращаться здесь к файлам и выполнять административные шаги с паролем, введённым на их карточке</string>
     <string name="localYesTitle">%1$s просит доступ к этому компьютеру</string>
     <string name="localYesUpdate">Обновить Infinitary здесь с %1$s до %2$s</string>
     <string name="localYesUpdateThere">Infinitary там остаётся прежним, пока человек за этим компьютером не разрешит это обновление.</string>

@@ -951,6 +951,7 @@
 "cardRequiredActionPasswordChanged" = "Esta etapa mudou desde que o cartão foi desenhado. Digite a senha novamente no cartão mais recente.";
 "cardRequiredActionPasswordComputer" = "Computador";
 "cardRequiredActionPasswordElsewhere" = "Digite a senha no campo do cartão desta etapa em uma janela do Mac.";
+"cardRequiredActionPasswordFailed" = "Se isso falhar em um terminal, cole a saída em uma resposta e escolha It failed.";
 "cardRequiredActionPasswordField" = "Sua senha em %1$@";
 "cardRequiredActionPasswordNotAdmin" = "Esta conta em %1$@ não pode usar sudo, então nada foi executado.";
 "cardRequiredActionPasswordNote" = "Só o sudo em %1$@ a lê. Nada a guarda.";
@@ -2563,7 +2564,7 @@
 "localYesCliWhich" = "Vários dispositivos pedem permissão aqui: %1$@.";
 "localYesControl" = "Controlar o imediato deste computador";
 "localYesDevice" = "Dispositivo";
-"localYesFiles" = "Copiar arquivos deste computador";
+"localYesFiles" = "Copiar arquivos deste computador. Um sim também permite abrir aqui conversas da tripulação e executar etapas de administrador com uma senha digitada no cartão delas";
 "localYesFor" = "Por";
 "localYesForHours" = "8 horas, ou até você encerrar nos Ajustes";
 "localYesForUpdate" = "Só esta atualização";
@@ -2572,7 +2573,7 @@
 "localYesNoRunOn" = "O Infinitary não está rodando em %1$@, então nada lá pode pedir permissão à pessoa. Abra o Infinitary lá e atualize de novo.";
 "localYesNotNow" = "Agora não";
 "localYesRefusedOn" = "“Agora não”, disse a pessoa diante de %1$@.";
-"localYesSession" = "Abrir conversas da tripulação aqui e enviar mensagens a elas";
+"localYesSession" = "Abrir conversas da tripulação aqui e enviar mensagens a elas. Um sim também permite acessar arquivos aqui e executar etapas de administrador com uma senha digitada no cartão delas";
 "localYesTitle" = "%1$@ pede para usar este computador";
 "localYesUpdate" = "Atualizar o Infinitary aqui de %1$@ para %2$@";
 "localYesUpdateThere" = "O Infinitary lá fica como está até a pessoa nesse computador permitir esta atualização.";

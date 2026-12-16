@@ -478,6 +478,7 @@
   "cardRequiredActionPasswordChanged": "カードの表示後にこのステップが変わりました。最新のカードでもう一度パスワードを入力してください。",
   "cardRequiredActionPasswordComputer": "コンピュータ",
   "cardRequiredActionPasswordElsewhere": "Mac のウィンドウで、このステップのカードの欄にパスワードを入力してください。",
+  "cardRequiredActionPasswordFailed": "ターミナルで失敗した場合は、その出力を返信に貼り付けて It failed を選んでください。",
   "cardRequiredActionPasswordField": "{computer} のパスワード",
   "cardRequiredActionPasswordNotAdmin": "{computer} のこのアカウントは sudo を使えないため、何も実行されませんでした。",
   "cardRequiredActionPasswordNote": "{computer} の sudo だけが読み取ります。どこにも保存されません。",

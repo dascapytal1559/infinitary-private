@@ -530,6 +530,7 @@
   "cardRequiredActionPasswordChanged": "Esta etapa mudou desde que o cartão foi desenhado. Digite a senha novamente no cartão mais recente.",
   "cardRequiredActionPasswordComputer": "Computador",
   "cardRequiredActionPasswordElsewhere": "Digite a senha no campo do cartão desta etapa em uma janela do Mac.",
+  "cardRequiredActionPasswordFailed": "Se isso falhar em um terminal, cole a saída em uma resposta e escolha It failed.",
   "cardRequiredActionPasswordField": "Sua senha em {computer}",
   "cardRequiredActionPasswordNotAdmin": "Esta conta em {computer} não pode usar sudo, então nada foi executado.",
   "cardRequiredActionPasswordNote": "Só o sudo em {computer} a lê. Nada a guarda.",

@@ -1170,6 +1170,7 @@
     <string name="cardRequiredActionPasswordChanged">This step changed since its card was drawn. Type the password again on the newest card.</string>
     <string name="cardRequiredActionPasswordComputer">Computer</string>
     <string name="cardRequiredActionPasswordElsewhere">Type the password in the field on this step’s card in a Mac window.</string>
+    <string name="cardRequiredActionPasswordFailed">If this fails in a terminal, paste its output in a reply and choose It failed.</string>
     <string name="cardRequiredActionPasswordField">Your password on %1$s</string>
     <string name="cardRequiredActionPasswordNotAdmin">This account on %1$s may not use sudo, so nothing ran.</string>
     <string name="cardRequiredActionPasswordNote">Only sudo on %1$s reads it. Nothing keeps it.</string>
@@ -2978,7 +2979,7 @@
     <string name="localYesCliWhich">Several devices ask for a yes here: %1$s.</string>
     <string name="localYesControl">Control this computer’s first mate</string>
     <string name="localYesDevice">Device</string>
-    <string name="localYesFiles">Copy files from this computer</string>
+    <string name="localYesFiles">Copy files from this computer. A yes also lets it open crew conversations here and run administrator steps with a password typed on their card</string>
     <string name="localYesFor">For</string>
     <string name="localYesForHours">8 hours, or until you end it in Settings</string>
     <string name="localYesForUpdate">This update only</string>
@@ -2987,7 +2988,7 @@
     <string name="localYesNoRunOn">Infinitary is not running on %1$s, so nothing there can ask its person for a yes. Start Infinitary there, then update again.</string>
     <string name="localYesNotNow">Not now</string>
     <string name="localYesRefusedOn">Not now, said the person at %1$s.</string>
-    <string name="localYesSession">Open crew conversations here and give them words</string>
+    <string name="localYesSession">Open crew conversations here and give them words. A yes also lets it reach files here and run administrator steps with a password typed on their card</string>
     <string name="localYesTitle">%1$s asks to use this computer</string>
     <string name="localYesUpdate">Update Infinitary here from %1$s to %2$s</string>
     <string name="localYesUpdateThere">Infinitary there stays as it is until the person at that computer allows this update.</string>

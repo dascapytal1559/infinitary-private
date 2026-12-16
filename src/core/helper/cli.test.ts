@@ -120,7 +120,7 @@ describe("answering the yes at this computer from a terminal", () => {
     yes.gate({ deviceId: "home-key", device: "Office Mac", kind: "session" });
 
     expect((await run(dataDir, ["status"])).text).toContain(
-      "Office Mac asks for a yes here: Open crew conversations here and give them words.",
+      "Office Mac asks for a yes here: Open crew conversations here and give them words. A yes also lets it reach files here and run administrator steps with a password typed on their card.",
     );
     expect(await run(dataDir, ["allow"])).toEqual({
       code: 0,

@@ -951,6 +951,7 @@
 "cardRequiredActionPasswordChanged" = "카드를 그린 뒤에 이 단계가 바뀌었어요. 최신 카드에서 비밀번호를 다시 입력하세요.";
 "cardRequiredActionPasswordComputer" = "컴퓨터";
 "cardRequiredActionPasswordElsewhere" = "Mac 창에서 이 단계 카드의 입력란에 비밀번호를 입력하세요.";
+"cardRequiredActionPasswordFailed" = "터미널에서 실패하면 출력을 답장에 붙여 넣고 It failed를 선택하세요.";
 "cardRequiredActionPasswordField" = "%1$@의 비밀번호";
 "cardRequiredActionPasswordNotAdmin" = "%1$@의 이 계정은 sudo를 쓸 수 없어서 아무것도 실행되지 않았어요.";
 "cardRequiredActionPasswordNote" = "%1$@의 sudo만 읽어요. 어디에도 저장하지 않아요.";
@@ -2563,7 +2564,7 @@
 "localYesCliWhich" = "여러 기기가 여기서 허용을 요청해요: %1$@.";
 "localYesControl" = "이 컴퓨터의 일등항해사 조작";
 "localYesDevice" = "기기";
-"localYesFiles" = "이 컴퓨터에서 파일 복사";
+"localYesFiles" = "이 컴퓨터에서 파일 복사. 허용하면 여기에서 크루 대화를 열고 카드에 입력한 비밀번호로 관리자 단계를 실행할 수도 있습니다";
 "localYesFor" = "기간";
 "localYesForHours" = "8시간, 또는 설정에서 끝낼 때까지";
 "localYesForUpdate" = "이번 업데이트만";
@@ -2572,7 +2573,7 @@
 "localYesNoRunOn" = "%1$@에서 Infinitary가 실행 중이 아니어서 그곳의 사람에게 허용을 물을 수 없어요. 그곳에서 Infinitary를 시작한 뒤 다시 업데이트하세요.";
 "localYesNotNow" = "나중에";
 "localYesRefusedOn" = "%1$@ 앞에 있는 사람이 “나중에”를 골랐어요.";
-"localYesSession" = "여기서 선원 대화를 열고 메시지 보내기";
+"localYesSession" = "여기서 선원 대화를 열고 메시지 보내기. 허용하면 여기의 파일에 접근하고 카드에 입력한 비밀번호로 관리자 단계를 실행할 수도 있습니다";
 "localYesTitle" = "%1$@에서 이 컴퓨터를 사용하려고 해요";
 "localYesUpdate" = "여기 Infinitary를 %1$@에서 %2$@ 버전으로 업데이트";
 "localYesUpdateThere" = "그 컴퓨터 앞의 사람이 이 업데이트를 허용할 때까지 그곳의 Infinitary는 그대로입니다.";

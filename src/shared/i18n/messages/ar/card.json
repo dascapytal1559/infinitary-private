@@ -608,6 +608,7 @@
   "cardRequiredActionPasswordChanged": "تغيّرت هذه الخطوة بعد رسم بطاقتها. اكتب كلمة السر مرة أخرى في أحدث بطاقة.",
   "cardRequiredActionPasswordComputer": "الحاسوب",
   "cardRequiredActionPasswordElsewhere": "اكتب كلمة السر في الحقل على بطاقة هذه الخطوة في نافذة على Mac.",
+  "cardRequiredActionPasswordFailed": "إذا فشل ذلك في الطرفية، فالصق ناتجه في ردّ واختر It failed.",
   "cardRequiredActionPasswordField": "كلمة سرك على {computer}",
   "cardRequiredActionPasswordNotAdmin": "هذا الحساب على {computer} لا يُسمح له باستخدام sudo، لذا لم يعمل شيء.",
   "cardRequiredActionPasswordNote": "لا يقرؤها إلا sudo على {computer}. لا شيء يحتفظ بها.",

@@ -1004,6 +1004,7 @@ cardRequiredActionNothingMerged	task
 cardRequiredActionPasswordChanged		
 cardRequiredActionPasswordComputer		
 cardRequiredActionPasswordElsewhere		
+cardRequiredActionPasswordFailed		
 cardRequiredActionPasswordField	computer	
 cardRequiredActionPasswordNotAdmin	computer	
 cardRequiredActionPasswordNote	computer	

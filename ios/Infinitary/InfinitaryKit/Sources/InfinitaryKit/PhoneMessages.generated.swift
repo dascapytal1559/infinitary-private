@@ -1010,6 +1010,7 @@ public enum PhoneMessages {
     public static func `cardRequiredActionPasswordChanged`() -> String { PhoneWords.format("cardRequiredActionPasswordChanged", []) }
     public static func `cardRequiredActionPasswordComputer`() -> String { PhoneWords.format("cardRequiredActionPasswordComputer", []) }
     public static func `cardRequiredActionPasswordElsewhere`() -> String { PhoneWords.format("cardRequiredActionPasswordElsewhere", []) }
+    public static func `cardRequiredActionPasswordFailed`() -> String { PhoneWords.format("cardRequiredActionPasswordFailed", []) }
     public static func `cardRequiredActionPasswordField`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionPasswordField", [`computer`]) }
     public static func `cardRequiredActionPasswordNotAdmin`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionPasswordNotAdmin", [`computer`]) }
     public static func `cardRequiredActionPasswordNote`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionPasswordNote", [`computer`]) }
@@ -8748,6 +8749,7 @@ extension PhoneWords {
         "cardRequiredActionPasswordChanged": [],
         "cardRequiredActionPasswordComputer": [],
         "cardRequiredActionPasswordElsewhere": [],
+        "cardRequiredActionPasswordFailed": [],
         "cardRequiredActionPasswordField": ["computer"],
         "cardRequiredActionPasswordNotAdmin": ["computer"],
         "cardRequiredActionPasswordNote": ["computer"],

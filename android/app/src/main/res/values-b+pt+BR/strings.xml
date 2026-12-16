@@ -1224,6 +1224,7 @@
     <string name="cardRequiredActionPasswordChanged">Esta etapa mudou desde que o cartão foi desenhado. Digite a senha novamente no cartão mais recente.</string>
     <string name="cardRequiredActionPasswordComputer">Computador</string>
     <string name="cardRequiredActionPasswordElsewhere">Digite a senha no campo do cartão desta etapa em uma janela do Mac.</string>
+    <string name="cardRequiredActionPasswordFailed">Se isso falhar em um terminal, cole a saída em uma resposta e escolha It failed.</string>
     <string name="cardRequiredActionPasswordField">Sua senha em %1$s</string>
     <string name="cardRequiredActionPasswordNotAdmin">Esta conta em %1$s não pode usar sudo, então nada foi executado.</string>
     <string name="cardRequiredActionPasswordNote">Só o sudo em %1$s a lê. Nada a guarda.</string>
@@ -3081,7 +3082,7 @@
     <string name="localYesCliWhich">Vários dispositivos pedem permissão aqui: %1$s.</string>
     <string name="localYesControl">Controlar o imediato deste computador</string>
     <string name="localYesDevice">Dispositivo</string>
-    <string name="localYesFiles">Copiar arquivos deste computador</string>
+    <string name="localYesFiles">Copiar arquivos deste computador. Um sim também permite abrir aqui conversas da tripulação e executar etapas de administrador com uma senha digitada no cartão delas</string>
     <string name="localYesFor">Por</string>
     <string name="localYesForHours">8 horas, ou até você encerrar nos Ajustes</string>
     <string name="localYesForUpdate">Só esta atualização</string>
@@ -3090,7 +3091,7 @@
     <string name="localYesNoRunOn">O Infinitary não está rodando em %1$s, então nada lá pode pedir permissão à pessoa. Abra o Infinitary lá e atualize de novo.</string>
     <string name="localYesNotNow">Agora não</string>
     <string name="localYesRefusedOn">“Agora não”, disse a pessoa diante de %1$s.</string>
-    <string name="localYesSession">Abrir conversas da tripulação aqui e enviar mensagens a elas</string>
+    <string name="localYesSession">Abrir conversas da tripulação aqui e enviar mensagens a elas. Um sim também permite acessar arquivos aqui e executar etapas de administrador com uma senha digitada no cartão delas</string>
     <string name="localYesTitle">%1$s pede para usar este computador</string>
     <string name="localYesUpdate">Atualizar o Infinitary aqui de %1$s para %2$s</string>
     <string name="localYesUpdateThere">O Infinitary lá fica como está até a pessoa nesse computador permitir esta atualização.</string>

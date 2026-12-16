@@ -951,6 +951,7 @@
 "cardRequiredActionPasswordChanged" = "卡片显示之后，此步骤已发生变化。请在最新的卡片上重新输入密码。";
 "cardRequiredActionPasswordComputer" = "电脑";
 "cardRequiredActionPasswordElsewhere" = "请在 Mac 窗口中此步骤卡片的输入框里输入密码。";
+"cardRequiredActionPasswordFailed" = "如果在终端中失败，请把输出粘贴到回复里，然后选择 It failed。";
 "cardRequiredActionPasswordField" = "你在 %1$@ 上的密码";
 "cardRequiredActionPasswordNotAdmin" = "%1$@ 上的此账户无权使用 sudo，因此什么也没有运行。";
 "cardRequiredActionPasswordNote" = "只有 %1$@ 上的 sudo 会读取它。任何地方都不会保存。";
@@ -2563,7 +2564,7 @@
 "localYesCliWhich" = "有多台设备在这里请求许可：%1$@。";
 "localYesControl" = "操作这台电脑的大副";
 "localYesDevice" = "设备";
-"localYesFiles" = "从这台电脑复制文件";
+"localYesFiles" = "从这台电脑复制文件。同意后也可在此打开船员对话，并用在步骤卡片上输入的密码运行管理员步骤";
 "localYesFor" = "期限";
 "localYesForHours" = "8 小时，或直到你在设置中结束";
 "localYesForUpdate" = "仅限这次更新";
@@ -2572,7 +2573,7 @@
 "localYesNoRunOn" = "%1$@ 上没有运行 Infinitary，所以那里无法向那里的人请求许可。请在那里启动 Infinitary，然后再次更新。";
 "localYesNotNow" = "暂不";
 "localYesRefusedOn" = "%1$@ 前的人选择了“暂不”。";
-"localYesSession" = "在这里打开船员对话并给它们发消息";
+"localYesSession" = "在这里打开船员对话并给它们发消息。同意后也可访问这里的文件，并用在步骤卡片上输入的密码运行管理员步骤";
 "localYesTitle" = "%1$@ 请求使用这台电脑";
 "localYesUpdate" = "把这里的 Infinitary 从 %1$@ 更新到 %2$@";
 "localYesUpdateThere" = "在那台电脑前的人允许这次更新之前，那里的 Infinitary 保持不变。";

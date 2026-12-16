@@ -951,6 +951,7 @@
 "cardRequiredActionPasswordChanged" = "This step changed since its card was drawn. Type the password again on the newest card.";
 "cardRequiredActionPasswordComputer" = "Computer";
 "cardRequiredActionPasswordElsewhere" = "Type the password in the field on this step’s card in a Mac window.";
+"cardRequiredActionPasswordFailed" = "If this fails in a terminal, paste its output in a reply and choose It failed.";
 "cardRequiredActionPasswordField" = "Your password on %1$@";
 "cardRequiredActionPasswordNotAdmin" = "This account on %1$@ may not use sudo, so nothing ran.";
 "cardRequiredActionPasswordNote" = "Only sudo on %1$@ reads it. Nothing keeps it.";
@@ -2563,7 +2564,7 @@
 "localYesCliWhich" = "Several devices ask for a yes here: %1$@.";
 "localYesControl" = "Control this computer’s first mate";
 "localYesDevice" = "Device";
-"localYesFiles" = "Copy files from this computer";
+"localYesFiles" = "Copy files from this computer. A yes also lets it open crew conversations here and run administrator steps with a password typed on their card";
 "localYesFor" = "For";
 "localYesForHours" = "8 hours, or until you end it in Settings";
 "localYesForUpdate" = "This update only";
@@ -2572,7 +2573,7 @@
 "localYesNoRunOn" = "Infinitary is not running on %1$@, so nothing there can ask its person for a yes. Start Infinitary there, then update again.";
 "localYesNotNow" = "Not now";
 "localYesRefusedOn" = "Not now, said the person at %1$@.";
-"localYesSession" = "Open crew conversations here and give them words";
+"localYesSession" = "Open crew conversations here and give them words. A yes also lets it reach files here and run administrator steps with a password typed on their card";
 "localYesTitle" = "%1$@ asks to use this computer";
 "localYesUpdate" = "Update Infinitary here from %1$@ to %2$@";
 "localYesUpdateThere" = "Infinitary there stays as it is until the person at that computer allows this update.";

@@ -5,6 +5,7 @@ import {
   PASSWORD_STEP_OP,
   type PasswordStepPress,
   stepPasswordPress,
+  TERMINAL_STEP_OP,
 } from "@shared/terminalStep";
 import { describe, expect, it } from "vitest";
 import {
@@ -13,6 +14,7 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { asAView } from "../askedFromAView";
 import { ADMINISTRATOR_STEP, TERMINAL_STEP } from "../connection/terminalStepCompatibility";
 import { seedTask } from "../tasks/seedTask";
 import { startTerminalSteps } from "./startTerminalSteps";
@@ -94,7 +96,7 @@ async function filed(action: RequiredAction, options: { answer?: AdministratorSt
     !!card()?.actions.some(
       (entry) => entry.effect?.kind === "host" && entry.effect.op === PASSWORD_STEP_OP,
     );
-  return { h, link, asked, card, press, run, offersPassword, row };
+  return { h, steps, link, asked, card, press, run, offersPassword, row };
 }
 
 describe("a password for a computer that runs work", () => {
@@ -123,6 +125,33 @@ describe("a password for a computer that runs work", () => {
         "Build box runs an older Infinitary that cannot take a password. Update it, or use Run in Terminal.",
     });
     expect(f.asked).toEqual([]);
+  });
+
+  it("opens a terminal there instead, sudo in front and no password with it", async () => {
+    const f = await filed(step(), { answer: { status: "ran", exit: 0, output: "switched" } });
+    f.link.changes = [TERMINAL_STEP];
+    const arg = f
+      .card()
+      ?.actions.flatMap((entry) =>
+        entry.effect?.kind === "host" && entry.effect.op === TERMINAL_STEP_OP
+          ? [entry.effect.arg]
+          : [],
+      )[0];
+    await asAView(
+      async () => {
+        expect(f.steps.check(arg, f.row.id)).toBeUndefined();
+        await f.steps.start(arg);
+      },
+      { view: BUILD_BOX.id },
+    );
+    expect(f.asked).toEqual([
+      [
+        BUILD_BOX.id,
+        "inf:computer:terminal-step",
+        [expect.objectContaining({ command: "sudo /bin/sh -c 'darwin-rebuild switch'" })],
+      ],
+    ]);
+    expect(f.asked[0]).not.toHaveProperty("2.0.password");
   });
 
   it("refuses the pass of a card that was offered again after its run", async () => {

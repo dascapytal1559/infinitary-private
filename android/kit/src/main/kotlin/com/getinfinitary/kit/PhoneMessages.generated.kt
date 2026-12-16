@@ -1010,6 +1010,7 @@ object PhoneMessages {
     fun `cardRequiredActionPasswordChanged`(): String = PhoneWords.format("cardRequiredActionPasswordChanged", listOf())
     fun `cardRequiredActionPasswordComputer`(): String = PhoneWords.format("cardRequiredActionPasswordComputer", listOf())
     fun `cardRequiredActionPasswordElsewhere`(): String = PhoneWords.format("cardRequiredActionPasswordElsewhere", listOf())
+    fun `cardRequiredActionPasswordFailed`(): String = PhoneWords.format("cardRequiredActionPasswordFailed", listOf())
     fun `cardRequiredActionPasswordField`(`computer`: String): String = PhoneWords.format("cardRequiredActionPasswordField", listOf(`computer`))
     fun `cardRequiredActionPasswordNotAdmin`(`computer`: String): String = PhoneWords.format("cardRequiredActionPasswordNotAdmin", listOf(`computer`))
     fun `cardRequiredActionPasswordNote`(`computer`: String): String = PhoneWords.format("cardRequiredActionPasswordNote", listOf(`computer`))

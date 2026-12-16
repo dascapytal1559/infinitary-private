@@ -1116,6 +1116,7 @@
     <string name="cardRequiredActionPasswordChanged">卡片顯示之後，此步驟已有變更。請在最新的卡片上重新輸入密碼。</string>
     <string name="cardRequiredActionPasswordComputer">電腦</string>
     <string name="cardRequiredActionPasswordElsewhere">請在 Mac 視窗中此步驟卡片的欄位裡輸入密碼。</string>
+    <string name="cardRequiredActionPasswordFailed">如果在終端機中失敗，請將輸出貼到回覆中，然後選擇 It failed。</string>
     <string name="cardRequiredActionPasswordField">你在 %1$s 上的密碼</string>
     <string name="cardRequiredActionPasswordNotAdmin">%1$s 上的這個帳號無權使用 sudo，因此什麼都沒有執行。</string>
     <string name="cardRequiredActionPasswordNote">只有 %1$s 上的 sudo 會讀取它。任何地方都不會保存。</string>
@@ -2875,7 +2876,7 @@
     <string name="localYesCliWhich">有多台裝置在這裡請求許可：%1$s。</string>
     <string name="localYesControl">操作這台電腦的大副</string>
     <string name="localYesDevice">裝置</string>
-    <string name="localYesFiles">從這台電腦複製檔案</string>
+    <string name="localYesFiles">從這台電腦複製檔案。同意後也可在此開啟船員對話，並用在步驟卡片上輸入的密碼執行管理員步驟</string>
     <string name="localYesFor">期限</string>
     <string name="localYesForHours">8 小時，或直到你在設定中結束</string>
     <string name="localYesForUpdate">僅限這次更新</string>
@@ -2884,7 +2885,7 @@
     <string name="localYesNoRunOn">%1$s 上沒有執行 Infinitary，所以那裡無法向那裡的人請求許可。請在那裡啟動 Infinitary，然後再次更新。</string>
     <string name="localYesNotNow">暫時不要</string>
     <string name="localYesRefusedOn">%1$s 前的人選擇了「暫時不要」。</string>
-    <string name="localYesSession">在這裡開啟船員對話並傳訊息給它們</string>
+    <string name="localYesSession">在這裡開啟船員對話並傳訊息給它們。同意後也可存取這裡的檔案，並用在步驟卡片上輸入的密碼執行管理員步驟</string>
     <string name="localYesTitle">%1$s 請求使用這台電腦</string>
     <string name="localYesUpdate">把這裡的 Infinitary 從 %1$s 更新到 %2$s</string>
     <string name="localYesUpdateThere">在那台電腦前的人允許這次更新之前，那裡的 Infinitary 保持不變。</string>

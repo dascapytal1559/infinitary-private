@@ -35989,6 +35989,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Type the password in the field on this step’s card in a Mac window.`;
   }
+  function cardRequiredActionPasswordFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إذا فشل ذلك في الطرفية، فالصق ناتجه في ردّ واختر It failed.`;
+      case "de":
+        return `Wenn das in einem Terminal fehlschlägt, füge die Ausgabe in eine Antwort ein und wähle It failed.`;
+      case "es":
+        return `Si esto falla en una terminal, pega su salida en una respuesta y elige It failed.`;
+      case "fr":
+        return `Si cela échoue dans un terminal, collez sa sortie dans une réponse et choisissez It failed.`;
+      case "ja":
+        return `ターミナルで失敗した場合は、その出力を返信に貼り付けて It failed を選んでください。`;
+      case "ko":
+        return `터미널에서 실패하면 출력을 답장에 붙여 넣고 It failed를 선택하세요.`;
+      case "pt-BR":
+        return `Se isso falhar em um terminal, cole a saída em uma resposta e escolha It failed.`;
+      case "ru":
+        return `Если это не получится в терминале, вставьте вывод в ответ и выберите It failed.`;
+      case "vi":
+        return `Nếu lệnh thất bại trong terminal, hãy dán đầu ra vào câu trả lời rồi chọn It failed.`;
+      case "zh-Hans":
+        return `如果在终端中失败，请把输出粘贴到回复里，然后选择 It failed。`;
+      case "zh-Hant":
+        return `如果在終端機中失敗，請將輸出貼到回覆中，然後選擇 It failed。`;
+      case "en-XA":
+        return `[Îƒ ţĥîš ƒáîļš îñ á ţéŕɱîñáļ, þášţé îţš öûţþûţ îñ á ŕéþļý áñð çĥööšé Îţ ƒáîļéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮If this fails in a terminal, paste its output in a reply and choose It failed.‬`;
+    }
+    return `If this fails in a terminal, paste its output in a reply and choose It failed.`;
+  }
   function cardRequiredActionPasswordField(input2) {
     const computer = input2.computer;
     switch (currentLanguage()) {
@@ -83432,33 +83463,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function localYesFiles() {
     switch (currentLanguage()) {
       case "ar":
-        return `نسخ ملفات من هذا الحاسوب`;
+        return `نسخ ملفات من هذا الحاسوب. الموافقة تسمح أيضًا بفتح محادثات الطاقم هنا وتنفيذ خطوات المسؤول بكلمة سر تُكتب على بطاقة الخطوة`;
       case "de":
-        return `Dateien von diesem Computer kopieren`;
+        return `Dateien von diesem Computer kopieren. Ein Ja erlaubt auch, hier Unterhaltungen der Crew zu öffnen und Administratorschritte mit einem auf ihrer Karte eingegebenen Passwort auszuführen`;
       case "es":
-        return `Copiar archivos desde esta computadora`;
+        return `Copiar archivos desde esta computadora. Un sí también le permite abrir aquí conversaciones de la tripulación y ejecutar pasos de administrador con una contraseña escrita en su tarjeta`;
       case "fr":
-        return `Copier des fichiers depuis cet ordinateur`;
+        return `Copier des fichiers depuis cet ordinateur. Un oui permet aussi d’ouvrir ici des conversations de l’équipage et d’exécuter des étapes administrateur avec un mot de passe saisi sur leur carte`;
       case "ja":
-        return `このコンピューターからファイルをコピーする`;
+        return `このコンピューターからファイルをコピーする。許可すると、ここで乗組員の会話を開くことや、カードに入力したパスワードで管理者ステップを実行することもできます`;
       case "ko":
-        return `이 컴퓨터에서 파일 복사`;
+        return `이 컴퓨터에서 파일 복사. 허용하면 여기에서 크루 대화를 열고 카드에 입력한 비밀번호로 관리자 단계를 실행할 수도 있습니다`;
       case "pt-BR":
-        return `Copiar arquivos deste computador`;
+        return `Copiar arquivos deste computador. Um sim também permite abrir aqui conversas da tripulação e executar etapas de administrador com uma senha digitada no cartão delas`;
       case "ru":
-        return `Копировать файлы с этого компьютера`;
+        return `Копировать файлы с этого компьютера. Согласие также разрешает открывать здесь разговоры команды и выполнять административные шаги с паролем, введённым на их карточке`;
       case "vi":
-        return `Sao chép tệp từ máy tính này`;
+        return `Sao chép tệp từ máy tính này. Đồng ý cũng cho phép mở cuộc trò chuyện của đội tại đây và chạy các bước quản trị bằng mật khẩu gõ trên thẻ của bước`;
       case "zh-Hans":
-        return `从这台电脑复制文件`;
+        return `从这台电脑复制文件。同意后也可在此打开船员对话，并用在步骤卡片上输入的密码运行管理员步骤`;
       case "zh-Hant":
-        return `從這台電腦複製檔案`;
+        return `從這台電腦複製檔案。同意後也可在此開啟船員對話，並用在步驟卡片上輸入的密碼執行管理員步驟`;
       case "en-XA":
-        return `[Çöþý ƒîļéš ƒŕöɱ ţĥîš çöɱþûţéŕ ~~~~~~~~~~]`;
+        return `[Çöþý ƒîļéš ƒŕöɱ ţĥîš çöɱþûţéŕ. Å ýéš áļšö ļéţš îţ öþéñ çŕéŵ çöñṽéŕšáţîöñš ĥéŕé áñð ŕûñ áðɱîñîšţŕáţöŕ šţéþš ŵîţĥ á þáššŵöŕð ţýþéð öñ ţĥéîŕ çáŕð ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Copy files from this computer‬`;
+        return `‮Copy files from this computer. A yes also lets it open crew conversations here and run administrator steps with a password typed on their card‬`;
     }
-    return `Copy files from this computer`;
+    return `Copy files from this computer. A yes also lets it open crew conversations here and run administrator steps with a password typed on their card`;
   }
   function localYesFor() {
     switch (currentLanguage()) {
@@ -83714,33 +83745,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function localYesSession() {
     switch (currentLanguage()) {
       case "ar":
-        return `فتح محادثات الطاقم هنا وإرسال رسائل إليها`;
+        return `فتح محادثات الطاقم هنا وإرسال رسائل إليها. الموافقة تسمح أيضًا بالوصول إلى الملفات هنا وتنفيذ خطوات المسؤول بكلمة سر تُكتب على بطاقة الخطوة`;
       case "de":
-        return `Hier Unterhaltungen der Crew öffnen und ihnen Nachrichten schicken`;
+        return `Hier Unterhaltungen der Crew öffnen und ihnen Nachrichten schicken. Ein Ja erlaubt auch, hier auf Dateien zuzugreifen und Administratorschritte mit einem auf ihrer Karte eingegebenen Passwort auszuführen`;
       case "es":
-        return `Abrir aquí conversaciones de la tripulación y enviarles mensajes`;
+        return `Abrir aquí conversaciones de la tripulación y enviarles mensajes. Un sí también le permite acceder aquí a archivos y ejecutar pasos de administrador con una contraseña escrita en su tarjeta`;
       case "fr":
-        return `Ouvrir ici des conversations de l’équipage et leur envoyer des messages`;
+        return `Ouvrir ici des conversations de l’équipage et leur envoyer des messages. Un oui permet aussi d’accéder ici aux fichiers et d’exécuter des étapes administrateur avec un mot de passe saisi sur leur carte`;
       case "ja":
-        return `ここで乗組員の会話を開き、メッセージを送る`;
+        return `ここで乗組員の会話を開き、メッセージを送る。許可すると、ここのファイルへのアクセスや、カードに入力したパスワードで管理者ステップを実行することもできます`;
       case "ko":
-        return `여기서 선원 대화를 열고 메시지 보내기`;
+        return `여기서 선원 대화를 열고 메시지 보내기. 허용하면 여기의 파일에 접근하고 카드에 입력한 비밀번호로 관리자 단계를 실행할 수도 있습니다`;
       case "pt-BR":
-        return `Abrir conversas da tripulação aqui e enviar mensagens a elas`;
+        return `Abrir conversas da tripulação aqui e enviar mensagens a elas. Um sim também permite acessar arquivos aqui e executar etapas de administrador com uma senha digitada no cartão delas`;
       case "ru":
-        return `Открывать здесь разговоры экипажа и отправлять им сообщения`;
+        return `Открывать здесь разговоры экипажа и отправлять им сообщения. Согласие также разрешает обращаться здесь к файлам и выполнять административные шаги с паролем, введённым на их карточке`;
       case "vi":
-        return `Mở các cuộc trò chuyện của thủy thủ đoàn ở đây và gửi tin nhắn cho chúng`;
+        return `Mở các cuộc trò chuyện của thủy thủ đoàn ở đây và gửi tin nhắn cho chúng. Đồng ý cũng cho phép truy cập tệp tại đây và chạy các bước quản trị bằng mật khẩu gõ trên thẻ của bước`;
       case "zh-Hans":
-        return `在这里打开船员对话并给它们发消息`;
+        return `在这里打开船员对话并给它们发消息。同意后也可访问这里的文件，并用在步骤卡片上输入的密码运行管理员步骤`;
       case "zh-Hant":
-        return `在這裡開啟船員對話並傳訊息給它們`;
+        return `在這裡開啟船員對話並傳訊息給它們。同意後也可存取這裡的檔案，並用在步驟卡片上輸入的密碼執行管理員步驟`;
       case "en-XA":
-        return `[Öþéñ çŕéŵ çöñṽéŕšáţîöñš ĥéŕé áñð ĝîṽé ţĥéɱ ŵöŕðš ~~~~~~~~~~~~~~~~]`;
+        return `[Öþéñ çŕéŵ çöñṽéŕšáţîöñš ĥéŕé áñð ĝîṽé ţĥéɱ ŵöŕðš. Å ýéš áļšö ļéţš îţ ŕéáçĥ ƒîļéš ĥéŕé áñð ŕûñ áðɱîñîšţŕáţöŕ šţéþš ŵîţĥ á þáššŵöŕð ţýþéð öñ ţĥéîŕ çáŕð ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Open crew conversations here and give them words‬`;
+        return `‮Open crew conversations here and give them words. A yes also lets it reach files here and run administrator steps with a password typed on their card‬`;
     }
-    return `Open crew conversations here and give them words`;
+    return `Open crew conversations here and give them words. A yes also lets it reach files here and run administrator steps with a password typed on their card`;
   }
   function localYesTitle(input2) {
     const device = input2.device;
@@ -223043,6 +223074,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardRequiredActionPasswordChanged,
     cardRequiredActionPasswordComputer,
     cardRequiredActionPasswordElsewhere,
+    cardRequiredActionPasswordFailed,
     cardRequiredActionPasswordField,
     cardRequiredActionPasswordNotAdmin,
     cardRequiredActionPasswordNote,
@@ -229451,6 +229483,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardRequiredActionPasswordChanged": [],
     "cardRequiredActionPasswordComputer": [],
     "cardRequiredActionPasswordElsewhere": [],
+    "cardRequiredActionPasswordFailed": [],
     "cardRequiredActionPasswordField": ["computer"],
     "cardRequiredActionPasswordNotAdmin": ["computer"],
     "cardRequiredActionPasswordNote": ["computer"],

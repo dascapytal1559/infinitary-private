@@ -136,7 +136,7 @@ export function requiredActionCard(
         .join("") +
       // A card that draws the password field draws no reply field under it.
       (password
-        ? "<p>If this fails in a terminal, paste its output in a reply and choose It failed.</p>"
+        ? saidMark(said("cardRequiredActionPasswordFailed"), "p")
         : "<p>If this fails, paste the output below and choose It failed.</p>") +
       (ranCompletes
         ? saidMark(said("cardRequiredActionTerminalCompletes"), "p")

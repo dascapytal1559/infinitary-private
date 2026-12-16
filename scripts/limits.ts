@@ -55,12 +55,9 @@ const physical = (way: string): LimitEntry => ({ rests: "physical limit", way })
 
 /** Each limit that rests on a fact, consent or a physical limit, by file, with its way out. */
 export const LIMITS: Record<string, Record<string, LimitEntry>> = {
-  // An administrator step's command travels with its password in one secret order, and sudo
-  // reads a password into its own fixed buffer (docs/required-actions.md, "Run with password").
+  // sudo reads a password into its own fixed buffer (docs/required-actions.md,
+  // "Run with password").
   "src/shared/terminalStep.ts": {
-    ADMINISTRATOR_COMMAND_MAX: physical(
-      "the declaration is refused; put the script in a file in the step's folder and run that",
-    ),
     STEP_PASSWORD_MAX: outside("the field's request is refused; use Run in Terminal"),
   },
   // A person's hooks cross the connection with each prompt and their kept
@@ -1360,6 +1357,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
 
 /** Each limit that rests on a number the app made up, by file, with its way out ("none yet" when it has none). */
 export const BASELINE: Record<string, Record<string, string>> = {
+  // A cutoff the app chose, so the card can show a command whole and an order stays small;
+  // the bytes a remote order may weigh are checked apart, at the press.
+  "src/shared/terminalStep.ts": {
+    ADMINISTRATOR_COMMAND_MAX:
+      "the declaration is refused; put the script in a file in the step's folder and run that",
+  },
   "src/core/terminalStep/administratorRun.ts": {
     ADMINISTRATOR_STEP_LIMIT_MS:
       "the step reads as unknown and its card comes back; Run in Terminal has no limit",

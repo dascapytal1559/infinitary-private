@@ -478,6 +478,7 @@
   "cardRequiredActionPasswordChanged": "Bước này đã thay đổi sau khi thẻ được vẽ. Hãy nhập lại mật khẩu trên thẻ mới nhất.",
   "cardRequiredActionPasswordComputer": "Máy tính",
   "cardRequiredActionPasswordElsewhere": "Hãy nhập mật khẩu vào ô trên thẻ của bước này trong một cửa sổ trên Mac.",
+  "cardRequiredActionPasswordFailed": "Nếu lệnh thất bại trong terminal, hãy dán đầu ra vào câu trả lời rồi chọn It failed.",
   "cardRequiredActionPasswordField": "Mật khẩu của bạn trên {computer}",
   "cardRequiredActionPasswordNotAdmin": "Tài khoản này trên {computer} không được dùng sudo, nên không có gì được chạy.",
   "cardRequiredActionPasswordNote": "Chỉ sudo trên {computer} đọc mật khẩu. Không nơi nào lưu lại.",
