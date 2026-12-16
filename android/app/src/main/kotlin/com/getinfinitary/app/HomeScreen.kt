@@ -622,7 +622,7 @@ private fun CardPage(
     val step = remember(card) { if (card.isPast) null else PhoneStepPassword.of(card) }
     var stepTyped by remember(card.id, step?.pass) { mutableStateOf("") }
     var stepComputer by remember(card.id, step?.pass) { mutableStateOf(step?.computers?.firstOrNull()?.id.orEmpty()) }
-    DisposableEffect(card.id, step?.pass) { onDispose { stepTyped = "" } }
+    DisposableEffect(card.id, step?.pass) { onDispose { stepTyped = ""; stepFocused = false } }
     // Like an ask, a card with a password field draws no plain reply field: its reply is typed on the back.
     val ownFields = ask != null || step != null
     var secretValues by remember(card.id) { mutableStateOf(emptyMap<String, String>()) }
@@ -696,13 +696,16 @@ private fun CardPage(
     val onItsSide = configuration.screenHeightDp < PhoneLayout.REGULAR_HEIGHT && configuration.screenWidthDp > configuration.screenHeightDp
     var replyFocused by remember { mutableStateOf(false) }
     var backReplyFocused by remember { mutableStateOf(false) }
+    // The password field of an administrator step, which holds the keyboard as a reply does.
+    var stepFocused by remember { mutableStateOf(false) }
+    val stepFocus = remember { FocusRequester() }
     // The text box in the body that holds the page's focus, in the body's own dp from its top left, while the body holds
     // the window's focus.
     var bodyBox by remember { mutableStateOf<RectF?>(null) }
     val bodyFocused: (RectF?) -> Unit = { bodyBox = it }
     // INF-3746: the note editor's comment counts too, so the pager and the message box step aside for it, and so does the
     // back's reply, as the iPhone's reply on either side does (INF-3468).
-    val typingHere = shown && (replyFocused || backReplyFocused || bodyBox != null || (notes.pick != null && notes.typing))
+    val typingHere = shown && (replyFocused || backReplyFocused || stepFocused || bodyBox != null || (notes.pick != null && notes.typing))
     if (typing != null) DisposableEffect(typingHere) {
         if (typingHere) typing.card = card.id
         onDispose { if (typing.card == card.id) typing.card = null }
@@ -727,6 +730,7 @@ private fun CardPage(
     // The card's content as its scroller lays it out, which the reply's and the body's places are read against.
     val content = remember { arrayOfNulls<LayoutCoordinates>(1) }
     var replyAt by remember { mutableStateOf<Rect?>(null) }
+    var stepAt by remember { mutableStateOf<Rect?>(null) }
     var bodyAt by remember { mutableFloatStateOf(0f) }
     // The note editor, and its comment with Cancel and Queue, as the content lays them out.
     var noteAt by remember { mutableStateOf<Rect?>(null) }
@@ -736,6 +740,7 @@ private fun CardPage(
     val typed: Rect? = when {
         !shown || !keyboardUp -> null
         replyFocused -> replyAt
+        stepFocused -> stepAt
         // INF-3746: the note's comment rests with its whole editor in view, heading and quote included, or, on a card
         // with no room for them, with the comment and its buttons; on a phone on its side they are the editor's one row.
         notes.pick != null && notes.typing -> noteAt?.let { whole ->
@@ -866,13 +871,18 @@ private fun CardPage(
     /** Sends the typed password with the button's pass in its own request, never as a card choice, and lets go of it first. */
     fun runWithPassword(step: PhoneStepPassword) {
         val typed = stepTyped.trimEnd('\r', '\n')
-        if (typed.isEmpty()) return
+        if (typed.isEmpty()) {
+            // Only line breaks were pasted: they are cleared, and the field takes the person's typing.
+            stepTyped = ""
+            runCatching { stepFocus.requestFocus() }
+            return
+        }
         val computer = stepComputer
         CharacterReactions.pressed(card.id)
         stepTyped = ""
         perform {
             when (val outcome = step.run(computer, typed, session.stepPasswordHome)) {
-                PhoneStepPassword.Outcome.Started -> null
+                PhoneStepPassword.Outcome.Started, PhoneStepPassword.Outcome.Empty -> null
                 is PhoneStepPassword.Outcome.Refused -> outcome.words
             }
         }
@@ -1243,7 +1253,7 @@ private fun CardPage(
                     PhoneCardFile.list(card.value["files"]).takeIf { it.isNotEmpty() }?.let { CardFileRows(session, card.id, it) }
                     if (messages.isNotEmpty()) ThreadCue(messages, working, unread) { turnOver(true) }
                     ask?.let { SecretAskFields(it, secretValues, enabled, onValue = { field, value -> secretValues = secretValues + (field to value) }, onKeep = { keepSecrets(it) }) }
-                    step?.let { StepPasswordField(it, stepTyped, stepComputer, enabled, onValue = { typed -> stepTyped = typed }, onComputer = { id -> stepTyped = ""; stepComputer = id }, onRun = { runWithPassword(it) }) }
+                    step?.let { StepPasswordField(it, stepTyped, stepComputer, enabled, onValue = { typed -> stepTyped = typed }, onComputer = { id -> if (id != stepComputer) { stepTyped = ""; stepComputer = id } }, onRun = { runWithPassword(it) }, focus = stepFocus, onFocus = { stepFocused = it }, onPlaced = { placed -> placedIn(placed)?.let { stepAt = it } }) }
                     bring?.let { b ->
                         BringRows(b, ticks, bringNote(secrets, card, computer), enabled) { row ->
                             bringTicked = b.pass to (if (row.id in ticks) ticks - row.id else ticks + row.id)

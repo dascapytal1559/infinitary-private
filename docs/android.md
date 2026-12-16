@@ -387,6 +387,7 @@ The enrollment card's Confirm stays the computer's: the phone says to do it ther
 On a use's card the phone keeps Only this time, Not now and Allow for this task, signs every row its press did not read unticked in `infinitary-secrets-decision/2`, and a cancelled prompt leaves the use waiting with a line saying nothing was confirmed.
 An ask to keep a secret draws one masked field per secret on the card's face, and a bring card one tick row per secret, sending only the pass and the ticked ids; a bring that hands kept keys to its program is signed as an Only this time is (`PhoneSecretAsk.kt`, `PhoneSecretBring.kt`).
 The phone lists `secrets-ask` and `secrets-bring` in its hello, so the computer keeps Save and Bring into Secrets on its cards.
+The `cards-secret` part (`CardsSecretJourney`) keeps a secret from a stale and then a fresh ask, after Chat turns the ask to its back with the caret in the back's field and a reply shows in the back's thread, `cards-secret-bring` (`CardsSecretBringJourney`) ticks and brings one row and ends a `.env` read without bringing, and `secrets-approvals` (`SecretsApprovalsJourney`) turns approvals on, compares the code, allows one use with the emulator's screen lock PIN, refuses one, cancels the prompt and allows three rows with one press, all against the test home's real Secrets; the kit's `ApprovalTest` checks the Kotlin `PhoneDecision` bytes against the iPhone's signed fixtures.
 
 ### Run with password
 
@@ -394,11 +395,13 @@ An administrator step's card draws one masked password field under its command, 
 The words are the Mac's, from the same catalog in every language.
 A press sends the task, generation, computer, password and the button's one-time pass in `inf:cards:step-password`, never as a card choice, and the phone empties its copy before the request goes; a Return on the keyboard runs it too.
 A Kotlin string cannot be zeroed, so the phone lets go of the reference and nothing else holds it.
-The field sets no autofill content type, so no password manager offers to save it.
+The field's content data type is None, so no password manager offers to fill or save it.
 Like an ask, the card draws no plain reply field: Chat turns it to its back, where the reply is typed.
-A wrong password, an account that cannot use sudo or a computer too old to take a password shows the computer's own line beside the buttons; the card stays up and the field starts empty.
+A computer too old to take a password, a step that changed, one already running, a command too long to send or a password with a line break inside shows the computer's own line beside the buttons, and the card stays up with the field emptied.
+A wrong password or an account that cannot use sudo is said in the card's thread once the home offers the step again, with a new empty field.
+Run with password on an empty field, or one holding only pasted line breaks, sends nothing and puts the caret in the field; choosing the computer already picked leaves what is typed.
+The field reports its focus and place to the card, which rests it above the keyboard as it does a reply.
 The phone lists `administrator-step` in its hello, so the computer leaves Run with password on its cards; a phone that does not list it reads the command with `sudo` in front and no button.
-The `cards-secret` part (`CardsSecretJourney`) keeps a secret from a stale and then a fresh ask, after Chat turns the ask to its back with the caret in the back's field and a reply shows in the back's thread, `cards-secret-bring` (`CardsSecretBringJourney`) ticks and brings one row and ends a `.env` read without bringing, and `secrets-approvals` (`SecretsApprovalsJourney`) turns approvals on, compares the code, allows one use with the emulator's screen lock PIN, refuses one, cancels the prompt and allows three rows with one press, all against the test home's real Secrets; the kit's `ApprovalTest` checks the Kotlin `PhoneDecision` bytes against the iPhone's signed fixtures.
 
 ### Take over
 

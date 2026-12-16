@@ -64,7 +64,7 @@ class PhoneStepPasswordTest {
         assertEquals(PhoneStepPassword.Outcome.Refused("ZM4 did not accept the password, so nothing ran. Type it again."), step.run("this-mac", "wrong", refused))
         val silent = Home(json(mapOf("started" to false)))
         assertEquals(PhoneStepPassword.Outcome.Refused("This step changed since its card was drawn. Type the password again on the newest card."), step.run("this-mac", "x", silent))
-        assertEquals(PhoneStepPassword.Outcome.Refused(""), step.run("this-mac", "\n", silent))
+        assertEquals(PhoneStepPassword.Outcome.Empty, step.run("this-mac", "\n", silent))
         assertEquals(PhoneStepPassword.Outcome.Refused("A password is one line. Type it again."), step.run("this-mac", "one\ntwo", silent))
         assertEquals(1, silent.sent.size)
     }

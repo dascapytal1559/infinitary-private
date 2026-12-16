@@ -35,13 +35,14 @@ const read = (client: Parameters<typeof terminalReadsOf>[0]) =>
 
 const phone = { id: "pixel", kind: "view" } as const;
 const listed = ["terminal-step", "administrator-step"];
+// What the Android app's hello lists of these (`PhoneSession.HELLO_CHANGES`): it has no terminal step.
+const androidListed = ["administrator-step"];
 
 describe("Run with password as each phone reads it", () => {
   it("keeps the password button for an Android phone that lists the change, and never Run in Terminal", () => {
-    expect(read({ device: phone, changes: listed, phone: true, helloSystem: "android" })).toEqual([
-      "defer",
-      "password",
-    ]);
+    expect(
+      read({ device: phone, changes: androidListed, phone: true, helloSystem: "android" }),
+    ).toEqual(["defer", "password"]);
   });
 
   it("drops it for a phone that does not list the change", () => {

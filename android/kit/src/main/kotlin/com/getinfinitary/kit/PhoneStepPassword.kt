@@ -24,6 +24,8 @@ data class PhoneStepPassword(
     /** The result of one press, in the words the phone shows beside the buttons. */
     sealed interface Outcome {
         data object Started : Outcome
+        /** Nothing typed but line breaks: nothing is sent, and the field is for the person to fill. */
+        data object Empty : Outcome
         data class Refused(val words: String) : Outcome
     }
 
@@ -38,7 +40,7 @@ data class PhoneStepPassword(
      */
     suspend fun run(computer: String, typed: String, home: Home): Outcome {
         val password = typed.trimEnd('\r', '\n')
-        if (password.isEmpty()) return Outcome.Refused("")
+        if (password.isEmpty()) return Outcome.Empty
         if ('\r' in password || '\n' in password) return Outcome.Refused(PhoneMessages.`cardRequiredActionPasswordOneLine`())
         val answer = home.send(
             PhoneJson.obj(

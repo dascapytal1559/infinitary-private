@@ -105,7 +105,7 @@ export const cardChannels = {
     request: z.tuple([z.string().max(256), z.string().max(64)]),
     response: okSchema,
   },
-  // Run with password on a step's card (docs/required-actions.md): a Mac window sends the
+  // Run with password on a step's card (docs/required-actions.md): a Mac window or an Android phone sends the
   // card's one-time pass and the typed password alone, never as a card choice.
   "inf:cards:step-password": {
     effect: "change",

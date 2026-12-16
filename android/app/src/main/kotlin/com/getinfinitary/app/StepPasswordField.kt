@@ -19,9 +19,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentDataType
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDataType
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.password
 import androidx.compose.ui.semantics.selected
@@ -40,8 +47,8 @@ import com.getinfinitary.kit.PhoneStepPassword
  * computers picks one first, which empties the field, since one computer's password never goes to another. The keyboard's
  * action runs the step. The value lives in the caller alone, which sends it with the button's pass and lets go of it.
  *
- * The field sets no autofill content type, so no password manager offers to fill or save it; `password()` only hides what
- * a screen reader would speak.
+ * The field's content data type is None, so no password manager offers to fill or save it, and `password()` hides what a
+ * screen reader would speak. It reports its focus and place to the card, which rests it above the keyboard as it does a reply.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -53,12 +60,15 @@ internal fun StepPasswordField(
     onValue: (String) -> Unit,
     onComputer: (String) -> Unit,
     onRun: () -> Unit,
+    focus: FocusRequester,
+    onFocus: (Boolean) -> Unit,
+    onPlaced: (LayoutCoordinates) -> Unit,
 ) {
     val palette = LocalPalette.current
     val named = step.computers.firstOrNull { it.id == computer } ?: step.computers.first()
     val label = PhoneMessages.`cardRequiredActionPasswordField`(`computer` = named.name)
     val shape = RoundedCornerShape(PhoneTheme.controlRadius)
-    Column(Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space2), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space2).onGloballyPositioned(onPlaced), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (step.computers.size > 1) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2), verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
                 for (entry in step.computers) {
@@ -82,7 +92,8 @@ internal fun StepPasswordField(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { onRun() }),
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                .semantics { contentDescription = label; password() }.testTag("step-password"),
+                .focusRequester(focus).onFocusChanged { onFocus(it.isFocused) }
+                .semantics { contentDescription = label; password(); contentDataType = ContentDataType.None }.testTag("step-password"),
             decorationBox = { inner ->
                 Box(
                     Modifier.fillMaxWidth().background(palette.panel, shape).border(1.dp, palette.line, shape)
