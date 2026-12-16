@@ -1,5 +1,5 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { budgetTimer, type DeadlineTimer } from "../tests/helpers/budgets.ts";
 import { logTime } from "../tests/helpers/phonePhotos.ts";
@@ -11,6 +11,7 @@ type Runtime = {
   isAvailable: boolean;
   version: string;
   buildversion?: string;
+  runtimeRoot?: string;
   supportedDeviceTypes?: { identifier: string }[];
 };
 export type SimulatorCatalog = { devicetypes: DeviceType[]; runtimes: Runtime[] };
@@ -79,6 +80,79 @@ export async function phoneSimulatorInEnglish(simulator: string, run: (command: 
   if (!existsSync(preferences)) await run("plutil", ["-create", "xml1", preferences]);
   await run("plutil", ["-replace", "AppleLanguages", "-json", JSON.stringify(PHONE_SIMULATOR_LANGUAGE.languages), preferences]);
   await run("plutil", ["-replace", "AppleLocale", "-string", PHONE_SIMULATOR_LANGUAGE.locale, preferences]);
+}
+
+/** The ExtensionKit/NSExtension point every iOS wallpaper poster provider registers under. */
+export const POSTER_PROVIDER_POINT = "com.apple.posterkit.provider";
+
+/** The unprotected defaults plist PosterBoard reads before migration, where `IgnoredExtensionIdentifiers` persists across boots. */
+export const POSTER_BOARD_DEFAULTS = "com.apple.PosterBoard.unprotectedUserDefaults.plist";
+
+type LaunchdExtension = {
+  _infoPlist?: {
+    CFBundleIdentifier?: unknown;
+    EXAppExtensionAttributes?: { EXExtensionPointIdentifier?: unknown };
+    NSExtension?: {
+      NSExtensionPointIdentifier?: unknown;
+      EXAppExtensionAttributes?: { EXExtensionPointIdentifier?: unknown };
+    };
+  };
+};
+
+/**
+ * Every unique wallpaper extension (`POSTER_PROVIDER_POINT`) registered in an iOS simulator runtime's `launchd.plist`,
+ * read through `run` (FORK.md). Listed in `PosterBoard`'s `IgnoredExtensionIdentifiers` before a new simulator's first
+ * boot so `PosterBoard` skips loading wallpaper extensions instead of crashing in `PBFPosterModelStoreCoordinator`
+ * while bootstrapping descriptors and raising a macOS crash pop-up.
+ */
+export async function phonePosterExtensions(
+  runtimeRoot: string,
+  run: (command: string, args: string[]) => Promise<string>,
+): Promise<string[]> {
+  const launchd = join(runtimeRoot, "System", "Library", "xpc", "launchd.plist");
+  if (!existsSync(launchd)) return [];
+  const extensions = JSON.parse(
+    await run("plutil", ["-extract", "AppExtensions", "json", "-o", "-", launchd]),
+  ) as Record<string, LaunchdExtension>;
+  const ids = new Set<string>();
+  for (const entry of Object.values(extensions)) {
+    const info = entry?._infoPlist;
+    const point = info?.EXAppExtensionAttributes?.EXExtensionPointIdentifier
+      ?? info?.NSExtension?.EXAppExtensionAttributes?.EXExtensionPointIdentifier
+      ?? info?.NSExtension?.NSExtensionPointIdentifier;
+    if (point === POSTER_PROVIDER_POINT && typeof info?.CFBundleIdentifier === "string") {
+      ids.add(info.CFBundleIdentifier);
+    }
+  }
+  return [...ids].toSorted();
+}
+
+/**
+ * Sets `PosterBoard`'s `IgnoredExtensionIdentifiers` on `simulator`, which `simctl create` has just made and nothing
+ * has booted yet, through `run` (FORK.md). PosterBoard preserves this list across migrations and reboots, skips loading
+ * those extensions during boot, and finishes SpringBoard's `posterboardupdate.prewarm` task cleanly without spawning
+ * them, leaving the Mac's own crash reporting unchanged.
+ */
+export async function phoneSimulatorIgnorePosterExtensions(
+  simulator: string,
+  extensions: readonly string[],
+  run: (command: string, args: string[]) => Promise<string>,
+) {
+  if (extensions.length === 0) return;
+  const listing = JSON.parse(await run("xcrun", ["simctl", "list", "devices", "-j"])) as
+    { devices: Record<string, { udid: string; dataPath: string }[]> };
+  const device = Object.values(listing.devices).flat().find((each) => each.udid === simulator);
+  if (!device) throw new Error(`simctl lists no simulator ${simulator} to ignore poster extensions`);
+  const preferences = join(device.dataPath, "Library", "Preferences", POSTER_BOARD_DEFAULTS);
+  mkdirSync(dirname(preferences), { recursive: true });
+  if (!existsSync(preferences)) await run("plutil", ["-create", "xml1", preferences]);
+  await run("plutil", [
+    "-replace",
+    "IgnoredExtensionIdentifiers",
+    "-json",
+    JSON.stringify(extensions),
+    preferences,
+  ]);
 }
 
 /** Where CoreSimulator keeps the shared library caches it built on this Mac, one folder per Mac build and runtime. */

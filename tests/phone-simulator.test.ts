@@ -9,13 +9,16 @@ import {
   PHONE_IOS_BUILDS,
   PHONE_PIN,
   PHONE_PREWARM_BUDGET_MS,
+  POSTER_BOARD_DEFAULTS,
   PREWARM_FAILURE_LOG,
   PREWARM_LOG,
   phoneFaceIdStarted,
+  phonePosterExtensions,
   phonePrewarmFinished,
   phoneSharedCacheFolder,
   phoneSimulator,
   phoneSimulatorBooted,
+  phoneSimulatorIgnorePosterExtensions,
   phoneXcode,
   removeEmptyPhoneSharedCache,
   SIMULATOR_CACHES,
@@ -636,5 +639,129 @@ describe("the gate's start of a simulator's Face ID interface", () => {
       "--predicate",
       FACE_ID_FAILURE_LOG,
     ]);
+  });
+});
+
+// FORK.md ("Quiet PosterBoard on phone test simulators"): iOS 27.2's real `System/Library/xpc/launchd.plist`
+// `AppExtensions`, trimmed to both ExtensionKit and NSExtension poster providers, a duplicate ClockPosterExtension
+// entry, and PosterBoard's own non-poster diagnostic extension.
+const LAUNCHD_APP_EXTENSIONS = readFileSync(
+  "tests/fixtures/phone-simulator/launchd-app-extensions-ios-27.2.json",
+  "utf8",
+);
+const POSTER_SIMULATOR = "61FE9673-8F1F-4CEF-BAE6-89913494986D";
+
+describe("quieting PosterBoard on phone test simulators", () => {
+  it("reads unique wallpaper provider bundle identifiers from a runtime's launchd.plist and excludes other extensions", async () => {
+    const runtimeRoot = scratchDir("phone-poster-runtime-");
+    const launchd = join(runtimeRoot, "System", "Library", "xpc", "launchd.plist");
+    mkdirSync(join(runtimeRoot, "System", "Library", "xpc"), { recursive: true });
+    writeFileSync(launchd, "plist");
+    const calls: [string, string[]][] = [];
+    const ids = await phonePosterExtensions(runtimeRoot, async (command, args) => {
+      calls.push([command, args]);
+      return LAUNCHD_APP_EXTENSIONS;
+    });
+    expect(calls).toEqual([["plutil", ["-extract", "AppExtensions", "json", "-o", "-", launchd]]]);
+    expect(ids).toEqual([
+      "com.apple.ClockPoster.ClockPosterExtension",
+      "com.apple.WallpaperKit.CollectionsPoster",
+      "com.apple.ambient.AmbientUI.InfographPoster",
+    ]);
+  });
+
+  it("returns no poster extensions when a runtime has no launchd.plist", async () => {
+    const runtimeRoot = scratchDir("phone-poster-missing-");
+    const calls: [string, string[]][] = [];
+    const ids = await phonePosterExtensions(runtimeRoot, async (command, args) => {
+      calls.push([command, args]);
+      return "{}";
+    });
+    expect(ids).toEqual([]);
+    expect(calls).toEqual([]);
+  });
+
+  it("writes IgnoredExtensionIdentifiers into PosterBoard's unprotected defaults before first boot, creating the plist only when absent", async () => {
+    const dataPath = scratchDir("phone-poster-data-");
+    const preferences = join(dataPath, "Library", "Preferences", POSTER_BOARD_DEFAULTS);
+    const listing = JSON.stringify({
+      devices: {
+        "com.apple.CoreSimulator.SimRuntime.iOS-27-2": [
+          { udid: POSTER_SIMULATOR, dataPath, state: "Shutdown", name: "Infinitary isolated test" },
+        ],
+      },
+    });
+    const extensions = [
+      "com.apple.ClockPoster.ClockPosterExtension",
+      "com.apple.WallpaperKit.CollectionsPoster",
+    ];
+    const firstCalls: [string, string[]][] = [];
+    await phoneSimulatorIgnorePosterExtensions(
+      POSTER_SIMULATOR,
+      extensions,
+      async (command, args) => {
+        firstCalls.push([command, args]);
+        if (command === "xcrun") return listing;
+        if (command === "plutil" && args[0] === "-create" && args[2]) {
+          writeFileSync(args[2], "<plist/>");
+        }
+        return "";
+      },
+    );
+    expect(existsSync(join(dataPath, "Library", "Preferences"))).toBe(true);
+    expect(firstCalls).toEqual([
+      ["xcrun", ["simctl", "list", "devices", "-j"]],
+      ["plutil", ["-create", "xml1", preferences]],
+      [
+        "plutil",
+        [
+          "-replace",
+          "IgnoredExtensionIdentifiers",
+          "-json",
+          JSON.stringify(extensions),
+          preferences,
+        ],
+      ],
+    ]);
+
+    const secondCalls: [string, string[]][] = [];
+    await phoneSimulatorIgnorePosterExtensions(
+      POSTER_SIMULATOR,
+      extensions,
+      async (command, args) => {
+        secondCalls.push([command, args]);
+        return command === "xcrun" ? listing : "";
+      },
+    );
+    expect(secondCalls).toEqual([
+      ["xcrun", ["simctl", "list", "devices", "-j"]],
+      [
+        "plutil",
+        [
+          "-replace",
+          "IgnoredExtensionIdentifiers",
+          "-json",
+          JSON.stringify(extensions),
+          preferences,
+        ],
+      ],
+    ]);
+  });
+
+  it("runs nothing for an empty extension list and refuses an unlisted simulator", async () => {
+    const calls: [string, string[]][] = [];
+    await phoneSimulatorIgnorePosterExtensions(POSTER_SIMULATOR, [], async (command, args) => {
+      calls.push([command, args]);
+      return "";
+    });
+    expect(calls).toEqual([]);
+
+    await expect(
+      phoneSimulatorIgnorePosterExtensions(
+        POSTER_SIMULATOR,
+        ["com.apple.WallpaperKit.CollectionsPoster"],
+        async () => JSON.stringify({ devices: {} }),
+      ),
+    ).rejects.toThrow(`simctl lists no simulator ${POSTER_SIMULATOR} to ignore poster extensions`);
   });
 });

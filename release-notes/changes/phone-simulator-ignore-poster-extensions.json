@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-simulator-ignore-poster-extensions",
+      "reason": "Configure disposable iOS test simulators to ignore wallpaper extensions in PosterBoard before first boot so simulator runs stop raising macOS PosterBoard crash dialogs; only how the phone tests run changes."
+    }
+  ]
+}
