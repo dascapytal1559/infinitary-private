@@ -7,7 +7,7 @@ source:
   "#what-it-leaves-to-the-crew":
     "b5449effe754d86b"
   "#talking-to-your-first-mate":
-    "112ae9108f936249"
+    "138f4272f47f16ad"
   "#take-back-a-message":
     "582900af3a0f234f"
   "#add-pictures-and-files":
@@ -47,9 +47,9 @@ Consulta [Tareas y tripulantes](/es/tasks-and-crewmates/).
 ## Hablar con tu primer oficial {#talking-to-your-first-mate}
 
 Escribe en el cuadro de mensaje de la parte inferior de la ventana y envíalo.
-Tus dos últimos mensajes y las respuestas cortas de tu primer oficial se quedan justo encima del cuadro.
+Tu último mensaje y la respuesta corta de tu primer oficial se quedan justo encima del cuadro, con hasta cinco líneas entre los dos mientras no haya una tarjeta abierta.
 Una respuesta que diste en una tarjeta también aparece ahí, junto a una pequeña marca de tarjeta y el título de la tarjeta.
-El más antiguo de los dos se desvanece después de unos segundos.
+El mensaje y la respuesta anteriores aparecen cuando hay espacio, y se desvanecen después de unos segundos.
 Presiona esas líneas para leer [toda la conversación](#the-whole-conversation).
 
 Algunas cosas ayudan:

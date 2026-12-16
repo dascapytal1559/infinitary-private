@@ -29,12 +29,13 @@ import { DiagnosticsNotice } from "./DiagnosticsNotice";
 import { focusTakenElsewhere } from "./focusRecovery";
 import { useCommandKeys } from "./keyHints";
 import { LastTurn, useCardUp } from "./LastTurn";
+import { stripLane } from "./lastTurnRoom";
 import { usePromptFoot } from "./promptFoot";
-import { lastTurnLane, lastTurnRise, promptFoldsRails, promptShellMax } from "./promptGeometry";
+import { lastTurnRise, promptFoldsRails, promptShellMax } from "./promptGeometry";
 import { foldRails, useShellLayout } from "./shellLayout";
 import { shownEntry } from "./stack";
 import { useShellStore } from "./store";
-import { shownStrip, stripRoundHeight } from "./strip";
+import { shownStrip } from "./strip";
 import { useTypingMark } from "./typingMarkState";
 import { VoiceNotice } from "./VoiceNotice";
 import { WorkSetupNotice } from "./WorkSetupNotice";
@@ -163,16 +164,11 @@ export const HomePrompt = memo(function HomePrompt() {
   const recording = useShellStore((s) => s.recording);
   const recordingHere = useShellStore(recordingIntoMain);
   // The last turn above the input takes room the stage gives it the way it
-  // gives the composer's growth (./promptGeometry `lastTurnRise`): two
-  // rounds, or only the newest while a card is up (./LastTurn).
+  // gives the composer's growth (./promptGeometry `lastTurnRise`,
+  // ./lastTurnRoom `stripLane`).
   const cardUp = useCardUp();
-  // The rounds' heights as one value, so the lane reads again only when they change.
-  const lastTurnHeights = useShellStore((s) =>
-    shownStrip(s, cardUp).map(stripRoundHeight).join(","),
-  );
-  const heights = lastTurnHeights ? lastTurnHeights.split(",").map(Number) : [];
-  const laneRise = lastTurnRise(heights);
-  const lane = lastTurnLane(heights);
+  const lane = useShellStore((s) => stripLane(shownStrip(s, cardUp), cardUp));
+  const laneRise = lastTurnRise(lane);
   // The whole lane, for what sits above the input and must clear it (the gate).
   useEffect(() => {
     const root = document.documentElement;

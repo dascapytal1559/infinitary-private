@@ -7,7 +7,7 @@ source:
   "#what-it-leaves-to-the-crew":
     "b5449effe754d86b"
   "#talking-to-your-first-mate":
-    "112ae9108f936249"
+    "138f4272f47f16ad"
   "#take-back-a-message":
     "582900af3a0f234f"
   "#add-pictures-and-files":
@@ -47,9 +47,9 @@ description: 你的大副是誰、會做什麼和不做什麼、怎麼跟它說�
 ## 跟大副說話 {#talking-to-your-first-mate}
 
 在視窗底部的訊息框輸入文字，然後送出。
-你最近的兩則訊息和大副的簡短回覆會留在訊息框正上方。
+你最近的一則訊息和大副的簡短回覆會留在訊息框正上方；沒有卡片開啟時，兩者合計最多顯示五行。
 你在卡片上給的回答也會顯示在那裡，旁邊有一個小卡片標記和卡片標題。
-兩則當中比較早的那一則，過幾秒就會淡出。
+再之前的訊息和回覆在有空間時顯示，過幾秒就會淡出。
 點一下這幾行，就能閱讀[完整對話](#the-whole-conversation)。
 
 有幾件事很有幫助：

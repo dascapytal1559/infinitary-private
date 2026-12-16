@@ -7,7 +7,7 @@ source:
   "#what-it-leaves-to-the-crew":
     "b5449effe754d86b"
   "#talking-to-your-first-mate":
-    "112ae9108f936249"
+    "138f4272f47f16ad"
   "#take-back-a-message":
     "582900af3a0f234f"
   "#add-pictures-and-files":
@@ -47,9 +47,9 @@ Siehe [Aufgaben und Crewmitglieder](/de/tasks-and-crewmates/).
 ## Mit deinem ersten Offizier sprechen {#talking-to-your-first-mate}
 
 Tipp in das Nachrichtenfeld unten im Fenster und sende es ab.
-Deine letzten zwei Nachrichten und die kurzen Antworten deines ersten Offiziers bleiben direkt über dem Feld.
+Deine letzte Nachricht und die kurze Antwort deines ersten Offiziers bleiben direkt über dem Feld, zusammen mit bis zu fünf Zeilen, solange keine Karte offen ist.
 Auch eine Antwort, die du auf einer Karte gegeben hast, steht dort, neben einem kleinen Kartenzeichen und dem Titel der Karte.
-Die ältere der beiden verblasst nach ein paar Sekunden.
+Die Nachricht und Antwort davor erscheinen, wenn Platz ist, und verblassen nach ein paar Sekunden.
 Drück auf diese Zeilen, um [die ganze Unterhaltung](#the-whole-conversation) zu lesen.
 
 Ein paar Dinge helfen:

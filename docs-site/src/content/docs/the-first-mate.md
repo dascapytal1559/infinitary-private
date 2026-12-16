@@ -24,9 +24,9 @@ See [Tasks and crewmates](/tasks-and-crewmates/).
 ## Talking to your first mate
 
 Type in the message box at the bottom of the window and send it.
-Your last two messages and your first mate's short replies stay just above the box.
+Your last message and your first mate's short reply stay just above the box, showing up to five lines of the two while no card is up.
 An answer you gave on a card shows there too, beside a small card mark and the card's title.
-The older of the two fades after a few seconds.
+The message and reply before them show when there is room, and fade after a few seconds.
 Press these lines to read [the whole conversation](#the-whole-conversation).
 
 A few things help:

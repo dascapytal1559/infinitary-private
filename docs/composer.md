@@ -141,11 +141,14 @@ A round is one thing the captain did and what came back: a message and the reply
   The mark stays cyan (`--accent`) in both states, as the captain requested; composer focus alone does not brighten either round.
   The working mark, Working… and problem colors do not change.
   Neither carries quotation marks.
-  Each line is one line; a line too long for its row ends on the last whole word that fits beside an ellipsis, never part way through a word, and resting on a cut line shows its whole text.
-  The cut follows the row's width as the window or a side rail changes it, the line keeps all its words for a reader, and only a first word too wide for the row is cut part way (`src/renderer/src/design/core/wholeWords.ts`).
+  While no card is up, in the newest round the captain's words take up to 2 lines and the reply the rest of 5 (3, or 4 when the words take 1), on 18 px lines; the older round and a card's name keep one line each, and so does everything while a card is up.
+  The bubble and reply rows grow 18 px a line, and the first mate's mark, the card's name and the revert icon stay beside the first line.
+  A line too long for its room ends on the last whole word that fits beside an ellipsis, never part way through a word, and resting on a cut line shows its whole text.
+  The Android app draws one line each.
+  The cut follows the row's width as the window or a side rail changes it, the text keeps all its words for a reader, and only a first word too wide for the row is cut part way (`src/renderer/src/design/core/wholeWords.ts`; the lines and room are `src/renderer/src/app/lastTurnRoom.ts`).
   A press anywhere on a round opens the conversation (below) at that round, unless it ended a drag that selected words, so no press on the strip opens a card: a card opens from its tile in the conversation (INF-6623's plan, the captain's Approve and build: "always open up the conversation first"); the captain's words take no Tab stop and draw no underline or focus ring.
   Each round has one Tab stop, a button that opens the conversation at its round: a message's reply line, the older one included, or a card round's name (below); it takes the focus ring and no other chrome; the working words are not a button.
-  While a card or another stack entry is up, only the newest round shows, so a card keeps about the room it had with one round.
+  While a card or another stack entry is up, only the newest round shows, on one line each, so a card keeps about the room it had with one round.
   On iPhone and iPad the newest round's lines run longer than one (`docs/ios.md`, "Talk and tasks").
 - **Card rounds.**
   The captain's own press of a card's button, Got it and Done included, and a line they typed under a card are rounds too, among the messages by time (INF-6337's plan, the captain's Approve and build: "cards they interacted"; the strip's part of it).
@@ -244,8 +247,11 @@ A round is one thing the captain did and what came back: a message and the reply
   Under reduced motion the durations are zero, so every move is a cut, and the working mark turns ember and stands still.
   A screen reader hears the newest reply once as it arrives, never the working words or the older round.
 - **Room.**
-  A message round is 44 px tall and a lone card row 22 px; the two rounds are 10 px apart and the newest is 10 px above the input's top edge, in the slot hung from that edge, so it never moves the input; the notices stay under the input.
-  The lane is each shown round's height and its 10 px: 108 px with two message rounds, 76 px with a message and a card row, and 54 px with one message (`lastTurnLane`, `promptGeometry.ts`).
+  A message round of one-line rows is 44 px tall and a lone card row 22 px; the two rounds are 10 px apart and the newest is 10 px above the input's top edge, in the slot hung from that edge, so it never moves the input; the notices stay under the input.
+  While a message is the newest round and no card is up, the lane is the room of two one-line message rounds, 108 px, whatever is in it, so nothing on Home moves as a reply arrives or grows (`stripLane`, `lastTurnRoom.ts`).
+  The newest round's five lines fill that room, and the older round draws only when it fits above the newest: under an older message the newest takes one line each, and under an older card row up to three lines.
+  Where the older round is not drawn, the newest alone lights on rest and takes the pointer, and the older round's reading time does not run.
+  Under a card, or with a card round newest, the lane is each shown round's height and its 10 px: 54 px with one message, 86 px with a card row and an older message (`lastTurnLane`, `promptGeometry.ts`).
   The stage's air already held one 22 px line and its gap there, so while a turn shows the rest of the lane (`lastTurnRise`) rides in `--prompt-rise`: the first mate and the card lift by half of it, a tall card's cap shrinks by all of it, and the input's own growth gives up as much.
   An expanded panel beside the input always clears the whole 108 px lane, so a message coming or dissolving never moves it.
 

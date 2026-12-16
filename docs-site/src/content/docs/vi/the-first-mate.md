@@ -7,7 +7,7 @@ source:
   "#what-it-leaves-to-the-crew":
     "b5449effe754d86b"
   "#talking-to-your-first-mate":
-    "112ae9108f936249"
+    "138f4272f47f16ad"
   "#take-back-a-message":
     "582900af3a0f234f"
   "#add-pictures-and-files":
@@ -47,9 +47,9 @@ Xem [Tác vụ và thủy thủ](/vi/tasks-and-crewmates/).
 ## Trò chuyện với thuyền phó của bạn {#talking-to-your-first-mate}
 
 Gõ vào ô tin nhắn ở cuối cửa sổ và gửi đi.
-Hai tin nhắn gần nhất của bạn và các câu trả lời ngắn của thuyền phó nằm ngay phía trên ô đó.
+Tin nhắn gần nhất của bạn và câu trả lời ngắn của thuyền phó nằm ngay phía trên ô đó, hiển thị tổng cộng tối đa năm dòng khi không có thẻ nào đang mở.
 Câu trả lời bạn đã đưa trên một thẻ cũng hiển thị ở đó, bên cạnh một dấu thẻ nhỏ và tiêu đề của thẻ.
-Tin nhắn cũ hơn trong hai tin sẽ mờ dần sau vài giây.
+Tin nhắn và câu trả lời trước đó hiển thị khi còn chỗ, và mờ dần sau vài giây.
 Nhấn vào các dòng này để đọc [toàn bộ cuộc trò chuyện](#the-whole-conversation).
 
 Một vài điều hữu ích:

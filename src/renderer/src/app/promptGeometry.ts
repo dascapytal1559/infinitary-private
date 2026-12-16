@@ -43,8 +43,8 @@ export const LAST_TURN_LANE = lastTurnLane([LAST_TURN_ROUND, LAST_TURN_ROUND]);
  * shrinks by all of it, and the input's own growth gives up as much. A card
  * shows only the newest round, so it gives up one round's share.
  */
-export function lastTurnRise(heights: readonly number[]): number {
-  return heights.length === 0 ? 0 : Math.max(0, lastTurnLane(heights) - (22 + 10));
+export function lastTurnRise(lane: number): number {
+  return Math.max(0, lane - (22 + 10));
 }
 
 /** The air the input keeps from the docked rails, both sides together (2 × `--space-4`). */

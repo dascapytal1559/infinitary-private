@@ -7,7 +7,7 @@ source:
   "#what-it-leaves-to-the-crew":
     "b5449effe754d86b"
   "#talking-to-your-first-mate":
-    "112ae9108f936249"
+    "138f4272f47f16ad"
   "#take-back-a-message":
     "582900af3a0f234f"
   "#add-pictures-and-files":
@@ -47,9 +47,9 @@ Veja [Tarefas e tripulantes](/pt-br/tasks-and-crewmates/).
 ## Falar com o seu imediato {#talking-to-your-first-mate}
 
 Digite na caixa de mensagem, na parte de baixo da janela, e envie.
-Suas duas últimas mensagens e as respostas curtas do seu imediato ficam logo acima da caixa.
+Sua última mensagem e a resposta curta do seu imediato ficam logo acima da caixa, com até cinco linhas somando as duas enquanto não houver um cartão aberto.
 Uma resposta que você deu em um cartão também aparece ali, ao lado de uma pequena marca de cartão e do título do cartão.
-A mais antiga das duas some depois de alguns segundos.
+A mensagem e a resposta anteriores aparecem quando há espaço, e somem depois de alguns segundos.
 Pressione essas linhas para ler [a conversa inteira](#the-whole-conversation).
 
 Algumas coisas ajudam:

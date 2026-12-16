@@ -1,17 +1,23 @@
 import { useCallback, useLayoutEffect, useState } from "react";
 
 /**
- * One line of words cut after a whole word (docs/composer.md "The last
- * turn"): a line too long for its box ends on the last whole word that fits
- * beside the ellipsis, never part way through one. The phone keeps the same
- * rule (`WholeWords` in the phone's kit).
+ * Words cut after a whole word (docs/composer.md "The last turn"): text too
+ * long for its lines ends on the last whole word that fits beside the
+ * ellipsis, never part way through one. The phone keeps the same rule
+ * (`WholeWords` in the phone's kit). The node keeps all its words, for a
+ * reader, a copy and a rest label.
  *
- * The node keeps all its words, for a reader, a copy and a rest label, and
- * the browser still draws the ellipsis (`text-overflow: ellipsis`): the cut
- * only narrows the node to the words it shows, the ellipsis and half the
- * next character, so the browser's own ellipsis falls right after the last
- * whole word. A first word too wide for the line keeps the browser's cut,
- * part way through it.
+ * On one line the browser draws the ellipsis (`text-overflow: ellipsis`):
+ * the cut only narrows the node to the words it shows, the ellipsis and half
+ * the next character, so the browser's own ellipsis falls right after the
+ * last whole word. A first word too wide for the line keeps the browser's
+ * cut, part way through it.
+ *
+ * On more lines narrowing would rewrap every line, and Chromium's own
+ * `-webkit-line-clamp` cuts part way through a word. So the words wrap as
+ * they would whole, a clip hides what follows the cut, and the node's
+ * `data-cut` asks its stylesheet to draw the ellipsis at `--cut-x` and
+ * `--cut-y`.
  */
 
 /** No-break spaces join their words, so a cut never falls before one. */
@@ -61,18 +67,21 @@ function nextCharacter(words: string, at: number): number {
   return at + (code > 0xffff ? 2 : 1);
 }
 
+function clearCut(node: HTMLElement): void {
+  node.style.maxWidth = "";
+  node.style.clipPath = "";
+  node.style.removeProperty("--cut-x");
+  node.style.removeProperty("--cut-y");
+  delete node.dataset.cut;
+}
+
 /**
  * Narrows `node` to the last whole word that fits beside the ellipsis, or
  * leaves it whole when every word fits or the first is too wide. The node's
  * one child is its text, and its box is laid out one line, cut by its own
  * width (`overflow: hidden`, `white-space: nowrap`).
  */
-export function cutAtWholeWord(node: HTMLElement): void {
-  node.style.maxWidth = "";
-  const text = node.firstChild;
-  if (!(text instanceof Text) || text !== node.lastChild || !text.data) return;
-  const range = document.createRange();
-  if (typeof range.getBoundingClientRect !== "function") return;
+function cutLine(node: HTMLElement, text: Text, range: Range): void {
   // Measured with nothing cut, so the range reads each character where it lies.
   node.style.textOverflow = "clip";
   try {
@@ -105,31 +114,102 @@ export function cutAtWholeWord(node: HTMLElement): void {
 }
 
 /**
- * Keeps a one-line node cut at a whole word as its words, its box's width or
- * the type's loaded font change. `frame` names the ancestor whose width
- * bounds the line and which the line's own words never size, such as the
- * lane a row sits in; it is watched for width, so the cut follows the window
- * and anything beside it.
+ * Cuts wrapped text after the last whole word that fits beside the ellipsis
+ * within `maxLines`, or part way through a first word no line can hold, and
+ * returns the lines it shows. The node's box wraps the text and is no taller
+ * than `maxLines` (`overflow: hidden`).
+ */
+function cutLines(node: HTMLElement, text: Text, range: Range, maxLines: number): number {
+  const style = getComputedStyle(node);
+  const height = Number.parseFloat(style.lineHeight);
+  const box = node.getBoundingClientRect();
+  if (!(box.width > 0) || !(height > 0)) return 1;
+  const lines = Math.max(1, Math.round(node.scrollHeight / height));
+  if (lines <= maxLines) return lines;
+  const rtl = style.direction === "rtl";
+  const ellipsis = ellipsisWidth(node);
+  /** The line the character before `end` is on, and how far along it that character ends. */
+  const at = (end: number) => {
+    range.setStart(text, end - 1);
+    range.setEnd(text, end);
+    const rect = range.getBoundingClientRect();
+    return {
+      line: Math.floor((rect.top + rect.height / 2 - box.top) / height),
+      reach: rtl ? box.right - rect.left : rect.right - box.left,
+    };
+  };
+  const fits = (end: number) => {
+    const { line, reach } = at(end);
+    return line < maxLines && reach + ellipsis <= box.width + LAYOUT_UNIT_PX;
+  };
+  let end = wordEnds(text.data).findLast(fits);
+  if (end === undefined) {
+    end = text.length;
+    while (end > 1 && !fits(end)) end--;
+  }
+  const { line, reach } = at(end);
+  const top = line * height;
+  const stop = reach + ellipsis;
+  const x = (along: number) => `${rtl ? box.width - along : along}px`;
+  const from = x(0);
+  const to = x(box.width);
+  // i18n-exempt: a CSS shape, not words.
+  node.style.clipPath = `polygon(${from} 0px, ${to} 0px, ${to} ${top}px, ${x(stop)} ${top}px, ${x(stop)} ${top + height}px, ${from} ${top + height}px)`;
+  node.style.setProperty("--cut-x", `${rtl ? box.width - stop : reach}px`);
+  node.style.setProperty("--cut-y", `${top}px`);
+  node.dataset.cut = "";
+  return maxLines;
+}
+
+/**
+ * Cuts `node`'s one text to `maxLines` lines at a whole word, and returns
+ * the lines it shows.
+ */
+export function cutAtWholeWord(node: HTMLElement, maxLines = 1): number {
+  clearCut(node);
+  const text = node.firstChild;
+  if (!(text instanceof Text) || text !== node.lastChild || !text.data) return 1;
+  const range = document.createRange();
+  if (typeof range.getBoundingClientRect !== "function") return 1;
+  if (maxLines > 1) return cutLines(node, text, range, maxLines);
+  cutLine(node, text, range);
+  return 1;
+}
+
+/**
+ * Keeps a node cut at a whole word as its words, its box's width, its line
+ * limit or the type's loaded font change, and says how many lines it shows.
+ * `frame` names the ancestor whose width bounds the text and which the words
+ * never size, such as the lane a row sits in; it is watched for width, so
+ * the cut follows the window and anything beside it.
  */
 export function useWholeWords(
   text: string | undefined,
   frame: string,
-): (node: HTMLElement | null) => void {
+  maxLines = 1,
+): { ref: (node: HTMLElement | null) => void; lines: number } {
   const [node, setNode] = useState<HTMLElement | null>(null);
+  const [lines, setLines] = useState(1);
   const ref = useCallback((next: HTMLElement | null) => setNode(next), []);
   useLayoutEffect(() => {
-    if (!node || !text) return;
-    const cut = () => cutAtWholeWord(node);
+    if (!node || !text) {
+      setLines(1);
+      return;
+    }
+    const cut = () => setLines(cutAtWholeWord(node, maxLines));
     cut();
     const bound = node.closest(frame);
     const observer = typeof ResizeObserver === "function" && bound ? new ResizeObserver(cut) : null;
     if (bound) observer?.observe(bound);
+    // Wrapped words also break anew when something beside them leaves their
+    // row. A cut never resizes a wrapped node, so watching it cannot loop.
+    if (maxLines > 1) observer?.observe(node);
     document.fonts?.addEventListener("loadingdone", cut);
     return () => {
       observer?.disconnect();
       document.fonts?.removeEventListener("loadingdone", cut);
-      node.style.maxWidth = "";
+      clearCut(node);
     };
-  }, [node, text, frame]);
-  return ref;
+  }, [node, text, frame, maxLines]);
+  return { ref, lines };
 }
