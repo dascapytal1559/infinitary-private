@@ -118,7 +118,7 @@ describe("selectAccount (the per-account selection policy)", () => {
 
   // INF-215, the submitted answer "enforce-15": the floor keeps the first
   // mate's account from crew work, and above it expiring allowance drains.
-  it.each([15, undefined])("reserves the first mate's account at %s%% left", (left) => {
+  it.each([15, undefined])("reserves the first mate's account when %s percent is left", (left) => {
     const decision = selectAccount({
       providerId: "openai-codex",
       candidates: [
