@@ -46,6 +46,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | builder (the crewmate whose change a review reads) | người xây dựng | The crewmate whose change a review reads; "nhà cung cấp của người xây dựng". |
 | built in place | xây dựng tại chỗ | |
 | Calendar, Drive, Docs, Sheets (Google's products) | Lịch, Drive, Tài liệu, Trang tính | Google's own Vietnamese names; Gmail stays Gmail. |
+| call (a voice call with the first mate) | cuộc gọi | Kept apart from "lệnh gọi", one request an integration sends. |
 | call (one request an integration action sends) | lệnh gọi | "{place} đã dừng lệnh gọi". |
 | Can run your first mate, Runs your first mate (a computer's switches) | Có thể chạy thuyền phó của bạn; Chạy thuyền phó của bạn | Same verb as the runner's fixed reason. |
 | captain | thuyền trưởng | The word a ship's crew uses; lowercase mid-sentence ("Chào mừng đến với Infinitary, thuyền trưởng."). |
@@ -88,6 +89,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | error (never said) | what happened | "Không thể gộp", "không thể thực hiện", never "lỗi" where a plain reason works. |
 | evidence | bằng chứng | "Bằng chứng khác nhau", "Mở bằng chứng". |
 | exclusive full screen (a game's display mode) | toàn màn hình độc quyền | As games name it in their display settings. |
+| exempt (from a host's rule set) | được miễn | The rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | mức dùng thêm | |
 | feed / activity | Hoạt động | |
 | feedback (/feedback, to Infinitary's maker) | phản hồi | "Gửi phản hồi". |
@@ -129,6 +131,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | Leave (a device) | Rời khỏi | |
 | level (a model's slot) | mức | "slot" is never said: "Mức mô hình", "ở mức {level}". |
 | live validation | kiểm chứng trực tiếp | Trying the change for real; kept apart from các kiểm tra. |
+| live voice / live voice model | giọng nói trực tiếp / mô hình giọng nói trực tiếp | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |
 | log (a check's kept output) | nhật ký | Distinct from the task's record, "hồ sơ". |
 | loopback (a computer's own network address) | loopback | The computer's own network address. |
 | machine (never said) | máy tính | "Chạy trên máy tính này" in the voice consent line. |
@@ -208,6 +211,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | reviewer (the one Automatic review uses) | trình rà soát | As Settings says it; "người rà soát" stays for a person who reviews a pull request. |
 | revision (of a knowledge record) | phiên bản | Kept apart from "rà soát" (review). |
 | rigor levels: Quick, Default, Careful | Nhanh, Mặc định, Cẩn thận | The setting is "Độ kỹ lưỡng"; "{care} rigor" is "Độ kỹ lưỡng {care}". |
+| rule set (the host's own) | bộ quy tắc | |
 | run (of an automation) | lần chạy | "Lần chạy tiếp theo", "Lần chạy gần nhất"; verb "chạy". |
 | runbooks | quy trình | The Settings section "Quy trình". |
 | Runs on | Chạy trên | |
@@ -231,6 +235,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | subscription | gói đăng ký | "Kết nối gói đăng ký để bắt đầu". |
 | switch (a setting's on/off control) | công tắc | |
 | tab | thẻ mục | Or "tab" in keyboard/search words; kept apart from "thẻ" (card) where needed. |
+| tablet | máy tính bảng | An iPad or an Android tablet. |
 | tag (a name a project gives one commit, such as v1.2.0) | tag | Kept as Git says it so it never collides with a task's "nhãn". |
 | tag (a project's name for a kind of task) | nhãn | "Nhãn", "Thêm nhãn", "Chưa gắn nhãn". |
 | Take control / Return control (browser) | Tiếp quản / Trả lại quyền điều khiển | |

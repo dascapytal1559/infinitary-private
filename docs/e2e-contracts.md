@@ -104,6 +104,8 @@ The GitHub stand-in (`tests/e2e/githubStub.ts`) is a coherent external system, c
 A change carries the title and body it was opened with (`open_change`) or served with (`servePull` names both); the stand-in never makes one up.
 Its head is the task branch's own commit, read live through `headOf`, so a later push moves it.
 A merge is GitHub's squash at the head the app asks for, recorded with its title and message (`merges()`), and refused with 409 when the head moved on since (`onMergeRequest` lands such a push), or with 405 for a head `conflicts` names as in conflict with newer work.
+A pull request reads merged only after the default branch took its version: when `onPutIn` throws, every merge route reports the merge failed with the thrown words, the pull request stays open and no merge is recorded.
+A journey whose merges move a real `main` gives the stand-in a repository of its own with `hostRepo`; a project folder that stands in for its own origin refuses a merge while the app's git holds its index lock (`tests/githubStubRepo.test.ts`).
 The mergeability read by number initially says clean, as GitHub's can lag; after a 405, reads of that head report the known conflict until it is resolved, so an idle boundary during a background repair does not request the same refused merge again.
 `headSha` and `setHead` name heads only for a change whose checks are read and that is never put in.
 A wrong or missing title, a head this Mac lacks, a head that moved, or failing checks is a named refusal case (`settle-effects.spec.ts`), never an accidentally malformed happy path.
@@ -243,6 +245,14 @@ The inspector answers a probe only when the turn it interrupted ends, and the in
 So `patches/playwright-core@1.62.1.patch` wraps every call into Electron's main process, `evaluate`, `evaluateHandle` and a handle's own calls alike, so the main process keeps the result until the inspector's reaction to it has run, and lets it go right after; calls into a page are left as Playwright makes them.
 `tests/e2e/main-process-answers.spec.ts` ends each main-process turn with a full collection and expects every one of forty reads answered.
 The upgrade to an Electron whose V8 is 15.2 or later removes that hunk.
+
+The inspector also runs a probe inside the async context of the JavaScript it interrupted.
+A probe that arrives while the first mate's computer answers a paired window's request gets that request's `AsyncLocalStorage` stores, so `askingWindow()` names that window, and a read of the Secrets view returns that window's question and status line (INF-14054).
+`onTurn` alone does not prevent this, since the turn it schedules gets the same context.
+So the same wrapper runs each call in the context a test entry installed under `Symbol.for("infinitary.probeContext")`, where one did.
+`launchSecrets`'s entry installs an `AsyncLocalStorage.snapshot()` taken before the app answers any request, so each of its probes reads as that computer's own window.
+`tests/e2e/main-process-answers.spec.ts` keeps the main process inside a store of its own and expects none of forty reads in a `launchSecrets` app to see it.
+A journey launched with the app's own entry has no such context, and its probes run in whatever they interrupt.
 
 ## Words come from their owner
 
@@ -410,7 +420,10 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   `INFINITARY_COMPUTER_SIZE=16gb/8` stands in the computer's memory and processors, so every runner runs the four task browsers a 16 GB computer does, where a small runner's own size would allow one or two (`docs/task-browser.md`, "What a crewmate has"); a spec names another size in `env`.
   Quota fixtures ride `INFINITARY_QUOTA_FIXTURE_DIR`.
   A seeded Grok API key's allowance read goes to a local port nothing listens on (`INFINITARY_GROK_KEY_URL`), never to xAI; a spec that serves that read names its own stub in `env` (`quota-live-sensor.spec.ts`, `docs/quota.md`).
+  So does a seeded Codex, Grok subscription or Kimi Code sign-in's (`INFINITARY_CODEX_USAGE_URL`, `INFINITARY_GROK_USAGE_URL`, `INFINITARY_KIMI_USAGE_URL`), never to ChatGPT, Grok or Kimi with a made-up token; `quota-live-sensor.spec.ts` names its own stubs for Grok's and Kimi's.
+  `tests/e2e-launch.test.ts` checks every provider the sensor polls, so a provider added without an address in `hermeticEnv` fails there.
   An OpenCode Go key's allowance read goes to that same unused port (`INFINITARY_OPENCODE_GO_USAGE_URL`), never to OpenCode; `opencode-go.spec.ts` names its own stub.
+  A seeded Copilot sign-in's allowance read goes there too (`INFINITARY_COPILOT_USAGE_URL`), never to GitHub with a made-up token; `quota-live-sensor.spec.ts` and `copilot-sign-in.spec.ts` serve it from the stand-in in `tests/e2e/copilotAllowance.ts`, and `computer-keys.spec.ts` names its own.
   A seeded Claude login's allowance read goes there too (`INFINITARY_CLAUDE_USAGE_URL`), never to Anthropic with a made-up token; `quota-live-sensor.spec.ts` and `claude-seat-cutoff.spec.ts` name their own stubs.
   Each home's connection stays on loopback at a port kept per userData (`INFINITARY_CONNECTION_LOOPBACK_PORT`, `docs/devices.md`), so a relaunched home is where its devices left it, and no test listens on the Mac's own network or on the port a real app holds.
   The port comes from `claimedPort` (`tests/helpers/claimedPort.ts`): it lies below every ephemeral range, so the system never hands it to a listener that asks for port 0, and the worker holds a claim on it until it exits, so no other worker or run on the computer hands it out.

@@ -82,6 +82,35 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/placed/placedRestartRecovery.test.ts",
     ],
   },
+  // The tests that reach the completion card's checks gate through CrewmateCards, a hub over
+  // TWO_HOP_IMPORTER_CAP, keep reaching it from its own file.
+  {
+    owns: (path) => path === "src/core/orchestrator/crewmateCardChecks.ts",
+    readers: [
+      "src/core/claude/claudeSession.integration.test.ts",
+      "src/core/orchestrator/cardActions.merge.test.ts",
+      "src/core/orchestrator/crewCounts.reads.test.ts",
+      "src/core/orchestrator/crewTurns.crashHeld.test.ts",
+      "src/core/orchestrator/externalMerge.test.ts",
+      "src/core/orchestrator/firstmateAgent.lane.test.ts",
+      "src/core/orchestrator/firstmateSpentAttempt.test.ts",
+      "src/core/orchestrator/handedResult.test.ts",
+      "src/core/orchestrator/holdRules.test.ts",
+      "src/core/orchestrator/idleLadder.served.test.ts",
+      "src/core/orchestrator/idleLadder.waits.test.ts",
+      "src/core/orchestrator/modelSwitch.test.ts",
+      "src/core/orchestrator/restingBuilder.test.ts",
+      "src/core/orchestrator/settleOwners.autonomy.test.ts",
+      "src/core/orchestrator/spentStarts.rule.test.ts",
+      "src/core/orchestrator/useOnHold.approval.test.ts",
+      "src/core/placed/placedAccounts.test.ts",
+      "src/core/placed/placedClaudeCost.integration.test.ts",
+      "src/core/placed/placedCutOff.test.ts",
+      "tests/replay-claude-session.test.ts",
+      "tests/replay-synthetic-recordings.test.ts",
+      "tests/scale-check.test.ts",
+    ],
+  },
   {
     owns: (path) =>
       path === "src/core/helper/sessionHost.ts" || path === "src/core/helper/sessionHostOutbox.ts",
@@ -306,6 +335,7 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/devices/sshConnections.test.ts",
       "src/core/helper/connect.test.ts",
       "src/core/helper/helper.test.ts",
+      "src/core/helper/helperSsh.test.ts",
       "src/core/placed/placedComputers.test.ts",
       "src/core/placed/placedUpdateSave.test.ts",
     ],
@@ -335,6 +365,7 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/devices/resetFarewells.test.ts",
       "src/core/devices/sshConnections.test.ts",
       "src/core/helper/helper.test.ts",
+      "src/core/helper/helperSsh.test.ts",
       "src/core/helper/policyReport.test.ts",
       "src/core/helper/sessionHost.idleLetGo.test.ts",
       "src/core/helper/sessionHost.test.ts",
@@ -383,6 +414,7 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/devices/pairingRecords.test.ts",
       "src/core/devices/remoteLoginFound.test.ts",
       "src/core/helper/helper.test.ts",
+      "src/core/helper/helperSsh.test.ts",
       "src/core/placed/placedComputers.test.ts",
       "src/main/shell.test.ts",
     ],
@@ -719,6 +751,7 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/devices/relay.test.ts",
       "src/core/helper/fromHome.test.ts",
       "src/core/helper/helper.test.ts",
+      "src/core/helper/helperSsh.test.ts",
       "src/core/helper/signIns.test.ts",
       "src/core/helper/windowKept.test.ts",
       "src/core/homeMove/homeMove.test.ts",
@@ -783,6 +816,7 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/helper/fromHome.test.ts",
       "src/core/helper/fromWindow.test.ts",
       "src/core/helper/helper.test.ts",
+      "src/core/helper/helperSsh.test.ts",
       "src/core/helper/moveWork.test.ts",
       "src/core/helper/words.test.ts",
       "src/core/helper/workRecordHeld.test.ts",
@@ -1258,6 +1292,14 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
     owns: (path) =>
       path === "src/core/homeMove/outgoingRecord.ts" || path === "src/core/homeMove/outgoingRun.ts",
     readers: ["src/core/homeMove/resume.test.ts"],
+  },
+  // Retention tests drive the inventory through the integration service or its barrel.
+  {
+    owns: (path) => path === "src/core/integrations/outsideDataInventory.ts",
+    readers: [
+      "src/core/integrations/savedOutsideData.test.ts",
+      "src/core/orchestrator/holdRules.inbox.test.ts",
+    ],
   },
   // The protected Secrets owner keeps its brokered uses and the archives it
   // seals for a backup, a copy or a move in owners behind its own methods, a

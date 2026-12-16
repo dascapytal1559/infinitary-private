@@ -427,6 +427,16 @@
     <string name="activityPanelLinesLabel">Activity lines</string>
     <string name="activitySearchedWebWith">Searched the web with %2$s for \"%1$s\"</string>
     <string name="attachCancelled">Cancelled %1$s</string>
+    <string name="automationDaysEveryDay">Every day</string>
+    <string name="automationDaysFridays">Fridays</string>
+    <string name="automationDaysMondays">Mondays</string>
+    <string name="automationDaysSaturdays">Saturdays</string>
+    <string name="automationDaysSundays">Sundays</string>
+    <string name="automationDaysThursdays">Thursdays</string>
+    <string name="automationDaysTuesdays">Tuesdays</string>
+    <string name="automationDaysWednesdays">Wednesdays</string>
+    <string name="automationDaysWeekdays">Weekdays</string>
+    <string name="automationDaysWeekends">Weekends</string>
     <string name="automationEventsSkipped">Events skipped</string>
     <string name="automationKeptOffer">Automation now answers “%2$s” with “%1$s”, with no card - %3$s</string>
     <string name="automationLooksFailing">Every look for new events has failed since %1$s, so nothing new reaches your first mate. It runs again by itself once a look works.</string>
@@ -448,6 +458,7 @@
         <item quantity="one">%1$s paused</item>
         <item quantity="other">%1$s paused</item>
     </plurals>
+    <string name="automationPanelUnreadable">Your automations cannot be read right now.</string>
     <string name="automationPanelUnreadableSummary">cannot be read</string>
     <string name="automationRunAlsoSkipped">%1$s skipped</string>
     <string name="automationRunFound">Found: %1$s</string>
@@ -457,10 +468,27 @@
     </plurals>
     <string name="automationRunSkippedState">Skipped</string>
     <string name="automationScreenedNote">Not sent to your first mate: the decision model read these events as plainly not meeting this automation\'s Only if condition.</string>
+    <string name="automationStateCompleted">Done</string>
+    <string name="automationStateDraft">Draft</string>
+    <string name="automationStateEnabled">Running</string>
     <string name="automationStateFailing">Failing</string>
+    <string name="automationStatePaused">Paused</string>
     <string name="automationWaitsFor">Only if</string>
     <string name="automationWaitsForNote">Your first mate acts only on events that meet this. While the event screen is on in Settings, an event that plainly does not meet this skips your first mate and is still listed in this automation\'s history.</string>
     <string name="automationWaitsForPlaceholder">Every event</string>
+    <string name="automationWhenDaily">Every day at %1$s</string>
+    <string name="automationWhenEventUnknown">When something happens in an integration not connected now</string>
+    <string name="automationWhenEveryHour">Every hour</string>
+    <plurals name="automationWhenEveryHours">
+        <item quantity="one">Every %1$s hour</item>
+        <item quantity="other">Every %1$s hours</item>
+    </plurals>
+    <plurals name="automationWhenEveryMinutes">
+        <item quantity="one">Every minute</item>
+        <item quantity="other">Every %1$s minutes</item>
+    </plurals>
+    <string name="automationWhenOnce">Once, %1$s</string>
+    <string name="automationWhenWeekly">%1$s at %2$s</string>
     <string name="batchesControlNotBatched">%1$s does not send its changes in batches, so nothing was done.</string>
     <string name="batchesControlStartEmpty">%1$s has no change in line that can go in a batch now, so no batch started.</string>
     <string name="batchesControlStartOpen">%2$s already has %1$s open, so no new batch started. The next one starts once it ends.</string>
@@ -1268,6 +1296,15 @@
     <string name="cardSinceSeenApproved">You approved an earlier version · %1$s</string>
     <string name="cardSinceSeenChose">You chose “%1$s” · %2$s</string>
     <string name="cardSinceSeenSaw">Since the card you saw · %1$s</string>
+    <plurals name="cardSkipStripExempt">
+        <item quantity="one">%3$s says your sign-in is exempt from the rule set %2$s, so it applies none of its rules to this merge.</item>
+        <item quantity="other">%3$s says your sign-in is exempt from the rule sets %2$s, so it applies none of their rules to this merge.</item>
+    </plurals>
+    <string name="cardSkipStripFailedCheck">failed check</string>
+    <string name="cardSkipStripHeading">Your click merges this on %1$s, once</string>
+    <string name="cardSkipStripMaySkip">%1$s says your sign-in may skip each rule.</string>
+    <string name="cardSkipStripNothingBefore">Nothing merges before your click, and a changed pull request merges nothing.</string>
+    <string name="cardSkipStripRuleSet">rule set %1$s</string>
     <string name="cardSoundUnplayable">This sound could not be played.</string>
     <string name="cardSoundWord">Sound</string>
     <string name="cardSpentStartAgain">Some stopped work is not listed here: start it again after you choose, and it runs on that model.</string>
@@ -1323,8 +1360,6 @@
     <string name="cardThreadNewCount">%1$s new</string>
     <string name="cardThreadNoAnswer">no answer</string>
     <string name="cardThreadNoComment">No comment</string>
-    <string name="cardThreadRemoveNamed">Remove %1$s</string>
-    <string name="cardThreadRemovePicture">Remove picture</string>
     <string name="cardThreadReplyField">Reply to this card</string>
     <string name="cardThreadRevisedBy">Revised by %1$s</string>
     <string name="cardThreadRevisedByAfterClose">Revised by %1$s, after the card closed</string>
@@ -1626,8 +1661,11 @@
         <item quantity="one">%1$s line</item>
         <item quantity="other">%1$s lines</item>
     </plurals>
+    <string name="composerPictureOpen">Open %1$s</string>
+    <string name="composerPicturePeekHint">Click or Enter to open</string>
     <string name="composerPictureTooBig">That picture is too large, so it was not added. Each picture can be up to %1$s MB.</string>
     <string name="composerPicturesBudget">A message takes up to %1$s MB of pictures together.</string>
+    <string name="composerPicturesNotSent">Pictures not sent yet</string>
     <string name="composerReplacesLast">Replaces your last message</string>
     <string name="composerTextTooBig">That text is too large, so it was not added. Pasted text can be up to %1$s MB.</string>
     <string name="composerTooLargeForHome">This message is too long to send to the other computer at once. Send fewer pictures or shorter files with it, or update Infinitary there.</string>
@@ -2122,6 +2160,7 @@
     <string name="devicesSourceWentBack">%1$s went back to the copy it ran before, because its build of this computer\'s code did not reach this computer in time.</string>
     <string name="devicesTakesNoWork">%1$s takes no work. Turn on Can take work for it in Settings → Devices.</string>
     <string name="devicesTerminalControlOnly">It can control your first mate from Infinitary opened on %1$s, and takes no work.</string>
+    <string name="devicesTerminalJoinNotSaved">%1$s could not save what that command gave it, and the command is used now. Make a new one on %2$s.</string>
     <string name="devicesTerminalJoinedControlOnly">Joined. %1$s takes no work for %2$s.</string>
     <string name="devicesTerminalWorkOnly">It takes work only and cannot control your first mate.</string>
     <string name="devicesUpdateApp">Update app</string>
@@ -2143,6 +2182,7 @@
     <string name="devicesWorkJoinHeldTitle">Infinitary could not open your saved work yet</string>
     <string name="devicesWorkJoined">This computer\'s work joined your first mate: its subscriptions, sign-ins and tasks are your first mate\'s own now, and Settings → Devices shows one computer</string>
     <string name="devicesWorkSavedByNewer">A newer Infinitary saved this work, so this version leaves it as it is. Install that newer Infinitary here to carry on.</string>
+    <string name="devicesWorkWelcomeNotSaved">%1$s could not save what %2$s said when it answered. Its work goes on, and it tries again when %2$s next answers.</string>
     <string name="dialogAdd">Add</string>
     <string name="dialogAttach">Attach</string>
     <string name="dialogCancel">Cancel</string>
@@ -2200,6 +2240,7 @@
     <string name="feedBatchQueuedHost">%2$s: the project\'s host took %1$s into the main branch\'s merge queue. It merges there once the queue\'s checks pass.</string>
     <string name="feedBatchRetried">%2$s: %1$s was combined again and its checks run again.</string>
     <string name="feedBatchSentBack">%1$s: \"%3$s\" was sent back from its batch: %2$s</string>
+    <string name="feedBatchStoryTooLong">%2$s: %1$s is open without the story of %3$s: it is longer than one description or comment holds where the project lives, so the batch cannot carry it.</string>
     <string name="feedBatchTrial">%2$s: %1$s runs its checks with its declared fix before the fix is approved. Once the fix is approved at this version and these checks pass, the batch merges as it is.</string>
     <string name="feedBatchTrialFailed">%3$s: %2$s stays held because %1$s failed with its declared fix. The fix\'s crewmate repairs it in a new version.</string>
     <string name="feedBatchTrialFailedUnnamed">%2$s: %1$s stays held because its checks failed with its declared fix. The fix\'s crewmate repairs it in a new version.</string>
@@ -2315,6 +2356,7 @@
     <string name="feedRunsOnHere">%3$s runs on %1$s now. Its next task starts %2$s.</string>
     <string name="feedRunsOnThere">%1$s runs %2$s now. Its next task starts there; one already running finishes where it started.</string>
     <string name="feedServerReason">%1$s · The server said: %2$s</string>
+    <string name="feedSignedOff">Its crewmate signed the answer off under your reply</string>
     <string name="feedStarted">Started</string>
     <string name="feedStopped">Stopped</string>
     <plurals name="feedTagCheckFinished">
@@ -2626,7 +2668,6 @@
     <string name="integrationsSlackSetupStepCopy">On the app\'s Basic Information page, copy its Client ID and Client Secret here.</string>
     <string name="integrationsSlackSetupStepPage">Press Open Slack\'s page, choose your workspace and press Create. Leave what Infinitary filled in as it is.</string>
     <string name="integrationsSlackSetupTitle">Connect Slack through your team\'s own app</string>
-    <string name="keptCap">Cannot merge yet: it is waiting for your answer about its repair attempts. Your merge is kept for after that.</string>
     <string name="keptChecks">Your merge waits: the checks have not all passed. Your approval is kept. If a fix changes the work, its crewmate asks you again, unless the task merges on its own; otherwise the merge runs when its checks pass.</string>
     <string name="keptChecksFailed">Your merge waits for a fix: its checks failed. A fix brings a new version with fresh checks: when it changed the work, its crewmate asks you again on a new card, unless the task merges on its own; otherwise your merge runs once they pass.</string>
     <string name="keptConflict">Cannot merge yet: it conflicts with newer work in the project. Your merge is kept and runs once its crewmate has brought it up to date and its checks pass.</string>
@@ -3008,6 +3049,7 @@
     <string name="mergeButtonAfterFixing">Merge after fixing errors</string>
     <string name="mergeButtonBatch">Merge in the next batch</string>
     <string name="mergeButtonBranch">Merge the branch</string>
+    <string name="mergeButtonFailedChecks">Merge with failed checks</string>
     <string name="mergeButtonOnceApproved">Merge once approved</string>
     <string name="mergeButtonPullRequest">Merge the pull request</string>
     <string name="mergeButtonSendForReview">Send for review</string>
@@ -3045,7 +3087,9 @@
     <string name="mergedChangeOnHost">Merged %1$s on the project\'s host</string>
     <string name="mergedChangeSkippedReview">Merged %1$s on %2$s. %2$s let your sign-in skip the review %3$s was asked for</string>
     <string name="mergedChangeSkippedReviewUnnamed">Merged %1$s on %2$s. %2$s let your sign-in skip the review it requires</string>
+    <string name="mergedChangeSkippingRules">Merged %1$s on %2$s, skipping the branch rules</string>
     <string name="mergedChangeWhereItLives">Merged %1$s where the project lives</string>
+    <string name="mergedChangeWithFailedChecks">Merged %1$s on %2$s with failed checks</string>
     <string name="mergedFiledNoShownStep">The merge card you clicked listed steps for after the merge, and the merge filed none of them: %1$s. Your first mate was told.</string>
     <string name="mergedInCommit">Merged in commit %1$s</string>
     <string name="mergedInPull">Merged in pull request %1$s</string>
@@ -3572,6 +3616,7 @@
     <string name="phoneCardsApprovalOnDevices">%1$s cannot confirm it is you, so allow this once on %2$s.</string>
     <string name="phoneCardsApprovalStillWaiting">Your computer did not accept this decision. The use is still waiting.</string>
     <string name="phoneCardsApprovalTurnOn">To allow here, turn on Approves secret uses in Settings. You can also allow on %1$s.</string>
+    <string name="phoneCardsCameraNotAllowed">Allow Camera for Infinitary in Settings to take a photo.</string>
     <string name="phoneCardsChooseFallback">Choose</string>
     <string name="phoneCardsChoosePhotos">Choose photos</string>
     <string name="phoneCardsChosen">Chosen</string>
@@ -4108,6 +4153,7 @@
     <string name="phoneSettingsFeaturesSummary">What this fork adds</string>
     <string name="phoneSettingsFoldSplit">Split at the fold</string>
     <string name="phoneSettingsFoldSplitScope">Open like a book, this phone shows Tasks and Activity on one side of the fold and Home on the other. Turn it off to lay out as an iPad does.</string>
+    <string name="phoneSettingsFoldSplitScopeAndroid">Open like a book, this phone shows Tasks and Activity on one side of the fold and Home on the other. Turn it off to lay out as a tablet does.</string>
     <string name="phoneSettingsGeneral">General</string>
     <string name="phoneSettingsGoogleSignedIn">Signed in</string>
     <string name="phoneSettingsGoogleSignedOut">Not signed in</string>
@@ -4133,6 +4179,8 @@
     <string name="phoneSettingsProjectLabelsNames">Names</string>
     <string name="phoneSettingsSecretsApprovals">Secrets approvals</string>
     <string name="phoneSettingsSetUpAgain">Set up approvals again</string>
+    <string name="phoneSettingsStylusTop">Move the message box for a stylus</string>
+    <string name="phoneSettingsStylusTopScope">With a stylus, this device moves the message box to the top with room to write. A finger or keyboard puts it back. Set on this device only.</string>
     <string name="phoneSettingsSwipeToDecide">Swipe to decide</string>
     <string name="phoneSettingsSwipeToDecideScope">Swipe a card toward its main choice to choose it, and the other way for its other choices. Set on this %1$s only.</string>
     <string name="phoneSettingsTextSize">Text size</string>
@@ -4790,10 +4838,12 @@
     <string name="recordValidationScenario">Scenario</string>
     <string name="recordValidationSupplementary">%1$s (supplementary)</string>
     <string name="recordWaitingDelivery">Waiting to be delivered: %1$s</string>
+    <string name="refuseACallIsOn">A call is already on in another window</string>
     <string name="refuseACardCoversTheComputers">A card covers the computers</string>
     <string name="refuseACardCoversTheProjects">A card covers the projects</string>
     <string name="refuseARecordingIsRunning">A recording is running</string>
     <string name="refuseBrowserTabCannotBeFound">The Browser tab shows a picture of a page, so its words cannot be found</string>
+    <string name="refuseCallFailed">The call could not start · try again</string>
     <string name="refuseCardIsComingUp">The card is still coming up</string>
     <string name="refuseCloseTheOpenDialogFirst">Close the open dialog first</string>
     <string name="refuseCommandSearchIsOpen">Command search is open</string>
@@ -4803,10 +4853,12 @@
     <string name="refuseFirstMateCannotControl">This computer cannot control it</string>
     <string name="refuseFirstMateShownNow">It is shown now</string>
     <string name="refuseInfinitaryCouldNotConfirmHowThisCopy">Infinitary could not confirm how this copy was installed</string>
+    <string name="refuseLiveVoiceUnavailable">The live voice model\'s sign-in or key is gone</string>
     <string name="refuseNoCardIsShown">No card is shown</string>
     <string name="refuseNoCardIsShownOrPutAside">No card is shown or put aside</string>
     <string name="refuseNoCardThreadIsReadAboveIts">No card thread is read above its latest message</string>
     <string name="refuseNoCardsAreOpen">No cards are open</string>
+    <string name="refuseNoLiveVoiceModel">Pick a live voice model in Settings → Intelligence first</string>
     <string name="refuseNoMessageToRevert">No message to revert: it is past a minute old or already reverted</string>
     <string name="refuseNoOtherCardIsNew">No other card is new</string>
     <string name="refuseNoPageToPointAt">No page is shown to point at</string>
@@ -5264,6 +5316,10 @@
     <string name="settingsAutomationHistory">History</string>
     <string name="settingsAutomationInsert">Insert</string>
     <string name="settingsAutomationInsertDetail">Insert schedule detail</string>
+    <string name="settingsAutomationInsertEvents">Events</string>
+    <string name="settingsAutomationInsertMissedRuns">Missed runs</string>
+    <string name="settingsAutomationInsertScheduledTime">Scheduled time</string>
+    <string name="settingsAutomationInsertTimeZone">Time zone</string>
     <string name="settingsAutomationKeptCheck">Check</string>
     <string name="settingsAutomationKeptCheckUnfinished">The check did not finish · %1$s</string>
     <string name="settingsAutomationKeptDescription">Jobs a crewmate set up at your ask that keep running after their task closed. They run on their computer even while Infinitary is closed.</string>
@@ -5384,6 +5440,7 @@
     <string name="settingsAutomationTurnOn">Turn on</string>
     <string name="settingsAutomationTurnOnLabel">Turn on this automation</string>
     <string name="settingsAutomationTurnOnQuestion">Turn on this automation?</string>
+    <string name="settingsAutomationUnreadable">Your automations cannot be read right now.</string>
     <string name="settingsAutomationUpdateForTimes">This automation runs at several times a day, which this version of the app cannot show. Update the app to change it.</string>
     <string name="settingsAutomationUpdateHomeForTimes">Update Infinitary on the computer where your first mate lives before giving an automation several times a day.</string>
     <string name="settingsAutomationVersion">version %1$s</string>
@@ -6108,7 +6165,7 @@
     <string name="settingsGeneralModelDescription">The model your first mate itself answers with. Auto tries your models for hard tasks, then normal, premium, then simple, across your subscriptions; a change applies at the next idle moment.</string>
     <string name="settingsGeneralModelStranded">%1$s — cannot run your first mate</string>
     <string name="settingsGeneralNotify">Notify me when my first mate needs me</string>
-    <string name="settingsGeneralNotifyDescription">A quiet notification for decisions and reports while the window is in the background.</string>
+    <string name="settingsGeneralNotifyDescription">A quiet notification on your computers for decisions and reports while the window is in the background. Phones and tablets follow their own notification settings.</string>
     <string name="settingsGeneralPurge">Purge task data</string>
     <string name="settingsGeneralPurgeButton">Purge</string>
     <string name="settingsGeneralPurgeConfirm">Confirm purge</string>
@@ -6431,6 +6488,44 @@
     <string name="settingsLevelsTurnOffLabel">Unpin %1$s</string>
     <string name="settingsLevelsUsedAt">Takes %1$s.</string>
     <string name="settingsLevelsUsedNone">Not in use. It is never picked on its own.</string>
+    <string name="settingsLiveVoiceActions">Live voice actions</string>
+    <string name="settingsLiveVoiceAddKey">Add a Gemini key</string>
+    <string name="settingsLiveVoiceCannotCall">cannot hold a call</string>
+    <string name="settingsLiveVoiceCheckLimited">%1$s is limited right now · nothing changed</string>
+    <string name="settingsLiveVoiceCheckNetwork">%1$s could not be reached · nothing changed</string>
+    <string name="settingsLiveVoiceCheckNoAccount">No sign-in reaches %1$s now · nothing changed</string>
+    <string name="settingsLiveVoiceCheckRefused">%1$s answered the test call without speaking or acting · it cannot hold a call</string>
+    <string name="settingsLiveVoiceCheckSignIn">%1$s refused the sign-in · nothing changed</string>
+    <string name="settingsLiveVoiceCheckTimeout">%1$s did not answer the test call in time · nothing changed</string>
+    <string name="settingsLiveVoiceChecking">Holding a short test call with %1$s</string>
+    <string name="settingsLiveVoiceChoice">Pick another model or turn calls off at any time. Nothing is sent until you start a call, apart from one short test call now.</string>
+    <string name="settingsLiveVoiceCostGemini">Google bills each call to your Gemini key\'s account for as long as it is on.</string>
+    <string name="settingsLiveVoiceCostGrok">Each call uses your Grok subscription\'s allowance for as long as it is on.</string>
+    <string name="settingsLiveVoiceHeading">Live voice</string>
+    <string name="settingsLiveVoiceKeyLabel">Gemini key for live voice</string>
+    <string name="settingsLiveVoiceKeyNotKept">Secrets could not keep the key just now. Open Settings → Secrets, then add the key again.</string>
+    <string name="settingsLiveVoiceKeyNote">Infinitary keeps the key in Secrets and sends it only to Google, to list its live models and to open each call.</string>
+    <string name="settingsLiveVoiceKeyPlaceholder">Your Gemini API key</string>
+    <string name="settingsLiveVoiceKeyRejected">Google refused the Gemini key · replace it to list Gemini models</string>
+    <string name="settingsLiveVoiceKeySave">Keep key</string>
+    <string name="settingsLiveVoiceKeyTitle">Add a Gemini key for live voice</string>
+    <string name="settingsLiveVoiceKeysFrom">Keys come from %1$s</string>
+    <string name="settingsLiveVoiceLine">%1$s · %2$s</string>
+    <string name="settingsLiveVoiceModels">Live voice models</string>
+    <string name="settingsLiveVoiceNoModels">No live voice model yet · sign in to a Grok subscription or add a Gemini key</string>
+    <string name="settingsLiveVoiceOff">Calls off · pick a live voice model</string>
+    <string name="settingsLiveVoiceRemoveKey">Remove the Gemini key</string>
+    <string name="settingsLiveVoiceReplaceKey">Replace the Gemini key</string>
+    <string name="settingsLiveVoiceShared">While a call is on, what you say, the title, words and choices of the card in front of you, and your first mate\'s spoken replies go to %2$s\'s %1$s. Audio is never kept on this computer.</string>
+    <string name="settingsLiveVoiceSubtitle">The voice your first mate talks in on a call</string>
+    <string name="settingsLiveVoiceTalkThrough">Talk through %1$s</string>
+    <string name="settingsLiveVoiceTurnOff">Turn calls off</string>
+    <string name="settingsLiveVoiceTurnOn">Turn on</string>
+    <string name="settingsLiveVoiceTurnOnTitle">Talk through %1$s</string>
+    <string name="settingsLiveVoiceUnavailable">%1$s · its sign-in or key is gone</string>
+    <string name="settingsLiveVoiceUseModels">List the live voice models your Gemini key reaches</string>
+    <string name="settingsLiveVoiceUseResult">Google\'s model list, or a call token that works once</string>
+    <string name="settingsLiveVoiceUseToken">Open a call with a Gemini live voice model</string>
     <string name="settingsLocalSeatEndpoint">Endpoint</string>
     <string name="settingsLocalSeatEndpointDescription">An OpenAI-compatible base URL, such as Ollama\'s %1$s.</string>
     <string name="settingsLocalSeatEndpointLabel">Local endpoint</string>
@@ -6514,7 +6609,16 @@
     <string name="settingsPanelsWaitsForRule">Shows when a rule is saved</string>
     <string name="settingsPersonalResourcesPolicyRefused">Your organization\'s policy turns off global instructions and skills on this computer, so they stay off.</string>
     <string name="settingsPhoneAccountsThere">Sign-ins stay on %1$s. Add, pause or remove an account there.</string>
+    <plurals name="settingsPhoneAutomationActive">
+        <item quantity="one">%1$s active</item>
+        <item quantity="other">%1$s active</item>
+    </plurals>
     <string name="settingsPhoneAutomationLead">Prompts your first mate gets on a schedule.</string>
+    <plurals name="settingsPhoneAutomationPaused">
+        <item quantity="one">%1$s · %2$s paused</item>
+        <item quantity="other">%1$s · %2$s paused</item>
+    </plurals>
+    <string name="settingsPhoneAutomationUnreadable">%1$s · cannot be read</string>
     <string name="settingsPhoneAutomationsThere">To make, change or delete an automation, open Settings → Automation on %1$s.</string>
     <string name="settingsPhoneByFirstMate">Set up by your first mate</string>
     <string name="settingsPhoneLastRan">Last ran</string>
@@ -6528,6 +6632,14 @@
     </plurals>
     <string name="settingsPhoneProjectsThere">To add or remove a project, or change its folder, open Settings → Projects on %1$s.</string>
     <string name="settingsPhoneRunbooksLead">Guidance your first mate and crew follow. Turn one off to work without it.</string>
+    <plurals name="settingsPhoneRunbooksOff">
+        <item quantity="one">%2$s · %1$s off</item>
+        <item quantity="other">%2$s · %1$s off</item>
+    </plurals>
+    <plurals name="settingsPhoneRunbooksOn">
+        <item quantity="one">%1$s on</item>
+        <item quantity="other">%1$s on</item>
+    </plurals>
     <string name="settingsPhoneSave">Save</string>
     <string name="settingsPhoneSignIn">%1$s %2$s.</string>
     <string name="settingsPhoneSignInAction">Sign in</string>
@@ -7083,6 +7195,7 @@
     <string name="settingsSecretsKeptDecisionModels">Infinitary keeps this key for a decision model you turned on and sends it without asking: turning the model on with its key was your consent. Replace or remove it in Settings → Intelligence.</string>
     <string name="settingsSecretsKeptForProgram">Infinitary keeps this for a server you added in Integrations and gives it to the server each time it starts, without asking: adding it with the server was your consent. Remove the server there to forget it.</string>
     <string name="settingsSecretsKeptLeftOver">No reporting connection uses this header any more, so nothing is lost if you forget it.</string>
+    <string name="settingsSecretsKeptLiveVoice">Infinitary keeps this key for Gemini live voice models and sends it without asking: adding it in Settings → Intelligence was your consent. Replace or remove it there.</string>
     <string name="settingsSecretsKeptSignIn">Infinitary keeps this for a sign-in you made in Integrations and uses it without asking: signing in was your consent. Sign out there to remove it.</string>
     <string name="settingsSecretsKeptUsageReport">Infinitary keeps this header for your reporting connection and sends it without asking: saving the connection was your consent. Change or remove it in Settings → Intelligence.</string>
     <string name="settingsSecretsKeptWebSearch">Infinitary keeps this key for a search service you added to Web search and sends it without asking: adding the service was your consent. Remove it in Settings → Intelligence.</string>
@@ -7900,10 +8013,20 @@
     <string name="shellProjectMoreMenu">More projects</string>
     <string name="shellProjectPillWords">%2$s · %3$s waiting on you · %4$s working · %1$s idle</string>
     <string name="shellProjectShowAll">Show all projects</string>
+    <string name="shellPromptCheckConnection">check your connection first</string>
+    <string name="shellPromptConnectFirst">connect a subscription first</string>
+    <string name="shellPromptFirstTask">give your first mate a task</string>
+    <string name="shellPromptFirstTaskVoice">give your first mate a task, or press/hold right %1$s to talk</string>
+    <string name="shellPromptFirstTaskVoiceShort">give your first mate a task, or hold right %1$s to talk</string>
     <string name="shellPromptMessageFirstMate">message your first mate</string>
     <string name="shellPromptReturnToMessage">press %1$s to write a message</string>
+    <string name="shellPromptReturnToMessageShort">press %1$s to write</string>
+    <string name="shellPromptReturnToMessageShortest">%1$s to write</string>
     <string name="shellPromptTranscribing">transcribing what you said</string>
     <string name="shellPromptTranscribingShort">transcribing</string>
+    <string name="shellPromptVoice">type, or press/hold right %1$s to talk</string>
+    <string name="shellPromptVoiceShort">press/hold right %1$s to talk</string>
+    <string name="shellPromptVoiceShortest">hold right %1$s to talk</string>
     <string name="shellReducedMotionChangeLinux">To change it, turn animations back on in your desktop\'s accessibility settings.</string>
     <string name="shellReducedMotionChangeMac">To change it, open System Settings › Accessibility › Display › Reduce motion.</string>
     <string name="shellReducedMotionCrewSubject">Crewmates</string>
@@ -8200,6 +8323,7 @@
     <string name="uiPictureViewerPicturesFrom">Pictures from %1$s</string>
     <string name="uiPictureViewerPlay">Play</string>
     <string name="uiPictureViewerPrevious">Previous picture</string>
+    <string name="uiPictureViewerRemove">Remove from message</string>
     <string name="uiPictureViewerReplay">Replay</string>
     <string name="uiPictureViewerSaveFailed">The picture could not be saved</string>
     <string name="uiPictureViewerSaveToDownloads">Save to Downloads</string>
@@ -8336,6 +8460,7 @@
     <string name="updateForkTrackUpstream">Upstream</string>
     <string name="updateInstallerNoStart">The installer could not start, so nothing was installed.</string>
     <string name="updateLinuxInstallerNeeds">The system\'s installer stopped, so nothing changed. It could not install what this version needs: %1$s.</string>
+    <string name="updateMacNotStaged">The update downloaded, but it could not be prepared to replace this copy, so nothing changed. Try again, or download the disk image from the releases page.</string>
     <string name="updateNotFollowed">This app no longer follows that version, so nothing was installed.</string>
     <string name="updateNotInstalled">The update could not be installed, so nothing changed.</string>
     <string name="updatePasswordFreeAsk">From now on, install updates with no password</string>

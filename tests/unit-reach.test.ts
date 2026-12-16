@@ -585,6 +585,7 @@ describe("local direct unit reach", () => {
         "src/core/devices/computerRestart.test.ts",
         "src/core/devices/pairing.test.ts",
         "src/core/devices/pairingRecords.test.ts",
+        "src/core/helper/helperSsh.test.ts",
         "src/core/placed/placedUpdateSave.test.ts",
       ],
       "src/core/devices/pairingSystems.ts": [
@@ -796,6 +797,23 @@ describe("local direct unit reach", () => {
     const owner = "src/core/orchestrator/modelReroutes.ts";
     expect(directUnitReach([owner], readers, root)).toEqual(readers);
     expect(selectLinuxReach([owner], root).run).toEqual(expect.arrayContaining(readers));
+    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
+  // docs/testing.md, "What a task branch requests": the completion card's checks gate was one
+  // method of CrewmateCards, a hub, so every test that reached the hub reaches the gate's file.
+  it("selects the tests that reach CrewmateCards when the completion card's checks gate changes", () => {
+    const owner = "src/core/orchestrator/crewmateCardChecks.ts";
+    const hub = directUnitReach(["src/core/orchestrator/crewmateCards.ts"], unitFiles(root), root);
+    const reach = directUnitReach([owner], unitFiles(root), root);
+    const readers = [
+      "src/core/orchestrator/cardActions.merge.test.ts",
+      "src/core/orchestrator/externalMerge.test.ts",
+      "src/core/orchestrator/holdRules.test.ts",
+      "src/core/placed/placedAccounts.test.ts",
+    ];
+    expect(reach).toEqual(expect.arrayContaining(readers));
+    expect(reach).toEqual(expect.arrayContaining(hub));
     expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
   });
 

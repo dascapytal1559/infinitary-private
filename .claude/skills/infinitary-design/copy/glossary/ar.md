@@ -46,6 +46,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | bring up to date | تحديثه بآخر التغييرات | Said in place of rebase; neither rebase nor conflict is named as a term. |
 | builder (the crewmate whose change a review reads) | من بنى التغيير | The crewmate whose change a review reads; "مزوّد من بنى التغيير". |
 | Calendar, Drive, Docs, Sheets (Google's products) | التقويم، Drive، المستندات، جداول البيانات | Google's own Arabic names, short in a list; Gmail stays Gmail. |
+| call (a voice call with the first mate) | مكالمة | Feminine, plural "مكالمات"; kept apart from "استدعاء", one request an integration sends. |
 | call (one request an integration action sends) | استدعاء | Plural "استدعاءات"; "أوقف {place} الاستدعاء". |
 | Can run your first mate, Runs your first mate (a computer's switches) | يمكنه تشغيل نائب القبطان؛ يشغّل نائب القبطان | Same verb as the runner's fixed reason. |
 | captain | القبطان | The word a ship's crew uses; masculine default, addressed as "أيها القبطان". |
@@ -89,6 +90,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | estimated (Usage) | تقديري | |
 | evidence | الأدلة | "أدلة متعارضة" for differing evidence. |
 | exclusive full screen (a game's display mode) | ملء الشاشة الحصري | As games name it in their display settings. |
+| exempt (from a host's rule set) | معفى | The rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | الاستخدام الإضافي | |
 | feed / activity | النشاط | |
 | feedback (/feedback, to Infinitary's maker) | ملاحظات | Plural, as in "إرسال ملاحظات"; the card's button is "تقديم الملاحظات". |
@@ -132,6 +134,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | Leave (a device) | مغادرة | "غادر {name}." in the feed. |
 | level (premium / high / medium / low) | مستوى | Plural "مستويات"; "model slots" is "مستويات النماذج", never a word for slot. |
 | live validation | التحقق المباشر | Trying the change for real; kept apart from the checks. |
+| live voice / live voice model | الصوت المباشر / نموذج صوت مباشر | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |
 | log (a check's kept output) | سجل التشغيل | Never "سجل" alone, which reads as the task's record ("سجل المهمة"). |
 | loopback (a computer's own network address) | واجهة الاسترجاع (loopback) | The computer's own network address, as in allowRemoteAccess's this-computer-users. |
 | machine, server, home computer (never said) | الحاسوب باسمه | "هذا الحاسوب" on itself. |
@@ -207,6 +210,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | revision (of a knowledge entry) | التعديل | "التعديل 3"; kept apart from "نسخة" and from "المراجعة" (review). |
 | revision (of a knowledge entry) | التعديل | "التعديل {revision}"; "المراجعة" is the review and "نسخة" a version. |
 | rigor | العناية | Written as "العناية: {care}" so the rigor label needs no agreement. |
+| rule set (the host's own) | مجموعة القواعد | |
 | Runbooks | أدلة التشغيل | |
 | save point (never said) | إيداع | |
 | Save secret / Don't save (an ask for a secret) | حفظ السر / عدم الحفظ | The ask card's buttons; never the word for keep. |
@@ -228,6 +232,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | stop | إيقاف | "إيقاف مؤقت" for pause. |
 | story (a change's) | قصة | |
 | subscription | اشتراك | |
+| tablet | جهاز لوحي | Plural "أجهزة لوحية"; an iPad or an Android tablet. |
 | tag (a name a project gives one commit, such as v1.2.0) | وسم | GitHub's Arabic word for Git's tag; the sentence names a pattern or the work it holds, which keeps it apart from a task's tag. |
 | tag (a project's name for a kind of task) | وسم | The word the catalog already uses ("الوسوم", "إضافة وسم"); masculine, plural "وسوم". A task carries one ("تحمله"), and tagging a task is "وضع وسم على مهمة". |
 | take over (another computer's first mate) | التولّي | |

@@ -41,6 +41,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | builder (the crewmate whose change a review reads) | 빌더 | The crewmate whose change a review reads; 빌더의 제공자. |
 | built in place | 그 자리에서 만듦 | |
 | Calendar, Drive, Docs, Sheets (Google's products) | 캘린더, 드라이브, 문서, 스프레드시트 | Google's own Korean names; Gmail stays Gmail. |
+| call (a voice call with the first mate) | 통화 | Kept apart from 호출, one request an integration sends. |
 | call (one request an integration action sends) | 호출 | "호출을 중지". |
 | Can run your first mate, Runs your first mate (a computer's switches) | 일등항해사를 실행할 수 있음; 일등항해사를 실행 중 | Same verb as the runner's fixed reason. |
 | captain | 선장, 선장님 | 선장님 when addressed in a sentence, 선장 in a label or the feed |
@@ -83,6 +84,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | End access (on a secret's row) | 접근 끝내기 | Ends what Allow for this task allowed. |
 | evidence | 근거 | "Differing evidence" is 엇갈리는 근거 |
 | exclusive full screen (a game's display mode) | 독점 전체 화면 | As games name it in their display settings. |
+| exempt (from a host's rule set) | 면제 | The rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | 추가 사용량 | |
 | feed / activity | 활동 | |
 | feedback (/feedback, to Infinitary's maker) | 피드백 | "피드백 보내기"; the card's button is "피드백 제출". |
@@ -124,6 +126,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Leave (a device) | 나가기 | "{name} left." is {name} 컴퓨터가 나갔어요. |
 | level (premium / high / medium / low) | 수준 | Settings → Models places; "Reset model slots" is 모델 수준 재설정, never 슬롯 |
 | live validation | 실제 검증 | Trying the change for real; kept apart from the checks |
+| live voice / live voice model | 실시간 음성 / 실시간 음성 모델 | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |
 | log (a check's kept output) | 로그 | Plain loanword, distinct from the record, 기록. |
 | loopback (a computer's own network address) | 루프백 | The computer's own network address. |
 | machine | (not used) | 컴퓨터 instead |
@@ -201,6 +204,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | revision (of a knowledge entry) | 수정본 | 수정본 {revision}; 버전 stays for a project version |
 | rigor levels | 주의 수준 | "{care} rigor" is 주의 수준: {care} |
 | risk | 위험도 | low / medium / high are 낮음 / 중간 / 높음 |
+| rule set (the host's own) | 규칙 세트 | GitHub's Korean docs. |
 | Runbooks | 런북 | |
 | Runs on | 실행 위치 | |
 | Save secret / Don't save (an ask for a secret) | 비밀 정보 저장 / 저장 안 함 | The ask card's buttons; never the word for keep. |
@@ -218,6 +222,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | stop | 중지 | Media playback "Stop" is 정지 |
 | story (a change's) | 스토리 | |
 | subscription | 구독 | |
+| tablet | 태블릿 | An iPad or an Android tablet. |
 | tag (a name a project gives one commit, such as v1.2.0) | 태그 | Git's word, as Korean developer tools say it; the sentence names commits or patterns, which keeps it apart from a task's tag. |
 | tag (a project's name for a kind of task) | 태그 | The app's own word and the usual Korean software loanword, never 라벨; no plural form. "Tag a task" is 작업에 태그를 붙이다, taking one off is 태그를 떼다, "By tag" is 태그별. |
 | task | 작업 | |

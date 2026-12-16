@@ -435,6 +435,16 @@
     <string name="activityPanelLinesLabel">Lignes d’activité</string>
     <string name="activitySearchedWebWith">A cherché sur le web avec %2$s : « %1$s »</string>
     <string name="attachCancelled">%1$s annulé</string>
+    <string name="automationDaysEveryDay">Tous les jours</string>
+    <string name="automationDaysFridays">Le vendredi</string>
+    <string name="automationDaysMondays">Le lundi</string>
+    <string name="automationDaysSaturdays">Le samedi</string>
+    <string name="automationDaysSundays">Le dimanche</string>
+    <string name="automationDaysThursdays">Le jeudi</string>
+    <string name="automationDaysTuesdays">Le mardi</string>
+    <string name="automationDaysWednesdays">Le mercredi</string>
+    <string name="automationDaysWeekdays">En semaine</string>
+    <string name="automationDaysWeekends">Le week-end</string>
     <string name="automationEventsSkipped">Événements ignorés</string>
     <string name="automationKeptOffer">L’automatisation répond désormais à « %2$s » par « %1$s », sans carte - %3$s</string>
     <string name="automationLooksFailing">Chaque vérification des nouveaux événements échoue depuis %1$s, donc rien de nouveau n’arrive à votre second. Elle reprend d’elle-même dès qu’une vérification réussit.</string>
@@ -459,6 +469,7 @@
         <item quantity="many">%1$s en pause</item>
         <item quantity="other">%1$s en pause</item>
     </plurals>
+    <string name="automationPanelUnreadable">Impossible de lire vos automatisations pour le moment.</string>
     <string name="automationPanelUnreadableSummary">illisible</string>
     <string name="automationRunAlsoSkipped">%1$s ignoré(s)</string>
     <string name="automationRunFound">Trouvé : %1$s</string>
@@ -469,10 +480,29 @@
     </plurals>
     <string name="automationRunSkippedState">Ignoré</string>
     <string name="automationScreenedNote">Non envoyé à votre second : le modèle de décision a lu ces événements comme ne remplissant clairement pas la condition Seulement si de cette automatisation.</string>
+    <string name="automationStateCompleted">Terminée</string>
+    <string name="automationStateDraft">Brouillon</string>
+    <string name="automationStateEnabled">Active</string>
     <string name="automationStateFailing">En échec</string>
+    <string name="automationStatePaused">En pause</string>
     <string name="automationWaitsFor">Seulement si</string>
     <string name="automationWaitsForNote">Votre second n’agit que sur les événements qui remplissent cette condition. Tant que le tri des événements est activé dans les Réglages, un événement qui ne remplit clairement pas cette condition ne passe pas par votre second et reste listé dans l’historique de cette automatisation.</string>
     <string name="automationWaitsForPlaceholder">Chaque événement</string>
+    <string name="automationWhenDaily">Tous les jours à %1$s</string>
+    <string name="automationWhenEventUnknown">Quand quelque chose se produit dans une intégration non connectée pour l’instant</string>
+    <string name="automationWhenEveryHour">Toutes les heures</string>
+    <plurals name="automationWhenEveryHours">
+        <item quantity="one">Toutes les %1$s heures</item>
+        <item quantity="many">Toutes les %1$s heures</item>
+        <item quantity="other">Toutes les %1$s heures</item>
+    </plurals>
+    <plurals name="automationWhenEveryMinutes">
+        <item quantity="one">Toutes les minutes</item>
+        <item quantity="many">Toutes les %1$s minutes</item>
+        <item quantity="other">Toutes les %1$s minutes</item>
+    </plurals>
+    <string name="automationWhenOnce">Une fois, %1$s</string>
+    <string name="automationWhenWeekly">%1$s à %2$s</string>
     <string name="batchesControlNotBatched">%1$s n’envoie pas ses modifications par lots, donc rien n’a été fait.</string>
     <string name="batchesControlStartEmpty">%1$s n’a aucune modification en attente qui puisse entrer dans un lot maintenant, donc aucun lot n’a démarré.</string>
     <string name="batchesControlStartOpen">%2$s a déjà %1$s ouvert, donc aucun nouveau lot n’a démarré. Le suivant démarre une fois celui-ci terminé.</string>
@@ -1329,6 +1359,16 @@
     <string name="cardSinceSeenApproved">Vous avez approuvé une version précédente · %1$s</string>
     <string name="cardSinceSeenChose">Vous avez choisi « %1$s » · %2$s</string>
     <string name="cardSinceSeenSaw">Depuis la carte que vous avez vue · %1$s</string>
+    <plurals name="cardSkipStripExempt">
+        <item quantity="one">%3$s indique que votre connexion est exemptée de l’ensemble de règles %2$s : il n’applique donc aucune de ses règles à cette fusion.</item>
+        <item quantity="many">%3$s indique que votre connexion est exemptée des ensembles de règles %2$s : il n’applique donc aucune de leurs règles à cette fusion.</item>
+        <item quantity="other">%3$s indique que votre connexion est exemptée des ensembles de règles %2$s : il n’applique donc aucune de leurs règles à cette fusion.</item>
+    </plurals>
+    <string name="cardSkipStripFailedCheck">vérification en échec</string>
+    <string name="cardSkipStripHeading">Votre clic fusionne ceci sur %1$s, une seule fois</string>
+    <string name="cardSkipStripMaySkip">%1$s indique que votre connexion peut ignorer chaque règle.</string>
+    <string name="cardSkipStripNothingBefore">Rien n’est fusionné avant votre clic, et une demande de tirage modifiée ne fusionne rien.</string>
+    <string name="cardSkipStripRuleSet">ensemble de règles %1$s</string>
     <string name="cardSoundUnplayable">Ce son n’a pas pu être lu.</string>
     <string name="cardSoundWord">Son</string>
     <string name="cardSpentStartAgain">Une partie du travail arrêté n’est pas listée ici : relancez-la après avoir choisi, et elle s’exécutera avec ce modèle.</string>
@@ -1386,8 +1426,6 @@
     <string name="cardThreadNewCount">%1$s nouveaux</string>
     <string name="cardThreadNoAnswer">aucune réponse</string>
     <string name="cardThreadNoComment">Aucun commentaire</string>
-    <string name="cardThreadRemoveNamed">Retirer %1$s</string>
-    <string name="cardThreadRemovePicture">Retirer l’image</string>
     <string name="cardThreadReplyField">Répondre à cette carte</string>
     <string name="cardThreadRevisedBy">Révisée par %1$s</string>
     <string name="cardThreadRevisedByAfterClose">Révisée par %1$s, après la fermeture de la carte</string>
@@ -1691,8 +1729,11 @@
         <item quantity="many">%1$s lignes</item>
         <item quantity="other">%1$s lignes</item>
     </plurals>
+    <string name="composerPictureOpen">Ouvrir %1$s</string>
+    <string name="composerPicturePeekHint">Cliquez ou appuyez sur Entrée pour ouvrir</string>
     <string name="composerPictureTooBig">Cette image est trop volumineuse, elle n’a donc pas été ajoutée. Chaque image peut faire jusqu’à %1$s Mo.</string>
     <string name="composerPicturesBudget">Un message porte jusqu’à %1$s Mo d’images au total.</string>
+    <string name="composerPicturesNotSent">Images pas encore envoyées</string>
     <string name="composerReplacesLast">Remplace votre dernier message</string>
     <string name="composerTextTooBig">Ce texte est trop volumineux, il n’a donc pas été ajouté. Un texte collé peut faire jusqu’à %1$s Mo.</string>
     <string name="composerTooLargeForHome">Ce message est trop long pour partir d’un coup vers l’autre ordinateur. Joignez-y moins d’images ou des fichiers plus courts, ou mettez à jour Infinitary là-bas.</string>
@@ -2197,6 +2238,7 @@
     <string name="devicesSourceWentBack">%1$s est revenu à la copie qu’il utilisait avant, car sa compilation du code de cet ordinateur n’a pas joint cet ordinateur à temps.</string>
     <string name="devicesTakesNoWork">%1$s ne prend pas de travail. Activez Peut prendre du travail pour lui dans Réglages → Appareils.</string>
     <string name="devicesTerminalControlOnly">Il peut contrôler votre second depuis Infinitary ouvert sur %1$s, et ne prend aucun travail.</string>
+    <string name="devicesTerminalJoinNotSaved">%1$s n’a pas pu enregistrer ce que cette commande lui a donné, et la commande est maintenant utilisée. Créez-en une nouvelle sur %2$s.</string>
     <string name="devicesTerminalJoinedControlOnly">Rejoint. %1$s ne prend aucun travail pour %2$s.</string>
     <string name="devicesTerminalWorkOnly">Il prend seulement du travail et ne peut pas contrôler votre second.</string>
     <string name="devicesUpdateApp">Mettre à jour l’app</string>
@@ -2218,6 +2260,7 @@
     <string name="devicesWorkJoinHeldTitle">Infinitary n\'a pas encore pu ouvrir votre travail enregistré</string>
     <string name="devicesWorkJoined">Le travail de cet ordinateur a rejoint votre second : ses abonnements, connexions et tâches sont désormais ceux de votre second, et Réglages → Appareils affiche un seul ordinateur</string>
     <string name="devicesWorkSavedByNewer">Une version plus récente d’Infinitary a enregistré ce travail, donc cette version le laisse tel quel. Installez ici cette version plus récente d’Infinitary pour continuer.</string>
+    <string name="devicesWorkWelcomeNotSaved">%1$s n’a pas pu enregistrer ce que %2$s a dit en répondant. Son travail continue, et il réessaie quand %2$s répondra de nouveau.</string>
     <string name="dialogAdd">Ajouter</string>
     <string name="dialogAttach">Joindre</string>
     <string name="dialogCancel">Annuler</string>
@@ -2277,6 +2320,7 @@
     <string name="feedBatchQueuedHost">%2$s : l’hébergeur du projet a placé %1$s dans la file de fusion de la branche principale. Il y sera fusionné une fois les vérifications de la file réussies.</string>
     <string name="feedBatchRetried">%2$s : %1$s a été regroupé de nouveau et ses vérifications s’exécutent de nouveau.</string>
     <string name="feedBatchSentBack">%1$s : « %3$s » a été renvoyée de son lot : %2$s</string>
+    <string name="feedBatchStoryTooLong">%2$s : %1$s est ouvert sans le récit de %3$s : il est plus long que ce que contient une description ou un commentaire là où le projet est hébergé, donc le lot ne peut pas le porter.</string>
     <string name="feedBatchTrial">%2$s : %1$s exécute ses vérifications avec son correctif déclaré, avant l’approbation du correctif. Une fois le correctif approuvé à cette version et ces vérifications réussies, le lot est fusionné tel quel.</string>
     <string name="feedBatchTrialFailed">%3$s : %2$s reste retenu, car ces vérifications ont échoué avec son correctif déclaré : %1$s. L’équipier du correctif le répare dans une nouvelle version.</string>
     <string name="feedBatchTrialFailedUnnamed">%2$s : %1$s reste retenu, car ses vérifications ont échoué avec son correctif déclaré. L’équipier du correctif le répare dans une nouvelle version.</string>
@@ -2394,6 +2438,7 @@
     <string name="feedRunsOnHere">%3$s s’exécute désormais sur %1$s. Sa prochaine tâche démarre %2$s.</string>
     <string name="feedRunsOnThere">%1$s s’exécute désormais %2$s. Sa prochaine tâche y démarre ; une tâche déjà en cours se termine là où elle a commencé.</string>
     <string name="feedServerReason">%1$s · Le serveur a répondu : %2$s</string>
+    <string name="feedSignedOff">Son équipier a clos la réponse quand vous y avez répondu</string>
     <string name="feedStarted">Démarrée</string>
     <string name="feedStopped">Arrêtée</string>
     <plurals name="feedTagCheckFinished">
@@ -2712,7 +2757,6 @@
     <string name="integrationsSlackSetupStepCopy">Sur la page Basic Information de l\'app, copiez ici son Client ID et son Client Secret.</string>
     <string name="integrationsSlackSetupStepPage">Appuyez sur Ouvrir la page de Slack, choisissez votre espace de travail et appuyez sur Create. Laissez tel quel ce qu\'Infinitary a rempli.</string>
     <string name="integrationsSlackSetupTitle">Connecter Slack par l\'app de votre équipe</string>
-    <string name="keptCap">Fusion impossible pour l’instant : elle attend votre réponse au sujet de ses tentatives de réparation. Votre fusion est conservée pour après.</string>
     <string name="keptChecks">Votre fusion attend : les vérifications n’ont pas toutes réussi. Votre approbation est conservée. Si une correction change le travail, son équipier vous redemande, sauf si la tâche fusionne seule ; sinon la fusion s’exécute quand ses vérifications réussissent.</string>
     <string name="keptChecksFailed">Votre fusion attend une correction : ses vérifications ont échoué. Une correction apporte une nouvelle version avec de nouvelles vérifications : si elle a changé le travail, son équipier vous redemande sur une nouvelle carte, sauf si la tâche fusionne seule ; sinon votre fusion s’exécute dès qu’elles réussissent.</string>
     <string name="keptConflict">Fusion impossible pour l’instant : elle ne s’accorde pas avec un travail plus récent du projet. Votre fusion est conservée et s’exécutera dès que son équipier l’aura mise à jour et que ses vérifications auront réussi.</string>
@@ -3111,6 +3155,7 @@
     <string name="mergeButtonAfterFixing">Fusionner après correction des erreurs</string>
     <string name="mergeButtonBatch">Fusionner dans le prochain lot</string>
     <string name="mergeButtonBranch">Fusionner la branche</string>
+    <string name="mergeButtonFailedChecks">Fusionner avec les vérifications en échec</string>
     <string name="mergeButtonOnceApproved">Fusionner une fois approuvée</string>
     <string name="mergeButtonPullRequest">Fusionner la demande de tirage</string>
     <string name="mergeButtonSendForReview">Envoyer en revue</string>
@@ -3148,7 +3193,9 @@
     <string name="mergedChangeOnHost">%1$s fusionnée chez l’hébergeur du projet</string>
     <string name="mergedChangeSkippedReview">%1$s fusionnée sur %2$s. %2$s a laissé votre connexion passer outre la revue demandée à %3$s</string>
     <string name="mergedChangeSkippedReviewUnnamed">%1$s fusionnée sur %2$s. %2$s a laissé votre connexion passer outre la revue qu\'il exige</string>
+    <string name="mergedChangeSkippingRules">%1$s fusionnée sur %2$s, en ignorant les règles de branche</string>
     <string name="mergedChangeWhereItLives">%1$s fusionnée là où le projet est hébergé</string>
+    <string name="mergedChangeWithFailedChecks">%1$s fusionnée sur %2$s avec des vérifications en échec</string>
     <string name="mergedFiledNoShownStep">La carte de fusion sur laquelle vous avez cliqué listait des étapes pour après la fusion, et la fusion n’en a enregistré aucune : %1$s. Votre second a été prévenu.</string>
     <string name="mergedInCommit">Fusionnée dans le commit %1$s</string>
     <string name="mergedInPull">Fusionnée dans la demande de tirage %1$s</string>
@@ -3691,6 +3738,7 @@
     <string name="phoneCardsApprovalOnDevices">%1$s ne peut pas confirmer que c’est vous : autorisez donc cette fois sur %2$s.</string>
     <string name="phoneCardsApprovalStillWaiting">Votre ordinateur n’a pas accepté cette décision. L’utilisation est toujours en attente.</string>
     <string name="phoneCardsApprovalTurnOn">Pour autoriser ici, activez « Approuve l’utilisation des secrets » dans Réglages. Vous pouvez aussi autoriser sur %1$s.</string>
+    <string name="phoneCardsCameraNotAllowed">Autorisez Appareil photo pour Infinitary dans Réglages pour prendre une photo.</string>
     <string name="phoneCardsChooseFallback">Choisir</string>
     <string name="phoneCardsChoosePhotos">Choisir des photos</string>
     <string name="phoneCardsChosen">Choisi</string>
@@ -4247,6 +4295,7 @@
     <string name="phoneSettingsFeaturesSummary">Ce que ce fork ajoute</string>
     <string name="phoneSettingsFoldSplit">Séparer au pli</string>
     <string name="phoneSettingsFoldSplitScope">Ouvert comme un livre, ce téléphone affiche Tâches et Activité d’un côté du pli et Accueil de l’autre. Désactivez-le pour une disposition comme sur un iPad.</string>
+    <string name="phoneSettingsFoldSplitScopeAndroid">Ouvert comme un livre, ce téléphone affiche Tâches et Activité d’un côté du pli et Accueil de l’autre. Désactivez-le pour une disposition comme sur une tablette.</string>
     <string name="phoneSettingsGeneral">Général</string>
     <string name="phoneSettingsGoogleSignedIn">Connecté</string>
     <string name="phoneSettingsGoogleSignedOut">Non connecté</string>
@@ -4272,6 +4321,8 @@
     <string name="phoneSettingsProjectLabelsNames">Noms</string>
     <string name="phoneSettingsSecretsApprovals">Approbations des secrets</string>
     <string name="phoneSettingsSetUpAgain">Reconfigurer les approbations</string>
+    <string name="phoneSettingsStylusTop">Déplacer la zone de message pour un stylet</string>
+    <string name="phoneSettingsStylusTopScope">Avec un stylet, cet appareil place la zone de message en haut, avec de la place pour écrire. Un doigt ou le clavier la remet en place. Réglé sur cet appareil uniquement.</string>
     <string name="phoneSettingsSwipeToDecide">Balayer pour décider</string>
     <string name="phoneSettingsSwipeToDecideScope">Balayez une carte vers son choix principal pour le sélectionner, et dans l’autre sens pour ses autres choix. Réglé sur cet %1$s uniquement.</string>
     <string name="phoneSettingsTextSize">Taille du texte</string>
@@ -4968,10 +5019,12 @@
     <string name="recordValidationScenario">Scénario</string>
     <string name="recordValidationSupplementary">%1$s (complémentaire)</string>
     <string name="recordWaitingDelivery">En attente de remise : %1$s</string>
+    <string name="refuseACallIsOn">Un appel est déjà en cours dans une autre fenêtre</string>
     <string name="refuseACardCoversTheComputers">Une carte recouvre les ordinateurs</string>
     <string name="refuseACardCoversTheProjects">Une carte recouvre les projets</string>
     <string name="refuseARecordingIsRunning">Un enregistrement est en cours</string>
     <string name="refuseBrowserTabCannotBeFound">L’onglet Navigateur montre une image d’une page, ses mots ne peuvent donc pas être recherchés</string>
+    <string name="refuseCallFailed">L’appel n’a pas pu démarrer · réessayez</string>
     <string name="refuseCardIsComingUp">La carte est en train de s’afficher</string>
     <string name="refuseCloseTheOpenDialogFirst">Fermez d’abord la boîte de dialogue ouverte</string>
     <string name="refuseCommandSearchIsOpen">La recherche de commandes est ouverte</string>
@@ -4981,10 +5034,12 @@
     <string name="refuseFirstMateCannotControl">Cet ordinateur ne peut pas le contrôler</string>
     <string name="refuseFirstMateShownNow">Il est déjà affiché</string>
     <string name="refuseInfinitaryCouldNotConfirmHowThisCopy">Infinitary n’a pas pu confirmer comment cette copie a été installée</string>
+    <string name="refuseLiveVoiceUnavailable">La connexion ou la clé du modèle de voix en direct a disparu</string>
     <string name="refuseNoCardIsShown">Aucune carte n’est affichée</string>
     <string name="refuseNoCardIsShownOrPutAside">Aucune carte n’est affichée ni mise de côté</string>
     <string name="refuseNoCardThreadIsReadAboveIts">Aucun fil de carte n’est lu au-dessus de son dernier message</string>
     <string name="refuseNoCardsAreOpen">Aucune carte ouverte</string>
+    <string name="refuseNoLiveVoiceModel">Choisissez d’abord un modèle de voix en direct dans Réglages → Intelligence</string>
     <string name="refuseNoMessageToRevert">Aucun message à annuler : il date de plus d’une minute ou a déjà été annulé</string>
     <string name="refuseNoOtherCardIsNew">Aucune autre carte n’est nouvelle</string>
     <string name="refuseNoPageToPointAt">Aucune page n’est affichée à désigner</string>
@@ -5456,6 +5511,10 @@
     <string name="settingsAutomationHistory">Historique</string>
     <string name="settingsAutomationInsert">Insérer</string>
     <string name="settingsAutomationInsertDetail">Insérer un détail de planification</string>
+    <string name="settingsAutomationInsertEvents">Événements</string>
+    <string name="settingsAutomationInsertMissedRuns">Exécutions manquées</string>
+    <string name="settingsAutomationInsertScheduledTime">Heure prévue</string>
+    <string name="settingsAutomationInsertTimeZone">Fuseau horaire</string>
     <string name="settingsAutomationKeptCheck">Vérifier</string>
     <string name="settingsAutomationKeptCheckUnfinished">La vérification n’a pas abouti · %1$s</string>
     <string name="settingsAutomationKeptDescription">Des programmes qu’un équipier a mis en place à votre demande et qui continuent de tourner après la clôture de leur tâche. Ils tournent sur leur ordinateur, même quand Infinitary est fermé.</string>
@@ -5579,6 +5638,7 @@
     <string name="settingsAutomationTurnOn">Activer</string>
     <string name="settingsAutomationTurnOnLabel">Activer cette automatisation</string>
     <string name="settingsAutomationTurnOnQuestion">Activer cette automatisation ?</string>
+    <string name="settingsAutomationUnreadable">Impossible de lire vos automatisations pour le moment.</string>
     <string name="settingsAutomationUpdateForTimes">Cette automatisation s’exécute plusieurs fois par jour, ce que cette version de l’app ne peut pas afficher. Mettez l’app à jour pour la modifier.</string>
     <string name="settingsAutomationUpdateHomeForTimes">Mettez Infinitary à jour sur l’ordinateur où vit votre second avant de donner plusieurs heures par jour à une automatisation.</string>
     <string name="settingsAutomationVersion">version %1$s</string>
@@ -6316,7 +6376,7 @@
     <string name="settingsGeneralModelDescription">Le modèle avec lequel votre second répond lui-même. Auto essaie vos modèles pour les tâches difficiles, puis normales, Premium, puis simples, parmi vos abonnements ; un changement s’applique au prochain moment de repos.</string>
     <string name="settingsGeneralModelStranded">%1$s – ne peut pas faire fonctionner votre second</string>
     <string name="settingsGeneralNotify">M’avertir quand mon second a besoin de moi</string>
-    <string name="settingsGeneralNotifyDescription">Une notification discrète pour les décisions et les rapports quand la fenêtre est en arrière-plan.</string>
+    <string name="settingsGeneralNotifyDescription">Une notification discrète sur vos ordinateurs pour les décisions et les rapports quand la fenêtre est en arrière-plan. Les téléphones et les tablettes suivent leurs propres réglages de notifications.</string>
     <string name="settingsGeneralPurge">Effacer les données des tâches</string>
     <string name="settingsGeneralPurgeButton">Effacer</string>
     <string name="settingsGeneralPurgeConfirm">Confirmer l’effacement</string>
@@ -6643,6 +6703,44 @@
     <string name="settingsLevelsTurnOffLabel">Désépingler %1$s</string>
     <string name="settingsLevelsUsedAt">Prend en charge %1$s.</string>
     <string name="settingsLevelsUsedNone">Inutilisé. Il n’est jamais choisi de lui-même.</string>
+    <string name="settingsLiveVoiceActions">Actions de la voix en direct</string>
+    <string name="settingsLiveVoiceAddKey">Ajouter une clé Gemini</string>
+    <string name="settingsLiveVoiceCannotCall">ne peut pas tenir un appel</string>
+    <string name="settingsLiveVoiceCheckLimited">%1$s est limité en ce moment · rien n’a changé</string>
+    <string name="settingsLiveVoiceCheckNetwork">%1$s est injoignable · rien n’a changé</string>
+    <string name="settingsLiveVoiceCheckNoAccount">Aucune connexion n’atteint %1$s pour l’instant · rien n’a changé</string>
+    <string name="settingsLiveVoiceCheckRefused">%1$s a répondu à l’appel de test sans parler ni agir · il ne peut pas tenir un appel</string>
+    <string name="settingsLiveVoiceCheckSignIn">%1$s a refusé la connexion · rien n’a changé</string>
+    <string name="settingsLiveVoiceCheckTimeout">%1$s n’a pas répondu à temps à l’appel de test · rien n’a changé</string>
+    <string name="settingsLiveVoiceChecking">Court appel de test avec %1$s</string>
+    <string name="settingsLiveVoiceChoice">Choisissez un autre modèle ou désactivez les appels à tout moment. Rien n’est envoyé avant que vous lanciez un appel, hormis un court appel de test maintenant.</string>
+    <string name="settingsLiveVoiceCostGemini">Google facture chaque appel au compte de votre clé Gemini tant qu’il dure.</string>
+    <string name="settingsLiveVoiceCostGrok">Chaque appel est décompté de l’allocation de votre abonnement Grok tant qu’il dure.</string>
+    <string name="settingsLiveVoiceHeading">Voix en direct</string>
+    <string name="settingsLiveVoiceKeyLabel">Clé Gemini pour la voix en direct</string>
+    <string name="settingsLiveVoiceKeyNotKept">Secrets n’a pas pu garder la clé pour l’instant. Ouvrez Réglages → Secrets, puis ajoutez de nouveau la clé.</string>
+    <string name="settingsLiveVoiceKeyNote">Infinitary garde la clé dans Secrets et ne l’envoie qu’à Google, pour lister ses modèles en direct et ouvrir chaque appel.</string>
+    <string name="settingsLiveVoiceKeyPlaceholder">Votre clé d’API Gemini</string>
+    <string name="settingsLiveVoiceKeyRejected">Google a refusé la clé Gemini · remplacez-la pour lister les modèles Gemini</string>
+    <string name="settingsLiveVoiceKeySave">Garder la clé</string>
+    <string name="settingsLiveVoiceKeyTitle">Ajouter une clé Gemini pour la voix en direct</string>
+    <string name="settingsLiveVoiceKeysFrom">Les clés s’obtiennent sur %1$s</string>
+    <string name="settingsLiveVoiceLine">%1$s · %2$s</string>
+    <string name="settingsLiveVoiceModels">Modèles de voix en direct</string>
+    <string name="settingsLiveVoiceNoModels">Aucun modèle de voix en direct pour l’instant · connectez un abonnement Grok ou ajoutez une clé Gemini</string>
+    <string name="settingsLiveVoiceOff">Appels désactivés · choisissez un modèle de voix en direct</string>
+    <string name="settingsLiveVoiceRemoveKey">Retirer la clé Gemini</string>
+    <string name="settingsLiveVoiceReplaceKey">Remplacer la clé Gemini</string>
+    <string name="settingsLiveVoiceShared">Pendant un appel, ce que vous dites, le titre, le texte et les choix de la carte devant vous, ainsi que les réponses parlées de votre second, vont à %1$s de %2$s. L’audio n’est jamais gardé sur cet ordinateur.</string>
+    <string name="settingsLiveVoiceSubtitle">La voix de votre second pendant un appel</string>
+    <string name="settingsLiveVoiceTalkThrough">Parler via %1$s</string>
+    <string name="settingsLiveVoiceTurnOff">Désactiver les appels</string>
+    <string name="settingsLiveVoiceTurnOn">Activer</string>
+    <string name="settingsLiveVoiceTurnOnTitle">Parler via %1$s</string>
+    <string name="settingsLiveVoiceUnavailable">%1$s · sa connexion ou sa clé a disparu</string>
+    <string name="settingsLiveVoiceUseModels">Lister les modèles de voix en direct accessibles avec votre clé Gemini</string>
+    <string name="settingsLiveVoiceUseResult">La liste des modèles de Google, ou un jeton d’appel valable une fois</string>
+    <string name="settingsLiveVoiceUseToken">Ouvrir un appel avec un modèle de voix en direct Gemini</string>
     <string name="settingsLocalSeatEndpoint">Point d’accès</string>
     <string name="settingsLocalSeatEndpointDescription">Une URL de base compatible OpenAI, comme %1$s d’Ollama.</string>
     <string name="settingsLocalSeatEndpointLabel">Point d’accès local</string>
@@ -6726,7 +6824,18 @@
     <string name="settingsPanelsWaitsForRule">S’affiche quand une règle est enregistrée</string>
     <string name="settingsPersonalResourcesPolicyRefused">La politique de votre organisation désactive les instructions et compétences globales sur cet ordinateur : elles restent désactivées.</string>
     <string name="settingsPhoneAccountsThere">Les connexions restent sur %1$s. C’est là que vous ajoutez, mettez en pause ou retirez un compte.</string>
+    <plurals name="settingsPhoneAutomationActive">
+        <item quantity="one">%1$s active</item>
+        <item quantity="many">%1$s actives</item>
+        <item quantity="other">%1$s actives</item>
+    </plurals>
     <string name="settingsPhoneAutomationLead">Des consignes que votre second reçoit selon une planification.</string>
+    <plurals name="settingsPhoneAutomationPaused">
+        <item quantity="one">%1$s · %2$s en pause</item>
+        <item quantity="many">%1$s · %2$s en pause</item>
+        <item quantity="other">%1$s · %2$s en pause</item>
+    </plurals>
+    <string name="settingsPhoneAutomationUnreadable">%1$s · illisible</string>
     <string name="settingsPhoneAutomationsThere">Pour créer, modifier ou supprimer une automatisation, ouvrez Réglages → Automatisation sur %1$s.</string>
     <string name="settingsPhoneByFirstMate">Configurée par votre second</string>
     <string name="settingsPhoneLastRan">Dernière exécution</string>
@@ -6741,6 +6850,16 @@
     </plurals>
     <string name="settingsPhoneProjectsThere">Pour ajouter ou retirer un projet, ou changer son dossier, ouvrez Réglages → Projets sur %1$s.</string>
     <string name="settingsPhoneRunbooksLead">Les instructions que suivent votre second et l’équipage. Désactivez-en une pour travailler sans elle.</string>
+    <plurals name="settingsPhoneRunbooksOff">
+        <item quantity="one">%2$s · %1$s désactivée</item>
+        <item quantity="many">%2$s · %1$s désactivées</item>
+        <item quantity="other">%2$s · %1$s désactivées</item>
+    </plurals>
+    <plurals name="settingsPhoneRunbooksOn">
+        <item quantity="one">%1$s activée</item>
+        <item quantity="many">%1$s activées</item>
+        <item quantity="other">%1$s activées</item>
+    </plurals>
     <string name="settingsPhoneSave">Enregistrer</string>
     <string name="settingsPhoneSignIn">%1$s %2$s.</string>
     <string name="settingsPhoneSignInAction">Connectez-vous</string>
@@ -7310,6 +7429,7 @@
     <string name="settingsSecretsKeptDecisionModels">Infinitary garde cette clé pour un modèle de décision que vous avez activé et l’envoie sans demander : activer le modèle avec sa clé valait accord. Remplacez-la ou retirez-la dans Réglages → Intelligence.</string>
     <string name="settingsSecretsKeptForProgram">Infinitary conserve ceci pour un serveur que vous avez ajouté dans Intégrations et le donne au serveur à chaque démarrage, sans demander : l’ajouter avec le serveur valait accord. Retirez le serveur là-bas pour l’oublier.</string>
     <string name="settingsSecretsKeptLeftOver">Aucune connexion de rapports n’utilise plus cet en-tête : l’oublier ne fait rien perdre.</string>
+    <string name="settingsSecretsKeptLiveVoice">Infinitary garde cette clé pour les modèles de voix en direct Gemini et l’envoie sans demander : l’ajouter dans Réglages → Intelligence valait accord. Remplacez-la ou retirez-la là-bas.</string>
     <string name="settingsSecretsKeptSignIn">Infinitary conserve ceci pour une connexion que vous avez faite dans Intégrations et l’utilise sans demander : vous connecter valait accord. Déconnectez-vous là-bas pour le retirer.</string>
     <string name="settingsSecretsKeptUsageReport">Infinitary conserve cet en-tête pour votre connexion de rapports et l’envoie sans demander : enregistrer la connexion valait accord. Modifiez-le ou retirez-le dans Réglages → Intelligence.</string>
     <string name="settingsSecretsKeptWebSearch">Infinitary garde cette clé pour un service de recherche que vous avez ajouté à Recherche web et l’envoie sans demander : ajouter le service valait accord. Retirez-le dans Réglages → Intelligence.</string>
@@ -8142,10 +8262,20 @@
     <string name="shellProjectMoreMenu">Plus de projets</string>
     <string name="shellProjectPillWords">%2$s · %3$s en attente de vous · %4$s en cours · %1$s au repos</string>
     <string name="shellProjectShowAll">Afficher tous les projets</string>
+    <string name="shellPromptCheckConnection">vérifiez d’abord votre connexion</string>
+    <string name="shellPromptConnectFirst">connectez d’abord un abonnement</string>
+    <string name="shellPromptFirstTask">confiez une tâche à votre second</string>
+    <string name="shellPromptFirstTaskVoice">confiez une tâche à votre second, ou appuyez/maintenez %1$s droite pour parler</string>
+    <string name="shellPromptFirstTaskVoiceShort">confiez une tâche, ou tenez %1$s droite pour parler</string>
     <string name="shellPromptMessageFirstMate">écrivez à votre second</string>
     <string name="shellPromptReturnToMessage">appuyez sur %1$s pour écrire un message</string>
+    <string name="shellPromptReturnToMessageShort">appuyez sur %1$s pour écrire</string>
+    <string name="shellPromptReturnToMessageShortest">%1$s pour écrire</string>
     <string name="shellPromptTranscribing">transcription de ce que vous avez dit</string>
     <string name="shellPromptTranscribingShort">transcription</string>
+    <string name="shellPromptVoice">tapez, ou appuyez/maintenez %1$s droite pour parler</string>
+    <string name="shellPromptVoiceShort">appuyez/maintenez %1$s droite pour parler</string>
+    <string name="shellPromptVoiceShortest">%1$s droite pour parler</string>
     <string name="shellReducedMotionChangeLinux">Pour modifier ce réglage, réactivez les animations dans les réglages d’accessibilité de votre bureau.</string>
     <string name="shellReducedMotionChangeMac">Pour modifier ce réglage, ouvrez Réglages Système › Accessibilité › Affichage › Réduire les animations.</string>
     <string name="shellReducedMotionCrewSubject">Les équipiers</string>
@@ -8447,6 +8577,7 @@
     <string name="uiPictureViewerPicturesFrom">Images de %1$s</string>
     <string name="uiPictureViewerPlay">Lire</string>
     <string name="uiPictureViewerPrevious">Image précédente</string>
+    <string name="uiPictureViewerRemove">Retirer du message</string>
     <string name="uiPictureViewerReplay">Revoir</string>
     <string name="uiPictureViewerSaveFailed">Impossible d’enregistrer l’image</string>
     <string name="uiPictureViewerSaveToDownloads">Enregistrer dans Téléchargements</string>
@@ -8591,6 +8722,7 @@
     <string name="updateForkTrackUpstream">Amont</string>
     <string name="updateInstallerNoStart">Le programme d’installation n’a pas pu démarrer ; rien n’a donc été installé.</string>
     <string name="updateLinuxInstallerNeeds">L’installateur du système s’est arrêté, donc rien n’a changé. Il n’a pas pu installer ce dont cette version a besoin : %1$s.</string>
+    <string name="updateMacNotStaged">La mise à jour a été téléchargée, mais elle n’a pas pu être préparée pour remplacer cette copie : rien n’a changé. Réessayez, ou téléchargez l’image disque depuis la page des versions.</string>
     <string name="updateNotFollowed">Cette app ne suit plus cette version : rien n’a été installé.</string>
     <string name="updateNotInstalled">La mise à jour n’a pas pu être installée : rien n’a changé.</string>
     <string name="updatePasswordFreeAsk">Désormais, installer les mises à jour sans mot de passe</string>

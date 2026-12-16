@@ -1,7 +1,16 @@
 package com.getinfinitary.app
 
 import android.app.Application
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.ContentValues
+import android.graphics.Bitmap
+import android.provider.MediaStore
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
@@ -64,21 +73,29 @@ abstract class PhoneScreenFixture {
         decoding: CoroutineDispatcher = Dispatchers.Default,
         restoration: StateRestorationTester? = null,
         measures: (() -> Boolean)? = null,
+        windows: () -> Int = { 0 },
+        access: String = "full",
+        /** The window's folds, in its pixels, as Jetpack WindowManager would report them, and this device's layout choices. */
+        folds: List<WindowFold> = emptyList(),
+        foldPrefs: PhoneFoldPrefs? = null,
     ): PhoneSession {
         val session = PhoneSession(mac, { computer }, scope, "1.0.0", now = now, decoding = decoding)
         val host = scene?.invoke(session)
         val workspace = @Composable {
-            PhoneLook(dark = dark, appearance = appearance) {
-                val home = PhoneHome(context, scope, "1.0.0")
-                if (host == null) PhoneWorkspace(home, session, appearance) else PhoneWorkspace(home, session, appearance, host)
+            CompositionLocalProvider(LocalFolds provides folds, LocalFoldPrefs provides foldPrefs) {
+                PhoneLook(dark = dark, appearance = appearance) {
+                    val home = PhoneHome(context, scope, "1.0.0")
+                    if (host == null) PhoneWorkspace(home, session, appearance) else PhoneWorkspace(home, session, appearance, host)
+                }
             }
         }
-        val content = @Composable { if (measures == null) workspace() else MeasuredWhile(measures, workspace) }
+        // Another number is another window over the same session, with nothing the last one saved.
+        val content = @Composable { key(windows()) { if (measures == null) workspace() else MeasuredWhile(measures, workspace) } }
         // Home is on screen first: the test's main looper runs the session only while Compose has content to idle.
         if (restoration == null) compose.setContent(content) else restoration.setContent(content)
         session.start()
         until { computer.sent.isNotEmpty() }
-        computer.welcome(seq = 0, catchUp = "reload", changes = changes)
+        computer.welcome(seq = 0, catchUp = "reload", access = access, changes = changes)
         // The stand-in answers each first read as it arrives; the reach waits on all of them.
         until { computer.answer(cards); session.reach.value == PhoneReach.InReach }
         return session
@@ -96,11 +113,26 @@ abstract class PhoneScreenFixture {
         compose.waitForIdle()
     }
 
-    /** One hardware key pressed and let go in `window`, the way the system hands it to the focused window. */
-    protected fun press(window: android.view.View, code: Int) {
+    /**
+     * One hardware key pressed and let go in `window`, the way the system hands it to the focused window, with the
+     * modifiers `meta` holds down, such as `KeyEvent.META_SHIFT_ON`.
+     */
+    protected fun press(window: android.view.View, code: Int, meta: Int = 0) {
         for (action in listOf(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.ACTION_UP))
-            window.dispatchKeyEvent(android.view.KeyEvent(action, code))
+            window.dispatchKeyEvent(android.view.KeyEvent(0, 0, action, code, 0, meta))
         compose.waitForIdle()
+    }
+
+    /** A screenshot of this screen in the phone's photos, copied as a gallery copies one: by its address in the library. */
+    protected fun copyAScreenshot() {
+        val resolver = context.contentResolver
+        val screenshot = requireNotNull(resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, ContentValues().apply {
+            put(MediaStore.Images.Media.DISPLAY_NAME, "Screenshot_20261213_101800.png")
+            put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+            put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Screenshots")
+        }))
+        resolver.openOutputStream(screenshot)!!.use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
+        context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newUri(resolver, "Screenshot", screenshot))
     }
 }
 

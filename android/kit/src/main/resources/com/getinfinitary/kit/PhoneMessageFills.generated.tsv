@@ -399,6 +399,16 @@ activityMadePicture	path
 activityPanelLinesLabel		
 activitySearchedWebWith	query,source	
 attachCancelled	name	
+automationDaysEveryDay		
+automationDaysFridays		
+automationDaysMondays		
+automationDaysSaturdays		
+automationDaysSundays		
+automationDaysThursdays		
+automationDaysTuesdays		
+automationDaysWednesdays		
+automationDaysWeekdays		
+automationDaysWeekends		
 automationEventsSkipped		
 automationKeptOffer	choice,offer,rule	
 automationLooksFailing	since	
@@ -411,16 +421,28 @@ automationPanelKeptHeading
 automationPanelKeptRow	computer,label	
 automationPanelListLabel		
 automationPanelPausedCount	count	count
+automationPanelUnreadable		
 automationPanelUnreadableSummary		
 automationRunAlsoSkipped	count	
 automationRunFound	words	
 automationRunSkipped	count,date	count
 automationRunSkippedState		
 automationScreenedNote		
+automationStateCompleted		
+automationStateDraft		
+automationStateEnabled		
 automationStateFailing		
+automationStatePaused		
 automationWaitsFor		
 automationWaitsForNote		
 automationWaitsForPlaceholder		
+automationWhenDaily	times	
+automationWhenEventUnknown		
+automationWhenEveryHour		
+automationWhenEveryHours	count	count
+automationWhenEveryMinutes	count	count
+automationWhenOnce	date	
+automationWhenWeekly	days,times	
 batchesControlNotBatched	project	
 batchesControlStartEmpty	project	
 batchesControlStartOpen	label,project	
@@ -1081,6 +1103,12 @@ cardSignInAgainNotNow
 cardSinceSeenApproved	when	
 cardSinceSeenChose	button,when	
 cardSinceSeenSaw	when	
+cardSkipStripExempt	count,names,place	count
+cardSkipStripFailedCheck		
+cardSkipStripHeading	place	
+cardSkipStripMaySkip	place	
+cardSkipStripNothingBefore		
+cardSkipStripRuleSet	name	
 cardSoundUnplayable		
 cardSoundWord		
 cardSpentStartAgain		
@@ -1130,8 +1158,6 @@ cardThreadMessageCount	count	count
 cardThreadNewCount	count	
 cardThreadNoAnswer		
 cardThreadNoComment		
-cardThreadRemoveNamed	name	
-cardThreadRemovePicture		
 cardThreadReplyField		
 cardThreadRevisedBy	label	
 cardThreadRevisedByAfterClose	label	
@@ -1427,8 +1453,11 @@ composerHintFeedback	command
 composerHintReplaces		
 composerHintSendsAsNew		
 composerLines	count	count
+composerPictureOpen	name	
+composerPicturePeekHint		
 composerPictureTooBig	max	
 composerPicturesBudget	max	
+composerPicturesNotSent		
 composerReplacesLast		
 composerTextTooBig	max	
 composerTooLargeForHome		
@@ -1893,6 +1922,7 @@ devicesSourceTooOldNext
 devicesSourceWentBack	device	
 devicesTakesNoWork	device	
 devicesTerminalControlOnly	here	
+devicesTerminalJoinNotSaved	here,home	
 devicesTerminalJoinedControlOnly	here,home	
 devicesTerminalWorkOnly		
 devicesUpdateApp		
@@ -1914,6 +1944,7 @@ devicesWorkJoinHeldNext
 devicesWorkJoinHeldTitle		
 devicesWorkJoined		
 devicesWorkSavedByNewer		
+devicesWorkWelcomeNotSaved	here,home	
 dialogAdd		
 dialogAttach		
 dialogCancel		
@@ -1965,6 +1996,7 @@ feedBatchQueued	label,place,project
 feedBatchQueuedHost	label,project	
 feedBatchRetried	label,project	
 feedBatchSentBack	project,reason,title	
+feedBatchStoryTooLong	label,project,titles	
 feedBatchTrial	label,project	
 feedBatchTrialFailed	checks,label,project	
 feedBatchTrialFailedUnnamed	label,project	
@@ -2074,6 +2106,7 @@ feedRunsOnFromHere	here,name,where
 feedRunsOnHere	computer,here,name	
 feedRunsOnThere	name,where	
 feedServerReason	line,reason	
+feedSignedOff		
 feedStarted		
 feedStopped		
 feedTagCheckFinished	count,project	count
@@ -2364,7 +2397,6 @@ integrationsSlackSetupStepConnect
 integrationsSlackSetupStepCopy		
 integrationsSlackSetupStepPage		
 integrationsSlackSetupTitle		
-keptCap		
 keptChecks		
 keptChecksFailed		
 keptConflict		
@@ -2695,6 +2727,7 @@ menuWhatsNew
 mergeButtonAfterFixing		
 mergeButtonBatch		
 mergeButtonBranch		
+mergeButtonFailedChecks		
 mergeButtonOnceApproved		
 mergeButtonPullRequest		
 mergeButtonSendForReview		
@@ -2732,7 +2765,9 @@ mergedChangeOn	change,place
 mergedChangeOnHost	change	
 mergedChangeSkippedReview	change,place,who	
 mergedChangeSkippedReviewUnnamed	change,place	
+mergedChangeSkippingRules	change,place	
 mergedChangeWhereItLives	change	
+mergedChangeWithFailedChecks	change,place	
 mergedFiledNoShownStep	steps	
 mergedInCommit	commit	
 mergedInPull	change	
@@ -3211,6 +3246,7 @@ phoneCardsApprovalAsks	confirmation
 phoneCardsApprovalOnDevices	computer,devices	
 phoneCardsApprovalStillWaiting		
 phoneCardsApprovalTurnOn	computer	
+phoneCardsCameraNotAllowed		
 phoneCardsChooseFallback		
 phoneCardsChoosePhotos		
 phoneCardsChosen		
@@ -3687,6 +3723,7 @@ phoneSettingsDevices
 phoneSettingsFeaturesSummary		
 phoneSettingsFoldSplit		
 phoneSettingsFoldSplitScope		
+phoneSettingsFoldSplitScopeAndroid		
 phoneSettingsGeneral		
 phoneSettingsGoogleSignedIn		
 phoneSettingsGoogleSignedOut		
@@ -3712,6 +3749,8 @@ phoneSettingsProjectLabelsIcons
 phoneSettingsProjectLabelsNames		
 phoneSettingsSecretsApprovals		
 phoneSettingsSetUpAgain		
+phoneSettingsStylusTop		
+phoneSettingsStylusTopScope		
 phoneSettingsSwipeToDecide		
 phoneSettingsSwipeToDecideScope	device	
 phoneSettingsTextSize		
@@ -4252,10 +4291,12 @@ recordValidationResult
 recordValidationScenario		
 recordValidationSupplementary	action	
 recordWaitingDelivery	words	
+refuseACallIsOn		
 refuseACardCoversTheComputers		
 refuseACardCoversTheProjects		
 refuseARecordingIsRunning		
 refuseBrowserTabCannotBeFound		
+refuseCallFailed		
 refuseCardIsComingUp		
 refuseCloseTheOpenDialogFirst		
 refuseCommandSearchIsOpen		
@@ -4265,10 +4306,12 @@ refuseEveryProjectIsShown
 refuseFirstMateCannotControl		
 refuseFirstMateShownNow		
 refuseInfinitaryCouldNotConfirmHowThisCopy		
+refuseLiveVoiceUnavailable		
 refuseNoCardIsShown		
 refuseNoCardIsShownOrPutAside		
 refuseNoCardThreadIsReadAboveIts		
 refuseNoCardsAreOpen		
+refuseNoLiveVoiceModel		
 refuseNoMessageToRevert		
 refuseNoOtherCardIsNew		
 refuseNoPageToPointAt		
@@ -4684,6 +4727,10 @@ settingsAutomationFriday
 settingsAutomationHistory		
 settingsAutomationInsert		
 settingsAutomationInsertDetail		
+settingsAutomationInsertEvents		
+settingsAutomationInsertMissedRuns		
+settingsAutomationInsertScheduledTime		
+settingsAutomationInsertTimeZone		
 settingsAutomationKeptCheck		
 settingsAutomationKeptCheckUnfinished	time	
 settingsAutomationKeptDescription		
@@ -4795,6 +4842,7 @@ settingsAutomationTuesday
 settingsAutomationTurnOn		
 settingsAutomationTurnOnLabel		
 settingsAutomationTurnOnQuestion		
+settingsAutomationUnreadable		
 settingsAutomationUpdateForTimes		
 settingsAutomationUpdateHomeForTimes		
 settingsAutomationVersion	version	
@@ -5791,6 +5839,44 @@ settingsLevelsTurnOff
 settingsLevelsTurnOffLabel	model	
 settingsLevelsUsedAt	levels	
 settingsLevelsUsedNone		
+settingsLiveVoiceActions		
+settingsLiveVoiceAddKey		
+settingsLiveVoiceCannotCall		
+settingsLiveVoiceCheckLimited	model	
+settingsLiveVoiceCheckNetwork	model	
+settingsLiveVoiceCheckNoAccount	model	
+settingsLiveVoiceCheckRefused	model	
+settingsLiveVoiceCheckSignIn	model	
+settingsLiveVoiceCheckTimeout	model	
+settingsLiveVoiceChecking	model	
+settingsLiveVoiceChoice		
+settingsLiveVoiceCostGemini		
+settingsLiveVoiceCostGrok		
+settingsLiveVoiceHeading		
+settingsLiveVoiceKeyLabel		
+settingsLiveVoiceKeyNotKept		
+settingsLiveVoiceKeyNote		
+settingsLiveVoiceKeyPlaceholder		
+settingsLiveVoiceKeyRejected		
+settingsLiveVoiceKeySave		
+settingsLiveVoiceKeyTitle		
+settingsLiveVoiceKeysFrom	url	
+settingsLiveVoiceLine	model,provider	
+settingsLiveVoiceModels		
+settingsLiveVoiceNoModels		
+settingsLiveVoiceOff		
+settingsLiveVoiceRemoveKey		
+settingsLiveVoiceReplaceKey		
+settingsLiveVoiceShared	model,provider	
+settingsLiveVoiceSubtitle		
+settingsLiveVoiceTalkThrough	model	
+settingsLiveVoiceTurnOff		
+settingsLiveVoiceTurnOn		
+settingsLiveVoiceTurnOnTitle	model	
+settingsLiveVoiceUnavailable	model	
+settingsLiveVoiceUseModels		
+settingsLiveVoiceUseResult		
+settingsLiveVoiceUseToken		
 settingsLocalSeatEndpoint		
 settingsLocalSeatEndpointDescription	url	
 settingsLocalSeatEndpointLabel		
@@ -5874,7 +5960,10 @@ settingsPanelsWaitsForKnowledge
 settingsPanelsWaitsForRule		
 settingsPersonalResourcesPolicyRefused		
 settingsPhoneAccountsThere	home	
+settingsPhoneAutomationActive	count	count
 settingsPhoneAutomationLead		
+settingsPhoneAutomationPaused	active,count	count
+settingsPhoneAutomationUnreadable	summary	
 settingsPhoneAutomationsThere	home	
 settingsPhoneByFirstMate		
 settingsPhoneLastRan		
@@ -5885,6 +5974,8 @@ settingsPhoneNoProjects	home
 settingsPhonePauseAllAsk	count	count
 settingsPhoneProjectsThere	home	
 settingsPhoneRunbooksLead		
+settingsPhoneRunbooksOff	count,on	count
+settingsPhoneRunbooksOn	count	count
 settingsPhoneSave		
 settingsPhoneSignIn	action,where	
 settingsPhoneSignInAction		
@@ -6398,6 +6489,7 @@ settingsSecretsHistoryExported
 settingsSecretsKeptDecisionModels		
 settingsSecretsKeptForProgram		
 settingsSecretsKeptLeftOver		
+settingsSecretsKeptLiveVoice		
 settingsSecretsKeptSignIn		
 settingsSecretsKeptUsageReport		
 settingsSecretsKeptWebSearch		
@@ -7170,10 +7262,20 @@ shellProjectMoreCount	count	count
 shellProjectMoreMenu		
 shellProjectPillWords	idle,name,waiting,working	
 shellProjectShowAll		
+shellPromptCheckConnection		
+shellPromptConnectFirst		
+shellPromptFirstTask		
+shellPromptFirstTaskVoice	key	
+shellPromptFirstTaskVoiceShort	key	
 shellPromptMessageFirstMate		
 shellPromptReturnToMessage	key	
+shellPromptReturnToMessageShort	key	
+shellPromptReturnToMessageShortest	key	
 shellPromptTranscribing		
 shellPromptTranscribingShort		
+shellPromptVoice	key	
+shellPromptVoiceShort	key	
+shellPromptVoiceShortest	key	
 shellReducedMotionChangeLinux		
 shellReducedMotionChangeMac		
 shellReducedMotionCrewSubject		
@@ -7455,6 +7557,7 @@ uiPictureViewerPause
 uiPictureViewerPicturesFrom	title	
 uiPictureViewerPlay		
 uiPictureViewerPrevious		
+uiPictureViewerRemove		
 uiPictureViewerReplay		
 uiPictureViewerSaveFailed		
 uiPictureViewerSaveToDownloads		
@@ -7567,6 +7670,7 @@ updateForkTrackRunning
 updateForkTrackUpstream		
 updateInstallerNoStart		
 updateLinuxInstallerNeeds	needs	
+updateMacNotStaged		
 updateNotFollowed		
 updateNotInstalled		
 updatePasswordFreeAsk		

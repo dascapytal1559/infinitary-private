@@ -528,6 +528,7 @@ A GitLab project's direct-pr task delivers the way a GitHub one does: the crewma
   - every pipeline on the head counts - a branch pipeline, a merge request pipeline (`refs/merge-requests/<N>/head`) - and so does a merged-results or merge-train pipeline (`.../merge`, `.../train`), whose own commit is a merge of the head into the target branch: the app reads that commit's parents and counts it only when the head is one of them;
   - a later pipeline on the same ref for the same head stands for that ref, the way a rerun does on GitHub, and every earlier one there is set aside, so a pipeline a person cancelled and ran again at that head holds nothing once the new one passes; pipelines on different refs all count;
   - only a pipeline GitLab counts toward its ref's status (its `ci_sources`: one started by a push, a person, the API, a trigger, a schedule or a merge request) stands for its ref or is set aside there; a child pipeline, a Web IDE pipeline or a security or on-demand scan pipeline counts beside it, whichever ran later;
+  - a reading opens at most six merged-result commits, newest first; a merged-results or merge-train pipeline of the merge request left unopened past them, not set aside, might be the head's, so it marks the reading incomplete; pipelines that need no such read - on the head, for an earlier head on the branch or the merge request's head ref, or set aside - never do, however many the merge request has run;
   - each counted pipeline is one check and each of its jobs another; pagination limits mark the reading incomplete rather than inventing a pending check;
   - a running, created, pending, scheduled or waiting job or pipeline is `pending`; a failed one is `failure`, a cancelled one `cancelled`, a skipped one `skipped`;
   - a manual job a person must start, and a pipeline GitLab marks `manual`, carries `manual`: it waits to be started, and holds the change as GitLab refuses to merge a blocked pipeline when pipelines must succeed, with nothing running for a wake (INF-4552);
@@ -939,6 +940,8 @@ The owner's verdict: git is bundled with the app, the GitHub Desktop model, beca
 - **Who runs it** (`src/core/workspace/bundledGit.ts`, taken once by each composition with `adoptBundledGit`: the app's own and the work mode's, `docs/helper.md` "Running"): every host git (`git.ts`) runs the tree for `process.arch` by path, with the environment dugite's `setupEnvironment` gives it (`GIT_EXEC_PATH`, `GIT_TEMPLATE_DIR`, `GIT_CONFIG_SYSTEM`, which includes the Mac's `/etc/gitconfig`); the person's own `~/.gitconfig` still applies.
   `hostEnv` puts `git-bin/` - holding only the launcher `git`, which runs the tree named by `INFINITARY_GIT_DIR` with the same three variables, or else steps aside once for the next git on the search path - first on every child's search path, so a crewmate's shell, and the shells Claude's client runs, find the app's git first.
   The git sign-in environment above rides every one of those runs unchanged.
+- **A read never blocks a commit**: every command the app's git runner runs (`git()` in `git.ts`) carries `GIT_OPTIONAL_LOCKS=0`, so a `git status` in a project's folder or a working copy never takes `index.lock`, which a commit the person or a crewmate makes at that moment needs.
+  A command that has to write the index, such as the fast-forward after a merge, still takes the lock, and a crewmate's shell runs git with its usual locks.
 - **Without it**: an unpackaged checkout that has not vendored the trees (any platform but macOS), or whose Mac could not build the launcher, runs the git on its search path, as before; `INFINITARY_SYSTEM_GIT=1` asks for that on purpose in dev and e2e, and a packaged app ignores it.
 - **A limit**: Apple's git reads its own system config, which names the Mac keychain's credential helper; the app's git does not, and that helper is not part of it.
   A plain host reached over `https://` whose sign-in only that helper held now answers nothing under the app (git fails at once, never prompts).
@@ -1256,13 +1259,16 @@ It is stored only at that version, when a rule or a failed check holds the pull 
 GitHub must also say this sign-in may skip every rule set holding a merge to the default branch: `GET .../rules/branches/{branch}`, then each rule set's `current_user_can_bypass` (always, pull requests only or exempt; `GitHubForge.branchRules`).
 A conflict, a draft, GitHub still working it out, or a hold outside the rule sets, such as classic branch protection, is refused.
 The review names each rule that can hold a merge, in plain words with its rule set (`mergeRuleWords`), and each failed check; rules that only guard creating, deleting or force-pushing the branch, or the repository itself (creating, deleting, renaming, transferring, visibility), are not named and need no permission to skip.
-The host draws them at the end of the card (`.inf-call`, `src/core/orchestrator/requestStrips.ts`) and names the button "Merge, skipping the rules".
+A rule set whose skip right is exempt is named apart, as one the sign-in is exempt from, and none of its rules is named as skipped (`MergeSkips.exempt`): GitHub applies none of them to that sign-in, so the merge skips none of them.
+When every rule set holding the branch is exempt, a pull request GitHub still holds (`blocked` or `behind`) is held by something outside them and is refused like any hold outside the rule sets, and what the review merges past is its failed checks alone.
+The host draws them at the end of the card (`.inf-call`, `src/core/orchestrator/requestStrips.ts`) and names the button "Merge, skipping the rules", or "Merge with failed checks" when the review skips no rule.
 Before the card goes up and again on the click, the host reads it fresh: a moved version, a closed pull request, or a rule or failed check the review did not name sends nothing.
 Only the captain's click sends it; who merges, `settle_task` and a kept merge approval never do, and an ordinary review never sets `bypass_rules`.
 The review is marked sent first, then GitHub's asynchronous merge goes once (`PUT .../merge-async` with `sha`, `squash`, `direct_merge` and `bypass_rules: true`, at API version 2026-03-10), and its result is read by its id as every asynchronous merge's is ("The host's merge queue").
 A result the app could not read, or a transport failure, is unknown, and the pull request is read once to see whether it merged.
 Nothing is ever sent again for that review: a second click, a restart or a revised card naming it answers from the record.
 Its merge card's `after` says whether the task continues or closes.
+Either way the merge's line says it merged skipping the branch rules, or with failed checks when the review skipped no rule, saved as a fact worded in the reader's language (`mergedPastRulesLine`).
 Every crewmate, whatever its task's delivery, is told never to merge a pull request or push to a default branch from its shell, even when its goal names that merge: the captain's ask for an admin merge is this card, and a task that cannot prepare it, such as an operation, whose `check_change` refuses `skipRules`, reports it for the first mate to route (`buildCrewmateSystemPrompt`).
 The first mate is told an operation has no merge card, so it is never a merge nor a merge card to prepare: it steers the crewmate whose task owns the pull request to that card, or starts one of another kind (`spawn_crewmate`'s `constraints`).
 Both are served, not enforced: a crewmate's shell can still reach the project's host through the person's own GitHub CLI sign-in, with none of the app's tools between (INF-4362).
@@ -1278,10 +1284,11 @@ Under the always and pull-requests-only rights GitHub holds the pull request (`m
 The exempt right reads differently, because GitHub does not apply the rule set to an exempt sign-in.
 With the required check failed, its pull request reads `unstable`, not `blocked`, which the app reads as clean, and GitHub logs the merge as passing the rules, not as a bypass.
 So the skip review is stored there only because a check failed: with every check passed it would be refused ("nothing holds pull request ..."), leaving the ordinary review, and an ordinary merge under the exempt right was not tried.
-Its card still says it skips the branch rules and names both rules, though GitHub records no skip.
+Its review and card say the sign-in is exempt from the rule set and name the failed check as what the merge goes past, as GitHub records it.
 Not established: GitHub Enterprise Server.
 Evidence: `tests/e2e/request-merge.spec.ts` ("a merge that skips the branch rules ...") has a scripted crewmate prepare an adopted release pull request held by a review rule and a failed check, reads the rules and the check off the card, finds nothing sent before the captain's key and one asynchronous merge with `bypass_rules` after it, and refuses the same review on a revised card.
-`mergeReviews.test.ts` holds each refusal word for word, the review marked sent before the request, and every outcome of the one send: merged, refused, unknown, a lost answer read back as merged, and a second click that sends nothing.
+`mergeReviews.test.ts` holds each refusal word for word, the review marked sent before the request, and every outcome of the one send: merged, refused, unknown, a lost answer read back as merged, and a second click that sends nothing; it also holds the line of a merge that skipped no rule, and `settleFeed.test.ts` holds that line in Activity when the task continues.
+It also holds the exempt reading: the review's words and its stored skips under an exempt rule set alone and beside one the sign-in may skip, the refusals under exempt rule sets alone, and a click that sends nothing once a rule set read as exempt could be skipped; `requestStrips.test.ts` holds the card's words and `crewmateCards.test.ts` its button.
 
 ### The host's merge queue
 
@@ -1454,6 +1461,7 @@ Each fetch and the push wait at most `REMOTE_TIMEOUT_MS` on the place the projec
 A call that limit ends fails the pass, so the next one reads again, and a change is never left out for a branch that could not be read in time.
 The combined version is pushed with a lease to a branch the app owns, `infinitary-batch/<id>` (`BATCH_BRANCH_PREFIX`), and opened as one pull request with the captain's sign-in.
 A batch of one carries its change's own title and story, so it reads as that change's pull request would.
+So confirming a story on the pushed branch counts it, the words around it included, against the host's limit on a description, as a pull request of the change's own is counted before publishing, and refuses one the limit cannot hold (`ChangePresentations.confirmBranch`).
 A batch of several is titled in the app's plain words, `merge N approved changes`, with no convention added (`batchTitle`), and its description holds each change's story under its title (`ChangePresentations.batchRegion`).
 Where the project lives a description has a limit, 65,536 characters on GitHub, 1,048,576 on GitLab and 32,768 on Bitbucket (`presentationBodyLimit`), and a large batch's stories can pass it together though each fits alone (`batchDescription`, `src/core/batches/description.ts`).
 Then the description keeps the list of changes, says how many stories follow below it, and holds the stories that fit, in order.
@@ -1461,10 +1469,12 @@ The rest follow in order in the app's own comments on the pull request, each wit
 Each time the description is written, the app reads its own marked comments back and keeps them in step: a changed one is rewritten, a missing one posted and one left over deleted (`BatchStories.continueIn`, `src/core/batches/stories.ts`; `Forge.ownComments`).
 So no comment carries a story the batch no longer holds, a restart writes nothing again, and a comment whose answer was lost is never posted twice.
 A comment the host refuses is tried again on a later pass, and the batch goes on.
-A story too long for a comment of its own is never cut: it is a missing story, as below.
+A story too long for the place left for it, a comment of its own or, where the app writes no comments, the description beside the list, is never cut (`tooLong`).
+A batch of one whose story still passes the description's limit, with the batch's own notes beside it or confirmed by an app that did not count it, opens with the words around the story and without it (`batchOfOneDescription`).
+Either way Activity says once for that version of its change that the story is longer than one description or comment holds (`BATCH_WORDS.storyTooLong`), and the description is not written again for it until a member's story is revised (`Batches.revise`).
 When its members change, the same pull request takes the new version, and its title and description are rewritten at the version just read.
 Each host refuses a rewrite of a pull request that moved since that read, Bitbucket by the app reading it again first, so a refused one is sent again on the next pass (`BatchStories.describe`).
-A story that cannot be written into the description or a comment, such as one whose picture could not be sent, never keeps the batch from opening: the pull request opens or is rewritten without it, Activity names the missing story once for that version of its change (`BATCH_WORDS.noStory`), and each pass writes the description again until every story is in it.
+Any other story that cannot be written into the description or a comment, such as one whose picture could not be sent or one with no room left beside the others where the app writes no comments, never keeps the batch from opening: the pull request opens or is rewritten without it, Activity names the missing story once for that version of its change (`BATCH_WORDS.noStory`), and each pass writes the description again until every story is in it.
 
 The host's own reading decides what happens next, on each pass of the tick and after each change of the line (`Batches.follow`).
 A project's record has one writer at a time: a pass keeps the record it read through its work where the project lives, so an approval, a withdrawal and a declared fix each take their turn behind the pass at work, and none is saved over (`Batches.write`).

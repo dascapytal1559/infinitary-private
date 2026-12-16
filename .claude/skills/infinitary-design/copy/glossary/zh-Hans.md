@@ -43,6 +43,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | builder (the crewmate whose change a review reads) | 构建者 | The crewmate whose change a review reads; 服务商 as in 构建者的服务商. |
 | built in place | 就地构建 | |
 | Calendar, Drive, Docs, Sheets (Google's products) | 日历、云端硬盘、文档、表格 | Google's own Simplified Chinese names; Gmail stays Gmail. |
+| call (a voice call with the first mate) | 通话 | Kept apart from 调用, one request an integration sends. |
 | call (one request an integration action sends) | 调用 | “停止了这次调用”. |
 | Can run your first mate, Runs your first mate (a computer's switches) | 可以运行你的大副; 运行你的大副 | Same verb as the runner's fixed reason. |
 | captain | 船长 | The ship's captain, the word a crew uses. |
@@ -84,6 +85,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | estimate / estimated (cost) | 估算 | As in 估算美元. |
 | evidence / source | 证据 / 来源 | A finding's support and what it cites. |
 | exclusive full screen (a game's display mode) | 独占全屏 | As games name it in their display settings. |
+| exempt (from a host's rule set) | 不受……约束 | 「不受规则集 X 约束」; the rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | 额外用量 | |
 | feed / activity | 动态 | |
 | feedback (/feedback, to Infinitary's maker) | 反馈 | “发送反馈”; the card's button is “提交反馈”. |
@@ -125,6 +127,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | level (a model's level; also "slot") | 级别 | The Models board's Premium / High / Med / Low; "slot" and "slotted model" say the same thing. |
 | link (to add a device) | 链接 | The one-time link that adds a computer or phone. |
 | live validation | 实测验证 | Trying the change for real; kept apart from the checks. |
+| live voice / live voice model | 实时语音 / 实时语音模型 | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |
 | log (a check's kept output) | 日志 | Distinct from the record, 记录. |
 | loopback (a computer's own network address) | 环回接口 | The computer's own network address. |
 | maintainers (of another project, who review a contribution) | 维护者 | |
@@ -197,6 +200,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | reviewer (Automatic review's) | 审查者 | The decision model that checks an action under Automatic review. |
 | revision (of a record) | 修订 | 修订 {revision}. |
 | rigor levels: Quick, Default, Careful | 快速、默认、谨慎 | A record cell reads 快速把关, and a settings line reads 把关：谨慎. |
+| rule set (the host's own) | 规则集 | GitHub's Chinese docs. |
 | Runbooks | 操作手册 | |
 | Runs on | 运行于 | |
 | Save secret / Don't save (an ask for a secret) | 保存机密 / 不保存 | The ask card's buttons; never the word for keep. |
@@ -216,6 +220,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | stop | 停止 | |
 | story (a change's) | 改动说明 | |
 | subscription | 订阅 | |
+| tablet | 平板电脑 | An iPad or an Android tablet. |
 | tag (a name a project gives one commit, such as v1.2.0) | 标签 | Git's word in GitHub's Simplified Chinese; the sentence names a pattern or the work it holds, which keeps it apart from a task's tag. |
 | tag (a project's name for a kind of task) | 标签 | The app's own word in Settings → Projects and in Tasks, and GitHub's Simplified Chinese word for a label; counted with 个. A tab is written 标签页 to keep the two apart. |
 | take over (another computer's first mate) | 接手 | The app's own button. |

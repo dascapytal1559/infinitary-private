@@ -46,6 +46,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | builder (the crewmate whose change a review reads) | Ersteller | The crewmate whose change a review reads; "der Anbieter des Erstellers". |
 | built in place | direkt im Ordner gebaut | Says where the work happened without "in place" jargon. |
 | Calendar, Drive, Docs, Sheets (Google's products) | Kalender, Drive, Docs, Tabellen | Google's own German names; Gmail stays Gmail. |
+| call (a voice call with the first mate) | Anruf | Masculine; the same word as an integration's "Aufruf" would blur the two, so a voice call is always "Anruf". |
 | call (one request an integration action sends) | Aufruf | Masculine; "{place} hat den Aufruf gestoppt". |
 | Can run your first mate, Runs your first mate (a computer's switches) | Kann deinen ersten Offizier ausführen; Führt deinen ersten Offizier aus | Same verb as the runner's fixed reason. |
 | captain | Kapitän | The usual word a ship's crew uses; masculine default form, see Register. |
@@ -89,6 +90,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | estimated (Usage) | geschätzt | |
 | evidence | Belege | "Widersprüchliche Belege" |
 | exclusive full screen (a game's display mode) | exklusives Vollbild | As games name it in their display settings. |
+| exempt (from a host's rule set) | ausgenommen | The rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | zusätzliche Nutzung | |
 | feed / activity | Aktivität | |
 | feedback (/feedback, to Infinitary's maker) | Feedback | "Feedback senden"; the card's button is "Feedback absenden". |
@@ -128,6 +130,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Leave (a device) | Verlassen | "{name} hat deine Geräte verlassen." |
 | level (premium / high / medium / low) | Stufe | Settings → Models places; "model slots" is Modellstufen, never Slots. |
 | live validation | Live-Prüfung | Trying the change for real; kept apart from "Überprüfungen". |
+| live voice / live voice model | Live-Sprache / Live-Sprachmodell | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |
 | log (a check's kept output) | das Log | "Protokoll" already names the task's record. |
 | loopback (a computer's own network address) | Loopback | Neuter ("das Loopback"); the computer's own network address. |
 | main message | Hauptnachricht | |
@@ -193,6 +196,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | reviewer (the one Automatic review uses) | Reviewer | Masculine ("der Reviewer"), matching "das Review". |
 | revision (of a knowledge entry) | Revision | "Revision 3"; kept apart from "Version" |
 | rigor levels: Quick, Default, Careful | Schnell, Standard, Sorgfältig | "{care} rigor" is "Sorgfalt: {care}". |
+| rule set (the host's own) | Regelsatz | GitHub's German docs. |
 | run (of an automation) | Lauf, laufen | "Nächster Lauf", "Zuletzt gelaufen", "Läuft". |
 | Runbooks | Leitfäden | Plain word for a settings section a non-developer reads. |
 | Runs on | Läuft auf | |
@@ -211,6 +215,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | stop | stoppen | |
 | story (a change's) | Geschichte | |
 | subscription | Abo | The short everyday word. |
+| tablet | Tablet | Neuter ("das Tablet"); an iPad or an Android tablet. |
 | tag (a name a project gives one commit, such as v1.2.0) | Tag | Git's own word, kept as in German developer tools; neuter, "das Tag". "Ein Tag erreicht" for work a tag holds. |
 | tag (a project's name for a kind of task) | Tag | The loanword the app's catalog already uses and German software commonly says; neuter ("das Tag", "ein Tag"), plural "Tags". Tagging a task is "taggen" ("getaggt"), and a task "trägt" its tags. |
 | task | Aufgabe | Feminine. |

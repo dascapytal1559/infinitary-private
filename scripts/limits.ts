@@ -232,6 +232,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       way: "an answer past 16 MB is read as a failed request, which the crewmate reads in fixed words and may ask again",
     },
   },
+  // A live voice model list or session token from Google is a few kilobytes; the bound keeps a broken answer out of memory.
+  "src/core/call/liveVoiceKeys.ts": {
+    MAX_REPLY_BYTES: physical(
+      "an answer past 2 MiB is read as a failed request, which Settings shows as Google not answering; the person checks again later",
+    ),
+  },
   // INF-11689's approved plan, part 1: a picture follows "up to 5 named reference pictures".
   "src/core/image/pictureFiles.ts": {
     MAX_REFERENCES: {
@@ -334,6 +340,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "summarizes passing steps by state and always lists every non-success step; full steps remain on the direct read_workflow tool",
     ),
   },
+  "src/core/axi/appToolCommands.ts": {
+    // The 64 characters are the approved plan's (INF-13677, part commands-words-less-output).
+    TEMPLATE_PLACEHOLDER_MAX: record(
+      "a longer description shows the field's name in the call template; <command> <verb> --help --full reads the description whole",
+    ),
+  },
   "src/core/axi/cli.ts": {
     // axi.md's truncation principle, in the plan the captain approved and docs/axi-commands.md records.
     REFUSAL_QUOTE_MAX_CHARACTERS: record(
@@ -394,6 +406,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
     RENEWAL_LINES_MAX: physical(
       "a renewal keeps the client's newest refresh lines; the earlier ones of that run drop",
+    ),
+  },
+  "src/core/update/macUpdateFailures.ts": {
+    UPDATE_FAILURE_RECORD_MAX: physical(
+      "the oldest failed update tries drop so the local file stays small; the newest 200 are kept",
     ),
   },
   "src/core/claude/claudeSessionOptions.ts": {

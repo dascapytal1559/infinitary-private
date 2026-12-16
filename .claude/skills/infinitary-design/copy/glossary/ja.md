@@ -41,6 +41,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | builder (the crewmate whose change a review reads) | ビルダー | The crewmate whose change a review reads; ビルダーのプロバイダー. |
 | built in place | その場で作成 | Delivery with no branch or pull request. |
 | Calendar, Drive, Docs, Sheets (Google's products) | カレンダー、ドライブ、ドキュメント、スプレッドシート | Google's own Japanese names; Gmail stays Gmail. |
+| call (a voice call with the first mate) | 通話 | Kept apart from 呼び出し, one request an integration sends. |
 | call (one request an integration action sends) | 呼び出し | 「呼び出しを停止」. |
 | Can run your first mate, Runs your first mate (a computer's switches) | 一等航海士を実行できる; 一等航海士を実行している | Same verb as the runner's fixed reason. |
 | captain | 船長 | The usual word for a ship's captain, used as a form of address (「ようこそ、船長」). |
@@ -89,6 +90,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | estimate / estimated (cost) | 推定 | As in 推定値 and 推定（米ドル）; the command search keeps 見積もり as a search word. |
 | evidence / source | 根拠 / 出典 | A finding's support and what it cites. |
 | exclusive full screen (a game's display mode) | 排他的フルスクリーン | As games name it in their display settings. |
+| exempt (from a host's rule set) | 免除 | 「適用を免除されている」; the rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | 追加使用量 | |
 | feed / activity | アクティビティ | The pane's name. |
 | feedback (/feedback, to Infinitary's maker) | フィードバック | 「フィードバックを送信」. |
@@ -131,6 +133,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | level (a model's level; also "slot") | レベル | The Models board's Premium / High / Med / Low; "slot" and "slotted model" say the same thing. |
 | link (to add a device) | リンク | The one-time link that adds a computer or phone. |
 | live validation | 実地検証 | Trying the change for real; kept apart from チェック. |
+| live voice / live voice model | ライブ音声 / ライブ音声モデル | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |
 | local merge | ローカルマージ | Delivery pill. |
 | log (a check's kept output) | ログ | Plain loanword, distinct from the record, 記録. |
 | log in (to a computer's user account) | ログイン | Kept apart from サインイン, which is for services. |
@@ -200,6 +203,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | reviewer (the automatic review's) | レビュー担当 | The model that checks each action under 自動レビュー, as Settings calls it. |
 | revision (of a record) | 改訂 | 「改訂 {revision}」. |
 | rigor (the level) | 慎重さ | 「慎重さ：{care}」 replaces "{care} rigor". |
+| rule set (the host's own) | ルールセット | GitHub Japanese docs. |
 | Runbooks | ランブック | Settings section name. |
 | Runs on | 実行先 | Record label. |
 | Save secret / Don't save (an ask for a secret) | シークレットを保存 / 保存しない | The ask card's buttons; never the word for keep. |
@@ -219,6 +223,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | story (a change's) | ストーリー | |
 | subscription | サブスクリプション | The name on the bill. |
 | System Settings (macOS) | システム設定 | macOS's own name. |
+| tablet | タブレット | An iPad or an Android tablet. |
 | tag (a name a project gives one commit, such as v1.2.0) | タグ | Git's word, as Japanese developer tools say it; the sentence names commits or patterns, which keeps it apart from a task's tag. |
 | tag (a project's name for a kind of task) | タグ | The app's own word and the standard loanword in Japanese software; no plural form. 「タグを付ける」 for tagging a task, 「タグ別」 for By tag. |
 | task | タスク | Standard in Japanese software. |

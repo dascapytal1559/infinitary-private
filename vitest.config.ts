@@ -52,6 +52,9 @@ const isolatedUnit = [
   "src/core/runbooks/runbooks.scanReads.test.ts",
   "src/core/tasks/keptJobs.reads.test.ts",
   "src/core/userBin.keptLookup.test.ts",
+  // Counts the resolver's walks by mocking ../claude/claudeTranscript, which a
+  // shared worker may already hold through the resolver's other importers.
+  "src/core/observe/transcriptSource.test.ts",
   // Stands in for a runtime without ML-KEM by mocking node:crypto, which a
   // shared worker may already hold through another file's import.
   "src/core/standby/noKem.test.ts",
@@ -62,6 +65,10 @@ const isolatedUnit = [
   // shared worker may already hold through another file's import.
   "src/core/devices/joinedHome.test.ts",
   "src/core/devices/firstMates.test.ts",
+  // Holds the record open as a Windows program may by mocking node:fs, which
+  // a shared worker may already hold through identity's other importers.
+  "src/core/helper/workRecordHeld.test.ts",
+  "src/main/view/viewRecordHeld.test.ts",
   // Writes half a step-log line and fails, as on a full disk, by mocking node:fs.
   "src/core/homeMove/handOverJournal.test.ts",
   // Builds every catalog line's request from any value by mocking ../pi/appTools,
@@ -236,11 +243,13 @@ const isolatedUnit = [
   // Its Photos readiness checks replace child_process.spawn with an owned stream.
   "tests/phone-photos.test.ts",
   "tests/phone-logs.test.ts",
-  // It loads electron-builder's file matcher, whose builder-util installs
-  // source-map-support for the whole process; every later stack in a shared
-  // worker then names compiled lines, and the statement census names the wrong
-  // source line.
+  // Each loads electron-builder code (its config loader and file matchers,
+  // its icon converter) whose builder-util installs source-map-support for the
+  // whole process; every later stack in a shared worker then names compiled
+  // lines, and the statement census names the wrong source line.
   "tests/linux-native-modules.test.ts",
+  "tests/app-icon.test.ts",
+  "tests/packaged-files.test.ts",
   // Its fixed-clock migration comparison must not inherit a warmed template.
   "tests/helpers/database.test.ts",
   // It loads the Claude SDK through the seat's harness.
@@ -251,6 +260,8 @@ const isolatedUnit = [
   "tests/before-after-pictures-eval.test.ts",
   // It loads the Claude SDK through the eval runner's Claude session factory.
   "tests/tool-arm-eval.test.ts",
+  // It loads the Claude SDK through claudeAuth.ts, which reads the account folder record it seeds.
+  "tests/bench-crew-login.test.ts",
   // It loads the Claude SDK through the next-call fork's live driver.
   "tests/next-call-eval.test.ts",
   // It loads the Claude SDK through claudeCrewmateTools, whose import sets an environment variable.

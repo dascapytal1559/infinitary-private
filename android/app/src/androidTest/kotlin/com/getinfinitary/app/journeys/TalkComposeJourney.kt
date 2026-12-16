@@ -127,7 +127,8 @@ class TalkComposeJourney : TalkJourney() {
                     requireThat(count(By.res("message-box")) == 1, "One message box on Home")
                     composerBounds("after the tabs")
                 }
-            } else {
+            } else if (!isWide()) {
+                // Beside the sidebar the message box is Home's column, so a wide screen shows it on every tab.
                 fact("$name runs to the foot with no message box over it") { requireAbsent(By.res("message-box"), "a message box on $name") }
             }
         }
@@ -194,6 +195,15 @@ class TalkComposeJourney : TalkJourney() {
             // opens the system's share sheet; on an emulator SystemUI leaves the preview out for this extra.
             clip.description.extras = PersistableBundle().apply { putBoolean(SUPPRESS_CLIPBOARD_PREVIEW, true) }
             clipboard.setPrimaryClip(clip)
+        }
+        // A long press with the keyboard down raises it, which moves the box and its open menu after the menu is read, so a
+        // tap on Paste lands where the menu was. With the keyboard up first, the menu opens where it stays.
+        tap(By.res("message-input"))
+        requireVisible(By.res("hide-keyboard"), "the keyboard-down button the raised keyboard brings")
+        var last: Rect? = null
+        requireSoon("The message box never came to rest above the raised keyboard") {
+            val now = device.findObject(By.res("message-input"))?.visibleBounds
+            (now != null && now == last).also { last = now }
         }
         requireVisible(By.res("message-input"), "the message box").longClick()
         tap(By.text("Paste"))

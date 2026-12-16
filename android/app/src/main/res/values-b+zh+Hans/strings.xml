@@ -419,6 +419,16 @@
     <string name="activityPanelLinesLabel">动态条目</string>
     <string name="activitySearchedWebWith">用 %2$s 在网上搜索了“%1$s”</string>
     <string name="attachCancelled">已取消 %1$s</string>
+    <string name="automationDaysEveryDay">每天</string>
+    <string name="automationDaysFridays">每周五</string>
+    <string name="automationDaysMondays">每周一</string>
+    <string name="automationDaysSaturdays">每周六</string>
+    <string name="automationDaysSundays">每周日</string>
+    <string name="automationDaysThursdays">每周四</string>
+    <string name="automationDaysTuesdays">每周二</string>
+    <string name="automationDaysWednesdays">每周三</string>
+    <string name="automationDaysWeekdays">工作日</string>
+    <string name="automationDaysWeekends">周末</string>
     <string name="automationEventsSkipped">已跳过的事件</string>
     <string name="automationKeptOffer">自动化现在会以“%1$s”答复“%2$s”，不出卡片 - %3$s</string>
     <string name="automationLooksFailing">自 %1$s 起，每次查看新事件都失败了，因此大副收不到任何新内容。一旦查看成功，它会自动恢复运行。</string>
@@ -437,6 +447,7 @@
     <plurals name="automationPanelPausedCount">
         <item quantity="other">%1$s 个已暂停</item>
     </plurals>
+    <string name="automationPanelUnreadable">目前无法读取你的自动化。</string>
     <string name="automationPanelUnreadableSummary">无法读取</string>
     <string name="automationRunAlsoSkipped">已跳过 %1$s 个</string>
     <string name="automationRunFound">发现：%1$s</string>
@@ -445,10 +456,25 @@
     </plurals>
     <string name="automationRunSkippedState">已跳过</string>
     <string name="automationScreenedNote">未发送给你的大副：决定模型认为这些事件明显不符合此自动化的“仅当”条件。</string>
+    <string name="automationStateCompleted">已完成</string>
+    <string name="automationStateDraft">草稿</string>
+    <string name="automationStateEnabled">运行中</string>
     <string name="automationStateFailing">失败中</string>
+    <string name="automationStatePaused">已暂停</string>
     <string name="automationWaitsFor">仅当</string>
     <string name="automationWaitsForNote">你的大副只会处理符合此条件的事件。在设置中开启事件筛选时，明显不符合此条件的事件不会交给你的大副，但仍列在此自动化的记录中。</string>
     <string name="automationWaitsForPlaceholder">每个事件</string>
+    <string name="automationWhenDaily">每天 %1$s</string>
+    <string name="automationWhenEventUnknown">当前未连接的集成中发生某事时</string>
+    <string name="automationWhenEveryHour">每小时</string>
+    <plurals name="automationWhenEveryHours">
+        <item quantity="other">每 %1$s 小时</item>
+    </plurals>
+    <plurals name="automationWhenEveryMinutes">
+        <item quantity="other">每 %1$s 分钟</item>
+    </plurals>
+    <string name="automationWhenOnce">一次，%1$s</string>
+    <string name="automationWhenWeekly">%1$s %2$s</string>
     <string name="batchesControlNotBatched">%1$s 不按批发送改动，所以什么也没做。</string>
     <string name="batchesControlStartEmpty">%1$s 现在没有可以放进一批的等待中的改动，所以没有开始新的一批。</string>
     <string name="batchesControlStartOpen">%2$s 已经有 %1$s 开着，所以没有开始新的一批。它结束后下一批才会开始。</string>
@@ -1207,6 +1233,14 @@
     <string name="cardSinceSeenApproved">你批准了较早的版本 · %1$s</string>
     <string name="cardSinceSeenChose">你选择了“%1$s” · %2$s</string>
     <string name="cardSinceSeenSaw">自你看过的卡片以来 · %1$s</string>
+    <plurals name="cardSkipStripExempt">
+        <item quantity="other">%3$s 表示你的登录不受规则集 %2$s 约束，因此其中的规则都不会用于这次合并。</item>
+    </plurals>
+    <string name="cardSkipStripFailedCheck">未通过的检查</string>
+    <string name="cardSkipStripHeading">点击后会在 %1$s 上合并一次</string>
+    <string name="cardSkipStripMaySkip">%1$s 表示你的登录可以跳过每条规则。</string>
+    <string name="cardSkipStripNothingBefore">点击之前不会合并任何内容；拉取请求一旦改动，就不会合并任何内容。</string>
+    <string name="cardSkipStripRuleSet">规则集 %1$s</string>
     <string name="cardSoundUnplayable">无法播放这段声音。</string>
     <string name="cardSoundWord">声音</string>
     <string name="cardSpentStartAgain">有些停下的工作没有列在这里：选择之后请重新开始，它会在那个模型上运行。</string>
@@ -1260,8 +1294,6 @@
     <string name="cardThreadNewCount">%1$s 条新消息</string>
     <string name="cardThreadNoAnswer">未回答</string>
     <string name="cardThreadNoComment">没有评论</string>
-    <string name="cardThreadRemoveNamed">移除 %1$s</string>
-    <string name="cardThreadRemovePicture">移除图片</string>
     <string name="cardThreadReplyField">回复这张卡片</string>
     <string name="cardThreadRevisedBy">由 %1$s 修改</string>
     <string name="cardThreadRevisedByAfterClose">由 %1$s 在卡片关闭后修改</string>
@@ -1561,8 +1593,11 @@
     <plurals name="composerLines">
         <item quantity="other">%1$s 行</item>
     </plurals>
+    <string name="composerPictureOpen">打开 %1$s</string>
+    <string name="composerPicturePeekHint">点击或按 Enter 打开</string>
     <string name="composerPictureTooBig">该图片太大，未添加。每张图片最大 %1$s MB。</string>
     <string name="composerPicturesBudget">一条消息的图片合计最多 %1$s MB。</string>
+    <string name="composerPicturesNotSent">尚未发送的图片</string>
     <string name="composerReplacesLast">替换你的上一条消息</string>
     <string name="composerTextTooBig">该文本太大，未添加。粘贴的文本最大 %1$s MB。</string>
     <string name="composerTooLargeForHome">这条消息太长，无法一次发送到另一台电脑。请少附一些图片或缩短文件，或者更新那边的 Infinitary。</string>
@@ -2047,6 +2082,7 @@
     <string name="devicesSourceWentBack">%1$s 已回到之前运行的副本，因为它用这台电脑的代码构建的版本没有及时连上这台电脑。</string>
     <string name="devicesTakesNoWork">%1$s 不接工作。请在设置 → 设备中为它打开“可以接工作”。</string>
     <string name="devicesTerminalControlOnly">它可以在 %1$s 上打开的 Infinitary 中控制你的大副，不接工作。</string>
+    <string name="devicesTerminalJoinNotSaved">%1$s 无法保存该命令提供的内容，且该命令已被使用。请在 %2$s 上生成一个新的。</string>
     <string name="devicesTerminalJoinedControlOnly">已加入。%1$s 不为 %2$s 接工作。</string>
     <string name="devicesTerminalWorkOnly">它只接工作，无法控制你的大副。</string>
     <string name="devicesUpdateApp">更新应用</string>
@@ -2068,6 +2104,7 @@
     <string name="devicesWorkJoinHeldTitle">Infinitary 暂时无法打开你保存的工作</string>
     <string name="devicesWorkJoined">这台电脑的工作已并入你的大副：它的订阅、登录和任务现在都归你的大副所有，设置 → 设备中只显示一台电脑</string>
     <string name="devicesWorkSavedByNewer">这份工作由更新版本的 Infinitary 保存，所以这个版本不会改动它。请在这里安装那个更新的 Infinitary 以继续。</string>
+    <string name="devicesWorkWelcomeNotSaved">%1$s 无法保存 %2$s 应答时告知的内容。工作照常进行，%2$s 下次应答时会再试一次。</string>
     <string name="dialogAdd">添加</string>
     <string name="dialogAttach">附加</string>
     <string name="dialogCancel">取消</string>
@@ -2123,6 +2160,7 @@
     <string name="feedBatchQueuedHost">%2$s：项目的托管平台已把 %1$s 放入主分支的合并队列。队列的检查通过后，它会在那里合并。</string>
     <string name="feedBatchRetried">%2$s：%1$s 已重新合成，检查会再次运行。</string>
     <string name="feedBatchSentBack">%1$s：“%3$s”已从这批改动中退回：%2$s</string>
+    <string name="feedBatchStoryTooLong">%2$s：%1$s 已打开，但缺少 %3$s 的改动说明：它超出了项目托管处一条描述或评论能容纳的长度，因此这批改动无法带上它。</string>
     <string name="feedBatchTrial">%2$s：%1$s 在声明的修正获批前，就带着这个修正运行检查。修正在这个版本获批且这些检查通过后，这批改动会原样合并。</string>
     <string name="feedBatchTrialFailed">%3$s：带着声明的修正，以下检查失败，所以 %2$s 仍暂缓：%1$s。修正的船员会用新版本修好它。</string>
     <string name="feedBatchTrialFailedUnnamed">%2$s：带着声明的修正，检查失败，所以 %1$s 仍暂缓。修正的船员会用新版本修好它。</string>
@@ -2236,6 +2274,7 @@
     <string name="feedRunsOnHere">%3$s 现在运行于 %1$s。它的下一个任务会%2$s开始。</string>
     <string name="feedRunsOnThere">%1$s 现在改为%2$s运行。它的下一个任务会在那里开始；已在运行的任务会在开始的地方完成。</string>
     <string name="feedServerReason">%1$s · 服务器说明：%2$s</string>
+    <string name="feedSignedOff">船员在你的回复下结束了这份回答</string>
     <string name="feedStarted">已开始</string>
     <string name="feedStopped">已停止</string>
     <plurals name="feedTagCheckFinished">
@@ -2540,7 +2579,6 @@
     <string name="integrationsSlackSetupStepCopy">在应用的 Basic Information 页面，把它的 Client ID 和 Client Secret 复制到这里。</string>
     <string name="integrationsSlackSetupStepPage">按下打开 Slack 的页面，选择你的工作区，然后按 Create。Infinitary 填好的内容保持不变。</string>
     <string name="integrationsSlackSetupTitle">通过团队自己的应用连接 Slack</string>
-    <string name="keptCap">暂时无法合并：它在等你对修复尝试作出答复。你的合并会保留到那之后。</string>
     <string name="keptChecks">你的合并在等待：检查尚未全部通过。你的批准已保留。如果修复改变了工作，除非任务会自动合并，否则它的船员会再问你一次；如果没有改变，检查通过后就会合并。</string>
     <string name="keptChecksFailed">你的合并在等待修复：检查未通过。修复会带来一个新版本和新的检查：如果修复改变了工作，除非任务会自动合并，否则它的船员会用一张新卡片再问你一次；如果没有改变，检查通过后你的合并就会执行。</string>
     <string name="keptConflict">暂时无法合并：它与项目中较新的工作有冲突。你的合并已保留，等它的船员将它更新到最新且检查通过后就会执行。</string>
@@ -2905,6 +2943,7 @@
     <string name="mergeButtonAfterFixing">修复错误后合并</string>
     <string name="mergeButtonBatch">随下一批改动合并</string>
     <string name="mergeButtonBranch">合并分支</string>
+    <string name="mergeButtonFailedChecks">检查未通过仍合并</string>
     <string name="mergeButtonOnceApproved">批准后合并</string>
     <string name="mergeButtonPullRequest">合并拉取请求</string>
     <string name="mergeButtonSendForReview">送去审查</string>
@@ -2942,7 +2981,9 @@
     <string name="mergedChangeOnHost">已在项目的托管平台上合并 %1$s</string>
     <string name="mergedChangeSkippedReview">已在 %2$s 上合并 %1$s。%2$s 允许你的登录账号跳过向 %3$s 请求的审查</string>
     <string name="mergedChangeSkippedReviewUnnamed">已在 %2$s 上合并 %1$s。%2$s 允许你的登录账号跳过它要求的审查</string>
+    <string name="mergedChangeSkippingRules">已在 %2$s 上跳过分支规则合并 %1$s</string>
     <string name="mergedChangeWhereItLives">已在项目托管处合并 %1$s</string>
+    <string name="mergedChangeWithFailedChecks">已在 %2$s 上合并 %1$s，有检查未通过</string>
     <string name="mergedFiledNoShownStep">你点击的合并卡片列出了合并后的步骤，但合并没有登记其中任何一项：%1$s。已告知你的大副。</string>
     <string name="mergedInCommit">已通过提交 %1$s 合并</string>
     <string name="mergedInPull">已通过拉取请求 %1$s 合并</string>
@@ -3453,6 +3494,7 @@
     <string name="phoneCardsApprovalOnDevices">%1$s 无法确认是你本人，请在 %2$s 上允许这一次。</string>
     <string name="phoneCardsApprovalStillWaiting">你的电脑没有接受这个决定。这次使用仍在等待。</string>
     <string name="phoneCardsApprovalTurnOn">要在这里允许，请在“设置”中开启“批准机密使用”。你也可以在 %1$s 上允许。</string>
+    <string name="phoneCardsCameraNotAllowed">请在“设置”中允许 Infinitary 访问“相机”以拍照。</string>
     <string name="phoneCardsChooseFallback">选择</string>
     <string name="phoneCardsChoosePhotos">选择照片</string>
     <string name="phoneCardsChosen">已选择</string>
@@ -3969,6 +4011,7 @@
     <string name="phoneSettingsFeaturesSummary">此分支新增的内容</string>
     <string name="phoneSettingsFoldSplit">在折痕处分开</string>
     <string name="phoneSettingsFoldSplitScope">像书一样展开时，这部手机在折痕一侧显示任务和动态，另一侧显示主页。关闭后按 iPad 的方式排布。</string>
+    <string name="phoneSettingsFoldSplitScopeAndroid">像书一样展开时，这部手机在折痕一侧显示任务和动态，另一侧显示主页。关闭后按平板电脑的方式排布。</string>
     <string name="phoneSettingsGeneral">通用</string>
     <string name="phoneSettingsGoogleSignedIn">已登录</string>
     <string name="phoneSettingsGoogleSignedOut">未登录</string>
@@ -3994,6 +4037,8 @@
     <string name="phoneSettingsProjectLabelsNames">名称</string>
     <string name="phoneSettingsSecretsApprovals">机密批准</string>
     <string name="phoneSettingsSetUpAgain">重新设置批准</string>
+    <string name="phoneSettingsStylusTop">为手写笔移动消息框</string>
+    <string name="phoneSettingsStylusTopScope">使用手写笔时，这台设备会把消息框移到顶部并留出书写空间。用手指或键盘时会移回原处。仅在这台设备上设置。</string>
     <string name="phoneSettingsSwipeToDecide">滑动决定</string>
     <string name="phoneSettingsSwipeToDecideScope">将卡片向主选项一侧滑动即可选中，向另一侧滑动可处理其他选项。仅在这台 %1$s 上设置。</string>
     <string name="phoneSettingsTextSize">文字大小</string>
@@ -4612,10 +4657,12 @@
     <string name="recordValidationScenario">场景</string>
     <string name="recordValidationSupplementary">%1$s（补充）</string>
     <string name="recordWaitingDelivery">等待送达：%1$s</string>
+    <string name="refuseACallIsOn">另一个窗口中已有通话在进行</string>
     <string name="refuseACardCoversTheComputers">有卡片挡住了电脑列表</string>
     <string name="refuseACardCoversTheProjects">有卡片挡住了项目列表</string>
     <string name="refuseARecordingIsRunning">正在录音</string>
     <string name="refuseBrowserTabCannotBeFound">浏览器标签页显示的是网页的图片，因此无法查找其中的文字</string>
+    <string name="refuseCallFailed">通话无法开始 · 请重试</string>
     <string name="refuseCardIsComingUp">卡片正在显示</string>
     <string name="refuseCloseTheOpenDialogFirst">请先关闭打开的对话框</string>
     <string name="refuseCommandSearchIsOpen">命令搜索已打开</string>
@@ -4625,10 +4672,12 @@
     <string name="refuseFirstMateCannotControl">这台电脑无法控制它</string>
     <string name="refuseFirstMateShownNow">已在显示</string>
     <string name="refuseInfinitaryCouldNotConfirmHowThisCopy">Infinitary 无法确认这份副本的安装方式</string>
+    <string name="refuseLiveVoiceUnavailable">实时语音模型的登录或密钥已不存在</string>
     <string name="refuseNoCardIsShown">没有显示任何卡片</string>
     <string name="refuseNoCardIsShownOrPutAside">没有显示或放到一边的卡片</string>
     <string name="refuseNoCardThreadIsReadAboveIts">没有哪张卡片的讨论停在最新消息之上</string>
     <string name="refuseNoCardsAreOpen">没有打开的卡片</string>
+    <string name="refuseNoLiveVoiceModel">请先在设置 → 智能中选择一个实时语音模型</string>
     <string name="refuseNoMessageToRevert">没有可撤回的消息：已超过一分钟或已经撤回</string>
     <string name="refuseNoOtherCardIsNew">没有其他新卡片</string>
     <string name="refuseNoPageToPointAt">没有可指向的页面</string>
@@ -5072,6 +5121,10 @@
     <string name="settingsAutomationHistory">历史</string>
     <string name="settingsAutomationInsert">插入</string>
     <string name="settingsAutomationInsertDetail">插入计划详情</string>
+    <string name="settingsAutomationInsertEvents">事件</string>
+    <string name="settingsAutomationInsertMissedRuns">错过的运行</string>
+    <string name="settingsAutomationInsertScheduledTime">计划时间</string>
+    <string name="settingsAutomationInsertTimeZone">时区</string>
     <string name="settingsAutomationKeptCheck">检查</string>
     <string name="settingsAutomationKeptCheckUnfinished">检查没有完成 · %1$s</string>
     <string name="settingsAutomationKeptDescription">船员按你的要求设置、在任务关闭后仍继续运行的作业。即使 Infinitary 已关闭，它们也会在各自的电脑上运行。</string>
@@ -5189,6 +5242,7 @@
     <string name="settingsAutomationTurnOn">打开</string>
     <string name="settingsAutomationTurnOnLabel">打开这项自动化</string>
     <string name="settingsAutomationTurnOnQuestion">打开这项自动化？</string>
+    <string name="settingsAutomationUnreadable">目前无法读取你的自动化。</string>
     <string name="settingsAutomationUpdateForTimes">此自动化每天运行多次，此版本的应用无法显示。请更新应用后再更改它。</string>
     <string name="settingsAutomationUpdateHomeForTimes">在为自动化设置每天多个时间之前，请先更新你的大副所在的电脑上的 Infinitary。</string>
     <string name="settingsAutomationVersion">版本 %1$s</string>
@@ -5900,7 +5954,7 @@
     <string name="settingsGeneralModelDescription">你的大副自己回答时使用的模型。“自动”会在你的订阅中依次尝试用于困难任务的模型，然后是普通、顶级，最后是简单；更改会在下一次空闲时生效。</string>
     <string name="settingsGeneralModelStranded">%1$s——无法运行你的大副</string>
     <string name="settingsGeneralNotify">大副需要我时通知我</string>
-    <string name="settingsGeneralNotifyDescription">窗口在后台时，为决定和汇报发送一条安静的通知。</string>
+    <string name="settingsGeneralNotifyDescription">窗口在后台时，在你的电脑上为决定和汇报发送一条安静的通知。手机和平板电脑按各自的通知设置提醒。</string>
     <string name="settingsGeneralPurge">清除任务数据</string>
     <string name="settingsGeneralPurgeButton">清除</string>
     <string name="settingsGeneralPurgeConfirm">确认清除</string>
@@ -6219,6 +6273,44 @@
     <string name="settingsLevelsTurnOffLabel">取消固定 %1$s</string>
     <string name="settingsLevelsUsedAt">处理%1$s。</string>
     <string name="settingsLevelsUsedNone">未使用。它不会被单独选中。</string>
+    <string name="settingsLiveVoiceActions">实时语音操作</string>
+    <string name="settingsLiveVoiceAddKey">添加 Gemini 密钥</string>
+    <string name="settingsLiveVoiceCannotCall">无法进行通话</string>
+    <string name="settingsLiveVoiceCheckLimited">%1$s 目前受到限制 · 未做更改</string>
+    <string name="settingsLiveVoiceCheckNetwork">无法连接 %1$s · 未做更改</string>
+    <string name="settingsLiveVoiceCheckNoAccount">目前没有可连接 %1$s 的登录 · 未做更改</string>
+    <string name="settingsLiveVoiceCheckRefused">%1$s 应答了测试通话，但没有说话或执行操作 · 无法进行通话</string>
+    <string name="settingsLiveVoiceCheckSignIn">%1$s 拒绝了登录 · 未做更改</string>
+    <string name="settingsLiveVoiceCheckTimeout">%1$s 未及时应答测试通话 · 未做更改</string>
+    <string name="settingsLiveVoiceChecking">正在与 %1$s 进行简短的测试通话</string>
+    <string name="settingsLiveVoiceChoice">你可以随时选择其他模型或关闭通话。除了现在一次简短的测试通话，在你开始通话之前不会发送任何内容。</string>
+    <string name="settingsLiveVoiceCostGemini">通话期间，Google 会将每次通话的费用计入你的 Gemini 密钥所属的账户。</string>
+    <string name="settingsLiveVoiceCostGrok">通话期间，每次通话都会使用你的 Grok 订阅额度。</string>
+    <string name="settingsLiveVoiceHeading">实时语音</string>
+    <string name="settingsLiveVoiceKeyLabel">用于实时语音的 Gemini 密钥</string>
+    <string name="settingsLiveVoiceKeyNotKept">机密暂时无法保存密钥。请打开设置 → 机密，然后重新添加密钥。</string>
+    <string name="settingsLiveVoiceKeyNote">Infinitary 将密钥保存在机密中，只发送给 Google，用于列出其实时模型和开启每次通话。</string>
+    <string name="settingsLiveVoiceKeyPlaceholder">你的 Gemini API 密钥</string>
+    <string name="settingsLiveVoiceKeyRejected">Google 拒绝了 Gemini 密钥 · 替换密钥以列出 Gemini 模型</string>
+    <string name="settingsLiveVoiceKeySave">保存密钥</string>
+    <string name="settingsLiveVoiceKeyTitle">添加用于实时语音的 Gemini 密钥</string>
+    <string name="settingsLiveVoiceKeysFrom">密钥可在 %1$s 获取</string>
+    <string name="settingsLiveVoiceLine">%1$s · %2$s</string>
+    <string name="settingsLiveVoiceModels">实时语音模型</string>
+    <string name="settingsLiveVoiceNoModels">还没有实时语音模型 · 登录 Grok 订阅或添加 Gemini 密钥</string>
+    <string name="settingsLiveVoiceOff">通话已关闭 · 选择一个实时语音模型</string>
+    <string name="settingsLiveVoiceRemoveKey">移除 Gemini 密钥</string>
+    <string name="settingsLiveVoiceReplaceKey">替换 Gemini 密钥</string>
+    <string name="settingsLiveVoiceShared">通话期间，你说的话、你面前卡片的标题、文字和选项，以及你的大副的语音回复，都会发送给 %2$s 的 %1$s。音频绝不会保存在这台电脑上。</string>
+    <string name="settingsLiveVoiceSubtitle">大副在通话中使用的声音</string>
+    <string name="settingsLiveVoiceTalkThrough">通过 %1$s 通话</string>
+    <string name="settingsLiveVoiceTurnOff">关闭通话</string>
+    <string name="settingsLiveVoiceTurnOn">打开</string>
+    <string name="settingsLiveVoiceTurnOnTitle">通过 %1$s 通话</string>
+    <string name="settingsLiveVoiceUnavailable">%1$s · 其登录或密钥已不存在</string>
+    <string name="settingsLiveVoiceUseModels">列出你的 Gemini 密钥可用的实时语音模型</string>
+    <string name="settingsLiveVoiceUseResult">Google 的模型列表，或一个只能使用一次的通话令牌</string>
+    <string name="settingsLiveVoiceUseToken">与 Gemini 实时语音模型开启通话</string>
     <string name="settingsLocalSeatEndpoint">端点</string>
     <string name="settingsLocalSeatEndpointDescription">兼容 OpenAI 的基础 URL，例如 Ollama 的 %1$s。</string>
     <string name="settingsLocalSeatEndpointLabel">本地端点</string>
@@ -6302,7 +6394,14 @@
     <string name="settingsPanelsWaitsForRule">保存规则后显示</string>
     <string name="settingsPersonalResourcesPolicyRefused">你的组织的策略在这台电脑上关闭了全局说明和技能，所以它们保持关闭。</string>
     <string name="settingsPhoneAccountsThere">登录保留在 %1$s 上。请在那里添加、暂停或移除账户。</string>
+    <plurals name="settingsPhoneAutomationActive">
+        <item quantity="other">%1$s 个启用中</item>
+    </plurals>
     <string name="settingsPhoneAutomationLead">按计划发给你的大副的提示。</string>
+    <plurals name="settingsPhoneAutomationPaused">
+        <item quantity="other">%1$s · %2$s 个已暂停</item>
+    </plurals>
+    <string name="settingsPhoneAutomationUnreadable">%1$s · 无法读取</string>
     <string name="settingsPhoneAutomationsThere">要创建、更改或删除自动化，请在 %1$s 上打开“设置” → “自动化”。</string>
     <string name="settingsPhoneByFirstMate">由你的大副设置</string>
     <string name="settingsPhoneLastRan">上次运行</string>
@@ -6315,6 +6414,12 @@
     </plurals>
     <string name="settingsPhoneProjectsThere">要添加或移除项目，或更改它的文件夹，请在 %1$s 上打开“设置” → “项目”。</string>
     <string name="settingsPhoneRunbooksLead">你的大副和船员们遵循的指南。关闭其中一份，工作时就不再使用它。</string>
+    <plurals name="settingsPhoneRunbooksOff">
+        <item quantity="other">%2$s · %1$s 个关闭</item>
+    </plurals>
+    <plurals name="settingsPhoneRunbooksOn">
+        <item quantity="other">%1$s 个开启</item>
+    </plurals>
     <string name="settingsPhoneSave">保存</string>
     <string name="settingsPhoneSignIn">%2$s%1$s。</string>
     <string name="settingsPhoneSignInAction">登录</string>
@@ -6856,6 +6961,7 @@
     <string name="settingsSecretsKeptDecisionModels">Infinitary 为你开启的决定模型保存此密钥，并在发送时不再询问：用密钥开启该模型即表示你已同意。在设置 → 智能中替换或移除。</string>
     <string name="settingsSecretsKeptForProgram">Infinitary 为你在集成中添加的服务器保存此项，并在服务器每次启动时直接交给它，不再询问：随服务器一起添加即表示你已同意。在那里移除该服务器即可忘记它。</string>
     <string name="settingsSecretsKeptLeftOver">已没有报告连接使用此请求头，忘记它不会丢失任何东西。</string>
+    <string name="settingsSecretsKeptLiveVoice">Infinitary 为 Gemini 实时语音模型保存此密钥，并在发送时不再询问：在设置 → 智能中添加它即表示你已同意。在那里替换或移除。</string>
     <string name="settingsSecretsKeptSignIn">Infinitary 为你在集成中完成的登录保存此项，并在使用时不再询问：登录即表示你已同意。在那里退出登录即可移除。</string>
     <string name="settingsSecretsKeptUsageReport">Infinitary 为你的报告连接保存此请求头，并在发送时不再询问：保存连接即表示你已同意。在设置 → “智能”中修改或移除。</string>
     <string name="settingsSecretsKeptWebSearch">Infinitary 为你添加到网页搜索的搜索服务保存此密钥，并在发送时不再询问：添加该服务即表示你已同意。在设置 → 智能中移除。</string>
@@ -7658,10 +7764,20 @@
     <string name="shellProjectMoreMenu">更多项目</string>
     <string name="shellProjectPillWords">%2$s · %3$s 个等你处理 · %4$s 个进行中 · %1$s 个空闲</string>
     <string name="shellProjectShowAll">显示所有项目</string>
+    <string name="shellPromptCheckConnection">请先检查你的连接</string>
+    <string name="shellPromptConnectFirst">请先连接一个订阅</string>
+    <string name="shellPromptFirstTask">给你的大副一个任务</string>
+    <string name="shellPromptFirstTaskVoice">给你的大副一个任务，或按一下/按住右侧 %1$s 说话</string>
+    <string name="shellPromptFirstTaskVoiceShort">给你的大副一个任务，或按住右侧 %1$s 说话</string>
     <string name="shellPromptMessageFirstMate">给你的大副发消息</string>
     <string name="shellPromptReturnToMessage">按 %1$s 写消息</string>
+    <string name="shellPromptReturnToMessageShort">按 %1$s 输入</string>
+    <string name="shellPromptReturnToMessageShortest">%1$s 输入</string>
     <string name="shellPromptTranscribing">正在转写你说的话</string>
     <string name="shellPromptTranscribingShort">正在转写</string>
+    <string name="shellPromptVoice">输入文字，或按一下/按住右侧 %1$s 说话</string>
+    <string name="shellPromptVoiceShort">按一下/按住右侧 %1$s 说话</string>
+    <string name="shellPromptVoiceShortest">按住右侧 %1$s 说话</string>
     <string name="shellReducedMotionChangeLinux">要更改，请在桌面的辅助功能设置中重新开启动画。</string>
     <string name="shellReducedMotionChangeMac">要更改，请打开“系统设置” › “辅助功能” › “显示” › “减弱动态效果”。</string>
     <string name="shellReducedMotionCrewSubject">船员们</string>
@@ -7953,6 +8069,7 @@
     <string name="uiPictureViewerPicturesFrom">来自 %1$s 的图片</string>
     <string name="uiPictureViewerPlay">播放</string>
     <string name="uiPictureViewerPrevious">上一张图片</string>
+    <string name="uiPictureViewerRemove">从消息中移除</string>
     <string name="uiPictureViewerReplay">重播</string>
     <string name="uiPictureViewerSaveFailed">无法保存图片</string>
     <string name="uiPictureViewerSaveToDownloads">保存到“下载”</string>
@@ -8081,6 +8198,7 @@
     <string name="updateForkTrackUpstream">上游</string>
     <string name="updateInstallerNoStart">安装程序无法启动，因此未安装任何内容。</string>
     <string name="updateLinuxInstallerNeeds">系统的安装程序已停止，所以没有任何更改。它无法安装此版本需要的以下内容：%1$s。</string>
+    <string name="updateMacNotStaged">更新已下载，但无法准备好替换这份副本，所以没有任何变化。请重试，或从发布页面下载磁盘映像。</string>
     <string name="updateNotFollowed">此应用不再跟随该版本，所以没有安装任何内容。</string>
     <string name="updateNotInstalled">无法安装更新，所以没有任何变化。</string>
     <string name="updatePasswordFreeAsk">从现在起，安装更新时不再需要密码</string>

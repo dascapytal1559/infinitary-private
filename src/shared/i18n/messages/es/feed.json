@@ -44,6 +44,7 @@
   "feedBatchQueuedHost": "{project}: el sitio que aloja el proyecto puso {label} en la cola de fusión de la rama principal. Se fusiona allí cuando se superen las comprobaciones de la cola.",
   "feedBatchRetried": "{project}: {label} se combinó de nuevo y sus comprobaciones se ejecutan otra vez.",
   "feedBatchSentBack": "{project}: «{title}» se devolvió de su lote: {reason}",
+  "feedBatchStoryTooLong": "{project}: {label} está abierto sin la historia de {titles}: es más larga de lo que cabe en una descripción o un comentario donde se aloja el proyecto, así que el lote no puede llevarla.",
   "feedBatchTrial": "{project}: {label} ejecuta sus comprobaciones con su corrección declarada antes de que se apruebe la corrección. Cuando la corrección se apruebe en esta versión y estas comprobaciones pasen, el lote se fusiona tal como está.",
   "feedBatchTrialFailed": "{project}: {label} sigue retenido porque fallaron estas comprobaciones con su corrección declarada: {checks}. El tripulante de la corrección la repara en una nueva versión.",
   "feedBatchTrialFailedUnnamed": "{project}: {label} sigue retenido porque fallaron sus comprobaciones con su corrección declarada. El tripulante de la corrección la repara en una nueva versión.",
@@ -163,6 +164,7 @@
   "feedRunsOnHere": "{name} ahora se ejecuta en {computer}. Su próxima tarea empieza {here}.",
   "feedRunsOnThere": "{name} ahora se ejecuta {where}. Su próxima tarea empieza allí; una que ya se esté ejecutando termina donde empezó.",
   "feedServerReason": "{line} · El servidor dijo: {reason}",
+  "feedSignedOff": "Su tripulante dio por cerrada la respuesta cuando contestaste debajo",
   "feedStarted": "Iniciada",
   "feedStopped": "Detenida",
   "feedTagCheckFinished": {

@@ -39,6 +39,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | builder (the crewmate whose change a review reads) | quem construiu a mudança | The crewmate whose change a review reads; "o provedor de quem construiu a mudança". |
 | built in place | feito no local | |
 | Calendar, Drive, Docs, Sheets (Google's products) | Agenda, Drive, Documentos, Planilhas | Google's own Brazilian names; Gmail stays Gmail. |
+| call (a voice call with the first mate) | ligação | The Brazilian everyday word for a phone call, kept apart from "chamada", one request an integration sends. |
 | call (one request an integration action sends) | chamada | "O {place} parou a chamada". |
 | Can run your first mate, Runs your first mate (a computer's switches) | Pode executar seu imediato; Executa seu imediato | Same verb as the runner's fixed reason. |
 | captain | capitão | The usual word a ship's crew uses; masculine default form, see Register; lowercase in the middle of a sentence, also as a form of address. |
@@ -79,6 +80,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | early run (a held batch's checks run with its fix before the fix is approved) | execução antecipada | |
 | End access (on a secret's row) | Encerrar acesso | Ends what Allow for this task allowed. |
 | exclusive full screen (a game's display mode) | tela cheia exclusiva | As games name it in their display settings. |
+| exempt (from a host's rule set) | isento | The rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | uso extra | |
 | feed / activity | Atividade | |
 | feedback (/feedback, to Infinitary's maker) | feedback | Masculine: "Enviar feedback", "o feedback". |
@@ -118,6 +120,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | land, ship (avoided) | mesclar | |
 | level (a model's slot) | nível | "slot" is never said: "Níveis dos modelos", "seu modelo mais barato com nível". |
 | live validation | validação ao vivo | Trying the change for real; kept apart from the checks. |
+| live voice / live voice model | voz ao vivo / modelo de voz ao vivo | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |
 | log (a check's kept output) | o log | "Registro" already names the task's record. |
 | loopback (a computer's own network address) | loopback | Masculine ("o loopback"); the computer's own network address. |
 | machine (avoided) | computador | Also in the voice consent line, where the English says "this machine". |
@@ -190,6 +193,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | reviewer (the automatic review's) | revisor | The model that checks each action under Revisão automática, as Settings calls it. |
 | revision (of a knowledge record) | versão | Kept apart from "revisão", which is review. |
 | rigor levels | Rápido, Padrão, Cuidadoso | "{care} rigor" is "Cuidado {care}"; the feed says "cuidado: Rápido". |
+| rule set (the host's own) | conjunto de regras | GitHub's Portuguese docs. |
 | run (an automation's) | execução, executar | "Próxima execução", "Última execução"; an automation that is on is "em execução". |
 | Runbooks | Manuais | |
 | Runs on | Roda em | |
@@ -210,6 +214,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | subscription | assinatura | |
 | switch (a setting's on/off control) | botão | Never "chave", which already means a key. |
 | tab | aba | |
+| tablet | tablet | Masculine ("o tablet"); an iPad or an Android tablet. |
 | tag (a name a project gives one commit, such as v1.2.0) | tag | Kept as Git says it, feminine ("uma tag"); a task's tag stays "etiqueta", so the two never meet. |
 | tag (a project's name for a kind of task) | etiqueta | The app's own word ("Etiquetas", "Sem etiqueta", "Por etiqueta"); plain Portuguese, never "tag". Feminine, plural "etiquetas"; the verb is "etiquetar", and a task "leva" a tag ("as tarefas que a levam"). |
 | Take control / Return control (browser) | Assumir o controle / Devolver o controle | Matches the command "Assumir ou devolver o controle do navegador". |

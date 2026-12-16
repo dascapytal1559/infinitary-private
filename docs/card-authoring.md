@@ -103,7 +103,7 @@ Every merge card's strip ends with the host's line on whether its click closes t
 The stage draws that line at the left end of the card's buttons row, beside the buttons it describes ("The host's settle facts" below).
 A closing merge says the task continues too while a question or another pull request on the task is open, and changes back when that clears (INF-2525; `docs/forge.md`, "A requested merge").
 A crewmate's card rule tells it to settle its open questions before it raises the merge card; nothing refuses the card, and the line above catches a miss (the captain's answer "words" on INF-2525).
-A review that skips the branch rules labels it Merge, skipping the rules, and after the lint the host adds what the click does at the end of the body (`.inf-call`): the version, every rule it may skip and every failed check (`docs/forge.md`, "A merge past the branch rules").
+A review that skips the branch rules labels it Merge, skipping the rules, or Merge with failed checks when it skips no rule, and after the lint the host adds what the click does at the end of the body (`.inf-call`): the version, every rule it skips, every failed check and each rule set the sign-in is exempt from (`docs/forge.md`, "A merge past the branch rules").
 A `request_write` action is a crewmate's ask to send a write it kept: the host labels it Send it to GitHub, after the host's own name, or Submit feedback for a `/feedback` draft, leaves the crewmate's Not now, and after the lint adds the exact call at the end of the body (`docs/forge.md`, "A write that asks").
 It does this before the lint, so the lint reads the card the captain will actually get: a merge card that declares only the merge gives the two actions a decision needs, and one more of the crewmate's own still fits.
 The crewmate is told to declare no labels, so its `emit_card` schema asks for none on either backend; every other action the host keeps needs a label of its own, and one without words refuses the card (`labeledActions`).
@@ -400,7 +400,8 @@ The crewmate reads the refusal as the tool's error text, and the card never reac
 FI3-401 is why that is not enough: on PR #549 the gate refused a card a second after the crewmate asked, the crewmate still reported "Merge card emitted", and the first mate relayed the card and later explained its absence with a mechanism that does not exist.
 
 So the host keeps the refusal as a fact.
-The card tool hands every refusal of such a card to `CrewmateToolDelegate.onCardRefused`, whichever step made it, and the supervisor records it on the task (`TaskService.delivery.recordCardRefusal`): `delivery.cardRefusal` holds the card's title, when, a typed `reason` (`checks`, `ci-cap`, `review`, `shape` or `other`) and `why`, the host's own words, and the timeline gets a host note.
+The card tool hands every refusal of such a card to `CrewmateToolDelegate.onCardRefused`, whichever step made it, and the supervisor records it on the task (`TaskService.delivery.recordCardRefusal`): `delivery.cardRefusal` holds the card's title, when, a typed `reason` (`checks`, `review`, `shape` or `other`) and `why`, the host's own words, and the timeline gets a host note.
+A refusal an older build saved may carry `ci-cap`, the retired CI round cap's reason, which no build gives any more; the contract lists it until its next major.
 It stands until a merge card goes up, which clears it.
 While it stands, the crewmate's report wake names it after the report - the card, when, why, that it did not reach the captain, and that none of the crewmate's cards is on the screen when none is - and `crew_status` carries it as `cardRefused`.
 Nothing reads the report's words; the fact sits beside them.
@@ -415,7 +416,7 @@ A reply in its thread is not on that record, so the host says only that no actio
 INF-2828 is why the host says so: a crewmate wrote the captain's approval of its vault consent card itself, reported it, withdrew the card, and the first mate started the session that reads the vault on that report.
 `close_card` on a decision answers its author with the record's ending (`WITHDRAWN_UNCHOSEN`): the captain chose none of its actions, and its record ends as the withdrawal.
 A crewmate's withdrawals of its decisions are kept for the turn (`TaskRuntime.withdrawnThisTurn`), and the report wake that ends the turn names each one after the report, saying the captain chose none of its actions.
-A by-key `tasks` read names who ended each card in `decisions` (`by`), so a later reader tells the captain's choice from its author's withdrawal.
+A by-key `tasks` read names who ended each card in `decisions` (`by`) and how (`data.how`), so a later reader tells the captain's choice from its author's withdrawal, even a choice whose declared id is the withdrawal's own `closed`.
 Nothing reads the report's words; the fact sits beside them, and the host refuses no withdrawal, since a question the captain answered elsewhere is still withdrawn this way.
 
 ## Revising a card
@@ -793,7 +794,7 @@ The host's stored width and the author's width hints do not change.
 
 A maximized card in a wide window keeps the author's measure and scales nothing (`docs/renderer.md`, "Maximized cards").
 Prose, questions, panels and folded sections read in a centered 66-character column.
-Drawings placed directly in the body, or in a plain section or article directly in it, keep their own width, centered, and tables, code and pictures there take more room, centered, up to 2,400 px; inside a folded section, a panel, a grid, a row, a list item, a table cell or any section with a class or style of its own, each keeps to its box.
+Drawings placed directly in the body, or in a plain section or article directly in it, keep their own width, centered, and tables, code and pictures there take more room, centered, up to 2,400 px, a table wider than that room scrolling sideways in its box; inside a folded section, a panel, a grid, a row, a list item, a table cell or any section with a class or style of its own, each keeps to its box.
 A body that holds its own `<style>`, a `<canvas>` or a script outside every figure is a preview: maximized, the whole body is centered at the Full card's 1,040 px, with the layout its author wrote.
 The body's document carries `data-inf-maximized`, `reading` or `preview`, while its card is maximized, which a preview's own style sheet may read.
 
@@ -803,6 +804,7 @@ Regular cards now fold panels when they cannot retain their requested width (FI3
 The fold is temporary and restores the saved panel choices when the card leaves.
 A lone card offers Show panels edge tabs only when returning it to regular would unfold the panels, using the same placement rule and measured docked clearance.
 At narrower widths, including the minimum window with expanded panels, the tabs are absent rather than offering a click that leaves the panels folded.
+A panel command that asks a panel, such as Find a task, makes the same moves without the click, collapsing an open thread first, wherever they would unfold the panels (`docs/keyboard.md`, "A panel's commands").
 Dragging from 480px to full and double-click reset are unchanged.
 Full is capped at 1,040px.
 The prompt stays 560px.
@@ -822,6 +824,8 @@ Available hooks:
 - CSS variables: the full token set (`--fg-1`, `--fg-2`, `--fg-3`, `--accent`, `--line-1`, `--bg-1`, `--surface-input`, `--font-ui`, `--font-mono`, `--radius-m`, ...).
   Both themes work; the frame follows the app theme via `data-theme`.
 - Elements: semantic text, tables, code, buttons, and form controls.
+  The card frame never scrolls sideways: a code line wraps, and a table wider than the card scrolls sideways inside its own box, which a trackpad, its scroll bar, the arrow keys once Tab reaches it, or a drag on a phone moves (`CARD_TABLE_STYLE`, `src/renderer/src/cards/prototypeSrcdoc.ts`).
+  A table directly in the body, or up to five boxes deep in it through folded sections, lists, panels, sections, figures and other boxes with no class but `inf-panel`, `inf-muted` or `inf-mono` and no style of their own, scrolls so; one in a table cell or any other box (a flex row or a grid may size it by its content), one with a style of its own, and one in a preview keep a table's own layout and are cut off at the card's edge when wider.
   A `<blockquote>` draws a hairline at its start, as the task record draws the captain's words; the class `inf-lit` lights one quote with the accent, and a `<span class="inf-quote-k">` inside it is its micro label.
 - Classes: `inf-mono`, `inf-muted`, `inf-row`, `inf-grid`, and `inf-panel`.
 - Inline `style` attributes and a body's own `<style>` sheet both apply; the body's rules come after the design system's, so they win.

@@ -353,6 +353,7 @@
   "devicesSourceWentBack": "{device} 已回到先前執行的副本，因為它用這台電腦的程式碼建置的版本沒有及時連上這台電腦。",
   "devicesTakesNoWork": "{device} 不接工作。請在設定 → 裝置中為它開啟「可以接工作」。",
   "devicesTerminalControlOnly": "它可以在 {here} 上開啟的 Infinitary 中控制你的大副，不接工作。",
+  "devicesTerminalJoinNotSaved": "{here} 無法儲存該指令提供的內容，且該指令已被使用。請在 {home} 上產生一個新的。",
   "devicesTerminalJoinedControlOnly": "已加入。{here} 不為 {home} 接工作。",
   "devicesTerminalWorkOnly": "它只接工作，無法控制你的大副。",
   "devicesUpdateApp": "更新應用程式",
@@ -373,5 +374,6 @@
   "devicesWorkJoinHeldNext": "關閉其他正在使用 Infinitary 資料夾中檔案的程式，然後重新開啟 Infinitary。",
   "devicesWorkJoinHeldTitle": "Infinitary 暫時無法開啟你儲存的工作",
   "devicesWorkJoined": "這台電腦的工作已併入你的大副：它的訂閱、登入和任務現在都歸你的大副所有，設定 → 裝置中只顯示一台電腦",
-  "devicesWorkSavedByNewer": "這份工作由較新版本的 Infinitary 儲存，所以這個版本不會更動它。請在這裡安裝那個較新的 Infinitary 以繼續。"
+  "devicesWorkSavedByNewer": "這份工作由較新版本的 Infinitary 儲存，所以這個版本不會更動它。請在這裡安裝那個較新的 Infinitary 以繼續。",
+  "devicesWorkWelcomeNotSaved": "{here} 無法儲存 {home} 回應時告知的內容。工作照常進行，{home} 下次回應時會再試一次。"
 }

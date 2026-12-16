@@ -51,6 +51,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | bring up to date | обновить, привести в актуальное состояние | Replaces rebase and conflict; "расходится с более новой работой" says what happened. |
 | built in place | собрано прямо в папке | Says where the work happened without "in place" jargon. |
 | Calendar, Drive, Docs, Sheets (Google's products) | Календарь, Диск, Документы, Таблицы | Google's own Russian names; Gmail stays Gmail. |
+| call (a voice call with the first mate) | звонок | Masculine; kept apart from "вызов", one request an integration sends. |
 | call (one request an integration action sends) | вызов | Masculine; "{place} остановил вызов". |
 | Can control your first mate (a computer's switch in Settings → Devices) | Может управлять вашим старпомом | Quoted «Может управлять вашим старпомом» mid-sentence; a computer it is off for "не может управлять". |
 | Can run your first mate, Runs your first mate (a computer's switches) | Может запускать вашего старпома; Запускает вашего старпома | "Запустить" for the capability and the switch; "на нём работает ваш старпом" in a sentence, as the runner's fixed reason says. |
@@ -97,6 +98,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | estimated (Usage) | оценка | "≈ оценка" |
 | evidence | свидетельства | "Противоречивые свидетельства" |
 | exclusive full screen (a game's display mode) | эксклюзивный полноэкранный режим | As games name it in their display settings. |
+| exempt (from a host's rule set) | освобождён | The rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | дополнительное использование | |
 | feed / activity | Активность | |
 | feedback (/feedback, to Infinitary's maker) | отзыв | "Отправить отзыв". |
@@ -143,6 +145,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | let go (an update given up) | прервано | "Обновление прервано", "обновление прервётся". |
 | level (premium / high / medium / low) | уровень | Settings → Models places; "model slots" is "уровни моделей", never "слоты". |
 | live validation | проверка вживую | Trying the change for real; kept apart from "проверки". |
+| live voice / live voice model | живой голос / модель живого голоса | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |
 | log (a check's kept output) | лог | "Журнал" already names the task's record. |
 | loopback (a computer's own network address) | петлевой интерфейс (loopback) | The computer's own network address. |
 | main message | главное сообщение | |
@@ -219,6 +222,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | reviewer | ревьюер | The person asked to review a pull request. |
 | revision (of a knowledge entry) | редакция | "Редакция 3"; kept apart from "версия". |
 | rigor levels: Quick, Default, Careful | Быстро, Стандартно, Тщательно | Adverbs, so no gender agreement; "{care} rigor" is "Тщательность: {care}". |
+| rule set (the host's own) | набор правил | GitHub's Russian docs. |
 | run (of an automation) | запуск | "Следующий запуск", "Последний запуск", "Выполняется". |
 | Runbooks | Руководства | A plain word for a settings section a non-developer reads. |
 | Runs on | Работает на | |
@@ -240,6 +244,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | stop | остановить | |
 | story (a change's) | история | |
 | subscription | подписка | |
+| tablet | планшет | An iPad or an Android tablet. |
 | tag (a name a project gives one commit, such as v1.2.0) | тег | Git's own word, as Russian developer tools say it; "тег достигнут" for work a tag holds. |
 | tag (a project's name for a kind of task) | метка | As GitHub's Russian docs name labels; tagging a task is "пометить меткой", and a task "носит" its tags. |
 | Take over (become your first mate's computer) | Принять роль | The button; "взять работу на себя" or "подхватить" in a sentence. |

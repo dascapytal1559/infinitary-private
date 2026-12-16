@@ -419,6 +419,16 @@
     <string name="activityPanelLinesLabel">활동 줄</string>
     <string name="activitySearchedWebWith">%2$s(으)로 웹에서 \"%1$s\" 검색</string>
     <string name="attachCancelled">%1$s 취소됨</string>
+    <string name="automationDaysEveryDay">매일</string>
+    <string name="automationDaysFridays">매주 금요일</string>
+    <string name="automationDaysMondays">매주 월요일</string>
+    <string name="automationDaysSaturdays">매주 토요일</string>
+    <string name="automationDaysSundays">매주 일요일</string>
+    <string name="automationDaysThursdays">매주 목요일</string>
+    <string name="automationDaysTuesdays">매주 화요일</string>
+    <string name="automationDaysWednesdays">매주 수요일</string>
+    <string name="automationDaysWeekdays">평일</string>
+    <string name="automationDaysWeekends">주말</string>
     <string name="automationEventsSkipped">건너뛴 이벤트</string>
     <string name="automationKeptOffer">이제 자동화가 \"%2$s\"에 카드 없이 \"%1$s\"(으)로 답해요 - %3$s</string>
     <string name="automationLooksFailing">%1$s부터 새 이벤트 확인이 모두 실패해 일등항해사에게 새로운 내용이 전달되지 않습니다. 확인이 성공하면 자동으로 다시 실행됩니다.</string>
@@ -437,6 +447,7 @@
     <plurals name="automationPanelPausedCount">
         <item quantity="other">%1$s개 일시 정지됨</item>
     </plurals>
+    <string name="automationPanelUnreadable">지금은 자동화를 읽을 수 없어요.</string>
     <string name="automationPanelUnreadableSummary">읽을 수 없음</string>
     <string name="automationRunAlsoSkipped">%1$s개 건너뜀</string>
     <string name="automationRunFound">찾은 내용: %1$s</string>
@@ -445,10 +456,25 @@
     </plurals>
     <string name="automationRunSkippedState">건너뜀</string>
     <string name="automationScreenedNote">일등항해사에게 보내지 않았어요. 결정 모델이 이 이벤트들은 이 자동화의 조건에 분명히 맞지 않는다고 판단했어요.</string>
+    <string name="automationStateCompleted">완료</string>
+    <string name="automationStateDraft">초안</string>
+    <string name="automationStateEnabled">실행 중</string>
     <string name="automationStateFailing">실패 중</string>
+    <string name="automationStatePaused">일시 정지됨</string>
     <string name="automationWaitsFor">조건</string>
     <string name="automationWaitsForNote">일등항해사는 이 조건에 맞는 이벤트에만 대응해요. 설정에서 이벤트 선별이 켜져 있는 동안, 이 조건에 분명히 맞지 않는 이벤트는 일등항해사에게 가지 않고 이 자동화의 기록에는 남아요.</string>
     <string name="automationWaitsForPlaceholder">모든 이벤트</string>
+    <string name="automationWhenDaily">매일 %1$s</string>
+    <string name="automationWhenEventUnknown">지금 연결되지 않은 연동에서 어떤 일이 일어날 때</string>
+    <string name="automationWhenEveryHour">1시간마다</string>
+    <plurals name="automationWhenEveryHours">
+        <item quantity="other">%1$s시간마다</item>
+    </plurals>
+    <plurals name="automationWhenEveryMinutes">
+        <item quantity="other">%1$s분마다</item>
+    </plurals>
+    <string name="automationWhenOnce">한 번, %1$s</string>
+    <string name="automationWhenWeekly">%1$s %2$s</string>
     <string name="batchesControlNotBatched">%1$s은(는) 변경을 일괄 끌어오기 요청으로 보내지 않아서 아무것도 하지 않았어요.</string>
     <string name="batchesControlStartEmpty">%1$s에는 지금 일괄 끌어오기 요청에 넣을 수 있는 대기 중인 변경이 없어서 시작하지 않았어요.</string>
     <string name="batchesControlStartOpen">%2$s에 이미 %1$s이(가) 열려 있어서 새 일괄 끌어오기 요청을 시작하지 않았어요. 다음 요청은 그것이 끝나면 시작돼요.</string>
@@ -1207,6 +1233,14 @@
     <string name="cardSinceSeenApproved">이전 버전을 승인함 · %1$s</string>
     <string name="cardSinceSeenChose">“%1$s”을(를) 고름 · %2$s</string>
     <string name="cardSinceSeenSaw">확인한 카드 이후 · %1$s</string>
+    <plurals name="cardSkipStripExempt">
+        <item quantity="other">%3$s에 따르면 이 로그인은 규칙 세트 %2$s에서 면제되어 있어서, 이 병합에는 그 규칙이 하나도 적용되지 않아요.</item>
+    </plurals>
+    <string name="cardSkipStripFailedCheck">실패한 검사</string>
+    <string name="cardSkipStripHeading">클릭하면 %1$s에서 이것을 한 번 병합해요</string>
+    <string name="cardSkipStripMaySkip">%1$s에 따르면 이 로그인으로 각 규칙을 건너뛸 수 있어요.</string>
+    <string name="cardSkipStripNothingBefore">클릭하기 전에는 아무것도 병합되지 않고, 끌어오기 요청이 바뀌면 아무것도 병합되지 않아요.</string>
+    <string name="cardSkipStripRuleSet">규칙 세트 %1$s</string>
     <string name="cardSoundUnplayable">이 소리를 재생할 수 없습니다.</string>
     <string name="cardSoundWord">소리</string>
     <string name="cardSpentStartAgain">멈춘 작업 중 일부는 여기에 나열되지 않았어요. 선택한 뒤 다시 시작하면 그 모델로 실행돼요.</string>
@@ -1260,8 +1294,6 @@
     <string name="cardThreadNewCount">새 메시지 %1$s개</string>
     <string name="cardThreadNoAnswer">답 없음</string>
     <string name="cardThreadNoComment">댓글 없음</string>
-    <string name="cardThreadRemoveNamed">%1$s 제거</string>
-    <string name="cardThreadRemovePicture">사진 제거</string>
     <string name="cardThreadReplyField">이 카드에 답장</string>
     <string name="cardThreadRevisedBy">%1$s 수정</string>
     <string name="cardThreadRevisedByAfterClose">%1$s 수정, 카드가 닫힌 뒤</string>
@@ -1561,8 +1593,11 @@
     <plurals name="composerLines">
         <item quantity="other">%1$s줄</item>
     </plurals>
+    <string name="composerPictureOpen">%1$s 열기</string>
+    <string name="composerPicturePeekHint">클릭하거나 Enter를 눌러 열기</string>
     <string name="composerPictureTooBig">이 사진은 너무 커서 추가하지 않았어요. 사진은 한 장에 %1$sMB까지 넣을 수 있어요.</string>
     <string name="composerPicturesBudget">메시지 하나에는 사진을 합쳐서 %1$sMB까지 담을 수 있어요.</string>
+    <string name="composerPicturesNotSent">아직 보내지 않은 사진</string>
     <string name="composerReplacesLast">마지막 메시지를 대신해요</string>
     <string name="composerTextTooBig">이 텍스트는 너무 커서 추가하지 않았어요. 붙여 넣는 텍스트는 %1$sMB까지 넣을 수 있어요.</string>
     <string name="composerTooLargeForHome">이 메시지는 너무 길어서 다른 컴퓨터에 한 번에 보낼 수 없어요. 함께 보내는 사진을 줄이거나 파일을 짧게 하거나, 그쪽의 Infinitary를 업데이트해 주세요.</string>
@@ -2047,6 +2082,7 @@
     <string name="devicesSourceWentBack">%1$s에서 이 컴퓨터의 코드로 만든 빌드가 제때 이 컴퓨터에 연결되지 않아, 이전에 쓰던 사본으로 돌아갔어요.</string>
     <string name="devicesTakesNoWork">%1$s 컴퓨터는 작업을 맡지 않아요. 설정 → 기기에서 작업을 맡을 수 있음을 켜세요.</string>
     <string name="devicesTerminalControlOnly">%1$s에서 연 Infinitary에서 일등항해사를 조작할 수 있고, 작업은 맡지 않아요.</string>
+    <string name="devicesTerminalJoinNotSaved">%1$s은(는) 그 명령으로 받은 내용을 저장하지 못했어요. 명령은 이미 사용됐어요. %2$s에서 새로 만드세요.</string>
     <string name="devicesTerminalJoinedControlOnly">참여했어요. %1$s은(는) %2$s의 작업을 맡지 않아요.</string>
     <string name="devicesTerminalWorkOnly">작업만 맡고 일등항해사는 조작할 수 없어요.</string>
     <string name="devicesUpdateApp">앱 업데이트</string>
@@ -2068,6 +2104,7 @@
     <string name="devicesWorkJoinHeldTitle">Infinitary가 저장된 작업을 아직 열지 못했습니다</string>
     <string name="devicesWorkJoined">이 컴퓨터의 작업이 일등항해사에게 합쳐졌습니다. 구독, 로그인, 작업은 이제 일등항해사의 것이며, 설정 → 기기에 컴퓨터 한 대로 표시됩니다</string>
     <string name="devicesWorkSavedByNewer">이 작업은 더 새로운 Infinitary가 저장했기 때문에 이 버전은 그대로 둬요. 계속하려면 여기에 그 새로운 Infinitary를 설치하세요.</string>
+    <string name="devicesWorkWelcomeNotSaved">%1$s은(는) %2$s이(가) 응답할 때 알려 준 내용을 저장하지 못했어요. 작업은 계속되고, %2$s이(가) 다음에 응답할 때 다시 시도해요.</string>
     <string name="dialogAdd">추가</string>
     <string name="dialogAttach">첨부</string>
     <string name="dialogCancel">취소</string>
@@ -2123,6 +2160,7 @@
     <string name="feedBatchQueuedHost">%2$s: 프로젝트 호스트가 %1$s을(를) 기본 분기의 병합 대기열에 넣었어요. 대기열의 검사를 통과하면 그곳에서 병합돼요.</string>
     <string name="feedBatchRetried">%2$s: %1$s을(를) 다시 묶었고, 검사를 다시 실행해요.</string>
     <string name="feedBatchSentBack">%1$s: \"%3$s\"이(가) 일괄 끌어오기 요청에서 돌려보내졌어요: %2$s</string>
+    <string name="feedBatchStoryTooLong">%2$s: %1$s이(가) %3$s의 스토리 없이 열려 있어요. 스토리가 프로젝트가 있는 곳에서 설명이나 댓글 하나에 담을 수 있는 길이보다 길어서 이 일괄 끌어오기 요청에 넣을 수 없어요.</string>
     <string name="feedBatchTrial">%2$s: %1$s은(는) 선언된 수정이 승인되기 전에 그 수정을 포함해 검사를 실행해요. 수정이 이 버전으로 승인되고 이 검사가 통과하면 묶음은 그대로 병합돼요.</string>
     <string name="feedBatchTrialFailed">%3$s: 선언된 수정을 포함해 다음 검사가 실패해서 %2$s은(는) 계속 보류돼요: %1$s. 수정의 선원이 새 버전으로 고쳐요.</string>
     <string name="feedBatchTrialFailedUnnamed">%2$s: 선언된 수정을 포함해 검사가 실패해서 %1$s은(는) 계속 보류돼요. 수정의 선원이 새 버전으로 고쳐요.</string>
@@ -2236,6 +2274,7 @@
     <string name="feedRunsOnHere">%3$s은(는) 이제 %1$s에서 실행돼요. 다음 작업은 %2$s 시작해요.</string>
     <string name="feedRunsOnThere">%1$s은(는) 이제 %2$s 실행돼요. 다음 작업은 그곳에서 시작하고, 이미 실행 중인 작업은 시작한 곳에서 끝나요.</string>
     <string name="feedServerReason">%1$s · 서버 응답: %2$s</string>
+    <string name="feedSignedOff">선원이 선장 답장을 받고 답변을 마무리함</string>
     <string name="feedStarted">시작함</string>
     <string name="feedStopped">중지됨</string>
     <plurals name="feedTagCheckFinished">
@@ -2540,7 +2579,6 @@
     <string name="integrationsSlackSetupStepCopy">앱의 Basic Information 페이지에서 Client ID와 Client Secret을 여기에 복사하세요.</string>
     <string name="integrationsSlackSetupStepPage">Slack 페이지 열기를 누르고 워크스페이스를 고른 뒤 Create를 누르세요. Infinitary가 채운 내용은 그대로 두세요.</string>
     <string name="integrationsSlackSetupTitle">팀의 자체 앱으로 Slack 연결</string>
-    <string name="keptCap">아직 병합할 수 없어요: 수정 시도에 대한 답을 기다리고 있어요. 병합 승인은 그 뒤를 위해 유지돼요.</string>
     <string name="keptChecks">병합이 기다려요: 검사가 아직 모두 통과하지 않았어요. 승인은 유지돼요. 수정으로 작업 내용이 바뀌면, 알아서 병합하는 작업이 아닌 한 선원이 다시 물어보고, 그렇지 않으면 검사를 통과할 때 병합해요.</string>
     <string name="keptChecksFailed">병합이 수정을 기다려요: 검사가 실패했어요. 수정하면 새 버전에서 검사를 다시 해요. 작업 내용이 바뀌었다면, 알아서 병합하는 작업이 아닌 한 선원이 새 카드로 다시 물어보고, 그렇지 않으면 검사를 통과할 때 병합해요.</string>
     <string name="keptConflict">아직 병합할 수 없어요: 프로젝트의 더 새로운 작업과 겹쳐요. 병합 승인은 유지되며, 선원이 최신 상태로 맞추고 검사를 통과하면 병합해요.</string>
@@ -2905,6 +2943,7 @@
     <string name="mergeButtonAfterFixing">오류를 고친 뒤 병합</string>
     <string name="mergeButtonBatch">다음 일괄 끌어오기 요청으로 병합</string>
     <string name="mergeButtonBranch">분기 병합</string>
+    <string name="mergeButtonFailedChecks">실패한 검사가 있어도 병합</string>
     <string name="mergeButtonOnceApproved">승인되면 병합</string>
     <string name="mergeButtonPullRequest">끌어오기 요청 병합</string>
     <string name="mergeButtonSendForReview">검토 요청 보내기</string>
@@ -2942,7 +2981,9 @@
     <string name="mergedChangeOnHost">프로젝트 호스트에서 %1$s 병합됨</string>
     <string name="mergedChangeSkippedReview">%2$s에서 %1$s 병합됨. %2$s이(가) 내 로그인에 %3$s에게 요청한 리뷰를 건너뛰도록 허용했습니다</string>
     <string name="mergedChangeSkippedReviewUnnamed">%2$s에서 %1$s 병합됨. %2$s이(가) 내 로그인에 필수 리뷰를 건너뛰도록 허용했습니다</string>
+    <string name="mergedChangeSkippingRules">%2$s에서 분기 규칙을 건너뛰고 %1$s 병합됨</string>
     <string name="mergedChangeWhereItLives">프로젝트가 있는 곳에서 %1$s 병합됨</string>
+    <string name="mergedChangeWithFailedChecks">%2$s에서 실패한 검사가 있는 채로 %1$s 병합됨</string>
     <string name="mergedFiledNoShownStep">클릭한 병합 카드에 병합 후 단계가 있었지만 병합에서 하나도 등록되지 않았어요: %1$s. 일등항해사에게 알렸어요.</string>
     <string name="mergedInCommit">커밋 %1$s에서 병합됨</string>
     <string name="mergedInPull">끌어오기 요청 %1$s에서 병합됨</string>
@@ -3453,6 +3494,7 @@
     <string name="phoneCardsApprovalOnDevices">%1$s은(는) 본인인지 확인할 수 없어요. %2$s에서 이번 한 번만 허용하세요.</string>
     <string name="phoneCardsApprovalStillWaiting">컴퓨터가 이 결정을 받아들이지 않았어요. 사용은 아직 기다리고 있어요.</string>
     <string name="phoneCardsApprovalTurnOn">여기에서 허용하려면 설정에서 비밀 정보 사용 승인을 켜세요. %1$s에서 허용할 수도 있어요.</string>
+    <string name="phoneCardsCameraNotAllowed">사진을 찍으려면 설정에서 Infinitary의 카메라를 허용하세요.</string>
     <string name="phoneCardsChooseFallback">선택</string>
     <string name="phoneCardsChoosePhotos">사진 선택</string>
     <string name="phoneCardsChosen">선택됨</string>
@@ -3969,6 +4011,7 @@
     <string name="phoneSettingsFeaturesSummary">이 포크에 추가된 기능</string>
     <string name="phoneSettingsFoldSplit">접히는 부분에서 나누기</string>
     <string name="phoneSettingsFoldSplitScope">책처럼 펼치면 이 휴대폰은 접히는 부분 한쪽에 작업과 활동을, 다른 쪽에 홈을 표시해요. 끄면 iPad처럼 배치돼요.</string>
+    <string name="phoneSettingsFoldSplitScopeAndroid">책처럼 펼치면 이 휴대폰은 접히는 부분 한쪽에 작업과 활동을, 다른 쪽에 홈을 표시해요. 끄면 태블릿처럼 배치돼요.</string>
     <string name="phoneSettingsGeneral">일반</string>
     <string name="phoneSettingsGoogleSignedIn">로그인됨</string>
     <string name="phoneSettingsGoogleSignedOut">로그인 안 됨</string>
@@ -3994,6 +4037,8 @@
     <string name="phoneSettingsProjectLabelsNames">이름</string>
     <string name="phoneSettingsSecretsApprovals">비밀 정보 승인</string>
     <string name="phoneSettingsSetUpAgain">승인 다시 설정</string>
+    <string name="phoneSettingsStylusTop">스타일러스용으로 메시지 상자 옮기기</string>
+    <string name="phoneSettingsStylusTopScope">스타일러스로 쓰면 이 기기는 메시지 상자를 위쪽으로 옮기고 쓸 공간을 넓혀요. 손가락이나 키보드를 쓰면 제자리로 돌아가요. 이 기기에서만 설정돼요.</string>
     <string name="phoneSettingsSwipeToDecide">스와이프로 결정</string>
     <string name="phoneSettingsSwipeToDecideScope">카드를 주요 선택지 쪽으로 스와이프하면 선택하고, 반대쪽으로 스와이프하면 다른 선택지를 열어요. 이 %1$s에서만 설정돼요.</string>
     <string name="phoneSettingsTextSize">텍스트 크기</string>
@@ -4612,10 +4657,12 @@
     <string name="recordValidationScenario">시나리오</string>
     <string name="recordValidationSupplementary">%1$s (보충)</string>
     <string name="recordWaitingDelivery">전달 대기 중: %1$s</string>
+    <string name="refuseACallIsOn">다른 창에서 이미 통화 중이에요</string>
     <string name="refuseACardCoversTheComputers">카드가 컴퓨터 목록을 가리고 있어요</string>
     <string name="refuseACardCoversTheProjects">카드가 프로젝트 목록을 가리고 있어요</string>
     <string name="refuseARecordingIsRunning">녹음 중이에요</string>
     <string name="refuseBrowserTabCannotBeFound">브라우저 탭은 페이지의 그림이라 그 안의 단어는 찾을 수 없어요</string>
+    <string name="refuseCallFailed">통화를 시작할 수 없었어요 · 다시 시도하세요</string>
     <string name="refuseCardIsComingUp">카드가 아직 나타나는 중이에요</string>
     <string name="refuseCloseTheOpenDialogFirst">열린 대화상자를 먼저 닫으세요</string>
     <string name="refuseCommandSearchIsOpen">명령 검색이 열려 있어요</string>
@@ -4625,10 +4672,12 @@
     <string name="refuseFirstMateCannotControl">이 컴퓨터에서는 제어할 수 없어요</string>
     <string name="refuseFirstMateShownNow">지금 표시 중이에요</string>
     <string name="refuseInfinitaryCouldNotConfirmHowThisCopy">Infinitary가 이 사본의 설치 방식을 확인하지 못했어요</string>
+    <string name="refuseLiveVoiceUnavailable">실시간 음성 모델의 로그인 또는 키가 없어졌어요</string>
     <string name="refuseNoCardIsShown">표시된 카드가 없어요</string>
     <string name="refuseNoCardIsShownOrPutAside">표시된 카드도 치워 둔 카드도 없어요</string>
     <string name="refuseNoCardThreadIsReadAboveIts">최신 메시지보다 위를 읽고 있는 카드 스레드가 없어요</string>
     <string name="refuseNoCardsAreOpen">열린 카드가 없습니다</string>
+    <string name="refuseNoLiveVoiceModel">먼저 설정 → 지능에서 실시간 음성 모델을 고르세요</string>
     <string name="refuseNoMessageToRevert">되돌릴 메시지가 없어요. 1분이 지났거나 이미 되돌렸어요</string>
     <string name="refuseNoOtherCardIsNew">다른 새 카드가 없어요</string>
     <string name="refuseNoPageToPointAt">가리킬 페이지가 표시되어 있지 않아요</string>
@@ -5072,6 +5121,10 @@
     <string name="settingsAutomationHistory">기록</string>
     <string name="settingsAutomationInsert">넣기</string>
     <string name="settingsAutomationInsertDetail">일정 정보 넣기</string>
+    <string name="settingsAutomationInsertEvents">이벤트</string>
+    <string name="settingsAutomationInsertMissedRuns">놓친 실행</string>
+    <string name="settingsAutomationInsertScheduledTime">예정 시간</string>
+    <string name="settingsAutomationInsertTimeZone">시간대</string>
     <string name="settingsAutomationKeptCheck">확인</string>
     <string name="settingsAutomationKeptCheckUnfinished">확인이 끝나지 않았어요 · %1$s</string>
     <string name="settingsAutomationKeptDescription">요청에 따라 선원이 설정했고, 작업이 닫힌 뒤에도 계속 실행되는 백그라운드 작업이에요. Infinitary가 닫혀 있어도 해당 컴퓨터에서 실행돼요.</string>
@@ -5189,6 +5242,7 @@
     <string name="settingsAutomationTurnOn">켜기</string>
     <string name="settingsAutomationTurnOnLabel">이 자동화 켜기</string>
     <string name="settingsAutomationTurnOnQuestion">이 자동화를 켤까요?</string>
+    <string name="settingsAutomationUnreadable">지금은 자동화를 읽을 수 없어요.</string>
     <string name="settingsAutomationUpdateForTimes">이 자동화는 하루에 여러 번 실행되며, 이 버전의 앱에서는 표시할 수 없습니다. 변경하려면 앱을 업데이트하세요.</string>
     <string name="settingsAutomationUpdateHomeForTimes">자동화에 하루 여러 시간을 지정하기 전에 일등항해사가 있는 컴퓨터의 Infinitary를 업데이트하세요.</string>
     <string name="settingsAutomationVersion">버전 %1$s</string>
@@ -5900,7 +5954,7 @@
     <string name="settingsGeneralModelDescription">일등항해사가 직접 답할 때 쓰는 모델이에요. 자동은 구독 전체에서 어려운 작업용 모델부터 보통, 프리미엄, 간단 순으로 시도해요. 변경은 다음에 한가해질 때 적용돼요.</string>
     <string name="settingsGeneralModelStranded">%1$s — 일등항해사를 실행할 수 없어요</string>
     <string name="settingsGeneralNotify">일등항해사가 나를 필요로 할 때 알림</string>
-    <string name="settingsGeneralNotifyDescription">창이 뒤에 있을 때 결정과 보고를 조용히 알려 줘요.</string>
+    <string name="settingsGeneralNotifyDescription">창이 뒤에 있을 때 결정과 보고를 컴퓨터에서 조용히 알려 줘요. 휴대폰과 태블릿은 각자의 알림 설정을 따라요.</string>
     <string name="settingsGeneralPurge">작업 데이터 완전 삭제</string>
     <string name="settingsGeneralPurgeButton">완전 삭제</string>
     <string name="settingsGeneralPurgeConfirm">삭제 확인</string>
@@ -6219,6 +6273,44 @@
     <string name="settingsLevelsTurnOffLabel">%1$s 고정 해제</string>
     <string name="settingsLevelsUsedAt">%1$s을 담당합니다.</string>
     <string name="settingsLevelsUsedNone">사용 안 함. 저절로 선택되는 일은 없어요.</string>
+    <string name="settingsLiveVoiceActions">실시간 음성 동작</string>
+    <string name="settingsLiveVoiceAddKey">Gemini 키 추가</string>
+    <string name="settingsLiveVoiceCannotCall">통화할 수 없어요</string>
+    <string name="settingsLiveVoiceCheckLimited">%1$s은(는) 지금 제한되어 있어요 · 바뀐 것 없음</string>
+    <string name="settingsLiveVoiceCheckNetwork">%1$s에 연결할 수 없었어요 · 바뀐 것 없음</string>
+    <string name="settingsLiveVoiceCheckNoAccount">지금 %1$s에 닿는 로그인이 없어요 · 바뀐 것 없음</string>
+    <string name="settingsLiveVoiceCheckRefused">%1$s이(가) 테스트 통화에 응답했지만 말하거나 동작하지 않았어요 · 통화할 수 없어요</string>
+    <string name="settingsLiveVoiceCheckSignIn">%1$s이(가) 로그인을 거부했어요 · 바뀐 것 없음</string>
+    <string name="settingsLiveVoiceCheckTimeout">%1$s이(가) 테스트 통화에 제시간에 응답하지 않았어요 · 바뀐 것 없음</string>
+    <string name="settingsLiveVoiceChecking">%1$s에 짧은 테스트 통화를 거는 중</string>
+    <string name="settingsLiveVoiceChoice">언제든지 다른 모델을 고르거나 통화를 끌 수 있어요. 지금 하는 짧은 테스트 통화 한 번 외에는 통화를 시작할 때까지 아무것도 보내지 않아요.</string>
+    <string name="settingsLiveVoiceCostGemini">통화가 이어지는 동안 Google이 각 통화 요금을 Gemini 키의 계정에 청구해요.</string>
+    <string name="settingsLiveVoiceCostGrok">통화가 이어지는 동안 각 통화가 Grok 구독의 사용 한도를 써요.</string>
+    <string name="settingsLiveVoiceHeading">실시간 음성</string>
+    <string name="settingsLiveVoiceKeyLabel">실시간 음성용 Gemini 키</string>
+    <string name="settingsLiveVoiceKeyNotKept">비밀 정보가 지금 키를 보관하지 못했어요. 설정 → 비밀 정보를 연 다음 키를 다시 추가하세요.</string>
+    <string name="settingsLiveVoiceKeyNote">Infinitary는 키를 비밀 정보에 보관하고 Google에만 보내요. 실시간 모델 목록을 가져오고 각 통화를 열 때만요.</string>
+    <string name="settingsLiveVoiceKeyPlaceholder">Gemini API 키</string>
+    <string name="settingsLiveVoiceKeyRejected">Google이 Gemini 키를 거부했어요 · Gemini 모델 목록을 보려면 키를 바꾸세요</string>
+    <string name="settingsLiveVoiceKeySave">키 보관</string>
+    <string name="settingsLiveVoiceKeyTitle">실시간 음성용 Gemini 키 추가</string>
+    <string name="settingsLiveVoiceKeysFrom">키는 %1$s에서 받아요</string>
+    <string name="settingsLiveVoiceLine">%1$s · %2$s</string>
+    <string name="settingsLiveVoiceModels">실시간 음성 모델</string>
+    <string name="settingsLiveVoiceNoModels">아직 실시간 음성 모델이 없어요 · Grok 구독에 로그인하거나 Gemini 키를 추가하세요</string>
+    <string name="settingsLiveVoiceOff">통화 꺼짐 · 실시간 음성 모델을 고르세요</string>
+    <string name="settingsLiveVoiceRemoveKey">Gemini 키 제거</string>
+    <string name="settingsLiveVoiceReplaceKey">Gemini 키 바꾸기</string>
+    <string name="settingsLiveVoiceShared">통화 중에는 선장님이 하는 말, 앞에 있는 카드의 제목·내용·선택지, 일등항해사가 말로 한 답이 %2$s의 %1$s에 전달돼요. 음성은 이 컴퓨터에 절대 보관하지 않아요.</string>
+    <string name="settingsLiveVoiceSubtitle">통화에서 일등항해사가 말하는 목소리</string>
+    <string name="settingsLiveVoiceTalkThrough">%1$s(으)로 대화하기</string>
+    <string name="settingsLiveVoiceTurnOff">통화 끄기</string>
+    <string name="settingsLiveVoiceTurnOn">켜기</string>
+    <string name="settingsLiveVoiceTurnOnTitle">%1$s(으)로 대화하기</string>
+    <string name="settingsLiveVoiceUnavailable">%1$s · 로그인 또는 키가 없어졌어요</string>
+    <string name="settingsLiveVoiceUseModels">Gemini 키로 쓸 수 있는 실시간 음성 모델 목록 가져오기</string>
+    <string name="settingsLiveVoiceUseResult">Google의 모델 목록 또는 한 번만 쓸 수 있는 통화 토큰</string>
+    <string name="settingsLiveVoiceUseToken">Gemini 실시간 음성 모델로 통화 열기</string>
     <string name="settingsLocalSeatEndpoint">엔드포인트</string>
     <string name="settingsLocalSeatEndpointDescription">OpenAI 호환 기본 URL이에요. 예: Ollama의 %1$s</string>
     <string name="settingsLocalSeatEndpointLabel">로컬 엔드포인트</string>
@@ -6302,7 +6394,14 @@
     <string name="settingsPanelsWaitsForRule">규칙을 저장하면 나타나요</string>
     <string name="settingsPersonalResourcesPolicyRefused">조직의 정책이 이 컴퓨터에서 전역 지침과 스킬을 꺼서, 꺼진 채로 있어요.</string>
     <string name="settingsPhoneAccountsThere">로그인은 %1$s에 보관돼요. 계정 추가, 일시 정지, 제거는 그곳에서 하세요.</string>
+    <plurals name="settingsPhoneAutomationActive">
+        <item quantity="other">%1$s개 실행 중</item>
+    </plurals>
     <string name="settingsPhoneAutomationLead">일정에 따라 일등항해사가 받는 메시지예요.</string>
+    <plurals name="settingsPhoneAutomationPaused">
+        <item quantity="other">%1$s · %2$s개 일시 정지됨</item>
+    </plurals>
+    <string name="settingsPhoneAutomationUnreadable">%1$s · 읽을 수 없음</string>
     <string name="settingsPhoneAutomationsThere">자동화를 만들거나 바꾸거나 삭제하려면 %1$s에서 설정 → 자동화를 여세요.</string>
     <string name="settingsPhoneByFirstMate">일등항해사가 설정함</string>
     <string name="settingsPhoneLastRan">마지막 실행</string>
@@ -6315,6 +6414,12 @@
     </plurals>
     <string name="settingsPhoneProjectsThere">프로젝트를 추가하거나 제거하거나 폴더를 바꾸려면 %1$s에서 설정 → 프로젝트를 여세요.</string>
     <string name="settingsPhoneRunbooksLead">일등항해사와 선원들이 따르는 안내예요. 하나를 끄면 그 안내 없이 일해요.</string>
+    <plurals name="settingsPhoneRunbooksOff">
+        <item quantity="other">%2$s · %1$s개 꺼짐</item>
+    </plurals>
+    <plurals name="settingsPhoneRunbooksOn">
+        <item quantity="other">%1$s개 켜짐</item>
+    </plurals>
     <string name="settingsPhoneSave">저장</string>
     <string name="settingsPhoneSignIn">%2$s %1$s.</string>
     <string name="settingsPhoneSignInAction">로그인하세요</string>
@@ -6856,6 +6961,7 @@
     <string name="settingsSecretsKeptDecisionModels">Infinitary는 켠 결정 모델을 위해 이 키를 보관하고 묻지 않고 보냅니다. 키와 함께 모델을 켠 것이 동의입니다. 설정 → 지능에서 바꾸거나 지우세요.</string>
     <string name="settingsSecretsKeptForProgram">Infinitary는 연동에서 추가한 서버를 위해 이것을 보관하고, 서버가 시작할 때마다 묻지 않고 줍니다. 서버와 함께 추가한 것이 동의입니다. 잊게 하려면 연동에서 서버를 제거하세요.</string>
     <string name="settingsSecretsKeptLeftOver">이 헤더를 쓰는 보고 연결이 더 이상 없으므로 지워도 잃는 것이 없습니다.</string>
+    <string name="settingsSecretsKeptLiveVoice">Infinitary는 Gemini 실시간 음성 모델을 위해 이 키를 보관하고 묻지 않고 보냅니다. 설정 → 지능에서 키를 추가한 것이 동의입니다. 그곳에서 바꾸거나 지우세요.</string>
     <string name="settingsSecretsKeptSignIn">Infinitary는 연동에서 로그인한 계정을 위해 이것을 보관하고 묻지 않고 사용합니다. 로그인한 것이 동의입니다. 지우려면 연동에서 로그아웃하세요.</string>
     <string name="settingsSecretsKeptUsageReport">Infinitary는 이 헤더를 보고 연결을 위해 보관하고 묻지 않고 보냅니다. 연결을 저장한 것이 동의입니다. 설정 → 지능에서 바꾸거나 지우세요.</string>
     <string name="settingsSecretsKeptWebSearch">Infinitary는 웹 검색에 추가한 검색 서비스를 위해 이 키를 보관하고 묻지 않고 보냅니다. 서비스를 추가한 것이 동의입니다. 설정 → 지능에서 제거하세요.</string>
@@ -7658,10 +7764,20 @@
     <string name="shellProjectMoreMenu">프로젝트 더 보기</string>
     <string name="shellProjectPillWords">%2$s · 내 응답 대기 %3$s · 작업 중 %4$s · 유휴 %1$s</string>
     <string name="shellProjectShowAll">모든 프로젝트 보기</string>
+    <string name="shellPromptCheckConnection">먼저 연결을 확인하세요</string>
+    <string name="shellPromptConnectFirst">먼저 구독을 연결하세요</string>
+    <string name="shellPromptFirstTask">일등항해사에게 작업 맡기기</string>
+    <string name="shellPromptFirstTaskVoice">일등항해사에게 작업을 맡기거나, 오른쪽 %1$s 키를 누르거나 누른 채로 말하기</string>
+    <string name="shellPromptFirstTaskVoiceShort">일등항해사에게 작업을 맡기거나, 오른쪽 %1$s 키 누른 채 말하기</string>
     <string name="shellPromptMessageFirstMate">일등항해사에게 메시지 보내기</string>
     <string name="shellPromptReturnToMessage">%1$s 키를 눌러 메시지 쓰기</string>
+    <string name="shellPromptReturnToMessageShort">%1$s 키를 눌러 쓰기</string>
+    <string name="shellPromptReturnToMessageShortest">%1$s 키로 쓰기</string>
     <string name="shellPromptTranscribing">말한 내용을 받아쓰는 중</string>
     <string name="shellPromptTranscribingShort">받아쓰는 중</string>
+    <string name="shellPromptVoice">입력하거나, 오른쪽 %1$s 키를 누르거나 누른 채로 말하기</string>
+    <string name="shellPromptVoiceShort">오른쪽 %1$s 키를 누르거나 누른 채로 말하기</string>
+    <string name="shellPromptVoiceShortest">오른쪽 %1$s 키 누른 채 말하기</string>
     <string name="shellReducedMotionChangeLinux">바꾸려면 데스크톱의 접근성 설정에서 애니메이션을 다시 켜세요.</string>
     <string name="shellReducedMotionChangeMac">바꾸려면 시스템 설정 › 손쉬운 사용 › 디스플레이 › 동작 줄이기를 여세요.</string>
     <string name="shellReducedMotionCrewSubject">선원들은</string>
@@ -7953,6 +8069,7 @@
     <string name="uiPictureViewerPicturesFrom">%1$s의 사진</string>
     <string name="uiPictureViewerPlay">재생</string>
     <string name="uiPictureViewerPrevious">이전 사진</string>
+    <string name="uiPictureViewerRemove">메시지에서 제거</string>
     <string name="uiPictureViewerReplay">다시 재생</string>
     <string name="uiPictureViewerSaveFailed">사진을 저장할 수 없어요</string>
     <string name="uiPictureViewerSaveToDownloads">다운로드에 저장</string>
@@ -8081,6 +8198,7 @@
     <string name="updateForkTrackUpstream">업스트림</string>
     <string name="updateInstallerNoStart">설치 프로그램을 시작할 수 없어 아무것도 설치하지 않았습니다.</string>
     <string name="updateLinuxInstallerNeeds">시스템 설치 프로그램이 멈춰서 아무것도 바뀌지 않았어요. 이 버전에 필요한 다음 항목을 설치하지 못했어요: %1$s.</string>
+    <string name="updateMacNotStaged">업데이트를 다운로드했지만 이 사본을 대체할 준비를 하지 못해 아무것도 바뀌지 않았어요. 다시 시도하거나 릴리스 페이지에서 디스크 이미지를 다운로드하세요.</string>
     <string name="updateNotFollowed">이 앱은 더 이상 그 버전을 따르지 않아서 아무것도 설치하지 않았어요.</string>
     <string name="updateNotInstalled">업데이트를 설치하지 못해 아무것도 바뀌지 않았어요.</string>
     <string name="updatePasswordFreeAsk">이제부터 암호 없이 업데이트 설치</string>

@@ -419,6 +419,16 @@
     <string name="activityPanelLinesLabel">Các dòng hoạt động</string>
     <string name="activitySearchedWebWith">Đã tìm trên web bằng %2$s: \"%1$s\"</string>
     <string name="attachCancelled">Đã hủy %1$s</string>
+    <string name="automationDaysEveryDay">Hằng ngày</string>
+    <string name="automationDaysFridays">Thứ Sáu hằng tuần</string>
+    <string name="automationDaysMondays">Thứ Hai hằng tuần</string>
+    <string name="automationDaysSaturdays">Thứ Bảy hằng tuần</string>
+    <string name="automationDaysSundays">Chủ Nhật hằng tuần</string>
+    <string name="automationDaysThursdays">Thứ Năm hằng tuần</string>
+    <string name="automationDaysTuesdays">Thứ Ba hằng tuần</string>
+    <string name="automationDaysWednesdays">Thứ Tư hằng tuần</string>
+    <string name="automationDaysWeekdays">Các ngày trong tuần</string>
+    <string name="automationDaysWeekends">Cuối tuần</string>
     <string name="automationEventsSkipped">Sự kiện đã bỏ qua</string>
     <string name="automationKeptOffer">Tự động hóa hiện trả lời “%2$s” bằng “%1$s”, không hiện thẻ - %3$s</string>
     <string name="automationLooksFailing">Mọi lần kiểm tra sự kiện mới đều thất bại từ %1$s, nên không có gì mới đến được thuyền phó của bạn. Tự động hóa sẽ tự chạy lại khi một lần kiểm tra thành công.</string>
@@ -437,6 +447,7 @@
     <plurals name="automationPanelPausedCount">
         <item quantity="other">%1$s đang tạm dừng</item>
     </plurals>
+    <string name="automationPanelUnreadable">Hiện không thể đọc các tự động hóa của bạn.</string>
     <string name="automationPanelUnreadableSummary">không thể đọc</string>
     <string name="automationRunAlsoSkipped">đã bỏ qua %1$s</string>
     <string name="automationRunFound">Tìm thấy: %1$s</string>
@@ -445,10 +456,25 @@
     </plurals>
     <string name="automationRunSkippedState">Đã bỏ qua</string>
     <string name="automationScreenedNote">Không gửi đến thuyền phó của bạn: mô hình quyết định nhận thấy các sự kiện này rõ ràng không đáp ứng điều kiện Chỉ khi của tự động hóa này.</string>
+    <string name="automationStateCompleted">Xong</string>
+    <string name="automationStateDraft">Bản nháp</string>
+    <string name="automationStateEnabled">Đang chạy</string>
     <string name="automationStateFailing">Đang thất bại</string>
+    <string name="automationStatePaused">Đang tạm dừng</string>
     <string name="automationWaitsFor">Chỉ khi</string>
     <string name="automationWaitsForNote">Thuyền phó của bạn chỉ xử lý các sự kiện đáp ứng điều kiện này. Khi bộ lọc sự kiện đang bật trong Cài đặt, sự kiện rõ ràng không đáp ứng sẽ bỏ qua thuyền phó của bạn nhưng vẫn được liệt kê trong lịch sử của tự động hóa này.</string>
     <string name="automationWaitsForPlaceholder">Mọi sự kiện</string>
+    <string name="automationWhenDaily">Hằng ngày lúc %1$s</string>
+    <string name="automationWhenEventUnknown">Khi có sự kiện xảy ra trong một tích hợp hiện chưa kết nối</string>
+    <string name="automationWhenEveryHour">Mỗi giờ</string>
+    <plurals name="automationWhenEveryHours">
+        <item quantity="other">Mỗi %1$s giờ</item>
+    </plurals>
+    <plurals name="automationWhenEveryMinutes">
+        <item quantity="other">Mỗi %1$s phút</item>
+    </plurals>
+    <string name="automationWhenOnce">Một lần, %1$s</string>
+    <string name="automationWhenWeekly">%1$s lúc %2$s</string>
     <string name="batchesControlNotBatched">%1$s không gửi thay đổi theo lô nên không có gì được thực hiện.</string>
     <string name="batchesControlStartEmpty">%1$s không có thay đổi nào trong hàng chờ có thể vào lô lúc này nên không có lô nào khởi chạy.</string>
     <string name="batchesControlStartOpen">%2$s đã có %1$s đang mở nên không có lô mới nào khởi chạy. Lô tiếp theo sẽ bắt đầu sau khi lô này kết thúc.</string>
@@ -1207,6 +1233,14 @@
     <string name="cardSinceSeenApproved">Bạn đã duyệt một phiên bản trước · %1$s</string>
     <string name="cardSinceSeenChose">Bạn đã chọn “%1$s” · %2$s</string>
     <string name="cardSinceSeenSaw">Kể từ thẻ bạn đã xem · %1$s</string>
+    <plurals name="cardSkipStripExempt">
+        <item quantity="other">%3$s cho biết tài khoản đăng nhập của bạn được miễn khỏi bộ quy tắc %2$s, nên không quy tắc nào của chúng được áp dụng cho lần gộp này.</item>
+    </plurals>
+    <string name="cardSkipStripFailedCheck">kiểm tra bị thất bại</string>
+    <string name="cardSkipStripHeading">Cú nhấp của bạn gộp mục này trên %1$s, một lần</string>
+    <string name="cardSkipStripMaySkip">%1$s cho biết tài khoản đăng nhập của bạn có thể bỏ qua từng quy tắc.</string>
+    <string name="cardSkipStripNothingBefore">Không có gì được gộp trước khi bạn nhấp, và một pull request đã thay đổi sẽ không gộp gì cả.</string>
+    <string name="cardSkipStripRuleSet">bộ quy tắc %1$s</string>
     <string name="cardSoundUnplayable">Không thể phát âm thanh này.</string>
     <string name="cardSoundWord">Âm thanh</string>
     <string name="cardSpentStartAgain">Một số công việc đã dừng không được liệt kê ở đây: hãy khởi chạy lại sau khi bạn chọn, và công việc sẽ chạy trên mô hình đó.</string>
@@ -1260,8 +1294,6 @@
     <string name="cardThreadNewCount">%1$s mới</string>
     <string name="cardThreadNoAnswer">chưa trả lời</string>
     <string name="cardThreadNoComment">Không có nhận xét</string>
-    <string name="cardThreadRemoveNamed">Gỡ bỏ %1$s</string>
-    <string name="cardThreadRemovePicture">Gỡ ảnh</string>
     <string name="cardThreadReplyField">Trả lời thẻ này</string>
     <string name="cardThreadRevisedBy">Sửa lại bởi %1$s</string>
     <string name="cardThreadRevisedByAfterClose">Sửa lại bởi %1$s, sau khi thẻ đã đóng</string>
@@ -1561,8 +1593,11 @@
     <plurals name="composerLines">
         <item quantity="other">%1$s dòng</item>
     </plurals>
+    <string name="composerPictureOpen">Mở %1$s</string>
+    <string name="composerPicturePeekHint">Nhấp hoặc nhấn Enter để mở</string>
     <string name="composerPictureTooBig">Ảnh đó quá lớn nên chưa được thêm. Mỗi ảnh tối đa %1$s MB.</string>
     <string name="composerPicturesBudget">Một tin nhắn chứa tối đa tổng cộng %1$s MB ảnh.</string>
+    <string name="composerPicturesNotSent">Ảnh chưa gửi</string>
     <string name="composerReplacesLast">Thay thế tin nhắn gần nhất của bạn</string>
     <string name="composerTextTooBig">Văn bản đó quá lớn nên chưa được thêm. Văn bản dán vào tối đa %1$s MB.</string>
     <string name="composerTooLargeForHome">Tin nhắn này quá dài để gửi cùng lúc đến máy tính kia. Hãy gửi ít ảnh hơn hoặc tệp ngắn hơn, hoặc cập nhật Infinitary trên máy tính đó.</string>
@@ -2047,6 +2082,7 @@
     <string name="devicesSourceWentBack">%1$s đã quay lại bản sao đã chạy trước đó, vì bản dựng từ mã của máy tính này không kịp liên lạc với máy tính này.</string>
     <string name="devicesTakesNoWork">%1$s không nhận công việc. Bật Có thể nhận công việc cho máy này trong Cài đặt → Thiết bị.</string>
     <string name="devicesTerminalControlOnly">Máy này có thể điều khiển thuyền phó của bạn từ Infinitary mở trên %1$s, và không nhận công việc.</string>
+    <string name="devicesTerminalJoinNotSaved">%1$s không thể lưu những gì lệnh đó cung cấp, và lệnh đã được dùng. Hãy tạo một lệnh mới trên %2$s.</string>
     <string name="devicesTerminalJoinedControlOnly">Đã tham gia. %1$s không nhận công việc cho %2$s.</string>
     <string name="devicesTerminalWorkOnly">Máy này chỉ nhận công việc và không thể điều khiển thuyền phó của bạn.</string>
     <string name="devicesUpdateApp">Cập nhật ứng dụng</string>
@@ -2068,6 +2104,7 @@
     <string name="devicesWorkJoinHeldTitle">Infinitary chưa mở được công việc đã lưu của bạn</string>
     <string name="devicesWorkJoined">Công việc của máy tính này đã nhập vào thuyền phó của bạn: các gói đăng ký, đăng nhập và tác vụ của nó giờ thuộc về thuyền phó, và Cài đặt → Thiết bị chỉ hiện một máy tính</string>
     <string name="devicesWorkSavedByNewer">Một phiên bản Infinitary mới hơn đã lưu công việc này, nên phiên bản này giữ nguyên như vậy. Hãy cài đặt phiên bản Infinitary mới hơn đó tại đây để tiếp tục.</string>
+    <string name="devicesWorkWelcomeNotSaved">%1$s không thể lưu những gì %2$s cho biết khi phản hồi. Công việc vẫn tiếp tục, và sẽ thử lại khi %2$s phản hồi lần sau.</string>
     <string name="dialogAdd">Thêm</string>
     <string name="dialogAttach">Đính kèm</string>
     <string name="dialogCancel">Hủy</string>
@@ -2123,6 +2160,7 @@
     <string name="feedBatchQueuedHost">%2$s: máy chủ dự án đã đưa %1$s vào hàng chờ gộp của nhánh chính. Lô sẽ được gộp ở đó khi các kiểm tra của hàng chờ đạt.</string>
     <string name="feedBatchRetried">%2$s: %1$s đã được gom lại và các kiểm tra đang chạy lại.</string>
     <string name="feedBatchSentBack">%1$s: “%3$s” đã bị gửi trả lại từ lô của nó: %2$s</string>
+    <string name="feedBatchStoryTooLong">%2$s: %1$s đang mở mà chưa có bản mô tả của %3$s: bản mô tả này dài hơn mức một phần mô tả hoặc một nhận xét tại nơi lưu trữ dự án có thể chứa, nên lô không thể mang theo nó.</string>
     <string name="feedBatchTrial">%2$s: %1$s đang chạy các kiểm tra cùng bản sửa đã khai báo trước khi bản sửa được duyệt. Khi bản sửa được duyệt ở phiên bản này và các kiểm tra này đạt, lô sẽ được gộp nguyên trạng.</string>
     <string name="feedBatchTrialFailed">%3$s: %2$s vẫn đang tạm giữ vì %1$s thất bại với bản sửa đã khai báo. Thủy thủ phụ trách bản sửa đang sửa lại ở một phiên bản mới.</string>
     <string name="feedBatchTrialFailedUnnamed">%2$s: %1$s vẫn đang tạm giữ vì các kiểm tra thất bại với bản sửa đã khai báo. Thủy thủ phụ trách bản sửa đang sửa lại ở một phiên bản mới.</string>
@@ -2236,6 +2274,7 @@
     <string name="feedRunsOnHere">%3$s hiện chạy trên %1$s. Tác vụ tiếp theo sẽ bắt đầu %2$s.</string>
     <string name="feedRunsOnThere">%1$s hiện chạy %2$s. Tác vụ tiếp theo sẽ bắt đầu ở đó; tác vụ đang chạy sẽ hoàn tất ở nơi nó bắt đầu.</string>
     <string name="feedServerReason">%1$s · Máy chủ cho biết: %2$s</string>
+    <string name="feedSignedOff">Thủy thủ đã khép lại câu trả lời sau khi bạn trả lời bên dưới</string>
     <string name="feedStarted">Đã khởi chạy</string>
     <string name="feedStopped">Đã dừng</string>
     <plurals name="feedTagCheckFinished">
@@ -2540,7 +2579,6 @@
     <string name="integrationsSlackSetupStepCopy">Trên trang Basic Information của ứng dụng, sao chép Client ID và Client Secret của nó vào đây.</string>
     <string name="integrationsSlackSetupStepPage">Nhấn Mở trang của Slack, chọn workspace của bạn rồi nhấn Create. Giữ nguyên những gì Infinitary đã điền.</string>
     <string name="integrationsSlackSetupTitle">Kết nối Slack qua ứng dụng riêng của nhóm bạn</string>
-    <string name="keptCap">Chưa thể gộp: đang chờ câu trả lời của bạn về các lần thử sửa chữa. Lệnh gộp của bạn được giữ lại để chạy sau đó.</string>
     <string name="keptChecks">Lệnh gộp của bạn đang chờ: các kiểm tra chưa đạt hết. Phê duyệt của bạn được giữ lại. Nếu một bản sửa làm thay đổi công việc, thủy thủ sẽ hỏi lại bạn, trừ khi tác vụ tự động gộp; nếu không, lệnh gộp sẽ chạy khi các kiểm tra đạt.</string>
     <string name="keptChecksFailed">Lệnh gộp của bạn đang chờ bản sửa: các kiểm tra đã thất bại. Bản sửa sẽ tạo ra phiên bản mới với các kiểm tra mới: nếu công việc thay đổi, thủy thủ sẽ hỏi lại bạn trên một thẻ mới, trừ khi tác vụ tự động gộp; nếu không, lệnh gộp của bạn sẽ chạy ngay khi các kiểm tra đạt.</string>
     <string name="keptConflict">Chưa thể gộp: không khớp với công việc mới hơn trong dự án. Lệnh gộp của bạn được giữ lại và sẽ chạy khi thủy thủ đã cập nhật và các kiểm tra đạt.</string>
@@ -2905,6 +2943,7 @@
     <string name="mergeButtonAfterFixing">Gộp sau khi sửa các sự cố</string>
     <string name="mergeButtonBatch">Gộp trong lô tiếp theo</string>
     <string name="mergeButtonBranch">Gộp nhánh</string>
+    <string name="mergeButtonFailedChecks">Gộp dù có kiểm tra thất bại</string>
     <string name="mergeButtonOnceApproved">Gộp ngay khi được phê duyệt</string>
     <string name="mergeButtonPullRequest">Gộp pull request</string>
     <string name="mergeButtonSendForReview">Gửi đi rà soát</string>
@@ -2942,7 +2981,9 @@
     <string name="mergedChangeOnHost">Đã gộp %1$s trên máy chủ dự án</string>
     <string name="mergedChangeSkippedReview">Đã gộp %1$s trên %2$s. %2$s cho phép tài khoản đăng nhập của bạn bỏ qua lượt rà soát đã yêu cầu %3$s</string>
     <string name="mergedChangeSkippedReviewUnnamed">Đã gộp %1$s trên %2$s. %2$s cho phép tài khoản đăng nhập của bạn bỏ qua lượt rà soát bắt buộc</string>
+    <string name="mergedChangeSkippingRules">Đã gộp %1$s trên %2$s, bỏ qua quy tắc nhánh</string>
     <string name="mergedChangeWhereItLives">Đã gộp %1$s tại nơi lưu trữ dự án</string>
+    <string name="mergedChangeWithFailedChecks">Đã gộp %1$s trên %2$s dù có kiểm tra thất bại</string>
     <string name="mergedFiledNoShownStep">Thẻ gộp bạn đã bấm có liệt kê các bước sau khi gộp, nhưng lần gộp không tạo bước nào: %1$s. Thuyền phó của bạn đã được báo.</string>
     <string name="mergedInCommit">Đã gộp trong commit %1$s</string>
     <string name="mergedInPull">Đã gộp trong pull request %1$s</string>
@@ -3453,6 +3494,7 @@
     <string name="phoneCardsApprovalOnDevices">%1$s không thể xác nhận đó là bạn, nên hãy cho phép lần này trên %2$s.</string>
     <string name="phoneCardsApprovalStillWaiting">Máy tính của bạn chưa chấp nhận quyết định này. Yêu cầu sử dụng vẫn đang chờ.</string>
     <string name="phoneCardsApprovalTurnOn">Để cho phép tại đây, hãy bật Duyệt việc dùng bí mật trong Cài đặt. Bạn cũng có thể cho phép trên %1$s.</string>
+    <string name="phoneCardsCameraNotAllowed">Cho phép quyền Máy ảnh cho Infinitary trong Cài đặt để chụp ảnh.</string>
     <string name="phoneCardsChooseFallback">Chọn</string>
     <string name="phoneCardsChoosePhotos">Chọn ảnh</string>
     <string name="phoneCardsChosen">Đã chọn</string>
@@ -3969,6 +4011,7 @@
     <string name="phoneSettingsFeaturesSummary">Những gì bản fork này bổ sung</string>
     <string name="phoneSettingsFoldSplit">Chia đôi tại nếp gấp</string>
     <string name="phoneSettingsFoldSplitScope">Khi mở như cuốn sách, điện thoại này hiển thị Tác vụ và Hoạt động ở một bên nếp gấp và Trang chủ ở bên kia. Tắt đi để bố trí giống như trên iPad.</string>
+    <string name="phoneSettingsFoldSplitScopeAndroid">Khi mở như cuốn sách, điện thoại này hiển thị Tác vụ và Hoạt động ở một bên nếp gấp và Trang chủ ở bên kia. Tắt đi để bố trí giống như trên máy tính bảng.</string>
     <string name="phoneSettingsGeneral">Cài đặt chung</string>
     <string name="phoneSettingsGoogleSignedIn">Đã đăng nhập</string>
     <string name="phoneSettingsGoogleSignedOut">Chưa đăng nhập</string>
@@ -3994,6 +4037,8 @@
     <string name="phoneSettingsProjectLabelsNames">Tên</string>
     <string name="phoneSettingsSecretsApprovals">Quyền duyệt Bí mật</string>
     <string name="phoneSettingsSetUpAgain">Thiết lập lại quyền duyệt</string>
+    <string name="phoneSettingsStylusTop">Di chuyển ô tin nhắn lên trên cho bút cảm ứng</string>
+    <string name="phoneSettingsStylusTopScope">Với bút cảm ứng, thiết bị này sẽ chuyển ô tin nhắn lên trên cùng để có không gian viết. Chạm bằng ngón tay hoặc bàn phím sẽ đưa ô về chỗ cũ. Chỉ áp dụng trên thiết bị này.</string>
     <string name="phoneSettingsSwipeToDecide">Vuốt để quyết định</string>
     <string name="phoneSettingsSwipeToDecideScope">Vuốt thẻ về phía lựa chọn chính để chọn, và vuốt ngược lại cho các lựa chọn khác. Chỉ áp dụng trên %1$s này.</string>
     <string name="phoneSettingsTextSize">Cỡ chữ</string>
@@ -4612,10 +4657,12 @@
     <string name="recordValidationScenario">Kịch bản</string>
     <string name="recordValidationSupplementary">%1$s (bổ sung)</string>
     <string name="recordWaitingDelivery">Đang chờ bàn giao: %1$s</string>
+    <string name="refuseACallIsOn">Đã có một cuộc gọi đang diễn ra ở cửa sổ khác</string>
     <string name="refuseACardCoversTheComputers">Một thẻ đang che danh sách máy tính</string>
     <string name="refuseACardCoversTheProjects">Một thẻ đang che danh sách dự án</string>
     <string name="refuseARecordingIsRunning">Đang ghi âm</string>
     <string name="refuseBrowserTabCannotBeFound">Thẻ mục Trình duyệt hiển thị ảnh của một trang, nên không thể tìm từ trong đó</string>
+    <string name="refuseCallFailed">Không thể bắt đầu cuộc gọi · hãy thử lại</string>
     <string name="refuseCardIsComingUp">Thẻ đang được mở lên</string>
     <string name="refuseCloseTheOpenDialogFirst">Hãy đóng hộp thoại đang mở trước</string>
     <string name="refuseCommandSearchIsOpen">Tìm kiếm lệnh đang mở</string>
@@ -4625,10 +4672,12 @@
     <string name="refuseFirstMateCannotControl">Máy tính này không thể điều khiển nó</string>
     <string name="refuseFirstMateShownNow">Thuyền phó này đang được hiện</string>
     <string name="refuseInfinitaryCouldNotConfirmHowThisCopy">Infinitary không thể xác nhận bản sao này đã được cài đặt theo cách nào</string>
+    <string name="refuseLiveVoiceUnavailable">Đăng nhập hoặc khóa của mô hình giọng nói trực tiếp không còn nữa</string>
     <string name="refuseNoCardIsShown">Không có thẻ nào đang hiển thị</string>
     <string name="refuseNoCardIsShownOrPutAside">Không có thẻ nào đang hiển thị hoặc được gác lại</string>
     <string name="refuseNoCardThreadIsReadAboveIts">Không có chuỗi trao đổi nào của thẻ đang được xem phía trên tin nhắn mới nhất</string>
     <string name="refuseNoCardsAreOpen">Không có thẻ nào đang mở</string>
+    <string name="refuseNoLiveVoiceModel">Hãy chọn một mô hình giọng nói trực tiếp trong Cài đặt → Trí tuệ trước</string>
     <string name="refuseNoMessageToRevert">Không có tin nhắn nào để hoàn tác: tin nhắn đã quá một phút hoặc đã được hoàn tác rồi</string>
     <string name="refuseNoOtherCardIsNew">Không có thẻ mới nào khác</string>
     <string name="refuseNoPageToPointAt">Không có trang nào đang hiển thị để chỉ vào</string>
@@ -5072,6 +5121,10 @@
     <string name="settingsAutomationHistory">Lịch sử</string>
     <string name="settingsAutomationInsert">Chèn</string>
     <string name="settingsAutomationInsertDetail">Chèn chi tiết lịch chạy</string>
+    <string name="settingsAutomationInsertEvents">Sự kiện</string>
+    <string name="settingsAutomationInsertMissedRuns">Lần chạy bị lỡ</string>
+    <string name="settingsAutomationInsertScheduledTime">Thời gian đã lên lịch</string>
+    <string name="settingsAutomationInsertTimeZone">Múi giờ</string>
     <string name="settingsAutomationKeptCheck">Kiểm tra</string>
     <string name="settingsAutomationKeptCheckUnfinished">Kiểm tra chưa hoàn tất · %1$s</string>
     <string name="settingsAutomationKeptDescription">Các công việc mà thủy thủ đã thiết lập theo yêu cầu của bạn và vẫn tiếp tục chạy sau khi tác vụ đóng lại. Chúng chạy trên máy tính đó ngay cả khi Infinitary đã đóng.</string>
@@ -5189,6 +5242,7 @@
     <string name="settingsAutomationTurnOn">Bật</string>
     <string name="settingsAutomationTurnOnLabel">Bật tự động hóa này</string>
     <string name="settingsAutomationTurnOnQuestion">Bật tự động hóa này?</string>
+    <string name="settingsAutomationUnreadable">Hiện không thể đọc các tự động hóa của bạn.</string>
     <string name="settingsAutomationUpdateForTimes">Tự động hóa này chạy nhiều lần trong ngày, điều mà phiên bản ứng dụng này chưa hiển thị được. Hãy cập nhật ứng dụng để thay đổi.</string>
     <string name="settingsAutomationUpdateHomeForTimes">Hãy cập nhật Infinitary trên máy tính nơi thuyền phó của bạn đang chạy trước khi đặt nhiều giờ chạy trong ngày cho một tự động hóa.</string>
     <string name="settingsAutomationVersion">phiên bản %1$s</string>
@@ -5900,7 +5954,7 @@
     <string name="settingsGeneralModelDescription">Mô hình mà thuyền phó trực tiếp dùng để trả lời. Tự động sẽ thử các mô hình của bạn cho tác vụ khó, rồi thường, cao cấp, rồi đơn giản trên các gói đăng ký của bạn; thay đổi có hiệu lực ở lần nghỉ tiếp theo.</string>
     <string name="settingsGeneralModelStranded">%1$s — không thể chạy thuyền phó của bạn</string>
     <string name="settingsGeneralNotify">Thông báo khi thuyền phó cần tôi</string>
-    <string name="settingsGeneralNotifyDescription">Thông báo nhẹ nhàng cho các quyết định và báo cáo khi cửa sổ đang ở nền.</string>
+    <string name="settingsGeneralNotifyDescription">Thông báo nhẹ nhàng trên máy tính của bạn cho các quyết định và báo cáo khi cửa sổ đang ở nền. Điện thoại và máy tính bảng theo cài đặt thông báo của riêng chúng.</string>
     <string name="settingsGeneralPurge">Xóa sạch dữ liệu tác vụ</string>
     <string name="settingsGeneralPurgeButton">Xóa sạch</string>
     <string name="settingsGeneralPurgeConfirm">Xác nhận xóa sạch</string>
@@ -6219,6 +6273,44 @@
     <string name="settingsLevelsTurnOffLabel">Bỏ ghim %1$s</string>
     <string name="settingsLevelsUsedAt">Đang dùng cho %1$s.</string>
     <string name="settingsLevelsUsedNone">Không dùng. Mô hình này không bao giờ tự động được chọn.</string>
+    <string name="settingsLiveVoiceActions">Thao tác với giọng nói trực tiếp</string>
+    <string name="settingsLiveVoiceAddKey">Thêm khóa Gemini</string>
+    <string name="settingsLiveVoiceCannotCall">không thể giữ cuộc gọi</string>
+    <string name="settingsLiveVoiceCheckLimited">%1$s hiện đang bị giới hạn · không có gì thay đổi</string>
+    <string name="settingsLiveVoiceCheckNetwork">Không thể liên lạc với %1$s · không có gì thay đổi</string>
+    <string name="settingsLiveVoiceCheckNoAccount">Hiện không có đăng nhập nào dùng được %1$s · không có gì thay đổi</string>
+    <string name="settingsLiveVoiceCheckRefused">%1$s đã nhận cuộc gọi thử nhưng không nói hay làm gì · không thể giữ cuộc gọi</string>
+    <string name="settingsLiveVoiceCheckSignIn">%1$s đã từ chối đăng nhập · không có gì thay đổi</string>
+    <string name="settingsLiveVoiceCheckTimeout">%1$s không trả lời cuộc gọi thử kịp thời gian · không có gì thay đổi</string>
+    <string name="settingsLiveVoiceChecking">Đang gọi thử ngắn với %1$s</string>
+    <string name="settingsLiveVoiceChoice">Bạn có thể chọn mô hình khác hoặc tắt cuộc gọi bất cứ lúc nào. Không có gì được gửi cho đến khi bạn bắt đầu cuộc gọi, ngoài một cuộc gọi thử ngắn ngay bây giờ.</string>
+    <string name="settingsLiveVoiceCostGemini">Google tính phí từng cuộc gọi vào tài khoản của khóa Gemini của bạn trong suốt thời gian gọi.</string>
+    <string name="settingsLiveVoiceCostGrok">Mỗi cuộc gọi dùng hạn mức của gói đăng ký Grok của bạn trong suốt thời gian gọi.</string>
+    <string name="settingsLiveVoiceHeading">Giọng nói trực tiếp</string>
+    <string name="settingsLiveVoiceKeyLabel">Khóa Gemini cho giọng nói trực tiếp</string>
+    <string name="settingsLiveVoiceKeyNotKept">Bí mật hiện không thể lưu khóa. Mở Cài đặt → Bí mật, rồi thêm lại khóa.</string>
+    <string name="settingsLiveVoiceKeyNote">Infinitary giữ khóa trong Bí mật và chỉ gửi nó đến Google, để liệt kê các mô hình trực tiếp của Google và mở từng cuộc gọi.</string>
+    <string name="settingsLiveVoiceKeyPlaceholder">Khóa API Gemini của bạn</string>
+    <string name="settingsLiveVoiceKeyRejected">Google đã từ chối khóa Gemini · thay khóa để liệt kê các mô hình Gemini</string>
+    <string name="settingsLiveVoiceKeySave">Giữ khóa</string>
+    <string name="settingsLiveVoiceKeyTitle">Thêm khóa Gemini cho giọng nói trực tiếp</string>
+    <string name="settingsLiveVoiceKeysFrom">Lấy khóa tại %1$s</string>
+    <string name="settingsLiveVoiceLine">%1$s · %2$s</string>
+    <string name="settingsLiveVoiceModels">Mô hình giọng nói trực tiếp</string>
+    <string name="settingsLiveVoiceNoModels">Chưa có mô hình giọng nói trực tiếp · đăng nhập gói đăng ký Grok hoặc thêm khóa Gemini</string>
+    <string name="settingsLiveVoiceOff">Đã tắt cuộc gọi · chọn một mô hình giọng nói trực tiếp</string>
+    <string name="settingsLiveVoiceRemoveKey">Gỡ bỏ khóa Gemini</string>
+    <string name="settingsLiveVoiceReplaceKey">Thay khóa Gemini</string>
+    <string name="settingsLiveVoiceShared">Trong lúc gọi, những gì bạn nói, tiêu đề, nội dung và các lựa chọn của thẻ trước mặt bạn, cùng các câu trả lời bằng lời của thuyền phó sẽ được gửi đến %1$s của %2$s. Âm thanh không bao giờ được giữ trên máy tính này.</string>
+    <string name="settingsLiveVoiceSubtitle">Giọng nói thuyền phó của bạn dùng trong cuộc gọi</string>
+    <string name="settingsLiveVoiceTalkThrough">Nói chuyện qua %1$s</string>
+    <string name="settingsLiveVoiceTurnOff">Tắt cuộc gọi</string>
+    <string name="settingsLiveVoiceTurnOn">Bật</string>
+    <string name="settingsLiveVoiceTurnOnTitle">Nói chuyện qua %1$s</string>
+    <string name="settingsLiveVoiceUnavailable">%1$s · đăng nhập hoặc khóa của nó không còn nữa</string>
+    <string name="settingsLiveVoiceUseModels">Liệt kê các mô hình giọng nói trực tiếp mà khóa Gemini của bạn dùng được</string>
+    <string name="settingsLiveVoiceUseResult">Danh sách mô hình của Google, hoặc một mã cuộc gọi chỉ dùng được một lần</string>
+    <string name="settingsLiveVoiceUseToken">Mở cuộc gọi với một mô hình giọng nói trực tiếp của Gemini</string>
     <string name="settingsLocalSeatEndpoint">Điểm cuối</string>
     <string name="settingsLocalSeatEndpointDescription">URL gốc tương thích OpenAI, chẳng hạn %1$s của Ollama.</string>
     <string name="settingsLocalSeatEndpointLabel">Điểm cuối cục bộ</string>
@@ -6302,7 +6394,14 @@
     <string name="settingsPanelsWaitsForRule">Hiện ra khi có quy tắc được lưu</string>
     <string name="settingsPersonalResourcesPolicyRefused">Chính sách của tổ chức bạn tắt chỉ dẫn và kỹ năng chung trên máy tính này, nên chúng vẫn tắt.</string>
     <string name="settingsPhoneAccountsThere">Thông tin đăng nhập được giữ trên %1$s. Hãy thêm, tạm dừng hoặc gỡ tài khoản tại đó.</string>
+    <plurals name="settingsPhoneAutomationActive">
+        <item quantity="other">%1$s đang hoạt động</item>
+    </plurals>
     <string name="settingsPhoneAutomationLead">Các yêu cầu thuyền phó nhận theo lịch.</string>
+    <plurals name="settingsPhoneAutomationPaused">
+        <item quantity="other">%1$s · %2$s đang tạm dừng</item>
+    </plurals>
+    <string name="settingsPhoneAutomationUnreadable">%1$s · không thể đọc</string>
     <string name="settingsPhoneAutomationsThere">Để tạo, thay đổi hoặc xóa một tự động hóa, hãy mở Cài đặt → Tự động hóa trên %1$s.</string>
     <string name="settingsPhoneByFirstMate">Do thuyền phó thiết lập</string>
     <string name="settingsPhoneLastRan">Lần chạy gần nhất</string>
@@ -6315,6 +6414,12 @@
     </plurals>
     <string name="settingsPhoneProjectsThere">Để thêm, gỡ dự án hoặc đổi thư mục của dự án, hãy mở Cài đặt → Dự án trên %1$s.</string>
     <string name="settingsPhoneRunbooksLead">Hướng dẫn mà thuyền phó và thủy thủ đoàn làm theo. Tắt một mục để làm việc không dùng đến nó.</string>
+    <plurals name="settingsPhoneRunbooksOff">
+        <item quantity="other">%2$s · %1$s đang tắt</item>
+    </plurals>
+    <plurals name="settingsPhoneRunbooksOn">
+        <item quantity="other">%1$s đang bật</item>
+    </plurals>
     <string name="settingsPhoneSave">Lưu</string>
     <string name="settingsPhoneSignIn">%1$s %2$s.</string>
     <string name="settingsPhoneSignInAction">Đăng nhập</string>
@@ -6856,6 +6961,7 @@
     <string name="settingsSecretsKeptDecisionModels">Infinitary giữ khóa này cho một mô hình quyết định bạn đã bật và gửi đi mà không hỏi lại: việc bật mô hình cùng khóa của nó là sự đồng ý của bạn. Thay hoặc gỡ bỏ trong Cài đặt → Trí tuệ.</string>
     <string name="settingsSecretsKeptForProgram">Infinitary giữ mục này cho một máy chủ bạn đã thêm trong Tích hợp và trao cho máy chủ mỗi lần khởi động mà không hỏi lại: việc thêm cùng máy chủ là sự đồng ý của bạn. Gỡ máy chủ ở đó để quên mục này.</string>
     <string name="settingsSecretsKeptLeftOver">Không còn kết nối báo cáo nào dùng tiêu đề (header) này nữa, nên bạn sẽ không mất gì nếu quên nó.</string>
+    <string name="settingsSecretsKeptLiveVoice">Infinitary giữ khóa này cho các mô hình giọng nói trực tiếp của Gemini và gửi đi mà không hỏi lại: việc thêm khóa trong Cài đặt → Trí tuệ là sự đồng ý của bạn. Thay hoặc gỡ bỏ ở đó.</string>
     <string name="settingsSecretsKeptSignIn">Infinitary giữ mục này cho một tài khoản đăng nhập bạn đã thực hiện trong Tích hợp và dùng mà không hỏi lại: việc đăng nhập là sự đồng ý của bạn. Đăng xuất ở đó để gỡ bỏ.</string>
     <string name="settingsSecretsKeptUsageReport">Infinitary giữ tiêu đề (header) này cho kết nối báo cáo của bạn và gửi đi mà không hỏi lại: việc lưu kết nối là sự đồng ý của bạn. Thay đổi hoặc gỡ bỏ trong Cài đặt → Trí tuệ.</string>
     <string name="settingsSecretsKeptWebSearch">Infinitary giữ khóa này cho một dịch vụ tìm kiếm bạn đã thêm vào Tìm kiếm trên web và gửi đi mà không hỏi lại: việc thêm dịch vụ là sự đồng ý của bạn. Gỡ bỏ trong Cài đặt → Trí tuệ.</string>
@@ -7658,10 +7764,20 @@
     <string name="shellProjectMoreMenu">Thêm dự án</string>
     <string name="shellProjectPillWords">%2$s · %3$s đang chờ bạn · %4$s đang làm · %1$s đang nghỉ</string>
     <string name="shellProjectShowAll">Hiện tất cả dự án</string>
-    <string name="shellPromptMessageFirstMate">nhắn cho thuyền phó của bạn</string>
+    <string name="shellPromptCheckConnection">hãy kiểm tra kết nối trước</string>
+    <string name="shellPromptConnectFirst">hãy kết nối gói đăng ký trước</string>
+    <string name="shellPromptFirstTask">giao tác vụ cho thuyền phó của bạn</string>
+    <string name="shellPromptFirstTaskVoice">giao tác vụ cho thuyền phó của bạn, hoặc nhấn/giữ phím %1$s phải để nói</string>
+    <string name="shellPromptFirstTaskVoiceShort">giao tác vụ, hoặc giữ phím %1$s phải để nói</string>
+    <string name="shellPromptMessageFirstMate">nhắn tin cho thuyền phó</string>
     <string name="shellPromptReturnToMessage">nhấn %1$s để viết tin nhắn</string>
+    <string name="shellPromptReturnToMessageShort">nhấn %1$s để viết</string>
+    <string name="shellPromptReturnToMessageShortest">%1$s để viết</string>
     <string name="shellPromptTranscribing">đang chuyển lời nói thành chữ</string>
     <string name="shellPromptTranscribingShort">đang chép lời</string>
+    <string name="shellPromptVoice">nhập chữ, hoặc nhấn/giữ phím %1$s phải để nói</string>
+    <string name="shellPromptVoiceShort">nhấn/giữ phím %1$s phải để nói</string>
+    <string name="shellPromptVoiceShortest">giữ phím %1$s phải để nói</string>
     <string name="shellReducedMotionChangeLinux">Để thay đổi, hãy bật lại hiệu ứng chuyển động trong cài đặt trợ năng của máy tính.</string>
     <string name="shellReducedMotionChangeMac">Để thay đổi, hãy mở Cài đặt hệ thống › Trợ năng › Màn hình › Giảm chuyển động.</string>
     <string name="shellReducedMotionCrewSubject">Các thủy thủ</string>
@@ -7953,6 +8069,7 @@
     <string name="uiPictureViewerPicturesFrom">Ảnh từ %1$s</string>
     <string name="uiPictureViewerPlay">Phát</string>
     <string name="uiPictureViewerPrevious">Ảnh trước</string>
+    <string name="uiPictureViewerRemove">Gỡ khỏi tin nhắn</string>
     <string name="uiPictureViewerReplay">Phát lại</string>
     <string name="uiPictureViewerSaveFailed">Không thể lưu ảnh</string>
     <string name="uiPictureViewerSaveToDownloads">Lưu vào Tải về</string>
@@ -8081,6 +8198,7 @@
     <string name="updateForkTrackUpstream">Upstream</string>
     <string name="updateInstallerNoStart">Trình cài đặt không thể khởi chạy, nên chưa có gì được cài đặt.</string>
     <string name="updateLinuxInstallerNeeds">Trình cài đặt của hệ thống đã dừng nên không có gì thay đổi. Nó không cài được những gì phiên bản này cần: %1$s.</string>
+    <string name="updateMacNotStaged">Bản cập nhật đã tải xuống nhưng không thể chuẩn bị để thay thế bản sao này, nên không có gì thay đổi. Hãy thử lại, hoặc tải ảnh đĩa từ trang phát hành.</string>
     <string name="updateNotFollowed">Ứng dụng này không còn theo phiên bản đó nữa, nên không có gì được cài đặt.</string>
     <string name="updateNotInstalled">Không cài được bản cập nhật, nên không có gì thay đổi.</string>
     <string name="updatePasswordFreeAsk">Từ nay, cài đặt bản cập nhật không cần mật khẩu</string>

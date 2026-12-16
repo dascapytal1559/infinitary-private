@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -47,6 +48,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.clip
@@ -65,6 +75,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.getinfinitary.kit.PhoneContract
+import com.getinfinitary.kit.capability
 import com.getinfinitary.kit.PhoneLook as LookChoice
 import com.getinfinitary.kit.PhoneFormats
 import com.getinfinitary.kit.PhoneGoogle
@@ -81,8 +92,8 @@ private enum class SettingsPage { List, Computer, Appearance, Integrations, Devi
 /**
  * Settings, the iPhone's `PhoneSettingsSheet` with what this phone does: Your computer (Leave and Forget), Appearance
  * (the computer's crew grouping, theme, text size, language), Integrations (Google's sign-in on the computer), Devices
- * while the computer offers Secrets approvals, Notifications, and General: the version, the computer's own update and
- * the privacy policy. A page opens over the list and back, Escape or its Back returns to it.
+ * (This phone, what it may do, and Secrets approvals while the computer offers them), Notifications, and General: the
+ * version, the computer's own update and the privacy policy. A page opens over the list and back, Escape or its Back returns to it.
  */
 @Composable
 fun SettingsSheet(
@@ -107,7 +118,7 @@ fun SettingsSheet(
             when {
                 opening == "appearance" && appearance != null -> SettingsPage.Appearance
                 opening == "integrations" && googleState?.read == true -> SettingsPage.Integrations
-                opening == "devices" && approves -> SettingsPage.Devices
+                opening == "devices" -> SettingsPage.Devices
                 else -> SettingsPage.List
             },
         )
@@ -118,7 +129,24 @@ fun SettingsSheet(
     // A page the computer stopped answering leaves for the list.
     LaunchedEffect(googleState?.read) { if (page == SettingsPage.Integrations && googleState?.read != true) page = SettingsPage.List }
 
-    PhoneSheet(frosted, onClose = { if (page == SettingsPage.List) onClose() else back() }, tall = true) {
+    val firstRow = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
+    // Ctrl+[ presses Back and Ctrl+, opens the list from any page, as Command-[ and Command-Comma do in the iPhone's sheet.
+    // On the list the up and down arrows move among its rows, starting on the first, Your computer; the list holds no
+    // field, so no arrow a field needs is taken.
+    val keys = { event: KeyEvent, itself: Boolean ->
+        when {
+            PhoneKeyCommand.Back.matches(event) -> (page != SettingsPage.List).also { if (it) back() }
+            PhoneKeyCommand.Settings.matches(event) -> { page = SettingsPage.List; true }
+            page == SettingsPage.List && (event.key == Key.DirectionDown || event.key == Key.DirectionUp) && !event.isCtrlPressed &&
+                !event.isMetaPressed && !event.isAltPressed && !event.isShiftPressed -> when {
+                itself -> runCatching { firstRow.requestFocus() }.isSuccess
+                else -> focusManager.moveFocus(if (event.key == Key.DirectionDown) FocusDirection.Down else FocusDirection.Up)
+            }
+            else -> false
+        }
+    }
+    PhoneSheet(frosted, onClose = { if (page == SettingsPage.List) onClose() else back() }, tall = true, onKey = keys) {
         BackHandler(enabled = page != SettingsPage.List, onBack = back)
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = PhoneTheme.space4)
@@ -145,7 +173,7 @@ fun SettingsSheet(
                         SettingsRow(
                             PhoneMessages.`phoneComputerTitle`(),
                             PhoneMessages.`phoneSettingsComputerSummary`(`computer` = mac.name, `reach` = if (session.isSample) PhoneMessages.`phoneSampleReach`() else reachWords(reach, overTailscale)),
-                            PhoneIcons.computer, "settings-computer",
+                            PhoneIcons.computer, "settings-computer", focus = firstRow,
                         ) { page = SettingsPage.Computer }
                         if (appearance != null) {
                             SettingsRow(
@@ -164,12 +192,11 @@ fun SettingsSheet(
                                 PhoneIcons.plug, "settings-integrations",
                             ) { page = SettingsPage.Integrations }
                         }
-                        if (approves) {
-                            SettingsRow(
-                                PhoneMessages.`phoneSettingsDevices`(), PhoneMessages.`phoneSettingsSecretsApprovals`(),
-                                PhoneIcons.phone, "settings-devices",
-                            ) { page = SettingsPage.Devices }
-                        }
+                        // Devices is always listed, as on the iPhone: its page says what this phone may do.
+                        SettingsRow(
+                            PhoneMessages.`phoneSettingsDevices`(), PhoneMessages.`phoneSettingsThisPhone`(),
+                            PhoneIcons.phone, "settings-devices",
+                        ) { page = SettingsPage.Devices }
                     }
                     val pushes = home.pushes
                     if (pushes != null && !session.isSample) Group { CardAlertsSettings(pushes, session) }
@@ -203,7 +230,10 @@ fun SettingsSheet(
                 SettingsPage.Devices -> {
                     Heading(PhoneMessages.`phoneSettingsDevices`())
                     Text(PhoneMessages.`phoneSettingsThisPhone`(), style = PhoneFonts.headline, color = palette.text)
-                    if (secrets != null) ApprovalsSection(session, secrets)
+                    val changesOff by session.changesOff.collectAsState()
+                    Text(session.capability(changesOff), style = PhoneFonts.callout, color = palette.secondary, modifier = Modifier.testTag("this-phone-capability"))
+                    Text(PhoneMessages.`phoneSettingsConversationStays`(), style = PhoneFonts.callout, color = palette.secondary)
+                    if (secrets != null && approves) ApprovalsSection(session, secrets)
                 }
                 SettingsPage.Appearance -> if (appearance != null) {
                     Heading(PhoneMessages.`phoneSettingsAppearance`())
@@ -258,6 +288,94 @@ private fun AppearancePage(session: PhoneSession, appearance: PhoneAppearance, c
             }
         }
     }
+    SwipeToDecide(appearance, device)
+    LocalFoldPrefs.current?.let { FoldSplit(it); StylusTop(it) }
+}
+
+/**
+ * Move the message box for a stylus, this device's own switch (docs/android.md, "The message box and the Conversation"),
+ * as the iPad's for Apple Pencil: on from the start, shown once the device has seen a stylus, and saved beside Theme,
+ * never sent to the computer. Off, the message box stays at the foot whatever the stylus does.
+ */
+@Composable
+private fun StylusTop(prefs: PhoneFoldPrefs) {
+    val palette = LocalPalette.current
+    val seen by prefs.stylusSeen.collectAsState()
+    val top by prefs.stylusTop.collectAsState()
+    if (!seen) return
+    val words = PhoneMessages.`phoneSettingsStylusTop`()
+    Spacer(Modifier.height(PhoneTheme.space2))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(words, style = PhoneFonts.headline, color = palette.text, modifier = Modifier.weight(1f))
+        Switch(
+            checked = top,
+            onCheckedChange = prefs::stylusTop,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = palette.onAccent, checkedTrackColor = palette.accent,
+                uncheckedThumbColor = palette.secondary, uncheckedTrackColor = palette.panel, uncheckedBorderColor = palette.lineStrong,
+            ),
+            modifier = Modifier.testTag("phone-stylus-top").semantics { contentDescription = words },
+        )
+    }
+    Text(PhoneMessages.`phoneSettingsStylusTopScope`(), style = PhoneFonts.callout, color = palette.secondary)
+}
+
+/**
+ * Swipe to decide, the iPhone's switch under Appearance (docs/android.md, "Swipe to decide"): off by default and kept on
+ * this phone alone, never sent to the computer. The whole row turns it, so a tap or Enter on its words does as the switch.
+ */
+@Composable
+private fun SwipeToDecide(appearance: PhoneAppearance, device: String) {
+    val palette = LocalPalette.current
+    val on by appearance.swipeToDecide.collectAsState()
+    val words = PhoneMessages.`phoneSettingsSwipeToDecide`()
+    Spacer(Modifier.height(PhoneTheme.space2))
+    Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                .toggleable(value = on, role = Role.Switch, onValueChange = appearance::swipeToDecide)
+                .testTag("phone-swipe-to-decide"),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(words, style = PhoneFonts.headline, color = palette.text, modifier = Modifier.weight(1f))
+            Switch(
+                checked = on, onCheckedChange = null,
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = palette.onAccent, checkedTrackColor = palette.accent,
+                    uncheckedThumbColor = palette.secondary, uncheckedTrackColor = palette.panel, uncheckedBorderColor = palette.lineStrong,
+                ),
+            )
+        }
+        Text(PhoneMessages.`phoneSettingsSwipeToDecideScope`(`device` = device), style = PhoneFonts.callout, color = palette.secondary)
+    }
+}
+
+/**
+ * Split at the fold, this device's own switch (docs/android.md, "Tablets and foldables"): on from the start, shown once the
+ * device has shown a fold, and saved beside Theme, never sent to the computer. Off, the layout heeds no fold, so an open
+ * foldable lays out as a tablet does.
+ */
+@Composable
+private fun FoldSplit(prefs: PhoneFoldPrefs) {
+    val palette = LocalPalette.current
+    val seen by prefs.seen.collectAsState()
+    val split by prefs.split.collectAsState()
+    if (!seen) return
+    val words = PhoneMessages.`phoneSettingsFoldSplit`()
+    Spacer(Modifier.height(PhoneTheme.space2))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(words, style = PhoneFonts.headline, color = palette.text, modifier = Modifier.weight(1f))
+        Switch(
+            checked = split,
+            onCheckedChange = prefs::split,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = palette.onAccent, checkedTrackColor = palette.accent,
+                uncheckedThumbColor = palette.secondary, uncheckedTrackColor = palette.panel, uncheckedBorderColor = palette.lineStrong,
+            ),
+            modifier = Modifier.testTag("phone-fold-split").semantics { contentDescription = words },
+        )
+    }
+    Text(PhoneMessages.`phoneSettingsFoldSplitScopeAndroid`(), style = PhoneFonts.callout, color = palette.secondary)
 }
 
 /**
@@ -479,10 +597,12 @@ private fun Group(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun SettingsRow(title: String, detail: String, icon: androidx.compose.ui.graphics.vector.ImageVector?, tag: String, open: () -> Unit) {
+private fun SettingsRow(
+    title: String, detail: String, icon: androidx.compose.ui.graphics.vector.ImageVector?, tag: String, focus: FocusRequester? = null, open: () -> Unit,
+) {
     val palette = LocalPalette.current
     Row(
-        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = open).padding(PhoneTheme.space3).testTag(tag),
+        Modifier.fillMaxWidth().then(if (focus != null) Modifier.focusRequester(focus) else Modifier).clickable(role = Role.Button, onClick = open).padding(PhoneTheme.space3).testTag(tag),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {

@@ -1,12 +1,6 @@
 package com.getinfinitary.app
 
 import android.app.Application
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.ContentValues
-import android.graphics.Bitmap
-import android.provider.MediaStore
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -21,13 +15,13 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertTextContains
-import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.longClick
@@ -69,6 +63,7 @@ import com.getinfinitary.kit.PhoneTaskGroup
 import com.getinfinitary.kit.PhoneTaskList
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
@@ -412,6 +407,26 @@ class PhoneScreensTest : PhoneScreenFixture() {
         compose.onNodeWithTag("task-record-title").assertIsDisplayed()
         compose.onNodeWithTag("task-record-title").assertTextEquals(task["title"].text!!)
         picture("task-record")
+    }
+
+    /**
+     * The iPhone's fact strip (`PhoneTaskRecord.strip`), each value typed from what the recorded row holds. The row serves
+     * no name for its model, so the record says the model's own without its provider.
+     */
+    @Test fun aRecordSaysHowItsTaskRunsAndWhereItsChangeStands() {
+        val case = StandInComputer.recorded("PhoneTaskFacts.generated.json")["cases"].list.single { it["name"].text == "waiting for your merge" }
+        // With no card waiting, pressing the row opens its record.
+        val task = JsonObject(case["row"]!!.jsonObject + ("waitingCardId" to JsonNull))
+        val board = JsonObject(reading("one project")["board"]!!.jsonObject + ("tasks" to JsonArray(listOf(task))))
+        inReach(StandInComputer(mapOf(PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to task)))
+        compose.onNodeWithTag("tab-tasks").performClick()
+        compose.onNodeWithTag("task-${task["id"].text}").performClick()
+        compose.onNodeWithTag("task-record").assertIsDisplayed()
+        picture("task-record-facts")
+        for ((tag, words) in listOf(
+            "model" to "gpt-6.1-terra", "reasoning" to "High", "change" to "#612", "checks" to "2 passed · 1 skipped in 14m",
+            "reasoning-note" to "Reasoning one step lower for Quick rigor.",
+        )) compose.onNodeWithTag("task-record-$tag").assertTextEquals(words)
     }
 
     // The iPhone's priority mark on Android (INF-10606's mark, ported after INF-10377 merged): an urgent, high or low open
@@ -1149,12 +1164,14 @@ class PhoneScreensTest : PhoneScreenFixture() {
     /**
      * INF-11874, as on the iPhone: a closed card the computer opens again stands alone on Home, read-only, with its Past
      * mark, how it ended and the words its choice carried, and a message sent beside it names it as `pastCardId`. Hide
-     * gives the stage back, and the next message names no card.
+     * gives the stage back, and the next message names no card. Once hidden it stays hidden (INF-13694): neither a window
+     * made again nor one opened after the last was closed shows it, as the iPhone's `languages` part goes on past it.
      */
     @Test fun aClosedCardOpenedAgainStandsAloneOnHomeAsAPastCard() {
+        var opened by mutableStateOf(0)
         val computer = StandInComputer(mapOf(PhoneCardRequest.`past`.raw to closedChart()))
         val window = StateRestorationTester(compose)
-        inReach(computer, cards = JsonArray(StandInComputer.home.list.filter { it["id"].text != "c-chart" }), restoration = window)
+        inReach(computer, cards = JsonArray(StandInComputer.home.list.filter { it["id"].text != "c-chart" }), restoration = window, windows = { opened })
         compose.onNodeWithTag("card-c-buoys").assertIsDisplayed()
         computer.frame("t" to "push", "seq" to 1, "channel" to "inf:event", "payload" to mapOf("type" to "past_card_shown", "cardId" to "c-chart"))
         until { computer.answer(); compose.onAllNodesWithTag("card-c-chart").fetchSemanticsNodes().isNotEmpty() }
@@ -1192,6 +1209,35 @@ class PhoneScreensTest : PhoneScreenFixture() {
         compose.onNodeWithTag("card-c-buoys").assertIsDisplayed()
         compose.onNodeWithTag("card-c-chart").assertDoesNotExist()
         assertEquals(null, send()["args"].list[0]["pastCardId"])
+        opened += 1
+        compose.waitForIdle()
+        compose.onNodeWithTag("card-c-buoys").assertIsDisplayed()
+        compose.onNodeWithTag("card-c-chart").assertDoesNotExist()
+    }
+
+    /**
+     * INF-13695, as the iPhone returns to it (`PhoneJourney+CardsMerge.swift`): a past card covers the card being read, and
+     * hiding it turns the row back to that card. The card being read slid into the place of the card put aside before it.
+     */
+    @Test fun hidingAPastCardTurnsBackToTheCardItCovered() {
+        val computer = StandInComputer(mapOf(PhoneCardRequest.`past`.raw to closedChart()))
+        val first = MergeCardFixture.card + mapOf("id" to "harbour-read", "currentUpdateSeen" to true)
+        val last = MergeCardFixture.card + mapOf("currentUpdateSeen" to true)
+        inReach(computer, cards = StandInComputer.json(listOf(first, StandInComputer.home.list.first { it["id"].text == "c-buoys" }, last)))
+        fun place() = compose.onAllNodesWithTag("card-pager-count").fetchSemanticsNodes().firstOrNull()?.config?.getOrNull(SemanticsProperties.Text)?.joinToString()
+        until { place() != null }
+        compose.onNodeWithTag("card-pager-count").performClick()
+        compose.onNodeWithTag("card-pager-pick-c-buoys").performClick()
+        until { place() == "2 of 3" }
+        compose.onAllNodes(hasTestTag("card-aside") and hasAnyAncestor(hasTestTag("card-c-buoys"))).onFirst().performClick()
+        until { compose.onAllNodesWithTag("card-c-buoys").fetchSemanticsNodes().isEmpty() && place() == "2 of 2" }
+        computer.frame("t" to "push", "seq" to 1, "channel" to "inf:event", "payload" to mapOf("type" to "past_card_shown", "cardId" to "c-chart"))
+        until { computer.answer(); compose.onAllNodesWithTag("card-c-chart").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("card-aside").assertContentDescriptionEquals("Hide").performClick()
+        until { compose.onAllNodesWithTag("card-c-chart").fetchSemanticsNodes().isEmpty() && place() != null }
+        compose.waitForIdle()
+        assertEquals("2 of 2", place())
+        compose.onNodeWithTag("card-${MergeCardFixture.CARD_ID}").assertIsDisplayed()
     }
 
     /**
@@ -1201,15 +1247,7 @@ class PhoneScreensTest : PhoneScreenFixture() {
     @Test fun aCopiedPicturePastesIntoTheMessageBoxAsAPhoto() {
         val computer = StandInComputer(mapOf(PhoneRequest.`lastTurn`.raw to conversation["lastTurn"]!!))
         inReach(computer)
-        // A screenshot of this screen in the phone's photos, copied as a gallery copies one: by its address in the library.
-        val resolver = context.contentResolver
-        val screenshot = requireNotNull(resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, ContentValues().apply {
-            put(MediaStore.Images.Media.DISPLAY_NAME, "Screenshot_20261213_101800.png")
-            put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-            put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Screenshots")
-        }))
-        resolver.openOutputStream(screenshot)!!.use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
-        context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newUri(resolver, "Screenshot", screenshot))
+        copyAScreenshot()
 
         compose.onNodeWithTag("message-input").performTextInput("What does this say?")
         compose.onNodeWithTag("message-input").performSemanticsAction(SemanticsActions.PasteText)
@@ -1222,6 +1260,30 @@ class PhoneScreensTest : PhoneScreenFixture() {
         val sent = computer.invokes.drop(before).last { it["channel"].text == PhoneRequest.`converse`.raw }["args"].list[0]
         assertEquals("What does this say?", sent["text"].text)
         assertEquals(1, sent["images"].list.size)
+    }
+
+    /**
+     * INF-10381's part 3, a paste as the message box takes one (INF-11895): a picture copied to the clipboard pastes into a
+     * task's steer, on its record's Crewmate tab, as one more photo, and the words already typed stay as they are.
+     */
+    @Test fun aCopiedPicturePastesIntoASteerAsAPhoto() {
+        val board = reading("several projects")["board"]!!
+        val task = board["tasks"].list.first { it["activity"].text == "running" && it["waitingCardId"].text == null }
+        val id = task["id"].text!!
+        val computer = StandInComputer(mapOf(
+            PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to task, PhoneRequest.`crew`.raw to crewmateSession(id, emptyList()),
+        ))
+        inReach(computer)
+        compose.onNodeWithTag("tab-tasks").performClick()
+        compose.onNodeWithTag("tasks-list").performScrollToNode(hasTestTag("task-$id"))
+        compose.onNodeWithTag("task-$id").performClick()
+        compose.onNodeWithTag("record-tab-crewmate").performClick()
+        until { computer.answer(); compose.onAllNodesWithTag("steer-box").fetchSemanticsNodes().isNotEmpty() }
+        copyAScreenshot()
+        compose.onNodeWithTag("steer-box").performTextInput("Count these first.")
+        compose.onNodeWithTag("steer-box").performSemanticsAction(SemanticsActions.PasteText)
+        until { compose.onAllNodesWithTag("steer-photo-chip").fetchSemanticsNodes().size == 1 }
+        compose.onNodeWithTag("steer-box").assertTextEquals("Count these first.")
     }
 
     /**

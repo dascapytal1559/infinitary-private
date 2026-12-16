@@ -9,11 +9,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.content.MediaType
-import androidx.compose.foundation.content.TransferableContent
-import androidx.compose.foundation.content.consume
 import androidx.compose.foundation.content.contentReceiver
-import androidx.compose.foundation.content.hasMediaType
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -137,6 +133,12 @@ fun MessageBox(
     onItsSide: Boolean = false,
     short: Boolean = false,
     aside: Boolean = false,
+    /**
+     * A stylus moved the box to the top of Home's column (`PhonePages.composerOnTop`): only the newest round shows, card
+     * or no card, so a card coming or going never moves the box, and the box keeps four lines of room with Photos and
+     * Send beside its first line, where the words start.
+     */
+    onTop: Boolean = false,
 ) {
     val palette = LocalPalette.current
     val context = LocalContext.current
@@ -194,18 +196,6 @@ fun MessageBox(
         if (picked.isNotEmpty()) addPhotos(picked)
     }
 
-    /**
-     * What the box's field is handed by Paste, from its menu or Ctrl+V, by a drop or by the keyboard: each item of a clip
-     * that names a picture and holds no words joins the photos as the Photos button's do, weighed by the same budget, and
-     * the rest pastes as words, as the iPhone's box takes a paste.
-     */
-    fun takePictures(content: TransferableContent): TransferableContent? {
-        if (!content.hasMediaType(MediaType.Image)) return content
-        val pictures = mutableListOf<Uri>()
-        val rest = content.consume { item -> item.text == null && item.uri?.also(pictures::add) != null }
-        if (pictures.isNotEmpty()) addPhotos(pictures, grant = content)
-        return rest
-    }
 
     val canChange = changesOff == null
     // The revert icon and Edit stand beside the newest message the computer named, not one still sending, for the minute
@@ -231,7 +221,23 @@ fun MessageBox(
         }
     }
     val input = remember { FocusRequester() }
+    val focusAsked by draft.focusAsked
+    LaunchedEffect(focusAsked) {
+        if (!focusAsked) return@LaunchedEffect
+        withFrameNanos { }
+        input.requestFocus()
+        // Answered once: the box leaves the composition on a tab switch, and a return to Home asks nothing again.
+        draft.focusAsked.value = false
+    }
     var edits by remember { mutableIntStateOf(0) }
+    // Words put in from outside, such as a greeting starter, leave the box focused with its keyboard up, as on the iPhone.
+    val puts = draft.puts.intValue
+    LaunchedEffect(puts) {
+        if (puts <= draft.focusedFor) return@LaunchedEffect
+        draft.focusedFor = puts
+        withFrameNanos { }
+        input.requestFocus()
+    }
     LaunchedEffect(edits) {
         if (edits == 0) return@LaunchedEffect
         // The menu is a window of its own: the box takes focus once it has closed.
@@ -302,7 +308,7 @@ fun MessageBox(
         Modifier.fillMaxWidth().widthIn(max = 720.dp).padding(horizontal = PhoneTheme.space4).padding(bottom = PhoneTheme.space2),
         verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
     ) {
-        if (!onItsSide) LastRounds(rounds, sending, busy, cardUp, openConversation, revertible, revert = { ask -> session.launch { takeBack(ask) } }, edit = ::edit)
+        if (!onItsSide) LastRounds(rounds, sending, busy, cardUp || onTop, openConversation, revertible, revert = { ask -> session.launch { takeBack(ask) } }, edit = ::edit)
         // The Mac's mark on a recalled draft: an Edit put the newest message's words back, and the next send replaces it;
         // the cross drops the mark and keeps the words, so the next send goes as a new message.
         if (replaces != null) {
@@ -326,7 +332,7 @@ fun MessageBox(
                 PhotoChips(photos, "photo-chip") { photos.remove(it) }
                 Spacer(Modifier.size(PhoneTheme.space2))
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = if (onTop) Alignment.Top else Alignment.CenterVertically) {
                 if (canChange) {
                     IconButton(
                         onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
@@ -335,19 +341,20 @@ fun MessageBox(
                             .semantics { contentDescription = PhoneMessages.`phoneComposerPhotos`() },
                     ) { Icon(PhoneIcons.image, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(20.dp)) }
                 }
-                Box(Modifier.weight(1f).padding(horizontal = PhoneTheme.space2), contentAlignment = Alignment.CenterStart) {
+                // At the top the first line centers on Photos and Send, which stand beside it.
+                Box(Modifier.weight(1f).padding(horizontal = PhoneTheme.space2).padding(top = if (onTop) 6.dp else 0.dp), contentAlignment = if (onTop) Alignment.TopStart else Alignment.CenterStart) {
                     if (text.isEmpty()) Text(PhoneMessages.`phoneComposerPlaceholder`(), style = PhoneFonts.body, color = palette.muted, maxLines = 1,
                         overflow = TextOverflow.Ellipsis)
                     BasicTextField(
                         state = field,
                         textStyle = PhoneFonts.body.copy(color = palette.text), cursorBrush = SolidColor(palette.accent),
-                        lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = if (short) 2 else 6),
+                        lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = if (onTop) 4 else 1, maxHeightInLines = if (short) 2 else 6),
                         // A computer that lets the phone only read takes words alone, so there a copied picture offers no Paste.
-                        modifier = (if (canChange) Modifier.contentReceiver { takePictures(it) } else Modifier)
-                            .fillMaxWidth().heightIn(min = 32.dp).focusRequester(input).testTag("message-input")
+                        modifier = (if (canChange) Modifier.contentReceiver { takePictures(it, ::addPhotos) } else Modifier)
+                            .fillMaxWidth().heightIn(min = 32.dp).focusRequester(input).testTag("message-input").tabLeavesField().stylusField(LocalStylus.current)
                             .onFocusChanged { focused = it.isFocused }
                             .onPreviewKeyEvent { event ->
-                                if (event.type == KeyEventType.KeyDown && event.key == Key.Enter && (event.isCtrlPressed || event.isMetaPressed)) {
+                                if (event.type == KeyEventType.KeyDown && PhoneKeyCommand.Send.matches(event)) {
                                     send(); true
                                 } else false
                             },
@@ -601,7 +608,21 @@ private fun TakeBackMenu(open: Boolean, close: () -> Unit, moves: TakeBackMoves)
  * message they replace, go in the activity's saved state; a photo can pass the size Android lets that state hold, so the
  * photos are retained in memory instead and go with the process.
  */
-class MessageDraft(val text: TextFieldState, val replacing: MutableState<String?>, val photos: SnapshotStateList<PhonePhoto>)
+class MessageDraft(val text: TextFieldState, val replacing: MutableState<String?>, val photos: SnapshotStateList<PhonePhoto>) {
+    /** Counts the words put in from outside the box, each of which the box answers by taking the focus. */
+    internal val puts = mutableIntStateOf(0)
+    /** The last put the box took the focus for, so a box composed again later does not take it again. */
+    internal var focusedFor = 0
+
+    /** Words a starter or a panel points with go in front of what is typed, as the iPhone's composer puts a draft. */
+    fun put(words: String) {
+        text.setTextAndPlaceCursorAtEnd(if (text.text.isEmpty()) words else "$words ${text.text}")
+        puts.intValue++
+    }
+
+    /** An ask for the box to take focus, such as the widget's message box's tap, held until the box answers it. */
+    val focusAsked = mutableStateOf(false)
+}
 
 @Composable
 fun rememberMessageDraft(): MessageDraft {
