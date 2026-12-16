@@ -295,6 +295,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/ScenePenGPU.swift",
     "ios/Infinitary/InfinitaryApp/ScenePenShaders.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSceneFacts.swift",
+    // Project labels on the crew groups; rest holds the grouping journey that chooses it.
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneProjectLabels.swift",
     // Secrets setup, exact approvals and damaged-key recovery, plus ApprovalKeyTests, run in rest.
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/ApprovalKey.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSecrets.swift",
