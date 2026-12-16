@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "settings-view-section-order-test",
+      "reason": "The Settings test for a computer controlling another now expects the fork's existing section order. The app is unchanged."
+    }
+  ]
+}
