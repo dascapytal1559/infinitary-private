@@ -147,9 +147,6 @@ try {
   // The phone draws a bring card's tick rows, so its hello lists the change and the home keeps Bring into Secrets on its copy.
   const secretsBringChange = "secrets-bring";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${secretsBringChange}.md`))) throw new Error(`No contract change ${secretsBringChange}`);
-  // The phone draws an administrator step's password field, so its hello lists the change and the home sends it the Run with password button.
-  const administratorStepChange = "administrator-step";
-  if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${administratorStepChange}.md`))) throw new Error(`No contract change ${administratorStepChange}`);
   // A bring card's id leads with this, so its Don't bring and Read it, which hand nothing out, are pressed on the phone.
   const { bringCardId } = await runner.import<typeof import("../src/core/secrets/bringCard.ts")>(join(REPO_ROOT, "src/core/secrets/bringCard.ts"));
   const bringCardPrefix = bringCardId("task", "bring").replace(/task-bring$/, "");
