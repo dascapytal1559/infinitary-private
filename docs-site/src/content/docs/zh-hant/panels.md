@@ -7,7 +7,7 @@ source:
   "#arrange-your-panels":
     "03bec221a1bf3117"
   "#turn-a-side-off":
-    "4e4b4bb0e22b22d1"
+    "3fe899fb4b8c2fe2"
   "#tasks-arrows-and-queued-rows":
     "7074719c5e802b06"
   "#show-a-panel-only-in-some-projects":
