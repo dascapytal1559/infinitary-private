@@ -5622,7 +5622,7 @@
 "settingsPanelsLeftBottom" = "左のパネル列、下";
 "settingsPanelsLeftRail" = "左のパネル列";
 "settingsPanelsLeftSide" = "左側";
-"settingsPanelsLeftSideDescription" = "こちら側のパネルです。オフにすると、その場所はカードとメッセージ欄に使われます。";
+"settingsPanelsLeftSideDescription" = "こちら側のパネルです。オフにすると隠れ、カードとメッセージ欄の幅は変わりません。";
 "settingsPanelsLeftTop" = "左のパネル列、上";
 "settingsPanelsMore" = "「その他」の行にあります";
 "settingsPanelsNone" = "パネルなし";
@@ -5641,7 +5641,7 @@
 "settingsPanelsRightBottom" = "右のパネル列、下";
 "settingsPanelsRightRail" = "右のパネル列";
 "settingsPanelsRightSide" = "右側";
-"settingsPanelsRightSideDescription" = "こちら側のパネルです。オフにすると、その場所はカードとメッセージ欄に使われます。";
+"settingsPanelsRightSideDescription" = "こちら側のパネルです。オフにすると隠れ、カードとメッセージ欄の幅は変わりません。";
 "settingsPanelsRightTop" = "右のパネル列、上";
 "settingsPanelsRunbookOnly" = "ランブックに付属：ランブックをオフにすると削除されます";
 "settingsPanelsRunbooks" = "ランブック";

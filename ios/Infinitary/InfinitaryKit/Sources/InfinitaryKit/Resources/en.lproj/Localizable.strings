@@ -5622,7 +5622,7 @@
 "settingsPanelsLeftBottom" = "Left rail, bottom";
 "settingsPanelsLeftRail" = "Left rail";
 "settingsPanelsLeftSide" = "Left side";
-"settingsPanelsLeftSideDescription" = "Its panels. Off gives the room to the cards and the message box.";
+"settingsPanelsLeftSideDescription" = "Its panels. Off hides them; cards and the message box keep their width.";
 "settingsPanelsLeftTop" = "Left rail, top";
 "settingsPanelsMore" = "In the More row";
 "settingsPanelsNone" = "No panels";
@@ -5641,7 +5641,7 @@
 "settingsPanelsRightBottom" = "Right rail, bottom";
 "settingsPanelsRightRail" = "Right rail";
 "settingsPanelsRightSide" = "Right side";
-"settingsPanelsRightSideDescription" = "Its panels. Off gives the room to the cards and the message box.";
+"settingsPanelsRightSideDescription" = "Its panels. Off hides them; cards and the message box keep their width.";
 "settingsPanelsRightTop" = "Right rail, top";
 "settingsPanelsRunbookOnly" = "Comes with a runbook: turn the runbook off to remove it";
 "settingsPanelsRunbooks" = "Runbooks";

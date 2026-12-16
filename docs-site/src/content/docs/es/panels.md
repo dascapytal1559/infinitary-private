@@ -7,7 +7,7 @@ source:
   "#arrange-your-panels":
     "03bec221a1bf3117"
   "#turn-a-side-off":
-    "4e4b4bb0e22b22d1"
+    "3fe899fb4b8c2fe2"
   "#tasks-arrows-and-queued-rows":
     "7074719c5e802b06"
   "#show-a-panel-only-in-some-projects":
@@ -75,10 +75,11 @@ Elige uno ahí para devolverlo a la barra.
 
 ## Desactivar un lado {#turn-a-side-off}
 
-Puedes desactivar un lado entero de la ventana y dar su espacio a tus tarjetas y al cuadro de mensaje.
+Puedes desactivar un lado entero de la ventana y ocultar sus paneles.
 Abre **Ajustes**, luego **Paneles**, y desactiva **Lado izquierdo** o **Lado derecho** en **Lados**.
 También puedes ejecutar **Mostrar u ocultar el lado izquierdo** o **Mostrar u ocultar el lado derecho** desde la búsqueda de comandos, o pedírselo a tu primer oficial.
-Mientras un lado está desactivado, sus paneles están ocultos, F6 y Tab lo saltan y una tarjeta abierta llega hasta ese borde de la ventana.
+Mientras un lado está desactivado, sus paneles están ocultos y F6 y Tab lo saltan.
+Las tarjetas y el cuadro de mensaje conservan el ancho que tienen con los dos lados activados y quedan en el centro del espacio que deja el otro lado.
 Cada panel conserva su sitio y su estado, y vuelve cuando activas el lado otra vez.
 Un comando propio de un panel, como **Buscar una tarea**, vuelve a activar su lado.
 

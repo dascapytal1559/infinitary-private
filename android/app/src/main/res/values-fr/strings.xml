@@ -6685,7 +6685,7 @@
     <string name="settingsPanelsLeftBottom">Colonne de gauche, bas</string>
     <string name="settingsPanelsLeftRail">Colonne de gauche</string>
     <string name="settingsPanelsLeftSide">Côté gauche</string>
-    <string name="settingsPanelsLeftSideDescription">Ses panneaux. Désactivé, sa place revient aux cartes et à la zone de message.</string>
+    <string name="settingsPanelsLeftSideDescription">Ses panneaux. Désactivé, ils sont masqués ; les cartes et la zone de message gardent leur largeur.</string>
     <string name="settingsPanelsLeftTop">Colonne de gauche, haut</string>
     <string name="settingsPanelsMore">Dans la ligne Plus</string>
     <string name="settingsPanelsNone">Aucun panneau</string>
@@ -6704,7 +6704,7 @@
     <string name="settingsPanelsRightBottom">Colonne de droite, bas</string>
     <string name="settingsPanelsRightRail">Colonne de droite</string>
     <string name="settingsPanelsRightSide">Côté droit</string>
-    <string name="settingsPanelsRightSideDescription">Ses panneaux. Désactivé, sa place revient aux cartes et à la zone de message.</string>
+    <string name="settingsPanelsRightSideDescription">Ses panneaux. Désactivé, ils sont masqués ; les cartes et la zone de message gardent leur largeur.</string>
     <string name="settingsPanelsRightTop">Colonne de droite, haut</string>
     <string name="settingsPanelsRunbookOnly">Fourni par une procédure : désactivez la procédure pour le retirer</string>
     <string name="settingsPanelsRunbooks">Procédures</string>

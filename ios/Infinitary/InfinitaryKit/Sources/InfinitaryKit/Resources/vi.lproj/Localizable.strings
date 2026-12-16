@@ -5622,7 +5622,7 @@
 "settingsPanelsLeftBottom" = "Thanh bên trái, phía dưới";
 "settingsPanelsLeftRail" = "Thanh bên trái";
 "settingsPanelsLeftSide" = "Bên trái";
-"settingsPanelsLeftSideDescription" = "Các bảng ở bên này. Khi tắt, chỗ trống dành cho thẻ và ô tin nhắn.";
+"settingsPanelsLeftSideDescription" = "Các bảng ở bên này. Khi tắt, chúng bị ẩn; thẻ và ô tin nhắn giữ nguyên độ rộng.";
 "settingsPanelsLeftTop" = "Thanh bên trái, phía trên";
 "settingsPanelsMore" = "Trong hàng Thêm";
 "settingsPanelsNone" = "Không có bảng nào";
@@ -5641,7 +5641,7 @@
 "settingsPanelsRightBottom" = "Thanh bên phải, phía dưới";
 "settingsPanelsRightRail" = "Thanh bên phải";
 "settingsPanelsRightSide" = "Bên phải";
-"settingsPanelsRightSideDescription" = "Các bảng ở bên này. Khi tắt, chỗ trống dành cho thẻ và ô tin nhắn.";
+"settingsPanelsRightSideDescription" = "Các bảng ở bên này. Khi tắt, chúng bị ẩn; thẻ và ô tin nhắn giữ nguyên độ rộng.";
 "settingsPanelsRightTop" = "Thanh bên phải, phía trên";
 "settingsPanelsRunbookOnly" = "Đi kèm một quy trình: tắt quy trình đó để gỡ bảng này";
 "settingsPanelsRunbooks" = "Quy trình";

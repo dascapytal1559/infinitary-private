@@ -6261,7 +6261,7 @@
     <string name="settingsPanelsLeftBottom">左側欄，下方</string>
     <string name="settingsPanelsLeftRail">左側欄</string>
     <string name="settingsPanelsLeftSide">左側</string>
-    <string name="settingsPanelsLeftSideDescription">這一側的面板。關閉後，空間留給卡片和訊息框。</string>
+    <string name="settingsPanelsLeftSideDescription">這一側的面板。關閉後會隱藏，卡片和訊息框的寬度不變。</string>
     <string name="settingsPanelsLeftTop">左側欄，上方</string>
     <string name="settingsPanelsMore">在「更多」那一列</string>
     <string name="settingsPanelsNone">沒有面板</string>
@@ -6280,7 +6280,7 @@
     <string name="settingsPanelsRightBottom">右側欄，下方</string>
     <string name="settingsPanelsRightRail">右側欄</string>
     <string name="settingsPanelsRightSide">右側</string>
-    <string name="settingsPanelsRightSideDescription">這一側的面板。關閉後，空間留給卡片和訊息框。</string>
+    <string name="settingsPanelsRightSideDescription">這一側的面板。關閉後會隱藏，卡片和訊息框的寬度不變。</string>
     <string name="settingsPanelsRightTop">右側欄，上方</string>
     <string name="settingsPanelsRunbookOnly">隨作業手冊而來：關閉該作業手冊即可移除</string>
     <string name="settingsPanelsRunbooks">作業手冊</string>

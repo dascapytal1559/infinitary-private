@@ -6473,7 +6473,7 @@
     <string name="settingsPanelsLeftBottom">Left rail, bottom</string>
     <string name="settingsPanelsLeftRail">Left rail</string>
     <string name="settingsPanelsLeftSide">Left side</string>
-    <string name="settingsPanelsLeftSideDescription">Its panels. Off gives the room to the cards and the message box.</string>
+    <string name="settingsPanelsLeftSideDescription">Its panels. Off hides them; cards and the message box keep their width.</string>
     <string name="settingsPanelsLeftTop">Left rail, top</string>
     <string name="settingsPanelsMore">In the More row</string>
     <string name="settingsPanelsNone">No panels</string>
@@ -6492,7 +6492,7 @@
     <string name="settingsPanelsRightBottom">Right rail, bottom</string>
     <string name="settingsPanelsRightRail">Right rail</string>
     <string name="settingsPanelsRightSide">Right side</string>
-    <string name="settingsPanelsRightSideDescription">Its panels. Off gives the room to the cards and the message box.</string>
+    <string name="settingsPanelsRightSideDescription">Its panels. Off hides them; cards and the message box keep their width.</string>
     <string name="settingsPanelsRightTop">Right rail, top</string>
     <string name="settingsPanelsRunbookOnly">Comes with a runbook: turn the runbook off to remove it</string>
     <string name="settingsPanelsRunbooks">Runbooks</string>

@@ -6,17 +6,16 @@ import { TaskService } from "../../src/core/tasks/taskService";
 import { scratchDir } from "../helpers/scratchDirs";
 import { leaveSettings } from "./handoverCards";
 import { launchApp } from "./launch";
-import { resizeWindow, settled, tokenPx } from "./layout";
+import { resizeWindow, settled } from "./layout";
 import { shownCard } from "./stack";
 import { focusedRegion, regionAfter, runFromSearch } from "./windowKeys";
 
-// The side switches, through the window (the captain's ask: "turn off a side
-// and reclaim the space, thereby allowing the cards to span more to the
-// right, for example, as well as the input box to align closer on the
-// right"): the card and the message box take the room, F6 passes the side
-// by, a panel's own command brings its side back, the choice survives a
-// restart, and both switches on give today's layout again.
-// sides.test.ts checks the widths across every window width.
+// The side switches, through the window: a side turned off leaves the window,
+// F6 passes it by, a panel's own command brings it back, the choice survives a
+// restart, and the card and the message box keep their widths throughout
+// (INF-210, the captain's ask: "Something definitely broke in our build as it
+// relates to widths when we switched off one of the sides"). The widths on
+// every window size are checked in tests/browser/side-off-widths.test.tsx.
 
 const TITLE = "Ship the rate limit fix today?";
 
@@ -55,13 +54,7 @@ const edges = async (page: Page, selector: string) => {
 const card = (page: Page) => edges(page, "[data-card-envelope]");
 const prompt = (page: Page) => edges(page, "[data-prompt-dock]");
 const rail = (page: Page, side: "left" | "right") => edges(page, `[data-rail="${side}"]`);
-/** The card and the message box with both edges level, else null. */
-const level = async (page: Page) => {
-  const [above, below] = [await card(page), await prompt(page)];
-  return above && below && above.left === below.left && above.right === below.right ? above : null;
-};
 const widthOf = (box: { left: number; right: number } | null) => (box ? box.right - box.left : 0);
-const windowWidth = (page: Page) => page.evaluate(() => window.innerWidth);
 
 /** The parts of the window F6 lands on, one full turn of it. */
 async function parts(app: ElectronApplication, page: Page): Promise<string[]> {
@@ -76,7 +69,7 @@ async function parts(app: ElectronApplication, page: Page): Promise<string[]> {
 }
 
 // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature.
-test("turning a side off gives its room to the card and the message box, until it is turned on again", async ({}) => {
+test("turning a side off takes its rail out of the window and changes no width, until it is turned on again", async ({}) => {
   const userDataDir = scratchDir("infinitary-side-switches-");
   seed(userDataDir);
   let launched = await launchApp({ userDataDir, withMockProvider: true });
@@ -89,20 +82,16 @@ test("turning a side off gives its room to the card and the message box, until i
     const today = {
       card: await settled(page, () => card(page)),
       prompt: await prompt(page),
-      right: await rail(page, "right"),
     };
     expect(await parts(app, page)).toContain("panel:now");
 
-    // Right off: the card reaches into the right rail's place, stays clear of
-    // the left one, and the message box stands level with it.
+    // Right off: the rail leaves, and the card and the message box keep the
+    // widths they had.
     await runFromSearch(app, page, "right-side.toggle");
     await expect.poll(() => rail(page, "right")).toBeNull();
-    await expect.poll(async () => widthOf(await level(page))).toBeGreaterThan(widthOf(today.card));
-    const wide = await settled(page, () => level(page));
-    const leftRail = await rail(page, "left");
-    expect(wide?.right).toBeGreaterThan(today.right?.left ?? Number.POSITIVE_INFINITY);
-    expect(wide?.right).toBeLessThanOrEqual(await windowWidth(page));
-    expect(wide?.left).toBeGreaterThanOrEqual(leftRail?.right ?? Number.POSITIVE_INFINITY);
+    const wide = await settled(page, () => card(page));
+    expect(widthOf(wide)).toBe(widthOf(today.card));
+    expect(widthOf(await prompt(page))).toBe(widthOf(today.prompt));
     const without = await parts(app, page);
     expect(without).not.toContain("panel:now");
     expect(without).toContain("panel:activity");
@@ -113,7 +102,7 @@ test("turning a side off gives its room to the card and the message box, until i
     ({ app, page } = launched);
     await expect(shownCard(page, TITLE)).toBeVisible();
     await resizeWindow(app, page, { width: 1728, height: 1040 });
-    await expect.poll(() => level(page)).toEqual(wide);
+    await expect.poll(() => card(page)).toEqual(wide);
 
     // A panel's own command turns its side back on: both on is today's layout.
     await runFromSearch(app, page, "panel:now/find");
@@ -131,19 +120,15 @@ test("turning a side off gives its room to the card and the message box, until i
     await expect(page.locator('[data-panels-row="activity"]')).toContainText("Side off");
     await leaveSettings(page);
     await expect.poll(() => rail(page, "left")).toBeNull();
-    await expect.poll(async () => widthOf(await level(page))).toBeGreaterThan(widthOf(today.card));
-    const fromRight = await settled(page, () => level(page));
-    const rightRail = await rail(page, "right");
-    expect(fromRight?.left).toBeLessThan(leftRail?.right ?? 0);
-    expect(fromRight?.left).toBeGreaterThanOrEqual(0);
-    expect(fromRight?.right).toBeLessThanOrEqual(rightRail?.left ?? 0);
+    expect(widthOf(await settled(page, () => card(page)))).toBe(widthOf(today.card));
+    expect(widthOf(await prompt(page))).toBe(widthOf(today.prompt));
   } finally {
     await launched.close();
   }
 });
 
 // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature.
-test("with no cards, the message box stands in the middle of the room left", async ({}) => {
+test("with no cards, the message box keeps its width and its place with a side off", async ({}) => {
   const launched = await launchApp({
     userDataDir: scratchDir("infinitary-side-switches-empty-"),
     withMockProvider: true,
@@ -151,17 +136,16 @@ test("with no cards, the message box stands in the middle of the room left", asy
   try {
     const { app, page } = launched;
     await resizeWindow(app, page, { width: 1728, height: 1040 });
-    const middle = async () => {
+    const placed = async () => {
       const box = await prompt(page);
-      return box ? Math.round((box.left + box.right) / 2) : null;
+      return box ? { left: box.left, width: widthOf(box) } : null;
     };
-    await expect.poll(middle).toBe(Math.round((await windowWidth(page)) / 2));
-    const width = widthOf(await prompt(page));
+    await expect.poll(placed).not.toBeNull();
+    const today = await placed();
     await runFromSearch(app, page, "right-side.toggle");
-    // The room left is the window less the left rail.
-    const roomLeft = await tokenPx(page, "--rail-width");
-    await expect.poll(middle).toBe(Math.round((roomLeft + (await windowWidth(page))) / 2));
-    expect(widthOf(await prompt(page))).toBe(width);
+    await expect.poll(() => rail(page, "right")).toBeNull();
+    // The left rail's panels are collapsed, which ask for no room, so nothing moves.
+    expect(await placed()).toEqual(today);
   } finally {
     await launched.close();
   }

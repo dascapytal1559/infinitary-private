@@ -243,8 +243,8 @@ export const appearanceSchema = z.strictObject({
   sideBySideViews: z.boolean().optional(),
   /**
    * Whether the window's left and right sides show their panels; a side that
-   * is off gives its room to the cards and the message box (docs/renderer.md,
-   * "Sides"). Missing means on. The core keeps each in a row of its own,
+   * is off hides its panels and asks for no room, while cards and the message box
+   * keep their widths (docs/renderer.md, "Sides"). Missing means on. The core keeps each in a row of its own,
    * written only while off, so an older build never meets them.
    */
   leftSide: z.boolean().optional(),

@@ -168,21 +168,13 @@ html {
   --crew-stage-rail-left: var(--rail-docked-left);
   --crew-stage-rail-right: var(--rail-docked-right);
 }
-/* Sides (docs/renderer.md, "Sides"): while either side is switched off the
-   stage is the window less the whole rail width of each side still on,
-   whatever its panels do, and what is centred on the window moves by
-   --stage-shift to the middle of that stage. With both sides on nothing
-   here applies. The fold rules below still win, as they come later. */
-@property --side-room-left {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 0px;
-}
-@property --side-room-right {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 0px;
-}
+/* Sides (docs/renderer.md, "Sides"): a side that is switched off asks for no
+   room (the docked-rail rules below skip it), so the stage is the window less
+   what the side still on occupies, which is nothing while its panels are
+   collapsed, as with both sides on. What is centred on the window moves by
+   --stage-shift to the middle of that stage, and --stage-insets is the room
+   the two sides occupy together. With both sides on nothing here applies.
+   The fold rules below still win, as they come later. */
 @property --stage-shift {
   syntax: "<length>";
   inherits: true;
@@ -190,20 +182,8 @@ html {
 }
 html[data-left-side-off],
 html[data-right-side-off] {
-  --side-room-left: var(--rail-width);
-  --side-room-right: var(--rail-width);
-  --occupied-rail-left: var(--side-room-left);
-  --occupied-rail-right: var(--side-room-right);
-  --crew-stage-rail-left: var(--side-room-left);
-  --crew-stage-rail-right: var(--side-room-right);
   --stage-shift: calc((var(--occupied-rail-left) - var(--occupied-rail-right)) / 2);
   --stage-insets: calc(var(--occupied-rail-left) + var(--occupied-rail-right));
-}
-html[data-left-side-off] {
-  --side-room-left: 0px;
-}
-html[data-right-side-off] {
-  --side-room-right: 0px;
 }
 /* A side that is off keeps its panels mounted, out of sight and out of
    reach of F6 and Tab. */
@@ -245,7 +225,7 @@ html[data-rails-folded-for-prompt] {
    header-only fallback) still counts as expanded: this ask sets the input's width, so its lines and the
    rail's room, and an ask the fold changed would fold and unfold the panel
    without end. One that left its rail counts for nothing. */
-html:has(
+html:not([data-left-side-off]):has(
   [data-rail="left"]
     > :is(
       [data-side-panel]:not([data-side-panel-off-rail]):is(
@@ -257,7 +237,7 @@ html:has(
 ) {
   --rail-docked-left: var(--rail-width);
 }
-html:has(
+html:not([data-right-side-off]):has(
   [data-rail="right"]
     > [data-side-panel]:not([data-side-panel-off-rail]):is(
       :not([data-side-panel-collapsed], [hidden]),

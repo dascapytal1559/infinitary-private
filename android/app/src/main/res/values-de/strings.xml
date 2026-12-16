@@ -6473,7 +6473,7 @@
     <string name="settingsPanelsLeftBottom">Linke Leiste, unten</string>
     <string name="settingsPanelsLeftRail">Linke Leiste</string>
     <string name="settingsPanelsLeftSide">Linke Seite</string>
-    <string name="settingsPanelsLeftSideDescription">Ihre Panels. Aus gibt den Platz an die Karten und das Nachrichtenfeld.</string>
+    <string name="settingsPanelsLeftSideDescription">Ihre Panels. Aus blendet sie aus; Karten und Nachrichtenfeld behalten ihre Breite.</string>
     <string name="settingsPanelsLeftTop">Linke Leiste, oben</string>
     <string name="settingsPanelsMore">In der Zeile „Mehr“</string>
     <string name="settingsPanelsNone">Keine Panels</string>
@@ -6492,7 +6492,7 @@
     <string name="settingsPanelsRightBottom">Rechte Leiste, unten</string>
     <string name="settingsPanelsRightRail">Rechte Leiste</string>
     <string name="settingsPanelsRightSide">Rechte Seite</string>
-    <string name="settingsPanelsRightSideDescription">Ihre Panels. Aus gibt den Platz an die Karten und das Nachrichtenfeld.</string>
+    <string name="settingsPanelsRightSideDescription">Ihre Panels. Aus blendet sie aus; Karten und Nachrichtenfeld behalten ihre Breite.</string>
     <string name="settingsPanelsRightTop">Rechte Leiste, oben</string>
     <string name="settingsPanelsRunbookOnly">Gehört zu einem Leitfaden: Schalte den Leitfaden aus, um es zu entfernen</string>
     <string name="settingsPanelsRunbooks">Leitfäden</string>

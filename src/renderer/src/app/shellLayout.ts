@@ -20,14 +20,11 @@ export type ShellLayout = {
   /** `--rail-docked-left`, in px; 0 with no expanded panel, held panel or create slot on that side (held: docs/renderer.md, "The header-only fallback"). */
   left: number;
   right: number;
-  /** What the stage gives up: twice the larger rail ask, or with a side off the two rooms added. */
-  railsWidth: number;
   /**
-   * A side is switched off (docs/renderer.md, "Sides"): `left` and `right`
-   * are then the whole rail width of each side still on, and cards take the
-   * stage instead of their own sizes.
+   * What the stage gives up: twice the larger rail ask, or with a side off
+   * (docs/renderer.md, "Sides") the two asks added, the off side's being 0.
    */
-  fill?: true;
+  railsWidth: number;
 };
 
 function readPx(styles: CSSStyleDeclaration, name: string): number {
@@ -41,25 +38,13 @@ export function readShellLayout(): ShellLayout {
   }
   const styles = getComputedStyle(document.documentElement);
   const { leftSide, rightSide } = useShellStore.getState();
-  if (!leftSide || !rightSide) {
-    const room = {
-      left: readPx(styles, "--side-room-left"),
-      right: readPx(styles, "--side-room-right"),
-    };
-    return {
-      windowWidth: window.innerWidth,
-      ...room,
-      railsWidth: room.left + room.right,
-      fill: true,
-    };
-  }
-  const left = readPx(styles, "--rail-docked-left");
-  const right = readPx(styles, "--rail-docked-right");
+  const left = leftSide ? readPx(styles, "--rail-docked-left") : 0;
+  const right = rightSide ? readPx(styles, "--rail-docked-right") : 0;
   return {
     windowWidth: window.innerWidth,
     left,
     right,
-    railsWidth: centeredRailsWidth(left, right),
+    railsWidth: !leftSide || !rightSide ? left + right : centeredRailsWidth(left, right),
   };
 }
 
@@ -84,7 +69,7 @@ export function useShellLayout(): ShellLayout {
         held.windowWidth === next.windowWidth &&
         held.left === next.left &&
         held.right === next.right &&
-        held.fill === next.fill
+        held.railsWidth === next.railsWidth
           ? held
           : next,
       );

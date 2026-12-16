@@ -6261,7 +6261,7 @@
     <string name="settingsPanelsLeftBottom">왼쪽 레일, 아래</string>
     <string name="settingsPanelsLeftRail">왼쪽 레일</string>
     <string name="settingsPanelsLeftSide">왼쪽</string>
-    <string name="settingsPanelsLeftSideDescription">이쪽의 패널이에요. 끄면 그 자리를 카드와 메시지 입력란이 써요.</string>
+    <string name="settingsPanelsLeftSideDescription">이쪽의 패널이에요. 끄면 숨겨지고, 카드와 메시지 입력란의 너비는 그대로예요.</string>
     <string name="settingsPanelsLeftTop">왼쪽 레일, 위</string>
     <string name="settingsPanelsMore">‘더 보기’ 줄에 있음</string>
     <string name="settingsPanelsNone">패널 없음</string>
@@ -6280,7 +6280,7 @@
     <string name="settingsPanelsRightBottom">오른쪽 레일, 아래</string>
     <string name="settingsPanelsRightRail">오른쪽 레일</string>
     <string name="settingsPanelsRightSide">오른쪽</string>
-    <string name="settingsPanelsRightSideDescription">이쪽의 패널이에요. 끄면 그 자리를 카드와 메시지 입력란이 써요.</string>
+    <string name="settingsPanelsRightSideDescription">이쪽의 패널이에요. 끄면 숨겨지고, 카드와 메시지 입력란의 너비는 그대로예요.</string>
     <string name="settingsPanelsRightTop">오른쪽 레일, 위</string>
     <string name="settingsPanelsRunbookOnly">런북에 포함됨: 런북을 끄면 제거됩니다</string>
     <string name="settingsPanelsRunbooks">런북</string>

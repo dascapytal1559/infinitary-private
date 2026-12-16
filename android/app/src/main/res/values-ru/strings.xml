@@ -6897,7 +6897,7 @@
     <string name="settingsPanelsLeftBottom">Левая колонка, внизу</string>
     <string name="settingsPanelsLeftRail">Левая колонка</string>
     <string name="settingsPanelsLeftSide">Левая сторона</string>
-    <string name="settingsPanelsLeftSideDescription">Панели этой стороны. Если выключить, место достанется карточкам и полю сообщения.</string>
+    <string name="settingsPanelsLeftSideDescription">Панели этой стороны. Если выключить, они скрываются; ширина карточек и поля сообщения не меняется.</string>
     <string name="settingsPanelsLeftTop">Левая колонка, вверху</string>
     <string name="settingsPanelsMore">В строке «Ещё»</string>
     <string name="settingsPanelsNone">Нет панелей</string>
@@ -6916,7 +6916,7 @@
     <string name="settingsPanelsRightBottom">Правая колонка, внизу</string>
     <string name="settingsPanelsRightRail">Правая колонка</string>
     <string name="settingsPanelsRightSide">Правая сторона</string>
-    <string name="settingsPanelsRightSideDescription">Панели этой стороны. Если выключить, место достанется карточкам и полю сообщения.</string>
+    <string name="settingsPanelsRightSideDescription">Панели этой стороны. Если выключить, они скрываются; ширина карточек и поля сообщения не меняется.</string>
     <string name="settingsPanelsRightTop">Правая колонка, вверху</string>
     <string name="settingsPanelsRunbookOnly">Входит в руководство: чтобы удалить её, выключите руководство</string>
     <string name="settingsPanelsRunbooks">Руководства</string>

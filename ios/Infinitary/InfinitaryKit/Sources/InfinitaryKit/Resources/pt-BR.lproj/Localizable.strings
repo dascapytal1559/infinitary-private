@@ -5622,7 +5622,7 @@
 "settingsPanelsLeftBottom" = "Barra lateral esquerda, embaixo";
 "settingsPanelsLeftRail" = "Barra lateral esquerda";
 "settingsPanelsLeftSide" = "Lado esquerdo";
-"settingsPanelsLeftSideDescription" = "Os painéis deste lado. Desativado, o espaço vai para os cartões e a caixa de mensagem.";
+"settingsPanelsLeftSideDescription" = "Os painéis deste lado. Desativado, eles ficam ocultos; os cartões e a caixa de mensagem mantêm a largura.";
 "settingsPanelsLeftTop" = "Barra lateral esquerda, em cima";
 "settingsPanelsMore" = "Na linha Mais";
 "settingsPanelsNone" = "Nenhum painel";
@@ -5641,7 +5641,7 @@
 "settingsPanelsRightBottom" = "Barra lateral direita, embaixo";
 "settingsPanelsRightRail" = "Barra lateral direita";
 "settingsPanelsRightSide" = "Lado direito";
-"settingsPanelsRightSideDescription" = "Os painéis deste lado. Desativado, o espaço vai para os cartões e a caixa de mensagem.";
+"settingsPanelsRightSideDescription" = "Os painéis deste lado. Desativado, eles ficam ocultos; os cartões e a caixa de mensagem mantêm a largura.";
 "settingsPanelsRightTop" = "Barra lateral direita, em cima";
 "settingsPanelsRunbookOnly" = "Vem com um manual: desative o manual para removê-lo";
 "settingsPanelsRunbooks" = "Manuais";

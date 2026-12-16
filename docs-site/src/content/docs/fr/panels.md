@@ -7,7 +7,7 @@ source:
   "#arrange-your-panels":
     "03bec221a1bf3117"
   "#turn-a-side-off":
-    "4e4b4bb0e22b22d1"
+    "3fe899fb4b8c2fe2"
   "#tasks-arrows-and-queued-rows":
     "7074719c5e802b06"
   "#show-a-panel-only-in-some-projects":
@@ -75,10 +75,11 @@ Choisissez-en un là pour le ramener sur la colonne.
 
 ## Désactiver un côté {#turn-a-side-off}
 
-Vous pouvez désactiver tout un côté de la fenêtre et donner sa place à vos cartes et à la zone de message.
+Vous pouvez désactiver tout un côté de la fenêtre et masquer ses panneaux.
 Ouvrez **Réglages**, puis **Panneaux**, et désactivez **Côté gauche** ou **Côté droit** sous **Côtés**.
 Vous pouvez aussi lancer **Afficher ou masquer le côté gauche** ou **Afficher ou masquer le côté droit** depuis la recherche de commandes, ou le demander à votre second.
-Tant qu’un côté est désactivé, ses panneaux sont masqués, F6 et Tab le sautent, et une carte ouverte va jusqu’à ce bord de la fenêtre.
+Tant qu’un côté est désactivé, ses panneaux sont masqués, et F6 et Tab le sautent.
+Les cartes et la zone de message gardent la largeur qu’elles ont avec les deux côtés activés, et se tiennent au milieu de la place que laisse l’autre côté.
 Chaque panneau garde sa place et son état, et revient quand vous réactivez le côté.
 Une commande propre à un panneau, comme **Rechercher une tâche**, réactive son côté.
 

@@ -122,9 +122,7 @@ import {
   type ColumnBand,
   columnBand,
   columnPlaces,
-  columnStage,
   columnsOnScreen,
-  filledCardColumn,
   keepsConversation,
   LIST_COLUMN,
 } from "./viewColumns";
@@ -275,7 +273,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   // first mate alone.
   const sideBySideViews = useShellStore((s) => s.sideBySideViews);
   const band: ColumnBand =
-    sideBySideViews && shown.length > 0 ? columnBand(columnStage(layout)) : 1;
+    sideBySideViews && shown.length > 0 ? columnBand(layout.windowWidth - layout.railsWidth) : 1;
   const focusedView = useColumnBand(band);
   const focusColumn = useShellStore((s) => s.focusColumn);
   const closeConversation = useShellStore((s) => s.closeConversation);
@@ -386,19 +384,10 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     listColumn,
     conversationColumn,
   );
-  // With a side off the card's column takes what the other columns leave.
-  const cardColumn =
-    layout.fill && sideColumns
-      ? filledCardColumn(sideColumns, layout.windowWidth - layout.railsWidth)
-      : CARD_COLUMN;
   const facts: ViewFacts = {
     // The card's column is a stage of its own, a full-size card wide, so a
     // thread opens inside it, never over a column beside it.
-    layout: !sideColumns
-      ? layout
-      : layout.fill
-        ? { ...CARD_COLUMN_LAYOUT, windowWidth: cardColumn + THREAD_STAGE_MARGIN, fill: true }
-        : CARD_COLUMN_LAYOUT,
+    layout: sideColumns ? CARD_COLUMN_LAYOUT : layout,
     threads,
     replyNotes,
     closedThreadIds,
@@ -1120,9 +1109,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const cardShift = (() => {
     const place =
       sideColumns && view
-        ? columnPlaces(sideColumns, view.width, cardColumn).find(
-            (column) => column.view === "stack",
-          )
+        ? columnPlaces(sideColumns, view.width).find((column) => column.view === "stack")
         : undefined;
     return place ? place.left + place.width / 2 : 0;
   })();
@@ -1130,13 +1117,6 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     if (useShellStore.getState().cardColumnShift !== cardShift)
       useShellStore.setState({ cardColumnShift: cardShift });
   }, [cardShift]);
-  // With a side off the main message is as wide as the card above it, its
-  // thread included; over the resting list and under the conversation, its own width.
-  const cardSpan =
-    layout.fill && view && card && !card.conversation && !listing ? view.width : null;
-  useLayoutEffect(() => {
-    if (useShellStore.getState().cardSpan !== cardSpan) useShellStore.setState({ cardSpan });
-  }, [cardSpan]);
 
   // The drawing a stack that just emptied is still dropping away, if any.
   const exit = card ? undefined : stage.outgoing?.view;
@@ -1293,8 +1273,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const beside = layerView.home === "beside";
   const lone = layerView.home === "none";
   // Each column's place on the stage, the group centred (`columnPlaces`).
-  const places =
-    sideColumns && card ? columnPlaces(sideColumns, layerView.width, cardColumn) : null;
+  const places = sideColumns && card ? columnPlaces(sideColumns, layerView.width) : null;
   const placeOf = (view: CenterView) => places?.find((place) => place.view === view);
   const cardPlace = placeOf("stack");
   const listPlace = placeOf("list");
@@ -1304,10 +1283,10 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const dragMax = Math.max(
     CARD_DRAG_MIN,
     sideColumns
-      ? cardColumn
+      ? CARD_COLUMN
       : cardWidth(
           folded ? layout.windowWidth : layout.windowWidth - layout.railsWidth,
-          layout.fill ? Number.POSITIVE_INFINITY : CARD_SIZES.full,
+          CARD_SIZES.full,
         ),
   );
   // The lone-card tab returns the card to regular. Offer it only when that

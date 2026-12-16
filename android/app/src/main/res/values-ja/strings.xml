@@ -6261,7 +6261,7 @@
     <string name="settingsPanelsLeftBottom">左のパネル列、下</string>
     <string name="settingsPanelsLeftRail">左のパネル列</string>
     <string name="settingsPanelsLeftSide">左側</string>
-    <string name="settingsPanelsLeftSideDescription">こちら側のパネルです。オフにすると、その場所はカードとメッセージ欄に使われます。</string>
+    <string name="settingsPanelsLeftSideDescription">こちら側のパネルです。オフにすると隠れ、カードとメッセージ欄の幅は変わりません。</string>
     <string name="settingsPanelsLeftTop">左のパネル列、上</string>
     <string name="settingsPanelsMore">「その他」の行にあります</string>
     <string name="settingsPanelsNone">パネルなし</string>
@@ -6280,7 +6280,7 @@
     <string name="settingsPanelsRightBottom">右のパネル列、下</string>
     <string name="settingsPanelsRightRail">右のパネル列</string>
     <string name="settingsPanelsRightSide">右側</string>
-    <string name="settingsPanelsRightSideDescription">こちら側のパネルです。オフにすると、その場所はカードとメッセージ欄に使われます。</string>
+    <string name="settingsPanelsRightSideDescription">こちら側のパネルです。オフにすると隠れ、カードとメッセージ欄の幅は変わりません。</string>
     <string name="settingsPanelsRightTop">右のパネル列、上</string>
     <string name="settingsPanelsRunbookOnly">ランブックに付属：ランブックをオフにすると削除されます</string>
     <string name="settingsPanelsRunbooks">ランブック</string>

@@ -7321,7 +7321,7 @@
     <string name="settingsPanelsLeftBottom">الشريط الأيسر، أسفل</string>
     <string name="settingsPanelsLeftRail">الشريط الأيسر</string>
     <string name="settingsPanelsLeftSide">الجانب الأيسر</string>
-    <string name="settingsPanelsLeftSideDescription">لوحاته. عند إيقافه تذهب مساحته إلى البطاقات ومربع الرسائل.</string>
+    <string name="settingsPanelsLeftSideDescription">لوحاته. عند إيقافه تُخفى، وتحتفظ البطاقات ومربع الرسائل بعرضها.</string>
     <string name="settingsPanelsLeftTop">الشريط الأيسر، أعلى</string>
     <string name="settingsPanelsMore">في صف «المزيد»</string>
     <string name="settingsPanelsNone">لا توجد لوحات</string>
@@ -7340,7 +7340,7 @@
     <string name="settingsPanelsRightBottom">الشريط الأيمن، أسفل</string>
     <string name="settingsPanelsRightRail">الشريط الأيمن</string>
     <string name="settingsPanelsRightSide">الجانب الأيمن</string>
-    <string name="settingsPanelsRightSideDescription">لوحاته. عند إيقافه تذهب مساحته إلى البطاقات ومربع الرسائل.</string>
+    <string name="settingsPanelsRightSideDescription">لوحاته. عند إيقافه تُخفى، وتحتفظ البطاقات ومربع الرسائل بعرضها.</string>
     <string name="settingsPanelsRightTop">الشريط الأيمن، أعلى</string>
     <string name="settingsPanelsRunbookOnly">تأتي مع دليل تشغيل: أوقف الدليل لإزالتها</string>
     <string name="settingsPanelsRunbooks">أدلة التشغيل</string>

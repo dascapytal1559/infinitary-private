@@ -4,10 +4,12 @@
       "id": "side-switches",
       "kind": "feature",
       "area": "settings",
-      "title": "Turn off a side of the window and give its room to your cards",
-      "body": "Settings, Panels now starts with two switches, Left side and Right side. Turn one off and its panels are hidden, an open card reaches to that edge of the window, and the message box lines up with the card. Each panel keeps its place and state for when you turn the side on again. Command search finds Show or hide the left side and Show or hide the right side, and your first mate can change both. With both sides on, the window looks as it did.",
-      "noPicture": "A release review takes a wide window with the right side off if this becomes a highlight.",
-      "docsSite": ["panels"],
+      "title": "Turn off a side of the window",
+      "body": "Settings, Panels now starts with two switches, Left side and Right side. Turn one off and its panels are hidden, and cards and the message box stand in the middle of the room the other side leaves. Each panel keeps its place and state for when you turn the side on again. Command search finds Show or hide the left side and Show or hide the right side, and your first mate can change both. With both sides on, the window looks as it did.",
+      "noPicture": "A release review takes a window with the right side off and a left panel open if this becomes a highlight.",
+      "docsSite": [
+        "panels"
+      ],
       "provenance": {
         "origin": "change"
       }

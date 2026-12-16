@@ -1,112 +1,104 @@
-import { describe, expect, it } from "vitest";
-import { cardPlacement, maximizedPlacement, requestPlacement } from "../../cards/cardGeometry";
-import { threadPlacement } from "../../cards/threadGeometry";
-import {
-  columnBand,
-  columnPlaces,
-  columnStage,
-  columnsOnScreen,
-  filledCardColumn,
-} from "./viewColumns";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cardPlacement } from "../../cards/cardGeometry";
+import { readShellLayout } from "../shellLayout";
+import { useShellStore } from "../store";
+import { entryView } from "./entryView";
+import { columnBand, columnPlaces, columnsOnScreen } from "./viewColumns";
 
-// The side switches (the captain's ask: "turn off a side and reclaim the
-// space, thereby allowing the cards to span more to the right") and the
-// approved plan's rule while one is off: the card takes the window less each
-// side still on, 16 px margins and the other columns, and nothing overlaps.
-// Each rule is checked on every case up to the bounds named in it.
+// INF-210's fix, the captain's ask there: "Something definitely broke in our
+// build as it relates to widths when we switched off one of the sides".
+// A side switched off gives its room to the stage and nothing else: a card
+// keeps the width its size gives it and the columns beside it keep theirs.
+// The windows are the ones INF-210 compared, and the values are what upstream
+// gives the same window with both sides on.
 
-const WIDTHS = { from: 960, to: 4000 };
-/** The switch pairs with at least one side off. */
-const PAIRS = [
-  { left: false, right: true },
-  { left: true, right: false },
-  { left: false, right: false },
-];
 /** The rail's width: `--rail-width`, max(300px, 20vw) (design/tokens/spacing.css). */
 const rail = (windowWidth: number) => Math.max(300, 0.2 * windowWidth);
 
-/** What the shell measures with a side off (app/shellLayout.ts). */
-function layoutOf(windowWidth: number, pair: { left: boolean; right: boolean }) {
-  const left = pair.left ? rail(windowWidth) : 0;
-  const right = pair.right ? rail(windowWidth) : 0;
-  return { windowWidth, left, right, railsWidth: left + right, fill: true as const };
-}
-
-describe("the card's room while a side is off", () => {
-  it("fills the stage less its margins with the columns, at every width, pair and stack", () => {
-    for (let width = WIDTHS.from; width <= WIDTHS.to; width++)
-      for (const pair of PAIRS) {
-        const layout = layoutOf(width, pair);
-        const stage = width - (pair.left ? rail(width) : 0) - (pair.right ? rail(width) : 0);
-        const band = columnBand(columnStage(layout));
-        for (const count of [0, 1, 2, 3, 4])
-          for (const conversation of [false, true]) {
-            const views = columnsOnScreen({ band, count, conversation });
-            if (!views) continue;
-            const column = filledCardColumn(views, stage);
-            const places = columnPlaces(views, column, column);
-            const first = places[0];
-            const last = places[places.length - 1];
-            const at = `${width} ${JSON.stringify(pair)} ${views.join(" ")}`;
-            expect((last?.left ?? 0) + (last?.width ?? 0) - (first?.left ?? 0), at).toBeCloseTo(
-              stage - 32,
-              6,
-            );
-            // A full-size card (1,040) always fits beside the other columns.
-            expect(column, at).toBeGreaterThanOrEqual(1040);
-            expect(places.find((place) => place.view === "stack")?.width, at).toBe(column);
-          }
+describe("the cards and columns while a side is off", () => {
+  it("gives every size its own width, with the rail still on expanded or collapsed", () => {
+    for (const windowWidth of [1728, 2560])
+      for (const railsWidth of [rail(windowWidth), 0]) {
+        const at = `${windowWidth} px with ${railsWidth} px of rail`;
+        expect(cardPlacement(windowWidth, railsWidth, { width: "regular" }).card, at).toBe(560);
+        expect(cardPlacement(windowWidth, railsWidth, {}).card, at).toBe(800);
+        expect(cardPlacement(windowWidth, railsWidth, { width: "wide" }).card, at).toBe(800);
+        expect(cardPlacement(windowWidth, railsWidth, { width: "full" }).card, at).toBe(1040);
       }
   });
 
-  it("gives a card alone, beside its thread, maximized or beside its page that whole stage", () => {
-    for (let width = WIDTHS.from; width <= WIDTHS.to; width++)
-      for (const pair of PAIRS) {
-        const { railsWidth } = layoutOf(width, pair);
-        const at = `${width} ${JSON.stringify(pair)}`;
-        // A folded rail gives its room back, so the stage is then the window.
-        const room = (folded: boolean) => (folded ? width : width - railsWidth) - 32;
+  it("keeps the list column at 1,728 px when the panels on the side still on are collapsed", () => {
+    // INF-210: with the right side off the stage lost its list column to a 346 px phantom rail.
+    expect(columnBand(1728)).toBe(2);
+    expect(columnsOnScreen({ band: columnBand(1728), count: 2, conversation: false })).toEqual([
+      "list",
+      "stack",
+    ]);
+    // A card's column stays a Full card wide however much room the stage has.
+    const places = columnPlaces(["list", "stack"], 5000);
+    expect(places.find((place) => place.view === "stack")?.width).toBe(1040);
+  });
+});
 
-        const lone = cardPlacement(width, railsWidth, { fill: true });
-        expect(lone.card, at).toBe(room(lone.folded));
+/** A card of plain text of 600 characters or more, which the host leaves at no stored width. */
+const LONG_PLAIN = {
+  id: "long",
+  title: "A long plain note",
+  body: `<p>${"A plain sentence of text. ".repeat(30)}</p>`,
+  author: "firstmate",
+  meta: "firstmate",
+  priority: 50,
+  status: "ready",
+  createdAt: 1,
+  actions: [],
+} as unknown as Parameters<typeof entryView>[0];
 
-        const threaded = threadPlacement(width, railsWidth, Number.POSITIVE_INFINITY);
-        expect(threaded.card + threaded.thread, at).toBe(room(threaded.folded));
-
-        const big = maximizedPlacement(width, railsWidth, true);
-        expect(big.card + big.thread, at).toBe(room(big.folded));
-
-        const page = requestPlacement(width, railsWidth, { fill: true }, undefined);
-        expect(page.page + page.column, at).toBe(room(page.folded));
-      }
+describe("the window's reading with a side off", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    useShellStore.setState({ leftSide: true, rightSide: true });
   });
 
-  it("gives the plan's card widths on a 3,360 px window and a 1,728 px one", () => {
-    const card = (width: number, pair: (typeof PAIRS)[number], count: number, convo: boolean) => {
-      const layout = layoutOf(width, pair);
-      const views = columnsOnScreen({
-        band: columnBand(columnStage(layout)),
-        count,
-        conversation: convo,
-      });
-      return views
-        ? filledCardColumn(views, width - layout.railsWidth)
-        : cardPlacement(width, layout.railsWidth, { fill: true }).card;
+  /** The window as the stylesheet leaves it: both rails ask `rail` px, the left one expanded. */
+  function read(windowWidth: number, off: { leftSide: boolean; rightSide: boolean }) {
+    const asks: Record<string, string> = {
+      "--rail-docked-left": `${rail(windowWidth)}px`,
+      "--rail-docked-right": `${rail(windowWidth)}px`,
     };
-    // The captain's plan card: list beside the card, the right side off.
-    expect(card(3360, { left: true, right: false }, 2, false)).toBe(2200);
-    // The left side off, with the conversation beside the card.
-    expect(card(3360, { left: false, right: true }, 1, true)).toBe(2080);
-    // Both off: all three columns.
-    expect(card(3360, { left: false, right: false }, 2, true)).toBe(2296);
-    // A laptop with one side off holds one view.
-    expect(Math.round(card(1728, { left: true, right: false }, 2, false))).toBe(1350);
+    vi.stubGlobal("window", { innerWidth: windowWidth });
+    vi.stubGlobal("document", { documentElement: {} });
+    vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: (name: string) => asks[name] }));
+    useShellStore.setState(off);
+    return readShellLayout();
+  }
+
+  it("asks nothing for the side that is off and adds the two asks, not their larger twice", () => {
+    expect(read(1728, { leftSide: true, rightSide: false })).toMatchObject({
+      left: rail(1728),
+      right: 0,
+      railsWidth: rail(1728),
+    });
+    expect(read(1728, { leftSide: true, rightSide: true }).railsWidth).toBe(2 * rail(1728));
   });
 
-  it("stops at what the captain dragged the card to, and never under the drag's least", () => {
-    for (let dragged = 300; dragged <= 3000; dragged += 10) {
-      const { card } = cardPlacement(3360, 672, { fill: true, dragged });
-      expect(card, `dragged ${dragged}`).toBe(Math.min(2656, Math.max(480, dragged)));
-    }
+  it("leaves a long plain-text card at 800 px and a full card at 1,040 px, whichever side is off", () => {
+    for (const off of [
+      { leftSide: false, rightSide: true },
+      { leftSide: true, rightSide: false },
+      { leftSide: false, rightSide: false },
+    ])
+      for (const windowWidth of [1728, 2560]) {
+        const layout = read(windowWidth, off);
+        const facts = {
+          layout,
+          threads: {},
+          closedThreadIds: [],
+          cardDrags: {},
+          defaultCardSize: "usual",
+        } as unknown as Parameters<typeof entryView>[2];
+        const at = `${windowWidth} px ${JSON.stringify(off)}`;
+        expect(entryView(LONG_PLAIN, null, facts).card, at).toBe(800);
+        expect(entryView({ ...LONG_PLAIN, width: "full" }, null, facts).card, at).toBe(1040);
+      }
   });
 });
