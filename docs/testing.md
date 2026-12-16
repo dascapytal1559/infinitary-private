@@ -1191,6 +1191,7 @@ It reads a UI test change by its declarations: each changed line counts for the 
 Each part reaches its test and follows identifier references through bodies and signatures, including function values, helper types and constants; a helper type owns its methods.
 The reader keeps string contents for references, including interpolation, so a matching word in a literal can conservatively select extra consumers.
 A setup, teardown or XCTest observation callback reaches every part, as does a changed declaration referenced by code outside the supported declarations.
+When global setup names a local function, the name itself keeps full coverage, but the chooser follows the function's dependencies through its enclosing declaration, not through that name match.
 The rest part also starts from every test no other part names, and a change to the app-hosted tests puts it at 0.
 A part that names an app-hosted class as its `suite` (`weak-link`, INF-2989, whose class is the phone package's own test target on the Mac since INF-4326) runs no UI test code: a change to that class's own file puts that part at 0 instead of the rest part, and a change to an app-hosted file that is not a test class, such as a shared helper, puts both at 0.
 A blank or comment-only line counts for nothing.
