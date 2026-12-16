@@ -473,3 +473,26 @@ it("keeps this window's own crew label choice beside the look an older build rea
   expect(off?.showCrewModelNames).toBe(false);
   expect(off?.crewLabels).toBeUndefined();
 });
+
+// INF-233: leaving a first mate deletes project-labels.json with the rest of
+// the look, while keepLook keeps it for the other first mates this computer holds.
+it("keeps project-labels.json beside the look and removes it on leave unless keepLook is set", () => {
+  const dir = scratchDir("joined-project-labels-");
+  const joined = new JoinedHome(dir);
+  joined.setLook({
+    appearance: { ...DEFAULT_APPEARANCE, projectLabels: "names" },
+    layout: DEFAULT_LAYOUT,
+  });
+  expect(existsSync(join(dir, "project-labels.json"))).toBe(true);
+  expect(new JoinedHome(dir).look()?.appearance.projectLabels).toBe("names");
+  const saved = JSON.parse(readFileSync(join(dir, "appearance.json"), "utf8"));
+  expect(saved.appearance.projectLabels).toBeUndefined();
+
+  joined.leave({ name: "MacBook Pro", reason: "left", at: 1 }, undefined, undefined, true);
+  expect(existsSync(join(dir, "project-labels.json"))).toBe(true);
+  expect(new JoinedHome(dir).look()?.appearance.projectLabels).toBe("names");
+
+  joined.leave({ name: "MacBook Pro", reason: "left", at: 2 });
+  expect(existsSync(join(dir, "project-labels.json"))).toBe(false);
+  expect(new JoinedHome(dir).look()).toBeNull();
+});
