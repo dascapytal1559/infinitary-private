@@ -19,7 +19,7 @@ import Testing
 
     static let offer = #"{"task":"task-1","generation":2,"pass":"pass-9","computers":[{"id":"dev-1","name":"Build box"},{"id":"this-mac","name":"Studio"}]}"#
 
-    static func card(author: String = "firstmate", offer: String = offer) throws -> PhoneCard {
+    static func card(author: String = "firstmate", offer: String = offer, isDefault: Bool = true) throws -> PhoneCard {
         try PhoneCard(.object([
             "id": .string("card-fm-required-action-task-1"), "title": .string("Finish setting up Xcode"), "author": .string(author),
             "body": .string("<p>Run it.</p>"),
@@ -27,7 +27,7 @@ import Testing
                 .object(["id": .string("defer"), "label": .string("Not now"), "variant": .string("secondary")]),
                 .object(["id": .string("failed"), "label": .string("It failed"), "variant": .string("secondary")]),
                 .object(["id": .string("run-with-password"), "label": .string("Run with password"), "variant": .string("primary"),
-                         "default": .bool(true),
+                         "default": .bool(isDefault),
                          "effect": .object(["kind": .string("host"), "op": .string("run-step-password"), "arg": .string(offer)])]),
             ]),
         ]))
@@ -107,11 +107,17 @@ import Testing
         #expect(outcome == .resist(.takesATap))
     }
 
+    /// A manual-completion administrator step raises the button without the default (requiredActionCard.ts), so the menu
+    /// of the face offers it among the others; the thread's foot leaves it to the face.
     @Test func theThreadsFootLeavesTheButtonToTheFace() throws {
-        let card = try Self.card()
-        let outcome = PhoneSwipeDecision.resolve(card, side: .towardOther, state: PhoneSwipeCardState(showsBack: true))
-        guard case .openMenu(let rows) = outcome else { Issue.record("expected the menu, got \(outcome)"); return }
-        #expect(rows.map(\.id) == ["defer", "failed"])
+        let card = try Self.card(isDefault: false)
+        func menu(showsBack: Bool) throws -> [String] {
+            let outcome = PhoneSwipeDecision.resolve(card, side: .towardOther, state: PhoneSwipeCardState(showsBack: showsBack))
+            guard case .openMenu(let rows) = outcome else { Issue.record("expected the menu, got \(outcome)"); return [] }
+            return rows.map(\.id)
+        }
+        #expect(try menu(showsBack: false).contains("run-with-password"))
+        #expect(try menu(showsBack: true) == ["defer", "failed"])
     }
 
     @Test func thePhoneListsTheChangeInItsHello() {
