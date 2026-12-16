@@ -1141,7 +1141,7 @@
     <string name="cardRequiredActionNothingMerged">%1$s 작업이 병합되지 않고 닫혀서 그 작업을 포함할 태그는 없어요.</string>
     <string name="cardRequiredActionPasswordChanged">카드를 그린 뒤에 이 단계가 바뀌었어요. 최신 카드에서 비밀번호를 다시 입력하세요.</string>
     <string name="cardRequiredActionPasswordComputer">컴퓨터</string>
-    <string name="cardRequiredActionPasswordElsewhere">Mac 창이나 iPhone, iPad에서 이 단계 카드의 입력란에 비밀번호를 입력하세요.</string>
+    <string name="cardRequiredActionPasswordElsewhere">Mac 창이나 iPhone, iPad, Android 휴대폰에서 이 단계 카드의 입력란에 비밀번호를 입력하세요.</string>
     <string name="cardRequiredActionPasswordFailed">터미널에서 실패하면 출력을 답장에 붙여 넣고 It failed를 선택하세요.</string>
     <string name="cardRequiredActionPasswordField">%1$s의 비밀번호</string>
     <string name="cardRequiredActionPasswordNotAdmin">%1$s의 이 계정은 sudo를 쓸 수 없어서 아무것도 실행되지 않았어요.</string>

@@ -555,7 +555,7 @@
   "cardRequiredActionNothingMerged": "Задача «{task}» закрыта без слияния, поэтому её работа не войдёт ни в один тег.",
   "cardRequiredActionPasswordChanged": "Шаг изменился после того, как была показана его карточка. Введите пароль ещё раз на новой карточке.",
   "cardRequiredActionPasswordComputer": "Компьютер",
-  "cardRequiredActionPasswordElsewhere": "Введите пароль в поле на карточке этого шага в окне на Mac или на iPhone и iPad.",
+  "cardRequiredActionPasswordElsewhere": "Введите пароль в поле на карточке этого шага в окне на Mac, на iPhone или iPad, или на телефоне Android.",
   "cardRequiredActionPasswordFailed": "Если это не получится в терминале, вставьте вывод в ответ и выберите It failed.",
   "cardRequiredActionPasswordField": "Ваш пароль на компьютере {computer}",
   "cardRequiredActionPasswordNotAdmin": "Этой учётной записи на компьютере {computer} нельзя использовать sudo, поэтому ничего не выполнено.",

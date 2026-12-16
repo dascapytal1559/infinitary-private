@@ -119,7 +119,7 @@ enum class PhoneSwipeTapDirection { TowardMain, TowardOther, Downward }
 
 /** Why a throw toward a side cannot act and resists instead. */
 enum class PhoneSwipeBlockReason {
-    /** A danger choice, a Secrets approval, save or bring, or no button to press. */
+    /** A danger choice, a Secrets approval, save or bring, Run with password, or no button to press. */
     TakesATap,
     /** A choice made on the computer. */
     OnComputer,
@@ -196,8 +196,9 @@ object PhoneSwipeDecision {
 
     fun isDanger(action: JsonElement): Boolean = action["danger"].flag || action["variant"].text == "danger"
 
+    /** Whether an action is a Secrets approval, save secret, bring into Secrets or Run with password button. */
     fun isSecretAction(action: JsonElement, isSecretsApproval: Boolean): Boolean =
-        isSecretsApproval || PhoneSecretAsk.isKeep(action) || PhoneSecretBring.isBring(action)
+        isSecretsApproval || PhoneSecretAsk.isKeep(action) || PhoneSecretBring.isBring(action) || PhoneStepPassword.isRun(action)
 
     fun isMergeCard(card: PhoneCard): Boolean = card.actions.any { it["effect"]["kind"].text == "merge" }
 
@@ -251,8 +252,8 @@ object PhoneSwipeDecision {
             }
         }
         if (!state.revealed || state.carryHolds) return PhoneSwipeOutcome.Resist(PhoneSwipeBlockReason.Unavailable)
-        // The thread's foot leaves out Save secret and Bring into Secrets, so a throw from it never sends either.
-        val hidden = if (state.showsBack) setOfNotNull(PhoneSecretAsk.of(card)?.pass, PhoneSecretBring.of(card)?.pass) else emptySet()
+        // The thread's foot leaves out Save secret, Bring into Secrets and Run with password, so a throw from it never sends them.
+        val hidden = if (state.showsBack) setOfNotNull(PhoneSecretAsk.of(card)?.pass, PhoneSecretBring.of(card)?.pass, PhoneStepPassword.of(card)?.actionId) else emptySet()
         val ordered = footerOrder(card).filter { it["id"].text !in hidden && !isCritique(it) }
         return when (side) {
             PhoneSwipeSide.TowardMain -> {

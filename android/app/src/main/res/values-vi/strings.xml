@@ -1141,7 +1141,7 @@
     <string name="cardRequiredActionNothingMerged">%1$s đã đóng mà không được hợp nhất, nên sẽ không có tag nào chứa công việc của nó.</string>
     <string name="cardRequiredActionPasswordChanged">Bước này đã thay đổi sau khi thẻ được vẽ. Hãy nhập lại mật khẩu trên thẻ mới nhất.</string>
     <string name="cardRequiredActionPasswordComputer">Máy tính</string>
-    <string name="cardRequiredActionPasswordElsewhere">Hãy nhập mật khẩu vào ô trên thẻ của bước này trong một cửa sổ trên Mac hoặc trên iPhone hay iPad.</string>
+    <string name="cardRequiredActionPasswordElsewhere">Hãy nhập mật khẩu vào ô trên thẻ của bước này trong một cửa sổ trên Mac, trên iPhone hay iPad, hoặc trên điện thoại Android.</string>
     <string name="cardRequiredActionPasswordFailed">Nếu lệnh thất bại trong terminal, hãy dán đầu ra vào câu trả lời rồi chọn It failed.</string>
     <string name="cardRequiredActionPasswordField">Mật khẩu của bạn trên %1$s</string>
     <string name="cardRequiredActionPasswordNotAdmin">Tài khoản này trên %1$s không được dùng sudo, nên không có gì được chạy.</string>

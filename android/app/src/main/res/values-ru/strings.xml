@@ -1309,7 +1309,7 @@
     <string name="cardRequiredActionNothingMerged">Задача «%1$s» закрыта без слияния, поэтому её работа не войдёт ни в один тег.</string>
     <string name="cardRequiredActionPasswordChanged">Шаг изменился после того, как была показана его карточка. Введите пароль ещё раз на новой карточке.</string>
     <string name="cardRequiredActionPasswordComputer">Компьютер</string>
-    <string name="cardRequiredActionPasswordElsewhere">Введите пароль в поле на карточке этого шага в окне на Mac или на iPhone и iPad.</string>
+    <string name="cardRequiredActionPasswordElsewhere">Введите пароль в поле на карточке этого шага в окне на Mac, на iPhone или iPad, или на телефоне Android.</string>
     <string name="cardRequiredActionPasswordFailed">Если это не получится в терминале, вставьте вывод в ответ и выберите It failed.</string>
     <string name="cardRequiredActionPasswordField">Ваш пароль на компьютере %1$s</string>
     <string name="cardRequiredActionPasswordNotAdmin">Этой учётной записи на компьютере %1$s нельзя использовать sudo, поэтому ничего не выполнено.</string>

@@ -529,7 +529,7 @@
   "cardRequiredActionNothingMerged": "{task} s'est fermée sans fusion, donc aucun tag ne contiendra son travail.",
   "cardRequiredActionPasswordChanged": "Cette étape a changé depuis l’affichage de sa carte. Saisissez à nouveau le mot de passe sur la carte la plus récente.",
   "cardRequiredActionPasswordComputer": "Ordinateur",
-  "cardRequiredActionPasswordElsewhere": "Saisissez le mot de passe dans le champ de la carte de cette étape, dans une fenêtre Mac ou sur un iPhone ou iPad.",
+  "cardRequiredActionPasswordElsewhere": "Saisissez le mot de passe dans le champ de la carte de cette étape, dans une fenêtre Mac, sur un iPhone ou iPad, ou sur un téléphone Android.",
   "cardRequiredActionPasswordFailed": "Si cela échoue dans un terminal, collez sa sortie dans une réponse et choisissez It failed.",
   "cardRequiredActionPasswordField": "Votre mot de passe sur {computer}",
   "cardRequiredActionPasswordNotAdmin": "Ce compte sur {computer} n’a pas le droit d’utiliser sudo, rien n’a donc été exécuté.",

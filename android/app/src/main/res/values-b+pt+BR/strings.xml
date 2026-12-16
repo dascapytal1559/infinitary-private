@@ -1253,7 +1253,7 @@
     <string name="cardRequiredActionNothingMerged">%1$s foi fechada sem merge, então nenhuma tag vai conter o trabalho dela.</string>
     <string name="cardRequiredActionPasswordChanged">Esta etapa mudou desde que o cartão foi desenhado. Digite a senha novamente no cartão mais recente.</string>
     <string name="cardRequiredActionPasswordComputer">Computador</string>
-    <string name="cardRequiredActionPasswordElsewhere">Digite a senha no campo do cartão desta etapa em uma janela do Mac ou em um iPhone ou iPad.</string>
+    <string name="cardRequiredActionPasswordElsewhere">Digite a senha no campo do cartão desta etapa em uma janela do Mac, em um iPhone ou iPad, ou em um celular Android.</string>
     <string name="cardRequiredActionPasswordFailed">Se isso falhar em um terminal, cole a saída em uma resposta e escolha It failed.</string>
     <string name="cardRequiredActionPasswordField">Sua senha em %1$s</string>
     <string name="cardRequiredActionPasswordNotAdmin">Esta conta em %1$s não pode usar sudo, então nada foi executado.</string>

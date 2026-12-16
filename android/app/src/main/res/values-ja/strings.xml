@@ -1141,7 +1141,7 @@
     <string name="cardRequiredActionNothingMerged">%1$s はマージされずに閉じたため、その作業を含むタグはできません。</string>
     <string name="cardRequiredActionPasswordChanged">カードの表示後にこのステップが変わりました。最新のカードでもう一度パスワードを入力してください。</string>
     <string name="cardRequiredActionPasswordComputer">コンピュータ</string>
-    <string name="cardRequiredActionPasswordElsewhere">Mac のウィンドウまたは iPhone や iPad で、このステップのカードの欄にパスワードを入力してください。</string>
+    <string name="cardRequiredActionPasswordElsewhere">Mac のウィンドウ、iPhone や iPad、または Android スマートフォンで、このステップのカードの欄にパスワードを入力してください。</string>
     <string name="cardRequiredActionPasswordFailed">ターミナルで失敗した場合は、その出力を返信に貼り付けて It failed を選んでください。</string>
     <string name="cardRequiredActionPasswordField">%1$s のパスワード</string>
     <string name="cardRequiredActionPasswordNotAdmin">%1$s のこのアカウントは sudo を使えないため、何も実行されませんでした。</string>
