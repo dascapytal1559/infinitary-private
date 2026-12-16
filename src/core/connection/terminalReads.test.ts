@@ -58,4 +58,16 @@ describe("Run with password as each phone reads it", () => {
     ]);
     expect(read({ device: view, changes: listed, helloSystem: "windows" })).toEqual(["defer"]);
   });
+  // INF-199: the iPhone and iPad read the password button by the same rule as Android, whatever
+  // system a paired computer or the phone's own hello names.
+  it("keeps the password button for an iPhone or iPad that lists the change, and drops it when it does not", () => {
+    const listing = (helloSystem: "ios" | "android", changes: string[]) =>
+      read({ device: phone, changes, phone: true, helloSystem });
+    expect([
+      listing("ios", androidListed),
+      listing("ios", listed),
+      listing("ios", ["terminal-step"]),
+      listing("android", androidListed),
+    ]).toEqual([["defer", "password"], ["defer", "password"], ["defer"], ["defer", "password"]]);
+  });
 });
