@@ -37,7 +37,7 @@ source:
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
-    "ccde36ef90af56b9"
+    "163b2f73fef9180f"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Cartões e decisões
@@ -330,7 +330,7 @@ Na janela do Infinitary em um computador que a etapa indica, **Executar no Termi
 Seu terminal mostra o comando de novo e só o executa quando você pressiona Return; fechar a janela não executa nada.
 Como terminou volta para a conversa do cartão com o final da saída, e uma etapa concluída pelo sucesso do comando se conclui sozinha.
 Em uma janela em outro computador, ou no seu celular, o cartão diz onde tocar em **Executar no Terminal**.
-Quando um comando inteiro precisa de um administrador em um Mac ou computador Linux, o cartão em uma janela do Mac também tem um campo de senha: digite a senha desse computador e pressione **Executar com senha**, ou Return.
+Quando um comando inteiro precisa de um administrador em um Mac ou computador Linux, o cartão em uma janela do Mac, ou no seu iPhone ou iPad, também tem um campo de senha: digite a senha desse computador e pressione **Executar com senha**, ou Return.
 Só o sudo desse computador lê a senha, e nada a guarda.
 Quando um tripulante precisa de uma etapa assim antes de qualquer aprovação, como um relatório do disco que só um administrador pode executar, o cartão próprio da etapa aparece na hora, e o cartão do tripulante diz que ele já está à vista.
 

@@ -37,7 +37,7 @@ source:
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
-    "ccde36ef90af56b9"
+    "163b2f73fef9180f"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Karten und Entscheidungen
@@ -330,7 +330,7 @@ Im Infinitary-Fenster auf einem Computer, den der Schritt nennt, öffnet **Im Te
 Dein Terminal zeigt den Befehl noch einmal und führt ihn erst aus, wenn du Return drückst; das Fenster zu schließen führt nichts aus.
 Wie er endete, kommt mit dem Ende seiner Ausgabe in den Verlauf der Karte zurück, und ein Schritt, der mit dem Erfolg seines Befehls erledigt ist, wird von selbst erledigt.
 In einem Fenster auf einem anderen Computer oder auf deinem Telefon sagt die Karte, wo du **Im Terminal ausführen** drückst.
-Wenn auf einem Mac oder einem Linux-Computer der ganze Befehl Administratorrechte braucht, hat die Karte in einem Mac-Fenster außerdem ein Passwortfeld: Gib das Passwort dieses Computers ein und drücke **Mit Passwort ausführen** oder Return.
+Wenn auf einem Mac oder einem Linux-Computer der ganze Befehl Administratorrechte braucht, hat die Karte in einem Mac-Fenster oder auf deinem iPhone oder iPad außerdem ein Passwortfeld: Gib das Passwort dieses Computers ein und drücke **Mit Passwort ausführen** oder Return.
 Nur sudo auf diesem Computer liest das Passwort, und nichts bewahrt es auf.
 Braucht ein Crewmitglied einen solchen Schritt, bevor etwas freigegeben ist, etwa einen Bericht über die Festplatte, den nur ein Administrator ausführen kann, erscheint die eigene Karte des Schritts sofort, und die Karte des Crewmitglieds sagt, dass sie jetzt da ist.
 

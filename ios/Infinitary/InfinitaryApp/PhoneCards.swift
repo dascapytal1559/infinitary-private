@@ -806,6 +806,10 @@ struct PhoneCardPane: View {
     /// INF-4239 piece 4: what is typed into an ask's masked fields, by field; emptied once kept or the card goes.
     @State var secretValues: [String: String] = [:]
     @FocusState var secretFocus: String?
+    /// An administrator step's password and the computer it is for: typed in one masked field, emptied once sent or the card goes.
+    @State var stepPassword = ""
+    @State var stepComputer: String?
+    @FocusState var stepFocus: Bool
     /// A bring card's ticks, by its Bring button's pass, and the row under the keyboard's ring (`PhoneCardBring.swift`).
     @State var bringTicked: [String: Set<String>] = [:]
     @State var bringRing: String?
@@ -928,10 +932,10 @@ struct PhoneCardPane: View {
         }
         return host
     }
-    /// A card has a back once its thread has a message. A live ask to keep a secret has one from the start: its face
+    /// A card has a back once its thread has a message. A live ask to keep a secret, and a step's password field, have one from the start: its face
     /// holds no plain field beside the masked ones, so Chat turns it to the back's field, as Chat opens the Mac's thread.
     static func hasBack(_ card: PhoneCard, _ messages: [PhoneJSON]) -> Bool {
-        !messages.isEmpty || (card.takesReplies && !card.isPast && PhoneSecretAsk.of(card) != nil)
+        !messages.isEmpty || (card.takesReplies && !card.isPast && (PhoneSecretAsk.of(card) != nil || PhoneStepPassword.of(card) != nil))
     }
     static func messages(_ card: PhoneCard, _ session: ReadOnlySession) -> [PhoneJSON] {
         if card.isPast { return card.value["messages"].list }

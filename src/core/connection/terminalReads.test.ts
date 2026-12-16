@@ -1,11 +1,10 @@
 import { PASSWORD_STEP_OP, TERMINAL_STEP_OP } from "@shared/terminalStep";
 import { describe, expect, it } from "vitest";
-import { terminalReadsOf } from "./connection";
-import { terminalStepFor } from "./terminalStepCompatibility";
+import { terminalReadsOf, terminalStepFor } from "./terminalStepCompatibility";
 
 // INF-197's approved plan, part 3 (src/shared/contract-changes/administrator-step.md): an Android
 // phone whose hello lists `administrator-step` draws the password field, so the home leaves
-// Run with password on its cards; a phone that does not list it, and an iPhone, get none.
+// Run with password on its cards; a phone that does not list it gets none.
 
 const card = {
   id: "card-xcode",
@@ -31,7 +30,7 @@ const ids = (value: unknown) =>
   (value as (typeof card)[]).flatMap((entry) => entry.actions.map((action) => action.id));
 
 const read = (client: Parameters<typeof terminalReadsOf>[0]) =>
-  ids(terminalStepFor([card], terminalReadsOf(client)));
+  ids(terminalStepFor([card], terminalReadsOf(client, false)));
 
 const phone = { id: "pixel", kind: "view" } as const;
 const listed = ["terminal-step", "administrator-step"];

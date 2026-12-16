@@ -133,6 +133,7 @@ public enum PhoneRequest: String, Sendable {
     case secretEnroll = "inf:secrets:enroll"
     case secretDecide = "inf:secrets:decide"
     case secretKeep = "inf:secrets:keep"
+    case stepPassword = "inf:cards:step-password"
     case secretBring = "inf:secrets:bring"
     case integrations = "inf:integrations:list"
     case signIn = "inf:integrations:sign-in"
@@ -177,7 +178,7 @@ public enum PhoneRequest: String, Sendable {
     case devicesAddedAddressAdd = "inf:devices:added-address:add"
     case forkFeatures = "inf:fork:features"
     public var changes: Bool {
-        switch self { case .converse, .run, .pin, .steer, .interrupt, .secretEnroll, .secretDecide, .secretKeep, .secretBring, .signIn, .signInReturn, .signInCancel, .integrationRemove, .keepClient, .integrationCheck, .automationApply, .automationState, .automationPauseAll, .automationSave, .projectConfigure, .runbookSet, .homeUpdateInstall, .homeUpdateLater, .devicesPush, .takeBack, .crewGroupingSet, .viewAnswer, .devicesAddedAddressAdd: true; default: false }
+        switch self { case .converse, .run, .pin, .steer, .interrupt, .secretEnroll, .secretDecide, .secretKeep, .stepPassword, .secretBring, .signIn, .signInReturn, .signInCancel, .integrationRemove, .keepClient, .integrationCheck, .automationApply, .automationState, .automationPauseAll, .automationSave, .projectConfigure, .runbookSet, .homeUpdateInstall, .homeUpdateLater, .devicesPush, .takeBack, .crewGroupingSet, .viewAnswer, .devicesAddedAddressAdd: true; default: false }
     }
 }
 

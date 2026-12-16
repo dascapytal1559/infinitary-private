@@ -1,7 +1,7 @@
 import { TERMINAL_STEP_OP } from "@shared/terminalStep";
 import { describe, expect, it } from "vitest";
 import { requiredActionCard } from "../orchestrator/requiredActionCard";
-import { carriesTerminalStep, terminalStepFor } from "./terminalStepCompatibility";
+import { carriesTerminalStep, terminalReadsOf, terminalStepFor } from "./terminalStepCompatibility";
 
 // The #399 plan (docs/required-actions.md, "A step that runs in your
 // terminal"; src/shared/contract-changes/terminal-step.md): Run in Terminal
@@ -107,6 +107,52 @@ describe("an administrator step as each window reads it", () => {
         { reads: true, here: ["dev-1"], administrator: false, password: false },
       ),
     ).toEqual({ terminal: { command: sudo, on: ["dev-1"] } });
+  });
+});
+
+// The captain's ask (INF-199): the iPhone and iPad draw the password field once their hello lists
+// the change, as a Mac window does; one that does not list it, and a window on another system, do not.
+describe("which windows draw the password field", () => {
+  const ids = (cards: unknown) =>
+    (cards as ReturnType<typeof administratorCard>)[0]?.actions.map((action) => [
+      action.id,
+      action.default === true,
+    ]);
+  const phone = (changes: string[] | undefined) =>
+    terminalReadsOf({ device: { id: "phone-1" }, changes, phone: true, helloSystem: "ios" }, false);
+
+  it("gives a phone that lists the change the password button and no Run in Terminal place", () => {
+    const reads = phone(["administrator-step"]);
+    expect(reads).toMatchObject({ administrator: true, password: true, here: [] });
+    expect(ids(terminalStepFor(administratorCard(), { ...reads, reads: true }))).toEqual([
+      ["defer", false],
+      ["failed", false],
+      ["run-with-password", true],
+    ]);
+  });
+
+  it("gives a phone that does not list the change the command with sudo and no button", () => {
+    const reads = phone(["terminal-step"]);
+    expect(reads).toMatchObject({ administrator: false, password: false });
+    const [card] = terminalStepFor(administratorCard(), reads) as ReturnType<
+      typeof administratorCard
+    >;
+    expect(card?.actions.map((action) => action.id)).not.toContain("run-with-password");
+    expect(card?.body).toContain("sudo /bin/sh -c 'xcodebuild -runFirstLaunch'");
+  });
+
+  it("gives a Mac window the field and a Windows window none, though it lists the change", () => {
+    const window = (system: "macos" | "windows") =>
+      terminalReadsOf(
+        {
+          device: { id: "view-1" },
+          changes: ["administrator-step"],
+          phone: false,
+          helloSystem: system,
+        },
+        false,
+      ).password;
+    expect([window("macos"), window("windows")]).toEqual([true, false]);
   });
 });
 

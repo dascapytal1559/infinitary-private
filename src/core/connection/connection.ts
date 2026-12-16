@@ -38,7 +38,6 @@ import {
 import { HOME } from "@shared/deviceNames";
 import {
   type DeviceRole,
-  type DeviceSystem,
   deviceMayBe,
   deviceNameSchema,
   isPhone,
@@ -67,13 +66,11 @@ import {
 } from "@shared/remoteAccess";
 import { HOME_GOODBYE_LIVE, HOME_ROUTES_LIVE } from "@shared/standby";
 import type { TaskBrowserFrame } from "@shared/taskBrowser";
-import { TERMINAL_HOME_ID } from "@shared/terminalStep";
 import { WebSocket, WebSocketServer } from "ws";
 import type { BrowserViewer } from "../browser/browserViews";
 import { createKeyIdentity } from "../devices/identity";
 import type { CoreActor } from "../dispatcher";
 import type { LoopbackEnds } from "../placed/loopbackCaller";
-import { hostPlatform } from "../platform";
 import { LocalYesRefusal } from "../policy/localYes";
 import { isLoopback, listenAddresses, listenOn } from "./addresses";
 import { automationFor } from "./automationCompatibility";
@@ -136,10 +133,9 @@ import { socketRoute } from "./remoteRoute";
 import { readBody } from "./requestBody";
 import { secretConsumersFor } from "./secretConsumersCompatibility";
 import {
-  ADMINISTRATOR_STEP,
   carriesTerminalStep,
-  TERMINAL_STEP,
   type TerminalStepReads,
+  terminalReadsOf,
   terminalStepFor,
 } from "./terminalStepCompatibility";
 import { webSearchServicesFor } from "./webSearchServicesCompatibility";
@@ -213,36 +209,6 @@ const LOCAL_DEVICE: PairedDevice = { id: LOCAL_CLIENT, kind: "view" };
 const doorEnds = new WeakMap<object, LoopbackEnds>();
 // i18n-exempt: an error for a program, never shown.
 const CREW_AT_DOOR_UNREAD = "Infinitary could not tell which program asked, so nothing changed.";
-
-/**
- * The computers a window stands in front of, for Run in Terminal
- * (docs/required-actions.md, "A step that runs in your terminal"): the
- * home's own window and a view on the home's Mac stand in front of the home;
- * a paired window, of its own computer. A phone stands in front of none.
- */
-export function terminalReadsOf(client: {
-  device: PairedDevice;
-  changes: readonly string[] | undefined;
-  phone?: boolean;
-  helloSystem?: DeviceSystem | undefined;
-}): TerminalStepReads {
-  const local = client.device === LOCAL_DEVICE;
-  const here = client.phone
-    ? []
-    : local || client.device.onThisMac
-      ? [TERMINAL_HOME_ID, ...(local ? [] : [client.device.id])]
-      : [client.device.id];
-  const administrator = local || listsChange(client.changes, ADMINISTRATOR_STEP);
-  // A Mac window draws the password field (this home's own on a Mac, or a view's on one), and so does a
-  // phone whose hello lists `administrator-step`, which an Android phone lists only because it draws it.
-  const mac = local ? hostPlatform() === "darwin" : client.helloSystem === "macos";
-  return {
-    reads: local || listsChange(client.changes, TERMINAL_STEP),
-    here,
-    administrator,
-    password: administrator && (client.phone === true ? !local : mac),
-  };
-}
 
 /** A pushed frame with its terminal steps as this window reads them. */
 function terminalStepPush(text: string, reads: TerminalStepReads): string {
@@ -679,7 +645,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
                   client.actionReads,
                   client.unreadLook,
                 ),
-                terminalReadsOf(client),
+                terminalReadsOf(client, client.device === LOCAL_DEVICE),
               ),
               { seq: entry.seq, channel, spelling: client.spelling },
             );
@@ -931,7 +897,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
                   client.actionReads,
                   client.unreadLook,
                 ),
-                terminalReadsOf(client),
+                terminalReadsOf(client, client.device === LOCAL_DEVICE),
               ),
           { seq: entry.seq, channel: replaced ? REPLACED_PUSH_CHANNEL : entry.channel, spelling },
         );
@@ -1091,7 +1057,10 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           client.cardReads.fileKinds || !carriesFileKinds(channel) ? read : withoutFileKinds(read);
         reply({
           ok: true,
-          value: client.role === "view" ? terminalStepFor(kinds, terminalReadsOf(client)) : kinds,
+          value:
+            client.role === "view"
+              ? terminalStepFor(kinds, terminalReadsOf(client, client.device === LOCAL_DEVICE))
+              : kinds,
         });
       } catch (error) {
         reply({ ok: false, error: error instanceof Error ? error.message : String(error) });

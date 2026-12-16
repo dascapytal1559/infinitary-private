@@ -22,12 +22,15 @@ extension PhoneCardPane {
         }
     }
 
-    /// Save secret stays with its masked fields on the face, and Bring into Secrets with its tick rows: on the back they
+    /// Save secret stays with its masked fields on the face, Run with password with its masked field, and Bring into Secrets with its tick rows: on the back they
     /// would sit under the thread's plain field.
     func savesFromBack(_ action: PhoneJSON) -> Bool {
         guard showsBack, let id = action["id"].text else { return false }
-        return id == PhoneSecretAsk.of(card)?.pass || id == PhoneSecretBring.of(card)?.pass
+        return id == PhoneSecretAsk.of(card)?.pass || id == PhoneSecretBring.of(card)?.pass || id == PhoneStepPassword.of(card)?.actionId
     }
+
+    /// A card with a masked field draws no plain reply beside it: the reply is on the thread's back, as on the Mac.
+    var masksReply: Bool { PhoneSecretAsk.of(card) != nil || PhoneStepPassword.of(card) != nil }
 
     var chosenID: PhoneJSON? { card.isPast && card.value["ending"]["how"].text != "closed" ? card.value["ending"]["actionId"] : nil }
 
@@ -48,7 +51,7 @@ extension PhoneCardPane {
             }
             // On an ask to keep a secret no plain field sits beside the masked ones: the reply is on the thread's back,
             // as on the Mac, where Chat opens the thread beside the card.
-            if takesReply && pick == nil && PhoneSecretAsk.of(card) == nil {
+            if takesReply && pick == nil && !masksReply {
                 replyField(.face).modifier(PhoneFaceOnly(angle: turnAngle))
                     // INF-3468: the field and the margin under it, the place a typing field in a scrolling card rests.
                     .background(alignment: .top) {
@@ -65,6 +68,9 @@ extension PhoneCardPane {
             if card.isPast { PhonePastCarried(words: sentWords, carried: card.value["carried"]) }
             if pick == nil, !card.isPast, let ask = PhoneSecretAsk.of(card) {
                 secretFields(ask).modifier(PhoneFaceOnly(angle: turnAngle))
+            }
+            if pick == nil, !card.isPast, let press = PhoneStepPassword.of(card) {
+                stepPasswordField(press).modifier(PhoneFaceOnly(angle: turnAngle))
             }
             if pick == nil { PhoneCarryLine(carry: carry).modifier(PhoneFaceOnly(angle: turnAngle)) }
             if pick == nil { choiceRow.modifier(PhoneFaceOnly(angle: turnAngle)) }
@@ -95,7 +101,7 @@ extension PhoneCardPane {
             } else if !card.actions.isEmpty {
                 PhoneChoiceRow {
                     // The Mac's Chat on a card with a masked field: the reply is typed on the thread's back, never beside it.
-                    if takesReply && !showsBack && PhoneSecretAsk.of(card) != nil {
+                    if takesReply && !showsBack && masksReply {
                         Button { chatOnBack() } label: { Text(PhoneCardWords.chat) }
                             .buttonStyle(PhoneChoiceStyle(.secondary))
                             .disabled(!session.canChange)

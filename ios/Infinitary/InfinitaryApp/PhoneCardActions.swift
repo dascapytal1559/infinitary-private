@@ -59,9 +59,75 @@ extension PhoneCardPane {
         }
     }
 
+    /// An administrator step's masked field, as the Mac's `StepPasswordField` draws it between the card's body and its
+    /// buttons: labelled with the computer's name, one line of words under it, and a menu above it where the step names
+    /// several computers. The field is no password to the system, so nothing offers to save it to the phone's passwords.
+    func stepPasswordField(_ press: PhoneStepPassword) -> some View {
+        let computer = press.computers.first { $0.id == stepComputer } ?? press.computers[0]
+        return VStack(alignment: .leading, spacing: PhoneTheme.space3) {
+            if press.computers.count > 1 {
+                Picker(PhoneMessages.cardRequiredActionPasswordComputer(), selection: Binding(
+                    get: { computer.id },
+                    // One computer's password never goes to another.
+                    set: { stepComputer = $0; stepPassword = "" })) {
+                    ForEach(press.computers) { Text($0.name).tag($0.id) }
+                }
+                .pickerStyle(.menu).disabled(host.changing)
+                .accessibilityIdentifier("step-password-computer")
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                Text(PhoneMessages.cardRequiredActionPasswordField(computer: computer.name))
+                    .font(PhoneFont.subheadline.weight(.medium)).foregroundStyle(PhoneTheme.text)
+                    .accessibilityHidden(true)
+                SecureField(PhoneMessages.phoneSecretsAskPlaceholder(), text: $stepPassword)
+                    .textFieldStyle(.phone).textContentType(nil)
+                    .autocorrectionDisabled().textInputAutocapitalization(.never)
+                    .focused($stepFocus)
+                    .submitLabel(.go)
+                    .onSubmit { runStepPassword(press) }
+                    .disabled(host.changing || !session.canChange)
+                    .accessibilityLabel(PhoneMessages.cardRequiredActionPasswordField(computer: computer.name))
+                    .accessibilityIdentifier("step-password")
+                Text(PhoneMessages.cardRequiredActionPasswordNote(computer: computer.name))
+                    .font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
+            }
+        }
+        .onDisappear { stepPassword = "" }
+    }
+
+    /// Sends what was typed with the button's pass in its own request, never as a card choice, and empties the field at
+    /// the press, so a wrong password or a refusal leaves it empty for the next try. The home takes the card down while
+    /// the command runs and raises it again with its outcome; a run it cannot start keeps the card and says why.
+    func runStepPassword(_ press: PhoneStepPassword) {
+        let computer = (press.computers.first { $0.id == stepComputer } ?? press.computers[0]).id
+        switch PhoneStepPassword.typed(stepPassword) {
+        case .nothing: stepFocus = true
+        case .severalLines:
+            stepPassword = ""
+            side.refused = PhoneStepPassword.oneLineWords
+        case .oneLine(let password):
+            stepPassword = ""
+            stepFocus = false
+            perform {
+                pending = press.actionId
+                defer { pending = nil }
+                switch try await press.run(password, on: computer, home: session) {
+                case .started:
+                    host.chosen = true
+                    onSent()
+                case .refused(let words): side.refused = words
+                }
+            }
+        }
+    }
+
     func choose(_ action: PhoneJSON) {
         deckBridge?.flushBeforeTap?()
         if onMac(action) { host.notice = PhoneMessages.phoneCardsDoThisOn(computer: session.mac.name); return }
+        if PhoneStepPassword.isPress(action) {
+            if let press = PhoneStepPassword.of(card) { CharacterCues.pressed(card.id); runStepPassword(press) }
+            return
+        }
         if PhoneSecretAsk.isKeep(action) {
             if let ask = PhoneSecretAsk.of(card) { CharacterCues.pressed(card.id); keepSecrets(ask) }
             return

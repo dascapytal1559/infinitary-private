@@ -228,9 +228,10 @@ public enum PhoneSwipeDecision {
         action["danger"].flag || action["variant"].text == "danger"
     }
 
-    /// Whether an action is a Secrets approval, save secret, or bring into Secrets button.
+    /// Whether an action is a Secrets approval, save secret, bring into Secrets or Run with password button.
     public static func isSecretAction(_ action: PhoneJSON, isSecretsApproval: Bool) -> Bool {
         isSecretsApproval || PhoneSecretAsk.isKeep(action) || PhoneSecretBring.isBring(action)
+            || PhoneStepPassword.isPress(action)
     }
 
     /// Whether the card is a merge card by typed action effect (`effect.kind == "merge"`).
@@ -308,10 +309,10 @@ public enum PhoneSwipeDecision {
             return .resist(.unavailable)
         }
 
-        // The thread's foot leaves out Save secret and Bring into Secrets (PhoneCardFoot.savesFromBack): no throw sends a
+        // The thread's foot leaves out Save secret, Bring into Secrets and Run with password (PhoneCardFoot.savesFromBack): no throw sends a
         // choice no button on the shown side offers.
         let hiddenOnBack: Set<String> = state.showsBack
-            ? Set([PhoneSecretAsk.of(card)?.pass, PhoneSecretBring.of(card)?.pass].compactMap { $0 })
+            ? Set([PhoneSecretAsk.of(card)?.pass, PhoneSecretBring.of(card)?.pass, PhoneStepPassword.of(card)?.actionId].compactMap { $0 })
             : []
         // A throw only decides: Critique takes a tap, so neither side nor the menu ever offers it.
         let ordered = footerOrder(of: card).filter { !hiddenOnBack.contains($0["id"].text ?? "") && !isCritique($0) }

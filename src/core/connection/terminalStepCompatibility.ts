@@ -1,11 +1,14 @@
+import type { DeviceSystem } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
 import {
   administratorCommand,
   PASSWORD_STEP_OP,
+  TERMINAL_HOME_ID,
   TERMINAL_STEP_OP,
   terminalStepPressSchema,
 } from "@shared/terminalStep";
-import { contractChange } from "./contractChanges";
+import { hostPlatform } from "../platform";
+import { contractChange, listsChange } from "./contractChanges";
 
 /** A step that runs in the captain's terminal (`terminal-step.md`). */
 export const TERMINAL_STEP = contractChange("terminal-step");
@@ -26,6 +29,38 @@ export type TerminalStepReads = {
   administrator: boolean;
   password: boolean;
 };
+
+/**
+ * What a window reads of a terminal step, from the client it is. The computers
+ * it stands in front of, for Run in Terminal (docs/required-actions.md, "A
+ * step that runs in your terminal"): the home's own window and a view on the
+ * home's Mac stand in front of the home; a paired window, of its own
+ * computer; a phone, of none. The password field is drawn by a Mac window or
+ * a phone that lists `administrator-step`.
+ */
+export function terminalReadsOf(
+  client: {
+    device: { id: string; onThisMac?: boolean };
+    changes: readonly string[] | undefined;
+    phone?: boolean;
+    helloSystem?: DeviceSystem | undefined;
+  },
+  local: boolean,
+): TerminalStepReads {
+  const here = client.phone
+    ? []
+    : local || client.device.onThisMac
+      ? [TERMINAL_HOME_ID, ...(local ? [] : [client.device.id])]
+      : [client.device.id];
+  const administrator = local || listsChange(client.changes, ADMINISTRATOR_STEP);
+  const mac = local ? hostPlatform() === "darwin" : client.helloSystem === "macos";
+  return {
+    reads: local || listsChange(client.changes, TERMINAL_STEP),
+    here,
+    administrator,
+    password: administrator && (client.phone === true ? !local : mac),
+  };
+}
 
 // A step's `terminal` and a captain action's `ran` and `opened` are objects, and JSON.stringify writes no spaces.
 const MARKS = [

@@ -37,7 +37,7 @@ source:
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
-    "ccde36ef90af56b9"
+    "163b2f73fef9180f"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Thẻ và quyết định
@@ -330,7 +330,7 @@ Trong cửa sổ Infinitary trên một máy tính mà bước đó nêu, **Ch�
 Terminal hiện lại lệnh và chỉ chạy khi bạn nhấn Return; đóng cửa sổ thì không có gì chạy.
 Kết quả quay về luồng của thẻ cùng phần cuối đầu ra, và một bước hoàn tất khi lệnh thành công sẽ tự hoàn tất.
 Trong cửa sổ trên máy tính khác, hoặc trên điện thoại, thẻ cho biết nơi nhấn **Chạy trong Terminal**.
-Khi cả lệnh cần quyền quản trị trên máy Mac hoặc máy Linux, thẻ trong cửa sổ trên Mac còn có ô mật khẩu: nhập mật khẩu của máy tính đó rồi nhấn **Chạy bằng mật khẩu**, hoặc Return.
+Khi cả lệnh cần quyền quản trị trên máy Mac hoặc máy Linux, thẻ trong cửa sổ trên Mac, hoặc trên iPhone hay iPad, còn có ô mật khẩu: nhập mật khẩu của máy tính đó rồi nhấn **Chạy bằng mật khẩu**, hoặc Return.
 Chỉ sudo trên máy tính đó đọc mật khẩu, và không nơi nào lưu lại.
 Khi một thủy thủ cần một bước như vậy trước khi có gì được phê duyệt, chẳng hạn một báo cáo ổ đĩa mà chỉ quản trị viên mới chạy được, thẻ riêng của bước đó hiện ra ngay, và thẻ của thủy thủ cho biết thẻ đó đang hiển thị.
 
