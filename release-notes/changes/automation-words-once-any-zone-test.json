@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "automation-words-once-any-zone-test",
+      "reason": "The automation words test sets its once rule's time in local time, so it passes in any time zone. The app is unchanged."
+    }
+  ]
+}

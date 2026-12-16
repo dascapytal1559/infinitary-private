@@ -24,7 +24,8 @@ const SPECS: Record<string, AutomationSpec> = {
   weekdays: { kind: "weekly", days: [1, 2, 3, 4, 5], hour: 9, minute: 0, timeZone: ZONE },
   weekends: { kind: "weekly", days: [0, 6], hour: 10, minute: 0, timeZone: ZONE },
   everyDay: { kind: "weekly", days: [0, 1, 2, 3, 4, 5, 6], hour: 7, minute: 0, timeZone: ZONE },
-  once: { kind: "once", at: Date.UTC(2026, 9, 11, 14, 0) },
+  // No offset, so local time as the Settings form saves it: Oct 11 in whatever zone runs the test.
+  once: { kind: "once", at: new Date("2026-10-11T07:00").getTime() },
   unconnected: { kind: "event", integration: "github-old", event: "issue_opened" },
 };
 const words = (tag: string) =>
