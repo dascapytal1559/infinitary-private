@@ -228,6 +228,33 @@ describe("AccountSelector", () => {
     expect(await selector.selectForSpawn("task-1", "openai-codex")).toBeUndefined();
   });
 
+  // INF-215, the captain: "if an account is twenty-four hours within expiry
+  // everything tries to go on that account". Its week is under the 10% floor
+  // that holds further out.
+  it("gives a crewmate the week that ends tomorrow, though under 10% of it is left", async () => {
+    const at = Date.parse("2026-08-17T12:00:00Z");
+    const view = snapshot([
+      { accountId: "acct_fresh", percent: 100 },
+      { accountId: "acct_ending", percent: 8 },
+    ]);
+    for (const [index, hours] of [165, 18].entries()) {
+      const window = view.providers[index]?.windows[0];
+      if (!window) throw new Error("no window");
+      window.windowSeconds = 604_800;
+      window.resetsAtMs = at + hours * 3_600_000;
+    }
+    const selector = new AccountSelector({
+      pool: pool([{ id: "acct_fresh" }, { id: "acct_ending" }]),
+      quota: { latest: () => view },
+      flagshipAccountId: () => null,
+      decisions: new DecisionStore(openInMemoryDatabase()),
+      now: () => at,
+    });
+    expect(await selector.selectForSpawn("task-1", "openai-codex", { model: "gpt-6-sol" })).toBe(
+      "acct_ending",
+    );
+  });
+
   it("protects the flagship account from crewmate selection", async () => {
     const selector = new AccountSelector({
       pool: pool([{ id: "acct_flag" }, { id: "acct_b" }]),
