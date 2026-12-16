@@ -5622,7 +5622,7 @@
 "settingsPanelsLeftBottom" = "왼쪽 레일, 아래";
 "settingsPanelsLeftRail" = "왼쪽 레일";
 "settingsPanelsLeftSide" = "왼쪽";
-"settingsPanelsLeftSideDescription" = "이쪽의 패널이에요. 끄면 그 자리를 카드와 메시지 입력란이 써요.";
+"settingsPanelsLeftSideDescription" = "이쪽의 패널이에요. 끄면 숨겨지고, 카드와 메시지 입력란의 너비는 그대로예요.";
 "settingsPanelsLeftTop" = "왼쪽 레일, 위";
 "settingsPanelsMore" = "‘더 보기’ 줄에 있음";
 "settingsPanelsNone" = "패널 없음";
@@ -5641,7 +5641,7 @@
 "settingsPanelsRightBottom" = "오른쪽 레일, 아래";
 "settingsPanelsRightRail" = "오른쪽 레일";
 "settingsPanelsRightSide" = "오른쪽";
-"settingsPanelsRightSideDescription" = "이쪽의 패널이에요. 끄면 그 자리를 카드와 메시지 입력란이 써요.";
+"settingsPanelsRightSideDescription" = "이쪽의 패널이에요. 끄면 숨겨지고, 카드와 메시지 입력란의 너비는 그대로예요.";
 "settingsPanelsRightTop" = "오른쪽 레일, 위";
 "settingsPanelsRunbookOnly" = "런북에 포함됨: 런북을 끄면 제거됩니다";
 "settingsPanelsRunbooks" = "런북";

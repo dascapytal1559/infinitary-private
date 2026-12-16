@@ -159085,33 +159085,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsPanelsLeftSideDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `لوحاته. عند إيقافه تذهب مساحته إلى البطاقات ومربع الرسائل.`;
+        return `لوحاته. عند إيقافه تُخفى، وتحتفظ البطاقات ومربع الرسائل بعرضها.`;
       case "de":
-        return `Ihre Panels. Aus gibt den Platz an die Karten und das Nachrichtenfeld.`;
+        return `Ihre Panels. Aus blendet sie aus; Karten und Nachrichtenfeld behalten ihre Breite.`;
       case "es":
-        return `Sus paneles. Al desactivarlo, su espacio pasa a las tarjetas y al cuadro de mensaje.`;
+        return `Sus paneles. Al desactivarlo se ocultan; las tarjetas y el cuadro de mensaje conservan su ancho.`;
       case "fr":
-        return `Ses panneaux. Désactivé, sa place revient aux cartes et à la zone de message.`;
+        return `Ses panneaux. Désactivé, ils sont masqués ; les cartes et la zone de message gardent leur largeur.`;
       case "ja":
-        return `こちら側のパネルです。オフにすると、その場所はカードとメッセージ欄に使われます。`;
+        return `こちら側のパネルです。オフにすると隠れ、カードとメッセージ欄の幅は変わりません。`;
       case "ko":
-        return `이쪽의 패널이에요. 끄면 그 자리를 카드와 메시지 입력란이 써요.`;
+        return `이쪽의 패널이에요. 끄면 숨겨지고, 카드와 메시지 입력란의 너비는 그대로예요.`;
       case "pt-BR":
-        return `Os painéis deste lado. Desativado, o espaço vai para os cartões e a caixa de mensagem.`;
+        return `Os painéis deste lado. Desativado, eles ficam ocultos; os cartões e a caixa de mensagem mantêm a largura.`;
       case "ru":
-        return `Панели этой стороны. Если выключить, место достанется карточкам и полю сообщения.`;
+        return `Панели этой стороны. Если выключить, они скрываются; ширина карточек и поля сообщения не меняется.`;
       case "vi":
-        return `Các bảng ở bên này. Khi tắt, chỗ trống dành cho thẻ và ô tin nhắn.`;
+        return `Các bảng ở bên này. Khi tắt, chúng bị ẩn; thẻ và ô tin nhắn giữ nguyên độ rộng.`;
       case "zh-Hans":
-        return `这一侧的面板。关闭后，空间留给卡片和消息框。`;
+        return `这一侧的面板。关闭后会隐藏，卡片和消息框的宽度不变。`;
       case "zh-Hant":
-        return `這一側的面板。關閉後，空間留給卡片和訊息框。`;
+        return `這一側的面板。關閉後會隱藏，卡片和訊息框的寬度不變。`;
       case "en-XA":
-        return `[Îţš þáñéļš. Öƒƒ ĝîṽéš ţĥé ŕööɱ ţö ţĥé çáŕðš áñð ţĥé ɱéššáĝé ƀöẋ. ~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Îţš þáñéļš. Öƒƒ ĥîðéš ţĥéɱ; çáŕðš áñð ţĥé ɱéššáĝé ƀöẋ ķééþ ţĥéîŕ ŵîðţĥ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Its panels. Off gives the room to the cards and the message box.‬`;
+        return `‮Its panels. Off hides them; cards and the message box keep their width.‬`;
     }
-    return `Its panels. Off gives the room to the cards and the message box.`;
+    return `Its panels. Off hides them; cards and the message box keep their width.`;
   }
   function settingsPanelsLeftTop() {
     switch (currentLanguage()) {
@@ -159677,33 +159677,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsPanelsRightSideDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `لوحاته. عند إيقافه تذهب مساحته إلى البطاقات ومربع الرسائل.`;
+        return `لوحاته. عند إيقافه تُخفى، وتحتفظ البطاقات ومربع الرسائل بعرضها.`;
       case "de":
-        return `Ihre Panels. Aus gibt den Platz an die Karten und das Nachrichtenfeld.`;
+        return `Ihre Panels. Aus blendet sie aus; Karten und Nachrichtenfeld behalten ihre Breite.`;
       case "es":
-        return `Sus paneles. Al desactivarlo, su espacio pasa a las tarjetas y al cuadro de mensaje.`;
+        return `Sus paneles. Al desactivarlo se ocultan; las tarjetas y el cuadro de mensaje conservan su ancho.`;
       case "fr":
-        return `Ses panneaux. Désactivé, sa place revient aux cartes et à la zone de message.`;
+        return `Ses panneaux. Désactivé, ils sont masqués ; les cartes et la zone de message gardent leur largeur.`;
       case "ja":
-        return `こちら側のパネルです。オフにすると、その場所はカードとメッセージ欄に使われます。`;
+        return `こちら側のパネルです。オフにすると隠れ、カードとメッセージ欄の幅は変わりません。`;
       case "ko":
-        return `이쪽의 패널이에요. 끄면 그 자리를 카드와 메시지 입력란이 써요.`;
+        return `이쪽의 패널이에요. 끄면 숨겨지고, 카드와 메시지 입력란의 너비는 그대로예요.`;
       case "pt-BR":
-        return `Os painéis deste lado. Desativado, o espaço vai para os cartões e a caixa de mensagem.`;
+        return `Os painéis deste lado. Desativado, eles ficam ocultos; os cartões e a caixa de mensagem mantêm a largura.`;
       case "ru":
-        return `Панели этой стороны. Если выключить, место достанется карточкам и полю сообщения.`;
+        return `Панели этой стороны. Если выключить, они скрываются; ширина карточек и поля сообщения не меняется.`;
       case "vi":
-        return `Các bảng ở bên này. Khi tắt, chỗ trống dành cho thẻ và ô tin nhắn.`;
+        return `Các bảng ở bên này. Khi tắt, chúng bị ẩn; thẻ và ô tin nhắn giữ nguyên độ rộng.`;
       case "zh-Hans":
-        return `这一侧的面板。关闭后，空间留给卡片和消息框。`;
+        return `这一侧的面板。关闭后会隐藏，卡片和消息框的宽度不变。`;
       case "zh-Hant":
-        return `這一側的面板。關閉後，空間留給卡片和訊息框。`;
+        return `這一側的面板。關閉後會隱藏，卡片和訊息框的寬度不變。`;
       case "en-XA":
-        return `[Îţš þáñéļš. Öƒƒ ĝîṽéš ţĥé ŕööɱ ţö ţĥé çáŕðš áñð ţĥé ɱéššáĝé ƀöẋ. ~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Îţš þáñéļš. Öƒƒ ĥîðéš ţĥéɱ; çáŕðš áñð ţĥé ɱéššáĝé ƀöẋ ķééþ ţĥéîŕ ŵîðţĥ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Its panels. Off gives the room to the cards and the message box.‬`;
+        return `‮Its panels. Off hides them; cards and the message box keep their width.‬`;
     }
-    return `Its panels. Off gives the room to the cards and the message box.`;
+    return `Its panels. Off hides them; cards and the message box keep their width.`;
   }
   function settingsPanelsRightTop() {
     switch (currentLanguage()) {

@@ -5622,7 +5622,7 @@
 "settingsPanelsLeftBottom" = "左側欄，下方";
 "settingsPanelsLeftRail" = "左側欄";
 "settingsPanelsLeftSide" = "左側";
-"settingsPanelsLeftSideDescription" = "這一側的面板。關閉後，空間留給卡片和訊息框。";
+"settingsPanelsLeftSideDescription" = "這一側的面板。關閉後會隱藏，卡片和訊息框的寬度不變。";
 "settingsPanelsLeftTop" = "左側欄，上方";
 "settingsPanelsMore" = "在「更多」那一列";
 "settingsPanelsNone" = "沒有面板";
@@ -5641,7 +5641,7 @@
 "settingsPanelsRightBottom" = "右側欄，下方";
 "settingsPanelsRightRail" = "右側欄";
 "settingsPanelsRightSide" = "右側";
-"settingsPanelsRightSideDescription" = "這一側的面板。關閉後，空間留給卡片和訊息框。";
+"settingsPanelsRightSideDescription" = "這一側的面板。關閉後會隱藏，卡片和訊息框的寬度不變。";
 "settingsPanelsRightTop" = "右側欄，上方";
 "settingsPanelsRunbookOnly" = "隨作業手冊而來：關閉該作業手冊即可移除";
 "settingsPanelsRunbooks" = "作業手冊";

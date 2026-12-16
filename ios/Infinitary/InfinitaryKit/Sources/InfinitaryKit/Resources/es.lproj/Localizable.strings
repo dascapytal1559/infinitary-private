@@ -5622,7 +5622,7 @@
 "settingsPanelsLeftBottom" = "Barra izquierda, abajo";
 "settingsPanelsLeftRail" = "Barra izquierda";
 "settingsPanelsLeftSide" = "Lado izquierdo";
-"settingsPanelsLeftSideDescription" = "Sus paneles. Al desactivarlo, su espacio pasa a las tarjetas y al cuadro de mensaje.";
+"settingsPanelsLeftSideDescription" = "Sus paneles. Al desactivarlo se ocultan; las tarjetas y el cuadro de mensaje conservan su ancho.";
 "settingsPanelsLeftTop" = "Barra izquierda, arriba";
 "settingsPanelsMore" = "En la fila Más";
 "settingsPanelsNone" = "Sin paneles";
@@ -5641,7 +5641,7 @@
 "settingsPanelsRightBottom" = "Barra derecha, abajo";
 "settingsPanelsRightRail" = "Barra derecha";
 "settingsPanelsRightSide" = "Lado derecho";
-"settingsPanelsRightSideDescription" = "Sus paneles. Al desactivarlo, su espacio pasa a las tarjetas y al cuadro de mensaje.";
+"settingsPanelsRightSideDescription" = "Sus paneles. Al desactivarlo se ocultan; las tarjetas y el cuadro de mensaje conservan su ancho.";
 "settingsPanelsRightTop" = "Barra derecha, arriba";
 "settingsPanelsRunbookOnly" = "Viene con un manual: desactiva el manual para quitarlo";
 "settingsPanelsRunbooks" = "Manuales";

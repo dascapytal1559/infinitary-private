@@ -5622,7 +5622,7 @@
 "settingsPanelsLeftBottom" = "Linke Leiste, unten";
 "settingsPanelsLeftRail" = "Linke Leiste";
 "settingsPanelsLeftSide" = "Linke Seite";
-"settingsPanelsLeftSideDescription" = "Ihre Panels. Aus gibt den Platz an die Karten und das Nachrichtenfeld.";
+"settingsPanelsLeftSideDescription" = "Ihre Panels. Aus blendet sie aus; Karten und Nachrichtenfeld behalten ihre Breite.";
 "settingsPanelsLeftTop" = "Linke Leiste, oben";
 "settingsPanelsMore" = "In der Zeile „Mehr“";
 "settingsPanelsNone" = "Keine Panels";
@@ -5641,7 +5641,7 @@
 "settingsPanelsRightBottom" = "Rechte Leiste, unten";
 "settingsPanelsRightRail" = "Rechte Leiste";
 "settingsPanelsRightSide" = "Rechte Seite";
-"settingsPanelsRightSideDescription" = "Ihre Panels. Aus gibt den Platz an die Karten und das Nachrichtenfeld.";
+"settingsPanelsRightSideDescription" = "Ihre Panels. Aus blendet sie aus; Karten und Nachrichtenfeld behalten ihre Breite.";
 "settingsPanelsRightTop" = "Rechte Leiste, oben";
 "settingsPanelsRunbookOnly" = "Gehört zu einem Leitfaden: Schalte den Leitfaden aus, um es zu entfernen";
 "settingsPanelsRunbooks" = "Leitfäden";

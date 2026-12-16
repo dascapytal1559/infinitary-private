@@ -132,7 +132,7 @@ export const appearanceLines = {
     current: "inf:settings:appearance:get",
     value: z.strictObject({ on: z.boolean() }),
     // i18n-exempt: served to the first mate, a model, never shown
-    line: "Show or hide the whole left side of the window, when asked: off hides every panel on the left, keeping each one's place and state, and gives its room to the cards and the message box; on (the default) brings them back. A panel's own show or hide is separate.",
+    line: "Show or hide the whole left side of the window, when asked: off hides every panel on the left, keeping each one's place and state, while cards and the message box keep their widths, centred in the room the other side leaves; on (the default) brings them back. A panel's own show or hide is separate.",
     toRequest: (v, current) => [{ ...(current as Appearance), leftSide: v.on }],
     readValue: leftSideValue,
     // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
@@ -146,7 +146,7 @@ export const appearanceLines = {
     current: "inf:settings:appearance:get",
     value: z.strictObject({ on: z.boolean() }),
     // i18n-exempt: served to the first mate, a model, never shown
-    line: "Show or hide the whole right side of the window, when asked: off hides every panel on the right, keeping each one's place and state, and gives its room to the cards and the message box; on (the default) brings them back. A panel's own show or hide is separate.",
+    line: "Show or hide the whole right side of the window, when asked: off hides every panel on the right, keeping each one's place and state, while cards and the message box keep their widths, centred in the room the other side leaves; on (the default) brings them back. A panel's own show or hide is separate.",
     toRequest: (v, current) => [{ ...(current as Appearance), rightSide: v.on }],
     readValue: rightSideValue,
     // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")

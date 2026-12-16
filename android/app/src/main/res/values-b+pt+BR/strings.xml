@@ -6685,7 +6685,7 @@
     <string name="settingsPanelsLeftBottom">Barra lateral esquerda, embaixo</string>
     <string name="settingsPanelsLeftRail">Barra lateral esquerda</string>
     <string name="settingsPanelsLeftSide">Lado esquerdo</string>
-    <string name="settingsPanelsLeftSideDescription">Os painéis deste lado. Desativado, o espaço vai para os cartões e a caixa de mensagem.</string>
+    <string name="settingsPanelsLeftSideDescription">Os painéis deste lado. Desativado, eles ficam ocultos; os cartões e a caixa de mensagem mantêm a largura.</string>
     <string name="settingsPanelsLeftTop">Barra lateral esquerda, em cima</string>
     <string name="settingsPanelsMore">Na linha Mais</string>
     <string name="settingsPanelsNone">Nenhum painel</string>
@@ -6704,7 +6704,7 @@
     <string name="settingsPanelsRightBottom">Barra lateral direita, embaixo</string>
     <string name="settingsPanelsRightRail">Barra lateral direita</string>
     <string name="settingsPanelsRightSide">Lado direito</string>
-    <string name="settingsPanelsRightSideDescription">Os painéis deste lado. Desativado, o espaço vai para os cartões e a caixa de mensagem.</string>
+    <string name="settingsPanelsRightSideDescription">Os painéis deste lado. Desativado, eles ficam ocultos; os cartões e a caixa de mensagem mantêm a largura.</string>
     <string name="settingsPanelsRightTop">Barra lateral direita, em cima</string>
     <string name="settingsPanelsRunbookOnly">Vem com um manual: desative o manual para removê-lo</string>
     <string name="settingsPanelsRunbooks">Manuais</string>
