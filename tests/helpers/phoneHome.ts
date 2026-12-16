@@ -56,7 +56,7 @@ import {
   startMockProvider,
 } from "../e2e/mockProvider";
 import { encodePng } from "../e2e/pictureFixtures";
-import { fillMapPart, MAP_DATA, MAP_PART } from "./architectureMap";
+import { fillMapPart, MAP_DATA, MAP_PART } from "./architectureMapPart";
 import { budgetTimer, type DeadlineTimer, keepControlConnection } from "./budgets";
 import { claimedPort } from "./claimedPort";
 import { disposableCustody } from "./disposableCustody";
