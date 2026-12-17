@@ -8,6 +8,7 @@ import {
   type CardMutation,
   type CardWidth,
   FIRSTMATE_CARD_META,
+  isPriorityCard,
   MERGE_HELD_MARK,
   mergeEffectOf,
   onStage,
@@ -500,8 +501,10 @@ export class CardEmits {
         );
       }
       const revised = buildEmittedCard(resolved, input, context, existing.createdAt);
+      // Pinning or unpinning is a change; a host raise above the base
+      // priority, which the rebuilt card drops, is not.
       const changed =
-        existing.priority !== revised.priority ||
+        isPriorityCard(existing) !== isPriorityCard(revised) ||
         existing.title !== revised.title ||
         existing.body !== revised.body ||
         JSON.stringify(existing.actions) !== JSON.stringify(revised.actions) ||

@@ -52,6 +52,28 @@ describe("a priority card", () => {
     expect(cards.get(priority)?.holdsPlace).toBeUndefined();
   });
 
+  // A Not until return lifts the card above its base 30, which a revision
+  // rebuilds; the same card sent again after answering the captain is not a
+  // change, so it needs no reply saying what changed.
+  it("reads a raised card sent again unchanged after an answer as no change", () => {
+    const { tasks, make } = setup();
+    seedTask(tasks, { id: "t1", title: "Build it", status: "idle" });
+    const cards = make();
+    const id = cards.emitCrewmateCard("t1", decision, "m");
+    cards.putOffs.keep(cards.get(id) as Card, "left", { kind: "word" });
+    cards.putOffs.raiseCard(id);
+    expect(cards.get(id)?.priority).toBeGreaterThan(30);
+
+    const asked = cards.addMessage(id, "captain", "Why left?");
+    cards.addMessage(id, "crewmate", "Left is shorter.", undefined, undefined, undefined, false, {
+      answersMessage: asked.id,
+    });
+    expect(() => cards.emitCrewmateCard("t1", { ...decision, id }, "m")).not.toThrow();
+    expect(() =>
+      cards.emitCrewmateCard("t1", { ...decision, id, title: "Which way now?" }, "m"),
+    ).toThrow(/changes the card again without saying how/);
+  });
+
   it("is the first mate's alone: a crewmate's card never takes the band", () => {
     const { tasks, make } = setup();
     seedTask(tasks, { id: "t1", title: "Build it", status: "idle" });
