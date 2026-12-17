@@ -3679,12 +3679,14 @@
     <string name="phoneComposerAddingPhotos">Fotos werden hinzugefügt …</string>
     <string name="phoneComposerConversationHint">Öffnet die Unterhaltung</string>
     <string name="phoneComposerEditLast">Deine letzte Nachricht bearbeiten</string>
+    <string name="phoneComposerMinimize">Minimieren</string>
     <string name="phoneComposerPhotoFailed">Dieses Foto konnte nicht hinzugefügt werden. Wähl ein anderes.</string>
     <string name="phoneComposerPhotoTooLarge">Dieses Foto ist zu groß. Wähl ein kleineres Foto.</string>
     <string name="phoneComposerPhotos">Fotos</string>
     <string name="phoneComposerPictureOnly">Ein Bild</string>
     <string name="phoneComposerPlaceholder">Gib deinem ersten Offizier eine Aufgabe</string>
     <string name="phoneComposerSendAsNew">Als neue senden</string>
+    <string name="phoneComposerShowWhole">Ganze Nachrichten zeigen</string>
     <string name="phoneComposerTooLong">Diese Nachricht ist zu lang. Kürze sie vor dem Senden.</string>
     <string name="phoneComposerWorking">Arbeitet …</string>
     <string name="phoneComputerAddLine">Verbinde dich mit einem weiteren und behalte diesen.</string>

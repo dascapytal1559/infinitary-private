@@ -3555,12 +3555,14 @@
     <string name="phoneComposerAddingPhotos">正在添加照片…</string>
     <string name="phoneComposerConversationHint">打开对话</string>
     <string name="phoneComposerEditLast">编辑你的上一条消息</string>
+    <string name="phoneComposerMinimize">最小化</string>
     <string name="phoneComposerPhotoFailed">无法添加这张照片。请换一张。</string>
     <string name="phoneComposerPhotoTooLarge">这张照片太大了。请选择一张更小的照片。</string>
     <string name="phoneComposerPhotos">照片</string>
     <string name="phoneComposerPictureOnly">一张图片</string>
     <string name="phoneComposerPlaceholder">给你的大副一个任务</string>
     <string name="phoneComposerSendAsNew">作为新消息发送</string>
+    <string name="phoneComposerShowWhole">显示完整消息</string>
     <string name="phoneComposerTooLong">这条消息太长了。请先缩短再发送。</string>
     <string name="phoneComposerWorking">处理中…</string>
     <string name="phoneComputerAddLine">再加入一台，并保留这一台。</string>

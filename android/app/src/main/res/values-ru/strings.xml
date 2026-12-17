@@ -3927,12 +3927,14 @@
     <string name="phoneComposerAddingPhotos">Добавление фото…</string>
     <string name="phoneComposerConversationHint">Открывает разговор</string>
     <string name="phoneComposerEditLast">Изменить последнее сообщение</string>
+    <string name="phoneComposerMinimize">Свернуть</string>
     <string name="phoneComposerPhotoFailed">Не удалось добавить это фото. Выберите другое.</string>
     <string name="phoneComposerPhotoTooLarge">Это фото слишком большое. Выберите фото поменьше.</string>
     <string name="phoneComposerPhotos">Фото</string>
     <string name="phoneComposerPictureOnly">Изображение</string>
     <string name="phoneComposerPlaceholder">Дайте старпому задачу</string>
     <string name="phoneComposerSendAsNew">Отправить как новое</string>
+    <string name="phoneComposerShowWhole">Показать сообщения целиком</string>
     <string name="phoneComposerTooLong">Сообщение слишком длинное. Сократите его перед отправкой.</string>
     <string name="phoneComposerWorking">Работает…</string>
     <string name="phoneComputerAddLine">Подключитесь ещё к одному компьютеру, не покидая этот.</string>

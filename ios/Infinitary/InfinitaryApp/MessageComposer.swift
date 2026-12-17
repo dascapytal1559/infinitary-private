@@ -26,15 +26,15 @@ struct MessageComposer: View {
     @State private var fadeKey: String?
     @State private var remaining = Self.readingTime
     @State private var faded = false
-    /// The strip as drawn: its width, one line's height, the heights of its rounds and of two one-line rounds, the
-    /// newest bubble's height and the Reverted word's width, from which `PhoneStrip` gives the lines and the room.
-    @State private var stripWidth: CGFloat = 0
+    /// The strip as drawn: its width, one line's height, the heights of its rounds, of one one-line round and of two,
+    /// from which `PhoneStrip` gives the room.
     @State private var lineHeight: CGFloat = 0
     @State private var newestHeight: CGFloat = 0
     @State private var olderHeight: CGFloat = 0
+    @State private var oneRoundHeight: CGFloat = 0
     @State private var twoRoundsHeight: CGFloat = 0
-    @State private var wordsHeight: CGFloat = 0
-    @State private var revertedWidth: CGFloat = 0
+    /// INF-271's plan: the newest exchange folded to one line each, kept on this device across messages and restarts.
+    @AppStorage("lastTurnMinimized") private var minimized = false
     /// INF-6763's plan, part 3: the message an Edit put back in the box, which the next send replaces; and a tick that
     /// draws the strip again when the newest message leaves the minute. The window rule reads the clock itself.
     @State private var replacing: String?
@@ -85,7 +85,10 @@ struct MessageComposer: View {
     var body: some View {
         VStack(alignment: .leading, spacing: PhoneTheme.space2) {
             // INF-589 item 17: on its side an iPhone gives the card this height; the last turn returns upright.
-            if !session.stripRounds.isEmpty, !compact, !messageContext.replyTucked { lastTurn(session.stripRounds) }
+            // With the box at the top for Apple Pencil the strip stands under it, so the box stays put as the lines change.
+            if !session.stripRounds.isEmpty, !compact, !messageContext.replyTucked, !messageContext.pencilRoom {
+                lastTurn(session.stripRounds)
+            }
             // The Mac's mark on a recalled draft: an Edit put the newest message's words back, and the next send replaces
             // it; the cross drops the mark and keeps the words, so the next send goes as a new message.
             if replaces != nil {
@@ -148,6 +151,9 @@ struct MessageComposer: View {
                     // the box holds dims, so its glass keeps blurring the crew scene that passes behind it.
                     .opacity(session.canMessage ? 1 : 0.5)
                     .phoneInput(floating: true)
+            }
+            if !session.stripRounds.isEmpty, !compact, !messageContext.replyTucked, messageContext.pencilRoom {
+                lastTurn(session.stripRounds)
             }
             if loading { ProgressView(PhoneMessages.phoneComposerAddingPhotos()) }
             // INF-4012 piece 2: reading only, the first mate still hears plain words, and the line says so.
@@ -212,29 +218,40 @@ struct MessageComposer: View {
     /// is one row: a card glyph and the card's title, then Chose “…” or the typed words in the filled bubble (INF-9586's
     /// plan); every press on it opens the Conversation, whose tile opens the card (INF-6623's plan). After 15 seconds of a complete newest round on screen the older round
     /// dissolves and keeps its room, so the input never moves. INF-1846 chose "A quiet glance": 15-point rows, 12 points
-    /// between rounds and 12 above the box, one line each, which the older round keeps. The newest round runs to five lines in the room two one-line
-    /// rounds take, and the older round draws only where it fits (`PhoneStrip`). With the box at the top for Apple Pencil only the newest round
-    /// shows, card or no card, so a card coming or going never moves the box. Pressing a round anywhere else opens the
-    /// Conversation at it.
+    /// between rounds and 12 above the box, which the older round keeps at one line. INF-271's plan: the newest round shows
+    /// both messages whole, card or no card, in at least the room two one-line rounds take, and the older round draws only
+    /// where it fits there (`PhoneStrip`); past a quarter of the screen it scrolls in place while its button stays put.
+    /// The button, at the right end of the reply's last line, folds the newest exchange to one line each, alone. With the
+    /// box at the top for Apple Pencil only the newest round shows, card or no card, and the strip stands under the box.
+    /// Pressing a round anywhere else opens the Conversation at it.
     private func lastTurn(_ rounds: [PhoneConversationRound]) -> some View {
         let key = PhoneConversation.fadeKey(rounds[0])
         let hidden = faded && key != nil && key == fadeKey
         // The count runs only while Home is shown, the app is open, the phone is upright and the first mate is idle.
         let readable = messageContext.cardsVisible && phase == .active && !compact && !session.firstmateBusy
         let cardUp = messageContext.cardsVisible && messageContext.cardShown
-        let longer = PhoneStrip.runsLonger(cardUp: cardUp, pencilRoom: messageContext.pencilRoom)
-        let older = longer && rounds.count >= 2 ? rounds[1] : nil
+        let alone = cardUp || messageContext.pencilRoom || minimized
+        let older = !alone && rounds.count >= 2 ? rounds[1] : nil
+        let tallest = PhoneStrip.tallest(screen: screenHeight, line: lineHeight, twoOneLineRounds: twoRoundsHeight)
         let room = PhoneStrip.room(newest: newestHeight, older: older == nil ? nil : olderHeight,
-                                   newestHasReply: rounds[0].sentAsMessage, longer: longer,
-                                   twoOneLineRounds: twoRoundsHeight, gap: 12)
+                                   newestHasReply: rounds[0].sentAsMessage, alone: alone,
+                                   twoOneLineRounds: twoRoundsHeight, gap: 12, tallest: tallest)
         let olderGone = hidden || !room.showsOlder
-        return round(rounds[0], newest: true, longer: longer)
-            .fixedSize(horizontal: false, vertical: true)
-            .onGeometryChange(for: CGFloat.self, of: \.size.height) { newestHeight = $0 }
+        let scrolls = newestHeight > room.height + 0.5
+        let button = rounds[0].sentAsMessage && rounds[0].reply != nil
+            && PhoneStrip.showsButton(runsPastOneLine: !minimized && newestHeight > oneRoundHeight + 0.5, minimized: minimized)
+        return ScrollView {
+            round(rounds[0], newest: true, whole: !minimized, button: button)
+                .fixedSize(horizontal: false, vertical: true)
+                .onGeometryChange(for: CGFloat.self, of: \.size.height) { newestHeight = $0 }
+        }
+            // Only a round past a quarter of the screen scrolls, from its first line.
+            .scrollDisabled(!scrolls).scrollBounceBehavior(.basedOnSize)
+            .frame(maxHeight: newestHeight > 0 ? min(newestHeight, room.height) : tallest)
             // Laid over the space above the newest round, so it is measured while it has no room and takes none.
             .overlay(alignment: .bottom) {
                 if let older {
-                    round(older, newest: false, longer: false)
+                    round(older, newest: false, whole: false, button: false)
                         .fixedSize(horizontal: false, vertical: true)
                         .onGeometryChange(for: CGFloat.self, of: \.size.height) { olderHeight = $0 }
                         .opacity(room.showsOlder ? 1 : 0)
@@ -244,9 +261,10 @@ struct MessageComposer: View {
                         .offset(y: -(newestHeight + 12))
                 }
             }
+            // Outside the scroll, so it stays put while the exchange moves under it.
+            .overlay(alignment: .bottomTrailing) { if button { minimizeButton } }
             .frame(maxWidth: .infinity, minHeight: room.height, alignment: .bottom)
             .background(alignment: .bottom) { stripMeasures }
-            .onGeometryChange(for: CGFloat.self, of: \.size.width) { stripWidth = $0 }
             .font(PhoneFont.subheadline).lineLimit(1)
             // The composer's stack adds 8 points; these 4 make the 12 above the box.
             .padding(.bottom, 4)
@@ -257,6 +275,25 @@ struct MessageComposer: View {
                 try? await Task.sleep(for: left)
                 if !Task.isCancelled { now = Date() }
             }
+    }
+
+    /// A quarter of the screen is the exchange's most before it scrolls; the screen, not the window, as the plan says.
+    private var screenHeight: CGFloat {
+        (UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first?.screen ?? UIScreen.main).bounds.height
+    }
+
+    /// INF-271's plan: a minus at the right end of the reply's last line folds the newest exchange to one line each, and
+    /// an upward arrow in the same place shows them whole again. The reply gives up `PhoneStrip.buttonRoom` for it, and
+    /// the touch area is 44 points square around it.
+    private var minimizeButton: some View {
+        Button { minimized.toggle() } label: {
+            Image(systemName: minimized ? "arrow.up" : "minus").font(.system(size: 14, weight: .medium))
+                .foregroundStyle(PhoneTheme.secondary)
+                .frame(width: PhoneStrip.buttonTouch, height: PhoneStrip.buttonTouch).contentShape(Rectangle())
+        }.buttonStyle(.plain)
+            .frame(width: PhoneStrip.buttonRoom, height: max(24, lineHeight))
+            .accessibilityLabel(minimized ? PhoneMessages.phoneComposerShowWhole() : PhoneMessages.phoneComposerMinimize())
+            .accessibilityIdentifier("last-turn-minimize")
     }
 
     /// Never drawn: one line of the strip's words, and two one-line message rounds, the newer as tall as its revert icon
@@ -270,6 +307,7 @@ struct MessageComposer: View {
         }
         return ZStack {
             Text(verbatim: " ").onGeometryChange(for: CGFloat.self, of: \.size.height) { lineHeight = $0 }
+            oneLine(revert: revertible != nil).onGeometryChange(for: CGFloat.self, of: \.size.height) { oneRoundHeight = $0 }
             VStack(spacing: 12) { oneLine(revert: false); oneLine(revert: revertible != nil) }
                 .onGeometryChange(for: CGFloat.self, of: \.size.height) { twoRoundsHeight = $0 }
         }.fixedSize().hidden().accessibilityHidden(true)
@@ -277,9 +315,10 @@ struct MessageComposer: View {
 
     /// One round: the captain's bubble, then the first mate's line, 4 points apart. The bubble hugs its words up to three
     /// quarters of the column, and the reply row is at least 24 points tall, in the secondary colour, pressable across its
-    /// width, the mark beside its first line.
+    /// width, the mark beside its first line. `whole` draws both messages whole, else one line each; `button` leaves the
+    /// reply's last line the width of the minimize button, which `lastTurn` draws over it.
     /// A card round has no reply row unless its words were also a message. The older round's identifiers carry `older`.
-    private func round(_ round: PhoneConversationRound, newest: Bool, longer: Bool) -> some View {
+    private func round(_ round: PhoneConversationRound, newest: Bool, whole: Bool, button: Bool) -> some View {
         let id = newest ? "last-turn" : "last-turn-older"
         let busy = newest && session.firstmateBusy && round.sentAsMessage
         let strength = newest ? 1.0 : 0.5
@@ -289,13 +328,6 @@ struct MessageComposer: View {
             conversation = PhoneConversationModel()
             conversationOpen = ConversationOpening(landing: PhoneConversation.heldOnPhone(round) ? nil : round.id)
         }
-        let wordsLimit = longer && round.card == nil ? PhoneStrip.wordsLines : 1
-        // The lines the words took, from the bubble as drawn, its 4 points above and below aside.
-        let taken = round.card == nil && lineHeight > 0 ? Int(((wordsHeight - 8) / lineHeight).rounded()) : 1
-        let replyLimit = longer ? PhoneStrip.replyLines(afterWords: taken) : 1
-        // The room the words are cut to: the bubble's three quarters less its padding and what stands beside it.
-        let beside = (newest && revertible != nil && revertible == round.askId ? 48 : 0) + (round.takenBack ? revertedWidth + 4 : 0)
-        let wordsRoom = stripWidth * 0.75 - 24 - beside
         // A first line of the reply, and the mark beside it, sit as a one-line row does.
         let firstRow = max(24, lineHeight)
         let inset = max(0, (24 - lineHeight) / 2)
@@ -317,10 +349,8 @@ struct MessageComposer: View {
                         if round.takenBack {
                             Text(PhoneMessages.shellLastTurnReverted()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
                                 .fixedSize().accessibilityIdentifier("\(id)-reverted")
-                                .onGeometryChange(for: CGFloat.self, of: \.size.width) { if newest { revertedWidth = $0 } }
                         }
-                        bubble(round, id: id, lines: wordsLimit, room: wordsRoom, open: open)
-                            .onGeometryChange(for: CGFloat.self, of: \.size.height) { if newest { wordsHeight = $0 } }
+                        bubble(round, id: id, whole: whole, open: open)
                     }.opacity(strength)
                 }
             }
@@ -329,9 +359,10 @@ struct MessageComposer: View {
                     MateMark(working: busy, still: reduceMotion).frame(width: 16, height: 16).frame(height: firstRow)
                     if let reply = round.reply {
                         Button(action: open) {
-                            StripWords(words: reply.shown, lines: replyLimit, room: stripWidth - 24)
+                            StripWords(words: reply.shown, whole: whole)
                                 .foregroundStyle(reply.problem == true ? PhoneTheme.danger : PhoneTheme.secondary)
                                 .padding(.vertical, inset)
+                                .padding(.trailing, button ? PhoneStrip.buttonRoom : 0)
                                 .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading).contentShape(Rectangle())
                         }.buttonStyle(.plain).accessibilityHint(PhoneMessages.phoneComposerConversationHint())
                             .accessibilityIdentifier("\(id)-reply")
@@ -355,13 +386,13 @@ struct MessageComposer: View {
     /// behind it is hidden. A message's bubble stays words with a tap, its reply line the round's button; a card round's
     /// bubble is its button.
     @ViewBuilder
-    private func bubble(_ round: PhoneConversationRound, id: String, lines: Int = 1, room: CGFloat = 0,
+    private func bubble(_ round: PhoneConversationRound, id: String, whole: Bool = false,
                         open: @escaping () -> Void) -> some View {
         let shape = PhoneConversationBubble()
         // A message taken back, as on the Mac: its words struck in the muted colour, its bubble faint.
         let struck = round.takenBack
         let label = round.kind == .choice ? PhoneMessages.shellConversationChose(label: round.cue) : round.cue
-        let words = StripWords(words: label, lines: lines, room: room)
+        let words = StripWords(words: label, whole: whole)
             .strikethrough(struck).foregroundStyle(struck ? PhoneTheme.muted : PhoneTheme.text)
             .padding(.vertical, 4).padding(.horizontal, 12)
             .background(PhoneTheme.text.opacity(struck ? 0.04 : 0.1), in: shape)
@@ -559,24 +590,17 @@ struct CardMark: Shape {
     }
 }
 
-/// A row's words on up to `lines` lines of `room` points, each cut after a whole word; a reader hears them all. Before
-/// iOS 26 the text's own font is out of reach, so the text keeps its own cut.
+/// A row's words whole, or on one line cut after a whole word (`WholeWordsLine`); a reader hears them all either way.
 private struct StripWords: View {
     let words: String
-    let lines: Int
-    let room: CGFloat
-    @Environment(\.font) private var font
-    @Environment(\.fontResolutionContext) private var fontContext
+    let whole: Bool
 
     var body: some View {
-        if lines == 1 {
-            WholeWordsLine(words: words)
-        } else if #available(iOS 26, *), room > 1 {
-            // A point inside the room, so the text never wraps a line this broke to fit it.
-            Text(WholeWords.shown(words, font: (font ?? .body).resolve(in: fontContext).ctFont, room: room - 1, lines: lines))
-                .lineLimit(lines).accessibilityLabel(words)
+        if whole {
+            // The strip's one-line limit is lifted here, so the words take the lines they need.
+            Text(words).lineLimit(nil).fixedSize(horizontal: false, vertical: true)
         } else {
-            Text(words).lineLimit(lines)
+            WholeWordsLine(words: words)
         }
     }
 }

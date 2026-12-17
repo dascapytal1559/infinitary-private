@@ -3803,12 +3803,14 @@
     <string name="phoneComposerAddingPhotos">Agregando fotos…</string>
     <string name="phoneComposerConversationHint">Abre la conversación</string>
     <string name="phoneComposerEditLast">Editar tu último mensaje</string>
+    <string name="phoneComposerMinimize">Minimizar</string>
     <string name="phoneComposerPhotoFailed">No se pudo agregar esta foto. Elige otra.</string>
     <string name="phoneComposerPhotoTooLarge">Esta foto es demasiado grande. Elige una foto más pequeña.</string>
     <string name="phoneComposerPhotos">Fotos</string>
     <string name="phoneComposerPictureOnly">Una imagen</string>
     <string name="phoneComposerPlaceholder">Dale una tarea a tu primer oficial</string>
     <string name="phoneComposerSendAsNew">Enviar como nuevo</string>
+    <string name="phoneComposerShowWhole">Mostrar los mensajes completos</string>
     <string name="phoneComposerTooLong">Este mensaje es demasiado largo. Acórtalo antes de enviarlo.</string>
     <string name="phoneComposerWorking">Trabajando…</string>
     <string name="phoneComputerAddLine">Únete a una más y conserva esta.</string>
