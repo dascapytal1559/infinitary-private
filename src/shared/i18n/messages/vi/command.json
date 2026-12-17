@@ -115,6 +115,8 @@
   "commandMessageDeleteToLineEnd": "Xóa đến cuối dòng",
   "commandMessageDeleteToLineStart": "Xóa ngược về đầu dòng",
   "commandMessageDeleteWordBefore": "Xóa từ trước con trỏ",
+  "commandMessageFold": "Thu nhỏ tin nhắn hoặc hiện đầy đủ",
+  "commandMessageFoldWords": "thu nhỏ, thu gọn, mở rộng, đầy đủ, dài, tin nhắn, trả lời",
   "commandMessagePutBackDeleted": "Khôi phục phần vừa xóa",
   "commandMessageRecall": "Đưa lại tin nhắn gửi gần nhất",
   "commandMessageScrollCardDown": "Cuộn thẻ xuống",

@@ -117,6 +117,7 @@ describe("the command catalog", () => {
       "feedback.start", // INF-6172: /feedback in the message box, chosen by name or from the Help menu.
       "firstmate.reply",
       "message.take-back", // INF-6763: taking back the newest message is chosen by name; its icon sits beside the message.
+      "message.fold", // INF-271's plan: folding the newest exchange is chosen by name; its button sits at the reply's end.
       // INF-1988: the approved Runbooks tab and folder are chosen by name.
       "settings.runbooks",
       "runbooks.open-folder",
@@ -257,6 +258,7 @@ describe("the command catalog", () => {
       "feedback.start",
       "firstmate.reply",
       "message.take-back", // INF-6763: the shell takes back the newest message.
+      "message.fold", // INF-271's plan: the shell folds or opens the newest exchange.
       // INF-1988: the shell opens the approved Runbooks tab and folder.
       "settings.runbooks",
       "runbooks.open-folder",

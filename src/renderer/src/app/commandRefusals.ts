@@ -546,6 +546,8 @@ const REFUSALS: Readonly<
       : revertible(s.lastTurn, Date.now())
         ? null
         : m.refuseNoMessageToRevert(),
+  // Only while a message is above the input to fold or open.
+  "message.fold": (s) => (s.lastTurn ? null : m.refuseNoMessageToFold()),
   "settings.runbooks": () => null,
   "runbooks.open-folder": (s) =>
     isView(s.thisMac) ? m.refuseRunbooksFolderOn({ computer: s.thisMac.name }) : null,

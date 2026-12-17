@@ -20,6 +20,7 @@
   "refuseNoCardThreadIsReadAboveIts": "最新メッセージより上を読んでいるカードのスレッドはありません",
   "refuseNoCardsAreOpen": "開いているカードはありません",
   "refuseNoLiveVoiceModel": "先に 設定 → インテリジェンス でライブ音声モデルを選んでください",
+  "refuseNoMessageToFold": "折りたたむメッセージが入力欄の上にありません",
   "refuseNoMessageToRevert": "取り消せるメッセージがありません。送信から 1 分を過ぎたか、すでに取り消しています",
   "refuseNoOtherCardIsNew": "ほかに新着カードはありません",
   "refuseNoPageToPointAt": "指し示せるページが表示されていません",

@@ -1576,6 +1576,8 @@
     <string name="commandMessageDeleteToLineEnd">Supprimer jusqu’à la fin de la ligne</string>
     <string name="commandMessageDeleteToLineStart">Supprimer jusqu’au début de la ligne</string>
     <string name="commandMessageDeleteWordBefore">Supprimer le mot avant le curseur</string>
+    <string name="commandMessageFold">Réduire les messages ou les afficher en entier</string>
+    <string name="commandMessageFoldWords">réduire, replier, masquer, développer, entier, long, messages, réponse</string>
     <string name="commandMessagePutBackDeleted">Rétablir le dernier texte supprimé</string>
     <string name="commandMessageRecall">Rappeler le dernier message envoyé</string>
     <string name="commandMessageScrollCardDown">Faire défiler la carte vers le bas</string>
@@ -5043,6 +5045,7 @@
     <string name="refuseNoCardThreadIsReadAboveIts">Aucun fil de carte n’est lu au-dessus de son dernier message</string>
     <string name="refuseNoCardsAreOpen">Aucune carte ouverte</string>
     <string name="refuseNoLiveVoiceModel">Choisissez d’abord un modèle de voix en direct dans Réglages → Intelligence</string>
+    <string name="refuseNoMessageToFold">Aucun message au-dessus du champ à replier</string>
     <string name="refuseNoMessageToRevert">Aucun message à annuler : il date de plus d’une minute ou a déjà été annulé</string>
     <string name="refuseNoOtherCardIsNew">Aucune autre carte n’est nouvelle</string>
     <string name="refuseNoPageToPointAt">Aucune page n’est affichée à désigner</string>
@@ -8286,6 +8289,7 @@
     <string name="shellLastTurnRevert">Annuler votre dernier message</string>
     <string name="shellLastTurnReverted">Annulé</string>
     <string name="shellLastTurnRevertedUnread">Annulé avant que votre second ne le lise</string>
+    <string name="shellLastTurnShowWhole">Afficher les messages en entier</string>
     <string name="shellLastTurnWorking">En cours…</string>
     <string name="shellMainMessageConnectFirst">Connectez d’abord un abonnement</string>
     <string name="shellMainMessagePickingKey">Les Réglages attendent une touche de dictée</string>

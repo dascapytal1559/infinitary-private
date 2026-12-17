@@ -44,6 +44,8 @@ import {
 } from "./scenarios/conversationRounds";
 import { FILE_TASK_PROMPT_MARKER, fileTask } from "./scenarios/fileTask";
 import {
+  LONG_REPLY,
+  LONG_REPLY_PROMPT_MARKER,
   lastTurnWords,
   SALUTE_PROMPT_MARKER,
   SLOW_CLOSE_PROMPT_MARKER,
@@ -385,6 +387,83 @@ test("both lines remain in sight with a tallest card at the smallest window", as
     page.locator("[data-last-turn]"),
     test.info().outputPath("tall-card-bubbles.png"),
   );
+});
+
+// INF-271's plan, the captain's Approve and build: both latest messages show
+// whole, a button at the reply's end folds them to one line each, and the
+// choice holds across a relaunch. Failure: a reply cut to a few lines, a
+// fold that opens the conversation, a button with no key, or a choice that
+// is forgotten.
+test("the newest messages show whole, Minimize folds them by mouse, key and command search, and the choice stays after a relaunch", async () => {
+  launched = await launchApp({ withMockProvider: true, scenarios: [lastTurnWords, fileTask] });
+  const { page } = launched;
+  await resizeWindow(launched.app, page, { width: 1200, height: 800 });
+  await expect(promptInput(page)).toBeEnabled({ timeout: 30_000 });
+  const ask = `Tell me how the iPhone gets the desktop's panels, ${LONG_REPLY_PROMPT_MARKER}`;
+  await askFirstmate(page, ask);
+  const fold = page.locator("[data-last-turn-fold]");
+  const replyHeight = async () => (await box(bubbleWords(mateBubble(page)))).height;
+  let whole = 0;
+  let folded = 0;
+
+  await test.step("the reply shows whole on as many lines as it needs, with Minimize at its end", async () => {
+    await expect(bubbleWords(mateBubble(page))).toHaveText(LONG_REPLY);
+    whole = await replyHeight();
+    const oneLine = await bubbleWords(mateBubble(page)).evaluate((words) =>
+      Number.parseFloat(getComputedStyle(words).lineHeight),
+    );
+    expect(whole).toBeGreaterThan(oneLine * 3);
+    await expect(fold).toHaveAccessibleName(m.shellTopBarMinimize());
+    const { reply, button } = await settled(page, async () => ({
+      reply: await box(bubbleWords(mateBubble(page))),
+      button: await box(fold),
+    }));
+    // It stands beside the reply's last line, past the reply's right edge.
+    expect(button.y + button.height / 2).toBeGreaterThan(reply.y + reply.height - oneLine);
+    expect(button.x).toBeGreaterThan(reply.x + reply.width);
+    await regionShot(page.locator("[data-last-turn]"), test.info().outputPath("whole.png"));
+    if (process.env.FM_WHOLE_MESSAGES_HERO === "1") {
+      await heroShot(launched.app, page, {
+        region: page.locator("[data-last-turn]"),
+        anchors: [promptInput(page)],
+        name: "whole-latest-messages",
+      });
+    }
+  });
+
+  await test.step("a press folds both messages to one line each and opens no conversation", async () => {
+    await fold.click();
+    await expect(fold).toHaveAccessibleName(m.shellLastTurnShowWhole());
+    await expect.poll(replyHeight).toBeLessThan(whole / 3);
+    folded = await replyHeight();
+    await expect(conversation(page)).toHaveCount(0);
+    await regionShot(page.locator("[data-last-turn]"), test.info().outputPath("minimized.png"));
+  });
+
+  await test.step("Enter on the focused button shows them whole again", async () => {
+    await pressKey(fold, "Enter");
+    await expect(fold).toHaveAccessibleName(m.shellTopBarMinimize());
+    await expect.poll(async () => Math.abs((await replyHeight()) - whole)).toBeLessThan(0.5);
+    await expect(conversation(page)).toHaveCount(0);
+  });
+
+  await test.step("the command in command search folds them, and a relaunch keeps the fold", async () => {
+    await runFromSearch(launched.app, page, "message.fold");
+    await expect(fold).toHaveAccessibleName(m.shellLastTurnShowWhole());
+    const { userDataDir, homeDir } = launched;
+    await launched.close();
+    launched = await launchApp({
+      scenarios: [fileTask],
+      withMockProvider: true,
+      userDataDir,
+      homeDir,
+    });
+    await expect(mateBubble(launched.page)).toHaveAttribute("data-state", "reply");
+    await expect(launched.page.locator("[data-last-turn-fold]")).toHaveAccessibleName(
+      m.shellLastTurnShowWhole(),
+    );
+    expect((await box(bubbleWords(mateBubble(launched.page)))).height).toBeCloseTo(folded, 0);
+  });
 });
 
 test("starting work with no closing words replies with what happened rather than echoing the task", async () => {

@@ -1238,6 +1238,8 @@
 "commandMessageDeleteToLineEnd" = "Supprimer jusqu’à la fin de la ligne";
 "commandMessageDeleteToLineStart" = "Supprimer jusqu’au début de la ligne";
 "commandMessageDeleteWordBefore" = "Supprimer le mot avant le curseur";
+"commandMessageFold" = "Réduire les messages ou les afficher en entier";
+"commandMessageFoldWords" = "réduire, replier, masquer, développer, entier, long, messages, réponse";
 "commandMessagePutBackDeleted" = "Rétablir le dernier texte supprimé";
 "commandMessageRecall" = "Rappeler le dernier message envoyé";
 "commandMessageScrollCardDown" = "Faire défiler la carte vers le bas";
@@ -4135,6 +4137,7 @@
 "refuseNoCardThreadIsReadAboveIts" = "Aucun fil de carte n’est lu au-dessus de son dernier message";
 "refuseNoCardsAreOpen" = "Aucune carte ouverte";
 "refuseNoLiveVoiceModel" = "Choisissez d’abord un modèle de voix en direct dans Réglages → Intelligence";
+"refuseNoMessageToFold" = "Aucun message au-dessus du champ à replier";
 "refuseNoMessageToRevert" = "Aucun message à annuler : il date de plus d’une minute ou a déjà été annulé";
 "refuseNoOtherCardIsNew" = "Aucune autre carte n’est nouvelle";
 "refuseNoPageToPointAt" = "Aucune page n’est affichée à désigner";
@@ -7038,6 +7041,7 @@
 "shellLastTurnRevert" = "Annuler votre dernier message";
 "shellLastTurnReverted" = "Annulé";
 "shellLastTurnRevertedUnread" = "Annulé avant que votre second ne le lise";
+"shellLastTurnShowWhole" = "Afficher les messages en entier";
 "shellLastTurnWorking" = "En cours…";
 "shellMainMessageConnectFirst" = "Connectez d’abord un abonnement";
 "shellMainMessagePickingKey" = "Les Réglages attendent une touche de dictée";

@@ -17,6 +17,7 @@ import { DiagnosticsNotice } from "./DiagnosticsNotice";
 import { focusTakenElsewhere } from "./focusRecovery";
 import { useCommandKeys } from "./keyHints";
 import { LastTurn, useCardUp } from "./LastTurn";
+import { useMinimized, useNewestHeight, useWindowHeight } from "./lastTurnFold";
 import { stripLane } from "./lastTurnRoom";
 import { usePromptFoot } from "./promptFoot";
 import { lastTurnRise, promptFoldsRails, promptShellMax } from "./promptGeometry";
@@ -171,7 +172,17 @@ export const HomePrompt = memo(function HomePrompt() {
   // gives the composer's growth (./promptGeometry `lastTurnRise`,
   // ./lastTurnRoom `stripLane`).
   const cardUp = useCardUp();
-  const lane = useShellStore((s) => stripLane(shownStrip(s, cardUp), cardUp));
+  const minimized = useMinimized();
+  const newest = useNewestHeight();
+  const lastTurnWindowHeight = useWindowHeight();
+  const lane = useShellStore((s) =>
+    stripLane(shownStrip(s, cardUp || minimized), {
+      cardUp,
+      minimized,
+      newest,
+      windowHeight: lastTurnWindowHeight,
+    }),
+  );
   const laneRise = lastTurnRise(lane);
   // The whole lane, for what sits above the input and must clear it (the gate).
   useEffect(() => {

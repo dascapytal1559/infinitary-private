@@ -1442,6 +1442,8 @@
     <string name="commandMessageDeleteToLineEnd">删除到行尾</string>
     <string name="commandMessageDeleteToLineStart">删除到行首</string>
     <string name="commandMessageDeleteWordBefore">删除光标前的词</string>
+    <string name="commandMessageFold">最小化消息或显示完整消息</string>
+    <string name="commandMessageFoldWords">最小化, 折叠, 收起, 展开, 完整, 很长, 消息, 回复</string>
     <string name="commandMessagePutBackDeleted">恢复上次删除的内容</string>
     <string name="commandMessageRecall">找回上一条发送的消息</string>
     <string name="commandMessageScrollCardDown">向下滚动卡片</string>
@@ -4681,6 +4683,7 @@
     <string name="refuseNoCardThreadIsReadAboveIts">没有哪张卡片的讨论停在最新消息之上</string>
     <string name="refuseNoCardsAreOpen">没有打开的卡片</string>
     <string name="refuseNoLiveVoiceModel">请先在设置 → 智能中选择一个实时语音模型</string>
+    <string name="refuseNoMessageToFold">输入框上方没有可折叠的消息</string>
     <string name="refuseNoMessageToRevert">没有可撤回的消息：已超过一分钟或已经撤回</string>
     <string name="refuseNoOtherCardIsNew">没有其他新卡片</string>
     <string name="refuseNoPageToPointAt">没有可指向的页面</string>
@@ -7788,6 +7791,7 @@
     <string name="shellLastTurnRevert">撤回你的上一条消息</string>
     <string name="shellLastTurnReverted">已撤回</string>
     <string name="shellLastTurnRevertedUnread">在你的大副读到之前已撤回</string>
+    <string name="shellLastTurnShowWhole">显示完整消息</string>
     <string name="shellLastTurnWorking">处理中…</string>
     <string name="shellMainMessageConnectFirst">请先连接一个订阅</string>
     <string name="shellMainMessagePickingKey">设置正在等待听写按键</string>

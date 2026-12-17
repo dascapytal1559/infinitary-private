@@ -115,6 +115,8 @@
   "commandMessageDeleteToLineEnd": "Borrar hasta el final de la línea",
   "commandMessageDeleteToLineStart": "Borrar hasta el inicio de la línea",
   "commandMessageDeleteWordBefore": "Borrar la palabra antes del cursor",
+  "commandMessageFold": "Minimizar o mostrar los mensajes completos",
+  "commandMessageFoldWords": "minimizar, plegar, contraer, expandir, completo, largo, mensajes, respuesta",
   "commandMessagePutBackDeleted": "Recuperar lo último que se borró",
   "commandMessageRecall": "Recuperar el último mensaje enviado",
   "commandMessageScrollCardDown": "Desplazar la tarjeta hacia abajo",

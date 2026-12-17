@@ -20,6 +20,7 @@
   "refuseNoCardThreadIsReadAboveIts": "Kein Kartenverlauf ist oberhalb seiner neuesten Nachricht gelesen",
   "refuseNoCardsAreOpen": "Keine Karten sind offen",
   "refuseNoLiveVoiceModel": "Wähl zuerst ein Live-Sprachmodell unter Einstellungen → Intelligenz",
+  "refuseNoMessageToFold": "Keine Nachricht über dem Eingabefeld zum Einklappen",
   "refuseNoMessageToRevert": "Keine Nachricht zum Zurücknehmen: Sie ist älter als eine Minute oder schon zurückgenommen",
   "refuseNoOtherCardIsNew": "Keine andere Karte ist neu",
   "refuseNoPageToPointAt": "Es wird keine Seite angezeigt, auf die du zeigen kannst",

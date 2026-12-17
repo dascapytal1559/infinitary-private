@@ -1509,6 +1509,8 @@
     <string name="commandMessageDeleteToLineEnd">Delete to the end of the line</string>
     <string name="commandMessageDeleteToLineStart">Delete back to the start of the line</string>
     <string name="commandMessageDeleteWordBefore">Delete the word before the cursor</string>
+    <string name="commandMessageFold">Minimize or show whole messages</string>
+    <string name="commandMessageFoldWords">minimize, fold, whole, long, messages, reply</string>
     <string name="commandMessagePutBackDeleted">Put back what was last deleted</string>
     <string name="commandMessageRecall">Bring back the last message sent</string>
     <string name="commandMessageScrollCardDown">Scroll the card down</string>
@@ -4862,6 +4864,7 @@
     <string name="refuseNoCardThreadIsReadAboveIts">No card thread is read above its latest message</string>
     <string name="refuseNoCardsAreOpen">No cards are open</string>
     <string name="refuseNoLiveVoiceModel">Pick a live voice model in Settings → Intelligence first</string>
+    <string name="refuseNoMessageToFold">No message above the input to fold</string>
     <string name="refuseNoMessageToRevert">No message to revert: it is past a minute old or already reverted</string>
     <string name="refuseNoOtherCardIsNew">No other card is new</string>
     <string name="refuseNoPageToPointAt">No page is shown to point at</string>
@@ -8037,6 +8040,7 @@
     <string name="shellLastTurnRevert">Revert your last message</string>
     <string name="shellLastTurnReverted">Reverted</string>
     <string name="shellLastTurnRevertedUnread">Reverted before your first mate read it</string>
+    <string name="shellLastTurnShowWhole">Show whole messages</string>
     <string name="shellLastTurnWorking">Working…</string>
     <string name="shellMainMessageConnectFirst">Connect a subscription first</string>
     <string name="shellMainMessagePickingKey">Settings is waiting for a dictation key</string>
