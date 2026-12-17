@@ -700,7 +700,7 @@ public struct PhonePushEffects {
     }
 
     private func askRelay() async {
-        guard !direct, let token, permission == .on, var held = keep() else { return }
+        guard let token, permission == .on, var held = keep() else { return }
         let now = effects.now()
         if let asked = held.asked, now.timeIntervalSince(asked) < PhonePush.askEvery { return }
         held.asked = now

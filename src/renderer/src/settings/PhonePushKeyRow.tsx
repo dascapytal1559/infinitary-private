@@ -53,7 +53,7 @@ export function PhonePushKeyRow() {
     void window.infinitary.devices.setPushKey(sent).then(
       (next) => {
         setView(next);
-        setProblem(null);
+        setProblem(next.refused ? m.settingsPushKeyInvalid() : null);
       },
       () => setProblem(m.settingsPushKeyNotKept()),
     );

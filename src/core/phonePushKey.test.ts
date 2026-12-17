@@ -2,7 +2,7 @@ import { generateKeyPairSync } from "node:crypto";
 import { afterEach, describe, expect, it } from "vitest";
 import { integrationKeys } from "../../tests/helpers/integrationKeys";
 import type { ApnsKey, ApnsOutcome, ApnsRequest } from "./apnsClient";
-import { normalisedP8, phonePushKeys } from "./phonePushKey";
+import { normalisedP8, phonePushKeys, UnreadablePhonePushKey } from "./phonePushKey";
 import { openInMemoryDatabase } from "./storage/db";
 import { SettingsStore } from "./storage/settingsStore";
 
@@ -94,15 +94,28 @@ describe("the Apple push key", () => {
   });
 
   it("replaces the earlier entry when a new key is kept", async () => {
-    const { secrets, keys } = setup();
+    const { secrets, keys, signed } = setup();
     await keys.set(KEY);
     await keys.set({ ...KEY, keyId: "ZZZ999ZZZ9" });
     expect(await secrets.entries()).toHaveLength(1);
+    await keys.send(REQUEST);
+    expect(signed.at(-1)?.key.keyId).toBe("ZZZ999ZZZ9");
   });
 
   it("refuses text that is not a private key", async () => {
     const { keys, settings } = setup();
-    await expect(keys.set({ ...KEY, p8: "not a key" })).rejects.toThrow();
+    await expect(keys.set({ ...KEY, p8: "not a key" })).rejects.toBeInstanceOf(
+      UnreadablePhonePushKey,
+    );
+    expect(settings.getPhonePushKey()).toBeUndefined();
+  });
+
+  it("refuses a private key on another curve, since Apple's push keys are P-256", async () => {
+    const { keys, settings } = setup();
+    const other = generateKeyPairSync("ec", { namedCurve: "secp384r1" })
+      .privateKey.export({ type: "pkcs8", format: "pem" })
+      .toString();
+    await expect(keys.set({ ...KEY, p8: other })).rejects.toBeInstanceOf(UnreadablePhonePushKey);
     expect(settings.getPhonePushKey()).toBeUndefined();
   });
 
@@ -112,5 +125,6 @@ describe("the Apple push key", () => {
     await keys.set({ ...KEY, p8: `-----BEGIN PRIVATE KEY----- ${body} -----END PRIVATE KEY-----` });
     expect(keys.has()).toBe(true);
     expect(normalisedP8(P8.replace(/\n/g, "\\n"))).toBe(P8);
+    expect(normalisedP8(`-----BEGIN PRIVATE KEY----- ${body} -----END PRIVATE KEY-----`)).toBe(P8);
   });
 });

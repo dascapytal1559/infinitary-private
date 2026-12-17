@@ -602,7 +602,7 @@ A key the person gives a native decision model, Jev or Gemini Decision 1, when t
 Its hidden entry carries the typed `consumer` `decision-models`, so its row says Infinitary keeps it for a decision model and offers Manage in Intelligence, which opens the Decisions row's menu, and the broker's `keeps` names the entries the saved `decision-keys` setting still uses.
 The Gemini key a person adds for calls in Settings → Intelligence → Models → Live voice is the same consent: its `live-voice` broker declares `signIn` and sends only to Google, for the live model list and each call's one-session token, and Remove the Gemini key forgets the entry ([Live voice](live-voice.md#the-gemini-key)).
 Its hidden entry carries the typed `consumer` `live-voice`, so its row says Infinitary keeps it for Gemini live voice models and offers Manage in Intelligence, which opens the Live voice row's menu.
-The Apple push key a person adds in Settings → General → Phone push key, for the fork's phone's direct card pushes, is the same consent: its `phone-push` broker declares `signIn`, signs a token and posts only to Apple's push address, and Remove forgets the entry (`docs/phone-push.md`, "Direct pushes").
+The Apple push key a person adds in Settings → General → Apple push key, for the fork's phone's direct card pushes, is the same consent: its `phone-push` broker declares `signIn`, signs a token and posts only to Apple's push address, and Remove forgets the entry (`docs/phone-push.md`, "Direct pushes").
 Its hidden entry carries the typed `consumer` `phone-push`, so its row says Infinitary keeps it for phone pushes and offers Manage in General, which opens that row.
 
 ### Programs that keep running

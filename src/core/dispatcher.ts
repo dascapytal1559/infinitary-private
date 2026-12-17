@@ -82,6 +82,7 @@ import {
   readPanelLibrary,
 } from "./personal/panelLibrary";
 import { answerPhoneAsk, isPhoneAsk, phoneOnly } from "./phoneAsks";
+import { UnreadablePhonePushKey } from "./phonePushKey";
 import type { CustomApiFileSource } from "./pi/customApiFileSource";
 import type { AuthInteractionBridge } from "./pi/piAuth";
 import { releaseNotesView } from "./releaseNotes/shown";
@@ -1284,7 +1285,13 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     // The Apple push key behind direct phone pushes: write-only, as the Gemini key is.
     "inf:devices:push-key": () => services.phonePushKeys.view(),
     "inf:devices:push-key:set": async (key) => {
-      await services.phonePushKeys.set(key);
+      try {
+        await services.phonePushKeys.set(key);
+      } catch (error) {
+        if (error instanceof UnreadablePhonePushKey)
+          return { ...services.phonePushKeys.view(), refused: true as const };
+        throw error;
+      }
       return services.phonePushKeys.view();
     },
     "inf:devices:push-key:remove": async () => {

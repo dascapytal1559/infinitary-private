@@ -220,6 +220,28 @@ struct PhonePushTests {
         #expect(outside.letters.isEmpty)
     }
 
+    /// A record that still holds a relay grant, as one kept before the build turned direct would, leaves the relay no letter.
+    @MainActor @Test func aDirectBuildWritesNoLetterEvenWithARelayGrantInItsRecord() async throws {
+        let outside = Outside()
+        let before = outside.pushes()
+        await before.kept([studio])?.value
+        await before.opened()
+        await before.tokenArrived(address)
+        #expect(await before.pushArrived(outside.grantPush(grant(expiring: 30))))
+        // The grant's letters were written; a record whose letters were not yet is the one a direct build must leave alone.
+        for index in outside.held?.computers?.indices ?? 0..<0 { outside.held?.computers?[index].lettered = nil }
+        outside.letters.removeAll()
+        outside.posts.removeAll()
+        let pushes = outside.pushes(direct: true)
+        await pushes.kept([studio])?.value
+        await pushes.opened()
+        await pushes.tokenArrived(address)
+        await pushes.reached(computer: studio.pin, takesPushes: true, hand: outside.hand)
+        #expect(outside.handed.last??.grant == nil)
+        #expect(outside.letters.isEmpty)
+        #expect(outside.posts.isEmpty)
+    }
+
     /// A computer without the push key answers kept: false; the phone then still asks the relay for nothing.
     @MainActor @Test func aDirectBuildNeverFallsBackToTheRelayWhenItsComputerRefuses() async throws {
         let outside = Outside()

@@ -17,6 +17,8 @@ export type PhonePushKeySet = z.infer<typeof phonePushKeySetSchema>;
 
 /** What Settings shows of it: whether this computer can keep one, and whether one is kept. */
 export const phonePushKeyViewSchema = z.strictObject({
+  /** Set only on the answer to a Keep that the computer refused because the text is not a P-256 key Apple takes. */
+  refused: z.literal(true).optional(),
   available: z.boolean(),
   kept: z.boolean(),
 });

@@ -21,6 +21,14 @@ import type { SettingsStore } from "./storage/settingsStore";
 export const PHONE_PUSH_BROKER = "phone-push";
 const PHONE_PUSH_CONSUMER = "phone-push" satisfies SecretConsumer;
 
+/** The key text is not one Apple's push service takes; the form tells the person to paste it again. */
+export class UnreadablePhonePushKey extends Error {
+  constructor() {
+    // i18n-exempt: never shown; the dispatcher turns it into the typed `refused` answer
+    super("that is not an Apple push key");
+  }
+}
+
 export type PhonePushKeysDeps = {
   secrets: Pick<
     IntegrationKeys,
@@ -56,7 +64,10 @@ export function normalisedP8(text: string): string {
 /** The saved key text, or why it cannot sign: a hand-made call meets this, the form checks first. */
 function parsedKey(key: PhonePushKeySet): ApnsKey {
   const p8 = normalisedP8(key.p8);
-  createPrivateKey(p8);
+  const parsed = createPrivateKey(p8);
+  // Apple issues push keys on P-256 alone, and a token signed with another curve is refused only at the first push.
+  if (parsed.asymmetricKeyType !== "ec" || parsed.asymmetricKeyDetails?.namedCurve !== "prime256v1")
+    throw new Error("not P-256");
   return { p8, keyId: key.keyId, teamId: key.teamId };
 }
 
@@ -75,7 +86,7 @@ export function phonePushKeys(deps: PhonePushKeysDeps): PhonePushKeys {
         try {
           return parsedKey(key);
         } catch {
-          throw new Error("that is not an Apple push key");
+          throw new UnreadablePhonePushKey();
         }
       })();
       const ref = await deps.secrets.keepHidden({

@@ -21896,6 +21896,10 @@
       "response": {
         "type": "object",
         "properties": {
+          "refused": {
+            "type": "boolean",
+            "const": true
+          },
           "available": {
             "type": "boolean"
           },
@@ -21947,6 +21951,10 @@
       "response": {
         "type": "object",
         "properties": {
+          "refused": {
+            "type": "boolean",
+            "const": true
+          },
           "available": {
             "type": "boolean"
           },
@@ -21971,6 +21979,10 @@
       "response": {
         "type": "object",
         "properties": {
+          "refused": {
+            "type": "boolean",
+            "const": true
+          },
           "available": {
             "type": "boolean"
           },

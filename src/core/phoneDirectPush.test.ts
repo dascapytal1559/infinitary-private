@@ -168,15 +168,21 @@ describe("a direct card push", () => {
   });
 
   it("is time-sensitive only for a priority card", async () => {
-    const { pushes, client } = sender(() => [direct()]);
+    const phone = direct();
+    const { pushes, client } = sender(() => [phone]);
     pushes.send(NOTICE);
     pushes.send({ ...NOTICE, cardId: "card-incident", priority: true });
     await pushes.settled();
     client.close();
 
-    const levels = received.map((post) => JSON.parse(post.body).aps["interruption-level"]);
-    expect(levels.filter((level) => level === "time-sensitive")).toHaveLength(1);
-    expect(levels.filter((level) => level === undefined)).toHaveLength(1);
+    const levelOf = (cardId: string) => {
+      const sent = received
+        .map((post) => JSON.parse(post.body))
+        .find((body) => openAsThePhone(phone.key, body.sealed).cardId === cardId);
+      return sent.aps["interruption-level"];
+    };
+    expect(levelOf("card-incident")).toBe("time-sensitive");
+    expect(levelOf(NOTICE.cardId)).toBeUndefined();
   });
 
   it("withdraws quietly: a background push that wakes the app, delivered once", async () => {
