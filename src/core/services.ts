@@ -6,6 +6,7 @@ import { parseOfferingKey } from "@shared/modelSlots";
 import { runAntigravityMultiAccount, runComingSoonProviders } from "@shared/providers";
 import type { ComputerSignIns } from "@shared/signIns";
 import { branchWorkGoesInto } from "@shared/workingBranch";
+import { ArtifactAccount } from "./accounts/artifactAccount";
 import { startHomeAccountCards } from "./accounts/homeAccountCards";
 import { startHomeAccountUpkeep } from "./accounts/homeAccountUpkeep";
 import { createOwnAccounts } from "./accounts/ownAccounts";
@@ -901,7 +902,25 @@ export async function createServices(
     catalog: () => quota.latestModels()?.models ?? [],
     recordUsage,
   });
+  // The one Claude account that publishes Claude artifacts (docs/claude-client.md).
+  const artifactAccount = new ArtifactAccount({
+    saved: () => vault.artifactAccount(),
+    account: (accountId) => {
+      const record = vault.get(accountId);
+      return record
+        ? {
+            label: record.label,
+            enabled: record.enabled,
+            connected: vault.connectedSync(accountId),
+            spent: vault.heldSpent(accountId),
+          }
+        : undefined;
+    },
+    allowsTask: (accountId, taskId) =>
+      homeRouting.accounts.allows(accountId, homeRouting.accounts.projectOf(taskId)),
+  });
   const supervisor: CrewSupervisor = startHomeCrew({
+    artifactAccount,
     actionGate: actionGateAtHome(tasks, crewApproval, crewRecords, decisions),
     webSearch,
     images,
@@ -1374,6 +1393,7 @@ export async function createServices(
     homeQuota,
     firstmate,
     scheduleWorkPresentation: (trigger) => scheduleWorkPresentation(trigger),
+    artifactAccount,
   });
   const accountUpkeep = startHomeAccountUpkeep({
     own,

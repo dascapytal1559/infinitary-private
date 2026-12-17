@@ -120,6 +120,28 @@ When no account its project allows has room, the task waits, and the first mate'
 Clicking `Make B active` sets the active pin, moves the first mate's seat at its next idle boundary, and moves started tasks on other accounts via `TaskMoves.switchAccount` into a new conversation (idle now, mid-turn after their turn, re-routing at their level when the new account lacks their model); when every listed task is already bound to the offered account, the card says waiting work carries on there rather than starting a new conversation, and a signed-out active account keeps its Sign in card.
 The conversation's transcript is in the folder it last ran in, so before resuming, at open and at a client attach that finds its account's folder moved, the session copies the copy written last, across every login folder, over the new account's own (`carryTranscript`): copies left in folders the conversation ran in earlier, the Terminal's included, are older and never win; one the client swept from every folder starts fresh.
 
+### Claude artifacts publish from one account
+
+Fork departure (`FORK.md`).
+One Claude account publishes Claude artifacts: the first account of the vault's list of Claude accounts, saved once by its id (`AccountVault.artifactAccount`, in the registry beside the pins).
+No account name or id is written in the code and no screen changes it; `AccountVault.setArtifactAccount` is the one way to save another, and nothing in the app calls it yet.
+Removing another account never changes which one is saved, and removing the saved account leaves its id saved, so the call is refused rather than handed to the next account.
+Artifacts already published are not touched.
+
+The client's Artifact tool stays on by name, and each Claude crewmate session on this Mac asks a `PreToolUse` gate before every call (`claudeArtifactGate`, `SessionSpec.artifactGate`, bound by `crewArtifacts`).
+`ArtifactAccount.decide` reads the saved account and answers one of three things:
+
+- A call on the saved account runs.
+- A call on another account publishes nothing.
+  The gate holds the task on the saved account, queues the account switch for the end of the turn (`CrewTurn.queueAccountSwitch`, then `TaskMoves.runQueuedAccountSwitch` and `switchTaskAccount`, the switch above), and queues one line telling the crewmate to call Artifact again once it has moved.
+  The 15% the first mate's account keeps for itself is a spawn pick's rule, so it never holds this move back.
+- A call refused with its reason, publishing nothing, when the saved account is removed, paused, signed out, or its Use on leaves the task's project out, or when no Claude account has been saved.
+
+A saved account whose allowance is used up still takes the move: the task waits there for the reset.
+A task that asked to publish is never handed to another account while it waits, because `startClaudeAccountCards` leaves it out of the run-out move and out of the switch card's waiting list (`ArtifactAccount.holds`).
+That hold is kept in memory, so a restart forgets it; the task then moves like any other when its account is spent.
+A conversation on a computer that runs work is not gated: the saved account is one of this Mac's own.
+
 Never let a test or probe start a real Claude sign-in.
 The sign-in leg of `claudeLoginProbe.test.ts` is opt-in with `INFINITARY_CLAUDE_LOGIN_PROBE=1` and stubs the platform opener even then; no test asks a person to authorize a sign-in.
 

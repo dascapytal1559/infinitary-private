@@ -105,6 +105,12 @@ export function startClaudeAccountCards(deps: {
    * idle work that only moves along with the switch card's click.
    */
   waitsToRun: (taskId: string) => boolean;
+  /**
+   * Whether the task asked to publish a Claude artifact and so stays on this
+   * home account, waiting for its reset, never moved by itself
+   * (`ArtifactAccount.holds`).
+   */
+  keptOnAccount?: (taskId: string, accountId: string) => boolean;
   /** The model a started task is served on (`Router.servedChoice`). */
   servedModel: (taskId: string) => { provider: string; id: string } | undefined;
   /** `TaskMoves.switchAccount`, which takes an account by `accountKeyOn`. */
@@ -164,7 +170,10 @@ export function startClaudeAccountCards(deps: {
       deps.tasks
         .listActive()
         .filter(
-          (record) => (record.deviceId ?? null) === computer && deps.boundAccount(record) === key,
+          (record) =>
+            (record.deviceId ?? null) === computer &&
+            deps.boundAccount(record) === key &&
+            !(computer === null && deps.keptOnAccount?.(record.id, key)),
         );
     const moves = new ClaudeRunoutMoves({
       accounts: claudeAccounts,

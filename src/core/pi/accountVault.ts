@@ -119,6 +119,8 @@ type Registry = {
   pins: Record<string, string>;
   /** One-active providers whose pre-update accounts ran the one-time active-pin migration. */
   oneActiveMigrated?: string[];
+  /** The Claude account that publishes Claude artifacts, saved once by its id (`artifactAccount`). */
+  artifactAccount?: string;
 };
 
 export type { AccountVaultOptions } from "./accountVaultOptions";
@@ -356,6 +358,7 @@ export class AccountVault {
       this.registry.accounts.push(record);
       activateAddedOneActive(this.registry, providerId, record.id, isFirstOfProvider);
       this.saveRegistry();
+      if (providerId === CLAUDE_PROVIDER_ID) this.artifactAccount();
       return { ...record };
     } catch (caught) {
       // Sweep now, and again once the backend's in-flight work settles: an aborted login rejects
@@ -1414,6 +1417,34 @@ export class AccountVault {
     this.saveRegistry();
   }
 
+  /**
+   * The Claude account that publishes Claude artifacts, by its id. It is
+   * saved once: the first Claude account of this list, the first time one
+   * exists, and never again chosen by position, so removing another account
+   * leaves it where it was. It stays saved, answering an id no account has
+   * any more, when its own account is removed; only `setArtifactAccount`
+   * changes it.
+   */
+  artifactAccount(): string | undefined {
+    const saved = this.registry.artifactAccount;
+    if (saved) return saved;
+    const first = this.liveAccounts().find((account) => account.providerId === CLAUDE_PROVIDER_ID);
+    if (!first || this.registryUnread) return undefined;
+    this.registry.artifactAccount = first.id;
+    this.saveRegistry();
+    return first.id;
+  }
+
+  /** Save another Claude account as the one that publishes Claude artifacts. */
+  setArtifactAccount(accountId: string): void {
+    const account = this.requireAccount(accountId);
+    if (account.providerId !== CLAUDE_PROVIDER_ID) {
+      throw new Error("The artifact account must be a Claude account.");
+    }
+    this.registry.artifactAccount = accountId;
+    this.saveRegistry();
+  }
+
   /** Selection bookkeeping: the round-robin cursor among unknown quota. */
   markSelected(accountId: string): void {
     const account = this.registry.accounts.find((entry) => entry.id === accountId);
@@ -1646,6 +1677,9 @@ export class AccountVault {
           accounts: raw.accounts.map(withReadableCutOff),
           pins: raw.pins && typeof raw.pins === "object" ? raw.pins : {},
           ...readOneActiveMigrated(raw.oneActiveMigrated),
+          ...(typeof raw.artifactAccount === "string" && raw.artifactAccount
+            ? { artifactAccount: raw.artifactAccount }
+            : {}),
         };
       }
     } catch (error) {

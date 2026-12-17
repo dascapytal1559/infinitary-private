@@ -88,6 +88,9 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/crewImages.ts": [
       stands("owns", "a picture is made on the computer that runs the crewmate, on that computer's own Codex accounts, and only the switch is asked of the home", 1),
     ],
+    "src/core/orchestrator/crewArtifacts.ts": [
+      stands("owns", "the account that publishes Claude artifacts is one of this Mac's own, so only a conversation here is held to it", 1),
+    ],
     "src/core/orchestrator/crewWebSearch.ts": [
       stands("older", "the routed web search and the provider search switch reach a computer only where its contract has the change that adds them, and a function asked before each search cannot cross the link", 1),
     ],

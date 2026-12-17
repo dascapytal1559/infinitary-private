@@ -92,6 +92,10 @@ export const PLACED_SPEC_FIELDS = {
   builtins: { home: "the home refuses any but the coding set before it sends (`refuseUnheld`)" },
   fenced: { carries: ["fenced"] },
   providerSearch: { carries: ["providerSearch"] },
+  artifactGate: {
+    stays: "owns",
+    why: "the account that publishes Claude artifacts is one of this Mac's own, so only a conversation here is held to it",
+  },
   clientSearch: {
     home: "only the app's one-shot search opens with it, and the home refuses a one-shot before it sends (`refuseUnheld`)",
   },

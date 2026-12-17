@@ -85,6 +85,9 @@ export type ControlProfile = {
  * its own sign-in and the app never builds a runtime for it. `local` marks
  * the dev local seat's runtime (bounded compaction, terminal failures).
  */
+/** What an `artifactGate` answers. */
+export type ArtifactVerdict = { allow: true } | { allow: false; text: string };
+
 export type SessionBinding =
   | { backend: "pi"; accountId?: string; runtime: ModelRuntime; local?: boolean }
   | { backend: "claude"; accountId: string }
@@ -270,6 +273,13 @@ export type SessionSpec = {
    * Absent keeps it.
    */
   providerSearch?: false | (() => boolean | Promise<boolean>);
+  /**
+   * Asked before each of Claude's Artifact calls on this Mac: the call runs
+   * only when it answers `allow`, and the text of any other answer is what
+   * the model reads (docs/claude-client.md, "Claude artifacts publish from
+   * one account"). Absent asks nothing.
+   */
+  artifactGate?: () => ArtifactVerdict | Promise<ArtifactVerdict>;
   /**
    * A one-shot Claude session that searches for the app (docs/web-search.md,
    * "Claude for other crewmates"): its only tool is the client's WebSearch,

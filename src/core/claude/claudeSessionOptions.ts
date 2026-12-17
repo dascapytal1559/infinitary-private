@@ -17,6 +17,7 @@ import {
   CLAUDE_REMOVED_CLIENT_TOOLS,
   CLAUDE_WEB_SEARCH_TOOL,
   claudeKeptClientSkills,
+  claudeArtifactGate,
   claudeSkillHooksGate,
   claudeWebSearchGate,
   claudeWebSearchResults,
@@ -312,8 +313,10 @@ function sessionHooks(
   searchGate?: HookCallback,
   actionGate?: HookCallback,
   afterGate?: HookCallback,
+  artifactGate?: HookCallback,
 ): Pick<Options, "hooks"> {
   const gates = [
+    ...(artifactGate ? [artifactGate] : []),
     ...(fence ? [fence] : []),
     ...(skillHooks ? [skillHooks] : []),
     ...(searchGate ? [searchGate] : []),
@@ -517,6 +520,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
           : undefined,
         attachment.actionGate?.hook,
         attachment.actionGate?.after,
+        coding && !fenced && spec.artifactGate ? claudeArtifactGate(spec.artifactGate) : undefined,
       ),
       ...("resume" in attachment.session
         ? { resume: attachment.session.resume }

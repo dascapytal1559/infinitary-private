@@ -437,6 +437,8 @@ export type CrewSupervisorOptions = {
     ) => import("@shared/hooks").HookRun[];
     copies: () => string;
   };
+  /** The Claude account that publishes Claude artifacts (docs/claude-client.md). */
+  artifactAccount?: import("../accounts/artifactAccount").ArtifactAccount;
   /** The app's routed web search, from the Web search list (docs/web-search.md). */
   webSearch?: import("../search/webSearchService").HomeWebSearch;
   /** The crew's pictures from a Codex plan, from the Image generation list (docs/image-generation.md). */
