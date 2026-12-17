@@ -1,4 +1,26 @@
 {
+  "settingsAccountJugglingArtifacts": "Claude アーティファクトは {account} で",
+  "settingsAccountJugglingAxisDays": "{count}日",
+  "settingsAccountJugglingAxisHours": "{count}時間",
+  "settingsAccountJugglingAxisReset": "リセット",
+  "settingsAccountJugglingCarveOuts": "例外",
+  "settingsAccountJugglingClaudeCount": {
+    "plural": "count",
+    "other": "Claudeアカウント {count}件"
+  },
+  "settingsAccountJugglingCurve": "スコアの曲線",
+  "settingsAccountJugglingCurveLabel": "倍率はリセットの7日前で{one}、2日前で{two}に上がり、そこから24時間前の{ten}まで直線的に上がり、リセットまで{ten}のままです。",
+  "settingsAccountJugglingDirect": "直接の指定",
+  "settingsAccountJugglingDirectWhere": "AI サブスクリプションの「優先」「一時停止」「使用先」",
+  "settingsAccountJugglingDotLabel": "{name}は{weight}です。",
+  "settingsAccountJugglingHeading": "アカウントの切り替え",
+  "settingsAccountJugglingIntro": "レベルがモデルを選びます。これらのルールが、その料金を負担するアカウントを選びます。",
+  "settingsAccountJugglingReserve": "一等航海士のアカウントは {percent}% を確保",
+  "settingsAccountJugglingRuleFour": "使い切ったアカウントは待たずに引き継ぐ",
+  "settingsAccountJugglingRuleOne": "優先度が最も高いものが先",
+  "settingsAccountJugglingRuleThree": "Fable など、モデル自体の上限を考慮する",
+  "settingsAccountJugglingRuleTwo": "リセットが近いほど重くなります(下の曲線を参照)",
+  "settingsAccountJugglingRules": "ルール",
   "settingsAccountsCount": {
     "plural": "count",
     "other": "{count}件のアカウント"

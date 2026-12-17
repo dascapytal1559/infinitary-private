@@ -1,4 +1,27 @@
 {
+  "settingsAccountJugglingArtifacts": "Claude-Artefakte auf {account}",
+  "settingsAccountJugglingAxisDays": "{count} T",
+  "settingsAccountJugglingAxisHours": "{count} Std.",
+  "settingsAccountJugglingAxisReset": "Reset",
+  "settingsAccountJugglingCarveOuts": "Ausnahmen",
+  "settingsAccountJugglingClaudeCount": {
+    "plural": "count",
+    "one": "{count} Claude-Konto",
+    "other": "{count} Claude-Konten"
+  },
+  "settingsAccountJugglingCurve": "Bewertungskurve",
+  "settingsAccountJugglingCurveLabel": "Der Faktor ist {one} sieben Tage vor dem Reset, steigt bei zwei Tagen auf {two}, dann linear auf {ten} bei 24 Stunden und bleibt bis zum Reset dort.",
+  "settingsAccountJugglingDirect": "Direkte Vorgabe",
+  "settingsAccountJugglingDirectWhere": "Bevorzugen, Pausieren und Verwenden für, in KI-Abos",
+  "settingsAccountJugglingDotLabel": "{name} liegt bei {weight}.",
+  "settingsAccountJugglingHeading": "Kontenjonglage",
+  "settingsAccountJugglingIntro": "Die Stufe wählt das Modell. Diese Regeln wählen das Konto, das dafür zahlt.",
+  "settingsAccountJugglingReserve": "Das Konto des ersten Offiziers behält {percent} % in Reserve",
+  "settingsAccountJugglingRuleFour": "Ein erschöpftes Konto gibt ab, statt zu warten",
+  "settingsAccountJugglingRuleOne": "Die höchste Priorität kommt zuerst",
+  "settingsAccountJugglingRuleThree": "Das eigene Limit eines Modells beachten, z. B. Fable",
+  "settingsAccountJugglingRuleTwo": "Ein näherer Reset zählt mehr, siehe Kurve unten",
+  "settingsAccountJugglingRules": "Regeln",
   "settingsAccountsCount": {
     "plural": "count",
     "one": "{count} Konto",

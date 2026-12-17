@@ -1,7 +1,7 @@
 import { usedOn } from "@shared/accountUseOn";
 import { isOneActiveProvider } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
-import { compareRunOutRoom } from "@shared/quotaSignals";
+import { compareRunOutRoom, FLAGSHIP_RESERVE_FLOOR_PERCENT } from "@shared/quotaSignals";
 import {
   allowanceRowProviderOf,
   effectiveFromProvider,
@@ -26,8 +26,8 @@ import type { PlacedWorkData, PlacedWorkScores } from "./placedWork";
  * it out is never a candidate (`usedOn`), whatever else would rank it.
  */
 
-/** The flagship keeps this much headroom in reserve from crewmate burn. */
-export const FLAGSHIP_RESERVE_FLOOR_PERCENT = 15;
+/** Defined beside the curve in `@shared/quotaSignals`, which Settings draws too. */
+export { FLAGSHIP_RESERVE_FLOOR_PERCENT };
 
 /**
  * The accounts one computer holds, as the selector reads them: the home's

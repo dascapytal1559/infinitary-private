@@ -1,4 +1,27 @@
 {
+  "settingsAccountJugglingArtifacts": "Claude artifacts on {account}",
+  "settingsAccountJugglingAxisDays": "{count}d",
+  "settingsAccountJugglingAxisHours": "{count}h",
+  "settingsAccountJugglingAxisReset": "reset",
+  "settingsAccountJugglingCarveOuts": "Carve-outs",
+  "settingsAccountJugglingClaudeCount": {
+    "plural": "count",
+    "one": "{count} Claude account",
+    "other": "{count} Claude accounts"
+  },
+  "settingsAccountJugglingCurve": "Scoring curve",
+  "settingsAccountJugglingCurveLabel": "The multiplier is {one} at seven days before the reset, rises to {two} at two days, then climbs in a straight line to {ten} at 24 hours and stays there until the reset.",
+  "settingsAccountJugglingDirect": "Direct preference",
+  "settingsAccountJugglingDirectWhere": "Prefer, Pause and Use on, in AI subscriptions",
+  "settingsAccountJugglingDotLabel": "{name} sits at {weight}.",
+  "settingsAccountJugglingHeading": "Account juggling",
+  "settingsAccountJugglingIntro": "The level picks the model. These rules pick the account that pays for it.",
+  "settingsAccountJugglingReserve": "First mate's account reserves {percent}%",
+  "settingsAccountJugglingRuleFour": "A used-up account hands over instead of waiting",
+  "settingsAccountJugglingRuleOne": "The highest priority goes first",
+  "settingsAccountJugglingRuleThree": "Consider a model's own limit, e.g. Fable",
+  "settingsAccountJugglingRuleTwo": "A closer reset counts for more, see curve below",
+  "settingsAccountJugglingRules": "Rules",
   "settingsAccountsCount": {
     "plural": "count",
     "one": "{count} account",

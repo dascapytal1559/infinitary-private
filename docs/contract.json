@@ -27384,6 +27384,10 @@
                           "pinned": {
                             "type": "boolean"
                           },
+                          "artifactAccount": {
+                            "type": "boolean",
+                            "const": true
+                          },
                           "keepGoingOnCredits": {
                             "type": "boolean"
                           },
@@ -52034,6 +52038,10 @@
             "pinned": {
               "type": "boolean"
             },
+            "artifactAccount": {
+              "type": "boolean",
+              "const": true
+            },
             "keepGoingOnCredits": {
               "type": "boolean"
             },
@@ -52262,6 +52270,10 @@
               },
               "pinned": {
                 "type": "boolean"
+              },
+              "artifactAccount": {
+                "type": "boolean",
+                "const": true
               },
               "keepGoingOnCredits": {
                 "type": "boolean"
@@ -52496,6 +52508,10 @@
               },
               "pinned": {
                 "type": "boolean"
+              },
+              "artifactAccount": {
+                "type": "boolean",
+                "const": true
               },
               "keepGoingOnCredits": {
                 "type": "boolean"
@@ -160756,6 +160772,10 @@
                     "pinned": {
                       "type": "boolean"
                     },
+                    "artifactAccount": {
+                      "type": "boolean",
+                      "const": true
+                    },
                     "keepGoingOnCredits": {
                       "type": "boolean"
                     },
@@ -181794,6 +181814,10 @@
                           "pinned": {
                             "type": "boolean"
                           },
+                          "artifactAccount": {
+                            "type": "boolean",
+                            "const": true
+                          },
                           "keepGoingOnCredits": {
                             "type": "boolean"
                           },
@@ -184411,6 +184435,10 @@
                           },
                           "pinned": {
                             "type": "boolean"
+                          },
+                          "artifactAccount": {
+                            "type": "boolean",
+                            "const": true
                           },
                           "keepGoingOnCredits": {
                             "type": "boolean"
@@ -190214,6 +190242,10 @@
                   },
                   "pinned": {
                     "type": "boolean"
+                  },
+                  "artifactAccount": {
+                    "type": "boolean",
+                    "const": true
                   },
                   "keepGoingOnCredits": {
                     "type": "boolean"

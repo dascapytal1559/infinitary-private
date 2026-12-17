@@ -1,4 +1,26 @@
 {
+  "settingsAccountJugglingArtifacts": "Tác phẩm Claude trên {account}",
+  "settingsAccountJugglingAxisDays": "{count} ngày",
+  "settingsAccountJugglingAxisHours": "{count} giờ",
+  "settingsAccountJugglingAxisReset": "đặt lại",
+  "settingsAccountJugglingCarveOuts": "Ngoại lệ",
+  "settingsAccountJugglingClaudeCount": {
+    "plural": "count",
+    "other": "{count} tài khoản Claude"
+  },
+  "settingsAccountJugglingCurve": "Đường cong điểm",
+  "settingsAccountJugglingCurveLabel": "Hệ số là {one} khi còn bảy ngày đến lần đặt lại, lên {two} khi còn hai ngày, rồi tăng theo đường thẳng đến {ten} khi còn 24 giờ và giữ nguyên đến lúc đặt lại.",
+  "settingsAccountJugglingDirect": "Ưu tiên trực tiếp",
+  "settingsAccountJugglingDirectWhere": "Ưu tiên, Tạm dừng và Dùng cho, trong Gói đăng ký AI",
+  "settingsAccountJugglingDotLabel": "{name} ở mức {weight}.",
+  "settingsAccountJugglingHeading": "Luân chuyển tài khoản",
+  "settingsAccountJugglingIntro": "Mức chọn mô hình. Các quy tắc này chọn tài khoản trả tiền cho nó.",
+  "settingsAccountJugglingReserve": "Tài khoản thuyền phó giữ lại {percent}%",
+  "settingsAccountJugglingRuleFour": "Tài khoản đã dùng hết sẽ chuyển giao thay vì chờ",
+  "settingsAccountJugglingRuleOne": "Ưu tiên cao nhất đi trước",
+  "settingsAccountJugglingRuleThree": "Cân nhắc giới hạn riêng của mô hình, ví dụ Fable",
+  "settingsAccountJugglingRuleTwo": "Lần đặt lại càng gần thì càng được tính nặng, xem đường cong bên dưới",
+  "settingsAccountJugglingRules": "Quy tắc",
   "settingsAccountsCount": {
     "plural": "count",
     "other": "{count} tài khoản"

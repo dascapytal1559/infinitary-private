@@ -1413,14 +1413,14 @@ export const BASELINE: Record<string, Record<string, string>> = {
   "src/core/orchestrator/runWatch.ts": {
     RUN_WATCH_LIMIT: "refused in words; read it with read_workflow once a slot is free",
   },
+  "src/shared/quotaSignals.ts": {
+    FLAGSHIP_RESERVE_FLOOR_PERCENT: "none needed: only quoted in the reason; the flagship goes last anyway",
+  },
   "src/core/pi/cardTool.ts": {
     STABLE_CARD_ID_MAX: "refused in words naming 64; choose a shorter kebab-case id",
   },
   "src/core/quota/fetchQuota.ts": {
     CLAUDE_RATE_LIMIT_BACKOFF_MS: "waited out (or a longer retry-after); the last reading serves",
-  },
-  "src/core/routing/accountRouter.ts": {
-    FLAGSHIP_RESERVE_FLOOR_PERCENT: "none needed: only quoted in the reason; the flagship goes last anyway",
   },
   "src/core/storage/inboxStore.ts": {
     INBOX_ATTEMPT_MAX: "set aside; the first mate is told, with the guidance, to act on it",

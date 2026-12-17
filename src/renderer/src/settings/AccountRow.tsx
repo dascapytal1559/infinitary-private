@@ -244,6 +244,7 @@ export function AccountRow({
   account,
   providerName,
   quotaRow,
+  claudeNumber,
   isFlagship,
   hasModels,
   renaming,
@@ -279,6 +280,8 @@ export function AccountRow({
   account: AccountView;
   providerName: string;
   quotaRow?: QuotaProviderView;
+  /** The number Account juggling and the panels give this Claude account; absent with one account. */
+  claudeNumber?: string;
   isFlagship: boolean;
   hasModels: boolean;
   renaming: boolean;
@@ -553,6 +556,18 @@ export function AccountRow({
                     <span className="fm-subs-prov-inline">{providerName} · </span>
                     {account.label}
                   </span>
+                  {claudeNumber ? (
+                    <span
+                      data-account-number=""
+                      style={{
+                        fontFamily: "var(--font-mono)",
+                        fontSize: "var(--text-xs)",
+                        color: "var(--fg-3)",
+                      }}
+                    >
+                      {claudeNumber}
+                    </span>
+                  ) : null}
                   {/* A one-at-a-time provider's account in use shows by its lit stop, in a group. */}
                   {account.pinned && !isOneActiveProvider(account.providerId) && (
                     <AccountMark

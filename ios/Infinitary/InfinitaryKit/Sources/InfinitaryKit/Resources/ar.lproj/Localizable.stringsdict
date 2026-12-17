@@ -4635,6 +4635,30 @@
       <string>هل تعطي الأسرار إلى %1$ld برنامج؟</string>
     </dict>
   </dict>
+  <key>settingsAccountJugglingClaudeCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld حساب Claude</string>
+      <key>one</key>
+      <string>%1$ld حساب Claude</string>
+      <key>two</key>
+      <string>%1$ld حسابا Claude</string>
+      <key>few</key>
+      <string>%1$ld حسابات Claude</string>
+      <key>many</key>
+      <string>%1$ld حسابًا من Claude</string>
+      <key>other</key>
+      <string>%1$ld حساب Claude</string>
+    </dict>
+  </dict>
   <key>settingsAccountsCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

@@ -4968,6 +4968,27 @@
     <string name="sentPictureGone">저장된 사본이 없습니다</string>
     <string name="sentPictureUnnamed">사진</string>
     <string name="sentPicturesViewerTitle">보낸 사진</string>
+    <string name="settingsAccountJugglingArtifacts">Claude 아티팩트는 %1$s에서</string>
+    <string name="settingsAccountJugglingAxisDays">%1$s일</string>
+    <string name="settingsAccountJugglingAxisHours">%1$s시간</string>
+    <string name="settingsAccountJugglingAxisReset">초기화</string>
+    <string name="settingsAccountJugglingCarveOuts">예외</string>
+    <plurals name="settingsAccountJugglingClaudeCount">
+        <item quantity="other">Claude 계정 %1$s개</item>
+    </plurals>
+    <string name="settingsAccountJugglingCurve">점수 곡선</string>
+    <string name="settingsAccountJugglingCurveLabel">배율은 초기화 7일 전에 %1$s, 2일 전에 %3$s로 오르고, 이후 24시간 전의 %2$s까지 직선으로 올라 초기화까지 유지됩니다.</string>
+    <string name="settingsAccountJugglingDirect">직접 지정</string>
+    <string name="settingsAccountJugglingDirectWhere">AI 구독의 우선 사용, 일시 정지, 사용 범위</string>
+    <string name="settingsAccountJugglingDotLabel">%1$s은(는) %2$s입니다.</string>
+    <string name="settingsAccountJugglingHeading">계정 돌려쓰기</string>
+    <string name="settingsAccountJugglingIntro">레벨이 모델을 고르고, 이 규칙이 그 비용을 낼 계정을 고릅니다.</string>
+    <string name="settingsAccountJugglingReserve">일등항해사 계정은 %1$s%%를 남겨 둠</string>
+    <string name="settingsAccountJugglingRuleFour">다 쓴 계정은 기다리지 않고 넘겨줌</string>
+    <string name="settingsAccountJugglingRuleOne">우선순위가 가장 높은 것이 먼저</string>
+    <string name="settingsAccountJugglingRuleThree">Fable처럼 모델 자체의 한도를 고려</string>
+    <string name="settingsAccountJugglingRuleTwo">초기화가 가까울수록 더 크게 반영(아래 곡선 참고)</string>
+    <string name="settingsAccountJugglingRules">규칙</string>
     <plurals name="settingsAccountsCount">
         <item quantity="other">계정 %1$s개</item>
     </plurals>

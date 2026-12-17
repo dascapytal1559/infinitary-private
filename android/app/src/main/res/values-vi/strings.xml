@@ -4968,6 +4968,27 @@
     <string name="sentPictureGone">Bản sao đã lưu không còn nữa</string>
     <string name="sentPictureUnnamed">Ảnh</string>
     <string name="sentPicturesViewerTitle">Ảnh bạn đã gửi</string>
+    <string name="settingsAccountJugglingArtifacts">Tác phẩm Claude trên %1$s</string>
+    <string name="settingsAccountJugglingAxisDays">%1$s ngày</string>
+    <string name="settingsAccountJugglingAxisHours">%1$s giờ</string>
+    <string name="settingsAccountJugglingAxisReset">đặt lại</string>
+    <string name="settingsAccountJugglingCarveOuts">Ngoại lệ</string>
+    <plurals name="settingsAccountJugglingClaudeCount">
+        <item quantity="other">%1$s tài khoản Claude</item>
+    </plurals>
+    <string name="settingsAccountJugglingCurve">Đường cong điểm</string>
+    <string name="settingsAccountJugglingCurveLabel">Hệ số là %1$s khi còn bảy ngày đến lần đặt lại, lên %3$s khi còn hai ngày, rồi tăng theo đường thẳng đến %2$s khi còn 24 giờ và giữ nguyên đến lúc đặt lại.</string>
+    <string name="settingsAccountJugglingDirect">Ưu tiên trực tiếp</string>
+    <string name="settingsAccountJugglingDirectWhere">Ưu tiên, Tạm dừng và Dùng cho, trong Gói đăng ký AI</string>
+    <string name="settingsAccountJugglingDotLabel">%1$s ở mức %2$s.</string>
+    <string name="settingsAccountJugglingHeading">Luân chuyển tài khoản</string>
+    <string name="settingsAccountJugglingIntro">Mức chọn mô hình. Các quy tắc này chọn tài khoản trả tiền cho nó.</string>
+    <string name="settingsAccountJugglingReserve">Tài khoản thuyền phó giữ lại %1$s%%</string>
+    <string name="settingsAccountJugglingRuleFour">Tài khoản đã dùng hết sẽ chuyển giao thay vì chờ</string>
+    <string name="settingsAccountJugglingRuleOne">Ưu tiên cao nhất đi trước</string>
+    <string name="settingsAccountJugglingRuleThree">Cân nhắc giới hạn riêng của mô hình, ví dụ Fable</string>
+    <string name="settingsAccountJugglingRuleTwo">Lần đặt lại càng gần thì càng được tính nặng, xem đường cong bên dưới</string>
+    <string name="settingsAccountJugglingRules">Quy tắc</string>
     <plurals name="settingsAccountsCount">
         <item quantity="other">%1$s tài khoản</item>
     </plurals>
