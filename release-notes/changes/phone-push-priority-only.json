@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "phone-push-priority-only",
+      "kind": "improvement",
+      "area": "devices",
+      "title": "The fork's iPhone app notifies you only of priority cards",
+      "body": "Your Mac now sends the fork's iPhone app a notification only for a card the first mate marks as a priority, so routine decisions, notes and replies no longer reach your phone while the app is closed. Every card still waits on the stage, and the app shows each new one while it is open.",
+      "noPicture": "Nothing on a screen changes; the iPhone receives fewer notifications.",
+      "noDocsSite": "No docs site page covers the fork's phone build.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

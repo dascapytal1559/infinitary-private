@@ -31,11 +31,13 @@ let authorities: ConstructorParameters<typeof ApnsClient>[0];
 let key: ApnsKey;
 let publicKey: KeyObject;
 
+/** A priority card's notice: a direct phone is pushed no other. */
 const NOTICE = {
   kind: "card" as const,
   cardId: "card-launch-week",
   title: "Plan the launch week",
   body: "Three dates fit; pick one.",
+  priority: true as const,
 };
 
 beforeEach(async () => {
@@ -158,6 +160,7 @@ describe("a direct card push", () => {
       alert: { body: "A card is ready" },
       sound: "default",
       "mutable-content": 1,
+      "interruption-level": "time-sensitive",
     });
     expect(openAsThePhone(phone.key, body.sealed)).toMatchObject({
       title: NOTICE.title,
@@ -167,22 +170,29 @@ describe("a direct card push", () => {
       expect(post?.body).not.toContain(word);
   });
 
-  it("is time-sensitive only for a priority card", async () => {
+  // The captain's ask: the fork's phone is notified of priority cards alone, not of every decision.
+  it("goes only for a priority card, never an ordinary decision or reply", async () => {
     const phone = direct();
     const { pushes, client } = sender(() => [phone]);
+    pushes.send({
+      kind: "card",
+      cardId: "card-pick-venue",
+      title: "Decision",
+      body: "Pick the venue\nTwo halls are free that week.",
+    });
+    pushes.send({
+      kind: "reply",
+      cardId: "card-venue-answer",
+      title: "Reply",
+      body: "Pick the venue\nThe east hall holds 200.",
+    });
     pushes.send(NOTICE);
-    pushes.send({ ...NOTICE, cardId: "card-incident", priority: true });
     await pushes.settled();
     client.close();
 
-    const levelOf = (cardId: string) => {
-      const sent = received
-        .map((post) => JSON.parse(post.body))
-        .find((body) => openAsThePhone(phone.key, body.sealed).cardId === cardId);
-      return sent.aps["interruption-level"];
-    };
-    expect(levelOf("card-incident")).toBe("time-sensitive");
-    expect(levelOf(NOTICE.cardId)).toBeUndefined();
+    expect(
+      received.map((post) => openAsThePhone(phone.key, JSON.parse(post.body).sealed).cardId),
+    ).toEqual([NOTICE.cardId]);
   });
 
   it("withdraws quietly: a background push that wakes the app, delivered once", async () => {

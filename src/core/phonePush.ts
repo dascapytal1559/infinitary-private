@@ -230,10 +230,10 @@ export class PhonePushes {
   }
 
   /**
-   * Sends one card-worthy moment to every phone that asked; never waits for
-   * the relay. A phone the relay asked to wait is skipped until the wait
-   * ends: Apple keeps only an app's newest push, and the card stays on the
-   * stage for when the phone opens.
+   * Sends one card-worthy moment to every phone that asked, a direct phone
+   * only a priority card's; never waits for the relay. A phone the relay
+   * asked to wait is skipped until the wait ends: Apple keeps only an app's
+   * newest push, and the card stays on the stage for when the phone opens.
    */
   send(notice: CardNotice): void {
     const now = this.now();
@@ -256,6 +256,10 @@ export class PhonePushes {
     const posts: Promise<void>[] = [];
     for (const target of this.options.targets()) {
       const { deviceId } = target;
+      // Only the fork's own phone app is pushed directly, and it is notified
+      // of priority cards alone, so routine decisions never interrupt the
+      // phone; relay phones keep upstream's rule (FORK.md).
+      if ("direct" in target.registration && !notice.priority) continue;
       if (now < (this.waiting.get(deviceId) ?? 0)) continue;
       this.waiting.delete(deviceId);
       posts.push(this.pushCard(target, card, true, notice.priority === true));
