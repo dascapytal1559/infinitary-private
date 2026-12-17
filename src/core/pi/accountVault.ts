@@ -122,6 +122,8 @@ type Registry = {
   oneActiveMigrated?: string[];
   /** The Claude account that publishes Claude artifacts, saved once by its id (`artifactAccount`). */
   artifactAccount?: string;
+  /** Tasks kept on the artifact account until they end (`artifactHolds`). */
+  artifactHolds?: string[];
 };
 
 export type { AccountVaultOptions } from "./accountVaultOptions";
@@ -1439,8 +1441,8 @@ export class AccountVault {
    * saved once: the first Claude account of this list, the first time one
    * exists, and never again chosen by position, so removing another account
    * leaves it where it was. It stays saved, answering an id no account has
-   * any more, when its own account is removed; only `setArtifactAccount`
-   * changes it.
+   * any more, when its own account is removed; only `setArtifactAccount`,
+   * the first mate's `account-artifact` on the captain's word, changes it.
    */
   artifactAccount(): string | undefined {
     const saved = this.registry.artifactAccount;
@@ -1460,6 +1462,22 @@ export class AccountVault {
     }
     this.registry.artifactAccount = accountId;
     this.saveRegistry();
+  }
+
+  /** The tasks kept on the artifact account, by id (`ArtifactAccount.hold`). */
+  artifactHolds(): readonly string[] {
+    return this.registry.artifactHolds ?? [];
+  }
+
+  /**
+   * Saves the whole list of held tasks. While the registry file could not
+   * be read the list stays in memory only: saving then would write over the
+   * accounts in that file.
+   */
+  setArtifactHolds(taskIds: readonly string[]): void {
+    if (taskIds.length > 0) this.registry.artifactHolds = [...taskIds];
+    else delete this.registry.artifactHolds;
+    if (!this.registryUnread) this.saveRegistry();
   }
 
   /** Selection bookkeeping: the round-robin cursor among unknown quota. */
@@ -1697,6 +1715,7 @@ export class AccountVault {
           ...(typeof raw.artifactAccount === "string" && raw.artifactAccount
             ? { artifactAccount: raw.artifactAccount }
             : {}),
+          ...readArtifactHolds(raw.artifactHolds),
         };
       }
     } catch (error) {
@@ -1716,4 +1735,11 @@ export class AccountVault {
     });
     chmodSync(this.registryPath(), 0o600);
   }
+}
+
+/** The saved held tasks, keeping only ids: a hand-edited or damaged list holds nothing else. */
+function readArtifactHolds(raw: unknown): { artifactHolds?: string[] } {
+  if (!Array.isArray(raw)) return {};
+  const ids = raw.filter((id): id is string => typeof id === "string" && id.length > 0);
+  return ids.length > 0 ? { artifactHolds: ids } : {};
 }

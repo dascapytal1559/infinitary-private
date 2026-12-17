@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "artifact-account-way-back",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "Choose another account for Claude artifacts",
+      "body": "If the Claude account that publishes artifacts is removed, ask the first mate to use another of your Claude accounts instead, and crewmates publish from it again. A crewmate waiting for that account's allowance to reset now keeps waiting there after Infinitary restarts, instead of being moved to another account.",
+      "noPicture": "The change is which account a publish runs on and what a restart keeps, not anything drawn on screen.",
+      "noDocsSite": "No docs site page covers Claude artifacts or which account a crewmate publishes from.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

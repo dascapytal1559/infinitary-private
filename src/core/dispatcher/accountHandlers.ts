@@ -16,6 +16,7 @@ type AccountHandlers = {
     | "inf:accounts:allowance-reader"
     | "inf:accounts:allowance-reader-check"
     | "inf:accounts:budget"
+    | "inf:accounts:artifact"
     | "inf:accounts:allowance-reader-offers"
     | "inf:accounts:allowance-reader-offer"
     | "inf:spent-starts"
@@ -73,6 +74,10 @@ export function accountHandlers(services: CoreServices): AccountHandlers {
     "inf:accounts:allowance-reader-check": (command, deviceId) => at(deviceId).checkReader(command),
     "inf:accounts:budget": async (accountId, budget) => {
       await services.setBudget(accountId, budget);
+      return { ok: true as const };
+    },
+    "inf:accounts:artifact": (accountId) => {
+      services.vault.setArtifactAccount(accountId);
       return { ok: true as const };
     },
     "inf:accounts:use-on": async (accountId, projects, deviceId) => {

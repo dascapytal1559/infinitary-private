@@ -124,8 +124,8 @@ The conversation's transcript is in the folder it last ran in, so before resumin
 
 Fork departure (`FORK.md`).
 One Claude account publishes Claude artifacts: the first account of the vault's list of Claude accounts, saved once by its id (`AccountVault.artifactAccount`, in the registry beside the pins).
-No account name or id is written in the code and no screen changes it; `AccountVault.setArtifactAccount` is the one way to save another, and nothing in the app calls it yet.
-Removing another account never changes which one is saved, and removing the saved account leaves its id saved, so the call is refused rather than handed to the next account.
+No account name or id is written in the code and no screen changes it: the first mate saves another on the captain's typed words, with the own-words `account-artifact` line (`inf:accounts:artifact`, `AccountVault.setArtifactAccount`).
+Removing another account never changes which one is saved, and removing the saved account leaves its id saved, so the call is refused rather than handed to the next account, and the refusal tells the crewmate to report it so the first mate can save another.
 Artifacts already published are not touched.
 
 The client's Artifact tool stays on by name, and each Claude crewmate session on this Mac asks a `PreToolUse` gate before every call (`claudeArtifactGate`, `SessionSpec.artifactGate`, bound by `crewArtifacts`).
@@ -139,7 +139,8 @@ The client's Artifact tool stays on by name, and each Claude crewmate session on
 
 A saved account whose allowance is used up still takes the move: the task waits there for the reset.
 A task that asked to publish is never handed to another account while it waits, because `startClaudeAccountCards` leaves it out of the run-out move and out of the switch card's waiting list (`ArtifactAccount.holds`).
-That hold is kept in memory, so a restart forgets it; the task then moves like any other when its account is spent.
+The vault saves the held tasks' ids in its registry beside the saved account (`AccountVault.artifactHolds`), so a hold outlasts a restart.
+A hold ends with its task: a close or a deletion drops it, and one that ended while the app was not running is dropped at start (`releaseHoldsAsTasksEnd`).
 A conversation on a computer that runs work is not gated: the saved account is one of this Mac's own.
 
 Never let a test or probe start a real Claude sign-in.

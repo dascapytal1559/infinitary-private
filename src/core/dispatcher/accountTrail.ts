@@ -35,6 +35,14 @@ export function accountTrail(
       step: { target, from: preferred(before), to: preferred(after) },
     };
   }
+  if (name === "account-artifact") {
+    // The saved account, by id; none is marked while the saved one is removed.
+    const saved = (list: AccountView[]) => list.find((a) => a.artifactAccount)?.id ?? null;
+    return {
+      value: { accountId: account?.label ?? args[0] },
+      step: { target: "", from: saved(before), to: saved(after) },
+    };
+  }
   const named = account?.label ?? args[0];
   const value = {
     accountId: where ? `${named} ${where}` : named,

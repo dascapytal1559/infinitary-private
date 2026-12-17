@@ -6,7 +6,7 @@ import { parseOfferingKey } from "@shared/modelSlots";
 import { runAntigravityMultiAccount, runComingSoonProviders } from "@shared/providers";
 import type { ComputerSignIns } from "@shared/signIns";
 import { branchWorkGoesInto } from "@shared/workingBranch";
-import { ArtifactAccount } from "./accounts/artifactAccount";
+import { ArtifactAccount, releaseHoldsAsTasksEnd } from "./accounts/artifactAccount";
 import { startHomeAccountCards } from "./accounts/homeAccountCards";
 import { startHomeAccountUpkeep } from "./accounts/homeAccountUpkeep";
 import { createOwnAccounts } from "./accounts/ownAccounts";
@@ -932,7 +932,10 @@ export async function createServices(
     },
     allowsTask: (accountId, taskId) =>
       homeRouting.accounts.allows(accountId, homeRouting.accounts.projectOf(taskId)),
+    held: () => vault.artifactHolds(),
+    keep: (taskIds) => vault.setArtifactHolds(taskIds),
   });
+  releaseHoldsAsTasksEnd(artifactAccount, tasks);
   // The crew's restore draws each open merge card's project-files line, which
   // names rules the scheduler keeps, but startHomeAutomation makes the
   // scheduler only once the supervisor exists: until then the line names each

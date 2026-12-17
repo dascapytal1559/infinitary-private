@@ -7,10 +7,13 @@
  * on another moves its task to the saved account between turns, with its
  * conversation, through the account switch (`switchTaskAccount`); the task
  * stays there, waiting for its reset when the allowance is spent, and is
- * never handed to another account by the run-out move. A saved account that
- * is removed, paused, signed out or not used on the task's project refuses
- * the call with that reason.
+ * never handed to another account by the run-out move, until the task ends.
+ * A saved account that is removed, paused, signed out or not used on the
+ * task's project refuses the call with that reason; the first mate saves
+ * another on the captain's word (`account-artifact`).
  */
+
+import type { TaskService } from "../tasks/taskService";
 
 /** What the gate reads of one account; absent when the vault no longer has it. */
 export type ArtifactAccountRow = {
@@ -28,6 +31,12 @@ export type ArtifactAccountFacts = {
   account(accountId: string): ArtifactAccountRow | undefined;
   /** Whether the account's Use on allows the task's project. */
   allowsTask(accountId: string, taskId: string): boolean;
+  /**
+   * The held tasks' ids as saved, so a restart keeps every hold
+   * (`AccountVault.artifactHolds`); `keep` saves the whole list.
+   */
+  held(): readonly string[];
+  keep(taskIds: readonly string[]): void;
 };
 
 export type ArtifactDecision =
@@ -38,16 +47,14 @@ export type ArtifactDecision =
 // i18n-exempt: served to the crewmate's model as a refused call
 const REASONS = {
   none: "no Claude account is saved for it.",
-  removed: "it has been removed.",
+  removed:
+    "it has been removed. Say so in your report: the first mate saves another Claude account for it on the captain's word.",
   paused: (label: string) => `${label} is paused.`,
   signedOut: (label: string) => `${label} is signed out.`,
   notHere: (label: string) => `${label} is not used on this project.`,
 };
 
 export class ArtifactAccount {
-  /** Tasks that asked to publish: kept on the saved account, never run-out moved. */
-  private readonly held = new Set<string>();
-
   constructor(private readonly facts: ArtifactAccountFacts) {}
 
   /** What an Artifact call by `taskId`, running on `accountId`, does. */
@@ -68,15 +75,40 @@ export class ArtifactAccount {
     return this.facts.saved();
   }
 
-  /** The task asked to publish from another account: keep it on the saved one from now on. */
+  /** The task asked to publish from another account: keep it on the saved one until it ends. */
   hold(taskId: string): void {
-    this.held.add(taskId);
+    const held = this.facts.held();
+    if (!held.includes(taskId)) this.facts.keep([...held, taskId]);
   }
 
   /** Whether the task is kept on the saved account (`hold`). */
   holds(taskId: string): boolean {
-    return this.held.has(taskId);
+    return this.facts.held().includes(taskId);
   }
+
+  /** Drops the hold of every task that has ended: closed, or no longer in the record. */
+  releaseEnded(isOpen: (taskId: string) => boolean): void {
+    const held = this.facts.held();
+    if (held.length === 0) return;
+    const kept = held.filter(isOpen);
+    if (kept.length !== held.length) this.facts.keep(kept);
+  }
+}
+
+/**
+ * Ends each hold with its task: a close or a deletion while the app runs, and
+ * one that happened while it was not running, at once.
+ */
+export function releaseHoldsAsTasksEnd(
+  artifacts: Pick<ArtifactAccount, "releaseEnded">,
+  tasks: Pick<TaskService, "get" | "isClosed" | "onChange">,
+): () => void {
+  const open = (taskId: string) => {
+    const record = tasks.get(taskId);
+    return record !== undefined && !tasks.isClosed(record);
+  };
+  artifacts.releaseEnded(open);
+  return tasks.onChange(() => artifacts.releaseEnded(open));
 }
 
 function refuse(reason: string): ArtifactDecision {

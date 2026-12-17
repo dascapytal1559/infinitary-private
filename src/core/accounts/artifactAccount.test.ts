@@ -2,14 +2,23 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { describe, expect, it } from "vitest";
+import { freshDatabase } from "../../../tests/helpers/database";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { claudeArtifactGate } from "../claude/claudeClientTools";
+import { accountHandlers } from "../dispatcher/accountHandlers";
 import { crewArtifacts } from "../orchestrator/crewArtifacts";
 import { CrewTurn } from "../orchestrator/crewTurn";
 import { appPathsFor } from "../paths";
 import { AccountVault } from "../pi/accountVault";
+import { actionRequest } from "../pi/appTools";
+import { seedTask } from "../tasks/seedTask";
+import { TaskService } from "../tasks/taskService";
 import type { AccountBackend } from "./accountBackend";
-import { ArtifactAccount, type ArtifactAccountRow } from "./artifactAccount";
+import {
+  ArtifactAccount,
+  type ArtifactAccountRow,
+  releaseHoldsAsTasksEnd,
+} from "./artifactAccount";
 
 // The captain's carve-out on SCR-386's card: Claude artifacts publish from one
 // saved account, "claude artifact on account1", and from no other.
@@ -28,10 +37,15 @@ function gateFor(
   rows: Record<string, ArtifactAccountRow | undefined>,
   options: { allows?: boolean; saved?: string | undefined } = {},
 ) {
+  let held: readonly string[] = [];
   const artifacts = new ArtifactAccount({
     saved: () => ("saved" in options ? options.saved : MAIN),
     account: (id) => rows[id],
     allowsTask: () => options.allows ?? true,
+    held: () => held,
+    keep: (ids) => {
+      held = ids;
+    },
   });
   const lines: string[] = [];
   const turn = new CrewTurn("idle");
@@ -194,5 +208,72 @@ describe("the saved account in the vault", () => {
     vault.setArtifactAccount("acct_two");
     expect(vault.artifactAccount()).toBe("acct_two");
     expect(() => vault.setArtifactAccount("acct_missing")).toThrow();
+  });
+
+  // Over the vault as services.ts builds it: every saved account is signed in here.
+  const gateOver = (vault: AccountVault) =>
+    new ArtifactAccount({
+      saved: () => vault.artifactAccount(),
+      account: (id) => {
+        const record = vault.get(id);
+        return record
+          ? { label: record.label, enabled: record.enabled, connected: true, spent: false }
+          : undefined;
+      },
+      allowsTask: () => true,
+      held: () => vault.artifactHolds(),
+      keep: (ids) => vault.setArtifactHolds(ids),
+    });
+
+  // INF-288: once the saved account was removed, every Artifact call was refused
+  // with no way in the app to save another.
+  it("saves another account on the first mate's line after the saved one is removed", async () => {
+    const { paths, vault } = vaultOf([claude("acct_one", "One"), claude("acct_two", "Two")]);
+    const artifacts = gateOver(vault);
+    expect(vault.artifactAccount()).toBe("acct_one");
+    await vault.remove("acct_one");
+    const refused = artifacts.decide("t1", "acct_two");
+    expect(refused.kind).toBe("refuse");
+    expect(refused.kind === "refuse" && refused.text).toContain("the first mate saves another");
+
+    const request = await actionRequest((async () => vault.list()) as never, "account-artifact", {
+      accountId: "acct_two",
+    });
+    await accountHandlers({ vault } as never)["inf:accounts:artifact"](...(request as [string]));
+
+    expect(artifacts.decide("t1", "acct_two")).toEqual({ kind: "publish" });
+    expect(AccountVault.create(paths, { backends: [backend()] }).artifactAccount()).toBe(
+      "acct_two",
+    );
+  });
+
+  // INF-288: the hold was kept in memory, so after a restart a held task on a
+  // spent saved account could be handed to another account by the run-out move.
+  it("keeps a task's hold across a restart until the task ends", () => {
+    const { paths, vault } = vaultOf([claude("acct_one", "One"), claude("acct_two", "Two")]);
+    const before = gateOver(vault);
+    for (const task of ["t-open", "t-closing", "t-gone"]) before.hold(task);
+
+    const restarted = gateOver(AccountVault.create(paths, { backends: [backend()] }));
+    expect(["t-open", "t-closing", "t-gone"].map((task) => restarted.holds(task))).toEqual([
+      true,
+      true,
+      true,
+    ]);
+
+    const tasks = new TaskService({ db: freshDatabase(), now: () => 10_000 });
+    seedTask(tasks, { id: "t-open", title: "Draw the release chart", status: "running" });
+    seedTask(tasks, { id: "t-closing", title: "Publish the pricing page", status: "running" });
+    // t-gone is not in the record: it ended while the app was not running.
+    releaseHoldsAsTasksEnd(restarted, tasks);
+    expect(restarted.holds("t-gone")).toBe(false);
+    expect(restarted.holds("t-closing")).toBe(true);
+
+    tasks.close("t-closing", { status: "done", reason: "merged", actor: "host" });
+    expect(restarted.holds("t-closing")).toBe(false);
+    expect(restarted.holds("t-open")).toBe(true);
+    expect(AccountVault.create(paths, { backends: [backend()] }).artifactHolds()).toEqual([
+      "t-open",
+    ]);
   });
 });

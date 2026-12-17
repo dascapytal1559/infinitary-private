@@ -1410,6 +1410,25 @@ const actionLines = {
     }),
     done: (v) => `account ${v.accountId} ${v.on ? "keeps going" : "stops"} on credits`,
   },
+  "account-artifact": {
+    area: "intelligence",
+    tier: "own-words",
+    change: "inf:accounts:artifact",
+    current: "inf:accounts:list",
+    value: z.strictObject({ accountId: z.string().min(1) }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "Save one of this computer's Claude accounts, by id, as the one that publishes Claude artifacts, only on typed captain words. No screen changes it. A crewmate's Artifact call on another account moves its task there; while the saved account is removed, every call is refused until another is saved. The saved account is the one marked artifactAccount.",
+    toRequest: (v) => [v.accountId],
+    readValue: (c) => ({
+      accounts: (c as AccountView[]).map((a) => ({
+        id: a.id,
+        provider: a.providerId,
+        artifactAccount: a.artifactAccount === true,
+      })),
+    }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    done: (v) => `account ${v.accountId} publishes Claude artifacts`,
+  },
   ...budgetLines,
   ...savedResetLines,
   ...allowanceReaderOfferLines,
