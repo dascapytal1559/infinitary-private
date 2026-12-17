@@ -23,7 +23,7 @@ import {
   yourBubble,
 } from "./lastTurn";
 import { type LaunchedApp, launchApp } from "./launch";
-import { intersects, minimumWindowSize, resizeWindow, settled } from "./layout";
+import { intersects, minimumWindowSize, type Rect, resizeWindow, settled, within } from "./layout";
 import {
   ANSWER_PROMPT_MARKER,
   MOCK_ANSWER_TITLE,
@@ -404,6 +404,7 @@ test("the newest messages show whole, Minimize folds them by mouse, key and comm
   const fold = page.locator("[data-last-turn-fold]");
   const replyHeight = async () => (await box(bubbleWords(mateBubble(page)))).height;
   let whole = 0;
+  let wholeReply: Rect = { x: 0, y: 0, width: 0, height: 0 };
   let folded = 0;
 
   await test.step("the reply shows whole on as many lines as it needs, with Minimize at its end", async () => {
@@ -418,6 +419,7 @@ test("the newest messages show whole, Minimize folds them by mouse, key and comm
       reply: await box(bubbleWords(mateBubble(page))),
       button: await box(fold),
     }));
+    wholeReply = reply;
     // It stands beside the reply's last line, past the reply's right edge.
     expect(button.y + button.height / 2).toBeGreaterThan(reply.y + reply.height - oneLine);
     expect(button.x).toBeGreaterThan(reply.x + reply.width);
@@ -443,7 +445,13 @@ test("the newest messages show whole, Minimize folds them by mouse, key and comm
   await test.step("Enter on the focused button shows them whole again", async () => {
     await pressKey(fold, "Enter");
     await expect(fold).toHaveAccessibleName(m.shellTopBarMinimize());
-    await expect.poll(async () => Math.abs((await replyHeight()) - whole)).toBeLessThan(0.5);
+    // Each box inside the other: the reply takes back the very box it had whole.
+    await expect
+      .poll(async () => {
+        const reply = await box(bubbleWords(mateBubble(page)));
+        return [...within(reply, wholeReply), ...within(wholeReply, reply)];
+      })
+      .toEqual([]);
     await expect(conversation(page)).toHaveCount(0);
   });
 
