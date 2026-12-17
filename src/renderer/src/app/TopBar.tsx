@@ -283,7 +283,7 @@ export function TopBar({ view, onSettings, onBack, backButtonRef }: TopBarProps)
           position: "absolute",
           top: 0,
           left: 0,
-          width: "calc(50% + var(--stage-shift, 0px))",
+          width: "calc(50% + var(--stage-shift))",
           height: 0,
           pointerEvents: "none",
         }}
