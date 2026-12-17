@@ -13,11 +13,11 @@ import { projectFocus, useProjectFocus } from "./projectFocus";
 
 /**
  * The top bar's project pill (docs/project-focus.md; the design skill's
- * components/core/ProjectFocus.prompt.md). At rest one pill sits centred in
- * the bar: All projects, or the focused project's name, with the Tasks
+ * components/core/ProjectFocus.prompt.md). At rest one pill sits in the bar
+ * over the stage's middle: All projects, or the focused project's name, with the Tasks
  * panel's waiting, working and idle marks and a right-pointing arrow, because the
  * projects open to the right of All projects. Pressing it opens the row,
- * centred on the bar: All projects, then one pill per project, each gliding
+ * centred on the same middle: All projects, then one pill per project, each gliding
  * out from where the pill was so the row fans out both ways, and at its end
  * the same arrow turned back, which folds the row again. Esc, a
  * press outside the row and a pick fold it too.
@@ -241,7 +241,7 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
   }, [state.openAsk]);
 
   // Measured once every pill is in the row: how many fit, where the row
-  // sits (centred on the bar), and where each pill glides from - the pill
+  // sits (centred on the stage's middle), and where each pill glides from - the pill
   // it opened out of.
   useLayoutEffect(() => {
     if (phase !== "measuring") return;
@@ -272,8 +272,10 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
     }
     const withMore = shown.length < projects.length;
     const rowWidth = total(shown, withMore);
-    // Centred on the bar, the same line as the folded pill, held inside the room.
-    const centred = (bar as HTMLElement).clientWidth / 2 - rowWidth / 2;
+    // Centred on the stage's middle, the same line as the folded pill
+    // (./projectFocus.css), held inside the room.
+    const shift = Number.parseFloat(getComputedStyle(bar).getPropertyValue("--stage-shift")) || 0;
+    const centred = (bar as HTMLElement).clientWidth / 2 + shift - rowWidth / 2;
     const left = Math.max(
       limits.left + EDGE_PX,
       Math.min(centred, limits.right - EDGE_PX - rowWidth),

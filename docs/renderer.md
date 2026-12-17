@@ -388,6 +388,7 @@ A panel's command that presses a button or asks the panel turns its side on firs
 A side that is off asks for no room: the docked-rail rules skip it, so `--rail-docked-left` or `--rail-docked-right` is 0 there, and `readShellLayout` reads 0 for it.
 The room the stage gives up is then the sum of the two asks (`railsWidth`), where with both sides on it is twice the larger, and a collapsed panel on the side still on asks nothing, as it does with both sides on.
 `--stage-shift` moves the stage's centre by half the difference of the rooms the two sides occupy, and `--stage-insets` is their sum, which the card layer, the message box and the first mate read.
+The top bar's project pill and its open row stand on that centre too, over the crew (`app/projectFocus.css`, `ProjectFocusControl.tsx`), and the bar measures its left part's room again when the shift moves the pill (`useRoomBeforePill`).
 Cards, threads, maximized views, browser pages, side-by-side columns and the message box keep the widths and the ladder they have with both sides on; a side being off only frees the room the rails would have kept.
 With both sides on, every width and place is what it would be without the switches.
 

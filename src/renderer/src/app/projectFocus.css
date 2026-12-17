@@ -15,8 +15,12 @@
   white-space: nowrap;
 }
 
+/* Over the stage's middle, where the crew and the message box stand: a side
+   switched off moves it by --stage-shift, which is 0 with both sides on
+   (docs/renderer.md, "Sides"). */
 [data-project-focus="closed"] {
-  left: 50%; /* physical: centred with translateX(-50%), which mirrors to itself */
+  /* physical: centred with translateX(-50%), which mirrors to itself, and --stage-shift is a physical offset */
+  left: calc(50% + var(--stage-shift, 0px));
   transform: translateX(-50%);
 }
 

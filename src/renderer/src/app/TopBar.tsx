@@ -110,6 +110,10 @@ function useRoomBeforePill(
     };
     const sizes = new ResizeObserver(measure);
     sizes.observe(barNode);
+    // A side switched off moves the pill with --stage-shift while nothing
+    // else resizes; the box that ends at the stage's middle does.
+    const middle = barNode.querySelector("[data-topbar-middle]");
+    if (middle) sizes.observe(middle);
     // The pill comes and goes with the projects, and opens into its row.
     const changes = new MutationObserver(measure);
     changes.observe(barNode, {
@@ -269,8 +273,21 @@ export function TopBar({ view, onSettings, onBack, backButtonRef }: TopBarProps)
         {/* The work notice put away with Not now, which reopens it (WorkSetupNotice). */}
         {view !== "settings" && <WorkSetupLine style={noDrag} />}
       </div>
-      {/* The project pill, centred: focus the window on one project (docs/project-focus.md). */}
+      {/* The project pill, over the stage's middle: focus the window on one project (docs/project-focus.md). */}
       {view !== "settings" && <ProjectFocusControl room={room} />}
+      {/* The bar up to the stage's middle, where the pill stands, for useRoomBeforePill. */}
+      <span
+        data-topbar-middle=""
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          width: "calc(50% + var(--stage-shift, 0px))",
+          height: 0,
+          pointerEvents: "none",
+        }}
+      />
       <div
         ref={endRef}
         style={{ display: "flex", alignItems: "center", gap: 6 }}
