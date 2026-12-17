@@ -20,7 +20,9 @@ const NAME_BYTES = 33;
 function load(): StartingApps {
   const system = koffi.load("/usr/lib/libSystem.B.dylib");
   // libSystem exports this without a public header; a release without it answers nothing here.
+  // i18n-exempt: a C signature for koffi
   const responsible = system.func("int responsibility_get_pid_responsible_for_pid(int pid)");
+  // i18n-exempt: a C signature for koffi
   const named = system.func("int proc_name(int pid, _Out_ uint8_t *buffer, uint32_t size)");
   return {
     of: (pid) => {

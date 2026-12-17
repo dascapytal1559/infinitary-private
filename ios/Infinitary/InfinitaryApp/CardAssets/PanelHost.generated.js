@@ -251356,9 +251356,15 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     started: string().max(64).optional()
   });
+  const sparedProgramSchema = object({
+    pid: number().int().positive(),
+    name: string().max(64),
+    app: string().max(64)
+  });
   const leftoversReportSchema = object({
     stops: array(stopOutcomeSchema),
     programs: array(programOutcomeSchema),
+    spared: array(sparedProgramSchema).optional(),
     handedTo: string().min(1).max(64).optional(),
     handed: number().int().nonnegative().optional(),
     holders: _enum(["checked", "unsupported", "unreadable"]),

@@ -223,7 +223,10 @@ export async function findFolderHolders(
   if (named.size === 0) return { status: "checked", holders: [] };
   const rows = listed ?? (await readProcesses());
   if (!rows) return { status: "unreadable" };
-  return { status: "checked", ...leftoverHolders(named, rows, { ...options, apps: startingApps() }) };
+  return {
+    status: "checked",
+    ...leftoverHolders(named, rows, { ...options, apps: startingApps() }),
+  };
 }
 
 /** The program's birth now, or undefined once it is gone or a zombie. */

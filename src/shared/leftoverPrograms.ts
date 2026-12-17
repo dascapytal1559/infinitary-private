@@ -222,6 +222,7 @@ export function leftoversLine(report: LeftoversReport): string {
   const spared = report.spared ?? [];
   for (const program of spared)
     parts.push(
+      // i18n-exempt: the timeline line is written in English, as its other parts are
       `${program.name || "a program"} (${program.pid}) was left running, as ${program.app || "the app it was started for"} was running before the task`,
     );
   if (report.holders === "unreadable") parts.push("its folders could not be checked for programs");
