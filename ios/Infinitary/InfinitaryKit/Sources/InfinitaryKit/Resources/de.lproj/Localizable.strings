@@ -2730,6 +2730,7 @@
 "modelWhyStepKind" = "1 Art";
 "modelWhyStepModel" = "3 Modell";
 "noticeAskInProject" = "%1$@ · %2$@";
+"noticePriority" = "Priorität";
 "noticeReadyToMerge" = "Bereit zum Zusammenführen";
 "noticeReply" = "Antwort";
 "nowPanelAllTags" = "Alle Tags";
@@ -7251,6 +7252,7 @@
 "uiCardKindAttention" = "Achtung";
 "uiCardKindDecision" = "Entscheidung";
 "uiCardKindNote" = "Notiz";
+"uiCardKindPriority" = "Priorität";
 "uiCardKindTask" = "Aufgabe";
 "uiCardListLabel" = "Karten, die auf dich warten";
 "uiCardListShow" = "Liste";

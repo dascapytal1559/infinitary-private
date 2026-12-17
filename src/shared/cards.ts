@@ -544,6 +544,19 @@ export function onStage(card: Pick<Card, "awaiting" | "sentBackAt">): boolean {
 }
 
 /**
+ * The priority number of a card its first-mate author marked `priority`: far
+ * above every other band (a note 15, a decision 30, the app's own cards 25
+ * and 40, and the `topPriority` raises above those), so `compareStack` puts
+ * it first in every surface that orders by it.
+ */
+export const PRIORITY_CARD_BAND = 1_000_000;
+
+/** Whether a card sits in the priority band. */
+export function isPriorityCard(card: Pick<Card, "priority">): boolean {
+  return card.priority >= PRIORITY_CARD_BAND;
+}
+
+/**
  * The stack's order, which the core snapshot owns: card priority, the passed-in
  * task rank of the work a card asks about (0 first), then oldest.
  */

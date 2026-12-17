@@ -3054,6 +3054,7 @@
         <item quantity="other">另有 %1$s 個提供的模型沒有等級</item>
     </plurals>
     <string name="noticeAskInProject">%1$s · %2$s</string>
+    <string name="noticePriority">優先</string>
     <string name="noticeReadyToMerge">可以合併</string>
     <string name="noticeReply">回覆</string>
     <string name="nowPanelAllTags">所有標籤</string>
@@ -8007,6 +8008,7 @@
     <string name="uiCardKindAttention">注意</string>
     <string name="uiCardKindDecision">決定</string>
     <string name="uiCardKindNote">筆記</string>
+    <string name="uiCardKindPriority">優先</string>
     <string name="uiCardKindTask">任務</string>
     <plurals name="uiCardListAside">
         <item quantity="other">已擱置 %1$s 張</item>

@@ -2730,6 +2730,7 @@
 "modelWhyStepKind" = "1 النوع";
 "modelWhyStepModel" = "3 النموذج";
 "noticeAskInProject" = "%1$@ · %2$@";
+"noticePriority" = "أولوية";
 "noticeReadyToMerge" = "جاهز للدمج";
 "noticeReply" = "رد";
 "nowPanelAllTags" = "كل الوسوم";
@@ -7251,6 +7252,7 @@
 "uiCardKindAttention" = "تنبيه";
 "uiCardKindDecision" = "قرار";
 "uiCardKindNote" = "ملاحظة";
+"uiCardKindPriority" = "أولوية";
 "uiCardKindTask" = "مهمة";
 "uiCardListLabel" = "بطاقات تنتظرك";
 "uiCardListShow" = "القائمة";

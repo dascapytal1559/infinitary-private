@@ -15,6 +15,8 @@ export type StoodInNotification = {
   title: string;
   subtitle?: string;
   body: string;
+  /** Whether it plays no sound; a priority card's notification does. */
+  silent?: boolean;
   /** The buttons of one that asks a question, in order (`askNotification`). */
   actions?: readonly string[];
   /** Runs the host's own button handler, as a press on that button does. */
@@ -47,7 +49,7 @@ export function notificationCenterStandIn(
   };
   const posted = shared[STOOD_IN_NOTIFICATIONS] ?? [];
   shared[STOOD_IN_NOTIFICATIONS] = posted;
-  return ({ title, subtitle, body }) => {
+  return ({ title, subtitle, body, silent }) => {
     const listeners: { click: (() => void)[]; close: (() => void)[] } = { click: [], close: [] };
     return {
       on: (event, listener) => {
@@ -58,6 +60,7 @@ export function notificationCenterStandIn(
           title,
           ...(subtitle ? { subtitle } : {}),
           body,
+          silent,
           click: () => {
             for (const listener of listeners.click) listener();
           },

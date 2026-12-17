@@ -3589,6 +3589,7 @@
         <item quantity="other">%1$s نموذج معروض إضافي بلا مستوى</item>
     </plurals>
     <string name="noticeAskInProject">%1$s · %2$s</string>
+    <string name="noticePriority">أولوية</string>
     <string name="noticeReadyToMerge">جاهز للدمج</string>
     <string name="noticeReply">رد</string>
     <string name="nowPanelAllTags">كل الوسوم</string>
@@ -9262,6 +9263,7 @@
     <string name="uiCardKindAttention">تنبيه</string>
     <string name="uiCardKindDecision">قرار</string>
     <string name="uiCardKindNote">ملاحظة</string>
+    <string name="uiCardKindPriority">أولوية</string>
     <string name="uiCardKindTask">مهمة</string>
     <plurals name="uiCardListAside">
         <item quantity="zero">%1$s موضوعة جانبًا</item>

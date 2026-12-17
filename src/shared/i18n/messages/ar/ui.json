@@ -10,6 +10,7 @@
   "uiCardKindAttention": "تنبيه",
   "uiCardKindDecision": "قرار",
   "uiCardKindNote": "ملاحظة",
+  "uiCardKindPriority": "أولوية",
   "uiCardKindTask": "مهمة",
   "uiCardListAside": {
     "plural": "count",

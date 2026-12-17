@@ -2836,6 +2836,7 @@ modelWhyStepKind
 modelWhyStepModel		
 modelWhyUnplaced	count	count
 noticeAskInProject	ask,project	
+noticePriority		
 noticeReadyToMerge		
 noticeReply		
 nowPanelAllTags		
@@ -7501,6 +7502,7 @@ uiCardFindPrevious
 uiCardKindAttention		
 uiCardKindDecision		
 uiCardKindNote		
+uiCardKindPriority		
 uiCardKindTask		
 uiCardListAside	count	count
 uiCardListCount	count	count

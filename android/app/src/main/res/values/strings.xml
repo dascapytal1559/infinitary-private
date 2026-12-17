@@ -3161,6 +3161,7 @@
         <item quantity="other">%1$s more offered models sit at no level</item>
     </plurals>
     <string name="noticeAskInProject">%1$s · %2$s</string>
+    <string name="noticePriority">Priority</string>
     <string name="noticeReadyToMerge">Ready to merge</string>
     <string name="noticeReply">Reply</string>
     <string name="nowPanelAllTags">All tags</string>
@@ -8258,6 +8259,7 @@
     <string name="uiCardKindAttention">Attention</string>
     <string name="uiCardKindDecision">Decision</string>
     <string name="uiCardKindNote">Note</string>
+    <string name="uiCardKindPriority">Priority</string>
     <string name="uiCardKindTask">Task</string>
     <plurals name="uiCardListAside">
         <item quantity="one">%1$s put aside</item>

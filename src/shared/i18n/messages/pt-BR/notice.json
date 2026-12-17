@@ -1,5 +1,6 @@
 {
   "noticeAskInProject": "{ask} · {project}",
+  "noticePriority": "Prioridade",
   "noticeReadyToMerge": "Pronto para mesclar",
   "noticeReply": "Resposta"
 }

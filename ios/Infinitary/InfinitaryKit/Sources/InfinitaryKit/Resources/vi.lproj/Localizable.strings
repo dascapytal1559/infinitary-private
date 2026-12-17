@@ -2730,6 +2730,7 @@
 "modelWhyStepKind" = "1 Loại";
 "modelWhyStepModel" = "3 Mô hình";
 "noticeAskInProject" = "%1$@ · %2$@";
+"noticePriority" = "Ưu tiên";
 "noticeReadyToMerge" = "Sẵn sàng gộp";
 "noticeReply" = "Trả lời";
 "nowPanelAllTags" = "Tất cả nhãn";
@@ -7251,6 +7252,7 @@
 "uiCardKindAttention" = "Cần chú ý";
 "uiCardKindDecision" = "Quyết định";
 "uiCardKindNote" = "Ghi chú";
+"uiCardKindPriority" = "Ưu tiên";
 "uiCardKindTask" = "Tác vụ";
 "uiCardListLabel" = "Các thẻ đang chờ bạn";
 "uiCardListShow" = "Danh sách";

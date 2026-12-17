@@ -80,6 +80,8 @@ export type HostNotifications = {
     subtitle?: string;
     body: string;
     cardId?: string;
+    /** Plays the system sound; every other notification is silent. */
+    priority?: boolean;
     opening?: () => Promise<boolean>;
   }) => void;
   /**

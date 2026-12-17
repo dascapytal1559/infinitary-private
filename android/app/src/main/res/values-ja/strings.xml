@@ -3054,6 +3054,7 @@
         <item quantity="other">ほかに提供されたモデル%1$s個にはレベルがありません</item>
     </plurals>
     <string name="noticeAskInProject">%1$s · %2$s</string>
+    <string name="noticePriority">最優先</string>
     <string name="noticeReadyToMerge">マージの準備完了</string>
     <string name="noticeReply">返信</string>
     <string name="nowPanelAllTags">すべてのタグ</string>
@@ -8007,6 +8008,7 @@
     <string name="uiCardKindAttention">要確認</string>
     <string name="uiCardKindDecision">判断</string>
     <string name="uiCardKindNote">お知らせ</string>
+    <string name="uiCardKindPriority">最優先</string>
     <string name="uiCardKindTask">タスク</string>
     <plurals name="uiCardListAside">
         <item quantity="other">脇に置いたカード %1$s枚</item>

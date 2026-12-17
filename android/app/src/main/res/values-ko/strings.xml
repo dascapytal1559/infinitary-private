@@ -3054,6 +3054,7 @@
         <item quantity="other">제공된 다른 모델 %1$s개는 수준이 없어요</item>
     </plurals>
     <string name="noticeAskInProject">%1$s · %2$s</string>
+    <string name="noticePriority">우선</string>
     <string name="noticeReadyToMerge">병합 준비 완료</string>
     <string name="noticeReply">답장</string>
     <string name="nowPanelAllTags">모든 태그</string>
@@ -8007,6 +8008,7 @@
     <string name="uiCardKindAttention">주의</string>
     <string name="uiCardKindDecision">결정</string>
     <string name="uiCardKindNote">알림</string>
+    <string name="uiCardKindPriority">우선</string>
     <string name="uiCardKindTask">작업</string>
     <plurals name="uiCardListAside">
         <item quantity="other">치워 둔 카드 %1$s개</item>

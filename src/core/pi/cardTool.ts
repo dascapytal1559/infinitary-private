@@ -695,6 +695,7 @@ const firstmateCardParams = {
   settles: Type.Optional(Type.String({ description: CARD_PARAMS.firstmateSettles })),
   id: Type.Optional(Type.String()),
   task_id: Type.Optional(Type.String()),
+  priority: Type.Optional(Type.Boolean({ description: CARD_PARAMS.priority })),
   review_task_id: Type.Optional(Type.String({ description: CARD_PARAMS.review_task_id })),
   related: Type.Optional(Type.Array(Type.String(), { description: CARD_PARAMS.related })),
   // INF-11899 part G: the captain accepts a task's proof gaps on the first
@@ -720,6 +721,8 @@ type EmitCardParams = Omit<Static<typeof crewmateCardParams>, "actions" | "risk"
   /** As the call carried it: the host reads it again (`riskDeclarationOf`). */
   risk?: unknown;
   task_id?: string;
+  /** The first mate's alone: `PRIORITY_CARD_BAND` (`src/shared/cards.ts`). */
+  priority?: boolean;
   review_task_id?: string;
   related?: string[];
   browser_button?: string;
@@ -1316,6 +1319,7 @@ async function emitCard(
     ...(id ? { id } : {}),
     ...(params.width ? { width: params.width } : {}),
     ...(params.holds_place ? { holdsPlace: true } : {}),
+    ...(firstmate && params.priority ? { priority: true } : {}),
     ...(params.reply?.trim() ? { reply: params.reply.trim() } : {}),
     ...(params.reply?.trim() && params.interim === true ? { interim: true } : {}),
     // Only the schema of a crewmate whose task has a browser offers them.

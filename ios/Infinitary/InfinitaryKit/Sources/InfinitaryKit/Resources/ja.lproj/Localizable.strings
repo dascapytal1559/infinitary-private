@@ -2730,6 +2730,7 @@
 "modelWhyStepKind" = "1 種類";
 "modelWhyStepModel" = "3 モデル";
 "noticeAskInProject" = "%1$@ · %2$@";
+"noticePriority" = "最優先";
 "noticeReadyToMerge" = "マージの準備完了";
 "noticeReply" = "返信";
 "nowPanelAllTags" = "すべてのタグ";
@@ -7251,6 +7252,7 @@
 "uiCardKindAttention" = "要確認";
 "uiCardKindDecision" = "判断";
 "uiCardKindNote" = "お知らせ";
+"uiCardKindPriority" = "最優先";
 "uiCardKindTask" = "タスク";
 "uiCardListLabel" = "対応を待つカード";
 "uiCardListShow" = "リスト";

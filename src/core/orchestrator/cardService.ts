@@ -25,6 +25,7 @@ import {
   cardWord,
   firstmateOwnCard,
   isPreviewBody,
+  isPriorityCard,
   keepsTaskOpen,
   onStage,
   type PastCard,
@@ -1419,7 +1420,10 @@ export class CardService {
    */
   private topPriority(floor: number): number {
     let top = floor - 1;
-    for (const card of this.cards.values()) top = Math.max(top, card.priority);
+    // A priority card sits in a band of its own; counting it would lift every raise into that band.
+    for (const card of this.cards.values()) {
+      if (!isPriorityCard(card)) top = Math.max(top, card.priority);
+    }
     return top + 1;
   }
 

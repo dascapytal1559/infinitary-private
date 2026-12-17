@@ -146,6 +146,8 @@ export type EmittedCardInput = {
   /** The author's width hint: it can only widen what the body's facts ask for. */
   width?: "wide" | "full";
   holdsPlace?: boolean;
+  /** The first mate's `priority`: the card takes the priority band and holds its place. */
+  priority?: boolean;
   /** The author's short answer to the captain's reply in this card's thread (`reply` on the tool). */
   reply?: string;
   /** A crewmate's `reply` is a progress note: the captain's reply keeps waiting (INF-2884). */

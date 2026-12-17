@@ -1,4 +1,4 @@
-import type { Card, CardMessage } from "@shared/cards";
+import { type Card, type CardMessage, PRIORITY_CARD_BAND } from "@shared/cards";
 import type { ChangePresentation } from "@shared/changePresentation";
 import * as m from "@shared/i18n/messages.generated";
 import { RISK_DIMENSIONS, type RiskDeclaration } from "@shared/risk";
@@ -124,6 +124,24 @@ describe("CardNotifier", () => {
     // A body update re-broadcasts the same ready card: no second ping.
     instance.observe([card({ id: "d1", title: "Pick a course" })]);
     expect(show).toHaveBeenCalledTimes(1);
+  });
+
+  // The captain's ask: a priority card's notification reads Priority and plays the system sound; every other stays silent.
+  it("words a new priority card as Priority and marks it for the system sound, not its reply", () => {
+    const { instance, show } = notifier();
+    instance.observe([]);
+    instance.observe([card({ id: "p1", priority: PRIORITY_CARD_BAND, title: "Engine down" })]);
+    expect(show).toHaveBeenCalledWith({
+      kind: "card",
+      title: "Priority",
+      body: "Engine down\nFirst line. Second line.",
+      cardId: "p1",
+      priority: true,
+    });
+    const plain = notifier();
+    plain.instance.observe([]);
+    plain.instance.observe([card({ id: "n1" })]);
+    expect(plain.show.mock.calls[0]?.[0]).not.toHaveProperty("priority");
   });
 
   it("notifies when a card reaches the stage, not while it awaits its author", () => {

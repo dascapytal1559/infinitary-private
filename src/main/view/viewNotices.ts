@@ -55,7 +55,12 @@ export class ViewNotices {
     this.stopped = true;
   }
 
-  private async post(notification: { title: string; body: string; cardId: string }): Promise<void> {
+  private async post(notification: {
+    title: string;
+    body: string;
+    cardId: string;
+    priority?: true;
+  }): Promise<void> {
     let on: unknown = false;
     try {
       on = await this.ask("inf:settings:notifications:get", []);

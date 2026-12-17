@@ -12,6 +12,7 @@ import {
   mergeEffectOf,
   onStage,
   type PastCard,
+  PRIORITY_CARD_BAND,
   settleEffectOf,
 } from "@shared/cards";
 import { readyPresentation } from "@shared/changePresentation";
@@ -45,7 +46,11 @@ import { emittedSettleFacts, settleFactsTargetOf } from "./settleCardFacts";
 export { cardEmitter, FIRSTMATE_CARD_PREFIX } from "./cardIds";
 
 /** A decision (a card with actions) shows before a note; the host's own cards sit above both. */
-function cardPriority(input: Pick<EmittedCardInput, "actions">): number {
+function cardPriority(
+  input: Pick<EmittedCardInput, "actions" | "priority">,
+  author: Card["author"],
+): number {
+  if (input.priority && author === "firstmate") return PRIORITY_CARD_BAND;
   return input.actions.length > 0 ? 30 : 15;
 }
 
@@ -496,6 +501,7 @@ export class CardEmits {
       }
       const revised = buildEmittedCard(resolved, input, context, existing.createdAt);
       const changed =
+        existing.priority !== revised.priority ||
         existing.title !== revised.title ||
         existing.body !== revised.body ||
         JSON.stringify(existing.actions) !== JSON.stringify(revised.actions) ||
@@ -806,7 +812,7 @@ export function buildEmittedCard(
     ...(context.taskId ? { taskId: context.taskId } : {}),
     author: context.author,
     ...(input.reviewTaskId ? { reviewTaskId: input.reviewTaskId } : {}),
-    priority: cardPriority(input),
+    priority: cardPriority(input, context.author),
     title: input.title,
     meta: context.meta,
     ...(context.model ? { model: context.model } : {}),
@@ -839,7 +845,9 @@ export function buildEmittedCard(
     ...(input.designOnly ? { designOnly: true as const } : {}),
     ...(input.continues ? { continues: true as const } : {}),
     ...(input.answering ? { answering: true as const } : {}),
-    ...(input.holdsPlace ? { holdsPlace: true as const } : {}),
+    ...(input.holdsPlace || (input.priority && context.author === "firstmate")
+      ? { holdsPlace: true as const }
+      : {}),
   };
 }
 

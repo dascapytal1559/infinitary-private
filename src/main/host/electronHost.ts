@@ -293,12 +293,12 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
       supported: () =>
         notificationCenter !== undefined || (!isolatedUserDataDir && Notification.isSupported()),
       focused: () => appWindows().some((win) => win.isFocused()),
-      show: ({ title, subtitle, body, cardId, opening }) => {
+      show: ({ title, subtitle, body, cardId, priority, opening }) => {
         // Only macOS draws a subtitle; elsewhere the name leads the body.
         const parts: NotificationParts =
           subtitle && hostPlatform() !== "darwin"
-            ? { title, body: `${subtitle}\n${body}`, silent: true }
-            : { title, ...(subtitle ? { subtitle } : {}), body, silent: true };
+            ? { title, body: `${subtitle}\n${body}`, silent: priority !== true }
+            : { title, ...(subtitle ? { subtitle } : {}), body, silent: priority !== true };
         const notification: PostedNotification = notificationCenter
           ? notificationCenter(parts)
           : new Notification(parts);

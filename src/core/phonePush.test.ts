@@ -1,5 +1,5 @@
 import { createDecipheriv, randomBytes } from "node:crypto";
-import type { Card } from "@shared/cards";
+import { type Card, PRIORITY_CARD_BAND } from "@shared/cards";
 import {
   type PhonePushGlance,
   type PhonePushRegistration,
@@ -1189,8 +1189,8 @@ describe("the phone sender beside a window that has the focus", () => {
     const stage: Card[] = [];
     notifier.observe(stage);
     /** A new card on the stage; the card ids the relay was posted, as the phone opens them. */
-    const arrive = (id: string) => {
-      stage.push(stageCard(id));
+    const arrive = (id: string, overrides: Partial<Card> = {}) => {
+      stage.push(stageCard(id, overrides));
       notifier.observe([...stage]);
     };
     const pushed = () =>
@@ -1212,6 +1212,17 @@ describe("the phone sender beside a window that has the focus", () => {
     expect(pushed()).toEqual(["card-nobody-at-the-window"]);
     someoneHere.own(false);
     expect(pushed()).toEqual(["card-nobody-at-the-window", "card-someone-at-the-window"]);
+  });
+
+  // The captain's phone-timing answer: a priority card's push goes at once, not held for someone at a computer.
+  it("pushes a priority card at once while someone is at a computer, and holds an ordinary one", () => {
+    const { someoneHere, arrive, pushed } = focusedNotifiers();
+    someoneHere.own(true);
+    arrive("card-ordinary");
+    arrive("card-priority", { priority: PRIORITY_CARD_BAND, author: "firstmate" });
+    expect(pushed()).toEqual(["card-priority"]);
+    someoneHere.own(false);
+    expect(pushed()).toEqual(["card-priority", "card-ordinary"]);
   });
 
   it("stays quiet while focused where its own program reads nothing", () => {

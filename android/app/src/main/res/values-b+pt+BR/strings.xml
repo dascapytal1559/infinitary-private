@@ -3268,6 +3268,7 @@
         <item quantity="other">Mais %1$s modelos oferecidos não têm nível</item>
     </plurals>
     <string name="noticeAskInProject">%1$s · %2$s</string>
+    <string name="noticePriority">Prioridade</string>
     <string name="noticeReadyToMerge">Pronto para mesclar</string>
     <string name="noticeReply">Resposta</string>
     <string name="nowPanelAllTags">Todas as etiquetas</string>
@@ -8509,6 +8510,7 @@
     <string name="uiCardKindAttention">Atenção</string>
     <string name="uiCardKindDecision">Decisão</string>
     <string name="uiCardKindNote">Nota</string>
+    <string name="uiCardKindPriority">Prioridade</string>
     <string name="uiCardKindTask">Tarefa</string>
     <plurals name="uiCardListAside">
         <item quantity="one">%1$s deixado de lado</item>

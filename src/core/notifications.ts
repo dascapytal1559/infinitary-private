@@ -10,6 +10,7 @@ import {
   type Card,
   type CardMessage,
   cardPresentation,
+  isPriorityCard,
   isStoryNote,
   mergeEffectOf,
   onStage,
@@ -68,6 +69,11 @@ export type CardNotice = {
   title: string;
   body: string;
   cardId: string;
+  /**
+   * A new card in the priority band: it plays the system sound on a Mac and
+   * goes to the phone at once, not held while someone is at a computer.
+   */
+  priority?: true;
 };
 
 /**
@@ -157,7 +163,12 @@ export function noticeFor(
   kind: CardNotice["kind"],
   facts: CardNotifierOptions["facts"],
 ): CardNotice {
-  return { kind, cardId: card.id, ...noticeWords(card, kind, facts) };
+  return {
+    kind,
+    cardId: card.id,
+    ...noticeWords(card, kind, facts),
+    ...(kind === "card" && isPriorityCard(card) ? { priority: true as const } : {}),
+  };
 }
 
 /** The ask line, the name and the gist, in arrangement A. */
@@ -180,6 +191,7 @@ function noticeWords(
  * card's kind chip.
  */
 function askWord(card: Card, kind: CardNotice["kind"]): string {
+  if (kind === "card" && isPriorityCard(card)) return m.noticePriority();
   if (card.actions.some((action) => mergeEffectOf(action))) return m.noticeReadyToMerge();
   if (isStoryNote(card)) return m.mergesOnItsOwn();
   if (kind === "reply") return m.noticeReply();

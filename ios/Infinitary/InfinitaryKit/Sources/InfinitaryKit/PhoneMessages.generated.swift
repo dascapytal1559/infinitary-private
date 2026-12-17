@@ -2842,6 +2842,7 @@ public enum PhoneMessages {
     public static func `modelWhyStepModel`() -> String { PhoneWords.format("modelWhyStepModel", []) }
     public static func `modelWhyUnplaced`(`count`: Int) -> String { PhoneWords.format("modelWhyUnplaced", [`count`]) }
     public static func `noticeAskInProject`(`ask`: String, `project`: String) -> String { PhoneWords.format("noticeAskInProject", [`ask`, `project`]) }
+    public static func `noticePriority`() -> String { PhoneWords.format("noticePriority", []) }
     public static func `noticeReadyToMerge`() -> String { PhoneWords.format("noticeReadyToMerge", []) }
     public static func `noticeReply`() -> String { PhoneWords.format("noticeReply", []) }
     public static func `nowPanelAllTags`() -> String { PhoneWords.format("nowPanelAllTags", []) }
@@ -7507,6 +7508,7 @@ public enum PhoneMessages {
     public static func `uiCardKindAttention`() -> String { PhoneWords.format("uiCardKindAttention", []) }
     public static func `uiCardKindDecision`() -> String { PhoneWords.format("uiCardKindDecision", []) }
     public static func `uiCardKindNote`() -> String { PhoneWords.format("uiCardKindNote", []) }
+    public static func `uiCardKindPriority`() -> String { PhoneWords.format("uiCardKindPriority", []) }
     public static func `uiCardKindTask`() -> String { PhoneWords.format("uiCardKindTask", []) }
     public static func `uiCardListAside`(`count`: Int) -> String { PhoneWords.format("uiCardListAside", [`count`]) }
     public static func `uiCardListCount`(`count`: Int) -> String { PhoneWords.format("uiCardListCount", [`count`]) }
@@ -10694,6 +10696,7 @@ extension PhoneWords {
         "modelWhyStepModel": [],
         "modelWhyUnplaced": ["count"],
         "noticeAskInProject": ["ask", "project"],
+        "noticePriority": [],
         "noticeReadyToMerge": [],
         "noticeReply": [],
         "nowPanelAllTags": [],
@@ -15359,6 +15362,7 @@ extension PhoneWords {
         "uiCardKindAttention": [],
         "uiCardKindDecision": [],
         "uiCardKindNote": [],
+        "uiCardKindPriority": [],
         "uiCardKindTask": [],
         "uiCardListAside": ["count"],
         "uiCardListCount": ["count"],

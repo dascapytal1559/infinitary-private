@@ -15,7 +15,7 @@ import { CardCorner } from "./CardSize";
  * `record` is a task's record; `ended` is a card its author ended while the
  * captain had it up, which stays until they close it (INF-3071).
  */
-export type ResponseCardKind = "decision" | "note" | "attention" | "record" | "ended";
+export type ResponseCardKind = "decision" | "note" | "attention" | "priority" | "record" | "ended";
 
 /**
  * The design skill's adherence lint (`_adherence.oxlintrc.json`) lists these
@@ -188,6 +188,13 @@ const cardKinds: Record<ResponseCardKind, { readonly label: string; tone: BadgeT
   attention: {
     get label() {
       return m.uiCardKindAttention();
+    },
+    tone: "danger",
+  },
+  /** A first-mate card marked priority: pinned first, in place of its kind's chip. */
+  priority: {
+    get label() {
+      return m.uiCardKindPriority();
     },
     tone: "danger",
   },

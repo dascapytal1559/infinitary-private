@@ -10,6 +10,7 @@
   "uiCardKindAttention": "주의",
   "uiCardKindDecision": "결정",
   "uiCardKindNote": "알림",
+  "uiCardKindPriority": "우선",
   "uiCardKindTask": "작업",
   "uiCardListAside": {
     "plural": "count",

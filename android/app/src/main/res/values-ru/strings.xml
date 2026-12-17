@@ -3375,6 +3375,7 @@
         <item quantity="other">Ещё %1$s предложенные модели без уровня</item>
     </plurals>
     <string name="noticeAskInProject">%1$s · %2$s</string>
+    <string name="noticePriority">Приоритет</string>
     <string name="noticeReadyToMerge">Готово к слиянию</string>
     <string name="noticeReply">Ответ</string>
     <string name="nowPanelAllTags">Все метки</string>
@@ -8760,6 +8761,7 @@
     <string name="uiCardKindAttention">Внимание</string>
     <string name="uiCardKindDecision">Решение</string>
     <string name="uiCardKindNote">Заметка</string>
+    <string name="uiCardKindPriority">Приоритет</string>
     <string name="uiCardKindTask">Задача</string>
     <plurals name="uiCardListAside">
         <item quantity="one">%1$s в стороне</item>

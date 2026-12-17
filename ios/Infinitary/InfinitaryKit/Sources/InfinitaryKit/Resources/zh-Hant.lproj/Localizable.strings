@@ -2730,6 +2730,7 @@
 "modelWhyStepKind" = "1 類型";
 "modelWhyStepModel" = "3 模型";
 "noticeAskInProject" = "%1$@ · %2$@";
+"noticePriority" = "優先";
 "noticeReadyToMerge" = "可以合併";
 "noticeReply" = "回覆";
 "nowPanelAllTags" = "所有標籤";
@@ -7251,6 +7252,7 @@
 "uiCardKindAttention" = "注意";
 "uiCardKindDecision" = "決定";
 "uiCardKindNote" = "筆記";
+"uiCardKindPriority" = "優先";
 "uiCardKindTask" = "任務";
 "uiCardListLabel" = "等你處理的卡片";
 "uiCardListShow" = "清單";

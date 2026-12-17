@@ -10,6 +10,7 @@
   "uiCardKindAttention": "Внимание",
   "uiCardKindDecision": "Решение",
   "uiCardKindNote": "Заметка",
+  "uiCardKindPriority": "Приоритет",
   "uiCardKindTask": "Задача",
   "uiCardListAside": {
     "plural": "count",

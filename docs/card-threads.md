@@ -48,6 +48,10 @@ A reply does hand the turn to the author, and it never moves the card (INF-770 d
 The minimize minus puts the card away and says what stays on rest (`docs/card-authoring.md`, "Put a card aside").
 An author may declare `holds_place` on `emit_card` (`Card.holdsPlace`): each newly arriving marked card comes forward, including the same stable id raised again as a note after a choice, but a revision or thread answer never undoes the captain's paging away.
 Every choice still closes the card immediately; nothing keeps its page running while its author writes.
+The first mate alone may declare `priority` on `emit_card`, only when the captain must act within minutes: the host saves the card's `priority` number as `PRIORITY_CARD_BAND` (`src/shared/cards.ts`), far above every other band, and sets `holdsPlace`, so the card is first in every surface `compareStack` orders and comes forward on arrival.
+No column or card field is added; `isPriorityCard` reads the number, and `topPriority` (Not until returns, the first-launch note) counts only cards below the band.
+A revision without `priority` takes the band away, as it takes `holds_place`.
+The desktop card and its list row draw a Priority chip, in the danger colour, in place of the kind's chip.
 The card's body and scroll stay the same elements as the thread opens: only the surface's columns change.
 Its field moves from above the card's buttons to the thread's foot and keeps the focus through the send and the move, so a second reply is typed straight away (`docs/composer.md`, "The card reply row").
 The card's buttons move with it, under the field: `StackedCard` draws them into the thread column's reply slot (`choicesIn`), so a button plainly carries the field's words, and its keys and Go to the card's buttons still find them there.

@@ -10,6 +10,7 @@
   "uiCardKindAttention": "注意",
   "uiCardKindDecision": "决定",
   "uiCardKindNote": "便笺",
+  "uiCardKindPriority": "优先",
   "uiCardKindTask": "任务",
   "uiCardListAside": {
     "plural": "count",

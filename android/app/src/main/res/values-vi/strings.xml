@@ -3054,6 +3054,7 @@
         <item quantity="other">Thêm %1$s mô hình được cung cấp không thuộc mức nào</item>
     </plurals>
     <string name="noticeAskInProject">%1$s · %2$s</string>
+    <string name="noticePriority">Ưu tiên</string>
     <string name="noticeReadyToMerge">Sẵn sàng gộp</string>
     <string name="noticeReply">Trả lời</string>
     <string name="nowPanelAllTags">Tất cả nhãn</string>
@@ -8007,6 +8008,7 @@
     <string name="uiCardKindAttention">Cần chú ý</string>
     <string name="uiCardKindDecision">Quyết định</string>
     <string name="uiCardKindNote">Ghi chú</string>
+    <string name="uiCardKindPriority">Ưu tiên</string>
     <string name="uiCardKindTask">Tác vụ</string>
     <plurals name="uiCardListAside">
         <item quantity="other">%1$s đã gác lại</item>

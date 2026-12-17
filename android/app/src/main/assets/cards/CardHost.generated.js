@@ -89101,6 +89101,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${ask} · ${project}`;
   }
+  function noticePriority() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أولوية`;
+      case "de":
+        return `Priorität`;
+      case "es":
+        return `Prioridad`;
+      case "fr":
+        return `Priorité`;
+      case "ja":
+        return `最優先`;
+      case "ko":
+        return `우선`;
+      case "pt-BR":
+        return `Prioridade`;
+      case "ru":
+        return `Приоритет`;
+      case "vi":
+        return `Ưu tiên`;
+      case "zh-Hans":
+        return `优先`;
+      case "zh-Hant":
+        return `優先`;
+      case "en-XA":
+        return `[Þŕîöŕîţý ~~~]`;
+      case "ar-XB":
+        return `‮Priority‬`;
+    }
+    return `Priority`;
+  }
   function noticeReadyToMerge() {
     switch (currentLanguage()) {
       case "ar":
@@ -214128,6 +214159,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Note`;
   }
+  function uiCardKindPriority() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أولوية`;
+      case "de":
+        return `Priorität`;
+      case "es":
+        return `Prioridad`;
+      case "fr":
+        return `Priorité`;
+      case "ja":
+        return `最優先`;
+      case "ko":
+        return `우선`;
+      case "pt-BR":
+        return `Prioridade`;
+      case "ru":
+        return `Приоритет`;
+      case "vi":
+        return `Ưu tiên`;
+      case "zh-Hans":
+        return `优先`;
+      case "zh-Hant":
+        return `優先`;
+      case "en-XA":
+        return `[Þŕîöŕîţý ~~~]`;
+      case "ar-XB":
+        return `‮Priority‬`;
+    }
+    return `Priority`;
+  }
   function uiCardKindTask() {
     switch (currentLanguage()) {
       case "ar":
@@ -228487,6 +228549,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     modelWhyStepModel,
     modelWhyUnplaced,
     noticeAskInProject,
+    noticePriority,
     noticeReadyToMerge,
     noticeReply,
     panelBackgroundExited,
@@ -232213,6 +232276,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiCardKindAttention,
     uiCardKindDecision,
     uiCardKindNote,
+    uiCardKindPriority,
     uiCardKindTask,
     uiCardListAside,
     uiCardListCount,
@@ -235000,6 +235064,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "modelWhyStepModel": [],
     "modelWhyUnplaced": ["count"],
     "noticeAskInProject": ["ask", "project"],
+    "noticePriority": [],
     "noticeReadyToMerge": [],
     "noticeReply": [],
     "panelBackgroundExited": [],
@@ -238726,6 +238791,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiCardKindAttention": [],
     "uiCardKindDecision": [],
     "uiCardKindNote": [],
+    "uiCardKindPriority": [],
     "uiCardKindTask": [],
     "uiCardListAside": ["count"],
     "uiCardListCount": ["count"],

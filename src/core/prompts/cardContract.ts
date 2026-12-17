@@ -551,6 +551,8 @@ export const CARD_PARAMS = {
   id: "Stable kebab-case id",
   asks_again:
     "Only after a refusal for a question the captain already answered: card names the card it cited, why says what changed.",
+  priority:
+    "Only when the captain must act within minutes: pins the card first and notifies them. A revision without it unpins.",
   holds_place:
     "Leave unset unless the card needs continuous attention: true brings it forward on arrival. Choices close at once.",
   reply: "Your short answer in this card's thread, saying what changed where.",

@@ -623,7 +623,8 @@ export function cardNotifiers(options: {
     // read it, as a core run alone, keeps the rule before presence: quiet
     // while a window of this computer has the focus.
     focused: () => !someoneHere.readsOwn() && notifications.focused(),
-    show: (notice) => hold.offer(notice),
+    // A priority card's push goes at once, even while someone is at a computer.
+    show: (notice) => (notice.priority ? pushes.send(notice) : hold.offer(notice)),
     ...(facts ? { facts } : {}),
   });
   return {

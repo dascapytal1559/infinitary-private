@@ -2730,6 +2730,7 @@
 "modelWhyStepKind" = "1 Вид";
 "modelWhyStepModel" = "3 Модель";
 "noticeAskInProject" = "%1$@ · %2$@";
+"noticePriority" = "Приоритет";
 "noticeReadyToMerge" = "Готово к слиянию";
 "noticeReply" = "Ответ";
 "nowPanelAllTags" = "Все метки";
@@ -7251,6 +7252,7 @@
 "uiCardKindAttention" = "Внимание";
 "uiCardKindDecision" = "Решение";
 "uiCardKindNote" = "Заметка";
+"uiCardKindPriority" = "Приоритет";
 "uiCardKindTask" = "Задача";
 "uiCardListLabel" = "Карточки, которые ждут вас";
 "uiCardListShow" = "Список";

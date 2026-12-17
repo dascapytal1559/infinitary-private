@@ -202,7 +202,14 @@ type Uncarried<C extends WorkToolChannel> = Entry<C>["carries"] extends "fields"
  */
 type NotCarried = {
   /** The home resolves these, and only the first mate declares the rest (`EmittedCardInput`). */
-  "inf:work:card": "taskId" | "reviewTaskId" | "attachment" | "risk" | "afterMerge" | "aboutTask";
+  "inf:work:card":
+    | "taskId"
+    | "reviewTaskId"
+    | "attachment"
+    | "risk"
+    | "afterMerge"
+    | "aboutTask"
+    | "priority";
   /**
    * The home reads the captain's words itself, from the card `captainWordsFrom`
    * names, and keeps an ask's whole words itself when it cuts them (`deliveredAsk`).

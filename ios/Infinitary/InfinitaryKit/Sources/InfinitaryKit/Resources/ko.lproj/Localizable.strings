@@ -2730,6 +2730,7 @@
 "modelWhyStepKind" = "1 종류";
 "modelWhyStepModel" = "3 모델";
 "noticeAskInProject" = "%1$@ · %2$@";
+"noticePriority" = "우선";
 "noticeReadyToMerge" = "병합 준비 완료";
 "noticeReply" = "답장";
 "nowPanelAllTags" = "모든 태그";
@@ -7253,6 +7254,7 @@
 "uiCardKindAttention" = "주의";
 "uiCardKindDecision" = "결정";
 "uiCardKindNote" = "알림";
+"uiCardKindPriority" = "우선";
 "uiCardKindTask" = "작업";
 "uiCardListLabel" = "기다리는 카드";
 "uiCardListShow" = "목록";

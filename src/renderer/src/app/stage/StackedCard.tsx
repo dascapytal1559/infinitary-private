@@ -11,6 +11,7 @@ import {
   cardModelWords,
   cardTakesReplies,
   firstmateOwnCard,
+  isPriorityCard,
   MERGE_CLOSES_MARK,
   splitMergeClosesLine,
 } from "@shared/cards";
@@ -705,7 +706,7 @@ export function StackedCard({
           choicesIn,
         )}
       <ResponseCard
-        kind={card.ended ? "ended" : chrome}
+        kind={card.ended ? "ended" : isPriorityCard(card) ? "priority" : chrome}
         bodyRef={bodyRef}
         title={shownTitle}
         titleWords={<KeyedText text={shownTitle} />}

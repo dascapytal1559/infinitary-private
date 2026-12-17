@@ -63,7 +63,9 @@ A body revision, an ended card and the cards found at start are not news.
 
 - It follows the phone's own notification setting alone: a phone whose setting is off hands no registration ("What the phone hands its computer"), so nothing goes to it.
   The Notifications switch (Settings → General) covers only the notifications computers post, this one's and each view's (`docs/view.md`, "Notifications"), and no phone push or withdrawal reads it.
-- It holds each moment while someone is at a computer that shows this first mate, and sends at once when nobody is (`PhoneHold`, `src/core/phoneHold.ts`).
+- A new priority card (`isPriorityCard`, `docs/card-threads.md`) is the exception: its push goes at once, even while someone is at a computer, and the Mac's notification for it reads Priority and plays the system sound, where every other one is silent.
+  The Notifications switch and the focused-window rule still apply.
+- It holds each other moment while someone is at a computer that shows this first mate, and sends at once when nobody is (`PhoneHold`, `src/core/phoneHold.ts`).
   When the last word that someone is there ends, it sends each held moment as its own push, oldest first, in its card's words at that time; a card held as new and then answered keeps its place as its newer moment.
   It drops a held moment whose card was seen, ended or left the stage, the same test a withdrawal uses (`withdrawable`).
   Held moments live in memory only, so a first mate that ends forgets them.
