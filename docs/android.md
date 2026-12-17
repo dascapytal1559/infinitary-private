@@ -568,6 +568,7 @@ A wrong password or an account that cannot use sudo is said in the card's thread
 Run with password on an empty field, or one holding only pasted line breaks, sends nothing and puts the caret in the field; choosing the computer already picked leaves what is typed.
 The field reports its focus and place to the card, which rests it above the keyboard as it does a reply.
 The phone lists `administrator-step` in its hello, so the computer leaves Run with password on its cards; a phone that does not list it reads the command with `sudo` in front and no button.
+The `cards-step-password` part (`CardsStepPasswordJourney`) files an administrator step on the test home, types a wrong password into the field, and sees the field empty once the card comes back after the press, once the card is drawn again with a new pass, and once the Tasks tab has been shown and Home again; the home's run asks a stand-in sudo that accepts one invented password (`tests/helpers/phoneStepPassword.ts`).
 
 ### Take over
 

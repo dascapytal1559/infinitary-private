@@ -157,6 +157,9 @@ export const ANDROID_PARTS = [
   { name: "cards-secret", test: "com.getinfinitary.app.journeys.CardsSecretJourney", iphone: "cards-secret" },
   { name: "cards-secret-bring", test: "com.getinfinitary.app.journeys.CardsSecretBringJourney", iphone: "cards-secret-bring", devices: ["tablet"], why: "a bring card's tick rows and Bring into Secrets lay out in the wide layout's card column beside the sidebar" },
   { name: "secrets-approvals", test: "com.getinfinitary.app.journeys.SecretsApprovalsJourney" },
+  // An administrator step's masked password field (docs/android.md, "Run with password"): it reads the card's field and
+  // scrolls to it as the secret ask's part does, through `SecretsJourney`.
+  { name: "cards-step-password", test: "com.getinfinitary.app.journeys.CardsStepPasswordJourney", iphone: "cards-step-password" },
   { name: "take-over", test: "com.getinfinitary.app.journeys.TakeOverJourney", iphone: "take-over", standby: true },
   // A move's reach check asked of the phone, and Reach it at another address while the computer is out of reach.
   { name: "move-reach", test: "com.getinfinitary.app.journeys.MoveReachJourney", iphone: "move-reach", reach: true, devices: ["tablet"], why: "Your computer opens as a sheet half the tablet's height, which must open whole as the keyboard comes up for its address field" },
