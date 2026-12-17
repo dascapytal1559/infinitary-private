@@ -162,7 +162,7 @@ No host parser, trigger store or polling schedule decides these judgments.
 
 A direction has two layers (the captain: "having a presentable format of our rules as well as the technical format which can include all sorts of like text, history and all the details").
 
-- **The rule**, what a person and an agent read: a `title`, one line of at most 80 characters, and a body (`text`) of at most 4,000 characters that states the rule itself in plain imperative words, in a markdown subset of paragraphs, lists, **bold**, `code` and tables.
+- **The rule**, what a person and an agent read: a `title`, one line of at most 80 characters, and a body (`text`) of at most 4,000 characters that states the rule itself in plain imperative words, in a markdown subset of headings, paragraphs, lists, **bold**, `code` and tables.
 - **The record** behind it: the id, the reach, the captain's verbatim `words` when there are any, where they were heard, the task it is kept until, the revision, and each revision's title, body, words and reason.
 
 Agents are served the title and the whole body, never cut and never the words (`renderDirections`); the `knowledge` tool's `get` by `d:` id reads the words with the rest of the record.
@@ -170,7 +170,8 @@ Agents are served the title and the whole body, never cut and never the words (`
 A rule with no title is listed by the first line of its body.
 
 The body is drawn by the Knowledge panel's own renderer (`src/panels/knowledge/markdown.tsx`), which makes only those elements and React text nodes, so HTML in a body shows as the text it is and no character of it is run; a mark that does not pair stays as written.
-It has no links, images, headings or raw HTML.
+A line of one to six `#`, a space and words is a heading, so a long rule reads as sections, each heading over its detail: the rule's title is the inspector's `h3`, so `#` draws as `h4`, `##` as `h5`, and `###` or deeper as `h6`.
+It has no links, images or raw HTML.
 
 At the first start that finds a current direction with no title, the first mate is asked once, ever, to offer those rules rewritten into a title, a body and words on one card, each a checkbox with none ticked, showing the current wording beside the proposal (`askToRewriteDirections`, `src/core/orchestrator/directionsToRewrite.ts`).
 It revises only the ticked ones, so no rule changes without the captain's click.

@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "knowledge-rule-headings",
+      "kind": "improvement",
+      "area": "settings",
+      "title": "Rules in Knowledge can have headings",
+      "body": "A standing direction's rule can now be split into sections. In Settings → Knowledge, a line that starts with # and a space shows as a heading over the detail under it, and ## or ### heads a smaller part, in the rule's Overview and in the editor's Preview. Before, the # showed as text and ran into the next line.",
+      "picture": {
+        "dark": "knowledge-rule-headings-dark.webp",
+        "light": "knowledge-rule-headings-light.webp",
+        "alt": "Settings, Knowledge: the Release checklist rule open on Overview, with headings Before a release and After a release over their detail, a smaller Sign-off heading and a small capitals Never label"
+      },
+      "docsSite": ["knowledge"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

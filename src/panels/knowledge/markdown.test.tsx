@@ -5,7 +5,9 @@ import { Markdown } from "./markdown";
 
 // The approved readable-rule plan: a rule's body is drawn from a safe markdown
 // subset (paragraphs, lists, bold, inline code, tables) "through a small
-// renderer that passes no raw HTML". Two rules hold for any body:
+// renderer that passes no raw HTML". The captain then asked for headings in it:
+// "a markdown format for overview so we can have heading detail heading
+// detail". Two rules hold for any body:
 // - nothing it says becomes page markup beyond those elements;
 // - drawing it loses none of its words.
 
@@ -31,6 +33,10 @@ const TOKENS = [
   "\n- ",
   "\n  - ",
   "\n  ",
+  "# ",
+  "\n## ",
+  "\n####### ",
+  "#",
   // A table whose rows are wider and narrower than its head.
   "\n| merge |\n|---|\n| check | 計画 |\n",
   "* ",
@@ -67,7 +73,7 @@ const shown = (markup: string) =>
     .replace(/&amp;/g, "&");
 
 const ALLOWED =
-  /^<(?:div class="fm-kb-md"|li value="\d+"|br\/|(?:p|ul|ol|li|strong|code|table|thead|tbody|tr|th|td)|\/(?:div|p|ul|ol|li|strong|code|table|thead|tbody|tr|th|td))>$/;
+  /^<(?:div class="fm-kb-md"|li value="\d+"|br\/|(?:h4|h5|h6|p|ul|ol|li|strong|code|table|thead|tbody|tr|th|td)|\/(?:div|h4|h5|h6|p|ul|ol|li|strong|code|table|thead|tbody|tr|th|td))>$/;
 
 describe("a rule's drawn body", () => {
   it("draws the rule card's table, list, bold and code", () => {
@@ -106,6 +112,36 @@ describe("a rule's drawn body", () => {
   it("keeps a line that follows a nested list below it", () => {
     expect(drawn("- Sign out.\n  - on every account\n  then sign back in.")).toBe(
       inside("<ul><li>Sign out.<ul><li>on every account</li></ul>then sign back in.</li></ul>"),
+    );
+  });
+
+  it("draws each heading over the detail it heads, one level under the rule's title", () => {
+    expect(
+      drawn(
+        [
+          "# Before a release",
+          "Run the whole test suite first.",
+          "## Sign-off",
+          "Wait for **two** reviewers.",
+          "",
+          "### Never",
+          "Publish on a Friday.",
+          "#### Not even `hotfixes` ##",
+        ].join("\n"),
+      ),
+    ).toBe(
+      inside(
+        "<h4>Before a release</h4><p>Run the whole test suite first.</p>" +
+          "<h5>Sign-off</h5><p>Wait for <strong>two</strong> reviewers.</p>" +
+          "<h6>Never</h6><p>Publish on a Friday.</p>" +
+          "<h6>Not even <code>hotfixes</code></h6>",
+      ),
+    );
+  });
+
+  it("keeps a hash with no space or no words after it as text", () => {
+    expect(drawn("#release\n#\n####### seven")).toBe(
+      inside("<p>#release<br/>#<br/>####### seven</p>"),
     );
   });
 

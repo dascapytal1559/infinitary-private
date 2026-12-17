@@ -3,7 +3,7 @@ source:
   start:
     "06c6b7f235bc30f6"
   "#give-a-standing-direction":
-    "71991c96af931f11"
+    "1d1c98caa898cc42"
   "#who-follows-a-direction":
     "452ad73bf8c2e39a"
   "#see-change-or-retire-a-direction":
@@ -38,7 +38,7 @@ Diga ao seu imediato, com as suas palavras, como você quer que algo seja feito 
 Por exemplo, “daqui em diante, me pergunte antes de mesclar qualquer coisa em website” ou “use o Claude em todas as tarefas do projeto docs”.
 Seu imediato decide quando suas palavras são para durar e as guarda como uma diretriz.
 Ele também pode guardar uma a partir de uma escolha que você faz em um cartão, quando essa escolha deve valer para trabalhos futuros.
-Cada diretriz tem um nome curto e a regra em instruções claras, que podem usar listas, tabelas, negrito e código.
+Cada diretriz tem um nome curto e a regra em instruções claras, que podem usar títulos, listas, tabelas, negrito e código.
 Quando a regra vem de algo que você disse, suas palavras são guardadas ao lado dela, sem mudanças.
 Seu imediato e sua tripulação leem o nome e a regra.
 Se você guardou diretrizes antes de elas terem nome, seu imediato oferece uma vez, em um cartão, reescrevê-las assim, e muda só as que você marcar.

@@ -637,6 +637,41 @@
   margin-bottom: 0;
 }
 
+/*
+ * A body's headings, one step under the rule's title each, on a card body's
+ * scale. The words around them are --fg-1 already, so a heading stands out by
+ * weight, as the body's bold does, and by the room above it.
+ */
+.fm-kb-md h4,
+.fm-kb-md h5,
+.fm-kb-md h6 {
+  margin: var(--space-4) 0 var(--space-1);
+  color: var(--fg-1);
+  font-weight: 600;
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-tight);
+}
+
+.fm-kb-md > :first-child {
+  margin-top: 0;
+}
+
+.fm-kb-md h4 {
+  font-size: var(--text-base);
+}
+
+.fm-kb-md h5 {
+  font-size: var(--text-sm);
+}
+
+.fm-kb-md h6 {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--fg-3);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
 .fm-kb-md ul,
 .fm-kb-md ol {
   padding-inline-start: var(--space-5);

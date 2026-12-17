@@ -3,7 +3,7 @@ source:
   start:
     "06c6b7f235bc30f6"
   "#give-a-standing-direction":
-    "71991c96af931f11"
+    "1d1c98caa898cc42"
   "#who-follows-a-direction":
     "452ad73bf8c2e39a"
   "#see-change-or-retire-a-direction":
@@ -38,7 +38,7 @@ Sag deinem ersten Offizier in deinen eigenen Worten, wie etwas ab jetzt laufen s
 Zum Beispiel: „Frag mich ab jetzt, bevor du etwas in Website zusammenführst“ oder „Nimm für jede Aufgabe im Docs-Projekt Claude“.
 Dein erster Offizier entscheidet, wann deine Worte auf Dauer gemeint sind, und hält sie als Vorgabe fest.
 Er kann auch aus einer Wahl, die du auf einer Karte triffst, eine Vorgabe machen, wenn diese Wahl für spätere Arbeit gelten soll.
-Jede Vorgabe hat einen kurzen Namen und die Regel als klare Anweisung, die Listen, Tabellen, Fettdruck und Code nutzen kann.
+Jede Vorgabe hat einen kurzen Namen und die Regel als klare Anweisung, die Überschriften, Listen, Tabellen, Fettdruck und Code nutzen kann.
 Geht die Regel auf etwas zurück, das du gesagt hast, stehen deine Worte unverändert daneben.
 Dein erster Offizier und deine Crew lesen den Namen und die Regel.
 Hast du Vorgaben behalten, bevor sie Namen hatten, bietet dein erster Offizier einmal auf einer Karte an, sie so umzuschreiben, und ändert nur die, die du ankreuzt.

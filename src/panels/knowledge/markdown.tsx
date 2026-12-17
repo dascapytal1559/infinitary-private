@@ -3,10 +3,10 @@ import { Fragment, type ReactNode } from "react";
 
 /**
  * A rule's body, drawn (docs/knowledge.md, "A readable rule and its full
- * record"): paragraphs, bulleted and numbered lists, **bold**, `code` and
- * tables. Every character of the source becomes a text node or one of those
- * elements, so HTML in a body shows as the text it is, and a mark that does
- * not pair stays as written.
+ * record"): headings, paragraphs, bulleted and numbered lists, **bold**,
+ * `code` and tables. Every character of the source becomes a text node or one
+ * of those elements, so HTML in a body shows as the text it is, and a mark
+ * that does not pair stays as written.
  */
 
 type Inline =
@@ -18,10 +18,16 @@ type Inline =
 type Item = { value: number | null; body: (string | Block)[] };
 
 type Block =
+  | { type: "heading"; level: number; text: string }
   | { type: "paragraph"; lines: string[] }
   | { type: "list"; ordered: boolean; items: Item[] }
   | { type: "table"; head: string[]; rows: string[][] };
 
+/**
+ * A heading line: up to three spaces, one to six `#`, then its words, with
+ * any closing run of `#` after a space left off, as CommonMark reads it.
+ */
+const HEADING = /^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/;
 /** A list line: its indent, its marker (a bullet, or a number and its dot) and its words. */
 const ITEM = /^([ \t]*)(?:[-*]|(0|[1-9][0-9]{0,8})\.)[ \t]+(.*)$/;
 /** The line under a table's head: cells of dashes, each with optional colons. */
@@ -105,8 +111,13 @@ export function blocks(source: string): Block[] {
   let at = 0;
   while (at < lines.length) {
     const line = lines[at] as string;
+    const heading = HEADING.exec(line);
     if (!line.trim()) {
       flush();
+      at += 1;
+    } else if (heading?.[2]) {
+      flush();
+      out.push({ type: "heading", level: (heading[1] as string).length, text: heading[2] });
       at += 1;
     } else if (ITEM.test(line)) {
       flush();
@@ -212,7 +223,17 @@ function content(body: Item["body"], say: Say): ReactNode[] {
   return out;
 }
 
+/**
+ * The rule's title is the inspector's h3, so a body's first level is h4;
+ * HTML stops at h6, so the third level and deeper share it.
+ */
+const HEADINGS = ["h4", "h5", "h6"] as const;
+
 function block(node: Block, key: number, say: Say): ReactNode {
+  if (node.type === "heading") {
+    const Tag = HEADINGS[Math.min(node.level, HEADINGS.length) - 1] as (typeof HEADINGS)[number];
+    return <Tag key={key}>{drawn(inline(node.text), say)}</Tag>;
+  }
   if (node.type === "paragraph") return <p key={key}>{spoken(node.lines, say)}</p>;
   if (node.type === "table") {
     const width = Math.max(node.head.length, ...node.rows.map((row) => row.length));

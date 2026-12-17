@@ -19,7 +19,7 @@ Tell your first mate, in your own words, how you want something done from now on
 For example, "from now on, ask me before merging anything in website", or "use Claude for every task in the docs project".
 Your first mate decides when your words are meant to last, and keeps them as a direction.
 It can also keep one from a choice you make on a card, when that choice should hold for later work.
-Each direction has a short name and the rule in plain instructions, which can use lists, tables, bold and code.
+Each direction has a short name and the rule in plain instructions, which can use headings, lists, tables, bold and code.
 When the rule came from something you said, your words are kept beside it, unchanged.
 Your first mate and your crew read the name and the rule.
 If you kept directions before they had names, your first mate offers once, on one card, to rewrite them this way, and changes only those you tick.

@@ -3,7 +3,7 @@ source:
   start:
     "06c6b7f235bc30f6"
   "#give-a-standing-direction":
-    "71991c96af931f11"
+    "1d1c98caa898cc42"
   "#who-follows-a-direction":
     "452ad73bf8c2e39a"
   "#see-change-or-retire-a-direction":
@@ -38,7 +38,7 @@ Hãy nói với thuyền phó, bằng lời của chính bạn, bạn muốn m�
 Chẳng hạn, “từ nay, hãy hỏi tôi trước khi gộp bất cứ thứ gì trong website”, hoặc “dùng Claude cho mọi tác vụ trong dự án docs”.
 Thuyền phó quyết định khi nào lời bạn nói được dùng lâu dài, và giữ chúng thành một chỉ dẫn.
 Nó cũng có thể giữ một chỉ dẫn từ một lựa chọn bạn đưa ra trên thẻ, khi lựa chọn đó nên áp dụng cho công việc về sau.
-Mỗi chỉ dẫn có một tên ngắn và quy tắc viết thành lời hướng dẫn rõ ràng, có thể dùng danh sách, bảng, chữ đậm và mã.
+Mỗi chỉ dẫn có một tên ngắn và quy tắc viết thành lời hướng dẫn rõ ràng, có thể dùng tiêu đề, danh sách, bảng, chữ đậm và mã.
 Khi quy tắc đến từ điều bạn đã nói, lời của bạn được giữ bên cạnh, không thay đổi.
 Thuyền phó và thủy thủ đoàn đọc tên và quy tắc.
 Nếu bạn đã giữ chỉ dẫn từ trước khi chúng có tên, thuyền phó đề nghị một lần, trên một thẻ, viết lại theo cách này, và chỉ đổi những cái bạn đánh dấu.

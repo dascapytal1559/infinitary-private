@@ -3,7 +3,7 @@ source:
   start:
     "06c6b7f235bc30f6"
   "#give-a-standing-direction":
-    "71991c96af931f11"
+    "1d1c98caa898cc42"
   "#who-follows-a-direction":
     "452ad73bf8c2e39a"
   "#see-change-or-retire-a-direction":
@@ -38,7 +38,7 @@ Dites à votre second, avec vos propres mots, comment vous voulez que quelque ch
 Par exemple, « désormais, demande-moi avant de fusionner quoi que ce soit dans website », ou « utilise Claude pour chaque tâche du projet docs ».
 Votre second décide quand vos mots sont faits pour durer, et les garde comme consigne.
 Il peut aussi en garder une à partir d’un choix que vous faites sur une carte, quand ce choix doit valoir pour le travail à venir.
-Chaque consigne a un nom court et la règle en instructions claires, qui peuvent utiliser des listes, des tableaux, du gras et du code.
+Chaque consigne a un nom court et la règle en instructions claires, qui peuvent utiliser des titres, des listes, des tableaux, du gras et du code.
 Quand la règle vient de quelque chose que vous avez dit, vos mots sont gardés à côté, sans changement.
 Votre second et votre équipage lisent le nom et la règle.
 Si vous avez gardé des consignes avant qu’elles aient un nom, votre second propose une seule fois, sur une carte, de les réécrire ainsi, et ne change que celles que vous cochez.

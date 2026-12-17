@@ -3,7 +3,7 @@ source:
   start:
     "06c6b7f235bc30f6"
   "#give-a-standing-direction":
-    "71991c96af931f11"
+    "1d1c98caa898cc42"
   "#who-follows-a-direction":
     "452ad73bf8c2e39a"
   "#see-change-or-retire-a-direction":
@@ -38,7 +38,7 @@ Dile a tu primer oficial, con tus propias palabras, cómo quieres que se haga al
 Por ejemplo, «de ahora en adelante, pregúntame antes de fusionar cualquier cosa en website», o «usa Claude para cada tarea del proyecto docs».
 Tu primer oficial decide cuándo tus palabras deben perdurar, y las guarda como una directriz.
 También puede guardar una a partir de una elección que haces en una tarjeta, cuando esa elección debe valer para el trabajo posterior.
-Cada directriz tiene un nombre corto y la regla en instrucciones claras, que pueden usar listas, tablas, negrita y código.
+Cada directriz tiene un nombre corto y la regla en instrucciones claras, que pueden usar encabezados, listas, tablas, negrita y código.
 Cuando la regla viene de algo que dijiste, tus palabras se guardan junto a ella, sin cambios.
 Tu primer oficial y tu tripulación leen el nombre y la regla.
 Si guardaste directrices antes de que tuvieran nombre, tu primer oficial te ofrece una vez, en una tarjeta, reescribirlas así, y cambia solo las que marques.
