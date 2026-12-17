@@ -1242,6 +1242,8 @@
 "commandMessageDeleteToLineEnd" = "Delete to the end of the line";
 "commandMessageDeleteToLineStart" = "Delete back to the start of the line";
 "commandMessageDeleteWordBefore" = "Delete the word before the cursor";
+"commandMessageFold" = "Minimize or show whole messages";
+"commandMessageFoldWords" = "minimize, fold, whole, long, messages, reply";
 "commandMessagePutBackDeleted" = "Put back what was last deleted";
 "commandMessageRecall" = "Bring back the last message sent";
 "commandMessageScrollCardDown" = "Scroll the card down";
@@ -4160,6 +4162,8 @@
 "refuseNoCardIsShownOrPutAside" = "No card is shown or put aside";
 "refuseNoCardThreadIsReadAboveIts" = "No card thread is read above its latest message";
 "refuseNoCardsAreOpen" = "No cards are open";
+"refuseNoLiveVoiceModel" = "Pick a live voice model in Settings → Intelligence first";
+"refuseNoMessageToFold" = "No message above the input to fold";
 "refuseNoMessageToRevert" = "No message to revert: it is past a minute old or already reverted";
 "refuseNoOtherCardIsNew" = "No other card is new";
 "refuseNoPageToPointAt" = "No page is shown to point at";
@@ -7077,6 +7081,7 @@
 "shellLastTurnRevert" = "Revert your last message";
 "shellLastTurnReverted" = "Reverted";
 "shellLastTurnRevertedUnread" = "Reverted before your first mate read it";
+"shellLastTurnShowWhole" = "Show whole messages";
 "shellLastTurnWorking" = "Working…";
 "shellMainMessageConnectFirst" = "Connect a subscription first";
 "shellMainMessagePickingKey" = "Settings is waiting for a dictation key";

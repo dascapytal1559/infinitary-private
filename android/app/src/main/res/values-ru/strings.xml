@@ -1647,6 +1647,8 @@
     <string name="commandMessageDeleteToLineEnd">Удалить до конца строки</string>
     <string name="commandMessageDeleteToLineStart">Удалить до начала строки</string>
     <string name="commandMessageDeleteWordBefore">Удалить слово перед курсором</string>
+    <string name="commandMessageFold">Свернуть сообщения или показать целиком</string>
+    <string name="commandMessageFoldWords">свернуть, развернуть, целиком, длинное, сообщения, ответ</string>
     <string name="commandMessagePutBackDeleted">Вернуть последнее удалённое</string>
     <string name="commandMessageRecall">Вернуть последнее отправленное сообщение</string>
     <string name="commandMessageScrollCardDown">Прокрутить карточку вниз</string>
@@ -5255,6 +5257,8 @@
     <string name="refuseNoCardIsShownOrPutAside">Нет показанных или убранных в сторону карточек</string>
     <string name="refuseNoCardThreadIsReadAboveIts">Ни одна переписка карточки не прокручена выше последнего сообщения</string>
     <string name="refuseNoCardsAreOpen">Открытых карточек нет</string>
+    <string name="refuseNoLiveVoiceModel">Сначала выберите модель живого голоса в разделе Настройки → Интеллект</string>
+    <string name="refuseNoMessageToFold">Над полем ввода нет сообщения, которое можно свернуть</string>
     <string name="refuseNoMessageToRevert">Нет сообщения, которое можно отозвать: прошло больше минуты или его уже отозвали</string>
     <string name="refuseNoOtherCardIsNew">Других новых карточек нет</string>
     <string name="refuseNoPageToPointAt">Не показана страница, на которую можно указать</string>
@@ -8580,6 +8584,7 @@
     <string name="shellLastTurnRevert">Отменить ваше последнее сообщение</string>
     <string name="shellLastTurnReverted">Отменено</string>
     <string name="shellLastTurnRevertedUnread">Отменено до того, как старпом его прочитал</string>
+    <string name="shellLastTurnShowWhole">Показать сообщения целиком</string>
     <string name="shellLastTurnWorking">Работает…</string>
     <string name="shellMainMessageConnectFirst">Сначала подключите подписку</string>
     <string name="shellMainMessagePickingKey">Настройки ждут выбора клавиши диктовки</string>

@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "whole-latest-messages",
+      "kind": "improvement",
+      "area": "firstmate",
+      "title": "Your latest message and your first mate's reply show whole above the message box",
+      "body": "The newest message and its reply now show in full, with or without a card on screen, instead of stopping after a few lines. A Minimize button at the end of the reply folds both back to one line each, and an arrow in the same place opens them again. Your choice is kept between messages and restarts. A very long exchange scrolls in place, so the card and the message box keep their room. Command search has the same switch as Minimize or show whole messages.",
+      "picture": {
+        "dark": "whole-latest-messages-dark.webp",
+        "light": "whole-latest-messages-light.webp",
+        "alt": "A long message and the first mate's longer reply, both whole, above the message box, with a Minimize button at the end of the reply."
+      },
+      "docsSite": [
+        "the-first-mate"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

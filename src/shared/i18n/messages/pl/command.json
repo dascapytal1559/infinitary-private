@@ -119,6 +119,8 @@
   "commandMessageDeleteToLineEnd": "Usuń do końca wiersza",
   "commandMessageDeleteToLineStart": "Usuń wstecz do początku wiersza",
   "commandMessageDeleteWordBefore": "Usuń słowo przed kursorem",
+  "commandMessageFold": "Zwiń lub pokaż całe wiadomości",
+  "commandMessageFoldWords": "zwiń, zwinięcie, całe, długie, wiadomości, odpowiedź",
   "commandMessagePutBackDeleted": "Wstaw z powrotem ostatnio usunięty tekst",
   "commandMessageRecall": "Przywróć ostatnio wysłaną wiadomość",
   "commandMessageScrollCardDown": "Przewiń kartę w dół",

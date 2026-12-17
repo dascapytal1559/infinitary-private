@@ -1304,6 +1304,22 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandMessageTakeBackWords());
     },
   },
+  // Folding the newest exchange above the input to one line each, or
+  // showing it whole again (docs/composer.md "The last turn", "Minimize"):
+  // chosen by name, with no default key.
+  "message.fold": {
+    get label() {
+      return m.commandMessageFold();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandMessageFoldWords());
+    },
+  },
   "settings.runbooks": {
     get label() {
       return m.commandSettingsRunbooks();

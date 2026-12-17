@@ -100,6 +100,7 @@
   "shellLastTurnRevert": "Отменить ваше последнее сообщение",
   "shellLastTurnReverted": "Отменено",
   "shellLastTurnRevertedUnread": "Отменено до того, как старпом его прочитал",
+  "shellLastTurnShowWhole": "Показать сообщения целиком",
   "shellLastTurnWorking": "Работает…",
   "shellMainMessageConnectFirst": "Сначала подключите подписку",
   "shellMainMessagePickingKey": "Настройки ждут выбора клавиши диктовки",

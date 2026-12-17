@@ -422,3 +422,27 @@ button[data-last-turn-bubble] {
 [data-last-turn-pair][data-taken-back] [data-last-turn-bubble="you"] .words {
   text-decoration: line-through;
 }
+
+/* The newest exchange past a quarter of the window's height scrolls in place
+   from its first line (LastTurn sets the slot's max-height); the fold button
+   stands outside it, at the end of the reply's last line, and moves aside for
+   the scrollbar. */
+[data-last-turn] > [data-scrolls] {
+  overflow: hidden auto;
+  pointer-events: auto;
+  scrollbar-width: thin;
+}
+[data-last-turn] > .fold {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  padding: 0;
+  color: var(--fg-2);
+  pointer-events: auto;
+}
+[data-last-turn] > [data-scrolls] ~ .fold {
+  inset-inline-end: 12px;
+}
+[data-last-turn] > .fold:is(:hover, :focus-visible) {
+  color: var(--fg-1);
+}

@@ -1242,6 +1242,8 @@
 "commandMessageDeleteToLineEnd" = "Xóa đến cuối dòng";
 "commandMessageDeleteToLineStart" = "Xóa ngược về đầu dòng";
 "commandMessageDeleteWordBefore" = "Xóa từ trước con trỏ";
+"commandMessageFold" = "Thu nhỏ tin nhắn hoặc hiện đầy đủ";
+"commandMessageFoldWords" = "thu nhỏ, thu gọn, mở rộng, đầy đủ, dài, tin nhắn, trả lời";
 "commandMessagePutBackDeleted" = "Khôi phục phần vừa xóa";
 "commandMessageRecall" = "Đưa lại tin nhắn gửi gần nhất";
 "commandMessageScrollCardDown" = "Cuộn thẻ xuống";
@@ -4160,6 +4162,8 @@
 "refuseNoCardIsShownOrPutAside" = "Không có thẻ nào đang hiển thị hoặc được gác lại";
 "refuseNoCardThreadIsReadAboveIts" = "Không có chuỗi trao đổi nào của thẻ đang được xem phía trên tin nhắn mới nhất";
 "refuseNoCardsAreOpen" = "Không có thẻ nào đang mở";
+"refuseNoLiveVoiceModel" = "Hãy chọn một mô hình giọng nói trực tiếp trong Cài đặt → Trí tuệ trước";
+"refuseNoMessageToFold" = "Không có tin nhắn phía trên ô nhập để thu gọn";
 "refuseNoMessageToRevert" = "Không có tin nhắn nào để hoàn tác: tin nhắn đã quá một phút hoặc đã được hoàn tác rồi";
 "refuseNoOtherCardIsNew" = "Không có thẻ mới nào khác";
 "refuseNoPageToPointAt" = "Không có trang nào đang hiển thị để chỉ vào";
@@ -7077,6 +7081,7 @@
 "shellLastTurnRevert" = "Hoàn tác tin nhắn gần nhất của bạn";
 "shellLastTurnReverted" = "Đã hoàn tác";
 "shellLastTurnRevertedUnread" = "Đã hoàn tác trước khi thuyền phó của bạn đọc";
+"shellLastTurnShowWhole" = "Hiện đầy đủ tin nhắn";
 "shellLastTurnWorking" = "Đang làm…";
 "shellMainMessageConnectFirst" = "Hãy kết nối gói đăng ký trước";
 "shellMainMessagePickingKey" = "Cài đặt đang chờ phím nhập giọng nói";

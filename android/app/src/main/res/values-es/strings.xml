@@ -1580,6 +1580,8 @@
     <string name="commandMessageDeleteToLineEnd">Borrar hasta el final de la línea</string>
     <string name="commandMessageDeleteToLineStart">Borrar hasta el inicio de la línea</string>
     <string name="commandMessageDeleteWordBefore">Borrar la palabra antes del cursor</string>
+    <string name="commandMessageFold">Minimizar o mostrar los mensajes completos</string>
+    <string name="commandMessageFoldWords">minimizar, plegar, contraer, expandir, completo, largo, mensajes, respuesta</string>
     <string name="commandMessagePutBackDeleted">Recuperar lo último que se borró</string>
     <string name="commandMessageRecall">Recuperar el último mensaje enviado</string>
     <string name="commandMessageScrollCardDown">Desplazar la tarjeta hacia abajo</string>
@@ -5073,6 +5075,8 @@
     <string name="refuseNoCardIsShownOrPutAside">No se muestra ni está apartada ninguna tarjeta</string>
     <string name="refuseNoCardThreadIsReadAboveIts">Ningún hilo de tarjeta está leído por encima de su último mensaje</string>
     <string name="refuseNoCardsAreOpen">No hay tarjetas abiertas</string>
+    <string name="refuseNoLiveVoiceModel">Primero elige un modelo de voz en vivo en Configuración → Inteligencia</string>
+    <string name="refuseNoMessageToFold">No hay mensaje sobre el campo para plegar</string>
     <string name="refuseNoMessageToRevert">No hay mensaje que revertir: tiene más de un minuto o ya se revirtió</string>
     <string name="refuseNoOtherCardIsNew">No hay otra tarjeta nueva</string>
     <string name="refuseNoPageToPointAt">No se muestra ninguna página que señalar</string>
@@ -8330,6 +8334,7 @@
     <string name="shellLastTurnRevert">Revertir tu último mensaje</string>
     <string name="shellLastTurnReverted">Revertido</string>
     <string name="shellLastTurnRevertedUnread">Revertido antes de que tu primer oficial lo leyera</string>
+    <string name="shellLastTurnShowWhole">Mostrar los mensajes completos</string>
     <string name="shellLastTurnWorking">Trabajando…</string>
     <string name="shellMainMessageConnectFirst">Primero conecta una suscripción</string>
     <string name="shellMainMessagePickingKey">Configuración está esperando una tecla de dictado</string>

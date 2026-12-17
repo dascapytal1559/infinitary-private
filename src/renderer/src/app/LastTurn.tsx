@@ -31,12 +31,13 @@ import {
   syncFade,
 } from "./lastTurnFade";
 import {
-  messageRoundHeight,
-  olderFits,
-  replyLineLimit,
-  stripLane,
-  YOU_LINES,
-} from "./lastTurnRoom";
+  setNewestHeight,
+  toggleMinimized,
+  useMinimized,
+  useNewestHeight,
+  useWindowHeight,
+} from "./lastTurnFold";
+import { ALL_LINES, exchangeMost, messageRoundHeight, olderFits, stripLane } from "./lastTurnRoom";
 import { conversationFocus, useProjectFocus } from "./projectFocus";
 import { LAST_TURN_GAP, LAST_TURN_ROUND, lastTurnLane } from "./promptGeometry";
 import { type ConversationEntry, conversationShown, stackOf } from "./stack";
@@ -169,6 +170,40 @@ function RevertControl({ onRevert }: { onRevert: () => void }) {
       }}
     >
       {REVERT_GLYPH}
+    </IconButton>
+  );
+}
+
+/**
+ * The button at the end of the newest reply's last line: Minimize folds the
+ * exchange to one line each and the arrow in its place opens it again. It is
+ * outside the round, so its press opens no conversation.
+ */
+function FoldControl({ minimized }: { minimized: boolean }) {
+  const keys = useCommandKeys("message.fold");
+  return (
+    <IconButton
+      label={minimized ? m.shellLastTurnShowWhole() : m.shellTopBarMinimize()}
+      keys={keys.keys}
+      aria-keyshortcuts={keys["aria-keyshortcuts"]}
+      size={20}
+      className="fold"
+      data-last-turn-fold=""
+      onClick={toggleMinimized}
+    >
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        {minimized ? <path d="m18 15-6-6-6 6" /> : <path d="M5 12h14" />}
+      </svg>
     </IconButton>
   );
 }
@@ -540,7 +575,7 @@ export function LastTurnRound({
     said || (file ? (file.pasted ? m.sentFilePasted() : file.name) : m.shellLastTurnPictureOnly());
   const you = act === "choice" ? m.shellConversationChose({ label: base }) : base;
   const youFit = useOverflowTitle(leaving ? undefined : you);
-  const youLimit = tall ? YOU_LINES : 1;
+  const youLimit = tall ? ALL_LINES : 1;
   const { ref: youCut, lines: youLines } = useWholeWords(you, LANE, youLimit);
   const youRef = useCuttingRef(youFit.ref, youCut);
   const [replyLines, setReplyLines] = useState(1);
@@ -623,7 +658,7 @@ export function LastTurnRound({
           announce={announce && !older}
           older={older}
           opens={opens}
-          maxLines={tall ? replyLineLimit(youLines) : 1}
+          maxLines={tall ? ALL_LINES : 1}
           onLines={setReplyLines}
         />
       )}
@@ -768,13 +803,19 @@ export function LastTurn() {
     () => shownStrip({ lastTurn: turn, lastTurnSeq: seq, stripPage: page }, false, caption),
     [turn, seq, page, caption],
   );
-  const strip = useMemo(() => (cardUp ? fullStrip.slice(-1) : fullStrip), [fullStrip, cardUp]);
+  const minimized = useMinimized();
+  const strip = useMemo(
+    () => (cardUp || minimized ? fullStrip.slice(-1) : fullStrip),
+    [fullStrip, cardUp, minimized],
+  );
   const key = fadeKey(fullStrip);
   const newestKey = fullStrip.at(-1)?.key;
-  // A tall newest message may leave the older round no room.
-  const tall = !cardUp && strip.at(-1)?.kind === "message";
-  const [newestHeight, setNewestHeight] = useState(LAST_TURN_ROUND);
-  const lane = stripLane(strip, cardUp);
+  // The newest message shows whole, and may leave the older round no room.
+  const tall = !minimized && strip.at(-1)?.kind === "message";
+  const newestHeight = useNewestHeight();
+  const windowHeight = useWindowHeight();
+  const lane = stripLane(strip, { cardUp, minimized, newest: newestHeight, windowHeight });
+  const scrolls = tall && newestHeight > exchangeMost(windowHeight);
   const olderRound = strip.length > 1 ? strip[0] : undefined;
   const crowded =
     tall &&
@@ -918,7 +959,13 @@ export function LastTurn() {
         </div>
       )}
       {drawn.map((shown) => (
-        <div key={shown.strip.key} data-round={shown.strip.key} className="slot">
+        <div
+          key={shown.strip.key}
+          data-round={shown.strip.key}
+          className="slot"
+          data-scrolls={scrolls && !shown.older ? "" : undefined}
+          style={scrolls && !shown.older ? { maxHeight: exchangeMost(windowHeight) } : undefined}
+        >
           <StripRoundView
             shown={shown}
             busy={busy && shown.strip.key === newestKey}
@@ -933,6 +980,9 @@ export function LastTurn() {
           />
         </div>
       ))}
+      {strip.at(-1)?.kind === "message" && (minimized || newestHeight > LAST_TURN_ROUND) ? (
+        <FoldControl minimized={minimized} />
+      ) : null}
     </div>
   );
 }

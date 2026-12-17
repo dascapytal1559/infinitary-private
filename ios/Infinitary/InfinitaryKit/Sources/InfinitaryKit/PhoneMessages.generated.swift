@@ -1314,6 +1314,8 @@ public enum PhoneMessages {
     public static func `commandMessageDeleteToLineEnd`() -> String { PhoneWords.format("commandMessageDeleteToLineEnd", []) }
     public static func `commandMessageDeleteToLineStart`() -> String { PhoneWords.format("commandMessageDeleteToLineStart", []) }
     public static func `commandMessageDeleteWordBefore`() -> String { PhoneWords.format("commandMessageDeleteWordBefore", []) }
+    public static func `commandMessageFold`() -> String { PhoneWords.format("commandMessageFold", []) }
+    public static func `commandMessageFoldWords`() -> String { PhoneWords.format("commandMessageFoldWords", []) }
     public static func `commandMessagePutBackDeleted`() -> String { PhoneWords.format("commandMessagePutBackDeleted", []) }
     public static func `commandMessageRecall`() -> String { PhoneWords.format("commandMessageRecall", []) }
     public static func `commandMessageScrollCardDown`() -> String { PhoneWords.format("commandMessageScrollCardDown", []) }
@@ -4347,6 +4349,8 @@ public enum PhoneMessages {
     public static func `refuseNoCardIsShownOrPutAside`() -> String { PhoneWords.format("refuseNoCardIsShownOrPutAside", []) }
     public static func `refuseNoCardThreadIsReadAboveIts`() -> String { PhoneWords.format("refuseNoCardThreadIsReadAboveIts", []) }
     public static func `refuseNoCardsAreOpen`() -> String { PhoneWords.format("refuseNoCardsAreOpen", []) }
+    public static func `refuseNoLiveVoiceModel`() -> String { PhoneWords.format("refuseNoLiveVoiceModel", []) }
+    public static func `refuseNoMessageToFold`() -> String { PhoneWords.format("refuseNoMessageToFold", []) }
     public static func `refuseNoMessageToRevert`() -> String { PhoneWords.format("refuseNoMessageToRevert", []) }
     public static func `refuseNoOtherCardIsNew`() -> String { PhoneWords.format("refuseNoOtherCardIsNew", []) }
     public static func `refuseNoPageToPointAt`() -> String { PhoneWords.format("refuseNoPageToPointAt", []) }
@@ -7332,6 +7336,7 @@ public enum PhoneMessages {
     public static func `shellLastTurnRevert`() -> String { PhoneWords.format("shellLastTurnRevert", []) }
     public static func `shellLastTurnReverted`() -> String { PhoneWords.format("shellLastTurnReverted", []) }
     public static func `shellLastTurnRevertedUnread`() -> String { PhoneWords.format("shellLastTurnRevertedUnread", []) }
+    public static func `shellLastTurnShowWhole`() -> String { PhoneWords.format("shellLastTurnShowWhole", []) }
     public static func `shellLastTurnWorking`() -> String { PhoneWords.format("shellLastTurnWorking", []) }
     public static func `shellMainMessageConnectFirst`() -> String { PhoneWords.format("shellMainMessageConnectFirst", []) }
     public static func `shellMainMessagePickingKey`() -> String { PhoneWords.format("shellMainMessagePickingKey", []) }
@@ -9263,6 +9268,8 @@ extension PhoneWords {
         "commandMessageDeleteToLineEnd": [],
         "commandMessageDeleteToLineStart": [],
         "commandMessageDeleteWordBefore": [],
+        "commandMessageFold": [],
+        "commandMessageFoldWords": [],
         "commandMessagePutBackDeleted": [],
         "commandMessageRecall": [],
         "commandMessageScrollCardDown": [],
@@ -12296,6 +12303,8 @@ extension PhoneWords {
         "refuseNoCardIsShownOrPutAside": [],
         "refuseNoCardThreadIsReadAboveIts": [],
         "refuseNoCardsAreOpen": [],
+        "refuseNoLiveVoiceModel": [],
+        "refuseNoMessageToFold": [],
         "refuseNoMessageToRevert": [],
         "refuseNoOtherCardIsNew": [],
         "refuseNoPageToPointAt": [],
@@ -15281,6 +15290,7 @@ extension PhoneWords {
         "shellLastTurnRevert": [],
         "shellLastTurnReverted": [],
         "shellLastTurnRevertedUnread": [],
+        "shellLastTurnShowWhole": [],
         "shellLastTurnWorking": [],
         "shellMainMessageConnectFirst": [],
         "shellMainMessagePickingKey": [],

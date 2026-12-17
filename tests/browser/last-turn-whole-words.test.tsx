@@ -7,12 +7,12 @@ import { APP_WINDOW, openSize, openWindow } from "./window";
 /**
  * Intent: the captain's report that the last turn's lines "can get cut off
  * mid word" and their ask "i think we should preserve full words", with
- * their later ask to "show more of the lastest turn from both human and
- * firstmate": the newest message takes their words on up to 2 lines and the
- * reply on the rest of 5, the older round keeps one (docs/composer.md "The
- * last turn"). Fixture: the captain's own conversations in their pictures.
- * Failure: an ellipsis after part of a word or before a word that fits, more
- * lines than the rule gives, words drawn past the cut, a one-line bubble
+ * their later ask to see both latest messages whole (INF-271's plan): the
+ * newest message shows its words and reply whole, the older round keeps one
+ * line cut on a whole word (docs/composer.md "The last turn"). Fixture: the
+ * captain's own conversations in their pictures. Failure: a cut in the
+ * newest message, words drawn past the last line, an ellipsis after part of
+ * a word or before a word that fits in the older round, a one-line bubble
  * wider than the words it shows, or a cut that stays put as the width
  * changes.
  */
@@ -143,7 +143,7 @@ async function eachWidth(check: (width: number) => Promise<void>): Promise<void>
   }
 }
 
-test("the newest message wraps to its lines and the older one keeps one, each ending on a whole word", async () => {
+test("the newest message shows whole and the older one keeps one line, ending on a whole word", async () => {
   const home = await seededHome({ theme: "dark", rounds: [LONG] });
   const bridge = fakeBridge(subscribed(home));
   await openSize();
@@ -152,37 +152,33 @@ test("the newest message wraps to its lines and the older one keeps one, each en
     .poll(() => document.querySelector("[data-last-turn-bubble='firstmate']"))
     .not.toBeNull();
 
-  let cuts = 0;
   await eachWidth(async (width) => {
-    // The strip's box holds the two one-line rounds' room, whatever it shows.
-    await expect
-      .poll(() => document.querySelector("[data-last-turn]")?.getBoundingClientRect().height)
-      .toBe(98);
+    // The newest message's words and reply, each whole on as many lines as they need.
     for (const who of ["you", "firstmate"] as const) {
-      const limit = () => (who === "you" ? 2 : 5 - wrapped(words("you")).lines);
       await expect
         .poll(
           () => {
             const found = wrapped(words(who));
-            if (found.lines > limit()) return `${found.lines} lines`;
-            if (!found.cut) return found.over > 1 ? "words past the last line" : "whole words";
-            return BREAKING_SPACE.test(found.hidden) &&
-              !/\s$/.test(found.shown) &&
-              found.line === limit() - 1 &&
-              !found.fitsMore &&
-              found.spills <= 0.5 &&
-              !found.drawnPast
-              ? "whole words"
-              : JSON.stringify(found);
+            if (found.cut) return `cut at ${JSON.stringify(found.shown)}`;
+            return found.over > 1 ? "words past the last line" : "whole words";
           },
           { message: `${who} at a ${width}px page` },
         )
         .toBe("whole words");
-      if (wrapped(words(who)).cut) cuts++;
       expect(words(who).textContent, "the node keeps all its words").toBe(
         who === "you" ? LONG.ask : LONG.reply,
       );
     }
+    // The strip grows with the lines, never under 98 px and past 188 px, a quarter of the
+    // 800 px window held to whole lines, it scrolls in place instead (44 px a one-line
+    // round, 18 px a line more).
+    await expect
+      .poll(() => {
+        const lines = wrapped(words("you")).lines + wrapped(words("firstmate")).lines;
+        const strip = document.querySelector("[data-last-turn]")?.getBoundingClientRect().height;
+        return strip === Math.max(98, Math.min(44 + 18 * (lines - 2), 188));
+      })
+      .toBe(true);
     // Once the round's entrance has come to rest.
     await expect
       .poll(
@@ -198,7 +194,6 @@ test("the newest message wraps to its lines and the older one keeps one, each en
       )
       .toBeLessThan(0.6);
   });
-  expect(cuts, "some widths cut each text").toBeGreaterThan(20);
 
   // A short message makes the long round the older one, on one line each again.
   await page.viewport(APP_WINDOW.width, APP_WINDOW.height);

@@ -119,6 +119,8 @@
   "commandMessageDeleteToLineEnd": "删除到行尾",
   "commandMessageDeleteToLineStart": "删除到行首",
   "commandMessageDeleteWordBefore": "删除光标前的词",
+  "commandMessageFold": "最小化消息或显示完整消息",
+  "commandMessageFoldWords": "最小化, 折叠, 收起, 展开, 完整, 很长, 消息, 回复",
   "commandMessagePutBackDeleted": "恢复上次删除的内容",
   "commandMessageRecall": "找回上一条发送的消息",
   "commandMessageScrollCardDown": "向下滚动卡片",

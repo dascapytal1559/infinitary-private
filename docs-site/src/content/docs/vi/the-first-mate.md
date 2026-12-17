@@ -7,7 +7,7 @@ source:
   "#what-it-leaves-to-the-crew":
     "b5449effe754d86b"
   "#talking-to-your-first-mate":
-    "138f4272f47f16ad"
+    "cbd2fe96ba7cf61d"
   "#take-back-a-message":
     "582900af3a0f234f"
   "#add-pictures-and-files":
@@ -47,7 +47,10 @@ Xem [Tác vụ và thủy thủ](/vi/tasks-and-crewmates/).
 ## Trò chuyện với thuyền phó của bạn {#talking-to-your-first-mate}
 
 Gõ vào ô tin nhắn ở cuối cửa sổ và gửi đi.
-Tin nhắn gần nhất của bạn và câu trả lời ngắn của thuyền phó nằm ngay phía trên ô đó, hiển thị tổng cộng tối đa năm dòng khi không có thẻ nào đang mở.
+Tin nhắn gần nhất của bạn và câu trả lời của thuyền phó nằm ngay phía trên ô đó, hiển thị đầy đủ dù có thẻ đang mở hay không.
+Một cuộc trao đổi rất dài sẽ cuộn tại chỗ khi chiếm một phần tư chiều cao cửa sổ.
+Khi một tin nhắn dài quá một dòng, nút **Thu nhỏ** xuất hiện ở cuối câu trả lời: nhấn nút đó, hoặc dùng **Thu nhỏ tin nhắn hoặc hiện đầy đủ** trong tìm kiếm lệnh, để thu cả hai về một dòng mỗi bên, rồi nhấn mũi tên thay chỗ nó để hiện đầy đủ lại.
+Cửa sổ giữ lựa chọn này giữa các tin nhắn và sau khi khởi động lại.
 Câu trả lời bạn đã đưa trên một thẻ cũng hiển thị ở đó, bên cạnh một dấu thẻ nhỏ và tiêu đề của thẻ.
 Tin nhắn và câu trả lời trước đó hiển thị khi còn chỗ, và mờ dần sau vài giây.
 Nhấn vào các dòng này để đọc [toàn bộ cuộc trò chuyện](#the-whole-conversation).

@@ -1308,6 +1308,8 @@ commandLeftSideToggleWords
 commandMessageDeleteToLineEnd		
 commandMessageDeleteToLineStart		
 commandMessageDeleteWordBefore		
+commandMessageFold		
+commandMessageFoldWords		
 commandMessagePutBackDeleted		
 commandMessageRecall		
 commandMessageScrollCardDown		
@@ -4341,6 +4343,8 @@ refuseNoCardIsShown
 refuseNoCardIsShownOrPutAside		
 refuseNoCardThreadIsReadAboveIts		
 refuseNoCardsAreOpen		
+refuseNoLiveVoiceModel		
+refuseNoMessageToFold		
 refuseNoMessageToRevert		
 refuseNoOtherCardIsNew		
 refuseNoPageToPointAt		
@@ -7326,6 +7330,7 @@ shellLastTurnPictureOnly
 shellLastTurnRevert		
 shellLastTurnReverted		
 shellLastTurnRevertedUnread		
+shellLastTurnShowWhole		
 shellLastTurnWorking		
 shellMainMessageConnectFirst		
 shellMainMessagePickingKey		

@@ -97,6 +97,7 @@
   "shellLastTurnRevert": "撤回你的上一条消息",
   "shellLastTurnReverted": "已撤回",
   "shellLastTurnRevertedUnread": "在你的大副读到之前已撤回",
+  "shellLastTurnShowWhole": "显示完整消息",
   "shellLastTurnWorking": "处理中…",
   "shellMainMessageConnectFirst": "请先连接一个订阅",
   "shellMainMessagePickingKey": "设置正在等待听写按键",

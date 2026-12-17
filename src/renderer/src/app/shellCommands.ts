@@ -48,6 +48,7 @@ import { commandRefusal, FIND_A_TASK, type WindowFacts } from "./commandRefusals
 import { callRefusal, mainMessageRefusal } from "./composer";
 import { landLostFocus, typingWhereFocusRested } from "./focusLanding";
 import { available, modalOpen } from "./focusRecovery";
+import { toggleMinimized } from "./lastTurnFold";
 import { noteNativeFocusPress, pressesSoFar } from "./presses";
 import { type CommandVia, pressForCommand } from "./pressInput";
 import { projectFocus } from "./projectFocus";
@@ -600,6 +601,7 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     s.showView("conversation");
   },
   "message.take-back": () => void useShellStore.getState().takeBackLast(),
+  "message.fold": toggleMinimized,
   "settings.runbooks": () => openSettingsAt("runbooks", "[data-runbooks] button"),
   "runbooks.open-folder": () =>
     openSettingsAt("runbooks", "[data-runbooks-open-folder]", (button) => button.click()),

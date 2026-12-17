@@ -119,6 +119,8 @@
   "commandMessageDeleteToLineEnd": "الحذف حتى نهاية السطر",
   "commandMessageDeleteToLineStart": "الحذف حتى بداية السطر",
   "commandMessageDeleteWordBefore": "حذف الكلمة التي قبل المؤشر",
+  "commandMessageFold": "تصغير الرسائل أو إظهارها كاملة",
+  "commandMessageFoldWords": "تصغير, طي, تقليص, توسيع, كاملة, طويلة, رسائل, رد",
   "commandMessagePutBackDeleted": "إرجاع آخر ما حُذف",
   "commandMessageRecall": "استعادة آخر رسالة مُرسلة",
   "commandMessageScrollCardDown": "تمرير البطاقة لأسفل",
