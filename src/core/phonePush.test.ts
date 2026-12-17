@@ -1260,6 +1260,7 @@ describe("the push of a card the first mate's computer wrote itself", () => {
         takeLetter: () => "ignored",
       },
       relay: "https://push.getinfinitary.com/v1/push",
+      direct: { has: () => false, send: async () => ({ failed: "off" }) },
       every: () => () => {},
       homeName: () => "Mac mini",
     });
