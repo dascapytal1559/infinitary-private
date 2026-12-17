@@ -178,6 +178,10 @@ const isolatedUnit = [
   "src/core/pi/validationEvidence.test.ts",
   "src/core/placed/placedClaude.contract.test.ts",
   "src/core/placed/placedModelLabel.test.ts",
+  // It counts every timer on the fake clock as the feed's. In a shared worker, a
+  // real timer another file left running fires while the clock is fake, and
+  // whatever it schedules lands on that clock and is counted too.
+  "src/core/placed/computerResourceFeed.rounds.test.ts",
   // It loads the Claude client's tools, whose import sets an environment variable.
   "src/core/session/answerFiles.test.ts",
   "src/main/commandStarter.test.ts",

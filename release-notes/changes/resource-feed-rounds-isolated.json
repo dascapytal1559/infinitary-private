@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "resource-feed-rounds-isolated",
+      "reason": "Run the resource feed's round-count test in its own worker, so timers other test files leave running are not counted as the feed's; only how the project is checked changes."
+    }
+  ]
+}
