@@ -194,7 +194,8 @@ const LOCAL_DEVICE: PairedDevice = { id: LOCAL_CLIENT, kind: "view" };
 const doorEnds = new WeakMap<object, LoopbackEnds>();
 
 /** What a window reads of a terminal step: the local window is told apart from a paired one here, where `LOCAL_DEVICE` lives. */
-const terminalReadsOf = (client: Client) => terminalReadsFor(client, client.device === LOCAL_DEVICE);
+const terminalReadsOf = (client: Client) =>
+  terminalReadsFor(client, client.device === LOCAL_DEVICE);
 
 /** A pushed frame with its terminal steps as this window reads them. */
 function terminalStepPush(text: string, reads: TerminalStepReads): string {

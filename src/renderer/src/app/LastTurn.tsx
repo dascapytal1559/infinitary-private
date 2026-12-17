@@ -599,7 +599,12 @@ export function LastTurnRound({
             title={youFit.title}
           >
             {round.spoken ? <SpokenMark /> : null}
-            <span className="words" data-last-turn-words="" ref={youRef} style={lineLimit(youLimit)}>
+            <span
+              className="words"
+              data-last-turn-words=""
+              ref={youRef}
+              style={lineLimit(youLimit)}
+            >
               {you}
             </span>
           </span>
