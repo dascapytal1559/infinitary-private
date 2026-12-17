@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "raised-card-same-resend",
+      "reason": "Internal: a card brought back from Not until and sent again unchanged no longer counts as a revision, so its author is not refused for leaving out a reply; the card a person sees is the same."
+    }
+  ]
+}
