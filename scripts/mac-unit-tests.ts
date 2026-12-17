@@ -46,6 +46,8 @@ export const MAC_UNIT_FILES = [
   "src/core/placed/loadLine.integration.test.ts",
   // The disk floor reads native descriptors and process stops.
   "src/core/placed/diskBrake.integration.test.ts",
+  // macOS's own record of which app a program was started for, which the task close reads.
+  "src/core/placed/startingApps.integration.test.ts",
   // Idle disk diagnosis samples native Mac process identities only on demand.
   "src/core/placed/diskWatch.integration.test.ts",
   // The cleanup looks' process reads on a Mac: BSD ps, whose comm column shows a

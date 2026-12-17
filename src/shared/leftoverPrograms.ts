@@ -103,6 +103,17 @@ export const programOutcomeSchema = z.object({
 export type ProgramOutcome = z.infer<typeof programOutcomeSchema>;
 
 /**
+ * A program that holds the task's folders and was left running, since the
+ * app it was started for (`app`, "" when unnamed) was running before the task.
+ */
+export const sparedProgramSchema = z.object({
+  pid: z.number().int().positive(),
+  name: z.string().max(64),
+  app: z.string().max(64),
+});
+export type SparedProgram = z.infer<typeof sparedProgramSchema>;
+
+/**
  * What a close did about a task's leftovers. `handedTo` names the task that
  * carries the work on and took the stops instead of running them (by key); `holders` says
  * whether the folders could be read for programs holding them.
@@ -110,6 +121,7 @@ export type ProgramOutcome = z.infer<typeof programOutcomeSchema>;
 export const leftoversReportSchema = z.object({
   stops: z.array(stopOutcomeSchema),
   programs: z.array(programOutcomeSchema),
+  spared: z.array(sparedProgramSchema).optional(),
   handedTo: z.string().min(1).max(64).optional(),
   handed: z.number().int().nonnegative().optional(),
   holders: z.enum(["checked", "unsupported", "unreadable"]),
@@ -134,6 +146,7 @@ export function reportsAnything(report: LeftoversReport): boolean {
   return (
     report.stops.length > 0 ||
     report.programs.length > 0 ||
+    (report.spared?.length ?? 0) > 0 ||
     (report.handed ?? 0) > 0 ||
     (report.handedKeeps ?? 0) > 0 ||
     (report.kept?.length ?? 0) > 0 ||
@@ -186,7 +199,7 @@ function exitOf(stop: StopOutcome): string {
   return stop.outcome === "failed" && stop.exitCode !== undefined ? ` (exit ${stop.exitCode})` : "";
 }
 
-/** The one timeline line a close writes: each kept job, stop and program, and how it went. */
+/** The one timeline line a close writes: each kept job, stop and program, spared ones too, and how it went. */
 export function leftoversLine(report: LeftoversReport): string {
   const parts: string[] = [];
   const kept = report.kept ?? [];
@@ -206,10 +219,15 @@ export function leftoversLine(report: LeftoversReport): string {
   for (const program of report.programs) {
     parts.push(`${program.name || "a program"} (${program.pid}) ${PROGRAM_WORDS[program.outcome]}`);
   }
+  const spared = report.spared ?? [];
+  for (const program of spared)
+    parts.push(
+      `${program.name || "a program"} (${program.pid}) was left running, as ${program.app || "the app it was started for"} was running before the task`,
+    );
   if (report.holders === "unreadable") parts.push("its folders could not be checked for programs");
-  // A close that only kept jobs left nothing over: its line says what keeps running.
-  const onlyKept = kept.length > 0 && parts.length === kept.length;
-  return `${onlyKept ? "At close" : "Leftovers at close"}: ${parts.join("; ")}.`;
+  // A close that only kept jobs or spared programs left nothing over.
+  const nothingLeft = parts.length === kept.length + spared.length;
+  return `${nothingLeft ? "At close" : "Leftovers at close"}: ${parts.join("; ")}.`;
 }
 
 /**

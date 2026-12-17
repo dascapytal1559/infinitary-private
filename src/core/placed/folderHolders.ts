@@ -1,10 +1,11 @@
 import { readFile, readlink } from "node:fs/promises";
-import type { ProgramOutcome } from "@shared/leftoverPrograms";
+import type { ProgramOutcome, SparedProgram } from "@shared/leftoverPrograms";
 import { RESOURCE_READ_TIMEOUT_MS } from "@shared/resourceReadTimeout";
 import { cutText } from "@shared/textCut";
 import { hostPlatform } from "../platform";
 import { procOpenFiles, procPids, readLsof } from "./openFiles";
 import { descendsFrom, type ProcessReading, readProcesses } from "./processResources";
+import { type StartingApps, startingApps } from "./startingApps";
 import { programName, readWindowsPlaces } from "./windowsProcesses";
 import { prefixesOf, under } from "./workingFolders";
 
@@ -12,9 +13,10 @@ import { prefixesOf, under } from "./workingFolders";
  * The programs still holding a closed task's folders, and their end
  * (docs/leftover-programs.md, "Programs holding its folders"). A holder has a file
  * open under one of the folders or works in one; on Windows it works in one
- * or runs a program file from one. Only the names under those folders, and
- * a program file's own name, are kept from what the system lists; no other
- * path, argument or environment of any program is read into the app.
+ * or runs a program file from one. Only the names under those folders, a
+ * program file's own name and the short name of an app a holder is spared
+ * for are kept from what the system lists; no other path, argument or
+ * environment of any program is read into the app.
  */
 
 /** One program holding a folder: its number, its birth as the system lists it, and its name. */
@@ -22,7 +24,8 @@ export type FolderHolder = { pid: number; started: string; name: string };
 
 /** Why no holder list came back: a system the app cannot read them on, or a failed read. */
 export type HoldersReading =
-  | { status: "checked"; holders: FolderHolder[] }
+  /** `spared` are holders left running for the older app that started them. */
+  | { status: "checked"; holders: FolderHolder[]; spared?: SparedProgram[] }
   | { status: "unsupported" | "unreadable" };
 
 /** The grace period between the end request and the kill. */
@@ -138,10 +141,56 @@ export type HolderOptions = {
   ownedElsewhere?: (row: ProcessReading) => boolean;
   /**
    * When the task started, in ms since the epoch: a program already running
-   * before it, such as a terminal opened in the folder, is not its leftover.
+   * before it, such as a terminal opened in the folder, is not its leftover,
+   * and neither is one started for an app that was.
    */
   startedAt?: number;
 };
+
+function ranBefore(row: ProcessReading, startedAt: number | undefined): boolean {
+  return (
+    startedAt !== undefined &&
+    row.bornMs !== undefined &&
+    row.bornMs + BIRTH_PRECISION_MS < startedAt
+  );
+}
+
+/**
+ * Which of the programs holding the folders (`named`, number to name) are the
+ * task's leftovers, and which are left running for the older app that
+ * started them. The app this one itself was started for never spares a
+ * program: everything a crewmate starts inherits it.
+ */
+export function leftoverHolders(
+  named: ReadonlyMap<number, string>,
+  rows: readonly ProcessReading[],
+  options: HolderOptions & { apps?: StartingApps | undefined },
+): { holders: FolderHolder[]; spared: SparedProgram[] } {
+  const appPid = options.appPid ?? process.pid;
+  const family = ownFamily(rows, appPid, options.protectDescendants ?? true);
+  const ourApp = options.apps?.of(appPid);
+  const byPid = new Map(rows.map((row) => [row.pid, row]));
+  const holders: FolderHolder[] = [];
+  const spared: SparedProgram[] = [];
+  for (const row of rows) {
+    const name = named.get(row.pid);
+    if (name === undefined || row.exited || row.pid <= 1) continue;
+    if (family.has(row.pid) || options.ownedElsewhere?.(row)) continue;
+    if (ranBefore(row, options.startedAt)) continue;
+    const app = options.apps?.of(row.pid);
+    const starter =
+      app === undefined || app === ourApp || family.has(app) ? undefined : byPid.get(app);
+    // An app that has ended vouches for nothing: its number may name no program now.
+    if (starter && !starter.exited && ranBefore(starter, options.startedAt))
+      spared.push({
+        pid: row.pid,
+        name: cutText(name, 64),
+        app: cutText(options.apps?.name(starter.pid) ?? "", 64),
+      });
+    else holders.push({ pid: row.pid, started: row.started, name: cutText(name, 64) });
+  }
+  return { holders, spared };
+}
 
 /**
  * The programs holding any of the folders that belong to no live task: not
@@ -174,21 +223,7 @@ export async function findFolderHolders(
   if (named.size === 0) return { status: "checked", holders: [] };
   const rows = listed ?? (await readProcesses());
   if (!rows) return { status: "unreadable" };
-  const family = ownFamily(rows, options.appPid ?? process.pid, options.protectDescendants ?? true);
-  const holders: FolderHolder[] = [];
-  for (const row of rows) {
-    const name = named.get(row.pid);
-    if (name === undefined || row.exited || row.pid <= 1) continue;
-    if (family.has(row.pid) || options.ownedElsewhere?.(row)) continue;
-    if (
-      options.startedAt !== undefined &&
-      row.bornMs !== undefined &&
-      row.bornMs + BIRTH_PRECISION_MS < options.startedAt
-    )
-      continue;
-    holders.push({ pid: row.pid, started: row.started, name: cutText(name, 64) });
-  }
-  return { status: "checked", holders };
+  return { status: "checked", ...leftoverHolders(named, rows, { ...options, apps: startingApps() }) };
 }
 
 /** The program's birth now, or undefined once it is gone or a zombie. */

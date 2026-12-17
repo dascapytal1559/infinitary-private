@@ -25,14 +25,31 @@ The working copy's retirement and the temporary folder's removal (`TaskTempFiles
 1. Each registered stop runs once, newest first, in its own process group with the host's environment, for at most a minute; the file is emptied first, so a close asked again runs none, and a stop that failed or did not finish is kept (see "What a close leaves").
    The task's keeps follow the stops: a merged or answered close leaves each job running, and any other close runs each keep's remove once, as a stop runs (see "A job the captain asked to keep").
 2. The app lists the programs that hold a file open under the working copy or the temporary folder, or work in one of them: through `lsof` on a Mac, `/proc` on Linux, and on Windows each program's working folder and program file as the system lists them (`src/core/placed/folderHolders.ts`).
-   Only the names under those folders are kept from what the system lists.
+   Only the names under those folders, and the short names of the programs holding them and of an app one is spared for, are kept from what the system lists.
    A reading cut short at its time limit counts as unreadable, never as a list with no holders.
 3. A holder is left alone when it is the app, one of its ancestors or anything the app started (a live task's shell commands among them), when it runs in a heavy-run group another live task declared (`docs/heavy-runs.md`), or when it was already running before the task started.
+   On a Mac it is also left alone when it was started for an app that was already running before the task started (see "A program an older app started"), and the close's line names it.
 4. Each other holder gets an end request, then a kill after five seconds; its birth is read before each signal, so a number the system gave a new program is never signalled.
    While the process table cannot be read, its birth is unconfirmed, so it gets no signal and counts as surviving (`endHolder`).
 5. One timeline line names each stop and program and how it went; its data carries the typed report (`leftoversReportSchema`, `src/shared/leftoverPrograms.ts`) under `leftoverPrograms`.
    A stop that failed or did not finish, or a program that survived, makes the line news, and `leftoversKept` reads them back for later work.
    New reports also retain their computer (`leftoversComputerId`, null for this computer) and whether they left an unresolved outcome (`leftoversUnresolved`), so memory pressure can seek those reports without reading the closed history.
+
+## A program an older app started
+
+An app can start a program for itself long after it began: Docker Desktop runs a new virtual machine after its idle one stops, and that machine holds the files of every folder a container mounts.
+Its birth is after the task's start, yet it is not the task's: ending it takes Docker down for every task.
+
+macOS records which app each program was started for, and the close reads it (`src/core/placed/startingApps.ts`).
+A service the system runs for an app, such as that virtual machine, names the app although its parent is the system.
+The close leaves a holder alone when that app is another program, is still running, and was running before the task started.
+No program's name decides it.
+
+What a crewmate starts is not spared this way: it inherits the app this one was started for, which never spares a program.
+So a machine or server the task started itself, such as a `tart run`, is still ended.
+A program is also ended when its app began after the task, as Docker Desktop does when it is started or restarted during the task, or when its app has ended.
+
+Linux and Windows keep no such record, so there only a program's own start time spares it.
 
 ## What a close leaves
 
@@ -62,7 +79,7 @@ Older reports without computer provenance are not guessed onto a computer, and a
 A report recorded while that warning is open is named in the next warning's notice, not in a notice of its own.
 The pressure notice offers no cleanup action.
 
-A close with no stops and no holders writes nothing.
+A close with no stops and no holders, spared ones included, writes nothing.
 On Windows a holder is a program whose working folder or program file is under the task's folders, read from the system itself; Windows does not list which program holds a file open, so a program that only keeps a file there open is not found.
 
 ## A job the captain asked to keep
@@ -130,6 +147,7 @@ A program the host started from a page's saved start (`docs/task-browser.md`, "S
 
 ## What it leaves alone
 
-The programs of open tasks and their heavy-run bookings (`docs/heavy-runs.md`), programs that hold no closed task's folder and were never registered, programs already running before the task started, and tasks closed before this shipped.
+The programs of open tasks and their heavy-run bookings (`docs/heavy-runs.md`), programs that hold no closed task's folder and were never registered, programs already running before the task started, on a Mac programs started for an app that was, and tasks closed before this shipped.
 It never sweeps by age and never reaches other programs on the computer.
-A program holding the task's working copy or temporary folder is ended at close whoever started it, including a terminal or editor a person opened there after the task started (the captain's answer on the review of INF-3447's piece 1).
+A terminal or editor a person opened there after the task started is ended at close when its app started after the task too (the captain's answer on the review of INF-3447's piece 1).
+On a Mac, one opened from an app already running before the task is left alone and named.

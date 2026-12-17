@@ -202,6 +202,7 @@ export async function sweepLeftovers(input: LeftoverSweep): Promise<LeftoversRep
   return {
     stops,
     programs,
+    ...(reading.spared?.length ? { spared: reading.spared } : {}),
     holders: "checked",
     ...handedTo,
     ...keepsReport,
