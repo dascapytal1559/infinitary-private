@@ -4175,12 +4175,14 @@
     <string name="phoneComposerAddingPhotos">جارٍ إضافة الصور…</string>
     <string name="phoneComposerConversationHint">يفتح المحادثة</string>
     <string name="phoneComposerEditLast">تعديل آخر رسالة لك</string>
+    <string name="phoneComposerMinimize">تصغير</string>
     <string name="phoneComposerPhotoFailed">تعذّرت إضافة هذه الصورة. اختر صورة أخرى.</string>
     <string name="phoneComposerPhotoTooLarge">هذه الصورة كبيرة جدًا. اختر صورة أصغر.</string>
     <string name="phoneComposerPhotos">الصور</string>
     <string name="phoneComposerPictureOnly">صورة</string>
     <string name="phoneComposerPlaceholder">كلّف نائب القبطان بمهمة</string>
     <string name="phoneComposerSendAsNew">إرسال كرسالة جديدة</string>
+    <string name="phoneComposerShowWhole">إظهار الرسائل كاملة</string>
     <string name="phoneComposerTooLong">هذه الرسالة طويلة جدًا. اختصرها قبل الإرسال.</string>
     <string name="phoneComposerWorking">جارٍ العمل…</string>
     <string name="phoneComputerAddLine">انضم إلى حاسوب آخر واحتفظ بهذا الحاسوب.</string>

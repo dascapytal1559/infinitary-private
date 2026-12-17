@@ -3555,12 +3555,14 @@
     <string name="phoneComposerAddingPhotos">写真を追加中…</string>
     <string name="phoneComposerConversationHint">会話を開きます</string>
     <string name="phoneComposerEditLast">最後のメッセージを編集</string>
+    <string name="phoneComposerMinimize">最小化</string>
     <string name="phoneComposerPhotoFailed">この写真を追加できませんでした。別の写真を選んでください。</string>
     <string name="phoneComposerPhotoTooLarge">この写真は大きすぎます。もっと小さい写真を選んでください。</string>
     <string name="phoneComposerPhotos">写真</string>
     <string name="phoneComposerPictureOnly">画像</string>
     <string name="phoneComposerPlaceholder">一等航海士にタスクを依頼</string>
     <string name="phoneComposerSendAsNew">新しく送信</string>
+    <string name="phoneComposerShowWhole">メッセージを全文表示</string>
     <string name="phoneComposerTooLong">このメッセージは長すぎます。短くしてから送信してください。</string>
     <string name="phoneComposerWorking">作業中…</string>
     <string name="phoneComputerAddLine">このコンピューターはそのままで、もう1台に接続します。</string>

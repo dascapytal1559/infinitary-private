@@ -1,43 +1,50 @@
-/// How much of the strip above the message box each round takes (docs/ios.md, "Talk and tasks"). The captain's ask:
-/// "Lets update the design to try to show more of the lastest turn from both human and firstmate".
+/// How much of the strip above the message box each round takes (docs/ios.md, "Talk and tasks"). The captain's ask,
+/// INF-271's plan: the newest exchange shows the captain's message and the first mate's reply whole, with a card up or
+/// not, and a button folds them to one line each. This replaces INF-220's five-line limit.
 public enum PhoneStrip {
-    /// The newest round's lines in all, and the most the captain's words take of them.
-    public static let newestLines = 5
-    public static let wordsLines = 2
+    /// The width the button takes from the reply's last line; its touch area is 44 points square around it.
+    public static let buttonRoom = 32.0
+    public static let buttonTouch = 44.0
 
-    /// The newest round runs longer only while nothing shares Home's height with it: with a card up, or the box at the
-    /// top for Apple Pencil, each line stays one, so the card keeps its height and the box stays put.
-    public static func runsLonger(cardUp: Bool, pencilRoom: Bool) -> Bool { !cardUp && !pencilRoom }
+    /// Whether the button shows: a message runs past one line, or the exchange is minimized, which must stay reversible.
+    public static func showsButton(runsPastOneLine: Bool, minimized: Bool) -> Bool { runsPastOneLine || minimized }
 
-    /// The reply's lines: what the words, on the lines they took, leave of the newest round's.
-    public static func replyLines(afterWords taken: Int) -> Int { newestLines - min(max(taken, 1), wordsLines) }
+    /// The tallest the newest exchange stands before it scrolls in place: a quarter of the screen's height rounded
+    /// down to whole lines, and never under the two one-line rounds that fit the strip with no card up, so large text
+    /// is not clipped by it.
+    public static func tallest(screen: Double, line: Double, twoOneLineRounds: Double) -> Double {
+        guard line > 0 else { return max(screen / 4, twoOneLineRounds) }
+        return max((screen / 4 / line).rounded(.down) * line, twoOneLineRounds)
+    }
 
     public struct Room: Equatable, Sendable {
         public let height: Double
         public let showsOlder: Bool
     }
 
-    /// The height the strip takes and whether the older round draws in it. While `longer` holds (nothing shares Home's
-    /// height with the strip), a newest round with a reply line keeps the height of two one-line rounds,
-    /// `twoOneLineRounds`, whether or not there is an older round, so Home does not move as replies land, and an older
-    /// round draws only when it fits in what the newest leaves. A card round with no reply line is one row, so both
-    /// draw. With a card up or the box at the top for Apple Pencil (`longer == false`), only the newest round draws at
-    /// its own height.
+    /// The height the strip takes and whether the older round draws in it. With nothing sharing Home's height with it
+    /// (`alone == false`: no card up, the box not at the top for Apple Pencil, not minimized), a newest round with a
+    /// reply line keeps the height of two one-line rounds, `twoOneLineRounds`, whether or not there is an older round, so
+    /// Home does not move as replies land, and an older round draws only when it fits in what the newest leaves. A
+    /// card round with no reply line is one row, so both draw. A newest round taller than that grows the strip up to
+    /// `tallest`, past which its height holds and the round scrolls. With a card up, the box at the top or the
+    /// exchange minimized (`alone == true`), only the newest round draws, at its own height up to `tallest`.
     public static func room(
         newest: Double,
         older: Double?,
         newestHasReply: Bool,
-        longer: Bool,
+        alone: Bool,
         twoOneLineRounds: Double,
-        gap: Double
+        gap: Double,
+        tallest: Double
     ) -> Room {
-        guard longer else { return Room(height: newest, showsOlder: false) }
+        guard !alone else { return Room(height: min(newest, tallest), showsOlder: false) }
         guard let older else {
-            return Room(height: newestHasReply ? max(twoOneLineRounds, newest) : newest, showsOlder: false)
+            return Room(height: min(newestHasReply ? max(twoOneLineRounds, newest) : newest, tallest), showsOlder: false)
         }
         let both = older + gap + newest
         let kept = newestHasReply ? twoOneLineRounds : both
         // Half a point: measured heights round to the screen's pixels.
-        return Room(height: max(kept, newest), showsOlder: both <= kept + 0.5)
+        return Room(height: min(max(kept, newest), tallest), showsOlder: both <= kept + 0.5)
     }
 }

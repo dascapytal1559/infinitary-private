@@ -3555,12 +3555,14 @@
     <string name="phoneComposerAddingPhotos">Đang thêm ảnh…</string>
     <string name="phoneComposerConversationHint">Mở cuộc trò chuyện</string>
     <string name="phoneComposerEditLast">Sửa tin nhắn gần nhất</string>
+    <string name="phoneComposerMinimize">Thu nhỏ</string>
     <string name="phoneComposerPhotoFailed">Không thể thêm ảnh này. Hãy chọn ảnh khác.</string>
     <string name="phoneComposerPhotoTooLarge">Ảnh này quá lớn. Hãy chọn ảnh nhỏ hơn.</string>
     <string name="phoneComposerPhotos">Ảnh</string>
     <string name="phoneComposerPictureOnly">Một ảnh</string>
     <string name="phoneComposerPlaceholder">Giao tác vụ cho thuyền phó của bạn</string>
     <string name="phoneComposerSendAsNew">Gửi như tin mới</string>
+    <string name="phoneComposerShowWhole">Hiện toàn bộ tin nhắn</string>
     <string name="phoneComposerTooLong">Tin nhắn này quá dài. Hãy rút ngắn trước khi gửi.</string>
     <string name="phoneComposerWorking">Đang làm…</string>
     <string name="phoneComputerAddLine">Tham gia thêm một máy tính và giữ nguyên máy này.</string>

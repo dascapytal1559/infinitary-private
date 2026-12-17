@@ -3555,12 +3555,14 @@
     <string name="phoneComposerAddingPhotos">사진 추가하는 중…</string>
     <string name="phoneComposerConversationHint">대화를 열어요</string>
     <string name="phoneComposerEditLast">마지막 메시지 편집</string>
+    <string name="phoneComposerMinimize">최소화</string>
     <string name="phoneComposerPhotoFailed">이 사진을 추가할 수 없어요. 다른 사진을 고르세요.</string>
     <string name="phoneComposerPhotoTooLarge">사진이 너무 커요. 더 작은 사진을 고르세요.</string>
     <string name="phoneComposerPhotos">사진</string>
     <string name="phoneComposerPictureOnly">사진</string>
     <string name="phoneComposerPlaceholder">일등항해사에게 작업 맡기기</string>
     <string name="phoneComposerSendAsNew">새로 보내기</string>
+    <string name="phoneComposerShowWhole">메시지 전체 보기</string>
     <string name="phoneComposerTooLong">메시지가 너무 길어요. 줄인 다음 보내세요.</string>
     <string name="phoneComposerWorking">처리 중…</string>
     <string name="phoneComputerAddLine">이 컴퓨터는 그대로 두고 하나 더 연결해요.</string>

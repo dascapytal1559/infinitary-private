@@ -3303,12 +3303,14 @@ phoneCommonTryAgain
 phoneComposerAddingPhotos		
 phoneComposerConversationHint		
 phoneComposerEditLast		
+phoneComposerMinimize		
 phoneComposerPhotoFailed		
 phoneComposerPhotoTooLarge		
 phoneComposerPhotos		
 phoneComposerPictureOnly		
 phoneComposerPlaceholder		
 phoneComposerSendAsNew		
+phoneComposerShowWhole		
 phoneComposerTooLong		
 phoneComposerWorking		
 phoneComputerAddLine		
