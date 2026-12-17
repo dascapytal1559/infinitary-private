@@ -173,6 +173,7 @@ export function ProjectSuns({
   extent,
   interactive,
   icons,
+  keys,
   labels,
 }: {
   suns: ReadonlyArray<ProjectSun & { name: string }>;
@@ -180,6 +181,7 @@ export function ProjectSuns({
   extent: number;
   interactive: boolean;
   icons: Readonly<Record<string, string | undefined>> | undefined;
+  keys: Readonly<Record<string, string>> | undefined;
   labels: ProjectLabels | undefined;
 }) {
   return suns.map((sun) => (
@@ -209,7 +211,12 @@ export function ProjectSuns({
       {labels === "names" ? (
         <span className="fm-project-sun-name">{sun.name}</span>
       ) : (
-        <ProjectIcon name={sun.name} hash={icons?.[sun.projectId]} size={SUN_ICON_PX} />
+        <ProjectIcon
+          name={sun.name}
+          projectKey={keys?.[sun.projectId]}
+          hash={icons?.[sun.projectId]}
+          size={SUN_ICON_PX}
+        />
       )}
     </button>
   ));

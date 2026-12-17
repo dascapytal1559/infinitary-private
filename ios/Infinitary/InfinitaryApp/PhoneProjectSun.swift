@@ -43,15 +43,16 @@ struct PhoneSceneSuns: @unchecked Sendable {
                   scale: CGFloat, scheme: ColorScheme, theme: String) -> PhoneSceneSuns {
             var suns = PhoneSceneSuns(glow: scheme == .light ? 0.12 : 0.1)
             for group in PhoneSceneSuns.groups(roster) {
-                let project = String(group.id.dropFirst(PhoneCrewGroups.prefix.count))
-                let hash = board?.projects.first { $0.id == project }?.icon
+                let id = String(group.id.dropFirst(PhoneCrewGroups.prefix.count))
+                let project = board?.projects.first { $0.id == id }
+                let hash = project?.icon
                 let data = hash.flatMap { icons[$0] }
                 let room = PhoneSceneSuns.nameRoom(group, roster: roster, scale: scale)
-                let mark = labels == .names ? "name \(room)" : data == nil ? "initial" : hash ?? ""
+                let mark = labels == .names ? "name \(room)" : data == nil ? "initial \(project?.key ?? "")" : hash ?? ""
                 let key = [mark, group.name, scheme == .light ? "light" : "dark", theme].joined(separator: "\n")
                 if let held = drawn[group.id], held.key == key { suns.images[group.id] = held.image; continue }
                 let image = labels == .names ? PhoneSceneSuns.namePicture(group.name, room: room, scheme: scheme)
-                    : PhoneSceneSuns.picture(name: group.name, icon: data, scheme: scheme)
+                    : PhoneSceneSuns.picture(name: group.name, key: project?.key, icon: data, scheme: scheme)
                 guard let image else { continue }
                 drawn[group.id] = (key, image)
                 suns.images[group.id] = image
@@ -84,16 +85,25 @@ struct PhoneSceneSuns: @unchecked Sendable {
         }.cgImage
     }
 
-    /// The project's icon, or its initial on a quiet tile, at three pixels a point with a 7-point corner radius.
-    @MainActor static func picture(name: String, icon: Data?, scheme: ColorScheme) -> CGImage? {
-        let side = iconPoints, bounds = CGRect(x: 0, y: 0, width: side, height: side)
+    /// The project's icon, or its key (else its initial) on a quiet tile, at three pixels a point with a 7-point corner
+    /// radius. The tile widens past 30 points to hold a key of up to four letters at 14 points, 6 points each side, as
+    /// the desktop's `ProjectIcon` does.
+    @MainActor static func picture(name: String, key: String?, icon: Data?, scheme: ColorScheme) -> CGImage? {
+        let side = iconPoints
         let traits = UITraitCollection(userInterfaceStyle: scheme == .light ? .light : .dark)
         let resolved = { (color: Color) in UIColor(color).resolvedColor(with: traits) }
+        let picture = icon.flatMap(UIImage.init(data:))
+        let letters = NSAttributedString(string: key ?? initial(name), attributes: [
+            .font: UIFont.systemFont(ofSize: 14, weight: .medium), .foregroundColor: resolved(PhoneTheme.secondary),
+        ])
+        let size = letters.size()
+        let width = picture == nil ? max(side, (size.width + 12).rounded(.up)) : side
+        let bounds = CGRect(x: 0, y: 0, width: width, height: side)
         let format = UIGraphicsImageRendererFormat(for: traits)
         format.scale = pixelsPerPoint; format.opaque = false; format.preferredRange = .standard
         return UIGraphicsImageRenderer(bounds: bounds, format: format).image { _ in
             let tile = UIBezierPath(roundedRect: bounds, cornerRadius: 7)
-            if let picture = icon.flatMap(UIImage.init(data:)) {
+            if let picture {
                 tile.addClip()
                 picture.draw(in: bounds)
                 return
@@ -101,15 +111,11 @@ struct PhoneSceneSuns: @unchecked Sendable {
             resolved(PhoneTheme.panel).setFill(); tile.fill()
             let edge = UIBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), cornerRadius: 6.5)
             resolved(PhoneTheme.lineStrong).setStroke(); edge.stroke()
-            let letter = NSAttributedString(string: initial(name), attributes: [
-                .font: UIFont.systemFont(ofSize: 14, weight: .medium), .foregroundColor: resolved(PhoneTheme.secondary),
-            ])
-            let size = letter.size()
-            letter.draw(at: CGPoint(x: (side - size.width) / 2, y: (side - size.height) / 2))
+            letters.draw(at: CGPoint(x: (width - size.width) / 2, y: (side - size.height) / 2))
         }.cgImage
     }
 
-    /// The letter a project without an icon shows (the desktop's `projectInitial`).
+    /// The letter a project without an icon or a key shows (the desktop's `projectInitial`).
     static func initial(_ name: String) -> String {
         name.trimmingCharacters(in: .whitespacesAndNewlines).first.map { String($0).localizedUppercase } ?? "?"
     }

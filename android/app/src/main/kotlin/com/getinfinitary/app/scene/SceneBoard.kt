@@ -82,8 +82,14 @@ class SceneBoard(
     /** Every task the Tasks list shows under Pinned, in its order; the fixed stars follow it. */
     val pinnedOrder: List<String> = emptyList(),
 ) {
-    /** A project and whether a repository backs it, and of which kind: `personal` is the app's own workspace. */
-    data class Project(val id: String, val name: String, val repo: Boolean, val repoKind: String? = null, val icon: String? = null)
+    /**
+     * A project and whether a repository backs it, and of which kind: `personal` is the app's own workspace. `key` starts
+     * each of its tasks' keys, and its sun shows it while it has no icon.
+     */
+    data class Project(
+        val id: String, val name: String, val repo: Boolean, val repoKind: String? = null, val icon: String? = null,
+        val key: String? = null,
+    )
     data class Link(val fromId: String, val toId: String, val type: String)
 
     /**
@@ -135,7 +141,7 @@ class SceneBoard(
                     requiredAction = t.requiredAction != null, backlogSince = t.backlogSince, firstmate = t.firstmate,
                 )
             }
-            val projects = board.projects.map { Project(it.id, it.name, it.repo != null, it.repo?.kind, it.icon) }
+            val projects = board.projects.map { Project(it.id, it.name, it.repo != null, it.repo?.kind, it.icon, it.key) }
             val links = board.links.orEmpty().map { Link(it.fromId, it.toId, it.type) }
             // The Tasks list's own Pinned rows, as the iPhone's scene reads them, so both draw one order.
             val pinned = if (board.tasks.none { it.pinnedAt != null }) emptyList()

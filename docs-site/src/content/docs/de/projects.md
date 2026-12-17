@@ -23,7 +23,7 @@ source:
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#project-icons":
-    "734f98db777a423e"
+    "2f6e5186638ce7a3"
   "#remove-a-project":
     "075fb61057ceb150"
   "#next":
@@ -295,7 +295,7 @@ Solange **Crew-Animation nach Projekt gruppieren** an ist, steht jedes Projekt a
 Wähle unter **Einstellungen → Erscheinungsbild → Projektbeschriftungen** die Option **Namen**, damit dort stattdessen der Name jedes Projekts steht.
 Lass den Zeiger darauf ruhen oder geh mit Tab darauf, um Namen und Zahlen zu sehen.
 Drück darauf, um das Fenster auf dieses Projekt zu fokussieren, und drück Esc, um wieder alle Projekte zu zeigen.
-Ein Projekt ohne Symbol zeigt den ersten Buchstaben seines Namens.
+Ein Projekt ohne Symbol zeigt sein Kürzel, etwa `WEB`.
 Dein erster Offizier nimmt das App-Symbol oder Favicon aus dem Repository selbst oder ein Bild, das du anhängst.
 Um es selbst zu ändern, öffne das Projekt unter **Einstellungen → Projekte** und drück in der Zeile **Symbol** auf **Ändern** oder **Entfernen**.
 Möglich sind Bilder als PNG, JPEG, WebP oder SVG.

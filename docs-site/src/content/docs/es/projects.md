@@ -23,7 +23,7 @@ source:
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#project-icons":
-    "734f98db777a423e"
+    "2f6e5186638ce7a3"
   "#remove-a-project":
     "075fb61057ceb150"
   "#next":
@@ -295,7 +295,7 @@ Mientras **Agrupar la animación de la tripulación por proyecto** está activad
 Elige **Nombres** en **Configuración → Apariencia → Etiquetas de proyecto** para mostrar allí el nombre de cada proyecto.
 Deja el puntero encima, o llega con Tab, para ver su nombre y sus cifras.
 Púlsalo para centrar la ventana en ese proyecto, y pulsa Esc para volver a ver todos.
-Un proyecto sin icono muestra la primera letra de su nombre.
+Un proyecto sin icono muestra su clave, como `WEB`.
 Tu primer oficial usa el icono de la app o el favicon del propio repositorio, o una imagen que adjuntes.
 Para cambiarlo tú, abre el proyecto en **Ajustes → Proyectos** y pulsa **Cambiar** o **Quitar** en la fila **Icono**.
 Admite imágenes PNG, JPEG, WebP o SVG.

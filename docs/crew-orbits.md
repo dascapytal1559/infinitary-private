@@ -254,8 +254,10 @@ The board's project view carries that hash, `inf:projects:icon` reads the pictur
 Both reach every paired view (`reach: "views"`): a window on another computer sends the bytes of the picture chosen there, and a path names a file on the first mate's computer whichever device asks, as a whole path typed in a view's Settings does (`docs/custom-api.md`, "Connection file").
 Settings → Projects shows the icon beside each project and offers Change and Remove on the project's page.
 The first mate sets or clears one with `app_change`'s `project-icon`: when asked, when it sets up a project, and once for each project a `project-icons` wake names while the crew are grouped by project.
-A project without an icon shows its initial on a tile: `--bg-3`, a 1 px `--line-2` border, the letter in `--fg-2` at weight 500.
-`projectIcons.test.ts` holds the setting, the reading and the asking.
+A project without an icon shows its key on a tile on the home page, on the desktop, iPhone, iPad and Android apps: `--bg-3`, a 1 px `--line-2` border, the letters in `--fg-2` at weight 500, 14 px on the 30 px sun.
+The tile keeps its height and widens to hold a key of up to four letters with 6 px each side (`ProjectIcon`, `PhoneSceneSuns.picture`), so a four-letter key such as `WOLF` reads at the size a single letter does.
+Settings → Projects' tiles, which sit beside the printed key, keep the project's initial, as a phone does for a home that sends no key.
+`projectIcons.test.ts` holds the setting, the reading and the asking, and `tests/browser/crew-project-keys.test.ts` the key on the home page's tile.
 
 ## Visible seats
 

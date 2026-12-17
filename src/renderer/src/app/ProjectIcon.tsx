@@ -21,16 +21,19 @@ function pictureOf(hash: string): Promise<string | null> {
 }
 
 /**
- * A project's icon (docs/crew-orbits.md, "Project suns"), or its initial on a
- * quiet tile while it has none or its picture is not read yet. Decorative: the
- * holder names the project.
+ * A project's icon (docs/crew-orbits.md, "Project suns"), or its key (else its
+ * initial) on a quiet tile while it has none or its picture is not read yet.
+ * The tile widens past `size` to hold a key of up to four letters at the
+ * initial's size. Decorative: the holder names the project.
  */
 export function ProjectIcon({
   name,
+  projectKey,
   hash,
   size,
 }: {
   name: string;
+  projectKey?: string;
   hash: string | undefined;
   size: number;
 }) {
@@ -45,20 +48,28 @@ export function ProjectIcon({
       live = false;
     };
   }, [hash]);
-  const style = {
-    width: size,
-    height: size,
-    borderRadius: Math.round(size * 0.23),
-  };
+  const borderRadius = Math.round(size * 0.23);
   return hash && read?.hash === hash ? (
-    <img className="fm-project-icon" src={read.picture} alt="" style={style} draggable={false} />
+    <img
+      className="fm-project-icon"
+      src={read.picture}
+      alt=""
+      style={{ width: size, height: size, borderRadius }}
+      draggable={false}
+    />
   ) : (
     <span
       className="fm-project-icon fm-project-icon-initial"
       aria-hidden="true"
-      style={{ ...style, fontSize: Math.round(size * 0.47) }}
+      style={{
+        minWidth: size,
+        height: size,
+        paddingInline: Math.round(size * 0.2),
+        borderRadius,
+        fontSize: Math.round(size * 0.47),
+      }}
     >
-      {projectInitial(name)}
+      {projectKey ?? projectInitial(name)}
     </span>
   );
 }

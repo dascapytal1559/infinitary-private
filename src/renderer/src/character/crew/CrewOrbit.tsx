@@ -168,6 +168,8 @@ export type CrewOrbitProps = {
   focus?: FocusLightInput;
   /** Each project's icon hash, by project id, for the suns of a grouped scene. */
   projectIcons?: Readonly<Record<string, string | undefined>>;
+  /** Each project's key, by project id, which a sun without an icon shows. */
+  projectKeys?: Readonly<Record<string, string>>;
   /** What names each project's sun: its icon or its name. */
   projectLabels?: ProjectLabels;
 };
@@ -296,6 +298,7 @@ export function CrewOrbit({
   teach = null,
   focus,
   projectIcons,
+  projectKeys,
   projectLabels,
 }: CrewOrbitProps) {
   // A command bumps the version: the loop restarts on it, so a reduced-motion
@@ -1459,6 +1462,7 @@ export function CrewOrbit({
           extent={extent}
           interactive={interactive}
           icons={projectIcons}
+          keys={projectKeys}
           labels={projectLabels}
         />
         {computers && <canvas ref={middleRef} data-crew-layer="middle" style={layerStyle} />}

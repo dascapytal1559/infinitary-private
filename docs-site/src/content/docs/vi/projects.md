@@ -23,7 +23,7 @@ source:
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#project-icons":
-    "734f98db777a423e"
+    "2f6e5186638ce7a3"
   "#remove-a-project":
     "075fb61057ceb150"
   "#next":
@@ -295,7 +295,7 @@ Khi **Nhóm hoạt ảnh thủy thủ đoàn theo dự án** đang bật, mỗi 
 Chọn **Tên** trong **Cài đặt → Giao diện → Nhãn dự án** để hiện tên từng dự án ở đó.
 Để con trỏ lên biểu tượng, hoặc chuyển đến bằng phím Tab, để xem tên và các con số.
 Bấm vào đó để cửa sổ tập trung vào dự án ấy, và nhấn Esc để hiện lại mọi dự án.
-Dự án chưa có biểu tượng sẽ hiện chữ cái đầu của tên.
+Dự án chưa có biểu tượng sẽ hiện mã của dự án, chẳng hạn `WEB`.
 Thuyền phó dùng biểu tượng ứng dụng hoặc favicon của chính kho mã, hoặc một ảnh bạn đính kèm.
 Để tự đổi, mở dự án trong **Cài đặt → Dự án** và bấm **Thay đổi** hoặc **Gỡ** ở dòng **Biểu tượng**.
 Nhận ảnh PNG, JPEG, WebP hoặc SVG.

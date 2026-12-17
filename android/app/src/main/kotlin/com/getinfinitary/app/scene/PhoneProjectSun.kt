@@ -42,14 +42,15 @@ class PhoneSceneSuns(val at: List<Sun>, val glow: Double) {
         ): Pictures {
             val images = HashMap<String, Bitmap>()
             for (group in groups(roster)) {
-                val hash = projects.firstOrNull { it.id == group.id.removePrefix(PhoneCrewGroups.PREFIX) }?.icon
+                val project = projects.firstOrNull { it.id == group.id.removePrefix(PhoneCrewGroups.PREFIX) }
+                val hash = project?.icon
                 val data = hash?.let { icons[it] }
                 val room = nameRoom(group, roster, scale)
-                val mark = if (names != null) "name $room $names" else if (data == null) "initial" else hash
+                val mark = if (names != null) "name $room $names" else if (data == null) "initial ${project?.key}" else hash
                 val key = listOf(mark, group.name, tile.toString()).joinToString("\n")
                 val held = drawn[group.id]?.takeIf { it.first == key }
                 val image = held?.second
-                    ?: (if (names != null) namePicture(group.name, room, names) else picture(group.name, data, tile))
+                    ?: (if (names != null) namePicture(group.name, room, names) else picture(group.name, project?.key, data, tile))
                         .also { drawn[group.id] = key to it }
                 images[group.id] = image
             }
@@ -103,15 +104,22 @@ class PhoneSceneSuns(val at: List<Sun>, val glow: Double) {
             if (roster.computers.size > 1) roster.computers.filter { it.id.startsWith(PhoneCrewGroups.PREFIX) && it.name.isNotEmpty() }
             else emptyList()
 
-        /** The project's icon, or its initial on a quiet tile, with a 7-point corner radius. */
-        fun picture(name: String, icon: ByteArray?, tile: Tile): Bitmap {
+        /**
+         * The project's icon, or its key (else its initial) on a quiet tile, with a 7-point corner radius. The tile
+         * widens past 30 points to hold a key of up to four letters at 14 points, 6 points each side, as the desktop's
+         * `ProjectIcon` does.
+         */
+        fun picture(name: String, key: String?, icon: ByteArray?, tile: Tile): Bitmap {
             val side = (ICON_POINTS * SCALE).toInt()
-            val bitmap = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(bitmap)
-            val bounds = RectF(0f, 0f, side.toFloat(), side.toFloat())
-            val radius = 7f * SCALE
             val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+            paint.textSize = 14f * SCALE; paint.typeface = Typeface.create(Typeface.DEFAULT, 500, false)
+            val letters = key ?: initial(name)
             val picture = icon?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
+            val wide = if (picture != null) side else maxOf(side, ceil(paint.measureText(letters) + 12f * SCALE).toInt())
+            val bitmap = Bitmap.createBitmap(wide, side, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            val bounds = RectF(0f, 0f, wide.toFloat(), side.toFloat())
+            val radius = 7f * SCALE
             if (picture != null) {
                 canvas.clipPath(android.graphics.Path().apply { addRoundRect(bounds, radius, radius, android.graphics.Path.Direction.CW) })
                 canvas.drawBitmap(picture, null, bounds, paint)
@@ -121,14 +129,13 @@ class PhoneSceneSuns(val at: List<Sun>, val glow: Double) {
             canvas.drawRoundRect(bounds, radius, radius, paint)
             paint.color = tile.line; paint.style = Paint.Style.STROKE; paint.strokeWidth = SCALE.toFloat()
             val half = SCALE / 2f
-            canvas.drawRoundRect(RectF(half, half, side - half, side - half), radius - half, radius - half, paint)
-            paint.style = Paint.Style.FILL; paint.color = tile.letter; paint.textSize = 14f * SCALE
-            paint.textAlign = Paint.Align.CENTER; paint.typeface = Typeface.create(Typeface.DEFAULT, 500, false)
-            canvas.drawText(initial(name), side / 2f, side / 2f - (paint.ascent() + paint.descent()) / 2, paint)
+            canvas.drawRoundRect(RectF(half, half, wide - half, side - half), radius - half, radius - half, paint)
+            paint.style = Paint.Style.FILL; paint.color = tile.letter; paint.textAlign = Paint.Align.CENTER
+            canvas.drawText(letters, wide / 2f, side / 2f - (paint.ascent() + paint.descent()) / 2, paint)
             return bitmap
         }
 
-        /** The letter a project without an icon shows (the desktop's `projectInitial`). */
+        /** The letter a project without an icon or a key shows (the desktop's `projectInitial`). */
         fun initial(name: String): String = name.trim().let { if (it.isEmpty()) "?" else String(Character.toChars(it.codePointAt(0))).uppercase() }
     }
 }

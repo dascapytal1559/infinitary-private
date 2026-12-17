@@ -266,7 +266,7 @@ While **Group crew animation by project** is on, each project shows as its icon 
 Choose **Names** under **Settings → Appearance → Project labels** to show each project's name there instead.
 Rest the pointer on it, or Tab to it, to see its name and counts.
 Press it to focus the window on that project, and press Esc to show every project again.
-A project without an icon shows the first letter of its name.
+A project without an icon shows its key, such as `WEB`.
 Your first mate uses the repository's own app icon or favicon, or a picture you attach.
 To change it yourself, open the project in **Settings → Projects** and press **Change** or **Remove** on its **Icon** row.
 It takes a PNG, JPEG, WebP or SVG picture.

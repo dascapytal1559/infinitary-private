@@ -23,7 +23,7 @@ source:
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#project-icons":
-    "734f98db777a423e"
+    "2f6e5186638ce7a3"
   "#remove-a-project":
     "075fb61057ceb150"
   "#next":
@@ -295,7 +295,7 @@ Tant que **Grouper l’animation de l’équipage par projet** est activé, chaq
 Choisissez **Noms** sous **Réglages → Apparence → Étiquettes de projet** pour y afficher à la place le nom de chaque projet.
 Laissez le pointeur dessus, ou atteignez-la avec Tab, pour voir son nom et ses nombres.
 Appuyez dessus pour concentrer la fenêtre sur ce projet, puis sur Échap pour revoir tous les projets.
-Un projet sans icône affiche la première lettre de son nom.
+Un projet sans icône affiche sa clé, comme `WEB`.
 Votre second reprend l’icône d’app ou le favicon du dépôt lui-même, ou une image que vous joignez.
 Pour la changer vous-même, ouvrez le projet dans **Réglages → Projets** et appuyez sur **Changer** ou **Retirer** à la ligne **Icône**.
 Les images PNG, JPEG, WebP et SVG sont acceptées.
