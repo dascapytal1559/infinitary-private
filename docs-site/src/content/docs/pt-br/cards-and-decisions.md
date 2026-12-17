@@ -13,7 +13,7 @@ source:
   "#notes-and-decisions":
     "bf6b3aee1900440d"
   "#answering-a-decision":
-    "bcfa5ef78ceec0be"
+    "27659f570cb7b6b8"
   "#old-and-new-wording":
     "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
@@ -37,7 +37,7 @@ source:
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
-    "163b2f73fef9180f"
+    "665007f04223af41"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Cartões e decisões
@@ -122,6 +122,8 @@ Escolha uma resposta para cada uma e depois pressione um botão para enviar toda
 Clicar dentro do cartão nunca envia nada por conta própria.
 Para enviar suas respostas sem escolher, pressione ⌘Enter (Ctrl+Enter no Linux e no Windows) em uma pergunta: elas vão como resposta, com o que estiver no campo de resposta, e o cartão continua.
 
+- Uma pergunta mostra suas opções à vista, e cada uma diz o que você ganha ao escolhê-la e do que abre mão.
+  Uma lista longa de nomes parecidos, como seus projetos, aparece como uma lista suspensa.
 - Nada é escolhido por você.
   A opção que o autor recomenda leva a marca **Recomendado**.
 - Uma pergunta que você pode pular marca essa opção como **Padrão**.
@@ -311,6 +313,8 @@ Todas as barras têm o mesmo tamanho: o app sabe a ordem em que as partes começ
 Uma legenda abaixo do gráfico nomeia cada marca que ele desenha, e uma parte que entrega uma mudança tem sua caixa de revisão cuidadosa na linha dela; uma parte que só encontra uma resposta diz que não altera nada e não tem caixa.
 Quando cada parte e etapa começa assim que você aprova o plano, o cartão as lista sem o gráfico, cada uma com seu início, sua condição e sua caixa de revisão cuidadosa.
 O cartão de uma etapa só chega depois que a tripulação termina o trabalho de que a etapa precisa.
+Toda etapa que espera o trabalho da tripulação diz quando pode ser feita: assim que esse trabalho é mesclado, assim que uma das tags do seu projeto o contém, ou assim que chega um evento externo, como um deploy.
+O cartão de mesclagem mostra essa espera abaixo da etapa, e se você disser ao seu imediato qual prefere, como a primeira versão estável, ele segue a sua palavra.
 Uma etapa também pode esperar uma versão publicada: o cartão dela volta assim que uma das tags do seu projeto contém esse trabalho, e diz o nome da tag.
 Um plano pode dizer isso no próprio cartão, para uma etapa ou para uma parte que só deve começar quando uma versão publicada contiver o trabalho de que precisa, e o gráfico mostra essa espera na linha dela.
 
@@ -322,7 +326,8 @@ Faça o que ele diz e depois pressione o botão dele para confirmar.
 Se não deu certo, cole o que você viu no campo dele e escolha **Falhou**, e o seu imediato providencia uma correção.
 Um cartão com campo de senha não tem esse campo: pressione **Chat**, envie o que você viu e depois escolha **Falhou**.
 Uma etapa feita num site também pode oferecer **Fazer no navegador da tripulação**: o seu imediato inicia uma tarefa que faz a etapa no navegador da tripulação, e lá você só entra na conta, digita um código, paga ou escolhe.
-**Agora não** deixa o cartão em Aguardando você, em Tarefas.
+**Agora não** deixa o cartão em Aguardando você, em Tarefas, onde a linha dele diz o que traz o cartão de volta, ou que nada está configurado para isso; **Mostrar o cartão** na tarefa o mostra de novo.
+Quando você adia um passo até que algo aconteça, como uma versão, seu imediato registra essa espera, e o mesmo cartão volta nesse momento.
 **Recusar** diz que você não vai fazer: o cartão fecha, a etapa é descartada e o seu imediato recebe a sua recusa com o que você escreveu.
 
 Uma etapa que precisa de permissões de administrador, como reconstruir o sistema de um Mac, mostra o comando exato por inteiro, com **Copiar**.

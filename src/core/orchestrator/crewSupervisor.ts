@@ -64,9 +64,10 @@ import { oldestBoundJob } from "./jobWakes";
 import { mergeHold, standingAuthorization } from "./mergeAuthorization";
 import { MergeDirections } from "./mergeDirections";
 import { approvalOwner } from "./mergeIssuerWords";
+import { momentsUnsaid } from "./momentsUnsaid";
 import {
+  checkPlanDeclaration,
   type PlanStartHost,
-  refuseStepWhen,
   remindUnfiledPlans,
   startApprovedPlan,
 } from "./planStarts";
@@ -343,6 +344,7 @@ export class CrewSupervisor {
       reviewBuilderOf: (record) => this.reviewReads.reviewBuilderOf(record),
       reviewToReread: (builder, head) => this.reviewReads.reviewToReread(builder, head),
       routeCrewEvent: (taskId, wake, origin) => this.routeCrewEvent(taskId, wake, origin),
+      watchDeclaredSteps: () => this.holdRules.watchDeclaredSteps(),
     };
     const sessions = new CrewSessions(core);
     const turns = new CrewTurns(core);
@@ -468,10 +470,12 @@ export class CrewSupervisor {
       (id) => {
         const line = options.inbox.answeredLine(id);
         const message = line === undefined ? undefined : options.cardStore.messageById(line);
-        // A closed card's dated clarification is off the captain's stack, so it
-        // ends no message, as the first mate's own clarification ends none.
+        // A closed card's dated clarification is off the stack, so a relayed
+        // response ends no message here. The first mate's line naming the
+        // newest message ends that message as a reply fact instead.
         return message?.clarification ? undefined : message?.cardId;
       },
+      (cardId) => options.cardStore.newestCaptainMessage(cardId)?.id,
     );
     this.placement = new TaskPlacement(options, {
       now: this.now,
@@ -612,6 +616,9 @@ export class CrewSupervisor {
       taskDelivery: (taskId) => this.facts.taskDelivery(taskId),
       taskAutonomy: (taskId) => this.facts.taskAutonomy(taskId),
       mergeDecision: (record, review, head) => this.mergeDirections?.current(record, review, head),
+      ...(this.mergeDirections
+        ? { recheckMergeDecision: this.mergeDirections.recheck.bind(this.mergeDirections) }
+        : {}),
       resolveTaskRef: (ref, param) => this.intake.resolveTaskRef(ref, param),
       notifyOp: (wake, origin, ref) => this.hooks.notifyOp(wake, origin, ref),
       pokeInbox: () => this.hooks.pokeInbox?.(),
@@ -707,6 +714,7 @@ export class CrewSupervisor {
       validationHead: (record) => this.reportIntake.validationHead(record),
       keepOffer: (taskId, offers, offer) => this.keepOffer(taskId, offers, offer),
       eventRefusal: (event) => this.holdRules.eventRefusal(event),
+      notifyOp: (wake, origin, ref) => this.hooks.notifyOp(wake, origin, ref),
     });
     this.integrationAsks = new IntegrationAsks(options, {
       cards: this.cards,
@@ -919,15 +927,27 @@ export class CrewSupervisor {
       // override that cited it now.
       this.directionsChanged();
       this.holdRules.wakePathReady();
+      // Once after the update that asks every outside action for its moment.
+      const unsaid = momentsUnsaid(this.options.tasks);
+      if (unsaid) this.hooks.notifyOp(unsaid, "agent");
     });
   }
 
-  /** `CaptainOverrides.directionsChanged`, run from a hook or at start where a throw would be lost. */
+  /**
+   * `CaptainOverrides.directionsChanged`, and each kept approval a direction
+   * issued that asks its question again (`KeptMerge.directionsChanged`), run
+   * from a hook or at start where a throw would be lost.
+   */
   private directionsChanged(): void {
     try {
       this.overrides.directionsChanged();
     } catch (caught) {
       console.warn("[crew] overrides citing a direction could not be checked:", caught);
+    }
+    try {
+      this.settling.kept.directionsChanged();
+    } catch (caught) {
+      console.warn("[crew] approvals issued under a direction could not be checked:", caught);
     }
   }
 
@@ -968,14 +988,21 @@ export class CrewSupervisor {
   }
 
   addFirstmateCard(input: EmittedCardInput, written?: OwnCardWrite, writer?: WritingModel): string {
-    refuseStepWhen(input.requiredActions);
     if (input.requiredActions !== undefined) {
       const priorSource = input.id
         ? this.options.tasks.capture.taskForCard(resolveFirstmateCardId(input.id))
         : undefined;
-      this.options.tasks.delivery.validateRequiredActions(
+      // Every step of the first mate's files, at its merge or now, so each says its moment.
+      checkPlanDeclaration(
+        this.options,
         input.taskId ?? priorSource?.id ?? "",
-        input.requiredActions,
+        false,
+        {
+          requiredActions: input.requiredActions,
+          stepsNow: input.requiredActions.map((step) => step.id),
+        },
+        this.holdRules,
+        input.actions.some((action) => mergeEffectOf(action)),
       );
     }
     const gapQuestion = firstmateGapQuestion(

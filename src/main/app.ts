@@ -689,6 +689,9 @@ export async function startApp(
       }))
     )
       return;
+    // On Linux, a run its own unit started brings that unit up to this version, so a setting a
+    // newer version adds reaches the running service without a restart (`refreshRunAgentUnit`).
+    if (windowless && life.startedByAgent) void commandStarter(starterOptions)?.refresh?.();
     // A Start it here launch refused the lock asks whether a window holds it (`lockHolderKind`).
     const asked = new Set<string>();
     // The answers this window wrote, with the launch that asked: as it quits, it takes away those
@@ -1242,9 +1245,10 @@ export async function startApp(
         // it confirms setting up an approver on a home that cannot confirm the
         // person, and on a Windows PC also Take over (docs/devices.md, "Taking over").
         ownAuthentication: () => secrets?.authentication,
-        ...(findHome
-          ? { findHome: () => findHome(policy.remoteAccessSignal(["computer-windows"])) }
-          : {}),
+        // The view's dial hands the look its own signal, which ends with the
+        // policy's remote access and with the view's connection, so a look
+        // never outlives the window that started it.
+        ...(findHome ? { findHome } : {}),
         // A view runs no core, and still tells this Mac when its own app has an update.
         // Its update channel is kept in the data folder, beside a run too.
         updates: createInstalledUpdateChecker({

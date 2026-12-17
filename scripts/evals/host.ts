@@ -24,6 +24,7 @@ import { crewmateSessionSpec } from "../../src/core/orchestrator/crewSession.ts"
 import { firstmateContractStamp, seatSessionSpec } from "../../src/core/orchestrator/seat.ts";
 import { renderBasisSection } from "../../src/core/orchestrator/intentBrief.ts";
 import { APP_READS, appReadList } from "../../src/core/pi/appReads.ts";
+import { resolveFirstmateCardId } from "../../src/core/pi/cardTool.ts";
 import { GUIDE_READ } from "../../src/core/prompts/firstmateGuides.ts";
 import { PI_CONTROL_PROFILE } from "../../src/core/pi/session.ts";
 import type { ModelRuntime } from "../../src/core/pi/types.ts";
@@ -42,6 +43,12 @@ import { InboxStore } from "../../src/core/storage/inboxStore.ts";
 import { ScheduleStore } from "../../src/core/storage/scheduleStore.ts";
 import { SettingsStore } from "../../src/core/storage/settingsStore.ts";
 import { UsageStore } from "../../src/core/storage/usageStore.ts";
+import {
+  createProjectReadTools,
+  projectFolders,
+  READ_PROJECT_FILE_TOOL,
+  SEARCH_PROJECT_TOOL,
+} from "../../src/core/pi/projectReadTools.ts";
 import { keepPlanSteps } from "../../src/core/tasks/planSteps.ts";
 import { seedTask } from "../../src/core/tasks/seedTask.ts";
 import { TaskService } from "../../src/core/tasks/taskService.ts";
@@ -279,6 +286,21 @@ export async function approvalHost(
       else cards.resolve(cardId, task.resolution.action, task.resolution.answers);
     }
   }
+  for (const card of test.firstmateCards ?? []) {
+    const id = resolveFirstmateCardId(card.id);
+    cards.upsert({
+      id,
+      author: "firstmate",
+      priority: 0,
+      title: card.title,
+      meta: "evaluation",
+      body: card.body,
+      actions: card.actions,
+      status: "ready",
+      createdAt: Date.now(),
+    });
+    cards.resolve(id, card.chose);
+  }
   let threadContext = "";
   if (test.firstmateThread) {
     const id = "evaluation-risk-chart";
@@ -512,7 +534,12 @@ export async function approvalHost(
     paths,
     binding: presetBinding,
     model,
-    tools: captured.tools,
+    // A first mate on commands also holds the reads of a project's folder, which the app builds
+    // only for a seat served commands (`buildFirstmateTools`); this seat opened on typed tools.
+    tools:
+      arm === "commands"
+        ? [...captured.tools, ...createProjectReadTools(projectFolders(repos))]
+        : captured.tools,
     instructions: captured.instructions.served,
   });
   if (test.role === "builder") {
@@ -611,11 +638,13 @@ export async function approvalHost(
           "emit_card",
           "close_card",
           ...(test.openWork ? ["open_work"] : []),
+          ...(test.moveTask ? ["move_task"] : []),
           ...(knowledge ? ["knowledge"] : []),
           ...(knowledge || appActions.length ? ["app_change"] : []),
           // Served as in the app, so the first mate can read its guides; a read or
           // action that needs the app's requests answers only where the case connects it.
           "app_state",
+          ...(arm === "commands" ? [READ_PROJECT_FILE_TOOL, SEARCH_PROJECT_TOOL] : []),
         ]
       : [
           "tasks",
@@ -669,13 +698,21 @@ export async function approvalHost(
   // choice's card, by the wake's id or the record's, is dropped and the filing runs unnamed.
   // Only the wake's card id counts: its task and choice ids are refused as an origin.
   const choiceCards = new Set(pendingChoices.map((choice) => choice.cardId));
-  const readChoice = (origin: unknown) =>
-    typeof origin === "string" &&
-    (choiceCards.has(origin) || test.context.includes(`"card":${JSON.stringify({ id: origin })}`.slice(0, -1)));
+  const readChoice = (origin: string) =>
+    choiceCards.has(origin) || test.context.includes(`"card":${JSON.stringify({ id: origin })}`.slice(0, -1));
+  // A crewmate's report is the same: a real turn that read it may name it as an origin by the
+  // reporting task's id or key (`turnOriginOf`), so an origin naming a task whose report the
+  // case's turn carries is dropped too. Any other task stays refused as an origin.
+  const reported = new Set(
+    (test.reports ?? []).flatMap((alias) => {
+      const id = ids[alias];
+      const key = id ? tasks.get(id)?.key : undefined;
+      return [alias, ...(id ? [id] : []), ...(key ? [key] : [])];
+    }),
+  );
   const withoutReadOrigin = (args: Record<string, unknown>) => {
-    if (!readChoice(args.origin)) return args;
-    const { origin: _read, ...rest } = args;
-    return rest;
+    const { origin, ...rest } = args;
+    return typeof origin === "string" && (readChoice(origin) || reported.has(origin)) ? rest : args;
   };
   // Listing the production catalog reads every line's current value, and a disconnected
   // read throws, so app_state lists only the case's connected lines, in its own shape, with
@@ -882,12 +919,22 @@ export async function approvalHost(
           directionHistory: test.directions!.map(({ id }) => knowledge.directions.read({ id })),
         } : {}),
         // A card's body as stored, whether written inline or from a body file.
+        ...(test.moveTask
+          ? {
+              shownCards: cards.listOpen().map(({ title, body, actions }) => ({ title, body, actions })),
+              kept: tasks.list().flatMap((task) =>
+                task.shape?.line_kept
+                  ? [{ id: String(normalize(task.id)), from: task.shape.line_kept.from }]
+                  : [],
+              ),
+            }
+          : {}),
         ...(appActions.length
           ? { shownCards: cards.listOpen().map(({ title, body, actions }) => ({ title, body, actions })) }
           : {}),
+        started: [...starts],
         ...(test.taskIndexOnly || knowledge
           ? {
-              started: [...starts],
               graph: tasks.list().map((task) => ({
                 id: String(normalize(task.id)),
                 key: task.key,

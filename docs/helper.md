@@ -291,6 +291,7 @@ A session that is there and refused it is `failed`, as is an agent that could no
 **On Linux** it is a user service in that user's own `~/.config/systemd/user` (`$XDG_CONFIG_HOME` when the person moved it), `com.getinfinitary.infinitary.work.service` (`.dev.work.service` for the development flavor; Firstmate 3000's was `com.kunchenguid.firstmate3000.work.service`), wanted by the user's login (`default.target`), so it starts whenever that user's systemd does: at each login, again after the computer restarts and they log in, and never while nobody is logged in as them, as on a Mac.
 When startup is available or waits for a verified inactive user manager, the join writes the unit and its link in `default.target.wants` itself, so the service starts at the next login even when that user's systemd cannot be asked now, then has systemd read it (`daemon-reload`) and start it (`restart`, so a run an earlier join started stops first). systemd starts the run again ten seconds after it ends, and never gives up, as launchd keeps an agent alive (`Restart=always`, `StartLimitIntervalSec=0`); before each start it checks the folder still holds the grant, or a removal it has yet to finish (`left.json`), so a finished removal is its last stop (`ExecCondition`, which systemd checks again before every restart, where a unit's `ConditionPathExists` is not).
 A stop reaches the run first and its display after it (`KillMode=mixed`), within launchd's own twenty seconds (`TimeoutStopSec`).
+When the kernel's out-of-memory killer stops one of its programs, the service runs on (`OOMPolicy=continue`): systemd's default stops the whole service, and with it the run (#480; "Which programs the system stops first", below).
 After every end of its run it lets go of this user's AppImage mounts nothing serves any more, which systemd's end of the run's group leaves behind, as the run's own service does (`ExecStopPost`, `docs/run.md`, "Starting at boot").
 A reachable user manager is usable even when system startup is unusual.
 Otherwise the adapter checks systemd's runtime directory, `/run/systemd/system`: its absence means automatic startup is `unavailable`, not waiting for a login.
@@ -726,6 +727,7 @@ A paired view is sent that push as a `live` frame outside the numbering, and a p
 A panel must declare that read in its manifest; the frame controller and personal-panel binding refuse an undeclared subscription before making any request.
 An authenticated paired view may read it, but a work connection cannot ask it.
 Its `computers` array contains the home (`computerId: null`) and each paired work computer, with a label and the shared `ComputerResourceReading` shape from `src/shared/resources.ts`.
+Each label is the computer's own name, the home's included, since every window and panel draws the same readings: a window on another computer would read this computer as itself (`startHomeDevices`, `src/core/devices/homeDevices.ts`).
 Control-only devices are absent; an unreachable or older work computer stays present with an explicit unknown reason.
 A fresh reading carries receiver-owned `ageMs`, the one memory-used figure when the reading has one, CPU idle fraction and logical CPU count, and the OS's separate memory observations.
 A panel is handed installed memory, that figure and Mac pressure, not the raw counts (`docs/personal-panels.md`).
@@ -759,6 +761,7 @@ Each process contributes once; a nested explicit root owns its subtree.
 A process outside those trees belongs to the open task whose working copy or temporary folder it, or the nearest process above it, works in (`src/core/placed/workingFolders.ts`), so a test program a task's shell left behind, reparented out of its tree, still counts as that task's.
 A registered root or group decides before any folder does.
 The working folders come from `lsof -d cwd` on a Mac, read only when a task here is open, and on Linux from `/proc/<pid>/cwd` in the process table's own pass (below); they never cross the connection, and an unreadable listing attributes nothing by folder.
+A container or virtual machine a task started runs under the system's own launcher, outside every task's tree, and counts as that task's as "A task's machines" says.
 Every other process, including simulators started by launchd, remains in everything else.
 Processor use comes from cumulative process-time deltas across the sample, not macOS’s lifetime-average percentage.
 A process missing from the first reading, or reborn under the same number, counts all its processor time when its birth stamp is not earlier than the first reading's wall-clock time, since all that work happened inside the window; the comparison allows the whole second a Mac's `lstart` stamp truncates.
@@ -772,6 +775,25 @@ It reads one file at a time, so a large process table cannot exhaust open file d
 Each row keeps ps's meanings: parent, group and state from `stat`, resident pages from `statm` (as ps reads them) at the host's `PAGESIZE`, and cumulative processor ticks and the birth tick from `stat`, using the host's `CLK_TCK`, rather than the whole-second TIME that Linux ps reports; without `CLK_TCK` processor use and birth time are unknown, and without `PAGESIZE` the reading is.
 The birth tick reaches the wall clock through `/proc/uptime`, read as the pass begins.
 A pass that has not ended within the 5-second read limit is an unreadable table, and the next pass starts on a new thread.
+
+#### A task's machines
+
+A machine program runs a whole guest system, such as the Virtualization machine behind each of Apple's containers, a tart, Lima or UTM machine, or QEMU, Firecracker or Cloud Hypervisor on Linux (`src/core/placed/machinePrograms.ts`).
+The system's own launcher starts it, so it sits outside every task's tree and works in no task's folder.
+The memory reading lists this user's machine programs by name, and only their open files: `lsof -c` on a Mac, and on Linux each one's `/proc/<pid>/fd` links, named from the process table's own pass.
+One open task ties a machine when one of three facts holds (`src/core/placed/machineTies.ts`):
+
+- **Its task folder.**
+  One of the machine's open files, such as its disk or a shared folder, lies in the task's working copy or temporary folder.
+- **Its registered stop.**
+  The machine's name, the folder its runtime keeps it in (`MACHINE_FOLDERS`), stands as a whole word in one of the task's registered stops, which shuts it down at the close.
+- **Its name.**
+  That name holds the task's key, where the computer knows it, or its code, as a whole word.
+
+A machine exactly one open task ties counts as that task's.
+One that two or more tasks tie is shared and counts as no task's, as a program several tasks use does; one that none ties, such as Docker Desktop's single machine or the container tool's image builder, stays in everything else.
+A registered root, group or folder decides first, and the ties count only in the memory reading: a disk reading's writers, and the disk floor's pauses, never count a machine by them.
+Windows reads no machines: WSL 2 runs every distribution in one machine they share, and Hyper-V runs its machines in the system account's worker programs, whose files this user cannot list.
 
 Every reader of the table, on every platform, shares passes (`readProcessPass`, `src/core/placed/sharedPass.ts`): a reader that asks while no pass runs begins one, and every reader that asks while one runs shares the next, which begins as soon as that one ends.
 No reader receives a pass that began before it asked, because a crew shell's claim (`claimShellGroup`, `src/core/placed/shellGroups.ts`) must see the shell that just started; so a burst of shell starts costs two passes at most, not one each.
@@ -792,6 +814,18 @@ The first mate decides what to steer; this observation path never kills, pauses,
 The task record’s Use row reads these same live observations, with explicit unavailable words when they are missing or stale.
 The separate [heavy-run line](heavy-runs.md) consumes the completed sample to admit caller-declared programs, retains their groups across restart, and supplies the task record's separate Run row.
 Its order shares the resource feed's cadence and is asked of every computer that runs work.
+
+### Which programs the system stops first
+
+On Linux, when memory and swap run out, the kernel's out-of-memory killer stops the process with the highest score; the app itself still stops nothing.
+Every program the app starts for a task starts at score 500 (`asTaskProgram`, `src/core/taskPrograms.ts`): a crewmate's shell commands and the first mate's own, a coding Claude client, an Antigravity crewmate's program, a hook and a task page's start, and everything each of them starts after.
+So the killer stops a runaway task program before the app's own processes and the desktop's, which run lower.
+`/bin/sh` raises its own score, then execs the program, so the program keeps its process number, signals, output and exit status; a score already higher is kept, and a `/proc` that refuses the write leaves the score as it was.
+Raising one's own score needs no privilege and no systemd, so a container and WSL get it too.
+The first mate's own model client, git, installs and sign-in checks keep the app's score.
+The run and work services carry `OOMPolicy=continue`, so systemd keeps the app running once the killer stopped a task program, and whatever started that program sees it killed by a signal (status 137 in a shell).
+A run its own service started brings that service's file up to this version as it starts, so an install set up by an earlier version gets the setting too (`docs/run.md`, "Starting at boot").
+A Mac and Windows have no such killer, and start the same programs unchanged.
 
 
 ## Holding a conversation
@@ -1034,6 +1068,7 @@ Its parts sit beside it in `src/core/placed/`: what the crew reads of the comput
   The task's local state keeps an optional `continuing` boundary across acknowledged outbox trimming, only as the end it still owes the home, never as whether the conversation works; older state without it is recovered from the typed continuation events still in its outbox.
   Letting go of a conversation for any reason records that owed end first, so a home never waits on a continuation whose client is gone.
   The reopen names the tools that computer's contract allows now, not the ones it allowed when the conversation opened, and keeps the instructions as they were, so a version-gated tool such as `prepare_change` arrives without this Mac restarting.
+  The tools served beside the crewmate's own, the routed `web_search` and `generate_image` (`crewHostedTools`), stay as the conversation opened with them, since its instructions name them and the supervisor binds neither, so a reopen never drops one and a Claude conversation never starts over for that alone (`withToolsNow`, `src/core/placed/placedSpecs.ts`).
   A reopen first asks that computer to reattach to a conversation it still holds, routing nothing; only when it answers that it holds none does the home route again and open a new conversation there, and prompts and steers wait for that reopen (`PlacedOpens.reopen`), and take none from a reopen that computer did not confirm until the crewmate here lets it go.
   A resume from this Mac reattaches the same way before it routes (`CrewSessions.openResumed`), and a cleanup of words from outside asks the computer to hold its reopen for the home.
   An older computer that lists no `reattach-only-open` is asked for nothing that could open the conversation again on a model that left every level: its reopen waits for a model.

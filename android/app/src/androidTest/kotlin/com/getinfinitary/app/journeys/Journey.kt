@@ -1,8 +1,11 @@
 package com.getinfinitary.app.journeys
 
+import android.app.Activity
 import android.content.Intent
+import android.graphics.Rect
 import android.net.Uri
 import android.os.SystemClock
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
@@ -25,6 +28,8 @@ import java.io.File
 import java.net.Socket
 import java.net.URL
 import java.util.regex.Pattern
+import android.view.InputDevice
+import android.view.MotionEvent
 
 /**
  * The base every emulator journey shares (docs/testing.md, "The Android check on request"): the disposable test home
@@ -209,8 +214,13 @@ abstract class Journey {
             if (shown == null && CardNodes.toTop(device) && runCatching { card()?.text }.getOrNull() == title) return
             val pager = waitFor(By.res("card-pager"), 2_000) ?: return@repeat
             val before = rowPlace()
-            val chevrons = pager.children.filter { it.isClickable }
-            chevrons.lastOrNull()?.click()
+            // The pager is drawn again as the row of cards changes, and a node gone by then throws before any touch is
+            // sent (UiObject2.getAccessibilityNodeInfo), so the next turn of the loop finds the pager again.
+            try {
+                pager.children.filter { it.isClickable }.lastOrNull()?.click()
+            } catch (_: StaleObjectException) {
+                return@repeat
+            }
             // The chevron turns the row in an animation waitForIdle does not wait for. While it runs both cards' titles
             // show, and the first found is the card being left, which then slides away; read then, it names the wrong
             // card and the next press turns the row back. So the title is read once the pager names the row's new place
@@ -255,6 +265,32 @@ abstract class Journey {
 
     protected fun waitForGone(selector: BySelector, timeout: Long = WAIT_MS): Boolean = device.wait(Until.gone(selector), timeout)
 
+    /**
+     * INF-14041, the captain's picks: Settings shows one side at a time under a switch, First mate (the computer's rows)
+     * as it opens and This phone (Notifications, Appearance, Secrets approvals, About), which this shows. A late row moves
+     * the switch as it moves a row (`tapSettingsRow`), so the press goes the same way: down once the switch has stood
+     * still, lifted only with it still under the finger. The switch stays on screen after the press, so the press counts
+     * once the First mate side's computer row has gone.
+     */
+    protected fun showThisPhoneSide() {
+        val side = By.res("settings-side-phone")
+        val firstMate = By.res("settings-computer")
+        requireVisible(side, "the switch's This phone side")
+        val deadline = SystemClock.uptimeMillis() + SETTINGS_ROW_MS
+        while (SystemClock.uptimeMillis() < deadline && exists(firstMate)) {
+            val before = placeOf(side)
+            SystemClock.sleep(STILL_MS)
+            val place = placeOf(side)
+            if (place == null || place != before) continue
+            val down = SystemClock.uptimeMillis()
+            touch(MotionEvent.ACTION_DOWN, place, down)
+            val under = placeOf(side)?.contains(place.centerX(), place.centerY()) == true
+            touch(if (under) MotionEvent.ACTION_UP else MotionEvent.ACTION_CANCEL, place, down)
+            if (under) waitForGone(firstMate)
+        }
+        settingsReveal(By.res("settings-about"), "This phone's About row")
+    }
+
     /** True once something matches, without waiting longer than the app takes to draw. */
     protected fun exists(selector: BySelector): Boolean = device.hasObject(selector)
 
@@ -265,23 +301,74 @@ abstract class Journey {
     }
 
     /**
+     * What `use` reads from or does to the node `find` answers, found again whenever the app replaced that node first, as
+     * a card the computer sends again or a body that draws in does. A found node is a reference to what the screen held
+     * at the find: UiAutomator waits for the app to settle before each read of it, and a node gone by then throws
+     * StaleObjectException before anything is read or any touch is sent (`UiObject2.getAccessibilityNodeInfo`), so a
+     * second find never presses anything twice. `find` fails on its own when nothing shows; a node replaced each time it
+     * is found fails once `timeout` is spent.
+     */
+    protected fun <T> withLatest(why: String, timeout: Long = WAIT_MS, find: () -> UiObject2, use: (UiObject2) -> T): T {
+        val deadline = SystemClock.uptimeMillis() + timeout
+        while (true) {
+            try {
+                return use(find())
+            } catch (gone: StaleObjectException) {
+                if (SystemClock.uptimeMillis() >= deadline) throw AssertionError("$why left the window each time it was found\n${dump()}", gone)
+            }
+        }
+    }
+
+    /**
      * Taps a control the app may draw again between its find and the tap, such as the message area's newest round, which
-     * the conversation page read at each reach replaces with the page's own round. UiAutomator throws
-     * StaleObjectException before it sends any touch to a node gone by the tap, so finding it again taps once; a control
-     * still gone each time fails once the wait is spent.
+     * the conversation page read at each reach replaces with the page's own round.
      */
     protected fun tapRedrawn(selector: BySelector, timeout: Long = WAIT_MS) {
         val deadline = SystemClock.uptimeMillis() + timeout
-        while (true) {
-            val target = waitFor(selector, maxOf(0L, deadline - SystemClock.uptimeMillis()))
+        withLatest("$selector", timeout, find = {
+            waitFor(selector, maxOf(0L, deadline - SystemClock.uptimeMillis()))
                 ?: fail("Nothing to tap: $selector\n${dump()}").let { error("unreachable") }
-            try {
-                target.click()
-                return
-            } catch (gone: StaleObjectException) {
-                if (SystemClock.uptimeMillis() >= deadline) throw AssertionError("$selector left the window each time it was found\n${dump()}", gone)
-            }
+        }) { it.click() }
+    }
+
+    /**
+     * Opens the page of the Settings list's row tagged `tag`. The list gains rows as the computer answers, Integrations
+     * among them, and a sheet shorter than the screen grows upward, so a row can move at any moment after Settings opens
+     * and a tap sent to where it was read lands on the row below. The finger goes down once the row has stood still, and
+     * lifts only with the row still under it: a press another row took is cancelled, and Compose drops the press of a row
+     * that moves off before the lift. Either way no page opens, and the row is pressed again where it then stands.
+     */
+    protected fun tapSettingsRow(tag: String) {
+        val row = By.res(tag)
+        requireVisible(row, "the Settings row $tag")
+        val deadline = SystemClock.uptimeMillis() + SETTINGS_ROW_MS
+        while (SystemClock.uptimeMillis() < deadline) {
+            val before = placeOf(row)
+            SystemClock.sleep(STILL_MS)
+            val place = placeOf(row)
+            if (place == null || place != before) continue
+            val down = SystemClock.uptimeMillis()
+            touch(MotionEvent.ACTION_DOWN, place, down)
+            val under = placeOf(row)?.contains(place.centerX(), place.centerY()) == true
+            touch(if (under) MotionEvent.ACTION_UP else MotionEvent.ACTION_CANCEL, place, down)
+            if (under && waitForGone(row)) return
         }
+        fail("The Settings row $tag opened no page\n${dump()}")
+    }
+
+    /** Where what matches stands on the screen, or null while it is not shown or is drawn again. */
+    private fun placeOf(selector: BySelector): Rect? = try {
+        device.findObject(selector)?.visibleBounds
+    } catch (_: StaleObjectException) {
+        null
+    }
+
+    /** One touch event at the middle of `place`, of the press that went down at `down`; it returns once the app took it. */
+    private fun touch(action: Int, place: Rect, down: Long) {
+        val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, place.exactCenterX(), place.exactCenterY(), 0)
+        event.source = InputDevice.SOURCE_TOUCHSCREEN
+        instrumentation.uiAutomation.injectInputEvent(event, true)
+        event.recycle()
     }
 
     protected fun requireVisible(selector: BySelector, why: String = "$selector", timeout: Long = WAIT_MS): UiObject2 =
@@ -307,6 +394,114 @@ abstract class Journey {
         instrumentation.targetContext.startActivity(
             Intent(Intent.ACTION_VIEW, Uri.parse(link)).setPackage(PACKAGE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
+    }
+
+    /**
+     * Finds `selector` in the open Settings sheet, wholly in view: from the sheet's top, it pages the sheet down by its
+     * accessibility action, as a screen reader does, since a swipe at the sheet's top would drag the sheet closed. A small
+     * phone shows only the first rows. A row cut by the sheet's foot lists only the lines above the cut, and a page down
+     * would carry it past the top, so a cut row is brought up by short swipes until it clears the foot.
+     */
+    protected fun settingsReveal(selector: BySelector, why: String, timeout: Long = WAIT_MS): UiObject2 {
+        val deadline = SystemClock.uptimeMillis() + timeout
+        fun foot(): Int? = runCatching { device.findObject(By.res("settings-sheet"))?.visibleBounds?.bottom }.getOrNull()
+        fun found(): UiObject2? = runCatching { device.findObject(selector) }.getOrNull()
+        // Null when the row was redrawn as it was read; a stale reading says nothing about where it stands.
+        fun whole(node: UiObject2): Boolean? = try {
+            node.visibleBounds.bottom < (foot() ?: Int.MAX_VALUE)
+        } catch (_: StaleObjectException) {
+            null
+        }
+        fun cleared(node: UiObject2): UiObject2 {
+            for (attempt in 0 until SETTINGS_NUDGES * 2) {
+                val now = found() ?: return node
+                when (whole(now)) {
+                    true -> return now
+                    null -> device.waitForIdle()
+                    false -> {
+                        val sheet = device.findObject(By.res("settings-sheet")) ?: return now
+                        sheet.setGestureMarginPercentage(0.25f)
+                        sheet.scroll(Direction.DOWN, 0.3f)
+                        device.waitForIdle()
+                    }
+                }
+            }
+            return found() ?: node
+        }
+        while (true) {
+            waitFor(selector, 500)?.let { if (whole(it) == true) return it }
+            settingsToTop()
+            for (step in 0 until SETTINGS_SCROLLS) {
+                found()?.let { return cleared(it) }
+                if (!settingsScroll(forward = true)) break
+            }
+            found()?.let { return cleared(it) }
+            if (SystemClock.uptimeMillis() > deadline) return requireVisible(selector, why, 1_000)
+        }
+    }
+
+    protected fun settingsToTop() {
+        repeat(SETTINGS_SCROLLS) { if (!settingsScroll(forward = false)) return }
+    }
+
+    protected fun settingsToBottom() {
+        repeat(SETTINGS_SCROLLS) { if (!settingsScroll(forward = true)) return }
+    }
+
+    /**
+     * Pages the open Settings sheet a step, false once it is at that end. The sheet animates a step, so the step waits
+     * until the sheet's parts stand still on two readings in a row, at most a second: a reading taken mid-step sees rows
+     * the next step carries past unread. The end is read from the sheet's offered actions, since a step's answer can say
+     * no while the sheet still moves on.
+     */
+    private fun settingsScroll(forward: Boolean): Boolean {
+        val action = if (forward) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+        val page = settingsSheet() ?: return false
+        if (page.actionList.none { it.id == action }) return false
+        val before = settingsPlaces()
+        page.performAction(action)
+        val deadline = SystemClock.uptimeMillis() + SCROLL_SETTLE_MS
+        var last = before
+        var moved = false
+        while (SystemClock.uptimeMillis() < deadline) {
+            SystemClock.sleep(SCROLL_READ_MS)
+            val now = settingsPlaces()
+            if (now != before) moved = true
+            if (moved && now == last) break
+            last = now
+        }
+        return true
+    }
+
+    /** Where the open Settings sheet's parts stand on screen, which changes while the sheet scrolls. */
+    private fun settingsPlaces(): List<Int> {
+        val page = settingsSheet() ?: return emptyList()
+        val bounds = Rect()
+        return (0 until page.childCount).mapNotNull { index -> page.getChild(index)?.let { it.getBoundsInScreen(bounds); bounds.top } }
+    }
+
+    protected fun settingsSheet(): AccessibilityNodeInfo? {
+        val automation = instrumentation.uiAutomation
+        return findSettings(automation.rootInActiveWindow) ?: automation.windows.firstNotNullOfOrNull { findSettings(it.root) }
+    }
+
+    /** How many windows show Settings: two while an activity made again for a new configuration replaces the old one. */
+    /** The app's resumed activity, or null while none is; read on the main thread, which owns the lifecycle monitor. */
+    protected fun resumedActivity(): Activity? {
+        var activity: Activity? = null
+        instrumentation.runOnMainSync {
+            activity = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).firstOrNull()
+        }
+        return activity
+    }
+
+    protected fun settingsWindows(): Int = instrumentation.uiAutomation.windows.count { findSettings(it.root) != null }
+
+    private fun findSettings(node: AccessibilityNodeInfo?): AccessibilityNodeInfo? {
+        node ?: return null
+        if (node.viewIdResourceName == "settings-sheet") return node
+        for (index in 0 until node.childCount) findSettings(node.getChild(index))?.let { return it }
+        return null
     }
 
     /**
@@ -343,9 +538,19 @@ abstract class Journey {
         /** Narrower than any card page the stage shows, on the smallest emulator turned upright, and wider than a neighbour's sliver. */
         private const val MIN_PAGE_PX = 200
         const val SHEET_SCROLLS = 6
+        const val SETTINGS_SCROLLS = 20
+        const val SETTINGS_NUDGES = 4
+        /** The longest a step of the Settings sheet is waited for; a refused step moves nothing and waits it all. */
+        private const val SCROLL_SETTLE_MS = 1_000L
+        /** How far apart the sheet's places are read while a step settles: under a frame would read one frame twice. */
+        private const val SCROLL_READ_MS = 50L
         /** The longest a turn of the row is waited for; on a busy emulator a turn takes about a second. */
         private const val TURN_MS = 5_000L
         private const val CONTROL_BUDGET_MS = 60_000
         private const val DUMP_LIMIT = 8_000
+        /** Long enough for a press cancelled by each late row in turn, and for the page a press opened to be drawn. */
+        private const val SETTINGS_ROW_MS = 30_000L
+        /** The time between two readings of a row that must agree before it is pressed. */
+        private const val STILL_MS = 150L
     }
 }

@@ -325,6 +325,52 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
       words:
         '[fm-op] queued task 479823ee "Restructure the wakes file" could not start: no account can run it',
     },
+    {
+      // A retry no change stands behind fails as its last start did (INF-13490).
+      name: "one the first mate started, still open, for the same reason again",
+      wake: {
+        facts: {
+          kind: "queued-start-failed",
+          task: TASK,
+          error: "The starting ref could not be bundled.",
+          asked: true,
+          open: true,
+          attempt: "b8a1c1c0-5f0e-4a55-9a3b-0a5a4b0f2f11",
+          again: true,
+        },
+      },
+      words:
+        '[fm-op] task 479823ee "Restructure the wakes file", which you started, could not start again, for the same reason as its last failed start: The starting ref could not be bundled. It is still open with nothing running, so spawn no replacement: change what stopped it before update_task start_now tries it again, or update_task drop removes it.',
+    },
+    {
+      name: "on the captain's Start, for the same reason again",
+      wake: {
+        facts: {
+          kind: "queued-start-failed",
+          task: TASK,
+          error: "no account can run it",
+          by: "captain",
+          attempt: "b8a1c1c0-5f0e-4a55-9a3b-0a5a4b0f2f11",
+          again: true,
+        },
+      },
+      words:
+        '[fm-op] the captain pressed Start on task 479823ee "Restructure the wakes file", and it could not start again, for the same reason as its last failed start: no account can run it',
+    },
+    {
+      name: "on its own wait, for the same reason again",
+      wake: {
+        facts: {
+          kind: "queued-start-failed",
+          task: TASK,
+          error: "no account can run it",
+          attempt: "b8a1c1c0-5f0e-4a55-9a3b-0a5a4b0f2f11",
+          again: true,
+        },
+      },
+      words:
+        '[fm-op] queued task 479823ee "Restructure the wakes file" could not start again, for the same reason as its last failed start: no account can run it',
+    },
   ],
   "captain-start": [
     {
@@ -522,6 +568,42 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
       },
       words:
         "[fm-op] unstarted part c41f0b2e INF-7352 \"Add the provider's subscription sign-in\" waits to start for the runtime library's 1.8.0 release, but the Automation rule watching for it is gone, so nothing will start it. If it should still wait, update_task hold with on_event naming the event watches for it again; if it should not, hold null lets it start once its other waits clear; if the captain removed the watch and their wish is unclear, ask them on a card.",
+    },
+  ],
+  "steps-moment-unsaid": [
+    {
+      // INF-14081's plan, part step-moment: an older computer's card is taken and the first mate told.
+      name: "an older computer's merge card steps with no moment",
+      wake: {
+        facts: {
+          kind: "steps-moment-unsaid",
+          task: {
+            id: "c41f0b2e",
+            key: "INF-7352",
+            title: "Add the provider's subscription sign-in",
+          },
+          card: "card-crew-c41f0b2e-1",
+          steps: ["tell-reporter", "post-forum"],
+        },
+      },
+      words:
+        "[fm-op] INF-7352 \"Add the provider's subscription sign-in\" runs on a computer with an older Infinitary that cannot say when a step can be done, so card card-crew-c41f0b2e-1's steps tell-reporter, post-forum were taken with no moment and each files at its merge with no other wait. Once each is filed, read its words and the person's standing directions: set update_task side_effect true with moment tag and an optional moment_tag where it should wait for a tag, with moment merge where the merge is enough, or a hold with on_event for an outside event. Ask the captain only where neither says.",
+    },
+  ],
+  "moments-unsaid": [
+    {
+      // INF-14081's plan, part step-moment: once after the update, work filed before it.
+      name: "steps, side-effect tasks and kept steps with no moment",
+      wake: {
+        facts: {
+          kind: "moments-unsaid",
+          steps: [{ id: "9a1c0e44", key: "INF-7360", title: "Tell the reporter the fix shipped" }],
+          tasks: [{ id: "5d2e8f10", key: "INF-7361", title: "Close the outside issue" }],
+          kept: ["INF-7352 post-forum"],
+        },
+      },
+      words:
+        '[fm-op] Infinitary now asks every task and step that acts outside the project after work to say when it can happen: the merge, a tag holding that work, or an outside event; leaving it out no longer means the merge for new ones. These were filed before and wait on a merge with no moment named - steps for the captain: INF-7360 "Tell the reporter the fix shipped"; side-effect tasks: INF-7361 "Close the outside issue"; steps kept for a merge or a plan\'s approval, filed when it goes through: INF-7352 post-forum. For each, read its words and the person\'s standing directions, then set its moment with update_task: side_effect true with moment merge, or with moment tag and an optional moment_tag, or a hold with on_event (a kept step once its merge or approval files it). Ask the captain only where neither says.',
     },
   ],
   "dead-gate": [

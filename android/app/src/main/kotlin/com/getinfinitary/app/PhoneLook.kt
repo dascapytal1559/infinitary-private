@@ -54,7 +54,8 @@ object PhoneFonts {
 
 /**
  * The app's look: the palette of the phone's own choice (`PhoneAppearance`), carried to Material 3 components too. With
- * no appearance, as in the screen tests, it draws the plain Dark or Light palette.
+ * no appearance, as in the screen tests, it draws the plain Dark or Light palette. Every window of the app starts from it,
+ * so the keyboard its fields ask for is watched here too (`KeyboardComesUp`).
  */
 @Composable
 fun PhoneLook(dark: Boolean = isSystemInDarkTheme(), appearance: PhoneAppearance? = null, content: @Composable () -> Unit) {
@@ -65,7 +66,9 @@ fun PhoneLook(dark: Boolean = isSystemInDarkTheme(), appearance: PhoneAppearance
         else if (dark) PhonePalette.Dark else PhonePalette.Light
     val frame = if (appearance != null && look != null) appearance.frameValue(look) else JsonNull
     val labels = appearance?.projectLabels?.collectAsState()?.value ?: PhoneProjectLabels.Icons
-    CompositionLocalProvider(LocalProjectLabels provides labels) { PhoneScheme(palette, drawnDark, frame, content) }
+    CompositionLocalProvider(LocalProjectLabels provides labels) {
+        PhoneScheme(palette, drawnDark, frame) { KeyboardComesUp(content = content) }
+    }
 }
 
 @Composable

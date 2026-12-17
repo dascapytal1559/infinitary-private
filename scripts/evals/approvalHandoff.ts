@@ -78,6 +78,12 @@ export type ApprovalCase = {
   next?: string;
   held?: string[];
   tasks: Record<string, EvalTask>;
+  /**
+   * The tasks, by alias, whose reports this case's turn carries. The app counts a report its turn
+   * read as a source an action's `origin` may name; the evaluated turn reads none, so the host
+   * takes these in its place.
+   */
+  reports?: string[];
   /** Start with the compact index, requiring native task reads for the saved plan. */
   taskIndexOnly?: boolean;
   /** Include the production paged message/card index in matched Heartbeat turns. */
@@ -100,6 +106,13 @@ export type ApprovalCase = {
   programs?: boolean;
   /** Serve file_followup to the builder, filing into the disposable task record as the app does. */
   followups?: boolean;
+  /** Serve move_task to the first mate; its stay_from keeps write the disposable task record. */
+  moveTask?: boolean;
+  /**
+   * The first mate's own cards, stored by the id its emit_card gave them, already answered by the
+   * captain's choice; the case's context carries that choice's wake.
+   */
+  firstmateCards?: { id: string; title: string; body: string; actions: { id: string; label: string }[]; chose: string }[];
   /** Serve the builder every tool the production crewmate preset binds, not only the handoff's. */
   crewTools?: "all";
   /** The task record's clock, for a module that seeds history at earlier times. */
@@ -492,6 +505,8 @@ export type EvalRun = {
       waitedOnBy: string[];
     }[];
     taskStates?: Record<string, string>;
+    /** With `moveTask`: each task's heavy-run line keep, as the disposable record holds it. */
+    kept?: { id: string; from: string }[];
   };
   /** Independent semantic review, not approval-word or report-prose parsing. */
   review: {

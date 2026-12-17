@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { crewSpeedSchema } from "./crewSpeed";
-import { folderNoticedSchema, folderRefreshCauseSchema } from "./folderRefresh";
+import { fetchFailureSchema, folderNoticedSchema, folderRefreshCauseSchema } from "./folderRefresh";
 import {
   type IntelligenceBucket,
   intelligenceBucketSchema,
@@ -11,6 +11,7 @@ import {
   awayCopySchema,
   computerMoveSchema,
   homeCopySchema,
+  lineKeepSchema,
   moveCancelSchema,
   placementRequirementsSchema,
   placementWaitSchema,
@@ -253,6 +254,8 @@ export const workShapeSchema = z.object({
     .optional(),
   /** A started task's move to another computer, written only by the host (`computerMoveSchema`). */
   computer_move: computerMoveSchema.optional(),
+  /** The captain's keep of the task in its computer's heavy-run line, written only by the host (`lineKeepSchema`). */
+  line_kept: lineKeepSchema.optional(),
   /** A switch to another model waiting for its crewmate's turn to end, written only by the host (`modelSwitchSchema`). */
   model_switch: modelSwitchSchema.optional(),
   /** A cancelled move the computer it waited on has not confirmed yet, written only by the host (`moveCancelSchema`). */
@@ -477,6 +480,8 @@ export const workShapeSchema = z.object({
         reach: z.string().optional(),
         remote: z.string().optional(),
         cause: folderRefreshCauseSchema,
+        /** How the fetch failed, on `fetch-failed` (INF-14571); absent on a repair filed before it. */
+        fetch: fetchFailureSchema.optional(),
         /** The merged task whose refresh was refused, by key, or the task that found the folder. */
         after: z.string().optional(),
         /** What found the folder so (INF-572); absent on a repair a merge filed before it. */
@@ -589,6 +594,7 @@ export const HOST_KEPT_SHAPE_FIELDS = [
   "placement_wait",
   "start_wait_since",
   "computer_move",
+  "line_kept",
   "model_switch",
   "move_cancel",
   "home_copy",

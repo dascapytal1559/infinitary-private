@@ -10,6 +10,7 @@ import type { SystemPackageKind } from "@shared/workUpdate";
 import type { WebSocket } from "ws";
 import type { HomeLinkOptions, HomeLinkState } from "../devices/homeLink";
 import type { MoveDeps } from "../folderMove/move";
+import type { HomeAtLogin } from "../homeMove/arriving";
 import type { ReachDial } from "../homeMove/reach";
 import type { FreeBytes } from "../homeMove/space";
 import type { HostCapabilities, HostChildSpawner, HostKeychain, HostNotifications } from "../host";
@@ -160,9 +161,14 @@ export type StartHelperOptions = {
   /**
    * Opens the WebSocket to the home: by default where the grant dials now,
    * read again on every dial (`homeDialOptions`), then every other address
-   * it keeps, then `findHome`, unless a test stands in its own.
+   * it keeps, then `findHome`, unless a test stands in its own. `signal`
+   * ends a dial still under way, as when the connection closes.
    */
-  dial?: (grant: DeviceGrant, reached: (at: string) => void) => Promise<WebSocket>;
+  dial?: (
+    grant: DeviceGrant,
+    reached: (at: string) => void,
+    signal?: AbortSignal,
+  ) => Promise<WebSocket>;
   /**
    * The addresses heard announcing Infinitary on the local network, the
    * dial's last way to the home (docs/helper.md, "Finding the home again"):
@@ -310,6 +316,8 @@ export type StartHelperOptions = {
    * started; a computer that cannot start one takes no move.
    */
   startHome?: () => Promise<boolean>;
+  /** Start at login for that first mate, which a move sets as the captain chose; absent where nothing starts one. */
+  homeAtLogin?: HomeAtLogin;
   /** Where a first mate here would answer; this computer's own offered addresses unless a test says. */
   homeAddresses?: () => string[];
   /** This user's home folder, where a moved first mate's projects and Claude conversations land; the real one unless a test says. */

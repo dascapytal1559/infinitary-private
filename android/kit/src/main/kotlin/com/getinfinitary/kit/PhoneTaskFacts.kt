@@ -162,8 +162,8 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
                 // A held step waits on the captain only while a card or an answer of it is theirs to act on.
                 val held = required.state == "blocked" && task.waitingCardId == null && task.minimizedCardId == null &&
                     task.answerNoteId == null
-                if (!held) return reading("waiting", "")
-                return reading("queued", if (task.blockedBy.isEmpty()) PhoneMessages.phoneTaskFactsWaitingPrerequisites() else dependencyWaitWords(task.blockedBy))
+                if (!held) return reading("waiting", if (required.state == "blocked") "" else stepStatusWords(required))
+                return reading("queued", if (task.blockedBy.isEmpty()) stepStatusWords(required) else dependencyWaitWords(task.blockedBy))
             }
             // A note's answer waits on the captain, with how long (`answerWaitWords`, src/shared/cardLeave.ts).
             if (task.answerNoteId != null) {
@@ -510,4 +510,22 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
                 if (later.all { it.state == "done" }) "done" else "next", later.size)
         }
     }
+}
+
+/** A step's reason beside Waiting on you, as the Mac's `stepStatusWords` reads it (src/shared/taskPresentation.ts). */
+internal fun stepStatusWords(required: PhoneTask.RequiredAction): String {
+    val back = required.wayBack?.let { stepWayBackWords(it) }
+    return when (required.state) {
+        "deferred" -> back ?: if (required.wayBack != null) PhoneMessages.taskStatusStepPutOff() else ""
+        "blocked" -> back ?: PhoneMessages.phoneTaskFactsWaitingPrerequisites()
+        else -> ""
+    }
+}
+
+/** What brings a step's card up, as the Mac's `stepWayBackWords` reads it (src/shared/requiredActions.ts). */
+internal fun stepWayBackWords(wayBack: PhoneTask.WayBack): String? = when (wayBack.kind) {
+    "event" -> PhoneMessages.taskStatusStepBackOnEvent(wayBack.event ?: "")
+    "work" -> PhoneMessages.taskStatusStepBackOnWork((wayBack.work ?: emptyList()).joinToString(", "))
+    "tag" -> wayBack.tag?.let { PhoneMessages.taskStatusStepBackOnTag(it) } ?: PhoneMessages.taskStatusStepBackOnAnyTag()
+    else -> null
 }

@@ -13,7 +13,7 @@ source:
   "#notes-and-decisions":
     "bf6b3aee1900440d"
   "#answering-a-decision":
-    "bcfa5ef78ceec0be"
+    "27659f570cb7b6b8"
   "#old-and-new-wording":
     "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
@@ -37,7 +37,7 @@ source:
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
-    "163b2f73fef9180f"
+    "665007f04223af41"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Thẻ và quyết định
@@ -122,6 +122,8 @@ Chọn một câu trả lời cho từng câu, rồi nhấn một nút để g�
 Nhấp vào bên trong thẻ không bao giờ tự gửi đi điều gì.
 Để gửi câu trả lời mà không chọn, nhấn ⌘Enter (Ctrl+Enter trên Linux và Windows) trong một câu hỏi: chúng được gửi như một phản hồi, kèm những gì đã gõ trong ô phản hồi, và thẻ vẫn ở lại.
 
+- Câu hỏi hiện mọi lựa chọn ra ngoài, mỗi lựa chọn nói bạn được gì và đánh đổi gì khi chọn nó.
+  Một danh sách dài các tên giống nhau, như các dự án của bạn, hiện thành danh sách thả xuống.
 - Không có gì được chọn sẵn cho bạn.
   Lựa chọn mà người viết đề xuất mang nhãn **Đề xuất**.
 - Câu hỏi bạn có thể bỏ qua thì gắn nhãn **Mặc định** cho lựa chọn đó.
@@ -311,6 +313,8 @@ Mọi thanh đều dài như nhau: ứng dụng biết thứ tự các phần b�
 Một chú giải dưới biểu đồ nêu tên từng ký hiệu mà biểu đồ vẽ, và một phần đưa ra thay đổi có dấu tích rà soát cẩn thận trong hàng của nó; một phần chỉ tìm câu trả lời thì ghi rằng nó không thay đổi gì và không có dấu tích.
 Khi mọi phần và bước đều bắt đầu ngay khi bạn phê duyệt kế hoạch, thẻ liệt kê chúng mà không có biểu đồ, mỗi mục kèm thời điểm bắt đầu, điều kiện và dấu tích rà soát cẩn thận của nó.
 Thẻ của một bước chỉ đến khi thủy thủ đoàn đã làm xong công việc mà bước đó cần.
+Mỗi bước chờ công việc của thủy thủ đoàn đều nói khi nào có thể làm: khi công việc đó được gộp, khi một tag của dự án chứa nó, hoặc khi một sự kiện bên ngoài đến, chẳng hạn một lần triển khai.
+Thẻ gộp nêu sự chờ đó dưới bước, và nếu bạn nói với thuyền phó bạn muốn mốc nào, chẳng hạn bản phát hành ổn định đầu tiên, nó làm theo lời bạn.
 Một bước cũng có thể chờ một bản phát hành: thẻ của nó quay lại ngay khi một tag của dự án chứa công việc đó, và nêu tên tag.
 Một kế hoạch có thể ghi điều này ngay trên thẻ của nó, cho một bước hoặc một phần chỉ nên bắt đầu khi một bản phát hành chứa công việc nó cần, và biểu đồ nêu sự chờ đó trong hàng của nó.
 
@@ -322,7 +326,8 @@ Hãy làm theo những gì thẻ nói, rồi nhấn nút của thẻ để xác 
 Nếu không được, hãy dán những gì bạn thấy vào ô của thẻ và chọn **Không thành công**, và thuyền phó của bạn sẽ sắp xếp cách khắc phục.
 Thẻ có ô mật khẩu thì không có ô đó: nhấn **Trò chuyện**, gửi những gì bạn thấy, rồi chọn **Không thành công**.
 Một bước làm trên trang web cũng có thể có **Làm trong trình duyệt của thủy thủ đoàn**: thuyền phó của bạn bắt đầu một tác vụ làm bước đó trong trình duyệt của thủy thủ đoàn, còn bạn chỉ đăng nhập, nhập mã, thanh toán hoặc chọn ở đó.
-**Để sau** để nó lại dưới Đang chờ bạn trong Tác vụ.
+**Để sau** để nó lại dưới Đang chờ bạn trong Tác vụ, nơi dòng của nó cho biết điều gì đưa thẻ trở lại, hoặc chưa đặt gì cho việc đó; **Hiện thẻ** trong nhiệm vụ của nó sẽ hiện lại thẻ.
+Khi bạn hoãn một bước cho đến khi có điều gì xảy ra, như một bản phát hành, thuyền phó của bạn ghi lại sự chờ đó, và chính thẻ đó sẽ quay lại lúc ấy.
 **Từ chối** cho biết bạn sẽ không làm việc đó: thẻ đóng lại, bước bị bỏ qua, và thuyền phó của bạn nhận được lời từ chối của bạn kèm mọi điều bạn đã gõ.
 
 Một bước cần quyền quản trị, chẳng hạn dựng lại hệ thống của một máy Mac, hiện nguyên vẹn lệnh chính xác của nó, kèm **Sao chép**.

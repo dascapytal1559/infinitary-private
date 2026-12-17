@@ -28,6 +28,7 @@ export function startHomeNotifier({
   repos,
   cardStore,
   board,
+  homeName,
 }: {
   host: Pick<HostCapabilities, "notifications">;
   settings: Pick<SettingsStore, "getNotificationsEnabled">;
@@ -42,6 +43,8 @@ export function startHomeNotifier({
   cardStore: Pick<CardStore, "messages">;
   /** The task board as a phone reads it, for the widget's facts each push carries. */
   board: () => TaskBoard;
+  /** This computer's name as its devices show it, for the pushes of cards it wrote itself. */
+  homeName: () => string;
 }) {
   const someoneHere = new SomeoneHere();
   const notifier = cardNotifiers({
@@ -53,6 +56,7 @@ export function startHomeNotifier({
     direct: phonePushKeys,
     ...(remoteAccessSignal ? { remoteAccessSignal } : {}),
     board,
+    homeName,
     // The words' typed facts (INF-5030's plan): the task's project, its title
     // when the card shows its saved change story, and an author's answer.
     facts: (card, kind) => {

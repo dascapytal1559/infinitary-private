@@ -8,6 +8,7 @@ import {
   type KnowledgeDirectionRow,
 } from "@shared/knowledge";
 import { z } from "zod";
+import { seatTool } from "../axi/appToolWords";
 import { EVERYWHERE_SCOPE, PRIVATE_SCOPE } from "../knowledge/access";
 import { FIRSTMATE_CARD_PREFIX } from "../orchestrator/cardEmit";
 import { escapeCardText } from "../orchestrator/cardText";
@@ -585,11 +586,11 @@ export class CorrectionCases {
         // i18n-exempt: tool answer served to the first mate, never shown to a person
         message: untilDiffers
           ? offer.until
-            ? `Revision ${actual.revision} was saved without the offer's until, so the direction would never retire. Revise it with app_change direction using expectedRevision ${actual.revision}, until {task: "${offer.until.key}"} and from "${offer.cardId}".`
-            : `Revision ${actual.revision} was saved with an until the offer does not keep. Revise it with app_change direction using expectedRevision ${actual.revision}, until null and from "${offer.cardId}".`
+            ? `Revision ${actual.revision} was saved without the offer's until, so the direction would never retire. Revise it with ${seatTool("app_change")} direction using expectedRevision ${actual.revision}, until {task: "${offer.until.key}"} and from "${offer.cardId}".`
+            : `Revision ${actual.revision} was saved with an until the offer does not keep. Revise it with ${seatTool("app_change")} direction using expectedRevision ${actual.revision}, until null and from "${offer.cardId}".`
           : titleDiffers
-            ? `Revision ${actual.revision} was saved without the offer's title. Revise it with app_change direction using expectedRevision ${actual.revision}, title ${JSON.stringify(offer.title)} and from "${offer.cardId}".`
-            : `Revision ${actual.revision} was saved without citing the offer card, so it is not heard from the captain and passes no hold. Revise it with app_change direction using expectedRevision ${actual.revision} and from "${offer.cardId}".`,
+            ? `Revision ${actual.revision} was saved without the offer's title. Revise it with ${seatTool("app_change")} direction using expectedRevision ${actual.revision}, title ${JSON.stringify(offer.title)} and from "${offer.cardId}".`
+            : `Revision ${actual.revision} was saved without citing the offer card, so it is not heard from the captain and passes no hold. Revise it with ${seatTool("app_change")} direction using expectedRevision ${actual.revision} and from "${offer.cardId}".`,
       };
     }
     if (

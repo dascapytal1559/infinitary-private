@@ -13,7 +13,7 @@ source:
   "#notes-and-decisions":
     "bf6b3aee1900440d"
   "#answering-a-decision":
-    "bcfa5ef78ceec0be"
+    "27659f570cb7b6b8"
   "#old-and-new-wording":
     "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
@@ -37,7 +37,7 @@ source:
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
-    "163b2f73fef9180f"
+    "665007f04223af41"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Karten und Entscheidungen
@@ -122,6 +122,8 @@ Wähl für jede eine Antwort und drück dann eine Schaltfläche, um alle zusamme
 Ein Klick in die Karte sendet nie von selbst etwas.
 Um deine Antworten zu senden, ohne zu wählen, drück in einer Frage ⌘Enter (Ctrl+Enter unter Linux und Windows): Sie gehen als Antwort mit allem, was im Antwortfeld steht, und die Karte bleibt.
 
+- Eine Frage zeigt ihre Möglichkeiten offen, und jede sagt, was du mit ihr gewinnst und was du aufgibst.
+  Eine lange Liste gleichartiger Namen, etwa deine Projekte, erscheint als Auswahlliste.
 - Nichts wird für dich vorgewählt.
   Die Möglichkeit, die ihr Verfasser empfiehlt, trägt das Etikett **Empfohlen**.
 - Eine Frage, die du überspringen darfst, kennzeichnet diese Möglichkeit stattdessen mit **Standard**.
@@ -311,6 +313,8 @@ Jeder Balken ist gleich lang: Die App kennt die Reihenfolge, in der Teile starte
 Eine Legende unter dem Diagramm nennt jede Markierung, die es zeichnet, und ein Teil, der eine Änderung liefert, hat sein Häkchen für ein sorgfältiges Review in seiner Zeile; ein Teil, der nur eine Antwort findet, sagt, dass er nichts ändert, und hat kein Häkchen.
 Wenn jeder Teil und Schritt startet, sobald du den Plan freigibst, listet die Karte sie ohne Diagramm auf, jeweils mit seinem Start, seiner Bedingung und seinem Häkchen für ein sorgfältiges Review.
 Die Karte eines Schritts kommt erst, wenn die Crew die Arbeit erledigt hat, die der Schritt braucht.
+Jeder Schritt, der auf die Arbeit der Crew wartet, sagt, wann er erledigt werden kann: sobald diese Arbeit zusammengeführt ist, sobald eines der Tags deines Projekts sie enthält, oder sobald ein äußeres Ereignis eintritt, etwa ein Deployment.
+Die Karte zum Zusammenführen nennt diese Wartezeit unter dem Schritt, und wenn du deinem ersten Offizier sagst, was du willst, etwa das erste stabile Release, folgt er deinem Wort.
 Ein Schritt kann auch auf ein Release warten: Seine Karte kommt zurück, sobald eines der Tags deines Projekts diese Arbeit enthält, und nennt das Tag.
 Ein Plan kann das schon auf seiner Karte sagen, für einen Schritt oder einen Teil, der erst starten soll, wenn ein Release die Arbeit enthält, die er braucht, und das Diagramm nennt diese Wartezeit in seiner Zeile.
 
@@ -322,7 +326,8 @@ Tu, was sie sagt, und drück dann ihre Schaltfläche zur Bestätigung.
 Hat es nicht funktioniert, füg in ihr Feld ein, was du gesehen hast, und wähl **Es ist fehlgeschlagen**, und dein erster Offizier sorgt für eine Lösung.
 Eine Karte mit Passwortfeld hat kein solches Feld: Drück auf **Chat**, schick, was du gesehen hast, und wähl dann **Es ist fehlgeschlagen**.
 Ein Schritt auf einer Website kann außerdem **Im Browser der Crew erledigen** anbieten: Dein erster Offizier startet eine Aufgabe, die den Schritt im Browser der Crew erledigt, und du meldest dich dort nur an, gibst einen Code ein, bezahlst oder wählst.
-**Nicht jetzt** lässt es in „Aufgaben“ unter „Wartet auf dich“ liegen.
+**Nicht jetzt** lässt es in „Aufgaben“ unter „Wartet auf dich“ liegen, wo seine Zeile sagt, was seine Karte zurückbringt, oder dass nichts dafür eingestellt ist; **Karte anzeigen** in seiner Aufgabe zeigt sie wieder an.
+Wenn du einen Schritt verschiebst, bis etwas passiert, etwa ein Release, hält dein erster Offizier diese Wartezeit fest, und dieselbe Karte kommt dann zurück.
 **Ablehnen** heißt, dass du es nicht tust: Die Karte schließt sich, der Schritt wird verworfen, und dein erster Offizier erfährt dein Nein mit allem, was du geschrieben hast.
 
 Ein Schritt, der Administratorrechte braucht, etwa das Neuerstellen des Systems eines Macs, zeigt seinen genauen Befehl vollständig, mit **Kopieren**.

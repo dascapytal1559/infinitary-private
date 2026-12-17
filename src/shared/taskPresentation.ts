@@ -1,6 +1,7 @@
 import { answerWaitWords } from "./cardLeave.ts";
 import { formatDate, formatTime } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
+import { type RequiredActionStatus, stepWayBackWords } from "./requiredActions.ts";
 import type { TaskView } from "./tasks";
 import { workPostureLabel } from "./workPosture";
 
@@ -183,17 +184,15 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
     );
   }
   if (task.requiredAction) {
+    const words = stepStatusWords(task.requiredAction);
     // A held step waits on the captain only while a card or an answer of it is theirs to act on.
     const held =
       task.requiredAction.state === "blocked" &&
       !task.waitingCardId &&
       !task.minimizedCardId &&
       !task.answerNoteId;
-    if (!held) return reading("waiting", "");
-    return reading(
-      "queued",
-      task.blockedBy?.length ? dependencyWaitWords(task.blockedBy) : "Waiting for prerequisites",
-    );
+    if (!held) return reading("waiting", task.requiredAction.state === "blocked" ? "" : words);
+    return reading("queued", task.blockedBy?.length ? dependencyWaitWords(task.blockedBy) : words);
   }
   if (task.answerNoteId)
     return {
@@ -349,4 +348,16 @@ export function waitRecordedTime(at: number, now: number): string {
 
 export function taskStatusLabel(reading: TaskStatusReading): string {
   return reading.reason ? `${reading.word} · ${reading.reason}` : reading.word;
+}
+
+/**
+ * A step's reason beside Waiting on you: what brings its card up, or, once put
+ * off with Not now, that nothing is set to (docs/required-actions.md, "A
+ * step's way back"). An older home sends no way back and keeps its old words.
+ */
+function stepStatusWords({ state, wayBack }: RequiredActionStatus): string {
+  const back = wayBack ? stepWayBackWords(wayBack) : undefined;
+  if (state === "deferred") return back ?? (wayBack ? m.taskStatusStepPutOff() : "");
+  if (state === "blocked") return back ?? "Waiting for prerequisites";
+  return "";
 }

@@ -1,4 +1,4 @@
-import { COMPUTER, HERE } from "@shared/deviceNames";
+import { COMPUTER, HOME } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import { ZodError } from "zod";
 
@@ -70,6 +70,8 @@ export const REQUEST_COPY = {
     fallback: "Could not review this server address. Please try again.",
     prefix: "Could not review this server address: ",
   },
+  // Fetch from server and Save show the refusal itself, such as a computer out of reach.
+  "inf:accounts:custom:address": { fallback: m.accountsCustomApiFetchFailed(), prefix: "" },
   "inf:accounts:custom:connect": {
     fallback: "Could not reach this server. Please try again.",
     prefix: "Could not reach this server: ",
@@ -159,7 +161,7 @@ export const REQUEST_COPY = {
   },
   "inf:devices:reach-at": { fallback: m.settingsControllingReachFailed(), prefix: "" },
   "inf:devices:address:set": {
-    fallback: `Could not change where devices find ${HERE.this}. Please try again.`,
+    fallback: `Could not change where devices find ${HOME.the}. Please try again.`,
     prefix: "",
   },
   "inf:repos:folder:set": {

@@ -8,7 +8,9 @@ import { cutText } from "@shared/textCut";
 import { RENAMED_FROM_LIMIT, UNPUSHED_LIMIT, type Unpushed } from "@shared/workCopies";
 import { bundledGit, gitHelperResetParameters, hostEnv } from "../hostEnv";
 import { atUtilityQos } from "../utilityQos";
+import { fetchFailureKind } from "./fetchFailure";
 import { GitCleanups } from "./gitCleanup";
+import { removeLeftOverLocks } from "./gitLeftOverLocks";
 import { runGitProcess } from "./gitProcess";
 
 /**
@@ -81,7 +83,21 @@ export async function git(
   if (args[0] === "worktree")
     return withWorktreeFiles(repoDir, () => runGit(repoDir, args, options), options);
   if (commandOf(args) !== "fetch") return runGit(repoDir, args, options);
-  const said = await runGit(repoDir, args, { ...options, noCleanup: true });
+  const fetch = () => runGit(repoDir, args, { ...options, noCleanup: true });
+  const said = await fetch().catch(async (caught: unknown) => {
+    // An empty lock a stopped git left beside a ref fails every fetch that
+    // writes or prunes it (`gitLeftOverLocks.ts`), and no lock makes git
+    // fetch nothing at all, so only a ref left unwritten is worth a look.
+    if (fetchFailureKind(caught) !== "ref-update") throw caught;
+    const removed = await gitFolderOf(repoDir)
+      .then((gitFolder) => removeLeftOverLocks(gitFolder))
+      .catch((): string[] => []);
+    if (removed.length === 0) throw caught;
+    console.warn(
+      `[workspace] fetching in ${repoDir}: removed ${removed.join(", ")}, left by a stopped git; fetching again`,
+    );
+    return fetch();
+  });
   if (!args.includes("--no-auto-maintenance")) void cleanAfterFetch(repoDir);
   return said;
 }
@@ -103,17 +119,34 @@ const cleanups = new GitCleanups({
     // Git reads this setting only where a command of its own starts the cleanup.
     if (wanted === "false") return;
     // Before git 2.47 the cleanup puts itself in the background unless told not to, and says nothing of how it ended.
-    await runGit(
-      gitFolder,
-      ["-c", "gc.autoDetach=false", "maintenance", "run", "--auto", "--quiet"],
-      { ownGroup: true },
-    );
+    const run = () =>
+      runGit(gitFolder, ["-c", "gc.autoDetach=false", "maintenance", "run", "--auto", "--quiet"], {
+        ownGroup: true,
+      });
+    try {
+      await run();
+    } catch (caught) {
+      // Read only once a cleanup failed: a project with many branches has a file for each.
+      const removed = await removeLeftOverLocks(gitFolder);
+      if (removed.length === 0) throw caught;
+      console.warn(
+        `[workspace] cleaning up ${gitFolder}: removed ${removed.join(", ")}, left by a stopped git; trying again`,
+      );
+      await run();
+    }
   },
   onFailure: (gitFolder, caught, waitMs) =>
     console.warn(
       `[workspace] cleaning up ${gitFolder}: ${gitFailure(caught)}; not again for ${waitMs / 3_600_000} h`,
     ),
 });
+
+/**
+ * Keeps every git the app starts from cleaning a project up, the app's own
+ * cleanup after a fetch and git's after a commit or a merge alike, until the
+ * release it answers is called.
+ */
+export const holdCleanups = (): (() => void) => cleanups.hold();
 
 /** Asks for the cleanup a fetch in `repoDir` would have started, and never fails the fetch. */
 async function cleanAfterFetch(repoDir: string): Promise<void> {
@@ -412,7 +445,7 @@ async function runGit(
       GIT_CONFIG_PARAMETERS: [
         "'commit.gpgsign=false'",
         "'core.hooksPath=/dev/null'",
-        ...(options.noCleanup ? ["'maintenance.auto=false'"] : []),
+        ...(options.noCleanup || cleanups.held ? ["'maintenance.auto=false'"] : []),
         ...gitHelperResetParameters(),
       ].join(" "),
     },

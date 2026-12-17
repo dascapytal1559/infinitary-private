@@ -1,6 +1,5 @@
-import type { StripRound } from "@shared/conversation";
 import { LAST_TURN_LANE, LAST_TURN_ROUND, lastTurnLane } from "./promptGeometry";
-import { stripRoundHeight } from "./strip";
+import { type ShownRound, stripRoundHeight } from "./strip";
 
 /**
  * The lines and the room of the strip's rounds (docs/composer.md "The last
@@ -26,7 +25,7 @@ export function messageRoundHeight(you: number, reply: number): number {
 }
 
 /** The room the strip takes above the input, gaps included, for the rounds it shows. */
-export function stripLane(rounds: readonly StripRound[], cardUp: boolean): number {
+export function stripLane(rounds: readonly ShownRound[], cardUp: boolean): number {
   if (!cardUp && rounds.at(-1)?.kind === "message") return LAST_TURN_LANE;
   return lastTurnLane(rounds.map(stripRoundHeight));
 }
