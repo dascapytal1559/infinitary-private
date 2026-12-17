@@ -6,7 +6,11 @@
       "area": "settings",
       "title": "The fork's iPhone app shows card notifications while closed, pushed straight from your Mac",
       "body": "Add your Apple push key in Settings, General, Apple push key, and your Mac sends each card notification to your iPhone itself, without Infinitary's relay. A priority card is marked time-sensitive so it can reach you through a Focus. The key is kept in Secrets and is never shown again.",
-      "noPicture": "The notification shows only on the phone, and the new Settings row is covered by its own pictures.",
+      "picture": {
+        "dark": "phone-push-direct-dark.webp",
+        "light": "phone-push-direct-light.webp",
+        "alt": "The Apple push key row in Settings, General, showing that no key is set yet and a Set key button."
+      },
       "noDocsSite": "No docs site page covers the fork's phone build.",
       "provenance": { "origin": "change" }
     }

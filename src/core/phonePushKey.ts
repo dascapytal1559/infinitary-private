@@ -61,7 +61,7 @@ export function normalisedP8(text: string): string {
   return `-----BEGIN PRIVATE KEY-----\n${lines.join("\n")}\n-----END PRIVATE KEY-----\n`;
 }
 
-/** The saved key text, or why it cannot sign: a hand-made call meets this, the form checks first. */
+/** The saved key text, or why it cannot sign; the form only checks the text's shape, so a person's own Keep can meet this. */
 function parsedKey(key: PhonePushKeySet): ApnsKey {
   const p8 = normalisedP8(key.p8);
   const parsed = createPrivateKey(p8);
@@ -81,7 +81,6 @@ export function phonePushKeys(deps: PhonePushKeysDeps): PhonePushKeys {
       kept: deps.secrets.shown() && Boolean(deps.settings.getPhonePushKey()),
     }),
     async set(key) {
-      // i18n-exempt: the form checks the key first, so only a hand-made call meets this
       const valid = (() => {
         try {
           return parsedKey(key);
