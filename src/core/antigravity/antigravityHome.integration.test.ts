@@ -382,7 +382,7 @@ describe("an Antigravity account that reaches a plan limit", () => {
         cutOff,
         Date.now(),
       );
-    home.connect(vault, { record: () => {} }, quota, hold, {
+    home.connect(vault, { record: () => {}, windowsFor: () => [] }, quota, hold, {
       served: { refresh: async () => undefined },
       accountsDir: scratchDir("infinitary-vault-"),
     });

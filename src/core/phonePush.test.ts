@@ -1254,6 +1254,7 @@ describe("the push of a card the first mate's computer wrote itself", () => {
       phones: {
         pushTargets: () => [{ deviceId: PHONE, registration: phone }],
         forgetPush: () => {},
+        forgetDirectPush: () => {},
         letterBoxes: () => [],
         noteLetterRead: () => {},
         takeLetter: () => "ignored",
