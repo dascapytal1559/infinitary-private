@@ -4968,6 +4968,27 @@
     <string name="sentPictureGone">已保存的副本不见了</string>
     <string name="sentPictureUnnamed">图片</string>
     <string name="sentPicturesViewerTitle">你发送的图片</string>
+    <string name="settingsAccountJugglingArtifacts">Claude 工件使用%1$s</string>
+    <string name="settingsAccountJugglingAxisDays">%1$s 天</string>
+    <string name="settingsAccountJugglingAxisHours">%1$s 小时</string>
+    <string name="settingsAccountJugglingAxisReset">重置</string>
+    <string name="settingsAccountJugglingCarveOuts">例外</string>
+    <plurals name="settingsAccountJugglingClaudeCount">
+        <item quantity="other">%1$s 个 Claude 账户</item>
+    </plurals>
+    <string name="settingsAccountJugglingCurve">评分曲线</string>
+    <string name="settingsAccountJugglingCurveLabel">重置前七天的倍数是 %1$s,两天时升到 %3$s,之后按直线升到 24 小时时的 %2$s,并保持到重置。</string>
+    <string name="settingsAccountJugglingDirect">直接指定</string>
+    <string name="settingsAccountJugglingDirectWhere">AI 订阅中的“优先”“暂停”和“用于”</string>
+    <string name="settingsAccountJugglingDotLabel">%1$s为 %2$s。</string>
+    <string name="settingsAccountJugglingHeading">账户轮用</string>
+    <string name="settingsAccountJugglingIntro">级别选择模型,这些规则选择为它付费的账户。</string>
+    <string name="settingsAccountJugglingReserve">大副账户保留 %1$s%%</string>
+    <string name="settingsAccountJugglingRuleFour">用完的账户交棒,而不是等待</string>
+    <string name="settingsAccountJugglingRuleOne">优先级最高的先用</string>
+    <string name="settingsAccountJugglingRuleThree">考虑模型自身的额度上限,例如 Fable</string>
+    <string name="settingsAccountJugglingRuleTwo">重置越近权重越大,见下方曲线</string>
+    <string name="settingsAccountJugglingRules">规则</string>
     <plurals name="settingsAccountsCount">
         <item quantity="other">%1$s 个账户</item>
     </plurals>

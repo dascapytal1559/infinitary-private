@@ -280,6 +280,9 @@ export class AccountVault {
       enabled: account.enabled,
       connected: status?.connected ?? true,
       pinned: this.registry.pins[account.providerId] === account.id,
+      ...(account.providerId === CLAUDE_PROVIDER_ID && this.registry.artifactAccount === account.id
+        ? { artifactAccount: true as const }
+        : {}),
       ...(account.keepGoingOnCredits === true ? { keepGoingOnCredits: true } : {}),
       ...(account.useSavedResets === true ? { useSavedResets: true } : {}),
       ...(account.allowanceReader ? { allowanceReader: account.allowanceReader } : {}),

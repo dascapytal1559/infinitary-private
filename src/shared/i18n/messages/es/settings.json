@@ -1,4 +1,28 @@
 {
+  "settingsAccountJugglingArtifacts": "Artefactos de Claude en {account}",
+  "settingsAccountJugglingAxisDays": "{count} d",
+  "settingsAccountJugglingAxisHours": "{count} h",
+  "settingsAccountJugglingAxisReset": "reinicio",
+  "settingsAccountJugglingCarveOuts": "Excepciones",
+  "settingsAccountJugglingClaudeCount": {
+    "plural": "count",
+    "one": "{count} cuenta de Claude",
+    "many": "{count} de cuentas de Claude",
+    "other": "{count} cuentas de Claude"
+  },
+  "settingsAccountJugglingCurve": "Curva de puntuación",
+  "settingsAccountJugglingCurveLabel": "El multiplicador es {one} a siete días del reinicio, sube a {two} a dos días, luego sube en línea recta hasta {ten} a 24 horas y se queda ahí hasta el reinicio.",
+  "settingsAccountJugglingDirect": "Preferencia directa",
+  "settingsAccountJugglingDirectWhere": "Preferir, Pausar y Usar en, en Suscripciones de IA",
+  "settingsAccountJugglingDotLabel": "{name} está en {weight}.",
+  "settingsAccountJugglingHeading": "Reparto de cuentas",
+  "settingsAccountJugglingIntro": "El nivel elige el modelo. Estas reglas eligen la cuenta que lo paga.",
+  "settingsAccountJugglingReserve": "La cuenta del primer oficial reserva el {percent} %",
+  "settingsAccountJugglingRuleFour": "Una cuenta agotada cede el turno en vez de esperar",
+  "settingsAccountJugglingRuleOne": "Primero va la prioridad más alta",
+  "settingsAccountJugglingRuleThree": "Tener en cuenta el límite propio de un modelo, p. ej. Fable",
+  "settingsAccountJugglingRuleTwo": "Un reinicio más cercano pesa más, mira la curva de abajo",
+  "settingsAccountJugglingRules": "Reglas",
   "settingsAccountsCount": {
     "plural": "count",
     "one": "{count} cuenta",

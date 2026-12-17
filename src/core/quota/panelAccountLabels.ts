@@ -1,4 +1,4 @@
-import * as m from "@shared/i18n/messages.generated";
+import { claudePlaceName } from "@shared/claudeAccountPlaces";
 import type { PanelSignInName } from "@shared/panelSignIns";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { type QuotaProviderView, type QuotaSnapshotView, servedProviderOf } from "@shared/quota";
@@ -34,9 +34,7 @@ function stampRow(row: QuotaProviderView, claudeAccountIds: readonly string[]): 
   return { ...rest, panelAccountLabel: placeName(place) };
 }
 
-function placeName(place: number): string {
-  return m.accountsPanelPlace({ number: String(place + 1) });
-}
+const placeName = claudePlaceName;
 
 /** A Claude account as a vault lists it: its label, and the email its client last reported. */
 type ClaudeSignIn = { label: string; identity?: string | undefined };

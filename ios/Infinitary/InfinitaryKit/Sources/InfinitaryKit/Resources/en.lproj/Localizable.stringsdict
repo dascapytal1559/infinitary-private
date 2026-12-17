@@ -3091,6 +3091,22 @@
       <string>Give secrets to %1$ld programs?</string>
     </dict>
   </dict>
+  <key>settingsAccountJugglingClaudeCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld Claude account</string>
+      <key>other</key>
+      <string>%1$ld Claude accounts</string>
+    </dict>
+  </dict>
   <key>settingsAccountsCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

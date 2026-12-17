@@ -1,3 +1,4 @@
+import { claudeAccountNames } from "@shared/claudeAccountPlaces";
 import { panelQuotaSnapshot, type QuotaProviderView, type QuotaSnapshotView } from "@shared/quota";
 import { describe, expect, it } from "vitest";
 import { type AppDatabase, openInMemoryDatabase } from "../storage/db";
@@ -42,6 +43,24 @@ const reading = (providers: QuotaProviderView[]): QuotaSnapshotView => ({
 
 const namesOf = (snapshot: QuotaSnapshotView) =>
   snapshot.providers.map((row) => row.panelAccountLabel);
+
+// The captain, SCR-386: Account juggling and AI subscriptions name each Claude
+// account by the number the panels carry (`claudeAccountNames`).
+describe("the panels' account numbers", () => {
+  it("are the numbers Settings gives the same vault, a paused account counted", () => {
+    const vault = [
+      { id: "a", providerId: "anthropic-claude" },
+      { id: "x", providerId: "openai-codex" },
+      { id: "b", providerId: "anthropic-claude" },
+    ];
+    const stamped = stampPanelAccountLabels(
+      reading([claudeRow("a", "a@example.com"), claudeRow("b", "b@example.com")]),
+      ["a", "b"],
+    );
+    expect(namesOf(stamped)).toEqual(["Account 1", "Account 2"]);
+    expect([...claudeAccountNames(vault).values()]).toEqual(["Account 1", "Account 2"]);
+  });
+});
 
 describe("stampPanelAccountLabels", () => {
   it("names a Claude account by its place in Settings, paused ones counted, and keeps every other label", () => {

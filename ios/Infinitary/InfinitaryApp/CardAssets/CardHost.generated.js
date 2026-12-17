@@ -117930,6 +117930,683 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Pictures you sent`;
   }
+  function settingsAccountJugglingArtifacts(input2) {
+    const account = input2.account;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نواتج Claude على ${account}`;
+      case "de":
+        return `Claude-Artefakte auf ${account}`;
+      case "es":
+        return `Artefactos de Claude en ${account}`;
+      case "fr":
+        return `Artefacts Claude sur ${account}`;
+      case "ja":
+        return `Claude アーティファクトは ${account} で`;
+      case "ko":
+        return `Claude 아티팩트는 ${account}에서`;
+      case "pt-BR":
+        return `Artefatos do Claude na ${account}`;
+      case "ru":
+        return `Артефакты Claude на ${account}`;
+      case "vi":
+        return `Tác phẩm Claude trên ${account}`;
+      case "zh-Hans":
+        return `Claude 工件使用${account}`;
+      case "zh-Hant":
+        return `Claude 工件使用${account}`;
+      case "en-XA":
+        return `[Çļáûðé áŕţîƒáçţš öñ ${account} ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Claude artifacts on ‬${account}`;
+    }
+    return `Claude artifacts on ${account}`;
+  }
+  function settingsAccountJugglingAxisDays(input2) {
+    const count = input2.count;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${count} ي`;
+      case "de":
+        return `${count} T`;
+      case "es":
+        return `${count} d`;
+      case "fr":
+        return `${count} j`;
+      case "ja":
+        return `${count}日`;
+      case "ko":
+        return `${count}일`;
+      case "pt-BR":
+        return `${count} d`;
+      case "ru":
+        return `${count} д`;
+      case "vi":
+        return `${count} ngày`;
+      case "zh-Hans":
+        return `${count} 天`;
+      case "zh-Hant":
+        return `${count} 天`;
+      case "en-XA":
+        return `[${count}ð ~]`;
+      case "ar-XB":
+        return `${count}‮d‬`;
+    }
+    return `${count}d`;
+  }
+  function settingsAccountJugglingAxisHours(input2) {
+    const count = input2.count;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${count} س`;
+      case "de":
+        return `${count} Std.`;
+      case "es":
+        return `${count} h`;
+      case "fr":
+        return `${count} h`;
+      case "ja":
+        return `${count}時間`;
+      case "ko":
+        return `${count}시간`;
+      case "pt-BR":
+        return `${count} h`;
+      case "ru":
+        return `${count} ч`;
+      case "vi":
+        return `${count} giờ`;
+      case "zh-Hans":
+        return `${count} 小时`;
+      case "zh-Hant":
+        return `${count} 小時`;
+      case "en-XA":
+        return `[${count}ĥ ~]`;
+      case "ar-XB":
+        return `${count}‮h‬`;
+    }
+    return `${count}h`;
+  }
+  function settingsAccountJugglingAxisReset() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة الضبط`;
+      case "de":
+        return `Reset`;
+      case "es":
+        return `reinicio`;
+      case "fr":
+        return `réinit.`;
+      case "ja":
+        return `リセット`;
+      case "ko":
+        return `초기화`;
+      case "pt-BR":
+        return `reinício`;
+      case "ru":
+        return `сброс`;
+      case "vi":
+        return `đặt lại`;
+      case "zh-Hans":
+        return `重置`;
+      case "zh-Hant":
+        return `重置`;
+      case "en-XA":
+        return `[ŕéšéţ ~~]`;
+      case "ar-XB":
+        return `‮reset‬`;
+    }
+    return `reset`;
+  }
+  function settingsAccountJugglingCarveOuts() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاستثناءات`;
+      case "de":
+        return `Ausnahmen`;
+      case "es":
+        return `Excepciones`;
+      case "fr":
+        return `Exceptions`;
+      case "ja":
+        return `例外`;
+      case "ko":
+        return `예외`;
+      case "pt-BR":
+        return `Exceções`;
+      case "ru":
+        return `Исключения`;
+      case "vi":
+        return `Ngoại lệ`;
+      case "zh-Hans":
+        return `例外`;
+      case "zh-Hant":
+        return `例外`;
+      case "en-XA":
+        return `[Çáŕṽé-öûţš ~~~~]`;
+      case "ar-XB":
+        return `‮Carve-outs‬`;
+    }
+    return `Carve-outs`;
+  }
+  function settingsAccountJugglingClaudeCount(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${count} حساب Claude`;
+          case "one":
+            return `${count} حساب Claude`;
+          case "two":
+            return `${count} حسابا Claude`;
+          case "few":
+            return `${count} حسابات Claude`;
+          case "many":
+            return `${count} حسابًا من Claude`;
+          default:
+            return `${count} حساب Claude`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} Claude-Konto`;
+          default:
+            return `${count} Claude-Konten`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} cuenta de Claude`;
+          case "many":
+            return `${count} de cuentas de Claude`;
+          default:
+            return `${count} cuentas de Claude`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} compte Claude`;
+          case "many":
+            return `${count} comptes Claude`;
+          default:
+            return `${count} comptes Claude`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Claudeアカウント ${count}件`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Claude 계정 ${count}개`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} conta do Claude`;
+          case "many":
+            return `${count} de contas do Claude`;
+          default:
+            return `${count} contas do Claude`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} аккаунт Claude`;
+          case "few":
+            return `${count} аккаунта Claude`;
+          case "many":
+            return `${count} аккаунтов Claude`;
+          default:
+            return `${count} аккаунта Claude`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} tài khoản Claude`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 个 Claude 账户`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 個 Claude 帳號`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} Çļáûðé áççöûñţ ~~~~~]`;
+          default:
+            return `[${count} Çļáûðé áççöûñţš ~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ Claude account‬`;
+          default:
+            return `${count}‮ Claude accounts‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} Claude account`;
+      default:
+        return `${count} Claude accounts`;
+    }
+  }
+  function settingsAccountJugglingCurve() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `منحنى التقييم`;
+      case "de":
+        return `Bewertungskurve`;
+      case "es":
+        return `Curva de puntuación`;
+      case "fr":
+        return `Courbe de score`;
+      case "ja":
+        return `スコアの曲線`;
+      case "ko":
+        return `점수 곡선`;
+      case "pt-BR":
+        return `Curva de pontuação`;
+      case "ru":
+        return `Кривая оценки`;
+      case "vi":
+        return `Đường cong điểm`;
+      case "zh-Hans":
+        return `评分曲线`;
+      case "zh-Hant":
+        return `評分曲線`;
+      case "en-XA":
+        return `[Šçöŕîñĝ çûŕṽé ~~~~~]`;
+      case "ar-XB":
+        return `‮Scoring curve‬`;
+    }
+    return `Scoring curve`;
+  }
+  function settingsAccountJugglingCurveLabel(input2) {
+    const one = input2.one;
+    const ten = input2.ten;
+    const two = input2.two;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المضاعِف ${one} قبل سبعة أيام من إعادة الضبط، ويرتفع إلى ${two} عند يومين، ثم يصعد في خط مستقيم إلى ${ten} عند 24 ساعة ويبقى كذلك حتى إعادة الضبط.`;
+      case "de":
+        return `Der Faktor ist ${one} sieben Tage vor dem Reset, steigt bei zwei Tagen auf ${two}, dann linear auf ${ten} bei 24 Stunden und bleibt bis zum Reset dort.`;
+      case "es":
+        return `El multiplicador es ${one} a siete días del reinicio, sube a ${two} a dos días, luego sube en línea recta hasta ${ten} a 24 horas y se queda ahí hasta el reinicio.`;
+      case "fr":
+        return `Le multiplicateur vaut ${one} à sept jours de la réinitialisation, monte à ${two} à deux jours, puis grimpe en ligne droite jusqu’à ${ten} à 24 heures et y reste jusqu’à la réinitialisation.`;
+      case "ja":
+        return `倍率はリセットの7日前で${one}、2日前で${two}に上がり、そこから24時間前の${ten}まで直線的に上がり、リセットまで${ten}のままです。`;
+      case "ko":
+        return `배율은 초기화 7일 전에 ${one}, 2일 전에 ${two}로 오르고, 이후 24시간 전의 ${ten}까지 직선으로 올라 초기화까지 유지됩니다.`;
+      case "pt-BR":
+        return `O multiplicador é ${one} a sete dias da reinicialização, sobe para ${two} a dois dias, depois cresce em linha reta até ${ten} a 24 horas e fica aí até a reinicialização.`;
+      case "ru":
+        return `Множитель равен ${one} за семь дней до сброса, растёт до ${two} за два дня, затем по прямой до ${ten} за 24 часа и остаётся таким до сброса.`;
+      case "vi":
+        return `Hệ số là ${one} khi còn bảy ngày đến lần đặt lại, lên ${two} khi còn hai ngày, rồi tăng theo đường thẳng đến ${ten} khi còn 24 giờ và giữ nguyên đến lúc đặt lại.`;
+      case "zh-Hans":
+        return `重置前七天的倍数是 ${one},两天时升到 ${two},之后按直线升到 24 小时时的 ${ten},并保持到重置。`;
+      case "zh-Hant":
+        return `重置前七天的倍數是 ${one}，兩天時升到 ${two}，之後依直線升到 24 小時時的 ${ten}，並維持到重置。`;
+      case "en-XA":
+        return `[Ţĥé ɱûļţîþļîéŕ îš ${one} áţ šéṽéñ ðáýš ƀéƒöŕé ţĥé ŕéšéţ, ŕîšéš ţö ${two} áţ ţŵö ðáýš, ţĥéñ çļîɱƀš îñ á šţŕáîĝĥţ ļîñé ţö ${ten} áţ 24 ĥöûŕš áñð šţáýš ţĥéŕé ûñţîļ ţĥé ŕéšéţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The multiplier is ‬${one}‮ at seven days before the reset, rises to ‬${two}‮ at two days, then climbs in a straight line to ‬${ten}‮ at 24 hours and stays there until the reset.‬`;
+    }
+    return `The multiplier is ${one} at seven days before the reset, rises to ${two} at two days, then climbs in a straight line to ${ten} at 24 hours and stays there until the reset.`;
+  }
+  function settingsAccountJugglingDirect() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تفضيل مباشر`;
+      case "de":
+        return `Direkte Vorgabe`;
+      case "es":
+        return `Preferencia directa`;
+      case "fr":
+        return `Préférence directe`;
+      case "ja":
+        return `直接の指定`;
+      case "ko":
+        return `직접 지정`;
+      case "pt-BR":
+        return `Preferência direta`;
+      case "ru":
+        return `Прямое предпочтение`;
+      case "vi":
+        return `Ưu tiên trực tiếp`;
+      case "zh-Hans":
+        return `直接指定`;
+      case "zh-Hant":
+        return `直接指定`;
+      case "en-XA":
+        return `[Ðîŕéçţ þŕéƒéŕéñçé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Direct preference‬`;
+    }
+    return `Direct preference`;
+  }
+  function settingsAccountJugglingDirectWhere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التفضيل والإيقاف المؤقت والاستخدام في، ضمن اشتراكات الذكاء الاصطناعي`;
+      case "de":
+        return `Bevorzugen, Pausieren und Verwenden für, in KI-Abos`;
+      case "es":
+        return `Preferir, Pausar y Usar en, en Suscripciones de IA`;
+      case "fr":
+        return `Privilégier, Pause et Utiliser pour, dans Abonnements d’IA`;
+      case "ja":
+        return `AI サブスクリプションの「優先」「一時停止」「使用先」`;
+      case "ko":
+        return `AI 구독의 우선 사용, 일시 정지, 사용 범위`;
+      case "pt-BR":
+        return `Preferir, Pausar e Usar em, em Assinaturas de IA`;
+      case "ru":
+        return `Предпочитать, Пауза и Использовать в, в Подписках на ИИ`;
+      case "vi":
+        return `Ưu tiên, Tạm dừng và Dùng cho, trong Gói đăng ký AI`;
+      case "zh-Hans":
+        return `AI 订阅中的“优先”“暂停”和“用于”`;
+      case "zh-Hant":
+        return `AI 訂閱方案中的「優先」「暫停」和「用於」`;
+      case "en-XA":
+        return `[Þŕéƒéŕ, Þáûšé áñð Ûšé öñ, îñ ÅÎ šûƀšçŕîþţîöñš ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Prefer, Pause and Use on, in AI subscriptions‬`;
+    }
+    return `Prefer, Pause and Use on, in AI subscriptions`;
+  }
+  function settingsAccountJugglingDotLabel(input2) {
+    const name = input2.name;
+    const weight = input2.weight;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${name} عند ${weight}.`;
+      case "de":
+        return `${name} liegt bei ${weight}.`;
+      case "es":
+        return `${name} está en ${weight}.`;
+      case "fr":
+        return `${name} est à ${weight}.`;
+      case "ja":
+        return `${name}は${weight}です。`;
+      case "ko":
+        return `${name}은(는) ${weight}입니다.`;
+      case "pt-BR":
+        return `${name} está em ${weight}.`;
+      case "ru":
+        return `${name}: ${weight}.`;
+      case "vi":
+        return `${name} ở mức ${weight}.`;
+      case "zh-Hans":
+        return `${name}为 ${weight}。`;
+      case "zh-Hant":
+        return `${name}為 ${weight}。`;
+      case "en-XA":
+        return `[${name} šîţš áţ ${weight}. ~~~~]`;
+      case "ar-XB":
+        return `${name}‮ sits at ‬${weight}‮.‬`;
+    }
+    return `${name} sits at ${weight}.`;
+  }
+  function settingsAccountJugglingHeading() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تبديل الحسابات`;
+      case "de":
+        return `Kontenjonglage`;
+      case "es":
+        return `Reparto de cuentas`;
+      case "fr":
+        return `Jonglage entre comptes`;
+      case "ja":
+        return `アカウントの切り替え`;
+      case "ko":
+        return `계정 돌려쓰기`;
+      case "pt-BR":
+        return `Rodízio de contas`;
+      case "ru":
+        return `Распределение аккаунтов`;
+      case "vi":
+        return `Luân chuyển tài khoản`;
+      case "zh-Hans":
+        return `账户轮用`;
+      case "zh-Hant":
+        return `帳號輪用`;
+      case "en-XA":
+        return `[Åççöûñţ ĵûĝĝļîñĝ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Account juggling‬`;
+    }
+    return `Account juggling`;
+  }
+  function settingsAccountJugglingIntro() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المستوى يختار النموذج، وهذه القواعد تختار الحساب الذي يدفع ثمنه.`;
+      case "de":
+        return `Die Stufe wählt das Modell. Diese Regeln wählen das Konto, das dafür zahlt.`;
+      case "es":
+        return `El nivel elige el modelo. Estas reglas eligen la cuenta que lo paga.`;
+      case "fr":
+        return `Le niveau choisit le modèle. Ces règles choisissent le compte qui le paie.`;
+      case "ja":
+        return `レベルがモデルを選びます。これらのルールが、その料金を負担するアカウントを選びます。`;
+      case "ko":
+        return `레벨이 모델을 고르고, 이 규칙이 그 비용을 낼 계정을 고릅니다.`;
+      case "pt-BR":
+        return `O nível escolhe o modelo. Estas regras escolhem a conta que paga por ele.`;
+      case "ru":
+        return `Уровень выбирает модель. Эти правила выбирают аккаунт, который за неё платит.`;
+      case "vi":
+        return `Mức chọn mô hình. Các quy tắc này chọn tài khoản trả tiền cho nó.`;
+      case "zh-Hans":
+        return `级别选择模型,这些规则选择为它付费的账户。`;
+      case "zh-Hant":
+        return `等級選擇模型，這些規則選擇為它付費的帳號。`;
+      case "en-XA":
+        return `[Ţĥé ļéṽéļ þîçķš ţĥé ɱöðéļ. Ţĥéšé ŕûļéš þîçķ ţĥé áççöûñţ ţĥáţ þáýš ƒöŕ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The level picks the model. These rules pick the account that pays for it.‬`;
+    }
+    return `The level picks the model. These rules pick the account that pays for it.`;
+  }
+  function settingsAccountJugglingReserve(input2) {
+    const percent = input2.percent;
+    switch (currentLanguage()) {
+      case "ar":
+        return `حساب نائب القبطان يحتفظ باحتياطي ${percent}%`;
+      case "de":
+        return `Das Konto des ersten Offiziers behält ${percent} % in Reserve`;
+      case "es":
+        return `La cuenta del primer oficial reserva el ${percent} %`;
+      case "fr":
+        return `Le compte du second garde ${percent} % en réserve`;
+      case "ja":
+        return `一等航海士のアカウントは ${percent}% を確保`;
+      case "ko":
+        return `일등항해사 계정은 ${percent}%를 남겨 둠`;
+      case "pt-BR":
+        return `A conta do imediato reserva ${percent}%`;
+      case "ru":
+        return `Аккаунт старпома оставляет в запасе ${percent}%`;
+      case "vi":
+        return `Tài khoản thuyền phó giữ lại ${percent}%`;
+      case "zh-Hans":
+        return `大副账户保留 ${percent}%`;
+      case "zh-Hant":
+        return `大副帳號保留 ${percent}%`;
+      case "en-XA":
+        return `[Ƒîŕšţ ɱáţé'š áççöûñţ ŕéšéŕṽéš ${percent}% ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮First mate's account reserves ‬${percent}‮%‬`;
+    }
+    return `First mate's account reserves ${percent}%`;
+  }
+  function settingsAccountJugglingRuleFour() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحساب المستنفد يسلّم بدل أن ينتظر`;
+      case "de":
+        return `Ein erschöpftes Konto gibt ab, statt zu warten`;
+      case "es":
+        return `Una cuenta agotada cede el turno en vez de esperar`;
+      case "fr":
+        return `Un compte épuisé passe la main au lieu d’attendre`;
+      case "ja":
+        return `使い切ったアカウントは待たずに引き継ぐ`;
+      case "ko":
+        return `다 쓴 계정은 기다리지 않고 넘겨줌`;
+      case "pt-BR":
+        return `Uma conta esgotada passa a vez em vez de esperar`;
+      case "ru":
+        return `Исчерпанный аккаунт передаёт работу, а не ждёт`;
+      case "vi":
+        return `Tài khoản đã dùng hết sẽ chuyển giao thay vì chờ`;
+      case "zh-Hans":
+        return `用完的账户交棒,而不是等待`;
+      case "zh-Hant":
+        return `用完的帳號交棒，而不是等待`;
+      case "en-XA":
+        return `[Å ûšéð-ûþ áççöûñţ ĥáñðš öṽéŕ îñšţéáð öƒ ŵáîţîñĝ ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A used-up account hands over instead of waiting‬`;
+    }
+    return `A used-up account hands over instead of waiting`;
+  }
+  function settingsAccountJugglingRuleOne() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأعلى أولوية يأتي أولًا`;
+      case "de":
+        return `Die höchste Priorität kommt zuerst`;
+      case "es":
+        return `Primero va la prioridad más alta`;
+      case "fr":
+        return `La priorité la plus haute passe en premier`;
+      case "ja":
+        return `優先度が最も高いものが先`;
+      case "ko":
+        return `우선순위가 가장 높은 것이 먼저`;
+      case "pt-BR":
+        return `A prioridade mais alta vai primeiro`;
+      case "ru":
+        return `Сначала идёт самый высокий приоритет`;
+      case "vi":
+        return `Ưu tiên cao nhất đi trước`;
+      case "zh-Hans":
+        return `优先级最高的先用`;
+      case "zh-Hant":
+        return `優先順序最高的先用`;
+      case "en-XA":
+        return `[Ţĥé ĥîĝĥéšţ þŕîöŕîţý ĝöéš ƒîŕšţ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The highest priority goes first‬`;
+    }
+    return `The highest priority goes first`;
+  }
+  function settingsAccountJugglingRuleThree() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مراعاة حد النموذج نفسه، مثل Fable`;
+      case "de":
+        return `Das eigene Limit eines Modells beachten, z. B. Fable`;
+      case "es":
+        return `Tener en cuenta el límite propio de un modelo, p. ej. Fable`;
+      case "fr":
+        return `Tenir compte de la limite propre d’un modèle, p. ex. Fable`;
+      case "ja":
+        return `Fable など、モデル自体の上限を考慮する`;
+      case "ko":
+        return `Fable처럼 모델 자체의 한도를 고려`;
+      case "pt-BR":
+        return `Considerar o limite próprio de um modelo, p. ex. Fable`;
+      case "ru":
+        return `Учитывать собственный лимит модели, например Fable`;
+      case "vi":
+        return `Cân nhắc giới hạn riêng của mô hình, ví dụ Fable`;
+      case "zh-Hans":
+        return `考虑模型自身的额度上限,例如 Fable`;
+      case "zh-Hant":
+        return `考慮模型自身的額度上限，例如 Fable`;
+      case "en-XA":
+        return `[Çöñšîðéŕ á ɱöðéļ'š öŵñ ļîɱîţ, é.ĝ. Ƒáƀļé ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Consider a model's own limit, e.g. Fable‬`;
+    }
+    return `Consider a model's own limit, e.g. Fable`;
+  }
+  function settingsAccountJugglingRuleTwo() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كلما اقترب إعادة الضبط زاد وزنه، انظر المنحنى أدناه`;
+      case "de":
+        return `Ein näherer Reset zählt mehr, siehe Kurve unten`;
+      case "es":
+        return `Un reinicio más cercano pesa más, mira la curva de abajo`;
+      case "fr":
+        return `Une réinitialisation plus proche compte davantage, voir la courbe ci-dessous`;
+      case "ja":
+        return `リセットが近いほど重くなります(下の曲線を参照)`;
+      case "ko":
+        return `초기화가 가까울수록 더 크게 반영(아래 곡선 참고)`;
+      case "pt-BR":
+        return `Uma reinicialização mais próxima pesa mais, veja a curva abaixo`;
+      case "ru":
+        return `Чем ближе сброс, тем больше вес, см. кривую ниже`;
+      case "vi":
+        return `Lần đặt lại càng gần thì càng được tính nặng, xem đường cong bên dưới`;
+      case "zh-Hans":
+        return `重置越近权重越大,见下方曲线`;
+      case "zh-Hant":
+        return `重置越近權重越大，見下方曲線`;
+      case "en-XA":
+        return `[Å çļöšéŕ ŕéšéţ çöûñţš ƒöŕ ɱöŕé, šéé çûŕṽé ƀéļöŵ ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A closer reset counts for more, see curve below‬`;
+    }
+    return `A closer reset counts for more, see curve below`;
+  }
+  function settingsAccountJugglingRules() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `القواعد`;
+      case "de":
+        return `Regeln`;
+      case "es":
+        return `Reglas`;
+      case "fr":
+        return `Règles`;
+      case "ja":
+        return `ルール`;
+      case "ko":
+        return `규칙`;
+      case "pt-BR":
+        return `Regras`;
+      case "ru":
+        return `Правила`;
+      case "vi":
+        return `Quy tắc`;
+      case "zh-Hans":
+        return `规则`;
+      case "zh-Hant":
+        return `規則`;
+      case "en-XA":
+        return `[Ŕûļéš ~~]`;
+      case "ar-XB":
+        return `‮Rules‬`;
+    }
+    return `Rules`;
+  }
   function settingsAccountsCount(input2) {
     const count = formatNumber(input2.count);
     switch (currentLanguage()) {
@@ -229352,6 +230029,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     sentPictureGone,
     sentPictureUnnamed,
     sentPicturesViewerTitle,
+    settingsAccountJugglingArtifacts,
+    settingsAccountJugglingAxisDays,
+    settingsAccountJugglingAxisHours,
+    settingsAccountJugglingAxisReset,
+    settingsAccountJugglingCarveOuts,
+    settingsAccountJugglingClaudeCount,
+    settingsAccountJugglingCurve,
+    settingsAccountJugglingCurveLabel,
+    settingsAccountJugglingDirect,
+    settingsAccountJugglingDirectWhere,
+    settingsAccountJugglingDotLabel,
+    settingsAccountJugglingHeading,
+    settingsAccountJugglingIntro,
+    settingsAccountJugglingReserve,
+    settingsAccountJugglingRuleFour,
+    settingsAccountJugglingRuleOne,
+    settingsAccountJugglingRuleThree,
+    settingsAccountJugglingRuleTwo,
+    settingsAccountJugglingRules,
     settingsAccountsCount,
     settingsAccountsWaiting,
     settingsAddProjectAdd,
@@ -235867,6 +236563,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "sentPictureGone": [],
     "sentPictureUnnamed": [],
     "sentPicturesViewerTitle": [],
+    "settingsAccountJugglingArtifacts": ["account"],
+    "settingsAccountJugglingAxisDays": ["count"],
+    "settingsAccountJugglingAxisHours": ["count"],
+    "settingsAccountJugglingAxisReset": [],
+    "settingsAccountJugglingCarveOuts": [],
+    "settingsAccountJugglingClaudeCount": ["count"],
+    "settingsAccountJugglingCurve": [],
+    "settingsAccountJugglingCurveLabel": ["one", "ten", "two"],
+    "settingsAccountJugglingDirect": [],
+    "settingsAccountJugglingDirectWhere": [],
+    "settingsAccountJugglingDotLabel": ["name", "weight"],
+    "settingsAccountJugglingHeading": [],
+    "settingsAccountJugglingIntro": [],
+    "settingsAccountJugglingReserve": ["percent"],
+    "settingsAccountJugglingRuleFour": [],
+    "settingsAccountJugglingRuleOne": [],
+    "settingsAccountJugglingRuleThree": [],
+    "settingsAccountJugglingRuleTwo": [],
+    "settingsAccountJugglingRules": [],
     "settingsAccountsCount": ["count"],
     "settingsAccountsWaiting": ["accounts", "count"],
     "settingsAddProjectAdd": [],
@@ -253512,6 +254227,13 @@ ${startersHtml()}`;
     needsReauth: boolean().optional(),
     /** The provider-level account pin (the one that always wins selection). */
     pinned: boolean(),
+    /**
+     * The Claude account saved to publish Claude artifacts
+     * (docs/claude-client.md, "Claude artifacts publish from one account"),
+     * which Settings names in Account juggling. Absent on every other account,
+     * and on an older side.
+     */
+    artifactAccount: literal(true).optional(),
     /**
      * Keep going on credits (docs/quota.md): once its allowance is spent, the
      * account keeps serving on the credits set up with its provider. Absent is off.

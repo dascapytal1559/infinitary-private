@@ -92,6 +92,8 @@ export const LABEL_STYLE = {
 
 /** What only the first mate's own computer's rows offer: its models, its own account and Retry. */
 export type RowExtras = {
+  /** The app's number for a Claude account, shown beside its email when there are two or more. */
+  claudeNumber?: string;
   isFlagship?: boolean;
   hasModels?: boolean;
   refreshing?: boolean;
@@ -318,6 +320,7 @@ export function AccountGroup({
               account={account}
               providerName={providerName(account.providerId)}
               {...(quotaRow(account) ? { quotaRow: quotaRow(account) } : {})}
+              {...(more.claudeNumber ? { claudeNumber: more.claudeNumber } : {})}
               isFlagship={more.isFlagship ?? false}
               hasModels={more.hasModels ?? false}
               renaming={renaming === account.id}

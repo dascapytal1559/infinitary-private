@@ -24426,6 +24426,13 @@ ${events}` : prompt;
     /** The provider-level account pin (the one that always wins selection). */
     pinned: boolean(),
     /**
+     * The Claude account saved to publish Claude artifacts
+     * (docs/claude-client.md, "Claude artifacts publish from one account"),
+     * which Settings names in Account juggling. Absent on every other account,
+     * and on an older side.
+     */
+    artifactAccount: literal(true).optional(),
+    /**
      * Keep going on credits (docs/quota.md): once its allowance is spent, the
      * account keeps serving on the credits set up with its provider. Absent is off.
      */

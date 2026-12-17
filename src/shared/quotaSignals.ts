@@ -47,6 +47,8 @@ export const EXPIRY_WEIGHT_RAMP_DAYS = 2;
 /** Days to the reset at and inside which the weight stays at ×10. */
 export const EXPIRY_WEIGHT_LAST_DAY_DAYS = 1;
 export const EXPIRY_WEIGHT_RAMP = 2;
+/** The share of its allowance the first mate's account keeps from crew work (`accountRouter.ts`); Settings names it too. */
+export const FLAGSHIP_RESERVE_FLOOR_PERCENT = 15;
 export const EXPIRY_WEIGHT_LAST_DAY = 10;
 
 /**
@@ -75,7 +77,7 @@ export function expiryWeightForDays(days: number): number {
   return EXPIRY_WEIGHT_LAST_DAY;
 }
 
-function expiryWeight(cycleSeconds: number, remainingSeconds: number): number {
+export function expiryWeight(cycleSeconds: number, remainingSeconds: number): number {
   if (cycleSeconds <= DAY_SECONDS) return 1;
   return expiryWeightForDays(remainingSeconds / DAY_SECONDS);
 }
