@@ -23,7 +23,10 @@ const sun = (name: string) => {
     const text = range.getBoundingClientRect();
     const box = tile.getBoundingClientRect();
     inside =
-      text.left >= box.left && text.right <= box.right && text.top >= box.top && text.bottom <= box.bottom;
+      text.left >= box.left &&
+      text.right <= box.right &&
+      text.top >= box.top &&
+      text.bottom <= box.bottom;
   }
   return { words: tile?.textContent ?? null, picture: tile?.tagName === "IMG", inside };
 };
