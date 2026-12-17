@@ -108,6 +108,24 @@
         "shellConversationShow",
         "shellProjectPillWords"
       ]
+    },
+    {
+      "reason": "The fork's Knowledge and Features pages in the phone's Settings, and its Home message minimize button, exist on the iPhone and iPad only (FORK.md); the Android app has none of them yet.",
+      "phrases": [
+        "panelSettingsFork",
+        "panelSettingsKnowledge",
+        "phoneComposerMinimize",
+        "phoneComposerShowWhole",
+        "phoneSettingsFeaturesSummary",
+        "phoneSettingsKnowledgeSummary",
+        "settingsForkBadge",
+        "settingsForkStar",
+        "settingsForkUnstar"
+      ]
+    },
+    {
+      "reason": "The fork's crew grouping switch is the iPhone and iPad's own setting (FORK.md); Android's switch is still the computer's, which keeps upstream's scope words.",
+      "phrases": ["phoneSettingsCrewGroupingDeviceScope"]
     }
   ],
   "android": [
@@ -165,6 +183,10 @@
     {
       "reason": "Tracked shared behavior (INF-14056): a photo waiting to be sent opens full screen in the picture viewer, titled Pictures not sent yet, with Remove from message; Android has it and the iPhone and iPad change is on its way.",
       "phrases": ["composerPictureOpen", "composerPicturesNotSent", "uiPictureViewerRemove"]
+    },
+    {
+      "reason": "Android's crew grouping switch is still the computer's, so it keeps upstream's scope words while the iPhone and iPad words name the device (FORK.md).",
+      "phrases": ["phoneSettingsCrewGroupingScope"]
     }
   ]
 }

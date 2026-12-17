@@ -218,6 +218,7 @@ describe("createEmitCardTool", () => {
       "signs_off",
       "settles",
       "task_id",
+      "priority",
       "review_task_id",
       "related",
       // INF-11899 part G: the first mate's card may ask about a task's gaps.
