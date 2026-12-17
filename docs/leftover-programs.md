@@ -28,26 +28,25 @@ The working copy's retirement and the temporary folder's removal (`TaskTempFiles
    Only the names under those folders, and the short names of the programs holding them and of an app one is spared for, are kept from what the system lists.
    A reading cut short at its time limit counts as unreadable, never as a list with no holders.
 3. A holder is left alone when it is the app, one of its ancestors or anything the app started (a live task's shell commands among them), when it runs in a heavy-run group another live task declared (`docs/heavy-runs.md`), or when it was already running before the task started.
-   On a Mac it is also left alone when it was started for an app that was already running before the task started (see "A program an older app started"), and the close's line names it.
+   On a Mac it is also left alone during a task close when it belongs to another running app that was already running before the task started or runs from an app bundle outside the task's folders (see "A program another app started"), and the close's line names it.
 4. Each other holder gets an end request, then a kill after five seconds; its birth is read before each signal, so a number the system gave a new program is never signalled.
    While the process table cannot be read, its birth is unconfirmed, so it gets no signal and counts as surviving (`endHolder`).
 5. One timeline line names each stop and program and how it went; its data carries the typed report (`leftoversReportSchema`, `src/shared/leftoverPrograms.ts`) under `leftoverPrograms`.
    A stop that failed or did not finish, or a program that survived, makes the line news, and `leftoversKept` reads them back for later work.
    New reports also retain their computer (`leftoversComputerId`, null for this computer) and whether they left an unresolved outcome (`leftoversUnresolved`), so memory pressure can seek those reports without reading the closed history.
 
-## A program an older app started
+## A program another app started
 
-An app can start a program for itself long after it began: Docker Desktop runs a new virtual machine after its idle one stops, and that machine holds the files of every folder a container mounts.
-Its birth is after the task's start, yet it is not the task's: ending it takes Docker down for every task.
+An app can start a program for itself long after it began, or be started or restarted during a task: Docker Desktop runs a virtual machine that holds the files of every folder a container mounts, and a restart or start mid-task gives both its backend and its virtual machine births after the task's start.
+Ending that virtual machine takes Docker down for every task.
 
 macOS records which app each program was started for, and the close reads it (`src/core/placed/startingApps.ts`).
-A service the system runs for an app, such as that virtual machine, names the app although its parent is the system.
-The close leaves a holder alone when that app is another program, is still running, and was running before the task started.
-No program's name decides it.
+A service the system runs for an app, such as that virtual machine, names the app although its parent is the system, and an app opened through LaunchServices (including by `docker desktop start` or `restart` inside a task) becomes its own responsible app rather than inheriting Infinitary's.
+During a task close (which carries a start time), the close leaves a holder alone when its responsible app is another living program, outside Infinitary's own app and process family, that either was running before the task started or runs from a macOS `.app` bundle (`<App>.app/Contents/MacOS/...`) outside the task's folders.
+No program's name decides it, and no path outside the task's folders is kept by the app.
 
-What a crewmate starts is not spared this way: it inherits the app this one was started for, which never spares a program.
-So a machine or server the task started itself, such as a `tart run`, is still ended.
-A program is also ended when its app began after the task, as Docker Desktop does when it is started or restarted during the task, or when its app has ended.
+What a crewmate starts itself is not spared this way: servers, `qemu`, `tart run` virtual machines and spawned test apps inherit the app this one was started for, which never spares a program.
+A non-bundle program started after the task (such as a `launchctl` daemon running a shell or script), an app bundle inside the task's own folders, a program whose responsible app has ended, and a sweep without a task start time (such as a reset or a purged leftover close) are still ended.
 
 Linux and Windows keep no such record, so there only a program's own start time spares it.
 
@@ -147,7 +146,7 @@ A program the host started from a page's saved start (`docs/task-browser.md`, "S
 
 ## What it leaves alone
 
-The programs of open tasks and their heavy-run bookings (`docs/heavy-runs.md`), programs that hold no closed task's folder and were never registered, programs already running before the task started, on a Mac programs started for an app that was, and tasks closed before this shipped.
+The programs of open tasks and their heavy-run bookings (`docs/heavy-runs.md`), programs that hold no closed task's folder and were never registered, programs already running before the task started, on a Mac programs belonging to another running app (already running before the task, or an app bundle outside the task's folders), and tasks closed before this shipped.
 It never sweeps by age and never reaches other programs on the computer.
-A terminal or editor a person opened there after the task started is ended at close when its app started after the task too (the captain's answer on the review of INF-3447's piece 1).
-On a Mac, one opened from an app already running before the task is left alone and named.
+On Linux and Windows, a terminal or editor a person opened there after the task started is ended at close (the captain's answer on the review of INF-3447's piece 1).
+On a Mac, one belonging to another running app bundle outside the task's folders is left alone and named.

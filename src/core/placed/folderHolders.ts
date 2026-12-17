@@ -16,7 +16,7 @@ import { prefixesOf, under } from "./workingFolders";
  * or runs a program file from one. Only the names under those folders, a
  * program file's own name and the short name of an app a holder is spared
  * for are kept from what the system lists; no other path, argument or
- * environment of any program is read into the app.
+ * environment of any program is kept by the app.
  */
 
 /** One program holding a folder: its number, its birth as the system lists it, and its name. */
@@ -24,7 +24,7 @@ export type FolderHolder = { pid: number; started: string; name: string };
 
 /** Why no holder list came back: a system the app cannot read them on, or a failed read. */
 export type HoldersReading =
-  /** `spared` are holders left running for the older app that started them. */
+  /** `spared` are holders left running for another app that started them. */
   | { status: "checked"; holders: FolderHolder[]; spared?: SparedProgram[] }
   | { status: "unsupported" | "unreadable" };
 
@@ -142,7 +142,8 @@ export type HolderOptions = {
   /**
    * When the task started, in ms since the epoch: a program already running
    * before it, such as a terminal opened in the folder, is not its leftover,
-   * and neither is one started for an app that was.
+   * and neither is one belonging to another running app on a Mac (already
+   * running before the task, or an app bundle outside the task's folders).
    */
   startedAt?: number;
 };
@@ -157,19 +158,24 @@ function ranBefore(row: ProcessReading, startedAt: number | undefined): boolean 
 
 /**
  * Which of the programs holding the folders (`named`, number to name) are the
- * task's leftovers, and which are left running for the older app that
- * started them. The app this one itself was started for never spares a
- * program: everything a crewmate starts inherits it.
+ * task's leftovers, and which are left running for another app that started
+ * them. The app this one itself was started for never spares a program:
+ * everything a crewmate starts inherits it.
  */
 export function leftoverHolders(
   named: ReadonlyMap<number, string>,
   rows: readonly ProcessReading[],
-  options: HolderOptions & { apps?: StartingApps | undefined },
+  options: HolderOptions & {
+    apps?: StartingApps | undefined;
+    /** Folder prefixes for the task; an app bundle inside them is never spared. */
+    prefixes?: readonly string[];
+  },
 ): { holders: FolderHolder[]; spared: SparedProgram[] } {
   const appPid = options.appPid ?? process.pid;
   const family = ownFamily(rows, appPid, options.protectDescendants ?? true);
   const ourApp = options.apps?.of(appPid);
   const byPid = new Map(rows.map((row) => [row.pid, row]));
+  const prefixes = options.prefixes ?? [];
   const holders: FolderHolder[] = [];
   const spared: SparedProgram[] = [];
   for (const row of rows) {
@@ -181,7 +187,15 @@ export function leftoverHolders(
     const starter =
       app === undefined || app === ourApp || family.has(app) ? undefined : byPid.get(app);
     // An app that has ended vouches for nothing: its number may name no program now.
-    if (starter && !starter.exited && ranBefore(starter, options.startedAt))
+    // Only a task close (which carries startedAt) spares another app's programs; reset and
+    // test sweeps pass no startedAt and end every holder.
+    if (
+      options.startedAt !== undefined &&
+      starter &&
+      !starter.exited &&
+      (ranBefore(starter, options.startedAt) ||
+        options.apps?.isExternalApp?.(starter.pid, prefixes) === true)
+    )
       spared.push({
         pid: row.pid,
         name: cutText(name, 64),
@@ -225,7 +239,7 @@ export async function findFolderHolders(
   if (!rows) return { status: "unreadable" };
   return {
     status: "checked",
-    ...leftoverHolders(named, rows, { ...options, apps: startingApps() }),
+    ...leftoverHolders(named, rows, { ...options, apps: startingApps(), prefixes }),
   };
 }
 

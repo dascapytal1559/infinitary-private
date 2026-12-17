@@ -103,8 +103,8 @@ export const programOutcomeSchema = z.object({
 export type ProgramOutcome = z.infer<typeof programOutcomeSchema>;
 
 /**
- * A program that holds the task's folders and was left running, since the
- * app it was started for (`app`, "" when unnamed) was running before the task.
+ * A program that holds the task's folders and was left running, since it
+ * belongs to another running app (`app`, "" when unnamed).
  */
 export const sparedProgramSchema = z.object({
   pid: z.number().int().positive(),
@@ -220,11 +220,21 @@ export function leftoversLine(report: LeftoversReport): string {
     parts.push(`${program.name || "a program"} (${program.pid}) ${PROGRAM_WORDS[program.outcome]}`);
   }
   const spared = report.spared ?? [];
-  for (const program of spared)
+  for (const program of spared) {
+    const reason =
+      program.app && program.app !== program.name
+        ? // i18n-exempt: the timeline line is written in English, as its other parts are
+          `it was started for ${program.app}`
+        : program.app
+          ? // i18n-exempt: the timeline line is written in English, as its other parts are
+            "it is another app"
+          : // i18n-exempt: the timeline line is written in English, as its other parts are
+            "it was started for another app";
     parts.push(
       // i18n-exempt: the timeline line is written in English, as its other parts are
-      `${program.name || "a program"} (${program.pid}) was left running, as ${program.app || "the app it was started for"} was running before the task`,
+      `${program.name || "a program"} (${program.pid}) was left running, as ${reason}`,
     );
+  }
   if (report.holders === "unreadable") parts.push("its folders could not be checked for programs");
   // A close that only kept jobs or spared programs left nothing over.
   const nothingLeft = parts.length === kept.length + spared.length;
