@@ -314,6 +314,10 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "bounds one saved account row and its request; a longer list is refused whole, and All projects covers every project",
     ),
   },
+  // Apple's refusals are one short JSON line (docs/phone-push.md, "Direct pushes"); the rest of a longer body is not read.
+  "src/core/apnsClient.ts": {
+    REPLY_LIMIT: outside("a longer answer from Apple is cut there, which still names its reason; nothing is lost but its tail"),
+  },
   "src/core/antigravity/antigravityUsage.ts": {
     REPORT_OUTPUT_MAX_BYTES: physical("the read stops and counts as unreadable; the last reading is kept"),
   },

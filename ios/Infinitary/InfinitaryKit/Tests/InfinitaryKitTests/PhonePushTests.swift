@@ -133,7 +133,7 @@ struct PhonePushTests {
         /// INF-7419: each widget record a withdrawal handed on.
         var glances: [PhoneGlance] = []
 
-        func pushes(_ environment: PhonePushEnvironment = .production) -> PhonePushes {
+        func pushes(_ environment: PhonePushEnvironment = .production, direct: Bool = false) -> PhonePushes {
             let posted: @Sendable (URL, Data) async -> Int? = { [weak self] url, body in
                 await MainActor.run {
                     let fields = (try? JSONSerialization.jsonObject(with: body)) as? [String: String] ?? [:]
@@ -164,7 +164,7 @@ struct PhonePushTests {
                 delivered: { self.delivered }, remove: { self.removed += $0 },
                 now: { self.now },
                 wait: { [weak self] seconds in await MainActor.run { self?.waits.append(seconds) } },
-                glance: { self.glances.append($0) }), environment: environment)
+                glance: { self.glances.append($0) }), environment: environment, direct: direct)
         }
 
         func hand(_ registration: PhonePushRegistration?) async throws -> Bool {
@@ -197,6 +197,49 @@ struct PhonePushTests {
         #expect(outside.posts.count == 1)
         #expect(outside.handed.last??.grant == grant(expiring: 30))
         #expect(outside.handed.last??.key == key)
+    }
+
+    /// The captain's ask for the fork's phone (INF-243): a card push while the app is closed, straight from the Mac. A
+    /// direct build asks the relay for no grant, leaves it no letter, and hands its computer the address with no grant.
+    @MainActor @Test func aDirectBuildHandsItsAddressWithNoGrantAndAsksTheRelayForNothing() async throws {
+        let outside = Outside()
+        let pushes = outside.pushes(direct: true)
+        await pushes.kept([studio])?.value
+        await pushes.opened()
+        await pushes.tokenArrived(address)
+        await pushes.reached(computer: studio.pin, takesPushes: true, takesWithdrawals: true, hand: outside.hand)
+        let key = try #require(outside.held?.computers?.first?.key)
+        var expected = PhonePushRegistration(token: token, environment: .production, grant: nil, key: key)
+        expected.withdrawals = true
+        #expect(outside.handed.last == expected)
+        let argument = try #require(outside.handed.last??.argument)
+        #expect(argument["grant"] == nil)
+        #expect(argument["direct"] as? Bool == true)
+        #expect(argument["token"] as? String == token)
+        #expect(outside.posts.isEmpty)
+        #expect(outside.letters.isEmpty)
+    }
+
+    /// A computer without the push key answers kept: false; the phone then still asks the relay for nothing.
+    @MainActor @Test func aDirectBuildNeverFallsBackToTheRelayWhenItsComputerRefuses() async throws {
+        let outside = Outside()
+        outside.keeps = false
+        let pushes = outside.pushes(direct: true)
+        await pushes.kept([studio])?.value
+        await pushes.opened()
+        await pushes.tokenArrived(address)
+        await pushes.reached(computer: studio.pin, takesPushes: true, hand: outside.hand)
+        #expect(outside.handed.count >= 1)
+        #expect(outside.posts.isEmpty)
+        #expect(outside.letters.isEmpty)
+    }
+
+    /// Upstream's build keeps the relay's registration, whose argument carries the grant and no direct flag.
+    @Test func aRelayRegistrationCarriesItsGrantAndNoDirectFlag() {
+        let argument = PhonePushRegistration(token: token, environment: .production, grant: grant(expiring: 30), key: "k").argument
+        #expect(argument["grant"] as? String == grant(expiring: 30))
+        #expect(argument["direct"] == nil)
+        #expect(PhonePush.direct == false)
     }
 
     @MainActor @Test func asksAgainWhenItsComputerDidNotKeepTheGrant() async {

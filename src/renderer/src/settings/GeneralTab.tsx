@@ -26,6 +26,7 @@ import { KeptFilesRow } from "./KeptFilesRow";
 import { LocalSeatSection } from "./LocalSeatSection";
 import { OffPanelList } from "./OffPanelList";
 import { OrganizationSection } from "./OrganizationSection";
+import { PhonePushKeyRow } from "./PhonePushKeyRow";
 import { ResetRow } from "./ResetRow";
 import { SharingSection } from "./SharingSection";
 import { ROW_GAP, SECTION_GAP, SectionLabel, SettingRow } from "./settingRows";
@@ -665,6 +666,7 @@ export function GeneralTab() {
             />
           }
         />
+        {!remote && <PhonePushKeyRow />}
         <CrewActionsRow />
         <HooksRow />
         {!remote && <DictationRow />}

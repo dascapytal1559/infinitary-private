@@ -3,6 +3,7 @@ import type { TaskBoard } from "@shared/tasks";
 import type { HostCapabilities } from "./host";
 import { authorAnswer } from "./notifications";
 import { cardNotifiers } from "./phonePush";
+import type { PhonePushKeys } from "./phonePushKey";
 import { SomeoneHere } from "./someoneHere";
 import type { CardStore } from "./storage/cardStore";
 import type { SettingsStore } from "./storage/settingsStore";
@@ -21,6 +22,7 @@ export function startHomeNotifier({
   settings,
   devices,
   relayUrl,
+  phonePushKeys,
   remoteAccessSignal,
   tasks,
   repos,
@@ -32,6 +34,8 @@ export function startHomeNotifier({
   devices: Parameters<typeof cardNotifiers>[0]["phones"];
   /** A stand-in relay for development and end-to-end runs; absent, Infinitary's own. */
   relayUrl: string | undefined;
+  /** The Apple push key a direct phone is pushed with (docs/phone-push.md, "Direct pushes"). */
+  phonePushKeys: Pick<PhonePushKeys, "has" | "send">;
   remoteAccessSignal?: () => AbortSignal;
   tasks: Pick<TaskService, "get">;
   repos: Pick<RepoRegistry, "get">;
@@ -46,6 +50,7 @@ export function startHomeNotifier({
     switchedOn: () => settings.getNotificationsEnabled(),
     phones: devices,
     relay: relayUrl ?? PHONE_PUSH_RELAY,
+    direct: phonePushKeys,
     ...(remoteAccessSignal ? { remoteAccessSignal } : {}),
     board,
     // The words' typed facts (INF-5030's plan): the task's project, its title

@@ -1009,6 +1009,10 @@ While Infinitary is closed, the same moments reach the phone as notifications, b
 
 ## Card pushes
 
+The fork's TestFlight build is pushed straight from its computer instead of through the relay: it asks the relay for no grant, writes no letter and hands its computer `{ direct: true, token, environment, key }`, and its computer accepts that only while it holds an Apple push key (`docs/phone-push.md`, "Direct pushes").
+Its entitlements add Time Sensitive Notifications for a priority card's push.
+The rest of this section describes the relay path, which upstream's build keeps.
+
 The phone shows a notification for each new card and each answered reply while Infinitary is closed there (INF-4774's approved plan, INF-4794).
 The computer seals each one for this phone alone and posts it to Infinitary's relay, which wakes the phone through Apple; the computer's half, the shapes and what the relay receives are `docs/phone-push.md`.
 `PhonePushes` (`InfinitaryKit/Sources/InfinitaryKit/PhonePush.swift`) holds the phone's half, and `PhoneAppDelegate` (`InfinitaryApp/PhonePushApp.swift`) hands it what iOS gives the app.

@@ -552,6 +552,14 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   ],
   "inf:live-voice:key:set": ["credential", "Keeps the person's Gemini key in Secrets for calls"],
   "inf:live-voice:key:remove": ["credential", "Forgets the Gemini key kept for calls"],
+  "inf:devices:push-key:set": [
+    "credential",
+    "Keeps the person's Apple push key in Secrets for direct phone pushes",
+  ],
+  "inf:devices:push-key:remove": [
+    "credential",
+    "Forgets the Apple push key kept for direct phone pushes",
+  ],
 };
 
 /** Field exceptions name state inside a claimed request that no action changes, with their ground. */

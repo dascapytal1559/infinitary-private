@@ -10,6 +10,7 @@ import { ArtifactAccount } from "./accounts/artifactAccount";
 import { startHomeAccountCards } from "./accounts/homeAccountCards";
 import { startHomeAccountUpkeep } from "./accounts/homeAccountUpkeep";
 import { createOwnAccounts } from "./accounts/ownAccounts";
+import { ApnsClient } from "./apnsClient";
 import { initAttachmentsDir } from "./attachments";
 import { recoverAtBoot, tellFirstmateJobEnd } from "./bootRecovery";
 import { startHomeBrowsers } from "./browser/homeBrowsers";
@@ -72,6 +73,7 @@ import { watchHomeLaunch } from "./personal/homeLaunchWatch";
 import { startHomePersonal } from "./personal/homePersonal";
 import { PanelOutsideData } from "./personal/panelOutsideData";
 import { PersonalStore } from "./personal/personalStore";
+import { phonePushKeys as createPhonePushKeys } from "./phonePushKey";
 import { appPiAccountBackend } from "./pi/appPiAccountBackend";
 import { standInCatalog } from "./pi/modelRuntime";
 import { PiAuthService } from "./pi/piAuth";
@@ -648,17 +650,6 @@ export async function createServices(
       records: recordReader,
     });
   taskFacts.cost = usage.taskCostOf;
-  const { notifier, someoneHere } = startHomeNotifier({
-    host,
-    settings,
-    devices,
-    relayUrl: standIns.pushRelayUrl,
-    remoteAccessSignal: () => policy.remoteAccessSignal(["phones"]),
-    tasks,
-    repos,
-    cardStore,
-    board: () => taskProtocol.board(),
-  });
   const sourceComputer = await ownComputerName({ packaged: host.app.packaged, env: process.env });
   const homeName = (): string => devices.names.own() ?? sourceComputer;
   const sourceLocation = {
@@ -716,6 +707,24 @@ export async function createServices(
     },
     use: async (input) =>
       (await integrationSecrets?.use(input)) ?? { state: "unavailable" as const },
+  });
+  // The Apple push key behind direct phone pushes (docs/phone-push.md, "Direct pushes").
+  const phonePushKeys = createPhonePushKeys({
+    secrets: integrationKeys,
+    settings,
+    apns: new ApnsClient(),
+  });
+  const { notifier, someoneHere } = startHomeNotifier({
+    host,
+    settings,
+    devices,
+    relayUrl: standIns.pushRelayUrl,
+    phonePushKeys,
+    remoteAccessSignal: () => policy.remoteAccessSignal(["phones"]),
+    tasks,
+    repos,
+    cardStore,
+    board: () => taskProtocol.board(),
   });
   // Integrations (docs/integrations.md): every binding, the inbox and the asks.
   const {
@@ -1622,6 +1631,7 @@ export async function createServices(
     leftovers: leftoverPrograms,
     deviceSignIns,
     webSearchKeys,
+    phonePushKeys,
     liveVoice,
     calls,
     images,

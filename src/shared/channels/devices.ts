@@ -53,6 +53,7 @@ import {
 import { managedPolicySchema } from "../managedPolicy";
 import { nearbyMacsViewSchema } from "../nearbyMacs";
 import { phonePushAnswerSchema, phonePushRegistrationSchema } from "../phonePush";
+import { phonePushKeySetSchema, phonePushKeyViewSchema } from "../phonePushKey";
 import {
   packageUpdateAddressQuestionSchema,
   remoteLoginAddAnswerSchema,
@@ -440,6 +441,29 @@ export const deviceChannels = {
     reach: "views",
     request: z.tuple([phonePushRegistrationSchema.nullable()]),
     response: phonePushAnswerSchema,
+  },
+  // The Apple push key the computer signs direct pushes with (docs/phone-push.md,
+  // "Direct pushes", `phone-push-direct.md`): write-only, and no answer carries it.
+  "inf:devices:push-key": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: phonePushKeyViewSchema,
+  },
+  "inf:devices:push-key:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([phonePushKeySetSchema]),
+    response: phonePushKeyViewSchema,
+  },
+  "inf:devices:push-key:remove": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: phonePushKeyViewSchema,
   },
   // One computer, one row (docs/devices.md, "One computer, one entry"): a
   // Mac's window folds the entry it holds into the one its work keeps, and

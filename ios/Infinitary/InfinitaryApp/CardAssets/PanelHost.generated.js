@@ -176973,6 +176973,502 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Builds in place: no working copy and no pull request.`;
   }
+  function settingsPushKeyDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتيح لهذا الحاسوب دفع البطاقات مباشرة إلى تطبيق iPhone الخاص بالنسخة المتفرعة وهو مغلق، موقّعةً بمفتاح Apple للدفع الخاص بك. يبقى المفتاح في الأسرار.`;
+      case "de":
+        return `Lässt diesen Computer Karten direkt an die iPhone-App des Forks pushen, solange sie geschlossen ist, signiert mit deinem Apple-Push-Schlüssel. Der Schlüssel bleibt in Geheimnisse.`;
+      case "es":
+        return `Permite que este equipo envíe tarjetas directamente a la app de iPhone del fork mientras está cerrada, firmadas con tu clave de notificaciones push de Apple. La clave queda en Secretos.`;
+      case "fr":
+        return `Permet à cet ordinateur d’envoyer les cartes directement à l’app iPhone du fork lorsqu’elle est fermée, signées avec votre clé push Apple. La clé reste dans Secrets.`;
+      case "ja":
+        return `このコンピュータが、フォーク版 iPhone アプリが閉じているあいだも、あなたの Apple プッシュキーで署名してカードを直接プッシュできるようにします。キーはシークレットに残ります。`;
+      case "ko":
+        return `이 컴퓨터가 포크의 iPhone 앱이 닫혀 있을 때도, 내 Apple 푸시 키로 서명해 카드를 직접 푸시하게 합니다. 키는 비밀 정보에 남습니다.`;
+      case "pt-BR":
+        return `Permite que este computador envie cartões direto para o app de iPhone do fork enquanto ele está fechado, assinados com a sua chave push da Apple. A chave fica em Segredos.`;
+      case "ru":
+        return `Позволяет этому компьютеру отправлять карточки прямо в приложение форка для iPhone, пока оно закрыто, с подписью вашего push-ключа Apple. Ключ остаётся в Секретах.`;
+      case "vi":
+        return `Cho máy tính này đẩy thẻ thẳng tới ứng dụng iPhone của bản fork khi ứng dụng đang đóng, ký bằng khóa push Apple của bạn. Khóa nằm trong Bí mật.`;
+      case "zh-Hans":
+        return `让这台电脑在 fork 的 iPhone 应用关闭时，用你的 Apple 推送密钥签名，直接向它推送卡片。密钥保存在机密中。`;
+      case "zh-Hant":
+        return `讓這台電腦在 fork 的 iPhone App 關閉時，用你的 Apple 推播金鑰簽署，直接向它推播卡片。金鑰保存在機密中。`;
+      case "en-XA":
+        return `[Ļéţš ţĥîš çöɱþûţéŕ þûšĥ çáŕðš šţŕáîĝĥţ ţö ţĥé ƒöŕķ'š îÞĥöñé áþþ ŵĥîļé îţ îš çļöšéð, šîĝñéð ŵîţĥ ýöûŕ Åþþļé þûšĥ ķéý. Ţĥé ķéý šţáýš îñ Šéçŕéţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Lets this computer push cards straight to the fork's iPhone app while it is closed, signed with your Apple push key. The key stays in Secrets.‬`;
+    }
+    return `Lets this computer push cards straight to the fork's iPhone app while it is closed, signed with your Apple push key. The key stays in Secrets.`;
+  }
+  function settingsPushKeyEntryLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مفتاح Apple للدفع إلى الهاتف`;
+      case "de":
+        return `Apple-Push-Schlüssel für Telefon-Pushes`;
+      case "es":
+        return `Clave push de Apple para notificaciones al teléfono`;
+      case "fr":
+        return `Clé push Apple pour les notifications du téléphone`;
+      case "ja":
+        return `電話へのプッシュ用 Apple プッシュキー`;
+      case "ko":
+        return `휴대폰 푸시용 Apple 푸시 키`;
+      case "pt-BR":
+        return `Chave push da Apple para notificações no telefone`;
+      case "ru":
+        return `Push-ключ Apple для уведомлений на телефон`;
+      case "vi":
+        return `Khóa push Apple cho thông báo điện thoại`;
+      case "zh-Hans":
+        return `手机推送用的 Apple 推送密钥`;
+      case "zh-Hant":
+        return `手機推播用的 Apple 推播金鑰`;
+      case "en-XA":
+        return `[Åþþļé þûšĥ ķéý ƒöŕ þĥöñé þûšĥéš ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Apple push key for phone pushes‬`;
+    }
+    return `Apple push key for phone pushes`;
+  }
+  function settingsPushKeyHeading() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مفتاح Apple للدفع`;
+      case "de":
+        return `Apple-Push-Schlüssel`;
+      case "es":
+        return `Clave push de Apple`;
+      case "fr":
+        return `Clé push Apple`;
+      case "ja":
+        return `Apple プッシュキー`;
+      case "ko":
+        return `Apple 푸시 키`;
+      case "pt-BR":
+        return `Chave push da Apple`;
+      case "ru":
+        return `Push-ключ Apple`;
+      case "vi":
+        return `Khóa push Apple`;
+      case "zh-Hans":
+        return `Apple 推送密钥`;
+      case "zh-Hant":
+        return `Apple 推播金鑰`;
+      case "en-XA":
+        return `[Åþþļé þûšĥ ķéý ~~~~~]`;
+      case "ar-XB":
+        return `‮Apple push key‬`;
+    }
+    return `Apple push key`;
+  }
+  function settingsPushKeyIdLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `معرّف المفتاح`;
+      case "de":
+        return `Schlüssel-ID`;
+      case "es":
+        return `ID de clave`;
+      case "fr":
+        return `ID de la clé`;
+      case "ja":
+        return `キー ID`;
+      case "ko":
+        return `키 ID`;
+      case "pt-BR":
+        return `ID da chave`;
+      case "ru":
+        return `ID ключа`;
+      case "vi":
+        return `ID khóa`;
+      case "zh-Hans":
+        return `密钥 ID`;
+      case "zh-Hant":
+        return `金鑰 ID`;
+      case "en-XA":
+        return `[Ķéý ÎÐ ~~]`;
+      case "ar-XB":
+        return `‮Key ID‬`;
+    }
+    return `Key ID`;
+  }
+  function settingsPushKeyInvalid() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا ليس مفتاح Apple للدفع. الصق نص ملف ‎.p8 كاملاً، ثم معرّف المفتاح ومعرّف الفريق المكوّنين من عشرة أحرف.`;
+      case "de":
+        return `Das ist kein Apple-Push-Schlüssel. Füge den ganzen Text der .p8-Datei ein, dann die zehnstellige Schlüssel-ID und Team-ID.`;
+      case "es":
+        return `Eso no es una clave push de Apple. Pega todo el texto del archivo .p8 y luego el ID de clave y el ID de equipo, de diez caracteres.`;
+      case "fr":
+        return `Ce n’est pas une clé push Apple. Collez tout le texte du fichier .p8, puis l’ID de clé et l’ID d’équipe de dix caractères.`;
+      case "ja":
+        return `Apple のプッシュキーではありません。.p8 ファイルの全文と、10 文字のキー ID とチーム ID を貼り付けてください。`;
+      case "ko":
+        return `Apple 푸시 키가 아닙니다. .p8 파일의 전체 텍스트와 열 글자의 키 ID, 팀 ID를 붙여넣으세요.`;
+      case "pt-BR":
+        return `Isso não é uma chave push da Apple. Cole todo o texto do arquivo .p8 e depois o ID da chave e o ID da equipe, de dez caracteres.`;
+      case "ru":
+        return `Это не push-ключ Apple. Вставьте весь текст файла .p8, затем десятизначные ID ключа и ID команды.`;
+      case "vi":
+        return `Đây không phải khóa push Apple. Dán toàn bộ nội dung tệp .p8, rồi ID khóa và ID nhóm gồm mười ký tự.`;
+      case "zh-Hans":
+        return `这不是 Apple 推送密钥。请粘贴 .p8 文件的全部文本，然后填写十位的密钥 ID 和团队 ID。`;
+      case "zh-Hant":
+        return `這不是 Apple 推播金鑰。請貼上 .p8 檔案的完整文字，再填入十位的金鑰 ID 和團隊 ID。`;
+      case "en-XA":
+        return `[Ţĥáţ îš ñöţ áñ Åþþļé þûšĥ ķéý. Þášţé ţĥé ŵĥöļé .þ8 ƒîļé ţéẋţ, ţĥéñ îţš ţéñ-çĥáŕáçţéŕ ķéý ÎÐ áñð ţéáɱ ÎÐ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That is not an Apple push key. Paste the whole .p8 file text, then its ten-character key ID and team ID.‬`;
+    }
+    return `That is not an Apple push key. Paste the whole .p8 file text, then its ten-character key ID and team ID.`;
+  }
+  function settingsPushKeyKept() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المفتاح محفوظ`;
+      case "de":
+        return `Schlüssel gespeichert`;
+      case "es":
+        return `Clave guardada`;
+      case "fr":
+        return `Clé gardée`;
+      case "ja":
+        return `キーを保管済み`;
+      case "ko":
+        return `키 보관됨`;
+      case "pt-BR":
+        return `Chave guardada`;
+      case "ru":
+        return `Ключ сохранён`;
+      case "vi":
+        return `Đã lưu khóa`;
+      case "zh-Hans":
+        return `密钥已保存`;
+      case "zh-Hant":
+        return `金鑰已保存`;
+      case "en-XA":
+        return `[Ķéý ķéþţ ~~~]`;
+      case "ar-XB":
+        return `‮Key kept‬`;
+    }
+    return `Key kept`;
+  }
+  function settingsPushKeyNone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا مفتاح`;
+      case "de":
+        return `Kein Schlüssel`;
+      case "es":
+        return `Sin clave`;
+      case "fr":
+        return `Aucune clé`;
+      case "ja":
+        return `キーなし`;
+      case "ko":
+        return `키 없음`;
+      case "pt-BR":
+        return `Sem chave`;
+      case "ru":
+        return `Нет ключа`;
+      case "vi":
+        return `Chưa có khóa`;
+      case "zh-Hans":
+        return `没有密钥`;
+      case "zh-Hant":
+        return `沒有金鑰`;
+      case "en-XA":
+        return `[Ñö ķéý ~~]`;
+      case "ar-XB":
+        return `‮No key‬`;
+    }
+    return `No key`;
+  }
+  function settingsPushKeyNotKept() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على الأسرار حفظ المفتاح الآن. افتح الإعدادات ← الأسرار، ثم أضف المفتاح مرة أخرى.`;
+      case "de":
+        return `Geheimnisse konnte den Schlüssel gerade nicht aufbewahren. Öffne Einstellungen → Geheimnisse und füge den Schlüssel dann erneut hinzu.`;
+      case "es":
+        return `Secretos no pudo guardar la clave ahora. Abre Configuración → Secretos y vuelve a agregar la clave.`;
+      case "fr":
+        return `Secrets n’a pas pu garder la clé pour l’instant. Ouvrez Réglages → Secrets, puis ajoutez de nouveau la clé.`;
+      case "ja":
+        return `シークレットが今キーを保管できませんでした。設定 → シークレットを開いてから、もう一度キーを追加してください。`;
+      case "ko":
+        return `비밀 정보가 지금 키를 보관하지 못했어요. 설정 → 비밀 정보를 연 다음 키를 다시 추가하세요.`;
+      case "pt-BR":
+        return `Segredos não conseguiu guardar a chave agora. Abra Ajustes → Segredos e adicione a chave de novo.`;
+      case "ru":
+        return `Сейчас не удалось сохранить ключ в Секретах. Откройте Настройки → Секреты, затем добавьте ключ снова.`;
+      case "vi":
+        return `Bí mật hiện không thể lưu khóa. Mở Cài đặt → Bí mật, rồi thêm lại khóa.`;
+      case "zh-Hans":
+        return `机密暂时无法保存密钥。请打开设置 → 机密，然后重新添加密钥。`;
+      case "zh-Hant":
+        return `機密暫時無法保存金鑰。請開啟設定 → 機密，然後重新新增金鑰。`;
+      case "en-XA":
+        return `[Šéçŕéţš çöûļð ñöţ ķééþ ţĥé ķéý ĵûšţ ñöŵ. Öþéñ Šéţţîñĝš → Šéçŕéţš, ţĥéñ áðð ţĥé ķéý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Secrets could not keep the key just now. Open Settings → Secrets, then add the key again.‬`;
+    }
+    return `Secrets could not keep the key just now. Open Settings → Secrets, then add the key again.`;
+  }
+  function settingsPushKeyNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أنشئ المفتاح في developer.apple.com مع تفعيل إشعارات Apple للدفع. يحتفظ Infinitary به في الأسرار ولا يستخدمه إلا لتوقيع الدفعات إلى Apple.`;
+      case "de":
+        return `Erstelle den Schlüssel auf developer.apple.com mit aktivierten Apple-Push-Benachrichtigungen. Infinitary bewahrt ihn in Geheimnisse auf und signiert damit nur Pushes an Apple.`;
+      case "es":
+        return `Crea la clave en developer.apple.com con las notificaciones push de Apple activadas. Infinitary la guarda en Secretos y solo la usa para firmar envíos a Apple.`;
+      case "fr":
+        return `Créez la clé sur developer.apple.com avec les notifications push Apple activées. Infinitary la garde dans Secrets et ne s’en sert que pour signer les envois à Apple.`;
+      case "ja":
+        return `developer.apple.com で Apple プッシュ通知を有効にしたキーを作成してください。Infinitary はそれをシークレットに保管し、Apple へのプッシュの署名にだけ使います。`;
+      case "ko":
+        return `developer.apple.com에서 Apple 푸시 알림을 켠 키를 만드세요. Infinitary는 키를 비밀 정보에 보관하고 Apple로 보내는 푸시에 서명하는 데만 씁니다.`;
+      case "pt-BR":
+        return `Crie a chave em developer.apple.com com as notificações push da Apple ativadas. O Infinitary a guarda em Segredos e só a usa para assinar envios à Apple.`;
+      case "ru":
+        return `Создайте ключ на developer.apple.com с включёнными push-уведомлениями Apple. Infinitary хранит его в Секретах и использует только для подписи отправок в Apple.`;
+      case "vi":
+        return `Tạo khóa tại developer.apple.com với Apple Push Notifications được bật. Infinitary giữ khóa trong Bí mật và chỉ dùng để ký các lần đẩy tới Apple.`;
+      case "zh-Hans":
+        return `在 developer.apple.com 创建密钥，并启用 Apple 推送通知。Infinitary 将它保存在机密中，只用来为发往 Apple 的推送签名。`;
+      case "zh-Hant":
+        return `在 developer.apple.com 建立金鑰，並啟用 Apple 推播通知。Infinitary 將它保存在機密中，只用來為傳給 Apple 的推播簽署。`;
+      case "en-XA":
+        return `[Çŕéáţé ţĥé ķéý áţ ðéṽéļöþéŕ.áþþļé.çöɱ ŵîţĥ Åþþļé Þûšĥ Ñöţîƒîçáţîöñš éñáƀļéð. Îñƒîñîţáŕý ķééþš îţ îñ Šéçŕéţš áñð ûšéš îţ öñļý ţö šîĝñ þûšĥéš ţö Åþþļé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Create the key at developer.apple.com with Apple Push Notifications enabled. Infinitary keeps it in Secrets and uses it only to sign pushes to Apple.‬`;
+    }
+    return `Create the key at developer.apple.com with Apple Push Notifications enabled. Infinitary keeps it in Secrets and uses it only to sign pushes to Apple.`;
+  }
+  function settingsPushKeyP8Label() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نص ملف المفتاح (‎.p8)`;
+      case "de":
+        return `Text der Schlüsseldatei (.p8)`;
+      case "es":
+        return `Texto del archivo de clave (.p8)`;
+      case "fr":
+        return `Texte du fichier de clé (.p8)`;
+      case "ja":
+        return `キーファイルのテキスト (.p8)`;
+      case "ko":
+        return `키 파일 텍스트 (.p8)`;
+      case "pt-BR":
+        return `Texto do arquivo da chave (.p8)`;
+      case "ru":
+        return `Текст файла ключа (.p8)`;
+      case "vi":
+        return `Nội dung tệp khóa (.p8)`;
+      case "zh-Hans":
+        return `密钥文件文本（.p8）`;
+      case "zh-Hant":
+        return `金鑰檔案文字（.p8）`;
+      case "en-XA":
+        return `[Ķéý ƒîļé ţéẋţ (.þ8) ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Key file text (.p8)‬`;
+    }
+    return `Key file text (.p8)`;
+  }
+  function settingsPushKeyRemove() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إزالة المفتاح`;
+      case "de":
+        return `Schlüssel entfernen`;
+      case "es":
+        return `Quitar clave`;
+      case "fr":
+        return `Retirer la clé`;
+      case "ja":
+        return `キーを削除`;
+      case "ko":
+        return `키 삭제`;
+      case "pt-BR":
+        return `Remover chave`;
+      case "ru":
+        return `Удалить ключ`;
+      case "vi":
+        return `Gỡ khóa`;
+      case "zh-Hans":
+        return `移除密钥`;
+      case "zh-Hant":
+        return `移除金鑰`;
+      case "en-XA":
+        return `[Ŕéɱöṽé ķéý ~~~~]`;
+      case "ar-XB":
+        return `‮Remove key‬`;
+    }
+    return `Remove key`;
+  }
+  function settingsPushKeySave() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ المفتاح`;
+      case "de":
+        return `Schlüssel behalten`;
+      case "es":
+        return `Guardar clave`;
+      case "fr":
+        return `Garder la clé`;
+      case "ja":
+        return `キーを保管`;
+      case "ko":
+        return `키 보관`;
+      case "pt-BR":
+        return `Guardar chave`;
+      case "ru":
+        return `Сохранить ключ`;
+      case "vi":
+        return `Giữ khóa`;
+      case "zh-Hans":
+        return `保存密钥`;
+      case "zh-Hant":
+        return `保存金鑰`;
+      case "en-XA":
+        return `[Ķééþ ķéý ~~~]`;
+      case "ar-XB":
+        return `‮Keep key‬`;
+    }
+    return `Keep key`;
+  }
+  function settingsPushKeySet() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعيين المفتاح`;
+      case "de":
+        return `Schlüssel festlegen`;
+      case "es":
+        return `Definir clave`;
+      case "fr":
+        return `Définir la clé`;
+      case "ja":
+        return `キーを設定`;
+      case "ko":
+        return `키 설정`;
+      case "pt-BR":
+        return `Definir chave`;
+      case "ru":
+        return `Задать ключ`;
+      case "vi":
+        return `Đặt khóa`;
+      case "zh-Hans":
+        return `设置密钥`;
+      case "zh-Hant":
+        return `設定金鑰`;
+      case "en-XA":
+        return `[Šéţ ķéý ~~~]`;
+      case "ar-XB":
+        return `‮Set key‬`;
+    }
+    return `Set key`;
+  }
+  function settingsPushKeyTeamLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `معرّف الفريق`;
+      case "de":
+        return `Team-ID`;
+      case "es":
+        return `ID de equipo`;
+      case "fr":
+        return `ID d’équipe`;
+      case "ja":
+        return `チーム ID`;
+      case "ko":
+        return `팀 ID`;
+      case "pt-BR":
+        return `ID da equipe`;
+      case "ru":
+        return `ID команды`;
+      case "vi":
+        return `ID nhóm`;
+      case "zh-Hans":
+        return `团队 ID`;
+      case "zh-Hant":
+        return `團隊 ID`;
+      case "en-XA":
+        return `[Ţéáɱ ÎÐ ~~~]`;
+      case "ar-XB":
+        return `‮Team ID‬`;
+    }
+    return `Team ID`;
+  }
+  function settingsPushKeyUseOperation() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `دفع بطاقة إلى iPhone عبر Apple`;
+      case "de":
+        return `Eine Karte über Apple an dein iPhone pushen`;
+      case "es":
+        return `Enviar una tarjeta a tu iPhone a través de Apple`;
+      case "fr":
+        return `Envoyer une carte à votre iPhone via Apple`;
+      case "ja":
+        return `Apple 経由でカードを iPhone にプッシュ`;
+      case "ko":
+        return `Apple을 통해 카드를 iPhone에 푸시`;
+      case "pt-BR":
+        return `Enviar um cartão ao seu iPhone pela Apple`;
+      case "ru":
+        return `Отправить карточку на ваш iPhone через Apple`;
+      case "vi":
+        return `Đẩy một thẻ tới iPhone của bạn qua Apple`;
+      case "zh-Hans":
+        return `通过 Apple 向你的 iPhone 推送一张卡片`;
+      case "zh-Hant":
+        return `透過 Apple 向你的 iPhone 推播一張卡片`;
+      case "en-XA":
+        return `[Þûšĥ á çáŕð ţö ýöûŕ îÞĥöñé ţĥŕöûĝĥ Åþþļé ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Push a card to your iPhone through Apple‬`;
+    }
+    return `Push a card to your iPhone through Apple`;
+  }
+  function settingsPushKeyUseResult() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ردّ Apple: قُبل أو رُفض`;
+      case "de":
+        return `Antwort von Apple: angenommen oder abgelehnt`;
+      case "es":
+        return `Respuesta de Apple: aceptada o rechazada`;
+      case "fr":
+        return `Réponse d’Apple : acceptée ou refusée`;
+      case "ja":
+        return `Apple の応答: 受理または拒否`;
+      case "ko":
+        return `Apple의 응답: 수락 또는 거부`;
+      case "pt-BR":
+        return `Resposta da Apple: aceito ou recusado`;
+      case "ru":
+        return `Ответ Apple: принято или отклонено`;
+      case "vi":
+        return `Phản hồi của Apple: đã nhận hoặc bị từ chối`;
+      case "zh-Hans":
+        return `Apple 的答复：已接受或被拒绝`;
+      case "zh-Hant":
+        return `Apple 的回覆：已接受或被拒絕`;
+      case "en-XA":
+        return `[Åþþļé'š áñšŵéŕ: ţáķéñ öŕ ŕéƒûšéð ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Apple's answer: taken or refused‬`;
+    }
+    return `Apple's answer: taken or refused`;
+  }
   function settingsReaderApprove() {
     switch (currentLanguage()) {
       case "ar":
@@ -182050,6 +182546,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Infinitary keeps this key for Gemini live voice models and sends it without asking: adding it in Settings → Intelligence was your consent. Replace or remove it there.‬`;
     }
     return `Infinitary keeps this key for Gemini live voice models and sends it without asking: adding it in Settings → Intelligence was your consent. Replace or remove it there.`;
+  }
+  function settingsSecretsKeptPushKey() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحتفظ Infinitary بهذا المفتاح للدفعات إلى iPhone ويوقّعها دون أن يسألك: إضافته في الإعدادات كانت موافقتك. استبدله أو أزله هناك.`;
+      case "de":
+        return `Infinitary bewahrt diesen Schlüssel für Pushes an dein iPhone auf und signiert sie ohne Rückfrage: Das Hinzufügen in den Einstellungen war deine Zustimmung. Ersetze oder entferne ihn dort.`;
+      case "es":
+        return `Infinitary guarda esta clave para los envíos a tu iPhone y los firma sin preguntar: agregarla en Configuración fue tu consentimiento. Reemplázala o quítala allí.`;
+      case "fr":
+        return `Infinitary garde cette clé pour les envois à votre iPhone et les signe sans demander : l’ajouter dans Réglages valait accord. Remplacez-la ou retirez-la là-bas.`;
+      case "ja":
+        return `Infinitary は iPhone へのプッシュのためにこのキーを保管し、確認せずに署名します。設定でキーを追加したことが同意です。置き換えや削除はそこで行ってください。`;
+      case "ko":
+        return `Infinitary는 iPhone으로 보내는 푸시를 위해 이 키를 보관하고 묻지 않고 서명합니다. 설정에서 키를 추가한 것이 동의입니다. 그곳에서 바꾸거나 지우세요.`;
+      case "pt-BR":
+        return `O Infinitary guarda esta chave para os envios ao seu iPhone e os assina sem perguntar: adicioná-la em Ajustes foi o seu consentimento. Substitua ou remova lá.`;
+      case "ru":
+        return `Infinitary хранит этот ключ для отправок на ваш iPhone и подписывает их, не спрашивая: добавив его в Настройках, вы дали согласие. Заменить или удалить его можно там же.`;
+      case "vi":
+        return `Infinitary giữ khóa này cho các lần đẩy tới iPhone của bạn và ký mà không hỏi lại: việc thêm khóa trong Cài đặt là sự đồng ý của bạn. Thay hoặc gỡ bỏ ở đó.`;
+      case "zh-Hans":
+        return `Infinitary 为发往你 iPhone 的推送保存此密钥，并在签名时不再询问：在设置中添加它即表示你已同意。在那里替换或移除。`;
+      case "zh-Hant":
+        return `Infinitary 為傳到你 iPhone 的推播保存此金鑰，並在簽署時不再詢問：在設定中新增它即表示你已同意。在那裡更換或移除。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ķééþš ţĥîš ķéý ƒöŕ þûšĥéš ţö ýöûŕ îÞĥöñé áñð šîĝñš ţĥéɱ ŵîţĥöûţ ášķîñĝ: áððîñĝ îţ îñ Šéţţîñĝš ŵáš ýöûŕ çöñšéñţ. Ŕéþļáçé öŕ ŕéɱöṽé îţ ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary keeps this key for pushes to your iPhone and signs them without asking: adding it in Settings was your consent. Replace or remove it there.‬`;
+    }
+    return `Infinitary keeps this key for pushes to your iPhone and signs them without asking: adding it in Settings was your consent. Replace or remove it there.`;
   }
   function settingsSecretsKeptSignIn() {
     switch (currentLanguage()) {
@@ -232046,6 +232573,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsWorkingBranchInvalid,
     settingsProjectsWorkspace,
     settingsProjectsWorkspaceDescription,
+    settingsPushKeyDescription,
+    settingsPushKeyEntryLabel,
+    settingsPushKeyHeading,
+    settingsPushKeyIdLabel,
+    settingsPushKeyInvalid,
+    settingsPushKeyKept,
+    settingsPushKeyNone,
+    settingsPushKeyNotKept,
+    settingsPushKeyNote,
+    settingsPushKeyP8Label,
+    settingsPushKeyRemove,
+    settingsPushKeySave,
+    settingsPushKeySet,
+    settingsPushKeyTeamLabel,
+    settingsPushKeyUseOperation,
+    settingsPushKeyUseResult,
     settingsReaderApprove,
     settingsReaderApproveSave,
     settingsReaderBack,
@@ -232206,6 +232749,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsKeptForProgram,
     settingsSecretsKeptLeftOver,
     settingsSecretsKeptLiveVoice,
+    settingsSecretsKeptPushKey,
     settingsSecretsKeptSignIn,
     settingsSecretsKeptUsageReport,
     settingsSecretsKeptWebSearch,
@@ -238580,6 +239124,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsWorkingBranchInvalid": [],
     "settingsProjectsWorkspace": [],
     "settingsProjectsWorkspaceDescription": [],
+    "settingsPushKeyDescription": [],
+    "settingsPushKeyEntryLabel": [],
+    "settingsPushKeyHeading": [],
+    "settingsPushKeyIdLabel": [],
+    "settingsPushKeyInvalid": [],
+    "settingsPushKeyKept": [],
+    "settingsPushKeyNone": [],
+    "settingsPushKeyNotKept": [],
+    "settingsPushKeyNote": [],
+    "settingsPushKeyP8Label": [],
+    "settingsPushKeyRemove": [],
+    "settingsPushKeySave": [],
+    "settingsPushKeySet": [],
+    "settingsPushKeyTeamLabel": [],
+    "settingsPushKeyUseOperation": [],
+    "settingsPushKeyUseResult": [],
     "settingsReaderApprove": [],
     "settingsReaderApproveSave": [],
     "settingsReaderBack": [],
@@ -238740,6 +239300,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsKeptForProgram": [],
     "settingsSecretsKeptLeftOver": [],
     "settingsSecretsKeptLiveVoice": [],
+    "settingsSecretsKeptPushKey": [],
     "settingsSecretsKeptSignIn": [],
     "settingsSecretsKeptUsageReport": [],
     "settingsSecretsKeptWebSearch": [],

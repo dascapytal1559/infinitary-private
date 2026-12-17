@@ -21753,6 +21753,41 @@
                   {
                     "type": "object",
                     "properties": {
+                      "direct": {
+                        "type": "boolean",
+                        "const": true
+                      },
+                      "token": {
+                        "type": "string",
+                        "pattern": "^(?:[0-9a-f]{2}){32,100}$"
+                      },
+                      "environment": {
+                        "type": "string",
+                        "enum": [
+                          "production",
+                          "development"
+                        ]
+                      },
+                      "key": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{43}$"
+                      },
+                      "withdrawals": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "direct",
+                      "token",
+                      "environment",
+                      "key"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
                       "service": {
                         "type": "string",
                         "const": "apns"
@@ -21846,6 +21881,105 @@
           }
         },
         "required": [
+          "kept"
+        ]
+      }
+    },
+    "inf:devices:push-key": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "kept": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "available",
+          "kept"
+        ]
+      }
+    },
+    "inf:devices:push-key:set": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "p8": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "keyId": {
+                "type": "string",
+                "pattern": "^[A-Z0-9]{10}$"
+              },
+              "teamId": {
+                "type": "string",
+                "pattern": "^[A-Z0-9]{10}$"
+              }
+            },
+            "required": [
+              "p8",
+              "keyId",
+              "teamId"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "kept": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "available",
+          "kept"
+        ]
+      }
+    },
+    "inf:devices:push-key:remove": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "kept": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "available",
           "kept"
         ]
       }
@@ -125641,7 +125775,8 @@
                     "usage-report",
                     "web-search",
                     "decision-models",
-                    "live-voice"
+                    "live-voice",
+                    "phone-push"
                   ]
                 },
                 "unnamed": {
@@ -126503,7 +126638,8 @@
                     "usage-report",
                     "web-search",
                     "decision-models",
-                    "live-voice"
+                    "live-voice",
+                    "phone-push"
                   ]
                 },
                 "unnamed": {
@@ -127847,7 +127983,8 @@
                     "usage-report",
                     "web-search",
                     "decision-models",
-                    "live-voice"
+                    "live-voice",
+                    "phone-push"
                   ]
                 },
                 "unnamed": {

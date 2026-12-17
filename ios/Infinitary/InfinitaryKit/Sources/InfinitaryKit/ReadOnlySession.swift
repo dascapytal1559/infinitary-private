@@ -1331,7 +1331,9 @@ import Observation
             homeTakesBack = homeChanges.contains(PhoneContract.takeBackMessage)
             homePreviewsRule = homeChanges.contains(PhoneContract.automationPreviewRule)
             homeWorksOutOwnThemes = homeChanges.contains(PhoneContract.ownThemesWorked)
+            // A direct build is pushed only by a computer that lists the direct registration, never by the relay's grant.
             homeTakesPushes = homeChanges.contains(PhoneContract.phonePush)
+                && (!PhonePush.direct || homeChanges.contains(PhonePush.directChange))
             homeTakesWithdrawals = homeChanges.contains(PhoneContract.phonePushWithdraw)
             homeTakesPhoneTailscale = homeChanges.contains(PhoneContract.phoneTailscale)
             homeKeepsGivenAddresses = homeChanges.contains(PhoneContract.homeAddedAddresses)

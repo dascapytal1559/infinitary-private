@@ -324,6 +324,9 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
     },
     devices: {
       shown: () => invoke("inf:devices:shown"),
+      pushKey: () => invoke("inf:devices:push-key"),
+      setPushKey: (key) => invoke("inf:devices:push-key:set", key),
+      removePushKey: () => invoke("inf:devices:push-key:remove"),
       list: () => invoke("inf:devices:list"),
       invite: (request) =>
         readableRequest("inf:devices:invite", () => invoke("inf:devices:invite", request)),

@@ -787,6 +787,11 @@ export function openLiveVoiceModels(): void {
   openSettingsAt("subscriptions", "[data-live-voice-row] button");
 }
 
+/** Settings → General at the Apple push key row, from the kept key on Secrets. */
+export function openPhonePushKey(): void {
+  openSettingsAt("general", "[data-setting='phone-push-key'] button");
+}
+
 /** The tab's first control: a row's disclosure, or an add chip with nothing connected. */
 const INTEGRATIONS_FIRST = "[data-integration-toggle], [data-integration-add]";
 

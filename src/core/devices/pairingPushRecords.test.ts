@@ -3,8 +3,8 @@ import { cpSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } f
 import { join } from "node:path";
 import {
   type PhonePushLetter,
-  type PhonePushRegistration,
   phonePushRegistrationSchema,
+  type RelayPhonePushRegistration,
 } from "@shared/phonePush";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -25,7 +25,9 @@ const DAY = 86_400_000;
 const grantUntil = (seconds: number, tag = randomBytes(32).toString("base64url")) =>
   `${seconds}.${tag}`;
 
-function registration(overrides: Partial<PhonePushRegistration> = {}): PhonePushRegistration {
+function registration(
+  overrides: Partial<RelayPhonePushRegistration> = {},
+): RelayPhonePushRegistration {
   return {
     token: randomBytes(32).toString("hex"),
     environment: "production",
@@ -451,7 +453,7 @@ describe("push registration home binding (INF-9451)", () => {
         } else if (action === 2) {
           // Relay refuses active grant on current home (only happens if it was an active target).
           const active = records.targets(entries).find((t) => t.deviceId === phoneId);
-          if (active) {
+          if (active && "grant" in active.registration) {
             records.forget(phoneId, active.registration.grant);
             dev.state = "kept-key";
           }
@@ -577,7 +579,8 @@ describe("an Android phone's registration (phone-push-fcm)", () => {
             expect(
               {
                 ...target?.registration,
-                service: target?.registration.service ?? "apns",
+                service:
+                  (target?.registration as { service?: string } | undefined)?.service ?? "apns",
               },
               label,
             ).toEqual({ ...handed, service: service_ });
@@ -630,7 +633,7 @@ describe("an Android phone's registration (phone-push-fcm)", () => {
     const dir = scratchDir("infinitary-push-fcm-files-");
     const entries = [{ id: PHONE_1 }, { id: PHONE_2 }];
     const iphone = registration({ withdrawals: true });
-    const android: PhonePushRegistration = {
+    const android: RelayPhonePushRegistration = {
       service: "fcm",
       token: fcmToken(),
       environment: "production",
@@ -696,7 +699,7 @@ describe("an Android phone's registration (phone-push-fcm)", () => {
     const dir = scratchDir("infinitary-push-fcm-letter-");
     const clock = { now: 1_795_000_000_000 };
     const home = openRecords(dir, "computer-a", clock);
-    const android: PhonePushRegistration = {
+    const android: RelayPhonePushRegistration = {
       service: "fcm",
       token: fcmToken(),
       environment: "production",

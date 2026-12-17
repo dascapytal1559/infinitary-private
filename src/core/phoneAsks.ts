@@ -3,6 +3,7 @@ import { parseInvokeRequest } from "@shared/ipc";
 import type { PhonePushAnswer } from "@shared/phonePush";
 import type { DevicePairing } from "./devices/pairing";
 import type { CoreActor } from "./dispatcher";
+import type { PhonePushKeys } from "./phonePushKey";
 import type { PhoneDiagnosticEvent, SharingService } from "./sharing/sharingService";
 
 /**
@@ -34,6 +35,7 @@ export async function answerPhoneAsk(
   services: {
     sharing: Pick<SharingService, "recordPhone">;
     devices: Pick<DevicePairing, "setPush" | "setPhoneTailscale">;
+    phonePushKeys: Pick<PhonePushKeys, "has">;
   },
   channel: PhoneAsk,
   rawArgs: unknown,
@@ -43,6 +45,9 @@ export async function answerPhoneAsk(
   if (channel === "inf:devices:push") {
     // Pairing refuses a device that is not a phone.
     const [registration] = parseInvokeRequest("inf:devices:push", rawArgs);
+    // A direct registration has no relay grant: it is worth keeping only while this computer can sign for it.
+    if (registration && "direct" in registration && !services.phonePushKeys.has())
+      return { kept: false };
     return services.devices.setPush(actor.view, registration);
   }
   if (channel === "inf:devices:phone-tailscale") {

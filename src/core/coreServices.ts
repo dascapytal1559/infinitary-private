@@ -68,6 +68,7 @@ import type { AppPaths } from "./paths";
 import type { PanelMountsHolder } from "./personal/panelMounts";
 import type { PersonalExtensions } from "./personal/personalExtensions";
 import type { LaunchWatch } from "./personal/safeMode";
+import type { PhonePushKeys } from "./phonePushKey";
 import type { AccountVault } from "./pi/accountVault";
 import type { AuthInteractionBridge, PiAuthService } from "./pi/piAuth";
 import type { AutomaticPlacement } from "./placed/automaticPlacement";
@@ -388,6 +389,8 @@ export type CoreServices = {
   deviceSignIns: DeviceSignIns;
   /** The search services the person added to the Web search list, their keys in Secrets (docs/web-search.md). */
   webSearchKeys: SearchKeys;
+  /** The Apple push key behind direct phone pushes, kept in Secrets (docs/phone-push.md, "Direct pushes"). */
+  phonePushKeys: PhonePushKeys;
   /** Live voice models in Settings, and the one call with the first mate (docs/live-voice.md). */
   liveVoice: LiveVoiceModels;
   calls: Calls;

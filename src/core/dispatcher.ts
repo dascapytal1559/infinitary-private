@@ -1281,6 +1281,17 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:live-voice:key:set": (key) => services.liveVoice.setKey(key),
     "inf:live-voice:key:remove": () => services.liveVoice.removeKey(),
 
+    // The Apple push key behind direct phone pushes: write-only, as the Gemini key is.
+    "inf:devices:push-key": () => services.phonePushKeys.view(),
+    "inf:devices:push-key:set": async (key) => {
+      await services.phonePushKeys.set(key);
+      return services.phonePushKeys.view();
+    },
+    "inf:devices:push-key:remove": async () => {
+      await services.phonePushKeys.remove();
+      return services.phonePushKeys.view();
+    },
+
     "inf:decisions:use:set": (request) => {
       const view = services.decisions.setUse(request);
       services.eventScreenOffer?.turnedOn();

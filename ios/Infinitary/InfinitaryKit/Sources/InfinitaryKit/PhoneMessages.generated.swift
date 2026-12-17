@@ -6356,6 +6356,22 @@ public enum PhoneMessages {
     public static func `settingsProjectsWorkingBranchInvalid`() -> String { PhoneWords.format("settingsProjectsWorkingBranchInvalid", []) }
     public static func `settingsProjectsWorkspace`() -> String { PhoneWords.format("settingsProjectsWorkspace", []) }
     public static func `settingsProjectsWorkspaceDescription`() -> String { PhoneWords.format("settingsProjectsWorkspaceDescription", []) }
+    public static func `settingsPushKeyDescription`() -> String { PhoneWords.format("settingsPushKeyDescription", []) }
+    public static func `settingsPushKeyEntryLabel`() -> String { PhoneWords.format("settingsPushKeyEntryLabel", []) }
+    public static func `settingsPushKeyHeading`() -> String { PhoneWords.format("settingsPushKeyHeading", []) }
+    public static func `settingsPushKeyIdLabel`() -> String { PhoneWords.format("settingsPushKeyIdLabel", []) }
+    public static func `settingsPushKeyInvalid`() -> String { PhoneWords.format("settingsPushKeyInvalid", []) }
+    public static func `settingsPushKeyKept`() -> String { PhoneWords.format("settingsPushKeyKept", []) }
+    public static func `settingsPushKeyNone`() -> String { PhoneWords.format("settingsPushKeyNone", []) }
+    public static func `settingsPushKeyNotKept`() -> String { PhoneWords.format("settingsPushKeyNotKept", []) }
+    public static func `settingsPushKeyNote`() -> String { PhoneWords.format("settingsPushKeyNote", []) }
+    public static func `settingsPushKeyP8Label`() -> String { PhoneWords.format("settingsPushKeyP8Label", []) }
+    public static func `settingsPushKeyRemove`() -> String { PhoneWords.format("settingsPushKeyRemove", []) }
+    public static func `settingsPushKeySave`() -> String { PhoneWords.format("settingsPushKeySave", []) }
+    public static func `settingsPushKeySet`() -> String { PhoneWords.format("settingsPushKeySet", []) }
+    public static func `settingsPushKeyTeamLabel`() -> String { PhoneWords.format("settingsPushKeyTeamLabel", []) }
+    public static func `settingsPushKeyUseOperation`() -> String { PhoneWords.format("settingsPushKeyUseOperation", []) }
+    public static func `settingsPushKeyUseResult`() -> String { PhoneWords.format("settingsPushKeyUseResult", []) }
     public static func `settingsReaderApprove`() -> String { PhoneWords.format("settingsReaderApprove", []) }
     public static func `settingsReaderApproveSave`() -> String { PhoneWords.format("settingsReaderApproveSave", []) }
     public static func `settingsReaderBack`() -> String { PhoneWords.format("settingsReaderBack", []) }
@@ -6516,6 +6532,7 @@ public enum PhoneMessages {
     public static func `settingsSecretsKeptForProgram`() -> String { PhoneWords.format("settingsSecretsKeptForProgram", []) }
     public static func `settingsSecretsKeptLeftOver`() -> String { PhoneWords.format("settingsSecretsKeptLeftOver", []) }
     public static func `settingsSecretsKeptLiveVoice`() -> String { PhoneWords.format("settingsSecretsKeptLiveVoice", []) }
+    public static func `settingsSecretsKeptPushKey`() -> String { PhoneWords.format("settingsSecretsKeptPushKey", []) }
     public static func `settingsSecretsKeptSignIn`() -> String { PhoneWords.format("settingsSecretsKeptSignIn", []) }
     public static func `settingsSecretsKeptUsageReport`() -> String { PhoneWords.format("settingsSecretsKeptUsageReport", []) }
     public static func `settingsSecretsKeptWebSearch`() -> String { PhoneWords.format("settingsSecretsKeptWebSearch", []) }
@@ -14229,6 +14246,22 @@ extension PhoneWords {
         "settingsProjectsWorkingBranchInvalid": [],
         "settingsProjectsWorkspace": [],
         "settingsProjectsWorkspaceDescription": [],
+        "settingsPushKeyDescription": [],
+        "settingsPushKeyEntryLabel": [],
+        "settingsPushKeyHeading": [],
+        "settingsPushKeyIdLabel": [],
+        "settingsPushKeyInvalid": [],
+        "settingsPushKeyKept": [],
+        "settingsPushKeyNone": [],
+        "settingsPushKeyNotKept": [],
+        "settingsPushKeyNote": [],
+        "settingsPushKeyP8Label": [],
+        "settingsPushKeyRemove": [],
+        "settingsPushKeySave": [],
+        "settingsPushKeySet": [],
+        "settingsPushKeyTeamLabel": [],
+        "settingsPushKeyUseOperation": [],
+        "settingsPushKeyUseResult": [],
         "settingsReaderApprove": [],
         "settingsReaderApproveSave": [],
         "settingsReaderBack": [],
@@ -14389,6 +14422,7 @@ extension PhoneWords {
         "settingsSecretsKeptForProgram": [],
         "settingsSecretsKeptLeftOver": [],
         "settingsSecretsKeptLiveVoice": [],
+        "settingsSecretsKeptPushKey": [],
         "settingsSecretsKeptSignIn": [],
         "settingsSecretsKeptUsageReport": [],
         "settingsSecretsKeptWebSearch": [],

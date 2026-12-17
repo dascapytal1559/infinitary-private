@@ -12,14 +12,16 @@ import Observation
 public struct PhonePushRegistration: Equatable, Sendable {
     public let token: String
     public let environment: PhonePushEnvironment
-    public let grant: String
+    /// The relay's grant; nil in a direct registration, which has none (docs/phone-push.md, "Direct pushes").
+    public let grant: String?
     public let key: String
     /// The phone removes the notifications a withdrawal names; set only toward a computer that lists
     /// `phone-push-withdraw`, since an older computer's registration refuses any field it does not know.
     public var withdrawals = false
 
     public var argument: [String: Any] {
-        var argument: [String: Any] = ["token": token, "environment": environment.rawValue, "grant": grant, "key": key]
+        var argument: [String: Any] = ["token": token, "environment": environment.rawValue, "key": key]
+        if let grant { argument["grant"] = grant } else { argument["direct"] = true }
         if withdrawals { argument["withdrawals"] = true }
         return argument
     }
@@ -103,6 +105,23 @@ public enum PhonePush {
 
     private static var tokenShape: Regex<Substring> { /^(?:[0-9a-f]{2}){32,100}$/ }
     private static var grantShape: Regex<(Substring, Substring)> { /^(\d{10})\.[A-Za-z0-9_-]{43}$/ }
+
+    /// The fork's phone is built to be pushed straight from its computer, which posts to Apple with its own key: it
+    /// asks the relay for no grant and leaves it no letter. `fork/release-phone.sh` sets this in the build copy only,
+    /// so upstream's build, which reads false, is unchanged.
+    public static let direct = false
+    /// The computer lists this contract change when it takes a direct registration.
+    public static let directChange = "phone-push-direct"
+
+    /// The registration a direct build hands: the address and the key kept for `computer`, with no grant.
+    public static func directRegistration(_ held: PhonePushHeld, token: String, environment: PhonePushEnvironment,
+                                          computer: String? = nil) -> PhonePushRegistration? {
+        guard token.wholeMatch(of: tokenShape) != nil else { return nil }
+        let key: String? = if let computer { held.computers?.first { $0.pin == computer }?.key }
+            else if held.computers == nil { held.key } else { nil }
+        guard let key else { return nil }
+        return PhonePushRegistration(token: token, environment: environment, grant: nil, key: key)
+    }
 
     /// The push address Apple gave, as the relay and the computer take it: lowercase hexadecimal.
     public static func token(_ data: Data) -> String { data.map { String(format: "%02x", $0) }.joined() }
@@ -278,9 +297,13 @@ public struct PhonePushEffects {
     @ObservationIgnored private var lettering = false
     @ObservationIgnored private var letterAgain = false
 
-    public init(effects: PhonePushEffects, environment: PhonePushEnvironment) {
+    /// A direct build keeps no grant and asks the relay for none (`PhonePush.direct`).
+    @ObservationIgnored private let direct: Bool
+
+    public init(effects: PhonePushEffects, environment: PhonePushEnvironment, direct: Bool = PhonePush.direct) {
         self.effects = effects
         self.environment = environment
+        self.direct = direct
     }
 
     /// Infinitary came to the front: iOS's setting is read again, since iOS tells no app when it changes.
@@ -473,7 +496,16 @@ public struct PhonePushEffects {
     public func tokenArrived(_ data: Data) async {
         let token = PhonePush.token(data)
         self.token = token
-        guard let held = keep() else { return }
+        guard var held = keep() else { return }
+        if direct {
+            // The computer pushes straight to this address, so it is kept for the notification part and handed on.
+            if held.token != token || held.environment != environment {
+                held.token = token; held.environment = environment
+                guard commit(held) else { return }
+            }
+            await handOver()
+            return
+        }
         if PhonePush.needsGrant(held, token: token, environment: environment, now: effects.now()) { await askRelay() }
         else { await handOver() }
     }
@@ -563,6 +595,7 @@ public struct PhonePushEffects {
     /// the phone does not show still learns a new grant or push address. One pass at a time; a call during one runs
     /// another after it.
     private func writeLetters() async {
+        guard !direct else { return }
         guard !lettering else { letterAgain = true; return }
         lettering = true
         defer { lettering = false }
@@ -643,6 +676,15 @@ public struct PhonePushEffects {
         case .notAsked: return
         case .off: _ = try? await hand(nil)
         case .on:
+            if direct {
+                // The computer answers kept: false while it holds no push key; the next welcome hands it again.
+                guard let held = keep(), let token = token ?? held.token,
+                      var registration = PhonePush.directRegistration(held, token: token, environment: environment,
+                                                                      computer: reaching) else { return }
+                registration.withdrawals = homeTakesWithdrawals
+                _ = try? await hand(registration)
+                return
+            }
             guard let held = keep(), let token = token ?? held.token,
                   var registration = PhonePush.registration(held, token: token, environment: environment, now: effects.now(),
                                                             computer: reaching) else { return }
@@ -658,7 +700,7 @@ public struct PhonePushEffects {
     }
 
     private func askRelay() async {
-        guard let token, permission == .on, var held = keep() else { return }
+        guard !direct, let token, permission == .on, var held = keep() else { return }
         let now = effects.now()
         if let asked = held.asked, now.timeIntervalSince(asked) < PhonePush.askEvery { return }
         held.asked = now

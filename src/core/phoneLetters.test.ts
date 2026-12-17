@@ -201,7 +201,7 @@ describe("PhoneLetters", () => {
       relay.boxes.set(box, sealed);
       clock.now += DAY;
       await letters.readDue();
-      expect(targets()[0]?.registration.grant).toBe(later);
+      expect((targets()[0]?.registration as { grant?: string } | undefined)?.grant).toBe(later);
     }
   });
 

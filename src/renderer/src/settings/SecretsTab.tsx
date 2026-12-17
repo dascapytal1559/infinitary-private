@@ -40,6 +40,7 @@ import {
   openDecisionModels,
   openIntegrations,
   openLiveVoiceModels,
+  openPhonePushKey,
   openUsageConnection,
   openWebSearchServices,
 } from "../app/shellCommands";
@@ -935,6 +936,7 @@ const KEPT_FOR: Record<SecretConsumer, { note: () => string; open: () => void }>
   "web-search": { note: m.settingsSecretsKeptWebSearch, open: openWebSearchServices },
   "decision-models": { note: m.settingsSecretsKeptDecisionModels, open: openDecisionModels },
   "live-voice": { note: m.settingsSecretsKeptLiveVoice, open: openLiveVoiceModels },
+  "phone-push": { note: m.settingsSecretsKeptPushKey, open: openPhonePushKey },
 };
 
 /**

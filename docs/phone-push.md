@@ -195,6 +195,32 @@ What differs:
 - On the phone, the app's messaging service opens each message with each kept computer's key and posts the alert itself, and FCM's word that it dropped the messages it kept starts a read of each kept computer instead (`docs/android.md`, "Card alerts").
 - The app's messaging service writes a card push's or withdrawal's glance to the widget's push slot, under the same rules as an iPhone's, and redraws the widget (`docs/android.md`, "The home screen widget").
 
+## Direct pushes
+
+The fork's iPhone app cannot be reached by the relay, whose Apple key belongs to another app, so its computer posts to Apple itself (contract change `phone-push-direct`; FORK.md, "Pushing straight from the computer").
+Upstream's relay path is unchanged for every other phone.
+
+- **The registration.**
+  The phone hands `{ direct: true, token, environment, key, withdrawals? }` with no `grant`.
+  The computer keeps it in `push-direct.json`, beside `pushes.json`, which keeps the shape an older app reads; it leaves no letter box, since nothing waits at the relay for it.
+  A direct phone replaces a relay registration for the same phone, and the reverse.
+- **The key.**
+  The Apple push key is the `.p8` text, its key id and the team id, kept in Secrets as one hidden entry of the consumer `phone-push` and added in Settings → General, never in a file, an argument or a log (`docs/secrets.md`, "App services").
+  The computer accepts a direct registration only while it holds the key, and otherwise answers `{ "kept": false }`; its notifiers send a direct phone nothing while the key is absent.
+- **What is posted.**
+  One HTTP/2 request per push to Apple's production or sandbox push address by Node's own `http2`, to `/3/device/<token>`, with a bearer token signed ES256 with the key (kept 40 minutes, since Apple refuses one older than an hour or renewed within 20 minutes) and the topic `capytal.phoneapps.infinitary`.
+  The payload and the sealed text are the relay's ("What the relay receives"): a card push is an alert (priority 10, kept an hour), a withdrawal a background push (priority 5, not kept).
+- **Time sensitive.**
+  A priority card's alert also carries `interruption-level: time-sensitive`, which iOS shows through a Focus; the fork's app takes the Time Sensitive Notifications capability for it.
+  An ordinary card's alert carries no level.
+- **Apple's answers.**
+  200 is taken.
+  410, or 400 with the reason `BadDeviceToken`, forgets that registration.
+  429, a 5xx and a refused token hold that phone's pushes for a minute.
+  A push that got no answer is logged without the card's words.
+- **The phone.**
+  The build's direct switch (`PhonePush.direct`, turned on by `fork/release-phone.sh` in its build copy) makes the phone skip the relay's register and letter calls, keep its push address and hand it with no grant to a computer that lists `phone-push-direct`.
+
 ## What the widget is told
 
 Each card push and each withdrawal also carries what the phone's Home Screen widget shows of this computer (`glance`, `phonePushGlanceSchema`; INF-7404's approved plan, piece 3), so the widget stays current while Infinitary is closed on the phone (`docs/ios.md`, "The Home Screen widget").

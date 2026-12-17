@@ -74,6 +74,19 @@ const registrationRest = {
  * since an older computer's registration refuses a field it does not know.
  */
 export const phonePushRegistrationSchema = z.union([
+  /**
+   * The fork's iPhone build (contract change `phone-push-direct`): no relay
+   * grant, since the relay's Apple key reaches only Infinitary Labs' app. The
+   * computer posts straight to Apple with the key its owner kept, and keeps
+   * this registration only while it holds that key.
+   */
+  z.strictObject({
+    direct: z.literal(true),
+    token: apnsTokenSchema,
+    environment: phonePushEnvironmentSchema,
+    key: phonePushKeySchema,
+    withdrawals: z.literal(true).optional(),
+  }),
   z.strictObject({
     service: z.literal("apns").optional(),
     token: apnsTokenSchema,
@@ -88,6 +101,10 @@ export const phonePushRegistrationSchema = z.union([
   }),
 ]);
 export type PhonePushRegistration = z.infer<typeof phonePushRegistrationSchema>;
+/** A registration the relay serves: it carries the relay's grant. */
+export type RelayPhonePushRegistration = Extract<PhonePushRegistration, { grant: string }>;
+/** A registration the computer posts straight to Apple with its own key (`phone-push-direct`). */
+export type DirectPhonePushRegistration = Extract<PhonePushRegistration, { direct: true }>;
 
 /** One phone the computer pushes to (`DevicePairing.pushTargets`), with its registration. */
 export type PhonePushTarget = {
@@ -260,3 +277,10 @@ export type PhonePushLetter = z.infer<typeof phonePushLetterSchema>;
 
 /** What the relay answers a box read that holds a letter. */
 export const phoneLetterReadAnswerSchema = z.object({ sealed: z.string().min(1) });
+
+/**
+ * The topic of a direct push: the fork's iPhone app's bundle id, which
+ * `fork/release-phone.sh` gives its build. Apple takes a push for it only
+ * from the team that owns that id, signed with that team's key.
+ */
+export const DIRECT_PUSH_TOPIC = "capytal.phoneapps.infinitary";

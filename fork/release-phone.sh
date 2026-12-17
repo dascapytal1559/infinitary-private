@@ -152,6 +152,18 @@ else
 fi
 step "renamed $BUNDLE_ID, team ${APPLE_TEAM_ID:-$UPSTREAM_TEAM}; $named parts keep upstream's display name \"$DISPLAY_NAME\""
 
+step "making the build copy push straight from the computer"
+# The fork's relay path cannot reach this app (FORK.md, "The phone app"), so the copy hands its computer the push
+# address with no relay grant, and takes the Time Sensitive Notifications capability a priority card's push needs.
+kit="$src/ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhonePush.swift"
+perl -pi -e 's/^(\s*public static let direct = )false$/${1}true/' "$kit"
+grep -qE '^\s*public static let direct = true$' "$kit" || die "the phone's direct switch was not found to turn on"
+ents="$src/ios/Infinitary/Infinitary.entitlements"
+perl -0pi -e 's#(<key>aps-environment</key>)#<key>com.apple.developer.usernotifications.time-sensitive</key><true/>\n$1#' "$ents"
+# PlistBuddy, since plutil reads the dots of this key as a path.
+[[ "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.developer.usernotifications.time-sensitive' "$ents" 2>/dev/null)" == true ]] \
+  || die "the app's entitlements lack Time Sensitive Notifications"
+
 step "building libtailscale for iOS, as upstream's release embeds it"
 run bash "$src/scripts/build-phone-tailscale.sh" --out "$build_root/libtailscale" --target ios
 
@@ -217,6 +229,8 @@ if [[ "$MODE" == release ]]; then
     done <<< "$groups"
     if [[ "$bundle" == "$APP_BUNDLE" ]]; then
       plutil -extract aps-environment raw "$ents" >/dev/null 2>&1 || die "$name lacks the push entitlement"
+      [[ "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.developer.usernotifications.time-sensitive' "$ents" 2>/dev/null)" == true ]] \
+        || die "$name lacks the Time Sensitive Notifications entitlement"
       while IFS= read -r group; do
         grep -qxF "$group" <<< "$groups" || die "$name lacks the keychain group $group its code names"
       done <<< "$named_groups"

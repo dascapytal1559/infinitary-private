@@ -241,6 +241,8 @@ export type SavedSearchService = { service: SearchService; ref: string; refused?
  * A model a newer build added keeps its reference here as written.
  */
 const savedDecisionKeysSchema = z.looseObject({ keys: z.record(z.string(), z.unknown()) });
+/** The `phone-push-key` row: the Apple push key's Secrets reference, never the key. */
+const savedPhonePushKeySchema = z.looseObject({ ref: z.string().min(1) });
 /** The `live-voice-key` row: the Gemini key's Secrets reference, never the key. */
 const savedLiveVoiceKeySchema = z.looseObject({ ref: z.string().min(1) });
 
@@ -570,6 +572,24 @@ export class SettingsStore {
   setLiveVoiceKey(ref: string | undefined): void {
     if (ref) this.set("live-voice-key", { ref });
     else this.remove("live-voice-key");
+  }
+
+  /** The Secrets reference of the Apple push key kept for direct phone pushes, when one is named. */
+  getPhonePushKey(): string | undefined {
+    const parsed = savedPhonePushKeySchema.safeParse(this.get("phone-push-key"));
+    return parsed.success ? parsed.data.ref : undefined;
+  }
+
+  /** Every reference the row names, or undefined when it cannot be read, so Secrets forgets no key it may name. */
+  readPhonePushKeys(): string[] | undefined {
+    if (!this.has("phone-push-key")) return [];
+    const parsed = savedPhonePushKeySchema.safeParse(this.get("phone-push-key"));
+    return parsed.success ? [parsed.data.ref] : undefined;
+  }
+
+  setPhonePushKey(ref: string | undefined): void {
+    if (ref) this.set("phone-push-key", { ref });
+    else this.remove("phone-push-key");
   }
 
   /** The live voice models whose test call came back without speech or work, as `source/model`. */

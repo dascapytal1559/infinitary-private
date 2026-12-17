@@ -137,6 +137,7 @@ import type {
 } from "./personal/manifest";
 import type { PanelMounts } from "./personal/mounts";
 import type { OffPanel, PanelRemoveAnswer } from "./personal/panelRemoval";
+import type { PhonePushKeySet, PhonePushKeyView } from "./phonePushKey";
 import type { MediatedFetchCall, MediatedFetchResult } from "./plugins/fetch";
 import type { FrameMountAnswer, FrameMountRequest } from "./plugins/frameDocument";
 import type {
@@ -583,6 +584,10 @@ export type FirstmateApi = {
      * Whether this computer offers the Devices tab and device cards.
      */
     shown: () => Promise<{ shown: boolean }>;
+    /** The Apple push key behind direct phone pushes; write-only, no answer carries it (docs/phone-push.md). */
+    pushKey: () => Promise<PhonePushKeyView>;
+    setPushKey: (key: PhonePushKeySet) => Promise<PhonePushKeyView>;
+    removePushKey: () => Promise<PhonePushKeyView>;
     list: () => Promise<DeviceView[]>;
     /** A one-use ten-minute link, for this window alone. */
     invite: (request: DeviceInviteRequest) => Promise<DeviceInvite>;
