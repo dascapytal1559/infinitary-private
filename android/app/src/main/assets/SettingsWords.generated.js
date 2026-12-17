@@ -21471,8 +21471,8 @@ ${events}` : prompt;
     lastsThroughReset: boolean().optional(),
     /**
      * The near-floor percentage that applied to this model's scope
-     * (`ScopeSignals.floorPercent`): 2 in a non-budget long cycle's last day,
-     * 10 otherwise. Absent when headroom is unknown or on older catalogs.
+     * (`ScopeSignals.floorPercent`): 10 for a spending budget, 0 for an
+     * allowance (older catalogs carried 10, or 2 in a last day). Absent when headroom is unknown or on older catalogs.
      */
     floorPercent: number().optional(),
     /**
@@ -27301,12 +27301,24 @@ ${events}` : prompt;
   const SPEND_PRIORITY_CLAMP = 100;
   const SESSION_MAX_SECONDS = 5 * 3600;
   const DAY_SECONDS = 86400;
-  const LAST_DAY_WEIGHT = 10;
+  const EXPIRY_WEIGHT_START_DAYS = 7;
+  const EXPIRY_WEIGHT_RAMP_DAYS = 2;
+  const EXPIRY_WEIGHT_LAST_DAY_DAYS = 1;
+  const EXPIRY_WEIGHT_RAMP = 2;
+  const EXPIRY_WEIGHT_LAST_DAY = 10;
+  function expiryWeightForDays(days) {
+    if (days >= EXPIRY_WEIGHT_START_DAYS) return 1;
+    if (days >= EXPIRY_WEIGHT_RAMP_DAYS) {
+      return 1 + (EXPIRY_WEIGHT_START_DAYS - days) / (EXPIRY_WEIGHT_START_DAYS - EXPIRY_WEIGHT_RAMP_DAYS) * (EXPIRY_WEIGHT_RAMP - 1);
+    }
+    if (days > EXPIRY_WEIGHT_LAST_DAY_DAYS) {
+      return EXPIRY_WEIGHT_RAMP + (EXPIRY_WEIGHT_RAMP_DAYS - days) / (EXPIRY_WEIGHT_RAMP_DAYS - EXPIRY_WEIGHT_LAST_DAY_DAYS) * (EXPIRY_WEIGHT_LAST_DAY - EXPIRY_WEIGHT_RAMP);
+    }
+    return EXPIRY_WEIGHT_LAST_DAY;
+  }
   function expiryWeight(cycleSeconds, remainingSeconds) {
     if (cycleSeconds <= DAY_SECONDS) return 1;
-    const days = remainingSeconds / DAY_SECONDS;
-    if (days < 1) return LAST_DAY_WEIGHT;
-    return days >= 7 ? 1 : 1 + (7 - days) / 6;
+    return expiryWeightForDays(remainingSeconds / DAY_SECONDS);
   }
   function windowSignals(window, nowMs) {
     const remaining = window.percentRemaining;
@@ -27427,13 +27439,7 @@ ${events}` : prompt;
       }
       spendPriority = Math.max(-SPEND_PRIORITY_CLAMP, Math.min(SPEND_PRIORITY_CLAMP, score));
     }
-    const windowFloor = (entry) => {
-      if (isBudgetWindow(entry)) return CREW_NEAR_FLOOR_PERCENT;
-      const { resetsAtMs } = entry.window;
-      const left = resetsAtMs === void 0 ? 0 : resetsAtMs - input.nowMs;
-      const lastDay = cycleOf(entry) > DAY_SECONDS && left > 0 && left < DAY_SECONDS * 1e3;
-      return lastDay ? CREW_LAST_DAY_FLOOR_PERCENT : CREW_NEAR_FLOOR_PERCENT;
-    };
+    const windowFloor = (entry) => isBudgetWindow(entry) ? CREW_NEAR_FLOOR_PERCENT : 0;
     let triggeredFloor;
     let limitingFloor;
     for (const entry of perWindow) {
@@ -27446,7 +27452,7 @@ ${events}` : prompt;
       }
     }
     const nearFloor = triggeredFloor !== void 0;
-    const floorPercent = effectivePercentRemaining === void 0 ? void 0 : triggeredFloor ?? limitingFloor ?? CREW_NEAR_FLOOR_PERCENT;
+    const floorPercent = effectivePercentRemaining === void 0 ? void 0 : triggeredFloor ?? limitingFloor ?? 0;
     return {
       scope: input.scope,
       boundedBy,
@@ -27517,7 +27523,6 @@ ${events}` : prompt;
     return { combined, ...allModels ? { allModels } : {}, scopes };
   }
   const CREW_NEAR_FLOOR_PERCENT = 10;
-  const CREW_LAST_DAY_FLOOR_PERCENT = 2;
   function formatDurationShort(ms) {
     const totalMinutes = Math.max(0, Math.round(ms / 6e4));
     const days = Math.floor(totalMinutes / (60 * 24));

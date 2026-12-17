@@ -328,9 +328,7 @@ export function scopeSignals(input: {
   }
   const nearFloor = triggeredFloor !== undefined;
   const floorPercent =
-    effectivePercentRemaining === undefined
-      ? undefined
-      : (triggeredFloor ?? limitingFloor ?? 0);
+    effectivePercentRemaining === undefined ? undefined : (triggeredFloor ?? limitingFloor ?? 0);
 
   return {
     scope: input.scope,

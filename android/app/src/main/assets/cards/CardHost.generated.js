@@ -256514,8 +256514,8 @@ ${startersHtml()}`;
     lastsThroughReset: boolean().optional(),
     /**
      * The near-floor percentage that applied to this model's scope
-     * (`ScopeSignals.floorPercent`): 2 in a non-budget long cycle's last day,
-     * 10 otherwise. Absent when headroom is unknown or on older catalogs.
+     * (`ScopeSignals.floorPercent`): 10 for a spending budget, 0 for an
+     * allowance (older catalogs carried 10, or 2 in a last day). Absent when headroom is unknown or on older catalogs.
      */
     floorPercent: number().optional(),
     /**
@@ -259812,9 +259812,9 @@ ${startersHtml()}`;
      */
     onCredits: literal(true).optional(),
     /**
-     * The near-floor percentage that applied to this model (2 in a non-budget
-     * long cycle's last day, 10 otherwise); absent on older rows, which fall
-     * back to `ModelChoice.floorPercent`.
+     * The near-floor percentage that applied to this model (10 for a spending
+     * budget, 0 for an allowance; rows saved before that carry 10 or a last-day
+     * 2); absent on older rows, which fall back to `ModelChoice.floorPercent`.
      */
     floorPercent: number().optional(),
     percentRemaining: number().optional(),
