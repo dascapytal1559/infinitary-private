@@ -11,8 +11,8 @@ import type { HomeQuota } from "../quota/homeQuota";
 import { syncSignInAgainCards } from "../quota/needsReauth";
 import type { HomeRouting } from "../routing/homeRouting";
 import type { TaskService } from "../tasks/taskService";
-import { syncComingSoonCards } from "./comingSoon";
 import type { ArtifactAccount } from "./artifactAccount";
+import { syncComingSoonCards } from "./comingSoon";
 import { startHomeClaudeCards } from "./homeClaudeCards";
 
 /**

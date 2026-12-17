@@ -4,8 +4,8 @@ import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { claudeArtifactGate } from "../claude/claudeClientTools";
-import { CrewTurn } from "../orchestrator/crewTurn";
 import { crewArtifacts } from "../orchestrator/crewArtifacts";
+import { CrewTurn } from "../orchestrator/crewTurn";
 import { appPathsFor } from "../paths";
 import { AccountVault } from "../pi/accountVault";
 import type { AccountBackend } from "./accountBackend";
@@ -149,7 +149,7 @@ describe("the saved account in the vault", () => {
     status: async () => ({ connected: true }),
     health: async () => ({ state: "healthy" }),
     renew: async () => ({ outcome: "unchanged" }),
-    binding: () => ({ via: "claude-login" }),
+    binding: () => ({ via: "default-login" }),
   });
   const vaultOf = (accounts: object[], artifactAccount?: string) => {
     const paths = appPathsFor(scratchDir("infinitary-artifact-account-"));

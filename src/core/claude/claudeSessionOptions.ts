@@ -16,8 +16,8 @@ import { type ClaudeClientExit, claudeClientSpawn } from "./claudeClientProcess"
 import {
   CLAUDE_REMOVED_CLIENT_TOOLS,
   CLAUDE_WEB_SEARCH_TOOL,
-  claudeKeptClientSkills,
   claudeArtifactGate,
+  claudeKeptClientSkills,
   claudeSkillHooksGate,
   claudeWebSearchGate,
   claudeWebSearchResults,

@@ -1,7 +1,7 @@
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { LOCAL_MACHINE_ID, type SessionBinding } from "../session/session";
-import type { CrewmateSpec } from "./crewSession";
 import type { TaskRuntime } from "./crewRuntime";
+import type { CrewmateSpec } from "./crewSession";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 
 /**
