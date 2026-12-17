@@ -23,7 +23,7 @@ source:
   "#when-a-live-check-cannot-run":
     "9eacaca65498afce"
   "#which-model-reviews":
-    "aafa49e9940f1417"
+    "5950dff341a3ada2"
   "#switch-a-tasks-model":
     "d0c2bc351801c401"
   "#asking-before-merging":
@@ -240,7 +240,7 @@ Une revue indépendante tourne sur un modèle d’un autre fournisseur que celui
 Si aucun autre fournisseur auquel vous êtes connecté n’a de modèle à ce niveau, la revue tourne chez le fournisseur du constructeur.
 
 Votre allocation est la seule exception.
-Quand il reste 10 % ou moins à chaque modèle des autres fournisseurs à ce niveau, ou qu’il consomme des crédits, et que le fournisseur du constructeur y a un modèle avec plus de 10 % restant, la revue reste chez le fournisseur du constructeur.
+Quand chaque modèle des autres fournisseurs à ce niveau est épuisé ou consomme des crédits, et que le fournisseur du constructeur y a un modèle qui a encore de l’allocation, la revue reste chez le fournisseur du constructeur.
 Un modèle d’un autre fournisseur dont l’allocation n’a pas encore été lue prend toujours la revue.
 
 Le **Why this model** de la tâche dit quel modèle fait la revue et nomme celui qui a été écarté.

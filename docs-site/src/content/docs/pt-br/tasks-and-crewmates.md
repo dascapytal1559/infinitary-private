@@ -23,7 +23,7 @@ source:
   "#when-a-live-check-cannot-run":
     "9eacaca65498afce"
   "#which-model-reviews":
-    "aafa49e9940f1417"
+    "5950dff341a3ada2"
   "#switch-a-tasks-model":
     "d0c2bc351801c401"
   "#asking-before-merging":
@@ -240,7 +240,7 @@ Uma revisão independente roda em um modelo de um provedor diferente do que cons
 Quando nenhum outro provedor em que você entrou tem um modelo nesse nível, a revisão roda no provedor de quem construiu a mudança.
 
 Sua franquia é a única exceção.
-Quando todo modelo dos outros provedores nesse nível tem 10% ou menos restante, ou está gastando créditos, e o provedor de quem construiu a mudança tem ali um modelo com mais de 10%, a revisão fica nesse provedor.
+Quando todo modelo dos outros provedores nesse nível está esgotado ou gastando créditos, e o provedor de quem construiu a mudança tem ali um modelo com franquia restante, a revisão fica nesse provedor.
 Um modelo de outro provedor cuja franquia ainda não foi lida continua fazendo a revisão.
 
 O **Why this model** da tarefa diz qual modelo revisa e nomeia o que ficou de lado.

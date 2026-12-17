@@ -23,7 +23,7 @@ source:
   "#when-a-live-check-cannot-run":
     "9eacaca65498afce"
   "#which-model-reviews":
-    "aafa49e9940f1417"
+    "5950dff341a3ada2"
   "#switch-a-tasks-model":
     "d0c2bc351801c401"
   "#asking-before-merging":
@@ -240,7 +240,7 @@ Ein unabhängiges Review läuft auf einem Modell eines anderen Anbieters als dem
 Hat kein anderer Anbieter, bei dem du angemeldet bist, ein Modell auf dieser Stufe, läuft das Review beim Anbieter des Erstellers.
 
 Dein Kontingent ist die einzige Ausnahme.
-Wenn jedes Modell der anderen Anbieter auf dieser Stufe noch 10 % oder weniger hat oder Guthaben verbraucht, und der Anbieter des Erstellers dort ein Modell mit mehr als 10 % hat, bleibt das Review beim Anbieter des Erstellers.
+Wenn jedes Modell der anderen Anbieter auf dieser Stufe aufgebraucht ist oder Guthaben verbraucht, und der Anbieter des Erstellers dort ein Modell mit Restkontingent hat, bleibt das Review beim Anbieter des Erstellers.
 Ein Modell eines anderen Anbieters, dessen Kontingent noch nicht gelesen wurde, übernimmt das Review weiterhin.
 
 **Why this model** in der Aufgabe sagt, welches Modell das Review macht, und nennt das übergangene.

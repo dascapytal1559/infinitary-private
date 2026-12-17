@@ -23,7 +23,7 @@ source:
   "#when-a-live-check-cannot-run":
     "9eacaca65498afce"
   "#which-model-reviews":
-    "aafa49e9940f1417"
+    "5950dff341a3ada2"
   "#switch-a-tasks-model":
     "d0c2bc351801c401"
   "#asking-before-merging":
@@ -240,7 +240,7 @@ Una revisión independiente se hace con un modelo de un proveedor distinto del q
 Si ningún otro proveedor en el que iniciaste sesión tiene un modelo en ese nivel, la revisión se hace en el proveedor de quien construyó el cambio.
 
 Tu asignación es la única excepción.
-Si a todos los modelos de los demás proveedores en ese nivel les queda un 10% o menos, o están gastando créditos, y el proveedor de quien construyó el cambio tiene ahí un modelo con más del 10%, la revisión se queda en ese proveedor.
+Si todos los modelos de los demás proveedores en ese nivel están agotados o están gastando créditos, y el proveedor de quien construyó el cambio tiene ahí un modelo con asignación restante, la revisión se queda en ese proveedor.
 Un modelo de otro proveedor cuya asignación todavía no se ha leído sigue haciendo la revisión.
 
 **Why this model** en la tarea dice qué modelo revisa y nombra el que dejó de lado.

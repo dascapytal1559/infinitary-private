@@ -23,7 +23,7 @@ source:
   "#when-a-live-check-cannot-run":
     "9eacaca65498afce"
   "#which-model-reviews":
-    "aafa49e9940f1417"
+    "5950dff341a3ada2"
   "#switch-a-tasks-model":
     "d0c2bc351801c401"
   "#asking-before-merging":
@@ -240,7 +240,7 @@ Một lượt rà soát độc lập chạy trên một mô hình của nhà cun
 Khi không có nhà cung cấp nào khác mà bạn đã đăng nhập có mô hình ở mức đó, lượt rà soát chạy trên nhà cung cấp của người xây dựng.
 
 Hạn mức gói của bạn là ngoại lệ duy nhất.
-Khi mô hình ở mức đó của mọi nhà cung cấp khác chỉ còn 10% hạn mức hoặc ít hơn, hoặc đang tiêu tín dụng, và nhà cung cấp của người xây dựng có mô hình ở mức đó còn hơn 10%, lượt rà soát ở lại với nhà cung cấp của người xây dựng.
+Khi mọi mô hình ở mức đó của các nhà cung cấp khác đã hết hạn mức hoặc đang tiêu tín dụng, và nhà cung cấp của người xây dựng có mô hình ở mức đó còn hạn mức, lượt rà soát ở lại với nhà cung cấp của người xây dựng.
 Mô hình của một nhà cung cấp khác mà hạn mức chưa được đọc thì vẫn nhận lượt rà soát.
 
 Mục **Vì sao chọn mô hình này** của tác vụ cho biết mô hình nào rà soát và nêu tên mô hình đã bị bỏ qua.
