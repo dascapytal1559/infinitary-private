@@ -1,6 +1,6 @@
 import { modelChoiceLine, modelChoiceSchema } from "@shared/modelChoice";
 import type { CatalogModelView } from "@shared/quota";
-import { CREW_LAST_DAY_FLOOR_PERCENT, CREW_NEAR_FLOOR_PERCENT } from "@shared/quotaSignals";
+import { CREW_NEAR_FLOOR_PERCENT } from "@shared/quotaSignals";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
 import type { QuotaService } from "../quota/quotaService";
@@ -72,6 +72,9 @@ beforeEach(() => {
   vi.setSystemTime(AT);
 });
 afterEach(() => vi.useRealTimers());
+
+/** The last-day floor older versions recorded on a candidate; saved rows still carry it. */
+const SAVED_LAST_DAY_FLOOR_PERCENT = 2;
 
 describe("modelChoiceOf (INF-1714)", () => {
   it("explains a crewmate's model from the readings it was decided on", () => {
@@ -169,8 +172,9 @@ describe("modelChoiceOf (INF-1714)", () => {
     w.db.close();
   });
 
-  // INF-234: Why this model records and states each candidate's applied floor
-  // (2% in a non-budget long cycle's last day vs 10% otherwise).
+  // INF-234: Why this model records and states each candidate's applied floor.
+  // The app no longer writes the 2% last-day floor, but a saved record that
+  // carries it still reads.
   it("records each candidate's applied floor and uses it for Why this model sentences", () => {
     const w = world();
     w.setModels([
@@ -190,7 +194,7 @@ describe("modelChoiceOf (INF-1714)", () => {
         effectivePercentRemaining: 2,
         spendPriority: 14,
         lastsThroughReset: false,
-        floorPercent: CREW_LAST_DAY_FLOOR_PERCENT,
+        floorPercent: SAVED_LAST_DAY_FLOOR_PERCENT,
       },
     ]);
     seedTask(w.tasks, { id: "review-1", title: "Review the change", status: "queued" });
@@ -221,7 +225,7 @@ describe("modelChoiceOf (INF-1714)", () => {
           model: `${CODEX.provider}/${CODEX.id}`,
           picked: false,
           passedOver: true,
-          floorPercent: CREW_LAST_DAY_FLOOR_PERCENT,
+          floorPercent: SAVED_LAST_DAY_FLOOR_PERCENT,
         },
       ],
     });
@@ -244,7 +248,7 @@ describe("modelChoiceOf (INF-1714)", () => {
         effectivePercentRemaining: 8,
         spendPriority: 18,
         lastsThroughReset: false,
-        floorPercent: CREW_LAST_DAY_FLOOR_PERCENT,
+        floorPercent: SAVED_LAST_DAY_FLOOR_PERCENT,
       },
       {
         provider: "codex",
@@ -253,7 +257,7 @@ describe("modelChoiceOf (INF-1714)", () => {
         effectivePercentRemaining: 2,
         spendPriority: 14,
         lastsThroughReset: false,
-        floorPercent: CREW_LAST_DAY_FLOOR_PERCENT,
+        floorPercent: SAVED_LAST_DAY_FLOOR_PERCENT,
       },
     ]);
     seedTask(w.tasks, { id: "last-day-both", title: "Audit both", status: "queued" });
@@ -268,7 +272,7 @@ describe("modelChoiceOf (INF-1714)", () => {
       model: both?.choice,
     });
     const bothChoice = modelChoiceOf(w.record("last-day-both"), new DecisionStore(w.db));
-    expect(bothChoice?.floorPercent).toBe(CREW_LAST_DAY_FLOOR_PERCENT);
+    expect(bothChoice?.floorPercent).toBe(SAVED_LAST_DAY_FLOOR_PERCENT);
     expect(
       bothChoice &&
         modelChoiceLine(bothChoice, (id) =>

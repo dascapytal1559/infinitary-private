@@ -79,7 +79,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 describe("INF-443 learned placed-work ranking", () => {
-  it("replays the twelve-task burst through Router commits: two Grok, then ten Codex; the raw meter is unchanged", () => {
+  it("replays the twelve-task burst through Router commits: four Grok, then eight Codex; the raw meter is unchanged", () => {
     vi.useFakeTimers();
     vi.setSystemTime(AT);
     const w = world();
@@ -120,9 +120,10 @@ describe("INF-443 learned placed-work ranking", () => {
         )!.choice!.provider,
       );
     }
-    // Grok's week is nearer its reset, so it takes a second task before its
-    // charged share falls under Codex's.
-    expect(picked).toEqual(["xai", "xai", ...Array<string>(10).fill("openai-codex")]);
+    // Grok's week is 33.9 hours from its reset, so it weighs 6.7 on the steep
+    // part of the curve and takes four tasks before its charged share falls
+    // under Codex's.
+    expect(picked).toEqual(["xai", "xai", "xai", "xai", ...Array<string>(8).fill("openai-codex")]);
     const facts = w.db
       .prepare("SELECT facts_json FROM decisions WHERE task_id = 'audit-1' AND kind = 'routing'")
       .get() as { facts_json: string };
@@ -301,7 +302,9 @@ describe("INF-443 learned placed-work ranking", () => {
       expect(routed.map((route) => route?.choice?.provider)).toEqual([
         GROK.provider,
         GROK.provider,
-        ...ids.slice(2).map(() => CODEX.provider),
+        GROK.provider,
+        GROK.provider,
+        ...ids.slice(4).map(() => CODEX.provider),
       ]);
       const failed = h.router.inOrder(async () => {
         throw new Error("placement refused");
@@ -319,9 +322,9 @@ describe("INF-443 learned placed-work ranking", () => {
     vi.setSystemTime(AT);
     const w = world();
     w.learn();
-    // 14% of Grok's week still scores above Codex's 84% until one task's
+    // 7% of Grok's week still scores above Codex's 84% until one task's
     // charge is counted against it.
-    const rows = [row("grok", "home-grok", 14), row("codex", "home-codex", 84)];
+    const rows = [row("grok", "home-grok", 7), row("codex", "home-codex", 84)];
     const catalog = buildModelsCatalog([GROK, CODEX], rows, new Date(AT).toISOString(), AT);
     const router = new Router({
       settings: w.settings,
@@ -736,7 +739,7 @@ describe("INF-443 learned placed-work ranking", () => {
     const scored = w.scores.score(reading, AT, undefined, w.scores.data(AT));
     expect(scored.lastsThroughReset).toBe(false);
     expect(scored.band).toBe("room");
-    expect(w.scores.score(row("grok", "mini-grok", 9), AT, undefined, w.scores.data(AT)).band).toBe(
+    expect(w.scores.score(row("grok", "mini-grok", 0), AT, undefined, w.scores.data(AT)).band).toBe(
       "near_floor",
     );
     w.db.close();

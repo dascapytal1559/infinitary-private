@@ -76,7 +76,7 @@ function serves(spent: number) {
 
 describe("a budgeted connection beside a subscription on pace", () => {
   it("serves the start while its spending is behind an even pace to the budget", () => {
-    expect(serves(2)).toEqual({ provider: custom.provider, id: custom.id });
+    expect(serves(1)).toEqual({ provider: custom.provider, id: custom.id });
   });
 
   it("yields once its spending is ahead of that pace", () => {
@@ -150,7 +150,7 @@ describe("a budgeted connection beside a subscription on pace", () => {
 
 /**
  * Two OpenRouter accounts on the home, one with a $10 day budget that has
- * spent $2 by noon, behind an even pace. The captain's answer on this
+ * spent $1 by noon, behind an even pace (a Codex week with 3.5 days left weighs 1.7, so $2 no longer clears it). The captain's answer on this
  * change's review (INF-10023): a provider is measured by budget only while
  * every enabled account of it has one, so the account without a budget
  * keeps ranking as one no allowance is read for.
@@ -163,7 +163,7 @@ function openRouterServes(budgeted: readonly string[]) {
   };
   const ledger: AccountSpend[] = budgeted.map((accountId) => ({
     accountId,
-    cost: 2,
+    cost: 1,
     records: 3,
     unpriced: 0,
     uncounted: 0,

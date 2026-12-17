@@ -207,7 +207,7 @@ An independent review runs on a model from another provider than the one that bu
 When no other provider you signed in to has a model at that level, the review runs on the builder's provider.
 
 Your allowance is the one exception.
-When every other provider's model at that level has 10% or less left, or is spending credits, and the builder's provider has a model there with more than 10% left, the review stays on the builder's provider.
+When every other provider's model at that level is used up or spending credits, and the builder's provider has a model there with allowance left, the review stays on the builder's provider.
 Another provider's model whose allowance has not been read yet still takes the review.
 
 The task's **Why this model** says which model reviews and names the one it passed over.

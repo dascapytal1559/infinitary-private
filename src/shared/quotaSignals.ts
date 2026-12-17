@@ -40,18 +40,44 @@ const SPEND_PRIORITY_CLAMP = 100;
 /** A window of five hours or less caps a burst; it is not what expires unused. */
 const SESSION_MAX_SECONDS = 5 * 3600;
 const DAY_SECONDS = 86_400;
-/** The weight inside a long cycle's last day, above anything further out. */
-const LAST_DAY_WEIGHT = 10;
+/** Days to the reset at and beyond which an expiring allowance weighs nothing extra (×1). */
+export const EXPIRY_WEIGHT_START_DAYS = 7;
+/** Days to the reset where the weight reaches ×2 and the steeper line begins. */
+export const EXPIRY_WEIGHT_RAMP_DAYS = 2;
+/** Days to the reset at and inside which the weight stays at ×10. */
+export const EXPIRY_WEIGHT_LAST_DAY_DAYS = 1;
+export const EXPIRY_WEIGHT_RAMP = 2;
+export const EXPIRY_WEIGHT_LAST_DAY = 10;
 
 /**
- * 1 with a week or more left, rising to 2 a day out, then the last-day cliff.
+ * The weight of an allowance by days to its reset: 1 at seven days or more,
+ * a line to 2 at two days, a steeper line to 10 at one day, 10 inside it.
  * A cycle of a day or less is always inside its last day, so it gets no weight.
+ * The slow part divides by 5, not by the week's 6, so it meets the line to 2
+ * exactly at the turn.
  */
+export function expiryWeightForDays(days: number): number {
+  if (days >= EXPIRY_WEIGHT_START_DAYS) return 1;
+  if (days >= EXPIRY_WEIGHT_RAMP_DAYS) {
+    return (
+      1 +
+      ((EXPIRY_WEIGHT_START_DAYS - days) / (EXPIRY_WEIGHT_START_DAYS - EXPIRY_WEIGHT_RAMP_DAYS)) *
+        (EXPIRY_WEIGHT_RAMP - 1)
+    );
+  }
+  if (days > EXPIRY_WEIGHT_LAST_DAY_DAYS) {
+    return (
+      EXPIRY_WEIGHT_RAMP +
+      ((EXPIRY_WEIGHT_RAMP_DAYS - days) / (EXPIRY_WEIGHT_RAMP_DAYS - EXPIRY_WEIGHT_LAST_DAY_DAYS)) *
+        (EXPIRY_WEIGHT_LAST_DAY - EXPIRY_WEIGHT_RAMP)
+    );
+  }
+  return EXPIRY_WEIGHT_LAST_DAY;
+}
+
 function expiryWeight(cycleSeconds: number, remainingSeconds: number): number {
   if (cycleSeconds <= DAY_SECONDS) return 1;
-  const days = remainingSeconds / DAY_SECONDS;
-  if (days < 1) return LAST_DAY_WEIGHT;
-  return days >= 7 ? 1 : 1 + (7 - days) / 6;
+  return expiryWeightForDays(remainingSeconds / DAY_SECONDS);
 }
 
 export type WindowSignals =
@@ -285,15 +311,10 @@ export function scopeSignals(input: {
     spendPriority = Math.max(-SPEND_PRIORITY_CLAMP, Math.min(SPEND_PRIORITY_CLAMP, score));
   }
 
-  // A non-budget long cycle in its last day is drained down to the lower floor.
-  const windowFloor = (entry: (typeof perWindow)[number]): number => {
-    if (isBudgetWindow(entry)) return CREW_NEAR_FLOOR_PERCENT;
-    const { resetsAtMs } = entry.window;
-    // A reset already past is a stale reading, not a last day.
-    const left = resetsAtMs === undefined ? 0 : resetsAtMs - input.nowMs;
-    const lastDay = cycleOf(entry) > DAY_SECONDS && left > 0 && left < DAY_SECONDS * 1000;
-    return lastDay ? CREW_LAST_DAY_FLOOR_PERCENT : CREW_NEAR_FLOOR_PERCENT;
-  };
+  // Only a spending budget keeps a line above empty: it caps real money. An
+  // allowance with anything left ranks by spend priority alone.
+  const windowFloor = (entry: (typeof perWindow)[number]): number =>
+    isBudgetWindow(entry) ? CREW_NEAR_FLOOR_PERCENT : 0;
   let triggeredFloor: number | undefined;
   let limitingFloor: number | undefined;
   for (const entry of perWindow) {
@@ -309,7 +330,7 @@ export function scopeSignals(input: {
   const floorPercent =
     effectivePercentRemaining === undefined
       ? undefined
-      : (triggeredFloor ?? limitingFloor ?? CREW_NEAR_FLOOR_PERCENT);
+      : (triggeredFloor ?? limitingFloor ?? 0);
 
   return {
     scope: input.scope,
@@ -452,20 +473,20 @@ export function compareSpendRank(a: SpendRank, b: SpendRank): number {
 }
 
 /**
- * The near-floor boundary of crew routing (INF-1714, the captain's choice of
- * 10%): a known allowance at or below it ranks after every allowance above
- * it, whatever its score. It matches the meter's danger boundary; it is not
- * the first mate's 15% reserve.
+ * The near-floor line of a spending budget (INF-1714), which caps real money:
+ * a known budget at or below it ranks after every allowance above it. An
+ * allowance with anything left has no line; it ranks by spend priority alone.
+ * It is not the first mate's 15% reserve. Saved records that carry a 10% or
+ * 2% floorPercent still read as they were written.
  */
 export const CREW_NEAR_FLOOR_PERCENT = 10;
-/** The near-floor of a cycle longer than a day inside its last 24 hours. */
-export const CREW_LAST_DAY_FLOOR_PERCENT = 2;
 
 /**
- * The four crew allowance bands, in order (INF-1714): room - above the
- * floor, a known score, projected to last through every reset; conserve -
- * above the floor, a known score, projected to run out first; near-floor -
- * a known allowance at or below the floor; unknown - no usable reading.
+ * The four crew allowance bands, in order (INF-1714): room - with something
+ * left, a known score, projected to last through every reset; conserve -
+ * with something left, a known score, projected to run out first; near-floor -
+ * a used-up allowance, or a spending budget at or below its line; unknown -
+ * no usable reading.
  * Room and conserve name the runway and rank as one tier (`bandTier`).
  * A band is read from the unadjusted reading only: an estimate of placed
  * work orders candidates inside a tier and never moves one between bands.

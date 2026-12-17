@@ -74,9 +74,9 @@ export const modelChoiceCandidateSchema = z.object({
    */
   onCredits: z.literal(true).optional(),
   /**
-   * The near-floor percentage that applied to this model (2 in a non-budget
-   * long cycle's last day, 10 otherwise); absent on older rows, which fall
-   * back to `ModelChoice.floorPercent`.
+   * The near-floor percentage that applied to this model (10 for a spending
+   * budget, 0 for an allowance; rows saved before that carry 10 or a last-day
+   * 2); absent on older rows, which fall back to `ModelChoice.floorPercent`.
    */
   floorPercent: z.number().optional(),
   percentRemaining: z.number().optional(),
