@@ -3,7 +3,7 @@ import type { PhonePushKeyView } from "@shared/phonePushKey";
 import { useEffect, useState } from "react";
 import { Button, Input } from "../design";
 import { ConsentDialog } from "../design/core/ConsentDialog";
-import { SettingRow } from "./settingRows";
+import { SettingError, SettingRow } from "./settingRows";
 
 /** Where Apple lists the keys its push service takes. */
 const APPLE_KEYS_URL = "developer.apple.com/account/resources/authkeys";
@@ -21,6 +21,7 @@ export function PhonePushKeyRow() {
   const [keyId, setKeyId] = useState("");
   const [teamId, setTeamId] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -48,38 +49,49 @@ export function PhonePushKeyRow() {
       setProblem(m.settingsPushKeyInvalid());
       return;
     }
-    const sent = { p8, keyId: id, teamId: team };
-    close();
-    void window.infinitary.devices.setPushKey(sent).then(
-      (next) => {
-        setView(next);
-        setProblem(next.refused ? m.settingsPushKeyInvalid() : null);
-      },
-      () => setProblem(m.settingsPushKeyNotKept()),
-    );
+    setSaving(true);
+    setProblem(null);
+    // The dialog stays open until the key is kept, so a refusal leaves what was
+    // pasted for another try; only a kept key or Not now clears the fields.
+    void window.infinitary.devices
+      .setPushKey({ p8, keyId: id, teamId: team })
+      .then(
+        (next) => {
+          setView(next);
+          if (next.refused) setProblem(m.settingsPushKeyInvalid());
+          else close();
+        },
+        () => setProblem(m.settingsPushKeyNotKept()),
+      )
+      .finally(() => setSaving(false));
+  };
+  const remove = () => {
+    setProblem(null);
+    void window.infinitary.devices.removePushKey().then(setView, () => {});
   };
 
   return (
     <>
       <SettingRow
         id="phone-push-key"
-        error={problem}
+        error={open ? null : problem}
         title={m.settingsPushKeyHeading()}
         description={m.settingsPushKeyDescription()}
         detail={view.kept ? m.settingsPushKeyKept() : m.settingsPushKeyNone()}
         control={
           <span style={{ display: "flex", gap: "var(--space-2)" }}>
-            <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setProblem(null);
+                setOpen(true);
+              }}
+            >
               {m.settingsPushKeySet()}
             </Button>
             {view.kept && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() =>
-                  void window.infinitary.devices.removePushKey().then(setView, () => {})
-                }
-              >
+              <Button variant="ghost" size="sm" onClick={remove}>
                 {m.settingsPushKeyRemove()}
               </Button>
             )}
@@ -91,7 +103,7 @@ export function PhonePushKeyRow() {
           title={m.settingsPushKeyHeading()}
           facts={[[m.settingsPushKeyHeading(), m.settingsPushKeyNote()]]}
           act={m.settingsPushKeySave()}
-          actDisabled={!p8.trim() || !keyId.trim() || !teamId.trim()}
+          actDisabled={saving || !p8.trim() || !keyId.trim() || !teamId.trim()}
           onClose={close}
           onAct={save}
         >
@@ -125,6 +137,7 @@ export function PhonePushKeyRow() {
             <span style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)" }}>
               {APPLE_KEYS_URL}
             </span>
+            <SettingError error={problem} surface="phone-push-key" />
           </div>
         </ConsentDialog>
       )}
