@@ -122,10 +122,6 @@
         "settingsForkStar",
         "settingsForkUnstar"
       ]
-    },
-    {
-      "reason": "The fork's crew grouping switch is the iPhone and iPad's own setting (FORK.md); Android's switch is still the computer's, which keeps upstream's scope words.",
-      "phrases": ["phoneSettingsCrewGroupingDeviceScope"]
     }
   ],
   "android": [

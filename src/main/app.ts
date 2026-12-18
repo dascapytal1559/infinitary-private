@@ -34,7 +34,7 @@ import { viewTailscale } from "@core/tailscale/privateNetwork";
 import { computerTrustSettled, trustComputerRootsInBackground } from "@core/trustedRoots";
 import { channelPolicyOf } from "@core/update/channelLock";
 import { DEV_STARTER_SETTING, markStarted } from "@core/update/devStarter";
-import { keepRecordBeforeForkBuild, readForkBuild } from "@core/update/forkUpdates";
+import { readForkBuild } from "@core/update/forkUpdates";
 import { createInstalledUpdateChecker } from "@core/update/updateChecker";
 import { crewWorkHeldThere } from "@core/update/updateHold";
 import { configureWindowsGit, findWindowsGit } from "@core/windowsGit";
@@ -1330,7 +1330,10 @@ export async function startApp(
         try {
           // Loaded here alone: it opens the record, which a window beside a run never does.
           const kept = forkBuild
-            ? keepRecordBeforeForkBuild(dataDir, forkBuild)
+            ? (await import("@core/update/forkRecordCopy")).keepRecordBeforeForkBuild(
+                dataDir,
+                forkBuild,
+              )
             : (await import("@core/storage/sourceRunCopy")).keepRecordBeforeSourceRun(dataDir);
           if (kept)
             console.warn(

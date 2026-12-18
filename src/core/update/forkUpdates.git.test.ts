@@ -17,12 +17,8 @@ import { openDatabase } from "../storage/db";
 import { recordPersistedFormat } from "../storage/savedDataCompatibility";
 import { SOURCE_RUN_COPY_DIR } from "../storage/sourceRunCopy";
 import { git } from "../workspace/git";
-import {
-  createForkUpdateChecker,
-  type ForkUpdateChecker,
-  keepRecordBeforeForkBuild,
-  readForkBuild,
-} from "./forkUpdates";
+import { keepRecordBeforeForkBuild } from "./forkRecordCopy";
+import { createForkUpdateChecker, type ForkUpdateChecker, readForkBuild } from "./forkUpdates";
 import { createUpdateSaving } from "./updateWork";
 
 // The captain's ask for the fork: build main once it is past the installed

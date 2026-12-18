@@ -164,6 +164,7 @@ describe("an administrator step's card", () => {
       ["defer", false],
       ["failed", false],
       ["run-with-password", true],
+      ["confirm", false],
       [REQUIRED_ACTION_TERMINAL, false],
     ]);
     const press = stepPasswordPress(first);

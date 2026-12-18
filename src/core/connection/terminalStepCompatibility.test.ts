@@ -86,6 +86,7 @@ describe("an administrator step as each window reads it", () => {
     expect(ids(read)).toEqual([
       ["defer", false],
       ["failed", false],
+      ["confirm", false],
       ["run-in-terminal", true],
     ]);
   });
@@ -127,6 +128,7 @@ describe("which windows draw the password field", () => {
       ["defer", false],
       ["failed", false],
       ["run-with-password", true],
+      ["confirm", false],
     ]);
   });
 

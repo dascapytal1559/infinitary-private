@@ -22,11 +22,6 @@ import { UPDATE_LATER, UPDATE_PROBLEMS } from "@shared/updateWords";
 import { z } from "zod";
 import { holderAlive } from "../helper/lock";
 import { hostEnv } from "../hostEnv";
-import {
-  formatChangeDue,
-  keepRecordBeforeSourceRun,
-  SOURCE_RUN_COPY_DIR,
-} from "../storage/sourceRunCopy";
 import { git } from "../workspace/git";
 import type { UpdateChecker } from "./updateChecker";
 import { type UpdateSaving, withUpdateWork } from "./updateWork";
@@ -53,8 +48,6 @@ const BRANCH = "main";
 const EVERY_MS = 30_000;
 /** Holds the process id of the go-live script while it installs a build. */
 const INSTALLING_FILE = "installing";
-/** In the record copy: the build it was kept before. */
-const KEPT_FOR_FILE = "fork-commit";
 /** In a build's folder: the step its go-live script is at (`FORK_BUILD_PROGRESS`). */
 const PROGRESS_FILE = "progress";
 /** The checkout's remote of the project this fork departs from, and how often its main is fetched. */
@@ -109,25 +102,6 @@ export function readForkBuild(resourcesDir: string): ForkBuild | null {
   } catch {
     return null;
   }
-}
-
-/**
- * Before a build of the fork first opens a record it would migrate, it keeps
- * upstream's copy of the record (`keepRecordBeforeSourceRun`), which is what
- * `go-live.sh` restores when the build does not start. A second start of the
- * same build keeps that first copy: the record may be part migrated by then.
- */
-export function keepRecordBeforeForkBuild(
-  dataDir: string,
-  build: ForkBuild,
-  copy?: (from: string, to: string) => void,
-): string | null {
-  if (!formatChangeDue(dataDir)) return null;
-  const mark = join(dataDir, SOURCE_RUN_COPY_DIR, KEPT_FOR_FILE);
-  if (existsSync(mark) && readFileSync(mark, "utf8") === build.commit) return null;
-  const kept = keepRecordBeforeSourceRun(dataDir, copy);
-  if (kept) writeFileSync(join(kept, KEPT_FOR_FILE), build.commit);
-  return kept;
 }
 
 export type ForkUpdateOptions = {
