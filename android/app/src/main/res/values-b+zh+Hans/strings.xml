@@ -3315,6 +3315,7 @@
     <string name="panelChangePrivateSiteRemove">收回任务浏览器可访问的私有站点</string>
     <string name="panelChangeProjectBatchAnswer">回答项目的批次问题</string>
     <string name="panelChangeProjectBatchControl">开始、暂停、恢复或停止项目的批次</string>
+    <string name="panelChangeProjectLabels">项目标签</string>
     <string name="panelChangeProjectMove">仓库所在的项目</string>
     <string name="panelChangeProjectName">项目的名称</string>
     <string name="panelChangeProjectRunsOn">运行项目任务的电脑</string>

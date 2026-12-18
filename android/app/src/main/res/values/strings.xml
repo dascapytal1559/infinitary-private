@@ -3433,6 +3433,7 @@
     <string name="panelChangePrivateSiteRemove">Take back a private site a task browser may reach</string>
     <string name="panelChangeProjectBatchAnswer">Answer a project\'s batch question</string>
     <string name="panelChangeProjectBatchControl">Start, pause, resume or stop a project\'s batches</string>
+    <string name="panelChangeProjectLabels">Project labels</string>
     <string name="panelChangeProjectMove">Which project a repository is in</string>
     <string name="panelChangeProjectName">A project\'s name</string>
     <string name="panelChangeProjectRunsOn">Which computer runs a project\'s tasks</string>

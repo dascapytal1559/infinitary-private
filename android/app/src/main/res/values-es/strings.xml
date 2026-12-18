@@ -3551,6 +3551,7 @@
     <string name="panelChangePrivateSiteRemove">Retirar un sitio privado que puede abrir el navegador de una tarea</string>
     <string name="panelChangeProjectBatchAnswer">Responder la pregunta de lote de un proyecto</string>
     <string name="panelChangeProjectBatchControl">Iniciar, pausar, reanudar o detener los lotes de un proyecto</string>
+    <string name="panelChangeProjectLabels">Etiquetas de proyecto</string>
     <string name="panelChangeProjectMove">En qué proyecto está un repositorio</string>
     <string name="panelChangeProjectName">El nombre de un proyecto</string>
     <string name="panelChangeProjectRunsOn">Qué computadora ejecuta las tareas de un proyecto</string>

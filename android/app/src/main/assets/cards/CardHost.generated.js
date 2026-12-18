@@ -97483,6 +97483,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Start, pause, resume or stop a project's batches`;
   }
+  function panelChangeProjectLabels() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسميات المشاريع`;
+      case "de":
+        return `Projektbeschriftungen`;
+      case "es":
+        return `Etiquetas de proyecto`;
+      case "fr":
+        return `Étiquettes de projet`;
+      case "ja":
+        return `プロジェクトの表示`;
+      case "ko":
+        return `프로젝트 라벨`;
+      case "pl":
+        return `Podpisy projektów`;
+      case "pt-BR":
+        return `Rótulos de projeto`;
+      case "ru":
+        return `Метки проектов`;
+      case "vi":
+        return `Nhãn dự án`;
+      case "zh-Hans":
+        return `项目标签`;
+      case "zh-Hant":
+        return `專案標籤`;
+      case "en-XA":
+        return `[Þŕöĵéçţ ļáƀéļš ~~~~~]`;
+      case "ar-XB":
+        return `‮Project labels‬`;
+    }
+    return `Project labels`;
+  }
   function panelChangeProjectMove() {
     switch (currentLanguage()) {
       case "ar":
@@ -246555,6 +246588,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangePrivateSiteRemove,
     panelChangeProjectBatchAnswer,
     panelChangeProjectBatchControl,
+    panelChangeProjectLabels,
     panelChangeProjectMove,
     panelChangeProjectName,
     panelChangeProjectRunsOn,
@@ -253163,6 +253197,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangePrivateSiteRemove": [],
     "panelChangeProjectBatchAnswer": [],
     "panelChangeProjectBatchControl": [],
+    "panelChangeProjectLabels": [],
     "panelChangeProjectMove": [],
     "panelChangeProjectName": [],
     "panelChangeProjectRunsOn": [],

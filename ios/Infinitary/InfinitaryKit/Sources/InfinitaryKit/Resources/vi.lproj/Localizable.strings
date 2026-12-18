@@ -2958,6 +2958,7 @@
 "panelChangePrivateSiteRemove" = "Thu hồi một trang riêng tư mà trình duyệt tác vụ được phép truy cập";
 "panelChangeProjectBatchAnswer" = "Trả lời câu hỏi về lô của một dự án";
 "panelChangeProjectBatchControl" = "Bắt đầu, tạm dừng, tiếp tục hoặc dừng các lô của một dự án";
+"panelChangeProjectLabels" = "Nhãn dự án";
 "panelChangeProjectMove" = "Dự án chứa một kho lưu trữ";
 "panelChangeProjectName" = "Tên của một dự án";
 "panelChangeProjectRunsOn" = "Máy tính chạy các tác vụ của một dự án";

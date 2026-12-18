@@ -58,6 +58,7 @@
   "panelChangePrivateSiteRemove": "Take back a private site a task browser may reach",
   "panelChangeProjectBatchAnswer": "Answer a project's batch question",
   "panelChangeProjectBatchControl": "Start, pause, resume or stop a project's batches",
+  "panelChangeProjectLabels": "Project labels",
   "panelChangeProjectMove": "Which project a repository is in",
   "panelChangeProjectName": "A project's name",
   "panelChangeProjectRunsOn": "Which computer runs a project's tasks",

@@ -3905,6 +3905,7 @@
     <string name="panelChangePrivateSiteRemove">سحب موقع خاص يمكن لمتصفح مهمة الوصول إليه</string>
     <string name="panelChangeProjectBatchAnswer">الإجابة عن سؤال دفعة مشروع</string>
     <string name="panelChangeProjectBatchControl">بدء دفعات مشروع أو إيقافها مؤقتًا أو استئنافها أو إيقافها</string>
+    <string name="panelChangeProjectLabels">تسميات المشاريع</string>
     <string name="panelChangeProjectMove">المشروع الذي يضم مستودعًا</string>
     <string name="panelChangeProjectName">اسم مشروع</string>
     <string name="panelChangeProjectRunsOn">الحاسوب الذي ينفّذ مهام مشروع</string>

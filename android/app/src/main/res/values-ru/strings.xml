@@ -3669,6 +3669,7 @@
     <string name="panelChangePrivateSiteRemove">Убрать частный сайт, доступный браузеру задачи</string>
     <string name="panelChangeProjectBatchAnswer">Ответить на вопрос проекта о пакетах</string>
     <string name="panelChangeProjectBatchControl">Запустить, поставить на паузу, возобновить или остановить пакеты проекта</string>
+    <string name="panelChangeProjectLabels">Метки проектов</string>
     <string name="panelChangeProjectMove">В каком проекте находится репозиторий</string>
     <string name="panelChangeProjectName">Название проекта</string>
     <string name="panelChangeProjectRunsOn">Какой компьютер выполняет задачи проекта</string>

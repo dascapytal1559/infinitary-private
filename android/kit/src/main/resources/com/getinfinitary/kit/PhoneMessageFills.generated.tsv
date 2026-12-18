@@ -3075,6 +3075,7 @@ panelChangePersonalResources
 panelChangePrivateSiteRemove		
 panelChangeProjectBatchAnswer		
 panelChangeProjectBatchControl		
+panelChangeProjectLabels		
 panelChangeProjectMove		
 panelChangeProjectName		
 panelChangeProjectRunsOn		

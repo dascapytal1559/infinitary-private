@@ -3315,6 +3315,7 @@
     <string name="panelChangePrivateSiteRemove">タスクのブラウザが開ける非公開サイトを取り消す</string>
     <string name="panelChangeProjectBatchAnswer">プロジェクトのバッチの質問に答える</string>
     <string name="panelChangeProjectBatchControl">プロジェクトの一括プルリクエストを開始、一時停止、再開、停止する</string>
+    <string name="panelChangeProjectLabels">プロジェクトの表示</string>
     <string name="panelChangeProjectMove">リポジトリが属するプロジェクト</string>
     <string name="panelChangeProjectName">プロジェクトの名前</string>
     <string name="panelChangeProjectRunsOn">プロジェクトのタスクを実行するコンピュータ</string>

@@ -3669,6 +3669,7 @@
     <string name="panelChangePrivateSiteRemove">Cofnij dostęp przeglądarki zadania do strony prywatnej</string>
     <string name="panelChangeProjectBatchAnswer">Odpowiedz na pytanie projektu o pakiet</string>
     <string name="panelChangeProjectBatchControl">Uruchom, zapauzuj, wznów lub przerwij pakiety projektu</string>
+    <string name="panelChangeProjectLabels">Podpisy projektów</string>
     <string name="panelChangeProjectMove">W którym projekcie jest repozytorium</string>
     <string name="panelChangeProjectName">Nazwa projektu</string>
     <string name="panelChangeProjectRunsOn">Który komputer wykonuje zadania projektu</string>

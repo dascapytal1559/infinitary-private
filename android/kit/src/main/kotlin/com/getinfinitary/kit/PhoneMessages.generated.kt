@@ -3081,6 +3081,7 @@ object PhoneMessages {
     fun `panelChangePrivateSiteRemove`(): String = PhoneWords.format("panelChangePrivateSiteRemove", listOf())
     fun `panelChangeProjectBatchAnswer`(): String = PhoneWords.format("panelChangeProjectBatchAnswer", listOf())
     fun `panelChangeProjectBatchControl`(): String = PhoneWords.format("panelChangeProjectBatchControl", listOf())
+    fun `panelChangeProjectLabels`(): String = PhoneWords.format("panelChangeProjectLabels", listOf())
     fun `panelChangeProjectMove`(): String = PhoneWords.format("panelChangeProjectMove", listOf())
     fun `panelChangeProjectName`(): String = PhoneWords.format("panelChangeProjectName", listOf())
     fun `panelChangeProjectRunsOn`(): String = PhoneWords.format("panelChangeProjectRunsOn", listOf())

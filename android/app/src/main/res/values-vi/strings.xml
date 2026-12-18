@@ -3315,6 +3315,7 @@
     <string name="panelChangePrivateSiteRemove">Thu hồi một trang riêng tư mà trình duyệt tác vụ được phép truy cập</string>
     <string name="panelChangeProjectBatchAnswer">Trả lời câu hỏi về lô của một dự án</string>
     <string name="panelChangeProjectBatchControl">Bắt đầu, tạm dừng, tiếp tục hoặc dừng các lô của một dự án</string>
+    <string name="panelChangeProjectLabels">Nhãn dự án</string>
     <string name="panelChangeProjectMove">Dự án chứa một kho lưu trữ</string>
     <string name="panelChangeProjectName">Tên của một dự án</string>
     <string name="panelChangeProjectRunsOn">Máy tính chạy các tác vụ của một dự án</string>

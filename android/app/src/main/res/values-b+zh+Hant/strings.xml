@@ -3315,6 +3315,7 @@
     <string name="panelChangePrivateSiteRemove">收回任務瀏覽器可存取的私人網站</string>
     <string name="panelChangeProjectBatchAnswer">回答專案的批次問題</string>
     <string name="panelChangeProjectBatchControl">開始、暫停、繼續或停止專案的批次</string>
+    <string name="panelChangeProjectLabels">專案標籤</string>
     <string name="panelChangeProjectMove">儲存庫所在的專案</string>
     <string name="panelChangeProjectName">專案的名稱</string>
     <string name="panelChangeProjectRunsOn">執行專案任務的電腦</string>
