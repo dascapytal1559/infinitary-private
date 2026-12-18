@@ -79,6 +79,12 @@ struct MessageComposer: View {
         session.canTakeBack ? PhoneTakeBack.replaces(replacing, newest: session.stripRounds.first) : nil
     }
 
+    /// While the box holds the software keyboard the last turn steps aside, so the card above takes its room; it comes
+    /// back as the keyboard closes (docs/ios.md, "Cards on the phone").
+    private var showsLastTurn: Bool {
+        !session.stripRounds.isEmpty && !compact && !messageContext.replyTucked && !(focused && messageContext.keyboardUp)
+    }
+
     typealias Photo = PhonePhoto
     private var photoSizes: [Int] { photos.map(\.data.count) }
 
@@ -86,7 +92,7 @@ struct MessageComposer: View {
         VStack(alignment: .leading, spacing: PhoneTheme.space2) {
             // INF-589 item 17: on its side an iPhone gives the card this height; the last turn returns upright.
             // With the box at the top for Apple Pencil the strip stands under it, so the box stays put as the lines change.
-            if !session.stripRounds.isEmpty, !compact, !messageContext.replyTucked, !messageContext.pencilRoom {
+            if showsLastTurn, !messageContext.pencilRoom {
                 lastTurn(session.stripRounds)
             }
             // The Mac's mark on a recalled draft: an Edit put the newest message's words back, and the next send replaces
@@ -152,7 +158,7 @@ struct MessageComposer: View {
                     .opacity(session.canMessage ? 1 : 0.5)
                     .phoneInput(floating: true)
             }
-            if !session.stripRounds.isEmpty, !compact, !messageContext.replyTucked, messageContext.pencilRoom {
+            if showsLastTurn, messageContext.pencilRoom {
                 lastTurn(session.stripRounds)
             }
             if loading { ProgressView(PhoneMessages.phoneComposerAddingPhotos()) }

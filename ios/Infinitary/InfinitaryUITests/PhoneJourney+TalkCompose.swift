@@ -338,8 +338,12 @@ extension PhoneJourney {
         let words = try XCTUnwrap(fixture["text"] as? String)
         addPhoneJourneyPhoto(app: app)
         let input = app.textFields["message-box"]
+        // The captain's ask: while the message box holds the keyboard the last turn above it steps aside for the card.
+        let lastTurn = app.descendants(matching: .any)["last-turn-you"]
+        XCTAssertTrue(lastTurn.waitForPresence(timeout: 10), app.debugDescription)
         focusForPhoneTyping(input, in: app); input.typeText(words)
-        picture("message-and-photo")
+        XCTAssertTrue(lastTurn.waitForAbsence(timeout: 10), "The last turn steps aside while the box types: \(app.debugDescription)")
+        try await appearances("message-and-photo", showing: input)
         let beforeDraft = try await home("talk-state", method: "GET")
         try await verifyComposerDraft(words)
         let afterDraft = try await home("talk-state", method: "GET")
