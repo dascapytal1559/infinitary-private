@@ -1,5 +1,5 @@
 import { DEFAULT_DICTATION } from "@shared/dictation";
-import { type Appearance, appearanceSchema } from "@shared/preferences";
+import { type Appearance, appearanceSchema, DEFAULT_CREW_LABELS } from "@shared/preferences";
 import { startFollowing, stopFollowing } from "@shared/themeFollow";
 import { describe, expect, it } from "vitest";
 import { openInMemoryDatabase } from "./db";
@@ -165,6 +165,20 @@ describe("SettingsStore preferences", () => {
     settings.setAppearance({ theme: "light", projectLabels: "icons" });
     expect(readRow("project-labels")).toBeUndefined();
     expect(new SettingsStore(db).getAppearance().projectLabels).toBeUndefined();
+  });
+
+  // INF-14053's plan: No grouping is kept in the same row, never in the look
+  // an older build reads strictly, and By computer removes the row again.
+  it("keeps No grouping in the crew grouping row, and drops the row for By computer", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const readRow = (key: string) =>
+      db.prepare("SELECT value FROM settings WHERE key = ?").get(key);
+    settings.setAppearance({ theme: "dark", crewGrouping: "none" });
+    expect(new SettingsStore(db).getAppearance().crewGrouping).toBe("none");
+    expect(String((readRow("appearance") as { value: string }).value)).not.toContain("none");
+    settings.setAppearance({ theme: "dark", crewGrouping: "computer" });
+    expect(readRow("crew-grouping")).toBeUndefined();
   });
 
   // INF-10197's approved plan: "Show views side by side on wide windows" is
@@ -428,6 +442,7 @@ describe("SettingsStore preferences", () => {
       washStrength: 40,
       size: 100,
       showCrewModelNames: true,
+      crewLabels: DEFAULT_CREW_LABELS,
     });
   });
 
@@ -440,6 +455,7 @@ describe("SettingsStore preferences", () => {
       washStrength: 35,
       size: 100,
       showCrewModelNames: true,
+      crewLabels: DEFAULT_CREW_LABELS,
     });
   });
 
@@ -455,6 +471,7 @@ describe("SettingsStore preferences", () => {
       washStrength: 40,
       size: 100,
       showCrewModelNames: true,
+      crewLabels: DEFAULT_CREW_LABELS,
     });
     settings.setAppearance({ theme: "light", washStrength: 100 });
     expect(settings.getAppearance()).toEqual({
@@ -462,6 +479,7 @@ describe("SettingsStore preferences", () => {
       washStrength: 100,
       size: 100,
       showCrewModelNames: true,
+      crewLabels: DEFAULT_CREW_LABELS,
     });
   });
 
@@ -477,12 +495,14 @@ describe("SettingsStore preferences", () => {
       washStrength: 39,
       size: 100,
       showCrewModelNames: true,
+      crewLabels: DEFAULT_CREW_LABELS,
     });
     expect(settings.getAppearance()).toEqual({
       theme: "dark",
       washStrength: 39,
       size: 100,
       showCrewModelNames: true,
+      crewLabels: DEFAULT_CREW_LABELS,
     });
   });
 
@@ -562,6 +582,7 @@ describe("SettingsStore preferences", () => {
       size: 125,
       washStrength: 35,
       showCrewModelNames: true,
+      crewLabels: DEFAULT_CREW_LABELS,
       keepCardsMaximized: true,
       cardsMaximized: true,
     });
@@ -924,6 +945,7 @@ describe("SettingsStore preferences", () => {
       washStrength: 40,
       size: 100,
       showCrewModelNames: true,
+      crewLabels: DEFAULT_CREW_LABELS,
     });
     expect(settings.getLayout()).toEqual({ collapsedPanels: {}, hiddenPanels: {}, placements: {} });
   });

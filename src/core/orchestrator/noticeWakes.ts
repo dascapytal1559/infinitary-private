@@ -38,13 +38,17 @@ import { failingReadWords } from "../personal/panelReadWords";
 import type { DiskWarningVolume } from "../placed/diskWarning";
 import type { LeftBehindFacts, LineBlockedRun } from "../placed/leftBehindNotices";
 import { type LineWaitFacts, lineMoveCard, lineMoveOffers } from "../placed/lineWait";
-import type { PressureLeftover, PressureTaskShare } from "../placed/resourcePressure";
+import type {
+  PressureLeftover,
+  PressureMachine,
+  PressureTaskShare,
+} from "../placed/resourcePressure";
 import { type SentBackFacts, sentBackLine } from "./deliveryWakes";
 import { critiqueFindingsWords } from "./planCritiqueWords";
 import { readerSavedAnswer } from "./readerData";
 import type { SeatPauseClass } from "./seat";
 import type { SeatDigestTurn } from "./seatDigest";
-import type { KindWords, WakeFacts } from "./wakes";
+import type { KindWords, WakeFacts, WakeKeyedTask } from "./wakes";
 
 /** The facts of the first mate's own notices. */
 export type NoticeFacts =
@@ -85,6 +89,8 @@ export type NoticeFacts =
        */
       warning?: { id: string; since: string };
       tasks: PressureTaskShare[];
+      /** Machines open tasks tie, by runtime and size; one with two or more task keys is shared. */
+      machines?: PressureMachine[];
       /** Close outcomes only: neither liveness nor current memory use was measured. */
       recordedLeftovers?: PressureLeftover[];
       leftoverUse?: "unknown";
@@ -211,6 +217,26 @@ export type NoticeFacts =
       line: "space" | "space-here";
       freeBytes: number;
       needBytes: number;
+    }
+  | {
+      /**
+       * A started task's move to another computer did not finish before its
+       * commit (docs/helper.md, "A move that does not finish"): the task stays
+       * where it was with its work and conversation. Told once per move, so
+       * the first mate answers where the move was asked.
+       */
+      kind: "computer-move-unfinished";
+      task: WakeKeyedTask;
+      /** The computers it was to leave and to reach, as Devices names them. */
+      from: string;
+      to: string;
+      /** Why it did not finish, as its timeline says. */
+      reason: string;
+      by: "captain" | "firstmate";
+      /** The card whose captain choice asked the move (`ComputerMove.card`). */
+      card?: string;
+      /** When the move was asked: one move's wake from the next. */
+      at: number;
     }
   | {
       /**
@@ -683,6 +709,21 @@ function renderMoveSpaceAsked(facts: Extract<WakeFacts, { kind: "move-space-aske
   return `${MOVE_SPACE_ASKED_OPENING}, under its line for ${computer}: it has ${moveSize(facts.freeBytes)} free and needs about ${moveSize(facts.needBytes)} ${purpose}, so it is short about ${moveSize(facts.needBytes - facts.freeBytes)}. The press is the captain's yes to one read-only look for disk space to free on that computer, on their plan's allowance; it permits deleting nothing. Follow Computer cleanup's procedure for this press.`;
 }
 
+function renderMoveUnfinished(
+  facts: Extract<WakeFacts, { kind: "computer-move-unfinished" }>,
+): string {
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  const what = `[fm-op] task ${facts.task.key} "${facts.task.title}" did not move from ${facts.from} to ${facts.to}: ${facts.reason.replace(/[.\s]+$/, "")}. It stays on ${facts.from} with its work and conversation, and nothing of it moved.`;
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  const where = facts.card
+    ? `The captain asked for it on card ${facts.card}: answer once in that card's thread, with ${seatTool("emit_card")} id ${facts.card} and reply.`
+    : facts.by === "firstmate"
+      ? "You asked for it on the captain's words: tell the captain where they asked for it."
+      : "The captain asked for it from the task's record: tell the captain in your conversation.";
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  return `${what} ${where} Say that it did not move and why, in plain words. Ask again with ${seatTool("move_task")} only on the captain's word.`;
+}
+
 export const PANEL_READS_FAILING_OPENING = "[fm-op] a read of the captain's panel";
 
 function renderPanelReadsFailing(
@@ -849,6 +890,10 @@ function renderDirectionsToRewrite(
 const FSEVENTSD_PRESSURE_WORDS =
   " Name the measured fseventsd footprint separately from task and unattributed resident memory; these figures are not additive.";
 
+// i18n-exempt: typed operational guidance served to the first mate.
+const pressureIdleAskWords = () =>
+  ` Each task's state is working (its crewmate's turn, a background job or a heavy run of it runs), idle, or waiting-in-line (a heavy run of it waits for room); a task with no state is closed or unknown. That card names each task's holding and state: its memory, and its machines from machines by kind and size, such as two iOS simulators at 23 GB; name a machine with two or more task keys as shared by those tasks, and name no kind of machine the facts do not list. For an idle task's holding, the card may offer one press beside any other offer that asks that task to shut down what it holds, such as simulators, emulators or virtual machines, until it needs them again. Only on that press, ask it with ${seatTool("steer_crewmate")}: its crewmate decides whether shutting down now costs more than it frees. Never ask a working or waiting task this way, and never stop its programs yourself.`;
+
 export const NOTICE_WORDS: KindWords<NoticeFacts> = {
   "kept-project-direction": (facts) =>
     // i18n-exempt: a steer served only to a crewmate's model
@@ -883,7 +928,7 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
   "fseventsd-high-footprint": (facts) =>
     `[fm-op] fseventsd is using more than 1 GB on ${facts.label}. Its measured footprint includes compressed memory, and its CPU is reported as a percent of one core. This notice is sent once per daemon instance. Nothing has been stopped. Facts: ${JSON.stringify(facts)}.`,
   "resource-pressure": (facts) =>
-    `[fm-op] ${facts.label} reports ${facts.pressure} memory pressure. Nothing was killed, paused or slowed. In response to this notice, do not kill, pause or slow running work; judge these facts and steer future work instead. Current resource facts: ${JSON.stringify(facts)}. Task use is attributed only to known process trees, programs working in a task's folders, and container or virtual machines one task's folder, registered stop or name ties; everything else is unclaimed, resident bytes may count shared pages more than once, and missing facts are unknown.${facts.fseventsd ? FSEVENTSD_PRESSURE_WORDS : ""}${facts.warning ? ` This is memory warning ${facts.warning.id}: the computer has read warning or critical since ${facts.warning.since} without a normal reading. It is told once: while it lasts, only a first turn to critical is told again, and its end is told when the computer reads normal after a quiet stretch. Offer the captain at most one card for this warning ID; after their answer, offer again only for a new warning ID.` : ""}`,
+    `[fm-op] ${facts.label} reports ${facts.pressure} memory pressure. Nothing was killed, paused or slowed. In response to this notice, do not kill, pause or slow running work; judge these facts and steer future work instead. Current resource facts: ${JSON.stringify(facts)}. Task use is attributed only to known process trees, programs working in a task's folders, and container or virtual machines, simulators and emulators one task's folder, registered stop or name ties, with the programs they started; everything else is unclaimed, resident bytes may count shared pages more than once, and missing facts are unknown.${facts.fseventsd ? FSEVENTSD_PRESSURE_WORDS : ""}${facts.warning ? ` This is memory warning ${facts.warning.id}: the computer has read warning or critical since ${facts.warning.since} without a normal reading. It is told once: while it lasts, only a first turn to critical is told again, and its end is told when the computer reads normal after a quiet stretch. Offer the captain at most one card for this warning ID; after their answer, offer again only for a new warning ID.${pressureIdleAskWords()}` : ""}`,
   "memory-warning-ended": (facts) =>
     `[fm-op] Memory warning ${facts.warning.id} on ${facts.label}, begun ${facts.warning.since}, ended at ${facts.endedAt}: the computer read normal after ${facts.clearMinutes} minutes without warning or critical. Show no card for this. Take down an offer about this warning that nobody answered. Facts: ${JSON.stringify(facts)}.`,
   "disk-filling": (facts) =>
@@ -946,6 +991,7 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
   "freeze-recorded": (facts) => renderFreezeRecorded(facts),
   "panel-update-asked": (facts) => renderPanelUpdateAsked(facts),
   "move-space-asked": (facts) => renderMoveSpaceAsked(facts),
+  "computer-move-unfinished": (facts) => renderMoveUnfinished(facts),
   "panel-reads-failing": (facts) => renderPanelReadsFailing(facts),
   "panel-reads-asked": (facts) => renderPanelReadsAsked(facts),
   "team-queue-left": (facts) => renderTeamQueueLeft(facts),

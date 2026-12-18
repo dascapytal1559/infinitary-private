@@ -13,11 +13,13 @@ import {
   INTEGRATIONS_MCP_WORDS,
   INTEGRATIONS_SIGN_IN_HOST,
   INTEGRATIONS_WORDS,
+  type IntegrationActionView,
   type IntegrationDoorView,
   type IntegrationKind,
   type IntegrationMcpAdd,
   type IntegrationNotice,
   type IntegrationPlacesView,
+  type IntegrationRule,
   type IntegrationSettingsPatch,
   type IntegrationSignInConsent,
   type IntegrationsView,
@@ -28,7 +30,8 @@ import {
 } from "@shared/integrations";
 import type { KeptOutsideData } from "@shared/savedOutsideData";
 import { SLACK_NAME } from "@shared/slack";
-import { type FormEvent, Fragment, useCallback, useEffect, useId, useRef, useState } from "react";
+import { isXAddress, X_CONNECTED_APPS_PAGE, X_CONSOLE_PAGE, X_NAME } from "@shared/x";
+import { type FormEvent, memo, useCallback, useEffect, useId, useRef, useState } from "react";
 import { useCopyCode } from "../accounts/CopyCode";
 import { useShellStore } from "../app/store";
 import { Badge, Button, Input, Switch } from "../design";
@@ -51,7 +54,7 @@ import { appReadExecutor } from "../plugins/reads/appExecutor";
 import { DeviceForgeRows } from "./DeviceForgeRows";
 import { ForgeSignInStep, HostChip, plusIcon, useForgeHostSignIn } from "./ForgeSection";
 import { GoogleClientSetup, googleClientState, useGoogleReturnCheck } from "./GoogleClientSetup";
-import { ActionPlaceKept, ActionPlaces, TaskYeses } from "./IntegrationPlaces";
+import { ActionPlaceKept, ActionPlaces, DirectionYeses, TaskYeses } from "./IntegrationPlaces";
 import { ActionRule, AskerLine } from "./IntegrationRule";
 import { McpAddForm, type McpFormWait, McpSignInWait, takeMcpFormAttempt } from "./McpAddForm";
 import { McpCommandEditor } from "./McpCommandEditor";
@@ -66,6 +69,7 @@ import {
   SettingError,
   SettingRow,
 } from "./settingRows";
+import { XSetup } from "./XSetup";
 import "../accounts/connectChips.css";
 import "./forges.css";
 
@@ -113,6 +117,8 @@ const EMPTY: IntegrationsView = { integrations: [], addable: [] };
 const NO_FORGES: ForgesView = { signIns: [], hosts: [], flow: null, ended: null };
 
 const NO_PLACES: IntegrationPlacesView = { places: [], tasks: [] };
+const NO_PRESSES: ReadonlyMap<string, IntegrationRule> = new Map();
+const pressKey = (id: string, action: string) => `${id}\n${action}`;
 
 export function IntegrationsTab() {
   const thisMac = useShellStore((s) => s.thisMac);
@@ -125,6 +131,7 @@ export function IntegrationsTab() {
   const [adding, setAdding] = useState(false);
   const addChip = useRef<HTMLButtonElement>(null);
   const slackChip = useRef<HTMLButtonElement>(null);
+  const xChip = useRef<HTMLButtonElement>(null);
   /** What the MCP form opens with - a pick, or a card's server - and whether it connects at once. */
   const [mcpPreset, setMcpPreset] = useState<{ server: IntegrationMcpAdd; go: boolean } | null>(
     null,
@@ -132,6 +139,10 @@ export function IntegrationsTab() {
   const mcpForm = useRef(0);
   /** Slack's setup takes the MCP form's place, with the name a card asked for (docs/integrations.md, "Slack"). */
   const [slackSetup, setSlackSetup] = useState<{ name?: string } | null>(null);
+  /** X's setup, in the form's place as Slack's is (docs/integrations.md, "X"). */
+  const [xSetup, setXSetup] = useState<{ name?: string } | null>(null);
+  /** An X row was removed here: X keeps the app's access until the person removes it there. */
+  const [xRemoved, setXRemoved] = useState(false);
   /**
    * Where an MCP server's sign-in waits for the browser: the form that
    * connected, by its key and the server's name, or the row signing in
@@ -160,6 +171,9 @@ export function IntegrationsTab() {
   // Always allow here's places and open tasks' yeses, read again after every change of the
   // connections, since a rule change, Off or a replaced connection ends places.
   const [places, setPlaces] = useState<IntegrationPlacesView>(NO_PLACES);
+  // The rule each pressed button shows until the core answers its newest press, and that press's number.
+  const [pressed, setPressed] = useState(NO_PRESSES);
+  const presses = useRef(new Map<string, number>());
   const connections = view.integrations;
   useEffect(() => {
     if (!loaded) return;
@@ -219,8 +233,11 @@ export function IntegrationsTab() {
     [],
   );
 
+  // Read again as rows come and go: a kind's own label shows only while a row fences under it (X's).
+  const rowIds = view.integrations.map((row) => row.id).join(" ");
   useEffect(() => {
     let live = true;
+    void rowIds;
     void window.infinitary.retention
       .scope()
       .then(({ kept }) => {
@@ -230,7 +247,7 @@ export function IntegrationsTab() {
     return () => {
       live = false;
     };
-  }, []);
+  }, [rowIds]);
 
   const signIn = useCallback(() => {
     setError(null);
@@ -357,6 +374,7 @@ export function IntegrationsTab() {
     mcpForm.current++;
     setMcpPreset(preset);
     setSlackSetup(null);
+    setXSetup(null);
     setAdding(true);
   }, []);
   // Slack's setup opens in the form's place, with the form's own wait.
@@ -364,6 +382,13 @@ export function IntegrationsTab() {
     (asked: { name?: string }) => {
       openMcpForm(null);
       setSlackSetup(asked);
+    },
+    [openMcpForm],
+  );
+  const openXSetup = useCallback(
+    (asked: { name?: string }) => {
+      openMcpForm(null);
+      setXSetup(asked);
     },
     [openMcpForm],
   );
@@ -417,7 +442,7 @@ export function IntegrationsTab() {
   };
   const formCancel = () => {
     setAdding(false);
-    (slackSetup ? slackChip : addChip).current?.focus();
+    (slackSetup ? slackChip : xSetup ? xChip : addChip).current?.focus();
   };
 
   // A card's MCP server (`settingsItem` "mcp?name=…&runs=…") opens the form
@@ -448,6 +473,18 @@ export function IntegrationsTab() {
     const name = new URLSearchParams(slackArrival.slice("slack".length)).get("name");
     openSlackSetup(name ? { name } : {});
   }, [slackArrival, loaded, openSlackSetup]);
+  // A card's X (`settingsItem` "x?name=…") opens X's setup; nothing starts before Connect.
+  const xArrival = useShellStore((s) =>
+    s.settingsItem?.section === "integrations" && /^x(\?|$)/.test(s.settingsItem.item)
+      ? s.settingsItem.item
+      : null,
+  );
+  useEffect(() => {
+    if (!xArrival || !loaded) return;
+    useShellStore.getState().clearSettingsItem();
+    const name = new URLSearchParams(xArrival.slice("x".length)).get("name");
+    openXSetup(name ? { name } : {});
+  }, [xArrival, loaded, openXSetup]);
 
   // A card's "Sign in to GitHub" lands here with the sign-in to start, so
   // the code is on screen when the tab opens; a card's Google sign-in opens
@@ -490,6 +527,36 @@ export function IntegrationsTab() {
   };
   const configure = (id: string, patch: IntegrationSettingsPatch) =>
     change(() => window.infinitary.integrations.configure(id, patch));
+  // A rule press shows at once: the core builds every connection's whole view for
+  // each change, which on a server of hundreds of actions takes a moment.
+  const pressRule = (integration: IntegrationView, action: string, allowed: boolean) => {
+    const key = pressKey(integration.id, action);
+    const press = (presses.current.get(key) ?? 0) + 1;
+    presses.current.set(key, press);
+    setPressed((now) => new Map(now).set(key, allowed ? "allow" : "ask"));
+    // Only the newest press of a button hands it back to the view's rule, so an
+    // earlier answer never flips it back while a later press is on its way.
+    const settled = () => {
+      if (presses.current.get(key) !== press) return;
+      presses.current.delete(key);
+      setPressed((now) => {
+        const next = new Map(now);
+        next.delete(key);
+        return next;
+      });
+    };
+    setError(null);
+    window.infinitary.integrations
+      .rule(integration.id, action, allowed, integration.runsRevision)
+      .then((next) => {
+        setView(next);
+        settled();
+      })
+      .catch((caught: unknown) => {
+        settled();
+        setError(caught instanceof Error ? caught.message : String(caught));
+      });
+  };
   const googleRow = view.integrations.find((integration) => integration.kind === "google");
   const googleState = googleRow && googleClientState(googleRow.client, googleRow.health);
   const googleReturn = useGoogleReturnCheck(googleState, async () => {
@@ -629,8 +696,25 @@ export function IntegrationsTab() {
           }
           onCheck={() => change(() => window.infinitary.integrations.check(integration.id))}
           onPause={(paused) => configure(integration.id, { paused })}
-          onRemove={() => change(() => window.infinitary.integrations.remove(integration.id))}
+          onRemove={() => {
+            if (integration.kind === "mcp" && integration.runs && isXAddress(integration.runs))
+              setXRemoved(true);
+            change(() => window.infinitary.integrations.remove(integration.id));
+          }}
         />
+        {integration.outOfCredits && (
+          <p className="fm-integrations-renamed" data-integration-out-of-credits={integration.id}>
+            {m.integrationsXOutOfCredits()}{" "}
+            <Button
+              variant="ghost"
+              size="sm"
+              data-integration-x-billing={integration.id}
+              onClick={() => void window.infinitary.app.openExternal(X_CONSOLE_PAGE)}
+            >
+              {m.integrationsXSetupOpenPage()}
+            </Button>
+          </p>
+        )}
         {(integration.held || integration.blocked) && (
           <p className="fm-integrations-renamed" data-integration-held={integration.id}>
             {!integration.blocked
@@ -694,16 +778,8 @@ export function IntegrationsTab() {
                   setError(caught instanceof Error ? caught.message : String(caught)),
                 );
             }}
-            onRule={(name, allowed) =>
-              change(() =>
-                window.infinitary.integrations.rule(
-                  integration.id,
-                  name,
-                  allowed,
-                  integration.runsRevision,
-                ),
-              )
-            }
+            pressed={pressed}
+            onRule={(name, allowed) => pressRule(integration, name, allowed)}
             onAction={(name, enabled) =>
               configure(integration.id, { actions: { [name]: enabled } })
             }
@@ -768,6 +844,7 @@ export function IntegrationsTab() {
       !isServerIntegration(entry.kind) && entry.kind !== "inbox" && entry.kind !== "github",
   );
   const mcpAddable = view.addable.some((entry) => entry.kind === "mcp");
+  const xOffered = !isView(thisMac) || thisMac.xIntegration === true;
   const connectionsFootOpen =
     connectionKinds.length > 0 ||
     adding ||
@@ -838,6 +915,19 @@ export function IntegrationsTab() {
           </div>
         )}
         {others.map((integration) => connectionBlock(integration, { where: homeWhere }))}
+        {xRemoved && (
+          <p className="fm-integrations-renamed" role="status" data-integration-x-removed="">
+            {m.integrationsXRemoved()}{" "}
+            <Button
+              variant="ghost"
+              size="sm"
+              data-integration-x-connected-apps=""
+              onClick={() => void window.infinitary.app.openExternal(X_CONNECTED_APPS_PAGE)}
+            >
+              {m.integrationsXOpenConnectedApps()}
+            </Button>
+          </p>
+        )}
         {connectionsFootOpen && (
           <div className="fm-forges-add">
             {connectionKinds.length > 0 && (
@@ -854,7 +944,7 @@ export function IntegrationsTab() {
                         type="button"
                         className="fm-connect-chip"
                         aria-label={INTEGRATIONS_MCP_WORDS.title}
-                        aria-expanded={adding && slackSetup === null}
+                        aria-expanded={adding && slackSetup === null && xSetup === null}
                         onClick={() => openMcpForm(null)}
                       >
                         {plusIcon}
@@ -881,20 +971,24 @@ export function IntegrationsTab() {
                     )}
                   </span>
                 ))}
+                {/* A pick stays after the first account; another one asks for its own name first. */}
                 {mcpAddable &&
-                  MCP_SIGN_IN_PICKS.filter(
-                    (pick) =>
-                      !view.integrations.some(
-                        (row) => row.kind === "mcp" && row.runs === pick.runs,
-                      ),
-                  ).map((pick) => (
+                  MCP_SIGN_IN_PICKS.map((pick) => (
                     <button
                       key={pick.runs}
                       type="button"
                       className="fm-connect-chip"
                       data-integration-mcp-pick={pick.name}
                       aria-label={m.integrationsMcpAdd({ name: pick.name })}
-                      onClick={() => openMcpForm({ server: pick, go: true })}
+                      onClick={() =>
+                        openMcpForm(
+                          view.integrations.some(
+                            (row) => row.kind === "mcp" && row.runs === pick.runs,
+                          )
+                            ? { server: { name: "", runs: pick.runs }, go: false }
+                            : { server: pick, go: true },
+                        )
+                      }
                     >
                       {plusIcon}
                       <span>{pick.name}</span>
@@ -915,6 +1009,21 @@ export function IntegrationsTab() {
                     <span>{SLACK_NAME}</span>
                   </button>
                 )}
+                {/* X signs in only with the person's own app; another account adds another row. */}
+                {mcpAddable && xOffered && (
+                  <button
+                    ref={xChip}
+                    type="button"
+                    className="fm-connect-chip"
+                    data-integration-x=""
+                    aria-label={m.integrationsMcpAdd({ name: X_NAME })}
+                    aria-expanded={adding && xSetup !== null}
+                    onClick={() => openXSetup({})}
+                  >
+                    {plusIcon}
+                    <span>{X_NAME}</span>
+                  </button>
+                )}
               </div>
             )}
             {adding && slackSetup && (
@@ -928,7 +1037,21 @@ export function IntegrationsTab() {
                 onCancel={formCancel}
               />
             )}
-            {adding && !slackSetup && (
+            {adding && xSetup && (
+              <XSetup
+                key={mcpForm.current}
+                name={xSetup.name}
+                kept={view.integrations
+                  .filter((row) => row.kind === "mcp" && row.runs && isXAddress(row.runs))
+                  .map((row) => ({ id: row.id, name: row.name }))}
+                attempts={!isView(thisMac) || thisMac.signInAttempts === true}
+                waiting={formWait}
+                onSigningIn={formSigningIn}
+                onAdded={formAdded}
+                onCancel={formCancel}
+              />
+            )}
+            {adding && !slackSetup && !xSetup && (
               <McpAddForm
                 key={mcpForm.current}
                 preset={mcpPreset}
@@ -963,7 +1086,13 @@ export function IntegrationsTab() {
         // A section is 32 above, and the tab's column already spaces each child by 12.
         <div data-integrations-data="" style={{ marginTop: `calc(${SECTION_GAP} - ${ROW_GAP})` }}>
           <SectionLabel>{INTEGRATIONS_WORDS.data}</SectionLabel>
-          <OutsideDataRow kept={kept} />
+          {xOffered ? (
+            kept.map((entry) => (
+              <OutsideDataRow key={entry.label} kept={[entry]} label={entry.label} />
+            ))
+          ) : (
+            <OutsideDataRow kept={kept} />
+          )}
           {inbox && (
             <InboxDeleteRow
               onDelete={() =>
@@ -1113,21 +1242,33 @@ function ReturnPaste({ mac, id, name }: { mac: ViewMac; id: string; name: string
 /**
  * An open row's actions: what each does, its rule, and its switch; then
  * what it can tell - an MCP server's "A resource changed" - which a rule
- * in Automation listens to.
+ * in Automation listens to. A pressed rule shows the rule it asked for
+ * until the core answers.
  */
 function IntegrationActions({
   integration,
   places,
+  pressed,
   onForget,
   onAction,
   onRule,
 }: {
   integration: IntegrationView;
   places: IntegrationPlacesView;
+  pressed: ReadonlyMap<string, IntegrationRule>;
   onForget: (action: string, scope: string) => void;
   onAction: (name: string, enabled: boolean) => void;
   onRule: (name: string, allowed: boolean) => void;
 }) {
+  // The same three functions on every draw, calling the newest ones given, so
+  // an action whose line did not change is not drawn again.
+  const given = useRef({ onForget, onAction, onRule });
+  given.current = { onForget, onAction, onRule };
+  const [calls] = useState(() => ({
+    onForget: (action: string, scope: string) => given.current.onForget(action, scope),
+    onAction: (name: string, enabled: boolean) => given.current.onAction(name, enabled),
+    onRule: (name: string, allowed: boolean) => given.current.onRule(name, allowed),
+  }));
   const asker = integration.asker;
   return (
     <>
@@ -1137,37 +1278,22 @@ function IntegrationActions({
         aria-label={m.settingsIntegrationsActionsLabel({ name: integration.name })}
         data-integration-actions={integration.id}
       >
-        {integration.actions.map((action) => (
-          <Fragment key={action.name}>
-            <li data-integration-action={action.name}>
-              <span className="fm-integrations-action-label">
-                {action.label}
-                {action.blocked && (
-                  <span
-                    className="fm-integrations-action-blocked"
-                    data-integration-action-blocked={action.name}
-                  >
-                    {m.integrationsMcpBlocked()}
-                  </span>
-                )}
-              </span>
-              <Badge tone="outline">{INTEGRATION_EFFECT_WORDS[action.effect]}</Badge>
-              <ActionRule action={action} asker={asker} onRule={onRule} />
-              <Switch
-                checked={action.enabled}
-                aria-label={`${action.label} on`}
-                onChange={(enabled) => onAction(action.name, enabled)}
-              />
-            </li>
-            <ActionPlaceKept action={action} asker={asker} />
-            <ActionPlaces
-              integration={integration}
-              action={action.name}
-              places={places.places}
-              onForget={onForget}
+        {integration.actions.map((action) => {
+          const rule = action.enabled
+            ? pressed.get(pressKey(integration.id, action.name))
+            : undefined;
+          return (
+            <IntegrationActionLine
+              key={action.name}
+              action={rule && rule !== action.rule ? { ...action, rule } : action}
+              asker={asker}
+              places={places.places.filter(
+                (place) => place.integration === integration.id && place.action === action.name,
+              )}
+              {...calls}
             />
-          </Fragment>
-        ))}
+          );
+        })}
         {integration.events?.map((event) => (
           <li key={`event-${event.name}`} data-integration-event={event.name}>
             <span className="fm-integrations-action-label">
@@ -1180,9 +1306,73 @@ function IntegrationActions({
         ))}
       </ul>
       <TaskYeses integration={integration} tasks={places.tasks} />
+      {integration.actions.some((action) => action.name === "write") &&
+      (integration.kind === "github" || integration.host) ? (
+        <DirectionYeses directions={places.directions} />
+      ) : null}
     </>
   );
 }
+
+type ActionLineProps = {
+  action: IntegrationActionView;
+  asker: string | undefined;
+  places: IntegrationPlacesView["places"];
+  onForget: (action: string, scope: string) => void;
+  onAction: (name: string, enabled: boolean) => void;
+  onRule: (name: string, allowed: boolean) => void;
+};
+
+/**
+ * Every view the core sends is new objects, so a line compares what it
+ * shows: on a server of hundreds of actions, drawing every line again for
+ * each change held the window's thread over 50 ms.
+ */
+const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+const sameLine = (a: ActionLineProps, b: ActionLineProps) =>
+  a.asker === b.asker &&
+  a.onForget === b.onForget &&
+  a.onAction === b.onAction &&
+  a.onRule === b.onRule &&
+  sameJson(a.action, b.action) &&
+  sameJson(a.places, b.places);
+
+/** One action's line - its label, effect, rule and switch - and the places under it. */
+const IntegrationActionLine = memo(function IntegrationActionLine({
+  action,
+  asker,
+  places,
+  onForget,
+  onAction,
+  onRule,
+}: ActionLineProps) {
+  return (
+    <>
+      <li data-integration-action={action.name}>
+        <span className="fm-integrations-action-label">
+          {action.label}
+          {action.blocked && (
+            <span
+              className="fm-integrations-action-blocked"
+              data-integration-action-blocked={action.name}
+            >
+              {m.integrationsMcpBlocked()}
+            </span>
+          )}
+        </span>
+        <Badge tone="outline">{INTEGRATION_EFFECT_WORDS[action.effect]}</Badge>
+        <ActionRule action={action} asker={asker} onRule={onRule} />
+        <Switch
+          checked={action.enabled}
+          aria-label={`${action.label} on`}
+          onChange={(enabled) => onAction(action.name, enabled)}
+        />
+      </li>
+      <ActionPlaceKept action={action} asker={asker} />
+      <ActionPlaces action={action.name} places={places} onForget={onForget} />
+    </>
+  );
+}, sameLine);
 
 /**
  * The box of the captain's own command, `infinitary-axi`, in the inbox's

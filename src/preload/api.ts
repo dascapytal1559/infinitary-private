@@ -392,6 +392,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         ),
       onDevices: (listener) => subscribe("inf:devices", listener),
       onResources: (listener) => subscribe("inf:computers:resources", listener),
+      directions: () => invoke("inf:computers:directions"),
       nearby: (watching) => invoke("inf:devices:nearby", watching),
       onNearby: (listener) => subscribe("inf:devices:nearby", listener),
       addresses: () => invoke("inf:devices:addresses"),
@@ -755,12 +756,27 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         install: (options) =>
           options ? invoke("inf:home-update:install", options) : invoke("inf:home-update:install"),
         later: () => invoke("inf:home-update:later"),
+        check: () => invoke("inf:home-update:check"),
+        setChannel: (channel) =>
+          readableRequest("inf:home-update:channel", () =>
+            invoke("inf:home-update:channel", channel),
+          ),
       },
     },
     releaseNotes: {
       list: () => invoke("inf:release-notes:list"),
       show: (version) => invoke("inf:release-notes:show", version),
       onChange: (listener) => subscribe("inf:release-notes", listener),
+    },
+    cardLinks: {
+      get: () => invoke("inf:card-links:get"),
+      card: (cardId) => invoke("inf:card-links:card", cardId),
+      preview: (cardId, choices, look) => invoke("inf:card-links:preview", cardId, choices, look),
+      create: (cardId, choices, look) => invoke("inf:card-links:create", cardId, choices, look),
+      update: (linkId, choices, look) => invoke("inf:card-links:update", linkId, choices, look),
+      end: (linkId) => invoke("inf:card-links:end", linkId),
+      showDecision: (linkId, on) => invoke("inf:card-links:show-decision", linkId, on),
+      onChange: (listener) => subscribe("inf:card-links", listener),
     },
     policy: {
       get: () => invoke("inf:policy:get"),
@@ -790,9 +806,11 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
     retention: {
       purge: () => readableRequest("inf:retention:purge", () => invoke("inf:retention:purge")),
       scope: () => invoke("inf:retention:scope"),
-      deleteOutside: () =>
+      deleteOutside: (label) =>
         readableRequest("inf:retention:delete-outside", () =>
-          invoke("inf:retention:delete-outside"),
+          label === undefined
+            ? invoke("inf:retention:delete-outside")
+            : invoke("inf:retention:delete-outside", label),
         ),
       keptFiles: () => invoke("inf:retention:kept-files:get"),
       keptFilesComputers: () => invoke("inf:retention:kept-files:computers"),

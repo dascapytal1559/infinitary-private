@@ -107,6 +107,7 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `cards.done`, Press the note's Done or Got it | window, run by the shell page | none: chosen by name |
 | `cards.decline`, End the card with none of its choices | window, run by the shell page | none: chosen by name (decline, no, not now, none, reject, dismiss, close, settled and no longer needed find it too) |
 | `cards.maximize`, Maximize or restore card | window, run by the shell page | none: chosen by name (full, screen, enlarge, expand and bigger find it too) |
+| `cards.share`, Share card as a link | window, run by the shell page | none: chosen by name (link, web, publish, url and send find it too); opens the shown card's Share panel, refused on a card that offers no Share, and opening the card's menu, whose disabled row says why, when the share service takes no links or answers that the card offers no Share (`docs/card-links.md`) |
 | `cards.find`, Find in this card | window, run by the shell page | ⌘F (Ctrl+F on Linux and Windows; search, look for, words, text, match and highlight find it too); "Finding in the shown card" |
 | `cards.find-next`, Find next match; `cards.find-previous`, Find previous match | window, run by the shell page | ⌘G and ⇧⌘G (Ctrl+G and Ctrl+Shift+G on Linux and Windows), while the find field is open |
 | `cards.next-revision`, Go to the next revised area | window, run by the shell page | none: chosen by name; selected revision, otherwise newest released list |
@@ -148,7 +149,7 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `automation.pause-all`, Pause all automations | window, run by the shell page | none: chosen by name (schedule, recurring and stop find it too) |
 | `ambient.toggle`, Play or stop ambient music | window, run by the shell page | ⌥⌘P |
 | `ambient.style`, Choose ambient music | window, run by the shell page | none: chosen by name (music, style, lofi, sound, ambience, pick and change find it too) |
-| `crew-grouping.toggle`, Group crew animation by project or by computer | window, run by the shell page | none |
+| `crew-grouping.computer`, Group crew animation by computer; `crew-grouping.project`, Group crew animation by project; `crew-grouping.none`, No grouping in crew animation | window, run by the shell page | none |
 | `usage.unit`, Switch Usage units | window, run by the shell page | none: chosen by name (tokens, cost, dollars and estimate find it too) |
 | `usage.wrapped`, Open Wrapped | window, run by the shell page | none: chosen by name (wrapped, share, picture, year in review and post find it too) |
 | `allowance.recheck`, Recheck allowance | window, run by the shell page | none: chosen by name (quota, refresh, usage, limit, account and switch find it too) |
@@ -356,6 +357,7 @@ The main process's own commands, the size keys, are never refused by the page.
 - `cards.done`, Press the note's Done or Got it, presses the shown note's footer button, or the host’s Done in an answer's record, and refuses when the card has neither.
 - `cards.decline`, End the card with none of its choices, presses the shown decision's way to say no: its author's own marked choice or the app's Decline (INF-3108, `docs/card-authoring.md`); it refuses when the card has neither.
 - `cards.maximize`, Maximize or restore card, is the card's size control (the design skill's `components/cards/ResponseCard.prompt.md`, "Maximize"), with focus on that control after it.
+- `cards.share`, Share card as a link, is the card menu's Share… (`docs/card-links.md`, "The Share panel"); the panel takes focus, Tab walks its controls, Escape closes it, and its words-to-hide field hides what is typed on Return.
   The card layer lends these to the commands (`cardStage.ts`) and says which entry it shows; a command acts only while the store still shows that entry.
   They work on the home screen only, and an arrow refuses at the stack's end.
 - `cards.show-info`, `cards.show-timeline`, `cards.show-cards`, `cards.show-files`, `cards.show-activity`, `cards.show-crewmate`, `cards.show-browser`, `cards.next-tab` and `cards.previous-tab` switch the shown task card's tab (`docs/task-card-tabs.md`).
@@ -386,6 +388,7 @@ The main process's own commands, the size keys, are never refused by the page.
   It refuses unless an update is saving work ("No update is saving work now"); once the copy is being replaced it cannot wait.
 - `updates.check`, Check for updates, opens Settings at General with focus on the Version row's next step and presses Check for updates, reading the release source now (`docs/alpha.md`, "Update channels"); it works from Settings too.
   It refuses on a copy whose installation the app could not confirm, which has no button.
+  On a window that controls another computer whose first mate lists `home-update-check`, it opens Settings at General with focus on the first mate's computer's Check for updates and reads that computer's release source instead (`docs/view.md`, "Updating the first mate's computer"); it refuses while that computer is out of reach.
 - `updates.home`, Update the first mate's computer, opens Settings at General with focus on the row for the first mate's computer's update, on a Mac that controls another (`docs/view.md`, "Updating the first mate's computer"); it works from Settings too.
   It installs nothing: the row's Update asks first.
   It refuses where this window is the first mate's own, or the first mate there does not answer its update from here.
@@ -415,8 +418,9 @@ The main process's own commands, the size keys, are never refused by the page.
 - `automation.pause-all`, Pause all automations, opens the same tab and pauses every running automation, as its Pause all button does; drafts, paused and done ones stay as they are.
 - `ambient.toggle`, Play or stop ambient music (⌥⌘P, INF-5053), turns Settings → Appearance's Ambient music switch on or off, as the top bar's sound button does (`docs/ambient-music.md`).
 - `ambient.style`, Choose ambient music (INF-5610), turns the music on if it was off and opens the sound button's style list with focus on the chosen style (`docs/ambient-music.md`, "Turning it on").
-- `crew-grouping.toggle`, Group crew animation by project or by computer (INF-6955), turns Settings → Appearance's Group crew animation by project switch on or off (`docs/crew-orbits.md`, "Grouping by project").
-  While it is on, command search shows `computers.previous` and `computers.next` as Previous projects and Next projects, found by those words, and their refusals say projects (`commandRows`' `labels`).
+- `crew-grouping.computer`, `crew-grouping.project` and `crew-grouping.none` (INF-6955, INF-14053) pick By computer, By project or No grouping in Settings → Appearance's Group crew animation on this computer (`docs/crew-orbits.md`, "Grouping the crew").
+  They replace `crew-grouping.toggle`, whose saved key carries to `crew-grouping.project` (`RETIRED_COMMANDS`).
+  While the crew sit by project, command search shows `computers.previous` and `computers.next` as Previous projects and Next projects, found by those words, and their refusals say projects (`commandRows`' `labels`).
 - Browse crew (Shift-Command-C on Mac, Ctrl-Shift-C on Windows and Linux) takes focus to the bare stage and outlines the room.
   The arrows pan, Plus and Minus zoom, and 0 returns to fit.
   Tab and Shift-Tab move among crewmates and bring the focused crewmate into view; Escape leaves browsing.
@@ -434,6 +438,9 @@ The main process's own commands, the size keys, are never refused by the page.
   Command search also lists Show your first mate on each kept one by its computer's name.
 - On the iPhone and iPad, ⇧⌘P opens the Filter sheet with focus on the checked row, where the arrows move, Return or Space picks and Escape closes, and Show all projects is a View menu command with no key; holding ⌘ on an iPad lists both, and ⌘I still opens Settings at Your computer (`docs/ios.md`, "The project filter").
   Android has no menu bar, so its app gives Show all projects Ctrl+Alt+Shift+P and lists it with the other commands in Android's own shortcut list (`docs/android.md`, "Keyboard").
+- On the iPhone and iPad, Report this card and Report this reply are View menu commands with no key, since a long press has no key; in the Report sheet the arrows move through the reasons, Return or Space picks, ⌘Return sends and Escape closes (`docs/ios.md`, "Reporting a model's words").
+  Android opens the reply's Report with the context-menu key or Shift+F10 on the strip's round (`docs/android.md`, "Reporting a model's words").
+- On the iPhone and iPad, Tab in the message box, a card's field or a task's steer box goes to its first photo waiting to be sent; Tab and the arrows move between them, Return or Space opens one full screen, and Escape closes it, or goes back to the field from the row (`docs/ios.md`, "Talk and tasks").
 - While Keyboard settings records a key every shell command refuses ("Settings is recording a key"), after the dictation key's pick.
 
 ## Parts of the window
@@ -709,7 +716,7 @@ A question's radio and checkbox options are not typing ("Keys used when not typi
 The words a card shows are found from the keyboard, as a browser finds words in its page (the captain: "cmd + f search functionality within cards").
 One finding runs at a time, in whichever entry the stage shows: a card, a past card, the conversation, or a task's record or Crewmate tab.
 
-- ⌘F, or the magnifying glass just before Maximize in the head, opens a find field in the head in place of the meta line, the task's key and the model chip, so nothing under the head moves (`CardFindField.tsx`).
+- ⌘F, or the magnifying glass before Maximize in the head (with the card menu between them where a card has one), opens a find field in the head in place of the meta line, the task's key and the model chip, so nothing under the head moves (`CardFindField.tsx`).
   Focus goes into the field with its words selected; ⌘F while it is open selects them again.
 - Matching starts as the person types and ignores case, accents and curly quotes, reads a Greek final sigma (ς) as σ, since a capital Σ alone lowercases to σ, and reads a run of spaces, in the words and in what was typed, as the one space a page draws (`findMatches` in `src/shared/cardFind.ts`); the field counts "2 of 7" in reading order, title, body, facts strip and thread, or says there are no matches.
 - What is read is the words shown: prose, code, tables, a figure's labels, a folded section's summary and its words while it is closed; never a script, a style, a field's value, a picture's description or words hidden on their own (`visibility`, `display: none`, `hidden`), which no opening shows.
@@ -805,7 +812,7 @@ Select a new result or change the query to continue.
 With any words typed, the same search lists matching Settings rows under **Settings**, after the open cards (`settingSearchRows.ts`).
 They are the rows the shared list names (`src/shared/settingsPlaces.ts`), in Settings' own order, each with its title and its section on a second line.
 Each word can match the title, the section's name or the other words the list gives a row whose title lacks them, such as inbox for Infinitary command; in another language the English title, section and words find it too.
-A row this window does not draw is not listed: Show in dock off a Mac, Window wash where the window cannot be the system's material, Prefix outside tmux, Group crew animation by project with one project and grouping off, Pause when you’re away where presence is not watched, and Start at login, Show in dock, Dictation and Your panels on a computer that controls another (`drawnOn`), nor a row of a section the window does not show or that waits for an update on the first mate's computer.
+A row this window does not draw is not listed: Show in dock off a Mac, Window wash where the window cannot be the system's material, Prefix outside tmux, Group crew animation with one project of the person's own, no second computer that runs work and By computer chosen, Pause when you’re away where presence is not watched, and Start at login, Show in dock, Dictation and Your panels on a computer that controls another (`drawnOn`), nor a row of a section the window does not show or that waits for an update on the first mate's computer.
 A row Settings draws only while something it reads holds, such as Delete Infinitary Inbox notes once the inbox is on, the update channel where a choice is offered, or the cards overlay where this computer supports it, is never listed, since no window knows that before Settings draws.
 Enter or a click closes search and opens Settings at that row as a card's Settings button does: in view, its control ringed and the row marked (`settingsPlaceState`, `docs/card-authoring.md`, "Actions and effects"); turning the control stays the person's own press.
 **Find a setting** opens the same dialog as **Search settings**, with every listed row and nothing else before you type, as Go to a card opens it on cards alone; it has no default key.
@@ -928,6 +935,7 @@ A desktop with no menu bar (Linux) has no app menu: `src/main/app.ts` sets none,
 On a Mac, `installAppMenu` builds Electron's menu again at every install: the View menu's zoom items run the size commands, and after About the app menu has Check for Updates…, then Settings…, Keyboard Settings… and Reset All Keys…, in the platform's title case.
 Electron words the app menu's title, About, Hide and Quit with `app.name`, the package's lowercase name, so every Mac process that may show a menu, the window or a run macOS brings forward, first puts the bundle's name there (`nameAppMenu`): About Infinitary, Hide Infinitary and Quit Infinitary, or Infinitary Dev for a development build.
 Check for Updates… runs `updates.check` and is greyed out on a copy that cannot check, one whose installation the app could not confirm (`checksUpdates`, read once from `inf:update:status`).
+On a window that controls another computer, it runs the same command, which checks the first mate's computer.
 Electron's own menu has no Help menu, so the app adds one (`role: "help"`, where the Mac puts its menu search) holding What’s New in Infinitary, which runs `whats-new.show`, and Send Feedback…, which runs `feedback.start`; What’s New is greyed out until a release note was shown, and the menu is built again when the core pushes the first one (`inf:release-notes`).
 Each shows its command's first single key from the installed map; the window takes a command's key before the menu does, so an accelerator only shows it.
 Keyboard Settings…, Reset All Keys… and What’s New stay whatever keys a person removes; Reset All Keys… asks first, naming the chosen preset (`resetAllKeysAfterAsking`).

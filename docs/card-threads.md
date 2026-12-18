@@ -540,6 +540,7 @@ It is a Tab stop and a command, "Go to the thread's new messages" (`cards.thread
 A press goes to the first new message, or to the foot when none came, at once under reduced motion, and a press by key leaves focus in the list, where the reading keys scroll on.
 It leaves as soon as the captain reaches the foot, however they get there.
 The phone's card back keeps the same rule, with the same words.
+In the window, following writes the list's scroll only when the list stands short of its foot: a write that moves nothing still cancels a smooth scroll in flight and its `scrollend`, so the jump's scroll ends with its `scrollend` even when a busy computer's last frame lands at the foot (`tests/browser/thread-place.test.tsx`).
 
 ## Ready decisions and choice admission
 
@@ -684,6 +685,7 @@ Any line, the answerer's own included, ends a captain question only when it name
 A line without it - a handoff, a comment, the host's revision line - ends nothing, as the answerer's own interim line ends nothing, even one that names it; anyone else's interim mark is dropped, so their line is an ordinary one.
 The answer is saved on the line (`card_messages.answers_message`), so when the card's own answerer, queued behind the steer, comes to the same question, the host tells it who already answered and with what (`CardService.answeredByContributor`), and its own line is kept as a comment.
 A response a crewmate's `reply` correlates with the line is saved once with it (`crew_responses.card_message_id`), so a report naming the same response notifies nobody a second time (`docs/inbox.md`), and, on an open card, the captain's message the request was asked for ends on that line's card.
+When another line already answers that message, the crewmate's line would be a comment, so a `reply` carrying an `answered` response for it is refused, naming the line that answers it (`ReportIntake.checkCardResponse`): what passes is the line without the response, and the response in the report's `responses`.
 
 A closed card takes a dated clarification: a reply that is marked as written after the card closed, reopens nothing and changes no choice.
 A revision on a closed card is refused.

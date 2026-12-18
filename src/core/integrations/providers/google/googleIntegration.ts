@@ -11,6 +11,7 @@ import {
   type IntegrationClientView,
 } from "@shared/integrations";
 import { type McpPolicy, NO_MCP_POLICY, serverAllowed, toolDenied } from "@shared/mcpPolicy";
+import { GOOGLE_DATA_FENCE } from "@shared/outsideData";
 import { httpSecretBroker } from "../../../secrets/httpBroker";
 import type { IntegrationAnswer, IntegrationBinding, IntegrationCaller } from "../../binding";
 import { serverBlockedWords, toolDeniedWords } from "../../heldWords";
@@ -100,13 +101,8 @@ import { googleWaits } from "./waits";
 
 const GOOGLE_ID = "google";
 
-/**
- * The label Gmail, Calendar, Drive, Docs and Sheets answers and event summaries reach every
- * agent under (INF-951): anyone can write a message, an invitation or a shared file, so
- * its words sit between marks they could not forge, as data from outside
- * (docs/integrations.md, "Data from outside").
- */
-export const GOOGLE_DATA_FENCE = "google-data";
+export { GOOGLE_DATA_FENCE } from "@shared/outsideData";
+
 /** The renewal broker's id, registered once with Secrets. */
 const GOOGLE_BROKER = "google-sign-in";
 /** The words Secrets shows for the lasting key and for its broker. */
@@ -921,6 +917,11 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
       await lastingKey().catch(() => {});
     },
     kind: "google",
+    one: {
+      // i18n-exempt: why the binding holds one connection, read by the contract test that keeps the several-accounts rule, never shown
+      why: "Google keeps one sign-in file and one client of the person's own, so a second account needs its own folder and client first.",
+      until: "google-accounts",
+    },
     // One Google sign-in: its name stays its own while signed out (INF-946).
     identity: { id: GOOGLE_ID, name: INTEGRATION_KIND_NAMES.google },
     fence: GOOGLE_DATA_FENCE,

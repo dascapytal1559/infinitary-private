@@ -32,7 +32,7 @@ import { crewFilingStateOf, hasStartQueueWait, queueWaitOf } from "../tasks/queu
 import { servedHoldWords } from "../tasks/servedHold";
 import { TaskService } from "../tasks/taskService";
 import { crewTally } from "../tasks/workPresentation";
-import { unstartedReviewWords } from "./carefulReview";
+import { carefulReviewStatus } from "./carefulReview";
 import { ciFactOf } from "./ciFact";
 import { moveHoldsLane } from "./computerMoveEligibility";
 import { costCardId } from "./costLimits";
@@ -652,7 +652,11 @@ export class CrewFacts {
     });
     if (held)
       return held.cutOff.model
-        ? { kind: "account", model: held.cutOff.model }
+        ? {
+            kind: "account",
+            model: held.cutOff.model,
+            ...(held.cutOff.limit !== undefined ? { limit: held.cutOff.limit } : {}),
+          }
         : { kind: "account" };
     // This computer's update, or the update of the computer the task runs on.
     if (this.core.updates.heldForUpdate(taskId)) return { kind: "update" };
@@ -709,8 +713,9 @@ export class CrewFacts {
    * the context block: the reviewer's own row names the builder; a builder
    * has a review open, a verdict short of a pass, or a pass. Careful work
    * committed with no review open and no pass covering it waits for the
-   * review only the first mate starts (INF-7116 fix 3); beyond that, what
-   * each care asks is the care runbook's.
+   * review only the first mate starts (INF-7116 fix 3), unless its newest
+   * report said its work still runs (INF-11989); beyond that, what each
+   * care asks is the care runbook's.
    */
   private reviewState(record: TaskRecord): string | undefined {
     const shape = record.shape;
@@ -725,10 +730,11 @@ export class CrewFacts {
     const owed = this.core.ladder.carefulUnreviewed(record);
     if (owed) {
       const unstarted = this.core.ladder.unstartedReview(record, this.core.now());
-      // i18n-exempt: crew status served to the first mate, stays English
-      return unstarted
-        ? `waiting for its Careful review: committed at ${owed.head.slice(0, 7)}, no pass covering it, and ${unstartedReviewWords(unstarted)}`
-        : `waiting for its Careful review: committed at ${owed.head.slice(0, 7)}, no review open and no pass covering it`;
+      // Unread proof keeps the plain line, as its report wake keeps the
+      // plain words: row 0d asks for the review that reads the proof.
+      const held =
+        this.core.tasks.get(record.id)?.workRuns === true && !this.core.ladder.proofUnread(record);
+      return carefulReviewStatus(owed, unstarted, held);
     }
     // A review happens at any care (INF-1875).
     const verdict = record.delivery?.reviewVerdict;
@@ -1081,7 +1087,7 @@ export class CrewFacts {
     this.lineSince.set(record.id, { hold: run.id, since });
     // An age the schema accepts can still place the anchor outside the dates a clock can name.
     if (Number.isNaN(new Date(since).getTime())) return { words };
-    return { words, times: { since, computer, ahead: run.ahead } };
+    return { words, times: { since, computer } };
   }
 
   /**

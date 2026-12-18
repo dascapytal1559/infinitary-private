@@ -285,6 +285,7 @@ Do what it says, then press its button to confirm.
 If it did not work, paste what you saw into its field and choose **It failed**, and your first mate arranges a fix.
 A card with a password field has no such field: press **Chat**, send what you saw, then choose **It failed**.
 A step done on a website can also offer **Do it in the crew's browser**: your first mate starts a task that does the step in the crew's browser, and you only sign in, enter a code, pay or choose there.
+On such a step it is the main button, and the step's own button stays beside it for when you already did the step yourself.
 **Not now** leaves it under Waiting on you in Tasks, where its row says what brings its card back, or that nothing is set to; **Show the card** on its task puts it up again.
 When you put a step off until something happens, such as a release, your first mate records that wait, and the same card comes back then.
 **Decline** says you will not do it: the card closes, the step is dropped, and your first mate hears your no with anything you typed.
@@ -296,6 +297,7 @@ How it ended comes back to the card's thread with the end of its output, and a s
 In a window on another computer, or on your phone, the card says where to press **Run in Terminal**.
 When a whole command needs an administrator on a Mac or a Linux computer, the card in a Mac window, or on your iPhone or iPad, also has a password field: type that computer's password and press **Run with password**, or Return.
 Only sudo on that computer reads the password, and nothing keeps it.
+If you ran the command yourself, choose **I ran it myself** on the card, in any window or on your phone, and the step completes on your word.
 When a crewmate needs such a step before anything is approved, such as a disk report only an administrator can run, the step's own card comes up at once, and the crewmate's card says it is up now.
 
 ## Past cards

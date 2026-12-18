@@ -179,14 +179,6 @@
         "commandCrewBrowse",
         "crewmateStop"
       ]
-    },
-    {
-      "reason": "Tracked shared behavior (INF-14056): a photo waiting to be sent opens full screen in the picture viewer, titled Pictures not sent yet, with Remove from message; Android has it and the iPhone and iPad change is on its way.",
-      "phrases": ["composerPictureOpen", "composerPicturesNotSent", "uiPictureViewerRemove"]
-    },
-    {
-      "reason": "Android's crew grouping switch is still the computer's, so it keeps upstream's scope words while the iPhone and iPad words name the device (FORK.md).",
-      "phrases": ["phoneSettingsCrewGroupingScope"]
     }
   ]
 }

@@ -37,7 +37,7 @@ source:
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
-    "935b6eaa689e461a"
+    "d45fd77388faf390"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Thẻ và quyết định
@@ -326,6 +326,7 @@ Hãy làm theo những gì thẻ nói, rồi nhấn nút của thẻ để xác 
 Nếu không được, hãy dán những gì bạn thấy vào ô của thẻ và chọn **Không thành công**, và thuyền phó của bạn sẽ sắp xếp cách khắc phục.
 Thẻ có ô mật khẩu thì không có ô đó: nhấn **Trò chuyện**, gửi những gì bạn thấy, rồi chọn **Không thành công**.
 Một bước làm trên trang web cũng có thể có **Làm trong trình duyệt của thủy thủ đoàn**: thuyền phó của bạn bắt đầu một tác vụ làm bước đó trong trình duyệt của thủy thủ đoàn, còn bạn chỉ đăng nhập, nhập mã, thanh toán hoặc chọn ở đó.
+Ở bước như vậy, đây là nút chính, và nút riêng của bước vẫn nằm bên cạnh cho trường hợp bạn đã tự làm bước đó.
 **Để sau** để nó lại dưới Đang chờ bạn trong Tác vụ, nơi dòng của nó cho biết điều gì đưa thẻ trở lại, hoặc chưa đặt gì cho việc đó; **Hiện thẻ** trong nhiệm vụ của nó sẽ hiện lại thẻ.
 Khi bạn hoãn một bước cho đến khi có điều gì xảy ra, như một bản phát hành, thuyền phó của bạn ghi lại sự chờ đó, và chính thẻ đó sẽ quay lại lúc ấy.
 **Từ chối** cho biết bạn sẽ không làm việc đó: thẻ đóng lại, bước bị bỏ qua, và thuyền phó của bạn nhận được lời từ chối của bạn kèm mọi điều bạn đã gõ.
@@ -337,6 +338,7 @@ Kết quả quay về luồng của thẻ cùng phần cuối đầu ra, và m�
 Trong cửa sổ trên máy tính khác, hoặc trên điện thoại, thẻ cho biết nơi nhấn **Chạy trong Terminal**.
 Khi cả lệnh cần quyền quản trị trên máy Mac hoặc máy Linux, thẻ trong cửa sổ trên Mac, hoặc trên iPhone hay iPad, còn có ô mật khẩu: nhập mật khẩu của máy tính đó rồi nhấn **Chạy bằng mật khẩu**, hoặc Return.
 Chỉ sudo trên máy tính đó đọc mật khẩu, và không nơi nào lưu lại.
+Nếu bạn đã tự chạy lệnh, hãy chọn **Tôi đã tự chạy** trên thẻ, ở bất kỳ cửa sổ nào hoặc trên điện thoại, và bước đó hoàn tất theo lời bạn.
 Khi một thủy thủ cần một bước như vậy trước khi có gì được phê duyệt, chẳng hạn một báo cáo ổ đĩa mà chỉ quản trị viên mới chạy được, thẻ riêng của bước đó hiện ra ngay, và thẻ của thủy thủ cho biết thẻ đó đang hiển thị.
 
 ## Thẻ đã qua {#past-cards}

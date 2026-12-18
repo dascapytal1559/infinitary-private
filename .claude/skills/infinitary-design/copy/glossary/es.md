@@ -62,6 +62,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | cost limit | límite de costo | A project's estimated-dollar cap; kept apart from the plan's allowance, which never says "límite". |
 | could not start (the Tasks count) | inicio fallido | "inicios fallidos: 2": short enough for the collapsed Tasks header at the narrowest rail; a task's own status keeps its longer words. |
 | credits (a provider's, paid past the allowance) | créditos | ChatGPT's Codex credits; Claude's are called extra usage. |
+| credits (X's pay-per-use credits, bought on its developer console) | créditos | The same word as a provider's credits; «créditos de pago por uso» where the sense matters. |
 | crew | tripulación | |
 | Crew actions | Acciones de la tripulación | Settings → General's setting |
 | crewmate | tripulante | Masculine by default ("el tripulante", "los tripulantes"). |
@@ -70,6 +71,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | decision record | registro de decisiones | What Contribution sends; "anonimizados" for redacted. |
 | default (a card question's option a skip sends) | predeterminada | The option a skipped card question sends; feminine, agreeing with "opción". |
 | demo, recording | demo, grabación | Never "video" or "clip". |
+| developer console (X's, where a person makes an X app) | consola de desarrolladores | «la consola de desarrolladores de X»; X's own labels on it stay English, since its console is English-only. |
 | Devices | Dispositivos | |
 | Diagnostics (Sharing) | Diagnósticos | The Sharing switch's name, also inside sentences: "cuando Diagnósticos está desactivado". |
 | direction (a standing instruction in Knowledge) | directriz | Feminine; "directrices" in the plural. |
@@ -98,6 +100,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | Full access | Acceso total | a Crew actions mode |
 | gate | control | The checks work passes before it merges: "Aquí nada pasa por un control." |
 | Group Policy (Windows) | directiva de grupo | Windows' own Spanish word. |
+| guest (an anonymous viewer of a shared card) | invitado | "Invitado 3"; masculine default. |
 | harness (the program the crew runs in, which enforces its rules) | entorno de ejecución | "Infinitary es su propio entorno de ejecución". |
 | header (a request's) | encabezado | |
 | heartbeat (the metric a computer sends its collector) | latido | |
@@ -123,6 +126,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | land, ship (never said) | fusionar | |
 | Leave (a device) | Salir | "{name} salió." |
 | level (a model's slot) | nivel | "slot" is never said: "Niveles de modelos", "tu modelo más barato con nivel asignado". |
+| link (a shared card's web link) | enlace | |
 | live validation | validación en vivo | Trying the change for real; kept apart from the checks. |
 | live voice / live voice model | voz en vivo / modelo de voz en vivo | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |
 | log (a check's kept output) | el log | "Registro" already names the task's record. |
@@ -155,6 +159,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | passcode (iOS) | código | As in Apple's "Face ID y código". |
 | phone | teléfono | |
 | plan | plan | |
+| planner / executor (the two models an Antigravity Orchestrator model pairs) | planificador / ejecutor | Masculine. |
 | plugin, extension (never said) | panel | |
 | Point at | Señalar | The button; in a sentence "señálala". |
 | policy (an organization's managed settings) | directiva | Feminine, as Windows says it; "archivo de directiva", "dirección de directiva" as Settings shows it. |
@@ -188,6 +193,8 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | repair (the task repairing a held batch) | reparación | "{key} lo está reparando" for the task at work; the change it makes stays corrección. |
 | repo (never said) | proyecto | The app's noun for what work belongs to stays proyecto. |
 | report | informar, informe | "Informó: …". |
+| report (flag a model's words, the phone's Report) | denunciar, denuncia | "Denunciar esta tarjeta", "Enviar denuncia". Not a crewmate's report (informe). |
+| report (of a shared page, to Infinitary) | denunciar, denuncia | "Denunciar esta página"; kept apart from "informe", a crewmate's report. |
 | repository (one of a project's) | repositorio | "Agregar un repositorio", "2 repositorios". Names one of a project's repositories, or the thing on GitHub. |
 | reset (Infinitary on this computer) | restablecer | Settings → General's row that deletes everything the app keeps on this computer; apart from "eliminar", which clears tasks only. |
 | resets (an allowance) | se renueva | "se renueva: 14:32". |
@@ -239,6 +246,8 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | Use on (an account's setting) | Usar en | Which projects an account may serve; «Todos los proyectos» or «Proyectos elegidos». |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | «Use this client for an AI-powered agent» | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | usuario | "as {user}" is "como {user}"; "Se ejecuta como {user}" for running as that user. |
+| version (replaces SHA, hash) | versión | Feminine: "la versión {version}", "una versión más nueva". |
+| vote (on a shared card's options) | voto, votar | Voting is "la votación". |
 | waiting on others (sub-line under Working) | esperando a otros | |
 | web search (Settings > Intelligence list) | búsqueda web | Exa Free keeps its own name. |
 | where the project lives | donde se aloja el proyecto | |

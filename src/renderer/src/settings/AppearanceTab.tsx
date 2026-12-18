@@ -10,9 +10,9 @@ import { useEffect, useRef, useState } from "react";
 import { usePresence } from "../ambient/presence";
 import { describeOwnStyle, STYLE_GROUPS, STYLE_WORDS, styleWords } from "../ambient/styleList";
 import type { AppearanceChoice } from "../app/appearance";
+import { useCrewGroupingShown } from "../app/crewGroupingShown";
 import { useCommandKeys } from "../app/keyHints";
 import { notePickerChange, takePickerFocus, windowDefaultLanguage } from "../app/language";
-import { useProjectFocus } from "../app/projectFocus";
 import { useShellStore } from "../app/store";
 import { useSystemMode } from "../app/systemMode";
 import { CREW_NAMES_UP_TO } from "../character/crew/orbitalPlanes";
@@ -233,9 +233,7 @@ export function AppearanceTab() {
   const setProjectLabels = useShellStore((s) => s.setProjectLabels);
   const themeFollow = useShellStore((s) => s.themeFollow);
   const systemMode = useSystemMode();
-  // Grouping by project matters to someone with two projects or more, so the
-  // switch shows where the project pill does, or once it is on.
-  const projectsShown = useProjectFocus().shown;
+  const groupingShown = useCrewGroupingShown();
   // On a Mac controlling another, its look is its own (docs/view.md).
   const thisMac = useShellStore((s) => s.thisMac);
   // A refused choice is told beside its own control, over the saved look.
@@ -344,22 +342,28 @@ export function AppearanceTab() {
             />
           }
         />
-        {(projectsShown || crewGrouping === "project") && (
+        {groupingShown && (
           <SettingRow
             id="crew-grouping"
             error={errorFor("crewGrouping")}
             title={m.settingsAppearanceCrewGrouping()}
             description={m.settingsAppearanceCrewGroupingDescription()}
             control={
-              <Switch
-                checked={crewGrouping === "project"}
-                aria-label={m.settingsAppearanceCrewGrouping()}
-                onChange={(on) => setCrewGrouping(on ? "project" : "computer")}
+              <GroupedPills
+                name={m.settingsAppearanceCrewGrouping()}
+                htmlName="crew-grouping"
+                value={crewGrouping}
+                options={[
+                  { value: "computer", label: m.settingsAppearanceCrewGroupingComputer() },
+                  { value: "project", label: m.settingsAppearanceCrewGroupingProject() },
+                  { value: "none", label: m.settingsAppearanceCrewGroupingNone() },
+                ]}
+                onChange={setCrewGrouping}
               />
             }
           />
         )}
-        {(projectsShown || crewGrouping === "project") && (
+        {(groupingShown || crewGrouping === "project") && (
           <SettingRow
             id="project-labels"
             error={errorFor("projectLabels")}

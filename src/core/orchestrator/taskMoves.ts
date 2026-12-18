@@ -61,6 +61,7 @@ import {
   switchOptionsOf,
 } from "./switchOptions";
 import type { TaskPlacement } from "./taskPlacement";
+import type { TypedWake } from "./wakes";
 
 export {
   ModelWaitError,
@@ -125,6 +126,8 @@ export type TaskMovesHost = {
   stopForSwitch(taskId: string): Promise<{ ok: boolean; text?: string }>;
   /** Hand a reopened crewmate what waits on its lane, or else a turn that carries on its work. */
   carryOn(task: TaskRuntime): void;
+  /** Wakes the first mate with a typed fact about the task (`FirstmateHooks.notifyOp`). */
+  tellFirstmate(taskId: string, wake: TypedWake): void;
 };
 
 /**
@@ -820,7 +823,17 @@ export class TaskMoves {
     const providerName = this.providerName.bind(this);
     const servedThere = this.servedThere.bind(this);
     const moveToProvider = this.runMove.bind(this);
-    const deps = { options, host, moving, effortFor, providerName, servedThere, moveToProvider };
+    const crossing = (id: string) => this.isCrossing(id);
+    const deps = {
+      options,
+      host,
+      moving,
+      crossing,
+      effortFor,
+      providerName,
+      servedThere,
+      moveToProvider,
+    };
     return switchTaskAccount(deps, ...move);
   }
   runQueuedAccountSwitch(task: TaskRuntime, onFallback: () => void): boolean {
@@ -966,6 +979,8 @@ export class TaskMoves {
     by: "captain" | "firstmate",
     keep: readonly string[] = [],
     leaveBehind = false,
+    /** The card whose captain choice asked it (`ComputerMove.card`). */
+    card?: string,
   ): Promise<{ ok: boolean; text: string }> {
     const record = this.options.tasks.get(taskId) ?? this.options.tasks.resolve(taskId);
     if (!record) return { ok: false, text: `Unknown task "${taskId}".` };
@@ -1040,6 +1055,7 @@ export class TaskMoves {
           ? { away: { head: away.head, ...(away.at !== undefined ? { at: away.at } : {}) } }
           : {}),
         ...(away && SourceConfirmations.mayList(now, from) ? { listed: true as const } : {}),
+        ...(card ? { card } : {}),
       },
       {
         text: away
@@ -1456,7 +1472,10 @@ export class TaskMoves {
         cwd = copy.cwd;
         branch = copy.branch || out.branch;
       }
-      if (move.from !== RUNS_ON_THIS_MAC) machines?.forgetExecution?.(taskId);
+      // Its conversation starts over wherever it lands: a place kept here of
+      // an earlier one is set aside on a move off this Mac too, such as one
+      // a home move's hand-over left (INF-14979).
+      machines?.forgetExecution?.(taskId);
       const who = whoAsked(move.by);
       const fromName = this.computerName(move.from);
       this.options.tasks.placement.commitComputerMove(taskId, {
@@ -1507,10 +1526,37 @@ export class TaskMoves {
       this.host.broadcastCrewCounts();
     }
     if (committed) {
-      this.host.deliverLane(taskId);
+      this.goOnAfterMove(taskId);
       await this.retireMovedSource(taskId);
     }
     return true;
+  }
+
+  /**
+   * A moved task's crewmate goes on at once where it runs now, as one
+   * after a model switch does (`carryOn`): its new conversation's restart
+   * words ride the next full turn and never start one of their own
+   * (`CrewFacts.served`), so with nothing else on its lane it would sit
+   * idle until something woke it. A task in the backlog or stopped takes
+   * only the words sent to it, and a held lane nothing, a lane stuck at its
+   * provider or held after the app stopped under its turn included: a
+   * computer move answers neither (docs/inbox.md), and `laneHeld` leaves
+   * both out.
+   */
+  private goOnAfterMove(taskId: string): void {
+    const runtime = this.host.runtime(taskId);
+    const record = this.options.tasks.get(taskId);
+    if (
+      !runtime ||
+      record?.backlogSince != null ||
+      runtime.turn.stage === "stopped" ||
+      this.host.laneHeld(taskId) ||
+      this.options.inbox.stuck(taskId) !== undefined
+    ) {
+      this.host.deliverLane(taskId);
+      return;
+    }
+    this.host.carryOn(runtime);
   }
 
   /**
@@ -1535,6 +1581,9 @@ export class TaskMoves {
     const before = this.options.tasks.get(taskId);
     // A copy a work service handed over is the one its dependencies were installed in.
     const joined = before?.shape?.computer_move?.joined === true;
+    // A conversation a work service handed over reopens as it was, its own
+    // turn under way there or not, so it takes no turn of its own here.
+    const handedOver = joined && before?.shape?.computer_move?.restartFrom === undefined;
     try {
       const resumed = this.host.runtime(taskId) ?? (await this.host.resumeTask(taskId));
       const machine = this.host.machineOf(taskId);
@@ -1562,8 +1611,7 @@ export class TaskMoves {
         const { preparing: _done, ...rest } = prepared;
         this.options.tasks.placement.setComputerMove(taskId, rest);
       }
-      if (joined && before?.shape?.computer_move?.restartFrom === undefined)
-        this.tellHandedOver(taskId, before.activity === "running");
+      if (handedOver) this.tellHandedOver(taskId, before?.activity === "running");
     } catch (caught) {
       // Its record names the destination: the next tick reopens it there,
       // and a wait for a model, or for that computer's update, already said
@@ -1590,30 +1638,45 @@ export class TaskMoves {
       if (!held) this.computerMoving.delete(taskId);
     }
     if (held || !this.host.runtime(taskId)) return;
-    this.host.deliverLane(taskId);
+    if (handedOver) this.host.deliverLane(taskId);
+    else this.goOnAfterMove(taskId);
     await this.retireMovedSource(taskId);
   }
 
   /**
    * A move that did not finish before its commit: the task stays where it
    * was, with its work and conversation there untouched, and its timeline
-   * and the feed say why. What the move made on the destination is
-   * removed next (`undoing`).
+   * and the feed say why. The first mate hears it as a typed fact, so it
+   * answers where the move was asked. What the move made on the destination
+   * is removed next (`undoing`).
    */
   private async endUnfinishedMove(taskId: string, reason: string): Promise<void> {
     const record = this.options.tasks.get(taskId);
     const move = record?.shape?.computer_move;
     if (!record || !move) return;
     const from = this.computerName(move.from);
+    const to = this.computerName(move.to);
     this.options.tasks.placement.setComputerMove(
       taskId,
       { ...move, phase: "undoing", problem: reason },
       {
-        text: `its move to ${this.computerName(move.to)} did not finish: ${reason}. It stays on ${from}`,
+        text: `its move to ${to} did not finish: ${reason}. It stays on ${from}`,
         actor: "host",
         feed: true,
       },
     );
+    this.host.tellFirstmate(taskId, {
+      facts: {
+        kind: "computer-move-unfinished",
+        task: { id: record.id, key: record.key || record.id, title: record.title },
+        from,
+        to,
+        reason,
+        by: move.by,
+        ...(move.card ? { card: move.card } : {}),
+        at: move.at,
+      },
+    });
     this.host.broadcastCrewCounts();
     await this.undoMovedDestination(taskId);
     this.host.deliverLane(taskId);

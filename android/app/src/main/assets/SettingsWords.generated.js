@@ -6657,6 +6657,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Google's terms allow other apps to run Antigravity unchanged, for example as a subagent, which is how Infinitary uses it.`;
   }
+  function accountsAntigravityWarningClaude() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تبدأ نماذج Claude التي تقدّمها خطتك في «غير مستخدمة»، فلا يستهلك أفراد الطاقم حصة Claude في خطتك إلا بعد أن تضع أحدها في مستوى في الإعدادات.`;
+      case "de":
+        return `Die Claude-Modelle deines Tarifs starten unter „Nicht in Gebrauch“, deshalb verbrauchen Crewmitglieder das Claude-Kontingent deines Tarifs erst, wenn du eines in den Einstellungen einer Stufe zuordnest.`;
+      case "es":
+        return `Los modelos de Claude que ofrece tu plan empiezan en Sin usar, así que los tripulantes gastan la cuota de Claude de tu plan solo cuando colocas uno en un nivel en Configuración.`;
+      case "fr":
+        return `Les modèles Claude de votre forfait démarrent dans Inutilisés, donc les équipiers ne consomment le quota Claude de votre forfait qu’après que vous en placez un à un niveau dans Réglages.`;
+      case "ja":
+        return `プランで使える Claude のモデルは「未使用」から始まります。設定でいずれかをレベルに配置するまで、乗組員がプランの Claude の利用枠を使うことはありません。`;
+      case "ko":
+        return `요금제가 제공하는 Claude 모델은 '사용 안 함'에서 시작해요. 그래서 설정에서 하나를 수준에 배치하기 전까지 선원들은 요금제의 Claude 사용 한도를 쓰지 않아요.`;
+      case "pl":
+        return `Modele Claude z twojego planu zaczynają w grupie Nieużywane, więc członkowie załogi zużywają limit Claude z twojego planu dopiero, gdy umieścisz jeden z nich na poziomie w Ustawieniach.`;
+      case "pt-BR":
+        return `Os modelos do Claude que seu plano oferece começam em Sem uso, então os tripulantes só gastam a cota do Claude do seu plano depois que você coloca um deles em um nível em Ajustes.`;
+      case "ru":
+        return `Модели Claude из вашего тарифа изначально стоят в группе «Не используются», поэтому члены экипажа расходуют лимит Claude вашего тарифа, только когда вы поставите одну из них на уровень в Настройках.`;
+      case "vi":
+        return `Các mô hình Claude trong gói của bạn bắt đầu ở Không dùng, nên các thủy thủ chỉ dùng hạn mức Claude trong gói của bạn sau khi bạn xếp một mô hình vào một mức trong Cài đặt.`;
+      case "zh-Hans":
+        return `你的套餐提供的 Claude 模型一开始在“未使用”中，所以只有在你于设置中把其中一个放到某个级别后，船员才会消耗你套餐中的 Claude 额度。`;
+      case "zh-Hant":
+        return `你的方案提供的 Claude 模型一開始在「未使用」中，所以只有在你於設定中把其中一個放到某個等級後，船員才會花用你方案中的 Claude 額度。`;
+      case "en-XA":
+        return `[Çļáûðé ɱöðéļš ýöûŕ þļáñ öƒƒéŕš šţáŕţ îñ Ñöţ îñ ûšé, šö çŕéŵɱáţéš šþéñð ýöûŕ þļáñ'š Çļáûðé áļļöŵáñçé öñļý áƒţéŕ ýöû þļáçé öñé îñ á ļéṽéļ îñ Šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Claude models your plan offers start in Not in use, so crewmates spend your plan's Claude allowance only after you place one in a level in Settings.‬`;
+    }
+    return `Claude models your plan offers start in Not in use, so crewmates spend your plan's Claude allowance only after you place one in a level in Settings.`;
+  }
   function accountsAntigravityWarningCrewOnly() {
     switch (currentLanguage()) {
       case "ar":
@@ -6727,35 +6760,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const here = input.here;
     switch (currentLanguage()) {
       case "ar":
-        return `يعمل أفراد الطاقم على نماذج Gemini في خطتك، عبر Antigravity على ${here} وتسجيل دخولك إلى Google.`;
+        return `يعمل أفراد الطاقم على النماذج التي تقدّمها خطتك، ومنها نماذج Claude، عبر Antigravity على ${here} وتسجيل دخولك إلى Google.`;
       case "de":
-        return `Crewmitglieder arbeiten mit den Gemini-Modellen deines Tarifs, über Antigravity auf ${here} und deine eigene Google-Anmeldung.`;
+        return `Crewmitglieder arbeiten mit den Modellen, die dein Tarif anbietet, Claude-Modelle eingeschlossen, über Antigravity auf ${here} und deine eigene Google-Anmeldung.`;
       case "es":
-        return `Los tripulantes usan los modelos Gemini de tu plan, a través de Antigravity en ${here} y tu propio inicio de sesión de Google.`;
+        return `Los tripulantes usan los modelos que ofrece tu plan, incluidos los modelos de Claude, a través de Antigravity en ${here} y tu propio inicio de sesión de Google.`;
       case "fr":
-        return `Les équipiers utilisent les modèles Gemini de votre forfait, via Antigravity sur ${here} et votre propre connexion Google.`;
+        return `Les équipiers utilisent les modèles que propose votre forfait, modèles Claude compris, via Antigravity sur ${here} et votre propre connexion Google.`;
       case "ja":
-        return `乗組員は、${here} の Antigravity とあなた自身の Google サインインを通じて、プランの Gemini モデルで動きます。`;
+        return `乗組員は、${here} の Antigravity とあなた自身の Google サインインを通じて、Claude のモデルを含め、プランが提供するモデルで動きます。`;
       case "ko":
-        return `선원들은 ${here}의 Antigravity와 본인의 Google 로그인을 통해 요금제의 Gemini 모델로 일해요.`;
+        return `선원들은 ${here}의 Antigravity와 본인의 Google 로그인을 통해, Claude 모델을 포함해 요금제가 제공하는 모델로 일해요.`;
       case "pl":
-        return `Członkowie załogi działają na modelach Gemini z twojego planu, przez Antigravity na ${here} i twoje własne logowanie Google.`;
+        return `Członkowie załogi działają na modelach, które oferuje twój plan, w tym na modelach Claude, przez Antigravity na ${here} i twoje własne logowanie Google.`;
       case "pt-BR":
-        return `Os tripulantes usam os modelos Gemini do seu plano, pelo Antigravity em ${here} e com o seu próprio login do Google.`;
+        return `Os tripulantes usam os modelos que seu plano oferece, incluindo os modelos do Claude, pelo Antigravity em ${here} e com o seu próprio login do Google.`;
       case "ru":
-        return `Члены экипажа работают на моделях Gemini из вашего тарифа — через Antigravity на ${here} и ваш собственный вход в Google.`;
+        return `Члены экипажа работают на моделях, которые предлагает ваш тариф, включая модели Claude, — через Antigravity на ${here} и ваш собственный вход в Google.`;
       case "vi":
-        return `Các thủy thủ chạy trên các mô hình Gemini trong gói của bạn, thông qua Antigravity trên ${here} và tài khoản đăng nhập Google của chính bạn.`;
+        return `Các thủy thủ chạy trên các mô hình mà gói của bạn cung cấp, gồm cả các mô hình Claude, thông qua Antigravity trên ${here} và tài khoản đăng nhập Google của chính bạn.`;
       case "zh-Hans":
-        return `船员通过 ${here} 上的 Antigravity 和你自己的 Google 登录，使用你套餐中的 Gemini 模型。`;
+        return `船员通过 ${here} 上的 Antigravity 和你自己的 Google 登录，使用你套餐提供的模型，包括 Claude 模型。`;
       case "zh-Hant":
-        return `船員會透過 ${here} 上的 Antigravity 和你自己的 Google 登入，使用你方案中的 Gemini 模型。`;
+        return `船員會透過 ${here} 上的 Antigravity 和你自己的 Google 登入，使用你方案提供的模型，包括 Claude 模型。`;
       case "en-XA":
-        return `[Çŕéŵɱáţéš ŕûñ öñ ţĥé Ĝéɱîñî ɱöðéļš îñ ýöûŕ þļáñ, ţĥŕöûĝĥ Åñţîĝŕáṽîţý öñ ${here} áñð ýöûŕ öŵñ Ĝööĝļé šîĝñ-îñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Çŕéŵɱáţéš ŕûñ öñ ţĥé ɱöðéļš ýöûŕ þļáñ öƒƒéŕš, Çļáûðé ɱöðéļš îñçļûðéð, ţĥŕöûĝĥ Åñţîĝŕáṽîţý öñ ${here} áñð ýöûŕ öŵñ Ĝööĝļé šîĝñ-îñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Crewmates run on the Gemini models in your plan, through Antigravity on ‬${here}‮ and your own Google sign-in.‬`;
+        return `‮Crewmates run on the models your plan offers, Claude models included, through Antigravity on ‬${here}‮ and your own Google sign-in.‬`;
     }
-    return `Crewmates run on the Gemini models in your plan, through Antigravity on ${here} and your own Google sign-in.`;
+    return `Crewmates run on the models your plan offers, Claude models included, through Antigravity on ${here} and your own Google sign-in.`;
   }
   function accountsAntigravityWarningSignIn() {
     switch (currentLanguage()) {
@@ -21930,6 +21963,7 @@ ${events}` : prompt;
     sentencesAt(here = HERE.this) {
       return [
         accountsAntigravityWarningRuns({ here }),
+        accountsAntigravityWarningClaude(),
         accountsAntigravityWarningSignIn(),
         accountsAntigravityWarningAllowed(),
         accountsAntigravityWarningCrewOnly(),
@@ -22246,13 +22280,16 @@ ${events}` : prompt;
     arrived: record(string(), number()).optional()
   });
   record(string(), array(string()));
+  const CODEX_CLIENT_VERSION_PATTERN = /^\d{1,6}\.\d{1,6}\.\d{1,6}$/;
   const servedStartersSchema = object({
     schema: literal(1),
-    starters: record(string(), record(string(), array(slotSchema)))
+    starters: record(string(), record(string(), array(slotSchema))),
+    codexClientVersion: string().regex(CODEX_CLIENT_VERSION_PATTERN).optional().catch(void 0)
   });
   object({
     starters: servedStartersSchema.shape.starters.nullable(),
-    checkedAt: number()
+    checkedAt: number(),
+    codexClientVersion: string().regex(CODEX_CLIENT_VERSION_PATTERN).optional()
   });
   const slotModelViewSchema = object({
     /** Pi provider id serving this model (never the quota id). */
@@ -24246,6 +24283,13 @@ ${events}` : prompt;
        */
       homeUpdates: literal(true).optional(),
       /**
+       * The first mate there also checks for updates and changes its update
+       * channel when this Mac asks (`inf:home-update:check` and `:channel`,
+       * the `home-update-check` contract change), so its update row offers
+       * Check for updates and the Update channel row sets that computer's channel.
+       */
+      homeUpdateChecks: literal(true).optional(),
+      /**
        * The first mate's computer resets itself when this Mac's Reset
        * Infinitary row asks (`inf:home-reset:start`, the `home-reset` contract
        * change), so Settings → General offers that row (docs/reset.md).
@@ -24290,6 +24334,12 @@ ${events}` : prompt;
        * Integrations offers its fields (docs/integrations.md, "An app of your own").
        */
       mcpOwnApps: literal(true).optional(),
+      /**
+       * The first mate's computer knows X's row (the `x-integration` contract
+       * change), so Settings → Integrations offers X's setup and a kept app
+       * (docs/integrations.md, "X").
+       */
+      xIntegration: literal(true).optional(),
       homeUsageTaskSort: literal(true).optional(),
       /**
        * What this Mac's cards ask of the first mate there, read from its latest
@@ -24845,6 +24895,7 @@ ${events}` : prompt;
     name: string().min(1).max(256),
     chosen: deviceNameSchema.optional()
   });
+  const directionChangeTextSchema = string().min(1).max(4e3);
   const bytes$1 = number().int().nonnegative();
   const growth = number().int().positive();
   const taskId = string().min(1).max(128);
@@ -25003,7 +25054,29 @@ ${events}` : prompt;
      */
     processesLeft: number().int().positive().optional()
   });
-  const loadSnapshotSchema = object({ runs: array(loadRunSchema) });
+  const crewBytesSchema = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+  const crewMemoryEventSchema = object({
+    /** Unique to this event on the computer that saw it, across its restarts. */
+    id: string().min(1).max(64),
+    taskId: string().min(1),
+    kind: _enum(["held", "stopped"]),
+    /** The command or program the app started for the task, capped; absent when none could be named. */
+    program: string().max(200).optional(),
+    /** The stopped program's last measured memory, or the held task's programs' memory together. */
+    memoryBytes: crewBytesSchema,
+    ceilingBytes: crewBytesSchema,
+    /** Milliseconds since that computer saw it, on its own clock. */
+    agoMs: crewBytesSchema
+  });
+  const loadSnapshotSchema = object({
+    runs: array(loadRunSchema),
+    /**
+     * Where the computer holds task programs under the crew's memory ceiling:
+     * the ceiling and what its kernel did there in the last ten minutes. Absent
+     * elsewhere and from an older computer.
+     */
+    crew: object({ ceilingBytes: crewBytesSchema, events: array(crewMemoryEventSchema).max(200) }).optional()
+  });
   const computerLoadReadingSchema = loadSnapshotSchema.extend({
     status: _enum(["fresh", "unknown"])
   });
@@ -25307,12 +25380,23 @@ ${events}` : prompt;
     /** Processor equivalents from cumulative process-time deltas; omitted for new/unreadable processes. */
     cpuCores: number().nonnegative().optional()
   });
+  const machineShareSchema = object({
+    /** Its runtime, such as `ios-simulator`, `android-avd` or `lima`; `machine` when no runtime's folder names it. */
+    kind: string().min(1).max(64),
+    /** Its name in its runtime's folder, such as a simulator's device identifier or an emulator's AVD name. */
+    name: string().min(1).max(256).optional(),
+    taskIds: array(string().min(1)).min(1).max(64),
+    processCount: number().int().nonnegative(),
+    residentBytes: bytes
+  });
   const processResourcesSchema = discriminatedUnion("status", [
     object({
       status: literal("sampled"),
       processCount: number().int().nonnegative(),
       tasks: array(processShareSchema.extend({ taskId: string().min(1) })),
-      other: processShareSchema
+      other: processShareSchema,
+      /** Absent from a computer that predates `memory-warning-machines`, or with no tied machine. */
+      machines: array(machineShareSchema).max(256).optional()
     }),
     object({ status: literal("unknown") })
   ]);
@@ -25335,7 +25419,14 @@ ${events}` : prompt;
     processes: processResourcesSchema.optional(),
     disk: diskResourcesSchema.optional(),
     /** macOS system daemon only; absent elsewhere or when its reading is unavailable. */
-    fseventsd: fseventsdReadingSchema.optional()
+    fseventsd: fseventsdReadingSchema.optional(),
+    /**
+     * Whether someone is using this computer now: its screen lit and unlocked,
+     * no screen saver, and touched within the last five minutes. Only a Mac or
+     * a Windows PC says it; absent on Linux, an isolated run and an older
+     * computer, where nobody can tell (`computer-directions-hours.md`).
+     */
+    someoneUsing: boolean().optional()
   });
   discriminatedUnion("status", [
     sampledResourceObservationSchema,
@@ -25563,9 +25654,18 @@ ${events}` : prompt;
      * each model id, when the hold began and when it resets (epoch ms). A
      * computer that runs work tells its home this with its sign-ins, so a
      * task there on that model waits as one on the home's own accounts does.
-     * Absent when none stands.
+     * Absent when none stands. `limit` names the model group whose own spent
+     * limit holds the model, as the provider names it, when that and not
+     * usage credits is what is spent (`model-hold-limits.md`).
      */
-    modelHolds: array(object({ model: string(), since: number(), resetsAt: number() })).optional()
+    modelHolds: array(
+      object({
+        model: string(),
+        since: number(),
+        resetsAt: number(),
+        limit: string().optional()
+      })
+    ).optional()
   });
   function asksOwnFolderSignIn(account) {
     return asksOwnFolderSignInOn({
@@ -26474,6 +26574,11 @@ ${events}` : prompt;
     memoryBytes: number().int().nonnegative()
   });
   const modelSchema = object({ provider: string().max(256), id: string().max(256) });
+  strictObject({
+    computerId: string().nullable(),
+    says: _enum(["use", "avoid", "not-now"]),
+    direction: directionChangeTextSchema
+  });
   const placementSnapshotSchema = object({
     version: literal(1),
     at: number(),
@@ -26493,7 +26598,11 @@ ${events}` : prompt;
      * person's standing directions (`src/core/placed/computerChoice.ts`), with
      * the model that answered. Absent when the ordinary rules chose.
      */
-    picked: object({ source: string().max(256).optional() }).optional(),
+    picked: object({
+      source: string().max(256).optional(),
+      /** The standing direction that decided, on one line (`directionQuote`). */
+      direction: directionChangeTextSchema.optional()
+    }).optional(),
     demand: demandSchema,
     model: modelSchema,
     acceptedFallback: boolean(),
@@ -27472,7 +27581,9 @@ ${events}` : prompt;
     class: _enum(CUT_OFF_CLASSES),
     resetsAt: number().optional(),
     /** The model a refusal for usage credits held, where the plan's allowance did not (`docs/quota.md`, "A hold on one model"). */
-    model: string().min(1).optional()
+    model: string().min(1).optional(),
+    /** The model group whose own spent limit holds `model`, as the provider names it (`model-hold-limits.md`). */
+    limit: string().min(1).optional()
   });
   const taskStatusSchema = _enum(["completed", "cancelled", "failed"]);
   const feedRunSchema = object({ id: string(), withdrawn: boolean().optional() });

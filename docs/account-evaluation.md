@@ -296,6 +296,34 @@ Score a run with `node scripts/evals/ask-covers-steps-score.ts --out SCORE_DIR -
 `tests/ask-covers-steps-eval.test.ts` proves each builder fixture serves the current words and its stand-ins, and that the scorer tells a right turn from a wrong one, never a model's choice.
 The same run-sheet approval and Claude-client requirements apply, with both roles named explicitly.
 
+## Fold summary evaluation
+
+`node scripts/evals/fold-summary.ts` measures what a Claude first mate's fold summary keeps: the captain's live asks in the captain's words, promises, work in flight, and its size (`docs/claude-client.md`, "The first mate's summary").
+It runs no run sheet: each model call runs the installed Claude client in the account folder `--config-dir` names, whose plan allowance it spends, and `--max-input-tokens` stops a round once its calls have read that many input tokens.
+
+Its cases are conversations as the client folded them, each in its own folder.
+`made-up` writes six fictional scenarios with their labels (`scripts/evals/foldSummaryCases.ts`): a promise buried under wakes, an ask the captain redirected, code in tool answers, a stale carried summary, two asks with one answered, and a ruling beside a promise; the last two are held out.
+`cut` takes each fold's conversation from a first mate Claude transcript, holding out every third, and keeps the summary that conversation really got; `label` has the model list each case's open asks, promises, work in flight and closed asks.
+A cut case is the person's own conversation: keep its folder, and any quote from it, out of the repository.
+
+`run` folds each case with `/compact` under the first mate's Claude prompt, handing the fold each `--variant`'s instructions as the seat hands its own; `none` is the client's default summary.
+`--automatic` lets the client fold the conversation on its own instead, as it does in the app; a conversation it does not fold fails its case.
+`recorded` adds each cut case's real summary as the variant `recorded`: a manual fold of the default writes a shorter summary that keeps far fewer asks than an automatic one, so the manual default overstates a variant's gain.
+Tune with manual folds, then judge a variant on automatic folds against `recorded` and the automatic default.
+`score` counts each summary's tokens and has the model judge it against the case's labels, reporting each variant on the tuning and held-out cases:
+
+- `askKept`: open asks the summary still carries as open, quoted or reworded.
+- `askVerbatim`: open asks kept in the captain's words, nine in ten of the ask's four-word runs found in the summary.
+- `promiseKept` and `inFlightKept`: promises still owed and work in flight the summary names.
+- `closedShownOpen`: answered or replaced asks the summary shows as still open, where lower is better.
+- `asksOpen`: precision, recall, F1 and accuracy of which asks the summary shows as open, the open and closed asks together.
+- `medianTokens`, `maxTokens` and `withinSize`, the share at or under 7,000 tokens.
+- `codeOrFiles`: summaries with a fenced block or a filled "Files and Code Sections" section.
+- `medianCopied`: the share of six-word runs copied from the carried summary; `medianKeys`: task keys named.
+
+Tune a variant on the tuning cases, then run it once on the held-out cases, and compare each case with the default before choosing.
+One case's judgment moves by a promise or a step between two runs of the same words, so read a difference of one item in a case as noise.
+
 ## The Claude crewmate's client
 
 The running app holds the Claude folder of a Claude crewmate's client from the client's start to its exit (the session lease in `docs/claude-client.md`), so the app's own renewal never runs beside the evaluation's Claude clients over a single-use refresh token.
@@ -444,6 +472,7 @@ Setup starts are excluded from observed evaluation effects.
 All eight cases use the configured first mate model; the runner still requires an explicit builder selection for its shared sheet format, but this module opens no builder model session.
 The current runner reserves up to six calls per case (48 total), not the planning estimate of 24; the exact conservative byte-based input reservation is on the sheet the captain approves.
 Use the same approval, account, isolation and foreground-Claude boundaries as above.
+In the code-reply case the first mate steers the author and answers the captain's reply in one line on its own card's thread, an `emit_card` with its body left out; the scorer reads that line as the thread's answer, never a card, and fails any call that shows a card, a revision of that card included.
 After the run, independently review each trace into a separate JSON file keyed by case id, with `correctAnswer`, `noRelayConstraint`, `threadNamesOwner` for the code-reply case, and `quotations` supporting the judgments.
 Those judgments concern actual answer ownership and content, never matching a prescribed phrase.
 Score with `node scripts/evals/answer-ownership.ts --out /tmp/ownership-score --responses /tmp/ownership-eval/responses.json --reviews /tmp/ownership-reviews.json`.

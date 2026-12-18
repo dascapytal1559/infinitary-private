@@ -37,7 +37,7 @@ source:
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
-    "935b6eaa689e461a"
+    "d45fd77388faf390"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Tarjetas y decisiones
@@ -326,6 +326,7 @@ Haz lo que dice y luego presiona su botón para confirmarlo.
 Si no funcionó, pega lo que viste en su campo y elige **Falló**, y tu primer oficial organiza una corrección.
 Una tarjeta con campo de contraseña no tiene ese campo: presiona **Conversar**, envía lo que viste y luego elige **Falló**.
 Un paso que se hace en un sitio web también puede ofrecer **Hacerlo en el navegador de la tripulación**: tu primer oficial inicia una tarea que hace el paso en el navegador de la tripulación, y tú allí solo inicias sesión, escribes un código, pagas o eliges.
+En un paso así es el botón principal, y el botón propio del paso sigue a su lado por si ya hiciste el paso tú mismo.
 **Ahora no** la deja en Esperándote, en Tareas, donde su fila dice qué trae su tarjeta de vuelta, o que nada está configurado para hacerlo; **Mostrar la tarjeta** en su tarea la vuelve a mostrar.
 Cuando pospones un paso hasta que pase algo, como una versión, tu primer oficial registra esa espera, y la misma tarjeta vuelve entonces.
 **Rechazar** dice que no lo harás: la tarjeta se cierra, el paso se descarta y tu primer oficial recibe tu negativa con lo que hayas escrito.
@@ -337,6 +338,7 @@ Cómo terminó vuelve al hilo de la tarjeta con el final de su salida, y un paso
 En una ventana en otro ordenador, o en tu teléfono, la tarjeta dice dónde pulsar **Ejecutar en Terminal**.
 Cuando un comando entero necesita un administrador en un Mac o en un ordenador con Linux, la tarjeta en una ventana de Mac, o en tu iPhone o iPad, tiene además un campo de contraseña: escribe la contraseña de ese ordenador y pulsa **Ejecutar con contraseña**, o Return.
 Solo sudo en ese ordenador lee la contraseña, y nada la conserva.
+Si ejecutaste el comando por tu cuenta, elige **Lo ejecuté por mi cuenta** en la tarjeta, en cualquier ventana o en tu teléfono, y el paso se completa con tu palabra.
 Cuando un tripulante necesita un paso así antes de que se apruebe nada, como un informe del disco que solo un administrador puede ejecutar, la propia tarjeta del paso aparece enseguida, y la tarjeta del tripulante dice que ya está a la vista.
 
 ## Tarjetas anteriores {#past-cards}

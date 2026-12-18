@@ -25,7 +25,7 @@ import {
   resolveCommit,
   reviewDiffBase,
 } from "./changeReading";
-import { fetchFailure } from "./fetchFailure";
+import { fetchFailure, statusFailure } from "./fetchFailure";
 import { forgeAuthRequired } from "./forgeAuth";
 import {
   APP_GIT_EMAIL,
@@ -44,6 +44,7 @@ import {
 import { countChangeLines, type LineTotals } from "./lineCount";
 import {
   headLandedIn,
+  type LocalLanding,
   landBesideFolder,
   landingBranch,
   requireFolderTakesMerge,
@@ -52,9 +53,11 @@ import { PNPM_NOT_FOUND, type PnpmCommand, pnpmCommand } from "./pnpmCommand";
 import { readBranchHead, readSince } from "./reviewRevision";
 import {
   branchForWorktree,
+  type MovingTaskBranch,
   markTaskBranch,
   nameTaskBranch,
   type TaskBranchStem,
+  takeLeftoverBranch,
   taskBranches,
   taskOfBranch,
 } from "./taskBranches";
@@ -705,9 +708,10 @@ export class WorkspaceService {
 
   /**
    * Creates the task's worktree on the branch the repository already marks
-   * as the task's, else on `named` - the name its record holds, or one made
-   * now from a stem (`taskBranchName`), `fm/task-<id>` when none - marked
-   * as the task's, starting at the
+   * as the task's, else on `named` - the name its record holds, one made
+   * now from a stem (`taskBranchName`), a moving task's own branch
+   * (`MovingTaskBranch`), `fm/task-<id>` when none - marked as the task's,
+   * starting at the
    * dispatch base (`dispatchBase`). A warm tree from the pool is taken when
    * one is idle for the repository - moved to the task's path and switched
    * to the new branch, its dependency tree intact - and a new one is added
@@ -716,20 +720,22 @@ export class WorkspaceService {
    * or overlapping start never fails with "branch already exists". `startAt`
    * can name a seeded dispatch base (`SEEDED_REF`) for projectless work,
    * or an exact review commit. An existing review copy moves only from its
-   * previous assigned base, never over other commits or edits.
+   * previous assigned base, never over other commits or edits, in the folder
+   * its record keeps (`copy`): a hand-over leaves a copy where it was, outside
+   * this app's worktrees folder (docs/devices.md, "The work already there").
    */
   async createTaskWorktree(
     taskId: string,
     repoDir?: string,
-    startAt?: DispatchBase | { headSha: string; previousHead?: string },
+    startAt?: DispatchBase | { headSha: string; previousHead?: string; copy?: string },
     remote?: { origin: string; pushOrigin?: string },
-    named?: string | TaskBranchStem,
+    named?: string | TaskBranchStem | MovingTaskBranch,
     fromBranch?: string,
   ): Promise<TaskWorkspace> {
     const started = Date.now();
     const at = startAt && "headSha" in startAt ? startAt : undefined;
     const repo = repoDir ?? (await this.ensureDefaultRepo());
-    const cwd = join(this.paths.worktreesDir, taskId);
+    const cwd = at?.copy || join(this.paths.worktreesDir, taskId);
     const { branch, mayExist } = await branchForWorktree(repo, taskId, named, [
       fromBranch,
       this.options.workingBranch?.(repo, taskId),
@@ -764,6 +770,8 @@ export class WorkspaceService {
     const existing = await branchExists(repo, branch);
     if (existing && !mayExist)
       throw new Error(`The branch ${branch} is taken. Give this task another branch name.`);
+    if (existing && at && typeof named === "object" && "moving" in named)
+      await takeLeftoverBranch(repo, taskId, branch, at.headSha);
     const existingHead = existing ? await this.branchHead(repo, branch) : null;
     if (at && existing && existingHead !== at.headSha)
       throw new Error("The task's branch holds another commit; nothing was replaced.");
@@ -985,21 +993,30 @@ export class WorkspaceService {
       branch,
       ...(remote ? { remote } : {}),
     });
-    const check = async (): Promise<{ head: string } | { cause: FolderRefreshCause }> => {
+    const check = async (): Promise<
+      { head: string } | { cause: FolderRefreshCause; status?: FolderRefreshRefusal["status"] }
+    > => {
       const current = await git(repoDir, ["symbolic-ref", "--quiet", "--short", "HEAD"]).catch(
         () => "",
       );
       if (!current) return { cause: "detached" };
       if (current !== branch) return { cause: "other-branch" };
-      if (await git(repoDir, ["status", "--porcelain"]).catch(() => "dirty")) {
-        return { cause: "dirty" };
-      }
+      const edits = await git(repoDir, ["status", "--porcelain"]).then(
+        (porcelain) => ({ porcelain }),
+        (caught: unknown) => ({ failed: statusFailure(caught) }),
+      );
+      // A status that failed says nothing about edits (INF-14995).
+      if ("failed" in edits) return { cause: "unreadable", status: edits.failed };
+      if (edits.porcelain) return { cause: "dirty" };
       const head = await resolveCommit(repoDir, `refs/heads/${branch}`);
       return head ? { head } : { cause: "unreadable" };
     };
     const tracked = () => resolveCommit(repoDir, `refs/remotes/origin/${branch}`);
     const before = await check();
-    if ("cause" in before) return fail(before.cause, await tracked());
+    if ("cause" in before) {
+      const { cause, ...read } = before;
+      return { ...fail(cause, await tracked()), ...read };
+    }
     if (reach && /^[0-9a-f]{40,64}$/.test(reach) && (await isAncestor(repoDir, reach, before.head)))
       return { refreshed: true };
     try {
@@ -1064,13 +1081,25 @@ export class WorkspaceService {
       outcome: "refused",
       refusal: { refreshed: false, cause, branch, remote },
     });
-    const dirty = async () =>
-      !!(await git(repoDir, ["status", "--porcelain"]).catch(() => "dirty"));
-    if (await dirty()) return refused("dirty");
+    // Whether the folder has edits, or null when git status could not read
+    // it: a folder that cannot be read, never one with edits (INF-14995).
+    const edits = () =>
+      git(repoDir, ["status", "--porcelain"]).then(
+        (porcelain) => Boolean(porcelain),
+        (caught: unknown) => {
+          console.warn(
+            `[workspace] reading ${repoDir} at start: git status failed, ${statusFailure(caught).said ?? "git said nothing"}`,
+          );
+          return null;
+        },
+      );
+    const found = await edits();
+    if (found === null) return { outcome: "unread" };
+    if (found) return refused("dirty");
     if (!(await isAncestor(repoDir, head, remote))) return refused("diverged");
     if (
       !(await onBranch()) ||
-      (await dirty()) ||
+      (await edits()) !== false ||
       (await resolveCommit(repoDir, `refs/heads/${branch}`)) !== head
     ) {
       return refused("changed");
@@ -1190,7 +1219,7 @@ export class WorkspaceService {
   async landTaskWork(
     workspace: TaskWorkspace & { authored?: { head: string; subject: string; body: string } },
     beforeDispatch?: (head?: string) => string | undefined,
-  ): Promise<{ mode: "fast-forward" | "merge"; into: string }> {
+  ): Promise<{ mode: "fast-forward" | "merge"; into: string; landed?: LocalLanding }> {
     const { repoDir, branch, authored } = workspace;
     const head = await git(repoDir, ["rev-parse", `${branch}^{commit}`]);
     const current = await git(repoDir, ["symbolic-ref", "--quiet", "--short", "HEAD"]).catch(
@@ -1211,7 +1240,8 @@ export class WorkspaceService {
     if (authored && authored.head !== head)
       throw new Error("The local branch changed after its story was checked.");
     // A branch already in, merged by hand (#1074), lands with nothing to
-    // write: a merge commit beside the folder would add an empty one.
+    // write: a merge commit beside the folder would add an empty one. It
+    // names nothing landed, since this land brought no commit in.
     if (base === head) {
       check();
       return { mode: "fast-forward", into };
@@ -1222,16 +1252,18 @@ export class WorkspaceService {
     if (into === current) {
       await requireFolderTakesMerge(repoDir, base, head);
       check();
+      // Read just before the merge, so the commits it names as landed are
+      // the ones this merge brought, not one the folder took since `target`.
+      const from = await git(repoDir, ["rev-parse", "HEAD"]);
       try {
         await git(repoDir, ["merge", "--ff-only", head]);
-        return { mode: "fast-forward", into };
+        return { mode: "fast-forward", into, landed: { sha: head, from } };
       } catch {
         // Fall through to a real merge commit.
       }
       check();
       try {
         await git(repoDir, ["merge", "--no-ff", "-m", message, head]);
-        return { mode: "merge", into };
       } catch (caught) {
         await git(repoDir, ["merge", "--abort"]).catch(() => {});
         const said = caught instanceof Error ? caught.message : String(caught);
@@ -1239,9 +1271,22 @@ export class WorkspaceService {
           `Merging ${branch} into ${into} hit a conflict; resolve it manually. ${firstGitError(said)}`,
         );
       }
+      return {
+        mode: "merge",
+        into,
+        landed: { sha: await git(repoDir, ["rev-parse", "HEAD"]), from },
+      };
     }
-    const mode = await landBesideFolder({ repoDir, branch, into, target, head, message, check });
-    return { mode, into };
+    const { mode, landed } = await landBesideFolder({
+      repoDir,
+      branch,
+      into,
+      target,
+      head,
+      message,
+      check,
+    });
+    return { mode, into, landed };
   }
 
   /**

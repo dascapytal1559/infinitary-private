@@ -4,8 +4,9 @@ import type { AppCostLimitView, CostLimit } from "@shared/costLimit";
 import type { DeviceChip, DeviceInvite, DeviceInviteRequest, DeviceSystem } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import type { ForgeChangesView } from "@shared/forges";
-import type { ModelCheckOutcome } from "@shared/modelCheck";
+import type { ModelCheck } from "@shared/modelCheck";
 import type { OffPanel, PanelRemoveAnswer } from "@shared/personal/panelRemoval";
+import type { ComputerDirected } from "@shared/placement";
 import type { ProviderView } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
 import type { SavedResetResult } from "@shared/savedResets";
@@ -28,6 +29,7 @@ import type { AxiChannel } from "./axi/channel";
 import type { Batches } from "./batches/batches";
 import type { Calls } from "./call/calls";
 import type { LiveVoiceModels } from "./call/liveVoiceModels";
+import type { CardLinks } from "./cardLinks/cardLinks";
 import type { ComputerPort } from "./computers/computers";
 import type { HomeSource } from "./connection/connection";
 import type { DecisionModels } from "./decisions/decisionModel";
@@ -94,6 +96,7 @@ import type { RunNote } from "./runNote";
 import type { SearchKeys } from "./search/searchKeys";
 import type { SecretBrings } from "./secrets/bring";
 import type { SecretsSettings } from "./secrets/settings";
+import type { OutputReports } from "./sharing/outputReport";
 import type { SharingService } from "./sharing/sharingService";
 import type { SomeoneHere } from "./someoneHere";
 import type { SqlService } from "./sql/sqlService";
@@ -344,6 +347,8 @@ export type CoreServices = {
   tailscale: TailscaleService;
   /** The door a phone signed in over SSH asks for a link at; closed at dispose. */
   stopPhoneDoor: () => void;
+  /** The crew memory watch the heavy-run line reads on Linux (docs/helper.md); stopped at dispose. */
+  stopCrewWatch: () => void;
   /**
    * The privacy watch on macOS (docs/macos-privacy.md): each "data from
    * other apps" question a crewmate's search raises, on its task's
@@ -382,6 +387,8 @@ export type CoreServices = {
   loadLine: LoadLine;
   computerLoads: ComputerLoads;
   automaticPlacement: AutomaticPlacement;
+  /** What the standing directions said of each computer, for its Devices row. */
+  computerDirections: () => ComputerDirected[];
   /**
    * Each computer that runs work signing in to its own subscriptions, as
    * Settings -> Intelligence draws it (docs/helper.md, "Its own sign-ins").
@@ -479,12 +486,16 @@ export type CoreServices = {
    * read now, Antigravity's through the offer check, answering how it ended
    * (docs/model-lists.md, "Checking one account now"). Absent checks nothing.
    */
-  checkModels?: (accountId: string) => Promise<ModelCheckOutcome>;
+  checkModels?: (accountId: string) => Promise<ModelCheck>;
   settings: SettingsStore;
   /** The one writer of the captain's presentation preferences; pushes every write. */
   preferences: ShellPreferencesService;
   /** The two switches (roadmap 1.4): the one writer of `sharing` and the gate on what leaves for us. */
   sharing: SharingService;
+  /** A paired phone's report of a model's words (docs/sharing.md, "A report of a model's words"). */
+  reports: OutputReports;
+  /** Cards shared as links (docs/card-links.md): the one place a card's copy is built, sealed and sent. */
+  cardLinks: CardLinks;
   activity: ActivityStore;
   /** Knowledge (docs/knowledge.md); present in every home, absent only in a helper or test. */
   knowledge?: KnowledgeService;

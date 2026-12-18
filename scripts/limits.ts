@@ -373,7 +373,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/axi/appToolCommands.ts": {
     // The 64 characters are the approved plan's (INF-13677, part commands-words-less-output).
     TEMPLATE_PLACEHOLDER_MAX: record(
-      "a longer description shows the field's name in the call template; <command> <verb> --help --full reads the description whole",
+      "a longer description, or a longer list of allowed values, shows the field's name in the call template; <command> <verb> --help --full reads the description and the values whole",
     ),
     // The approved plan's "small object field" (INF-9709, part command-templates); check_back, the
     // object the alpha day's refusals named, has two fields.
@@ -1209,6 +1209,15 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "the Ready list asks about the first local servers only and names no missing program for the rest; each still shows in Settings, Integrations",
     ),
   },
+  // Bounds on the home's update status, which every window that controls it checks against this schema.
+  "src/shared/homeUpdate.ts": {
+    HOME_FOLLOWERS_MAX: physical(
+      "the home names the first 64 computers that follow it; Settings → Devices lists every one",
+    ),
+    HOME_STOPS_MAX: physical(
+      "the home names whose jobs stop for the first 200 tasks; the count beside the list still says them all",
+    ),
+  },
   "src/shared/emotes.ts": {
     EMOTE_WORDS_MAX: record("refused in words naming 40; nothing shows; resend fewer words"),
   },
@@ -1283,6 +1292,21 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       way: "none needed: a scope with no longer window is scored by the ones it has",
     },
   },
+  "src/shared/cardLinks.ts": {
+    HIDDEN_WORDS_MAX: physical("bounds the words each preview hides across the whole card; a word hides everywhere it appears, so hide the shared part once"),
+    HIDDEN_WORD_MAX: physical("bounds each word each preview searches the whole card for; the field stops there, so hide the part that names it"),
+    SHARE_STYLE_MAX: outside("the shared card's own bound on its stylesheet, which the share service carries; the window's card stylesheet is far below it"),
+  },
+  "src/shared/share/sharedCard.ts": {
+    SHARED_CARD_MAX_BYTES: outside("the share service refuses a larger sealed card; share a card with smaller pictures"),
+    SHARED_NOTE_MAX: outside("a longer note would pass the share service's sealed note bound; the box stops there, so reply to go on"),
+    SHARED_NAME_MAX: outside("a longer name would pass the share service's sealed note bound beside a whole note; the box stops there"),
+  },
+  "src/shared/plugins/frameVoteScript.ts": {
+    VOTE_QUESTIONS_MAX: outside("the share service keeps votes on this many questions; later ones show no vote line"),
+    VOTE_OPTIONS_MAX: physical("bounds what a stranger's card makes the page digest; later options show no vote line"),
+    VOTE_WORD_MAX: physical("bounds what a stranger's card makes the page digest; a longer name or value shows no vote line"),
+  },
   "src/shared/plugins/bridge.ts": {
     ACTION_VALUE_MAX_BYTES: physical("refused with value_too_large naming the bound; send less"),
     FRAME_MAX_SUBSCRIPTIONS: physical("refused naming the bound; unsubscribe one first"),
@@ -1344,6 +1368,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/shared/taskBrowser.ts": {
     TASK_BROWSER_PAGE_MIN: physical("the view's room is clamped up to it; the page lays out there"),
     TASK_BROWSER_PAGE_MAX: physical("the view's room is clamped down to it; the page lays out there"),
+    TASK_BROWSER_DIALOG_TEXT_MAX: physical("the view shows a message's first 4,000 characters, and its answer field takes no more"),
     TASK_BROWSER_PASTE_MAX: physical("a longer paste carries no words; the page pastes from its own clipboard"),
     TASK_BROWSER_PLACES_MAX: physical("later things are left out of the read; a mark there still names its box"),
   },
@@ -1418,6 +1443,21 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     WORDING_MARKS_MAX_PIECES: physical(
       "both wordings show whole and unmarked side by side; the captain reads them as written",
     ),
+  },  // On Linux every task program shares one memory ceiling below the computer's
+  // memory (docs/helper.md, "Task programs in groups of their own").
+  "src/core/crewGroups.ts": {
+    // The approved plan for #480 keeps at least 1.5 GiB back for the app and the desktop.
+    RESERVE_FLOOR_BYTES: record(
+      "task programs past the ceiling are slowed, and stopped one at a time only if slowing fails; their crewmate is told and runs less at once",
+    ),
+    MAX_LAUNCHED: physical(
+      "the oldest program's name is forgotten; a hold or stop in its task is still told, as one of its programs",
+    ),
+  },
+  "src/core/placed/crewMemory.ts": {
+    CREW_EVENTS_MAX: physical(
+      "the oldest events leave the reading; each was already told to its crewmate once",
+    ),
   },
 };
 
@@ -1441,6 +1481,11 @@ export const BASELINE: Record<string, Record<string, string>> = {
   "src/core/browser/keyShapes.ts": {
     SHAPE_MIN: "a shorter run reads as written unless a label is near or a known format names it",
     LABELLED_MIN: "a shorter run after a key's label reads as written unless a known format names it",
+  },
+  // Half is a judgment: enough that a growing app never takes the crew's ceiling to nothing, so the
+  // kernel holds task programs rather than stopping them all (#480's "stop one only if holding fails").
+  "src/core/crewGroups.ts": {
+    APP_RESERVE_MAX_SHARE: "an app past half of memory still leaves the crew half; if memory then runs out, the kernel stops a task program first, at its higher score",
   },
   "src/core/forge/projects.ts": {
     MAX_LISTED: "first 8 shown, hidden matches uncounted; a fuller name narrows it",

@@ -21,6 +21,15 @@ import type {
   SavedCardFiles,
   TaskFileRef,
 } from "./cardFiles";
+import type {
+  CardLinkEndResult,
+  CardLinkResult,
+  CardLinksView,
+  CardShareState,
+  ShareChoices,
+  ShareLook,
+  SharePreviewResult,
+} from "./cardLinks";
 import type { CardNote } from "./cardNotes";
 import type {
   Card,
@@ -138,6 +147,7 @@ import type {
 import type { PanelMounts } from "./personal/mounts";
 import type { OffPanel, PanelRemoveAnswer } from "./personal/panelRemoval";
 import type { PhonePushKeySet, PhonePushKeyView } from "./phonePushKey";
+import type { ComputerDirected } from "./placement";
 import type { MediatedFetchCall, MediatedFetchResult } from "./plugins/fetch";
 import type { FrameMountAnswer, FrameMountRequest } from "./plugins/frameDocument";
 import type {
@@ -708,6 +718,8 @@ export type FirstmateApi = {
     /** Your devices, whole, after any change. */
     onDevices: (listener: (devices: DeviceView[]) => void) => () => void;
     onResources: (listener: (resources: ComputerResourcesView) => void) => () => void;
+    /** What the standing directions said of each computer, for its row. */
+    directions: () => Promise<ComputerDirected[]>;
     /** Macs nearby with Remote Login on: `true` looks for another minute, `false` stops. */
     nearby: (watching: boolean) => Promise<NearbyMacsView>;
     /** Macs nearby, whole, whenever the list reads differently. */
@@ -1202,6 +1214,10 @@ export type FirstmateApi = {
       status: () => Promise<HomeUpdate>;
       install: (options?: UpdateInstallOptions) => Promise<HomeUpdate>;
       later: () => Promise<HomeUpdate>;
+      /** Reads the first mate's computer's release source now (`home-update-check.md`). */
+      check: () => Promise<HomeUpdate>;
+      /** Sets the first mate's computer's update channel, which every computer follows. */
+      setChannel: (channel: UpdateChannel) => Promise<HomeUpdate>;
     };
   };
   /** The release notes the app showed (docs/release-notes.md "Reading a note again"). */
@@ -1210,6 +1226,21 @@ export type FirstmateApi = {
     /** Brings a shown note forward: the one for `version`, or else the newest that listed changes. */
     show: (version: string | null) => Promise<ShownReleaseNote & { open: boolean }>;
     onChange: (listener: (view: ReleaseNotesView) => void) => () => void;
+  };
+  /** Cards shared as links (docs/card-links.md): the first mate's computer builds, seals and sends each copy. */
+  cardLinks: {
+    get: () => Promise<CardLinksView>;
+    card: (cardId: string) => Promise<CardShareState>;
+    preview: (
+      cardId: string,
+      choices: ShareChoices | null,
+      look: ShareLook,
+    ) => Promise<SharePreviewResult>;
+    create: (cardId: string, choices: ShareChoices, look: ShareLook) => Promise<CardLinkResult>;
+    update: (linkId: string, choices: ShareChoices, look: ShareLook) => Promise<CardLinkResult>;
+    end: (linkId: string) => Promise<CardLinkEndResult>;
+    showDecision: (linkId: string, on: boolean) => Promise<CardLinkResult>;
+    onChange: (listener: (view: CardLinksView) => void) => () => void;
   };
   /** The first mate's computer's administrator policy (docs/managed-policy.md). */
   policy: {
@@ -1251,8 +1282,8 @@ export type FirstmateApi = {
      * for a while, which `deleteOutside` deletes on their own.
      */
     scope: () => Promise<{ knowledge: boolean; kept?: KeptOutsideData[] }>;
-    /** Replace the Google content every saved conversation holds with a note (INF-952). */
-    deleteOutside: () => Promise<OutsideDataDeleted>;
+    /** Replace the words from outside every saved conversation holds with a note (INF-952): one kind's by its label, or every kind's. */
+    deleteOutside: (label?: string) => Promise<OutsideDataDeleted>;
     /** Keep a closed task's working files: its length and what is kept (docs/task-retention.md). */
     keptFiles: () => Promise<KeptFilesView>;
     setKeptFiles: (length: KeptFilesLength) => Promise<KeptFilesView>;

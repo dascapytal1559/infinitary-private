@@ -168,7 +168,7 @@ const CASES: WordsCases<FirstmateNoticeWakeKind> = {
         },
       },
       words:
-        '[fm-op] This Mac reports critical memory pressure. Nothing was killed, paused or slowed. In response to this notice, do not kill, pause or slow running work; judge these facts and steer future work instead. Current resource facts: {"kind":"resource-pressure","computerId":null,"label":"This Mac","pressure":"critical","tasks":[{"taskId":"479823ee","key":"INF-2696","processCount":41,"residentBytes":6442450944,"cpuCores":3.5}],"other":{"residentBytes":2147483648,"processCount":212},"processCount":253,"swapUsedBytes":1073741824}. Task use is attributed only to known process trees, programs working in a task\'s folders, and container or virtual machines one task\'s folder, registered stop or name ties; everything else is unclaimed, resident bytes may count shared pages more than once, and missing facts are unknown.',
+        '[fm-op] This Mac reports critical memory pressure. Nothing was killed, paused or slowed. In response to this notice, do not kill, pause or slow running work; judge these facts and steer future work instead. Current resource facts: {"kind":"resource-pressure","computerId":null,"label":"This Mac","pressure":"critical","tasks":[{"taskId":"479823ee","key":"INF-2696","processCount":41,"residentBytes":6442450944,"cpuCores":3.5}],"other":{"residentBytes":2147483648,"processCount":212},"processCount":253,"swapUsedBytes":1073741824}. Task use is attributed only to known process trees, programs working in a task\'s folders, and container or virtual machines, simulators and emulators one task\'s folder, registered stop or name ties, with the programs they started; everything else is unclaimed, resident bytes may count shared pages more than once, and missing facts are unknown.',
     },
     {
       name: "a memory warning's one notice",
@@ -189,7 +189,7 @@ const CASES: WordsCases<FirstmateNoticeWakeKind> = {
         },
       },
       words:
-        '[fm-op] Mac mini reports warning memory pressure. Nothing was killed, paused or slowed. In response to this notice, do not kill, pause or slow running work; judge these facts and steer future work instead. Current resource facts: {"kind":"resource-pressure","computerId":"mac-mini","label":"Mac mini","pressure":"warning","warning":{"id":"memory-warning:mac-mini:1794574800000","since":"2026-11-13T13:00:00.000Z"},"tasks":[],"other":{"residentBytes":20548157440,"processCount":936},"processCount":936,"swapUsedBytes":13448972861}. Task use is attributed only to known process trees, programs working in a task\'s folders, and container or virtual machines one task\'s folder, registered stop or name ties; everything else is unclaimed, resident bytes may count shared pages more than once, and missing facts are unknown. This is memory warning memory-warning:mac-mini:1794574800000: the computer has read warning or critical since 2026-11-13T13:00:00.000Z without a normal reading. It is told once: while it lasts, only a first turn to critical is told again, and its end is told when the computer reads normal after a quiet stretch. Offer the captain at most one card for this warning ID; after their answer, offer again only for a new warning ID.',
+        '[fm-op] Mac mini reports warning memory pressure. Nothing was killed, paused or slowed. In response to this notice, do not kill, pause or slow running work; judge these facts and steer future work instead. Current resource facts: {"kind":"resource-pressure","computerId":"mac-mini","label":"Mac mini","pressure":"warning","warning":{"id":"memory-warning:mac-mini:1794574800000","since":"2026-11-13T13:00:00.000Z"},"tasks":[],"other":{"residentBytes":20548157440,"processCount":936},"processCount":936,"swapUsedBytes":13448972861}. Task use is attributed only to known process trees, programs working in a task\'s folders, and container or virtual machines, simulators and emulators one task\'s folder, registered stop or name ties, with the programs they started; everything else is unclaimed, resident bytes may count shared pages more than once, and missing facts are unknown. This is memory warning memory-warning:mac-mini:1794574800000: the computer has read warning or critical since 2026-11-13T13:00:00.000Z without a normal reading. It is told once: while it lasts, only a first turn to critical is told again, and its end is told when the computer reads normal after a quiet stretch. Offer the captain at most one card for this warning ID; after their answer, offer again only for a new warning ID. Each task\'s state is working (its crewmate\'s turn, a background job or a heavy run of it runs), idle, or waiting-in-line (a heavy run of it waits for room); a task with no state is closed or unknown. That card names each task\'s holding and state: its memory, and its machines from machines by kind and size, such as two iOS simulators at 23 GB; name a machine with two or more task keys as shared by those tasks, and name no kind of machine the facts do not list. For an idle task\'s holding, the card may offer one press beside any other offer that asks that task to shut down what it holds, such as simulators, emulators or virtual machines, until it needs them again. Only on that press, ask it with steer_crewmate: its crewmate decides whether shutting down now costs more than it frees. Never ask a working or waiting task this way, and never stop its programs yourself.',
     },
   ],
   "memory-warning-ended": [
@@ -667,6 +667,59 @@ const CASES: WordsCases<FirstmateNoticeWakeKind> = {
       },
       words:
         "[fm-op] the captain pressed Look for space to free on the sheet that moves the first mate, under its line for MacBook Pro (this computer): it has 512 MB free and needs about 3.0 GB to prepare the move, so it is short about 2.5 GB. The press is the captain's yes to one read-only look for disk space to free on that computer, on their plan's allowance; it permits deleting nothing. Follow Computer cleanup's procedure for this press.",
+    },
+  ],
+  // INF-13309's finding 4, the captain's pick: "A move that does not finish wakes your first
+  // mate, which answers on the card or message that asked for it."
+  "computer-move-unfinished": [
+    {
+      name: "a move the captain chose on a card, which the destination could not take",
+      wake: {
+        facts: {
+          kind: "computer-move-unfinished",
+          task: { ...TASK, key: "INF-204" },
+          from: "Kun's MacBook Pro",
+          to: "Kun's Mac mini",
+          reason: "the Mac mini's disk is full",
+          by: "firstmate",
+          card: "move-lab",
+          at: 1797224457494,
+        },
+      },
+      words:
+        "[fm-op] task INF-204 \"Restructure the wakes file\" did not move from Kun's MacBook Pro to Kun's Mac mini: the Mac mini's disk is full. It stays on Kun's MacBook Pro with its work and conversation, and nothing of it moved. The captain asked for it on card move-lab: answer once in that card's thread, with emit_card id move-lab and reply. Say that it did not move and why, in plain words. Ask again with move_task only on the captain's word.",
+    },
+    {
+      name: "a move the first mate asked on the captain's message, its reason ending in a full stop",
+      wake: {
+        facts: {
+          kind: "computer-move-unfinished",
+          task: { ...TASK, key: "INF-204" },
+          from: "Kun's Mac mini",
+          to: "Kun's MacBook Pro",
+          reason: "The task's conversation there is still held here.",
+          by: "firstmate",
+          at: 1797240945160,
+        },
+      },
+      words:
+        "[fm-op] task INF-204 \"Restructure the wakes file\" did not move from Kun's Mac mini to Kun's MacBook Pro: The task's conversation there is still held here. It stays on Kun's Mac mini with its work and conversation, and nothing of it moved. You asked for it on the captain's words: tell the captain where they asked for it. Say that it did not move and why, in plain words. Ask again with move_task only on the captain's word.",
+    },
+    {
+      name: "a move the captain pressed on the task's record",
+      wake: {
+        facts: {
+          kind: "computer-move-unfinished",
+          task: { ...TASK, key: "INF-204" },
+          from: "Kun's Mac mini",
+          to: "this computer",
+          reason: "this computer has no signed-in account that serves Claude Opus 5.5",
+          by: "captain",
+          at: 1797224457494,
+        },
+      },
+      words:
+        "[fm-op] task INF-204 \"Restructure the wakes file\" did not move from Kun's Mac mini to this computer: this computer has no signed-in account that serves Claude Opus 5.5. It stays on Kun's Mac mini with its work and conversation, and nothing of it moved. The captain asked for it from the task's record: tell the captain in your conversation. Say that it did not move and why, in plain words. Ask again with move_task only on the captain's word.",
     },
   ],
   // A read of the captain's panel failing for an hour (INF-6767's plan: "a card only when there is something to decide").

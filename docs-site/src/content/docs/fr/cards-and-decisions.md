@@ -37,7 +37,7 @@ source:
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
-    "935b6eaa689e461a"
+    "d45fd77388faf390"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Cartes et décisions
@@ -326,6 +326,7 @@ Faites ce qu’elle dit, puis appuyez sur son bouton pour confirmer.
 Si cela n’a pas marché, collez ce que vous avez vu dans son champ et choisissez **Ça n’a pas marché**, et votre second organise une correction.
 Une carte avec un champ de mot de passe n’a pas de tel champ : appuyez sur **Discuter**, envoyez ce que vous avez vu, puis choisissez **Ça n’a pas marché**.
 Une étape sur un site web peut aussi proposer **Le faire dans le navigateur de l’équipage** : votre second lance une tâche qui fait l’étape dans le navigateur de l’équipage, et vous n’y faites que vous connecter, saisir un code, payer ou choisir.
+Sur une telle étape, c’est le bouton principal, et le bouton propre à l’étape reste à côté pour le cas où vous l’avez déjà faite vous-même.
 **Pas maintenant** la laisse sous En attente de vous dans Tâches, où sa ligne dit ce qui ramène sa carte, ou que rien n'est prévu pour cela ; **Afficher la carte** dans sa tâche la réaffiche.
 Quand vous reportez une étape jusqu'à ce que quelque chose arrive, comme une version, votre second enregistre cette attente, et la même carte revient alors.
 **Refuser** indique que vous ne le ferez pas : la carte se ferme, l’étape est abandonnée, et votre second reçoit votre refus avec ce que vous avez écrit.
@@ -337,6 +338,7 @@ Son issue revient dans le fil de la carte avec la fin de sa sortie, et une étap
 Dans une fenêtre sur un autre ordinateur, ou sur votre téléphone, la carte indique où appuyer sur **Exécuter dans Terminal**.
 Quand une commande entière nécessite un administrateur sur un Mac ou un ordinateur Linux, la carte dans une fenêtre Mac, ou sur votre iPhone ou iPad, a aussi un champ de mot de passe : saisissez le mot de passe de cet ordinateur et appuyez sur **Exécuter avec le mot de passe**, ou sur Return.
 Seul sudo sur cet ordinateur lit le mot de passe, et rien ne le conserve.
+Si vous avez exécuté la commande vous-même, choisissez **Je l’ai exécutée moi-même** sur la carte, dans n’importe quelle fenêtre ou sur votre téléphone, et l’étape se termine sur votre parole.
 Quand un équipier a besoin d’une telle étape avant toute approbation, comme un rapport du disque que seul un administrateur peut lancer, la carte propre à l’étape s’affiche aussitôt, et la carte de l’équipier indique qu’elle est affichée.
 
 ## Cartes passées {#past-cards}

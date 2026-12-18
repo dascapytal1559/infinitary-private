@@ -104,6 +104,23 @@ export function searchWords(words: string): readonly string[] {
     .filter(Boolean);
 }
 
+/** A window command chosen by name with no default key; its words are read on each use. */
+function chosenByName(label: () => string, words: () => string, risk: CommandRisk) {
+  return {
+    get label() {
+      return label();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk,
+    keys: [],
+    get searchWords() {
+      return searchWords(words());
+    },
+  } as const satisfies KeyboardCommand;
+}
+
 /**
  * Every command a key runs. An id is stable: it is how a changed key is
  * remembered, so it is never renamed or reused. Enter, Tab, the Mac's own
@@ -656,6 +673,20 @@ export const KEYBOARD_COMMANDS = {
     keys: [],
     get searchWords() {
       return searchWords(m.commandCardsMaximizeWords());
+    },
+  },
+  // Share in the card's menu (docs/card-links.md, "The Share panel"): opens the shown card's Share panel; chosen by name.
+  "cards.share": {
+    get label() {
+      return m.commandCardsShare();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandCardsShareWords());
     },
   },
   // INF-5167's plan: ⌘F finds words in the shown card, as ⌘F finds in a
@@ -1304,22 +1335,7 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandMessageTakeBackWords());
     },
   },
-  // Folding the newest exchange above the input to one line each, or
-  // showing it whole again (docs/composer.md "The last turn", "Minimize"):
-  // chosen by name, with no default key.
-  "message.fold": {
-    get label() {
-      return m.commandMessageFold();
-    },
-    scope: "window",
-    runs: "shell",
-    repeat: false,
-    risk: "view",
-    keys: [],
-    get searchWords() {
-      return searchWords(m.commandMessageFoldWords());
-    },
-  },
+  "message.fold": chosenByName(m.commandMessageFold, m.commandMessageFoldWords, "view"),
   "settings.runbooks": {
     get label() {
       return m.commandSettingsRunbooks();
@@ -1374,20 +1390,11 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandSettingsAutomationWords());
     },
   },
-  // Settings → Knowledge (docs/knowledge.md, "Settings → Knowledge"), chosen by name: no default key.
-  "settings.knowledge": {
-    get label() {
-      return m.commandPanelKnowledgeOpen();
-    },
-    scope: "window",
-    runs: "shell",
-    repeat: false,
-    risk: "navigate",
-    keys: [],
-    get searchWords() {
-      return searchWords(m.commandPanelKnowledgeOpenWords());
-    },
-  },
+  "settings.knowledge": chosenByName(
+    m.commandPanelKnowledgeOpen,
+    m.commandPanelKnowledgeOpenWords,
+    "navigate",
+  ),
   // Settings → Integrations (docs/integrations.md), chosen by name: no default key.
   "settings.integrations": {
     get label() {
@@ -1493,11 +1500,11 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandAmbientStyleWords());
     },
   },
-  // Settings → Appearance's Group crew animation by project switch
-  // (docs/crew-orbits.md, "Grouping by project"), flipped. No default key.
-  "crew-grouping.toggle": {
+  // Settings → Appearance's Group crew animation, one command for each of its
+  // three choices (docs/crew-orbits.md, "Grouping the crew"). No default keys.
+  "crew-grouping.computer": {
     get label() {
-      return m.commandCrewGroupingToggle();
+      return m.commandCrewGroupingComputer();
     },
     scope: "window",
     runs: "shell",
@@ -1505,14 +1512,12 @@ export const KEYBOARD_COMMANDS = {
     risk: "view",
     keys: [],
     get searchWords() {
-      return searchWords(m.commandCrewGroupingToggleWords());
+      return searchWords(m.commandCrewGroupingComputerWords());
     },
   },
-  // Settings → Panels' Left side and Right side switches, flipped
-  // (docs/renderer.md, "Sides"). No default key.
-  "left-side.toggle": {
+  "crew-grouping.project": {
     get label() {
-      return m.commandLeftSideToggle();
+      return m.commandCrewGroupingProject();
     },
     scope: "window",
     runs: "shell",
@@ -1520,12 +1525,12 @@ export const KEYBOARD_COMMANDS = {
     risk: "view",
     keys: [],
     get searchWords() {
-      return searchWords(m.commandLeftSideToggleWords());
+      return searchWords(m.commandCrewGroupingProjectWords());
     },
   },
-  "right-side.toggle": {
+  "crew-grouping.none": {
     get label() {
-      return m.commandRightSideToggle();
+      return m.commandCrewGroupingNone();
     },
     scope: "window",
     runs: "shell",
@@ -1533,9 +1538,16 @@ export const KEYBOARD_COMMANDS = {
     risk: "view",
     keys: [],
     get searchWords() {
-      return searchWords(m.commandRightSideToggleWords());
+      return searchWords(m.commandCrewGroupingNoneWords());
     },
   },
+  // Flip Settings → Panels' side switches (docs/renderer.md, "Sides").
+  "left-side.toggle": chosenByName(m.commandLeftSideToggle, m.commandLeftSideToggleWords, "view"),
+  "right-side.toggle": chosenByName(
+    m.commandRightSideToggle,
+    m.commandRightSideToggleWords,
+    "view",
+  ),
   // Tokens or estimated dollars, everywhere in Usage at once; it opens
   // Usage, so the switch is seen, and the core remembers the choice.
   "usage.unit": {

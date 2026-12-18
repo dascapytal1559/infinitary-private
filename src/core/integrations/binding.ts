@@ -1,10 +1,10 @@
 import type { ForgeSignInState } from "@shared/forges";
 import type {
+  IntegrationAppChoice,
   IntegrationClientView,
   IntegrationDoorView,
   IntegrationEffect,
   IntegrationKind,
-  IntegrationOwnApp,
   IntegrationView,
 } from "@shared/integrations";
 import type { McpServerFacts } from "@shared/mcpPolicy";
@@ -185,8 +185,25 @@ export type IntegrationConnection = {
   id: string;
   /** The forge sign-in this connection manages, when it has one. */
   host?: string;
+  /**
+   * The forge sign-in its calls go through, by the key the forge's sign-in
+   * store keeps it under (`forgeSignInKey`), so a write the gateway keeps
+   * finds the connection of the sign-in that would send it
+   * (`IntegrationsService.connectionSending`) without naming a kind or an id.
+   */
+  forgeSignIn?: string;
   /** Who it is signed in as; null until it has answered once, or where nothing signs in. */
   account: string | null;
+  /**
+   * The service it reaches when that is narrower than its kind
+   * (docs/integrations.md, "Several accounts"): two connections of one kind
+   * with the same `key` are two accounts of one service, such as two MCP
+   * connections to one address. `name` is what a caller calls the service
+   * itself, such as Notion, which picks none of them once it has two;
+   * absent where the service has no name of its own. Without `service`,
+   * the kind is the service and its name the service's name.
+   */
+  service?: { key: string; name?: string };
   health: ForgeSignInState;
   /** Its name until the person renames it; the kind's name without one. */
   name?: string;
@@ -218,16 +235,29 @@ export type IntegrationConnection = {
   about?: string;
   /**
    * This connection's answers and event summaries carry words anyone can
-   * write, in place of the binding's `fence`, with no days kept: an MCP
-   * server at an address, whose program-run servers stay unfenced.
+   * write, in place of the binding's `fence`: an MCP server at an address,
+   * whose program-run servers stay unfenced.
    */
   fence?: string;
+  /**
+   * With its own `fence`: how many days its words stay in saved
+   * conversations, as `IntegrationBinding.kept` says for a kind (X's 30).
+   * Absent, they stay for no days and are never noted as read.
+   */
+  kept?: { days: number; what: string };
+  /**
+   * Its service said the person's credits ran out (X's 402), until a call
+   * goes through: Settings says so on the row with where to add them.
+   */
+  outOfCredits?: true;
 };
 
 /** An action's answer: words for the caller, or a refusal that says why and what to do. */
 export type IntegrationAnswer = {
   text: string;
   refused?: "refused" | "invalid";
+  /** A task's call kept for the captain's approval card: the id of the ask that waits there. */
+  asking?: string;
   /**
    * The first mate's call only, set by the service (INF-1108): the approval
    * card the host raised for its held call, or that a change or send ran.
@@ -304,17 +334,41 @@ export type IntegrationSignInPage = {
 export type IntegrationSignInHandle = {
   signal: AbortSignal;
   opened: (page: IntegrationSignInPage) => void;
-  /** The app the person registered at a sign-in that registers none itself (`IntegrationOwnApp`). */
-  app?: IntegrationOwnApp;
+  /**
+   * The app the person registered at a sign-in that registers none itself
+   * (`IntegrationOwnApp`), or another row of the same server whose kept app
+   * it uses again (`IntegrationKeptApp`).
+   */
+  app?: IntegrationAppChoice;
+};
+
+/**
+ * Why a kind holds one connection (docs/integrations.md, "Several
+ * accounts"). Every other kind takes another connection for each account
+ * the person adds, so a kind declares this only for a reason it can name;
+ * `bindingAccounts.contract.test.ts` holds every registered binding to it.
+ * `until` names the planned work that lets the kind take several; absent,
+ * it holds one for good.
+ */
+export type IntegrationOneConnection = {
+  why: string;
+  until?: "google-accounts" | "code-host-accounts";
 };
 
 export type IntegrationBinding = {
   kind: IntegrationKind;
   /**
-   * A kind with one connection, whose identity exists even while signed
-   * out (GitHub's project sign-in, Google's). Its id, default name and
-   * saved name belong to it; another connection cannot take them while it
-   * is absent. A kind the person adds again and again declares none.
+   * The kind holds one connection, for the reason given: Settings stops
+   * offering it once it is connected. Absent, the kind is always addable,
+   * one connection for each account.
+   */
+  one?: IntegrationOneConnection;
+  /**
+   * A kind with one connection (`one`), whose identity exists even while
+   * signed out (GitHub's project sign-in, Google's). Its id, default name
+   * and saved name belong to it; another connection cannot take them while
+   * it is absent. Once its kind takes several connections, its id is the
+   * old fixed id a call may no longer pick one of them by.
    */
   identity?: { id: string; name: string };
   /**
@@ -338,6 +392,12 @@ export type IntegrationBinding = {
    */
   kept?: { days: number; what: string };
   /**
+   * Labels its connections fence words under (`IntegrationConnection.fence`)
+   * that stay for a while, with their days: declared by the binding so a
+   * pass still replaces them once every such connection is gone.
+   */
+  keptLabels?: readonly { label: string; days: number; what: string }[];
+  /**
    * The place relays its own question to the person before what it judges
    * needs one (Google's approval questions; docs/integrations.md, "The
    * rules"): `name` is the place as Settings names it, and its actions whose
@@ -346,8 +406,6 @@ export type IntegrationBinding = {
    * ask but Infinitary, as on an MCP server, whose questions nothing relays.
    */
   asksItself?: { name: string; effects: readonly IntegrationEffect[] };
-  /** A kind the person adds again and again, one row each (an MCP server): always addable. */
-  many?: true;
   connections: () => IntegrationConnection[];
   /**
    * Whether a connection of this kind may be saved here, read from whether

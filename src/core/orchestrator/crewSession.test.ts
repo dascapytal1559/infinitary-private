@@ -3,8 +3,9 @@ import { writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
-import { setCurrentLanguage } from "@shared/i18n/current";
+import { inLanguage, setCurrentLanguage } from "@shared/i18n/current";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
+import { wordedLine } from "@shared/i18n/said";
 import { expect, it } from "vitest";
 import { WebSocketServer } from "ws";
 import {
@@ -39,10 +40,11 @@ import {
   CREWMATE_SECRETS_THERE_LINE,
 } from "../secrets/commandWords";
 import { answersDir, savedAnswerText } from "../session/answerFiles";
-import { LOCAL_MACHINE_ID, type SessionEvent } from "../session/session";
+import { LOCAL_MACHINE_ID, type RenewalParts, type SessionEvent } from "../session/session";
 import {
   CREWMATE_PICTURES_LINE,
   crewmateContractStamp,
+  crewmateRenewedNote,
   crewmateRestartText,
   crewmateResume,
   crewmateResumeToken,
@@ -269,7 +271,11 @@ it("stamps a crewmate's conversation with the prompt and tools it serves, the sa
 
 it("tells a crewmate in a new conversation why, where its record is, and its brief", () => {
   const renewed = crewmateRestartText({
-    restart: { from: "old-conversation", changed: ["prompt"] },
+    restart: {
+      from: "old-conversation",
+      changed: ["prompt"],
+      parts: { update: true, words: true },
+    },
     taskKey: "FI3-7",
     brief: "Goal: count the rivets.",
     earlier: "/records/old-conversation.jsonl",
@@ -294,6 +300,61 @@ it("tells a crewmate in a new conversation why, where its record is, and its bri
     taskKey: "FI3-7",
   });
   expect(unopenable).toContain("could not be reopened");
+});
+
+// INF-13309's finding 6: on Dec 13, 61 crew conversations restarted told "the
+// app was updated" when it was not; a tool that came and went and a changed
+// list of computers had moved their prompts. Its first words name what moved.
+it("names an update only when the builds differ, and otherwise what moved", () => {
+  const why = (parts?: RenewalParts) =>
+    crewmateRestartText({
+      restart: { from: "old", changed: ["prompt"], ...(parts ? { parts } : {}) },
+      taskKey: "FI3-7",
+    }).split(" A reopened conversation")[0];
+  expect(why({ update: true, tools: true })).toBe(
+    "Your conversation has restarted: the app was updated, and the instructions and tools you started this task under changed.",
+  );
+  expect(why({ update: false, tools: true })).toBe(
+    "Your conversation has restarted: the tools you started this task under changed without an app update: a tool came, went or is described differently.",
+  );
+  expect(why({ update: false, words: true })).toBe(
+    "Your conversation has restarted: the instructions you started this task under changed without an app update, with a setting or a fact of the task such as its delivery or rigor.",
+  );
+  // Builds not known: what moved, with no cause claimed.
+  expect(why({ tools: true })).toBe(
+    "Your conversation has restarted: the tools you started this task under changed: a tool came, went or is described differently.",
+  );
+  expect(why()).toBe(
+    "Your conversation has restarted: the instructions and tools you started this task under changed.",
+  );
+  // The task's Activity says the same to a person, as a fact each window words in its language.
+  const noted = (parts: RenewalParts) =>
+    crewmateRenewedNote({ from: "old", changed: ["prompt"], parts });
+  expect(noted({ update: true, tools: true })).toEqual({
+    text: "It moved to a new conversation, because the app was updated. The earlier one is kept.",
+    said: { m: "taskRecordRenewedUpdate" },
+  });
+  expect(noted({ update: false, tools: true })).toEqual({
+    text: "It moved to a new conversation, because the tools its earlier one started with changed. The earlier one is kept.",
+    said: { m: "taskRecordRenewedTools" },
+  });
+  const unclaimed: (RenewalParts | undefined)[] = [
+    { update: false, words: true },
+    { tools: true },
+    undefined,
+  ];
+  for (const parts of unclaimed) expect(why(parts)).not.toContain("updated");
+});
+
+it("words the Activity line for changed global instructions and skills like the other restarts", () => {
+  const line = crewmateRenewedNote({ from: "old", changed: ["instructions"] });
+  expect(line).toEqual({
+    text: "It moved to a new conversation, because the global instructions and skills its earlier one started with changed. The earlier one is kept.",
+    said: { m: "taskRecordRenewedPersonal" },
+  });
+  expect(inLanguage("de", () => wordedLine(line))).toBe(
+    "Sie läuft in einem neuen Gespräch weiter, weil sich die globalen Anweisungen und Skills geändert haben, mit denen das frühere begann. Das frühere bleibt erhalten.",
+  );
 });
 
 // A user's report: GPT-6.x Sol crew sessions summarized near 483,600 tokens,

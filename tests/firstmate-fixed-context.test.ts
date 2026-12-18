@@ -207,6 +207,7 @@ const WAKES = {
     task: { ...BUILDER, key: "FI3-8" },
     move: "start",
     at: 0,
+    automaticReadsHours: true,
   },
   "captain queue": {
     kind: "captain-start",
@@ -215,7 +216,12 @@ const WAKES = {
     at: 0,
   },
   // INF-9500's plan, part queued-start-go: the ready sweep's first start asks for the go.
-  "ready start": { kind: "ready-start", task: { ...BUILDER, key: "FI3-8" }, at: 0 },
+  "ready start": {
+    kind: "ready-start",
+    task: { ...BUILDER, key: "FI3-8" },
+    at: 0,
+    automaticReadsHours: true,
+  },
   "ci cap": { kind: "ci-cap", task: BUILDER, rounds: 3, cap: 3, head: "0123456789ab" },
   // INF-6987's approved plan, piece P: the one ask to confirm the directions
   // saved before heard marks were kept.
@@ -348,7 +354,7 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   {
     rule: "a task's title says what it does, not its place in a plan",
     home: { tool: "create_task", parameter: "title" },
-    says: 'Sentence-case title saying what it does (max 64 chars), e.g. "Ship the bridge to alpha", not its place in a plan',
+    says: 'Sentence-case title saying what it does (max 64 chars), such as "Ship the bridge to alpha", not its place in a plan.',
   },
   {
     rule: "INF-1366: a goal names only the asked-for change; preservation is a constraint, not a current-behavior claim",
@@ -418,7 +424,7 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   },
   {
     rule: "a model named for a task, filed or started, keeps that task (INF-849)",
-    home: { tool: "update_task" },
+    home: { guide: "task-settings" },
     says: "When the user names a model, pass override_model_id (start_now starts it): it keeps its key and links; never drop it to spawn a replacement.",
   },
   {
@@ -639,7 +645,12 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   {
     rule: "the captain's Start applies his directions, then starts",
     home: { wake: "captain start" },
-    says: "Apply every standing direction that bears on it with update_task (delivery, care, model, runs_on; merging only when the merge decision use is off), passing direction with each direction's id, then update_task start_now. Never decline their Start",
+    says: "Apply every standing direction that bears on it with update_task (delivery, care, model, runs_on; merging only when the merge decision use is off), passing direction with each direction's id, then update_task start_now.",
+  },
+  {
+    rule: "the captain's Start does not pin a computer for a direction Automatic follows",
+    home: { wake: "captain start" },
+    says: "A direction about which computer runs it, or at which hours, needs no runs_on from you while it is automatic, which follows it. Never decline their Start",
   },
   {
     rule: "a task the captain queued gets its directions and no start",
@@ -649,7 +660,13 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   {
     rule: "a queued task's first start gets the directions, held only on a direction about when",
     home: { wake: "ready start" },
-    says: "Hold it only when a direction says when such work starts: update_task start_policy on-request with that reason, or link it to the task it waits on.",
+    says: "Otherwise hold it only when a direction says when such work starts: update_task start_policy on-request with that reason, or link it to the task it waits on.",
+  },
+  // INF-14679: Automatic reads the directions with the local time, so a pin would stop it following them.
+  {
+    rule: "a direction about where or when work runs keeps runs_on automatic",
+    home: { tool: "update_task", parameter: "runs_on" },
+    says: "Name a computer only when the captain names one for this task or crew reports a need; a direction about where or when work runs keeps automatic, which follows it unless the directions served say it reads no hours now.",
   },
   // INF-547's closing sentence: settle_task and the core no longer restate each other.
   {
@@ -849,6 +866,28 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
     rule: "the plan is skipped only for one nameable place, no changed rule and a result checkable by looking",
     home: "sequences",
     says: "Skip the plan only when you can name one place the change touches, no rule, state transition, or meaning changes, and the result is checkable by looking.",
+  },
+  // The trim after the outside-action moments moved a task's named settings and what
+  // move_task waits for and keeps into the task-settings guide.
+  {
+    rule: "the captain's words moving started work to another model switch it in place, keeping its cards",
+    home: { guide: "task-settings" },
+    says: "When their words keep started work going on another model, named or described (stronger, cheaper, another provider), override_model_id switches it in place, keeping its cards",
+  },
+  {
+    rule: "Decision cards set to choose act at once on the crewmate's default and recommended answers",
+    home: { guide: "task-settings" },
+    says: "choose takes its crewmate's default action and recommended answers at once and shows a note",
+  },
+  {
+    rule: "a moved task keeps its key, branch, uncommitted work, files and record",
+    home: { guide: "task-settings" },
+    says: "A moved task keeps its key, branch, uncommitted work, files and record, and continues in a new conversation there on the same model.",
+  },
+  {
+    rule: "files git ignores go with the old copy unless keep names them",
+    home: { guide: "task-settings" },
+    says: "Files git ignores stay behind and go with the old copy unless keep names them.",
   },
 ];
 

@@ -47,6 +47,7 @@ import type { AppPaths } from "../paths";
 import { ComputerLoads, placedPriorities } from "../placed/computerLoads";
 import { ComputerResourceFeed } from "../placed/computerResourceFeed";
 import { ComputerResources } from "../placed/computerResources";
+import { startCrewWatch } from "../placed/crewMemory";
 import { diskPausesAt } from "../placed/diskPauses";
 import type { DiskComputerSample } from "../placed/diskWarning";
 import {
@@ -122,6 +123,8 @@ export type HomeDevices = {
    */
   work: WorkDevices;
   loadLine: LoadLine;
+  /** Stops the crew memory watch the line reads on Linux (`startCrewWatch`); the home calls it as it quits. */
+  stopCrewWatch: () => void;
   computerResources: ComputerResources;
   computerLoads: ComputerLoads;
   /** Pairing: the one writer over userData/devices, and the connection's pairing seam. */
@@ -199,7 +202,7 @@ export type DevicesCrew = {
 export async function startHomeDevices(options: {
   /** This computer's own name (`ownComputerName`), which a name chosen for it in Devices replaces. */
   ownName: string;
-  host: Pick<HostCapabilities, "app" | "resourceMemory" | "diskDiscovery">;
+  host: Pick<HostCapabilities, "app" | "resourceMemory" | "someoneUsing" | "diskDiscovery">;
   paths: Pick<
     AppPaths,
     "userData" | "devicesDir" | "phoneDoorDir" | "crewmatesDir" | "worktreesDir"
@@ -240,8 +243,12 @@ export async function startHomeDevices(options: {
   };
   // A move waiting for its safe pause takes the task's waiting runs out of
   // the line it leaves (docs/heavy-runs.md, "A task that moves").
+  // On Linux, task programs in groups under one memory ceiling (docs/helper.md).
+  const crewWatch = startCrewWatch({ isolated: standIns.isolatedResources === true });
   const loadLine = new LoadLine({
     stateFile: join(paths.userData, "load", "holds.json"),
+    crewCeiling: crewWatch.ceiling,
+    crew: crewWatch.crew,
     overridden: loadOverridden,
     moving: (taskId) => movingOffLine(tasks, RUNS_ON_THIS_MAC).includes(taskId),
     // Waiting runs start by their task's priority, then join time (docs/heavy-runs.md).
@@ -252,6 +259,7 @@ export async function startHomeDevices(options: {
   const computerResources = new ComputerResources({
     work: workDevices,
     local: new ResourceSampler({
+      ...(host.someoneUsing ? { someoneUsing: host.someoneUsing } : {}),
       ...(host.resourceMemory
         ? { memory: () => host.resourceMemory?.({ lineHoldsRun: () => loadLine.active }) ?? null }
         : {}),
@@ -266,6 +274,7 @@ export async function startHomeDevices(options: {
       disk: {
         pauses: diskPausesAt(paths.userData),
         discovery: host.diskDiscovery,
+        freeBytes: standIns.diskFreeBytes,
         roots: [
           { path: paths.userData, location: { kind: "app-data" } },
           { path: paths.crewmatesDir, location: { kind: "task-area" } },
@@ -789,6 +798,7 @@ export async function startHomeDevices(options: {
   return {
     work: workDevices,
     loadLine,
+    stopCrewWatch: crewWatch.stop,
     computerResources,
     computerLoads,
     pairing: devices,

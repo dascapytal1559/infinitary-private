@@ -98,7 +98,7 @@ export function alreadyAllowedWords(allowed: AlreadyAllowed, reader: AllowedRead
   const close =
     reader === "reviewer"
       ? "Access or a step an entry covers is not a finding; access or a step none covers still needs the captain's consent on a card."
-      : "Where an ask of yours falls inside an entry, it is that consent: do not ask again; for a write github_write would keep, name the entry's card as its allowance. A browser handoff and anything no entry names still ask. Only the captain's words take an entry back.";
+      : "Where an ask of yours falls inside an entry, it is that consent: do not ask again; for a write github_write would keep, name the entry's card as its allowance, except a yes the action gate kept, which lets only its own call run, once. A browser handoff and anything no entry names still ask. Only the captain's words take an entry back.";
   return [
     `${ALREADY_ALLOWED_HEADING}, as the app recorded it from the captain's own words and clicks${reader === "reviewer" ? " on this change" : " on this task"}:`,
     ...lines,
@@ -114,4 +114,15 @@ export function allowanceTakenBackWords(entry: Pick<CaptainAllowance, "words" | 
 /** A recorded yes as its timeline row says it. */
 export function allowanceRowWords(entry: Pick<CaptainAllowance, "words" | "covers">): string {
   return `You said yes: "${entry.words}". It covers: "${entry.covers}"`;
+}
+
+/**
+ * The captain's Allow on a Secrets use card as a recorded yes's words
+ * (docs/secrets.md, "One yes for a check and its key"); the card's title
+ * names the key and the program, and is left out when unknown. The scope
+ * rides in the words, since the host never judges what a reason names.
+ */
+export function secretsAllowWords(title: string): string {
+  // i18n-exempt: the record's words, served to the model like choiceWords' click; the card's title is already in the captain's language.
+  return `Allow on ${title.trim() ? `the Secrets card "${title.trim()}"` : "a Secrets card"}: a yes only for the check its reason names, never a deploy, send or other action`;
 }

@@ -292,9 +292,10 @@ function toolServer(
  * serving the app's tools, the full name back for a call
  * of one by its own name (`claudeToolNameHint`), and, while hooks are on
  * beside a staged skill, the gate that refuses a skill declaring hooks
- * (`claudeSkillHooksGate`). The client asks the app's own hooks even with
- * `disableAllHooks`: that switch turns off the hooks settings, plugins and
- * skills declare.
+ * (`claudeSkillHooksGate`), and the session's own summary instructions
+ * before each fold (`claudeSummaryInstructions`). The client asks the app's
+ * own hooks even with `disableAllHooks`: that switch turns off the hooks
+ * settings, plugins and skills declare.
  */
 /**
  * How long the client waits for the gate's callbacks, in seconds: a timer's
@@ -314,6 +315,7 @@ function sessionHooks(
   actionGate?: HookCallback,
   afterGate?: HookCallback,
   artifactGate?: HookCallback,
+  summaryInstructions?: string,
 ): Pick<Options, "hooks"> {
   const gates = [
     ...(artifactGate ? [artifactGate] : []),
@@ -332,8 +334,23 @@ function sessionHooks(
     ...(afterGate
       ? { PostToolUse: [{ hooks: [afterGate], timeout: GATE_HOOK_TIMEOUT_SECONDS }] }
       : {}),
+    ...(summaryInstructions
+      ? { PreCompact: [{ hooks: [claudeSummaryInstructions(summaryInstructions)] }] }
+      : {}),
   };
   return Object.keys(hooks).length > 0 ? { hooks } : {};
+}
+
+/**
+ * A fold's own instructions. The client adds a PreCompact hook's
+ * `systemMessage` to the end of its summary prompt, under "Additional
+ * Instructions", on the automatic fold as on `/compact`. Instructions that
+ * only the system prompt carries reach the fold too, but a model folding a
+ * conversation near 300,000 tokens long follows the prompt's own nine
+ * sections instead (docs/claude-client.md, "The first mate's summary").
+ */
+export function claudeSummaryInstructions(instructions: string): HookCallback {
+  return async () => ({ systemMessage: instructions });
 }
 
 /**
@@ -521,6 +538,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         attachment.actionGate?.hook,
         attachment.actionGate?.after,
         coding && !fenced && spec.artifactGate ? claudeArtifactGate(spec.artifactGate) : undefined,
+        spec.summaryInstructions,
       ),
       ...("resume" in attachment.session
         ? { resume: attachment.session.resume }

@@ -16,6 +16,7 @@ import { recoverAtBoot, tellFirstmateJobEnd } from "./bootRecovery";
 import { startHomeBrowsers } from "./browser/homeBrowsers";
 import { openTaskChannel } from "./browser/homeTaskBrowsers";
 import { openHomeCalls } from "./call/homeCalls";
+import { startHomeCardLinks } from "./cardLinks/homeCardLinks";
 import { readClaudeWorkSettings, resolvePlacedClaudePolicyFixture } from "./claude/claudeAccess";
 import { ClaudeAuthBackend } from "./claude/claudeAuth";
 import { primeClaudeExecutable } from "./claude/claudeCli";
@@ -49,6 +50,7 @@ import type { HostCapabilities } from "./host";
 import { captureLoginPath } from "./hostEnv";
 import { HomeImages } from "./image/homeImages";
 import type { IntegrationKeys } from "./integrations";
+import { directionYeses } from "./integrations/directionYeses";
 import { startHomeIntegrations } from "./integrations/homeIntegrations";
 import { startHomeSavedOutsideData } from "./integrations/homeSavedOutsideData";
 import { type JobExit, JobManager } from "./jobs/jobManager";
@@ -65,7 +67,7 @@ import { startHomeCrew } from "./orchestrator/homeCrew";
 import { startHomeFirstmate } from "./orchestrator/homeFirstmate";
 import { LocalOrchestratorService } from "./orchestrator/localOrchestrator";
 import { OfferAnswers } from "./orchestrator/offerAnswers";
-import { Ticker, tickPeriodFor } from "./orchestrator/ticker";
+import { printSlowPass, Ticker, tickPeriodFor } from "./orchestrator/ticker";
 import type { TypedWake } from "./orchestrator/wakes";
 import { initOverflowDir } from "./overflow";
 import { appPathsFor } from "./paths";
@@ -98,6 +100,7 @@ import { type BudgetCopy, budgetCopiesOf, withBudgetRows } from "./quota/budgetR
 import { startHomeCredits } from "./quota/homeCredits";
 import { claudeLoginFoldersOf, startHomeQuota } from "./quota/homeQuota";
 import { RecordReader } from "./recordReads/recordReader";
+import { restClock } from "./restClock";
 import { startHomeRouting } from "./routing/homeRouting";
 import { PlacedWorkScores } from "./routing/placedWork";
 import { startHomeRunbooks } from "./runbooks/homeRunbooks";
@@ -112,6 +115,7 @@ import { JobEnds, type Told } from "./session/conversationRules";
 import { startHomeSessionFactories } from "./session/homeSessionFactories";
 import type { SessionFactories } from "./session/session";
 import { startHomeSharing } from "./sharing/homeSharing";
+import { newestProvider, OutputReports } from "./sharing/outputReport";
 import { SqlService } from "./sql/sqlService";
 import { SettledBeforeAct } from "./standby/settled";
 import { readStandIns } from "./standIns";
@@ -234,6 +238,10 @@ export async function createServices(
   const own = createOwnAccounts({
     paths,
     clientVersion: host.app.version,
+    // The settings store opens below; the reader first reads it at the
+    // routing's start refresh. A development or end-to-end run may name its
+    // own file; a packaged app never reads that setting.
+    servedStarters: { store: () => settings, url: standIns.startersUrl, starters: true },
     store: {
       pi: piBackend,
       backends: [claudeBackend],
@@ -321,8 +329,6 @@ export async function createServices(
   // shorten its period, so a journey waiting on a pass need not wait out
   // the minute; a packaged build always ticks at the design's.
   let holdUpdates = (): (() => void) => () => {};
-  const measurePass = (name: string, durationMs: number) =>
-    console.info(`[ticker] ${name}: ${durationMs.toFixed(3)} ms synchronous`);
   // The freeze recorder times each pass and the work it sets off as steps
   // (docs/freeze-recorder.md, "The minute pass's steps").
   const passSteps = new PassSteps();
@@ -331,7 +337,7 @@ export async function createServices(
     periodMs: tickPeriodFor(host.app.packaged, process.env),
     betweenPasses: () => new Promise((resolve) => setImmediate(resolve)),
     sweep: () => holdUpdates(),
-    measured: measurePass,
+    measured: printSlowPass,
     steps: passSteps,
   });
   // The one task writer (task-system P0): records, keys, timeline. The
@@ -458,6 +464,7 @@ export async function createServices(
   let onCardsChanged: () => void = () => {};
   let onCardPlaced: (card: import("@shared/cards").Card) => void = () => {};
   let onCaptainTurnAccepted: () => void = () => {};
+  let sayOnCall: (askId: string, words: string) => boolean = () => false;
   const placedWork = new PlacedWorkScores(
     db,
     settings,
@@ -519,7 +526,7 @@ export async function createServices(
   const homeRouting = startHomeRouting({
     onSpentAt: (piProviders, deviceId) => onSpentAt(piProviders, deviceId),
     onCreditsAt: (piProviders, deviceId) => onCreditsAt(piProviders, deviceId),
-    standIns,
+    servedStarters: own.servedStarters,
     settings,
     vault,
     served,
@@ -750,10 +757,12 @@ export async function createServices(
     panelOutside,
     crew: () => supervisor,
     decisions: () => decisions,
-    deleteOutside: () => savedOutsideData.deleteNow(),
+    deleteOutside: (label) => savedOutsideData.deleteNow(label),
     policy: { home: policy, on: devicePolicy },
     now: ticker.now,
     emit,
+    port: () => computerPort,
+    directionYeses: () => directionYeses(knowledge.directions, (repoId) => repos.get(repoId)?.name),
     audit: (owner, call) => org.telemetry.audit(owner, call),
   });
   forges.attachIntegrations(() => integrations.changed());
@@ -840,21 +849,22 @@ export async function createServices(
   // A computer connected on an older Firstmate takes no new work: answered
   // by the devices list, which is made after the supervisor.
   const { takesNoWorkUntilUpdated } = homeDevices;
-  const automaticPlacement = startHomeAutomaticPlacement({
-    homeDevices,
-    tasks,
-    router,
-    repos,
-    quotaCatalogModels,
-    slots,
-    laid: laidBudgets,
-    homeRouting,
-    supervisor: () => supervisor,
-    forgeSignIns,
-    homeName,
-    decisions,
-    knowledge,
-  });
+  const { placement: automaticPlacement, directed: computerDirections } =
+    startHomeAutomaticPlacement({
+      homeDevices,
+      tasks,
+      router,
+      repos,
+      quotaCatalogModels,
+      slots,
+      laid: laidBudgets,
+      homeRouting,
+      supervisor: () => supervisor,
+      forgeSignIns,
+      homeName,
+      decisions,
+      knowledge,
+    });
   // What a closed task left running on this Mac stops at its close, before
   // its working copy and temporary folder go (docs/leftover-programs.md).
   const leftoverPrograms = leftoverProgramsAt(paths.crewmatesDir, placed.keptJobs, tasks);
@@ -1067,7 +1077,7 @@ export async function createServices(
     tasks,
     taskProtocol,
     broadcastEvent,
-    measurePass,
+    measurePass: printSlowPass,
     step,
     passSteps,
     eventSeam,
@@ -1130,7 +1140,7 @@ export async function createServices(
   });
   // The quiet-crewmate watchdog (P4): a stalled turn surfaces instead of
   // spinning forever; escalation only, never an automatic interrupt.
-  supervisor.watch.startWatchdog(ticker);
+  supervisor.watch.startWatchdog(ticker, restClock.every);
   servePlacedToCrew({ placed, supervisor, workDevices, ticker });
   // Your devices, Remove and Update, and each computer's setup and update
   // cards (docs/devices.md), now that the supervisor holds the stack.
@@ -1237,6 +1247,7 @@ export async function createServices(
   const firstmate = startHomeFirstmate({
     step,
     corrections,
+    decisions,
     workDevices,
     computers,
     ownKeyAt: (address) => devices.ownKeyPlacedIn(address),
@@ -1248,6 +1259,7 @@ export async function createServices(
     ticker,
     settings,
     onCaptainTurnAccepted: () => onCaptainTurnAccepted(),
+    sayOnCall: (askId, words) => sayOnCall(askId, words),
     forges,
     integrations,
     secrets,
@@ -1304,8 +1316,34 @@ export async function createServices(
     ...(standIns.liveVoiceGeminiUrl ? { geminiUrl: standIns.liveVoiceGeminiUrl } : {}),
     ...(standIns.liveVoiceOpenRouterUrl ? { openRouterUrl: standIns.liveVoiceOpenRouterUrl } : {}),
     ...(standIns.bedrockUrl ? { bedrockUrl: standIns.bedrockUrl } : {}),
+    ...(standIns.liveVoiceQuietMs ? { quietMs: standIns.liveVoiceQuietMs } : {}),
   });
+  sayOnCall = (askId, words) => calls.say(askId, words);
   homeDevices.cardAdds.attach((wake) => firstmate.notifyOp(wake, "agent"));
+  // Cards shared as links (docs/card-links.md): built, sealed and sent here, whichever window asked.
+  const cardLinks = startHomeCardLinks({
+    db,
+    paths,
+    emit,
+    policy,
+    tasks,
+    card: (cardId) => cardStore.get(cardId),
+    answeredWith: (cardId) => {
+      const action = cardStore.chosenAction(cardId);
+      if (action === undefined) return undefined;
+      const id = action.replace(/^host:/, "");
+      const said = cardStore.get(cardId)?.actions.find((one) => one.id === id)?.label;
+      return said ? { said } : {};
+    },
+    homeKey: () => devices.identity().key,
+    computerNames: () => [
+      homeName(),
+      sourceComputer,
+      ...devices.list().map((device) => device.name),
+    ],
+    ...(standIns.shareServiceUrl ? { serviceAddress: standIns.shareServiceUrl } : {}),
+  });
+  supervisor.cards.setAnsweredListener((card, said) => void cardLinks.answered(card.id, said));
   const terminalStepsUse = { homeName, tasks, supervisor, devices, workDevices, standIns };
   startTerminalSteps({ ...terminalStepsUse, tell: (wake) => firstmate.notifyOp(wake, "agent") });
   const observeFseventsd = startHomeFseventsd({
@@ -1325,8 +1363,10 @@ export async function createServices(
     work: workDevices,
     notify: (wake) => notifyFirstmate(wake, "scheduled"),
     steer: (taskId, wake) => supervisor.steer.heavyRunQuiet(taskId, wake),
+    steerMemory: (taskId, wake) => supervisor.steer.crewMemory(taskId, wake),
     inbox,
     observeDaemon: observeFseventsd,
+    workPosture: (record) => supervisor.postures.workPosture(record),
     onHomeMac: (id) => homeDevices.pairing.onThisMac(id),
     broadcast: broadcastEvent,
   });
@@ -1634,6 +1674,7 @@ export async function createServices(
     nearbyMacs: homeDevices.nearbyMacs,
     homeAnnouncement: homeDevices.homeAnnouncement,
     stopPhoneDoor: homeDevices.stopPhoneDoor,
+    stopCrewWatch: homeDevices.stopCrewWatch,
     tailscale,
     privacyWatch: homeDevices.privacyWatch,
     freezeRecorder,
@@ -1645,6 +1686,7 @@ export async function createServices(
     loadLine,
     computerLoads,
     automaticPlacement,
+    computerDirections,
     placed,
     keptRunning: keptRunningAt(placed.keptJobs, workDevices, devices, homeName),
     leftovers: leftoverPrograms,
@@ -1671,6 +1713,12 @@ export async function createServices(
     runbooks,
     preferences,
     sharing,
+    reports: new OutputReports(sharing, {
+      card: (cardId) => cardStore.get(cardId) ?? cardStore.past(cardId) ?? null,
+      taskProvider: (taskId) => newestProvider(tasks.archive.recordedSessions(taskId)),
+      firstmateProvider: () => firstmate.modelRef()?.provider ?? null,
+    }),
+    cardLinks,
     activity,
     knowledge,
     updateChecker,

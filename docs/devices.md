@@ -372,7 +372,8 @@ The window applies that ask's answer only when no push of the list has arrived s
 Every run of dns-sd also ends by itself (`-t`): a browse after 75 seconds, when another starts if the list is still looked for, and a name lookup after five, when that Mac is left off.
 A Mac the last browse announced stays two seconds for the next one to announce it again, so the list does not blink.
 So an Infinitary that stopped without a word leaves nothing listening for long.
-A development run may stand in its own program with `INFINITARY_DNS_SD`; a packaged app ignores it, and every end-to-end launch sets one that finds nothing, so a test never listens on the Mac's own network.
+A development run may stand in its own program with `INFINITARY_DNS_SD`; a packaged app ignores it, and every end-to-end launch and every unit run (`tests/helpers/vitestGlobalSetup.ts`) sets one that finds nothing unless the test names its own, so a test never listens or announces on the Mac's own network.
+A test that boots a packaged core, which reads no stand-in, replaces macOS's own program with a stand-in of its own (`src/core/core.boot.test.ts`).
 
 ### Announcing to devices
 
@@ -712,6 +713,7 @@ The first mate's offer to update the same computer answers that the card is stan
 
 The app open on another computer follows this computer's version by itself while nobody uses it there (`docs/view.md`, "Following the home's version"), and says each step to this computer (`inf:devices:app-follow`), kept per device while that app is connected as `appVersion.follow`.
 The home keeps only what an app behind its version said of that version, and forgets it when the app goes.
+The same steps, with each computer's version, list under the first mate's computer's update in Settings → General on its own window and on every window that controls it (`homeFollowersOf`, `src/shared/homeFollowers.ts`; `docs/view.md`, "Updating the first mate's computer"); phones are not listed.
 The row says the step in a strip after the app's version, beside Update app while it is offered: how much of the version it downloaded, that it waits for nobody to use it there, that it starts again, that it could not and, when it said any, the app's own words, as its card says them, or that it cannot by itself and what to do there (`appFollowLine`).
 Update app on the row (`inf:devices:update-app`, `appUpdateOffered`) has that app get the version at once and start again as soon as it has it, even with a window open in front there, once no words are left unsent there; it is offered while the app gets the version, waits or failed, and never while it restarts or cannot.
 While a press waits for those words, the app says `waiting` with `pressed`, and the row says it starts again once the words typed there are sent or cleared, so the press shows it arrived; a reconnect ends the press and the row says it waits for nobody to use it again.
@@ -1623,7 +1625,7 @@ The first mate's per-turn `computer_versions` facts give a computer added by its
 Where the captain's key was refused at setup and Infinitary let its own key in with the password (above, "The password, once"), the fact also says `key: "infinitary"`: only that key reaches it, and no task's shell holds it.
 `state` is absent while this computer keeps no connection there, and a computer joined by a link or a command has no `ssh` at all: no address is guessed.
 While any line carries it, the context's `computers` rule adds how to use that reach: the first mate uses the app's own actions first; on a computer the captain's own key reaches, with no `key`, it sends a one-off step no action covers to a task on its own computer whose brief names the computer, its address, the one effect and what stays untouched, and never says it cannot reach one whose SSH reads connected (`SSH_REACH_RULE`, `src/core/orchestrator/firstmateContext.ts`).
-A crewmate on the first mate's computer is told which listed computers that computer reaches with the captain's own key, never the address or the state, so its stamped prompt changes only when such a computer is added or removed (`crewmateComputersNote`, `src/core/pi/piResources.ts`); it acts there over SSH only when its brief names the address and the step, never loosens SSH's host key check or accepts a key it does not already know, and reports a refused host key or sign-in to the first mate.
+A crewmate on the first mate's computer is told which listed computers that computer reaches with the captain's own key, never the address or the state, so its paragraph of computers changes only when such a computer is added or removed (`crewmateComputersNote`, `src/core/pi/piResources.ts`), and reaches it as a message on its next turn, never as a new conversation (`docs/helper.md`, "What each side is told"); it acts there over SSH only when its brief names the address and the step, never loosens SSH's host key check or accepts a key it does not already know, and reports a refused host key or sign-in to the first mate.
 A crewmate on another computer hears nothing of it: reach from one computer that runs work to another is never claimed.
 `app_state` keeps only whether a computer was added by its address (`byAddress`).
 
@@ -2003,12 +2005,13 @@ The phone checks each candidate with a pinned non-mutating request before spendi
 The first stays `at`.
 The rest ride `also`, at most `PAIRING_LINK_ALSO_MAX` (eight) of them, since every installed reader, on a computer and on the phone, refuses a link with more.
 A Mac with more addresses than that offers the first nine in this order, and a device that joined hears every one in its welcome.
-Container bridges are left out.
+Container and virtual machine bridges are left out.
 The connection listens on loopback plus every one of those addresses, never a wildcard, a public address or a link-local address (`docs/connection.md`).
 The other computer tries each in order and keeps the one that answered, with the others beside it, refreshed from each welcome (above, "Finding the home again").
 The link in the command for another user on this Mac names `127.0.0.1` alone, since that user dials from this Mac itself.
 The addresses on offer are this Mac's own private IPv4 addresses right now (`offeredAddresses`, `src/core/connection/addresses.ts`): the local network's first, Wi-Fi and Ethernet before other interfaces, then the shared range a private network service hands out.
-A bridge Linux makes for containers or virtual machines (Docker's `docker0` and `br-`, libvirt's `virbr`) is left out, since no other computer reaches it.
+A bridge made for containers or virtual machines (Docker's `docker0` and `br-`, libvirt's `virbr`, and macOS's `bridge100` and up, which Internet Sharing and its virtualization network create) is left out, since no other computer reaches it and its coming and going would otherwise change this Mac's addresses and close every device's link.
+Thunderbolt Bridge, macOS's `bridge0`, is a cable to another computer, so its address stays offered.
 With no private address a link names `127.0.0.1`, which reaches only this Mac.
 Nothing offers a chosen address; addresses a window gave come after this Mac's own, and the connection never listens on them (above, "An address a window gave").
 `inf:devices:address:set` still answers, and still refuses an address that is not this Mac's own, and changes nothing.
@@ -2017,7 +2020,7 @@ A choice saved in `devices/address.json` is read no more.
 Pairing follows this Mac's network while the connection runs (`PairingAddresses.followNetwork`, `src/core/devices/pairingAddresses.ts`), which the shell starts beside the connection.
 Nothing tells the app when an address comes or goes, so pairing looks at this Mac's own private addresses every five seconds, on the background's rest clock (`docs/architecture.md`, "The rest clock"), and tells its listeners once a change has held for two looks in a row.
 A moment off the network while this Mac changes Wi-Fi is no change.
-The connection then listens on the addresses this Mac has now, in a new listening run (`docs/connection.md`).
+The connection then listens on the addresses this Mac has now, and closes only the links of devices that came in on an address that went away (`docs/connection.md`).
 Settings -> Devices is sent where devices find this Mac, whole, each time it reads differently (`inf:devices:addresses`), so its rows follow with the tab open.
 The list then says a computer still looks for this Mac at its old address, per address (above, "Finding the home again").
 A development run may keep the connection to loopback at a port of its own with `INFINITARY_CONNECTION_LOOPBACK_PORT`: pairing then sees no private address, so a link names `127.0.0.1` at that port and the connection listens there alone; a packaged app ignores it.
@@ -2138,7 +2141,7 @@ A crewmate hears it in three places, and only while another computer or phone is
 - A choice on its card and a reply under it say which window they came from: "The captain chose it in their window on Sam's Mac mini."
   Each is named precisely: a computer or phone by the name it joined with, a phone as one, and the first mate's own computer by the name macOS gives it with its role, as the crewmate's prompt lists it: "Sam's MacBook Pro, the computer where your first mate lives".
 - emit_card's answer names where the captain's latest click or words came from, and how long ago.
-- The paragraph naming the captain's computers (`crewmateComputersNote`, `src/core/pi/piResources.ts`), there once a computer that runs work is listed, tells it what to do with them: a card that needs the captain at one of these computers names it, the one they are using now and how to reach it from there, and a choice from another one than the next step needs is said on a card before anything starts that waits on them there.
+- The paragraph naming the captain's computers (`crewmateComputersNote`, `src/core/pi/piResources.ts`), which its turns carry once a computer that runs work is listed, tells it what to do with them: a card that needs the captain at one of these computers names it, the one they are using now and how to reach it from there, and a choice from another one than the next step needs is said on a card before anything starts that waits on them there.
 
 The host names the places and decides one thing from them: input from a paired phone or iPad counts as the captain having left their computers, so the first mate tells each window's program (`inf:window:captain-on-phone`) and the phone hears the cards that come meanwhile (`docs/phone-push.md`, "When the computer sends").
 Whether a card needs the captain somewhere, and whether a wait can start, are the crewmate's (`docs/principles.md`, "Build the agent's reach, never its verdicts").
@@ -2458,6 +2461,8 @@ A link that expires with nothing paired stops the listener.
 - `src/core/core.connection.test.ts`, "the connection serves the core to paired devices": the real core makes the links through its own requests, devices that know only the wire join and use it, the first mate can only offer the host's cards, the feed names who joined, and nothing saved holds a link.
 - `src/core/core.connection.test.ts`, "words typed on a paired Mac are the captain's own words": a view joined over the real connection asks the real first mate, in its input, to remove a project and, under a first mate card, to move the projects folder, and both changes are made.
 - `src/core/core.connection.test.ts`, "a development run keeps the connection to loopback at its own port": with the stand-in, a link names `127.0.0.1` at its port, a device joins there and the connection listens nowhere else, wired as the app wires it; a packaged build ignores it.
+- `src/core/core.connection.test.ts`, "a core a unit test boots announces only to the run's own dns-sd stand-in": a core with an open link announces itself at its own port through the stand-in in the unit run's own folder, never macOS's own `dns-sd`.
+- `src/core/core.boot.test.ts`, "every build offers every device channel and card, packaged or not": on a Mac, a packaged core's link announces itself through the file's own stand-in, never macOS's own `dns-sd`.
 - `src/core/devices/pairing.test.ts` also holds Stop it, the joined callback and the address choice; `src/core/orchestrator/firstmateAgent.handoffs.test.ts` the cards the host files; `src/renderer/src/settings/DevicesTab.test.tsx` the tab's words and states.
 - `src/core/core.connection.test.ts`, "says in Devices while a Mac that controls this Firstmate is connected": the real core and connection, wired as the shell wires them, list and push a view in reach and controlling while connected, and out of reach since it went, kept by pairing.
 - `tests/e2e/devices-links.spec.ts`: the captain asks the first mate to connect a Mac, clicks Make a link on its card, a device joins with the link from the tab, its row says it controls this first mate until it goes, Remove cuts it off, and no card, feed line, record or saved file holds the link.
