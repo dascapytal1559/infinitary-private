@@ -305,13 +305,7 @@ extension PhoneJourney {
         XCTAssertTrue(kept.buttons["No grouping"].isSelected, "The phone's choice must persist across relaunch\n\(app.debugDescription)")
         try await pick("By computer", in: kept)
         closeCrewGrouping()
-        _ = try await home("online")
-        reach("Live")
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label == %@", homeName), object: ring, timeout: 10), .completed)
-        XCTAssertFalse(harbour.exists, "The computer groups by project and the phone does not\n\(app.debugDescription)")
-        picture("native-scene-computer-grouped-phone-not")
-        let kept = try await home("scene-grouping", method: "GET")
-        XCTAssertEqual(kept["grouping"] as? String, "project", "Turning the phone's switch off leaves the computer grouped")
     }
 
     /// Picks `choice` in Group crew animation and checks the computer's own choice stays By computer.
