@@ -76,7 +76,7 @@ struct PhoneView: View {
     /// Settings while it shows, and where it was last asked to show: a panel's `point.openSettings` names a place,
     /// Settings' own button none, and Command-I and the reach line Your computer (`openSettings`).
     @State private var settings: PhoneSettingsOpening?
-    /// The workspace's panels, for the Knowledge page Settings draws.
+    /// The workspace's panels, for Settings' Knowledge row, which puts up the Knowledge card on Home.
     @State private var panels: PhonePanelsModel?
     @State private var filtering = false
     @State private var keyboardVisible = false

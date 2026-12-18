@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "knowledge-card-on-the-phone",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "Knowledge as a card on the phone's Home",
+      "body": "On iPhone and iPad, Knowledge opens as a card on Home instead of a page in Settings, so the first mate's message box stays in reach under it. Its rows are tighter, an open rule fills the card, and Ask about this starts the message with the card still up.",
+      "picture": {
+        "dark": "knowledge-card-on-the-phone-dark.webp",
+        "light": "knowledge-card-on-the-phone-light.webp",
+        "alt": "The Knowledge card on an iPad's Home, with the rule Ask before merging on Fridays open beside the directions list"
+      },
+      "noDocsSite": "The docs site describes the original app, and Knowledge on the phone is the fork's own.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

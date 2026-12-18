@@ -167,7 +167,7 @@ describe("the built-in plugin", () => {
     expect(knowledge?.attribution).toBeNull();
     expect(knowledge?.preferredPlacement).toEqual({ x: "right", y: "bottom" });
     // The desktop's browser is Settings → Knowledge, and nothing here puts the card view up: it is
-    // declared so the phone, which cannot draw the window's page, hosts the same browser in its Settings.
+    // declared so the phone, which cannot draw the window's page, puts the same browser up as a card on its Home.
     expect(knowledge?.cardViews).toEqual(["browser"]);
     expect(knowledge?.header?.map((button) => [button.id, button.emits])).toEqual([
       ["open", undefined],

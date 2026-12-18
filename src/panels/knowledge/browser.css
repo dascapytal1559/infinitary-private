@@ -4,7 +4,7 @@
    its Find row and Directions Project filter - and the tabs, then the tab's pane and the
    inspector side by side, each scrolling on its own, and the live line. The
    card fills the stage's height. Under 720px the inspector takes the
-   pane's place. */
+   pane's place. The phone's card draws tighter rows (data-knowledge-phone, at the end). */
 
 .fm-kb {
   width: 100%;
@@ -853,4 +853,89 @@
 .fm-kb-ask {
   padding-top: var(--space-3);
   border-top: 1px solid var(--line-1);
+}
+
+/* The phone's Knowledge card on its Home (./cards/browser.tsx; docs/ios.md, "Knowledge on Home"). The message box stays
+   under the card and the keyboard leaves it about 150 points while it types, so its rows are tighter: with the desktop's,
+   the tabs wrap to three rows and no line of an open rule shows. Find and the Project menu share one row, their words
+   kept for VoiceOver alone; the tabs stay on one row, scrolling sideways at large text sizes; an open entry takes the
+   room of Find, the tabs and the status line, and its Back shares a row with its revision line. */
+.fm-kb[data-knowledge-phone] .fm-kb-chrome {
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+}
+
+.fm-kb[data-knowledge-phone] .fm-kb-find {
+  margin-inline-start: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.fm-kb[data-knowledge-phone] .fm-kb-chrome > .fm-kb-field:not(.fm-kb-find) {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.fm-kb[data-knowledge-phone] .fm-kb-select {
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+
+.fm-kb[data-knowledge-phone] .fm-kb-field > span,
+.fm-kb[data-knowledge-phone][data-knowledge-open] .fm-kb-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.fm-kb[data-knowledge-phone] .fm-kb-tabs {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.fm-kb[data-knowledge-phone] .fm-kb-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.fm-kb[data-knowledge-phone] .fm-kb-tabs button {
+  flex: none;
+  padding-inline: var(--space-2);
+  white-space: nowrap;
+}
+
+.fm-kb[data-knowledge-phone] .fm-kb-tabs .fm-kb-spacer,
+.fm-kb[data-knowledge-phone][data-knowledge-open] .fm-kb-chrome,
+.fm-kb[data-knowledge-phone][data-knowledge-open] .fm-kb-tabs {
+  display: none;
+}
+
+.fm-kb[data-knowledge-phone] .fm-kb-inspector-inner {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.fm-kb[data-knowledge-phone] .fm-kb-inspector-inner > * {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+.fm-kb[data-knowledge-phone] .fm-kb-inspector-inner > .fm-kb-back {
+  flex: none;
+  margin-bottom: 0;
+}
+
+.fm-kb[data-knowledge-phone] .fm-kb-inspector-inner > .fm-kb-back + .fm-kb-eyebrow {
+  flex: 1 1 0;
+}
+
+.fm-kb[data-knowledge-phone] .fm-kb-inspector-inner > .fm-kb-chip {
+  flex: none;
 }

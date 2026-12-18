@@ -100,4 +100,53 @@ struct PhonePanelCardsTests {
         #expect(cards.entries.map(\.entryID) == ["panel-card:desk/b"])
         #expect(cards.unread == ["panel-card:desk/b"])
     }
+
+    /// The Knowledge panel as the computer lists it among the app's own panels, with the browser card its manifest
+    /// declares (src/panels/knowledge/manifest.json).
+    private func knowledge() throws -> PhonePanel {
+        let snapshot = try PhoneJSON.read([
+            "extensions": [[
+                "id": "knowledge", "source": "app", "by": NSNull(), "title": "Knowledge",
+                "placement": ["x": "right", "y": "bottom"], "order": 20, "size": "content", "present": true, "ownPresence": true,
+                "moves": false, "running": false, "reads": ["knowledge.directions"], "sql": [], "panel": NSNull(),
+                "frame": ["version": "89abcdef01234567"], "cardViews": ["browser"],
+                "cards": ["browser": ["view": "browser", "title": "Knowledge", "width": "wide", "height": "fill"]],
+                "header": [["id": "open", "icon": "open", "label": "Open Knowledge"]],
+                "commands": [], "server": NSNull(), "error": NSNull(),
+            ]],
+        ] as [String: Any])
+        return try #require(PhonePanelList.decode(snapshot).first)
+    }
+
+    /// INF-296's approved plan (the captain: "When i open knowledge on phone i wanna see it as a card, so i can still use
+    /// firstmates input box"): a tap on a rule puts Knowledge up as one card at the front of Home, a later tap moves that
+    /// card, and its place outlives the minus.
+    @Test func knowledgeIsOneCardThatEachTapMovesAndThatKeepsItsPlace() throws {
+        let panel = try knowledge()
+        var cards = PhonePanelCards()
+        let place = PhoneJSON.object(["tab": .string("directions"), "scope": .string("all")])
+        let first = cards.showKnowledge(panel, title: "Wissen", item: "d:friday-merges", revision: 1, kept: place)
+        #expect(first == "panel-card:knowledge/browser")
+        let opened = try #require(cards.entries.first)
+        #expect(opened.view == "browser" && opened.title == "Wissen" && opened.width == "wide" && opened.height == "fill")
+        #expect(opened.data == .object(["item": .string("d:friday-merges")]))
+        #expect(opened.revision == 1 && opened.kept == place)
+        #expect(cards.unread.isEmpty)
+
+        let moved = PhoneJSON.object(["tab": .string("directions"), "answered": .number(1)])
+        cards.keep(panel: "knowledge", id: "browser", moved)
+        #expect(cards.showKnowledge(panel, title: "Wissen", item: "tab:graph", revision: 2, kept: moved) == first)
+        #expect(cards.entries.count == 1)
+        #expect(cards.entries.first?.data == .object(["item": .string("tab:graph")]))
+        #expect(cards.entries.first?.revision == 2)
+
+        // After the minus, the card put up again asks past the revision its kept place answered, from that place.
+        cards.close(panel: "knowledge", id: "browser")
+        #expect(cards.showKnowledge(panel, title: "Wissen", item: nil, revision: 3, kept: moved) == first)
+        #expect(cards.entries.first?.revision == 3)
+        #expect(cards.entries.first?.kept == moved)
+        #expect(cards.entries.first?.data == .null)
+
+        #expect(cards.showKnowledge(try desk(), title: "Wissen", item: nil, revision: 4, kept: place) == nil, "A panel with no browser card")
+    }
 }

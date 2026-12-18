@@ -15,8 +15,8 @@ struct PhoneSettingsPlaceTests {
         #expect(place?.detail == nil)
     }
 
-    /// INF-190's approved plan: the Knowledge panel's rows, All directions, Graph and Open Knowledge open the phone's
-    /// Knowledge page, with the items src/panels/knowledge/panel.tsx passes.
+    /// INF-190's and INF-296's approved plans: the Knowledge panel's rows, All directions, Graph and Open Knowledge open
+    /// the phone's Knowledge card, with the items src/panels/knowledge/panel.tsx passes.
     @Test func theKnowledgePanelsItemsOpenKnowledgeWithTheItem() {
         for item in ["d:dir-7", "tab:graph", "tab:directions"] {
             let place = PhoneSettingsPlace(section: "knowledge", item: item)

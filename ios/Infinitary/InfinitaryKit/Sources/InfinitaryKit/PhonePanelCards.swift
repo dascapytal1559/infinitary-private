@@ -18,13 +18,6 @@ public struct PhonePanelCardEntry: Sendable, Equatable, Identifiable {
     /// Its place, as its page last kept it (`card.keep`), handed to the next page it is born into.
     public var kept: PhoneJSON
 
-    /// The Knowledge panel's browser card view as Settings → Knowledge draws it (docs/ios.md, "Settings → Knowledge"):
-    /// the whole page, never on Home. A new `revision` is a new ask, with the place the page last kept.
-    public static func knowledgePage(panel: String, title: String, item: String?, revision: Int, kept: PhoneJSON) -> PhonePanelCardEntry {
-        PhonePanelCardEntry(panel: panel, id: "settings", view: "browser", title: title, width: "wide", height: "fill",
-                            data: item.map { .object(["item": .string($0)]) } ?? .null, revision: revision, kept: kept)
-    }
-
     /// The stack entry's id, as the desktop names it (`panelCardEntryId`).
     public var entryID: String { Self.entryID(panel: panel, id: id) }
     public static func entryID(panel: String, id: String) -> String { "panel-card:\(panel)/\(id)" }
@@ -84,6 +77,27 @@ public struct PhonePanelCards: Sendable, Equatable {
         if let data = data ?? declared.data { card["data"] = data }
         guard case .up(let id, _)? = try? emit(panel: panel.id, .object(card), front: true) else { return nil }
         return PhonePanelCardEntry.entryID(panel: panel.id, id: id)
+    }
+
+    /// The Knowledge panel's card its manifest declares, which the phone puts up from its own panel's taps and Settings
+    /// (docs/ios.md, "Knowledge on Home").
+    public static let knowledgeCard = "browser"
+
+    /// The Knowledge panel's browser as its one card at the front of Home, put up as a header button puts up its named
+    /// card, with the phone's own `title` and `item` as its data, or the open one moved there. The phone keeps the
+    /// browser's place past Hide and counts every ask while the app runs: the browser answers an ask only past the
+    /// revision its kept place last answered, so a card put up again starts at `revision` and `kept`, not at 1 and none.
+    public mutating func showKnowledge(_ panel: PhonePanel, title: String, item: String?, revision: Int, kept: PhoneJSON) -> String? {
+        guard let declared = panel.cards?[Self.knowledgeCard], panel.cardViews?.contains(declared.view) == true else { return nil }
+        var card: [String: PhoneJSON] = ["id": .string(Self.knowledgeCard), "view": .string(declared.view), "title": .string(title),
+                                         "data": item.map { .object(["item": .string($0)]) } ?? .null]
+        if let width = declared.width { card["width"] = .string(width) }
+        if let height = declared.height { card["height"] = .string(height) }
+        guard case .up(let id, _)? = try? emit(panel: panel.id, .object(card), front: true),
+              let at = entries.firstIndex(where: { $0.panel == panel.id && $0.id == id }) else { return nil }
+        entries[at].revision = revision
+        entries[at].kept = kept
+        return entries[at].entryID
     }
 
     public mutating func close(panel: String, id: String) {

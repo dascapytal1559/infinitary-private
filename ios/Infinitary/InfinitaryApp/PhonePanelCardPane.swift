@@ -111,7 +111,7 @@ struct PhonePanelCardPane: View {
                                 .id(host.generation)
                                 .frame(height: fills ? pageHeight : host.contentHeight)
                                 .opacity(host.stand != .drawn ? 0 : 1)
-                                .padding(.horizontal, PhoneTheme.space4)
+                                .padding(.horizontal, model.runsToEdges(entryID) ? 0 : PhoneTheme.space4)
                             if headScrolls { Color.clear.frame(height: PhoneTheme.space3) }
                         }
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { scrolledHeight = $0 }

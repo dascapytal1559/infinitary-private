@@ -110,7 +110,7 @@
       ]
     },
     {
-      "reason": "The fork's Knowledge and Features pages in the phone's Settings, and its Home message minimize button, exist on the iPhone and iPad only (FORK.md); the Android app has none of them yet.",
+      "reason": "The fork's Knowledge row and Features page in the phone's Settings, with the Knowledge card on Home they open, and its Home message minimize button, exist on the iPhone and iPad only (FORK.md); the Android app has none of them yet.",
       "phrases": [
         "panelSettingsFork",
         "panelSettingsKnowledge",

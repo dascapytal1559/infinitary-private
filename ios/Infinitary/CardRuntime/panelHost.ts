@@ -91,8 +91,6 @@ type Input = {
   cardViews: string[];
   /** Set when the page draws one of its cards on Home: the card, as `FramedCard` mounts it. */
   card?: { id: string; view: string; title: string; height: "content" | "fill"; data: unknown; kept: unknown; revision: number };
-  /** Set for Settings → Knowledge's page (docs/ios.md): an Escape its view did not use is told to native code. */
-  escapes?: boolean;
   /**
    * Set on Android (docs/android.md, "Panels"): the https site the page's hosts are served under, since a System WebView
    * frame at a custom scheme runs no module script (a module needs CORS, which only http and https carry). Each
@@ -354,7 +352,6 @@ window.phonePanel = {
           frame.style.height = `${Math.max(0, Math.ceil(height))}px`;
           void native({ type: "height", height: Math.max(0, Math.ceil(height)) }).catch(() => {});
         },
-        ...(value.escapes ? { onEscape: () => { void native({ type: "escape" }).catch(() => {}); } } : {}),
         onDrawn: (height) => { sendScale(); void native({ type: "drawn", height: Math.max(0, Math.ceil(height)) }).catch(() => {}); },
         onUnresponsive: () => { void native({ type: "unresponsive" }).catch(() => {}); },
         onSteady: () => { void native({ type: "steady" }).catch(() => {}); },

@@ -45,7 +45,7 @@ import { askWords, directionsEverywhere, directionTitle, EVERYWHERE } from "./wo
  * The knowledge browser (docs/knowledge.md, "The browser"; the design
  * skill's `components/knowledge/KnowledgeBrowser`), drawn by the desktop's
  * Settings → Knowledge (KnowledgeTab.tsx) and by the panel's card view
- * (./cards/browser.tsx), which the phone's Settings hosts. Under the app's
+ * (./cards/browser.tsx), which the phone puts up on its Home. Under the app's
  * title row: Find and Directions, Graph, Concepts and Findings tabs,
  * with a Project filter only on Directions and the selection and one
  * inspector beside them. It reads; it never writes.
@@ -61,6 +61,12 @@ import { askWords, directionsEverywhere, directionTitle, EVERYWHERE } from "./wo
  * Under 720px of card it is one column: opening something puts the
  * inspector in the pane's place with Back. Escape leaves that, then clears
  * Find; an Escape it did not use is left for Settings to close.
+ *
+ * On the phone's card (`phone`) the rows are tighter, since the message box
+ * stays under it and the keyboard leaves it little room (docs/ios.md,
+ * "Knowledge on Home"): Find and the Project menu share one row, and an open
+ * entry takes the room of Find, the tabs and the status line, which Back
+ * brings back.
  */
 
 /** The width under which the inspector takes the pane's place instead of sitting beside it. */
@@ -135,9 +141,18 @@ export type BrowserExtras = {
 export type BrowserProps = Pick<PanelProps, "reads" | "point" | "view"> & {
   card?: PanelCard;
   extras?: BrowserExtras;
+  /** Drawn as the phone's Knowledge card on its Home. */
+  phone?: boolean;
 };
 
-export default function KnowledgeBrowser({ card, reads, point, view, extras }: BrowserProps) {
+export default function KnowledgeBrowser({
+  card,
+  reads,
+  point,
+  view,
+  extras,
+  phone = false,
+}: BrowserProps) {
   const born = useMemo(() => placeOf(card?.kept ?? null), [card?.kept]);
   const [place, setPlace] = useState<Place>(born);
   const patch = useCallback(
@@ -574,6 +589,36 @@ export default function KnowledgeBrowser({ card, reads, point, view, extras }: B
   const showInspector = !narrow || place.detail;
   const showPane = !narrow || !place.detail;
 
+  const project =
+    place.tab === "directions" ? (
+      <label className="fm-kb-field">
+        <span>{m.knowledgePanelProject()}</span>
+        <select
+          className="fm-kb-select"
+          data-knowledge-scope-select=""
+          value={directionScope}
+          disabled={listed.length === 0}
+          onChange={(event) => {
+            patch({
+              scope: event.target.value,
+              selection: null,
+              detail: false,
+              pages: { ...place.pages, directions: 0 },
+            });
+            say(m.knowledgePanelSaidProject());
+          }}
+        >
+          <option value="all">{m.knowledgePanelAllProjects()}</option>
+          <option value={EVERYWHERE}>{m.knowledgePanelScopeEverywhere()}</option>
+          {listed.map((option) => (
+            <option key={option.scope} value={option.scope}>
+              {option.private ? directionsEverywhere() : option.name}
+            </option>
+          ))}
+        </select>
+      </label>
+    ) : null;
+
   const pane = () => {
     if (!collections) return <p className="fm-kb-quiet">{m.knowledgePanelReading()}</p>;
     if (collections.state === "unavailable") {
@@ -669,6 +714,8 @@ export default function KnowledgeBrowser({ card, reads, point, view, extras }: B
       data-knowledge-scope={scope}
       data-knowledge-project={directionScope}
       data-knowledge-tab-shown={place.tab}
+      data-knowledge-phone={phone ? "" : undefined}
+      data-knowledge-open={phone && narrow && place.detail ? "" : undefined}
     >
       <div className="fm-kb-chrome">
         <label className="fm-kb-field fm-kb-find">
@@ -692,6 +739,7 @@ export default function KnowledgeBrowser({ card, reads, point, view, extras }: B
             }
           />
         </label>
+        {phone ? project : null}
       </div>
       <div className="fm-kb-tabs" role="tablist" aria-label={m.knowledgePanelViews()}>
         {tabs.map((tab) => (
@@ -710,34 +758,7 @@ export default function KnowledgeBrowser({ card, reads, point, view, extras }: B
         ))}
         <span className="fm-kb-spacer" />
         {place.tab === "directions" ? extras?.chrome : null}
-        {place.tab === "directions" ? (
-          <label className="fm-kb-field">
-            <span>{m.knowledgePanelProject()}</span>
-            <select
-              className="fm-kb-select"
-              data-knowledge-scope-select=""
-              value={directionScope}
-              disabled={listed.length === 0}
-              onChange={(event) => {
-                patch({
-                  scope: event.target.value,
-                  selection: null,
-                  detail: false,
-                  pages: { ...place.pages, directions: 0 },
-                });
-                say(m.knowledgePanelSaidProject());
-              }}
-            >
-              <option value="all">{m.knowledgePanelAllProjects()}</option>
-              <option value={EVERYWHERE}>{m.knowledgePanelScopeEverywhere()}</option>
-              {listed.map((option) => (
-                <option key={option.scope} value={option.scope}>
-                  {option.private ? directionsEverywhere() : option.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
+        {phone ? null : project}
       </div>
       <div
         ref={bodyRef}

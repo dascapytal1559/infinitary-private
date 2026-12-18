@@ -191,32 +191,77 @@ extension PhoneJourney {
         try await verifyKnowledgePage()
     }
 
-    /// Bring knowledge to the phone (the captain: "Bring knowledge and fork features to our mobile app"). Data: the test
-    /// home's real core records one direction, two concepts and a finding (`panel-knowledge-on`). Completion: a tap on the
-    /// direction in the Knowledge panel opens Settings → Knowledge on that rule, on iPhone and iPad alike; the
-    /// inspector's Back returns to the list; Ask about this closes Settings and starts the message on Home.
+    /// Bring knowledge to the phone (the captain: "Bring knowledge and fork features to our mobile app"), then show it as a
+    /// card on Home (INF-296's plan; the captain: "When i open knowledge on phone i wanna see it as a card, so i can still
+    /// use firstmates input box", answering that the rule fills the card with only Back). Data: the test home's real core
+    /// records one direction, two concepts and a finding (`panel-knowledge-on`). Completion: a tap on the direction in the
+    /// Knowledge panel puts up the Knowledge card on Home at that rule, with the message box under it, on iPhone and iPad
+    /// alike. A card under the browser's 720 points (`NARROW_PX` in src/panels/knowledge/browser.tsx), as on an iPhone,
+    /// gives the rule the whole card with only Back, which returns to the list and its tabs; a wider one, as on an iPad,
+    /// keeps the list and its tabs beside the rule. A second tap moves the same card; Ask about this starts the message
+    /// with the card still up and the keyboard opens under it; minus puts the card away and Settings' Knowledge row puts
+    /// it back at the rule it kept.
     private func verifyKnowledgePage() async throws {
         _ = try await home("panel-knowledge-on")
         XCTAssertTrue(app.buttons["tab-panels"].waitForPresence(timeout: 30), app.debugDescription)
         try await pressPhoneKey("4", modifiers: .command, in: app)
         XCTAssertTrue(app.buttons["panel-header-knowledge"].waitForPresence(timeout: 20), app.debugDescription)
-        let rule = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Ask before merging on Fridays")).firstMatch
+        let named = NSPredicate(format: "label BEGINSWITH %@", "Ask before merging on Fridays")
+        let rule = app.webViews.buttons.matching(named).firstMatch
         XCTAssertTrue(rule.waitForPresence(timeout: 60), app.debugDescription)
         tapOnPhone(rule, repeatDiscarded: false)
-        let ask = app.webViews.buttons["Ask about this"]
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "selected == true"), object: app.buttons["tab-home"], timeout: 10),
+                       .completed, "Knowledge shows as a card on Home")
+        let card = app.otherElements["panel-card-knowledge-browser"]
+        XCTAssertTrue(card.waitForPresence(timeout: 20), app.debugDescription)
+        let ask = card.webViews.buttons["Ask about this"]
         XCTAssertTrue(ask.waitForPresence(timeout: 60), app.debugDescription)
-        XCTAssertTrue(app.webViews.staticTexts["Do not merge on a Friday without asking first."].exists, app.debugDescription)
-        picture("panels-knowledge")
-        tapOnPhone(app.webViews.buttons["Back"], repeatDiscarded: false)
-        XCTAssertTrue(ask.waitForAbsence(timeout: 10), app.debugDescription)
-        tapOnPhone(app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Ask before merging on Fridays")).firstMatch,
-                   repeatDiscarded: false)
-        XCTAssertTrue(ask.waitForPresence(timeout: 20), app.debugDescription)
-        tapOnPhone(ask, repeatDiscarded: false)
-        XCTAssertTrue(app.buttons["close-phone-settings"].waitForAbsence(timeout: 10), app.debugDescription)
-        let drafted = NSPredicate(format: "value CONTAINS %@", "d:phone-knowledge-rule")
+        XCTAssertTrue(card.webViews.staticTexts["Do not merge on a Friday without asking first."].exists, app.debugDescription)
+        let graph = card.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Graph")).firstMatch
+        let page = card.webViews.firstMatch
+        let sideBySide = page.frame.width >= 720
+        XCTAssertNotEqual(graph.exists, !sideBySide, "Only a card under 720 points gives the rule its tabs' room: \(page.frame)")
         let box = keyboardInput("message-box")
+        XCTAssertTrue(box.waitForPresence(timeout: 10) && box.isHittable, app.debugDescription)
+        XCTAssertGreaterThanOrEqual(box.frame.minY, card.frame.maxY - 1, "The message box sits under the card")
+        // The card at the rule in light and dark, as the release note's picture pair shows it.
+        try await appearances("panels-knowledge", showing: card.staticTexts["panel-card-title"])
+
+        if sideBySide {
+            XCTAssertTrue(card.webViews.staticTexts["1 direction"].exists, "The list stays beside the rule: \(app.debugDescription)")
+        } else {
+            tapOnPhone(card.webViews.buttons["Back"], repeatDiscarded: false)
+            XCTAssertTrue(ask.waitForAbsence(timeout: 10), app.debugDescription)
+            XCTAssertTrue(graph.waitForPresence(timeout: 10), "Back brings the tabs back: \(app.debugDescription)")
+            picture("panels-knowledge-list")
+        }
+
+        try await pressPhoneKey("4", modifiers: .command, in: app)
+        XCTAssertTrue(rule.waitForPresence(timeout: 20), app.debugDescription)
+        tapOnPhone(rule, repeatDiscarded: false)
+        XCTAssertTrue(ask.waitForPresence(timeout: 20), app.debugDescription)
+        let knowledgeCards = app.otherElements.matching(NSPredicate(format: "identifier BEGINSWITH %@", "panel-card-knowledge-"))
+        XCTAssertEqual(knowledgeCards.count, 1, "A second tap moves the one Knowledge card: \(app.debugDescription)")
+
+        tapOnPhone(ask, repeatDiscarded: false)
+        let drafted = NSPredicate(format: "value CONTAINS %@", "d:phone-knowledge-rule")
         XCTAssertEqual(waitForPhonePredicate(drafted, object: box, timeout: 10), .completed, "\(String(describing: box.value))")
+        XCTAssertTrue(card.exists, "Ask about this leaves the card up")
+        if !app.keyboards.firstMatch.exists { tapOnPhone(box, repeatDiscarded: false) }
+        XCTAssertTrue(app.keyboards.firstMatch.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(card.exists, "The card stays while the message box takes the keyboard")
+        picture("panels-knowledge-keyboard")
+        try await dismissKeyboardForProbe()
+
+        tapOnPhone(card.buttons["panel-card-hide"], repeatDiscarded: false)
+        XCTAssertTrue(card.waitForAbsence(timeout: 10), app.debugDescription)
+        tapOnPhone(settingsButton, repeatDiscarded: false)
+        let row = app.buttons["phone-settings-knowledge"]
+        XCTAssertTrue(row.waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(row, repeatDiscarded: false)
+        XCTAssertTrue(app.buttons["close-phone-settings"].waitForAbsence(timeout: 10), "The row closes Settings")
+        XCTAssertTrue(card.waitForPresence(timeout: 20), app.debugDescription)
+        XCTAssertTrue(ask.waitForPresence(timeout: 60), "The card comes back at the rule it kept: \(app.debugDescription)")
     }
 
     /// Part 2 of the plan for the Batches panel's controls on the phone: the captain asked why the Batches panel on

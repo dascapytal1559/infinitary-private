@@ -5,7 +5,7 @@ import Observation
 extension EnvironmentValues {
     /// Opens the phone's Settings sheet at a place, which the window that presents Settings supplies; with none, nothing opens.
     @Entry var phoneOpenSettings: @MainActor (PhoneSettingsPlace) -> Void = { _ in }
-    /// Hands the app the workspace's panels, whose Knowledge page Settings draws.
+    /// Hands the app the workspace's panels, whose Knowledge card Settings' Knowledge row puts up.
     @Entry var phoneHoldPanels: @MainActor (PhonePanelsModel) -> Void = { _ in }
     /// Opens Settings at Your computer, which the same window supplies; with none, nothing opens.
     @Entry var phoneOpenComputer: @MainActor () -> Void = {}

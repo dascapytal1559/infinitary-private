@@ -15,7 +15,7 @@ struct PhoneSettingsSheet: View {
     /// panel's `point.openSettings`, Command-Comma for the list and Command-I or the reach line for Your computer.
     let request: PhoneSettingsRequest
     let model: PhoneModel
-    /// The workspace's panels, which draw Settings → Knowledge (`PhonePanelsModel.openKnowledge`).
+    /// The workspace's panels, which put up the Knowledge card the Knowledge row opens (`PhonePanelsModel.showKnowledge`).
     let panels: PhonePanelsModel?
     /// What Your computer's choices do once Settings has closed (`PhoneComputerPage`).
     let leave: (ReadOnlySession) -> Void
@@ -157,7 +157,6 @@ struct PhoneSettingsSheet: View {
         // INF-3454: Integrations shows once the computer answered its connections; one that cannot hides it.
         .task(id: session.contact) { await google?.refresh() }
         .task(id: watch) { await follow() }
-        .onDisappear { knowledgePanels?.closeKnowledge() }
         // A page the computer stopped answering leaves the list, and the sheet with it.
         .onChange(of: shown) { _, shown in
             if let section, !shown.contains(section), !waiting(section) { path = []; settings?.closeRule(); self.section = nil }
@@ -170,13 +169,7 @@ struct PhoneSettingsSheet: View {
     }
 
     @ViewBuilder private var content: some View {
-        if section == .knowledge {
-            // The browser fills the sheet and scrolls inside itself, as the panel's card view does.
-            if let host = knowledgePanels?.knowledgeHost {
-                PhoneKnowledgePage(host: host)
-                    .onDisappear { knowledgePanels?.closeKnowledge() }
-            }
-        } else if let section {
+        if let section {
             if section.live == nil {
                 page { own(section) }
             } else if let settings {
@@ -526,15 +519,16 @@ struct PhoneSettingsSheet: View {
         side = section.side
         path = []
         settings?.problem = nil
-        if section == .knowledge { openKnowledge(item: nil) }
+        if section == .knowledge {
+            // Knowledge is a card on Home, so the message box stays in reach under it (docs/ios.md, "Knowledge on Home").
+            knowledgePanels?.showKnowledge(item: nil)
+            dismiss()
+            return
+        }
         self.section = section
     }
 
     private var knowledgePanels: PhonePanelsModel? { panels.flatMap { $0.reads(session) ? $0 : nil } }
-
-    private func openKnowledge(item: String?) {
-        knowledgePanels?.openKnowledge(item: item, left: { dismiss() }, escape: { if section == .knowledge { back() } })
-    }
 
     /// A section opened at a panel's word before its answer came: the computer's pages wait for the list's first reading,
     /// Integrations for the computer's connections. It leaves only once the answer says it is not there.
@@ -558,8 +552,7 @@ struct PhoneSettingsSheet: View {
         switch opening.detail {
         case .rule(let id): open(.rule(id))
         case .project(let id): open(.project(id))
-        case .knowledge(let item): openKnowledge(item: item)
-        case nil: break
+        case .knowledge, nil: break
         }
     }
 
