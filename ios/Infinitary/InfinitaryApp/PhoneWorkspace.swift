@@ -584,6 +584,10 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
             if let composer {
                 composer
                     .fixedSize(horizontal: false, vertical: true)
+                    // Its own rectangle is its accessibility frame. Without it, iOS 27.2 keeps the frame of the container
+                    // below at its children's extent from when one last came or went, so a draft wrapping to a second
+                    // line or a turned phone left the box and Send partly outside it, where an accessibility touch misses Send.
+                    .contentShape(.accessibility, Rectangle())
                     // Stepped aside, it answers to its own name, so a reading of the message box never finds it undrawn.
                     .accessibilityElement(children: .contain)
                     .accessibilityIdentifier(messageContext.composerAside ? "phone-composer-aside" : "phone-composer")
