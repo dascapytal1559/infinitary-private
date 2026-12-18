@@ -108,8 +108,8 @@ test("crew labels default to short titles, change at once and survive restart in
     await page.keyboard.press("Escape");
     await chooseLabels(page, "Model");
     await page.keyboard.press("Escape");
-    await expect(crewModelName(page, "label-crew-0")).toHaveText(expected[0]);
-    await expect(crewModelName(page, "label-crew-1")).toHaveText(expected[1]);
+    await expect(crewModelName(page, "label-crew-0")).toHaveText(homeModelName(fixture.models[0]));
+    await expect(crewModelName(page, "label-crew-1")).toHaveText(homeModelName(fixture.models[1]));
     // A task key shows in the code font, as keys do everywhere.
     await chooseLabels(page, "Task key");
     await expect
