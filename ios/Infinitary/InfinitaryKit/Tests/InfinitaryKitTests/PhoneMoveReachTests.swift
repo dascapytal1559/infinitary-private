@@ -34,15 +34,19 @@ import XCTest
     }
 
     /// The phone answers every address the home asked: the computer's own key reached, another computer's key, a port
-    /// nothing listens on, and one that takes the connection but never answers, each with the computer's own why.
+    /// nothing listens on, one that takes the connection but never answers, and one that drops it as the handshake
+    /// begins, each with the computer's own why (docs/ios.md, "Moving the first mate": a refused or dropped connection
+    /// reads as refused).
     func testAnswersEachAddressTheHomeAsked() async throws {
         let computer = try ScratchPhone.another()
         let pin = try XCTUnwrap(PhoneIdentity.pin(of: computer.certificate))
         let mine = held(try await ReachStub.handshake(computer.identity))
         let other = held(try await ReachStub.handshake(try ScratchPhone.another().identity))
         let silent = held(try await ReachStub.silent())
-        let closed = try await ReachStub.closedPort()
-        let addresses = ["127.0.0.1:\(mine)", "127.0.0.1:\(other)", "127.0.0.1:\(closed)", "127.0.0.1:\(silent)"]
+        let closed = try ReachStub.closedPort()
+        let dropping = held(try await ReachStub.dropping())
+        let addresses = ["127.0.0.1:\(mine)", "127.0.0.1:\(other)", "127.0.0.1:\(closed)", "127.0.0.1:\(silent)",
+                         "127.0.0.1:\(dropping)"]
 
         let ask = try XCTUnwrap(PhoneMoveReach.ask(try askFrame(addresses: addresses, pin: pin), deviceID: "phone"))
         let answer = await PhoneMoveReach.answer(ask, dial: dial(try ScratchPhone.identity()))
@@ -57,6 +61,7 @@ import XCTest
             ["address": addresses[1], "why": "other-key"],
             ["address": addresses[2], "why": "refused"],
             ["address": addresses[3], "why": "no-answer"],
+            ["address": addresses[4], "why": "refused"],
         ])
     }
 
@@ -170,8 +175,8 @@ import XCTest
 }
 
 /// Computers for the pinned dial: a TLS 1.3 listener that ends each connection once its handshake is done, as the
-/// computer's reach listener does (`ReachListener`), one that takes a connection and never answers, and a port where
-/// nothing listens.
+/// computer's reach listener does (`ReachListener`), one that takes a connection and never answers, one that ends each
+/// connection as soon as it takes it, and a port where nothing listens.
 private enum ReachStub {
     struct Running { let port: UInt16; let stop: @Sendable () -> Void }
 
@@ -201,14 +206,31 @@ private enum ReachStub {
         })
     }
 
-    /// A port a listener held and let go, so nothing answers there.
-    static func closedPort() async throws -> UInt16 {
+    static func dropping() async throws -> Running {
         let listener = try NWListener(using: .tcp, on: .any)
-        // A listener with no connection handler fails to start.
         listener.newConnectionHandler = { $0.cancel() }
-        let port = try await started(listener, DispatchQueue(label: "infinitary.test.closed"))
-        listener.cancel()
-        return port
+        return Running(port: try await started(listener, DispatchQueue(label: "infinitary.test.dropping")),
+                       stop: { listener.cancel() })
+    }
+
+    /// A loopback port a listening socket held and let go. `close` lets a listening socket go before it returns, so
+    /// the system refuses every connection there at once; a cancelled `NWListener` lets its socket go only later, and a
+    /// dial that comes first is taken and dropped instead of refused.
+    static func closedPort() throws -> UInt16 {
+        let socket = Darwin.socket(AF_INET, SOCK_STREAM, 0)
+        guard socket >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EMFILE) }
+        defer { close(socket) }
+        var address = sockaddr_in()
+        address.sin_family = sa_family_t(AF_INET)
+        address.sin_addr.s_addr = inet_addr("127.0.0.1")
+        var length = socklen_t(MemoryLayout<sockaddr_in>.size)
+        let bound = withUnsafeMutablePointer(to: &address) {
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { pointer in
+                bind(socket, pointer, length) == 0 && listen(socket, 1) == 0 && getsockname(socket, pointer, &length) == 0
+            }
+        }
+        guard bound else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EADDRNOTAVAIL) }
+        return UInt16(bigEndian: address.sin_port)
     }
 
     private static func started(_ listener: NWListener, _ queue: DispatchQueue) async throws -> UInt16 {

@@ -201,11 +201,14 @@ public enum PinnedHandshake {
                     switch state {
                     case .ready: settle(nil)
                     // A key that is not the pinned one, or a handshake the computer refused or dropped. A route
-                    // that is not there yet waits, which the limit below reads as no answer.
+                    // that is not there yet waits, which the limit below reads as no answer. A refused connection
+                    // and one dropped as its handshake began (a reset, or errSSLClosedNoNotify) arrive as waiting,
+                    // not failed: something answered there, so each reads as refused, as the computer's check does.
                     case .failed: settle(held.otherKey ? .otherKey : .refused)
                     case .waiting(let error):
                         if held.otherKey { settle(.otherKey) }
-                        else if case .posix(let code) = error, code == .ECONNREFUSED { settle(.refused) }
+                        else if case .posix(let code) = error, code == .ECONNREFUSED || code == .ECONNRESET { settle(.refused) }
+                        else if case .tls = error { settle(.refused) }
                     case .cancelled: settle(.noAnswer)
                     default: break
                     }
