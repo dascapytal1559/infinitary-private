@@ -46,7 +46,7 @@ class PhoneApp : Application() {
             scope.launch { CardShortcuts.follow(this@PhoneApp) }
         }
         alerts.glanced = glance::pushed
-        val colors = combine(appearance.look, appearance.ownThemes) { look, _ -> PhoneGlanceWriter.colors(appearance, look) }
+        val colors = combine(appearance.look, appearance.ownThemes, appearance.picks) { look, _, _ -> PhoneGlanceWriter.colors(appearance, look) }
             .stateIn(scope, SharingStarted.Eagerly, PhoneGlanceWriter.colors(appearance, appearance.look.value))
         val version = packageManager.getPackageInfo(packageName, 0).versionName
         scope.launch { InfinitaryWidget.publishPreview(this@PhoneApp, version) }

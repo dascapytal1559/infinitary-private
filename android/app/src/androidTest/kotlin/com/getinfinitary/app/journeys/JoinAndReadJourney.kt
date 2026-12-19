@@ -82,7 +82,8 @@ class JoinAndReadJourney : Journey() {
         // Back shows the First mate side it came from; This phone holds Appearance and About with the version.
         requireVisible(By.res("settings-computer"), "Back shows the First mate side")
         showThisPhoneSide()
-        seeText("Theme: Device")
+        // A new install follows the system, which Settings names as the computer does (INF-128).
+        seeText("Theme: System Light/Dark")
         picture("settings-this-phone")
         tapSettingsRow("settings-appearance")
         requireVisible(By.res("phone-theme"), "By.res(\"phone-theme\")")

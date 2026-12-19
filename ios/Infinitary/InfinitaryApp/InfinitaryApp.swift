@@ -33,7 +33,9 @@ import SwiftUI
         WindowGroup {
             PhoneView(model: model)
                 // This device's own Theme (PhoneAppearance), set on the window so every sheet and the keyboard follow it.
-                .background(PhoneWindowLook(look: appearance.look, ownThemes: appearance.ownThemes))
+                .background(PhoneWindowLook(look: appearance.worn, following: appearance.following, ownThemes: appearance.ownThemes) { dark in
+                    if appearance.deviceDark != dark { appearance.deviceDark = dark }
+                })
                 .environment(appearance)
                 .font(PhoneFont.body)
                 .tint(PhoneTheme.accent)

@@ -21,7 +21,7 @@ source:
   "#where-a-tasks-time-went":
     "f7785ecd38503d70"
   "#your-phones-own-theme":
-    "30937530742d2a87"
+    "464efd558fc45bb5"
   "#group-the-crew-animation":
     "ea370adce6ab81f4"
   "#read-a-card-on-an-open-foldable-iphone":
@@ -150,7 +150,9 @@ Mỗi làn (Đang làm, Các kiểm tra, Rà soát, Đang chờ bạn, Đang x�
 ## Chủ đề riêng của điện thoại {#your-phones-own-theme}
 
 Cài đặt → Giao diện → **Chủ đề** trên iPhone hoặc iPad của bạn là của riêng thiết bị đó.
-Chọn **Theo thiết bị**, **Tối**, **Sáng** hoặc một trong mười ba chủ đề của máy tính bạn dưới tên tác giả của chúng, chẳng hạn **Dracula** hoặc **Catppuccin Latte**.
+Chọn **Tối**, **Sáng** hoặc một trong mười ba chủ đề của máy tính bạn dưới tên tác giả của chúng, chẳng hạn **Dracula** hoặc **Catppuccin Latte**.
+Khi **Sáng/Tối theo hệ thống** đang bật, như lúc đầu, một lần chạm vào ô dưới **Giao diện sáng** hoặc **Giao diện tối** sẽ chọn chủ đề đó, và thiết bị của bạn dùng chủ đề hợp với chế độ hiện tại.
+Cả hai lựa chọn vẫn được giữ khi công tắc tắt.
 Một lựa chọn sẽ đổi màu toàn bộ ứng dụng ngay lập tức, kể cả thẻ, và vẫn giữ sau khi Infinitary đóng.
 Máy tính và các thiết bị khác của bạn giữ chủ đề riêng của chúng.
 Các chủ đề bạn tạo cùng thuyền phó trên máy tính hiển thị dưới **Của bạn**, và thay đổi ở đó khi bạn thay đổi chúng trên máy tính.

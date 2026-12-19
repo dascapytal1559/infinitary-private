@@ -18,7 +18,8 @@ interface PhoneSaved {
  * The phone's own theme, as the iPhone's `PhoneLook`: match the device, Dark, Light, a built-in color theme or one of
  * the person's own themes (`own-` ids). The choice is saved on the phone only, so Leave, Forget and joining another
  * computer keep it, and it never reaches the computer. Nothing saved, or a value this version does not know, reads as
- * matching the device.
+ * matching the device. Matching the device wears Device's two picks ([PhoneThemePicks]), which Settings shows as the
+ * System Light/Dark switch.
  */
 sealed class PhoneLook {
     data object Device : PhoneLook()
@@ -37,10 +38,13 @@ sealed class PhoneLook {
             is Own -> id
         }
 
-    /** Device, Dark and Light as short as the computer's; a built-in theme under its maker's name in every language. */
+    /**
+     * Device under the computer's name for its switch, Dark and Light as short as the computer's; a built-in theme
+     * under its maker's name in every language.
+     */
     val words: String
         get() = when (this) {
-            Device -> PhoneMessages.`phoneLookDevice`()
+            Device -> PhoneMessages.`settingsAppearanceFollowSystem`()
             Dark -> PhoneMessages.`phoneLookDark`()
             Light -> PhoneMessages.`phoneLookLight`()
             is Theme -> theme.title
@@ -50,13 +54,25 @@ sealed class PhoneLook {
     /** The built-in theme this choice draws, if any. */
     val colorTheme: PhoneColorTheme? get() = (this as? Theme)?.theme
 
+    /** Whether the choice sits on Dark, an own theme by the kept list `own`; null for Device and an own theme not listed. */
+    fun isDark(own: List<PhoneOwnTheme>): Boolean? = when (this) {
+        Device -> null
+        Dark -> true
+        Light -> false
+        is Theme -> theme.isDark
+        is Own -> own.firstOrNull { it.id == id }?.isDark
+    }
+
     fun save(saved: PhoneSaved) = saved.write(KEY, raw)
 
     companion object {
         const val KEY = "phone-theme"
 
         /** Device, Dark and Light first, then the built-in themes in the computer's order. */
-        val all: List<PhoneLook> get() = listOf(Device, Dark, Light) + PhoneColorTheme.entries.map(::Theme)
+        val all: List<PhoneLook> get() = listOf(Device) + themes
+
+        /** The themes the tiles offer, without Device, which the System Light/Dark switch stands for. */
+        val themes: List<PhoneLook> get() = listOf(Dark, Light) + PhoneColorTheme.entries.map(::Theme)
 
         fun of(raw: String): PhoneLook? = when {
             raw == "device" -> Device
@@ -67,6 +83,53 @@ sealed class PhoneLook {
         }
 
         fun saved(saved: PhoneSaved): PhoneLook = saved.read(KEY)?.let(::of) ?: Device
+    }
+}
+
+/**
+ * Device's two picks (docs/themes.md, "Following the computer"; the iPhone's `PhoneThemePicks`): while the phone's
+ * theme is [PhoneLook.Device], it wears [light] while Android is in Light and [dark] while it is in Dark. Each pick is
+ * Dark, Light, a built-in theme or an own theme, either base in either pick. They are kept beside the phone's theme and
+ * stay while another theme is chosen, so turning Device on again brings both back. An older build reads Device alone
+ * and wears plain Light and Dark.
+ */
+data class PhoneThemePicks(val light: PhoneLook, val dark: PhoneLook) {
+    /** The pick worn while Android is in Dark (`dark`) or Light. */
+    fun worn(dark: Boolean): PhoneLook = if (dark) this.dark else light
+
+    /** These picks with `choice` in the pick of its own base, as a press on a tile under Device sets it. */
+    fun with(choice: PhoneLook, dark: Boolean): PhoneThemePicks = if (dark) copy(dark = choice) else copy(light = choice)
+
+    /** Each pick `gone` names back to its own plain Light or Dark, as when an own theme in it is removed. */
+    fun without(gone: (PhoneLook) -> Boolean): PhoneThemePicks =
+        PhoneThemePicks(if (gone(light)) PhoneLook.Light else light, if (gone(dark)) PhoneLook.Dark else dark)
+
+    fun save(saved: PhoneSaved) {
+        saved.write(LIGHT_KEY, light.raw)
+        saved.write(DARK_KEY, dark.raw)
+    }
+
+    companion object {
+        const val LIGHT_KEY = "phone-theme-light"
+        const val DARK_KEY = "phone-theme-dark"
+
+        val Plain = PhoneThemePicks(PhoneLook.Light, PhoneLook.Dark)
+
+        /** The kept picks, or none before Device first had them; a pick this build cannot read is its plain base. */
+        fun saved(saved: PhoneSaved): PhoneThemePicks? {
+            val light = saved.read(LIGHT_KEY)
+            val dark = saved.read(DARK_KEY)
+            if (light == null && dark == null) return null
+            fun pick(raw: String?, plain: PhoneLook) = raw?.let(PhoneLook::of)?.takeIf { it != PhoneLook.Device } ?: plain
+            return PhoneThemePicks(pick(light, PhoneLook.Light), pick(dark, PhoneLook.Dark))
+        }
+
+        /**
+         * Device turned on: the kept picks come back. With none kept, the theme worn goes in the pick of its base
+         * (`wornDark`, none when it has no base, as Device itself) and the other pick is plain, as on the computer.
+         */
+        fun starting(kept: PhoneThemePicks?, worn: PhoneLook, wornDark: Boolean?): PhoneThemePicks =
+            kept ?: if (wornDark == null || worn == PhoneLook.Device) Plain else Plain.with(worn, wornDark)
     }
 }
 

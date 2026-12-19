@@ -141,4 +141,69 @@ import XCTest
         XCTAssertEqual(appearance.look, .dark, "The first computer was forgotten")
         XCTAssertEqual(appearance.ownThemes.map(\.name), ["Solar"])
     }
+
+    /// Runs `body` on a fresh appearance and puts this device's saved theme and Device's picks back after it.
+    private func withAppearance(_ body: (PhoneAppearance) throws -> Void) rethrows {
+        let defaults = UserDefaults.standard, keys = ["phone-theme", "phone-theme-light", "phone-theme-dark"]
+        let was = keys.map { defaults.object(forKey: $0) }
+        defer { for (key, value) in zip(keys, was) { defaults.set(value, forKey: key) } }
+        let appearance = PhoneAppearance()
+        defer { appearance.kept([]) }
+        try body(appearance)
+    }
+
+    /// INF-128, the phone's part of INF-39's approved plan: under Device the window wears the light pick while the device
+    /// is in Light and the dark pick while it is in Dark, and a press on a tile sets the pick of the tile's own base.
+    func testDeviceWearsTheLightPickInLightAndTheDarkPickInDark() {
+        withAppearance { appearance in
+            appearance.look = .theme(.dracula)
+            appearance.follow(true)
+            appearance.choose(.theme(.rosePineDawn))
+            appearance.deviceDark = false
+            XCTAssertEqual(appearance.worn, .theme(.rosePineDawn), "The Light theme pick by day")
+            appearance.deviceDark = true
+            XCTAssertEqual(appearance.worn, .theme(.dracula), "The Dark theme pick, which Dracula took on turning on")
+            appearance.choose(.theme(.tokyoNight))
+            XCTAssertEqual(appearance.picks, PhoneThemePicks(light: .theme(.rosePineDawn), dark: .theme(.tokyoNight)))
+            XCTAssertEqual(PhoneAppearance().picks, appearance.picks, "Both picks after a relaunch")
+        }
+    }
+
+    /// The computer's switch, as the phone keeps it: off keeps what is worn and both picks; on again brings them back.
+    func testTurningDeviceOffKeepsWhatIsWornAndBothPicks() {
+        withAppearance { appearance in
+            appearance.look = .light
+            appearance.follow(true)
+            appearance.choose(.theme(.oneLight))
+            appearance.choose(.theme(.nightOwl))
+            appearance.deviceDark = true
+            appearance.follow(false)
+            XCTAssertEqual(appearance.look, .theme(.nightOwl), "Off wears what was worn")
+            appearance.choose(.theme(.catppuccinLatte))
+            appearance.follow(true)
+            XCTAssertEqual(appearance.picks, PhoneThemePicks(light: .theme(.oneLight), dark: .theme(.nightOwl)))
+        }
+    }
+
+    /// An own theme in a pick that no kept computer lists any longer wears that pick's plain Light or Dark.
+    func testARemovedOwnThemeLeavesItsPickPlain() {
+        withAppearance { appearance in
+            appearance.heard([Self.oldTerminal], from: "home-a")
+            appearance.look = .theme(.oneLight)
+            appearance.follow(true)
+            appearance.choose(.own("own-old-terminal"))
+            XCTAssertEqual(appearance.picks, PhoneThemePicks(light: .theme(.oneLight), dark: .own("own-old-terminal")))
+            appearance.heard([], from: "home-a")
+            XCTAssertEqual(appearance.picks, PhoneThemePicks(light: .theme(.oneLight), dark: .dark))
+        }
+    }
+
+    /// The widget's record keeps a palette for each mode; under Device each is the pick worn in that mode.
+    func testTheWidgetDrawsEachModeInItsPick() {
+        let colors = PhoneGlanceWriter.colors(.device, picks: PhoneThemePicks(light: .theme(.rosePineDawn), dark: .theme(.dracula)))
+        let dracula = Self.draculaBackground
+        XCTAssertEqual(String(colors.dark.background.prefix(7)), String(format: "#%02x%02x%02x", Int(dracula.0), Int(dracula.1), Int(dracula.2)))
+        // Rosé Pine Dawn's own base, as its makers publish it.
+        XCTAssertEqual(String(colors.light.background.prefix(7)), "#faf4ed")
+    }
 }

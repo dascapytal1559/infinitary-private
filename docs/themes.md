@@ -36,7 +36,7 @@ The window's own `prefers-color-scheme` answers with the theme the app pins, so 
 | Linux | `nativeTheme`, with its pin lifted while following | A desktop that tells Chromium no mode stays in Light |
 
 The first mate's `theme` line takes `follow`, `light` and `dark`; a `theme` asked for while following goes in the pick of its base.
-The phone apps have no such setting.
+The phone apps keep the same switch for their own device, with its own picks ("On the phone").
 
 ## A theme is six colors
 
@@ -135,7 +135,8 @@ Canvas drawings that read colors once, the first mate and the crew ring, read th
 
 ## On the phone
 
-The iPhone and iPad app offers the built-in themes in its own Theme, beside Device, Dark and Light, and each device keeps its own pick (`docs/ios.md`, "Settings").
+The iPhone and iPad app offers the built-in themes in its own Theme, beside Dark and Light, and each device keeps its own pick (`docs/ios.md`, "Settings").
+Its Device choice is the computer's System Light/Dark switch, on from the start: the device wears its light pick while it is in Light and its dark pick while it is in Dark, the tiles show a Light theme group and a Dark theme group as the computer's do, and both picks stay while the switch is off (`PhoneThemePicks`); the Android app keeps the same.
 `scripts/generate-phone-theme.ts` runs `workOutTheme` on each built-in theme and writes its palette into `PhoneTheme.generated.swift`, with each theme's name and base in InfinitaryKit's `PhoneColorThemes.generated.swift`; its `--check` refuses a stale file.
 Every `PhoneTheme` color resolves from the window's traits: the chosen theme's palette when its base matches the window's style, else Dark's or Light's, as `shownTheme` does.
 The window carries the pick twice, as its interface style (the base) and as a trait of its own (`PhoneColorThemeTrait`), which is bridged into SwiftUI's environment, so SwiftUI's own views redraw when the pick moves between two themes on one base.

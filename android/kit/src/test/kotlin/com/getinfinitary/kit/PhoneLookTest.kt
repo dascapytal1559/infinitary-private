@@ -33,8 +33,58 @@ class PhoneLookTest {
     @Test fun readsAnUnknownChoiceAsTheDevice() =
         assertEquals(PhoneLook.Device, PhoneLook.saved(Saved(mutableMapOf(PhoneLook.KEY to "sepia"))))
 
+    /**
+     * Dark and Light as short as the computer's; Device, now the System Light/Dark switch, under the computer's own name
+     * for that switch (INF-128).
+     */
     @Test fun wordsAreTheCaptainsShortOnes() =
-        assertEquals(listOf("Device", "Dark", "Light"), PhoneLook.all.take(3).map { it.words })
+        assertEquals(listOf("System Light/Dark", "Dark", "Light"), PhoneLook.all.take(3).map { it.words })
+
+    /**
+     * INF-128, the phone's part of INF-39's approved plan: Device's light and dark picks are kept beside the theme, so
+     * they survive the next launch and stay while another theme is chosen; one this build cannot read is its plain base.
+     */
+    @Test fun keepsDevicesTwoPicksAcrossLaunches() {
+        val values = mutableMapOf<String, String>()
+        assertNull(PhoneThemePicks.saved(Saved(values)))
+        PhoneThemePicks(PhoneLook.Theme(PhoneColorTheme.`rosePineDawn`), PhoneLook.Own("own-old-terminal")).save(Saved(values))
+        PhoneLook.Dark.save(Saved(values))
+        assertEquals("rose-pine-dawn", values[PhoneThemePicks.LIGHT_KEY])
+        assertEquals(
+            PhoneThemePicks(PhoneLook.Theme(PhoneColorTheme.`rosePineDawn`), PhoneLook.Own("own-old-terminal")),
+            PhoneThemePicks.saved(Saved(values)),
+        )
+        values[PhoneThemePicks.LIGHT_KEY] = "solarized"
+        values[PhoneThemePicks.DARK_KEY] = "device"
+        assertEquals(PhoneThemePicks.Plain, PhoneThemePicks.saved(Saved(values)))
+    }
+
+    /**
+     * The computer's rule, which the phone keeps: Device wears the light pick in Light and the dark pick in Dark, either
+     * base in either pick and the same theme in both.
+     */
+    @Test fun wearsThePickForTheDevicesMode() {
+        val dracula = PhoneLook.Theme(PhoneColorTheme.`dracula`)
+        assertEquals(dracula, PhoneThemePicks(dracula, dracula).worn(dark = false))
+        assertEquals(
+            PhoneLook.Theme(PhoneColorTheme.`tokyoNight`),
+            PhoneThemePicks(PhoneLook.Theme(PhoneColorTheme.`oneLight`), PhoneLook.Theme(PhoneColorTheme.`tokyoNight`)).worn(dark = true),
+        )
+    }
+
+    /**
+     * Turning Device on with no picks kept puts the theme worn in its base's pick and leaves the other plain; kept picks
+     * come back whatever was worn since.
+     */
+    @Test fun startingPutsTheWornThemeInItsBasesPick() {
+        val dracula = PhoneLook.Theme(PhoneColorTheme.`dracula`)
+        val dawn = PhoneLook.Theme(PhoneColorTheme.`rosePineDawn`)
+        assertEquals(PhoneThemePicks(PhoneLook.Light, dracula), PhoneThemePicks.starting(null, dracula, wornDark = true))
+        assertEquals(PhoneThemePicks(dawn, PhoneLook.Dark), PhoneThemePicks.starting(null, dawn, wornDark = false))
+        val kept = PhoneThemePicks(PhoneLook.Theme(PhoneColorTheme.`oneLight`), PhoneLook.Theme(PhoneColorTheme.`nightOwl`))
+        assertEquals(kept, PhoneThemePicks.starting(kept, dracula, wornDark = true))
+        assertEquals(PhoneThemePicks.Plain, PhoneThemePicks.starting(null, PhoneLook.Own("own-gone"), wornDark = null))
+    }
 
     /** INF-6888's part 3: the built-in themes under the makers' names the captain chose, in the computer's order. */
     @Test fun offersTheBuiltInThemesUnderTheirMakersNames() = assertEquals(

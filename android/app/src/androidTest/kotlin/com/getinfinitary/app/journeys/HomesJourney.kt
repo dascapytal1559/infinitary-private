@@ -161,11 +161,14 @@ class HomesJourney : Journey() {
         assertTrue("Settings closes", waitForGone(By.res("settings-sheet")))
     }
 
-    /** Picks the first computer's own theme under Yours in Appearance. */
+    /** Picks the first computer's own theme under Yours in Appearance, with System Light/Dark turned off to wear it alone. */
     private fun wearOwnTheme() {
         tap(By.res("settings-button"))
         showThisPhoneSide()
         tapSettingsRow("settings-appearance")
+        // A new install follows the system; under it a tile would set a pick rather than the theme worn (INF-128).
+        tap(By.res("phone-theme-follow"))
+        requireVisible(By.res("phone-theme-follow").checked(false), "System Light/Dark turns off")
         val tile = By.res(Pattern.compile("phone-theme-own-.*"))
         // Yours sits below the built-in themes, off a small screen, and a node scrolled off screen is not listed, so the
         // heading is looked for at each step of the scroll down to the tile.

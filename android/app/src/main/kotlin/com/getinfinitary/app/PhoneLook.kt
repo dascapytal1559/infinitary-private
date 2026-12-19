@@ -21,6 +21,10 @@ import androidx.compose.ui.unit.sp
 /** The palette of the appearance on screen, from the generated theme; never Material's Dynamic Color. */
 val LocalPalette = staticCompositionLocalOf { PhonePalette.Dark }
 val LocalDark = staticCompositionLocalOf { true }
+
+/** Android's own Light or Dark, which Device's picks follow; [LocalDark] is what the chosen theme draws. */
+val LocalSystemDark = staticCompositionLocalOf { false }
+
 /** What a card's page takes as `colorTheme` under the look on screen: a built-in theme's id, own tokens, or null. */
 val LocalColorTheme = staticCompositionLocalOf<JsonElement> { JsonNull }
 
@@ -60,13 +64,15 @@ object PhoneFonts {
 @Composable
 fun PhoneLook(dark: Boolean = isSystemInDarkTheme(), appearance: PhoneAppearance? = null, content: @Composable () -> Unit) {
     val look = appearance?.look?.collectAsState()?.value
-    appearance?.ownThemes?.collectAsState()
+    // Read, not only collected, so a new list or pick draws the window again.
+    appearance?.ownThemes?.collectAsState()?.value
+    appearance?.picks?.collectAsState()?.value
     val drawnDark = if (appearance != null && look != null) appearance.dark(look, dark) else dark
     val palette = if (appearance != null && look != null) appearance.palette(look, dark)
         else if (dark) PhonePalette.Dark else PhonePalette.Light
-    val frame = if (appearance != null && look != null) appearance.frameValue(look) else JsonNull
+    val frame = if (appearance != null && look != null) appearance.frameValue(look, dark) else JsonNull
     val labels = appearance?.projectLabels?.collectAsState()?.value ?: PhoneProjectLabels.Icons
-    CompositionLocalProvider(LocalProjectLabels provides labels) {
+    CompositionLocalProvider(LocalProjectLabels provides labels, LocalSystemDark provides dark) {
         PhoneScheme(palette, drawnDark, frame) { KeyboardComesUp(content = content) }
     }
 }

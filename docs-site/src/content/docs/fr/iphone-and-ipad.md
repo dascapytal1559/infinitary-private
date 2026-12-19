@@ -21,7 +21,7 @@ source:
   "#where-a-tasks-time-went":
     "f7785ecd38503d70"
   "#your-phones-own-theme":
-    "30937530742d2a87"
+    "464efd558fc45bb5"
   "#group-the-crew-animation":
     "ea370adce6ab81f4"
   "#read-a-card-on-an-open-foldable-iphone":
@@ -150,7 +150,9 @@ Chaque couloir (Au travail, Vérifications, Revue, En attente de vous, En file d
 ## Le thème propre à votre téléphone {#your-phones-own-theme}
 
 Réglages → Apparence → **Thème** sur votre iPhone ou iPad lui est propre.
-Choisissez **Appareil**, **Sombre**, **Clair** ou l’un des treize thèmes de votre ordinateur sous le nom que leur a donné leur auteur, comme **Dracula** ou **Catppuccin Latte**.
+Choisissez **Sombre**, **Clair** ou l’un des treize thèmes de votre ordinateur sous le nom que leur a donné leur auteur, comme **Dracula** ou **Catppuccin Latte**.
+Avec **Clair/Sombre du système** activé, comme au départ, un toucher sur une vignette sous **Thème clair** ou **Thème sombre** choisit ce thème, et votre appareil utilise celui du mode où il se trouve.
+Les deux choix restent tant que l’interrupteur est désactivé.
 Un choix recolore toute l’app aussitôt, cartes comprises, et reste après la fermeture d’Infinitary.
 Votre ordinateur et vos autres appareils gardent leur propre thème.
 Les thèmes que vous avez faits avec votre second sur votre ordinateur apparaissent sous **Les vôtres**, et changent là quand vous les changez sur votre ordinateur.

@@ -552,6 +552,9 @@ An older build ignores `theme-picks`: turning following off there leaves the pic
 The appearance handed to a view carries `themePicks` only for a view whose hello lists the `theme-picks` change, and a look saved without it keeps the saved row.
 A computer that controls another keeps them in its own `theme-picks.json`.
 
+Each phone keeps its own picks in its own preferences under `phone-theme-light` and `phone-theme-dark` (`PhoneThemePicks`), beside `phone-theme`, which stays `device` while the phone follows its own mode, so nothing moves on an update.
+An older phone build reads `device` as before and wears plain Light and Dark, ignoring the picks and leaving them; a pick a later version saved that this one does not know reads as its plain base.
+
 ## Sizes below 100%
 
 Size's 80% and 90% (`docs/renderer.md`, "Whole-window size") live in the `smaller-size` settings row, written only while the size is below 100%, while the `appearance` row keeps 100%.

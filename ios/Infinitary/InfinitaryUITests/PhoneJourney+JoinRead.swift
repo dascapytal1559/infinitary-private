@@ -140,7 +140,7 @@ extension PhoneJourney {
         try await phoneTheme()
         try await phoneFoldSplit()
         try await settingsBack()
-        XCTAssertTrue(app.staticTexts["Theme: Device"].exists, "The list reads the current saved choice")
+        XCTAssertTrue(app.staticTexts["Theme: System Light/Dark"].exists, "The list reads the current saved choice")
         tapOnPhone(app.buttons["close-phone-settings"])
         XCTAssertTrue(app.buttons["close-phone-settings"].waitForAbsence(timeout: 10))
         let settings = app.buttons["phone-settings"]
@@ -260,9 +260,11 @@ extension PhoneJourney {
         XCTAssertTrue(back.waitForAbsence(timeout: 10), "Back leaves the destination once its navigation transition finishes")
     }
 
-    /// The captain's Approve and build on the phone's own theme, from Settings open on a light simulator: Dark drawn
-    /// dark across the whole screen with the simulator still light, still dark after a relaunch, and Device chosen by
-    /// keyboard (the left arrow) follows the simulator's light again. Leaves Settings open, drawing light.
+    /// The captain's Approve and build on the phone's own theme, from Settings open on a light simulator: a new install
+    /// follows the device under System Light/Dark, with a Light theme and a Dark theme group (INF-128); off, Dark is
+    /// drawn dark across the whole screen with the simulator still light, still dark after a relaunch, and System
+    /// Light/Dark turned on again by keyboard (the up arrow and Space) follows the simulator's light again. Leaves
+    /// Settings open, drawing light.
     /// Data: the join part's test home and its one card. Resources: this part's own simulator; no account or signing.
     func phoneTheme() async throws {
         let theme = phoneThemeTiles
@@ -273,10 +275,18 @@ extension PhoneJourney {
         // INF-4713: under Theme, one line names where the size of Infinitary's words is set, with no control of its own.
         XCTAssertEqual(app.staticTexts["phone-text-size"].label,
                        "Infinitary follows this \(device)'s Text Size. For Infinitary alone, use Text Size in Control Center.")
-        // INF-6888's part 3: the built-in color themes follow Device, Dark and Light under their makers' names.
-        XCTAssertEqual(theme.buttons.allElementsBoundByIndex.map(\.label),
-                       ["Device", "Dark", "Light"] + Self.builtInThemes.map(\.name))
-        XCTAssertTrue(theme.buttons["Device"].isSelected, "A new install matches the device")
+        // INF-128: a new install follows the device, its picks plain Light and Dark, each tile in its own base's group.
+        let follow = app.switches["phone-theme-follow"]
+        XCTAssertEqual(follow.value as? String, "1", "A new install matches the device")
+        XCTAssertTrue(app.descendants(matching: .any)["phone-theme-light-pick"].exists, app.debugDescription)
+        XCTAssertTrue(app.descendants(matching: .any)["phone-theme-dark-pick"].exists, app.debugDescription)
+        XCTAssertEqual(theme.buttons["phone-theme-light"].label, "Light, the light pick")
+        XCTAssertEqual(theme.buttons["phone-theme-dark"].label, "Dark, the dark pick")
+        tapOnPhone(follow)
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == '0'"), object: follow, timeout: 10), .completed)
+        // INF-6888's part 3: off, the built-in color themes follow Dark and Light under their makers' names.
+        XCTAssertEqual(theme.buttons.allElementsBoundByIndex.map(\.label), ["Dark", "Light"] + Self.builtInThemes.map(\.name))
+        XCTAssertTrue(theme.buttons["Light"].isSelected, "Off keeps the light pick worn on a light simulator")
         tapOnPhone(theme.buttons["Dark"])
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "selected == true"), object: theme.buttons["Dark"], timeout: 10), .completed)
         try drawn("phone-theme-dark", dark: true)
@@ -296,9 +306,10 @@ extension PhoneJourney {
         waitForSteadyTarget(theme)
         // BackBoard publishes only chords with a modifier, so an unmodified arrow has no registration to wait for; as
         // INF-1066's browsing keys, it is one actual input with visible-result proof, no wait or retry.
-        app.typeKey(XCUIKeyboardKey.leftArrow.rawValue, modifierFlags: [])
-        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "selected == true"), object: theme.buttons["Device"], timeout: 10),
-                       .completed, "In Settings the left arrow moves the theme from Dark to Device")
+        app.typeKey(XCUIKeyboardKey.upArrow.rawValue, modifierFlags: [])
+        app.typeKey(" ", modifierFlags: [])
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == '1'"), object: follow, timeout: 10),
+                       .completed, "In Settings the up arrow reaches System Light/Dark and Space turns it on")
         try drawn("phone-theme-device", dark: false)
         try await phoneColorThemes()
         try await phoneOwnTheme()
@@ -306,25 +317,31 @@ extension PhoneJourney {
 
     /// INF-7024: an own theme saved at the computer reaches Settings, open on the phone, under Yours after the built-in
     /// themes; picked, it draws the whole screen on its base, and Settings' quiet words and Home's card in the computer's
-    /// worked-out colors; removed at the computer, it leaves Yours and the pick goes back to its base, Dark. Device is
-    /// chosen again.
+    /// worked-out colors; removed at the computer, it leaves Yours and the pick goes back to its base, Dark. System
+    /// Light/Dark is off throughout and turned on again at the end.
     /// Data: the join part's test home and INF-6888's old green terminal. Leaves Settings open, drawing light.
     private func phoneOwnTheme() async throws {
         let theme = phoneThemeTiles, scope = app.staticTexts["phone-theme-scope"], yours = app.staticTexts["phone-theme-yours"]
+        let follow = app.switches["phone-theme-follow"]
         XCTAssertFalse(yours.exists, "No own theme shows no Yours")
+        tapOnPhone(follow)
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == '0'"), object: follow, timeout: 10), .completed)
         _ = try await home("own-theme-save")
         let terminal = theme.buttons["phone-theme-own-old-terminal"]
-        XCTAssertTrue(terminal.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(yours.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertEqual(yours.label, "Yours")
-        // The tile added later can come first in the accessibility tree, so where it sits is read from its frame.
-        let labels = theme.buttons.allElementsBoundByIndex.map(\.label)
-        XCTAssertEqual(labels.filter { $0 != "Old terminal" }, ["Device", "Dark", "Light"] + Self.builtInThemes.map(\.name))
-        XCTAssertEqual(labels.filter { $0 == "Old terminal" }.count, 1, "The own theme is one tile, under its own name")
-        XCTAssertLessThan(theme.buttons["Tokyo Night"].frame.maxY, yours.frame.minY, "Yours follows the built-in themes")
-        XCTAssertLessThanOrEqual(yours.frame.maxY, terminal.frame.minY)
+        // The tiles are drawn lazily and the switch above them leaves the new tile below the screen, so the built-in
+        // tiles are read here and the own tile once it is brought up.
+        XCTAssertEqual(theme.buttons.allElementsBoundByIndex.map(\.label), ["Dark", "Light"] + Self.builtInThemes.map(\.name))
         func bringUp() { bringThemeTileUp(terminal) }
         func bringDown() { bringThemeScopeDown() }
         bringUp()
+        XCTAssertTrue(terminal.waitForPresence(timeout: 10), app.debugDescription)
+        // The tile added later can come first in the accessibility tree, so where it sits is read from its frame.
+        let labels = theme.buttons.allElementsBoundByIndex.map(\.label)
+        XCTAssertEqual(labels.filter { $0 == "Old terminal" }.count, 1, "The own theme is one tile, under its own name")
+        XCTAssertLessThan(theme.buttons["Tokyo Night"].frame.maxY, yours.frame.minY, "Yours follows the built-in themes")
+        XCTAssertLessThanOrEqual(yours.frame.maxY, terminal.frame.minY)
         XCTAssertLessThanOrEqual(terminal.frame.maxY, app.frame.maxY - 40, "The own theme's tile shows whole")
         picture("phone-theme-yours")
         // Under Light the own tile keeps its own colors, the light half of this change's hero picture pair.
@@ -357,8 +374,8 @@ extension PhoneJourney {
         bringDown()
         XCTAssertTrue(theme.buttons["Dark"].isSelected, "A removed pick goes back to its base")
         try drawn("phone-theme-own-removed", dark: true)
-        tapOnPhone(theme.buttons["Device"])
-        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "selected == true"), object: theme.buttons["Device"], timeout: 10), .completed)
+        tapOnPhone(follow)
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == '1'"), object: follow, timeout: 10), .completed)
         try drawn("phone-theme-device-after-own", dark: false)
     }
 
@@ -383,9 +400,11 @@ extension PhoneJourney {
     /// INF-6888's part 3: each built-in theme, tapped in turn on a light simulator, draws the whole screen on its own
     /// base and Settings' quiet words in its own colors; with Settings closed, the home behind it draws on the theme's
     /// background and its card's body in the theme's quiet words, without a relaunch. Dracula is then picked again and
-    /// survives a relaunch; Device is chosen again. Leaves Settings open, drawing light.
+    /// survives a relaunch; System Light/Dark, off throughout, is turned on again. Leaves Settings open, drawing light.
     private func phoneColorThemes() async throws {
-        let theme = phoneThemeTiles, scope = app.staticTexts["phone-theme-scope"]
+        let theme = phoneThemeTiles, scope = app.staticTexts["phone-theme-scope"], follow = app.switches["phone-theme-follow"]
+        tapOnPhone(follow)
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == '0'"), object: follow, timeout: 10), .completed)
         var shown = waitForRedraw(scope, from: nil)
         let visits = Self.themeVisits + ["Dracula"]
         for (visit, name) in visits.enumerated() {
@@ -412,8 +431,8 @@ extension PhoneJourney {
         try homeDrawn(in: dracula, "phone-theme-dracula-relaunched")
         try reopenAppearance()
         XCTAssertTrue(theme.buttons["Dracula"].isSelected, "A built-in theme survives a relaunch")
-        tapOnPhone(theme.buttons["Device"])
-        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "selected == true"), object: theme.buttons["Device"], timeout: 10), .completed)
+        tapOnPhone(follow)
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == '1'"), object: follow, timeout: 10), .completed)
         try drawn("phone-theme-device-again", dark: false)
     }
 
@@ -464,8 +483,8 @@ extension PhoneJourney {
     }
 
     /// The captain's Split at the fold switch by keys, on a simulator told at launch that it has seen a fold, as an open
-    /// iPhone Duo would: Theme holds focus as Appearance opens, the down arrow passes Language and Swipe to decide to the
-    /// switch, Space and Return each flip it, and the choice it was left at survives a relaunch. Leaves Appearance open with the switch off.
+    /// iPhone Duo would: Theme holds focus as Appearance opens, the down arrow passes the Dark theme group, Language and
+    /// Swipe to decide to the switch, Space and Return each flip it, and the choice it was left at survives a relaunch. Leaves Appearance open with the switch off.
     /// Data: the join part's test home. Resources: this part's own simulator; no account or signing.
     func phoneFoldSplit() async throws {
         app.launchEnvironment["INFINITARY_FOLD_SEEN"] = "1"
@@ -481,6 +500,8 @@ extension PhoneJourney {
         XCTAssertEqual(swipe.value as? String, "0", "Swipe to decide starts off")
         waitForSteadyTarget(phoneThemeTiles)
         // As phoneTheme's arrow, each unmodified key is one actual input with visible-result proof, no wait or retry.
+        // Under System Light/Dark the first moves the ring from the Light theme group to the Dark theme group (INF-128).
+        app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
         app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
         app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
         app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])

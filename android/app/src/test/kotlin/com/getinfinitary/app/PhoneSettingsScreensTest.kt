@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
@@ -13,16 +14,24 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import com.getinfinitary.kit.ApprovalKey
 import com.getinfinitary.kit.ApprovalKeys
 import com.getinfinitary.kit.JoinedMac
+import com.getinfinitary.kit.PhoneColorTheme
 import com.getinfinitary.kit.PhoneContract
 import com.getinfinitary.kit.PhoneJson
 import com.getinfinitary.kit.PhoneKeptMacs
+import com.getinfinitary.kit.PhoneLook as LookChoice
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneRequest
 import com.getinfinitary.kit.PhoneSecrets
+import com.getinfinitary.kit.PhoneThemePicks
 import com.getinfinitary.kit.SecretsHome
 import com.getinfinitary.kit.StandInComputer
 import kotlinx.coroutines.runBlocking
@@ -174,6 +183,56 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
         compose.onNodeWithTag("phone-theme").assertExists()
         picture("settings-appearance-$look")
     }
+
+    /**
+     * INF-128, the phone's part of INF-39's approved plan: the System Light/Dark switch shows a Light theme group and a
+     * Dark theme group, Now marks Android's own mode, and a press on a tile sets its own group's pick, which the whole
+     * window then wears in that mode.
+     */
+    private fun pictureFollowing(look: String, dark: Boolean) {
+        val appearance = PhoneAppearance(PreferencesSaved(context))
+        inReach(StandInComputer(), dark = dark, appearance = appearance)
+        compose.onNodeWithTag("settings-button").performClick()
+        compose.onNodeWithTag("settings-side-phone").performClick()
+        compose.onNodeWithTag("settings-appearance").performClick()
+        // A new phone starts on Device, the switch on, with plain Light and Dark.
+        compose.onNodeWithTag("phone-theme-follow").assertIsOn()
+        compose.onNodeWithTag("phone-theme-light-pick").assertExists()
+        compose.onNodeWithTag("phone-theme-dark-pick").assertExists()
+        compose.onNodeWithTag("phone-theme-rose-pine-dawn").performScrollTo().performClick()
+        compose.onNodeWithTag("phone-theme-dracula").performScrollTo().performClick()
+        assertEquals(PhoneThemePicks(LookChoice.Theme(PhoneColorTheme.`rosePineDawn`), LookChoice.Theme(PhoneColorTheme.`dracula`)), appearance.picks.value)
+        assertEquals(if (dark) PhoneColorTheme.`dracula`.palette else PhoneColorTheme.`rosePineDawn`.palette, appearance.palette(appearance.look.value, dark))
+        compose.onNodeWithTag("phone-theme-follow").performScrollTo()
+        picture("settings-appearance-follow-$look")
+    }
+
+    /**
+     * INF-128 and docs/keyboard.md's "Every feature works from the keyboard": with the tiles focused under System
+     * Light/Dark, the left and right arrows move the ringed pick, which starts on the Light theme group, and the down and
+     * up arrows move the ring between the groups.
+     */
+    @Test fun theArrowKeysMoveEachPick() {
+        val appearance = PhoneAppearance(PreferencesSaved(context))
+        inReach(StandInComputer(), appearance = appearance)
+        compose.onNodeWithTag("settings-button").performClick()
+        compose.onNodeWithTag("settings-side-phone").performClick()
+        compose.onNodeWithTag("settings-appearance").performClick()
+        val tiles = compose.onNodeWithTag("phone-theme")
+        tiles.requestFocus()
+        tiles.performKeyInput { pressKey(Key.DirectionRight) }
+        val dawn = LookChoice.Theme(PhoneColorTheme.`rosePineDawn`)
+        assertEquals("The Light theme group is Light, then Rosé Pine Dawn", PhoneThemePicks(dawn, LookChoice.Dark), appearance.picks.value)
+        tiles.performKeyInput { pressKey(Key.DirectionDown); pressKey(Key.DirectionRight) }
+        val rosePine = LookChoice.Theme(PhoneColorTheme.`rosePine`)
+        assertEquals("The Dark theme group is Dark, then Rosé Pine", PhoneThemePicks(dawn, rosePine), appearance.picks.value)
+        tiles.performKeyInput { pressKey(Key.DirectionUp); pressKey(Key.DirectionLeft) }
+        assertEquals(PhoneThemePicks(LookChoice.Light, rosePine), appearance.picks.value)
+        picture("settings-appearance-follow-keyed")
+    }
+
+    @Test fun followingTheSystemInLight() = pictureFollowing("light", dark = false)
+    @Test @Config(qualifiers = "+night") fun followingTheSystemInDark() = pictureFollowing("dark", dark = true)
 
     /** A second computer kept beside the shown one, as a phone that joined two keeps them. */
     private val laptop = JoinedMac(listOf("10.0.0.4:47623"), "b".repeat(43), "phone-2", "Laptop")

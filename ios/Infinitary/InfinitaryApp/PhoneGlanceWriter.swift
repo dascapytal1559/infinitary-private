@@ -60,9 +60,11 @@ import WidgetKit
     }
 
     /// The app's colors in each base, as the window draws them under the phone's own Theme: a look that sets its base
-    /// draws in that base whatever the device's appearance, so both of the record's palettes hold it.
-    static func colors(_ look: PhoneLook) -> PhoneGlance.Colors {
+    /// draws in that base whatever the device's appearance, so both of the record's palettes hold it. Under Device each
+    /// palette is the pick worn in that mode (`PhoneThemePicks`).
+    static func colors(_ choice: PhoneLook, picks: PhoneThemePicks = .plain) -> PhoneGlance.Colors {
         func palette(_ base: UIUserInterfaceStyle) -> PhoneGlance.Palette {
+            let look = choice == .device ? picks.worn(dark: base == .dark) : choice
             let traits = UITraitCollection { traits in
                 traits.userInterfaceStyle = look.style == .unspecified ? base : look.style
                 traits[PhoneColorThemeTrait.self] = look.traitValue
@@ -92,7 +94,7 @@ struct PhoneGlanceWatch: View {
     @Environment(\.scenePhase) private var phase
 
     var body: some View {
-        let colors = appearance.map { PhoneGlanceWriter.colors($0.look) }
+        let colors = appearance.map { PhoneGlanceWriter.colors($0.look, picks: $0.picks) }
         let facts = session.board.map { board in
             PhoneGlance.of(computer: .init(pin: session.mac.pin, name: session.mac.name), board: board,
                            stack: session.openStack, at: .distantPast, colors: colors)

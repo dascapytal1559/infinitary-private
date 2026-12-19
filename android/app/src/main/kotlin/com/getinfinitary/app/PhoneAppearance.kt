@@ -10,6 +10,7 @@ import com.getinfinitary.kit.PhoneOwnThemes
 import com.getinfinitary.kit.PhoneProjectLabels
 import com.getinfinitary.kit.PhoneSaved
 import com.getinfinitary.kit.PhoneSwipeToDecide
+import com.getinfinitary.kit.PhoneThemePicks
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -34,7 +35,12 @@ class PreferencesSaved(context: Context) : PhoneSaved {
  */
 class PhoneAppearance(private val saved: PhoneSaved) {
     private val _look = MutableStateFlow(LookChoice.saved(saved))
+    /** The choice: one theme, or Device, which wears [picks] by Android's own mode. */
     val look: StateFlow<LookChoice> = _look.asStateFlow()
+    private var kept: PhoneThemePicks? = PhoneThemePicks.saved(saved)
+    private val _picks = MutableStateFlow(kept ?: PhoneThemePicks.Plain)
+    /** Device's picks, plain Light and Dark until any are kept; they stay while another theme is chosen. */
+    val picks: StateFlow<PhoneThemePicks> = _picks.asStateFlow()
     private var lists: Map<String, List<PhoneOwnTheme>> = PhoneOwnThemes.saved(saved)
     private var heardFrom: String? = null
     private val _ownThemes = MutableStateFlow(PhoneOwnThemes.together(lists))
@@ -77,19 +83,65 @@ class PhoneAppearance(private val saved: PhoneSaved) {
         if (_crewGrouping.value == null) PhoneCrewGrouping.seed(grouping, saved)?.let { _crewGrouping.value = it }
     }
 
-    fun choose(look: LookChoice) {
+    private fun wear(look: LookChoice) {
         _look.value = look
         look.save(saved)
     }
 
-    /** Every choice in the order Settings lists them: Device, Dark, Light, the built-in themes, then Yours. */
-    val looks: List<LookChoice> get() = LookChoice.all + _ownThemes.value.map { LookChoice.Own(it.id) }
+    private fun keepPicks(picks: PhoneThemePicks) {
+        kept = picks
+        _picks.value = picks
+        picks.save(saved)
+    }
 
-    /** The next choice before (-1) or after (1) the current one, kept at the ends, as the arrow keys move it. */
-    fun step(offset: Int) {
+    /** Whether Device is chosen, which Settings shows as the System Light/Dark switch turned on. */
+    val following: Boolean get() = _look.value == LookChoice.Device
+
+    /**
+     * The System Light/Dark switch. On brings the kept picks back, or with none kept puts the theme worn in its base's
+     * pick; off keeps what is worn (`systemDark` says which pick) and keeps both picks, as the computer's switch does.
+     */
+    fun follow(on: Boolean, systemDark: Boolean) {
+        if (on == following) return
+        val current = _look.value
+        if (on) {
+            keepPicks(PhoneThemePicks.starting(kept, current, current.isDark(_ownThemes.value)))
+            wear(LookChoice.Device)
+        } else {
+            keepPicks(_picks.value)
+            wear(_picks.value.worn(systemDark))
+        }
+    }
+
+    /** A press on a tile: under Device it sets the pick of the tile's own base; otherwise it is the one theme worn. */
+    fun choose(look: LookChoice) {
+        if (!following) return wear(look)
+        val dark = look.isDark(_ownThemes.value) ?: return
+        keepPicks(_picks.value.with(look, dark))
+    }
+
+    /** Every theme in the order Settings lists them: Dark, Light, the built-in themes, then Yours. */
+    val looks: List<LookChoice> get() = LookChoice.themes + _ownThemes.value.map { LookChoice.Own(it.id) }
+
+    /** The themes a Device pick's group offers, its own base's, Yours included. */
+    fun looks(dark: Boolean): List<LookChoice> = looks.filter { it.isDark(_ownThemes.value) == dark }
+
+    /**
+     * The next choice before (-1) or after (1) the current one, kept at the ends, as the arrow keys move it. Under
+     * Device the arrows move the Dark (`dark`) or Light pick within its own group.
+     */
+    fun step(offset: Int, dark: Boolean = false) {
+        if (following) {
+            val group = looks(dark)
+            val at = group.indexOf(_picks.value.worn(dark))
+            // A pick of the other base sits in no group of its own, so an arrow starts it at the group's first.
+            val next = if (at < 0) group.firstOrNull() else group.getOrNull(at + offset)
+            if (next != null) keepPicks(_picks.value.with(next, dark))
+            return
+        }
         val looks = looks
         val at = looks.indexOf(_look.value)
-        if (at >= 0 && at + offset in looks.indices) choose(looks[at + offset])
+        if (at >= 0 && at + offset in looks.indices) wear(looks[at + offset])
     }
 
     /**
@@ -112,34 +164,43 @@ class PhoneAppearance(private val saved: PhoneSaved) {
         val base = (current as? LookChoice.Own)?.let { own -> _ownThemes.value.firstOrNull { it.id == own.id } }
         _ownThemes.value = together
         if (current is LookChoice.Own && together.none { it.id == current.id }) {
-            choose(when { base == null -> LookChoice.Device; base.isDark -> LookChoice.Dark; else -> LookChoice.Light })
+            wear(when { base == null -> LookChoice.Device; base.isDark -> LookChoice.Dark; else -> LookChoice.Light })
+        }
+        // A pick no kept computer lists any longer wears its own plain Light or Dark, as on the computer.
+        kept?.let { picks ->
+            val left = picks.without { pick -> pick is LookChoice.Own && together.none { it.id == pick.id } }
+            if (left != picks) keepPicks(left)
         }
     }
 
+    /** What the window wears: `look`, or under Device the pick for Android's own mode. */
+    fun worn(look: LookChoice, systemDark: Boolean): LookChoice =
+        if (look == LookChoice.Device) _picks.value.worn(systemDark) else look
+
     /** Whether `look` draws dark, given the system's own setting for Device. */
-    fun dark(look: LookChoice, systemDark: Boolean): Boolean = when (look) {
+    fun dark(look: LookChoice, systemDark: Boolean): Boolean = when (val shown = worn(look, systemDark)) {
         LookChoice.Device -> systemDark
         LookChoice.Dark -> true
         LookChoice.Light -> false
-        is LookChoice.Theme -> look.theme.isDark
-        is LookChoice.Own -> _ownThemes.value.firstOrNull { it.id == look.id }?.isDark ?: systemDark
+        is LookChoice.Theme -> shown.theme.isDark
+        is LookChoice.Own -> _ownThemes.value.firstOrNull { it.id == shown.id }?.isDark ?: systemDark
     }
 
     /** The palette `look` draws. */
     fun palette(look: LookChoice, systemDark: Boolean): PhonePalette {
         val plain = if (dark(look, systemDark)) PhonePalette.Dark else PhonePalette.Light
-        return when (look) {
-            is LookChoice.Theme -> look.theme.palette
-            is LookChoice.Own -> _ownThemes.value.firstOrNull { it.id == look.id }
+        return when (val shown = worn(look, systemDark)) {
+            is LookChoice.Theme -> shown.theme.palette
+            is LookChoice.Own -> _ownThemes.value.firstOrNull { it.id == shown.id }
                 ?.let { PhonePalette.of(it.tokens, plain, ::cssColor) } ?: plain
             else -> plain
         }
     }
 
     /** What a card's page takes as `colorTheme`: a built-in theme's id, an own theme's tokens, or null. */
-    fun frameValue(look: LookChoice): JsonElement = when (look) {
-        is LookChoice.Theme -> JsonPrimitive(look.theme.raw)
-        is LookChoice.Own -> _ownThemes.value.firstOrNull { it.id == look.id }
+    fun frameValue(look: LookChoice, systemDark: Boolean): JsonElement = when (val shown = worn(look, systemDark)) {
+        is LookChoice.Theme -> JsonPrimitive(shown.theme.raw)
+        is LookChoice.Own -> _ownThemes.value.firstOrNull { it.id == shown.id }
             ?.let { theme -> JsonObject(theme.tokens.mapValues { JsonPrimitive(it.value) }) } ?: JsonNull
         else -> JsonNull
     }

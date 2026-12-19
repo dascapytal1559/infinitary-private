@@ -28,6 +28,10 @@ struct PhoneSettingsSheet: View {
     @Environment(PhoneSettings.self) private var settings: PhoneSettings?
     @Environment(PhonePushes.self) private var pushes: PhonePushes?
     @FocusState private var themeFocused: Bool
+    @FocusState private var followFocused: Bool
+    /// Under System Light/Dark, the pick the arrow keys move: Dark (`true`) or Light, the top group, where nil starts, so
+    /// the keys to reach a row below never depend on the device's mode.
+    @State private var keyedPick: Bool?
     @FocusState private var languageFocused: Bool
     @FocusState private var swipeFocused: Bool
     @FocusState private var foldFocused: Bool
@@ -568,21 +572,41 @@ struct PhoneSettingsSheet: View {
         }
     }
 
-    /// The captain's Approve and build: this device's own Theme, as tiles like the computer's, offering Device, Dark,
-    /// Light and each built-in color theme (INF-6888's part 3). The computer's Theme is never read or changed.
+    /// The captain's Approve and build: this device's own Theme, as tiles like the computer's, offering Dark, Light and
+    /// each built-in color theme (INF-6888's part 3), under the computer's System Light/Dark switch, which wears a light
+    /// pick and a dark pick by the device's own mode (docs/themes.md, "Following the computer"). The computer's Theme is
+    /// never read or changed.
+    ///
+    /// The tiles hold focus while Appearance is open. The up arrow reaches the switch, where Return or Space turns it and
+    /// the down arrow goes back. Under the switch the left and right arrows move the Light theme pick or the Dark theme
+    /// pick, whichever is ringed, and the up and down arrows move the ring between them.
     private func theme(_ appearance: PhoneAppearance) -> some View {
-        @Bindable var appearance = appearance
+        let keyed = keyedPick ?? false
         return VStack(alignment: .leading, spacing: PhoneTheme.space2) {
             Text(PhoneMessages.phoneSettingsTheme()).font(PhoneFont.headline)
             Text(PhoneMessages.phoneSettingsThemeScope(computer: session.mac.name, device: label))
                 .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary).accessibilityIdentifier("phone-theme-scope")
-            PhoneThemeTiles(look: $appearance.look, ownThemes: appearance.ownThemes)
+            PhoneThemeFollow(appearance: appearance)
+                .padding(.vertical, PhoneTheme.space2)
+                .focusable().focused($followFocused)
+                .onKeyPress(.return) { appearance.follow(!appearance.following); return .handled }
+                .onKeyPress(.space) { appearance.follow(!appearance.following); return .handled }
+                .onKeyPress(.downArrow) { keyedPick = false; themeFocused = true; return .handled }
+                .overlay { if followFocused { RoundedRectangle(cornerRadius: PhoneTheme.controlRadius).strokeBorder(PhoneTheme.accent, lineWidth: 1.5).padding(-3) } }
+            PhoneThemeTiles(appearance: appearance, keyed: themeFocused && appearance.following ? keyed : nil)
             // The tiles take no keys of their own, and an unseen shortcut under a sheet never hears an unmodified arrow.
             // So the group holds focus while Appearance is open and its arrows move the choice, with no command.
             .focusable().focused($themeFocused)
-            .onKeyPress(.leftArrow) { appearance.step(by: -1); return .handled }
-            .onKeyPress(.rightArrow) { appearance.step(by: 1); return .handled }
-            .onKeyPress(.downArrow) { languageFocused = true; return .handled }
+            .onKeyPress(.leftArrow) { appearance.step(by: -1, dark: keyed); return .handled }
+            .onKeyPress(.rightArrow) { appearance.step(by: 1, dark: keyed); return .handled }
+            .onKeyPress(.upArrow) {
+                if appearance.following && keyed { keyedPick = false } else { followFocused = true }
+                return .handled
+            }
+            .onKeyPress(.downArrow) {
+                if appearance.following && !keyed { keyedPick = true } else { languageFocused = true }
+                return .handled
+            }
             .onAppear { themeFocused = true }
             textSize
             language
@@ -736,7 +760,7 @@ struct PhoneSettingsSheet: View {
                 .focusable().focused($languageFocused)
                 .onKeyPress(.return) { openLanguage(); return .handled }
                 .onKeyPress(.space) { openLanguage(); return .handled }
-                .onKeyPress(.upArrow) { themeFocused = true; return .handled }
+                .onKeyPress(.upArrow) { keyedPick = true; themeFocused = true; return .handled }
                 .onKeyPress(.downArrow) {
                     swipeFocused = true; return .handled
                 }

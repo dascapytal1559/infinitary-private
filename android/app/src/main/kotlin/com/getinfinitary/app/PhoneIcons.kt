@@ -32,6 +32,12 @@ object PhoneIcons {
     val chevronLeft = lucide("chevron-left", "m15 18-6-6 6-6")
     val settings = lucide("settings-2", "M20 7h-9", "M14 17H5", "M20 17a3 3 0 1 1-6 0a3 3 0 1 1 6 0z", "M10 7a3 3 0 1 1-6 0a3 3 0 1 1 6 0z")
     val minus = lucide("minus", "M5 12h14")
+    /** The Light theme pick's mark and the Dark theme pick's, as the computer's Theme tiles draw them. */
+    val sun = lucide(
+        "sun", "M16 12a4 4 0 1 1-8 0a4 4 0 1 1 8 0z", "M12 2v2", "M12 20v2", "m4.93 4.93 1.41 1.41", "m17.66 17.66 1.41 1.41",
+        "M2 12h2", "M20 12h2", "m6.34 17.66-1.41 1.41", "m19.07 4.93-1.41 1.41",
+    )
+    val moon = lucide("moon", "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z")
     val plus = lucide("plus", "M5 12h14", "M12 5v14")
     val send = lucide("arrow-up", "m5 12 7-7 7 7", "M12 19V5")
     // Lucide has no keyboard-down symbol: its keyboard, shortened to leave room under it for its chevron-down, stands in

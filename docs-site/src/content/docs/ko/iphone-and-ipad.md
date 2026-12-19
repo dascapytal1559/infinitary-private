@@ -21,7 +21,7 @@ source:
   "#where-a-tasks-time-went":
     "f7785ecd38503d70"
   "#your-phones-own-theme":
-    "30937530742d2a87"
+    "464efd558fc45bb5"
   "#group-the-crew-animation":
     "ea370adce6ab81f4"
   "#read-a-card-on-an-open-foldable-iphone":
@@ -150,7 +150,9 @@ iPhone과 iPad용 Infinitary는 [App Store](https://apps.apple.com/app/infinitar
 ## 휴대폰만의 테마 {#your-phones-own-theme}
 
 iPhone이나 iPad의 설정 → 모양 → **테마**는 그 기기만의 설정이에요.
-**기기 설정**, **다크**, **라이트** 또는 컴퓨터에 있는 열세 가지 테마 중 하나를 만든 이가 붙인 이름 그대로 고르세요. **Dracula**, **Catppuccin Latte** 같은 것이 있어요.
+**다크**, **라이트** 또는 컴퓨터에 있는 열세 가지 테마 중 하나를 만든 이가 붙인 이름 그대로 고르세요. **Dracula**, **Catppuccin Latte** 같은 것이 있어요.
+처음처럼 **시스템 라이트/다크**가 켜져 있으면, **라이트 테마**나 **다크 테마** 아래 타일을 한 번 탭해 그 테마를 고르고, 기기는 지금 모드에 맞는 테마를 사용해요.
+스위치를 꺼도 두 선택은 그대로 남아요.
 고르면 카드를 포함한 앱 전체의 색이 바로 바뀌고, Infinitary를 닫은 뒤에도 유지돼요.
 컴퓨터와 다른 기기는 각자의 테마를 유지해요.
 컴퓨터에서 일등항해사와 만든 테마는 **내 테마** 아래에 나오고, 컴퓨터에서 바꾸면 여기서도 바뀌어요.

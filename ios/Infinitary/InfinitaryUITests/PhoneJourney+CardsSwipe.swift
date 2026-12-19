@@ -40,7 +40,9 @@ extension PhoneJourney {
         XCTAssertTrue(toggle.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertEqual(toggle.value as? String, "0", "Swipe to decide must start off by default")
         waitForSteadyTarget(phoneThemeTiles)
-        // Down past Language reaches Swipe to decide; Space turns it on, Return turns it off, and tapOnPhone turns it back on.
+        // Down past the Dark theme group, which a new install's System Light/Dark shows (INF-128), and Language reaches
+        // Swipe to decide; Space turns it on, Return turns it off, and tapOnPhone turns it back on.
+        app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
         app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
         app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
         app.typeKey(" ", modifierFlags: [])

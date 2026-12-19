@@ -109,7 +109,9 @@ Each lane - Working, Checks, Review, Waiting on you, Waiting in line, Merging an
 ## Your phone's own theme
 
 Settings → Appearance → **Theme** on your iPhone or iPad is its own.
-Choose **Device**, **Dark**, **Light** or one of your computer's thirteen themes under their makers' names, such as **Dracula** or **Catppuccin Latte**.
+Choose **Dark**, **Light** or one of your computer's thirteen themes under their makers' names, such as **Dracula** or **Catppuccin Latte**.
+With **System Light/Dark** on, as it starts, one tap on a tile under **Light theme** or **Dark theme** chooses that theme, and your device uses the one for the mode it is in.
+Both choices stay while the switch is off.
 A pick recolors the whole app at once, cards included, and stays after Infinitary closes.
 Your computer and your other devices keep their own theme.
 Themes you made with your first mate on your computer show under **Yours**, and change there when you change them on your computer.

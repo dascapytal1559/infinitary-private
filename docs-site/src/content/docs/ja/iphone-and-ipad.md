@@ -21,7 +21,7 @@ source:
   "#where-a-tasks-time-went":
     "f7785ecd38503d70"
   "#your-phones-own-theme":
-    "30937530742d2a87"
+    "464efd558fc45bb5"
   "#group-the-crew-animation":
     "ea370adce6ab81f4"
   "#read-a-card-on-an-open-foldable-iphone":
@@ -150,7 +150,9 @@ iPhone と iPad 版の Infinitary は [App Store](https://apps.apple.com/app/inf
 ## スマートフォン独自のテーマ {#your-phones-own-theme}
 
 iPhone や iPad の設定 → 外観 → **テーマ** は、その端末だけのものです。
-**デバイス**、**ダーク**、**ライト**、またはコンピューターにある作者が付けた名前のままの 13 のテーマ（**Dracula**、**Catppuccin Latte** など）から選びます。
+**ダーク**、**ライト**、またはコンピューターにある作者が付けた名前のままの 13 のテーマ（**Dracula**、**Catppuccin Latte** など）から選びます。
+**システムのライト/ダーク** がオンのとき（最初はオンです）、**ライトのテーマ** か **ダークのテーマ** の下のタイルを 1 回タップするとそのテーマが選ばれ、端末はそのときのモードに合うほうを使います。
+スイッチがオフの間も、両方の選択は保たれます。
 選ぶとカードも含めてアプリ全体の色がすぐに変わり、Infinitary を閉じたあとも保たれます。
 コンピューターとほかのデバイスは、それぞれのテーマを保ちます。
 コンピューターで一等航海士と作ったテーマは **あなたのテーマ** に表示され、コンピューターで変えるとここでも変わります。

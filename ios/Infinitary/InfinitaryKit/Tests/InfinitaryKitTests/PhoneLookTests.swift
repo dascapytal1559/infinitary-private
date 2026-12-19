@@ -34,8 +34,46 @@ struct PhoneLookTests {
         #expect(PhoneLook.saved(in: defaults) == .device)
     }
 
+    /// Dark and Light as short as the computer's; Device, now the System Light/Dark switch, under the computer's own
+    /// name for that switch (INF-128).
     @Test func wordsAreTheCaptainsShortOnes() {
-        #expect(PhoneLook.allCases.prefix(3).map(\.words) == ["Device", "Dark", "Light"])
+        #expect(PhoneLook.allCases.prefix(3).map(\.words) == ["System Light/Dark", "Dark", "Light"])
+    }
+
+    /// INF-128, the phone's part of INF-39's approved plan: Device's light and dark picks are kept beside the theme, so
+    /// they survive the next launch and stay while another theme is chosen; one this build cannot read is its plain base.
+    @Test func keepsDevicesTwoPicksAcrossLaunches() {
+        let (defaults, name) = scratch()
+        defer { defaults.removePersistentDomain(forName: name) }
+        #expect(PhoneThemePicks.saved(in: defaults) == nil)
+        PhoneThemePicks(light: .theme(.rosePineDawn), dark: .own("own-old-terminal")).save(in: defaults)
+        PhoneLook.dark.save(in: defaults)
+        #expect(defaults.string(forKey: PhoneThemePicks.lightKey) == "rose-pine-dawn")
+        #expect(PhoneThemePicks.saved(in: UserDefaults(suiteName: name)!)
+            == PhoneThemePicks(light: .theme(.rosePineDawn), dark: .own("own-old-terminal")))
+        defaults.set("solarized", forKey: PhoneThemePicks.lightKey)
+        defaults.set("device", forKey: PhoneThemePicks.darkKey)
+        #expect(PhoneThemePicks.saved(in: defaults) == .plain)
+    }
+
+    /// The computer's rule, which the phone keeps: Device wears the light pick in Light and the dark pick in Dark, either
+    /// base in either pick and the same theme in both.
+    @Test func wearsThePickForTheDevicesMode() {
+        let picks = PhoneThemePicks(light: .theme(.dracula), dark: .theme(.dracula))
+        #expect(picks.worn(dark: false) == .theme(.dracula))
+        #expect(PhoneThemePicks(light: .theme(.oneLight), dark: .theme(.tokyoNight)).worn(dark: true) == .theme(.tokyoNight))
+    }
+
+    /// Turning Device on with no picks kept puts the theme worn in its base's pick and leaves the other plain; kept
+    /// picks come back whatever was worn since.
+    @Test func startingPutsTheWornThemeInItsBasesPick() {
+        #expect(PhoneThemePicks.starting(kept: nil, worn: .theme(.dracula), wornDark: true)
+            == PhoneThemePicks(light: .light, dark: .theme(.dracula)))
+        #expect(PhoneThemePicks.starting(kept: nil, worn: .theme(.rosePineDawn), wornDark: false)
+            == PhoneThemePicks(light: .theme(.rosePineDawn), dark: .dark))
+        let kept = PhoneThemePicks(light: .theme(.oneLight), dark: .theme(.nightOwl))
+        #expect(PhoneThemePicks.starting(kept: kept, worn: .theme(.dracula), wornDark: true) == kept)
+        #expect(PhoneThemePicks.starting(kept: nil, worn: .own("own-gone"), wornDark: nil) == .plain)
     }
 
     /// INF-6888's part 3: the phone offers the built-in themes the computer shipped, under the makers' names the captain

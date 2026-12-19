@@ -65,6 +65,12 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -88,6 +94,7 @@ import com.getinfinitary.kit.PhoneFormats
 import com.getinfinitary.kit.PhoneGoogle
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneOwnTheme
+import com.getinfinitary.kit.PhoneThemePicks
 import com.getinfinitary.kit.PhonePushPermission
 import com.getinfinitary.kit.PhoneReach
 import com.getinfinitary.kit.PhoneSecrets
@@ -417,13 +424,12 @@ fun SettingsSheet(
 private fun AppearancePage(session: PhoneSession, appearance: PhoneAppearance, computer: String) {
     val palette = LocalPalette.current
     val context = LocalContext.current
-    val look by appearance.look.collectAsState()
-    val ownThemes by appearance.ownThemes.collectAsState()
     val device = deviceName(context)
 
     CrewGrouping(session, appearance, device)
     Text(PhoneMessages.`phoneSettingsTheme`(), style = PhoneFonts.headline, color = palette.text)
-    ThemeTiles(look, ownThemes, appearance::choose, appearance::step)
+    ThemeFollow(appearance)
+    ThemeTiles(appearance)
     Text(PhoneMessages.`phoneSettingsThemeScope`(`computer` = computer, `device` = device), style = PhoneFonts.caption, color = palette.secondary)
 
     Spacer(Modifier.height(PhoneTheme.space2))
@@ -609,62 +615,186 @@ private fun ProjectLabelsChoice(appearance: PhoneAppearance) {
 }
 
 /**
- * Theme as one group of tiles, as on the computer: Device, Dark, Light and each built-in theme under its maker's name,
- * then the person's own under Yours, each a small window in its own colors. A tap applies the pick at once; with the
- * group focused, the arrow keys move the pick.
+ * The computer's System Light/Dark switch above the tiles (docs/themes.md, "Following the computer"), in its words: on,
+ * the phone wears its light pick while Android is in Light and its dark pick while it is in Dark, and the line under it
+ * says which Android is in now. The whole row turns it, so a tap or Enter on its words does as the switch.
  */
 @Composable
-private fun ThemeTiles(look: LookChoice, ownThemes: List<PhoneOwnTheme>, choose: (LookChoice) -> Unit, step: (Int) -> Unit) {
+private fun ThemeFollow(appearance: PhoneAppearance) {
     val palette = LocalPalette.current
+    val systemDark = LocalSystemDark.current
+    val look by appearance.look.collectAsState()
+    val on = look == LookChoice.Device
+    val now = if (systemDark) PhoneMessages.`settingsAppearanceFollowNowDark`() else PhoneMessages.`settingsAppearanceFollowNowLight`()
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .toggleable(value = on, role = Role.Switch) { appearance.follow(it, systemDark) }
+            .testTag("phone-theme-follow"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space3),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(PhoneMessages.`settingsAppearanceFollowSystem`(), style = PhoneFonts.body, color = palette.text)
+            Text("${PhoneMessages.`settingsAppearanceFollowDescription`()} $now", style = PhoneFonts.callout, color = palette.secondary)
+        }
+        Switch(
+            checked = on, onCheckedChange = null,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = palette.onAccent, checkedTrackColor = palette.accent,
+                uncheckedThumbColor = palette.secondary, uncheckedTrackColor = palette.panel, uncheckedBorderColor = palette.lineStrong,
+            ),
+        )
+    }
+}
+
+/**
+ * Theme as one group of tiles, as on the computer: Dark, Light and each built-in theme under its maker's name, then the
+ * person's own under Yours, each a small window in its own colors. A tap applies the pick at once; with the group
+ * focused, the arrow keys move the pick.
+ *
+ * Under Device, the switch above turned on, the tiles take the computer's shape: a Light theme group, then a Dark theme
+ * group, whatever Android's mode, then Yours. A tap sets the pick of the tile's own base. The worn pick's tile is filled
+ * with the accent and the other pick's outlined in it, each with its sun or moon, and Now marks Android's mode. With the
+ * tiles focused, the left and right arrows move the ringed pick and the up and down arrows move the ring between them.
+ */
+@Composable
+private fun ThemeTiles(appearance: PhoneAppearance) {
+    val palette = LocalPalette.current
+    val systemDark = LocalSystemDark.current
+    val look by appearance.look.collectAsState()
+    val ownThemes by appearance.ownThemes.collectAsState()
+    val picks by appearance.picks.collectAsState()
+    val following = look == LookChoice.Device
+    var focused by remember { mutableStateOf(false) }
+    // The ring starts on the Light theme group, the top one, so the keys to reach a row below never depend on Android's mode.
+    var keyedDark by remember { mutableStateOf(false) }
+    val tile = TileLook(look, following, picks, systemDark, ownThemes, appearance::choose)
     Column(
-        Modifier.fillMaxWidth().testTag("phone-theme").onKeyEvent { event ->
+        Modifier.fillMaxWidth().testTag("phone-theme").onFocusChanged { focused = it.isFocused }.onKeyEvent { event ->
             if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
             when (event.key) {
-                Key.DirectionLeft, Key.DirectionUp -> { step(-1); true }
-                Key.DirectionRight, Key.DirectionDown -> { step(1); true }
+                Key.DirectionLeft -> { appearance.step(-1, keyedDark); true }
+                Key.DirectionRight -> { appearance.step(1, keyedDark); true }
+                Key.DirectionUp -> if (following && keyedDark) { keyedDark = false; true } else if (following) false else { appearance.step(-1); true }
+                Key.DirectionDown -> if (following && !keyedDark) { keyedDark = true; true } else if (following) false else { appearance.step(1); true }
                 else -> false
             }
         }.focusable(),
         verticalArrangement = Arrangement.spacedBy(PhoneTheme.space3),
     ) {
-        TileGrid(LookChoice.all, look, ownThemes, choose)
+        if (following) {
+            for (dark in listOf(false, true)) {
+                val ringed = focused && keyedDark == dark
+                Column(
+                    // Drawn outside the group, so ringing it moves no tile.
+                    Modifier.drawBehind {
+                        if (ringed) {
+                            val out = PhoneTheme.space2.toPx()
+                            drawRoundRect(
+                                palette.accent, topLeft = Offset(-out, -out),
+                                size = Size(size.width + 2 * out, size.height + 2 * out),
+                                cornerRadius = CornerRadius(PhoneTheme.controlRadius.toPx()),
+                                style = Stroke(1.5.dp.toPx()),
+                            )
+                        }
+                    },
+                    verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
+                ) {
+                    PickHeading(dark, now = systemDark == dark)
+                    TileGrid(LookChoice.themes.filter { it.isDark(ownThemes) == dark }, tile)
+                }
+            }
+        } else {
+            TileGrid(LookChoice.themes, tile)
+        }
         if (ownThemes.isNotEmpty()) {
             Text(
                 PhoneMessages.`settingsAppearanceThemeYours`(), style = PhoneFonts.callout, color = palette.secondary,
                 modifier = Modifier.semantics { heading() }.testTag("phone-theme-yours"),
             )
-            TileGrid(ownThemes.map { LookChoice.Own(it.id) }, look, ownThemes, choose)
+            TileGrid(ownThemes.map { LookChoice.Own(it.id) }, tile)
+        }
+    }
+}
+
+/** What every tile reads to draw its state: the choice, Device's picks and Android's mode. */
+private class TileLook(
+    val look: LookChoice, val following: Boolean, val picks: PhoneThemePicks, val systemDark: Boolean,
+    val ownThemes: List<PhoneOwnTheme>, val choose: (LookChoice) -> Unit,
+) {
+    /** Under Device, the picks a tile holds, Light's first; otherwise none. */
+    fun marks(choice: LookChoice): List<Boolean> = if (!following) emptyList() else listOf(false, true).filter { picks.worn(it) == choice }
+
+    /** Filled is what the window wears; outlined is the pick waiting for the other mode. */
+    fun worn(choice: LookChoice): Boolean = if (following) systemDark in marks(choice) else choice == look
+
+    fun picked(choice: LookChoice): Boolean = worn(choice) || marks(choice).isNotEmpty()
+}
+
+/** A pick's heading: its sun or moon, its name and, for Android's own mode, Now. */
+@Composable
+private fun PickHeading(dark: Boolean, now: Boolean) {
+    val palette = LocalPalette.current
+    Row(
+        Modifier.semantics(mergeDescendants = true) { heading() }.testTag(if (dark) "phone-theme-dark-pick" else "phone-theme-light-pick"),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
+    ) {
+        Icon(if (dark) PhoneIcons.moon else PhoneIcons.sun, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(12.dp))
+        Text(
+            if (dark) PhoneMessages.`settingsAppearanceThemeDarkPick`() else PhoneMessages.`settingsAppearanceThemeLightPick`(),
+            style = PhoneFonts.callout, color = palette.text,
+        )
+        if (now) {
+            Text(
+                PhoneMessages.`settingsAppearanceThemeNow`(), style = PhoneFonts.mono, color = palette.accent,
+                modifier = Modifier.border(1.dp, palette.accent, CircleShape).padding(horizontal = 6.dp, vertical = 1.dp)
+                    .testTag("phone-theme-now"),
+            )
         }
     }
 }
 
 @Composable
-private fun TileGrid(choices: List<LookChoice>, look: LookChoice, ownThemes: List<PhoneOwnTheme>, choose: (LookChoice) -> Unit) {
+private fun TileGrid(choices: List<LookChoice>, tile: TileLook) {
     val palette = LocalPalette.current
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val gap = PhoneTheme.space2
         // A tile widens with the font scale, so a theme's name keeps whole words at the phone's largest text.
-        val tile = 96.dp * LocalDensity.current.fontScale
-        val columns = maxOf(1, ((maxWidth + gap) / (tile + gap)).toInt())
+        val size = 96.dp * LocalDensity.current.fontScale
+        val columns = maxOf(1, ((maxWidth + gap) / (size + gap)).toInt())
         val width = (maxWidth - gap * (columns - 1)) / columns
         Column(verticalArrangement = Arrangement.spacedBy(gap)) {
             for (row in choices.chunked(columns)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                     for (choice in row) {
-                        val chosen = choice == look
-                        val words = lookWords(choice, ownThemes)
+                        val worn = tile.worn(choice)
+                        val picked = tile.picked(choice)
+                        val marks = tile.marks(choice)
+                        val words = lookWords(choice, tile.ownThemes)
+                        val spoken = when (marks) {
+                            listOf(false, true) -> PhoneMessages.`settingsAppearanceThemeBothPicks`(`name` = words)
+                            listOf(false) -> PhoneMessages.`settingsAppearanceThemeIsLightPick`(`name` = words)
+                            listOf(true) -> PhoneMessages.`settingsAppearanceThemeIsDarkPick`(`name` = words)
+                            else -> words
+                        }
                         Column(
                             Modifier.width(width).clip(RoundedCornerShape(PhoneTheme.controlRadius))
-                                .background(if (chosen) palette.accentDim else palette.panel.copy(alpha = 0f))
-                                .border(1.dp, if (chosen) palette.accent else palette.line, RoundedCornerShape(PhoneTheme.controlRadius))
-                                .clickable(role = Role.RadioButton) { choose(choice) }
-                                .semantics { contentDescription = words; selected = chosen }
+                                .background(if (worn) palette.accentDim else palette.panel.copy(alpha = 0f))
+                                .border(1.dp, if (picked) palette.accent else palette.line, RoundedCornerShape(PhoneTheme.controlRadius))
+                                .clickable(role = Role.RadioButton) { tile.choose(choice) }
+                                .semantics { contentDescription = spoken; selected = picked }
                                 .padding(PhoneTheme.space2).testTag("phone-theme-${choice.raw}"),
                             verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
                         ) {
-                            Swatch(choice, ownThemes)
-                            Text(words, style = PhoneFonts.caption, color = if (chosen) palette.text else palette.secondary,
-                                maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Swatch(choice, tile.ownThemes)
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(words, style = PhoneFonts.caption, color = if (picked) palette.text else palette.secondary,
+                                    maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                                for (dark in marks) {
+                                    Icon(if (dark) PhoneIcons.moon else PhoneIcons.sun, contentDescription = null,
+                                        tint = palette.secondary, modifier = Modifier.size(12.dp))
+                                }
+                            }
                         }
                     }
                 }
@@ -673,7 +803,7 @@ private fun TileGrid(choices: List<LookChoice>, look: LookChoice, ownThemes: Lis
     }
 }
 
-/** A small window in a theme's own colors; Device shows Dark and Light side by side, as it follows the phone. */
+/** A small window in a theme's own colors; Device, which has no tile of its own, would show Dark and Light side by side. */
 @Composable
 private fun Swatch(choice: LookChoice, ownThemes: List<PhoneOwnTheme>) {
     val shape = RoundedCornerShape(6.dp)

@@ -21,7 +21,7 @@ source:
   "#where-a-tasks-time-went":
     "f7785ecd38503d70"
   "#your-phones-own-theme":
-    "30937530742d2a87"
+    "464efd558fc45bb5"
   "#group-the-crew-animation":
     "ea370adce6ab81f4"
   "#read-a-card-on-an-open-foldable-iphone":
@@ -150,7 +150,9 @@ iPhone 和 iPad 上的 Infinitary 会显示你电脑上的大副。
 ## 手机自己的主题 {#your-phones-own-theme}
 
 iPhone 或 iPad 上的设置 → 外观 → “**主题**”只属于这台设备。
-可以选择“**跟随设备**”“**深色**”“**浅色**”，或电脑上沿用作者命名的十三个主题之一，例如 **Dracula** 或 **Catppuccin Latte**。
+可以选择“**深色**”“**浅色**”，或电脑上沿用作者命名的十三个主题之一，例如 **Dracula** 或 **Catppuccin Latte**。
+“**系统浅色/深色**”打开时（一开始就是打开的），在“**浅色主题**”或“**深色主题**”下轻点一次方块就选好那个主题，设备会使用与当前模式相配的那一个。
+开关关闭时，两个选择依然保留。
 选好后，整个应用会立即换成新的颜色，卡片也一样，关闭 Infinitary 后依然保留。
 你的电脑和其他设备各自保留自己的主题。
 你在电脑上和大副一起做的主题会显示在“**你的**”下，在电脑上改动后这里也会跟着变。

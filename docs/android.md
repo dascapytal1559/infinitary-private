@@ -421,7 +421,8 @@ The computer's page holds your computers with Leave and Forget and Add another c
 Once joined, the phone's own words name the computer by its name, as the iPhone's do (`docs/ios.md`, "The computer by its name"): the computer's own cards are named as `PhoneCard.read` reads them, and a choice its card marks for the computer alone says "Do this on" and the computer's name.
 About ends with **Privacy policy** (`phoneSettingsPrivacy`), which opens the published policy (`PhoneContract.privacyPolicyPage`) in the phone's browser, as the iPhone's About does; Google Play's Privacy policy declaration asks for that link inside the app as well as on the listing.
 A panel's link to the desktop's General opens About, and one to Devices opens the computer's page (`PhoneSettingsPlace`).
-Appearance offers Device, Dark, Light, the built-in color themes and the computer's own themes, set on this phone only.
+Appearance offers Dark, Light, the built-in color themes and the computer's own themes, set on this phone only, under the computer's System Light/Dark switch, as the iPhone's does (`docs/ios.md`, "Settings"): on, which a new install starts with, the phone wears a light pick while Android is in Light and a dark pick while it is in Dark, the tiles show a Light theme group and a Dark theme group with Now beside the group of Android's mode, and a tap sets the pick of the tile's own base.
+Off, the phone keeps wearing what it wore and keeps both picks; they are kept in the app's preferences beside the theme as `phone-theme-light` and `phone-theme-dark` (`PhoneThemePicks`), so an older build reads `device` alone and wears plain Light and Dark.
 Above them it shows Group crew animation, this phone's own choice ("Grouping the crew").
 On a device that has reported a fold, Appearance ends with Split at the fold, this device's own switch, saved on the phone and never sent to the computer: it starts on, and off the layout heeds no fold, so an open foldable lays out as a tablet of its shape does ("Tablets and foldables").
 Text size follows the system font scale into cards through `text-scale`, and the language is Android's per-app language on Android 13 and later and the phone's language before that.
@@ -625,7 +626,7 @@ The `move-reach` part (`MoveReachJourney`) has the test home's computers a move 
 | Ctrl+Z on Home | Undo a choice Swipe to decide holds |
 | Ctrl+C in the Crewmate tab | Stop |
 | Context-menu key on a row | Open record, Pin and the row's moves |
-| Arrow keys on the theme tiles | Pick a theme |
+| Arrow keys on the theme tiles | Pick a theme; under System Light/Dark, left and right move the ringed pick and up and down move the ring between the Light theme and Dark theme groups |
 | Left and right arrows on a Settings page's choice | Step the choice, such as Usage's period or a project's rigor |
 | Arrow keys, + and -, 0 on the crew scene | Pan, zoom, and back to the opening size |
 | Ctrl+[ | Back: from a task's record to Tasks, from a record over Home, and from a Settings page to its list |

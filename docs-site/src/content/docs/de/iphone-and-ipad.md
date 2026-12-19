@@ -21,7 +21,7 @@ source:
   "#where-a-tasks-time-went":
     "f7785ecd38503d70"
   "#your-phones-own-theme":
-    "30937530742d2a87"
+    "464efd558fc45bb5"
   "#group-the-crew-animation":
     "ea370adce6ab81f4"
   "#read-a-card-on-an-open-foldable-iphone":
@@ -150,7 +150,9 @@ Jede Bahn - Arbeitet, Überprüfungen, Review, Wartet auf dich, Wartet in der Sc
 ## Die eigene Darstellung deines Telefons {#your-phones-own-theme}
 
 Einstellungen → Erscheinungsbild → **Darstellung** gilt nur für dein iPhone oder iPad.
-Wähle **Gerät**, **Dunkel**, **Hell** oder eines der dreizehn Designs deines Computers unter den Namen ihrer Macher, etwa **Dracula** oder **Catppuccin Latte**.
+Wähle **Dunkel**, **Hell** oder eines der dreizehn Designs deines Computers unter den Namen ihrer Macher, etwa **Dracula** oder **Catppuccin Latte**.
+Ist **System: Hell/Dunkel** eingeschaltet, wie zu Beginn, wählt ein Tippen auf eine Kachel unter **Helles Design** oder **Dunkles Design** dieses Design, und dein Gerät nutzt das für seinen Modus.
+Beide Wahlen bleiben, solange der Schalter aus ist.
 Eine Wahl färbt sofort die ganze App um, Karten eingeschlossen, und bleibt auch, nachdem Infinitary geschlossen wurde.
 Dein Computer und deine anderen Geräte behalten ihr eigenes Design.
 Designs, die du auf deinem Computer mit deinem ersten Offizier gemacht hast, stehen unter **Deine** und ändern sich dort, wenn du sie auf deinem Computer änderst.

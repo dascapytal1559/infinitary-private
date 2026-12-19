@@ -121,6 +121,10 @@ extension PhoneJourney {
         // which lists none, and a relaunch, and goes back to its base only once the first computer removes it.
         _ = try await home("own-theme-save")
         try reopenAppearance()
+        // A new install follows the device; under it a tile would set a pick rather than the theme worn (INF-128).
+        let follow = app.switches["phone-theme-follow"]
+        tapOnPhone(follow)
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == '0'"), object: follow, timeout: 10), .completed)
         let terminal = phoneThemeTiles.buttons["phone-theme-own-old-terminal"]
         bringThemeTileUp(terminal)
         XCTAssertTrue(terminal.waitForPresence(timeout: 10), app.debugDescription)

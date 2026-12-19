@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "phone-theme-follows-device",
+      "kind": "feature",
+      "title": "A light theme and a dark theme on your phone",
+      "body": "Settings, Appearance, Theme on your iPhone, iPad or Android phone now has your computer's System Light/Dark switch. With it on, one tap on a tile under Light theme or Dark theme chooses that theme, and the phone wears the one for the mode it is in, such as Rosé Pine Dawn by day and Dracula at night. Both choices stay while the switch is off, and each device keeps its own.",
+      "area": "devices",
+      "picture": {
+        "dark": "phone-theme-follows-device-dark.webp",
+        "light": "phone-theme-follows-device-light.webp",
+        "alt": "The phone's Theme setting with System Light/Dark on and the Light theme group under it, Rosé Pine Dawn picked with a sun mark, drawn on a light screen and on a dark one"
+      },
+      "docsSite": ["iphone-and-ipad"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

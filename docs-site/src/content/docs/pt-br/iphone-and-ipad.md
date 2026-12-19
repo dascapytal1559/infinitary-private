@@ -21,7 +21,7 @@ source:
   "#where-a-tasks-time-went":
     "f7785ecd38503d70"
   "#your-phones-own-theme":
-    "30937530742d2a87"
+    "464efd558fc45bb5"
   "#group-the-crew-animation":
     "ea370adce6ab81f4"
   "#read-a-card-on-an-open-foldable-iphone":
@@ -150,7 +150,9 @@ Cada faixa (Trabalhando, Verificações, Revisão, Aguardando você, Esperando n
 ## O tema próprio do seu celular {#your-phones-own-theme}
 
 Ajustes → Aparência → **Tema** no seu iPhone ou iPad é só dele.
-Escolha **Dispositivo**, **Escuro**, **Claro** ou um dos treze temas do seu computador com o nome que o autor deu, como **Dracula** ou **Catppuccin Latte**.
+Escolha **Escuro**, **Claro** ou um dos treze temas do seu computador com o nome que o autor deu, como **Dracula** ou **Catppuccin Latte**.
+Com **Claro/Escuro do sistema** ligado, como começa, um toque em um bloco em **Tema claro** ou **Tema escuro** escolhe esse tema, e seu dispositivo usa o do modo em que está.
+As duas escolhas continuam enquanto a chave está desligada.
 A escolha muda as cores do app inteiro na hora, cartões incluídos, e continua depois que o Infinitary fecha.
 Seu computador e seus outros dispositivos mantêm o próprio tema.
 Os temas que você fez com seu imediato no computador aparecem em **Seus**, e mudam ali quando você os muda no computador.
