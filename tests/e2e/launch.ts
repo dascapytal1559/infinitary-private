@@ -538,6 +538,9 @@ export function hermeticEnv(input: {
     // port, never to Infinitary's real relay (docs/phone-push.md); a spec that
     // tests pushes names its own stand-in in `env`.
     INFINITARY_PUSH_RELAY_URL: "http://127.0.0.1:9/v1/push",
+    // A card menu's sharing read and every card link go to the same unused port, never to
+    // Infinitary's share service (docs/card-links.md); a spec that shares a card serves its stand-in in `env`.
+    INFINITARY_SHARE_SERVICE_URL: "http://127.0.0.1:9",
     // A task browser resolves only the names a spec gives it, so no page
     // reaches a real network (docs/task-browser.md, "Where a page may go").
     INFINITARY_TASK_BROWSER_HOSTS: "{}",
@@ -557,6 +560,9 @@ export function hermeticEnv(input: {
     INFINITARY_LIVE_VOICE_GEMINI_URL: "http://127.0.0.1:9",
     INFINITARY_LIVE_VOICE_OPENAI_URL: "ws://127.0.0.1:9/v1",
     INFINITARY_LIVE_VOICE_OPENROUTER_URL: "ws://127.0.0.1:9/api/alpha/realtime",
+    // A journey's call waits on the window and the first mate, so a quiet
+    // close at the real 30 s could land between its steps; an hour never does.
+    INFINITARY_LIVE_VOICE_QUIET_MS: "3600000",
     // Only an explicit Chrome trial may use an installed browser.
     INFINITARY_TASK_BROWSER_ENGINE:
       process.env.INFINITARY_TASK_BROWSER_ENGINE === "chrome" ? "chrome" : "built-in",
@@ -573,6 +579,11 @@ export function hermeticEnv(input: {
     // the first mate, which with no signed-in model puts up a sign-in card
     // the journey never asked for. A spec names another level in `env`.
     INFINITARY_MEMORY_PRESSURE: "normal",
+    // Every disk's free space is the spec's 200 GiB, never this computer's
+    // own (docs/heavy-runs.md, "A disk filling"): a nearly full runner's Disk
+    // low line lands among the lines a journey counts in Activity. A spec
+    // names another amount in `env`.
+    INFINITARY_DISK_FREE_GIB: "200",
     // The computer's size is the common 16 GB, eight-processor one's, never
     // the runner's own (src/core/browser/browserLimit.ts): it runs four task
     // browsers, where a small runner would run one or two. A spec names

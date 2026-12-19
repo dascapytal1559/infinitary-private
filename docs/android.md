@@ -157,7 +157,7 @@ In the body's place the stopped card says it stopped responding, says its choice
 A stopped card keeps no page while another tab shows on a compact window, so its body is built again when Home comes back.
 A choice or reply on a stopped card carries the body's last answers as a fallback reading with the gap `no-fresh-reading`, and a stopped body that gave none says the card is not ready and sends nothing until Retry.
 While an accessibility service such as TalkBack is on, a body starts its WebView's accessibility before its page loads: Android System WebView 133 remembers which nodes it shows as leaves by their memory address and forgets them only when a node's children change in a WebView whose accessibility has started, so a body started later could take a closed body's answers and read as its title alone (`CardBody`; the Android check's `card-body-read` part).
-A card keeps one 48 dp bar in place, as the iPhone does (INF-6136, `CardBar`): its kind, a review finding, the quick mark, its task's key, where its crewmate runs and the minus that puts it aside, all centred on one line.
+A card keeps one 48 dp bar in place, as the iPhone does (INF-6136, `CardBar`): its kind, a review finding, the quick mark, its task's key, where its crewmate runs, Report's flag on a card the first mate or a crewmate wrote ("Reporting a model's words" below) and the minus that puts it aside, all centred on one line.
 The task's key opens that task's record when the board holds the task, as the iPhone's does, and reads as words otherwise.
 Under the bar, a card that declares its risk shows the seven dots in their levels' colors, and a press opens a sheet with each dimension's level and why (`CardRiskDots`).
 Under the title, a card revised since it opened says when and how many parts changed, and a card made from the person's words says who asked and when, the words in a bubble folded past two lines, its label opening the card those words answered (`CardAskedLine`, the kit's `PhoneAsked`).
@@ -192,7 +192,7 @@ A reply sends its words, photos and queued notes together, and a photo or note a
 A footer choice or a note's button carries the field's photos and queued notes in its value beside its answers (`choice-attachments`), and a line over the buttons names what goes in the Mac's words, such as "1 picture and 1 note go with your choice"; the field lets them go once the computer accepts.
 On a computer whose welcome leaves `choice-attachments` out, every button waits while a photo or note does, and the line says in the Mac's words to send it as a reply first (`PhoneChoiceCarry`, as the iPhone's).
 A card with a thread shows its latest line at the face's foot, as the iPhone does (`ThreadCue`): who wrote last and the newest words on one line, then working while the author is at work, the lines new since the back last showed, or how many lines there are.
-A press on it, or Ctrl+backslash, turns the card over to its back (`CardBack`): Card turns it over again, with a dot while the face was revised behind the thread, then the thread's count, the minus, the card's title, the thread, and the same field and choices at its foot, except Save secret, Bring into Secrets and Run with password, which stay with their fields on the face.
+A press on it, or Ctrl+backslash, turns the card over to its back (`CardBack`): Card turns it over again, with a dot while the face was revised behind the thread, then the thread's count, Report's flag on a card a model wrote, the minus, the card's title, the thread, and the same field and choices at its foot, except Save secret, Bring into Secrets and Run with password, which stay with their fields on the face.
 The back's foot keeps the answers count and its stepper, and a step from the back turns the card to its face, where the question is; Ctrl+J and Ctrl+Shift+J step only while the face shows, as on the iPhone.
 Each line of the thread names who wrote it in their color and the time it came, or Sending… while the computer has not carried a reply yet, then its words, the app's own in the quiet color, as the iPhone's `PhoneThreadMessage` draws it.
 A web address in its words is a link, a line another crewmate wrote names it under the words, and the settings a reply carried fold into one line that opens to each key and value (the kit's `PhoneLinkedWords` and `PhoneThreadSettings`).
@@ -216,6 +216,7 @@ While a card's reply or the message box holds the software keyboard, a keyboard-
 That button, a flick or pull down anywhere on the card's face or back, a tap on the head of either side and Back each put the keyboard down and keep the typed words; only a finger's drag counts, never the card following the caret, and a press held for text selection or a sideways swipe to the next card is no pull (`KeyboardDown.kt`).
 The focus then returns to the workspace, so its keys keep working.
 Android 16 can lose the keyboard of a field that takes the focus about three quarters of a second after the keyboard closed, and then ignores every further ask until it is told to hide it, so when a field's keyboard is down 0.7 s after the field took the focus, the app hides and shows it once; a keyboard the person closes after that stays closed (`KeyboardComesUp.kt`).
+One closed before that look comes back once, so the keyboard journeys close a keyboard only once no field's look is still to come (`keyboardLooksToCome`).
 A card that takes replies, from a computer that takes notes (`card-annotations`), takes notes on its body as the iPhone does (`CardNotes.kt`): Point at sits inside the face's field before Add photos and steps aside while the field types, and the back's field, whose body has turned away, has none, and words selected in the body offer Annotate right after Copy in their menu.
 The field's hint keeps one line, so the empty field keeps one height however much room its controls leave.
 Point at's next tap on a part, or Annotate, opens the note editor inside the card under that part, as wide as the field, with what it names, a comment that may stay empty, Cancel and Queue, and Point at turns off once it has picked.
@@ -233,6 +234,7 @@ The pager's count opens a menu of the row's cards by title, and a pick shows tha
 Each press shows the first new card in the stack's order that it has not shown or left, and once it has shown them all it goes away, whether or not their sightings reached the computer, rather than going round again; before it goes, it comes back once to each card it passed before that card read; a card update that arrives later is new to it again.
 The walk starts over, as the row's place does, when Home's row is built again, such as after another tab showed on a compact window.
 When the shown card leaves the row, an unread card comes up first, else the card after it, else the one before it, by the Mac's rule (`PhoneCardDeparture`).
+The row knows its shown card by the page its pager last measured, since the pager moves a card's page to its new place only at its next measure, so a row that shrinks and has its cards replaced before it draws again still brings the first new card up.
 A closed card the computer opens again (`inf:cards:show-past`, heard as `past_card_shown`), or one a task record opens ("Tasks, Activity and the record"), is read with `inf:cards:past` into `PhoneSession.pastCards` and then shown, standing alone on Home, read-only, as the iPhone's past card does (`PastCard.kt`): the Past mark, how it ended and when, the answers and the words its closing choice sent, its thread as it closed, and its choices with no press, the one chosen drawn with an accent edge.
 Each show turns one window once (`PhoneSession.answerShow`), so a past card that Hide let go stays hidden in a window opened after the last one closed.
 Above its choices it shows what went with its closing choice from the card's field (`PastCarried`): "Sent with your choice:" with the words, each note naming its part with its comment, the pictures small and the files; the computer sends that `carried` only to a phone whose hello lists `choice-attachments`, as this one's does.
@@ -285,7 +287,7 @@ The bar's strip is Material 3's connected button group: Home, Tasks and Activity
 On a compact window the strip switches the screen; on a wide one (`PhoneLayout.wide`) Home stays on the right and a sidebar on the left holds Tasks or Activity.
 Tasks draws the kit's `PhoneTaskList` sections with their marks, words and wait lines, a search that also reads older closed work from the computer, and the tag row; Backlog and Done fold.
 An urgent, high or low open or active task adds the Mac's priority mark between the status mark and the key (`TaskPriorityMark`, read by `PhoneTaskList.priority` as the Mac's `taskPriorityMarkOf` reads it), and its word ends the row's spoken label.
-The board follows the computer's deltas (`PhoneBoard.applying`) and reads it whole again past a gap; closed rows are read only when Done is opened, a search runs or a closed task's key is pressed.
+The board follows the computer's deltas (`PhoneBoard.applying`) and reads it whole again past a gap; a delta that arrives while a board read is out folds onto that read's answer, and only a gap it leaves there reads the board again, as on the iPhone (INF-14706); a catch-up whose replayed delta has such a gap keeps the board it showed, which the board's `StateFlow` passes over as unchanged, and changes it once when the read answers (INF-14775, `docs/ios.md`); closed rows are read only when Done is opened, a search runs or a closed task's key is pressed.
 Pressing a row follows `PhoneBoard.opening`: a card waiting on the captain comes forward on Home, otherwise the task's record opens.
 A row's Start sits on it as on the Mac (`PhoneRowMoves.rowStart`), and a long press, or the keyboard's context-menu key, offers the Mac's row moves (`PhoneRowMoves.longPress`), asking first where the Mac asks.
 Start and Continue show at the tap and go back if the computer refuses them; every other move follows the board, and a refusal says why.
@@ -296,6 +298,7 @@ Timeline draws the detail read's `time` (`PhoneTaskTime`) as the iPhone's does: 
 Info folds the captain's words, why the task was filed and why it has no plan under the goal, shows its tags, and closes the crewmate, branch and policies in a More row.
 Above More, under a rule, Info sets the iPhone's row of facts (`FactStrip`): the model with its level, the reasoning level, the change and its checks with their counts and time, a review's verdict, how the work lands and where it runs, then why that reasoning level was picked; the change opens its page, and the crew summary leaves the reasoning and the counts to this row.
 Its bar offers Drop, Dismiss and the next step (Start, Try again, Continue, Start again, Show the card or Done), and the Crewmate tab shows the transcript, Stop and the Steer box with photos; a steer's sent pictures and files show under its words.
+The record's own read names the computer as the board's rows do (`PhoneTask.read`'s `home`), so why a start could not begin, a failed or interrupted task's newest problem under what needs attention, and the Activity lines in the computer's own words name it where they say this computer, as the iPhone's do (`docs/i18n.md`, "On the phone").
 Info's Now row carries its age, and Progress counts the done items against those not skipped, marks a skipped item as skipped, gives each done item its age and folds past eight items the finished ones before the last finished one under Show earlier, as `PhoneTaskFacts.foldPlan` reads it.
 Activity shows the task's last eight rows, oldest first, with Show earlier for the rest; each row has its age and words, a row that came from another task links that task's key, and a row with events or actions folded under it counts them and opens them in time order on a press or Enter.
 A tool's line in the Crewmate tab shows how many lines its result has with its first ones, and opens the whole result on a press or Enter through `inf:tasks:crewmate:result`, saying when the result was cut.
@@ -368,6 +371,17 @@ While it is open it reads its newest page again each time the session reads a ne
 A computer from before the Conversation answers no read, so the last turn stands in and the sheet says so.
 The pictures and files the captain sent show under their words in the Conversation, a card's thread and a steer (`SentRows`, `docs/composer.md`, "Pictures you sent" and "Files you sent"): each picture is read small with `inf:pictures:sent` once its row draws, and again each time contact comes back In reach (`PhoneSession.reachCount`) for a picture whose read failed; a read a reconnect cuts off is asked again on the next reach, as a card's own files are, even when the reach line never left In reach; a press opens the picture viewer titled Pictures you sent, which reads each picture in full only while it is open and pages the pictures read when it opened, so one read later joins the next time it opens; a copy that is gone draws a dashed tile that says so once the viewer closes, and a paste is a row named Pasted text with its size, never its words.
 
+### Reporting a model's words
+
+Google Play's policy for apps whose AI writes content asks for a way to report offensive output without leaving the app, and Report is it (`docs/sharing.md`, "A report of a model's words").
+Report's flag (`CardReportButton`, tagged `card-report`) sits on the bar of every card the first mate or a crewmate wrote, past cards included, and never on the app's own cards.
+A long press on the strip's reply, or the context-menu key or Shift+F10 on its round, offers Report this reply, beside Revert and Edit while the newest message can still be taken back; a tap on the reply still opens the Conversation, which has no Report.
+The sheet (`ReportSheet`) asks why with no reason picked, lists what is sent and what never is, and keeps Send report off until a reason is picked.
+One line under it says why Send waits: the computer is out of reach, needs an update because its welcome lacks `output-report` or it answers reads only, or cannot send because its organization turned Diagnostics off or it has no address.
+The kit holds the rules (`PhoneOutputReport.kt`, `PhoneSession.reportPreview` and `report`): the preview names who wrote the words and the kind of model, and the send carries the target, the reason and the device kind (`PhoneLayout.device`: `android_tablet` from 600 dp, `android_phone` below).
+A send that did not go through says so and Send works again; a sent one takes Send away, turns the head's Cancel into Done and adds the line pointing to `/feedback`.
+The sample shows Report too, and its Send sends nothing and says so.
+
 ### Files on a card
 
 A card draws its latest version's files for the captain (`docs/card-authoring.md`, "Files for the captain") as the iPhone does (`docs/ios.md`, "Files on a card"; `CardFileRows`): the micro label, the name in mono and its size, folding at five files into three rows and a counting row with Show all and Show fewer, and no Save all; a reference's `kind` is the desktop's, which the phone ignores (`card-file-kind`).
@@ -395,7 +409,7 @@ Any other section, such as Secrets or a plugin's, a page whose row is hidden, or
 ### Files a panel shows
 
 A panel's `files.show` opens a kept file as the iPhone's does (`docs/ios.md`, "Files a panel shows"): native code reads it through `inf:plugins:kept-file` a piece of 1 MB at a time, the first piece naming the file the panel asked for, each piece and the whole file checked against its size and sha256 (`PhonePanelKeptFile`, `PhoneCardFileOpening.startKept`).
-The strip under the panel, or under its card on Home, shows Waiting for your computer with Cancel, then the file's row with how much arrived, a progress bar and Cancel, and a refusal or mismatch in the computer's own words; the copy is kept, shown and removed as a card's file's is ("Files on a card").
+The strip under the panel, or under its card on Home, shows Waiting for and the computer's name with Cancel, then the file's row with how much arrived, a progress bar and Cancel, and a refusal or mismatch in the computer's own words; the copy is kept, shown and removed as a card's file's is ("Files on a card").
 
 ### Settings
 
@@ -404,10 +418,11 @@ Settings opens from the bar's leading button and shows one of two sides under a 
 **This phone** holds Notifications ("Card alerts"), saying On or Off, Appearance, Secrets approvals while the computer offers it, and About, with the app's version.
 No row carries an icon save the computer's.
 The computer's page holds your computers with Leave and Forget and Add another computer ("Several computers"), then what this phone can do there, then that computer's own update, then Tailscale in this app; a phone in reach whose changes the computer turned off reads only cards, Activity and tasks, and says which side to update.
+Once joined, the phone's own words name the computer by its name, as the iPhone's do (`docs/ios.md`, "The computer by its name"): the computer's own cards are named as `PhoneCard.read` reads them, and a choice its card marks for the computer alone says "Do this on" and the computer's name.
 About ends with **Privacy policy** (`phoneSettingsPrivacy`), which opens the published policy (`PhoneContract.privacyPolicyPage`) in the phone's browser, as the iPhone's About does; Google Play's Privacy policy declaration asks for that link inside the app as well as on the listing.
 A panel's link to the desktop's General opens About, and one to Devices opens the computer's page (`PhoneSettingsPlace`).
 Appearance offers Device, Dark, Light, the built-in color themes and the computer's own themes, set on this phone only.
-Above them it shows the computer's own Group crew animation by project switch, as the computer's Appearance does, once the computer reads that switch (`crew-grouping`) and two projects of the person's own are on its board, or once it is on; turning it changes the computer's setting with `inf:settings:crew-grouping:set`, so the computer's scene and every phone's follow, and a computer that cannot group the crew leaves it out and groups by computer.
+Above them it shows Group crew animation, this phone's own choice ("Grouping the crew").
 On a device that has reported a fold, Appearance ends with Split at the fold, this device's own switch, saved on the phone and never sent to the computer: it starts on, and off the layout heeds no fold, so an open foldable lays out as a tablet of its shape does ("Tablets and foldables").
 Text size follows the system font scale into cards through `text-scale`, and the language is Android's per-app language on Android 13 and later and the phone's language before that.
 Appearance's Language row names the language the app speaks in that language's own name (`English`, `日本語`, `العربية`), as the iPhone's does, and opens the app's own language page in Android's Settings, or the phone's languages before Android 13.
@@ -443,8 +458,9 @@ Back from Google Cloud the app's next resume asks the computer to check Google a
 
 #### Updating the computer
 
-The computer's page in Settings shows Infinitary on the computer, with where its update stands and Update or Update later, and the line under the message box shows the same while the versions differ, an update moves or the last one failed, as on the iPhone (`docs/ios.md`, "Updating the computer"; `PhoneHomeUpdate`, `HomeUpdateControls.kt`).
-Update asks first, naming the running work that finishes before the restart; a phone that only reads still sends Update and Update later.
+The computer's page in Settings shows Infinitary on the computer, with where its update stands, Update as the main button, Check for updates beside it where the computer answers one, and Update later; the line under the message box shows the same words while the versions differ, an update moves or the last one failed, as on the iPhone (`docs/ios.md`, "Updating the computer"; `PhoneHomeUpdate`, `HomeUpdateControls.kt`).
+Update checks first where the computer answers a check, then asks in a dialog whose open lines carry only counts, the computers that follow and that it cannot be undone, with the names closed under What stops in a box at most 200dp tall; a phone that only reads still sends Update, Update later and Check for updates.
+While the computer saves work, the line counts the running tasks it waits for, and the row keeps their names closed under Running tasks in the same box (`HomeUpdateNames`).
 
 ### Card alerts
 
@@ -676,6 +692,15 @@ A level that held 20 seconds is settled before that moment's step up can move it
 A frame is late against the level's interval or the display's own current one, whichever is longer, so a fast display held at 60 Hz does not step Full down.
 The levels a phone is meant to hold are in "The emulator tiers"; the thresholds above are the app's own, and the tiers measure them without tuning them.
 
+### Grouping the crew
+
+Settings → Appearance holds Group crew animation, this phone's own choice of By computer, By project or No grouping (`docs/crew-orbits.md`, "Grouping the crew"; INF-14053's plan), kept in the app's preferences beside its Theme (`PhoneCrewGrouping`, owned by `PhoneAppearance`) and never sent to the computer, as on the iPhone (`docs/ios.md`, "Grouping the crew").
+Three pills sit under its name with the line "Set on this {device} only.
+Your computer and your other devices keep their own choice.", one Tab stop whose left and right arrows move the choice.
+The row shows while the computer lists `crew-grouping` and has two projects of the person's own, a second computer runs work, or the choice is other than By computer.
+A phone with no saved choice starts on By computer and never copies the computer's choice (FORK.md, "A phone starts on By computer"; `PhoneCrewGrouping.seed` returns only its own saved choice), so a computer grouped by project leaves it ungrouped until it picks; it lists `crew-grouping-none`, so it hears No grouping as it is.
+The crew stage seats each crewmate as the desktop's rule does (`PhoneCrewGroups`, replayed in `PhoneCrewGroupsTest`): with No grouping, every crewmate in reach on the first mate's unnamed ring and an away computer's crew in that computer's group.
+
 ### Floating surfaces
 
 The iPhone draws Liquid Glass on four surfaces: the top strip, the floating message box, the notices (a change taken back and a new card) and sheets.
@@ -737,13 +762,16 @@ The foldable's postures are 1 closed, 2 half-opened and 3 opened; the emulator a
 
 `SceneTierJourney` joins, opens the 24-crewmate drift scene and watches the crew scene for 60 seconds, reading the `CrewScene` log: a window of frame counts and frame work every 5 seconds and each level the governor keeps.
 The scene draws on Home's empty stage from the join until the drift card takes the stage, for as long as the test home and the runner take to raise it, and stops while the card holds the stage, so the journey judges only the windows logged after it presses the card's Got it and leaves out the first two of those, the scene's start back on the stage.
-An emulator draws in software (SwiftShader) with two cores: a frame's work takes 140 to 550 ms where a phone's GPU takes a few, the scene starts at Light and steps down to Lean within four seconds on every shape, and the display reads 45 Hz where the shape asks for 90 and 60 Hz where it asks for 120.
+The journey watches with no accessibility service listening, as on a phone with none turned on, and fails if one listens during the minute.
+UiAutomator is itself an accessibility service, and while one listens the stage lays out a control per crewmate ten times a second ("The crew scene"), each a frame of the whole window that the emulator draws in software beside the scene; with it on, the scene drew a quarter to a half fewer frames, each with up to twice the work, and on a busy runner a few slow seconds took phone-high past its budget (INF-15026).
+So for the minute the journey's UiAutomation lets go of accessibility (`UiAutomation.FLAG_DONT_USE_ACCESSIBILITY`), and UiAutomator's next call takes it back.
+An emulator draws in software (SwiftShader) with two cores: a frame's work takes 40 to 550 ms where a phone's GPU takes a few, the scene starts at Light and steps down to Lean within four seconds on every shape, and the display reads 45 Hz where the shape asks for 90 and 60 Hz where it asks for 120.
 So a pass proves that:
 
 - the emulator is the memory and width class its shape names;
 - the scene runs for a minute on a screen of that size, steps down and settles at Lean or better with no crash;
 - the scene moves once animations are back on, in a process that read the animator scale while they were off, as the journey's own process does before it turns them on;
-- the work of a frame stays within the shape's `workP95BudgetUs`, 1.5 seconds, about twice the slowest window measured after the scene's start back on the stage (0.8 seconds at the worst), so a change that makes a frame much dearer fails.
+- the work of a frame stays within the shape's `workP95BudgetUs`, 1.5 seconds, about three times the slowest window measured after the scene's start back on the stage with no accessibility service listening (0.5 seconds at the worst), so a change that makes a frame much dearer fails while a few slow seconds of the shared runner pass.
 
 A pass does not prove that a phone holds Full, Light or Lean, that a real GPU or its driver draws the scene correctly, how hot a phone gets, or a 90 or 120 Hz display.
 Those rest on the pen agreement tests, the scene levels' own JVM tests and Play's pre-launch report, and the Full, Light and Lean targets above wait for a real phone's reading from the closed test.

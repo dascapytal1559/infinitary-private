@@ -12,6 +12,8 @@ source:
     "0b427edae1f8b233"
   "#your-other-computers-and-your-phone":
     "e58b76ef31690fec"
+  "#whether-card-links-are-open":
+    "103701228aecdfc3"
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#decision-models-you-turn-on":
@@ -27,9 +29,11 @@ source:
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "725af5d6bf7195e8"
+    "485c88a310d6adaf"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
+  "#a-report-you-send-from-your-phone":
+    "8b92bca7ddb2db0f"
   "#secrets":
     "26a4b6c8e6cbe564"
 title: 哪些東西會離開你的電腦
@@ -83,6 +87,11 @@ Infinitary 在你的電腦上執行，透過你已經有的訂閱方案運作。
 你為另一台電腦輸入的登入資訊，只會傳到那台電腦一次。
 大副所在的電腦不會留下副本。
 請看 [你的其他電腦](/zh-hant/your-other-computers/)。
+
+## 卡片連結是否開放 {#whether-card-links-are-open}
+
+卡片的 **⋯** 選單可能會詢問我們的分享服務是否接受卡片連結，不會帶上卡片的任何內容。
+管理員的 `disableCardSharing` 原則開啟時從不詢問。請看 [在你的組織中管理 Infinitary](/zh-hant/manage-in-your-organization/)。
 
 ## 你連接的整合 {#integrations-you-connect}
 
@@ -161,7 +170,7 @@ Infinitary 每隔幾小時，會從發布版本的地方檢查有沒有更新的
 ## 診斷，唯一一個會傳東西給我們的開關 {#diagnostics-the-one-switch-that-sends-to-us}
 
 設定 → **一般** → **分享** 裡有 **診斷** 開關。
-它是唯一一個會傳東西給我們的開關；沒有它也會傳到我們這裡的，只有上面提到的更新檢查每天第一次和每月第一次的說明，**分享** 裡也有描述。
+它是唯一一個會傳東西給我們的開關；沒有它也會傳到我們這裡的，只有上面提到的更新檢查每天第一次和每月第一次的說明（**分享** 裡也有描述）、卡片選單關於卡片連結是否開放的詢問（見上文），以及你從手機傳送的檢舉（見下文）。
 除非你關閉它，否則它是開啟的，而程式裡沒有任何功能依賴它。
 
 第一次啟動時，訊息框下方的通知會說明它傳送什麼，並附上 **關閉** 和 **好**。
@@ -197,6 +206,23 @@ Android 手機還會傳送船員場景穩定下來的畫質等級：完整、輕
 - 在你按下之前，只有一樣東西會傳到 GitHub：搜尋類似的議題，搜尋用的文字也要通過同樣的檢查。
 
 請參閱[取得協助](/zh-hant/get-help/#send-feedback-from-the-app)。
+
+## 你從手機傳送的檢舉 {#a-report-you-send-from-your-phone}
+
+在 iPhone、iPad 或 Android 手機上，**檢舉** 會告訴 Infinitary Labs：某個模型寫了冒犯性或有害的內容。
+它位在卡片的頂端列，也在長按大副的回覆時打開的選單裡。
+在你按下 **傳送檢舉** 之前，面板會確切列出會傳送的內容：
+
+- 你選擇的原因：冒犯或仇恨、色情、暴力或危險，或其他，
+- 它是一張卡片還是一則回覆，以及是大副還是一位船員寫的，
+- 寫它的模型類型，例如 Claude，或只說明它是自訂連線，
+- 你的手機類型和程式的版本。
+
+所寫的文字本身、你的工作、你的名字和安裝識別碼絕不會傳送。
+因為是你選擇傳送的，所以無論 **診斷** 開關怎麼設定，你的電腦都會用一個只為這則檢舉產生的隨機識別碼，不公開地傳送一次這則檢舉。
+在你的組織管理的電腦上，如果診斷已關閉，就不會傳送任何東西，面板也會說明這一點。
+已傳送的檢舉會顯示在 **哪些東西會離開這台電腦** 裡已經傳送的內容下。
+想說得更詳細，請輸入 `/feedback`。
 
 ## 機密 {#secrets}
 

@@ -12,6 +12,7 @@ import {
   DEFAULT_AMBIENT_STYLE,
   DEFAULT_AMBIENT_VOLUME,
   DEFAULT_APPEARANCE,
+  DEFAULT_CREW_LABELS,
   type DefaultCardSize,
   type DependencyArrows,
   type ProjectLabels,
@@ -84,7 +85,7 @@ export type AppearanceSlice = {
   starredForkFeatures: string[];
   /** Stars the named fork feature, or unstars it. */
   toggleForkFeatureStar: (name: string) => void;
-  /** How the crew animation groups the crew (docs/crew-orbits.md, "Grouping by project"). */
+  /** How the crew animation groups the crew (docs/crew-orbits.md, "Grouping the crew"). */
   crewGrouping: CrewGrouping;
   /** What names a project group on the home page (docs/crew-orbits.md, "Project suns"). */
   projectLabels: ProjectLabels;
@@ -345,7 +346,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     cardsMaximized: false,
     size: 100,
     washStrength: DEFAULT_APPEARANCE.washStrength ?? 0,
-    crewLabels: crewLabelsOf(DEFAULT_APPEARANCE),
+    crewLabels: DEFAULT_CREW_LABELS,
     dependencyArrows: "right",
     queuedRows: "one",
     starredForkFeatures: NO_STARS,

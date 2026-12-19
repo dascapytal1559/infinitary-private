@@ -138,6 +138,7 @@ data class PhoneTask(
     val modelLabel: String? = null,
     val brief: String? = null,
     val outcome: String? = null,
+    /** The newest problem of a failed or interrupted task, always the computer's own words: `read` names it (`PhoneWords.line`). */
     val problem: String? = null,
     val events: List<Event>? = null,
     val intent: Intent? = null,
@@ -291,7 +292,17 @@ data class PhoneTask(
 
     data class Flags(val blocked: Boolean, val held: Boolean, val needsYou: Boolean?)
     data class Children(val total: Int, val closed: Int)
-    data class StartNotice(val reason: String)
+    /**
+     * Why a start could not begin, always the computer's own words, as its Activity line for the same failure is, so
+     * `read` names that computer where it says this computer (`PhoneWords.line`).
+     */
+    data class StartNotice(val reason: String, val retries: Boolean? = null) {
+        companion object {
+            fun read(value: JsonElement, home: String? = null): StartNotice = PhoneFields.of(value).let { n ->
+                StartNotice(PhoneWords.line(n.string("reason"), null, true, home), n.boolOr("retries"))
+            }
+        }
+    }
     data class Tag(val id: String, val name: String) {
         companion object {
             fun read(value: JsonElement): Tag { val f = PhoneFields.of(value); return Tag(f.string("id"), f.string("name")) }
@@ -579,7 +590,7 @@ data class PhoneTask(
                 modelLabel = f.stringOr("modelLabel"),
                 brief = f.stringOr("brief"),
                 outcome = f.stringOr("outcome"),
-                problem = f.stringOr("problem"),
+                problem = f.stringOr("problem")?.let { PhoneWords.line(it, null, true, home) },
                 events = f.listOr("events") {
                     val e = PhoneFields.of(it)
                     Event(e.int("id"), e.double("at"), e.string("actor"), e.string("kind"), e.string("text"))
@@ -595,7 +606,7 @@ data class PhoneTask(
                 flags = f.objOr("flags") { val g = PhoneFields.of(it); Flags(g.bool("blocked"), g.bool("held"), g.boolOr("needsYou")) },
                 children = f.objOr("children") { val c = PhoneFields.of(it); Children(c.int("total"), c.int("closed")) },
                 partsStatus = f.stringOr("partsStatus"),
-                startNotice = f.objOr("startNotice") { StartNotice(PhoneFields.of(it).string("reason")) },
+                startNotice = f.objOr("startNotice") { StartNotice.read(it, home) },
                 waitingCardMerges = f.boolOr("waitingCardMerges"),
                 blockedSince = f.mapOr("blockedSince", PhoneFields::readDouble),
                 model = f.stringOr("model"),
@@ -1071,8 +1082,9 @@ suspend fun PhoneSession.readResult(taskId: String, ref: String): PhoneResultTex
 }
 
 data class PhoneAnswer(val ok: Boolean, val text: String?) {
-    fun accepted() {
-        if (!ok) throw PhoneError.Refused(text ?: PhoneMessages.phoneSessionChangeFailed())
+    /** `computer` names the computer that answered, for a refusal that carries no words of its own. */
+    fun accepted(computer: String) {
+        if (!ok) throw PhoneError.Refused(text ?: PhoneMessages.phoneSessionChangeFailed(computer = computer))
     }
 
     companion object {

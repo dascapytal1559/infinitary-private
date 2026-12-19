@@ -1263,6 +1263,46 @@
       <string>Konto %1$@ ma %2$ld zapisanego resetu, którego możesz teraz użyć, aby odnowić jego limit.</string>
     </dict>
   </dict>
+  <key>cardShareDayCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld dzień</string>
+      <key>few</key>
+      <string>%1$ld dni</string>
+      <key>many</key>
+      <string>%1$ld dni</string>
+      <key>other</key>
+      <string>%1$ld dnia</string>
+    </dict>
+  </dict>
+  <key>cardShareDetailCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld raz</string>
+      <key>few</key>
+      <string>%1$ld razy</string>
+      <key>many</key>
+      <string>%1$ld razy</string>
+      <key>other</key>
+      <string>%1$ld razy</string>
+    </dict>
+  </dict>
   <key>cardSkipStripExempt</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -4263,6 +4303,26 @@
       <string>Ustawienie „%2$@” usunie teraz, na zawsze, zachowane pliki %1$ld zadania.</string>
     </dict>
   </dict>
+  <key>settingsGeneralResetOpenLinks</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Najpierw zostanie zakończony %1$ld link do udostępnionej karty.</string>
+      <key>few</key>
+      <string>Najpierw zostaną zakończone %1$ld linki do udostępnionych kart.</string>
+      <key>many</key>
+      <string>Najpierw zostanie zakończonych %1$ld linków do udostępnionych kart.</string>
+      <key>other</key>
+      <string>Najpierw zostanie zakończone %1$ld linku do udostępnionych kart.</string>
+    </dict>
+  </dict>
   <key>settingsGeneralResetOpenTasks</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -4303,6 +4363,106 @@
       <string>Usunięto trwale %1$ld zadania.</string>
     </dict>
   </dict>
+  <key>settingsHomeUpdateConfirmFollowers</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Potem komputer %2$@ zaktualizuje się sam.</string>
+      <key>few</key>
+      <string>Potem komputery %2$@ zaktualizują się same.</string>
+      <key>many</key>
+      <string>Potem komputery %2$@ zaktualizują się same.</string>
+      <key>other</key>
+      <string>Potem komputery %2$@ zaktualizują się same.</string>
+    </dict>
+  </dict>
+  <key>settingsHomeUpdateStopsJobCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld proces</string>
+      <key>few</key>
+      <string>%1$ld procesy</string>
+      <key>many</key>
+      <string>%1$ld procesów</string>
+      <key>other</key>
+      <string>%1$ld procesu</string>
+    </dict>
+  </dict>
+  <key>settingsHomeUpdateStopsJobs</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld proces w tle zatrzyma się przy ponownym uruchomieniu.</string>
+      <key>few</key>
+      <string>%1$ld procesy w tle zatrzymają się przy ponownym uruchomieniu.</string>
+      <key>many</key>
+      <string>%1$ld procesów w tle zatrzyma się przy ponownym uruchomieniu.</string>
+      <key>other</key>
+      <string>%1$ld procesu w tle zatrzyma się przy ponownym uruchomieniu.</string>
+    </dict>
+  </dict>
+  <key>settingsHomeUpdateStopsTasks</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld trwające zadanie ma do %2$@ min na dokończenie tego, co wykonuje, a po ponownym uruchomieniu zostanie wznowione.</string>
+      <key>few</key>
+      <string>%1$ld trwające zadania mają do %2$@ min na dokończenie tego, co wykonują, a po ponownym uruchomieniu zostaną wznowione.</string>
+      <key>many</key>
+      <string>%1$ld trwających zadań ma do %2$@ min na dokończenie tego, co wykonują, a po ponownym uruchomieniu zostanie wznowionych.</string>
+      <key>other</key>
+      <string>%1$ld trwającego zadania ma do %2$@ min na dokończenie tego, co wykonuje, a po ponownym uruchomieniu zostanie wznowione.</string>
+    </dict>
+  </dict>
+  <key>settingsHomeUpdateWaitingCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Oczekiwanie, aż %1$ld trwające zadanie skończy to, co wykonuje.</string>
+      <key>few</key>
+      <string>Oczekiwanie, aż %1$ld trwające zadania skończą to, co wykonują.</string>
+      <key>many</key>
+      <string>Oczekiwanie, aż %1$ld trwających zadań skończy to, co wykonują.</string>
+      <key>other</key>
+      <string>Oczekiwanie, aż %1$ld trwającego zadania skończy to, co wykonuje.</string>
+    </dict>
+  </dict>
   <key>settingsIntegrationsActionCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -4321,6 +4481,26 @@
       <string>%1$ld działań</string>
       <key>other</key>
       <string>%1$ld działania</string>
+    </dict>
+  </dict>
+  <key>settingsIntegrationsDirectionYesCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld wytyczna</string>
+      <key>few</key>
+      <string>%1$ld wytyczne</string>
+      <key>many</key>
+      <string>%1$ld wytycznych</string>
+      <key>other</key>
+      <string>%1$ld wytycznej</string>
     </dict>
   </dict>
   <key>settingsIntegrationsHomeLine</key>
@@ -4981,6 +5161,66 @@
       <string>Styl %2$@ pokazuje %1$ld liczb, a szczytowa wielkość załogi zawsze jest pierwsza. Naciśnij jedną z nich na obrazie, aby ją zmienić.</string>
       <key>other</key>
       <string>Styl %2$@ pokazuje %1$ld liczby, a szczytowa wielkość załogi zawsze jest pierwsza. Naciśnij jedną z nich na obrazie, aby ją zmienić.</string>
+    </dict>
+  </dict>
+  <key>shareNotesTab</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Uwagi · %1$ld</string>
+      <key>few</key>
+      <string>Uwagi · %1$ld</string>
+      <key>many</key>
+      <string>Uwagi · %1$ld</string>
+      <key>other</key>
+      <string>Uwagi · %1$ld</string>
+    </dict>
+  </dict>
+  <key>shareVotesClosed</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld głos. Głosowanie jest zamknięte.</string>
+      <key>few</key>
+      <string>%1$ld głosy. Głosowanie jest zamknięte.</string>
+      <key>many</key>
+      <string>%1$ld głosów. Głosowanie jest zamknięte.</string>
+      <key>other</key>
+      <string>%1$ld głosu. Głosowanie jest zamknięte.</string>
+    </dict>
+  </dict>
+  <key>shareVotesSoFar</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Dotąd %1$ld głos. Zagłosuj, aby zobaczyć wynik.</string>
+      <key>few</key>
+      <string>Dotąd %1$ld głosy. Zagłosuj, aby zobaczyć, jak się rozkładają.</string>
+      <key>many</key>
+      <string>Dotąd %1$ld głosów. Zagłosuj, aby zobaczyć, jak się rozkładają.</string>
+      <key>other</key>
+      <string>Dotąd %1$ld głosu. Zagłosuj, aby zobaczyć, jak się rozkładają.</string>
     </dict>
   </dict>
   <key>shellGateFreshCheckLine</key>

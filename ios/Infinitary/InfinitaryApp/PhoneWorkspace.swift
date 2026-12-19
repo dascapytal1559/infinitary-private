@@ -73,6 +73,8 @@ extension EnvironmentValues {
     var draft: String?
     /// A panel's `point.openSettings`, for Settings to open there.
     var openSettings: PhoneSettingsPlace?
+    /// Report pressed on a card or chosen on the first mate's reply, for the workspace's one Report sheet.
+    var report: PhoneReportOpening?
     /// INF-2568: the software keyboard is up, and a card's reply field, or a text box in its body (INF-3427), holds its
     /// focus; a phone on its side then has no room for the pager (`PhoneCards`).
     var keyboardUp = false
@@ -92,6 +94,9 @@ extension EnvironmentValues {
     /// The shown card's bring rows take Tab, the arrows, Space and Return (`PhoneCardBring.swift`), so the open Duo's
     /// panel button steps aside for them.
     var bringRowsTakeKeys = false
+    /// A box's waiting photos hold the ring and take Tab, the arrows, Space and Return (`PhonePhotoChips`), so the open
+    /// Duo's panel button and a bring card's rows step aside for them.
+    var waitingPhotosTakeKeys = false
     /// INF-3468, the captain: "hide pager and everything below the card (the main chat input etc) to make more space.
     /// they come back when the keyboard gets collapsed". On every device, upright or on its side, while a text box in the
     /// shown card holds the keyboard, the pager and the message box with its last turn step aside for the card, a
@@ -281,6 +286,7 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
         scenePhase == .active && messageContext.taskID == nil
             && !messageContext.composerFocused && !messageContext.replyFocused
             && !messageContext.panelFieldFocused && !messageContext.panelCardTyping && !messageContext.bringRowsTakeKeys
+            && !messageContext.waitingPhotosTakeKeys
     }
     private var takesPanelKeys: Bool {
         offersPanelToggle && canTakeWorkspaceKeys
@@ -424,6 +430,11 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
         }
         .environment(messageContext)
         .environment(panels)
+        // One Report sheet for a card's flag, the reply's long press and the View menu's commands.
+        .sheet(item: Binding(get: { messageContext.report }, set: { messageContext.report = $0 })) { opening in
+            PhoneReportSheet(session: session, opening: opening)
+        }
+        .focusedSceneValue(\.phoneReport, reportActions)
         // The first reading is the layout the workspace opens in, so the bar starts there.
         .onChange(of: paged, initial: true) { old, paged in if old == paged { wideBar = paged } else { settle(paged) } }
         .onChange(of: shown == .home, initial: true) { _, visible in messageContext.cardsVisible = visible }
@@ -510,6 +521,25 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
                 return true
             }.frame(width: 0, height: 0)
         }
+    }
+
+    /// Report from the keyboard reaches what Home shows: the shown card when a model wrote it, and the newest reply on the
+    /// strip once it holds a model's words, as the flag and the long press do.
+    private var reportActions: PhoneReportActions? {
+        guard messageContext.cardsVisible else { return nil }
+        let card: PhoneCard? = switch messageContext.card {
+        case .current(let id): session.cards.first { $0.id == id }
+        case .past(let id): session.pastCards.first { $0.id == id }
+        case nil: nil
+        }
+        let context = messageContext
+        var onCard: (@MainActor () -> Void)?
+        if let card, let opening = PhoneReportOpening.card(card) { onCard = { context.report = opening } }
+        var onReply: (@MainActor () -> Void)?
+        if !session.messageSending, PhoneReportWriter.wrote(session.lastTurn?.reply.map(PhoneConversationRound.Reply.init)) {
+            onReply = { context.report = .reply }
+        }
+        return PhoneReportActions(card: onCard, reply: onReply)
     }
 
     /// A card's task key or a panel's pointing opens the record in the sidebar, so a maximized card gives the split back

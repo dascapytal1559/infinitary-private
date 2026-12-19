@@ -35,6 +35,7 @@ import { readLocalYes } from "../policy/localYes";
 import { askDoor } from "../policy/localYesDoor";
 import { createManagedPolicy, type ManagedPolicyOwner } from "../policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "../policy/policyAddress";
+import { appCommandFolders } from "../secrets/commandFolders";
 import type { StandbyLockHost } from "../standby/lock";
 import { readStandIns } from "../standIns";
 import { createClientTailscaleDialer, isTailscaleEnabledInDir } from "../tailscale/clientDialer";
@@ -96,7 +97,7 @@ export type CliContext = Pick<
   HostCapabilities,
   "mediaProbe" | "typefaceProbe" | "resourceMemory" | "diskDiscovery" | "setAsideProcess"
 > &
-  Partial<Pick<HostCapabilities, "keychain" | "processesGone">> & {
+  Partial<Pick<HostCapabilities, "keychain" | "processesGone" | "someoneUsing">> & {
     /** The desktop notification that asks for the yes at this computer (docs/managed-policy.md, "A yes on this computer"). */
     notifications?: Pick<HostCapabilities["notifications"], "ask">;
     source?: import("../selfSource/resolve").SelfSourceReader;
@@ -758,11 +759,13 @@ async function runCommand(
         background: inBackground ? { context: inBackground, env: context.backgroundEnv } : null,
         ...(context.gitAskpass ? { gitAskpass: context.gitAskpass } : {}),
         ...(context.fseventsdHelper ? { fseventsdHelper: context.fseventsdHelper } : {}),
+        ...(context.appGit ? { commandFolders: appCommandFolders(context.appGit) } : {}),
         ...(context.keychain ? { keychain: context.keychain } : {}),
         ...(context.standbyLock ? { standbyLock: context.standbyLock } : {}),
         ...(context.mediaProbe ? { mediaProbe: context.mediaProbe } : {}),
         ...(context.typefaceProbe ? { typefaceProbe: context.typefaceProbe } : {}),
         ...(context.resourceMemory ? { resourceMemory: context.resourceMemory } : {}),
+        ...(context.someoneUsing ? { someoneUsing: context.someoneUsing } : {}),
         ...(context.browser
           ? { browser: { ...context.browser, ...browserLookup(place.packaged) } }
           : {}),

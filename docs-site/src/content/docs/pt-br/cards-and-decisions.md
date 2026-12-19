@@ -37,7 +37,7 @@ source:
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
-    "935b6eaa689e461a"
+    "d45fd77388faf390"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Cartões e decisões
@@ -326,6 +326,7 @@ Faça o que ele diz e depois pressione o botão dele para confirmar.
 Se não deu certo, cole o que você viu no campo dele e escolha **Falhou**, e o seu imediato providencia uma correção.
 Um cartão com campo de senha não tem esse campo: pressione **Chat**, envie o que você viu e depois escolha **Falhou**.
 Uma etapa feita num site também pode oferecer **Fazer no navegador da tripulação**: o seu imediato inicia uma tarefa que faz a etapa no navegador da tripulação, e lá você só entra na conta, digita um código, paga ou escolhe.
+Numa etapa assim, ele é o botão principal, e o botão da própria etapa fica ao lado para quando você já fez a etapa por conta própria.
 **Agora não** deixa o cartão em Aguardando você, em Tarefas, onde a linha dele diz o que traz o cartão de volta, ou que nada está configurado para isso; **Mostrar o cartão** na tarefa o mostra de novo.
 Quando você adia um passo até que algo aconteça, como uma versão, seu imediato registra essa espera, e o mesmo cartão volta nesse momento.
 **Recusar** diz que você não vai fazer: o cartão fecha, a etapa é descartada e o seu imediato recebe a sua recusa com o que você escreveu.
@@ -337,6 +338,7 @@ Como terminou volta para a conversa do cartão com o final da saída, e uma etap
 Em uma janela em outro computador, ou no seu celular, o cartão diz onde tocar em **Executar no Terminal**.
 Quando um comando inteiro precisa de um administrador em um Mac ou computador Linux, o cartão em uma janela do Mac, ou no seu iPhone ou iPad, também tem um campo de senha: digite a senha desse computador e pressione **Executar com senha**, ou Return.
 Só o sudo desse computador lê a senha, e nada a guarda.
+Se você executou o comando por conta própria, escolha **Executei por conta própria** no cartão, em qualquer janela ou no seu celular, e a etapa é concluída pela sua palavra.
 Quando um tripulante precisa de uma etapa assim antes de qualquer aprovação, como um relatório do disco que só um administrador pode executar, o cartão próprio da etapa aparece na hora, e o cartão do tripulante diz que ele já está à vista.
 
 ## Cartões anteriores {#past-cards}

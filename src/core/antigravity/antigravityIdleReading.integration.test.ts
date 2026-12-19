@@ -225,7 +225,10 @@ describe("an idle Antigravity account's reading", () => {
     world.stop();
 
     expect(readAt).toEqual([0, 25, 50, 75, 100, 125, 150, 175, 200, 225]);
-    expect(world.row()?.windows.map((window) => window.id)).toEqual(["seven_day"]);
+    expect(world.row()?.windows.map((window) => window.id)).toEqual([
+      "model:claude+gpt:7d",
+      "model:gemini:7d",
+    ]);
   });
 
   it("is dated by the saved reading after a restart, neither forgotten nor read early", async () => {

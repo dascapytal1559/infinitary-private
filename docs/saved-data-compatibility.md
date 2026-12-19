@@ -491,17 +491,22 @@ Null on every existing row, which never sends a look.
 Dropping the three columns reverses it: no look goes until a new row names its lifetime and start.
 An older build refuses the profile on its migration history ("Before services start").
 
-## Grouping the crew animation by project
+## Grouping the crew animation
 
-Grouping the crew animation by project (`docs/crew-orbits.md`, "Grouping by project") is the `crew-grouping` settings row, written only while it is on, so a profile with nothing chosen needs no migration and an older build ignores the row and groups by computer.
-The appearance it hands a view carries `crewGrouping` only for a view whose hello lists the `crew-grouping` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
+Grouping the crew animation (`docs/crew-orbits.md`, "Grouping the crew") is the `crew-grouping` settings row on the computer where the first mate lives, written only while it is By project or No grouping (`project` or `none`), so a profile with nothing chosen needs no migration.
+An older build reads the row with the stricter choice of two and groups by computer for `none`; one with only By project reads `project` as before.
+The appearance it hands a view carries `crewGrouping` only for a view whose hello lists the `crew-grouping` change (`unreadLook`), since an older view's strict look refuses a field it does not know, and carries `none` only for one that lists `crew-grouping-none`; one without it reads no field, By computer, and the crew grouping pair answers it `computer` (`lookFor`).
+A computer that controls the first mate from elsewhere keeps By project in `appearance.json`, which an older version reads, and No grouping in `crew-grouping.json` beside it, read only while the look says By computer, so an older version's later pick of By project wins (`docs/view.md`).
+Each phone keeps its own choice in its own preferences under `phone-crew-grouping` (`computer`, `project` or `none`); a phone with nothing saved, as after an update, takes the computer's choice once, and a value a later version saved that this one does not know reads as nothing saved.
 
 ## What crew labels show
 
 What crew labels show (`docs/crew-orbits.md`, "Crew labels") is the `crew-labels` settings row, written only while it is Task key or Short title; Model and Off stay the look's `showCrewModelNames`, true or false, which every older build reads.
-So a profile with nothing chosen needs no migration and reads Model, one whose switch was off reads Off, and an older build ignores the row and shows model names for a key or short title.
+A look with no row means Model, as it always has, so an older build or view reads every saved look as before; one whose switch was off reads Off, and a build from before the choice ignores the row and shows model names for a key or short title.
+Short title is the default: a look on Model, with nothing chosen or Model chosen, which an older build saves alike, moves to Short title once, under the `crew-labels-short-v1` settings flag (`SettingsStore.getAppearance`).
+The move writes the row, so an older build with the choice shows Short title too and keeps the row when it saves; the flag is written whether or not anything moved, so a Model chosen afterwards, by this build or an older one, stays.
 `showCrewModelNames` false is Off whatever the row says (`crewLabelsOf`), so an older build that turns the switch off is obeyed, and the next save removes the row.
-A computer showing another's first mate keeps the same choice beside its own look in `crew-labels.json` (`docs/view.md`), since an older version reads `appearance.json` strictly.
+A computer showing another's first mate keeps the same choice beside its own look in `crew-labels.json` (`docs/view.md`), since an older version reads `appearance.json` strictly, and moves it once under `crew-labels-short.json` beside it (`JoinedHome.look`): a look this version saves writes that marker when it is missing, first for a Model look, whose save fails when it cannot, and a move it cannot save still answers Short title and tries again at the next read, as the 40% wash move does.
 The appearance it hands a view carries `crewLabels` only for a view whose hello lists the `crew-labels` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
 
 ## What Project labels show
@@ -923,6 +928,14 @@ Its Activity lines name the holds it passes as a list fill (`docs/i18n.md`, "Sav
 A task's kept `ForgeWriteAsk` may carry `yes`, the captain's yes it was sent on with no card (`docs/forge.md`, "A write that asks"); it rides the existing delivery JSON and adds no migration.
 Such an ask is saved already taken, so an older build ignores the field and never sends it again, the same as an ask a click took.
 
+## The account on a kept integration ask
+
+An integration ask among a task's `writeAsks` may carry an optional `account`, who its connection was signed in as when it was asked, kept only while another connection reached the same service (`docs/integrations.md`, "Several accounts"); it rides the existing JSON and adds no migration.
+An older build ignores it and draws the card without the account line, and an ask kept before it has none.
+
+Each panel manifest entry's tie to its connection lives in its own file, `panel-pins.json`, in the integrations folder: `saved`, whether the panels saved before it are tied yet, and `pins`, panel key, then the entry's name in its compared form, to the connection's reference (`docs/integrations.md`, "Several accounts").
+A home without it, or with `saved` false, ties every entry of the panels loaded at that start to the connection each name reached before, then sets `saved`, so it needs no migration; an unreadable file reads as tied with no pins and its entries are looked up again like new ones, and an older build never reads it and finds the connection by name as before.
+
 ## Google's question about a call
 
 An integration ask among a task's `writeAsks` may carry an optional `confirm`: a place's own question about that call, its choices and the state that answers it (`docs/integrations.md`, "Google"); it rides the existing JSON and adds no migration.
@@ -951,6 +964,8 @@ A task's `integrationAllowances` may also carry an optional `reason`, the crewma
 Its `card` names the approval card the person clicked, which several rows of a grouped or asked-ahead card share, and an optional `ask` names the row; an allowance kept before names the row in `card` alone, and an older build ignores `ask`.
 A task's delivery facts may carry `integrationDeclines`, one connection and action per entry the person turned down a crewmate's ask of, and a refused write ask's outcome may carry `declined`; a decision model never screens a declined connection and action on that task, a close drops the list, and an older build ignores both.
 An ask kept before `always` keeps the whole action's Always allow its card showed; an older build ignores the field, so its card for a removal kept by this build offers Always allow for the whole action, as every card there does.
+A task's close keeps its `integrationAllowances` on the record, so a task that takes over or retries its work reads them (`docs/integrations.md`, "The rules"); this build never lets the closed task's own calls run inside them, and an older build, which dropped them at the close, reads a list that is no longer empty only on a closed task, whose calls it already refuses.
+An integration ask kept for a `github_write` may carry `standing`, words its one-row card offers to keep as a project direction (`docs/forge.md`, "A write that asks"); an older build ignores the field and draws the card without Yes, and make it standing.
 
 ## Read a resource's fixed description
 
@@ -969,6 +984,14 @@ A scope longer than 2,048 characters is left out of `mcp-sign-ins.json` when thi
 An older build still rejects a scope past that length as the whole file, which this build no longer writes.
 A record with a field this build does not know is left in the file and not used; a file of only such records is not read as empty and is not replaced.
 A file that is not a list of sign-ins is left untouched, and a sign-in made while it cannot be read is kept only for that run.
+
+The account a sign-in names, such as an X row's @handle read once at sign-in, is kept in `integrations/mcp-sign-in-accounts.json`, 0600 beside `mcp-sign-ins.json`, which is there only while some sign-in names one; `mcp-sign-ins.json` keeps the shape it had.
+An older build never reads that file, so it reads every sign-in whole and the row there shows no account; back on this build the row names its account again.
+This build reads a damaged or missing accounts file as naming no account, so the row shows none until its next sign-in reads the account again.
+
+`integrations/outside-reads.json` gains `deleteBeforeOf`, each kind's own last delete by its label, which removing a row of that kind, a kind's own row in Settings → Integrations' Data section or the first mate's delete of one kind writes so that only its words go (docs/task-retention.md, "Words from outside"); a file without it reads as no kind's own delete, and a delete of every kind stays `deleteBefore`.
+An older build drops `deleteBeforeOf` the next time it writes the ledger, so a one-kind delete still pending there - a conversation that was working, or one on a computer out of reach - is lost on a step back, and those words then go at their kind's days or on a delete of every kind instead.
+A one-kind delete that finished before the step back is unaffected, since its notes already stand in the conversations.
 
 ## Asking ahead
 
@@ -1219,3 +1242,19 @@ A folder repair's `in_place` facts and the merged task's `data.folderRefresh` no
 Both live in JSON the records already hold, so no migration adds it, and a repair filed before it has none and its brief says nothing of the fetch.
 An older build's shape schema strips `fetch` on read and reads the repair as before; a later refusal it records writes the facts without it.
 The format revision stays at 1.
+
+## How a folder's git status failed
+
+A folder repair's `in_place` facts and the merged task's `data.folderRefresh` note may carry an optional `status`: git's own line when git status could not read the folder after a merge, with any sign-in taken out (`docs/task-record.md`, "A folder a merge left behind").
+Such a refusal's cause is `unreadable`, a value every build knows, so an older build reads the cause as before.
+Both live in JSON the records already hold, so no migration adds it, and a refusal recorded before it has none.
+An older build's shape schema strips `status` on read and reads the repair as before; a later refusal it records writes the facts without it.
+The format revision stays at 1.
+
+## Card links
+
+A migration adds two tables to `firstmate.db` (`addCardLinks`, `src/core/cardLinks/cardLinkStore.ts`): `card_links`, one row per open link with its id, its card, the owner key and link key the share service and page need, the title and choices it was shared with, a digest of the card's version, its days and whether it was decided; and `card_link_fingerprint`, one row holding the first mate's fingerprint and when its first link was made (`docs/card-links.md`).
+`CardLinkStore` is the tables' only writer; a row past its days is deleted when the links are next read.
+The record is copied whole to the captain's standby computers, so a link's keys travel only to their own computers.
+An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
+No published view reads the tables; undoing the migration drops both and removes its history row.

@@ -344,6 +344,13 @@ export const secretsViewSchema = z.strictObject({
    */
   setup: z.enum(["no-keyring", "no-store"]).optional(),
   /**
+   * That a protected write whose outcome is unknown stopped Secrets until
+   * Infinitary restarts (docs/secrets.md, "Protected rules"): unlocking
+   * cannot bring it back, so Settings names only the restart. Absent
+   * otherwise, or from an older home.
+   */
+  restart: z.literal(true).optional(),
+  /**
    * Whether Unlock and Set up keyring here take the keyring password typed
    * in a window on another computer (docs/secrets.md, "From a window on
    * another computer"): a Linux store that is GNOME Keyring, while storage
@@ -1158,6 +1165,34 @@ export function secretsListed(names: readonly string[]): string {
 }
 
 /**
+ * What Settings says once a protected write whose outcome is unknown stopped
+ * Secrets (`restart` on the view): only restarting Infinitary, on the first
+ * mate's computer named as `there` when the window is on another one.
+ */
+export function secretsRestartWords(there: string | null): string {
+  return there === null
+    ? m.settingsSecretsRestartToUse()
+    : m.settingsSecretsRestartToUseThere({ mac: there });
+}
+
+/**
+ * Why Always allow's decision was not saved after its run began: the
+ * decisions changed in between (`changed`), the system's store answered
+ * locked (`locked`) or could not be reached (`unavailable`), the confirmation
+ * ran out before the run started (`late`), or the write failed with its
+ * outcome unknown (`unconfirmed`).
+ */
+export type SecretDecisionNotKept = "changed" | "locked" | "unavailable" | "late" | "unconfirmed";
+
+const NOT_KEPT_WORDS: Record<SecretDecisionNotKept, () => string> = {
+  changed: () => m.secretsApprovalNotKept(),
+  locked: () => m.secretsApprovalNotKeptLocked(),
+  unavailable: () => m.secretsApprovalNotKeptUnavailable(),
+  late: () => m.secretsApprovalNotKeptLate(),
+  unconfirmed: () => m.secretsApprovalNotKeptUnconfirmed(),
+};
+
+/**
  * The approval card's own words (INF-1690's plan, piece 2): its title names the
  * secrets and who asks, its body says who asks, what runs and why, and its
  * answers include the two decisions a person can save.
@@ -1271,9 +1306,13 @@ export const SECRET_APPROVAL_CARD_WORDS = {
   get allowed() {
     return m.secretsApprovalAllowed();
   },
-  get notKept() {
-    return m.secretsApprovalNotKept();
-  },
+  /**
+   * Said once Always allow's run has begun and its decision was not saved
+   * (docs/secrets.md, "Saved decisions"). Only `changed` blames the
+   * person's decisions; after `unconfirmed` Secrets stays unavailable until
+   * Infinitary restarts, and the restart settles whether the save took.
+   */
+  notKept: (why: SecretDecisionNotKept) => NOT_KEPT_WORDS[why](),
   /** Said in a use card's thread when a click cannot go ahead. */
   get gone() {
     return m.secretsApprovalGone();
@@ -1451,17 +1490,18 @@ export const SECRET_CHECKED_WORDS = {
   outputValue: "Stays private. The crew hears only whether it finished and its exit code.",
   limit: "Not checked",
   limitValue: "Other files the program reads while it runs, and what it does with the secrets.",
-  /** A file this user could change runs from a copy taken when it was checked. */
-  copied: "runs from a private copy taken when it was checked",
+  /** A file this user could change runs from a copy taken when it was checked, without the files beside it. */
+  copied: "runs from a private copy taken when it was checked, without the files beside it",
   /** A file nothing this user runs can change runs where it is. */
   inPlace: "nothing you run can change it",
   /**
-   * A Windows program runs where it is, since it needs the files beside it,
-   * and is hashed again right before it starts (docs/secrets.md, "The recipient").
+   * A Windows or native program runs where it is, since it needs the files
+   * beside it, and is hashed again right before it starts (docs/secrets.md,
+   * "The recipient").
    */
   inPlaceWindows: "runs where it is and is checked again right before it starts",
-  /** An argument naming a file is always read from a copy. */
-  input: "read from a private copy taken when it was checked",
+  /** An argument naming a file is always read from a read-only copy. */
+  input: "read from a read-only private copy taken when it was checked",
   fingerprint: "fingerprint",
   destination: "Sends to",
   operation: "Request",

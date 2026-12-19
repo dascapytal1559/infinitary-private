@@ -116,7 +116,9 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     public let modelLabel: String?
     public let brief: String?
     public let outcome: String?
-    public let problem: String?
+    /// The newest problem of a failed or interrupted task (`taskDetailSchema.problem`), always the computer's own words.
+    public let problem: Problem?
+    public struct Problem: Sendable { public let text: String }
     public let events: [Event]?
     public let intent: Intent?
     public let plan: Plan?
@@ -133,7 +135,7 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     /// (`taskViewSchema.partsStatus`): its status word follows them. Absent on every other task and from an older Mac.
     public let partsStatus: String?
     public let startNotice: StartNotice?
-    public struct StartNotice: Decodable, Sendable { public let reason: String }
+    public struct StartNotice: Decodable, Sendable { public let reason: String; public let retries: Bool? }
     public let waitingCardMerges: Bool?
     public let blockedSince: [String: Double]?
     public let model: String?
@@ -662,8 +664,9 @@ public struct PhoneResultText: Decodable, Sendable {
 public struct PhoneAnswer: Decodable, Sendable {
     public let ok: Bool
     public let text: String?
-    public func accepted() throws {
-        if !ok { throw PhoneError.refused(text ?? PhoneMessages.phoneSessionChangeFailed()) }
+    /// `computer` names the computer that answered, for a refusal that carries no words of its own.
+    public func accepted(computer: String) throws {
+        if !ok { throw PhoneError.refused(text ?? PhoneMessages.phoneSessionChangeFailed(computer: computer)) }
     }
 }
 
@@ -704,6 +707,28 @@ extension PhoneTask.Place {
                   noNewWork: try place.decodeIfPresent(Bool.self, forKey: .noNewWork),
                   updating: try place.decodeIfPresent(Bool.self, forKey: .updating),
                   wordedWhere: said.flatMap { PhoneWords.word($0.where) } ?? english, wordedName: wordedName)
+    }
+}
+
+extension PhoneTask.StartNotice {
+    private enum Keys: String, CodingKey { case reason, retries }
+
+    /// Why a start could not begin is always the computer's own words, as its Activity line for the same failure is,
+    /// so it names that computer where it says this computer (`PhoneWords.line`).
+    public init(from decoder: Decoder) throws {
+        let notice = try decoder.container(keyedBy: Keys.self)
+        self.init(reason: PhoneWords.line(try notice.decode(String.self, forKey: .reason), said: nil, here: true,
+                                          home: decoder.userInfo[.phoneHome] as? String),
+                  retries: try notice.decodeIfPresent(Bool.self, forKey: .retries))
+    }
+}
+
+extension PhoneTask.Problem: Decodable {
+    /// The computer writes its newest problem itself, so it names that computer where it says this computer
+    /// (`PhoneWords.line`), as a window on another computer does (src/main/view/namedHere.ts).
+    public init(from decoder: Decoder) throws {
+        self.init(text: PhoneWords.line(try decoder.singleValueContainer().decode(String.self), said: nil, here: true,
+                                        home: decoder.userInfo[.phoneHome] as? String))
     }
 }
 

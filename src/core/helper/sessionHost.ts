@@ -49,13 +49,14 @@ import {
 } from "../integrations";
 import type { JobExit } from "../jobs/jobManager";
 import {
+  crewmateBuild,
   crewmateContractStamp,
   crewmateResume,
   crewmateResumeToken,
 } from "../orchestrator/crewSession";
 import { crewmateToolsFor } from "../pi/crewmateTaskTools";
 import { sessionPolicy } from "../policy/sessionPolicy";
-import { sourceContext } from "../selfSource/resolve";
+import { sourceContext, sourceIdentity } from "../selfSource/resolve";
 import { serveAnswerFiles } from "../session/answerFiles";
 import { SESSION_COMPACTION } from "../session/compaction";
 import {
@@ -162,6 +163,8 @@ const SECRET_ASK_STATUS = contractChange("secret-ask-status");
 const SECRET_BRING_USES_ELSEWHERE = contractChange("secret-bring-uses-elsewhere");
 /** A home that reads how many files a Secrets run left to be removed (`secret-run-files.md`). */
 const SECRET_RUN_FILES = contractChange("secret-run-files");
+/** A home that meets the earlier keys of a program run in place (`secret-first-run-in-place.md`). */
+const SECRET_FIRST_RUN_IN_PLACE = contractChange("secret-first-run-in-place");
 
 type Held = OutboxTask & {
   session: ModelSession | null;
@@ -745,7 +748,10 @@ export class SessionHost {
       if (reattach) return undefined;
       throw new Error(m.commandHomeUpdate());
     }
-    const sourceFacts = sourceContext(await this.options.source?.(), spec.homeSource);
+    const localSource = await this.options.source?.();
+    const sourceFacts = sourceContext(localSource, spec.homeSource);
+    // This computer's build and the home's, which wrote the instructions (`crewmateBuild`).
+    const build = crewmateBuild(localSource && sourceIdentity(localSource), spec.homeSource);
     if (this.stopped) throw new Error("This computer is stopping.");
     held.speed = spec.speed === true;
     held.compaction = spec.compaction;
@@ -951,7 +957,7 @@ export class SessionHost {
             dir: folders.sessions,
             ...(resume ? { resume } : {}),
             // Stamped here, on the tools this computer serves.
-            stamp: crewmateContractStamp(instructions, tools),
+            stamp: crewmateContractStamp(instructions, tools, build),
           },
         },
         bounds: { request: { retries: spec.retries ?? CREWMATE_RETRIES } },
@@ -1126,8 +1132,8 @@ export class SessionHost {
     const token = held.session ? crewmateResumeToken(held.session.resume()) : undefined;
     const claude = this.options.claudeConfigDirs?.();
     const files = conversationFiles(
-      { dir: folders.sessions, ...(token ? { token } : {}), cwd: folders.work },
-      claude ? new ClaudeFiles(claude, true) : undefined,
+      { dir: folders.sessions, ...(token ? { token } : {}) },
+      claude ? await ClaudeFiles.list(claude) : undefined,
     );
     const due: DueFile[] = [];
     const kept = keptWrites();
@@ -1425,8 +1431,11 @@ export class SessionHost {
       new SecretUsesThere({
         runsDir,
         environment: () => hostEnv(),
+        ...(this.options.commandFolders ? { commandFolders: this.options.commandFolders } : {}),
         takesFilesRemoved: () =>
           listsChange(this.options.homeChanges?.() ?? null, SECRET_RUN_FILES),
+        takesCheckedAgain: () =>
+          listsChange(this.options.homeChanges?.() ?? null, SECRET_FIRST_RUN_IN_PLACE),
         kept: {
           read: () => this.options.tasks.secretReceipts(held.task),
           write: (receipts) => this.options.tasks.keepSecretReceipts(held.task, receipts),

@@ -54,7 +54,7 @@ function install() {
     const pushed = new PushedQuotaStore(db);
     allowance = new AntigravityAllowance({
       accounts: () => [{ id: "acct_agy", enabled: true, signedOut: false }],
-      record: (accountId, window) => pushed.record(accountId, window),
+      record: (accountId, windows) => pushed.replace(accountId, windows),
       read: async () => {
         const windows = answering ? parseUsageReport(USAGE_REPORT, now) : undefined;
         return windows ? { status: "ok", windows } : { status: "unreadable", detail: "exit 1" };

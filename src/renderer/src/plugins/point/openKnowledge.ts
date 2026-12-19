@@ -60,3 +60,14 @@ export function openKnowledgeEntry(entry: KnowledgeOpen): boolean {
   );
   return true;
 }
+
+/**
+ * Opens Settings → Knowledge on its Directions tab filtered to one project,
+ * or Everywhere: Settings → Integrations' lines of directions that can let a
+ * write go. Answers whether Knowledge was there to open.
+ */
+export function openKnowledgeDirections(scope: string): boolean {
+  if (!knowledgeHere()) return false;
+  useShellStore.setState(settingsPlaceState({ section: "knowledge", item: `directions:${scope}` }));
+  return true;
+}

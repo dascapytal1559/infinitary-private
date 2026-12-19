@@ -2,17 +2,41 @@ import Foundation
 import Testing
 @testable import InfinitaryKit
 
-/// The captain: "On my phone, I would rather not group crew animation by project, but on my computer I would like
-/// that", and the approved plan's "a saved value on the device, off by default".
+/// INF-14053's plan, the captain's "make this setting per-device, so different devices can render different grouping":
+/// this device keeps its own Group crew animation, and one that has not chosen draws the computer's choice.
 @Suite struct PhoneCrewGroupingTests {
-    @Test func startsOffAndSurvivesARelaunch() throws {
+    @Test func savesEachChoiceOnThisDeviceOnly() {
         let suite = "PhoneCrewGroupingTests-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suite))
+        let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
-        #expect(PhoneCrewGrouping.saved(in: defaults) == false)
-        PhoneCrewGrouping.save(true, in: defaults)
-        #expect(PhoneCrewGrouping.saved(in: try #require(UserDefaults(suiteName: suite))) == true)
-        PhoneCrewGrouping.save(false, in: defaults)
-        #expect(PhoneCrewGrouping.saved(in: try #require(UserDefaults(suiteName: suite))) == false)
+
+        #expect(PhoneCrewGrouping.saved(in: defaults) == nil)
+        for grouping in ["none", "project", "computer"] {
+            PhoneCrewGrouping.save(grouping, in: defaults)
+            #expect(PhoneCrewGrouping.saved(in: defaults) == grouping)
+        }
+        // A value a later version saved and this one does not know reads as no choice yet.
+        defaults.set("by-team", forKey: "phone-crew-grouping")
+        #expect(PhoneCrewGrouping.saved(in: defaults) == nil)
+    }
+
+    /// The captain's pick (FORK.md): a device with no saved choice starts on By computer and never copies the
+    /// computer's, and its own choice stays.
+    @Test func neverCopiesTheComputersChoiceAndKeepsItsOwn() {
+        let suite = "PhoneCrewGroupingTests-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        #expect(PhoneCrewGrouping.seed(heard: "project", in: defaults) == nil)
+        #expect(PhoneCrewGrouping.saved(in: defaults) == nil)
+        PhoneCrewGrouping.save("none", in: defaults)
+        #expect(PhoneCrewGrouping.seed(heard: "project", in: defaults) == "none")
+    }
+
+    @Test func drawsThisDevicesChoiceOverTheComputersAndByComputerWhereTheComputerCannotGroup() {
+        #expect(PhoneCrewGrouping.drawn(saved: "none", heard: "project", homeGroupsCrew: true) == "none")
+        #expect(PhoneCrewGrouping.drawn(saved: nil, heard: "project", homeGroupsCrew: true) == "computer")
+        #expect(PhoneCrewGrouping.drawn(saved: nil, heard: nil, homeGroupsCrew: true) == "computer")
+        #expect(PhoneCrewGrouping.drawn(saved: "none", heard: nil, homeGroupsCrew: false) == "computer")
     }
 }

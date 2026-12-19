@@ -292,7 +292,13 @@ function ownFacts(delivery: TaskDelivery, branch: string): TaskDelivery {
     delete own.mainChecks;
   }
   const override = delivery.override as SlotOverride | undefined;
-  if (override) {
+  const branchChecks = delivery.override?.branchChecks;
+  if (branchChecks && delivery.override) {
+    if (own.prNumber === undefined && branchChecks.branch === branch) {
+      const { branchChecks: _binding, ...saved } = delivery.override;
+      own.override = { ...saved, head: branchChecks.head };
+    } else delete own.override;
+  } else if (override) {
     const version = override.until !== "task" && override.head !== undefined;
     const foreign =
       override.prNumber !== undefined
@@ -584,9 +590,11 @@ function receiptOf(
       ...(closing?.closedReason ? { reason: closing.closedReason } : {}),
       ...(head ? { head } : {}),
       ...(sha ? { sha } : {}),
+      ...(sha && finished?.landedFrom ? { from: finished.landedFrom } : {}),
       // The app's own merge under autonomy is not the captain's (INF-2744).
       ...((authorization?.receipt && authorization.issuer === "captain") ||
-      reviewed?.by === "captain"
+      reviewed?.by === "captain" ||
+      (sha && finished?.landedBy === "captain")
         ? { by: "captain" as const }
         : {}),
       // A merge that kept its task open has no merging close: the reading

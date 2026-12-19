@@ -931,6 +931,10 @@ export class HostOps {
     return undefined;
   }
 
+  private automaticReadsHours(): { automaticReadsHours?: true } {
+    return this.core.options.automaticReadsHours?.() ? { automaticReadsHours: true } : {};
+  }
+
   private tellFirstmate(
     taskId: string,
     move: "start" | "queue",
@@ -955,6 +959,7 @@ export class HostOps {
             : {}),
           ...(from ? { from } : {}),
           ...(panel ? { panel } : {}),
+          ...this.automaticReadsHours(),
         },
       },
       "agent",
@@ -1001,6 +1006,7 @@ export class HostOps {
           task: { id: record.id, key: record.key || record.id, title: record.title },
           at: this.core.now(),
           waits,
+          ...this.automaticReadsHours(),
         },
       },
       "agent",

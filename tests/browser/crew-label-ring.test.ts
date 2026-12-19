@@ -35,15 +35,18 @@ test("a crew label's letters carry a ring of the stage's colour that its own box
   bridge.push("inf:tasks", board);
   const lines = () => [...document.querySelectorAll<HTMLElement>(".fm-crew-label-words")];
   await expect.poll(() => lines()[0]?.getBoundingClientRect().width ?? 0).toBeGreaterThan(0);
-  // Model mode (default): the model label carries the ring.
-  expect(lines().map((words) => words.textContent)).toEqual(["mock-1"]);
-  for (const words of lines()) expectRing(words);
-  // Short title mode: the short title carries the same unclipped ring.
   const prefs = home["inf:shell:preferences"] as InvokeResponse<"inf:shell:preferences">;
-  bridge.push("inf:shell:preferences", {
-    ...prefs,
-    appearance: { ...prefs.appearance, crewLabels: "short" },
-  });
+  const choose = (crewLabels: "model" | "short") =>
+    bridge.push("inf:shell:preferences", {
+      ...prefs,
+      appearance: { ...prefs.appearance, crewLabels },
+    });
+  // Model mode: the model label carries the ring.
+  choose("model");
+  await expect.poll(() => lines().map((words) => words.textContent)).toEqual(["mock-1"]);
+  for (const words of lines()) expectRing(words);
+  // Short title mode (the default): the short title carries the same unclipped ring.
+  choose("short");
   await expect.poll(() => lines().map((words) => words.textContent)).toEqual(["Tide chart labels"]);
   for (const words of lines()) expectRing(words);
   expect([...new Set(bridge.unanswered)]).toEqual([]);

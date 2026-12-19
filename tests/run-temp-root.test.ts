@@ -268,7 +268,7 @@ describe("the run's private temp root", () => {
     const folder = scratchDir("infinitary-run-child-");
     const child = await startHolder(folder);
     try {
-      expect(await findFolderHolders([folder])).toEqual({ status: "checked", holders: [] });
+      expect(await findFolderHolders([folder])).toMatchObject({ status: "checked", holders: [] });
       const reading = await findFolderHolders([folder], { protectDescendants: false });
       expect(reading.status).toBe("checked");
       if (reading.status === "checked")

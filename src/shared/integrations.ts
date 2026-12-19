@@ -437,6 +437,11 @@ export const integrationViewSchema = z
      * Absent where nobody but Infinitary asks.
      */
     asker: z.string().min(1).max(64).optional(),
+    /**
+     * X refused its last call for spent credits: Settings names X's billing
+     * page on the row until a call goes through (`x-integration` change).
+     */
+    outOfCredits: z.literal(true).optional(),
   })
   .strict();
 export type IntegrationView = z.infer<typeof integrationViewSchema>;
@@ -564,6 +569,24 @@ export const integrationPlacesViewSchema = z
           .strict(),
       )
       .max(1024),
+    /**
+     * Each project whose directions heard from the captain can let a
+     * crewmate's outside write go when it names one, and `everywhere` for
+     * those said for every project, with how many (INF-8232 part 3). Absent
+     * from a home without them (`integration-places-directions.md`).
+     */
+    directions: z
+      .array(
+        z
+          .object({
+            scope: z.string().min(1).max(64),
+            name: z.string().max(1024),
+            count: z.number().int().positive(),
+          })
+          .strict(),
+      )
+      .max(1024)
+      .optional(),
   })
   .strict();
 export type IntegrationPlacesView = z.infer<typeof integrationPlacesViewSchema>;
@@ -640,6 +663,18 @@ export const integrationOwnAppSchema = z
 export type IntegrationOwnApp = z.infer<typeof integrationOwnAppSchema>;
 
 /**
+ * The app another row of the same server already signed in with, named by
+ * that row's id, whose ID and kept secret a new sign-in uses again, so a
+ * second account needs no app pasted again (the `x-integration` contract
+ * change).
+ */
+export const integrationKeptAppSchema = z.object({ keptFrom: integrationIdSchema }).strict();
+export type IntegrationKeptApp = z.infer<typeof integrationKeptAppSchema>;
+
+/** The app a sign-in uses: one the person typed, or one another row already keeps. */
+export type IntegrationAppChoice = IntegrationOwnApp | IntegrationKeptApp;
+
+/**
  * How Settings adds an MCP server: `signIn` lets a server that asks for a
  * sign-in open it in the person's browser, under the window's own
  * `attempt` when it names one (the `integration-sign-in-attempts` contract
@@ -650,7 +685,7 @@ export const integrationAddHowSchema = z
   .object({
     signIn: z.literal(true),
     attempt: integrationSignInAttemptSchema.optional(),
-    app: integrationOwnAppSchema.optional(),
+    app: z.union([integrationOwnAppSchema, integrationKeptAppSchema]).optional(),
   })
   .strict();
 export type IntegrationAddHow = z.infer<typeof integrationAddHowSchema>;
@@ -1267,7 +1302,7 @@ export function integrationApprovalsButtonLines(
       : [
           {
             choice: "task" as const,
-            words: `The same, and later calls for ${covers} run without asking until the task closes.`,
+            words: `The same, and later calls for ${covers} run without asking for this task and any task that takes over its work.`,
           },
         ]),
     {

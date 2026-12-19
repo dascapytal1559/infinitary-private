@@ -260,11 +260,12 @@ internal fun ReachLine(session: PhoneSession, reach: PhoneReach, onPress: () -> 
     val context = LocalContext.current
     val catchingUp by session.catchingUp.collectAsState()
     val heardAt by session.heardAt.collectAsState()
+    val computer = session.mac.collectAsState().value.name
     val words = when (reach) {
         PhoneReach.InReach, PhoneReach.Removed -> return
         PhoneReach.CatchingUp ->
             if (catchingUp == PhoneCatchUp.Reload) PhoneMessages.`phoneReachReadingAgain`() else PhoneMessages.`phoneReachCatchingUp`()
-        PhoneReach.Reaching -> PhoneMessages.`phoneReachReaching`()
+        PhoneReach.Reaching -> PhoneMessages.`phoneReachReaching`(`computer` = computer)
         PhoneReach.Lost -> heardAt?.let {
             PhoneMessages.`phoneReachLineSince`(`reach` = PhoneMessages.`phoneReachOutOfReach`(), `time` = since(context, it))
         } ?: PhoneMessages.`phoneReachOutOfReach`()
@@ -384,7 +385,16 @@ private fun CardRow(
         val index = up?.let(ids::indexOf) ?: -1
         if (index >= 0 && index != pager.currentPage) { pager.requestScrollToPage(index); departing = true }
     }
-    SideEffect { before.ids = ids; before.shown = stage.getOrNull(pager.currentPage)?.id; before.alone = alone }
+    // The card shown is the one on the page the pager last measured as its current page, found by its key. The pager moves
+    // its current page to its card's new place only at its next measure, so the composition that first has a changed row
+    // reads the old place, where another card or none now stands; had it recorded that, a row replaced before the next
+    // composition would lose the card shown, and its first new card would not come up. A departure's own turn names the
+    // card coming up, which the pager has not measured yet.
+    SideEffect {
+        val measured = pager.layoutInfo.visiblePagesInfo.firstOrNull { it.index == pager.currentPage }?.key
+        val held = stage.firstOrNull { !departing && pageKey(it) == measured }
+        before.ids = ids; before.shown = (held ?: stage.getOrNull(pager.currentPage))?.id; before.alone = alone
+    }
     val current = stage.getOrNull(pager.currentPage)
     fun showNew() {
         val press = walk.press(stage, current, isNew) ?: return
@@ -1131,7 +1141,7 @@ internal fun CardPage(
                 perform {
                     when (val outcome = secrets.decide(choice, use, card.id, action["id"].text, answers)) {
                         PhoneSecrets.Outcome.Accepted -> null
-                        PhoneSecrets.Outcome.StillWaiting -> PhoneMessages.`phoneCardsApprovalStillWaiting`()
+                        PhoneSecrets.Outcome.StillWaiting -> PhoneMessages.`phoneCardsApprovalStillWaiting`(`computer` = computer)
                         is PhoneSecrets.Outcome.Refused -> outcome.words
                     }
                 }
@@ -1453,6 +1463,7 @@ internal fun CardPage(
                 .then(if (faceUp) Modifier.clearAndSetSemantics {} else Modifier)
                 .then(surface)
                 .onFocusChanged { focused.back.any = it.hasFocus },
+            card = card,
         ) {
             problem?.let {
                 Text(it, style = PhoneFonts.callout, color = palette.warning,
@@ -1617,7 +1628,7 @@ private fun ThisPhoneLines(session: PhoneSession) {
     val changesOff by session.changesOff.collectAsState()
     Spacer(Modifier.height(PhoneTheme.space2))
     Text(session.capability(changesOff), style = PhoneFonts.callout, color = palette.secondary, modifier = Modifier.testTag("this-phone-capability"))
-    Text(PhoneMessages.`phoneSettingsConversationStays`(), style = PhoneFonts.callout, color = palette.secondary)
+    Text(PhoneMessages.`phoneSettingsConversationStays`(`computer` = session.mac.collectAsState().value.name), style = PhoneFonts.callout, color = palette.secondary)
 }
 
 /**
@@ -1724,20 +1735,20 @@ internal fun ComputerPanel(home: PhoneHome, session: PhoneSession, onClose: () -
             containerColor = palette.panel,
             title = {
                 Text(
-                    if (inReach) PhoneMessages.`phoneComputerLeaveAsk`(`computer` = mac.name) else PhoneMessages.`phoneComputerForgetAsk`(),
+                    if (inReach) PhoneMessages.`phoneComputerLeaveAsk`(`computer` = mac.name) else PhoneMessages.`phoneComputerForgetAsk`(`computer` = mac.name),
                     style = PhoneFonts.headline, color = palette.text,
                 )
             },
             text = {
                 Text(
-                    if (inReach) PhoneMessages.`phoneComputerLeaveWarning`() else PhoneMessages.`phoneComputerForgetWarning`(),
+                    if (inReach) PhoneMessages.`phoneComputerLeaveWarning`(`computer` = mac.name) else PhoneMessages.`phoneComputerForgetWarning`(`computer` = mac.name),
                     style = PhoneFonts.callout, color = palette.secondary,
                 )
             },
             dismissButton = { PhoneButton(PhoneMessages.`phoneComputerKeep`()) { asking = false } },
             confirmButton = {
                 PhoneButton(
-                    if (inReach) PhoneMessages.`phoneComputerLeaveConfirm`() else PhoneMessages.`phoneComputerForgetConfirm`(),
+                    if (inReach) PhoneMessages.`phoneComputerLeaveConfirm`(`computer` = mac.name) else PhoneMessages.`phoneComputerForgetConfirm`(`computer` = mac.name),
                     danger = true, tag = "computer-leave-confirm",
                 ) {
                     asking = false

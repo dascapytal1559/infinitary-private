@@ -80,6 +80,11 @@ export type StartHelperOptions = {
    */
   fseventsdHelper?: string;
   /**
+   * Infinitary's own command folders here (`appCommandFolders`), which a
+   * protected run may never name (docs/secrets.md, "The crew's pre-check").
+   */
+  commandFolders?: string[];
+  /**
    * This Mac's saved passwords, where Claude Code keeps its login: a Claude
    * sign-in looks there for the login already here, and its allowance is
    * read with it, only ever without asking (docs/helper.md, "Its own
@@ -92,6 +97,8 @@ export type StartHelperOptions = {
   typefaceProbe?: TypefaceProbe;
   /** Host memory observations, independent of accounts and conversations. */
   resourceMemory?: (gate?: ResourceMemoryGate) => Promise<ResourceMemory | null>;
+  /** Whether someone uses this computer now; undefined where it cannot tell. */
+  someoneUsing?: () => boolean | undefined;
   /**
    * This computer's browser engine and command process, which its tasks'
    * own browsers run on (docs/task-browser.md, "On another computer");

@@ -589,6 +589,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:computers:resources": () => services.computerResourceFeed.read(),
     "inf:computers:presence": () => computerPresenceOf(services.computers.list()),
+    "inf:computers:directions": () => services.computerDirections(),
 
     // Devices and pairing (docs/devices.md): the link goes back to this
     // Mac's own window only; the catalog keeps making one the captain's.
@@ -939,6 +940,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     },
     "inf:own-window:focused": () => {
       services.quota.onWindowFocus();
+      services.personal.windowFocused();
       return { ok: true as const };
     },
     "inf:voice:primed": () => {
@@ -1008,6 +1010,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       await services.personal.purge();
       // The captain's purge answer on INF-8658: kept working files go with the tasks.
       await services.keptFiles.removeAll();
+      // The links of the cards the purge removed end; the fingerprint stays (docs/card-links.md).
+      await services.cardLinks.endWhereCardGone();
       return { purgedTasks };
     },
 
@@ -1019,13 +1023,13 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:retention:scope": () => ({
       knowledge: services.knowledge !== undefined,
-      kept: services.integrations.kept(),
+      kept: services.integrations.keptShown(),
     }),
 
     // INF-952: only the words from outside go, from every saved conversation
     // on this computer, and every other word stays (docs/task-retention.md,
     // "Words from outside").
-    "inf:retention:delete-outside": () => services.savedOutsideData.deleteNow(),
+    "inf:retention:delete-outside": (label) => services.savedOutsideData.deleteNow(label),
 
     // Keep a closed task's working files (docs/task-retention.md, "Keeping
     // working files longer"): the row's view, its length and Remove.
@@ -1093,9 +1097,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return (await services.allowanceOpened?.()) ?? services.quota.latest() ?? null;
     },
 
-    "inf:models:check": async (accountId) => ({
-      outcome: (await services.checkModels?.(accountId)) ?? "none",
-    }),
+    "inf:models:check": async (accountId) =>
+      (await services.checkModels?.(accountId)) ?? { outcome: "none" },
 
     "inf:quota:models": () => services.quota.latestModels() ?? null,
 
@@ -1144,6 +1147,26 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:settings:sharing:ask": (answer) => services.sharing.answerAsk(answer),
 
     "inf:settings:sharing:phone": phoneOnly("inf:settings:sharing:phone"),
+    "inf:settings:sharing:report-preview": phoneOnly("inf:settings:sharing:report-preview"),
+    "inf:settings:sharing:report": phoneOnly("inf:settings:sharing:report"),
+
+    // Cards shared as links (docs/card-links.md): only create and update send any part of a card.
+    "inf:card-links:get": () => services.cardLinks.view(),
+
+    "inf:card-links:card": (cardId) => services.cardLinks.cardState(cardId),
+
+    "inf:card-links:preview": (cardId, choices, look) =>
+      services.cardLinks.preview(cardId, choices, look),
+
+    "inf:card-links:create": (cardId, choices, look) =>
+      services.cardLinks.create(cardId, choices, look),
+
+    "inf:card-links:update": (linkId, choices, look) =>
+      services.cardLinks.update(linkId, choices, look),
+
+    "inf:card-links:end": (linkId) => services.cardLinks.end(linkId),
+
+    "inf:card-links:show-decision": (linkId, on) => services.cardLinks.showDecision(linkId, on),
 
     "inf:settings:dictation:get": () => services.settings.getDictation(),
     "inf:settings:dictation:set": (setting) => {

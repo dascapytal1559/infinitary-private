@@ -40,11 +40,14 @@ object PhoneContract {
     const val appStorePage = "https://apps.apple.com/app/infinitary/id6838484382"
     const val messagesWhileReading = "messages-while-reading"
     const val homeUpdate = "home-update"
+    const val homeUpdateChecks = "home-update-check"
     const val homeUpdateFolded = 17
+    const val homeUpdateSaveMinutes = 2
     const val connectionPort = 47623
     const val takeBackMessage = "take-back-message"
     const val ownThemesWorked = "own-themes-worked"
     const val crewGrouping = "crew-grouping"
+    const val crewGroupingNone = "crew-grouping-none"
     const val automationSeveralTimes = "automation-several-times"
     const val automationPreviewRule = "automation-preview-rule"
     const val projectFileRules = "project-file-rules"
@@ -58,6 +61,7 @@ object PhoneContract {
     const val planStepsInBody = "plan-steps-in-body"
     const val androidSystem = "android-system"
     const val phoneSceneLevel = "phone-scene-level"
+    const val outputReport = "output-report"
     const val takeBackWindowMs: Double = 60000.0
     const val cards = "inf:cards:list"
     const val feed = "inf:feed:recent"
@@ -183,11 +187,11 @@ enum class PhoneRequest(val raw: String) {
     `homeUpdate`("inf:home-update:status"),
     `homeUpdateInstall`("inf:home-update:install"),
     `homeUpdateLater`("inf:home-update:later"),
+    `homeUpdateCheck`("inf:home-update:check"),
     `devicesPush`("inf:devices:push"),
     `devicesPhoneTailscale`("inf:devices:phone-tailscale"),
     `takeBack`("inf:conversation:take-back"),
     `crewGrouping`("inf:settings:crew-grouping:get"),
-    `crewGroupingSet`("inf:settings:crew-grouping:set"),
     `ownThemes`("inf:settings:own-themes:get"),
     `projectIcon`("inf:projects:icon"),
     `sentPicture`("inf:pictures:sent"),
@@ -195,11 +199,13 @@ enum class PhoneRequest(val raw: String) {
     `viewAnswer`("inf:view:answer"),
     `devicesAddedAddressAdd`("inf:devices:added-address:add"),
     `forkFeatures`("inf:fork:features"),
+    `reportPreview`("inf:settings:sharing:report-preview"),
+    `report`("inf:settings:sharing:report"),
     ;
 
     val changes: Boolean
         get() = when (this) {
-            `converse`, `run`, `pin`, `steer`, `interrupt`, `secretEnroll`, `secretDecide`, `secretKeep`, `stepPassword`, `secretBring`, `signIn`, `signInReturn`, `signInCancel`, `integrationRemove`, `keepClient`, `integrationCheck`, `automationApply`, `automationState`, `automationPauseAll`, `automationSave`, `projectConfigure`, `runbookSet`, `homeUpdateInstall`, `homeUpdateLater`, `devicesPush`, `takeBack`, `crewGroupingSet`, `viewAnswer`, `devicesAddedAddressAdd` -> true
+            `converse`, `run`, `pin`, `steer`, `interrupt`, `secretEnroll`, `secretDecide`, `secretKeep`, `stepPassword`, `secretBring`, `signIn`, `signInReturn`, `signInCancel`, `integrationRemove`, `keepClient`, `integrationCheck`, `automationApply`, `automationState`, `automationPauseAll`, `automationSave`, `projectConfigure`, `runbookSet`, `homeUpdateInstall`, `homeUpdateLater`, `homeUpdateCheck`, `devicesPush`, `takeBack`, `viewAnswer`, `devicesAddedAddressAdd`, `report` -> true
             else -> false
         }
 

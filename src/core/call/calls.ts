@@ -41,6 +41,8 @@ export type CallFirstMate = {
     spoken: true;
     onAsk: (askId: string) => void;
   }): Promise<void>;
+  /** The reply to these spoken messages went to the live voice to say: it answers them. */
+  spokenOnCall(askIds: readonly string[]): void;
 };
 
 export type CallsOptions = {
@@ -153,6 +155,21 @@ export class Calls {
     call.opened?.session.setCard(this.note(cardId));
   }
 
+  /**
+   * The first mate's answer said before its turn ends (docs/live-voice.md,
+   * "Speaking before the turn ends"), beside the newest message its turn
+   * read. It takes the reply line's own path, so it answers the same
+   * requests and counts the same way; the line at the turn's end then finds
+   * them answered and is not spoken again. Whether any request took it.
+   */
+  say(askId: string, words: string): boolean {
+    const call = this.call;
+    if (!call || call.ended || !call.opened) return false;
+    const open = call.bridge.open;
+    this.heard(call, { type: "firstmate_reply", text: words, askId });
+    return call.bridge.open < open;
+  }
+
   end(callId: string, reason: CallEnd = "hung-up"): void {
     const call = this.current(callId);
     if (call) this.finish(call, reason);
@@ -246,20 +263,27 @@ export class Calls {
   private heard(call: Call, event: FmEvent): void {
     if (call.ended) return;
     if (event.type === "user_turn" && event.askId) call.bridge.opened(event.askId);
-    else if (event.type === "firstmate_reply" && event.askId && !event.withdrawn)
-      this.send(call, call.bridge.replied(event.askId, event.words ?? event.text));
-    else if (event.type === "turn_failed" && event.taskId === "firstmate")
+    else if (event.type === "firstmate_reply" && event.askId && !event.withdrawn) {
+      const answered = this.send(call, call.bridge.replied(event.askId, event.words ?? event.text));
+      if (answered.length > 0) this.options.firstMate.spokenOnCall(answered);
+    } else if (event.type === "turn_failed" && event.taskId === "firstmate")
       this.send(call, call.bridge.failed());
   }
 
-  private send(call: Call, results: WorkResult[]): void {
-    if (call.ended || results.length === 0) return;
+  /** Hands results to the live session; answers the messages of those it took. */
+  private send(call: Call, results: WorkResult[]): string[] {
+    const session = call.opened?.session;
+    if (call.ended || results.length === 0) return [];
+    const taken: string[] = [];
     for (const result of results) {
       clearTimeout(call.timers.get(result.id));
       call.timers.delete(result.id);
-      call.opened?.session.sendResult(result.id, result.result, result.speak);
+      if (!session) continue;
+      session.sendResult(result.id, result.result, result.speak);
+      if (result.askId) taken.push(result.askId);
     }
     this.working(call);
+    return taken;
   }
 
   private working(call: Call): void {

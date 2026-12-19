@@ -21,17 +21,19 @@ source:
   "#where-a-tasks-time-went":
     "f7785ecd38503d70"
   "#your-phones-own-theme":
-    "35ce76e3b3aec7a4"
+    "30937530742d2a87"
+  "#group-the-crew-animation":
+    "ea370adce6ab81f4"
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
-    "06967864c42e18e7"
+    "0732e025768f9ecd"
   "#infinitary-on-your-home-screen":
     "b204efba7410bbd9"
   "#shortcuts-and-siri":
     "87b7285fd69ba52f"
   "#settings-on-the-phone":
-    "844d7e3186ea912d"
+    "554e13f8183ecd46"
   "#when-your-computer-is-out-of-reach":
     "1d0d31fff0d1c4de"
   "#tailscale-in-this-app":
@@ -154,9 +156,12 @@ Seu computador e seus outros dispositivos mantêm o próprio tema.
 Os temas que você fez com seu imediato no computador aparecem em **Seus**, e mudam ali quando você os muda no computador.
 Com vários computadores, **Seus** mostra os temas de cada um, e o que você escolheu continua escolhido quando você troca de computador.
 
-**Agrupar a animação da tripulação por projeto**, em Ajustes → Aparência, também é uma opção própria do seu iPhone ou iPad.
-Ela começa desativada e aparece quando o seu computador tem dois projetos ou mais.
-Ativar ou desativar muda só esse dispositivo, e o seu computador mantém o próprio ajuste.
+## Agrupar a animação da tripulação {#group-the-crew-animation}
+
+Ajustes → Aparência → **Agrupar a animação da tripulação** no seu iPhone ou iPad é só dele.
+Escolha **Por computador**, **Por projeto** ou **Sem agrupar**, que posiciona todos os tripulantes ao redor do seu imediato.
+Seu computador e seus outros dispositivos mantêm a própria escolha, e um tripulante em um computador fora de alcance fica com esse computador.
+Começa com a escolha do seu computador.
 **Rótulos de projeto**, logo abaixo, escolhe **Ícones** ou **Nomes** para esses grupos e também vale só para esse dispositivo.
 
 ## Ler um cartão em um iPhone dobrável aberto {#read-a-card-on-an-open-foldable-iphone}
@@ -179,6 +184,9 @@ A caixa de mensagem fica no pé de **Início**.
 Digite, ou use o ditado do próprio teclado, e anexe fotos da sua biblioteca.
 Uma mensagem leva fotos de até 25 MB no total; de um computador com uma versão mais antiga do Infinitary, leva quatro.
 No registro de uma tarefa, a caixa no pé da aba **Tripulante** também leva fotos e as envia mesmo sem nada digitado.
+Toque em uma foto que espera o envio para vê-la em tela cheia e passar pelas outras ali.
+**Remover da mensagem**, ou o X no canto da foto, tira uma foto.
+Com um teclado, pressione Tab na caixa para chegar às fotos, Return para abrir uma e Esc para fechá-la.
 Suas últimas mensagens e as respostas do seu imediato aparecem acima da caixa.
 
 ## Infinitary na sua tela de início {#infinitary-on-your-home-screen}
@@ -217,6 +225,7 @@ Os Ajustes do celular têm dois lados, escolhidos no topo.
 **Imediato** reúne os ajustes do seu computador: a linha dele, depois **Projetos**, **Inteligência**, **Manuais**, **Uso**, **Automação** e **Integrações**, com as mesmas palavras do seu computador.
 A página do seu computador também diz o que este celular pode fazer lá, mostra o Infinitary naquele computador e traz **Tailscale neste app**.
 **Este celular** (**Este iPad** em um iPad) reúne os do próprio aparelho: **Notificações**, **Aparência**, **Aprovações de Segredos** e **Sobre**, com a versão do app e nossa política de privacidade.
+Depois que seu telefone entra em um computador, as palavras do próprio telefone chamam esse computador pelo nome, como em "Studio Mac mini está fora de alcance", em vez de dizer "seu computador".
 Quando seu computador tem uma atualização pronta, o celular pode iniciá-la, depois de perguntar a você primeiro.
 Veja [Atualizar e remover o Infinitary](/pt-br/update-and-remove/#your-other-computers-and-your-phone).
 

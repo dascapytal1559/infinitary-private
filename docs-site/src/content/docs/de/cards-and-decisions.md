@@ -37,7 +37,7 @@ source:
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
-    "935b6eaa689e461a"
+    "d45fd77388faf390"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Karten und Entscheidungen
@@ -326,6 +326,7 @@ Tu, was sie sagt, und drück dann ihre Schaltfläche zur Bestätigung.
 Hat es nicht funktioniert, füg in ihr Feld ein, was du gesehen hast, und wähl **Es ist fehlgeschlagen**, und dein erster Offizier sorgt für eine Lösung.
 Eine Karte mit Passwortfeld hat kein solches Feld: Drück auf **Chat**, schick, was du gesehen hast, und wähl dann **Es ist fehlgeschlagen**.
 Ein Schritt auf einer Website kann außerdem **Im Browser der Crew erledigen** anbieten: Dein erster Offizier startet eine Aufgabe, die den Schritt im Browser der Crew erledigt, und du meldest dich dort nur an, gibst einen Code ein, bezahlst oder wählst.
+Bei einem solchen Schritt ist sie die Hauptschaltfläche, und die eigene Schaltfläche des Schritts bleibt daneben, falls du den Schritt schon selbst erledigt hast.
 **Nicht jetzt** lässt es in „Aufgaben“ unter „Wartet auf dich“ liegen, wo seine Zeile sagt, was seine Karte zurückbringt, oder dass nichts dafür eingestellt ist; **Karte anzeigen** in seiner Aufgabe zeigt sie wieder an.
 Wenn du einen Schritt verschiebst, bis etwas passiert, etwa ein Release, hält dein erster Offizier diese Wartezeit fest, und dieselbe Karte kommt dann zurück.
 **Ablehnen** heißt, dass du es nicht tust: Die Karte schließt sich, der Schritt wird verworfen, und dein erster Offizier erfährt dein Nein mit allem, was du geschrieben hast.
@@ -337,6 +338,7 @@ Wie er endete, kommt mit dem Ende seiner Ausgabe in den Verlauf der Karte zurüc
 In einem Fenster auf einem anderen Computer oder auf deinem Telefon sagt die Karte, wo du **Im Terminal ausführen** drückst.
 Wenn auf einem Mac oder einem Linux-Computer der ganze Befehl Administratorrechte braucht, hat die Karte in einem Mac-Fenster oder auf deinem iPhone oder iPad außerdem ein Passwortfeld: Gib das Passwort dieses Computers ein und drücke **Mit Passwort ausführen** oder Return.
 Nur sudo auf diesem Computer liest das Passwort, und nichts bewahrt es auf.
+Hast du den Befehl selbst ausgeführt, wähle auf der Karte **Ich habe ihn selbst ausgeführt**, in jedem Fenster oder auf deinem Telefon, und der Schritt ist auf dein Wort hin erledigt.
 Braucht ein Crewmitglied einen solchen Schritt, bevor etwas freigegeben ist, etwa einen Bericht über die Festplatte, den nur ein Administrator ausführen kann, erscheint die eigene Karte des Schritts sofort, und die Karte des Crewmitglieds sagt, dass sie jetzt da ist.
 
 ## Frühere Karten {#past-cards}

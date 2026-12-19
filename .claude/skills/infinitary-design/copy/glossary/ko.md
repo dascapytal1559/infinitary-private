@@ -62,6 +62,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | connection file | 연결 파일 | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
 | conversation | 대화 | Replaces session and transcript; "The crewmate's session" is 선원의 대화 |
 | credits (a provider's, paid past the allowance) | 크레딧 | ChatGPT's Codex credits; Claude's are called extra usage. |
+| credits (X's pay-per-use credits, bought on its developer console) | 크레딧 | The same word as a provider's credits; 종량제 크레딧 where the pay-per-use sense matters. |
 | crew | 선원들 | The first mate's helpers as a group |
 | Crew actions | 선원들의 동작 | Settings → General's setting |
 | crewmate | 선원 | One helper; "Crewmate" as a tab label is 선원 |
@@ -73,6 +74,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | default (a card question's option a skip sends) | 기본값 | The option a skipped card question sends. |
 | Delivery | 전달 방식 | Pull request, batched pull request, local merge, built in place |
 | demo / recording | 데모 / 녹화본 | Replaces video and clip |
+| developer console (X's, where a person makes an X app) | 개발자 콘솔 | "X 개발자 콘솔"; X's own labels on it stay English, since its console is English-only. |
 | devices | 기기 | |
 | Diagnostics / Contribution (Sharing) | 진단 / 기여 | The two Sharing switches |
 | direction (a standing knowledge entry) | 지침 | Its kinds: instruction 지시, advice 조언 |
@@ -102,6 +104,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Full access | 전체 권한 | a Crew actions mode |
 | gate | 관문 | What work passes before it merges; kept apart from 검사 |
 | Group Policy (Windows) | 그룹 정책 | Windows's own Korean name. |
+| guest (an anonymous viewer of a shared card) | 게스트 | "게스트 3". |
 | harness (what the first mate and crew run in) | 하네스 | The administrator guide's word, as Claude Code and Codex docs say it in Korean. |
 | header (a request header) | 헤더 | In the custom API form and the usage reporting form, where the person types header names, and in Settings → General's organization rows for the crew's browser and the administrator guide. |
 | heartbeat (a computer's periodic report) | 하트비트 | Plain loanword, as monitoring tools say. |
@@ -127,6 +130,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | land, ship | (not used) | 병합 instead |
 | Leave (a device) | 나가기 | "{name} left." is {name} 컴퓨터가 나갔어요. |
 | level (premium / high / medium / low) | 수준 | Settings → Models places; "Reset model slots" is 모델 수준 재설정, never 슬롯 |
+| link (a shared card's web link) | 링크 | |
 | live validation | 실제 검증 | Trying the change for real; kept apart from the checks |
 | live voice / live voice model | 실시간 음성 / 실시간 음성 모델 | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |
 | log (a check's kept output) | 로그 | Plain loanword, distinct from the record, 기록. |
@@ -162,6 +166,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | pin / unpin (a task) | 고정 / 고정 해제 | |
 | plan (a task's steps) | 계획 | "Why there was no plan" is 계획이 없었던 이유 |
 | plan (billing) | 요금제 | |
+| planner / executor (the two models an Antigravity Orchestrator model pairs) | 플래너 / 실행기 | Kept apart from a task's 계획. |
 | plugin, extension | (not used) | 패널 instead |
 | Point at | 가리키기 | The button, as a noun phrase. |
 | policy (an organization's, set by an administrator) | 정책 |  |
@@ -200,6 +205,8 @@ Particles after a filled value are avoided by word order, or written in the pair
 | reply | 답장 | |
 | repo | (not used) | 프로젝트 instead |
 | report | 보고, 보고하다 | |
+| report (flag a model's words, the phone's Report) | 신고, 신고하다 | "이 카드 신고", "신고 보내기". Not a crewmate's report (보고). |
+| report (of a shared page, to Infinitary) | 신고 | "이 페이지 신고"; kept apart from 보고, a crewmate's report. |
 | repository (one of a project's) | 저장소 | GitHub's own Korean word; "저장소 추가", "저장소 2개". Names one of a project's repositories; what work belongs to stays 프로젝트. |
 | reset (Infinitary on this computer) | 재설정 | Settings → General's row that deletes everything the app keeps on this computer; distinct from 완전 삭제, which clears tasks only. |
 | review | 검토 | |
@@ -250,6 +257,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | “Use this client for an AI-powered agent” | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | 사용자 | "as {user}" is "{user}(으)로", as in "다른 사용자로 실행" |
 | version | 버전 | Replaces SHA and hash |
+| vote (on a shared card's options) | 투표, 표 | A count takes 표 with no space: "{count}표". |
 | waiting on others (sub-line under Working) | 다른 사람을 기다림 | |
 | Waiting on you (board lane) | 선장님을 기다림 | |
 | web search (Settings > Intelligence list) | 웹 검색 | Exa Free keeps its own name. |

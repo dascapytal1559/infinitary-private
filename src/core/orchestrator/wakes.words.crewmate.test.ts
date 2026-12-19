@@ -102,7 +102,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
     {
       name: "an approved protected recipient started",
       wake: { facts: { kind: "secrets-use-started", request: completedSecret.request } },
-      words: `[fm-op] Secrets request ${completedSecret.request}: started. The captain allowed it and its program is running, so it no longer waits on the captain. You hear once more when it ends. This is a receipt, not permission for another use or an external action.`,
+      words: `[fm-op] Secrets request ${completedSecret.request}: started. The captain allowed it and its program is running, so it no longer waits on the captain. You hear once more when it ends. Where your request's reason named a check, the captain's Allow is kept on your Already allowed list as consent for that check; this receipt is not permission for another use or any other external action.`,
     },
   ],
   // INF-1109: completion is metadata, never new permission; an unknown effect must not repeat.
@@ -534,7 +534,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         "Already allowed, as the app recorded it from the captain's own words and clicks on this task:",
         "- The captain's standing override on this task, recorded by the first mate: their words pass asking first for the rest of this task: \"merge it once it is green\". Where their words reach a consent ask of your own, such as their plan's allowance, they are that consent and you do not ask again; for a check that declares what it uses, a validation effect or a write github_write would keep that these words cover, name standing as its allowance. An effect still needs exact independent clearance. Keychain or signing access, writes outside the project and browser handoffs still ask. Only their words take it back.",
         '- The captain\'s yes on INF-2695 "Fix the sign-in check", whose work this is (card-1): "Use my account, on the card "Run the sign-in check on your account"". What it covers, as its card said it: "Signing in with the captain\'s own account for the sign-in check".',
-        "Where an ask of yours falls inside an entry, it is that consent: do not ask again; for a write github_write would keep, name the entry's card as its allowance. A browser handoff and anything no entry names still ask. Only the captain's words take an entry back.",
+        "Where an ask of yours falls inside an entry, it is that consent: do not ask again; for a write github_write would keep, name the entry's card as its allowance, except a yes the action gate kept, which lets only its own call run, once. A browser handoff and anything no entry names still ask. Only the captain's words take an entry back.",
       ].join("\n"),
     },
     {
@@ -975,6 +975,54 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         "Your heavy run 32bfca7f-d888-459c-89b7-fe6e0e183810 on This computer has used almost no processor for 11m while 1 other run waits in its line. It holds 4 processors and 8.00 GB declared. If its program is stuck or waiting on something that will not come, end it with `infinitary-load-axi cancel 32bfca7f-d888-459c-89b7-fe6e0e183810` and say so in your next report; if it is still making progress, leave it running. The app stopped nothing.",
     },
   ],
+  // #480 (INF-11789's plan, part 2): the lab VM's 2,960,756 kB of memory gives a
+  // 1,421,201,408-byte ceiling (less the 1.5 GiB reserve); a 400 MiB holder was stopped.
+  "crew-memory": [
+    {
+      name: "the system slows a task's programs at the ceiling",
+      wake: {
+        facts: {
+          kind: "crew-memory",
+          label: "Lab VM",
+          event: "held",
+          program: "exec python3 /home/admin/lab/hog.py 32",
+          memoryBytes: 1_279_081_267,
+          ceilingBytes: 1_421_201_408,
+        },
+      },
+      words:
+        "The system is slowing your task's programs on Lab VM: together they use 1.19 GB, at the 1.32 GB memory ceiling that every task's programs share there. The largest is `exec python3 /home/admin/lab/hog.py 32`. While they stay there the system slows them rather than stopping one, so they may seem stuck. If a program is running away, end it; if the work needs this much memory, run less at once or wait for other programs to end. The app stopped nothing.",
+    },
+    {
+      name: "the system stops a program it can name",
+      wake: {
+        facts: {
+          kind: "crew-memory",
+          label: "Lab VM",
+          event: "stopped",
+          program: "exec python3 /home/admin/lab/hold.py 400",
+          memoryBytes: 421_527_552,
+          ceilingBytes: 1_421_201_408,
+        },
+      },
+      words:
+        "The system stopped your program `exec python3 /home/admin/lab/hold.py 400` on Lab VM when memory ran out: it last used 0.39 GB, under the 1.32 GB memory ceiling that every task's programs share there. Your other programs and the app keep running, and whatever started it sees it killed by a signal (status 137 in a shell). Decide whether to run it again with less running beside it or with a smaller job, and say what you did in your next report. The app stopped nothing itself.",
+    },
+    {
+      name: "the system stops a program it cannot name",
+      wake: {
+        facts: {
+          kind: "crew-memory",
+          label: "This computer",
+          event: "stopped",
+          memoryBytes: 421_527_552,
+          ceilingBytes: 1_421_201_408,
+        },
+      },
+      words:
+        "The system stopped one of your programs on This computer when memory ran out: it last used 0.39 GB, under the 1.32 GB memory ceiling that every task's programs share there. Your other programs and the app keep running, and whatever started it sees it killed by a signal (status 137 in a shell). Decide whether to run it again with less running beside it or with a smaller job, and say what you did in your next report. The app stopped nothing itself.",
+    },
+  ],
   "turn-resumed": [
     {
       name: "after an update on a named computer",
@@ -1250,7 +1298,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       wake: {
         facts: {
           kind: "conversation-restart",
-          restart: { from: "s-77", changed: ["prompt"] },
+          restart: { from: "s-77", changed: ["prompt"], parts: { update: true, words: true } },
           taskKey: "INF-2696",
           brief: "Bring wakes.ts under 2,000 lines.",
           earlier: "crewmates/479823ee/s-77.jsonl",

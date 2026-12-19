@@ -10,6 +10,7 @@ import Testing
     @MainActor final class Home: SecretsKeeping {
         private(set) var sent: [(channel: PhoneRequest, input: [String: Any])] = []
         var answer: [String: Any] = ["started": true]
+        let computerName = "Studio"
 
         func request<T: Decodable & Sendable>(_ channel: PhoneRequest, args: [Any], as: T.Type) async throws -> T {
             sent.append((channel, try #require(args.first as? [String: Any])))

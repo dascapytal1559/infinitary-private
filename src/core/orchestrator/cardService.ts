@@ -1152,6 +1152,10 @@ export class CardService {
     this.resolutions.setDirectionRetention(...args);
   }
 
+  setAnsweredListener(...args: Parameters<CardResolutions["setAnsweredListener"]>): void {
+    this.resolutions.setAnsweredListener(...args);
+  }
+
   private keepReachOf:
     | ((cardId: string, actionId: string) => string | null | undefined)
     | undefined;

@@ -68,6 +68,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | conversation | Unterhaltung | Replaces session and transcript. |
 | could not start (the Tasks count) | Start gescheitert | "1 Start gescheitert": short enough for the collapsed Tasks header at the narrowest rail; a task's own status keeps "Konnte nicht starten". |
 | credits (a provider's, paid past the allowance) | Guthaben | ChatGPT's Codex credits; Claude's are called extra usage. |
+| credits (X's pay-per-use credits, bought on its developer console) | Guthaben | The same word as a provider's credits; „nutzungsabhängiges Guthaben“ where the pay-per-use sense matters. |
 | crew | Crew | Common in German; "Besatzung" reads stiffer. |
 | Crew actions | Crew-Aktionen | Settings → General's setting |
 | crewmate | Crewmitglied | Neuter, so "sein Crewmitglied", "es". |
@@ -79,6 +80,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | default (a card question's option a skip sends) | Standardwahl | The option a skipped card question sends; "Standard" stays the rigor level. |
 | Delivery | Lieferung | |
 | demo / its recording | Demo / Aufnahme | |
+| developer console (X's, where a person makes an X app) | Entwicklerkonsole | Feminine, „die Entwicklerkonsole von X“; X's own labels on it stay English, since its console is English-only. |
 | Devices | Geräte | |
 | Diagnostics / Contribution (Sharing) | Diagnose / Beitrag | The two Sharing switches; what Diagnostics sends is "Diagnosedaten". |
 | direction (a standing knowledge entry) | Vorgabe | Kept apart from its kinds: instruction "Anweisung", advice "Rat" |
@@ -109,6 +111,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Full access | Voller Zugriff | a Crew actions mode |
 | gate (what work passes before it merges) | Kontrolle | Kept apart from "Überprüfungen" and "Review". |
 | Group Policy (Windows) | Gruppenrichtlinie | Windows' own German word. |
+| guest (an anonymous viewer of a shared card) | Gast | "Gast 3". |
 | harness (the program the crew runs in, which enforces its rules) | Laufumgebung | Feminine; "Infinitary ist seine eigene Laufumgebung". |
 | header (a request header) | Header | Masculine, plural "Header"; in the custom API form, the usage reporting form, Settings → General's organization rows for the crew's browser and the administrator guide. |
 | heartbeat (the metric a computer sends its collector) | Heartbeat | Masculine; the established IT word. |
@@ -131,6 +134,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Knowledge (panel) | Wissen | "Wissen öffnen" |
 | Leave (a device) | Verlassen | "{name} hat deine Geräte verlassen." |
 | level (premium / high / medium / low) | Stufe | Settings → Models places; "model slots" is Modellstufen, never Slots. |
+| link (a shared card's web link) | Link | Masculine: "der Link". |
 | live validation | Live-Prüfung | Trying the change for real; kept apart from "Überprüfungen". |
 | live voice / live voice model | Live-Sprache / Live-Sprachmodell | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |
 | log (a check's kept output) | das Log | "Protokoll" already names the task's record. |
@@ -165,6 +169,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | pin / unpin (a task) | anheften / nicht mehr angeheftet | |
 | plan (a task's steps) | Plan | |
 | plan (subscription) | Tarif | Kept apart from a task's "Plan". |
+| planner / executor (the two models an Antigravity Orchestrator model pairs) | Planer / Ausführer | Masculine; kept apart from a task's "Plan". |
 | Point at | Zeigen auf | The button; in a sentence "zeig darauf". |
 | policy (an organization's managed settings) | Richtlinie | Feminine; "Richtliniendatei", "Richtlinienadresse" as Settings shows it. |
 | polkit authentication agent (Linux, the desktop program that asks for the password) | polkit-Authentifizierungsagent | The technical name Linux guides use; never an AI agent ("KI-Agent"). |
@@ -194,6 +199,8 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Remove (a device) | Entfernen | |
 | repair (the task repairing a held batch) | Reparatur | Feminine ("die Reparatur"); "{key} repariert es" for the task at work; the change it makes stays Korrektur. |
 | report | Bericht, berichten | |
+| report (flag a model's words, the phone's Report) | melden, Meldung | „Diese Karte melden“, „Meldung senden“. Not a crewmate's report (Bericht). |
+| report (of a shared page, to Infinitary) | melden, Meldung | "Diese Seite melden"; kept apart from "Bericht", a crewmate's report. |
 | repository (one of a project's) | Repository | Neuter, plural Repositorys; "Ein Repository hinzufügen", "2 Repositorys". Names one of a project's repositories; what work belongs to stays Projekt. |
 | reset (Infinitary on this computer) | zurücksetzen | Settings → General's row that deletes everything the app keeps on this computer; apart from "endgültig löschen", which clears tasks only. |
 | review | Review | Neuter ("das Review"), so it does not collide with "Überprüfungen". |
@@ -246,6 +253,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | „Use this client for an AI-powered agent“ | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | Benutzer | "as {user}" is "als {user}"; "Läuft als {user}" for running as that user. |
 | version (replaces SHA, hash) | Version | |
+| vote (on a shared card's options) | Stimme, abstimmen | Voting is "die Abstimmung". |
 | waiting on others (sub-line under Working) | wartet auf andere | |
 | Waiting on you (board lane) | Wartet auf dich | |
 | web search (Settings > Intelligence list) | Websuche | Exa Free keeps its own name. |

@@ -86,6 +86,7 @@ describe("an administrator step as each window reads it", () => {
     expect(ids(read)).toEqual([
       ["defer", false],
       ["failed", false],
+      ["confirm", false],
       ["run-in-terminal", true],
     ]);
   });
@@ -127,6 +128,7 @@ describe("which windows draw the password field", () => {
       ["defer", false],
       ["failed", false],
       ["run-with-password", true],
+      ["confirm", false],
     ]);
   });
 
@@ -208,7 +210,7 @@ describe("a terminal step as each window reads it", () => {
       {
         id: "rebuild",
         instructions: ["Press Run in Terminal.", COMMAND],
-        completion: { kind: "manual", label: "I ran it" },
+        completion: { kind: "manual", label: "I ran it myself" },
       },
     ]);
   });

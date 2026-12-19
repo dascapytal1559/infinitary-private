@@ -47,6 +47,7 @@ export function SectionLabel({ children }: { children: React.ReactNode }) {
 export function SettingRow({
   id,
   title,
+  titleTag,
   description,
   detail,
   below,
@@ -60,6 +61,8 @@ export function SettingRow({
   /** A stable hook for the row, so a control with no visible label is findable. */
   id: string;
   title: string;
+  /** A short tag after the title, such as the first mate's computer's First mate. */
+  titleTag?: React.ReactNode;
   description: React.ReactNode;
   /** What the setting holds, when the words alone do not show it (a folder's path). */
   detail?: React.ReactNode;
@@ -85,12 +88,14 @@ export function SettingRow({
   const titleText = (
     <div
       style={{
+        ...(titleTag ? { display: "flex", alignItems: "center", gap: "var(--space-2)" } : {}),
         fontSize: "var(--text-base)",
         color: quiet ? SETTINGS_QUIET_TEXT : "var(--fg-1)",
         fontWeight: 500,
       }}
     >
       {title}
+      {titleTag}
       {FORK_SETTINGS[id] === "row" && <ForkBadge />}
       {afterTitle}
     </div>

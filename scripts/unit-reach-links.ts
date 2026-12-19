@@ -3,13 +3,15 @@ import { dirname, join, relative, resolve } from "node:path";
 import ts from "typescript";
 import { CODE_FILE, VITEST_FILE } from "./unit-files.ts";
 
+export const PNPM_LOCKFILE = "pnpm-lock.yaml";
+
 /**
  * Explicit indirect contracts that capped two-hop reach does not cover:
  * hub middle modules (> TWO_HOP_IMPORTER_CAP test importers), chains of
  * three or more hops, and non-import readers such as globs or literal paths.
  */
 export const CONTRACT_DEPENDENCIES: ReadonlyArray<{
-  owns: (path: string, root: string) => boolean;
+  owns: (path: string, root: string, lockfilePatch: string) => boolean;
   readers: readonly string[];
   includeTests?: true;
 }> = [
@@ -99,9 +101,45 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/placed/placedOutside.test.ts",
     ],
   },
+  // Timing refreshes broke the repeats tests, which read both ledgers at run time (INF-11291, INF-12322).
   {
-    owns: (path) => path.startsWith("src/shared/channels/"),
+    owns: (path) =>
+      path === "tests/helpers/reachTimings.json" || path === "tests/helpers/shardTimings.json",
+    readers: ["tests/unit-repeats.test.ts"],
+  },
+  // Tool-surface moves broke the first mate tests whose stand-ins answer these channels (INF-10458, INF-11301).
+  {
+    owns: (path) => path === "src/core/pi/appTools.ts" || path === "src/shared/crewActionsActions.ts",
+    readers: [
+      "src/core/orchestrator/firstmateAgent.handoffs.test.ts",
+      "src/core/orchestrator/firstmateAgent.addressWay.test.ts",
+    ],
+  },
+  // The work split broke the aggregate action and IPC inventories without touching channels/ (INF-11372).
+  {
+    owns: (path) =>
+      path.startsWith("src/shared/channels/") ||
+      path === "src/shared/work.ts" ||
+      path === "src/shared/workTools.ts",
     readers: ["src/shared/actions.test.ts", "src/shared/ipc.test.ts"],
+  },
+  // Thread and reply changes broke tests that reach these owners three hops through the card service harness
+  // (INF-12238, INF-10421).
+  {
+    owns: (path) =>
+      path === "src/core/orchestrator/cardThreads.ts" ||
+      path === "src/core/orchestrator/cardMutationText.ts",
+    readers: [
+      "src/core/orchestrator/cardThreads.test.ts",
+      "src/core/orchestrator/cardService.threads.test.ts",
+    ],
+  },
+  // Moving asar from 3 to 4 broke how the installed-update fixture reads the package (INF-12522).
+  {
+    owns: (path, _root, lockfilePatch) =>
+      path === PNPM_LOCKFILE &&
+      /^[+-][ \t]+(?:[^:\r\n]*>)?['"]?@electron\/asar(?:@[^:'"\s]+)?['"]?:/m.test(lockfilePatch),
+    readers: ["tests/installed-update-fixtures.test.ts"],
   },
   {
     owns: (path) =>
@@ -1223,18 +1261,22 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<{
     owns: (path) => path.startsWith("src/core/"),
     readers: ["src/core/core.capture.test.ts"],
   },
-  // The owners split out of services.ts (INF-10972) are imported by it alone,
-  // so the tests that boot the core through src/core/index.ts lie three hops
-  // away: these are the tests a change to services.ts itself reaches, less
+  // The tests that boot the core through src/core/index.ts, less
   // core.capture.test.ts, which the row above already gives every core file.
+  // index.ts is a hub over TWO_HOP_IMPORTER_CAP, so what it imports reaches
+  // them only through this row; the owners split out of services.ts
+  // (INF-10972) are imported by services.ts alone, three hops away.
   {
-    owns: (path) =>
+    owns: (path, root) =>
+      moduleImports(root, CORE_INDEX).has(path) ||
       [
+        "src/core/services.ts",
         "src/core/accounts/homeAccountCards.ts",
         "src/core/accounts/homeAccountUpkeep.ts",
         "src/core/browser/homeBrowsers.ts",
         "src/core/computers/homeComputerPort.ts",
         "src/core/decisions/homeQuestions.ts",
+        "src/core/integrations/homeIntegrations.ts",
         "src/core/observe/homeObserve.ts",
         "src/core/personal/homeLaunchWatch.ts",
         "src/core/placed/homeAutomaticPlacement.ts",
@@ -1251,6 +1293,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/core.boot.projectFiles.test.ts",
       "src/core/core.boot.test.ts",
       "src/core/core.computersReadingsName.test.ts",
+      "src/core/core.connection.outputReport.test.ts",
       "src/core/core.connection.phonePush.test.ts",
       "src/core/core.connection.test.ts",
       "src/core/core.contract.test.ts",
@@ -1269,9 +1312,11 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/dispatcher.panelReads.test.ts",
       "src/core/dispatcher.placement.test.ts",
       "src/core/forge/signInResume.test.ts",
+      "src/core/integrations/sameWorkYes.test.ts",
       "src/main/homeConnection.remoteAccess.test.ts",
       "tests/e2e-provider-addresses.bounded.test.ts",
       "tests/main-thread-waits.test.ts",
+      "tests/window-loads-no-core.test.ts",
     ],
   },
   // The work-mode self-update owner split out of src/core/helper/run.ts is
@@ -1509,6 +1554,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<{
 
 const MCP_BINDING = "src/core/integrations/providers/mcp/mcpIntegration.ts";
 const ACTION_CATALOG = "src/shared/actions.ts";
+const CORE_INDEX = "src/core/index.ts";
 const moduleImportsCache = new Map<string, ReadonlySet<string>>();
 
 /**

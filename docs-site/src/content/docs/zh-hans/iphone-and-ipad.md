@@ -21,17 +21,19 @@ source:
   "#where-a-tasks-time-went":
     "f7785ecd38503d70"
   "#your-phones-own-theme":
-    "35ce76e3b3aec7a4"
+    "30937530742d2a87"
+  "#group-the-crew-animation":
+    "ea370adce6ab81f4"
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
-    "06967864c42e18e7"
+    "0732e025768f9ecd"
   "#infinitary-on-your-home-screen":
     "b204efba7410bbd9"
   "#shortcuts-and-siri":
     "87b7285fd69ba52f"
   "#settings-on-the-phone":
-    "844d7e3186ea912d"
+    "554e13f8183ecd46"
   "#when-your-computer-is-out-of-reach":
     "1d0d31fff0d1c4de"
   "#tailscale-in-this-app":
@@ -154,9 +156,12 @@ iPhone 或 iPad 上的设置 → 外观 → “**主题**”只属于这台设�
 你在电脑上和大副一起做的主题会显示在“**你的**”下，在电脑上改动后这里也会跟着变。
 如果你有多台电脑，“**你的**”会列出每台电脑上的主题，切换电脑后你选的主题依然选中。
 
-设置 → 外观下的“**按项目分组船员动画**”也是 iPhone 或 iPad 自己的开关。
-它默认关闭，当电脑上有两个或更多项目时显示。
-打开或关闭它只影响这台设备，你的电脑保留自己的设置。
+## 分组船员动画 {#group-the-crew-animation}
+
+iPhone 或 iPad 上的设置 → 外观 → “**分组船员动画**”只属于这台设备。
+可选“**按电脑**”、“**按项目**”或“**不分组**”，后者让所有船员都在大副周围。
+你的电脑和其他设备各自保留自己的选择，无法连接的电脑上的船员留在那台电脑旁边。
+它一开始沿用你电脑的选择。
 它下面的“**项目标签**”为这些分组选择“**图标**”或“**名称**”，同样只影响这台设备。
 
 ## 在展开的可折叠 iPhone 上阅读卡片 {#read-a-card-on-an-open-foldable-iphone}
@@ -179,6 +184,9 @@ iPhone 或 iPad 上的设置 → 外观 → “**主题**”只属于这台设�
 你可以输入文字，或使用键盘自带的听写，并从你的照片库添加照片。
 一条消息可以附带总计不超过 25 MB 的照片；电脑上的 Infinitary 版本较旧时，最多附带四张。
 在任务的记录里，它的 **船员** 标签页底部的输入框也能添加照片，不输入文字也能发送。
+轻点等待发送的照片，即可全屏查看，并在其中翻看其他照片。
+**从消息中移除** 或照片角上的叉号可以移除照片。
+使用键盘时，在输入框中按 Tab 移到照片，按 Return 打开，按 Esc 关闭。
 你最近的消息和大副的回复显示在消息框上方。
 
 ## 主屏幕上的 Infinitary {#infinitary-on-your-home-screen}
@@ -217,6 +225,7 @@ Infinitary 会在“快捷指令” App 中添加三个操作，你也可以通�
 **大副** 放着你电脑的设置：它的那一行，然后是 **项目**、**智能**、**操作手册**、**用量**、**自动化** 和 **集成**，用的是你电脑上的原话。
 你电脑的页面还会说明这台手机在那里能做什么，显示那台电脑上的 Infinitary，并放着 **应用内 Tailscale**。
 **这台手机**（在 iPad 上是 **这台 iPad**）放着设备自己的设置：**通知**、**外观**、**机密批准** 和 **关于**，其中有应用的版本和我们的隐私政策。
+手机加入一台电脑后，手机自己的文字会用名字称呼那台电脑，例如“无法连接 Studio Mac mini”，而不是说“你的电脑”。
 当你的电脑有更新可用时，手机可以启动更新，但会先询问你。
 请参阅[更新和移除 Infinitary](/zh-hans/update-and-remove/#your-other-computers-and-your-phone)。
 

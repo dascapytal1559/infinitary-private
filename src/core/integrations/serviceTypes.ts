@@ -1,5 +1,5 @@
 import type { AuditBody } from "@shared/auditEvents";
-import type { IntegrationsView } from "@shared/integrations";
+import type { IntegrationPlacesView, IntegrationsView } from "@shared/integrations";
 import type { McpPolicy } from "@shared/mcpPolicy";
 import type { OpenTaskAllowances } from "../yeses/integrationYeses";
 import type { AheadAnswer } from "./askAhead";
@@ -85,9 +85,10 @@ export type IntegrationsServiceOptions = {
    * The captain's delete of words from outside (`SavedOutsideData.deleteNow`),
    * which a removed connection whose kind keeps them for days starts: what
    * agents read through it may not outlive the connection (docs/integrations.md,
-   * "Google"). It covers every kept kind, as the Settings delete does.
+   * "Google"). It covers only the removed row's kind, by its label; the
+   * Settings delete covers every kept kind.
    */
-  deleteOutside?: () => Promise<unknown>;
+  deleteOutside?: (label: string) => Promise<unknown>;
   now?: () => number;
   /**
    * A request inside a job the captain allowed (INF-7339 piece 6,
@@ -101,6 +102,8 @@ export type IntegrationsServiceOptions = {
   };
   /** Each open task's Allow for this task, for Settings' list (INF-7339 piece 2). */
   openAllowances?: () => readonly OpenTaskAllowances[];
+  /** Where heard directions can let a write go, for Settings' list (`IntegrationPlacesView.directions`). */
+  directionYeses?: () => NonNullable<IntegrationPlacesView["directions"]>;
   /** The whole view, after every change (`inf:integrations`). */
   push?: (view: IntegrationsView) => void;
   /**

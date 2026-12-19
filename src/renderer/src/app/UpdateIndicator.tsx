@@ -7,7 +7,10 @@ import { useMinute } from "../design/core/useMinute";
 import { focusWithRing } from "../design/focus";
 import { usePopoverPresence } from "../design/motion";
 import { ForkUpdatePart } from "./ForkUpdatePart";
+import { HomeUpdateIndicator } from "./HomeUpdateNotice";
+import { homeLeads } from "./homeUpdateState";
 import { useCommandKeys } from "./keyHints";
+import { useShellStore } from "./store";
 import { UpdateStepButtons, UpdateStepText } from "./UpdateStepView";
 import {
   followAskedUpdate,
@@ -33,6 +36,13 @@ const CHANNEL_LABEL: Record<UpdateStatus["channel"], () => string> = {
  * installs on its own, ever.
  */
 export function UpdateIndicator() {
+  const thisMac = useShellStore((s) => s.thisMac);
+  // A window that controls another shows the first mate's computer's update (INF-14651's plan).
+  if (homeLeads(thisMac)) return <HomeUpdateIndicator mac={thisMac} />;
+  return <OwnUpdateIndicator />;
+}
+
+function OwnUpdateIndicator() {
   const { status, checking, busy, problem, later, noticeOpen: open } = useUpdateState();
   const now = useMinute();
   const updateKeys = useCommandKeys("updates.show");

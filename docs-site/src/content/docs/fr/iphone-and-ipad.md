@@ -21,17 +21,19 @@ source:
   "#where-a-tasks-time-went":
     "f7785ecd38503d70"
   "#your-phones-own-theme":
-    "35ce76e3b3aec7a4"
+    "30937530742d2a87"
+  "#group-the-crew-animation":
+    "ea370adce6ab81f4"
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
-    "06967864c42e18e7"
+    "0732e025768f9ecd"
   "#infinitary-on-your-home-screen":
     "b204efba7410bbd9"
   "#shortcuts-and-siri":
     "87b7285fd69ba52f"
   "#settings-on-the-phone":
-    "844d7e3186ea912d"
+    "554e13f8183ecd46"
   "#when-your-computer-is-out-of-reach":
     "1d0d31fff0d1c4de"
   "#tailscale-in-this-app":
@@ -154,9 +156,12 @@ Votre ordinateur et vos autres appareils gardent leur propre thème.
 Les thèmes que vous avez faits avec votre second sur votre ordinateur apparaissent sous **Les vôtres**, et changent là quand vous les changez sur votre ordinateur.
 Avec plusieurs ordinateurs, **Les vôtres** montre les thèmes de chacun, et celui que vous avez choisi reste choisi quand vous changez d'ordinateur.
 
-**Grouper l’animation de l’équipage par projet**, sous Réglages → Apparence, est aussi un réglage propre à votre iPhone ou iPad.
-Il est désactivé au départ et apparaît dès que votre ordinateur a deux projets ou plus.
-L’activer ou le désactiver ne change que cet appareil, et votre ordinateur garde son propre réglage.
+## Grouper l’animation de l’équipage {#group-the-crew-animation}
+
+Réglages → Apparence → **Grouper l’animation de l’équipage** sur votre iPhone ou iPad lui est propre.
+Choisissez **Par ordinateur**, **Par projet** ou **Sans groupes**, qui place tous les équipiers autour de votre second.
+Votre ordinateur et vos autres appareils gardent leur propre choix, et un équipier sur un ordinateur hors de portée reste avec cet ordinateur.
+Il part du choix de votre ordinateur.
 **Étiquettes de projet**, en dessous, choisit **Icônes** ou **Noms** pour ces groupes et reste propre à cet appareil.
 
 ## Lire une carte sur un iPhone pliable ouvert {#read-a-card-on-an-open-foldable-iphone}
@@ -179,6 +184,9 @@ La zone de message se trouve au bas de **Accueil**.
 Tapez, ou utilisez la dictée de votre clavier, et joignez des photos de votre photothèque.
 Un message prend des photos jusqu’à 25 Mo au total ; depuis un ordinateur doté d’une version plus ancienne d’Infinitary, il en prend quatre.
 Dans la fiche d’une tâche, la zone au pied de son onglet **Équipier** prend aussi des photos, et les envoie même sans rien taper.
+Touchez une photo en attente d’envoi pour la voir en plein écran et y parcourir les autres.
+**Retirer du message**, ou la croix au coin de la photo, retire une photo.
+Avec un clavier, appuyez sur Tab dans la zone pour atteindre les photos, sur Return pour en ouvrir une et sur Échap pour la fermer.
 Vos derniers messages et les réponses de votre second s’affichent au-dessus de la zone.
 
 ## Infinitary sur votre écran d’accueil {#infinitary-on-your-home-screen}
@@ -217,6 +225,7 @@ Les Réglages du téléphone ont deux côtés, à choisir en haut.
 **Second** contient les réglages de votre ordinateur : sa ligne, puis **Projets**, **Intelligence**, **Procédures**, **Utilisation**, **Automatisation** et **Intégrations**, avec les mots de votre ordinateur.
 La page de votre ordinateur dit aussi ce que ce téléphone peut y faire, affiche Infinitary sur cet ordinateur et contient **Tailscale dans cette app**.
 **Ce téléphone** (**Cet iPad** sur un iPad) contient ceux de l’appareil lui-même : **Notifications**, **Apparence**, **Approbations des secrets** et **À propos**, avec la version de l’app et notre politique de confidentialité.
+Une fois votre téléphone associé à un ordinateur, les textes du téléphone nomment cet ordinateur, comme dans « Studio Mac mini est hors de portée », au lieu de dire « votre ordinateur ».
 Quand votre ordinateur a une mise à jour prête, le téléphone peut la lancer, après vous avoir demandé d’abord.
 Voir [Mettre à jour et supprimer Infinitary](/fr/update-and-remove/#your-other-computers-and-your-phone).
 

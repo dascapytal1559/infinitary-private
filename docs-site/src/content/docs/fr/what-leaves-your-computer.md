@@ -12,6 +12,8 @@ source:
     "0b427edae1f8b233"
   "#your-other-computers-and-your-phone":
     "e58b76ef31690fec"
+  "#whether-card-links-are-open":
+    "103701228aecdfc3"
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#decision-models-you-turn-on":
@@ -27,9 +29,11 @@ source:
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "725af5d6bf7195e8"
+    "485c88a310d6adaf"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
+  "#a-report-you-send-from-your-phone":
+    "8b92bca7ddb2db0f"
   "#secrets":
     "26a4b6c8e6cbe564"
 title: Ce qui quitte votre ordinateur
@@ -83,6 +87,11 @@ Réglages → **Appareils** indique comment ils le trouvent.
 Une connexion que vous saisissez pour un autre ordinateur va une fois à cet ordinateur.
 L’ordinateur où vit votre second n’en garde aucune copie.
 Voir [Vos autres ordinateurs](/fr/your-other-computers/).
+
+## Si les liens de cartes sont ouverts {#whether-card-links-are-open}
+
+Le menu **⋯** d’une carte peut demander à notre service de partage s’il accepte des liens de cartes, sans rien transporter de la carte.
+Il ne le demande jamais tant que la règle `disableCardSharing` d’un administrateur est active ; voir [Gérer Infinitary dans votre organisation](/fr/manage-in-your-organization/).
 
 ## Les intégrations que vous connectez {#integrations-you-connect}
 
@@ -161,7 +170,7 @@ La première fois que vous l’utilisez, elle demande avant de télécharger une
 ## Diagnostics, le seul interrupteur qui nous envoie quelque chose {#diagnostics-the-one-switch-that-sends-to-us}
 
 Réglages → **Général** → **Partage** contient l’interrupteur **Diagnostics**.
-C’est le seul interrupteur qui nous envoie quoi que ce soit ; la seule chose qui nous parvient sans lui est la mention « première du jour » et « première du mois » de la recherche de mises à jour ci-dessus, que **Partage** décrit aussi.
+C’est le seul interrupteur qui nous envoie quoi que ce soit ; sans lui, seuls nous parviennent la mention « première du jour » et « première du mois » de la recherche de mises à jour ci-dessus, que **Partage** décrit aussi, la question du menu d’une carte pour savoir si les liens de cartes sont ouverts (ci-dessus), et un signalement que vous envoyez depuis votre téléphone (ci-dessous).
 Il est activé sauf si vous le désactivez, et rien dans l’app n’en dépend.
 
 À votre premier lancement, un avis sous la zone de message indique ce qu’il envoie, avec **Désactiver** et **OK**.
@@ -197,6 +206,23 @@ Votre clic sur **Envoyer l’avis** le publie, publiquement, sous votre propre c
 - Avant votre clic, une seule chose part vers GitHub : une recherche de tickets similaires, dont les mots passent le même contrôle.
 
 Voir [Obtenir de l’aide](/fr/get-help/#send-feedback-from-the-app).
+
+## Un signalement que vous envoyez depuis votre téléphone {#a-report-you-send-from-your-phone}
+
+Sur un iPhone, un iPad ou un téléphone Android, **Signaler** indique à Infinitary Labs qu’un modèle a écrit quelque chose d’offensant ou de nuisible.
+Il se trouve dans la barre du haut d’une carte, et dans le menu qu’ouvre un appui long sur une réponse de votre second.
+Avant que vous appuyiez sur **Envoyer le signalement**, le panneau énumère exactement ce qui part :
+
+- le motif que vous choisissez : offensant ou haineux, sexuel, violent ou dangereux, ou autre chose,
+- s’il s’agissait d’une carte ou d’une réponse, et si c’est votre second ou un équipier qui l’a écrit,
+- le type de modèle qui l’a écrit, comme Claude, ou seulement qu’il s’agissait d’une connexion personnalisée,
+- le type de votre téléphone et la version de l’app.
+
+Les mots eux-mêmes, votre travail, vos noms et l’identifiant d’installation ne partent jamais.
+Votre ordinateur envoie le signalement une seule fois, en privé, sous un identifiant aléatoire créé pour ce seul signalement, quel que soit l’interrupteur **Diagnostics**, puisque vous avez choisi de l’envoyer.
+Sur un ordinateur que gère votre organisation, avec Diagnostics désactivé, rien n’est envoyé, et le panneau le dit.
+Un signalement envoyé apparaît parmi ce qui a été envoyé, dans **Ce qui quitterait cet ordinateur**.
+Pour en dire plus, tapez `/feedback`.
 
 ## Secrets {#secrets}
 

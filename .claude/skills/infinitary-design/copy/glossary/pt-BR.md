@@ -62,6 +62,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | cost limit | limite de custo | A project's estimated-dollar cap, never the plan's allowance ("franquia"). |
 | could not start (the Tasks count) | início falhou | "2 inícios falharam": short enough for the collapsed Tasks header at the narrowest rail; a task's own status keeps its longer words. |
 | credits (a provider's, paid past the allowance) | créditos | ChatGPT's Codex credits; Claude's are called extra usage. |
+| credits (X's pay-per-use credits, bought on its developer console) | créditos | The same word as a provider's credits; "créditos de pagamento por uso" where the sense matters. |
 | crew | tripulação | |
 | Crew actions | Ações da tripulação | Settings → General's setting |
 | crew's browser (a task's own browser) | navegador da tripulação | |
@@ -72,6 +73,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | default (a card question's option a skip sends) | padrão | The option a skipped card question sends. |
 | delivery | entrega | |
 | demo / recording | demonstração / gravação | Never "vídeo" or "clipe". |
+| developer console (X's, where a person makes an X app) | console de desenvolvedor | Masculine, "o console de desenvolvedor do X"; X's own labels on it stay English, since its console is English-only. |
 | Devices | Dispositivos | |
 | Diagnostics (Sharing) | Diagnóstico | The Sharing switch's name, also inside sentences: "enquanto Diagnóstico estiver desligado". |
 | direction (a standing instruction in Knowledge) | diretriz | Feminine; "diretrizes" in the plural. |
@@ -100,6 +102,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | gate | crivo | What work passes before it merges: "passar por um crivo"; never "verificações", which are the checks. |
 | Got it / Done | Entendi / Concluído | |
 | Group Policy (Windows) | Política de Grupo | Windows' own Brazilian word. |
+| guest (an anonymous viewer of a shared card) | convidado | "Convidado 3"; masculine default. |
 | harness (what the first mate and crew run in) | harness | Kept in English, as Brazilian developer writing about agents keeps it; masculine ("o harness"). |
 | header (a request's) | cabeçalho | |
 | heartbeat (a computer's regular report to the collector) | sinal de vida | |
@@ -122,6 +125,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | Knowledge (the panel) | Conhecimento | The panel's name: "Abrir Conhecimento", "o Conhecimento". |
 | land, ship (avoided) | mesclar | |
 | level (a model's slot) | nível | "slot" is never said: "Níveis dos modelos", "seu modelo mais barato com nível". |
+| link (a shared card's web link) | link | |
 | live validation | validação ao vivo | Trying the change for real; kept apart from the checks. |
 | live voice / live voice model | voz ao vivo / modelo de voz ao vivo | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |
 | log (a check's kept output) | o log | "Registro" already names the task's record. |
@@ -155,6 +159,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | phone | celular | The Brazilian everyday word. |
 | picture | imagem | |
 | plan | plano | |
+| planner / executor (the two models an Antigravity Orchestrator model pairs) | planejador / executor | Masculine. |
 | Point at | Apontar para | The button; "aponte para ela" in a sentence. |
 | policy (an organization's) | política | "a política da sua organização"; the Settings group is **Definido pela sua organização**. |
 | policy address | endereço da política | The HTTPS address an administrator serves a signed policy from. |
@@ -191,6 +196,8 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | repair (the task repairing a held batch) | reparo | "{key} está reparando" for the task at work; the change it makes stays correção. |
 | repo (avoided) | projeto | |
 | report | relatório, relatar | The verb in feed lines: "Relatou: ...". |
+| report (flag a model's words, the phone's Report) | denunciar, denúncia | "Denunciar este cartão", "Enviar denúncia". Not a crewmate's report (relatório). |
+| report (of a shared page, to Infinitary) | denunciar, denúncia | "Denunciar esta página"; kept apart from "relatório", a crewmate's report. |
 | repository (one of a project's) | repositório | "Adicionar um repositório", "2 repositórios". Names one of a project's repositories; what work belongs to stays projeto. |
 | reset (Infinitary on this computer) | redefinir | Settings → General's row that deletes everything the app keeps on this computer; apart from "excluir", which clears tasks only. |
 | resets | renova | "renova sex." for an allowance. |
@@ -243,6 +250,8 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | Use on (an account's setting) | Usar em | Which projects an account may serve; “Todos os projetos” or “Projetos escolhidos”. |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | “Use this client for an AI-powered agent” | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | usuário | "as {user}" is "como {user}", as in "Rodando como outro usuário". |
+| version (replaces SHA, hash) | versão | Feminine, and a bare {version} takes the article: "a {version}", "uma versão mais nova". |
+| vote (on a shared card's options) | voto, votar | Voting is "a votação". |
 | waiting on others (sub-line under Working) | aguardando outras pessoas | |
 | web search (Settings > Intelligence list) | pesquisa na web | Exa Free keeps its own name. |
 | where the project lives | onde o projeto fica | "o host do projeto" where the English says the project's host. |

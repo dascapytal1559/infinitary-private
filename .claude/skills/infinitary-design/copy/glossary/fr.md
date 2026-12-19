@@ -64,6 +64,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | cost limit | plafond de coût | A project's estimated-dollar cap; "plafond" keeps it apart from the plan's allowance. |
 | could not start (the Tasks count) | démarrage échoué | "2 démarrages échoués": short enough for the collapsed Tasks header at the narrowest rail; a task's own status keeps its longer words. |
 | credits (a provider's, paid past the allowance) | crédits | ChatGPT's Codex credits; Claude's are called extra usage. |
+| credits (X's pay-per-use credits, bought on its developer console) | crédits | The same word as a provider's credits; « crédits à l’usage » where the sense matters. |
 | crew | équipage | |
 | Crew actions | Actions de l’équipage | Settings → General's setting |
 | crewmate | équipier | Masculine; shorter than "membre d’équipage" and natural for one member of a crew. |
@@ -73,6 +74,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | default (a card question's option a skip sends) | par défaut | The option a skipped card question sends: "2 par défaut". |
 | delivery | livraison | The record label "Livraison". |
 | demo / recording | démo / enregistrement | Never "vidéo" or "clip". |
+| developer console (X's, where a person makes an X app) | console développeur | Feminine, « la console développeur de X »; X's own labels on it stay English, since its console is English-only. |
 | Devices | Appareils | |
 | Diagnostics (Sharing) | Diagnostics | The Sharing switch's name, kept as one word inside sentences. |
 | direction (a standing instruction in Knowledge) | consigne | Feminine; a standing instruction, never "direction". |
@@ -101,6 +103,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | Full access | Accès complet | a Crew actions mode |
 | gate (the checks work passes before it merges) | point de contrôle | "Ici, rien ne passe par un point de contrôle"; kept apart from "les vérifications". |
 | Group Policy (Windows) | stratégie de groupe | Windows’s own French name. |
+| guest (an anonymous viewer of a shared card) | invité | "Invité 3"; masculine default. |
 | harness (the program the crew runs in, which enforces its rules) | environnement d’exécution | "Infinitary est son propre environnement d’exécution". |
 | header (a request's) | en-tête | Masculine: "un en-tête". |
 | heartbeat (a computer's periodic report) | signal de vie | What each computer sends its organization's collector every few minutes. |
@@ -125,6 +128,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | land, ship (never said) | fusionner | |
 | Leave (a device) | Quitter | |
 | level (a model's slot) | niveau | "slot" is never said: "Niveaux des modèles", "en {level}". |
+| link (a shared card's web link) | lien | |
 | live validation | validation en direct | Trying the change for real; kept apart from the checks. |
 | live voice / live voice model | voix en direct / modèle de voix en direct | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |
 | log (a check's kept output) | le journal | Distinct from the task's record, "la fiche". |
@@ -156,6 +160,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | passcode (iOS) | code | As French iOS says "Face ID et code". |
 | phone | téléphone | |
 | plan | forfait | The word on a French bill. |
+| planner / executor (the two models an Antigravity Orchestrator model pairs) | planificateur / exécutant | Masculine. |
 | plugin, extension (never said) | panneau | |
 | Point at | Désigner | The button; "désignez-la" in a sentence. |
 | policy (an organization's, set by an administrator) | stratégie | As the catalog's Set by your organization rows say, and as Windows French names a policy; feminine. |
@@ -191,6 +196,8 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | repair (the task repairing a held batch) | réparation | "{key} le répare" for the task at work; the change it makes stays correctif. |
 | repo (never said) | projet | The app's noun for what work belongs to stays projet. |
 | report | rapport | "font leur rapport", "Rapport : …". |
+| report (flag a model's words, the phone's Report) | signaler, signalement | "Signaler cette carte", "Envoyer le signalement". Not a crewmate's report (rapport). |
+| report (of a shared page, to Infinitary) | signaler, signalement | "Signaler cette page"; kept apart from "rapport", a crewmate's report. |
 | repository (one of a project's) | dépôt | "Ajouter un dépôt", "2 dépôts". Names one of a project's repositories, or the thing on GitHub. |
 | reset (Infinitary on this computer) | réinitialiser | Settings → General's row that deletes everything the app keeps on this computer; apart from "effacer", which clears tasks only. |
 | resets | se renouvelle | "se renouvelle ven."; the allowance comes back, nothing is erased. |
@@ -243,6 +250,8 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | Use on (an account's setting) | Utiliser pour | Which projects an account may serve; « Tous les projets » or « Projets choisis ». |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | « Use this client for an AI-powered agent » | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | utilisateur | "as {user}" is "sous l’utilisateur {user}", as in "Sous un autre utilisateur". |
+| version (replaces SHA, hash) | version | Feminine: "la version {version}", "une version plus récente". |
+| vote (on a shared card's options) | vote, voter | "Le vote est clos". |
 | waiting on others (sub-line under Working) | en attente d'autres personnes | |
 | web search (Settings > Intelligence list) | recherche web | Exa Free keeps its own name. |
 | where the project lives | là où le projet est hébergé | |

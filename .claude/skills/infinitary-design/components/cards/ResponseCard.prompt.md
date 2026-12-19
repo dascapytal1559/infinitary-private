@@ -80,7 +80,8 @@ The footer draws the default at the right edge whatever order a card lists its a
 A decision whose author declared no way to say no carries the app's Decline, a quiet (ghost) button first in the footer, to the left of the choices; it answers no to every choice and closes the card like any other choice (INF-3108; merge cards and the app's own cards never carry it).
 Every action closes the card: the captain asks for a revision by replying, so there is no Revise or Explain more button, no automatic Later and no Keep button - closing the card is keep.
 Keep `--space-3` above the action row so the body and buttons stay distinct.
-The choices are one non-wrapping group in a right-aligned wrapping row: when the card is too narrow for one row they move down together, and the default never sits alone on a row.
+The choices are one group in a right-aligned wrapping row: when the card is too narrow for one row they move down together, and the default never sits alone on a row.
+A group wider than the whole row wraps its buttons onto more right-aligned rows rather than squeezing their labels, so each label stays on one line, as on the approval card with five choices at the usual width (INF-14504); the default keeps Chat beside it on the last row, or the choice before it on a card without Chat, and a label breaks only where a row cannot hold its button alone.
 On a card with its own field (not under an open thread's), when the queue group, Decline and the choices with Chat would not fit one row, the queue group and Decline move into the field's row after the field, `--space-3` apart and vertically centred, keeping their order and keys, and the choices with Chat take the action row alone (#627).
 They move only while the field keeps at least 280 px beside them, so the field's row keeps room for words (INF-9039); otherwise the footer wraps as above.
 The card decides from each group's own one-row width and the rows' widths, which the move changes none of, so the footer never flips back and forth; Tab still reaches the field, the count, Decline, the choices and Chat in that order.
@@ -318,8 +319,13 @@ It shows wherever the card's field does: on a card alone, with its thread open b
 A request docked beside a task's browser page draws no corner, and Point at sits alone at its head's top right.
 A card with a secret's masked fields has no field under them until its thread opens, and Point at with it.
 
+**The card menu.**
+A card a person could share carries a ⋯ menu after the magnifying glass and before Maximize, so Point at stays just left of the magnifying glass: a 28 px `RowMenu` kebab labelled `Card menu`.
+It reads its items only as it opens: `Reading…` dim while it asks, then `Share…`, which opens the Share panel (`SharePanel.prompt.md`), and `Copy link` when the card has an open link.
+While the share service takes no links it holds one dim line, `Sharing links is closed for now`, in place of Share; a held view, a card the app raised and a card whose button signs in, pays, opens a secret or grants a consent draw no menu (`docs/card-links.md`, "Which cards offer Share").
+
 **Find in this card.**
-A card, a past card, a task's record and its Crewmate tab carry a magnifying glass just before Maximize: an `IconButton` with the app's search icon (Lucide `search`), labelled `Find in this card`, with its installed key hint (default ⌘F); a panel's card and a task's Browser tab carry none; the conversation carries one, which finds words in the rounds it has read.
+A card, a past card, a task's record and its Crewmate tab carry a magnifying glass before Maximize, with the card menu between them where a card has one: an `IconButton` with the app's search icon (Lucide `search`), labelled `Find in this card`, with its installed key hint (default ⌘F); a panel's card and a task's Browser tab carry none; the conversation carries one, which finds words in the rounds it has read.
 Pressed, or on ⌘F, the head's meta line, the task's key and the model chip give their place to a find field: the search icon, the words, a count such as `2 of 7` or `No matches` in `--font-mono` at `--text-xs`, then Previous (Lucide `chevron-up`), Next (`chevron-down`) and Close (`x`) as 26 px icon buttons with their key hints.
 The field is 28 px tall on `--surface-input` with a `--line-1` hairline and `--radius-m`, and draws the focus ring round all of it; no row is added and nothing under the head moves.
 Every match is lit in `--accent-dim` and the current one in `--accent` with `--bg-0` words, drawn as highlights over the words and never into them, so they never look like Point at's marks.

@@ -20,7 +20,9 @@ import { FIRSTMATE_RECIPIENT, InboxStore } from "./storage/inboxStore";
 import { seedTask } from "./tasks/seedTask";
 
 // INF-7916 part 2: use the home feed, persisted inbox, real first-mate
-// delivery and supervisor; stand in for system sampling, peer transport and the model.
+// delivery and supervisor; stand in for system sampling, peer transport and
+// the model. The crew's memory groups start off (tests/helpers/bootedCore.ts),
+// so no computer's crew ceiling caps this test's 8 GiB claim.
 it("serves one heavy-run wait and bounds the same hold by join time after admission", async () => {
   const dir = scratchDir("home-line-wait-");
   const provider = await startMockProvider();

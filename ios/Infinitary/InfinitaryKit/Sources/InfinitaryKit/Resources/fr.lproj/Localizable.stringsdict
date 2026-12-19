@@ -1137,6 +1137,42 @@
       <string>%1$@ a %2$ld réinitialisations enregistrées que vous pouvez utiliser maintenant pour renouveler son allocation.</string>
     </dict>
   </dict>
+  <key>cardShareDayCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld jour</string>
+      <key>many</key>
+      <string>%1$ld jours</string>
+      <key>other</key>
+      <string>%1$ld jours</string>
+    </dict>
+  </dict>
+  <key>cardShareDetailCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld fois</string>
+      <key>many</key>
+      <string>%1$ld fois</string>
+      <key>other</key>
+      <string>%1$ld fois</string>
+    </dict>
+  </dict>
   <key>cardSkipStripExempt</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3837,6 +3873,24 @@
       <string>%2$@ supprime maintenant, définitivement, les fichiers gardés de %1$ld tâches.</string>
     </dict>
   </dict>
+  <key>settingsGeneralResetOpenLinks</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld lien de carte partagée prend d’abord fin.</string>
+      <key>many</key>
+      <string>%1$ld liens de carte partagée prennent d’abord fin.</string>
+      <key>other</key>
+      <string>%1$ld liens de carte partagée prennent d’abord fin.</string>
+    </dict>
+  </dict>
   <key>settingsGeneralResetOpenTasks</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3873,6 +3927,96 @@
       <string>%1$ld tâches effacées.</string>
     </dict>
   </dict>
+  <key>settingsHomeUpdateConfirmFollowers</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$@ suit ensuite de lui-même.</string>
+      <key>many</key>
+      <string>%2$@ suivent ensuite d’eux-mêmes.</string>
+      <key>other</key>
+      <string>%2$@ suivent ensuite d’eux-mêmes.</string>
+    </dict>
+  </dict>
+  <key>settingsHomeUpdateStopsJobCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld programme</string>
+      <key>many</key>
+      <string>%1$ld programmes</string>
+      <key>other</key>
+      <string>%1$ld programmes</string>
+    </dict>
+  </dict>
+  <key>settingsHomeUpdateStopsJobs</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld programme en arrière-plan s’arrête au redémarrage.</string>
+      <key>many</key>
+      <string>%1$ld programmes en arrière-plan s’arrêtent au redémarrage.</string>
+      <key>other</key>
+      <string>%1$ld programmes en arrière-plan s’arrêtent au redémarrage.</string>
+    </dict>
+  </dict>
+  <key>settingsHomeUpdateStopsTasks</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld tâche en cours a jusqu’à %2$@ minutes pour terminer ce qu’elle exécute, puis reprend après le redémarrage.</string>
+      <key>many</key>
+      <string>%1$ld tâches en cours ont jusqu’à %2$@ minutes pour terminer ce qu’elles exécutent, puis reprennent après le redémarrage.</string>
+      <key>other</key>
+      <string>%1$ld tâches en cours ont jusqu’à %2$@ minutes pour terminer ce qu’elles exécutent, puis reprennent après le redémarrage.</string>
+    </dict>
+  </dict>
+  <key>settingsHomeUpdateWaitingCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>En attente que %1$ld tâche en cours termine ce qu’elle exécute.</string>
+      <key>many</key>
+      <string>En attente que %1$ld tâches en cours terminent ce qu’elles exécutent.</string>
+      <key>other</key>
+      <string>En attente que %1$ld tâches en cours terminent ce qu’elles exécutent.</string>
+    </dict>
+  </dict>
   <key>settingsIntegrationsActionCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3889,6 +4033,24 @@
       <string>%1$ld actions</string>
       <key>other</key>
       <string>%1$ld actions</string>
+    </dict>
+  </dict>
+  <key>settingsIntegrationsDirectionYesCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld consigne</string>
+      <key>many</key>
+      <string>%1$ld consignes</string>
+      <key>other</key>
+      <string>%1$ld consignes</string>
     </dict>
   </dict>
   <key>settingsIntegrationsHomeLine</key>
@@ -4483,6 +4645,60 @@
       <string>%2$@ montre %1$ld chiffres, et le pic d’équipage vient toujours en tête. Appuyez sur l’un d’eux sur l’image pour le changer.</string>
       <key>other</key>
       <string>%2$@ montre %1$ld chiffres, et le pic d’équipage vient toujours en tête. Appuyez sur l’un d’eux sur l’image pour le changer.</string>
+    </dict>
+  </dict>
+  <key>shareNotesTab</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Notes · %1$ld</string>
+      <key>many</key>
+      <string>Notes · %1$ld</string>
+      <key>other</key>
+      <string>Notes · %1$ld</string>
+    </dict>
+  </dict>
+  <key>shareVotesClosed</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld vote. Le vote est clos.</string>
+      <key>many</key>
+      <string>%1$ld votes. Le vote est clos.</string>
+      <key>other</key>
+      <string>%1$ld votes. Le vote est clos.</string>
+    </dict>
+  </dict>
+  <key>shareVotesSoFar</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld vote pour l’instant. Votez pour voir le résultat.</string>
+      <key>many</key>
+      <string>%1$ld votes pour l’instant. Votez pour voir leur répartition.</string>
+      <key>other</key>
+      <string>%1$ld votes pour l’instant. Votez pour voir leur répartition.</string>
     </dict>
   </dict>
   <key>shellGateFreshCheckLine</key>

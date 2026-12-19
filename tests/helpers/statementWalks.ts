@@ -23,6 +23,8 @@ export const BOUNDED_TABLES: Record<string, string> = {
   card_drafts:
     "rows only for open cards: its triggers delete a card's rows when the card is resolved or removed",
   project_icons: "ProjectIconStore keeps at most one row per project",
+  card_links:
+    "CardLinks.create refuses past the allowance's open links (CARD_LINK_ALLOWANCE), CardLinkStore.open deletes expired rows and End link deletes its row",
 };
 
 /**
