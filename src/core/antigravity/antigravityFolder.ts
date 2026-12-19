@@ -357,7 +357,8 @@ export function prepareAntigravityReadHome(
   mkdirSync(readHome, { recursive: true, mode: 0o700 });
   if (platform !== "win32") chmodSync(readHome, 0o700);
   if (existsSync(join(personHome, ".gemini", ANTIGRAVITY_UNIFIED_SESSION_FILE))) {
-    mkdirSync(join(readHome, ".gemini"), { mode: 0o700 });
+    // A kept home (`keepsAgyFallback`) already holds its `.gemini`.
+    mkdirSync(join(readHome, ".gemini"), { recursive: true, mode: 0o700 });
     writeFileSync(join(readHome, ".gemini", ANTIGRAVITY_UNIFIED_SESSION_FILE), "", {
       mode: 0o600,
     });

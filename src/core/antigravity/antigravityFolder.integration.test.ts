@@ -348,6 +348,26 @@ describe("Antigravity per-account folder isolation", () => {
     },
   );
 
+  it("keeps a sign-in agy wrote in a read home when the person's own home marks a unified sign-in", () => {
+    // Two rules meet here: a read home that holds a sign-in agy saved after a
+    // failed keychain save is kept (FORK.md, "Antigravity's sign-in through
+    // agy's keychain save race"), and a unified sign-in's marker is written
+    // into the read home's `.gemini` (agy #1965, #855), which a kept home has.
+    const person = scratchDir("infinitary-agy-person-");
+    mkdirSync(join(person, ".gemini"), { recursive: true });
+    writeFileSync(join(person, ".gemini", "antigravity-unified-session"), "");
+    const readHome = join(scratchDir("infinitary-agy-account-"), ANTIGRAVITY_READ_HOME);
+    const geminiDir = join(readHome, ".gemini");
+    mkdirSync(antigravityAppDataDir(geminiDir), { recursive: true });
+    writeFileSync(antigravityTokenFile(geminiDir), "agy's own copy");
+    writeFileSync(join(geminiDir, "infinitary-agy-fallback-kept"), "");
+
+    prepareAntigravityReadHome(readHome, person, "linux");
+
+    expect(readFileSync(antigravityTokenFile(geminiDir), "utf8")).toBe("agy's own copy");
+    expect(existsSync(join(geminiDir, "antigravity-unified-session"))).toBe(true);
+  });
+
   it("checks offers on a folder account with file-token storage and keeps the folder intact", async () => {
     const { accountDir, geminiDir, tokenFile } = seedAccountFolder();
     const dir = scratchDir("infinitary-agy-offer-cmd-");

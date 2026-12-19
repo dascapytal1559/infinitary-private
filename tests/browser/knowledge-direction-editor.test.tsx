@@ -289,7 +289,7 @@ test("the Knowledge panel's rule row opens Settings → Knowledge on that rule",
         return () => {};
       },
     },
-    rail: { collapsed: false, show: () => {}, summarize: () => {} },
+    rail: { collapsed: false, show: () => {}, summarize: () => {}, keep: async () => {} },
     asks: { subscribe: () => () => {}, onFocus: () => () => {} },
     point: { openSettings },
   } as unknown as PanelProps;
