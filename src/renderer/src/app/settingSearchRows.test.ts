@@ -23,6 +23,7 @@ const VIEW: ThisMac = {
 function facts(over: Partial<SettingSearchFacts> = {}): SettingSearchFacts {
   return {
     thisMac: HOME,
+    secrets: true,
     dock: true,
     material: true,
     tmux: true,
@@ -92,6 +93,14 @@ it("lists only the rows this kind of window draws", () => {
 
   expect(items("")).not.toContain("stop-command");
   expect(items("", facts({ thisMac: { ...HOME, byCommand: true } }))).toContain("stop-command");
+});
+
+// The bug fixed: Find a setting listed Apple push key in a window without Secrets,
+// where General draws no such row, so choosing it only said this computer has no such setting.
+it("lists Apple push key only where the first mate lives and Secrets is offered", () => {
+  expect(items("apple push")).toEqual(["phone-push-key"]);
+  expect(items("apple push", facts({ secrets: false }))).toEqual([]);
+  expect(items("apple push", facts({ thisMac: VIEW }))).toEqual([]);
 });
 
 // #385's plan, part 3: offered only where its section shows.

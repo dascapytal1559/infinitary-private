@@ -18,6 +18,8 @@ export type SettingSearchRow = {
 /** What decides which rows this window draws and what their sections are called. */
 export type SettingSearchFacts = {
   thisMac: ThisMac | null;
+  /** Settings offers Secrets (`secretsShown`). */
+  secrets: boolean;
   /** This desktop has a Dock (`thisDesktop().dock`). */
   dock: boolean;
   /** This desktop's window can be the system's translucent material (`thisDesktop().material`). */
@@ -44,6 +46,8 @@ export function drawsPlace(place: SettingsPlace, facts: SettingSearchFacts): boo
       return true;
     case "home":
       return home;
+    case "secrets":
+      return home && facts.secrets;
     case "dock":
       return home && facts.dock;
     case "command":

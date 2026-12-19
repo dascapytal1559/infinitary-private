@@ -25,6 +25,7 @@ export type SettingsPlace = {
   /**
    * The kind of window that draws the row, where not every one does: `home`
    * only where the first mate lives, not on a computer that controls it;
+   * `secrets` there only where Settings offers Secrets;
    * `dock` there only on a desktop with a Dock; `command` there only beside
    * a command that runs it (`ThisMac.byCommand`); `resets` where the first
    * mate lives or on a computer that may reset it (`homeResets`); `material`
@@ -39,6 +40,7 @@ export type SettingsPlace = {
    */
   drawnOn?:
     | "home"
+    | "secrets"
     | "dock"
     | "command"
     | "resets"
@@ -111,7 +113,12 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
     title: m.settingsGeneralNotify,
     words: m.settingsPlaceWordsNotifications,
   },
-  { section: "general", item: "phone-push-key", title: m.settingsPushKeyHeading, drawnOn: "home" },
+  {
+    section: "general",
+    item: "phone-push-key",
+    title: m.settingsPushKeyHeading,
+    drawnOn: "secrets",
+  },
   { section: "general", item: "crew-actions", title: m.settingsCrewActions },
   { section: "general", item: "hooks", title: m.settingsHooks },
   {

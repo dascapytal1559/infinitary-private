@@ -153,6 +153,7 @@ function SearchPanel({
   const settings = includeSettings
     ? settingSearchRows(query, {
         thisMac: shell.thisMac,
+        secrets: shell.secretsShown,
         dock: thisDesktop().dock,
         material: thisDesktop().material,
         tmux: saved.preset === "tmux",
