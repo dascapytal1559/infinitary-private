@@ -41,6 +41,7 @@ The explicit `ring` mode remains available for the historical comparison and reg
 Production uses the first orbit even for a small roster; the historical single-ring geometry survives only in explicit `ring` mode.
 Geometry, radius and angular slots follow the existing springs, so an orbit that widens or shrinks glides there.
 A settled boot roster is placed on its planes immediately, without re-emitting already active crewmates.
+The window reads that roster from the whole board at start, on each catch-up and each time its link to the first mate comes back, so a window whose first read was refused while the link was down seats the whole crew once the link returns (`readBoard`, `src/renderer/src/app/store.ts`; `tests/browser/crew-link-back.test.tsx`).
 Waits and tasks with parts come from the board the Tasks panel reads (`tasks.board` through the read executor), so the folded deltas move them as a whole board does, and a gap reads the board again.
 The same board is the roster's last word: a crewmate it no longer lists as active work drifts away, once the board's `seq` has reached the `task_changed` that sent it out (`reconcileCrew`), so a task a failed start erased, which closes with no event of its own, leaves the ring as it leaves the phone's.
 Reduced motion snaps the formation and lifecycle clips to their settled state.
@@ -468,13 +469,13 @@ Each crewmate's label shows one thing, the captain's choice in Settings → Appe
 
 | Choice | The label |
 | --- | --- |
-| Short title, the default | the task's short title as its author wrote it, else its title's first three words with an ellipsis (`taskShortTitle`, `docs/task-record.md`, "A task's short title"), from the crewmate's arrival |
+| Short title, the default | the task's short title as its author wrote it, else its title's first three words with an ellipsis (`taskShortTitle`, `docs/task-record.md`, "A task's short title"), from the crewmate's arrival; a reviewer's reads `Review: ` before its builder's short title while the builder is on the task board, else its own |
 | Model | the current model's display name (dropping a leading "Claude " on the home page via `shortModelName`); empty before a model is assigned |
 | Task key | the task's key, such as `INF-12`, in the code font, from the crewmate's arrival |
 | Off | no label |
 
 Captain-approved after the playable prototype: the label follows each crewmate’s painted frame, 4 px above its glyph sphere, in secondary 11 px text with a 160 px maximum width (`CREW_MODEL_LABEL`, `crew/modelLabels.ts`).
-It follows the sequenced task board (including reroutes and title changes) and, for Model, the available catalog, including by-name offerings (`crewLabelNames`, `crew/useCrewBoard.ts`).
+It follows the sequenced task board (including reroutes, title changes and a builder's new short title on its reviewer's label) and, for Model, the available catalog, including by-name offerings (`crewLabelNames`, `crew/useCrewBoard.ts`).
 An unknown model falls back to its ID; before assignment a model label stays empty (captain: “when it's not assigned yet, just leave it empty”).
 Every letter of every label carries a 1 px ring of the stage's colour (`--bg-0` at 90%), so a label reads over whatever passes under it, a project's sun above all, whose colours a blur alone keeps (captain's picked answer: the halo “on every label, all the time”).
 The ring is a 2 px stroke painted under each letter's fill; the words' clip box is 4 px wider each side and 3 px taller each way than the line, with matching negative margins, so the ring is not cut and nothing moves.

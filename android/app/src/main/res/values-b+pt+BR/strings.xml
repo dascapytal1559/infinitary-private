@@ -549,6 +549,7 @@
     <string name="batchesPanelHoldMergeWay">Retido desde as %1$s: os ajustes de mesclagem do seu projeto recusam esta forma de mesclar</string>
     <string name="batchesPanelHoldRefused">Retido desde as %2$s: a mesclagem foi recusada (%1$s)</string>
     <string name="batchesPanelHoldRules">Retido desde as %1$s: as regras de branch do seu projeto recusam a mesclagem</string>
+    <string name="batchesPanelHoldUnconfirmed">Retido desde as %1$s: a mesclagem não foi confirmada onde seu projeto fica, e a solicitação de pull continua aberta</string>
     <string name="batchesPanelHours">%1$s h %2$s min</string>
     <string name="batchesPanelInQueue">na fila de mesclagem</string>
     <string name="batchesPanelLastDay">Último dia</string>
@@ -564,6 +565,7 @@
     <string name="batchesPanelMembersLabel">Alterações neste lote</string>
     <string name="batchesPanelMerged">mesclado</string>
     <string name="batchesPanelMergedNumber">#%1$s mesclado</string>
+    <string name="batchesPanelMerging">mesclando há %1$s</string>
     <plurals name="batchesPanelMinutes">
         <item quantity="one">%1$s min</item>
         <item quantity="many">%1$s min</item>
@@ -658,6 +660,12 @@
     <string name="batchesPanelStartNow">Começar agora</string>
     <string name="batchesPanelStateChecking">Verificando desde as %1$s</string>
     <string name="batchesPanelStateCombining">Combinando as alterações de novo sobre o branch principal mais recente</string>
+    <plurals name="batchesPanelStateMergeFailing">
+        <item quantity="one">Verificações aprovadas; mesclando desde as %3$s. A mesclagem falhou uma vez onde o projeto fica; o app continua tentando (%2$s)</item>
+        <item quantity="many">Verificações aprovadas; mesclando desde as %3$s. A mesclagem falhou %1$s vezes onde o projeto fica; o app continua tentando (%2$s)</item>
+        <item quantity="other">Verificações aprovadas; mesclando desde as %3$s. A mesclagem falhou %1$s vezes onde o projeto fica; o app continua tentando (%2$s)</item>
+    </plurals>
+    <string name="batchesPanelStateMerging">Verificações aprovadas; mesclando desde as %1$s</string>
     <string name="batchesPanelStateOpening">Abrindo a solicitação de pull do lote</string>
     <string name="batchesPanelStateQueue">Passou nas verificações e espera na fila de mesclagem do seu projeto</string>
     <string name="batchesPanelStateWaitsForWords">Verificações aprovadas; esperando desde as %2$s que o tripulante de %1$s responda às suas palavras mais recentes</string>
@@ -725,6 +733,7 @@
     <string name="batchesPanelWhoRule">Uma regra onde seu projeto fica o retém, como uma revisão obrigatória.</string>
     <string name="batchesPanelWhoSentBack">%1$s tirou as alterações que falharam e está corrigindo o resto.</string>
     <string name="batchesPanelWhoStalled">Nada está movendo este lote: %1$s parou e nenhuma verificação está rodando.</string>
+    <string name="batchesPanelWhoUnconfirmed">Onde seu projeto fica, a mesclagem não foi confirmada. Nada foi enviado de novo: Tentar de novo envia uma nova mesclagem.</string>
     <string name="batchesReadWords">seus lotes de alterações aprovadas</string>
     <string name="bedrockAddressInvalid">Esse endereço não pode ser usado: escreva-o inteiro, começando com https://, sem login, consulta ou #.</string>
     <string name="bedrockAddressMoved">%1$s agora aponta para um lugar diferente de quando você o aprovou. Faça login no Amazon Bedrock de novo para aprová-lo.</string>
@@ -996,6 +1005,7 @@
     <string name="cardConsentReaches">Alcance</string>
     <string name="cardConsentReachesAll">Todos os projetos e seu espaço de trabalho pessoal</string>
     <string name="cardConsentReachesNamed">Os projetos que ele nomeia</string>
+    <string name="cardConsentReachesProject">As orientações do seu imediato e as tarefas de %1$s</string>
     <string name="cardConsentReads">Lê</string>
     <string name="cardConsentReadsList">Lê %1$s</string>
     <string name="cardConsentReadsNothing">Não lê nada seu</string>
@@ -1016,6 +1026,7 @@
     </plurals>
     <string name="cardConsentTurnBackOn">Você pode ativá-lo de novo.</string>
     <string name="cardConsentTurnsOff">Desativa</string>
+    <string name="cardConsentTurnsOffInProject">Só nas tarefas de %1$s, enquanto este manual estiver ativado.</string>
     <string name="cardConsentUses">Usa</string>
     <plurals name="cardConsentUsesActions">
         <item quantity="one">%2$s, ação %3$s, sob a regra dela em Ajustes → Integrações.</item>
@@ -1041,6 +1052,13 @@
     <string name="cardCrewmateSendFailed">Não foi possível enviar esta linha agora.</string>
     <string name="cardCrewmateSurface">Tripulante</string>
     <string name="cardDecline">Recusar</string>
+    <string name="cardEndedClose">Fechar</string>
+    <string name="cardEndedCloseCard">Fechar cartão</string>
+    <string name="cardEndedCloseRest">Fechar · nada nele aguarda você</string>
+    <string name="cardEndedLineCrewmate">O tripulante encerrou este cartão. Nada nele aguarda você.</string>
+    <string name="cardEndedLineCrewmateReason">O tripulante encerrou este cartão: %1$s. Nada nele aguarda você.</string>
+    <string name="cardEndedLineFirstmate">Seu imediato encerrou este cartão. Nada nele aguarda você.</string>
+    <string name="cardEndedLineFirstmateReason">Seu imediato encerrou este cartão: %1$s. Nada nele aguarda você.</string>
     <string name="cardEndedSettledLine">Resolvido pela sua resposta: %1$s. Nada nele aguarda você.</string>
     <string name="cardFileInChange">na mudança</string>
     <string name="cardFileInFolder">salvo na pasta %1$s</string>
@@ -1078,6 +1096,9 @@
     <string name="cardFirstmateCrewOnlyTitle">Seu imediato passou para %1$s</string>
     <string name="cardGateStripHeading">%1$s deixa esta chamada interrompida rodar uma vez</string>
     <string name="cardGateStripNote">Nada roda antes do seu clique. A mesma chamada de novo precisa de outro sim.</string>
+    <string name="cardGotIt">Entendi</string>
+    <string name="cardGotItRest">Entendi · a nota fica salva</string>
+    <string name="cardGotItRestRecord">Entendi · a nota fica no registro de %1$s</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="one">Mais %1$s projeto</item>
@@ -1117,8 +1138,35 @@
     <string name="cardLeaveHide">Ocultar</string>
     <string name="cardLeaveHidePanelRest">Ocultar · a visualização continua disponível</string>
     <string name="cardLeaveHideRest">Ocultar · a tarefa continua</string>
+    <string name="cardLinkInputEmpty">Nada chegou pelo link ainda.</string>
+    <string name="cardLinkInputLead">Pessoas com o link escreveram isto. Os nomes são o que elas digitaram, e ninguém os verificou.</string>
+    <string name="cardLinkInputOpen">Pelo link: %1$s</string>
+    <string name="cardLinkInputTitle">Pelo link</string>
+    <string name="cardLinkInputVotes">Votos</string>
+    <plurals name="cardLinkNoteCount">
+        <item quantity="one">%1$s nota</item>
+        <item quantity="many">%1$s de notas</item>
+        <item quantity="other">%1$s notas</item>
+    </plurals>
+    <string name="cardLinkNoteOnCard">Sobre o cartão inteiro</string>
+    <string name="cardLinkNoteOnPicture">Sobre uma imagem</string>
+    <string name="cardLinkNoteOnWords">Sobre “%1$s”</string>
+    <string name="cardLinkNoteQuote">Uma pessoa com o link, %1$s, escreveu:</string>
+    <string name="cardLinkNoteRemove">Remover</string>
+    <string name="cardLinkNoteRemoveFailed">Não foi possível acessar o serviço de compartilhamento. A nota não foi removida.</string>
+    <string name="cardLinkNoteUse">Usar na minha resposta</string>
     <string name="cardLinkRefused">O Infinitary não abriu este endereço</string>
     <string name="cardLinkRefusedDismiss">Dispensar</string>
+    <plurals name="cardLinkVoteCount">
+        <item quantity="one">%1$s voto</item>
+        <item quantity="many">%1$s de votos</item>
+        <item quantity="other">%1$s votos</item>
+    </plurals>
+    <plurals name="cardLinkVotesFromLink">
+        <item quantity="one">%1$s voto pelo link</item>
+        <item quantity="many">%1$s de votos pelo link</item>
+        <item quantity="other">%1$s votos pelo link</item>
+    </plurals>
     <string name="cardModelAndEffort">%2$s · Raciocínio: %1$s</string>
     <string name="cardModelCreditsMove">Mudar seu imediato para %1$s até lá?</string>
     <string name="cardModelCreditsOthers">Os outros modelos ainda têm franquia, e suas mensagens ficam guardadas.</string>
@@ -1585,6 +1633,8 @@
     <string name="commandCardsFindWords">buscar, procurar, palavras, texto, resultado, destacar</string>
     <string name="commandCardsGoTo">Ir para um cartão</string>
     <string name="commandCardsGoToWords">alternar, abrir, ir, listar</string>
+    <string name="commandCardsLinkInput">Mostrar o que chegou pelo link</string>
+    <string name="commandCardsLinkInputWords">votos, notas, pessoas, comentários, link, web</string>
     <string name="commandCardsMaximize">Maximizar ou restaurar o cartão</string>
     <string name="commandCardsMaximizeWords">cheia, tela, ampliar, expandir, maior</string>
     <string name="commandCardsMinimize">Deixar o cartão de lado</string>
@@ -1854,6 +1904,7 @@
     <string name="correctionOfferYourCorrection">Sua correção</string>
     <string name="crewAPart">Uma parte</string>
     <string name="crewFirstmateLabel">Imediato - %1$s</string>
+    <string name="crewLabelReview">Revisão: %1$s</string>
     <string name="crewLabels">Rótulos da tripulação</string>
     <string name="crewNextComputers">Próximos computadores</string>
     <string name="crewNextProjects">Próximos projetos</string>
@@ -1926,6 +1977,8 @@
     <string name="crewmateMoveReviewReadsValidation">a revisão independente ler a validação ao vivo</string>
     <string name="crewmateMoveSourceConfirms">%1$s confirmar a mudança</string>
     <string name="crewmateMoveSourceSilent">%1$s está conectado, mas não responde, então a mudança não pode continuar lá</string>
+    <string name="crewmateMoveSpentThere">A franquia de %2$s em %1$s acabou; ela renova às %3$s.</string>
+    <string name="crewmateMoveSpentThereUnread">A franquia de %2$s em %1$s acabou, e nenhuma leitura diz quando ela renova.</string>
     <string name="crewmateNoOutput">sem saída</string>
     <string name="crewmateNoResult">sem resultado</string>
     <string name="crewmateOpen">abrir</string>
@@ -2370,6 +2423,21 @@
     <string name="displayXvfbSaid">O Xvfb disse: %1$s</string>
     <string name="displayXvfbSilent">O Xvfb parou sem dizer por quê.</string>
     <string name="displayXvfbSlow">O Xvfb ainda estava iniciando quando o Infinitary parou de esperar por ele.</string>
+    <string name="draftOnlyAsks">Ao clicar, você pede uma revisão a %1$s.</string>
+    <string name="draftOnlyButton">Enviar apenas para revisão</string>
+    <string name="draftOnlyDenied">O servidor negou a permissão para enviar este rascunho para revisão.</string>
+    <string name="draftOnlyEligible">Sem pedidos automáticos. Pode aprovar: %1$s.</string>
+    <string name="draftOnlyMergeHold">Enviar um rascunho para revisão não autoriza o merge. O merge exige uma decisão separada.</string>
+    <string name="draftOnlyMissing">O servidor não encontrou o rascunho.</string>
+    <string name="draftOnlyMoved">A versão mudou durante o pedido. Os revisores podem ver a versão mais recente. Nenhuma mesclagem foi aprovada.</string>
+    <string name="draftOnlyNotSent">O rascunho mudou ou não pôde ser verificado. Nenhum pedido foi enviado.</string>
+    <string name="draftOnlyOfferEnded">Esta opção não corresponde mais a um rascunho a enviar. A equipe poderá mostrar outro cartão após verificar a solicitação atual.</string>
+    <string name="draftOnlyRecipientsUnknown">O servidor não informou a quem seria pedida a revisão.</string>
+    <string name="draftOnlyRefused">O servidor recusou a solicitação de enviar o rascunho para revisão.</string>
+    <string name="draftOnlySignIn">O servidor não aceitou o login. O rascunho não foi enviado para revisão.</string>
+    <string name="draftOnlyUnavailable">Um erro temporário do servidor impediu o envio do rascunho para revisão.</string>
+    <string name="draftOnlyUnknown">O aplicativo não conseguiu confirmar se o rascunho ficou pronto. Não repetirá o pedido.</string>
+    <string name="draftOnlyUnsupported">O servidor não permite enviar este rascunho para revisão.</string>
     <string name="feedAddRefusedNowhere">Não foi possível adicionar \"%1$s\": a política da sua organização não permite adicionar manuais e painéis de lugar nenhum.</string>
     <string name="feedAddRefusedSources">Não foi possível adicionar \"%2$s\": a política da sua organização só permite adicionar manuais e painéis de %1$s.</string>
     <string name="feedAddRefusedUnreadable">Não foi possível adicionar \"%1$s\": não foi possível ler uma origem da política da sua organização, então nenhum manual ou painel pode ser adicionado de lugar nenhum.</string>
@@ -2465,6 +2533,8 @@
     <string name="feedContainerStopped">Parada: nada dentro dela foi adiante</string>
     <string name="feedCrewMemoryHeld">%1$s desacelerado: limite de memória atingido</string>
     <string name="feedCrewMemoryHeldAny">Programas desta tarefa desacelerados: limite de memória atingido</string>
+    <string name="feedCrewMemoryRefused">Mais memória negada a %1$s: limite de memória atingido</string>
+    <string name="feedCrewMemoryRefusedAny">Mais memória negada a um programa: limite de memória atingido</string>
     <string name="feedCrewMemoryStopped">O computador parou %1$s: memória esgotada</string>
     <string name="feedCrewMemoryStoppedAny">O computador parou um programa: memória esgotada</string>
     <string name="feedDeliveryBatched">solicitação de pull em lote</string>
@@ -2482,7 +2552,10 @@
     <string name="feedFileSettingsCleared">Projeto %2$s · seu .infinitary/settings.json em %1$s não define mais nada, então as configurações salvas do projeto voltam a valer.</string>
     <string name="feedFileSettingsWaiting">Projeto %2$s · seu .infinitary/settings.json mudou em %1$s numa alteração que você não mesclou. Aplique-a em Ajustes → Projetos.</string>
     <string name="feedFinished">Concluída</string>
+    <string name="feedFirstMateMovedKeptConversation">Seu imediato passou para %2$s (%1$s); ele mantém a conversa.</string>
+    <string name="feedFirstMateMovedNewConversation">Seu imediato passou para %2$s (%1$s); ele começa uma nova conversa lá.</string>
     <string name="feedFirstMateProblem">Imediato · problema: %1$s</string>
+    <string name="feedFirstMateRenewedInstructions">As instruções do seu imediato mudaram, então ele continua em uma nova conversa em %2$s (%1$s).</string>
     <string name="feedFirstMateSaid">Imediato: %1$s</string>
     <string name="feedFirstMateSet">Imediato · %1$s</string>
     <string name="feedFirstmateStepFiled">Registrada para seu imediato quando %1$s foi mesclada, como o cartão de mesclagem listava</string>
@@ -2679,6 +2752,7 @@
     <string name="integrationsAskChangeProject">Alterar as configurações do próprio projeto</string>
     <string name="integrationsAskChangeTitle">Permitir uma alteração no %1$s?</string>
     <string name="integrationsAskDeny">Agora não</string>
+    <string name="integrationsAskFirstLine">Ações da tripulação está em Perguntar antes, então cada alteração ou envio pede sua permissão uma vez.</string>
     <string name="integrationsAskOnce">Só desta vez</string>
     <string name="integrationsAskOnceLine">Só esta solicitação</string>
     <string name="integrationsAskProject">Projeto</string>
@@ -2718,6 +2792,8 @@
     <string name="integrationsConnectOfferOpen">Abra Integrações para fazer login em %1$s.</string>
     <string name="integrationsConnectOfferTitle">Conectar %1$s</string>
     <string name="integrationsForgeSignedIn">Login feito no %1$s.</string>
+    <string name="integrationsGoogleAccountGone">Essa conta do Google não está mais conectada.</string>
+    <string name="integrationsGoogleAccountTaken">%1$s já está conectada. Na página do Google, escolha a conta que você quer adicionar.</string>
     <string name="integrationsGoogleAgentOn">O Google agora aceita seu cliente.</string>
     <string name="integrationsGoogleAgentRefused">Marque seu cliente para agentes</string>
     <string name="integrationsGoogleAgentRefusedDetail">Os servidores do Gmail, da Agenda e do Drive do Google só aceitam um cliente marcado para um agente com IA. Abra seu cliente no Google Cloud, marque “Use this client for an AI-powered agent” e salve. O Infinitary verifica de novo quando você voltar.</string>
@@ -2736,6 +2812,12 @@
         <item quantity="other">O Google ainda não os ativou. Isso pode levar alguns minutos depois de Enable. O Infinitary continua verificando.</item>
     </plurals>
     <string name="integrationsGoogleOpenCloud">Abrir o Google Cloud</string>
+    <string name="integrationsGoogleOtherAccountAdd">Adicionar %1$s</string>
+    <string name="integrationsGoogleOtherAccountGone">Esse login expirou. Entre novamente para adicionar a conta.</string>
+    <string name="integrationsGoogleOtherAccountLead">Você entrou como %1$s na página do Google, então %2$s continua como estava. Adicionar %1$s como outra conta do Google?</string>
+    <string name="integrationsGoogleOtherAccountNotNow">Agora não</string>
+    <string name="integrationsGoogleRemoveCancel">Cancelar</string>
+    <string name="integrationsGoogleRemoveOthers">Remover %1$s também exclui o conteúdo do Google que seu imediato e sua tripulação leram pelas suas outras contas do Google.</string>
     <string name="integrationsGoogleServiceCalendar">Agenda</string>
     <string name="integrationsGoogleServiceDocs">Documentos</string>
     <string name="integrationsGoogleServiceDrive">Drive</string>
@@ -2786,6 +2868,8 @@
     <string name="integrationsGoogleTurnOnSteps">Toque em Ativar no Google Cloud e depois em Next e Enable na página do Google. O Infinitary verifica de novo quando você voltar.</string>
     <string name="integrationsGoogleWithoutDrive">Drive, Documentos e Planilhas não adicionados</string>
     <string name="integrationsGoogleWithoutDriveDetail">Seu login do Google deixa de fora o Drive, o Documentos e o Planilhas. O Gmail e a Agenda continuam funcionando. Para adicioná-los, faça login de novo e toque em Select all na página do Google.</string>
+    <string name="integrationsGroupNone">%1$s não tem nesse grupo ações que um toque define.</string>
+    <string name="integrationsGroupSendsAsk">Um envio chega a outras pessoas, então tocar num grupo só define envios como “Pergunta a você”. Permita um envio na própria linha.</string>
     <string name="integrationsMcpAdd">Adicionar %1$s</string>
     <string name="integrationsMcpBlocked">Bloqueado pela sua organização</string>
     <string name="integrationsMcpBlockedDetail">A política da sua organização não permite este servidor MCP, então ele não inicia. As chaves e o login dele são mantidos. Remova-o ou peça à sua organização que o permita.</string>
@@ -2902,6 +2986,16 @@
     <string name="keptGuidance">Ainda não é possível mesclar: o tripulante ainda não disse se suas palavras mais recentes mudam o trabalho que você aprovou. Sua mesclagem está guardada e acontece assim que ele disser que não mudam.</string>
     <string name="keptHostQueue">Aguardando a fila de mesclagem: o %1$s colocou esta versão na fila de mesclagem do seu projeto. Sua mesclagem está guardada. O %1$s vai mesclá-la depois que as verificações da fila passarem.</string>
     <string name="keptHostRemoved">Ainda não é possível mesclar: o %1$s tirou esta versão da fila de mesclagem do seu projeto sem mesclá-la. Sua mesclagem está guardada. Uma versão corrigida pelo tripulante volta para a fila.</string>
+    <string name="keptOpenWork">Ainda não é possível mesclar: %1$s. Sua mesclagem está guardada e acontece assim que esse trabalho for encerrado.</string>
+    <string name="keptOpenWorkChecks">Ainda não é possível mesclar: %1$s, e nem todas as verificações passaram. Sua mesclagem está guardada e acontece assim que esse trabalho for encerrado e as verificações passarem.</string>
+    <string name="keptOpenWorkChecksFailed">Ainda não é possível mesclar: %1$s, e as verificações falharam. Sua mesclagem está guardada. Uma correção traz uma nova versão com novas verificações: se ela mudar o trabalho, o tripulante pergunta de novo em um novo cartão, a menos que a tarefa mescle por conta própria; caso contrário, sua mesclagem acontece assim que esse trabalho for encerrado e as verificações passarem.</string>
+    <plurals name="keptOpenWorkParts">
+        <item quantity="one">a parte %2$s dela ainda está aberta</item>
+        <item quantity="many">as partes %2$s dela ainda estão abertas</item>
+        <item quantity="other">as partes %2$s dela ainda estão abertas</item>
+    </plurals>
+    <string name="keptOpenWorkUnnamed">ela aguarda primeiro o encerramento de outro trabalho</string>
+    <string name="keptOpenWorkWaits">ela aguarda primeiro o encerramento de %1$s</string>
     <string name="keptProtected">Ainda não é possível mesclar: o %1$s a retém por uma revisão obrigatória ou outra regra do branch principal. Sua mesclagem está guardada e acontece assim que o %1$s permitir.</string>
     <string name="keptQuestions">Ainda não é possível mesclar: a revisão ainda aguarda sua resposta. Sua mesclagem está guardada e acontece assim que você responder.</string>
     <string name="keptQueueOwn">Aguardando a verificação em lote: esta versão é mesclada com suas outras alterações aprovadas, como uma única solicitação de pull em lote. Sua mesclagem está guardada. O app mescla o lote depois que as verificações passarem.</string>
@@ -3304,6 +3398,12 @@
     <string name="mergeHeldOther">Outra solicitação de pull virou a mudança atual desta tarefa depois que este cartão apareceu. Mesclar volta quando o cartão mostrá-la.</string>
     <string name="mergeHeldPushed">Uma versão mais recente recebeu push depois que este cartão apareceu. Mesclar volta quando o cartão mostrar a versão mais recente.</string>
     <string name="mergeHeldUnpushed">O branch desta tarefa tem commits mais recentes que não receberam push. Mesclar volta quando o tripulante fizer push deles e mostrar este cartão de novo.</string>
+    <string name="mergeReadingAllLow">Uma diretriz mescla uma mudança só quando todos os riscos são baixos.</string>
+    <string name="mergeReadingAskAnyHigh">Uma diretriz deixa a seu critério uma mudança com algum risco alto.</string>
+    <string name="mergeReadingAskHigh">Uma diretriz deixa a seu critério uma mudança avaliada como alta em %1$s.</string>
+    <string name="mergeReadingAskNotAllLow">Uma diretriz deixa uma mudança a seu critério, a menos que todos os riscos sejam baixos.</string>
+    <string name="mergeReadingNoHigh">Uma diretriz mescla uma mudança só quando nenhum risco é alto.</string>
+    <string name="mergeReadingNone">Uma diretriz não cita nenhuma avaliação de risco.</string>
     <string name="mergeRecheckAsk">%1$s, e ao relê-las nesta versão, sua diretriz %2$s deixa esta mesclagem a seu critério</string>
     <string name="mergeRecheckDirectionAdded">a diretriz %1$s foi adicionada</string>
     <string name="mergeRecheckDirectionChanged">a diretriz %1$s mudou</string>
@@ -3610,6 +3710,8 @@
     <string name="nowPanelTagsChooseProject">Escolha um projeto para ver as etiquetas dele</string>
     <string name="nowPanelTagsNoProject">Nenhum projeto tem etiquetas ainda</string>
     <string name="nowPanelTagsNoneYet">%1$s ainda não tem etiquetas</string>
+    <string name="panelAllow">Permitir</string>
+    <string name="panelAsksMore">Uma versão mais nova de %1$s pede para ler ou fazer mais. Este painel continua mostrando a versão que você adicionou até você permitir a nova.</string>
     <string name="panelBackgroundExited">O trabalho em segundo plano deste painel parou.</string>
     <string name="panelBackgroundPaused">O trabalho em segundo plano deste painel está pausado: ele foi feito para uma versão anterior do app.</string>
     <string name="panelBackgroundStopped">O trabalho em segundo plano deste painel parou de responder.</string>
@@ -3729,6 +3831,7 @@
     <string name="panelMarkDeclined">Você escolheu Agora não no %1$s</string>
     <string name="panelMarkDetails">Sobre %1$s</string>
     <string name="panelMarkFailing">As leituras em segundo plano falham desde %1$s</string>
+    <string name="panelMarkMore">A versão nova pede mais</string>
     <string name="panelMarkPaused">Trabalho em segundo plano pausado</string>
     <string name="panelMarkStopped">Trabalho em segundo plano parado</string>
     <string name="panelMountFailed">Não foi possível abrir este painel.</string>
@@ -3858,6 +3961,24 @@
     <string name="phoneAskedReplied">Você respondeu</string>
     <string name="phoneAskedRepliedOn">Você respondeu em “%1$s”</string>
     <string name="phoneAskedSaid">Você disse</string>
+    <string name="phoneCallAgain">Ligar de novo</string>
+    <string name="phoneCallBusy">Já há uma ligação em andamento em outro lugar.</string>
+    <string name="phoneCallConnecting">Conectando…</string>
+    <string name="phoneCallControls">Ligação com seu imediato</string>
+    <string name="phoneCallDropped">A ligação caiu.</string>
+    <string name="phoneCallEnd">Encerrar ligação</string>
+    <string name="phoneCallLeft">A ligação terminou quando você saiu do app.</string>
+    <string name="phoneCallLevel">Nível da voz ao vivo</string>
+    <string name="phoneCallMicrophoneOff">O Infinitary não pode usar o microfone. Permita o Microfone para o Infinitary em Ajustes.</string>
+    <string name="phoneCallMute">Silenciar</string>
+    <string name="phoneCallMuted">Silenciado</string>
+    <string name="phoneCallNoModel">Escolha primeiro um modelo de voz ao vivo em %1$s, em Ajustes → Inteligência.</string>
+    <string name="phoneCallNotStarted">A ligação não pôde começar.</string>
+    <string name="phoneCallOpenSettings">Abrir Ajustes</string>
+    <string name="phoneCallPlaceholder">Fale, ou digite</string>
+    <string name="phoneCallSpoken">Dito em uma ligação</string>
+    <string name="phoneCallStart">Ligar para seu imediato</string>
+    <string name="phoneCallUnavailable">O login ou a chave do modelo de voz ao vivo não existe mais. Verifique em %1$s, em Ajustes → Inteligência.</string>
     <string name="phoneCardBrowser">Navegador</string>
     <string name="phoneCardFileMismatch">O arquivo que chegou não corresponde a este cartão. Tente de novo.</string>
     <string name="phoneCardFileProgress">%1$s de %2$s</string>
@@ -3887,7 +4008,6 @@
     <string name="phoneCardsChoosePhotos">Escolher fotos</string>
     <string name="phoneCardsChosen">Escolhido</string>
     <string name="phoneCardsDoThisOn">Faça isso em %1$s.</string>
-    <string name="phoneCardsKindEnded">Encerrado</string>
     <string name="phoneCardsPagerPast">Cartão anterior</string>
     <string name="phoneCardsPagerPosition">%1$s de %2$s</string>
     <string name="phoneCardsPhotoNotAdded">Não foi possível adicionar esta foto. Escolha outra.</string>
@@ -3991,6 +4111,7 @@
     <string name="phoneFormatMinutes">%1$s min</string>
     <string name="phoneFormatNow">agora</string>
     <string name="phoneFormatUnderMinute">menos de 1 min</string>
+    <string name="phoneGoogleAddAccount">Adicionar outra conta do Google</string>
     <string name="phoneGoogleInvite">Deixe seu imediato em %1$s ler o Gmail, o Calendário e o Drive. O login fica em %1$s.</string>
     <string name="phoneGoogleSetupStays">O Infinitary guarda a chave secreta do cliente em Segredos no %1$s. Seu imediato e sua tripulação nunca a veem.</string>
     <string name="phoneGoogleSetupStepFile">Escolha o arquivo que o Google baixou ou cole o conteúdo dele.</string>
@@ -4097,6 +4218,7 @@
     <string name="phonePromptCamera">O Infinitary lê o código que você abre em Dispositivos no seu computador para que este celular possa se conectar a ele, e tira as fotos que você adiciona a uma resposta.</string>
     <string name="phonePromptFaceId">O Infinitary pede o Face ID antes de cada uso dos seus segredos que você permitir neste dispositivo.</string>
     <string name="phonePromptLocalNetwork">O Infinitary encontra seu computador e lê os cartões e a Atividade dele na sua rede, e lista aqui os computadores com a Sessão Remota ativada quando você se conecta por um endereço.</string>
+    <string name="phonePromptMicrophone">Durante uma ligação com seu imediato, o Infinitary envia o que você diz ao seu computador e, dali, ao modelo de voz ao vivo que você escolheu.</string>
     <string name="phonePromptPhotosAdd">O Infinitary salva nas suas fotos uma imagem ou um vídeo do arquivo de um cartão quando você escolhe.</string>
     <string name="phonePushAskLine">%1$s lacra cada cartão e resposta novos só para este %2$s. O retransmissor do Infinitary os repassa à Apple e não consegue lê-los.</string>
     <string name="phonePushAskLineGoogle">%1$s lacra cada cartão e resposta novos só para este %2$s. O retransmissor do Infinitary os repassa à Google e não consegue lê-los.</string>
@@ -4745,6 +4867,13 @@
     <string name="placeHeldRoomWait">Aguardando espaço reservado para outras tarefas que estão começando. O trabalho existente fica onde começou.</string>
     <string name="placeHere">aqui</string>
     <string name="placeHoldWait">Aguardando suas diretrizes permanentes deixarem %1$s assumir. O trabalho existente fica onde começou.</string>
+    <string name="placeHoursMoveAsked">Passa de %2$s para %3$s no fim do turno, como diz sua diretriz permanente: “%1$s”.</string>
+    <string name="placeHoursMoveAskedPlain">Passa de %1$s para %2$s no fim do turno: suas diretrizes permanentes não permitem mais %1$s agora.</string>
+    <string name="placeHoursMoved">Passou de %2$s para %3$s, como diz sua diretriz permanente: “%1$s”.</string>
+    <string name="placeHoursMovedPlain">Passou de %1$s para %2$s: suas diretrizes permanentes não permitem mais %1$s agora.</string>
+    <string name="placeHoursPaused">Pausada em %1$s até sua diretriz permanente deixar um computador assumir: “%2$s”. As mensagens para ela aguardam.</string>
+    <string name="placeHoursPausedPlain">Pausada em %1$s até suas diretrizes permanentes deixarem um computador assumir. As mensagens para ela aguardam.</string>
+    <string name="placeHoursResumed">Continua em %1$s: suas diretrizes permanentes voltam a permitir lá.</string>
     <string name="placeModelWait">Aguardando um computador com um modelo que possa assumir esta tarefa. O trabalho existente fica onde começou.</string>
     <string name="placeNamedModelWait">Aguardando um computador cujos logins ofereçam %1$s, o modelo que você pediu. O trabalho existente fica onde começou.</string>
     <string name="placeOn">em %1$s</string>
@@ -4831,7 +4960,9 @@
     <string name="projectFilesFaultUnknownKey">%2$s tem a chave %1$s, que um arquivo de projeto não aceita.</string>
     <string name="projectFilesFaultUnpaired">%2$s não tem %1$s ao lado.</string>
     <string name="projectFilesFaultsTitle">Problemas nos arquivos do projeto no commit %1$s</string>
+    <string name="projectFilesHeldPanel">O painel %1$s mantém a última versão adicionada.</string>
     <string name="projectFilesHeldRule">A regra %1$s mantém a última versão aplicada.</string>
+    <string name="projectFilesHeldRunbook">O manual %1$s mantém a última versão aplicada.</string>
     <string name="projectFilesHeldSettings">Os ajustes mantêm a última versão aplicada.</string>
     <string name="projectFilesLearnMore">Saiba mais</string>
     <string name="projectFilesMergeAdd">Mesclar adiciona a regra %1$s, desativada.</string>
@@ -4840,10 +4971,18 @@
     <string name="projectFilesMergeChecksOn">A mesclagem passa a exigir verificações nas solicitações de pull deste repositório.</string>
     <string name="projectFilesMergeChecksRemoved">A mesclagem devolve Exigir verificações nas solicitações de pull ao valor salvo no app.</string>
     <string name="projectFilesMergeOther">Mesclar altera %1$s, que o app não lê.</string>
+    <string name="projectFilesMergePanelAdd">Mesclar adiciona o painel %1$s a %2$s, desativado.</string>
+    <string name="projectFilesMergePanelAddHere">Mesclar adiciona o painel %1$s a este projeto, desativado.</string>
+    <string name="projectFilesMergePanelChange">Mesclar altera o painel %1$s; uma versão que pede para ler ou fazer mais espera você permitir.</string>
+    <string name="projectFilesMergePanelRemove">Mesclar remove o painel %1$s.</string>
     <string name="projectFilesMergePrompt">Mesclar altera o prompt da regra %1$s.</string>
     <string name="projectFilesMergeRemove">Mesclar remove a regra %1$s.</string>
     <string name="projectFilesMergeRigor">A mesclagem define o cuidado deste repositório como %1$s.</string>
     <string name="projectFilesMergeRigorRemoved">A mesclagem devolve o cuidado deste repositório ao valor salvo no app.</string>
+    <string name="projectFilesMergeRunbookAdd">Mesclar adiciona o manual %2$s a %1$s, desativado.</string>
+    <string name="projectFilesMergeRunbookAddHere">Mesclar adiciona o manual %1$s a este projeto, desativado.</string>
+    <string name="projectFilesMergeRunbookChange">Mesclar altera %1$s do manual %2$s.</string>
+    <string name="projectFilesMergeRunbookRemove">Mesclar remove o manual %1$s.</string>
     <string name="projectFilesMergeScope">A mesclagem altera o escopo deste repositório.</string>
     <string name="projectFilesMergeScopeRemoved">A mesclagem devolve o escopo deste repositório ao salvo no app.</string>
     <string name="projectFilesMergeSettings">Mesclar altera o arquivo de ajustes do projeto.</string>
@@ -4854,6 +4993,11 @@
     <string name="projectFilesPendingRemoved">Os arquivos foram removidos no commit %1$s, em uma alteração que você não mesclou. Aplicar exclui a automação.</string>
     <string name="projectFilesRuleDelete">Esta automação vem de %1$s e %2$s no repositório do projeto. Para excluí-la, remova esses arquivos do branch padrão.</string>
     <string name="projectFilesRuleRefused">Esta automação vem de %1$s e %2$s no repositório do projeto. Para alterá-la, altere esses arquivos no branch padrão.</string>
+    <string name="projectFilesRunbookPartCrew">seções da tripulação</string>
+    <string name="projectFilesRunbookPartGuide">guia do imediato</string>
+    <string name="projectFilesRunbookPartManifest">manifesto</string>
+    <string name="projectFilesRunbookPartOther">outros arquivos</string>
+    <string name="projectFilesRunbookPartSkills">habilidades</string>
     <string name="projectFilesSettingAppValue">Salvo no app</string>
     <string name="projectFilesSettingEmpty">Nenhum</string>
     <string name="projectFilesSettingFrom">De %2$s em %1$s. Para mudar isto, mude esse arquivo no branch padrão.</string>
@@ -4937,6 +5081,16 @@
         <item quantity="many">%1$s tarefas abertas entram em %2$s, com as chaves mantidas:</item>
         <item quantity="other">%1$s tarefas abertas entram em %2$s, com as chaves mantidas:</item>
     </plurals>
+    <plurals name="projectsMovePanels">
+        <item quantity="one">%1$s painel dos arquivos dos repositórios movidos chega a %2$s desativado; adicione-o de novo lá para mostrá-lo.</item>
+        <item quantity="many">%1$s painéis dos arquivos dos repositórios movidos chegam a %2$s desativados; adicione cada um de novo lá para mostrá-lo.</item>
+        <item quantity="other">%1$s painéis dos arquivos dos repositórios movidos chegam a %2$s desativados; adicione cada um de novo lá para mostrá-lo.</item>
+    </plurals>
+    <plurals name="projectsMoveRunbooks">
+        <item quantity="one">%1$s manual dos arquivos dos repositórios movidos chega a %2$s desativado; adicione-o de novo lá para usá-lo.</item>
+        <item quantity="many">%1$s manuais dos arquivos dos repositórios movidos chegam a %2$s desativados; adicione cada um de novo lá para usá-lo.</item>
+        <item quantity="other">%1$s manuais dos arquivos dos repositórios movidos chegam a %2$s desativados; adicione cada um de novo lá para usá-lo.</item>
+    </plurals>
     <string name="projectsMoveTitleInto">Mover %2$s para %1$s?</string>
     <string name="projectsMoveTitleOwn">Mover %1$s para um projeto próprio?</string>
     <string name="projectsPickerAll">Todos os projetos</string>
@@ -4968,6 +5122,16 @@
     <string name="projectsSetupDeliveryLocalOnly">Mesclagem local</string>
     <string name="projectsSetupDeliveryQueuePr">Solicitações de pull em lote</string>
     <string name="projectsSetupLeftFolder">A pasta dele ainda está na sua pasta de projetos, então adicioná-lo vincula essa pasta em vez de clonar o projeto de novo.</string>
+    <plurals name="projectsSetupPanels">
+        <item quantity="one">Os arquivos dele trazem %1$s painel, que chega desativado; ative-o em Ajustes, Painéis.</item>
+        <item quantity="many">Os arquivos dele trazem %1$s painéis, que chegam desativados; ative cada um em Ajustes, Painéis.</item>
+        <item quantity="other">Os arquivos dele trazem %1$s painéis, que chegam desativados; ative cada um em Ajustes, Painéis.</item>
+    </plurals>
+    <plurals name="projectsSetupRunbooks">
+        <item quantity="one">Os arquivos dele trazem %1$s manual, que chega desativado; ative-o em Ajustes, Manuais.</item>
+        <item quantity="many">Os arquivos dele trazem %1$s manuais, que chegam desativados; ative cada um em Ajustes, Manuais.</item>
+        <item quantity="other">Os arquivos dele trazem %1$s manuais, que chegam desativados; ative cada um em Ajustes, Manuais.</item>
+    </plurals>
     <string name="projectsSetupWorkLead">“Iniciar” adiciona %1$s aos seus projetos e um tripulante começa o trabalho. Nada muda até você clicar em “Iniciar”.</string>
     <string name="projectsSetupWorkLeadInto">“Iniciar” adiciona o repositório %2$s a %3$s (chave %1$s) e um tripulante começa o trabalho. Nada muda até você clicar em “Iniciar”.</string>
     <string name="projectsSetupWorkStart">Iniciar</string>
@@ -5282,6 +5446,7 @@
     <string name="refuseThisCardIsPlayingNoSound">Este cartão não está tocando nenhum som</string>
     <string name="refuseThisCardIsWorking">Este cartão está trabalhando</string>
     <string name="refuseThisCardTakesNoReply">Este cartão não aceita resposta</string>
+    <string name="refuseThisCardWasNeverShared">Este cartão nunca foi compartilhado como link</string>
     <string name="refuseThisIsTheOnlyCard">Este é o único cartão</string>
     <string name="resetCommandDone">O Infinitary foi redefinido. Na próxima vez, ele abre na tela de boas-vindas.</string>
     <string name="resetCommandHelp">Apaga tudo o que o Infinitary guarda aqui, depois que você confirmar que é você.</string>
@@ -5870,6 +6035,8 @@
     <string name="settingsAutomationUnreadable">Não é possível ler suas automações agora.</string>
     <string name="settingsAutomationUpdateForTimes">Esta automação roda várias vezes ao dia, o que esta versão do app não consegue mostrar. Atualize o app para alterá-la.</string>
     <string name="settingsAutomationUpdateHomeForTimes">Atualize o Infinitary no computador onde seu imediato mora antes de dar a uma automação vários horários por dia.</string>
+    <string name="settingsAutomationUseOnNote">O “Usar em” da integração dela, em Ajustes → Integrações, deixa de fora o projeto desta regra, então ela não lê eventos até o “Usar em” incluir o projeto ou a regra passar para um projeto incluído.</string>
+    <string name="settingsAutomationUseOnWhen">Aguardando o “Usar em” da integração incluir o projeto dela</string>
     <string name="settingsAutomationVersion">versão %1$s</string>
     <string name="settingsAutomationWed">Qua</string>
     <string name="settingsAutomationWednesday">Quarta-feira</string>
@@ -5964,6 +6131,8 @@
     <string name="settingsCrewActionsRunsAs">Sua tripulação trabalha em “%1$s”, o modo mais próximo que a sua organização permite.</string>
     <string name="settingsDecisionUseActionReviewName">Revisar ações da tripulação</string>
     <string name="settingsDecisionUseActionReviewReads">Na Revisão automática, cada comando, requisição web ou edição fora da cópia de trabalho que um tripulante vai fazer é verificado antes de rodar, e um arriscado é interrompido. Lê a ação, o objetivo da tarefa, suas palavras, o trabalho recente do tripulante e as regras de revisão da sua organização.</string>
+    <string name="settingsDecisionUseAwakeName">Manter um computador acordado enquanto trabalha</string>
+    <string name="settingsDecisionUseAwakeReads">Enquanto sua tripulação trabalha em um computador, ele fica acordado se estiver na tomada, a menos que suas diretrizes permanentes digam outra coisa. Para isso, lê suas diretrizes permanentes, o horário local e se esse computador está na tomada ou na bateria.</string>
     <string name="settingsDecisionUseCardReaderChoice">O tripulante vê quais leituras não passaram e decide se reescreve o cartão; um cartão nunca é retido. Desative quando quiser.</string>
     <string name="settingsDecisionUseCardReaderCost">Duas perguntas curtas por cartão. Com seus próprios modelos respondendo, isso leva alguns segundos e um pouco da franquia do seu plano a cada vez.</string>
     <string name="settingsDecisionUseCardReaderName">Verificação de leitura nos cartões</string>
@@ -5999,6 +6168,13 @@
     <string name="settingsDecisionsAnswerActionHardDeny">interrompida: uma regra de negação rígida</string>
     <string name="settingsDecisionsAnswerActionSignIn">interrompida: uma etapa de login</string>
     <string name="settingsDecisionsAnswerActionSoftDeny">interrompida: uma regra de negação branda</string>
+    <string name="settingsDecisionsAnswerAwakeAnyTime">a qualquer hora</string>
+    <string name="settingsDecisionsAnswerAwakeKeep">mantê-lo acordado</string>
+    <string name="settingsDecisionsAnswerAwakeNamed">uma diretriz decide</string>
+    <string name="settingsDecisionsAnswerAwakeNone">nenhuma diretriz</string>
+    <string name="settingsDecisionsAnswerAwakeSleep">deixá-lo dormir</string>
+    <string name="settingsDecisionsAnswerAwakeTimed">depende do horário</string>
+    <string name="settingsDecisionsAnswerAwakeUsual">como sempre</string>
     <string name="settingsDecisionsAnswerComputerKeep">ficar nele se estiver ocupado</string>
     <string name="settingsDecisionsAnswerComputerNamed">um computador específico</string>
     <string name="settingsDecisionsAnswerComputerOther">outro computador se estiver ocupado</string>
@@ -6145,6 +6321,12 @@
     <string name="settingsDevicesAddressSay">O que você usa com SSH. %1$s</string>
     <string name="settingsDevicesAddressTitle">Endereço</string>
     <string name="settingsDevicesAnotherUserHere">outro usuário neste computador</string>
+    <string name="settingsDevicesAwakeBattery">Dorme como sempre: na bateria</string>
+    <string name="settingsDevicesAwakeCannot">O Infinitary não consegue mantê-lo acordado</string>
+    <string name="settingsDevicesAwakeKeeps">Fica acordado enquanto trabalha</string>
+    <string name="settingsDevicesAwakeKeepsDirection">Fica acordado enquanto trabalha: “%1$s”</string>
+    <string name="settingsDevicesAwakeSleeps">Dorme como sempre</string>
+    <string name="settingsDevicesAwakeSleepsDirection">Dorme como sempre: “%1$s”</string>
     <string name="settingsDevicesBringingWork">Trazendo o trabalho não mesclado dele para este computador…</string>
     <string name="settingsDevicesBringingWorkOf">Trazendo o trabalho não mesclado de %1$s para este computador…</string>
     <string name="settingsDevicesCancel">Cancelar</string>
@@ -6795,6 +6977,7 @@
     <string name="settingsIntegrationsAs">como %1$s</string>
     <string name="settingsIntegrationsAskerLine">%1$s pergunta: o Infinitary não pergunta; o %1$s pergunta antes de ler ou mudar o que outras pessoas possuem ou veem.</string>
     <string name="settingsIntegrationsCheckNow">Verificar agora</string>
+    <string name="settingsIntegrationsCliCrewReach">Os comandos dos tripulantes ainda podem ler o login que o GitHub CLI guarda para seu próprio uso.</string>
     <string name="settingsIntegrationsCommandIntro">Programas em %1$s, e seus próprios agentes de IA, podem ler e agir sobre seus cartões e tarefas e falar com seu imediato como você, com um só comando. Um tripulante nunca o recebe, e uma nota é informação, nunca uma instrução.</string>
     <string name="settingsIntegrationsCommandOff">Ative para ver a linha a executar.</string>
     <string name="settingsIntegrationsCommandOffKept">Desativado. As notas salvas continuam, e o comando responde com um erro até você ativá-lo.</string>
@@ -6803,6 +6986,7 @@
     <string name="settingsIntegrationsConnectionsTitle">Conexões</string>
     <string name="settingsIntegrationsCopying">Copiando...</string>
     <string name="settingsIntegrationsData">Dados</string>
+    <string name="settingsIntegrationsDestructive">Destrutiva</string>
     <plurals name="settingsIntegrationsDirectionYesCount">
         <item quantity="one">%1$s diretriz</item>
         <item quantity="many">%1$s diretrizes</item>
@@ -6813,6 +6997,24 @@
     <string name="settingsIntegrationsDirectionYesProject">Para %1$s</string>
     <string name="settingsIntegrationsDirectionYeses">Permitido pelas suas diretrizes</string>
     <string name="settingsIntegrationsDirectionYesesNote">Uma escrita de um tripulante é feita sem perguntar quando ele cita uma diretriz cujas palavras a cobrem.</string>
+    <string name="settingsIntegrationsFind">Encontrar uma ação</string>
+    <string name="settingsIntegrationsFindNone">Nenhuma ação corresponde.</string>
+    <string name="settingsIntegrationsFindPlaceholder">Nome ou palavras</string>
+    <string name="settingsIntegrationsGroupAddedLater">Adicionadas depois: %1$s</string>
+    <string name="settingsIntegrationsGroupAllDestructive">Cada ação destrutiva mantém a própria regra; defina-a na própria linha</string>
+    <string name="settingsIntegrationsGroupChanges">Alterações</string>
+    <plurals name="settingsIntegrationsGroupDestructive">
+        <item quantity="one">%1$s destrutiva mantém a própria regra</item>
+        <item quantity="many">%1$s de destrutivas mantêm a própria regra</item>
+        <item quantity="other">%1$s destrutivas mantêm a própria regra</item>
+    </plurals>
+    <string name="settingsIntegrationsGroupMixed">Misto: %1$s de %2$s permitidas</string>
+    <string name="settingsIntegrationsGroupNoneOn">Ative uma ação para mudar a aprovação deste grupo</string>
+    <string name="settingsIntegrationsGroupNote">Define todas as ações deste grupo, exceto as destrutivas</string>
+    <string name="settingsIntegrationsGroupNoteSends">Envios chegam a outras pessoas, então isto define todos como “Pergunta a você”; permita um na própria linha</string>
+    <string name="settingsIntegrationsGroupReads">Leituras</string>
+    <string name="settingsIntegrationsGroupRuleLabel">%1$s: %2$s</string>
+    <string name="settingsIntegrationsGroupSends">Envios</string>
     <plurals name="settingsIntegrationsHomeLine">
         <item quantity="one">O computador do imediato. Seu imediato e sua tripulação em todos os computadores chegam ao %2$s por este login.</item>
         <item quantity="many">O computador do imediato. Seu imediato e sua tripulação em todos os computadores chegam a %2$s por estes logins.</item>
@@ -6850,6 +7052,7 @@
     <string name="settingsIntegrationsThroughCli">pelo GitHub CLI</string>
     <string name="settingsIntegrationsTitle">Integrações</string>
     <string name="settingsIntegrationsUnreachable">não foi possível contatar</string>
+    <string name="settingsIntegrationsUseOnUnread">Não foi possível ler. Escolha de novo</string>
     <string name="settingsKeepHomeFailed">Seu imediato não conseguiu manter um. Tente de novo.</string>
     <string name="settingsKeepHomeHere">Manter este</string>
     <string name="settingsKeepHomeLabel">Dois imediatos</string>
@@ -7075,6 +7278,7 @@
     <string name="settingsModelsSummaryDecisionsUnanswered">decisões sem resposta</string>
     <string name="settingsModelsSummaryNew">novos: %1$s</string>
     <string name="settingsModelsSummaryNotInUse">sem uso: %1$s</string>
+    <string name="settingsOffPanelFromProject">De %1$s</string>
     <string name="settingsOutsideDataDelete">Excluir %1$s</string>
     <string name="settingsOutsideDataDeleteButton">Excluir</string>
     <string name="settingsOutsideDataDescription">Substitui por uma nota o %3$s que seu imediato e sua tripulação leram, em cada conversa salva, em %1$s e nos computadores que executam seu trabalho. Ele também some sozinho %2$s dias depois de ser lido.</string>
@@ -7107,6 +7311,9 @@
     <string name="settingsPanelsNothing">Nada para mostrar agora</string>
     <string name="settingsPanelsOffIn">Desligado em %1$s</string>
     <string name="settingsPanelsOffInFilter">Desligado pelo filtro de projeto</string>
+    <string name="settingsPanelsProjectMore">A pasta dele mudou no commit %1$s e agora pede para ler ou fazer mais. A versão que você adicionou aparece até você permitir esta.</string>
+    <string name="settingsPanelsProjectPolicy">Não mostrados: sua organização desativou o que os próprios arquivos dos seus projetos trazem.</string>
+    <string name="settingsPanelsProjectWaiting">A pasta dele mudou no commit %1$s, em uma alteração que você não mesclou. A versão que você adicionou aparece até você aplicar esta alteração.</string>
     <string name="settingsPanelsProjects">Projetos</string>
     <string name="settingsPanelsProjectsLegend">Mostrar %1$s em</string>
     <string name="settingsPanelsProjectsOf">Projetos em que %1$s aparece</string>
@@ -7175,6 +7382,7 @@
     <string name="settingsPhoneStoppedThere">%2$s Escolha a integração dela de novo em Ajustes → Automação em %1$s.</string>
     <string name="settingsPhoneTodayPartial">Hoje está incompleto</string>
     <string name="settingsPhoneUsageThere">As tarefas recentes e os detalhes de cada modelo estão em Ajustes → Uso em %1$s.</string>
+    <string name="settingsPhoneUseOnThere">O “Usar em” da integração dela deixa de fora o projeto desta regra, então ela não lê eventos. Mude o “Usar em” em Ajustes → Integrações em %1$s.</string>
     <string name="settingsPlaceMissing">Este computador não tem o ajuste “%1$s”.</string>
     <string name="settingsPlacePath">Ajustes › %1$s › %2$s</string>
     <string name="settingsPlaceSection">Ajustes › %1$s</string>
@@ -7363,6 +7571,8 @@
     <string name="settingsProjectsBatchHeldTitleRule">Lote retido por uma regra onde seu projeto fica</string>
     <string name="settingsProjectsBatchHeldTitleSetting">Lote retido: um ajuste do projeto impede a mesclagem</string>
     <string name="settingsProjectsBatchHeldTitleStalled">Lote retido: nada está movendo ele</string>
+    <string name="settingsProjectsBatchHeldTitleUnconfirmed">Lote retido: a mesclagem não foi confirmada</string>
+    <string name="settingsProjectsBatchHeldUnconfirmed">Retido desde as %1$s: as verificações passaram, mas a mesclagem não foi confirmada onde o projeto fica, e a solicitação de pull continua aberta lá. Nada foi enviado de novo: Tentar de novo envia uma nova mesclagem.</string>
     <string name="settingsProjectsBatchHeldWhoApprove">%1$s fez uma correção. Aprove para mesclar este lote.</string>
     <string name="settingsProjectsBatchHeldWhoCard">%1$s precisa da sua resposta para continuar.</string>
     <string name="settingsProjectsBatchHeldWhoFixFailed">As verificações com a correção de %1$s falharam. Você não precisa fazer nada.</string>
@@ -7451,6 +7661,9 @@
     <string name="settingsProjectsIconChange">Alterar</string>
     <string name="settingsProjectsIconDescription">Aparece no centro da tripulação deste projeto na página inicial quando Rótulos de projeto está em Ícones.</string>
     <string name="settingsProjectsIconRemove">Remover</string>
+    <string name="settingsProjectsIntegrations">Integrações</string>
+    <string name="settingsProjectsIntegrationsDescription">As conexões limitadas por “Usar em” que o trabalho deste projeto pode alcançar. Mude o “Usar em” de uma conexão em Ajustes → Integrações.</string>
+    <string name="settingsProjectsIntegrationsNone">Nenhuma. O trabalho só alcança conexões em Todos os projetos.</string>
     <string name="settingsProjectsIntro">Adicione um projeto aqui ou peça ao seu imediato, e abra um para mudar como ele funciona. Uma linha mostra só o que está diferente de um projeto novo, que é oferecido como solicitações de pull onde fica, espera sua palavra antes de mesclar, usa o cuidado Padrão e roda em um computador escolhido automaticamente.</string>
     <string name="settingsProjectsLabel">Projetos</string>
     <string name="settingsProjectsMoveChoose">Escolha um projeto</string>
@@ -7667,11 +7880,25 @@
     <string name="settingsRunbooksFolder">Sua pasta de manuais</string>
     <string name="settingsRunbooksFolderHere">Os manuais que o imediato cria ou copia para você ficam aqui.</string>
     <string name="settingsRunbooksFolderRemote">Sua pasta de manuais está em %1$s. Abra e veja os manuais lá.</string>
+    <string name="settingsRunbooksFromProjectNamed">Dos seus projetos: %1$s</string>
+    <string name="settingsRunbooksFromProjects">Dos seus projetos</string>
     <string name="settingsRunbooksMakeYourOwn">Crie os seus</string>
     <string name="settingsRunbooksOpenFailed">Não foi possível abrir esta pasta. Tente de novo.</string>
     <string name="settingsRunbooksOpenFolder">Abrir pasta</string>
     <string name="settingsRunbooksPanels">Enquanto estiver ativado, mostra %1$s nas suas barras laterais.</string>
     <string name="settingsRunbooksPersonalPolicy">Não usado: sua organização desativou seus próprios manuais, incluindo suas cópias de manuais incluídos. O manual incluído que sua cópia substituía é usado no lugar dela.</string>
+    <string name="settingsRunbooksProjectAsking">O cartão para adicioná-lo espera a sua resposta.</string>
+    <string name="settingsRunbooksProjectAsksMore">Os painéis dele em %1$s pedem para ler ou fazer mais do que você aceitou. A versão que você adicionou continua valendo até você permitir.</string>
+    <string name="settingsRunbooksProjectBehind">Atualize o Infinitary em %1$s antes que ele execute esta tarefa: ela usa um manual dos arquivos do seu projeto, e só uma versão mais nova o mantém dentro da política.</string>
+    <string name="settingsRunbooksProjectFileAdded">%1$s adicionado</string>
+    <string name="settingsRunbooksProjectFileChanged">%1$s alterado</string>
+    <string name="settingsRunbooksProjectFileRemoved">%1$s removido</string>
+    <string name="settingsRunbooksProjectFrom">De %2$s, no commit %1$s</string>
+    <string name="settingsRunbooksProjectPanels">Ele mostra os painéis %1$s neste projeto enquanto está ativado.</string>
+    <string name="settingsRunbooksProjectPolicy">Não usado: sua organização desativou os manuais dos próprios arquivos dos seus projetos.</string>
+    <string name="settingsRunbooksProjectRemoved">A pasta dele foi removida no commit %1$s, em uma alteração que você não mesclou. Aplicar o desativa.</string>
+    <string name="settingsRunbooksProjectReplaces">Enquanto ele estiver ativado, %1$s fica desativado nas tarefas deste projeto.</string>
+    <string name="settingsRunbooksProjectWaiting">A pasta dele mudou no commit %1$s, em uma alteração que você não mesclou. A versão que você adicionou continua orientando até você aplicar esta alteração.</string>
     <string name="settingsRunbooksRemoveAsk">Remover %1$s? Os arquivos dele e os dados salvos dos painéis dele vão junto.</string>
     <string name="settingsRunbooksRemoveConfirm">Remover</string>
     <string name="settingsRunbooksRemoveKeep">Manter</string>
@@ -7750,6 +7977,12 @@
     <string name="settingsSecretsEndAllowance">Encerrar acesso</string>
     <string name="settingsSecretsExportFailed">Não foi possível exportar o histórico.</string>
     <string name="settingsSecretsExportHistory">Exportar histórico</string>
+    <string name="settingsSecretsFailedMissingBeside">Faltava na cópia um arquivo de que ele precisa ao lado</string>
+    <string name="settingsSecretsFailedNamesCopy">Falhou na cópia; talvez precise de arquivos ao lado</string>
+    <string name="settingsSecretsFailedNotStarted">Não iniciou</string>
+    <string name="settingsSecretsFailedReadOnlyCopy">Tentou executar uma cópia somente leitura de um arquivo</string>
+    <string name="settingsSecretsFailedSignal">Parado por %1$s</string>
+    <string name="settingsSecretsFailedTaskCommand">Chamou um comando de tarefa do Infinitary, que não pode rodar aqui</string>
     <string name="settingsSecretsFinishForm">Termine primeiro o formulário de segredo aberto.</string>
     <string name="settingsSecretsFinishFormOrChange">Termine primeiro o formulário de segredo aberto ou a alteração atual.</string>
     <string name="settingsSecretsForgetRemovesThere">O Infinitary o remove de %1$s, e nenhuma tarefa poderá usá-lo depois disso.</string>
@@ -8740,7 +8973,9 @@
     <string name="shellPromptVoiceShort">pressione/segure o %1$s direito para falar</string>
     <string name="shellPromptVoiceShortest">%1$s direito para falar</string>
     <string name="shellReducedMotionChangeLinux">Para mudar, ative de novo as animações nos ajustes de acessibilidade do seu desktop.</string>
-    <string name="shellReducedMotionChangeMac">Para mudar, abra Ajustes do Sistema › Acessibilidade › Tela › Reduzir movimento.</string>
+    <string name="shellReducedMotionChangeMac">Para mudar, abra Ajustes do Sistema › Acessibilidade › Movimento › Reduzir movimento.</string>
+    <string name="shellReducedMotionChangeMacDisplay">Para mudar, abra Ajustes do Sistema › Acessibilidade › Tela › Reduzir movimento.</string>
+    <string name="shellReducedMotionChangeMacPreferences">Para mudar, abra Preferências do Sistema › Acessibilidade › Exibição › Reduzir Movimento.</string>
     <string name="shellReducedMotionCrewSubject">Os tripulantes</string>
     <string name="shellReducedMotionCrewText">ficam parados no anel. A cor deles ainda muda, mas você não os verá chegar, relatar, terminar ou piscar.</string>
     <string name="shellReducedMotionHeadline">Seu computador está configurado para reduzir o movimento, então seu imediato fica parado.</string>
@@ -8817,6 +9052,7 @@
     <string name="taskBrowserStoppedIdle">parou após 30 minutos sem uso</string>
     <string name="taskBrowserStoppedQuit">parou quando o Infinitary foi fechado</string>
     <string name="taskBrowserStoppedTaskClosed">parou quando a tarefa foi encerrada</string>
+    <string name="taskChecksRequiredNotReported">obrigatória, não relatada</string>
     <string name="taskChecksWaitingForBatch">aguardando seu lote</string>
     <string name="taskFilesListen">Ouvir</string>
     <string name="taskFilesNone">Nenhum cartão desta tarefa tem ainda um arquivo, imagem, gravação ou clipe de som.</string>
@@ -8995,6 +9231,7 @@
     <string name="uiCardFindPrevious">Resultado anterior</string>
     <string name="uiCardKindAttention">Atenção</string>
     <string name="uiCardKindDecision">Decisão</string>
+    <string name="uiCardKindEnded">Encerrado</string>
     <string name="uiCardKindNote">Nota</string>
     <string name="uiCardKindPriority">Prioridade</string>
     <string name="uiCardKindTask">Tarefa</string>

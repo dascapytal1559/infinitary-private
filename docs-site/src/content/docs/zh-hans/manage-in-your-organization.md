@@ -9,11 +9,11 @@ source:
   "#ask-the-person-before-another-device-drives-a-computer":
     "2441780854a6130c"
   "#approval-modes-and-automatic-review":
-    "66c1a478bc69b9e8"
+    "74c2ed780ebd2606"
   "#the-reviewers-rules":
     "e5a1fb566fedc593"
   "#run-your-organizations-hooks":
-    "b8d462f8e5666041"
+    "4a941418e4aa3f9d"
   "#allow-only-some-mcp-servers":
     "43eda37d3572713d"
   "#the-addresses-of-infinitarys-own-mcp-connections":
@@ -71,7 +71,7 @@ source:
   "#carry-over-a-claude-code-or-codex-policy":
     "574e2da20251fd52"
   "#what-claude-code-and-antigravity-still-enforce":
-    "906c4068edf75cdb"
+    "f7acfe4a30d37eb2"
 title: 在你的组织中管理 Infinitary
 description: 面向管理员。通过 Mac 配置描述文件、Windows 组策略或策略文件，在你管理的电脑上关闭船员的浏览器、远程访问、诊断以及个人自己的用量报告，限制船员的浏览器打开的网站和登录的账户，在其他设备操作某台电脑之前先征得许可，限制船员自行处理的范围，在船员的每项操作之前运行你自己的钩子，限制船员连接的 MCP 服务器、读取的技能以及操作手册和面板的来源，并把用量、错误和审计日志发送到你自己的收集器。
 ---
@@ -151,6 +151,8 @@ description: 面向管理员。通过 Mac 配置描述文件、Windows 组策略
 
 读取文件，以及在船员自己的项目副本中编辑，在每种模式下都会运行。
 这个模式适用于船员使用的每个模型，无论由哪个服务商运行。
+集成的调用和 GitHub 写入在应用自己的同意检查中遵循模式：它们的读取在每种模式下都会运行；在“**自动审查**”下，审查者会在任何先前的同意放行之前检查每项更改或发送；在“**先询问**”下，每项更改或发送只有在本人于其专属卡片上同意一次后才会运行。
+在每种模式下，交付自身工作的任务仍会在没有卡片、也不经审查的情况下写入它在 GitHub 上的自有项目。
 
 在没有任何位置设置 `allowedApprovalModes` 时，每种模式都允许，默认为“**完全访问**”。
 一旦有位置设置了它，只有每个设置它的位置都列出的模式才保持允许。
@@ -206,6 +208,7 @@ description: 面向管理员。通过 Mac 配置描述文件、Windows 组策略
 ```
 
 每个事件包含若干钩子组，每组的 `matcher` 指明它在每个模型上涵盖的操作，例如 `Bash` 表示 shell 命令，`Edit|Write` 表示编辑和新文件。
+在 Claude 上工作的船员会以 shell 命令（例如 `infinitary-task-axi report`）调用 Infinitary 自己的工具，比如汇报和卡片，所以 `Bash` 钩子也会看到这些调用；拒绝陌生命令的守卫必须放行它们，否则船员无法汇报。
 Infinitary 在操作之前的 `PreToolUse` 和操作之后的 `PostToolUse` 运行 `command` 钩子；其他事件或类型的钩子，设置会列为不运行。
 钩子的回答方式与 Claude Code 中相同：在操作之前，退出代码 2 或 `deny` 会停止操作，`ask` 会让它等待这个人的许可；在操作之后，退出代码 2 或 `block` 会把它的结果判为失败。
 无法启动的钩子，或运行时间超过其 `timeout` 秒数（省略时为 60）的钩子，会停止这项操作，或在操作之后把它的结果判为失败。
@@ -773,6 +776,11 @@ Infinitary 用来运行模型的程序中，有两个是完整的程序，带有
   Claude Code 留给人决定的操作，只有在这个人在卡片上同意后才会运行。
   当你的 Claude Code 策略强制使用自动模式时，由 Claude 自己的审查者决定每项操作，你的 `autoReview` 规则会作为它的 `autoMode` 设置传给它，Infinitary 的审查者不会再被询问，所以两次审查永远不会叠加。
   设置 → “**通用**”会指出关闭了权限绕过的 Claude Code 策略，并说明 Claude 船员以哪种模式工作。
+  当它的沙盒不让任何命令出去时（`allowUnsandboxedCommands` 为 `false`），船员的命令无法到达 Infinitary，所以 Claude 船员改用 Infinitary 的工具 `mcp__infinitary__app_command` 运行 Infinitary 自己的命令，其他命令仍留在沙盒中。
+  Infinitary 会像对每位船员一样，在沙盒之外的自身进程中执行这些命令，因此沙盒的网络和文件规则不约束它们：船员的浏览器在[它自己的限制](#limit-what-the-crews-browser-opens)内打开页面，集成会到达各自的服务，Infinitary 也会读取命令指定的文件，例如卡片的正文。
+  在那里，Infinitary 会拒绝每一条会让它在沙盒之外启动程序的命令。
+  钩子会以这个工具的名称看到这些调用；由于 Claude 的审查者把 Infinitary 自己的工具留给 Infinitary，Infinitary 会像检查其他任何模型上的操作一样检查每一次调用。
+  当你的策略还只接受它自己的权限规则时（`allowManagedPermissionRulesOnly`），这些调用也由 Claude 的审查者决定，Infinitary 的审查者不会被询问。
 - **Antigravity** 在这个人的 Google 账户和 Google 的条款下运行它自己的智能体循环。
   它在每项操作前都会询问 Infinitary，Infinitary 用与其他所有模型相同的检查来答复每一项，在“**自动审查**”下使用自己的审查者。
   Antigravity 自己拒绝的操作仍会被拒绝。

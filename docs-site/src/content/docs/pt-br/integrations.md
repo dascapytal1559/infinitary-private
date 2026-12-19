@@ -3,15 +3,17 @@ source:
   start:
     "3d136546609fb933"
   "#where-integrations-live":
-    "d14ffdb898f6a1da"
+    "911a6a012d9f42d2"
   "#github-gitlab-github-enterprise-and-bitbucket":
     "236e8b2d97cc0ee8"
   "#google-gmail-calendar-drive-docs-and-sheets":
-    "8b77b7cf6949d4c9"
+    "aa0abbcc99135b0a"
   "#mcp-servers":
     "85b4183bd4e027f3"
   "#several-accounts-of-one-service":
     "250c340851467e32"
+  "#use-on":
+    "36eb2dec03f1f83f"
   "#on-a-computer-your-organization-manages":
     "42b4d37d4e547cc9"
   "#a-server-that-asks-you-to-sign-in":
@@ -23,7 +25,7 @@ source:
   "#a-server-that-needs-an-app-of-your-own":
     "91b5c7e04d4e1cba"
   "#what-each-action-may-do-without-asking-you":
-    "a127371a7f3b9565"
+    "a2c47461469ea377"
   "#a-crewmate-that-reads-words-anyone-can-write":
     "0e9db82c221cf93e"
   "#what-an-integration-can-tell":
@@ -62,6 +64,7 @@ Abra uma linha para ver as ações dela e o que ela pode avisar às suas automa�
 O menu no fim de uma linha tem:
 
 - **Pausada**: enquanto o interruptor estiver ligado, ninguém a alcança.
+- **Usar em**: quais projetos podem alcançá-la com seu trabalho (veja [Usar em](#use-on)).
 - **Verificar agora**, que verifica se a conexão ainda funciona.
 - **Editar comando**, disponível para um servidor MCP local.
 - **Sair e remover**, ou **Remover** para um servidor MCP.
@@ -142,6 +145,12 @@ Nesses dois últimos casos, você continua com o login feito, e nada precisa ser
 
 No seu iPhone ou iPad, a configuração pela linha do Google é feita do mesmo jeito: você escolhe o arquivo de cliente ou cola o conteúdo dele.
 
+Para conectar outra conta do Google, aperte **Google** abaixo de **Conexões** de novo, ou **Adicionar outra conta do Google** no seu iPhone, iPad ou celular Android.
+Ela passa pela mesma configuração, com um cliente criado no próprio projeto do Google Cloud dessa conta, então faça login na página do Google com essa conta a cada vez.
+Cada conta é uma linha própria, com seu nome, suas regras e suas aprovações, e seu imediato e sua tripulação dizem qual conta usam.
+Se você fizer login numa linha com outra conta do Google, a linha continua como estava, e o Infinitary oferece adicionar essa conta como uma linha própria.
+**Sair e remover** numa linha do Google exclui o que o Infinitary salvou de todas as contas do Google, então, com outra linha do Google conectada, ele pergunta antes.
+
 Com o Google conectado, seu imediato e sua tripulação podem buscar e ler seus e-mails, salvar um anexo na pasta de uma tarefa, marcar ou arquivar uma mensagem, escrever um rascunho e enviar uma mensagem.
 A partir de 1º de fevereiro de 2027, o Google não deixa nenhum agente de IA buscar um arquivo anexado a uma mensagem; a partir daí, você mesmo o salva pelo Gmail.
 Na Agenda, eles podem listar suas agendas e eventos, ler um evento, encontrar horários em que todos estão livres e criar ou atualizar um evento.
@@ -208,6 +217,16 @@ Quando duas linhas chegam ao mesmo serviço, seu imediato e sua tripulação nom
 Um pedido que nomeia só o serviço, como Notion, é recusado em vez de adivinhado, e quando suas palavras deixam a conta em aberto, eles perguntam a você antes de enviar ou mudar qualquer coisa.
 O cartão de aprovação diz qual conta agiria quando o serviço diz quem está conectado.
 Por enquanto, GitHub e Google aceitam uma conta cada.
+
+### Usar em {#use-on}
+
+Cada conexão em **Conexões** pode servir a todos os projetos ou só aos que você escolher.
+Escolha **Usar em** no menu da linha e depois **Todos os projetos** ou **Projetos escolhidos**; uma linha limitada nomeia seus projetos.
+Quando você conecta uma segunda conta de um serviço, o Infinitary pergunta uma vez a quais projetos a nova serve.
+Um tripulante trabalhando em um projeto que ficou de fora não vê essa conexão, e as chamadas dele são recusadas, não importa o que você tenha permitido antes.
+Os pedidos do seu imediato e as automações sem projeto só alcançam conexões em **Todos os projetos**, então uma automação numa conexão limitada precisa de um dos projetos dela.
+A página de cada projeto em Ajustes → **Projetos** lista as conexões limitadas que o trabalho dele pode alcançar.
+GitHub, GitLab, GitHub Enterprise e Bitbucket sempre servem a todos os projetos, e um painel mantém o que você permitiu no próprio cartão.
 
 ### Em um computador gerenciado pela sua organização {#on-a-computer-your-organization-manages}
 
@@ -318,6 +337,13 @@ Sob uma ação, cada lugar para o qual você escolheu **Sempre permitir aqui** t
 No GitHub, GitLab e Bitbucket, a linha também lista cada projeto em que as diretrizes que você deu ao seu imediato podem deixar passar uma alteração de um tripulante, e quantas são, com **Mostrar** para lê-las em Conhecimento.
 A chave ao lado de uma ação a desativa, e aí ninguém pode executá-la.
 
+Uma linha aberta agrupa suas ações em **Leituras**, **Alterações** e **Envios**, cada grupo com quantas ações tem e uma regra para o grupo todo: **Pergunta a você**, **Sempre permitida** ou **Misto** com quantas estão permitidas.
+Toque nela para definir de uma vez cada ação do grupo; depois você ainda pode definir qualquer ação na própria linha.
+Uma ação que o servidor MCP marca como **Destrutiva** mantém a própria regra, e o grupo **Envios** só define suas ações como **Pergunta a você**, porque um envio chega a outras pessoas: permita um envio na própria linha.
+Depois de definir **Leituras** ou **Alterações** como **Sempre permitida**, uma ação que o servidor adicionar mais tarde assume essa regra na hora, a menos que o servidor a marque como destrutiva, e a linha do grupo mostra **Adicionadas depois: Sempre permitida** enquanto a regra valer.
+Uma ação que você definiu com a regra do grupo ou na própria linha volta a perguntar a você quando a descrição dela muda; uma que o servidor adicionou depois continua seguindo a regra do grupo.
+Um servidor com muitas ações começa com os grupos recolhidos sob **Encontrar uma ação**, que mostra só as ações cujo nome contém suas palavras; a regra de um grupo continua definindo o grupo todo.
+
 Quando seu imediato ou um tripulante usa uma ação que pergunta a você, o Infinitary mostra um cartão de aprovação próprio.
 O cartão mostra exatamente o que seria executado e o motivo informado.
 Uma alteração de um tripulante no GitHub, GitLab ou Bitbucket que espera por você vem no mesmo cartão, com as mesmas opções, seja qual for o jeito como o tripulante a fez.
@@ -330,6 +356,8 @@ Uma alteração de um tripulante no GitHub, GitLab ou Bitbucket que espera por v
   No GitHub, GitLab e Bitbucket o lugar é um projeto: vale para qualquer adição ou alteração nele, e excluir qualquer coisa nele ainda pede permissão.
 - **Só desta vez** a executa uma vez.
 - **Agora não** não executa nada.
+
+Seu ajuste **Ações da tripulação** vem primeiro. Em **Perguntar antes**, cada adição, alteração ou envio que um tripulante pede espera por você, mesmo onde você escolheu **Sempre permitir** antes, e o cartão oferece só **Só desta vez** e **Agora não**; as leituras rodam como antes. Em **Revisão automática**, o revisor confere primeiro cada adição, alteração ou envio, e o que ele barrar espera por você no cartão.
 
 Quando um tripulante pergunta várias vezes sobre uma mesma conexão, os pedidos dividem um único cartão, com uma linha para cada um e uma caixa **Permitir** marcada.
 Desmarque uma linha, e ela nunca é executada.

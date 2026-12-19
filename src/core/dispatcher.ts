@@ -596,7 +596,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:devices:list": () => services.computers.list(),
     "inf:devices:invite": (request) => services.inviteDevice(request),
     "inf:devices:remove": (deviceId, when) => services.computers.remove(deviceId, when),
-    "inf:devices:own-name": () => services.devices.names.ownNames(services.ownComputerName),
+    "inf:devices:own-name": () => {
+      const names = services.devices.names.ownNames(services.ownComputerName);
+      const awake = services.ownAwakeLine();
+      return awake ? { ...names, awake } : names;
+    },
     "inf:devices:rename": (...a) => services.devices.rename(...a, services.ownComputerName),
     "inf:devices:set-ability": (deviceId, ability, on) =>
       setDeviceAbility(services, deviceId, ability, on, askingView()),
@@ -1168,6 +1172,13 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:card-links:show-decision": (linkId, on) => services.cardLinks.showDecision(linkId, on),
 
+    // Votes and notes from a card's links, for the author's windows alone (docs/card-links.md).
+    "inf:card-link-input:counts": () => services.cardLinkInput.counts(),
+
+    "inf:card-link-input:card": (cardId) => services.cardLinkInput.input(cardId),
+
+    "inf:card-link-input:remove": (cardId, noteId) => services.cardLinkInput.remove(cardId, noteId),
+
     "inf:settings:dictation:get": () => services.settings.getDictation(),
     "inf:settings:dictation:set": (setting) => {
       services.settings.setDictation(setting);
@@ -1305,7 +1316,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:settings:live-voice:set": (sent) => services.liveVoice.set(sent),
     "inf:live-voice:key:set": (key) => services.liveVoice.setKey(key),
     "inf:live-voice:key:remove": () => services.liveVoice.removeKey(),
-    "inf:call:shown": () => ({ shown: services.calls.offered }),
+    "inf:call:shown": () => ({ shown: true }),
 
     // The Apple push key behind direct phone pushes: write-only, as the Gemini key is.
     "inf:devices:push-key": () => services.phonePushKeys.view(),
@@ -1475,6 +1486,13 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:plugins:db": (request) => services.personal.storeRequest(request),
     "inf:plugins:retry": (extensionId, options) => services.personal.retry(extensionId, options),
     "inf:plugins:update": (extensionId) => services.personal.askUpdate(extensionId),
+    // A project panel's Allow puts its add card up: the panel's own, or its runbook's.
+    "inf:plugins:allow": (extensionId) => {
+      const panel = services.projectPanels.itemOf(extensionId);
+      if (panel) return services.projectPanels.allow(panel);
+      const runbook = services.projectRunbooks.itemOf(extensionId);
+      return runbook ? services.projectRunbooks.allow(runbook) : false;
+    },
     "inf:plugins:ask-firstmate": (extensionId) => services.personal.askFirstmate(extensionId),
     "inf:plugins:off-panels": () => services.personal.offPanels(),
     "inf:plugins:remove": (extensionId, source) => services.removePanel(extensionId, source),

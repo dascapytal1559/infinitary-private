@@ -3,15 +3,17 @@ source:
   start:
     "3d136546609fb933"
   "#where-integrations-live":
-    "d14ffdb898f6a1da"
+    "911a6a012d9f42d2"
   "#github-gitlab-github-enterprise-and-bitbucket":
     "236e8b2d97cc0ee8"
   "#google-gmail-calendar-drive-docs-and-sheets":
-    "8b77b7cf6949d4c9"
+    "aa0abbcc99135b0a"
   "#mcp-servers":
     "85b4183bd4e027f3"
   "#several-accounts-of-one-service":
     "250c340851467e32"
+  "#use-on":
+    "36eb2dec03f1f83f"
   "#on-a-computer-your-organization-manages":
     "42b4d37d4e547cc9"
   "#a-server-that-asks-you-to-sign-in":
@@ -23,7 +25,7 @@ source:
   "#a-server-that-needs-an-app-of-your-own":
     "91b5c7e04d4e1cba"
   "#what-each-action-may-do-without-asking-you":
-    "a127371a7f3b9565"
+    "a2c47461469ea377"
   "#a-crewmate-that-reads-words-anyone-can-write":
     "0e9db82c221cf93e"
   "#what-an-integration-can-tell":
@@ -62,6 +64,7 @@ Sie zeigt den Namen der Verbindung, als wer sie angemeldet ist oder wo sie läuf
 Das Menü am Ende einer Zeile enthält:
 
 - **Pausiert**: Solange der Schalter an ist, erreicht sie niemand.
+- **Verwenden für**: Welche Projekte mit ihrer Arbeit sie erreichen dürfen (siehe [Verwenden für](#use-on)).
 - **Jetzt prüfen**: Es prüft, ob die Verbindung noch funktioniert.
 - **Befehl bearbeiten**, verfügbar für einen lokalen MCP-Server.
 - **Abmelden und entfernen**, bei einem MCP-Server **Entfernen**.
@@ -142,6 +145,12 @@ In diesen beiden letzten Fällen bleibst du angemeldet, und nichts muss neu eing
 
 Auf deinem iPhone oder iPad richtest du die Verbindung in der Google-Zeile genauso ein: Du wählst die Client-Datei aus oder fügst ihren Inhalt ein.
 
+Um ein weiteres Google-Konto zu verbinden, drück erneut **Google** unter **Verbindungen**, oder auf deinem iPhone, iPad oder Android-Telefon **Weiteres Google-Konto hinzufügen**.
+Es durchläuft dieselbe Einrichtung, mit einem Client aus dem eigenen Google-Cloud-Projekt dieses Kontos; melde dich also jedes Mal auf Googles Seite mit diesem Konto an.
+Jedes Konto ist eine eigene Zeile mit eigenem Namen, eigenen Regeln und eigenen Freigaben, und dein erster Offizier und deine Crew nennen das Konto, das sie benutzen.
+Meldest du dich in einer Zeile mit einem anderen Google-Konto an, bleibt die Zeile, wie sie war, und Infinitary bietet an, dieses Konto als eigene Zeile hinzuzufügen.
+**Abmelden und entfernen** in einer Google-Zeile löscht, was Infinitary von allen Google-Konten gespeichert hat; ist eine weitere Google-Zeile verbunden, fragt es deshalb zuerst.
+
 Mit verbundenem Google können dein erster Offizier und deine Crew deine Mails durchsuchen und lesen, einen Anhang im Ordner einer Aufgabe speichern, eine Nachricht beschriften oder archivieren, eine Nachricht entwerfen und eine senden.
 Ab dem 1. Februar 2027 lässt Google keinen KI-Agenten mehr eine an eine Nachricht angehängte Datei abrufen; von da an speicherst du sie selbst aus Gmail.
 Im Kalender können sie deine Kalender und Termine auflisten, einen Termin lesen, Zeiten finden, zu denen alle frei sind, und einen Termin anlegen oder ändern.
@@ -208,6 +217,16 @@ Wenn zwei Zeilen denselben Dienst erreichen, nennen dein erster Offizier und dei
 Eine Anfrage, die nur den Dienst nennt, etwa Notion, wird abgelehnt statt erraten, und wenn deine Worte das Konto offenlassen, fragen sie dich, bevor etwas gesendet oder geändert wird.
 Die Freigabekarte sagt, welches Konto handeln würde, wenn der Dienst sagt, wer angemeldet ist.
 GitHub und Google nehmen vorerst je ein Konto.
+
+### Verwenden für {#use-on}
+
+Jede Verbindung unter **Verbindungen** kann allen Projekten dienen oder nur den Projekten, die du auswählst.
+Wähle im Menü ihrer Zeile **Verwenden für**, dann **Alle Projekte** oder **Ausgewählte Projekte**; eine eingeschränkte Zeile nennt ihre Projekte.
+Wenn du ein zweites Konto eines Dienstes verbindest, fragt Infinitary einmal, welchen Projekten das neue dient.
+Ein Crewmitglied, das in einem nicht ausgewählten Projekt arbeitet, sieht diese Verbindung nicht, und seine Aufrufe werden abgelehnt, egal was du vorher erlaubt hast.
+Die eigenen Anfragen deines Ersten Offiziers und Automatisierungen ohne Projekt erreichen nur Verbindungen mit **Alle Projekte**, deshalb braucht eine Automatisierung auf einer eingeschränkten Verbindung eines ihrer Projekte.
+Die Seite jedes Projekts unter Einstellungen → **Projekte** listet die eingeschränkten Verbindungen, die seine Arbeit erreichen darf.
+GitHub, GitLab, GitHub Enterprise und Bitbucket dienen immer allen Projekten, und ein Panel behält, was du auf seiner eigenen Karte erlaubt hast.
 
 ### Auf einem Computer, den deine Organisation verwaltet {#on-a-computer-your-organization-manages}
 
@@ -318,6 +337,13 @@ Unter einer Aktion hat jeder Ort, für den du **Hier immer erlauben** gewählt h
 Bei GitHub, GitLab und Bitbucket nennt die Zeile außerdem jedes Projekt, in dem Vorgaben, die du deinem ersten Offizier gegeben hast, die Änderung eines Crewmitglieds durchlassen können, und wie viele, mit **Anzeigen**, um sie in Wissen zu lesen.
 Der Schalter neben einer Aktion schaltet sie aus, und dann kann niemand sie ausführen.
 
+Eine geöffnete Zeile ordnet ihre Aktionen unter **Lesen**, **Ändern** und **Senden**, jeweils mit der Zahl ihrer Aktionen und einer Regel für die ganze Gruppe: **Fragt dich**, **Immer erlaubt** oder **Gemischt** mit der Zahl der erlaubten.
+Drück darauf, um jede Aktion der Gruppe auf einmal zu setzen; danach kannst du jede Aktion weiter in ihrer eigenen Zeile setzen.
+Eine Aktion, die ihr MCP-Server als **Zerstörend** markiert, behält ihre eigene Regel, und die Gruppe **Senden** setzt ihre Aktionen nur auf **Fragt dich**, weil eine Sendung andere Menschen erreicht: Erlaube eine Sendung in ihrer eigenen Zeile.
+Nachdem du **Lesen** oder **Ändern** auf **Immer erlaubt** gesetzt hast, übernimmt eine Aktion, die der Server später hinzufügt, diese Regel sofort, außer der Server markiert sie als zerstörend, und die Zeile der Gruppe zeigt **Später hinzugefügte: Immer erlaubt**, solange die Regel gilt.
+Eine Aktion, die du mit der Regel der Gruppe oder in ihrer eigenen Zeile gesetzt hast, fragt dich wieder, wenn sich ihre Beschreibung ändert; eine, die der Server später hinzugefügt hat, folgt weiter der Regel ihrer Gruppe.
+Ein Server mit vielen Aktionen zeigt seine Gruppen zuerst eingeklappt unter **Aktion finden**, das nur die Aktionen zeigt, deren Name deine Wörter enthält; die Regel einer Gruppe setzt trotzdem die ganze Gruppe.
+
 Wenn dein erster Offizier oder ein Crewmitglied eine Aktion nutzt, die dich fragt, zeigt Infinitary eine eigene Genehmigungskarte.
 Die Karte zeigt genau, was ausgeführt würde, und den Grund, der dafür genannt wurde.
 Eine Änderung eines Crewmitglieds auf GitHub, GitLab oder Bitbucket, die auf dich wartet, kommt auf dieselbe Karte, mit denselben Auswahlmöglichkeiten, egal auf welchem Weg das Crewmitglied sie gemacht hat.
@@ -330,6 +356,8 @@ Eine Änderung eines Crewmitglieds auf GitHub, GitLab oder Bitbucket, die auf di
   Auf GitHub, GitLab und Bitbucket ist der Ort ein Projekt: Jedes Hinzufügen oder Ändern darin ist abgedeckt, und etwas darin zu löschen, fragt weiterhin.
 - **Nur dieses Mal** führt sie einmal aus.
 - **Nicht jetzt** führt nichts aus.
+
+Deine Einstellung **Crew-Aktionen** kommt zuerst. Bei **Vorher fragen** wartet jedes Hinzufügen, Ändern oder Senden, um das ein Crewmitglied bittet, auf dich, auch wo du vorher **Immer erlauben** gewählt hast, und seine Karte bietet nur **Nur dieses Mal** und **Nicht jetzt** an; seine Leseaktionen laufen wie bisher. Bei **Automatisches Review** prüft der Prüfer jedes Hinzufügen, Ändern oder Senden zuerst, und was er stoppt, wartet auf der Karte auf dich.
 
 Wenn ein Crewmitglied mehrmals auf einer Verbindung fragt, teilen sich die Bitten eine Karte, mit einer Zeile je Bitte und einem angekreuzten Kästchen **Erlauben**.
 Entferne bei einer Zeile das Häkchen, und sie läuft nie.

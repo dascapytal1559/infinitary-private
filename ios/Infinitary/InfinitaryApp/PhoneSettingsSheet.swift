@@ -513,7 +513,7 @@ struct PhoneSettingsSheet: View {
         case .automation: settings?.automation?.summary ?? ""
         case .knowledge: PhoneMessages.phoneSettingsKnowledgeSummary()
         case .features: PhoneMessages.phoneSettingsFeaturesSummary()
-        case .integrations: PhoneMessages.phoneSettingsGoogleSummary(account: google?.row.map { $0.account ?? PhoneMessages.phoneSettingsGoogleSignedIn() } ?? PhoneMessages.phoneSettingsGoogleSignedOut())
+        case .integrations: PhoneMessages.phoneSettingsGoogleSummary(account: google.flatMap { $0.rows.isEmpty ? nil : PhoneFormats.list($0.rows.map { $0.account ?? PhoneMessages.phoneSettingsGoogleSignedIn() }) } ?? PhoneMessages.phoneSettingsGoogleSignedOut())
         }
     }
 

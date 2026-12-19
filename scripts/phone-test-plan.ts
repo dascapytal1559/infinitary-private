@@ -177,13 +177,16 @@ export const PHONE_PARTS = [
   { name: "panels", test: "testPanelsTab", photos: false, devices: ["ipad"], why: "turned, Panels is the wide layout sidebar's third choice beside the stage" },
   // INF-4241 piece 8: the layout in the Duo's flat poses, the hinge moved inside the part, and a device
   // that never folds showing no Split at the fold.
-  { name: "fold", test: "testLayoutFollowsTheFold", photos: false, devices: ["duo"], hinge: "closed", why: "the open Duo gives the card room in both poses, shows panels by key and remembers the choice, keeps both split frames stable through turns, and preserves the closed and unsplit layouts" },
+  { name: "fold", test: "testLayoutFollowsTheFold", photos: false, devices: ["duo"], hinge: "closed", why: "the open Duo gives the card room in both poses, shows panels by key and remembers the choice, keeps both split frames stable through turns, preserves the closed and unsplit layouts, and opens a record in the Tasks panel's place, whose way back points right in Arabic" },
   // INF-4207 piece 9: Take over from the phone, against a computer that keeps a copy beside the test home
   // (tests/helpers/phoneTakeOver.ts); it confirms with Face ID and then follows the home at number 2.
   { name: "take-over", test: "testTakeOverFromThePhone", photos: false },
   // Outside request #386: the phone answers a move's reach check through the test home's real core, and while out of
   // reach takes another address, kept only where the computer's own key answered (tests/helpers/phoneMoveReach.ts).
   { name: "move-reach", test: "testMoveReachFromThePhone", photos: false, keys: true, devices: ["ipad"], why: "Your computer opens as the iPad's own sheet, where Reach it at another address opens its field in the computer's row and is driven by keys" },
+  // A call with the first mate: the test home's stand-in voice (tests/helpers/phoneCall.ts) hears the phone's test tone
+  // and the card in front, and each end of the call says why on the phone.
+  { name: "call", test: "testCallTheFirstMate", photos: false, devices: ["ipad"], why: "the call's row sits in the box beside the wide layout's sidebar, its chip stands over the whole workspace, and a keyboard's keys start, mute and end it" },
   // INF-4794: card pushes, from the one-sentence ask through a sealed card push the test home's real sender posts
   // to its stand-in relay, which the simulator delivers with the relay's words (a simulated push runs no
   // notification part), to the tap that brings Infinitary back.

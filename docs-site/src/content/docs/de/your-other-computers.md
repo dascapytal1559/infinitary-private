@@ -17,7 +17,9 @@ source:
   "#add-a-computer-that-only-takes-work":
     "5984b9c3f468ad3f"
   "#a-computer-that-runs-work":
-    "4d15d2c5c879f1e9"
+    "c918b32c4789e214"
+  "#keep-a-computer-awake-while-it-works":
+    "b15bd2620c0aef19"
   "#disk-space-on-a-computer-that-runs-work":
     "3f75e051c41b4c21"
   "#move-a-task-to-another-computer":
@@ -187,6 +189,8 @@ Automatisch prüft sie anhand deiner Ortszeit und daran, ob gerade jemand den je
 Ein Linux-Computer kann nicht erkennen, ob ihn gerade jemand benutzt.
 Eine Aufgabe, die du mit **Jetzt starten** startest, startet trotzdem.
 Einstellungen → **Geräte** zitiert die Vorgabe in der Zeile jedes Computers, und die **Aktivität** der Aufgabe sagt, welcher Vorgabe sie gefolgt ist.
+Auch laufende Arbeit folgt ihnen: Enden die Zeiten eines Computers, zieht eine Aufgabe, die Automatisch dort gestartet hat, am Ende ihres Zugs auf einen Computer um, den deine Vorgaben erlauben, oder pausiert dort, bis einer sie übernehmen darf, und ihre **Aktivität** sagt warum und zitiert die Vorgabe.
+Eine Vorgabe kann stattdessen sagen, dass solche Arbeit dort zu Ende läuft, umzieht oder pausiert, und eine Aufgabe, die du auf einen Computer gelegt, dort gehalten oder deren Umzug du abgebrochen hast, bleibt.
 Verlangt eine Vorgabe etwas zu deinen Computern, das nichts befolgen kann, etwa wie viele Aufgaben einer übernimmt, sagt es dir dein erster Offizier.
 
 Ein Computer kann auch als anderer Benutzer auf dem Computer Arbeit ausführen, auf dem dein erster Offizier lebt.
@@ -208,6 +212,16 @@ Ein verbundenes Linux-Gerät, auf dem Infinitary aus einem Paket läuft, kann si
 Unter Geräte steht dann, dass es eine eigene Kopie von Infinitary verwendet.
 Das Paket und der Befehl `infinitary` bleiben auf der installierten Version. Beim Entfernen des Geräts wird die Kopie gelöscht, das Paket bleibt installiert.
 Kann das Gerät keine eigene Kopie behalten, benötigt das Update des Ubuntu-Pakets weiterhin einen Klick und das Passwort des Kontos.
+
+## Einen Computer wach halten, während er arbeitet {#keep-a-computer-awake-while-it-works}
+
+Während deine Crew auf einem Computer arbeitet, hält Infinitary diesen Computer davon ab, im Leerlauf in den Ruhezustand zu gehen, solange er am Strom hängt.
+Das gilt auch für einen Befehl, den deine Crew im Hintergrund weiterlaufen lässt, bis er endet.
+Im Akkubetrieb schläft er wie üblich.
+Der Bildschirm kann trotzdem ausgehen, und ein zugeklappter Laptop geht trotzdem in den Ruhezustand.
+Die Zeile jedes Computers unter Einstellungen → **Geräte** sagt, was er tut, etwa **Bleibt wach, während er arbeitet** oder **Schläft wie üblich: im Akkubetrieb**, und zitiert die Vorgabe, die es entschieden hat, falls es eine gab.
+Um das zu ändern, sag es deinem ersten Offizier, zum Beispiel „Lass mein MacBook nach 22 Uhr schlafen“ oder „Halte den Mac mini auch im Akkubetrieb wach“, und behalte das als Vorgabe.
+Ein Linux-Computer, dessen Desktop keine Möglichkeit bietet, den Ruhezustand aufzuhalten, und der kein `systemd-inhibit` hat, kann nicht wach gehalten werden, und seine Zeile sagt das.
 
 ## Speicherplatz auf einem Computer, der Aufgaben ausführt {#disk-space-on-a-computer-that-runs-work}
 

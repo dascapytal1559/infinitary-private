@@ -1,3 +1,4 @@
+import { addCardLinkInput } from "../cardLinks/cardLinkInputStore";
 import { addCardLinks } from "../cardLinks/cardLinkStore";
 import { addColumn } from "./addColumn";
 import {
@@ -1760,4 +1761,6 @@ export const MIGRATIONS: readonly Migration[] = [
   (db) => addColumn(db, "captain_asks", "spoken", "INTEGER"),
   // Cards shared as links and the share fingerprint; its own comment says what and how to undo it.
   addCardLinks,
+  // What came in from shared cards' links; its own comment says what and how to undo it.
+  addCardLinkInput,
 ];

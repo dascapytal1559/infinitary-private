@@ -396,6 +396,24 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "watch answers what it has with its cursor; the next watch --after reads on",
     ),
   },
+  // The app's git endpoint (docs/forge.md, "Crew git through the app")
+  // holds what it must read whole in memory, and git's own packet size.
+  "src/core/forge/gitEndpoint/gitEndpoint.ts": {
+    READ_WHOLE_MAX: physical(
+      "a host's advertisement or Git LFS reply over 64 MiB is refused with a 502 git shows, and its health line; the person reaches that repository over SSH",
+    ),
+    PUSH_OPENING_MAX: physical(
+      "a push naming more than 8 MiB of ref commands is refused in git's own words; the crewmate pushes its refs in smaller pushes",
+    ),
+    REPORT_COPY_MAX: physical(
+      "a push whose reply passes 4 MiB still goes through, but the branches it created are not recorded as the task's; the crewmate opens its change from that branch through the app, which declares it",
+    ),
+  },
+  "src/core/forge/gitEndpoint/pktLine.ts": {
+    PKT_MAX: outside(
+      "git's protocol caps a packet line at 65520 bytes; a longer one is git's or the host's fault and is refused in words",
+    ),
+  },
   "src/core/axi/channel.ts": {
     CAP_MARGIN_MS: physical("the op keeps running; the shell's next command gets its kept answer"),
     REQUEST_MAX: physical("refused in words: arguments too long; the 1 MiB bound is not named"),
@@ -885,6 +903,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     DIAGNOSTICS_PENDING_CAP: physical("none yet: a new event past it is silently dropped"),
     CONTRIBUTION_PREVIEW_LIMIT: physical("the viewer shows 20 in full and counts the rest"),
   },
+  "src/core/storage/cardEvidenceStore.ts": {
+    CONVERTED_TASKS_MAX: physical(
+      "the least recently read task's card evidence is let go and checked again at its next read",
+    ),
+  },
   "src/core/storage/inboxStore.ts": {
     INBOX_BACKOFF_CEILING_MS: record("retried every 15 minutes, forever, until the provider answers"),
     // The captain's "after the third identical failure" (INF-3714, direction A).
@@ -907,6 +930,10 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/shared/projectFiles.ts": {
     FLOOR_MINUTES: record("the rule file is a fault naming the floor; its rule keeps its last applied version"),
+  },
+  // A project panel is shown as its folder's name, a hyphen and an eight-letter mark of its repository, inside a panel id's length.
+  "src/shared/projectPanels.ts": {
+    PROJECT_PANEL_FOLDER_MAX: physical("the folder is a fault named by its path on the project's page; rename it shorter"),
   },
   "src/shared/refusalList.ts": {
     REFUSAL_LIST_CAP: physical(
@@ -1059,6 +1086,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/main/host/linuxSecretCustody.ts": {
     KEYRING_PROMPT_LIMIT_MS: physical("Unlock cancels the store's prompt and stops waiting on it, and the card offers Set up keyring again, whose next press opens a fresh prompt"),
   },
+  "src/main/host/linuxPasswordStore.ts": {
+    KEYRING_READ_LIMIT_MS: physical(
+      "Chromium starts with its basic password store, as for a locked keyring, and the next start reads the keyring again",
+    ),
+  },
   "src/main/host/panelCapture.ts": {
     CAPTURE_STABLE_MAX_POLLS: physical("photographs the last measured box anyway"),
   },
@@ -1188,6 +1220,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/homeMove/reach.ts": {
     OFFERED_MAX: outside(
       "as many as a link carries, since installed readers refuse more; the computer's own last addresses drop first and every Tailscale one stays",
+    ),
+  },
+  // A computer that runs work, older or newer than its home, checks the awake order against this schema.
+  "src/shared/awake.ts": {
+    AWAKE_DIRECTION_MAX: record(
+      "the home cuts a longer direction to it with an ellipsis before it names the direction on a row; the whole direction stays in Knowledge",
     ),
   },
   "src/shared/devices.ts": {
@@ -1457,6 +1495,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/placed/crewMemory.ts": {
     CREW_EVENTS_MAX: physical(
       "the oldest events leave the reading; each was already told to its crewmate once",
+    ),
+  },
+  "src/core/placed/windowsProcesses.ts": {
+    PORT_READS_MAX: physical(
+      "messages past it wait on the crew job's port for the next look, five seconds later",
     ),
   },
 };

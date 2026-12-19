@@ -1,5 +1,4 @@
 import { spawn } from "node:child_process";
-import { homedir } from "node:os";
 import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { keepsOneAccount } from "@shared/providers";
@@ -13,6 +12,7 @@ import { REFRESH_INTERVAL_MS } from "../quota/quotaService";
 import { resolveAgyExecutable } from "./agyExecutable";
 import { oneAgyRunAtATime } from "./agyRuns";
 import {
+  agyOwnHome,
   buildAgyFolderLaunch,
   dropAgyOwnSignInLink,
   hasAntigravityTokenFile,
@@ -136,7 +136,7 @@ async function readUsageReportNow(options: ReadUsageOptions): Promise<UsageRead>
     }).env;
   } else if (options.readHome) {
     try {
-      prepareAntigravityReadHome(options.readHome, baseEnv.HOME ?? homedir(), platform);
+      prepareAntigravityReadHome(options.readHome, agyOwnHome(baseEnv, platform), platform);
       // On agy's own sign-in, a sign-in agy keeps as a file is linked in, never read.
       if (keepsOneAccount(ANTIGRAVITY_PROVIDER_ID))
         onKeyring = linkAgyOwnSignIn(join(options.readHome, ".gemini"), baseEnv, platform);

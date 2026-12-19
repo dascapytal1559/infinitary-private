@@ -18,6 +18,7 @@ import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
 import type { DiskDiscovery } from "../placed/diskVolumes";
 import type { LoadLine } from "../placed/loadLine";
 import type { ShellGroups } from "../placed/shellGroups";
+import type { AwakePort } from "../placed/stayAwake";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
 import type { SessionFactories } from "../session/session";
 import type { StandbyLockHost } from "../standby/lock";
@@ -66,12 +67,13 @@ export type StartHelperOptions = {
   /** Whether it runs from a packaged app; the dev and test endpoint overrides are read only off one. */
   packaged?: boolean;
   /**
-   * The app's own git helper (`resources/git-askpass`), which every child
-   * it starts is given to answer a host with this computer's own sign-in.
+   * The app's own git credential helper (`resources/git-credential-infinitary`),
+   * which every child it starts names for this computer's git endpoint, so
+   * its git reaches a host with this computer's own sign-in (`openGitRoute`).
    * A test that starts no git leaves it out, and the process's git is left
    * as it is.
    */
-  gitAskpass?: string;
+  gitHelper?: string;
   /**
    * The app's own automatic fseventsd restart program on a Mac, which turning
    * the job on copies for root and every reading compares root's copy with.
@@ -246,6 +248,11 @@ export type StartHelperOptions = {
    * and its own confirmation of the person; absent, it keeps no secrets.
    */
   standbyLock?: StandbyLockHost;
+  /**
+   * This computer's own way to stay awake while work runs there
+   * (docs/helper.md, "Staying awake while it works"); absent, it never holds.
+   */
+  awake?: AwakePort;
   /** Where notes about the work go; the folder's own `work.log` unless a test stands in its own. */
   log?: (line: string) => void;
   /**

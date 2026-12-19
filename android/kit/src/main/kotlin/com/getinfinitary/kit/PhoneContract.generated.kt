@@ -44,6 +44,11 @@ object PhoneContract {
     const val homeUpdateFolded = 17
     const val homeUpdateSaveMinutes = 2
     const val connectionPort = 47623
+    const val callsOffered = "calls-offered"
+    const val liveVoiceSources = "live-voice-sources"
+    const val callLive = "inf:call:live"
+    const val callAudioInRate = 16000
+    const val callAudioOutRate = 24000
     const val takeBackMessage = "take-back-message"
     const val ownThemesWorked = "own-themes-worked"
     const val crewGrouping = "crew-grouping"
@@ -51,6 +56,7 @@ object PhoneContract {
     const val automationSeveralTimes = "automation-several-times"
     const val automationPreviewRule = "automation-preview-rule"
     const val projectFileRules = "project-file-rules"
+    const val integrationUseOn = "integration-use-on"
     const val sentPictures = "sent-pictures"
     const val sentFiles = "sent-files"
     const val pictureSets = "message-picture-sets"
@@ -164,6 +170,7 @@ enum class PhoneRequest(val raw: String) {
     `integrationRemove`("inf:integrations:remove"),
     `keepClient`("inf:integrations:client"),
     `integrationCheck`("inf:integrations:check"),
+    `otherAccount`("inf:integrations:other-account"),
     `accounts`("inf:accounts:list"),
     `quota`("inf:quota:snapshot"),
     `providers`("inf:auth:providers"),
@@ -184,6 +191,7 @@ enum class PhoneRequest(val raw: String) {
     `projectConfigure`("inf:repos:configure"),
     `runbooks`("inf:settings:runbooks:get"),
     `runbookSet`("inf:settings:runbooks:set"),
+    `runbookApply`("inf:settings:runbooks:apply"),
     `homeUpdate`("inf:home-update:status"),
     `homeUpdateInstall`("inf:home-update:install"),
     `homeUpdateLater`("inf:home-update:later"),
@@ -191,6 +199,12 @@ enum class PhoneRequest(val raw: String) {
     `devicesPush`("inf:devices:push"),
     `devicesPhoneTailscale`("inf:devices:phone-tailscale"),
     `takeBack`("inf:conversation:take-back"),
+    `liveVoice`("inf:settings:live-voice"),
+    `callShown`("inf:call:shown"),
+    `callStart`("inf:call:start"),
+    `callAudio`("inf:call:audio"),
+    `callCard`("inf:call:card"),
+    `callEnd`("inf:call:end"),
     `crewGrouping`("inf:settings:crew-grouping:get"),
     `ownThemes`("inf:settings:own-themes:get"),
     `projectIcon`("inf:projects:icon"),
@@ -205,7 +219,7 @@ enum class PhoneRequest(val raw: String) {
 
     val changes: Boolean
         get() = when (this) {
-            `converse`, `run`, `pin`, `steer`, `interrupt`, `secretEnroll`, `secretDecide`, `secretKeep`, `stepPassword`, `secretBring`, `signIn`, `signInReturn`, `signInCancel`, `integrationRemove`, `keepClient`, `integrationCheck`, `automationApply`, `automationState`, `automationPauseAll`, `automationSave`, `projectConfigure`, `runbookSet`, `homeUpdateInstall`, `homeUpdateLater`, `homeUpdateCheck`, `devicesPush`, `takeBack`, `viewAnswer`, `devicesAddedAddressAdd`, `report` -> true
+            `converse`, `run`, `pin`, `steer`, `interrupt`, `secretEnroll`, `secretDecide`, `secretKeep`, `stepPassword`, `secretBring`, `signIn`, `signInReturn`, `signInCancel`, `integrationRemove`, `keepClient`, `integrationCheck`, `otherAccount`, `automationApply`, `automationState`, `automationPauseAll`, `automationSave`, `projectConfigure`, `runbookSet`, `runbookApply`, `homeUpdateInstall`, `homeUpdateLater`, `homeUpdateCheck`, `devicesPush`, `takeBack`, `callStart`, `callAudio`, `callCard`, `callEnd`, `viewAnswer`, `devicesAddedAddressAdd`, `report` -> true
             else -> false
         }
 
@@ -643,12 +657,18 @@ object PhoneRecordWords {
 }
 
 object PhonePastEnding {
-    /** A past card's ending in words: how it ended, who ended it and the label of the choice, as the Mac's pastEndingWords says it. */
-    fun words(ended: String?, endedBy: String?, label: String?): String {
-        val shown = label ?: PhoneMessages.`pastEndingAnOption`()
+    /** A past card's ending in words: how it ended, who ended it and the action and label of the choice, as the Mac's pastEndingWords says it; the app's own button saved in English is worded in the phone's language. */
+    fun words(ended: String?, endedBy: String?, label: String?, actionId: String?): String {
+        val shown = when {
+            actionId == "note-done" && label == "Got it" -> PhoneMessages.`cardGotIt`()
+            actionId == "note-done" && label == "Done" -> PhoneMessages.`cardAnswerDone`()
+            actionId == "signed-off" && label == "Done" -> PhoneMessages.`cardAnswerDone`()
+            else -> label ?: PhoneMessages.`pastEndingAnOption`()
+        }
         val how = ended ?: "unknown"
         val by = endedBy ?: "captain"
         return when {
+            how == "chose" && actionId == "settled-by-reply" -> PhoneMessages.`pastEndingSettledByReply`()
             how == "chose" && (by == "firstmate") -> PhoneMessages.`pastEndingFirstmateChose`(`label` = shown)
             how == "chose" && (by == "crewmate") -> PhoneMessages.`pastEndingCrewmateChose`(`label` = shown)
             how == "chose" && (by == "host") -> PhoneMessages.`pastEndingChosenAutomatically`(`label` = shown)
@@ -745,6 +765,9 @@ object PhoneDecision {
 
 object PhoneGoogleWords {
     const val signInReturn = "sign-in-return"
+    const val accounts = "google-accounts"
+    /** The first Google account's row id, the one row an older computer has. */
+    const val firstId = "google"
     const val setupPage = "https://console.cloud.google.com/auth/overview/personal?apis=ws,wsmcp,tasksmcp&clientType=desktop&isAgent=true"
     const val clientFileBytes = 16384
     /** Seconds between the computer's follow-up checks after a check that finds Google refusing (`GOOGLE_FOLLOW_UP_WAITS_MS`). */
@@ -804,6 +827,7 @@ enum class PhonePanelRequest(val raw: String) {
     `knowledgeGraph`("inf:knowledge:graph"),
     `knowledgeRefs`("inf:knowledge:refs"),
     `knowledgeUses`("inf:knowledge:uses"),
+    `pluginsAllow`("inf:plugins:allow"),
     `pluginsAppPanelFiles`("inf:plugins:app-panel-files"),
     `pluginsAppPanels`("inf:plugins:app-panels"),
     `pluginsAskAgain`("inf:plugins:ask-again"),
@@ -842,7 +866,7 @@ enum class PhonePanelRequest(val raw: String) {
 
     val changes: Boolean
         get() = when (this) {
-            `pluginsAskAgain`, `pluginsAskFirstmate`, `pluginsDb`, `pluginsFetch`, `pluginsIntegrations`, `pluginsInvoke`, `pluginsRetry`, `pluginsSettingsChange`, `pluginsUpdate`, `taskPin`, `taskRun` -> true
+            `pluginsAllow`, `pluginsAskAgain`, `pluginsAskFirstmate`, `pluginsDb`, `pluginsFetch`, `pluginsIntegrations`, `pluginsInvoke`, `pluginsRetry`, `pluginsSettingsChange`, `pluginsUpdate`, `taskPin`, `taskRun` -> true
             else -> false
         }
 

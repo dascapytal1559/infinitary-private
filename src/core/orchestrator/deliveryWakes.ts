@@ -20,7 +20,7 @@ import { behindNotePlain, type LineBehind } from "../batches/lineBehind";
 import { INTEGRATIONS_COMMAND } from "../integrations/commandWords";
 import type { SecretAskEnded } from "../secrets/asks";
 import type { SecretBringEnded } from "../secrets/bring";
-import { SECRETS_FILES_WORDS } from "../secrets/commandWords";
+import { failureWords, SECRETS_FILES_WORDS } from "../secrets/commandWords";
 import type { EndedUseReceipt } from "../secrets/requests";
 import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
 import type { SettleRefusal } from "../tasks/taskGraph";
@@ -262,7 +262,7 @@ export type DeliveryFacts =
       /** passed: how many checks completed. */
       count?: number;
       /** failed: the red checks; not-green: the ones that did not pass; timed-out: the ones still running. */
-      checks?: { name: string; state: string; manual?: boolean }[];
+      checks?: { name: string; state: string; manual?: boolean; expected?: boolean }[];
       /** timed-out: how long the host watched. */
       waitedMs?: number;
       /** timed-out with no check started: none reported, or every one skipped. */
@@ -821,12 +821,30 @@ type ChecksSettledFacts = Extract<WakeFacts, { kind: "checks-settled" }>;
 
 /**
  * What holds a change whose checks wait for a person to start them, such as
- * a GitLab manual job: nothing is running, so no wake comes.
+ * a GitLab manual job, or that a rule on its base branch requires and that
+ * never reported (`expected`, #1939): nothing is running, so no wake comes.
  */
-export function manualHoldWords(names: readonly string[]): string {
-  const one = names.length === 1;
-  const it = one ? "it" : "them";
-  return `${names.join(", ")} ${one ? "waits" : "wait"} for a person to start ${it} where the project lives, and ${one ? "holds" : "hold"} the merge until then. Nothing is running, so no wake comes for ${it}: report that as a blocker naming ${one ? "the job" : "each job"}, and the captain starts ${it} or passes the hold with a checks override.`;
+export function manualHoldWords(checks: readonly { name: string; expected?: boolean }[]): string {
+  const started = checks.filter((check) => check.expected !== true).map((check) => check.name);
+  const required = checks.filter((check) => check.expected === true).map((check) => check.name);
+  const words: string[] = [];
+  if (started.length) {
+    const one = started.length === 1;
+    const it = one ? "it" : "them";
+    // i18n-exempt: served to the crew in a check reading, a wake and a card refusal
+    words.push(
+      `${started.join(", ")} ${one ? "waits" : "wait"} for a person to start ${it} where the project lives, and ${one ? "holds" : "hold"} the merge until then. Nothing is running, so no wake comes for ${it}: report that as a blocker naming ${one ? "the job" : "each job"}, and the captain starts ${it} or passes the hold with a checks override.`,
+    );
+  }
+  if (required.length) {
+    const one = required.length === 1;
+    const it = one ? "it" : "them";
+    // i18n-exempt: served to the crew in a check reading, a wake and a card refusal
+    words.push(
+      `${required.join(", ")} ${one ? "is" : "are"} required by a rule on the base branch and ${one ? "has" : "have"} not reported at this version, so ${one ? "it holds" : "they hold"} the merge where the project lives too. Nothing is running for ${it}, so no wake comes: if ${it} may still start, such as just after a push, read again once before reporting. Otherwise report a blocker naming ${one ? "the check" : "each check"}: ${it} reports once ${one ? "its" : "their"} workflow or app can run there, such as once Actions is on, and an absence declaration never passes ${it}; the captain may pass the hold with a checks override.`,
+    );
+  }
+  return words.join(" ");
 }
 
 /** The check watch's steer, in the crewmate's words (docs/forge.md, "The check watch"). */
@@ -840,9 +858,7 @@ function renderChecksSettled(facts: ChecksSettledFacts): string {
     case "observed":
       return `${CHECK_OBSERVATIONS_LEAD} ${change}${head}: ${named}. Read current facts with ${appTool("check_change")} and follow your delivery guidance before offering a merge. This notice is not a merge offer.`;
     case "finished": {
-      const waiting = (facts.checks ?? [])
-        .filter((check) => check.manual)
-        .map((check) => check.name);
+      const waiting = (facts.checks ?? []).filter((check) => check.manual);
       if (waiting.length > 0)
         return `The checks on ${change} stopped${head}: ${named}. ${manualHoldWords(waiting)}`;
       return `The checks on ${change} finished${head}: ${named || "no checks reported"}. Judge the work from these facts and your delivery guidance${facts.approval ? "." : "; offer its merge when ready."}`;
@@ -1167,6 +1183,12 @@ export function mergeLineWake(
   };
 }
 
+/** Why a protected run failed, in host words from its typed reason (docs/secrets.md, "Why a run failed"). */
+function failureNotice(receipt: Parameters<typeof failureWords>[0]): string {
+  const words = failureWords(receipt);
+  return words ? ` ${words}` : "";
+}
+
 /**
  * The reason a host wrote, as the clause that ends a sentence: a colon and the
  * reason ended as one sentence, or only the full stop when it gave none.
@@ -1379,7 +1401,7 @@ export const DELIVERY_WORDS: KindWords<DeliveryFacts> = {
     `[fm-op] ${SECRETS_USE_ENDED_LEAD} ${facts.request}: started. The captain allowed it and its program is running, so it no longer waits on the captain. You hear once more when it ends. Where your request's reason named a check, the captain's Allow is kept on your Already allowed list as consent for that check; this receipt is not permission for another use or any other external action.`,
   // i18n-exempt: served to the crewmate as its steer, stays English
   "secrets-use-ended": (facts) =>
-    `[fm-op] ${SECRETS_USE_ENDED_LEAD} ${facts.receipt.request}: ${facts.receipt.state}.${facts.restarted ? ` ${SECRETS_USE_RESTARTED}` : ""}${facts.receipt.exitCode === undefined ? "" : ` The recipient exited with status ${facts.receipt.exitCode}.`}${facts.receipt.filesRemoved ? ` ${SECRETS_FILES_WORDS.removed(facts.receipt.filesRemoved)}` : ""} This is a receipt, not permission for another use or an external action.${facts.receipt.state === "unknown" ? " Do not repeat this request; reconcile what happened before depending on it." : ""}`,
+    `[fm-op] ${SECRETS_USE_ENDED_LEAD} ${facts.receipt.request}: ${facts.receipt.state}.${facts.restarted ? ` ${SECRETS_USE_RESTARTED}` : ""}${facts.receipt.exitCode === undefined ? "" : ` The recipient exited with status ${facts.receipt.exitCode}.`}${failureNotice(facts.receipt)}${facts.receipt.filesRemoved ? ` ${SECRETS_FILES_WORDS.removed(facts.receipt.filesRemoved)}` : ""} This is a receipt, not permission for another use or an external action.${facts.receipt.state === "unknown" ? " Do not repeat this request; reconcile what happened before depending on it." : ""}`,
   "secrets-ask-ended": (facts) => secretsAskEndedWords(facts.ended),
   "secrets-bring-ended": (facts) => secretsBringEndedWords(facts.ended),
   // i18n-exempt: the settlement wake served to the first mate

@@ -3,15 +3,17 @@ source:
   start:
     "3d136546609fb933"
   "#where-integrations-live":
-    "d14ffdb898f6a1da"
+    "911a6a012d9f42d2"
   "#github-gitlab-github-enterprise-and-bitbucket":
     "236e8b2d97cc0ee8"
   "#google-gmail-calendar-drive-docs-and-sheets":
-    "8b77b7cf6949d4c9"
+    "aa0abbcc99135b0a"
   "#mcp-servers":
     "85b4183bd4e027f3"
   "#several-accounts-of-one-service":
     "250c340851467e32"
+  "#use-on":
+    "36eb2dec03f1f83f"
   "#on-a-computer-your-organization-manages":
     "42b4d37d4e547cc9"
   "#a-server-that-asks-you-to-sign-in":
@@ -23,7 +25,7 @@ source:
   "#a-server-that-needs-an-app-of-your-own":
     "91b5c7e04d4e1cba"
   "#what-each-action-may-do-without-asking-you":
-    "a127371a7f3b9565"
+    "a2c47461469ea377"
   "#a-crewmate-that-reads-words-anyone-can-write":
     "0e9db82c221cf93e"
   "#what-an-integration-can-tell":
@@ -62,6 +64,7 @@ Ouvrez une ligne pour voir ses actions, et ce qu’elle peut signaler à vos aut
 Le menu au bout d’une ligne propose :
 
 - **En pause** : tant que son interrupteur est activé, personne n’y accède.
+- **Utiliser pour** : les projets dont le travail peut y accéder (voir [Utiliser pour](#use-on)).
 - **Vérifier maintenant**, qui vérifie que la connexion fonctionne toujours.
 - **Modifier la commande**, pour un serveur MCP local.
 - **Se déconnecter et retirer**, ou **Retirer** pour un serveur MCP.
@@ -142,6 +145,12 @@ Dans ces deux derniers cas, vous restez connecté, et rien n’est à configurer
 
 Sur votre iPhone ou votre iPad, la ligne Google se configure de la même façon : vous choisissez le fichier de client, ou collez son contenu.
 
+Pour connecter un autre compte Google, appuyez de nouveau sur **Google** sous **Connexions**, ou sur **Ajouter un autre compte Google** sur votre iPhone, votre iPad ou votre téléphone Android.
+La configuration est la même, avec un client créé dans le propre projet Google Cloud de ce compte ; connectez-vous donc chaque fois avec ce compte sur la page de Google.
+Chaque compte est une ligne à part, avec son nom, ses règles et ses autorisations, et votre second et votre équipage nomment le compte qu’ils utilisent.
+Si vous vous connectez sur une ligne avec un autre compte Google, la ligne reste telle quelle, et Infinitary propose d’ajouter ce compte comme une ligne à part.
+**Se déconnecter et retirer** sur une ligne Google supprime ce qu’Infinitary a enregistré de tous les comptes Google ; si une autre ligne Google est connectée, il demande donc d’abord.
+
 Une fois Google connecté, votre second et votre équipage peuvent chercher dans votre courrier et le lire, enregistrer une pièce jointe dans le dossier d’une tâche, étiqueter ou archiver un message, rédiger un brouillon et envoyer un message.
 À partir du 1er février 2027, Google ne laisse plus aucun agent d’IA récupérer un fichier joint à un message ; vous l’enregistrez alors vous-même depuis Gmail.
 Dans Agenda, ils peuvent lister vos agendas et vos événements, lire un événement, trouver des créneaux où tout le monde est libre, et créer ou mettre à jour un événement.
@@ -208,6 +217,16 @@ Quand deux lignes atteignent le même service, votre second et votre équipage n
 Une demande qui ne nomme que le service, comme Notion, est refusée plutôt que devinée, et quand vos mots laissent le compte ouvert, ils vous demandent avant que rien ne soit envoyé ou modifié.
 La carte d’approbation indique quel compte agirait quand le service dit qui est connecté.
 GitHub et Google prennent un seul compte chacun pour l’instant.
+
+### Utiliser pour {#use-on}
+
+Chaque connexion de **Connexions** peut servir tous les projets, ou seulement ceux que vous choisissez.
+Choisissez **Utiliser pour** dans le menu de sa ligne, puis **Tous les projets** ou **Projets choisis** ; une ligne limitée nomme ses projets.
+Quand vous connectez un deuxième compte d’un service, Infinitary demande une fois quels projets le nouveau sert.
+Un membre d’équipage qui travaille dans un projet laissé de côté ne voit pas cette connexion, et ses appels sont refusés, quoi que vous ayez autorisé avant.
+Les demandes propres de votre second, et les automatisations liées à aucun projet, n’atteignent que les connexions sur **Tous les projets** : une automatisation sur une connexion limitée a donc besoin de l’un de ses projets.
+La page de chaque projet dans Réglages → **Projets** liste les connexions limitées que son travail peut atteindre.
+GitHub, GitLab, GitHub Enterprise et Bitbucket servent toujours tous les projets, et un panneau garde ce que vous avez autorisé sur sa propre carte.
 
 ### Sur un ordinateur géré par votre organisation {#on-a-computer-your-organization-manages}
 
@@ -318,6 +337,13 @@ Sous une action, chaque endroit pour lequel vous avez choisi **Toujours autorise
 Sur GitHub, GitLab et Bitbucket, la ligne liste aussi chaque projet où les consignes que vous avez données à votre second peuvent laisser passer une modification d’un équipier, et combien, avec **Afficher** pour les lire dans Connaissances.
 L’interrupteur à côté d’une action la désactive, et plus personne ne peut alors l’exécuter.
 
+Une ligne ouverte range ses actions sous **Lectures**, **Modifications** et **Envois**, chacun avec son nombre d’actions et une règle pour tout le groupe : **Vous demande**, **Toujours autorisée** ou **Mixte** avec le nombre d’actions autorisées.
+Appuyez dessus pour régler d’un coup chaque action du groupe ; vous pouvez ensuite régler toute action sur sa propre ligne.
+Une action que son serveur MCP marque **Destructive** garde sa propre règle, et le groupe **Envois** ne règle ses actions que sur **Vous demande**, car un envoi atteint d’autres personnes : autorisez un envoi sur sa propre ligne.
+Une fois **Lectures** ou **Modifications** réglé sur **Toujours autorisée**, une action que le serveur ajoute plus tard prend aussitôt cette règle, sauf si le serveur la marque destructive, et la ligne du groupe indique **Ajoutées plus tard : Toujours autorisée** tant que la règle tient.
+Une action que vous avez réglée avec la règle du groupe ou sur sa propre ligne vous demande de nouveau quand sa description change ; une action que le serveur a ajoutée plus tard continue de suivre la règle de son groupe.
+Un serveur aux nombreuses actions affiche d’abord ses groupes repliés sous **Trouver une action**, qui ne montre que les actions dont le nom contient vos mots ; la règle d’un groupe règle toujours tout le groupe.
+
 Quand votre second ou un équipier utilise une action qui vous demande, Infinitary affiche sa propre carte d’approbation.
 La carte montre exactement ce qui s’exécuterait, et la raison qui a été donnée.
 Une modification d’un équipier sur GitHub, GitLab ou Bitbucket qui vous attend arrive sur la même carte, avec les mêmes choix, quelle que soit la façon dont l’équipier l’a faite.
@@ -330,6 +356,8 @@ Une modification d’un équipier sur GitHub, GitLab ou Bitbucket qui vous atten
   Sur GitHub, GitLab et Bitbucket, l’endroit est un projet : tout ajout ou toute modification dedans est couvert, et supprimer quoi que ce soit dedans demande toujours.
 - **Seulement cette fois** l’exécute une fois.
 - **Pas maintenant** n’exécute rien.
+
+Votre réglage **Actions de l’équipage** passe en premier. En **Demander d’abord**, chaque ajout, modification ou envoi qu’un équipier demande vous attend, même là où vous aviez choisi **Toujours autoriser**, et sa carte ne propose que **Seulement cette fois** et **Pas maintenant** ; ses lectures s’exécutent comme avant. En **Revue automatique**, le relecteur vérifie d’abord chaque ajout, modification ou envoi, et celui qu’il arrête vous attend sur la carte.
 
 Quand un équipier demande plusieurs fois sur une même connexion, les demandes partagent une seule carte, une ligne chacune avec une case **Autoriser** cochée.
 Décochez une ligne, et elle ne s’exécute jamais.

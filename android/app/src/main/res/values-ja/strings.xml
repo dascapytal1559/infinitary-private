@@ -519,6 +519,7 @@
     <string name="batchesPanelHoldMergeWay">%1$s から保留中：プロジェクトのマージ設定で、このマージ方法が許可されていません</string>
     <string name="batchesPanelHoldRefused">%2$s から保留中：マージが拒否されました（%1$s）</string>
     <string name="batchesPanelHoldRules">%1$s から保留中：プロジェクトのブランチルールによりマージが拒否されています</string>
+    <string name="batchesPanelHoldUnconfirmed">%1$s から保留中：プロジェクトの保管先でマージが確認されておらず、プルリクエストはまだ開いています</string>
     <string name="batchesPanelHours">%1$s時間%2$s分</string>
     <string name="batchesPanelInQueue">マージキュー内</string>
     <string name="batchesPanelLastDay">過去1日</string>
@@ -532,6 +533,7 @@
     <string name="batchesPanelMembersLabel">この一括プルリクエストの変更</string>
     <string name="batchesPanelMerged">マージ済み</string>
     <string name="batchesPanelMergedNumber">#%1$s マージ済み</string>
+    <string name="batchesPanelMerging">マージ中 %1$s</string>
     <plurals name="batchesPanelMinutes">
         <item quantity="other">%1$s分</item>
     </plurals>
@@ -606,6 +608,10 @@
     <string name="batchesPanelStartNow">今すぐ開始</string>
     <string name="batchesPanelStateChecking">%1$s からチェック中</string>
     <string name="batchesPanelStateCombining">最新のメインブランチで変更をまとめ直しています</string>
+    <plurals name="batchesPanelStateMergeFailing">
+        <item quantity="other">チェック合格。%3$s からマージ中。プロジェクトの置き場所でマージが %1$s 回失敗し、アプリが再試行を続けています（%2$s）</item>
+    </plurals>
+    <string name="batchesPanelStateMerging">チェック合格。%1$s からマージ中</string>
     <string name="batchesPanelStateOpening">一括プルリクエストを作成しています</string>
     <string name="batchesPanelStateQueue">チェックに合格し、プロジェクトのマージキューで待機しています</string>
     <string name="batchesPanelStateWaitsForWords">チェック合格。%2$s から %1$s の担当の乗組員があなたの新しい言葉に答えるのを待っています</string>
@@ -665,6 +671,7 @@
     <string name="batchesPanelWhoRule">プロジェクトの保管先のルール（必須のレビューなど）により保留されています。</string>
     <string name="batchesPanelWhoSentBack">%1$s が失敗した変更を外し、残りを修正しています。</string>
     <string name="batchesPanelWhoStalled">このバッチを進めているものはありません。%1$s は止まっていて、実行中のチェックもありません。</string>
+    <string name="batchesPanelWhoUnconfirmed">プロジェクトの保管先でマージが確認されていません。何も再送信していません。再試行すると新しいマージを送ります。</string>
     <string name="batchesReadWords">承認済みの変更をまとめた一括プルリクエスト</string>
     <string name="bedrockAddressInvalid">このアドレスは使えません。https:// から始めて全体を書き、サインイン情報、クエリ、# を含めないでください。</string>
     <string name="bedrockAddressMoved">%1$s は承認したときとは別の場所を指しています。承認し直すには Amazon Bedrock にもう一度サインインしてください。</string>
@@ -912,6 +919,7 @@
     <string name="cardConsentReaches">適用範囲</string>
     <string name="cardConsentReachesAll">すべてのプロジェクトと個人ワークスペース</string>
     <string name="cardConsentReachesNamed">指定されたプロジェクト</string>
+    <string name="cardConsentReachesProject">一等航海士の手引きと %1$s のタスク</string>
     <string name="cardConsentReads">読み取り</string>
     <string name="cardConsentReadsList">読み取り: %1$s</string>
     <string name="cardConsentReadsNothing">あなたのデータは読み取りません</string>
@@ -926,6 +934,7 @@
     </plurals>
     <string name="cardConsentTurnBackOn">あとでオンに戻せます。</string>
     <string name="cardConsentTurnsOff">オフにする</string>
+    <string name="cardConsentTurnsOffInProject">これがオンの間、%1$s のタスクに限ります。</string>
     <string name="cardConsentUses">使用</string>
     <plurals name="cardConsentUsesActions">
         <item quantity="other">%2$s、アクション %3$s。設定 → 連携のルールに従います。</item>
@@ -947,6 +956,13 @@
     <string name="cardCrewmateSendFailed">この行は今は送信できませんでした。</string>
     <string name="cardCrewmateSurface">乗組員</string>
     <string name="cardDecline">お断り</string>
+    <string name="cardEndedClose">閉じる</string>
+    <string name="cardEndedCloseCard">カードを閉じる</string>
+    <string name="cardEndedCloseRest">閉じる · このカードであなたを待っているものはありません</string>
+    <string name="cardEndedLineCrewmate">担当の乗組員がこのカードを終了しました。このカードであなたを待っているものはありません。</string>
+    <string name="cardEndedLineCrewmateReason">担当の乗組員がこのカードを終了しました: %1$s。このカードであなたを待っているものはありません。</string>
+    <string name="cardEndedLineFirstmate">一等航海士がこのカードを終了しました。このカードであなたを待っているものはありません。</string>
+    <string name="cardEndedLineFirstmateReason">一等航海士がこのカードを終了しました: %1$s。このカードであなたを待っているものはありません。</string>
     <string name="cardEndedSettledLine">あなたの返信で決まりました: %1$s。このカードであなたを待っているものはありません。</string>
     <string name="cardFileInChange">変更に含まれる</string>
     <string name="cardFileInFolder">フォルダ %1$s に保存しました</string>
@@ -980,6 +996,9 @@
     <string name="cardFirstmateCrewOnlyTitle">一等航海士が %1$s に移りました</string>
     <string name="cardGateStripHeading">%1$s で、止められたこの呼び出しを一度だけ実行します</string>
     <string name="cardGateStripNote">クリックするまで何も実行されません。同じ呼び出しをもう一度行うには、改めて許可が必要です。</string>
+    <string name="cardGotIt">了解</string>
+    <string name="cardGotItRest">了解 · お知らせは保存されたままです</string>
+    <string name="cardGotItRestRecord">了解 · お知らせは %1$s の記録に残ります</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="other">ほか%1$s件のプロジェクト</item>
@@ -1013,8 +1032,29 @@
     <string name="cardLeaveHide">隠す</string>
     <string name="cardLeaveHidePanelRest">隠す · ビューは引き続き使えます</string>
     <string name="cardLeaveHideRest">隠す · タスクは続行します</string>
+    <string name="cardLinkInputEmpty">リンクからはまだ何も届いていません。</string>
+    <string name="cardLinkInputLead">リンクを持つ人が書いたものです。名前は本人が入力したもので、確認されていません。</string>
+    <string name="cardLinkInputOpen">リンクから: %1$s</string>
+    <string name="cardLinkInputTitle">リンクから</string>
+    <string name="cardLinkInputVotes">投票</string>
+    <plurals name="cardLinkNoteCount">
+        <item quantity="other">メモ%1$s件</item>
+    </plurals>
+    <string name="cardLinkNoteOnCard">カード全体について</string>
+    <string name="cardLinkNoteOnPicture">画像について</string>
+    <string name="cardLinkNoteOnWords">「%1$s」について</string>
+    <string name="cardLinkNoteQuote">リンクを見た人（%1$s）が書いたこと:</string>
+    <string name="cardLinkNoteRemove">削除</string>
+    <string name="cardLinkNoteRemoveFailed">共有サービスに接続できませんでした。メモは削除されていません。</string>
+    <string name="cardLinkNoteUse">自分の返信に使う</string>
     <string name="cardLinkRefused">Infinitary はこのアドレスを開きませんでした</string>
     <string name="cardLinkRefusedDismiss">閉じる</string>
+    <plurals name="cardLinkVoteCount">
+        <item quantity="other">%1$s票</item>
+    </plurals>
+    <plurals name="cardLinkVotesFromLink">
+        <item quantity="other">リンクからの投票 %1$s票</item>
+    </plurals>
     <string name="cardModelAndEffort">%2$s · 推論：%1$s</string>
     <string name="cardModelCreditsMove">それまで一等航海士を %1$s に移動しますか？</string>
     <string name="cardModelCreditsOthers">ほかのモデルにはまだ利用枠があり、メッセージは保存されています。</string>
@@ -1447,6 +1487,8 @@
     <string name="commandCardsFindWords">検索, 探す, 言葉, テキスト, 一致, ハイライト</string>
     <string name="commandCardsGoTo">カードに移動</string>
     <string name="commandCardsGoToWords">切り替え, 開く, ジャンプ, 一覧</string>
+    <string name="commandCardsLinkInput">リンクから届いたものを表示</string>
+    <string name="commandCardsLinkInputWords">投票, メモ, 閲覧者, コメント, リンク, Web</string>
     <string name="commandCardsMaximize">カードを最大化または元に戻す</string>
     <string name="commandCardsMaximizeWords">全体, 画面, 拡大, 広げる, 大きく</string>
     <string name="commandCardsMinimize">カードを脇に置く</string>
@@ -1714,6 +1756,7 @@
     <string name="correctionOfferYourCorrection">あなたの訂正</string>
     <string name="crewAPart">パート</string>
     <string name="crewFirstmateLabel">一等航海士 - %1$s</string>
+    <string name="crewLabelReview">レビュー: %1$s</string>
     <string name="crewLabels">乗組員のラベル</string>
     <string name="crewNextComputers">次のコンピューター</string>
     <string name="crewNextProjects">次のプロジェクト</string>
@@ -1780,6 +1823,8 @@
     <string name="crewmateMoveReviewReadsValidation">独立レビューが実地検証を読む</string>
     <string name="crewmateMoveSourceConfirms">%1$s が移動を確認する</string>
     <string name="crewmateMoveSourceSilent">%1$s は接続されていますが応答しないため、そちらでは移動を続けられません</string>
+    <string name="crewmateMoveSpentThere">%1$s の %2$s の利用枠を使い切りました。%3$s にリセットされます。</string>
+    <string name="crewmateMoveSpentThereUnread">%1$s の %2$s の利用枠を使い切りました。リセットの時刻はわかりません。</string>
     <string name="crewmateNoOutput">出力なし</string>
     <string name="crewmateNoResult">結果なし</string>
     <string name="crewmateOpen">開く</string>
@@ -2210,6 +2255,21 @@
     <string name="displayXvfbSaid">Xvfb のメッセージ: %1$s</string>
     <string name="displayXvfbSilent">Xvfb は理由を示さずに停止しました。</string>
     <string name="displayXvfbSlow">Infinitary が待つのをやめた時点で、Xvfb はまだ起動中でした。</string>
+    <string name="draftOnlyAsks">クリックすると %1$s にレビューを依頼します。</string>
+    <string name="draftOnlyButton">レビューのみに送る</string>
+    <string name="draftOnlyDenied">ホストがこの下書きをレビューに送信する権限を認めませんでした。</string>
+    <string name="draftOnlyEligible">自動依頼はありません。承認できる人：%1$s。</string>
+    <string name="draftOnlyMergeHold">下書きをレビューに送信してもマージは承認されません。マージには別の判断が必要です。</string>
+    <string name="draftOnlyMissing">ホストで下書きが見つかりませんでした。</string>
+    <string name="draftOnlyMoved">リクエスト中にバージョンが変わりました。レビュアーには新しいバージョンが表示される場合があります。マージは承認していません。</string>
+    <string name="draftOnlyNotSent">ドラフトが変更されたか、確認できませんでした。リクエストは送信していません。</string>
+    <string name="draftOnlyOfferEnded">この選択肢は未送信の下書きに対応していません。クルーは現在のリクエストを確認した後、新しいカードを表示できます。</string>
+    <string name="draftOnlyRecipientsUnknown">依頼先をホストから確認できませんでした。</string>
+    <string name="draftOnlyRefused">下書きをレビューに送信するリクエストをホストが拒否しました。</string>
+    <string name="draftOnlySignIn">ホストがサインインを受け付けませんでした。下書きはレビューに送信されていません。</string>
+    <string name="draftOnlyUnavailable">ホストの一時的なエラーで下書きをレビューに送信できませんでした。</string>
+    <string name="draftOnlyUnknown">ドラフトがレビュー可能になったか確認できませんでした。リクエストは再送しません。</string>
+    <string name="draftOnlyUnsupported">このホストでは下書きをレビューに送信できません。</string>
     <string name="feedAddRefusedNowhere">「%1$s」を追加できませんでした：組織のポリシーで、ランブックとパネルはどこからも追加できません。</string>
     <string name="feedAddRefusedSources">「%2$s」を追加できませんでした：組織のポリシーで、ランブックとパネルは %1$s からのみ追加できます。</string>
     <string name="feedAddRefusedUnreadable">「%1$s」を追加できませんでした：組織のポリシーのソースを読み取れないため、ランブックもパネルもどこからも追加できません。</string>
@@ -2299,6 +2359,8 @@
     <string name="feedContainerStopped">停止：配下の作業はどれも進みませんでした</string>
     <string name="feedCrewMemoryHeld">%1$s を減速：メモリの上限に達しました</string>
     <string name="feedCrewMemoryHeldAny">このタスクのプログラムを減速：メモリの上限に達しました</string>
+    <string name="feedCrewMemoryRefused">%1$s のメモリ追加を拒否：メモリの上限に達しました</string>
+    <string name="feedCrewMemoryRefusedAny">プログラムのメモリ追加を拒否：メモリの上限に達しました</string>
     <string name="feedCrewMemoryStopped">コンピュータが %1$s を停止：メモリ不足</string>
     <string name="feedCrewMemoryStoppedAny">コンピュータがプログラムを停止：メモリ不足</string>
     <string name="feedDeliveryBatched">一括プルリクエスト</string>
@@ -2316,7 +2378,10 @@
     <string name="feedFileSettingsCleared">プロジェクト %2$s · %1$s 時点の .infinitary/settings.json は何も設定していないため、プロジェクトに保存された設定が再び適用されます。</string>
     <string name="feedFileSettingsWaiting">プロジェクト %2$s · .infinitary/settings.json が、あなたがマージしていない変更の %1$s で変わりました。設定 → プロジェクトで適用してください。</string>
     <string name="feedFinished">完了</string>
+    <string name="feedFirstMateMovedKeptConversation">一等航海士が %2$s (%1$s) に移りました。会話はそのまま続きます。</string>
+    <string name="feedFirstMateMovedNewConversation">一等航海士が %2$s (%1$s) に移りました。そこで新しい会話を始めます。</string>
     <string name="feedFirstMateProblem">一等航海士 · 問題：%1$s</string>
+    <string name="feedFirstMateRenewedInstructions">一等航海士の指示が変わったため、%2$s (%1$s) の新しい会話で続けます。</string>
     <string name="feedFirstMateSaid">一等航海士：%1$s</string>
     <string name="feedFirstMateSet">一等航海士 · %1$s</string>
     <string name="feedFirstmateStepFiled">%1$s のマージ時に、マージカードの記載どおり一等航海士の作業として登録</string>
@@ -2505,6 +2570,7 @@
     <string name="integrationsAskChangeProject">プロジェクト自体の設定を変更</string>
     <string name="integrationsAskChangeTitle">%1$s での変更を許可しますか？</string>
     <string name="integrationsAskDeny">今はしない</string>
+    <string name="integrationsAskFirstLine">乗組員の操作が「先に確認」なので、変更や送信は毎回一度ずつ確認します。</string>
     <string name="integrationsAskOnce">今回のみ</string>
     <string name="integrationsAskOnceLine">このリクエストのみ</string>
     <string name="integrationsAskProject">プロジェクト</string>
@@ -2544,6 +2610,8 @@
     <string name="integrationsConnectOfferOpen">連携を開いて %1$s にサインインしてください。</string>
     <string name="integrationsConnectOfferTitle">%1$s に接続</string>
     <string name="integrationsForgeSignedIn">%1$s にサインインしました。</string>
+    <string name="integrationsGoogleAccountGone">その Google アカウントは接続されていません。</string>
+    <string name="integrationsGoogleAccountTaken">%1$s はすでに接続されています。Google のページで追加したいアカウントを選んでください。</string>
     <string name="integrationsGoogleAgentOn">Google がクライアントを受け付けるようになりました。</string>
     <string name="integrationsGoogleAgentRefused">クライアントをエージェント用に設定してください</string>
     <string name="integrationsGoogleAgentRefusedDetail">Google の Gmail、カレンダー、ドライブのサーバーは、AI エージェント用に設定されたクライアントしか受け付けません。Google Cloud でクライアントを開き、「Use this client for an AI-powered agent」にチェックを入れて保存してください。戻ってくると Infinitary がもう一度確認します。</string>
@@ -2560,6 +2628,12 @@
         <item quantity="other">Google はまだオンにしていません。Enable のあと数分かかることがあります。Infinitary は確認を続けます。</item>
     </plurals>
     <string name="integrationsGoogleOpenCloud">Google Cloud を開く</string>
+    <string name="integrationsGoogleOtherAccountAdd">%1$s を追加</string>
+    <string name="integrationsGoogleOtherAccountGone">そのサインインは終了しました。アカウントを追加するにはもう一度サインインしてください。</string>
+    <string name="integrationsGoogleOtherAccountLead">Google のページで %1$s としてサインインしたため、%2$s はそのままです。%1$s を別の Google アカウントとして追加しますか？</string>
+    <string name="integrationsGoogleOtherAccountNotNow">今はしない</string>
+    <string name="integrationsGoogleRemoveCancel">キャンセル</string>
+    <string name="integrationsGoogleRemoveOthers">%1$s を削除すると、一等航海士と乗組員がほかの Google アカウントを通して読んだ Google のコンテンツも削除されます。</string>
     <string name="integrationsGoogleServiceCalendar">カレンダー</string>
     <string name="integrationsGoogleServiceDocs">ドキュメント</string>
     <string name="integrationsGoogleServiceDrive">ドライブ</string>
@@ -2604,6 +2678,8 @@
     <string name="integrationsGoogleTurnOnSteps">「Google Cloud でオンにする」を押し、Google のページで Next、Enable の順に押してください。戻ってくると Infinitary がもう一度確認します。</string>
     <string name="integrationsGoogleWithoutDrive">ドライブ、ドキュメント、スプレッドシートは未追加</string>
     <string name="integrationsGoogleWithoutDriveDetail">Google のサインインにドライブ、ドキュメント、スプレッドシートが含まれていません。Gmail とカレンダーはそのまま使えます。追加するには、もう一度サインインし、Google のページで Select all を押してください。</string>
+    <string name="integrationsGroupNone">%1$s のそのグループには、一括設定できる操作がありません。</string>
+    <string name="integrationsGroupSendsAsk">送信はほかの人に届くため、グループの一括設定では送信を「確認する」にしかできません。許可するときは送信ごとに個別に設定してください。</string>
     <string name="integrationsMcpAdd">%1$s を追加</string>
     <string name="integrationsMcpBlocked">組織がブロック中</string>
     <string name="integrationsMcpBlockedDetail">組織のポリシーがこの MCP サーバーを許可していないため、起動しません。キーとサインインは保持されます。削除するか、許可するよう組織に依頼してください。</string>
@@ -2720,6 +2796,14 @@
     <string name="keptGuidance">まだマージできません：あなたの新しい言葉で承認した作業が変わるかどうか、担当の乗組員がまだ答えていません。マージの承認はそのまま残り、変わらないと答えたら実行されます。</string>
     <string name="keptHostQueue">マージキュー待ち：%1$s がこのバージョンをプロジェクトのマージキューに入れました。マージの承認はそのまま残ります。キューのチェックに合格すると、%1$s がマージします。</string>
     <string name="keptHostRemoved">まだマージできません：%1$s がこのバージョンをマージせずに、プロジェクトのマージキューから外しました。マージの承認はそのまま残ります。担当の乗組員が直したバージョンは、改めてキューに入ります。</string>
+    <string name="keptOpenWork">まだマージできません：%1$s。マージの承認はそのまま残り、その作業が終了したら実行されます。</string>
+    <string name="keptOpenWorkChecks">まだマージできません：%1$s。チェックもまだすべて合格していません。マージの承認はそのまま残り、その作業が終了してチェックに合格したら実行されます。</string>
+    <string name="keptOpenWorkChecksFailed">まだマージできません：%1$s。チェックにも失敗しました。マージの承認はそのまま残ります。修正で新しいバージョンができ、チェックもやり直します：作業が変わった場合は、タスクが自動でマージするのでなければ担当の乗組員が新しいカードで改めて確認し、変わらなければその作業が終了してチェックに合格した時点でマージが実行されます。</string>
+    <plurals name="keptOpenWorkParts">
+        <item quantity="other">パート %2$s がまだ完了していません</item>
+    </plurals>
+    <string name="keptOpenWorkUnnamed">先にほかの作業の終了を待っています</string>
+    <string name="keptOpenWorkWaits">先に %1$s の終了を待っています</string>
     <string name="keptProtected">まだマージできません：必須のレビューまたはメインブランチの別のルールにより、%1$s が保留しています。マージの承認はそのまま残り、%1$s が許可したら実行されます。</string>
     <string name="keptQuestions">まだマージできません：レビューがあなたの回答を待っています。マージの承認はそのまま残り、回答すると実行されます。</string>
     <string name="keptQueueOwn">一括チェック待ち：このバージョンは、承認済みの他の変更と一緒に、1つの一括プルリクエストとしてマージされます。マージの承認はそのまま残ります。チェックに合格すると、アプリが一括プルリクエストをマージします。</string>
@@ -3088,6 +3172,12 @@
     <string name="mergeHeldOther">このカードの表示後に、別のプルリクエストがこのタスクの現在の変更になりました。カードがそれを表示すると、マージが戻ります。</string>
     <string name="mergeHeldPushed">このカードの表示後に新しいバージョンがプッシュされました。カードが新しいバージョンを表示すると、マージが戻ります。</string>
     <string name="mergeHeldUnpushed">このタスクのブランチに、プッシュされていない新しいコミットがあります。乗組員がそれをプッシュしてこのカードをもう一度表示すると、マージが戻ります。</string>
+    <string name="mergeReadingAllLow">指示は、すべてのリスクが低のときだけ変更をマージします。</string>
+    <string name="mergeReadingAskAnyHigh">指示により、高のリスクがある変更はあなたが判断します。</string>
+    <string name="mergeReadingAskHigh">指示により、%1$s が高の変更はあなたが判断します。</string>
+    <string name="mergeReadingAskNotAllLow">指示により、すべてのリスクが低でない変更はあなたが判断します。</string>
+    <string name="mergeReadingNoHigh">指示は、高のリスクがないときだけ変更をマージします。</string>
+    <string name="mergeReadingNone">指示はリスク評価を挙げていません。</string>
     <string name="mergeRecheckAsk">%1$s。このバージョンで読み直したところ、指示 %2$s により、このマージはあなたが判断します</string>
     <string name="mergeRecheckDirectionAdded">指示 %1$s が追加されました</string>
     <string name="mergeRecheckDirectionChanged">指示 %1$s が変更されました</string>
@@ -3370,6 +3460,8 @@
     <string name="nowPanelTagsChooseProject">プロジェクトを選ぶとタグが表示されます</string>
     <string name="nowPanelTagsNoProject">タグのあるプロジェクトはまだありません</string>
     <string name="nowPanelTagsNoneYet">%1$s にはまだタグがありません</string>
+    <string name="panelAllow">許可</string>
+    <string name="panelAsksMore">%1$s の新しいバージョンが、より多くの読み取りや操作を求めています。新しいバージョンを許可するまで、このパネルは追加したバージョンを表示します。</string>
     <string name="panelBackgroundExited">このパネルのバックグラウンド処理が停止しました。</string>
     <string name="panelBackgroundPaused">このパネルのバックグラウンド処理は一時停止中です：以前のバージョンのアプリ向けに作られています。</string>
     <string name="panelBackgroundStopped">このパネルのバックグラウンド処理が応答しなくなりました。</string>
@@ -3485,6 +3577,7 @@
     <string name="panelMarkDeclined">%1$s で「今はしない」を選びました</string>
     <string name="panelMarkDetails">%1$s について</string>
     <string name="panelMarkFailing">%1$s からバックグラウンドの読み込みが失敗しています</string>
+    <string name="panelMarkMore">新しいバージョンが追加の許可を求めています</string>
     <string name="panelMarkPaused">バックグラウンド処理が一時停止しています</string>
     <string name="panelMarkStopped">バックグラウンド処理が停止しています</string>
     <string name="panelMountFailed">このパネルを開けませんでした。</string>
@@ -3610,6 +3703,24 @@
     <string name="phoneAskedReplied">あなたの返信</string>
     <string name="phoneAskedRepliedOn">「%1$s」で返信</string>
     <string name="phoneAskedSaid">あなたの発言</string>
+    <string name="phoneCallAgain">もう一度かける</string>
+    <string name="phoneCallBusy">別の場所ですでに通話中です。</string>
+    <string name="phoneCallConnecting">接続中…</string>
+    <string name="phoneCallControls">一等航海士との通話</string>
+    <string name="phoneCallDropped">通話が切れました。</string>
+    <string name="phoneCallEnd">通話を終了</string>
+    <string name="phoneCallLeft">アプリを離れたため、通話を終了しました。</string>
+    <string name="phoneCallLevel">現在の音声レベル</string>
+    <string name="phoneCallMicrophoneOff">Infinitary はマイクを使えません。「設定」で Infinitary の「マイク」を許可してください。</string>
+    <string name="phoneCallMute">ミュート</string>
+    <string name="phoneCallMuted">ミュート中</string>
+    <string name="phoneCallNoModel">先に %1$s の「設定」→「インテリジェンス」でライブ音声モデルを選んでください。</string>
+    <string name="phoneCallNotStarted">通話を開始できませんでした。</string>
+    <string name="phoneCallOpenSettings">設定を開く</string>
+    <string name="phoneCallPlaceholder">話すか、入力する</string>
+    <string name="phoneCallSpoken">通話で話した言葉</string>
+    <string name="phoneCallStart">一等航海士に電話をかける</string>
+    <string name="phoneCallUnavailable">ライブ音声モデルのサインインまたはキーがなくなりました。%1$s の「設定」→「インテリジェンス」で確認してください。</string>
     <string name="phoneCardBrowser">ブラウザ</string>
     <string name="phoneCardFileMismatch">届いたファイルがこのカードと一致しません。もう一度試してください。</string>
     <string name="phoneCardFileProgress">%1$s / %2$s</string>
@@ -3639,7 +3750,6 @@
     <string name="phoneCardsChoosePhotos">写真を選択</string>
     <string name="phoneCardsChosen">選択済み</string>
     <string name="phoneCardsDoThisOn">%1$s で操作してください。</string>
-    <string name="phoneCardsKindEnded">終了</string>
     <string name="phoneCardsPagerPast">過去のカード</string>
     <string name="phoneCardsPagerPosition">%1$s/%2$s</string>
     <string name="phoneCardsPhotoNotAdded">この写真を追加できませんでした。別の写真を選んでください。</string>
@@ -3737,6 +3847,7 @@
     <string name="phoneFormatMinutes">%1$s分</string>
     <string name="phoneFormatNow">今</string>
     <string name="phoneFormatUnderMinute">1分未満</string>
+    <string name="phoneGoogleAddAccount">別の Google アカウントを追加</string>
     <string name="phoneGoogleInvite">%1$s の一等航海士が Gmail、カレンダー、ドライブを読めるようにします。サインイン情報は %1$s にとどまります。</string>
     <string name="phoneGoogleSetupStays">Infinitary はクライアントのシークレットを %1$s のシークレットに保管します。一等航海士と乗組員がそれを見ることはありません。</string>
     <string name="phoneGoogleSetupStepFile">Google がダウンロードしたファイルを選択するか、中身を貼り付けてください。</string>
@@ -3841,6 +3952,7 @@
     <string name="phonePromptCamera">Infinitary は、このスマートフォンをコンピューターに接続するために、コンピューターの「デバイス」で開いたコードを読み取ります。また、返信に添付する写真を撮影します。</string>
     <string name="phonePromptFaceId">Infinitary は、このデバイスから許可するシークレットの使用のたびに Face ID を求めます。</string>
     <string name="phonePromptLocalNetwork">Infinitary は、ネットワーク上でコンピューターを見つけてそのカードとアクティビティを読み込みます。また、アドレスで接続するときに、リモートログインがオンのコンピューターをここに一覧表示します。</string>
+    <string name="phonePromptMicrophone">一等航海士との通話中、Infinitary はあなたが話した内容をコンピュータに送り、そこからあなたが選んだライブ音声モデルに送ります。</string>
     <string name="phonePromptPhotosAdd">カードのファイルの画像やビデオを、選んだときに Infinitary が写真に保存します。</string>
     <string name="phonePushAskLine">%1$s は新しいカードと返信をこの %2$s だけのために封じます。Infinitary の中継サーバーはそれを Apple に渡すだけで、読むことはできません。</string>
     <string name="phonePushAskLineGoogle">%1$s は新しいカードと返信をこの %2$s だけのために封じます。Infinitary の中継サーバーはそれを Google に渡すだけで、読むことはできません。</string>
@@ -4441,6 +4553,13 @@
     <string name="placeHeldRoomWait">開始中のほかのタスクのために確保された余裕を待っています。既存の作業は始まった場所に残ります。</string>
     <string name="placeHere">ここで</string>
     <string name="placeHoldWait">方針で %1$s が引き受けられるようになるまで待っています。既存の作業は始まった場所に残ります。</string>
+    <string name="placeHoursMoveAsked">方針「%1$s」に従い、ターンの終わりに %2$s から %3$s へ移ります。</string>
+    <string name="placeHoursMoveAskedPlain">ターンの終わりに %1$s から %2$s へ移ります。方針で今は %1$s が使えなくなりました。</string>
+    <string name="placeHoursMoved">方針「%1$s」に従い、%2$s から %3$s へ移りました。</string>
+    <string name="placeHoursMovedPlain">%1$s から %2$s へ移りました。方針で今は %1$s が使えなくなりました。</string>
+    <string name="placeHoursPaused">方針でコンピューターが引き受けられるようになるまで %1$s で一時停止しています:「%2$s」。このタスクへのメッセージは待機します。</string>
+    <string name="placeHoursPausedPlain">方針でコンピューターが引き受けられるようになるまで %1$s で一時停止しています。このタスクへのメッセージは待機します。</string>
+    <string name="placeHoursResumed">%1$s で続けます。方針で再びそこでの実行が認められました。</string>
     <string name="placeModelWait">このタスクを引き受けられるモデルがあるコンピューターを待っています。既存の作業は始まった場所に残ります。</string>
     <string name="placeNamedModelWait">頼んだモデル %1$s をサインインで使えるコンピューターを待っています。既存の作業は始まった場所に残ります。</string>
     <string name="placeOn">\u0020%1$s で</string>
@@ -4527,7 +4646,9 @@
     <string name="projectFilesFaultUnknownKey">%2$s にキー %1$s がありますが、プロジェクトファイルでは使えません。</string>
     <string name="projectFilesFaultUnpaired">%2$s の横に %1$s がありません。</string>
     <string name="projectFilesFaultsTitle">コミット %1$s のプロジェクトファイルの問題</string>
+    <string name="projectFilesHeldPanel">パネル「%1$s」は最後に追加したバージョンのままです。</string>
     <string name="projectFilesHeldRule">ルール「%1$s」は最後に適用したバージョンのままです。</string>
+    <string name="projectFilesHeldRunbook">ランブック「%1$s」は最後に適用したバージョンのままです。</string>
     <string name="projectFilesHeldSettings">設定は最後に適用したバージョンのままです。</string>
     <string name="projectFilesLearnMore">詳しく見る</string>
     <string name="projectFilesMergeAdd">マージするとルール「%1$s」がオフの状態で追加されます。</string>
@@ -4536,10 +4657,18 @@
     <string name="projectFilesMergeChecksOn">マージすると、このリポジトリでプルリクエストのチェックが必須になります。</string>
     <string name="projectFilesMergeChecksRemoved">マージすると、「プルリクエストのチェックを必須にする」がアプリに保存された値に戻ります。</string>
     <string name="projectFilesMergeOther">マージすると %1$s が変わります。このファイルはアプリが読みません。</string>
+    <string name="projectFilesMergePanelAdd">マージするとパネル「%1$s」がオフの状態で %2$s に追加されます。</string>
+    <string name="projectFilesMergePanelAddHere">マージするとパネル「%1$s」がオフの状態でこのプロジェクトに追加されます。</string>
+    <string name="projectFilesMergePanelChange">マージするとパネル「%1$s」が変わります。より多くの読み取りや操作を求めるバージョンは、あなたの許可を待ちます。</string>
+    <string name="projectFilesMergePanelRemove">マージするとパネル「%1$s」が削除されます。</string>
     <string name="projectFilesMergePrompt">マージするとルール「%1$s」のプロンプトが変わります。</string>
     <string name="projectFilesMergeRemove">マージするとルール「%1$s」が削除されます。</string>
     <string name="projectFilesMergeRigor">マージすると、このリポジトリの慎重さが%1$sになります。</string>
     <string name="projectFilesMergeRigorRemoved">マージすると、このリポジトリの慎重さがアプリに保存された値に戻ります。</string>
+    <string name="projectFilesMergeRunbookAdd">マージするとランブック「%2$s」がオフの状態で %1$s に追加されます。</string>
+    <string name="projectFilesMergeRunbookAddHere">マージするとランブック「%1$s」がオフの状態でこのプロジェクトに追加されます。</string>
+    <string name="projectFilesMergeRunbookChange">マージするとランブック「%2$s」の%1$sが変わります。</string>
+    <string name="projectFilesMergeRunbookRemove">マージするとランブック「%1$s」が削除されます。</string>
     <string name="projectFilesMergeScope">マージすると、このリポジトリの範囲が変わります。</string>
     <string name="projectFilesMergeScopeRemoved">マージすると、このリポジトリの範囲がアプリに保存されたものに戻ります。</string>
     <string name="projectFilesMergeSettings">マージするとプロジェクトの設定ファイルが変わります。</string>
@@ -4550,6 +4679,11 @@
     <string name="projectFilesPendingRemoved">あなたがマージしていない変更で、コミット %1$s でファイルが削除されました。適用すると自動化が削除されます。</string>
     <string name="projectFilesRuleDelete">この自動化はプロジェクトのリポジトリにある %1$s と %2$s から来ています。削除するには、デフォルトブランチからこれらのファイルを削除してください。</string>
     <string name="projectFilesRuleRefused">この自動化はプロジェクトのリポジトリにある %1$s と %2$s から来ています。変更するには、デフォルトブランチのこれらのファイルを変更してください。</string>
+    <string name="projectFilesRunbookPartCrew">乗組員向けのセクション</string>
+    <string name="projectFilesRunbookPartGuide">一等航海士向けの手引き</string>
+    <string name="projectFilesRunbookPartManifest">マニフェスト</string>
+    <string name="projectFilesRunbookPartOther">その他のファイル</string>
+    <string name="projectFilesRunbookPartSkills">スキル</string>
     <string name="projectFilesSettingAppValue">アプリに保存された値</string>
     <string name="projectFilesSettingEmpty">なし</string>
     <string name="projectFilesSettingFrom">%1$s 時点の %2$s から。変更するには、デフォルトブランチのそのファイルを変更してください。</string>
@@ -4611,6 +4745,12 @@
     <plurals name="projectsMoveOpenTasks">
         <item quantity="other">未完了のタスク%1$s件が %2$s に加わります。キーはそのままです：</item>
     </plurals>
+    <plurals name="projectsMovePanels">
+        <item quantity="other">移動するリポジトリのファイルにあるパネル%1$s件は、オフの状態で %2$s に入ります。表示するには、そちらでそれぞれもう一度追加してください。</item>
+    </plurals>
+    <plurals name="projectsMoveRunbooks">
+        <item quantity="other">移動するリポジトリのファイルにあるランブック%1$s件は、オフの状態で %2$s に入ります。使うには、そちらでそれぞれもう一度追加してください。</item>
+    </plurals>
     <string name="projectsMoveTitleInto">%2$s を %1$s に移動しますか？</string>
     <string name="projectsMoveTitleOwn">%1$s を単独のプロジェクトに移動しますか？</string>
     <string name="projectsPickerAll">すべてのプロジェクト</string>
@@ -4638,6 +4778,12 @@
     <string name="projectsSetupDeliveryLocalOnly">ローカルマージ</string>
     <string name="projectsSetupDeliveryQueuePr">一括プルリクエスト</string>
     <string name="projectsSetupLeftFolder">フォルダがまだプロジェクトのフォルダに残っているので、追加するともう一度クローンせずにそのフォルダをリンクします。</string>
+    <plurals name="projectsSetupPanels">
+        <item quantity="other">このファイルからパネルが%1$s件加わり、オフの状態で届きます。設定のパネルでそれぞれオンにできます。</item>
+    </plurals>
+    <plurals name="projectsSetupRunbooks">
+        <item quantity="other">このファイルからランブックが%1$s件加わり、オフの状態で届きます。設定のランブックでそれぞれオンにできます。</item>
+    </plurals>
     <string name="projectsSetupWorkLead">「開始」をクリックすると %1$s がプロジェクトに追加され、乗組員が作業を始めます。「開始」をクリックするまで、何も変更されません。</string>
     <string name="projectsSetupWorkLeadInto">「開始」をクリックするとリポジトリ %2$s が %3$s（キー %1$s）に追加され、乗組員が作業を始めます。「開始」をクリックするまで、何も変更されません。</string>
     <string name="projectsSetupWorkStart">開始</string>
@@ -4914,6 +5060,7 @@
     <string name="refuseThisCardIsPlayingNoSound">このカードはサウンドを再生していません</string>
     <string name="refuseThisCardIsWorking">このカードは処理中です</string>
     <string name="refuseThisCardTakesNoReply">このカードは返信を受け付けません</string>
+    <string name="refuseThisCardWasNeverShared">このカードはリンクで共有されたことがありません</string>
     <string name="refuseThisIsTheOnlyCard">カードはこれだけです</string>
     <string name="resetCommandDone">Infinitary をリセットしました。次に開くとようこそ画面が表示されます。</string>
     <string name="resetCommandHelp">本人であることを確認すると、Infinitary がここに保存しているものをすべて削除します。</string>
@@ -5466,6 +5613,8 @@
     <string name="settingsAutomationUnreadable">自動化を今は読み込めません。</string>
     <string name="settingsAutomationUpdateForTimes">この自動化は1日に複数回実行されますが、このバージョンのアプリでは表示できません。変更するにはアプリをアップデートしてください。</string>
     <string name="settingsAutomationUpdateHomeForTimes">自動化に1日複数の時刻を設定する前に、一等航海士がいるコンピューターのInfinitaryをアップデートしてください。</string>
+    <string name="settingsAutomationUseOnNote">設定 → 連携 で、この連携の使用先にこのルールのプロジェクトが含まれていないため、使用先にプロジェクトが加わるか、ルールが含まれるプロジェクトに移るまでイベントを読みません。</string>
+    <string name="settingsAutomationUseOnWhen">連携の使用先にこのプロジェクトが加わるのを待っています</string>
     <string name="settingsAutomationVersion">バージョン %1$s</string>
     <string name="settingsAutomationWed">水</string>
     <string name="settingsAutomationWednesday">水曜日</string>
@@ -5560,6 +5709,8 @@
     <string name="settingsCrewActionsRunsAs">乗組員は、組織が許可するモードのうち最も近い「%1$s」で動きます。</string>
     <string name="settingsDecisionUseActionReviewName">乗組員の操作をレビュー</string>
     <string name="settingsDecisionUseActionReviewReads">自動レビューでは、乗組員が実行しようとするコマンド、ウェブリクエスト、作業コピー外の編集を実行前に一つずつ確かめ、危険なものを止めます。その操作、タスクの目標、あなたの言葉、乗組員の最近の作業、組織のレビュールールを読み取ります。</string>
+    <string name="settingsDecisionUseAwakeName">作業中はコンピューターをスリープさせない</string>
+    <string name="settingsDecisionUseAwakeReads">乗組員がコンピューターで作業している間、電源につながっていればスリープさせません。方針で別の指示があればそれに従います。あなたの方針、現地の時刻、そのコンピューターが電源につながっているかバッテリーで動いているかを読み取ります。</string>
     <string name="settingsDecisionUseCardReaderChoice">乗組員はどの確認が通らなかったかを見て、カードを書き直すかどうかを決めます。カードが止められることはありません。いつでもオフにできます。</string>
     <string name="settingsDecisionUseCardReaderCost">カードごとに短い質問を2つ行います。あなた自身のモデルが答える場合、毎回数秒とプランの利用枠を少し使います。</string>
     <string name="settingsDecisionUseCardReaderName">カードの読みやすさの確認</string>
@@ -5595,6 +5746,13 @@
     <string name="settingsDecisionsAnswerActionHardDeny">停止：ハード拒否ルール</string>
     <string name="settingsDecisionsAnswerActionSignIn">停止：サインインの手順</string>
     <string name="settingsDecisionsAnswerActionSoftDeny">停止：ソフト拒否ルール</string>
+    <string name="settingsDecisionsAnswerAwakeAnyTime">いつでも</string>
+    <string name="settingsDecisionsAnswerAwakeKeep">スリープさせない</string>
+    <string name="settingsDecisionsAnswerAwakeNamed">方針が決める</string>
+    <string name="settingsDecisionsAnswerAwakeNone">方針なし</string>
+    <string name="settingsDecisionsAnswerAwakeSleep">スリープを許す</string>
+    <string name="settingsDecisionsAnswerAwakeTimed">時刻による</string>
+    <string name="settingsDecisionsAnswerAwakeUsual">いつもどおり</string>
     <string name="settingsDecisionsAnswerComputerKeep">忙しくてもそのまま</string>
     <string name="settingsDecisionsAnswerComputerNamed">指定のコンピューター</string>
     <string name="settingsDecisionsAnswerComputerOther">忙しければ別のコンピューター</string>
@@ -5739,6 +5897,12 @@
     <string name="settingsDevicesAddressSay">SSH で使うアドレスです。%1$s</string>
     <string name="settingsDevicesAddressTitle">アドレス</string>
     <string name="settingsDevicesAnotherUserHere">このコンピューターの別のユーザー</string>
+    <string name="settingsDevicesAwakeBattery">通常どおりスリープ：バッテリー駆動</string>
+    <string name="settingsDevicesAwakeCannot">Infinitary はスリープを止められません</string>
+    <string name="settingsDevicesAwakeKeeps">作業中はスリープしません</string>
+    <string name="settingsDevicesAwakeKeepsDirection">作業中はスリープしません：「%1$s」</string>
+    <string name="settingsDevicesAwakeSleeps">通常どおりスリープ</string>
+    <string name="settingsDevicesAwakeSleepsDirection">通常どおりスリープ：「%1$s」</string>
     <string name="settingsDevicesBringingWork">マージされていない作業をこのコンピューターに移しています…</string>
     <string name="settingsDevicesBringingWorkOf">%1$s のマージされていない作業をこのコンピューターに移しています…</string>
     <string name="settingsDevicesCancel">キャンセル</string>
@@ -6347,6 +6511,7 @@
     <string name="settingsIntegrationsAs">%1$s として</string>
     <string name="settingsIntegrationsAskerLine">%1$s が確認：Infinitary は確認しません。ほかの人が所有する、または見られるものを読む前や変更する前に %1$s が確認します。</string>
     <string name="settingsIntegrationsCheckNow">今すぐ確認</string>
+    <string name="settingsIntegrationsCliCrewReach">乗組員のコマンドは、GitHub CLI があなた自身のために保持しているサインインを今も読み取れます。</string>
     <string name="settingsIntegrationsCommandIntro">%1$s上のプログラムやあなた自身の AI エージェントは、1つのコマンドで、あなたとしてカードやタスクを読んで操作し、一等航海士と話せます。乗組員がこれを受け取ることはなく、メモは情報であって指示にはなりません。</string>
     <string name="settingsIntegrationsCommandOff">オンにすると、実行する行が表示されます。</string>
     <string name="settingsIntegrationsCommandOffKept">オフです。保存されたメモは残り、オンにするまでコマンドはエラーを返します。</string>
@@ -6355,6 +6520,7 @@
     <string name="settingsIntegrationsConnectionsTitle">接続</string>
     <string name="settingsIntegrationsCopying">コピー中...</string>
     <string name="settingsIntegrationsData">データ</string>
+    <string name="settingsIntegrationsDestructive">破壊的</string>
     <plurals name="settingsIntegrationsDirectionYesCount">
         <item quantity="other">%1$s件の方針</item>
     </plurals>
@@ -6363,6 +6529,22 @@
     <string name="settingsIntegrationsDirectionYesProject">%1$s</string>
     <string name="settingsIntegrationsDirectionYeses">あなたの方針で許可済み</string>
     <string name="settingsIntegrationsDirectionYesesNote">乗組員の書き込みは、その内容を言葉で認める方針を挙げたとき、確認なしで実行されます。</string>
+    <string name="settingsIntegrationsFind">操作を検索</string>
+    <string name="settingsIntegrationsFindNone">一致する操作はありません。</string>
+    <string name="settingsIntegrationsFindPlaceholder">名前または語句</string>
+    <string name="settingsIntegrationsGroupAddedLater">後から追加: %1$s</string>
+    <string name="settingsIntegrationsGroupAllDestructive">破壊的な操作はそれぞれ個別のルールのままです。各行で設定してください</string>
+    <string name="settingsIntegrationsGroupChanges">変更</string>
+    <plurals name="settingsIntegrationsGroupDestructive">
+        <item quantity="other">破壊的な%1$s件は個別のルールのまま</item>
+    </plurals>
+    <string name="settingsIntegrationsGroupMixed">混在：%2$s件中%1$s件を許可</string>
+    <string name="settingsIntegrationsGroupNoneOn">このグループの承認方法を変更するには、操作をオンにしてください</string>
+    <string name="settingsIntegrationsGroupNote">このグループのすべての操作を設定します（破壊的な操作を除く）</string>
+    <string name="settingsIntegrationsGroupNoteSends">送信はほかの人に届くため、すべて「確認する」に設定します。許可するときは各行で個別に設定してください</string>
+    <string name="settingsIntegrationsGroupReads">読み取り</string>
+    <string name="settingsIntegrationsGroupRuleLabel">%1$s：%2$s</string>
+    <string name="settingsIntegrationsGroupSends">送信</string>
     <plurals name="settingsIntegrationsHomeLine">
         <item quantity="other">一等航海士のコンピュータです。どのコンピュータの一等航海士と乗組員も、このサインインで %2$s に届きます。</item>
     </plurals>
@@ -6398,6 +6580,7 @@
     <string name="settingsIntegrationsThroughCli">GitHub CLI 経由</string>
     <string name="settingsIntegrationsTitle">連携</string>
     <string name="settingsIntegrationsUnreachable">接続できませんでした</string>
+    <string name="settingsIntegrationsUseOnUnread">読み取れませんでした。もう一度選んでください</string>
     <string name="settingsKeepHomeFailed">一等航海士はどちらも残せませんでした。もう一度お試しください。</string>
     <string name="settingsKeepHomeHere">こちらを残す</string>
     <string name="settingsKeepHomeLabel">2 人の一等航海士</string>
@@ -6623,6 +6806,7 @@
     <string name="settingsModelsSummaryDecisionsUnanswered">判断：応答なし</string>
     <string name="settingsModelsSummaryNew">%1$s個が新規</string>
     <string name="settingsModelsSummaryNotInUse">%1$s個が未使用</string>
+    <string name="settingsOffPanelFromProject">%1$s から</string>
     <string name="settingsOutsideDataDelete">%1$sを削除</string>
     <string name="settingsOutsideDataDeleteButton">削除</string>
     <string name="settingsOutsideDataDescription">%1$sと作業を実行するコンピューター上の保存されたすべての会話で、一等航海士と乗組員が読んだ%3$sをメモに置き換えます。読まれてから %2$s 日たつと自動的にも消えます。</string>
@@ -6655,6 +6839,9 @@
     <string name="settingsPanelsNothing">今は表示するものがありません</string>
     <string name="settingsPanelsOffIn">%1$s では非表示</string>
     <string name="settingsPanelsOffInFilter">プロジェクトの絞り込みで非表示</string>
+    <string name="settingsPanelsProjectMore">コミット %1$s でフォルダが変わり、より多くの読み取りや操作を求めています。これを許可するまで、追加したバージョンが表示されます。</string>
+    <string name="settingsPanelsProjectPolicy">表示されません。組織がプロジェクト自身のファイルから届くものをオフにしています。</string>
+    <string name="settingsPanelsProjectWaiting">あなたがマージしていない変更で、コミット %1$s でフォルダが変わりました。この変更を適用するまで、追加したバージョンが表示されます。</string>
     <string name="settingsPanelsProjects">プロジェクト</string>
     <string name="settingsPanelsProjectsLegend">%1$s を表示するプロジェクト</string>
     <string name="settingsPanelsProjectsOf">%1$s を表示するプロジェクト</string>
@@ -6713,6 +6900,7 @@
     <string name="settingsPhoneStoppedThere">%2$s連携は、%1$s の「設定 → 自動化」で選び直してください。</string>
     <string name="settingsPhoneTodayPartial">今日はまだ途中です</string>
     <string name="settingsPhoneUsageThere">最近のタスクと各モデルの詳細は、%1$s の「設定 → 使用量」にあります。</string>
+    <string name="settingsPhoneUseOnThere">この連携の使用先にこのルールのプロジェクトが含まれていないため、イベントを読みません。%1$s の「設定 → 連携」で使用先を変更してください。</string>
     <string name="settingsPlaceMissing">このコンピューターには「%1$s」の設定はありません。</string>
     <string name="settingsPlacePath">設定 › %1$s › %2$s</string>
     <string name="settingsPlaceSection">設定 › %1$s</string>
@@ -6891,6 +7079,8 @@
     <string name="settingsProjectsBatchHeldTitleRule">プロジェクトの保管先のルールにより一括プルリクエストを保留中</string>
     <string name="settingsProjectsBatchHeldTitleSetting">一括プルリクエストを保留中：プロジェクトの設定がマージを止めています</string>
     <string name="settingsProjectsBatchHeldTitleStalled">一括プルリクエストを保留中：進めているものはありません</string>
+    <string name="settingsProjectsBatchHeldTitleUnconfirmed">一括プルリクエストを保留中：マージが確認されていません</string>
+    <string name="settingsProjectsBatchHeldUnconfirmed">%1$s から保留中：チェックには合格しましたが、プロジェクトの保管先でマージが確認されておらず、プルリクエストはそこでまだ開いています。何も再送信していません。再試行すると新しいマージを送ります。</string>
     <string name="settingsProjectsBatchHeldWhoApprove">%1$s が修正しました。承認するとこのバッチがマージされます。</string>
     <string name="settingsProjectsBatchHeldWhoCard">%1$s が続行するため、あなたの返答が必要です。</string>
     <string name="settingsProjectsBatchHeldWhoFixFailed">%1$s の修正を含めたチェックが失敗しました。あなたの操作は不要です。</string>
@@ -6975,6 +7165,9 @@
     <string name="settingsProjectsIconChange">変更</string>
     <string name="settingsProjectsIconDescription">プロジェクトの表示がアイコンのとき、ホームでこのプロジェクトのクルーの中心に表示されます。</string>
     <string name="settingsProjectsIconRemove">削除</string>
+    <string name="settingsProjectsIntegrations">連携</string>
+    <string name="settingsProjectsIntegrationsDescription">使用先で制限された接続のうち、このプロジェクトの作業が使えるものです。接続の使用先は 設定 → 連携 で変更します。</string>
+    <string name="settingsProjectsIntegrationsNone">ありません。作業が使えるのは、使用先がすべてのプロジェクトの接続だけです。</string>
     <string name="settingsProjectsIntro">ここでプロジェクトを追加するか、一等航海士に頼んでください。プロジェクトを開くと動作を変更できます。各行には、新しいプロジェクトと異なる設定だけが表示されます。新しいプロジェクトは、保管先でプルリクエストとして出され、マージ前にあなたの承認を待ち、慎重さは標準で、自動で選ばれたコンピューターで実行されます。</string>
     <string name="settingsProjectsLabel">プロジェクト</string>
     <string name="settingsProjectsMoveChoose">プロジェクトを選択</string>
@@ -7179,11 +7372,25 @@
     <string name="settingsRunbooksFolder">ランブックのフォルダ</string>
     <string name="settingsRunbooksFolderHere">一等航海士が作成またはコピーしたランブックはここに保存されます。</string>
     <string name="settingsRunbooksFolderRemote">ランブックのフォルダは %1$s にあります。ランブックはそちらで開いて表示してください。</string>
+    <string name="settingsRunbooksFromProjectNamed">プロジェクトから：%1$s</string>
+    <string name="settingsRunbooksFromProjects">プロジェクトから</string>
     <string name="settingsRunbooksMakeYourOwn">自分で作る</string>
     <string name="settingsRunbooksOpenFailed">このフォルダを開けませんでした。もう一度お試しください。</string>
     <string name="settingsRunbooksOpenFolder">フォルダを開く</string>
     <string name="settingsRunbooksPanels">オンの間、パネル列に %1$s を表示します。</string>
     <string name="settingsRunbooksPersonalPolicy">使用されません。組織があなた自身のランブックをオフにしています。組み込みランブックのコピーも含みます。コピーが置き換えていた組み込みランブックが代わりに使われます。</string>
+    <string name="settingsRunbooksProjectAsking">追加の確認カードが回答を待っています。</string>
+    <string name="settingsRunbooksProjectAsksMore">%1$s のパネルが、同意した範囲より多くの読み取りや操作を求めています。許可するまで、追加したバージョンが使われます。</string>
+    <string name="settingsRunbooksProjectBehind">このタスクを実行する前に、%1$s の Infinitary を更新してください。このタスクはプロジェクトのファイルにあるランブックを使い、そのポリシーを守れるのは新しいバージョンだけです。</string>
+    <string name="settingsRunbooksProjectFileAdded">%1$s（追加）</string>
+    <string name="settingsRunbooksProjectFileChanged">%1$s（変更）</string>
+    <string name="settingsRunbooksProjectFileRemoved">%1$s（削除）</string>
+    <string name="settingsRunbooksProjectFrom">%1$s 時点の %2$s から</string>
+    <string name="settingsRunbooksProjectPanels">オンの間、このプロジェクトでパネル %1$s を表示します。</string>
+    <string name="settingsRunbooksProjectPolicy">使用されません。組織がプロジェクト自身のファイルにあるランブックをオフにしています。</string>
+    <string name="settingsRunbooksProjectRemoved">あなたがマージしていない変更で、コミット %1$s でフォルダが削除されました。「適用」でオフになります。</string>
+    <string name="settingsRunbooksProjectReplaces">オンの間、このプロジェクトのタスクでは %1$s がオフになります。</string>
+    <string name="settingsRunbooksProjectWaiting">あなたがマージしていない変更で、コミット %1$s でフォルダが変わりました。この変更を適用するまで、追加したバージョンが使われます。</string>
     <string name="settingsRunbooksRemoveAsk">%1$s を削除しますか？ファイルとパネルの保存データも一緒に削除されます。</string>
     <string name="settingsRunbooksRemoveConfirm">削除</string>
     <string name="settingsRunbooksRemoveKeep">残す</string>
@@ -7260,6 +7467,12 @@
     <string name="settingsSecretsEndAllowance">アクセスを終了</string>
     <string name="settingsSecretsExportFailed">履歴を書き出せませんでした。</string>
     <string name="settingsSecretsExportHistory">履歴を書き出す</string>
+    <string name="settingsSecretsFailedMissingBeside">隣に必要なファイルがコピーにありませんでした</string>
+    <string name="settingsSecretsFailedNamesCopy">コピー内で失敗しました。隣のファイルが必要な可能性があります</string>
+    <string name="settingsSecretsFailedNotStarted">開始されませんでした</string>
+    <string name="settingsSecretsFailedReadOnlyCopy">ファイルの読み取り専用コピーを実行しようとしました</string>
+    <string name="settingsSecretsFailedSignal">%1$s で停止</string>
+    <string name="settingsSecretsFailedTaskCommand">Infinitary のタスクコマンドを呼び出しましたが、ここでは実行できません</string>
     <string name="settingsSecretsFinishForm">開いているシークレットのフォームを先に完了してください。</string>
     <string name="settingsSecretsFinishFormOrChange">開いているシークレットのフォームか、現在の変更を先に完了してください。</string>
     <string name="settingsSecretsForgetRemovesThere">Infinitary は %1$s からこれを削除し、以後どのタスクも使えなくなります。</string>
@@ -8214,7 +8427,9 @@
     <string name="shellPromptVoiceShort">右 %1$s を押す/長押しして話す</string>
     <string name="shellPromptVoiceShortest">右 %1$s を長押しして話す</string>
     <string name="shellReducedMotionChangeLinux">変更するには、デスクトップのアクセシビリティ設定でアニメーションをオンに戻してください。</string>
-    <string name="shellReducedMotionChangeMac">変更するには、システム設定 › アクセシビリティ › ディスプレイ › 視差効果を減らす を開いてください。</string>
+    <string name="shellReducedMotionChangeMac">変更するには、システム設定 › アクセシビリティ › 視差効果 › 視差効果を減らす を開いてください。</string>
+    <string name="shellReducedMotionChangeMacDisplay">変更するには、システム設定 › アクセシビリティ › ディスプレイ › 視差効果を減らす を開いてください。</string>
+    <string name="shellReducedMotionChangeMacPreferences">変更するには、システム環境設定 › アクセシビリティ › ディスプレイ › 視差効果を減らす を開いてください。</string>
     <string name="shellReducedMotionCrewSubject">乗組員</string>
     <string name="shellReducedMotionCrewText">は輪の上で静止します。色は変わりますが、到着、報告、完了、点滅は見えません。</string>
     <string name="shellReducedMotionHeadline">コンピューターが動きを減らす設定になっているため、一等航海士は静止しています。</string>
@@ -8291,6 +8506,7 @@
     <string name="taskBrowserStoppedIdle">30分間使われず停止しました</string>
     <string name="taskBrowserStoppedQuit">Infinitary の終了時に停止しました</string>
     <string name="taskBrowserStoppedTaskClosed">タスクの終了とともに停止しました</string>
+    <string name="taskChecksRequiredNotReported">必須、未報告</string>
     <string name="taskChecksWaitingForBatch">一括プルリクエスト待ち</string>
     <string name="taskFilesListen">聴く</string>
     <string name="taskFilesNone">このタスクのカードには、まだファイル、画像、録画、サウンドクリップがありません。</string>
@@ -8465,6 +8681,7 @@
     <string name="uiCardFindPrevious">前の一致</string>
     <string name="uiCardKindAttention">要確認</string>
     <string name="uiCardKindDecision">判断</string>
+    <string name="uiCardKindEnded">終了</string>
     <string name="uiCardKindNote">お知らせ</string>
     <string name="uiCardKindPriority">最優先</string>
     <string name="uiCardKindTask">タスク</string>

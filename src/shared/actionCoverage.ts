@@ -166,6 +166,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "destructive",
     "Ends a shared card's link; the service deletes its copy and the link stops opening",
   ],
+  "inf:card-link-input:remove": [
+    "destructive",
+    "Removes a viewer's note and its replies from a shared card's page and from the app",
+  ],
   "inf:card-links:show-decision": [
     "consent",
     "The person's choice to tell a shared card's viewers what they decided",
@@ -438,6 +442,22 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   "inf:plugins:update": [
     "crew-only",
     "The captain's Update panel on a panel whose background work the app refused; it tells the first mate, which starts the update, and nothing is set",
+  ],
+  "inf:settings:runbooks:apply": [
+    "consent",
+    "The captain's Apply of a change to a project runbook they did not merge, at the commit Settings showed: new words reaching the first mate and crew wait for their own click, never a first mate operation",
+  ],
+  "inf:settings:project-panels:apply": [
+    "consent",
+    "The captain's Apply of a change to a project panel they did not merge, at the commit Settings showed: new code drawing in the window waits for their own click, never a first mate operation",
+  ],
+  "inf:settings:project-panels:set": [
+    "consent",
+    "The captain's switch on a panel from a project's own folder: turning it on grants a repository's code what its add card names, which only their click on that card gives",
+  ],
+  "inf:plugins:allow": [
+    "consent",
+    "The status mark's Allow on a project panel whose newer version asks for more: it puts up the add card, whose click alone grants the new reads",
   ],
   "inf:settings:runbooks:remove": [
     "destructive",

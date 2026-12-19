@@ -25,7 +25,6 @@ import {
   toolsFingerprint,
 } from "../pi/piResources";
 import { captainCompletionHeadings, captainLanguageFact } from "../prompts/captainLanguage";
-import { timeZoneFact } from "../prompts/timeZone";
 import type { SelfSourceFacts } from "../selfSource/resolve";
 import { sourceContext, sourceIdentity } from "../selfSource/resolve";
 import { serveAnswerFiles } from "../session/answerFiles";
@@ -47,6 +46,7 @@ import {
 } from "../session/session";
 import { type BoundTool, bindTools, type CrewmateToolDelegate } from "../session/tools";
 import { approvalOwner, type MergeIssuer, mergeApprover } from "./mergeIssuerWords";
+import { type RestartStanding, restartStandingWords } from "./restartStanding";
 
 export { type CrewmateComputers, type CrewmateProcedureFacts, crewmateProcedureFor };
 
@@ -384,8 +384,11 @@ export function crewmateRestartText(input: {
   reviewRest?: true;
   /** Where the transcript of its earlier conversation is saved, on the computer it runs on. */
   earlier?: string;
+  /** The task's list and policies as the turn serving this is composed; none for a review. */
+  now?: RestartStanding;
 }): string {
   const { restart } = input;
+  const standing = input.now ? restartStandingWords(input.now, input.brief) : "";
   const kept =
     "A reopened conversation would have kept the old ones, so you continue in a new conversation on the current ones.";
   const why =
@@ -427,6 +430,7 @@ export function crewmateRestartText(input: {
             : `Your task's brief, as you first received it:\n\n${input.brief}`,
         ]
       : []),
+    ...(standing ? [standing] : []),
     "The message that brought you back follows.",
   ].join("\n\n");
 }
@@ -503,7 +507,6 @@ function servedCrewmateSpec(
   const split = commands ? splitAppCommands(answered) : undefined;
   const tools = split ? split.kept : answered;
   const commandsNote = split ? appCommandsNote(split.commands) : undefined;
-  // The captain's zone as this Mac reads it when the session opens.
   const instructions =
     buildCrewmateSystemPrompt(
       binding.backend,
@@ -511,7 +514,6 @@ function servedCrewmateSpec(
       // write in: its card bodies go inline and it keeps no evidence.
       spec.fenced ? undefined : spec.evidenceDir,
       spec.fenced ? undefined : spec.cardBodiesDir,
-      timeZoneFact(Date.now()),
       // A task on another computer is granted its command by that computer's
       // own task channel, beside its shell there.
       spec.browser !== undefined &&

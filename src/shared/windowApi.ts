@@ -21,6 +21,7 @@ import type {
   SavedCardFiles,
   TaskFileRef,
 } from "./cardFiles";
+import type { CardLinkInput, CardLinkInputCounts, CardLinkNoteRemoved } from "./cardLinkInput";
 import type {
   CardLinkEndResult,
   CardLinkResult,
@@ -109,10 +110,12 @@ import type { ImageGenerationRow, ImageGenerationView } from "./imageGeneration"
 import type {
   IntegrationAddHow,
   IntegrationConfigure,
+  IntegrationEffect,
   IntegrationKind,
   IntegrationMcpAdd,
   IntegrationPlacesView,
   IntegrationSignInConsent,
+  IntegrationSignInTarget,
   IntegrationsView,
 } from "./integrations";
 import type { AppInfo, InvokeResponse, RecordedKey } from "./ipc";
@@ -158,6 +161,7 @@ import type {
   ShellPreferences,
 } from "./preferences";
 import type { PrivateSiteChange, PrivateSitesView } from "./privateSites";
+import type { ProjectPanelView } from "./projectPanels";
 import type { AuthNotice, AuthPromptView, ProviderView } from "./providers";
 import type {
   ModelsCatalogView,
@@ -1086,6 +1090,13 @@ export type FirstmateApi = {
     openRunbooksFolder: () => Promise<{ ok: true }>;
     viewRunbook: (id: string) => Promise<{ ok: true }>;
     setRunbook: (id: string, enabled: boolean) => Promise<RunbookView[]>;
+    /** Applies a project runbook's waiting change at the commit shown. */
+    applyRunbook: (id: string, commit: string) => Promise<RunbookView[]>;
+    /** The panels repositories' own folders bring, by project. */
+    getProjectPanels: () => Promise<ProjectPanelView[]>;
+    setProjectPanel: (id: string, enabled: boolean) => Promise<ProjectPanelView[]>;
+    /** Applies a project panel's waiting change at the commit shown, or puts its add card up when it asks for more. */
+    applyProjectPanel: (id: string, commit: string) => Promise<ProjectPanelView[]>;
     removeRunbook: (id: string) => Promise<RunbookView[]>;
     getPersonalResources: () => Promise<boolean>;
     setPersonalResources: (enabled: boolean) => Promise<boolean>;
@@ -1241,6 +1252,11 @@ export type FirstmateApi = {
     end: (linkId: string) => Promise<CardLinkEndResult>;
     showDecision: (linkId: string, on: boolean) => Promise<CardLinkResult>;
     onChange: (listener: (view: CardLinksView) => void) => () => void;
+    /** Votes and notes people left on a card's links; strangers' words, drawn as text. */
+    inputCounts: () => Promise<CardLinkInputCounts>;
+    input: (cardId: string) => Promise<CardLinkInput>;
+    removeNote: (cardId: string, noteId: string) => Promise<CardLinkNoteRemoved>;
+    onInput: (listener: (counts: CardLinkInputCounts) => void) => () => void;
   };
   /** The first mate's computer's administrator policy (docs/managed-policy.md). */
   policy: {
@@ -1517,10 +1533,20 @@ export type FirstmateApi = {
      * opens the page there and answers once the browser comes back. A kind
      * with a notice (`INTEGRATION_NOTICES`) needs the person's accept of it.
      */
+    /**
+     * Sign in in the person's browser; `target` names which account of a kind
+     * that takes several (Google's) and rides only beside `consent`.
+     */
     signIn: (
       kind: IntegrationKind,
       consent?: IntegrationSignInConsent,
+      target?: IntegrationSignInTarget,
     ) => Promise<{ id: string; view: IntegrationsView }>;
+    /** Add a sign-in held as another account as a row of its own, or let it go (`IntegrationsView.otherAccount`). */
+    answerOtherAccount: (
+      kind: IntegrationKind,
+      add: boolean,
+    ) => Promise<{ id?: string; view: IntegrationsView }>;
     /** End the sign-in waiting for the browser; with `attempt`, only that attempt. */
     cancelSignIn: (only?: { attempt: string }) => Promise<IntegrationsView>;
     /**
@@ -1539,6 +1565,13 @@ export type FirstmateApi = {
       allowed: boolean,
       expected?: string,
     ) => Promise<IntegrationsView>;
+    /** One press on a connection's group line: every action of the effect, in one write. */
+    groupRule: (
+      id: string,
+      effect: IntegrationEffect,
+      allowed: boolean,
+      expected?: string,
+    ) => Promise<IntegrationsView>;
     /** Always allow here's saved places and open tasks' yeses (INF-7339 piece 2). */
     places: () => Promise<IntegrationPlacesView>;
     /** The captain's Remove on one saved place; the next call there asks. */
@@ -1548,7 +1581,11 @@ export type FirstmateApi = {
     /** Keep the captain's key for one slot, or forget it with null; nothing hands it back. */
     secret: (id: string, slot: string, value: string | null) => Promise<IntegrationsView>;
     /** Keep the person's own client from the file they dropped or pasted (Google's). */
-    keepClient: (kind: IntegrationKind, file: string) => Promise<IntegrationsView>;
+    keepClient: (
+      kind: IntegrationKind,
+      file: string,
+      target?: IntegrationSignInTarget,
+    ) => Promise<IntegrationsView>;
     onChange: (listener: (view: IntegrationsView) => void) => () => void;
   };
   observe: {
@@ -1592,6 +1629,8 @@ export type FirstmateApi = {
       retry: (extensionId: string, options?: PersonalInvokeOptions) => Promise<boolean>;
       /** The captain's Update panel on a panel whose background work the app refused. */
       update: (extensionId: string) => Promise<boolean>;
+      /** The status mark's Allow on a project's panel whose newer version asks for more: puts up its add card. */
+      allow: (extensionId: string) => Promise<boolean>;
       /** The captain's Ask the first mate on a panel whose reads keep failing. */
       askFirstmate: (extensionId: string) => Promise<boolean>;
       /** The captain's Remove of their own or an added panel, after its question. */

@@ -38,6 +38,11 @@ public enum PhoneContract {
     public static let homeUpdateFolded = 17
     public static let homeUpdateChecks = "home-update-check"
     public static let homeUpdateSaveMinutes = 2
+    public static let callsOffered = "calls-offered"
+    public static let liveVoiceSources = "live-voice-sources"
+    public static let callLive = "inf:call:live"
+    public static let callAudioInRate = 16000
+    public static let callAudioOutRate = 24000
     public static let takeBackMessage = "take-back-message"
     public static let ownThemesWorked = "own-themes-worked"
     public static let crewGrouping = "crew-grouping"
@@ -45,6 +50,7 @@ public enum PhoneContract {
     public static let automationSeveralTimes = "automation-several-times"
     public static let automationPreviewRule = "automation-preview-rule"
     public static let projectFileRules = "project-file-rules"
+    public static let integrationUseOn = "integration-use-on"
     public static let sentPictures = "sent-pictures"
     public static let sentFiles = "sent-files"
     public static let pictureSets = "message-picture-sets"
@@ -146,6 +152,7 @@ public enum PhoneRequest: String, Sendable {
     case integrationRemove = "inf:integrations:remove"
     case keepClient = "inf:integrations:client"
     case integrationCheck = "inf:integrations:check"
+    case otherAccount = "inf:integrations:other-account"
     case accounts = "inf:accounts:list"
     case quota = "inf:quota:snapshot"
     case providers = "inf:auth:providers"
@@ -166,6 +173,7 @@ public enum PhoneRequest: String, Sendable {
     case projectConfigure = "inf:repos:configure"
     case runbooks = "inf:settings:runbooks:get"
     case runbookSet = "inf:settings:runbooks:set"
+    case runbookApply = "inf:settings:runbooks:apply"
     case homeUpdate = "inf:home-update:status"
     case homeUpdateInstall = "inf:home-update:install"
     case homeUpdateLater = "inf:home-update:later"
@@ -173,6 +181,12 @@ public enum PhoneRequest: String, Sendable {
     case devicesPush = "inf:devices:push"
     case devicesPhoneTailscale = "inf:devices:phone-tailscale"
     case takeBack = "inf:conversation:take-back"
+    case liveVoice = "inf:settings:live-voice"
+    case callShown = "inf:call:shown"
+    case callStart = "inf:call:start"
+    case callAudio = "inf:call:audio"
+    case callCard = "inf:call:card"
+    case callEnd = "inf:call:end"
     case crewGrouping = "inf:settings:crew-grouping:get"
     case ownThemes = "inf:settings:own-themes:get"
     case projectIcon = "inf:projects:icon"
@@ -184,7 +198,7 @@ public enum PhoneRequest: String, Sendable {
     case reportPreview = "inf:settings:sharing:report-preview"
     case report = "inf:settings:sharing:report"
     public var changes: Bool {
-        switch self { case .converse, .run, .pin, .steer, .interrupt, .secretEnroll, .secretDecide, .secretKeep, .stepPassword, .secretBring, .signIn, .signInReturn, .signInCancel, .integrationRemove, .keepClient, .integrationCheck, .automationApply, .automationState, .automationPauseAll, .automationSave, .projectConfigure, .runbookSet, .homeUpdateInstall, .homeUpdateLater, .homeUpdateCheck, .devicesPush, .takeBack, .viewAnswer, .devicesAddedAddressAdd, .report: true; default: false }
+        switch self { case .converse, .run, .pin, .steer, .interrupt, .secretEnroll, .secretDecide, .secretKeep, .stepPassword, .secretBring, .signIn, .signInReturn, .signInCancel, .integrationRemove, .keepClient, .integrationCheck, .otherAccount, .automationApply, .automationState, .automationPauseAll, .automationSave, .projectConfigure, .runbookSet, .runbookApply, .homeUpdateInstall, .homeUpdateLater, .homeUpdateCheck, .devicesPush, .takeBack, .callStart, .callAudio, .callCard, .callEnd, .viewAnswer, .devicesAddedAddressAdd, .report: true; default: false }
     }
 }
 
@@ -545,8 +559,15 @@ public enum PhoneRecordWords {
 
 public enum PhonePastEnding {
     public static func words(_ ending: PhoneJSON) -> String {
-        let label = ending["label"].text ?? PhoneMessages.`pastEndingAnOption`()
+        let label = switch (ending["actionId"].text, ending["label"].text) {
+        case ("note-done"?, "Got it"?): PhoneMessages.`cardGotIt`()
+        case ("note-done"?, "Done"?): PhoneMessages.`cardAnswerDone`()
+        case ("signed-off"?, "Done"?): PhoneMessages.`cardAnswerDone`()
+        case (_, let saved?): saved
+        default: PhoneMessages.`pastEndingAnOption`()
+        }
         return switch (ending["how"].text ?? "unknown", ending["by"].text ?? "captain") {
+        case ("chose", _) where ending["actionId"].text == "settled-by-reply": PhoneMessages.`pastEndingSettledByReply`()
         case ("chose", "firstmate"): PhoneMessages.`pastEndingFirstmateChose`(label: label)
         case ("chose", "crewmate"): PhoneMessages.`pastEndingCrewmateChose`(label: label)
         case ("chose", "host"): PhoneMessages.`pastEndingChosenAutomatically`(label: label)
@@ -627,6 +648,9 @@ public enum PhoneDecision {
 
 public enum PhoneGoogleWords {
     public static let signInReturn = "sign-in-return"
+    public static let accounts = "google-accounts"
+    /// The first Google account's row id, the one row an older computer has.
+    public static let firstId = "google"
     public static let setupPage = "https://console.cloud.google.com/auth/overview/personal?apis=ws,wsmcp,tasksmcp&clientType=desktop&isAgent=true"
     public static let clientFileBytes = 16384
     /// Seconds between the computer's follow-up checks after a check that finds Google refusing (`GOOGLE_FOLLOW_UP_WAITS_MS`).
@@ -676,6 +700,7 @@ public enum PhonePanelRequest: String, Sendable, CaseIterable {
     case `knowledgeGraph` = "inf:knowledge:graph"
     case `knowledgeRefs` = "inf:knowledge:refs"
     case `knowledgeUses` = "inf:knowledge:uses"
+    case `pluginsAllow` = "inf:plugins:allow"
     case `pluginsAppPanelFiles` = "inf:plugins:app-panel-files"
     case `pluginsAppPanels` = "inf:plugins:app-panels"
     case `pluginsAskAgain` = "inf:plugins:ask-again"
@@ -711,7 +736,7 @@ public enum PhonePanelRequest: String, Sendable, CaseIterable {
     case `usageTasks` = "inf:usage:tasks"
     case `usageWrapped` = "inf:usage:wrapped"
     public var changes: Bool {
-        switch self { case .pluginsAskAgain, .pluginsAskFirstmate, .pluginsDb, .pluginsFetch, .pluginsIntegrations, .pluginsInvoke, .pluginsRetry, .pluginsSettingsChange, .pluginsUpdate, .taskPin, .taskRun: true; default: false }
+        switch self { case .pluginsAllow, .pluginsAskAgain, .pluginsAskFirstmate, .pluginsDb, .pluginsFetch, .pluginsIntegrations, .pluginsInvoke, .pluginsRetry, .pluginsSettingsChange, .pluginsUpdate, .taskPin, .taskRun: true; default: false }
     }
     /// The pushes a panel's page hears: what its reads re-read on, and its store's and the panel list's own.
     public static let pushes: Set<String> = ["inf:cards", "inf:computers:resources", "inf:event", "inf:forges", "inf:plugins:app-panels", "inf:plugins:db", "inf:plugins:personal", "inf:quota", "inf:shell:preferences", "inf:tasks", "inf:tasks:delta"]

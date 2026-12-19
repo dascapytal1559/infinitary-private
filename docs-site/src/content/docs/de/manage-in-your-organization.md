@@ -9,11 +9,11 @@ source:
   "#ask-the-person-before-another-device-drives-a-computer":
     "2441780854a6130c"
   "#approval-modes-and-automatic-review":
-    "66c1a478bc69b9e8"
+    "74c2ed780ebd2606"
   "#the-reviewers-rules":
     "e5a1fb566fedc593"
   "#run-your-organizations-hooks":
-    "b8d462f8e5666041"
+    "4a941418e4aa3f9d"
   "#allow-only-some-mcp-servers":
     "43eda37d3572713d"
   "#the-addresses-of-infinitarys-own-mcp-connections":
@@ -71,7 +71,7 @@ source:
   "#carry-over-a-claude-code-or-codex-policy":
     "574e2da20251fd52"
   "#what-claude-code-and-antigravity-still-enforce":
-    "906c4068edf75cdb"
+    "f7acfe4a30d37eb2"
 title: Infinitary in deiner Organisation verwalten
 description: Für Administratoren. Schalte den Browser der Crew, den Fernzugriff, die Diagnose und die eigenen Nutzungsberichte einer Person aus, beschränke die Websites, die der Browser der Crew öffnet, und die Konten, bei denen er sich anmeldet, verlange eine Zustimmung, bevor ein anderes Gerät einen Computer steuert, begrenze, wie viel die Crew selbstständig tut, und führe vor jeder Aktion der Crew deine eigenen Hooks aus, begrenze die MCP-Server, die sie erreicht, die Skills, die sie liest, und woher ihre Leitfäden und Panels kommen, auf den Computern, die du verwaltest, mit einem Mac-Profil, einer Windows-Gruppenrichtlinie oder einer Richtliniendatei, und sende Nutzung, Fehler und ein Audit-Protokoll an deinen eigenen Collector.
 ---
@@ -151,6 +151,8 @@ Jede Person wählt **Crew-Aktionen** in Einstellungen → **Allgemein**: wie vie
 
 Dateien lesen und innerhalb der eigenen Projektkopie des Crewmitglieds bearbeiten läuft in jedem Modus.
 Der Modus gilt für jedes Modell, das die Crew nutzt, egal welcher Anbieter es ausführt.
+Aufrufe einer Integration und Schreibvorgänge auf GitHub unterliegen dem Modus in der eigenen Zustimmungsprüfung der App: Ihre Lesezugriffe laufen in jedem Modus, unter **Automatisches Review** prüft der Reviewer jede Änderung oder Sendung, bevor ein früheres Ja sie durchlässt, und unter **Vorher fragen** läuft jede Änderung oder Sendung erst nach dem Ja der Person auf ihrer eigenen Karte, einmal.
+In jedem Modus schreibt eine Aufgabe, die ihre Arbeit ausliefert, weiterhin ohne Karte und ohne Review in ihr eigenes Projekt auf GitHub.
 
 Solange kein Ort `allowedApprovalModes` setzt, ist jeder Modus erlaubt, und **Voller Zugriff** ist die Voreinstellung.
 Sobald ein Ort den Schlüssel setzt, bleibt ein Modus nur erlaubt, wenn jeder Ort, der ihn setzt, diesen Modus aufführt.
@@ -206,6 +208,7 @@ Sie laufen vor den eigenen Hooks jeder Person, bei jeder Aktion, die sie abdecke
 ```
 
 Jedes Ereignis enthält Gruppen von Hooks, und der `matcher` jeder Gruppe nennt die Aktionen, die sie auf jedem Modell abdeckt, etwa `Bash` für Shell-Befehle oder `Edit|Write` für Bearbeitungen und neue Dateien.
+Ein Crewmitglied auf Claude ruft die eigenen Werkzeuge von Infinitary, etwa seine Berichte und Karten, als Shell-Befehle wie `infinitary-task-axi report` auf, daher sieht ein `Bash`-Hook auch diese Aufrufe; ein Wächter, der unbekannte Befehle ablehnt, muss sie durchlassen, sonst kann die Crew nicht berichten.
 Infinitary führt `command`-Hooks bei `PreToolUse` aus, vor einer Aktion, und bei `PostToolUse`, danach; einen Hook eines anderen Ereignisses oder Typs listen die Einstellungen als nicht ausgeführt.
 Ein Hook antwortet wie in Claude Code: Vor einer Aktion stoppt sie der Exit-Code 2 oder `deny`, und `ask` hält sie für das Ja der Person an; nach einer Aktion lässt der Exit-Code 2 oder `block` ihr Ergebnis fehlschlagen.
 Ein Hook, der nicht starten kann oder länger als sein `timeout` in Sekunden läuft (60, wenn er fehlt), stoppt die Aktion oder lässt ihr Ergebnis danach fehlschlagen.
@@ -773,6 +776,11 @@ Ein Modell in einem der beiden unterliegt zwei Richtlinien, der dieser Seite und
   Eine Aktion, die Claude Code für eine Person zurückhält, wird erst nach dem Ja der Person auf einer Karte ausgeführt.
   Erzwingt deine Claude-Code-Richtlinie den Auto-Modus, entscheidet Claudes eigener Reviewer über jede Aktion, wobei ihm deine `autoReview`-Regeln als seine Einstellung `autoMode` übergeben werden, und der Reviewer von Infinitary wird nicht zusätzlich gefragt, sodass sich nie zwei Reviews stapeln.
   Einstellungen → **Allgemein** nennt eine Claude-Code-Richtlinie, die das Umgehen von Berechtigungen ausschaltet, und sagt, in welchem Modus Claude-Crewmitglieder arbeiten.
+  Lässt seine Sandbox keinen Befehl hinaus (`allowUnsandboxedCommands` auf `false`), erreichen die Befehle eines Crewmitglieds Infinitary nicht, also führt ein Claude-Crewmitglied die eigenen Befehle von Infinitary stattdessen über das Werkzeug `mcp__infinitary__app_command` von Infinitary aus, und jeder andere Befehl bleibt in der Sandbox.
+  Infinitary führt diese Befehle in seinem eigenen Prozess aus, außerhalb der Sandbox, wie für jedes Crewmitglied, sodass die Netzwerk- und Dateiregeln der Sandbox sie nicht binden: Der Browser der Crew öffnet Seiten innerhalb [seiner eigenen Grenzen](#limit-what-the-crews-browser-opens), Integrationen erreichen ihre Dienste, und Infinitary liest die Dateien, die ein Befehl nennt, etwa den Inhalt einer Karte.
+  Dort lehnt Infinitary jeden Befehl ab, durch den es ein Programm außerhalb der Sandbox starten würde.
+  Ein Hook sieht diese Aufrufe unter dem Namen dieses Werkzeugs, und Infinitary prüft jeden davon so, wie es eine Aktion auf jedem anderen Modell prüft, da Claudes Reviewer die eigenen Werkzeuge von Infinitary Infinitary überlässt.
+  Akzeptiert deine Richtlinie außerdem nur ihre eigenen Berechtigungsregeln (`allowManagedPermissionRulesOnly`), entscheidet Claudes Reviewer auch über diese Aufrufe, und der Reviewer von Infinitary wird nicht gefragt.
 - **Antigravity** führt seine eigene Agentenschleife unter dem Google-Konto der Person und den Bedingungen von Google aus.
   Es fragt Infinitary vor jeder Aktion, und Infinitary beantwortet jede über dieselbe Prüfung wie bei jedem anderen Modell, mit seinem eigenen Reviewer unter **Automatisches Review**.
   Eine Aktion, die Antigravity von sich aus ablehnt, bleibt abgelehnt.

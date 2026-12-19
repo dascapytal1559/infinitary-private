@@ -68,6 +68,9 @@ const isolatedUnit = [
   // Stands in for a runtime without ML-KEM by mocking node:crypto, which a
   // shared worker may already hold through another file's import.
   "src/core/standby/noKem.test.ts",
+  // Draws change ids in falling order by mocking node:crypto, which a shared
+  // worker may already hold through another file's import.
+  "src/core/storage/changeStore.ownFirst.test.ts",
   // Stands in for a sandbox probe that passes by mocking node:child_process,
   // which a shared worker may already hold through packageCopy's other importers.
   "src/core/helper/packageCopy.test.ts",
@@ -172,6 +175,7 @@ const isolatedUnit = [
   "src/core/pi/customApiHomeAccounts.test.ts",
   "src/core/pi/customApiHomeChecks.test.ts",
   "src/core/pi/customApiListedReasoningOwner.test.ts",
+  "src/core/pi/customApiMixedStrictTools.test.ts",
   "src/core/pi/customApiParallelChecks.test.ts",
   "src/core/pi/customApiRefusedProfileOwner.test.ts",
   "src/core/pi/customApiThinkingReplaySession.test.ts",
@@ -296,8 +300,9 @@ const isolatedUnit = [
   "src/core/orchestrator/crewSteer.frameEnvelope.test.ts",
   // Its utilityQos mock must reach the seat, and the first mate's harness loads the Claude SDK.
   "src/core/orchestrator/firstmateRunout.test.ts",
-  // It loads the Claude SDK through the first mate's harness.
+  // Each loads the Claude SDK through the first mate's harness.
   "src/core/orchestrator/firstmateAgent.appToolWords.test.ts",
+  "src/core/orchestrator/firstmateAgent.summaryPoint.test.ts",
 ];
 
 // The in-memory cohorts share one group, so one count: a worker per core but

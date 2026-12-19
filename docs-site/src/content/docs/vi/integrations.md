@@ -3,15 +3,17 @@ source:
   start:
     "3d136546609fb933"
   "#where-integrations-live":
-    "d14ffdb898f6a1da"
+    "911a6a012d9f42d2"
   "#github-gitlab-github-enterprise-and-bitbucket":
     "236e8b2d97cc0ee8"
   "#google-gmail-calendar-drive-docs-and-sheets":
-    "8b77b7cf6949d4c9"
+    "aa0abbcc99135b0a"
   "#mcp-servers":
     "85b4183bd4e027f3"
   "#several-accounts-of-one-service":
     "250c340851467e32"
+  "#use-on":
+    "36eb2dec03f1f83f"
   "#on-a-computer-your-organization-manages":
     "42b4d37d4e547cc9"
   "#a-server-that-asks-you-to-sign-in":
@@ -23,7 +25,7 @@ source:
   "#a-server-that-needs-an-app-of-your-own":
     "91b5c7e04d4e1cba"
   "#what-each-action-may-do-without-asking-you":
-    "a127371a7f3b9565"
+    "a2c47461469ea377"
   "#a-crewmate-that-reads-words-anyone-can-write":
     "0e9db82c221cf93e"
   "#what-an-integration-can-tell":
@@ -62,6 +64,7 @@ Mở một hàng để xem các thao tác của nó và những gì nó có th�
 Menu ở cuối mỗi hàng có:
 
 - **Đang tạm dừng**: khi công tắc này bật, không ai truy cập được kết nối.
+- **Dùng cho**: công việc của dự án nào được truy cập nó (xem [Dùng cho](#use-on)).
 - **Kiểm tra ngay**, để kiểm tra kết nối vẫn hoạt động.
 - **Sửa lệnh**, có cho máy chủ MCP cục bộ.
 - **Đăng xuất và gỡ bỏ**, hoặc **Gỡ bỏ** với máy chủ MCP.
@@ -142,6 +145,12 @@ Trong hai trường hợp cuối, bạn vẫn đăng nhập, và không cần th
 
 Trên iPhone hoặc iPad, hàng Google được thiết lập theo cùng cách: bạn chọn tệp ứng dụng khách, hoặc dán nội dung của nó.
 
+Để kết nối một tài khoản Google khác, hãy nhấn lại **Google** bên dưới **Kết nối**, hoặc **Thêm tài khoản Google khác** trên iPhone, iPad hoặc điện thoại Android.
+Tài khoản đó đi qua cùng quá trình thiết lập, với một ứng dụng khách tạo trong dự án Google Cloud của chính tài khoản đó, nên mỗi lần hãy đăng nhập trên trang của Google bằng tài khoản đó.
+Mỗi tài khoản là một hàng riêng, có tên, quy tắc và phê duyệt riêng, và thuyền phó cùng thủy thủ đoàn của bạn nêu tên tài khoản họ dùng.
+Nếu bạn đăng nhập trên một hàng bằng một tài khoản Google khác, hàng đó vẫn giữ nguyên, và Infinitary đề nghị thêm tài khoản đó thành một hàng riêng.
+**Đăng xuất và gỡ bỏ** trên một hàng Google sẽ xóa những gì Infinitary đã lưu từ mọi tài khoản Google, nên khi có một hàng Google khác đang kết nối, nó sẽ hỏi trước.
+
 Khi Google đã kết nối, thuyền phó và thủy thủ đoàn của bạn có thể tìm kiếm và đọc thư, lưu tệp đính kèm vào thư mục của một tác vụ, gắn nhãn hoặc lưu trữ một thư, soạn thư nháp và gửi thư.
 Từ ngày 1 tháng 2 năm 2027, Google không cho tác nhân AI nào lấy tệp đính kèm trong thư, nên từ đó trở đi bạn tự lưu tệp đính kèm từ Gmail.
 Trong Lịch, họ có thể liệt kê các lịch và sự kiện của bạn, đọc một sự kiện, tìm thời gian mọi người đều rảnh, và tạo hoặc cập nhật một sự kiện.
@@ -208,6 +217,16 @@ Khi hai hàng cùng đến một dịch vụ, thuyền phó và thủy thủ đo
 Một yêu cầu chỉ nêu tên dịch vụ, chẳng hạn Notion, sẽ bị từ chối thay vì đoán, và khi lời bạn để ngỏ tài khoản, họ hỏi bạn trước khi gửi hay thay đổi bất cứ điều gì.
 Thẻ phê duyệt cho biết tài khoản nào sẽ thực hiện khi dịch vụ cho biết ai đang đăng nhập.
 Hiện tại GitHub và Google mỗi bên chỉ nhận một tài khoản.
+
+### Dùng cho {#use-on}
+
+Mỗi kết nối trong **Kết nối** có thể phục vụ mọi dự án, hoặc chỉ những dự án bạn chọn.
+Chọn **Dùng cho** trong menu của hàng, rồi chọn **Tất cả dự án** hoặc **Dự án đã chọn**; hàng bị giới hạn sẽ nêu tên các dự án của nó.
+Khi bạn kết nối tài khoản thứ hai của một dịch vụ, Infinitary hỏi một lần tài khoản mới phục vụ những dự án nào.
+Thủy thủ làm việc trong dự án không được chọn sẽ không thấy kết nối đó, và các lệnh gọi của họ bị từ chối, dù trước đó bạn đã cho phép gì.
+Yêu cầu riêng của thuyền phó và các tự động hóa không gắn với dự án nào chỉ đến được các kết nối đặt **Tất cả dự án**, nên tự động hóa trên kết nối bị giới hạn cần một trong các dự án của nó.
+Trang của mỗi dự án trong Cài đặt → **Dự án** liệt kê các kết nối bị giới hạn mà công việc của dự án đó được truy cập.
+GitHub, GitLab, GitHub Enterprise và Bitbucket luôn phục vụ mọi dự án, và bảng điều khiển giữ những gì bạn đã cho phép trên thẻ của chính nó.
 
 ### Trên máy tính do tổ chức của bạn quản lý {#on-a-computer-your-organization-manages}
 
@@ -318,6 +337,13 @@ Dưới một thao tác, mỗi nơi bạn đã chọn **Luôn cho phép tại đ
 Trên GitHub, GitLab và Bitbucket, hàng đó còn liệt kê mỗi dự án mà các chỉ dẫn bạn đã đưa cho thuyền phó có thể cho thay đổi của một thủy thủ đi qua, cùng số chỉ dẫn, với nút **Hiện** để đọc chúng trong Kiến thức.
 Công tắc bên cạnh một thao tác sẽ tắt thao tác đó, và khi đó không ai chạy được nó.
 
+Một dòng đang mở xếp các thao tác vào nhóm **Đọc**, **Thay đổi** và **Gửi**, mỗi nhóm có số thao tác và một quy tắc cho cả nhóm: **Hỏi bạn**, **Luôn cho phép**, hoặc **Hỗn hợp** kèm số thao tác được cho phép.
+Nhấn vào đó để đặt mọi thao tác trong nhóm cùng lúc; sau đó bạn vẫn có thể đặt từng thao tác trên dòng riêng của nó.
+Thao tác mà máy chủ MCP đánh dấu là **Phá hủy** giữ quy tắc riêng, và nhóm **Gửi** chỉ đặt các thao tác của nó thành **Hỏi bạn**, vì thao tác gửi đến người khác: hãy cho phép một thao tác gửi trên dòng riêng của nó.
+Sau khi bạn đặt **Đọc** hoặc **Thay đổi** thành **Luôn cho phép**, thao tác mà máy chủ thêm sau sẽ nhận ngay quy tắc đó, trừ khi máy chủ đánh dấu nó là phá hủy, và dòng của nhóm ghi **Thêm sau: Luôn cho phép** chừng nào quy tắc còn giữ.
+Thao tác bạn đặt bằng quy tắc của nhóm hoặc trên dòng riêng của nó sẽ hỏi lại bạn khi mô tả của nó thay đổi; thao tác máy chủ thêm sau vẫn theo quy tắc của nhóm.
+Máy chủ có nhiều thao tác lúc đầu hiện các nhóm thu gọn dưới **Tìm thao tác**, chỉ hiện những thao tác có tên chứa từ bạn nhập; quy tắc của một nhóm vẫn đặt cả nhóm.
+
 Khi thuyền phó hoặc một thủy thủ dùng một thao tác cần hỏi bạn, Infinitary đưa ra thẻ phê duyệt riêng của nó.
 Thẻ hiển thị chính xác những gì sẽ chạy, và lý do đã được đưa ra.
 Một thay đổi của thủy thủ trên GitHub, GitLab hoặc Bitbucket đang chờ bạn sẽ đến trên cùng thẻ đó, với cùng các lựa chọn, dù thủy thủ đã thực hiện nó theo cách nào.
@@ -330,6 +356,8 @@ Một thay đổi của thủy thủ trên GitHub, GitLab hoặc Bitbucket đang
   Trên GitHub, GitLab và Bitbucket, nơi đó là một dự án: mọi thao tác thêm hoặc thay đổi trong đó đều được bao gồm, còn xóa bất cứ thứ gì trong đó vẫn cần hỏi.
 - **Chỉ lần này** chạy nó một lần.
 - **Để sau** không chạy gì.
+
+Cài đặt **Thao tác của thủy thủ đoàn** của bạn được áp dụng trước. Ở **Hỏi trước**, mọi thao tác thêm, thay đổi hoặc gửi mà một thủy thủ yêu cầu đều chờ bạn, kể cả ở nơi trước đó bạn đã chọn **Luôn cho phép**, và thẻ của nó chỉ có **Chỉ lần này** và **Để sau**; các thao tác đọc vẫn chạy như trước. Ở **Rà soát tự động**, người rà soát kiểm tra trước từng thao tác thêm, thay đổi hoặc gửi, và thao tác nào bị chặn sẽ chờ bạn trên thẻ.
 
 Khi một thủy thủ hỏi nhiều lần trên cùng một kết nối, các yêu cầu dùng chung một thẻ, mỗi yêu cầu một hàng với ô **Cho phép** đã được đánh dấu.
 Bỏ đánh dấu một hàng, và hàng đó sẽ không bao giờ chạy.

@@ -127,6 +127,7 @@ fun CrewStage(
     val mac by session.mac.collectAsState()
     val reach by session.reach.collectAsState()
     val busy by session.firstmateBusy.collectAsState()
+    val call by session.call.shown.collectAsState()
     val observed by session.firstmateObserved.collectAsState()
     val heardGrouping by session.crewGrouping.collectAsState()
     val groupsCrew by session.homeGroupsCrew.collectAsState()
@@ -256,7 +257,7 @@ fun CrewStage(
     val latestSuns by rememberUpdatedState(suns)
     val input = CrewScenePainter.Input(
         roster = roster,
-        state = if (busy) CharacterState.WORKING else CharacterState.IDLE,
+        state = CharacterState.of(call.on, busy),
         offsetX = viewport.offset.width + with(density) { corner.x.toDp().value } - point.x,
         offsetY = viewport.offset.height + with(density) { corner.y.toDp().value } - point.y,
         scale = viewport.scale,

@@ -17,7 +17,9 @@ source:
   "#add-a-computer-that-only-takes-work":
     "5984b9c3f468ad3f"
   "#a-computer-that-runs-work":
-    "4d15d2c5c879f1e9"
+    "c918b32c4789e214"
+  "#keep-a-computer-awake-while-it-works":
+    "b15bd2620c0aef19"
   "#disk-space-on-a-computer-that-runs-work":
     "3f75e051c41b4c21"
   "#move-a-task-to-another-computer":
@@ -187,6 +189,8 @@ Automático las contrasta con tu hora local y con si alguien está usando cada c
 Una computadora con Linux no puede saber si alguien la está usando.
 Una tarea que inicias con **Empezar ahora** empieza de todos modos.
 Configuración → **Dispositivos** cita la directriz en la fila de cada computadora, y la **Actividad** de la tarea dice qué directriz siguió.
+El trabajo que ya está en marcha también las sigue: cuando termina el horario de una computadora, una tarea que Automático empezó allí pasa a una computadora que tus directrices permiten al terminar su turno, o se pausa donde está hasta que una pueda tomarla, y su **Actividad** dice por qué, citando la directriz.
+Una directriz puede decir en cambio que ese trabajo termina donde está, se mueve o se pausa, y una tarea que pusiste en una computadora, que mantuviste allí o cuyo traslado cancelaste, se queda.
 Cuando una directriz pide algo sobre tus computadoras que nada puede seguir, como cuántas tareas toma una, tu primer oficial te lo dice.
 
 Una computadora también puede hacer trabajo como otro usuario en la computadora donde vive tu primer oficial.
@@ -208,6 +212,16 @@ Un ordenador Linux vinculado que ejecuta Infinitary desde un paquete puede actua
 Dispositivos indica entonces que ejecuta su propia copia de Infinitary.
 El paquete y el comando `infinitary` conservan la versión instalada. Al quitar el ordenador se borra la copia y se conserva el paquete.
 Si el ordenador no puede guardar su propia copia, actualizar el paquete de Ubuntu sigue requiriendo un clic y la contraseña de la cuenta.
+
+## Mantener una computadora despierta mientras trabaja {#keep-a-computer-awake-while-it-works}
+
+Mientras tu tripulación trabaja en una computadora, Infinitary evita que esa computadora se duerma cuando está inactiva, siempre que esté enchufada.
+Esto incluye un comando que tu tripulación dejó ejecutándose en segundo plano, hasta que termine.
+Con batería duerme como siempre.
+La pantalla puede apagarse igualmente, y cerrar la tapa de una laptop la sigue durmiendo.
+La fila de cada computadora en Configuración → **Dispositivos** dice qué hace, como **Se mantiene despierta mientras trabaja** o **Duerme como siempre: con batería**, y cita la directriz que lo decidió, si la hubo.
+Para cambiarlo, díselo a tu primer oficial, por ejemplo "Deja dormir mi MacBook después de las 10 PM" o "Mantén el Mac mini despierto incluso con batería", y guárdalo como directriz.
+Una computadora Linux cuyo escritorio no ofrece una forma de evitar la suspensión, y que no tiene `systemd-inhibit`, no se puede mantener despierta, y su fila lo dice.
 
 ## Espacio en disco en un equipo que ejecuta tareas {#disk-space-on-a-computer-that-runs-work}
 

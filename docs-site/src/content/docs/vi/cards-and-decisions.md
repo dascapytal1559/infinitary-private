@@ -19,7 +19,7 @@ source:
   "#the-reply-field-and-the-thread":
     "c82dff0af2d8a52c"
   "#pointing-at-part-of-a-card":
-    "59a116f170d01d5d"
+    "17ae29046cff3be6"
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
@@ -29,11 +29,11 @@ source:
   "#when-a-card-no-longer-fits":
     "7933ab3dbe226270"
   "#finding-words-in-a-card":
-    "b8d71a7e044ef381"
+    "e60b2c150ee7b36d"
   "#links-in-a-card":
     "385e226415cbfc72"
   "#merge-cards":
-    "2d88f0eeb6edcf79"
+    "59de266b96e346e0"
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
@@ -167,7 +167,7 @@ Lời bạn được giữ làm câu trả lời của thẻ, nên cùng câu h�
 
 Để nói lời của bạn nhắm tới phần nào của thẻ, hãy chỉ vào phần đó.
 
-1. Nhấn **Chỉ vào**, biểu tượng con trỏ ở góc trên bên phải thẻ, trước kính lúp, hoặc ⇧⌘A (Ctrl+Shift+A trên Linux và Windows).
+1. Nhấn **Chỉ vào**, biểu tượng con trỏ ở góc trên bên phải thẻ, trước menu **⋯** của thẻ, hoặc ⇧⌘A (Ctrl+Shift+A trên Linux và Windows).
 2. Nhấp vào một phần của thẻ, hoặc di chuyển tới nó bằng các phím mũi tên rồi nhấn Enter.
 3. Gõ một nhận xét, hoặc để trống, rồi nhấn **Xếp hàng**.
 
@@ -237,7 +237,7 @@ Mỗi lý do khiến bạn muốn một thẻ biến mất có một cách riên
 
 ## Tìm từ trong thẻ {#finding-words-in-a-card}
 
-Nhấn ⌘F (Ctrl+F trên Linux và Windows), hoặc kính lúp ở đầu thẻ, để tìm từ trong thẻ đang hiển thị.
+Nhấn ⌘F (Ctrl+F trên Linux và Windows), hoặc chọn **Tìm trong thẻ này** trong menu **⋯** ở đầu thẻ, để tìm từ trong thẻ đang hiển thị.
 Gõ vào ô vừa mở ra, và các kết quả khớp sáng lên ngay khi bạn gõ.
 Chữ hoa và dấu thanh không tạo ra khác biệt.
 Một con số như “2 / 7” cho biết bạn đang ở kết quả nào.
@@ -278,6 +278,7 @@ Một bản ghi minh họa có nút phát.
 Mỗi khía cạnh là thấp, trung bình hoặc cao, và hình vẽ phình ra về phía các khía cạnh cao hơn.
 Đặt con trỏ lên một chấm để đọc lý do của thủy thủ.
 Không có điểm tổng.
+Các chỉ dẫn cố định của bạn có thể nêu các điểm này để đặt [Độ kỹ lưỡng](/vi/tasks-and-crewmates/#rigor) của một tác vụ hoặc [ai gộp](/vi/projects/).
 
 **Tệp để lưu.**
 Một thay đổi có thể mang theo tệp để bạn giữ, chẳng hạn một tài liệu mà nó sửa hoặc một bức ảnh được tạo từ nó.
@@ -288,9 +289,14 @@ Một tệp trong thay đổi lấy từ phiên bản đang được đề xuấ
 
 **Các nút.**
 **Gộp pull request** gộp nó, **Rà soát kỹ** yêu cầu một lượt rà soát độc lập trước, và **Hủy bỏ** bỏ đi công việc.
+**Rà soát kỹ** cũng hiện trên một dự án tự gộp khi thủy thủ, theo một chỉ dẫn của bạn, để lần gộp này cho bạn quyết định.
 Khi máy chủ dự án vẫn cần một người rà soát, nút ghi **Gộp ngay khi được phê duyệt**: lần nhấp của bạn được giữ lại, tác vụ chờ những người rà soát mà nó nêu tên, và thay đổi được gộp ngay khi họ phê duyệt. Nếu GitHub cho phép tài khoản đăng nhập của bạn gộp mà không cần rà soát, nút vẫn là **Gộp pull request**, dòng Phê duyệt cho biết tài khoản đăng nhập của bạn có thể gộp mà không cần rà soát, và lần nhấp của bạn gộp ngay lập tức.
 Khi việc gộp của một dự án cần rà soát, pull request của nó mở dưới dạng bản nháp, và nút ghi **Gửi đi rà soát**: lần nhấp của bạn đánh dấu nó sẵn sàng cho những người rà soát mà thẻ nêu tên, hoặc cho biết ai có thể phê duyệt khi máy chủ không yêu cầu ai cả, và thay đổi được gộp ngay khi được phê duyệt.
 Xem [Tác vụ đầu tiên của bạn](/vi/your-first-task/) để biết mỗi nút làm gì trong khi các kiểm tra đang chạy hoặc sau khi chúng thất bại.
+
+Nếu pull request của tác vụ đã tồn tại dưới dạng bản nháp, **Chỉ gửi đi rà soát** đánh dấu bản nháp là sẵn sàng mà không phê duyệt việc gộp, ngay cả khi các kiểm tra bỏ qua bản nháp.
+Ngay cả khi có thay đổi mới được đẩy lên, pull request này vẫn chờ bạn nhấn nút gộp cho phiên bản hiện tại.
+Nêu tên một người trong câu trả lời sẽ yêu cầu họ rà soát chứ không đánh dấu bản nháp là sẵn sàng.
 
 ## Phản biện một kế hoạch {#critique-a-plan}
 

@@ -5,9 +5,18 @@ import type { SecretClipboard } from "@core/secrets/clipboard";
 import { readForkBuild } from "@core/update/forkUpdates";
 import * as m from "@shared/i18n/messages.generated";
 import { type BuildFlavor, userDataFolderFor } from "@shared/userDataFolders";
-import { app, clipboard, dialog, Notification, shell } from "electron";
+import {
+  app,
+  clipboard,
+  dialog,
+  Notification,
+  powerMonitor,
+  powerSaveBlocker,
+  shell,
+} from "electron";
 import { hostDesktop, hostPlatform, hostPlatformProfile } from "../../core/platform";
 import { relaunchInstalledCopy } from "../appImageRestart";
+import { electronAwakePort } from "../awakeHold";
 import { noteNoticedCard, noteNotifiedCard } from "../notifiedCard";
 import { followProcessesGone } from "../processesGone";
 import { packagedFlavor, readPackageJsonAt } from "../userDataDir";
@@ -383,6 +392,15 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
       return picked.canceled ? [] : picked.filePaths;
     }),
     ...(diskVolumeProcessPath ? { diskDiscovery: diskDiscovery(diskVolumeProcessPath) } : {}),
+    // Staying awake while this computer's crew works (docs/helper.md, "Staying awake while it works").
+    awake: electronAwakePort({
+      electron: { powerSaveBlocker, powerMonitor },
+      platform: hostPlatform(),
+      packaged: app.isPackaged,
+      env: process.env,
+      childEnv: () => hostEnv(),
+      log: (line) => console.warn(`[awake] ${line}`),
+    }),
     ...(recordProcessPath ? { recordProcess: createSqlProcessSpawner(recordProcessPath) } : {}),
     ...(sqlProcessPath ? { sqlProcess: createSqlProcessSpawner(sqlProcessPath) } : {}),
     ...(axiProcessPath ? { axiProcess: createAxiProcessSpawner(axiProcessPath) } : {}),

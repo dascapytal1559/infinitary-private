@@ -321,6 +321,58 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         "Your first mate moved to the computer your task already ran on and took over the work that computer ran for it. Your conversation reopened here as it was. Your working copy stays at the same path, and your evidence, your card bodies and your handed files were moved into the folders your instructions name now. Paths in your earlier messages that name your task's folders name the old ones, so use the ones your instructions name now. Your turn was under way when the work was handed over, and it stopped where nothing was lost: read your task's record, then carry on from where it stopped.",
     },
   ],
+  // INF-15034: every end of a task's move, naming what left the line for it and where the task runs now.
+  "computer-move-ended": [
+    {
+      name: "landed with one run that left the line",
+      wake: {
+        facts: {
+          kind: "computer-move-ended",
+          computer: "Mac mini",
+          runs: [{ processors: 4, memoryMib: 8192 }],
+          goesOn: true,
+        },
+      },
+      words:
+        "Your task moved to Mac mini and runs there now. A heavy run that waited in line when the move began kept its place: 4 processors and 8192 MiB. Run the same command again with the same processors and memory, and it rejoins Mac mini's line at its place, its wait counted from when it first joined; a run with other processors or memory joins at the back. Carry on with your task from where its record shows it stands.",
+    },
+    {
+      name: "landed with nothing in line, in the backlog",
+      wake: { facts: { kind: "computer-move-ended", computer: "Mac mini", runs: [] } },
+      words:
+        "Your task moved to Mac mini and runs there now. None of its heavy runs left the line for the move.",
+    },
+    {
+      name: "failed with two runs that left the line",
+      wake: {
+        facts: {
+          kind: "computer-move-ended",
+          computer: "MacBook Pro",
+          stayed: { to: "Mac mini", reason: "Mac mini could not open the working copy." },
+          runs: [
+            { processors: 1, memoryMib: 64 },
+            { processors: 2, memoryMib: 4096 },
+          ],
+          goesOn: true,
+        },
+      },
+      words:
+        "Your task's move to Mac mini did not finish: Mac mini could not open the working copy. It stays on MacBook Pro, with its work and conversation. 2 heavy runs that waited in line when the move began kept their places: 1 processor and 64 MiB; 2 processors and 4096 MiB. Run the same command again with the same processors and memory, and it rejoins MacBook Pro's line at its place, its wait counted from when it first joined; a run with other processors or memory joins at the back. Carry on with your task from where its record shows it stands.",
+    },
+    {
+      name: "called off while stopped",
+      wake: {
+        facts: {
+          kind: "computer-move-ended",
+          computer: "MacBook Pro",
+          stayed: { to: "Mac mini" },
+          runs: [],
+        },
+      },
+      words:
+        "Your task's move to Mac mini was called off. It stays on MacBook Pro, with its work and conversation. None of its heavy runs left the line for the move.",
+    },
+  ],
   "task-policies-changed": [
     {
       name: "with the guidance the new facts select",
@@ -1021,6 +1073,24 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       },
       words:
         "The system stopped one of your programs on This computer when memory ran out: it last used 0.39 GB, under the 1.32 GB memory ceiling that every task's programs share there. Your other programs and the app keep running, and whatever started it sees it killed by a signal (status 137 in a shell). Decide whether to run it again with less running beside it or with a smaller job, and say what you did in your next report. The app stopped nothing itself.",
+    },
+    // #480 (INF-11789's plan, part 3): the reproduction PC's 12,287 MiB give a
+    // 10,307,082,649-byte ceiling; Windows refused the hog at 10.2 GB.
+    {
+      name: "Windows refuses a program more memory at the ceiling",
+      wake: {
+        facts: {
+          kind: "crew-memory",
+          label: "Windows PC",
+          event: "held",
+          refused: true,
+          program: "powershell.exe -NoProfile -File hog.ps1",
+          memoryBytes: 10_281_000_000,
+          ceilingBytes: 10_307_082_649,
+        },
+      },
+      words:
+        "Your program `powershell.exe -NoProfile -File hog.ps1` asked for more memory on Windows PC than the system allows your task's programs: together they use 9.57 GB, at the 9.60 GB memory ceiling that every task's programs share there. The system refused the request instead of letting it starve the app, so a program may now fail or end with an out-of-memory error. Your other programs and the app keep running. If a program is running away, end it; if the work needs this much memory, run less at once or wait for other programs to end, and say what you did in your next report. The app stopped nothing.",
     },
   ],
   "turn-resumed": [

@@ -38,7 +38,7 @@ import { mcpIntegration } from "./providers/mcp/mcpIntegration";
 import { standInIntegration } from "./providers/standIn";
 import type { IntegrationKeys } from "./secrets";
 import { IntegrationsService } from "./service";
-import type { IntegrationCallAudit } from "./serviceTypes";
+import type { CrewModeReach, IntegrationCallAudit } from "./serviceTypes";
 import { IntegrationSettingsStore } from "./store";
 
 /**
@@ -108,6 +108,8 @@ export function startHomeIntegrations(options: {
   port: () => ComputerPort;
   /** The home's sender of the organization's audit events (`OrgTelemetry.audit`, docs/audit-stream.md). */
   audit?: (owner: string, call: IntegrationCallAudit) => void;
+  /** The crew's mode and the action gate's reviewer, which the one consent check reads. */
+  crewMode?: CrewModeReach;
 }): HomeIntegrations {
   const { host, paths, standIns, forgeSignIns, gateway: githubGateway, tasks, now } = options;
   // The administrator's MCP limits (docs/managed-policy.md, "MCP servers"):
@@ -268,11 +270,13 @@ export function startHomeIntegrations(options: {
     reads: outsideReads,
     // A panel holds words from outside no longer than their kind does.
     panelReads: (panel, label, at) => options.panelOutside.noted(panel, label, at),
-    // A saved Gmail attachment lands in the calling task's hand-over folder, wherever it runs.
+    // A file a call saves (a Gmail attachment, an MCP tool's picture) lands in the calling task's hand-over folder, wherever it runs.
     files: {
       refusal: (taskId) => options.crew().sessions.outsideFileRefusal(taskId),
       save: (taskId, name, bytes) => options.crew().sessions.saveOutsideFile(taskId, name, bytes),
     },
+    // Use on reads a task's project (docs/integrations.md, "Use on").
+    projectOf: (taskId) => tasks.get(taskId)?.projectId ?? null,
     // An unsafe data reader's calls follow its own rule (docs/agents-reach.md).
     readers: {
       is: (taskId) => tasks.get(taskId)?.shape?.unsafe_data_reader === true,
@@ -300,6 +304,7 @@ export function startHomeIntegrations(options: {
           : [];
       }),
     ...(options.directionYeses ? { directionYeses: options.directionYeses } : {}),
+    ...(options.crewMode ? { crew: options.crewMode } : {}),
     now,
     push: (view) => options.emit("inf:integrations", view),
     ruleChanged: () => options.crew().integrationAsks.redrawQuestions(),

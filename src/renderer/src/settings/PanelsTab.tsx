@@ -32,6 +32,7 @@ import { railStore, useRailLayout } from "../plugins/railStore";
 import { ForkBadge } from "./forkSettings";
 import { FIRSTMATE_SELECT_STYLE } from "./GeneralTab";
 import { RowKeptLine, RowRemoveButton } from "./PanelRowRemove";
+import { ProjectPanelGroup } from "./ProjectPanelRows";
 import { ProjectsPicker, ProjectsTag, usePickerProjects } from "./ProjectsPicker";
 import {
   GROUP_WORDS,
@@ -657,6 +658,7 @@ export function PanelsTab() {
         <KeyCap>{chordLabel({ key: "Backspace" }, keys)}</KeyCap>
         <span>{PANELS_WORDS.keys.remove}</span>
       </p>
+      <ProjectPanelGroup />
       <div style={{ marginTop: SECTION_GAP }}>
         <Button
           variant={resetArmed ? "danger" : "ghost"}

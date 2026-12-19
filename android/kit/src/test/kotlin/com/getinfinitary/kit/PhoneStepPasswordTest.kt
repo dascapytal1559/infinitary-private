@@ -82,7 +82,7 @@ class PhoneStepPasswordTest {
     }
 
     @Test fun thePhoneListsTheChangeAndNamesTheRequestItSendsOn() {
-        assertTrue(PhoneContract.administratorStep in PhoneSession.HELLO_CHANGES)
+        assertTrue(PhoneContract.administratorStep in PhoneHello.CHANGES)
         assertEquals("inf:cards:step-password", PhoneCardRequest.`stepPassword`.raw)
         assertTrue(PhoneCardRequest.`stepPassword`.changes)
     }

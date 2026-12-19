@@ -59,6 +59,7 @@ export const SETTINGS_ROW_FAMILIES: Readonly<Record<string, readonly string[] | 
   "fork-feature-": null,
   "image-generation-": null,
   "policy-": null,
+  "project-panel-": null,
   "runbook-": null,
   "web-search-": null,
 };
@@ -76,6 +77,7 @@ export const SETTINGS_ROWS_WITHOUT_PLACES = [
   "policy-unknown-values",
   "policy-unreadable",
   "project-accounts",
+  "project-integrations",
 ] as const;
 
 const FONT_TITLES = {

@@ -118,6 +118,24 @@ class PhoneScreensTest : PhoneScreenFixture() {
         picture("join-text-200")
     }
 
+    /**
+     * INF-15145: each way in ends in an arrow pointing the way a line reads, as the iPhone's row chevron does: right in
+     * English, and in Arabic left, toward the side the row opens. Add another computer shows the same ways in.
+     */
+    private fun waysInPoint(way: Pointing, name: String? = null) {
+        compose.setContent { PhoneLook(dark = false) { JoinScreen(PhoneHome(context, scope, "1.0.0")) } }
+        compose.onNodeWithText(PhoneMessages.`phoneJoinScanTitle`()).assertIsDisplayed()
+        name?.let { picture(it) }
+        val seen = listOf("join-scan", "join-paste", "join-by-address", "open-sample").associateWith { row ->
+            compose.onNodeWithTag(row).performScrollTo()
+            compose.rowArrow(row).pointing()
+        }
+        assertEquals(seen.mapValues { way }, seen)
+    }
+
+    @Test fun waysInPointRightInEnglish() = waysInPoint(Pointing.Right)
+    @Test @Config(qualifiers = "+ar") fun waysInPointLeftInArabic() = waysInPoint(Pointing.Left, "join-ways-arabic")
+
     @Test fun reachingSaysSoUnderTheBar() {
         val session = PhoneSession(mac, { StandInComputer() }, scope, "1.0.0")
         session.start()
@@ -407,6 +425,24 @@ class PhoneScreensTest : PhoneScreenFixture() {
         compose.onNodeWithTag("task-record-title").assertTextEquals(task["title"].text!!)
         picture("task-record")
     }
+
+    /**
+     * INF-15150: Tasks, the way back from a record to the list, starts with an arrow pointing toward the side it goes back
+     * to, as an arrow that means back does in a right-to-left language (docs/i18n.md): left in English, and in Arabic right.
+     */
+    private fun recordBackPoints(way: Pointing, name: String) {
+        val board = reading("several projects")["board"]!!
+        val task = board["tasks"].list.first { it["waitingCardId"].text == null && it["parentId"].text == null }
+        inReach(StandInComputer(mapOf(PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to task)))
+        compose.onNodeWithTag("tab-tasks").performClick()
+        compose.onNodeWithTag("task-${task["id"].text}").performClick()
+        compose.onNodeWithTag("task-record-title").assertIsDisplayed()
+        picture(name)
+        assertEquals(way, compose.onNodeWithTag("back-chevron", useUnmergedTree = true).pointing())
+    }
+
+    @Test fun theRecordsWayBackPointsLeftInEnglish() = recordBackPoints(Pointing.Left, "task-record-back-english")
+    @Test @Config(qualifiers = "+ar") fun theRecordsWayBackPointsRightInArabic() = recordBackPoints(Pointing.Right, "task-record-back-arabic")
 
     /**
      * The iPhone's fact strip (`PhoneTaskRecord.strip`), each value typed from what the recorded row holds. The row serves

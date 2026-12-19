@@ -53,7 +53,7 @@ The app's own scripts - the bridge and the vote script - run everywhere.
 
 ## Votes
 
-`FRAME_VOTE_SCRIPT` runs inside the frame beside the bridge, and the app's own view of a shared card runs it read-only.
+`FRAME_VOTE_SCRIPT` runs inside the frame beside the bridge; the app's own view of a shared card runs `FRAME_VOTE_AUTHOR_SCRIPT`, which only draws counts ("What came in from the link").
 It finds the card's questions (radio groups, checkbox groups and selects), tells the page about them, and turns a press on an option into a vote message; the option itself changes only when the page's next state says so.
 The page draws each question's state into the card: a share bar and a count beside each option, which option is this browser's, and a line under the question.
 
@@ -65,6 +65,8 @@ The card's buttons become "What would you do?" under the card: each is a vote, n
 
 One vote per browser, not per person: each browser keeps a random key per link (`src/share-page/viewer.ts`), which the service counts votes under.
 A name is optional, typed once and kept in that browser; without one a person is "Guest 6", and a typed name always reads "(name not checked)".
+The page draws every typed name, the author's or a viewer's, without Unicode's direction controls, with line and paragraph separators as spaces, and in its own `<bdi>` (`src/share-page/names.ts`): the name lays out in its own direction and never turns the words beside it around, "(name not checked)" included.
+A name left with nothing reads as one never typed.
 
 ## Notes
 
@@ -100,10 +102,11 @@ Report sends the link's key and a reason, so the person who judges it can open t
 | Decided | The author decided | Voting closed, and what was decided if shown |
 
 A live connection the service closes for a limit says which limit, and Reconnect where reconnecting helps.
+An open page sends the bare text `ping` each 30 seconds to keep its connection, which the service answers with `pong` without counting it as a message (`src/share-page/service.ts`).
 
 ## Sharing from the app
 
-Share sits in a card's ⋯ menu, beside find and maximize in its corner, on open and past cards alike, and the `cards.share` command, chosen by name, does the same for the shown card; when the share service takes no links, or the card offers no Share, it opens the card's menu instead, whose disabled row says why.
+Share sits in a card's ⋯ menu, after Find in this card, between Point at and Maximize in its corner, on open and past cards alike, and the `cards.share` command, ⇧⌘S (Ctrl+Shift+S on Linux and Windows) or chosen by name, does the same for the shown card; when the share service takes no links, or the card offers no Share, it opens the card's menu instead, whose disabled row says why.
 Either opens the Share panel; only the panel's Create link, and Update link on a card already shared, send any part of a card.
 The first mate's computer builds and seals the copy and talks to the share service (`CardLinks`, `src/core/cardLinks/cardLinks.ts`), whichever window asked; a window on another computer sends only the card's id, the author's choices and the card stylesheet it draws with.
 Sends go one at a time, so two windows pressing at once make one link.
@@ -111,9 +114,9 @@ Sends go one at a time, so two windows pressing at once make one link.
 ### Which cards offer Share
 
 A card offers Share unless the app raised it, or a button of it signs in, pays, opens a secret or grants a consent: a write request, a sign-in or private-site opening, a browser hand-off, a required action, a consent its task keeps on it, or a host step in `UNSHAREABLE_HOST_OPS` (`cardShareable`, `src/shared/cardLinks.ts`).
-The menu is hidden while the administrator's `disableCardSharing` is on (docs/managed-policy.md); while the share service says it takes no links, the menu holds one disabled row saying so in place of Share.
+The menu holds no Share while the administrator's `disableCardSharing` is on (docs/managed-policy.md), only Find in this card; while the share service says it takes no links, the menu holds one disabled row saying so in place of Share.
 A past card's buttons reach the window without their effects, so the first mate's computer judges a past card from its kept card as the menu opens.
-The menu asks the service whether it is open only as it opens, at most once in ten minutes (`GET /v1/status`, which carries nothing of the card), so a person who never opens a card's menu sends nothing.
+The menu asks the service whether it is open only as it opens, for Find or for Share alike, at most once in ten minutes (`GET /v1/status`, which carries nothing of the card), so a person who never opens a card's menu sends nothing; ⌘F finds without opening it.
 
 ### The Share panel
 
@@ -176,6 +179,26 @@ Reset Infinitary ends every open link first, and its question says how many; a l
 Purge task data ends the links of the cards it removes.
 The links, their owner keys and link keys are kept in `firstmate.db` (docs/saved-data-compatibility.md, "Card links"); a link past its days is forgotten.
 
+### What came in from the link
+
+A shared card in the app shows how many votes and notes its link has, in words just before its ⋯ menu; pressing it opens From the link, a view beside the card, or over the window's edge where the window has no room beside it.
+The card's own frame draws a count beside each option and the card's buttons a count beside their label, and nothing is ever picked for the person.
+From the link lists every vote with the names of its voters, every note with its place on the card, its replies, Use in my reply and Remove, and what sits on an earlier version.
+It works on open and past cards and in every window; `cards.link-input` opens it from the keyboard.
+
+The app keeps an owner socket open for each link, made when the link is made, on start, when the computer wakes and after a dropped connection, and reads the service as the link's owner, `GET /v1/links/:id/items`, each time the socket connects and after each message on it (`src/core/cardLinks/cardLinkInput.ts`).
+The socket's keep-alive is the bare text `ping`, which the service answers without waking the link; neither its `pong` nor an error causes a read.
+It opens the notes with the link's key and keeps what came in, in three tables in `firstmate.db` that `cardLinkInputStore.ts` alone writes; after the link ends, what came in stays until the card is purged.
+A vote matches its option by question name and option value, so after Update link a vote on a kept option still counts; the rest sit under "On an earlier version".
+A vote's voter name comes from the same browser's notes, and a note's name always reads "(name not checked)".
+
+Viewers' words are strangers' words.
+They are drawn as plain text, never as markup, and reach only the windows: no prompt, search, report or record the first mate or a crewmate reads holds them (`cardLinkInput.reach.bounded.test.ts`).
+Use in my reply quotes one note into the card's unsent reply, or the main message box for a past card: a line naming the viewer, then every line of the note behind `> `, so a line break in a note cannot write an unmarked line; only the person sends it.
+A typed name loses its line breaks and direction controls, so its "(name not checked)" stays beside it.
+New input changes counts and raises no card and no notification.
+Remove deletes a note and its replies from the page and the app.
+
 ## Words
 
 Every word the page shows is in the catalog's `share` area, in every catalog language (docs/i18n.md).
@@ -196,6 +219,7 @@ The release workflow builds both at the release's version, and its upload job pu
 `pnpm exec playwright test --config playwright.share-page.config.ts` runs the page in Chromium, Firefox and WebKit at 390 and 1280 px.
 `share-page.yml` runs them on GitHub's hosted Linux for each pushed task branch and pull request that touches the page, its sealing, its frame or its words; Firefox starts only there.
 Its setup builds the page for local addresses, makes each card in `tests/share-page/cards/`, left out of the linter, into an envelope as the app does: `decision.html` is kept as the app saved it, and `plan.html` and `plan-without-preview.html` are written for the tests in a plan card's shape, with and without a playable preview, and serves the page, the frame and a collector at three addresses (`tests/share-page/server.ts`).
-The tests run against a stand-in of the share service (`tests/share-page/standIn.ts`), which follows the service's rules for what a viewer sees; with `SHARE_SERVICE=http://localhost:8787` they run against the service itself under `wrangler dev` (docs/share-service.md there), set up as that page says with `SHARE_OPERATOR_TOKEN` naming its operator token, so the Report test reads the operators' list; the pause test sends three reports, each naming a different network in `CF-Connecting-IP`.
+The tests run against a stand-in of the share service (`tests/share-page/standIn.ts`), which follows the service's rules for what a viewer sees, its keep-alive and its close after ten refused messages; with `SHARE_SERVICE=http://localhost:8787` they run against the service itself under `wrangler dev` (docs/share-service.md there), set up as that page says with `SHARE_OPERATOR_TOKEN` naming its operator token, so the Report test reads the operators' list; the pause test sends three reports, each naming a different network in `CF-Connecting-IP`.
 `tests/share-page/kept.spec.ts` makes every kind of request and message the page sends once, and checks that the link's key goes out only in a Report and that a typed name or note never reaches the card's frame.
 `tests/share-page/bundle.spec.ts` checks the release archive and the headers each part is served with.
+`tests/share-page/author-input.spec.ts` votes and writes a note in the browser and reads both through the app's reader within two seconds.

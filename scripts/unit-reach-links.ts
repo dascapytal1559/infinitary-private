@@ -26,12 +26,102 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/orchestrator/taskMoves.computerUnavailable.test.ts",
     ],
   },
+  // These Settings owners sit an extra import behind the built-in panel registration.
+  {
+    owns: (path) =>
+      path === "src/renderer/src/settings/IntegrationActions.tsx" ||
+      path === "src/renderer/src/settings/IntegrationInbox.tsx" ||
+      path === "src/renderer/src/settings/IntegrationKeys.tsx" ||
+      path === "src/renderer/src/settings/IntegrationSignInAsides.tsx",
+    readers: [
+      "src/renderer/src/personal/personalPlugins.test.ts",
+      "src/renderer/src/plugins/builtin/index.test.ts",
+      "src/renderer/src/plugins/panelMounts.test.ts",
+      "src/renderer/src/settings/SettingsScreen.test.tsx",
+      "src/renderer/src/settings/placeWords.test.ts",
+      "tests/browser/record-activity-ages.test.ts",
+      "tests/browser/record-card-kinds.test.ts",
+      "tests/settings-place-coverage.test.ts",
+    ],
+  },
+  // The moves to another computer split out of `TaskMoves`, which only taskMoves.ts
+  // imports: the tests an edit to that code selected while it lived there.
+  {
+    owns: (path) => path === "src/core/orchestrator/computerMoves.ts",
+    readers: [
+      "src/core/claude/claudeFirstmateSession.test.ts",
+      "src/core/claude/claudeSession.integration.test.ts",
+      "src/core/claude/claudeTimedWait.live.test.ts",
+      "src/core/core.capture.test.ts",
+      "src/core/orchestrator/cardActions.merge.test.ts",
+      "src/core/orchestrator/crewAppCommands.test.ts",
+      "src/core/orchestrator/crewCounts.reads.test.ts",
+      "src/core/orchestrator/crewPrograms.test.ts",
+      "src/core/orchestrator/crewSessions.appCommands.test.ts",
+      "src/core/orchestrator/crewSessions.comingSoon.test.ts",
+      "src/core/orchestrator/crewStarted.automation.test.ts",
+      "src/core/orchestrator/crewTurns.contextSpent.test.ts",
+      "src/core/orchestrator/crewTurns.crashHeld.test.ts",
+      "src/core/orchestrator/crewTurns.localYesHold.bounded.test.ts",
+      "src/core/orchestrator/crewTurns.whoseTurn.test.ts",
+      "src/core/orchestrator/crewWatch.git.test.ts",
+      "src/core/orchestrator/crewWatch.quiet.test.ts",
+      "src/core/orchestrator/crewmateCards.reworkHold.test.ts",
+      "src/core/orchestrator/externalMerge.test.ts",
+      "src/core/orchestrator/firstmateAgent.lane.test.ts",
+      "src/core/orchestrator/firstmateSpentAttempt.test.ts",
+      "src/core/orchestrator/handedResult.test.ts",
+      "src/core/orchestrator/holdRules.test.ts",
+      "src/core/orchestrator/idleLadder.served.test.ts",
+      "src/core/orchestrator/idleLadder.test.ts",
+      "src/core/orchestrator/idleLadder.waits.test.ts",
+      "src/core/orchestrator/intake.taskGraph.test.ts",
+      "src/core/orchestrator/modelSwitch.test.ts",
+      "src/core/orchestrator/repairConversations.test.ts",
+      "src/core/orchestrator/reportIntake.answers.test.ts",
+      "src/core/orchestrator/restingBuilder.lane.test.ts",
+      "src/core/orchestrator/restingBuilder.test.ts",
+      "src/core/orchestrator/reviewHandoff.test.ts",
+      "src/core/orchestrator/reviews.crewStop.test.ts",
+      "src/core/orchestrator/settleOwners.autonomy.test.ts",
+      "src/core/orchestrator/spentStarts.rule.test.ts",
+      "src/core/orchestrator/taskMoves.computer.test.ts",
+      "src/core/orchestrator/taskMoves.computerCarryOn.test.ts",
+      "src/core/orchestrator/taskMoves.computerMoveEnded.test.ts",
+      "src/core/orchestrator/taskMoves.computerRecovery.test.ts",
+      "src/core/orchestrator/taskMoves.computerUnavailable.test.ts",
+      "src/core/orchestrator/taskMoves.test.ts",
+      "src/core/orchestrator/taskPlacement.test.ts",
+      "src/core/orchestrator/updateSaveLimit.test.ts",
+      "src/core/orchestrator/useOnHold.approval.test.ts",
+      "src/core/orchestrator/workPosture.test.ts",
+      "src/core/pi/crewTools.test.ts",
+      "src/core/placed/computerNotices.integration.test.ts",
+      "src/core/placed/crewMemoryNotices.integration.test.ts",
+      "src/core/placed/olderComputerWaits.test.ts",
+      "src/core/placed/placedAccounts.test.ts",
+      "src/core/placed/placedClaudeCost.integration.test.ts",
+      "src/core/placed/placedCutOff.test.ts",
+      "src/core/placed/placedReach.test.ts",
+      "src/core/placed/placedUpdateSave.test.ts",
+      "tests/replay-claude-session.test.ts",
+      "tests/replay-synthetic-recordings.test.ts",
+      "tests/scale-check.test.ts",
+    ],
+  },
   {
     owns: (path) => path === "src/core/workspace/reviewRevision.ts",
     readers: [
       "src/core/helper/workingCopies.test.ts",
       "src/core/orchestrator/reviews.version.test.ts",
       "src/core/workspace/workspaceService.test.ts",
+    ],
+  },
+  {
+    owns: (path) => path === "src/core/workspace/managedCheckout.ts",
+    readers: [
+      "src/core/orchestrator/inPlaceWork.folders.test.ts",
+      "src/core/workspace/managedCheckoutRefresh.test.ts",
     ],
   },
   // The tests that route a task again off a model that left every level reach
@@ -1265,7 +1355,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<{
   // core.capture.test.ts, which the row above already gives every core file.
   // index.ts is a hub over TWO_HOP_IMPORTER_CAP, so what it imports reaches
   // them only through this row; the owners split out of services.ts
-  // (INF-10972) are imported by services.ts alone, three hops away.
+  // are imported by services.ts alone, three hops away.
   {
     owns: (path, root) =>
       moduleImports(root, CORE_INDEX).has(path) ||
@@ -1276,6 +1366,8 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<{
         "src/core/browser/homeBrowsers.ts",
         "src/core/computers/homeComputerPort.ts",
         "src/core/decisions/homeQuestions.ts",
+        "src/core/homeAccountStartup.ts",
+        "src/core/homeProjectGit.ts",
         "src/core/integrations/homeIntegrations.ts",
         "src/core/observe/homeObserve.ts",
         "src/core/personal/homeLaunchWatch.ts",
@@ -1307,6 +1399,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/core.settings.test.ts",
       "src/core/core.settings.trail.test.ts",
       "src/core/core.settingsParity.test.ts",
+      "src/core/core.taskDetailEvidence.test.ts",
       "src/core/core.wiring.test.ts",
       "src/core/dispatcher.media.test.ts",
       "src/core/dispatcher.panelReads.test.ts",
