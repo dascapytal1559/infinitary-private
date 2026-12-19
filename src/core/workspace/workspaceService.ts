@@ -41,6 +41,21 @@ import {
   releaseTaskRemote,
   taskRemoteName,
 } from "./git";
+import {
+  AWAY_COPY_REF_PREFIX,
+  awayCopyRefFor,
+  checkedOutRefFor,
+  KEPT_REF_PREFIX,
+  type KeptWork,
+  keptRefFor,
+  keptRefsFor,
+  keptWorkWords,
+  OLDER_KEPT_REF_PREFIX,
+  OLDER_SEEDED_REF,
+  SEEDED_REF,
+  sourceRefFor,
+  sourceRefPatterns,
+} from "./keptRefs";
 import { countChangeLines, type LineTotals } from "./lineCount";
 import {
   headLandedIn,
@@ -70,21 +85,6 @@ import {
   worktreeTree,
 } from "./unmergedWork";
 import { WorktreePool, type WorktreePoolOptions } from "./worktreePool";
-import {
-  SEEDED_REF,
-  OLDER_SEEDED_REF,
-  KEPT_REF_PREFIX,
-  OLDER_KEPT_REF_PREFIX,
-  keptRefFor,
-  checkedOutRefFor,
-  AWAY_COPY_REF_PREFIX,
-  awayCopyRefFor,
-  keptRefsFor,
-  sourceRefFor,
-  sourceRefPatterns,
-  keptWorkWords,
-  type KeptWork,
-} from "./keptRefs";
 
 const execFileAsync = promisify(execFile);
 
@@ -194,23 +194,23 @@ const FETCH_ATTEMPTS = 3;
 /** A cold online install of a large monorepo fits comfortably; a hang does not. */
 const INSTALL_TIMEOUT_MS = 10 * 60 * 1000;
 
-export { TASK_BRANCH_PREFIX } from "./taskBranches";
+export type { KeptWork } from "./keptRefs";
 
 export {
-  SEEDED_REF,
-  OLDER_SEEDED_REF,
-  KEPT_REF_PREFIX,
-  OLDER_KEPT_REF_PREFIX,
-  keptRefFor,
-  checkedOutRefFor,
   AWAY_COPY_REF_PREFIX,
   awayCopyRefFor,
+  checkedOutRefFor,
+  KEPT_REF_PREFIX,
+  keptRefFor,
   keptRefsFor,
+  keptWorkWords,
+  OLDER_KEPT_REF_PREFIX,
+  OLDER_SEEDED_REF,
+  SEEDED_REF,
   sourceRefFor,
   sourceRefPatterns,
-  keptWorkWords,
 } from "./keptRefs";
-export type { KeptWork } from "./keptRefs";
+export { TASK_BRANCH_PREFIX } from "./taskBranches";
 
 /**
  * A retired worktree: removed, with the work it held saved first when any
