@@ -194,33 +194,73 @@ export function agyOwnTokenFile(
 }
 
 /**
+ * The names agy writes a sign-in under in a folder of its own: the older
+ * one, and agy 1.6.0's for a unified sign-in, under which infinitary-labs
+ * #1789 saw a keychain fallback land.
+ */
+const AGY_FOLDER_TOKEN_NAMES = [ANTIGRAVITY_TOKEN_FILE_NAME, "antigravity-oauth-token-unified"];
+
+/**
+ * The empty file the app leaves in a folder of its own once a run there
+ * ended with a sign-in agy wrote into it. It tells such a sign-in from one
+ * an earlier version's several-account path left, which may be another
+ * Google account's.
+ */
+const AGY_FALLBACK_KEPT_FILE = "infinitary-agy-fallback-kept";
+
+/** Whether a file stands at `path`; with `followLink`, a link to one counts. */
+function isFileAt(path: string, followLink = false): boolean {
+  try {
+    return (followLink ? statSync(path) : lstatSync(path)).isFile();
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Whether a folder of the app's own holds a sign-in agy wrote there on
+ * agy's keychain sign-in, which the app keeps where agy put it
+ * (`dropAgyOwnSignInLink`).
+ */
+export function keepsAgyFallback(geminiDir: string): boolean {
+  if (!isFileAt(join(geminiDir, AGY_FALLBACK_KEPT_FILE))) return false;
+  const appDataDir = antigravityAppDataDir(geminiDir);
+  return AGY_FOLDER_TOKEN_NAMES.some((name) => isFileAt(join(appDataDir, name)));
+}
+
+/**
  * Points a folder of the app's own at agy's own sign-in, for a run on agy's
- * sign-in while Antigravity keeps one account (`keepsOneAccount`). Whatever
- * stands where the folder's token file would be goes first: a link to an
- * account folder from before, or a token agy's own fallback wrote there.
- * Then, only when agy keeps its sign-in as a file, the folder's token path
- * links to that file (a symlink, a hard link on Windows), never reading or
- * copying it; with the sign-in in the system keyring, agy finds it there.
+ * sign-in while Antigravity keeps one account (`keepsOneAccount`), and
+ * answers whether agy keeps that sign-in in the system keyring.
+ * On the keyring, a sign-in agy wrote into this folder when its keychain
+ * save failed stays where it is (`keepsAgyFallback`): agy #1959 deletes the
+ * keychain item then, so it may be the only one left (infinitary-labs #1789).
+ * Anything else that stands where the folder's token file would be goes
+ * first: a link to an account folder from before, or a token file no run
+ * of the app marked. Then, only when agy keeps its sign-in as a file,
+ * the folder's token path links to that file (a symlink, a hard link on
+ * Windows), never reading or copying it; with the sign-in in the system
+ * keyring, agy finds it there.
  */
 export function linkAgyOwnSignIn(
   geminiDir: string,
   env: NodeJS.ProcessEnv,
   platform: NodeJS.Platform = hostPlatform(),
-): void {
+): boolean {
   const appDataDir = antigravityAppDataDir(geminiDir);
   try {
     if (lstatSync(appDataDir).isSymbolicLink()) unlinkSync(appDataDir);
   } catch (error) {
     if (!isNotFound(error)) throw error;
   }
-  rmSync(antigravityTokenFile(geminiDir), { force: true });
   const own = agyOwnTokenFile(env, platform);
-  try {
-    if (!statSync(own).isFile()) return;
-  } catch {
-    return;
-  }
+  const ownIsFile = isFileAt(own, true);
+  if (!ownIsFile && keepsAgyFallback(geminiDir)) return true;
+  rmSync(join(geminiDir, AGY_FALLBACK_KEPT_FILE), { force: true });
+  rmSync(antigravityTokenFile(geminiDir), { force: true });
+  if (!ownIsFile) return true;
   applyAntigravityLink({ from: antigravityTokenFile(geminiDir), to: own }, platform);
+  return false;
 }
 
 /**
@@ -228,13 +268,27 @@ export function linkAgyOwnSignIn(
  * the run it served has ended: on Windows the link is a hard link, which
  * would keep agy's token bytes in the app's folder after agy signs out or
  * replaces its file. Removing the name leaves agy's own file as it is.
+ * For a run on agy's keychain sign-in (`onKeyring`, as `linkAgyOwnSignIn`
+ * answered), a sign-in agy wrote into the folder is its fallback after a
+ * failed keychain save: it stays, marked, and the answer is true, so the
+ * caller keeps the folder for the next run there.
  */
-export function dropAgyOwnSignInLink(geminiDir: string): void {
+export function dropAgyOwnSignInLink(geminiDir: string, onKeyring = false): boolean {
+  const appDataDir = antigravityAppDataDir(geminiDir);
+  if (onKeyring && AGY_FOLDER_TOKEN_NAMES.some((name) => isFileAt(join(appDataDir, name)))) {
+    try {
+      writeFileSync(join(geminiDir, AGY_FALLBACK_KEPT_FILE), "", { mode: 0o600 });
+    } catch {
+      // Unmarked, the next run there takes it for one from before.
+    }
+    return true;
+  }
   try {
     rmSync(antigravityTokenFile(geminiDir), { force: true });
   } catch {
     // A file still held open on Windows goes at the next run's link.
   }
+  return false;
 }
 
 /**
@@ -258,39 +312,46 @@ const LIBRARY = "Library";
 const KEYCHAINS = "Keychains";
 
 /**
- * Makes a Terminal-sign-in account's read home afresh. That sign-in lives in
- * the person's login keychain, which macOS finds under the home folder's
- * `Library/Keychains`, so on macOS the home links that one folder to the
- * person's own; Windows and Linux keep the sign-in outside the home folder.
+ * Makes a Terminal-sign-in account's read home afresh, unless it holds a
+ * sign-in agy wrote into it (`keepsAgyFallback`), which stays with the home.
+ * That sign-in lives in the person's login keychain, which macOS finds under
+ * the home folder's `Library/Keychains`, so on macOS the home links that one
+ * folder to the person's own; Windows and Linux keep the sign-in outside the
+ * home folder.
  */
 export function prepareAntigravityReadHome(
   readHome: string,
   personHome: string,
   platform: NodeJS.Platform = hostPlatform(),
 ): void {
-  removeAntigravityReadHome(readHome);
+  if (!keepsAgyFallback(join(readHome, ".gemini"))) removeAntigravityReadHome(readHome);
   mkdirSync(readHome, { recursive: true, mode: 0o700 });
   if (platform === "win32") return;
   chmodSync(readHome, 0o700);
   if (platform !== "darwin") return;
   const library = join(readHome, LIBRARY);
-  mkdirSync(library, { mode: 0o700 });
+  mkdirSync(library, { recursive: true, mode: 0o700 });
+  // A kept home may still hold the link of a read that was stopped.
+  removeAntigravityReadHome(readHome, { keepHome: true });
   symlinkSync(join(personHome, LIBRARY, KEYCHAINS), join(library, KEYCHAINS), "dir");
 }
 
 /**
- * Removes a read home and whatever the program wrote in it. The keychain
- * link goes first, by itself, so nothing can reach the person's keychains
- * through it.
+ * Removes a read home and whatever the program wrote in it, or with
+ * `keepHome` only its keychain link. The keychain link goes first, by
+ * itself, so nothing can reach the person's keychains through it.
  */
-export function removeAntigravityReadHome(readHome: string): void {
+export function removeAntigravityReadHome(
+  readHome: string,
+  options: { keepHome?: boolean } = {},
+): void {
   try {
     const link = join(readHome, LIBRARY, KEYCHAINS);
     if (lstatSync(link).isSymbolicLink()) unlinkSync(link);
   } catch (error) {
     if (!isNotFound(error)) throw error;
   }
-  rmSync(readHome, { recursive: true, force: true });
+  if (!options.keepHome) rmSync(readHome, { recursive: true, force: true });
 }
 
 function isNotFound(error: unknown): boolean {

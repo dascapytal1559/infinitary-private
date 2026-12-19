@@ -8,6 +8,7 @@ import {
   thinkingCapabilitiesOf,
   thinkingChoiceOf,
 } from "./acpReading";
+import { oneAgyRunAtATime } from "./agyRuns";
 import {
   buildAgyFolderLaunch,
   dropAgyOwnSignInLink,
@@ -74,14 +75,20 @@ export type SignInCheckOptions = {
 /** The protocol version the app speaks, as `antigravitySession.ts` does. */
 const ACP_PROTOCOL_VERSION = 1;
 
-export async function checkSignIn(options: SignInCheckOptions): Promise<SignInCheck> {
+export function checkSignIn(options: SignInCheckOptions): Promise<SignInCheck> {
+  return oneAgyRunAtATime(() => checkSignInNow(options));
+}
+
+async function checkSignInNow(options: SignInCheckOptions): Promise<SignInCheck> {
   const { folder } = options;
+  let onKeyring = false;
   if (options.ownFolder && !hasAntigravityTokenFile(folder)) {
     return { signedIn: false, why: "signed-out" };
   }
   try {
     mkdirSync(folder, { recursive: true, mode: 0o700 });
-    if (options.agyOwnSignIn && !options.ownFolder) linkAgyOwnSignIn(folder, options.env);
+    if (options.agyOwnSignIn && !options.ownFolder)
+      onKeyring = linkAgyOwnSignIn(folder, options.env);
   } catch {
     return { signedIn: false, why: "other" };
   }
@@ -143,8 +150,9 @@ export async function checkSignIn(options: SignInCheckOptions): Promise<SignInCh
     clearTimeout(timer);
     options.signal?.removeEventListener("abort", stop);
     await acp.close(500);
-    if (options.agyOwnSignIn && !options.ownFolder) dropAgyOwnSignInLink(folder);
-    if (!options.keepFolder) {
+    const keptFallback =
+      options.agyOwnSignIn && !options.ownFolder && dropAgyOwnSignInLink(folder, onKeyring);
+    if (!options.keepFolder && !keptFallback) {
       // Only the program's answer decides. A folder something still holds,
       // such as a helper the stopped program started or, on Windows, a
       // process working in it, stays for the next check to reuse.

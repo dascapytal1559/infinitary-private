@@ -23,9 +23,10 @@
  */
 
 import { spawn } from "node:child_process";
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
+import { type AgyKeychain, agyStartsOnKeychain } from "./agyKeychainStandIn.ts";
 import type { AgyScenario } from "./agyStandIn";
 
 /** What one command does. */
@@ -63,6 +64,12 @@ export type AgyCommandScenario = {
   /** `agy usage`; without one it plays a signed-in program's, which exits 0. */
   usage?: AgyCommandPlay;
   acp?: AgyScenario;
+  /**
+   * Its sign-in lives in a stand-in keychain (`agyKeychainStandIn.ts`), read
+   * through `$HOME/.gemini`: `agy usage` renews and saves the token there and
+   * exits 1 without one; a print-mode run exits 1 without one.
+   */
+  keychain?: AgyKeychain;
 };
 
 const [scenarioPath, logPath, ...args] = process.argv.slice(2);
@@ -147,10 +154,10 @@ if (args[0] === "acp" && !args.includes("--login") && scenarios.acp) {
   process.on("SIGTERM", () => child.kill("SIGTERM"));
   child.once("exit", (code) => process.exit(code ?? 143));
 } else {
-  playCommand();
+  void playCommand();
 }
 
-function playCommand(): void {
+async function playCommand(): Promise<void> {
   const printing = args[0] === "-p" || args[0] === "--print";
   const usage = args[0] === "usage";
   const scenario: AgyCommandPlay = (args[0] === "acp" && args.includes("--login")
@@ -176,6 +183,14 @@ function playCommand(): void {
     log({ updater: "started" });
   }
   if (printing || usage) startHomeServers();
+  if (scenarios.keychain && (printing || usage)) {
+    const geminiDir = join(process.env.HOME ?? "", ".gemini");
+    const found = usage
+      ? await agyStartsOnKeychain(scenarios.keychain, geminiDir, log)
+      : existsSync(scenarios.keychain.item) ||
+        existsSync(join(geminiDir, "antigravity-cli", "antigravity-oauth-token"));
+    if (!found) process.exit(1);
+  }
   if (scenario.opensSignIn) {
     const browser = spawn("open", [GOOGLE_SIGN_IN], { stdio: "ignore" });
     browser.once("error", () => log({ open: "missing" }));

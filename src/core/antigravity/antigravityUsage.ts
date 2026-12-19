@@ -11,6 +11,7 @@ import { hostPlatform } from "../platform";
 import type { PushedWindow } from "../quota/pushedQuota";
 import { REFRESH_INTERVAL_MS } from "../quota/quotaService";
 import { resolveAgyExecutable } from "./agyExecutable";
+import { oneAgyRunAtATime } from "./agyRuns";
 import {
   buildAgyFolderLaunch,
   dropAgyOwnSignInLink,
@@ -102,7 +103,11 @@ export type UsageRead =
  * Runs the program's sign-in check and then its usage report once, in a
  * home of the app's own, and reads the report's windows.
  */
-export async function readUsageReport(options: {
+export function readUsageReport(options: ReadUsageOptions): Promise<UsageRead> {
+  return oneAgyRunAtATime(() => readUsageReportNow(options));
+}
+
+type ReadUsageOptions = {
   launch?: AgyUsageLaunch;
   env?: NodeJS.ProcessEnv;
   /** The folder account's `.gemini` directory (`<account>/home/.gemini`); sets HOME/USERPROFILE and file-token storage. */
@@ -112,12 +117,15 @@ export async function readUsageReport(options: {
   platform?: NodeJS.Platform;
   waitMs?: number;
   now?: () => number;
-}): Promise<UsageRead> {
+};
+
+async function readUsageReportNow(options: ReadUsageOptions): Promise<UsageRead> {
   const baseEnv = options.env ?? hostEnv();
   const platform = options.platform ?? hostPlatform();
   const program = (options.launch ?? defaultAgyUsageLaunch)(baseEnv);
   if (!program) return { status: "missing" };
   let env: NodeJS.ProcessEnv;
+  let onKeyring = false;
   if (options.geminiDir) {
     env = buildAgyFolderLaunch({
       kind: "usage",
@@ -131,7 +139,7 @@ export async function readUsageReport(options: {
       prepareAntigravityReadHome(options.readHome, baseEnv.HOME ?? homedir(), platform);
       // On agy's own sign-in, a sign-in agy keeps as a file is linked in, never read.
       if (keepsOneAccount(ANTIGRAVITY_PROVIDER_ID))
-        linkAgyOwnSignIn(join(options.readHome, ".gemini"), baseEnv, platform);
+        onKeyring = linkAgyOwnSignIn(join(options.readHome, ".gemini"), baseEnv, platform);
     } catch (caught) {
       // i18n-exempt: a log detail for developers
       return { status: "unreadable", detail: `read home: ${(caught as Error).message}` };
@@ -175,9 +183,9 @@ export async function readUsageReport(options: {
       : { status: "unreadable", detail: "no plan windows" };
   } finally {
     if (!options.geminiDir && options.readHome) {
-      dropAgyOwnSignInLink(join(options.readHome, ".gemini"));
+      const keepHome = dropAgyOwnSignInLink(join(options.readHome, ".gemini"), onKeyring);
       try {
-        removeAntigravityReadHome(options.readHome);
+        removeAntigravityReadHome(options.readHome, { keepHome });
       } catch {
         // The next read makes the home afresh.
       }

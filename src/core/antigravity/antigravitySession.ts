@@ -49,6 +49,7 @@ import {
 } from "./acpReading";
 import { AcpToolServer } from "./acpToolServer";
 import { resolveAgyExecutable } from "./agyExecutable";
+import { oneAgyRunAtATime } from "./agyRuns";
 import {
   applyAntigravityLink,
   buildAgyFolderLaunch,
@@ -524,7 +525,7 @@ export class AntigravitySession implements ModelSession {
 
   private attach(): Promise<Live> {
     if (this.live) return Promise.resolve(this.live);
-    this.attaching ??= this.connect().finally(() => {
+    this.attaching ??= oneAgyRunAtATime(() => this.connect()).finally(() => {
       this.attaching = undefined;
     });
     return this.attaching;
@@ -556,10 +557,10 @@ export class AntigravitySession implements ModelSession {
       launchEnv = built.env;
     } else {
       const crewHome = await this.crewHome();
-      // On agy's own sign-in: a link to an account folder from before, or a
-      // token agy's fallback wrote into the task's folder, goes first.
+      // On agy's own sign-in: a link to an account folder from before goes
+      // first; a token agy's fallback wrote into the task's folder stays.
       if (keepsOneAccount(ANTIGRAVITY_PROVIDER_ID)) {
-        linkAgyOwnSignIn(crewHome, env);
+        onKeyring.set(crewHome, linkAgyOwnSignIn(crewHome, env));
         ownSignInLink = crewHome;
       } else unlinkAntigravityToken(crewHome);
       launch = { ...found, args: [...found.args, "--gemini-dir", crewHome] };
@@ -1344,6 +1345,8 @@ function cutOf(turn: Running): string | undefined {
  * so the link goes only when the last program on it ends.
  */
 const programsOnLink = new Map<string, number>();
+/** Whether each such folder's last start found agy's sign-in in the system keyring. */
+const onKeyring = new Map<string, boolean>();
 
 function releaseLink(folder: string): void {
   const left = (programsOnLink.get(folder) ?? 1) - 1;
@@ -1352,7 +1355,8 @@ function releaseLink(folder: string): void {
     return;
   }
   programsOnLink.delete(folder);
-  dropAgyOwnSignInLink(folder);
+  dropAgyOwnSignInLink(folder, onKeyring.get(folder));
+  onKeyring.delete(folder);
 }
 
 function signedOut(): AntigravityRefusal {

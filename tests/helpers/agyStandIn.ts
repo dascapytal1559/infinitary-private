@@ -32,6 +32,7 @@ import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { type AgyKeychain, agyStartsOnKeychain } from "./agyKeychainStandIn.ts";
 
 export type AgyStep =
   | { say: string }
@@ -95,6 +96,12 @@ export type AgyScenario = {
   resume?: boolean;
   /** `required` answers `session/new` with the protocol's sign-in error. */
   auth?: "required";
+  /**
+   * Its sign-in lives in a stand-in keychain (`agyKeychainStandIn.ts`):
+   * `session/new` renews and saves the token there, and answers the
+   * protocol's sign-in error when neither the keychain nor its folder holds one.
+   */
+  keychain?: AgyKeychain;
   models?: { id: string; name: string }[];
   currentModel?: string;
   thoughtLevels?: string[];
@@ -526,7 +533,10 @@ async function handle(message: Message): Promise<void> {
       return;
     }
     case "session/new": {
-      if (scenario.auth === "required") {
+      if (
+        scenario.auth === "required" ||
+        (scenario.keychain && !(await agyStartsOnKeychain(scenario.keychain, geminiDir ?? "", log)))
+      ) {
         send({ id: message.id, error: { code: -32000, message: "Authentication required" } });
         return;
       }

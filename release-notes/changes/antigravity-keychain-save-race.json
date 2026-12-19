@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "antigravity-keychain-save-race",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "Antigravity stays signed in on a Mac when its token renewals collide",
+      "body": "On a Mac, Antigravity CLI deletes its keychain sign-in when two of its runs save a renewed token at the same moment, and Infinitary then deleted the only copy it kept, so Antigravity showed as signed out every few days. Infinitary now starts its own Antigravity CLI runs one at a time, and keeps the copy Antigravity CLI writes after a failed save where it wrote it, so the next run there still signs in. Two crewmates renewing together, or a run outside Infinitary, can still collide.",
+      "noPicture": "Nothing on screen changes; Antigravity stays signed in instead of turning signed out.",
+      "noDocsSite": "The docs site does not describe Antigravity CLI's keychain saves or how Infinitary runs it.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

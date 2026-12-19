@@ -31,6 +31,7 @@ import {
   versionOf,
 } from "./acpReading";
 import { antigravityAppFound, resolveAgyExecutable } from "./agyExecutable";
+import { oneAgyRunAtATime } from "./agyRuns";
 import {
   ANTIGRAVITY_TIER_FILE,
   buildAgyFolderLaunch,
@@ -38,6 +39,7 @@ import {
   hasAntigravityTokenFile,
   holdAntigravityTokenForWipe,
   holdsAntigravityFolder,
+  keepsAgyFallback,
   readAntigravityFolder,
   removeAntigravityFolder,
   wipeAntigravityFolder,
@@ -321,7 +323,7 @@ export class AntigravityAuthBackend implements AccountBackend {
       };
       if (!(await this.served(program, served, scratch))) throw new Error(ANTIGRAVITY_WORDS.old);
     } finally {
-      rmSync(scratch, { recursive: true, force: true });
+      if (!keepsAgyFallback(scratch)) rmSync(scratch, { recursive: true, force: true });
     }
     // A tier the check read before names an earlier sign-in, perhaps another account's.
     rmSync(join(request.dir, ANTIGRAVITY_TIER_FILE), { force: true });
@@ -406,10 +408,12 @@ export class AntigravityAuthBackend implements AccountBackend {
     launch: { args: string[]; env: NodeJS.ProcessEnv },
     cwd: string,
   ): Promise<boolean> {
-    return programServed(
-      { command: program.command, args: launch.args, env: launch.env, cwd },
-      this.options.clientVersion ?? "0.0.0",
-      this.options.checkTimeoutMs ?? SIGN_IN_CHECK_MS,
+    return oneAgyRunAtATime(() =>
+      programServed(
+        { command: program.command, args: launch.args, env: launch.env, cwd },
+        this.options.clientVersion ?? "0.0.0",
+        this.options.checkTimeoutMs ?? SIGN_IN_CHECK_MS,
+      ),
     );
   }
 
