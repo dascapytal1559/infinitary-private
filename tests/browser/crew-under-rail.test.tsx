@@ -63,7 +63,10 @@ const footHeader = (side: Side) =>
  * above its collapsed header, where nothing of the rail is drawn. The target
  * is the crewmate's label, which the crew labels' default shows, or its glyph
  * target where its cluster shows no label; pointing at either points at the
- * crewmate (docs/crew-orbits.md, "Crew labels").
+ * crewmate (docs/crew-orbits.md, "Crew labels"). Where labels overlap, the
+ * pointer reads the one drawn in front, so a target whose centre is under
+ * another crewmate's is passed over. A rail over the centre is not: that is
+ * the fault the hover must report.
  */
 function crewmateUnderRail(side: Side): { id: string; x: number; y: number } | null {
   const rail = document.querySelector(`[data-rail="${side}"]`)?.getBoundingClientRect();
@@ -75,6 +78,8 @@ function crewmateUnderRail(side: Side): { id: string; x: number; y: number } | n
     const x = box.left + box.width / 2;
     const y = box.top + box.height / 2;
     const id = target.dataset.crewModelName;
+    const front = document.elementFromPoint(x, y)?.closest("[data-crew-model-name]");
+    if (front && front !== target) continue;
     if (id && x > rail.left && x < rail.right && y > rail.top && y < header.top)
       return { id, x, y };
   }
@@ -91,9 +96,13 @@ async function hoverThenPress(side: Side): Promise<void> {
   let under: ReturnType<typeof crewmateUnderRail> = null;
   await expect
     .poll(
-      () => {
+      async () => {
+        // Labels are stacked by the frame that first measures them, so a
+        // crewmate counts once a whole frame leaves it in front and in place.
+        const seen = crewmateUnderRail(side);
+        await nextFrame();
         under = crewmateUnderRail(side);
-        return under !== null;
+        return under !== null && under.id === seen?.id && under.x === seen.x && under.y === seen.y;
       },
       { message: `no crewmate is drawn under the ${side} rail's empty space`, timeout: 30_000 },
     )
