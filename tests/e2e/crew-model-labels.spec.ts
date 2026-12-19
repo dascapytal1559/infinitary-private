@@ -3,12 +3,7 @@ import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { modelDisplayName } from "../../src/shared/modelDisplayName";
 import { shortTaskTitle } from "../../src/shared/taskTitle";
-import {
-  crewModelName,
-  crewModelNames,
-  crewPlaneCounts,
-  crewSummary,
-} from "./crew";
+import { crewModelName, crewModelNames, crewPlaneCounts, crewSummary } from "./crew";
 import { crewRoster } from "./crewRoster";
 import { type LaunchedApp, launchApp } from "./launch";
 import { CANCEL_PROMPT_MARKER, SPAWN_PROMPT_MARKER } from "./mockProvider";
