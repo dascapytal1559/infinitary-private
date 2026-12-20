@@ -6,9 +6,9 @@ import {
   workingCopyOrder,
 } from "../../src/core/helper/workingCopyOrders";
 import { appPathsFor } from "../../src/core/paths";
-import { PlacedCopies } from "../../src/core/placed/placedCopies";
+import { PlacedCopies, type PlacedCopiesOptions } from "../../src/core/placed/placedCopies";
 import type { TaskRecord } from "../../src/core/storage/taskRecords";
-import type { WorkOrderChannel } from "../../src/shared/work";
+import type { WorkOrderChannel, WorkOrderRequest } from "../../src/shared/work";
 import { scratchDir } from "./scratchDirs";
 
 /** The computer that runs work, by the id the home's records name it with. */
@@ -21,7 +21,8 @@ export const THERE = "device-there";
  * (`workingCopyOrder`), where the product sends it over the connection, so
  * both ends' code runs and only the connection is left out. `records`
  * stands in for the home's task records, read as `TaskService.get` reads
- * them; `changes` is what the computer's hello lists.
+ * them; `changes` is what the computer's hello lists; `home` gives a suite
+ * that brings work here its own project folder and task store.
  */
 export function copiesThere(options: {
   dataDir: string;
@@ -29,6 +30,9 @@ export function copiesThere(options: {
   records?: (taskId: string) => Partial<TaskRecord> | undefined;
   changes?: readonly string[];
   inReach?: () => boolean;
+  home?: Partial<PlacedCopiesOptions>;
+  /** The tasks' conversations there are open, as one that starts or arrives there has; closed by default. */
+  open?: true;
 }): PlacedCopies {
   const tasks = new PlacedTasks(options.dataDir, options.copies.worktreesDir);
   const held = new Map<string, CopyingConversation>();
@@ -37,7 +41,7 @@ export function copiesThere(options: {
     if (!found) {
       found = {
         task,
-        state: { turn: 0, seq: 0, kept: 0, closed: true },
+        state: { turn: 0, seq: 0, kept: 0, closed: !options.open },
         session: null,
         opening: null,
         orders: new Map(),
@@ -58,6 +62,8 @@ export function copiesThere(options: {
       version: () => ({ changes: options.changes ?? [...CONTRACT_CHANGES.names] }),
       ask: async (_deviceId: string, channel: WorkOrderChannel, args: unknown) => {
         if (!inReach()) throw new Error("That computer is out of reach, so nothing was sent.");
+        if (channel === "inf:session:source-file")
+          return tasks.sourceFile((args as WorkOrderRequest<"inf:session:source-file">)[0]);
         return workingCopyOrder(
           {
             copies: options.copies,
@@ -84,5 +90,6 @@ export function copiesThere(options: {
     closeThere: async () => {},
     copyRecordThere: async () => {},
     heldThere: async () => options.copies.list(),
+    ...options.home,
   } as never);
 }

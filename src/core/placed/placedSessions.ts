@@ -165,6 +165,7 @@ export type PlacedSessionsOptions = {
   homeRepo?: (repoId: string | null) => Promise<string | undefined>;
   /** Fetches a home repository's default branch before starting work crosses (`PlacedCopies`). */
   refreshDefaultBranch?: (repoDir: string) => Promise<unknown>;
+  localReviewBase?: PlacedCopiesOptions["localReviewBase"];
   /** Words refusing a branch whose project's folder here is missing (`PlacedCopies`, INF-572). */
   folderMissing?: (repoId: string, taskId: string) => string;
   /** A project's saved address, cloned from while its folder here is missing (`PlacedCopies`). */
@@ -280,6 +281,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       paths: options.paths,
       homeRepo: options.homeRepo ?? (async () => undefined),
       refreshDefaultBranch: options.refreshDefaultBranch,
+      localReviewBase: options.localReviewBase,
       folderMissing: options.folderMissing,
       projectOrigin: options.projectOrigin,
       workingBranch: options.workingBranch,

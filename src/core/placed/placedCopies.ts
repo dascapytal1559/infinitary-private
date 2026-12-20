@@ -55,8 +55,10 @@ import {
   keptRefsFor,
   OLDER_KEPT_REF_PREFIX,
   sourceRefFor,
+  type WorkspaceService,
   type WorktreeAcquisition,
 } from "../workspace/workspaceService";
+import { leftHomeAt } from "./leftHomeAt";
 import { sendSourceFile } from "./sourceFiles";
 import { FOLLOWS_PROJECT_ADDRESS, type WorkDevices } from "./workDevices";
 
@@ -94,6 +96,12 @@ export type PlacedCopiesOptions = {
    * nothing is fetched.
    */
   refreshDefaultBranch?: (repoDir: string) => Promise<unknown>;
+  /**
+   * The branch here a task's local-only work is measured from
+   * (`WorkspaceService.localReviewBase`), undefined for work that opens a
+   * pull request; absent, every change is measured there alone.
+   */
+  localReviewBase?: WorkspaceService["localReviewBase"];
   /**
    * The project's folder here is missing as a task's branch would come into
    * it: the words refusing it, naming the folder and its repair (INF-572).
@@ -150,6 +158,8 @@ const WORKING_COPY_ADOPT_BRANCH = contractChange("working-copy-adopt-branch");
 /** A review handoff reads the commits and paths since the reviewer's last read there (`review-since-read.md`). */
 const REVIEW_SINCE_READ = contractChange("review-since-read");
 const MERGE_FILE_STATS = contractChange("merge-file-stats");
+/** A change that merges here is read there from where it left this Mac's branch (`local-review-base.md`). */
+const LOCAL_REVIEW_BASE = contractChange("local-review-base");
 /** A keep there saves always, a retire there discards, and files are checked there (`working-copy-shape.md`). */
 const WORKING_COPY_SHAPE = contractChange("working-copy-shape");
 
@@ -367,15 +377,13 @@ export class PlacedCopies {
     freshReading?: boolean,
     /** The version a reviewer conversation last read; a computer without the change is not asked. */
     since?: string,
-    fileStats?: true | { base: string },
+    /** Only each file's counts: of the task's own change, or of a pull request into `base`. */
+    fileStats?: { base?: string; ownChange?: boolean },
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">> {
     const repoId = this.options.tasks.get(taskId)?.repoId;
     const working =
-      typeof fileStats === "object"
-        ? fileStats.base
-        : repoId
-          ? this.options.workingBranch?.(repoId, taskId)?.trim()
-          : undefined;
+      fileStats?.base ??
+      (repoId ? this.options.workingBranch?.(repoId, taskId)?.trim() : undefined);
     if (
       fileStats &&
       !listsChange(this.options.devices.version(deviceId)?.changes, MERGE_FILE_STATS)
@@ -391,6 +399,15 @@ export class PlacedCopies {
         deviceId,
         WORKING_BRANCH_PREPARE,
       );
+    const localBase =
+      (!fileStats || fileStats.ownChange) &&
+      listsChange(this.options.devices.version(deviceId)?.changes, LOCAL_REVIEW_BASE)
+        ? await leftHomeAt(
+            { ...this.options, bringBranchHome: (id) => this.bringBranchHome(id) },
+            this.options.tasks.get(taskId),
+            headSha,
+          )
+        : undefined;
     return this.ask(deviceId, "inf:working-copy:revision", [
       {
         task: taskId,
@@ -403,6 +420,7 @@ export class PlacedCopies {
         ...(since && listsChange(this.options.devices.version(deviceId)?.changes, REVIEW_SINCE_READ)
           ? { since }
           : {}),
+        ...(localBase ? { localBase } : {}),
       },
     ]);
   }
@@ -784,7 +802,7 @@ export class PlacedCopies {
       };
     };
     return {
-      fileStats: async (taskId, head, base, batchBases) => {
+      fileStats: async (taskId, head, base, batchBases, ownChange) => {
         const reading = await this.revision(
           deviceId,
           taskId,
@@ -793,7 +811,7 @@ export class PlacedCopies {
           batchBases,
           false,
           undefined,
-          base ? { base } : true,
+          { base, ownChange },
         );
         return reading.headSha === head ? reading.fileStats : undefined;
       },

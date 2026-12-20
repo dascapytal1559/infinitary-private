@@ -74,6 +74,7 @@ The review's changed files, counted lines and change reading, the pre-change eff
 Work that opens no pull request merges into the folder's own copy of that branch, so it is measured from there, not from origin's copy, which may lack what merged on this computer since.
 A version that started from origin's copy while the folder's lacked its commits is measured from origin's, so those commits are never counted as the change's.
 The files the merge question reads of a task's own local-only change are measured the same way (`homeCopies.fileStats`); those of a pull request it names are measured from that request's base.
+A local-only change made on another computer is measured from this folder's branch too, which that computer's clone lacks: the home names the commit the version left that branch at, and that computer reads the change from there (`src/core/placed/leftHomeAt.ts`; `docs/helper.md`, "Independent reviews").
 The brief names the task's own pull request only where its delivery opens one where the project lives.
 Every change's commit range runs from its merge base with the branch it goes onto, an explicit or stacked `open_change` base included.
 That base is the tip `ls-remote` reads from the approved address; the tracking ref is fetched only when it differs, and a fetch git refuses because another fetch of the same repository moved that ref meanwhile (a crewmate's own in its linked worktree, which shares `refs/remotes/origin/*`) still counts when the ref now holds that tip (`ChangeContext.defaultRangeBase`).

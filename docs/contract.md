@@ -325,6 +325,7 @@ A placed crewmate's `inf:work:followup` may carry `issue` and `startAs` (`follow
 
 The read-only `inf:working-copy:revision` order reads a task's committed revision.
 It accepts optional `batchBases` for measuring the merge card's text line count; these do not change the revision's review evidence.
+It accepts an optional `localBase` for work that merges on the home: the commit the version left the home's branch at (`local-review-base`; `docs/helper.md`, "Independent reviews").
 `inf:working-copy:prepare` takes an optional exact `base`, whose `headSha` its answer must acknowledge, so a computer that ignores the base never starts a review at another commit.
 It may answer the closed variants `preparation-failed` and `preparation-unknown`.
 

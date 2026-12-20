@@ -76,7 +76,9 @@ export type ReviewBriefFacts = {
    * The branch the change was read against, as a full ref, when it is not
    * the default branch the clone's `origin` names: the project's working
    * branch when set, or for a builder that followed its project to a new
-   * address, that address's default branch.
+   * address, that address's default branch. For local-only work made on
+   * another computer, the commit it left the home's branch at
+   * (`src/core/placed/leftHomeAt.ts`), which no branch there may name.
    */
   base?: string;
   /**
@@ -459,9 +461,11 @@ export function reviewBriefParts(
   // The branch the change is read against, by its ref where it is not origin's default branch.
   const from = facts.base ?? "<default>";
   // i18n-exempt: served to the reviewer crewmate in its brief, stays English
-  const against = facts.base
-    ? `${facts.base}, the branch work goes into where the project lives now`
-    : "the default branch";
+  const against = !facts.base
+    ? "the default branch"
+    : facts.base.startsWith("refs/")
+      ? `${facts.base}, the branch work goes into where the project lives now`
+      : `${facts.base}, the commit this work left the branch it merges into at`;
   const assigned = facts.builtOn
     ? `Review branch ${facts.branch} at head ${facts.headSha} - this repository's worktrees share refs, so read the diff of the assigned commit yourself. It started on ${facts.builtOn.head}, the version of ${facts.builtOn.task} whose merge the captain approved on its own, so the change under review is only its difference against that version (git diff ${facts.builtOn.head}...${facts.headSha}); a path only ${facts.builtOn.task} changed is out of scope`
     : `Review branch ${facts.branch} at head ${facts.headSha} - this repository's worktrees share refs, so read the diff of the assigned commit against ${against} yourself (git diff ${from}...${facts.headSha})`;

@@ -6,6 +6,8 @@
  * measure it from there, not from origin's older copy.
  * The project is a folder whose origin stands behind it, as a fork kept on one
  * computer does, read through the home's own workspace wiring.
+ * INF-394's goal holds the same three readings to the same branch for a change
+ * made on another computer, whose clone has only origin's.
  */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -13,14 +15,18 @@ import { dirname, join } from "node:path";
 import type { MergeReview } from "@shared/mergeReview";
 import type { RepoDelivery } from "@shared/repos";
 import { expect, it, vi } from "vitest";
+import { copiesThere, THERE } from "../../../tests/helpers/copiesThere";
 import { gitRepo } from "../../../tests/helpers/crewHarnessGit";
 import { readingsNone } from "../../../tests/helpers/mergeReadings";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { homeCopiesOf } from "../computers/computers";
+import { CONTRACT_CHANGES } from "../connection/contractChanges";
 import { nativeServing } from "../decisions/decisionModel";
+import { WorkingCopies } from "../helper/workingCopies";
 import { homeProjectWorkspace } from "../homeProjectGit";
 import { appPathsFor } from "../paths";
+import type { PlacedCopies } from "../placed/placedCopies";
 import { CardStore } from "../storage/cardStore";
 import { openInMemoryDatabase } from "../storage/db";
 import { DecisionStore } from "../storage/decisionStore";
@@ -28,6 +34,7 @@ import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { APP_GIT_IDENTITY } from "../workspace/git";
 import { RepoRegistry } from "../workspace/repoRegistry";
+import { packHomeCopy } from "../workspace/workMove";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { MergeDirections } from "./mergeDirections";
 import { Reviews, type ReviewsHost } from "./reviews";
@@ -69,7 +76,12 @@ function project() {
 }
 
 /** The task at its finished version, read through the home's own workspace wiring. */
-async function home(dir: string, delivery: RepoDelivery, workingBranch?: string) {
+async function home(
+  dir: string,
+  delivery: RepoDelivery,
+  workingBranch?: string,
+  deviceId?: string,
+) {
   const db = openInMemoryDatabase();
   const paths = appPathsFor(scratchDir("infinitary-local-review-base-"));
   const tasks = new TaskService({ db, strict: true, now: () => 1 });
@@ -83,6 +95,7 @@ async function home(dir: string, delivery: RepoDelivery, workingBranch?: string)
     repoId: repo.id,
     repoDir: dir,
     branch: BRANCH,
+    ...(deviceId ? { deviceId } : {}),
   });
   const options = {
     tasks,
@@ -96,7 +109,7 @@ async function home(dir: string, delivery: RepoDelivery, workingBranch?: string)
       () => repos,
     ),
   } as unknown as CrewSupervisorOptions;
-  return { db, tasks, options };
+  return { db, tasks, options, delivery };
 }
 
 /** The files the question whether a standing direction covers the merge was asked about. */
@@ -104,11 +117,15 @@ async function filesAsked(
   { db, tasks, options }: Awaited<ReturnType<typeof home>>,
   head: string,
   pull?: MergeReview,
+  there?: PlacedCopies,
 ) {
   seedDelivery(tasks, "titles", { headSha: head, ...(pull ? { mergeReviews: [pull] } : {}) });
   const asked: string[][] = [];
   const directions = new MergeDirections(
-    { ...options, copiesOf: () => homeCopiesOf(tasks, options.workspace) },
+    {
+      ...options,
+      copiesOf: (id) => there?.copiesOn(id ?? "") ?? homeCopiesOf(tasks, options.workspace),
+    },
     {
       ledger: new DecisionStore(db),
       words: () => "Build short work titles.",
@@ -146,8 +163,11 @@ async function filesAsked(
 
 /** What the merge card's strip, the review and the merge question say of the task's change. */
 async function readings(dir: string, delivery: RepoDelivery, workingBranch?: string) {
-  const crew = await home(dir, delivery, workingBranch);
-  const { tasks, options } = crew;
+  return read(await home(dir, delivery, workingBranch));
+}
+
+async function read(crew: Awaited<ReturnType<typeof home>>, there?: PlacedCopies) {
+  const { tasks, options, delivery } = crew;
   const facts = new SettleFacts(options, {
     now: () => 1,
     taskDelivery: () => delivery,
@@ -165,7 +185,7 @@ async function readings(dir: string, delivery: RepoDelivery, workingBranch?: str
     reviewed: review.changedFiles,
     reviewLines: review.changeLines,
     base: review.base,
-    asked: await filesAsked(crew, review.headSha),
+    asked: await filesAsked(crew, review.headSha, undefined, there),
   };
 }
 
@@ -251,4 +271,131 @@ it("asks about a named pull request's files from the branch it merges into, not 
   expect(await filesAsked(await home(dir, "local-only"), head, pull)).toEqual([
     [".infinitary/settings.json", "readings.csv", "titles.ts"],
   ]);
+});
+
+const ADDRESS = "https://github.com/octo/infinitary-fork.git";
+
+/**
+ * The project with a real origin holding `published`, and a Mac mini with its
+ * own clone of it. `move` carries the task's branch there as a move does;
+ * `start` has that computer start it from origin. `changes` is what the Mac
+ * mini's hello lists.
+ */
+async function macMini(
+  at: ReturnType<typeof project>,
+  published: string,
+  changes?: readonly string[],
+) {
+  const origin = scratchDir("infinitary-local-review-origin-");
+  execFileSync("git", ["init", "-q", "--bare", "--initial-branch=main", origin]);
+  const config = join(scratchDir("infinitary-local-review-config-"), "gitconfig");
+  writeFileSync(config, `[url "${origin}"]\n\tinsteadOf = ${ADDRESS}\n`);
+  vi.stubEnv("GIT_CONFIG_GLOBAL", config);
+  vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
+  at.git("remote", "add", "origin", ADDRESS);
+  at.git("push", "-q", "origin", `${published}:refs/heads/main`);
+  const crew = await home(at.dir, "local-only", undefined, THERE);
+  const { tasks, options } = crew;
+  const dataDir = scratchDir("infinitary-local-review-mini-");
+  const copies = new WorkingCopies(dataDir, { pool: false });
+  const there = copiesThere({
+    dataDir,
+    copies,
+    open: true,
+    ...(changes ? { changes } : {}),
+    home: {
+      tasks,
+      homeRepo: async () => at.dir,
+      projectOrigin: () => ADDRESS,
+      localReviewBase: (dir, task, head) => options.workspace.localReviewBase(dir, task, head),
+    },
+  });
+  const repoId = tasks.get("titles")?.repoId ?? null;
+  const placed = {
+    ...crew,
+    options: {
+      ...options,
+      machines: {
+        ready: () => true,
+        folders: () => ({ evidence: join(dataDir, "evidence") }),
+        checkedOut: () => there.checkoutThere("titles"),
+        revision: (...asked: Parameters<PlacedCopies["revision"]>) => there.revision(...asked),
+      },
+    } as unknown as CrewSupervisorOptions,
+  };
+  const work = () => join(copies.worktreesDir, "titles");
+  /** The crewmate there commits one more line of its own. */
+  const goOn = () => {
+    const git = (...args: string[]) =>
+      execFileSync("git", ["-C", work(), ...APP_GIT_IDENTITY, ...args], { encoding: "utf8" });
+    writeFileSync(join(work(), "more.ts"), "export const more = true;\n");
+    git("add", "--all");
+    git("commit", "-q", "-m", "feat: add more.ts");
+  };
+  return {
+    goOn,
+    read: () => read(placed, there),
+    start: () => there.prepare(THERE, "titles", repoId),
+    async move() {
+      const head = at.git("rev-parse", BRANCH);
+      const pack = join(scratchDir("infinitary-local-review-pack-"), "titles.pack");
+      await packHomeCopy(at.dir, head, BRANCH, {}, pack);
+      await there.moveIn(THERE, "titles", "1", { repoId, head, branch: BRANCH, pack });
+    },
+  };
+}
+
+const OWN_THERE = {
+  lines: "+3 added · −0 deleted",
+  settingsNotice: false,
+  reviewed: ["more.ts", "titles.ts"],
+  reviewLines: { added: 3, deleted: 0 },
+  asked: [["more.ts", "titles.ts"]],
+};
+
+it("counts a change that moved to another computer from the local main it merges into", async () => {
+  const at = project();
+  at.git("branch", "published");
+  at.othersWork();
+  const left = at.git("rev-parse", "main");
+  at.taskWork("main");
+  const mini = await macMini(at, "published");
+  await mini.move();
+  mini.goOn();
+  // Others merge here after the task left; the Mac mini never hears of it.
+  at.commit("later.ts", "export const later = true;\n");
+  expect(await mini.read()).toEqual({ ...OWN_THERE, base: left });
+});
+
+it("counts a change started on another computer from origin's main while the local main lacks its commits", async () => {
+  const at = project();
+  at.git("switch", "-q", "-c", "published");
+  at.othersWork();
+  at.git("switch", "-q", "main");
+  const mini = await macMini(at, "published");
+  // Origin moved on since this computer last read it.
+  at.git("update-ref", "-d", "refs/remotes/origin/main");
+  await mini.start();
+  mini.goOn();
+  expect(await mini.read()).toMatchObject({
+    lines: "+1 added · −0 deleted",
+    settingsNotice: false,
+    reviewed: ["more.ts"],
+    asked: [["more.ts"]],
+  });
+});
+
+// A computer built before the change drops the field and reads from origin, so it is not sent one.
+it("still reads a moved change on a computer whose version cannot take the local starting point", async () => {
+  const at = project();
+  at.git("branch", "published");
+  at.othersWork();
+  at.taskWork("main");
+  const mini = await macMini(
+    at,
+    "published",
+    [...CONTRACT_CHANGES.names].filter((name) => name !== "local-review-base"),
+  );
+  await mini.move();
+  expect(await mini.read()).toMatchObject({ lines: "+6 added · −0 deleted", settingsNotice: true });
 });

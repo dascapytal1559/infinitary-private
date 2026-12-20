@@ -559,6 +559,8 @@ export class WorkingCopies {
     /** As the order's `since`: the version a reviewer conversation last read. */
     since?: string,
     fileStats?: true,
+    /** As the order's `localBase`. */
+    localBase?: string,
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">> {
     const workspace = await this.workspaceOf(task);
     if (!workspace) throw new Error("The source task has no working copy here.");
@@ -566,7 +568,7 @@ export class WorkingCopies {
     if (!head) throw new Error("The task has no committed revision here.");
     // A task that followed its project to a new address reads that address's
     // default branch; the clone's own origin stays the former one's.
-    const base =
+    const named =
       (await this.workspace.routedReviewBase(workspace.repoDir, workspace.branch, workingBranch)) ??
       (workingBranch
         ? await this.workspace.workingReviewBase(
@@ -575,6 +577,9 @@ export class WorkingCopies {
             freshReading === true,
           )
         : undefined);
+    const base = localBase
+      ? await this.workspace.homeReviewBase(workspace.repoDir, head, localBase, named)
+      : named;
     if (fileStats) {
       const files = await changeFileStats(workspace.repoDir, base, head, batchBases);
       return { headSha: head, changedFiles: files.map((f) => f.path), fileStats: files };

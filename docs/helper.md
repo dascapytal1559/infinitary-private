@@ -1443,12 +1443,16 @@ This placement applies in every build, without a development gate.
   The list is measured from the branch work goes into as the clone's `origin` has it - the project's working branch when the home names one with the ask, else the default branch - and the counted lines and the reading from the nearest batch version the home names with the ask that the version holds, else from that branch (`docs/delivery-rigor.md`, "The review"), except for a task whose own remote names another address, as one that followed its project to a new address does (`WorkspaceService.routedReviewBase`).
   That task's computer fetches the new address's copy of the working branch the ask names, else its declared default branch, into the task remote's own tracking ref, never `origin`'s, and answers its full ref as `base`; the brief names that ref in place of the default branch, so the reviewer's own diff reads the same base.
   The clone's `origin` and every other task's remote stay as they were.
+  Work that merges on the home (local-only) goes into the home's own copy of that branch, whose commits that computer's clone may lack, as after a move there.
+  The home then brings the task's branch here when it lacks the version, and names the commit that version left the home's branch at as `localBase` (`src/core/placed/leftHomeAt.ts`), which the version always holds.
+  That computer measures from it, and answers it as `base`, unless the version left its own copy of the branch later, as work that started there from a newer `origin` did (`WorkspaceService.homeReviewBase`).
+  The merge card's line count and the files the merge question reads ask the same way; a computer whose hello lacks the change (`src/shared/contract-changes/local-review-base.md`) is sent no such commit and measures from `origin`'s branch.
   An ask whose reading the home compares with another says so (`freshReading`), and the computer brings the working branch the ask names up to date first, or else its default branch when its last-read tip is part of the version; a read for a line count alone never fetches.
   An unreadable address falls back to the default branch that computer last fetched from it; with none, the read refuses rather than measuring against the former project.
   A computer on an older contract names no `base` and measures from `origin`'s default branch.
   An open pull request does not replace that head: the review reads the builder's committed version, which must exist on that computer.
   An unavailable computer or missing commit refuses the review rather than using an older home copy.
-  The branch does not need to be pushed or brought home for review.
+  The branch does not need to be pushed for review, and only local-only work's is brought home for it.
 - **A separate working copy.**
   `inf:working-copy:prepare` accepts a generic `base`: a source task, exact commit and optional previously assigned commit.
   `WorkingCopies` uses that source's repository without cloning or fetching, and `WorkspaceService.createTaskWorktree` makes a separate task branch and checkout at that commit.

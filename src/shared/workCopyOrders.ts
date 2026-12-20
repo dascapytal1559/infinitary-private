@@ -186,6 +186,12 @@ export const workingCopyOrders = {
          */
         since: commitSchema.optional(),
         fileStats: z.literal(true).optional(),
+        /**
+         * The commit a version that merges on the home left the home's branch
+         * at, read in place of `origin`'s branch unless the version left that
+         * one later (`local-review-base.md`). An older computer never receives it.
+         */
+        localBase: commitSchema.optional(),
       }),
     ]),
     response: z.object({
@@ -196,7 +202,8 @@ export const workingCopyOrders = {
        * The branch read in place of the default branch the clone's `origin`
        * names, as a full ref: the project's working branch when the order
        * named one, or for a task that followed its project to a new address,
-       * that address's default branch. Absent when read from `origin`'s
+       * that address's default branch. The order's `localBase` commit when
+       * the change was read from it. Absent when read from `origin`'s
        * default branch, or from an older computer.
        */
       base: z.string().min(1).max(512).optional(),

@@ -538,11 +538,24 @@ export class WorkspaceService {
     const local = `refs/heads/${into}`;
     const remote = `refs/remotes/origin/${into}`;
     if (!headSha || !(await resolveCommit(repoDir, remote))) return local;
-    const leftAt = (ref: string) => git(repoDir, ["merge-base", ref, headSha]).catch(() => null);
-    const [here, there] = await Promise.all([leftAt(local), leftAt(remote)]);
-    return here && there && here !== there && (await isAncestor(repoDir, here, there))
-      ? remote
-      : local;
+    return (await leftLater(repoDir, headSha, local, remote)) ? remote : local;
+  }
+
+  /**
+   * On a computer that runs work, what `localReviewBase` is at the home: the
+   * commit a version left the home's branch at (`localBase`), or `base` when
+   * the version left that branch later, as work started there from commits of
+   * `origin` the home lacks did. `base` is as `reviewChangedFiles`'s
+   * `defaultBranch`, undefined for `origin`'s own.
+   */
+  async homeReviewBase(
+    repoDir: string,
+    headSha: string,
+    localBase: string,
+    base: string | undefined,
+  ): Promise<string | undefined> {
+    const remote = await reviewDiffBase(repoDir, base, this.options.workingBranch?.(repoDir));
+    return (await leftLater(repoDir, headSha, localBase, remote)) ? base : localBase;
   }
 
   /**
@@ -1631,4 +1644,16 @@ function firstGitError(message: string): string {
     .map((entry) => entry.trim())
     .find((entry) => entry.startsWith("CONFLICT") || entry.startsWith("error:"));
   return line ?? "";
+}
+
+/** Whether a version left `remote` later than `local`, so `remote` holds more of what it started from. */
+async function leftLater(
+  repoDir: string,
+  headSha: string,
+  local: string,
+  remote: string,
+): Promise<boolean> {
+  const leftAt = (ref: string) => git(repoDir, ["merge-base", ref, headSha]).catch(() => null);
+  const [here, there] = await Promise.all([leftAt(local), leftAt(remote)]);
+  return !!here && !!there && here !== there && (await isAncestor(repoDir, here, there));
 }
