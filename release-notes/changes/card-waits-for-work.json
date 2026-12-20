@@ -9,7 +9,7 @@
       "picture": {
         "dark": "card-waits-for-work-dark.webp",
         "light": "card-waits-for-work-light.webp",
-        "alt": "TBD"
+        "alt": "A decision card asking which screen should open first. Its thread holds the reply that the export work changes this screen, the first mate's answer that all three cards wait for the export work, and the line Waiting for HOS-124. You can still choose now, above the card's working buttons."
       },
       "docsSite": [
         "cards-and-decisions"
