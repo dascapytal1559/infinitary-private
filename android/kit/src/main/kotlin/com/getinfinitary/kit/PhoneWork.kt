@@ -732,7 +732,6 @@ data class PhoneBoard(
          */
         val organization: Organization? = null,
     ) {
-        @Serializable
         data class Organization(val id: String, val name: String)
 
         /** A repository's name and kind. The project focus offers the app's own workspace only while it lists a task. */
