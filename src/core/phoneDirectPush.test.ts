@@ -8,8 +8,8 @@ import {
 import {
   createServer,
   type Http2Server,
+  type Http2Session,
   type IncomingHttpHeaders,
-  type ServerHttp2Session,
 } from "node:http2";
 import type { AddressInfo } from "node:net";
 import { type Card, PRIORITY_CARD_BAND } from "@shared/cards";
@@ -33,7 +33,7 @@ import { SomeoneHere } from "./someoneHere";
 type Received = {
   headers: IncomingHttpHeaders;
   body: string;
-  connection: ServerHttp2Session | undefined;
+  connection: Http2Session | undefined;
 };
 
 let apple: Http2Server;
@@ -42,7 +42,7 @@ type Answer = { status: number; reason?: string } | "cut" | "silent";
 let answer: Answer;
 /** What Apple answers first, one each, before `answer`. */
 let answersFirst: Answer[];
-let connections: Set<ServerHttp2Session>;
+let connections: Set<Http2Session>;
 let authorities: ConstructorParameters<typeof ApnsClient>[0];
 let key: ApnsKey;
 let publicKey: KeyObject;

@@ -90,6 +90,9 @@ const TITLE_CUT = 200;
 /** How long one post to the relay may take. */
 const POST_TIMEOUT_MS = 10_000;
 
+/** What a log line calls a card's push, relayed or direct. */
+const CARD_PUSH = "a card push";
+
 /** The 12-byte nonce AES-GCM takes, and its 16-byte tag. */
 const NONCE_BYTES = 12;
 
@@ -345,19 +348,17 @@ export class PhonePushes {
     const { registration } = target;
     const sealed = sealCardPush(registration.key, card);
     this.track(
-      this.postDirect(deviceId, registration, sealed, "a card push", false, tries).then(
-        (answer) => {
-          if (answer === "unanswered" || answer === "busy") {
-            const least = answer === "busy" ? RELAY_WAIT_MS : RETRY_FIRST_GAP_MS;
-            const gap = Math.min(Math.max(least, tries.gap * 2), RETRY_LONGEST_GAP_MS);
-            this.later(() => this.tryPriority(deviceId, card, push, { ...tries, gap }), gap);
-            return;
-          }
-          if (answer === "taken" && registration.withdrawals)
-            this.pushedTo(target, card.cardId, push);
-          this.answered(push);
-        },
-      ),
+      this.postDirect(deviceId, registration, sealed, CARD_PUSH, false, tries).then((answer) => {
+        if (answer === "unanswered" || answer === "busy") {
+          const least = answer === "busy" ? RELAY_WAIT_MS : RETRY_FIRST_GAP_MS;
+          const gap = Math.min(Math.max(least, tries.gap * 2), RETRY_LONGEST_GAP_MS);
+          this.later(() => this.tryPriority(deviceId, card, push, { ...tries, gap }), gap);
+          return;
+        }
+        if (answer === "taken" && registration.withdrawals)
+          this.pushedTo(target, card.cardId, push);
+        this.answered(push);
+      }),
     );
   }
 
@@ -378,7 +379,7 @@ export class PhonePushes {
       registration,
       this.options.relay,
       sealCardPush(registration.key, card),
-      "a card push",
+      CARD_PUSH,
       again ? () => this.pushAgain(deviceId, card) : undefined,
     );
     if (sent && registration.withdrawals) this.pushedTo(target, card.cardId, card.push ?? "");
