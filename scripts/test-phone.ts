@@ -254,7 +254,10 @@ const phoneBundle = PHONE_APP;
 // The UI test runner Xcode installs beside the app, which a part's `xcodebuild` reinstalls.
 const runnerBundle = `${phoneBundle}.uitests.xctrunner`;
 // The processes behind a failed part's photo and card steps: the app, its card pages and Photos.
-const SIMULATOR_LOG = 'process == "Infinitary" OR process BEGINSWITH "com.apple.WebKit" OR process CONTAINS[c] "photo"'
+// INF-333: XCTest's accessibility server runs inside the app and logs every element query there, about 93 MB a minute
+// on iOS 27.2. Its errors stay: `capturePhoneIdleTimeout` hears a stuck app from one (INF-6750).
+const SIMULATOR_LOG = '(process == "Infinitary" AND (subsystem != "com.apple.dt.xctest" OR messageType == error OR messageType == fault))'
+  + ' OR process BEGINSWITH "com.apple.WebKit" OR process CONTAINS[c] "photo"'
   + ' OR process == "assetsd" OR process == "mediaanalysisd"'
   + ' OR (process == "runningboardd" AND (eventMessage CONTAINS "WebKit" OR eventMessage CONTAINS "Infinitary"))';
 // INF-819: the simulator's own system, keyboard and accessibility processes, which answer XCUITest's

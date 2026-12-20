@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-log-without-element-queries",
+      "reason": "Internal: the phone check's simulator log leaves out XCTest's routine element-query lines; nothing a person sees changes."
+    }
+  ]
+}
