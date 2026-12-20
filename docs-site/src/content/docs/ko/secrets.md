@@ -61,7 +61,7 @@ Linux와 Windows에서는 선원들이 선장님의 승인이 있을 때만 쓰�
 일등항해사의 비밀 저장소가 Linux의 GNOME Keyring이면 그곳에서도 잠금을 해제하거나 설정할 수 있어요([비밀 정보가 열리지 않을 때](#when-secrets-cannot-open)).
 그 컴퓨터가 본인임을 확인할 수 없는 동안에는, 대신 그 컴퓨터를 제어하는 컴퓨터에서 승인하는 기기를 설정해요([컴퓨터가 선장님을 확인할 수 없을 때](#when-your-computer-cannot-confirm-you)).
 승인하도록 설정한 연결된 Mac 창에서도 해당 Mac의 Touch ID로 확인한 뒤 **값 복사**를 사용할 수 있어요.
-승인하도록 설정된 연결 Mac 또는 Windows PC 창에서는 그 컴퓨터의 Touch ID, 암호 또는 Windows Hello로 저장한 결정을 제거하거나 기기의 승인을 중지할 수 있어요.
+승인하도록 설정된 연결 Mac 또는 Windows PC 창에서는 그 컴퓨터의 Touch ID, 암호 또는 Windows Hello로 저장한 결정을 제거하거나 기기의 승인을 중지할 수 있어요. Touch ID 센서가 없는 Mac은 이 작업에 비밀번호를 받지 않습니다.
 비밀 정보, 접근, 사용 기록을 변경하면 해당 컴퓨터 이름과 함께 **활동**에 표시돼요.
 
 ## 비밀 정보 보관하기 {#keep-a-secret}
@@ -93,7 +93,7 @@ Infinitary가 카드에 그리는 숨겨진 칸에 각 값을 입력하거나 �
 ## 값 복사하기 {#copy-a-value}
 
 웹사이트에 키를 붙여 넣을 때처럼 선장님이 직접 값이 필요하면, 비밀 정보의 줄을 열고 **값 복사**를 고르세요.
-일등항해사가 있는 컴퓨터에서는 macOS가 Touch ID 또는 암호를, Linux가 암호를, Windows가 Windows Hello 또는 Windows 암호를 사용해요.
+일등항해사가 있는 컴퓨터에서는 macOS가 Touch ID 또는 암호를, Linux가 암호를, Windows가 Windows Hello 또는 Windows 암호를 사용해요. Touch ID 센서가 없는 Mac(Touch ID 키보드가 없는 Mac mini 등)은 비밀번호를 받지 않으며 본인을 확인할 수 없습니다.
 승인하도록 설정한 연결된 Mac 창에서는 해당 Mac의 Touch ID가 필요하며 암호로는 이 복사를 확인할 수 없어요.
 
 값은 복사를 확인한 컴퓨터의 클립보드에만 들어가요.
@@ -135,7 +135,7 @@ Infinitary는 그 시각이 되거나, 선장님이 **지금 지우기**를 고�
 
 버튼 위의 한 줄이 각 버튼이 어디까지 미치는지 알려 줘요.
 
-모든 허용은 먼저 확인을 요청해요: Mac에서는 Touch ID나 암호로, Linux에서는 암호로, Windows에서는 Windows Hello나 Windows 암호로요.
+모든 허용은 먼저 확인을 요청해요: Mac에서는 Touch ID나 암호로, Linux에서는 암호로, Windows에서는 Windows Hello나 Windows 암호로요. Touch ID 센서가 없는 Mac은 비밀번호로 허용을 확인하지 않습니다.
 Windows Hello를 설정해 둔 곳에서는 Windows가 암호 대신 얼굴, 지문 또는 PIN을 요청해요.
 받는 쪽은 그 값을 보관할 수 있어요.
 선원의 이유에 음성 통화를 시험하는 것 같은 테스트가 적혀 있으면, 허용할 때 작업이 끝날 때까지 그 테스트에 대한 동의도 그 작업에 함께 주어지므로 선원은 이 카드에서만 물어봐요.
@@ -231,6 +231,7 @@ Automic Vault, .env 파일, Mac의 키체인 같은 다른 도구에 비밀 정�
 ## 컴퓨터가 선장님을 확인할 수 없을 때 {#when-your-computer-cannot-confirm-you}
 
 어떤 컴퓨터는 선장님 본인인지 확인할 방법이 없어요. AppImage를 실행하는 Linux 컴퓨터나, Windows Hello가 없고 계정에 비밀번호도 없는 Windows PC가 그 예예요.
+Touch ID 센서가 없는 Mac(Touch ID 키보드가 없는 Mac mini 등)도 여기에 해당합니다. 비밀번호가 본인을 확인할 유일한 방법이라 그 비밀번호를 아는 프로그램이 대신 확인할 수 있기 때문입니다. 그 Mac에서는 비밀번호로 비밀 사용, **처음부터 다시 시작**, 다른 컴퓨터의 승인, 일등항해사 사본의 잠금을 확인하지 않습니다. 대신 아래 설명대로 승인하도록 설정한 휴대폰, Touch ID 센서가 있는 Mac 또는 Windows PC에서 사용할 때마다 허용하세요.
 그런 컴퓨터에서도 비밀 정보는 **연동**의 로그인을 계속 보관하지만, 선원들의 새 사용은 허용할 수 없어요.
 비밀 정보 영역 맨 위의 안내가 이를 알리고, .deb, .rpm, Arch 패키지 설치처럼 바꾸는 방법을 알려 줘요.
 .deb, .rpm, Arch 패키지를 설치한 Linux 컴퓨터에 자체 화면의 데스크톱이 없거나 원격 데스크톱이나 SSH로 접속하는 경우에는, 안내가 대신 아래처럼 비밀 정보 사용을 승인할 기기를 설정하라고 알려 줘요.

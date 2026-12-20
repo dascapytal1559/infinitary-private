@@ -61,7 +61,7 @@ Ali você pode adicionar, substituir e esquecer um segredo, encerrar um acesso, 
 Se o armazenamento de segredos do seu imediato for o GNOME Keyring no Linux, você também pode desbloqueá-lo ou configurá-lo de lá ([Quando Segredos não abre](#when-secrets-cannot-open)).
 Enquanto esse computador não puder confirmar que é você, você configura um dispositivo que aprova a partir de um computador que o controla ([Quando seu computador não consegue confirmar que é você](#when-your-computer-cannot-confirm-you)).
 **Copiar valor** também funciona em uma janela vinculada de um Mac configurado para aprovar, após a confirmação com o Touch ID desse Mac.
-Em uma janela vinculada de um Mac ou PC com Windows já configurado para aprovar, você pode remover uma decisão salva ou parar as aprovações de um dispositivo usando o Touch ID, a senha ou o Windows Hello desse computador.
+Em uma janela vinculada de um Mac ou PC com Windows já configurado para aprovar, você pode remover uma decisão salva ou parar as aprovações de um dispositivo usando o Touch ID, a senha ou o Windows Hello desse computador. Um Mac sem sensor de Touch ID não aceita senha para isso.
 Mudanças nos segredos, acessos e histórico de uso aparecem em **Atividade** com o nome do computador.
 
 ## Guardar um segredo {#keep-a-secret}
@@ -93,7 +93,7 @@ Digite um segredo só em um campo que o Infinitary desenha, nunca no campo de re
 ## Copiar um valor {#copy-a-value}
 
 Quando você mesmo precisar de um valor, por exemplo para colar uma chave em um site, abra a linha do segredo e escolha **Copiar valor**.
-No computador do imediato, o macOS aceita Touch ID ou sua senha, o Linux pede sua senha e o Windows aceita Windows Hello ou sua senha do Windows.
+No computador do imediato, o macOS aceita Touch ID ou sua senha, o Linux pede sua senha e o Windows aceita Windows Hello ou sua senha do Windows. Um Mac sem sensor de Touch ID, como um Mac mini sem teclado com Touch ID, não aceita senha e não pode confirmar que é você.
 Em uma janela vinculada de um Mac configurado para aprovar, é necessário usar o Touch ID desse Mac; uma senha não confirma essa cópia.
 
 O valor vai apenas para a área de transferência do computador em que você confirmou a cópia.
@@ -135,7 +135,7 @@ Depois escolha:
 
 Uma linha acima dos botões diz até onde vai cada um.
 
-Cada permissão pede que você confirme antes: no Mac com Touch ID ou sua senha, no Linux com sua senha, e no Windows com o Windows Hello ou sua senha do Windows.
+Cada permissão pede que você confirme antes: no Mac com Touch ID ou sua senha, no Linux com sua senha, e no Windows com o Windows Hello ou sua senha do Windows. Um Mac sem sensor de Touch ID não confirma nenhuma permissão com a senha.
 Onde o Windows Hello está configurado, o Windows pede seu rosto, sua digital ou seu PIN no lugar da sua senha.
 O que recebe um segredo pode guardá-lo.
 Quando o motivo do tripulante cita um teste, como experimentar uma chamada de voz, permitir também dá a essa tarefa o seu sim para o teste até a tarefa terminar, então o tripulante pergunta a você só neste cartão.
@@ -231,6 +231,7 @@ Guarde as duas em lugares diferentes: quem tiver as duas pode ler os valores sal
 ## Quando seu computador não consegue confirmar que é você {#when-your-computer-cannot-confirm-you}
 
 Alguns computadores não têm como confirmar que é você, como um computador Linux que roda o AppImage, ou um PC com Windows sem Windows Hello cuja conta não tem senha.
+Um Mac sem sensor de Touch ID, como um Mac mini sem teclado com Touch ID, é um deles: a senha seria o único jeito de confirmar que é você, e um programa que a tenha poderia confirmar no seu lugar. Nele, a senha não confirma nenhum uso de segredo, nem **Começar do zero**, nem a aprovação para outro computador, nem o bloqueio de uma cópia do seu primeiro imediato. Permita cada uso a partir de um telefone, de um Mac com sensor de Touch ID ou de um PC com Windows configurado para aprovar, como descrito abaixo.
 Nele, Segredos continua guardando os logins de **Integrações**, mas nenhum novo uso da sua tripulação pode ser permitido.
 Um aviso no topo da seção Segredos diz isso e como mudar, por exemplo instalando o pacote .deb, .rpm ou Arch.
 Em um computador Linux com o pacote .deb, .rpm ou Arch que não tem desktop na própria tela, ou que você acessa por área de trabalho remota ou SSH, o aviso indica configurar um dispositivo que aprova usos de segredos, como descrito abaixo.

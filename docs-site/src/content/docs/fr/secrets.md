@@ -61,7 +61,7 @@ Vous pouvez y ajouter, remplacer et oublier un secret, mettre fin à un accès, 
 Si le stockage des secrets de votre second est GNOME Keyring sous Linux, vous pouvez aussi le déverrouiller ou le configurer depuis là ([Quand Secrets ne s'ouvre pas](#when-secrets-cannot-open)).
 Tant que cet ordinateur ne peut pas confirmer que c’est vous, vous configurez plutôt un appareil qui approuve depuis un ordinateur qui le contrôle ([Quand votre ordinateur ne peut pas confirmer que c’est vous](#when-your-computer-cannot-confirm-you)).
 **Copier la valeur** fonctionne aussi dans une fenêtre Mac liée et configurée pour approuver, après confirmation avec Touch ID sur ce Mac.
-Dans une fenêtre liée d’un Mac ou d’un PC Windows déjà configuré pour approuver, vous pouvez retirer une décision enregistrée ou arrêter les approbations d’un appareil avec Touch ID, le mot de passe ou Windows Hello de cet ordinateur.
+Dans une fenêtre liée d’un Mac ou d’un PC Windows déjà configuré pour approuver, vous pouvez retirer une décision enregistrée ou arrêter les approbations d’un appareil avec Touch ID, le mot de passe ou Windows Hello de cet ordinateur. Un Mac sans capteur Touch ID n'accepte aucun mot de passe pour cela.
 Les changements de secrets, d’accès ou d’historique apparaissent dans **Activité**, avec le nom de l’ordinateur.
 
 ## Garder un secret {#keep-a-secret}
@@ -93,7 +93,7 @@ Ne tapez un secret que dans un champ dessiné par Infinitary, jamais dans le cha
 ## Copier une valeur {#copy-a-value}
 
 Quand vous avez vous-même besoin d’une valeur, par exemple pour coller une clé dans un site web, ouvrez la ligne du secret et choisissez **Copier la valeur**.
-Sur l’ordinateur du second, macOS accepte Touch ID ou votre mot de passe, Linux demande votre mot de passe et Windows accepte Windows Hello ou votre mot de passe Windows.
+Sur l’ordinateur du second, macOS accepte Touch ID ou votre mot de passe, Linux demande votre mot de passe et Windows accepte Windows Hello ou votre mot de passe Windows. Un Mac sans capteur Touch ID, comme un Mac mini sans clavier Touch ID, n'accepte aucun mot de passe et ne peut pas confirmer que c'est vous.
 Dans une fenêtre Mac liée et configurée pour approuver, Touch ID est requis sur ce Mac ; un mot de passe ne confirme pas cette copie.
 
 La valeur va uniquement dans le presse-papiers de l’ordinateur où vous avez confirmé la copie.
@@ -135,7 +135,7 @@ Choisissez ensuite :
 
 Une ligne au-dessus des boutons indique jusqu’où va chacun.
 
-Chaque autorisation vous demande d’abord de confirmer : sur un Mac avec Touch ID ou votre mot de passe, sous Linux avec votre mot de passe, et sous Windows avec Windows Hello ou votre mot de passe Windows.
+Chaque autorisation vous demande d’abord de confirmer : sur un Mac avec Touch ID ou votre mot de passe, sous Linux avec votre mot de passe, et sous Windows avec Windows Hello ou votre mot de passe Windows. Un Mac sans capteur Touch ID ne confirme aucune autorisation avec son mot de passe.
 Là où Windows Hello est configuré, Windows vous demande votre visage, votre empreinte ou votre code PIN à la place de votre mot de passe.
 Ce qui reçoit un secret peut le garder.
 Quand la raison de l’équipier nomme un test, comme essayer un appel vocal, autoriser donne aussi à cette tâche votre accord pour ce test jusqu’à la fin de la tâche, si bien que l’équipier ne vous le demande que sur cette carte.
@@ -231,6 +231,7 @@ Conservez-les à l’écart l’une de l’autre : quiconque a les deux peut li
 ## Quand votre ordinateur ne peut pas confirmer que c’est vous {#when-your-computer-cannot-confirm-you}
 
 Certains ordinateurs n’ont aucun moyen de confirmer que c’est vous, comme un ordinateur Linux qui exécute l’AppImage, ou un PC Windows sans Windows Hello dont le compte n’a pas de mot de passe.
+Un Mac sans capteur Touch ID, comme un Mac mini sans clavier Touch ID, en fait partie : son mot de passe serait le seul moyen de confirmer que c'est vous, et un programme qui le détient pourrait confirmer à votre place. Sur lui, le mot de passe ne confirme ni un usage de secret, ni **Tout recommencer**, ni l'approbation pour un autre ordinateur, ni le verrou d'une copie de votre premier officier. Autorisez plutôt chaque usage depuis un téléphone, un Mac avec capteur Touch ID ou un PC Windows configuré pour approuver, comme décrit plus bas.
 Là, Secrets garde toujours les connexions d’**Intégrations**, mais aucune nouvelle utilisation par votre équipage ne peut être autorisée.
 Un avis en haut de la section Secrets le dit, et comment changer cela, par exemple en installant le paquet .deb, .rpm ou Arch.
 Sur un ordinateur Linux avec le paquet .deb, .rpm ou Arch qui n’a pas de bureau sur son propre écran, ou auquel vous accédez par un bureau à distance ou SSH, l’avis indique plutôt de configurer un appareil qui approuve l’utilisation des secrets, comme décrit ci-dessous.

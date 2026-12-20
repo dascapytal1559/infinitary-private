@@ -61,7 +61,7 @@ Ahí puedes agregar, reemplazar y olvidar un secreto, terminar un acceso, revisa
 Si el almacén de secretos de tu primer oficial es GNOME Keyring en Linux, también puedes desbloquearlo o configurarlo desde allí ([Cuando Secretos no se abre](#when-secrets-cannot-open)).
 Mientras esa computadora no pueda confirmar que eres tú, configuras un dispositivo que aprueba desde una computadora que la controla ([Cuando tu computadora no puede confirmar que eres tú](#when-your-computer-cannot-confirm-you)).
 **Copiar valor** también funciona en una ventana vinculada de Mac configurada para aprobar, tras confirmar con Touch ID en ese Mac.
-Una ventana enlazada de una Mac o una PC con Windows ya configurada para aprobar te permite quitar una decisión guardada o detener las aprobaciones de un dispositivo con Touch ID, la contraseña o Windows Hello de esa computadora.
+Una ventana enlazada de una Mac o una PC con Windows ya configurada para aprobar te permite quitar una decisión guardada o detener las aprobaciones de un dispositivo con Touch ID, la contraseña o Windows Hello de esa computadora. Un Mac sin sensor de Touch ID no acepta ninguna contraseña para esto.
 Los cambios en secretos, accesos e historial de uso aparecen en **Actividad** con el nombre de la computadora.
 
 ## Guardar un secreto {#keep-a-secret}
@@ -93,7 +93,7 @@ Escribe un secreto solo en un campo que dibuje Infinitary, nunca en el campo de 
 ## Copiar un valor {#copy-a-value}
 
 Cuando necesitas tú mismo un valor, por ejemplo para pegar una clave en un sitio web, abre la fila del secreto y elige **Copiar valor**.
-En la computadora del primer oficial, macOS acepta Touch ID o tu contraseña, Linux solicita tu contraseña y Windows acepta Windows Hello o tu contraseña de Windows.
+En la computadora del primer oficial, macOS acepta Touch ID o tu contraseña, Linux solicita tu contraseña y Windows acepta Windows Hello o tu contraseña de Windows. Un Mac sin sensor de Touch ID, como un Mac mini sin teclado con Touch ID, no acepta ninguna contraseña y no puede confirmar que eres tú.
 En una ventana vinculada de Mac configurada para aprobar, se requiere Touch ID en ese Mac; la contraseña no confirma esa copia.
 
 El valor va solo al portapapeles de la computadora en la que confirmaste la copia.
@@ -135,7 +135,7 @@ Luego elige:
 
 Una línea encima de los botones dice hasta dónde llega cada uno.
 
-Cada permiso te pide confirmar primero: en una Mac con Touch ID o tu contraseña, en Linux con tu contraseña, y en Windows con Windows Hello o tu contraseña de Windows.
+Cada permiso te pide confirmar primero: en una Mac con Touch ID o tu contraseña, en Linux con tu contraseña, y en Windows con Windows Hello o tu contraseña de Windows. Un Mac sin sensor de Touch ID no confirma ningún permiso con su contraseña.
 Donde Windows Hello está configurado, Windows te pide tu cara, tu huella o tu PIN en lugar de tu contraseña.
 Lo que recibe un secreto puede guardarlo.
 Cuando el motivo del tripulante nombra una prueba, como probar una llamada de voz, permitir también le da a esa tarea tu sí para la prueba hasta que la tarea termine, así que el tripulante te pregunta solo en esta tarjeta.
@@ -231,6 +231,7 @@ Guárdalas por separado: cualquiera que tenga las dos puede leer los valores gua
 ## Cuando tu computadora no puede confirmar que eres tú {#when-your-computer-cannot-confirm-you}
 
 Algunas computadoras no tienen forma de confirmar que eres tú, como una computadora Linux que ejecuta la AppImage, o una PC con Windows sin Windows Hello cuya cuenta no tiene contraseña.
+Un Mac sin sensor de Touch ID, como un Mac mini sin teclado con Touch ID, es uno de ellos: su contraseña sería la única forma de confirmar que eres tú, y un programa que la tenga podría confirmar en tu lugar. En él, la contraseña no confirma ningún uso de secretos, ni **Empezar de nuevo**, ni la aprobación para otro ordenador, ni el bloqueo de una copia de tu primer oficial. Permite cada uso desde un teléfono, un Mac con sensor de Touch ID o un PC con Windows configurado para aprobar, como se describe abajo.
 Allí, Secretos sigue guardando los inicios de sesión de **Integraciones**, pero no se puede permitir ningún uso nuevo de tu tripulación.
 Un aviso arriba de la sección Secretos lo dice, y cómo cambiarlo, por ejemplo instalando el paquete .deb, .rpm o Arch.
 En una computadora Linux con el paquete .deb, .rpm o Arch que no tiene escritorio en su propia pantalla, o a la que llegas por un escritorio remoto o SSH, el aviso indica en su lugar configurar un dispositivo que apruebe usos de secretos, como se describe abajo.

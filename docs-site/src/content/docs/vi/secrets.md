@@ -61,7 +61,7 @@ Tại đó, bạn có thể thêm, thay thế và quên một bí mật, kết t
 Nếu kho bí mật của thuyền phó là GNOME Keyring trên Linux, bạn cũng có thể mở khóa hoặc thiết lập nó từ đó ([Khi Bí mật không mở được](#when-secrets-cannot-open)).
 Khi máy tính đó không thể xác nhận đó là bạn, bạn thiết lập thiết bị duyệt từ một máy tính điều khiển nó ([Khi máy tính của bạn không thể xác nhận đó là bạn](#when-your-computer-cannot-confirm-you)).
 **Sao chép giá trị** cũng dùng được trong một cửa sổ Mac đã liên kết và đã thiết lập để duyệt, sau khi xác nhận bằng Touch ID của chính máy Mac đó.
-Một cửa sổ Mac hoặc PC Windows đã liên kết và đã được thiết lập để duyệt có thể gỡ bỏ một quyết định đã lưu hoặc dừng việc duyệt của một thiết bị bằng Touch ID, mật khẩu hoặc Windows Hello của máy tính đó.
+Một cửa sổ Mac hoặc PC Windows đã liên kết và đã được thiết lập để duyệt có thể gỡ bỏ một quyết định đã lưu hoặc dừng việc duyệt của một thiết bị bằng Touch ID, mật khẩu hoặc Windows Hello của máy tính đó. Mac không có cảm biến Touch ID không chấp nhận mật khẩu cho việc này.
 Những thay đổi về bí mật, quyền truy cập và lịch sử dùng từ một máy tính khác hiển thị trong **Hoạt động**, kèm tên máy tính đó.
 
 ## Giữ một bí mật {#keep-a-secret}
@@ -93,7 +93,7 @@ Chỉ nhập bí mật vào ô do Infinitary vẽ, không bao giờ nhập vào 
 ## Sao chép một giá trị {#copy-a-value}
 
 Khi chính bạn cần một giá trị, chẳng hạn để dán một khóa vào một trang web, hãy mở hàng của bí mật và chọn **Sao chép giá trị**.
-Tại máy tính của thuyền phó, macOS chấp nhận Touch ID hoặc mật khẩu của bạn, Linux hỏi mật khẩu của bạn, còn Windows chấp nhận Windows Hello hoặc mật khẩu Windows của bạn.
+Tại máy tính của thuyền phó, macOS chấp nhận Touch ID hoặc mật khẩu của bạn, Linux hỏi mật khẩu của bạn, còn Windows chấp nhận Windows Hello hoặc mật khẩu Windows của bạn. Mac không có cảm biến Touch ID, như Mac mini không có bàn phím Touch ID, không chấp nhận mật khẩu và không thể xác nhận đó là bạn.
 Trong một cửa sổ Mac đã liên kết và đã thiết lập để duyệt, máy Mac bạn đang dùng yêu cầu Touch ID của chính nó; mật khẩu không duyệt được lần sao chép đó.
 
 Giá trị chỉ được đưa vào bộ nhớ tạm của máy tính nơi bạn đã xác nhận việc sao chép.
@@ -135,7 +135,7 @@ Sau đó hãy chọn:
 
 Một dòng phía trên các nút cho biết mỗi nút có phạm vi đến đâu.
 
-Mỗi lần cho phép đều yêu cầu bạn xác nhận trước: trên Mac bằng Touch ID hoặc mật khẩu của bạn, trên Linux bằng mật khẩu của bạn, và trên Windows bằng Windows Hello hoặc mật khẩu Windows của bạn.
+Mỗi lần cho phép đều yêu cầu bạn xác nhận trước: trên Mac bằng Touch ID hoặc mật khẩu của bạn, trên Linux bằng mật khẩu của bạn, và trên Windows bằng Windows Hello hoặc mật khẩu Windows của bạn. Mac không có cảm biến Touch ID không xác nhận lượt cho phép nào bằng mật khẩu.
 Ở nơi đã thiết lập Windows Hello, Windows hỏi khuôn mặt, vân tay hoặc mã PIN của bạn thay cho mật khẩu.
 Thứ nhận được một bí mật có thể giữ lại nó.
 Khi lý do của thủy thủ nêu một bài thử, như thử một cuộc gọi thoại, việc cho phép cũng trao cho tác vụ đó sự đồng ý của bạn với bài thử cho đến khi tác vụ kết thúc, nên thủy thủ chỉ hỏi bạn trên thẻ này.
@@ -231,6 +231,7 @@ Hãy giữ chúng tách biệt: bất kỳ ai có cả hai đều đọc đượ
 ## Khi máy tính của bạn không thể xác nhận đó là bạn {#when-your-computer-cannot-confirm-you}
 
 Một số máy tính không có cách nào xác nhận đó là bạn, chẳng hạn máy tính Linux chạy bản AppImage, hoặc máy tính Windows không có Windows Hello mà tài khoản không có mật khẩu.
+Mac không có cảm biến Touch ID, như Mac mini không có bàn phím Touch ID, thuộc nhóm này: mật khẩu sẽ là cách duy nhất để xác nhận bạn, và một chương trình biết mật khẩu có thể xác nhận thay bạn. Trên máy đó, mật khẩu không xác nhận việc dùng bí mật, **Bắt đầu lại**, việc phê duyệt cho máy tính khác hay khóa của một bản sao thuyền phó thứ nhất. Thay vào đó, hãy cho phép từng lần dùng từ điện thoại, Mac có cảm biến Touch ID hoặc PC Windows đã được thiết lập để phê duyệt, như mô tả bên dưới.
 Trên máy đó, Bí mật vẫn giữ các lần đăng nhập trong **Tích hợp**, nhưng không lần dùng mới nào của thủy thủ đoàn có thể được cho phép.
 Một thông báo ở đầu mục Bí mật cho biết điều này, và cách thay đổi, chẳng hạn cài gói .deb, .rpm hoặc gói Arch.
 Trên máy tính Linux cài gói .deb, .rpm hoặc gói Arch mà không có màn hình nền trên chính màn hình của nó, hoặc bạn truy cập qua màn hình từ xa hay SSH, thông báo sẽ hướng dẫn thiết lập một thiết bị duyệt việc dùng bí mật thay vào đó, như mô tả bên dưới.
