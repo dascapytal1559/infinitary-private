@@ -141,16 +141,46 @@ struct PhoneKnowledgePage: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("phone-knowledge")
-        .onChange(of: entry, initial: true) { _, entry in
-            if let entry { _ = panels.knowledgePage(entry, holder: holder, keep: { [card] in card.keepKnowledge($0) }) }
-        }
-        // Only the shown page runs: one paged away from, or behind the minus, is born again from its kept place.
-        .onDisappear { panels.closeKnowledge(holder: holder) }
+        // Only the shown page runs: one paged away from, or behind the minus, is born again from its kept place. Its place
+        // on the screen comes from UIKit, since SwiftUI can say the page disappeared just after it appeared as the card
+        // comes to the front, with the page still on the screen and no second appear.
+        .background(PhoneKnowledgePresence(shown: { open(entry) }, left: { panels.closeKnowledge(holder: holder) }))
+        .onChange(of: entry) { _, entry in open(entry) }
+    }
+
+    private func open(_ entry: PhonePanelCardEntry?) {
+        if let entry { _ = panels.knowledgePage(entry, holder: holder, keep: { [card] in card.keepKnowledge($0) }) }
     }
 
     private func line(_ words: String) -> some View {
         Text(words).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
             .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
             .padding(PhoneTheme.space3)
+    }
+}
+
+/// Whether the Knowledge page is in a window: `shown` once it is, `left` once it is not or is gone. Each runs on the next
+/// turn of the main queue and only if the page is still where it said, so a page put back at once keeps its browser.
+private struct PhoneKnowledgePresence: UIViewRepresentable {
+    let shown: () -> Void
+    let left: () -> Void
+
+    func makeUIView(context: Context) -> Probe { Probe() }
+    func updateUIView(_ probe: Probe, context: Context) { probe.shown = shown; probe.left = left }
+    static func dismantleUIView(_ probe: Probe, coordinator: ()) {
+        let left = probe.left
+        DispatchQueue.main.async { left() }
+    }
+
+    final class Probe: UIView {
+        var shown: () -> Void = {}
+        var left: () -> Void = {}
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                if window != nil { shown() } else { left() }
+            }
+        }
     }
 }
