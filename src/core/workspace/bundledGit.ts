@@ -11,9 +11,10 @@ import { isExecutable } from "../userBin";
  * ships them outside the archive), so a Mac with no developer tools - and
  * a Dock launch that sees none of the person's - still clones, commits and
  * sends up a change. Every host git runs it (`git.ts`), and a crewmate's
- * shell finds it first on its search path through the one-file directory
- * `git-bin/` (`hostEnv.ts`), whose `git` is the compiled launcher
- * `scripts/git-launcher.c`.
+ * shell finds it first on its search path through the directory `git-bin/`
+ * (`hostEnv.ts`), whose `git` is the compiled launcher
+ * `scripts/git-launcher.c`. The stand-ins for two Mac commands are beside
+ * it (`scripts/command-guard.c`).
  *
  * That git is built to be told where its parts are, so each run carries
  * the environment dugite's `setupEnvironment` gives it (its programs, its
@@ -28,8 +29,8 @@ export type BundledGitApp = {
 };
 
 /**
- * Where this build keeps the app's git for `arch`, and the directory whose
- * only file is the `git` a crewmate's shell runs: next to the archive in a
+ * Where this build keeps the app's git for `arch`, and the directory that
+ * holds the `git` a crewmate's shell runs: next to the archive in a
  * packaged app, the checkout's `vendor/` otherwise, where `pnpm install`
  * built that launcher (`scripts/build-git-launcher.ts`).
  */

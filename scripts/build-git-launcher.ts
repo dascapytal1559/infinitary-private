@@ -13,17 +13,23 @@
 // developer tools skips it with a note, and that checkout then runs the
 // system git (resolveBundledGit finds no launcher).
 //
-// A launcher whose stamp names the source's hash is left alone, so a repeat
+// Beside it go the stand-ins for two Mac commands (scripts/command-guard.c,
+// docs/agents-reach.md "Mac commands a crewmate's shell refuses").
+//
+// A folder whose stamp names the sources' hash is left alone, so a repeat
 // install does no work.
 
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const GIT_LAUNCHER_SOURCE = join(root, "scripts", "git-launcher.c");
+const COMMAND_GUARD_SOURCE = join(root, "scripts", "command-guard.c");
+/** The Mac commands a crewmate's shell runs through a stand-in, by full path. */
+const GUARDED_COMMANDS = ["/bin/launchctl", "/usr/bin/sfltool"];
 /** The oldest macOS the app runs on, read from electron-builder.yml's `mac.minimumSystemVersion`. */
 function oldestMacOS(): string {
   const found = /^\s+minimumSystemVersion:\s*"([\d.]+)"/m.exec(
@@ -40,6 +46,19 @@ const STAMP = ".infinitary-source";
  * a test builds it. Throws with the compiler's words when it fails.
  */
 export function compileGitLauncher(out: string, { universal }: { universal: boolean }): void {
+  compile(out, [GIT_LAUNCHER_SOURCE], universal);
+}
+
+/** Compiles the stand-in for the command at `real`, its full path; a test names a fake's. */
+export function compileCommandGuard(
+  out: string,
+  real: string,
+  { universal }: { universal: boolean },
+): void {
+  compile(out, [`-DREAL_PROGRAM=${JSON.stringify(real)}`, COMMAND_GUARD_SOURCE], universal);
+}
+
+function compile(out: string, input: readonly string[], universal: boolean): void {
   const [program, ...args] = universal
     ? [
         "/usr/bin/xcrun",
@@ -53,12 +72,12 @@ export function compileGitLauncher(out: string, { universal }: { universal: bool
     : ["cc"];
   const run = spawnSync(
     program as string,
-    [...args, "-O2", "-Wall", "-Werror", "-o", out, GIT_LAUNCHER_SOURCE],
+    [...args, "-O2", "-Wall", "-Werror", "-o", out, ...input],
     { encoding: "utf8" },
   );
   if (run.status !== 0) {
     throw new Error(
-      `could not compile the app's git launcher: ${run.error?.message ?? run.stderr.trim()}`,
+      `could not compile ${basename(out)} for the app's git folder: ${run.error?.message ?? run.stderr.trim()}`,
     );
   }
 }
@@ -69,12 +88,14 @@ function hasDeveloperTools(): boolean {
 }
 
 function sourceStamp(): string {
-  return createHash("sha256").update(readFileSync(GIT_LAUNCHER_SOURCE)).digest("hex");
+  const hash = createHash("sha256").update(JSON.stringify(GUARDED_COMMANDS));
+  for (const source of [GIT_LAUNCHER_SOURCE, COMMAND_GUARD_SOURCE]) hash.update(readFileSync(source));
+  return hash.digest("hex");
 }
 
 /**
- * Builds `<binDir>/git` for both chips unless the one there was built from
- * this source. Returns whether a launcher is in place.
+ * Builds `<binDir>/git` and the stand-ins beside it for both chips unless
+ * the ones there were built from these sources. Returns whether a launcher is in place.
  */
 export function ensureGitLauncher(binDir: string = join(root, "vendor", "git-bin")): boolean {
   const stamp = join(binDir, STAMP);
@@ -98,6 +119,9 @@ export function ensureGitLauncher(binDir: string = join(root, "vendor", "git-bin
   mkdirSync(partial, { recursive: true });
   try {
     compileGitLauncher(join(partial, "git"), { universal: true });
+    for (const real of GUARDED_COMMANDS) {
+      compileCommandGuard(join(partial, basename(real)), real, { universal: true });
+    }
     writeFileSync(join(partial, STAMP), `${want}\n`);
     rmSync(binDir, { recursive: true, force: true });
     renameSync(partial, binDir);
