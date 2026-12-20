@@ -37,14 +37,22 @@ export async function seededHome(input?: unknown): Promise<Answers> {
 
 /**
  * The Settings sections the app declares that `home` offers: Secrets only
- * where the home keeps protected storage, as its own answer says
- * (docs/secrets.md), which a fresh home does not.
+ * where the home keeps protected storage (docs/secrets.md), and Programs only
+ * where its computer has a programs list installed (docs/programs-list.md),
+ * each as the home's own answer says. A fresh home has neither.
  */
 export function offeredSettingsSections(home: Answers) {
   const secrets = home["inf:secrets:shown"];
   const secretsShown = typeof secrets === "object" && secrets.shown;
+  const programs = home["inf:programs:list"];
+  const programsView = typeof programs === "function" ? programs("held") : programs;
+  if (programsView instanceof Promise)
+    throw new Error("The home's programs list answer must be at hand to name the offered sections");
+  const programsShown = programsView?.installed ?? false;
   return builtinManifest.contributes.settingsSections.filter(
-    (section) => section.id !== "secrets" || secretsShown,
+    (section) =>
+      (section.id !== "secrets" || secretsShown) &&
+      (section.id !== "jobs-and-programs" || programsShown),
   );
 }
 

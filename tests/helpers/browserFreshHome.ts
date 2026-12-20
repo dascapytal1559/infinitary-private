@@ -48,12 +48,15 @@ export type HomeSeed = (userDataDir: string, input: never) => void | Promise<voi
 
 /**
  * The reads with arguments the window sends a fresh home, each with the
- * request it sends: what Usage opens on.
+ * request it sends: what Usage opens on, and the programs list Settings reads
+ * to offer Programs, which a home with no list installed does not
+ * (docs/programs-list.md).
  */
 const ASKED: HomeRead[] = [
   ["inf:usage:summary", [DEFAULT_USAGE_QUERY]],
   ["inf:usage:tasks", [{ ...DEFAULT_USAGE_QUERY, limit: USAGE_TASK_PAGE }]],
   ["inf:usage:task-costs", [{ period: DEFAULT_USAGE_QUERY.period }]],
+  ["inf:programs:list", ["held"]],
 ];
 
 /**
