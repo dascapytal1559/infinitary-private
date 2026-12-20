@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "account-row-three-lines",
+      "reason": "Fixes the account number that account-juggling-settings adds beside a Claude email, before any release carries it: the email, its number and the firstmate tag each take a line, so the email no longer breaks mid-word. Its own note covers what a person sees."
+    }
+  ]
+}

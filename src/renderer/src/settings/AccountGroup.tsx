@@ -92,7 +92,7 @@ export const LABEL_STYLE = {
 
 /** What only the first mate's own computer's rows offer: its models, its own account and Retry. */
 export type RowExtras = {
-  /** The app's number for a Claude account, shown beside its email when there are two or more. */
+  /** The app's number for a Claude account, shown under its email when there are two or more. */
   claudeNumber?: string;
   isFlagship?: boolean;
   hasModels?: boolean;

@@ -556,18 +556,6 @@ export function AccountRow({
                     <span className="fm-subs-prov-inline">{providerName} · </span>
                     {account.label}
                   </span>
-                  {claudeNumber ? (
-                    <span
-                      data-account-number=""
-                      style={{
-                        fontFamily: "var(--font-mono)",
-                        fontSize: "var(--text-xs)",
-                        color: "var(--fg-3)",
-                      }}
-                    >
-                      {claudeNumber}
-                    </span>
-                  ) : null}
                   {/* A one-at-a-time provider's account in use shows by its lit stop, in a group. */}
                   {account.pinned && !isOneActiveProvider(account.providerId) && (
                     <AccountMark
@@ -582,6 +570,20 @@ export function AccountRow({
                       {CREW_PREFERRED_MARK}
                     </AccountMark>
                   )}
+                  {claudeNumber ? (
+                    <span
+                      data-account-number=""
+                      style={{
+                        // A line of its own: beside it, a long email breaks mid-word.
+                        flexBasis: "100%",
+                        fontFamily: "var(--font-mono)",
+                        fontSize: "var(--text-xs)",
+                        color: "var(--fg-3)",
+                      }}
+                    >
+                      {claudeNumber}
+                    </span>
+                  ) : null}
                   {isFlagship && (
                     <AccountMark
                       words={SUBSCRIPTIONS_WORDS.firstmateAccountTagTitle}

@@ -131,7 +131,7 @@ export function IntelligenceBoard({
 }
 
 /**
- * The number beside a Claude account's email in the list, as a row's extras:
+ * The number under a Claude account's email in the list, as a row's extras:
  * the one Account juggling and the panels give it, and only while there are
  * two or more Claude accounts to tell apart.
  */

@@ -5,7 +5,7 @@
       "kind": "feature",
       "area": "subscriptions",
       "title": "Account juggling shows how your accounts are picked",
-      "body": "Settings \u2192 Intelligence now has an Account juggling section under Models. It lists the four rules that choose which account pays for a model, three exceptions (your own preference, the first mate's 15% reserve and the account that publishes Claude artifacts), and a curve that shows how a nearer reset counts for more, with a dot for each of your accounts. The section only shows what the app does and has nothing to change. Claude accounts are called Account 1, 2 and 3 there, and AI subscriptions now shows the same number beside each Claude email when you have two or more.",
+      "body": "Settings \u2192 Intelligence now has an Account juggling section under Models. It lists the four rules that choose which account pays for a model, three exceptions (your own preference, the first mate's 15% reserve and the account that publishes Claude artifacts), and a curve that shows how a nearer reset counts for more, with a dot for each of your accounts. The section only shows what the app does and has nothing to change. Claude accounts are called Account 1, 2 and 3 there, and AI subscriptions now shows the same number under each Claude email when you have two or more.",
       "provenance": {
         "origin": "change"
       },
