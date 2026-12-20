@@ -8,17 +8,17 @@ import { openSize, openWindow } from "./window";
 
 /**
  * A plan part its card never showed before arrives with its proposed careful
- * review tick. The bug, on the plan that packages life archive's modules:
- * its planner added part 3, "Install and update modules", with a reason to
- * review it carefully, after the card's answers were first saved, and the
- * part arrived unticked beside its Default tag. The window had put the saved
+ * review tick. The bug, on a plan that packages an app's modules: its planner
+ * added part 3, "Install and update modules", with a reason to review it
+ * carefully, after the card's answers were first saved, and the part
+ * arrived unticked beside its Default tag. The window had put the saved
  * list back whole, though nobody had touched a tick. Against a real home
  * holding the card and an answer to its other question, a revised plan's
  * untouched ticks are the ones it proposes, and once the captain changed one,
  * their ticks come back as they left them.
  */
 
-const TITLE = "Build life archive as one app with a hosted module registry";
+const TITLE = "Build the app with a hosted module registry";
 const ACTIONS: CardAction[] = [
   { id: "defer", label: "Save and defer" },
   { id: "approve", label: "Approve and build", default: true },
@@ -33,8 +33,8 @@ const REGISTRY: Part = {
 };
 const INSTALLS: Part = {
   id: "module-store",
-  title: "Install and update modules from inside life archive",
-  review: "Lets a page download and run code beside the whole archive.",
+  title: "Install and update modules from inside the app",
+  review: "Lets a page download and run code beside everything the app holds.",
 };
 
 /** The plan's question and its part rows, in the markup `planPartsStrip` draws. */

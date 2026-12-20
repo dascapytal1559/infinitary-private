@@ -156,9 +156,9 @@ describe("careful review on a plan card's part rows", () => {
     expect(byTitle(h, DRAW.title)).toBeUndefined();
   });
 
-  // The planner of life archive's module registry added part 3 with a review reason after the
-  // card's ticks were first saved, and it stayed unticked beside its Default tag through every
-  // later revision: a saved list says nothing about a part it never offered.
+  // A planner added part 3 with a review reason after the card's ticks were first saved, and it
+  // stayed unticked beside its Default tag through every later revision: a saved list says
+  // nothing about a part it never offered.
   it("ticks a part a revision adds or renames in the captain's saved ticks, and no part they decided", async () => {
     const REVIEWED_GUARD = { ...GUARD, review: "It decides who may sign in." };
     const REVIEWED_PRIVACY = { ...PRIVACY, review: "It is public for good." };
