@@ -15,7 +15,10 @@ import {
   thisRun,
 } from "./heavy-run-place.ts";
 import { jobCores, jobMemory } from "./job-cores.ts";
+import { baseRef } from "./left-main.ts";
 import { rebaseRecheck, recordProof, workingTree } from "./rebase-recheck.ts";
+
+export { baseRef };
 
 /**
  * The quick check a crewmate runs before every push (INF-2588's report, fix 1;
@@ -43,28 +46,6 @@ const git = (args: string[], cwd?: string) =>
     maxBuffer: 64 * 1024 * 1024,
     stdio: ["ignore", "pipe", "pipe"],
   }).trim();
-
-/**
- * The commit the branch grew from: its newest merge base with main, as origin
- * holds it or as this copy does, or HEAD's own commit in a checkout with no
- * main to compare with, such as the main check's one-commit checkout of a
- * push, where nothing is committed since. Both mains count because either can
- * be the stale one: a project that lands changes on its local main leaves
- * origin's behind, and one that lands them on origin leaves the local one.
- */
-export function baseRef(cwd?: string): string {
-  // Given both, git answers the best common ancestor of HEAD with either, and fails if one is missing.
-  const mains = [["origin/main", "main"], ["origin/main"], ["main"]];
-  // On main itself the local ref is HEAD, which would count its unpushed commits as no change at all.
-  if (git(["branch", "--show-current"], cwd) === "main") mains.shift();
-  for (const refs of mains) {
-    try {
-      return git(["merge-base", "HEAD", ...refs], cwd);
-    } catch {
-    }
-  }
-  return git(["rev-parse", "HEAD"], cwd);
-}
 
 /**
  * How long the listing of origin's batch and practice versions may take. It

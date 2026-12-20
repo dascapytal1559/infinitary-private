@@ -61,7 +61,7 @@ Main's full check and requested runs execute every probe; pull requests omit thi
 The local chooser runs a probe when the change edits the probe itself, a path its group names (a directory ending in `/` matches what is under it), or a path of the lane itself (`LANE`: the chooser, `vitest.config.ts`, the packages and the shared test setup), which runs every probe.
 A base the chooser cannot read runs every probe, and a group naming a path that no longer exists is refused, so a moved subject cannot silently stop its probes running before the release.
 `ci.yml`'s `probe-tests` runs the unfiltered `pnpm test --project probe` on request, and the full check's two probe groups run every probe on main.
-Locally, `pnpm test:probes` runs the probes the working copy's commits reach from `origin/main`, and `node scripts/affected-probes.ts` only lists them.
+Locally, `pnpm test:probes` runs the probes the working copy's commits reach since it left `main` (`chooserBase`), and `node scripts/affected-probes.ts` only lists them.
 
 A probe stays on the integration list below, so the unit fence still exempts it, and `vitest.config.ts` refuses a probe that is not on it.
 To make a file a probe, add it to a group of `PROBES` (or a new group with the paths it watches); the `integration` project drops it and the `probe` project takes it.
@@ -411,6 +411,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `tests/checks-mode.test.ts` | git with a scratch home's settings, the `test:phone` and `replay:gate` package scripts, the real Playwright runner over one spec, each refusing before setup | 5 s default, 30 s on the runner |
 | `tests/file-sizes-tree.test.ts` | real git: `git ls-files` over the project's own tree, whose tracked paths pass 1 MiB | 5 s default (Mac fastest 0.4 s) |
 | `tests/rebase-recheck.test.ts` | real git in scratch repositories: a pass kept, main moved on, and the branch rebased onto it | 5 s default (Mac slowest case 0.7 s) |
+| `tests/chooser-base.test.ts` | real git in a scratch project, and node running each test chooser there with a stand-in pnpm | 30 s |
 | `tests/unit-repeats-pass.test.ts` | real git in scratch repositories: a `test:repeats` pass kept in the git folder and the difference since it read between two trees | 5 s default |
 | `tests/e2e-contract-lint.test.ts` | Biome, with the repository's plugins, over a fixture spec | 5 s default |
 | `tests/replay-gate-catches-lock-refusal.test.ts` | the replay CLI, git | 60 s |

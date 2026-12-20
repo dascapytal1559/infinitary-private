@@ -5,6 +5,7 @@ import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { changedPaths, PROBE_FILES } from "./affected-probes.ts";
 import { ownHoldPayload, passHold, takeHeavyRunPlace, thisRun, unitRepeatsNeeds } from "./heavy-run-place.ts";
+import { chooserBase } from "./left-main.ts";
 import { MAC_UNIT_FILES } from "./mac-unit-tests.ts";
 import { prRuns } from "./pr-paths.ts";
 import { workingTree } from "./rebase-recheck.ts";
@@ -543,7 +544,6 @@ async function main(): Promise<void> {
     const at = args.indexOf(flag);
     return at >= 0 ? (args[at + 1] ?? "") : fallback;
   };
-  const base = value("--base", "origin/main");
   const report = (lines: string[]) => {
     console.log(lines.join("\n"));
     if (args.includes("--run") && process.env.GITHUB_STEP_SUMMARY)
@@ -553,6 +553,7 @@ async function main(): Promise<void> {
       );
   };
   const comparedHead = value("--head", "HEAD");
+  const base = value("--base", chooserBase(comparedHead));
   const changed = changedPaths(base, comparedHead);
   if (changed === undefined) {
     console.error(

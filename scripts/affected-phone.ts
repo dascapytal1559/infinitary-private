@@ -4,6 +4,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { PHONE_MESSAGES_PATH } from "./generate-messages.ts";
+import { chooserBase } from "./left-main.ts";
 import { PART_OWNERS, phoneFileOwners } from "./phone-part-owners.ts";
 import {
   dealPhonePasses, devicePartNames, PHONE_DEVICES, PHONE_JOURNEY, PHONE_PART_TIMES, PHONE_PARTS, type PhoneDealtJob, type PhoneDevice,
@@ -1248,7 +1249,7 @@ export function withPassDiffs(testDiff: string, files: readonly string[], sinceP
 
 function main(): void {
   const { values } = parseArgs({ options: {
-    base: { type: "string", default: "origin/main" },
+    base: { type: "string" },
     head: { type: "string", default: "HEAD" },
     // INF-4071: the version whose affected request last passed; the change's own edits since it choose the parts.
     since: { type: "string" },
@@ -1263,7 +1264,8 @@ function main(): void {
   const root = fileURLToPath(new URL("..", import.meta.url));
   const git = (args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 * 1024 * 1024 });
   const virtualMac = Boolean(process.env.PHONE_VIRTUAL_MAC);
-  const readable = readableBase(values.base, git);
+  const asked = values.base ?? chooserBase(values.head, root);
+  const readable = readableBase(asked, git);
   if ("refused" in readable) {
     console.error(readable.refused);
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Native phone gate\n\n${readable.refused}\n`);
@@ -1271,7 +1273,7 @@ function main(): void {
     return;
   }
   const merged = requestBase(readable.base, values.head, git);
-  if (merged.ignored) console.error(`Phone base ${values.base} is behind this branch's merge point with main; comparing with ${merged.base} instead.`);
+  if (merged.ignored) console.error(`Phone base ${asked} is behind this branch's merge point with main; comparing with ${merged.base} instead.`);
   const earlier = recordedBatchVersions(root);
   const onBatch = batchBase(merged.base, values.head, git, earlier);
   const base = { base: onBatch.base, ignored: merged.ignored };
