@@ -174,6 +174,52 @@ fi`);
         "a much older record",
       );
     });
+
+    // The captain's ask for more free space: an update keeps the newest three
+    // copies, and for a week one that holds the record.
+    it.each([
+      {
+        when: "in a busy week",
+        before: [
+          { days: 10, record: true },
+          { days: 6, record: true },
+          { days: 5, record: false },
+          { days: 3, record: false },
+          { days: 2, record: false },
+          { days: 1, record: false },
+        ],
+        stay: [6, 2, 1],
+      },
+      {
+        when: "after a quiet week",
+        before: [
+          { days: 20, record: false },
+          { days: 10, record: false },
+          { days: 9, record: false },
+        ],
+        stay: [10, 9],
+      },
+    ])("leaves the newest three copies and a recent record $when", async ({ before, stay }) => {
+      const f = install();
+      const now = Date.now();
+      const nameOf = (days: number) =>
+        `infinitary.before-go-live-${new Date(now - days * 86_400_000).toISOString().replace(/[-:]|\.\d+/g, "")}`;
+      for (const { days, record } of before) {
+        const copy = join(f.root, "data", nameOf(days));
+        mkdirSync(join(copy, "Infinitary.app"), { recursive: true });
+        if (record) mkdirSync(join(copy, "record"));
+      }
+      f.opens(says(f.builds));
+
+      await f.run();
+
+      const left = readdirSync(join(f.root, "data")).filter((name) =>
+        name.includes("before-go-live"),
+      );
+      const [made, ...older] = left.sort().reverse();
+      expect(older.reverse()).toEqual(stay.map(nameOf));
+      expect(readdirSync(join(f.root, "data", made as string))).toContain("Infinitary.app");
+    });
   },
 );
 

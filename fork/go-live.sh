@@ -32,6 +32,9 @@ SIGN_IDENTITY="${FORK_SIGN_IDENTITY:-9B1EEBEB13B7CB27C4D91C2F443009E70212BF77}"
 START_SECONDS="${FORK_START_SECONDS:-60}"
 # Where the app's updater reads which step its build is at (src/core/update/forkUpdates.ts).
 BUILD_PROGRESS="${FORK_BUILD_PROGRESS:-}"
+# How many copies of the old app an update leaves, the one it just made
+# included: how many updates back one can go. Each holds over 1 GB.
+KEEP_COPIES=3
 
 say() { printf 'go-live: %s\n' "$*"; }
 # A build step begins: its name, and how many of the build's 4 steps are done.
@@ -135,7 +138,7 @@ keep_copy() {
 - **Why:** $why Saved data only migrates forward, so an older app refuses a record the new build has migrated.
 - **Task:** infinitary-wave0 (fork/go-live.sh in the captain's infinitary-fork repository).
 - **Where else it exists:** nowhere.
-- **When it can go:** once the build it went live with has run for a week with no trouble. An update the app installs removes it once it is a week old.
+- **When it can go:** once the build it went live with has run for a week with no trouble. An update the app installs removes it once $KEEP_COPIES newer copies exist, or, if it holds \`record/\`, once it is also a week old.
 - **Going back:** quit Infinitary and stop its background copy (\`launchctl bootout gui/$(id -u)/$RUN_LABEL\`) and move \`Infinitary.app\` from here into /Applications. If there is a record copy, also move the record's files it holds out of $DATA_DIR, with their \`-wal\` and \`-shm\` neighbors, and copy the kept ones in.
 NOTE
 }
@@ -239,16 +242,22 @@ ended() {
   printf '{"commit":"%s","outcome":"%s"}\n' "$2" "$3" >"$1/last.json"
 }
 
-# Copies older than a week go once a newer build is running, which has its own.
+# Once a newer build is running, only the newest copies stay, and for a week
+# one holding a record: the way back for saved data a build migrated.
 prune_copies() {
   local keep=$1 cutoff copy
   cutoff=$(date -u -v-7d +%Y%m%dT%H%M%SZ)
-  for copy in "$DATA_DIR".before-go-live-*; do
+  # The names end in their time, so the oldest come first.
+  set -- "$DATA_DIR".before-go-live-*
+  while [ $# -gt "$KEEP_COPIES" ]; do
+    copy=$1
+    shift
     [ -d "$copy" ] && [ "$copy" != "$keep" ] || continue
-    if [[ "${copy##*before-go-live-}" < "$cutoff" ]]; then
-      rm -rf "$copy"
-      say "removed the copy older than a week: $copy"
+    if [ -d "$copy/record" ] && [[ ! "${copy##*before-go-live-}" < "$cutoff" ]]; then
+      continue
     fi
+    rm -rf "$copy"
+    say "removed an old copy: $copy"
   done
 }
 

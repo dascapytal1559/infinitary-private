@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-keep-three-copies",
+      "reason": "Only this fork's go-live script keeps and removes copies of the old app, and no released build runs it."
+    }
+  ]
+}
