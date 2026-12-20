@@ -791,7 +791,7 @@ A `counted` line has no `request` of its own, so a build that predates it reads 
 
 A human Allow needs the operating system to confirm the person now, for that one use.
 On macOS, [`../src/main/host/darwinFreshAuthentication.ts`](../src/main/host/darwinFreshAuthentication.ts) asks LocalAuthentication's device-owner policy (Touch ID, a paired watch or the login password) through a new context every time.
-On a Mac with no Touch ID sensor, such as a Mac mini with no Touch ID keyboard, the first mate's Secrets ask Touch ID alone (`touchIdOnlyWithoutSensor`), so that Mac cannot confirm the person ("On a computer that cannot confirm you"): there the login password is the only factor, and a program that holds it, as one on a headless Mac can, would otherwise approve its own ask.
+On a Mac with no Touch ID sensor, such as a Mac mini with no Touch ID keyboard, the first mate's Secrets and Reset Infinitary's own confirmation (`docs/reset.md`, "The row") ask Touch ID alone (`touchIdOnlyWithoutSensor`), so that Mac cannot confirm the person ("On a computer that cannot confirm you"): there the login password is the only factor, and a program that holds it, as one on a headless Mac can, would otherwise approve its own ask.
 Whether the Mac has a sensor is read from LocalAuthentication's `biometryType` on each check, never from whether Touch ID can be used now, so a MacBook with its lid closed keeps its password.
 This Mac's approver for another computer, a copy's lock and Start over keep the device-owner policy.
 On Linux, [`../src/main/host/linuxFreshAuthentication.ts`](../src/main/host/linuxFreshAuthentication.ts) asks polkit for the action `app.infinitary.secrets.approve`, whose policy is meant to keep no confirmation (`auth_self`).

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "reset-touch-id-only-without-sensor",
+      "kind": "fix",
+      "area": "settings",
+      "title": "A Mac without Touch ID no longer resets Infinitary from a terminal with its password",
+      "body": "On a Mac with no Touch ID sensor, such as a Mac mini without a Touch ID keyboard, typing the Mac's password no longer confirms the reset command, since a program that knows that password could wipe Infinitary and its secrets. The command now says it cannot confirm you there and points to Reset Infinitary in Settings, or the screen shown when Infinitary cannot open, where the reset's own question confirms it. A Mac with Touch ID, even with its lid closed, still takes Touch ID or its password.",
+      "noPicture": "The reset row and screens on such a Mac show their existing question without the system's prompt, and the command's refusal is its existing wording; Macs with Touch ID look the same.",
+      "noDocsSite": "The docs site says to confirm a reset the way your computer asks, which stays true, and the command's own refusal names where to reset instead.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

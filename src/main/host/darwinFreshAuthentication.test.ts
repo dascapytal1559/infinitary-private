@@ -107,6 +107,21 @@ describe("macOS fresh authentication after a failed confirmation", () => {
   });
 });
 
+type StandInMac = { biometryType: number; touchIdUsable: boolean };
+
+/** Mocks koffi with this Mac's LocalAuthentication; the next import composes on it. */
+function standInMac(mac: StandInMac) {
+  const { koffi, state } = fakeObjectiveC();
+  Object.assign(state, mac);
+  vi.resetModules();
+  vi.doMock("koffi", () => ({ default: koffi }));
+  vi.doMock("../../core/platform", async (original) => ({
+    ...(await original<object>()),
+    hostPlatform: () => "darwin",
+  }));
+  return state;
+}
+
 describe("the home's Secrets confirmation on a Mac without Touch ID", () => {
   afterEach(() => {
     vi.doUnmock("koffi");
@@ -115,15 +130,8 @@ describe("the home's Secrets confirmation on a Mac without Touch ID", () => {
     vi.resetModules();
   });
 
-  async function homeSecrets(mac: { biometryType: number; touchIdUsable: boolean }) {
-    const { koffi, state } = fakeObjectiveC();
-    Object.assign(state, mac);
-    vi.resetModules();
-    vi.doMock("koffi", () => ({ default: koffi }));
-    vi.doMock("../../core/platform", async (original) => ({
-      ...(await original<object>()),
-      hostPlatform: () => "darwin",
-    }));
+  async function homeSecrets(mac: StandInMac) {
+    const state = standInMac(mac);
     // The Keychain stays shut: composing the home's Secrets opens no item.
     const shut = () => {
       throw new Error("no test opens the Keychain");
@@ -167,6 +175,51 @@ describe("the home's Secrets confirmation on a Mac without Touch ID", () => {
     const { authentication, state } = await homeSecrets({ biometryType: 1, touchIdUsable: false });
     expect(await authentication?.available()).toBe(true);
     expect(await authentication?.confirm("Allow reading GITHUB_TOKEN for this task")).toBe(true);
+    expect(state.policies).toEqual([2]);
+  });
+});
+
+describe("Reset Infinitary's own confirmation on a Mac without Touch ID", () => {
+  afterEach(() => {
+    vi.doUnmock("koffi");
+    vi.doUnmock("../../core/platform");
+    vi.resetModules();
+  });
+
+  async function resetConfirmation(mac: StandInMac) {
+    const state = standInMac(mac);
+    const { freshAuthenticationFor } = await import("../reset/freshAuthentication");
+    const authentication = freshAuthenticationFor(
+      { kind: "flavor", flavor: "release", dir: "/nowhere/Infinitary" },
+      "darwin",
+    );
+    return { authentication, state };
+  }
+
+  // Intent: INF-421 - the reset command and the screens shown when Infinitary
+  // cannot open wipe Secrets too, and on a Mac with no sensor the login
+  // password alone confirmed them; there the reset asks Touch ID alone, as
+  // Secrets do, so the command, which a program can run, refuses
+  // (docs/reset.md, "The row").
+  it("confirms nobody where the Mac has no sensor, and never shows the password prompt", async () => {
+    const { authentication, state } = await resetConfirmation({
+      biometryType: 0,
+      touchIdUsable: false,
+    });
+    expect(await authentication?.available()).toBe(false);
+    expect(await authentication?.confirm("reset Infinitary")).toBe(false);
+    expect(state.policies).toEqual([1]);
+  });
+
+  // Intent: INF-421 - a Mac with a sensor keeps Touch ID or its password for
+  // the reset, lid closed included, as its Secrets do.
+  it("keeps Touch ID or the password where the Mac has a sensor, lid closed included", async () => {
+    const { authentication, state } = await resetConfirmation({
+      biometryType: 1,
+      touchIdUsable: false,
+    });
+    expect(await authentication?.available()).toBe(true);
+    expect(await authentication?.confirm("reset Infinitary")).toBe(true);
     expect(state.policies).toEqual([2]);
   });
 });
