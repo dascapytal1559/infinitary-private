@@ -573,6 +573,12 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     owns: (path) => path === "src/core/storage/cardThreadRows.ts",
     readers: ["src/core/storage/cardThreadMigrations.test.ts"],
   },
+  // The same harness has more than TWO_HOP_IMPORTER_CAP test importers since the fork's own
+  // tests joined upstream's, so cardStore itself needs its row.
+  {
+    owns: (path) => path === "src/core/storage/cardStore.ts",
+    readers: ["src/core/storage/cardThreadMigrations.test.ts"],
+  },
   // CardStore is a hub over TWO_HOP_IMPORTER_CAP, so its thread and evidence
   // owners select the tests that drive their tables through it here.
   {

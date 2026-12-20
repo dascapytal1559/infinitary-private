@@ -324,6 +324,7 @@ export const SPLIT_OWNER_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/settingsChannels.test.ts",
       "src/core/settingsChannels.webSearch.test.ts",
       "src/core/terminalStep/ranItMyself.test.ts",
+      "src/core/terminalStep/startTerminalSteps.test.ts",
       "src/core/terminalStep/terminalStepWaits.test.ts",
       "tests/release-workflows-alpha-cut.test.ts",
       "tests/replay-captain-session.test.ts",

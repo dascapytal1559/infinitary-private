@@ -38,8 +38,9 @@ export async function seededHome(input?: unknown): Promise<Answers> {
 /**
  * The Settings sections the app declares that `home` offers: Secrets only
  * where the home keeps protected storage or task browsers, as its own
- * answers say (docs/secrets.md, "A build without protected storage"); a
- * fresh home keeps no protected storage.
+ * answers say (docs/secrets.md, "A build without protected storage"), and
+ * Programs only where a programs list is installed (docs/programs-list.md); a
+ * fresh home keeps neither.
  */
 export function offeredSettingsSections(home: Answers) {
   const secrets = home["inf:secrets:shown"];
@@ -47,8 +48,13 @@ export function offeredSettingsSections(home: Answers) {
   const secretsOffered =
     (typeof secrets === "object" && secrets.shown) ||
     (typeof sites === "object" && sites.available);
+  const programs = home["inf:programs:list"];
+  const programsOffered =
+    typeof programs === "function" && (programs("held") as { installed: boolean }).installed;
   return builtinManifest.contributes.settingsSections.filter(
-    (section) => section.id !== "secrets" || secretsOffered,
+    (section) =>
+      (section.id !== "secrets" || secretsOffered) &&
+      (section.id !== "jobs-and-programs" || programsOffered),
   );
 }
 
