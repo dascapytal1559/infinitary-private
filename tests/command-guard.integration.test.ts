@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { chmodSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { compileCommandGuard } from "../scripts/build-git-launcher";
@@ -16,7 +16,8 @@ import { scratchDir } from "./helpers/scratchDirs";
  * `launchctl bootout gui/501/$LABEL` with LABEL empty logged them out, so a
  * bootout that names no program or file, and any reboot, is refused and every
  * other call passes. Then, of macOS asking for a password for sfltool: "I
- * keep getting these. [...] Let's find a sustainable solution."
+ * keep getting these. [...] Let's find a sustainable solution." Each refusal
+ * is counted, by their rule "Measure before adding a limit".
  */
 const guards: Record<string, string> = {};
 
@@ -31,9 +32,16 @@ beforeAll(() => {
   }
 });
 
-function run(name: "launchctl" | "sfltool", args: readonly string[]) {
+/** Runs a stand-in as a task's shell would: `data` is the app's data folder, so no real count is touched. */
+function run(
+  name: "launchctl" | "sfltool",
+  args: readonly string[],
+  data = scratchDir("infinitary-guard-data-"),
+) {
   const { status, stdout, stderr } = spawnSync(guards[name] as string, [...args], {
+    cwd: data,
     encoding: "utf8",
+    env: { PATH: "/usr/bin:/bin", INFINITARY_AXI_KEY: join(data, "task-channel", "a1.key") },
   });
   return { status, stdout, stderr };
 }
@@ -115,4 +123,23 @@ describe("sfltool in a crewmate's shell", () => {
       });
     },
   );
+});
+
+describe("the count of refusals", () => {
+  it("keeps one line for each refused call in the app's logs, and none for a call that ran", () => {
+    const data = scratchDir("infinitary-guard-count-");
+    mkdirSync(join(data, "task-channel"));
+    const log = join(data, "logs", "refused-commands.log");
+    run("launchctl", ["print", "system"], data);
+    expect(existsSync(log)).toBe(false);
+    run("launchctl", ["bootout", "gui/501/", ""], data);
+    run("sfltool", ["dumpbtm"], data);
+    const lines = readFileSync(log, "utf8").trimEnd().split("\n");
+    expect(lines.map((line) => line.replace(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ /, ""))).toEqual([
+      expect.stringMatching(
+        /^launchctl \[bootout\] \[gui\/501\/\] \[\] in \/.*infinitary-guard-count-/,
+      ),
+      expect.stringMatching(/^sfltool \[dumpbtm\] in \/.*infinitary-guard-count-/),
+    ]);
+  });
 });

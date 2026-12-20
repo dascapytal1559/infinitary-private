@@ -49,8 +49,11 @@ Each refusal exits 1 and says what passes: a bootout that names its service, or 
 Every other call becomes the real program, with its arguments, streams and exit status.
 The stand-in sees the arguments after the shell filled in its variables, which the action gate and a hook, reading the command's text, do not.
 
+Each refusal adds one line to `logs/refused-commands.log` in the app's data folder: the time, the command with its arguments, and the folder it ran in.
+A rule with no line after some weeks of work has not earned its place, and one with many shows what crewmates are trying to do.
+
 It guards against an accident, not an intent.
-It misses a call by full path (`/bin/launchctl`), a login shell (`zsh -lc`, `bash -lc`), whose startup files put the system's folders first, a script that sets its own search path, and other ways to end a session, such as ending its programs or asking the Mac to log out.
+It misses a call by full path (`/bin/launchctl`, `/usr/bin/sfltool`), a login shell (`zsh -lc`, `bash -lc`), whose startup files put the system's folders first, a script that sets its own search path, and other ways to end a session, such as ending its programs or asking the Mac to log out.
 A checkout that runs the system's git (`docs/forge.md`, "The app's own git") has no stand-ins either.
 Every child the app starts gets the same search path, so a person's own hook meets the same refusals; the app itself runs `/bin/launchctl` by full path.
 `tests/command-guard.integration.test.ts` runs each stand-in onto a fake and never the real program.

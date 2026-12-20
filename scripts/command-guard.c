@@ -15,8 +15,12 @@
  * test compiles it onto a fake, so no test can reach the real one. Compiled
  * for the reason scripts/git-launcher.c gives.
  */
+#include <limits.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <time.h>
 #include <unistd.h>
 
 #ifndef REAL_PROGRAM
@@ -89,12 +93,48 @@ static const char *sfltoolRefusal(char **args) {
   return NULL;
 }
 
+/*
+ * Adds one line for a refusal to `logs/refused-commands.log` in the app's
+ * data folder, so whether each rule earns its place is counted, even where
+ * the caller hid the message with `2>/dev/null`. The data folder is the one
+ * above the task's key file (src/core/axi/channel.ts); a shell with no task
+ * has none and is not counted. A line that cannot be written is dropped: the
+ * refusal stands either way.
+ */
+static void count(const char *name, char **args) {
+  const char *key = getenv("INFINITARY_AXI_KEY");
+  char path[PATH_MAX];
+  if (!key || strlen(key) >= sizeof path) return;
+  strcpy(path, key);
+  for (int up = 0; up < 2; up++) {
+    char *slash = strrchr(path, '/');
+    if (!slash) return;
+    *slash = '\0';
+  }
+  size_t length = strlen(path);
+  if (length + sizeof "/logs/refused-commands.log" > sizeof path) return;
+  strcpy(path + length, "/logs");
+  mkdir(path, 0700);
+  strcat(path, "/refused-commands.log");
+  FILE *log = fopen(path, "a");
+  if (!log) return;
+  char at[sizeof "2026-01-01T00:00:00Z"];
+  time_t now = time(NULL);
+  strftime(at, sizeof at, "%Y-%m-%dT%H:%M:%SZ", gmtime(&now));
+  fprintf(log, "%s %s", at, name);
+  for (; *args; args++) fprintf(log, " [%s]", *args);
+  char folder[PATH_MAX];
+  fprintf(log, " in %s\n", getcwd(folder, sizeof folder) ? folder : "?");
+  fclose(log);
+}
+
 int main(int argc, char **argv) {
   const char *name = strrchr(REAL_PROGRAM, '/') + 1;
   char **args = argv + (argc > 0);
   const char *refusal =
       strcmp(name, "launchctl") == 0 ? launchctlRefusal(args) : sfltoolRefusal(args);
   if (refusal) {
+    count(name, args);
     fprintf(stderr, "Infinitary did not run this: %s\n", refusal);
     return 1;
   }
