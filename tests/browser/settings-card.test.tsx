@@ -5,6 +5,7 @@ import { MAXIMIZE_LABEL, RESTORE_LABEL } from "../../src/renderer/src/design/car
 import { fakeBridge } from "./bridge";
 import { seededHome, subscribed } from "./freshHome";
 import { messageBox, messageBoxLocator } from "./prompt";
+import { drawnOut } from "./settingsCard";
 import { SHOWN_ENTRY, stageAtRest } from "./stack";
 import { openWindow } from "./window";
 
@@ -42,17 +43,6 @@ const box = (element: Element | null | undefined) => {
   return element.getBoundingClientRect();
 };
 const shownBox = () => box(document.querySelector(SHOWN_ENTRY));
-
-/** Waits until the section's rows stop arriving: its height holds for ten frames. */
-async function drawnOut(region: HTMLElement): Promise<void> {
-  let held = 0;
-  let last = region.scrollHeight;
-  while (held < 10) {
-    await new Promise((done) => requestAnimationFrame(done));
-    held = region.scrollHeight === last ? held + 1 : 0;
-    last = region.scrollHeight;
-  }
-}
 
 const gear = () => page.getByRole("button", { name: "Settings", exact: true });
 

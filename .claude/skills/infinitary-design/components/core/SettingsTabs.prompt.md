@@ -6,10 +6,11 @@ The page is one centred column the width of the widest section plus the tab colu
 The page keeps a scroll bar's room whether or not the shown section scrolls, so a scroll bar that takes room neither moves the column nor narrows the section when it comes and goes.
 The tab column is 168 px wide at the column's left gutter, then 32 px of room, then the section, left-aligned and no wider than its own width (760 px standard, 1080 px wide).
 A narrow window shrinks the section, never the tab column; at the smallest window the section still has 700 px.
-The sharing ask, when it shows, spans both above them.
+The sharing ask, when it shows, stands at the top of the section, beside the tab column, so nothing above the column scrolls away and takes the column with it.
 
 **The column.**
-A search field heads the column, then `--space-3` of room, then the tabs, stacked top to bottom in the registry's order with 2 px between them; the whole column sticks to the top of the page while the section scrolls under it, and scrolls on its own when it is taller than the card.
+A search field heads the column, then `--space-3` of room, then the tabs, stacked top to bottom in the registry's order with 2 px between them; the whole column stays where it rests, to the pixel, while the section scrolls beside it, and scrolls on its own when it is taller than the card.
+A wheel over the column or its field moves only the column, never the section, whether or not the column can scroll.
 The field's top lines up with the section's first label.
 There is no heading over the column and no line beside it: the chosen tab's fill and the room between them part the two.
 
