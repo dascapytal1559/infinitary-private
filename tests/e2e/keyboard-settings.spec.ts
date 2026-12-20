@@ -3,6 +3,7 @@ import { chordAccelerator, KEYBOARD_COMMANDS, menuAccelerator } from "../../src/
 import { ariaKeysOf, HAS_APP_MENU, keyWords } from "./desktop";
 import { type LaunchedApp, launchApp } from "./launch";
 import { promptInput } from "./prompt";
+import { hideSettings } from "./settings";
 import { MAC_ONLY_TAG } from "./tags";
 import {
   commandSearch,
@@ -62,7 +63,7 @@ test("a person changes keys, moves one on purpose, and keeps them across a resta
       if (HAS_APP_MENU)
         expect(await menuItemAccelerator(app, "settings-open")).toBe(COMMAND_P_ACCELERATOR);
 
-      await page.getByRole("button", { name: "Back", exact: true }).click();
+      await hideSettings(page);
       await expect(promptInput(page)).toBeVisible();
       // ⌘, is no longer the window's; ⌘P is.
       await pressWindowKey(app, ",", ["meta"]);
@@ -121,7 +122,7 @@ test("a person changes keys, moves one on purpose, and keeps them across a resta
         keyWords({ key: "r", ctrl: true }),
         keyWords({ key: "s" }),
       ]);
-      await page.getByRole("button", { name: "Back", exact: true }).click();
+      await hideSettings(page);
       await expect(keyboard.section).toHaveCount(0);
       await pressWindowKey(app, "r", ["control"]);
       await pressWindowKey(app, "s");

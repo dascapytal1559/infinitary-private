@@ -10,6 +10,9 @@ import { APP_WINDOW, openWindow } from "./window";
 // A scroll bar that takes room comes in on a tall section and goes on a short
 // one; it used to narrow the scroll region, recentre the column and move the
 // tab list sideways.
+/** A window tall enough that Settings' shortest sections fit its card. */
+const TALL_WINDOW_PX = 1400;
+
 test("the Settings tab list and section keep one place whether or not the section scrolls", async () => {
   await page.viewport(APP_WINDOW.width, APP_WINDOW.height);
   // Draw a scroll bar that takes room, as a Mac with a mouse attached or
@@ -28,10 +31,11 @@ test("the Settings tab list and section keep one place whether or not the sectio
 
   // The app's own window, where the column fills it and a scroll bar would
   // narrow the section, and one wider than the column plus a scroll bar,
-  // where the column sits centred and a scroll bar would move it; both short
-  // enough that some sections scroll and others do not.
+  // where the column sits centred and a scroll bar would move it. Settings
+  // is a card above the message box (INF-330's plan), so the windows are
+  // tall enough that some sections fit the card and others scroll.
   for (const width of [APP_WINDOW.width, SETTINGS_COLUMN_PX + 232]) {
-    await page.viewport(width, APP_WINDOW.height);
+    await page.viewport(width, TALL_WINDOW_PX);
     await placesKept(width, tabs, screen, offeredSettingsSections(home));
   }
   expect([...new Set(bridge.unanswered)]).toEqual([]);

@@ -7,7 +7,7 @@ import type { CrewWord, FirstRunView } from "@shared/firstRun";
 import type { LastRound, LastTurn } from "@shared/lastTurn";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
 import type { TaskBoard } from "@shared/tasks";
-import { create, type StoreApi } from "zustand";
+import { create, type StateCreator, type StoreApi } from "zustand";
 import {
   applyCrewDependencies,
   applyCrewEvent,
@@ -37,8 +37,8 @@ import { keepWordsByFirstMate } from "./firstMateWords";
 import { followOverlayLending } from "./lendDraft";
 import { conversationFocus, projectFocus } from "./projectFocus";
 import { mirrorCardAnswers } from "./savedCardAnswers";
-import { shownEntry, withoutKey } from "./stack";
-import { openNotifiedCard, type StackSlice, stackSlice } from "./stackActions";
+import { isSettingsRecord, shownEntry, withoutKey } from "./stack";
+import { openNotifiedCard, type StackSlice, settingsToFront, stackSlice } from "./stackActions";
 import { STRIP_ROUNDS } from "./strip";
 import { type VoiceSlice, voiceSlice } from "./voice";
 
@@ -51,6 +51,14 @@ import { type VoiceSlice, voiceSlice } from "./voice";
  * core's events. Any stack entry claims the Working layout; Firstmate
  * mid-turn is `firstmateBusy`; crew work never heats the character (a
  * working crewmate heats only its own glyph in the orbit).
+ */
+
+/**
+ * Where the window is: always Home at rest. `"settings"` is the request
+ * every door that opens Settings writes - the gear, its key, a card's open
+ * settings, the first mate's show-settings, a panel's `point.openSettings` -
+ * which the store turns into the Settings card at the front of the stack in
+ * the same write (`settingsDoor`; docs/renderer.md, "Settings on the stage").
  */
 export type ShellView = "home" | "settings";
 
@@ -292,6 +300,26 @@ export type ShellState = ShellCore &
 export type ShellSet = StoreApi<ShellState>["setState"];
 export type ShellGet = StoreApi<ShellState>["getState"];
 
+/**
+ * Turns a write of `view: "settings"` into Settings at the front of the
+ * stack, with the view left at Home, before anyone hears the write: so no
+ * reader sees the request, and the doors keep upstream's one way of opening
+ * Settings, so a door added there later opens the card too.
+ */
+function settingsDoor(creator: StateCreator<ShellState>): StateCreator<ShellState> {
+  return (set, get, api) => {
+    const write = set as (partial: unknown, replace?: boolean) => void;
+    const through = ((partial: unknown, replace?: boolean) =>
+      write((s: ShellState) => {
+        const next = (typeof partial === "function" ? partial(s) : partial) as Partial<ShellState>;
+        if (next.view !== "settings") return next;
+        return { ...next, ...settingsToFront({ ...s, ...next }), view: "home" };
+      }, replace)) as ShellSet;
+    api.setState = through;
+    return creator(through, get, api);
+  };
+}
+
 /** Reads the notes the app showed; unanswered, the last known stay. */
 function readReleaseNotes(): Promise<void> {
   return window.infinitary.releaseNotes
@@ -402,7 +430,7 @@ function olderRound({ previous: _previous, ...round }: LastTurn): LastRound {
   return round;
 }
 
-export const useShellStore = create<ShellState>()((set, get) => ({
+const shellStore: StateCreator<ShellState> = (set, get) => ({
   ...appearanceSlice(set, get),
   ...stackSlice(set, get),
   ...composerSlice(set, get),
@@ -859,7 +887,9 @@ export const useShellStore = create<ShellState>()((set, get) => ({
       }));
     }
   },
-}));
+});
+
+export const useShellStore = create<ShellState>()(settingsDoor(shellStore));
 
 // A card's picks outlive a restart: the saved copy follows every reading and
 // every retirement the shell makes (./savedCardAnswers.ts, INF-2710).
@@ -870,6 +900,7 @@ useShellStore.subscribe((state, previous) =>
 // A card's landed sign-in lives only while Settings stays open (INF-8749):
 // one left for a computer that never reported starts nothing on a later visit.
 useShellStore.subscribe((state, previous) => {
-  if (previous.view === "settings" && state.view !== "settings" && state.accountArrival)
+  const open = (s: ShellState) => s.records.some(isSettingsRecord);
+  if (open(previous) && !open(state) && state.accountArrival)
     useShellStore.setState({ accountArrival: null });
 });

@@ -29,6 +29,7 @@ import {
   ownModelReviews,
   reviewCommands,
 } from "./scenarios/actionGate";
+import { hideSettings } from "./settings";
 import { shownCard, shownCardFrame } from "./stack";
 import { focusOn, pressKey } from "./windowKeys";
 
@@ -351,7 +352,7 @@ test("an Antigravity crewmate's commands are reviewed by the picked decision mod
     },
     [MOCK_PROVIDER_ID, MOCK_MODEL_ID, model.id] as const,
   );
-  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await hideSettings(page);
   const taskId = await commission(page, "check the Antigravity rivets under review");
 
   const answers = () =>

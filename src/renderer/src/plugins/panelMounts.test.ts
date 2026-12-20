@@ -8,7 +8,7 @@ import {
 import { DEFAULT_LAYOUT, type Layout } from "@shared/preferences";
 import { READ_NAMES } from "@shared/reads";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { useShellStore } from "../app/store";
+import { foldRails } from "../app/shellLayout";
 import { panelBodies } from "../personal/panelBodies";
 import { PersonalPlugins } from "../personal/personalPlugins";
 import { registerBuiltinPlugin } from "./builtin";
@@ -405,9 +405,12 @@ describe("the window's answer about its panels", () => {
     }
   });
 
-  it("says while Settings is open that the rails are away, on the rows its rails hold", async () => {
-    // INF-6925's finding 2: with Settings open the captain sees nothing on
-    // the rails, and the answer said nothing of it.
+  it("says while a card folds the rails away that they are away, on the rows its rails hold", async () => {
+    // INF-6925's finding 2: with the rails out of sight the captain sees
+    // nothing on them, and the answer said nothing of it. Settings is a Full
+    // card on the stage (INF-330's plan), so it folds them as any card does.
+    // foldRails marks the page's root, which this test has no page for.
+    vi.stubGlobal("document", { documentElement: { toggleAttribute: () => false } });
     const host = new PluginHost();
     plugins = new PersonalPlugins(host, () => {});
     const snapshot: PersonalSnapshot = {
@@ -428,18 +431,19 @@ describe("the window's answer about its panels", () => {
       await Promise.resolve();
       expect(row("desk-clock")).toMatchObject({ state: "drawn" });
       expect(row("desk-clock")).not.toHaveProperty("away");
-      useShellStore.getState().setView("settings");
+      foldRails("card", true);
       await Promise.resolve();
-      expect(row("desk-clock")).toMatchObject({ state: "drawn", away: "settings" });
+      expect(row("desk-clock")).toMatchObject({ state: "drawn", away: "folded" });
       // A hidden panel is on no rail, so where the rails are says nothing of it.
       expect(row("hidden-one")).toMatchObject({ state: "hidden" });
       expect(row("hidden-one")).not.toHaveProperty("away");
       expect(panelMountsSchema.safeParse(sent.at(-1)).success).toBe(true);
-      useShellStore.getState().setView("home");
+      foldRails("card", false);
       await Promise.resolve();
       expect(row("desk-clock")).not.toHaveProperty("away");
     } finally {
-      useShellStore.getState().setView("home");
+      foldRails("card", false);
+      vi.unstubAllGlobals();
       stop();
       noteMountSnapshot({ extensions: [] });
     }

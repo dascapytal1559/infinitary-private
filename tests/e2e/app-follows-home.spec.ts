@@ -8,6 +8,7 @@ import { type LaunchedApp, launchApp } from "./launch";
 import { startMockProvider } from "./mockProvider";
 import { heroShot, regionShot } from "./pictures";
 import { promptInput } from "./prompt";
+import { hideSettings } from "./settings";
 import { showCard, shownCard } from "./stack";
 import { runFromSearch } from "./windowKeys";
 
@@ -360,7 +361,7 @@ test("an app on another computer that cannot update by itself says why on its ro
     if (kept) await regionShot(row, join(kept, "app-cannot-row.png"));
 
     // The first mate's computer raises the card that says it is updated there.
-    await home.page.getByRole("button", { name: "Back", exact: true }).click();
+    await hideSettings(home.page);
     const title = m.devicesAppCardTitle({ device: VIEW });
     await showCard(home.page, title);
     const card = shownCard(home.page, title);

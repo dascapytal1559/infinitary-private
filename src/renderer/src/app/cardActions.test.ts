@@ -13,6 +13,7 @@ import type { ImageAttachment } from "../design";
 import { railStore } from "../plugins/railStore";
 import { projectFocus } from "./projectFocus";
 import { project, showBoard } from "./projectFocusTestKit";
+import { settingsShown } from "./stack";
 import { useShellStore } from "./store";
 import { card, DECIDE, gesture, resetShell, viewOfOlderHome } from "./storeTestKit";
 
@@ -204,9 +205,9 @@ describe("card action receipts", () => {
     expect(useShellStore.getState()).toMatchObject({
       cards: [ready],
       pendingCardActions: {},
-      view: "home",
       cardActionErrors: { choice: "The choice is unavailable." },
     });
+    expect(settingsShown(useShellStore.getState())).toBe(false);
   });
 
   // INF-1007 direction A: every forge host sign-in lives in Integrations;
@@ -224,8 +225,8 @@ describe("card action receipts", () => {
       const sent = useShellStore.getState().actOnCard("choice", "sign-in");
       ipc.resolve({ effect: { kind: "open", target: "projects", signIn: host } });
       await sent;
+      expect(settingsShown(useShellStore.getState())).toBe(true);
       expect(useShellStore.getState()).toMatchObject({
-        view: "settings",
         settingsSection: "integrations",
         pendingForgeSignIn: host,
       });
@@ -287,7 +288,7 @@ describe("card action receipts", () => {
     await useShellStore.getState().actOnCard("which-folder", "choose");
     expect(setup).toHaveBeenLastCalledWith({ kind: "adopt", path: meter });
     expect(sent).toEqual([`setup ${meter}`, "click"]);
-    expect(useShellStore.getState().view).not.toBe("settings");
+    expect(settingsShown(useShellStore.getState())).toBe(false);
 
     // A view would show its own computer's folders: it opens Settings -> Projects instead.
     useShellStore.setState({
@@ -306,8 +307,8 @@ describe("card action receipts", () => {
     chooseFolder.mockClear();
     await useShellStore.getState().actOnCard("which-folder", "choose");
     expect(chooseFolder).not.toHaveBeenCalled();
+    expect(settingsShown(useShellStore.getState())).toBe(true);
     expect(useShellStore.getState()).toMatchObject({
-      view: "settings",
       settingsSection: "projects",
     });
   });
@@ -321,12 +322,12 @@ describe("card action receipts", () => {
       const sent = useShellStore.getState().actOnCard("choice", "open");
       ipc.resolve({ effect });
       await sent;
+      expect(settingsShown(useShellStore.getState())).toBe(true);
       expect(useShellStore.getState()).toMatchObject({
-        view: "settings",
         settingsSection: "devices",
         pendingDeviceArrival: arrival,
       });
-      useShellStore.setState({ pendingDeviceArrival: null, settingsSection: null, view: "home" });
+      useShellStore.setState({ pendingDeviceArrival: null, settingsSection: null, records: [] });
     }
   });
 
@@ -337,12 +338,12 @@ describe("card action receipts", () => {
     const sent = useShellStore.getState().actOnCard("choice", "open");
     ipc.resolve({ effect: { kind: "open", target: "settings", privateSite: "wiki.corp.example" } });
     await sent;
+    expect(settingsShown(useShellStore.getState())).toBe(true);
     expect(useShellStore.getState()).toMatchObject({
-      view: "settings",
       settingsSection: "integrations",
       pendingPrivateSite: "wiki.corp.example",
     });
-    useShellStore.setState({ pendingPrivateSite: null, settingsSection: null, view: "home" });
+    useShellStore.setState({ pendingPrivateSite: null, settingsSection: null, records: [] });
   });
 
   it("on a computer controlling another, opens Devices here, and asks for an update first when the first mate there is too old (docs/view.md)", async () => {
@@ -403,11 +404,11 @@ describe("card action receipts", () => {
       cardActionErrors: {
         link: "Update Infinitary on MacBook Pro to do this from here.",
       },
-      view: "home",
       settingsSection: null,
       accountArrival: null,
       pendingDeviceArrival: null,
     });
+    expect(settingsShown(useShellStore.getState())).toBe(false);
     // The card's other button is that Mac's to answer, and is sent.
     const moved = useShellStore.getState().actOnCard("paused", "move-flagship");
     expect(ipc.act).toHaveBeenCalledWith("paused", "move-flagship", "chrome", undefined, gesture());
@@ -420,15 +421,15 @@ describe("card action receipts", () => {
     expect(ipc.act).toHaveBeenLastCalledWith("link", "open", "chrome", undefined, gesture());
     ipc.resolve({ effect: { kind: "open", target: "devices", make: "link" } });
     await here;
+    expect(settingsShown(useShellStore.getState())).toBe(true);
     expect(useShellStore.getState()).toMatchObject({
-      view: "settings",
       settingsSection: "devices",
       pendingDeviceArrival: { make: "link" },
     });
     useShellStore.setState({
       cards: [link],
       thisMac: { role: "home", left: null },
-      view: "home",
+      records: [],
       settingsSection: null,
       pendingDeviceArrival: null,
     });
@@ -436,8 +437,8 @@ describe("card action receipts", () => {
     expect(ipc.act).toHaveBeenLastCalledWith("link", "open", "chrome", undefined, gesture());
     ipc.resolve({ effect: { kind: "open", target: "devices", make: "link" } });
     await opened;
+    expect(settingsShown(useShellStore.getState())).toBe(true);
     expect(useShellStore.getState()).toMatchObject({
-      view: "settings",
       settingsSection: "devices",
       pendingDeviceArrival: { make: "link" },
     });
@@ -1003,7 +1004,7 @@ describe("card action receipts", () => {
     useShellStore.getState().applyCards([]);
     ipc.resolve({ effect: { kind: "open", target: "settings" } });
     await first;
-    expect(useShellStore.getState().view).toBe("settings");
+    expect(settingsShown(useShellStore.getState())).toBe(true);
   });
 });
 

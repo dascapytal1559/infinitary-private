@@ -24,8 +24,6 @@ const TITLE = "Nightly backup";
 /** Every animation frame the page runs, and those in which each figure drew on its canvas. */
 const frames = { count: 0, firstmate: 0, crew: 0 };
 const drew = new Set<"firstmate" | "crew">();
-/** Every drawing each figure starts, inside an animation frame or not. */
-const drawings = { firstmate: 0, crew: 0 };
 const context = CanvasRenderingContext2D.prototype;
 const setTransform = context.setTransform;
 // Both figures set their canvas's transform before each frame's drawing.
@@ -33,10 +31,8 @@ context.setTransform = function (this: CanvasRenderingContext2D, ...args: unknow
   const canvas = this.canvas as HTMLCanvasElement;
   if (canvas.hasAttribute("data-crew-layer")) {
     drew.add("crew");
-    drawings.crew += 1;
   } else if (canvas.getAttribute("aria-label")?.startsWith("First mate - ")) {
     drew.add("firstmate");
-    drawings.firstmate += 1;
   }
   return Reflect.apply(setTransform, this, args);
 } as typeof setTransform;
@@ -138,20 +134,18 @@ test("the figures draw while they can be seen and run no frames while the page i
     .toBe("First mate - idle");
   await noFrames("after the turn behind the stack");
 
-  // Section: Settings and back with the card still up. The figures mount
-  // again behind the stack, draw once so neither canvas is blank, and run
-  // no frames.
-  const before = { ...drawings };
+  // Section: Settings in front of the card (INF-330's plan). Settings is a
+  // card on the stage, so the figures stay mounted behind it and run no
+  // frames, and Esc hides it back to the card.
   await userEvent.click(page.getByRole("button", { name: "Settings", exact: true }));
-  await expect.poll(() => characters().length, { message: "Settings replaces the home" }).toBe(0);
-  await userEvent.click(page.getByRole("button", { name: "Back", exact: true }));
-  await expect.poll(() => characters().length, { message: "the home is back" }).toBe(1);
+  await expect.poll(() => document.querySelector("[data-settings-card]")).not.toBeNull();
+  await stageAtRest();
+  expect(characters().length, "the figures stay behind Settings").toBe(1);
+  await noFrames("behind the Settings card");
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(() => document.querySelector("[data-settings-card]")).toBeNull();
   await expect.poll(() => shownEntry()).not.toBeNull();
-  await firstmateIdle(5_000);
-  await expect
-    .poll(() => drawings.crew - before.crew, { message: "the crew drew once behind the stack" })
-    .toBeGreaterThan(0);
-  await noFrames("behind the stack after coming back from Settings");
+  await noFrames("behind the stack after Settings");
 
   // Section: the card leaves and both figures draw again.
   bridge.push("inf:cards", []);

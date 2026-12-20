@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { settingsShown } from "../app/stack";
 import { useShellStore } from "../app/store";
 import { firstmateMoveDraft, startFirstmateMove } from "./firstmateMove";
 
@@ -52,7 +53,7 @@ describe("startFirstmateMove", () => {
     const outcome = await startFirstmateMove({ goHome: true });
     expect(outcome).toEqual({ kind: "cancelled" });
     const s = useShellStore.getState();
-    expect(s.view).toBe("settings");
+    expect(settingsShown(s)).toBe(true);
     expect(s.inputText).toBe("");
     expect(s.focusRequest).toBe(0);
   });
@@ -61,7 +62,7 @@ describe("startFirstmateMove", () => {
     chooseFolder.mockRejectedValueOnce(new Error("picker boom"));
     const outcome = await startFirstmateMove({ goHome: true });
     expect(outcome.kind).toBe("refused");
-    expect(useShellStore.getState().view).toBe("settings");
+    expect(settingsShown(useShellStore.getState())).toBe(true);
     expect(useShellStore.getState().inputText).toBe("");
   });
 
@@ -91,7 +92,7 @@ describe("startFirstmateMove", () => {
     const outcome = await startFirstmateMove({ goHome: true });
     expect(outcome.kind).toBe("refused");
     expect(chooseFolder).not.toHaveBeenCalled();
-    expect(useShellStore.getState().view).toBe("settings");
+    expect(settingsShown(useShellStore.getState())).toBe(true);
     expect(useShellStore.getState().inputText).toBe("");
   });
 
@@ -102,7 +103,7 @@ describe("startFirstmateMove", () => {
     });
     const outcome = await startFirstmateMove({ goHome: true });
     expect(outcome.kind).toBe("refused");
-    expect(useShellStore.getState().view).toBe("settings");
+    expect(settingsShown(useShellStore.getState())).toBe(true);
     expect(useShellStore.getState().inputText).toBe("");
   });
 });

@@ -26,6 +26,7 @@ import {
   DESTINATION_STORY_TITLE,
   destinationStory,
 } from "./scenarios/destinationStory";
+import { hideSettings } from "./settings";
 import { expectNoCard, factsStrip, shownCard, stageAtRest } from "./stack";
 
 /**
@@ -133,7 +134,7 @@ test("a fresh install signs in, adds a project, asks the first mate and merges i
       await expect(projectSettings(page, repo.id)).toBeVisible();
       expect(git(projectDir, "branch", "--show-current")).toBe("main");
       await windowShot(page, picture("3-project"));
-      await page.getByRole("button", { name: "Back", exact: true }).click();
+      await hideSettings(page);
       await expect(input).toBeVisible();
       // Adding a project wakes no model.
       expect(mockProvider.requests()).toBe(0);

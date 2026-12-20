@@ -3,6 +3,7 @@ import { page, userEvent } from "vitest/browser";
 import { fakeBridge } from "./bridge";
 import { freshHome, subscribed } from "./freshHome";
 import { messageBox } from "./prompt";
+import { stageAtRest } from "./stack";
 import { openSize, openWindow } from "./window";
 
 const screenLabel = () =>
@@ -18,9 +19,9 @@ test("settings opens as its own state, and the keyboard leaves it", async () => 
 
   await userEvent.click(page.getByRole("button", { name: "Settings", exact: true }));
   await expect.poll(screenLabel).toBe("Settings");
-  // Focus lands on the back control, so a keyboard user leaves the way they came.
-  await expect.element(page.getByRole("button", { name: "Back", exact: true })).toHaveFocus();
-  await userEvent.keyboard("{Enter}");
+  // Settings is a card on the stage (INF-330's plan): once it has arrived, Esc hides it, as it hides any held card.
+  await stageAtRest();
+  await userEvent.keyboard("{Escape}");
   await expect.poll(screenLabel).toBe("Null state");
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });

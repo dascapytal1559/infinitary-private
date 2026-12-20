@@ -55,9 +55,9 @@ export function mountKindOf(source: PluginSource): PanelMountKind {
  * - `folded`: the rails are folded away, at no width, for a card that needs
  *   their room, a maximized card or the main message; their panels keep
  *   their size and run, and a docked panel can still be photographed;
- * - `settings`: Settings is open, which folds the rails away the same way
- *   while it keeps its own composition; their panels run on, and a docked
- *   panel can still be photographed.
+ * - `settings`: Settings is open over the whole window, which folds the
+ *   rails away the same way; a window whose Settings is a card on the stage
+ *   (docs/renderer.md, "Settings on the stage") reads `folded` instead.
  */
 export const RAILS_AWAY = ["folded", "settings"] as const;
 export type RailsAway = (typeof RAILS_AWAY)[number];

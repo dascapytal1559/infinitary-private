@@ -11,6 +11,7 @@ import { type LaunchedApp, launchApp } from "./launch";
 import { MOCK_MODEL_ID, mockProviderOverrideModelsJson } from "./mockModels";
 import { type MockProviderServer, startMockProvider } from "./mockProvider";
 import { feedLine } from "./rails";
+import { hideSettings } from "./settings";
 
 function seatLine(url: string): string {
   return localOrchestratorLine({ model: { id: MOCK_MODEL_ID }, host: new URL(url).host });
@@ -142,7 +143,7 @@ test.describe
           problem: null,
         });
         await expect(section.getByText(seated)).toBeVisible();
-        await page.getByRole("button", { name: "Back" }).click();
+        await hideSettings(page);
         await expect(gate).toHaveCount(0);
         await expect(feedLine(page, seatLine(controlUrl))).toBeVisible({ timeout: 20_000 });
         // The gate went open -> closed for the first time, so this is the
@@ -179,7 +180,7 @@ test.describe
           "aria-checked",
           "false",
         );
-        await page.getByRole("button", { name: "Back" }).click();
+        await hideSettings(page);
         // The stage is showing the cards the seat's turns produced, so the
         // gate's caption stays under them; the input is where the gate is
         // felt: disabled, with the gated line.

@@ -94,8 +94,14 @@ export function PanelCardView({
   );
 }
 
-/** The card's one row of chrome: its title, who made its panel, and Hide. */
-function PanelCardChrome({ title, attribution }: { title: string; attribution: string | null }) {
+/** The card's one row of chrome: its title, who made its panel, and Hide; Settings' card draws it too. */
+export function PanelCardChrome({
+  title,
+  attribution,
+}: {
+  title: string;
+  attribution: string | null;
+}) {
   return (
     <div
       data-panel-card-chrome=""

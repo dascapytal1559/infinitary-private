@@ -15,6 +15,7 @@ import {
   KEYBOARD_CARDS_PROMPT_MARKER,
   keyboardCards,
 } from "./scenarios/keyboardCards";
+import { hideSettings } from "./settings";
 import {
   cardReply,
   closeQuestion,
@@ -304,13 +305,14 @@ test("the window's keys go to the reply, page the cards, find a task and open Se
     await query.fill("");
   });
 
-  await test.step("Cmd+, opens Settings, and Cmd+L comes back home", async () => {
+  await test.step("Cmd+, opens Settings as a card, and Cmd+L goes to the message box under it", async () => {
     await focusOn(note());
     await pressWindowKey(app, ",", ["meta"]);
     await expect(page.getByRole("tab", { name: "General", exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Back", exact: true })).toBeFocused();
     await pressWindowKey(app, "l", ["meta"]);
     await expect(prompt).toBeFocused();
+    await expect(page.getByRole("tab", { name: "General", exact: true })).toBeVisible();
+    await hideSettings(page);
   });
 });
 

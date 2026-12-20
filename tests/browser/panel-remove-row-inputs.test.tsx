@@ -2,6 +2,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { notesWindow } from "./notesPanel";
+import { stageAtRest } from "./stack";
 import { openSize, openWindow } from "./window";
 
 /**
@@ -54,9 +55,11 @@ test("a Settings → Panels row removes its panel only after Remove in its quest
   bridge.answer("inf:plugins:remove", () => ({ removed: false, why: "unknown" }));
   await openSize();
   await openWindow(bridge);
-  // Escape on the list closes Settings, so each sequence starts from the list again.
+  // Escape on the list hides the Settings card, so each sequence starts from the list again.
   const openPanels = async () => {
     await userEvent.click(page.getByRole("button", { name: "Settings", exact: true }));
+    // Settings is a card on the stage (INF-330's plan); its rows take focus once it has arrived.
+    await stageAtRest();
     await userEvent.click(page.getByRole("tab", { name: m.panelSettingsPanels(), exact: true }));
     await expect.poll(row).not.toBeNull();
   };
@@ -83,6 +86,8 @@ test("a Settings → Panels row removes its panel only after Remove in its quest
   };
 
   const reset = async () => {
+    // A Settings card an Escape hid still holds its rows while it leaves the stage.
+    await expect.poll(() => document.querySelector('[data-stage-entry="outgoing"]')).toBeNull();
     for (let tries = 0; asks() && tries < 5; tries += 1) {
       (button(m.panelRemoveOk()) ?? button(m.panelRemoveCancel()))?.click();
       await settle();

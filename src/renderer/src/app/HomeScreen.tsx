@@ -4,6 +4,7 @@ import { FirstRunGate } from "./FirstRunGate";
 import { useListening } from "./HomeMate";
 import { useCardUp } from "./LastTurn";
 import { StageGreeting } from "./StageGreeting";
+import { settingsShown } from "./stack";
 import { CardLayer } from "./stage/CardLayer";
 import { useShellStore } from "./store";
 
@@ -24,9 +25,11 @@ export const HomeScreen = memo(function HomeScreen() {
   const emptied = useCallback(() => setLayerUp(false), []);
   const listening = useListening();
   const screenLabel = showCards ? "Working" : listening ? "Listening" : "Null state"; // i18n-exempt: not shown, screen name for the design tools
+  // One label names the screen: while its card is shown, Settings' own.
+  const settingsUp = useShellStore(settingsShown);
   return (
     <div
-      data-screen-label={screenLabel}
+      data-screen-label={settingsUp ? undefined : screenLabel}
       style={{ position: "absolute", inset: 0, pointerEvents: showCards ? "auto" : "none" }}
     >
       {!showCards && !greetingShown && <GateLayer open={gateOpen} />}

@@ -10,6 +10,7 @@ import { RevisionNavigation } from "../../cards/RevisionNavigation";
 import type { StageRole } from "../../cards/SurfaceReveal";
 import { CARD_MAX_HEIGHT, cardFloor } from "../../design/cards/ResponseCard";
 import { useCardKind } from "../../plugins/host";
+import { SettingsCard } from "../../settings/SettingsCard";
 import { ConversationCard } from "../ConversationCard";
 import { scrollShownCard } from "../cardStage";
 import { mainMessageRefusal } from "../composer";
@@ -145,7 +146,8 @@ export function EntrySurface({
           !entry.conversation &&
           !entry.browserTaskId &&
           !entry.crewmateTaskId &&
-          !entry.panelCard
+          !entry.panelCard &&
+          !entry.settings
         ? cardPresentation(entry)
         : "",
   );
@@ -250,6 +252,9 @@ export function EntrySurface({
       </Suspense>
     );
   }
+  // Settings stays in the first script (docs/renderer.md, "What the first
+  // frame loads"), so a press on its door draws its tabs in the same frame.
+  if (entry.settings) return <SettingsCard onDrawn={drew} />;
   if (entry.crewmateTaskId) {
     return (
       <Suspense fallback={null}>

@@ -14,6 +14,7 @@ import { MOCK_KEY_PROVIDER_ID, mockProviderOverrideModelsJson } from "./mockMode
 import { SPAWN_PROMPT_MARKER, STEER_PROMPT_MARKER } from "./mockProvider";
 import { reportLine, taskKey } from "./rails";
 import { readSavedData } from "./savedData";
+import { hideSettings } from "./settings";
 import { shownCard } from "./stack";
 import { focusOn, pressKey } from "./windowKeys";
 
@@ -289,7 +290,7 @@ test("connects two Antigravity accounts, runs the active one out, clicks the swi
       );
 
       // Close Settings back to the main stage.
-      await page.getByRole("button", { name: "Back", exact: true }).click();
+      await hideSettings(page);
       const input = page.getByRole("textbox", { name: "Task prompt" });
       await expect(input).toBeEnabled({ timeout: 20_000 });
       await input.click();

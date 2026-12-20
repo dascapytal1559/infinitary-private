@@ -66,6 +66,7 @@ import {
   TASK_BROWSER_CARD_MARKER,
   taskBrowserJourneys,
 } from "./scenarios/taskBrowserJourneys";
+import { hideSettings } from "./settings";
 import { cardReply, expectNoCard, SHOWN_ENTRY, showCard, shownCard } from "./stack";
 import {
   browserView,
@@ -374,7 +375,7 @@ test("a second Mac joins at its first launch, controls this Firstmate, rides out
         m.settingsDevicesVersionMark({ version }),
       );
       await expect(row.locator("[data-device-copy-versions]")).toHaveCount(0);
-      await pro.page.getByRole("button", { name: "Back", exact: true }).click();
+      await hideSettings(pro.page);
       await expect(pro.page.locator('[data-screen-label="Settings"]')).toHaveCount(0);
     });
 
@@ -420,7 +421,7 @@ test("a second Mac joins at its first launch, controls this Firstmate, rides out
       await expect(page.locator('[data-panel-state="open"] [data-device-link]')).toContainText(
         PAIRING_LINK_PREFIX,
       );
-      await page.getByRole("button", { name: "Back", exact: true }).click();
+      await hideSettings(page);
       await expect(page.locator('[data-screen-label="Settings"]')).toHaveCount(0);
     });
 

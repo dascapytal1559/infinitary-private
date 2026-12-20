@@ -4,7 +4,6 @@ import { isCardOverlayPage } from "../overlay/overlayPage";
 import { available, type Landing } from "./focusRecovery";
 import { typingTarget } from "./notTypingKeys";
 import { enterCard } from "./regions";
-import { useShellStore } from "./store";
 
 /**
  * Where focus lands when the control holding it goes away (docs/keyboard.md,
@@ -26,8 +25,6 @@ import { useShellStore } from "./store";
 let restedTyping = true;
 /** The shown card is coming but not ready yet: focus waits on the stage for it. */
 let waitingForCard = false;
-/** The typing fact when Settings opened, given back when it closes. */
-let typingBeforeSettings: boolean | null = null;
 
 const stage = () => document.querySelector<HTMLElement>("[data-stage]");
 
@@ -52,20 +49,9 @@ function trackRest(): () => void {
   };
   document.addEventListener("focusin", focusIn, true);
   document.addEventListener("pointerdown", pointerDown, true);
-  const unsubscribe = useShellStore.subscribe((s, previous) => {
-    if (s.view === previous.view) return;
-    if (s.view === "settings") typingBeforeSettings = restedTyping;
-    else if (previous.view === "settings" && typingBeforeSettings !== null) {
-      // Leaving Settings returns focus where it was: its controls are gone,
-      // and the fallback lands by the fact from before it opened.
-      restedTyping = typingBeforeSettings;
-      typingBeforeSettings = null;
-    }
-  });
   return () => {
     document.removeEventListener("focusin", focusIn, true);
     document.removeEventListener("pointerdown", pointerDown, true);
-    unsubscribe();
   };
 }
 

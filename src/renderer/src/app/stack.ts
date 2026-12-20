@@ -73,8 +73,9 @@ export type CenterView = (typeof CENTER_VIEWS)[number];
  * task's Crewmate tab (docs/task-card-tabs.md), or a panel's card - the
  * task board is the Tasks panel's (docs/task-board.md): one entry per task,
  * whichever of its tabs it shows, one per saved card, and any number of each
- * panel's cards, one per card id. The conversation is no entry of the stack:
- * it is a view of its own (`ConversationEntry`).
+ * panel's cards, one per card id, and Settings, one at most. The
+ * conversation is no entry of the stack: it is a view of its own
+ * (`ConversationEntry`).
  */
 /**
  * The views of a task's record entry: Info, Timeline, Cards, Files and Activity share
@@ -86,7 +87,8 @@ export type OpenRecord =
   | { pastCardId: string; from?: EntryFrom }
   | { browserTaskId: string; from?: EntryFrom | BrowserViewFrom; arrived?: string }
   | { crewmateTaskId: string; from?: EntryFrom }
-  | { panelCard: PanelCardEntry };
+  | { panelCard: PanelCardEntry }
+  | { settings: true };
 /**
  * The card one of a task's tabs was opened from (docs/task-card-tabs.md,
  * "From a card"): the key in the card's head, Show Info, Show Crewmate or
@@ -121,9 +123,12 @@ export type StackEntry = Card & {
   browserArrived?: string;
   crewmateTaskId?: string;
   panelCard?: PanelCardEntry;
+  /** Settings, the one card the window holds of it (docs/renderer.md, "Settings on the stage"). */
+  settings?: true;
 };
 
 export const CONVERSATION_ENTRY_ID = "conversation";
+export const SETTINGS_ENTRY_ID = "settings";
 export const panelCardEntryId = (panel: string, id: string) => `panel-card:${panel}/${id}`;
 
 type HeldEntry = Pick<StackEntry, "id"> &
@@ -140,6 +145,7 @@ type HeldEntry = Pick<StackEntry, "id"> &
       | "browserArrived"
       | "crewmateTaskId"
       | "panelCard"
+      | "settings"
     >
   >;
 
@@ -168,6 +174,7 @@ function heldEntry(held: OpenRecord): HeldEntry {
       crewmateTaskId: held.crewmateTaskId,
       width: "full",
     };
+  if ("settings" in held) return { id: SETTINGS_ENTRY_ID, settings: true, width: "full" };
   // As wide as its panel asked: the stack's own widths. Wide, the default, is
   // the stack's own default too - up to 800 px, giving way to the docks
   // before it folds them, as the task board and a record do.
@@ -219,13 +226,15 @@ export function conversationShown(
 /**
  * Whether words are found in a stage entry: a card, a past card, or a task's
  * record or Crewmate tab, or the conversation (docs/keyboard.md, "Finding in
- * the shown card"). A panel's card and a task's browser are not.
+ * the shown card"). A panel's card, a task's browser and Settings are not.
  */
 export function cardFindable(entry: {
   panelCard?: unknown;
   browserTaskId?: string | undefined;
+  settings?: true | undefined;
 }): boolean {
-  return !entry.panelCard && !entry.browserTaskId;
+  // Settings finds a setting with its own Find field.
+  return !entry.panelCard && !entry.browserTaskId && !entry.settings;
 }
 
 /** Whether a stage entry is a view the shell holds, not a card: the conversation among them. */
@@ -235,7 +244,16 @@ export const isHeldEntry = (entry: StackEntry | undefined): boolean =>
   entry?.conversation !== undefined ||
   entry?.browserTaskId !== undefined ||
   entry?.crewmateTaskId !== undefined ||
-  entry?.panelCard !== undefined;
+  entry?.panelCard !== undefined ||
+  entry?.settings !== undefined;
+
+export const isSettingsRecord = (held: OpenRecord): boolean => "settings" in held;
+
+/** Whether Settings is the entry the stage shows now. */
+export const settingsShown = (
+  s: Pick<StackState, "cards" | "cardIndex" | "heldBackCardIds" | "records"> &
+    Partial<Pick<StackState, "conversation" | "viewBand">>,
+): boolean => shownEntry(s)?.settings === true;
 
 export const isTaskTab = (held: OpenRecord, taskId: string): boolean =>
   ("taskId" in held && held.taskId === taskId) ||

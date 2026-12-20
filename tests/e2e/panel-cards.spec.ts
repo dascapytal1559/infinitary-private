@@ -17,6 +17,7 @@ import {
 } from "./panelCards";
 import { promptInput } from "./prompt";
 import { ADD_PANEL_PROMPT_MARKER, installPanel } from "./scenarios/installPanel";
+import { hideSettings } from "./settings";
 import { clickInBody, pager } from "./stack";
 import {
   commandSearch,
@@ -279,7 +280,7 @@ test.describe("a panel from elsewhere draws its cards walled off", () => {
     await test.step("the panels switch takes its cards back with it", async () => {
       await page.getByRole("button", { name: "Settings", exact: true }).click();
       await page.locator('[data-setting="your-panels"] [role="switch"]').click();
-      await page.getByRole("button", { name: "Back", exact: true }).click();
+      await hideSettings(page);
       await expect(panel).toHaveCount(0);
       await expect(page.locator("[data-panel-card]")).toHaveCount(0);
     });

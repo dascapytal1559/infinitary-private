@@ -15,11 +15,11 @@ function besideChip(chip: HTMLElement): HTMLElement | undefined {
   return after ?? others.at(-1);
 }
 
-/** The call's chip in the top bar, while Settings or a maximized card covers the message box. */
-export function CoveredCall({ covered, style }: { covered: boolean; style: React.CSSProperties }) {
+/** The call's chip in the top bar, while a maximized card covers the message box. */
+export function CoveredCall({ style }: { style: React.CSSProperties }) {
   const call = useCallFace();
   const maximized = useCardMaximized();
-  return call && (covered || maximized) ? (
+  return call && maximized ? (
     <CallChip call={call} style={style} leavesFocusTo={besideChip} />
   ) : null;
 }

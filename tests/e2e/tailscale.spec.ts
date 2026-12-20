@@ -14,6 +14,7 @@ import { ask, linkInTab, openDevices, selectDevice } from "./deviceFixtures";
 import { type HelperRun, startHelper } from "./helperRun";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
+import { hideSettings } from "./settings";
 import { pressKey } from "./windowKeys";
 
 /**
@@ -121,10 +122,7 @@ test("built-in Tailscale switch, sign-in, link address, caller label, and first-
 
     // First mate app_change for device-tailscale raises the consent card (never mutates directly),
     // and pressing Turn on Tailscale opens Devices and turns the switch on.
-    await page
-      .getByRole("button", { name: "Back", exact: true })
-      .click()
-      .catch(() => {});
+    await hideSettings(page).catch(() => {});
     await ask(page, "device-tailscale", { enabled: true });
     const turnOnButton = page.getByRole("button", { name: "Turn on Tailscale", exact: true });
     await expect(turnOnButton).toBeVisible();

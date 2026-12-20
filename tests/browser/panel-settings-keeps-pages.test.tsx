@@ -4,16 +4,19 @@ import { expect, test } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { fakeBridge } from "./bridge";
 import { freshHome, subscribed } from "./freshHome";
+import { hideSettings } from "./settingsCard";
+import { stageAtRest } from "./stack";
 import { openSize, openWindow } from "./window";
 
 /**
  * Outside request #2080: personal panels docked on both rails went blank and
  * loaded again after a trip to Settings, with their state, scroll place and
- * typed text gone, because Settings ended every panel frame. Settings now
- * folds the rails away instead: each frame keeps its element, its mount and
- * its document, the rail body keeps its scroll place, and while Settings is
- * open nothing on the rails takes Tab, F6 or the pointer, and Settings keeps
- * the whole width.
+ * typed text gone, because Settings ended every panel frame. Settings is a
+ * Full card on the stage (INF-330's plan), and at this window's width it
+ * folds the rails away as any card that needs their room does: each frame
+ * keeps its element, its mount and its document, the rail body keeps its
+ * scroll place, and while Settings is up nothing on the rails takes Tab or
+ * F6, and the stage keeps the whole width.
  */
 
 function panel(id: string, title: string, x: "left" | "right"): PersonalExtensionView {
@@ -100,7 +103,7 @@ test("Settings and back keeps every docked panel's frame, mount, page and scroll
 
   for (const [round, leave] of [
     ["escape", () => userEvent.keyboard("{Escape}")],
-    ["back", () => userEvent.click(page.getByRole("button", { name: "Back", exact: true }))],
+    ["hide", () => hideSettings()],
   ] as const) {
     const before = IDS.map((id) => {
       const frame = frameOf(id) as HTMLIFrameElement;
@@ -116,25 +119,32 @@ test("Settings and back keeps every docked panel's frame, mount, page and scroll
 
     await userEvent.click(page.getByRole("button", { name: "Settings", exact: true }));
     await expect.poll(() => document.querySelector("[data-settings-column]")).not.toBeNull();
-    // Settings keeps the whole width, and nothing on the rails is in reach.
+    // Esc hides the Settings card once it has arrived, as it hides any held card.
+    await stageAtRest();
+    // The stage keeps the whole width once the rails have folded, and nothing on the rails is in reach.
     const stage = document.querySelector<HTMLElement>("[data-stage]") as HTMLElement;
-    expect(stage.getBoundingClientRect().width).toBe(window.innerWidth);
-    for (const rail of document.querySelectorAll<HTMLElement>("[data-rail]")) {
-      expect(rail.inert).toBe(true);
-      expect(getComputedStyle(rail).visibility).toBe("hidden");
-    }
-    // Escape leaves from where Settings put focus; Back is a press, so the keys go first.
-    for (let press = 0; round === "back" && press < 12; press += 1) {
+    await expect.poll(() => stage.getBoundingClientRect().width).toBe(window.innerWidth);
+    // Folded rails slide shut and then hide, so no key reaches them.
+    for (const rail of document.querySelectorAll<HTMLElement>("[data-rail]"))
+      await expect.poll(() => getComputedStyle(rail).visibility).toBe("hidden");
+    // Escape leaves from where Settings put focus; Hide is a press, so the keys go first.
+    for (let press = 0; round === "hide" && press < 12; press += 1) {
       await userEvent.keyboard("{Tab}");
       expect(inRail()).toBeNull();
     }
-    for (let press = 0; round === "back" && press < 4; press += 1) {
+    for (let press = 0; round === "hide" && press < 4; press += 1) {
       await userEvent.keyboard("{F6}");
       expect(inRail()).toBeNull();
     }
 
     await leave();
-    await expect.poll(() => document.querySelector("[data-rail]:not([inert])")).not.toBeNull();
+    await expect
+      .poll(() =>
+        [...document.querySelectorAll<HTMLElement>("[data-rail]")].every(
+          (rail) => getComputedStyle(rail).visibility === "visible",
+        ),
+      )
+      .toBe(true);
     for (const { id, frame, mountId } of before) {
       expect(frameOf(id)).toBe(frame);
       expect(frame.getAttribute("data-frame-mount")).toBe(mountId);

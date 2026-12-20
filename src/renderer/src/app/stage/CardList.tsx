@@ -82,6 +82,7 @@ function heldHeading(entry: StackEntry): Omit<RowFacts, "chip" | "projects"> {
   if (entry.browserTaskId) return of(m.cardBrowserWord(), entry.browserTaskId);
   if (entry.crewmateTaskId) return of(m.taskTabCrewmate(), entry.crewmateTaskId);
   if (entry.panelCard) return of(entry.panelCard.title, undefined);
+  if (entry.settings) return of(m.shellTopBarSettings(), undefined);
   return of(entry.title || m.cardPastMeta(), undefined);
 }
 

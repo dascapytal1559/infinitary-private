@@ -37,6 +37,7 @@ import {
   isHeldEntry,
   newCardIndex,
   type StackEntry,
+  settingsShown,
   shownEntry,
   stackOf,
 } from "./stack";
@@ -531,7 +532,8 @@ const REFUSALS: Readonly<
   },
   "cards.sound": (s, facts) =>
     cardRefusal(s) ?? (facts.soundStrip ? null : m.refuseThisCardIsPlayingNoSound()),
-  "settings.open": (s) => (s.view === "settings" ? m.refuseSettingsIsAlreadyOpen() : null),
+  // A later ask moves Settings to the front; only Settings already shown has nowhere to go.
+  "settings.open": (s) => (settingsShown(s) ? m.refuseSettingsIsAlreadyOpen() : null),
   // From anywhere, Settings included: it goes to the Keyboard tab.
   "settings.keyboard": () => null,
   // On a Mac that controls another, its own arrangement (docs/view.md).

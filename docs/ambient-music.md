@@ -12,7 +12,7 @@ Settings → Appearance has a Sound group: an Ambient music switch, off on a fre
 Both are part of the window's look (`ambientMusic` and `ambientVolume` in `src/shared/preferences.ts`), which the core keeps in a row of their own, `ambient-music`, so an older build never meets them (`src/core/storage/settingsStore.ts`).
 The style is `ambientStyle`, kept in its own row, `ambient-style`, for the same reason; a style this build does not know, saved by a newer one, is kept and plays as Infinitary.
 A Mac controlling another keeps its own, as it keeps the rest of its look (`docs/view.md`), and a view from before the change is never sent them (`src/shared/contract-changes/ambient-music.md`, `ambient-style.md`).
-A 32 px sound button sits 6 px before Settings on the main screen, on or off; the Settings screen does not show it.
+A 32 px sound button sits 6 px before Settings on the main screen, on or off, and stays there while the Settings card is up.
 The button, its key and the switch are one on/off: pressing the button turns the switch on or off, and the switch shows what the button did.
 Off, its mark is four still dots in the muted foreground; on, it is the moving bars below ("How it plays").
 Rest the pointer on it or Tab to it, on or off, for its rest pill: the playing style's name, then the shared volume slider; the left and right arrows change the volume by 5 percentage points from the button and the slider.

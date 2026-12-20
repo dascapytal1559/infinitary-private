@@ -42,7 +42,7 @@ import {
   TOKEN,
 } from "./secretsFixtures";
 import { launchSecrets, type SecretsJourneyGlobal, secretsArea } from "./secretsHarness";
-import { settingsSection } from "./settings";
+import { settingsHide, settingsSection } from "./settings";
 import { cardMeta, shownCard } from "./stack";
 import { focusOn, pressKey, runFromSearch } from "./windowKeys";
 
@@ -569,8 +569,8 @@ test("saved decisions are made on the approval card and removed from Settings", 
     // The confirmation comes before the save, so wait for the decision itself to go.
     await expect.poll(saved).toBe(0);
     await expect(section).toContainText(SAVED_DECISION_WORDS.saved);
-    // A request's card shows beside the first mate, not over Settings, so go back.
-    const leave = page.getByRole("button", { name: "Back", exact: true });
+    // A request's card waits behind the Settings card, so hide Settings.
+    const leave = settingsHide(page);
     await focusOn(leave);
     await pressKey(leave, "Enter");
     await expect(section).toBeHidden();
@@ -583,8 +583,8 @@ test("saved decisions are made on the approval card and removed from Settings", 
     await runFromSearch(app, page, "settings.secrets");
     await secretsArea(page, "decisions");
 
-    // A request's card shows beside the first mate, not over Settings, so go back.
-    const back = page.getByRole("button", { name: "Back", exact: true });
+    // A request's card waits behind the Settings card, so hide Settings.
+    const back = settingsHide(page);
     await focusOn(back);
     await pressKey(back, "Enter");
     await expect(section).toBeHidden();

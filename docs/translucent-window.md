@@ -43,7 +43,7 @@ On a translucent window, and only there, Settings is retuned (`settings/settings
 - **The page dims.**
   While Settings shows, `design/styles.css` raises the body's one tint to `max(wash, 65%)`, fading over `--dur-med`, and leaving Settings fades it back.
   No second window-sized surface appears, and a wash above 65% is kept.
-  Below 65%, moving the Window wash slider shows no change until Settings closes.
+  Below 65%, moving the Window wash slider shows no change until the Settings card leaves the front.
 - **Boxes take 55% fills.**
   Inside the shown section, `--bg-1` and `--bg-2` are redefined as the theme's own value at 55% over clear, so every box Settings draws picks up the hue behind it; the chosen tab takes `--bg-1` at 55% and hover `--bg-1` at 35%.
 - **Rows group by section.**

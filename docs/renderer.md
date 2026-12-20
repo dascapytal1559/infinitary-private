@@ -206,7 +206,7 @@ Rapid paging never queues: an entry that never appeared is dropped, the drawing 
 A prepared or leaving body raises no action, link, picture or interaction, and the answers its form posts become the card's saved draft only once it is shown.
 The shell shares one focus fallback: when no usable focused control remains (removed, disabled, hidden or inert), focus goes straight to the available main prompt, never by way of incoming card controls or another pager arrow.
 A live control keeps focus, including the read-only reply field through a lone-card send.
-Settings and the first-launch gate do not recover to an absent or disabled prompt; returning home or enabling the prompt makes the fallback available again.
+The first-launch gate does not recover to an absent or disabled prompt; enabling the prompt makes the fallback available again.
 
 `useCardPresentation` owns the shell height.
 It measures again when one of the shown entry's own inputs changes size: a card's chrome and body contents, its thread's messages and reply, and any surface the held shell does not stretch, such as a task's Crewmate tab, whose streamed words grow it with no element added.
@@ -334,7 +334,7 @@ Both loops run through `useAnimationLoop` (`character/motion.ts`), which stops a
 - **The character is behind the card stack.**
   `HomeMate` sets it once the fade over `--dur-slow` has ended (`character/behindCards.ts`); only the home character's loops follow it.
 
-A stopped loop draws nothing once its canvas holds a picture; a canvas that mounted or was resized while unseen, coming back from Settings with a card up, say, draws once, so it is never blank when shown or read.
+A stopped loop draws nothing once its canvas holds a picture; a canvas that mounted or was resized while unseen, behind a card, say, draws once, so it is never blank when shown or read.
 The state name on the first mate's canvas and the crew's working and idle count stay current, because they are the signal, not the paint.
 Each changes only on an event, so the loop's `step` runs one frame that draws nothing when one comes: a prop of the first mate, a request on its channel (`character/emoteSignal.ts`, `character/flicker.ts`), or a change to the crew model.
 A state that ends on its own time, an emote or a submit's grace, steps again when it ends (`FirstmateMachine.nextChangeAt`).
@@ -375,7 +375,7 @@ An empty stack shows the first mate alone.
 The card layer writes the band to the stack slice (`viewBand`), where `sideBySide` turns `conversationShown` and `listRests` off: the conversation and the list keep their columns, and paging, focusing a card, a tile's card and a card leaving all show their entry in the card's column, the conversation staying open beside it (`reconcileStack`).
 A maximized card still covers the columns, in the room between any docked panels ("Maximized cards"), and Esc that restores it brings them back; a view key or a segment's press restores it too, then puts the keyboard in the column asked for.
 When fewer columns stand (a narrower window, a docked side panel, the app's Size, an emptied stack), the column the keyboard was last in decides, which the message box and the side panels leave as it was (`keepsConversation`, `stage/viewColumns.ts`): one view keeps the conversation, in front, only when it was last in it; two columns close it only when the list was, so from three it stays beside the card.
-While the card layer is down (Settings in front, the stack emptied) the stage stands one view by the same rule, so the empty stage shows the first mate alone with the message box centred.
+While the card layer is down (the stack emptied) the stage stands one view by the same rule, so the empty stage shows the first mate alone with the message box centred.
 The main message and its strip stand under the card's column, as the pager does (`cardColumnShift`, written by the card layer).
 Appearance → Show views side by side on wide windows (`appearance.sideBySideViews`, on by default) keeps one view at every width; it is saved in its own `side-by-side-views` row only while off (`docs/saved-data-compatibility.md`, "Side-by-side views").
 The switch lights every view on screen and underlines the column that holds the keyboard; a press on a segment puts the keyboard in its column (`focusColumn`), first opening the conversation or giving the list back where two columns need it.
@@ -440,7 +440,7 @@ The shown card's size control (the design skill's `components/cards/ResponseCard
 Which entry is maximized is the card layer's own state in `stage/CardLayer.tsx` (`MaximizedAt`, `src/renderer/src/cards/cardMaximize.ts`): the entry and the main message's focus request it was maximized under.
 Each newly shown entry starts from `appearance.defaultCardSize`; Usual retains the host's width, Wide and Full widen it through `openingCardWidth`, and Maximized seeds that entry's maximized state before it paints.
 A manual maximize or restore lasts for that visit only, including revisions, and a request to focus the main message restores it.
-Paging, the layer remounting after Settings, and restarting start from the saved default again; the default is persisted, never the per-visit override.
+Paging, the layer remounting after the stack emptied, and restarting start from the saved default again; the default is persisted, never the per-visit override.
 With Keep cards maximized on (`appearance.keepCardsMaximized`), `toggleSize` also saves the size it chose as `appearance.cardsMaximized`, and the layer seeds every newly shown entry maximized while that is true, so a maximize or restore (the button, Escape or the command) carries to every card until the next one.
 The prepared successor uses that same default so its document draws at its destination width.
 `entryView` places a maximized entry with `maximizedPlacement` (`cardGeometry.ts`): its stage (`maximizedStage`) less 32px, and an open thread beside it at its own width rule.
@@ -449,7 +449,7 @@ With no panel expanded the stage is the window and the rails fold away, collapse
 A task's browser walks the same stage (`requestPlacement`), and a task record, a past card, a panel's card and the conversation take `maximizedPlacement` as a card does.
 The stage's own fold for a Wide or Full card (`WIDE_CARD_ROOM`) is unchanged, so at 1,440px a Full card keeps the panels on the stage while a maximized one folds them.
 The layer then hangs 16px under the top bar instead of centring on `STAGE_TOP`, and sets `--card-max-height` (the window less the top bar, 32px of air and the pager's 40px lane) for everything inside it, so every card's cap (`CARD_MAX_HEIGHT`) and the task browser's page room read it; the shown entry also sets `--card-floor`, which its outer surface's floor (`cardFloor`) reads, so a short card fills the room.
-`html[data-card-maximized]` hides the main message and its notices (`design/styles.css`), which keep their state; the rails stay drawn unless the fold hides them, so F6 and the window's parts reach the open panels.
+`html[data-card-maximized]`, which a maximized Settings card never sets ("Settings on the stage"), hides the main message and its notices (`design/styles.css`), which keep their state; the rails stay drawn unless the fold hides them, so F6 and the window's parts reach the open panels.
 A rail lifted above the main message (`data-rail-lifted`) never stands beside a maximized card: the input shares a rail's columns only in a window whose room between the panels is far under 1,040px, where the panels fold.
 A maximized view still covers the side-by-side columns, and the Esc that restores it brings them back.
 The entry, its frame, its answers and its reply stay mounted: only the layer's style and the entry's widths change, the presentation shell's safety key counts the change so its height lands without easing, and the stage's lift transition is off for the drawing a change of size lands in.
@@ -469,6 +469,18 @@ Cards on the stage never carry the mark, so they lay out as before; a panel's ca
 The iPhone and iPad app's maximized card (an iPad on its side, an open Duo) sends no mark, so its body lays out as before.
 `tests/browser/card-maximize-wide.test.tsx` checks the layout at an ultrawide window.
 The keyboard side is `docs/keyboard.md` ("Cards and frames").
+
+## Settings on the stage
+
+Settings is one entry on the card stack, drawn at Full width (1,040px) above the main message as a card is, so the message box stays in reach while Settings is read (`settings/SettingsCard.tsx`).
+The window holds at most one: a held entry (`{ settings: true }` in `records`, entry id `settings`) that the gear, Open Settings (⌘,), a card's open-settings effect, `show-settings` and a panel's `point.openSettings` put at the front of the stack and show (`settingsToFront`, `stackActions.ts`); a later ask moves the same entry to the front, at the section it names.
+Those doors still ask for `view: "settings"`: the store's `settingsDoor` turns that write into the entry in the same write, so `view` rests at `home` and every door, one added later included, keeps working.
+Like a panel's card it is held at the front: cards that arrive meanwhile wait behind it, the pager and the list reach it, its minus and an Esc nothing in it used hide it (`closeHeldEntry`), and Open Settings refuses only while it is the shown entry.
+Inside, the Find field, the tab column and the sections are those Settings always drew; the screen fills the card's body under its title, the tab column scrolls on its own when it is taller than the card, and a section scrolls in the body.
+While the app runs Settings keeps the section and the scroll it was left at: shown again after Hide or the pager, it comes back there, unless its door names a section or a row; another section opens at its top.
+Maximized, it takes the maximized width but keeps its place and height above the main message, which stays drawn, unlike other maximized cards (`coversPrompt`, `stage/CardLayer.tsx`); the rails fold for it as for any Full card that needs their room.
+While it is shown it names the screen (`data-screen-label="Settings"`), and the home screen's own label steps aside.
+Only the desktop window draws it so; the phone apps keep their own Settings.
 
 ## Whole-window size (FI3-489)
 

@@ -686,7 +686,6 @@ describe("why a window command cannot run now", () => {
     const settings = { ...HOME, view: "settings" as const };
     expect(commandRefusal("cards.minimize", settings, CLEAR)).toBe("Settings is open");
     expect(commandRefusal("cards.next", settings, CLEAR)).toBe("Settings is open");
-    expect(commandRefusal("settings.open", settings, CLEAR)).toBe("Settings is already open");
     expect(commandRefusal("cards.minimize", { ...HOME, cards: [] }, CLEAR)).toBe(
       "No card is shown",
     );
@@ -694,6 +693,14 @@ describe("why a window command cannot run now", () => {
     expect(commandRefusal("cards.maximize", { ...HOME, cards: [] }, CLEAR)).toBe(
       "No card is shown",
     );
+  });
+
+  // INF-330's plan (desktop-card): Settings is a card on the stage; a later ask moves it to the front.
+  it("refuses Open Settings only while the Settings card is shown", () => {
+    const shown = { ...HOME, records: [{ settings: true as const }], cardIndex: 0 };
+    expect(commandRefusal("settings.open", shown, CLEAR)).toBe("Settings is already open");
+    expect(commandRefusal("settings.open", { ...shown, cardIndex: 1 }, CLEAR)).toBeNull();
+    expect(commandRefusal("settings.open", HOME, CLEAR)).toBeNull();
   });
 
   // INF-4002: one key both ways - every card aside, or on an empty stage every card put aside back.

@@ -33,6 +33,7 @@ import {
   indexKeeping,
   isHeldEntry,
   isPanelCard,
+  isSettingsRecord,
   isTaskTab,
   LIST_LEAST,
   listRests,
@@ -49,6 +50,7 @@ import {
   type RecordView,
   reconcileStack,
   returnedConversation,
+  SETTINGS_ENTRY_ID,
   type StackEntry,
   shownEntry,
   sideBySide,
@@ -400,6 +402,18 @@ function toFront(
           }
         : conversation,
     viewMove: covering ? moveTo(s, "stack", "depth") : s.viewMove,
+  };
+}
+
+/**
+ * Settings at the front of the stack, shown: the stage entry every door that
+ * opens Settings puts up (docs/renderer.md, "Settings on the stage"). An
+ * entry already up moves to the front, so a later ask moves it in place.
+ */
+export function settingsToFront(s: ShellState): Partial<ShellState> {
+  return {
+    ...toFront(s, { settings: true }, isSettingsRecord),
+    unreadCardIds: s.unreadCardIds.filter((id) => id !== SETTINGS_ENTRY_ID),
   };
 }
 

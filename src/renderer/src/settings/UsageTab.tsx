@@ -21,6 +21,7 @@ import {
 } from "@shared/usage";
 import { type KeyboardEvent, type RefObject, useEffect, useRef, useState } from "react";
 import { useCommandKeys } from "../app/keyHints";
+import { SETTINGS_ENTRY_ID } from "../app/stack";
 import { useShellStore } from "../app/store";
 import { KeyedText } from "../cards/TaskKey";
 import { Button, GroupedPills } from "../design";
@@ -280,12 +281,11 @@ export function UsageTab() {
 }
 
 /**
- * Leaves Settings for the main window with focus on the top bar's Wrapped
- * door, when the door opened the view (docs/usage.md, "The December door").
- * The door stays mounted through Settings, so it draws with the next frame.
+ * Hides the Settings card with focus on the top bar's Wrapped door, when the
+ * door opened the view (docs/usage.md, "The December door").
  */
 function leaveForDoor(): void {
-  useShellStore.setState({ view: "home" });
+  useShellStore.getState().closeHeldEntry(SETTINGS_ENTRY_ID);
   requestAnimationFrame(() => {
     const door = document.querySelector<HTMLElement>("[data-wrapped-door]");
     if (door) focusWithRing(door);

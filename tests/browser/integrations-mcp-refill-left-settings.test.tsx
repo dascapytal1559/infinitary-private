@@ -1,6 +1,7 @@
 import { INTEGRATIONS_MCP_WORDS } from "@shared/integrations";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { SETTINGS_ENTRY_ID } from "../../src/renderer/src/app/stack";
 import { useShellStore } from "../../src/renderer/src/app/store";
 import { arrive, US, waitingOnEu } from "./mcpRefill";
 
@@ -19,7 +20,7 @@ test("after Settings closed, a blank MCP form keeps the earlier wait and a card 
     settle.add(new Error("The sign-in was cancelled."));
     return clear();
   });
-  useShellStore.setState({ view: "home" });
+  useShellStore.getState().closeHeldEntry(SETTINGS_ENTRY_ID);
   await expect.poll(() => document.querySelector("[data-integration-mcp-form]")).toBeNull();
 
   useShellStore.setState({ view: "settings", settingsSection: "integrations" });

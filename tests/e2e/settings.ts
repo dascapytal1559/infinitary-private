@@ -48,6 +48,22 @@ export async function assertSettingsFits(page: Page) {
 }
 
 /**
+ * The Settings card's Hide (its minus): Settings is a card on the stage
+ * (docs/renderer.md, "Settings on the stage"), left as any card is.
+ */
+export function settingsHide(page: Page): Locator {
+  return page
+    .getByRole("region", { name: "Settings", exact: true })
+    .getByRole("button", { name: "Hide", exact: true });
+}
+
+/** Hides the Settings card with its Hide and waits until it has left the stage. */
+export async function hideSettings(page: Page): Promise<void> {
+  await settingsHide(page).click();
+  await expect(page.locator("[data-settings-card]")).toHaveCount(0);
+}
+
+/**
  * The shown Settings tab's page, by its tab's id in the built-in manifest
  * (`data-settings-section`), never by its label: Intelligence is
  * `subscriptions`.

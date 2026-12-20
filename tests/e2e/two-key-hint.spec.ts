@@ -4,6 +4,7 @@ import { keyWords } from "./desktop";
 import { launchApp } from "./launch";
 import { heroShot } from "./pictures";
 import { promptInput } from "./prompt";
+import { hideSettings } from "./settings";
 import {
   commandSearch,
   endRecording,
@@ -64,7 +65,7 @@ test("a plain first key shows its next keys at once, an arrow finishes a pair, a
         "free",
       );
       await endRecording(app, page, "Enter", ["shift"]);
-      await page.getByRole("button", { name: "Back", exact: true }).click();
+      await hideSettings(page);
       await expect(settingsShown).toHaveCount(0);
     });
 

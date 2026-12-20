@@ -20,6 +20,7 @@ import {
   DESTINATION_STORY_TITLE,
   destinationStory,
 } from "./scenarios/destinationStory";
+import { hideSettings } from "./settings";
 import { shownCard, stageAtRest } from "./stack";
 
 /**
@@ -93,7 +94,7 @@ test("a crewmate on an install signed in only to OpenRouter runs on an OpenRoute
           ),
         )
         .toBe(true);
-      await page.getByRole("button", { name: "Back", exact: true }).click();
+      await hideSettings(page);
       await expect(input).toBeVisible();
     });
 

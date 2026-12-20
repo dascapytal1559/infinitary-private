@@ -64,6 +64,6 @@ One rule, one summary and one way of opening serve every place; a card body's ke
   A click on the key, or Enter on it, opens the task's record at the front of the stack, even when a card waits for that task.
   Hide or Esc returns to the card the key was clicked from while that card is still shown.
   Tasks rows and board tiles instead show the waiting decision, deferred action or newest showable card, with the record as the fallback.
-  A key in Settings leaves Settings for the main view first.
+  A key in Settings opens the task in front of the Settings card, which waits behind it.
   Only the captain's own click or key opens a task; resting needs none.
   It is navigation, never a card action: it runs no effect, sends nothing to an author, and works on a past card too.

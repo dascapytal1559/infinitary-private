@@ -49,19 +49,16 @@ function useFinishedEver(asking: boolean): number {
  * first finished task, a "Wrapped 2026" pill; once Wrapped opened this
  * December, by any door, an icon for the rest of the month. Pressing it
  * opens Wrapped, and leaving Wrapped with Escape comes back here. A window
- * whose first mate is too old for Wrapped shows none, and none shows in
- * Settings.
+ * whose first mate is too old for Wrapped shows none.
  */
-export function WrappedDoor({ style, hidden }: { style?: React.CSSProperties; hidden: boolean }) {
-  // Mounted while Settings shows, drawing nothing, so leaving Settings
-  // draws the door at once instead of after a fresh summary read.
+export function WrappedDoor({ style }: { style?: React.CSSProperties }) {
   const now = useToday();
   const december = new Date(now).getMonth() === 11;
   const finishedEver = useFinishedEver(december);
   const openedOn = useShellStore((s) => s.usageWrappedOpened);
   const tooOld = useShellStore((s) => waitsForUpdate(s.thisMac));
   const door = tooOld ? null : wrappedDoor(now, finishedEver, openedOn);
-  if (door === null || hidden) return null;
+  if (door === null) return null;
   const open = () => {
     askWrapped("door");
     useShellStore.setState({ view: "settings", settingsSection: "usage" });

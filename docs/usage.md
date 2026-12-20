@@ -320,7 +320,7 @@ It reads "Wrapped 2026", the year the window's clock is in, until Wrapped opens 
 The rule is pure and shared (`wrappedDoor`, `src/shared/wrappedDoor.ts`): December runs from local December 1 00:00 through December 31, as Usage's days are local, and the window moves its clock on at each local midnight.
 Opening the view keeps that day (`appearance.usageWrappedOpened`, the `usage-wrapped-opened` row, `YYYY-MM-DD`), which a view sends only once its hello lists `usage-wrapped-opened`; a look written without it keeps the saved day.
 The window learns whether a task ever finished from Usage's own summary (`finishedEver`), read only in December and only until the first one shows.
-The door is hidden while Settings is open, and in a window whose first mate is too old for Wrapped.
+The door stays in the top bar while the Settings card is up, and is hidden in a window whose first mate is too old for Wrapped.
 The first mate can answer an ask to see Wrapped with a card whose action opens it (`{ kind: "open", target: "wrapped" }`); a view or phone whose hello does not list `card-open-wrapped` gets the card without that button.
 
 ## The tab
@@ -396,7 +396,7 @@ Its Values table, also a Tab stop, gives every day's median, middle half and tas
 Open Wrapped (`usage.wrapped`), with no default key, opens Usage's Wrapped view with focus on its Look; from the tab the Wrapped button at the end of the header, a Tab stop after Period and Work, does the same, and so does the top bar's December door, a Tab stop in the top bar, or a card's Open Wrapped.
 In the view Tab reaches Back to Usage, each number on the picture, then Look, Colors and Period, which take the arrows, Name on the picture, Reset numbers, Save picture… and Copy picture.
 Enter or Space on a number opens its menu with focus on the number shown there; the arrows, Home and End move through it, Enter or Space picks one and puts focus back on the number, Escape closes it onto the number, and Tab past it closes it.
-Escape anywhere else in the view leaves for Usage with focus on the Wrapped button; a view the top bar's door opened leaves Settings instead, with focus back on the door.
+Escape anywhere else in the view leaves for Usage with focus on the Wrapped button; a view the top bar's door opened hides the Settings card instead, with focus back on the door.
 Tab reaches See more under the recent tasks, past their keys; Enter or Space adds the next ten and puts focus on the first of them, and the count under the list is announced.
 
 ## Tests

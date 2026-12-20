@@ -32,6 +32,7 @@ import { redirectGitClones } from "./homeFixtures";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { heroShot, regionShot } from "./pictures";
+import { settingsHide } from "./settings";
 import { expectNoCard, shownCard } from "./stack";
 import { pressKey } from "./windowKeys";
 
@@ -235,7 +236,7 @@ test("signs in to Bitbucket with an API token, refuses a bad one, clones a liste
     // asks to sign in again. A new token from the row takes the card down.
     const signInAgain = forgeSignInTitle(BITBUCKET.name);
     stub.revokeFirstKey();
-    await pressKey(page.getByRole("button", { name: "Back", exact: true }), "Enter");
+    await pressKey(settingsHide(page), "Enter");
     await page.evaluate(() => window.infinitary.forges.projects("bitbucket.org").catch(() => []));
     await expect(shownCard(page, signInAgain)).toBeVisible({ timeout: 30_000 });
     // It names what stops on Bitbucket: the pull requests the app opens, checks and merges there.

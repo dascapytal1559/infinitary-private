@@ -1,7 +1,15 @@
 import type { ThisMac } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
 import type { CommandId } from "@shared/keyboard";
-import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  type RefObject,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
 import { useRestLabel } from "../design";
@@ -19,7 +27,7 @@ import { SETTINGS_TOP_PAD_PX } from "./settingRows";
 import { useSettingsLanding } from "./settingsLanding";
 
 /**
- * Settings as a shell state (not a route). The tabs are the
+ * Settings, drawn inside its card on the stage (./SettingsCard.tsx). The tabs are the
  * `settings-section` registry in display order (docs/ui-plugins.md): the
  * app's own General, Appearance, Panels, Keyboard, Projects, Intelligence
  * and the rest, and gated Observe, arrive through the built-in manifest
@@ -96,6 +104,66 @@ export function sectionsFor<T extends Pick<SettingsSectionContribution, "onAView
   return sections.filter((section) => showsSection(thisMac, section));
 }
 
+/**
+ * Where Settings was left, kept while the app runs (docs/renderer.md,
+ * "Settings on the stage"): its section and how far it was scrolled, given
+ * back when its card comes up again after Hide or the pager unmounted it.
+ */
+const kept: { tab: string | null; scrollTop: number } = { tab: null, scrollTop: 0 };
+
+/**
+ * Gives the screen back the scroll it was left at. A section draws its rows
+ * after reads, so the page grows after it mounts: the place is given again
+ * each time the column grows, with the browser's scroll anchoring off, which
+ * would otherwise move the place by what grew above it, until the captain
+ * scrolls, presses or types there. A door that names a section or a row
+ * starts afresh.
+ */
+function useKeptScroll(
+  screen: RefObject<HTMLDivElement | null>,
+  column: RefObject<HTMLDivElement | null>,
+): { restoring: RefObject<boolean>; stop: RefObject<() => void> } {
+  const restoring = useRef(true);
+  const stop = useRef<() => void>(() => {
+    restoring.current = false;
+  });
+  useLayoutEffect(() => {
+    const region = screen.current;
+    const grows = column.current;
+    const s = useShellStore.getState();
+    const target = s.settingsSection || s.settingsLanding ? 0 : kept.scrollTop;
+    kept.scrollTop = target;
+    restoring.current = !!region && !!grows && target !== 0;
+    if (!region || !grows || target === 0) return;
+    const give = () => {
+      region.scrollTop = target;
+    };
+    const observer = new ResizeObserver(give);
+    let ended = false;
+    const end = () => {
+      if (ended) return;
+      ended = true;
+      restoring.current = false;
+      observer.disconnect();
+      region.style.overflowAnchor = "";
+    };
+    stop.current = end;
+    region.style.overflowAnchor = "none";
+    give();
+    observer.observe(grows);
+    region.addEventListener("wheel", end, { passive: true });
+    region.addEventListener("pointerdown", end);
+    region.addEventListener("keydown", end);
+    return () => {
+      end();
+      region.removeEventListener("wheel", end);
+      region.removeEventListener("pointerdown", end);
+      region.removeEventListener("keydown", end);
+    };
+  }, [screen, column]);
+  return { restoring, stop };
+}
+
 export function SettingsScreen() {
   const thisMac = useShellStore((s) => s.thisMac);
   const offered = sectionsFor(
@@ -103,7 +171,7 @@ export function SettingsScreen() {
     thisMac,
   );
   const requestedSection = useShellStore((s) => s.settingsSection);
-  const [tabId, setTabId] = useState<string | null>(null);
+  const [tabId, setTabId] = useState<string | null>(() => kept.tab);
   useEffect(() => {
     if (!requestedSection) return;
     setTabId(requestedSection);
@@ -113,9 +181,18 @@ export function SettingsScreen() {
   const changed = useRef(hasShellPainted());
   const tab = offered.find((section) => section.id === tabId) ?? offered[0];
   if (previousTab.current !== undefined && previousTab.current !== tab?.id) changed.current = true;
+  const screen = useRef<HTMLDivElement>(null);
+  const column = useRef<HTMLDivElement>(null);
+  const { restoring, stop: stopRestoring } = useKeptScroll(screen, column);
   useEffect(() => {
+    // Another section opens at its top; the kept scroll is the section's it was left on.
+    if (previousTab.current !== undefined && previousTab.current !== tab?.id && screen.current) {
+      stopRestoring.current();
+      screen.current.scrollTop = 0;
+    }
     previousTab.current = tab?.id;
-  }, [tab?.id]);
+    if (tab?.id) kept.tab = tab.id;
+  }, [tab?.id, stopRestoring]);
   const ids = useId();
   const tabDomId = (id: string) => `${ids}-tab-${id}`;
   const panelDomId = `${ids}-panel`;
@@ -142,15 +219,18 @@ export function SettingsScreen() {
   };
   return (
     <div
+      ref={screen}
       data-screen-label="Settings"
+      onScroll={(event) => {
+        if (!restoring.current) kept.scrollTop = event.currentTarget.scrollTop;
+      }}
       style={{
-        // The scroll region starts where the top bar ends (52px), so a row
-        // never slides under the title; the column still begins at 64.
+        // The scroll region fills the card's body under its chrome, so a
+        // row never slides under the title. A size container, so the tab
+        // column and a frame section read its height (settingsScreen.css).
         position: "absolute",
-        top: 52,
-        right: 0,
-        bottom: 0,
-        left: 0,
+        inset: 0,
+        containerType: "size",
         paddingTop: SETTINGS_TOP_PAD_PX,
         display: "flex",
         justifyContent: "center",
@@ -164,7 +244,7 @@ export function SettingsScreen() {
         scrollbarGutter: "stable",
       }}
     >
-      <div data-settings-column style={settingsColumnStyle()}>
+      <div ref={column} data-settings-column style={settingsColumnStyle()}>
         <SharingAsk />
         <div style={{ display: "flex", alignItems: "flex-start", gap: TAB_GAP_PX }}>
           <div
@@ -332,15 +412,15 @@ export function tabStep(key: string, at: number, count: number): number | null {
 
 /**
  * A Tier-2 section: its template mounted in the frame vehicle, filling the
- * section's height beside the tab column (top bar 64 + column pad 8 +
- * bottom pad 48 = 120), with the plugin's declared reads as its whole
- * data surface and no actions - a settings frame is display-only.
+ * card's room beside the tab column (column pad 8 + bottom pad 48 = 56
+ * under the screen's own top pad), with the plugin's declared reads as its
+ * whole data surface and no actions - a settings frame is display-only.
  */
 function FrameSection({ section }: { section: SettingsSectionContribution }) {
   const theme = useShellStore((s) => s.theme);
   if (!section.frame) return null;
   return (
-    <div data-settings-frame={section.id} style={{ height: "calc(100vh - 120px)", minHeight: 480 }}>
+    <div data-settings-frame={section.id} style={{ height: "calc(100cqh - 56px)", minHeight: 320 }}>
       <FrameMount
         title={section.label}
         template={section.frame}

@@ -3,13 +3,14 @@ import { page, userEvent } from "vitest/browser";
 import { fakeBridge } from "./bridge";
 import { freshHome, subscribed } from "./freshHome";
 import { messageBox } from "./prompt";
+import { hideSettings } from "./settingsCard";
 import { openSize, openWindow } from "./window";
 
 /**
  * One fallback for the whole shell (`guardLostFocus`,
  * src/renderer/src/app/focusRecovery.ts; docs/keyboard.md): with no usable
  * focused control, focus returns to the available main message, and a live
- * destination is left alone. One fresh window: Back from Settings first,
+ * destination is left alone. One fresh window: Settings' Hide first,
  * before anything asked for focus, then the fallback itself against every
  * way a control stops being usable, including through its ancestors.
  */
@@ -40,9 +41,9 @@ test("focus lost to an unavailable control returns to the main message, and a li
   await openWindow(bridge);
   await expect.poll(() => messageBox()?.disabled).toBe(false);
 
-  // Section: Back from Settings returns focus to the main input without a previous request.
+  // Section: hiding the Settings card returns focus to the main input without a previous request.
   await userEvent.click(page.getByRole("button", { name: "Settings", exact: true }));
-  await userEvent.click(page.getByRole("button", { name: "Back", exact: true }));
+  await hideSettings();
   await expect.poll(mainMessageFocused).toBe(true);
 
   // Section: the shared fallback handles unavailable controls but leaves a live destination alone.

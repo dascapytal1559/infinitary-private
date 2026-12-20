@@ -6,6 +6,7 @@ import {
 import { createRoot } from "react-dom/client";
 import { expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
+import { SETTINGS_ENTRY_ID } from "../../src/renderer/src/app/stack";
 import { useShellStore } from "../../src/renderer/src/app/store";
 import { DeviceForgeRows } from "../../src/renderer/src/settings/DeviceForgeRows";
 import { ComputerAccountGroups } from "../../src/renderer/src/settings/DeviceSignIns";
@@ -561,12 +562,12 @@ test("a card's sign-in for a computer that has not reported yet waits there, sta
       .toEqual([["seat", { deviceId: "work" }]]);
     // One still kept when Settings closes starts nothing on a later visit.
     useShellStore.setState({ accountArrival: { group: "elsewhere", accountId: "seat" } });
-    useShellStore.getState().setView("home");
+    useShellStore.getState().closeHeldEntry(SETTINGS_ENTRY_ID);
     expect(useShellStore.getState().accountArrival).toBeNull();
   } finally {
     root.unmount();
     mount.remove();
-    useShellStore.setState({ view: "home", accountArrival: null });
+    useShellStore.setState({ records: [], accountArrival: null });
   }
 });
 

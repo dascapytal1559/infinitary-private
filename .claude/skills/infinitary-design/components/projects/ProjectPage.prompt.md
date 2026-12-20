@@ -57,6 +57,6 @@ Its page has Back, the heading and one box with its read-only rows, and no Proje
 
 **Leaving.**
 Escape on a page goes back to the list, with focus on that project's line; Back does the same.
-Escape on the list closes Settings.
-Leaving Settings and coming back shows the list; no key opens a project's page.
+Escape on the list hides the Settings card.
+Hiding Settings and coming back shows the list; no key opens a project's page.
 Removing a project's last repository goes back to the list.

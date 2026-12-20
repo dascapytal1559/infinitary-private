@@ -405,6 +405,10 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     requestColumns,
   };
   const view = card ? entryView(card, pastRead, facts, maximized) : undefined;
+  // A maximized Settings card keeps the message box under it, where any
+  // other maximized card puts it aside (docs/renderer.md, "Settings on the
+  // stage"): it takes the stage's width at a card's own height.
+  const coversPrompt = maximized && card?.settings !== true;
   const folded = !listing && (view?.folded ?? false);
   // A panel asked into sight over this entry (`askPanelRoom`), as Find a task
   // asks the Tasks panel, takes its docks back: the entry gives up what folds
@@ -430,14 +434,14 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     if (cardId) root.setAttribute("data-card-stack-open", "");
     else root.removeAttribute("data-card-stack-open");
     foldRails("card", foldsRails);
-    if (maximized) root.setAttribute("data-card-maximized", "");
+    if (coversPrompt) root.setAttribute("data-card-maximized", "");
     else root.removeAttribute("data-card-maximized");
     return () => {
       foldRails("card", false);
       root.removeAttribute("data-card-stack-open");
       root.removeAttribute("data-card-maximized");
     };
-  }, [foldsRails, cardId, maximized]);
+  }, [foldsRails, cardId, coversPrompt]);
   // The ask is answered once, on a layout that measured the panel it brought
   // out of its collapse: this render's may predate it, and `useShellLayout`
   // has then already asked for the render that reads it. An ask over an
@@ -1311,6 +1315,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           ...(stage.revealed &&
           !listing &&
           !card.panelCard &&
+          !card.settings &&
           !card.browserTaskId &&
           !card.crewmateTaskId
             ? { scroll: (dir: 1 | -1) => scrollBody(cardId, dir) }
@@ -1419,7 +1424,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
             transition: DEPTH_EASE,
           }
         : { position: "relative", scale: "1", opacity: 1, transition: DEPTH_EASE };
-  // While maximized, Tab and ⇧Tab go round the card and its pager (`FocusEdge`):
+  // While maximized over the message box, Tab and ⇧Tab go round the card and its pager (`FocusEdge`):
   // a guard reached from inside the layer passes focus to the card's far end,
   // and one reached from a side panel beside it to its own near end.
   const focusRound = (edge: "head" | "foot") => {
@@ -1501,9 +1506,10 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
             position: "fixed",
             left: fromStageCentre(cardPlace ? cardPlace.left + cardPlace.width / 2 : 0),
             // Lifted by half the composer's growth (docs/composer.md); a
-            // maximized card hangs under the top bar instead.
-            top: maximized ? MAXIMIZED_TOP : STAGE_TOP,
-            transform: maximized ? "translateX(-50%)" : "translate(-50%,-50%)",
+            // maximized card hangs under the top bar instead, but Settings,
+            // which keeps the message box, stays over it.
+            top: coversPrompt ? MAXIMIZED_TOP : STAGE_TOP,
+            transform: coversPrompt ? "translateX(-50%)" : "translate(-50%,-50%)",
             width: listing ? listWidth : layerView.width,
             // The pair fits by construction; a lone card also gets the
             // synchronous symmetric ceiling while script catches up.
@@ -1511,11 +1517,11 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
             // Replacement bodies mount at their destination width; geometry
             // belongs only to the measured shell's height.
             transition: maximized || sizeChanged ? "none" : STAGE_LIFT_EASE,
-            ...(maximized ? { "--card-max-height": maximizedHeight(shown.length > 1) } : {}),
+            ...(coversPrompt ? { "--card-max-height": maximizedHeight(shown.length > 1) } : {}),
           } as CSSProperties
         }
       >
-        {maximized && <FocusEdge onFocus={() => focusRound("head")} />}
+        {coversPrompt && <FocusEdge onFocus={() => focusRound("head")} />}
         <CardStack
           index={index}
           count={shown.length}
@@ -1636,7 +1642,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
             />
           )}
         </CardStack>
-        {maximized && <FocusEdge onFocus={() => focusRound("foot")} />}
+        {coversPrompt && <FocusEdge onFocus={() => focusRound("foot")} />}
       </div>
       {conversationPlace && (
         <div

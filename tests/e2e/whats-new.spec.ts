@@ -14,7 +14,7 @@ import { askFirstmate } from "./lastTurn";
 import { launchApp } from "./launch";
 import { APP_CATALOG_PROMPT_MARKER } from "./mockProvider";
 import { promptInput } from "./prompt";
-import { settingRow } from "./settings";
+import { hideSettings, settingRow } from "./settings";
 import { SHOWN_ENTRY, shownCardFrame, stageAtRest } from "./stack";
 import { MAC_ONLY_TAG } from "./tags";
 import {
@@ -238,7 +238,7 @@ test("What's new brings the release note back from the Help menu, command search
       await expect(keyboard.row("whats-new.show")).toHaveAttribute("data-keyboard-changed", "true");
       if (HAS_APP_MENU)
         expect(await menuItemAccelerator(app, "whats-new")).toBe("Command+Control+N");
-      await page.getByRole("button", { name: "Back", exact: true }).click();
+      await hideSettings(page);
       await expect(promptInput(page)).toBeVisible();
       await pressWindowKey(app, "n", ["meta", "control"]);
       await expect(pastNote).toBeVisible();
