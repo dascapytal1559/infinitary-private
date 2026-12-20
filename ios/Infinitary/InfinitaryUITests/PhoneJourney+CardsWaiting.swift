@@ -43,6 +43,8 @@ extension PhoneJourney {
         let foot = app.staticTexts["thread-waiting"]
         XCTAssertTrue(foot.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertEqual(foot.label, line)
+        // The card turns over to its thread, so the picture waits for the turn to end.
+        waitForSteadyTarget(foot)
         picture("2-thread-says-what-it-waits-for")
 
         tab("Tasks")
@@ -62,6 +64,10 @@ extension PhoneJourney {
         tapOnPhone(rows[0])
         XCTAssertTrue(cardHeading(title).waitForPresence(timeout: 20), app.debugDescription)
         XCTAssertTrue(app.buttons[choice].waitForPresence(timeout: 10), app.debugDescription)
+        // The card fades in with its body, so the picture waits for the body and its choices to hold still.
+        waitForShownBodyRevealed()
+        waitForSteadyTarget(app.buttons[choice])
+        XCTAssertTrue(app.buttons[choice].isEnabled, app.debugDescription)
         picture("4-opened-from-its-row")
 
         _ = try await home("card-waits-end")
