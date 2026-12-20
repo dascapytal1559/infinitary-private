@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "keep-links-test-free-bridge-address",
+      "reason": "The connection's loopback link test shows its virtual machine bridge at an address this computer does not hold, so it passes while Docker Desktop runs. The app is unchanged."
+    }
+  ]
+}
