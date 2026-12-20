@@ -1,7 +1,9 @@
 import InfinitaryKit
 import SwiftUI
 
-/// The accepted phone Settings plan: the desktop's section names and order, each opening in this same sheet.
+/// The accepted phone Settings plan: the desktop's section names and order, each opening in this same card.
+/// INF-330's approved plan, part phone-card (docs/ios.md, "Settings on Home"): Settings is one card on Home, above the
+/// message box, so the box stays usable while Settings is read. Its place lives in `PhoneSettingsCardModel`.
 /// INF-2820 piece 1: Your computer leads the list, the computer's own page with Leave and Forget (`PhoneComputerPage`);
 /// Theme and approvals keep their existing owners.
 /// INF-3563: Projects, Intelligence, Runbooks, Usage and Automation are the computer's own pages in the computer's
@@ -11,17 +13,26 @@ import SwiftUI
 /// This phone or This iPad (this device's own), so each setting has one place and General and Devices are gone.
 struct PhoneSettingsSheet: View {
     let session: ReadOnlySession
-    /// Where the sheet is asked to show: read as it opens, and again on each later ask while it shows, such as a
-    /// panel's `point.openSettings`, Command-Comma for the list and Command-I or the reach line for Your computer.
-    let request: PhoneSettingsRequest
+    /// Where the card shows and what it keeps while the app runs: every door asks it, such as a panel's
+    /// `point.openSettings`, the gear and Command-Comma, and Command-I or the reach line for Your computer.
+    let card: PhoneSettingsCardModel
+    /// Whether Home shows this card. Beside the shown card it is its surface and title, and reads nothing.
+    let shown: Bool
+    let row: PhoneCardRow
     let model: PhoneModel
-    /// The workspace's panels, which put up the Knowledge card the Knowledge row opens (`PhonePanelsModel.showKnowledge`).
-    let panels: PhonePanelsModel?
-    /// What Your computer's choices do once Settings has closed (`PhoneComputerPage`).
+    /// What Your computer's choices do once Settings has left Home (`PhoneComputerPage`).
     let leave: (ReadOnlySession) -> Void
     let forget: (String) -> Void
     let add: (PhoneAddWay) -> Void
-    @Environment(\.dismiss) private var dismiss
+    /// The minus: the card leaves Home and keeps its place.
+    @Environment(\.phoneCloseSettings) private var dismiss
+    /// The workspace's panels, whose Knowledge browser the Knowledge page draws.
+    @Environment(PhonePanelsModel.self) private var panels: PhonePanelsModel?
+    @Environment(PhoneMessageContext.self) private var messageContext
+    /// A text field of a page is being typed in, as `phoneSettingsField` reaches it from the card.
+    @FocusedValue(\.phoneSettingsField) private var fieldFocused
+    /// The card's surface as drawn, which the plain edges beside it take while it is the shown card.
+    @State private var cardHeight: CGFloat = 0
     @Environment(PhoneSecrets.self) private var secrets: PhoneSecrets?
     @Environment(PhoneAppearance.self) private var appearance: PhoneAppearance?
     @Environment(PhoneGoogle.self) private var google: PhoneGoogle?
@@ -40,76 +51,33 @@ struct PhoneSettingsSheet: View {
     /// Which About link the keyboard rings; none until Tab is pressed.
     @State private var aboutRing: String?
     @Environment(\.openURL) private var openURL
-    @State private var section: Section?
+    /// The section shown, or nil for the list, kept on the card past its minus.
+    private var section: Section? {
+        get { card.section }
+        nonmutating set { card.section = newValue }
+    }
     /// The pages opened inside a section, outermost first: an automation, its review, a project.
-    @State private var path: [Detail] = []
-    @State private var lastSection: Section = .computer
+    private var path: [Detail] {
+        get { card.path }
+        nonmutating set { card.path = newValue }
+    }
+    private var lastSection: Section {
+        get { card.lastSection }
+        nonmutating set { card.lastSection = newValue }
+    }
     /// The side the list shows; a page opened on the other side, from a panel or a key, shows its own side on Back.
-    @State private var side: Side = .computer
+    private var side: Side {
+        get { card.side }
+        nonmutating set { card.side = newValue }
+    }
     @State private var browsing = false
     @Environment(\.layoutDirection) private var layoutDirection
     /// The page last read for, so a page reads at once as it opens and a burst of changes reads once.
     @State private var followed: Place?
 
-    /// Whose settings the list shows: the computer's, under the switch's First mate, or this device's own.
-    private enum Side: Hashable { case computer, phone }
-
-    private enum Section: String, CaseIterable {
-        case computer, projects, intelligence, runbooks, usage, automation, knowledge, features, integrations
-        case notifications, appearance, approvals, about
-        var id: String { rawValue }
-
-        var side: Side {
-            switch self {
-            case .computer, .projects, .intelligence, .runbooks, .usage, .automation, .knowledge, .features, .integrations: .computer
-            case .notifications, .appearance, .approvals, .about: .phone
-            }
-        }
-
-        /// The section's name: the phone's own word for its own sections, and for each of the computer's pages the
-        /// computer's own name for that Settings tab.
-        var title: String {
-            switch self {
-            case .computer: PhoneMessages.phoneComputerTitle()
-            case .projects: PhoneMessages.panelSettingsProjects()
-            case .intelligence: PhoneMessages.panelSettingsIntelligence()
-            case .runbooks: PhoneMessages.panelSettingsRunbooks()
-            case .usage: PhoneMessages.panelSettingsUsage()
-            case .automation: PhoneMessages.panelSettingsAutomation()
-            case .knowledge: PhoneMessages.panelSettingsKnowledge()
-            case .features: PhoneMessages.panelSettingsFork()
-            case .integrations: PhoneMessages.phoneSettingsIntegrations()
-            case .notifications: PhoneMessages.phoneSettingsNotifications()
-            case .appearance: PhoneMessages.phoneSettingsAppearance()
-            case .approvals: PhoneMessages.phoneSettingsSecretsApprovals()
-            case .about: PhoneMessages.phoneSettingsAbout()
-            }
-        }
-
-        /// The computer's page behind the section, where it has one.
-        var live: PhoneSettings.Section? {
-            switch self {
-            case .projects: .projects
-            case .intelligence: .intelligence
-            case .runbooks: .runbooks
-            case .usage: .usage
-            case .automation: .automation
-            case .features: .features
-            case .computer, .integrations, .notifications, .appearance, .approvals, .about, .knowledge: nil
-            }
-        }
-
-        /// How often the computer's own page reads again with nothing said: its accounts and its automations.
-        var readsEvery: Duration? {
-            switch self {
-            case .intelligence: .seconds(10)
-            case .automation: .seconds(30)
-            default: nil
-            }
-        }
-    }
-
-    private enum Detail: Hashable { case rule(String), review(String), project(String) }
+    private typealias Side = PhoneSettingsCard.Side
+    private typealias Section = PhoneSettingsCard.Section
+    private typealias Detail = PhoneSettingsCard.Page
 
     private struct Place: Hashable {
         let section: Section?
@@ -134,52 +102,90 @@ struct PhoneSettingsSheet: View {
     static var version: String { PhoneAppVersion.current ?? "0 (0)" }
 
     var body: some View {
-        NavigationStack {
-            // One navigation content owner keeps exactly one close button on every page, with no inherited toolbar items.
-            ZStack { content }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .phoneTitle(title)
-                .toolbar {
-                    ToolbarItem(placement: closePlacement) { closeButton }
-                    if section != nil {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button { back() } label: { backLook }
-                            .keyboardShortcut("[", modifiers: .command)
-                            .accessibilityLabel(backLabel)
-                            .accessibilityIdentifier("phone-settings-back")
-                        }
-                    }
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                head
+                if shown {
+                    ZStack { content }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 }
+            }
+            .frame(maxWidth: .infinity, maxHeight: shown ? .infinity : nil, alignment: .topLeading)
+            .phoneCardSurface()
+            // A page's text field speaks for the card as a panel card's page does, so the message box steps aside.
+            .focusedValue(\.phoneSettingsField, true)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("phone-settings-card")
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardHeight = $0 }
+            // The card takes the stage's room before the space under it, which only fills what the card leaves.
+            .layoutPriority(1)
+            Spacer(minLength: 0)
         }
-        // The bar's Command-Comma behind the sheet does not answer while the sheet shows, so the sheet keeps its own
-        // for docs/ios.md's rule that Command-Comma opens the list from any page.
-        .background {
-            Button(PhoneMessages.phoneCommonSettings()) { arrive(PhoneSettingsRequest(place: .list)) }
-                .keyboardShortcut(",", modifiers: .command).hidden()
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .onChange(of: shown ? cardHeight : nil, initial: true) { _, height in if let height { row.height = height } }
+        .onChange(of: shown, initial: true) { _, shown in card.inFront = shown }
+        // Only the shown card speaks for a text box in it, as a panel's card does (`PhonePanelCardPane`).
+        .onChange(of: shown && typing, initial: shown) { was, typing in
+            if shown || was { messageContext.panelCardTyping = typing }
         }
+        .onDisappear { if shown { messageContext.panelCardTyping = false; card.inFront = false } }
         // INF-3454: Integrations shows once the computer answered its connections; one that cannot hides it.
-        .task(id: session.contact) { await google?.refresh() }
-        .task(id: watch) { await follow() }
-        // A page the computer stopped answering leaves the list, and the sheet with it.
-        .onChange(of: shown) { _, shown in
-            if let section, !shown.contains(section), !waiting(section) { path = []; settings?.closeRule(); self.section = nil }
+        .task(id: shown ? session.contact : nil) { if shown { await google?.refresh() } }
+        .task(id: shown ? watch : nil) { if shown { await follow() } }
+        // A page the computer stopped answering leaves the list.
+        .onChange(of: shown ? listed : nil) { _, listed in
+            if let listed, let section, !listed.contains(section), !waiting(section) { path = []; settings?.closeRule(); self.section = nil }
         }
-        .onAppear { arrive(request) }
-        .onChange(of: request) { _, request in arrive(request) }
+        .onChange(of: card.state.asks, initial: true) { _, _ in arrived() }
         .font(PhoneFont.body).foregroundStyle(PhoneTheme.text).tint(PhoneTheme.accent)
-        // The switch and eight rows do not fit half a screen: Settings opens at full height, with no half stop on the way down.
-        .presentationDragIndicator(.visible).phoneSheetSurface()
+    }
+
+    /// A text box in the card holds the keyboard: a field on one of its pages, or the Knowledge browser's own.
+    private var typing: Bool {
+        (messageContext.keyboardUp && fieldFocused == true) || (section == .knowledge && panels?.knowledgeHost?.typing == true)
+    }
+
+    /// The card's title row, as a panel's card draws one: Back once a section is open, the page's name, and while it
+    /// shows Maximize card on an iPad and the minus, which takes the card off Home with its place kept.
+    private var head: some View {
+        HStack(alignment: .center, spacing: PhoneTheme.space2) {
+            if shown, section != nil {
+                Button { back() } label: { backLook.frame(minHeight: 44).contentShape(Rectangle()) }
+                    .buttonStyle(.plain)
+                    .keyboardShortcut("[", modifiers: .command)
+                    .accessibilityLabel(backLabel)
+                    .accessibilityIdentifier("phone-settings-back")
+            }
+            Text(shown ? title : PhoneMessages.phoneCommonSettings())
+                .font(.custom("SpaceGrotesk-Light", size: 17, relativeTo: .headline).weight(.medium))
+                .lineLimit(2).accessibilityAddTraits(.isHeader).accessibilityIdentifier("phone-settings-title")
+            Spacer(minLength: PhoneTheme.space2)
+            if shown {
+                PhoneCardSizeButton()
+                Button { dismiss() } label: {
+                    Label(PhoneCardWords.panelLeave, systemImage: "minus")
+                        .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                }
+                .keyboardShortcut("m", modifiers: [.command, .shift])
+                .accessibilityHint(PhoneCardWords.panelLeaveRest)
+                .accessibilityIdentifier("close-phone-settings")
+            }
+        }
+        .padding(.leading, shown && section != nil ? PhoneTheme.space2 : PhoneTheme.space4)
+        .padding(.trailing, PhoneTheme.space2).padding(.top, PhoneTheme.space2)
     }
 
     @ViewBuilder private var content: some View {
         if let section {
-            if section.live == nil {
+            if section == .knowledge {
+                if let knowledgePanels { PhoneKnowledgePage(card: card, panels: knowledgePanels) }
+            } else if section.live == nil {
                 page { own(section) }
             } else if let settings {
                 live(section, settings)
             }
         } else {
-            // The list is longer than half a screen: the ring a key moves brings its row into view.
+            // The list is longer than the card: the ring a key moves brings its row into view.
             ScrollViewReader { proxy in
                 page { sections }
                     .onChange(of: lastSection) { _, section in
@@ -227,7 +233,7 @@ struct PhoneSettingsSheet: View {
                         // a Settings page walks its stops: Return or Space with nothing ringed opens the privacy policy,
                         // Tab or the arrows ring a link and Return or Space opens the ringed one. Esc stays the sheet's.
                         .background {
-                            PhoneBrowsingKeys(active: true, returnOpens: true, keys: [.up, .down, .next, .open]) { key in
+                            PhoneBrowsingKeys(active: true, returnOpens: true, keys: [.up, .down, .next, .open], yieldsToTextInput: true) { key in
                                 let stops = ["privacy-policy", "app-store"]
                                 let at = aboutRing.flatMap { stops.firstIndex(of: $0) }
                                 switch key {
@@ -298,47 +304,25 @@ struct PhoneSettingsSheet: View {
         }
     }
 
-    /// Settings saves each choice as it is made, so on iOS 26 the sheet closes with the system's X circle, matching
-    /// Apple's own sheets; iOS 18 keeps the word Done.
-    @ViewBuilder private var closeButton: some View {
-        if #available(iOS 26, *) {
-            // The X takes the text colour, as Back's chevron does, rather than the accent.
-            Button(role: .close) { dismiss() }.tint(PhoneTheme.text).accessibilityIdentifier("close-phone-settings")
-        } else {
-            Button(PhoneMessages.phoneCommonDone()) { dismiss() }.accessibilityIdentifier("close-phone-settings")
-        }
-    }
-
-    /// Where the close button sits. On iOS 26 a confirmation slot fills its button with the tint, which would draw
-    /// the X as a solid circle beside Back's clear one; the plain trailing slot keeps the two circles alike.
-    private var closePlacement: ToolbarItemPlacement {
-        if #available(iOS 26, *) { return .topBarTrailing }
-        return .confirmationAction
-    }
-
-    /// Back as the bar draws it: on iOS 26 the chevron alone, a circle matching the close button, still speaking where
-    /// it goes; on iOS 18 the chevron and that place's name.
-    @ViewBuilder private var backLook: some View {
-        if #available(iOS 26, *) {
+    /// Back as the card's title row draws it: the chevron and the name of where it goes.
+    private var backLook: some View {
+        HStack(spacing: PhoneTheme.space2) {
             PhoneSymbol.rowChevron.rotationEffect(.degrees(180))
-        } else {
-            HStack(spacing: PhoneTheme.space2) {
-                PhoneSymbol.rowChevron.rotationEffect(.degrees(180))
-                // The page's own title keeps the room: a long parent name, or a long word in another language, cuts off first.
-                CappedWidth(most: 88) { Text(parent ?? PhoneMessages.shellTopBarBack()).lineLimit(1) }
-            }
+            // The page's own title keeps the room: a long parent name, or a long word in another language, cuts off first.
+            CappedWidth(most: 120) { Text(parent ?? PhoneMessages.shellTopBarBack()).lineLimit(1) }
         }
+        .foregroundStyle(PhoneTheme.accent)
     }
 
-    /// The top bar names Settings or the section. A page under a section leads with its own name instead, where a
-    /// long one wraps; between Back and the close button the bar would cut it short.
+    /// The title row names Settings or the section. A page under a section leads with its own name instead, where a
+    /// long one wraps.
     private var title: String {
         guard let section else { return PhoneMessages.phoneCommonSettings() }
         return detail == nil ? section.title : ""
     }
 
-    /// Where Back goes, as the top bar names it: Settings or the section. From a page under a page it names
-    /// nothing, and the bar reads plain Back.
+    /// Where Back goes, as the title row names it: Settings or the section. From a page under a page it names
+    /// nothing, and the row reads plain Back.
     private var parent: String? {
         guard let section else { return PhoneMessages.phoneCommonSettings() }
         guard let detail, let index = path.lastIndex(of: detail) else {
@@ -371,7 +355,7 @@ struct PhoneSettingsSheet: View {
         case .rule(let id), .review(let id): if !over { settings?.openRule(id) }
         case .project: break
         }
-        path = over ? path + [detail] : [detail]
+        card.open(detail, over: over)
     }
 
     private var watch: Watch {
@@ -419,7 +403,7 @@ struct PhoneSettingsSheet: View {
 
     private var rows: some View {
         PhoneList {
-            ForEach(shown, id: \.self) { section in
+            ForEach(listed, id: \.self) { section in
                 Button { open(section) } label: {
                     if section == .computer {
                         PhoneRow(symbol: .computer, title: session.mac.name, line: summary(section), chevron: true)
@@ -438,8 +422,8 @@ struct PhoneSettingsSheet: View {
                 .accessibilityIdentifier("phone-settings-\(section.id)").id(section)
             }
         }
-        // The list reuses the scene's native keyboard owner, so a card behind the sheet never keeps its keys.
-        .background(PhoneBrowsingKeys(active: section == nil, returnOpens: true) { key in
+        // The list reuses the scene's native keyboard owner, which steps aside for the message box under the card.
+        .background(PhoneBrowsingKeys(active: shown && section == nil, returnOpens: true, yieldsToTextInput: true) { key in
             browsing = true
             switch key {
             case .up: moveSection(by: -1)
@@ -457,7 +441,7 @@ struct PhoneSettingsSheet: View {
     private func show(_ side: Side) {
         guard side != self.side else { return }
         self.side = side
-        if let first = shown.first { lastSection = first }
+        if let first = listed.first { lastSection = first }
     }
 
     private var capability: String {
@@ -470,7 +454,7 @@ struct PhoneSettingsSheet: View {
     /// and each of the computer's own pages for the computer's answer. Those five arrive together, once each has been
     /// asked for, so the list changes under a finger once and not five times. Notifications shows once the phone can
     /// ask for them, never on the sample, and Secrets approvals while the computer offers Secrets.
-    private var shown: [Section] {
+    private var listed: [Section] {
         Section.allCases.filter { section in
             guard section.side == side else { return false }
             return switch section {
@@ -518,17 +502,8 @@ struct PhoneSettingsSheet: View {
     }
 
     private func open(_ section: Section) {
-        lastSection = section
-        side = section.side
-        path = []
         settings?.problem = nil
-        if section == .knowledge {
-            // Knowledge is a card on Home, so the message box stays in reach under it (docs/ios.md, "Knowledge on Home").
-            knowledgePanels?.showKnowledge(item: nil)
-            dismiss()
-            return
-        }
-        self.section = section
+        card.open(section)
     }
 
     private var knowledgePanels: PhonePanelsModel? { panels.flatMap { $0.reads(session) ? $0 : nil } }
@@ -539,28 +514,18 @@ struct PhoneSettingsSheet: View {
         section.live != nil ? settings?.read != true : section == .integrations && google?.read != true
     }
 
-    /// Shows the list, Your computer, or the section and page a panel named, as the captain's own taps there would.
-    private func arrive(_ request: PhoneSettingsRequest) {
+    /// A door moved the card (`PhoneSettingsCard.ask`), or the card came back to Home: the computer's rule page it shows
+    /// reads, any other page lets the rule go, and an earlier page's problem line goes.
+    private func arrived() {
         settings?.problem = nil
-        if !path.isEmpty { path = []; settings?.closeRule() }
-        section = nil
-        let opening: PhoneSettingsPlace
-        switch request.place {
-        case .list: return
-        case .computer: open(.computer); return
-        case .place(let place): opening = place
-        }
-        guard let place = Section(rawValue: opening.section.rawValue) else { return }
-        open(place)
-        switch opening.detail {
-        case .rule(let id): open(.rule(id))
-        case .project(let id): open(.project(id))
-        case .knowledge, nil: break
+        switch path.first {
+        case .rule(let id)?, .review(let id)?: if settings?.rule?.id != id { settings?.openRule(id) }
+        case .project?, nil: settings?.closeRule()
         }
     }
 
     private func moveSection(by offset: Int) {
-        let sections = shown
+        let sections = listed
         let index = sections.firstIndex(of: lastSection) ?? 0
         if sections.indices.contains(index + offset) { lastSection = sections[index + offset] }
     }
@@ -570,6 +535,7 @@ struct PhoneSettingsSheet: View {
             VStack(alignment: .leading, spacing: PhoneTheme.space5, content: content)
                 .padding(PhoneTheme.space5).frame(maxWidth: .infinity, alignment: .leading)
         }
+        .phoneSettingsKeptScroll()
     }
 
     /// The captain's Approve and build: this device's own Theme, as tiles like the computer's, offering Dark, Light and
@@ -870,7 +836,59 @@ struct PhoneSettingsSheet: View {
     }
 }
 
-/// Offers its one view at most `most` points across, so a toolbar item, which offers any width, still cuts a long word off.
+extension FocusedValues {
+    /// Set by the Settings card around its pages, so the card knows a field of its own holds the keyboard.
+    @Entry var phoneSettingsField: Bool?
+}
+
+/// Settings' sections as the card's list and pages draw them.
+private extension PhoneSettingsCard.Section {
+    var id: String { rawValue }
+
+    /// The section's name: the phone's own word for its own sections, and for each of the computer's pages the
+    /// computer's own name for that Settings tab.
+    var title: String {
+        switch self {
+        case .computer: PhoneMessages.phoneComputerTitle()
+        case .projects: PhoneMessages.panelSettingsProjects()
+        case .intelligence: PhoneMessages.panelSettingsIntelligence()
+        case .runbooks: PhoneMessages.panelSettingsRunbooks()
+        case .usage: PhoneMessages.panelSettingsUsage()
+        case .automation: PhoneMessages.panelSettingsAutomation()
+        case .knowledge: PhoneMessages.panelSettingsKnowledge()
+        case .features: PhoneMessages.panelSettingsFork()
+        case .integrations: PhoneMessages.phoneSettingsIntegrations()
+        case .notifications: PhoneMessages.phoneSettingsNotifications()
+        case .appearance: PhoneMessages.phoneSettingsAppearance()
+        case .approvals: PhoneMessages.phoneSettingsSecretsApprovals()
+        case .about: PhoneMessages.phoneSettingsAbout()
+        }
+    }
+
+    /// The computer's page behind the section, where it has one.
+    var live: PhoneSettings.Section? {
+        switch self {
+        case .projects: .projects
+        case .intelligence: .intelligence
+        case .runbooks: .runbooks
+        case .usage: .usage
+        case .automation: .automation
+        case .features: .features
+        case .computer, .integrations, .notifications, .appearance, .approvals, .about, .knowledge: nil
+        }
+    }
+
+    /// How often the computer's own page reads again with nothing said: its accounts and its automations.
+    var readsEvery: Duration? {
+        switch self {
+        case .intelligence: .seconds(10)
+        case .automation: .seconds(30)
+        default: nil
+        }
+    }
+}
+
+/// Offers its one view at most `most` points across, so a title row, which offers any width, still cuts a long word off.
 private struct CappedWidth: Layout {
     let most: CGFloat
 

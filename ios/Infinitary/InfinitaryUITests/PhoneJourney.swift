@@ -143,15 +143,44 @@ import XCTest
         XCTAssertTrue(about.waitForPresence(timeout: 10), app.debugDescription)
     }
 
+    /// Shows the First mate side of the open Settings list, where the computer's rows are, as `showThisPhoneSide` shows
+    /// the other.
+    func showFirstMateSide() {
+        let sides = phoneSettingsSides
+        XCTAssertTrue(sides.waitForPresence(timeout: 10), app.debugDescription)
+        let computer = app.buttons["phone-settings-computer"]
+        if !computer.exists {
+            let other = sides.buttons.matching(NSPredicate(format: "selected == false")).firstMatch
+            XCTAssertTrue(other.exists, app.debugDescription)
+            tapOnPhone(other)
+        }
+        XCTAssertTrue(computer.waitForPresence(timeout: 10), app.debugDescription)
+    }
+
+    /// INF-330's part phone-card: Settings is one card on Home that keeps its page past the minus, and the gear brings it
+    /// back where it was, then to its list once it is in front. This opens the list either way.
+    func openSettingsList(repeatDiscarded: Bool = true) {
+        let settings = settingsButton
+        XCTAssertTrue(settings.waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(settings, repeatDiscarded: repeatDiscarded)
+        XCTAssertTrue(app.buttons["close-phone-settings"].waitForPresence(timeout: 10), app.debugDescription)
+        if app.buttons["phone-settings-back"].exists {
+            tapOnPhone(settings, repeatDiscarded: repeatDiscarded)
+            XCTAssertTrue(app.buttons["phone-settings-back"].waitForAbsence(timeout: 10), app.debugDescription)
+        }
+        XCTAssertTrue(phoneSettingsSides.waitForPresence(timeout: 10), app.debugDescription)
+    }
+
     /// INF-2820 piece 1: the computer's page is Settings' first row, titled with the computer shown (INF-14041), which
     /// the Settings button's value names before its reach; piece 2 takes the top bar's computer button away, so a step
     /// reaches the page through Settings.
     func computerDetails(repeatDiscarded: Bool = true) {
-        let settings = app.buttons["phone-settings"]
+        let settings = settingsButton
         XCTAssertTrue(settings.waitForPresence(timeout: 10), app.debugDescription)
         let shown = (settings.value as? String)?.components(separatedBy: " · ").first ?? ""
         XCTAssertFalse(shown.isEmpty, "The Settings button names the computer shown: \(settings.value ?? "")")
-        tapOnPhone(settings, repeatDiscarded: repeatDiscarded)
+        openSettingsList(repeatDiscarded: repeatDiscarded)
+        showFirstMateSide()
         let row = app.buttons["phone-settings-computer"]
         XCTAssertTrue(row.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertTrue(row.label.hasPrefix(shown), "The row names \(shown): \(row.label)")
@@ -597,8 +626,7 @@ import XCTest
         // INF-1109: after the old sheet disappears, UIKit can still ignore a press on the Settings control.
         // The touch owner waits for the drawn target and records delivery, without repeating the press.
         func openSettings() {
-            let settings = app.buttons["phone-settings"]
-            tapOnPhone(settings, repeatDiscarded: false)
+            openSettingsList(repeatDiscarded: false)
             // INF-14041 gives the same approvals their own page, Secrets approvals, under This phone.
             showThisPhoneSide()
             let approvals = app.buttons["phone-settings-approvals"]

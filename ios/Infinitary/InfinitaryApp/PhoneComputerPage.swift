@@ -61,16 +61,17 @@ extension ReadOnlySession {
 /// shown first with its role, reach and address and a small plain Leave, or Forget while out of reach, at its trailing
 /// edge (the Mac draws Leave on its own device row this way); the other kept computers next (INF-5265); and Add another
 /// computer last. Leave stays the page's first control, so it is in view as the page opens at every Text Size.
-/// INF-2820 piece 1: it is Settings' first page, Your computer (`PhoneSettingsSheet`), and each choice closes Settings.
+/// INF-2820 piece 1: it is Settings' first page, Your computer (`PhoneSettingsSheet`), and each choice takes the Settings
+/// card off Home, as its minus does.
 struct PhoneComputerPage: View {
     let session: ReadOnlySession
     let model: PhoneModel
     /// INF-5265: each acts on the computer its confirmation named, even when another shows by the time it is answered.
     let leave: (ReadOnlySession) -> Void
     let forget: (String) -> Void
-    /// Opens a way in to join one more computer, after Settings closes.
+    /// Opens a way in to join one more computer.
     let add: (PhoneAddWay) -> Void
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.phoneCloseSettings) private var dismiss
     @State private var leaving = false
     @State private var forgetting = false
     /// The computer the open confirmation names.

@@ -31,7 +31,7 @@ extension PhoneJourney {
         XCTAssertTrue(afterRowSwipe.pastActions.isEmpty, "Switch off: row swipe must answer no card: \(afterRowSwipe.pastActions)")
 
         // 2. Settings -> Appearance: Swipe to decide starts off; turn it on via tap, verify keyboard toggle, and verify persistence across relaunch.
-        tapOnPhone(app.buttons["phone-settings"])
+        openSettingsList()
         showThisPhoneSide()
         let appearanceRow = app.buttons["phone-settings-appearance"]
         XCTAssertTrue(appearanceRow.waitForPresence(timeout: 10), app.debugDescription)
@@ -69,7 +69,7 @@ extension PhoneJourney {
         app.terminate()
         try await launchPhoneApp(app)
         reach("Live", timeout: 20)
-        tapOnPhone(app.buttons["phone-settings"])
+        openSettingsList()
         showThisPhoneSide()
         XCTAssertTrue(appearanceRow.waitForPresence(timeout: 10), app.debugDescription)
         tapOnPhone(appearanceRow)

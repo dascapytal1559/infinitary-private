@@ -8,6 +8,8 @@ struct PhoneCards<Content: View>: View {
     @Environment(PhoneMessageContext.self) private var messageContext
     /// INF-3830 piece 3: the computer's panels, whose own cards wait on Home after the computer's.
     @Environment(PhonePanelsModel.self) private var panels: PhonePanelsModel?
+    /// INF-330's approved plan, part phone-card: Settings, one card of this phone's own on Home while it is up.
+    @Environment(PhoneSettingsCardModel.self) private var settingsCard: PhoneSettingsCardModel?
     @Environment(PhoneAppearance.self) var appearance: PhoneAppearance?
     @Environment(\.layoutDirection) var layoutDirection
     @Environment(\.scenePhase) private var scenePhase
@@ -59,9 +61,14 @@ struct PhoneCards<Content: View>: View {
     /// The card updates "N new" came back to after showing every new card once, which it does not come back to again.
     @State private var newReturned: Set<String> = []
     @Environment(\.accessibilityReduceMotion) var reduceMotion
-    /// Home's row: the computer's cards, then the cards the panels put up on this phone, as the Mac's stack holds both.
-    var stack: [PhoneCard] { session.stack + (panels?.stackCards ?? []) }
+    /// Home's row: the computer's cards, then the cards the panels put up on this phone, as the Mac's stack holds both,
+    /// then Settings while it is up.
+    var stack: [PhoneCard] {
+        session.stack + (panels?.stackCards ?? [])
+            + (settingsCard?.state.up == true ? [PhoneCard.settingsCard(title: PhoneMessages.phoneCommonSettings())] : [])
+    }
     func hasSeen(_ card: PhoneCard) -> Bool {
+        if card.isSettingsCard { return true }
         if let entry = card.panelEntryID { return panels?.cards.unread.contains(entry) != true }
         return session.hasSeen(card)
     }
@@ -124,8 +131,8 @@ struct PhoneCards<Content: View>: View {
             if old && !open && deck.menuCardID != nil { dismissDeckMenu(glideBack: true) }
         }
         .onChange(of: card.map { $0.isPast ? PhoneMessageContext.Card.past($0.id) : .current($0.id) }, initial: true) { _, shown in
-            // A panel's card is this phone's own: the computer hears no card it does not hold.
-            messageContext.card = card?.panelEntryID == nil ? shown : nil
+            // A panel's card and Settings are this phone's own: the computer hears no card it does not hold.
+            messageContext.card = card?.isPhoneOwn == true ? nil : shown
             messageContext.cardShown = card != nil
             if card == nil { messageContext.replyTucked = false }
             panels?.shownCard = card?.panelEntryID
@@ -255,6 +262,8 @@ struct PhoneCards<Content: View>: View {
     private func cardPane(for card: PhoneCard, shown: Bool, visible: Bool, replyLeaves: Bool, deckBridge: PhoneDeckBridge? = nil) -> some View {
         if let entry = card.panelEntryID, let panels {
             PhonePanelCardPane(entryID: entry, model: panels, shown: shown, visible: visible, row: row)
+        } else if card.isSettingsCard {
+            PhoneSettingsCardPane(shown: shown, row: row)
         } else {
             PhoneCardPane(card: card, session: session, bodies: card.isPast ? nil : bodies,
                 // INF-5445 piece 2: each card's picks, the words in its field and its queued notes are the card's draft,
@@ -316,7 +325,7 @@ struct PhoneCards<Content: View>: View {
             ForEach(rowCards) { place in
                 let card = place.card
                 let shown = place.slot == 0
-                if card.panelEntryID != nil && panels != nil {
+                if (card.panelEntryID != nil && panels != nil) || card.isSettingsCard {
                     cardPane(for: card, shown: shown, visible: shown && !moving && messageContext.cardsVisible,
                              replyLeaves: !card.value["holdsPlace"].flag && stack.count > 1)
                         .modifier(PhoneCardRowPlace(row: row, slot: place.slot))
@@ -352,7 +361,7 @@ struct PhoneCards<Content: View>: View {
 
     /// INF-3460: the body of a card beside the shown one, loading behind its edge with its fact strip.
     @ViewBuilder private func loading(_ card: PhoneCard) -> some View {
-        if !card.isPast && card.panelEntryID == nil {
+        if !card.isPast && !card.isPhoneOwn {
             let page = bodies.body(card) { PhoneCardPane.bodyHost(card, session, session.cardDrafts.fill(card.id)) }
             PhoneCardRowLoading(page: page, strip: page.facts.flatMap { bodies.strip(card, facts: $0, session: session) }, row: row)
         }

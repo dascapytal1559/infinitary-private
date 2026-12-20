@@ -81,10 +81,10 @@ public enum PhoneSwipeWait: Equatable, Sendable {
     case loading
 
     /// Why a throw on `card` in `state` resists as `PhoneSwipeBlockReason.unavailable`, in the order
-    /// `PhoneSwipeDecision.resolve` checks: nil when it waits on none of these, such as a past card, a panel's card, one
+    /// `PhoneSwipeDecision.resolve` checks: nil when it waits on none of these, such as a past card, one of the phone's own cards, one
     /// held by photos still being added, or a phone in reach that may only read, which cannot change by waiting.
     public static func of(_ card: PhoneCard, _ state: PhoneSwipeCardState, inReach: Bool) -> PhoneSwipeWait? {
-        guard !card.isPast, card.panelEntryID == nil else { return nil }
+        guard !card.isPast, !card.isPhoneOwn else { return nil }
         if !state.canChange { return inReach ? nil : .outOfReach }
         if state.changing { return .sending }
         if !state.revealed { return .loading }
