@@ -175,7 +175,9 @@ test("open Runbooks and its folders by keyboard without exposing built-ins for e
     mkdirSync(unfinished, { recursive: true });
     const own = { id: "my-workflows", name: "My workflows", author: "You", version: "1.0.0" };
     const ownFolder = join(at.userDataDir, "fleet/personal/runbooks", own.id);
+    // e2e-fixture: input -- the runbook a person wrote in their own folder, which View must copy.
     cpSync(join(root, workflows.id), ownFolder, { recursive: true });
+    // e2e-fixture: input -- that runbook's own manifest.
     writeFileSync(join(ownFolder, "runbook.json"), JSON.stringify({ ...workflows, ...own }));
     await runFromSearch(at.app, at.page, "settings.runbooks");
     await expect(at.page.getByRole("tab", { name: "Runbooks", exact: true })).toHaveAttribute(
