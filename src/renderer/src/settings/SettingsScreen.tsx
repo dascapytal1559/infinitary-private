@@ -23,7 +23,7 @@ import { HomeUpdateRow } from "./HomeUpdateRow";
 import { SettingsFindField } from "./SettingsFindField";
 import { SharingAsk } from "./SharingSection";
 import "./settingsScreen.css";
-import { SETTINGS_TOP_PAD_PX } from "./settingRows";
+import { SECTION_FILLS_CARD, SETTINGS_TOP_PAD_PX } from "./settingRows";
 import { useSettingsLanding } from "./settingsLanding";
 
 /**
@@ -412,15 +412,14 @@ export function tabStep(key: string, at: number, count: number): number | null {
 
 /**
  * A Tier-2 section: its template mounted in the frame vehicle, filling the
- * card's room beside the tab column (column pad 8 + bottom pad 48 = 56
- * under the screen's own top pad), with the plugin's declared reads as its
+ * card's room beside the tab column, with the plugin's declared reads as its
  * whole data surface and no actions - a settings frame is display-only.
  */
 function FrameSection({ section }: { section: SettingsSectionContribution }) {
   const theme = useShellStore((s) => s.theme);
   if (!section.frame) return null;
   return (
-    <div data-settings-frame={section.id} style={{ height: "calc(100cqh - 56px)", minHeight: 320 }}>
+    <div data-settings-frame={section.id} style={SECTION_FILLS_CARD}>
       <FrameMount
         title={section.label}
         template={section.frame}

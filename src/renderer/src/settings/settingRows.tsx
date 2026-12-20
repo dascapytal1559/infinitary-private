@@ -20,6 +20,15 @@ export const LABEL_GAP = "var(--space-2)";
 export const SETTINGS_TOP_PAD_PX = 12;
 
 /**
+ * The height a section that fills Settings' card takes, such as a frame
+ * section or Knowledge, whose own panes scroll: the screen's height under its
+ * top pad (100cqh) less the column's 8px top and 48px bottom pads, so the
+ * screen around it never scrolls too. Never under 320px, which the card has
+ * at the smallest window (960 x 640).
+ */
+export const SECTION_FILLS_CARD = { height: "calc(100cqh - 56px)", minHeight: 320 } as const;
+
+/**
  * Settings' quiet text - tab labels at rest, section labels and row
  * descriptions: --fg-3, lifted to --fg-2 on the see-through window, where
  * --fg-3 falls under 3:1 on the desktop behind it (settingsScreen.css,

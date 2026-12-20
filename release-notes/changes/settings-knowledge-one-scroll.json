@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "settings-knowledge-one-scroll",
+      "reason": "Fixes the Settings card that settings-on-a-card adds, before any release carries it: the Knowledge page and the tab column fit the card's room, so the card no longer scrolls around the Knowledge list or the tab column. Its own note covers what a person sees."
+    }
+  ]
+}

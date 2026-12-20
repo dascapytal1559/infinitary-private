@@ -2,7 +2,9 @@
    field (design skill components/core/SettingsTabs.prompt.md). The column
    sticks to the top of the page while the section scrolls, and scrolls on
    its own when it is taller than the card's room (100cqh, the Settings
-   screen's height less its top pad, less the column's own 8px pad); each tab is a
+   screen's height less its top pad, less the column's 8px top and 48px
+   bottom pads, so the screen never scrolls for the column alone, as
+   SECTION_FILLS_CARD in settingRows.tsx); each tab is a
    row the column's width, quiet at rest, lifted under the pointer, and the
    chosen one filled with the page's one accent as a bar on its left edge. */
 [data-settings-nav] {
@@ -11,7 +13,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  max-height: calc(100cqh - 8px - var(--space-3));
+  max-height: calc(100cqh - 56px);
   overflow-y: auto;
   /* Room inside the scroller for a focus ring, given back outside it. */
   padding: 4px;

@@ -27,6 +27,7 @@ import {
   readKnowledgeSplit,
   writeKnowledgeSplit,
 } from "./knowledgeSplit";
+import { SECTION_FILLS_CARD } from "./settingRows";
 
 /**
  * Settings → Knowledge (docs/knowledge.md, "Settings → Knowledge"): the
@@ -217,11 +218,7 @@ export function KnowledgeTab() {
   };
 
   return (
-    <div
-      ref={page}
-      data-knowledge-settings=""
-      style={{ height: "calc(100vh - 220px)", minHeight: 420, display: "flex" }}
-    >
+    <div ref={page} data-knowledge-settings="" style={{ ...SECTION_FILLS_CARD, display: "flex" }}>
       <style>{browserCss}</style>
       <KnowledgeBrowser card={card} reads={reads} point={point} view={view} extras={extras} />
     </div>
