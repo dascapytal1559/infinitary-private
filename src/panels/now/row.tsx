@@ -187,9 +187,10 @@ export const Row = memo(function Row({
         )}
       </span>
       {/* A failed start and a card that waits for work say why the row is where it is, so one line keeps them. */}
-      {waitLine !== undefined && (!oneLine || startFailed(task) || cardWaitLineOf(task) !== undefined) && (
-        <span data-now-queue-wait="">{waitLine}</span>
-      )}
+      {waitLine !== undefined &&
+        (!oneLine || startFailed(task) || cardWaitLineOf(task) !== undefined) && (
+          <span data-now-queue-wait="">{waitLine}</span>
+        )}
       {bar && <PartsBar segments={segments} restedPart={barRest.restedPart} />}
       {trailing.outOfReach && (
         // The row names neither its project nor its computer; it says only

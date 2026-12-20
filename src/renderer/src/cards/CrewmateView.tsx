@@ -618,10 +618,9 @@ export function CrewmateView({
   const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set());
   const stageCards = useShellStore((s) => s.cards);
   const onStage = useMemo(
-    () => new Set(
-        stageCards
-          .filter((card) => cardOnStage(card) || waitsForWork(card))
-          .map((card) => card.id),
+    () =>
+      new Set(
+        stageCards.filter((card) => cardOnStage(card) || waitsForWork(card)).map((card) => card.id),
       ),
     [stageCards],
   );
