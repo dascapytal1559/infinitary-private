@@ -376,7 +376,7 @@ extension PhoneJourney {
         try await verifyComposerDraft(words)
         let afterDraft = try await home("talk-state", method: "GET")
         XCTAssertEqual((afterDraft["writes"] as? [Any])?.count, (beforeDraft["writes"] as? [Any])?.count,
-            "Command-Return behind the details sheet sends no hidden composer request")
+            "Settings opened over the draft sends no composer request")
         try await pastePhoneJourneyScreenshot(app: app, words: words)
         try await verifyWaitingPhotos(words)
         // The completed keyboard/details interactions follow rotation's intermediate redraw.

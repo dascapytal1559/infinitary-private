@@ -795,7 +795,7 @@ Initial rosters and reconnects settle in place; an unreachable computer freezes 
 Seats and program rings are prepared with the roster, outside the display callback; only the drawing subtree reads the clock.
 No joining time is invented.
 Joining still confirms the link's computer address, not a name obtained before authenticating that computer.
-The details sheet names the connected view's ability to answer cards, send messages and control tasks, or explains read-only access when the Mac requires an update.
+Your computer's page in Settings names the connected view's ability to answer cards, send messages and control tasks, or explains read-only access when the Mac requires an update.
 
 ## Panels
 

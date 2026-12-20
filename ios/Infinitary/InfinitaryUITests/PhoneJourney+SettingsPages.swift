@@ -190,8 +190,6 @@ extension PhoneJourney {
         XCTAssertEqual(waitForPhonePredicate(restored, object: nil, timeout: 10), .completed, "Restore card gives the room back: \(card.frame)")
     }
 
-    private var settingsCard: XCUIElement { app.otherElements["phone-settings-card"] }
-
     private func settingsRow(_ id: String) -> XCUIElement { app.buttons["phone-settings-\(id)"] }
 
     private func settingsIntelligence(from row: XCUIElement) async throws {

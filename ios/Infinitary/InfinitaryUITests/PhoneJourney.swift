@@ -124,6 +124,9 @@ import XCTest
     /// Settings → Appearance → Theme, the group of tiles holding one button per choice.
     var phoneThemeTiles: XCUIElement { app.descendants(matching: .any)["phone-theme"].firstMatch }
 
+    /// Settings, one card on Home above the message box (INF-330's part phone-card).
+    var settingsCard: XCUIElement { app.otherElements["phone-settings-card"] }
+
     /// INF-14041, the captain's picks: Settings shows one side at a time under a switch, First mate (the computer's
     /// rows) as it opens and This phone or This iPad (this device's own Notifications, Appearance, Secrets approvals
     /// and About).

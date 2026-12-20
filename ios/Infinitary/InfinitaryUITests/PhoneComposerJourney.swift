@@ -116,16 +116,18 @@ import XCTest
     try await dismissPhoneJourneyKeyboard(app: app, usingKey: true)
     XCTAssertEqual(input.value as? String, words, "The keyboard command does not type into the draft")
     XCTAssertEqual(app.buttons.matching(identifier: "photo-chip").count, 1)
-    // The full journey has relaunched before this point: sibling app commands must still work too.
+    // The full journey has relaunched before this point: sibling app commands must still work too. INF-330's part
+    // phone-card: Settings is a card on Home with the message box under it, so the draft stays in view, kept whole.
     try await pressPhoneKey("i", modifiers: .command, in: app)
     let closeDetails = app.buttons["close-phone-settings"]
     XCTAssertTrue(closeDetails.waitForPresence(timeout: 10))
-    // INF-499 #8: one real press must not send the retained text/photo behind a native sheet.
-    try await pressPhoneKey(XCUIKeyboardKey.return.rawValue, modifiers: .command, in: app)
-    picture("sheet-after-command-return")
+    let settings = app.otherElements["phone-settings-card"]
+    XCTAssertLessThanOrEqual(settings.frame.maxY, input.frame.minY, "The message box shows under the Settings card")
+    XCTAssertEqual(input.value as? String, words)
+    XCTAssertEqual(app.buttons.matching(identifier: "photo-chip").count, 1)
+    picture("settings-card-over-draft")
     tapOnPhone(closeDetails)
     XCTAssertTrue(closeDetails.waitForAbsence(timeout: 10))
-    picture("draft-after-sheet-command-return")
     XCTAssertEqual(input.value as? String, words)
     XCTAssertEqual(app.buttons.matching(identifier: "photo-chip").count, 1)
 }
