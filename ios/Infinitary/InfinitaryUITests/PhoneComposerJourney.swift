@@ -123,6 +123,8 @@ import XCTest
     XCTAssertTrue(closeDetails.waitForPresence(timeout: 10))
     let settings = app.otherElements["phone-settings-card"]
     XCTAssertLessThanOrEqual(settings.frame.maxY, input.frame.minY, "The message box shows under the Settings card")
+    XCTAssertLessThanOrEqual(input.frame.maxY, app.frame.maxY, "The message box stays on screen under the Settings card")
+    XCTAssertTrue(input.isHittable, "The message box takes a tap with the Settings card up: \(app.debugDescription)")
     XCTAssertEqual(input.value as? String, words)
     XCTAssertEqual(app.buttons.matching(identifier: "photo-chip").count, 1)
     picture("settings-card-over-draft")
