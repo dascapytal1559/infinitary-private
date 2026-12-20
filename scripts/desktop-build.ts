@@ -46,6 +46,7 @@ export const DESKTOP_BUILD: readonly string[] = [
   "scripts/build-tailscale.ts",
   "scripts/build-git-launcher.ts",
   "scripts/git-launcher.c",
+  "scripts/command-guard.c",
   "scripts/after-pack.mjs",
   "scripts/sign-release-mac.mjs",
   "scripts/place-mac-app-launcher.mjs",

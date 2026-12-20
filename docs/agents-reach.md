@@ -38,6 +38,23 @@ A crewmate's git reaches a code host through the app's git endpoint (`docs/forge
 A push to the default branch or a working branch waits for the merge card, a tag for a write the person approves, and another task's branch for a new branch or the app's open change; every other branch the task owns passes, and fetches pass as before.
 The endpoint never judges what a push holds.
 
+## Mac commands a crewmate's shell refuses
+
+On a Mac, two stand-ins beside the app's `git` on a crewmate's search path refuse the few calls that reach past the crewmate's work to the person (`scripts/command-guard.c`, built by `scripts/build-git-launcher.ts`):
+
+- `launchctl bootout` that names no service and no file, which ends the whole login session or the system, and every `launchctl reboot`, which restarts the Mac, logs the person out or closes their apps. launchd reads an empty name as the whole domain, so `gui/<uid>/`, `gui/<uid>//label` and an empty extra argument all count as naming nothing.
+- `sfltool dumpbtm`, `resetbtm`, `resetlist`, `clear` and `archive`, each of which asks the person for an administrator's password.
+
+Each refusal exits 1 and says what passes: a bootout that names its service, or the launchd folders and `launchctl print` in place of `sfltool`.
+Every other call becomes the real program, with its arguments, streams and exit status.
+The stand-in sees the arguments after the shell filled in its variables, which the action gate and a hook, reading the command's text, do not.
+
+It guards against an accident, not an intent.
+It misses a call by full path (`/bin/launchctl`), a login shell (`zsh -lc`, `bash -lc`), whose startup files put the system's folders first, a script that sets its own search path, and other ways to end a session, such as ending its programs or asking the Mac to log out.
+A checkout that runs the system's git (`docs/forge.md`, "The app's own git") has no stand-ins either.
+Every child the app starts gets the same search path, so a person's own hook meets the same refusals; the app itself runs `/bin/launchctl` by full path.
+`tests/command-guard.integration.test.ts` runs each stand-in onto a fake and never the real program.
+
 ## The override counts
 
 The captain's words pass a soft hold through one recorded override (`docs/delivery-rigor.md`, "The holds").

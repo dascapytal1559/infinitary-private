@@ -127,10 +127,11 @@ extraResources:
   # outside the archive, with its symlinks and executable modes.
   - from: vendor/git
     to: git
-  # The one-file directory that puts that git first on a crewmate's search
-  # path (src/core/hostEnv.ts): scripts/git-launcher.c, compiled for both
-  # chips in one file by scripts/build-git-launcher.ts (postinstall), so the
-  # universal merge takes it as it is.
+  # The directory that puts that git first on a crewmate's search path
+  # (src/core/hostEnv.ts): scripts/git-launcher.c, and beside it the
+  # stand-ins for launchctl and sfltool (scripts/command-guard.c), each
+  # compiled for both chips in one file by scripts/build-git-launcher.ts
+  # (postinstall), so the universal merge takes them as they are.
   - from: vendor/git-bin
     to: git-bin
   # The computer app's built-in Tailscale helper (INF-9620 part 1): Go program
