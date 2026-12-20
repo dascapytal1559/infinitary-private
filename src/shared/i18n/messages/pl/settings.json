@@ -2382,6 +2382,7 @@
   "settingsSecretsCrewOffNix": "Zainstaluj Infinitary w konfiguracji systemu NixOS zamiast w profilu użytkownika: to instaluje potwierdzanie.",
   "settingsSecretsCrewOffNoDesktop": "Ten komputer nie ma pulpitu przy własnym ekranie, gdzie polkit mógłby cię zapytać. Zamiast tego skonfiguruj telefon, Maca lub komputer z systemem Windows do zatwierdzania użyć sekretów: na komputerze, który steruje twoim pierwszym oficerem, włącz „Zatwierdza użycia sekretów” w wierszu tego urządzenia w sekcji Ustawienia → Urządzenia.",
   "settingsSecretsCrewOffNoPassword": "Twoje konto Windows nie ma hasła, więc Windows nie ma o co cię zapytać. Ustaw hasło w Ustawieniach systemu Windows, w sekcji Konta, Opcje logowania, gdzie możesz też skonfigurować Windows Hello.",
+  "settingsSecretsCrewOffNoSensor": "Ten komputer nie ma czytnika Touch ID, a Sekrety przyjmują tylko Touch ID jako potwierdzenie, że to ty, nigdy hasło. Na Macu z czipem Apple sparuj Magic Keyboard z Touch ID, aby potwierdzać za jego pomocą.",
   "settingsSecretsCrewOffNote": "Wyłączone, dopóki ten komputer nie będzie mógł potwierdzić, że to ty",
   "settingsSecretsCrewOffNoteThere": "Wyłączone, dopóki komputer {mac} nie będzie mógł potwierdzić, że to ty",
   "settingsSecretsCrewOffOther": "Uruchom Infinitary z własnej sesji pulpitu, w której jesteś zalogowany, bo tam może potwierdzić, że to ty.",

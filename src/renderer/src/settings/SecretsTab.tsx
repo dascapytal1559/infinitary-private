@@ -438,7 +438,9 @@ function SecretsPage() {
                   {SECRETS_RECOVERY_WORDS.cannotConfirm(there)}{" "}
                   {view.noPassword
                     ? hereAs(SECRETS_CREW_OFF_WORDS.noPassword, there)
-                    : hereAs(SECRETS_CREW_OFF_WORDS.wayOut(view.install), there)}
+                    : view.noSensor
+                      ? hereAs(SECRETS_CREW_OFF_WORDS.noSensor, there)
+                      : hereAs(SECRETS_CREW_OFF_WORDS.wayOut(view.install), there)}
                 </p>
               ) : (
                 <p>{SECRETS_RECOVERY_WORDS.needed(there)}</p>
@@ -535,7 +537,9 @@ function SecretsPage() {
                   {hereAs(
                     view.noPassword
                       ? `${SECRETS_CREW_OFF_WORDS.noPassword} ${SECRETS_CREW_OFF_WORDS.approver}`
-                      : SECRETS_CREW_OFF_WORDS.wayOut(view.install, view.desktop),
+                      : view.noSensor
+                        ? `${SECRETS_CREW_OFF_WORDS.noSensor} ${SECRETS_CREW_OFF_WORDS.approver}`
+                        : SECRETS_CREW_OFF_WORDS.wayOut(view.install, view.desktop),
                     there,
                   )}
                 </p>

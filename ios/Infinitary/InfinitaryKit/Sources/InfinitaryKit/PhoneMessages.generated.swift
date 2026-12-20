@@ -6979,6 +6979,7 @@ public enum PhoneMessages {
     public static func `settingsSecretsCrewOffNix`() -> String { PhoneWords.format("settingsSecretsCrewOffNix", []) }
     public static func `settingsSecretsCrewOffNoDesktop`() -> String { PhoneWords.format("settingsSecretsCrewOffNoDesktop", []) }
     public static func `settingsSecretsCrewOffNoPassword`() -> String { PhoneWords.format("settingsSecretsCrewOffNoPassword", []) }
+    public static func `settingsSecretsCrewOffNoSensor`() -> String { PhoneWords.format("settingsSecretsCrewOffNoSensor", []) }
     public static func `settingsSecretsCrewOffNote`() -> String { PhoneWords.format("settingsSecretsCrewOffNote", []) }
     public static func `settingsSecretsCrewOffNoteThere`(`mac`: String) -> String { PhoneWords.format("settingsSecretsCrewOffNoteThere", [`mac`]) }
     public static func `settingsSecretsCrewOffOther`() -> String { PhoneWords.format("settingsSecretsCrewOffOther", []) }
@@ -15495,6 +15496,7 @@ extension PhoneWords {
         "settingsSecretsCrewOffNix": [],
         "settingsSecretsCrewOffNoDesktop": [],
         "settingsSecretsCrewOffNoPassword": [],
+        "settingsSecretsCrewOffNoSensor": [],
         "settingsSecretsCrewOffNote": [],
         "settingsSecretsCrewOffNoteThere": ["mac"],
         "settingsSecretsCrewOffOther": [],

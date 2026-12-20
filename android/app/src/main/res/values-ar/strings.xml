@@ -8769,6 +8769,7 @@
     <string name="settingsSecretsCrewOffNix">ثبّت Infinitary في إعدادات نظام NixOS بدلًا من ملف تعريف المستخدم: هذا يثبّت التأكيد.</string>
     <string name="settingsSecretsCrewOffNoDesktop">لا يوجد في هذا الحاسوب سطح مكتب على شاشته نفسها حيث يستطيع polkit أن يسألك. فبدلًا من ذلك، أعدّ هاتفًا أو Mac أو حاسوب Windows ليوافق على استخدام الأسرار: على حاسوب يتحكم في نائب القبطان، شغّل «يوافق على استخدام الأسرار» في صف ذلك الجهاز ضمن الإعدادات ← الأجهزة.</string>
     <string name="settingsSecretsCrewOffNoPassword">ليس لحسابك في Windows كلمة مرور، لذا لا يجد Windows ما يسألك عنه. عيّن كلمة مرور من إعدادات Windows، الحسابات، خيارات تسجيل الدخول، حيث يمكنك أيضًا ضبط Windows Hello.</string>
+    <string name="settingsSecretsCrewOffNoSensor">لا يحتوي هذا الحاسوب على مستشعر Touch ID، والأسرار لا تقبل إلا Touch ID للتأكد من أنك أنت، ولا تقبل كلمة المرور أبدًا. على Mac بشريحة Apple، اربط Magic Keyboard مع Touch ID لتؤكد به.</string>
     <string name="settingsSecretsCrewOffNote">متوقف حتى يستطيع هذا الحاسوب التأكد من أنك أنت</string>
     <string name="settingsSecretsCrewOffNoteThere">متوقف حتى يستطيع %1$s التأكد من أنك أنت</string>
     <string name="settingsSecretsCrewOffOther">شغّل Infinitary من جلسة سطح المكتب التي سجّلت الدخول إليها بنفسك، حيث يستطيع التأكد من أنك أنت.</string>

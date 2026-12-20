@@ -341,6 +341,13 @@ export const secretsViewSchema = z.strictObject({
    */
   noPassword: z.literal(true).optional(),
   /**
+   * That this computer cannot confirm the person because it is a Mac with no
+   * Touch ID sensor, where Secrets takes Touch ID alone (docs/secrets.md,
+   * "Trusted approvals"), which names the way out wherever the words say it
+   * cannot. Only a Mac answers it; absent otherwise, or from an older home.
+   */
+  noSensor: z.literal(true).optional(),
+  /**
    * What this computer's secret store lacks before Secrets can keep anything
    * (docs/secrets.md, "When the store needs setting up"): `no-keyring` where
    * the store runs with no default keyring, `no-store` where nothing serves
@@ -834,6 +841,10 @@ export const SECRETS_CREW_OFF_WORDS = {
   /** The way out where this person's Windows account has no password, whatever the install. */
   get noPassword() {
     return m.settingsSecretsCrewOffNoPassword();
+  },
+  /** The way out on a Mac with no Touch ID sensor, whatever the install. */
+  get noSensor() {
+    return m.settingsSecretsCrewOffNoSensor();
   },
   /** The other way out there, which needs no confirmation here and so restores nothing. */
   get approver() {

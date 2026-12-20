@@ -69,6 +69,17 @@ export function createDarwinFreshAuthentication(
         return false;
       }
     },
+    ...(options.touchIdOnlyWithoutSensor
+      ? {
+          lacksSensor: async () => {
+            try {
+              return !bound.hasTouchId();
+            } catch {
+              return false;
+            }
+          },
+        }
+      : {}),
     confirm: async (reason) => {
       try {
         return await bound.evaluate(policy(), reason, options.interactionNotAllowed === true);

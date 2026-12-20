@@ -6979,6 +6979,7 @@ object PhoneMessages {
     fun `settingsSecretsCrewOffNix`(): String = PhoneWords.format("settingsSecretsCrewOffNix", listOf())
     fun `settingsSecretsCrewOffNoDesktop`(): String = PhoneWords.format("settingsSecretsCrewOffNoDesktop", listOf())
     fun `settingsSecretsCrewOffNoPassword`(): String = PhoneWords.format("settingsSecretsCrewOffNoPassword", listOf())
+    fun `settingsSecretsCrewOffNoSensor`(): String = PhoneWords.format("settingsSecretsCrewOffNoSensor", listOf())
     fun `settingsSecretsCrewOffNote`(): String = PhoneWords.format("settingsSecretsCrewOffNote", listOf())
     fun `settingsSecretsCrewOffNoteThere`(`mac`: String): String = PhoneWords.format("settingsSecretsCrewOffNoteThere", listOf(`mac`))
     fun `settingsSecretsCrewOffOther`(): String = PhoneWords.format("settingsSecretsCrewOffOther", listOf())

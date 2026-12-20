@@ -166,9 +166,12 @@ describe("the home's Secrets confirmation on a Mac without Touch ID", () => {
   // password was the only factor, and a program holding it could approve its
   // own ask; there the home cannot confirm, so its asks go to an approving
   // phone or computer (docs/secrets.md, "On a computer that cannot confirm you").
+  // INF-435: it also says the sensor is why, so Settings names a Touch ID
+  // keyboard or an approving device as the way out.
   it("confirms nobody where the Mac has no sensor, and never shows the password prompt", async () => {
     const { authentication, state } = await homeSecrets({ biometryType: 0, touchIdUsable: false });
     expect(await authentication?.available()).toBe(false);
+    expect(await authentication?.lacksSensor?.()).toBe(true);
     expect(await authentication?.confirm("Allow reading GITHUB_TOKEN for this task")).toBe(false);
     expect(state.policies).toEqual([1]);
   });
@@ -179,6 +182,7 @@ describe("the home's Secrets confirmation on a Mac without Touch ID", () => {
   it("keeps Touch ID or the password where the Mac has a sensor, lid closed included", async () => {
     const { authentication, state } = await homeSecrets({ biometryType: 1, touchIdUsable: false });
     expect(await authentication?.available()).toBe(true);
+    expect(await authentication?.lacksSensor?.()).toBe(false);
     expect(await authentication?.confirm("Allow reading GITHUB_TOKEN for this task")).toBe(true);
     expect(state.policies).toEqual([2]);
   });

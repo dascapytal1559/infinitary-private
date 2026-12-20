@@ -135175,6 +135175,10 @@
             "type": "boolean",
             "const": true
           },
+          "noSensor": {
+            "type": "boolean",
+            "const": true
+          },
           "setup": {
             "type": "string",
             "enum": [
@@ -136163,6 +136167,10 @@
             ]
           },
           "noPassword": {
+            "type": "boolean",
+            "const": true
+          },
+          "noSensor": {
             "type": "boolean",
             "const": true
           },
@@ -137636,6 +137644,10 @@
             ]
           },
           "noPassword": {
+            "type": "boolean",
+            "const": true
+          },
+          "noSensor": {
             "type": "boolean",
             "const": true
           },

@@ -14,6 +14,9 @@ import { openSize, openWindow } from "./window";
 // Outside report #1491: where the Windows account has no password, the notice
 // names setting one or an approving device, and the recovery notice only the
 // password, since no device restores Secrets.
+// INF-435: on a Mac with no Touch ID sensor, where Secrets takes Touch ID
+// alone, the notice names a Touch ID keyboard or an approving device, and the
+// recovery notice only the keyboard, instead of starting from the desktop session.
 test("the crew-off notice on a package install names the way out its desktop allows", async () => {
   await openSize();
   const home = freshHome();
@@ -60,6 +63,19 @@ test("the crew-off notice on a package install names the way out its desktop all
   const recovery = () =>
     document.querySelector("[data-secrets-recovery-cannot-confirm]")?.textContent ?? "";
   await expect.poll(recovery).toContain(m.settingsSecretsCrewOffNoPassword());
+  expect(recovery()).not.toContain(m.settingsSecretsCrewOffApprover());
+  expect(recovery()).not.toContain(m.settingsSecretsCrewOffOther());
+
+  const noSensor = { ...crewOff(), install: "other", noSensor: true } as const;
+  bridge.answer("inf:secrets:view", noSensor);
+  bridge.push("inf:secrets:changed", {});
+  await expect.poll(notice).toContain(m.settingsSecretsCrewOffNoSensor());
+  expect(notice()).toContain(m.settingsSecretsCrewOffApprover());
+  expect(notice()).not.toContain(m.settingsSecretsCrewOffOther());
+
+  bridge.answer("inf:secrets:view", { ...noSensor, availability: "lost" });
+  bridge.push("inf:secrets:changed", {});
+  await expect.poll(recovery).toContain(m.settingsSecretsCrewOffNoSensor());
   expect(recovery()).not.toContain(m.settingsSecretsCrewOffApprover());
   expect(recovery()).not.toContain(m.settingsSecretsCrewOffOther());
 });

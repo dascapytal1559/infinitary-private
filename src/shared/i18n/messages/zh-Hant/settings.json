@@ -2229,6 +2229,7 @@
   "settingsSecretsCrewOffNix": "請把 Infinitary 安裝在 NixOS 系統設定中，而不是使用者設定檔中：這樣會安裝這項確認。",
   "settingsSecretsCrewOffNoDesktop": "這台電腦本機的螢幕上沒有可供 polkit 詢問你的桌面。請改為設定一支手機、Mac 或 Windows 電腦來核准使用機密：在控制你的大副的電腦上，打開設定 → 裝置，在那台裝置的那一列開啟「核准使用機密」。",
   "settingsSecretsCrewOffNoPassword": "你的 Windows 帳戶沒有密碼，因此 Windows 沒有可向你確認的內容。請在 Windows 設定、帳戶、登入選項中設定密碼，也可以在那裡設定 Windows Hello。",
+  "settingsSecretsCrewOffNoSensor": "這台電腦沒有 Touch ID 感應器，機密只接受 Touch ID 來確認是你本人，從不接受密碼。在搭載 Apple 晶片的 Mac 上，配對具備 Touch ID 的巧控鍵盤，即可用它確認。",
   "settingsSecretsCrewOffNote": "在這台電腦能確認是你本人之前保持關閉",
   "settingsSecretsCrewOffNoteThere": "在 {mac} 能確認是你本人之前保持關閉",
   "settingsSecretsCrewOffOther": "請從你自己已登入的桌面工作階段啟動 Infinitary，在那裡它可以確認是你本人。",

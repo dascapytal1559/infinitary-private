@@ -1458,6 +1458,15 @@ export class ProtectedSecrets implements SecretsBackend {
     }
   }
 
+  /** Whether it cannot because this Mac has no Touch ID sensor (`FreshAuthentication.lacksSensor`). */
+  async lacksSensor(): Promise<boolean> {
+    try {
+      return (await this.options.authentication?.lacksSensor?.()) === true;
+    } catch {
+      return false;
+    }
+  }
+
   copyValue(
     ref: string,
     shown: { version: number; revision: string },

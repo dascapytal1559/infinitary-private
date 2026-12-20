@@ -583,6 +583,7 @@ export class SecretsSettings {
         ? await this.options.desktop?.().catch(() => undefined)
         : undefined;
     const noPassword = allows !== "here" && (await owner.protected.lacksPassword());
+    const noSensor = allows !== "here" && (await owner.protected.lacksSensor());
     const removalMac =
       allows === "elsewhere" && (!fromAnotherWindow() || askingViewLists(SIGNED_SECRET_REMOVALS))
         ? this.authorityChanges.removalMac(authority?.devices)?.label
@@ -659,6 +660,7 @@ export class SecretsSettings {
       ...(this.options.install ? { install: this.options.install } : {}),
       ...(desktop ? { desktop } : {}),
       ...(noPassword ? { noPassword: true as const } : {}),
+      ...(noSensor ? { noSensor: true as const } : {}),
       ...(setup ? { setup } : {}),
       ...(owner.protected.needsRestart() ? { restart: true as const } : {}),
       ...((await keyringPasswordHere(this.options.keyringPassword, availability, setup))

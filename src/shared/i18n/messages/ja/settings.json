@@ -2229,6 +2229,7 @@
   "settingsSecretsCrewOffNix": "ユーザープロファイルではなく、NixOSのシステム設定にInfinitaryを入れてください。そうすると確認が入ります。",
   "settingsSecretsCrewOffNoDesktop": "このコンピューター自体の画面には、polkitが確認を求められるデスクトップがありません。代わりに、シークレットの使用を承認するスマートフォン、Mac、Windows PCを設定してください。一等航海士の操作を行うコンピューターで「設定 → デバイス」を開き、そのデバイスの行にある「シークレットの使用を承認」をオンにします。",
   "settingsSecretsCrewOffNoPassword": "お使いの Windows アカウントにはパスワードがないため、Windows が確認を求められるものがありません。Windows の設定、アカウント、サインイン オプションでパスワードを設定してください。Windows Hello もそこで設定できます。",
+  "settingsSecretsCrewOffNoSensor": "このコンピューターには Touch ID センサーがなく、シークレットはご本人の確認に Touch ID だけを使い、パスワードは使いません。Appleシリコン搭載の Mac なら、Touch ID 搭載 Magic Keyboard をペアリングすると、それで確認できます。",
   "settingsSecretsCrewOffNote": "このコンピュータでご本人の確認ができるまでオフです",
   "settingsSecretsCrewOffNoteThere": "{mac} でご本人の確認ができるまでオフです",
   "settingsSecretsCrewOffOther": "ご本人の確認ができるよう、サインイン済みのご自身のデスクトップセッションからInfinitaryを起動してください。",

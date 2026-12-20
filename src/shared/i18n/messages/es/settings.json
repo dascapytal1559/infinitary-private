@@ -2331,6 +2331,7 @@
   "settingsSecretsCrewOffNix": "Instala Infinitary en la configuración del sistema de NixOS en lugar de un perfil de usuario: así se instala la confirmación.",
   "settingsSecretsCrewOffNoDesktop": "Esta computadora no tiene un escritorio en su propia pantalla, donde polkit pueda preguntarte. En su lugar, configura un teléfono, Mac o PC con Windows para que apruebe usos de secretos: en una computadora que controle a tu primer oficial, activa Aprueba usos de secretos en la fila de ese dispositivo en Configuración → Dispositivos.",
   "settingsSecretsCrewOffNoPassword": "Tu cuenta de Windows no tiene contraseña, así que Windows no tiene nada que pedirte. Pon una contraseña en Configuración de Windows, Cuentas, Opciones de inicio de sesión, donde también puedes configurar Windows Hello.",
+  "settingsSecretsCrewOffNoSensor": "Esta computadora no tiene sensor de Touch ID, y Secretos solo acepta Touch ID para confirmar que eres tú, nunca la contraseña. En una Mac con chip de Apple, enlaza un Magic Keyboard con Touch ID para confirmar con él.",
   "settingsSecretsCrewOffNote": "Desactivado hasta que esta computadora pueda confirmar que eres tú",
   "settingsSecretsCrewOffNoteThere": "Desactivado hasta que {mac} pueda confirmar que eres tú",
   "settingsSecretsCrewOffOther": "Abre Infinitary desde tu propia sesión de escritorio iniciada, donde puede confirmar que eres tú.",

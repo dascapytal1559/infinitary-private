@@ -7489,6 +7489,7 @@
     <string name="settingsSecretsCrewOffNix">Hãy cài Infinitary trong cấu hình hệ thống NixOS của bạn thay vì hồ sơ người dùng: cách đó sẽ cài tính năng xác nhận.</string>
     <string name="settingsSecretsCrewOffNoDesktop">Máy tính này không có màn hình nền trên chính màn hình của nó, nơi polkit có thể hỏi bạn. Thay vào đó, hãy thiết lập một điện thoại, máy Mac hoặc máy tính Windows để duyệt việc dùng bí mật: trên máy tính điều khiển thuyền phó của bạn, hãy bật Duyệt việc dùng bí mật ở hàng của thiết bị đó trong Cài đặt → Thiết bị.</string>
     <string name="settingsSecretsCrewOffNoPassword">Tài khoản Windows của bạn không có mật khẩu nên Windows không có gì để hỏi bạn. Hãy đặt mật khẩu trong Cài đặt Windows, Tài khoản, Tùy chọn đăng nhập; tại đó bạn cũng có thể thiết lập Windows Hello.</string>
+    <string name="settingsSecretsCrewOffNoSensor">Máy tính này không có cảm biến Touch ID, và Bí mật chỉ nhận Touch ID để xác nhận đó là bạn, không bao giờ nhận mật khẩu. Trên máy Mac dùng chip Apple, hãy ghép nối Magic Keyboard có Touch ID để xác nhận bằng bàn phím đó.</string>
     <string name="settingsSecretsCrewOffNote">Tắt cho đến khi máy tính này có thể xác nhận đó là bạn</string>
     <string name="settingsSecretsCrewOffNoteThere">Tắt cho đến khi %1$s có thể xác nhận đó là bạn</string>
     <string name="settingsSecretsCrewOffOther">Hãy khởi chạy Infinitary từ phiên làm việc màn hình nền đã đăng nhập của chính bạn, nơi máy có thể xác nhận đó là bạn.</string>

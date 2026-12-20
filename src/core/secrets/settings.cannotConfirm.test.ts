@@ -52,7 +52,7 @@ const PHONE = "3B9E1D52-7A4C-4F18-8D6E-2C5A9F0B7E41";
 
 function fixture(
   installed: { install?: SecretsInstall; desktop?: () => Promise<SecretsDesktop | undefined> } = {},
-  { noPassword = false } = {},
+  { noPassword = false, noSensor = false } = {},
 ) {
   const dir = scratchDir("secrets-cannot-confirm-");
   const custody = disposableCustody();
@@ -72,6 +72,7 @@ function fixture(
         authentication: {
           available: async () => canConfirm,
           ...(noPassword ? { lacksPassword: async () => !canConfirm } : {}),
+          ...(noSensor ? { lacksSensor: async () => !canConfirm } : {}),
           confirm: async () => {
             confirms += 1;
             return canConfirm;
@@ -325,6 +326,20 @@ describe("Secrets on a computer that cannot confirm the person and has no approv
     appImage.cannotConfirm();
     expect((await appImage.settings.view()).desktop).toBeUndefined();
     expect(reads).toBe(1);
+  });
+
+  // INF-435: a Mac with no Touch ID sensor confirms with Touch ID alone, so the
+  // view says the sensor is why, and Settings names a Touch ID keyboard or an
+  // approving device instead of starting from the desktop session.
+  it("says a Mac has no Touch ID sensor only while that keeps it from confirming", async () => {
+    const f = fixture({ install: "other" }, { noSensor: true });
+    await f.keepDeployment();
+    expect((await f.settings.view()).noSensor).toBeUndefined();
+    f.cannotConfirm();
+    const view = await f.settings.view();
+    expect(view.allows).toBe("nowhere");
+    expect(view.noSensor).toBe(true);
+    expect(view.noPassword).toBeUndefined();
   });
 
   it("answers the crew's check with confirmation, and its use raises no card", async () => {
