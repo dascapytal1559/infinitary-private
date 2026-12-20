@@ -612,9 +612,11 @@ export class PhonePushes {
     });
     if (policySignal?.aborted) return "ended";
     if ("failed" in outcome) {
+      const unanswered = APNS_UNANSWERED.has(outcome.failed);
       // i18n-exempt: a log line for whoever reads the computer's logs
-      this.options.onProblem(`${what} did not reach Apple: ${outcome.failed}`);
-      return APNS_UNANSWERED.has(outcome.failed) ? "unanswered" : "ended";
+      const came = unanswered ? "got no answer from Apple" : "did not reach Apple";
+      this.options.onProblem(`${what} ${came}: ${outcome.failed}`);
+      return unanswered ? "unanswered" : "ended";
     }
     if (outcome.status === 200) return "taken";
     const { status, reason } = outcome;

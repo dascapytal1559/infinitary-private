@@ -388,9 +388,9 @@ describe("a priority card's push that failed for a passing reason", () => {
     expect(received).toHaveLength(4);
     expect(waits).toEqual([]);
     expect(problems).toEqual([
-      "a card push did not reach Apple: stream",
-      "a card push did not reach Apple: stream",
-      "a card push did not reach Apple: timeout",
+      "a card push got no answer from Apple: stream",
+      "a card push got no answer from Apple: stream",
+      "a card push got no answer from Apple: timeout",
     ]);
     // The cut and the silent connection are each followed by a new one; a reset ends only its push.
     const used = [...new Set(received.map((post) => post.connection))];
