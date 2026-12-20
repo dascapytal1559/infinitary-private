@@ -121,6 +121,11 @@
   white-space: normal;
 }
 
+/* Room for the ✱ and its gap, so a long name wraps and keeps its ✱ beside it. */
+.fm-subs-label > .fm-subs-name:has(+ [data-crew-preferred]) {
+  max-width: calc(100% - 16px);
+}
+
 .fm-subs-sub {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
