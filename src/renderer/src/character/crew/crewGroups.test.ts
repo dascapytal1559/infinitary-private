@@ -803,10 +803,11 @@ describe("projects of one organization", () => {
   });
 
   it("leaves only its own projects lit while its name is rested on", () => {
-    const model = stage(HOME, null, grouped());
+    const frame = stage(HOME, null, grouped()).update(0, true);
+    const { projectOf } = grouped();
     const lit = lightFrame(
-      model.update(0, true),
-      { project: null, among: new Set(["wholesale", "returns"]), projectOf: grouped().projectOf },
+      frame,
+      { project: null, among: new Set(["wholesale", "returns"]), projectOf },
       new Map(),
       0,
       0,
@@ -819,6 +820,8 @@ describe("projects of one organization", () => {
       shop: OUT_OF_FOCUS_LIGHT,
       returns: 1,
     });
+    const dimmed = lit.crew.filter((cm, i) => cm.alpha < (frame.crew[i]?.alpha ?? 0));
+    expect(new Set(dimmed.map((cm) => projectOf(cm.id)))).toEqual(new Set(["website", "shop"]));
   });
 });
 
