@@ -7,11 +7,13 @@ import {
 } from "node:crypto";
 import { createServer, type Http2Server, type IncomingHttpHeaders } from "node:http2";
 import type { AddressInfo } from "node:net";
-import { PRIORITY_CARD_BAND } from "@shared/cards";
+import { type Card, PRIORITY_CARD_BAND } from "@shared/cards";
 import { DIRECT_PUSH_TOPIC, type DirectPhonePushRegistration } from "@shared/phonePush";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { SECRETS_WORDS } from "@shared/secrets";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApnsClient, type ApnsKey, type ApnsRequest } from "./apnsClient";
 import { cardNotifiers, directPayload, PhonePushes } from "./phonePush";
+import { ask, fixture, scriptFolder } from "./secrets/settingsTestKit";
 import { SomeoneHere } from "./someoneHere";
 
 /**
@@ -31,7 +33,7 @@ let authorities: ConstructorParameters<typeof ApnsClient>[0];
 let key: ApnsKey;
 let publicKey: KeyObject;
 
-/** A priority card's notice: a direct phone is pushed no other. */
+/** A priority card's notice, which a direct phone is pushed. */
 const NOTICE = {
   kind: "card" as const,
   cardId: "card-launch-week",
@@ -267,17 +269,19 @@ describe("the home's notifiers", () => {
     createdAt: 1_000_000,
     currentUpdateSeen: false,
   };
-  async function homeWith(keyKept: boolean) {
-    const sent: string[] = [];
-    const phone = direct();
-    const notifier = cardNotifiers({
+  function homeNotifiers(
+    phone: DirectPhonePushRegistration,
+    sent: ApnsRequest[],
+    { keyKept = true, someoneHere = new SomeoneHere() } = {},
+  ) {
+    return cardNotifiers({
       notifications: { supported: () => false, focused: () => false, show: () => {} },
-      someoneHere: new SomeoneHere(),
+      someoneHere,
       switchedOn: () => true,
       direct: {
         has: () => keyKept,
         send: async (request: ApnsRequest) => {
-          sent.push(request.token);
+          sent.push(request);
           return { status: 200 };
         },
       },
@@ -293,16 +297,82 @@ describe("the home's notifiers", () => {
       every: () => () => {},
       onProblem: () => {},
     } as unknown as Parameters<typeof cardNotifiers>[0]);
+  }
+  async function homeWith(keyKept: boolean) {
+    const sent: ApnsRequest[] = [];
+    const phone = direct();
+    const notifier = homeNotifiers(phone, sent, { keyKept });
     // The first broadcast is the stage as it stood; a card is new from the second.
     notifier.observe([]);
     notifier.observe([priorityCard]);
     await new Promise((resolve) => setTimeout(resolve, 20));
-    return { sent, phone };
+    return { sent: sent.map(({ token }) => token), phone };
   }
 
   it("send a direct phone its push while the key is kept", async () => {
     const { sent, phone } = await homeWith(true);
     expect(sent).toEqual([phone.token]);
+  });
+
+  // The captain's pick on HOS-68's plan: "Alert me for secret approvals too", as approvals can be given on the phone.
+  it("send a direct phone a secret approval at once and withdraw it once answered, and no other decision", async () => {
+    const secrets = fixture();
+    await secrets.put("release-key");
+    const script = await scriptFolder();
+    const phone = direct(true);
+    const sent: ApnsRequest[] = [];
+    const someoneHere = new SomeoneHere();
+    someoneHere.own(true);
+    const notifier = homeNotifiers(phone, sent, { someoneHere });
+    const others: Card[] = [];
+    const broadcast = () =>
+      notifier.observe([
+        ...others,
+        ...secrets.up().map((card) => ({
+          ...card,
+          author: "host" as const,
+          priority: 0,
+          status: "ready" as const,
+          createdAt: 1_000_000,
+        })),
+      ]);
+    broadcast();
+
+    const use = await ask(secrets, script, "task-dns", "dns", ["/bin/sh", script.script]);
+    const [approval] = secrets.up();
+    // A crewmate's own decision is no approval, even under a use card's id.
+    others.push({
+      ...priorityCard,
+      id: "card-secrets-use-venue",
+      author: "crewmate",
+      priority: 10,
+      title: "Pick the venue",
+      actions: [{ id: "east", label: "East hall", default: true }],
+    });
+    broadcast();
+    await vi.waitFor(() => expect(sent).toHaveLength(1));
+    const alert = JSON.parse(sent[0]?.body ?? "");
+    const opened = openAsThePhone(phone.key, alert.sealed);
+    expect(sent[0]?.pushType).toBe("alert");
+    // Not a priority card: a Focus the captain set still holds it.
+    expect(alert.aps).not.toHaveProperty("interruption-level");
+    expect(opened.cardId).toBe(approval?.id);
+    expect(JSON.stringify(opened)).toContain("release-key");
+    expect(JSON.stringify(opened)).not.toContain("invented-release-key");
+
+    await secrets.click(SECRETS_WORDS.once, approval);
+    await secrets.ended(use.request);
+    broadcast();
+    await vi.waitFor(() => expect(sent).toHaveLength(2));
+    expect(sent[1]?.pushType).toBe("background");
+    expect(openAsThePhone(phone.key, JSON.parse(sent[1]?.body ?? "").sealed)).toMatchObject({
+      kind: "withdraw",
+      cards: [{ cardId: approval?.id }],
+    });
+    // The decision beside it stays on the stage, and leaving the computer sends it to no phone.
+    someoneHere.own(false);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(sent).toHaveLength(2);
   });
 
   it("send a direct phone nothing while no key is kept", async () => {

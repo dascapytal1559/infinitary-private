@@ -16,6 +16,7 @@ import {
   onStage,
 } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
+import { SECRET_USE_CARD } from "@shared/secrets";
 import { cutText } from "@shared/textCut";
 import { ElementType, parseDocument } from "htmlparser2";
 
@@ -74,6 +75,12 @@ export type CardNotice = {
    * goes to the phone at once, not held while someone is at a computer.
    */
   priority?: true;
+  /**
+   * A new card asking to approve a use of a secret: like a priority card it
+   * goes to the phone at once, but it is no priority card, so it is worded,
+   * sorted and sounded as any other (docs/phone-push.md, "Direct pushes").
+   */
+  approval?: true;
 };
 
 /**
@@ -168,7 +175,13 @@ export function noticeFor(
     cardId: card.id,
     ...noticeWords(card, kind, facts),
     ...(kind === "card" && isPriorityCard(card) ? { priority: true as const } : {}),
+    ...(kind === "card" && asksForSecretUse(card) ? { approval: true as const } : {}),
   };
+}
+
+/** Only the app raises a use card, so an agent's card under the same id never counts. */
+function asksForSecretUse(card: Card): boolean {
+  return card.author === "host" && card.id.startsWith(SECRET_USE_CARD);
 }
 
 /** The ask line, the name and the gist, in arrangement A. */

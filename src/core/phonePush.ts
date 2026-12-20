@@ -232,9 +232,10 @@ export class PhonePushes {
 
   /**
    * Sends one card-worthy moment to every phone that asked, a direct phone
-   * only a priority card's; never waits for the relay. A phone the relay
-   * asked to wait is skipped until the wait ends: Apple keeps only an app's
-   * newest push, and the card stays on the stage for when the phone opens.
+   * only a priority card's or a secret approval's; never waits for the
+   * relay. A phone the relay asked to wait is skipped until the wait ends:
+   * Apple keeps only an app's newest push, and the card stays on the stage
+   * for when the phone opens.
    */
   send(notice: CardNotice): void {
     const now = this.now();
@@ -258,9 +259,9 @@ export class PhonePushes {
     for (const target of this.options.targets()) {
       const { deviceId } = target;
       // Only the fork's own phone app is pushed directly, and it is notified
-      // of priority cards alone, so routine decisions never interrupt the
-      // phone; relay phones keep upstream's rule (FORK.md).
-      if ("direct" in target.registration && !notice.priority) continue;
+      // of priority cards and secret approvals alone, so routine decisions
+      // never interrupt the phone; relay phones keep upstream's rule (FORK.md).
+      if ("direct" in target.registration && !goesAtOnce(notice)) continue;
       if (now < (this.waiting.get(deviceId) ?? 0)) continue;
       this.waiting.delete(deviceId);
       posts.push(this.pushCard(target, card, true, notice.priority === true));
@@ -756,8 +757,7 @@ export function cardNotifiers(options: {
     // read it, as a core run alone, keeps the rule before presence: quiet
     // while a window of this computer has the focus.
     focused: () => !someoneHere.readsOwn() && notifications.focused(),
-    // A priority card's push goes at once, even while someone is at a computer.
-    show: (notice) => (notice.priority ? pushes.send(notice) : hold.offer(notice)),
+    show: (notice) => (goesAtOnce(notice) ? pushes.send(notice) : hold.offer(notice)),
     ...(facts ? { facts } : {}),
   });
   return {
@@ -781,6 +781,15 @@ export function cardNotifiers(options: {
       stopReading = undefined;
     },
   };
+}
+
+/**
+ * Whether a moment goes to the phone even while someone is at a computer: a
+ * priority card's, and a secret approval's, whose crewmate can do nothing
+ * until the captain answers.
+ */
+function goesAtOnce(notice: CardNotice): boolean {
+  return notice.priority === true || notice.approval === true;
 }
 
 /** How often the computer looks for boxes not read in the last day (`LETTER_READ_EVERY_MS`). */
