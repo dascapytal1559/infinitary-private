@@ -1477,7 +1477,7 @@ struct PhoneCardPane: View {
         .buttonStyle(.plain)
         .keyboardShortcut(shown && !showsBack ? KeyboardShortcut("\\", modifiers: .command) : nil)
         .accessibilityLabel(PhoneCardWords.threadCount(messages.count))
-        .accessibilityValue(state)
+        .accessibilityValue(waiting ?? state)
         .accessibilityIdentifier("thread-cue")
     }
 
