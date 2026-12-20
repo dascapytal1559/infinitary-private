@@ -1510,11 +1510,13 @@ const actionLines = {
       const { enabled, cards } = c as NotificationsSetting;
       return { enabled, cards };
     },
-    done: (v) => {
-      if (v.enabled === false) return "notifications off";
-      if (v.cards === undefined) return "notifications on";
-      return `notifications on for ${v.cards === "every" ? "every card" : "priority cards only"}`;
-    },
+    done: (v) =>
+      // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
+      v.enabled === false
+        ? "notifications off"
+        : v.cards === undefined
+          ? "notifications on"
+          : `notifications on for ${v.cards === "every" ? "every card" : "priority cards only"}`,
   },
   runbook: {
     area: "intelligence",

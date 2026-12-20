@@ -169679,35 +169679,134 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsGeneralNotifyDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `إشعار هادئ على حواسيبك للقرارات والتقارير عندما تكون النافذة في الخلفية. تتبع الهواتف والأجهزة اللوحية إعدادات الإشعارات الخاصة بها.`;
+        return `على حواسيبك عندما تكون النافذة في الخلفية. البطاقة ذات الأولوية وحدها تُصدر صوتًا. تتبع الهواتف والأجهزة اللوحية إعدادات الإشعارات الخاصة بها.`;
       case "de":
-        return `Eine leise Mitteilung auf deinen Computern für Entscheidungen und Berichte, während das Fenster im Hintergrund ist. Telefone und Tablets folgen ihren eigenen Mitteilungseinstellungen.`;
+        return `Auf deinen Computern, während das Fenster im Hintergrund ist. Nur eine Karte mit Priorität spielt einen Ton ab. Telefone und Tablets folgen ihren eigenen Mitteilungseinstellungen.`;
       case "es":
-        return `Una notificación discreta en tus computadoras para decisiones e informes mientras la ventana está en segundo plano. Los teléfonos y las tabletas siguen su propia configuración de notificaciones.`;
+        return `En tus computadoras, mientras la ventana está en segundo plano. Solo una tarjeta con prioridad reproduce un sonido. Los teléfonos y las tabletas siguen su propia configuración de notificaciones.`;
       case "fr":
-        return `Une notification discrète sur vos ordinateurs pour les décisions et les rapports quand la fenêtre est en arrière-plan. Les téléphones et les tablettes suivent leurs propres réglages de notifications.`;
+        return `Sur vos ordinateurs, quand la fenêtre est en arrière-plan. Seule une carte prioritaire émet un son. Les téléphones et les tablettes suivent leurs propres réglages de notifications.`;
       case "ja":
-        return `ウインドウがバックグラウンドにあるとき、判断と報告をコンピューターに控えめな通知で知らせます。スマートフォンとタブレットはそれぞれの通知設定に従います。`;
+        return `ウインドウがバックグラウンドにあるとき、コンピューターに通知します。音が鳴るのは最優先カードだけです。スマートフォンとタブレットはそれぞれの通知設定に従います。`;
       case "ko":
-        return `창이 뒤에 있을 때 결정과 보고를 컴퓨터에서 조용히 알려 줘요. 휴대폰과 태블릿은 각자의 알림 설정을 따라요.`;
+        return `창이 뒤에 있을 때 컴퓨터에서 알려 줘요. 우선 카드만 소리가 나요. 휴대폰과 태블릿은 각자의 알림 설정을 따라요.`;
       case "pl":
-        return `Ciche powiadomienie na twoich komputerach o decyzjach i raportach, gdy okno jest w tle. Telefony i tablety korzystają z własnych ustawień powiadomień.`;
+        return `Na twoich komputerach, gdy okno jest w tle. Dźwięk odtwarza tylko karta priorytetowa. Telefony i tablety korzystają z własnych ustawień powiadomień.`;
       case "pt-BR":
-        return `Uma notificação discreta nos seus computadores para decisões e relatórios enquanto a janela está em segundo plano. Celulares e tablets seguem os próprios ajustes de notificação.`;
+        return `Nos seus computadores, enquanto a janela está em segundo plano. Só um cartão com prioridade toca um som. Celulares e tablets seguem os próprios ajustes de notificação.`;
       case "ru":
-        return `Тихое уведомление на ваших компьютерах о решениях и отчётах, пока окно в фоне. Телефоны и планшеты следуют своим настройкам уведомлений.`;
+        return `На ваших компьютерах, пока окно в фоне. Звук есть только у приоритетной карточки. Телефоны и планшеты следуют своим настройкам уведомлений.`;
       case "vi":
-        return `Thông báo nhẹ nhàng trên máy tính của bạn cho các quyết định và báo cáo khi cửa sổ đang ở nền. Điện thoại và máy tính bảng theo cài đặt thông báo của riêng chúng.`;
+        return `Trên máy tính của bạn, khi cửa sổ đang ở nền. Chỉ thẻ ưu tiên phát âm thanh. Điện thoại và máy tính bảng theo cài đặt thông báo của riêng chúng.`;
       case "zh-Hans":
-        return `窗口在后台时，在你的电脑上为决定和汇报发送一条安静的通知。手机和平板电脑按各自的通知设置提醒。`;
+        return `窗口在后台时，在你的电脑上通知你。只有优先卡片会发出声音。手机和平板电脑按各自的通知设置提醒。`;
       case "zh-Hant":
-        return `視窗在背景時，在你的電腦上以安靜的通知告訴你有決定和回報。手機和平板電腦依各自的通知設定提醒。`;
+        return `視窗在背景時，在你的電腦上通知你。只有優先卡片會發出聲音。手機和平板電腦依各自的通知設定提醒。`;
       case "en-XA":
-        return `[Å ǫûîéţ ñöţîƒîçáţîöñ öñ ýöûŕ çöɱþûţéŕš ƒöŕ ðéçîšîöñš áñð ŕéþöŕţš ŵĥîļé ţĥé ŵîñðöŵ îš îñ ţĥé ƀáçķĝŕöûñð. Þĥöñéš áñð ţáƀļéţš ƒöļļöŵ ţĥéîŕ öŵñ ñöţîƒîçáţîöñ šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Öñ ýöûŕ çöɱþûţéŕš, ŵĥîļé ţĥé ŵîñðöŵ îš îñ ţĥé ƀáçķĝŕöûñð. Öñļý á þŕîöŕîţý çáŕð þļáýš á šöûñð. Þĥöñéš áñð ţáƀļéţš ƒöļļöŵ ţĥéîŕ öŵñ ñöţîƒîçáţîöñ šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮A quiet notification on your computers for decisions and reports while the window is in the background. Phones and tablets follow their own notification settings.‬`;
+        return `‮On your computers, while the window is in the background. Only a priority card plays a sound. Phones and tablets follow their own notification settings.‬`;
     }
-    return `A quiet notification on your computers for decisions and reports while the window is in the background. Phones and tablets follow their own notification settings.`;
+    return `On your computers, while the window is in the background. Only a priority card plays a sound. Phones and tablets follow their own notification settings.`;
+  }
+  function settingsGeneralNotifyEvery() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كل البطاقات`;
+      case "de":
+        return `Jede Karte`;
+      case "es":
+        return `Todas las tarjetas`;
+      case "fr":
+        return `Toutes les cartes`;
+      case "ja":
+        return `すべてのカード`;
+      case "ko":
+        return `모든 카드`;
+      case "pl":
+        return `Każda karta`;
+      case "pt-BR":
+        return `Todos os cartões`;
+      case "ru":
+        return `Все карточки`;
+      case "vi":
+        return `Mọi thẻ`;
+      case "zh-Hans":
+        return `所有卡片`;
+      case "zh-Hant":
+        return `所有卡片`;
+      case "en-XA":
+        return `[Éṽéŕý çáŕð ~~~~]`;
+      case "ar-XB":
+        return `‮Every card‬`;
+    }
+    return `Every card`;
+  }
+  function settingsGeneralNotifyOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متوقف`;
+      case "de":
+        return `Aus`;
+      case "es":
+        return `Desactivado`;
+      case "fr":
+        return `Désactivé`;
+      case "ja":
+        return `オフ`;
+      case "ko":
+        return `꺼짐`;
+      case "pl":
+        return `Wyłączone`;
+      case "pt-BR":
+        return `Desativado`;
+      case "ru":
+        return `Выкл.`;
+      case "vi":
+        return `Tắt`;
+      case "zh-Hans":
+        return `关闭`;
+      case "zh-Hant":
+        return `關閉`;
+      case "en-XA":
+        return `[Öƒƒ ~]`;
+      case "ar-XB":
+        return `‮Off‬`;
+    }
+    return `Off`;
+  }
+  function settingsGeneralNotifyPriority() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البطاقات ذات الأولوية فقط`;
+      case "de":
+        return `Nur Karten mit Priorität`;
+      case "es":
+        return `Solo tarjetas con prioridad`;
+      case "fr":
+        return `Cartes prioritaires uniquement`;
+      case "ja":
+        return `最優先カードのみ`;
+      case "ko":
+        return `우선 카드만`;
+      case "pl":
+        return `Tylko karty priorytetowe`;
+      case "pt-BR":
+        return `Só cartões com prioridade`;
+      case "ru":
+        return `Только приоритетные карточки`;
+      case "vi":
+        return `Chỉ thẻ ưu tiên`;
+      case "zh-Hans":
+        return `仅优先卡片`;
+      case "zh-Hant":
+        return `僅優先卡片`;
+      case "en-XA":
+        return `[Þŕîöŕîţý çáŕðš öñļý ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Priority cards only‬`;
+    }
+    return `Priority cards only`;
   }
   function settingsGeneralPurge() {
     switch (currentLanguage()) {
@@ -266019,6 +266118,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsGeneralModelStranded,
     settingsGeneralNotify,
     settingsGeneralNotifyDescription,
+    settingsGeneralNotifyEvery,
+    settingsGeneralNotifyOff,
+    settingsGeneralNotifyPriority,
     settingsGeneralPurge,
     settingsGeneralPurgeButton,
     settingsGeneralPurgeConfirm,
@@ -273096,6 +273198,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsGeneralModelStranded": ["model"],
     "settingsGeneralNotify": [],
     "settingsGeneralNotifyDescription": [],
+    "settingsGeneralNotifyEvery": [],
+    "settingsGeneralNotifyOff": [],
+    "settingsGeneralNotifyPriority": [],
     "settingsGeneralPurge": [],
     "settingsGeneralPurgeButton": [],
     "settingsGeneralPurgeConfirm": [],
