@@ -243,21 +243,23 @@ struct PhoneSceneRoster {
         for (unit, list) in members where list.count > 1 {
             members[unit] = before.filter { list.contains($0) } + list.filter { !before.contains($0) }
         }
+        // A copy, since a closure cannot read the roster's own groups before its width and height are set.
+        var placed = computers
         var shared: [String: Organization] = [:], reach: [String: Double] = [:]
         for (unit, list) in members {
-            let extents = list.compactMap { index[$0] }.map { computers[$0].extent }
+            let extents = list.compactMap { index[$0] }.map { placed[$0].extent }
             let ring = PhoneCrewGroups.organizationRing(extents, gap: PhoneCrewGroups.organizationGap * Self.ringScale)
             reach[unit] = ring.reach
             guard list.count > 1, let name = plan?.plan.groups.first(where: { $0.unit == unit })?.organization else { continue }
             shared[unit] = Organization(id: unit, name: name, members: list, ring: ring.ring, reach: ring.reach, below: ring.below, x: 0)
             for (id, at) in zip(list, ring.at) {
                 guard let i = index[id] else { continue }
-                computers[i].x = at.x; computers[i].y = at.y
+                placed[i].x = at.x; placed[i].y = at.y
             }
         }
         func settle(_ unit: String, at x: Double) {
             shared[unit]?.x = x
-            for id in members[unit] ?? [] { if let i = index[id] { computers[i].x += x } }
+            for id in members[unit] ?? [] { if let i = index[id] { placed[i].x += x } }
         }
         let half = { (unit: String) in (reach[unit] ?? 0) + 40 }
         var left = -(computers[0].extent + 40), right = computers[0].extent + 40
@@ -265,7 +267,8 @@ struct PhoneSceneRoster {
         for unit in wings.right { settle(unit, at: right + half(unit)); right += half(unit) * 2 }
         for unit in wings.left { settle(unit, at: left - half(unit)); left -= half(unit) * 2 }
         width = right - left; homeX = -left
-        for i in computers.indices { computers[i].x -= left }
+        for i in placed.indices { placed[i].x -= left }
+        computers = placed
         organizations = places.compactMap { shared[$0] }.map { var moved = $0; moved.x -= left; return moved }
         height = max(320, (([computers[0].extent] + places.map { reach[$0] ?? 0 }).max() ?? 140) * 2 + 64)
     }
