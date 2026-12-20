@@ -15,14 +15,30 @@ const DEVICE_OWNER = 2;
 /** LAPolicyDeviceOwnerAuthenticationWithBiometrics */
 const BIOMETRICS = 1;
 
+/** LABiometryTypeNone */
+const NO_BIOMETRY = 0;
+
 type LocalAuthentication = {
   canEvaluate(policy: number): boolean;
+  /**
+   * Whether this Mac has a Touch ID sensor, read from `biometryType`, never
+   * from whether Touch ID can be used now: a MacBook with its lid closed
+   * refuses Touch ID but still reports its sensor.
+   */
+  hasTouchId(): boolean;
   evaluate(policy: number, reason: string, interactionNotAllowed: boolean): Promise<boolean>;
 };
 
 export type DarwinAuthenticationOptions = {
   /** Copy to a paired Mac requires Touch ID without password or watch fallback. */
   touchIdOnly?: boolean;
+  /**
+   * Touch ID only where this Mac has no Touch ID sensor, so its login password
+   * alone confirms nobody: whoever holds that password, such as a program on a
+   * headless Mac, could otherwise approve its own Secrets ask. A Mac with a
+   * sensor keeps Touch ID, a paired watch or the password.
+   */
+  touchIdOnlyWithoutSensor?: boolean;
   /**
    * Never show the system's prompt: the confirmation then always fails. For a
    * check that the binding answers without a person, never for the app.
@@ -40,18 +56,22 @@ export function createDarwinFreshAuthentication(
     return undefined;
   }
   const bound = binding;
-  const policy = options.touchIdOnly ? BIOMETRICS : DEVICE_OWNER;
+  // Read on each call, so pairing a Magic Keyboard with Touch ID counts at once.
+  const policy = () =>
+    options.touchIdOnly || (options.touchIdOnlyWithoutSensor && !bound.hasTouchId())
+      ? BIOMETRICS
+      : DEVICE_OWNER;
   return {
     available: async () => {
       try {
-        return bound.canEvaluate(policy);
+        return bound.canEvaluate(policy());
       } catch {
         return false;
       }
     },
     confirm: async (reason) => {
       try {
-        return await bound.evaluate(policy, reason, options.interactionNotAllowed === true);
+        return await bound.evaluate(policy(), reason, options.interactionNotAllowed === true);
       } catch {
         return false;
       }
@@ -71,6 +91,7 @@ function bindLocalAuthentication(): LocalAuthentication {
   const selector = objc.func("sel_registerName", "void *", ["const char *"]);
   const send = objc.func("objc_msgSend", "void *", ["void *", "void *"]);
   const sendBool = objc.func("objc_msgSend", "void", ["void *", "void *", "uint8"]);
+  const sendLong = objc.func("objc_msgSend", "long", ["void *", "void *"]);
   const sendString = objc.func("objc_msgSend", "void *", ["void *", "void *", "const char *"]);
   const canEvaluate = objc.func("objc_msgSend", "uint8", [
     "void *",
@@ -158,6 +179,16 @@ function bindLocalAuthentication(): LocalAuthentication {
       const made = context();
       try {
         return canEvaluate(made, selector("canEvaluatePolicy:error:"), policy, [null]) === 1;
+      } finally {
+        release(made);
+      }
+    },
+    hasTouchId: () => {
+      const made = context();
+      try {
+        // biometryType is set only once canEvaluatePolicy has run on the context.
+        canEvaluate(made, selector("canEvaluatePolicy:error:"), BIOMETRICS, [null]);
+        return sendLong(made, selector("biometryType")) !== NO_BIOMETRY;
       } finally {
         release(made);
       }

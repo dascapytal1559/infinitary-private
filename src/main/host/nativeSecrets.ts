@@ -270,7 +270,7 @@ export const NATIVE_SECRETS: NativeSecretsPlatforms = {
     const keychainPath = host.keychainPath ?? accountKeychainPath();
     const api = loadDarwinCustodyApi(keychainPath);
     if (!api) return undefined;
-    const authentication = createDarwinFreshAuthentication();
+    const authentication = createDarwinFreshAuthentication({ touchIdOnlyWithoutSensor: true });
     const custody = createDarwinSecretCustody(api, { service: name });
     return {
       custody,
