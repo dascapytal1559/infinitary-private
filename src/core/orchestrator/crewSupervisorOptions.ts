@@ -69,6 +69,7 @@ import type { BoundJob } from "./jobWakes";
 import type { MainBranchReading } from "./mainCheckWake";
 import type { MergedStory } from "./mergedStory";
 import type { ProjectFilter } from "./projectFilter";
+import type { PurgedFolderHolds } from "./purgedFolders";
 import type { IdleRule, ReportSortRule } from "./reportSort";
 import type { RunReading } from "./runWatch";
 import type { TypedWake, WakeFacts } from "./wakes";
@@ -577,8 +578,9 @@ export type CrewSupervisorOptions = {
     taskId: string,
   ) => ReturnType<import("../storage/usageStore").UsageStore["latestForTask"]>;
   /**
-   * The task's newest ledger rows, newest first, as the quiet look reads its
-   * cache (`UsageStore.cacheReadings`); absent, no look goes.
+   * The newest ledger rows of the task's own conversation, newest first, as
+   * the quiet look reads its cache (`UsageStore.cacheReadings`); absent, no
+   * look goes.
    */
   cacheReadings?: (
     taskId: string,
@@ -659,6 +661,12 @@ export type CrewSupervisorOptions = {
   oldestLineJob?: (taskId: string, now: number) => BoundJob | undefined;
   /** Kills a task's background jobs when the task ends (R2). */
   killJobs?: (taskId: string) => void;
+  /**
+   * The purge's hold on each folder a session it let go of may still write
+   * into, kept across a quit for the next start (docs/task-retention.md).
+   * Absent, a quit before such a session closes leaves that folder (tests).
+   */
+  purgedFolders?: Pick<PurgedFolderHolds, "hold" | "release">;
   /** What a closed task left running here, stopped at its close (docs/leftover-programs.md). */
   leftovers?: {
     begin(taskId: string, after?: Promise<unknown>): Promise<void>;

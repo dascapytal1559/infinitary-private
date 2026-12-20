@@ -30,7 +30,7 @@ import type { PlanCritiqueFinding } from "@shared/planCritique";
 import { formatDurationShort } from "@shared/quotaSignals";
 import type { FseventsdReading } from "@shared/resources";
 import type { EffectiveTaskPolicies } from "@shared/taskPolicies";
-import { seatTool } from "../axi/appToolWords";
+import { appTool, seatTool } from "../axi/appToolWords";
 import type { CorrectionInput, CorrectionReview } from "../decisions/correctionTypes";
 import type { ForgeReadiness } from "../forge";
 import type { FreezeLine } from "../freeze/freezeRecorder";
@@ -836,7 +836,7 @@ function renderBatchHeld(facts: Extract<WakeFacts, { kind: "batch-held" }>): str
     ? ` Earlier send-backs from batches: ${history.join(". ")}. Put them in the repair's brief, with the checks that never ran there.`
     : "";
   // i18n-exempt: a wake served to the first mate, never shown to a person
-  return `${BATCH_HELD_OPENING} "${facts.project.name}" (repo_id ${facts.project.id}): ${facts.change}${facts.url ? ` (${facts.url})` : ""} at ${facts.head} failed ${facts.checks.length ? facts.checks.join(", ") : "its checks"}. It carries, in order: ${members}.${earlier} Changes approved meanwhile wait in line behind it. ${facts.repair ? `${facts.repair} is recorded as this batch's repair and is still open: steer it with this pull request and version, and start no other task.` : `Start one task in that project now, with no card first and repairs_batch true in its shape, whose brief names the batch-repair skill, that pull request and that version: it accounts for every failed test against every change in the batch, then sends back the change or changes at fault, each with its reason, or fixes forward with a change it declares the batch's fix, or does both in one declaration, or runs the failed checks again when it judges a flake, which still gets an owner. If a task is already repairing this batch, start nothing.`} Put up no card about the hold: the Batches panel and Settings show who is repairing it, and Settings keeps Try again and Send back with a reason.`;
+  return `${BATCH_HELD_OPENING} "${facts.project.name}" (repo_id ${facts.project.id}): ${facts.change}${facts.url ? ` (${facts.url})` : ""} at ${facts.head} failed ${facts.checks.length ? facts.checks.join(", ") : "its checks"}. It carries, in order: ${members}.${earlier} Changes approved meanwhile wait in line behind it. ${facts.repair ? `${facts.repair} is recorded as this batch's repair and is still open: steer it with this pull request and version, and start no other task.` : `Start one task in that project now, with no card first and repairs_batch true in its shape, whose brief names the batch-repair skill, that pull request and that version: it accounts for every failed test against every change in the batch, then sends back the change or changes at fault, each with its reason, or fixes forward with a change it declares the batch's fix, or does both in one declaration, or runs the failed checks again when it judges a flake, which still gets an owner. While the merge decision use is on and a standing direction heard from the captain lets a held batch's fix merge on its own, spawn it with autonomy_ask true, passing direction with that direction's id and direction_item with its item. If a task is already repairing this batch, start nothing.`} Put up no card about the hold: the Batches panel and Settings show who is repairing it, and Settings keeps Try again and Send back with a reason.`;
 }
 
 export const BATCH_STALLED_OPENING =
@@ -1008,7 +1008,7 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
     `[fm-op] Memory warning ${facts.warning.id} on ${facts.label}, begun ${facts.warning.since}, ended at ${facts.endedAt}: the computer read normal after ${facts.clearMinutes} minutes without warning or critical. Show no card for this. Take down an offer about this warning that nobody answered. Facts: ${JSON.stringify(facts)}.`,
   "disk-filling": (facts) =>
     [
-      `[fm-op] Disk warning ${facts.warningId}. Nothing was stopped or deleted. Space returns only when nothing holds the file open. Work starts and places as usual.`,
+      `[fm-op] Disk warning ${facts.warningId}. Nothing was stopped or deleted. Space returns only when nothing holds the file open. Work starts and places as usual, but while the disk holding a task's work reads under 10 GiB free, that computer's heavy-run line starts one heavy run at a time on that disk, never none; runs already going keep going, and a waiting run starts once the run going there ends or the disk reads more.`,
       // i18n-exempt: Operational instructions served only to the first mate.
       `For an open task's writer, use ${seatTool("steer_crewmate")} at once. Name the task-relative file or measured folder, size, program and growth where known. Ask the crewmate to verify the writer, stop what writes it, and remove or empty the file unless the task needs it. Folder growth is a lead, not proof of a particular writer. Do not delete or stop anything yourself.`,
       // i18n-exempt: Operational instructions served only to the first mate.
@@ -1053,6 +1053,12 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
             "Tasks under kept were already kept on this computer by the captain and stay off the card.",
           ]
         : []),
+      ...(facts.run.diskFreeBytes !== undefined
+        ? [
+            // i18n-exempt: instructions served to the first mate
+            "This run waits for disk space: run.diskFreeBytes is the free space on the disk holding its task's work, under the 10 GiB floor below which the line starts one heavy run at a time on that disk; it starts once the run going there ends or that disk reads more. Say so beside its wait. While Computer cleanup is enabled, this wait alone is reason for one card offering its read-only disk look on this computer, unless an offer or look for disk space there is already open.",
+          ]
+        : []),
       ...(facts.lineRoom
         ? [
             // i18n-exempt: instructions served to the first mate
@@ -1094,13 +1100,14 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
       return directionChanged && direction
         ? directionOverrideEndedWords({ holds: override.holds, direction })
         : overrideTakenBackWords(override);
-    const words = standingOverrideWords(override);
+    const words = standingOverrideWords(override, appTool("github_write"));
     return direction ? `${words} ${directionOverrideWords(direction)}` : words;
   },
   "task-allowed-changed": (facts) =>
     [
       ...(facts.takenBack ? [allowanceTakenBackWords(facts.takenBack)] : []),
-      alreadyAllowedWords(facts.allowed, "crewmate") || NOTHING_ALREADY_ALLOWED,
+      alreadyAllowedWords(facts.allowed, "crewmate", appTool("github_write")) ||
+        NOTHING_ALREADY_ALLOWED,
     ].join("\n\n"),
   scheduled: (facts) => {
     if (facts.events)

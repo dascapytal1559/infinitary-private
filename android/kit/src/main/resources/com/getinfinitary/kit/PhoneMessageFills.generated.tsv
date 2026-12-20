@@ -428,6 +428,8 @@ automationRunFound	words
 automationRunSkipped	count,date	count
 automationRunSkippedState		
 automationScreenedNote		
+automationStartedTask	name	
+automationStartedTaskUnnamed		
 automationStateCompleted		
 automationStateDraft		
 automationStateEnabled		
@@ -1064,6 +1066,7 @@ cardRecordYouSaid
 cardReplyHint		
 cardRequiredActionAdministrator	computers	
 cardRequiredActionCrewBrowser		
+cardRequiredActionMergedApart	project,rest,task	
 cardRequiredActionNothingMerged	task	
 cardRequiredActionPasswordChanged		
 cardRequiredActionPasswordComputer		
@@ -1149,6 +1152,8 @@ cardShareCopied
 cardShareCopyLink		
 cardShareCreate		
 cardShareDayCount	count	count
+cardShareDayCountAfterFirstWeek	count	count
+cardShareDayCountFrom	count,date	count
 cardShareDays		
 cardShareDetailCount	count	count
 cardShareDetailShow	text	
@@ -2231,6 +2236,8 @@ feedProgramParts	done,title,total
 feedProgramPartsStopped	done,stopped,title,total	
 feedProjectCloned	name,who	
 feedProjectCreated	name,who	
+feedProjectFolderBack	branch	
+feedProjectFolderUpToDate	branch	
 feedProjectLinked	name,who	
 feedProjectRemoved	name,who	
 feedProjectRepositoryAdded	name,project,who	
@@ -2423,6 +2430,12 @@ integrationsConnectOfferButton
 integrationsConnectOfferNotNow		
 integrationsConnectOfferOpen	name	
 integrationsConnectOfferTitle	name	
+integrationsForgeSignInKeyLabel	account,name	
+integrationsForgeSignInReadOperation	name	
+integrationsForgeSignInRenewOperation	name	
+integrationsForgeSignInUseLabel	name	
+integrationsForgeSignInUseReason	name	
+integrationsForgeSignInUseResult		
 integrationsForgeSignedIn	name	
 integrationsGoogleAccountGone		
 integrationsGoogleAccountTaken	account	
@@ -2593,6 +2606,7 @@ keptDraft
 keptEndedApprovalApp		
 keptEndedApprovalYours		
 keptEndedChanged	approval,reason	
+keptEndedChangedDirections	approval,reason	
 keptEndedChangedSelf	approval,reason	
 keptEndedReasonAssessedChanged		
 keptEndedReasonAssessedFailed		
@@ -2933,8 +2947,10 @@ mergeDirectionAtVersion	answer,head
 mergeDirectionInvalidated		
 mergeDirectionNone		
 mergeDirectionPermit	id	
+mergeDirectionReadingStopped	id	
 mergeDirectionSource	id,words	
 mergeDirectionStale		
+mergeDirectionUnread	id	
 mergeDirectionUnsure		
 mergeDirectionUseOff		
 mergeHeldCommitted		
@@ -2948,6 +2964,7 @@ mergeReadingAskHigh	dimension
 mergeReadingAskNotAllLow		
 mergeReadingNoHigh		
 mergeReadingNone		
+mergeReadingUnclear	id,words	
 mergeRecheckAsk	changes,id	
 mergeRecheckDirectionAdded	id	
 mergeRecheckDirectionChanged	id	
@@ -2972,6 +2989,11 @@ mergeSentForReview	change,place,who
 mergeSentForReviewUnnamed	change,place	
 mergeSetByFirstMate		
 mergeSetInProject		
+mergeStartHoldChanged	id	
+mergeStartHoldRisk	id	
+mergeStartHoldUnread	id	
+mergeStartSet	id	
+mergeStartSetItem	id,item	
 mergeWaitsForReview		
 mergedAt	at	
 mergedChangeNewerOn	change,place	
@@ -3623,16 +3645,20 @@ phoneJoinNearbyScan
 phoneJoinNearbyScanLabel	computer	
 phoneJoinNeedsComputer		
 phoneJoinNoCamera		
+phoneJoinPasteAppLink		
 phoneJoinPasteField		
 phoneJoinPasteHelp		
 phoneJoinPasteLine		
 phoneJoinPasteTitle		
 phoneJoinRemovedLine		
 phoneJoinRemovedTitle		
+phoneJoinScanAppCode		
 phoneJoinScanLine		
+phoneJoinScanOtherCode		
 phoneJoinScanTitle		
 phoneJoinUnavailable		
 phoneJoinUnconfirmed		
+phoneJoinUnfinished		
 phoneJoinWelcomeLine		
 phoneJoinWelcomeTitle		
 phoneJoinWrongComputer		
@@ -4460,9 +4486,13 @@ recordCardPutAside
 recordCareCareful		
 recordCareDefault		
 recordCareQuick		
+recordClosedBeforeStart		
 recordComparedComputers		
 recordContinue		
+recordCreated	title	
 recordCrewmateOnModel	crewmate,model	
+recordCrewmateReplied	title,words	
+recordCrewmateRepliedUntitled	words	
 recordDeliveryBatched		
 recordDeliveryLocalMerge		
 recordDeliveryPullRequest		
@@ -4481,8 +4511,15 @@ recordFactPersonal
 recordFactResult		
 recordFactRunsOn		
 recordFactTags		
+recordFirstmateReplied	title,words	
+recordFirstmateRepliedUntitled	words	
 recordFoldedMore	count	count
+recordFromCommand	command,words	
+recordFromCommandStop	command,words	
+recordFromPanel	panel,words	
 recordFromTask	key	
+recordFromVoice	spoken,words	
+recordFromVoiceStop	spoken,words	
 recordGoCaptain		
 recordGoFirstmate		
 recordGoQueued		
@@ -4506,6 +4543,7 @@ recordLabelLiveValidation
 recordLabelMore		
 recordLandsCare	care	
 recordLandsMerged		
+recordMergedPullRequest	change	
 recordMergingAsksFirst		
 recordMergingOnItsOwn		
 recordModeDirectPr		
@@ -4540,7 +4578,11 @@ recordMoreValidation
 recordMoveCancelling	computer	
 recordMoveKeepsWorking		
 recordMoveMessagesWait		
+recordMovedAfterSafeguards	from,to	
+recordMovedFromTo	from,to	
+recordMovedTo	to	
 recordOpenKeptEvidence		
+recordOpenedPullRequest	change	
 recordPartsClosedFold	count	count
 recordPartsCountBacklog	count	count
 recordPartsCountIdle	count	count
@@ -4569,7 +4611,12 @@ recordPersonalVersion	computer,version,when
 recordPolicyParentTask		
 recordPolicyProject		
 recordPolicyThisTask		
+recordPushedBranch	change	
 recordRecordedDetails		
+recordReplied	title,words	
+recordRepliedNoWords	title	
+recordRepliedNoWordsUntitled		
+recordRepliedUntitled	words	
 recordReviewCarried	head,key	
 recordReviewCarriedProof	head,key	
 recordReviewPassedIn	key	
@@ -4581,6 +4628,10 @@ recordShowEarlier	count	count
 recordSourceGone		
 recordStart		
 recordStartAgain		
+recordStarted	who	
+recordStartedCrewmate		
+recordStartedCrewmateOn	model	
+recordStartedOn	model,who	
 recordStarting		
 recordSwitchKeep	running	
 recordSwitchNow		
@@ -4589,6 +4640,8 @@ recordSwitchWaiting	running,to
 recordTagsEdit		
 recordTagsFailed		
 recordTagsNone		
+recordToldCrewmate	words	
+recordToldCrewmateSomething		
 recordTryAgain		
 recordUndated	summary	
 recordUnreadable		
@@ -4734,8 +4787,7 @@ secretsAllowShort	minutes	minutes
 secretsAllowTask		
 secretsApprovalAllowed		
 secretsApprovalAlways		
-secretsApprovalAlwaysOn	computer	
-secretsApprovalAlwaysProject		
+secretsApprovalAlwaysCap		
 secretsApprovalAskedApp		
 secretsApprovalCannotConfirm		
 secretsApprovalCannotConfirmNoPassword		
@@ -4867,6 +4919,8 @@ secretsPcNotConfirmed
 secretsPcNotSetUp	home	
 secretsPcSaveOnHome	home	
 secretsPcSaveOnHomeTask	home	
+secretsRecoveryNoWindow		
+secretsRecoveryOldWindow		
 secretsRowsAllow		
 secretsRowsAlways		
 secretsRowsAskedBy	task	
@@ -5733,7 +5787,12 @@ settingsDevicesTailscaleOnPlace	place
 settingsDevicesTailscaleOtherTailnet	device,home,tailnet	
 settingsDevicesTailscalePhoneInApp		
 settingsDevicesTailscalePhoneTurnOn	device,home	
+settingsDevicesTailscaleSaid		
 settingsDevicesTailscaleSignIn		
+settingsDevicesTailscaleSignInUnreachable		
+settingsDevicesTailscaleSignInUnreachablePlace	place	
+settingsDevicesTailscaleSignInWaiting		
+settingsDevicesTailscaleSignInWaitingPlace	place	
 settingsDevicesTailscaleSignOut		
 settingsDevicesTailscaleStarting		
 settingsDevicesTailscaleSwitchLabel		
@@ -6134,15 +6193,66 @@ settingsKeyboardCardOverlaySystem	key,system
 settingsKeyboardCardOverlaySystemKept	kept,key,system	
 settingsKeyboardCardOverlayTaken	key,system	
 settingsKeyboardChanged		
+settingsKeyboardClashCantStart	command,keys,place	
 settingsKeyboardClashMovesKeeps	clash,command	
 settingsKeyboardClashMovesNoKey	clash,command	
+settingsKeyboardClashPlaceMainMessage		
+settingsKeyboardClashPlaceMessageField		
+settingsKeyboardClashPlaceWindow		
+settingsKeyboardClashSame	command,keys,place	
+settingsKeyboardClashStarts	command,keys,place	
 settingsKeyboardFree		
 settingsKeyboardHeading		
-settingsKeyboardJobSwitchesWorkspaces		
+settingsKeyboardJobChangesInputSource	key	
+settingsKeyboardJobCharacterBack	key	
+settingsKeyboardJobCharacterForward	key	
+settingsKeyboardJobClosesWindow	key	
+settingsKeyboardJobCopies	key	
+settingsKeyboardJobCuts	key	
+settingsKeyboardJobDeletesBefore	key	
+settingsKeyboardJobDeletesNext	key	
+settingsKeyboardJobFullScreen	key	
+settingsKeyboardJobHides	key	
+settingsKeyboardJobHidesOthers	key	
+settingsKeyboardJobLineDown	key	
+settingsKeyboardJobLineEnd	key	
+settingsKeyboardJobLineStart	key	
+settingsKeyboardJobLocksScreen	key	
+settingsKeyboardJobMinimizes	key	
+settingsKeyboardJobMovesBetweenWindows	key	
+settingsKeyboardJobOpensCharacterViewer	key	
+settingsKeyboardJobOpensEmojiPicker	key	
+settingsKeyboardJobOpensLine	key	
+settingsKeyboardJobOpensSpotlight	key	
+settingsKeyboardJobOpensTerminal	key	
+settingsKeyboardJobPastes	key	
+settingsKeyboardJobQuits	key	
+settingsKeyboardJobRedoes	key	
+settingsKeyboardJobScreenshot	key	
+settingsKeyboardJobSelectsAll	key	
+settingsKeyboardJobSwapsCharacters	key	
+settingsKeyboardJobSwitchesWorkspaces	key	
+settingsKeyboardJobTextConsole	key	
+settingsKeyboardJobTypesByCode	key	
+settingsKeyboardJobUndoes	key	
+settingsKeyboardKeysAnywhereCtrl		
+settingsKeyboardKeysAnywhereMac		
+settingsKeyboardKeysCommandMac		
 settingsKeyboardNoKey		
 settingsKeyboardNoMatch		
 settingsKeyboardNotTyping		
 settingsKeyboardOwn		
+settingsKeyboardOwnJobArrows		
+settingsKeyboardOwnJobDelete		
+settingsKeyboardOwnJobEnter		
+settingsKeyboardOwnJobEscape		
+settingsKeyboardOwnJobScroll		
+settingsKeyboardOwnJobSpace		
+settingsKeyboardOwnJobTab		
+settingsKeyboardPlaceMainMessage		
+settingsKeyboardPlaceMessageField		
+settingsKeyboardPlacePanel	panel	
+settingsKeyboardPlaceWindow		
 settingsKeyboardPrefix		
 settingsKeyboardPrefixAlone	key	
 settingsKeyboardPrefixCancel		
@@ -6167,6 +6277,21 @@ settingsKeyboardRecorderKeys	addKey
 settingsKeyboardRecorderKeysSecond	addKey	
 settingsKeyboardRecordingLabel	command	
 settingsKeyboardRecordingWait		
+settingsKeyboardRefusalAccent		
+settingsKeyboardRefusalAnywhereHolds	keys	
+settingsKeyboardRefusalCantKeep	command,keys	
+settingsKeyboardRefusalClashes	command,keys	
+settingsKeyboardRefusalCommand	command,problem	
+settingsKeyboardRefusalDesktop	key	
+settingsKeyboardRefusalNotShortcut		
+settingsKeyboardRefusalNotTypingWindow		
+settingsKeyboardRefusalPrefix	problem	
+settingsKeyboardRefusalPrefixAnswers	key	
+settingsKeyboardRefusalPrefixHolds	keys	
+settingsKeyboardRefusalTaken	command,holder,keys	
+settingsKeyboardRefusalTwice	command,keys	
+settingsKeyboardRefusalTwoKeysStart	keys	
+settingsKeyboardRefusalTwoKeysWindow		
 settingsKeyboardReminders		
 settingsKeyboardRemindersDescription		
 settingsKeyboardRemove		
@@ -6185,6 +6310,9 @@ settingsKeyboardTypingMarkDisabled
 settingsKeyboardTypingMarkEnabled		
 settingsKeyboardUnknownCommand		
 settingsKeyboardUnreadable		
+settingsKeyboardWarningClose		
+settingsKeyboardWarningOption	key	
+settingsKeyboardWarningOptionTypes	character,key	
 settingsKeyboardWhereLabel	command,key	
 settingsKnowledgeCancel		
 settingsKnowledgeEdit		
@@ -6478,6 +6606,9 @@ settingsPolicyDiagnostics
 settingsPolicyDiagnosticsOff		
 settingsPolicyFrom	sources	
 settingsPolicyHeading		
+settingsPolicyHeld		
+settingsPolicyHeldDescription	when	
+settingsPolicyHeldSince	when	
 settingsPolicyHooks		
 settingsPolicyHooksRun		
 settingsPolicyInstallSources		
@@ -6527,6 +6658,8 @@ settingsPolicyRunbooks
 settingsPolicyRunbooksMissing	items	
 settingsPolicyRunbooksOff	items	
 settingsPolicyRunbooksOn	items	
+settingsPolicySecretsWithoutAsking		
+settingsPolicySecretsWithoutAskingOff		
 settingsPolicySourceProfile		
 settingsPolicySourceProfileUser		
 settingsPolicySourceWindowsMachine		
@@ -6539,6 +6672,11 @@ settingsPolicyUnknownValues
 settingsPolicyUnknownValuesDescription	values	
 settingsPolicyUnreadable		
 settingsPolicyUnreadableDescription		
+settingsPolicyUnreadableNoAnswer		
+settingsPolicyUnreadableNotPolicy		
+settingsPolicyUnreadableNotPolicyKey	key	
+settingsPolicyUnreadableRefused		
+settingsPolicyUnreadableSince	when	
 settingsPolicyUpdateChannel		
 settingsPolicyUpdateChannelAlpha		
 settingsPolicyUpdateChannelStable		
@@ -6930,10 +7068,24 @@ settingsSaveReloadFailed	hint,message
 settingsScreenSections		
 settingsSecretsAdd		
 settingsSecretsAddedWithProgram		
+settingsSecretsAllowedBySetting		
 settingsSecretsAllowedForItsTask		
 settingsSecretsAllowedForItsTaskOn	computer	
 settingsSecretsAllowedForTaskRow	program,task	
 settingsSecretsAllowedForTaskRowOn	computer,program,task	
+settingsSecretsAlwaysConfirm	name	
+settingsSecretsAlwaysLabel		
+settingsSecretsAlwaysNote		
+settingsSecretsAlwaysOffAnswer		
+settingsSecretsAlwaysOffBody		
+settingsSecretsAlwaysOffConfirm	name	
+settingsSecretsAlwaysOffKeep		
+settingsSecretsAlwaysOffSaved	name	
+settingsSecretsAlwaysOffTitle	name	
+settingsSecretsAlwaysOnSaved	name	
+settingsSecretsAlwaysOnlyThere	mac	
+settingsSecretsAlwaysPolicyOff		
+settingsSecretsAlwaysStatus	status	
 settingsSecretsBackupNote		
 settingsSecretsBroughtFrom	tool	
 settingsSecretsCancel		
@@ -7043,8 +7195,10 @@ settingsSecretsRestartToUseThere	mac
 settingsSecretsRestoreNote		
 settingsSecretsRowOfferSays	seconds	
 settingsSecretsRowOfferTitle	secret	
+settingsSecretsSavedStillAsks		
 settingsSecretsSaving		
 settingsSecretsSignedInSites		
+settingsSecretsSitesOnly	place	
 settingsSecretsStorageLocked		
 settingsSecretsStorageNoKeyring		
 settingsSecretsStorageNoStore		
@@ -7634,8 +7788,6 @@ settingsWebSearchUseReason	service
 settingsWebSearchUseResult		
 settingsWebsiteSignInsAutomaticFailed	place	
 settingsWebsiteSignInsEmpty		
-settingsWebsiteSignInsHeading		
-settingsWebsiteSignInsLead		
 settingsWebsiteSignInsOn	computer	
 settingsWebsiteSignInsRemove		
 settingsWebsiteSignInsRemoveAll		
@@ -7683,11 +7835,10 @@ settleMergingAfterTurn
 settleMergingChange	change	
 settleMergingChangeAfterTurn	change	
 settleProjectAddressChanged		
-shareAddNote		
-shareAddNoteOnWords		
 shareAddYourName		
 shareAuthorNote	name	
 shareCancel		
+shareCardView		
 shareClearAnchor		
 shareClearAnchorLabel		
 shareClose		
@@ -7722,12 +7873,14 @@ shareMadeWith
 shareNameLabel		
 shareNamePlaceholder		
 shareNameUnchecked	name	
-shareNoNotes		
 shareNotSent		
 shareNoteLabel		
 shareNotePlaceholder		
+shareNotesCollapse		
+shareNotesCount	count	count
 shareNotesFull		
 shareNotesHeading		
+shareNotesShow	notes	
 shareNotesTab	count	count
 shareOpenLink		
 sharePausedHeading		
@@ -7735,7 +7888,6 @@ sharePausedSaid
 sharePicture		
 sharePlaceIn	excerpt	
 sharePointAt		
-sharePointing		
 sharePost		
 shareQuestionsFull		
 shareReasonCopyright		
@@ -8044,7 +8196,9 @@ taskPosturePutOffWord
 taskPostureReview	who	
 taskPostureReviewUnnamed		
 taskPostureWaitingFor	who	
+taskQueueWaitCouldNotStartAlso	reason,wait	
 taskQueueWaitCouldNotStartRetries	reason	
+taskQueueWaitCouldNotStartRetriesAlso	reason,wait	
 taskQueueWaitEvent	event	
 taskQueueWaitFilingUnread		
 taskQueueWaitFilingYours		
@@ -8052,6 +8206,8 @@ taskQueueWaitPlanParts
 taskQueueWaitSince	since,wait	
 taskQueueWaitSinceUnrecorded	wait	
 taskQueueWaitTag	tasks	
+taskQueueWaitTagApart	apart,project	
+taskQueueWaitTagApartIn	project,tasks	
 taskRecordCrashHeldGuidance		
 taskRecordCrashHeldNote		
 taskRecordCrewRefusedNote	provider	
@@ -8133,9 +8289,38 @@ terminalStepFrom	title
 terminalStepNotRun		
 terminalStepPress		
 terminalStepVersion	version	
+timelineActorApp		
+timelineActorCaptain		
+timelineActorCardScript		
+timelineActorCrewmate		
+timelineActorFirstmate		
+timelineActorUnknown		
+timelineBriefRevised		
+timelineCardChoiceRecommended	label	
+timelineCardEffectCompleted		
+timelineCardEffectFailed		
+timelineCardEffectQueued		
+timelineCardEffectRefused		
+timelineCardLine	title	
+timelineCardLineUntitled		
+timelineCardOffer	title	
+timelineCardOnStage	title	
+timelineCardOnStageUntitled		
+timelineCardSaid	title,what	
+timelineCardSaidUntitled	what	
+timelineCardSeen	title	
+timelineCardSeenUntitled		
+timelineCardWaiting	title	
+timelineCardWaitingUntitled		
+timelineConversationDetails		
+timelineConversationMoved		
+timelineConversationRecorded		
+timelineConversationResumed		
+timelineConversationStarted		
 trayOpen		
 trayQuit		
 uiButtonPending		
+uiCallArmed		
 uiCallConnecting		
 uiCallControls		
 uiCallEnd		
@@ -8269,6 +8454,7 @@ uiTaskPriorityLow
 uiTaskPriorityNormal		
 uiTaskPriorityUrgent		
 uiTaskResourceRun		
+uiTaskResourceRunDisk	space	
 uiTaskResourceRunFree	memory,processors	processors
 uiTaskResourceRunHigh		
 uiTaskResourceRunLow		

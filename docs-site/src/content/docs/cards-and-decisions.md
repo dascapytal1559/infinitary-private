@@ -175,6 +175,8 @@ On a decision, the work waiting on that decision stays held until you answer or 
 - **Put every card aside or bring them back**: ⌥⇧⌘M (Ctrl+Alt+Shift+M on Linux and Windows).
 
 To bring a card back, click its task in Tasks.
+Your first mate puts a card aside only when you ask it to, and can bring one card or every card back.
+A card shown inside an automation's card moves with that card.
 
 ## Maximizing a card
 
@@ -219,6 +221,20 @@ It takes addresses that start with https://, and http:// addresses on your own c
 A long address wraps inside the card.
 An address the app cannot open stays as words, in the card and in its thread, so it never looks like a link that does nothing.
 An address in a card's thread, in your replies and in the crew's, opens the same way.
+
+## Copying text from a card
+
+When a card holds text for you to take out of the app as written, such as a drafted email, a reply to paste or a command, that text sits in its own box with **Copy** in the top-right corner.
+Click or tap **Copy**, or press Tab to reach it and press Enter, and the whole box goes to your clipboard as plain text, every line, blank line and indent included.
+The button reads **Copied** for a moment.
+Nothing is sent: you paste the text where you want it.
+**Copy** works the same on your computer, in a window on another computer, on your iPhone, iPad and Android phone, and on a past card.
+
+## Sharing a card
+
+Pick **Share…** in the card's **⋯** menu, or press ⇧⌘S (Ctrl+Shift+S on Linux and Windows), to send the card as a web page that anyone with the link can read, vote on and leave notes on.
+A shared card shows how many votes and notes came in, just before its **⋯** menu.
+See [Share a card as a link](/share-a-card/).
 
 ## Merge cards
 

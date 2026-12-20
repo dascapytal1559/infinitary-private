@@ -13,10 +13,11 @@ import { startHomeAccountUpkeep } from "./accounts/homeAccountUpkeep";
 import { createOwnAccounts } from "./accounts/ownAccounts";
 import { ApnsClient } from "./apnsClient";
 import { initAttachmentsDir } from "./attachments";
-import { recoverAtBoot, tellFirstmateJobEnd } from "./bootRecovery";
+import { afterDueTimers, recoverAtBoot, tellFirstmateJobEnd } from "./bootRecovery";
 import { startHomeBrowsers } from "./browser/homeBrowsers";
 import { openTaskChannel } from "./browser/homeTaskBrowsers";
 import { openHomeCalls } from "./call/homeCalls";
+import { homeVoiceCardHost } from "./call/homeCardActs";
 import { startHomeCardLinks } from "./cardLinks/homeCardLinks";
 import { readClaudeWorkSettings, resolvePlacedClaudePolicyFixture } from "./claude/claudeAccess";
 import { claudeCrewMode } from "./claude/claudePermissionMode";
@@ -39,6 +40,7 @@ import { homeCardFileReads } from "./files/cardFileReads";
 import { startHomeFiles } from "./files/homeFiles";
 import { startFirstLaunch } from "./firstLaunch";
 import { startHomeForges } from "./forge/homeForges";
+import { startHomeSignIns } from "./forge/signInValues";
 import { startHomeFreezeRecorder } from "./freeze/homeRecorder";
 import { PassSteps, type StepRunner } from "./freeze/passSteps";
 import { startHomeAccounts } from "./homeAccountStartup";
@@ -97,6 +99,7 @@ import { crewApprovals } from "./policy/crewApprovals";
 import { startLocalYes } from "./policy/localYesWiring";
 import { createManagedPolicy, type ManagedPolicyOwner } from "./policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "./policy/policyAddress";
+import { policyChangeRecordPath } from "./policy/policyChangeRecord";
 import { ShellPreferencesService } from "./preferences/shellPreferences";
 import { programsListAt } from "./programs/programsList";
 import { listPanelFolders } from "./projectFiles/panelFolders";
@@ -193,6 +196,7 @@ export async function createServices(
     options.policy ??
     (await createManagedPolicy({
       standIns,
+      changes: policyChangeRecordPath(paths.userData),
       address: {
         folder: join(paths.userData, POLICY_ADDRESS_FOLDER),
         userAgent: policyUserAgent(host.app.version),
@@ -825,7 +829,8 @@ export async function createServices(
   });
   browsersThere = browserData?.there;
   const taskCommands = await openTaskChannel({
-    host,
+    // A journey's channel that does not open is one with no command process to open it with.
+    host: standIns.taskChannelRefused ? { app: host.app } : host,
     paths,
     axiBinDir,
     tasks,
@@ -896,7 +901,12 @@ export async function createServices(
     timeline,
     githubGateway,
   });
-  const cardDrafts = new CardDrafts(db, (draft) => emit("inf:cards:draft", draft));
+  // A call's voice reads the card in front with its picks, so a change to its draft reaches the call too.
+  let draftChanged = () => {};
+  const cardDrafts = new CardDrafts(db, (draft) => {
+    emit("inf:cards:draft", draft);
+    draftChanged();
+  });
   // The search services the person adds with their own keys and the routed search (docs/web-search.md).
   const { webSearchKeys, webSearch } = openHomeWebSearch({
     keys: integrationKeys,
@@ -1073,6 +1083,7 @@ export async function createServices(
     workDevices,
     devices,
     broadcastEvent,
+    alwaysOff: () => policy.current().effective.disableSecretsWithoutAsking === true,
   });
   integrationSecrets = secrets;
   for (const broker of integrationBrokers.splice(0)) secrets.registerBroker(broker);
@@ -1081,6 +1092,13 @@ export async function createServices(
   // an earlier version kept in its own file move into Secrets now.
   void moveIntegrationKeys();
   void moveDecisionKeys();
+  // Each sign-in where projects live keeps its token in Secrets from now on,
+  // and one an earlier version kept in its own file moves in at an unpaused
+  // start (`startHomeSignIns` says why a paused one waits); with no native
+  // store there is no Secrets, and each file keeps its own token
+  // (docs/forge.md, "Where a sign-in is kept").
+  if (host.secrets)
+    startHomeSignIns(forgeSignIns, integrationKeys, host.secrets.standbyLock, !!options.paused);
   taskFacts.workPosture = (record) => supervisor.postures.workPosture(record);
   taskFacts.waitFacts = (record) => supervisor.postures.workWaitFacts(record);
   const presentation = startHomeWorkPresentation({
@@ -1185,7 +1203,7 @@ export async function createServices(
     placed,
     repos,
     ticker,
-    awake: (deviceId) => awake.line(deviceId),
+    awake,
   });
   awakeComputers = computers;
   // The boot sweep (R1): overdue parked decisions return, and time gates
@@ -1350,15 +1368,13 @@ export async function createServices(
     bindAccount: (accountId, providerId) => crewBinder.bindAccount(accountId, providerId),
     firstMate: () => firstmate,
     card: (cardId) => cardStore.get(cardId),
+    cardActs: homeVoiceCardHost({ supervisor, drafts: cardDrafts, tasks }),
     onEvent: eventSeam.listen,
     recordUsage,
-    ...(standIns.liveVoiceGrokUrl ? { grokUrl: standIns.liveVoiceGrokUrl } : {}),
-    ...(standIns.liveVoiceGeminiUrl ? { geminiUrl: standIns.liveVoiceGeminiUrl } : {}),
-    ...(standIns.liveVoiceOpenRouterUrl ? { openRouterUrl: standIns.liveVoiceOpenRouterUrl } : {}),
-    ...(standIns.bedrockUrl ? { bedrockUrl: standIns.bedrockUrl } : {}),
-    ...(standIns.liveVoiceQuietMs ? { quietMs: standIns.liveVoiceQuietMs } : {}),
+    standIns,
   });
   sayOnCall = (askId, words) => calls.say(askId, words);
+  draftChanged = () => calls.cardsChanged();
   homeDevices.cardAdds.attach((wake) => firstmate.notifyOp(wake, "agent"));
   // Cards shared as links (docs/card-links.md): built, sealed and sent here, whichever window asked.
   const { cardLinks, cardLinkInput } = startHomeCardLinks({
@@ -1368,19 +1384,14 @@ export async function createServices(
     policy,
     tasks,
     card: (cardId) => cardStore.get(cardId),
-    answeredWith: (cardId) => {
-      const action = cardStore.chosenAction(cardId);
-      if (action === undefined) return undefined;
-      const id = action.replace(/^host:/, "");
-      const said = cardStore.get(cardId)?.actions.find((one) => one.id === id)?.label;
-      return said ? { said } : {};
-    },
+    chosenAction: (cardId) => cardStore.chosenAction(cardId),
     homeKey: () => devices.identity().key,
     computerNames: () => [
       homeName(),
       sourceComputer,
       ...devices.list().map((device) => device.name),
     ],
+    version: host.app.version,
     ...(standIns.shareServiceUrl ? { serviceAddress: standIns.shareServiceUrl } : {}),
   });
   supervisor.cards.setAnsweredListener((card, said) => void cardLinks.answered(card.id, said));
@@ -1475,17 +1486,18 @@ export async function createServices(
           taskTitle: (id) => tasks.get(id)?.title,
         })
       : supervisor.watch.deliverJobEnd(end);
-  // Boot recovery (bootRecovery.ts): safe mode once, each job end the last run left, then the
-  // cut-off, inbox and idle sweeps, and supervision-lane wakes go to the first mate.
-  if (!options.paused)
-    recoverAtBoot({
-      enteredSafeMode,
-      jobs: jobEnds,
-      supervisor,
-      inbox,
-      now: ticker.now,
-      broadcastEvent,
-    });
+  // Boot recovery (bootRecovery.ts): safe mode, unfinished steer copies, each job end the last
+  // run left, then the cut-off, inbox and idle sweeps; supervision-lane wakes go to the first mate.
+  const recovered = options.paused
+    ? undefined
+    : recoverAtBoot({
+        enteredSafeMode,
+        jobs: jobEnds,
+        supervisor,
+        inbox,
+        now: ticker.now,
+        broadcastEvent,
+      });
   const { claudeCards, syncClaudeCards, syncSignInAgain } = startHomeAccountCards({
     deviceSignIns,
     computerPort,
@@ -1573,7 +1585,11 @@ export async function createServices(
     emit,
   });
   reconcileFirstRun = () => firstLaunch.reconcile();
-  onCardsChanged = () => firstLaunch.cardsChanged();
+  onCardsChanged = () => {
+    firstLaunch.cardsChanged();
+    // A revision of the card in front reaches a call's voice with its new version.
+    calls.cardsChanged();
+  };
   onCardPlaced = (card) => firstLaunch.cardPlaced(card);
   onCaptainTurnAccepted = () => firstLaunch.captainTurnAccepted();
   eventSeam.attachFirstLaunch((taskId) => firstLaunch.crewmateStarted(taskId));
@@ -1590,16 +1606,25 @@ export async function createServices(
     supervisor,
     eventSeam,
   });
-  if (!options.paused) {
-    quota.start();
-    // The daily read of each phone's box of letters (docs/phone-push.md, "Letters").
-    notifier.start();
-  }
+  // The daily read of each phone's box of letters (docs/phone-push.md, "Letters").
+  if (!options.paused) notifier.start();
   const updateChecker = startHomeUpdateChecker({
     host,
     supervisor,
     policy,
   });
+  // Boot recovery's idle sweep runs on a turn of its own, after the rest of
+  // the start above, and the quota's first reading on the turn after it: the
+  // gate sweep and cards a reading moves made the first of those stretches
+  // too long on a slow processor (INF-15995). The services return, and the
+  // window opens, once both have run, and the start's held presentation pass
+  // and board push wait from then.
+  await recovered;
+  if (!options.paused) {
+    await afterDueTimers();
+    quota.start();
+  }
+  presentation.startEnded();
   startTimings.mark("firstmate-wiring");
   startTimings.finish();
   return {

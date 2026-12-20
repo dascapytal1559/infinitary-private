@@ -23,7 +23,7 @@ source:
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
-    "991e188c22a3d426"
+    "141f9d556dcc6aad"
   "#maximizing-a-card":
     "85b900b8ab9b6012"
   "#when-a-card-no-longer-fits":
@@ -32,6 +32,10 @@ source:
     "e60b2c150ee7b36d"
   "#links-in-a-card":
     "385e226415cbfc72"
+  "#copying-text-from-a-card":
+    "5d35743894a1d425"
+  "#sharing-a-card":
+    "763d878c61598082"
   "#merge-cards":
     "59de266b96e346e0"
   "#critique-a-plan":
@@ -216,6 +220,8 @@ En una decisión, el trabajo que espera esa decisión sigue detenido hasta que r
 - **Apartar todas las tarjetas o traerlas de vuelta**: ⌥⇧⌘M (Ctrl+Alt+Shift+M en Linux y Windows).
 
 Para traer de vuelta una tarjeta, haz clic en su tarea en Tareas.
+Tu primer oficial aparta una tarjeta solo cuando se lo pides, y puede traer de vuelta una tarjeta o todas.
+Una tarjeta que se muestra dentro de la tarjeta de una automatización se mueve con esa tarjeta.
 
 ## Maximizar una tarjeta {#maximizing-a-card}
 
@@ -260,6 +266,20 @@ Se aplica a las direcciones que empiezan por https:// y a las direcciones http:/
 Una dirección larga se ajusta dentro de la tarjeta.
 Una dirección que la app no puede abrir se queda como texto, en la tarjeta y en su hilo, para que nunca parezca un enlace que no hace nada.
 Una dirección en el hilo de una tarjeta, en tus respuestas y en las de la tripulación, se abre de la misma manera.
+
+## Copiar texto de una tarjeta {#copying-text-from-a-card}
+
+Cuando una tarjeta contiene texto para que lo saques de la app tal como está escrito, como un correo redactado, una respuesta para pegar o un comando, ese texto va en su propio recuadro con **Copiar** en la esquina superior derecha.
+Haz clic o toca **Copiar**, o llega a él con Tab y pulsa Intro, y todo el recuadro pasa a tu portapapeles como texto sin formato, con cada línea, línea en blanco y sangría.
+El botón muestra **Copiado** un momento.
+No se envía nada: pegas el texto donde lo quieras.
+**Copiar** funciona igual en tu computadora, en una ventana de otra computadora, en tu iPhone, iPad y teléfono Android, y en una tarjeta pasada.
+
+## Compartir una tarjeta {#sharing-a-card}
+
+Elige **Compartir…** en el menú **⋯** de la tarjeta, o presiona ⇧⌘S (Ctrl+Shift+S en Linux y Windows), para enviar la tarjeta como una página web que cualquiera con el enlace puede leer, en la que puede votar y dejar notas.
+Una tarjeta compartida muestra cuántos votos y notas llegaron, justo antes de su menú **⋯**.
+Consulta [Compartir una tarjeta como enlace](/es/share-a-card/).
 
 ## Tarjetas de fusión {#merge-cards}
 

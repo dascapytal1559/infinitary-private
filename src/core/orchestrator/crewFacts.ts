@@ -49,6 +49,7 @@ import { candidateFrameBytes, overFrame, type Remark } from "./promptContext";
 import { type LaneRest, longChecksWake, quietRow, restingNotedLine } from "./restingBuilder";
 import { reviewCoversHead, reviewPassesUnpushed } from "./reviewCarry";
 import { grownFromRecord } from "./reviewHistory";
+import { describeStatus } from "./settleService";
 import {
   type GuidanceUnfit,
   guidanceMarkOf,
@@ -863,6 +864,11 @@ export class CrewFacts {
           this.core.tasks.has(record.id) || record.status === "open" || record.status === "active",
       );
     const threads = this.core.cards.threadFacts(crew.map((record) => record.id));
+    // A started task's line reads its report, restart, review and handover
+    // facts one task at a time; read them for every started row at once.
+    this.core.options.tasks.readAheadTaskFacts(
+      crew.filter((record) => record.status === "active").map((record) => record.id),
+    );
     return crew.map((record) => {
       const runtime = this.core.tasks.get(record.id);
       const repo = record.repoId ? this.core.options.repos.get(record.repoId) : undefined;
@@ -949,7 +955,7 @@ export class CrewFacts {
               ? "idle"
               : "running"
             : record.status === "open"
-              ? "queued"
+              ? describeStatus(record)
               : (record.activity ?? "idle"),
         ...(runtime ? { crewmate: runtime.crewmate } : {}),
         repoName: repo?.name ?? "default workspace",

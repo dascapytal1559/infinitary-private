@@ -141,6 +141,12 @@ export type StandIns = {
   terminalOpener?: string;
   /** The program that stands in for `sudo` in an administrator step run with a typed password. */
   sudo?: string;
+  /**
+   * The task channel does not open, as when it fails to (`openTaskChannel`), so
+   * every crewmate here has no shell commands (docs/axi-commands.md, "With no
+   * task channel").
+   */
+  taskChannelRefused?: true;
 };
 
 const PACKAGED: StandIns = { joinsFromAnotherMac: false };
@@ -215,6 +221,7 @@ export function readStandIns(
     publishedTap: text(env, "PUBLISHED_TAP"),
     terminalOpener: text(env, "TERMINAL_OPENER"),
     sudo: text(env, "STEP_SUDO"),
+    ...(settingFrom(env, "TASK_CHANNEL_REFUSED") === "1" ? { taskChannelRefused: true } : {}),
     ssh: text(env, "SSH"),
     dnsSd: text(env, "DNS_SD"),
     privacyLog: text(env, "PRIVACY_LOG"),

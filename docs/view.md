@@ -313,6 +313,8 @@ It reads the door's address, pin and key from the door's folder at each dial, as
 
 ## What the window asks
 
+Design every captain control to work from a view without waiting for a prompt or dialog on the first mate's own screen (`docs/principles.md`, "A first mate's computer may be one nobody visits").
+
 `ViewBackend.dispatch` answers each core channel the window asks:
 
 - A channel whose `reach` is `views` goes to the other Mac, as the captain at another Mac (`docs/connection.md`, "Requests").
@@ -753,10 +755,12 @@ A project's folder is typed as its path on that computer, since a folder picker 
 Their keyboard commands work there (`src/renderer/src/app/commandRefusals.ts`).
 The Name of a project of several repositories and a project's Tags box change the project there too; a first mate's computer without that change (`paired-project-edits.md`) is not sent them, and the press says to update Infinitary there.
 Secrets is that computer's Secrets, at the same bar as there: its list, Add secret, Replace, Forget, End access, waiting requests and Use history, with Forget's and Delete history's questions asked in this window only (`docs/secrets.md`, "From a window on another computer").
+Open Secrets and Move secrets from another tool in command search reach it here too.
 Backup and restore, Start over and a phone's Approves secret uses are off here, each with a line naming that computer, except Approves secret uses while that computer cannot confirm the person and this one can confirm with its own system confirmation (`docs/secrets.md`, "Setting up from a computer that controls it"), and so is Unlock unless that computer's store is GNOME Keyring, which this window unlocks or sets up with the keyring password typed here; Export history saves on this Mac.
 Copy value stays off unless this window is an enrolled Mac with Touch ID and its home supports signed copy.
 Remove on a saved decision and Stop approvals work in an enrolled Mac window after its own Touch ID or password (docs/secrets.md, "Signed removals").
-A first mate's computer without that change shows the Secrets tab with one line saying to update Infinitary there (`secretsNeedUpdateThere`).
+Secrets ends with that computer's Signed-in sites, as there (`docs/task-browser.md`, "Signed-in sites"); General does not list them.
+A first mate's computer without that change shows the Secrets tab with one line saying to update Infinitary there, then its Signed-in sites (`secretsNeedUpdateThere`).
 A first mate's card for an act Settings shows only on that computer (moving the first mate, keeping a copy, keeping one of two first mates) sends nothing from here: the card stays up and says to choose it on that computer (`fromHomeWords`).
 The first mate refuses the click from a paired window too, an older one included, with the same instruction, so its card stays up (`cardActions.ts`).
 A card for a page or a row of Secrets opens it in this window; a window or a first mate's computer without `secrets-from-a-view` keeps it to that computer as before.
@@ -825,7 +829,7 @@ The first-launch gate stays derived (`docs/first-launch.md`); the line only says
 
 - `src/core/viewWindows.test.ts` and `src/shared/windowAnswer.test.ts`: an ask answered only by the window asked, a window not connected or silent, and a window answering its own ask; `src/core/core.settingsParity.test.ts`: a window's own setting changed at the named Mac's window and not at the first mate's computer, and the key reminder asked of this computer's window.
 - `src/main/shell.test.ts`, "names that Mac where its own refusals and feed lines say this computer", and `src/main/shell.localWindow.test.ts`, "shows its first mate's own refusals and feed lines as its core wrote them": a view names the first mate's computer in each refusal shape, a refused request, a line it marked, a task's record and its own cards, in every answer and push they ride, and leaves the captain's and a crewmate's words; the first mate's own window shows each as written.
-- `src/main/view/namedHere.test.ts`: what naming changes - a line's fact and its places, a record's own lines with the pull request they link, its timeline readings and problem, a host card's title, body and change bar, and the brief and a crewmate's words left as written.
+- `src/main/view/namedHere.test.ts`: what naming changes - a line's fact and its places, a record's own lines with the pull request they link, its timeline readings, with a changed summary keeping no fact, and problem, a host card's title, body and change bar, and the brief and a crewmate's words left as written.
   `src/core/tasks/taskFeed.test.ts`, "the first mate's own words on the feed", and `src/core/tasks/recordActivity.test.ts`, "marks the lines in the first mate's computer's own words": which lines the core marks.
   `src/core/dispatcher.placement.test.ts`, `src/core/placed/placedReach.test.ts` and `src/core/placed/placedRunsOn.test.ts`: the lines that save here as a place.
   `src/core/connection/phoneNamedCards.test.ts`: a phone gets the first mate's own cards naming its computer, and a computer's window gets them as written; `src/shared/deviceNames.test.ts`: every catalog language's forms of this computer, named in whole messages; `src/core/core.computersReadingsName.test.ts`: the computers readings label the first mate's computer by its name.

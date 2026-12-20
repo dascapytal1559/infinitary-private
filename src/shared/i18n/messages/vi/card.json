@@ -520,6 +520,7 @@
   "cardReplyHint": "có gì muốn thêm không?",
   "cardRequiredActionAdministrator": "Chạy với quyền quản trị trên {computers}. Sao chép sẽ thêm sudo ở đầu.",
   "cardRequiredActionCrewBrowser": "Làm trong trình duyệt của thủy thủ đoàn",
+  "cardRequiredActionMergedApart": "{task} đã được gộp ở {project} và phần công việc còn lại ở {rest}, nên sẽ không có tag nào chứa tất cả.",
   "cardRequiredActionNothingMerged": "{task} đã đóng mà không được hợp nhất, nên sẽ không có tag nào chứa công việc của nó.",
   "cardRequiredActionPasswordChanged": "Bước này đã thay đổi sau khi thẻ được vẽ. Hãy nhập lại mật khẩu trên thẻ mới nhất.",
   "cardRequiredActionPasswordComputer": "Máy tính",
@@ -628,6 +629,14 @@
   "cardShareDayCount": {
     "plural": "count",
     "other": "{count} ngày"
+  },
+  "cardShareDayCountAfterFirstWeek": {
+    "plural": "count",
+    "other": "{count} ngày, sau tuần đầu tiên"
+  },
+  "cardShareDayCountFrom": {
+    "plural": "count",
+    "other": "{count} ngày, từ {date}"
   },
   "cardShareDays": "Thời hạn liên kết",
   "cardShareDetailCount": {

@@ -202,6 +202,13 @@ export type ForgePull = {
   state: "open" | "closed";
   merged: boolean;
   mergedSha?: string;
+  /**
+   * Where the branch it went into stood before a merge that moved it straight
+   * to `mergedSha`, as `MergeAnswer.from` names it for a merge the app sends:
+   * the merge brought in every commit `git rev-list mergedFrom..mergedSha`
+   * names. Only with `mergedSha`, and only where the host's reading names it.
+   */
+  mergedFrom?: string;
   /** The host's last change time, including review activity, never a local guess. */
   updatedAt?: string;
   headSha: string;
@@ -279,10 +286,10 @@ export type MergeAnswer = {
   sha?: string;
   /**
    * Where the branch work goes into stood before a merge that moved it
-   * straight to `sha`, as a plain Git host's push and GitHub's rebase merge
-   * do: the merge brought in every commit `git rev-list from..sha` names,
-   * which for a fast-forward or a rebase of several commits is more than
-   * `sha` alone.
+   * straight to `sha`, as a plain Git host's push, GitHub's rebase merge and
+   * GitLab's fast-forward merge do: the merge brought in every commit
+   * `git rev-list from..sha` names, which for a fast-forward or a rebase of
+   * several commits is more than `sha` alone.
    */
   from?: string;
   queued?: true;
@@ -353,12 +360,26 @@ export class ForgeMovedError extends ForgeError {
   }
 }
 
+/**
+ * What a host read after it refused to open a change, so the refusal's words
+ * rest on held facts rather than a guess (#1989). Only GitHub reads them.
+ */
+export type OpenRefusalFacts = {
+  /** Whether the branch is on the repository the change reads it from. */
+  branchThere: boolean;
+  /** Whether the sign-in may push to the project; absent when unread. */
+  canPush?: boolean;
+  /** When it cannot push: its open pull requests in the project, drafts counted apart. */
+  open?: { login: string; project: string; pulls: number; drafts: number };
+};
+
 /** A write's owner distinguishes a definite refusal from a response lost after sending. */
 export class ForgeWriteError extends ForgeError {
   constructor(
     readonly outcome: "failed" | "uncertain",
     failure: ForgeFailure,
     message: string,
+    readonly facts?: OpenRefusalFacts,
   ) {
     super(failure, message);
     this.name = "ForgeWriteError";

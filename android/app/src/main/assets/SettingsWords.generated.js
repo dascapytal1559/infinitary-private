@@ -22204,6 +22204,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      */
     source: _enum(["builtin", "installed", "personal", "project"])
   });
+  const placedTaskIdSchema = string().regex(/^[A-Za-z0-9_-]{1,64}$/);
+  string().min(1).max(128);
+  const commitSchema = string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/);
+  object({
+    task: placedTaskIdSchema,
+    headSha: commitSchema,
+    /** The last base assigned to this copy; refuse to replace any other commits. */
+    previousHead: commitSchema.optional()
+  });
+  string().min(1).max(4096);
+  object({ ok: literal(true) });
   function isWorkingBranchName(name) {
     if (name.length < 1 || name.length > 250) return false;
     if (name.startsWith("-") || name.startsWith("/") || name.endsWith("/") || name.endsWith("."))
@@ -22272,7 +22283,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     workingBranch: string().optional()
   });
   strictObject({
-    commit: string().regex(/^[0-9a-f]{40}$/),
+    commit: commitSchema,
     at: number(),
     settings: projectFileSettingsSchema
   });
@@ -23903,6 +23914,12 @@ ${events}` : prompt;
     body: string(),
     /** When it was approved (epoch ms): the line's order. */
     at: number(),
+    /**
+     * When this version last joined the line (epoch ms), which can be long after `at`: a version
+     * repaired under a kept approval joins only once its checks pass. Absent on entries saved
+     * before it was kept, whose time is unknown.
+     */
+    admitted: number().optional(),
     /** Its own pull request, where it has one; closed with a link once the batch merges. */
     number: number().int().positive().optional(),
     /**
@@ -24825,6 +24842,12 @@ ${events}` : prompt;
     magicDnsEnabled: boolean().optional(),
     httpsEnabled: boolean().optional(),
     certDomains: array(string().max(255)).max(8).optional(),
+    /**
+     * Why it is not running: the helper's own failure while `state` is `error`, or,
+     * while `state` is `needs-login` with no `authUrl`, Tailscale's last
+     * sign-in error, such as its sign-in service refusing the connection.
+     * Carried in this field a computer on an older version already reads.
+     */
     error: string().max(500).optional()
   });
   strictObject({
@@ -25872,6 +25895,12 @@ ${events}` : prompt;
       cpu: number().finite().nonnegative(),
       memoryBytes: number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
     }).optional(),
+    /**
+     * A waiting run its line holds because the disk holding its task's work reads
+     * under the disk floor: that disk's free bytes. It starts once the disk reads
+     * above the floor. Absent otherwise, and from an older computer (`load-disk-hold.md`).
+     */
+    diskFreeBytes: number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
     /**
      * Milliseconds since the run joined the line, read on the computer that owns
      * the line from its own saved join time, so no two computers' clocks are compared.
@@ -28201,6 +28230,8 @@ ${events}` : prompt;
   }
   const THROUGH_THE_COMMAND = "command";
   const throughSchema = literal(THROUGH_THE_COMMAND);
+  const THROUGH_THE_VOICE = "voice";
+  _enum([THROUGH_THE_COMMAND, THROUGH_THE_VOICE]);
   const lastTurnEligibilitySchema = _enum(["completed", "queued"]);
   const lastTurnReplySchema = object({
     text: string(),

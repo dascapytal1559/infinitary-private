@@ -126,7 +126,7 @@ import type { MainCommandId, PanelCommand, PanelCommandId, ShellCommandId } from
 import type { KeymapSnapshot, SavedKeymap } from "./keymap";
 import type { KnowledgeDirectionChange, KnowledgeDirectionChanged } from "./knowledge";
 import type { LastTurn } from "./lastTurn";
-import type { CallLive, CallStarted, LiveVoiceSet, LiveVoiceView } from "./liveVoice";
+import type { CallLive, CallMoved, CallStarted, LiveVoiceSet, LiveVoiceView } from "./liveVoice";
 import type { LocalOrchestratorSetting, LocalOrchestratorView } from "./localOrchestrator";
 import type { LocalYesAnswer, LocalYesState, LocalYesWorkState } from "./localYes";
 import type { ManagedPolicy } from "./managedPolicy";
@@ -840,6 +840,13 @@ export type FirstmateApi = {
       submission?: CardSubmission,
     ) => Promise<InvokeResponse<"inf:cards:act">>;
     minimize: (cardId: string, minimized: boolean) => Promise<{ ok: true }>;
+    /**
+     * Bring a card forward (docs/card-threads.md, "Moving a card"): a row brings its
+     * automation card, and a crewmate's card held for its close-out shows now.
+     */
+    show: (cardId: string) => Promise<InvokeResponse<"inf:cards:show">>;
+    /** Where every open card stands, with the rows an automation card draws (`inf:cards:places`). */
+    places: () => Promise<InvokeResponse<"inf:cards:places">>;
     close: (cardId: string, submission?: CardSubmission) => Promise<{ ok: true }>;
     /** Run with password on an administrator step (docs/required-actions.md). */
     stepPassword: (input: PasswordStepInput) => Promise<PasswordStepAnswer>;
@@ -1353,6 +1360,8 @@ export type FirstmateApi = {
     /** A piece of the captain's speech, 16 kHz 16-bit mono as base64. */
     callAudio: (callId: string, pcm: string) => Promise<{ ok: true }>;
     callCard: (callId: string, cardId: string | null) => Promise<{ ok: true }>;
+    /** What this window's run of a voice move came to (`inf:call:moved`). */
+    callMoved: (callId: string, moveId: string, moved: CallMoved) => Promise<{ ok: true }>;
     callEnd: (callId: string) => Promise<{ ok: true }>;
     onCall: (listener: (live: CallLive) => void) => () => void;
   };

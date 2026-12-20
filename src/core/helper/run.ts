@@ -101,6 +101,7 @@ import { hostPlatform } from "../platform";
 import { gateHomeOrder } from "../policy/localYesOrders";
 import { createManagedPolicy } from "../policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "../policy/policyAddress";
+import { policyChangeRecordPath } from "../policy/policyChangeRecord";
 import { policyForHome, reportPolicy } from "../policy/reportPolicy";
 import { restClock } from "../restClock";
 import { beginRunNote } from "../runNote";
@@ -284,6 +285,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     ? Promise.resolve(options.managedPolicy)
     : createManagedPolicy({
         standIns: { policyDir },
+        changes: policyChangeRecordPath(dataDir),
         address: {
           folder: join(dataDir, POLICY_ADDRESS_FOLDER),
           userAgent: policyUserAgent(options.appVersion),
@@ -386,6 +388,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     repeat: restClock.every,
     observed: (observation, processes, started, window, cpuWindow) =>
       loadLine.observe(observation, processes, started, window, cpuWindow),
+    diskObserved: (disk) => loadLine.observeDisk(disk),
   });
   // Its git reaches where projects live through its own endpoint, which adds
   // this computer's own sign-in there (docs/forge.md, "Crew git through the
@@ -506,6 +509,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           ...(options.keychain ? { keychain: options.keychain } : {}),
           ...(options.appVersion ? { appVersion: options.appVersion } : {}),
           homeChanges: () => link.state().homeChanges,
+          ...(options.standbyLock ? { custody: options.standbyLock.custody } : {}),
         }),
       )
       .then((held) => {

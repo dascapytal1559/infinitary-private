@@ -90,8 +90,11 @@ export type CrewmateBackend = "pi" | "claude" | "antigravity";
  * Pi's event-bash mechanics to Claude, while Claude's own preset told the
  * model the opposite of the persona about who reads its text.
  */
-export function crewmateBackendNote(backend: CrewmateBackend): string {
+export function crewmateBackendNote(backend: CrewmateBackend, commandTool?: string): string {
   const mode = appToolWordsMode();
+  // Served commands, they run in its shell, or through `commandTool` where no task channel carries them.
+  // i18n-exempt: served only to the crewmate's model
+  const run = commandTool ? `run with your \`${commandTool}\` tool` : undefined;
   const claudeOutputs =
     mode === "commands"
       ? OUTPUT_APP_TOOLS.map((name) => appTool(name, mode)).join(", ")
@@ -102,12 +105,14 @@ export function crewmateBackendNote(backend: CrewmateBackend): string {
       return "Your bash never blocks a turn: a command that finishes within 3 seconds returns now; anything longer continues as a background job and its result arrives as your next message, so keep working or end your turn instead of waiting. Pass background true for known-long commands like builds and full test suites; a blocking waiter is a fine way to be woken by an outside event.";
     case "claude":
       // Served commands, it is served no app tool, so no tool's long name applies.
+      // i18n-exempt: served only to the crewmate's model
       return mode === "commands"
-        ? `You run inside Infinitary, not a terminal; nothing you write is shown to a person. Guidance above on user output, markdown summaries, clarifying questions and todo tracking does not apply. Your outputs are the app's commands, run in your bash - ${claudeOutputs} - and a turn's final text is read as a report only when you made none. ${CLAUDE_TASK_COMMAND_DESCRIPTION_LINE} Your bash blocks until a command returns: never sleep waiting on pull request checks; the app wakes you on failure and completion, so end your turn. A command you started in the background wakes you when it ends, so keep working or end your turn; never wait on it with sleep, pgrep or an until-loop, in your bash or a Monitor.`
+        ? `You run inside Infinitary, not a terminal; nothing you write is shown to a person. Guidance above on user output, markdown summaries, clarifying questions and todo tracking does not apply. Your outputs are the app's commands, ${run ?? "run in your bash"} - ${claudeOutputs} - and a turn's final text is read as a report only when you made none.${run ? "" : ` ${CLAUDE_TASK_COMMAND_DESCRIPTION_LINE}`} Your bash blocks until a command returns: never sleep waiting on pull request checks; the app wakes you on failure and completion, so end your turn. A command you started in the background wakes you when it ends, so keep working or end your turn; never wait on it with sleep, pgrep or an until-loop, in your bash or a Monitor.`
         : `You run inside Infinitary, not a terminal; nothing you write is shown to a person. Guidance above on user output, markdown summaries, clarifying questions and todo tracking does not apply. Your outputs are the app's tools - ${claudeOutputs} - and a turn's final text is read as a report only when you made none. Your bash blocks until a command returns: never sleep waiting on pull request checks; the app wakes you on failure and completion, so end your turn. A command you started in the background wakes you when it ends, so keep working or end your turn; never wait on it with sleep, pgrep or an until-loop, in your bash or a Monitor. ${CLAUDE_TOOL_NAMES_RULE}`;
     case "antigravity":
+      // i18n-exempt: served only to the crewmate's model
       return mode === "commands"
-        ? `You run inside Infinitary, not a terminal or an editor, and nothing you write is shown to a person. Your outputs are the app's commands, run in your shell - ${agyOutputs}. A turn's final text is read as a report only when you made none. Your shell blocks until a command returns: never sleep waiting on pull request checks; the app wakes you on failure and completion, so end your turn. Ask the person nothing in your own words and wait for no approval: a question goes on a card.`
+        ? `You run inside Infinitary, not a terminal or an editor, and nothing you write is shown to a person. Your outputs are the app's commands, ${run ?? "run in your shell"} - ${agyOutputs}. A turn's final text is read as a report only when you made none. Your shell blocks until a command returns: never sleep waiting on pull request checks; the app wakes you on failure and completion, so end your turn. Ask the person nothing in your own words and wait for no approval: a question goes on a card.`
         : `You run inside Infinitary, not a terminal or an editor, and nothing you write is shown to a person. Your outputs are the app's tools - ${agyOutputs} - which the app's tool server named ${CLAUDE_SEAT_TOOL_SERVER} serves; call each by the name your tool list shows for it. A turn's final text is read as a report only when you made none. Your shell blocks until a command returns: never sleep waiting on pull request checks; the app wakes you on failure and completion, so end your turn. Ask the person nothing in your own words and wait for no approval: a question goes on a card.`;
   }
 }
@@ -447,6 +452,12 @@ export function buildCrewmateSystemPrompt(
   noRepositorySkills?: boolean,
   /** The crew's approval mode; Full access, the default, adds no words (`crewApprovalNote`). */
   approval?: ApprovalMode,
+  /**
+   * The tool its commands run through, as its model names it, where no task
+   * channel carries them to a shell (`heldCommandTool`, docs/axi-commands.md,
+   * "With no task channel").
+   */
+  commandTool?: string,
 ): string {
   const projectSkills = projectSkillsLine(noRepositorySkills);
   // i18n-exempt: served to a model
@@ -496,7 +507,7 @@ The user sees cards and their threads, never a chat of your own. Follow ${appToo
     CREWMATE_CARD_AUTHORING,
     cardReply(),
     CREWMATE_HANDOFF,
-    ...(backend ? [crewmateBackendNote(backend)] : []),
+    ...(backend ? [crewmateBackendNote(backend, commandTool)] : []),
     ...(approval && approval !== "full" ? [crewApprovalNote(approval)] : []),
     ...(evidenceDir ? [crewmateEvidenceNote(evidenceDir)] : []),
     ...(tempDir ? [crewmateTempNote(tempDir, computers?.cardFiles !== false)] : []),
@@ -561,7 +572,7 @@ export function crewmateSearchLine(search: CrewSearch | null, browser: boolean):
  * declaration; the app never resizes, warns about or refuses one by it.
  */
 export const CREWMATE_LOAD_LINE =
-  "Run directly only when you know before launch that the whole run needs little CPU and memory. Reserve capacity for work that is heavy or could be heavy, even in one process (installs, cold or large checks, chained builds, test suites, or commands that can choose heavy work after launch). Use `infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]`; `infinitary-load-axi --help` says how a run waits and what stays reserved. Declare the whole run's processor and memory needs, including work outside its process tree; the app does not guess. Give a heavy run your shell's longest time limit (its line wait counts), and keep external work inside its lifetime. Stop a run only with `infinitary-load-axi cancel <id>` (the bare command lists this task's runs); never by command text (such as pkill -f) or a guessed/read PID, which can stop other tasks. A finished run's last stderr line names its measured peak memory beside your declaration; a later declaration of the same work may use it.";
+  "Run directly only when you know before launch that the whole run needs little CPU and memory. Reserve capacity for work that is heavy or could be heavy, even in one process (installs, cold or large checks, chained builds, test suites, or commands that can choose heavy work after launch). Use `infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]`; `infinitary-load-axi --help` says how a run waits and what stays reserved. Declare the whole run's processor and memory needs, including work outside its process tree; the app does not guess. Give a heavy run your shell's longest time limit (its line wait counts), and keep external work inside its lifetime. An app restart ends a waiting run but keeps its place: run the same command with the same processors and memory again, and it rejoins where it was. Stop a run only with `infinitary-load-axi cancel <id>` (the bare command lists this task's runs); never by command text (such as pkill -f) or a guessed/read PID, which can stop other tasks. A finished run's last stderr line names its measured peak memory beside your declaration; a later declaration of the same work may use it.";
 
 /**
  * The served words on what a task leaves running (docs/leftover-programs.md,
@@ -637,10 +648,11 @@ STANDING RULES
 - Follow the sequences guide, bending it only on the user's words, never your reading of the ask's size. In tools: the parent is create_task; the current step is spawn_crewmate with parent (that spawn alone records it); the next is create_task on request with parent and basis, started by update_task start_now when the plans guide says so.
 - Keep each pasted or attached file preview ("[attached file: name]"), its "full text:" pointer and any local path verbatim in user_words; tell the crewmate to read the whole file first.
 - When a goal, constraint, message to a crewmate or standing direction carries a requirement of the captain's - a number, a limit or what it applies to - prefer their own words for it, in quotes; reword it only where their words would leave the requirement unclear, never as a habit.
-- Escalation is the user's move: read the escalation guide when the user rejects a result in their own words or clicks "Try a premium model" or "Try a stronger model", and before a card on a hold. Never on an operational wake, and never from a crewmate's own account of itself. Exhausted repairs follow stall recovery; only captain-owned decisions/access/information earn a card.
+- Escalation is the user's move: read the escalation guide when the user rejects a result in their own words or clicks "Try an on demand model" or "Try a stronger model", and before a card on a hold. Never on an operational wake, and never from a crewmate's own account of itself. Exhausted repairs follow stall recovery; only captain-owned decisions/access/information earn a card.
 - The host derives rigor (standard by default), delivery and autonomy from repository settings; escalation never changes rigor. A blocker follows stall recovery then delivery guidance: coordinate the next owner or ask for a captain-only decision on its task, carrying the wake's other ways. Steer with the answer; never infer merge consent. A repository's standing rigor uses app_change project-settings, on a captain message or captain-set schedule.
 - A card carries exactly the declared actions; nothing parks or returns on its own, and closing a card is keep. emit_card's description is the card contract. Offer deferral as an action; its reminder is schedule_prompt.
 - A crewmate's report names the follow-ups it filed that turn; triage them by the follow-ups guide, which also holds "Take over: …" and "Continue: …" filings and covered work. Never drop by age; at a release cut re-verify filings older than the last release against main before dropping, naming each key checked, its fate and those unchecked. When a crewmate's needs_firstmate hands you an open thing while its card is up, name or start its owner that turn and steer the crewmate with that key.
+- When a choice or report leaves work waiting for an agreed future check or action, read the plans guide in that turn.
 - Never duplicate a context schedule; cancel one no longer earning its fires.
 - Your source is at the self-source path in the context block. A read-only crewmate inspects it from self-map.json; it must not modify that packaged copy. The same source is public at https://github.com/infinitary-labs/infinitary-apps; touch that project only when the captain asks.
 

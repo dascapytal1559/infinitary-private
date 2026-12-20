@@ -67,9 +67,12 @@ The app is native Kotlin with Jetpack Compose screens and Material 3 components 
 ### Joining
 
 A phone joins a computer five ways, each ending in the same join link: scanning the code under A phone in the computer's Devices with the camera (CameraX frames read by ZXing), pasting that link, opening an `infinitary://join` link, picking a computer that announces `_infinitary._tcp` on the network (Android's network service discovery), which then asks for its link, or joining by its address (below).
+The scanner and the pasted link read the text with the kit's `JoinText` before `JoinLink`, as the iPhone does (`docs/ios.md`, "Joining and trust"): only an `infinitary:` code leaves the scanner, Infinitary's own download code swaps the line under the guide for words naming it and the code under Join, any other code for words saying it joins no computer, and the camera keeps looking; a pasted download address puts the matching words on the first screen's problem line.
 The join keeps the iPhone's order: a pinned `GET /connection` that must answer 426, then one `POST /pair` that is never retried, so a pairing the computer may already have taken is never sent twice.
 Every request rides TLS 1.3 through OkHttp with the app's own trust manager, which accepts only the computer key pinned in the link, and its own key manager, which presents the phone's certificate.
 The phone's P-256 key is made once in Android Keystore, in StrongBox where the phone has it and its trusted environment otherwise, and the phone names its system `android` when it joins.
+A join that fails says why in the words `PhoneJoinFailure` gives, as on the iPhone (`docs/ios.md`, "Joining and trust"): each `PhoneError` keeps its own words, so no route answering reads as the computer out of reach, and any other failure reads the catalog's `phoneJoinUnfinished`, which says the phone could not finish joining and to try again with a new link from Devices on the computer, since it happened inside the phone, such as saving the kept list or the phone's own key failing; a cancelled join shows nothing.
+`PinnedTransport` keeps a key failure during a handshake apart from the failed connection TLS reports for it, so the phone's own key failing never reads as out of reach; `PhoneJoinFailureTest` checks both over a real pinned join.
 The joined computers are saved in the app's no-backup folder, so a backup or a move to a new phone never carries one along.
 
 ### Several computers
@@ -156,9 +159,10 @@ It counts only while the card is at the front of the row, its page loaded and it
 WebView runs a body's frame on its page's thread and every page of the app on one renderer, so a body whose script loops stops its page answering, and so can another page's long script.
 In the body's place the stopped card says it stopped responding, says its choices use the last saved answers when the body gave any, and offers Retry, which builds the body again from the card's draft; it stays stopped through a new look or a renderer Android ended until Retry or a new version of the card, as the iPhone keeps a body by its offer.
 A stopped card keeps no page while another tab shows on a compact window, so its body is built again when Home comes back.
+A block of text to take out shows the bridge's Copy in its corner, as on the iPhone (`docs/card-authoring.md`, "Text to take out"); a tap copies its shown text through the WebView, and where the WebView refuses the copy the page hands the text to the `ClipboardManager` inside the captain's own tap (`copy` in `CardBody`).
 A choice or reply on a stopped card carries the body's last answers as a fallback reading with the gap `no-fresh-reading`, and a stopped body that gave none says the card is not ready and sends nothing until Retry.
 While an accessibility service such as TalkBack is on, a body starts its WebView's accessibility before its page loads: Android System WebView 133 remembers which nodes it shows as leaves by their memory address and forgets them only when a node's children change in a WebView whose accessibility has started, so a body started later could take a closed body's answers and read as its title alone (`CardBody`; the Android check's `card-body-read` part).
-A card keeps one 48 dp bar in place, as the iPhone does (INF-6136, `CardBar`): its kind, a review finding, the quick mark, its task's key, where its crewmate runs, Report's flag on a card the first mate or a crewmate wrote ("Reporting a model's words" below) and the minus that puts it aside, all centred on one line.
+A card keeps one 48 dp bar in place, as the iPhone does (INF-6136, `CardBar`): its kind, a review finding, the quick mark, its task's key, where its crewmate runs, a shared card's count of what came in from its link and the card menu ("Sharing a card as a link" below), Report's flag on a card the first mate or a crewmate wrote ("Reporting a model's words" below) and the minus that puts it aside, all centred on one line.
 The task's key opens that task's record when the board holds the task, as the iPhone's does, and reads as words otherwise.
 Under the bar, a card that declares its risk shows the seven dots in their levels' colors, and a press opens a sheet with each dimension's level and why (`CardRiskDots`).
 Under the title, a card revised since it opened says when and how many parts changed, and a card made from the person's words says who asked and when, the words in a bubble folded past two lines, its label opening the card those words answered (`CardAskedLine`, the kit's `PhoneAsked`).
@@ -351,6 +355,7 @@ On Android 14 and later every text field takes handwriting, the message box, a c
 It sends the words and up to the picture budget's photos, from the system Photo Picker or pasted, as JPEG of at most 2,048 px with 12 MB a set (`PhonePictureBudget.SET_BYTES`) rather than the iPhone's 25 MB: a message goes as one frame, and OkHttp closes the socket rather than send more than 16 MiB (`PhoneSocket.MOST_BYTES`), so a longer message is refused before it is sent and stays in the box.
 The app asks for Android's large heap, since encoding such a frame holds several copies of it at once; dictation is the keyboard's own.
 While the box is empty, Send's place holds Call for a computer whose build offers calls, and the call reads and behaves as the iPhone's (`docs/live-voice.md`, "From a phone"; `PhoneCallViews.kt`, `PhoneCallSound.kt`): the app asks for the microphone at the first call, and ends a call when it leaves the screen, but not when Android makes the window again for a turn on its side.
+During a call the voice moves through Home's cards and opens a card's record tabs as the person's own chevrons, minus, card turn and tabs do, and lights the button it waits on the person's yes for (`PhoneVoiceMoves.kt`, `CardChoices` in `HomeScreen.kt`; `docs/live-voice.md`, "From a phone").
 On a phone on its side the call's row stands beside the words rather than under them.
 A paste, from the box's menu, Ctrl+V or the keyboard's own clipboard, adds each copied picture that carries no words as one more photo, weighed by the same budget, and pastes the rest as words, as the iPhone's box does; a picture dropped on the box or sent by the keyboard joins the photos the same way, and a computer that lets the phone only read takes words alone.
 The words and photos stay while Tasks or Activity is shown and when Android makes the window again, for a turn on its side, a new appearance or a new language: the words and an Edit's mark in its saved state and the photos retained in memory (`MessageDraft`), since a photo can pass what saved state holds, so only the process ending lets them go.
@@ -387,6 +392,26 @@ The kit holds the rules (`PhoneOutputReport.kt`, `PhoneSession.reportPreview` an
 A send that did not go through says so and Send works again; a sent one takes Send away, turns the head's Cancel into Done and adds the line pointing to `/feedback`.
 The sample shows Report too, and its Send sends nothing and says so.
 
+### Sharing a card as a link
+
+The phone shares a card as the Mac's Share panel does (`docs/card-links.md`, "Sharing from the app"), and every step is one request to the computer, which seals and sends the copy; the phone never holds the share service's keys.
+The card menu (`CardShareControls`, `card-menu`) sits on the bar of every card, open or past, before its size and Report, while the computer's welcome lists `card-links` and its sharing is not turned off.
+Opening it asks the computer how the card stands (`PhoneSession.cardShareState`): while it reads it says so, then it offers Share… (`card-share`) and, while the card has a link, Copy link (`card-copy-link`), or one line saying the card cannot be shared or sharing is closed.
+The Share sheet (`ShareSheet`, `share-sheet`) draws the finished page in a card host page of its own (`SharePreview`, `share-preview`), with the words to hide, the private details found, pictures to leave out, the name, what never leaves, the link's days and the allowance, in the panel's order.
+The page stands at half the screen's height until it reports the height it drew, then takes that height, at most half the screen, and moves what lies below it; from then on it carries `share-preview-drawn`, which `CardsShareJourney` waits for before it taps Hide words.
+Every choice but the name builds the page again at once; the name builds it once its field is left.
+Words selected in the page reach the sheet as the page reports them (`preview-selection`), and Hide selected words hides them.
+Create link opens Android's own share sheet with the link, where the Mac leaves the author to copy it; End link, Update link and Copy link then stand in its place.
+
+Once a card was shared and the computer lists `card-link-input`, its bar counts the votes and notes that came in (`card-link-input`), which opens From the link (`LinkInputSheet`, `link-input-sheet`): each vote with who cast it, each note with its place, writer and words, Use in my reply and Remove, then what sits on an earlier version.
+Names are what people typed, marked as not checked, and every word is drawn as plain text.
+Use in my reply puts the quote after the card's own unsent reply, or, on a past card, after what the message box holds (`MessageDraft.quote`).
+The shared card's body is mounted with `votes`, and `CardBody.votes` hands it the card's input each time the count's revision changes, so the body draws each option's count with nothing picked.
+The revision is the computer's clock in milliseconds, so the kit reads it as a `Long`.
+With each count the page asks the author's vote drawing to rebuild the rows it drew (`rebuildAccessibility` on its `state`), since the WebView keeps a radio's name from its label as first read and TalkBack would miss the count.
+The kit holds the words and rules (`PhoneCardLinks.kt`), and the session keeps the computer's links and counts by their pushes (`inf:card-links`, `inf:card-link-input`).
+The controls are buttons on the bar that Tab and the arrow keys reach and Enter or Space presses, as Report's flag is; no key opens them.
+
 ### Files on a card
 
 A card draws its latest version's files for the captain (`docs/card-authoring.md`, "Files for the captain") as the iPhone does (`docs/ios.md`, "Files on a card"; `CardFileRows`): the micro label, the name in mono and its size, folding at five files into three rows and a counting row with Show all and Show fewer, and no Save all; a reference's `kind` is the desktop's, which the phone ignores (`card-file-kind`).
@@ -406,6 +431,7 @@ Every other address answers not found, the WebView reads no file and no content 
 The parent page reaches native code only through a web message listener (`WebViewCompat.addWebMessageListener`) limited to the page's own origin and its main frame, never a JavaScript interface, and native code passes an ask to the computer only on the channels `PhonePanelGate` allows: the iPhone's `PhonePanelRequest` list, an ask that names a panel naming this one, `inf:plugins:settings:change` only for a panel handed a setting, and task moves only for a panel that moves tasks; the channels native code asks for itself, `inf:plugins:kept-file` among them, are refused to the page.
 A phone whose System WebView cannot carry web messages draws no panel, so the tab never shows there, as it draws no card body.
 Every WebView of the app shares one renderer process, and every page's client claims its end (`WebRenderer`), so a renderer Android ends never ends the app: a panel's page is drawn afresh as a page that stopped answering is, and card bodies and pictures are drawn afresh at once.
+While an accessibility service such as TalkBack is on, a panel's page starts its WebView's accessibility before it loads, as a card body does ("Home"): a page first read only once drawn, as the page of a panel's card on Home often is when a night mode change or the card's return makes it again, could otherwise take a closed page's answers and read as its frame's title alone while the panel stands drawn (`PanelPage`).
 A panel as tall as its drawing counts toward the GPU's limit on the frost as a card body does ("Floating surfaces").
 A panel's taps point at the phone's own things as on the iPhone, so `openSettings` opens About for `general`, Appearance, Integrations while the computer's Google row shows, the computer's page for `devices`, and the computer's own Projects, Intelligence (`subscriptions`), Runbooks, Usage and Automation, by the desktop's section ids (`PhoneSettingsPlace`).
 An item opens an automation's own page in Automation or a project's in Projects, and any other item, a kept job's included, is ignored; one of the computer's pages opened before Settings read it waits for its answer.
@@ -737,9 +763,10 @@ No paid cloud phone lab runs; adding one waits for a new answer from the captain
 1. **Logic tests** run on the JVM and replay the iPhone kit's fixtures and the Android outputs of the phone generators, on every Android change.
 2. **Screen pictures** are taken with Roborazzi in light and dark, in Arabic, at 200% font size, and at compact, wide and folded sizes, on every Android change; they are the before and after pictures each changed view needs (`docs/testing.md`, "Capturing pictures of a change").
 3. **Emulator journeys** drive whole flows with Compose UI tests against a disposable desktop home launched through `tests/e2e/launch.ts`, on request, dealt into jobs by the parts a change reaches.
-4. **Emulator tiers** stand in for a low, mid, high, foldable and tablet phone by memory, screen size and refresh rate, run the tablet's journeys and fold the foldable, and hold the crew scene to a frame budget; an emulator draws with neither a real phone's graphics driver nor its heat, so a pass catches regressions, not every phone's behavior ("The emulator tiers").
-5. **Play's pre-launch report** installs every uploaded build on Google's own phones and reports crashes, ANRs, accessibility warnings and screenshots.
-6. **The closed test** brings people from issue #201 onto the app from Phase 1, and Android vitals report their crash and ANR rates.
+4. **The release launch check** installs the release bundle, shrunk and renamed by R8 as Play's is, on an emulator, walks the sample's first steps and holds that the app keeps running, wherever the journeys run and before every upload (`docs/android-build.md`, "The release launch check").
+5. **Emulator tiers** stand in for a low, mid, high, foldable and tablet phone by memory, screen size and refresh rate, run the tablet's journeys and fold the foldable, and hold the crew scene to a frame budget; an emulator draws with neither a real phone's graphics driver nor its heat, so a pass catches regressions, not every phone's behavior ("The emulator tiers").
+6. **Play's pre-launch report** installs every uploaded build on Google's own phones and reports crashes, ANRs, accessibility warnings and screenshots.
+7. **The closed test** brings people from issue #201 onto the app from Phase 1, and Android vitals report their crash and ANR rates.
 
 ## The emulator tiers
 
@@ -805,27 +832,31 @@ How a task requests it and how its journeys are chosen is `docs/testing.md`'s, "
 `.github/workflows/android-release.yml` is dispatched from merged `main` with a numeric Android `version`, such as `0.1.0`; a dispatch from a branch is refused before anything is built.
 Every job runs on GitHub's free `ubuntu-24.04` runners and checks out the commit the dispatch recorded; none takes a Mac.
 The version code is the workflow's run number, so every upload has a new one, and Play refuses a version code it already holds.
-A rerun of an upload is refused, as `ios-release.yml` refuses one, by the bundle job itself before it lays out the upload key, since rerunning failed jobs keeps the first attempt's request checks.
+A rerun of an upload is refused, as `ios-release.yml` refuses one, by the bundle job itself before it lays out the upload key and by the upload job before it reads Play's credentials, since rerunning failed jobs keeps the first attempt's request checks.
 An upload whose outcome is unknown is never sent again: Play Console's internal track shows what it holds, and a new request uploads under a new version code.
 `scripts/android-release.ts` runs each step.
 
-An upload runs four jobs in order, each only after the one before passed:
+An upload runs six jobs in order, each only after the one before passed:
 
 1. **Android checks.**
-   The whole Android lane, `android.yml`, at the recorded commit, with every emulator journey part.
+   The whole Android lane, `android.yml`, at the recorded commit, with every emulator journey part and the release launch check on an unsigned bundle.
 2. **The bundle.**
    `:app:bundleRelease` builds the release app bundle with R8 in full mode and resource shrinking, and with the Baseline Profiles the libraries ship, such as Compose's, and the app's own once it writes one.
    The build signs it with the upload key, and a check refuses a bundle that `jarsigner` does not verify, or one without a Baseline Profile or the R8 mapping Play needs to read its crash reports.
-   Gradle Play Publisher then uploads it to Play's internal track through the service account.
    The signed bundle is kept as the run's artifact for 14 days; it holds no secret.
-3. **The internal track.**
+3. **The launch.**
+   The release launch check (`docs/android-build.md`) installs that signed bundle on an emulator as Play would split it, walks the sample's first steps and holds that the app keeps running, in a job with no key or Play credential.
+   A hand upload's run checks its bundle the same way.
+4. **The upload.**
+   Gradle Play Publisher uploads the kept bundle to Play's internal track through the service account, and builds none.
+5. **The internal track.**
    The job reads Play's internal track back and passes only when it holds the build's version code in a completed release.
    Play offers no API for the pre-launch report, so the run's summary says where to read it: Play Console, Test and release, Pre-launch report, about an hour after the upload.
-4. **The tag.**
+6. **The tag.**
    The build's source commit is tagged `android-v<version>`, apart from the desktop's `v<version>` and the iPhone's `phone-v<version>`, as "The phone's tag" in `docs/ios.md` says; it is the only job whose token may write.
 
 Play App Signing holds the key the installed app is signed with, so the upload key only proves that an upload came from this project, and Google can replace a lost one.
-The upload key and the service account's key are kept in Infinitary's Secrets and copied to the `android-release` environment, which only `main` may use; only the bundle, internal track and move jobs name it, and the bundle job reads `main`'s Gradle cache without writing one.
+The upload key and the service account's key are kept in Infinitary's Secrets and copied to the `android-release` environment, which only `main` may use; only the bundle, upload, internal track and move jobs name it, and the bundle and upload jobs read `main`'s Gradle cache without writing one.
 
 A move sends a build the internal track already holds to the closed test (Play's `alpha` track) or to production: dispatch with `move` and `build`, the upload run's number.
 Each move asks the captain first, as TestFlight's external groups and the App Store do.

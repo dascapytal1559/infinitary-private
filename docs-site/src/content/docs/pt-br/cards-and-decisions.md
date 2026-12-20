@@ -23,7 +23,7 @@ source:
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
-    "991e188c22a3d426"
+    "141f9d556dcc6aad"
   "#maximizing-a-card":
     "85b900b8ab9b6012"
   "#when-a-card-no-longer-fits":
@@ -32,6 +32,10 @@ source:
     "e60b2c150ee7b36d"
   "#links-in-a-card":
     "385e226415cbfc72"
+  "#copying-text-from-a-card":
+    "5d35743894a1d425"
+  "#sharing-a-card":
+    "763d878c61598082"
   "#merge-cards":
     "59de266b96e346e0"
   "#critique-a-plan":
@@ -216,6 +220,8 @@ Em uma decisão, o trabalho que aguarda essa decisão continua parado até você
 - **Deixar todos os cartões de lado ou trazê-los de volta**: ⌥⇧⌘M (Ctrl+Alt+Shift+M no Linux e no Windows).
 
 Para trazer um cartão de volta, clique na tarefa dele em Tarefas.
+Seu imediato só deixa um cartão de lado quando você pede, e pode trazer de volta um cartão ou todos.
+Um cartão mostrado dentro do cartão de uma automação se move junto com esse cartão.
 
 ## Maximizar um cartão {#maximizing-a-card}
 
@@ -260,6 +266,20 @@ Vale para endereços que começam com https:// e para endereços http:// do seu 
 Um endereço longo quebra a linha dentro do cartão.
 Um endereço que o app não consegue abrir fica como texto, no cartão e na conversa, para nunca parecer um link que não faz nada.
 Um endereço na conversa de um cartão, nas suas respostas e nas da tripulação, abre do mesmo jeito.
+
+## Copiar texto de um cartão {#copying-text-from-a-card}
+
+Quando um cartão traz um texto para você levar para fora do app do jeito que está escrito, como um e-mail rascunhado, uma resposta para colar ou um comando, esse texto fica em uma caixa própria com **Copiar** no canto superior direito.
+Clique ou toque em **Copiar**, ou chegue até ele com Tab e pressione Enter, e a caixa inteira vai para a sua área de transferência como texto simples, com cada linha, linha em branco e recuo.
+O botão mostra **Copiado** por um momento.
+Nada é enviado: você cola o texto onde quiser.
+**Copiar** funciona do mesmo jeito no seu computador, em uma janela de outro computador, no seu iPhone, iPad e celular Android, e em um cartão anterior.
+
+## Compartilhar um cartão {#sharing-a-card}
+
+Escolha **Compartilhar…** no menu **⋯** do cartão, ou pressione ⇧⌘S (Ctrl+Shift+S no Linux e no Windows), para enviar o cartão como uma página web que qualquer pessoa com o link pode ler, votar e comentar com notas.
+Um cartão compartilhado mostra quantos votos e notas chegaram, logo antes do menu **⋯** dele.
+Veja [Compartilhar um cartão como link](/pt-br/share-a-card/).
 
 ## Cartões de mesclagem {#merge-cards}
 

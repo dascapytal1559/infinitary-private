@@ -48,14 +48,16 @@ describe("appToolCommandsOn", () => {
 
   // Intent: INF-9584's approved plan, part 9 (`switch-on`), as the captain revised it: "turn on
   // everything in alpha, but off in release builds"; INF-14533's answer `claude-release` then
-  // turned Claude crewmates on in release builds, and only them.
-  it("serves commands on every runtime in an alpha build, and in a release build only to Claude crewmates", () => {
+  // turned Claude crewmates on in release builds, INF-15568's answer "Start the release change"
+  // Antigravity crewmates and INF-15109's answer `release` Pi crewmates: every crewmate, and no
+  // first mate.
+  it("serves commands on every runtime in an alpha build, and in a release build to every crewmate only", () => {
     for (const seat of ["crewmate", "firstmate"] as const)
       for (const runtime of ["claude", "pi", "antigravity"]) {
         const at = `${seat} ${runtime}`;
         expect(appToolCommandsOn(seat, runtime, { version: ALPHA, env: NO_ENV }), at).toBe(true);
         expect(appToolCommandsOn(seat, runtime, { version: RELEASE, env: NO_ENV }), at).toBe(
-          seat === "crewmate" && runtime === "claude",
+          seat === "crewmate",
         );
       }
   });
@@ -88,9 +90,9 @@ describe("appToolCommandsOn", () => {
   });
 
   // Intent: INF-9584's approved plan, part 9 (`switch-on`): "turn on everything in alpha";
-  // INF-14533's answer `claude-release`: Claude crewmates get commands in release builds and Pi
-  // stays alpha-only, Antigravity with it; INF-9709's seat answer `first-mate-stays`: the first
-  // mate keeps alpha on and release off. A bounded check of the shipped table over every seat,
+  // INF-14533's answer `claude-release`: Claude crewmates get commands in release builds;
+  // INF-15568's answer: Antigravity crewmates too; INF-15109's answer `release`: Pi crewmates
+  // too; INF-9709's seat answer `first-mate-stays`: the first mate keeps alpha on and release off. A bounded check of the shipped table over every seat,
   // runtime, build kind and environment setting below (2 x 3 x 3 x 7 = 126 cases).
   it("serves commands by the shipped table over every seat, runtime, build and setting", () => {
     const builds = [
@@ -111,10 +113,7 @@ describe("appToolCommandsOn", () => {
               .map((word) => word.trim());
             const expected = named.includes("none")
               ? false
-              : named.includes("all") ||
-                named.includes(runtime) ||
-                alpha ||
-                (seat === "crewmate" && runtime === "claude");
+              : named.includes("all") || named.includes(runtime) || alpha || seat === "crewmate";
             const at = `${seat} ${runtime} ${version} ${JSON.stringify(setting)}`;
             expect(appToolCommandsOn(seat, runtime, { version, env }), at).toBe(expected);
             cases++;

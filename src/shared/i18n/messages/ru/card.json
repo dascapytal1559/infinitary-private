@@ -607,6 +607,7 @@
   "cardReplyHint": "что-нибудь добавить?",
   "cardRequiredActionAdministrator": "Выполняется с правами администратора на {computers}. Копирование добавляет sudo в начало.",
   "cardRequiredActionCrewBrowser": "Сделать в браузере экипажа",
+  "cardRequiredActionMergedApart": "Задача «{task}» слита в {project}, а остальная работа — в {rest}, поэтому ни один тег не будет содержать её целиком.",
   "cardRequiredActionNothingMerged": "Задача «{task}» закрыта без слияния, поэтому её работа не войдёт ни в один тег.",
   "cardRequiredActionPasswordChanged": "Шаг изменился после того, как была показана его карточка. Введите пароль ещё раз на новой карточке.",
   "cardRequiredActionPasswordComputer": "Компьютер",
@@ -739,6 +740,20 @@
     "few": "{count} дня",
     "many": "{count} дней",
     "other": "{count} дня"
+  },
+  "cardShareDayCountAfterFirstWeek": {
+    "plural": "count",
+    "one": "{count} день, после первой недели",
+    "few": "{count} дня, после первой недели",
+    "many": "{count} дней, после первой недели",
+    "other": "{count} дня, после первой недели"
+  },
+  "cardShareDayCountFrom": {
+    "plural": "count",
+    "one": "{count} день, с {date}",
+    "few": "{count} дня, с {date}",
+    "many": "{count} дней, с {date}",
+    "other": "{count} дня, с {date}"
   },
   "cardShareDays": "Срок действия ссылки",
   "cardShareDetailCount": {

@@ -10,8 +10,9 @@ import { hostedPresentation } from "@shared/presentationDestination";
 import { opensPullRequest } from "@shared/repos";
 import { seatTool, seatWords } from "../axi/appToolWords";
 import type { ForgePull } from "../forge";
-import { currentChange } from "../storage/changeProjection";
+import { appMergedAt, currentChange } from "../storage/changeProjection";
 import type { DirectionApproval, TaskRecord } from "../storage/taskRecords";
+import { failedStartOf } from "../tasks/roomRetry";
 import type { SettleRefusal } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
 import { type MergeGuard, mergedNote, mergedReceipt, type PrOutcome } from "./changeMerge";
@@ -25,7 +26,7 @@ import {
   keptNote,
   standingAuthorization,
 } from "./mergeAuthorization";
-import { appMergeFacts } from "./mergeHostState";
+import { appMergeFacts, handedToQueueReceipt } from "./mergeHostState";
 import type { MergeIssuer } from "./mergeIssuerWords";
 import { asksAbout, openReviewQuestions } from "./reviewCard";
 import type { SettleOutcome, SettleServiceHost } from "./settleHost";
@@ -53,9 +54,13 @@ import type { TaskClose, TaskClosing } from "./taskClose";
 import type { TaskDrop } from "./taskDrop";
 import { mergesInOwnBatch, taskContributesUpstream } from "./workShape";
 
-/** The record's state in the words the tools and refusals use. */
+/**
+ * The record's state in the words the tools and refusals use. A failed start
+ * back on request is not queued: nothing starts it until someone does.
+ */
 export function describeStatus(record: TaskRecord): string {
-  if (record.status === "open") return "queued";
+  // i18n-exempt: served to the first mate's tools and model, never shown to a person
+  if (record.status === "open") return failedStartOf(record) ? "could not start" : "queued";
   if (record.status === "active") return record.activity ?? "active";
   return record.closedReason ?? record.status;
 }
@@ -196,9 +201,10 @@ export class SettleService {
   }
 
   /**
-   * The decisions hold on a merge the captain did not click (`clickedByCaptain`): an open
-   * question, write request or validation question about the task, a
-   * recorded wait on the captain, or a gate on the task, unless his words
+   * The decisions hold on a merge the captain neither clicked nor said yes to
+   * on a call (`clickedByCaptain`): an open question, write request or
+   * validation question about the task, a recorded wait on the captain, or a
+   * gate on the task, unless his words
    * recorded as an override pass `decisions` at version `at`. Undefined
    * lets the merge through.
    */
@@ -438,6 +444,13 @@ export class SettleService {
         : undefined,
     );
     if (!result.ok) {
+      // Nothing reads the host's merge queue for a merge with no kept
+      // approval: the version it took is kept, so the queue's later merge
+      // of it reads as the app's own (`handedToQueueReceipt`).
+      if (!guard && result.stop === "host-queue" && result.queued)
+        this.host.tasks.delivery.recordChangeEvidence(taskId, {
+          handedToQueue: { ...result.queued, at: this.host.now() },
+        });
       // The project's host needs the app's sign-in (git integration PR
       // 1.2): a typed refusal whose ways are the sign-in and keeping the
       // project on this Mac - the Firstmate carries them on one card.
@@ -466,7 +479,9 @@ export class SettleService {
       this.host.tasks.delivery.recordChangeEvidence(taskId, {
         ci: "merged",
         ...(head ? { headSha: head } : {}),
-        ...appMergeFacts(result.receipt),
+        ...appMergeFacts(
+          handedToQueueReceipt(this.host.tasks.get(taskId)?.delivery, merged, result.receipt),
+        ),
         ciAt: this.host.now(),
         ciWatch: undefined,
       });
@@ -552,6 +567,12 @@ export class SettleService {
       const other = await this.otherOpenChange(current, pull.number);
       const closes = this.closeDeclaredBy(current, pull);
       if (other !== undefined || !closes || this.closeWaits(current, "merge-pr")) {
+        // The app's own merge of this version already woke the crewmate
+        // once with what keeps the task open (#2127). Read again here, it
+        // is no merge made outside the app, and this wake would ask for a
+        // merge card that decides nothing.
+        if (appMergedAt(current, this.host.tasks.changesFor(taskId), pull.number, pull.headSha))
+          return true;
         const once = `external-merge:${pull.number}:${pull.headSha}`;
         if (!this.host.inbox.woken(taskId, once)) {
           // A merge card the card calls would refuse (INF-3799): the wake
@@ -829,6 +850,12 @@ export class SettleService {
     data?: Record<string, unknown>,
   ): Promise<SettleOutcome> {
     const taskId = record.id;
+    const delivery = this.host.tasks.get(taskId)?.delivery ?? record.delivery;
+    const handedReceipt = handedToQueueReceipt(
+      delivery,
+      currentChange(delivery, record.branch).number,
+      result.receipt,
+    );
     await this.closing.closeTask(
       taskId,
       {
@@ -847,14 +874,17 @@ export class SettleService {
               },
             }
           : {}),
-        delivery: { landedMode: "pr", ...appMergeFacts(result.receipt) },
+        delivery: { landedMode: "pr", ...appMergeFacts(handedReceipt) },
       },
       { recordBeforeStop: actor === "host" },
     );
     let refreshText = "";
     const repo = record.repoId ? this.host.repos.get(record.repoId) : undefined;
+    // A project with no address has no remote to fetch from: its work merges
+    // in the folder itself, so the folder is left as it is, as the start
+    // check leaves it, and no repair is filed (#1854, #1978).
     if (
-      repo &&
+      repo?.origin &&
       record.repoId &&
       this.host.repos.managesProjectPath(record.repoId, repo.path) &&
       typeof this.host.workspace.refreshManagedCheckout === "function"
@@ -1544,8 +1574,8 @@ export class SettleService {
 }
 
 /**
- * Whether this merge is the captain's own click, which passes the open
- * decisions. A captain-run merge under an approval the app took under
+ * Whether this merge is the captain's own click, or their spoken yes on a
+ * call, which passes the open decisions. A captain-run merge under an approval the app took under
  * autonomy, or one kept from the captain's recorded words, is not: it waits
  * on them as the app's and the first mate's merges do. The guard's own look
  * runs first, so the approval standing here is the one the merge runs under.

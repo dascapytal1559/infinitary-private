@@ -743,6 +743,11 @@
       "why": "checks hand-over files"
     },
     {
+      "from": "files",
+      "to": "standby",
+      "why": "refuses the sign-ins and keys in a kept copy of the record"
+    },
+    {
       "from": "folderMove",
       "to": "claude",
       "why": "moves Claude's session folders"
@@ -756,6 +761,11 @@
       "from": "folderMove",
       "to": "storage",
       "why": "locks and checks the data folder"
+    },
+    {
+      "from": "forge",
+      "to": "secrets",
+      "why": "keeps each sign-in's lasting value as a hidden entry, spent through its broker"
     },
     {
       "from": "forge",
@@ -2796,6 +2806,11 @@
       "from": "homeMove",
       "to": "shared",
       "why": "reads the move's orders, schemas and device words"
+    },
+    {
+      "from": "homeMove",
+      "to": "forge",
+      "why": "seals the code-host sign-ins Secrets keep before the record leaves"
     },
     {
       "from": "homeMove",

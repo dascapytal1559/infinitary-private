@@ -21,6 +21,9 @@ describe("local direct unit reach", () => {
     ];
     expect(directUnitReach(["src/shared/ipc.ts"], readers, root)).toEqual([
       "tests/generate-self-source.test.ts",
+    ]);
+    // The phone order test reads the contract's version from its own file, so an edit there selects it.
+    expect(directUnitReach(["src/shared/protocolVersion.ts"], readers, root)).toEqual([
       "tests/phone-order.test.ts",
     ]);
     // INF-9437: unit-repeats.test imports unit-repeats (under TWO_HOP_IMPORTER_CAP test importers), which imports unit-reach.
@@ -179,6 +182,15 @@ describe("local direct unit reach", () => {
     expect(
       directUnitReach(["src/shared/channels/settings.ts", ...inventories], readers, root),
     ).toEqual([]);
+  });
+
+  // The page's panel places table copies each channel's reach out of the contract, so a reach
+  // change in a channel file must run the test that holds the table to it.
+  it("selects the panel places test for a channel definition", () => {
+    const places = "src/shared/panelChangePlace.test.ts";
+    expect(directUnitReach(["src/shared/channels/settings.ts"], [places], root)).toEqual([places]);
+    expect(directUnitReach(["src/shared/panelChanges.ts"], [places], root)).toEqual([places]);
+    expect(directUnitReach(["src/shared/composer.ts"], [places], root)).toEqual([]);
   });
 
   // The accepted daily velocity audit asks inventory tests to name their
@@ -456,6 +468,36 @@ describe("local direct unit reach", () => {
       expect(selectLinuxReach([owner], root).run).toEqual(expect.arrayContaining(read));
       expect(directUnitReach(["src/shared/voice.ts"], read, root)).toEqual([]);
     }
+  });
+
+  // docs/testing.md, "What a task branch requests" and "The split tasks": an owner split out of a
+  // file selects every test an edit to that file selects, though only that file imports it.
+  it.each([
+    // It removes waits through `tasks.graph.unlink`, reaching the link writes only through the graph.
+    [
+      "src/core/tasks/taskGraph.ts",
+      "src/core/tasks/taskLinkWrites.ts",
+      "src/core/orchestrator/starts.queued.test.ts",
+    ],
+    // The supervisor split keeps the restart recovery test, which drives it through the placed home.
+    [
+      "src/core/orchestrator/crewSupervisor.ts",
+      "src/core/orchestrator/crewSessionPlacement.ts",
+      "src/core/placed/placedRestartRecovery.test.ts",
+    ],
+    // It pins the tests a change selects, which the split owners' rows help decide.
+    [
+      "scripts/unit-reach-links.ts",
+      "scripts/unit-reach-split-links.ts",
+      "tests/unit-repeats.test.ts",
+    ],
+  ])("keeps the readers of %s selected for %s split out of it", (original, owner, reader) => {
+    const readers = directUnitReach([original], unitFiles(root), root);
+    expect(readers).toContain(reader);
+    expect(directUnitReach([owner], readers, root)).toEqual(readers);
+    const { run, elsewhere } = selectLinuxReach([owner], root);
+    expect([...run, ...elsewhere.map(({ file }) => file)]).toEqual(expect.arrayContaining(readers));
+    expect(directUnitReach(["src/shared/voice.ts"], [reader], root)).toEqual([]);
   });
 
   // docs/testing.md, "What a task branch requests": the owners split out of TaskDeliveries

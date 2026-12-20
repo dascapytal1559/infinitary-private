@@ -23,7 +23,7 @@ source:
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
-    "991e188c22a3d426"
+    "141f9d556dcc6aad"
   "#maximizing-a-card":
     "85b900b8ab9b6012"
   "#when-a-card-no-longer-fits":
@@ -32,6 +32,10 @@ source:
     "e60b2c150ee7b36d"
   "#links-in-a-card":
     "385e226415cbfc72"
+  "#copying-text-from-a-card":
+    "5d35743894a1d425"
+  "#sharing-a-card":
+    "763d878c61598082"
   "#merge-cards":
     "59de266b96e346e0"
   "#critique-a-plan":
@@ -216,6 +220,8 @@ Bei einer Entscheidung bleibt die Arbeit, die auf diese Entscheidung wartet, ang
 - **Alle Karten beiseitelegen oder zurückholen**: ⌥⇧⌘M (Ctrl+Alt+Shift+M unter Linux und Windows).
 
 Um eine Karte zurückzuholen, klick in „Aufgaben“ auf ihre Aufgabe.
+Dein erster Offizier legt eine Karte nur beiseite, wenn du ihn darum bittest, und kann eine Karte oder alle Karten zurückholen.
+Eine Karte, die in der Karte einer Automatisierung gezeigt wird, bewegt sich mit dieser Karte.
 
 ## Eine Karte maximieren {#maximizing-a-card}
 
@@ -260,6 +266,20 @@ Das betrifft Adressen, die mit https:// beginnen, und http://-Adressen auf deine
 Eine lange Adresse bricht innerhalb der Karte um.
 Eine Adresse, die die App nicht öffnen kann, bleibt als Text stehen, in der Karte und in ihrem Verlauf, damit sie nie wie ein Link aussieht, der nichts tut.
 Eine Adresse im Verlauf einer Karte, in deinen Antworten und in denen der Crew, öffnet sich genauso.
+
+## Text aus einer Karte kopieren {#copying-text-from-a-card}
+
+Wenn eine Karte Text enthält, den du so, wie er dasteht, aus der App mitnehmen sollst, etwa eine entworfene E-Mail, eine Antwort zum Einfügen oder einen Befehl, steht dieser Text in einem eigenen Kasten mit **Kopieren** in der oberen rechten Ecke.
+Klicke oder tippe auf **Kopieren**, oder erreiche es mit Tab und drücke Enter, und der ganze Kasten landet als reiner Text in deiner Zwischenablage, mit jeder Zeile, jeder Leerzeile und jeder Einrückung.
+Die Schaltfläche zeigt kurz **Kopiert**.
+Nichts wird gesendet: Du fügst den Text dort ein, wo du ihn brauchst.
+**Kopieren** funktioniert genauso auf deinem Computer, in einem Fenster auf einem anderen Computer, auf deinem iPhone, iPad und Android-Telefon und auf einer früheren Karte.
+
+## Eine Karte teilen {#sharing-a-card}
+
+Wähle **Teilen …** im Menü **⋯** der Karte oder drück ⇧⌘S (Ctrl+Shift+S unter Linux und Windows), um die Karte als Webseite zu senden, die jeder mit dem Link lesen, auf der er abstimmen und Notizen hinterlassen kann.
+Eine geteilte Karte zeigt direkt vor ihrem Menü **⋯**, wie viele Stimmen und Notizen hereinkamen.
+Siehe [Eine Karte als Link teilen](/de/share-a-card/).
 
 ## Karten zum Zusammenführen {#merge-cards}
 

@@ -456,6 +456,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
           invoke("inf:cards:act", cardId, actionId, source, value, submission),
         ),
       minimize: (cardId, minimized) => invoke("inf:cards:minimize", cardId, minimized),
+      show: (cardId) => invoke("inf:cards:show", cardId),
+      places: () => invoke("inf:cards:places"),
       close: (cardId, submission) => invoke("inf:cards:close", cardId, submission),
       stepPassword: (input) => invoke("inf:cards:step-password", input),
       noteDone: (cardId, submission, value) =>
@@ -866,6 +868,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       callStart: (input) => invoke("inf:call:start", input),
       callAudio: (callId, pcm) => invoke("inf:call:audio", callId, pcm),
       callCard: (callId, cardId) => invoke("inf:call:card", callId, cardId),
+      callMoved: (callId, moveId, moved) => invoke("inf:call:moved", callId, moveId, moved),
       callEnd: (callId) => invoke("inf:call:end", callId),
       onCall: (listener) => subscribe("inf:call:live", listener),
     },

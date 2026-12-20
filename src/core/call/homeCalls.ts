@@ -9,6 +9,7 @@ import type { AccountVault } from "../pi/accountVault";
 import { bedrockVoicePlace, connectNova } from "../pi/bedrockVoice";
 import type { ModelRuntime } from "../pi/types";
 import type { SessionBinding } from "../session/session";
+import type { StandIns } from "../standIns";
 import type { SettingsStore } from "../storage/settingsStore";
 import { type CallFirstMate, Calls, type CallsOptions } from "./calls";
 import { buildCallTraces, pruneCallTraces } from "./callTrace";
@@ -16,6 +17,7 @@ import { GEMINI_API_URL, liveVoiceKeys } from "./liveVoiceKeys";
 import { LiveVoiceModels, type LiveVoiceModelsOptions } from "./liveVoiceModels";
 import { MOVE_BY_MS, MOVE_LOOK_MS } from "./quietSession";
 import { loadSpeechModel, type SpeechModel, speechModelPath } from "./speechDetector";
+import type { VoiceCardHost } from "./voiceCardActs";
 
 /**
  * The live voice models list and calls, built at the home (docs/live-voice.md).
@@ -37,16 +39,22 @@ export function openHomeCalls(input: {
   bindAccount(accountId: string, providerId: string): Promise<SessionBinding>;
   firstMate: () => CallFirstMate;
   card(cardId: string): Card | undefined;
+  /** What the voice does on the card in front (`voiceCardActs.ts`). */
+  cardActs?: VoiceCardHost;
   onEvent(listener: (event: FmEvent) => void): () => void;
   recordUsage: LiveVoiceModelsOptions["recordUsage"] & CallsOptions["recordUsage"];
-  /** Stand-in addresses, honored only in development and journeys (`standIns.ts`). */
-  grokUrl?: string;
-  geminiUrl?: string;
-  openRouterUrl?: string;
-  bedrockUrl?: string;
-  quietMs?: number;
+  /** Stand-in addresses and times, honored only in development and journeys (`standIns.ts`). */
+  standIns: Pick<
+    StandIns,
+    | "liveVoiceGrokUrl"
+    | "liveVoiceGeminiUrl"
+    | "liveVoiceOpenRouterUrl"
+    | "bedrockUrl"
+    | "liveVoiceQuietMs"
+  >;
 }): { liveVoice: LiveVoiceModels; calls: Calls } {
-  const geminiUrl = input.geminiUrl ?? GEMINI_API_URL;
+  const stand = input.standIns;
+  const geminiUrl = stand.liveVoiceGeminiUrl ?? GEMINI_API_URL;
   const keys = liveVoiceKeys({ secrets: input.keys, settings: input.settings, url: geminiUrl });
   const accounts = (providerId: string) =>
     input.vault.list(providerId).map((account) => ({
@@ -74,7 +82,7 @@ export function openHomeCalls(input: {
         bedrockVoicePlace(
           (await (await runtime(accountId, BEDROCK_PROVIDER_ID)).getAuth(BEDROCK_PROVIDER_ID))?.env,
         ),
-      connect: (place, model) => connectNova(place, model, input.bedrockUrl),
+      connect: (place, model) => connectNova(place, model, stand.bedrockUrl),
     },
     openAi: {
       accounts: () => input.vault.openAiVoiceAccounts(),
@@ -85,11 +93,17 @@ export function openHomeCalls(input: {
       key: async (accountId) =>
         (await (await runtime(accountId, OPENROUTER_PROVIDER_ID)).getAuth(OPENROUTER_PROVIDER_ID))
           ?.auth.apiKey,
-      ...(input.openRouterUrl ? { url: input.openRouterUrl } : {}),
+      ...(stand.liveVoiceOpenRouterUrl ? { url: stand.liveVoiceOpenRouterUrl } : {}),
     },
-    ...(input.grokUrl ? { grokUrl: input.grokUrl } : {}),
-    ...(input.quietMs
-      ? { quietTimes: { quietMs: input.quietMs, moveLookMs: MOVE_LOOK_MS, moveByMs: MOVE_BY_MS } }
+    ...(stand.liveVoiceGrokUrl ? { grokUrl: stand.liveVoiceGrokUrl } : {}),
+    ...(stand.liveVoiceQuietMs
+      ? {
+          quietTimes: {
+            quietMs: stand.liveVoiceQuietMs,
+            moveLookMs: MOVE_LOOK_MS,
+            moveByMs: MOVE_BY_MS,
+          },
+        }
       : {}),
     geminiUrl,
     recordUsage: input.recordUsage,
@@ -107,6 +121,7 @@ export function openHomeCalls(input: {
       spokenOnCall: (askIds) => input.firstMate().spokenOnCall(askIds),
     },
     card: input.card,
+    ...(input.cardActs ? { cardActs: input.cardActs } : {}),
     onEvent: input.onEvent,
     recordUsage: input.recordUsage,
     traces: buildCallTraces(tracesDir, input.build.version),

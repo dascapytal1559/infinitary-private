@@ -294,6 +294,7 @@ Each input the first mate is served opens with one context, and a context carrie
 - **A fold reads open work back.**
   After a fold, the next context carries `recovery` (`FOLD_RECOVERY`): before going on, the first mate reads `open_work` with `index`, one short row for every message of the captain's not yet ended and every open card as the app holds them now, and reads a row whole by `ask` or `card` before acting on it.
   A bare `open_work` reads the full overview: each message's first 400 characters and the tasks it lists, and each card's choices and the captain's words it still owes an answer to.
+  A card the stack does not draw carries its `place` in the index, the overview and `open_cards`, and a card read always does (`docs/card-threads.md`, "Where a card is").
   The messages include those still in a turn or waiting to be read, which the answer check judges only once their turn closes; `open_asks` lists them too.
   A message read whole carries its pictures as the pictures themselves, each checked against its saved copy, and a thread carries the settings the captain sent with each reply.
   A read longer than one part comes in parts of one version: each part names the next, bound to a digest of the whole, and a part of a version that changed since is refused rather than stitched to an older one.
@@ -350,6 +351,17 @@ The report may never have reached the first mate while its planner's decision ca
 The context's recent choice line is a summary, not the full offer; the keyed task read remains the durable source.
 Reading these typed records and filing their already-accepted work belongs to the first mate, not a retrieval crewmate.
 HANDOFF still decides what the choice authorizes, and the pieces guide still decides how to reuse successors and link real prerequisites.
+
+## An agreed conditional follow-up
+
+A choice can keep one task parked while accepting a check that establishes when it may move.
+The first mate reads the plans guide on that choice, or on a report that hands on an agreed step, and checks the source decision and existing owners.
+An existing task that will do the check, after-merge step, first-mate assignment or event watch needs no second owner.
+If none exists, the first mate arranges the agreed work in that turn and verifies its owner and trigger on the record.
+A check that must run on merged main waits for the merge, not just approval of the repair's version.
+A missing allowance or scope decision goes to the captain once; an unaccepted recommendation is not authority.
+The first mate reads the check's verdict before applying the ordinary start rules to the parked work.
+Nothing parses a choice's prose, records a promise on every report, or makes a task closing count as a passing result.
 
 ## An approved plan's chain
 

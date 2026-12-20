@@ -41,11 +41,14 @@ object PhoneContract {
     const val messagesWhileReading = "messages-while-reading"
     const val homeUpdate = "home-update"
     const val homeUpdateChecks = "home-update-check"
+    val googlePlayPage: String? = null
     const val homeUpdateFolded = 17
     const val homeUpdateSaveMinutes = 2
     const val connectionPort = 47623
     const val callsOffered = "calls-offered"
     const val liveVoiceSources = "live-voice-sources"
+    const val callVoiceMoves = "call-voice-moves"
+    const val callVoiceHeldPresses = "call-voice-held-presses"
     const val callLive = "inf:call:live"
     const val callAudioInRate = 16000
     const val callAudioOutRate = 24000
@@ -68,6 +71,13 @@ object PhoneContract {
     const val androidSystem = "android-system"
     const val phoneSceneLevel = "phone-scene-level"
     const val outputReport = "output-report"
+    const val cardLinks = "card-links"
+    const val cardLinkInput = "card-link-input"
+    const val shareLinks = 10
+    const val shareDays = 30
+    const val shareHiddenWords = 50
+    const val shareHiddenWord = 200
+    const val shareName = 60
     const val takeBackWindowMs: Double = 60000.0
     const val cards = "inf:cards:list"
     const val feed = "inf:feed:recent"
@@ -205,6 +215,7 @@ enum class PhoneRequest(val raw: String) {
     `callAudio`("inf:call:audio"),
     `callCard`("inf:call:card"),
     `callEnd`("inf:call:end"),
+    `callMoved`("inf:call:moved"),
     `crewGrouping`("inf:settings:crew-grouping:get"),
     `ownThemes`("inf:settings:own-themes:get"),
     `projectIcon`("inf:projects:icon"),
@@ -215,17 +226,46 @@ enum class PhoneRequest(val raw: String) {
     `forkFeatures`("inf:fork:features"),
     `reportPreview`("inf:settings:sharing:report-preview"),
     `report`("inf:settings:sharing:report"),
+    `cardLinks`("inf:card-links:get"),
+    `cardLinkCard`("inf:card-links:card"),
+    `cardLinkPreview`("inf:card-links:preview"),
+    `cardLinkCreate`("inf:card-links:create"),
+    `cardLinkUpdate`("inf:card-links:update"),
+    `cardLinkEnd`("inf:card-links:end"),
+    `cardLinkDecision`("inf:card-links:show-decision"),
+    `cardLinkCounts`("inf:card-link-input:counts"),
+    `cardLinkInput`("inf:card-link-input:card"),
+    `cardLinkRemove`("inf:card-link-input:remove"),
     ;
 
     val changes: Boolean
         get() = when (this) {
-            `converse`, `run`, `pin`, `steer`, `interrupt`, `secretEnroll`, `secretDecide`, `secretKeep`, `stepPassword`, `secretBring`, `signIn`, `signInReturn`, `signInCancel`, `integrationRemove`, `keepClient`, `integrationCheck`, `otherAccount`, `automationApply`, `automationState`, `automationPauseAll`, `automationSave`, `projectConfigure`, `runbookSet`, `runbookApply`, `homeUpdateInstall`, `homeUpdateLater`, `homeUpdateCheck`, `devicesPush`, `takeBack`, `callStart`, `callAudio`, `callCard`, `callEnd`, `viewAnswer`, `devicesAddedAddressAdd`, `report` -> true
+            `converse`, `run`, `pin`, `steer`, `interrupt`, `secretEnroll`, `secretDecide`, `secretKeep`, `stepPassword`, `secretBring`, `signIn`, `signInReturn`, `signInCancel`, `integrationRemove`, `keepClient`, `integrationCheck`, `otherAccount`, `automationApply`, `automationState`, `automationPauseAll`, `automationSave`, `projectConfigure`, `runbookSet`, `runbookApply`, `homeUpdateInstall`, `homeUpdateLater`, `homeUpdateCheck`, `devicesPush`, `takeBack`, `callStart`, `callAudio`, `callCard`, `callEnd`, `callMoved`, `viewAnswer`, `devicesAddedAddressAdd`, `report`, `cardLinkCreate`, `cardLinkUpdate`, `cardLinkEnd`, `cardLinkDecision`, `cardLinkRemove` -> true
             else -> false
         }
 
     companion object {
         fun of(raw: String): PhoneRequest? = entries.firstOrNull { it.raw == raw }
     }
+}
+
+/** What the phone answers a call's voice when a move moves nothing, served to the voice and so in English (src/shared/voiceMoves.ts). */
+object PhoneVoiceMoveRefusal {
+    const val scrollsNoFurther = "The card scrolls no further that way"
+    const val nothingPutAside = "No card is put aside"
+    const val sayWhichCard = "Say which card to show"
+    fun noTitleMatches(words: String): String = "No card's title matches \"${words}\""
+    fun waitsOnItsAuthor(words: String): String = "\"${words}\" is off the stack, waiting on its author; it comes back once its author answers"
+    fun waitsForItsMerge(words: String): String = "\"${words}\" is off the stack, waiting for its change to merge; it comes back once the change merges"
+    fun notBroughtForward(words: String): String = "\"${words}\" could not be brought forward"
+    const val noCard = "No card is in front"
+    const val noOtherCard = "No other card is on the stack"
+    const val noNewCard = "No card is new"
+    const val fullSize = "This screen shows the card at its full size already"
+    const val noThread = "The card in front has no thread to turn to"
+    const val noTask = "The card in front belongs to no task, so it has no tabs"
+    const val noTab = "The card's task has no such tab on the phone"
+    const val noBrowserTab = "The phone has no Browser tab; the task's browser shows on the computer"
 }
 
 object PhoneLimits {

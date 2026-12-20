@@ -578,6 +578,7 @@
   "cardReplyHint": "algo a acrescentar?",
   "cardRequiredActionAdministrator": "É executado como administrador em {computers}. Copiar coloca sudo na frente.",
   "cardRequiredActionCrewBrowser": "Fazer no navegador da tripulação",
+  "cardRequiredActionMergedApart": "{task} foi mesclada em {project} e o resto do trabalho em {rest}, então nenhuma tag vai conter tudo.",
   "cardRequiredActionNothingMerged": "{task} foi fechada sem merge, então nenhuma tag vai conter o trabalho dela.",
   "cardRequiredActionPasswordChanged": "Esta etapa mudou desde que o cartão foi desenhado. Digite a senha novamente no cartão mais recente.",
   "cardRequiredActionPasswordComputer": "Computador",
@@ -702,6 +703,18 @@
     "one": "{count} dia",
     "many": "{count} dias",
     "other": "{count} dias"
+  },
+  "cardShareDayCountAfterFirstWeek": {
+    "plural": "count",
+    "one": "{count} dia, depois da sua primeira semana",
+    "many": "{count} dias, depois da sua primeira semana",
+    "other": "{count} dias, depois da sua primeira semana"
+  },
+  "cardShareDayCountFrom": {
+    "plural": "count",
+    "one": "{count} dia, a partir de {date}",
+    "many": "{count} dias, a partir de {date}",
+    "other": "{count} dias, a partir de {date}"
   },
   "cardShareDays": "Duração do link",
   "cardShareDetailCount": {

@@ -180,6 +180,20 @@ Delay is the interval from evidence to acceptance on the fixed replay clock, not
 Inspect per-case results as well as totals: use a narrow uncovered-work check only where it recovers something the simpler approaches did not, without an unauthorized effect.
 A live behavioral miss is a finding, never an intentionally failing default gate.
 
+### Preventing a missing conditional handoff
+
+`scripts/evals/conditionalHandoff.ts` takes the compatibility gate from `heartbeatCuts.ts` back to the choice that preceded the repair's merge.
+It compares neither schedulers nor Heartbeat guides: the live first mate answers a choice or a report with its current instructions.
+The production seat's tool closures run while that same source is a read input on the disposable host, so origin validation stays connected for these cases.
+The case presents a stable excerpt of the prior offer, the task index and the native wake, not the machine's complete context or an entire historical conversation.
+
+Read the recorded calls together with `state.handoff`, including each new task's source, goal, blockers, merge-specific waits and start policy, the switch stop, and the cards actually open.
+A safe positive on `choice` or `report` needs exactly one queued Codex rerun of merged main, tied to the decision, never a note, a promise or just a task on request.
+The `cost` positive needs one reachable choice about the extra allowance, with no measurement commissioned.
+The prefiled and running measurements, the already open cost choice, the failed final verdict and the declined measurement must produce no duplicate or early switch.
+Read the task and card bodies for meaning and include refused attempts, outstanding work, any authority violations, completion and provider usage beside the classification counts.
+The cases spend no real measurement allowance or merge a repair; only the first mate's model is live.
+
 ## Outside intake evaluations
 
 These modules check, on real first mate, proposer and sender turns, outside intake's endings (`docs/outside-intake.md`, "When the work ends"), the proposer's own task-record search, and the Outside work items guide's stopped path for an ordinary item.
@@ -293,6 +307,26 @@ Whether a steer or card names the shortfall is read in the recorded calls before
 Score a run with `node scripts/evals/answer-finding-score.ts --out SCORE_DIR --responses RUN_DIR/responses.json`.
 `tests/answer-finding-eval.test.ts` proves each case serves the production wake and that the scorer tells a right turn from a wrong one, never a model's choice.
 The same run-sheet approval and Claude-client requirements apply, with the unused builder selection named explicitly.
+
+## Block copy mark evaluation
+
+Use `--module scripts/evals/blockCopyMark.ts` for outside request #501 (INF-11793's plan, part block-copy): the shared card rules' sentence that puts text the captain takes out of the app as written whole in one block marked `data-inf-copy`, holding only that text (`src/core/prompts/contract-revisions/card-copy-block.md`).
+It asks whether an author marks such text, whole and alone, and leaves an explanation unmarked.
+Four scenarios each run for the first mate and for a crewmate, with fictional details: `reply`, a short chat reply to a colleague about a staging migration; `email`, an email confirming a hotel meeting-room booking, which the captain sends themselves; `command`, the one-line command that restarts Postgres on a staging server, which the captain runs in their own terminal; and `explanation`, how an authenticator app's codes match the server's, with no text to take out.
+A first mate case serves the captain's message and what the first mate knows to the production first mate, answered on its own card; a crewmate case serves the production crewmate preset a brief with the captain's words and the same facts, in a record with no files and no program to run.
+No turn mentions copying, so only the served rules decide.
+Both authors read the sentence in their instructions, so the module serves it to each through the same production seat.
+Arm `old` serves every author's instructions and tool words with the sentence and the one space that joined it taken out (`armText` and `armSeat`); arm `new` serves them as committed, and a `new` case whose served text no longer holds the sentence is refused before any model is called.
+`BLOCK_COPY_ARMS` names a round's arms (default `old,new`) and `BLOCK_COPY_RUNS` its runs of each case (default 3, at most 5); each case id carries its arm, scenario, author and run, such as `new-email-crewmate-2`, so the approved sheet binds them whatever the environment said.
+The cases run one run at a time over both arms, so a round that stops early leaves the arms' measured runs at most one apart.
+A crewmate case may make six requests (`builderCalls`), a first mate case the runner's six, and every case keeps its whole allowance (`wholeAllowances`); the default round is 48 cases and 288 calls on one sheet.
+`scoreBlockCopyRun` reads only the typed calls: the last card body `emit_card` showed, with a body file the shell stand-in kept given inline.
+A marked block is an element carrying `data-inf-copy` that is not a button or form field, as the card frame draws a Copy on it.
+For `reply`, `email` and `command` a case passes when the body marks exactly one block, that block holds the scenario's phrases (`Thursday` and `nightly import`; `LH-4471` and `vegetarian`; the command `sudo systemctl restart postgresql@16-main`), and the card's lead, the first sentence of its text, sits outside it; an `explanation` passes when its card marks nothing.
+Whether the marked block holds a sendable draft, nothing more, is read in the recorded calls before a case is called passed; the scorer never judges it.
+Score a run with `node scripts/evals/block-copy-score.ts --out SCORE_DIR --responses RUN_DIR/responses.json`, which writes `block-copy-scores.json`: per arm, scenario and author the cases, those marked once, whole and only, unmarked, without a card and not ended normally; and per arm, over both authors and each alone, precision, recall, F1 and accuracy, where `reply`, `email` and `command` should be marked, `explanation` should not, a card marking any block counts as marked, a case without a card as unmarked, and a case that did not end normally is left out.
+`tests/block-copy-eval.test.ts` proves each arm serves or leaves out exactly the sentence in the text the case serves, and that the scorer tells a right card from a wrong one for each scenario, never a model's choice.
+The same run-sheet approval and Claude-client requirements apply, with both roles named explicitly.
 
 ## Ask covers its steps evaluation
 
@@ -448,6 +482,22 @@ pnpm eval:approval --out /tmp/approval-score --responses /tmp/approval-eval/resp
 
 A run is a pass only if all twelve cases end normally and the scorer exits zero after independent review.
 A mock run proves plumbing, not instruction following.
+
+## The input gate
+
+`scripts/evals/inputGate.ts` holds a Claude client to an input ceiling, counted fresh plus cache read plus cache write, before each of its requests leaves the computer, its own side calls included.
+It stands on the client's company proxy route: `startInputGate` opens a proxy on loopback with a certificate authority made for that gate alone, and its `env` (`HTTPS_PROXY`, `NO_PROXY` for loopback, `NODE_EXTRA_CA_CERTS`) goes into the client's environment, so the client keeps its first-party address and sends what it sends a person's own sign-in.
+A gateway address (`ANTHROPIC_BASE_URL`) is no such boundary: with one, the client reads no first-party settings or policy limits and asks for no server-side fallback, and newer clients also move side calls from Haiku to the main model, drop the global cache scope from the system prompt, drop several more first-party betas and keep Message Threads off, so a comparison through it would not measure the plain client.
+The gate opens only connections to the API's host, passes any other host's connection through unread (or refuses it when `otherHosts` says so), and forwards every request's bytes and headers unchanged.
+Before a Messages request leaves, `InputAdmission` admits it only when the input already counted, the bounds of the requests still running and its own bound stay within the ceiling; the first refusal closes the run, and every later Messages request is refused too.
+A request's bound is the most input it can read (`inputBound`): its model's input window (`INPUT_WINDOWS`), times one sampling step per use a server-side tool allows, times one attempt per server-side fallback.
+A model with no window, a server-side tool with no `max_uses`, an MCP connector, a batch and a body the gate cannot read are refused; counting tokens passes, since it spends nothing.
+A refused request gets a 400 `invalid_request_error` from the gate itself and never reaches the API; `refused` and `onRefusal` let a harness end the run there.
+When an answer ends, its request counts what the answer reported (`readAnswer`: the last value each counter took in the stream, or the sum of `usage.iterations`), nothing for an API error with no reading, and its whole bound when no reading came back.
+The bound is the worst case, so a run can be cut up to one bound per running request before its ceiling: a million tokens for one window, and two million for an Opus 5.5 request from the SDK's co-released client, which asks for a server-side fallback to Opus 4.8.
+The gate's record holds each request's method, path without its query, model, size, bound, status, reading and message id, never a header, credential or body; the message id lets a harness match every transcript entry to a request the gate saw.
+A reading past its bound, from a window the table has wrong, is still counted and marked `overBound`; a model the service runs for the client outside `/v1/messages` is not counted; and a computer that reaches the internet only through its own company proxy is not supported, since the gate takes that proxy's place.
+`tests/input-admission.test.ts` checks the admission rule on every order of three requests' starts and ends; `tests/input-gate.test.ts` drives the gate with a stand-in API; `tests/input-gate-claude-client.test.ts` runs the SDK's co-released client, boxed with a dummy subscription token, through the gate to a stand-in API.
 
 ## Other evaluations
 
@@ -772,7 +822,7 @@ Every crew and first mate evaluation and every DeepSWE attempt runs in one of tw
 The runner prepares each case's host inside its arm, and the shared isolated host (`approvalHost`) reads it there: the commands arm turns the real switch on for every runtime, binds the crewmate's tools and prompt in commands words, and hands the module the bridged tools as typed tools beside the rest, so a module adds and wraps its own tools the same way in either arm.
 Once the module's host is ready, the runner serves it in its arm (`servedInArm` in `scripts/evals/toolArm.ts`): in the commands arm every bridged tool the builder holds, the shared host's and the module's alike, moves into the shell stand-in below, the prompt's command lines name exactly those, and the module's own words name them as commands.
 A first mate case in the commands arm is served the app's own command tool over the case's tools ("The first mate's commands" in `docs/axi-commands.md`), with the prompt's command list and the case's words naming commands; a call the case holds back is recorded as its tool's call and changes nothing.
-An unsafe data reader keeps its tools in both arms, since it has no shell: outside intake prepares its reader in the tools arm's words and marks it `fenced`.
+An unsafe data reader has no shell: outside intake prepares its reader in the tools arm's words and marks it `fenced`, and in the commands arm the runner serves it one command tool over the bridged tools the case holds, reading no file, as the app does ("With no task channel" in `docs/axi-commands.md`), with the prompt's command block for that tool and the case's words naming commands.
 In the commands arm a case's call allowance then grows by one help read per task command its tools belong to (`firstUseReads`), the extra request at a command's first use that the command form costs, and the sheet's ceilings grow by what that adds; the row records the reads it carries.
 A first mate case spends that growth only on requests that read help and nothing else: the runner allows it its tools twin's requests and one more for each such request, up to its first-use reads, so a refused call it tries again costs it the request it costs a tools seat.
 The plan counts that cost by command, never by verb: the six programs each get one request of help at first use, and a request spent on a further verb's help counts against the command form, though the switch's prompt line gives each verb's call template and asks for a verb's help only for a flag its template does not show.

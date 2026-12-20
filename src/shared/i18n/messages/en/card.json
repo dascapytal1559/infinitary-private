@@ -549,6 +549,7 @@
   "cardReplyHint": "anything to add?",
   "cardRequiredActionAdministrator": "Runs as administrator on {computers}. Copy puts sudo in front.",
   "cardRequiredActionCrewBrowser": "Do it in the crew's browser",
+  "cardRequiredActionMergedApart": "{task} merged in {project} and the rest of the work in {rest}, so no one tag will hold all of it.",
   "cardRequiredActionNothingMerged": "{task} closed without merging, so no tag will hold its work.",
   "cardRequiredActionPasswordChanged": "This step changed since its card was drawn. Type the password again on the newest card.",
   "cardRequiredActionPasswordComputer": "Computer",
@@ -665,6 +666,16 @@
     "plural": "count",
     "one": "{count} day",
     "other": "{count} days"
+  },
+  "cardShareDayCountAfterFirstWeek": {
+    "plural": "count",
+    "one": "{count} day, after your first week",
+    "other": "{count} days, after your first week"
+  },
+  "cardShareDayCountFrom": {
+    "plural": "count",
+    "one": "{count} day, from {date}",
+    "other": "{count} days, from {date}"
   },
   "cardShareDays": "Link lasts",
   "cardShareDetailCount": {

@@ -582,6 +582,7 @@ export function reviewBriefParts(
                   allowances: facts.allowed ?? [],
                 },
                 "reviewer",
+                appTool("github_write"),
               ),
               "",
             ]

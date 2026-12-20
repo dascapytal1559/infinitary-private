@@ -23,7 +23,7 @@ source:
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
-    "991e188c22a3d426"
+    "141f9d556dcc6aad"
   "#maximizing-a-card":
     "85b900b8ab9b6012"
   "#when-a-card-no-longer-fits":
@@ -32,6 +32,10 @@ source:
     "e60b2c150ee7b36d"
   "#links-in-a-card":
     "385e226415cbfc72"
+  "#copying-text-from-a-card":
+    "5d35743894a1d425"
+  "#sharing-a-card":
+    "763d878c61598082"
   "#merge-cards":
     "59de266b96e346e0"
   "#critique-a-plan":
@@ -216,6 +220,8 @@ Sur une décision, le travail qui attend cette décision reste en suspens jusqu�
 - **Mettre toutes les cartes de côté ou les ramener** : ⌥⇧⌘M (Ctrl+Alt+Shift+M sous Linux et Windows).
 
 Pour ramener une carte, cliquez sur sa tâche dans Tâches.
+Votre second ne met une carte de côté que lorsque vous le lui demandez, et peut ramener une carte ou toutes les cartes.
+Une carte affichée dans la carte d’une automatisation se déplace avec cette carte.
 
 ## Agrandir une carte {#maximizing-a-card}
 
@@ -260,6 +266,20 @@ Cela concerne les adresses qui commencent par https://, et les adresses http:// 
 Une longue adresse passe à la ligne dans la carte.
 Une adresse que l’app ne peut pas ouvrir reste du texte, dans la carte et dans son fil, pour ne jamais ressembler à un lien qui ne fait rien.
 Une adresse dans le fil d’une carte, dans vos réponses comme dans celles de l’équipage, s’ouvre de la même façon.
+
+## Copier le texte d'une carte {#copying-text-from-a-card}
+
+Quand une carte contient un texte à sortir de l'app tel quel, comme un e-mail rédigé, une réponse à coller ou une commande, ce texte se trouve dans son propre cadre avec **Copier** dans le coin supérieur droit.
+Cliquez ou touchez **Copier**, ou atteignez-le avec Tab et appuyez sur Entrée, et tout le cadre part dans votre presse-papiers en texte brut, avec chaque ligne, chaque ligne vide et chaque retrait.
+Le bouton affiche **Copié** un instant.
+Rien n'est envoyé : vous collez le texte où vous voulez.
+**Copier** fonctionne de la même façon sur votre ordinateur, dans une fenêtre d'un autre ordinateur, sur votre iPhone, iPad et téléphone Android, et sur une carte passée.
+
+## Partager une carte {#sharing-a-card}
+
+Choisissez **Partager…** dans le menu **⋯** de la carte, ou appuyez sur ⇧⌘S (Ctrl+Shift+S sous Linux et Windows), pour envoyer la carte sous forme de page web que toute personne qui a le lien peut lire, où elle peut voter et laisser des notes.
+Une carte partagée affiche combien de votes et de notes sont arrivés, juste avant son menu **⋯**.
+Voir [Partager une carte sous forme de lien](/fr/share-a-card/).
 
 ## Cartes de fusion {#merge-cards}
 

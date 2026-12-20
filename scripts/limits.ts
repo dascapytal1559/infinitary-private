@@ -79,6 +79,16 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a longer command is listed as Not run, shown cut; the person moves it into a script the command names",
     ),
   },
+  // Test counts are read from both versions of each changed test file inside
+  // the merge question's 20-second deadline (docs/decision-models.md, "merge").
+  "src/core/workspace/changeFileStats.ts": {
+    MAX_TEST_FILE_BYTES: physical(
+      "a test file over 2 MiB in either version carries no test counts; the merge question reads its status and line counts as before",
+    ),
+    MAX_TEST_FILES: physical(
+      "a change touching more than 100 test files carries no test counts for any of them; the merge question reads their status and line counts as before",
+    ),
+  },
   // One read or search answer is one tool result in the first mate's context
   // (docs/axi-commands.md, "The first mate's reads"); each answer says where it
   // stopped and how to narrow or read on.
@@ -301,6 +311,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/core/placed/diskBrakeWindow.ts": {
     DISK_BRAKE_FLOOR_BYTES: physical("the approved free disk space floor for pausing a sustained writer"),
+  },
+  "src/core/placed/lineDisk.ts": {
+    LINE_DISK_MAX_AGE_MS: record(
+      "an older disk reading holds no heavy run, as a computer whose disk cannot be read; the next fresh reading under the floor holds new runs again",
+    ),
   },
   "src/core/placed/diskDiagnosis.ts": {
     DIAGNOSIS_LIMIT: physical("if a native reading stalls, tell the warning with the growth facts available so far"),
@@ -573,6 +588,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     API_RESPONSE_MAX_BYTES: physical("refused in words naming 256 KiB; ask a smaller page with per_page"),
     API_PER_PAGE_MAX: outside("refused in words: per_page must be 1 to 100; follow nextPath"),
   },
+  "src/core/forge/storyMap.ts": {
+    UNPACKED_MAX: physical(
+      "a story's map that unpacks past 4 MiB is refused in words; preparation packs at most 1 MB of map data, so the crewmate prepares the story again with fewer map files",
+    ),
+  },
   "src/core/forge/providers/github/attachments.ts": {
     RESPONSE_LIMIT: physical("upload said uncertain; a deliberate retry after the orphan is checked"),
   },
@@ -626,7 +646,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     RELEASE_UPLOAD_MAX_BYTES: outside("refused in words naming the 2 GB cap; send a smaller file"),
     PATH_MAX: physical("refused in words that do not name the bound; give a shorter path"),
   },
-  "src/core/forge/signIns.ts": {
+  "src/core/forge/signInStore.ts": {
     HEALTH_LOG_MAX_BYTES: physical("the oldest lines drop; the newest half is kept"),
   },
   "src/core/forge/workflows.ts": {
@@ -827,7 +847,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/placed/computerChoice.ts": {
     DIRECTIONS_BUDGET_CHARS: outside("whole directions past it are left out and counted on the question"),
   },
-  "src/core/placed/loadLine.ts": {
+  "src/core/placed/loadJournal.ts": {
     JOURNAL_MAX_BYTES: physical(
       "the oldest lines drop so the file on disk stays small; the newest half is kept",
     ),
@@ -1071,6 +1091,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/workspace/worktreePool.ts": {
     MAX_IDLE_AGE_MS: physical("the idle slot is retired; the next task builds a fresh copy"),
   },
+  "src/core/workspace/worktreeSeeds.ts": {
+    MAX_IDLE_AGE_MS: physical(
+      "the kept checkout is retired; the next new copy of that project checks it out again",
+    ),
+  },
   "src/main/frames/fileViews.ts": {
     MAX_VIEWS: physical(
       "the oldest open view is forgotten; the window shows one viewer at a time, and View opens a file again",
@@ -1279,11 +1304,6 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "Always allow here keeps nothing and says so; Only this time or Allow for this task still runs the call",
     ),
   },
-  "src/shared/ipc.ts": {
-    VIEW_FLOOR: record(
-      "a view below it reads only and is told which side to update; only a major whose file says views break moves it",
-    ),
-  },
   "src/shared/keyboard.ts": {
     PANEL_COMMAND_ID_MAX: record("the panel's manifest is refused in words; shorten the command's id"),
   },
@@ -1323,6 +1343,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/shared/placement.ts": {
     RESOLVED_TOOL_LIMIT: record("none needed: no resolved set can exceed it"),
     FLOOR_REJECTIONS: record("the start is held until that level's reset, then placed again"),
+  },
+  "src/shared/protocolVersion.ts": {
+    VIEW_FLOOR: record(
+      "a view below it reads only and is told which side to update; only a major whose file says views break moves it",
+    ),
   },
   "src/shared/quotaSignals.ts": {
     // INF-1714: the captain chose 10%, a policy value, not a measured safe limit.
@@ -1367,6 +1392,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     FRAME_LOG_NAME_MAX: physical("clipped by the bridge; the card body keeps the whole line"),
     FRAME_STORE_KEY_MAX: physical("refused as a malformed request (bad_request); the bound is unnamed"),
     FRAME_DATA_SRC_MAX: record("none needed: every data address the host mints fits; others are refused"),
+    FRAME_COPY_TEXT_MAX: physical(
+      "a card body's markup is at most 512 KiB (FRAME_TEMPLATE_MAX_BYTES), so a block's shown text never reaches 1 MiB; the frame's own copy still holds a longer one",
+    ),
   },
   "src/shared/plugins/frameDocument.ts": {
     FRAME_TEMPLATE_MAX_BYTES: physical(

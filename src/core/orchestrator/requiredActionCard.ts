@@ -14,6 +14,7 @@ import {
 } from "@shared/terminalStep";
 import type { CardStore } from "../storage/cardStore";
 import { stepWaits } from "../tasks/stepWaits";
+import type { ProjectShares } from "../tasks/tagProjects";
 import type { TaskService } from "../tasks/taskService";
 import { escapeCardText } from "./cardText";
 
@@ -28,9 +29,14 @@ export type RequiredActionProvenance = {
   waitingOn?: (taskId: string) => string[];
   /**
    * How the step's tag wait ended (docs/required-actions.md, "A step's waits"): the tag found
-   * holding the work it waited for, or the titles of the waits no tag will hold.
+   * holding the work it waited for, the titles of the waits no tag will hold, or for work
+   * merged in more than one project each title merged apart from the rest (`projectShares`).
    */
-  waitEnded?: (taskId: string) => { tag?: string; unmerged?: string[] };
+  waitEnded?: (taskId: string) => {
+    tag?: string;
+    unmerged?: string[];
+    apart?: { task: string; project: string; rest: string }[];
+  };
   /** A computer's name by the id a terminal step names it with; absent, the card shows the id. */
   computerName?: (id: string) => string;
   /** The named computers a typed password can run an administrator step on; absent, none. */
@@ -54,6 +60,7 @@ export function requiredActionProvenance(
       return {
         ...(waits.tag ? { tag: waits.tag } : {}),
         ...(waits.unmerged ? { unmerged: waits.unmerged.map((wait) => wait.title) } : {}),
+        ...(waits.projects ? { apart: apartLines(waits.projects) } : {}),
       };
     },
     computerName: (id) => tasks.delivery.terminalComputers.name(id),
@@ -67,6 +74,13 @@ export function requiredActionProvenance(
         }
       : {}),
   };
+}
+
+/** Each wait merged apart from the project holding the most merges, the first share (`projectShares`). */
+function apartLines([rest, ...apart]: ProjectShares) {
+  return apart.flatMap((share) =>
+    share.merged.map((task) => ({ task: task.title, project: share.project, rest: rest.project })),
+  );
 }
 
 /**
@@ -146,6 +160,9 @@ export function requiredActionCard(
           (title) => `<p>${saidMark(said("cardRequiredActionNothingMerged", { task: title }))}</p>`,
         )
         .join("") +
+      (ended?.apart ?? [])
+        .map((apart) => `<p>${saidMark(said("cardRequiredActionMergedApart", apart))}</p>`)
+        .join("") +
       requirements
         .map(
           ({ action: entry, source, corrections }) =>
@@ -164,7 +181,7 @@ export function requiredActionCard(
         : byHand
           ? "<p>Your confirmation runs nothing.</p>"
           : "<p>Your first mate will check a fresh connection from its own computer. Opening Settings does not complete this action.</p>") +
-      (terminal ? COPY_SCRIPT : ""),
+      (terminal?.administrator ? COPY_SCRIPT : ""),
     actions: [
       {
         id: "defer",
@@ -258,7 +275,8 @@ export function terminalOf(action: CaptainAction | undefined): RequiredActionTer
 }
 
 /**
- * The command whole, in mono, with Copy, then where Run in Terminal opens it
+ * The command whole, in mono, marked as text to take out so the card frame
+ * draws its Copy (docs/card-authoring.md, "Text to take out"), then where Run in Terminal opens it
  * and the folder and version it runs in: every window shows this, so a
  * window that cannot open the terminal still carries the exact text.
  */
@@ -274,9 +292,12 @@ function terminalBlock(
     : "";
   return (
     `<figure data-inf-terminal-command${sudo} aria-label="${e(terminal.command.split("\n")[0] ?? "")}">` +
-    `<pre class="inf-mono">${e(terminal.command)}</pre>` +
-    // i18n-exempt: HTML attributes, not words
-    saidMark(said("cardNoteCopy"), "button", 'type="button" data-inf-copy') +
+    // An administrator command copies with sudo in front, which the frame's own Copy cannot: it copies the shown text.
+    (terminal.administrator
+      ? `<pre class="inf-mono">${e(terminal.command)}</pre>` +
+        // i18n-exempt: HTML attributes, not words
+        saidMark(said("cardNoteCopy"), "button", 'type="button" data-inf-copy-sudo')
+      : `<pre class="inf-mono" data-inf-copy>${e(terminal.command)}</pre>`) +
     "</figure>" +
     (terminal.administrator
       ? saidMark(
@@ -300,11 +321,11 @@ function terminalBlock(
 }
 
 /**
- * Copy selects the command's own text and copies the selection: a card's
- * frame has no clipboard permission of its own, and a selection copy needs none.
+ * An administrator command's Copy selects its sudo form and copies the selection: a
+ * card's frame has no clipboard permission of its own, and a selection copy needs none.
  */
 const COPY_SCRIPT =
-  "<script>document.querySelectorAll('[data-inf-terminal-command]').forEach(function(f){var b=f.querySelector('[data-inf-copy]'),p=f.querySelector('pre');if(!b||!p)return;b.addEventListener('click',function(){var t=f.getAttribute('data-inf-administrator'),h=null,r=document.createRange(),s=getSelection();if(t){h=document.createElement('pre');h.textContent=t;f.appendChild(h)}r.selectNodeContents(h||p);s.removeAllRanges();s.addRange(r);document.execCommand('copy');if(h)h.remove();});});</script>";
+  "<script>document.querySelectorAll('[data-inf-terminal-command]').forEach(function(f){var b=f.querySelector('[data-inf-copy-sudo]'),p=f.querySelector('pre');if(!b||!p)return;b.addEventListener('click',function(){var t=f.getAttribute('data-inf-administrator'),h=null,r=document.createRange(),s=getSelection();if(t){h=document.createElement('pre');h.textContent=t;f.appendChild(h)}r.selectNodeContents(h||p);s.removeAllRanges();s.addRange(r);document.execCommand('copy');if(h)h.remove();});});</script>";
 
 /**
  * The website a step the captain confirms is done on, with the label of its

@@ -520,6 +520,7 @@
   "cardReplyHint": "還有要補充的嗎？",
   "cardRequiredActionAdministrator": "在 {computers} 上以管理員身分執行。複製時會在前面加上 sudo。",
   "cardRequiredActionCrewBrowser": "在船員的瀏覽器中完成",
+  "cardRequiredActionMergedApart": "{task} 合併到了 {project}，其餘工作合併到了 {rest}，因此不會有一個標籤包含全部工作。",
   "cardRequiredActionNothingMerged": "{task} 未合併就已關閉，因此不會有標籤包含它的工作。",
   "cardRequiredActionPasswordChanged": "卡片顯示之後，此步驟已有變更。請在最新的卡片上重新輸入密碼。",
   "cardRequiredActionPasswordComputer": "電腦",
@@ -628,6 +629,14 @@
   "cardShareDayCount": {
     "plural": "count",
     "other": "{count} 天"
+  },
+  "cardShareDayCountAfterFirstWeek": {
+    "plural": "count",
+    "other": "{count} 天（第一週後）"
+  },
+  "cardShareDayCountFrom": {
+    "plural": "count",
+    "other": "{count} 天（{date} 起）"
   },
   "cardShareDays": "連結有效期",
   "cardShareDetailCount": {
