@@ -35550,7 +35550,89 @@
               "type": "string",
               "enum": [
                 "answer",
-                "close-out"
+                "close-out",
+                "work"
+              ]
+            },
+            "waitsFor": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "task"
+                          },
+                          "id": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "label": {
+                            "type": "string",
+                            "maxLength": 80
+                          },
+                          "own": {
+                            "type": "boolean",
+                            "const": true
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "id",
+                          "label"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "card"
+                          },
+                          "id": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "label": {
+                            "type": "string",
+                            "maxLength": 200
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "id",
+                          "label"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "since": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "message": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "over": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "on",
+                "since",
+                "message"
               ]
             },
             "minimized": {
@@ -37603,7 +37685,89 @@
                 "type": "string",
                 "enum": [
                   "answer",
-                  "close-out"
+                  "close-out",
+                  "work"
+                ]
+              },
+              "waitsFor": {
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "task"
+                            },
+                            "id": {
+                              "type": "string",
+                              "maxLength": 64
+                            },
+                            "label": {
+                              "type": "string",
+                              "maxLength": 80
+                            },
+                            "own": {
+                              "type": "boolean",
+                              "const": true
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "id",
+                            "label"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "card"
+                            },
+                            "id": {
+                              "type": "string",
+                              "maxLength": 200
+                            },
+                            "label": {
+                              "type": "string",
+                              "maxLength": 200
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "id",
+                            "label"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "since": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "message": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "over": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "on",
+                  "since",
+                  "message"
                 ]
               },
               "minimized": {
@@ -86716,6 +86880,48 @@
                 "minimizedCardId": {
                   "type": "string"
                 },
+                "cardWait": {
+                  "type": "object",
+                  "properties": {
+                    "cardId": {
+                      "type": "string"
+                    },
+                    "on": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "task",
+                              "card"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "id",
+                          "label"
+                        ]
+                      }
+                    },
+                    "since": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "cardId",
+                    "on",
+                    "since"
+                  ]
+                },
                 "waitingCardMerges": {
                   "type": "boolean",
                   "const": true
@@ -89148,6 +89354,48 @@
           "minimizedCardId": {
             "type": "string"
           },
+          "cardWait": {
+            "type": "object",
+            "properties": {
+              "cardId": {
+                "type": "string"
+              },
+              "on": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "task",
+                        "card"
+                      ]
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "label"
+                  ]
+                }
+              },
+              "since": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "cardId",
+              "on",
+              "since"
+            ]
+          },
           "waitingCardMerges": {
             "type": "boolean",
             "const": true
@@ -91484,6 +91732,48 @@
                 "minimizedCardId": {
                   "type": "string"
                 },
+                "cardWait": {
+                  "type": "object",
+                  "properties": {
+                    "cardId": {
+                      "type": "string"
+                    },
+                    "on": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "task",
+                              "card"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "id",
+                          "label"
+                        ]
+                      }
+                    },
+                    "since": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "cardId",
+                    "on",
+                    "since"
+                  ]
+                },
                 "waitingCardMerges": {
                   "type": "boolean",
                   "const": true
@@ -93795,6 +94085,48 @@
                 },
                 "minimizedCardId": {
                   "type": "string"
+                },
+                "cardWait": {
+                  "type": "object",
+                  "properties": {
+                    "cardId": {
+                      "type": "string"
+                    },
+                    "on": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "task",
+                              "card"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "id",
+                          "label"
+                        ]
+                      }
+                    },
+                    "since": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "cardId",
+                    "on",
+                    "since"
+                  ]
                 },
                 "waitingCardMerges": {
                   "type": "boolean",
@@ -101467,6 +101799,48 @@
             "minimizedCardId": {
               "type": "string"
             },
+            "cardWait": {
+              "type": "object",
+              "properties": {
+                "cardId": {
+                  "type": "string"
+                },
+                "on": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "task",
+                          "card"
+                        ]
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "id",
+                      "label"
+                    ]
+                  }
+                },
+                "since": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "cardId",
+                "on",
+                "since"
+              ]
+            },
             "waitingCardMerges": {
               "type": "boolean",
               "const": true
@@ -103800,6 +104174,48 @@
             },
             "minimizedCardId": {
               "type": "string"
+            },
+            "cardWait": {
+              "type": "object",
+              "properties": {
+                "cardId": {
+                  "type": "string"
+                },
+                "on": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "task",
+                          "card"
+                        ]
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "id",
+                      "label"
+                    ]
+                  }
+                },
+                "since": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "cardId",
+                "on",
+                "since"
+              ]
             },
             "waitingCardMerges": {
               "type": "boolean",
@@ -153922,6 +154338,12 @@
                   "interim": {
                     "type": "boolean"
                   },
+                  "waitsOn": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
                   "riskDeclaration": {
                     "type": "object",
                     "properties": {
@@ -154775,6 +155197,12 @@
                   "clarification": {
                     "type": "boolean",
                     "const": true
+                  },
+                  "waitsOn": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
                   },
                   "unchanged": {
                     "type": "array",
@@ -156223,6 +156651,12 @@
               },
               "settles": {
                 "type": "string"
+              },
+              "waitsOn": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               },
               "operationId": {
                 "type": "string"
@@ -176899,7 +177333,89 @@
               "type": "string",
               "enum": [
                 "answer",
-                "close-out"
+                "close-out",
+                "work"
+              ]
+            },
+            "waitsFor": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "task"
+                          },
+                          "id": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "label": {
+                            "type": "string",
+                            "maxLength": 80
+                          },
+                          "own": {
+                            "type": "boolean",
+                            "const": true
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "id",
+                          "label"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "card"
+                          },
+                          "id": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "label": {
+                            "type": "string",
+                            "maxLength": 200
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "id",
+                          "label"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "since": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "message": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "over": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "on",
+                "since",
+                "message"
               ]
             },
             "minimized": {
@@ -180427,6 +180943,48 @@
                 "minimizedCardId": {
                   "type": "string"
                 },
+                "cardWait": {
+                  "type": "object",
+                  "properties": {
+                    "cardId": {
+                      "type": "string"
+                    },
+                    "on": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "task",
+                              "card"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "id",
+                          "label"
+                        ]
+                      }
+                    },
+                    "since": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "cardId",
+                    "on",
+                    "since"
+                  ]
+                },
                 "waitingCardMerges": {
                   "type": "boolean",
                   "const": true
@@ -182809,6 +183367,48 @@
                 },
                 "minimizedCardId": {
                   "type": "string"
+                },
+                "cardWait": {
+                  "type": "object",
+                  "properties": {
+                    "cardId": {
+                      "type": "string"
+                    },
+                    "on": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "task",
+                              "card"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "id",
+                          "label"
+                        ]
+                      }
+                    },
+                    "since": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "cardId",
+                    "on",
+                    "since"
+                  ]
                 },
                 "waitingCardMerges": {
                   "type": "boolean",

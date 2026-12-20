@@ -1224,6 +1224,8 @@
 "cardThreadWaitModelCredits" = "Saved, not sent yet: this task's model needs extra usage on your %1$@ plan, and it is used up. It goes to %2$@ on its own once extra usage has room again or the plan resets.";
 "cardThreadWaitReworkAuthor" = "Answered. %1$@ is still updating this card for the new version, and it comes back to you when that is done.";
 "cardThreadWaitReworkChecks" = "Answered. Checks are running on the new version, and this card comes back to you when they finish.";
+"cardThreadWaitWork" = "%1$@. You can still choose now.";
+"cardThreadWaitWorkOver" = "The work this card waited for has ended. The card comes back to you once its author has looked at it.";
 "cardThreadWhoCaptain" = "you";
 "cardThreadWhoCrewmate" = "crew";
 "cardThreadWhoFirstmate" = "mate";
@@ -1235,6 +1237,9 @@
 "cardTradeoffTable" = "The tradeoff as a table";
 "cardUseSavedReset" = "Use a saved reset";
 "cardUseSavedResets" = "Use saved resets on their own";
+"cardWaitsForAnswer" = "Waiting for your answer on %1$@";
+"cardWaitsForWork" = "Waiting for %1$@";
+"cardWaitsForWorkAndAnswer" = "Waiting for %2$@ and for your answer on %1$@";
 "cardWhyOnlyYou" = "Why only you: %1$@";
 "cardWordingAfter" = "Proposed wording";
 "cardWordingBefore" = "Current wording";
@@ -7818,6 +7823,7 @@
 "taskQueueWaitSince" = "%2$@ · since %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · start of wait not recorded";
 "taskQueueWaitTag" = "Waiting for a tag holding %1$@";
+"taskRecordCardWaitGuidance" = "Its card comes back to you once that ends. You can still open it and choose now.";
 "taskRecordCrashHeldGuidance" = "Its turn may be what brought the app down, so the app stopped running it and keeps its message. Your first mate is choosing whether to steer it, restart it in a new conversation or move it to another model.";
 "taskRecordCrashHeldNote" = "Held, not carried on, because the app stopped unexpectedly twice during its turn.";
 "taskRecordCrewRefusedNote" = "Your first mate read this task's report as %1$@ refusing its account. That account takes no new crew work, and crew work already on it waits, until you resume it.";

@@ -300,6 +300,8 @@ export const CARD_ANSWERED_BY_CREWMATE = contractChange("card-answered-by-crewma
 
 /** A card's origin line naming a reply's source card and carrying `cardId` (`card-asked-replied.md`). */
 export const CARD_ASKED_REPLIED = contractChange("card-asked-replied");
+/** A card that waits for work its author named (`card-waits-for-work.md`). */
+export const CARD_WAITS_FOR_WORK = contractChange("card-waits-for-work");
 
 /** Strict older desktops need fields removed; readers without annotations keep a readable note. */
 export function threadLinesFor(
@@ -645,6 +647,8 @@ export type CardReads = {
   /** Whether the view reads `kind: "replied"` and `cardId` on `Card.asked` (`CARD_ASKED_REPLIED`). */
   askedReplied?: boolean;
   modelEffort?: boolean;
+  /** Whether the view reads a card that waits for work (`CARD_WAITS_FOR_WORK`). */
+  waitsForWork?: boolean;
 };
 
 function askedFor(asked: unknown, readsAskedReplied: boolean): unknown {
@@ -673,9 +677,15 @@ export function legacyCardSnapshot(value: unknown, reads: CardReads): unknown {
       modelEffort,
       actions,
       asked,
+      awaiting,
+      waitsFor,
       ...card
     }) => ({
       ...card,
+      // Such a view knows the card is off the stage, only not what for.
+      ...(awaiting === "work" && !reads.waitsForWork
+        ? { awaiting: "close-out" }
+        : { ...(awaiting !== undefined ? { awaiting } : {}), ...(waitsFor ? { waitsFor } : {}) }),
       ...(reads.modelEffort && modelEffort !== undefined ? { modelEffort } : {}),
       ...(asked !== undefined ? { asked: askedFor(asked, reads.askedReplied === true) } : {}),
       ...(!reads.planSteps && typeof card.body === "string"
@@ -721,7 +731,8 @@ function readsEveryCardField(reads: CardReads): boolean {
     reads.fseventsd === true &&
     reads.fseventsdAutomatic === true &&
     reads.askedReplied === true &&
-    reads.modelEffort === true
+    reads.modelEffort === true &&
+    reads.waitsForWork === true
   );
 }
 

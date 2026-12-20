@@ -17,7 +17,7 @@ source:
   "#old-and-new-wording":
     "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
-    "c82dff0af2d8a52c"
+    "f187a9fcf26f1538"
   "#pointing-at-part-of-a-card":
     "17ae29046cff3be6"
   "#pointing-at-a-picture":
@@ -162,6 +162,11 @@ Um tripulante redesenha o cartão uma única vez, quando termina.
 Quando suas palavras na conversa decidem o que um cartão de decisão pergunta, o autor pode marcar a resposta dele como a que resolve o cartão.
 As opções do cartão somem, e ele fica na sua frente marcado como "Resolvido pela sua resposta", com o que foi decidido e um único **Fechar**.
 Suas palavras ficam como a resposta do cartão, então a mesma pergunta não é feita de novo.
+
+Quando suas palavras pedem outro trabalho antes que você possa decidir, o autor pode responder dizendo o que o cartão aguarda.
+O cartão sai então dos que esperam por você, e a linha da tarefa e a conversa dele dizem o que ele aguarda, como "Aguardando INF-12".
+Ele volta quando esse trabalho termina e o autor o revisa de novo.
+Para escolher antes disso, abra o cartão pela tarefa ou no fim da lista de cartões: os botões dele continuam funcionando.
 
 ## Apontar para uma parte de um cartão {#pointing-at-part-of-a-card}
 

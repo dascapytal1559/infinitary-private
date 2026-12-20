@@ -13,7 +13,12 @@ import Observation
     @ObservationIgnored public var tailscaleProxyProvider: (@MainActor () async -> PhoneTailscaleProxy?)?
     public private(set) var mac: JoinedMac
     /// What the screens show: the home's last snapshot with the captain's pending intents folded over it (INF-2553).
-    public private(set) var cards: [PhoneCard] = [] { didSet { settleHome() } }
+    public private(set) var cards: [PhoneCard] = [] { didSet { keepOpened(before: oldValue); settleHome() } }
+    /// The card that waits for work open on this device (docs/card-threads.md, "A card that waits for work"): Home shows
+    /// it until the captain moves on from it, and nothing else counts it.
+    public private(set) var openedWaiting: String?
+    /// The card Home shows now, so one whose author's answer makes it wait is not pulled away from under its reader.
+    @ObservationIgnored public var readingCard: String?
     public private(set) var activity: [ActivityLine] = []
     public private(set) var threads: [String: PhoneJSON] = [:]
     public private(set) var pastCards: [PhoneCard] = [] { didSet { homeReadings.settleCardTasks(board: board, cards: cards + pastCards) } }
@@ -173,12 +178,25 @@ import Observation
     public private(set) var homePreviewsRule = false
     /// The Mac's stage rule: a new card waits for its author's close-out, but a replied-under card stays.
     /// A minimized card leaves the phone's stack and count too (INF-944 item 3).
-    public var openStack: [PhoneCard] { cards.filter { ($0.awaiting == nil || $0.sentBackAt != nil) && !$0.minimized } }
+    public var openStack: [PhoneCard] { cards.filter { $0.onStage && !$0.minimized } }
     /// Home's row, pager and NEW count: `openStack` less the cards the project focus holds back (INF-2820 piece 3). A
-    /// held card is neither closed, put aside nor written, so every other screen sees it as before.
+    /// held card is neither closed, put aside nor written, so every other screen sees it as before. The card that waits
+    /// for work open here shows in its place among them.
     public var stack: [PhoneCard] {
-        let open = openStack, held = homeReadings.heldBack
-        return held.isEmpty ? open : open.filter { !held.contains($0.id) }
+        let held = homeReadings.heldBack, opened = openedWaiting
+        return cards.filter { card in
+            card.onStage ? !card.minimized && !held.contains(card.id) : card.id == opened && card.waitsForWork
+        }
+    }
+
+    private func keepOpened(before: [PhoneCard]) {
+        let kept = PhoneCard.openedWaiting(openedWaiting, reading: readingCard, before: before, now: cards)
+        if kept != openedWaiting { openedWaiting = kept }
+    }
+
+    /// The captain moved on from the card that waits for work, or put it away: it goes back to its Tasks row.
+    public func leaveWaiting(_ card: String) {
+        if openedWaiting == card { openedWaiting = nil }
     }
 
     private func settleHome() {
@@ -191,7 +209,11 @@ import Observation
     /// A card the captain pointed at comes forward on Home without moving the focus, until the focus changes: a
     /// notification's or the in-app notice's tap, a Tasks row, a record's Cards row, a Conversation tile, a panel or the
     /// first mate showing it. Called before the card is looked for on the stack, so a held one is there to show.
-    public func pointAt(_ card: String) { letThrough.point(at: card, under: projectFocus) }
+    /// One that waits for work opens.
+    public func pointAt(_ card: String) {
+        if cards.contains(where: { $0.id == card && $0.waitsForWork }) { openedWaiting = card }
+        letThrough.point(at: card, under: projectFocus)
+    }
     public var unreadCards: Int { stack.filter { !hasSeen($0) }.count }
     public var canChange: Bool { contact == "in-reach" && access == "full" }
     /// The computer's welcome said it hears a phone's plain-text messages while the phone only reads (the
@@ -769,7 +791,7 @@ import Observation
     }
 
     private func observeCards(_ snapshot: [PhoneCard]) {
-        let live = snapshot.filter { $0.awaiting == nil || $0.sentBackAt != nil }
+        let live = snapshot.filter(\.onStage)
         let news = live.filter { !$0.minimized && primed && (notified[$0.id] == nil || (notified[$0.id] == true && $0.awaiting == nil)) }
         // A card that waited on its author after the captain's reply returns as a reply: one the stage
         // kept while it waited, or one that left the stage and was awaiting the answer.

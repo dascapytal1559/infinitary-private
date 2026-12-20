@@ -426,7 +426,9 @@ export type ReplyAlone = {
   signsOff?: boolean;
   /** What the first mate judged the captain's words decided, ending its decision (#454). */
   settles?: string;
-  /** Passed only beside `settles`, so the host refuses the mark on a progress line. */
+  /** Task keys or card ids the card waits for before it returns to the captain. */
+  waitsOn?: string[];
+  /** Passed only beside `settles` or `waitsOn`, so the host refuses them on a progress line. */
   interim?: boolean;
 };
 
@@ -682,6 +684,7 @@ const sharedCardParams = {
   contribution_reason: Type.Optional(Type.String()),
   operation_id: Type.Optional(Type.String()),
   answers_message: Type.Optional(Type.Integer({ minimum: 1 })),
+  waits_on: Type.Optional(Type.Array(Type.String(), { description: CARD_PARAMS.waits_on })),
   // The refusal of a repeated question says when to pass it and what the
   // card then opens with (INF-6523 part 4); its fields are named here, since
   // a nested field carries no description of its own.
@@ -1263,7 +1266,10 @@ async function emitCard(
       ...(params.operation_id?.trim() ? { operationId: params.operation_id.trim() } : {}),
       ...(params.signs_off === true ? { signsOff: true } : {}),
       ...(params.settles !== undefined ? { settles: params.settles } : {}),
-      ...(params.settles !== undefined && params.interim === true ? { interim: true } : {}),
+      ...(params.waits_on !== undefined ? { waitsOn: params.waits_on } : {}),
+      ...((params.settles !== undefined || params.waits_on !== undefined) && params.interim === true
+        ? { interim: true }
+        : {}),
     });
     return typeof written === "string" ? written : cardMutationText(written);
   }
@@ -1416,6 +1422,7 @@ async function emitCard(
       : {}),
     ...(params.operation_id?.trim() ? { operationId: params.operation_id.trim() } : {}),
     ...(params.answers_message !== undefined ? { answersMessage: params.answers_message } : {}),
+    ...(params.waits_on !== undefined ? { waitsOn: params.waits_on } : {}),
   };
   const shown = await options.onCard(card);
   // A write on someone else's card answers what the host saved, typed.

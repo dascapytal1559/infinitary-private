@@ -1665,6 +1665,8 @@
     <string name="cardThreadWaitModelCredits">Сохранено, ещё не отправлено: модели этой задачи нужно дополнительное использование по вашему тарифу %1$s, а оно исчерпано. Сообщение уйдёт само, как только в дополнительном использовании снова появится место или тариф сбросится, — его получит %2$s.</string>
     <string name="cardThreadWaitReworkAuthor">Ответ получен. %1$s ещё обновляет эту карточку под новую версию, и она вернётся к вам, когда это будет сделано.</string>
     <string name="cardThreadWaitReworkChecks">Ответ получен. На новой версии выполняются проверки, и эта карточка вернётся к вам, когда они закончатся.</string>
+    <string name="cardThreadWaitWork">%1$s. Вы всё ещё можете выбрать сейчас.</string>
+    <string name="cardThreadWaitWorkOver">Работа, которую ждала эта карточка, завершилась. Карточка вернётся к вам, когда её автор посмотрит на неё.</string>
     <string name="cardThreadWhoCaptain">Вы</string>
     <string name="cardThreadWhoCrewmate">Экипаж</string>
     <string name="cardThreadWhoFirstmate">Старпом</string>
@@ -1676,6 +1678,9 @@
     <string name="cardTradeoffTable">Сравнение вариантов в виде таблицы</string>
     <string name="cardUseSavedReset">Использовать сохранённый сброс</string>
     <string name="cardUseSavedResets">Использовать сохранённые сбросы автоматически</string>
+    <string name="cardWaitsForAnswer">Ждёт вашего ответа по %1$s</string>
+    <string name="cardWaitsForWork">Ждёт %1$s</string>
+    <string name="cardWaitsForWorkAndAnswer">Ждёт %2$s и вашего ответа по %1$s</string>
     <string name="cardWhyOnlyYou">Почему только вы: %1$s</string>
     <string name="cardWordingAfter">Предлагаемая формулировка</string>
     <string name="cardWordingBefore">Текущая формулировка</string>
@@ -9477,6 +9482,7 @@
     <string name="taskQueueWaitSince">%2$s · с %1$s</string>
     <string name="taskQueueWaitSinceUnrecorded">%1$s · начало ожидания не записано</string>
     <string name="taskQueueWaitTag">Ждёт тега, в который войдёт работа: %1$s</string>
+    <string name="taskRecordCardWaitGuidance">Её карточка вернётся к вам, когда это завершится. Вы всё ещё можете открыть её и выбрать сейчас.</string>
     <string name="taskRecordCrashHeldGuidance">Возможно, приложение остановилось именно из-за её хода, поэтому оно перестало его выполнять и сохранило сообщение этого хода. Ваш старпом решает, направить её, перезапустить в новом разговоре или перенести на другую модель.</string>
     <string name="taskRecordCrashHeldNote">Задержана, а не продолжена, потому что приложение дважды неожиданно остановилось во время её хода.</string>
     <string name="taskRecordCrewRefusedNote">Ваш старпом прочитал отчёт этой задачи как отказ %1$s её аккаунту. Пока вы его не возобновите, этот аккаунт не берёт новую работу команды, а уже идущая работа команды ждёт.</string>
@@ -9599,6 +9605,12 @@
     <string name="uiCardListShow">Список</string>
     <string name="uiCardListStack">Стопка</string>
     <string name="uiCardListTitle">Ждут вас</string>
+    <plurals name="uiCardListWaiting">
+        <item quantity="one">%1$s ждёт другую работу</item>
+        <item quantity="few">%1$s ждут другую работу</item>
+        <item quantity="many">%1$s ждут другую работу</item>
+        <item quantity="other">%1$s ждёт другую работу</item>
+    </plurals>
     <string name="uiCardListWorking">Член экипажа работает</string>
     <string name="uiCardMaximize">Развернуть карточку</string>
     <string name="uiCardNextQuestion">Следующий вопрос</string>

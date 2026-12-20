@@ -1,4 +1,5 @@
 import { answerWaitWords } from "./cardLeave.ts";
+import { cardWaitWords } from "./cardWait.ts";
 import { formatDate, formatTime } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
 import { type RequiredActionStatus, stepWayBackWords } from "./requiredActions.ts";
@@ -80,6 +81,7 @@ export type TaskStatusInput = Pick<
       | "partsStatus"
       | "firstmate"
       | "modelSwitch"
+      | "cardWait"
     >
   > & {
     closedReason: string | null;
@@ -183,6 +185,9 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
       task.requiredAction?.result ?? (task.closedReason === "failed" ? "Failed" : ""),
     );
   }
+  // Off the captain's stack until that work ends, whatever kind of row the card is on.
+  if (task.status === "open" && task.cardWait && !task.waitingCardId)
+    return reading("queued", cardWaitWords(task.cardWait.on));
   if (task.requiredAction) {
     const words = stepStatusWords(task.requiredAction);
     // A held step waits on the captain only while a card or an answer of it is theirs to act on.
@@ -276,17 +281,21 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
         !task.workPosture.crashHeld)
       ? task.waitChain
       : undefined;
-  const reason = chain
-    ? waitChainWords(chain, now)
-    : dependency
-      ? dependencyWaitWords(waits)
-      : task.workPosture
-        ? workPostureLabel(task.workPosture)
-        : task.activity === "running" || task.activity === "starting"
-          ? "Working"
-          : task.activity === "interrupted"
-            ? "Work was interrupted"
-            : "No continuing work";
+  // Interrupted work keeps its own reading: the wait would hide that it needs Continue.
+  const cardWait = task.activity === "interrupted" ? undefined : task.cardWait;
+  const reason = cardWait
+    ? cardWaitWords(cardWait.on)
+    : chain
+      ? waitChainWords(chain, now)
+      : dependency
+        ? dependencyWaitWords(waits)
+        : task.workPosture
+          ? workPostureLabel(task.workPosture)
+          : task.activity === "running" || task.activity === "starting"
+            ? "Working"
+            : task.activity === "interrupted"
+              ? "Work was interrupted"
+              : "No continuing work";
   if (
     task.workPosture?.state === "active" ||
     (!task.workPosture && (task.activity === "running" || task.activity === "starting"))

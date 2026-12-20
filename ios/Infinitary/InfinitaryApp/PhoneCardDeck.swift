@@ -769,6 +769,9 @@ extension PhoneCards {
             commitDeckThrow(card: card, side: side, target: .action(action, label: label), label: label, speed: velocity)
         case .pressNote(let label):
             commitDeckThrow(card: card, side: side, target: .noteDone(label: label), label: label, speed: velocity)
+        case .putAside where card.waitsForWork:
+            releaseDeck()
+            session.leaveWaiting(card.id)
         case .putAside:
             let label = card.value["corner"]["label"].text ?? PhoneMessages.cardLeaveAside()
             commitDeckThrow(card: card, side: side, target: .putAside(label: label), label: label, speed: velocity)

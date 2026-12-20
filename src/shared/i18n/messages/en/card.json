@@ -808,6 +808,8 @@
   "cardThreadWaitModelCredits": "Saved, not sent yet: this task's model needs extra usage on your {provider} plan, and it is used up. It goes to {who} on its own once extra usage has room again or the plan resets.",
   "cardThreadWaitReworkAuthor": "Answered. {who} is still updating this card for the new version, and it comes back to you when that is done.",
   "cardThreadWaitReworkChecks": "Answered. Checks are running on the new version, and this card comes back to you when they finish.",
+  "cardThreadWaitWork": "{waits}. You can still choose now.",
+  "cardThreadWaitWorkOver": "The work this card waited for has ended. The card comes back to you once its author has looked at it.",
   "cardThreadWhoCaptain": "you",
   "cardThreadWhoCrewmate": "crew",
   "cardThreadWhoFirstmate": "mate",
@@ -819,6 +821,9 @@
   "cardTradeoffTable": "The tradeoff as a table",
   "cardUseSavedReset": "Use a saved reset",
   "cardUseSavedResets": "Use saved resets on their own",
+  "cardWaitsForAnswer": "Waiting for your answer on {cards}",
+  "cardWaitsForWork": "Waiting for {on}",
+  "cardWaitsForWorkAndAnswer": "Waiting for {on} and for your answer on {cards}",
   "cardWhyOnlyYou": "Why only you: {reason}",
   "cardWordingAfter": "Proposed wording",
   "cardWordingBefore": "Current wording"

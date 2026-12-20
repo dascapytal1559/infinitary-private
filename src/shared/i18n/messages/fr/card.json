@@ -850,6 +850,8 @@
   "cardThreadWaitModelCredits": "Enregistré, pas encore envoyé : le modèle de cette tâche a besoin d’utilisation supplémentaire sur votre forfait {provider}, et elle est épuisée. Le message part tout seul vers {who} dès que l’utilisation supplémentaire a de nouveau de la marge ou que le forfait se réinitialise.",
   "cardThreadWaitReworkAuthor": "Réponse donnée. {who} met encore cette carte à jour pour la nouvelle version, et elle vous revient quand c’est fait.",
   "cardThreadWaitReworkChecks": "Réponse donnée. Les vérifications sont en cours sur la nouvelle version, et cette carte vous revient quand elles se terminent.",
+  "cardThreadWaitWork": "{waits}. Vous pouvez quand même choisir maintenant.",
+  "cardThreadWaitWorkOver": "Le travail que cette carte attendait est terminé. La carte vous revient dès que son auteur l’a regardée.",
   "cardThreadWhoCaptain": "vous",
   "cardThreadWhoCrewmate": "équipier",
   "cardThreadWhoFirstmate": "second",
@@ -861,6 +863,9 @@
   "cardTradeoffTable": "Le compromis sous forme de tableau",
   "cardUseSavedReset": "Utiliser une réinitialisation enregistrée",
   "cardUseSavedResets": "Utiliser les réinitialisations enregistrées d’office",
+  "cardWaitsForAnswer": "Attend votre réponse sur {cards}",
+  "cardWaitsForWork": "Attend {on}",
+  "cardWaitsForWorkAndAnswer": "Attend {on} et votre réponse sur {cards}",
   "cardWhyOnlyYou": "Pourquoi vous seul : {reason}",
   "cardWordingAfter": "Formulation proposée",
   "cardWordingBefore": "Formulation actuelle"

@@ -3895,6 +3895,20 @@
       <string>%1$ld 張卡片</string>
     </dict>
   </dict>
+  <key>uiCardListWaiting</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld 張在等待其他工作</string>
+    </dict>
+  </dict>
   <key>uiCardStackNew</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

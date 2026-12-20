@@ -306,6 +306,16 @@ export type PanelTaskRow = {
   answerSince?: number;
   /** Desktop presentation only; leaves task status and operational waiting unchanged. */
   minimizedCardId?: string;
+  /**
+   * Its card waits for work the card's author named, off the captain's stack: the card, each task
+   * or card it waits for as it is named, and since when (epoch ms). Absent otherwise, and on an
+   * older home.
+   */
+  cardWait?: {
+    cardId: string;
+    on: { kind: "task" | "card"; id: string; label: string }[];
+    since: number;
+  };
   /** Its waiting card settles with a merge: only that card's own button merges. */
   waitingCardMerges?: true;
   /** Its crewmate said it waits on the captain, card or no card. */

@@ -40,6 +40,23 @@ function task(overrides: Partial<TaskView> = {}): TaskView {
 const needsYou = { blocked: false, held: false, needsYou: true, ready: false };
 
 describe("nowGroupOf", () => {
+  // INF-396, the captain: "It's now kind of waiting for the workers, waiting for other cards to be
+  // ready". The row leaves Waiting on you for where its task stands, and comes back with its card.
+  it("lists a row whose card waits for work under Queued or Working, never under Waiting on you", () => {
+    const cardWait = {
+      cardId: "card-1",
+      on: [{ kind: "task" as const, id: "t2", label: "HOS-124" }],
+      since: 1,
+    };
+    const question = task({ kind: "decision", cardWait });
+    expect(nowGroupOf(question)).toBe("queued");
+    const started = { status: "active", activity: "idle", startedAt: 1 } as const;
+    expect(nowGroupOf(task({ ...started, cardWait }))).toBe("working");
+    expect(nowGroupOf(task({ kind: "decision", waitingCardId: "card-1", flags: needsYou }))).toBe(
+      "waiting",
+    );
+  });
+
   // INF-2062: started work back in the backlog sits in Backlog until a card waits on the captain.
   it("puts started work that went back to the backlog in Backlog, unless its card waits", () => {
     const parked = task({ status: "active", activity: "idle", startedAt: 5, backlogSince: 9 });

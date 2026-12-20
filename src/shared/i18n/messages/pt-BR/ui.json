@@ -38,6 +38,12 @@
   "uiCardListShow": "Lista",
   "uiCardListStack": "Pilha",
   "uiCardListTitle": "Aguardando você",
+  "uiCardListWaiting": {
+    "plural": "count",
+    "one": "{count} aguardando outro trabalho",
+    "many": "{count} aguardando outro trabalho",
+    "other": "{count} aguardando outro trabalho"
+  },
   "uiCardListWorking": "Tripulante trabalhando",
   "uiCardMaximize": "Maximizar o cartão",
   "uiCardNextQuestion": "Próxima pergunta",

@@ -244,7 +244,7 @@ public enum PhoneConversation {
     /// its author ended, or one still waiting on its author's first close-out, waits on nothing of theirs (`onStage`).
     /// The project focus leaves out the cards it holds off Home (`PhoneProjectFocus.holdsBack`).
     public static func waiting(_ cards: [PhoneCard], focus: String? = nil, board: PhoneBoard? = nil) -> [PhoneCard] {
-        cards.filter { ($0.awaiting == nil || $0.sentBackAt != nil) && $0.value["ended"] == .null
+        cards.filter { $0.onStage && $0.value["ended"] == .null
             && !PhoneProjectFocus.holdsBack($0, focus: focus, board: board) }
             .sorted { ($0.value["createdAt"].numeric ?? 0) > ($1.value["createdAt"].numeric ?? 0) }
     }

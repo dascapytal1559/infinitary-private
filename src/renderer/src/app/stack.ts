@@ -1,4 +1,4 @@
-import { type Card, onStage } from "@shared/cards";
+import { type Card, onStage, waitsForWork } from "@shared/cards";
 import type { PanelCardHeight, PanelCardWidth, StoreValue } from "@shared/personal/contracts";
 import type { CardView } from "@shared/preferences";
 import { arrivedInBrowser } from "../cards/browserRequest";
@@ -126,6 +126,14 @@ export type StackEntry = Card & {
   /** Settings, the one card the window holds of it (docs/renderer.md, "Settings on the stage"). */
   settings?: true;
 };
+
+/**
+ * A card as this window holds it. `openedHere`: it waits for work, off the
+ * stack everywhere else, and the captain has it open here
+ * (docs/card-threads.md, "A card that waits for work"). Window memory only,
+ * stamped by `withOpenedHere`.
+ */
+export type StageCard = Card & { openedHere?: true };
 
 export const CONVERSATION_ENTRY_ID = "conversation";
 export const SETTINGS_ENTRY_ID = "settings";
@@ -300,7 +308,7 @@ export function isPanelCard(
   );
 }
 export function visibleStack(
-  cards: Card[],
+  cards: StageCard[],
   aside: readonly string[] = [],
   records: OpenRecord[] = [],
 ): StackEntry[] {
@@ -313,10 +321,47 @@ export function visibleStack(
 /**
  * Cards worth showing: on the stage (not awaiting their author's first
  * close-out - the core says which, docs/card-threads.md), not minimized, and
- * not held back by this window's project filter (`heldBackCardIds`).
+ * not held back by this window's project filter (`heldBackCardIds`). A card
+ * that waits for work shows only while it is open here (`StageCard`).
  */
-export function visibleCards(cards: Card[], aside: readonly string[] = []): Card[] {
-  return cards.filter((card) => onStage(card) && !card.minimized && !aside.includes(card.id));
+export function visibleCards(cards: StageCard[], aside: readonly string[] = []): StageCard[] {
+  return cards.filter(
+    (card) => (onStage(card) || card.openedHere) && !card.minimized && !aside.includes(card.id),
+  );
+}
+
+/** `cards` with `openedId` stamped open here while it waits for work, and no other. */
+export function withOpenedHere(cards: StageCard[], openedId: string | null): StageCard[] {
+  return cards.map((card) => {
+    const opened = card.id === openedId && waitsForWork(card);
+    if (opened === (card.openedHere ?? false)) return card;
+    const { openedHere: _was, ...rest } = card;
+    return opened ? { ...rest, openedHere: true as const } : rest;
+  });
+}
+
+/**
+ * The waiting card that stays open here once `cards` arrive: the one already
+ * open, or the shown card whose author's answer just made it wait, so it is
+ * never pulled away from under its reader.
+ */
+export function openedAfter(
+  prev: Pick<StackState, "cards" | "cardIndex" | "heldBackCardIds" | "records"> &
+    Partial<StackState>,
+  openedId: string | null,
+  cards: readonly Card[],
+): string | null {
+  const waits = (id: string) => cards.some((card) => card.id === id && waitsForWork(card));
+  if (openedId !== null) return waits(openedId) ? openedId : null;
+  const shown = prev.cardsSeeded && !listRests(prev) ? shownEntry(prev) : undefined;
+  return shown && !isHeldEntry(shown) && waits(shown.id) ? shown.id : null;
+}
+
+/** Whether the captain moved on from the card that waits for work they had open: another card, the resting list or the conversation shows. */
+export function leftOpened(s: StackState, openedId: string): boolean {
+  if (listRests(s) || conversationShown(s)) return true;
+  const shown = stackEntry(s);
+  return shown?.id !== openedId && !(shown && isHeldEntry(shown));
 }
 
 export function stackOf(
@@ -492,7 +537,7 @@ export function newPassDrawn(pass: NewPass, entry: StackEntry): NewPass {
 
 /** The part of the shell state the stack's reconciliation reads and writes. */
 export type StackState = {
-  cards: Card[];
+  cards: StageCard[];
   records: OpenRecord[];
   cardIndex: number;
   unreadCardIds: string[];
@@ -664,22 +709,25 @@ export function listOpenAfter(
   return false;
 }
 
-/** The lines of the list view: the stack's entries in its order, then the cards put aside. */
-export type ListLines = { entries: StackEntry[]; aside: Card[] };
+/** The lines of the list view: the stack's entries in its order, then the cards waiting for work and those put aside. */
+export type ListLines = { entries: StackEntry[]; waiting: Card[]; aside: Card[] };
 
 /**
  * What the list view draws (docs/renderer.md, "The list view"): every entry
  * of the stack, in the stack's own order and nothing else, so the list and
- * the pager agree; then, folded at its foot, the cards put aside that the
- * project focus lets through, newest first.
+ * the pager agree; then, folded at its foot, the cards that wait for work
+ * and the cards put aside that the project focus lets through, newest first.
  */
 export function listLines(
   s: Pick<StackState, "cards" | "heldBackCardIds" | "records">,
   putAside: readonly Card[],
+  waiting: readonly Card[] = [],
 ): ListLines {
+  const newestFirst = (a: Card, b: Card) => b.createdAt - a.createdAt;
   return {
     entries: stackOf(s),
-    aside: [...putAside].sort((a, b) => b.createdAt - a.createdAt),
+    waiting: [...waiting].sort(newestFirst),
+    aside: [...putAside].sort(newestFirst),
   };
 }
 
@@ -689,7 +737,7 @@ export function listLines(
  */
 export function reconcileStack(
   prev: StackState,
-  cards: Card[],
+  cards: StageCard[],
   holdsBack: (card: Card) => boolean = HOLDS_NOTHING,
   typing = false,
 ): {

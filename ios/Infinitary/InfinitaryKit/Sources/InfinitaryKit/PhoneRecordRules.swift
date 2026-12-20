@@ -77,10 +77,11 @@ public enum PhoneRecord {
         let next: Next? = mark == "waiting"
             ? (task.waitingCardId != nil || (task.requiredAction != nil && task.requiredAction?.state != "blocked") ? .showCard : nil)
             : mark == "starting" ? .starting
-            : !work ? nil
+            : !work ? (task.questionWaits ? .showCard : nil)
             : startable ? (task.startNotice != nil ? .tryAgain : .start)
             // A held turn crashed the app twice: Continue would replay it, as the Mac's `recordBarOf` says.
-            : mark == "interrupted" && task.workPosture?.crashHeld != true ? .continue : nil
+            : mark == "interrupted" && task.workPosture?.crashHeld != true ? .continue
+            : task.cardWait != nil ? .showCard : nil
         return Bar(end: mark == "starting" ? nil : end, next: next,
                    blocked: next == .starting || ((next == .start || next == .tryAgain) && blocked))
     }
@@ -278,6 +279,9 @@ public enum PhoneRecord {
             danger = true
         } else if let parent = partsAttention(task) {
             (title, guidance) = parent
+        } else if live, task.waitingCardId == nil, let wait = task.cardWait {
+            title = wait.words
+            guidance = PhoneMessages.taskRecordCardWaitGuidance()
         } else if let wait = task.queueWait, task.startNotice == nil {
             // A failed start's wait line repeats the bar's Could not start notice, which says it once.
             title = wait.line

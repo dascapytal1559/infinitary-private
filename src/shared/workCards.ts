@@ -46,6 +46,8 @@ export const placedCardSchema = z.object({
   reply: z.string().optional(),
   /** Its reply is a progress note (major 15); an older home drops it. */
   interim: z.boolean().optional(),
+  /** What its decision waits for (`card-waits-for-work.md`); an older home drops it. */
+  waitsOn: z.array(z.string()).optional(),
   riskDeclaration: riskDeclarationSchema.optional(),
   requiredActions: requiredActionsSchema.optional(),
   /** Its steps filed at once rather than at an approval (`card-steps-now.md`); an older home drops them. */

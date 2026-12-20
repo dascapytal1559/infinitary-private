@@ -284,6 +284,7 @@ They are UIKit key commands on the window's root view controller with `repeatBeh
 Before iOS 26 UIKit offers no way to stop that repeat.
 The stack follows the Mac's stage rule (`onStage` in `src/shared/cards.ts`): a new card awaiting its author's close-out stays out of the stage, pager and unread count until it is released.
 A replied-under card carrying `sentBackAt` keeps its place while its author answers.
+A card that waits for work (`awaiting` `work`) leaves the stack and every count, and its Tasks row and its thread say what it waits for; opening it from its row shows it on Home alone until the captain moves on (`ReadOnlySession.openedWaiting`; `docs/card-threads.md`, "A card that waits for work").
 A card minimized on any Mac leaves the phone's stack and count, and waits in Tasks, as on the Mac (INF-1517).
 A tap on its row there sends `inf:cards:minimize` with `false`, which brings it back on every Mac too, and shows it on Home.
 A card is one framed surface that fits the stage: its top bar, one 44-point line, stays at the top (below, for a short stage), its choices stay at its foot where there is room (below), and the rest of its head, the body and attachments scroll between them in one native scroller (INF-6136).

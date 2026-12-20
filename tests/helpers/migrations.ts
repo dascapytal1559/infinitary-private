@@ -131,8 +131,11 @@ export const TASK_REFERENCES_TABLE =
 /** A rule's notes (docs/automation.md, "A rule's notes"), undone: its one table. */
 /** A project's optional icon (the newest table, owned by ProjectIconStore), undone: its one table. */
 const REVERSE_PROJECT_ICONS = "DROP TABLE IF EXISTS project_icons;\n";
-/** What came in from shared cards' links (docs/saved-data-compatibility.md, "Card links"; the newest tables), undone: its three tables, with their indexes. */
+/** What a card waits for (docs/card-threads.md, "A card that waits for work"; the newest column), undone: its one column. */
+const REVERSE_CARD_WAITS = "ALTER TABLE cards DROP COLUMN waits_for_json;\n";
+/** What came in from shared cards' links (docs/saved-data-compatibility.md, "Card links"), undone with the newer column: its three tables, with their indexes. */
 const REVERSE_CARD_LINK_INPUT =
+  REVERSE_CARD_WAITS +
   "DROP TABLE IF EXISTS card_link_notes;\nDROP TABLE IF EXISTS card_link_votes;\nDROP TABLE IF EXISTS card_link_shared;\n";
 /** Cards shared as links (docs/saved-data-compatibility.md, "Card links"), undone with the newer tables: both tables, with the index. */
 const REVERSE_CARD_LINKS = `${REVERSE_CARD_LINK_INPUT}DROP TABLE IF EXISTS card_link_fingerprint;\nDROP TABLE IF EXISTS card_links;\n`;

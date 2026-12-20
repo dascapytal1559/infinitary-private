@@ -155,6 +155,9 @@ import com.getinfinitary.kit.flag
 import com.getinfinitary.kit.get
 import com.getinfinitary.kit.isNull
 import com.getinfinitary.kit.list
+import com.getinfinitary.kit.onStage
+import com.getinfinitary.kit.waitLine
+import com.getinfinitary.kit.waitsForWork
 import com.getinfinitary.kit.numeric
 import com.getinfinitary.kit.text
 import dev.chrisbanes.haze.HazeState
@@ -166,6 +169,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -229,9 +234,12 @@ fun HomeStage(
     else CardRow(session, stage, bodies, fieldPhotos, modifier, panels, pagerKeys, keeper, typing, pagerAside, snug, inView, onHidePast)
 }
 
-/** The stage's rule: cards awaiting their author leave it unless sent back, and cards put aside wait on their task's row. */
-fun onStage(cards: List<PhoneCard>): List<PhoneCard> =
-    cards.filter { (it.awaiting == null || it.sentBackAt != null) && !it.minimized && !it.isPast }
+/**
+ * The stage's rule: cards awaiting their author leave it unless sent back, and cards put aside wait on their task's row. The
+ * card that waits for work open on this device, `opened`, shows among them.
+ */
+fun onStage(cards: List<PhoneCard>, opened: String? = null): List<PhoneCard> =
+    cards.filter { !it.isPast && if (it.onStage) !it.minimized else it.id == opened && it.waitsForWork }
 
 internal val TOP_BAR = 56.dp
 
@@ -359,6 +367,7 @@ private fun CardRow(
     // A past card stands alone in the row; once it is hidden the row turns back to the card it covered.
     val alone = stage.singleOrNull()?.isPast == true
     val rowCards by rememberUpdatedState(stage)
+    LeaveWaiting(session) { if (pager.isScrollInProgress) null else rowCards.getOrNull(pager.currentPage)?.id }
     val covered = remember { arrayOf<String?>(null) }
     LaunchedEffect(alone) {
         if (alone) return@LaunchedEffect
@@ -489,6 +498,19 @@ private fun CardRow(
  * draws it anew, while a revision in place and a turn of the phone keep its place.
  */
 private fun pageKey(card: PhoneCard): Any = "${card.id} ${card.lifecycleId.orEmpty()}"
+
+/** Lets the card that waits for work go once the captain has moved on from it: `rests` is the card in front at rest. */
+@Composable
+internal fun LeaveWaiting(session: PhoneSession, rests: () -> String?) {
+    val front by rememberUpdatedState(rests)
+    LaunchedEffect(session) {
+        session.openedWaiting.collectLatest { opened ->
+            if (opened == null) return@collectLatest
+            snapshotFlow { front() }.filterNotNull().dropWhile { it != opened }.first { it != opened }
+            session.leaveWaiting(opened)
+        }
+    }
+}
 
 /**
  * Turns Home's row to the card another screen or an alert's tap showed (`PhoneSession.shownCard`), once that card is on
@@ -1058,6 +1080,8 @@ internal fun CardPage(
 
     /** Putting a live card aside, built as [prepareChoice] builds a footer action's. */
     fun prepareAside(): CardSend {
+        // Off the captain's stack already: the minus only closes it here, so it still returns by itself.
+        if (card.waitsForWork) return { session.leaveWaiting(card.id) }
         val kind = PhoneIntent.Kind.PutAside(card.id, card.lifecycleId, card.offerId)
         return {
             CharacterReactions.pressed(card.id)
@@ -1428,7 +1452,7 @@ internal fun CardPage(
                     if (!card.isPast && CardSound.clip?.cardId == card.id) CardSoundStrip()
                     // A card's files, open or past, each with Open, from its latest version (INF-9315 part 1).
                     PhoneCardFile.list(card.value["files"]).takeIf { it.isNotEmpty() }?.let { CardFileRows(session, card.id, it) }
-                    if (messages.isNotEmpty()) ThreadCue(messages, working, unread) { turnOver(true) }
+                    if (messages.isNotEmpty()) ThreadCue(messages, working, card.waitLine, unread) { turnOver(true) }
                     ask?.let { SecretAskFields(it, secretValues, enabled, onValue = { field, value -> secretValues = secretValues + (field to value) }, onKeep = { keepSecrets(it) }) }
                     step?.let { StepPasswordField(it, stepTyped, stepComputer, enabled, onValue = { typed -> stepTyped = typed }, onComputer = { id -> if (id != stepComputer) { stepTyped = ""; stepComputer = id } }, onRun = { runWithPassword(it) }, focus = stepFocus, onFocus = { stepFocused = it }, onPlaced = { placed -> placedIn(placed)?.let { stepAt = it } }) }
                     bring?.let { b ->

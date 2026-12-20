@@ -465,6 +465,13 @@ try {
         };
       }));
   }
+  /** What a replied card's author named (docs/card-threads.md, "A card that waits for work"): a task, another card, or both. */
+  function cardWait(task: string | null, card?: string): NonNullable<TaskView["cardWait"]> {
+    return { cardId: "card-wait", since: Date.UTC(2026, 9, 29, 16, 40), on: [
+      ...(task ? [{ kind: "task" as const, id: `t-${task}`, label: task }] : []),
+      ...(card ? [{ kind: "card" as const, id: `card-${card}`, label: card }] : []),
+    ] };
+  }
   /** INF-1926: the desktop crew summary's own facts and words for rows in each state it reads, for the phone's sheet to replay. */
   function taskFactReadings() {
     const now = Date.UTC(2026, 9, 29, 17, 0);
@@ -504,6 +511,12 @@ try {
       ["waiting for your merge", { ...read, waitingCardId: "card-1", waitingCardMerges: true, workPosture: { state: "idle", reason: "captain" }, activity: "idle",
         delivery: { ...pr, ci: "green", ciAt: now - 4 * min, ciStartedAt: now - 30 * min, ciFinishedAt: now - 16 * min, checks: checks(["success", "success", "skipped"]) } }],
       ["a decision card is ready", { waitingCardId: "card-2", activity: "idle", workPosture: { state: "idle", reason: "captain" } }],
+      // INF-396, the captain's "it's no longer under my decision. It's now kind of waiting for the workers, waiting for
+      // other cards to be ready": a replied card names what it waits for, and its row says so.
+      ["its card waiting for a task", { activity: "idle", workPosture: { state: "idle", reason: "inactive" }, cardWait: cardWait("INF-1880") }],
+      ["its question waiting for a task and another answer", { kind: "decision", status: "open", activity: null, workPosture: undefined,
+        cardWait: cardWait("INF-1880", "INF-1881") }],
+      ["interrupted while its card waits", { activity: "interrupted", workPosture: undefined, cardWait: cardWait("INF-1880") }],
       ["waiting for prerequisites", { requiredAction: { cardId: "card-3", state: "blocked", result: "Waiting for INF-1880" } }],
       ["a required step held by a task", { status: "open", activity: null, workPosture: undefined, startPolicy: "on-request", blockedBy: ["INF-1880"],
         requiredAction: { cardId: "card-3", state: "blocked", result: "Waiting for INF-1880" } }],
@@ -993,6 +1006,9 @@ try {
       ["interrupted with no problem said", { activity: "interrupted", workPosture: undefined }, null],
       ["waiting on its decision", { activity: "idle", workPosture: { state: "idle", reason: "captain" }, waitingCardId: "card-3001-b", cards }, null],
       ["the first mate's question", { kind: "decision", startedAt: null, activity: null, workPosture: undefined, waitingCardId: "card-q" }, null],
+      ["its card waiting for a task", { activity: "idle", workPosture: { state: "idle", reason: "inactive" }, cardWait: cardWait("INF-3010") }, null],
+      ["its question waiting for another answer", { kind: "decision", startedAt: null, status: "open", activity: null, workPosture: undefined,
+        cardWait: cardWait(null, "INF-3011") }, null],
       ["an answer ready for Done", { activity: "idle", workPosture: { state: "idle", reason: "inactive" }, answerNoteId: "note-3001", answerSince: now - 95 * min }, null],
       ["a required step ready", { ...unstarted, requiredAction: { cardId: "card-r", state: "ready" } }, null],
       ["a required step held by a task", { ...unstarted, startPolicy: "on-request", blockedBy: ["INF-3010"],
@@ -1154,6 +1170,9 @@ try {
         workPosture: { state: "active", reason: "turn" }, parentId: "t-3114" })],
       ["waiting on its decision", row(3116, "Pick the channel", { ...started(70), activity: "idle",
         workPosture: { state: "idle", reason: "captain" }, waitingCardId: "card-3116" })],
+      ["its card waiting for a task", row(3140, "Choose the pier", { ...started(70), activity: "idle",
+        workPosture: { state: "idle", reason: "inactive" }, cardWait: cardWait("INF-3110") })],
+      ["a question waiting for a task", row(3141, "Which pier first?", { kind: "decision", cardWait: cardWait("INF-3110") })],
       ["waiting on its completion card", row(3117, "Merge the charts", { ...started(80), activity: "idle",
         workPosture: { state: "idle", reason: "captain" }, waitingCardId: "card-3117", waitingCardMerges: true })],
       ["waiting with its card put aside", row(3118, "Answer the pilot", { ...started(90), activity: "idle",

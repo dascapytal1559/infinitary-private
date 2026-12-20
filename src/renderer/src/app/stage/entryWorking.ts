@@ -1,4 +1,4 @@
-import { cardAnswerer } from "@shared/cards";
+import { type Card, cardAnswerer, waitsForWork } from "@shared/cards";
 import type { TaskView } from "@shared/tasks";
 import { crewStatusOf } from "../../character/crew/crewSignal";
 import type { StackEntry } from "../stack";
@@ -27,13 +27,16 @@ export function entryCrewmateWorking(
  * the app's own cards it answers included. A browser view has no author of its own: the
  * request docked beside its page is its task's crewmate's, so that
  * crewmate's work is what it shows (docs/task-browser.md, "The request
- * beside the page").
+ * beside the page"). A card that waits for work is worked on by nobody till
+ * that work ends, whatever its author does meanwhile.
  */
 export function entryWorking(
-  entry: Pick<StackEntry, "author" | "taskId" | "browserTaskId" | "replies" | "answeredBy">,
+  entry: Pick<StackEntry, "author" | "taskId" | "browserTaskId" | "replies" | "answeredBy"> &
+    Pick<Card, "awaiting" | "waitsFor">,
   firstmateBusy: boolean,
   crewActivity: Readonly<Record<string, TaskView["activity"]>>,
 ): boolean {
+  if (waitsForWork(entry) && entry.waitsFor.over === undefined) return false;
   if (entry.author === "firstmate" || cardAnswerer(entry) === "firstmate") return firstmateBusy;
   const taskId = cardAnswerer(entry) === "crewmate" ? entry.taskId : entry.browserTaskId;
   return taskId !== undefined && crewStatusOf(crewActivity[taskId] ?? null) === "working";

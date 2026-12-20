@@ -766,6 +766,8 @@
   "cardThreadWaitModelCredits": "Đã lưu, chưa gửi: mô hình của tác vụ này cần mức dùng thêm trong gói {provider} của bạn, và phần đó đã dùng hết. Tin nhắn sẽ tự gửi tới {who} khi mức dùng thêm còn chỗ hoặc gói đặt lại.",
   "cardThreadWaitReworkAuthor": "Đã trả lời. {who} vẫn đang cập nhật thẻ này cho phiên bản mới, và thẻ sẽ quay lại với bạn khi xong.",
   "cardThreadWaitReworkChecks": "Đã trả lời. Các kiểm tra đang chạy trên phiên bản mới, và thẻ này sẽ quay lại với bạn khi chúng hoàn tất.",
+  "cardThreadWaitWork": "{waits}. Bạn vẫn có thể chọn ngay bây giờ.",
+  "cardThreadWaitWorkOver": "Công việc mà thẻ này chờ đã kết thúc. Thẻ sẽ quay lại với bạn khi tác giả của nó xem xong.",
   "cardThreadWhoCaptain": "bạn",
   "cardThreadWhoCrewmate": "thủy thủ",
   "cardThreadWhoFirstmate": "thuyền phó",
@@ -777,6 +779,9 @@
   "cardTradeoffTable": "Bảng so sánh đánh đổi",
   "cardUseSavedReset": "Dùng lượt đặt lại đã lưu",
   "cardUseSavedResets": "Tự động dùng lượt đặt lại đã lưu",
+  "cardWaitsForAnswer": "Đang chờ câu trả lời của bạn ở {cards}",
+  "cardWaitsForWork": "Đang chờ {on}",
+  "cardWaitsForWorkAndAnswer": "Đang chờ {on} và câu trả lời của bạn ở {cards}",
   "cardWhyOnlyYou": "Lý do chỉ bạn mới làm được: {reason}",
   "cardWordingAfter": "Cách viết đề xuất",
   "cardWordingBefore": "Cách viết hiện tại"

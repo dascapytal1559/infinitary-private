@@ -217,7 +217,7 @@ The encoder and the verbatim bridge decoder share that transport owner; they pre
 Every subscription and document starts with a full value, errors leave the last successful base intact, and a frame without the capability receives full values as before.
 This compaction is local to the frame carrier; the catalog's core deltas, gap recovery and presentation overlays remain the executor's.
 
-The task reads distinguish ready waiting from durable attention (protocol 1.39.0): `waitingCardId` is a reachable shown ready decision on a live task; project `counts.waitingOnYou` counts those tasks once.
+The task reads distinguish ready waiting from durable attention (protocol 1.39.0): `waitingCardId` is a reachable shown ready decision on a live task; `cardWait` is a decision of it that waits for other work, with what it waits for; project `counts.waitingOnYou` counts those tasks once.
 `flags.needsYou` and `counts.needsYou` remain broader attention, including operational holds.
 The shell projects immediate reply hides/restorations onto delivered values; the executor keeps unprojected values for delta application and gap recovery.
 Presentation-only changes advance the board through TaskService, without creating timeline or feed events.

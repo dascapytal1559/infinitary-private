@@ -158,6 +158,8 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
             if (task.status == "dropped") {
                 return reading("dropped", task.requiredAction?.result ?: (if (task.closedReason == "failed") PhoneMessages.phoneTaskFactsClosedFailed() else ""))
             }
+            // Off the captain's stack until that work ends, whatever kind of row the card is on.
+            if (task.questionWaits) task.cardWait?.let { return reading("queued", it.words) }
             task.requiredAction?.let { required ->
                 // A held step waits on the captain only while a card or an answer of it is theirs to act on.
                 val held = required.state == "blocked" && task.waitingCardId == null && task.minimizedCardId == null &&
@@ -205,7 +207,9 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
             val waits = task.blockedBy
             val dependency = task.workPosture?.reason == "dependency" && waits.isNotEmpty()
             val running = task.activity == "running" || task.activity == "starting"
-            val reason = if (dependency) dependencyWaitWords(waits) else task.workPosture?.let { posture ->
+            // Interrupted work keeps its own reading: the wait would hide that it needs Continue.
+            val cardWait = if (task.activity == "interrupted") null else task.cardWait
+            val reason = if (cardWait != null) cardWait.words else if (dependency) dependencyWaitWords(waits) else task.workPosture?.let { posture ->
                 restWords(posture) ?: if (posture.reason == "checks" && posture.batch != null) PhoneMessages.phoneTaskFactsWaitingBatchCheck()
                 else posture.atProvider?.let { atProviderWords[it] }
                     ?: (if (posture.crashHeld == true) PhoneMessages.taskPostureCrashHeld() else null)

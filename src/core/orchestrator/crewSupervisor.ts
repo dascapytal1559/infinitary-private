@@ -456,6 +456,30 @@ export class CrewSupervisor {
         const lane = card.id.startsWith(FIRSTMATE_CARD_PREFIX) ? FIRSTMATE_RECIPIENT : card.taskId;
         return lane !== undefined && options.inbox.holdsUndeliveredChoice(lane, card.id);
       },
+      waitAuthor: {
+        wake: (card, wake) => {
+          if (card.author === "firstmate")
+            return this.hooks.notifyOp(wake, "agent", card.taskId) !== null;
+          const taskId = card.taskId;
+          if (!taskId) return false;
+          void this.steer
+            .steerInternal(taskId, wake, { ...SUPERVISOR_STEER, cardId: card.id })
+            .catch(() => this.cards.recheckHeld());
+          return true;
+        },
+        wakeRow: (card) => {
+          const lane = card.author === "firstmate" ? FIRSTMATE_RECIPIENT : card.taskId;
+          return lane === undefined ? undefined : options.inbox.waitOverRow(lane, card.id);
+        },
+        busy: (card) =>
+          card.author === "crewmate" &&
+          card.taskId !== undefined &&
+          this.tasks.get(card.taskId)?.turn.busy === true,
+        held: (card) =>
+          card.author === "firstmate"
+            ? this.hooks.firstmateCannotAnswer?.() !== undefined
+            : card.taskId !== undefined && this.facts.laneHeld(card.taskId),
+      },
       broadcastCrewCounts: () => this.facts.broadcastCrewCounts(),
       broadcastEvent: options.broadcastEvent,
       broadcastCards: options.broadcastCards,
@@ -892,8 +916,12 @@ export class CrewSupervisor {
       remindUnfiledPlans: () => this.remindUnfiledPlans(),
       completeContainers: () => this.intake.completeContainers(),
       broadcastCrewCounts: () => this.facts.broadcastCrewCounts(),
-      putOff: (taskId) => this.cards.putOffs.witness(taskId),
-      putOffAwaits: (taskId) => this.cards.putOffs.awaits(taskId),
+      putOff: (taskId) =>
+        this.cards.waits.holdsTask(taskId) ? "wait" : this.cards.putOffs.witness(taskId),
+      putOffAwaits: (taskId) => [
+        ...this.cards.waits.awaits(taskId),
+        ...this.cards.putOffs.awaits(taskId),
+      ],
       cardPutOff: (cardId) => this.cards.putOffs.kept(cardId) !== undefined,
       putOffsOnTasks: () => this.cards.putOffs.onTasks(),
       ...(options.readCheckWatch || options.readRunWatch
@@ -911,7 +939,10 @@ export class CrewSupervisor {
       witnesses: (taskId, at) => this.ladder.witnesses(taskId, at),
       heldBy: (record) => this.ladder.heldBy(record),
       runtime: (taskId) => this.tasks.get(taskId),
-      putOffWait: (taskId) => this.cards.putOffs.postureOf(taskId),
+      putOffWait: (taskId) =>
+        this.cards.waits.holdsTask(taskId)
+          ? { kind: "close" }
+          : this.cards.putOffs.postureOf(taskId),
       outsideOwner: (record) => this.ladder.declaredOutside(record),
     });
     this.holdReadable = true;

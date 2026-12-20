@@ -976,6 +976,8 @@
   "cardThreadWaitModelCredits": "تمّ الحفظ ولم يُرسَل بعد: يحتاج نموذج هذه المهمة إلى استخدام إضافي في باقة {provider} لديك، وقد نفد. يصل إلى {who} تلقائيًا عندما يتوفر الاستخدام الإضافي من جديد أو تتجدد الباقة.",
   "cardThreadWaitReworkAuthor": "تمّ الرد. لا يزال {who} يحدّث هذه البطاقة للنسخة الجديدة، وتعود إليك عندما ينتهي.",
   "cardThreadWaitReworkChecks": "تمّ الرد. الفحوصات قيد التشغيل على النسخة الجديدة، وتعود إليك هذه البطاقة عندما تنتهي.",
+  "cardThreadWaitWork": "{waits}. لا يزال بإمكانك الاختيار الآن.",
+  "cardThreadWaitWorkOver": "انتهى العمل الذي كانت هذه البطاقة تنتظره. تعود إليك البطاقة بعد أن يراجعها كاتبها.",
   "cardThreadWhoCaptain": "أنت",
   "cardThreadWhoCrewmate": "الطاقم",
   "cardThreadWhoFirstmate": "النائب",
@@ -987,6 +989,9 @@
   "cardTradeoffTable": "الموازنة في جدول",
   "cardUseSavedReset": "استخدم إعادة تعيين محفوظة",
   "cardUseSavedResets": "استخدام إعادات التعيين المحفوظة تلقائيًا",
+  "cardWaitsForAnswer": "بانتظار إجابتك على {cards}",
+  "cardWaitsForWork": "بانتظار {on}",
+  "cardWaitsForWorkAndAnswer": "بانتظار {on} وإجابتك على {cards}",
   "cardWhyOnlyYou": "لماذا أنت وحدك: {reason}",
   "cardWordingAfter": "الصياغة المقترحة",
   "cardWordingBefore": "الصياغة الحالية"

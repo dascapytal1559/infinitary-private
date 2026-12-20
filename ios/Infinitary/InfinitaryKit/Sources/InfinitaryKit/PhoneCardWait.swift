@@ -1,0 +1,53 @@
+import Foundation
+
+/// One thing a card waits for once its author's answer named it: a task by its key, or another card
+/// (docs/card-threads.md, "A card that waits for work").
+public struct PhoneCardWaitName: Decodable, Equatable, Sendable {
+    public let kind: String
+    public let label: String
+    public init(kind: String, label: String) { self.kind = kind; self.label = label }
+
+    /// The Mac's `cardWaitWords` (src/shared/cardWait.ts): a Tasks row, its record and the card's thread all read this.
+    public static func words(_ on: [PhoneCardWaitName]) -> String {
+        func named(_ kind: String) -> String { PhoneFormats.list(on.filter { $0.kind == kind }.map(\.label)) }
+        let tasks = named("task"), cards = named("card")
+        if cards.isEmpty { return PhoneMessages.cardWaitsForWork(on: tasks) }
+        return tasks.isEmpty ? PhoneMessages.cardWaitsForAnswer(cards: cards)
+            : PhoneMessages.cardWaitsForWorkAndAnswer(cards: cards, on: tasks)
+    }
+}
+
+/// A task's card that waits for work, off the captain's stack (the Mac's `cardWaitViewSchema`, src/shared/tasks.ts).
+public struct PhoneCardWait: Decodable, Sendable {
+    public let cardId: String
+    public let on: [PhoneCardWaitName]
+    public let since: Double
+    public var words: String { PhoneCardWaitName.words(on) }
+}
+
+extension PhoneCard {
+    /// On the captain's stack, as the Mac's `onStage`: a new card waits for its author's close-out, but one sent back
+    /// with a reply stays.
+    public var onStage: Bool { awaiting == nil || sentBackAt != nil }
+    /// Off the stack until work its author named ends; its buttons stay live, so the captain can decide early.
+    public var waitsForWork: Bool { awaiting == "work" && value["waitsFor"] != .null }
+    /// The work it waits for still goes on, so its author is not at work on it.
+    var holdsForWork: Bool { waitsForWork && value["waitsFor"]["over"] == .null }
+    /// The waiting card Home still shows once `before` became `now`: the one open here while it waits, else the one on
+    /// the stack the captain was reading as its wait began.
+    static func openedWaiting(_ opened: String?, reading: String?, before: [PhoneCard], now: [PhoneCard]) -> String? {
+        func waits(_ id: String) -> Bool { now.contains { $0.id == id && $0.waitsForWork } }
+        if let opened { return waits(opened) ? opened : nil }
+        guard let reading, waits(reading), before.contains(where: { $0.id == reading && $0.onStage }) else { return nil }
+        return reading
+    }
+    /// The thread's line while it waits (the Mac's `threadWaitWords`); nil on every other card.
+    public var waitLine: String? {
+        guard waitsForWork, !isPast else { return nil }
+        guard holdsForWork else { return PhoneMessages.cardThreadWaitWorkOver() }
+        let on = value["waitsFor"]["on"].list.compactMap { entry in
+            entry["kind"].text.flatMap { kind in entry["label"].text.map { PhoneCardWaitName(kind: kind, label: $0) } }
+        }
+        return PhoneMessages.cardThreadWaitWork(waits: PhoneCardWaitName.words(on))
+    }
+}

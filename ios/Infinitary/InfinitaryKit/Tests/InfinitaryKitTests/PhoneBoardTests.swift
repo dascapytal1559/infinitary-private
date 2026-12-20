@@ -106,6 +106,35 @@ struct PhoneBoardTests {
         #expect(PhoneBoard.opening(task, in: Array(cards[2...]), canChange: true) == .record)
     }
 
+    // INF-396, the captain's "it's no longer under my decision. It's now kind of waiting for the workers": a card that
+    // waits for work leaves the stack, says what it waits for, and stays open where it is read or opened.
+    @Test func aCardThatWaitsForWorkStaysOpenOnlyWhereItIsRead() throws {
+        func waiting(over: Bool = false) throws -> PhoneCard {
+            var waitsFor: [String: PhoneJSON] = ["since": .number(1_793_000_008_000), "message": .number(1), "on": .array([
+                .object(["kind": .string("task"), "id": .string("t-export"), "label": .string("HOS-124")]),
+                .object(["kind": .string("card"), "id": .string("c-sort"), "label": .string("LIA-162")]),
+            ])]
+            if over { waitsFor["over"] = .number(1_793_000_009_000) }
+            return try shown("c-screen", task: "t-harbour", at: 1_793_000_001_000, actions: true,
+                             extra: ["awaiting": .string("work"), "waitsFor": .object(waitsFor)])
+        }
+        let asked = try shown("c-screen", task: "t-harbour", at: 1_793_000_001_000, actions: true)
+        let other = try shown("c-other", task: "t-mast", at: 1_793_000_006_000)
+        let waits = try waiting()
+        #expect(!waits.onStage && waits.waitsForWork)
+        #expect(waits.waitLine == "Waiting for HOS-124 and for your answer on LIA-162. You can still choose now.")
+        #expect(try waiting(over: true).waitLine == "The work this card waited for has ended. The card comes back to you once its author has looked at it.")
+        #expect(asked.waitLine == nil)
+
+        // Read as the wait begins, or opened from its row, it stays; another card's wait opens nothing.
+        #expect(PhoneCard.openedWaiting(nil, reading: "c-screen", before: [asked, other], now: [waits, other]) == "c-screen")
+        #expect(PhoneCard.openedWaiting(nil, reading: "c-other", before: [asked, other], now: [waits, other]) == nil)
+        #expect(PhoneCard.openedWaiting("c-screen", reading: nil, before: [waits], now: [waits]) == "c-screen")
+        // Left, it does not come back by being the last card read; back on the stack, it is no longer kept apart.
+        #expect(PhoneCard.openedWaiting(nil, reading: "c-screen", before: [waits], now: [waits]) == nil)
+        #expect(PhoneCard.openedWaiting("c-screen", reading: "c-screen", before: [waits], now: [asked]) == nil)
+    }
+
     @Test func aRowShowsTheDecisionItWaitsOnBeforeANewerCard() throws {
         let task = try row("t-harbour", status: "open", waiting: "c-merge", step: "ready")
         let cards = [

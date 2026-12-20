@@ -19,6 +19,7 @@ import {
   CARD_REPLY_MAX_CHARS,
   cardAnswersBytes,
   cardQuestionsBytes,
+  waitsForWork,
   withAnythingElse,
 } from "@shared/cards";
 import {
@@ -683,6 +684,11 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
       }
       noteCardPress([cardId]);
       const card = get().cards.find((entry) => entry.id === cardId);
+      // Off the captain's stack already: its minus only closes it here, so it still returns by itself.
+      if (card && waitsForWork(card)) {
+        get().leaveWaitingCard();
+        return;
+      }
       // An ended card's minus is Close, like its button: words in the field go
       // with it, through the same press, rather than be lost.
       const words = withAnythingElse([], get().replyDrafts[cardId] ?? "").length > 0;

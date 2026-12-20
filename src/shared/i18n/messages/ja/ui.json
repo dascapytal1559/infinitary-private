@@ -34,6 +34,10 @@
   "uiCardListShow": "リスト",
   "uiCardListStack": "スタック",
   "uiCardListTitle": "あなた待ち",
+  "uiCardListWaiting": {
+    "plural": "count",
+    "other": "他の作業待ちのカード {count}枚"
+  },
   "uiCardListWorking": "乗組員が作業中",
   "uiCardMaximize": "カードを最大化",
   "uiCardNextQuestion": "次の質問",

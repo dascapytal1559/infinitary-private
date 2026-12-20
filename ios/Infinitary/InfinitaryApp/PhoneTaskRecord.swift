@@ -833,7 +833,8 @@ struct PhoneTaskRecord: View {
             do {
                 let answer: PhoneAnswer = try await session.request(.run, args: [task.id, "show-card"])
                 guard answer.ok else { problem = answer.text ?? PhoneMessages.phoneRecordShowCardRefused(computer: session.mac.name); return }
-                if let card = try await session.readDetail(task.id).waitingCardId ?? task.waitingCardId {
+                let fresh = try await session.readDetail(task.id)
+                if let card = fresh.waitingCardId ?? fresh.cardWait?.cardId ?? task.waitingCardId {
                     messageContext.restoring = card
                     leave()
                 }

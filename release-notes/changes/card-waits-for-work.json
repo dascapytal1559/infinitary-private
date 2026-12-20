@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "card-waits-for-work",
+      "kind": "feature",
+      "area": "cards",
+      "title": "A card you replied to can wait for the work it needs",
+      "body": "When you reply to a decision card and other work has to finish first, its author can now say what the card waits for. The card leaves Waiting on you, and its row in Tasks and its thread say what it waits for, such as Waiting for INF-12. It comes back once that work ends and its author has looked at it again. You can still open it and choose before then. Before, the card came straight back to you with nothing new to decide. This works the same on the computer, iPhone, iPad and Android.",
+      "picture": {
+        "dark": "card-waits-for-work-dark.webp",
+        "light": "card-waits-for-work-light.webp",
+        "alt": "TBD"
+      },
+      "docsSite": [
+        "cards-and-decisions"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

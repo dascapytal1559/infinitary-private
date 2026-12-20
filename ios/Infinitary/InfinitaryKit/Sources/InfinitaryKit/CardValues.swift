@@ -211,7 +211,8 @@ public struct PhoneCard: Decodable, Identifiable, Sendable {
     /// Its answerer is at work on it, as the Mac's `entryWorking`: the first mate's turn on a card it wrote or answers,
     /// the Mac's own cards it answers included, otherwise its task's crewmate running.
     public func working(firstmateBusy: Bool, taskActivity: String?) -> Bool {
-        if isPast { return false }
+        // What it waits for is somebody else's work, whatever its author does meanwhile.
+        if isPast || holdsForWork { return false }
         let firstmateAnswers = value["replies"] != .bool(false) && value["answeredBy"] == .string("firstmate")
         if author == "firstmate" || firstmateAnswers { return firstmateBusy }
         return ["running", "starting"].contains(taskActivity ?? "")
