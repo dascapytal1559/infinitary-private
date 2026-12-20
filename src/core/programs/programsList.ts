@@ -60,8 +60,8 @@ export function programsListAt(
     if (next) reading = next;
     failedAt = next ? null : Date.now();
     if (!next) {
-      const how = ran.kind === "exited" ? `exit code ${ran.code}` : ran.kind;
       // i18n-exempt: a log line, never shown to a person
+      const how = ran.kind === "exited" ? `exit code ${ran.code}` : ran.kind;
       console.warn(`[programs] the list was not read: ${how}`);
     }
     return held();
