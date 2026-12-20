@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "goodnight-runbook-docs",
+      "reason": "The upstream sync page names the Goodnight runbook as the owner of the nightly routine. No app behavior changes."
+    }
+  ]
+}

@@ -6,7 +6,7 @@ Nothing in a sync pushes to `upstream` or installs `/Applications/Infinitary.app
 
 ## When it runs
 
-1. Every goodnight run (`d:goodnight-review`) runs this sync first on a normal-priority crewmate before the full unit suite, journeys and review read.
+1. Every goodnight run (the captain's Goodnight runbook, part 1) runs this sync first on a normal-priority crewmate before the full unit suite, journeys and review read.
 2. A daytime sync runs on a task branch when the captain asks, using the lighter day checks in `FORK.md`, "Checks by day".
 
 ## Steps
@@ -59,7 +59,7 @@ After every sync:
 
 - **By day** (`d:fork-day-checks`, `FORK.md`, "Checks by day"): run `pnpm check:changed` bare, plus the unit and browser tests covering resolved conflicts and touched fork departures (three runs and a break check for any test file the sync itself edited).
   Run no importer sweep, directory sweep, whole unit suite or journey loop by day.
-- **At goodnight** (`d:goodnight-review`): run `pnpm check:changed`, then the whole unit suite (`unit`, `unit-isolated`, `pure`, `browser`), the journeys covering the day's merges and the upstream merge, and one review read of the day's merges and every upstream commit touching a fork feature; file a ready-to-start fix task for each failure.
+- **At goodnight** (Goodnight runbook, part 1): run `pnpm check:changed`, then the whole unit suite (`unit`, `unit-isolated`, `pure`, `browser`), the journeys covering the day's merges and the upstream merge, and one review read of the day's merges and every upstream commit touching a fork feature; file a ready-to-start fix task for each failure.
 
 ## What the report names
 
