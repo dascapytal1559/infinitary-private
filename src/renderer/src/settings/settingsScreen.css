@@ -50,9 +50,10 @@
   color: var(--fg-2);
   background: var(--bg-1);
 }
+/* --bg-3, since the Settings card itself is raised on --bg-2. */
 [data-settings-tab][aria-selected="true"] {
   color: var(--fg-1);
-  background: var(--bg-2);
+  background: var(--bg-3);
 }
 [data-settings-tab][aria-selected="true"]::before {
   content: "";
