@@ -397,6 +397,7 @@ const actionLines = {
     line: "Name the organization several projects belong to where they live, when asked (organizationId from the current organizations): the home page shows the name on the group it draws round their crew, and null gives back the owner's own name. Nothing changes where the projects live.",
     toRequest: (v) => [v.organizationId, v.name],
     readValue: (c) => ({ organizations: organizationsIn(c as ProjectView[]) }),
+    // i18n-exempt: activity trail line matching sibling actions
     done: (v) => `Renamed organization ${v.was as string} to ${v.name as string}`,
   },
   ...tagLines,
