@@ -39,14 +39,26 @@ const ANSWER = "Right, this waits for the export work.";
 
 type Until = (predicate: () => boolean) => Promise<void>;
 
+/** Each fixture card's id as the card service gave it. */
+const shown = new Map<string, string>();
+const idOf = (card: string) => shown.get(card) ?? card;
+
 /** Puts both decisions on the phone's stack, each on its own row under Waiting on you. */
 async function raise(core: Core) {
   await clearPhoneCards(core);
   const { tasks, supervisor } = core.services;
   seedTask(tasks, { id: WORK, title: "Export every column of the log", status: "running" });
   for (const { task, card, title, body, actions } of [OTHER, READ]) {
-    tasks.capture.fileDecision({ id: task, title, cardId: card });
-    supervisor.addFirstmateCard({ id: card, title, body: `<p>${body}</p>`, actions, asking: true });
+    // The card service settles the card's id; the decision row is filed under the one it gave.
+    const id = supervisor.addFirstmateCard({
+      id: card,
+      title,
+      body: `<p>${body}</p>`,
+      actions,
+      asking: true,
+    });
+    shown.set(card, id);
+    tasks.capture.fileDecision({ id: task, title, cardId: id });
   }
   supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
   supervisor.cards.flushBroadcast();
@@ -63,11 +75,11 @@ function answer(core: Core) {
   const { tasks, supervisor } = core.services;
   const { cards } = supervisor;
   const key = tasks.get(WORK)?.key ?? "";
-  const { id: answersMessage } = cards.addMessage(READ.card, "captain", CONCERN);
+  const { id: answersMessage } = cards.addMessage(idOf(READ.card), "captain", CONCERN);
   for (const { card } of [READ, OTHER])
     cards.replyAs(
       { actor: "firstmate" },
-      { cardId: card, text: ANSWER, waitsOn: [key], answersMessage },
+      { cardId: idOf(card), text: ANSWER, waitsOn: [key], answersMessage },
     );
   cards.closeOut({ kind: "firstmate" }, "turn-end");
   cards.flushBroadcast();
@@ -81,7 +93,7 @@ async function end(core: Core, until: Until) {
   tasks.close(WORK, { status: "done", reason: "finished", actor: "firstmate" });
   await until(() =>
     [READ, OTHER].every(({ card }) => {
-      const open = supervisor.cards.get(card);
+      const open = supervisor.cards.get(idOf(card));
       return open !== undefined && open.awaiting === undefined;
     }),
   );

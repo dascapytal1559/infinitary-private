@@ -20,6 +20,12 @@ export const CREW_ANSWER = "It waits for the export work.";
 export const CLOSE_WORK_PROMPT = "the export work is finished, close it";
 export const RETURNED_BODY = "The export work is in, and this screen already uses it.";
 
+/** Each fixture card's choices, which a revision keeps. */
+export const CHOICES = [
+  { id: "first", label: "The first one", default: true },
+  { id: "second", label: "The second one" },
+];
+
 export type WaitingCardFixture = { id: string; title: string };
 
 export type CardWaitsFixture = {
@@ -68,7 +74,12 @@ export function cardWaits({ first, others, work }: CardWaitsFixture): Scenario {
           calls: [
             {
               name: "emit_card",
-              args: { id: first.id, title: first.title, body: `<p>${RETURNED_BODY}</p>` },
+              args: {
+                id: first.id,
+                title: first.title,
+                body: `<p>${RETURNED_BODY}</p>`,
+                actions: CHOICES,
+              },
             },
           ],
         };

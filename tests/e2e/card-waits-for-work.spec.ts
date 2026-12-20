@@ -20,6 +20,7 @@ import { seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
 import { expandDock, nowFrame, nowRow, nowRowGroup, pressRow } from "./rails";
 import {
+  CHOICES,
   CLOSE_WORK_PROMPT,
   CONCERN,
   CONCERN_ANSWER,
@@ -31,7 +32,7 @@ import {
   PLAIN_QUESTION,
   RETURNED_BODY,
 } from "./scenarios/cardWaits";
-import { cardLeave, cardReply, showCard, shownCard, shownEntry } from "./stack";
+import { cardLeave, cardReply, showCard, shownCard, shownEntry, stageAtRest } from "./stack";
 import { seedCrewTranscript } from "./transcriptFixtures";
 
 /**
@@ -135,6 +136,8 @@ function fixture(): string {
       ]),
       status: "idle",
       model,
+      // The work's crewmate has reported, so its close needs only the first mate's word.
+      ...(id === WORK.id ? { outcome: "The export opens with every column." } : {}),
     });
     expect(task.key).toBe(key);
   }
@@ -150,10 +153,7 @@ function fixture(): string {
       priority: 20,
       status: "ready",
       createdAt: Date.now() - (ALL.length - index) * 60_000,
-      actions: [
-        { id: "first", label: "The first one", default: true },
-        { id: "second", label: "The second one" },
-      ],
+      actions: CHOICES,
     });
   });
   db.close();
@@ -229,6 +229,7 @@ test("three replied cards leave Waiting on you for the work they name, through a
     await cardLeave(page).click();
     await expect(shownCard(page, FIRST.title)).toHaveCount(0);
     expect((await openCard(page, FIRST.id))?.minimized).toBeFalsy();
+    await stageAtRest(page);
     if (evidence) await windowShot(page, join(evidence, "3-tasks-after-reply.png"));
     await pressRow(page, CREW[0].key);
     await expect(shownCard(page, CREW[0].title)).toBeVisible();
