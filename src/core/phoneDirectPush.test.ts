@@ -6,6 +6,7 @@ import {
   verify,
 } from "node:crypto";
 import {
+  constants,
   createServer,
   type Http2Server,
   type Http2Session,
@@ -24,8 +25,8 @@ import { SomeoneHere } from "./someoneHere";
 /**
  * A computer posting card pushes straight to Apple (docs/phone-push.md,
  * "Direct pushes"). Apple is a local HTTP/2 server that keeps each request
- * it gets and answers with the status a test names, or cuts the connection or
- * stays silent as a failing network does; the key is a real P-256
+ * it gets and answers with the status a test names, cuts the
+ * connection, resets the push or stays silent as a failing network does; the key is a real P-256
  * key, so the token's signature is checked with its public half, as Apple
  * does. The phone's side opens the sealed text as the page says a phone does.
  */
@@ -38,7 +39,7 @@ type Received = {
 
 let apple: Http2Server;
 let received: Received[];
-type Answer = { status: number; reason?: string } | "cut" | "silent";
+type Answer = { status: number; reason?: string } | "cut" | "reset" | "silent";
 let answer: Answer;
 /** What Apple answers first, one each, before `answer`. */
 let answersFirst: Answer[];
@@ -92,6 +93,10 @@ beforeEach(async () => {
       if (now === "silent") return;
       if (now === "cut") {
         connection?.destroy();
+        return;
+      }
+      if (now === "reset") {
+        stream.close(constants.NGHTTP2_CANCEL);
         return;
       }
       stream.respond({ ":status": now.status });
@@ -370,27 +375,29 @@ describe("a priority card's push that failed for a passing reason", () => {
     });
   });
 
-  it("goes again on a new connection after a cut and after silence, under one id Apple shows once", async () => {
-    answersFirst = ["cut", "silent"];
+  it("goes again after a cut, a reset and silence, which are no refusal, under one id Apple shows once", async () => {
+    answersFirst = ["cut", "reset", "silent"];
     const problems: string[] = [];
     const { pushes, client, waits, nextWait } = sender(() => [direct()], problems);
     pushes.send(NOTICE);
     await pushes.settled();
-    await nextWait();
-    expect(await nextWait()).toBe(10_000);
+    expect([await nextWait(), await nextWait(), await nextWait()]).toEqual([5_000, 10_000, 20_000]);
     client.close();
 
-    expect(received).toHaveLength(3);
+    expect(received).toHaveLength(4);
     expect(waits).toEqual([]);
     expect(problems).toEqual([
       "a card push did not reach Apple: stream",
+      "a card push did not reach Apple: stream",
       "a card push did not reach Apple: timeout",
     ]);
-    expect(new Set(received.map((post) => post.connection)).size).toBe(3);
+    // The cut and the silent connection are each followed by a new one; a reset ends only its push.
+    const used = [...new Set(received.map((post) => post.connection))];
+    expect(received.map((post) => used.indexOf(post.connection))).toEqual([0, 1, 1, 2]);
     const [first] = ids();
     expect(first?.[0]).toMatch(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
     expect(first?.[1]).toBe(first?.[0]);
-    expect(ids()).toEqual([first, first, first]);
+    expect(ids()).toEqual([first, first, first, first]);
   });
 
   it("stops once the card is seen, answered or gone", async () => {
