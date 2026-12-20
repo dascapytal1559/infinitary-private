@@ -25,10 +25,11 @@ import { SomeoneHere } from "./someoneHere";
 /**
  * A computer posting card pushes straight to Apple (docs/phone-push.md,
  * "Direct pushes"). Apple is a local HTTP/2 server that keeps each request
- * it gets and answers with the status a test names, cuts the
- * connection, resets the push or stays silent as a failing network does; the key is a real P-256
- * key, so the token's signature is checked with its public half, as Apple
- * does. The phone's side opens the sealed text as the page says a phone does.
+ * it gets and answers with the status a test names, or cuts the connection,
+ * resets the push or stays silent as a failing network does; the key is a
+ * real P-256 key, so the token's signature is checked with its public half,
+ * as Apple does. The phone's side opens the sealed text as the page says a
+ * phone does.
  */
 
 type Received = {
