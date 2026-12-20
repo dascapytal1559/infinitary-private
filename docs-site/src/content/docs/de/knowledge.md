@@ -3,9 +3,9 @@ source:
   start:
     "06c6b7f235bc30f6"
   "#give-a-standing-direction":
-    "1d1c98caa898cc42"
+    "ca238a48d9b35549"
   "#who-follows-a-direction":
-    "452ad73bf8c2e39a"
+    "7d6b048ae5e5af41"
   "#see-change-or-retire-a-direction":
     "c72ca1e9bfbb664d"
   "#tell-your-first-mate-about-yourself":
@@ -15,7 +15,7 @@ source:
   "#concepts-and-findings":
     "2ed5abcb78e5f680"
   "#open-knowledge":
-    "46631a57175b415e"
+    "84aabad0392aa244"
   "#where-it-is-kept":
     "092b0ef4921aa357"
 title: Wissen
@@ -56,10 +56,15 @@ Eine Vorgabe gilt für eines davon, und das bestimmt, wer sie liest:
 
 - **Überall**: Dein erster Offizier liest sie, und ebenso jedes Crewmitglied in jedem Projekt, auch in Projekten, die du später hinzufügst.
 - **Nur erster Offizier**: Dein erster Offizier liest sie, und kein Crewmitglied.
+- Eine Organisation: Dein erster Offizier liest sie, und ebenso jedes Crewmitglied bei den Aufgaben der Projekte, die zu dieser GitHub-Organisation gehören; sie steht unter dem Namen, den ihre Gruppe auf Home trägt.
 - Ein Projekt: Dein erster Offizier liest sie, und ebenso jedes Crewmitglied bei den Aufgaben dieses Projekts.
 
 Um eine Vorgabe, die du früher behalten hast, auszuweiten, bitte deinen ersten Offizier in deinen eigenen Worten darum, etwa „behalte diese Regel überall“.
 Er verschiebt die Vorgabe und behält ihren Verlauf.
+Eine Vorgabe in eine Organisation zu verschieben braucht außerdem deine eigenen Worte oder deinen Klick.
+
+Eine Vorgabe, die du für eine Organisation behalten hast, bleibt bei ihr, wenn du die Gruppe umbenennst.
+Ein Projekt, dessen Adresse zu einem anderen Besitzer wechselt, liest sie nicht mehr.
 
 Eine Regel dazu, wie der eigene Code eines Projekts geschrieben, getestet oder committet wird, wird nicht als Vorgabe festgehalten.
 Dein erster Offizier lässt ein Crewmitglied sie in die eigenen Dokumente des Projekts schreiben, damit sie beim Code bleibt.
@@ -67,7 +72,7 @@ Dein erster Offizier lässt ein Crewmitglied sie in die eigenen Dokumente des Pr
 ## Wer einer Vorgabe folgt {#who-follows-a-direction}
 
 - Dein erster Offizier liest bei jeder Arbeit alle aktiven Vorgaben.
-- Ein Crewmitglied liest die Vorgaben für **Überall** und die Vorgaben für das Projekt seiner Aufgabe.
+- Ein Crewmitglied liest die Vorgaben für **Überall**, die Vorgaben für das Projekt seiner Aufgabe und die für die Organisation, zu der dieses Projekt gehört.
 - Eine Vorgabe mit **Nur erster Offizier** bleibt bei deinem ersten Offizier, und kein Crewmitglied liest sie.
 
 Eine Vorgabe in deinen eigenen Worten trägt die Markierung **Anweisung**, und deine Crew befolgt sie als deine Anweisung.
@@ -75,7 +80,7 @@ Eine Vorgabe, die aus einer anderen Quelle festgehalten wurde, trägt die Markie
 Keine Vorgabe erlaubt mehr, als ihre eigenen Worte sagen.
 Eine Vorgabe erlaubt etwas, etwa einen Schritt ohne Nachfrage, nur solange ihr aktueller Wortlaut von dir gehört wurde: in deinen Worten an deinen ersten Offizier, auf einer Karte oder im Tab **Crewmitglied** einer Aufgabe.
 Eine Vorgabe, die dein erster Offizier ohne deine Worte festgehalten oder umformuliert hat, leitet deine Crew, erlaubt aber für sich allein nichts.
-Dein erster Offizier kann eine Aufgabe auch ohne Nachfrage weiterlaufen lassen, so weit eine Vorgabe reicht, die du für ihr Projekt oder für **Überall** gesagt hast; sobald du diese Vorgabe änderst oder zurückziehst, fragt die Aufgabe dich wieder.
+Dein erster Offizier kann eine Aufgabe auch ohne Nachfrage weiterlaufen lassen, so weit eine Vorgabe reicht, die du für ihr Projekt, ihre Organisation oder für **Überall** gesagt hast; sobald du diese Vorgabe änderst oder zurückziehst, fragt die Aufgabe dich wieder.
 Nach einem Update von einer Version, die das noch nicht festhielt, fragt dich dein erster Offizier einmal auf einer Karte, welche deiner Vorgaben du gesagt hast, und die du ankreuzt, gelten als gehört.
 
 ## Eine Vorgabe ansehen, ändern oder zurückziehen {#see-change-or-retire-a-direction}
@@ -143,7 +148,7 @@ Drück in der Kopfzeile des Panels **Wissen** auf **Wissen öffnen**, oder such 
 Wissen öffnet sich auf einer eigenen Karte mit vier Tabs:
 
 - **Vorgaben**: alle Vorgaben.
-  **Projekt** begrenzt die Liste auf einen Geltungsbereich, etwa **Überall**, **Nur erster Offizier** oder ein Projekt.
+  **Projekt** begrenzt die Liste auf einen Geltungsbereich, etwa **Überall**, **Nur erster Offizier**, eine Organisation oder ein Projekt.
   **Alle Projekte** zeigt wieder alle.
 - **Graph**: deine Begriffe, dreidimensional gezeichnet.
   Ein durchgezogener Pfeil ist eine Aussage, die eine Erkenntnis von einer Idee zu einer anderen macht, und eine gestrichelte Linie verbindet zwei Ideen, die man zusammen lesen sollte.

@@ -11,6 +11,7 @@ import type {
   KnowledgeDirectionUntil,
 } from "@shared/knowledge";
 import { DIRECTION_TITLE_MAX, servedUntil } from "@shared/knowledge";
+import { organizationScope, scopeOrganization } from "@shared/projectOrganizations";
 import type { AppDatabase } from "../storage/db";
 import type { DirectionMark, DirectionRow } from "../storage/knowledgeStore";
 import {
@@ -53,6 +54,15 @@ export const CAPTAIN_SCOPE_NAME = "First mate only";
  */
 // i18n-exempt: served to the first mate and crew, which stays English; the window names it from the catalog
 export const EVERYWHERE_SCOPE_NAME = "Everywhere";
+
+/**
+ * An organization's directions (INF-381's approved plan, "Keep a rule for
+ * one organization") are listed under the name its group goes by on Home,
+ * and read by the first mate and the crewmates of every project that
+ * belongs to it now (`StandingDirections.visible`). The scope keeps the
+ * host and GitHub owner (`organizationScope`), so a renamed group keeps its
+ * directions and a project whose address leaves the owner stops reading them.
+ */
 
 /**
  * The fewest characters of a bare direction id that may name it, as agents
@@ -318,6 +328,20 @@ export class StandingDirections {
       refuse(
         `d:${id} widens to everywhere only on the captain's own words or click: cite where they were heard with from. Nothing was saved.`,
       );
+    // A move into an organization changes which crews hold a permission it
+    // gives, widening or narrowing, so it too rests on the captain's yes
+    // (INF-381's approved plan); a move without it would also leave a heard
+    // direction unheard.
+    if (
+      change.op === "revise" &&
+      scopeOrganization(scope) !== undefined &&
+      previous?.scope !== scope &&
+      !change.heard
+    )
+      // i18n-exempt: a refusal served to the first mate, which stays English
+      refuse(
+        `d:${id} moves to an organization only on the captain's own words or click: cite where they were heard with from. Nothing was saved.`,
+      );
     const text =
       change.op === "retire"
         ? (previous?.text ?? "")
@@ -375,13 +399,38 @@ export class StandingDirections {
     };
   }
 
+  /**
+   * Each organization a registered project belongs to, by its direction
+   * scope, with the name its group goes by: what the rule editor and the
+   * Knowledge panel offer beside the projects. One whose id is too long for
+   * a scope is left out, as no direction can be kept for it.
+   */
+  organizations(): { scope: string; name: string }[] {
+    const found = new Map<string, string>();
+    const { projects } = this.handle.deps;
+    for (const project of projects.list()) {
+      const organization = projects.organizationOf?.(project.id);
+      const scope = organization && organizationScope(organization.id);
+      if (organization && scope && !found.has(scope)) found.set(scope, organization.name);
+    }
+    return [...found]
+      .map(([scope, name]) => ({ scope, name }))
+      .sort((a, b) => a.name.localeCompare(b.name) || (a.scope < b.scope ? -1 : 1));
+  }
+
   private visible(actor: KnowledgeActor, row: DirectionRow): boolean {
     // First mate only directions stay private to Firstmate. Crew receive
-    // every everywhere direction and their project's - those saved for any
-    // repository in it (INF-4220) - including when a brief is carried to
-    // another computer.
+    // every everywhere direction, their organization's and their project's -
+    // those saved for any repository in it (INF-4220) - including when a
+    // brief is carried to another computer.
     if (actor.kind === "firstmate" || row.scope === EVERYWHERE_SCOPE) return true;
     const projects = this.handle.deps.projects;
+    const organization = scopeOrganization(row.scope);
+    if (organization !== undefined)
+      return (
+        Boolean(projects.get(actor.repoId)) &&
+        projects.organizationOf?.(actor.repoId)?.id === organization
+      );
     if (row.scope === PRIVATE_SCOPE || !projects.get(row.scope) || !projects.get(actor.repoId))
       return false;
     return (
@@ -389,8 +438,12 @@ export class StandingDirections {
     );
   }
 
-  /** A reserved scope, or a project still registered; a removed one's directions stay out. */
+  /**
+   * A reserved scope, a project still registered, or an organization one
+   * belongs to; a removed one's directions stay out.
+   */
   private known(scope: string): boolean {
+    if (scopeOrganization(scope) !== undefined) return this.organizationName(scope) !== undefined;
     return (
       scope === PRIVATE_SCOPE ||
       scope === EVERYWHERE_SCOPE ||
@@ -399,8 +452,19 @@ export class StandingDirections {
   }
 
   private scope(scope: string): string {
-    if (!this.known(scope)) refuse("This project is not available.");
+    if (!this.known(scope))
+      refuse(
+        scopeOrganization(scope) !== undefined
+          ? // i18n-exempt: a refusal served to the first mate; the window words its own
+            "No project on your list belongs to that organization."
+          : "This project is not available.",
+      );
     return scope;
+  }
+
+  /** The name an organization's group goes by, while a registered project belongs to it. */
+  private organizationName(scope: string): string | undefined {
+    return this.organizations().find((organization) => organization.scope === scope)?.name;
   }
 
   /**
@@ -480,7 +544,9 @@ export class StandingDirections {
           ? CAPTAIN_SCOPE_NAME
           : row.scope === EVERYWHERE_SCOPE
             ? EVERYWHERE_SCOPE_NAME
-            : (this.handle.deps.projects.get(row.scope)?.name ?? row.scope),
+            : scopeOrganization(row.scope) !== undefined
+              ? (this.organizationName(row.scope) ?? row.scope)
+              : (this.handle.deps.projects.get(row.scope)?.name ?? row.scope),
       origin: row.origin,
       authority: row.origin === "captain-turn" ? "instruction" : "advice",
       revision: row.revision,

@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
+import type { ProjectOrganization } from "@shared/projectOrganizations";
 import type { AppDatabase } from "../storage/db";
 import {
   type ConceptBody,
@@ -74,6 +75,12 @@ export type KnowledgeDeps = {
      * each. Absent, a repository is its own project.
      */
     together?: (id: string) => string[];
+    /**
+     * The organization the repository's project belongs to where it lives
+     * (`ProjectOrganizations.of`): a direction kept for it reaches a
+     * crewmate there. Absent, no repository belongs to one.
+     */
+    organizationOf?: (id: string) => ProjectOrganization | undefined;
   };
   /** Task reports a finding may cite. */
   tasks?: {
@@ -169,7 +176,7 @@ export class KnowledgeService {
       changed: () => this.changed(),
     };
     this.directions = new StandingDirections(handle);
-    this.window = new KnowledgeWindow(handle);
+    this.window = new KnowledgeWindow(handle, () => this.directions.organizations());
     this.writes = new KnowledgeWrites(handle);
   }
 

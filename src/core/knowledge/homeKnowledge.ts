@@ -1,4 +1,5 @@
 import type { FmEvent } from "@shared/events";
+import type { ProjectOrganization } from "@shared/projectOrganizations";
 import type { AppPaths } from "../paths";
 import type { CardResolution } from "../storage/cardStore";
 import type { AppDatabase } from "../storage/db";
@@ -18,6 +19,7 @@ export function startHomeKnowledge({
   repos,
   tasks,
   closingResolutionOf,
+  organizationOf,
   broadcastEvent,
   now,
 }: {
@@ -27,6 +29,8 @@ export function startHomeKnowledge({
   tasks: TaskService;
   /** The newest card the captain resolved on a task; the crew is built later. */
   closingResolutionOf: (taskId: string) => CardResolution | undefined;
+  /** The organization a project belongs to (`ProjectOrganizations.of`); its owner is built later. */
+  organizationOf?: (projectId: string) => ProjectOrganization | undefined;
   broadcastEvent: (event: FmEvent) => void;
   now: () => number;
 }): KnowledgeService {
@@ -38,6 +42,10 @@ export function startHomeKnowledge({
       together: (id) => {
         const project = tasks.projects.forRepo(id);
         return project ? tasks.projects.repositoriesOf(project.id).map((repo) => repo.id) : [id];
+      },
+      organizationOf: (id) => {
+        const project = tasks.projects.forRepo(id);
+        return project ? organizationOf?.(project.id) : undefined;
       },
     },
     tasks: {

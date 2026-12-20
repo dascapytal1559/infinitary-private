@@ -5,7 +5,7 @@ import { directionChangeTextSchema } from "./directionText";
  * The knowledge browser's reads (docs/knowledge.md, "The browser"): what
  * the captain's window reads personal knowledge and standing directions in
  * every build. Personal entries live in the captain collection, directions
- * in the captain or exact project scope. Graphs and lists are bounded for
+ * in the captain, everywhere, an organization's or an exact project's scope. Graphs and lists are bounded for
  * a window, with totals saying how much a page left out. Reads never write
  * a record, declare a use or grant permission.
  */
@@ -17,7 +17,10 @@ export const KNOWLEDGE_LIST_PAGE = 20;
 
 const QUERY_MAX = 200;
 
-const scopeSchema = z.string().min(1).max(64);
+/** The longest a collection's or a direction's scope may be, characters. */
+export const KNOWLEDGE_SCOPE_MAX = 64;
+
+const scopeSchema = z.string().min(1).max(KNOWLEDGE_SCOPE_MAX);
 const entryIdSchema = z.string().regex(/^[cf]-[a-z0-9]{6}$/);
 
 /** Why a collection cannot be read just now, in the app's words; never a zero. */

@@ -269,6 +269,8 @@ Each project keeps its own sun, crew, summary and focus.
 - **The name** starts as the owner's, as GitHub spells it, and is the person's to change: **Organization** on a project's page in Settings → Projects, or the first mate's `organization-name` change when asked.
   An empty name gives back the owner's.
   It reaches every project of that organization, and nothing changes where the projects live.
+- **Its rules.**
+  A standing direction can be kept for the organization, read by the first mate and the crew of each project that belongs to it ([knowledge.md](knowledge.md), "Collections and who reads them").
 - **Lighting.**
   Pointing at the name, or Tab to it, lights its projects' crew and dims the rest (`focusLight.ts`, `among`).
   On a phone a press on the name does, and a second press lights everyone again.

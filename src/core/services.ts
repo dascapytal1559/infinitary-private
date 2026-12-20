@@ -4,6 +4,7 @@ import { settingFrom } from "@shared/envSettings";
 import { installSshHostName, type KnownForgeHost } from "@shared/forge";
 import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
+import type { ProjectOrganization } from "@shared/projectOrganizations";
 import { runAntigravityMultiAccount, runComingSoonProviders } from "@shared/providers";
 import type { ComputerSignIns } from "@shared/signIns";
 import { branchWorkGoesInto } from "@shared/workingBranch";
@@ -351,12 +352,14 @@ export async function createServices(
   });
   const activity = new ActivityStore(db);
   let closingResolutionOf: (taskId: string) => CardResolution | undefined = () => undefined;
+  let organizationOf: (projectId: string) => ProjectOrganization | undefined = () => undefined;
   const knowledge = startHomeKnowledge({
     db,
     paths,
     repos,
     tasks,
     closingResolutionOf: (taskId) => closingResolutionOf(taskId),
+    organizationOf: (projectId) => organizationOf(projectId),
     broadcastEvent: (event) => broadcastEvent(event),
     now: ticker.now,
   });
@@ -1160,6 +1163,7 @@ export async function createServices(
       (await listPanelFolders(path, await workspace.projectFilesHead(path, false))).trees.size,
   });
   taskFacts.organizationOf = (projectId) => projectOrganizations.of(projectId);
+  organizationOf = (projectId) => projectOrganizations.of(projectId);
   // A sign-in where projects live, as the captain meets it (PR 1.2), and
   // the first read of every sign-in, below the UI.
   forges.attachCrew({

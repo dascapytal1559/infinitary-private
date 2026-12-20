@@ -56,6 +56,12 @@ export class CorrectionCases {
       supervisor: CrewSupervisor;
       now: () => number;
       project: (id: string) => { id: string; name: string } | undefined;
+      /**
+       * The name of the organization a direction scope names, while a project
+       * belongs to it (`StandingDirections.organizations`): a kept rule there
+       * keeps that reach.
+       */
+      organization?: (scope: string) => string | undefined;
       /** A new direction's id, short as the first mate's own (`StandingDirections.newId`). */
       newDirectionId: () => string;
       direction: (id: string) =>
@@ -81,15 +87,24 @@ export class CorrectionCases {
       ) => KnowledgeDirectionRow[] | { state: "unavailable"; reason: string };
     },
   ) {}
-  /** A reach an offer can name: a registered project, everywhere, or First mate only. */
+  /** A reach an offer can name: a registered project or organization, everywhere, or First mate only. */
   private reaches(scope: string): boolean {
     return this.reachOf(scope) !== undefined;
   }
   private reachOf(scope: string): KeepReach | undefined {
     if (scope === EVERYWHERE_SCOPE) return { kind: "everywhere" };
     if (scope === PRIVATE_SCOPE) return { kind: "first-mate" };
+    const organization = this.options.organization?.(scope);
+    if (organization !== undefined) return { kind: "project", name: organization };
     const project = this.options.project(scope);
     return project ? { kind: "project", name: project.name } : undefined;
+  }
+  /** Whether a direction kept at this reach is served to a crewmate of this project. */
+  private reachesTask(scope: string, repoId: string | null): boolean {
+    if (scope === EVERYWHERE_SCOPE || repoId === scope) return true;
+    if (!repoId || this.options.organization?.(scope) === undefined) return false;
+    const kept = this.options.keptDirections(repoId);
+    return Array.isArray(kept) && kept.some((row) => row.scope === scope);
   }
   private projectOf(source: CorrectionInput["source"]): string | undefined {
     const task = source.taskId
@@ -676,11 +691,7 @@ export class CorrectionCases {
     const sent: string[] = [];
     for (const id of new Set(request.affectedTaskIds)) {
       const task = this.options.tasks.get(id);
-      if (
-        task?.status !== "active" ||
-        (offer.projectId !== EVERYWHERE_SCOPE && task.repoId !== offer.projectId)
-      )
-        continue;
+      if (task?.status !== "active" || !this.reachesTask(offer.projectId, task.repoId)) continue;
       const once = `kept-direction:${offer.directionId}:${offer.savedRevision}`;
       if (this.options.inbox.woken(id, once)) continue;
       verifyCurrent();
