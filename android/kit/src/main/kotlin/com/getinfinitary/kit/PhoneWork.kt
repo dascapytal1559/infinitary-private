@@ -757,6 +757,7 @@ data class PhoneBoard(
                 return Project(
                     f.string("id"), f.stringOr("key"), f.string("name"), f.objOr("repo", repo), f.listOr("repos", repo),
                     f.boolOr("archived"), f.listOr("tags", PhoneTask.Tag::read), f.stringOr("icon"),
+                    f.objOr("organization") { val o = PhoneFields.of(it); Organization(o.string("id"), o.string("name")) },
                 )
             }
         }
