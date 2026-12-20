@@ -113,7 +113,8 @@ It holds the four rules that pick the account that pays for a model, three carve
 
 A Claude account is named by its place among the vault's Claude accounts, paused ones counted (`claudeAccountNames` in `src/shared/claudeAccountPlaces.ts`), never by its email: the same "Account N" the panels' quota rows carry (`stampPanelAccountLabels`).
 While there are two or more Claude accounts, the account list shows that number under each email, on a line of its own in muted mono (`data-account-number`), so the two pages can be matched.
-An account's tags (firstmate, reader, Use on) follow on the next line there, and on any row a tag moves to the next line when the name leaves it no room, so a tag never breaks an email.
+There the firstmate tag leads, above the email, and the other tags (reader, Use on) follow the number.
+On any row a tag and the name take separate lines when one line cannot hold both, so a tag never breaks an email.
 `AccountJuggling.test.tsx` owns the curve's turns and dots on recorded readings and the agreement of the pages.
 
 ## Use on

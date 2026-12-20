@@ -482,6 +482,16 @@ export function AccountRow({
     ],
   );
 
+  const firstmateTag = isFlagship && (
+    <AccountMark
+      words={SUBSCRIPTIONS_WORDS.firstmateAccountTagTitle}
+      data-firstmate-account=""
+      style={{ ...TAG_STYLE, color: "var(--accent)" }}
+    >
+      {SUBSCRIPTIONS_WORDS.firstmateAccountTag}
+    </AccountMark>
+  );
+
   return (
     <>
       <div
@@ -552,6 +562,7 @@ export function AccountRow({
             ) : (
               <>
                 <span className="fm-subs-label">
+                  {claudeNumber && firstmateTag}
                   <span className="fm-subs-name" data-account-name="">
                     <span className="fm-subs-prov-inline">{providerName} · </span>
                     {account.label}
@@ -584,15 +595,7 @@ export function AccountRow({
                       {claudeNumber}
                     </span>
                   ) : null}
-                  {isFlagship && (
-                    <AccountMark
-                      words={SUBSCRIPTIONS_WORDS.firstmateAccountTagTitle}
-                      data-firstmate-account=""
-                      style={{ ...TAG_STYLE, color: "var(--accent)" }}
-                    >
-                      {SUBSCRIPTIONS_WORDS.firstmateAccountTag}
-                    </AccountMark>
-                  )}
+                  {!claudeNumber && firstmateTag}
                   {view.reader && (
                     <AccountMark
                       words={m.settingsSubscriptionsReaderTagTitle()}
