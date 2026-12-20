@@ -206,6 +206,33 @@ describe("runbooks over existing prompt and skill doors", () => {
       runbookGuidesRead(books).endsWith(readFileSync(join(dir, manifest.firstmate), "utf8").trim()),
     ).toBe(true);
   });
+  // Intent: PERS-15. Finder wrote .DS_Store into three personal runbooks opened there, and each one
+  // stopped being available; the rest of the file rule stays as it is.
+  it("keeps a runbook on when Finder leaves .DS_Store in its folders, and still refuses any other stray file", () => {
+    const personal = join(scratchDir("inf-finder-runbook-"), "runbooks");
+    const dir = join(personal, "my-checks");
+    cpSync(join(root, "formal-verification"), dir, { recursive: true });
+    const path = join(dir, "runbook.json");
+    const { startsOff: _, ...manifest } = JSON.parse(readFileSync(path, "utf8"));
+    writeFileSync(
+      path,
+      JSON.stringify({ ...manifest, id: "my-checks", author: "You", version: "1.0.0" }),
+    );
+    const folders = ["", "skills", "skills/formal-verification", "messages"];
+    for (const folder of folders)
+      writeFileSync(join(dir, folder, ".DS_Store"), Buffer.from("\0\0\0\x01Bud1", "latin1"));
+    const listed = () =>
+      new Runbooks(root, fixture().settings, () => [], personal)
+        .list()
+        .find((book) => book.path === dir);
+    expect(listed()?.error).toBeUndefined();
+    expect(listed()).toMatchObject({ id: "my-checks", enabled: true });
+    writeFileSync(join(dir, "skills", "run.sh"), "echo hi\n");
+    expect(listed()).toMatchObject({
+      enabled: false,
+      error: expect.stringContaining("skills/run.sh is not one of those files"),
+    });
+  });
   it("starts every bundled runbook but an experiment on and persists an individual switch without taking programs away", () => {
     const { db, books } = fixture();
     expect(books.list()).toHaveLength(BUILTIN_RUNBOOK_ORDER.length);

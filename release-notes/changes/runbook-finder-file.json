@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "runbook-finder-file",
+      "kind": "fix",
+      "area": "settings",
+      "title": "Opening a runbook's folder in Finder no longer turns the runbook off",
+      "body": "Finder can leave a hidden file in a folder you open. In a runbook's folder, that file made the runbook unavailable until you deleted it. Your runbooks now stay listed and on.",
+      "noPicture": "The runbook's row looks as any available runbook's does; only what used to take it away is gone.",
+      "noDocsSite": "No page says that a hidden Finder file made a runbook unavailable.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

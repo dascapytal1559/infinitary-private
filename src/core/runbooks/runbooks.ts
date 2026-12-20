@@ -445,8 +445,7 @@ export class Runbooks {
   }
   /**
    * A read-only copy of any runbook Settings lists outside a project: a built-in's keeps the
-   * signed bundle from an editor, and your own keeps Finder's hidden files out of a folder
-   * `checkRunbookFiles` would then refuse.
+   * signed bundle from an editor, and your own keeps a look in Finder from changing its folder.
    */
   view(id: string, temporaryRoot: string): string {
     const source = this.entries.find((entry) => entry.manifest.id === id);

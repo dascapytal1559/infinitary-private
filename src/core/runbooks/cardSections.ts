@@ -19,7 +19,7 @@ import {
 import { zodRefusal } from "@shared/zodRefusal";
 import { type ZodType, z } from "zod";
 import { presentationHtmlText, presentationMarkdownText } from "../forge/presentationText";
-import { runbookPath } from "./runbookFiles";
+import { FINDER_FILE, runbookPath } from "./runbookFiles";
 
 /**
  * The languages a runbook's foot words may come in: the app's catalog
@@ -86,7 +86,9 @@ export function folderFiles(root: string): SectionFiles {
       const dir = join(root, "messages");
       if (!existsSync(dir)) return undefined;
       if (!lstatSync(dir).isDirectory()) throw new Error("A runbook's messages must be a folder.");
-      return readdirSync(dir).sort();
+      return readdirSync(dir)
+        .filter((name) => name !== FINDER_FILE)
+        .sort();
     },
   };
 }
