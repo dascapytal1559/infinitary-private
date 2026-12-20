@@ -438,6 +438,8 @@
     <string name="automationDaysWeekdays">Weekdays</string>
     <string name="automationDaysWeekends">Weekends</string>
     <string name="automationEventsSkipped">Events skipped</string>
+    <string name="automationFilterSource">Source (one word, empty for any)</string>
+    <string name="automationFollowUpNoTask">This was a follow-up, and no task was open for its thread, so no task started.</string>
     <string name="automationKeptOffer">Automation now answers “%2$s” with “%1$s”, with no card - %3$s</string>
     <string name="automationLooksFailing">Every look for new events has failed since %1$s, so nothing new reaches your first mate. It runs again by itself once a look works.</string>
     <string name="automationLooksFailingAnswer">The newest answer: %1$s</string>
@@ -461,6 +463,7 @@
     <string name="automationPanelUnreadable">Your automations cannot be read right now.</string>
     <string name="automationPanelUnreadableSummary">cannot be read</string>
     <string name="automationRunAlsoSkipped">%1$s skipped</string>
+    <string name="automationRunByItself">This automation handled it by itself, without your first mate.</string>
     <string name="automationRunFound">Found: %1$s</string>
     <plurals name="automationRunSkipped">
         <item quantity="one">%1$s event, %2$s</item>
@@ -468,11 +471,33 @@
     </plurals>
     <string name="automationRunSkippedState">Skipped</string>
     <string name="automationScreenedNote">Not sent to your first mate: the decision model read these events as plainly not meeting this automation\'s Only if condition.</string>
+    <string name="automationSourceOneWord">A source is one word of letters, digits and . _ : @ / + -, at most 128 characters.</string>
+    <string name="automationStartTaskNeedsEvent">Only an automation that runs when something happens can start a task.</string>
+    <string name="automationStartTaskNeedsProject">Pick the project its tasks belong to.</string>
+    <string name="automationStartTaskNoOnlyIf">An automation that starts a task starts one for every event. Clear Only if first.</string>
+    <string name="automationStartTaskNoRepository">This project has no repository, so it cannot hold a task. Pick another project.</string>
+    <string name="automationStartTaskUpdateApp">This automation starts a task, which this version of the app cannot show. Update the app to change it.</string>
+    <string name="automationStartTaskUpdateHome">Update Infinitary on the computer where your first mate lives before having an automation start a task.</string>
     <string name="automationStateCompleted">Done</string>
     <string name="automationStateDraft">Draft</string>
     <string name="automationStateEnabled">Running</string>
     <string name="automationStateFailing">Failing</string>
     <string name="automationStatePaused">Paused</string>
+    <string name="automationTaskGets">The crewmate gets</string>
+    <string name="automationTaskKind">Kind of work</string>
+    <string name="automationTaskKindAnswer">Answer, changing nothing</string>
+    <string name="automationTaskKindChange">Make a change</string>
+    <string name="automationTaskMissed">If Infinitary is closed or the computer is asleep, what arrived meanwhile starts its tasks when it returns.</string>
+    <string name="automationTaskMissedThere">If Infinitary is closed on %1$s or the computer is asleep, what arrived meanwhile starts its tasks when it returns.</string>
+    <string name="automationTaskPrompt">Tell the crewmate</string>
+    <string name="automationTaskRules">Rules the task keeps</string>
+    <string name="automationTaskRulesPlaceholder">One rule on each line</string>
+    <string name="automationTaskSends">This prompt and the event go to your AI subscription in the new task\'s conversation. The task starts at once and follows its project\'s settings.</string>
+    <string name="automationTaskWritePrompt">Write what to tell the crewmate.</string>
+    <string name="automationThen">Then</string>
+    <string name="automationThenFirstMate">Wake your first mate</string>
+    <string name="automationThenTask">Start a task</string>
+    <string name="automationThenTaskNote">Each event starts a task by itself, without your first mate. A later event on the same thread goes to the task still open for it.</string>
     <string name="automationWaitsFor">Only if</string>
     <string name="automationWaitsForNote">Your first mate acts only on events that meet this. While the event screen is on in Settings, an event that plainly does not meet this skips your first mate and is still listed in this automation\'s history.</string>
     <string name="automationWaitsForPlaceholder">Every event</string>
@@ -5027,6 +5052,7 @@
     <string name="recordGoCaptain">your Start gave it the go</string>
     <string name="recordGoFirstmate">your first mate gave it the go</string>
     <string name="recordGoQueued">you queued it, which gives it the go once its waits end</string>
+    <string name="recordGoRule">the automation you turned on gave it the go</string>
     <plurals name="recordHandoffCard">
         <item quantity="one">Review round %3$s at %2$s found %1$s question for you; the app sent it to the reviewer to ask on a card.</item>
         <item quantity="other">Review round %3$s at %2$s found %1$s questions for you; the app sent them to the reviewer to ask on a card.</item>
@@ -5161,6 +5187,8 @@
     <string name="recordSourceGone">This historical source is no longer available.</string>
     <string name="recordStart">Start</string>
     <string name="recordStartAgain">Start again</string>
+    <string name="recordStartedByRule">Started by the automation “%1$s”</string>
+    <string name="recordStartedByUnnamedRule">Started by an automation</string>
     <string name="recordStarting">Starting</string>
     <string name="recordSwitchKeep">Keep %1$s</string>
     <string name="recordSwitchNow">Switch now</string>

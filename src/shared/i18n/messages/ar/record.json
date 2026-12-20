@@ -73,6 +73,7 @@
   "recordGoCaptain": "أعطاه ضغطك على بدء الإذن بالبدء",
   "recordGoFirstmate": "أعطاه نائب القبطان الإذن بالبدء",
   "recordGoQueued": "وضعته في قائمة الانتظار، وهذا يمنحه الإذن بالبدء عند انتهاء ما ينتظره",
+  "recordGoRule": "أعطته الأتمتة التي فعّلتها الإذن بالبدء",
   "recordHandoffCard": {
     "plural": "count",
     "zero": "وجدت جولة المراجعة {round} على النسخة {head}: {count} سؤال لك؛ أرسلها التطبيق إلى المراجِع ليطرحها عليك في بطاقة.",
@@ -272,6 +273,8 @@
   "recordSourceGone": "لم يعد هذا المصدر التاريخي متاحًا.",
   "recordStart": "بدء",
   "recordStartAgain": "بدء من جديد",
+  "recordStartedByRule": "بدأتها الأتمتة «{name}»",
+  "recordStartedByUnnamedRule": "بدأتها أتمتة",
   "recordStarting": "جارٍ البدء",
   "recordSwitchKeep": "الإبقاء على {running}",
   "recordSwitchNow": "التبديل الآن",

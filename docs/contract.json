@@ -140535,6 +140535,41 @@
                         "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
                       }
                     },
+                    "startTask": {
+                      "type": "object",
+                      "properties": {
+                        "constraints": {
+                          "maxItems": 16,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "read-only",
+                                  "operation",
+                                  "free"
+                                ]
+                              },
+                              "text": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 2000
+                              }
+                            },
+                            "required": [
+                              "kind"
+                            ]
+                          }
+                        },
+                        "priority": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 3
+                        }
+                      }
+                    },
                     "revision": {
                       "type": "integer",
                       "minimum": -9007199254740991,
@@ -141400,6 +141435,41 @@
                       "additionalProperties": {
                         "type": "string",
                         "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                      }
+                    },
+                    "startTask": {
+                      "type": "object",
+                      "properties": {
+                        "constraints": {
+                          "maxItems": 16,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "read-only",
+                                  "operation",
+                                  "free"
+                                ]
+                              },
+                              "text": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 2000
+                              }
+                            },
+                            "required": [
+                              "kind"
+                            ]
+                          }
+                        },
+                        "priority": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 3
+                        }
                       }
                     },
                     "revision": {
@@ -142660,6 +142730,50 @@
                   "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
                 }
               },
+              "startTask": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "constraints": {
+                        "maxItems": 16,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "read-only",
+                                "operation",
+                                "free"
+                              ]
+                            },
+                            "text": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000
+                            }
+                          },
+                          "required": [
+                            "kind"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "priority": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 3
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "enable": {
                 "type": "boolean"
               },
@@ -142905,6 +143019,41 @@
             "additionalProperties": {
               "type": "string",
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            }
+          },
+          "startTask": {
+            "type": "object",
+            "properties": {
+              "constraints": {
+                "maxItems": 16,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "read-only",
+                        "operation",
+                        "free"
+                      ]
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                }
+              },
+              "priority": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              }
             }
           },
           "revision": {
@@ -143487,6 +143636,41 @@
                 "additionalProperties": {
                   "type": "string",
                   "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                }
+              },
+              "startTask": {
+                "type": "object",
+                "properties": {
+                  "constraints": {
+                    "maxItems": 16,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "read-only",
+                            "operation",
+                            "free"
+                          ]
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2000
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    }
+                  },
+                  "priority": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
+                  }
                 }
               },
               "revision": {
@@ -144075,6 +144259,41 @@
             "additionalProperties": {
               "type": "string",
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            }
+          },
+          "startTask": {
+            "type": "object",
+            "properties": {
+              "constraints": {
+                "maxItems": 16,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "read-only",
+                        "operation",
+                        "free"
+                      ]
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                }
+              },
+              "priority": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              }
             }
           },
           "revision": {

@@ -430,6 +430,8 @@
     <string name="automationDaysWeekdays">平日</string>
     <string name="automationDaysWeekends">週末</string>
     <string name="automationEventsSkipped">スキップしたイベント</string>
+    <string name="automationFilterSource">送信元（1語。空ならすべて）</string>
+    <string name="automationFollowUpNoTask">これは続報でしたが、そのスレッドで開いているタスクがなかったため、タスクは開始されませんでした。</string>
     <string name="automationKeptOffer">自動化はこれから、「%2$s」にカードなしで「%1$s」と答えます - %3$s</string>
     <string name="automationLooksFailing">%1$s から新しいイベントの確認がすべて失敗しているため、一等航海士には何も届いていません。確認が成功すると自動的に再開します。</string>
     <string name="automationLooksFailingAnswer">最新の応答: %1$s</string>
@@ -450,17 +452,40 @@
     <string name="automationPanelUnreadable">自動化を今は読み込めません。</string>
     <string name="automationPanelUnreadableSummary">読み取れません</string>
     <string name="automationRunAlsoSkipped">%1$s件スキップ</string>
+    <string name="automationRunByItself">この自動化が、一等航海士を通さずに対応しました。</string>
     <string name="automationRunFound">見つかったこと: %1$s</string>
     <plurals name="automationRunSkipped">
         <item quantity="other">%1$s件のイベント、%2$s</item>
     </plurals>
     <string name="automationRunSkippedState">スキップ</string>
     <string name="automationScreenedNote">一等航海士には送っていません。判断モデルが、これらのイベントはこの自動化の条件に明らかに当てはまらないと判断しました。</string>
+    <string name="automationSourceOneWord">送信元は、英字、数字、. _ : @ / + - からなる1語で、128文字までです。</string>
+    <string name="automationStartTaskNeedsEvent">タスクを開始できるのは、何かが起きたときに実行される自動化だけです。</string>
+    <string name="automationStartTaskNeedsProject">タスクを置くプロジェクトを選んでください。</string>
+    <string name="automationStartTaskNoOnlyIf">タスクを開始する自動化は、イベントごとに1つ開始します。先に「条件」を空にしてください。</string>
+    <string name="automationStartTaskNoRepository">このプロジェクトにはリポジトリがないため、タスクを置けません。別のプロジェクトを選んでください。</string>
+    <string name="automationStartTaskUpdateApp">この自動化はタスクを開始しますが、このバージョンのアプリでは表示できません。変更するにはアプリをアップデートしてください。</string>
+    <string name="automationStartTaskUpdateHome">自動化でタスクを開始する前に、一等航海士がいるコンピューターのInfinitaryをアップデートしてください。</string>
     <string name="automationStateCompleted">完了</string>
     <string name="automationStateDraft">下書き</string>
     <string name="automationStateEnabled">実行中</string>
     <string name="automationStateFailing">失敗中</string>
     <string name="automationStatePaused">一時停止中</string>
+    <string name="automationTaskGets">乗組員が受け取る内容</string>
+    <string name="automationTaskKind">仕事の種類</string>
+    <string name="automationTaskKindAnswer">何も変更せずに答える</string>
+    <string name="automationTaskKindChange">変更を加える</string>
+    <string name="automationTaskMissed">Infinitary が閉じているかコンピューターがスリープ中の場合、その間に届いたものは復帰時にタスクを開始します。</string>
+    <string name="automationTaskMissedThere">%1$s の Infinitary が閉じているかコンピューターがスリープ中の場合、その間に届いたものは復帰時にタスクを開始します。</string>
+    <string name="automationTaskPrompt">乗組員に伝えること</string>
+    <string name="automationTaskRules">タスクが守るルール</string>
+    <string name="automationTaskRulesPlaceholder">1行に1つのルール</string>
+    <string name="automationTaskSends">このプロンプトとイベントは、新しいタスクの会話で AI サブスクリプションに送られます。タスクはすぐに始まり、プロジェクトの設定に従います。</string>
+    <string name="automationTaskWritePrompt">乗組員に伝える内容を書いてください。</string>
+    <string name="automationThen">そのあと</string>
+    <string name="automationThenFirstMate">一等航海士を起こす</string>
+    <string name="automationThenTask">タスクを開始する</string>
+    <string name="automationThenTaskNote">イベントごとに、一等航海士を通さずにタスクが始まります。同じスレッドの後のイベントは、まだ開いているタスクに届きます。</string>
     <string name="automationWaitsFor">条件</string>
     <string name="automationWaitsForNote">一等航海士はこの条件に当てはまるイベントにだけ対応します。設定でイベントの選別がオンのあいだ、この条件に明らかに当てはまらないイベントは一等航海士に届かず、この自動化の履歴には残ります。</string>
     <string name="automationWaitsForPlaceholder">すべてのイベント</string>
@@ -4848,6 +4873,7 @@
     <string name="recordGoCaptain">あなたの開始で開始が許可されました</string>
     <string name="recordGoFirstmate">一等航海士が開始を許可しました</string>
     <string name="recordGoQueued">あなたが待機に入れたため、待っているものが終わると開始が許可されます</string>
+    <string name="recordGoRule">あなたがオンにした自動化が開始を許可しました</string>
     <plurals name="recordHandoffCard">
         <item quantity="other">レビューの第%3$sラウンド（%2$s）であなたへの質問が%1$s件見つかり、アプリがレビュー担当に送ってカードで尋ねるようにしました。</item>
     </plurals>
@@ -4969,6 +4995,8 @@
     <string name="recordSourceGone">この過去の出典はもう利用できません。</string>
     <string name="recordStart">開始</string>
     <string name="recordStartAgain">もう一度開始</string>
+    <string name="recordStartedByRule">自動化「%1$s」が開始しました</string>
+    <string name="recordStartedByUnnamedRule">自動化が開始しました</string>
     <string name="recordStarting">開始中</string>
     <string name="recordSwitchKeep">%1$s のままにする</string>
     <string name="recordSwitchNow">今すぐ切り替える</string>

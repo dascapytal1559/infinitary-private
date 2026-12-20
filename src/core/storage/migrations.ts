@@ -1763,4 +1763,10 @@ export const MIGRATIONS: readonly Migration[] = [
   addCardLinks,
   // What came in from shared cards' links; its own comment says what and how to undo it.
   addCardLinkInput,
+  // What the task an event rule starts carries beside the rule's prompt
+  // (docs/automation.md, "A rule that starts a task"), as JSON; null on every
+  // existing row, whose rule wakes the first mate. `ScheduleStore` is the only
+  // writer; no published view reads it. Dropping the column reverses it.
+  // Slot 182 is the fork's own: upstream's migrations append after it (FORK.md).
+  (db) => addColumn(db, "schedules", "start_task", "TEXT"),
 ];

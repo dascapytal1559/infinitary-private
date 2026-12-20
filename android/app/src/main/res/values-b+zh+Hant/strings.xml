@@ -430,6 +430,8 @@
     <string name="automationDaysWeekdays">平日</string>
     <string name="automationDaysWeekends">週末</string>
     <string name="automationEventsSkipped">已略過的事件</string>
+    <string name="automationFilterSource">來源（一個詞，留空表示任何來源）</string>
+    <string name="automationFollowUpNoTask">這是一則後續事件，而它的討論串沒有未關閉的任務，因此沒有開始任何任務。</string>
     <string name="automationKeptOffer">自動化現在會以「%1$s」答覆「%2$s」，不出卡片 - %3$s</string>
     <string name="automationLooksFailing">自 %1$s 起，每次查看新事件都失敗了，因此大副收不到任何新內容。一旦查看成功，它會自動恢復執行。</string>
     <string name="automationLooksFailingAnswer">最新的回覆：%1$s</string>
@@ -450,17 +452,40 @@
     <string name="automationPanelUnreadable">目前無法讀取你的自動化。</string>
     <string name="automationPanelUnreadableSummary">無法讀取</string>
     <string name="automationRunAlsoSkipped">已略過 %1$s 個</string>
+    <string name="automationRunByItself">此自動化已自行處理，沒有經過你的大副。</string>
     <string name="automationRunFound">發現：%1$s</string>
     <plurals name="automationRunSkipped">
         <item quantity="other">%1$s 個事件，%2$s</item>
     </plurals>
     <string name="automationRunSkippedState">已略過</string>
     <string name="automationScreenedNote">未傳送給你的大副：判斷模型認為這些事件明顯不符合此自動化的「僅當」條件。</string>
+    <string name="automationSourceOneWord">來源是一個詞，只含英文字母、數字和 . _ : @ / + -，最多 128 個字元。</string>
+    <string name="automationStartTaskNeedsEvent">只有在某事發生時執行的自動化才能開始任務。</string>
+    <string name="automationStartTaskNeedsProject">選擇其任務所屬的專案。</string>
+    <string name="automationStartTaskNoOnlyIf">會開始任務的自動化會為每個事件開始一個任務。請先清空「僅當」。</string>
+    <string name="automationStartTaskNoRepository">此專案沒有存放庫，因此無法容納任務。請選擇其他專案。</string>
+    <string name="automationStartTaskUpdateApp">此自動化會開始任務，這個版本的 App 無法顯示。請更新 App 後再變更它。</string>
+    <string name="automationStartTaskUpdateHome">在讓自動化開始任務之前，請先更新你的大副所在的電腦上的 Infinitary。</string>
     <string name="automationStateCompleted">已完成</string>
     <string name="automationStateDraft">草稿</string>
     <string name="automationStateEnabled">執行中</string>
     <string name="automationStateFailing">失敗中</string>
     <string name="automationStatePaused">已暫停</string>
+    <string name="automationTaskGets">船員會收到</string>
+    <string name="automationTaskKind">工作類型</string>
+    <string name="automationTaskKindAnswer">只回答，不做任何變更</string>
+    <string name="automationTaskKindChange">做出變更</string>
+    <string name="automationTaskMissed">如果 Infinitary 已關閉或電腦正在睡眠，期間到達的內容會在它恢復後開始各自的任務。</string>
+    <string name="automationTaskMissedThere">如果 %1$s 上的 Infinitary 已關閉或電腦正在睡眠，期間到達的內容會在它恢復後開始各自的任務。</string>
+    <string name="automationTaskPrompt">告訴船員</string>
+    <string name="automationTaskRules">任務遵守的規則</string>
+    <string name="automationTaskRulesPlaceholder">每行一條規則</string>
+    <string name="automationTaskSends">這段提示和事件會在新任務的對話中送到你的 AI 訂閱方案。任務會立即開始，並遵循其專案的設定。</string>
+    <string name="automationTaskWritePrompt">寫下要告訴船員的話。</string>
+    <string name="automationThen">然後</string>
+    <string name="automationThenFirstMate">叫醒你的大副</string>
+    <string name="automationThenTask">開始任務</string>
+    <string name="automationThenTaskNote">每個事件都會自行開始一個任務，不經過你的大副。同一討論串的後續事件會送到仍未關閉的那個任務。</string>
     <string name="automationWaitsFor">僅當</string>
     <string name="automationWaitsForNote">你的大副只會處理符合此條件的事件。在設定中開啟事件篩選時，明顯不符合此條件的事件不會交給你的大副，但仍列在此自動化的紀錄中。</string>
     <string name="automationWaitsForPlaceholder">每個事件</string>
@@ -4848,6 +4873,7 @@
     <string name="recordGoCaptain">你按下開始，准許它開始</string>
     <string name="recordGoFirstmate">你的大副准許它開始</string>
     <string name="recordGoQueued">你把它放入佇列，等待結束後即准許開始</string>
+    <string name="recordGoRule">你開啟的自動化准許它開始</string>
     <plurals name="recordHandoffCard">
         <item quantity="other">第 %3$s 輪審查（%2$s）發現 %1$s 個要問你的問題，應用程式已把它們傳給審查者，由它在卡片上詢問。</item>
     </plurals>
@@ -4969,6 +4995,8 @@
     <string name="recordSourceGone">這個歷史來源已經無法取得。</string>
     <string name="recordStart">開始</string>
     <string name="recordStartAgain">重新開始</string>
+    <string name="recordStartedByRule">由自動化「%1$s」啟動</string>
+    <string name="recordStartedByUnnamedRule">由自動化啟動</string>
     <string name="recordStarting">正在啟動</string>
     <string name="recordSwitchKeep">保留 %1$s</string>
     <string name="recordSwitchNow">立即切換</string>

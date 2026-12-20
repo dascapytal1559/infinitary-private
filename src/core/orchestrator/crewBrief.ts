@@ -171,6 +171,8 @@ export type CrewBriefHost = {
   backendOf(taskId: string): string | undefined;
   /** The notes section of a crewmate an automation's run started (docs/automation.md, "A rule's notes"). */
   ruleNotesSection?(taskId: string): Promise<string | undefined>;
+  /** The event an automation rule started the task for (docs/automation.md, "A rule that starts a task"). */
+  ruleEventSection?(taskId: string): BriefPart[] | undefined;
   /** How the task's conversation names the app's tools, which its brief names them in. */
   wordsOf?(taskId: string): AppToolWordsMode;
 };
@@ -652,6 +654,9 @@ export class CrewBrief {
           renderAnswerBasisSection(await this.withCardFile(taskId, basis, "context")),
         ]);
     }
+    // The event a rule started it for, fenced as data; its receipt keeps none of its words.
+    const event = this.host.ruleEventSection?.(taskId);
+    if (event) sections.push(event);
     // Dropped work can have saved edits without ever reporting. Its replacement
     // carries that work independently of basisHolds and of the deliverable.
     for (const predecessor of this.options.tasks.graph.replacedPredecessors(taskId)) {

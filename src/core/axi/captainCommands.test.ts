@@ -688,6 +688,29 @@ describe("infinitary-axi", () => {
     expect(door?.oldName?.cwd).toBe(process.cwd());
   });
 
+  // The approved plan for rules that start a task: `note` gains --thread and --follow-up.
+  it("carries a note's thread and follow-up through the local door, and refuses a follow-up with no thread", async () => {
+    const noted = await run([
+      "note",
+      "--json",
+      ...["--source", "order-alerts", "--request-id", "alert-5f23", "--thread", "orders-errors"],
+      "--follow-up",
+      "Error rate back to normal",
+    ]);
+    expect(noted.exitCode).toBe(0);
+    const { event } = JSON.parse(noted.stdout) as { event: string };
+    const { items } = await core.services.integrations.look(INBOX_ID, "event_arrived", "0");
+    expect(items.find((item) => item.id === event)).toMatchObject({
+      ref: "alert-5f23",
+      thread: "orders-errors",
+      followUp: true,
+    });
+
+    const refused = await run(["note", "--follow-up", "Error rate back to normal"]);
+    expect(refused.exitCode).not.toBe(0);
+    expect(refused.stdout).toContain("name it with --thread");
+  });
+
   it("says saved notes stay only while notes are kept, never after they are deleted", async () => {
     // The captain's answer on F17: "Say notes stay only while notes are actually kept".
     await core.services.integrations.remove(INBOX_ID);

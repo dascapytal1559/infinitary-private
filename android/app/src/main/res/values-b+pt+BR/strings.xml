@@ -446,6 +446,8 @@
     <string name="automationDaysWeekdays">Em dias úteis</string>
     <string name="automationDaysWeekends">Nos fins de semana</string>
     <string name="automationEventsSkipped">Eventos ignorados</string>
+    <string name="automationFilterSource">Origem (uma palavra, vazio para qualquer uma)</string>
+    <string name="automationFollowUpNoTask">Era um acompanhamento, e nenhuma tarefa estava aberta para essa conversa, então nenhuma foi iniciada.</string>
     <string name="automationKeptOffer">A automação agora responde a “%2$s” com “%1$s”, sem cartão - %3$s</string>
     <string name="automationLooksFailing">Toda verificação de novos eventos falha desde %1$s, então nada novo chega ao seu imediato. Ela volta a funcionar sozinha assim que uma verificação der certo.</string>
     <string name="automationLooksFailingAnswer">A resposta mais recente: %1$s</string>
@@ -472,6 +474,7 @@
     <string name="automationPanelUnreadable">Não é possível ler suas automações agora.</string>
     <string name="automationPanelUnreadableSummary">não pode ser lida</string>
     <string name="automationRunAlsoSkipped">%1$s ignorados</string>
+    <string name="automationRunByItself">Esta automação tratou disso sozinha, sem seu imediato.</string>
     <string name="automationRunFound">Encontrado: %1$s</string>
     <plurals name="automationRunSkipped">
         <item quantity="one">%1$s evento, %2$s</item>
@@ -480,11 +483,33 @@
     </plurals>
     <string name="automationRunSkippedState">Ignorado</string>
     <string name="automationScreenedNote">Não enviado ao seu imediato: o modelo de decisão leu estes eventos como claramente fora da condição Somente se desta automação.</string>
+    <string name="automationSourceOneWord">Uma origem é uma só palavra com letras latinas, números e . _ : @ / + -, com no máximo 128 caracteres.</string>
+    <string name="automationStartTaskNeedsEvent">Só uma automação que roda quando algo acontece pode iniciar uma tarefa.</string>
+    <string name="automationStartTaskNeedsProject">Escolha o projeto a que as tarefas dela pertencem.</string>
+    <string name="automationStartTaskNoOnlyIf">Uma automação que inicia uma tarefa inicia uma para cada evento. Primeiro limpe Somente se.</string>
+    <string name="automationStartTaskNoRepository">Este projeto não tem repositório, então não pode ter uma tarefa. Escolha outro projeto.</string>
+    <string name="automationStartTaskUpdateApp">Esta automação inicia uma tarefa, o que esta versão do app não consegue mostrar. Atualize o app para alterá-la.</string>
+    <string name="automationStartTaskUpdateHome">Atualize o Infinitary no computador onde seu imediato mora antes de fazer uma automação iniciar uma tarefa.</string>
     <string name="automationStateCompleted">Concluída</string>
     <string name="automationStateDraft">Rascunho</string>
     <string name="automationStateEnabled">Em execução</string>
     <string name="automationStateFailing">Com falha</string>
     <string name="automationStatePaused">Pausada</string>
+    <string name="automationTaskGets">O tripulante recebe</string>
+    <string name="automationTaskKind">Tipo de trabalho</string>
+    <string name="automationTaskKindAnswer">Responder sem alterar nada</string>
+    <string name="automationTaskKindChange">Fazer uma alteração</string>
+    <string name="automationTaskMissed">Se o Infinitary estiver fechado ou o computador estiver em repouso, o que chegou nesse meio-tempo inicia suas tarefas quando ele voltar.</string>
+    <string name="automationTaskMissedThere">Se o Infinitary estiver fechado em %1$s ou o computador estiver em repouso, o que chegou nesse meio-tempo inicia suas tarefas quando ele voltar.</string>
+    <string name="automationTaskPrompt">Diga ao tripulante</string>
+    <string name="automationTaskRules">Regras que a tarefa segue</string>
+    <string name="automationTaskRulesPlaceholder">Uma regra por linha</string>
+    <string name="automationTaskSends">Este pedido e o evento vão para sua assinatura de IA na conversa da nova tarefa. A tarefa começa na hora e segue as configurações do projeto.</string>
+    <string name="automationTaskWritePrompt">Escreva o que dizer ao tripulante.</string>
+    <string name="automationThen">Então</string>
+    <string name="automationThenFirstMate">Acordar seu imediato</string>
+    <string name="automationThenTask">Iniciar uma tarefa</string>
+    <string name="automationThenTaskNote">Cada evento inicia uma tarefa sozinho, sem seu imediato. Um evento posterior da mesma conversa vai para a tarefa que ainda está aberta para ela.</string>
     <string name="automationWaitsFor">Somente se</string>
     <string name="automationWaitsForNote">Seu imediato só age nos eventos que atendem a isto. Enquanto o filtro de eventos estiver ativado nos Ajustes, um evento que claramente não atende a isto não chega ao seu imediato e continua no histórico desta automação.</string>
     <string name="automationWaitsForPlaceholder">Todo evento</string>
@@ -5206,6 +5231,7 @@
     <string name="recordGoCaptain">seu Iniciar deu sinal verde</string>
     <string name="recordGoFirstmate">seu imediato deu sinal verde</string>
     <string name="recordGoQueued">você a colocou na fila, o que dá sinal verde quando as esperas terminarem</string>
+    <string name="recordGoRule">a automação que você ativou deu sinal verde</string>
     <plurals name="recordHandoffCard">
         <item quantity="one">A rodada de revisão %3$s em %2$s encontrou %1$s pergunta para você; o app a enviou ao revisor para perguntar em um cartão.</item>
         <item quantity="many">A rodada de revisão %3$s em %2$s encontrou %1$s perguntas para você; o app as enviou ao revisor para perguntar em um cartão.</item>
@@ -5353,6 +5379,8 @@
     <string name="recordSourceGone">Esta fonte histórica não está mais disponível.</string>
     <string name="recordStart">Iniciar</string>
     <string name="recordStartAgain">Iniciar de novo</string>
+    <string name="recordStartedByRule">Iniciada pela automação “%1$s”</string>
+    <string name="recordStartedByUnnamedRule">Iniciada por uma automação</string>
     <string name="recordStarting">Iniciando</string>
     <string name="recordSwitchKeep">Manter %1$s</string>
     <string name="recordSwitchNow">Trocar agora</string>

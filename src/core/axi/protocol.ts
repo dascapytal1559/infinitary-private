@@ -74,7 +74,13 @@ export type IntegrationOpInput = {
 export type InboxOp = "inbox.note" | "inbox.receipts";
 
 export type InboxOpInput = {
-  "inbox.note": { text: string; requestId?: string; source?: string };
+  "inbox.note": {
+    text: string;
+    requestId?: string;
+    source?: string;
+    thread?: string;
+    followUp?: boolean;
+  };
   "inbox.receipts": { after: number };
 };
 

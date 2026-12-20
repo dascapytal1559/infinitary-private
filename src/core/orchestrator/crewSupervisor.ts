@@ -83,6 +83,7 @@ import { ReviewReads } from "./reviewReads";
 import { Reviews } from "./reviews";
 import { ownMergeThread, reworkHold } from "./reworkHold";
 import { RuleNotes, type RuleNotesRules } from "./ruleNotes";
+import { RuleStarts } from "./ruleStarts";
 import { type MergeBehind, SettleFacts } from "./settleCardFacts";
 import { createSettleOwners, type SettleOwners } from "./settleOwners";
 import { CrewStarts } from "./starts";
@@ -206,6 +207,8 @@ export class CrewSupervisor {
   readonly postures: WorkPostures;
   /** A started task's hold that an event ends sooner, through a one-run Automation rule (INF-5145). */
   readonly holdRules: HoldRules;
+  /** The tasks Automation rules start by themselves (docs/automation.md, "A rule that starts a task"). */
+  readonly ruleStarts: RuleStarts;
   private recoveredPendingSettles = false;
   /** Every running program (INF-799 piece 2, docs/programs.md). */
   private readonly programs: ProgramRunner;
@@ -718,6 +721,7 @@ export class CrewSupervisor {
       wordsOf: (taskId) => this.appToolWordsOf(taskId),
       ruleNotesSection: (taskId) =>
         this.ruleNotes?.briefSection(taskId) ?? Promise.resolve(undefined),
+      ruleEventSection: (taskId) => this.ruleStarts.briefSection(taskId),
     });
     this.reviews = new Reviews(options, {
       now: this.now,
@@ -833,6 +837,16 @@ export class CrewSupervisor {
       bounded: (program, calls) => this.crewPrograms.programBounded(program, calls),
     });
     const serveability = serveabilityOf(options);
+    this.ruleStarts = new RuleStarts({
+      tasks: options.tasks,
+      now: this.now,
+      plan: (input) => this.intake.plan(input, undefined, true),
+      announcePlanned: (records) => this.intake.announcePlanned(records),
+      sweepGates: (at) => this.watch.sweepGates(at),
+      recordEvent: (taskId, wake) => this.steer.recordEvent(taskId, wake),
+      deliverEvent: (taskId, wake) => this.steer.deliverEvent(taskId, wake),
+      noteWords: (taskId, text) => options.integrations?.noteWords?.(taskId, text),
+    });
     this.holdRules = new HoldRules({
       tasks: options.tasks,
       sweep: () => void this.watch.sweepGates(this.now()),

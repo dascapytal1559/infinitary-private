@@ -454,6 +454,8 @@
     <string name="automationDaysWeekdays">W dni robocze</string>
     <string name="automationDaysWeekends">W weekendy</string>
     <string name="automationEventsSkipped">Pominięte zdarzenia</string>
+    <string name="automationFilterSource">Źródło (jedno słowo, puste – dowolne)</string>
+    <string name="automationFollowUpNoTask">To była kontynuacja, a dla jej wątku nie było otwartego zadania, więc żadne się nie rozpoczęło.</string>
     <string name="automationKeptOffer">Automatyzacja odpowiada teraz na „%2$s” wyborem „%1$s”, bez karty – %3$s</string>
     <string name="automationLooksFailing">Od %1$s nie udało się żadne sprawdzenie nowych zdarzeń, więc nic nowego nie dociera do twojego pierwszego oficera. Automatyzacja ruszy sama, gdy tylko sprawdzenie się powiedzie.</string>
     <string name="automationLooksFailingAnswer">Najnowsza odpowiedź: %1$s</string>
@@ -483,6 +485,7 @@
     <string name="automationPanelUnreadable">Nie można teraz odczytać twoich automatyzacji.</string>
     <string name="automationPanelUnreadableSummary">nie można odczytać</string>
     <string name="automationRunAlsoSkipped">pominięto: %1$s</string>
+    <string name="automationRunByItself">Ta automatyzacja zajęła się tym sama, bez twojego pierwszego oficera.</string>
     <string name="automationRunFound">Znaleziono: %1$s</string>
     <plurals name="automationRunSkipped">
         <item quantity="one">%1$s zdarzenie, %2$s</item>
@@ -492,11 +495,33 @@
     </plurals>
     <string name="automationRunSkippedState">Pominięto</string>
     <string name="automationScreenedNote">Nie wysłano do twojego pierwszego oficera: model decyzji uznał, że te zdarzenia wyraźnie nie spełniają warunku „Tylko jeśli” tej automatyzacji.</string>
+    <string name="automationSourceOneWord">Źródło to jedno słowo z liter łacińskich, cyfr i znaków . _ : @ / + -, najwyżej 128 znaków.</string>
+    <string name="automationStartTaskNeedsEvent">Tylko automatyzacja uruchamiana, gdy coś się wydarzy, może rozpocząć zadanie.</string>
+    <string name="automationStartTaskNeedsProject">Wybierz projekt, do którego należą jej zadania.</string>
+    <string name="automationStartTaskNoOnlyIf">Automatyzacja, która rozpoczyna zadanie, rozpoczyna je dla każdego zdarzenia. Najpierw wyczyść „Tylko jeśli”.</string>
+    <string name="automationStartTaskNoRepository">Ten projekt nie ma repozytorium, więc nie może mieć zadania. Wybierz inny projekt.</string>
+    <string name="automationStartTaskUpdateApp">Ta automatyzacja rozpoczyna zadanie, czego ta wersja aplikacji nie umie pokazać. Zaktualizuj aplikację, aby ją zmienić.</string>
+    <string name="automationStartTaskUpdateHome">Zanim automatyzacja zacznie rozpoczynać zadania, zaktualizuj Infinitary na komputerze, na którym działa twój pierwszy oficer.</string>
     <string name="automationStateCompleted">Zakończona</string>
     <string name="automationStateDraft">Wersja robocza</string>
     <string name="automationStateEnabled">Działa</string>
     <string name="automationStateFailing">Nie działa</string>
     <string name="automationStatePaused">Na pauzie</string>
+    <string name="automationTaskGets">Członek załogi dostaje</string>
+    <string name="automationTaskKind">Rodzaj pracy</string>
+    <string name="automationTaskKindAnswer">Odpowiedź bez żadnych zmian</string>
+    <string name="automationTaskKindChange">Wprowadzenie zmiany</string>
+    <string name="automationTaskMissed">Jeśli aplikacja Infinitary jest zamknięta lub komputer jest uśpiony, to, co nadeszło w tym czasie, rozpocznie swoje zadania po wznowieniu pracy.</string>
+    <string name="automationTaskMissedThere">Jeśli aplikacja Infinitary na komputerze %1$s jest zamknięta lub komputer jest uśpiony, to, co nadeszło w tym czasie, rozpocznie swoje zadania po wznowieniu pracy.</string>
+    <string name="automationTaskPrompt">Powiedz członkowi załogi</string>
+    <string name="automationTaskRules">Zasady, których trzyma się zadanie</string>
+    <string name="automationTaskRulesPlaceholder">Jedna zasada w wierszu</string>
+    <string name="automationTaskSends">Ta wiadomość i zdarzenie trafiają do twojej subskrypcji AI w rozmowie nowego zadania. Zadanie rozpoczyna się od razu i stosuje ustawienia swojego projektu.</string>
+    <string name="automationTaskWritePrompt">Napisz, co powiedzieć członkowi załogi.</string>
+    <string name="automationThen">Potem</string>
+    <string name="automationThenFirstMate">Obudź pierwszego oficera</string>
+    <string name="automationThenTask">Rozpocznij zadanie</string>
+    <string name="automationThenTaskNote">Każde zdarzenie samo rozpoczyna zadanie, bez twojego pierwszego oficera. Późniejsze zdarzenie z tego samego wątku trafia do zadania, które jest dla niego jeszcze otwarte.</string>
     <string name="automationWaitsFor">Tylko jeśli</string>
     <string name="automationWaitsForNote">Twój pierwszy oficer reaguje tylko na zdarzenia, które spełniają ten warunek. Gdy w Ustawieniach włączony jest filtr zdarzeń, zdarzenie, które wyraźnie go nie spełnia, omija twojego pierwszego oficera, ale nadal trafia do historii tej automatyzacji.</string>
     <string name="automationWaitsForPlaceholder">Każde zdarzenie</string>
@@ -5385,6 +5410,7 @@
     <string name="recordGoCaptain">zielone światło dało mu twoje „Uruchom”</string>
     <string name="recordGoFirstmate">zielone światło dał mu twój pierwszy oficer</string>
     <string name="recordGoQueued">dodano je do kolejki, więc dostanie zielone światło, gdy skończy się jego oczekiwanie</string>
+    <string name="recordGoRule">zielone światło dała mu włączona przez ciebie automatyzacja</string>
     <plurals name="recordHandoffCard">
         <item quantity="one">W rundzie recenzji %3$s dla wersji %2$s znaleziono %1$s pytanie do ciebie; aplikacja przekazała je recenzentowi, aby zadał je na karcie.</item>
         <item quantity="few">W rundzie recenzji %3$s dla wersji %2$s znaleziono %1$s pytania do ciebie; aplikacja przekazała je recenzentowi, aby zadał je na karcie.</item>
@@ -5545,6 +5571,8 @@
     <string name="recordSourceGone">To historyczne źródło nie jest już dostępne.</string>
     <string name="recordStart">Uruchom</string>
     <string name="recordStartAgain">Uruchom ponownie</string>
+    <string name="recordStartedByRule">Rozpoczęte przez automatyzację „%1$s”</string>
+    <string name="recordStartedByUnnamedRule">Rozpoczęte przez automatyzację</string>
     <string name="recordStarting">Uruchamianie</string>
     <string name="recordSwitchKeep">Zostaw %1$s</string>
     <string name="recordSwitchNow">Przełącz teraz</string>

@@ -438,6 +438,8 @@
     <string name="automationDaysWeekdays">Werktags</string>
     <string name="automationDaysWeekends">Am Wochenende</string>
     <string name="automationEventsSkipped">Übersprungene Ereignisse</string>
+    <string name="automationFilterSource">Quelle (ein Wort, leer für jede)</string>
+    <string name="automationFollowUpNoTask">Das war eine Folgemeldung, und für ihren Verlauf war keine Aufgabe offen, also wurde keine gestartet.</string>
     <string name="automationKeptOffer">Automatisierung beantwortet „%2$s“ jetzt mit „%1$s“, ohne Karte - %3$s</string>
     <string name="automationLooksFailing">Jede Suche nach neuen Ereignissen schlägt seit %1$s fehl, daher erreicht deinen ersten Offizier nichts Neues. Sie läuft von selbst wieder, sobald eine Suche gelingt.</string>
     <string name="automationLooksFailingAnswer">Die neueste Antwort: %1$s</string>
@@ -461,6 +463,7 @@
     <string name="automationPanelUnreadable">Deine Automatisierungen können gerade nicht gelesen werden.</string>
     <string name="automationPanelUnreadableSummary">nicht lesbar</string>
     <string name="automationRunAlsoSkipped">%1$s übersprungen</string>
+    <string name="automationRunByItself">Diese Automatisierung hat es selbst erledigt, ohne deinen ersten Offizier.</string>
     <string name="automationRunFound">Gefunden: %1$s</string>
     <plurals name="automationRunSkipped">
         <item quantity="one">%1$s Ereignis, %2$s</item>
@@ -468,11 +471,33 @@
     </plurals>
     <string name="automationRunSkippedState">Übersprungen</string>
     <string name="automationScreenedNote">Nicht an deinen ersten Offizier gesendet: Das Entscheidungsmodell hat diese Ereignisse als eindeutig nicht passend zur Nur-wenn-Bedingung dieser Automatisierung gelesen.</string>
+    <string name="automationSourceOneWord">Eine Quelle ist ein Wort aus lateinischen Buchstaben, Ziffern und . _ : @ / + -, höchstens 128 Zeichen.</string>
+    <string name="automationStartTaskNeedsEvent">Nur eine Automatisierung, die läuft, wenn etwas passiert, kann eine Aufgabe starten.</string>
+    <string name="automationStartTaskNeedsProject">Wähl das Projekt, zu dem ihre Aufgaben gehören.</string>
+    <string name="automationStartTaskNoOnlyIf">Eine Automatisierung, die eine Aufgabe startet, startet eine für jedes Ereignis. Leer zuerst „Nur wenn“.</string>
+    <string name="automationStartTaskNoRepository">Dieses Projekt hat kein Repository und kann deshalb keine Aufgabe aufnehmen. Wähl ein anderes Projekt.</string>
+    <string name="automationStartTaskUpdateApp">Diese Automatisierung startet eine Aufgabe, was diese Version der App nicht anzeigen kann. Aktualisiere die App, um sie zu ändern.</string>
+    <string name="automationStartTaskUpdateHome">Aktualisiere Infinitary auf dem Computer, auf dem dein erster Offizier lebt, bevor du eine Automatisierung eine Aufgabe starten lässt.</string>
     <string name="automationStateCompleted">Fertig</string>
     <string name="automationStateDraft">Entwurf</string>
     <string name="automationStateEnabled">Läuft</string>
     <string name="automationStateFailing">Schlägt fehl</string>
     <string name="automationStatePaused">Pausiert</string>
+    <string name="automationTaskGets">Das Crewmitglied bekommt</string>
+    <string name="automationTaskKind">Art der Arbeit</string>
+    <string name="automationTaskKindAnswer">Antworten, ohne etwas zu ändern</string>
+    <string name="automationTaskKindChange">Etwas ändern</string>
+    <string name="automationTaskMissed">Wenn Infinitary geschlossen ist oder der Computer schläft, startet das in der Zwischenzeit Eingetroffene seine Aufgaben, sobald er zurück ist.</string>
+    <string name="automationTaskMissedThere">Wenn Infinitary auf %1$s geschlossen ist oder der Computer schläft, startet das in der Zwischenzeit Eingetroffene seine Aufgaben, sobald er zurück ist.</string>
+    <string name="automationTaskPrompt">Sag dem Crewmitglied</string>
+    <string name="automationTaskRules">Regeln für die Aufgabe</string>
+    <string name="automationTaskRulesPlaceholder">Eine Regel pro Zeile</string>
+    <string name="automationTaskSends">Diese Nachricht und das Ereignis gehen an dein KI-Abo, in der Unterhaltung der neuen Aufgabe. Die Aufgabe startet sofort und folgt den Einstellungen ihres Projekts.</string>
+    <string name="automationTaskWritePrompt">Schreib, was das Crewmitglied erfahren soll.</string>
+    <string name="automationThen">Dann</string>
+    <string name="automationThenFirstMate">Deinen ersten Offizier wecken</string>
+    <string name="automationThenTask">Eine Aufgabe starten</string>
+    <string name="automationThenTaskNote">Jedes Ereignis startet von selbst eine Aufgabe, ohne deinen ersten Offizier. Ein späteres Ereignis im selben Verlauf geht an die Aufgabe, die dafür noch offen ist.</string>
     <string name="automationWaitsFor">Nur wenn</string>
     <string name="automationWaitsForNote">Dein erster Offizier handelt nur bei Ereignissen, die dies erfüllen. Solange die Ereignisprüfung in den Einstellungen an ist, überspringt ein Ereignis, das dies eindeutig nicht erfüllt, deinen ersten Offizier und steht weiter im Verlauf dieser Automatisierung.</string>
     <string name="automationWaitsForPlaceholder">Jedes Ereignis</string>
@@ -5027,6 +5052,7 @@
     <string name="recordGoCaptain">dein Starten hat es freigegeben</string>
     <string name="recordGoFirstmate">dein erster Offizier hat es freigegeben</string>
     <string name="recordGoQueued">du hast es eingereiht, das gibt es frei, sobald seine Wartezeiten enden</string>
+    <string name="recordGoRule">die Automatisierung, die du eingeschaltet hast, hat es freigegeben</string>
     <plurals name="recordHandoffCard">
         <item quantity="one">Review-Runde %3$s bei %2$s fand %1$s Frage an dich; die App hat sie an den Reviewer geschickt, der sie dir auf einer Karte stellt.</item>
         <item quantity="other">Review-Runde %3$s bei %2$s fand %1$s Fragen an dich; die App hat sie an den Reviewer geschickt, der sie dir auf einer Karte stellt.</item>
@@ -5161,6 +5187,8 @@
     <string name="recordSourceGone">Diese frühere Quelle ist nicht mehr verfügbar.</string>
     <string name="recordStart">Starten</string>
     <string name="recordStartAgain">Erneut starten</string>
+    <string name="recordStartedByRule">Gestartet von der Automatisierung „%1$s“</string>
+    <string name="recordStartedByUnnamedRule">Gestartet von einer Automatisierung</string>
     <string name="recordStarting">Startet</string>
     <string name="recordSwitchKeep">%1$s behalten</string>
     <string name="recordSwitchNow">Jetzt wechseln</string>

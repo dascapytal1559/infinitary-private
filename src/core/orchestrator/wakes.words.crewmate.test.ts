@@ -1502,6 +1502,34 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         "Held batch member INF-42 at 3333333333333333333333333333333333333333 could not be carried in the held batch: its pushed branch is no longer at the approved version. Nothing was pushed and the batch stays held at 2222222222222222222222222222222222222222. Send INF-42 back from the held batch with check_change batch.sendBack, or ask the first mate with report needs_firstmate to try the held batch again if the cause can clear.",
     },
   ],
+  // The approved plan for rules that start a task: a later note on the thread reaches the open task.
+  "automation-event": [
+    {
+      name: "a later event on the thread",
+      wake: {
+        facts: {
+          kind: "automation-event",
+          rule: "Order alerts",
+          id: "alert-5f22",
+          event: "[[the event between its marks]]",
+        },
+      },
+      words:
+        'Another event arrived on the thread this task was started for, from the automation "Order alerts".\nEvent id: alert-5f22\n[[the event between its marks]]\nWeigh it in the work you are doing; nothing else was started for it.',
+    },
+    {
+      name: "a follow-up from an unnamed rule, with no word it may be named by",
+      wake: {
+        facts: {
+          kind: "automation-event",
+          followUp: true,
+          event: "[[the event between its marks]]",
+        },
+      },
+      words:
+        "Another event arrived on the thread this task was started for. Its sender marked it a follow-up, such as word that the matter is over.\n[[the event between its marks]]\nWeigh it in the work you are doing; nothing else was started for it.",
+    },
+  ],
   "quiet-look": [
     {
       name: "a check-back's look names it and when it is due (INF-11333's tried words)",

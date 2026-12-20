@@ -82,6 +82,29 @@ The task's timeline keeps that steer with a note in place of each fenced passage
 Whatever ends the hold first takes the rule away: `hold` null, any turn of the task, the hold's own time, a new hold, or the task's close; `HoldRules` reads the task's gate on every task change and deletes each waiting rule its gate no longer names, so no path keeps a rule of its own.
 A run whose hold already ended, or was replaced, ends nothing.
 
+## A rule that starts a task
+
+An event rule may end by starting a task instead of waking the first mate (`startTask` on the rule, `schedules.start_task`; `RuleStarts` in `src/core/orchestrator/ruleStarts.ts`, `Scheduler.startTasks`).
+It is for an event whose work is known before it arrives, so the work begins without waiting for a first mate turn.
+The rule saves the task's words as its prompt, its project, the rules the task must keep (`constraints`: `read-only` for an answer, `operation` for an effect, `free` for the owner's own words), and its priority.
+
+- Only a rule with a repository in its project is saved with this ending, and only on an event: a clock rule, a put-off's and a hold's rule are refused.
+  It takes no Only if, since only the first mate reads one; the source or another filter says which events it is for.
+- Turning the rule on is the go for every task it starts (`TaskStarts.recordGo`, asked by `rule`), so the ready sweep starts them with no `ready-start` wake (`docs/task-graph.md`, "A queued task's go").
+  The first mate makes or changes such a rule through `automation-edit`'s `startTask`, and one it drafts waits for the captain's turn-on as any draft does.
+- Each event is a run of its own, recorded in one transaction with the task it filed and the go (`TaskService.together`), and the cursor moves with the last, so a quit leaves both or neither and the next look takes up the events not yet recorded.
+  The run is handled at once, naming the task, and counts in the rule's history; nothing limits how many it starts.
+- An event may name its thread, what it is about (`thread`, `--thread` on `infinitary-axi note`).
+  While a task this rule started for that thread is open, a later event goes to that task as an `automation-event` steer instead of starting another, whatever the task is doing.
+  The thread is matched within the one rule, and a task started again keeps it (`TaskCapture.openThreadTask`).
+  An event marked a follow-up (`followUp`, `--follow-up`) joins that task and never starts one: with none open, its run is handled and says so.
+- The event's words are never the task's: the goal's first line is `Event id:` and one checked word (`EVENT_WORD`: the sender's request id, else the integration's id), then the rule's saved words.
+  The brief carries the event after the goal, fenced as data from outside, read from the run as the crewmate starts; the brief's receipt, the timeline and every approval keep only a stand-in for it (`docs/integrations.md`, "Data from outside").
+- A start that cannot be filed, such as when the project's repository was removed, wakes the first mate once with the reason, the event and the words the task would have had, and nothing tries it again.
+  A start filed that finds no room waits and begins by itself, as any start with a go does (`docs/task-graph.md`, "A start that found no room").
+- The task's origin is the rule, shown by its name, and its reports go to the first mate ("A run's card").
+- A view from before this ending never sees such a rule and cannot turn it on, since its review would say the first mate is told (`src/core/connection/automationCompatibility.ts`).
+
 ## A rule that starts a plan's part
 
 A plan's part can wait for an outside event before it starts (`docs/task-graph.md`, "A part that waits for an outside event"): once `start_plan` filed the part held on a gate with no time, `HoldRules.watchStart` saves a one-run event rule tied to the part, as a hold's rule is, with a prompt naming the part and what it waits for, and names the rule in the gate's `ref`.
@@ -149,6 +172,7 @@ Settings → Automation lists the rules on the left, with New automation at the 
 - **The header**: the rule's name as the title, then its state with its dot (Failing in red), its schedule, its next run and who set it up, and Pause or Resume, which acts at once.
   One note under it says why a failing rule gets nothing new, that a stopped rule waits for its integration, that a rule comes with the Heartbeat runbook ("The heartbeat"), or that a draft never runs.
 - **Setup**: Name and Project in one row; one When group holding the kind, its time, the time zone, the weekdays, and an event with its filters and Only if, under one caption that says what is missing, else the next three runs, else how often the app looks; the prompt with one button per schedule detail; Preview, which opens what the rule will do in place; and a foot with Save, lit once something changed, and Discard changes, or a draft's Turn on… and Save draft, with Delete at the far end asking once as Delete for good.
+  An event rule's Setup has Then, which says whether the first mate is told or a task starts; a task adds Kind of work, Priority and Rules the task keeps, and takes Only if away.
 - **History** and **Notes**, each its own tab beside Setup, one Tab stop moved between with the arrow keys.
   Every tab stays drawn while another is shown, so unsaved edits survive a switch; a new automation, not saved yet, has Setup alone.
 
@@ -440,5 +464,6 @@ A field the event marks `required` must be named: the scheduler refuses a rule t
 GitHub's run events declare `repository` (required), `workflow` and `branch` (`docs/integrations.md`, "GitHub's events").
 Slack's `thread_replied` declares `thread` (required) and `from`, `message_posted` declares `channel` (required) and `from`, and `mentioned` declares `channel` (`docs/integrations.md`, "Slack's events").
 An X row's `mentioned` declares `from`, an X handle (`docs/integrations.md`, "X's events").
+The inbox's `event_arrived` declares `source`, the one word a note's `--source` named; a note that names none or another is passed by.
 Gmail's `message_received` declares `search`, Gmail's own search words that the look adds to its search; an empty value fires for every new mail.
 An event may declare a save check (`checkFilter`): the scheduler refuses a rule whose filter it answers with a problem, and shows those words, as for Gmail search words that would leave the look's parentheses.

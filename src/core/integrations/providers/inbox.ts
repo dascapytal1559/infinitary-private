@@ -14,9 +14,11 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
+import { EVENT_WORD } from "@shared/automation";
 import { escapeHtml } from "@shared/cardBodyMarkup";
 import { type Card, FIRSTMATE_CARD_META } from "@shared/cards";
 import { formatDateTime } from "@shared/i18n/format";
+import * as m from "@shared/i18n/messages.generated";
 import { INBOX_WORDS, type IntegrationDoorView } from "@shared/integrations";
 import { AXI_KEY_HEADER } from "../../axi/protocol";
 import type { IntegrationBinding, IntegrationEventItem, IntegrationEventSpec } from "../binding";
@@ -52,6 +54,9 @@ import { INFINITARY_COMMAND } from "../commandWords";
  * Data section, removes the folder.
  */
 
+// i18n-exempt: the end of a refusal served to the program or agent that named the word
+const ONE_WORD = "is one word of letters, digits and . _ : @ / + -, at most 128.";
+
 export const INBOX_EVENT: IntegrationEventSpec = {
   name: "event_arrived",
   label: "An event arrives",
@@ -59,6 +64,17 @@ export const INBOX_EVENT: IntegrationEventSpec = {
     "Each event a program on this computer drops into the inbox with infinitary-axi note; the summary is where it came from, when the program named it, and its words.",
   every: 1,
   atOnce: true,
+  filters: [
+    {
+      name: "source",
+      // i18n-exempt: served to agents; Settings words it (FILTER_LABELS in automationParts.tsx)
+      label: "Source",
+    },
+  ],
+  checkFilter: (filter) =>
+    filter?.source === undefined || EVENT_WORD.test(filter.source)
+      ? undefined
+      : m.automationSourceOneWord(),
 };
 
 /** The label an event's words reach every agent under (docs/integrations.md, "Data from outside"). */
@@ -70,9 +86,6 @@ export const INBOX_ID = "inbox";
 /** How many receipts one read answers; its `next` cursor reads on. */
 const RECEIPTS_PAGE = 100;
 
-/** A request id or a source as a program names it: one short word of safe characters. */
-const WORD = /^[A-Za-z0-9._:@/+-]{1,128}$/;
-
 type EventLine = {
   seq: number;
   type: "event";
@@ -81,6 +94,8 @@ type EventLine = {
   text: string;
   request_id?: string;
   source?: string;
+  thread?: string;
+  follow_up?: true;
 };
 type HandledLine = { seq: number; type: "handled"; id: string; at: number };
 type Line = EventLine | HandledLine;
@@ -104,9 +119,20 @@ export type InboxReceiptLine = {
   source?: string;
 };
 
+/** An event as a program drops it; every field but its words is one `EVENT_WORD` or a switch. */
+export type InboxNote = {
+  text: string;
+  requestId?: string;
+  source?: string;
+  /** What it is about: while a task a rule started for the thread is open, the event goes to it. */
+  thread?: string;
+  /** It joins its thread's open task and never starts one. */
+  followUp?: boolean;
+};
+
 /** What a program may ask of the inbox through its door: drop, and read receipts. */
 export type InboxDoor = {
-  note: (input: { text: string; requestId?: string; source?: string }) => InboxReceipt;
+  note: (input: InboxNote) => InboxReceipt;
   receipts: (after: number) => { receipts: InboxReceiptLine[]; cursor: number; more: boolean };
   /** The door ran the command's old name from this working folder: kept as its last use. */
   oldNameRan: (cwd: string) => void;
@@ -350,12 +376,16 @@ export class Inbox {
         text: `The inbox has no actions: an event arrives through ${INFINITARY_COMMAND} note, and a rule listens to it.`,
         refused: "invalid",
       }),
-      look: async (_id, _event, cursor) => this.look(cursor),
+      look: async (_id, _event, cursor, filter) => this.look(cursor, filter?.source),
       close: async () => this.close(),
     };
   }
 
-  private look(cursor: string | null): {
+  /** With `source`, only the events named exactly that one; the cursor passes the rest by. */
+  private look(
+    cursor: string | null,
+    source?: string,
+  ): {
     cursor: string;
     items: IntegrationEventItem[];
     resynced?: boolean;
@@ -369,12 +399,14 @@ export class Inbox {
     return {
       cursor: last,
       items: lines.flatMap((line) =>
-        line.type === "event" && line.seq > from ? [{ id: line.id, summary: summaryOf(line) }] : [],
+        line.type === "event" && line.seq > from && (source === undefined || line.source === source)
+          ? [itemOf(line)]
+          : [],
       ),
     };
   }
 
-  private note(input: { text: string; requestId?: string; source?: string }): InboxReceipt {
+  private note(input: InboxNote): InboxReceipt {
     if (!this.on)
       throw new Error(`${INFINITARY_COMMAND} is off: turn it on in Settings → Integrations.`);
     const text = input.text.trim();
@@ -382,11 +414,14 @@ export class Inbox {
     for (const [name, value] of [
       ["request id", input.requestId],
       ["source", input.source],
+      ["thread", input.thread],
     ] as const)
-      if (value !== undefined && !WORD.test(value))
-        throw new Error(
-          `The ${name} is one word of letters, digits and . _ : @ / + -, at most 128.`,
-        );
+      if (value !== undefined && !EVENT_WORD.test(value))
+        // i18n-exempt: a refusal served to the program or agent that sent the note
+        throw new Error(`The ${name} ${ONE_WORD}`);
+    if (input.followUp && input.thread === undefined)
+      // i18n-exempt: a refusal served to the program or agent that sent the note
+      throw new Error("A follow-up needs the thread it follows: name it with --thread.");
     const lines = this.lines();
     const listening = this.wake.listening();
     const earlier =
@@ -402,6 +437,8 @@ export class Inbox {
       text,
       ...(input.requestId !== undefined ? { request_id: input.requestId } : {}),
       ...(input.source !== undefined ? { source: input.source } : {}),
+      ...(input.thread !== undefined ? { thread: input.thread } : {}),
+      ...(input.followUp ? { follow_up: true as const } : {}),
     };
     this.append(event);
     // A bridge expects its answer in seconds: the rules look now, not at the next minute.
@@ -563,6 +600,17 @@ export class Inbox {
       return false;
     }
   }
+}
+
+/** An event as a look answers it: its words in the summary, its sender's own words beside it. */
+function itemOf(line: EventLine): IntegrationEventItem {
+  return {
+    id: line.id,
+    summary: summaryOf(line),
+    ...(line.request_id !== undefined ? { ref: line.request_id } : {}),
+    ...(line.thread !== undefined ? { thread: line.thread } : {}),
+    ...(line.follow_up ? { followUp: true } : {}),
+  };
 }
 
 function summaryOf(line: EventLine): string {

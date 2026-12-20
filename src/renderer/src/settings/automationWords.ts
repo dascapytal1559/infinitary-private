@@ -5,8 +5,9 @@ import type {
   AutomationRun,
   AutomationSave,
   AutomationSpec,
+  AutomationStartTask,
 } from "@shared/automation";
-import { fillScheduleDetails } from "@shared/automation";
+import { fillScheduleDetails, startTaskWords } from "@shared/automation";
 import {
   automationClockWords,
   automationDateWords,
@@ -23,6 +24,9 @@ import * as m from "@shared/i18n/messages.generated";
  */
 
 export const AUTOMATION_MIN_MINUTES = 15;
+
+/** What a started task does: a change, an answer that changes nothing, or an effect. */
+export type TaskKind = "change" | "read-only" | "operation";
 
 export type RuleForm = {
   id?: string;
@@ -48,6 +52,17 @@ export type RuleForm = {
   filter: Record<string, string>;
   /** What an event rule waits for, in words; empty for every event (docs/automation.md, "The event screen"). */
   waitsFor: string;
+  /** What an event rule does: wake the first mate, or start a task (docs/automation.md, "A rule that starts a task"). */
+  ending: "first-mate" | "task";
+  /** The task's kind of work, and the words its typed constraint was saved with, which the form keeps as they are. */
+  taskKind: TaskKind;
+  taskKindText?: string;
+  /** Its priority as the select holds it, 0 to 3; 2 is normal. */
+  taskPriority: string;
+  /** The rules it keeps, one on each line. */
+  taskRules: string;
+  /** A saved rule that starts a task: waking the first mate instead is then a change the save must say. */
+  startedTask: boolean;
   prompt: string;
   /** Empty for none. */
   projectId: string;
@@ -67,6 +82,48 @@ export function knownZones(): string[] {
   return Intl.supportedValuesOf("timeZone");
 }
 
+const NORMAL_PRIORITY = "2";
+
+/** The task an event rule starts, as the form holds it; blank for a rule that starts none. */
+function taskFormOf(
+  start: AutomationStartTask | undefined,
+): Pick<
+  RuleForm,
+  "ending" | "taskKind" | "taskKindText" | "taskPriority" | "taskRules" | "startedTask"
+> {
+  const typed = start?.constraints?.find((one) => one.kind !== "free");
+  const rules = (start?.constraints ?? []).flatMap((one) =>
+    one.kind === "free" && one.text ? [one.text.replace(/\s*\n\s*/g, " ")] : [],
+  );
+  return {
+    ending: start ? "task" : "first-mate",
+    taskKind: typed && typed.kind !== "free" ? typed.kind : "change",
+    ...(typed?.text ? { taskKindText: typed.text } : {}),
+    taskPriority: String(start?.priority ?? NORMAL_PRIORITY),
+    taskRules: rules.join("\n"),
+    startedTask: start !== undefined,
+  };
+}
+
+/** The task the form has an event start; undefined when the rule wakes the first mate. */
+export function startTaskOf(form: RuleForm): AutomationStartTask | undefined {
+  if (form.kind !== "event" || form.ending !== "task") return undefined;
+  const rules = form.taskRules
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const constraints = [
+    ...(form.taskKind === "change"
+      ? []
+      : [{ kind: form.taskKind, ...(form.taskKindText ? { text: form.taskKindText } : {}) }]),
+    ...rules.map((text) => ({ kind: "free" as const, text })),
+  ];
+  return {
+    ...(constraints.length ? { constraints } : {}),
+    ...(form.taskPriority === NORMAL_PRIORITY ? {} : { priority: Number(form.taskPriority) }),
+  };
+}
+
 export function blankForm(): RuleForm {
   return {
     name: "",
@@ -80,6 +137,11 @@ export function blankForm(): RuleForm {
     event: "",
     filter: {},
     waitsFor: "",
+    ending: "first-mate",
+    taskKind: "change",
+    taskPriority: NORMAL_PRIORITY,
+    taskRules: "",
+    startedTask: false,
     prompt: "",
     projectId: "",
     reconnect: false,
@@ -115,6 +177,7 @@ export function formOf(rule: AutomationRule): RuleForm {
     event: spec.kind === "event" ? `${spec.integration}/${spec.event}` : "",
     filter: spec.kind === "event" ? (spec.filter ?? {}) : {},
     waitsFor: spec.kind === "event" ? (spec.waitsFor ?? "") : "",
+    ...taskFormOf(rule.startTask),
     prompt: rule.prompt,
     projectId: rule.projectId ?? "",
     // Only a lost connection is picked again by saving; a home older than Use on names no stop.
@@ -132,7 +195,8 @@ export function specOf(form: RuleForm): AutomationSpec | string {
       integration: form.event.slice(0, at),
       event: form.event.slice(at + 1),
       ...(Object.keys(form.filter).length ? { filter: form.filter } : {}),
-      ...(form.waitsFor.trim() ? { waitsFor: form.waitsFor.trim() } : {}),
+      // Only the first mate reads an Only if, so a rule that starts a task keeps none.
+      ...(form.ending !== "task" && form.waitsFor.trim() ? { waitsFor: form.waitsFor.trim() } : {}),
     };
   }
   if (form.kind === "every") {
@@ -192,17 +256,25 @@ export function specOf(form: RuleForm): AutomationSpec | string {
   return { kind: "once", at };
 }
 
+/** What an empty prompt asks for, by who reads it. */
+export function writePromptWords(startsTask: boolean): string {
+  return startsTask ? m.automationTaskWritePrompt() : m.settingsAutomationWritePrompt();
+}
+
 /** The save the form describes; `enable` is the review's Turn on. */
 export function saveOf(form: RuleForm, enable = false): AutomationSave | string {
   const spec = specOf(form);
   if (typeof spec === "string") return spec;
-  if (!form.prompt.trim()) return m.settingsAutomationWritePrompt();
+  const startTask = startTaskOf(form);
+  if (!form.prompt.trim()) return writePromptWords(startTask !== undefined);
+  if (startTask && !form.projectId) return m.automationStartTaskNeedsProject();
   return {
     ...(form.id ? { id: form.id } : {}),
     name: form.name.trim(),
     spec,
     prompt: form.prompt.trim(),
     ...(form.projectId ? { projectId: form.projectId } : {}),
+    ...(startTask ? { startTask } : form.startedTask ? { startTask: null } : {}),
     ...(enable ? { enable: true } : {}),
     ...(form.reconnect && spec.kind === "event" ? { reconnect: true } : {}),
   };
@@ -287,6 +359,8 @@ export function deliveryNote(run: AutomationRun): string | null {
 
 /** When a delivery was handled: the time on the day it was sent, the date otherwise. */
 function handledNote(run: AutomationRun): string {
+  // Only a rule that acts by itself settles its run the moment it fires.
+  if (run.settledAt === run.firedAt) return m.automationRunByItself();
   const at = new Date(run.settledAt ?? run.firedAt);
   return at.toDateString() === new Date(run.firedAt).toDateString()
     ? m.settingsAutomationNoteHandledAt({
@@ -316,7 +390,12 @@ export function eventRunsWords(every: number | undefined): string {
 }
 
 /** The review's word on a time Firstmate is not open for. */
-export function reviewMissedWords(spec: AutomationSpec, where: string | null): string {
+export function reviewMissedWords(
+  spec: AutomationSpec,
+  where: string | null,
+  startsTask = false,
+): string {
+  if (startsTask) return where ? m.automationTaskMissedThere({ where }) : m.automationTaskMissed();
   if (spec.kind === "event")
     return where
       ? m.settingsAutomationMissedEventThere({ where })
@@ -431,7 +510,11 @@ export function previewPrompt(
   prompt: string,
   dates: readonly number[],
   now: number,
+  startsTask = false,
 ): string {
+  // The event itself follows the words, as its brief fences it.
+  if (startsTask)
+    return `${startTaskWords(prompt.trim(), { plannedAt: now, timeZone: hereZone() })}\n\n${AUTOMATION_SHEET_WORDS.eventsPreview}`;
   const first = spec.kind === "event" ? now : dates[0];
   if (first === undefined) return prompt.trim();
   return fillScheduleDetails(prompt.trim(), {
@@ -458,10 +541,51 @@ export function ruleProjectWords(
   return projects.find((one) => one.id === projectId)?.name ?? m.settingsAutomationRemovedProject();
 }
 
+/** The kinds of work a started task may be, as the form's select and the review name them. */
+export function taskKindWords(kind: TaskKind): string {
+  if (kind === "read-only") return m.automationTaskKindAnswer();
+  return kind === "operation" ? m.recordFactOperation() : m.automationTaskKindChange();
+}
+
+/** A task's priorities, most urgent first, as the record names them. */
+export function taskPriorities(): { value: string; label: string }[] {
+  return [
+    { value: "0", label: m.uiTaskPriorityUrgent() },
+    { value: "1", label: m.uiTaskPriorityHigh() },
+    { value: "2", label: m.uiTaskPriorityNormal() },
+    { value: "3", label: m.uiTaskPriorityLow() },
+  ];
+}
+
+/** What a rule that starts a task starts: that it does, and the task's kind, priority and rules. */
+export function startTaskFacts(start: AutomationStartTask | undefined): ReviewFact[] {
+  if (!start) return [];
+  const form = taskFormOf(start);
+  const rules = form.taskRules ? form.taskRules.split("\n") : [];
+  return [
+    {
+      term: m.automationThen(),
+      value: `${m.automationThenTask()}. ${m.automationThenTaskNote()}`,
+      lines: [m.automationThenTask(), m.automationThenTaskNote()],
+    },
+    {
+      term: m.automationTaskKind(),
+      value: [taskKindWords(form.taskKind), form.taskKindText].filter(Boolean).join(": "),
+    },
+    {
+      term: m.uiTaskFactsPriority(),
+      value: taskPriorities().find((one) => one.value === form.taskPriority)?.label ?? "",
+    },
+    ...(rules.length
+      ? [{ term: m.automationTaskRules(), value: rules.join(" "), lines: rules }]
+      : []),
+  ];
+}
+
 /**
  * The Turn on step's review as its facts, in order (docs/automation.md,
  * "Drafts"): the schedule, its zone, an event rule's filters, the project,
- * the next dates, the exact prompt, what it sends and what happens to a
+ * the next dates, what a rule that starts a task starts, the exact prompt, what it sends and what happens to a
  * missed time. `where` names the computer the first mate lives on when
  * another one shows the review. The computer's review and Preview and the
  * phone's page of a rule all draw these; `zoneNote` adds what the zone
@@ -474,12 +598,14 @@ export function reviewFacts(
     prompt: string;
     projectId?: string | undefined;
     listened?: ListenedEvent | undefined;
+    startTask?: AutomationStartTask | null | undefined;
   },
   projects: readonly { id: string; name: string }[],
   where: string | null,
   { zoneNote: withZoneNote = false }: { zoneNote?: boolean } = {},
 ): ReviewFact[] {
   const { spec, listened } = review;
+  const startTask = review.startTask ?? undefined;
   const zone = automationZoneOf(spec);
   const next = review.dates.map((at) => automationDateWords(at, zone));
   const zoneFact = (): ReviewFact => {
@@ -513,15 +639,24 @@ export function reviewFacts(
           value: next.length === 0 ? m.settingsAutomationPassed() : next.join(" · "),
           ...(next.length > 1 ? { lines: next } : {}),
         },
-    { term: m.settingsAutomationFirstMateGets(), value: review.prompt, prompt: true },
+    ...startTaskFacts(startTask),
+    {
+      term: startTask ? m.automationTaskGets() : m.settingsAutomationFirstMateGets(),
+      value: review.prompt,
+      prompt: true,
+    },
     {
       term: m.settingsAutomationWhatItSends(),
-      value:
-        spec.kind === "event"
+      value: startTask
+        ? m.automationTaskSends()
+        : spec.kind === "event"
           ? AUTOMATION_SHEET_WORDS.reviewSendsEvents
           : AUTOMATION_SHEET_WORDS.reviewSends,
     },
-    { term: m.settingsAutomationMissedTime(), value: reviewMissedWords(spec, where) },
+    {
+      term: m.settingsAutomationMissedTime(),
+      value: reviewMissedWords(spec, where, startTask !== undefined),
+    },
   ];
 }
 
