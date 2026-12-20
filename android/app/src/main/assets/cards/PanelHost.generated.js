@@ -298438,13 +298438,14 @@ ${FRAME_KEYBOARD_SCRIPT}
       // i18n-exempt: served only to the first mate, as the read's description (src/core/pi/appReads.ts).
       description: "Each project on batched pull requests: the approved changes in line, the open batch with its checks, the changes left out and the batches that ended in the last day."
     }),
-    // A delivery is handled when a Firstmate turn ends, which no feed line says.
+    // A delivery is handled when a Firstmate turn ends, which no feed line says,
+    // and a run that starts or joins a task has no such turn: its task's timeline says it.
     "automation.history": entry({
       channel: "inf:automation:history",
       args: strictObject({ id: string().min(1) }),
       toRequest: (args) => [args.id],
       invalidate: {
-        events: (event) => event.type === "firstmate_note" || event.type === "personalized" || event.type === "firstmate_state",
+        events: (event) => event.type === "firstmate_note" || event.type === "personalized" || event.type === "firstmate_state" || event.type === "task_event",
         pollMs: 3e4
       },
       description: "One automation rule's recent runs, newest first, each with where its delivery stands."
