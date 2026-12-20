@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, extname, join, normalize, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { chooserBase } from "./left-main.ts";
 import { editedScreenText, screenRanges } from "./screen-journeys.ts";
 import { callsMethod, changedMessages, PRELOAD } from "./window-messages.ts";
 
@@ -1175,16 +1176,17 @@ async function main(): Promise<void> {
     const at = args.indexOf(flag);
     return at >= 0 ? (args[at + 1] ?? fallback) : fallback;
   };
-  const base = value("--base", "origin/main");
+  const head = value("--head", "HEAD");
+  const base = value("--base", chooserBase(head));
   const chosen = args.includes("--named")
     ? named(value("--named", ""))
-    : affected(base, value("--head", "HEAD"));
+    : affected(base, head);
   const reasons = args.includes("--request") ? requested(chosen) : chosen;
   const files = [...reasons.keys()].sort();
   if (args.includes("--plan") || args.includes("--ran")) {
     const ran = args.includes("--ran") ? declaredJourneys(value("--ran", "")) : [];
     const coverage = selectionCoverage(files, ran, readdirSync(join(ROOT, E2E)).filter((file) => file.endsWith(".spec.ts")).map((file) => `${E2E}/${file}`));
-    console.log(JSON.stringify({ base: value("--base", "origin/main"), head: git(["rev-parse", value("--head", "HEAD")]).trim(), ...coverage }, null, 2));
+    console.log(JSON.stringify({ base, head: git(["rev-parse", head]).trim(), ...coverage }, null, 2));
     if (args.includes("--ran") && coverage.missing.length) process.exitCode = 1;
   } else if (args.includes("--json"))
     console.log(JSON.stringify(Object.fromEntries(files.map((file) => [file, reasons.get(file)])), null, 2));

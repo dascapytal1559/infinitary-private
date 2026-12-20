@@ -53,7 +53,7 @@ Record the version, selection reasons, files or parts, required platforms or dev
   A check requiring a CI environment uses `platforms=mac` or `both` instead of equivalent local proof, not in addition.
 - Every edited Vitest file runs three total fresh invocations locally, including Linux-eligible files (the captain's INF-2273 override).
   The pull request's check also runs each one once on Linux ("Notes"), since three changes whose edited tests passed their Mac rounds first failed on Linux in the merge batch (INF-3690's gap 3, the captain's "Yes: start it now"); the three local rounds stay.
-  `pnpm test:repeats --base origin/main --workers <declared workers>` uses the existing changed-path reader and stops at the first failed or interrupted round without retries.
+  `pnpm test:repeats --workers <declared workers>` uses the existing changed-path reader and stops at the first failed or interrupted round without retries.
   A run where every round passed keeps its pass in the working copy's git folder, never in a commit: the working copy's tree as the run started and the selection that passed (`scripts/unit-repeats-pass.ts`).
   A later run reads what changed between that tree and the working copy and runs only what those changes reach: an edited test whose content changed, or that was not among the edited tests that passed, gets its three fresh rounds; an edited test whose content is as it passed but which reads a changed file runs once; an unedited reader runs once when it changed, reads a changed file by the same selector, or was not in the passing selection; the rest stand, and the run's output names the pass it reuses.
   A change to `package.json`, `pnpm-lock.yaml`, `vitest.config.ts` or a file it names by a `./` path, which every run reads without the selector seeing it, makes the pass stand for nothing, and `--full` runs every selected file.
@@ -729,6 +729,7 @@ Biome is handed every changed file and its own configuration picks which of them
 Refresh generated files with their own scripts rather than hand-editing them, including `*.generated.ts`, phone message files, `docs/contract.json` and `CHANGELOG.md`.
 Where the branch left `main` is the newest commit it shares with `origin/main` or the local `main`, so a copy whose changes land on its local `main` and are never pushed still measures only the branch's own files (`baseRef`).
 On `main` itself only `origin/main` counts, so its unpushed commits are still checked.
+`pnpm test:repeats` and the journey, probe and phone choosers start there too when run with no `--base` (`chooserBase`, `scripts/left-main.ts`); a workflow names its own base.
 A checkout with no main branch to compare with, such as main's own check of a push, counts as having nothing committed since main, so its release-notes check waits.
 Every step measures from the base the branch check's `Find the change's base` step would find ("A pushed branch"; `changeBase`): where the branch left `main`, or, for a branch rebuilt on a batch's version or a practice version, that version, so its changed files, release-notes check, size headroom, phone contract flag and raw-words count read only the branch's own commits (INF-9183).
 The branch check skips its steps on such a branch, while this command still runs them from that version, so the push has its proof.
@@ -1571,7 +1572,7 @@ So a journey the change only reaches some other way, by a word, a helper most jo
 
 The journeys the chooser lists are not requested after the branch check: its `journeys` job calls `journeys.yml` as soon as the short `journeys-list` job has read the list (without waiting for the rest of `code-checks`), beside the branch check's other jobs, with the listed files, `platforms=both` and `mac_once` when the change edits one of them (INF-11058's velocity review of Dec 9, the captain's pick "Repo rule: run a change's listed journeys beside its branch check"; INF-12050's velocity review of Dec 11, "Repo rule: start a change's journeys once its list is known"); if `code-checks` fails, `cancel-journeys` enters `journeys`'s concurrency group with `cancel-in-progress` to cancel it.
 It runs on every push whose list has no earlier proof, and a crewmate requests those journeys by hand only to prove a version the push did not run.
-Before pushing, run `node scripts/affected-journeys.ts --request --base origin/main` from the committed head you intend to push.
+Before pushing, run `node scripts/affected-journeys.ts --request` from the committed head you intend to push.
 Its plain output keeps the CI file list on stdout and prints a local Mac command on stderr for each selected file with an `@mac-only` case.
 Run every new or edited `@mac-only` case locally on a Mac at that exact head, before pushing it, and record the head, selected files and result in the push report.
 The local command runs only the tagged cases in the named file; it does not replace CI's `mac_once` round of the edited file's other cases.
@@ -1642,7 +1643,7 @@ A failure there is retried the same way, and the whole affected selection then r
 
 A pushed branch's check calls `journeys.yml` with the journeys its change lists, beside its other jobs ("What a task branch requests"); that run is an edited journey's three rounds and its Mac round.
 A crewmate requests journeys by hand only to prove a version the push did not run, and the other journeys its change reaches wait for the swept batch.
-`node scripts/affected-journeys.ts --base origin/main` lists the journeys a change reaches, which tells its author what the swept batch will check.
+`node scripts/affected-journeys.ts` lists the journeys a change reaches, which tells its author what the swept batch will check.
 A whole selection is the swept batch's and main's, never pruned by hand (INF-2394 measure 2): `--plan` reads its route, a sweep above 40 files, and `--ran "<files>"` compares it with the files that ran, exiting nonzero on missing coverage.
 Neither is a task branch's duty, and no listed-versus-run record is kept for one.
 INF-2539 removed the pull request selection from `journeys.yml`, its Linux starter job included; a request names its journeys ("Journeys on request").
