@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "phone-composer-closing-brace-exclusion",
-      "reason": "Build repair only: the iPhone and iPad message box regains a closing brace an upstream merge dropped, so the app compiles again. No published phone build ever held the break, so nothing people use changes."
+      "reason": "Build repair only: the iPhone and iPad message box regains a closing brace an upstream merge dropped, so the app compiles again. No published phone build ever held the break, so nothing people use changes. The fork's upstream sync runbook now asks for a compile of the phone app."
     }
   ]
 }

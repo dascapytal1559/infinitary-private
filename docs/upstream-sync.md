@@ -60,6 +60,7 @@ After every sync:
 - **By day** (`d:fork-day-checks`, `FORK.md`, "Checks by day"): run `pnpm check:changed` bare, plus the unit and browser tests covering resolved conflicts and touched fork departures (three runs and a break check for any test file the sync itself edited).
   Run no importer sweep, directory sweep, whole unit suite or journey loop by day.
 - **At goodnight** (Goodnight runbook, part 1): run `pnpm check:changed`, then the whole unit suite (`unit`, `unit-isolated`, `pure`, `browser`), the journeys covering the day's merges and the upstream merge, and one review read of the day's merges and every upstream commit touching a fork feature; file a ready-to-start fix task for each failure.
+- **A sync that touches `ios/`, by day or at goodnight**: run `fork/release-phone.sh --check --ref <sync commit>` before merging, since no other check here compiles the iPhone and iPad app.
 
 ## What the report names
 
