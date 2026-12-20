@@ -39,7 +39,7 @@ import { decidedCardWidth } from "../pi/cardWidth";
 import type { WritingModel } from "../session/session";
 import type { EmittedCardInput } from "../session/tools";
 import type { CardResolution, DuplicateResult } from "../storage/cardStore";
-import type { SeenMergeAct } from "../storage/taskRecords";
+import type { SeenMergeAct, TaskRecord } from "../storage/taskRecords";
 import { cardAskedOf } from "../tasks/taskOrigin";
 import { CardEmits, cardEmitter, FIRSTMATE_CARD_PREFIX, type OwnCardWrite } from "./cardEmit";
 import { CardEvidence, type CardInteractionEvidence } from "./cardEvidence";
@@ -73,6 +73,7 @@ import { type OpenMergeAction, openMergeActionIn } from "./settleHost";
 import { seenMergeOf } from "./sinceSeen";
 import type { StackHold } from "./stackHold";
 import { StackOrder } from "./stackRanks";
+import type { PutOffWait } from "./workPosture";
 
 /**
  * The card stack (the primitives review's P4 and P6, docs/card-threads.md):
@@ -908,6 +909,24 @@ export class CardService {
   recheckHeld(reason: CloseOut = "idle"): void {
     this.releases.recheckHeld(reason);
     this.waits.sweep();
+  }
+
+  /**
+   * What holds a task's idle for its own cards: a card that waits for work
+   * holds it as a wait (`CardWaits`), else its put-off cards (`PutOffs`).
+   */
+  holdWitness(taskId: string): "wait" | "word" | undefined {
+    return this.waits.holdsTask(taskId) ? "wait" : this.putOffs.witness(taskId);
+  }
+
+  /** The open tasks a task's waiting and put-off cards wait to close. */
+  holdAwaits(taskId: string): TaskRecord[] {
+    return [...this.waits.awaits(taskId), ...this.putOffs.awaits(taskId)];
+  }
+
+  /** How a task held by its cards waits: for the work its waiting card named to close, else as put off. */
+  holdPosture(taskId: string): PutOffWait | undefined {
+    return this.waits.holdsTask(taskId) ? { kind: "close" } : this.putOffs.postureOf(taskId);
   }
 
   /** Whether a merge card of the task waits on its change's version (`CardRelease`). */

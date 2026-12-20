@@ -116,6 +116,7 @@ import { phoneTakeOverControls } from "./phoneTakeOver";
 import { phoneTalkControls, TALK_WRITES } from "./phoneTalk";
 import { seedTaskList, updateTaskList } from "./phoneTaskFixtures";
 import { tasksRestCommand } from "./phoneTasksRest";
+import { phoneUntil } from "./phoneUntil";
 import { raiseConversationCard, seedReplyReading, THREAD_WORDS } from "./replyReading";
 import { startScriptedClient } from "./scriptedClient";
 import { bundleSqlProcess } from "./sqlProcessBundle";
@@ -297,22 +298,7 @@ export async function startPhoneHome(
     }
   });
   const writes: { channel: string; actor: unknown; args: unknown[] }[] = [];
-  const until = async (predicate: () => boolean) => {
-    if (predicate()) return;
-    await new Promise<void>((resolve, reject) => {
-      const off = core.events.subscribe(() => {
-        if (predicate()) {
-          timer?.cancel();
-          off();
-          resolve();
-        }
-      });
-      const timer = budgetTimer(() => {
-        off();
-        reject(new Error("The phone action did not reach its promised Mac state"));
-      }, 30_000);
-    });
-  };
+  const until = phoneUntil(core);
   const talk = phoneTalkControls(core, writes, until, (seen) => observations.push(seen));
   const runCard = phoneRunCardControls(core, until, () => provider.requestBodies());
   const sentRows = phoneSentRowControls(core);

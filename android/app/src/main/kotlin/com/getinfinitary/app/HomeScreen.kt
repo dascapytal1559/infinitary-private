@@ -155,7 +155,6 @@ import com.getinfinitary.kit.flag
 import com.getinfinitary.kit.get
 import com.getinfinitary.kit.isNull
 import com.getinfinitary.kit.list
-import com.getinfinitary.kit.onStage
 import com.getinfinitary.kit.waitLine
 import com.getinfinitary.kit.waitsForWork
 import com.getinfinitary.kit.numeric
@@ -169,8 +168,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -233,13 +230,6 @@ fun HomeStage(
     else if (swipe) CardDeck(session, stage, bodies, fieldPhotos, modifier, panels, pagerKeys, keeper, typing, pagerAside, snug, inView, onHidePast, scene)
     else CardRow(session, stage, bodies, fieldPhotos, modifier, panels, pagerKeys, keeper, typing, pagerAside, snug, inView, onHidePast)
 }
-
-/**
- * The stage's rule: cards awaiting their author leave it unless sent back, and cards put aside wait on their task's row. The
- * card that waits for work open on this device, `opened`, shows among them.
- */
-fun onStage(cards: List<PhoneCard>, opened: String? = null): List<PhoneCard> =
-    cards.filter { !it.isPast && if (it.onStage) !it.minimized else it.id == opened && it.waitsForWork }
 
 internal val TOP_BAR = 56.dp
 
@@ -498,19 +488,6 @@ private fun CardRow(
  * draws it anew, while a revision in place and a turn of the phone keep its place.
  */
 private fun pageKey(card: PhoneCard): Any = "${card.id} ${card.lifecycleId.orEmpty()}"
-
-/** Lets the card that waits for work go once the captain has moved on from it: `rests` is the card in front at rest. */
-@Composable
-internal fun LeaveWaiting(session: PhoneSession, rests: () -> String?) {
-    val front by rememberUpdatedState(rests)
-    LaunchedEffect(session) {
-        session.openedWaiting.collectLatest { opened ->
-            if (opened == null) return@collectLatest
-            snapshotFlow { front() }.filterNotNull().dropWhile { it != opened }.first { it != opened }
-            session.leaveWaiting(opened)
-        }
-    }
-}
 
 /**
  * Turns Home's row to the card another screen or an alert's tap showed (`PhoneSession.shownCard`), once that card is on

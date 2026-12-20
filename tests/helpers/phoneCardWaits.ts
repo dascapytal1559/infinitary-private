@@ -3,6 +3,7 @@ import { seedTask } from "@core/tasks/seedTask";
 import { cardWaitWords } from "@shared/cardWait";
 import { cardThreadWaitWork } from "@shared/i18n/messages.generated";
 import { clearPhoneCards } from "./phoneCrewCards";
+import type { Until } from "./phoneUntil";
 
 /**
  * The phone's cards-waiting part (docs/card-threads.md, "A card that waits for
@@ -36,8 +37,6 @@ const OTHER = {
 };
 const CONCERN = "The export work changes this screen, so let that finish first.";
 const ANSWER = "Right, this waits for the export work.";
-
-type Until = (predicate: () => boolean) => Promise<void>;
 
 /** Each fixture card's id as the card service gave it. */
 const shown = new Map<string, string>();

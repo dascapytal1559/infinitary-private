@@ -16,7 +16,7 @@ import Observation
     public private(set) var cards: [PhoneCard] = [] { didSet { keepOpened(before: oldValue); settleHome() } }
     /// The card that waits for work open on this device (docs/card-threads.md, "A card that waits for work"): Home shows
     /// it until the captain moves on from it, and nothing else counts it.
-    public private(set) var openedWaiting: String?
+    public internal(set) var openedWaiting: String?
     /// The card Home shows now, so one whose author's answer makes it wait is not pulled away from under its reader.
     @ObservationIgnored public var readingCard: String?
     public private(set) var activity: [ActivityLine] = []
@@ -187,16 +187,6 @@ import Observation
         return cards.filter { card in
             card.onStage ? !card.minimized && !held.contains(card.id) : card.id == opened && card.waitsForWork
         }
-    }
-
-    private func keepOpened(before: [PhoneCard]) {
-        let kept = PhoneCard.openedWaiting(openedWaiting, reading: readingCard, before: before, now: cards)
-        if kept != openedWaiting { openedWaiting = kept }
-    }
-
-    /// The captain moved on from the card that waits for work, or put it away: it goes back to its Tasks row.
-    public func leaveWaiting(_ card: String) {
-        if openedWaiting == card { openedWaiting = nil }
     }
 
     private func settleHome() {

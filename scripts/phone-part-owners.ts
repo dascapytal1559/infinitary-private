@@ -418,6 +418,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   ] },
   { parts: ALL, files: [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PinnedTransport.swift",
+    // The test home's wait for a phone action's Mac state, which every part's presses take.
+    "tests/helpers/phoneUntil.ts",
   ] },
   { parts: [...family("cards"), ...family("panels")], files: ["scripts/generate-phone-cards.ts"] },
   // A held press: both the cards and panels parts draw pictures in frames that carry the rule, and both scroll their

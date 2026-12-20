@@ -51,3 +51,15 @@ extension PhoneCard {
         return PhoneMessages.cardThreadWaitWork(waits: PhoneCardWaitName.words(on))
     }
 }
+
+extension ReadOnlySession {
+    func keepOpened(before: [PhoneCard]) {
+        let kept = PhoneCard.openedWaiting(openedWaiting, reading: readingCard, before: before, now: cards)
+        if kept != openedWaiting { openedWaiting = kept }
+    }
+
+    /// The captain moved on from the card that waits for work, or put it away: it goes back to its Tasks row.
+    public func leaveWaiting(_ card: String) {
+        if openedWaiting == card { openedWaiting = nil }
+    }
+}
