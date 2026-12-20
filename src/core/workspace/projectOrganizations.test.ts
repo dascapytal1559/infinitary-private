@@ -12,7 +12,7 @@ import { seedProject } from "./seedProject";
 /** What GitHub answers about each owner, trimmed to the fields that say who it is. */
 const GITHUB: Record<string, string> = {
   "/users/acme-labs": '{"login":"Acme-Labs","id":9919,"type":"Organization"}',
-  "/users/sam": '{"login":"sam","id":583231,"type":"User"}',
+  "/users/robin": '{"login":"robin","id":583231,"type":"User"}',
 };
 
 /** Projects by name, each with its origin address, or none for one kept on this computer. */
@@ -29,6 +29,7 @@ function home(origins: Record<string, string | null>, { signedIn = true } = {}) 
     projects,
     repos: new RepoRegistry(db, root),
     store: settings,
+    signedInAs: () => (state.signedIn ? "Sam" : null),
     reads: () =>
       state.signedIn
         ? async (path) => {
@@ -66,6 +67,8 @@ describe("the organization a project belongs to", () => {
       ledger: "git@github.com:acme-labs/ledger.git",
       radar: "https://github.com/Acme-Labs/radar",
       diary: "git@github.com:sam/diary.git",
+      camera: "https://github.com/robin/camera",
+      lens: "https://github.com/robin/lens",
       notes: null,
     });
     expect(of("ledger")).toBeUndefined();
@@ -74,10 +77,12 @@ describe("the organization a project belongs to", () => {
     expect(of("ledger")).toEqual({ id: "github.com/acme-labs", name: "Acme-Labs" });
     expect(of("radar")).toEqual(of("ledger"));
     expect(of("diary")).toBeUndefined();
+    expect([of("camera"), of("lens")]).toEqual([undefined, undefined]);
     expect(of("notes")).toBeUndefined();
 
+    // The person's own account, `sam`, is known from the sign-in, so GitHub is never asked about it.
     await organizations.read();
-    expect(asked.sort()).toEqual(["/users/acme-labs", "/users/sam"]);
+    expect(asked.sort()).toEqual(["/users/acme-labs", "/users/robin"]);
   });
 
   it("is read once the sign-in is back, after a start without one", async () => {

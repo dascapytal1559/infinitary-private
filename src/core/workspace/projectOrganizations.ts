@@ -15,9 +15,11 @@ type Owner = { id: string; host: string; login: string };
 
 /**
  * Which organization each project belongs to (docs/crew-orbits.md,
- * "Organization groups"). An address names an owner and cannot say whether it
- * is an organization or a person, so each owner is looked up once where the
- * project lives and the answer is kept; until then its projects stand alone.
+ * "Organization groups"). The app's own sign-in says which owner is the
+ * person's own account, which is no organization. An address cannot say
+ * whether any other owner is an organization or a person, so each of those is
+ * looked up once where the project lives and the answer is kept; until then
+ * its projects stand alone.
  */
 export class ProjectOrganizations {
   private reading: Promise<void> | null = null;
@@ -30,6 +32,8 @@ export class ProjectOrganizations {
         getProjectOwners(): OwnerRecords;
         setProjectOwners(records: OwnerRecords): void;
       };
+      /** Who the app's sign-in on a GitHub host is. */
+      signedInAs: (host: string) => string | null;
       /** Reads a GitHub host's API with the app's sign-in there; null while it has none that works. */
       reads: (host: string) => ((path: string) => Promise<{ status: number; body: string }>) | null;
       /** The board reads its projects again. */
@@ -73,6 +77,7 @@ export class ProjectOrganizations {
     }
     for (const owner of owners.values()) {
       if (this.options.store.getProjectOwners()[owner.id]) continue;
+      if (this.options.signedInAs(owner.host)?.toLowerCase() === owner.login.toLowerCase()) continue;
       const get = this.options.reads(owner.host);
       if (!get) continue;
       let kind: OwnerRecords[string]["kind"] | null;

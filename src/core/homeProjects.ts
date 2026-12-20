@@ -27,6 +27,7 @@ export function startHomeProjects({
   probe,
   groupedByProject,
   owners,
+  signedInAs,
   ownerReads,
   runbooksOf,
   runbooksIn,
@@ -51,6 +52,7 @@ export function startHomeProjects({
   groupedByProject: () => boolean;
   /** Where each project owner's kind and given name are kept. */
   owners: ConstructorParameters<typeof ProjectOrganizations>[0]["store"];
+  signedInAs: ConstructorParameters<typeof ProjectOrganizations>[0]["signedInAs"];
   ownerReads: ConstructorParameters<typeof ProjectOrganizations>[0]["reads"];
   /** How many runbooks a repository's own folder brings, which arrive off where it moves. */
   runbooksOf?: (repoId: string) => number;
@@ -137,6 +139,7 @@ export function startHomeProjects({
     projects: tasks.projects,
     repos,
     store: owners,
+    signedInAs,
     reads: ownerReads,
     changed: () => tasks.invalidatePresentation("projects"),
   });

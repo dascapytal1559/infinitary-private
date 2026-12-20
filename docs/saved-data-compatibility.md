@@ -509,7 +509,7 @@ Each phone keeps its own choice in its own preferences under `phone-crew-groupin
 
 ## Project organizations
 
-What GitHub said of each project's owner, an organization or a person, and the name given to an organization (`docs/crew-orbits.md`, "Organization groups") are the `project-owners` settings row, written once the first answer arrives, so it needs no migration.
+What GitHub said of each project's owner other than the person's own account, an organization or a person, and the name given to an organization (`docs/crew-orbits.md`, "Organization groups") are the `project-owners` settings row, written once the first answer arrives, so it needs no migration.
 An older build ignores the row and draws every project on its own; a row this build cannot read reads as empty, and the owners are asked for again.
 
 ## What crew labels show

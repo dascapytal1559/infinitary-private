@@ -1147,6 +1147,7 @@ export async function createServices(
     probe: host.mediaProbe,
     groupedByProject: () => settings.getAppearance().crewGrouping === "project",
     owners: settings,
+    signedInAs: (host) => forgeSignIns.loginOf(host),
     ownerReads: (host) => {
       const api = forgeSignIns.stateOf(host) === "ok" ? forges.accountForge(host).api : undefined;
       return api ? (path) => api.call("GET", path) : null;

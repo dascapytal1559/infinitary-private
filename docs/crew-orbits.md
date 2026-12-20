@@ -260,7 +260,8 @@ Each project keeps its own sun, crew, summary and focus.
   The group takes one seat on the ellipse, the seat its first project with crew holds, so on a page it counts as one.
 - **Which organization.**
   The organization is the owner in the address of the project's first GitHub repository (`forgeOf`).
-  An address does not say whether its owner is an organization or a person, so `ProjectOrganizations` (`src/core/workspace/projectOrganizations.ts`) asks GitHub once for each owner, with the app's own sign-in there, and keeps the answer in the `project-owners` settings row.
+  The login of the app's own sign-in on GitHub says which owner is the person's own account, with nothing asked.
+  An address does not say whether any other owner is an organization or a person, so `ProjectOrganizations` (`src/core/workspace/projectOrganizations.ts`) asks GitHub once for each of those, through that sign-in, and keeps the answer in the `project-owners` settings row.
   Until GitHub has answered, its projects stand alone.
 - **Who stands alone.**
   The person's own account, another person's account, a project with no GitHub address, and an organization's project while no other of its projects has crew.
