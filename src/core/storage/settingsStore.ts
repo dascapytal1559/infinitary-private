@@ -714,6 +714,7 @@ export class SettingsStore {
       ...labels,
       ...(this.get("project-labels") === "names" ? { projectLabels: "names" as const } : {}),
       ...(this.get("card-view") === "list" ? { cardView: "list" as const } : {}),
+      ...(this.get("settings-place") === "window" ? { settingsPlace: "window" as const } : {}),
       ...(this.get("side-by-side-views") === false ? { sideBySideViews: false } : {}),
       ...(this.get("left-side") === false ? { leftSide: false } : {}),
       ...(this.get("right-side") === false ? { rightSide: false } : {}),
@@ -767,7 +768,8 @@ export class SettingsStore {
    * and the look keeps `showCrewModelNames` false for Off and true for every
    * other choice, which an older build reads (`crewLabelsOf`). Project names on
    * the home page are `project-labels`, kept only while chosen, as the list view is
-   * `card-view`, and side-by-side views are `side-by-side-views`, kept only
+   * `card-view` and Settings over the whole window `settings-place`, and
+   * side-by-side views are `side-by-side-views`, kept only
    * while off, as each side switched off is `left-side` or `right-side` and
    * the Tasks arrows
    * and queued rows are `dependency-arrows` and `queued-rows`, kept only for a
@@ -825,6 +827,7 @@ export class SettingsStore {
       crewLabels: _crewLabels,
       projectLabels,
       cardView,
+      settingsPlace,
       sideBySideViews,
       leftSide,
       rightSide,
@@ -867,6 +870,8 @@ export class SettingsStore {
     else this.remove("project-labels");
     if (cardView === "list") this.set("card-view", "list");
     else this.remove("card-view");
+    if (settingsPlace === "window") this.set("settings-place", "window");
+    else this.remove("settings-place");
     if (sideBySideViews === false) this.set("side-by-side-views", false);
     else this.remove("side-by-side-views");
     if (leftSide === false) this.set("left-side", false);

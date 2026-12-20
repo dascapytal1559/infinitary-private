@@ -160,6 +160,13 @@ test("a wheel in the Settings card moves only the part under the pointer", async
   await openWindow(bridge);
   await userEvent.click(page.getByRole("button", { name: "Settings", exact: true }));
   await stageAtRest();
+  // Settings opens maximized (the captain: "always open ... as a maximized
+  // card"), so the card is restored for the views below that are not.
+  await userEvent.click(page.getByRole("button", { name: RESTORE_LABEL, exact: true }));
+  await expect
+    .element(page.getByRole("button", { name: MAXIMIZE_LABEL, exact: true }))
+    .toBeVisible();
+  await stageAtRest();
   const tabs = page.getByRole("tablist", { name: "Settings sections" });
   const open = (label: string) =>
     userEvent.click(tabs.getByRole("tab", { name: label, exact: true }));

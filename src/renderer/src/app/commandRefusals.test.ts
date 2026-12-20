@@ -686,6 +686,7 @@ describe("why a window command cannot run now", () => {
     const settings = { ...HOME, view: "settings" as const };
     expect(commandRefusal("cards.minimize", settings, CLEAR)).toBe("Settings is open");
     expect(commandRefusal("cards.next", settings, CLEAR)).toBe("Settings is open");
+    expect(commandRefusal("settings.open", settings, CLEAR)).toBe("Settings is already open");
     expect(commandRefusal("cards.minimize", { ...HOME, cards: [] }, CLEAR)).toBe(
       "No card is shown",
     );

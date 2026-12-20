@@ -4990,6 +4990,10 @@ settingsAppearanceProjectLabels
 settingsAppearanceProjectLabelsDescription		
 settingsAppearanceProjectLabelsIcons		
 settingsAppearanceProjectLabelsNames		
+settingsAppearanceSettingsPlace		
+settingsAppearanceSettingsPlaceCard		
+settingsAppearanceSettingsPlaceDescription		
+settingsAppearanceSettingsPlaceWindow		
 settingsAppearanceSideBySide		
 settingsAppearanceSideBySideDescription		
 settingsAppearanceSize		
@@ -6432,6 +6436,7 @@ settingsPlaceWordsNotifications
 settingsPlaceWordsProjectLabels		
 settingsPlaceWordsPurge		
 settingsPlaceWordsReset		
+settingsPlaceWordsSettingsPlace		
 settingsPlaceWordsSize		
 settingsPlaceWordsSound		
 settingsPlaceWordsStartAtLogin		

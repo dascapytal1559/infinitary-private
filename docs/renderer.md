@@ -470,17 +470,28 @@ The iPhone and iPad app's maximized card (an iPad on its side, an open Duo) send
 `tests/browser/card-maximize-wide.test.tsx` checks the layout at an ultrawide window.
 The keyboard side is `docs/keyboard.md` ("Cards and frames").
 
+## Where Settings opens
+
+Settings → Appearance → Where Settings opens chooses where the desktop window draws Settings: **Card**, the default, a card on the stage ("Settings on the stage"), or **Whole window**, Settings over the whole window under the top bar, as it always was.
+The choice is the look's `settingsPlace` (`card` or `window`, missing meaning card); the first mate changes it with the `settings-place` appearance action, and a computer that controls another keeps its own (`docs/saved-data-compatibility.md`, "Where Settings opens").
+Every door asks for `view: "settings"`; the store's `settingsDoor` turns that write into the card while the choice is Card and lets it stand while it is Whole window, so each door opens Settings where the choice says.
+Over the whole window `view` is `settings`: the top bar shows Back (focused on arrival) and the title in place of the gear, the rails fold away (`away`, `foldRails("settings")`), the stage draws `SettingsScreen` from the top bar's foot, Back and Esc return Home with the focus where it rested before Settings, and Open Settings refuses while it is open.
+A change of the choice while Settings is open moves it in the same write (`settingsMoved`, `app/store.ts`): the shown card becomes the whole window and the whole window becomes the card at the front, opening maximized, on the same section and scroll, with the message box's words kept and the focus back on the choice (`tests/browser/settings-place.test.tsx`).
+A Settings card behind other cards leaves the stack when the choice becomes Whole window.
+
 ## Settings on the stage
 
-Settings is one entry on the card stack, drawn at Full width (1,040px) above the main message as a card is, so the message box stays in reach while Settings is read (`settings/SettingsCard.tsx`).
+Settings is one entry on the card stack, drawn above the main message as a card is, so the message box stays in reach while Settings is read (`settings/SettingsCard.tsx`).
 The window holds at most one: a held entry (`{ settings: true }` in `records`, entry id `settings`) that the gear, Open Settings (⌘,), a card's open-settings effect, `show-settings` and a panel's `point.openSettings` put at the front of the stack and show (`settingsToFront`, `stackActions.ts`); a later ask moves the same entry to the front, at the section it names.
-Those doors still ask for `view: "settings"`: the store's `settingsDoor` turns that write into the entry in the same write, so `view` rests at `home` and every door, one added later included, keeps working.
+Those doors still ask for `view: "settings"`: the store's `settingsDoor` turns that write into the entry in the same write, so `view` rests at `home` and every door, one added later included, keeps working ("Where Settings opens").
 Like a panel's card it is held at the front: cards that arrive meanwhile wait behind it, the pager and the list reach it, its minus and an Esc nothing in it used hide it (`closeHeldEntry`), and Open Settings refuses only while it is the shown entry.
+Each time it comes forward it opens maximized, whatever size it or another card was left at; Restore gives it a Full card's width (1,040px) for that visit, and its size never carries to other cards under Keep cards maximized (`entryOpensMaximized`, `stage/CardLayer.tsx`).
+Since maximized is where it rests, an Esc nothing in it used hides it at once, where a maximized card is restored first (`App.tsx`).
 Inside, the Find field, the tab column and the sections are those Settings always drew; the screen fills the card's body under its title, the tab column scrolls on its own when it is taller than the card, and a section scrolls in the body.
 A wheel moves only the part under the pointer: the tab column sticks exactly where it rests while the section scrolls (its sticky `top` is its resting offset under the screen's top pad, and the sharing ask stands over the section rather than over the column), and a wheel over the column or its Find field never passes on to the section, at either end of the column or when the column fits (`overscroll-behavior: contain`; `tests/browser/settings-card-steady-menu.test.tsx`).
 A section whose own panes scroll, Knowledge or a frame section, takes the card's room (`SECTION_FILLS_CARD`, `settings/settingRows.tsx`), and the tab column takes 4px less, so the body never scrolls around them (`tests/browser/settings-knowledge-one-scroll.test.tsx`) and the column's row never presses the stuck column at the section's bottom edge.
 While the app runs Settings keeps the section and the scroll it was left at: shown again after Hide or the pager, it comes back there, unless its door names a section or a row; another section opens at its top.
-Maximized, it takes the maximized width but keeps its place and height above the main message, which stays drawn, unlike other maximized cards (`coversPrompt`, `stage/CardLayer.tsx`); the rails fold for it as for any Full card that needs their room.
+Maximized, it takes the maximized width but keeps its place and height above the main message, which stays drawn, unlike other maximized cards (`coversPrompt`, `stage/CardLayer.tsx`), so going to the main message keeps it maximized (`isMaximized`, `cards/cardMaximize.ts`); the rails fold for it as for any Full card that needs their room.
 While it is shown it names the screen (`data-screen-label="Settings"`), and the home screen's own label steps aside.
 Only the desktop window draws it so; the phone apps keep their own Settings.
 

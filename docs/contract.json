@@ -108008,6 +108008,13 @@
               "list"
             ]
           },
+          "settingsPlace": {
+            "type": "string",
+            "enum": [
+              "card",
+              "window"
+            ]
+          },
           "sideBySideViews": {
             "type": "boolean"
           },
@@ -120946,6 +120953,13 @@
                   "list"
                 ]
               },
+              "settingsPlace": {
+                "type": "string",
+                "enum": [
+                  "card",
+                  "window"
+                ]
+              },
               "sideBySideViews": {
                 "type": "boolean"
               },
@@ -123018,6 +123032,13 @@
             "enum": [
               "stack",
               "list"
+            ]
+          },
+          "settingsPlace": {
+            "type": "string",
+            "enum": [
+              "card",
+              "window"
             ]
           },
           "sideBySideViews": {
@@ -125749,6 +125770,13 @@
                 "enum": [
                   "stack",
                   "list"
+                ]
+              },
+              "settingsPlace": {
+                "type": "string",
+                "enum": [
+                  "card",
+                  "window"
                 ]
               },
               "sideBySideViews": {
@@ -148407,6 +148435,7 @@
                       "crew-grouping",
                       "project-labels",
                       "side-by-side-views",
+                      "settings-place",
                       "left-side",
                       "right-side",
                       "dependency-arrows",
@@ -149122,6 +149151,7 @@
                       "crew-grouping",
                       "project-labels",
                       "side-by-side-views",
+                      "settings-place",
                       "left-side",
                       "right-side",
                       "dependency-arrows",
@@ -150056,6 +150086,7 @@
                       "crew-grouping",
                       "project-labels",
                       "side-by-side-views",
+                      "settings-place",
                       "left-side",
                       "right-side",
                       "dependency-arrows",
@@ -183629,6 +183660,7 @@
                       "crew-grouping",
                       "project-labels",
                       "side-by-side-views",
+                      "settings-place",
                       "left-side",
                       "right-side",
                       "dependency-arrows",
@@ -184344,6 +184376,7 @@
                       "crew-grouping",
                       "project-labels",
                       "side-by-side-views",
+                      "settings-place",
                       "left-side",
                       "right-side",
                       "dependency-arrows",
@@ -185138,6 +185171,7 @@
                       "crew-grouping",
                       "project-labels",
                       "side-by-side-views",
+                      "settings-place",
                       "left-side",
                       "right-side",
                       "dependency-arrows",
@@ -185568,6 +185602,13 @@
                 "enum": [
                   "stack",
                   "list"
+                ]
+              },
+              "settingsPlace": {
+                "type": "string",
+                "enum": [
+                  "card",
+                  "window"
                 ]
               },
               "sideBySideViews": {

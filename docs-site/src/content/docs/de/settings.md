@@ -1,13 +1,13 @@
 ---
 source:
   start:
-    "fbd0ab74252b686a"
+    "70c58704cd5b5248"
   "#the-sections":
     "0e789eda3165b333"
   "#general":
     "4d08e39a17869528"
   "#appearance":
-    "d2b117c530b77772"
+    "e646a047bfedc3f5"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -22,7 +22,9 @@ description: Was jeder Bereich der Einstellungen enthält – Allgemein und Ersc
 
 Öffne die Einstellungen mit ⌘, (Strg+, unter Linux und Windows), mit der Schaltfläche **Einstellungen** oben im Fenster oder mit **Einstellungen öffnen** in der Befehlssuche.
 Die Bereiche stehen links untereinander.
-Die Pfeiltasten nach oben und unten wechseln zwischen ihnen, und Escape oder **Zurück** verlässt die Einstellungen.
+Die Pfeiltasten nach oben und unten wechseln zwischen ihnen.
+Die Einstellungen öffnen sich als maximierte Karte über dem Nachrichtenfeld, sodass du deinem ersten Offizier weiter schreiben kannst, und **Ausblenden** oder Escape blendet sie aus.
+Steht **Wo sich Einstellungen öffnen** auf **Ganzes Fenster**, füllen die Einstellungen stattdessen das Fenster, und Escape oder **Zurück** verlässt sie.
 
 Du kannst deinen ersten Offizier auch bitten, eine Einstellung für dich zu ändern, etwa „Wechsle zum hellen Design“ oder „Schalte Ambient-Musik ein“.
 
@@ -114,6 +116,8 @@ Wenn **Deine Panels** ausgeschaltet ist, steht die Liste unter dem Schalter in *
   Du kannst jede Karte trotzdem in der Größe ändern.
 - **Karten maximiert lassen** hält jede Karte maximiert, nachdem du eine maximiert hast, bis du eine wiederherstellst.
 - **Ansichten in breiten Fenstern nebeneinander zeigen** ist standardmäßig an und zeigt in einem breiten Fenster die Kartenliste, die Karte und die Unterhaltung als Spalten.
+- **Wo sich Einstellungen öffnen** wählt **Karte** (die Voreinstellung), die die Einstellungen als maximierte Karte über dem Nachrichtenfeld öffnet, oder **Ganzes Fenster**, das sie über dem ganzen Fenster öffnet.
+  Eine Änderung bei geöffneten Einstellungen verschiebt sie sofort, im selben Bereich.
 - **Crew-Beschriftungen** wählt, was die Beschriftung jedes Crewmitglieds in der Crew-Animation zeigt: **Modell**, **Aufgabenkürzel**, **Kurztitel** (die Voreinstellung), ein paar Wörter, die seine Aufgabe nennen, oder **Aus**.
   Die Beschriftungen erscheinen, solange eine Umlaufbahn 12 Crewmitglieder oder weniger hat, und wenn du auf ein Crewmitglied zeigst, öffnet sich weiterhin seine Zusammenfassung.
 - **Crew-Animation gruppieren** setzt die Crew in der Crew-Animation **Nach Computer**, so ist es voreingestellt, **Nach Projekt**, jedes Projekt mit seiner Crew zusammen, egal welcher Computer sie ausführt, oder mit **Keine Gruppen** jedes Crewmitglied um deinen ersten Offizier.

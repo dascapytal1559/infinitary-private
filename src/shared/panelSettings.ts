@@ -186,6 +186,7 @@ export const PANEL_SETTINGS: Record<ActionName, PanelSetting> = {
   "crew-grouping": { unreadable: "later" },
   "project-labels": { unreadable: "later" },
   "side-by-side-views": { unreadable: "later" },
+  "settings-place": { unreadable: "later" },
   "left-side": { unreadable: "later" },
   "right-side": { unreadable: "later" },
   "card-size": { unreadable: "later" },

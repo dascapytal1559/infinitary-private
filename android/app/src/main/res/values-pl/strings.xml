@@ -6034,6 +6034,10 @@
     <string name="settingsAppearanceProjectLabelsDescription">Jak projekty wyglądają na ekranie głównym, gdy grupujesz załogę według projektów.</string>
     <string name="settingsAppearanceProjectLabelsIcons">Ikony</string>
     <string name="settingsAppearanceProjectLabelsNames">Nazwy</string>
+    <string name="settingsAppearanceSettingsPlace">Gdzie otwierają się Ustawienia</string>
+    <string name="settingsAppearanceSettingsPlaceCard">Karta</string>
+    <string name="settingsAppearanceSettingsPlaceDescription">Jako zmaksymalizowana karta nad polem wiadomości albo na całe okno.</string>
+    <string name="settingsAppearanceSettingsPlaceWindow">Całe okno</string>
     <string name="settingsAppearanceSideBySide">Pokazuj widoki obok siebie w szerokich oknach</string>
     <string name="settingsAppearanceSideBySideDescription">W szerokim oknie lista, karta i rozmowa są pokazywane jako kolumny.</string>
     <string name="settingsAppearanceSize">Rozmiar</string>
@@ -7641,6 +7645,7 @@
     <string name="settingsPlaceWordsProjectLabels">ikony, nazwy, nazwy projektów, animacja załogi</string>
     <string name="settingsPlaceWordsPurge">usuń, wymaż, wyczyść, miejsce na dysku</string>
     <string name="settingsPlaceWordsReset">zacznij od nowa, wymaż, reset, ustawienia fabryczne</string>
+    <string name="settingsPlaceWordsSettingsPlace">całe okno, pełny ekran, karta ustawień, strona ustawień, zębatka</string>
     <string name="settingsPlaceWordsSize">zoom, skala, rozmiar tekstu, powiększ, pomniejsz, większy, mniejszy</string>
     <string name="settingsPlaceWordsSound">dźwięk, audio, muzyka</string>
     <string name="settingsPlaceWordsStartAtLogin">autostart, uruchamianie, otwórz, start systemu</string>

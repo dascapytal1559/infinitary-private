@@ -352,11 +352,16 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const focusRequest = useShellStore((s) => s.focusRequest);
   const cardFocusRequest = useShellStore((s) => s.cardFocusRequest);
   const cardFocusTarget = useShellStore((s) => s.cardFocusTarget);
+  // Settings opens maximized every time, whatever size it or another card
+  // was left at, and its size is its own: it never carries to other cards
+  // under Keep cards maximized (docs/renderer.md, "Settings on the stage").
+  const settingsCard = card?.settings === true;
+  const entryOpensMaximized = opensMaximized || settingsCard;
   const openingSize = {
     cardId,
     defaultCardSize,
-    opensMaximized,
-    at: cardId && opensMaximized ? { entryId: cardId, focusRequest } : null,
+    opensMaximized: entryOpensMaximized,
+    at: cardId && entryOpensMaximized ? { entryId: cardId, focusRequest } : null,
   };
   const [sizeChoice, setSizeChoice] = useState<{
     cardId: string | undefined;
@@ -368,12 +373,14 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   if (
     sizeChoice.cardId !== cardId ||
     sizeChoice.defaultCardSize !== defaultCardSize ||
-    sizeChoice.opensMaximized !== opensMaximized
+    sizeChoice.opensMaximized !== entryOpensMaximized
   ) {
     setSizeChoice(openingSize);
   }
   // The resting list is never maximized; the card keeps its size for when it opens.
-  const maximized = !listing && isMaximized(sizeChoice.at, cardId, focusRequest);
+  // A maximized Settings card leaves the message box in sight, so asking for
+  // the main message does not restore it.
+  const maximized = !listing && isMaximized(sizeChoice.at, cardId, focusRequest, settingsCard);
   // The views on screen side by side; a maximized card still covers them,
   // and Esc that restores it brings the columns back.
   const columnViews = columnsOnScreen({
@@ -386,7 +393,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     maximized,
     () => {
       setSizeChoice((choice) => ({ ...choice, at: null }));
-      if (keepCardsMaximized) setCardsMaximized(false);
+      if (keepCardsMaximized && !settingsCard) setCardsMaximized(false);
     },
     listColumn,
     conversationColumn,
@@ -501,7 +508,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   }, [candidateId, candidateReplies, loadThread]);
   const candidateView =
     candidate && (!candidateReplies || threadsLoaded[candidate.id])
-      ? entryView(candidate, undefined, facts, opensMaximized)
+      ? entryView(candidate, undefined, facts, opensMaximized || candidate.settings === true)
       : undefined;
   const warm = candidateView && candidateView.home !== "in-place" ? candidate : undefined;
   // The following card waits until this selection's reveal and height easing
@@ -1076,7 +1083,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           },
     });
     // Every card follows this one from now on, until the next maximize or restore.
-    if (keepCardsMaximized) setCardsMaximized(!maximized);
+    if (keepCardsMaximized && !settingsCard) setCardsMaximized(!maximized);
   };
   const sized = useRef(maximized);
   // The drawing a size changes in moves at once: the stage's lift does not ease it.

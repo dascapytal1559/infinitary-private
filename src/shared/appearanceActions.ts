@@ -12,6 +12,7 @@ import {
   DEFAULT_CREW_LABELS,
   defaultCardSizeSchema,
   projectLabelsSchema,
+  settingsPlaceSchema,
   uiSizeSchema,
   washStrengthSchema,
 } from "./preferences";
@@ -24,6 +25,7 @@ import {
   projectLabelsValue,
   queuedRowsValue,
   rightSideValue,
+  settingsPlaceValue,
   sideBySideValue,
   sizeValue,
   washValue,
@@ -126,6 +128,20 @@ export const appearanceLines = {
     toRequest: (v, current) => [{ ...(current as Appearance), sideBySideViews: v.on }],
     readValue: sideBySideValue,
     done: (v) => `side-by-side views ${v.on ? "on" : "off"}`,
+  },
+  "settings-place": {
+    fields: ["settingsPlace"],
+    area: "appearance",
+    tier: "asked",
+    change: "inf:settings:appearance:set",
+    current: "inf:settings:appearance:get",
+    value: z.strictObject({ place: settingsPlaceSchema }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "Where Settings opens on this computer's desktop window, when asked: card (the default) opens Settings as one maximized card on the stage, above the message box, which stays in reach; window opens it over the whole window, with Back to leave. Settings already open moves to the new place at once. It changes no setting inside Settings, and phones keep their own Settings.",
+    toRequest: (v, current) => [{ ...(current as Appearance), settingsPlace: v.place }],
+    readValue: settingsPlaceValue,
+    // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
+    done: (v) => `Settings opens ${v.place === "window" ? "in the whole window" : "as a card"}`,
   },
   "left-side": {
     fields: ["leftSide"],

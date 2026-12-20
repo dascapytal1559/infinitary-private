@@ -5826,6 +5826,10 @@
     <string name="settingsAppearanceProjectLabelsDescription">Cómo aparecen los proyectos en Inicio cuando agrupas la tripulación por proyecto.</string>
     <string name="settingsAppearanceProjectLabelsIcons">Iconos</string>
     <string name="settingsAppearanceProjectLabelsNames">Nombres</string>
+    <string name="settingsAppearanceSettingsPlace">Dónde se abre Configuración</string>
+    <string name="settingsAppearanceSettingsPlaceCard">Tarjeta</string>
+    <string name="settingsAppearanceSettingsPlaceDescription">Como una tarjeta maximizada sobre el cuadro de mensaje, o en toda la ventana.</string>
+    <string name="settingsAppearanceSettingsPlaceWindow">Toda la ventana</string>
     <string name="settingsAppearanceSideBySide">Mostrar las vistas lado a lado en ventanas anchas</string>
     <string name="settingsAppearanceSideBySideDescription">En una ventana ancha, la lista, la tarjeta y la conversación se muestran como columnas.</string>
     <string name="settingsAppearanceSize">Tamaño</string>
@@ -7400,6 +7404,7 @@
     <string name="settingsPlaceWordsProjectLabels">iconos, nombres, nombres de proyecto, animación de la tripulación</string>
     <string name="settingsPlaceWordsPurge">eliminar, borrar, limpiar, espacio en disco</string>
     <string name="settingsPlaceWordsReset">empezar de nuevo, borrar, fábrica</string>
+    <string name="settingsPlaceWordsSettingsPlace">ventana completa, pantalla completa, tarjeta de configuración, página de configuración, engranaje</string>
     <string name="settingsPlaceWordsSize">zoom, escala, tamaño del texto, más grande, más pequeño</string>
     <string name="settingsPlaceWordsSound">sonido, audio, música</string>
     <string name="settingsPlaceWordsStartAtLogin">inicio, arrancar, abrir, encender</string>

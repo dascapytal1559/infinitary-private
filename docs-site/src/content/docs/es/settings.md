@@ -1,13 +1,13 @@
 ---
 source:
   start:
-    "fbd0ab74252b686a"
+    "70c58704cd5b5248"
   "#the-sections":
     "0e789eda3165b333"
   "#general":
     "4d08e39a17869528"
   "#appearance":
-    "d2b117c530b77772"
+    "e646a047bfedc3f5"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -22,7 +22,9 @@ description: Lo que contiene cada sección de Configuración, con General y Apar
 
 Abre Configuración con ⌘, (Ctrl+, en Linux y Windows), el botón **Configuración** de la parte superior de la ventana, o **Abrir Configuración** en la búsqueda de comandos.
 Las secciones aparecen en la columna de la izquierda.
-Las flechas arriba y abajo se mueven entre ellas, y Escape o **Atrás** salen de Configuración.
+Las flechas arriba y abajo se mueven entre ellas.
+Configuración se abre como una tarjeta maximizada sobre el cuadro de mensaje, así que puedes seguir escribiendo a tu primer oficial, y **Ocultar** o Escape la ocultan.
+Con **Dónde se abre Configuración** en **Toda la ventana**, Configuración ocupa la ventana, y Escape o **Atrás** salen de ella.
 
 También puedes pedirle a tu primer oficial que cambie una opción por ti, como «cambia al tema claro» o «activa la música ambiental».
 
@@ -114,6 +116,8 @@ Con **Tus paneles** desactivado, la lista aparece debajo del interruptor en **Aj
   Aun así puedes cambiar el tamaño de cada tarjeta.
 - **Mantener las tarjetas maximizadas** mantiene maximizada cada tarjeta después de que maximizas una, hasta que restauras una.
 - **Mostrar las vistas lado a lado en ventanas anchas** está activado de forma predeterminada y muestra la lista de tarjetas, la tarjeta y la conversación como columnas en una ventana ancha.
+- **Dónde se abre Configuración** elige **Tarjeta**, la opción predeterminada, que abre Configuración como una tarjeta maximizada sobre el cuadro de mensaje, o **Toda la ventana**, que la abre en toda la ventana.
+  Cambiarlo con Configuración abierta la mueve al instante, en la misma sección.
 - **Etiquetas de la tripulación** elige qué muestra la etiqueta de cada tripulante en la animación de la tripulación: **Modelo**, **Clave de tarea**, **Título corto** (la opción predeterminada), unas pocas palabras que nombran su tarea, o **Desactivado**.
   Las etiquetas se muestran mientras una órbita tiene 12 tripulantes o menos, y al señalar a un tripulante se sigue abriendo su resumen.
 - **Agrupar la animación de la tripulación** sienta a la tripulación en su animación **Por computadora**, la opción predeterminada, **Por proyecto**, los tripulantes de cada proyecto juntos sea cual sea la computadora que los ejecuta, o **Sin agrupar**, todos los tripulantes alrededor de tu primer oficial.

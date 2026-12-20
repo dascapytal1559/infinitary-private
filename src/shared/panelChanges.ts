@@ -165,6 +165,7 @@ export const PANEL_CHANGES = {
   "crew-grouping": true,
   "project-labels": true,
   "side-by-side-views": true,
+  "settings-place": true,
   "left-side": true,
   "right-side": true,
   "dependency-arrows": true,

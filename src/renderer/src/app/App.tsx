@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { guardStrayFileDrops } from "../attachments/strayDrops";
 import { closeCardFind, useCardFind } from "../cards/cardFind";
 import { LinkInputPanelHost } from "../cards/share/LinkInputPanel";
@@ -15,6 +15,7 @@ import { PanelRemoveBar } from "../plugins/PanelRemoveBar";
 import { PeekSummary } from "../plugins/point/PeekSummary";
 import { Rail } from "../plugins/Rail";
 import { useRailLayout } from "../plugins/railStore";
+import { SettingsScreen } from "../settings/SettingsScreen";
 import { CommandSearch } from "./CommandSearch";
 import { ControlOffTakeOver } from "./ControlOffTakeOver";
 import { cardReadyForCommands, cardStage } from "./cardStage";
@@ -37,6 +38,7 @@ import {
 import { applyTheme } from "./preferences";
 import { projectFocus } from "./projectFocus";
 import { followShellCommands } from "./shellCommands";
+import { foldRails } from "./shellLayout";
 import {
   conversationShown,
   isHeldEntry,
@@ -72,6 +74,7 @@ export function App() {
   const init = useShellStore((s) => s.init);
   // Under the notice of a command that stopped, nothing in the window is reached.
   const stopped = useShellStore((s) => s.thisMac?.role === "home" && Boolean(s.thisMac.command));
+  const backButtonRef = useRef<HTMLButtonElement>(null);
   // The captain's layout (hidden panels, moved panels) is applied here,
   // over every registered panel, so a change the Firstmate writes lands on
   // the rails the moment the core pushes it (talk-to-personalize Step 1).
@@ -125,11 +128,14 @@ export function App() {
         // "Maximize"); its own controls, the picture viewer and command
         // search use theirs first. With not-typing keys installed it goes
         // to the card and stops there instead, as one from the body does.
+        // Settings opens maximized every time, so its Escape hides it below
+        // rather than restoring it (docs/renderer.md, "Settings on the stage").
         const stage = cardStage();
         const shown = shownEntry(store);
         if (
           store.view === "home" &&
           stage?.maximized &&
+          shown?.settings !== true &&
           !event.defaultPrevented &&
           !store.recording
         ) {
@@ -210,6 +216,8 @@ export function App() {
           store.showList();
         } else if (store.recording) {
           store.abandonRecording();
+        } else if (store.view === "settings") {
+          store.setView("home");
         } else if (!event.defaultPrevented && !event.isComposing && !store.recordingKeys) {
           leaveMessageField();
         }
@@ -218,6 +226,14 @@ export function App() {
     window.addEventListener("keydown", down);
     return () => window.removeEventListener("keydown", down);
   }, []);
+
+  // Landing in settings moves focus to the back control so keyboard users
+  // are not stranded in the previous screen's tree.
+  useEffect(() => {
+    if (view === "settings") {
+      backButtonRef.current?.focus();
+    }
+  }, [view]);
 
   const home = view === "home";
   // A window whose Can control is off shows none of the first mate's
@@ -230,10 +246,22 @@ export function App() {
   useEffect(() => {
     if (controlOff) closePanelFile();
   }, [controlOff]);
+  // Settings folds the rails away rather than ending them, so every panel's
+  // page runs on behind it and comes back as it was (outside request #2080).
+  // Before paint, so Settings never draws a frame with the rails beside it.
+  const away = view === "settings";
+  useLayoutEffect(() => {
+    foldRails("settings", away);
+    return () => foldRails("settings", false);
+  }, [away]);
+
   // The home shell (D5): two dock rails frame a STAGE that holds the fixed
   // geometry. An empty rail is zero-width (design/styles.css), so with both
-  // empty the stage is the whole window and nothing below moves. Settings is
-  // a card on this stage (docs/renderer.md, "Settings on the stage"). The
+  // empty the stage is the whole window and nothing below moves. The rails
+  // show on Home only; Settings over the whole window keeps its own centred
+  // composition, with the rails folded away out of reach and their pages
+  // kept (`away`), and Settings as a card is a card on this stage
+  // (docs/renderer.md, "Where Settings opens"). The
   // activity feed is a panel on the left rail (phase 2, the built-in
   // plugin) - FYI lives in the feed (captain refinement 4a),
   // and the feed shows whenever it has lines, so an answered turn with zero
@@ -269,7 +297,7 @@ export function App() {
           pointerEvents: "none",
         }}
       >
-        {!controlOff && <Rail side="left" panels={rails.left} theme={theme} />}
+        {!controlOff && <Rail side="left" panels={rails.left} theme={theme} away={away} />}
         <div
           data-stage=""
           tabIndex={-1}
@@ -279,14 +307,15 @@ export function App() {
             minWidth: 0,
             // Stage-relative sizes (cqw) for anything that must not assume
             // the stage is the window. Clicks pass through to the mate
-            // behind; cards, Settings' among them, opt back in.
+            // behind; cards and Settings opt back in.
             containerType: "inline-size",
             pointerEvents: home ? "none" : "auto",
           }}
         >
           {board && <HomeScreen />}
+          {view === "settings" && <SettingsScreen wholeWindow />}
         </div>
-        {!controlOff && <Rail side="right" panels={rails.right} theme={theme} />}
+        {!controlOff && <Rail side="right" panels={rails.right} theme={theme} away={away} />}
       </div>
       {/* The panels crewmates are building, out of sight (docs/personal-panels.md, "Built apart"). */}
       {!controlOff && <PanelDrafts />}
@@ -300,7 +329,12 @@ export function App() {
       {/* Why changes are off on the Mac this one controls (docs/view.md). */}
       {home && <ViewPill />}
       {home && controlOff && <ControlOffTakeOver />}
-      <TopBar onSettings={() => setView("settings")} />
+      <TopBar
+        view={view}
+        onSettings={() => setView("settings")}
+        onBack={() => setView("home")}
+        backButtonRef={backButtonRef}
+      />
       {/* The key a mouse click's command has, home or Settings, under the next keys. */}
       <KeyReminder />
       {/* The keys that may finish a two-key shortcut, home or Settings, under search. */}

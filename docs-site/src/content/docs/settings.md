@@ -5,7 +5,9 @@ description: What each section of Settings holds, with General and Appearance ex
 
 Open Settings with ⌘, (Ctrl+, on Linux and Windows), the **Settings** button at the top of the window, or **Open Settings** in command search.
 The sections are listed down the left.
-The up and down arrows move between them, and Escape or **Back** leaves Settings.
+The up and down arrows move between them.
+Settings opens as a maximized card above the message box, so you can still type to your first mate, and **Hide** or Escape hides it.
+With **Where Settings opens** set to **Whole window**, Settings fills the window instead, and Escape or **Back** leaves it.
 
 You can also ask your first mate to change a setting for you, such as "switch to the light theme" or "turn on ambient music".
 
@@ -95,6 +97,8 @@ On the computer where your first mate lives, they are under **Signed-in sites** 
   You can still resize each card.
 - **Keep cards maximized** keeps every card maximized after you maximize one, until you restore one.
 - **Show views side by side on wide windows** is on by default and shows the card list, the card and the conversation as columns on a wide window.
+- **Where Settings opens** chooses **Card**, the default, which opens Settings as a maximized card above the message box, or **Whole window**, which opens it over the whole window.
+  Changing it while Settings is open moves Settings at once, on the same section.
 - **Crew labels** chooses what each crewmate's label in the crew animation shows: **Model**, **Task key**, **Short title**, the default, which names its task in a few words, or **Off**.
   Labels show while one orbit holds 12 crew or fewer, and pointing at a crewmate still opens its summary.
 - **Group crew animation** seats the crew in the crew animation **By computer**, the default, **By project**, each project's crew together whichever computer runs them, or with **No grouping**, every crewmate around your first mate.

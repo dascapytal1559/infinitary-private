@@ -17,6 +17,14 @@ describe("which card is maximized", () => {
   it("ends when the main message is asked for", () => {
     expect(isMaximized(at, "card-a", 4)).toBe(false);
   });
+
+  // INF-341, the captain's ask: "make settings always open in maximized open
+  // as a maximized card". Maximized Settings leaves the message box in sight,
+  // so going to the main message keeps it maximized.
+  it("holds through a request for the main message on a card beside the message box", () => {
+    expect(isMaximized(at, "card-a", 4, true)).toBe(true);
+    expect(isMaximized(at, "card-b", 4, true)).toBe(false);
+  });
 });
 
 describe("the reading place across a change of width", () => {
