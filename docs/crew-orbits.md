@@ -237,7 +237,8 @@ Grouped by computer, the stage keeps its two wings of at most five other compute
 - **One page while it stays readable.**
   The scene shrinks to hold every group on one page before it takes a second (the captain's ask on INF-387: "instead of this needing two pages, I wonder if we can just scale things down and fit more objects on the screen").
   A page holds up to eight seats down to the scene's smallest size (`CLUSTER_LAYOUT.minFit`), and up to 16 (`SEATS_PER_PAGE`) while the scene keeps half its full size (`CROWDED_PAGE`).
-  Names, suns and press targets keep their screen size while the orbits and shapes shrink, so below half size the names of a project's own crew would cover its sun.
+  Names, suns and press targets keep their screen size while the orbits and shapes shrink, so below half size the names of a project's own crew would cover each other.
+  A sun stands over the names its crew carry across it, so its key or icon always reads.
   Twelve projects with the crew of a busy home share one page in a window of 1200 by 800 and larger.
 - **A group keeps its slot** on the ellipse while it stays on the stage, on any page, so one joining or leaving moves no other, and Next projects then Previous projects bring every group back to its seat.
   A group that one leaving brings onto the page takes the first free slot when its own is held (`claimSlots`).

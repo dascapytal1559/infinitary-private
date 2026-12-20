@@ -72,6 +72,7 @@
    "Project suns"). CrewOrbit places it and counter-scales it like every label. */
 .fm-project-sun {
   position: absolute;
+  z-index: 1; /* a shrunk scene brings the crew's names, whose blur would hide it, across it */
   left: 0; /* physical: the painter writes left-based orbit coordinates */
   top: 0;
   display: block;
@@ -107,7 +108,7 @@
    (docs/crew-orbits.md, "Organization groups"). */
 .fm-organization-name {
   position: absolute;
-  z-index: 1; /* over the crew's names, whose blur would hide it as they pass */
+  z-index: 1; /* over the crew's names, as a project's own mark is */
   left: 0; /* physical: the painter writes left-based orbit coordinates */
   top: 0;
   padding: 0 6px;

@@ -10,7 +10,7 @@ import { openSize, openWindow } from "./window";
 // (docs/crew-orbits.md, "Organization groups" and "Project seats").
 
 const sun = (project: string) =>
-  document.querySelector<HTMLElement>(`[data-project-sun="repo-${project}"]`);
+  document.querySelector<HTMLElement>(`[data-project-sun][aria-label="${project}"]`);
 const suns = () => document.querySelectorAll("[data-project-sun]").length;
 const light = (project: string) => Number(sun(project)?.style.opacity || 1);
 const names = () =>
@@ -23,32 +23,38 @@ const middle = (element: Element | null) => {
 const apart = (a: { x: number; y: number }, b: { x: number; y: number }) =>
   Math.hypot(a.x - b.x, a.y - b.y);
 
-async function openHome(input: unknown) {
-  const home = subscribed(await seededHome(input));
+test("Twelve projects share one page, and the keyboard on an organization's name lights the three round it", async () => {
+  const members = ["billing", "support", "storefront"];
+  const others = Array.from({ length: 9 }, (_, i) => `project-${i + 1}`);
+  const home = subscribed(
+    await seededHome({
+      projects: [
+        ...members.map((name, i) => ({
+          name,
+          key: name.slice(0, 3).toUpperCase(),
+          crew: [4, 1, 3][i],
+          owner: "acme-labs",
+        })),
+        ...others.map((name, i) => ({
+          name,
+          key: `P${i + 1}`,
+          crew: [8, 4, 2, 1][i % 4],
+          ...(i === 0 ? { owner: "sam" } : {}),
+        })),
+      ],
+      organizations: [{ owner: "acme-labs", name: "Acme Labs" }],
+    }),
+  );
   const bridge = fakeBridge(home);
   await openSize();
   await openWindow(bridge);
   const board = home["inf:tasks:board"];
   if (!board || typeof board === "function") throw new Error("The seeded home read no board");
   bridge.push("inf:tasks", board);
-}
-
-test("An organization's projects ring its name, and the keyboard on the name lights them alone", async () => {
-  await openHome({
-    projects: [
-      { name: "billing", key: "BIL", crew: 4, owner: "acme-labs" },
-      { name: "garden", key: "GAR", crew: 2, owner: "sam" },
-      { name: "support", key: "SUP", crew: 1, owner: "acme-labs" },
-      { name: "storefront", key: "STO", crew: 3, owner: "acme-labs" },
-      { name: "recipes", key: "REC", crew: 2 },
-    ],
-    organizations: [{ owner: "acme-labs", name: "Acme Labs" }],
-  });
-  await expect.poll(suns).toBe(5);
+  await expect.poll(suns).toBe(12);
+  expect(page.getByRole("button", { name: "Next projects" }).query()).toBeNull();
   await expect.poll(names).toEqual(["Acme Labs"]);
 
-  const members = ["billing", "support", "storefront"];
-  const others = ["garden", "recipes"];
   const name = page.getByRole("button", { name: "Acme Labs", exact: true });
   // The three stand one distance from their ring's middle, nearer it than any other project does.
   await expect
@@ -65,20 +71,13 @@ test("An organization's projects ring its name, and the keyboard on the name lig
     .toBe(true);
 
   sun("billing")?.focus();
-  for (let stop = 0; stop < 12 && document.activeElement !== name.element(); stop++)
+  for (let stop = 0; stop < 20 && document.activeElement !== name.element(); stop++)
     await userEvent.keyboard("{Tab}");
   expect(document.activeElement).toBe(name.element());
-  await expect.poll(() => others.map(light).every((share) => share < 0.5)).toBe(true);
-  expect(members.map(light)).toEqual([1, 1, 1]);
-});
-
-test("Twelve projects with crew share one page", async () => {
-  const projects = Array.from({ length: 12 }, (_, i) => ({
-    name: `project-${i + 1}`,
-    key: `P${i + 1}`,
-    crew: [8, 4, 2, 1][i % 4],
-  }));
-  await openHome({ projects });
-  await expect.poll(suns).toBe(12);
-  expect(page.getByRole("button", { name: "Next projects" }).query()).toBeNull();
+  await expect
+    .poll(() => ({
+      members: members.map(light),
+      others: others.map(light).every((share) => share < 0.5),
+    }))
+    .toEqual({ members: [1, 1, 1], others: true });
 });

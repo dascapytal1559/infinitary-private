@@ -22,7 +22,7 @@ export const CROWDED_PAGE = {
   past: 8,
   /**
    * Names keep their size while the scene shrinks, and much below this the
-   * names of a project's own crew cover its sun.
+   * names of a project's own crew cover each other.
    */
   minFit: 0.5,
 } as const;
