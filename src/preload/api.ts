@@ -845,6 +845,9 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       openKeptFiles: () =>
         readableRequest("inf:app:open-kept-files", () => invoke("inf:app:open-kept-files")),
     },
+    programs: {
+      list: (want) => invoke("inf:programs:list", want),
+    },
     knowledge: {
       enabled: () => invoke("inf:knowledge:enabled"),
       setDirection: (change) => invoke("inf:knowledge:direction:set", change),

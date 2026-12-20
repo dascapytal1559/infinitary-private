@@ -26,6 +26,7 @@ import { IntegrationsTab } from "../../settings/IntegrationsTab";
 import { KeyboardTab } from "../../settings/KeyboardTab";
 import { KnowledgeTab } from "../../settings/KnowledgeTab";
 import { PanelsTab } from "../../settings/PanelsTab";
+import { ProgramsTab } from "../../settings/ProgramsTab";
 import { ProjectsTab } from "../../settings/ProjectsTab";
 import { RunbooksTab } from "../../settings/RunbooksTab";
 import { SecretsTab } from "../../settings/SecretsTab";
@@ -139,6 +140,16 @@ export const builtinBindings: PluginBindings = {
   settingsSections: {
     // Built into the window, so it asks nothing of any first mate.
     fork: { Component: ForkTab, onAView: true, onAnOlderFirstMate: true },
+    // Offered only where the first mate's computer has a programs list installed.
+    "jobs-and-programs": {
+      Component: ProgramsTab,
+      onAView: true,
+      enabled: () =>
+        window.infinitary.programs
+          .list("held")
+          .then((view) => view.installed)
+          .catch(() => false),
+    },
     // A view shows every section but Observe (docs/view.md, "Settings on a view").
     general: { Component: GeneralTab, onAView: true },
     // On a Mac that controls another, its own look (docs/view.md).

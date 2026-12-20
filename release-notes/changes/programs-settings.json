@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "programs-settings",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Every program you run, in one place",
+      "body": "A new Programs section in Settings, marked Fork, lists the listeners, scheduled jobs and servers that your installed programs list finds on your computers, with any to look at first. Open one to see what it is for, when it runs, its last result, its log and how to stop it. The section shows only where a list is installed.",
+      "picture": {
+        "dark": "programs-settings-dark.webp",
+        "light": "programs-settings-light.webp",
+        "alt": "The Programs section in Settings, marked Fork: 16 programs, three to look at first, then the programs on each computer"
+      },
+      "noDocsSite": "The docs site describes the original app, and this section is the fork's own.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

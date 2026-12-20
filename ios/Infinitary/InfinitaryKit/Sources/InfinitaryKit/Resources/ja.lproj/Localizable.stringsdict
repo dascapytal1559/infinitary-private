@@ -3377,6 +3377,20 @@
       <string>%1$ld件がオン</string>
     </dict>
   </dict>
+  <key>settingsProgramsToLookAtCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>要確認 %1$ld</string>
+    </dict>
+  </dict>
   <key>settingsProjectsBatchGapHours</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

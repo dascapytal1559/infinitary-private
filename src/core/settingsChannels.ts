@@ -55,6 +55,7 @@ export function plainSettingsChannels(
     | "images"
     | "policy"
     | "hooks"
+    | "programs"
   > &
     Partial<Pick<CoreServices, "placed" | "policy">>,
 ) {
@@ -63,6 +64,8 @@ export function plainSettingsChannels(
   const personalOff = () => services.policy?.current().effective.disablePersonalResources === true;
   return {
     "inf:fork:features": () => forkFeatureList(),
+    "inf:programs:list": (want: "held" | "fresh") =>
+      want === "fresh" ? services.programs.read() : services.programs.held(),
     "inf:settings:runbooks:get": () => services.runbooks.list(),
     "inf:settings:runbooks:copy": (id: string, copyId: string, name: string) =>
       services.runbooks.copy(id, copyId, name),

@@ -162,6 +162,7 @@ import type {
   ShellPreferences,
 } from "./preferences";
 import type { PrivateSiteChange, PrivateSitesView } from "./privateSites";
+import type { ProgramsView } from "./programs";
 import type { ProjectPanelView } from "./projectPanels";
 import type { AuthNotice, AuthPromptView, ProviderView } from "./providers";
 import type {
@@ -1312,6 +1313,13 @@ export type FirstmateApi = {
     keptFilesComputers: () => Promise<KeptFilesComputers>;
     /** Shows the Kept working files folder; only a window on the first mate's computer can. */
     openKeptFiles: () => Promise<{ ok: true }>;
+  };
+  programs: {
+    /**
+     * The installed programs list for Settings → Programs (docs/programs-list.md):
+     * what the core holds, at once, or a fresh read, which asks every computer.
+     */
+    list: (want: "held" | "fresh") => Promise<ProgramsView>;
   };
   knowledge: {
     /**

@@ -94,6 +94,7 @@ const SECTION_LABELS = {
   observe: m.panelSettingsObserve,
   fork: m.panelSettingsFork,
   knowledge: m.panelSettingsKnowledge,
+  "jobs-and-programs": m.panelSettingsPrograms,
 } satisfies Record<string, () => string>;
 
 function wordSectionLabels(manifest: PluginManifest): PluginManifest {
@@ -131,13 +132,22 @@ export const builtinManifest: PluginManifest = wordSectionLabels(
         // group, and only some of that is a subscription. The id, the
         // `open subscriptions` card effect and the e2e ids are unchanged.
         { id: "subscriptions", label: SECTION_LABELS.subscriptions(), order: 20, width: "wide" },
-        // Runbooks, Automation, Knowledge and the fork's Features stand together
-        // as one group, with Usage after it (FORK.md). A shared order sorts by
-        // id, so automation leads knowledge on 22 and fork leads usage on 23.
+        // Runbooks, Automation, Programs, Knowledge and the fork's Features stand
+        // together as one group, with Usage after it (FORK.md). A shared order
+        // sorts by id, so automation leads jobs-and-programs, which leads
+        // knowledge, on 22, and fork leads usage on 23.
         { id: "runbooks", label: SECTION_LABELS.runbooks(), order: 21, width: "wide" },
         // The schedules Firstmate runs, as rules (docs/automation.md). A Mac
         // that controls it reads and changes the same rules.
         { id: "automation", label: SECTION_LABELS.automation(), order: 22, width: "wide" },
+        // Every program the installed list finds on the person's computers
+        // (docs/programs-list.md). Its id stands it after automation.
+        {
+          id: "jobs-and-programs",
+          label: SECTION_LABELS["jobs-and-programs"](),
+          order: 22,
+          width: "wide",
+        },
         // What the first mate has kept, its standing rules to edit
         // (docs/knowledge.md, "Settings → Knowledge").
         { id: "knowledge", label: SECTION_LABELS.knowledge(), order: 22, width: "wide" },

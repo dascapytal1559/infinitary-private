@@ -90,6 +90,7 @@ import type { LocalYes } from "./policy/localYes";
 import type { ManagedPolicyOwner } from "./policy/managedPolicy";
 import type { ShellPreferencesService } from "./preferences/shellPreferences";
 import type { AppDataWatch } from "./privacy/appDataWatch";
+import type { ProgramsList } from "./programs/programsList";
 import type { ProjectFileRules } from "./projectFiles/projectFileRules";
 import type { QuotaService } from "./quota/quotaService";
 import type { ModelSlots } from "./routing/modelSlots";
@@ -384,6 +385,8 @@ export type CoreServices = {
   placed: PlacedWork & { stopCopies(): Promise<void> };
   /** The jobs kept running past their task's close, and each one's check and remove (docs/leftover-programs.md, "Kept running"). */
   keptRunning: KeptRunning;
+  /** The programs list installed on this computer, for Settings → Programs (docs/programs-list.md). */
+  programs: ProgramsList;
   /** What closed tasks left running, stopped at each close; a reset waits for every sweep (docs/reset.md); its kept jobs record is the one the home writes. */
   leftovers: Pick<LeftoverPrograms, "settled" | "keptJobs">;
   /**

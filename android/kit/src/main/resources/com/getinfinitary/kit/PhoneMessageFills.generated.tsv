@@ -3359,6 +3359,7 @@ panelSettingsKeyboard
 panelSettingsKnowledge		
 panelSettingsObserve		
 panelSettingsPanels		
+panelSettingsPrograms		
 panelSettingsProjects		
 panelSettingsRunbooks		
 panelSettingsSecrets		
@@ -6547,6 +6548,29 @@ settingsPrivateSitesEmpty
 settingsPrivateSitesLead		
 settingsPrivateSitesOpen		
 settingsPrivateSitesTitle		
+settingsProgramsCommand		
+settingsProgramsComputerUnread	why	
+settingsProgramsFailed	time	
+settingsProgramsFilter		
+settingsProgramsFine		
+settingsProgramsLastRead	age	
+settingsProgramsLastRun		
+settingsProgramsLastSeen	time	
+settingsProgramsLog		
+settingsProgramsNeverRead		
+settingsProgramsNextRun		
+settingsProgramsNoMatch		
+settingsProgramsNothingToLookAt		
+settingsProgramsParts		
+settingsProgramsProject		
+settingsProgramsPurpose		
+settingsProgramsReading		
+settingsProgramsRefresh		
+settingsProgramsResult		
+settingsProgramsShowKept		
+settingsProgramsStop		
+settingsProgramsToLookAt		
+settingsProgramsToLookAtCount	count	count
 settingsProjectsAccounts		
 settingsProjectsAccountsDescription		
 settingsProjectsAccountsLine	accounts	

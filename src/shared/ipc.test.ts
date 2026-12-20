@@ -775,6 +775,8 @@ describe("ipc contract", () => {
       "inf:plugins:settings:change",
       "inf:plugins:update",
       "inf:policy:get",
+      // The captain's approved plan for Settings → Programs: a view reads the home's list (docs/programs-list.md).
+      "inf:programs:list",
       // The fork's Project suns, the captain's approved plan (docs/crew-orbits.md, "Project
       // suns"): a phone or another computer's window draws a project's icon by its hash...
       "inf:projects:icon",

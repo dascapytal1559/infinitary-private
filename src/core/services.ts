@@ -98,6 +98,7 @@ import { startLocalYes } from "./policy/localYesWiring";
 import { createManagedPolicy, type ManagedPolicyOwner } from "./policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "./policy/policyAddress";
 import { ShellPreferencesService } from "./preferences/shellPreferences";
+import { programsListAt } from "./programs/programsList";
 import { listPanelFolders } from "./projectFiles/panelFolders";
 import { listRunbookFolders } from "./projectFiles/runbookFolders";
 import { type BudgetCopy, budgetCopiesOf, withBudgetRows } from "./quota/budgetRows";
@@ -1735,6 +1736,7 @@ export async function createServices(
     computerDirections,
     placed,
     keptRunning: keptRunningAt(placed.keptJobs, workDevices, devices, homeName),
+    programs: programsListAt(),
     leftovers: leftoverPrograms,
     deviceSignIns,
     webSearchKeys,

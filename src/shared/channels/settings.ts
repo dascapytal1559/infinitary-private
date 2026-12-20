@@ -29,6 +29,7 @@ import {
   personalPanelsSchema,
   shellPreferencesSchema,
 } from "../preferences";
+import { programsViewSchema } from "../programs";
 import { projectPanelViewSchema } from "../projectPanels";
 import { runbookViewSchema } from "../runbooks";
 import {
@@ -385,6 +386,14 @@ export const settingsChannels = {
         features: z.array(z.object({ name: z.string(), summary: z.string() })),
       }),
     ),
+  },
+  // The fork's own read: Settings → Programs (docs/programs-list.md).
+  "inf:programs:list": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.enum(["held", "fresh"])]),
+    response: programsViewSchema,
   },
   "inf:settings:runbooks:get": {
     effect: "read",

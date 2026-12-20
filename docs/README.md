@@ -37,6 +37,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `task-tags-eval.md`: the tagging question and the eval that scores it.
 - `sequences.md`: how the first mate works an ask through opinionated steps without a workflow engine.
 - `programs.md`: programs, tasks whose steps a script decides.
+- `programs-list.md`: Settings → Programs, every program the person's installed list finds on their computers.
 - `runbooks.md`: runbooks, the bundled guidance root, typed crew reach, skill precedence and switches.
 - `from-firstmate.md`: the Moving from kunchenguid/firstmate runbook, its read-only survey, landing rule and mapping into Infinitary.
 - `lessons.md`: the teach kind, the lessons guide, learner and progress files and the lesson card.

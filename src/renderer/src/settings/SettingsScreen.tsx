@@ -18,7 +18,7 @@ import { sectionWaitsForUpdate, showsSection, updateThereWords } from "../device
 import type { SettingsSectionContribution } from "../plugins/contributions";
 import { FrameMount } from "../plugins/frames/FrameMount";
 import { orderSettingsSections, pluginHost, useContributions } from "../plugins/host";
-import { ForkBadge } from "./forkSettings";
+import { FORK_SECTIONS, ForkBadge } from "./forkSettings";
 import { HomeUpdateRow } from "./HomeUpdateRow";
 import { SettingsFindField } from "./SettingsFindField";
 import { SharingAsk } from "./SharingSection";
@@ -372,14 +372,14 @@ function SettingsTab({
       aria-keyshortcuts={ariaKeys}
       data-key-command={keyCommand}
       // The mark is read after the name, not as part of it: a tab's name is its section's.
-      aria-description={id === "fork" || id === "knowledge" ? m.settingsForkBadge() : undefined}
+      aria-description={FORK_SECTIONS.has(id) ? m.settingsForkBadge() : undefined}
       tabIndex={selected ? 0 : -1}
       onClick={onPick}
     >
       <span data-settings-tab-label="">
         {label}
         {/* The one section that is all the fork's, so it carries the mark for its rows. */}
-        {(id === "fork" || id === "knowledge") && (
+        {FORK_SECTIONS.has(id) && (
           <span aria-hidden="true">
             <ForkBadge />
           </span>

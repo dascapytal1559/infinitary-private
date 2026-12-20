@@ -19,6 +19,13 @@ export const FORK_SETTINGS: Readonly<Record<string, "row" | "heading">> = {
   "theme-follow": "row",
 };
 
+/** The sections only this fork has, each marked on its tab. */
+export const FORK_SECTIONS: ReadonlySet<string> = new Set([
+  "fork",
+  "jobs-and-programs",
+  "knowledge",
+]);
+
 /** The mark after the name of a fork-only setting. */
 export function ForkBadge() {
   return (

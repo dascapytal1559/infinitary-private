@@ -865,6 +865,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "Settings' field takes no more and the order refuses it; a longer command goes in a script the command names",
     ),
   },
+  // The person's installed programs list, for the fork's Settings → Programs (docs/programs-list.md).
+  "src/core/programs/programsList.ts": {
+    LIMITS: record(
+      "the run's process group is stopped and the section says when the read failed, keeping the last reading with its age; Refresh runs it again",
+    ),
+  },
   // What one reader's reading may carry onto an account's row.
   "src/core/quota/allowanceReader.ts": {
     MAX_WINDOWS: physical("more windows than a row has room for is no reading, and the row says so; the hub prints the ones it bounds"),
