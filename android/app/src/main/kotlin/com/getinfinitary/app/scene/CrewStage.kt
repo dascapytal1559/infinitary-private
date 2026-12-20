@@ -82,6 +82,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.getinfinitary.app.CrewSummary
 import com.getinfinitary.app.LocalCrewGrouping
 import com.getinfinitary.app.LocalDark
@@ -507,7 +508,7 @@ private fun OrganizationName(
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            organization.name, style = PhoneFonts.summary.copy(fontWeight = FontWeight.Medium), color = palette.text, maxLines = 1,
+            organization.name, style = PhoneFonts.subheadline.copy(fontWeight = FontWeight.Medium, fontSize = 14.sp), color = palette.text, maxLines = 1,
             modifier = Modifier.onSizeChanged { width = with(density) { it.width.toDp().value.toDouble() } }
                 .background(palette.background, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp),
         )
