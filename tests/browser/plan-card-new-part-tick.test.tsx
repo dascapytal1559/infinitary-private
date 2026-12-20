@@ -132,8 +132,6 @@ test("a part a revision adds arrives with its proposed careful tick, and a tick 
   await expect
     .poll(() => inCardBody(TITLE, () => document.querySelector("li strong")?.textContent))
     .toBe("Fold modules back");
-  await expect
-    .poll(ticks)
-    .toEqual({ [FOLD.id]: false, [REGISTRY.id]: false, [INSTALLS.id]: true });
+  await expect.poll(ticks).toEqual({ [FOLD.id]: false, [REGISTRY.id]: false, [INSTALLS.id]: true });
   expect(bridge.unanswered).toEqual([]);
 });
