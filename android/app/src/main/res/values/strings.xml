@@ -5842,6 +5842,7 @@
     <string name="settingsAutomationStoppedWhen">Waiting for its integration to be picked again</string>
     <string name="settingsAutomationSun">Sun</string>
     <string name="settingsAutomationSunday">Sunday</string>
+    <string name="settingsAutomationTaskEventPreview">- (the event that started the task)</string>
     <string name="settingsAutomationThu">Thu</string>
     <string name="settingsAutomationThursday">Thursday</string>
     <string name="settingsAutomationTimeOfDay">Time of day</string>

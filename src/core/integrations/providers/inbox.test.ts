@@ -64,7 +64,7 @@ async function setup() {
   });
   inbox.wakeThrough({
     dropped: () => scheduler.lookNow(INBOX_ID),
-    listening: () => scheduler.listeners(INBOX_ID),
+    listening: (source) => scheduler.listeners(INBOX_ID, { source }),
     // The rule the app adds on turning on is the journey's (tests/e2e/integrations-inbox.spec.ts).
     added: () => {},
   });
@@ -328,12 +328,17 @@ describe("the inbox", () => {
     scheduler.create(spec, "Read this note.", true, "Every note");
     await scheduler.settled();
 
-    run(["note", "--source", "voice-journal", "Water the plants"]);
+    // The receipt counts only the rules that take the note's source.
+    expect(run(["note", "--source", "voice-journal", "Water the plants"]).data).toMatchObject({
+      listening: 1,
+    });
     await scheduler.settled();
     expect(served()).toHaveLength(1);
     expect(served()[0]).toContain("Read this note.");
 
-    run(["note", "--source", "order-alerts", "Error rate 12%"]);
+    expect(run(["note", "--source", "order-alerts", "Error rate 12%"]).data).toMatchObject({
+      listening: 2,
+    });
     await scheduler.settled();
     const alerted = served().filter((words) => words.includes("Weigh this alert."));
     expect(alerted).toHaveLength(1);

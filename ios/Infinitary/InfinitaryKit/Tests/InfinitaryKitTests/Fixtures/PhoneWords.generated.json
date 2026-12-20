@@ -4207,6 +4207,7 @@
   {"said":{"m":"settingsAutomationStoppedWhen"},"words":"Waiting for its integration to be picked again"},
   {"said":{"m":"settingsAutomationSun"},"words":"Sun"},
   {"said":{"m":"settingsAutomationSunday"},"words":"Sunday"},
+  {"said":{"m":"settingsAutomationTaskEventPreview"},"words":"- (the event that started the task)"},
   {"said":{"m":"settingsAutomationThu"},"words":"Thu"},
   {"said":{"m":"settingsAutomationThursday"},"words":"Thursday"},
   {"said":{"m":"settingsAutomationTimeOfDay"},"words":"Time of day"},

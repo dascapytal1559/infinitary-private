@@ -164,7 +164,7 @@ export function startHomeAutomation({
   // A drop is looked at once, not at the next minute (docs/integrations.md, "The inbox").
   integrationInbox.wakeThrough({
     dropped: () => scheduler.lookNow(INBOX_ID),
-    listening: () => scheduler.listeners(INBOX_ID),
+    listening: (source) => scheduler.listeners(INBOX_ID, { source }),
     // The captain's word on INF-1214: adding the inbox turns its rule on
     // too. A rule kept from before it was last turned off listens to this
     // inbox again, its edits and its state kept.
@@ -174,7 +174,8 @@ export function startHomeAutomation({
       const kept = scheduler
         .rules()
         .filter((rule) => rule.spec.kind === "event" && rule.spec.integration === INBOX_ID);
-      // A rule that starts a task takes some events from the first mate's own rule, never its place.
+      // A rule that starts a task wakes no first mate, so the inbox's own rule is still made beside it
+      // and still hears every note: the first mate is told the same alert at the same moment.
       const told = kept.some((rule) => !rule.startTask);
       for (const rule of kept)
         if (rule.connection !== current) scheduler.update(rule.id, { reconnect: true }, { say });

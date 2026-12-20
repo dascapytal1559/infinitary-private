@@ -4995,6 +4995,7 @@
 "settingsAutomationStoppedWhen" = "Czeka na ponowne wybranie integracji";
 "settingsAutomationSun" = "niedz.";
 "settingsAutomationSunday" = "Niedziela";
+"settingsAutomationTaskEventPreview" = "- (zdarzenie, które rozpoczęło zadanie)";
 "settingsAutomationThu" = "czw.";
 "settingsAutomationThursday" = "Czwartek";
 "settingsAutomationTimeOfDay" = "Godzina";

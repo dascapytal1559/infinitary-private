@@ -6686,6 +6686,7 @@
     <string name="settingsAutomationStoppedWhen">في انتظار اختيار التكامل الخاص بها من جديد</string>
     <string name="settingsAutomationSun">أحد</string>
     <string name="settingsAutomationSunday">الأحد</string>
+    <string name="settingsAutomationTaskEventPreview">- (الحدث الذي بدأ المهمة)</string>
     <string name="settingsAutomationThu">خميس</string>
     <string name="settingsAutomationThursday">الخميس</string>
     <string name="settingsAutomationTimeOfDay">الوقت من اليوم</string>

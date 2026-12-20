@@ -5631,6 +5631,7 @@
     <string name="settingsAutomationStoppedWhen">Đang chờ chọn lại tích hợp</string>
     <string name="settingsAutomationSun">CN</string>
     <string name="settingsAutomationSunday">Chủ Nhật</string>
+    <string name="settingsAutomationTaskEventPreview">- (sự kiện đã bắt đầu tác vụ)</string>
     <string name="settingsAutomationThu">Th 5</string>
     <string name="settingsAutomationThursday">Thứ Năm</string>
     <string name="settingsAutomationTimeOfDay">Giờ trong ngày</string>

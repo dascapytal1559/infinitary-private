@@ -1324,7 +1324,7 @@ async function note(args: AxiArguments, connection: CaptainConnection): Promise<
   );
   return printed(args, data, [
     `Run \`${C} receipts\` to see when your first mate handled it`,
-    "listening 0 means no turned-on rule listens, so nothing wakes your first mate: turn on the Infinitary Inbox events rule in Settings → Automation",
+    "listening 0 means no turned-on rule takes this note, so nothing wakes your first mate or starts a task: turn on the Infinitary Inbox events rule in Settings → Automation",
   ]);
 }
 

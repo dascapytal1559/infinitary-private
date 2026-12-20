@@ -4995,6 +4995,7 @@
 "settingsAutomationStoppedWhen" = "Ждёт, пока её интеграцию снова выберут";
 "settingsAutomationSun" = "Вс";
 "settingsAutomationSunday" = "Воскресенье";
+"settingsAutomationTaskEventPreview" = "- (событие, запустившее задачу)";
 "settingsAutomationThu" = "Чт";
 "settingsAutomationThursday" = "Четверг";
 "settingsAutomationTimeOfDay" = "Время суток";

@@ -4995,6 +4995,7 @@
 "settingsAutomationStoppedWhen" = "연동이 다시 선택되기를 기다리는 중";
 "settingsAutomationSun" = "일";
 "settingsAutomationSunday" = "일요일";
+"settingsAutomationTaskEventPreview" = "- (작업을 시작한 이벤트)";
 "settingsAutomationThu" = "목";
 "settingsAutomationThursday" = "목요일";
 "settingsAutomationTimeOfDay" = "하루 중 시간";

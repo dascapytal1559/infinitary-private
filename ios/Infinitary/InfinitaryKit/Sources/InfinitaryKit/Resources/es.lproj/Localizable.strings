@@ -4995,6 +4995,7 @@
 "settingsAutomationStoppedWhen" = "Esperando a que vuelvas a elegir su integración";
 "settingsAutomationSun" = "Dom";
 "settingsAutomationSunday" = "Domingo";
+"settingsAutomationTaskEventPreview" = "- (el evento que inició la tarea)";
 "settingsAutomationThu" = "Jue";
 "settingsAutomationThursday" = "Jueves";
 "settingsAutomationTimeOfDay" = "Hora del día";

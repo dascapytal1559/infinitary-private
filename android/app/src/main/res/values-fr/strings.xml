@@ -6053,6 +6053,7 @@
     <string name="settingsAutomationStoppedWhen">En attente d’un nouveau choix de son intégration</string>
     <string name="settingsAutomationSun">Dim</string>
     <string name="settingsAutomationSunday">Dimanche</string>
+    <string name="settingsAutomationTaskEventPreview">- (l’événement qui a démarré la tâche)</string>
     <string name="settingsAutomationThu">Jeu</string>
     <string name="settingsAutomationThursday">Jeudi</string>
     <string name="settingsAutomationTimeOfDay">Heure de la journée</string>

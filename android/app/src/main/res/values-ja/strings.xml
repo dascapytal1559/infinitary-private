@@ -5631,6 +5631,7 @@
     <string name="settingsAutomationStoppedWhen">連携がもう一度選ばれるのを待っています</string>
     <string name="settingsAutomationSun">日</string>
     <string name="settingsAutomationSunday">日曜日</string>
+    <string name="settingsAutomationTaskEventPreview">-（タスクを開始したイベント）</string>
     <string name="settingsAutomationThu">木</string>
     <string name="settingsAutomationThursday">木曜日</string>
     <string name="settingsAutomationTimeOfDay">時刻</string>

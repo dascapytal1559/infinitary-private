@@ -5211,6 +5211,7 @@ public enum PhoneMessages {
     public static func `settingsAutomationStoppedWhen`() -> String { PhoneWords.format("settingsAutomationStoppedWhen", []) }
     public static func `settingsAutomationSun`() -> String { PhoneWords.format("settingsAutomationSun", []) }
     public static func `settingsAutomationSunday`() -> String { PhoneWords.format("settingsAutomationSunday", []) }
+    public static func `settingsAutomationTaskEventPreview`() -> String { PhoneWords.format("settingsAutomationTaskEventPreview", []) }
     public static func `settingsAutomationThu`() -> String { PhoneWords.format("settingsAutomationThu", []) }
     public static func `settingsAutomationThursday`() -> String { PhoneWords.format("settingsAutomationThursday", []) }
     public static func `settingsAutomationTimeOfDay`() -> String { PhoneWords.format("settingsAutomationTimeOfDay", []) }
@@ -13756,6 +13757,7 @@ extension PhoneWords {
         "settingsAutomationStoppedWhen": [],
         "settingsAutomationSun": [],
         "settingsAutomationSunday": [],
+        "settingsAutomationTaskEventPreview": [],
         "settingsAutomationThu": [],
         "settingsAutomationThursday": [],
         "settingsAutomationTimeOfDay": [],

@@ -145627,6 +145627,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Sunday`;
   }
+  function settingsAutomationTaskEventPreview() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `- (الحدث الذي بدأ المهمة)`;
+      case "de":
+        return `- (das Ereignis, das die Aufgabe gestartet hat)`;
+      case "es":
+        return `- (el evento que inició la tarea)`;
+      case "fr":
+        return `- (l’événement qui a démarré la tâche)`;
+      case "ja":
+        return `-（タスクを開始したイベント）`;
+      case "ko":
+        return `- (작업을 시작한 이벤트)`;
+      case "pl":
+        return `- (zdarzenie, które rozpoczęło zadanie)`;
+      case "pt-BR":
+        return `- (o evento que iniciou a tarefa)`;
+      case "ru":
+        return `- (событие, запустившее задачу)`;
+      case "vi":
+        return `- (sự kiện đã bắt đầu tác vụ)`;
+      case "zh-Hans":
+        return `-（启动该任务的事件）`;
+      case "zh-Hant":
+        return `-（啟動該任務的事件）`;
+      case "en-XA":
+        return `[- (ţĥé éṽéñţ ţĥáţ šţáŕţéð ţĥé ţášķ) ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮- (the event that started the task)‬`;
+    }
+    return `- (the event that started the task)`;
+  }
   function settingsAutomationThu() {
     switch (currentLanguage()) {
       case "ar":
@@ -267540,6 +267573,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAutomationStoppedWhen,
     settingsAutomationSun,
     settingsAutomationSunday,
+    settingsAutomationTaskEventPreview,
     settingsAutomationThu,
     settingsAutomationThursday,
     settingsAutomationTimeOfDay,
@@ -274681,6 +274715,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAutomationStoppedWhen": [],
     "settingsAutomationSun": [],
     "settingsAutomationSunday": [],
+    "settingsAutomationTaskEventPreview": [],
     "settingsAutomationThu": [],
     "settingsAutomationThursday": [],
     "settingsAutomationTimeOfDay": [],

@@ -4995,6 +4995,7 @@
 "settingsAutomationStoppedWhen" = "في انتظار اختيار التكامل الخاص بها من جديد";
 "settingsAutomationSun" = "أحد";
 "settingsAutomationSunday" = "الأحد";
+"settingsAutomationTaskEventPreview" = "- (الحدث الذي بدأ المهمة)";
 "settingsAutomationThu" = "خميس";
 "settingsAutomationThursday" = "الخميس";
 "settingsAutomationTimeOfDay" = "الوقت من اليوم";

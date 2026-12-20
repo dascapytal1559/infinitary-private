@@ -5631,6 +5631,7 @@
     <string name="settingsAutomationStoppedWhen">正在等待重新选择它的集成</string>
     <string name="settingsAutomationSun">周日</string>
     <string name="settingsAutomationSunday">星期日</string>
+    <string name="settingsAutomationTaskEventPreview">-（启动该任务的事件）</string>
     <string name="settingsAutomationThu">周四</string>
     <string name="settingsAutomationThursday">星期四</string>
     <string name="settingsAutomationTimeOfDay">时间</string>

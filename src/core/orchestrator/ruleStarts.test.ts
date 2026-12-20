@@ -11,11 +11,12 @@
 
 import { join, resolve } from "node:path";
 import { fencedSpans } from "@shared/outsideData";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   endTurn,
   fakeCrewmate,
   fakeCrewTimersEachTest,
+  type SetupExtras,
   served,
 } from "../../../tests/helpers/crewHarness";
 import {
@@ -24,6 +25,7 @@ import {
   wakesThroughInbox,
 } from "../../../tests/helpers/idleLadderHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { type SpentReading, spentClaudeRouter } from "../../../tests/helpers/spentClaudeRouter";
 import { INFINITARY_COMMAND } from "../integrations/commandWords";
 import { IntegrationSettingsStore, IntegrationsService } from "../integrations/index";
 import { OutsideReads } from "../integrations/outsideReads";
@@ -70,7 +72,7 @@ describe("a rule that starts a task", () => {
   const { clock, clockedSetup } = idleLadderHarness();
 
   /** The app's crew, inbox and Automation on one database, with one project to file into. */
-  async function automation() {
+  async function automation(extras: SetupExtras = {}) {
     const crewmate = fakeCrewmate();
     const root = scratchDir("infinitary-rule-starts-");
     const inbox = new Inbox({
@@ -89,6 +91,7 @@ describe("a rule that starts a task", () => {
     });
     const h = wakesThroughInbox(
       clockedSetup(crewmate, {
+        ...extras,
         integrations: {
           forTask: () => {
             throw new Error("no crewmate here calls an integration");
@@ -302,6 +305,40 @@ describe("a rule that starts a task", () => {
     await h.look();
     expect(h.filed()).toHaveLength(1);
     expect(h.scheduler.history(rule.id)).toHaveLength(1);
+  });
+
+  // The approved plan's part 1: a start that lacks allowance begins by itself once there is room.
+  it("waits when its start finds no room, and begins by itself once a reading shows room, on the rule's go", async () => {
+    const reading: SpentReading = { resetsAtMs: clock.now + 3 * 60 * 60 * 1000, haikuLeft: 0 };
+    const h = await automation({
+      realRouter: (db) => spentClaudeRouter(db, reading),
+      accountlessServes: () => false,
+      accounts: {
+        selectForSpawn: () => "acct_claude",
+        reselectForResume: () => ({ changed: false }),
+        labelOf: () => "Claude",
+      },
+    });
+    await h.rule();
+    await h.drop(ALERT);
+    await vi.advanceTimersByTimeAsync(5_000);
+    const [task] = h.filed();
+    const id = task?.id ?? "";
+    expect(h.tasks.get(id)?.status).toBe("open");
+    expect(h.tasks.get(id)?.startNotice).toContain('"room":{"device":"local"');
+    expect(h.crewmate.promptCalls).toEqual([]);
+
+    reading.opusLeft = 40;
+    reading.haikuLeft = 64;
+    await h.supervisor.starts.allowanceRead("local");
+    await h.supervisor.watch.sweepGates(clock.now);
+    for (let i = 0; i < 20; i++) await settle();
+    expect(h.tasks.get(id)?.status).toBe("active");
+    expect(h.crewmate.promptCalls[0]).toContain(`Event id: alert-5f21\n${WORDS}`);
+    // No first mate turn gave this go: nothing asked it to start the task.
+    expect(h.ops.filter((line) => line.includes("is ready to start for the first time"))).toEqual(
+      [],
+    );
   });
 
   it("tells the first mate once, with the reason, when the task cannot be filed", async () => {

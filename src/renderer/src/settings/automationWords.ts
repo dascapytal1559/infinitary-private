@@ -456,6 +456,10 @@ export const AUTOMATION_SHEET_WORDS = {
   get eventsPreview() {
     return m.settingsAutomationEventsPreview();
   },
+  /** What follows a task's words in the preview: the one event that started it. */
+  get taskEventPreview() {
+    return m.settingsAutomationTaskEventPreview();
+  },
   /** What a draft says at the top of its sheet. */
   get draftNote() {
     return m.settingsAutomationDraftNote();
@@ -514,7 +518,7 @@ export function previewPrompt(
 ): string {
   // The event itself follows the words, as its brief fences it.
   if (startsTask)
-    return `${startTaskWords(prompt.trim(), { plannedAt: now, timeZone: hereZone() })}\n\n${AUTOMATION_SHEET_WORDS.eventsPreview}`;
+    return `${startTaskWords(prompt.trim(), { plannedAt: now, timeZone: hereZone() })}\n\n${AUTOMATION_SHEET_WORDS.taskEventPreview}`;
   const first = spec.kind === "event" ? now : dates[0];
   if (first === undefined) return prompt.trim();
   return fillScheduleDetails(prompt.trim(), {

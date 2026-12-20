@@ -304,6 +304,7 @@
   "settingsAutomationStoppedWhen": "Wartet darauf, dass ihre Integration wieder gewählt wird",
   "settingsAutomationSun": "So",
   "settingsAutomationSunday": "Sonntag",
+  "settingsAutomationTaskEventPreview": "- (das Ereignis, das die Aufgabe gestartet hat)",
   "settingsAutomationThu": "Do",
   "settingsAutomationThursday": "Donnerstag",
   "settingsAutomationTimeOfDay": "Uhrzeit",

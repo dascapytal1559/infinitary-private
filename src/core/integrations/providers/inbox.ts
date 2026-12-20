@@ -106,7 +106,7 @@ export type InboxReceipt = {
   recorded: boolean;
   /** The request id was seen before: the earlier event's id, recorded once. */
   duplicate?: true;
-  /** How many turned-on rules listen; none means nothing wakes the first mate. */
+  /** How many turned-on rules take this note, their source filters counted; none means nothing hears it. */
   listening: number;
 };
 
@@ -138,10 +138,10 @@ export type InboxDoor = {
   oldNameRan: (cwd: string) => void;
 };
 
-/** What the inbox asks of Automation: a look now, how many rules listen, and its rule added. */
+/** What the inbox asks of Automation: a look now, how many rules take a note from a source, and its rule added. */
 export type InboxWake = {
   dropped: () => void;
-  listening: () => number;
+  listening: (source?: string) => number;
   added: (say?: (text: string) => void) => void;
 };
 
@@ -423,7 +423,7 @@ export class Inbox {
       // i18n-exempt: a refusal served to the program or agent that sent the note
       throw new Error("A follow-up needs the thread it follows: name it with --thread.");
     const lines = this.lines();
-    const listening = this.wake.listening();
+    const listening = this.wake.listening(input.source);
     const earlier =
       input.requestId === undefined
         ? undefined

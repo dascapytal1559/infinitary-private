@@ -766,14 +766,17 @@ export class Scheduler {
     return this.failingByLooks(row) ? { since: row.since, reason: row.reason } : undefined;
   }
 
-  listeners(integration: string): number {
+  /** Turned-on rules on an integration; given an event's fields, only those whose filter takes them. */
+  listeners(integration: string, fields?: Record<string, string | undefined>): number {
+    const takes = ([key, value]: [string, string]) => !fields || fields[key] === value;
     return this.options.store
       .list()
       .filter(
-        (record) =>
-          record.state === "enabled" &&
-          record.spec.kind === "event" &&
-          record.spec.integration === integration,
+        ({ state, spec }) =>
+          state === "enabled" &&
+          spec.kind === "event" &&
+          spec.integration === integration &&
+          Object.entries(spec.filter ?? {}).every(takes),
       ).length;
   }
 

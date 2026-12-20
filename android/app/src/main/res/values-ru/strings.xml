@@ -6264,6 +6264,7 @@
     <string name="settingsAutomationStoppedWhen">Ждёт, пока её интеграцию снова выберут</string>
     <string name="settingsAutomationSun">Вс</string>
     <string name="settingsAutomationSunday">Воскресенье</string>
+    <string name="settingsAutomationTaskEventPreview">- (событие, запустившее задачу)</string>
     <string name="settingsAutomationThu">Чт</string>
     <string name="settingsAutomationThursday">Четверг</string>
     <string name="settingsAutomationTimeOfDay">Время суток</string>

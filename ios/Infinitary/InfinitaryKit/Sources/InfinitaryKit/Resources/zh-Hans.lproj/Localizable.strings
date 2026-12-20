@@ -4995,6 +4995,7 @@
 "settingsAutomationStoppedWhen" = "正在等待重新选择它的集成";
 "settingsAutomationSun" = "周日";
 "settingsAutomationSunday" = "星期日";
+"settingsAutomationTaskEventPreview" = "-（启动该任务的事件）";
 "settingsAutomationThu" = "周四";
 "settingsAutomationThursday" = "星期四";
 "settingsAutomationTimeOfDay" = "时间";

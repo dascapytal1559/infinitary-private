@@ -6264,6 +6264,7 @@
     <string name="settingsAutomationStoppedWhen">Czeka na ponowne wybranie integracji</string>
     <string name="settingsAutomationSun">niedz.</string>
     <string name="settingsAutomationSunday">Niedziela</string>
+    <string name="settingsAutomationTaskEventPreview">- (zdarzenie, które rozpoczęło zadanie)</string>
     <string name="settingsAutomationThu">czw.</string>
     <string name="settingsAutomationThursday">Czwartek</string>
     <string name="settingsAutomationTimeOfDay">Godzina</string>
