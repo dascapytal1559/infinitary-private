@@ -6421,6 +6421,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "project-settings": true,
     "project-move": true,
     "project-name": true,
+    "organization-name": true,
     "project-icon": [
       "not-a-setting",
       "Takes a picture file from the computer; an icon is set in Settings → Projects"
@@ -199481,6 +199482,106 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `No projects yet`;
   }
+  function settingsProjectsOrganization() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المؤسسة`;
+      case "de":
+        return `Organisation`;
+      case "es":
+        return `Organización`;
+      case "fr":
+        return `Organisation`;
+      case "ja":
+        return `組織`;
+      case "ko":
+        return `조직`;
+      case "pl":
+        return `Organizacja`;
+      case "pt-BR":
+        return `Organização`;
+      case "ru":
+        return `Организация`;
+      case "vi":
+        return `Tổ chức`;
+      case "zh-Hans":
+        return `组织`;
+      case "zh-Hant":
+        return `組織`;
+      case "en-XA":
+        return `[Öŕĝáñîžáţîöñ ~~~~]`;
+      case "ar-XB":
+        return `‮Organization‬`;
+    }
+    return `Organization`;
+  }
+  function settingsProjectsOrganizationDescription(input2) {
+    const owner = input2.owner;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تتشارك مشاريع ${owner} مجموعة واحدة بهذا الاسم في الصفحة الرئيسية عند تجميع رسوم الطاقم المتحركة حسب المشروع. اتركه فارغًا لاستخدام ${owner}.`;
+      case "de":
+        return `Die Projekte von ${owner} teilen sich auf der Startseite eine Gruppe mit diesem Namen, wenn die Crew-Animation nach Projekt gruppiert ist. Leer lassen, um ${owner} zu verwenden.`;
+      case "es":
+        return `Los proyectos de ${owner} comparten un grupo con este nombre en la página de inicio cuando la animación de la tripulación se agrupa por proyecto. Déjalo vacío para usar ${owner}.`;
+      case "fr":
+        return `Les projets de ${owner} partagent un groupe portant ce nom sur la page d’accueil quand l’animation de l’équipage est groupée par projet. Laissez vide pour utiliser ${owner}.`;
+      case "ja":
+        return `乗組員のアニメーションをプロジェクトごとにまとめると、ホームで ${owner} のプロジェクトがこの名前の 1 つのグループになります。空のままにすると ${owner} を使います。`;
+      case "ko":
+        return `선원 애니메이션을 프로젝트별로 묶으면 홈에서 ${owner}의 프로젝트가 이 이름으로 한 그룹이 돼요. 비워 두면 ${owner}을(를) 사용해요.`;
+      case "pl":
+        return `Projekty ${owner} tworzą na ekranie głównym jedną grupę o tej nazwie, gdy animacja załogi jest pogrupowana według projektów. Zostaw puste, aby użyć ${owner}.`;
+      case "pt-BR":
+        return `Os projetos de ${owner} dividem um grupo com este nome na página inicial quando a animação da tripulação está agrupada por projeto. Deixe vazio para usar ${owner}.`;
+      case "ru":
+        return `Проекты ${owner} образуют на главной странице одну группу с этим названием, когда анимация экипажа сгруппирована по проектам. Оставьте пустым, чтобы использовать ${owner}.`;
+      case "vi":
+        return `Các dự án của ${owner} dùng chung một nhóm mang tên này trên trang chủ khi hình động thủy thủ đoàn được nhóm theo dự án. Để trống để dùng ${owner}.`;
+      case "zh-Hans":
+        return `船员动画按项目分组时，${owner} 的项目在主页上共用一个以此命名的组。留空则使用 ${owner}。`;
+      case "zh-Hant":
+        return `船員動畫按專案分組時，${owner} 的專案在首頁上共用一個以此命名的群組。留空則使用 ${owner}。`;
+      case "en-XA":
+        return `[${owner}'š þŕöĵéçţš šĥáŕé öñé ĝŕöûþ öñ ţĥé ĥöɱé þáĝé ŵĥéñ ţĥé çŕéŵ áñîɱáţîöñ îš ĝŕöûþéð ƀý þŕöĵéçţ, ûñðéŕ ţĥîš ñáɱé. Ļéáṽé îţ éɱþţý ţö ûšé ${owner}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${owner}‮'s projects share one group on the home page when the crew animation is grouped by project, under this name. Leave it empty to use ‬${owner}‮.‬`;
+    }
+    return `${owner}'s projects share one group on the home page when the crew animation is grouped by project, under this name. Leave it empty to use ${owner}.`;
+  }
+  function settingsProjectsOrganizationLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اسم المؤسسة`;
+      case "de":
+        return `Name der Organisation`;
+      case "es":
+        return `Nombre de la organización`;
+      case "fr":
+        return `Nom de l’organisation`;
+      case "ja":
+        return `組織名`;
+      case "ko":
+        return `조직 이름`;
+      case "pl":
+        return `Nazwa organizacji`;
+      case "pt-BR":
+        return `Nome da organização`;
+      case "ru":
+        return `Название организации`;
+      case "vi":
+        return `Tên tổ chức`;
+      case "zh-Hans":
+        return `组织名称`;
+      case "zh-Hant":
+        return `組織名稱`;
+      case "en-XA":
+        return `[Öŕĝáñîžáţîöñ ñáɱé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Organization name‬`;
+    }
+    return `Organization name`;
+  }
   function settingsProjectsOrigin() {
     switch (currentLanguage()) {
       case "ar":
@@ -268072,6 +268173,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsNameDescription,
     settingsProjectsNameLabel,
     settingsProjectsNone,
+    settingsProjectsOrganization,
+    settingsProjectsOrganizationDescription,
+    settingsProjectsOrganizationLabel,
     settingsProjectsOrigin,
     settingsProjectsOriginDescription,
     settingsProjectsOriginLabel,
@@ -275176,6 +275280,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsNameDescription": [],
     "settingsProjectsNameLabel": [],
     "settingsProjectsNone": [],
+    "settingsProjectsOrganization": [],
+    "settingsProjectsOrganizationDescription": ["owner"],
+    "settingsProjectsOrganizationLabel": [],
     "settingsProjectsOrigin": [],
     "settingsProjectsOriginDescription": ["place"],
     "settingsProjectsOriginLabel": [],
@@ -294341,6 +294448,20 @@ ${FRAME_KEYBOARD_SCRIPT}
     personalVersionSchema.extend({ home: literal(true) }),
     personalVersionSchema.extend({ computer: string().min(1).max(256) })
   ]);
+  const projectOrganizationSchema = object({
+    /** The host and the owner, lower case, such as `github.com/acme-labs`. */
+    id: string().min(1),
+    /** The name the person gave it, else the owner's as the host spells it. */
+    name: string().min(1)
+  });
+  record(
+    string(),
+    object({
+      kind: _enum(["organization", "person"]),
+      login: string().min(1),
+      name: string().min(1).optional()
+    })
+  );
   const tagName = string().trim().min(1);
   const tagDescription = string().trim().min(1);
   const projectTagViewSchema = object({
@@ -296090,6 +296211,12 @@ ${FRAME_KEYBOARD_SCRIPT}
      * Absent while it has none, and on an older home.
      */
     icon: string().optional(),
+    /**
+     * The organization the project belongs to where it lives
+     * (docs/crew-orbits.md, "Organization groups"). Absent for a person's own
+     * project, until the host has said which its owner is, and on an older home.
+     */
+    organization: projectOrganizationSchema.optional(),
     /**
      * The project's own tags, alphabetical (docs/task-tags.md). Absent while
      * it has none, and on an older home.
