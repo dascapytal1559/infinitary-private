@@ -1,4 +1,13 @@
-import { chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
+import {
+  chmodSync,
+  cpSync,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { runbookIndexEntry } from "../../src/core/runbooks/runbooks";
@@ -164,6 +173,10 @@ test("open Runbooks and its folders by keyboard without exposing built-ins for e
       at.app.evaluate(() => (globalThis as { __runbookPaths?: string[] }).__runbookPaths ?? []);
     const unfinished = join(at.userDataDir, "fleet/personal/runbooks/unfinished");
     mkdirSync(unfinished, { recursive: true });
+    const own = { id: "my-workflows", name: "My workflows", author: "You", version: "1.0.0" };
+    const ownFolder = join(at.userDataDir, "fleet/personal/runbooks", own.id);
+    cpSync(join(root, workflows.id), ownFolder, { recursive: true });
+    writeFileSync(join(ownFolder, "runbook.json"), JSON.stringify({ ...workflows, ...own }));
     await runFromSearch(at.app, at.page, "settings.runbooks");
     await expect(at.page.getByRole("tab", { name: "Runbooks", exact: true })).toHaveAttribute(
       "aria-selected",
@@ -176,6 +189,7 @@ test("open Runbooks and its folders by keyboard without exposing built-ins for e
       throw new Error("The unfinished runbook must explain what needs repair.");
     const broken = settingRow(at.page, `runbook-${unreadable.id}`);
     await expect(broken.getByRole("switch")).toHaveCount(0);
+    await expect(broken.getByRole("button")).toHaveCount(0);
     await expect(broken.getByRole("alert")).toHaveText(unreadable.error);
     const button = settingRow(at.page, `runbook-${workflows.id}`).getByRole("button");
     await expect(button).toHaveAccessibleDescription(RUNBOOK_VIEW_NOTE);
@@ -204,6 +218,17 @@ test("open Runbooks and its folders by keyboard without exposing built-ins for e
     await runFromSearch(at.app, at.page, "runbooks.open-folder");
     await expect.poll(paths).toHaveLength(3);
     expect((await paths())[2]).toBe(join(at.userDataDir, "fleet/personal/runbooks"));
+    // Intent: INF-361. Your own runbook's row has the same button, opening the same kind of copy.
+    const ownView = settingRow(at.page, `runbook-${own.id}`).getByRole("button", {
+      name: `View ${own.name}`,
+    });
+    await expect(ownView).toHaveAccessibleDescription(RUNBOOK_VIEW_NOTE);
+    await pressKey(ownView, "Enter");
+    await expect.poll(paths).toHaveLength(4);
+    const ownCopy = (await paths())[3] ?? "";
+    expect(ownCopy.startsWith(temp)).toBe(true);
+    expect(lstatSync(ownCopy).mode & 0o222).toBe(0);
+    expect(JSON.parse(readFileSync(join(ownCopy, "runbook.json"), "utf8")).name).toBe(own.name);
   } finally {
     // The files remain read-only for the whole journey; restore only to dispose the fixture.
     const writable = (path: string) => {

@@ -960,7 +960,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       services.preferences.setKeymap(keymap);
       return { ok: true as const };
     },
-    // A built-in's copy goes in the host's own temporary folder, as the window's program kept it.
+    // A runbook's copy goes in the host's own temporary folder, as the window's program kept it.
     "inf:runbooks:folder": (request) =>
       request.kind === "personal"
         ? services.runbooks.personalFolder()

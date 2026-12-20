@@ -443,23 +443,27 @@ export class Runbooks {
     this.personalFolders(true);
     return this.personalRoot;
   }
-  /** View immutable built-ins without exposing the signed bundle to an editor. */
+  /**
+   * A read-only copy of any runbook Settings lists outside a project: a built-in's keeps the
+   * signed bundle from an editor, and your own keeps Finder's hidden files out of a folder
+   * `checkRunbookFiles` would then refuse.
+   */
   view(id: string, temporaryRoot: string): string {
-    const source = this.bundled.find((entry) => entry.manifest.id === id);
-    if (!source) throw new Error("Choose a built-in runbook to view.");
+    const source = this.entries.find((entry) => entry.manifest.id === id);
+    if (!source) throw new Error("This runbook is not available.");
     const parent = mkdtempSync(join(temporaryRoot, "infinitary-runbook-"));
     chmodSync(parent, 0o700);
     const dir = join(parent, source.manifest.id);
     const copy = (from: string, to: string) => {
       const stat = lstatSync(from);
-      if (stat.isSymbolicLink()) throw new Error("A built-in runbook must contain plain files.");
+      if (stat.isSymbolicLink()) throw new Error("A runbook must contain plain files.");
       if (stat.isDirectory()) {
         mkdirSync(to);
         for (const name of readdirSync(from)) copy(join(from, name), join(to, name));
         chmodSync(to, 0o555);
       } else if (stat.isFile()) {
         writeFileSync(to, readFileSync(from), { mode: 0o444 });
-      } else throw new Error("A built-in runbook must contain plain files.");
+      } else throw new Error("A runbook must contain plain files.");
     };
     try {
       copy(source.dir, dir);

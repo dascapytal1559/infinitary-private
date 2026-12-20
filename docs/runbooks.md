@@ -18,9 +18,10 @@ Built in lists the bundled runbooks; Yours lists installed and personal ones, in
 Each valid row has its manifest's name and description, a keyboard-operable switch and save feedback.
 A built-in row and its panel titles show catalog words in the window's language (`runbookName`, `runbookDescription` and `runbookPanelTitles`, `src/shared/runbookWords.ts`), whose English `src/shared/runbookWords.test.ts` holds equal to each built-in's manifest; an installed or personal runbook, a copy of a built-in included, shows its own manifest's words.
 Runbook rows carry optional source and error fields (`runbookViewSchema`, `src/shared/runbooks.ts`).
-A built-in's View button opens a fresh read-only copy in a private temporary folder, never the signed app's own files.
+The View button of a built-in or of a runbook under Yours opens a fresh read-only copy in a private temporary folder, never the signed app's or the runbook's own files.
+An unreadable folder, one an organization's policy bars as a personal resource or by its install source, and a project's runbook have no View.
 Its label on pointer rest or keyboard focus tells the person to ask the first mate to customize it.
-Open folder creates the personal runbooks folder if needed and opens it through a local host request using `shell.openPath`; that request accepts only a built-in identity or the personal folder, never an arbitrary path.
+Open folder creates the personal runbooks folder if needed and opens it through a local host request using `shell.openPath`; that request accepts only a listed runbook's identity or the personal folder, never an arbitrary path.
 Only the computer holding the first mate's folders opens them; a controlling computer's folder row instead names that computer.
 Open Runbooks and Open your runbooks folder are commands without default keys.
 Make your own gives short examples of what to ask the first mate, not a hand-written format or an in-app editor.

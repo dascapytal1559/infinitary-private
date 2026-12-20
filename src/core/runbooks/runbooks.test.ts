@@ -117,10 +117,44 @@ describe("runbooks over existing prompt and skill doors", () => {
       expect(() => writeFileSync(join(view, "guide.md"), "changed")).toThrow();
       expect(books.firstmate()).toEqual(before);
       expect(settings.getRunbookStates()).toEqual(states);
-      expect(() => books.view("../sequences", temp)).toThrow("built-in");
-      expect(() => books.view("unknown", temp)).toThrow("built-in");
+      expect(() => books.view("../sequences", temp)).toThrow("not available");
+      expect(() => books.view("unknown", temp)).toThrow("not available");
     } finally {
       for (const dir of copied) chmodSync(dir, 0o700);
+    }
+  });
+  // Intent: INF-361, "Can we add view buttons for our run books like the built in runbooks?".
+  it("views a fresh read-only copy of a runbook you made and of one you added", () => {
+    const temp = scratchDir("inf-view-own-runbook-");
+    const personal = join(scratchDir("inf-view-personal-"), "runbooks");
+    const made = join(personal, "my-workflows");
+    const added = join(scratchDir("inf-view-installed-"), "studio-workflows");
+    for (const [dir, id] of [
+      [made, "my-workflows"],
+      [added, "studio-workflows"],
+    ] as const) {
+      cpSync(join(root, "sequences"), dir, { recursive: true });
+      const path = join(dir, "runbook.json");
+      const manifest = JSON.parse(readFileSync(path, "utf8"));
+      writeFileSync(path, JSON.stringify({ ...manifest, id, author: "You", version: "1.0.0" }));
+      writeFileSync(join(dir, "guide.md"), `# Guide of ${id}\n`);
+    }
+    const books = new Runbooks(root, fixture().settings, () => [added], personal);
+    for (const [dir, id] of [
+      [made, "my-workflows"],
+      [added, "studio-workflows"],
+    ] as const) {
+      const view = books.view(id, temp);
+      try {
+        expect(view.startsWith(temp)).toBe(true);
+        expect(readdirSync(view)).toEqual(readdirSync(dir));
+        expect(readFileSync(join(view, "guide.md"), "utf8")).toBe(`# Guide of ${id}\n`);
+        expect(lstatSync(view).mode & 0o222).toBe(0);
+        expect(lstatSync(join(view, "guide.md")).mode & 0o222).toBe(0);
+        expect(lstatSync(join(dir, "guide.md")).mode & 0o200).toBe(0o200);
+      } finally {
+        chmodSync(view, 0o700);
+      }
     }
   });
   it("lists an unreadable personal folder with a reason, then serves its repaired real guidance", () => {

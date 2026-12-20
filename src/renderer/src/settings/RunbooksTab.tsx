@@ -212,7 +212,7 @@ export function RunbooksTab() {
             <PolicyLockedValue>{m.settingsPolicyOff()}</PolicyLockedValue>
           ) : (
             <div style={{ display: "flex", alignItems: "center", gap: ROW_GAP }}>
-              {book.source === "builtin" && !remote && (
+              {!remote && (
                 <Button
                   size="sm"
                   variant="secondary"

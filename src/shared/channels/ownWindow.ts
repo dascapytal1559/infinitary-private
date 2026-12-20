@@ -15,7 +15,10 @@ import {
 import { updateInstallOptionsSchema, updateLetGoSchema, updateWorkSchema } from "../update";
 import { type ChannelDeclaration, okSchema } from "./common";
 
-/** A built-in runbook's read-only copy, or the folder of the captain's own. */
+/**
+ * Any listed runbook's read-only copy by its id, or the folder of the captain's own.
+ * `builtin` also names a made or added one: an older first mate refuses a kind it does not know.
+ */
 export const runbookFolderRequestSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("personal") }),
   z.strictObject({ kind: z.literal("builtin"), id: z.string().min(1) }),
