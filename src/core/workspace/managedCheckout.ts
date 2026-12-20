@@ -75,7 +75,12 @@ export class ManagedCheckout {
       const { cause, ...read } = before;
       return { ...fail(cause, await tracked()), ...read };
     }
-    if (reach && /^[0-9a-f]{40,64}$/.test(reach) && (await isAncestor(repoDir, reach, before.head)))
+    // The first mate's merged close may name its commit in git's short form.
+    if (
+      reach &&
+      /^[0-9a-f]{7,64}$/i.test(reach) &&
+      (await isAncestor(repoDir, reach, before.head))
+    )
       return { refreshed: true };
     try {
       await this.fetchDefaultBranch(repoDir, branch);
