@@ -59,7 +59,7 @@ describe("the retention purge", () => {
     await vi.waitFor(() => expect(supervisor.sessions.conversationBusy(taskId)).toBe(false));
     go.resolve();
 
-    await expect(purging).resolves.toBe(1);
+    await expect(purging).resolves.toMatchObject({ purged: 1 });
     expect(await staged.promise).toContain("lessons");
     expect(existsSync(join(paths.crewmatesDir, taskId))).toBe(false);
   });
