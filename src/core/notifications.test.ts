@@ -7,6 +7,7 @@ import { presentationCardBody } from "./forge/presentation";
 import { authorAnswer, CardNotifier, NOTICE_BODY_LIMIT, type NoticeFacts } from "./notifications";
 import { placePlanStrips, planPartsStrip, planStepsPanel } from "./orchestrator/planPartsStrip";
 import { pendingMergeLine } from "./orchestrator/settleWords";
+import { ask, fixture, scriptFolder } from "./secrets/settingsTestKit";
 
 function card(overrides: Partial<Card> & { id: string }): Card {
   return {
@@ -372,6 +373,19 @@ describe("CardNotifier", () => {
         "Build the Gemini sign-in in two parts\nPart 1 adds the sign-in guard, and part 2 adds the Gemini sign-in on it.",
       );
       expect(noticeFor(question).body).toBe("Build the Gemini sign-in in two parts");
+    });
+
+    // The bug found while alerting phones to secret approvals: the card's body is labelled
+    // rows, so its notice read "Give the release-key to sh?" and then only the label "Secret".
+    it("a secret approval says the crewmate's reason, not its first row's label", async () => {
+      const secrets = fixture();
+      await secrets.put("release-key");
+      const script = await scriptFolder();
+      await ask(secrets, script, "task-dns", "the signed build", ["/bin/sh", script.script]);
+      const [approval] = secrets.up();
+      if (!approval) throw new Error("The use raised no approval card.");
+      const notice = noticeOf(card({ ...approval, author: "host" }));
+      expect(notice.body).toBe("Give the release-key to sh?\n“Upload the signed build”");
     });
 
     it("a note that opens with a heading and a drawing shows its first sentence", () => {

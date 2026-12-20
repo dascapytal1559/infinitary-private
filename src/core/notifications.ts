@@ -18,7 +18,7 @@ import {
 import * as m from "@shared/i18n/messages.generated";
 import { SECRET_USE_CARD } from "@shared/secrets";
 import { cutText } from "@shared/textCut";
-import { ElementType, parseDocument } from "htmlparser2";
+import { DomUtils, ElementType, parseDocument } from "htmlparser2";
 
 /**
  * Native notifications (capability-gap P2): exactly the events that already
@@ -184,6 +184,19 @@ function asksForSecretUse(card: Card): boolean {
   return card.author === "host" && card.id.startsWith(SECRET_USE_CARD);
 }
 
+/**
+ * The requester's quoted reason on a card asking for one secret use, whose body
+ * is labelled rows with no sentence to open on. Undefined on a card listing
+ * several uses, which opens with its own sentence, and on a body from a
+ * computer whose version does not mark the reason.
+ */
+function secretUseReason(card: Card): string | undefined {
+  if (!asksForSecretUse(card)) return undefined;
+  const { children } = parseDocument(card.body, { decodeEntities: true });
+  const reason = DomUtils.findOne((node) => "data-secret-reason" in node.attribs, children);
+  return reason ? DomUtils.textContent(reason) : undefined;
+}
+
 /** The ask line, the name and the gist, in arrangement A. */
 function noticeWords(
   card: Card,
@@ -194,7 +207,9 @@ function noticeWords(
   const ask = askWord(card, kind);
   const title = facts.project ? m.noticeAskInProject({ ask, project: facts.project }) : ask;
   const name = oneLine(facts.storyName || card.title);
-  const gist = oneLine((kind === "reply" && facts.answer) || bodyGist(card.body));
+  const gist = oneLine(
+    (kind === "reply" && facts.answer) || secretUseReason(card) || bodyGist(card.body),
+  );
   return { title, body: cutAtWord(gist ? `${name}\n${gist}` : name, NOTICE_BODY_LIMIT) };
 }
 

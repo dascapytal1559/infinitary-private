@@ -270,7 +270,9 @@ export function secretAllowLinesHidden(offers: "task" | "once" | "none"): string
  * The controller still owns the exact offer and every approval. Where only an
  * enrolled phone, Mac or Windows PC can allow, the line names each by its `approvers`
  * label, since this computer cannot. `forTask` adds Allow for this task's
- * line, which this computer's window and an approving device offer.
+ * line, which this computer's window and an approving device offer. The card's
+ * notification reads the reason by its `data-secret-reason` mark
+ * (`notifications.ts`), since the rows before it open with a label.
  */
 export function secretApprovalBody(
   use: Use,
@@ -387,7 +389,7 @@ export function secretApprovalBody(
     <dl aria-label="${text(words.listRequest)}">
       ${row(many ? words.secrets : words.secret, secrets)}
       ${what}
-      ${row(words.reason(ask.task), `“${text(use.reason)}”${ask.task ? "" : `<small>${text(words.askedApp)}</small>`}`, true)}
+      ${row(words.reason(ask.task), `<span data-secret-reason>“${text(use.reason)}”</span>${ask.task ? "" : `<small>${text(words.askedApp)}</small>`}`, true)}
     </dl>
     <details><summary>${text(words.checked)}</summary>
       <dl class="secret-request-deep" aria-label="${text(words.listChecked)}">${checked}</dl>
