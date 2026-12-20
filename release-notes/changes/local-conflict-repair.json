@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "local-conflict-repair",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A reviewed change set to Local merge gets its merge card back after a conflict",
+      "body": "When a project set to Local merge also had a remote, such as a copy of a GitHub project, and merging a carefully reviewed change met a conflict, its crewmate could fix the conflict but never show the merge card again. The crewmate can now record the fix, and its merge card comes back for your click.",
+      "noPicture": "The merge card looks the same; it now comes back where before it was refused.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

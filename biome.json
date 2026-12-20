@@ -561,6 +561,7 @@
         "!src/core/orchestrator/reportIntake.publication.test.ts",
         "!src/core/orchestrator/storyBase.test.ts",
         "!src/core/orchestrator/localReviewBase.git.test.ts",
+        "!src/core/orchestrator/carefulRepair.local.git.test.ts",
         "!src/core/orchestrator/mergeCard.unpushed.test.ts",
         "!src/core/orchestrator/crewmateCards.localRework.test.ts",
         "!src/core/orchestrator/mergeDirections.bounded.test.ts",
