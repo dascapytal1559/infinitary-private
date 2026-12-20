@@ -245,7 +245,6 @@ export function SettingsScreen() {
       }}
     >
       <div ref={column} data-settings-column style={settingsColumnStyle()}>
-        <SharingAsk />
         <div style={{ display: "flex", alignItems: "flex-start", gap: TAB_GAP_PX }}>
           <div
             data-settings-nav=""
@@ -276,42 +275,46 @@ export function SettingsScreen() {
             </div>
           </div>
           {tab && (
-            <div
-              key={tab.id}
-              ref={panel}
-              id={panelDomId}
-              role="tabpanel"
-              aria-labelledby={tabDomId(tab.id)}
-              tabIndex={-1}
-              data-settings-section={tab.id}
-              // One of the window's parts F6 moves between (app/regions.ts).
-              data-window-region="settings-section"
-              data-in-place-reveal={changed.current ? "fade" : undefined}
-              style={{ flex: "1 1 0", minWidth: 0, maxWidth: sectionMaxWidth(tab.width) }}
-            >
-              {missing && (
-                <p role="status" data-setting-missing={missing.item}>
-                  {m.settingsPlaceMissing({ setting: missing.title() })}
-                </p>
-              )}
-              {tab.frame ? (
-                <FrameSection key={tab.id} section={tab} />
-              ) : sectionWaitsForUpdate(thisMac, tab) ? (
-                <div key={tab.id} style={{ display: "grid", gap: "var(--space-3)" }}>
-                  <p
-                    data-settings-waits-for-update=""
-                    style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)", margin: 0 }}
-                  >
-                    {updateThereWords(thisMac)}
+            // The sharing ask stands over the section, not over the tab
+            // column, which sticks where it rests (settingsScreen.css).
+            <div style={{ flex: "1 1 0", minWidth: 0, maxWidth: sectionMaxWidth(tab.width) }}>
+              <SharingAsk />
+              <div
+                key={tab.id}
+                ref={panel}
+                id={panelDomId}
+                role="tabpanel"
+                aria-labelledby={tabDomId(tab.id)}
+                tabIndex={-1}
+                data-settings-section={tab.id}
+                // One of the window's parts F6 moves between (app/regions.ts).
+                data-window-region="settings-section"
+                data-in-place-reveal={changed.current ? "fade" : undefined}
+              >
+                {missing && (
+                  <p role="status" data-setting-missing={missing.item}>
+                    {m.settingsPlaceMissing({ setting: missing.title() })}
                   </p>
-                  {/* The update that ends the wait, started from here where the first mate answers it. */}
-                  {thisMac.homeUpdates && (
-                    <HomeUpdateRow mac={thisMac} checks={thisMac.homeUpdateChecks === true} />
-                  )}
-                </div>
-              ) : (
-                <tab.Component key={tab.id} />
-              )}
+                )}
+                {tab.frame ? (
+                  <FrameSection key={tab.id} section={tab} />
+                ) : sectionWaitsForUpdate(thisMac, tab) ? (
+                  <div key={tab.id} style={{ display: "grid", gap: "var(--space-3)" }}>
+                    <p
+                      data-settings-waits-for-update=""
+                      style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)", margin: 0 }}
+                    >
+                      {updateThereWords(thisMac)}
+                    </p>
+                    {/* The update that ends the wait, started from here where the first mate answers it. */}
+                    {thisMac.homeUpdates && (
+                      <HomeUpdateRow mac={thisMac} checks={thisMac.homeUpdateChecks === true} />
+                    )}
+                  </div>
+                ) : (
+                  <tab.Component key={tab.id} />
+                )}
+              </div>
             </div>
           )}
         </div>
