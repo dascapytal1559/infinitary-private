@@ -57,6 +57,7 @@ import {
 } from "./modelLabels";
 import type { CrewOrbit as CrewOrbitModel, OrbitFrame } from "./orbit";
 import { CROWDED_PLANES } from "./orbitalPlanes";
+import { OrganizationNames, useOrganizationNames } from "./organizationMarks";
 import { type CanvasBox, layerOf, paintFrame } from "./paintFrame";
 import {
   groupsWithNames,
@@ -307,6 +308,7 @@ export function CrewOrbit({
   const computers = model instanceof ComputerOrbits && model.multiple ? model : null;
   const clusters = groupsWithNames(computers?.labeled() ?? []);
   const suns = computers?.suns() ?? [];
+  const organizations = computers?.organizations() ?? [];
   const wrapRef = useRef<HTMLDivElement>(null);
   const cameraFrame = useRef<CameraFrame | null>(null);
   const camera = useRef<Camera | null>(null);
@@ -354,6 +356,7 @@ export function CrewOrbit({
   const [markIds, setMarkIds] = useState<readonly string[]>([]);
   const clusterRefs = useRef(new Map<string, HTMLDivElement>());
   const sunStage = useProjectSuns(wrapRef);
+  const { stage: organizationStage, rested: restedOrganization } = useOrganizationNames();
   const singleOrbitRef = useRef(false);
   const [singleOrbit, setSingleOrbit] = useState(false);
   // The clusters whose crew show their labels, each by the home rule:
@@ -951,8 +954,14 @@ export function CrewOrbit({
       ),
     [focus, shown, leaving, byProject, model],
   );
-  const focusRef = useRef(lit);
-  focusRef.current = lit;
+  const among = organizations.find((mark) => mark.id === restedOrganization)?.projectIds.join(" ");
+  const litWith = useMemo(
+    () =>
+      among === undefined ? lit : { ...(focus ?? NO_FOCUS), among: new Set(among.split(" ")) },
+    [lit, focus, among],
+  );
+  const focusRef = useRef(litWith);
+  focusRef.current = litWith;
   const lightRef = useRef<{ state: FocusLightState; at: number; duration: number | null }>({
     state: new Map(),
     at: 0,
@@ -1274,6 +1283,7 @@ export function CrewOrbit({
         wrapRef.current?.style.setProperty("--crew-plane-blend", blend);
       }
       sunStage.place(frame.suns ?? [], extent);
+      organizationStage.place(frame.organizations ?? [], extent, scale);
       for (const cue of model.takeCues()) {
         if (cue.kind === "sendoff") requestCharacterSendoff(cue.dx, cue.dy, cue.strength);
         else requestCharacterReceive();
@@ -1333,7 +1343,7 @@ export function CrewOrbit({
         scale,
       );
     },
-    `${extent}:${version}:${viewportWidth}:${viewportHeight}:${roomKey}:${labelKey}:${shownColors}:${lit.project ?? ""}`,
+    `${extent}:${version}:${viewportWidth}:${viewportHeight}:${roomKey}:${labelKey}:${shownColors}:${lit.project ?? ""}:${among ?? ""}`,
     { followsCards: true },
   );
   // While the loop is stopped, each change to the crew steps it once, so the
@@ -1464,6 +1474,11 @@ export function CrewOrbit({
           icons={projectIcons}
           keys={projectKeys}
           labels={projectLabels}
+        />
+        <OrganizationNames
+          organizations={organizations}
+          stage={organizationStage}
+          interactive={interactive}
         />
         {computers && <canvas ref={middleRef} data-crew-layer="middle" style={layerStyle} />}
         <div

@@ -6463,6 +6463,9 @@
 "settingsProjectsNameDescription" = "Your project keeps its key and history.";
 "settingsProjectsNameLabel" = "Project name";
 "settingsProjectsNone" = "No projects yet";
+"settingsProjectsOrganization" = "Organization";
+"settingsProjectsOrganizationDescription" = "%1$@'s projects share one group on the home page when the crew animation is grouped by project, under this name. Leave it empty to use %1$@.";
+"settingsProjectsOrganizationLabel" = "Organization name";
 "settingsProjectsOrigin" = "Where it lives";
 "settingsProjectsOriginDescription" = "Enter the address your folder points at, or leave it empty for %1$@.";
 "settingsProjectsOriginLabel" = "Where the project lives";

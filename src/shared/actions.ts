@@ -60,6 +60,7 @@ import { phoneOffer } from "./phoneInviteOffer";
 import { AUTOMATIC_COMPUTER } from "./placement";
 import type { Appearance, Layout } from "./preferences";
 import { normalizePrivateSite, type PrivateSitesView } from "./privateSites";
+import { ORGANIZATION_NAME_MAX, organizationsIn } from "./projectOrganizations";
 import { projectSettingsRead } from "./projectSettingsRead";
 import { projectSetupProposalSchema } from "./projectSetup";
 import { catalogEntry, speedOffersLine } from "./providers";
@@ -380,6 +381,23 @@ const actionLines = {
         })),
     }),
     done: (v) => `Renamed project ${v.was as string} to ${v.name as string}`,
+  },
+  // The name on an organization's group on the home page
+  // (docs/crew-orbits.md, "Organization groups").
+  "organization-name": {
+    area: "projects",
+    tier: "asked",
+    change: "inf:projects:name-organization",
+    current: "inf:projects:list",
+    value: z.strictObject({
+      organizationId: z.string().min(1),
+      name: z.string().trim().min(1).max(ORGANIZATION_NAME_MAX).nullable(),
+    }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "Name the organization several projects belong to where they live, when asked (organizationId from the current organizations): the home page shows the name on the group it draws round their crew, and null gives back the owner's own name. Nothing changes where the projects live.",
+    toRequest: (v) => [v.organizationId, v.name],
+    readValue: (c) => ({ organizations: organizationsIn(c as ProjectView[]) }),
+    done: (v) => `Renamed organization ${v.was as string} to ${v.name as string}`,
   },
   ...tagLines,
   // Where a project's next task starts (docs/helper.md, "Runs on"): asked,

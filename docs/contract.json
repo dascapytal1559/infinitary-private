@@ -84982,6 +84982,23 @@
                 "icon": {
                   "type": "string"
                 },
+                "organization": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ]
+                },
                 "tags": {
                   "type": "array",
                   "items": {
@@ -106943,6 +106960,23 @@
             "icon": {
               "type": "string"
             },
+            "organization": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ]
+            },
             "tags": {
               "type": "array",
               "items": {
@@ -107155,6 +107189,53 @@
           "id",
           "name",
           "cleared"
+        ]
+      }
+    },
+    "inf:projects:name-organization": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "was": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "was"
         ]
       }
     },
@@ -148282,6 +148363,7 @@
                       "project-settings",
                       "project-move",
                       "project-name",
+                      "organization-name",
                       "project-runs-on",
                       "device-rename",
                       "theme",
@@ -148996,6 +149078,7 @@
                       "project-settings",
                       "project-move",
                       "project-name",
+                      "organization-name",
                       "project-runs-on",
                       "device-rename",
                       "theme",
@@ -149929,6 +150012,7 @@
                       "project-settings",
                       "project-move",
                       "project-name",
+                      "organization-name",
                       "project-runs-on",
                       "device-rename",
                       "theme",
@@ -178331,6 +178415,23 @@
                 "icon": {
                   "type": "string"
                 },
+                "organization": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ]
+                },
                 "tags": {
                   "type": "array",
                   "items": {
@@ -183198,6 +183299,23 @@
                 "icon": {
                   "type": "string"
                 },
+                "organization": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ]
+                },
                 "tags": {
                   "type": "array",
                   "items": {
@@ -183467,6 +183585,7 @@
                       "project-settings",
                       "project-move",
                       "project-name",
+                      "organization-name",
                       "project-runs-on",
                       "device-rename",
                       "theme",
@@ -184181,6 +184300,7 @@
                       "project-settings",
                       "project-move",
                       "project-name",
+                      "organization-name",
                       "project-runs-on",
                       "device-rename",
                       "theme",
@@ -184974,6 +185094,7 @@
                       "project-settings",
                       "project-move",
                       "project-name",
+                      "organization-name",
                       "project-runs-on",
                       "device-rename",
                       "theme",

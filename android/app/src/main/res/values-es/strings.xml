@@ -7711,6 +7711,9 @@
     <string name="settingsProjectsNameDescription">Tu proyecto conserva su clave y su historial.</string>
     <string name="settingsProjectsNameLabel">Nombre del proyecto</string>
     <string name="settingsProjectsNone">Aún no hay proyectos</string>
+    <string name="settingsProjectsOrganization">Organización</string>
+    <string name="settingsProjectsOrganizationDescription">Los proyectos de %1$s comparten un grupo con este nombre en la página de inicio cuando la animación de la tripulación se agrupa por proyecto. Déjalo vacío para usar %1$s.</string>
+    <string name="settingsProjectsOrganizationLabel">Nombre de la organización</string>
     <string name="settingsProjectsOrigin">Dónde se aloja</string>
     <string name="settingsProjectsOriginDescription">Escribe la dirección a la que apunta tu carpeta, o déjala vacía para %1$s.</string>
     <string name="settingsProjectsOriginLabel">Dónde se aloja el proyecto</string>

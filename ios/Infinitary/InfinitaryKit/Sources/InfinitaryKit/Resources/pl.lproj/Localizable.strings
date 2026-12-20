@@ -6463,6 +6463,9 @@
 "settingsProjectsNameDescription" = "Twój projekt zachowuje swój prefiks zadań i historię.";
 "settingsProjectsNameLabel" = "Nazwa projektu";
 "settingsProjectsNone" = "Nie ma jeszcze projektów";
+"settingsProjectsOrganization" = "Organizacja";
+"settingsProjectsOrganizationDescription" = "Projekty %1$@ tworzą na ekranie głównym jedną grupę o tej nazwie, gdy animacja załogi jest pogrupowana według projektów. Zostaw puste, aby użyć %1$@.";
+"settingsProjectsOrganizationLabel" = "Nazwa organizacji";
 "settingsProjectsOrigin" = "Gdzie się znajduje";
 "settingsProjectsOriginDescription" = "Wpisz adres, na który wskazuje twój folder, albo zostaw pole puste – wtedy: %1$@.";
 "settingsProjectsOriginLabel" = "Gdzie znajduje się projekt";

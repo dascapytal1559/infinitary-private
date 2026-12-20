@@ -7213,6 +7213,9 @@
     <string name="settingsProjectsNameDescription">Dự án của bạn vẫn giữ mã và lịch sử của nó.</string>
     <string name="settingsProjectsNameLabel">Tên dự án</string>
     <string name="settingsProjectsNone">Chưa có dự án nào</string>
+    <string name="settingsProjectsOrganization">Tổ chức</string>
+    <string name="settingsProjectsOrganizationDescription">Các dự án của %1$s dùng chung một nhóm mang tên này trên trang chủ khi hình động thủy thủ đoàn được nhóm theo dự án. Để trống để dùng %1$s.</string>
+    <string name="settingsProjectsOrganizationLabel">Tên tổ chức</string>
     <string name="settingsProjectsOrigin">Nơi lưu trữ</string>
     <string name="settingsProjectsOriginDescription">Nhập địa chỉ mà thư mục của bạn trỏ tới, hoặc để trống cho %1$s.</string>
     <string name="settingsProjectsOriginLabel">Nơi lưu trữ dự án</string>

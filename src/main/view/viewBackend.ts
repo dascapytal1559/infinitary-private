@@ -125,6 +125,7 @@ const FILE_REFERENCES = contractChange("message-file-references");
 /** A project's name and tags changed from here (`paired-project-edits.md`). */
 const PAIRED_PROJECT_EDITS = contractChange("paired-project-edits");
 const PROJECT_ICONS = contractChange("project-icons");
+const PROJECT_ORGANIZATIONS = contractChange("project-organizations");
 /** A home that keeps a custom connection's allowance reader (`custom-allowance-reader.md`). */
 const CUSTOM_ALLOWANCE_READER = contractChange("custom-allowance-reader");
 /** A home that carries a work computer's sign-in with another account there (`computer-sign-in-another.md`). */
@@ -1006,6 +1007,11 @@ export class ViewBackend {
       !listsChange(this.link.state().homeChanges, PROJECT_ICONS)
     )
       throw new Error(`Update Infinitary on ${HOME.the} before changing a project's icon here.`);
+    if (
+      channel === "inf:projects:name-organization" &&
+      !listsChange(this.link.state().homeChanges, PROJECT_ORGANIZATIONS)
+    )
+      throw new Error(`Update Infinitary on ${HOME.the} before naming an organization here.`);
     // An older home reads a schedule strictly, and would refuse further times in its own words.
     if (
       timesSent(channel, rawArgs) &&

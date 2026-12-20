@@ -12,6 +12,7 @@ import {
   drawStarJoin,
 } from "./crewmate";
 import type { OrbitFrame } from "./orbit";
+import { paintOrganizations } from "./organizationMarks";
 import { paintProjectPath, paintSunGlows } from "./projectSuns";
 
 export type Layer = { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D };
@@ -98,6 +99,7 @@ export function paintFrame(
   // The large fleet's star dust lies along the galaxy's arms, behind every crewmate.
   if (frame.galaxy) drawGalaxyDust(far.ctx, frame.galaxy.dust, cx, cy, colors);
   paintProjectPath(far.ctx, frame.projectPath, cx, cy, scale, colors);
+  paintOrganizations(far.ctx, frame.organizations ?? [], cx, cy, scale, colors);
   paintSunGlows(far.ctx, frame.suns ?? [], cx, cy, scale, colors);
   const byId = new Map(frame.crew.map((cm) => [cm.id, cm]));
 

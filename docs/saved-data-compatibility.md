@@ -507,6 +507,11 @@ The appearance it hands a view carries `crewGrouping` only for a view whose hell
 A computer that controls the first mate from elsewhere keeps By project in `appearance.json`, which an older version reads, and No grouping in `crew-grouping.json` beside it, read only while the look says By computer, so an older version's later pick of By project wins (`docs/view.md`).
 Each phone keeps its own choice in its own preferences under `phone-crew-grouping` (`computer`, `project` or `none`); a phone with nothing saved, as after an update, takes the computer's choice once, and a value a later version saved that this one does not know reads as nothing saved.
 
+## Project organizations
+
+What GitHub said of each project's owner, an organization or a person, and the name given to an organization (`docs/crew-orbits.md`, "Organization groups") are the `project-owners` settings row, written once the first answer arrives, so it needs no migration.
+An older build ignores the row and draws every project on its own; a row this build cannot read reads as empty, and the owners are asked for again.
+
 ## What crew labels show
 
 What crew labels show (`docs/crew-orbits.md`, "Crew labels") is the `crew-labels` settings row, written only while it is Task key or Short title; Model and Off stay the look's `showCrewModelNames`, true or false, which every older build reads.

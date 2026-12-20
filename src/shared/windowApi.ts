@@ -1062,6 +1062,8 @@ export type FirstmateApi = {
     icon: (hash: string) => Promise<{ png: string } | null>;
     /** Set a project's icon from a picture's base64 bytes, or clear it with null. */
     setIcon: (projectId: string, data: string | null) => Promise<unknown>;
+    /** Name an organization's group on the home page, or give it back its owner's name with null. */
+    nameOrganization: (id: string, name: string | null) => Promise<{ name: string }>;
   };
   quota: {
     snapshot: () => Promise<QuotaSnapshotView | null>;

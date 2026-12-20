@@ -35,6 +35,7 @@ export const PANEL_CHANGES = {
   "project-settings": true,
   "project-move": true,
   "project-name": true,
+  "organization-name": true,
   "project-icon": [
     "not-a-setting",
     "Takes a picture file from the computer; an icon is set in Settings → Projects",

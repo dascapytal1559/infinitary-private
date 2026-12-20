@@ -19,6 +19,125 @@
       "id": "shop",
       "name": "shop",
       "builtIn": false
+    },
+    {
+      "id": "billing",
+      "name": "billing",
+      "builtIn": false,
+      "organization": {
+        "id": "github.com/acme-labs",
+        "name": "Acme Labs"
+      }
+    },
+    {
+      "id": "support",
+      "name": "support",
+      "builtIn": false,
+      "organization": {
+        "id": "github.com/acme-labs",
+        "name": "Acme Labs"
+      }
+    }
+  ],
+  "units": {
+    "scratch": "project:scratch",
+    "workspace": "project:workspace",
+    "website": "project:website",
+    "shop": "project:shop",
+    "billing": "organization:github.com/acme-labs",
+    "support": "organization:github.com/acme-labs"
+  },
+  "rings": [
+    {
+      "radii": [
+        75
+      ],
+      "ring": 0,
+      "reach": 75,
+      "below": 75,
+      "at": [
+        {
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "radii": [
+        75,
+        75
+      ],
+      "ring": 88,
+      "reach": 163,
+      "below": 163,
+      "at": [
+        {
+          "x": 5.3884459162483544e-15,
+          "y": -88
+        },
+        {
+          "x": 5.3884459162483544e-15,
+          "y": 88
+        }
+      ]
+    },
+    {
+      "radii": [
+        110,
+        75,
+        75
+      ],
+      "ring": 121.82090679901104,
+      "reach": 231.82090679901103,
+      "below": 135.91045339950557,
+      "at": [
+        {
+          "x": 7.459379179031845e-15,
+          "y": -121.82090679901104
+        },
+        {
+          "x": 105.50000000000001,
+          "y": 60.9104533995055
+        },
+        {
+          "x": -105.49999999999999,
+          "y": 60.91045339950556
+        }
+      ]
+    },
+    {
+      "radii": [
+        128,
+        96,
+        88,
+        75,
+        75
+      ],
+      "ring": 212.66270208800998,
+      "reach": 340.66270208800995,
+      "below": 260.0477400588967,
+      "at": [
+        {
+          "x": 1.3021834870505428e-14,
+          "y": -212.66270208800998
+        },
+        {
+          "x": 202.25424859373686,
+          "y": -65.71638901489167
+        },
+        {
+          "x": 124.99999999999997,
+          "y": 172.0477400588967
+        },
+        {
+          "x": -124.99999999999997,
+          "y": 172.0477400588967
+        },
+        {
+          "x": -202.25424859373683,
+          "y": -65.71638901489176
+        }
+      ]
     }
   ],
   "rosters": [
@@ -327,6 +446,98 @@
         "web-home": "project:website",
         "shop-home": "project:shop",
         "shop-studio": "studio"
+      }
+    },
+    {
+      "name": "two projects of one organization",
+      "grouping": "project",
+      "focus": null,
+      "crew": [
+        {
+          "id": "web-home",
+          "computer": "home",
+          "away": false,
+          "project": "website"
+        },
+        {
+          "id": "billing-home",
+          "computer": "home",
+          "away": false,
+          "project": "billing"
+        },
+        {
+          "id": "support-studio",
+          "computer": "studio",
+          "away": false,
+          "project": "support"
+        }
+      ],
+      "plan": {
+        "none": false,
+        "middle": null,
+        "groups": [
+          {
+            "id": "project:website",
+            "name": "website"
+          },
+          {
+            "id": "project:billing",
+            "name": "billing"
+          },
+          {
+            "id": "project:support",
+            "name": "support"
+          }
+        ]
+      },
+      "groups": {
+        "web-home": "project:website",
+        "billing-home": "project:billing",
+        "support-studio": "project:support"
+      }
+    },
+    {
+      "name": "one of an organization's projects focused",
+      "grouping": "project",
+      "focus": "billing",
+      "crew": [
+        {
+          "id": "web-home",
+          "computer": "home",
+          "away": false,
+          "project": "website"
+        },
+        {
+          "id": "billing-home",
+          "computer": "home",
+          "away": false,
+          "project": "billing"
+        },
+        {
+          "id": "support-studio",
+          "computer": "studio",
+          "away": false,
+          "project": "support"
+        }
+      ],
+      "plan": {
+        "none": false,
+        "middle": "billing",
+        "groups": [
+          {
+            "id": "project:website",
+            "name": "website"
+          },
+          {
+            "id": "project:support",
+            "name": "support"
+          }
+        ]
+      },
+      "groups": {
+        "web-home": "project:website",
+        "billing-home": "home",
+        "support-studio": "project:support"
       }
     },
     {

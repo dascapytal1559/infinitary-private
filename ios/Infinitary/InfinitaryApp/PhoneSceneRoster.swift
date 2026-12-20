@@ -49,11 +49,12 @@ struct PhoneSceneRoster {
             // seats everyone afresh.
             let kept = key?.generation == generation && key?.grouping == grouping && (value?.sequence ?? -1) >= 0 ? value : nil
             var roster = PhoneSceneRoster(board: board, presence: presence, homeName: homeName, inReach: inReach, generation: generation,
-                                          retainedPrograms: drawn, seats: kept?.books, sides: kept?.sides, grouping: grouping, focus: focus)
+                                          retainedPrograms: drawn, seats: kept?.books, sides: kept?.sides, rings: kept?.organizations.map(\.members) ?? [], grouping: grouping, focus: focus)
             if let previous = value, key?.generation == generation {
                 // Keep the panned extent while work departs; a removal must not clip its flight or move the viewport.
                 let left = max(roster.homeX, previous.homeX), right = max(roster.width - roster.homeX, previous.width - previous.homeX)
                 for index in roster.computers.indices { roster.computers[index].x += left - roster.homeX }
+                for index in roster.organizations.indices { roster.organizations[index].x += left - roster.homeX }
                 roster.homeX = left; roster.width = left + right; roster.height = max(roster.height, previous.height)
             }
             key = next; value = roster
@@ -80,9 +81,22 @@ struct PhoneSceneRoster {
         let share: Double
         let radius: Double
         var x: Double = 0
+        /// How far under the row's middle it stands: its place on its organization's ring, zero for every other group.
+        var y: Double = 0
         /// Its group's reach from its center: its orbits, and its stars when it has any, which hang past them.
         var extent: Double { max(radius, skyReach) }
-        var width: Double { extent * 2 + 80 }
+    }
+    /// An organization with two or more project groups here (docs/crew-orbits.md, "Organization groups"): they share one
+    /// place on the row, on a ring round its middle.
+    struct Organization: Identifiable {
+        let id: String
+        let name: String
+        /// Its project groups' ids, the one at the ring's top first.
+        let members: [String]
+        let ring: Double
+        let reach: Double
+        let below: Double
+        var x: Double
     }
     /// One tilted ring a program's running parts circle on, as the desktop's moonRings.
     struct MoonRing { let radius: Double; let tilt: Double; let node: Double; let count: Int }
@@ -136,6 +150,9 @@ struct PhoneSceneRoster {
     let links: [PhoneBoard.Link]
     let allTasks: [PhoneTask]
     var computers: [Computer]
+    var organizations: [Organization] = []
+    /// The place on the row each group shares with the others of its organization, by group id; absent for every other.
+    let units: [String: String]
     var width: Double
     var height: Double
     var homeX: Double
@@ -151,11 +168,20 @@ struct PhoneSceneRoster {
     var byProject: Bool { !groups.isEmpty && !notGrouped }
 
     var books: [String: SeatBook] { Dictionary(uniqueKeysWithValues: computers.map { ($0.id, $0.book) }) }
-    /// Each group's center from home's, right positive: the side it sits on and how far out, which the next roster keeps.
-    var sides: [String: Double] { Dictionary(uniqueKeysWithValues: computers.filter { $0.id != "home" }.map { ($0.id, $0.x - homeX) }) }
+    /// Each place's center from home's, right positive, by its organization's or its one group's id: the side it sits on
+    /// and how far out, which the next roster keeps.
+    var sides: [String: Double] {
+        let middles = Dictionary(uniqueKeysWithValues: organizations.map { ($0.id, $0.x) })
+        return Dictionary(computers.filter { $0.id != "home" }.map { computer in
+            let unit = units[computer.id] ?? computer.id
+            return (unit, (middles[unit] ?? computer.x) - homeX)
+        }, uniquingKeysWith: { first, _ in first })
+    }
+    /// Where a group's crew circle.
+    func center(_ computer: Computer) -> CGPoint { CGPoint(x: computer.x, y: height / 2 + computer.y) }
 
     init(board: PhoneBoard?, presence: [PhoneComputerPresence], homeName: String, inReach: Bool, generation: Int, retainedPrograms: [String: Set<String>] = [:], seats previous: [String: SeatBook]? = nil,
-         sides kept: [String: Double]? = nil, grouping: String = "computer", focus: String? = nil) {
+         sides kept: [String: Double]? = nil, rings: [[String]] = [], grouping: String = "computer", focus: String? = nil) {
         self.generation = generation; sequence = board?.seq ?? -1; self.inReach = inReach
         let all = board?.tasks ?? []
         allTasks = all; links = board?.links ?? []
@@ -202,22 +228,46 @@ struct PhoneSceneRoster {
                             reachable: inReach && (id == "home" || groupNames[id] != nil || observed?.inReach == true), tasks: members, programs: roots, ordinary: ordinary, programParts: parts,
                             pinned: pinned, sky: sky, skyReach: skyReach, book: book, share: share, radius: radius)
         }
-        var left = -computers[0].width / 2, right = computers[0].width / 2
+        // An organization's groups take one place on the row together; every other group takes its own.
+        let units = Dictionary((plan?.plan.groups ?? []).map { ($0.id, $0.unit) }, uniquingKeysWith: { first, _ in first })
+        self.units = units
         let index = Dictionary(uniqueKeysWithValues: ids.enumerated().map { ($1, $0) })
-        let wings = Self.wings(Array(ids.dropFirst()), kept: kept ?? [:])
-        for id in wings.right {
-            guard let i = index[id] else { continue }
-            let half = computers[i].width / 2
-            computers[i].x = right + half; right += half * 2
+        var places: [String] = [], members: [String: [String]] = [:]
+        for id in ids.dropFirst() {
+            let unit = units[id] ?? id
+            if members[unit] == nil { places.append(unit) }
+            members[unit, default: []].append(id)
         }
-        for id in wings.left {
-            guard let i = index[id] else { continue }
-            let half = computers[i].width / 2
-            computers[i].x = left - half; left -= half * 2
+        // A ring keeps its order as a project joins it, so the ones on it do not trade places.
+        let before = rings.flatMap { $0 }
+        for (unit, list) in members where list.count > 1 {
+            members[unit] = before.filter { list.contains($0) } + list.filter { !before.contains($0) }
         }
+        var shared: [String: Organization] = [:], reach: [String: Double] = [:]
+        for (unit, list) in members {
+            let extents = list.compactMap { index[$0] }.map { computers[$0].extent }
+            let ring = PhoneCrewGroups.organizationRing(extents, gap: PhoneCrewGroups.organizationGap * Self.ringScale)
+            reach[unit] = ring.reach
+            guard list.count > 1, let name = plan?.plan.groups.first(where: { $0.unit == unit })?.organization else { continue }
+            shared[unit] = Organization(id: unit, name: name, members: list, ring: ring.ring, reach: ring.reach, below: ring.below, x: 0)
+            for (id, at) in zip(list, ring.at) {
+                guard let i = index[id] else { continue }
+                computers[i].x = at.x; computers[i].y = at.y
+            }
+        }
+        func settle(_ unit: String, at x: Double) {
+            shared[unit]?.x = x
+            for id in members[unit] ?? [] { if let i = index[id] { computers[i].x += x } }
+        }
+        let half = { (unit: String) in (reach[unit] ?? 0) + 40 }
+        var left = -(computers[0].extent + 40), right = computers[0].extent + 40
+        let wings = Self.wings(places, kept: kept ?? [:])
+        for unit in wings.right { settle(unit, at: right + half(unit)); right += half(unit) * 2 }
+        for unit in wings.left { settle(unit, at: left - half(unit)); left -= half(unit) * 2 }
         width = right - left; homeX = -left
         for i in computers.indices { computers[i].x -= left }
-        height = max(320, (computers.map(\.extent).max() ?? 140) * 2 + 64)
+        organizations = places.compactMap { shared[$0] }.map { var moved = $0; moved.x -= left; return moved }
+        height = max(320, (([computers[0].extent] + places.map { reach[$0] ?? 0 }).max() ?? 140) * 2 + 64)
     }
     /// Which side of home each group sits on, nearest first (docs/crew-orbits.md, "Multiple work computers"): a group keeps
     /// its side and its place outward from `kept`, and a new one goes outermost on the side holding fewer, the right on a
@@ -509,7 +559,7 @@ final class PhoneSceneMotion: @unchecked Sendable {
             // A warp lends the home crew its lead, which stays where the warp leaves it; other computers keep their pace.
             let travel = computer.id == "home" ? warp.map { CharacterWarp.crewTravel($0.variant, $0.sp) } ?? 1 : 1
             if turning { computerTime[computer.id, default: 0] += dt * travel }
-            let localTime = computerTime[computer.id, default: 0], center = CGPoint(x: computer.x, y: roster.height / 2)
+            let localTime = computerTime[computer.id, default: 0], center = roster.center(computer)
             let counts = computer.book.counts
             // Past 48 crew this formation takes the large fleet's galaxy on its own count (PhoneLargeFleet).
             var fleet = fleets[computer.id] ?? PhoneLargeFleet.Switch(), arm = arms[computer.id] ?? PhoneLargeFleet.Arms()

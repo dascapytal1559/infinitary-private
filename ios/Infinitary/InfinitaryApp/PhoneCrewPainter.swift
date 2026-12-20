@@ -12,6 +12,7 @@ enum PhoneCrewPainter {
         for grain in frame.dust where grain.alpha > 0.005 {
             context.fill(circle(grain.point, grain.size), with: .color(palette.acc.mix(palette.quiet, grain.tint).color(grain.alpha * palette.boost)))
         }
+        organizations(roster, lights: sunLights, zoom: zoom, in: &context, palette: palette)
         // As on the desktop, no orbit is outlined and another computer's group has no ring at its center.
         for (from, to, review) in frame.links {
             var path = Path(); path.move(to: from); path.addLine(to: to)
@@ -45,16 +46,16 @@ enum PhoneCrewPainter {
         if groups.isEmpty {
             drawCrew(otherGlyphs)
         } else {
-            for group in groups { glow(at: CGPoint(x: group.x, y: roster.height / 2), suns: suns, light: sunLights[group.id] ?? 1, zoom: zoom, in: &context, palette: palette) }
+            for group in groups { glow(at: roster.center(group), suns: suns, light: sunLights[group.id] ?? 1, zoom: zoom, in: &context, palette: palette) }
             drawCrew(otherGlyphs.filter { $0.depth < 0.5 })
             for group in groups {
                 guard let image = suns.images[group.id] else { continue }
                 // Its screen size whatever the scene's zoom, as every label keeps its own.
                 let points = PhoneSceneSuns.points(image)
-                let width = points.width / zoom, height = points.height / zoom
+                let width = points.width / zoom, height = points.height / zoom, center = roster.center(group)
                 var pen = context
                 pen.opacity *= sunLights[group.id] ?? 1
-                pen.draw(image, in: CGRect(x: group.x - width / 2, y: roster.height / 2 - height / 2, width: width, height: height))
+                pen.draw(image, in: CGRect(x: center.x - width / 2, y: center.y - height / 2, width: width, height: height))
             }
             drawCrew(otherGlyphs.filter { $0.depth >= 0.5 })
         }
@@ -64,6 +65,18 @@ enum PhoneCrewPainter {
         for (point, strength) in frame.packets {
             context.fill(circle(point, 5), with: .radialGradient(PenGradient(colors: [palette.acc.color(0.6 * strength), palette.acc.color(0)]), center: point, startRadius: 0, endRadius: 5))
             context.fill(circle(point, 2), with: .color(palette.acc.color(strength)))
+        }
+    }
+    /// The mark round an organization's projects (the desktop's `paintOrganizations`): a wash of light behind them and a
+    /// faint ring through their centers, one screen point wide at any zoom.
+    private static func organizations(_ roster: PhoneSceneRoster, lights: [String: Double], zoom: CGFloat,
+                                      in context: inout ScenePen, palette: CharacterPainter.Palette) {
+        for organization in roster.organizations {
+            let center = CGPoint(x: organization.x, y: roster.height / 2), light = lights[organization.id] ?? 1
+            let radius = organization.reach + 20 * PhoneSceneRoster.ringScale
+            context.fill(circle(center, radius), with: .radialGradient(PenGradient(colors: [palette.acc.color(0.09 * light), palette.acc.color(0)]),
+                                                                       center: center, startRadius: 0, endRadius: radius))
+            context.stroke(circle(center, organization.ring), with: .color(palette.acc.color(0.4 * light)), lineWidth: 1 / zoom)
         }
     }
     private static func glow(at center: CGPoint, suns: PhoneSceneSuns, light: Double, zoom: CGFloat,

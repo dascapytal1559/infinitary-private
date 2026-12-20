@@ -7960,6 +7960,9 @@
     <string name="settingsProjectsNameDescription">Twój projekt zachowuje swój prefiks zadań i historię.</string>
     <string name="settingsProjectsNameLabel">Nazwa projektu</string>
     <string name="settingsProjectsNone">Nie ma jeszcze projektów</string>
+    <string name="settingsProjectsOrganization">Organizacja</string>
+    <string name="settingsProjectsOrganizationDescription">Projekty %1$s tworzą na ekranie głównym jedną grupę o tej nazwie, gdy animacja załogi jest pogrupowana według projektów. Zostaw puste, aby użyć %1$s.</string>
+    <string name="settingsProjectsOrganizationLabel">Nazwa organizacji</string>
     <string name="settingsProjectsOrigin">Gdzie się znajduje</string>
     <string name="settingsProjectsOriginDescription">Wpisz adres, na który wskazuje twój folder, albo zostaw pole puste – wtedy: %1$s.</string>
     <string name="settingsProjectsOriginLabel">Gdzie znajduje się projekt</string>

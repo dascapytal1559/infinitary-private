@@ -7213,6 +7213,9 @@
     <string name="settingsProjectsNameDescription">프로젝트의 키와 기록은 그대로 유지돼요.</string>
     <string name="settingsProjectsNameLabel">프로젝트 이름</string>
     <string name="settingsProjectsNone">아직 프로젝트 없음</string>
+    <string name="settingsProjectsOrganization">조직</string>
+    <string name="settingsProjectsOrganizationDescription">선원 애니메이션을 프로젝트별로 묶으면 홈에서 %1$s의 프로젝트가 이 이름으로 한 그룹이 돼요. 비워 두면 %1$s을(를) 사용해요.</string>
+    <string name="settingsProjectsOrganizationLabel">조직 이름</string>
     <string name="settingsProjectsOrigin">있는 곳</string>
     <string name="settingsProjectsOriginDescription">폴더가 가리키는 주소를 입력하거나, %1$s(으)로 두려면 비워 두세요.</string>
     <string name="settingsProjectsOriginLabel">프로젝트가 있는 곳</string>

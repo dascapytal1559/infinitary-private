@@ -6463,6 +6463,9 @@
 "settingsProjectsNameDescription" = "يحتفظ مشروعك برمزه وسجله.";
 "settingsProjectsNameLabel" = "اسم المشروع";
 "settingsProjectsNone" = "لا توجد مشاريع بعد";
+"settingsProjectsOrganization" = "المؤسسة";
+"settingsProjectsOrganizationDescription" = "تتشارك مشاريع %1$@ مجموعة واحدة بهذا الاسم في الصفحة الرئيسية عند تجميع رسوم الطاقم المتحركة حسب المشروع. اتركه فارغًا لاستخدام %1$@.";
+"settingsProjectsOrganizationLabel" = "اسم المؤسسة";
 "settingsProjectsOrigin" = "حيث يُستضاف";
 "settingsProjectsOriginDescription" = "أدخل العنوان الذي يشير إليه مجلدك، أو اتركه فارغًا لـ%1$@.";
 "settingsProjectsOriginLabel" = "حيث يُستضاف المشروع";

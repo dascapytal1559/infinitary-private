@@ -23,7 +23,7 @@ source:
   "#your-phones-own-theme":
     "464efd558fc45bb5"
   "#group-the-crew-animation":
-    "ea370adce6ab81f4"
+    "c1a9736a5e3b9528"
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
@@ -165,6 +165,7 @@ Wähle **Nach Computer**, **Nach Projekt** oder **Keine Gruppen**, das jedes Cre
 Dein Computer und deine anderen Geräte behalten ihre eigene Wahl, und ein Crewmitglied auf einem unerreichbaren Computer bleibt bei diesem Computer.
 Es beginnt mit der Wahl deines Computers.
 **Projektbeschriftungen** darunter wählt für diese Gruppen **Symbole** oder **Namen** und gilt ebenfalls nur für dieses Gerät.
+Nach Projekt gruppiert, teilen sich Projekte derselben GitHub-Organisation eine Gruppe um deren Namen; drück auf den Namen, um ihre Crew hervorzuheben, und noch einmal, um wieder alle zu zeigen.
 
 ## Eine Karte auf einem aufgeklappten faltbaren iPhone lesen {#read-a-card-on-an-open-foldable-iphone}
 

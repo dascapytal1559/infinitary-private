@@ -6463,6 +6463,9 @@
 "settingsProjectsNameDescription" = "Dein Projekt behält sein Kürzel und seinen Verlauf.";
 "settingsProjectsNameLabel" = "Projektname";
 "settingsProjectsNone" = "Noch keine Projekte";
+"settingsProjectsOrganization" = "Organisation";
+"settingsProjectsOrganizationDescription" = "Die Projekte von %1$@ teilen sich auf der Startseite eine Gruppe mit diesem Namen, wenn die Crew-Animation nach Projekt gruppiert ist. Leer lassen, um %1$@ zu verwenden.";
+"settingsProjectsOrganizationLabel" = "Name der Organisation";
 "settingsProjectsOrigin" = "Wo es liegt";
 "settingsProjectsOriginDescription" = "Gib die Adresse ein, auf die dein Ordner verweist, oder lass das Feld leer für %1$@.";
 "settingsProjectsOriginLabel" = "Wo das Projekt liegt";

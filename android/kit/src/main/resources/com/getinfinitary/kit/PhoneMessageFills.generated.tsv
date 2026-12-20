@@ -6711,6 +6711,9 @@ settingsProjectsName
 settingsProjectsNameDescription		
 settingsProjectsNameLabel		
 settingsProjectsNone		
+settingsProjectsOrganization		
+settingsProjectsOrganizationDescription	owner	
+settingsProjectsOrganizationLabel		
 settingsProjectsOrigin		
 settingsProjectsOriginDescription	place	
 settingsProjectsOriginLabel		

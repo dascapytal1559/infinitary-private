@@ -6465,6 +6465,9 @@
 "settingsProjectsNameDescription" = "프로젝트의 키와 기록은 그대로 유지돼요.";
 "settingsProjectsNameLabel" = "프로젝트 이름";
 "settingsProjectsNone" = "아직 프로젝트 없음";
+"settingsProjectsOrganization" = "조직";
+"settingsProjectsOrganizationDescription" = "선원 애니메이션을 프로젝트별로 묶으면 홈에서 %1$@의 프로젝트가 이 이름으로 한 그룹이 돼요. 비워 두면 %1$@을(를) 사용해요.";
+"settingsProjectsOrganizationLabel" = "조직 이름";
 "settingsProjectsOrigin" = "있는 곳";
 "settingsProjectsOriginDescription" = "폴더가 가리키는 주소를 입력하거나, %1$@(으)로 두려면 비워 두세요.";
 "settingsProjectsOriginLabel" = "프로젝트가 있는 곳";

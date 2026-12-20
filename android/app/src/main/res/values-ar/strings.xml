@@ -8458,6 +8458,9 @@
     <string name="settingsProjectsNameDescription">يحتفظ مشروعك برمزه وسجله.</string>
     <string name="settingsProjectsNameLabel">اسم المشروع</string>
     <string name="settingsProjectsNone">لا توجد مشاريع بعد</string>
+    <string name="settingsProjectsOrganization">المؤسسة</string>
+    <string name="settingsProjectsOrganizationDescription">تتشارك مشاريع %1$s مجموعة واحدة بهذا الاسم في الصفحة الرئيسية عند تجميع رسوم الطاقم المتحركة حسب المشروع. اتركه فارغًا لاستخدام %1$s.</string>
+    <string name="settingsProjectsOrganizationLabel">اسم المؤسسة</string>
     <string name="settingsProjectsOrigin">حيث يُستضاف</string>
     <string name="settingsProjectsOriginDescription">أدخل العنوان الذي يشير إليه مجلدك، أو اتركه فارغًا لـ%1$s.</string>
     <string name="settingsProjectsOriginLabel">حيث يُستضاف المشروع</string>

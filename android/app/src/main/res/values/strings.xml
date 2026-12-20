@@ -7462,6 +7462,9 @@
     <string name="settingsProjectsNameDescription">Your project keeps its key and history.</string>
     <string name="settingsProjectsNameLabel">Project name</string>
     <string name="settingsProjectsNone">No projects yet</string>
+    <string name="settingsProjectsOrganization">Organization</string>
+    <string name="settingsProjectsOrganizationDescription">%1$s\'s projects share one group on the home page when the crew animation is grouped by project, under this name. Leave it empty to use %1$s.</string>
+    <string name="settingsProjectsOrganizationLabel">Organization name</string>
     <string name="settingsProjectsOrigin">Where it lives</string>
     <string name="settingsProjectsOriginDescription">Enter the address your folder points at, or leave it empty for %1$s.</string>
     <string name="settingsProjectsOriginLabel">Where the project lives</string>

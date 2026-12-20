@@ -6463,6 +6463,9 @@
 "settingsProjectsNameDescription" = "Dự án của bạn vẫn giữ mã và lịch sử của nó.";
 "settingsProjectsNameLabel" = "Tên dự án";
 "settingsProjectsNone" = "Chưa có dự án nào";
+"settingsProjectsOrganization" = "Tổ chức";
+"settingsProjectsOrganizationDescription" = "Các dự án của %1$@ dùng chung một nhóm mang tên này trên trang chủ khi hình động thủy thủ đoàn được nhóm theo dự án. Để trống để dùng %1$@.";
+"settingsProjectsOrganizationLabel" = "Tên tổ chức";
 "settingsProjectsOrigin" = "Nơi lưu trữ";
 "settingsProjectsOriginDescription" = "Nhập địa chỉ mà thư mục của bạn trỏ tới, hoặc để trống cho %1$@.";
 "settingsProjectsOriginLabel" = "Nơi lưu trữ dự án";

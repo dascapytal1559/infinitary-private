@@ -124,6 +124,7 @@ Choose **By computer**, **By project** or **No grouping**, which seats every cre
 Your computer and your other devices keep their own choice, and a crewmate on a computer out of reach stays with that computer.
 It starts with your computer's choice.
 **Project labels** under it picks **Icons** or **Names** for those groups, and is that device's own too.
+Grouped by project, projects of the same GitHub organization share one group around its name; press the name to light their crew, and press it again to light everyone.
 
 ## Read a card on an open foldable iPhone
 

@@ -8,6 +8,7 @@ import type { TaskService } from "./tasks/taskService";
 import { ProjectChanges } from "./workspace/projectChanges";
 import { ProjectContributions } from "./workspace/projectContributions";
 import { ProjectIcons } from "./workspace/projectIcons";
+import { ProjectOrganizations } from "./workspace/projectOrganizations";
 import { ProjectSetups } from "./workspace/projectSetups";
 import type { RepoRegistry } from "./workspace/repoRegistry";
 import { moveImpact } from "./workspace/repositoryMove";
@@ -25,6 +26,8 @@ export function startHomeProjects({
   fileRulesOf,
   probe,
   groupedByProject,
+  owners,
+  ownerReads,
   runbooksOf,
   runbooksIn,
   panelsOf,
@@ -46,6 +49,9 @@ export function startHomeProjects({
   probe: MediaProbe | undefined;
   /** Whether Settings groups the crew by project. */
   groupedByProject: () => boolean;
+  /** Where each project owner's kind and given name are kept. */
+  owners: ConstructorParameters<typeof ProjectOrganizations>[0]["store"];
+  ownerReads: ConstructorParameters<typeof ProjectOrganizations>[0]["reads"];
   /** How many runbooks a repository's own folder brings, which arrive off where it moves. */
   runbooksOf?: (repoId: string) => number;
   /** How many runbooks a folder about to be added brings, for its setup card. */
@@ -127,6 +133,13 @@ export function startHomeProjects({
     shown: groupedByProject,
     tell: (facts) => notify({ facts }),
   });
+  const projectOrganizations = new ProjectOrganizations({
+    projects: tasks.projects,
+    repos,
+    store: owners,
+    reads: ownerReads,
+    changed: () => tasks.invalidatePresentation("projects"),
+  });
   supervisor.hostOps.setProjectChange({
     apply: (arg) => {
       if (ProjectContributions.ownsOffer(arg)) void projectContributions.answer(arg);
@@ -139,13 +152,23 @@ export function startHomeProjects({
     inspect: (repoId) => projectChanges.inspect(repoId),
   });
   tasks.onChange((change) => {
-    // A new project's first crewmate is when its sun first shows.
-    if (change.events.some((event) => event.kind === "dispatched")) projectIcons.ask();
+    // A new project's first crewmate is when its sun, and its organization's group, first show.
+    if (change.events.some((event) => event.kind === "dispatched")) {
+      projectIcons.ask();
+      void projectOrganizations.read();
+    }
     for (const event of change.events) {
       if (event.kind !== "merged" && event.kind !== "landed") continue;
       const repoId = tasks.get(event.taskId)?.repoId;
       if (repoId) void teamQueueLeft.look(repoId);
     }
   });
-  return { projectContributions, projectSetups, projectChanges, teamQueueLeft, projectIcons };
+  return {
+    projectContributions,
+    projectSetups,
+    projectChanges,
+    teamQueueLeft,
+    projectIcons,
+    projectOrganizations,
+  };
 }

@@ -591,6 +591,10 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:projects:set-icon", () =>
           invoke("inf:projects:set-icon", projectId, data === null ? null : { data }),
         ),
+      nameOrganization: (id, name) =>
+        readableRequest("inf:projects:name-organization", () =>
+          invoke("inf:projects:name-organization", id, name),
+        ),
     },
     quota: {
       snapshot: () => invoke("inf:quota:snapshot"),

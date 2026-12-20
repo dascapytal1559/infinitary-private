@@ -1,4 +1,5 @@
 import type { CrewGrouping } from "@shared/preferences";
+import type { ProjectOrganization } from "@shared/projectOrganizations";
 
 /**
  * Grouping the crew animation (docs/crew-orbits.md, "Grouping the crew"; the
@@ -30,6 +31,8 @@ export type GroupProject = {
   name: string;
   /** Scratch (no repository) or the app's own workspace (a `personal` repository). */
   builtIn: boolean;
+  /** The organization it belongs to where it lives; absent for a person's own project. */
+  organization?: ProjectOrganization;
 };
 
 export type CrewGroupingInput = {
@@ -53,6 +56,17 @@ export type GroupPlan = {
   /** The project groups that hold crew, in the board's order. */
   groups: Array<{ id: string; name: string }>;
 };
+
+/**
+ * The seat a project's group takes. Projects of one organization name the same
+ * one, and the first of them to have crew takes it, so a second joins it there
+ * instead of taking a seat of its own.
+ */
+export function unitOf(project: Pick<GroupProject, "id" | "organization">): string {
+  return project.organization
+    ? `organization:${project.organization.id}`
+    : PROJECT_GROUP + project.id;
+}
 
 /** Whether a project from the board is one of the built-in ones. */
 export function builtInProject(project: { repo: { kind?: string } | null }): boolean {

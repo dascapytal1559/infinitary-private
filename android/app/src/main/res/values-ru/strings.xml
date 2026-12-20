@@ -7960,6 +7960,9 @@
     <string name="settingsProjectsNameDescription">Ваш проект сохраняет свой префикс задач и историю.</string>
     <string name="settingsProjectsNameLabel">Название проекта</string>
     <string name="settingsProjectsNone">Проектов пока нет</string>
+    <string name="settingsProjectsOrganization">Организация</string>
+    <string name="settingsProjectsOrganizationDescription">Проекты %1$s образуют на главной странице одну группу с этим названием, когда анимация экипажа сгруппирована по проектам. Оставьте пустым, чтобы использовать %1$s.</string>
+    <string name="settingsProjectsOrganizationLabel">Название организации</string>
     <string name="settingsProjectsOrigin">Где размещён</string>
     <string name="settingsProjectsOriginDescription">Введите адрес, на который указывает ваша папка, или оставьте поле пустым, если проект хранится только локально (%1$s).</string>
     <string name="settingsProjectsOriginLabel">Где размещён проект</string>

@@ -6717,6 +6717,9 @@ public enum PhoneMessages {
     public static func `settingsProjectsNameDescription`() -> String { PhoneWords.format("settingsProjectsNameDescription", []) }
     public static func `settingsProjectsNameLabel`() -> String { PhoneWords.format("settingsProjectsNameLabel", []) }
     public static func `settingsProjectsNone`() -> String { PhoneWords.format("settingsProjectsNone", []) }
+    public static func `settingsProjectsOrganization`() -> String { PhoneWords.format("settingsProjectsOrganization", []) }
+    public static func `settingsProjectsOrganizationDescription`(`owner`: String) -> String { PhoneWords.format("settingsProjectsOrganizationDescription", [`owner`]) }
+    public static func `settingsProjectsOrganizationLabel`() -> String { PhoneWords.format("settingsProjectsOrganizationLabel", []) }
     public static func `settingsProjectsOrigin`() -> String { PhoneWords.format("settingsProjectsOrigin", []) }
     public static func `settingsProjectsOriginDescription`(`place`: String) -> String { PhoneWords.format("settingsProjectsOriginDescription", [`place`]) }
     public static func `settingsProjectsOriginLabel`() -> String { PhoneWords.format("settingsProjectsOriginLabel", []) }
@@ -15225,6 +15228,9 @@ extension PhoneWords {
         "settingsProjectsNameDescription": [],
         "settingsProjectsNameLabel": [],
         "settingsProjectsNone": [],
+        "settingsProjectsOrganization": [],
+        "settingsProjectsOrganizationDescription": ["owner"],
+        "settingsProjectsOrganizationLabel": [],
         "settingsProjectsOrigin": [],
         "settingsProjectsOriginDescription": ["place"],
         "settingsProjectsOriginLabel": [],

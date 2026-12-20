@@ -6463,6 +6463,9 @@
 "settingsProjectsNameDescription" = "Votre projet garde sa clé et son historique.";
 "settingsProjectsNameLabel" = "Nom du projet";
 "settingsProjectsNone" = "Pas encore de projet";
+"settingsProjectsOrganization" = "Organisation";
+"settingsProjectsOrganizationDescription" = "Les projets de %1$@ partagent un groupe portant ce nom sur la page d’accueil quand l’animation de l’équipage est groupée par projet. Laissez vide pour utiliser %1$@.";
+"settingsProjectsOrganizationLabel" = "Nom de l’organisation";
 "settingsProjectsOrigin" = "Où il est hébergé";
 "settingsProjectsOriginDescription" = "Saisissez l’adresse vers laquelle pointe votre dossier, ou laissez vide pour %1$@.";
 "settingsProjectsOriginLabel" = "Là où le projet est hébergé";

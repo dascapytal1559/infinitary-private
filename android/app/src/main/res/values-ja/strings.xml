@@ -7213,6 +7213,9 @@
     <string name="settingsProjectsNameDescription">プロジェクトのタスクキーと履歴はそのまま残ります。</string>
     <string name="settingsProjectsNameLabel">プロジェクト名</string>
     <string name="settingsProjectsNone">プロジェクトはまだありません</string>
+    <string name="settingsProjectsOrganization">組織</string>
+    <string name="settingsProjectsOrganizationDescription">乗組員のアニメーションをプロジェクトごとにまとめると、ホームで %1$s のプロジェクトがこの名前の 1 つのグループになります。空のままにすると %1$s を使います。</string>
+    <string name="settingsProjectsOrganizationLabel">組織名</string>
     <string name="settingsProjectsOrigin">保管先</string>
     <string name="settingsProjectsOriginDescription">フォルダが指しているアドレスを入力するか、空のままにして %1$s を使います。</string>
     <string name="settingsProjectsOriginLabel">プロジェクトの保管先</string>

@@ -88,7 +88,7 @@ class SceneBoard(
      */
     data class Project(
         val id: String, val name: String, val repo: Boolean, val repoKind: String? = null, val icon: String? = null,
-        val key: String? = null,
+        val key: String? = null, val organization: PhoneBoard.Project.Organization? = null,
     )
     data class Link(val fromId: String, val toId: String, val type: String)
 
@@ -141,7 +141,7 @@ class SceneBoard(
                     requiredAction = t.requiredAction != null, backlogSince = t.backlogSince, firstmate = t.firstmate,
                 )
             }
-            val projects = board.projects.map { Project(it.id, it.name, it.repo != null, it.repo?.kind, it.icon, it.key) }
+            val projects = board.projects.map { Project(it.id, it.name, it.repo != null, it.repo?.kind, it.icon, it.key, it.organization) }
             val links = board.links.orEmpty().map { Link(it.fromId, it.toId, it.type) }
             // The Tasks list's own Pinned rows, as the iPhone's scene reads them, so both draw one order.
             val pinned = if (board.tasks.none { it.pinnedAt != null }) emptyList()

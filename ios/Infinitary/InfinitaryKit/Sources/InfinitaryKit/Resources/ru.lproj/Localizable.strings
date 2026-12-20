@@ -6463,6 +6463,9 @@
 "settingsProjectsNameDescription" = "Ваш проект сохраняет свой префикс задач и историю.";
 "settingsProjectsNameLabel" = "Название проекта";
 "settingsProjectsNone" = "Проектов пока нет";
+"settingsProjectsOrganization" = "Организация";
+"settingsProjectsOrganizationDescription" = "Проекты %1$@ образуют на главной странице одну группу с этим названием, когда анимация экипажа сгруппирована по проектам. Оставьте пустым, чтобы использовать %1$@.";
+"settingsProjectsOrganizationLabel" = "Название организации";
 "settingsProjectsOrigin" = "Где размещён";
 "settingsProjectsOriginDescription" = "Введите адрес, на который указывает ваша папка, или оставьте поле пустым, если проект хранится только локально (%1$@).";
 "settingsProjectsOriginLabel" = "Где размещён проект";

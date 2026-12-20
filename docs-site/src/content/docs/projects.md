@@ -261,6 +261,15 @@ Your first mate uses the repository's own app icon or favicon, or a picture you 
 To change it yourself, open the project in **Settings → Projects** and press **Change** or **Remove** on its **Icon** row.
 It takes a PNG, JPEG, WebP or SVG picture.
 
+## Group projects by organization
+
+While **Group crew animation by project** is on, projects that belong to the same GitHub organization share one group on Home once two or more of them have crew.
+The organization's name stands in the middle of the group, and each project keeps its own icon and crew.
+Rest the pointer on the name, or Tab to it, to light its projects' crew.
+Your own projects, another person's, and projects that are not on GitHub keep a place of their own.
+To change the name, open one of its projects in **Settings → Projects**, type a name on the **Organization** row and press **Save**, or ask your first mate.
+Leave it empty to use the organization's own name; nothing changes on GitHub.
+
 ## Remove a project
 
 1. Open the project in **Settings → Projects**.

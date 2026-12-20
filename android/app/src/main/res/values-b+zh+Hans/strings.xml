@@ -7213,6 +7213,9 @@
     <string name="settingsProjectsNameDescription">你的项目会保留它的任务编号前缀和历史。</string>
     <string name="settingsProjectsNameLabel">项目名称</string>
     <string name="settingsProjectsNone">还没有项目</string>
+    <string name="settingsProjectsOrganization">组织</string>
+    <string name="settingsProjectsOrganizationDescription">船员动画按项目分组时，%1$s 的项目在主页上共用一个以此命名的组。留空则使用 %1$s。</string>
+    <string name="settingsProjectsOrganizationLabel">组织名称</string>
     <string name="settingsProjectsOrigin">项目托管处</string>
     <string name="settingsProjectsOriginDescription">输入你的文件夹指向的地址，或留空以使用 %1$s。</string>
     <string name="settingsProjectsOriginLabel">项目托管处</string>

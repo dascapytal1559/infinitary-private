@@ -1239,6 +1239,7 @@ export type PanelChangeSetting =
   | "model-pins"
   | "models-check"
   | "notifications"
+  | "organization-name"
   | "panel"
   | "panel-collapse"
   | "personal-resources"

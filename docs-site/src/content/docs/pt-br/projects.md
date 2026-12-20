@@ -24,6 +24,8 @@ source:
     "6b0171e915a198d4"
   "#project-icons":
     "2f6e5186638ce7a3"
+  "#group-projects-by-organization":
+    "4af60d96ec5e21d7"
   "#remove-a-project":
     "075fb61057ceb150"
   "#next":
@@ -289,6 +291,15 @@ Um projeto sem ícone mostra a chave dele, como `WEB`.
 Seu imediato usa o ícone do app ou o favicon do próprio repositório, ou uma imagem que você anexar.
 Para mudar você mesmo, abra o projeto em **Ajustes → Projetos** e pressione **Alterar** ou **Remover** na linha **Ícone**.
 São aceitas imagens PNG, JPEG, WebP ou SVG.
+
+## Agrupar projetos por organização {#group-projects-by-organization}
+
+Enquanto **Agrupar a animação da tripulação por projeto** está ligado, os projetos de uma mesma organização do GitHub dividem um grupo no Início quando dois ou mais têm tripulação.
+O nome da organização fica no meio do grupo, e cada projeto mantém seu ícone e sua tripulação.
+Deixe o ponteiro sobre o nome, ou chegue com Tab, para iluminar a tripulação dos projetos dela.
+Seus próprios projetos, os de outra pessoa e os que não estão no GitHub mantêm um lugar só deles.
+Para mudar o nome, abra um dos projetos dela em **Ajustes → Projetos**, digite um nome na linha **Organização** e pressione **Salvar**, ou peça ao seu imediato.
+Deixe vazio para usar o nome da própria organização; nada muda no GitHub.
 
 ## Remover um projeto {#remove-a-project}
 

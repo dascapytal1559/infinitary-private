@@ -25,16 +25,18 @@ object PhoneCrewPainter {
 
     /**
      * The crew at `zoom` screen points to a scene point, with each project's sun at its group's center: its glow under the
-     * far crew, its icon over them and under the near crew. `sunLights` dims a sun whose project is out of focus.
+     * far crew, its icon over them and under the near crew. `sunLights` dims a sun, or an organization's mark, out of focus.
      */
     fun draw(
         frame: PhoneSceneMotion.Frame, now: Double, still: Boolean, pen: ScenePen, palette: Palette,
         suns: PhoneSceneSuns = PhoneSceneSuns.NONE, sunLights: Map<String, Double> = emptyMap(), zoom: Double = 1.0,
+        organizations: List<PhoneSceneRoster.Organization> = emptyList(), middle: Double = 0.0,
     ) {
         // The large fleet's star dust lies under everything else, each grain its own mix of the accent and the quiet foreground.
         for (grain in frame.dust) if (grain.alpha > 0.005) {
             pen.fill(circle(grain.point, grain.size), solid(palette.acc.mix(palette.quiet, grain.tint).color(grain.alpha * palette.boost)))
         }
+        for (organization in organizations) mark(organization, middle, sunLights[organization.id] ?: 1.0, zoom, pen, palette)
         // As on the desktop, no orbit is outlined and another computer's group has no ring at its center.
         for (link in frame.links) {
             val from = link.from; val to = link.to
@@ -88,6 +90,16 @@ object PhoneCrewPainter {
             pen.fill(circle(packet.point, 5.0), fade(palette.acc, 0.6 * packet.strength, packet.point, 5.0))
             pen.fill(circle(packet.point, 2.0), solid(palette.acc.color(packet.strength)))
         }
+    }
+
+    /**
+     * The mark round an organization's projects (the desktop's `paintOrganizations`): a wash of light behind them and a
+     * faint ring through their centers, one screen point wide at any zoom.
+     */
+    private fun mark(organization: PhoneSceneRoster.Organization, middle: Double, light: Double, zoom: Double, pen: ScenePen, palette: Palette) {
+        val center = Pt(organization.x, middle); val radius = organization.reach + 20 * PhoneSceneRoster.ringScale
+        pen.fill(circle(center, radius), fade(palette.acc, 0.09 * light, center, radius))
+        pen.stroke(circle(center, organization.ring), solid(palette.acc.color(0.4 * light)), 1 / zoom)
     }
 
     private fun glow(sun: PhoneSceneSuns.Sun, radius: Double, alpha: Double, pen: ScenePen, palette: Palette) {

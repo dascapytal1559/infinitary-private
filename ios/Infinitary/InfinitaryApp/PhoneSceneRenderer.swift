@@ -29,7 +29,8 @@ final class PhoneSceneRenderer: NSObject, @unchecked Sendable {
         var selection: String?
         /// The crewmate whose summary is open, by task and computer, which wears the desktop's corner brackets.
         var bracketed: (task: String, computer: String)?
-        /// The project in light (`PhoneFocusLight`): every other project's crew keep a quarter of their light. Nil lights all.
+        /// The project in light (`PhoneFocusLight`), or the organization whose name was pressed, by its place's id: every
+        /// other project's crew keep a quarter of their light. Nil lights all.
         var lit: String?
         /// Whether `lit` names a computer: a grouped crewmate's rest lights its computer's crew across every group, while the
         /// held focus still lights a project (the desktop's `restedLight` with `computerOf`).
@@ -275,12 +276,22 @@ final class PhoneSceneRenderer: NSObject, @unchecked Sendable {
 extension PhoneSceneRenderer {
     /// The frame with each crewmate's light eased toward the lit project and folded into its alpha; nothing moves.
     fileprivate func lit(_ frame: PhoneSceneMotion.Frame, roster: PhoneSceneRoster, project: String?, byComputer: Bool, elapsed: Double, duration: Double) -> PhoneSceneMotion.Frame {
-        let key = { (task: PhoneTask) in byComputer ? PhoneSceneRoster.computerID(task) : task.projectId }
-        // A sun dims with its project's crew; while a computer is lit, no project's sun is out of the light.
-        let suns = PhoneSceneSuns.groups(roster).map { group in
-            (group.id, byComputer ? project ?? "" : String(group.id.dropFirst(PhoneCrewGroups.prefix.count)))
+        let byOrganization = !byComputer && project?.hasPrefix(PhoneCrewGroups.organizationPrefix) == true
+        let key = { (glyph: PhoneSceneMotion.Glyph) -> String in
+            if byOrganization { return roster.units[glyph.group] ?? glyph.group }
+            return byComputer ? PhoneSceneRoster.computerID(glyph.task) : glyph.task.projectId
         }
-        lightMoving = PhoneFocusLight.step(frame.glyphs.map { ($0.task.id, key($0.task)) } + suns, lit: project, state: &lights,
+        // A sun dims with its project's crew, and an organization's mark with all of its own; while a computer is lit, none
+        // is out of the light.
+        let suns = PhoneSceneSuns.groups(roster).map { group -> (String, String) in
+            if byOrganization { return (group.id, roster.units[group.id] ?? group.id) }
+            return (group.id, byComputer ? project ?? "" : String(group.id.dropFirst(PhoneCrewGroups.prefix.count)))
+        }
+        let marks = roster.organizations.map { organization -> (String, String) in
+            let held = project.map { organization.members.contains(PhoneCrewGroups.prefix + $0) } == true
+            return (organization.id, byComputer || held ? project ?? "" : organization.id)
+        }
+        lightMoving = PhoneFocusLight.step(frame.glyphs.map { ($0.task.id, key($0)) } + suns + marks, lit: project, state: &lights,
                                            elapsed: elapsed, duration: duration)
         guard lights.values.contains(where: { $0 != 1 }) else { return frame }
         var drawn = frame

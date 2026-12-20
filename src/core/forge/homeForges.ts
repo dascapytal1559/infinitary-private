@@ -88,6 +88,8 @@ export type HomeForges = {
     settings: TrackingStore;
     /** Retries failed project-setup clones waiting on `host`; returns how many resumed. */
     resumeProjectSetups?: (host: string) => Promise<number>;
+    /** A sign-in answers again, so what waited on reading through it may read. */
+    signInReads?: () => void;
   }) => void;
 };
 
@@ -318,7 +320,14 @@ export function startHomeForges(options: {
     attachIntegrations: (changed) => {
       integrationsChanged = changed;
     },
-    attachCrew: ({ supervisor, tasks, broadcastEvent, settings, resumeProjectSetups }) => {
+    attachCrew: ({
+      supervisor,
+      tasks,
+      broadcastEvent,
+      settings,
+      resumeProjectSetups,
+      signInReads,
+    }) => {
       // The release note's star ask (docs/release-notes.md "The star ask"):
       // read whenever the github.com sign-in reads ok, so the next note,
       // built offline at startup, knows the answer.
@@ -383,6 +392,7 @@ export function startHomeForges(options: {
           );
         } else if (change.to === "ok") {
           onSignInReady(change.host, change.name);
+          signInReads?.();
         } else if (change.to === "none") {
           supervisor.cards.hostCards.clearAuthDecisionCard(cardId);
         }

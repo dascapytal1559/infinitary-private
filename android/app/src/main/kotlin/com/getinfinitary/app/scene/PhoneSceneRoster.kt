@@ -24,6 +24,7 @@ class PhoneSceneRoster(
     kept: Map<String, Double>? = null,
     grouping: String = "computer",
     focus: String? = null,
+    rings: List<List<String>> = emptyList(),
 ) {
     /**
      * Keeps prepared geometry outside the render loop and remembers only programs actually seen running. Read it from one
@@ -72,11 +73,12 @@ class PhoneSceneRoster(
             // Seats and sides are remembered from the last read of a real board, as the desktop remembers them; a new scene
             // seats everyone afresh.
             val kept = if (key?.generation == generation && key?.grouping == grouping && (had?.sequence ?: -1) >= 0) had else null
-            val roster = PhoneSceneRoster(board, presence, homeName, inReach, generation, drawn, kept?.books, kept?.sides, grouping, focus)
+            val roster = PhoneSceneRoster(board, presence, homeName, inReach, generation, drawn, kept?.books, kept?.sides, grouping, focus, kept?.organizations.orEmpty().map { it.members })
             if (had != null && key?.generation == generation) {
                 // Keep the panned extent while work departs; a removal must not clip its flight or move the viewport.
                 val left = max(roster.homeX, had.homeX); val right = max(roster.width - roster.homeX, had.width - had.homeX)
                 for (computer in roster.computers) computer.x += left - roster.homeX
+                for (organization in roster.organizations) organization.x += left - roster.homeX
                 roster.homeX = left; roster.width = left + right; roster.height = max(roster.height, had.height)
             }
             key = next; value = roster
@@ -106,11 +108,27 @@ class PhoneSceneRoster(
         val share: Double,
         val radius: Double,
         var x: Double = 0.0,
+        /** How far under the row's middle it stands: its place on its organization's ring, zero for every other group. */
+        var y: Double = 0.0,
     ) {
         /** Its group's reach from its center: its orbits, and its stars when it has any, which hang past them. */
         val extent get() = max(radius, skyReach)
-        val width get() = extent * 2 + 80
     }
+
+    /**
+     * An organization with two or more project groups here (docs/crew-orbits.md, "Organization groups"): they share one
+     * place on the row, on a ring round its middle.
+     */
+    class Organization(
+        val id: String,
+        val name: String,
+        /** Its project groups' ids, the one at the ring's top first. */
+        val members: List<String>,
+        val ring: Double,
+        val reach: Double,
+        val below: Double,
+        var x: Double = 0.0,
+    )
 
     /** One tilted ring a program's running parts circle on, as the desktop's moonRings. */
     data class MoonRing(val radius: Double, val tilt: Double, val node: Double, val count: Int)
@@ -188,6 +206,10 @@ class PhoneSceneRoster(
     /** Whether the crew sit by project, so resting on one lights its computer's crew across the groups. */
     val byProject get() = groups.isNotEmpty() && !notGrouped
     val computers: List<Computer>
+    val organizations: List<Organization>
+
+    /** The place on the row each group shares with the others of its organization, by group id; absent for every other. */
+    val units: Map<String, String>
     var width: Double
     var height: Double
     var homeX: Double
@@ -195,8 +217,21 @@ class PhoneSceneRoster(
     /** Each computer's seats, which the next roster of this scene starts from. */
     val books: Map<String, SeatBook> get() = computers.associate { it.id to it.book }
 
-    /** Each group's center from home's, right positive: the side it sits on and how far out, which the next roster keeps. */
-    val sides: Map<String, Double> get() = computers.filter { it.id != "home" }.associate { it.id to it.x - homeX }
+    /**
+     * Each place's center from home's, right positive, by its organization's or its one group's id: the side it sits on
+     * and how far out, which the next roster keeps.
+     */
+    val sides: Map<String, Double>
+        get() {
+            val middles = organizations.associate { it.id to it.x }
+            return computers.filter { it.id != "home" }.associate { computer ->
+                val unit = units[computer.id] ?: computer.id
+                unit to (middles[unit] ?: computer.x) - homeX
+            }
+        }
+
+    /** Where a group's crew circle. */
+    fun center(computer: Computer) = Pt(computer.x, height / 2 + computer.y)
 
     init {
         val all = allTasks
@@ -247,22 +282,36 @@ class PhoneSceneRoster(
                 pinned = pinned, sky = sky, skyReach = skyReach, book = book, share = share, radius = radius,
             )
         }
-        var left = -computers[0].width / 2; var right = computers[0].width / 2
-        val byId = computers.associateBy { it.id }
-        val (rightWing, leftWing) = wings(computers.drop(1).map { it.id }, kept.orEmpty())
-        for (id in rightWing) {
-            val computer = byId[id] ?: continue
-            val half = computer.width / 2
-            computer.x = right + half; right += half * 2
+        // An organization's groups take one place on the row together; every other group takes its own.
+        units = plan?.first?.groups.orEmpty().associate { it.id to it.unit }
+        // A ring keeps its order as a project joins it, so the ones on it do not trade places.
+        val before = rings.flatten()
+        val members = LinkedHashMap<String, MutableList<Computer>>()
+        for (computer in computers.drop(1)) members.getOrPut(units[computer.id] ?: computer.id) { ArrayList() } += computer
+        val reach = HashMap<String, Double>(); val shared = LinkedHashMap<String, Organization>()
+        for ((unit, list) in members) {
+            list.sortBy { computer -> before.indexOf(computer.id).let { if (it < 0) before.size else it } }
+            val ring = PhoneCrewGroups.organizationRing(list.map { it.extent }, PhoneCrewGroups.ORGANIZATION_GAP * ringScale)
+            reach[unit] = ring.reach
+            val name = plan?.first?.groups.orEmpty().firstOrNull { it.unit == unit }?.organization
+            if (list.size < 2 || name == null) continue
+            shared[unit] = Organization(unit, name, list.map { it.id }, ring.ring, ring.reach, ring.below)
+            for ((computer, at) in list.zip(ring.at)) { computer.x = at.x; computer.y = at.y }
         }
-        for (id in leftWing) {
-            val computer = byId[id] ?: continue
-            val half = computer.width / 2
-            computer.x = left - half; left -= half * 2
+        organizations = shared.values.toList()
+        fun settle(unit: String, x: Double) {
+            shared[unit]?.x = x
+            for (computer in members[unit].orEmpty()) computer.x += x
         }
+        fun half(unit: String) = (reach[unit] ?: 0.0) + 40
+        var left = -(computers[0].extent + 40); var right = computers[0].extent + 40
+        val (rightWing, leftWing) = wings(members.keys.toList(), kept.orEmpty())
+        for (unit in rightWing) { settle(unit, right + half(unit)); right += half(unit) * 2 }
+        for (unit in leftWing) { settle(unit, left - half(unit)); left -= half(unit) * 2 }
         width = right - left; homeX = -left
         for (computer in computers) computer.x -= left
-        height = max(320.0, (computers.maxOfOrNull { it.extent } ?: 140.0) * 2 + 64)
+        for (organization in organizations) organization.x -= left
+        height = max(320.0, maxOf(computers[0].extent, reach.values.maxOrNull() ?: 0.0) * 2 + 64)
     }
 
     /** The task crew browsing selected, by its touch identity: a crewmate's task id, or a program mark's computer and task. */

@@ -23,7 +23,7 @@ source:
   "#your-phones-own-theme":
     "464efd558fc45bb5"
   "#group-the-crew-animation":
-    "ea370adce6ab81f4"
+    "c1a9736a5e3b9528"
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
@@ -165,6 +165,7 @@ iPhone 或 iPad 上的设置 → 外观 → “**分组船员动画**”只属�
 你的电脑和其他设备各自保留自己的选择，无法连接的电脑上的船员留在那台电脑旁边。
 它一开始沿用你电脑的选择。
 它下面的“**项目标签**”为这些分组选择“**图标**”或“**名称**”，同样只影响这台设备。
+按项目分组时，同一个 GitHub 组织的项目围绕组织名称合成一组；点按名称只点亮这些项目的船员，再点按一次点亮所有人。
 
 ## 在展开的可折叠 iPhone 上阅读卡片 {#read-a-card-on-an-open-foldable-iphone}
 

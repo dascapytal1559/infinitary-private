@@ -7213,6 +7213,9 @@
     <string name="settingsProjectsNameDescription">你的專案會保留它的任務編號前綴和歷史。</string>
     <string name="settingsProjectsNameLabel">專案名稱</string>
     <string name="settingsProjectsNone">還沒有專案</string>
+    <string name="settingsProjectsOrganization">組織</string>
+    <string name="settingsProjectsOrganizationDescription">船員動畫按專案分組時，%1$s 的專案在首頁上共用一個以此命名的群組。留空則使用 %1$s。</string>
+    <string name="settingsProjectsOrganizationLabel">組織名稱</string>
     <string name="settingsProjectsOrigin">專案所在處</string>
     <string name="settingsProjectsOriginDescription">輸入你的資料夾指向的位址，或留白以使用 %1$s。</string>
     <string name="settingsProjectsOriginLabel">專案所在處</string>

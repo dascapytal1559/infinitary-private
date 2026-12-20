@@ -1,0 +1,33 @@
+{
+  "entries": [
+    {
+      "id": "home-organization-groups",
+      "kind": "feature",
+      "area": "crewmates",
+      "title": "Projects of one organization share a group on Home",
+      "body": "With the crew grouped by project, two or more projects with crew that belong to the same GitHub organization now draw as one group around its name, on the desktop, iPhone, iPad and Android apps. Point at the name, or Tab to it, to light their crew; on a phone, press it. Your own projects keep their own places. Change the name on a project's page in Settings → Projects, or ask your first mate.",
+      "picture": {
+        "dark": "home-organization-groups-dark.webp",
+        "light": "home-organization-groups-light.webp",
+        "alt": "Home with the crew grouped by project: three projects ring the name of their organization, and the other projects stand on their own."
+      },
+      "docsSite": ["projects", "iphone-and-ipad"],
+      "provenance": {
+        "origin": "change"
+      }
+    },
+    {
+      "id": "home-projects-one-page",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "Home fits more projects on one page",
+      "body": "With the crew grouped by project, the crew animation now shrinks to show up to 16 projects together, instead of splitting them past eight. Names and icons keep their size. Previous projects and Next projects return where one page would draw at under half size.",
+      "noPicture": "The picture of the organization groups in this same change shows it.",
+      "noDocsSite": "The guide does not count the projects a page holds.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -223,7 +223,7 @@ class PhoneSceneMotion(private val uptime: () -> Double = { System.nanoTime() / 
             // A warp lends the home crew its lead, which stays where the warp leaves it; other computers keep their pace.
             val travel = if (computer.id == "home") warp?.let { CharacterWarp.crewTravel(it.variant, it.sp) } ?: 1.0 else 1.0
             if (turning) computerTime[computer.id] = (computerTime[computer.id] ?: 0.0) + dt * travel
-            val localTime = computerTime[computer.id] ?: 0.0; val center = Pt(computer.x, roster.height / 2)
+            val localTime = computerTime[computer.id] ?: 0.0; val center = roster.center(computer)
             val counts = computer.book.counts
             // Past 48 crew this formation takes the large fleet's galaxy on its own count (PhoneLargeFleet).
             val firstFrame = fleets[computer.id] == null

@@ -7462,6 +7462,9 @@
     <string name="settingsProjectsNameDescription">Dein Projekt behält sein Kürzel und seinen Verlauf.</string>
     <string name="settingsProjectsNameLabel">Projektname</string>
     <string name="settingsProjectsNone">Noch keine Projekte</string>
+    <string name="settingsProjectsOrganization">Organisation</string>
+    <string name="settingsProjectsOrganizationDescription">Die Projekte von %1$s teilen sich auf der Startseite eine Gruppe mit diesem Namen, wenn die Crew-Animation nach Projekt gruppiert ist. Leer lassen, um %1$s zu verwenden.</string>
+    <string name="settingsProjectsOrganizationLabel">Name der Organisation</string>
     <string name="settingsProjectsOrigin">Wo es liegt</string>
     <string name="settingsProjectsOriginDescription">Gib die Adresse ein, auf die dein Ordner verweist, oder lass das Feld leer für %1$s.</string>
     <string name="settingsProjectsOriginLabel">Wo das Projekt liegt</string>

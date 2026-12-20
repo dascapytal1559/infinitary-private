@@ -60,7 +60,8 @@ try {
   const { FleetLook } = await runner.import<typeof import("../src/renderer/src/character/crew/largeFleet.ts")>(join(character, "crew/largeFleet.ts"));
   const { CLUSTER_LAYOUT, ComputerOrbits } = await runner.import<typeof import("../src/renderer/src/character/crew/computers.ts")>(join(character, "crew/computers.ts"));
   const { OUT_OF_FOCUS_LIGHT, lightFrame, restedLight } = await runner.import<typeof import("../src/renderer/src/character/crew/focusLight.ts")>(join(character, "crew/focusLight.ts"));
-  const { groupOf, groupPlanOf } = await runner.import<typeof import("../src/renderer/src/character/crew/crewGroups.ts")>(join(character, "crew/crewGroups.ts"));
+  const { groupOf, groupPlanOf, unitOf } = await runner.import<typeof import("../src/renderer/src/character/crew/crewGroups.ts")>(join(character, "crew/crewGroups.ts"));
+  const { organizationRing } = await runner.import<typeof import("../src/renderer/src/character/crew/projectSeats.ts")>(join(character, "crew/projectSeats.ts"));
   const { ORION, BIG_DIPPER } = await runner.import<typeof import("../src/renderer/src/character/constellations.ts")>(join(character, "constellations.ts"));
   const { SATURN } = await runner.import<typeof import("../src/renderer/src/character/saturn.ts")>(join(character, "saturn.ts"));
   const { GALAXY } = await runner.import<typeof import("../src/renderer/src/character/galaxy.ts")>(join(character, "galaxy.ts"));
@@ -313,7 +314,7 @@ try {
    * Grouping the crew animation (docs/crew-orbits.md, "Grouping the crew"): the desktop's own groups for rosters across
    * the captain's answers - one project of the person's own with crew sits with the first mate, the built-in projects
    * always do, no grouping seats every crewmate in reach with the first mate, an away computer's crew stay in its frozen
-   * group - for the phone's port to replay.
+   * group, an organization's projects share one place - and the ring those share, for the phone's port to replay.
    */
   function crewGroupReadings() {
     const projects = [
@@ -321,10 +322,13 @@ try {
       { id: "workspace", name: "Workspace", builtIn: true },
       { id: "website", name: "website", builtIn: false },
       { id: "shop", name: "shop", builtIn: false },
+      { id: "billing", name: "billing", builtIn: false, organization: { id: "github.com/acme-labs", name: "Acme Labs" } },
+      { id: "support", name: "support", builtIn: false, organization: { id: "github.com/acme-labs", name: "Acme Labs" } },
     ];
     const ofTask: Record<string, string> = {
       "web-home": "website", "web-studio": "website", "shop-home": "shop", "shop-studio": "shop",
       "scratch-studio": "scratch", "workspace-home": "workspace", "web-away": "website", "shop-away": "shop",
+      "billing-home": "billing", "support-studio": "support",
     };
     type Crew = { id: string; computer: string; away: boolean };
     const at = (id: string): Crew => ({ id, computer: id.endsWith("-home") ? "home" : id.endsWith("-studio") ? "studio" : "away-mac", away: id.endsWith("-away") });
@@ -336,10 +340,14 @@ try {
       { name: "a built-in project focused", grouping: "project", focus: "scratch", crew: ["web-home", "shop-studio", "scratch-studio"] },
       { name: "an away computer's crew", grouping: "project", focus: null, crew: ["web-home", "shop-studio", "web-away", "shop-away"] },
       { name: "a project the board does not name yet", grouping: "project", focus: null, crew: ["web-home", "shop-home", "shop-studio"], unknown: "shop-studio" },
+      { name: "two projects of one organization", grouping: "project", focus: null, crew: ["web-home", "billing-home", "support-studio"] },
+      { name: "one of an organization's projects focused", grouping: "project", focus: "billing", crew: ["web-home", "billing-home", "support-studio"] },
       { name: "no grouping", grouping: "none", focus: "shop", crew: ["web-home", "web-studio", "shop-studio", "scratch-studio", "workspace-home"], unknown: "web-studio" },
       { name: "no grouping with an away computer's crew", grouping: "none", focus: null, crew: ["web-home", "shop-studio", "web-away", "shop-away"] },
     ];
-    return { projects, rosters: rosters.map((roster) => {
+    // How far the crews of one, two, three and five projects reach, in scene pixels: a lone crewmate's orbit and up.
+    const rings = [[75], [75, 75], [110, 75, 75], [128, 96, 88, 75, 75]].map((radii) => ({ radii, ...organizationRing(radii) }));
+    return { projects, units: Object.fromEntries(projects.map((project) => [project.id, unitOf(project)])), rings, rosters: rosters.map((roster) => {
       const projectOf = (id: string) => (id === roster.unknown ? "gone" : ofTask[id]);
       const input = { grouping: roster.grouping, projects, projectOf, focus: roster.focus };
       const crew = roster.crew.map(at);

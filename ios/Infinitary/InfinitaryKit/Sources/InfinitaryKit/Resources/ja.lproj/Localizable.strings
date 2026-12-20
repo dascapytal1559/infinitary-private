@@ -6463,6 +6463,9 @@
 "settingsProjectsNameDescription" = "プロジェクトのタスクキーと履歴はそのまま残ります。";
 "settingsProjectsNameLabel" = "プロジェクト名";
 "settingsProjectsNone" = "プロジェクトはまだありません";
+"settingsProjectsOrganization" = "組織";
+"settingsProjectsOrganizationDescription" = "乗組員のアニメーションをプロジェクトごとにまとめると、ホームで %1$@ のプロジェクトがこの名前の 1 つのグループになります。空のままにすると %1$@ を使います。";
+"settingsProjectsOrganizationLabel" = "組織名";
 "settingsProjectsOrigin" = "保管先";
 "settingsProjectsOriginDescription" = "フォルダが指しているアドレスを入力するか、空のままにして %1$@ を使います。";
 "settingsProjectsOriginLabel" = "プロジェクトの保管先";

@@ -167,6 +167,7 @@ export const HomeMate = memo(function HomeMate() {
               id: project.id,
               name: project.name,
               builtIn: builtInProject(project),
+              ...(project.organization ? { organization: project.organization } : {}),
             })),
             projectOf: (taskId: string) => facts[taskId]?.task.projectId,
             focus,

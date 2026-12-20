@@ -444,7 +444,7 @@ export function viewOf(
  * row's view, from the views already built for this read where it can.
  */
 export function projectViews(
-  options: Pick<TaskProtocolOptions, "tasks" | "repos">,
+  options: Pick<TaskProtocolOptions, "tasks" | "repos" | "organizationOf">,
   all: readonly TaskRecord[],
   now: number,
   viewed: (record: TaskRecord) => TaskView,
@@ -495,7 +495,7 @@ function tagsOf<T>(tags: readonly T[]): { tags?: T[] } {
 }
 
 function projectView(
-  options: Pick<TaskProtocolOptions, "tasks" | "repos">,
+  options: Pick<TaskProtocolOptions, "tasks" | "repos" | "organizationOf">,
   project: ProjectRecord,
   counts: Map<string, ProjectView["counts"]>,
   tags: readonly ProjectTagView[],
@@ -515,6 +515,7 @@ function projectView(
         ]
       : [];
   });
+  const organization = options.organizationOf?.(project.id);
   return {
     id: project.id,
     key: project.key,
@@ -523,6 +524,7 @@ function projectView(
     ...(repos.length > 0 ? { repos } : {}),
     archived: project.archivedAt !== null,
     ...(icon ? { icon } : {}),
+    ...(organization ? { organization } : {}),
     ...tagsOf(tags),
     counts: counts.get(project.id) ?? NO_COUNTS,
   };
