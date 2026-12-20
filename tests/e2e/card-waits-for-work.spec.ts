@@ -18,7 +18,7 @@ import { startMockProvider } from "./mockProvider";
 import { heroShot, windowShot } from "./pictures";
 import { seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
-import { expandDock, nowFrame, nowRow, nowRowGroup, pressRow } from "./rails";
+import { expandDock, nowFrame, nowRow, nowRowGroup, pressRow, rowAtRest } from "./rails";
 import {
   CHOICES,
   CLOSE_WORK_PROMPT,
@@ -234,6 +234,8 @@ test("three replied cards leave Waiting on you for the work they name, through a
     await expect(shownCard(page, FIRST.title)).toHaveCount(0);
     expect((await openCard(page, FIRST.id))?.minimized).toBeFalsy();
     await stageAtRest(page);
+    // The rails unfold once no card is in front, so the rows slide in after the card has gone.
+    await rowAtRest(page, FIRST.key);
     if (evidence) await windowShot(page, join(evidence, "3-tasks-after-reply.png"));
     await pressRow(page, CREW[0].key);
     await expect(shownCard(page, CREW[0].title)).toBeVisible();
@@ -267,6 +269,7 @@ test("three replied cards leave Waiting on you for the work they name, through a
     expect((await openCard(after, FIRST.id))?.body).toContain(RETURNED_BODY);
     await showCard(after, FIRST.title);
     await expect(threadWait(after)).toHaveCount(0);
+    await stageAtRest(after);
     if (evidence) await windowShot(after, join(evidence, "6-all-three-back.png"));
   } finally {
     await launched.close();
