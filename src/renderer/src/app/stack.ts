@@ -354,7 +354,8 @@ export function openedAfter(
   const waits = (id: string) => cards.some((card) => card.id === id && waitsForWork(card));
   if (openedId !== null) return waits(openedId) ? openedId : null;
   const shown = prev.cardsSeeded && !listRests(prev) ? shownEntry(prev) : undefined;
-  return shown && !isHeldEntry(shown) && waits(shown.id) ? shown.id : null;
+  // One that waited already is the card just let go, which must not open again.
+  return shown && !isHeldEntry(shown) && !waitsForWork(shown) && waits(shown.id) ? shown.id : null;
 }
 
 /** Whether the captain moved on from the card that waits for work they had open: another card, the resting list or the conversation shows. */
