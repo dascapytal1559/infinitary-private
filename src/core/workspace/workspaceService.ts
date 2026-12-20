@@ -180,6 +180,8 @@ export type WorkspaceServiceOptions = {
    * refuses the start.
    */
   workingBranch?: (repoDir: string, taskId?: string) => string | null | undefined;
+  /** Whether a task's change merges into this repository's own copy of that branch, as local-only work does. */
+  landsLocally?: (taskId: string) => boolean;
   /**
    * The hosts on the person's own server the app signs in to (a GitHub
    * Enterprise host): a fetch refused there waits for that host's sign-in,
@@ -497,18 +499,49 @@ export class WorkspaceService {
   }
 
   /**
-   * The ref a task's change is measured from when its work goes into a branch
-   * other than its project's (docs/forge.md, "A task's own branch"), passed as
-   * the readers' `defaultBranch`; undefined when it follows its project.
+   * The ref a task's change is measured from when its work merges on this
+   * computer or goes into a branch other than its project's (docs/forge.md,
+   * "A task's own branch"), passed as the readers' `defaultBranch`; undefined
+   * when it follows its project.
    */
   async taskReviewBase(
     repoDir: string,
     taskId: string,
     fetch: boolean,
+    /** The version to measure, which says whose copy of the branch local-only work left last. */
+    headSha?: string | null,
   ): Promise<string | undefined> {
+    const local = await this.localReviewBase(repoDir, taskId, headSha);
+    if (local) return local;
     const own = this.options.workingBranch?.(repoDir, taskId)?.trim();
     if (!own || own === this.options.workingBranch?.(repoDir)?.trim()) return undefined;
     return this.workingReviewBase(repoDir, own, fetch);
+  }
+
+  /**
+   * The branch local-only work merges into, as this repository has it. A task
+   * can start from origin's copy while this one lacks its commits
+   * (`dispatchBase`): those are the project's, never the change's, so origin's
+   * copy is named while the version left it later.
+   */
+  private async localReviewBase(
+    repoDir: string,
+    taskId: string,
+    headSha: string | null | undefined,
+  ): Promise<string | undefined> {
+    if (!this.options.landsLocally?.(taskId)) return undefined;
+    const into = await landingBranch(repoDir, this.options.workingBranch?.(repoDir, taskId)).catch(
+      () => "",
+    );
+    if (!into) return undefined;
+    const local = `refs/heads/${into}`;
+    const remote = `refs/remotes/origin/${into}`;
+    if (!headSha || !(await resolveCommit(repoDir, remote))) return local;
+    const leftAt = (ref: string) => git(repoDir, ["merge-base", ref, headSha]).catch(() => null);
+    const [here, there] = await Promise.all([leftAt(local), leftAt(remote)]);
+    return here && there && here !== there && (await isAncestor(repoDir, here, there))
+      ? remote
+      : local;
   }
 
   /**

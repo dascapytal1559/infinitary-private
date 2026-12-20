@@ -71,6 +71,8 @@ Without a checker wired to the tool, `into` is refused rather than kept unchecke
 One resolver answers every reader (`branchWorkGoesInto` and `taskWorkBranch` in `src/shared/workingBranch.ts`): the task's `into`, else the project's working branch, else the host's default branch.
 The start, the brief and the crew prompt's rebase and no-push sentences, the pull request's target, the commit range, the red-check evidence and the write guard all read it.
 The review's changed files, counted lines and change reading, the pre-change effect check and whether a named commit is on the main line measure from it through `WorkspaceService.taskReviewBase` and the task's id.
+Work that opens no pull request merges into the folder's own copy of that branch, so it is measured from there, not from origin's copy, which may lack what merged on this computer since.
+A version that started from origin's copy while the folder's lacked its commits is measured from origin's, so those commits are never counted as the change's.
 The brief names the task's own pull request only where its delivery opens one where the project lives.
 Every change's commit range runs from its merge base with the branch it goes onto, an explicit or stacked `open_change` base included.
 That base is the tip `ls-remote` reads from the approved address; the tracking ref is fetched only when it differs, and a fetch git refuses because another fetch of the same repository moved that ref meanwhile (a crewmate's own in its linked worktree, which shares `refs/remotes/origin/*`) still counts when the ref now holds that tip (`ChangeContext.defaultRangeBase`).

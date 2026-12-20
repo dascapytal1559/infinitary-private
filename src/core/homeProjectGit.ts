@@ -1,5 +1,6 @@
 import { join, resolve } from "node:path";
 import type { KnownForgeHost } from "@shared/forge";
+import { deliveryForRecord, opensPullRequest } from "@shared/repos";
 import { branchWorkGoesInto } from "@shared/workingBranch";
 import { homeCopyKeeper } from "./computers/computers";
 import { type GitRouteHandle, isRepository, openGitRoute } from "./forge/gitEndpoint/openGitRoute";
@@ -15,13 +16,22 @@ export function homeProjectWorkspace(
   tasks: () => TaskService,
   repos: () => RepoRegistry,
 ) {
-  return homeCopyKeeper(paths, knownHosts, (repoDir, taskId) =>
-    branchWorkGoesInto(
-      taskId ? tasks().get(taskId) : undefined,
-      repos()
-        .list()
-        .find((repo) => resolve(repo.path) === resolve(repoDir)),
-    ),
+  return homeCopyKeeper(
+    paths,
+    knownHosts,
+    (repoDir, taskId) =>
+      branchWorkGoesInto(
+        taskId ? tasks().get(taskId) : undefined,
+        repos()
+          .list()
+          .find((repo) => resolve(repo.path) === resolve(repoDir)),
+      ),
+    (taskId) => {
+      const task = tasks().get(taskId);
+      if (!task) return false;
+      const repo = task.repoId ? repos().get(task.repoId) : undefined;
+      return !opensPullRequest(deliveryForRecord(task, repo?.delivery, repo));
+    },
   );
 }
 

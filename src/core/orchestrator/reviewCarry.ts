@@ -47,8 +47,13 @@ export function taskChangeReader(
         defaultBranch?: string,
         batchBases?: readonly string[],
       ): Promise<string | null>;
-      /** The ref a task's own branch is read at for a review (`WorkspaceService.taskReviewBase`). */
-      taskReviewBase?(repoDir: string, taskId: string, fetch: boolean): Promise<string | undefined>;
+      /** The ref a task's change is measured from for a review (`WorkspaceService.taskReviewBase`). */
+      taskReviewBase?(
+        repoDir: string,
+        taskId: string,
+        fetch: boolean,
+        headSha?: string,
+      ): Promise<string | undefined>;
     };
     repos: {
       get(repoId: string): { batch?: BatchRecord; workingBranch?: string | null } | undefined;
@@ -70,9 +75,9 @@ export function taskChangeReader(
   const project = record.repoId ? host.repos.get(record.repoId) : undefined;
   return async (repoDir, sha) => {
     const workspace = host.workspace;
-    // A task's own branch is read as the review read it (`Reviews`), so a passed review carries.
+    // The branch the change merges into is read as the review read it (`Reviews`), so a passed review carries.
     const ownBase = await workspace
-      ?.taskReviewBase?.(repoDir, record.id, false)
+      ?.taskReviewBase?.(repoDir, record.id, false, sha)
       .catch(() => undefined);
     const here = await (workspace
       ? workspace.reviewChangeReading(repoDir, sha, ownBase, bases)
