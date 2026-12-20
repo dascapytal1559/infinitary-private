@@ -282249,6 +282249,10 @@ ${FRAME_QUESTION_SCRIPT}
       // untouched, so it still shows and sends its Default; a past card
       // draws the Default the skip sent.
       if (answer.skipped && !form.locked) return;
+      // Boxes the author wrote ticked and the captain left so are the card's
+      // proposal too: a revised body shows its own, so an option it adds
+      // arrives as it proposes rather than unticked by a list that never held it.
+      if (!live && !form.locked && !answer.changed && group.controls.some(function (control) { return kindOf(control) === "checkbox" && control.defaultChecked; })) return;
       if (!live && !answer.changed && group.controls.every(function (control) { var kind = kindOf(control); return kind === "text" || kind === "hidden"; })) return;
       var values = answer.values.map(String);
       // A restored change the captain made is still the captain's: an
@@ -285100,7 +285104,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-3izK+1mS6RwoJILah23pSzmPb+GGygtACMANSfAz3BE=";
+  const FRAME_BRIDGE_SHA256 = "sha256-jpZvVCuYo1N626bED80PtjeyGg8HORsjy7XSSEum2YI=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;

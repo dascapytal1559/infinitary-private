@@ -323,6 +323,33 @@ describe("CardDrafts", () => {
     ).toHaveLength(4);
   });
 
+  // Recommend defaults (docs/fleet.md, "Decision cards"): a pick still the app's own follows the
+  // card's newest recommendation, so a part a revision adds may not turn it into the captain's.
+  it("leaves the app's own untouched ticks to the next recommendation when a revision offers another part", () => {
+    const { drafts } = setup();
+    const ticks = (...values: string[]): FrameAnswer => ({
+      name: "careful",
+      values,
+      changed: false,
+    });
+    const saved = () => drafts.read()[0]?.answers;
+    drafts.offer(card.id, undefined, {
+      name: "careful",
+      offered: ["guard", "docs"],
+      proposed: ["guard"],
+    });
+    drafts.prefill(card.id, undefined, [ticks("guard")]);
+    drafts.offer(card.id, undefined, {
+      name: "careful",
+      offered: ["guard", "docs", "privacy-page"],
+      proposed: ["guard", "privacy-page"],
+    });
+    drafts.prefill(card.id, undefined, [ticks("guard", "privacy-page")]);
+    expect(saved()).toEqual([ticks("guard", "privacy-page")]);
+    drafts.prefill(card.id, undefined, [ticks("privacy-page")]);
+    expect(saved()).toEqual([ticks("privacy-page")]);
+  });
+
   it("refuses a change naming no opening once the card holds one, and one naming an opening the card lacks", () => {
     const { cards, drafts } = setup();
     // A card written before openings were kept takes only a change naming none.

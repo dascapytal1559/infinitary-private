@@ -11,6 +11,7 @@ import type { CardInteractionEvidence } from "./cardEvidence";
 import { forCrewmate } from "./cardSubmissionValue";
 import type { CrewCore } from "./crewCore";
 import { SUPERVISOR_STEER } from "./crewRuntime";
+import { carefulTicksOf } from "./planPartsStrip";
 import { reviewedTaskOf } from "./reviewCard";
 
 export class CardDecisionActions {
@@ -35,9 +36,21 @@ export class CardDecisionActions {
   recommendAgain(cardId: string): void {
     const card = this.core.cards.shown(cardId);
     if (!card?.taskId || !onStage(card)) return;
+    this.offerCareful(card);
     const facts = this.decisionFacts(card);
     const picks = facts ? recommendedPicks(card, facts) : undefined;
     this.core.options.prefillCard?.(card.id, card.lifecycleId, picks ?? []);
+  }
+
+  /**
+   * The careful review ticks on the version of a plan card reaching the
+   * stage, told to its draft under every setting before the card is
+   * broadcast, so a part the captain's saved ticks never knew is in their
+   * draft by the time the version that adds it draws (`CardDrafts.offer`).
+   */
+  private offerCareful(card: Card): void {
+    const ticks = carefulTicksOf(card.body);
+    if (ticks) this.core.options.offerTicks?.(card.id, card.lifecycleId, ticks);
   }
 
   /** The typed facts a Decision cards setting decides a crewmate's card by. */
@@ -75,6 +88,7 @@ export class CardDecisionActions {
    */
   chooseAutomatically(cardId: string): boolean {
     const card = this.core.cards.shown(cardId);
+    if (card) this.offerCareful(card);
     const facts = card && this.decisionFacts(card);
     if (!card?.taskId || !facts) return false;
     const tasks = this.core.options.tasks;

@@ -156,6 +156,54 @@ describe("careful review on a plan card's part rows", () => {
     expect(byTitle(h, DRAW.title)).toBeUndefined();
   });
 
+  // The planner of life archive's module registry added part 3 with a review reason after the
+  // card's ticks were first saved, and it stayed unticked beside its Default tag through every
+  // later revision: a saved list says nothing about a part it never offered.
+  it("ticks a part a revision adds or renames in the captain's saved ticks, and no part they decided", async () => {
+    const REVIEWED_GUARD = { ...GUARD, review: "It decides who may sign in." };
+    const REVIEWED_PRIVACY = { ...PRIVACY, review: "It is public for good." };
+    const DOCS = { ...GUARD, id: "docs", title: "Say on the sign-in page who may sign in" };
+    const h = await plannerWithPlanCard({ parts: [REVIEWED_GUARD, DOCS], required_actions: [] });
+    const saved = () => {
+      const draft = h.cardDrafts.read().find((one) => one.cardId === h.plan.id);
+      return {
+        revision: draft?.revision ?? 0,
+        ticked: draft?.answers.find((answer) => answer.name === "careful")?.values,
+      };
+    };
+    const tickOnly = (values: string[]) =>
+      h.cardDrafts.change(h.plan.id, {
+        since: saved().revision,
+        ...(h.plan.lifecycleId ? { lifecycle: h.plan.lifecycleId } : {}),
+        answers: [{ name: "careful", values, changed: true }],
+      });
+    const revise = async (parts: Record<string, unknown>[]) => {
+      await h.planCard({ parts, required_actions: [] });
+      h.supervisor.cards.closeOut({ kind: "crewmate", taskId: h.taskId }, "idle");
+    };
+    // The card holds no draft until the captain changes something.
+    expect(saved()).toEqual({ revision: 0, ticked: undefined });
+
+    // They clear the guard's proposed tick and tick the docs part instead.
+    tickOnly(["docs"]);
+    await revise([REVIEWED_GUARD, DOCS, REVIEWED_PRIVACY]);
+    expect(saved().ticked).toEqual(["docs", "privacy-page"]);
+
+    // A part they cleared stays cleared while it keeps its id, whatever its title.
+    tickOnly(["docs"]);
+    await revise([REVIEWED_GUARD, DOCS, { ...REVIEWED_PRIVACY, title: "Publish the policy" }]);
+    expect(saved().ticked).toEqual(["docs"]);
+
+    // Under a new id it is a part the card never offered; one added with no review reason is not ticked.
+    await revise([
+      REVIEWED_GUARD,
+      DOCS,
+      { ...REVIEWED_PRIVACY, id: "privacy-policy" },
+      { ...DOCS, id: "changelog" },
+    ]);
+    expect(saved().ticked).toEqual(["docs", "privacy-policy"]);
+  });
+
   // INF-7994: careful review is a choice apart from the approach, so clearing every tick files
   // nothing at Careful, even when the approach question's values happen to be part ids.
   it("files no part at Careful when the captain clears every tick, whatever the approach answer", async () => {

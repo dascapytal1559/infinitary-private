@@ -247,7 +247,7 @@ export function startHomeCrew({
   /** Late-bound like it: a crew change, whose counts the presentation's pass announces. */
   crewCountsPass: () => void;
   notifier: Pick<ReturnType<typeof cardNotifiers>, "observe">;
-  cardDrafts: Pick<CardDrafts, "prefill" | "replied">;
+  cardDrafts: Pick<CardDrafts, "offer" | "prefill" | "replied">;
   emit: CoreEventSink;
   /** Late-bound: the first launch is built after the crew. */
   onCardsChanged: () => void;
@@ -623,6 +623,7 @@ export function startHomeCrew({
     },
     onCardPlaced,
     prefillCard: (cardId, lifecycle, answers) => cardDrafts.prefill(cardId, lifecycle, answers),
+    offerTicks: (cardId, lifecycle, question) => cardDrafts.offer(cardId, lifecycle, question),
     emptyCardField: (cardId) => cardDrafts.replied(cardId),
     // One card's thread, whole, after any message lands on it (cards-as-
     // threads phase 1). A thread never notifies natively and never pings:

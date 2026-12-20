@@ -15,7 +15,8 @@ import type { AppDatabase } from "../storage/db";
  * follow you"): the one writer of `card_drafts`. Every window that shows a
  * card reads its draft at each welcome and sends what it changed, and the
  * app writes Recommend defaults' picks as a card arrives, is revised or
- * comes back (`prefill`) and empties the field's words and notes with a
+ * comes back (`prefill`), adds a revised plan's new proposed ticks to the
+ * captain's (`offer`) and empties the field's words and notes with a
  * reply (`replied`); each
  * change goes to every window as a live frame (`inf:cards:draft`), never
  * through the journal. The table's triggers delete a card's draft in the
@@ -33,6 +34,8 @@ const WORDS = "words";
 const NOTES = "notes";
 /** The app's own last pick of a question (`prefill`), which no draft carries. */
 const APP = "app:";
+/** The options a question last offered on the stage (`offer`), which no draft carries. */
+const OFFERED = "offered:";
 
 function draftOf(cardId: string, lifecycle: string | null, rows: readonly Row[]): CardDraft {
   const draft: CardDraft = { ...emptyDraft(cardId), ...(lifecycle ? { lifecycle } : {}) };
@@ -67,7 +70,8 @@ export class CardDrafts {
       .prepare<[], Row & { lifecycle_id: string | null }>(
         // i18n-exempt: SQL, never shown
         `SELECT d.card_id, d.part, d.value_json, d.revision, c.lifecycle_id
-         FROM card_drafts d JOIN cards c ON c.id = d.card_id ORDER BY d.card_id, d.part`,
+         FROM card_drafts d JOIN cards c ON c.id = d.card_id
+         WHERE d.part NOT LIKE '${OFFERED}%' ORDER BY d.card_id, d.part`,
       )
       .all();
     const byCard = new Map<string, { lifecycle: string | null; rows: Row[] }>();
@@ -192,6 +196,55 @@ export class CardDrafts {
       );
       for (const answer of next)
         keep.run(cardId, APP + answer.name, JSON.stringify(answer), revision);
+    })();
+  }
+
+  /**
+   * What a question whose options arrive ticked offers on the version of the
+   * card reaching the stage: every option, and those it proposes. An option
+   * it proposes that the version before did not offer joins the captain's
+   * saved answer, since a list saved before the option existed says nothing
+   * about it and would leave it unticked; every other option stays as they
+   * left it. An answer that is still the app's own pick is left to `prefill`.
+   */
+  offer(
+    cardId: string,
+    lifecycle: string | undefined,
+    question: { name: string; offered: string[]; proposed: string[] },
+  ): void {
+    this.db.transaction(() => {
+      const held = this.rows(cardId);
+      const value = (part: string) => held.find((row) => row.part === part)?.value_json;
+      const before = value(OFFERED + question.name);
+      const now = JSON.stringify(question.offered);
+      if (before === now) return;
+      this.db
+        .prepare<[string, string, string]>(
+          // i18n-exempt: SQL, never shown
+          `INSERT INTO card_drafts (card_id, part, value_json, revision) VALUES (?, ?, ?, 0)
+           ON CONFLICT(card_id, part) DO UPDATE SET value_json = excluded.value_json`,
+        )
+        .run(cardId, OFFERED + question.name, now);
+      const saved = value(ANSWER + question.name);
+      if (before === undefined || saved === undefined) return;
+      if (saved === value(APP + question.name)) return;
+      const known = JSON.parse(before) as string[];
+      const answer = JSON.parse(saved) as FrameAnswer;
+      const added = question.proposed.filter(
+        (option) => !known.includes(option) && !answer.values.includes(option),
+      );
+      if (added.length === 0) return;
+      // Labels pair with values, and only the card's body words an option: its next reading labels them all.
+      const { labels: _labels, ...kept } = answer;
+      this.write(
+        cardId,
+        {
+          since: held.reduce((most, row) => Math.max(most, row.revision), 0),
+          ...(lifecycle ? { lifecycle } : {}),
+          answers: [{ ...kept, values: [...answer.values, ...added] }],
+        },
+        true,
+      );
     })();
   }
 
