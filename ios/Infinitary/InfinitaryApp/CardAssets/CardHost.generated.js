@@ -278958,7 +278958,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const TYPING_CONTROL_SELECTOR = 'textarea, select, [role="textbox"], [data-keyboard-typing], [data-keyboard-recorder], input:not([type="checkbox" i], [type="radio" i], [type="range" i], [type="button" i], [type="submit" i], [type="reset" i], [type="image" i], [type="color" i], [type="file" i], [type="hidden" i])';
   const directionChangeTextSchema = string().min(1).max(4e3);
   const QUERY_MAX = 200;
-  const scopeSchema = string().min(1).max(64);
+  const KNOWLEDGE_SCOPE_MAX = 64;
+  const scopeSchema = string().min(1).max(KNOWLEDGE_SCOPE_MAX);
   const entryIdSchema = string().regex(/^[cf]-[a-z0-9]{6}$/);
   const unavailableSchema$1 = object({ state: literal("unavailable"), reason: string() });
   const knowledgeNamedSchema = object({
