@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "approver-and-copy-lock-touch-id-only-without-sensor",
+      "kind": "fix",
+      "area": "settings",
+      "title": "A Mac without Touch ID no longer approves for another computer or keeps a copy's secrets with its password",
+      "body": "On a Mac with no Touch ID sensor, such as a Mac mini without a Touch ID keyboard, typing the Mac's password no longer allows a secret's use in the window of another computer's first mate, and no longer keeps your first mate's secrets on that Mac with its copy, since a program that knows that password could do either. Allow from your iPhone, iPad or a computer with Touch ID or Windows Hello instead. A Mac with Touch ID, even with its lid closed, still takes Touch ID or its password.",
+      "noPicture": "The cards and the copy's Secrets line on such a Mac show their existing refusals; Macs with Touch ID look the same.",
+      "noDocsSite": "The docs site's Secrets page names Touch ID or the password as a Mac's confirmation in general and covers no Mac without a sensor, as for the earlier Secrets and reset fixes; saying so there in every language is separate work.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

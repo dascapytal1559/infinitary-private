@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { STANDBY_LOCK_REASON } from "../../core/standby/lock";
 import { createDarwinFreshAuthentication } from "./darwinFreshAuthentication";
 
 // Intent: INF-1105 - fresh system authentication for a human Allow: the macOS
@@ -122,6 +123,23 @@ function standInMac(mac: StandInMac) {
   return state;
 }
 
+/** Mocks the Keychain shut: composing custody opens no item, and any read or write throws. */
+function shutKeychain() {
+  const shut = () => {
+    throw new Error("no test opens the Keychain");
+  };
+  vi.doMock("./darwinSecretCustody", async (original) => ({
+    ...(await original<object>()),
+    loadDarwinCustodyApi: () => ({
+      setUserInteractionAllowed: shut,
+      read: shut,
+      readOffThread: shut,
+      write: shut,
+      remove: shut,
+    }),
+  }));
+}
+
 describe("the home's Secrets confirmation on a Mac without Touch ID", () => {
   afterEach(() => {
     vi.doUnmock("koffi");
@@ -132,20 +150,7 @@ describe("the home's Secrets confirmation on a Mac without Touch ID", () => {
 
   async function homeSecrets(mac: StandInMac) {
     const state = standInMac(mac);
-    // The Keychain stays shut: composing the home's Secrets opens no item.
-    const shut = () => {
-      throw new Error("no test opens the Keychain");
-    };
-    vi.doMock("./darwinSecretCustody", async (original) => ({
-      ...(await original<object>()),
-      loadDarwinCustodyApi: () => ({
-        setUserInteractionAllowed: shut,
-        read: shut,
-        readOffThread: shut,
-        write: shut,
-        remove: shut,
-      }),
-    }));
+    shutKeychain();
     const { NATIVE_SECRETS } = await import("./nativeSecrets");
     const secrets = NATIVE_SECRETS.darwin("Infinitary Secrets", {
       keychainFile: {
@@ -220,6 +225,93 @@ describe("Reset Infinitary's own confirmation on a Mac without Touch ID", () => 
     });
     expect(await authentication?.available()).toBe(true);
     expect(await authentication?.confirm("reset Infinitary")).toBe(true);
+    expect(state.policies).toEqual([2]);
+  });
+});
+
+describe("approving for another computer on a Mac without Touch ID", () => {
+  afterEach(() => {
+    vi.doUnmock("koffi");
+    vi.doUnmock("../../core/platform");
+    vi.doUnmock("./darwinSecretCustody");
+    vi.resetModules();
+  });
+
+  async function approver(mac: StandInMac) {
+    const state = standInMac(mac);
+    shutKeychain();
+    const { nativeApprover } = await import("./nativeSecrets");
+    const host = nativeApprover({
+      platform: "darwin",
+      choice: { kind: "flavor", flavor: "release", dir: "/nowhere/Infinitary" },
+    });
+    return {
+      authentication: host && "authentication" in host ? host.authentication : undefined,
+      state,
+    };
+  }
+
+  // Intent: INF-421 - a Mac's window signs Allows for another computer's asks,
+  // and on a Mac with no sensor the login password alone signed them; there it
+  // asks Touch ID alone, as its own Secrets do (docs/secrets.md, "Remote
+  // decisions").
+  it("confirms nobody where the Mac has no sensor, and never shows the password prompt", async () => {
+    const { authentication, state } = await approver({ biometryType: 0, touchIdUsable: false });
+    expect(await authentication?.available()).toBe(false);
+    expect(await authentication?.confirm("Allow reading GITHUB_TOKEN for this task")).toBe(false);
+    expect(state.policies).toEqual([1]);
+  });
+
+  // Intent: INF-421 - a Mac with a sensor keeps Touch ID or its password for
+  // its Allows, lid closed included, as its Secrets do.
+  it("keeps Touch ID or the password where the Mac has a sensor, lid closed included", async () => {
+    const { authentication, state } = await approver({ biometryType: 1, touchIdUsable: false });
+    expect(await authentication?.available()).toBe(true);
+    expect(await authentication?.confirm("Allow reading GITHUB_TOKEN for this task")).toBe(true);
+    expect(state.policies).toEqual([2]);
+  });
+});
+
+describe("a copy's lock on a Mac without Touch ID", () => {
+  afterEach(() => {
+    vi.doUnmock("koffi");
+    vi.doUnmock("../../core/platform");
+    vi.doUnmock("./darwinSecretCustody");
+    vi.resetModules();
+  });
+
+  /** The home's Keep Secrets there, as this Mac's lock keeper answers it. */
+  async function keepSecretsHere(mac: StandInMac) {
+    const state = standInMac(mac);
+    shutKeychain();
+    const { nativeStandbyLock } = await import("./nativeSecrets");
+    const { StandbyLockKeeper } = await import("../../core/standby/lock");
+    const keeper = new StandbyLockKeeper(
+      nativeStandbyLock({ platform: "darwin", flavor: "release" }),
+      () => undefined,
+    );
+    const answer = await keeper.answer([
+      { request: "6f1d2c1e-6a49-4b4e-9b0a-0d1f7c3a2e55", ask: true },
+    ]);
+    return { answer, state };
+  }
+
+  // Intent: INF-421 - a copy's lock opens every secret kept with the copy, and
+  // on a Mac with no sensor the login password alone made it; there the Mac
+  // keeps no lock and asks nobody (docs/devices.md, "Secrets on a computer that
+  // keeps a copy").
+  it("keeps no lock where the Mac has no sensor, and never shows the password prompt", async () => {
+    const { answer, state } = await keepSecretsHere({ biometryType: 0, touchIdUsable: false });
+    expect(answer.state).toBe("unavailable");
+    expect(state.policies).toEqual([]);
+  });
+
+  // Intent: INF-421 - a Mac with a sensor still asks Touch ID or its password
+  // before it makes its lock, lid closed included.
+  it("asks Touch ID or the password where the Mac has a sensor, lid closed included", async () => {
+    const { answer, state } = await keepSecretsHere({ biometryType: 1, touchIdUsable: false });
+    expect(answer.state).toBe("asking");
+    await vi.waitFor(() => expect(state.evaluated).toEqual([STANDBY_LOCK_REASON]));
     expect(state.policies).toEqual([2]);
   });
 });
