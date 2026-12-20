@@ -426,6 +426,7 @@ The host never infers a stop from a wait on the captain and keeps no round count
    A carry recorded before the reading was stored with the version still covers its head.
    The reading keeps one neighboring line and drops where the lines sit.
    It measures the version from the base it was built on: the nearest batch or practice version the task was told to rebuild on, or its line's open batch, that the version holds; otherwise where it meets the branch work goes into - the project's working branch when set, else the default branch - fetched first when this folder's copy is not past it (`readChangeReading`, `readingBatchBases`).
+   Local-only work is measured from the folder's own copy of that branch (`docs/forge.md`, "A task's own branch").
    A batch version already on that branch under the version is not its base, and that branch's meeting point is.
    So a rebuild on a batch version reads only its own lines, never its neighbors' changes in the batch, and a version built on a newer default branch than this folder last fetched reads the same as one built on the older.
    A file the base's `.gitattributes` marks `linguist-generated` is left out of the reading, never the version's own marks, while the sources it is generated from stay in.

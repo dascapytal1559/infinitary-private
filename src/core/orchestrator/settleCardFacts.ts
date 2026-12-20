@@ -1033,8 +1033,8 @@ export class SettleFacts {
             record.repoDir,
             head,
             builtOn?.head,
-            // A task's own branch is counted from, as its review reads it.
-            await workspace.taskReviewBase(record.repoDir, record.id, false),
+            // The branch the change merges into is counted from, as its review reads it.
+            await workspace.taskReviewBase(record.repoDir, record.id, false, head),
             batchBases,
           );
       if (!reading) return;

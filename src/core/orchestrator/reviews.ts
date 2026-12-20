@@ -189,11 +189,12 @@ export class Reviews {
         await followBase(this.options.tasks, builder.id, headSha);
         builtOn = this.options.tasks.graph.startedOn(this.options.tasks.get(builder.id));
       }
-      // A task's own branch is read in place of the project's (docs/forge.md, "A task's own branch").
+      // The branch this task's change merges into is read in place of the project's (docs/forge.md, "A task's own branch").
       const ownBase = await this.options.workspace.taskReviewBase(
         builder.repoDir,
         builder.id,
         true,
+        headSha,
       );
       // Only while the head still builds on it and took in nothing newer from the default branch.
       builtOnHead =
@@ -242,8 +243,11 @@ export class Reviews {
       const working = builder.repoId
         ? branchWorkGoesInto(builder, this.options.repos.get(builder.repoId))
         : undefined;
-      if (working)
-        base = await this.options.workspace.workingReviewBase(builder.repoDir, working, false);
+      base =
+        ownBase ??
+        (working
+          ? await this.options.workspace.workingReviewBase(builder.repoDir, working, false)
+          : undefined);
     }
     if (!headSha)
       throw new Error(

@@ -415,7 +415,7 @@ export class ReportIntake {
             owner.repoDir,
             head,
             ...(await this.options.workspace
-              .taskReviewBase(owner.repoDir, owner.id, false)
+              .taskReviewBase(owner.repoDir, owner.id, false, head)
               .then((own) => (own ? [builtOn, own] : builtOn ? [builtOn] : []))),
           );
       if (!files || files.length)

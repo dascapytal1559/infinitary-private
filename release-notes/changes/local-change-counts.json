@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "local-change-counts",
+      "kind": "fix",
+      "area": "cards",
+      "title": "A merge card counts only the change's own lines in a project that merges on your computer",
+      "body": "When a project's work merges on your computer and is never pushed, its merge cards could count everything your computer's branch held that origin's did not, and could say that merging changes the project's settings when it does not. The lines, the settings notice and what an independent review reads now come from the branch the work merges into.",
+      "noPicture": "The merge card's footer looks the same; only its line count and its settings notice are now right.",
+      "noDocsSite": "No docs site page says which branch a merge card's lines are counted from.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
