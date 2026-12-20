@@ -255,8 +255,10 @@ const phoneBundle = PHONE_APP;
 const runnerBundle = `${phoneBundle}.uitests.xctrunner`;
 // The processes behind a failed part's photo and card steps: the app, its card pages and Photos.
 // INF-333: XCTest's accessibility server runs inside the app and logs every element query there, about 93 MB a minute
-// on iOS 27.2. Its errors stay: `capturePhoneIdleTimeout` hears a stuck app from one (INF-6750).
-const SIMULATOR_LOG = '(process == "Infinitary" AND (subsystem != "com.apple.dt.xctest" OR messageType == error OR messageType == fault))'
+// on iOS 27.2, some of it as "Automation type mismatch" errors. Its other errors stay: `capturePhoneIdleTimeout`
+// hears a stuck app from one (INF-6750).
+const SIMULATOR_LOG = '(process == "Infinitary" AND (subsystem != "com.apple.dt.xctest"'
+  + ' OR ((messageType == error OR messageType == fault) AND NOT eventMessage BEGINSWITH "Automation type mismatch")))'
   + ' OR process BEGINSWITH "com.apple.WebKit" OR process CONTAINS[c] "photo"'
   + ' OR process == "assetsd" OR process == "mediaanalysisd"'
   + ' OR (process == "runningboardd" AND (eventMessage CONTAINS "WebKit" OR eventMessage CONTAINS "Infinitary"))';

@@ -1676,7 +1676,7 @@ Message-box, card-reply and address-sheet typing share `focusForPhoneTyping`: on
 The address journey dismisses the iPad number-pad popover on the sheet's title and observes the keyboard leaving before focusing the address; it never retries the field tap or types a priming character.
 A choice after paging waits for the restored native form reading as well as its enabled action.
 The gate starts `simulator-live.log` before XCTest starts, so a failed test that tears down the simulator domain cannot erase the earlier app, WebKit and system log.
-From the app's own process it leaves out XCTest's routine lines, one or more for every element query, and keeps XCTest's errors, which the stuck-app sample below reads (INF-333).
+From the app's own process it leaves out the lines XCTest logs for every element query, its "Automation type mismatch" errors among them, and keeps XCTest's other errors, one of which starts the stuck-app sample below (INF-333).
 CI keeps each part's `simulator-live.log` in an artifact of its own, `phone-simulator-logs`, under `<device>/<part>`, never in `phone-logs`.
 On failure it also prints the native wait's budget and cap, and the app's own WebContent launch requests and WebKit-measured startup durations, with their timestamps and app PIDs (`tests/helpers/phoneWebContent.ts`, INF-1888).
 It reads both the live stream and the same simulator's kept log, deduplicates their witnesses, and keeps them in `webcontent-startup.log` beside the original test failure.
