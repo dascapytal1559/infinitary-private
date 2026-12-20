@@ -12,10 +12,17 @@ export const notificationsSettingSchema = z.object({
 export type NotificationsSetting = z.infer<typeof notificationsSettingSchema>;
 
 /**
- * Whether a computer posts this notice. An answered reply is never marked
- * priority, so priority cards alone leaves it out, as the phone's rule does
- * (docs/phone-push.md, "Direct pushes").
+ * Whether a computer posts this notice. Priority cards alone keeps what the
+ * phone's rule keeps (docs/phone-push.md, "Direct pushes"): a priority card
+ * and a secret approval, whose crewmate waits on the person, but never an
+ * answered reply, which neither marks.
  */
-export function postsNotice(setting: NotificationsSetting, notice: { priority?: boolean }) {
-  return setting.enabled && (setting.cards === "every" || notice.priority === true);
+export function postsNotice(
+  setting: NotificationsSetting,
+  notice: { priority?: boolean; approval?: boolean },
+) {
+  return (
+    setting.enabled &&
+    (setting.cards === "every" || notice.priority === true || notice.approval === true)
+  );
 }

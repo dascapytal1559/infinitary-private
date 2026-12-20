@@ -611,7 +611,7 @@ A view posts the other Mac's card-worthy moments to this Mac's Notification Cent
 - It posts only while this Mac's window is in the background or shows another first mate; each Mac reads its own window.
   While more than one first mate is kept, each posts with its first mate's name as the subtitle ("Several first mates" above); on Windows and Linux, which show no subtitle, the name is the body's first line.
 - It follows the other Mac's own notification choice (Settings → General there), asked with `inf:settings:notifications:cards`, a `views` read, before each one (`postsNotice`, `src/shared/notificationsSetting.ts`):
-  - Priority cards only, the default, posts a new priority card, with sound, and nothing else, an answered reply included.
+  - Priority cards only, the default, posts a new priority card, with sound, and a new card asking to approve a use of a secret, silently, as a phone pushed directly hears them (`docs/phone-push.md`, "When the computer sends"); it posts nothing else, an answered reply included.
   - Every card posts each new card and answered reply, silently unless the card is a priority one.
   - Off posts nothing.
 - That choice covers the notifications computers post, the first mate's own computer's and each view's; a phone follows only its own notification setting (`docs/phone-push.md`, "When the computer sends").

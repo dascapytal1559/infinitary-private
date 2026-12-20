@@ -67,7 +67,7 @@ A phone pushed directly, the fork's own app, hears only new priority cards and n
 - A new priority card (`isPriorityCard`, `docs/card-threads.md`) is the exception: its push goes at once, even while someone is at a computer, and the Mac's notification for it reads Priority and plays the system sound, where every other one is silent.
   The Mac's still follows its own notification choice and the focused-window rule.
 - A new card asking to approve a use of a secret (the app's own card whose id starts with `SECRET_USE_CARD`; `docs/secrets.md`) also goes to every phone at once, since its crewmate can do nothing until the captain answers.
-  It is no priority card: it sorts in its own place, and the Mac's notification for it is worded and silent as any other, so only Every card shows it.
+  It is no priority card: it sorts in its own place, and the Mac's notification for it is worded and silent as any other; both Priority cards only and Every card show it.
 - It holds each other moment while someone is at a computer that shows this first mate, and sends at once when nobody is (`PhoneHold`, `src/core/phoneHold.ts`).
   When the last word that someone is there ends, it sends each held moment as its own push, oldest first, in its card's words at that time; a card held as new and then answered keeps its place as its newer moment.
   It drops a held moment whose card was seen, ended or left the stage, the same test a withdrawal uses (`withdrawable`).
