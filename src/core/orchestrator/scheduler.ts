@@ -6,11 +6,9 @@ import {
   eventsWords,
   fillScheduleDetails,
   standingStartsKept,
-  startTaskWords,
 } from "@shared/automation";
 import type { FmEvent } from "@shared/events";
 import { HEARTBEAT_RULE_ID } from "@shared/heartbeat";
-import * as m from "@shared/i18n/messages.generated";
 import type { DecisionRecord } from "@shared/provenance";
 import { cutText } from "@shared/textCut";
 import { seatWords } from "../axi/appToolWords";
@@ -31,7 +29,13 @@ import { localTimeZone } from "./calendar";
 import { fileRuleRefusal } from "./fileRules";
 import { HEARTBEAT_LINE, HEARTBEAT_MINUTES, type HeartbeatBeat } from "./heartbeat";
 import { checkNotesPage } from "./notesChecks";
-import type { RuleStartOutcome } from "./ruleStarts";
+import {
+  checkStartTask,
+  type RuleStartHooks,
+  type RuleStartRunsHost,
+  sameStartTask,
+  startEventTasks,
+} from "./ruleStartRuns";
 import {
   letsUnderUseOn,
   looksAt,
@@ -39,6 +43,7 @@ import {
   ruleWordsUnderUseOn,
   stopUnderUseOn,
 } from "./ruleUseOn";
+import { wakeOf } from "./scheduledWake";
 import { type RunView, runView } from "./scheduleRunView";
 import {
   checkTimes,
@@ -51,7 +56,7 @@ import {
   validate,
 } from "./scheduleTimes";
 import type { Ticker } from "./ticker";
-import type { TypedWake, WakeFacts } from "./wakes";
+import type { TypedWake } from "./wakes";
 
 export { computeNextFire, missedOccurrences, resumeFire, scheduleText, timeZoneOf };
 
@@ -214,25 +219,8 @@ export type SchedulerOptions = {
    * Absent, such a run ends nothing.
    */
   endHold?: (taskId: string, ruleId: string, events: string) => void;
-  /**
-   * Start a task on each event of a rule that says so (docs/automation.md,
-   * "A rule that starts a task"), with no first mate turn. Absent, no rule
-   * can be saved with that ending.
-   */
-  startTask?: {
-    /** Runs a write with the task writer owning it, so the run and its task commit together. */
-    together: <T>(write: () => T) => T;
-    /** Why a rule saved like this would start nothing. */
-    refusal: (
-      rule: Pick<ScheduleRecord, "prompt" | "projectId" | "startTask">,
-    ) => string | undefined;
-    /** Files the event's task, or hands the event to its thread's open one, inside that write. */
-    begin: (rule: ScheduleRecord, run: number, event: AutomationEventItem) => RuleStartOutcome;
-    /** What follows once the write is kept. */
-    after: (outcome: RuleStartOutcome) => void;
-    /** Whether a task is still to begin, and so to read its event off the rule's run. */
-    unbegun: (taskId: string) => boolean;
-  };
+  /** Start a task on each event of a rule that says so (`RuleStartHooks`); absent, no rule can be saved with that ending. */
+  startTask?: RuleStartHooks;
   /** Told each rule taken away, with the task it is tied to and what it watched, so a part it alone could start is not left waiting unseen. */
   removed?: (rule: ScheduleRecord) => void;
   /**
@@ -375,9 +363,17 @@ export class Scheduler {
   /** Each event rule's failed looks in a row, cleared by a look that answers. */
   private readonly failedLooks = new Map<string, FailedLooks>();
 
+  private readonly ruleStartRuns: RuleStartRunsHost;
+
   constructor(private readonly options: SchedulerOptions) {
     const now = options.now;
     this.now = now ? () => now() : () => Date.now();
+    this.ruleStartRuns = {
+      ...options,
+      hooks: options.startTask,
+      now: this.now,
+      wake: (wake) => this.wake(wake),
+    };
   }
 
   /** Boot: one catch-up pass for fires missed while closed, then the tick. */
@@ -565,97 +561,6 @@ export class Scheduler {
   private wake(wake: TypedWake): number | null {
     const queued = this.options.notify(wake, "scheduled");
     return typeof queued === "number" ? queued : null;
-  }
-
-  /**
-   * A rule that starts a task (docs/automation.md): one run for each event,
-   * each in one write with what it came to, so a quit between two events
-   * leaves the rest to the next look. The cursor moves with the last one;
-   * an event already carried is never looked at again. A run whose task
-   * started, or whose event had nothing to start, is handled at once; one
-   * whose task could not be filed wakes the first mate with the reason.
-   */
-  private startTasks(
-    record: ScheduleRecord,
-    fresh: readonly AutomationEventItem[],
-    cursor: string,
-    found: ListenedEvent,
-  ): void {
-    const start = this.options.startTask;
-    if (!start) return;
-    for (const [index, event] of fresh.entries()) {
-      // The task a run before this one started may have changed the rule.
-      const rule = this.options.store.get(record.id);
-      if (rule?.state !== "enabled" || rule.revision !== record.revision) return;
-      const last = index === fresh.length - 1;
-      const firedAt = this.now();
-      const plannedAt = this.options.store.freePlannedAt(rule.id, rule.revision, firedAt);
-      const prompt = startTaskWords(rule.prompt, { plannedAt, timeZone: localTimeZone() });
-      let outcome: RuleStartOutcome | undefined;
-      start.together(() =>
-        this.options.store.recordFire(
-          {
-            scheduleId: rule.id,
-            revision: rule.revision,
-            plannedAt,
-            firedAt,
-            catchUp: false,
-            missed: 0,
-            prompt,
-            events: [event],
-          },
-          {
-            nextFire: firedAt,
-            state: last && found.once ? "completed" : "enabled",
-            ...(last ? { cursor } : {}),
-          },
-          firedAt,
-          (run) => {
-            outcome = start.begin(rule, run, event);
-            if (outcome.did === "failed")
-              return this.wake(this.notStarted(rule, run, event, found, outcome.reason));
-            this.options.store.settle(run, {
-              delivery: "handled",
-              at: firedAt,
-              tasks: "task" in outcome ? [outcome.task] : [],
-              cards: [],
-              ...(outcome.did === "none" ? { found: m.automationFollowUpNoTask() } : {}),
-            });
-            return null;
-          },
-        ),
-      );
-      if (!outcome || outcome.did === "failed") continue;
-      this.options.handled?.(found.integration, [event.id], firedAt);
-      start.after(outcome);
-    }
-  }
-
-  /** The first mate's wake for an event whose task could not be filed. */
-  private notStarted(
-    rule: ScheduleRecord,
-    run: number,
-    event: AutomationEventItem,
-    found: ListenedEvent,
-    reason: string,
-  ): TypedWake {
-    return wakeOf(
-      rule,
-      {
-        prompt: fillScheduleDetails(rule.prompt, {
-          plannedAt: this.now(),
-          timeZone: localTimeZone(),
-          missed: 0,
-          events: eventsWords([event]),
-        }),
-        catchUp: false,
-        missed: 0,
-        run,
-        events: eventsFact(found, 1, rule.spec),
-        notStarted: reason,
-      },
-      rule.projectId ? this.options.projectOf?.(rule.projectId) : undefined,
-    );
   }
 
   /**
@@ -928,7 +833,7 @@ export class Scheduler {
       return;
     }
     if (current.startTask) {
-      this.startTasks(current, fresh, answer.cursor, found);
+      startEventTasks(this.ruleStartRuns, current, fresh, answer.cursor, found);
       return;
     }
     // The event screen asks about each new event while the rule waits; a
@@ -1253,7 +1158,7 @@ export class Scheduler {
     this.checkProject(projectId);
     if (options.task && spec.kind !== "event")
       throw new Error("Only an event rule ends a hold; the hold's own time ends it otherwise.");
-    this.checkStartTask({ ...options, spec, prompt: trimmed, projectId });
+    checkStartTask(this.options.startTask, { ...options, spec, prompt: trimmed, projectId });
     // A rule that ends a hold runs once and is no ongoing rule: it runs
     // without the captain's turn-on, as a put-off's rule does (INF-5145).
     const draft =
@@ -1335,7 +1240,7 @@ export class Scheduler {
     if (projectId !== record.projectId) this.checkProject(projectId);
     const startTask =
       changes.startTask === undefined ? record.startTask : (changes.startTask ?? undefined);
-    this.checkStartTask({ ...record, spec, prompt, projectId, startTask });
+    checkStartTask(this.options.startTask, { ...record, spec, prompt, projectId, startTask });
     // What the rule waits for is read like its prompt: a new revision that
     // keeps the rule's place, never a new schedule.
     const rescheduled =
@@ -1346,7 +1251,7 @@ export class Scheduler {
       specKey(spec) !== specKey(record.spec) ||
       prompt !== record.prompt ||
       projectId !== record.projectId ||
-      stableKey(startTask) !== stableKey(record.startTask);
+      !sameStartTask(startTask, record.startTask);
     const state: RuleState =
       options.enable === true ||
       (record.state === "completed" && spec.kind === "once" && spec.at > now)
@@ -1645,33 +1550,6 @@ export class Scheduler {
     }
   }
 
-  /**
-   * A rule that starts a task is an event rule of its own project whose
-   * every event starts one: an Only if is read by the first mate, whom this
-   * rule never wakes, so it takes none.
-   */
-  private checkStartTask(rule: {
-    spec: ScheduleSpec;
-    prompt: string;
-    projectId?: string | undefined;
-    startTask?: AutomationStartTask | undefined;
-    card?: string | undefined;
-    task?: string | undefined;
-  }): void {
-    if (!rule.startTask) return;
-    if (rule.spec.kind !== "event" || rule.card || rule.task)
-      throw new Error(m.automationStartTaskNeedsEvent());
-    if (rule.spec.waitsFor) throw new Error(m.automationStartTaskNoOnlyIf());
-    const refused = this.options.startTask
-      ? this.options.startTask.refusal({
-          prompt: rule.prompt,
-          startTask: rule.startTask,
-          ...(rule.projectId ? { projectId: rule.projectId } : {}),
-        })
-      : m.automationStartTaskNeedsEvent();
-    if (refused) throw new Error(refused);
-  }
-
   private require(id: string): ScheduleRecord {
     const record = this.options.store.get(id);
     if (!record) throw new Error("That automation is not here. It may already be deleted.");
@@ -1899,48 +1777,12 @@ export class Scheduler {
   }
 }
 
-/** A rule's scheduled wake: its prompt as sent, its authority, the rule and its project. */
-function wakeOf(
-  record: ScheduleRecord,
-  run: {
-    prompt: string;
-    catchUp: boolean;
-    missed: number;
-    run: number;
-    waited?: true;
-    events?: { integration: string; label: string; count: number; onlyIf?: string };
-    notStarted?: string;
-  },
-  project: { key: string; name: string } | undefined,
-  repository?: { name: string; file: string; commit: string },
-): TypedWake {
-  const facts: WakeFacts = {
-    kind: "scheduled",
-    prompt: run.prompt,
-    catchUp: run.catchUp,
-    captainRequested: record.captainRequested === true,
-    ...(run.missed > 0 ? { missed: run.missed } : {}),
-    ...(run.waited ? { waited: true as const } : {}),
-    ...(run.events ? { events: run.events } : {}),
-    ...(run.notStarted !== undefined ? { notStarted: run.notStarted } : {}),
-    run: run.run,
-    rule: { id: record.id, ...(record.name ? { name: record.name } : {}) },
-    ...(project ? { project } : {}),
-    ...(repository ? { repository } : {}),
-  };
-  return { facts };
-}
-
-function specKey(spec: ScheduleSpec): string {
-  return stableKey(spec) ?? "";
-}
-
 /**
- * A setting as text that is the same for the same setting whatever order
+ * A schedule as text that is the same for the same schedule whatever order
  * its keys came in: a saved rule and an edit of it build theirs differently.
  */
-function stableKey(setting: unknown): string | undefined {
-  return JSON.stringify(setting, (_key, value: unknown) =>
+function specKey(spec: ScheduleSpec): string {
+  return JSON.stringify(spec, (_key, value: unknown) =>
     value && typeof value === "object" && !Array.isArray(value)
       ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
       : value,

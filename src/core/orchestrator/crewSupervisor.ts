@@ -83,7 +83,7 @@ import { ReviewReads } from "./reviewReads";
 import { Reviews } from "./reviews";
 import { ownMergeThread, reworkHold } from "./reworkHold";
 import { RuleNotes, type RuleNotesRules } from "./ruleNotes";
-import { RuleStarts } from "./ruleStarts";
+import { type RuleStarts, ruleStartsFor } from "./ruleStarts";
 import { type MergeBehind, SettleFacts } from "./settleCardFacts";
 import { createSettleOwners, type SettleOwners } from "./settleOwners";
 import { CrewStarts } from "./starts";
@@ -837,16 +837,7 @@ export class CrewSupervisor {
       bounded: (program, calls) => this.crewPrograms.programBounded(program, calls),
     });
     const serveability = serveabilityOf(options);
-    this.ruleStarts = new RuleStarts({
-      tasks: options.tasks,
-      now: this.now,
-      plan: (input) => this.intake.plan(input, undefined, true),
-      announcePlanned: (records) => this.intake.announcePlanned(records),
-      sweepGates: (at) => this.watch.sweepGates(at),
-      recordEvent: (taskId, wake) => this.steer.recordEvent(taskId, wake),
-      deliverEvent: (taskId, wake) => this.steer.deliverEvent(taskId, wake),
-      noteWords: (taskId, text) => options.integrations?.noteWords?.(taskId, text),
-    });
+    this.ruleStarts = ruleStartsFor(this, { ...options, now: this.now });
     this.holdRules = new HoldRules({
       tasks: options.tasks,
       sweep: () => void this.watch.sweepGates(this.now()),

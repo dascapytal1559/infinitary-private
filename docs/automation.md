@@ -84,7 +84,7 @@ A run whose hold already ended, or was replaced, ends nothing.
 
 ## A rule that starts a task
 
-An event rule may end by starting a task instead of waking the first mate (`startTask` on the rule, `schedules.start_task`; `RuleStarts` in `src/core/orchestrator/ruleStarts.ts`, `Scheduler.startTasks`).
+An event rule may end by starting a task instead of waking the first mate (`startTask` on the rule, `schedules.start_task`; `RuleStarts` in `src/core/orchestrator/ruleStarts.ts`, `startEventTasks` in `src/core/orchestrator/ruleStartRuns.ts`).
 It is for an event whose work is known before it arrives, so the work begins without waiting for a first mate turn.
 The rule saves the task's words as its prompt, its project, the rules the task must keep (`constraints`: `read-only` for an answer, `operation` for an effect, `free` for the owner's own words), and its priority.
 

@@ -9,7 +9,10 @@ import type { TaskRecord } from "../storage/taskRecords";
 import type { StartedBy } from "../tasks/taskOrigin";
 import type { TaskService } from "../tasks/taskService";
 import { localTimeZone } from "./calendar";
+import type { CrewSteer } from "./crewSteer";
+import type { CrewWatch } from "./crewWatch";
 import { type BriefPart, parseSpawnIntent, type SpawnIntent } from "./intentBrief";
+import type { TaskIntake } from "./intake";
 import type { TypedWake } from "./wakes";
 
 /**
@@ -67,6 +70,27 @@ type RuleStartsHost = {
   /** The task's conversation is about to hold these words from outside (`IntegrationsService.noteWords`). */
   noteWords(taskId: string, text: string): void;
 };
+
+/** The crew's parts a rule's start reaches, wired once the crew is built. */
+export function ruleStartsFor(
+  crew: { intake: TaskIntake; watch: CrewWatch; steer: CrewSteer },
+  options: {
+    tasks: TaskService;
+    now: () => number;
+    integrations?: { noteWords?: (taskId: string, text: string) => void } | undefined;
+  },
+): RuleStarts {
+  return new RuleStarts({
+    tasks: options.tasks,
+    now: options.now,
+    plan: (input) => crew.intake.plan(input, undefined, true),
+    announcePlanned: (records) => crew.intake.announcePlanned(records),
+    sweepGates: (at) => crew.watch.sweepGates(at),
+    recordEvent: (taskId, wake) => crew.steer.recordEvent(taskId, wake),
+    deliverEvent: (taskId, wake) => crew.steer.deliverEvent(taskId, wake),
+    noteWords: (taskId, text) => options.integrations?.noteWords?.(taskId, text),
+  });
+}
 
 /** The runs as a brief reads its event back (`ScheduleStore.run`). */
 export type RuleStartRuns = { run(id: number): RecordedRun | undefined };

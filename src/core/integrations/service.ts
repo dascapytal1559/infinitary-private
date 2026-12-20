@@ -1518,11 +1518,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     return { label, value: randomBytes(FENCE_VALUE_BYTES).toString("hex"), at };
   }
 
-  /**
-   * A task's conversation is about to hold an event a rule's look fenced
-   * for the first mate: a kind that keeps days is noted against the task
-   * too, so its words go from there when due (`OutsideReads`).
-   */
+  /** A task's conversation is about to hold a rule's fenced event: a kind that keeps days notes it against the task (`OutsideReads`). */
   noteWords(taskId: string, text: string): void {
     const kept = new Set(this.kept().map((kind) => kind.label));
     if (fencedSpans(text).some((span) => kept.has(span.label)))
