@@ -342,6 +342,7 @@ struct MessageComposer: View {
             VStack(spacing: 12) { oneLine(revert: false); oneLine(revert: revertible != nil) }
                 .onGeometryChange(for: CGFloat.self, of: \.size.height) { twoRoundsHeight = $0 }
         }.fixedSize().hidden().accessibilityHidden(true)
+    }
 
     /// What is being said on the call, drawn as the newest round until the round it became takes its place
     /// (`PhoneCallCaptions`); the round recorded before it stands above, as any older one does.
