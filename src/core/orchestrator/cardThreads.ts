@@ -1303,12 +1303,14 @@ export class CardThreads {
       return { refusal: "waits_on goes only on a card that is still open." };
     if (line.interim)
       return {
+        // i18n-exempt: a refusal served only to the author's model
         refusal:
           "an interim line leaves the captain's message unanswered, so the card cannot wait for work yet. Drop interim when this line answers them.",
       };
     const message = named === undefined ? undefined : this.host.cardStore.messageById(named);
     if (named === undefined || message?.who !== "captain")
       return {
+        // i18n-exempt: a refusal served only to the author's model
         refusal:
           "waits_on needs answers_message, naming the captain's message this line answers; a card waits for work only on their words.",
       };
@@ -1316,14 +1318,17 @@ export class CardThreads {
     const elsewhere = message.cardId !== card.id;
     if (elsewhere && caller.actor !== "firstmate")
       return {
+        // i18n-exempt: a refusal served only to the author's model
         refusal: `message ${named} is under another card, and only the first mate carries one reply out on several cards.`,
       };
     if (elsewhere ? asks !== undefined : asks !== named)
       return {
         refusal:
           asks === undefined
-            ? `message ${named} is already answered, so this line answers nothing and waits_on needs an answer. The card stays where it is.`
-            : `the captain's message ${asks} under this card still waits on an answer: name it in answers_message.`,
+            ? // i18n-exempt: a refusal served only to the author's model
+              `message ${named} is already answered, so this line answers nothing and waits_on needs an answer. The card stays where it is.`
+            : // i18n-exempt: a refusal served only to the author's model
+              `the captain's message ${asks} under this card still waits on an answer: name it in answers_message.`,
       };
     const wait = this.stack.waits.check(card, waitsOn);
     if ("refusal" in wait) return wait;

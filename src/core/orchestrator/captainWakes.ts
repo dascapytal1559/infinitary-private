@@ -989,7 +989,9 @@ const DRAFT_CHOICE_WORDS =
 export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
   "card-wait-over": (facts) => {
     const tool = facts.to === "firstmate" ? seatTool : appTool;
+    // i18n-exempt: a wake served only to the author's model
     const ended = facts.on.map(({ kind, label }) => (kind === "card" ? `card ${label}` : label));
+    // i18n-exempt: a wake served only to the author's model
     return `${facts.to === "firstmate" ? "[fm-op] " : ""}Card "${facts.card.title}" (${facts.card.id}) waited for ${ended.join(", ")}, as you answered the captain's message ${facts.message}, and that has ended. The card returns to the captain when this turn ends. Read how it ended, then revise the card with ${tool("emit_card")} under the same id if its words or choices changed, or ${tool("close_card")} it if nothing is left to decide. Leave it as it is if it still asks the right question.`;
   },
   "card-action-undone": (facts) => {

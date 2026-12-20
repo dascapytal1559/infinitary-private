@@ -74,6 +74,7 @@ export class CardWaits {
     const never = this.neverWaits(card);
     if (never) return { refusal: never };
     const named = [...new Set(refs.map((ref) => ref.trim()).filter(Boolean))];
+    // i18n-exempt: refusals served only to the author's model
     if (named.length === 0)
       return { refusal: "waits_on names at least one open task key or card id." };
     const on = new Map<string, CardWaitOn>();
@@ -82,6 +83,7 @@ export class CardWaits {
       if ("refusal" in found) return found;
       if (!("own" in found && found.own) && this.reaches(found, card, new Set()))
         return {
+          // i18n-exempt: a refusal served only to the author's model
           refusal: `${ref} already waits for this card, so each would wait for the other. Name the work that must finish first, or write the line without waits_on.`,
         };
       on.set(`${found.kind}:${found.id}`, found);
@@ -95,6 +97,7 @@ export class CardWaits {
     if (card.author === "host")
       return "waits_on goes on a card you or a crewmate wrote; the app's own cards leave by themselves. Write the line without it.";
     if (card.actions.some((action) => mergeEffectOf(action) || settleEffectOf(action)))
+      // i18n-exempt: a refusal served only to the author's model
       return "a merge card never waits: its checks and holds already say what it needs. Write the line without waits_on, or withdraw the card and show it again once the work is done.";
     return undefined;
   }
