@@ -348,6 +348,11 @@
       "about": "Cards shared as links: the Share panel's copy, sealing, the first mate's fingerprint and the open links"
     },
     {
+      "name": "programs list",
+      "path": "src/core/programs",
+      "about": "Runs the programs list the person installed and keeps its last reading"
+    },
+    {
       "name": "usageReport",
       "path": "src/core/usageReport",
       "about": "Infinitary's own usage report, one format per destination, and the errors and heartbeat an administrator's managed setup gets",
@@ -931,6 +936,16 @@
       "from": "jobs",
       "to": "shared",
       "why": "cuts long output"
+    },
+    {
+      "from": "programs list",
+      "to": "jobs",
+      "why": "runs the list within a time and output limit"
+    },
+    {
+      "from": "programs list",
+      "to": "shared",
+      "why": "checks the reading against its shape"
     },
     {
       "from": "knowledge",

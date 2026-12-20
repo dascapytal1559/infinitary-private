@@ -69,20 +69,14 @@
     {
       "id": "media-box",
       "name": "Media box",
-      "programs": [
-        "app:sonarr@media-box",
-        "app:syncthing@media-box"
-      ],
+      "programs": ["app:sonarr@media-box", "app:syncthing@media-box"],
       "count": 2,
       "to_look_at": 0
     },
     {
       "id": "vps",
       "name": "Public server",
-      "programs": [
-        "timer:home-server-firewall@vps",
-        "timer:apt-daily@vps"
-      ],
+      "programs": ["timer:home-server-firewall@vps", "timer:apt-daily@vps"],
       "count": 2,
       "to_look_at": 0
     }
@@ -294,9 +288,7 @@
       "result": "finished without an error",
       "log": "~/.local/state/screen-recordings-to-nas/runs.log",
       "stop": "launchctl bootout gui/$(id -u)/local.home-server.screen-recordings-to-nas, then delete ~/Library/LaunchAgents/local.home-server.screen-recordings-to-nas.plist",
-      "problems": [
-        "overdue: its last run was 11 days ago"
-      ],
+      "problems": ["overdue: its last run was 11 days ago"],
       "last_seen": null,
       "parts": [],
       "group": "studio"
@@ -390,9 +382,7 @@
       "result": "up 17 minutes (unhealthy)",
       "log": "docker logs jellyfin",
       "stop": "docker stop jellyfin",
-      "problems": [
-        "its container says it is unhealthy"
-      ],
+      "problems": ["its container says it is unhealthy"],
       "last_seen": null,
       "parts": [],
       "group": "nas"

@@ -1,10 +1,11 @@
-import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import * as m from "@shared/i18n/messages.generated";
 import { KeptJobs } from "../../src/core/tasks/keptJobs";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
+import { failProgramsList, installProgramsList, READING } from "./programsFixture";
 import { settingsSection } from "./settings";
 import { focusOn, pressKey, pressWindowKey } from "./windowKeys";
 
@@ -20,24 +21,12 @@ import { focusOn, pressKey, pressWindowKey } from "./windowKeys";
  * (src/core/programs/programsList.integration.test.ts), read three hours ago.
  */
 const SECTION = "jobs-and-programs";
-const READING = join(import.meta.dirname, "../fixtures/programs-reading.json");
 const KEPT = "Daily check of the programs list";
 
-const listFolder = (homeDir: string) => join(homeDir, ".local/share/programs");
-
-function installList(homeDir: string): void {
-  const folder = listFolder(homeDir);
-  mkdirSync(folder, { recursive: true });
-  const reading = JSON.parse(readFileSync(READING, "utf8"));
-  // e2e-fixture: input -- Author the list the person installed, and its reading.
-  writeFileSync(
-    join(folder, "reading.json"),
-    JSON.stringify({ ...reading, read_at: Date.now() / 1000 - 3 * 3600 - 60 }),
-  );
-  // e2e-fixture: input -- As above; with no reading beside it, it fails as a list does.
-  writeFileSync(join(folder, "programs"), '#!/bin/sh\nexec cat "$(dirname "$0")/reading.json"\n');
-  chmodSync(join(folder, "programs"), 0o755);
-}
+/** A row's words for what is wrong, and a computer's for why it did not answer. */
+const problemOf = (name: string) =>
+  READING.programs.find((program) => program.name === name)?.problems[0] ?? "";
+const errorOf = (id: string) => READING.computers.find((one) => one.id === id)?.error ?? "";
 
 /** Settings by its key, and the names of its tabs in order. */
 async function openSettings(page: Page, app: Parameters<typeof pressWindowKey>[0]) {
@@ -65,14 +54,10 @@ test("Settings → Programs lists every program, opens one in place, and keeps i
     ],
     { computer: null, task: "3f9c1d20", key: "INF-7" },
   );
-  let home = "";
-  const { app, page, close } = await launchApp({
+  const { app, page, homeDir, close } = await launchApp({
     userDataDir,
     withMockProvider: true,
-    prepareHome: (homeDir) => {
-      home = homeDir;
-      installList(homeDir);
-    },
+    prepareHome: installProgramsList,
   });
   const section = settingsSection(page, SECTION);
   const rows = section.locator("button[data-program-face]");
@@ -91,18 +76,26 @@ test("Settings → Programs lists every program, opens one in place, and keeps i
     });
 
     await test.step("it says the list's own total, what there is to look at first, then each computer", async () => {
-      await expect(section.locator("[data-programs-count]")).toHaveText("16 · 3 to look at");
+      await expect(section.locator("[data-programs-count]")).toHaveText(
+        `16 · ${m.settingsProgramsToLookAtCount({ count: 3 })}`,
+      );
       await expect(section.getByRole("list")).toHaveCount(5);
       expect(
         await section
           .getByRole("list")
           .evaluateAll((lists) => lists.map((list) => list.getAttribute("aria-label"))),
-      ).toEqual(["To look at", "Studio · 7", "NAS · 3", "Media box · 2", "Public server · 2"]);
+      ).toEqual([
+        m.settingsProgramsToLookAt(),
+        "Studio · 7",
+        "NAS · 3",
+        "Media box · 2",
+        "Public server · 2",
+      ]);
       await expect(section.locator('[data-computer="media-box"]')).toContainText(
-        "Operation timed out",
+        errorOf("media-box"),
       );
       await expect(rows).toHaveCount(16);
-      await expect(rows.first()).toContainText("overdue: its last run was 11 days ago");
+      await expect(rows.first()).toContainText(problemOf("Screen recordings to the NAS"));
     });
 
     await test.step("the list is one Tab stop after Refresh, and arrows, Home and End move through it", async () => {
@@ -148,32 +141,26 @@ test("Settings → Programs lists every program, opens one in place, and keeps i
     });
 
     await test.step("a read that fails keeps the last list, says how old it is, and gives the keyboard back", async () => {
-      const reading = join(listFolder(home), "reading.json");
-      const good = readFileSync(reading, "utf8");
       const programs = page.locator(`[data-settings-tab="${SECTION}"]`);
       await focusOn(programs);
       await pressKey(programs, "Enter");
       await expect(refresh).toBeEnabled();
       await expect(section.locator("[data-programs-failed]")).toHaveCount(0);
-      // e2e-fixture: input -- The list stops with an error from here on.
-      writeFileSync(join(listFolder(home), "programs"), "#!/bin/sh\nexit 1\n");
+      failProgramsList(homeDir);
       await focusOn(refresh);
       await pressKey(refresh, "Enter");
-      await expect(section.locator("[data-programs-failed]")).toContainText(
-        "Couldn't read the list at",
+      await expect(section.locator("[data-programs-failed]")).toBeVisible();
+      await expect(section.locator("[data-programs-read]")).toContainText(
+        m.settingsProgramsLastRead({ age: m.recordAgeHours({ count: 3 }) }),
       );
-      await expect(section.locator("[data-programs-read]")).toContainText("Last read 3 hr ago.");
       await expect(rows).toHaveCount(16);
       await expect(refresh).toBeFocused();
 
-      // e2e-fixture: input -- It answers again, with one program fewer to look at.
-      writeFileSync(reading, good.replace('"to_look_at":3', '"to_look_at":2'));
-      writeFileSync(
-        join(listFolder(home), "programs"),
-        '#!/bin/sh\nexec cat "$(dirname "$0")/reading.json"\n',
-      );
+      installProgramsList(homeDir, { to_look_at: 2 });
       await pressKey(refresh, "Enter");
-      await expect(section.locator("[data-programs-count]")).toHaveText("16 · 2 to look at");
+      await expect(section.locator("[data-programs-count]")).toHaveText(
+        `16 · ${m.settingsProgramsToLookAtCount({ count: 2 })}`,
+      );
       await expect(section.locator("[data-programs-failed]")).toHaveCount(0);
     });
   } finally {

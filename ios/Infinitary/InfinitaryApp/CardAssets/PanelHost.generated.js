@@ -107737,6 +107737,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Panels`;
   }
+  function panelSettingsPrograms() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البرامج`;
+      case "de":
+        return `Programme`;
+      case "es":
+        return `Programas`;
+      case "fr":
+        return `Programmes`;
+      case "ja":
+        return `プログラム`;
+      case "ko":
+        return `프로그램`;
+      case "pl":
+        return `Programy`;
+      case "pt-BR":
+        return `Programas`;
+      case "ru":
+        return `Программы`;
+      case "vi":
+        return `Chương trình`;
+      case "zh-Hans":
+        return `程序`;
+      case "zh-Hant":
+        return `程式`;
+      case "en-XA":
+        return `[Þŕöĝŕáɱš ~~~]`;
+      case "ar-XB":
+        return `‮Programs‬`;
+    }
+    return `Programs`;
+  }
   function panelSettingsProjects() {
     switch (currentLanguage()) {
       case "ar":
@@ -193318,6 +193351,857 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Private sites`;
   }
+  function settingsProgramsCommand() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ما يعمل`;
+      case "de":
+        return `Was läuft`;
+      case "es":
+        return `Qué se ejecuta`;
+      case "fr":
+        return `Ce qui s’exécute`;
+      case "ja":
+        return `実行内容`;
+      case "ko":
+        return `실행 내용`;
+      case "pl":
+        return `Co działa`;
+      case "pt-BR":
+        return `O que roda`;
+      case "ru":
+        return `Что запускается`;
+      case "vi":
+        return `Lệnh được chạy`;
+      case "zh-Hans":
+        return `运行内容`;
+      case "zh-Hant":
+        return `執行內容`;
+      case "en-XA":
+        return `[Ŵĥáţ ŕûñš ~~~]`;
+      case "ar-XB":
+        return `‮What runs‬`;
+    }
+    return `What runs`;
+  }
+  function settingsProgramsComputerUnread(input2) {
+    const why = input2.why;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت قراءته بالكامل: ${why}`;
+      case "de":
+        return `Konnte nicht vollständig gelesen werden: ${why}`;
+      case "es":
+        return `No se pudo leer por completo: ${why}`;
+      case "fr":
+        return `Lecture incomplète : ${why}`;
+      case "ja":
+        return `一部を読み込めませんでした: ${why}`;
+      case "ko":
+        return `전부 읽지 못했어요: ${why}`;
+      case "pl":
+        return `Nie udało się odczytać w całości: ${why}`;
+      case "pt-BR":
+        return `Não foi possível ler por completo: ${why}`;
+      case "ru":
+        return `Не удалось прочитать полностью: ${why}`;
+      case "vi":
+        return `Không thể đọc đầy đủ: ${why}`;
+      case "zh-Hans":
+        return `未能完整读取：${why}`;
+      case "zh-Hant":
+        return `未能完整讀取：${why}`;
+      case "en-XA":
+        return `[Çöûļðñ'ţ ƀé ŕéáð îñ ƒûļļ: ${why} ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Couldn't be read in full: ‬${why}`;
+    }
+    return `Couldn't be read in full: ${why}`;
+  }
+  function settingsProgramsFailed(input2) {
+    const time2 = input2.time;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت قراءة القائمة في ${time2}.`;
+      case "de":
+        return `Die Liste konnte nicht gelesen werden (${time2}).`;
+      case "es":
+        return `No se pudo leer la lista (${time2}).`;
+      case "fr":
+        return `Impossible de lire la liste (${time2}).`;
+      case "ja":
+        return `${time2} に一覧を読み込めませんでした。`;
+      case "ko":
+        return `${time2}에 목록을 읽지 못했어요.`;
+      case "pl":
+        return `Nie udało się odczytać listy (${time2}).`;
+      case "pt-BR":
+        return `Não foi possível ler a lista (${time2}).`;
+      case "ru":
+        return `Не удалось прочитать список (${time2}).`;
+      case "vi":
+        return `Không thể đọc danh sách lúc ${time2}.`;
+      case "zh-Hans":
+        return `${time2} 未能读取列表。`;
+      case "zh-Hant":
+        return `${time2} 未能讀取清單。`;
+      case "en-XA":
+        return `[Çöûļðñ'ţ ŕéáð ţĥé ļîšţ áţ ${time2}. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Couldn't read the list at ‬${time2}‮.‬`;
+    }
+    return `Couldn't read the list at ${time2}.`;
+  }
+  function settingsProgramsFilter() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تصفية البرامج`;
+      case "de":
+        return `Programme filtern`;
+      case "es":
+        return `Filtrar programas`;
+      case "fr":
+        return `Filtrer les programmes`;
+      case "ja":
+        return `プログラムを絞り込む`;
+      case "ko":
+        return `프로그램 필터`;
+      case "pl":
+        return `Filtruj programy`;
+      case "pt-BR":
+        return `Filtrar programas`;
+      case "ru":
+        return `Фильтр программ`;
+      case "vi":
+        return `Lọc chương trình`;
+      case "zh-Hans":
+        return `筛选程序`;
+      case "zh-Hant":
+        return `篩選程式`;
+      case "en-XA":
+        return `[Ƒîļţéŕ þŕöĝŕáɱš ~~~~~]`;
+      case "ar-XB":
+        return `‮Filter programs‬`;
+    }
+    return `Filter programs`;
+  }
+  function settingsProgramsFine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا شيء يحتاج إلى نظر`;
+      case "de":
+        return `Nichts zu prüfen`;
+      case "es":
+        return `Nada que revisar`;
+      case "fr":
+        return `Rien à vérifier`;
+      case "ja":
+        return `確認が必要な点はありません`;
+      case "ko":
+        return `확인할 것 없음`;
+      case "pl":
+        return `Nic do sprawdzenia`;
+      case "pt-BR":
+        return `Nada para verificar`;
+      case "ru":
+        return `Проверять нечего`;
+      case "vi":
+        return `Không có gì cần xem`;
+      case "zh-Hans":
+        return `无需查看`;
+      case "zh-Hant":
+        return `無需查看`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ ţö ļööķ áţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing to look at‬`;
+    }
+    return `Nothing to look at`;
+  }
+  function settingsProgramsLastRead(input2) {
+    const age = input2.age;
+    switch (currentLanguage()) {
+      case "ar":
+        return `آخر قراءة ${age}.`;
+      case "de":
+        return `Zuletzt gelesen ${age}.`;
+      case "es":
+        return `Última lectura ${age}.`;
+      case "fr":
+        return `Dernière lecture ${age}.`;
+      case "ja":
+        return `最終読み込み: ${age}`;
+      case "ko":
+        return `마지막으로 읽음: ${age}`;
+      case "pl":
+        return `Ostatni odczyt: ${age}.`;
+      case "pt-BR":
+        return `Última leitura ${age}.`;
+      case "ru":
+        return `Последнее чтение: ${age}.`;
+      case "vi":
+        return `Đọc lần cuối ${age}.`;
+      case "zh-Hans":
+        return `上次读取：${age}`;
+      case "zh-Hant":
+        return `上次讀取：${age}`;
+      case "en-XA":
+        return `[Ļášţ ŕéáð ${age}. ~~~~]`;
+      case "ar-XB":
+        return `‮Last read ‬${age}‮.‬`;
+    }
+    return `Last read ${age}.`;
+  }
+  function settingsProgramsLastRun() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `آخر تشغيل`;
+      case "de":
+        return `Letzter Lauf`;
+      case "es":
+        return `Última ejecución`;
+      case "fr":
+        return `Dernière exécution`;
+      case "ja":
+        return `前回の実行`;
+      case "ko":
+        return `마지막 실행`;
+      case "pl":
+        return `Ostatnie uruchomienie`;
+      case "pt-BR":
+        return `Última execução`;
+      case "ru":
+        return `Последний запуск`;
+      case "vi":
+        return `Lần chạy gần nhất`;
+      case "zh-Hans":
+        return `上次运行`;
+      case "zh-Hant":
+        return `上次執行`;
+      case "en-XA":
+        return `[Ļášţ ŕûñ ~~~]`;
+      case "ar-XB":
+        return `‮Last run‬`;
+    }
+    return `Last run`;
+  }
+  function settingsProgramsLastSeen(input2) {
+    const time2 = input2.time;
+    switch (currentLanguage()) {
+      case "ar":
+        return `آخر ظهور ${time2}`;
+      case "de":
+        return `Zuletzt gesehen ${time2}`;
+      case "es":
+        return `Visto por última vez: ${time2}`;
+      case "fr":
+        return `Vu pour la dernière fois : ${time2}`;
+      case "ja":
+        return `最終確認: ${time2}`;
+      case "ko":
+        return `마지막 확인: ${time2}`;
+      case "pl":
+        return `Ostatnio widziano: ${time2}`;
+      case "pt-BR":
+        return `Visto por último: ${time2}`;
+      case "ru":
+        return `Последний раз на связи: ${time2}`;
+      case "vi":
+        return `Thấy lần cuối: ${time2}`;
+      case "zh-Hans":
+        return `上次看到：${time2}`;
+      case "zh-Hant":
+        return `上次看到：${time2}`;
+      case "en-XA":
+        return `[Ļášţ šééñ ${time2} ~~~~]`;
+      case "ar-XB":
+        return `‮Last seen ‬${time2}`;
+    }
+    return `Last seen ${time2}`;
+  }
+  function settingsProgramsLog() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `السجل`;
+      case "de":
+        return `Protokoll`;
+      case "es":
+        return `Registro`;
+      case "fr":
+        return `Journal`;
+      case "ja":
+        return `ログ`;
+      case "ko":
+        return `로그`;
+      case "pl":
+        return `Dziennik`;
+      case "pt-BR":
+        return `Log`;
+      case "ru":
+        return `Журнал`;
+      case "vi":
+        return `Nhật ký`;
+      case "zh-Hans":
+        return `日志`;
+      case "zh-Hant":
+        return `記錄檔`;
+      case "en-XA":
+        return `[Ļöĝ ~]`;
+      case "ar-XB":
+        return `‮Log‬`;
+    }
+    return `Log`;
+  }
+  function settingsProgramsNeverRead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُقرأ قط`;
+      case "de":
+        return `Nie gelesen`;
+      case "es":
+        return `Nunca leído`;
+      case "fr":
+        return `Jamais lu`;
+      case "ja":
+        return `未読み込み`;
+      case "ko":
+        return `읽은 적 없음`;
+      case "pl":
+        return `Nigdy nie odczytano`;
+      case "pt-BR":
+        return `Nunca lido`;
+      case "ru":
+        return `Ещё не читался`;
+      case "vi":
+        return `Chưa từng đọc`;
+      case "zh-Hans":
+        return `从未读取`;
+      case "zh-Hant":
+        return `從未讀取`;
+      case "en-XA":
+        return `[Ñéṽéŕ ŕéáð ~~~~]`;
+      case "ar-XB":
+        return `‮Never read‬`;
+    }
+    return `Never read`;
+  }
+  function settingsProgramsNextRun() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التشغيل التالي`;
+      case "de":
+        return `Nächster Lauf`;
+      case "es":
+        return `Próxima ejecución`;
+      case "fr":
+        return `Prochaine exécution`;
+      case "ja":
+        return `次回の実行`;
+      case "ko":
+        return `다음 실행`;
+      case "pl":
+        return `Następne uruchomienie`;
+      case "pt-BR":
+        return `Próxima execução`;
+      case "ru":
+        return `Следующий запуск`;
+      case "vi":
+        return `Lần chạy tiếp theo`;
+      case "zh-Hans":
+        return `下次运行`;
+      case "zh-Hant":
+        return `下次執行`;
+      case "en-XA":
+        return `[Ñéẋţ ŕûñ ~~~]`;
+      case "ar-XB":
+        return `‮Next run‬`;
+    }
+    return `Next run`;
+  }
+  function settingsProgramsNoMatch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا توجد برامج مطابقة.`;
+      case "de":
+        return `Keine passenden Programme.`;
+      case "es":
+        return `Ningún programa coincide.`;
+      case "fr":
+        return `Aucun programme correspondant.`;
+      case "ja":
+        return `一致するプログラムはありません。`;
+      case "ko":
+        return `일치하는 프로그램이 없어요.`;
+      case "pl":
+        return `Brak pasujących programów.`;
+      case "pt-BR":
+        return `Nenhum programa encontrado.`;
+      case "ru":
+        return `Подходящих программ нет.`;
+      case "vi":
+        return `Không có chương trình nào phù hợp.`;
+      case "zh-Hans":
+        return `没有匹配的程序。`;
+      case "zh-Hant":
+        return `沒有相符的程式。`;
+      case "en-XA":
+        return `[Ñö þŕöĝŕáɱš ɱáţçĥ. ~~~~~~]`;
+      case "ar-XB":
+        return `‮No programs match.‬`;
+    }
+    return `No programs match.`;
+  }
+  function settingsProgramsNothingToLookAt() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا شيء يحتاج إلى نظر`;
+      case "de":
+        return `nichts zu prüfen`;
+      case "es":
+        return `nada que revisar`;
+      case "fr":
+        return `rien à vérifier`;
+      case "ja":
+        return `要確認なし`;
+      case "ko":
+        return `확인할 것 없음`;
+      case "pl":
+        return `nic do sprawdzenia`;
+      case "pt-BR":
+        return `nada para verificar`;
+      case "ru":
+        return `проверять нечего`;
+      case "vi":
+        return `không có gì cần xem`;
+      case "zh-Hans":
+        return `无需查看`;
+      case "zh-Hant":
+        return `無需查看`;
+      case "en-XA":
+        return `[ñöţĥîñĝ ţö ļööķ áţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮nothing to look at‬`;
+    }
+    return `nothing to look at`;
+  }
+  function settingsProgramsParts() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأجزاء`;
+      case "de":
+        return `Teile`;
+      case "es":
+        return `Partes`;
+      case "fr":
+        return `Parties`;
+      case "ja":
+        return `構成`;
+      case "ko":
+        return `구성 요소`;
+      case "pl":
+        return `Części`;
+      case "pt-BR":
+        return `Partes`;
+      case "ru":
+        return `Части`;
+      case "vi":
+        return `Các phần`;
+      case "zh-Hans":
+        return `组成部分`;
+      case "zh-Hant":
+        return `組成部分`;
+      case "en-XA":
+        return `[Þáŕţš ~~]`;
+      case "ar-XB":
+        return `‮Parts‬`;
+    }
+    return `Parts`;
+  }
+  function settingsProgramsProject() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشروع`;
+      case "de":
+        return `Projekt`;
+      case "es":
+        return `Proyecto`;
+      case "fr":
+        return `Projet`;
+      case "ja":
+        return `プロジェクト`;
+      case "ko":
+        return `프로젝트`;
+      case "pl":
+        return `Projekt`;
+      case "pt-BR":
+        return `Projeto`;
+      case "ru":
+        return `Проект`;
+      case "vi":
+        return `Dự án`;
+      case "zh-Hans":
+        return `项目`;
+      case "zh-Hant":
+        return `專案`;
+      case "en-XA":
+        return `[Þŕöĵéçţ ~~~]`;
+      case "ar-XB":
+        return `‮Project‬`;
+    }
+    return `Project`;
+  }
+  function settingsProgramsPurpose() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الغرض منه`;
+      case "de":
+        return `Wofür es da ist`;
+      case "es":
+        return `Para qué sirve`;
+      case "fr":
+        return `À quoi il sert`;
+      case "ja":
+        return `用途`;
+      case "ko":
+        return `용도`;
+      case "pl":
+        return `Do czego służy`;
+      case "pt-BR":
+        return `Para que serve`;
+      case "ru":
+        return `Для чего нужна`;
+      case "vi":
+        return `Dùng để làm gì`;
+      case "zh-Hans":
+        return `用途`;
+      case "zh-Hant":
+        return `用途`;
+      case "en-XA":
+        return `[Ŵĥáţ îţ îš ƒöŕ ~~~~~]`;
+      case "ar-XB":
+        return `‮What it is for‬`;
+    }
+    return `What it is for`;
+  }
+  function settingsProgramsReading() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ القراءة…`;
+      case "de":
+        return `Wird gelesen…`;
+      case "es":
+        return `Leyendo…`;
+      case "fr":
+        return `Lecture…`;
+      case "ja":
+        return `読み込み中…`;
+      case "ko":
+        return `읽는 중…`;
+      case "pl":
+        return `Odczytywanie…`;
+      case "pt-BR":
+        return `Lendo…`;
+      case "ru":
+        return `Чтение…`;
+      case "vi":
+        return `Đang đọc…`;
+      case "zh-Hans":
+        return `正在读取…`;
+      case "zh-Hant":
+        return `正在讀取…`;
+      case "en-XA":
+        return `[Ŕéáðîñĝ… ~~~]`;
+      case "ar-XB":
+        return `‮Reading…‬`;
+    }
+    return `Reading…`;
+  }
+  function settingsProgramsRefresh() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحديث`;
+      case "de":
+        return `Aktualisieren`;
+      case "es":
+        return `Actualizar`;
+      case "fr":
+        return `Actualiser`;
+      case "ja":
+        return `更新`;
+      case "ko":
+        return `새로 고침`;
+      case "pl":
+        return `Odśwież`;
+      case "pt-BR":
+        return `Atualizar`;
+      case "ru":
+        return `Обновить`;
+      case "vi":
+        return `Làm mới`;
+      case "zh-Hans":
+        return `刷新`;
+      case "zh-Hant":
+        return `重新整理`;
+      case "en-XA":
+        return `[Ŕéƒŕéšĥ ~~~]`;
+      case "ar-XB":
+        return `‮Refresh‬`;
+    }
+    return `Refresh`;
+  }
+  function settingsProgramsResult() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `آخر نتيجة`;
+      case "de":
+        return `Letztes Ergebnis`;
+      case "es":
+        return `Último resultado`;
+      case "fr":
+        return `Dernier résultat`;
+      case "ja":
+        return `前回の結果`;
+      case "ko":
+        return `마지막 결과`;
+      case "pl":
+        return `Ostatni wynik`;
+      case "pt-BR":
+        return `Último resultado`;
+      case "ru":
+        return `Последний результат`;
+      case "vi":
+        return `Kết quả gần nhất`;
+      case "zh-Hans":
+        return `上次结果`;
+      case "zh-Hant":
+        return `上次結果`;
+      case "en-XA":
+        return `[Ļášţ ŕéšûļţ ~~~~]`;
+      case "ar-XB":
+        return `‮Last result‬`;
+    }
+    return `Last result`;
+  }
+  function settingsProgramsShowKept() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإظهار في الأتمتة`;
+      case "de":
+        return `In Automatisierung anzeigen`;
+      case "es":
+        return `Mostrar en Automatización`;
+      case "fr":
+        return `Afficher dans Automatisation`;
+      case "ja":
+        return `自動化で表示`;
+      case "ko":
+        return `자동화에서 보기`;
+      case "pl":
+        return `Pokaż w Automatyzacji`;
+      case "pt-BR":
+        return `Mostrar em Automação`;
+      case "ru":
+        return `Показать в разделе «Автоматизация»`;
+      case "vi":
+        return `Hiện trong Tự động hóa`;
+      case "zh-Hans":
+        return `在“自动化”中显示`;
+      case "zh-Hant":
+        return `在「自動化」中顯示`;
+      case "en-XA":
+        return `[Šĥöŵ îñ Åûţöɱáţîöñ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Show in Automation‬`;
+    }
+    return `Show in Automation`;
+  }
+  function settingsProgramsStop() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لإيقافه أو إزالته`;
+      case "de":
+        return `Beenden oder entfernen`;
+      case "es":
+        return `Para detenerlo o quitarlo`;
+      case "fr":
+        return `Pour l’arrêter ou le retirer`;
+      case "ja":
+        return `停止または削除するには`;
+      case "ko":
+        return `중지하거나 제거하려면`;
+      case "pl":
+        return `Jak zatrzymać lub usunąć`;
+      case "pt-BR":
+        return `Para parar ou remover`;
+      case "ru":
+        return `Как остановить или удалить`;
+      case "vi":
+        return `Để dừng hoặc gỡ bỏ`;
+      case "zh-Hans":
+        return `如何停止或移除`;
+      case "zh-Hant":
+        return `如何停止或移除`;
+      case "en-XA":
+        return `[Ţö šţöþ öŕ ŕéɱöṽé îţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮To stop or remove it‬`;
+    }
+    return `To stop or remove it`;
+  }
+  function settingsProgramsToLookAt() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحتاج إلى نظر`;
+      case "de":
+        return `Zu prüfen`;
+      case "es":
+        return `Para revisar`;
+      case "fr":
+        return `À vérifier`;
+      case "ja":
+        return `要確認`;
+      case "ko":
+        return `확인할 것`;
+      case "pl":
+        return `Do sprawdzenia`;
+      case "pt-BR":
+        return `Para verificar`;
+      case "ru":
+        return `Нужно проверить`;
+      case "vi":
+        return `Cần xem`;
+      case "zh-Hans":
+        return `需要查看`;
+      case "zh-Hant":
+        return `需要查看`;
+      case "en-XA":
+        return `[Ţö ļööķ áţ ~~~~]`;
+      case "ar-XB":
+        return `‮To look at‬`;
+    }
+    return `To look at`;
+  }
+  function settingsProgramsToLookAtCount(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${count} يحتاج إلى نظر`;
+          case "one":
+            return `${count} يحتاج إلى نظر`;
+          case "two":
+            return `${count} يحتاج إلى نظر`;
+          case "few":
+            return `${count} يحتاج إلى نظر`;
+          case "many":
+            return `${count} يحتاج إلى نظر`;
+          default:
+            return `${count} يحتاج إلى نظر`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} zu prüfen`;
+          default:
+            return `${count} zu prüfen`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} por revisar`;
+          case "many":
+            return `${count} por revisar`;
+          default:
+            return `${count} por revisar`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} à vérifier`;
+          case "many":
+            return `${count} à vérifier`;
+          default:
+            return `${count} à vérifier`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `要確認 ${count}`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `확인할 것 ${count}개`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} do sprawdzenia`;
+          case "few":
+            return `${count} do sprawdzenia`;
+          case "many":
+            return `${count} do sprawdzenia`;
+          default:
+            return `${count} do sprawdzenia`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} para verificar`;
+          case "many":
+            return `${count} para verificar`;
+          default:
+            return `${count} para verificar`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} нужно проверить`;
+          case "few":
+            return `${count} нужно проверить`;
+          case "many":
+            return `${count} нужно проверить`;
+          default:
+            return `${count} нужно проверить`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} mục cần xem`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 个需要查看`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 個需要查看`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} ţö ļööķ áţ ~~~~]`;
+          default:
+            return `[${count} ţö ļööķ áţ ~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ to look at‬`;
+          default:
+            return `${count}‮ to look at‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} to look at`;
+      default:
+        return `${count} to look at`;
+    }
+  }
   function settingsProjectsAccounts() {
     switch (currentLanguage()) {
       case "ar":
@@ -264682,6 +265566,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelSettingsKnowledge,
     panelSettingsObserve,
     panelSettingsPanels,
+    panelSettingsPrograms,
     panelSettingsProjects,
     panelSettingsRunbooks,
     panelSettingsSecrets,
@@ -267024,6 +267909,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPrivateSitesLead,
     settingsPrivateSitesOpen,
     settingsPrivateSitesTitle,
+    settingsProgramsCommand,
+    settingsProgramsComputerUnread,
+    settingsProgramsFailed,
+    settingsProgramsFilter,
+    settingsProgramsFine,
+    settingsProgramsLastRead,
+    settingsProgramsLastRun,
+    settingsProgramsLastSeen,
+    settingsProgramsLog,
+    settingsProgramsNeverRead,
+    settingsProgramsNextRun,
+    settingsProgramsNoMatch,
+    settingsProgramsNothingToLookAt,
+    settingsProgramsParts,
+    settingsProgramsProject,
+    settingsProgramsPurpose,
+    settingsProgramsReading,
+    settingsProgramsRefresh,
+    settingsProgramsResult,
+    settingsProgramsShowKept,
+    settingsProgramsStop,
+    settingsProgramsToLookAt,
+    settingsProgramsToLookAtCount,
     settingsProjectsAccounts,
     settingsProjectsAccountsDescription,
     settingsProjectsAccountsLine,
@@ -271762,6 +272670,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelSettingsKnowledge": [],
     "panelSettingsObserve": [],
     "panelSettingsPanels": [],
+    "panelSettingsPrograms": [],
     "panelSettingsProjects": [],
     "panelSettingsRunbooks": [],
     "panelSettingsSecrets": [],
@@ -274104,6 +275013,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPrivateSitesLead": [],
     "settingsPrivateSitesOpen": [],
     "settingsPrivateSitesTitle": [],
+    "settingsProgramsCommand": [],
+    "settingsProgramsComputerUnread": ["why"],
+    "settingsProgramsFailed": ["time"],
+    "settingsProgramsFilter": [],
+    "settingsProgramsFine": [],
+    "settingsProgramsLastRead": ["age"],
+    "settingsProgramsLastRun": [],
+    "settingsProgramsLastSeen": ["time"],
+    "settingsProgramsLog": [],
+    "settingsProgramsNeverRead": [],
+    "settingsProgramsNextRun": [],
+    "settingsProgramsNoMatch": [],
+    "settingsProgramsNothingToLookAt": [],
+    "settingsProgramsParts": [],
+    "settingsProgramsProject": [],
+    "settingsProgramsPurpose": [],
+    "settingsProgramsReading": [],
+    "settingsProgramsRefresh": [],
+    "settingsProgramsResult": [],
+    "settingsProgramsShowKept": [],
+    "settingsProgramsStop": [],
+    "settingsProgramsToLookAt": [],
+    "settingsProgramsToLookAtCount": ["count"],
     "settingsProjectsAccounts": [],
     "settingsProjectsAccountsDescription": [],
     "settingsProjectsAccountsLine": ["accounts"],
