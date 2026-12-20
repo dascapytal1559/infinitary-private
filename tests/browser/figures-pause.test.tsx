@@ -27,6 +27,8 @@ const TITLE = "Nightly backup";
 /** Every animation frame the page runs, and those in which each figure drew on its canvas. */
 const frames = { count: 0, firstmate: 0, crew: 0 };
 const drew = new Set<"firstmate" | "crew">();
+/** Every drawing each figure starts, inside an animation frame or not. */
+const drawings = { firstmate: 0, crew: 0 };
 const context = CanvasRenderingContext2D.prototype;
 const setTransform = context.setTransform;
 // Both figures set their canvas's transform before each frame's drawing.
@@ -34,8 +36,10 @@ context.setTransform = function (this: CanvasRenderingContext2D, ...args: unknow
   const canvas = this.canvas as HTMLCanvasElement;
   if (canvas.hasAttribute("data-crew-layer")) {
     drew.add("crew");
+    drawings.crew += 1;
   } else if (canvas.getAttribute("aria-label")?.startsWith("First mate - ")) {
     drew.add("firstmate");
+    drawings.firstmate += 1;
   }
   return Reflect.apply(setTransform, this, args);
 } as typeof setTransform;
