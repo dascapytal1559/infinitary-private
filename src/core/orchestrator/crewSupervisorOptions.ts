@@ -1021,6 +1021,16 @@ export type CrewSupervisorOptions = {
    */
   prefillCard?: (cardId: string, lifecycle: string | undefined, answers: CardAnswer[]) => void;
   /**
+   * The ticks a version of an open card offers as it reaches the stage,
+   * through the drafts' one writer (`CardDrafts.offer`): one it newly
+   * proposes joins the captain's saved answer.
+   */
+  offerTicks?: (
+    cardId: string,
+    lifecycle: string | undefined,
+    question: { name: string; offered: string[]; proposed: string[] },
+  ) => void;
+  /**
    * Empties an open card's draft words and notes once a reply took them from
    * the card's field, through the drafts' one writer (`CardDrafts.replied`).
    */
