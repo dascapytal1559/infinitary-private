@@ -67,7 +67,7 @@ function project() {
   const git = gitIn(work);
   const own = (file: string) =>
     commitIn(work, file, "export const own = 1;\n", "fix: the branch's own change");
-  return { root, git, own, main, batch, practice };
+  return { root, git, own, main, batch, practice, make, commitIn, maker };
 }
 
 describe("the base pnpm check:changed measures from", () => {
@@ -76,6 +76,40 @@ describe("the base pnpm check:changed measures from", () => {
     git("checkout", "-q", "-b", "inf/own", "origin/main");
     own("src/core/own.ts");
     expect(changeBase(git("rev-parse", "--show-toplevel"))).toEqual({ base: main });
+  });
+
+  // INF-279: a project that lands changes on its local main never pushes it, so
+  // the check measured a 24-file branch from origin's old main as 5,758 files.
+  it("starts at the local main when changes land there and origin's main is behind", () => {
+    const { root, git, own, main } = project();
+    const landed = own("src/core/landed.ts");
+    git("checkout", "-q", "-b", "inf/own");
+    own("src/core/own.ts");
+    expect(git("rev-parse", "origin/main")).toBe(main);
+    expect(changeBase(join(root, "work"))).toEqual({ base: landed });
+  });
+
+  it("starts at origin's main when the local main is behind it", () => {
+    const { root, git, own, make, commitIn, maker } = project();
+    make("checkout", "-q", "main");
+    make("reset", "-q", "--hard", "origin/main");
+    const pushed = commitIn(
+      maker,
+      "src/core/pushed.ts",
+      "export const pushed = 1;\n",
+      "fix: pushed",
+    );
+    make("push", "-q", "origin", "main");
+    git("fetch", "-q", "origin");
+    git("checkout", "-q", "-b", "inf/own", "origin/main");
+    own("src/core/own.ts");
+    expect(changeBase(join(root, "work"))).toEqual({ base: pushed });
+  });
+
+  it("still counts unpushed commits made on main itself", () => {
+    const { root, own, main } = project();
+    own("src/core/own.ts");
+    expect(changeBase(join(root, "work"))).toEqual({ base: main });
   });
 
   it("starts a branch rebuilt on a batch branch's version at that version", () => {

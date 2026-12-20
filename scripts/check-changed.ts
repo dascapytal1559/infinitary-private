@@ -45,14 +45,21 @@ const git = (args: string[], cwd?: string) =>
   }).trim();
 
 /**
- * The commit the branch grew from: its merge base with main, or HEAD's own
- * commit in a checkout with no main to compare with, such as the main
- * check's one-commit checkout of a push, where nothing is committed since.
+ * The commit the branch grew from: its newest merge base with main, as origin
+ * holds it or as this copy does, or HEAD's own commit in a checkout with no
+ * main to compare with, such as the main check's one-commit checkout of a
+ * push, where nothing is committed since. Both mains count because either can
+ * be the stale one: a project that lands changes on its local main leaves
+ * origin's behind, and one that lands them on origin leaves the local one.
  */
 export function baseRef(cwd?: string): string {
-  for (const ref of ["origin/main", "main"]) {
+  // Given both, git answers the best common ancestor of HEAD with either, and fails if one is missing.
+  const mains = [["origin/main", "main"], ["origin/main"], ["main"]];
+  // On main itself the local ref is HEAD, which would count its unpushed commits as no change at all.
+  if (git(["branch", "--show-current"], cwd) === "main") mains.shift();
+  for (const refs of mains) {
     try {
-      return git(["merge-base", "HEAD", ref], cwd);
+      return git(["merge-base", "HEAD", ...refs], cwd);
     } catch {
     }
   }

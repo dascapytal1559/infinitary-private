@@ -727,6 +727,8 @@ A step that loads the app through a Vite module runner holds about 0.9 GB, so co
 Started all at once they hold more memory than the two-processor Linux runner has beside the tests it runs.
 Biome is handed every changed file and its own configuration picks which of them it checks, as in the full lint, so the quick check keeps no list of file kinds of its own.
 Refresh generated files with their own scripts rather than hand-editing them, including `*.generated.ts`, phone message files, `docs/contract.json` and `CHANGELOG.md`.
+Where the branch left `main` is the newest commit it shares with `origin/main` or the local `main`, so a copy whose changes land on its local `main` and are never pushed still measures only the branch's own files (`baseRef`).
+On `main` itself only `origin/main` counts, so its unpushed commits are still checked.
 A checkout with no main branch to compare with, such as main's own check of a push, counts as having nothing committed since main, so its release-notes check waits.
 Every step measures from the base the branch check's `Find the change's base` step would find ("A pushed branch"; `changeBase`): where the branch left `main`, or, for a branch rebuilt on a batch's version or a practice version, that version, so its changed files, release-notes check, size headroom, phone contract flag and raw-words count read only the branch's own commits (INF-9183).
 The branch check skips its steps on such a branch, while this command still runs them from that version, so the push has its proof.
