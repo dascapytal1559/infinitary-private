@@ -71,9 +71,14 @@ type Answers = (channel: string, args: unknown[]) => unknown;
 /**
  * A window joined to a stand-in first mate's computer named `HOME`, which
  * answers each request with `answers`; `approver` is this computer's own
- * approval key, or none where it cannot keep one.
+ * approval key, or none where it cannot keep one. `homeChanges` lists the
+ * contract changes that computer's version has: every one unless a test picks.
  */
-function windowOf(answers: Answers, approver?: MacApproverHost) {
+function windowOf(
+  answers: Answers,
+  approver?: MacApproverHost,
+  homeChanges: readonly string[] = CONTRACT_CHANGES.names,
+) {
   const asked: [string, unknown[]][] = [];
   const told: [string, unknown][] = [];
   let hear: HomeLinkOptions["onPush"] = () => {};
@@ -106,7 +111,7 @@ function windowOf(answers: Answers, approver?: MacApproverHost) {
           contact: "in-reach",
           access: "full",
           homeVersion: PROTOCOL_VERSION,
-          homeChanges: [...CONTRACT_CHANGES.names],
+          homeChanges: [...homeChanges],
           name: HOME,
           takesWork: null,
           onHomeMac: null,
@@ -312,4 +317,22 @@ it("redraws the newest cards heard when this computer's standing changes, in eve
     for (const done of views.splice(0)) done.dispose();
   }
   expect(wrong).toEqual([]);
+});
+
+// src/shared/contract-changes/notification-cards.md: a home from before the choice notifies for
+// every card while its switch is on, and refuses a second argument.
+it("reads an older home's notification switch as every card, and asks it for no more than it takes", async () => {
+  const { view, asked } = windowOf(() => true, undefined, []);
+  expect(await view.dispatch("inf:settings:notifications:cards", [])).toEqual({
+    enabled: true,
+    cards: "every",
+  });
+  await view.dispatch("inf:settings:notifications:set", [true, "every"]);
+  await expect(view.dispatch("inf:settings:notifications:set", [true, "priority"])).rejects.toThrow(
+    "Update Infinitary on",
+  );
+  expect(asked).toEqual([
+    ["inf:settings:notifications:get", []],
+    ["inf:settings:notifications:set", [true]],
+  ]);
 });

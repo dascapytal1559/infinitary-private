@@ -689,7 +689,7 @@ describe("several first mates on one computer", () => {
     pro.stage.notifications = false;
     pro.show([...pro.stage.cards, shown("quiet", { title: "Not now" })]);
     await air.until(
-      () => pro.asked.filter((asked) => asked === "inf:settings:notifications:get").length >= 2,
+      () => pro.asked.filter((asked) => asked === "inf:settings:notifications:cards").length >= 2,
     );
     await air.shell.dispatch("inf:app:healthcheck", []);
     expect(air.notified).toHaveLength(1);

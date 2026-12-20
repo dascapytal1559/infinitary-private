@@ -635,7 +635,7 @@ export function directPayload(sealed: string, withdrawal: boolean, timeSensitive
  * Notification Center, which needs a host that can show them and stays
  * quiet while a window of this computer is in front, and beside it the
  * phone sender, which needs only a phone that asked, so a computer with no
- * window still sends (docs/phone-push.md). The Notifications switch covers
+ * window still sends (docs/phone-push.md). The Notifications choice covers
  * only the computer's own: a phone follows its own notification setting,
  * which hands no registration while it is off. The phone
  * sender holds each moment while someone is at a computer that shows this
@@ -646,8 +646,8 @@ export function cardNotifiers(options: {
   notifications: HostNotifications;
   /** Whether someone is at a computer that shows this first mate, and when the last word of it ends. */
   someoneHere: Pick<SomeoneHere, "any" | "readsOwn" | "onLeft">;
-  /** The Notifications switch (Settings -> General), which only the computer's own notifications follow. */
-  switchedOn: () => boolean;
+  /** Whether Settings -> General's choice posts this notice, which only the computer's own notifications follow. */
+  switchedOn: (notice: CardNotice) => boolean;
   phones: Pick<
     DevicePairing,
     | "pushTargets"
@@ -686,9 +686,11 @@ export function cardNotifiers(options: {
 } {
   const { notifications, switchedOn, phones, facts, direct } = options;
   const mac = new CardNotifier({
-    enabled: () => notifications.supported() && switchedOn(),
+    enabled: () => notifications.supported(),
     focused: () => notifications.focused(),
-    show: (notice) => notifications.show(notice),
+    show: (notice) => {
+      if (switchedOn(notice)) notifications.show(notice);
+    },
     ...(facts ? { facts } : {}),
   });
   const onProblem = (line: string) => console.warn(`[phone-push] ${line}`);

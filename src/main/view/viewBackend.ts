@@ -102,6 +102,7 @@ import { homeCardReads } from "./homeCardReads";
 import { signInRequestForHome } from "./legacySignInChannels";
 import { MacApprover } from "./macApprover";
 import { namedHere, namedHereError } from "./namedHere";
+import { notificationArgsFor, notificationCardsFrom } from "./notificationCards";
 import { answerOwnApp, OWN_APP } from "./ownApp";
 import { PairedClipboard } from "./pairedClipboard";
 import { panelReadArgsFor } from "./panelReadNames";
@@ -507,8 +508,10 @@ export class ViewBackend {
       () => this.listShared(),
       options.joined,
     );
-    this.notices = new ViewNotices(options.notifications, (channel, args) =>
-      this.link.invoke(channel, args),
+    this.notices = new ViewNotices(
+      options.notifications,
+      (channel, args) => this.link.invoke(channel, args),
+      () => this.link.state().homeChanges,
     );
     this.pairedClipboard = options.secretClipboard?.concealed
       ? new PairedClipboard(options.secretClipboard, () =>
@@ -1079,13 +1082,21 @@ export class ViewBackend {
           }),
           name,
         ) as InvokeResponse<C>;
-      const args = panelReadArgsFor(
+      if (channel === "inf:settings:notifications:cards")
+        return (await notificationCardsFrom(homeChanges, (asked, args) =>
+          this.link.invoke(asked, args),
+        )) as InvokeResponse<C>;
+      const args = notificationArgsFor(
         channel,
-        crewTranscriptArgsFor(
+        panelReadArgsFor(
           channel,
-          skippedAnswersFor(
+          crewTranscriptArgsFor(
             channel,
-            pressInputFor(channel, previewArgsFor(channel, forwarded, homeChanges), homeChanges),
+            skippedAnswersFor(
+              channel,
+              pressInputFor(channel, previewArgsFor(channel, forwarded, homeChanges), homeChanges),
+              homeChanges,
+            ),
             homeChanges,
           ),
           homeChanges,

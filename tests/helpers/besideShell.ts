@@ -91,8 +91,8 @@ export function commandRun() {
         return { ok: true };
       case "inf:cards:list":
         return there.cards;
-      case "inf:settings:notifications:get":
-        return true;
+      case "inf:settings:notifications:cards":
+        return { enabled: true, cards: "every" };
       case "inf:update:hold":
         there.holds.push(args[0]);
         return { saved: true, work: { state: "resuming", tasks: ["Fix the flaky test"] } };

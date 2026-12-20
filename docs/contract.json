@@ -132878,6 +132878,34 @@
         "type": "boolean"
       }
     },
+    "inf:settings:notifications:cards": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "cards": {
+            "type": "string",
+            "enum": [
+              "priority",
+              "every"
+            ]
+          }
+        },
+        "required": [
+          "enabled",
+          "cards"
+        ]
+      }
+    },
     "inf:settings:notifications:set": {
       "effect": "change",
       "reach": "views",
@@ -132886,11 +132914,18 @@
         "prefixItems": [
           {
             "type": "boolean"
+          },
+          {
+            "type": "string",
+            "enum": [
+              "priority",
+              "every"
+            ]
           }
         ],
         "items": false,
         "minItems": 1,
-        "maxItems": 1
+        "maxItems": 2
       },
       "response": {
         "type": "boolean"

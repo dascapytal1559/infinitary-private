@@ -1,0 +1,101 @@
+import { type Card, PRIORITY_CARD_BAND } from "@shared/cards";
+import { describe, expect, it } from "vitest";
+import { startHomeNotifier } from "./homeNotifier";
+import type { HostNotifications } from "./host";
+import { openInMemoryDatabase } from "./storage/db";
+import { SettingsStore } from "./storage/settingsStore";
+
+/**
+ * The captain's ask: "show only the priority cards with sound", with a choice
+ * in Settings between those, every card and off.
+ */
+describe("which cards this computer notifies for", () => {
+  const decision: Card = {
+    id: "decision",
+    author: "firstmate",
+    priority: 30,
+    title: "Two ways to fix the flaky test",
+    meta: "firstmate",
+    body: "<p>Mock the clock, or await the queue.</p>",
+    actions: [],
+    status: "ready",
+    createdAt: 1_797_528_162_254,
+  };
+  const incident: Card = {
+    ...decision,
+    id: "incident",
+    priority: PRIORITY_CARD_BAND,
+    title: "The trading engine stopped",
+  };
+
+  /** One settings record and what its computer posts, as [card, whether it plays the sound]. */
+  function computer() {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const posted: [string | undefined, boolean][] = [];
+    const show: HostNotifications["show"] = (notice) =>
+      posted.push([notice.cardId, notice.priority === true]);
+    const { notifier } = startHomeNotifier({
+      host: { notifications: { supported: () => true, focused: () => false, show } },
+      settings,
+      devices: {
+        pushTargets: () => [],
+        forgetPush: () => {},
+        forgetDirectPush: () => {},
+        letterBoxes: () => [],
+        noteLetterRead: () => {},
+        takeLetter: () => {},
+      } as unknown as Parameters<typeof startHomeNotifier>[0]["devices"],
+      relayUrl: undefined,
+      phonePushKeys: { has: () => false, send: () => Promise.reject(new Error("No phone.")) },
+      tasks: { get: () => undefined as never },
+      repos: { get: () => undefined as never },
+      cardStore: { messages: () => [] },
+      board: () => {
+        throw new Error("No phone reads the board.");
+      },
+      homeName: () => "Mac mini",
+    });
+    notifier.observe([]);
+    return {
+      db,
+      settings,
+      /** Both cards arrive, then the captain's reply under each is answered. */
+      day: () => {
+        posted.length = 0;
+        notifier.observe([]);
+        notifier.observe([decision, incident]);
+        notifier.observe([
+          { ...decision, awaiting: "answer" },
+          { ...incident, awaiting: "answer" },
+        ]);
+        notifier.observe([decision, incident]);
+        return posted;
+      },
+    };
+  }
+
+  it("posts priority cards alone, with sound, until the person chooses", () => {
+    expect(computer().day()).toEqual([["incident", true]]);
+  });
+
+  it("posts every card and answered reply for Every card, with sound for the priority card alone", () => {
+    const { settings, day } = computer();
+    settings.setNotifications(true, "every");
+    expect(day()).toEqual([
+      ["decision", false],
+      ["incident", true],
+      ["decision", false],
+      ["incident", false],
+    ]);
+  });
+
+  it("keeps a switch turned off before the choice existed off, and posts again once one is picked", () => {
+    const { db, settings, day } = computer();
+    // As the on/off switch saved it.
+    db.prepare("INSERT INTO settings (key, value) VALUES ('notifications', 'false')").run();
+    expect(day()).toEqual([]);
+    settings.setNotifications(true, "priority");
+    expect(day()).toEqual([["incident", true]]);
+  });
+});

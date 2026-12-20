@@ -184,6 +184,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | PR #N | PR #N | Stays as is, in mono. |
 | Premium / Hard / Normal / Simple (a task's level), Difficulty | Premium / Schwer / Normal / Einfach, Schwierigkeit | How hard the task is, never a reasoning word. |
 | preset (keyboard) | Vorlage | |
+| priority card | Karte mit Priorität | The card the first mate puts first; only it plays a sound. |
 | priority: urgent / high / normal / low (a task's) | Dringend / Hoch / Normal / Niedrig | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | project | Projekt | |
 | project files (a repository's `.infinitary` folder) | Projektdateien | The docs page and glossary entry for the folder. |

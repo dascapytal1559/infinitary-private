@@ -177,6 +177,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | PR #N | PR #N | Kept as written, in mono |
 | Premium / Hard / Normal / Simple (a task's level), Difficulty | 프리미엄 / 어려움 / 보통 / 간단, 난이도 | How hard the task is, never a reasoning word. |
 | preset | 프리셋 | |
+| priority card | 우선 카드 | The card the first mate puts first; only it plays a sound. |
 | priority: urgent / high / normal / low (a task's) | 긴급 / 높음 / 보통 / 낮음 | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | project | 프로젝트 | |
 | project files (a repository's .infinitary folder) | 프로젝트 파일 | The docs site page and glossary entry; the folder name stays `.infinitary`. |

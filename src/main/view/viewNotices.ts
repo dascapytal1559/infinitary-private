@@ -2,7 +2,9 @@ import type { HostNotifications } from "@core/host";
 import { CardNotifier } from "@core/notifications";
 import { cardsSnapshotSchema } from "@shared/cards";
 import type { CoreInvokeChannel } from "@shared/ipc";
+import { type NotificationsSetting, postsNotice } from "@shared/notificationsSetting";
 import { readKeepingUnknown } from "@shared/openLists";
+import { notificationCardsFrom } from "./notificationCards";
 
 /**
  * A window's card notifications for a first mate in another program
@@ -11,8 +13,8 @@ import { readKeepingUnknown } from "@shared/openLists";
  * no window here is in front. A window on another computer posts this
  * way, and so does the window opened beside a first mate a command
  * started, which never posts itself (docs/run.md, "The window opened
- * beside it"). The switch is the first mate's: it is read before each one,
- * and unknown is off.
+ * beside it"). Which cards notify is the first mate's setting: it is read
+ * before each one, and unknown posts nothing.
  */
 export class ViewNotices {
   private readonly notifier: CardNotifier;
@@ -21,6 +23,7 @@ export class ViewNotices {
   constructor(
     private readonly notifications: HostNotifications,
     private readonly ask: (channel: CoreInvokeChannel, args: unknown[]) => Promise<unknown>,
+    private readonly homeChanges: () => readonly string[] | null,
   ) {
     this.notifier = new CardNotifier({
       enabled: () => notifications.supported(),
@@ -61,13 +64,13 @@ export class ViewNotices {
     cardId: string;
     priority?: true;
   }): Promise<void> {
-    let on: unknown = false;
+    let setting: NotificationsSetting;
     try {
-      on = await this.ask("inf:settings:notifications:get", []);
+      setting = await notificationCardsFrom(this.homeChanges(), this.ask);
     } catch {
       return;
     }
-    if (on !== true || this.stopped || this.notifications.focused()) return;
+    if (!postsNotice(setting, notification) || this.stopped || this.notifications.focused()) return;
     this.notifications.show(notification);
   }
 }

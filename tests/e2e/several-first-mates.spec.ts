@@ -184,6 +184,8 @@ test("keeps its own first mate beside another computer's, switches by the top li
         m.devicesFirstMatesAnswers(),
       );
       await page.keyboard.press("Escape");
+      // It notifies for every card, so an ordinary one posts here too.
+      await pro.page.evaluate(() => window.infinitary.settings.setNotifications(true, "every"));
       // MacBook Pro's first mate answers with a card while Mac mini's window shows its own.
       await say(pro.page, `${ANSWER_PROMPT_MARKER} is the harbour charted?`);
       await expect

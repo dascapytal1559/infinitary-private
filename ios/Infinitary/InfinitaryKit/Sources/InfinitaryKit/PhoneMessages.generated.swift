@@ -5897,6 +5897,9 @@ public enum PhoneMessages {
     public static func `settingsGeneralModelStranded`(`model`: String) -> String { PhoneWords.format("settingsGeneralModelStranded", [`model`]) }
     public static func `settingsGeneralNotify`() -> String { PhoneWords.format("settingsGeneralNotify", []) }
     public static func `settingsGeneralNotifyDescription`() -> String { PhoneWords.format("settingsGeneralNotifyDescription", []) }
+    public static func `settingsGeneralNotifyEvery`() -> String { PhoneWords.format("settingsGeneralNotifyEvery", []) }
+    public static func `settingsGeneralNotifyOff`() -> String { PhoneWords.format("settingsGeneralNotifyOff", []) }
+    public static func `settingsGeneralNotifyPriority`() -> String { PhoneWords.format("settingsGeneralNotifyPriority", []) }
     public static func `settingsGeneralPurge`() -> String { PhoneWords.format("settingsGeneralPurge", []) }
     public static func `settingsGeneralPurgeButton`() -> String { PhoneWords.format("settingsGeneralPurgeButton", []) }
     public static func `settingsGeneralPurgeConfirm`() -> String { PhoneWords.format("settingsGeneralPurgeConfirm", []) }
@@ -14378,6 +14381,9 @@ extension PhoneWords {
         "settingsGeneralModelStranded": ["model"],
         "settingsGeneralNotify": [],
         "settingsGeneralNotifyDescription": [],
+        "settingsGeneralNotifyEvery": [],
+        "settingsGeneralNotifyOff": [],
+        "settingsGeneralNotifyPriority": [],
         "settingsGeneralPurge": [],
         "settingsGeneralPurgeButton": [],
         "settingsGeneralPurgeConfirm": [],

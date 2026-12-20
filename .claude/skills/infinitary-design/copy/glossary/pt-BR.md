@@ -170,6 +170,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | PR #N | PR #N | Stays as it is, in mono. |
 | Premium / Hard / Normal / Simple (a task's level), Difficulty | Premium / Difícil / Normal / Simples, Dificuldade | How hard the task is, never a reasoning word. |
 | preset (keyboard) | predefinição | As in Apple's Brazilian Portuguese. |
+| priority card | cartão com prioridade | The card the first mate puts first; only it plays a sound. |
 | priority: urgent / high / normal / low (a task's) | Urgente / Alta / Normal / Baixa | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | private sites; signed-in sites | sites privados; sites com login | Settings → Secrets and the browser page use the same words. |
 | project | projeto | |

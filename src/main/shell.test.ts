@@ -11,7 +11,7 @@ import { lockFolder } from "@core/helper/lock";
 import type { HomeHandOver } from "@core/homeMove/outgoing";
 import { CardNotifier } from "@core/notifications";
 import { upgradeCommandFor } from "@core/update/updateChannels";
-import type { Card } from "@shared/cards";
+import { type Card, PRIORITY_CARD_BAND } from "@shared/cards";
 import { HERE } from "@shared/deviceNames";
 import type { ThisMac } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
@@ -1302,14 +1302,15 @@ describe("notifications on a view of another Mac", () => {
     );
   });
 
-  it("follows the other Mac's own Notifications switch", async () => {
+  // The captain asked for priority cards alone, with every card still a choice.
+  it("follows the other Mac's own notification choice", async () => {
     const pro = await otherMac();
     const air = await joined(pro);
     pro.stage.notifications = false;
     pro.show([shown("quiet", { title: "Turned off there" })]);
     await air.until(
       () =>
-        pro.asked.filter((channel) => channel === "inf:settings:notifications:get").length === 1,
+        pro.asked.filter((channel) => channel === "inf:settings:notifications:cards").length === 1,
     );
     pro.stage.notifications = true;
     pro.show([...pro.stage.cards, shown("loud", { title: "Turned on there" })]);
@@ -1318,6 +1319,14 @@ describe("notifications on a view of another Mac", () => {
     expect(air.notified.map((notification) => notification.body.split("\n")[0])).toEqual([
       "Turned on there",
     ]);
+    pro.stage.notifyCards = "priority";
+    pro.show([
+      ...pro.stage.cards,
+      shown("ordinary", { title: "An ordinary card" }),
+      shown("incident", { title: "Engine down", priority: PRIORITY_CARD_BAND }),
+    ]);
+    await air.until(() => air.notified.length === 2);
+    expect(air.notified[1]).toMatchObject({ cardId: "incident", priority: true });
   });
 
   it("posts a card that became ready while the connection dropped, and treats a full read as old news", async () => {

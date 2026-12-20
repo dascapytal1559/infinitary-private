@@ -5891,6 +5891,9 @@ settingsGeneralModelDescription
 settingsGeneralModelStranded	model	
 settingsGeneralNotify		
 settingsGeneralNotifyDescription		
+settingsGeneralNotifyEvery		
+settingsGeneralNotifyOff		
+settingsGeneralNotifyPriority		
 settingsGeneralPurge		
 settingsGeneralPurgeButton		
 settingsGeneralPurgeConfirm		

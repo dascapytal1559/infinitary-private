@@ -199,7 +199,7 @@ The list and the menu follow each link's changes (the `inf:devices:first-mates` 
 **Its own cards.**
 While another first mate is shown, the window shows only that one: what this computer's own first mate pushes about its work - its cards, tasks, streamed turns, drafts, devices, readings, standby copies and home move - stays out of the window, and only its look reaches it.
 It posts its cards as notifications instead, with the window in front too; a click shows its own first mate and opens the card.
-Every first mate not shown does the same through its link in the background: its cards post under its own Notifications switch, with the window in front too, and a click shows it, then opens the card.
+Every first mate not shown does the same through its link in the background: its cards post under its own notification choice, with the window in front too, and a click shows it, then opens the card.
 While more than one is kept, each notification names its first mate as the subtitle, by the name its computer gives itself.
 
 **Words in the message box.**
@@ -606,13 +606,17 @@ A development or end-to-end run stands in its installed version with `INFINITARY
 ## Notifications
 
 A view posts the other Mac's card-worthy moments to this Mac's Notification Center as that Mac posts them to its own.
-`ViewBackend` runs the same `CardNotifier` (`src/core/notifications.ts`) over the same `inf:cards` pushes, so the same card makes the same quiet notification on both Macs, with no sound: what it asks, its name and its first prose (`docs/phone-push.md`, "What is sealed"), except that a view reads no task record, so it names the card by its own title and shows no project.
+`ViewBackend` runs the same `CardNotifier` (`src/core/notifications.ts`) over the same `inf:cards` pushes, so the same card makes the same notification on both Macs, with sound for a priority card alone: what it asks, its name and its first prose (`docs/phone-push.md`, "What is sealed"), except that a view reads no task record, so it names the card by its own title and shows no project.
 
 - It posts only while this Mac's window is in the background or shows another first mate; each Mac reads its own window.
   While more than one first mate is kept, each posts with its first mate's name as the subtitle ("Several first mates" above); on Windows and Linux, which show no subtitle, the name is the body's first line.
-- It follows the other Mac's own Notifications switch (Settings → General there), asked with `inf:settings:notifications:get`, a `views` read, before each one.
-  That switch covers the notifications computers post, the first mate's own computer's and each view's; a phone follows only its own notification setting (`docs/phone-push.md`, "When the computer sends").
-  A switch it could not ask about posts nothing.
+- It follows the other Mac's own notification choice (Settings → General there), asked with `inf:settings:notifications:cards`, a `views` read, before each one (`postsNotice`, `src/shared/notificationsSetting.ts`):
+  - Priority cards only, the default, posts a new priority card, with sound, and nothing else, an answered reply included.
+  - Every card posts each new card and answered reply, silently unless the card is a priority one.
+  - Off posts nothing.
+- That choice covers the notifications computers post, the first mate's own computer's and each view's; a phone follows only its own notification setting (`docs/phone-push.md`, "When the computer sends").
+  A choice it could not ask about posts nothing.
+- A home built before the choice has only its switch, so a view reads it as Every card while that is on, and says to update that home when asked for priority cards only (`src/main/view/notificationCards.ts`).
 - What the view finds when it reads everything again - at its start, or after a reload - is old news, as restored cards are at a restart: it seeds from `inf:cards:list` and posts only what changes after.
 - A replay is news: a card that became ready while a dropped connection was being mended posts when its push arrives.
 
@@ -741,7 +745,7 @@ While that computer cannot answer the list at all, such as while it is out of re
 A change to Appearance or Panels that this Mac cannot write is refused, so Settings says why beside the choice and shows the saved look again (`ViewLook.setAppearance`, `setLayout`); the window opened beside a first mate keeps a failed copy quietly instead, since that first mate keeps the look (`followAppearance`, `followLayout`).
 Under it is that computer's own Devices, read and changed there through the same pairing owners: its computers and phones with their sign-ins, links and commands made there, a computer added by its address, Update and Remove (`docs/devices.md`).
 A link or command made here is the first mate's computer's, so the computer it adds joins that one.
-The Notifications switch there governs this Mac's notifications too ("Notifications", above).
+The notification choice there governs this Mac's notifications too ("Notifications", above).
 Its words name the computer the first mate lives on where they would say this computer (`firstMatePlace`, `useFirstMatePlace`), and a sentence that computer says of itself as this computer is shown with its name (`hereAs`, through `useHereAs`).
 An account row under a computer that runs work names that computer instead, since the account is on it (`AccountRow`'s `place`, from `ComputerAccountGroups`).
 General leaves out that computer's Start at login, Dock, dictation and panels switch, which are set at its own window (`GeneralTab`); the panels it switches show here all the same.
@@ -831,7 +835,7 @@ The first-launch gate stays derived (`docs/first-launch.md`); the line only says
 - `src/main/view/viewRecordHeld.test.ts`: against a real home, with `home.json` held open from the moment it appears as a Windows program may hold it, a welcome's new address and the home's name land in one write, and a refused write is kept when the home next answers.
 - `src/core/devices/homeLink.test.ts`: the device's side against the real connection and pairing - welcome with the other Mac's name, a read held while reaching, a change refused while out of reach and never sent, an exact catch-up after a drop, a request in flight refused and not asked again, Remove seen live and while away, Leave heard and unheard.
 - `src/main/shell.test.ts`: the switch - joining stops this Mac's core and asks the other Mac, a view's own look, what is refused without being sent, pushes filtered, starting as a view with no core, Leave in place or by relaunch, Remove there, each join refusal, a second join refused while the first claims its link, and this Mac's own update notice and release page while the other Mac is newer, never asked of it.
-  Its notifications: the other Mac's new card and finished report post here as that Mac's notifier makes them, never with this window in front or for what was there at joining, follow that Mac's switch, post after a replay and seed after a reload.
+  Its notifications: the other Mac's new card and finished report post here as that Mac's notifier makes them, never with this window in front or for what was there at joining, follow that Mac's notification choice, post after a replay and seed after a reload.
   What it asks of that Mac, its sign-in's steps shown, a page it sends opened here once and a replayed one not.
 - `src/core/core.connection.test.ts`, "the connection serves the core to paired devices": every read a view may ask, the first mate's devices listed, linked and removed from a view, a card picture by its name from the real core, a demo recording's pieces with its size, a project font by its name, and Leave named in the feed.
 - `src/renderer/src/devices/viewWords.test.tsx`: the words, the top line, the join aside's steps and Leave's question, the card buttons it sends, its browser's words and where its Settings say it lives.

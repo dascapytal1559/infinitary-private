@@ -58,16 +58,16 @@ A `pushes.json` or `push-fcm.json` that cannot be read is never written over, an
 
 ## When the computer sends
 
-A second `CardNotifier` (`src/core/notifications.ts`) sits beside the Mac's own on the same `inf:cards` broadcast seam (`cardNotifiers`, `src/core/phonePush.ts`), so a phone hears exactly the moments the Mac's notifications show: a new card on the stage, or a card whose author answered the captain's reply.
+A second `CardNotifier` (`src/core/notifications.ts`) sits beside the Mac's own on the same `inf:cards` broadcast seam (`cardNotifiers`, `src/core/phonePush.ts`), so a phone hears every moment a Mac set to Every card shows: a new card on the stage, or a card whose author answered the captain's reply.
 A body revision, an ended card and the cards found at start are not news.
 A phone pushed directly, the fork's own app, hears only new priority cards and new secret approvals ("Direct pushes").
 
 - It follows the phone's own notification setting alone: a phone whose setting is off hands no registration ("What the phone hands its computer"), so nothing goes to it.
-  The Notifications switch (Settings → General) covers only the notifications computers post, this one's and each view's (`docs/view.md`, "Notifications"), and no phone push or withdrawal reads it.
+  The notification choice (Settings → General) covers only the notifications computers post, this one's and each view's (`docs/view.md`, "Notifications"), and no phone push or withdrawal reads it.
 - A new priority card (`isPriorityCard`, `docs/card-threads.md`) is the exception: its push goes at once, even while someone is at a computer, and the Mac's notification for it reads Priority and plays the system sound, where every other one is silent.
-  The Notifications switch and the focused-window rule still apply.
+  The Mac's still follows its own notification choice and the focused-window rule.
 - A new card asking to approve a use of a secret (the app's own card whose id starts with `SECRET_USE_CARD`; `docs/secrets.md`) also goes to every phone at once, since its crewmate can do nothing until the captain answers.
-  It is no priority card: it sorts in its own place, and the Mac's notification for it is worded and silent as any other.
+  It is no priority card: it sorts in its own place, and the Mac's notification for it is worded and silent as any other, so only Every card shows it.
 - It holds each other moment while someone is at a computer that shows this first mate, and sends at once when nobody is (`PhoneHold`, `src/core/phoneHold.ts`).
   When the last word that someone is there ends, it sends each held moment as its own push, oldest first, in its card's words at that time; a card held as new and then answered keeps its place as its newer moment.
   It drops a held moment whose card was seen, ended or left the stage, the same test a withdrawal uses (`withdrawable`).

@@ -83,7 +83,7 @@ A press or ⌘I opens a `MenuPanel` in place, 4 px under the line and at least 2
 Focus lands on the shown one; the arrows walk the items, Return or Space picks, and Escape closes the menu and returns focus to the line.
 Picking another starts the window over on it, as joining does; picking the shown one only closes the menu.
 Command search lists each as "Show your first mate on MacBook Pro" under the group "First mates", the shown one marked off with "It is shown now".
-Every first mate not shown, this computer's own included, posts its new cards as notifications under its own Notifications switch, with the window in front too, each with its first mate's name as the subtitle; a click shows that first mate and opens the card.
+Every first mate not shown, this computer's own included, posts its new cards as notifications under its own notification choice, with the window in front too, each with its first mate's name as the subtitle; a click shows that first mate and opens the card.
 The window never switches by itself.
 
 **A computer that cannot control** (the captain's ask: "can control first mate" as a switch per computer).
