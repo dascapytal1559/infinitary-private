@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "local-direction-files",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Your standing directions about merging read only the change's own files in a project that merges on your computer",
+      "body": "When a project's work merges on your computer and is never pushed, the check of whether one of your standing directions covers a merge could read every file merged there that origin's branch did not have yet. A direction about certain files or a change's size could then be judged on other work. It now reads only the files the change adds to the branch it merges into.",
+      "noPicture": "Nothing on screen looks different; only which files the check reads changed.",
+      "noDocsSite": "The Projects page already says the check reads the list of changed files, which is now right for these projects too.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

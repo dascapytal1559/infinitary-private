@@ -90,6 +90,8 @@ export type ComputerCopiesSide = {
     head: string,
     base?: string,
     batchBases?: readonly string[],
+    /** The task's own change with no pull request, so local-only work is read against the branch here it merges into. */
+    ownChange?: boolean,
   ) => Promise<ChangeFileStat[] | undefined>;
   /** The tasks it holds a working copy, a folder or a leftover task branch for. */
   list: () => Promise<string[]>;

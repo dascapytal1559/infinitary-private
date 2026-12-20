@@ -519,12 +519,13 @@ export class WorkspaceService {
   }
 
   /**
-   * The branch local-only work merges into, as this repository has it. A task
-   * can start from origin's copy while this one lacks its commits
-   * (`dispatchBase`): those are the project's, never the change's, so origin's
-   * copy is named while the version left it later.
+   * The branch local-only work merges into, as this repository has it;
+   * undefined for work that opens a pull request. A task can start from
+   * origin's copy while this one lacks its commits (`dispatchBase`): those are
+   * the project's, never the change's, so origin's copy is named while the
+   * version left it later.
    */
-  private async localReviewBase(
+  async localReviewBase(
     repoDir: string,
     taskId: string,
     headSha: string | null | undefined,

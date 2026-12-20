@@ -1,27 +1,35 @@
 /**
  * Intent: INF-8's crewmate found its merge card naming 301,265 added lines and
  * a settings change for a change of 2,080 lines that touched no settings file.
- * A local-only change merges into the project's local branch, so its merge card
- * and its review measure it from there, not from origin's older copy.
+ * A local-only change merges into the project's local branch, so its merge card,
+ * its review and the question whether a standing direction covers its merge
+ * measure it from there, not from origin's older copy.
  * The project is a folder whose origin stands behind it, as a fork kept on one
  * computer does, read through the home's own workspace wiring.
  */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import type { MergeReview } from "@shared/mergeReview";
 import type { RepoDelivery } from "@shared/repos";
 import { expect, it, vi } from "vitest";
 import { gitRepo } from "../../../tests/helpers/crewHarnessGit";
+import { readingsNone } from "../../../tests/helpers/mergeReadings";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { homeCopiesOf } from "../computers/computers";
+import { nativeServing } from "../decisions/decisionModel";
 import { homeProjectWorkspace } from "../homeProjectGit";
 import { appPathsFor } from "../paths";
 import { CardStore } from "../storage/cardStore";
 import { openInMemoryDatabase } from "../storage/db";
+import { DecisionStore } from "../storage/decisionStore";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { APP_GIT_IDENTITY } from "../workspace/git";
 import { RepoRegistry } from "../workspace/repoRegistry";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
+import { MergeDirections } from "./mergeDirections";
 import { Reviews, type ReviewsHost } from "./reviews";
 import { SettleFacts } from "./settleCardFacts";
 
@@ -60,8 +68,8 @@ function project() {
   return { dir, git, commit, othersWork, originAt, taskWork };
 }
 
-/** What the merge card's strip and the review say of the task's change. */
-async function readings(dir: string, delivery: RepoDelivery, workingBranch?: string) {
+/** The task at its finished version, read through the home's own workspace wiring. */
+async function home(dir: string, delivery: RepoDelivery, workingBranch?: string) {
   const db = openInMemoryDatabase();
   const paths = appPathsFor(scratchDir("infinitary-local-review-base-"));
   const tasks = new TaskService({ db, strict: true, now: () => 1 });
@@ -88,6 +96,58 @@ async function readings(dir: string, delivery: RepoDelivery, workingBranch?: str
       () => repos,
     ),
   } as unknown as CrewSupervisorOptions;
+  return { db, tasks, options };
+}
+
+/** The files the question whether a standing direction covers the merge was asked about. */
+async function filesAsked(
+  { db, tasks, options }: Awaited<ReturnType<typeof home>>,
+  head: string,
+  pull?: MergeReview,
+) {
+  seedDelivery(tasks, "titles", { headSha: head, ...(pull ? { mergeReviews: [pull] } : {}) });
+  const asked: string[][] = [];
+  const directions = new MergeDirections(
+    { ...options, copiesOf: () => homeCopiesOf(tasks, options.workspace) },
+    {
+      ledger: new DecisionStore(db),
+      words: () => "Build short work titles.",
+      directions: () => [
+        {
+          id: "d-titles",
+          text: "Merge a change that touches only titles.ts without asking me.",
+          revision: 1,
+          origin: "captain-turn",
+          heard: { from: "turn" },
+          scope: "infinitary-fork",
+        },
+      ],
+      models: {
+        allowsUse: () => true,
+        switchMark: () => 0,
+        decide: async (_caller, state, questions) => {
+          const none = readingsNone(questions);
+          if (none) return none;
+          const files: { path: string }[] = JSON.parse(String(state.facts.changed_files));
+          asked.push(files.map((file) => file.path));
+          return nativeServing(questions, "titles-model").fail("provider").answers;
+        },
+      },
+    },
+  );
+  const record = tasks.get("titles");
+  if (!record) throw new Error("The seeded task is gone.");
+  await directions.offer(record, pull?.id, {
+    title: "Build short work titles",
+    body: "<p>Each piece of work has a short title.</p>",
+  });
+  return asked;
+}
+
+/** What the merge card's strip, the review and the merge question say of the task's change. */
+async function readings(dir: string, delivery: RepoDelivery, workingBranch?: string) {
+  const crew = await home(dir, delivery, workingBranch);
+  const { tasks, options } = crew;
   const facts = new SettleFacts(options, {
     now: () => 1,
     taskDelivery: () => delivery,
@@ -105,6 +165,7 @@ async function readings(dir: string, delivery: RepoDelivery, workingBranch?: str
     reviewed: review.changedFiles,
     reviewLines: review.changeLines,
     base: review.base,
+    asked: await filesAsked(crew, review.headSha),
   };
 }
 
@@ -113,6 +174,7 @@ const OWN = {
   settingsNotice: false,
   reviewed: ["titles.ts"],
   reviewLines: { added: 2, deleted: 0 },
+  asked: [["titles.ts"]],
 };
 
 it("counts a local-only change from the local main it merges into while origin's is behind", async () => {
@@ -161,5 +223,32 @@ it("still counts a pull request's change from origin's main, which it merges int
     lines: "+6 added · −0 deleted",
     settingsNotice: true,
     reviewed: [".infinitary/settings.json", "readings.csv", "titles.ts"],
+    asked: [[".infinitary/settings.json", "readings.csv", "titles.ts"]],
   });
+});
+
+// A local-only task can offer a pull request by number; that one merges into origin's main.
+it("asks about a named pull request's files from the branch it merges into, not the local one", async () => {
+  const { dir, git, othersWork, originAt, taskWork } = project();
+  originAt("main", "main");
+  othersWork();
+  taskWork("main");
+  const head = git("rev-parse", BRANCH);
+  const pull: MergeReview = {
+    id: "titles-pull",
+    kind: "github",
+    host: "github.com",
+    owner: "octo",
+    name: "infinitary-fork",
+    number: 57,
+    headSha: head,
+    branch: BRANCH,
+    base: "main",
+    method: "squash",
+    title: "Build short work titles",
+    at: 1,
+  };
+  expect(await filesAsked(await home(dir, "local-only"), head, pull)).toEqual([
+    [".infinitary/settings.json", "readings.csv", "titles.ts"],
+  ]);
 });

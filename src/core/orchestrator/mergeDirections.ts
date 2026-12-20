@@ -371,7 +371,7 @@ export class MergeDirections {
             : undefined;
         const files = await this.host
           .copiesOf?.(record.deviceId ?? null)
-          .fileStats(record.id, t.head, branch, batchBases);
+          .fileStats(record.id, t.head, branch, batchBases, !t.pull);
         if (!files || controller.signal.aborted) return fallback;
         const { risk, ...card } = offeredCard;
         const input = { ...facts, card, files, ...(risk ? { risk } : {}) };
