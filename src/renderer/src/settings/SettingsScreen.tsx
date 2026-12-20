@@ -378,7 +378,7 @@ function SettingsTab({
     >
       <span data-settings-tab-label="">
         {label}
-        {/* The one section that is all the fork's, so it carries the mark for its rows. */}
+        {/* A section that is all the fork's carries the mark for its rows. */}
         {FORK_SECTIONS.has(id) && (
           <span aria-hidden="true">
             <ForkBadge />
