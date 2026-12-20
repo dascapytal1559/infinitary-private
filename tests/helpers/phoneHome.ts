@@ -64,6 +64,7 @@ import { phoneBackgroundWaits } from "./phoneBackgroundWaits";
 import { BEFORE_CALLS, startPhoneCall } from "./phoneCall";
 import { keepHarbourCardFiles } from "./phoneCardFiles";
 import { phoneCardReadControls } from "./phoneCardReads";
+import { cardWaitsCommand } from "./phoneCardWaits";
 import { carriedHeard, raiseCarriedCard, showCarriedPast } from "./phoneCarried";
 import { phoneCatchUpCommands } from "./phoneCatchUp";
 import { phoneChoiceBody, STALL_SCRIPT } from "./phoneChoiceCard";
@@ -3184,7 +3185,7 @@ export async function startPhoneHome(
           result = { ok: true, before: { ...readings } };
           await removeEveryDevice(core, await controlBody(request));
           break;
-        // The stand-in Google (tests/helpers/phoneGoogle.ts) answers first; the heavy cards, the catch-up commands, the appearance commands, the take-over, the brings, a computer that cannot confirm, the secret uses, the project filter, the tasks-rest part, the run card, the launch pictures, the panels' runbook, app panel and press controls and the new cards answer every other request.
+        // The stand-in Google (tests/helpers/phoneGoogle.ts) answers first; the heavy cards, the catch-up commands, the appearance commands, the take-over, the brings, a computer that cannot confirm, the secret uses, the project filter, the tasks-rest part, the cards-waiting part, the run card, the launch pictures, the panels' runbook, app panel and press controls and the new cards answer every other request.
         default:
           result = await phoneCrewCardCommand(core, `${request.method} ${command}`);
           result ??= await moveReach.command(`${request.method} ${command}`);
@@ -3199,6 +3200,7 @@ export async function startPhoneHome(
             (await secretUses.command(`${request.method} ${command}`));
           result ??= await projectFilterCommand(core, writes, until, command ?? "");
           result ??= await tasksRestCommand(core, command ?? "");
+          result ??= await cardWaitsCommand(core, until, command ?? "");
           result ??= await runCard.command(`${request.method} ${command}`);
           result ??= await launch.command(`${request.method} ${command}`, () =>
             controlBody(request),

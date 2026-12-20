@@ -984,6 +984,7 @@ describe("a card that waits for work", () => {
       liveReads: true,
       sent: true,
       planSteps: true,
+      answeredByCrewmate: true,
     };
     const sent = (waitsForWork: boolean) =>
       JSON.parse(cardPushFor(entry, OWN_SPELLING, { ...reads, waitsForWork })).payload[0];

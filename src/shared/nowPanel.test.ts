@@ -50,6 +50,14 @@ describe("nowGroupOf", () => {
     };
     const question = task({ kind: "decision", cardWait });
     expect(nowGroupOf(question)).toBe("queued");
+    // A step only the captain can take asks them by itself, so its wait has to outrank that.
+    const step = task({
+      kind: "operation",
+      startPolicy: "on-request",
+      requiredAction: { cardId: "card-1", state: "ready", result: "" },
+    });
+    expect(nowGroupOf(step)).toBe("waiting");
+    expect(nowGroupOf({ ...step, cardWait })).toBe("queued");
     const started = { status: "active", activity: "idle", startedAt: 1 } as const;
     expect(nowGroupOf(task({ ...started, cardWait }))).toBe("working");
     expect(nowGroupOf(task({ kind: "decision", waitingCardId: "card-1", flags: needsYou }))).toBe(

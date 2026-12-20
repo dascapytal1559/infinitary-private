@@ -95,7 +95,7 @@ export function cardWaits({ first, others, work }: CardWaitsFixture): Scenario {
               },
             },
             ...others.map((card) => ({
-              name: "emit_card",
+              name: "emit_card" as const,
               args: {
                 id: card.id,
                 title: card.title,

@@ -88,6 +88,9 @@
   "cards-edges": {
     "iphone": 60000
   },
+  "cards-waiting": {
+    "iphone": 60000
+  },
   "cards-place": {
     "iphone": 54087
   },

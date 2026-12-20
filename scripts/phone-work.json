@@ -87,6 +87,12 @@
       "launches": 1
     }
   },
+  "cards-waiting": {
+    "iphone": {
+      "reads": 250,
+      "launches": 1
+    }
+  },
   "cards-place": {
     "iphone": {
       "reads": 165,

@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
@@ -11,10 +12,10 @@ import * as m from "../../src/shared/i18n/messages.generated";
 import type { NowGroup } from "../../src/shared/nowPanel";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
-import { resizeWindow } from "./layout";
+import { atRest, resizeWindow } from "./layout";
 import { MOCK_MODEL_ID, MOCK_PROVIDER_ID } from "./mockModels";
 import { startMockProvider } from "./mockProvider";
-import { heroShot, regionShot, windowShot } from "./pictures";
+import { heroShot, windowShot } from "./pictures";
 import { seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
 import { expandDock, nowFrame, nowRow, nowRowGroup, pressRow } from "./rails";
@@ -30,7 +31,8 @@ import {
   PLAIN_QUESTION,
   RETURNED_BODY,
 } from "./scenarios/cardWaits";
-import { cardReply, showCard, shownCard, shownEntry } from "./stack";
+import { cardLeave, cardReply, showCard, shownCard, shownEntry } from "./stack";
+import { seedCrewTranscript } from "./transcriptFixtures";
 
 /**
  * A replied decision leaves Waiting on you while the work its answer names
@@ -81,29 +83,61 @@ function fixture(): string {
   const cards = new CardStore(db);
   const projects = new ProjectStore(db);
   const model = { provider: MOCK_PROVIDER_ID, id: MOCK_MODEL_ID };
-  const seedIn = (name: string, row: { id: string; key: string; title: string }, open = false) => {
-    const [key = "", seq = ""] = row.key.split("-");
-    const repoDir = join(userDataDir, "projects", name.toLowerCase());
-    const worktreeDir = join(userDataDir, "worktrees", row.id);
-    for (const dir of [repoDir, worktreeDir]) mkdirSync(dir, { recursive: true });
-    seedProject(db, { id: name.toLowerCase(), name, key, path: repoDir });
-    const project = projects.list().find((entry) => entry.key === key);
-    if (!project) throw new Error(`The fixture project ${key} is missing`);
-    projects.raiseNextSeq(project.id, Number(seq));
-    const task = seedTask(tasks, {
-      id: row.id,
-      title: row.title,
-      repoId: name.toLowerCase(),
-      ...(open
-        ? { status: "queued", gate: { kind: "captain", ref: FIRST.id } }
-        : { status: "idle", worktreeDir, model }),
-    });
-    expect(task.key).toBe(row.key);
+  const keyed = (key: string) => {
+    const [project = "", seq = ""] = key.split("-");
+    const { id } = projects.list().find((entry) => entry.key === project) ?? {};
+    if (!id) throw new Error(`The fixture project ${project} is missing`);
+    projects.raiseNextSeq(id, Number(seq));
   };
-  seedIn("Harbour", WORK);
-  seedIn("Screens", { ...FIRST, id: FIRST.task, title: "Choose the opening screen" }, true);
-  seedIn("Library", { ...CREW[0], id: CREW[0].task, title: "Sort the library" });
-  seedIn("Index", { ...CREW[1], id: CREW[1].task, title: "Name the index columns" });
+  // The first mate's question files its own row, in Scratch; the rest are tasks of a project each.
+  keyed(FIRST.key);
+  const question = tasks.capture.fileDecision({
+    id: FIRST.task,
+    title: "Choose the opening screen",
+    cardId: FIRST.id,
+  });
+  expect(question.key).toBe(FIRST.key);
+  for (const { name, id, key, title } of [
+    { ...WORK, name: "Harbour" },
+    { ...CREW[0], id: CREW[0].task, name: "Library", title: "Sort the library" },
+    { ...CREW[1], id: CREW[1].task, name: "Index", title: "Name the index columns" },
+  ]) {
+    const repoId = name.toLowerCase();
+    const repoDir = join(userDataDir, "projects", repoId);
+    const worktreeDir = join(userDataDir, "worktrees", id);
+    const branch = `inf/${id}`;
+    mkdirSync(repoDir, { recursive: true });
+    // A crewmate answers only from a working copy of its own.
+    const git = (...args: string[]) => execFileSync("git", ["-C", repoDir, ...args]);
+    git("init", "--quiet", "--initial-branch=main");
+    git("config", "user.name", "Test");
+    git("config", "user.email", "test@localhost");
+    git("commit", "--quiet", "--allow-empty", "-m", "init");
+    git("worktree", "add", "--quiet", "-b", branch, worktreeDir);
+    seedProject(db, { id: repoId, name, key: key.split("-")[0], path: repoDir });
+    keyed(key);
+    const task = seedTask(tasks, {
+      id,
+      title,
+      repoId,
+      repoDir,
+      worktreeDir,
+      branch,
+      // Its next turn opens this conversation again.
+      sessionFile: seedCrewTranscript(userDataDir, id, `${id}.jsonl`, [
+        {
+          type: "session",
+          version: 3,
+          id,
+          timestamp: new Date().toISOString(),
+          cwd: worktreeDir,
+        },
+      ]),
+      status: "idle",
+      model,
+    });
+    expect(task.key).toBe(key);
+  }
   ALL.forEach((card, index) => {
     const author = card === FIRST ? "firstmate" : "crewmate";
     cards.upsert({
@@ -149,6 +183,7 @@ async function expectWaiting(page: Page, card: (typeof ALL)[number], group: NowG
   await expect(nowRow(page, card.key).locator("[data-task-mark]")).toHaveAttribute(
     "aria-label",
     new RegExp(`${WAIT_WORDS}$`),
+    { timeout: 30_000 },
   );
 }
 
@@ -185,23 +220,21 @@ test("three replied cards leave Waiting on you for the work they name, through a
     await expect(
       shownEntry(page).getByRole("button", { name: "The first one", exact: true }),
     ).toBeEnabled();
-    if (evidence) {
-      await windowShot(page, join(evidence, "2-read-card-stays.png"));
-      await regionShot(
-        page.locator('[data-side-panel="now"]'),
-        join(evidence, "3-tasks-after-reply.png"),
-      );
-    }
+    await atRest(threadWait(page));
+    if (evidence) await windowShot(page, join(evidence, "2-read-card-stays.png"));
     if (process.env.CARD_WAITS_HERO === "1")
       await heroShot(app, page, { region: shownEntry(page), name: "card-waits-for-work" });
 
-    // Moving on lets it go, and its Tasks row opens each again.
-    await page.keyboard.press("Escape");
+    // Its minus lets it go without putting it aside, and its Tasks row opens each again.
+    await cardLeave(page).click();
     await expect(shownCard(page, FIRST.title)).toHaveCount(0);
+    expect((await openCard(page, FIRST.id))?.minimized).toBeFalsy();
+    if (evidence) await windowShot(page, join(evidence, "3-tasks-after-reply.png"));
     await pressRow(page, CREW[0].key);
     await expect(shownCard(page, CREW[0].title)).toBeVisible();
     await expect(shownEntry(page)).toContainText(MARKED_ANSWER);
     await expect(threadWait(page)).toHaveText(m.cardThreadWaitWork({ waits: WAIT_WORDS }));
+    await atRest(threadWait(page));
     if (evidence) await windowShot(page, join(evidence, "4-opened-from-its-row.png"));
 
     // A restart brings nothing back while the work runs.
