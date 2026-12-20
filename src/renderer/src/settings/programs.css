@@ -71,6 +71,7 @@ button[data-program-face]:focus-visible {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   gap: var(--space-2) var(--space-4);
+  align-items: baseline;
   margin: 0;
   padding-block: 2px 14px;
   /* In line with the row's words: its padding, the dot and the gap after it. */
