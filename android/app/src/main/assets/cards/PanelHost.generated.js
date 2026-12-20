@@ -297136,6 +297136,10 @@ ${FRAME_KEYBOARD_SCRIPT}
     if (!cards) return cardWaitsForWork({ on: tasks });
     return tasks ? cardWaitsForWorkAndAnswer({ on: tasks, cards }) : cardWaitsForAnswer({ cards });
   }
+  function cardWaitLineOf(task) {
+    if (!task.cardWait || task.waitingCardId || task.activity === "interrupted") return void 0;
+    return task.status === "open" || task.status === "active" ? cardWaitWords(task.cardWait.on) : void 0;
+  }
   const STARTED_BACKLOG_REASON = "Started · its work waits for your Start";
   const words = {
     backlog: "Backlog",
@@ -297178,8 +297182,8 @@ ${FRAME_KEYBOARD_SCRIPT}
         task.requiredAction?.result ?? (task.closedReason === "failed" ? "Failed" : "")
       );
     }
-    if (task.status === "open" && task.cardWait && !task.waitingCardId)
-      return reading("queued", cardWaitWords(task.cardWait.on));
+    const cardWait = cardWaitLineOf(task);
+    if (task.status === "open" && cardWait) return reading("queued", cardWait);
     if (task.requiredAction) {
       const words2 = stepStatusWords(task.requiredAction);
       const held = task.requiredAction.state === "blocked" && !task.waitingCardId && !task.minimizedCardId && !task.answerNoteId;
@@ -297230,8 +297234,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     const waits = task.blockedBy ?? [];
     const dependency = task.workPosture?.reason === "dependency" && waits.length > 0;
     const chain = task.status === "active" && task.waitChain && (dependency ? waits.length === 1 && waits[0] === task.waitChain.on : task.workPosture?.reason === "inactive" && !task.workPosture.atProvider && !task.workPosture.crashHeld) ? task.waitChain : void 0;
-    const cardWait = task.activity === "interrupted" ? void 0 : task.cardWait;
-    const reason = cardWait ? cardWaitWords(cardWait.on) : chain ? waitChainWords(chain, now) : dependency ? dependencyWaitWords(waits) : task.workPosture ? workPostureLabel(task.workPosture) : task.activity === "running" || task.activity === "starting" ? "Working" : task.activity === "interrupted" ? "Work was interrupted" : "No continuing work";
+    const reason = cardWait ? cardWait : chain ? waitChainWords(chain, now) : dependency ? dependencyWaitWords(waits) : task.workPosture ? workPostureLabel(task.workPosture) : task.activity === "running" || task.activity === "starting" ? "Working" : task.activity === "interrupted" ? "Work was interrupted" : "No continuing work";
     if (task.workPosture?.state === "active" || !task.workPosture && (task.activity === "running" || task.activity === "starting")) {
       if (away) return awayReading("working", null);
       const wait = task.workPosture?.state === "active" ? task.workPosture.reason : void 0;
