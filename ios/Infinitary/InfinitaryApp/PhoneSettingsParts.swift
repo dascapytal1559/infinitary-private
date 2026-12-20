@@ -35,8 +35,9 @@ struct PhoneStopsPage<Content: View>: View {
                     .padding(PhoneTheme.space5).frame(maxWidth: .infinity, alignment: .leading)
             }
             .phoneSettingsKeptScroll()
-            // The page reuses the scene's native keyboard owner, as the Settings list does.
-            .background(PhoneBrowsingKeys(active: active, returnOpens: true) { key in
+            // The page reuses the scene's native keyboard owner, as the Settings list does, and like it steps aside
+            // for the message box under the card.
+            .background(PhoneBrowsingKeys(active: active, returnOpens: true, yieldsToTextInput: true) { key in
                 switch key {
                 case .up: move(-1, proxy)
                 case .down, .next: move(1, proxy)

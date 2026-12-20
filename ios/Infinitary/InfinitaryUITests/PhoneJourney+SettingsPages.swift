@@ -46,8 +46,8 @@ extension PhoneJourney {
         try await settingsCardWithBox()
 
         try await settingsIntelligence(from: rows[2])
-        // Command-Comma on a page moves the open sheet to its list in place (docs/ios.md). A sheet presented afresh
-        // would start its ring on Your computer, so the step below reaching Automation proves the sheet was kept.
+        // Command-Comma on a page moves the card to its list in place (docs/ios.md). A card put up afresh would start its
+        // ring on Your computer, so the step below reaching Automation proves the card was kept.
         waitForSteadyTarget(app.buttons["phone-settings-back"])
         try await pressPhoneKey(",", modifiers: .command, in: app)
         XCTAssertTrue(app.buttons["phone-settings-back"].waitForAbsence(timeout: 10), app.debugDescription)
@@ -113,12 +113,35 @@ extension PhoneJourney {
         try await dismissKeyboardForProbe()
     }
 
+    /// INF-334's review of INF-330's part phone-card: a page's keyboard owner steps aside for the message box under the
+    /// card, as the list's does, so the box keeps its keyboard and its words while a page shows, and the Space it types
+    /// presses nothing on the page.
+    private func typeInBoxOverPage(showing control: XCUIElement) async throws {
+        let card = settingsCard, box = keyboardInput("message-box"), words = "Is review on for the website?"
+        let was = control.value as? String
+        focusForPhoneTyping(box, in: app)
+        box.typeText(words)
+        let keyboard = app.keyboards.firstMatch
+        XCTAssertTrue(keyboard.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == %@", words), object: box, timeout: 10),
+                       .completed, "The box keeps its words while a page shows: \(String(describing: box.value))")
+        let above = NSPredicate { _, _ in card.exists && card.frame.maxY <= box.frame.minY + 1 && box.frame.maxY <= keyboard.frame.minY + 1 }
+        XCTAssertEqual(waitForPhonePredicate(above, object: nil, timeout: 10), .completed,
+                       "The card shrinks above the box and the keyboard: card \(card.frame) box \(box.frame) keyboard \(keyboard.frame)")
+        XCTAssertEqual(control.value as? String, was, "Typing in the box presses nothing on the page")
+        waitForSteadyTarget(card)
+        picture("settings-page-box-keyboard")
+        box.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: words.count))
+        try await dismissKeyboardForProbe()
+    }
+
     /// The minus and Shift-Command-M take the card off Home; the gear brings it back on the page it showed, scrolled as
     /// it was, and the gear pressed with the card in front goes to the list.
     private func settingsHideAndReturn() async throws {
         let card = settingsCard, close = app.buttons["close-phone-settings"]
         let offered = app.switches["runbook-review@phone-website"]
         XCTAssertTrue(offered.waitForPresence(timeout: 10), "Runbooks is still open, scrolled to its projects' runbooks: \(app.debugDescription)")
+        try await typeInBoxOverPage(showing: offered)
         waitForSteadyTarget(offered)
         let place = offered.frame.minY
         picture("settings-scrolled-before-minus")

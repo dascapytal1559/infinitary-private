@@ -42,12 +42,13 @@ struct PhoneReachAnother: View {
             .focusable().focused(focus, equals: Self.row)
             .onPlainKey(.return, show).onPlainKey(.space, show)
             .onPlainKey(.downArrow) { step(1) }.onPlainKey(.upArrow) { step(-1) }
-            // Removing the focused field leaves this Settings sheet with no SwiftUI focus that takes keys, and focus
-            // set on any of the page's rows afterwards does not land, so the scene's native keyboard owner holds the
-            // link's keys once the field closes, as it does for the sample's Your computer. The arrows stay with the
-            // link, since moving the page's focus from there would leave nothing taking Return. Esc stays the sheet's.
+            // Removing the focused field leaves Settings with no SwiftUI focus that takes keys, and focus set on any of
+            // the page's rows afterwards does not land, so the scene's native keyboard owner holds the link's keys once
+            // the field closes, as it does for the sample's Your computer, stepping aside for the message box under the
+            // card. The arrows stay with the link, since moving the page's focus from there would leave nothing taking
+            // Return.
             .background {
-                PhoneBrowsingKeys(active: linkHoldsKeys, returnOpens: true, keys: [.up, .down, .open]) { key in
+                PhoneBrowsingKeys(active: linkHoldsKeys, returnOpens: true, keys: [.up, .down, .open], yieldsToTextInput: true) { key in
                     if key == .open { show() }
                 }.frame(width: 0, height: 0).accessibilityHidden(true)
             }
@@ -109,8 +110,8 @@ struct PhoneReachAnother: View {
             case .otherKey(let at): said = (PhoneMessages.phoneReachOtherKey(address: at, name: name), false)
             case .noAnswer(let at): said = (PhoneMessages.phoneReachNoAnswer(address: at), false)
             }
-            // Return submits the field, and SwiftUI takes the field's focus away on submit, so Escape would close
-            // the Settings sheet instead; once the try ends the field takes its focus back.
+            // Return submits the field, and SwiftUI takes the field's focus away on submit; once the try ends the
+            // field takes its focus back.
             typing = true
         }
     }

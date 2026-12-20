@@ -228,12 +228,12 @@ struct PhoneSettingsSheet: View {
                         .phoneStop("app-store", PhoneStopRing(at: aboutRing), outset: 4)
                         .accessibilityAddTraits(aboutRing == "app-store" ? .isSelected : [])
                         // The two links are the page's only controls.
-                        // SwiftUI focus set as the page appears inside this sheet can fail to land, as it did on the
+                        // SwiftUI focus set as the page appears inside Settings can fail to land, as it did on the
                         // sample's Your computer, and never takes Tab, so the scene's native keyboard owner walks them as
                         // a Settings page walks its stops: Return or Space with nothing ringed opens the privacy policy,
-                        // Tab or the arrows ring a link and Return or Space opens the ringed one. Esc stays the sheet's.
+                        // Tab or the arrows ring a link and Return or Space opens the ringed one. Esc goes Back.
                         .background {
-                            PhoneBrowsingKeys(active: true, returnOpens: true, keys: [.up, .down, .next, .open], yieldsToTextInput: true) { key in
+                            PhoneBrowsingKeys(active: true, returnOpens: true, keys: [.up, .down, .next, .open, .stop], yieldsToTextInput: true) { key in
                                 let stops = ["privacy-policy", "app-store"]
                                 let at = aboutRing.flatMap { stops.firstIndex(of: $0) }
                                 switch key {
@@ -241,7 +241,8 @@ struct PhoneSettingsSheet: View {
                                 case .down: aboutRing = stops[at.map { min($0 + 1, stops.count - 1) } ?? 0]
                                 case .next: aboutRing = stops[at.map { ($0 + 1) % stops.count } ?? 0]
                                 case .open: openURL(aboutRing == "app-store" ? store : privacy)
-                                case .left, .right, .stop: break
+                                case .stop: back()
+                                case .left, .right: break
                                 }
                             }.frame(width: 0, height: 0).accessibilityHidden(true)
                         }
@@ -779,7 +780,7 @@ struct PhoneSettingsSheet: View {
             if secrets.standing == .damaged {
                 // INF-1109: a record this phone reads but cannot decode. Only this choice replaces it, under a new
                 // device name, so the computer confirms the new key like a first one and keeps any earlier one.
-                // Short enough that the button stays in view at the sheet's medium height on an iPad.
+                // Short enough that the button stays in view on a short card, such as one above the keyboard.
                 Text(PhoneMessages.phoneSettingsApprovalDamaged(computer: session.mac.name, device: device))
                     .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary).accessibilityIdentifier("approval-damaged")
                 setUp(secrets, PhoneMessages.phoneSettingsSetUpAgain(), again: true)
