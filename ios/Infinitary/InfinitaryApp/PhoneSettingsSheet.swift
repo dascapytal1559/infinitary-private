@@ -574,7 +574,7 @@ struct PhoneSettingsSheet: View {
                 if appearance.following && !keyed { keyedPick = true } else { languageFocused = true }
                 return .handled
             }
-            .onAppear { themeFocused = true }
+            .onAppear { if card.swipeKeyed { card.swipeKeyed = false; swipeFocused = true } else { themeFocused = true } }
             textSize
             language
             swipeToDecide(appearance)
@@ -748,8 +748,8 @@ struct PhoneSettingsSheet: View {
                 Toggle(PhoneMessages.phoneSettingsSwipeToDecide(), isOn: $appearance.swipeToDecide)
                     .labelsHidden().tint(PhoneTheme.accent)
                     .focusable().focused($swipeFocused)
-                    .onKeyPress(.return) { appearance.swipeToDecide.toggle(); return .handled }
-                    .onKeyPress(.space) { appearance.swipeToDecide.toggle(); return .handled }
+                    .onKeyPress(.return) { card.swipeKeyed = true; appearance.swipeToDecide.toggle(); return .handled }
+                    .onKeyPress(.space) { card.swipeKeyed = true; appearance.swipeToDecide.toggle(); return .handled }
                     .onKeyPress(.upArrow) { languageFocused = true; return .handled }
                     .onKeyPress(.downArrow) {
                         if appearance.foldSeen { foldFocused = true; return .handled }

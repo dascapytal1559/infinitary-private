@@ -16,6 +16,9 @@ extension EnvironmentValues {
     private(set) var state = PhoneSettingsCard()
     /// Whether Home shows the card at the front, where the gear goes to its list.
     var inFront = false
+    /// Swipe to decide changes how Home draws its cards, so a flip draws this card anew and SwiftUI focus leaves the
+    /// switch; a key that flipped it sets this, and the Appearance page drawn anew puts focus back on the switch.
+    var swipeKeyed = false
 
     func ask(_ ask: PhoneSettingsCard.Ask) { state.ask(ask, inFront: inFront) }
     func hide() { state.hide() }
