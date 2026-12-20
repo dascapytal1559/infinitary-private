@@ -77,7 +77,8 @@ export class ProjectOrganizations {
     }
     for (const owner of owners.values()) {
       if (this.options.store.getProjectOwners()[owner.id]) continue;
-      if (this.options.signedInAs(owner.host)?.toLowerCase() === owner.login.toLowerCase()) continue;
+      if (this.options.signedInAs(owner.host)?.toLowerCase() === owner.login.toLowerCase())
+        continue;
       const get = this.options.reads(owner.host);
       if (!get) continue;
       let kind: OwnerRecords[string]["kind"] | null;
