@@ -24,10 +24,19 @@ export type ApnsRequest = {
   body: string;
   /** Seconds since 1970 after which Apple stops trying to deliver; 0 means once. */
   expiration: number;
+  /**
+   * A UUID every try of one push shares. It names the push to Apple and is its
+   * collapse id, so a try that follows one Apple did deliver takes that
+   * notification's place on the phone instead of showing beside it.
+   */
+  id?: string;
 };
 
 /** What Apple answered: its status and the `reason` it names for a refusal, or why no answer came. */
 export type ApnsOutcome = { status: number; reason?: string } | { failed: string };
+
+/** The `failed` words for a push that got no answer, which may pass: no time left, or the connection went. */
+export const APNS_UNANSWERED: ReadonlySet<string> = new Set(["timeout", "stream", "connection"]);
 
 export const APNS_AUTHORITY: Record<PhonePushEnvironment, string> = {
   production: "https://api.push.apple.com",
@@ -47,17 +56,21 @@ export type ApnsClientOptions = {
   /** Where each environment is reached; a test names a local server. */
   authorities?: Record<PhonePushEnvironment, string>;
   now?: () => number;
+  /** How long Apple may take to answer one push. */
+  timeoutMs?: number;
 };
 
 export class ApnsClient {
   private readonly authorities: Record<PhonePushEnvironment, string>;
   private readonly now: () => number;
+  private readonly timeoutMs: number;
   private readonly sessions = new Map<string, ClientHttp2Session>();
   private signed: { id: string; token: string; at: number } | undefined;
 
   constructor(options: ApnsClientOptions = {}) {
     this.authorities = options.authorities ?? APNS_AUTHORITY;
     this.now = options.now ?? Date.now;
+    this.timeoutMs = options.timeoutMs ?? TIMEOUT_MS;
   }
 
   /** Posts one push. It never throws; the outcome says what came of it. */
@@ -87,9 +100,15 @@ export class ApnsClient {
           "apns-priority": request.pushType === "background" ? "5" : "10",
           "apns-expiration": String(request.expiration),
           "content-type": "application/json",
+          ...(request.id ? { "apns-id": request.id, "apns-collapse-id": request.id } : {}),
         });
-        stream.setTimeout(TIMEOUT_MS, () => {
+        stream.setTimeout(this.timeoutMs, () => {
           stream.close();
+          // A connection that died unsaid, as across a computer's sleep, stays
+          // open here for minutes: the next push makes its own. Closing lets
+          // this one's other pushes finish.
+          this.forget(request.environment, session);
+          session.close();
           done({ failed: "timeout" });
         });
         let status = 0;
@@ -102,7 +121,10 @@ export class ApnsClient {
           if (size < REPLY_LIMIT) chunks.push(chunk);
           size += chunk.length;
         });
-        stream.on("end", () => done({ status, ...reasonOf(Buffer.concat(chunks)) }));
+        // A connection that drops before Apple answers ends the stream with no error and no status.
+        stream.on("end", () =>
+          done(status ? { status, ...reasonOf(Buffer.concat(chunks)) } : { failed: "stream" }),
+        );
         stream.on("error", () => done({ failed: "stream" }));
         stream.end(request.body);
       } catch {
@@ -142,15 +164,17 @@ export class ApnsClient {
     if (kept && !kept.closed && !kept.destroyed) return kept;
     const session = connect(this.authorities[environment]);
     // A dropped connection is made again by the next push; an idle one never holds the process.
-    const forget = () => {
-      if (this.sessions.get(environment) === session) this.sessions.delete(environment);
-    };
+    const forget = () => this.forget(environment, session);
     session.on("close", forget);
     session.on("error", forget);
     session.on("goaway", forget);
     session.unref();
     this.sessions.set(environment, session);
     return session;
+  }
+
+  private forget(environment: PhonePushEnvironment, session: ClientHttp2Session): void {
+    if (this.sessions.get(environment) === session) this.sessions.delete(environment);
   }
 }
 

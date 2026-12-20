@@ -5,7 +5,12 @@ import {
   randomBytes,
   verify,
 } from "node:crypto";
-import { createServer, type Http2Server, type IncomingHttpHeaders } from "node:http2";
+import {
+  createServer,
+  type Http2Server,
+  type IncomingHttpHeaders,
+  type ServerHttp2Session,
+} from "node:http2";
 import type { AddressInfo } from "node:net";
 import { type Card, PRIORITY_CARD_BAND } from "@shared/cards";
 import { DIRECT_PUSH_TOPIC, type DirectPhonePushRegistration } from "@shared/phonePush";
@@ -19,16 +24,25 @@ import { SomeoneHere } from "./someoneHere";
 /**
  * A computer posting card pushes straight to Apple (docs/phone-push.md,
  * "Direct pushes"). Apple is a local HTTP/2 server that keeps each request
- * it gets and answers with the status a test names; the key is a real P-256
+ * it gets and answers with the status a test names, or cuts the connection or
+ * stays silent as a failing network does; the key is a real P-256
  * key, so the token's signature is checked with its public half, as Apple
  * does. The phone's side opens the sealed text as the page says a phone does.
  */
 
-type Received = { headers: IncomingHttpHeaders; body: string };
+type Received = {
+  headers: IncomingHttpHeaders;
+  body: string;
+  connection: ServerHttp2Session | undefined;
+};
 
 let apple: Http2Server;
 let received: Received[];
-let answer: { status: number; reason?: string };
+type Answer = { status: number; reason?: string } | "cut" | "silent";
+let answer: Answer;
+/** What Apple answers first, one each, before `answer`. */
+let answersFirst: Answer[];
+let connections: Set<ServerHttp2Session>;
 let authorities: ConstructorParameters<typeof ApnsClient>[0];
 let key: ApnsKey;
 let publicKey: KeyObject;
@@ -42,6 +56,15 @@ const NOTICE = {
   priority: true as const,
 };
 
+/** A secret approval's notice, the other kind a direct phone is pushed. */
+const APPROVAL = {
+  kind: "card" as const,
+  cardId: "card-secrets-use-one",
+  title: "Decision",
+  body: "Use release-key with deploy.sh",
+  approval: true as const,
+};
+
 beforeEach(async () => {
   const pair = generateKeyPairSync("ec", { namedCurve: "P-256" });
   key = {
@@ -52,14 +75,27 @@ beforeEach(async () => {
   publicKey = pair.publicKey;
   received = [];
   answer = { status: 200 };
+  answersFirst = [];
+  connections = new Set();
   apple = createServer();
+  apple.on("session", (session) => {
+    connections.add(session);
+    session.on("close", () => connections.delete(session));
+  });
   apple.on("stream", (stream, headers) => {
     const chunks: Buffer[] = [];
     stream.on("data", (chunk: Buffer) => chunks.push(chunk));
     stream.on("end", () => {
-      received.push({ headers, body: Buffer.concat(chunks).toString("utf8") });
-      stream.respond({ ":status": answer.status });
-      stream.end(answer.reason ? JSON.stringify({ reason: answer.reason }) : undefined);
+      const connection = stream.session;
+      received.push({ headers, body: Buffer.concat(chunks).toString("utf8"), connection });
+      const now = answersFirst.shift() ?? answer;
+      if (now === "silent") return;
+      if (now === "cut") {
+        connection?.destroy();
+        return;
+      }
+      stream.respond({ ":status": now.status });
+      stream.end(now.reason ? JSON.stringify({ reason: now.reason }) : undefined);
     });
   });
   await new Promise<void>((resolve) => apple.listen(0, "127.0.0.1", resolve));
@@ -68,6 +104,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  for (const session of connections) session.destroy();
   await new Promise<void>((resolve) => apple.close(() => resolve()));
 });
 
@@ -98,9 +135,10 @@ function openAsThePhone(keyText: string, sealed: string): { title: string; cardI
 }
 
 function sender(registrations: () => DirectPhonePushRegistration[], problems: string[] = []) {
-  const client = new ApnsClient(authorities);
+  const client = new ApnsClient({ ...authorities, timeoutMs: 200 });
   const forgotten: string[] = [];
   const clock = { now: 5_000_000 };
+  const waits: { at: number; run: () => void }[] = [];
   const pushes = new PhonePushes({
     targets: () =>
       registrations().map((registration, at) => ({ deviceId: `phone-${at}`, registration })),
@@ -114,9 +152,21 @@ function sender(registrations: () => DirectPhonePushRegistration[], problems: st
       throw new Error("a direct phone is never posted to the relay");
     }) as unknown as typeof fetch,
     now: () => clock.now,
+    later: (run, ms) => waits.push({ at: clock.now + ms, run }),
     onProblem: (text) => problems.push(text),
   });
-  return { pushes, client, forgotten, clock };
+  /** Moves the clock to the next wait and runs it; answers how long that was. */
+  const nextWait = async () => {
+    waits.sort((a, b) => a.at - b.at);
+    const wait = waits.shift();
+    if (!wait) throw new Error("nothing waits");
+    const ms = wait.at - clock.now;
+    clock.now = wait.at;
+    wait.run();
+    await pushes.settled();
+    return ms;
+  };
+  return { pushes, client, forgotten, clock, waits, nextWait };
 }
 
 describe("a direct card push", () => {
@@ -218,28 +268,38 @@ describe("a direct card push", () => {
     for (const refusal of [{ status: 410 }, { status: 400, reason: "BadDeviceToken" }]) {
       answer = refusal;
       const phone = direct();
-      const { pushes, client, forgotten } = sender(() => [phone]);
+      received = [];
+      const { pushes, client, forgotten, waits } = sender(() => [phone]);
       pushes.send(NOTICE);
       await pushes.settled();
       client.close();
       expect(forgotten).toEqual([phone.token]);
+      // The approved plan for incident alerts: a dead address is not tried again.
+      expect(received).toHaveLength(1);
+      expect(waits).toEqual([]);
     }
   });
 
-  it("holds a phone for a minute after Apple answers 429, and does not forget it", async () => {
+  // A secret approval's push goes once, as it did before priority cards were tried again.
+  it("holds a phone's approvals for a minute after Apple answers 429, tries none again, and does not forget it", async () => {
     answer = { status: 429, reason: "TooManyRequests" };
     const problems: string[] = [];
-    const { pushes, client, forgotten, clock } = sender(() => [direct()], problems);
-    pushes.send(NOTICE);
+    const { pushes, client, forgotten, clock, waits } = sender(() => [direct()], problems);
+    pushes.send(APPROVAL);
     await pushes.settled();
-    pushes.send({ ...NOTICE, cardId: "card-two" });
+    pushes.send({ ...APPROVAL, cardId: "card-secrets-use-two" });
     await pushes.settled();
     expect(received).toHaveLength(1);
     clock.now += 61_000;
-    pushes.send({ ...NOTICE, cardId: "card-three" });
+    pushes.send({ ...APPROVAL, cardId: "card-secrets-use-three" });
     await pushes.settled();
     client.close();
     expect(received).toHaveLength(2);
+    expect(received.map((post) => post.headers["apns-collapse-id"])).toEqual([
+      undefined,
+      undefined,
+    ]);
+    expect(waits).toEqual([]);
     expect(forgotten).toEqual([]);
     expect(problems[0]).toContain("429");
   });
@@ -253,6 +313,143 @@ describe("a direct card push", () => {
       aps: { "content-available": 1 },
       sealed: "S",
     });
+  });
+});
+
+/**
+ * The approved plan for incident alerts: a priority card's push that fails
+ * for a short time still reaches the phone, once, since the card stands in
+ * for a message that was tried again until it went through.
+ */
+describe("a priority card's push that failed for a passing reason", () => {
+  /** The card as the cards broadcast carries it, unread. */
+  const waitingCard: Card = {
+    id: NOTICE.cardId,
+    author: "firstmate",
+    priority: PRIORITY_CARD_BAND,
+    title: NOTICE.title,
+    meta: "first mate",
+    body: NOTICE.body,
+    actions: [],
+    status: "ready",
+    createdAt: 1_000_000,
+    currentUpdateSeen: false,
+  };
+  const ids = () =>
+    received.map(({ headers }) => [headers["apns-id"], headers["apns-collapse-id"]]);
+
+  it("is refused twice, then taken: it reaches the phone once and is withdrawn once seen", async () => {
+    answersFirst = [{ status: 503 }, { status: 429, reason: "TooManyRequests" }];
+    const phone = direct(true);
+    const { pushes, client, clock, waits, nextWait } = sender(() => [phone]);
+    const hourEnds = String((clock.now + 3_600_000) / 1000);
+    pushes.send(NOTICE);
+    pushes.observe([waitingCard]);
+    await pushes.settled();
+    expect([await nextWait(), await nextWait()]).toEqual([60_000, 120_000]);
+
+    expect(received).toHaveLength(3);
+    // Taken: nothing more goes.
+    expect(waits).toEqual([]);
+    expect(received.map(({ headers }) => headers["apns-expiration"])).toEqual([
+      hourEnds,
+      hourEnds,
+      hourEnds,
+    ]);
+    const taken = JSON.parse(received[2]?.body ?? "");
+    expect(taken.aps["interruption-level"]).toBe("time-sensitive");
+    expect(openAsThePhone(phone.key, taken.sealed).cardId).toBe(NOTICE.cardId);
+
+    pushes.observe([{ ...waitingCard, currentUpdateSeen: true }]);
+    await pushes.settled();
+    client.close();
+    expect(received).toHaveLength(4);
+    expect(openAsThePhone(phone.key, JSON.parse(received[3]?.body ?? "").sealed)).toMatchObject({
+      kind: "withdraw",
+      cards: [{ cardId: NOTICE.cardId }],
+    });
+  });
+
+  it("goes again on a new connection after a cut and after silence, under one id Apple shows once", async () => {
+    answersFirst = ["cut", "silent"];
+    const problems: string[] = [];
+    const { pushes, client, waits, nextWait } = sender(() => [direct()], problems);
+    pushes.send(NOTICE);
+    await pushes.settled();
+    await nextWait();
+    expect(await nextWait()).toBe(10_000);
+    client.close();
+
+    expect(received).toHaveLength(3);
+    expect(waits).toEqual([]);
+    expect(problems).toEqual([
+      "a card push did not reach Apple: stream",
+      "a card push did not reach Apple: timeout",
+    ]);
+    expect(new Set(received.map((post) => post.connection)).size).toBe(3);
+    const [first] = ids();
+    expect(first?.[0]).toMatch(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
+    expect(first?.[1]).toBe(first?.[0]);
+    expect(ids()).toEqual([first, first, first]);
+  });
+
+  it("stops once the card is seen, answered or gone", async () => {
+    answer = { status: 503 };
+    const ends: [string, Card[]][] = [
+      ["seen", [{ ...waitingCard, currentUpdateSeen: true }]],
+      ["answered", [{ ...waitingCard, awaiting: "answer" }]],
+      ["gone", []],
+    ];
+    for (const [how, broadcast] of ends) {
+      received = [];
+      const { pushes, client, waits, nextWait } = sender(() => [direct()]);
+      pushes.send(NOTICE);
+      pushes.observe([waitingCard]);
+      await pushes.settled();
+      pushes.observe(broadcast);
+      // A newer update waiting unread does not start the old push again.
+      pushes.observe([waitingCard]);
+      await nextWait();
+      client.close();
+      expect(received, how).toHaveLength(1);
+      expect(waits, how).toEqual([]);
+    }
+  });
+
+  it("is tried after growing gaps, and no more once its hour is over", async () => {
+    answer = "cut";
+    const { pushes, client, clock, waits, nextWait } = sender(() => [direct()]);
+    const start = clock.now;
+    pushes.send(NOTICE);
+    await pushes.settled();
+    const gaps: number[] = [];
+    let lastTry = 0;
+    while (waits.length > 0) {
+      const before = received.length;
+      gaps.push((await nextWait()) / 1000);
+      if (received.length > before) lastTry = clock.now - start;
+    }
+    client.close();
+    expect(gaps.slice(0, 8)).toEqual([5, 10, 20, 40, 80, 160, 300, 300]);
+    // The next gap, five minutes, would pass the hour.
+    expect(lastTry).toBe(3_315_000);
+  });
+
+  it("waits out a hold another push met, and its later failures hold no approval", async () => {
+    answersFirst = [{ status: 429 }, { status: 503 }, { status: 503 }];
+    const { pushes, client, clock, nextWait } = sender(() => [direct()]);
+    pushes.send(APPROVAL);
+    await pushes.settled();
+    clock.now += 20_000;
+    pushes.send(NOTICE);
+    await pushes.settled();
+    expect(received).toHaveLength(1);
+    expect([await nextWait(), await nextWait()]).toEqual([40_000, 60_000]);
+    expect(received).toHaveLength(3);
+    pushes.send({ ...APPROVAL, cardId: "card-secrets-use-two" });
+    await pushes.settled();
+    client.close();
+    expect(received).toHaveLength(4);
   });
 });
 
