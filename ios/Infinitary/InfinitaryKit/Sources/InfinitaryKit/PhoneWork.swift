@@ -263,6 +263,13 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     }
     /// A question, or a step, whose only card waits for work: open, and asking the captain nothing.
     var questionWaits: Bool { status == "open" && cardWait != nil && waitingCardId == nil }
+    /// What its card waits for, as its row's line says it (the Mac's `cardWaitLineOf`); interrupted work keeps its own
+    /// reading, since the wait would hide that it needs Continue.
+    public var cardWaitLine: String? {
+        guard let cardWait, waitingCardId == nil, activity != "interrupted", status == "open" || status == "active"
+        else { return nil }
+        return cardWait.words
+    }
     public struct StartAttempt: Decodable, Sendable {
         public let phase: String
         /// When the attempt was accepted, for the record's slow-start line; absent from an older Mac.

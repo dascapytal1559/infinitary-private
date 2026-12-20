@@ -547,6 +547,13 @@ data class PhoneTask(
     /** A question, or a step, whose only card waits for work: open, and asking the captain nothing. */
     internal val questionWaits: Boolean get() = status == "open" && cardWait != null && waitingCardId == null
 
+    /**
+     * What its card waits for, as its row's line says it (the Mac's `cardWaitLineOf`); interrupted work keeps its own
+     * reading, since the wait would hide that it needs Continue.
+     */
+    val cardWaitLine: String?
+        get() = cardWait?.takeIf { waitingCardId == null && activity != "interrupted" && (status == "open" || status == "active") }?.words
+
     val state: String
         get() {
             if (status == "done") return PhoneMessages.phoneWorkStateDone()

@@ -88,6 +88,21 @@ export type TaskStatusInput = Pick<
   };
 
 /**
+ * What a row whose card waits for work says it waits for: its status reason
+ * and the line under it on the Mac and both phones (docs/card-threads.md, "A
+ * card that waits for work"). Interrupted work keeps its own reading, since
+ * the wait would hide that it needs Continue.
+ */
+export function cardWaitLineOf(
+  task: Pick<TaskStatusInput, "status" | "activity" | "waitingCardId" | "cardWait">,
+): string | undefined {
+  if (!task.cardWait || task.waitingCardId || task.activity === "interrupted") return undefined;
+  return task.status === "open" || task.status === "active"
+    ? cardWaitWords(task.cardWait.on)
+    : undefined;
+}
+
+/**
  * Open work's status words, most pressing first: the order a parent's
  * sentence counts its open parts in, and the word it reads from them
  * (INF-6805's plan, items 2 and piece 2).
@@ -185,9 +200,9 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
       task.requiredAction?.result ?? (task.closedReason === "failed" ? "Failed" : ""),
     );
   }
+  const cardWait = cardWaitLineOf(task);
   // Off the captain's stack until that work ends, whatever kind of row the card is on.
-  if (task.status === "open" && task.cardWait && !task.waitingCardId)
-    return reading("queued", cardWaitWords(task.cardWait.on));
+  if (task.status === "open" && cardWait) return reading("queued", cardWait);
   if (task.requiredAction) {
     const words = stepStatusWords(task.requiredAction);
     // A held step waits on the captain only while a card or an answer of it is theirs to act on.
@@ -281,10 +296,8 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
         !task.workPosture.crashHeld)
       ? task.waitChain
       : undefined;
-  // Interrupted work keeps its own reading: the wait would hide that it needs Continue.
-  const cardWait = task.activity === "interrupted" ? undefined : task.cardWait;
   const reason = cardWait
-    ? cardWaitWords(cardWait.on)
+    ? cardWait
     : chain
       ? waitChainWords(chain, now)
       : dependency

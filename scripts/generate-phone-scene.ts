@@ -861,8 +861,17 @@ try {
       row(2961, "Merge the search fix", { ...started(30),
         ...posture({ state: "idle", reason: "inactive", outside: "@bob", review: { state: "changes", who: "@bob" } }) }),
     ], projects: [project("p-inf", "INF", "Infinitary", "infinitary")] };
+    // INF-393's plan, "Places and words": a row whose card waits for work lists under Queued or Working and says what
+    // the card waits for on its wait line; interrupted work keeps its own reading.
+    const cardsWaiting = { at: now, tasks: [
+      row(2970, "Which export first?", { kind: "decision", cardWait: cardWait("INF-2972") }),
+      row(2971, "Choose the export's columns", { ...started(30), ...idle("inactive"), cardWait: cardWait(null, "INF-2970") }),
+      row(2973, "Name the export file", { ...started(20), activity: "interrupted", cardWait: cardWait("INF-2972") }),
+      row(2972, "Fix the export", { ...started(10), ...running }),
+    ], projects: [project("p-inf", "INF", "Infinitary", "infinitary")] };
     return { readings: [read("several projects", several, "", []), read("one project", single, "", []),
       read("tasks resting at Working's end", resting, "", []),
+      read("cards waiting for work", cardsWaiting, "", []),
       read("a search", several, "HARBOUR", earlier),
       read("the tag row", oneTagged, "", []),
       read("a tag", oneTagged, "", [], "tag-bug"),

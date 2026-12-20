@@ -88,10 +88,11 @@ public struct PhoneTaskList: Sendable {
             guard let rest = row.rest, let at = rows.firstIndex(where: { $0.id == row.id }) else { return nil }
             return at == 0 || rows[at - 1].rest != rest ? rest : nil
         }
-        /// The home's dated wait line, under a Queued row, a pinned one that would list there, and any row whose start
-        /// failed, which says why in Backlog too, as on the Mac.
+        /// The wait line under a row, as on the Mac: what its card waits for, wherever the row lists; otherwise the
+        /// home's dated wait, under a Queued row, a pinned one that would list there, and any row whose start failed,
+        /// which says why in Backlog too.
         public func waitLine(of task: PhoneTask) -> String? {
-            (home(of: task) == .queued || task.startNotice != nil) && task.status == "open" ? task.queueWait?.line : nil
+            task.cardWaitLine ?? ((home(of: task) == .queued || task.startNotice != nil) && task.status == "open" ? task.queueWait?.line : nil)
         }
     }
 

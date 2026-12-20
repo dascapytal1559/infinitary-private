@@ -218,7 +218,8 @@ The saved row keeps `close-out` in its `awaiting` column beside `waits_for_json`
 While it waits:
 
 - The stack, Waiting on you and its counts, the phones' stack and the notification badge leave it out, and nothing nudges its task.
-- Its task's row reads the wait in place of its reason: "Waiting for INF-12" for a task, "Waiting for your answer on INF-12" for another card, and both where it waits for both (`cardWaitWords`, `src/shared/cardWait.ts`; `TaskView.cardWait`).
+- Its task's row reads the wait in place of its reason, and on its wait line under the title on the Mac and both phones, under Queued or Working alike: "Waiting for INF-12" for a task, "Waiting for your answer on INF-12" for another card, and both where it waits for both (`cardWaitWords`, `src/shared/cardWait.ts`; `cardWaitLineOf`, `src/shared/taskPresentation.ts`; `TaskView.cardWait`).
+  Interrupted work keeps its own reason and no wait line, since the wait would hide that it needs Continue.
   A first mate card's row is under Queued and a crewmate's under Working, where that crewmate's task already is.
 - Its thread ends with that line and "You can still choose now.", in the waiting line's place and never beside `working`.
 - The card list folds it at its foot with the other cards that wait, under their count.

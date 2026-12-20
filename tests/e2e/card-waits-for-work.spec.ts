@@ -185,6 +185,8 @@ async function expectWaiting(page: Page, card: (typeof ALL)[number], group: NowG
     new RegExp(`${WAIT_WORDS}$`),
     { timeout: 30_000 },
   );
+  // INF-393's plan draws the wait on a line of its own under the row's title.
+  await expect(nowRow(page, card.key).locator("[data-now-queue-wait]")).toHaveText(WAIT_WORDS);
 }
 
 test("three replied cards leave Waiting on you for the work they name, through a restart, and return when it closes", async () => {
@@ -199,7 +201,9 @@ test("three replied cards leave Waiting on you for the work they name, through a
     await resizeWindow(app, page, { width: 1280, height: 860 });
     await expandDock(page, "now");
     await showCard(page, FIRST.title);
-    expect((await groupKeys(page, "waiting")).sort()).toEqual(ALL.map(({ key }) => key).sort());
+    await expect
+      .poll(async () => (await groupKeys(page, "waiting")).sort())
+      .toEqual(ALL.map(({ key }) => key).sort());
     if (evidence) await windowShot(page, join(evidence, "1-three-waiting-on-you.png"));
 
     // An answer that names no wait leaves the card where it was.

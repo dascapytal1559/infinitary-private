@@ -57,7 +57,7 @@ struct PhoneTaskListTests {
 
     @Test func theListReadsAsTheMacsTasksPanel() throws {
         let all = try readings()
-        #expect(all.count == 13)
+        #expect(all.count == 14)
         for reading in all {
             let list = PhoneTaskList(board: reading.board, cards: [], query: reading.query, tag: reading.tag, earlier: reading.earlier,
                                      project: reading.project)
