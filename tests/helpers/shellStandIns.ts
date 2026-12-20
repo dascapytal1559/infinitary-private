@@ -16,6 +16,7 @@ import type { DeviceKind } from "@shared/devices";
 import { type CoreInvokeChannel, HOME_CAPABILITIES } from "@shared/ipc";
 import { DEFAULT_SAVED_KEYMAP, type SavedKeymap } from "@shared/keymap";
 import { UNMANAGED } from "@shared/managedPolicy";
+import type { NotifyCards } from "@shared/notificationsSetting";
 import type { PanelSettingName } from "@shared/panelSettingNames";
 import { panelSettingsNow } from "@shared/panelSettings";
 import type { PanelFiles } from "@shared/personal/panelFiles";
@@ -67,8 +68,13 @@ export async function otherMac(
   pairingOptions: { joinsFromAnotherMac?: boolean } = {},
 ) {
   const asked: string[] = [];
-  /** What its stage shows, and its own Notifications switch. */
-  const stage = { cards: [] as Card[], notifications: true, panel: null as PanelFiles };
+  /** What its stage shows, and its own notification choice: every card unless a test picks. */
+  const stage = {
+    cards: [] as Card[],
+    notifications: true,
+    notifyCards: "every" as NotifyCards,
+    panel: null as PanelFiles,
+  };
   /** Its task browsers: each page's watchers, and the room each asked for. */
   const pages = {
     sinks: new Map<string, Set<BrowserFrameSink>>(),
@@ -139,6 +145,8 @@ export async function otherMac(
       return { status: 200, page: "Signed in to Google." };
     }
     if (channel === "inf:settings:notifications:get") return stage.notifications;
+    if (channel === "inf:settings:notifications:cards")
+      return { enabled: stage.notifications, cards: stage.notifyCards };
     // A panel's settings, each line read from its own current answer, as the core reads them.
     if (channel === "inf:settings:current")
       return panelSettingsNow((args as [PanelSettingName[]])[0], (name) =>

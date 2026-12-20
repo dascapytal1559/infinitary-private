@@ -54,6 +54,7 @@ import {
   servedUntil,
 } from "./knowledge";
 import { reasoningChoiceSchema, slotSchema } from "./modelSlots";
+import { type NotificationsSetting, notifyCardsSchema } from "./notificationsSetting";
 import { panelLines } from "./panelActions";
 import { phoneOffer } from "./phoneInviteOffer";
 import { AUTOMATIC_COMPUTER } from "./placement";
@@ -1496,12 +1497,24 @@ const actionLines = {
     area: "general",
     tier: "asked",
     change: "inf:settings:notifications:set",
-    current: "inf:settings:notifications:get",
-    value: z.strictObject({ enabled: z.boolean() }),
-    line: "Turn notifications on or off when asked.",
-    toRequest: (v) => [v.enabled],
-    readValue: enabledValue,
-    done: (v) => `notifications ${v.enabled ? "on" : "off"}`,
+    current: "inf:settings:notifications:cards",
+    value: z
+      .strictObject({ enabled: z.boolean().optional(), cards: notifyCardsSchema.optional() })
+      .refine((v) => v.enabled !== undefined || v.cards !== undefined, {
+        // i18n-exempt: served to the first mate, a model, never shown
+        message: "Name enabled, cards or both.",
+      }),
+    line: "Choose which cards notify on the captain's computers when asked: cards priority (priority cards alone) or every, either of which turns notifications on; enabled false for none. Only a priority card plays a sound. Phones follow their own setting.",
+    toRequest: (v) => withOptional([v.enabled ?? true], v.cards),
+    readValue: (c) => {
+      const { enabled, cards } = c as NotificationsSetting;
+      return { enabled, cards };
+    },
+    done: (v) => {
+      if (v.enabled === false) return "notifications off";
+      if (v.cards === undefined) return "notifications on";
+      return `notifications on for ${v.cards === "every" ? "every card" : "priority cards only"}`;
+    },
   },
   runbook: {
     area: "intelligence",

@@ -6,6 +6,7 @@ import { dictationSettingsSchema } from "../dictation";
 import { hookFileTextSchema, hooksChangeSchema, hooksViewSchema } from "../hooks";
 import { imageGenerationRowSchema, imageGenerationViewSchema } from "../imageGeneration";
 import { managedPolicySchema } from "../managedPolicy";
+import { notificationsSettingSchema, notifyCardsSchema } from "../notificationsSetting";
 import {
   outputReportAnswerSchema,
   outputReportPreviewSchema,
@@ -619,11 +620,19 @@ export const settingsChannels = {
     request: z.tuple([]),
     response: z.boolean(),
   },
+  // With which cards notify (`notification-cards.md`); the read above is on or off alone.
+  "inf:settings:notifications:cards": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: notificationsSettingSchema,
+  },
   "inf:settings:notifications:set": {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([z.boolean()]),
+    request: z.tuple([z.boolean(), notifyCardsSchema.optional()]),
     response: z.boolean(),
   },
 } as const satisfies Record<string, ChannelDeclaration>;

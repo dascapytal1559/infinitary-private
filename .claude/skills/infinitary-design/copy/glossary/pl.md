@@ -199,6 +199,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | PR #N | PR #N | Stays as is, in mono. |
 | Premium / Hard / Normal / Simple (a task's level), Difficulty | Premium / Trudne / Zwykłe / Proste, Trudność | How hard the task is, agreeing with "zadanie"; never a reasoning word. |
 | preset (keyboard) | zestaw | "Zestaw skrótów klawiszowych" where the sentence needs it. |
+| priority card | karta priorytetowa | The card the first mate puts first; only it plays a sound. |
 | priority: urgent / high / normal / low (a task's) | Pilny / Wysoki / Zwykły / Niski | Agrees with "priorytet"; the record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | project | projekt | |
 | project files (a repository's `.infinitary` folder) | pliki projektu | The docs page and glossary entry for the folder. |

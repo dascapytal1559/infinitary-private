@@ -983,6 +983,7 @@ describe("a first mate started by a command, controlled from another computer", 
   // The captain's answer notifications=window: "This computer's window,
   // while Infinitary is running; the run never posts".
   it("posts no notification from its own program", async () => {
+    await core.dispatch("inf:settings:notifications:set", [true, "every"]);
     const cardPushes: Card[][] = [];
     const detach = core.events.subscribe((channel, payload) => {
       if (channel === "inf:cards") cardPushes.push(payload as Card[]);

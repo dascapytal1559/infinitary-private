@@ -183,6 +183,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | polkit authentication agent (Linux, the desktop program that asks for the password) | polkit認証エージェント | The technical name Linux guides use; never an AI agent. |
 | PR #N | PR #N | Kept as the identifier, in mono. |
 | Premium / Hard / Normal / Simple (a task's level), Difficulty | プレミアム / 難しい / 普通 / 簡単, 難易度 | How hard the task is, never a reasoning word. |
+| priority card | 最優先カード | The card the first mate puts first; only it plays a sound. |
 | priority: urgent / high / normal / low (a task's) | 緊急 / 高 / 通常 / 低 | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | private network | プライベートネットワーク | A network that joins computers wherever they are. |
 | project | プロジェクト | Standard. |

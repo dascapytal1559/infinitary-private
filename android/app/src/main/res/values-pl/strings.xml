@@ -7014,7 +7014,10 @@
     <string name="settingsGeneralModelDescription">Model, którym odpowiada sam pierwszy oficer. Tryb Auto próbuje twoich modeli do zadań trudnych, potem zwykłych, premium i na końcu prostych, we wszystkich twoich subskrypcjach; zmiana zaczyna działać w najbliższej bezczynnej chwili.</string>
     <string name="settingsGeneralModelStranded">%1$s – nie może obsługiwać twojego pierwszego oficera</string>
     <string name="settingsGeneralNotify">Powiadamiaj mnie, gdy pierwszy oficer mnie potrzebuje</string>
-    <string name="settingsGeneralNotifyDescription">Ciche powiadomienie na twoich komputerach o decyzjach i raportach, gdy okno jest w tle. Telefony i tablety korzystają z własnych ustawień powiadomień.</string>
+    <string name="settingsGeneralNotifyDescription">Na twoich komputerach, gdy okno jest w tle. Dźwięk odtwarza tylko karta priorytetowa. Telefony i tablety korzystają z własnych ustawień powiadomień.</string>
+    <string name="settingsGeneralNotifyEvery">Każda karta</string>
+    <string name="settingsGeneralNotifyOff">Wyłączone</string>
+    <string name="settingsGeneralNotifyPriority">Tylko karty priorytetowe</string>
     <string name="settingsGeneralPurge">Usuń trwale dane zadań</string>
     <string name="settingsGeneralPurgeButton">Usuń trwale</string>
     <string name="settingsGeneralPurgeConfirm">Potwierdź trwałe usunięcie</string>

@@ -898,8 +898,8 @@ describe("a phone's cards reach it sealed through the push relay", () => {
       expect(tokens()).not.toContain(ipadPushes.token);
       expect(macShown).toEqual([]);
 
-      // The switch on again: this computer shows its own notifications.
-      await core.dispatch("inf:settings:notifications:set", [true]);
+      // On again for every card: this computer shows its own notifications.
+      await core.dispatch("inf:settings:notifications:set", [true, "every"]);
       await card("card-switch-on", "Shown here with the switch on");
       await waitFor(() => toIphone().includes("card-switch-on"), 10_000);
       expect(toIphone()).toEqual([
@@ -912,7 +912,7 @@ describe("a phone's cards reach it sealed through the push relay", () => {
     } finally {
       macShows = false;
       detach();
-      await core.dispatch("inf:settings:notifications:set", [true]);
+      await core.dispatch("inf:settings:notifications:set", [true, "priority"]);
       await mac.close();
       await iphone.phone.close();
       await ipad.phone.close();

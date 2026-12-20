@@ -192,6 +192,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | PR #N | PR #N | Kept as is, in mono. |
 | Premium / Hard / Normal / Simple (a task's level), Difficulty | ممتاز / صعبة / عادية / بسيطة, الصعوبة | How hard the task is, never a reasoning word. |
 | preset (keyboard) | الإعداد المسبق | |
+| priority card | بطاقة ذات أولوية | The card the first mate puts first; only it plays a sound. |
 | priority: urgent / high / normal / low (a task's) | عاجلة / عالية / عادية / منخفضة | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | project | مشروع | Plural "مشاريع". |
 | project files (a repository's `.infinitary` folder) | ملفات المشروع | The docs page and glossary entry for the folder. |

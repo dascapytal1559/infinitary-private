@@ -1188,8 +1188,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     ...plainSettingsChannels(services),
     "inf:settings:notifications:get": () => services.settings.getNotificationsEnabled(),
 
-    "inf:settings:notifications:set": (enabled) => {
-      services.settings.setNotificationsEnabled(enabled);
+    "inf:settings:notifications:cards": () => services.settings.getNotifications(),
+
+    "inf:settings:notifications:set": (enabled, cards) => {
+      services.settings.setNotifications(enabled, cards);
       return services.settings.getNotificationsEnabled();
     },
 

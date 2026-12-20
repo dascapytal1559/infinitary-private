@@ -1,3 +1,4 @@
+import { postsNotice } from "@shared/notificationsSetting";
 import { PHONE_PUSH_RELAY } from "@shared/phonePush";
 import type { TaskBoard } from "@shared/tasks";
 import type { HostCapabilities } from "./host";
@@ -31,7 +32,7 @@ export function startHomeNotifier({
   homeName,
 }: {
   host: Pick<HostCapabilities, "notifications">;
-  settings: Pick<SettingsStore, "getNotificationsEnabled">;
+  settings: Pick<SettingsStore, "getNotifications">;
   devices: Parameters<typeof cardNotifiers>[0]["phones"];
   /** A stand-in relay for development and end-to-end runs; absent, Infinitary's own. */
   relayUrl: string | undefined;
@@ -50,7 +51,7 @@ export function startHomeNotifier({
   const notifier = cardNotifiers({
     notifications: host.notifications,
     someoneHere,
-    switchedOn: () => settings.getNotificationsEnabled(),
+    switchedOn: (notice) => postsNotice(settings.getNotifications(), notice),
     phones: devices,
     relay: relayUrl ?? PHONE_PUSH_RELAY,
     direct: phonePushKeys,

@@ -1,4 +1,5 @@
 import type { ActionName } from "./actions";
+import type { NotificationsSetting } from "./notificationsSetting";
 import type { PanelSettingName } from "./panelSettingNames";
 import {
   ambientMusicValue,
@@ -57,7 +58,8 @@ const readable = {
   "queued-rows": { value: queuedRowsValue },
   // A momentary hush stays inside the window; a pause is saved, so it reads.
   "ambient-music": { value: (c) => ({ ...ambientMusicValue(c), ...ambientPausedValue(c) }) },
-  notifications: { value: enabledValue },
+  // On or off alone: the panel contract names no card choice.
+  notifications: { value: (c) => ({ enabled: (c as NotificationsSetting).enabled }) },
   "cost-limit": { value: costLimitValue },
   "summary-point": { value: (c) => ({ point: (c as SummaryPointView).point }) },
   "personal-resources": { value: enabledValue },

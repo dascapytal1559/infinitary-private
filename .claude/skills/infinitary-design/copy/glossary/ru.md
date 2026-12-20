@@ -204,6 +204,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | PR #N | PR #N | Stays as is, in mono. |
 | Premium / Hard / Normal / Simple (a task's level), Difficulty | Премиум / Сложная / Обычная / Простая, Сложность | How hard the task is, agreeing with "задача"; never a reasoning word. |
 | preset (keyboard) | набор | "Набор сочетаний клавиш" where the sentence needs it. |
+| priority card | приоритетная карточка | The card the first mate puts first; only it plays a sound. |
 | priority: urgent / high / normal / low (a task's) | Срочно / Высокий / Обычный / Низкий | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | project | проект | |
 | project files (a repository's .infinitary folder) | файлы проекта | The docs site page and glossary entry; the folder name stays `.infinitary`. |

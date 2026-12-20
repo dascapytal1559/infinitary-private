@@ -30,7 +30,7 @@ import { ElementType, parseDocument } from "htmlparser2";
  */
 
 export type CardNotifierOptions = {
-  /** The user's toggle (default on). */
+  /** False where nothing can be shown at all: no notice is made. */
   enabled: () => boolean;
   /** True while any app window is focused; focused means no notification. */
   focused: () => boolean;

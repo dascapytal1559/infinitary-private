@@ -1545,6 +1545,7 @@ describe("the core, driven with no Electron in the process", () => {
     try {
       const { broadcastEvent, supervisor } = core.services;
       const event: FmEvent = { type: "firstmate_emote", emote: "nod" };
+      await core.dispatch("inf:settings:notifications:set", [true, "every"]);
       supervisor.cards.hostCards.addSystemNoteCard(cardId, "Core test", "A note body.");
       broadcastEvent(event);
       await waitFor(() => staying.cardPushes.some(hasCard));

@@ -1,6 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { DECISION_MODEL_CATALOG } from "../../src/shared/decisions";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { offeringKey, STARTER_SLOTS } from "../../src/shared/modelSlots";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedAccountAuth, seedAccountRegistry, seedAccountStore } from "./accountFixtures";
@@ -51,9 +52,11 @@ for (const theme of ["dark"] as const) {
       await boxLoginItems(app);
       await setThemeViaSettings(page, theme, { close: false });
       const notify = settingRow(page, "notifications");
+      const priorityOnly = notify.getByRole("radio", { name: m.settingsGeneralNotifyPriority() });
+      const off = notify.getByRole("radio", { name: m.settingsGeneralNotifyOff(), exact: true });
       const login = settingRow(page, "start-at-login");
       const dock = settingRow(page, "show-in-dock");
-      await expect(notify.getByRole("switch")).toBeChecked();
+      await expect(priorityOnly).toBeChecked();
       await expect(login.getByRole("switch")).not.toBeChecked();
       // Show in dock is the Mac's: Settings offers it only beside a Dock.
       if (THIS_DESKTOP.dock) await expect(dock.getByRole("switch")).toBeChecked();
@@ -63,26 +66,26 @@ for (const theme of ["dark"] as const) {
       }));
 
       await refuseNext(app, "inf:settings:notifications:set", false, REFUSAL, true);
-      await notify.getByRole("switch").click();
-      await expect(notify.getByRole("switch")).toBeDisabled();
+      await off.click();
+      await expect(off).toBeDisabled();
       await releaseSave(app);
       await assertRefusal(notify.getByRole("alert"), REFUSAL);
-      await expect(notify.getByRole("switch")).toBeChecked();
+      await expect(priorityOnly).toBeChecked();
       expect(await page.evaluate(() => window.infinitary.settings.getNotifications())).toBe(
         before.notifications,
       );
       await page.screenshot({ path: test.info().outputPath(`notifications-${theme}.png`) });
       const notificationsFailure = await notify.getByRole("alert").textContent();
       await refuseNext(app, "inf:settings:notifications:set");
-      await refuseNext(app, "inf:settings:notifications:get");
-      await notify.getByRole("switch").click();
+      await refuseNext(app, "inf:settings:notifications:cards");
+      await off.click();
       await assertRefusal(notify.getByRole("alert"));
       await expect(notify.getByRole("alert")).not.toHaveText(notificationsFailure ?? "");
-      await expect(notify.getByRole("switch")).toBeChecked();
+      await expect(priorityOnly).toBeChecked();
       const recoveryFailure = await notify.getByRole("alert").textContent();
       await page.screenshot({ path: test.info().outputPath(`recovery-${theme}.png`) });
-      await notify.getByRole("switch").click();
-      await expect(notify.getByRole("switch")).not.toBeChecked();
+      await off.click();
+      await expect(off).toBeChecked();
       await expect(notify.getByRole("alert")).toHaveCount(0);
       expect(await page.evaluate(() => window.infinitary.settings.getNotifications())).toBe(false);
 
@@ -116,7 +119,7 @@ for (const theme of ["dark"] as const) {
       // Reopening reads the saved values, rather than the previous component's state.
       await page.keyboard.press("Escape");
       await page.getByRole("button", { name: "Settings", exact: true }).click();
-      await expect(notify.getByRole("switch")).not.toBeChecked();
+      await expect(off).toBeChecked();
       await expect(login.getByRole("switch")).toBeChecked();
       if (THIS_DESKTOP.dock) await expect(dock.getByRole("switch")).toBeChecked();
       saveEvidence(`general-${theme}`, {

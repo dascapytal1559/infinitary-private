@@ -464,6 +464,37 @@ describe("the core, driven with no Electron in the process", () => {
     ]);
   });
 
+  // The captain: "build notification settings as well, so we can choose", by asking too.
+  it("chooses which cards notify when the captain asks the first mate", async () => {
+    const change = createAppTools({
+      dispatch: core.dispatch,
+      actor: () => ({ kind: "firstmate", wake: "captain" }),
+    }).find((tool) => tool.name === "app_change");
+    if (!change) throw new Error("Missing app_change");
+    const ask = async (value: Record<string, unknown>) =>
+      JSON.parse((await change.run({ action: "notifications", value, evidence: "asked" })).text)
+        .current;
+    const choice = () => core.dispatch("inf:settings:notifications:cards", []);
+    expect(await choice()).toEqual({ enabled: true, cards: "priority" });
+    try {
+      expect(await ask({ cards: "every" })).toEqual({ enabled: true, cards: "every" });
+      expect(await choice()).toEqual({ enabled: true, cards: "every" });
+      expect(await ask({ enabled: false })).toEqual({ enabled: false, cards: "every" });
+      // Turned back on with no cards named, the earlier choice stands.
+      expect(await ask({ enabled: true })).toEqual({ enabled: true, cards: "every" });
+      expect(await ask({ enabled: false })).toEqual({ enabled: false, cards: "every" });
+      // Naming cards turns notifications on.
+      expect(await ask({ cards: "priority" })).toEqual({ enabled: true, cards: "priority" });
+      const lines = (await core.dispatch("inf:feed:recent", [])).map((line) => line.text);
+      expect(lines).toContain("First mate · notifications on for every card");
+      expect(lines).toContain("First mate · notifications on for priority cards only");
+      const refused = await change.run({ action: "notifications", value: {}, evidence: "asked" });
+      expect(refused.text).toContain("Name enabled, cards or both.");
+    } finally {
+      await core.dispatch("inf:settings:notifications:set", [true, "priority"]);
+    }
+  });
+
   it("shares catalog changes, refusals and one trail per actor through the real core", async () => {
     const events: FmEvent[] = [];
     const detach = core.events.subscribe((channel, payload) => {
@@ -500,7 +531,11 @@ describe("the core, driven with no Electron in the process", () => {
       recent.some((line) => line.text === `Captain · notifications ${initial ? "off" : "on"}`),
     ).toBe(true);
     expect(
-      recent.some((line) => line.text === `First mate · notifications ${initial ? "on" : "off"}`),
+      recent.some(
+        (line) =>
+          line.text ===
+          `First mate · notifications ${initial ? "on for priority cards only" : "off"}`,
+      ),
     ).toBe(true);
     await change.run({
       action: "notifications",

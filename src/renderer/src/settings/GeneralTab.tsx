@@ -9,12 +9,13 @@ import {
   dictationKeySchema,
 } from "@shared/dictation";
 import * as m from "@shared/i18n/messages.generated";
+import type { NotifyCards } from "@shared/notificationsSetting";
 import { catalogEntry, catalogServesRole } from "@shared/providers";
 import type { PiModelRefView } from "@shared/quota";
 import type { PresenceSettings } from "@shared/update";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { useShellStore } from "../app/store";
-import { Button, Input, KeyCap, Switch } from "../design";
+import { Button, GroupedPills, Input, KeyCap, Switch } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { isView } from "../devices/viewWords";
 import { CardLinksSection } from "./CardLinksSection";
@@ -543,7 +544,7 @@ export function GeneralTab() {
   // Presence (D-17): dock on, start-at-login off by default; both live in
   // main (login item with the OS, dock visibility persisted).
   const presenceSave = useSettingSave(() => window.infinitary.presence.get());
-  const notificationSave = useSettingSave(() => window.infinitary.settings.getNotifications());
+  const notificationSave = useSettingSave(() => window.infinitary.settings.getNotificationCards());
   const [presenceField, setPresenceField] = useState<keyof PresenceSettings>("startAtLogin");
   const presence = presenceSave.value;
   const notifications = notificationSave.value;
@@ -575,8 +576,13 @@ export function GeneralTab() {
     };
   }, []);
 
-  const saveNotifications = (enabled: boolean) => {
-    void notificationSave.save(() => window.infinitary.settings.setNotifications(enabled));
+  const saveNotifications = (choice: NotifyCards | "off") => {
+    void notificationSave.save(async () => {
+      const { settings } = window.infinitary;
+      if (choice === "off") await settings.setNotifications(false);
+      else await settings.setNotifications(true, choice);
+      return settings.getNotificationCards();
+    });
   };
 
   const savePresence = (next: PresenceSettings, field: keyof PresenceSettings) => {
@@ -660,9 +666,18 @@ export function GeneralTab() {
           title={m.settingsGeneralNotify()}
           description={m.settingsGeneralNotifyDescription()}
           control={
-            <Switch
-              checked={notifications ?? true}
+            <GroupedPills
+              name={m.settingsGeneralNotify()}
+              htmlName="notifications"
+              value={
+                notifications?.enabled === false ? "off" : (notifications?.cards ?? "priority")
+              }
               disabled={notifications === null || notificationSave.saving}
+              options={[
+                { value: "priority", label: m.settingsGeneralNotifyPriority() },
+                { value: "every", label: m.settingsGeneralNotifyEvery() },
+                { value: "off", label: m.settingsGeneralNotifyOff() },
+              ]}
               onChange={saveNotifications}
             />
           }

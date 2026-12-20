@@ -43,6 +43,7 @@ import { launchMarks } from "./launchMarks";
 import { type OwnedRun, sameRun } from "./runCommand";
 import type { RunStatus } from "./runStatus";
 import { LocalWindow, type LocalWindowOptions } from "./view/localWindow";
+import { notificationArgsFor, notificationCardsFrom } from "./view/notificationCards";
 import { answerOwnApp, OWN_APP } from "./view/ownApp";
 import { ViewLook } from "./view/viewLook";
 import { ViewNotices } from "./view/viewNotices";
@@ -323,8 +324,10 @@ export class BesideWindow {
         });
       },
     };
-    this.notices = new ViewNotices(options.notifications, (channel, args) =>
-      this.window.dispatch(channel, args),
+    this.notices = new ViewNotices(
+      options.notifications,
+      (channel, args) => this.window.dispatch(channel, args),
+      () => this.window.homeChanges(),
     );
     this.window = new LocalWindow({
       door: beside.door,
@@ -672,6 +675,20 @@ export class BesideWindow {
       case "inf:settings:layout:set": {
         const layout = await this.ask("inf:settings:layout:set", rawArgs);
         return this.look.followLayout(layout) as InvokeResponse<C>;
+      }
+      case "inf:settings:notifications:cards": {
+        if (this.held) await this.held;
+        return (await notificationCardsFrom(this.window.homeChanges(), (asked, args) =>
+          this.window.dispatch(asked, args),
+        )) as InvokeResponse<C>;
+      }
+      case "inf:settings:notifications:set": {
+        if (this.held) await this.held;
+        return this.ask(
+          channel,
+          notificationArgsFor(channel, rawArgs, this.window.homeChanges()),
+          viewer,
+        );
       }
       // A first mate from before the one list keeps its own in its look, so Remove
       // takes nothing there: the appearance save that follows carries the shorter list.

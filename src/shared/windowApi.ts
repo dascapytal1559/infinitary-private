@@ -134,6 +134,7 @@ import type { ModelCheck } from "./modelCheck";
 import type { ModelSlotsView, ReasoningChoice, Slot } from "./modelSlots";
 import type { SwitchOptions } from "./modelSwitch";
 import type { NearbyMacsView } from "./nearbyMacs";
+import type { NotificationsSetting, NotifyCards } from "./notificationsSetting";
 import type { ObserveSessionDetail, ObserveSessionSummary } from "./observe";
 import type { OwnList, OwnListRemoval } from "./ownList";
 import type { UpdateAsked } from "./ownWindow";
@@ -1127,7 +1128,10 @@ export type FirstmateApi = {
     addWebSearchService: (service: SearchService, key: string) => Promise<WebSearchAdded>;
     removeWebSearchService: (service: SearchService) => Promise<WebSearchView>;
     getNotifications: () => Promise<boolean>;
-    setNotifications: (enabled: boolean) => Promise<boolean>;
+    /** With which cards notify while on. */
+    getNotificationCards: () => Promise<NotificationsSetting>;
+    /** Without `cards`, the cards chosen before stay. */
+    setNotifications: (enabled: boolean, cards?: NotifyCards) => Promise<boolean>;
     getAppearance: () => Promise<Appearance>;
     setAppearance: (appearance: Appearance) => Promise<Appearance>;
     /** Removes one own style or theme from the one list, so from every computer. */

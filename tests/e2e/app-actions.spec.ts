@@ -1,6 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { ACTIONS } from "@shared/actions";
+import * as m from "@shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedAccountAuth, seedAccountRegistry, seedAccountStore } from "./accountFixtures";
 import { waitForFirstmateIdle } from "./crew";
@@ -41,16 +42,18 @@ test("captain clicks and Firstmate catalog changes share persisted settings and 
     };
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await page.screenshot({ path: test.info().outputPath("before.png") });
-    const notifications = settingRow(page, "notifications").getByRole("switch");
-    await notifications.click();
+    const notifications = settingRow(page, "notifications");
+    await notifications
+      .getByRole("radio", { name: m.settingsGeneralNotifyOff(), exact: true })
+      .click();
     await expect
       .poll(() => page.evaluate(() => window.infinitary.settings.getNotifications()))
       .toBe(false);
     await page.keyboard.press("Escape");
     await expect(feedLine(page, ACTIONS.notifications.done({ enabled: false }))).toBeVisible();
     await page.screenshot({ path: test.info().outputPath("after-captain-click.png") });
-    await ask("notifications", { enabled: true });
-    await expect(feedLine(page, ACTIONS.notifications.done({ enabled: true }))).toBeVisible();
+    await ask("notifications", { cards: "every" });
+    await expect(feedLine(page, ACTIONS.notifications.done({ cards: "every" }))).toBeVisible();
     await waitForFirstmateIdle(page);
     await ask("window-wash", { strength: 42 });
     await expect
@@ -73,7 +76,9 @@ test("captain clicks and Firstmate catalog changes share persisted settings and 
     await waitForFirstmateIdle(page);
     await expect(page.locator("[data-card-layer]")).toHaveCount(0);
     await page.getByRole("button", { name: "Settings", exact: true }).click();
-    await expect(notifications).toHaveAttribute("aria-checked", "true");
+    await expect(
+      notifications.getByRole("radio", { name: m.settingsGeneralNotifyEvery(), exact: true }),
+    ).toBeChecked();
     await page.getByRole("tab", { name: "Appearance", exact: true }).click();
     // Settings offers the wash only on a window with the Mac's material.
     if (THIS_DESKTOP.material) {

@@ -59,6 +59,11 @@ import {
   savedServedStartersSchema,
   servedBaselinesSchema,
 } from "@shared/modelSlots";
+import {
+  type NotificationsSetting,
+  type NotifyCards,
+  notifyCardsSchema,
+} from "@shared/notificationsSetting";
 import { type OfferDecline, offerDeclinesSchema } from "@shared/offerAnswers";
 import { ownColorThemesSchema } from "@shared/ownColorThemes";
 import type { OwnList, OwnListChange } from "@shared/ownList";
@@ -1423,8 +1428,22 @@ export class SettingsStore {
     return this.get("notifications") !== false;
   }
 
-  setNotificationsEnabled(enabled: boolean): void {
+  /**
+   * On or off, and which cards notify while on: priority cards alone unless
+   * the person chose every card. Two keys, so a switch turned off before the
+   * choice existed stays off.
+   */
+  getNotifications(): NotificationsSetting {
+    const cards = notifyCardsSchema.safeParse(this.get("notification-cards"));
+    return {
+      enabled: this.getNotificationsEnabled(),
+      cards: cards.success ? cards.data : "priority",
+    };
+  }
+
+  setNotifications(enabled: boolean, cards?: NotifyCards): void {
     this.set("notifications", enabled);
+    if (cards) this.set("notification-cards", cards);
   }
 
   /**
