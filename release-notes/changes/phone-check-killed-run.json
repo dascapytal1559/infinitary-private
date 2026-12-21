@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-check-killed-run",
+      "reason": "Internal: a phone check's second test home ends with the run that started it, and the next check removes a killed run's simulators and scratch folders before it waits in the load line; only how the project is checked changes."
+    }
+  ]
+}

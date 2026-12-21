@@ -1642,10 +1642,11 @@ It fails naming the command and its minutes, and nothing is retried; a failed pa
 A diagnostic whose close passes its deadline is left and the rest of the clean-up goes on; the gate ends every process it still holds at its end, and the job still uploads its evidence.
 A simulator whose delete fails or passes its deadline is not tried again at the gate's end: the next gate on that Mac removes it, as below.
 So a screenshot that freezes a simulator, as one did for 3 hours 50 minutes in run 44682920550 when the test program could not start again, fails its check in minutes.
-A run that is killed, by a task stop or a restart, never reaches its own cleanup, so before its checks each gate removes what earlier runs left (`scripts/phone-leftovers.ts`, INF-1596).
+A run that is killed, by a task stop or a restart, never reaches its own cleanup, so each gate removes what earlier runs left (`scripts/phone-leftovers.ts`, INF-1596), before it asks for its place in the load line, where it can wait for hours, and again once it is admitted, for a run killed meanwhile.
 It deletes each simulator named `Infinitary isolated test`, shut down or booted, and each `infinitary-native-` scratch folder in its temporary folder that came into being before the earliest phone check process still running began.
 A gate makes both only after its process starts, so a running check's simulator and folder are never touched, nor a person's own simulator or another prefix's folder; the reading needs no record or age, so leftovers of runs before the sweep go the same way.
 It reads the process list itself, never through the command log the evidence keeps, and a removal that fails is reported while the gate goes on.
+The homes part's second home (`tests/helpers/phoneSecondHome.ts`) needs no sweep: the run that starts it holds its input open, so it closes and removes its own folders once that run ends, killed or not.
 Before its first simulator starts, each gate removes the pinned runtime's folder under `/Library/Developer/CoreSimulator/Caches/dyld/<Mac build>/` when that folder holds no cache (`removeEmptyPhoneSharedCache` in `scripts/phone-simulator.ts`, INF-2445).
 On the phone check's virtual Mac, which runs macOS 26.6, an obsolete cache build left that folder holding only its warning that the runtime ships its own cache.
 CoreSimulator still names such a folder as the simulator's cache folder: the simulator's processes fall back to the runtime's own cache, but its log never stores that cache's words.
