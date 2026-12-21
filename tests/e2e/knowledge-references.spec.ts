@@ -25,7 +25,7 @@ import { resizeWindow } from "./layout";
 import { promptInput } from "./prompt";
 import { openRecordMore, pressRow, recordCard, recordFrame } from "./rails";
 import { readKnowledgeData } from "./savedData";
-import { clickInBody, showCard, shownCard, shownCardFrame } from "./stack";
+import { clickInBody, showCard, shownCard, shownCardFrame, shownEntry } from "./stack";
 import { focusOn, typeInto, untilFocused } from "./windowKeys";
 
 /**
@@ -186,8 +186,9 @@ test("an answer's finding opens the inspector, a task's Knowledge used opens the
       expect(sent).toEqual([]);
       await expect(promptInput(page)).toHaveValue(`${words}Is it still true?`);
       // What the question is about stays in view beside the message box
-      // (docs/renderer.md, "Settings on the stage").
-      await expect(browserCard(page)).toBeVisible();
+      // (docs/renderer.md, "Settings on the stage"). Read in the shown
+      // entry: a card that is closing is still drawn while it leaves.
+      await expect(shownEntry(page).locator(browserCard(page))).toBeVisible();
     });
 
     await test.step("reading wrote no knowledge, declared no use and filed no task", async () => {
