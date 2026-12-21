@@ -121,11 +121,7 @@ import { answerPair } from "./pairRequest";
 import { phoneNamedPush } from "./phoneNamed";
 import { socketRoute } from "./remoteRoute";
 import { readBody } from "./requestBody";
-import {
-  type TerminalStepReads,
-  terminalReadsOf as terminalReadsFor,
-  terminalStepFrames,
-} from "./terminalStepCompatibility";
+import { terminalReadsOf as terminalReadsFor, terminalStepFrames } from "./terminalStepCompatibility";
 
 /** A phone says how long its catch-up took (`catch-up-shown.md`). */
 const CATCH_UP_SHOWN_CHANGE = contractChange(CATCH_UP_SHOWN);
