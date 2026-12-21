@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "android-project-names-test",
-      "reason": "Give the Android project names test a phone that chose By project itself, since a phone no longer copies its computer's grouping; no app behavior changes."
+      "reason": "Bring the Android project names test up to the app: its phone chooses By project itself and opens Appearance from the This phone side; no app behavior changes."
     }
   ]
 }

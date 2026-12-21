@@ -79,6 +79,7 @@ class PhoneProjectLabelsTest : PhoneScreenFixture() {
         compose.onAllNodesWithTag("crew-computer-project:website").assertCountEquals(1)
 
         compose.onNodeWithTag("settings-button").performClick()
+        compose.onNodeWithTag("settings-side-phone").performClick()
         compose.onNodeWithTag("settings-appearance").performClick()
         compose.onNodeWithTag("phone-project-labels-names").performScrollTo().performClick()
         compose.waitForIdle()
