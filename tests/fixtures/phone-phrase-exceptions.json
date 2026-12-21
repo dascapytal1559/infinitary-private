@@ -125,6 +125,18 @@
       ]
     },
     {
+      "reason": "The fork's Programs page in the phone's Settings, and the label over the message box naming the open Settings page or item, with the Knowledge tab it names, exist on the iPhone and iPad only (FORK.md); the Android app has none of them yet.",
+      "phrases": [
+        "composerOnScreen",
+        "composerOnScreenItem",
+        "knowledgePanelTabConcepts",
+        "knowledgePanelTabDirections",
+        "knowledgePanelTabFindings",
+        "knowledgePanelTabGraph",
+        "panelSettingsPrograms"
+      ]
+    },
+    {
       "reason": "iPhone and iPad list Share and From the link among the View menu's key commands, which a hardware keyboard's Command hold shows; Android reaches the same card bar buttons by Tab and keeps no command list row for them.",
       "phrases": ["commandCardsLinkInput", "commandCardsShare"]
     }
