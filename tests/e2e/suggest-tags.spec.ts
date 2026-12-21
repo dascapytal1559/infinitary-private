@@ -9,13 +9,15 @@ import { bubbleWords, yourBubble } from "./lastTurn";
 import { type LaunchedApp, launchApp } from "./launch";
 import { seedProject } from "./projectSeed";
 import { projectLine } from "./projects";
+import { promptInput } from "./prompt";
 import {
   SUGGEST_TAGS_CARD_TITLE,
   SUGGEST_TAGS_PROJECT,
   suggestTags,
 } from "./scenarios/suggestTags";
+import { hideSettings } from "./settings";
 import { shownCard } from "./stack";
-import { focusOn, pressKey, pressWindowKey } from "./windowKeys";
+import { focusOn, pressKey, pressWindowKey, untilFocused } from "./windowKeys";
 
 /**
  * The approved Suggest tags plan (docs/task-tags.md, "Suggesting tags"): a
@@ -77,10 +79,11 @@ test("Suggest tags in an empty Tags box asks the first mate by keys, with the pr
     await expect(suggest).toBeFocused();
   });
 
-  await test.step("Enter goes home with the person's message, and the first mate's card answers the press's note", async () => {
+  await test.step("Enter sends the person's message, and the first mate's card, behind Settings, answers the press's note", async () => {
     await page.keyboard.press("Enter");
-    await expect(tagsBox).toHaveCount(0);
     await expect(bubbleWords(yourBubble(page))).toHaveText(words);
+    await untilFocused(promptInput(page));
+    await hideSettings(page);
     await expect(shownCard(page, SUGGEST_TAGS_CARD_TITLE)).toBeVisible({ timeout: 60_000 });
   });
 });

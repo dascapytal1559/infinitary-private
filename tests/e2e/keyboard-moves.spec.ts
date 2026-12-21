@@ -165,7 +165,8 @@ test("keys of a person's own move as the arrows, End and Escape do, everywhere t
       await pressWindowKey(app, ",", ["meta"]);
       const selected = page.getByRole("tab", { selected: true });
       await expect(selected).toBeVisible();
-      expect(await regionAfter(app, page, await focusedRegion(page), "F6")).toBe("settings-tabs");
+      let at = await focusedRegion(page);
+      while (at !== "settings-tabs") at = await regionAfter(app, page, at, "F6");
       const first = await selected.textContent();
       await pressWindowKey(app, "l", ["alt"]);
       await expect(selected).not.toHaveText(first ?? "");

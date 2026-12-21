@@ -34,6 +34,7 @@ import {
 import { disposableCustody } from "../helpers/disposableCustody";
 import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody } from "./frames";
+import { resizeWindow } from "./layout";
 import { regionShot } from "./pictures";
 import { savedText } from "./savedText";
 import {
@@ -235,8 +236,15 @@ test("secure entry and an exact command meet at the app's trusted approval", asy
       (globalThis as SecretsJourneyGlobal).secretsJourney.confirmation = false;
     });
     await pressKey(card.getByRole("button", { name: SECRETS_WORDS.once, exact: true }), "Enter");
-    await expect(cardBody(page, title).getByRole("status")).toBeVisible();
+    // The answered card left Settings in front, so the unconfirmed request
+    // comes back behind it: Settings says so, and its button opens the card.
+    await expect(section).toContainText(m.secretsApprovalUnconfirmed());
     expect((await run(["status", requested.request])).state).toBe("waiting");
+    await pressKey(
+      section.getByRole("button", { name: SECRETS_WORDS.waiting, exact: true }),
+      "Enter",
+    );
+    await expect(cardBody(page, title).getByRole("status")).toBeVisible();
     await app.evaluate(() => {
       (globalThis as SecretsJourneyGlobal).secretsJourney.confirmation = true;
     });
@@ -375,6 +383,8 @@ test("ending bounded access makes the next exact read ask again", async () => {
     await runFromSearch(app, page, "settings.secrets");
     const end = section.getByRole("button", { name: SECRETS_WORDS.end, exact: true });
     await expect(end).toBeVisible();
+    // Tall enough for the whole section in one picture, inside the Settings card.
+    await resizeWindow(app, page, { width: 1200, height: 900 });
     await regionShot(section, testInfo.outputPath("bounded-read-active.png"));
     await pressKey(end, "Enter");
     await expect(end).toHaveCount(0);

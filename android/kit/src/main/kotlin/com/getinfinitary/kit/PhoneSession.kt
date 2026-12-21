@@ -210,7 +210,10 @@ class PhoneSession(
     private var olderComputer = false
     private var homeHearsShown = false
     private var homeLeavesClosed = false
-    /** Tasks showed Done, a search or a tag on this connection, so every board read brings the closed rows too. */
+    /**
+     * Tasks showed Done, a search or a tag, so every board read brings the closed rows too. It lasts for this connection,
+     * and past it while the board held still leaves them out.
+     */
     private var closedRowsWanted = false
     /** The computer hears a phone's plain words while it only reads (`messages-while-reading`, folded into major 16). */
     private var homeHearsWhileReading = false
@@ -533,6 +536,9 @@ class PhoneSession(
         awayEnd?.cancel(); awayEnd = null
         awayHeld = false
         showHeld()
+        // Kept here, not by `serve`: a stop on a quiet connection cancels the waiting receive, which throws past where
+        // `serve` keeps the reads still out, so the next replaying welcome would never send them again.
+        owed += pending.values
         generation += 1
         loop?.cancel(); loop = null
         endPause()
@@ -875,7 +881,8 @@ class PhoneSession(
         sceneObservations = major >= PhoneContract.sceneObservationsSince || PhoneContract.sceneObservations in changes
         cardNotes = folded || PhoneContract.cardAnnotations in changes
         homeLeavesClosed = folded || PhoneContract.boardWithoutClosed in changes
-        closedRowsWanted = false
+        // Tasks asks for the closed rows once, so an ask no read has answered yet carries over to this connection.
+        closedRowsWanted = closedRowsWanted && syncedBoard?.closedLeftOut != null
         homeHearsWhileReading = folded || PhoneContract.messagesWhileReading in changes
         homeHoldsTranscripts = PhoneContract.crewmateTranscriptHeld in changes
         homeReadsSkips = PhoneContract.cardAnswerSkipped in changes
@@ -916,7 +923,8 @@ class PhoneSession(
             _catchingUp.value = if (named && seq > sequence) PhoneCatchUp.Replay else null
             ready += initialReads
             markReady(PhoneContract.cards)
-            for (channel in owed.sorted()) {
+            val again = if (closedRowsWanted) owed + PhoneRequest.`board`.raw else owed
+            for (channel in again.sorted()) {
                 if (this.socket !== socket) return
                 refresh(channel, socket)
             }
@@ -985,7 +993,11 @@ class PhoneSession(
                         if (next == null) resyncBoard(delta, socket)
                         else if (next.seq != base.seq) {
                             syncedBoard = next; saw(PhoneSnapshot.Board(next))
-                            if (!replayed) supersede(PhoneRequest.`board`.raw)
+                            // A delta brings no closed row, so a read out for the rows this board leaves out still answers,
+                            // and the delta folds onto that answer (INF-3764).
+                            val closedRowsOut = closedRowsWanted && next.closedLeftOut != null && PhoneRequest.`board`.raw in pending.values
+                            if (!replayed && closedRowsOut) boardDeltasWaiting += delta
+                            else if (!replayed) supersede(PhoneRequest.`board`.raw)
                         }
                     }
                 }
@@ -1208,7 +1220,9 @@ class PhoneSession(
         if (closedRowsWanted) return
         closedRowsWanted = true
         val socket = socket ?: return
-        if (syncedBoard?.closedLeftOut == null || contact != PhoneReach.InReach) return
+        if (syncedBoard?.closedLeftOut == null) return
+        // Before this connection's welcome no board read has gone, and the one the welcome sends brings the closed rows.
+        if (PhoneRequest.`board`.raw !in pending.values && PhoneRequest.`board`.raw !in ready) return
         scope.launch { runCatching { refresh(PhoneRequest.`board`.raw, socket) }.onFailure { if (it is CancellationException) throw it } }
     }
 

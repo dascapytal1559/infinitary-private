@@ -48,6 +48,12 @@ const shownBox = () => box(document.querySelector(SHOWN_ENTRY));
 
 const gear = () => page.getByRole("button", { name: "Settings", exact: true });
 
+/** The lost-focus fallback looks on the next frame, so it has looked by the second. */
+const lostFocusLooked = () =>
+  new Promise<void>((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+  );
+
 async function openSettingsByGear(): Promise<void> {
   await userEvent.click(gear());
   await expect.poll(settingsCard).not.toBeNull();
@@ -191,10 +197,69 @@ test("Settings is one card on the stage above the message box", async () => {
   await expect.element(restore()).toBeVisible();
   await expect.poll(selectedTab).toBe("Usage");
 
+  // Section: focus lost inside Settings stays Settings' own to give back, as
+  // over the whole window: a row that asks a question disables its controls,
+  // then takes focus back only while nothing else holds it (INF-459: Forget's
+  // Keep secret left the keyboard in the message box).
+  const find = nav()?.querySelector<HTMLInputElement>("input");
+  if (!find) throw new Error("Settings drew no Find field");
+  find.focus();
+  find.disabled = true;
+  await lostFocusLooked();
+  expect(document.activeElement, "the message box leaves Settings' focus alone").toBe(
+    document.body,
+  );
+  find.disabled = false;
+
   // Section: Esc nothing in Settings used hides it, maximized as it opens, in one press.
   (page.getByRole("tab", { name: "Usage", exact: true }).element() as HTMLElement).focus();
   await userEvent.keyboard("{Escape}");
   await expect.poll(settingsCard).toBeNull();
   expect(pagerCount()).toBe(2);
+  await stageAtRest();
+
+  // Section: a door that names a row lands on it once its setting is read. Its
+  // switch is disabled until then, and the card in front takes focus with it as
+  // it leaves: the Settings card once took that focus, and the row lost its
+  // mark (INF-459, a card's button that opens the Infinitary command's row).
+  // General is the section last left, since the development build's double
+  // mount drops a landing on any other.
+  await openSettingsByGear();
+  await userEvent.click(page.getByRole("tab", { name: "General", exact: true }));
+  await expect.poll(selectedTab).toBe("General");
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(settingsCard).toBeNull();
+  await stageAtRest();
+  let read: () => void = () => {};
+  const saved = new Promise<void>((resolve) => {
+    read = resolve;
+  });
+  bridge.answer("inf:presence:get", async () => {
+    await saved;
+    return { startAtLogin: false, showInDock: true };
+  });
+  const choice = page
+    .getByRole("region", { name: TITLES[0], exact: true })
+    .getByRole("button", { name: /^Save for later/ });
+  (choice.element() as HTMLElement).focus();
+  // A key pressed there: focus lost by a person using keys goes to the card shown.
+  await userEvent.keyboard("{Shift}");
+  bridge.push("inf:event", {
+    type: "settings_shown",
+    section: "general",
+    item: "start-at-login",
+  });
+  const row = () => document.querySelector<HTMLElement>('[data-setting="start-at-login"]');
+  await expect.poll(() => row()?.getAttribute("data-setting-landed")).toBe("on");
+  await stageAtRest();
+  await expect.poll(() => choice.query()).toBeNull();
+  await lostFocusLooked();
+  read();
+  await expect
+    .poll(() => document.activeElement === row()?.querySelector('[role="switch"]'), {
+      message: "the row's switch takes the focus",
+    })
+    .toBe(true);
+  expect(row()?.getAttribute("data-setting-landed"), "the row stays marked").toBe("on");
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });

@@ -1,11 +1,11 @@
 /** INF-64 piece 2's native gate: disposable real home, simulators sized to the Mac, no signing. */
-import { type ChildProcess, spawn } from "node:child_process";
+import { type ChildProcess, execFile, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { availableParallelism, totalmem, userInfo } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline";
-import { parseArgs } from "node:util";
+import { parseArgs, promisify } from "node:util";
 import { budgetTimer, GRADES_BUDGETS, startPhoneLoadClock } from "../tests/helpers/budgets.ts";
 import { phoneGuestJourneyFinished } from "../tests/helpers/phoneGuestLaunches.ts";
 import { observePhoneLog } from "../tests/helpers/phoneLogs.ts";
@@ -177,6 +177,13 @@ if (!left.length) {
 const recordedTimes = partTimes(readFileSync(join(REPO_ROOT, PHONE_PART_TIMES), "utf8"));
 const lanePlan = phoneLanePlan(left.filter((job) => !partOnMac(job.part)), simulators, recordedTimes);
 mkdirSync(evidence, { recursive: true });
+// INF-1596: a killed run never deleted its simulators or scratch folder; neither stops this gate.
+const removeLeftovers = (runner: Parameters<typeof removePhoneLeftovers>[0], env: NodeJS.ProcessEnv) =>
+  removePhoneLeftovers(runner, env).catch((error: Error) =>
+    console.log(`Leftovers of earlier phone checks were not removed: ${error.message}`));
+// HOS-113: the load line can hold this gate for hours, and 10.5 GiB of a killed run's leftovers waited behind it.
+if (!onePartOnly) await removeLeftovers(async (command, args) =>
+  (await promisify(execFile)(command, args, { timeout: PHONE_COMMAND_BUDGET_MS, maxBuffer: Infinity })).stdout, process.env);
 // INF-1541 piece 4 and INF-1664: a local gate waits in its computer's load line, never for a quieter
 // Mac; its parts ride the gate's place. CI's job, and a shell with no line, start at once (INF-2137).
 const runPlace = onePartOnly ? { close() {} } : await takeHeavyRunPlace("phone", { simulators: Math.min(simulators, lanePlan.lanes.length) });
@@ -956,9 +963,8 @@ let failures: string[] = [];
 try {
   // A part skips these: its gate checked them once for every part.
   if (!onePartOnly) {
-    // INF-1596: a killed run never deleted its simulator or scratch folder; neither stops this gate.
-    await removePhoneLeftovers(run, env).catch((error: Error) =>
-      console.log(`Leftovers of earlier phone checks were not removed: ${error.message}`));
+    // Again after the wait: a run that was killed while this one stood in the load line left its own.
+    await removeLeftovers(run, env);
   }
   // INF-5387's plan, piece 2: a request's dealt jobs run the package tests once, in its first job.
   if (!onePartOnly && !values["skip-package-tests"]) {

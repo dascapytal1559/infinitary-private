@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-read-cut-by-a-stop",
+      "reason": "A read the phone had out when its app stopped the connection is sent again at the return, and Check what's waiting waits for that board read; both last only the moment after a return, too brief for a person to notice."
+    }
+  ]
+}

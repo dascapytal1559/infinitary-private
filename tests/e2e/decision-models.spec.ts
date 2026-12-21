@@ -39,7 +39,7 @@ import { seedQuotaFixture } from "./quotaFixtures";
 import { feedLine, startedLine, taskKey } from "./rails";
 import { readSavedData } from "./savedData";
 import { launchSecrets, type SecretsJourneyGlobal } from "./secretsHarness";
-import { settingsSection } from "./settings";
+import { settingsGone, settingsSection } from "./settings";
 import { focusOn, pressKey, runFromSearch } from "./windowKeys";
 
 /**
@@ -311,10 +311,7 @@ test.describe("the surface", () => {
 
   async function closeSettings(page: Page) {
     await page.keyboard.press("Escape");
-    await expect(page.locator("[data-screen-label]")).not.toHaveAttribute(
-      "data-screen-label",
-      "Settings",
-    );
+    await settingsGone(page);
   }
 
   test.beforeAll(async () => {

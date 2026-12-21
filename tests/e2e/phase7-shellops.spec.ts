@@ -9,6 +9,7 @@ import { promptInput } from "./prompt";
 import { reportLine, taskKey } from "./rails";
 import { readSavedData } from "./savedData";
 import { seedRetiredTranscripts } from "./savedDataFixtures";
+import { settingsGone } from "./settings";
 
 /**
  * Phase 7 (docs/architecture.md §17): the retention purge control (D-13).
@@ -90,6 +91,7 @@ test("the purge control removes every task and its data", async () => {
     contentType: "application/json",
   });
   await page.keyboard.press("Escape");
+  await settingsGone(page);
   // The dismissed tasks' cards are gone with them.
   await expect(page.locator("[data-screen-label]")).toHaveAttribute(
     "data-screen-label",

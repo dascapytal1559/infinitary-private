@@ -13,6 +13,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { THIS_DESKTOP } from "./desktop";
 import { launchApp } from "./launch";
 import { promptInput } from "./prompt";
+import { settingsGone } from "./settings";
 import { boardCard } from "./taskBoard";
 import {
   commandSearch,
@@ -118,6 +119,19 @@ function settingsOpen(page: Page) {
   return page.getByRole("tab", { name: "General", exact: true });
 }
 
+/**
+ * Leaves the message box with Settings on the stage above it: the box's
+ * first Escape hides the Settings card, and the second leaves the box.
+ */
+async function escapesPastSettings(app: ElectronApplication, page: Page) {
+  const prompt = promptInput(page);
+  await pressWindowKey(app, "Escape");
+  await settingsGone(page);
+  await expect(prompt).toBeFocused();
+  await pressWindowKey(app, "Escape");
+  await expect(prompt).not.toBeFocused();
+}
+
 test("Vim: a new profile starts on it, with no Legacy, and moves by its plain keys", async () => {
   const launched = await launchApp({ withMockProvider: true, keys: "new-profile" });
   const { app, page } = launched;
@@ -137,14 +151,13 @@ test("Vim: a new profile starts on it, with no Legacy, and moves by its plain ke
     await test.step("Vim's keys go to Settings and back to the main message", async () => {
       await runFromSearch(app, page, "focus.main-message");
       await expect(prompt).toBeFocused();
-      await pressWindowKey(app, "Escape");
-      await expect(prompt).not.toBeFocused();
+      await escapesPastSettings(app, page);
+      await expect(settingsOpen(page)).toHaveCount(0);
       await pressWindowKey(app, "g");
       await pressWindowKey(app, "s");
       await expect(settingsOpen(page)).toBeVisible();
       await runFromSearch(app, page, "focus.main-message");
-      await pressWindowKey(app, "Escape");
-      await expect(prompt).not.toBeFocused();
+      await escapesPastSettings(app, page);
       await pressWindowKey(app, "i");
       await expect(prompt).toBeFocused();
     });
@@ -186,8 +199,8 @@ test("Emacs: picked in the Preset row, and driven by ⌥X, ⌃G, ⌃H, ⌃X and 
       await pressWindowKey(app, "g", ["control"]);
       await expect(search.dialog).toHaveCount(0);
       await focusOn(prompt);
-      await pressWindowKey(app, "Escape");
-      await expect(prompt).not.toBeFocused();
+      await escapesPastSettings(app, page);
+      await expect(keyboard.section).toHaveCount(0);
       await pressWindowKey(app, "h", ["control"]);
       await pressWindowKey(app, "b");
       await expect(keyboard.section).toBeVisible();
@@ -206,8 +219,7 @@ test("Emacs: picked in the Preset row, and driven by ⌥X, ⌃G, ⌃H, ⌃X and 
       await expect(prompt).toBeFocused();
       await pressWindowKey(app, "k", ["control"]);
       await expect(prompt).toHaveValue("");
-      await pressWindowKey(app, "Escape");
-      await expect(prompt).not.toBeFocused();
+      await escapesPastSettings(app, page);
       await pressWindowKey(app, "x", ["control"]);
       await pressWindowKey(app, "b", ["control"]);
       await expect(boardCard(page)).toBeVisible();
@@ -238,6 +250,7 @@ test("VS Code: picked in the Preset row, and driven by ⇧⌘P and ⌘K ⌘S", a
     await test.step("⇧⌘P searches commands, and ⌘K waits for ⌘S to open the keys", async () => {
       await pressWindowKey(app, "l", ["meta"]);
       await expect(prompt).toBeFocused();
+      await pressWindowKey(app, "Escape");
       await expect(keyboard.section).toHaveCount(0);
       await pressWindowKey(app, "p", ["meta", "shift"]);
       await expect(search.dialog).toBeVisible();

@@ -43,6 +43,7 @@ import {
   CALL_WHOLE_REPLY,
   callFinished,
 } from "./scenarios/callFinished";
+import { settingsGone } from "./settings";
 import { shownCard } from "./stack";
 import {
   commandSearch,
@@ -189,7 +190,8 @@ test("a Grok subscription's Grok Voice is picked by keyboard after its test call
   });
 
   await test.step("⌥⌘C starts a call with echo cancellation and hangs up", async () => {
-    await pressKey(page.locator("body"), "Escape");
+    await page.keyboard.press("Escape");
+    await settingsGone(page);
     await page.evaluate(() => {
       const asked: MediaStreamConstraints[] = [];
       const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
@@ -425,23 +427,26 @@ test("a whole call by keys: its words, mute, the card in front, the top bar and 
 
   await test.step("the top bar holds the call while a view covers the box, and Escape never ends it", async () => {
     await expect(chip).toHaveCount(0);
-    await pressWindowKey(app, ",", ["meta"]);
+    await runFromSearch(app, page, "cards.maximize");
     await expect(chip).toHaveAttribute("data-call-chip", "live");
     const chipMute = chip.locator("[data-call-mute]");
     await focusOn(chipMute);
     await pressKey(chipMute, "Enter");
     await expect(chipMute).toHaveAttribute("aria-pressed", "true");
-    await picture("call-settings.png");
+    await picture("call-maximized.png");
     await pressKey(chipMute, "Escape");
     await expect(chip).toHaveCount(0);
     await expect(mute).toHaveAttribute("aria-pressed", "true");
     await runFromSearch(app, page, "call.mute");
 
-    await runFromSearch(app, page, "cards.maximize");
-    await expect(chip).toBeVisible();
-    await picture("call-maximized.png");
-    await page.keyboard.press("Escape");
+    // The Settings card leaves the box in sight, so the call stays there.
+    await pressWindowKey(app, ",", ["meta"]);
+    await expect(page.locator("[data-settings-card]")).toBeVisible();
     await expect(chip).toHaveCount(0);
+    await expect(row).toBeVisible();
+    await picture("call-settings.png");
+    await page.keyboard.press("Escape");
+    await settingsGone(page);
     await focusOn(promptInput(page));
     await pressKey(promptInput(page), "Escape");
     await expect(row).toHaveAttribute("data-call-row", "live");

@@ -4,6 +4,7 @@ import { isCardOverlayPage } from "../overlay/overlayPage";
 import { available, type Landing } from "./focusRecovery";
 import { typingTarget } from "./notTypingKeys";
 import { enterCard } from "./regions";
+import { settingsShown } from "./stack";
 import { useShellStore } from "./store";
 
 /**
@@ -26,6 +27,8 @@ import { useShellStore } from "./store";
 let restedTyping = true;
 /** The shown card is coming but not ready yet: focus waits on the stage for it. */
 let waitingForCard = false;
+/** Focus last rested on the Settings card. */
+let restedInSettings = false;
 /** The typing fact when Settings opened, given back when it closes. */
 let typingBeforeSettings: boolean | null = null;
 
@@ -44,6 +47,7 @@ function trackRest(): () => void {
     const target = event.target;
     if (target instanceof Element && target.closest("[data-command-search]")) return;
     if (target !== stage()) waitingForCard = false;
+    restedInSettings = target instanceof Element && target.closest("[data-settings-card]") !== null;
     restedTyping = typingRest(target);
   };
   // A pointer leaves a person typing, also where its click focuses nothing.
@@ -93,6 +97,18 @@ export function typingWhereFocusRested(): boolean {
   return restedTyping;
 }
 
+/**
+ * Whether the shown Settings card gives lost focus its next place itself, as
+ * Settings over the whole window does. A row takes focus back after its save
+ * or its question, and the row a door named takes it once its control
+ * enables (`landOn`, settings/settingsLanding.ts), each only while nothing
+ * else holds it.
+ */
+function settingsGivesFocus(): boolean {
+  if (!settingsShown(useShellStore.getState())) return false;
+  return restedInSettings || document.querySelector('[data-setting-landed="on"]') !== null;
+}
+
 export function landLostFocus(): void {
   // In the card overlay's page focus lands on the shown card, typing or
   // not; once no card is left it lands in the overlay's message box, which
@@ -100,8 +116,12 @@ export function landLostFocus(): void {
   const overlay = isCardOverlayPage();
   // By its name, never its label, which reads in the app's language.
   const prompt = document.querySelector<HTMLElement>('[name="task-prompt"]');
-  // Settings and the first-launch gate have no available main message: nothing to land on.
+  // Settings over the whole window and the first-launch gate have no available main message: nothing to land on.
   if (!overlay && (!prompt || !available(prompt))) {
+    waitingForCard = false;
+    return;
+  }
+  if (settingsGivesFocus()) {
     waitingForCard = false;
     return;
   }

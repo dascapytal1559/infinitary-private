@@ -137,7 +137,7 @@ How it is drawn is the design skill's `components/voice/VoiceInput.prompt.md`, "
 - During a call the message box grows by one row: End, the voice level, the time and Mute (`CallRow`, `src/renderer/src/design/voice/CallControls.tsx`).
   The box stays open for typing, and a typed message is an ordinary one.
   The voice level shows who speaks: the person's bars, the first mate's line, or the line of work under way while a request has no answer.
-- While Settings or a maximized card covers the message box, the top bar shows the call as a chip with the same time, Mute and End (`CoveredCall`, `src/renderer/src/app/CoveredCall.tsx`), so an open microphone is never out of sight.
+- While Settings over the whole window or a maximized card other than Settings covers the message box, the top bar shows the call as a chip with the same time, Mute and End (`CoveredCall`, `src/renderer/src/app/CoveredCall.tsx`), so an open microphone is never out of sight.
 - The first mate keeps its listening pose for the whole call, and its working one while it works.
 - End is one press on its control or `call.toggle`; Escape never ends a call.
   When a control goes away while it holds the keyboard, focus goes to the message box, or to the next control in the top bar.

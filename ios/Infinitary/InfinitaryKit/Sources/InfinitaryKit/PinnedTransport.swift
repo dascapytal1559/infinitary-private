@@ -13,13 +13,21 @@ public final class PinnedTransport: NSObject, URLSessionDelegate, URLSessionTask
     private let answeredPreflight = Mutex(false)
     /// True once a candidate answered the non-mutating preflight and the one-use pairing POST started on it.
     public var preflightAnswered: Bool { answeredPreflight.withLock { $0 } }
-    private enum Opening { case waiting([CheckedContinuation<Void, Error>]), opened, failed }
-    private let opening = Mutex(Opening.waiting([]))
+    /// `upgrading` holds from the pinned key's check, before which no upgrade request leaves the phone, until the
+    /// socket opens or fails. `closing` is a socket closed in between.
+    private enum Opening {
+        case waiting([CheckedContinuation<Void, Error>], upgrading: Bool), opened, failed, closing
+    }
+    private let opening = Mutex(Opening.waiting([], upgrading: false))
+    private let purpose: Purpose
+    /// How long a socket closed while upgrading may still take to open or fail, so a computer that goes silent then
+    /// holds no connection for longer than a dial round (`ReadOnlySession.dialLimit`).
+    private static let upgradeLimit: DispatchTimeInterval = .seconds(10)
 
     public enum Purpose { case pairing, connection }
 
     public init(pin: String, phone: PhoneIdentity, purpose: Purpose, proxy: PhoneTailscaleProxy? = nil) {
-        self.pin = pin; self.phone = phone
+        self.pin = pin; self.phone = phone; self.purpose = purpose
         super.init()
         let config = URLSessionConfiguration.ephemeral
         config.tlsMinimumSupportedProtocolVersion = .TLSv13
@@ -43,7 +51,27 @@ public final class PinnedTransport: NSObject, URLSessionDelegate, URLSessionTask
         session = URLSession(configuration: config, delegate: self, delegateQueue: nil)
     }
 
-    public func close() { session.invalidateAndCancel(); settle(opened: false) }
+    /// Fails the waiters at once. URLSession loses a connection whose upgrade reply arrives while its task is being
+    /// cancelled: it reports the socket open after the cancel, and nothing closes that connection again. So a socket
+    /// closed while upgrading is cancelled only once it opens or fails.
+    public func close() {
+        let (waiters, cancelNow): ([CheckedContinuation<Void, Error>], Bool) = opening.withLock { state in
+            switch state {
+            case .waiting(let waiters, upgrading: true): state = .closing; return (waiters, false)
+            case .waiting(let waiters, upgrading: false): state = .failed; return (waiters, true)
+            case .opened, .failed: return ([], true)
+            case .closing: return ([], false)
+            }
+        }
+        if cancelNow {
+            session.invalidateAndCancel()
+        } else {
+            DispatchQueue.global().asyncAfter(deadline: .now() + Self.upgradeLimit) { [weak self] in
+                self?.session.invalidateAndCancel()
+            }
+        }
+        for waiter in waiters { waiter.resume(throwing: PhoneError.unavailable) }
+    }
 
     /// INF-2157: returns once this transport's socket is a WebSocket: the pinned TLS, the phone's key and the upgrade
     /// all passed. Throws once it failed or was closed first; cancelling the wait closes the transport.
@@ -53,8 +81,9 @@ public final class PinnedTransport: NSObject, URLSessionDelegate, URLSessionTask
                 let settled: Bool? = opening.withLock { state in
                     switch state {
                     case .opened: return true
-                    case .failed: return false
-                    case .waiting(let waiters): state = .waiting(waiters + [continuation]); return nil
+                    case .failed, .closing: return false
+                    case .waiting(let waiters, let upgrading):
+                        state = .waiting(waiters + [continuation], upgrading: upgrading); return nil
                     }
                 }
                 if let settled { settled ? continuation.resume() : continuation.resume(throwing: PhoneError.unavailable) }
@@ -62,12 +91,24 @@ public final class PinnedTransport: NSObject, URLSessionDelegate, URLSessionTask
         } onCancel: { close() }
     }
 
-    private func settle(opened: Bool) {
-        let waiters: [CheckedContinuation<Void, Error>] = opening.withLock { state in
-            guard case .waiting(let waiters) = state else { return [] }
-            state = opened ? .opened : .failed
-            return waiters
+    /// False once the socket closed, so no upgrade request leaves while `close()` is about to cancel.
+    private func startsUpgrade() -> Bool {
+        opening.withLock { state in
+            guard case .waiting(let waiters, _) = state else { return false }
+            state = .waiting(waiters, upgrading: true)
+            return true
         }
+    }
+
+    private func settle(opened: Bool) {
+        let (waiters, closed): ([CheckedContinuation<Void, Error>], Bool) = opening.withLock { state in
+            switch state {
+            case .waiting(let waiters, _): state = opened ? .opened : .failed; return (waiters, false)
+            case .closing: state = .failed; return ([], true)
+            case .opened, .failed: return ([], false)
+            }
+        }
+        if closed { session.invalidateAndCancel() }
         for waiter in waiters { opened ? waiter.resume() : waiter.resume(throwing: PhoneError.unavailable) }
     }
 
@@ -178,6 +219,9 @@ public final class PinnedTransport: NSObject, URLSessionDelegate, URLSessionTask
                   let certificate = chain.first, PhoneIdentity.pin(of: certificate) == pin
             else {
                 rejectedPin.withLock { $0 = true }
+                completionHandler(.cancelAuthenticationChallenge, nil); return
+            }
+            guard purpose == .pairing || startsUpgrade() else {
                 completionHandler(.cancelAuthenticationChallenge, nil); return
             }
             // Deliberately trusts the paired public key, not the self-signed envelope's name/date.

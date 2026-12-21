@@ -34,6 +34,7 @@ import {
   TASK_BROWSER_SAVED_MARKER,
   taskBrowserJourneys,
 } from "./scenarios/taskBrowserJourneys";
+import { settingsGone } from "./settings";
 import { SHOWN_ENTRY, showCard, shownCard } from "./stack";
 import {
   canvasReading,
@@ -150,10 +151,7 @@ async function openSite(section: Locator, site: string): Promise<Locator> {
 async function closeSettings(): Promise<void> {
   const { page } = launched;
   await page.keyboard.press("Escape");
-  await expect(page.locator("[data-screen-label]")).not.toHaveAttribute(
-    "data-screen-label",
-    "Settings",
-  );
+  await settingsGone(page);
 }
 
 /**

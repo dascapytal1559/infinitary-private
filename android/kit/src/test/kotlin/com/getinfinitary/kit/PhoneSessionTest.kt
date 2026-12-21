@@ -264,6 +264,149 @@ class PhoneSessionTest {
         }
     }
 
+    /**
+     * INF-437: a stop while a read is out, with nothing else arriving, forgot that read, and a return that replays
+     * sends only the reads a cut left unanswered, so it was never sent again.
+     */
+    @Test fun aReadOutAtAStopGoesAgainAtTheReturn() = runTest {
+        val h = harness()
+        val first = h.computer()
+        h.session.start()
+        runCurrent()
+        h.welcome(first, 0, "reload")
+        val boardReads = { computer: Computer -> computer.invokes.filter { it["channel"].text == PhoneRequest.`board`.raw } }
+        for (read in first.invokes.map { it["channel"].text!! }.toSet() - PhoneRequest.`board`.raw) first.answer(only = read)
+        first.frame("t" to "result", "id" to boardReads(first).single()["id"].whole, "ok" to true, "value" to moorings(1) + mapOf(
+            "closedLeftOut" to mapOf("done" to mapOf("proj-harbour" to listOf("t-charted"))),
+        ))
+        runCurrent()
+        h.session.readClosedRows()
+        runCurrent()
+        assertEquals("A board read is out", 2, boardReads(first).size)
+
+        h.session.stop()
+        runCurrent()
+        val second = h.computer()
+        h.session.start()
+        runCurrent()
+        h.welcome(second, 0, "replay")
+        assertEquals(1, boardReads(second).size)
+    }
+
+    /**
+     * INF-437: a task change can arrive while Tasks reads the Done rows its first board read left out (INF-3764). A
+     * change brings no closed row, so the read still answers and the change folds onto it: the phone shows the change
+     * and the Done rows, with no third board read.
+     */
+    @Test fun doneRowsAskedForWhileATaskChangesStillArrive() = runTest {
+        val h = harness()
+        val computer = h.computer()
+        h.session.start()
+        runCurrent()
+        h.welcome(computer, 0, "reload")
+        answerFirstReads(computer)
+        assertEquals(PhoneReach.InReach, h.session.reach.value)
+
+        h.session.readClosedRows()
+        runCurrent()
+        computer.frame("t" to "push", "seq" to 1, "channel" to "inf:tasks:delta", "payload" to mooringsDelta(1, 2))
+        runCurrent()
+        answerBoard(computer, computer.boardReads.drop(1).single())
+
+        val board = h.session.taskBoard.value
+        assertEquals(2, board?.seq)
+        assertEquals(setOf("t-mooring-1", "t-mooring-2", "t-charted"), board?.tasks?.map { it.id }?.toSet())
+        assertNull(board?.closedLeftOut)
+        assertEquals(2, computer.boardReads.size)
+    }
+
+    /**
+     * INF-461: Done stays open over a reconnect and asks for its rows once, so a read of them that a cut left
+     * unanswered, or one asked for while away, reads them on the next connection, whichever catch-up it brings.
+     */
+    @Test fun doneRowsNotReadBeforeAReconnectArriveAfterIt() = runTest {
+        for (catchUp in listOf("replay", "reload")) for (askedAway in listOf(false, true)) {
+            val case = "$catchUp, asked for ${if (askedAway) "while away" else "before the cut"}"
+            val h = harness()
+            val first = h.computer()
+            h.session.start()
+            runCurrent()
+            h.welcome(first, 0, "reload")
+            answerFirstReads(first)
+            if (!askedAway) h.session.readClosedRows()
+            runCurrent()
+            assertEquals(case, if (askedAway) 1 else 2, first.boardReads.size)
+
+            h.session.stop()
+            if (askedAway) h.session.readClosedRows()
+            val second = h.computer()
+            h.session.start()
+            runCurrent()
+            h.welcome(second, 0, catchUp)
+            for (read in second.boardReads) answerBoard(second, read)
+
+            val board = h.session.taskBoard.value
+            assertEquals(case, setOf("t-mooring-1", "t-charted"), board?.tasks?.map { it.id }?.toSet())
+            assertNull(case, board?.closedLeftOut)
+            assertEquals(case, 1, second.boardReads.size)
+            h.session.stop()
+        }
+    }
+
+    /**
+     * INF-465: Done opened at any point of a reconnect that reads everything again shows its tasks once the first reads
+     * answer. Opened before the welcome, the welcome's own board read brings them; opened later, one more board read does.
+     */
+    @Test fun doneOpenedDuringAReloadsFirstReadsShowsItsTasks() = runTest {
+        for ((opened, boardReads) in listOf("before the welcome" to 1, "while the board is read" to 2, "while the cards are read" to 2)) {
+            val h = harness()
+            val first = h.computer()
+            h.session.start()
+            runCurrent()
+            h.welcome(first, 0, "reload")
+            answerFirstReads(first)
+
+            h.session.stop()
+            val second = h.computer()
+            h.session.start()
+            runCurrent()
+            if (opened == "before the welcome") { h.session.readClosedRows(); runCurrent() }
+            h.welcome(second, 0, "reload")
+            if (opened == "while the cards are read") answerBoard(second, second.boardReads.single())
+            if (opened != "before the welcome") { h.session.readClosedRows(); runCurrent() }
+            assertEquals(opened, PhoneReach.CatchingUp, h.session.reach.value)
+            var answered = if (opened == "while the cards are read") 1 else 0
+            for (read in second.invokes.map { it["channel"].text!! }.toSet() - PhoneRequest.`board`.raw) second.answer(only = read)
+            runCurrent()
+            while (answered < second.boardReads.size) answerBoard(second, second.boardReads[answered++])
+
+            assertEquals(opened, PhoneReach.InReach, h.session.reach.value)
+            val board = h.session.taskBoard.value
+            assertEquals(opened, setOf("t-mooring-1", "t-charted"), board?.tasks?.map { it.id }?.toSet())
+            assertNull(opened, board?.closedLeftOut)
+            assertEquals(opened, boardReads, second.boardReads.size)
+            h.session.stop()
+        }
+    }
+
+    private val Computer.boardReads get() = invokes.filter { it["channel"].text == PhoneRequest.`board`.raw }
+
+    /** Every first read but the board, then the board without its Done row, as a computer listing `board-without-closed` does. */
+    private fun TestScope.answerFirstReads(computer: Computer) {
+        for (read in computer.invokes.map { it["channel"].text!! }.toSet() - PhoneRequest.`board`.raw) computer.answer(only = read)
+        answerBoard(computer, computer.boardReads.single())
+    }
+
+    /** One open task and one done, which a read that asks for no closed rows names under Done instead of listing. */
+    private fun TestScope.answerBoard(computer: Computer, read: JsonObject) {
+        val charted = mooring(0) + mapOf("id" to "t-charted", "title" to "Chart the harbour's old channel", "status" to "done")
+        val board = if (read["args"].list.firstOrNull()["closed"].bool == false) {
+            moorings(1) + mapOf("closedLeftOut" to mapOf("done" to mapOf("proj-harbour" to listOf("t-charted"))))
+        } else mapOf("seq" to 1, "tasks" to listOf(mooring(1), charted), "projects" to listOf(harbour))
+        computer.frame("t" to "result", "id" to read["id"].whole, "ok" to true, "value" to board)
+        runCurrent()
+    }
+
     @Test fun twoRefusalsAsAPhoneTheComputerNoLongerListsMeanRemoved() = runTest {
         val h = harness()
         var removed = false

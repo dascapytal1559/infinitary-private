@@ -390,6 +390,35 @@ final class PhoneTailscaleTests: XCTestCase {
         XCTAssertTrue(loserClosed, "dial() must close every losing transport it does not keep")
     }
 
+    /// INF-339: `testDialClosesLosingOpenedTransport` failed under load because URLSession loses a connection whose
+    /// upgrade reply arrives while the transport closes. Each round closes a transport as the reply leaves, since
+    /// only some rounds land in that moment.
+    @MainActor func testClosingAsTheUpgradeReplyArrivesLeavesNoConnectionOpen() async throws {
+        let phone = try ScratchPhone.identity()
+        let serverIdentity = try ScratchPhone.identity()
+        let serverPin = try XCTUnwrap(PhoneIdentity.pin(of: serverIdentity.certificate))
+        let closing = OSAllocatedUnfairLock<PinnedTransport?>(initialState: nil)
+        let replies = OSAllocatedUnfairLock(initialState: 0)
+        let stub = try await LocalPinnedWebSocketStub.start(identity: serverIdentity.identity, replying: {
+            replies.withLock { $0 += 1 }
+            let transport = closing.withLock { $0 }
+            DispatchQueue.global().async { transport?.close() }
+        })
+        defer { stub.stop() }
+
+        let rounds = 100
+        for _ in 0..<rounds {
+            let transport = PinnedTransport(pin: serverPin, phone: phone, purpose: .connection)
+            closing.withLock { $0 = transport }
+            _ = try transport.socket(at: "127.0.0.1:\(stub.port)")
+            try? await transport.opened()
+            transport.close()
+        }
+        XCTAssertEqual(replies.withLock { $0 }, rounds, "Every round must reach its upgrade reply")
+        let allClosed = await waitUntil { stub.openConnections() == 0 }
+        XCTAssertTrue(allClosed, "\(stub.openConnections()) of \(rounds) closed transports left their connection open")
+    }
+
     /// Verifies that a mismatched SPKI pin is rejected over the authenticated SOCKS5 proxy before any HTTP request
     /// or invitation POST reaches the server, and that a matching pin answers 426 over the same proxy (the exact
     /// check `PhoneModel.lookAtOthers()` uses for Stay on my choice).
@@ -429,7 +458,7 @@ final class PhoneTailscaleTests: XCTestCase {
 }
 
 /// Minimal in-process TLS 1.3 WebSocket server that completes RFC 6455 handshake on `GET /connection` and tracks
-/// currently open client connections.
+/// currently open client connections. `replying` runs just before each upgrade reply is sent.
 private enum LocalPinnedWebSocketStub {
     struct Handle: Sendable {
         let port: UInt16
@@ -437,7 +466,7 @@ private enum LocalPinnedWebSocketStub {
         let stop: @Sendable () -> Void
     }
 
-    static func start(identity: SecIdentity) async throws -> Handle {
+    static func start(identity: SecIdentity, replying: (@Sendable () -> Void)? = nil) async throws -> Handle {
         let tls = NWProtocolTLS.Options()
         sec_protocol_options_set_min_tls_protocol_version(tls.securityProtocolOptions, .TLSv13)
         if let secId = sec_identity_create(identity) {
@@ -486,6 +515,7 @@ private enum LocalPinnedWebSocketStub {
                     let accept = Data(digest).base64EncodedString()
                     let reply = "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: \(accept)\r\n\r\n"
                     let finish: @Sendable () -> Void = {
+                        replying?()
                         conn.send(content: Data(reply.utf8), completion: .contentProcessed { sendErr in
                             if sendErr != nil { markClosed(); conn.cancel(); return }
                             drainUntilClose(conn, markClosed: markClosed)

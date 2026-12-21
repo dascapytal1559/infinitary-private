@@ -47,7 +47,7 @@ import {
   automationEvents,
 } from "./scenarios/automationEvents";
 import { launchSecrets, type SecretsJourneyGlobal } from "./secretsHarness";
-import { settingRow, settingsSection } from "./settings";
+import { settingRow, settingsGone, settingsSection } from "./settings";
 import { focusOn, pressKey, runFromSearch, typeInto } from "./windowKeys";
 
 /**
@@ -666,10 +666,7 @@ test("one Google sign-in from Settings by keys, and a message arriving fires a r
     // The turn that heard of the mail has ended: its conversation is saved, and free to rewrite.
     // The first mate is drawn outside Settings.
     await pressKey(page.getByRole("tab", { selected: true }), "Escape");
-    await expect(page.locator("[data-screen-label]")).not.toHaveAttribute(
-      "data-screen-label",
-      "Settings",
-    );
+    await settingsGone(page);
     await waitForFirstmateIdle(page);
     expect(saved()).toContain(told);
     expect((await runs()).join("\n")).toContain(told);

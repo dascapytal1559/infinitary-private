@@ -20,6 +20,7 @@ const OWN_BRANCH: readonly ActionName[] = [
   "forge-sign-out",
   "integration-add",
   "integration-add-mcp",
+  "organization-name",
   "panel",
   "panel-collapse",
   "private-site-allow",

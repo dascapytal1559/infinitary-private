@@ -118,7 +118,7 @@ test("the work service beside the first mate joins it at its start", async () =>
   let app: LaunchedApp | undefined;
   try {
     app = await start(home);
-    await resizeWindow(app.app, app.page, { width: 1200, height: 800 });
+    await resizeWindow(app.app, app.page, { width: 1200, height: 900 });
     await expect(joinedLine(app.page)).toHaveCount(1, { timeout: 30_000 });
     await regionShot(
       app.page.locator('[data-side-panel="activity"]'),
@@ -175,7 +175,7 @@ test("a service whose work could not join says so on its row", async () => {
       packaged: true,
       version: appVersion(),
     });
-    await resizeWindow(app.app, app.page, { width: 1200, height: 800 });
+    await resizeWindow(app.app, app.page, { width: 1200, height: 900 });
     await openDevices(app.page);
     await regionShot(
       app.page.locator("[data-device-topology]"),

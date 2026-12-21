@@ -1,12 +1,10 @@
 import type { DeviceView } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
 import { expect, test } from "vitest";
-import { page, userEvent } from "vitest/browser";
-import { MAXIMIZE_LABEL } from "../../src/renderer/src/design/cards/cardSizeWords";
+import { page } from "vitest/browser";
 import { fakeBridge } from "./bridge";
 import { ADDRESSES, AIR, MINI, openDevices, STUDIO, shown, unansweredOf } from "./devicesTab";
 import { freshHome } from "./freshHome";
-import { settingsRegion } from "./settingsCard";
 import { openWindow } from "./window";
 
 // The captain's ask (INF-6166's plan): a work computer the home is updating
@@ -24,14 +22,11 @@ test("the map reads a computer being updated as updating, and one out of reach a
   bridge.answer("inf:devices:addresses", ADDRESSES);
   bridge.answer("inf:devices:sign-ins", []);
   bridge.answer("inf:devices:nearby", () => ({ state: "off", user: null, macs: [] }));
+  // Settings opens maximized (docs/renderer.md, "Settings on the stage"), which
+  // at this width gives its section the room these three computers' map needs.
   await page.viewport(1330, 940);
   await openWindow(bridge);
   await openDevices();
-  // Settings is a Full card (INF-330's plan), whose section is too narrow for
-  // these three computers' map; maximized it has the room the map needs.
-  await userEvent.click(
-    settingsRegion().getByRole("button", { name: MAXIMIZE_LABEL, exact: true }),
-  );
   const map = await shown('[data-layout="map"]');
   const mini = await shown(`[data-device-select="${MINI.id}"] .fm-topology-state`);
   expect(mini.getAttribute("data-contact")).toBe("trying");

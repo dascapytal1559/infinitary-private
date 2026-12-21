@@ -32,7 +32,8 @@ export function phoneSecondHome() {
     const started = spawn(
       process.execPath,
       [join(repo, "tests/helpers/phoneSecondHomeProcess.ts"), output, SECOND_HOME_NAME],
-      { cwd: repo, env, stdio: ["ignore", "inherit", "inherit"] },
+      // Its input stays open until this process ends, however it ends, which is how the second home learns to stop.
+      { cwd: repo, env, stdio: ["pipe", "inherit", "inherit"] },
     );
     child = started;
     const exited = new Promise<never>((_, reject) =>

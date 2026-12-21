@@ -5,6 +5,7 @@ import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { openDevices, selectDevice } from "./deviceFixtures";
 import { type LaunchedApp, launchApp } from "./launch";
+import { resizeWindow } from "./layout";
 import { startMockProvider } from "./mockProvider";
 import { heroShot, regionShot } from "./pictures";
 import { promptInput } from "./prompt";
@@ -85,6 +86,8 @@ async function viewRow(home: LaunchedApp): Promise<Locator> {
     VIEW,
   );
   expect(id).toBeTruthy();
+  // A computer's row with its notice is a little taller than the card a default window gives.
+  await resizeWindow(home.app, home.page, { width: 1280, height: 1000 });
   await openDevices(home.page);
   return selectDevice(home.page, id as string);
 }

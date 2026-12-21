@@ -6,6 +6,7 @@ import { NO_POLICY } from "../../src/shared/managedPolicy";
 import { scratchDir } from "../helpers/scratchDirs";
 import { personalResourcesHome } from "./homeFixtures";
 import { launchApp } from "./launch";
+import { resizeWindow } from "./layout";
 import { arrangeMacUpdates } from "./macUpdateFixture";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { seedRunbookCopy } from "./personalFixtures";
@@ -228,6 +229,8 @@ test("Administrator policy: read-only rows on a managed computer, the strictest 
         m.settingsPolicyFrom({ sources: `${file}, ${join(dropIn, "30-team.json")}` }),
       );
       await expect(settingRow(page, "policy-unknown")).toHaveCount(0);
+      // Tall enough for every row in one picture, inside the Settings card.
+      await resizeWindow(app.app, page, { width: 1200, height: 1000 });
       await regionShot(section(page), test.info().outputPath("browser-rules-rows.png"));
       await heroShot(app.app, page, {
         region: section(page),

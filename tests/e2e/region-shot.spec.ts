@@ -34,7 +34,7 @@ test("a whole-region picture waits for reveal and keeps every capture edge", asy
       }
     });
     await expect(regionShot(region)).rejects.toThrow(/Settings: bottom/);
-    await resizeWindow(app, page, { width: 1200, height: 1400 });
+    await resizeWindow(app, page, { width: 1200, height: 1500 });
     // A control can be interactive while its containing view is revealing.
     // The capture must await that motion, not just actionability or a sleep.
     await region.evaluate((element) => {

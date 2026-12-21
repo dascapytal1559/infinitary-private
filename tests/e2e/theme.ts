@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { settingsGone } from "./settings";
 
 /**
  * Theme lives in Settings → Appearance (the main-view sun/moon control is gone).
@@ -28,9 +29,6 @@ export async function setThemeViaSettings(
   }
   if (options.close !== false && opened) {
     await page.keyboard.press("Escape");
-    await expect(page.locator("[data-screen-label]")).not.toHaveAttribute(
-      "data-screen-label",
-      "Settings",
-    );
+    await settingsGone(page);
   }
 }

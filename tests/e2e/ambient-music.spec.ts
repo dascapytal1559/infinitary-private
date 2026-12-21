@@ -65,10 +65,11 @@ test("the sound button shows while off and turns the music on and off with Setti
     const volume = settingRow(page, "ambient-volume").getByRole("slider");
     await expect(music).toHaveAttribute("aria-checked", "true");
     await expect(volume).toHaveValue(String(DEFAULT_AMBIENT_VOLUME));
-    await expect(sound(page)).toHaveCount(0);
+    await expect(sound(page)).toHaveAccessibleName(m.shellAmbientStop());
     await pressWindowKey(app, "P", ["alt", "meta"]);
     await expect.poll(() => player(page)).toBe("off");
     await expect(music).toHaveAttribute("aria-checked", "false");
+    await expect(sound(page)).toHaveAccessibleName(m.shellAmbientPlay());
     await pressWindowKey(app, "P", ["alt", "meta"]);
     await expect.poll(() => player(page)).toBe("playing");
     await expect(music).toHaveAttribute("aria-checked", "true");

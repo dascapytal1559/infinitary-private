@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "phone-done-rows-through-a-task-change",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Done no longer stays short on your phone",
+      "body": "When you open Done, search or tap a closed task's key on your iPhone, iPad or Android phone, its finished tasks now arrive even when a task changes on your computer or the phone reconnects at that moment. Before, Done could stay short while you kept it open.",
+      "noPicture": "Done looks as it always has; this fix makes the tasks it lists arrive.",
+      "noDocsSite": "The tasks page already says Done lists the tasks finished this week; this fix makes a phone show them through a task change or a reconnect.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
