@@ -302,6 +302,7 @@ extension PhoneJourney {
         app.typeKey("\t", modifierFlags: [])
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "selected == true"), object: remove, timeout: 10), .completed,
                        "Tab rings Remove from message: \(app.debugDescription)")
+        waitForSteadyTarget(remove)
         picture("panels-on-screen-ring")
         app.typeKey("\n", modifierFlags: [])
         XCTAssertTrue(label.waitForAbsence(timeout: 10), app.debugDescription)
@@ -318,7 +319,7 @@ extension PhoneJourney {
 
     /// Sends what the message box holds, and answers the message as the computer took it.
     private func sendFromBox(_ box: XCUIElement) async throws -> [String: Any] {
-        let words = try XCTUnwrap(box.value as? String).trimmingCharacters(in: .whitespacesAndNewlines)
+        let words = try XCTUnwrap(box.value as? String)
         tapOnPhone(app.buttons["send-message"], repeatDiscarded: false)
         return try await home("talk-took", body: words)
     }

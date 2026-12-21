@@ -27,9 +27,9 @@ struct PhoneOnScreenLabel: View {
             Button(action: remove) {
                 Image(systemName: "xmark").font(.system(size: 12, weight: .semibold)).foregroundStyle(PhoneTheme.secondary)
                     .frame(width: 28, height: 28)
-                    .overlay {
-                        if look.onLabel { RoundedRectangle(cornerRadius: 6).strokeBorder(PhoneTheme.accent, lineWidth: 2) }
-                    }
+                    // Always there, so it moves with the cross: Tab also closes the keyboard, and a ring drawn then lands
+                    // where the row will come to rest, off the cross until it gets there.
+                    .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(PhoneTheme.accent, lineWidth: 2).opacity(look.onLabel ? 1 : 0) }
                     // The touch area reaches past the drawn line into the gaps around it, so the card gives up no more room.
                     .frame(width: 44, height: 44).contentShape(Rectangle())
             }
