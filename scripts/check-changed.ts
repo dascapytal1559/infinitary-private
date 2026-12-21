@@ -23,7 +23,7 @@ import { rebaseRecheck, recordProof, workingTree } from "./rebase-recheck.ts";
  * lints here too): Biome on only the files this branch changed, the adherence
  * lint on its renderer files, every node script `pnpm check` runs (the
  * project lints and the generated-file checks), the release-notes check the
- * pull request runs first (`onlyOnLocalMain` says when it is skipped), the
+ * pull request runs first (`leftForkMain` says when it is skipped), the
  * size headroom, the phone contract flag, and the whole-project
  * typecheck. Each step measures from the base the branch check would
  * (`changeBase`). After a rebase that brought in only others' changes since its
@@ -116,13 +116,14 @@ export function changeBase(cwd?: string): { base: string; batch?: string; unread
 }
 
 /**
- * Whether only the local main holds the base, so the change lands there and in
- * no published release. A fork's branch offered upstream starts at a commit
- * upstream's main holds as well, even though the local main has merged it.
+ * Whether the branch left this fork's main, so the change lands in no
+ * published release. The base's own files say so, since which remotes hold it
+ * changes with every push and differs between copies: each commit of the
+ * fork's main holds FORK.md, and none of upstream's does, so a branch offered
+ * upstream is still asked for its note.
  */
-export function onlyOnLocalMain(base: string, cwd?: string): boolean {
-  const mains = ["refs/heads/main", "refs/remotes/origin/main", "refs/remotes/upstream/main"];
-  return git(["for-each-ref", "--contains", base, "--format=%(refname)", ...mains], cwd) === mains[0];
+export function leftForkMain(base: string, cwd?: string): boolean {
+  return git(["ls-tree", "--full-tree", "--name-only", base, "FORK.md"], cwd) !== "";
 }
 
 /** Files that exist now and differ from the branch's base, committed or not. */
@@ -342,8 +343,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       // branch's first one; before that there is nothing to push.
       if (base === git(["rev-parse", "HEAD"]))
         console.log("check:changed: no commit since the base yet, so the release-notes check waits");
-      else if (onlyOnLocalMain(base))
-        console.log("check:changed: this branch left a main only this copy holds, so the release-notes check is skipped");
+      else if (leftForkMain(base))
+        console.log("check:changed: this branch left the fork's main, so the release-notes check is skipped");
       else
         steps.push({
           label: "release notes",
