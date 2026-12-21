@@ -1,0 +1,8 @@
+{
+  "xcode": "27.3",
+  "devices": {
+    "iphone": { "name": "iPhone 16", "ios": "27.2", "iosBuild": "24B8117" },
+    "ipad": { "name": "iPad Pro 11-inch (M4)", "ios": "27.2", "iosBuild": "24B8117" },
+    "duo": { "name": "iPhone Duo", "ios": "27.1", "iosBuild": "24A94425" }
+  }
+}

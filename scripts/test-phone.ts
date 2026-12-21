@@ -29,7 +29,7 @@ import { phoneBuildArguments, readPhoneBuildIdentity, useSharedPhoneBuild } from
 import { checkPhoneBundleLoads } from "./phone-bundle-loads.ts";
 import { endPhoneHang, PHONE_COMMAND_BUDGET_MS, PHONE_WRAP_UP_BUDGET_MS, PhoneDeadlinePassed, phoneCommandBudget, phoneCommandName, phonePartBudget, withinPhoneDeadline } from "./phone-deadlines.ts";
 import { startPhoneGuestObserver } from "./phone-guest-observer.ts";
-import { buildPhoneFaceId, PHONE_BOOT_BUDGET_MS, PHONE_FACE_ID_BUDGET_MS, PHONE_PIN, PHONE_PREWARM_BUDGET_MS, phoneFaceIdStarted, phoneInstalledSimulator, phoneInstalledXcode, phonePosterExtensions, phonePrewarmFinished, phoneSharedCacheFolder, phoneSimulator, phoneSimulatorBooted, phoneSimulatorIgnorePosterExtensions, phoneSimulatorInEnglish, phoneXcode, removeEmptyPhoneSharedCache } from "./phone-simulator.ts";
+import { buildPhoneFaceId, PHONE_BOOT_BUDGET_MS, PHONE_FACE_ID_BUDGET_MS, PHONE_PREWARM_BUDGET_MS, phoneFaceIdStarted, phonePrewarmFinished, phoneSharedCacheFolder, phoneSimulator, phoneSimulatorBooted, phoneSimulatorInEnglish, phoneXcode, quietPhoneSimulatorPosterBoard, removeEmptyPhoneSharedCache } from "./phone-simulator.ts";
 import { devicePartNames, PHONE_APP, PHONE_STORE_TEST, devicePhotos, endPhoneGate, firstPhoneLanes, macTestFilter, partHinge, PHONE_DEVICES, PHONE_PARTS, partOnMac, partPlanEdits, partPlanPath, type PhoneWork, phoneWork, phoneWorkPast, runSideBySide, type PhoneDevice, type PhoneJob, type PhonePassEnd, phonePassName, phoneCasesEnded, phoneSelectedCases, phoneSelectionRunsJourney, phoneTestSelection, phoneTestsStarted, phoneAnimationWaits, phoneExecutionArguments, phoneLanePlan, phoneLanes, phonePasses, phoneStopsEarly, PHONE_PART_TIMES, partTimes, runDeviceLanes } from "./phone-test-plan.ts";
 
 // INF-800: with CI mode on, the phone check runs only through CI (docs/testing.md).
@@ -93,9 +93,6 @@ const { values } = parseArgs({ options: {
   // INF-4326: one part on the Mac itself (PHONE_PARTS' `mac`), with the package build the gate's package tests made.
   mac: { type: "boolean", default: false },
   "swift-build": { type: "string" },
-  // FORK.md: opt-in for local runs on a Mac holding another Xcode or iOS runtime (such as Xcode 27.3 and iOS 27.2)
-  // without editing scripts/phone-pin.json; refused in CI and on dealt plans or shared builds so CI stays pinned.
-  "installed-runtime": { type: "boolean", default: false },
 } });
 if (process.platform !== "darwin") throw new Error("The native gate needs Xcode on a Mac");
 if (!values.evidence) throw new Error("Pass --evidence with a folder outside the working copy");
@@ -131,11 +128,6 @@ if (values["store-sizes"] && (values.part?.length !== 1 || values.part[0] !== "s
   || values.device?.some((device) => device === "duo")))
   throw new Error("--store-sizes runs only the store test in the sample part, on the iPhone and the iPad it names with --device");
 const storeSizes = values["store-sizes"];
-const installedRuntime = values["installed-runtime"];
-if (installedRuntime && process.env.CI)
-  throw new Error("--installed-runtime is only for local runs, never CI");
-if (installedRuntime && (values.plan || values["shared-build"] || values.xctestrun || values.mac))
-  throw new Error("--installed-runtime is only for local gate runs, not dealt plans, shared builds or child parts");
 // The store test seeds the launch's work and joins two more computers in one test, so it takes its own deadline rather
 // than the sample part's, which its recorded times set.
 const STORE_TEST_BUDGET_MS = 15 * 60_000;
@@ -502,9 +494,6 @@ type Lane = { device: PhoneDevice; owned: string; booted: Date; photos?: ReturnT
 // kept log every recovery reads spells out the shared cache's words (`removeEmptyPhoneSharedCache`).
 // One look a gate for each runtime its devices use (INF-4241 piece 8: the Duo's iOS differs from the others').
 const sharedCaches = new Map<string, Promise<void>>();
-// FORK.md: once per gate and runtime, read the runtime's wallpaper extensions so every new simulator ignores them in
-// PosterBoard before its first boot instead of tripping PosterBoard's first-boot crash and raising a macOS pop-up.
-const posterExtensions = new Map<string, Promise<string[]>>();
 // `simctl bootstatus -b` boots the simulator and prints each step of its boot; the gate waits for it within its budget.
 const bootSimulator = (device: PhoneDevice, owned: string) => phoneSimulatorBooted({ device, simulator: owned,
   boot: (stop, heard) => run("xcrun", ["simctl", "bootstatus", owned, "-b"], false, heard, stop, {},
@@ -523,16 +512,7 @@ const faceIdStarted = async (device: PhoneDevice, owned: string) => phoneFaceIdS
     heard ? PHONE_FACE_ID_BUDGET_MS + PHONE_COMMAND_BUDGET_MS : PHONE_COMMAND_BUDGET_MS) });
 const startSimulator = async (device: PhoneDevice): Promise<Lane> => {
   const catalog = JSON.parse(await run("xcrun", ["simctl", "list", "--json"]));
-  const selected = installedRuntime
-    ? phoneInstalledSimulator(catalog, device, { store: storeSizes })
-    : { ...phoneSimulator(catalog, device, { store: storeSizes }), pinned: true };
-  const { kind, runtime } = selected;
-  if (!selected.pinned) {
-    const pin = PHONE_PIN.devices[device];
-    console.log(
-      `${device}: using installed iOS ${runtime.version} (${runtime.buildversion ?? runtime.identifier}) instead of pinned iOS ${pin.ios} (${pin.iosBuild}) (--installed-runtime)`,
-    );
-  }
+  const { kind, runtime } = phoneSimulator(catalog, device, { store: storeSizes });
   if (!sharedCaches.has(runtime.identifier)) sharedCaches.set(runtime.identifier, (async () => {
     const folder = phoneSharedCacheFolder((await run("sw_vers", ["-buildVersion"])).trim(), runtime);
     const removed = await removeEmptyPhoneSharedCache(folder,
@@ -540,20 +520,12 @@ const startSimulator = async (device: PhoneDevice): Promise<Lane> => {
     if (removed) console.log(removed);
   })());
   await sharedCaches.get(runtime.identifier);
-  let loadingPosters = posterExtensions.get(runtime.identifier);
-  if (!loadingPosters) {
-    loadingPosters = runtime.runtimeRoot
-      ? phonePosterExtensions(runtime.runtimeRoot, (command, args) => run(command, args))
-      : Promise.resolve([]);
-    posterExtensions.set(runtime.identifier, loadingPosters);
-  }
-  const ignoredPosters = await loadingPosters;
   const owned = (await run("xcrun", ["simctl", "create", GATE_SIMULATOR, kind.identifier, runtime.identifier])).trim();
   ownedSimulators.add(owned);
   // Before its first boot, so SpringBoard starts in English whatever this Mac speaks.
   await phoneSimulatorInEnglish(owned, (command, args) => run(command, args));
   // Before its first boot, so PosterBoard skips the runtime's wallpaper extensions and never raises its crash dialog.
-  await phoneSimulatorIgnorePosterExtensions(owned, ignoredPosters, (command, args) => run(command, args));
+  await quietPhoneSimulatorPosterBoard(owned, (command, args) => run(command, args));
   // CoreSimulator is a host service, not a signing operation. This new device owns its own Keychain.
   const booted = new Date();
   // INF-3689: a boot that never finishes fails its lane in minutes, named in the log as it happens.
@@ -638,12 +610,7 @@ const pressesKeys = (part: string) => !!PHONE_PARTS.find((each) => each.name ===
 // once as --simulators places hold, an iPhone Duo's lane taking two (INF-4241 piece 3, INF-6407).
 const everyPart = async () => {
   const xcode = await run("xcodebuild", ["-version"]);
-  if (installedRuntime) {
-    const found = phoneInstalledXcode(xcode);
-    if (!found.pinned) {
-      console.log(`Using installed Xcode ${found.version} instead of pinned Xcode ${PHONE_PIN.xcode} (--installed-runtime)`);
-    }
-  } else phoneXcode(xcode);
+  phoneXcode(xcode);
   // INF-2125 piece 3: the simulators the first lanes use start, and wait for their wallpaper prewarm, while Xcode
   // builds, so their first parts begin as the build ends, or as a lane's prewarm finishes when that comes later; a
   // lane past --simulators' places starts its own when its places free.
