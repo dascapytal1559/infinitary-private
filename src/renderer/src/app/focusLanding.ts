@@ -4,8 +4,8 @@ import { isCardOverlayPage } from "../overlay/overlayPage";
 import { available, type Landing } from "./focusRecovery";
 import { typingTarget } from "./notTypingKeys";
 import { enterCard } from "./regions";
-import { settingsShown } from "./stack";
-import { useShellStore } from "./store";
+import { isSettingsRecord, settingsShown } from "./stack";
+import { type ShellState, useShellStore } from "./store";
 
 /**
  * Where focus lands when the control holding it goes away (docs/keyboard.md,
@@ -29,7 +29,7 @@ let restedTyping = true;
 let waitingForCard = false;
 /** Focus last rested on the Settings card. */
 let restedInSettings = false;
-/** The typing fact when Settings opened, given back when it closes. */
+/** The typing fact when Settings came to the front, given back when it closes. */
 let typingBeforeSettings: boolean | null = null;
 
 const stage = () => document.querySelector<HTMLElement>("[data-stage]");
@@ -41,6 +41,11 @@ function typingRest(target: EventTarget | null): boolean {
   if (target instanceof HTMLIFrameElement || typingTarget(target)) return true;
   return !target.matches(":focus-visible");
 }
+
+/** Settings is open: over the whole window, or as a card, shown or behind another. */
+const settingsUp = (s: ShellState) => s.view === "settings" || s.records.some(isSettingsRecord);
+/** Settings is open and nothing stands before it. */
+const settingsInFront = (s: ShellState) => s.view === "settings" || settingsShown(s);
 
 function trackRest(): () => void {
   const focusIn = (event: FocusEvent) => {
@@ -57,12 +62,13 @@ function trackRest(): () => void {
   document.addEventListener("focusin", focusIn, true);
   document.addEventListener("pointerdown", pointerDown, true);
   const unsubscribe = useShellStore.subscribe((s, previous) => {
-    if (s.view === previous.view) return;
-    if (s.view === "settings") typingBeforeSettings = restedTyping;
-    else if (previous.view === "settings" && typingBeforeSettings !== null) {
+    if (!settingsUp(s) && !settingsUp(previous)) return;
+    if (settingsInFront(s) && !settingsInFront(previous)) typingBeforeSettings = restedTyping;
+    else if (settingsUp(previous) && !settingsUp(s) && typingBeforeSettings !== null) {
       // Leaving Settings returns focus where it was: its controls are gone,
-      // and the fallback lands by the fact from before it opened.
-      restedTyping = typingBeforeSettings;
+      // and the fallback lands by the fact from before it opened. The card
+      // leaves the message box in reach, where focus may rest by now.
+      if (previous.view === "settings" || restedInSettings) restedTyping = typingBeforeSettings;
       typingBeforeSettings = null;
     }
   });

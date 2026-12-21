@@ -59,7 +59,7 @@ const wearing = async (page: Page) => (await look(page)).colorTheme ?? null;
 
 async function openAppearance({ app, page }: LaunchedApp) {
   // Tall enough for the whole theme row in one picture, inside the Settings card.
-  await resizeWindow(app, page, { width: 1200, height: 1300 });
+  await resizeWindow(app, page, { width: 1200, height: 1500 });
   await page.getByRole("button", { name: m.shellTopBarSettings(), exact: true }).click();
   await page.getByRole("tab", { name: m.panelSettingsAppearance(), exact: true }).click();
 }
