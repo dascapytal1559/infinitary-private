@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "revised-card-ends-merged",
+      "kind": "fix",
+      "area": "cards",
+      "title": "A merge card revised just before it merges on its own no longer stays up asking you to merge",
+      "body": "When a crewmate corrected its merge card while the app was waiting to merge the change on this computer, the card got its buttons back and kept them after the merge. It now shows once, as merged.",
+      "noPicture": "The card looks as every other merged card does; what changed is that it no longer asks again.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
