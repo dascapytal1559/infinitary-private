@@ -410,6 +410,7 @@ test("a whole call by keys: its words, mute, the card in front, the top bar and 
   });
 
   await test.step("the top bar holds the call while a view covers the box, and Escape never ends it", async () => {
+    await expect(chip).toHaveCount(0);
     await runFromSearch(app, page, "cards.maximize");
     await expect(chip).toHaveAttribute("data-call-chip", "live");
     const chipMute = chip.locator("[data-call-mute]");
