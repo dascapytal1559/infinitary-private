@@ -51,7 +51,7 @@ Every choice still closes the card immediately; nothing keeps its page running w
 The first mate alone may declare `priority` on `emit_card`, only when the captain must act within minutes: the host saves the card's `priority` number as `PRIORITY_CARD_BAND` (`src/shared/cards.ts`), far above every other band, and sets `holdsPlace`, so the card is first in every surface `compareStack` orders and comes forward on arrival.
 No column or card field is added; `isPriorityCard` reads the number, and `topPriority` (Not until returns, the first-launch note) counts only cards below the band.
 A revision without `priority` takes the band away, as it takes `holds_place`.
-The desktop card and its list row draw a Priority chip, in the danger colour, in place of the kind's chip.
+The desktop card and its list row, and the card on the iPhone, iPad and Android, draw a Priority chip, in the danger colour, in place of the kind's chip; the phones read the band from the generated contract (`priorityCardBand`).
 The card's body and scroll stay the same elements as the thread opens: only the surface's columns change.
 Its field moves from above the card's buttons to the thread's foot and keeps the focus through the send and the move, so a second reply is typed straight away (`docs/composer.md`, "The card reply row").
 The card's buttons move with it, under the field: `StackedCard` draws them into the thread column's reply slot (`choicesIn`), so a button plainly carries the field's words, and its keys and Go to the card's buttons still find them there.

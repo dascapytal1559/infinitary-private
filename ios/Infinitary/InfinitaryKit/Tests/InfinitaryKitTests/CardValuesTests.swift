@@ -71,6 +71,25 @@ struct CardValuesTests {
         #expect(try !card("Release the alpha").isFirstmateOwn)
     }
 
+    /// The captain's report on a real priority card: "when I opened the card, it does not say priority. It just says
+    /// decision". The numbers are what the computer saves for a priority card, a Not until return raised above every
+    /// other band, and an ordinary decision; a card with no number is no priority card.
+    @Test func onlyACardInThePriorityBandIsPriority() throws {
+        func card(_ priority: Double?) throws -> PhoneCard {
+            var fields: [String: PhoneJSON] = [
+                "id": .string("card-incident"), "title": .string("The harbour lights are out"), "author": .string("firstmate"),
+                "body": .string("<p>Switch to the spare lamp within minutes.</p>"),
+                "actions": .array([.object(["id": .string("spare"), "label": .string("Use the spare lamp")])]),
+            ]
+            if let priority { fields["priority"] = .number(priority) }
+            return try PhoneCard(.object(fields))
+        }
+        #expect(try card(1_000_000).isPriority)
+        #expect(try !card(41).isPriority)
+        #expect(try !card(30).isPriority)
+        #expect(try !card(nil).isPriority)
+    }
+
     /// INF-499 #4: a reply admitted on the phone must fit the computer's UTF-16 budget.
     @Test func replyBudgetMatchesThePublishedWire() {
         let emoji = "😀"

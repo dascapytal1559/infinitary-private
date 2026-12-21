@@ -171,6 +171,8 @@ public struct PhoneCard: Decodable, Identifiable, Sendable {
     }
     /// INF-2714: the first mate's own answer, whose head says first mate and names no task, as the Mac's `firstmateOwnCard`.
     public var isFirstmateOwn: Bool { author == "firstmate" && meta == "firstmate" }
+    /// A card the first mate marked priority, as the Mac's `isPriorityCard`: its number sits in the priority band.
+    public var isPriority: Bool { (value["priority"].numeric ?? 0) >= PhoneContract.priorityCardBand }
     public var reviewTaskId: String? { value["reviewTaskId"].text }
     public var taskID: String? { value["taskId"].text }
     public var awaiting: String? { value["awaiting"].text }

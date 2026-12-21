@@ -105,21 +105,23 @@ internal fun CardBar(session: PhoneSession, card: PhoneCard, enabled: Boolean, o
     }
 }
 
-/** The kind of card in the Mac's chip: Past, Ended, Attention in the danger color, Note or Decision, as the iPhone's `kind`. */
+/** The kind of card in the Mac's chip: Past, Ended, Priority or Attention in the danger color, Note or Decision, as the iPhone's `kind`. */
 @Composable
 private fun CardKind(card: PhoneCard) {
     val palette = LocalPalette.current
     val attention = !card.isPast && card.author == "host"
     val ended = !card.isPast && !card.value["ended"].isNull
+    val priority = !card.isPast && !ended && card.isPriority
     val words = when {
         card.isPast -> PhoneMessages.`cardPastMark`()
         ended -> PhoneMessages.`uiCardKindEnded`()
+        priority -> PhoneMessages.`uiCardKindPriority`()
         attention -> PhoneMessages.`uiCardKindAttention`()
         card.actions.isEmpty() -> PhoneMessages.`uiCardKindNote`()
         else -> PhoneMessages.`uiCardKindDecision`()
     }
     val color = when {
-        attention -> palette.danger
+        attention || priority -> palette.danger
         card.actions.isEmpty() || card.isPast -> palette.secondary
         else -> palette.accent
     }
