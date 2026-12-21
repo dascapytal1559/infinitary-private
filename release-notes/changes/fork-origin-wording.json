@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "fork-origin-wording",
-      "reason": "Fork documentation wording only: origin is now the private copy, so FORK.md says origin/main can trail the local main until the push; no app behavior changes."
-    }
-  ]
-}
