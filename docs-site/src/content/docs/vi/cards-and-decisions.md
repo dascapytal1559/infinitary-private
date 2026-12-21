@@ -17,7 +17,7 @@ source:
   "#old-and-new-wording":
     "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
-    "c82dff0af2d8a52c"
+    "f187a9fcf26f1538"
   "#pointing-at-part-of-a-card":
     "17ae29046cff3be6"
   "#pointing-at-a-picture":
@@ -166,6 +166,11 @@ Một thủy thủ vẽ lại thẻ của mình một lần, khi đã làm xong.
 Khi lời bạn viết trong chuỗi trao đổi quyết định điều một thẻ quyết định đang hỏi, tác giả của thẻ có thể đánh dấu câu trả lời của mình là đã chốt thẻ.
 Các lựa chọn của thẻ biến mất, và thẻ vẫn ở trước mặt bạn với dòng "Đã chốt theo trả lời của bạn", điều đã quyết định và một nút **Đóng**.
 Lời bạn được giữ làm câu trả lời của thẻ, nên cùng câu hỏi đó sẽ không bị hỏi lại.
+
+Khi lời bạn cần một việc khác xong trước rồi bạn mới quyết định được, tác giả của thẻ có thể trả lời kèm điều thẻ đang chờ.
+Thẻ khi đó rời khỏi danh sách đang chờ bạn, và dòng tác vụ cùng chuỗi trao đổi của thẻ cho biết thẻ chờ gì, chẳng hạn "Đang chờ INF-12".
+Thẻ quay lại khi việc đó kết thúc và tác giả đã xem lại thẻ.
+Để chọn sớm hơn, hãy mở thẻ từ tác vụ của nó hoặc ở cuối danh sách thẻ: các nút của thẻ vẫn dùng được.
 
 ## Chỉ vào một phần của thẻ {#pointing-at-part-of-a-card}
 

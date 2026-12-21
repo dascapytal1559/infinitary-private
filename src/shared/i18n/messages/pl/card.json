@@ -907,6 +907,8 @@
   "cardThreadWaitModelCredits": "Zapisano, jeszcze nie wysłano: model tego zadania wymaga dodatkowego użycia w twoim planie {provider}, a jest ono wyczerpane. {who} dostanie wiadomość automatycznie, gdy dodatkowe użycie znów będzie dostępne albo plan się zresetuje.",
   "cardThreadWaitReworkAuthor": "Odpowiedź wysłana. {who} nadal aktualizuje tę kartę do nowej wersji – karta wróci do ciebie, gdy to się skończy.",
   "cardThreadWaitReworkChecks": "Odpowiedź wysłana. Kontrole nowej wersji trwają – karta wróci do ciebie, gdy się zakończą.",
+  "cardThreadWaitWork": "{waits}. Nadal możesz wybrać już teraz.",
+  "cardThreadWaitWorkOver": "Praca, na którą czekała ta karta, się zakończyła. Karta wróci do ciebie, gdy jej autor ją przejrzy.",
   "cardThreadWhoCaptain": "ty",
   "cardThreadWhoCrewmate": "załoga",
   "cardThreadWhoFirstmate": "oficer",
@@ -918,6 +920,9 @@
   "cardTradeoffTable": "Kompromis w formie tabeli",
   "cardUseSavedReset": "Użyj zapisanego resetu",
   "cardUseSavedResets": "Używaj zapisanych resetów samodzielnie",
+  "cardWaitsForAnswer": "Czeka na twoją odpowiedź w {cards}",
+  "cardWaitsForWork": "Czeka na {on}",
+  "cardWaitsForWorkAndAnswer": "Czeka na {on} i na twoją odpowiedź w {cards}",
   "cardWhyOnlyYou": "Dlaczego tylko ty: {reason}",
   "cardWordingAfter": "Proponowane brzmienie",
   "cardWordingBefore": "Obecne brzmienie"

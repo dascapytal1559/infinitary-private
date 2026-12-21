@@ -1,9 +1,12 @@
-import type { CardMessage, CardMessageWho, CardThread } from "@shared/cards";
+import type { Card, CardMessage, CardMessageWho, CardThread } from "@shared/cards";
 import { startedLineWords } from "@shared/threadLines";
 
 export type StartedLineCards = {
   thread(cardId: string): CardThread;
   addMessage(cardId: string, who: CardMessageWho, text: string): CardMessage;
+  /** The card while it is open. */
+  get(cardId: string): Card | undefined;
+  waits: { neverWaits(card: Card): string | undefined };
 };
 
 /** What the line's writing answers: its words, and the captain's reply it was written under. */
@@ -35,5 +38,14 @@ export function writeStartedLine(
   if (!reply)
     return { text: ` No line was written under card ${id}: the captain has not replied under it.` };
   cards.addMessage(id, "host", startedLineWords(task.key, queued));
-  return { text: ` The app wrote a line under card ${id} naming ${task.key}.`, reply };
+  const open = cards.get(id);
+  const reminder =
+    open && cards.waits.neverWaits(open) === undefined
+      ? // i18n-exempt: a tool result served only to the first mate
+        ` If that card, or another open card you can answer on, now waits for ${task.key}, answer on each with waits_on ${task.key} and answers_message ${reply.id}; otherwise it stays with the captain.`
+      : "";
+  return {
+    text: ` The app wrote a line under card ${id} naming ${task.key}.${reminder}`,
+    reply,
+  };
 }

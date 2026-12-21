@@ -37,6 +37,11 @@
   "uiCardListShow": "List",
   "uiCardListStack": "Stack",
   "uiCardListTitle": "Waiting on you",
+  "uiCardListWaiting": {
+    "plural": "count",
+    "one": "{count} waiting for other work",
+    "other": "{count} waiting for other work"
+  },
   "uiCardListWorking": "Crewmate working",
   "uiCardMaximize": "Maximize card",
   "uiCardNextQuestion": "Next question",

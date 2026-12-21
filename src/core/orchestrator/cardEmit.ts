@@ -31,7 +31,7 @@ import { withRevisionWriter } from "./cardEvidence";
 import { FIRSTMATE_CARD_PREFIX } from "./cardIds";
 import { revisionLinks } from "./cardNavigation";
 import type { CardServiceHost, CardStack } from "./cardStackTypes";
-import type { CardThreads } from "./cardThreads";
+import { type CardThreads, WAIT_NEEDS_LINE } from "./cardThreads";
 import { waitingCardWords } from "./idleWakes";
 import type { PutOffs } from "./putOffs";
 import { revisionLineWords } from "./revisionLine";
@@ -438,7 +438,7 @@ export class CardEmits {
       ) {
         if (answer.length > CARD_REPLY_MAX_CHARS)
           throw new Error(`A reply is at most ${CARD_REPLY_MAX_CHARS} characters.`);
-        const named = this.threads.answerFacts(existing, input.answersMessage);
+        const named = this.threads.lineFacts({ actor: "firstmate" }, existing, input);
         if ("refusal" in named) throw new Error(`Card refused: ${named.refusal}`);
         const line = this.stack.addMessage(
           existing.id,
@@ -478,8 +478,20 @@ export class CardEmits {
           `Card refused: reply is at most ${CARD_REPLY_MAX_CHARS} characters; say it shorter. The card and its thread are unchanged.`,
         );
       }
+      if (input.waitsOn && !answer)
+        throw new Error(`Card refused: ${WAIT_NEEDS_LINE} The card and its thread are unchanged.`);
+      const revised = buildEmittedCard(resolved, input, context, existing.createdAt);
       // The reply ends the captain's question only when it names it.
-      const named = this.threads.answerFacts(existing, answer ? input.answersMessage : undefined);
+      const named = answer
+        ? this.threads.lineFacts(
+            context.author === "crewmate" && context.taskId
+              ? { actor: "crewmate", taskId: context.taskId }
+              : { actor: "firstmate" },
+            existing,
+            input,
+            revised,
+          )
+        : this.threads.answerFacts(existing, undefined);
       if ("refusal" in named) {
         throw new Error(`Card refused: ${named.refusal} The card and its thread are unchanged.`);
       }
@@ -500,7 +512,6 @@ export class CardEmits {
           `Card refused: the captain's message ${asked.id} under card "${resolved}" waits on your answer, and this reply does not name it, so the card would keep showing them the version they replied under. Call ${appTool("emit_card")} again with the same id and the same card plus answers_message ${asked.id} when the reply answers them, or interim true when it is a progress note and you answer later. The card and its thread are unchanged.`,
         );
       }
-      const revised = buildEmittedCard(resolved, input, context, existing.createdAt);
       // Pinning or unpinning is a change; a host raise above the base
       // priority, which the rebuilt card drops, is not.
       const changed =
@@ -541,7 +552,11 @@ export class CardEmits {
       const stamped = this.stack.evidence.stamp({
         ...(context.author === "firstmate" ? withRevisionWriter(existing, revised) : revised),
         ...(aside ? { minimized: true as const } : {}),
-        ...(existing.awaiting ? { awaiting: existing.awaiting } : {}),
+        // An author's update of a card that waits for work brings it back at
+        // its close-out, unless the line with it names a wait again.
+        ...(existing.awaiting
+          ? { awaiting: existing.awaiting === "work" ? ("close-out" as const) : existing.awaiting }
+          : {}),
         ...(existing.sentBackAt !== undefined ? { sentBackAt: existing.sentBackAt } : {}),
       });
       const updated = stamped.card;
@@ -614,6 +629,11 @@ export class CardEmits {
         `Card refused: reply answers the captain's reply under ${waitingCardWords(waiting)}, and ${stableId ? `id "${stableId}" names a new card` : "a card without that card's id is a new card"}, so that answer would be lost. Revise that card under its own id with reply, or answer it with reply(card_id, text) and emit this card without reply. Nothing was shown.`,
       );
     }
+    if (input.waitsOn)
+      throw new Error(
+        // i18n-exempt: a refusal served only to the author's model
+        "Card refused: waits_on goes on a line answering the captain's message under an open card, and this is a new card, which they have not answered. Emit it without waits_on. Nothing was shown.",
+      );
     const id = resolved && !this.stack.cards.has(resolved) ? resolved : context.mintId();
     const built = buildEmittedCard(id, input, context, this.host.now());
     // A crewmate's new card waits for its close-out, and lands on its

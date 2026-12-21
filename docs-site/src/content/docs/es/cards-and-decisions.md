@@ -17,7 +17,7 @@ source:
   "#old-and-new-wording":
     "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
-    "c82dff0af2d8a52c"
+    "f187a9fcf26f1538"
   "#pointing-at-part-of-a-card":
     "17ae29046cff3be6"
   "#pointing-at-a-picture":
@@ -166,6 +166,11 @@ Un tripulante vuelve a dibujar su tarjeta una vez, cuando ha terminado.
 Cuando tus palabras en el hilo deciden lo que pregunta una tarjeta de decisión, su autor puede marcar su respuesta como la que la resuelve.
 Las opciones de la tarjeta desaparecen, y la tarjeta sigue delante de ti marcada «Resuelta por tu respuesta», con lo decidido y un solo **Cerrar**.
 Tus palabras quedan como la respuesta de la tarjeta, así que no se vuelve a hacer la misma pregunta.
+
+Cuando tus palabras piden otro trabajo antes de que puedas decidir, su autor puede responder con lo que espera la tarjeta.
+La tarjeta sale entonces de las que esperan por ti, y la fila de su tarea y su hilo dicen qué espera, por ejemplo «Esperando a INF-12».
+Vuelve cuando ese trabajo termina y su autor la ha revisado de nuevo.
+Para elegir antes, abre la tarjeta desde su tarea o al pie de la lista de tarjetas: sus botones siguen funcionando.
 
 ## Señalar una parte de una tarjeta {#pointing-at-part-of-a-card}
 

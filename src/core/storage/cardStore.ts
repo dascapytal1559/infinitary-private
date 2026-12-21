@@ -14,6 +14,7 @@ import {
   cardAnswersSchema,
   cardOfferPayloadSchema,
   cardSchema,
+  cardWaitsForSchema,
   cardWord,
   isMergeDecision,
   mergeEffectOf,
@@ -114,6 +115,7 @@ type Row = {
   after_merge_json: string | null;
   ended_json: string | null;
   put_off_json?: string | null;
+  waits_for_json: string | null;
 };
 
 /** What `CardStore.newestHeadForTask` reads of a card: its id, state and how many actions it offers. */
@@ -194,7 +196,7 @@ function fromRow(row: Row): Card | undefined {
     createdAt: row.created_at,
     ...(row.pictures_json ? { pictures: JSON.parse(row.pictures_json) } : {}),
     ...(files ? { files } : {}),
-    ...(row.awaiting ? { awaiting: row.awaiting } : {}),
+    ...savedWait(row),
     ...(row.sent_back_at !== null ? { sentBackAt: row.sent_back_at } : {}),
     ...(row.width ? { width: row.width } : {}),
     ...(attachment ? { attachment } : {}),
@@ -214,6 +216,20 @@ function fromRow(row: Row): Card | undefined {
     ...(row.offer_id ? { offerId: row.offer_id } : {}),
   });
   return parsed.success ? parsed.data : undefined;
+}
+
+/**
+ * A card waiting for work is saved as a close-out wait with what it waits
+ * for beside it: an app from before this wait reads a card it knows, and
+ * returns it to the captain when it starts.
+ */
+function savedWait(row: Row): Pick<Card, "awaiting" | "waitsFor"> {
+  const waitsFor = cardWaitsForSchema.safeParse(
+    row.waits_for_json ? JSON.parse(row.waits_for_json) : undefined,
+  );
+  if (row.awaiting === "close-out" && waitsFor.success)
+    return { awaiting: "work", waitsFor: waitsFor.data };
+  return row.awaiting ? { awaiting: row.awaiting as Card["awaiting"] } : {};
 }
 
 function refOf(row: Row): DuplicateCardRef {
@@ -253,8 +269,8 @@ export class CardStore {
   upsert(card: Card): void {
     this.db
       .prepare(
-        `INSERT INTO cards (id, task_id, kind, author, priority, title, meta, model, model_effort, place, body, actions_json, status, created_at, pictures_json, awaiting, sent_back_at, width, lifecycle_id, offer_id, attachment_json, risk_json, replies, holds_place, required_actions_json, review_task_id, minimized, continues, answering, answered_by, after_merge_json, files_json, live_reads_json)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO cards (id, task_id, kind, author, priority, title, meta, model, model_effort, place, body, actions_json, status, created_at, pictures_json, awaiting, sent_back_at, width, lifecycle_id, offer_id, attachment_json, risk_json, replies, holds_place, required_actions_json, review_task_id, minimized, continues, answering, answered_by, after_merge_json, files_json, live_reads_json, waits_for_json)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(id) DO UPDATE SET
            kind = excluded.kind,
            author = excluded.author,
@@ -286,7 +302,8 @@ export class CardStore {
            answered_by = excluded.answered_by,
            after_merge_json = excluded.after_merge_json,
            files_json = excluded.files_json,
-           live_reads_json = excluded.live_reads_json`,
+           live_reads_json = excluded.live_reads_json,
+           waits_for_json = excluded.waits_for_json`,
       )
       .run(
         card.id,
@@ -304,7 +321,7 @@ export class CardStore {
         card.status,
         card.createdAt,
         card.pictures?.length ? JSON.stringify(card.pictures) : null,
-        card.awaiting ?? null,
+        card.awaiting === "work" ? "close-out" : (card.awaiting ?? null),
         card.sentBackAt ?? null,
         card.width ?? null,
         card.lifecycleId ?? null,
@@ -327,6 +344,7 @@ export class CardStore {
               ...(card.sql?.length ? { sql: card.sql } : {}),
             })
           : null,
+        card.waitsFor ? JSON.stringify(card.waitsFor) : null,
       );
   }
 

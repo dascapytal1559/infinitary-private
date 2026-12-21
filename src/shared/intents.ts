@@ -1,4 +1,4 @@
-import { type Card, onStage } from "./cards";
+import { type Card, takesChoice } from "./cards";
 
 /**
  * INF-2553, the captain's direction B: one intent layer between a view and the
@@ -152,7 +152,7 @@ export function cardEvidence(intent: CardIntent, cards: readonly FoldedCard[]): 
   if (intent.kind === "bringBack") return !card ? "void" : card.minimized ? "lacks" : "holds";
   if (!card || (intent.lifecycle !== undefined && card.lifecycleId !== intent.lifecycle))
     return "holds";
-  if (intent.kind === "choose" && !onStage(card)) return "holds";
+  if (intent.kind === "choose" && !takesChoice(card)) return "holds";
   if (intent.kind === "putAside" && card.minimized) return "holds";
   return intent.offer === undefined || card.offerId === intent.offer ? "lacks" : "void";
 }

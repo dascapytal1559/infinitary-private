@@ -707,7 +707,10 @@ export class IdleLadder {
    */
   private decisionCardsFor(taskId: string): Card[] {
     return [...this.host.openCards()].filter(
-      (card) => asksAbout(card, taskId, this.host.tasks) && cardWord(card) === "decision",
+      (card) =>
+        asksAbout(card, taskId, this.host.tasks) &&
+        cardWord(card) === "decision" &&
+        card.awaiting !== "work",
     );
   }
 
@@ -1537,7 +1540,10 @@ export class IdleLadder {
     const answer = this.host.answerNoteForTask?.(record.id);
     if (answer) return { kind: "captain", ref: answer.id, reason: "Read the answer or mark Done" };
     const wait = record.delivery?.captainWait;
-    if (wait)
+    const waitsForWork = [...this.host.openCards()].some(
+      (entry) => entry.id === wait?.cardId && entry.awaiting === "work",
+    );
+    if (wait && !waitsForWork)
       return { kind: "captain", ...(wait.cardId ? { ref: wait.cardId } : {}), reason: wait.reason };
     return null;
   }

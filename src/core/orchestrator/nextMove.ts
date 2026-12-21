@@ -1,4 +1,4 @@
-import { keepsCaptainTurn } from "@shared/cardPlace";
+import { holdsItsTask } from "@shared/cardPlace";
 import { type Card, cardWord } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import { formatDurationShort } from "@shared/quotaSignals";
@@ -390,7 +390,7 @@ export class NextMove {
    */
   private gateHolds({ gate, status }: TaskRecord): boolean {
     if (!gate) return false;
-    if (gate.kind === "captain" && gate.ref) return keepsCaptainTurn(this.host.place?.(gate.ref));
+    if (gate.kind === "captain" && gate.ref) return holdsItsTask(this.host.place?.(gate.ref));
     // Only open work's start sweep reads a quota reset (`IdleLadder.sweepGates`);
     // on started work nothing ends that gate, so it holds nothing there.
     return gate.kind !== "quota-reset" || status === "open";
@@ -409,7 +409,7 @@ export class NextMove {
     let anyCard = false;
     for (const card of this.host.openCards()) {
       if (!asksAbout(card, record.id, this.host.tasks) || own.has(card.id)) continue;
-      if (!keepsCaptainTurn(this.host.place?.(card.id))) continue;
+      if (!holdsItsTask(this.host.place?.(card.id))) continue;
       anyCard = true;
       if (cardWord(card) === "decision") return true;
     }
@@ -438,7 +438,7 @@ export class NextMove {
     if (!pass.captainCards)
       pass.captainCards = new Set(
         [...this.host.openCards()]
-          .filter((card) => keepsCaptainTurn(this.host.place?.(card.id)))
+          .filter((card) => holdsItsTask(this.host.place?.(card.id)))
           .map((card) => card.id),
       );
     return pass.captainCards;

@@ -97,10 +97,11 @@ object PhoneRecord {
             mark == "waiting" ->
                 if (task.waitingCardId != null || (task.requiredAction != null && task.requiredAction.state != "blocked")) Next.showCard else null
             mark == "starting" -> Next.starting
-            !work -> null
+            !work -> if (task.questionWaits) Next.showCard else null
             startable -> if (task.startNotice != null) Next.tryAgain else Next.start
             // A held turn crashed the app twice: Continue would replay it, as the Mac's `recordBarOf` says.
             mark == "interrupted" && task.workPosture?.crashHeld != true -> Next.`continue`
+            task.cardWait != null -> Next.showCard
             else -> null
         }
         return Bar(if (mark == "starting") null else end, next,
@@ -313,6 +314,9 @@ object PhoneRecord {
             danger = true
         } else if (parent != null) {
             title = parent.first; guidance = parent.second
+        } else if (live && task.waitingCardId == null && task.cardWait != null) {
+            title = task.cardWait.words
+            guidance = PhoneMessages.taskRecordCardWaitGuidance()
         } else if (task.queueWait != null && task.startNotice == null) {
             // A failed start's wait line repeats the bar's Could not start notice, which says it once.
             title = task.queueWait.line

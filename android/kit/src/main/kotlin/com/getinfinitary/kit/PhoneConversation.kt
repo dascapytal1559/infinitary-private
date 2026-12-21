@@ -294,6 +294,6 @@ object PhoneConversation {
      * The project focus leaves out the cards it holds off Home (`PhoneProjectFocus.holdsBack`).
      */
     fun waiting(cards: List<PhoneCard>, focus: String? = null, board: PhoneBoard? = null): List<PhoneCard> =
-        cards.filter { (it.awaiting == null || it.sentBackAt != null) && it.value["ended"].isNull && !PhoneProjectFocus.holdsBack(it, focus, board) }
+        cards.filter { it.onStage && it.value["ended"].isNull && !PhoneProjectFocus.holdsBack(it, focus, board) }
             .sortedByDescending { it.value["createdAt"].numeric ?: 0.0 }
 }

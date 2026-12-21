@@ -114,6 +114,8 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     public internal(set) var moves: [String: PhoneMove]?
     public let outcomeSummary: String?
     public let waitingCardId: String?
+    /// Its card waits for work the card's author named; absent otherwise, and from an older Mac.
+    public let cardWait: PhoneCardWait?
     public let answerNoteId: String?
     public let answerSince: Double?
     public let assignee: String?
@@ -253,11 +255,21 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     /// The Mac's `nowGroupOf` (src/shared/nowPanel.ts) through its generated table. A note's answer, like a card put
     /// aside, lists under Waiting on you whatever the task's state, as the table's minimized input does.
     public var group: PhoneTaskGroup? {
-        .reading(status: status, work: kind == "work", required: requiredAction != nil,
+        if questionWaits && answerNoteId == nil && minimizedCardId == nil { return .queued }
+        return .reading(status: status, work: kind == "work", required: requiredAction != nil,
                  waiting: waitingCardId != nil,
                  starting: startAttempt?.phase == "preparing" || startAttempt?.phase == "checking" || (status == "active" && activity == "starting"),
                  onRequest: startPolicy == "on-request", minimized: minimizedCardId != nil || answerNoteId != nil,
                  backlog: backlogSince != nil, handed: firstmate == "handed", held: requiredAction?.state == "blocked")
+    }
+    /// A question, or a step, whose only card waits for work: open, and asking the captain nothing.
+    var questionWaits: Bool { status == "open" && cardWait != nil && waitingCardId == nil }
+    /// What its card waits for, as its row's line says it (the Mac's `cardWaitLineOf`); interrupted work keeps its own
+    /// reading, since the wait would hide that it needs Continue.
+    public var cardWaitLine: String? {
+        guard let cardWait, waitingCardId == nil, activity != "interrupted", status == "open" || status == "active"
+        else { return nil }
+        return cardWait.words
     }
     public struct StartAttempt: Decodable, Sendable {
         public let phase: String
@@ -271,6 +283,7 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
         if status == "done" { return PhoneMessages.phoneWorkStateDone() }
         if status == "dropped" { return PhoneMessages.phoneWorkStateDropped() }
         if waitingCardId != nil || answerNoteId != nil { return PhoneMessages.phoneWorkStateWaitingOnYou() }
+        if questionWaits { return PhoneMessages.phoneWorkStateQueued() }
         if startAttempt?.phase == "preparing" || startAttempt?.phase == "checking" { return PhoneMessages.phoneWorkStateStarting() }
         if !blockedBy.isEmpty { return PhoneMessages.phoneWorkStateWaitingOnTask() }
         // Working though no crewmate holds it, as the Mac's row and summary read a task handed to the first mate.
@@ -493,7 +506,7 @@ public struct PhoneBoard: Decodable, Sendable {
                 || (task.workPosture == nil && task.activity == "running")
                 || cards.contains { associated($0) && $0.awaiting == "answer" })
             var shown = task
-            shown.minimizedCardId = authorWorking ? nil : cards.first { $0.minimized && associated($0) }?.id
+            shown.minimizedCardId = authorWorking ? nil : cards.first { $0.minimized && $0.onStage && associated($0) }?.id
             return shown
         }
         return board
@@ -514,19 +527,22 @@ public struct PhoneBoard: Decodable, Sendable {
 
     /// INF-3588: what a task's row shows once it has brought back the cards put aside named in `back`, in the Mac's
     /// `openTask` order (src/renderer/src/plugins/point/openTask.ts): the decision the task waits on; a required step the
-    /// captain put off, shown again only by a phone that can make changes; the newest card the task owns or waits on that
-    /// is on the stack, finished being written and not ended; then the task's record. A first mate question shows its
+    /// captain put off, shown again only by a phone that can make changes; its card that waits for work; the newest card
+    /// the task owns or waits on that is on the stack, finished being written and not ended; then the task's record. A first mate question shows its
     /// record instead, since its card names no task and offers no way to it on the phone yet (INF-2928, INF-2941).
     public static func opening(_ task: PhoneTask, in cards: [PhoneCard], back: Set<String> = [], canChange: Bool) -> PhoneRowOpening {
         let stack = cards.filter { card in
             (card.taskID == task.id || card.id == task.waitingCardId)
-                && (card.awaiting == nil || card.sentBackAt != nil) && (!card.minimized || back.contains(card.id))
+                && card.onStage && (!card.minimized || back.contains(card.id))
         }
         let waiting = task.waitingCardId != nil && (task.status == "open" || task.status == "active")
             ? stack.first { $0.awaiting == nil && !$0.actions.isEmpty } : nil
         if waiting == nil, task.status == "open", canChange,
            let state = task.requiredAction?.state, state == "ready" || state == "deferred" {
             return .showCard
+        }
+        if waiting == nil, let wait = task.cardWait, cards.contains(where: { $0.id == wait.cardId && $0.waitsForWork }) {
+            return .card(wait.cardId)
         }
         func created(_ card: PhoneCard) -> Double { card.value["createdAt"].numeric ?? 0 }
         let newest = stack.reduce(nil as PhoneCard?) { newest, card in

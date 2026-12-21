@@ -260,6 +260,7 @@ internal fun CardDeck(
         menu = null
         notSent = null
         held++
+        session.openWaiting(effect.entry.version.cardId)
         selected = effect.entry.version.cardId
         // The card comes back from the side it went.
         if (motion) { x = heldDirection * (cardWidth + 64 * density.density); move(0f) } else { x = 0f; dim = 0f }
@@ -271,7 +272,7 @@ internal fun CardDeck(
         jobs[1]?.cancel()
         val open = stageNow.any { it.id == dropped.entry.version.cardId }
         notSent = words(open)
-        if (open) selected = dropped.entry.version.cardId
+        if (open) { session.openWaiting(dropped.entry.version.cardId); selected = dropped.entry.version.cardId }
         held++
     }
 
@@ -290,7 +291,7 @@ internal fun CardDeck(
     DisposableEffect(lifecycle) {
         val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) flush() }
         lifecycle.addObserver(observer)
-        onDispose { lifecycle.removeObserver(observer); flush(); flights.cancel() }
+        onDispose { lifecycle.removeObserver(observer); flush(); flights.cancel(); session.deckDecides(emptySet()) }
     }
 
     fun commit(card: PhoneCard, side: PhoneSwipeSide, outcome: PhoneSwipeOutcome, label: String, from: DeckMenu? = null) {
@@ -417,6 +418,8 @@ internal fun CardDeck(
     }
     val shownCard by session.shownCard.collectAsState()
     LaunchedEffect(shownCard) { shownCard?.card?.takeIf { id -> id in ids && id !in hold.hidden }?.let(::show) }
+    SideEffect { session.deckDecides(hidden) }
+    LeaveWaiting(session) { top?.id }
     LaunchedEffect(top?.id) { panels?.shownCard = top?.panelEntryId }
     DisposableEffect(top) {
         inView(top)

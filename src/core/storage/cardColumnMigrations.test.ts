@@ -517,7 +517,8 @@ function checkCardColumn(row: CardColumnCase): void {
   row.readBack(new CardStore(db), old);
 
   if (row.dropViews) dropViews(db);
-  db.exec(row.reverse);
+  // The newest card column goes first: no row's own reversal reaches it.
+  db.exec(`ALTER TABLE cards DROP COLUMN waits_for_json;\n${row.reverse}`);
   expect(columnNames(db, "cards")).toEqual(columns);
   if (row.rows === "older card")
     expect(db.prepare("SELECT id, status FROM cards").all()).toEqual([

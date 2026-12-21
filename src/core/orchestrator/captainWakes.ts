@@ -57,6 +57,20 @@ export type ReplyFilesCrossing = { block: string; files: MessageFile[] };
 
 export type CaptainFacts =
   | {
+      /**
+       * Everything a card waited for has ended (docs/card-threads.md, "A
+       * card that waits for work"): its author has one turn to update or
+       * withdraw it before it returns to the captain.
+       */
+      kind: "card-wait-over";
+      card: { id: string; title: string };
+      on: { kind: "task" | "card"; label: string }[];
+      /** The captain's message whose answer named the wait. */
+      message: number;
+      since: number;
+      to: WakeLane;
+    }
+  | {
       kind: "validation-question-stale";
       card: string;
       reason: string;
@@ -986,6 +1000,13 @@ const DRAFT_CHOICE_WORDS =
   "The captain requested review only, not a merge. Check the recorded outcome. Merging needs a separate decision.";
 
 export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
+  "card-wait-over": (facts) => {
+    const tool = facts.to === "firstmate" ? seatTool : appTool;
+    // i18n-exempt: a wake served only to the author's model
+    const ended = facts.on.map(({ kind, label }) => (kind === "card" ? `card ${label}` : label));
+    // i18n-exempt: a wake served only to the author's model
+    return `${facts.to === "firstmate" ? "[fm-op] " : ""}Card "${facts.card.title}" (${facts.card.id}) waited for ${ended.join(", ")}, as you answered the captain's message ${facts.message}, and that has ended. The card returns to the captain when this turn ends. Read how it ended, then revise the card with ${tool("emit_card")} under the same id if its words or choices changed, or ${tool("close_card")} it if nothing is left to decide. Leave it as it is if it still asks the right question.`;
+  },
   "card-action-undone": (facts) => {
     const words = readerCardWords(facts.card.id, facts.readerCard);
     // A task gone from the record is named by its card's title, which the reader wrote.

@@ -39,6 +39,12 @@
   "uiCardListShow": "Liste",
   "uiCardListStack": "Pile",
   "uiCardListTitle": "En attente de vous",
+  "uiCardListWaiting": {
+    "plural": "count",
+    "one": "{count} en attente d’un autre travail",
+    "many": "{count} en attente d’un autre travail",
+    "other": "{count} en attente d’un autre travail"
+  },
   "uiCardListWorking": "Équipier au travail",
   "uiCardMaximize": "Agrandir la carte",
   "uiCardNextQuestion": "Question suivante",

@@ -863,6 +863,8 @@
   "cardThreadWaitModelCredits": "Guardado, aún sin enviar: el modelo de esta tarea necesita uso adicional en tu plan de {provider}, y está agotado. Le llega a {who} por sí solo en cuanto el uso adicional vuelva a tener margen o el plan se restablezca.",
   "cardThreadWaitReworkAuthor": "Respondido. {who} todavía está actualizando esta tarjeta para la nueva versión, y vuelve a ti cuando termine.",
   "cardThreadWaitReworkChecks": "Respondido. Las comprobaciones se están ejecutando en la nueva versión, y esta tarjeta vuelve a ti cuando terminen.",
+  "cardThreadWaitWork": "{waits}. Aún puedes elegir ahora.",
+  "cardThreadWaitWorkOver": "El trabajo que esperaba esta tarjeta ha terminado. La tarjeta vuelve a ti cuando su autor la haya revisado.",
   "cardThreadWhoCaptain": "tú",
   "cardThreadWhoCrewmate": "tripulante",
   "cardThreadWhoFirstmate": "oficial",
@@ -874,6 +876,9 @@
   "cardTradeoffTable": "La comparación en una tabla",
   "cardUseSavedReset": "Usar un restablecimiento guardado",
   "cardUseSavedResets": "Usar restablecimientos guardados por sí solo",
+  "cardWaitsForAnswer": "Esperando tu respuesta en {cards}",
+  "cardWaitsForWork": "Esperando a {on}",
+  "cardWaitsForWorkAndAnswer": "Esperando a {on} y tu respuesta en {cards}",
   "cardWhyOnlyYou": "Por qué solo tú: {reason}",
   "cardWordingAfter": "Redacción propuesta",
   "cardWordingBefore": "Redacción actual"

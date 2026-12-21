@@ -83,6 +83,7 @@ import com.getinfinitary.kit.get
 import com.getinfinitary.kit.list
 import com.getinfinitary.kit.numeric
 import com.getinfinitary.kit.text
+import com.getinfinitary.kit.waitLine
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.filter
@@ -123,14 +124,15 @@ private fun whoColor(who: String) = LocalPalette.current.let {
 
 /**
  * INF-1919, the latest line at the card face's foot, as the iPhone's: who wrote last in their color and the newest words on
- * one line, then working while the author is at work, the lines new since the back last showed, with a dot on the chevron,
+ * one line, or what the card waits for, then working while the author is at work, the lines new since the back last showed, with a dot on the chevron,
  * or how many lines there are. A press, or Ctrl+backslash, turns the card over to its thread.
  */
 @Composable
-internal fun ThreadCue(messages: List<JsonElement>, working: Boolean, unread: Int, onTurn: () -> Unit) {
+internal fun ThreadCue(messages: List<JsonElement>, working: Boolean, waitLine: String?, unread: Int, onTurn: () -> Unit) {
     val palette = LocalPalette.current
     val last = messages.lastOrNull()
-    val who = last["who"].text ?: "host"
+    val waiting = waitLine.takeUnless { working }
+    val who = if (waiting == null) last["who"].text ?: "host" else "host"
     val state = when {
         working -> PhoneCardWords.threadWorking
         unread > 0 -> PhoneCardWords.newCount(unread)
@@ -143,14 +145,14 @@ internal fun ThreadCue(messages: List<JsonElement>, working: Boolean, unread: In
             .clearAndSetSemantics {
                 testTag = "thread-cue"
                 contentDescription = label
-                stateDescription = state
+                stateDescription = waiting ?: state
             }
             .padding(horizontal = PhoneTheme.space4),
         horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2), verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(PhoneCardWords.threadWho[who] ?: who, style = PhoneFonts.mono, color = whoColor(who))
+        if (waiting == null) Text(PhoneCardWords.threadWho[who] ?: who, style = PhoneFonts.mono, color = whoColor(who))
         Text(
-            PhoneSentLine.cue(last), style = PhoneFonts.caption, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            waiting ?: PhoneSentLine.cue(last), style = PhoneFonts.caption, maxLines = 1, overflow = TextOverflow.Ellipsis,
             color = if (who == "host") palette.muted else palette.secondary, modifier = Modifier.weight(1f),
         )
         Text(state, style = PhoneFonts.mono, color = if (unread > 0 && !working) palette.accent else palette.muted)
@@ -253,7 +255,7 @@ internal fun CardBack(
                 modifier = Modifier.fillMaxWidth().verticalScroll(whole, reverseScrolling = true),
                 content = {
                     if (headStays) Box(Modifier) else head()
-                    ThreadScroller(session, messages, working, onNote)
+                    ThreadScroller(session, messages, working, card?.waitLine, onNote)
                     Column(
                         Modifier.fillMaxWidth().drawBehind { drawRect(palette.line, size = size.copy(height = 1.dp.toPx())) }
                             .padding(top = PhoneTheme.space2, bottom = PhoneTheme.space3),
@@ -286,7 +288,7 @@ private val threadFloor = 96.dp
  * left it, and floats the jump down over its foot while the view is above it, counting the lines that came below.
  */
 @Composable
-private fun ThreadScroller(session: PhoneSession, messages: List<JsonElement>, working: Boolean, onNote: (suspend (JsonElement) -> CardBody.NoteReveal)?) {
+private fun ThreadScroller(session: PhoneSession, messages: List<JsonElement>, working: Boolean, waiting: String?, onNote: (suspend (JsonElement) -> CardBody.NoteReveal)?) {
     val palette = LocalPalette.current
     val slack = with(LocalDensity.current) { PhoneTheme.space5.roundToPx() }
     val place = remember { ThreadPlace(slack) }
@@ -345,6 +347,8 @@ private fun ThreadScroller(session: PhoneSession, messages: List<JsonElement>, w
                     Text(PhoneCardWords.threadWorking, style = PhoneFonts.mono, color = palette.secondary)
                     CircularProgressIndicator(Modifier.size(12.dp), color = palette.secondary, strokeWidth = 1.5.dp)
                 }
+            } else if (waiting != null) {
+                Text(waiting, style = PhoneFonts.caption, color = palette.secondary, modifier = Modifier.testTag("thread-waiting"))
             }
         }
         if (!follows) {

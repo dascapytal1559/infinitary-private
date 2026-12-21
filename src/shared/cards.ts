@@ -509,8 +509,43 @@ export function splitMergeClosesLine(strip: string): {
 }
 
 /** What a card off the stage waits on (`Card.awaiting`). */
-export const cardAwaitingSchema = z.enum(["answer", "close-out"]);
+export const cardAwaitingSchema = z.enum(["answer", "close-out", "work"]);
 export type CardAwaiting = z.infer<typeof cardAwaitingSchema>;
+
+/**
+ * What a card waits for once its author's answer named it
+ * (docs/card-threads.md, "A card that waits for work"): tasks and other
+ * cards, with the words the views draw kept beside each id, so a phone
+ * holding neither still says what the wait is for.
+ */
+export const cardWaitOnSchema = z.discriminatedUnion("kind", [
+  z.strictObject({
+    kind: z.literal("task"),
+    id: z.string().max(64),
+    /** The task's key, or its id when it has none. */
+    label: z.string().max(80),
+    /** The card's own task: the wait ends at that task's next report, not its close. */
+    own: z.literal(true).optional(),
+  }),
+  z.strictObject({
+    kind: z.literal("card"),
+    id: z.string().max(200),
+    /** The card's title, or the key of the task it is on. */
+    label: z.string().max(200),
+  }),
+]);
+export type CardWaitOn = z.infer<typeof cardWaitOnSchema>;
+
+export const cardWaitsForSchema = z.strictObject({
+  /** What still holds the wait; the last one stays after it ended, until the card returns. */
+  on: z.array(cardWaitOnSchema).min(1),
+  since: z.number().int().nonnegative(),
+  /** The captain's message the answer carried out. */
+  message: z.number().int(),
+  /** When the last of `on` ended: the author has its turn, and the card returns at that turn's end. */
+  over: z.number().int().nonnegative().optional(),
+});
+export type CardWaitsFor = z.infer<typeof cardWaitsForSchema>;
 
 /** The most change bars one card draws: past it, a long body's new parts are counted, not drawn. */
 export const CARD_CHANGE_MARKS_MAX = 512;
@@ -548,6 +583,21 @@ export type CardChanges = z.infer<typeof cardChangesSchema>;
  */
 export function onStage(card: Pick<Card, "awaiting" | "sentBackAt">): boolean {
   return card.awaiting === undefined || card.sentBackAt !== undefined;
+}
+
+/** A card off the stage until work its author named ends. */
+export function waitsForWork<T extends Pick<Card, "awaiting" | "waitsFor">>(
+  card: T,
+): card is T & { waitsFor: CardWaitsFor } {
+  return card.awaiting === "work" && card.waitsFor !== undefined;
+}
+
+/**
+ * Whether a click on a card counts: one on the stage, and one waiting for
+ * work, whose buttons stay live so the captain can decide early.
+ */
+export function takesChoice(card: Pick<Card, "awaiting" | "sentBackAt">): boolean {
+  return onStage(card) || card.awaiting === "work";
 }
 
 /**
@@ -775,10 +825,13 @@ export const cardSchema = z.strictObject({
    * 2026-09-27): `answer` while the captain's reply is the newest line on
    * the thread, `close-out` while its author has written on it - a new
    * card, a revision, a thread answer - and has not yet closed out (a
-   * crewmate's next report or its idle, the Firstmate's turn end). Absent
+   * crewmate's next report or its idle, the Firstmate's turn end), `work`
+   * while what its author's answer named is still open (`waitsFor`). Absent
    * on a card the stage shows. `CardService` is its one writer.
    */
   awaiting: cardAwaitingSchema.optional(),
+  /** What a card with `awaiting: "work"` waits for; absent on every other card. */
+  waitsFor: cardWaitsForSchema.optional(),
   /** Captain-only saved stack visibility, independent of author holds and task gates. */
   minimized: z.literal(true).optional(),
   /**
@@ -967,6 +1020,8 @@ export const cardMutationSchema = z.object({
     .optional(),
   /** A closed card's dated note. */
   clarification: z.literal(true).optional(),
+  /** What the line made the card wait for, as the captain reads each name. */
+  waitsOn: z.array(z.string()).optional(),
   unchanged: z.array(z.string()).optional(),
   display: z.enum(["available", "held"]),
   responseId: z.string().optional(),

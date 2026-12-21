@@ -942,3 +942,54 @@ describe("what a card file's bytes said it is", () => {
     expect(withoutFileKinds(thread)).toBe(thread);
   });
 });
+
+/**
+ * INF-396: a card that waits for work is off the captain's stack. A desktop from before it reads
+ * what a card awaits as a closed set, so it hears the value that kept a card off its stack already.
+ */
+describe("a card that waits for work", () => {
+  const waiting = cardSchema.parse({
+    id: "card-screen",
+    author: "firstmate",
+    priority: 20,
+    title: "Which screen should open first?",
+    meta: "firstmate",
+    body: "<p>I recommend the library.</p>",
+    actions: [{ id: "library", label: "The library", default: true }],
+    status: "ready",
+    createdAt: 1_000,
+    awaiting: "work",
+    waitsFor: {
+      on: [{ kind: "task", id: "export-work", label: "HOS-124" }],
+      since: 2_000,
+      message: 3,
+    },
+  });
+
+  it("reaches an older desktop as one still off its stack, and a current view whole", () => {
+    const entry = {
+      seq: 1,
+      channel: "inf:cards",
+      frame: JSON.stringify({ t: "push", seq: 1, channel: "inf:cards", payload: [waiting] }),
+    };
+    const reads = {
+      updates: true,
+      ended: true,
+      annotations: true,
+      files: true,
+      fileOrigins: true,
+      through: true,
+      skipped: true,
+      places: true,
+      liveReads: true,
+      sent: true,
+      planSteps: true,
+      answeredByCrewmate: true,
+    };
+    const sent = (waitsForWork: boolean) =>
+      JSON.parse(cardPushFor(entry, OWN_SPELLING, { ...reads, waitsForWork })).payload[0];
+    expect(sent(false)).toMatchObject({ id: "card-screen", awaiting: "close-out" });
+    expect(sent(false)).not.toHaveProperty("waitsFor");
+    expect(sent(true)).toEqual(waiting);
+  });
+});

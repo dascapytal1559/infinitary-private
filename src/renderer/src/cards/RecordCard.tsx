@@ -264,7 +264,8 @@ export function RecordCard({
     const fresh = await window.infinitary.tasks.detail(current.id);
     const shell = useShellStore.getState();
     const { waitingCardId } = presentTask(fresh, shell.cards);
-    if (waitingCardId) shell.focusCard(waitingCardId);
+    const cardId = waitingCardId ?? fresh.cardWait?.cardId;
+    if (cardId) shell.focusCard(cardId);
   };
   // A Cards row link: an open card is focused where it is; a closed one is
   // brought forward through the shared show-card door as the read-only past

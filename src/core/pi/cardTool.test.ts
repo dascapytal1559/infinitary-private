@@ -213,6 +213,8 @@ describe("createEmitCardTool", () => {
       "contribution_reason",
       "operation_id",
       "answers_message",
+      // INF-396's goal: "Add waits_on (task keys or card ids) to reply and emit_card".
+      "waits_on",
       "asks_again",
       "actions",
       "signs_off",
@@ -352,6 +354,8 @@ describe("createEmitCardTool", () => {
       [{ body_file: "story.html" }, "Refused: body_file."],
       [{ risk: {} }, "Refused: risk (does not read as a risk declaration)."],
       [{ browser_button: "Try it" }, "Refused: browser_button."],
+      // INF-396: a merge card never waits for work, and a wait dropped in silence would say it does.
+      [{ waits_on: ["HOS-124"] }, "send it without waits_on"],
       [{ body: "<p>The story.</p>", asking: true }, "Refused: body, asking."],
     ] as const) {
       await expect(tool.execute("t3", { ...params, ...competing })).rejects.toThrow(/without body/);

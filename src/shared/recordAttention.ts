@@ -1,3 +1,4 @@
+import { cardWaitWords } from "./cardWait";
 import { formatList, formatNumber } from "./i18n/format";
 import * as m from "./i18n/messages.generated";
 import { PRESSING_STATUS, type TaskStatus, taskStatusOf } from "./taskPresentation";
@@ -45,6 +46,7 @@ type AttentionDetail = Pick<
   | "startPolicy"
   | "program"
   | "requiredAction"
+  | "cardWait"
 >;
 
 /** What the record says under "Stuck at its provider". */
@@ -69,6 +71,9 @@ export function recordAttentionOf(task: AttentionDetail, now: number): RecordAtt
     danger = true;
   } else if (parent) {
     ({ title, guidance } = parent);
+  } else if (live && task.cardWait && !task.waitingCardId) {
+    title = cardWaitWords(task.cardWait.on);
+    guidance = m.taskRecordCardWaitGuidance();
   } else if (task.queueWait && !task.startNotice) {
     // A failed start's wait line repeats the bar's Could not start notice, which says it once.
     title = task.queueWait.line;

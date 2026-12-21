@@ -35,10 +35,10 @@ extension EnvironmentValues {
     struct RecordShown: Equatable { let task: String; let tabs: [String]; let tab: String }
     var recordShown: RecordShown?
 
-    /// Shows a card on Home: one on the stage comes forward, one put aside comes back first,
+    /// Shows a card on Home: one on the stage, or waiting for work, comes forward, one put aside comes back first,
     /// and an ended one opens as a past card.
     func openCard(_ id: String, in session: ReadOnlySession, beforeShow: (@MainActor () -> Void)? = nil) {
-        if let target = session.cards.first(where: { $0.id == id }), target.awaiting == nil || target.sentBackAt != nil {
+        if let target = session.cards.first(where: { $0.id == id }), target.onStage || target.waitsForWork {
             if target.minimized {
                 guard session.canChange else { return }
                 Task { try? await session.change(.bringBack(card: id), .minimize, [.string(id), .bool(false)]) }

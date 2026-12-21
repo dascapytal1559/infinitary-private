@@ -290,7 +290,8 @@ fun PhoneWorkspace(
     LaunchedEffect(panels, servesPanels) { panels.run() }
     SideEffect { panels.focus = focus.focus }
     // The panels' own cards sit after the computer's cards; the project filter leaves them be, as the desktop's stack does.
-    val stage = focus.cards(onStage(cards)) + panels.stackCards
+    val waitingOnHome by session.waitingOnHome.collectAsState()
+    val stage = focus.cards(onStage(cards, waitingOnHome)) + panels.stackCards
     val stageIds = stage.map { it.id }
     SideEffect { keeper.onStage(stage) }
     val lastStage = remember(session) { arrayOf(stageIds) }
@@ -513,6 +514,8 @@ fun PhoneWorkspace(
             && pages !is PhonePages.Pages.PanelTyping
         val shown = if (wide) PhoneTab.Home else tab
         val onHome = shown == PhoneTab.Home
+        // Away from Home the card that waits for work is no longer read.
+        LaunchedEffect(onHome) { if (!onHome) session.waitingOnHome.value.opened?.let(session::leaveWaiting) }
         LaunchedEffect(homeCard, onHome, conversation.opened) {
             if (conversation.homeShows(homeCard, onHome) && sheet == PhoneSheet.None) sheet = PhoneSheet.Conversation
         }
@@ -636,6 +639,7 @@ fun PhoneWorkspace(
                             greetingDraft = { words -> draft.put(words) }, swipe = swipe) { card ->
                             inView = card
                             homeCard = card?.takeIf { it.panelEntryId == null }?.id
+                            session.readingCard = homeCard
                         }
                     }
                     if (!maximized) Box(Modifier.layoutId(PagePart.Composer).waits(homeWaits).stepAside(cardTyping)) {

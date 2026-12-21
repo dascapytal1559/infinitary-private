@@ -484,6 +484,14 @@ export const crewStopSchema = crewStopViewSchema.extend({
 });
 export type CrewStop = z.infer<typeof crewStopSchema>;
 
+/** A task's card that waits for work (`TaskView.cardWait`). */
+export const cardWaitViewSchema = z.object({
+  cardId: z.string(),
+  on: z.array(z.object({ kind: z.enum(["task", "card"]), id: z.string(), label: z.string() })),
+  since: z.number(),
+});
+export type CardWaitView = z.infer<typeof cardWaitViewSchema>;
+
 const taskViewShape = {
   id: z.string(),
   /** `<PROJECT_KEY>-<seq>`, the conversational handle (D6). */
@@ -643,6 +651,12 @@ const taskViewShape = {
   answerSince: z.number().optional(),
   /** Desktop presentation only; not a decision, gate or task status. */
   minimizedCardId: z.string().optional(),
+  /**
+   * Its card waits for work the card's author named, off the captain's stack
+   * (docs/card-threads.md, "A card that waits for work"): what it waits for
+   * and since when. Absent otherwise, and on an older home.
+   */
+  cardWait: cardWaitViewSchema.optional(),
   /** Its waiting card settles with a merge: only that card's own button merges. Absent otherwise. */
   waitingCardMerges: z.literal(true).optional(),
   /**

@@ -1605,6 +1605,8 @@
     <string name="cardThreadWaitModelCredits">Enregistré, pas encore envoyé : le modèle de cette tâche a besoin d’utilisation supplémentaire sur votre forfait %1$s, et elle est épuisée. Le message part tout seul vers %2$s dès que l’utilisation supplémentaire a de nouveau de la marge ou que le forfait se réinitialise.</string>
     <string name="cardThreadWaitReworkAuthor">Réponse donnée. %1$s met encore cette carte à jour pour la nouvelle version, et elle vous revient quand c’est fait.</string>
     <string name="cardThreadWaitReworkChecks">Réponse donnée. Les vérifications sont en cours sur la nouvelle version, et cette carte vous revient quand elles se terminent.</string>
+    <string name="cardThreadWaitWork">%1$s. Vous pouvez quand même choisir maintenant.</string>
+    <string name="cardThreadWaitWorkOver">Le travail que cette carte attendait est terminé. La carte vous revient dès que son auteur l’a regardée.</string>
     <string name="cardThreadWhoCaptain">vous</string>
     <string name="cardThreadWhoCrewmate">équipier</string>
     <string name="cardThreadWhoFirstmate">second</string>
@@ -1616,6 +1618,9 @@
     <string name="cardTradeoffTable">Le compromis sous forme de tableau</string>
     <string name="cardUseSavedReset">Utiliser une réinitialisation enregistrée</string>
     <string name="cardUseSavedResets">Utiliser les réinitialisations enregistrées d’office</string>
+    <string name="cardWaitsForAnswer">Attend votre réponse sur %1$s</string>
+    <string name="cardWaitsForWork">Attend %1$s</string>
+    <string name="cardWaitsForWorkAndAnswer">Attend %2$s et votre réponse sur %1$s</string>
     <string name="cardWhyOnlyYou">Pourquoi vous seul : %1$s</string>
     <string name="cardWordingAfter">Formulation proposée</string>
     <string name="cardWordingBefore">Formulation actuelle</string>
@@ -9369,6 +9374,7 @@
     <string name="taskQueueWaitTag">Attend un tag qui contienne %1$s</string>
     <string name="taskQueueWaitTagApart">Ne peut pas démarrer d’elle-même : aucun tag ne contient à lui seul un travail fusionné dans plus d’un projet (%1$s ; le reste dans %2$s)</string>
     <string name="taskQueueWaitTagApartIn">%2$s dans %1$s</string>
+    <string name="taskRecordCardWaitGuidance">Sa carte vous revient une fois ce travail terminé. Vous pouvez quand même l’ouvrir et choisir maintenant.</string>
     <string name="taskRecordCrashHeldGuidance">Son tour est peut-être ce qui a fait tomber l\'app : l\'app a donc cessé de l\'exécuter et garde son message. Votre second choisit s\'il faut l\'orienter, la relancer dans une nouvelle conversation ou la déplacer vers un autre modèle.</string>
     <string name="taskRecordCrashHeldNote">Retenue au lieu de reprendre, car l\'app s\'est arrêtée de façon inattendue deux fois pendant son tour.</string>
     <string name="taskRecordCrewRefusedNote">Votre second a lu le rapport de cette tâche comme un refus de son compte par %1$s. Ce compte ne prend aucun nouveau travail de l’équipage, et celui qui y tourne déjà attend, tant que vous ne le reprenez pas.</string>
@@ -9518,6 +9524,11 @@
     <string name="uiCardListShow">Liste</string>
     <string name="uiCardListStack">Pile</string>
     <string name="uiCardListTitle">En attente de vous</string>
+    <plurals name="uiCardListWaiting">
+        <item quantity="one">%1$s en attente d’un autre travail</item>
+        <item quantity="many">%1$s en attente d’un autre travail</item>
+        <item quantity="other">%1$s en attente d’un autre travail</item>
+    </plurals>
     <string name="uiCardListWorking">Équipier au travail</string>
     <string name="uiCardMaximize">Agrandir la carte</string>
     <string name="uiCardNextQuestion">Question suivante</string>

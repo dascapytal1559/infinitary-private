@@ -3210,7 +3210,16 @@
       "name": "a card on the stage",
       "in": "orchestrator",
       "about": "Where a card stands between its author and the captain",
-      "states": ["held", "shown", "awaiting answer", "aside", "resolved", "put off", "ended"],
+      "states": [
+        "held",
+        "shown",
+        "awaiting answer",
+        "waiting for work",
+        "aside",
+        "resolved",
+        "put off",
+        "ended"
+      ],
       "moves": [
         {
           "from": "held",
@@ -3234,6 +3243,36 @@
           "from": "awaiting answer",
           "to": "held",
           "why": "a merge card is answered while its crewmate works on it or its new version is checked",
+          "by": "orchestrator"
+        },
+        {
+          "from": "awaiting answer",
+          "to": "waiting for work",
+          "why": "its author's answer names the work it waits for",
+          "by": "orchestrator"
+        },
+        {
+          "from": "shown",
+          "to": "waiting for work",
+          "why": "the first mate names the work one reply also holds it for",
+          "by": "orchestrator"
+        },
+        {
+          "from": "waiting for work",
+          "to": "shown",
+          "why": "that work ends and its author's turn on it is over",
+          "by": "orchestrator"
+        },
+        {
+          "from": "waiting for work",
+          "to": "awaiting answer",
+          "why": "the captain replies again",
+          "by": "orchestrator"
+        },
+        {
+          "from": "waiting for work",
+          "to": "resolved",
+          "why": "the captain chooses early",
           "by": "orchestrator"
         },
         {

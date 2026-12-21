@@ -1,5 +1,5 @@
 import type { CardPlace, CardWriter, OwnCardPlace } from "@shared/cardPlace";
-import { type Card, onStage } from "@shared/cards";
+import { type Card, onStage, waitsForWork } from "@shared/cards";
 import type { StageHold } from "./cardStage";
 
 /**
@@ -13,6 +13,15 @@ export function ownPlace(card: Card, hold: StageHold): OwnCardPlace {
     // does not end (`CardRelease.release`), so it is read first.
     if (hold.forMerge) return { place: "waiting", wait: { for: "merge" } };
     if (card.awaiting === "answer") return { place: "waiting", wait: { for: "answer" } };
+    if (waitsForWork(card))
+      return {
+        place: "waiting",
+        wait: {
+          for: "work",
+          on: card.waitsFor.on.map((entry) => entry.label),
+          over: card.waitsFor.over !== undefined,
+        },
+      };
     return { place: "waiting", wait: { for: "close-out", writer: writerOf(card, hold) } };
   }
   if (card.minimized || hold.aside) return { place: "aside" };

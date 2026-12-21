@@ -17,7 +17,7 @@ source:
   "#old-and-new-wording":
     "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
-    "c82dff0af2d8a52c"
+    "f187a9fcf26f1538"
   "#pointing-at-part-of-a-card":
     "17ae29046cff3be6"
   "#pointing-at-a-picture":
@@ -166,6 +166,11 @@ Un équipier redessine sa carte une seule fois, quand il a terminé.
 Quand vos mots dans le fil décident de ce que demande une carte de décision, son auteur peut marquer sa réponse comme réglant la carte.
 Les choix de la carte disparaissent, et elle reste devant vous, marquée « Réglée par votre réponse », avec ce qui a été décidé et un seul **Fermer**.
 Vos mots sont gardés comme réponse de la carte, si bien que la même question n’est pas reposée.
+
+Quand vos mots demandent un autre travail avant que vous puissiez décider, son auteur peut répondre en disant ce que la carte attend.
+La carte quitte alors celles qui vous attendent, et la ligne de sa tâche et son fil disent ce qu’elle attend, par exemple « Attend INF-12 ».
+Elle revient une fois ce travail terminé et la carte revue par son auteur.
+Pour choisir avant, ouvrez la carte depuis sa tâche ou en bas de la liste des cartes : ses boutons fonctionnent toujours.
 
 ## Désigner une partie d’une carte {#pointing-at-part-of-a-card}
 

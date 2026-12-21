@@ -371,7 +371,8 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
                             when (next) {
                                 PhoneRecord.Next.starting -> {}
                                 PhoneRecord.Next.showCard -> run("show-card", listOf(JsonPrimitive(task.id), JsonPrimitive("show-card"))) {
-                                    val card = attempt { PhoneTask.read(session.readDetail(task.id)).waitingCardId }.getOrNull() ?: task.waitingCardId
+                                    val fresh = attempt { PhoneTask.read(session.readDetail(task.id)) }.getOrNull()
+                                    val card = fresh?.waitingCardId ?: fresh?.cardWait?.cardId ?: task.waitingCardId
                                     if (card != null) { session.show(card); onClose() } else problem = PhoneMessages.`phoneRecordShowCardRefused`(`computer` = session.mac.value.name)
                                 }
                                 PhoneRecord.Next.answerDone -> change(

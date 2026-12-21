@@ -1530,6 +1530,8 @@
     <string name="cardThreadWaitModelCredits">Gespeichert, noch nicht gesendet: Das Modell dieser Aufgabe braucht zusätzliche Nutzung in deinem %1$s-Tarif, und die ist aufgebraucht. Es geht von selbst an %2$s, sobald die zusätzliche Nutzung wieder Raum hat oder der Tarif zurückgesetzt wird.</string>
     <string name="cardThreadWaitReworkAuthor">Beantwortet. %1$s aktualisiert diese Karte noch für die neue Version, und sie kommt zu dir zurück, sobald das erledigt ist.</string>
     <string name="cardThreadWaitReworkChecks">Beantwortet. Die Überprüfungen laufen für die neue Version, und diese Karte kommt zu dir zurück, sobald sie fertig sind.</string>
+    <string name="cardThreadWaitWork">%1$s. Du kannst trotzdem schon jetzt wählen.</string>
+    <string name="cardThreadWaitWorkOver">Die Arbeit, auf die diese Karte gewartet hat, ist beendet. Die Karte kommt zu dir zurück, sobald ihr Verfasser sie sich angesehen hat.</string>
     <string name="cardThreadWhoCaptain">du</string>
     <string name="cardThreadWhoCrewmate">Crew</string>
     <string name="cardThreadWhoFirstmate">Offizier</string>
@@ -1541,6 +1543,9 @@
     <string name="cardTradeoffTable">Die Abwägung als Tabelle</string>
     <string name="cardUseSavedReset">Gespeicherten Reset einlösen</string>
     <string name="cardUseSavedResets">Gespeicherte Resets selbst einlösen</string>
+    <string name="cardWaitsForAnswer">Wartet auf deine Antwort zu %1$s</string>
+    <string name="cardWaitsForWork">Wartet auf %1$s</string>
+    <string name="cardWaitsForWorkAndAnswer">Wartet auf %2$s und auf deine Antwort zu %1$s</string>
     <string name="cardWhyOnlyYou">Warum nur du: %1$s</string>
     <string name="cardWordingAfter">Vorgeschlagene Formulierung</string>
     <string name="cardWordingBefore">Aktuelle Formulierung</string>
@@ -9090,6 +9095,7 @@
     <string name="taskQueueWaitTag">Wartet auf ein Tag, das %1$s enthält</string>
     <string name="taskQueueWaitTagApart">Kann nicht von selbst starten: Kein einzelnes Tag enthält Arbeit, die in mehr als einem Projekt zusammengeführt wurde (%1$s; der Rest in %2$s)</string>
     <string name="taskQueueWaitTagApartIn">%2$s in %1$s</string>
+    <string name="taskRecordCardWaitGuidance">Ihre Karte kommt zu dir zurück, sobald das beendet ist. Du kannst sie trotzdem schon jetzt öffnen und wählen.</string>
     <string name="taskRecordCrashHeldGuidance">Vielleicht hat genau dieser Zug die App zum Absturz gebracht, deshalb führt die App ihn nicht mehr aus und behält seine Nachricht. Dein erster Offizier entscheidet, ob er sie lenkt, in einem neuen Gespräch neu startet oder zu einem anderen Modell verschiebt.</string>
     <string name="taskRecordCrashHeldNote">Angehalten statt fortgesetzt, weil die App während ihres Zugs zweimal unerwartet beendet wurde.</string>
     <string name="taskRecordCrewRefusedNote">Dein erster Offizier hat den Bericht dieser Aufgabe als Ablehnung ihres Kontos durch %1$s gelesen. Dieses Konto übernimmt keine neue Crew-Arbeit, und Crew-Arbeit, die schon darauf läuft, wartet, bis du es fortsetzt.</string>
@@ -9237,6 +9243,10 @@
     <string name="uiCardListShow">Liste</string>
     <string name="uiCardListStack">Stapel</string>
     <string name="uiCardListTitle">Wartet auf dich</string>
+    <plurals name="uiCardListWaiting">
+        <item quantity="one">%1$s wartet auf andere Arbeit</item>
+        <item quantity="other">%1$s warten auf andere Arbeit</item>
+    </plurals>
     <string name="uiCardListWorking">Crewmitglied arbeitet</string>
     <string name="uiCardMaximize">Karte maximieren</string>
     <string name="uiCardNextQuestion">Nächste Frage</string>

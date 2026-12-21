@@ -819,6 +819,8 @@
   "cardThreadWaitModelCredits": "Gespeichert, noch nicht gesendet: Das Modell dieser Aufgabe braucht zusätzliche Nutzung in deinem {provider}-Tarif, und die ist aufgebraucht. Es geht von selbst an {who}, sobald die zusätzliche Nutzung wieder Raum hat oder der Tarif zurückgesetzt wird.",
   "cardThreadWaitReworkAuthor": "Beantwortet. {who} aktualisiert diese Karte noch für die neue Version, und sie kommt zu dir zurück, sobald das erledigt ist.",
   "cardThreadWaitReworkChecks": "Beantwortet. Die Überprüfungen laufen für die neue Version, und diese Karte kommt zu dir zurück, sobald sie fertig sind.",
+  "cardThreadWaitWork": "{waits}. Du kannst trotzdem schon jetzt wählen.",
+  "cardThreadWaitWorkOver": "Die Arbeit, auf die diese Karte gewartet hat, ist beendet. Die Karte kommt zu dir zurück, sobald ihr Verfasser sie sich angesehen hat.",
   "cardThreadWhoCaptain": "du",
   "cardThreadWhoCrewmate": "Crew",
   "cardThreadWhoFirstmate": "Offizier",
@@ -830,6 +832,9 @@
   "cardTradeoffTable": "Die Abwägung als Tabelle",
   "cardUseSavedReset": "Gespeicherten Reset einlösen",
   "cardUseSavedResets": "Gespeicherte Resets selbst einlösen",
+  "cardWaitsForAnswer": "Wartet auf deine Antwort zu {cards}",
+  "cardWaitsForWork": "Wartet auf {on}",
+  "cardWaitsForWorkAndAnswer": "Wartet auf {on} und auf deine Antwort zu {cards}",
   "cardWhyOnlyYou": "Warum nur du: {reason}",
   "cardWordingAfter": "Vorgeschlagene Formulierung",
   "cardWordingBefore": "Aktuelle Formulierung"

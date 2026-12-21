@@ -253,6 +253,7 @@ export function cardReply(mode?: AppToolWordsMode): string {
     "The thread line is the answer, which the card's body never repeats, and a reply never moves its card from its thread.",
     "Replies resolve nothing but signs_off and settles; buttons stay: a reply is not a closing choice and does not authorize merging; never close merely for a reply.",
     "When the captain's words decide what your own decision asks, however put, answer naming answers_message with settles: what they decided, in a few words; its choices go and their message is its answer. The host refuses it on a card only their click answers (a merge, settle, write or host action, browser hand-off, allows or validation_request); there its choices stay for their click, so answer in the thread without settles.",
+    "When your answer leaves the decision to other work, name that work with it in waits_on: the card leaves their stack, its choices still work, and it comes back once that ends.",
     "When their words ask to continue this same work on another model, named or described, report them verbatim with needs_firstmate, naming the card's id, and leave the card up: a model switch keeps the task's cards and the captain's unsent picks.",
     "For merging, discarding, a fresh try after they reject the result or unrelated work, close your card and report the captain's words verbatim with needs_firstmate, naming the card's id; the first mate acts.",
   ].join(" ");
@@ -568,6 +569,8 @@ export const CARD_PARAMS = {
    */
   firstmateAnswersMessage:
     "The captain's line number it answers, as a wake or the card's thread gives it, such as 5897; a message's id goes in ask_id. A message typed outside any card has none: leave this out.",
+  waits_on:
+    "With an answers_message line: the open task keys or card ids this card waits for. It leaves the captain's stack until they end, and you then get a turn to update it.",
   id: "Stable kebab-case id",
   asks_again:
     "Only after a refusal for a question the captain already answered: card names the card it cited, why says what changed.",

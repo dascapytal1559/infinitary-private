@@ -1,4 +1,4 @@
-import { type Card, isReadyDecision } from "@shared/cards";
+import { type Card, type CardWaitsFor, isReadyDecision, waitsForWork } from "@shared/cards";
 import { overridePasses } from "@shared/holds";
 import type { Slot } from "@shared/modelSlots";
 import { captainActionResult } from "@shared/requiredActions";
@@ -64,6 +64,8 @@ export type Graph = {
   children: Map<string, PartCounts>;
   filedFrom: Map<string, TaskLink>;
   decisionCards: Map<string, Card>;
+  /** The card that waits for work its author named, for a row with no ready decision. */
+  waitingCards: Map<string, WorkWaitingCard>;
   openCardIds: Set<string>;
   durableDecisions: Set<string>;
   /** What carries each dropped or superseded row's work on (`TaskService.graph.replacementsOf`). */
@@ -75,6 +77,8 @@ export type Graph = {
    */
   edgesOf?: ReadonlySet<string>;
 };
+
+type WorkWaitingCard = Card & { waitsFor: CardWaitsFor };
 
 const NO_COUNTS = { needsYou: 0, waitingOnYou: 0, open: 0, active: 0, doneRecent: 0 } as const;
 
@@ -91,8 +95,8 @@ export function factsKey(facts: LiveFacts): string {
 
 /**
  * The card facts a view reads: the decision card it waits on and whether
- * that card merges, a durable decision on it, and whether its gate's card
- * is up. Read from the cards at each read, so a card raised or resolved
+ * that card merges, a durable decision on it, whether its gate's card is
+ * up, and what a card of it waits for. Read from the cards at each read, so a card raised or resolved
  * with no write of the row still rebuilds it.
  */
 export function cardFactsOf(record: TaskRecord, graph: Graph): string {
@@ -101,7 +105,24 @@ export function cardFactsOf(record: TaskRecord, graph: Graph): string {
     record.gate?.kind === "captain" && record.gate.ref
       ? graph.openCardIds.has(record.gate.ref)
       : false;
-  return `${card?.id ?? ""}\0${card ? cardMerges(card) : false}\0${graph.durableDecisions.has(record.id)}\0${gateUp}`;
+  return `${card?.id ?? ""}\0${card ? cardMerges(card) : false}\0${graph.durableDecisions.has(record.id)}\0${gateUp}\0${JSON.stringify(cardWaitOf(record, graph) ?? null)}`;
+}
+
+/**
+ * What a live row's card waits for, while no card of it waits on the
+ * captain: such a row asks nothing of them, so its stale declarations and
+ * gates on that card ask nothing either.
+ */
+function cardWaitOf(record: TaskRecord, graph: Graph): TaskView["cardWait"] {
+  if (TaskService.isClosed(record) || graph.decisionCards.has(record.id)) return undefined;
+  const card = graph.waitingCards.get(record.id);
+  return card
+    ? {
+        cardId: card.id,
+        on: card.waitsFor.on.map(({ kind, id, label }) => ({ kind, id, label })),
+        since: card.waitsFor.since,
+      }
+    : undefined;
 }
 
 /**
@@ -188,7 +209,16 @@ export function graphOf(
   }
   const durableDecisions = new Set<string>();
   const openCardIds = new Set<string>();
+  const waitingCards = new Map<string, WorkWaitingCard>();
   for (const card of options.cards.listOpen()) {
+    if (waitsForWork(card)) {
+      const rows = [...(card.taskId ? [card.taskId] : []), ...(gateTasks.get(card.id) ?? [])];
+      for (const row of rows) {
+        const id = typeof row === "string" ? row : row.id;
+        if (!waitingCards.has(id)) waitingCards.set(id, card);
+      }
+      continue;
+    }
     openCardIds.add(card.id);
     if (card.actions.length > 0 && card.taskId) durableDecisions.add(card.taskId);
   }
@@ -212,6 +242,7 @@ export function graphOf(
     children,
     filedFrom,
     decisionCards,
+    waitingCards,
     durableDecisions,
     openCardIds,
     replacedBy,
@@ -310,7 +341,9 @@ export function viewOf(
       : undefined;
   // A declaration remains an operational hold, not proof that a ready
   // decision is available to the captain (FI3-702).
-  const captainWait = record.status === "active" && Boolean(record.delivery?.captainWait);
+  const cardWait = cardWaitOf(record, graph);
+  const captainWait =
+    record.status === "active" && !cardWait && Boolean(record.delivery?.captainWait);
   const needsYou =
     !TaskService.isClosed(record) &&
     (answerNote !== undefined ||
@@ -318,7 +351,7 @@ export function viewOf(
       captainWait ||
       graph.durableDecisions.has(record.id) ||
       gateCard !== null ||
-      (open && record.gate?.kind === "captain" && !heldStep(record)) ||
+      (open && record.gate?.kind === "captain" && !cardWait && !heldStep(record)) ||
       deadBlocker);
   const filing = crewFilingStateOf(record, crewFilingOrigin(record, graph) !== undefined, () =>
     options.tasks.starts.stoppedByCaptain(record),
@@ -355,6 +388,7 @@ export function viewOf(
       facts: facts.waits,
       decision:
         waitingCardId !== null || gateCard !== null || graph.durableDecisions.has(record.id),
+      cardWaits: cardWait !== undefined,
       parts: (graph.children.get(record.id)?.total ?? 0) > 0,
       handed: assignedToFirstmate(record) && options.tasks.starts.handedToFirstmate(record.id),
       ...(filing ? { filing } : {}),
@@ -412,6 +446,7 @@ export function viewOf(
           },
         }
       : {}),
+    ...(cardWait ? { cardWait } : {}),
     ...(cardMerges(waitingCard) ? { waitingCardMerges: true as const } : {}),
     ...(captainWait ? { captainWait } : {}),
     ...startMarksOf(record, startAttempt),

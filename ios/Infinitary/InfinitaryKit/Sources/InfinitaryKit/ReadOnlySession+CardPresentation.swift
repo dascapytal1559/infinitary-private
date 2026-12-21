@@ -82,7 +82,7 @@ extension ReadOnlySession {
     }
 
     func observeCards(_ snapshot: [PhoneCard]) {
-        let live = snapshot.filter { $0.awaiting == nil || $0.sentBackAt != nil }
+        let live = snapshot.filter(\.onStage)
         let news = live.filter { !$0.minimized && primed && (notified[$0.id] == nil || (notified[$0.id] == true && $0.awaiting == nil)) }
         // A card that waited on its author after the captain's reply returns as a reply: one the stage
         // kept while it waited, or one that left the stage and was awaiting the answer.
