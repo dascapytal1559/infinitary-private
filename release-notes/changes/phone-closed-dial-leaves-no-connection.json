@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-closed-dial-leaves-no-connection",
+      "reason": "An iPhone or iPad dial closed just as the computer answered could leave its connection open until the computer dropped it for sending no hello; it now closes. Nothing a person sees changes."
+    }
+  ]
+}
