@@ -11,7 +11,7 @@ import { cardBody, panelBody } from "./frames";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { heroShot, regionShot, windowShot } from "./pictures";
-import { settingRow } from "./settings";
+import { hideSettings, settingRow } from "./settings";
 import { expectNoCard, shownCard } from "./stack";
 import { focusOn as focusControl, pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
 
@@ -151,6 +151,8 @@ test("a project's own panel arrives off, draws only in its project, and asks bef
       await regionShot(shownCard(page, title), testInfo.outputPath("project-panels-card.png"));
       await pressKey(page.getByRole("button", { name: "Add it", exact: true }), "Enter");
       await expectNoCard(page, title);
+      // Settings comes forward again, maximized, and folds the side panel away.
+      await hideSettings(page);
       await expect(panelBody(page, shown).locator("[data-fixture]")).toHaveText("Deploys v1", {
         timeout: 30_000,
       });

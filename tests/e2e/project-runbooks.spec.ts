@@ -14,7 +14,7 @@ import { APP_CATALOG_PROMPT_MARKER } from "./mockProvider";
 import { heroShot, regionShot } from "./pictures";
 import { servedInstructions } from "./providerRequest";
 import { feedLine } from "./rails";
-import { settingRow } from "./settings";
+import { hideSettings, settingRow } from "./settings";
 import { expectNoCard, shownCard } from "./stack";
 import { pressKey } from "./windowKeys";
 
@@ -121,6 +121,8 @@ test("a project's own runbook arrives off and turns on only through its add card
 
     await pressKey(page.getByRole("button", { name: "Add it", exact: true }), "Enter");
     await expectNoCard(page, title);
+    // Settings comes forward again, maximized, and folds Activity away.
+    await hideSettings(page);
     await expect(feedLine(page, runbookAddedLine("Release", "harbour", undefined))).toBeVisible();
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await page.getByRole("tab", { name: "Runbooks", exact: true }).click();

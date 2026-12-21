@@ -5,6 +5,7 @@ import { JoinedHome } from "../../src/core/devices/joinedHome";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { askFirstmate } from "./lastTurn";
 import { type LaunchedApp, launchApp } from "./launch";
+import { resizeWindow } from "./layout";
 import { APP_CATALOG_PROMPT_MARKER } from "./mockProvider";
 import { regionShot } from "./pictures";
 import { LOFI_STYLE } from "./scenarios/ambientOwn";
@@ -56,7 +57,9 @@ const styleNames = async (page: Page) =>
   ((await look(page)).ambientOwnStyles ?? []).map((style) => style.name);
 const wearing = async (page: Page) => (await look(page)).colorTheme ?? null;
 
-async function openAppearance(page: Page) {
+async function openAppearance({ app, page }: LaunchedApp) {
+  // Tall enough for the whole theme row in one picture, inside the Settings card.
+  await resizeWindow(app, page, { width: 1200, height: 1500 });
   await page.getByRole("button", { name: m.shellTopBarSettings(), exact: true }).click();
   await page.getByRole("tab", { name: m.panelSettingsAppearance(), exact: true }).click();
 }
@@ -133,7 +136,7 @@ test("own styles and themes are one list every computer shows, joined once and r
     });
 
     await test.step("Settings says under Yours that own themes are on every computer", async () => {
-      await openAppearance(studio.page);
+      await openAppearance(studio);
       const row = settingRow(studio.page, "theme");
       await expect(row).toContainText(m.settingsAppearanceThemeYoursNote());
       await expect(settingRow(studio.page, "ambient-own")).toContainText(
@@ -154,7 +157,7 @@ test("own styles and themes are one list every computer shows, joined once and r
     });
 
     await test.step("Remove on the first mate's computer takes its theme off Studio too", async () => {
-      await openAppearance(home.page);
+      await openAppearance(home);
       await settingRow(home.page, "theme")
         .getByRole("button", { name: m.settingsAppearanceThemeOwnRemove(), exact: true })
         .click();
