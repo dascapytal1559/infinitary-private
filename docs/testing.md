@@ -555,13 +555,8 @@ pnpm leaves out an optional package whose download failed and says nothing, and 
 Most optional packages here are a platform's native part, such as the Claude SDK's or esbuild's, so the install looks whole until a program loads that part: the same batch's hosted Linux journeys installed without the Claude SDK's Linux package, and its Claude journeys failed with "Cannot find module".
 `scripts/check-installed-packages.ts` runs first in the project's own `postinstall` and refuses such an install, naming each package left out and the packages that need it.
 Each package that needs a left-out package still links to it, so pnpm leaves a link that leads nowhere, while a package built for another platform gets no link at all; the check fails on a link that leads nowhere.
-The pinned pnpm 11.1.2 can also leave a patched package without its patch and still exit 0.
-Installing into a folder already installed, it applies a changed patch only below the project's own packages that changed, so a changed patch to a package the project reaches through another, such as `playwright-core` through `@playwright/test`, leaves that package as published in the new patch's folder; Playwright's runner then passed every journey without running it.
-Removing only that copy and installing again leaves it unpatched; `pnpm install --force` copies every package in again and applies every patch.
-The check reads each patch `pnpm-workspace.yaml` names and refuses an install in which a copy the project links to does not hold its patch, naming each such copy.
-A copy under an earlier patch stays for a week after the project stops linking to it, so the check reads only copies the project links to.
-The Windows installer check installs without scripts, which still applies patches, and runs the check by itself.
-`tests/check-installed-packages.test.ts` runs the project's own pnpm, with the check as its `postinstall`, against a stand-in registry publishing a package shaped as the Claude SDK is, whose native part arrives slowly, and one shaped as Playwright is, whose core the project patches, then changes the patch and installs again with a frozen lockfile.
+The Windows installer check installs without scripts and runs the check by itself.
+`tests/check-installed-packages.test.ts` runs the project's own pnpm, with the check as its `postinstall`, against a stand-in registry publishing a package shaped as the Claude SDK is, whose native part arrives slowly.
 
 pnpm can also install a patched package without its patch, and says nothing.
 An install over an earlier one, in a working copy after a pull or a reused worktree, patches only the changed packages it reaches from the project's own changed dependencies.
