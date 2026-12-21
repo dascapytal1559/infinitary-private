@@ -290822,6 +290822,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     runbooks: "Runbooks",
     usage: "Usage",
     automation: "Automation",
+    // i18n-exempt: read only by the first mate's model
     knowledge: "Knowledge",
     integrations: "Integrations",
     secrets: "Secrets",
