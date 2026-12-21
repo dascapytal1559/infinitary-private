@@ -310,13 +310,16 @@ describe("a move that changes who reads a project group's directions", () => {
         moveImpact(plan, {
           tasksJoining: () => [],
           automationsAbout: () => 0,
-          rulesMoved: () => [
-            {
-              project: { id: "repo-website", name: "website" },
-              shift: "starts",
-              rules: [{ id: "deploy", title: "Deploy on <green>" }],
-            },
-          ],
+          rulesMoved: () => ({
+            shifts: [
+              {
+                project: { id: "repo-website", name: "website" },
+                shift: "starts",
+                rules: [{ id: "deploy", title: "Deploy on <green>" }],
+              },
+            ],
+            digest: "shown",
+          }),
         }),
       raiseCard: (card) => raised.push(card),
       tell: () => {},

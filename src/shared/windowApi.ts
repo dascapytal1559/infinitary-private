@@ -1080,7 +1080,7 @@ export type FirstmateApi = {
     /** What a change to the groups, or a repository's move, would do to who reads their rules. */
     previewGroups: (ask: ProjectGroupAsk) => Promise<ProjectGroupPreview>;
     /** Make, change or remove a group; `shown` is the digest of the preview the person saved on. */
-    changeGroup: (change: ProjectGroupChange, shown: string) => Promise<ProjectGroupChanged>;
+    changeGroup: (change: ProjectGroupChange, shown?: string) => Promise<ProjectGroupChanged>;
   };
   quota: {
     snapshot: () => Promise<QuotaSnapshotView | null>;

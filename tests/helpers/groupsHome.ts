@@ -141,6 +141,18 @@ export async function groupsHome({
         reason: "The captain said it on a card.",
         heard: { from: "card", card: `card-${id}`, title },
       }),
+    /** New words for a rule under the title it had, as a revision the person made. */
+    rewordRule: (id: string, text: string) =>
+      knowledge.directions.change({
+        op: "revise",
+        id,
+        text,
+        reason: "The captain said it on a card.",
+        heard: { from: "card", card: `card-${id}` },
+      }),
+    loseKnowledge: () => {
+      knowledgeReads = false;
+    },
     /** The one card up about a project that joined or left. */
     card: () => {
       const [card, ...more] = cards.values();

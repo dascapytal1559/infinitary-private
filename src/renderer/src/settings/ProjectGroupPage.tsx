@@ -2,6 +2,7 @@ import * as m from "@shared/i18n/messages.generated";
 import {
   PROJECT_GROUP_NAME_MAX,
   type ProjectGroupChange,
+  type ProjectGroupPreview,
   type ProjectGroupsView,
   type ProjectGroupView,
   type RuleShift,
@@ -91,16 +92,12 @@ export function ProjectGroupPage({
     setSaving(true);
     setError(null);
     try {
-      const found = await window.infinitary.projects.previewGroups({ change });
-      if (!alike(found.shifts, preview.shifts)) {
-        preview.show(found.shifts);
-        setError(m.settingsProjectsGroupStale());
-        return;
-      }
-      const saved = await window.infinitary.projects.changeGroup(change, found.digest);
+      const saved = await window.infinitary.projects.changeGroup(change, preview.digest);
       onDone(saved.id);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : String(caught));
+      const stale = await preview.reread();
+      if (stale) setError(m.settingsProjectsGroupStale());
+      else setError(caught instanceof Error ? caught.message : String(caught));
     } finally {
       setSaving(false);
     }
@@ -316,6 +313,7 @@ function usePreview(ask: { id: string; lists: Omit<Edits, "name"> } | null) {
   const [found, setFound] = useState<{
     key: string;
     shifts: RuleShift[];
+    digest?: string;
     error: string | null;
   }>({ key: "", shifts: NO_SHIFTS, error: null });
   useEffect(() => {
@@ -324,10 +322,9 @@ function usePreview(ask: { id: string; lists: Omit<Edits, "name"> } | null) {
       return;
     }
     let live = true;
-    const { id, lists } = JSON.parse(key) as { id: string; lists: Omit<Edits, "name"> };
-    window.infinitary.projects.previewGroups({ change: { op: "change", id, ...lists } }).then(
-      ({ shifts }) => {
-        if (live) setFound({ key, shifts, error: null });
+    readPreview(key).then(
+      ({ shifts, digest }) => {
+        if (live) setFound({ key, shifts, digest, error: null });
       },
       (caught: unknown) => {
         if (live)
@@ -346,8 +343,22 @@ function usePreview(ask: { id: string; lists: Omit<Edits, "name"> } | null) {
     shifts: found.shifts,
     error: found.key === key ? found.error : null,
     busy: found.key !== key,
-    show: (shifts: RuleShift[]) => setFound({ key, shifts, error: null }),
+    /** Names the list on screen, so a save rests on what the person read and never on a newer one. */
+    digest: found.digest,
+    /** After a refused save: shows the list as it is now, and says whether it had moved. */
+    reread: async (): Promise<boolean> => {
+      if (!found.digest) return false;
+      const now = await readPreview(key).catch(() => null);
+      if (!now || now.digest === found.digest) return false;
+      setFound({ key, ...now, error: null });
+      return true;
+    },
   };
+}
+
+function readPreview(key: string): Promise<ProjectGroupPreview> {
+  const { id, lists } = JSON.parse(key) as { id: string; lists: Omit<Edits, "name"> };
+  return window.infinitary.projects.previewGroups({ change: { op: "change", id, ...lists } });
 }
 
 function AddMember({

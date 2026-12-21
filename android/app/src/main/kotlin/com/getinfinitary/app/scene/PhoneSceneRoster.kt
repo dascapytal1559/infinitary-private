@@ -116,7 +116,7 @@ class PhoneSceneRoster(
     }
 
     /**
-     * An organization with two or more project groups here (docs/crew-orbits.md, "Organization groups"): they share one
+     * A project group with two or more projects' crews here (docs/crew-orbits.md, "Project groups"): they share one
      * place on the row, on a ring round its middle.
      */
     class Organization(

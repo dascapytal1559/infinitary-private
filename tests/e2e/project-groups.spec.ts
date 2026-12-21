@@ -77,10 +77,11 @@ test("a group made by hand in Settings rings on Home, and a change to it lists i
       await expect(ring).toHaveText(GROUP);
     });
 
+    let rule = "";
     await test.step("a rule kept for the group is listed before a fourth project joins it", async () => {
       const [group] = (await page.evaluate(() => window.infinitary.projects.groups())).groups;
       if (!group?.scope) throw new Error("The group takes no rules.");
-      await page.evaluate(
+      const kept = await page.evaluate(
         ([scope, title]) =>
           window.infinitary.knowledge.setDirection({
             op: "add",
@@ -91,6 +92,7 @@ test("a group made by hand in Settings rings on Home, and a change to it lists i
           }),
         [group.scope, RULE] as const,
       );
+      rule = kept.direction.id;
       await openProjects();
       await pressKey(line, "Enter");
       await expect(shifts).toHaveCount(0);
@@ -104,11 +106,31 @@ test("a group made by hand in Settings rings on Home, and a change to it lists i
       await expect(line).toContainText(m.settingsProjectsCount({ count: 3 }));
     });
 
-    await test.step("Save adds it, and the group cannot be deleted while it holds the rule", async () => {
+    await test.step("a rule reworded since it was listed saves nothing until Save is pressed again", async () => {
       await pressKey(line, "Enter");
       await focusOn(page.locator("[data-group-add-choice]"));
       await addByKeys(page, OUTSIDE);
       await expect(shifts).toHaveCount(1);
+      await page.evaluate(
+        (id) =>
+          window.infinitary.knowledge.setDirection({
+            op: "revise",
+            id,
+            text: "Deploy a green build without asking, production too.",
+            reason: "Written in Settings",
+          }),
+        rule,
+      );
+      await pressKey(page.getByRole("button", { name: m.settingsProjectsFolderSave() }), "Enter");
+      await expect(page.locator('[data-settings-error="project-group"]')).toHaveText(
+        m.settingsProjectsGroupStale(),
+      );
+      await expect(shifts).toHaveCount(1);
+      const saved = await page.evaluate(() => window.infinitary.projects.groups());
+      expect(saved.groups[0]?.projects).toHaveLength(3);
+    });
+
+    await test.step("Save adds it, and the group cannot be deleted while it holds the rule", async () => {
       await pressKey(page.getByRole("button", { name: m.settingsProjectsFolderSave() }), "Enter");
       await expect(line).toContainText(m.settingsProjectsCount({ count: 4 }));
       await pressKey(line, "Enter");

@@ -436,7 +436,7 @@ public struct PhoneBoard: Decodable, Sendable {
         public let tags: [PhoneTask.Tag]?
         /// The hash of the project's icon (`inf:projects:icon` reads it); absent while it has none, and from an older Mac.
         public let icon: String?
-        /// The organization it belongs to where it lives (`projectOrganizationSchema`); absent for a person's own project,
+        /// The project group Home draws its crew in (`projectGroupRefSchema`); absent for a project in no group,
         /// and from an older Mac.
         public let organization: Organization?
         public struct Organization: Decodable, Equatable, Sendable {

@@ -86,7 +86,7 @@ struct PhoneSceneRoster {
         /// Its group's reach from its center: its orbits, and its stars when it has any, which hang past them.
         var extent: Double { max(radius, skyReach) }
     }
-    /// An organization with two or more project groups here (docs/crew-orbits.md, "Organization groups"): they share one
+    /// A project group with two or more projects' crews here (docs/crew-orbits.md, "Project groups"): they share one
     /// place on the row, on a ring round its middle.
     struct Organization: Identifiable {
         let id: String

@@ -394,10 +394,18 @@ export class ProjectGroups {
   }
 
   /** What moving repositories between projects does to the group rules their tasks read. */
-  moveShifts(move: RepositoryMove): RuleShift[] {
-    const rules = this.options.rules() ?? [];
-    if (!rules.length) return [];
+  previewMove(move: RepositoryMove): ProjectGroupPreview {
     const records = this.records();
+    const kept = this.options.rules();
+    // While Knowledge cannot be read, any group may hold a rule.
+    const rules =
+      kept ??
+      records.map(({ id, name }) => ({
+        id,
+        title: name,
+        scope: groupScope(id) ?? "",
+        revision: 0,
+      }));
     const moving = new Set(move.repos.map((repo) => repo.id));
     const added = this.options.repos.list().map((repo) => repo.id);
     const [first] = this.options.projects
@@ -408,7 +416,7 @@ export class ProjectGroups {
     // The oldest repository names a project's organization, so an older one moving in renames it.
     const organization = first && this.options.organizationOfRepository(first)?.id;
     const after = reading(records, move.target.id, organization);
-    return joinShifts(
+    const shifts = joinShifts(
       move.repos.flatMap((repo) =>
         shiftsOf(
           { id: repo.id, name: repo.name },
@@ -418,6 +426,13 @@ export class ProjectGroups {
         ),
       ),
     );
+    if (!kept && shifts.length)
+      // i18n-exempt: a refusal both the first mate and Settings show whole, as Knowledge's own are
+      throw new Error(
+        "Knowledge could not be read, so nothing can move between project groups now.",
+      );
+    const moved = new Set(shifts.flatMap((shift) => shift.rules.map((rule) => rule.id)));
+    return { shifts, digest: digestOf({ shifts, rules: rules.filter(({ id }) => moved.has(id)) }) };
   }
 
   private plan(change: ProjectGroupChange): {
@@ -534,7 +549,8 @@ export class ProjectGroups {
       group,
       was: previous?.name,
       shifts,
-      digest: digestOf({ change, before, shifts, rules }),
+      // A name moves no reader, and the window lists the rules without the one being typed.
+      digest: digestOf({ change: { ...change, name: undefined }, before, shifts, rules }),
       guards: rules.filter(
         (rule) => moved.has(rule.id) || reached.has(scopeGroup(rule.scope) ?? ""),
       ),

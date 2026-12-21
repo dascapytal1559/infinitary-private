@@ -26,7 +26,7 @@ function impactOf(
     fileRulesOf: (repoId) => services.scheduler.fileRules(repoId).length,
     runbooksOf: (repoId) => services.projectRunbooks?.countOf(repoId) ?? 0,
     panelsOf: (repoId) => services.projectPanels?.countOf(repoId) ?? 0,
-    rulesMoved: (moving) => services.projectGroups?.moveShifts(moving) ?? [],
+    rulesMoved: (moving) => services.projectGroups?.previewMove(moving),
   });
 }
 
@@ -38,7 +38,7 @@ export function previewMove(
 ): ProjectGroupPreview {
   const move = services.repos.planMove(repoIds, target);
   const impact = impactOf(services, move);
-  return { shifts: [...(impact.rules ?? [])], digest: moveFingerprint(move, impact) };
+  return { shifts: impact.rules?.shifts ?? [], digest: moveFingerprint(move, impact) };
 }
 
 /**
@@ -62,10 +62,10 @@ export function moveRepositories(
   const impact = impactOf(services, move);
   if (expected !== undefined && moveFingerprint(move, impact) !== expected)
     throw new Error(STALE_MOVE_CARD);
-  if (expected === undefined && impact.rules?.length)
+  if (expected === undefined && impact.rules)
     throw new Error(
       // i18n-exempt: only a window from before project groups moves a repository without showing its rules
-      `Nothing moved: ${shiftWords(impact.rules)}. Update Infinitary here to see the directions and move it.`,
+      `Nothing moved: ${shiftWords(impact.rules.shifts)}. Update Infinitary here to see the directions and move it.`,
     );
   let joined: ProjectRecord | undefined;
   const tasks = services.tasks.joinWithRepositories(

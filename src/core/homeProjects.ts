@@ -159,7 +159,7 @@ export function startHomeProjects({
         fileRulesOf,
         ...(runbooksOf ? { runbooksOf } : {}),
         ...(panelsOf ? { panelsOf } : {}),
-        rulesMoved: (moving) => projectGroups.moveShifts(moving),
+        rulesMoved: (moving) => projectGroups.previewMove(moving),
       }),
     raiseCard: (card) => supervisor.cards.hostCards.raiseHostCard(card),
     tell: (facts) => notify({ facts }),

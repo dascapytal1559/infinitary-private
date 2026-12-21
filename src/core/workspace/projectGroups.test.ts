@@ -195,8 +195,20 @@ describe("a yes when a group changes", () => {
     );
     expect(home.crewOf("garden")).toEqual([]);
 
-    home.groups.change(change, { heard, shown: home.groups.preview(change).digest });
+    // The same titles, and one now permits something else.
+    const reworded = home.groups.preview(change);
+    home.rewordRule("restart", "Restart any server, production too.");
+    expect(() => home.groups.change(change, { heard, shown: reworded.digest })).toThrow(
+      "changed since they were shown",
+    );
+
+    // Settings lists the rules without the name being typed, which moves none.
+    home.groups.change(
+      { ...change, name: "Acme and garden" },
+      { heard, shown: home.groups.preview(change).digest },
+    );
     expect(home.heardBy("garden").sort()).toEqual(["deploy", "restart"]);
+    expect(home.groups.view().groups[0]?.name).toBe("Acme and garden");
   });
 
   // "the first mate's change to a group holding rules needs the person's cited words or click"
@@ -244,7 +256,9 @@ describe("a yes when a group changes", () => {
 
     const storefront = home.tasks.projects.get(home.projectId("storefront"));
     if (!storefront) throw new Error("storefront is gone.");
-    expect(home.groups.moveShifts(home.repos.planMove(["repo-garden"], storefront.key))).toEqual([
+    const move = home.repos.planMove(["repo-garden"], storefront.key);
+    const shown = home.groups.previewMove(move);
+    expect(shown.shifts).toEqual([
       {
         project: { id: "repo-garden", name: "garden" },
         shift: "starts",
@@ -256,6 +270,28 @@ describe("a yes when a group changes", () => {
         rules: [{ id: "hobby-deploys", title: "Deploy hobby projects" }],
       },
     ]);
+
+    // New words under the same title are not the ones the person was shown.
+    home.rewordRule("deploy", "Deploy on green, production too.");
+    const reworded = home.groups.previewMove(move);
+    expect(reworded.shifts).toEqual(shown.shifts);
+    expect(reworded.digest).not.toBe(shown.digest);
+  });
+
+  it("refuses a move between groups while Knowledge cannot be read, and lets any other go", async () => {
+    const home = await groupsHome();
+    home.groups.change({ op: "add", name: "Hobby", projects: [home.projectId("garden")] });
+    const keyOf = (name: string) => {
+      const project = home.tasks.projects.get(home.projectId(name));
+      if (!project) throw new Error(`${name} is gone.`);
+      return project.key;
+    };
+    home.loseKnowledge();
+
+    const into = home.repos.planMove(["repo-garden"], keyOf("storefront"));
+    expect(() => home.groups.previewMove(into)).toThrow("Knowledge could not be read");
+    const beside = home.repos.planMove(["repo-radio"], keyOf("tides"));
+    expect(home.groups.previewMove(beside).shifts).toEqual([]);
   });
 });
 

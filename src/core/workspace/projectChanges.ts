@@ -254,7 +254,7 @@ export class ProjectChanges {
     const joining = this.options.joining?.(plan) ?? { tasks: [], automations: 0, fileRules: 0 };
     // Rules that change readers are on the card alone, so words given without seeing them never move it.
     if (
-      !joining.rules?.length &&
+      !joining.rules &&
       actor.kind === "firstmate" &&
       actor.wake !== "captain-choice" &&
       actor.projectWords === true &&
@@ -387,7 +387,7 @@ function moveBody(plan: RepositoryMove, joining: MoveImpact): string {
     parts.push(saidMark(said("projectsMovePanels", { count: joining.panels, project }), "p"));
   if (plan.target.kind === "existing")
     parts.push(saidMark(said("projectsMoveDirections", { project }), "p"));
-  for (const shift of joining.rules ?? [])
+  for (const shift of joining.rules?.shifts ?? [])
     parts.push(
       saidMark(ruleShiftSaid(shift), "p"),
       `<ul>${shift.rules.map((rule) => `<li>${escapeCardText(rule.title)}</li>`).join("")}</ul>`,
