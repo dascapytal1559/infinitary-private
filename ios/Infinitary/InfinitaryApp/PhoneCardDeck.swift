@@ -120,6 +120,12 @@ struct PhoneCardDeckSlot: Identifiable {
 
     /// The thrown choice waiting in the 4-second Undo hold, whose card the deck leaves out.
     var heldEntry: PhoneSwipeHold<PhoneSwipePreparedSend>.Entry? { hold.current }
+    /// The cards with a choice in the deck's hands: `shown` while its throw or tapped fly-off flies, the card held for
+    /// Undo and the ones being sent. A card flying back in has none.
+    func deciding(shown: String?) -> Set<String> {
+        guard inFlight, !flyingIn, let shown else { return hold.hidden }
+        return hold.hidden.union([shown])
+    }
     var menuCardID: String? { menuCardVersion?.cardID }
     /// True while a finger, a flight or the parked menu holds the deck: the depth-1 card is a real pane, and nothing
     /// changes the shown card or the cards underneath.

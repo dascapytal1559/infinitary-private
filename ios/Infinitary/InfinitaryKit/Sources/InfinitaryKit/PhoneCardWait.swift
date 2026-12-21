@@ -58,8 +58,10 @@ extension ReadOnlySession {
         if kept != openedWaiting { openedWaiting = kept }
     }
 
-    /// The captain moved on from the card that waits for work, or put it away: it goes back to its Tasks row.
-    public func leaveWaiting(_ card: String) {
-        if openedWaiting == card { openedWaiting = nil }
+    /// The captain moved on from the card that waits for work, or put it away: it goes back to its Tasks row. A card in
+    /// `deciding`, whose choice Swipe to decide's deck is throwing, holding for Undo or sending, stays: off the stack, the
+    /// deck would drop its choice unsent. The choice's end closes that card or brings it back in front.
+    public func leaveWaiting(_ card: String, deciding: Set<String> = []) {
+        if openedWaiting == card && !deciding.contains(card) { openedWaiting = nil }
     }
 }

@@ -135,7 +135,7 @@ struct PhoneCards<Content: View>: View {
         .onChange(of: card.map { $0.isPast ? PhoneMessageContext.Card.past($0.id) : .current($0.id) }, initial: true) { _, shown in
             // A panel's card and Settings are this phone's own: the computer hears no card it does not hold.
             messageContext.card = card?.isPhoneOwn == true ? nil : shown
-            session.readingCard = card.flatMap { $0.isPast || $0.isPhoneOwn ? nil : $0.id }
+            readShown()
             messageContext.cardShown = card != nil
             if card == nil { messageContext.replyTucked = false }
             panels?.shownCard = card?.panelEntryID
@@ -194,7 +194,8 @@ struct PhoneCards<Content: View>: View {
             showRestored(stack.map(\.id))
         }
         .onChange(of: messageContext.cardsVisible) { _, visible in
-            if !visible, let opened = session.openedWaiting { session.leaveWaiting(opened) }
+            readShown()
+            if !visible, let opened = session.openedWaiting { moveOn(from: opened) }
         }
         // INF-3830 piece 3: a card a panel brought forward from the captain's tap, or a header button's card.
         .onChange(of: messageContext.showOnHome, initial: true) { _, id in
@@ -259,7 +260,16 @@ struct PhoneCards<Content: View>: View {
     private func letGoLeft() {
         guard !moving, swipedFrom == nil, let left = leaving else { return }
         leaving = nil
-        if selected != left { session.leaveWaiting(left) }
+        if selected != left { moveOn(from: left) }
+    }
+
+    private func moveOn(from opened: String) { session.leaveWaiting(opened, deciding: deck.deciding(shown: selected)) }
+
+    /// Tells the session which card is being read: none while another tab covers Home, so a wait that begins there takes
+    /// its card off the stack at once.
+    private func readShown() {
+        let shown = card.flatMap { $0.isPast || $0.isPhoneOwn ? nil : $0.id }
+        session.readingCard = messageContext.cardsVisible ? shown : nil
     }
 
     /// INF-11143: the deck's next cards keep their bodies loaded, and the rest are let go, once the deck rests.

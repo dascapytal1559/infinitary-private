@@ -228,6 +228,7 @@ While it waits:
 
 A card the captain is reading when it starts to wait stays in front of them until they move on, and so does one they open (`openedWaitingCardId` in the shell store, `openedWaiting` in both phones' session).
 That is each window's own fact: no other window, count or badge reads it, and the card's minus there closes it without putting it aside.
+On the phones a card is read only while Home shows, and one whose choice Swipe to decide is throwing, holding for Undo or sending stays in the stack until that choice ends, so moving on never drops it.
 
 The wait ends in one of these ways:
 
@@ -249,6 +250,7 @@ The first mate alone may also pass `waits_on` on its other open cards, naming th
 When a `spawn_crewmate` with `from_card` writes its line, its result reminds the first mate to say which cards now wait for that task (`startedFromCard.ts`).
 
 A refused line writes nothing and says what passes (`CardWaits.check`, `CardThreads.lineFacts`): an unknown or closed task, an empty list, two cards that would wait on each other, directly or through the work between them, the app's own card, a merge card, a line that answers no open captain message, an interim line, and `waits_on` beside `settles` or `signs_off`.
+An answer sent with a revision is judged by the card it revises into, and a card shown from a saved story refuses `waits_on` like the other fields the story decides.
 
 A desktop or phone too old for the wait hears `close-out` with no names, so it leaves the card off its stack and shows no reason.
 

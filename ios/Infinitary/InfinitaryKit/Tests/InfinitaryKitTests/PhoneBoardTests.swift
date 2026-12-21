@@ -135,6 +135,38 @@ struct PhoneBoardTests {
         #expect(PhoneCard.openedWaiting("c-screen", reading: "c-screen", before: [waits], now: [asked]) == nil)
     }
 
+    // INF-396's goal: "The card stays open with working buttons; a click ends the wait." With Swipe to decide on, a choice
+    // thrown on the opened waiting card is held for Undo, and the card it brings up, or leaving Home, must not drop it.
+    @MainActor @Test func aChoiceTheDeckHoldsOnAWaitingCardIsStillSent() throws {
+        let waits = try shown("c-screen", task: "t-harbour", at: 1_793_000_001_000, actions: true, extra: [
+            "awaiting": .string("work"),
+            "waitsFor": .object(["since": .number(1_793_000_008_000), "message": .number(1), "on": .array([
+                .object(["kind": .string("task"), "id": .string("t-export"), "label": .string("HOS-124")]),
+            ])]),
+        ])
+        let other = try shown("c-other", task: "t-mast", at: 1_793_000_006_000)
+        let session = ReadOnlySession.sample()
+        func stack() -> [PhoneSwipeCardVersion] {
+            [waits, other].filter { $0.onStage || $0.id == session.openedWaiting }.map(PhoneSwipeCardVersion.init)
+        }
+        session.openedWaiting = waits.id
+        var hold = PhoneSwipeHold<String>()
+        let thrown = hold.hold(version: PhoneSwipeCardVersion(waits), label: "Approve", payload: "approve")
+        session.leaveWaiting(waits.id, deciding: hold.hidden)
+        #expect(hold.stackChanged(stack()) == .none)
+        guard case .send(let sent) = hold.timerFired(token: thrown.token) else { Issue.record("The held choice was never sent"); return }
+        #expect(sent.payload == "approve")
+        session.leaveWaiting(waits.id, deciding: hold.hidden)
+        #expect(stack().map(\.cardID) == ["c-screen", "c-other"])
+
+        // Taken back with Undo, the card is one the captain can move on from again.
+        hold.settled(waits.id)
+        _ = hold.hold(version: PhoneSwipeCardVersion(waits), label: "Approve", payload: "approve")
+        _ = hold.undo()
+        session.leaveWaiting(waits.id, deciding: hold.hidden)
+        #expect(stack().map(\.cardID) == ["c-other"])
+    }
+
     @Test func aRowShowsTheDecisionItWaitsOnBeforeANewerCard() throws {
         let task = try row("t-harbour", status: "open", waiting: "c-merge", step: "ready")
         let cards = [
