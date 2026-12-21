@@ -56,7 +56,8 @@ import type { IntegrationKeys } from "./integrations";
 import { directionYeses } from "./integrations/directionYeses";
 import { startHomeIntegrations } from "./integrations/homeIntegrations";
 import { startHomeSavedOutsideData } from "./integrations/homeSavedOutsideData";
-import { type JobExit, JobManager } from "./jobs/jobManager";
+import { startHomeJobs } from "./jobs/homeJobs";
+import type { JobExit } from "./jobs/jobManager";
 import { startHomeKnowledge } from "./knowledge/homeKnowledge";
 import { SETTINGS_READ_GAP_TICKS } from "./models/accountStore";
 import { startHomeObserve } from "./observe/homeObserve";
@@ -90,17 +91,15 @@ import { startHomeFseventsd } from "./placed/homeFseventsd";
 import { servePlacedToCrew } from "./placed/homePlacedCrew";
 import { startHomePlacedSessions } from "./placed/homePlacedSessions";
 import type { PlacedBrowsers } from "./placed/placedBrowsers";
-import { shellGroupsOf } from "./placed/shellGroups";
 import { startHomePlugins } from "./plugins/homePlugins";
 import { createMediatedFetch } from "./plugins/mediatedFetch";
 import { actionGateAtHome } from "./policy/actionGateAtHome";
 import type { ActionGate } from "./policy/actionGateService";
 import { policyOnComputer, SaidPolicies } from "./policy/computerPolicies";
 import { crewApprovals } from "./policy/crewApprovals";
+import { homePolicy } from "./policy/homePolicy";
 import { startLocalYes } from "./policy/localYesWiring";
-import { createManagedPolicy, type ManagedPolicyOwner } from "./policy/managedPolicy";
-import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "./policy/policyAddress";
-import { policyChangeRecordPath } from "./policy/policyChangeRecord";
+import type { ManagedPolicyOwner } from "./policy/managedPolicy";
 import { ShellPreferencesService } from "./preferences/shellPreferences";
 import { programsListAt } from "./programs/programsList";
 import { listPanelFolders } from "./projectFiles/panelFolders";
@@ -135,7 +134,6 @@ import { assertSavedDataCompatible, openCheckedDatabase } from "./storage/db";
 import { DecisionStore } from "./storage/decisionStore";
 import { usageReads } from "./storage/homeUsage";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "./storage/inboxStore";
-import { JobStore } from "./storage/jobStore";
 import { startHomeTailscale } from "./tailscale/homeTailscale";
 import { CrewLiveText } from "./tasks/crewTranscript";
 import { startHomeCrewRecords } from "./tasks/homeCrewRecords";
@@ -193,16 +191,7 @@ export async function createServices(
   if (standIns.antigravityMultiAccount) runAntigravityMultiAccount(true);
   // The administrator's policy, read whole before any browser or listener
   // below starts, and followed from here on (docs/managed-policy.md).
-  const policy =
-    options.policy ??
-    (await createManagedPolicy({
-      standIns,
-      changes: policyChangeRecordPath(paths.userData),
-      address: {
-        folder: join(paths.userData, POLICY_ADDRESS_FOLDER),
-        userAgent: policyUserAgent(host.app.version),
-      },
-    }));
+  const policy = await homePolicy(options.policy, standIns, paths, host.app.version);
   const stopPolicyPush = policy.subscribe((current) => emit("inf:policy", current));
   const yesAtHome = startLocalYes({ paths, host, policy, emit, devices: () => devices });
   const saidPolicies = new SaidPolicies();
@@ -437,25 +426,17 @@ export async function createServices(
     broadcastEvent,
     emit,
   });
-  // Background jobs (R2): each end is told once (`JobEnds`), late-bound to the agent below.
+  // Each job end is told once, late-bound to the agent below.
   let tellJobEnd: (end: JobExit) => Told = () => "later";
-  const jobRows = new JobStore(db);
-  const jobEnds = new JobEnds({
-    store: jobRows,
+  const { jobEnds, shellGroups, jobs } = startHomeJobs({
+    db,
+    tasks,
+    now: ticker.now,
     tell: (end) => tellJobEnd(end),
-    now: ticker.now,
-    log: (line) => console.warn(`[jobs] ${line}`),
-  });
-  const shellGroups = shellGroupsOf(tasks);
-  const jobs = new JobManager({
-    rows: jobRows,
-    onExit: (exit) => jobEnds.exited(exit),
-    now: ticker.now,
     onChange: () => {
       scheduleWorkPresentation("jobs");
       awakeBackgroundMoved();
     },
-    shellGroups,
   });
   // A refresh can un-bench a quota-benched Firstmate; wired after creation.
   let onQuotaRefreshed: () => void = () => {};
@@ -1401,14 +1382,10 @@ export async function createServices(
     emit,
     policy,
     tasks,
-    card: (cardId) => cardStore.get(cardId),
-    chosenAction: (cardId) => cardStore.chosenAction(cardId),
-    homeKey: () => devices.identity().key,
-    computerNames: () => [
-      homeName(),
-      sourceComputer,
-      ...devices.list().map((device) => device.name),
-    ],
+    cards: cardStore,
+    devices,
+    homeName,
+    sourceComputer,
     version: host.app.version,
     ...(standIns.shareServiceUrl ? { serviceAddress: standIns.shareServiceUrl } : {}),
   });

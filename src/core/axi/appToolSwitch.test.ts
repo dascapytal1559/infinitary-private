@@ -215,7 +215,7 @@ describe("appCommandLines", () => {
   });
 
   it("shows a field's description as its placeholder only when it fits in 64 characters and the shell keeps it", () => {
-    const at64 = "x".repeat(63) + ".";
+    const at64 = `${"x".repeat(63)}.`;
     const parameters = {
       type: "object",
       properties: {

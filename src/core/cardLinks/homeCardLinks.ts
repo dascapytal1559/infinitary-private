@@ -34,11 +34,15 @@ export function startHomeCardLinks(options: {
   emit: CoreEventSink;
   policy: Pick<ManagedPolicyOwner, "current" | "subscribe">;
   tasks: Pick<TaskService, "get">;
-  card: (cardId: string) => Card | undefined;
-  /** The id of the button that answered a card, `host:`-prefixed for a host step; undefined while it is open. */
-  chosenAction: (cardId: string) => string | undefined;
-  homeKey: () => string;
-  computerNames: () => string[];
+  cards: {
+    get: (cardId: string) => Card | undefined;
+    /** The id of the button that answered a card, `host:`-prefixed for a host step; undefined while it is open. */
+    chosenAction: (cardId: string) => string | undefined;
+  };
+  devices: { identity: () => { key: string }; list: () => { name: string }[] };
+  /** This computer's name and the one the source runs on, beside the linked computers' names. */
+  homeName: () => string;
+  sourceComputer: string;
   /** The running build's version; an alpha version (`isAlphaVersion`) reads the share service's alpha open. */
   version: string;
   /** A stand-in share service's address, read only in an unpackaged build (`standIns.ts`). */
@@ -50,7 +54,7 @@ export function startHomeCardLinks(options: {
     store: new CardLinkInputStore(options.db),
     links: store,
     client,
-    cardKept: (cardId) => options.card(cardId) !== undefined,
+    cardKept: (cardId) => options.cards.get(cardId) !== undefined,
     now: Date.now,
     emit: (counts) => options.emit("inf:card-link-input", counts),
   });
@@ -58,12 +62,12 @@ export function startHomeCardLinks(options: {
     store,
     client,
     channel: isAlphaVersion(options.version) ? "alpha" : "stable",
-    card: options.card,
+    card: options.cards.get,
     answeredWith: (cardId) => {
-      const action = options.chosenAction(cardId);
+      const action = options.cards.chosenAction(cardId);
       if (action === undefined) return undefined;
       const id = action.replace(/^host:/, "");
-      const said = options.card(cardId)?.actions.find((one) => one.id === id)?.label;
+      const said = options.cards.get(cardId)?.actions.find((one) => one.id === id)?.label;
       return said ? { said } : {};
     },
     consentOn: (card) => {
@@ -72,11 +76,13 @@ export function startHomeCardLinks(options: {
       return allowance || validationDecision;
     },
     disabled: () => options.policy.current().effective.disableCardSharing,
-    homeKey: options.homeKey,
+    homeKey: () => options.devices.identity().key,
     computerNames: () => {
       const account = accountName();
       return [
-        ...options.computerNames(),
+        options.homeName(),
+        options.sourceComputer,
+        ...options.devices.list().map((device) => device.name),
         hostname().replace(/\.local\.?$/i, ""),
         ...(account ? [account] : []),
       ];
