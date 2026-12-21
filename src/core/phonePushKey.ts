@@ -24,7 +24,7 @@ const PHONE_PUSH_CONSUMER = "phone-push" satisfies SecretConsumer;
 /** The key text is not one Apple's push service takes; the form tells the person to paste it again. */
 export class UnreadablePhonePushKey extends Error {
   constructor() {
-    // i18n-exempt: never shown; the dispatcher turns it into the typed `refused` answer
+    // i18n-exempt: never shown; `phonePushKeyChannels` turns it into the typed `refused` answer
     super("that is not an Apple push key");
   }
 }
@@ -167,6 +167,34 @@ function broker(deps: PhonePushKeysDeps, pending: Map<string, ApnsRequest>): Sec
           return deps.apns.send(JSON.parse(value.toString("utf8")) as ApnsKey, request);
         },
       };
+    },
+  };
+}
+
+/**
+ * The key's channels, which the dispatcher spreads into its table: write-only,
+ * as the Gemini key is, and an unreadable key answers `refused` with the view.
+ * They live beside the key, not in upstream's dispatcher, so the fork's
+ * feature leaves that file at upstream's length (FORK.md).
+ */
+export function phonePushKeyChannels(services: {
+  phonePushKeys: Pick<PhonePushKeys, "view" | "set" | "remove">;
+}) {
+  return {
+    "inf:devices:push-key": () => services.phonePushKeys.view(),
+    "inf:devices:push-key:set": async (key: PhonePushKeySet) => {
+      try {
+        await services.phonePushKeys.set(key);
+      } catch (error) {
+        if (error instanceof UnreadablePhonePushKey)
+          return { ...services.phonePushKeys.view(), refused: true as const };
+        throw error;
+      }
+      return services.phonePushKeys.view();
+    },
+    "inf:devices:push-key:remove": async () => {
+      await services.phonePushKeys.remove();
+      return services.phonePushKeys.view();
     },
   };
 }
