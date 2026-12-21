@@ -705,6 +705,11 @@ test("Always allow on the approval card sets the key, and decisions saved earlie
     await answer(previewTitle, SECRETS_WORDS.deny);
     await expect.poll(() => state(renamed.request)).toEqual({ state: "denied", confirmations: 4 });
 
+    // Answering the offered card brings the Settings card forward again, and a request's card waits behind it.
+    const leaveOffered = settingsHide(page);
+    await focusOn(leaveOffered);
+    await pressKey(leaveOffered, "Enter");
+    await expect(section).toBeHidden();
     // Always allow on a run that holds sets the key once the run starts, while it still runs.
     const long = await previewRun("preview-held", ["/bin/sh", held]);
     expect(long.state).toBe("waiting");
