@@ -17,7 +17,7 @@ source:
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#approve-from-your-phone":
-    "bc9823f685084f63"
+    "ddde47f5f820073b"
   "#move-secrets-from-another-tool":
     "7d70b65ca7f3fe05"
   "#keys-for-your-integrations":
@@ -182,6 +182,7 @@ Infinitary が古いデバイスでは、1 回押すごとにチェックの入�
 別の場所から一等航海士を操作する Mac でも使用を承認できます。設定方法は同じで、その Mac の行から行います。
 Windows PC でも同じように承認でき、許可するたびに Windows Hello を使います。
 その PC で Windows Hello が設定されていない場合は、先にそこで設定するようその行に表示され、Windows のパスワードが代わりに承認することはありません。
+Mac に Touch ID センサーがない場合は、承認するには Touch ID が必要だとその行に表示されます。
 
 やめるには、スイッチをオフにするか、**アクセス・履歴・復元** の **承認するデバイス** で **承認を停止** を選びます。
 

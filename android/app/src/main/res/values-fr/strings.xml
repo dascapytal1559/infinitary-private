@@ -5671,6 +5671,7 @@
     <string name="secretsBringPicks">Cochez chaque secret à importer</string>
     <string name="secretsBringReplaces">Déjà dans Secrets, version %1$s. Cochez pour le remplacer.</string>
     <string name="secretsDeny">Pas maintenant</string>
+    <string name="secretsDevicesNeedsTouchId">%1$s a besoin de Touch ID pour pouvoir approuver. Sur un Mac avec puce Apple, jumelez un Magic Keyboard avec Touch ID.</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s a besoin de Windows Hello pour pouvoir approuver. Sur %1$s, configurez un code PIN, une empreinte ou la reconnaissance faciale dans Paramètres Windows, Comptes, Options de connexion.</string>
     <string name="secretsEnrollConfirmHere">Le système vous demandera de confirmer.</string>
     <string name="secretsEnrollConfirmOn">%2$s ne peut pas confirmer que c’est vous : confirmez donc ceci sur %1$s, qui demande sa propre confirmation.</string>
@@ -5692,6 +5693,7 @@
         <item quantity="other">autoriser %1$s utilisations des Secrets pour leurs tâches sur %2$s</item>
     </plurals>
     <string name="secretsMacHomeCannotConfirm">%2$s ne peut pas confirmer que c’est vous : autorisez donc cette utilisation sur %1$s.</string>
+    <string name="secretsMacNoTouchId">Ce Mac ne peut pas approuver l’utilisation des secrets tant qu’il n’a pas Touch ID. Sur un Mac avec puce Apple, jumelez un Magic Keyboard avec Touch ID, ou autorisez cette utilisation sur %1$s.</string>
     <string name="secretsMacSaveOnHomeTask">Enregistrez une décision sur %1$s. Cet ordinateur ne peut autoriser que cette fois ou pour cette tâche.</string>
     <string name="secretsMoveReasonApprovers">Déplacer les Secrets et les appareils d’approbation de votre second vers %1$s, scellés pour que seul %1$s puisse les ouvrir.</string>
     <string name="secretsMoveReplaceReason">Utiliser les Secrets que votre second a apportés de son ancien ordinateur, remplacer les valeurs stockées sur cet ordinateur, réinitialiser toutes les autorisations enregistrées et garder les appareils d’approbation qu’il a apportés.</string>

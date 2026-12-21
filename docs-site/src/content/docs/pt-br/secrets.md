@@ -17,7 +17,7 @@ source:
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#approve-from-your-phone":
-    "bc9823f685084f63"
+    "ddde47f5f820073b"
   "#move-secrets-from-another-tool":
     "7d70b65ca7f3fe05"
   "#keys-for-your-integrations":
@@ -182,6 +182,7 @@ Uma decisão que sempre permite uma execução, ou que a permite por 10 minutos,
 Um Mac que controla seu imediato de outro lugar também pode aprovar usos, configurado do mesmo jeito pela linha dele.
 Um PC com Windows também pode, com o Windows Hello a cada Permitir.
 Se o Windows Hello não estiver configurado nesse PC, a linha dele diz para configurá-lo lá primeiro; sua senha do Windows nunca aprova no lugar dele.
+Se um Mac não tiver sensor de Touch ID, a linha dele diz que ele precisa do Touch ID para poder aprovar.
 
 Para parar, desative esse botão, ou escolha **Parar aprovações** em **Dispositivos que aprovam**, dentro de **Acesso, histórico e recuperação**.
 

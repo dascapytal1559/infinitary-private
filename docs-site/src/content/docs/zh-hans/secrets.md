@@ -17,7 +17,7 @@ source:
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#approve-from-your-phone":
-    "bc9823f685084f63"
+    "ddde47f5f820073b"
   "#move-secrets-from-another-tool":
     "7d70b65ca7f3fe05"
   "#keys-for-your-integrations":
@@ -182,6 +182,7 @@ Infinitary 为自己而非为船员提出的请求，会保留自己单独的卡
 从别处控制你大副的 Mac 也可以批准使用，在它自己的那一行用同样的方式设置。
 Windows PC 也可以，每次允许都用 Windows Hello。
 如果那台 PC 上没有设置 Windows Hello，它的那一行会提示你先在那里设置；你的 Windows 密码绝不会代替它批准。
+如果某台 Mac 没有触控 ID 传感器，它的那一行会说明它需要有触控 ID 才能批准。
 
 要停止，请关闭这个开关，或者在**访问、历史记录与恢复**中的**批准设备**下选择**停止批准**。
 

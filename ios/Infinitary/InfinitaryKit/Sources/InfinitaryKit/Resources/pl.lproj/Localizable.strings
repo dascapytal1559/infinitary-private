@@ -4673,6 +4673,7 @@
 "secretsBringPicks" = "Zaznacz każdy sekret do przeniesienia";
 "secretsBringReplaces" = "Już jest w Sekretach, wersja %1$@. Zaznacz, aby go zastąpić.";
 "secretsDeny" = "Nie teraz";
+"secretsDevicesNeedsTouchId" = "Komputer %1$@ wymaga Touch ID, zanim będzie mógł zatwierdzać. Na Macu z czipem Apple sparuj Magic Keyboard z Touch ID.";
 "secretsDevicesNeedsWindowsHello" = "Komputer %1$@ wymaga Windows Hello, zanim będzie mógł zatwierdzać. Na komputerze %1$@ skonfiguruj PIN, odcisk palca lub twarz w Ustawieniach systemu Windows: Konta, Opcje logowania.";
 "secretsEnrollConfirmHere" = "System poprosi cię o potwierdzenie.";
 "secretsEnrollConfirmOn" = "%2$@ nie może potwierdzić, że to ty, więc potwierdź to na komputerze %1$@, który poprosi o własne potwierdzenie.";
@@ -4684,6 +4685,7 @@
 "secretsKeySaveTitle" = "Zapisz osobny klucz odzyskiwania";
 "secretsMacConfirmBring" = "przekazać raz zachowane klucze programowi, aby przenieść sekrety na komputerze %1$@";
 "secretsMacHomeCannotConfirm" = "Komputer %2$@ nie może potwierdzić, że to ty, więc zezwól na to użycie tutaj: %1$@.";
+"secretsMacNoTouchId" = "Ten Mac nie może zatwierdzać użyć sekretów, dopóki nie będzie miał Touch ID. Na Macu z czipem Apple sparuj Magic Keyboard z Touch ID albo zezwól na to użycie na komputerze %1$@.";
 "secretsMacSaveOnHomeTask" = "Decyzję zapiszesz na komputerze %1$@. Ten komputer może zezwolić tylko tym razem albo dla tego zadania.";
 "secretsMoveReasonApprovers" = "Przenieś Sekrety twojego pierwszego oficera i zatwierdzające urządzenia na urządzenie %1$@, zapieczętowane tak, aby mogło je otworzyć tylko urządzenie %1$@.";
 "secretsMoveReplaceReason" = "Użyj Sekretów, które twój pierwszy oficer przyniósł z poprzedniego komputera, zastąp wartości zapisane na tym komputerze, zresetuj wszystkie zapisane uprawnienia i zachowaj zatwierdzające urządzenia, które przyniósł.";

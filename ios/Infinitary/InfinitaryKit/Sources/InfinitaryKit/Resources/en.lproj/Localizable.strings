@@ -4673,6 +4673,7 @@
 "secretsBringPicks" = "Tick each secret to bring";
 "secretsBringReplaces" = "Already in Secrets, version %1$@. Tick to replace it.";
 "secretsDeny" = "Not now";
+"secretsDevicesNeedsTouchId" = "%1$@ needs Touch ID before it can approve. On a Mac with Apple silicon, pair a Magic Keyboard with Touch ID.";
 "secretsDevicesNeedsWindowsHello" = "%1$@ needs Windows Hello before it can approve. On %1$@, set up a PIN, fingerprint or face in Windows Settings, Accounts, Sign-in options.";
 "secretsEnrollConfirmHere" = "The system will ask you to confirm.";
 "secretsEnrollConfirmOn" = "%2$@ cannot confirm it is you, so confirm this on %1$@, which asks for its own confirmation.";
@@ -4684,6 +4685,7 @@
 "secretsKeySaveTitle" = "Save the separate recovery key";
 "secretsMacConfirmBring" = "give kept keys to a program once to bring secrets on %1$@";
 "secretsMacHomeCannotConfirm" = "%2$@ cannot confirm it is you, so allow this use on %1$@.";
+"secretsMacNoTouchId" = "This Mac cannot approve Secrets uses until it has Touch ID. On a Mac with Apple silicon, pair a Magic Keyboard with Touch ID, or allow this use on %1$@.";
 "secretsMacSaveOnHomeTask" = "Save a decision on %1$@. This computer can allow only this time or for this task.";
 "secretsMoveReasonApprovers" = "Move your first mate's Secrets and approving devices to %1$@, sealed so only %1$@ can open them.";
 "secretsMoveReplaceReason" = "Use the Secrets your first mate brought from its earlier computer, replace this computer's stored values, reset all saved permissions and keep the approving devices it brought.";

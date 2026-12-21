@@ -5472,6 +5472,7 @@
     <string name="secretsBringPicks">Hake jedes Geheimnis an, das übernommen werden soll</string>
     <string name="secretsBringReplaces">Schon in Geheimnisse, Version %1$s. Anhaken, um es zu ersetzen.</string>
     <string name="secretsDeny">Nicht jetzt</string>
+    <string name="secretsDevicesNeedsTouchId">%1$s braucht Touch ID, bevor er freigeben kann. Kopple an einem Mac mit Apple Chip ein Magic Keyboard mit Touch ID.</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s braucht Windows Hello, bevor er freigeben kann. Richte auf %1$s eine PIN, einen Fingerabdruck oder die Gesichtserkennung ein: Windows-Einstellungen, Konten, Anmeldeoptionen.</string>
     <string name="secretsEnrollConfirmHere">Das System bittet dich um eine Bestätigung.</string>
     <string name="secretsEnrollConfirmOn">%2$s kann nicht bestätigen, dass du es bist. Bestätige das darum auf %1$s, das nach seiner eigenen Bestätigung fragt.</string>
@@ -5491,6 +5492,7 @@
         <item quantity="other">%1$s Nutzungen der Geheimnisse auf %2$s für ihre Aufgaben erlauben</item>
     </plurals>
     <string name="secretsMacHomeCannotConfirm">%2$s kann nicht bestätigen, dass du es bist. Erlaube diese Nutzung darum auf %1$s.</string>
+    <string name="secretsMacNoTouchId">Dieser Mac kann erst Geheimnisse freigeben, wenn er Touch ID hat. Kopple an einem Mac mit Apple Chip ein Magic Keyboard mit Touch ID, oder erlaube diese Verwendung auf %1$s.</string>
     <string name="secretsMacSaveOnHomeTask">Speichere eine Entscheidung auf %1$s. Dieser Computer kann nur für dieses Mal oder für diese Aufgabe erlauben.</string>
     <string name="secretsMoveReasonApprovers">Die Geheimnisse und freigebenden Geräte deines ersten Offiziers auf %1$s übertragen, so versiegelt, dass nur %1$s sie öffnen kann.</string>
     <string name="secretsMoveReplaceReason">Die Geheimnisse verwenden, die dein erster Offizier von seinem früheren Computer mitgebracht hat, die auf diesem Computer gespeicherten Werte ersetzen, alle gespeicherten Berechtigungen zurücksetzen und die mitgebrachten freigebenden Geräte behalten.</string>

@@ -133432,6 +133432,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Not now`;
   }
+  function secretsDevicesNeedsTouchId(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحتاج ${name} إلى Touch ID قبل أن يستطيع الموافقة. على Mac بشريحة Apple، اربط Magic Keyboard مع Touch ID.`;
+      case "de":
+        return `${name} braucht Touch ID, bevor er freigeben kann. Kopple an einem Mac mit Apple Chip ein Magic Keyboard mit Touch ID.`;
+      case "es":
+        return `${name} necesita Touch ID para poder aprobar. En una Mac con chip de Apple, enlaza un Magic Keyboard con Touch ID.`;
+      case "fr":
+        return `${name} a besoin de Touch ID pour pouvoir approuver. Sur un Mac avec puce Apple, jumelez un Magic Keyboard avec Touch ID.`;
+      case "ja":
+        return `${name}で承認するには Touch ID が必要です。Appleシリコン搭載の Mac なら、Touch ID 搭載 Magic Keyboard をペアリングしてください。`;
+      case "ko":
+        return `${name}에서 승인하려면 Touch ID가 필요해요. Apple 실리콘 Mac이라면 Touch ID 탑재 Magic Keyboard를 페어링하세요.`;
+      case "pl":
+        return `Komputer ${name} wymaga Touch ID, zanim będzie mógł zatwierdzać. Na Macu z czipem Apple sparuj Magic Keyboard z Touch ID.`;
+      case "pt-BR":
+        return `${name} precisa do Touch ID para poder aprovar. Em um Mac com chip da Apple, emparelhe um Magic Keyboard com Touch ID.`;
+      case "ru":
+        return `${name} сможет одобрять только с Touch ID. На Mac с чипом Apple подключите Magic Keyboard с Touch ID.`;
+      case "vi":
+        return `${name} cần Touch ID thì mới duyệt được. Trên máy Mac dùng chip Apple, hãy ghép nối Magic Keyboard có Touch ID.`;
+      case "zh-Hans":
+        return `${name} 需要有触控 ID 才能批准。在搭载 Apple 芯片的 Mac 上，请配对带有触控 ID 的妙控键盘。`;
+      case "zh-Hant":
+        return `${name} 需要有 Touch ID 才能核准。在搭載 Apple 晶片的 Mac 上，請配對具備 Touch ID 的巧控鍵盤。`;
+      case "en-XA":
+        return `[${name} ñééðš Ţöûçĥ ÎÐ ƀéƒöŕé îţ çáñ áþþŕöṽé. Öñ á Ṁáç ŵîţĥ Åþþļé šîļîçöñ, þáîŕ á Ṁáĝîç Ķéýƀöáŕð ŵîţĥ Ţöûçĥ ÎÐ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ needs Touch ID before it can approve. On a Mac with Apple silicon, pair a Magic Keyboard with Touch ID.‬`;
+    }
+    return `${name} needs Touch ID before it can approve. On a Mac with Apple silicon, pair a Magic Keyboard with Touch ID.`;
+  }
   function secretsDevicesNeedsWindowsHello(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -134047,6 +134081,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${home}‮ cannot confirm it is you, so allow this use on ‬${devices}‮.‬`;
     }
     return `${home} cannot confirm it is you, so allow this use on ${devices}.`;
+  }
+  function secretsMacNoTouchId(input2) {
+    const home = input2.home;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع هذا الـ Mac الموافقة على استخدام الأسرار حتى يتوفّر فيه Touch ID. على Mac بشريحة Apple، اربط Magic Keyboard مع Touch ID، أو اسمح بهذا الاستخدام على ${home}.`;
+      case "de":
+        return `Dieser Mac kann erst Geheimnisse freigeben, wenn er Touch ID hat. Kopple an einem Mac mit Apple Chip ein Magic Keyboard mit Touch ID, oder erlaube diese Verwendung auf ${home}.`;
+      case "es":
+        return `Esta Mac no puede aprobar usos de secretos hasta que tenga Touch ID. En una Mac con chip de Apple, enlaza un Magic Keyboard con Touch ID, o permite este uso en ${home}.`;
+      case "fr":
+        return `Ce Mac ne peut pas approuver l’utilisation des secrets tant qu’il n’a pas Touch ID. Sur un Mac avec puce Apple, jumelez un Magic Keyboard avec Touch ID, ou autorisez cette utilisation sur ${home}.`;
+      case "ja":
+        return `この Mac は Touch ID が使えるようになるまで、シークレットの使用を承認できません。Appleシリコン搭載の Mac なら Touch ID 搭載 Magic Keyboard をペアリングするか、${home}でこの使用を許可してください。`;
+      case "ko":
+        return `이 Mac에 Touch ID가 없으면 비밀 정보 사용을 승인할 수 없어요. Apple 실리콘 Mac이라면 Touch ID 탑재 Magic Keyboard를 페어링하거나, ${home}에서 이 사용을 허용하세요.`;
+      case "pl":
+        return `Ten Mac nie może zatwierdzać użyć sekretów, dopóki nie będzie miał Touch ID. Na Macu z czipem Apple sparuj Magic Keyboard z Touch ID albo zezwól na to użycie na komputerze ${home}.`;
+      case "pt-BR":
+        return `Este Mac não pode aprovar usos de segredos até ter o Touch ID. Em um Mac com chip da Apple, emparelhe um Magic Keyboard com Touch ID, ou permita este uso em ${home}.`;
+      case "ru":
+        return `Этот Mac не может одобрять использование секретов, пока у него нет Touch ID. На Mac с чипом Apple подключите Magic Keyboard с Touch ID или разрешите это использование на ${home}.`;
+      case "vi":
+        return `Máy Mac này chưa thể duyệt việc dùng bí mật cho đến khi có Touch ID. Trên máy Mac dùng chip Apple, hãy ghép nối Magic Keyboard có Touch ID, hoặc cho phép lần dùng này trên ${home}.`;
+      case "zh-Hans":
+        return `这台 Mac 需要有触控 ID 才能批准机密使用。在搭载 Apple 芯片的 Mac 上，请配对带有触控 ID 的妙控键盘，或在 ${home} 上允许这次使用。`;
+      case "zh-Hant":
+        return `這台 Mac 需要有 Touch ID 才能核准使用機密。在搭載 Apple 晶片的 Mac 上，請配對具備 Touch ID 的巧控鍵盤，或在 ${home} 上允許這次使用。`;
+      case "en-XA":
+        return `[Ţĥîš Ṁáç çáññöţ áþþŕöṽé Šéçŕéţš ûšéš ûñţîļ îţ ĥáš Ţöûçĥ ÎÐ. Öñ á Ṁáç ŵîţĥ Åþþļé šîļîçöñ, þáîŕ á Ṁáĝîç Ķéýƀöáŕð ŵîţĥ Ţöûçĥ ÎÐ, öŕ áļļöŵ ţĥîš ûšé öñ ${home}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This Mac cannot approve Secrets uses until it has Touch ID. On a Mac with Apple silicon, pair a Magic Keyboard with Touch ID, or allow this use on ‬${home}‮.‬`;
+    }
+    return `This Mac cannot approve Secrets uses until it has Touch ID. On a Mac with Apple silicon, pair a Magic Keyboard with Touch ID, or allow this use on ${home}.`;
   }
   function secretsMacSaveOnHomeTask(input2) {
     const home = input2.home;
@@ -267272,6 +267340,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsBringPicks,
     secretsBringReplaces,
     secretsDeny,
+    secretsDevicesNeedsTouchId,
     secretsDevicesNeedsWindowsHello,
     secretsEnrollConfirmHere,
     secretsEnrollConfirmOn,
@@ -267285,6 +267354,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsMacConfirmRows,
     secretsMacConfirmTask,
     secretsMacHomeCannotConfirm,
+    secretsMacNoTouchId,
     secretsMacSaveOnHomeTask,
     secretsMoveReasonApprovers,
     secretsMoveReplaceReason,
@@ -274415,6 +274485,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsBringPicks": [],
     "secretsBringReplaces": ["version"],
     "secretsDeny": [],
+    "secretsDevicesNeedsTouchId": ["name"],
     "secretsDevicesNeedsWindowsHello": ["name"],
     "secretsEnrollConfirmHere": [],
     "secretsEnrollConfirmOn": ["computer", "home"],
@@ -274428,6 +274499,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsMacConfirmRows": ["count", "home"],
     "secretsMacConfirmTask": ["count", "home"],
     "secretsMacHomeCannotConfirm": ["devices", "home"],
+    "secretsMacNoTouchId": ["home"],
     "secretsMacSaveOnHomeTask": ["home"],
     "secretsMoveReasonApprovers": ["device"],
     "secretsMoveReplaceReason": [],

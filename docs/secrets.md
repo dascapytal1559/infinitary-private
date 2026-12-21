@@ -848,6 +848,7 @@ A paired view reaches this through three channels, answered in `SecretsSettings`
   Each requested secret comes with its name, environment label, reference and version as the use prepared them, never its value, so two secrets with the same name stay apart.
 - `inf:secrets:enroll` offers a device's key.
   A Windows PC asked to approve whose Windows Hello is not set up sends `cannot: "windows-hello"` instead of a key (`secret-approver-windows-hello.md`), and its waiting row then says to set Windows Hello up on it.
+  A Mac with no Touch ID sensor sends `needsTouchId` in the same place (`secret-approver-touch-id.md`), and its waiting row says it needs Touch ID and to pair a Magic Keyboard with Touch ID.
   It raises a host card only while Secrets is set up and open and the key is one the home reads that it does not already hold for that device, or the key it holds offered from a paired phone it has not linked that key to.
 - `inf:secrets:decide` carries one signed Allow, one signed list of a shared card's rows (`allow-rows`), or one Deny.
   A signed Allow that moves the use to executing closes its approval card on every view without waiting for the program to finish.
@@ -938,7 +939,9 @@ Its key lives in that Mac's login Keychain under its own name (`SECRET_APPROVER_
 The home's enrollment card shows in that Mac's window with the code that Mac computes from its own key added beneath, and the captain confirms on the home, or, while the home cannot confirm the person, in that Mac's window with its own confirmation.
 Each use card's action passes name their answer (`allow-once:`, `deny:`, `allow-short:`, `allow-always:`, `allow-task:`, `secretUseAnswerOf`), a fact the home declares, so the Mac knows which press is an Allow.
 An Only this time pressed in that Mac's window never reaches the home as a press: the Mac reads the use's challenge, asks its own LocalAuthentication (Touch ID or its password), signs, and sends `inf:secrets:decide`.
-A Mac with no Touch ID sensor asks Touch ID alone ("Trusted approvals"), so it signs nothing: it still makes and offers its key when the home asks, and each Allow pressed there says this Mac did not confirm you.
+A Mac with no Touch ID sensor asks Touch ID alone ("Trusted approvals"), so it could sign nothing: asked to approve, it makes and offers no key and tells the home it needs Touch ID, the home's row for it says so, and a use card in its window says it too, with no Allow.
+Once a Magic Keyboard with Touch ID is paired, that Mac's next read makes the key and the row moves to comparing codes.
+A Mac the home already holds a key for stays an approver while its sensor is away, since a keyboard comes and goes, and an Allow pressed there then says this Mac did not confirm you.
 Allow for this task goes the same way as a task yes over the card's rows, offered only by a home whose `formats` lists the task kind; an older home's card shows only Only this time and Not now there.
 A Bring into Secrets on a bring that hands kept keys to its program goes the same way: the Mac reads that bring's challenge, confirms, signs and sends its decision with the Bring (`MacApprover.bring`), and while it does not approve, that bring's card says where to set it up, as a use card's does, or, while the home cannot confirm the person, names the devices that can allow, and adds nothing when there are none.
 A Mac never set up, or one whose key the home does not hold, refuses with where to set it up, or, while the home cannot confirm the person, with the devices that can allow; Always allow and Allow for 10 minutes are refused with words that send the captain to the home, and Not now goes to the home as pressed.

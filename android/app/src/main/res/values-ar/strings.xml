@@ -6268,6 +6268,7 @@
     <string name="secretsBringPicks">حدِّد كل سر تريد جلبه</string>
     <string name="secretsBringReplaces">موجود بالفعل في الأسرار، النسخة %1$s. حدِّده لاستبداله.</string>
     <string name="secretsDeny">ليس الآن</string>
+    <string name="secretsDevicesNeedsTouchId">يحتاج %1$s إلى Touch ID قبل أن يستطيع الموافقة. على Mac بشريحة Apple، اربط Magic Keyboard مع Touch ID.</string>
     <string name="secretsDevicesNeedsWindowsHello">يحتاج %1$s إلى Windows Hello قبل أن يستطيع الموافقة. على %1$s، اضبط رقم PIN أو بصمة أو الوجه من إعدادات Windows، الحسابات، خيارات تسجيل الدخول.</string>
     <string name="secretsEnrollConfirmHere">سيطلب منك النظام التأكيد.</string>
     <string name="secretsEnrollConfirmOn">لا يستطيع %2$s التأكد من أنك أنت، لذا أكّد هذا على %1$s، الذي يطلب تأكيده الخاص.</string>
@@ -6295,6 +6296,7 @@
         <item quantity="other">السماح بـ %1$s استخدام للأسرار لمهامها على %2$s</item>
     </plurals>
     <string name="secretsMacHomeCannotConfirm">لا يستطيع %2$s التأكد من أنك أنت، لذا اسمح بهذا الاستخدام على %1$s.</string>
+    <string name="secretsMacNoTouchId">لا يستطيع هذا الـ Mac الموافقة على استخدام الأسرار حتى يتوفّر فيه Touch ID. على Mac بشريحة Apple، اربط Magic Keyboard مع Touch ID، أو اسمح بهذا الاستخدام على %1$s.</string>
     <string name="secretsMacSaveOnHomeTask">احفظ قرارًا على %1$s. يستطيع هذا الحاسوب السماح لهذه المرة فقط أو لهذه المهمة.</string>
     <string name="secretsMoveReasonApprovers">نقل أسرار نائب القبطان والأجهزة التي توافق إلى %1$s، مختومة بحيث لا يفتحها إلا %1$s.</string>
     <string name="secretsMoveReplaceReason">استخدام الأسرار التي أحضرها نائب القبطان من حاسوبه السابق، واستبدال القيم المخزنة على هذا الحاسوب، وإعادة ضبط كل الأذونات المحفوظة، والاحتفاظ بالأجهزة التي توافق التي أحضرها.</string>

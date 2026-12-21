@@ -42,6 +42,9 @@ export async function makeApproverKey(custody: SecretCustody): Promise<ApproverK
 /** This computer's approval key as the home learns it: its device id and public half, never its private half. */
 export type HeldApproverKey = { device: string; publicKey: string };
 
+/** What a computer must have before it can keep an approval key: Windows Hello set up, or a Touch ID sensor. */
+export type ApproverNeed = "windows-hello" | "touch-id";
+
 /**
  * How a computer keeps its approval key and signs with it after confirming
  * the person: a Mac's P-256 key in its own custody, behind Touch ID or its
@@ -56,8 +59,8 @@ export type ApproverSigner = {
   make(): Promise<HeldApproverKey | undefined>;
   /** Whether this computer can confirm the person before a signature now. */
   available(): Promise<boolean>;
-  /** What this computer must have set up before it can keep a key, where it can say: Windows Hello. */
-  needs?(): Promise<"windows-hello" | undefined>;
+  /** What this computer lacks before it can keep a key, where it can say. */
+  needs?(): Promise<ApproverNeed | undefined>;
   /** The signature over `message`, base64, once the person confirmed it for `reason`; undefined otherwise. */
   sign(message: string, reason: string): Promise<string | undefined>;
 };
@@ -66,7 +69,8 @@ export type ApproverSigner = {
  * What this computer approves with (`nativeApprover`): none on a run that
  * keeps no Secrets. A Mac keeps its key in its own custody, under a name of
  * its own (`SECRET_APPROVER_NAMES`), and asks Touch ID or its password before
- * each signature; a Windows PC brings Windows Hello's signer.
+ * each signature, or keeps none with no Touch ID sensor (`lacksSensor`); a
+ * Windows PC brings Windows Hello's signer.
  */
 export type MacApproverHost =
   | {

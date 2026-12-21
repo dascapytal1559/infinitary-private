@@ -5273,6 +5273,7 @@
     <string name="secretsBringPicks">勾选要导入的每项机密</string>
     <string name="secretsBringReplaces">已在机密中，版本 %1$s。勾选即可替换。</string>
     <string name="secretsDeny">暂不</string>
+    <string name="secretsDevicesNeedsTouchId">%1$s 需要有触控 ID 才能批准。在搭载 Apple 芯片的 Mac 上，请配对带有触控 ID 的妙控键盘。</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s 需要先设置 Windows Hello 才能批准。请在 %1$s 的 Windows 设置、帐户、登录选项中设置 PIN、指纹或人脸。</string>
     <string name="secretsEnrollConfirmHere">系统会请你确认。</string>
     <string name="secretsEnrollConfirmOn">%2$s 无法确认是你本人，请在 %1$s 上确认，它会请你在那台电脑上确认。</string>
@@ -5290,6 +5291,7 @@
         <item quantity="other">在 %2$s 上于各自任务中允许 %1$s 次机密使用</item>
     </plurals>
     <string name="secretsMacHomeCannotConfirm">%2$s 无法确认是你本人，请在 %1$s 上允许这次使用。</string>
+    <string name="secretsMacNoTouchId">这台 Mac 需要有触控 ID 才能批准机密使用。在搭载 Apple 芯片的 Mac 上，请配对带有触控 ID 的妙控键盘，或在 %1$s 上允许这次使用。</string>
     <string name="secretsMacSaveOnHomeTask">请在 %1$s 上保存决定。这台电脑只能允许仅此一次或在此任务中允许。</string>
     <string name="secretsMoveReasonApprovers">把你的大副的机密和批准设备搬到 %1$s，密封后只有 %1$s 能打开。</string>
     <string name="secretsMoveReplaceReason">使用大副从之前的电脑带来的机密，替换这台电脑上存储的值，重置所有已保存的权限，并保留它带来的批准设备。</string>

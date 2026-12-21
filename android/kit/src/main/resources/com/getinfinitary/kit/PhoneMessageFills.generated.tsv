@@ -4871,6 +4871,7 @@ secretsBringNote
 secretsBringPicks		
 secretsBringReplaces	version	
 secretsDeny		
+secretsDevicesNeedsTouchId	name	
 secretsDevicesNeedsWindowsHello	name	
 secretsEnrollConfirmHere		
 secretsEnrollConfirmOn	computer,home	
@@ -4884,6 +4885,7 @@ secretsMacConfirmBring	home
 secretsMacConfirmRows	count,home	count
 secretsMacConfirmTask	count,home	count
 secretsMacHomeCannotConfirm	devices,home	
+secretsMacNoTouchId	home	
 secretsMacSaveOnHomeTask	home	
 secretsMoveReasonApprovers	device	
 secretsMoveReplaceReason		

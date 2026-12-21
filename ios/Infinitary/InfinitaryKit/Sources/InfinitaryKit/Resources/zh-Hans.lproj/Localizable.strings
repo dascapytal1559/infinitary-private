@@ -4673,6 +4673,7 @@
 "secretsBringPicks" = "勾选要导入的每项机密";
 "secretsBringReplaces" = "已在机密中，版本 %1$@。勾选即可替换。";
 "secretsDeny" = "暂不";
+"secretsDevicesNeedsTouchId" = "%1$@ 需要有触控 ID 才能批准。在搭载 Apple 芯片的 Mac 上，请配对带有触控 ID 的妙控键盘。";
 "secretsDevicesNeedsWindowsHello" = "%1$@ 需要先设置 Windows Hello 才能批准。请在 %1$@ 的 Windows 设置、帐户、登录选项中设置 PIN、指纹或人脸。";
 "secretsEnrollConfirmHere" = "系统会请你确认。";
 "secretsEnrollConfirmOn" = "%2$@ 无法确认是你本人，请在 %1$@ 上确认，它会请你在那台电脑上确认。";
@@ -4684,6 +4685,7 @@
 "secretsKeySaveTitle" = "保存单独的恢复密钥";
 "secretsMacConfirmBring" = "在 %1$@ 上导入机密时，将保存的密钥交给程序一次";
 "secretsMacHomeCannotConfirm" = "%2$@ 无法确认是你本人，请在 %1$@ 上允许这次使用。";
+"secretsMacNoTouchId" = "这台 Mac 需要有触控 ID 才能批准机密使用。在搭载 Apple 芯片的 Mac 上，请配对带有触控 ID 的妙控键盘，或在 %1$@ 上允许这次使用。";
 "secretsMacSaveOnHomeTask" = "请在 %1$@ 上保存决定。这台电脑只能允许仅此一次或在此任务中允许。";
 "secretsMoveReasonApprovers" = "把你的大副的机密和批准设备搬到 %1$@，密封后只有 %1$@ 能打开。";
 "secretsMoveReplaceReason" = "使用大副从之前的电脑带来的机密，替换这台电脑上存储的值，重置所有已保存的权限，并保留它带来的批准设备。";

@@ -22,17 +22,18 @@ import { SecretQuestion } from "./SecretQuestion";
  */
 export type PhoneApproval =
   | { state: "off" }
-  | { state: "waiting"; needs?: "windows-hello" }
+  | { state: "waiting"; needs?: "windows-hello" | "touch-id" }
   | { state: "comparing"; card?: string }
   | { state: "on"; device: string; code: string; stopping: boolean };
 
 export function phoneApprovalOf(view: SecretsView, paired: string): PhoneApproval {
   const enrolled = view.devices.find((device) => device.paired === paired);
   const setup = view.phones?.find((phone) => phone.paired === paired);
-  if (setup)
-    return setup.state === "comparing"
-      ? { state: "comparing", card: setup.card }
-      : { state: "waiting", ...(setup.needs ? { needs: setup.needs } : {}) };
+  if (setup) {
+    if (setup.state === "comparing") return { state: "comparing", card: setup.card };
+    const needs = setup.needsTouchId ? "touch-id" : setup.needs;
+    return { state: "waiting", ...(needs ? { needs } : {}) };
+  }
   if (enrolled)
     return {
       state: "on",
@@ -128,7 +129,9 @@ export function PhoneApprovals({ paired, name }: { paired: string; name: string 
     approval.state === "waiting"
       ? approval.needs === "windows-hello"
         ? SECRET_DEVICE_WORDS.needsWindowsHello(name)
-        : SECRET_DEVICE_WORDS.waiting(name)
+        : approval.needs === "touch-id"
+          ? SECRET_DEVICE_WORDS.needsTouchId(name)
+          : SECRET_DEVICE_WORDS.waiting(name)
       : approval.state === "comparing"
         ? SECRET_DEVICE_WORDS.comparing(name)
         : approval.state === "on" && !question
