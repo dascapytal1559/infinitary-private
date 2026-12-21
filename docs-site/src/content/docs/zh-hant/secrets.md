@@ -3,15 +3,15 @@ source:
   start:
     "db66a3082a8aaf6b"
   "#where-your-secrets-live":
-    "c666432f7d2215a6"
+    "7dbbc8f4356822e8"
   "#keep-a-secret":
     "b7dcb4bb45ef7e5d"
   "#when-a-crewmate-needs-one-you-have-not-kept":
     "2d0a0e30b49fc07e"
   "#copy-a-value":
-    "1cc54d3483dc7550"
+    "3403d7d7982d8147"
   "#allow-a-use":
-    "772884be728eb1ea"
+    "bc2a32154d2bbe6d"
   "#when-several-runs-wait":
     "efa61dd02027b4c2"
   "#saved-decisions":
@@ -25,7 +25,7 @@ source:
   "#use-history-and-backups":
     "df0aac666d890d79"
   "#when-your-computer-cannot-confirm-you":
-    "12f606c592455d0d"
+    "88ff96303dc477f0"
   "#when-secrets-cannot-open":
     "025f8851bf317a6a"
   "#signed-in-sites":
