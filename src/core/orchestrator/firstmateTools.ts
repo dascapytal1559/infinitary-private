@@ -65,6 +65,7 @@ import { captainWordsIn, heardDirection, OVERRIDE_REFUSED } from "./captainOverr
 import { FIRSTMATE_CARD_PREFIX, type OwnCardWrite } from "./cardEmit";
 import { ownCardLineWords } from "./cardMutationText";
 import { escapeCardText } from "./cardText";
+import { waitEndsRefusal } from "./cardThreads";
 import type { DecisionCapture } from "./decisionCapture";
 import { refuseStepDone } from "./doneClose";
 import { withoutEmoteMarks } from "./emoteMarks";
@@ -659,6 +660,12 @@ export function buildFirstmateTools(
         const target = supervisor.cards.targetOf({ actor: "firstmate" }, reply.cardId);
         const cardId = target.kind === "new" ? resolveFirstmateCardId(reply.cardId) : target.id;
         const others = target.kind !== "new" && target.kind !== "own";
+        const ends = waitEndsRefusal(reply);
+        if (ends) {
+          host.noteDelivery({ outcome: "refused", tool: "emit_card", reason: "card-refused" });
+          // i18n-exempt: a refusal served only to the first mate's model
+          return `Nothing was written: ${ends}`;
+        }
         if (reply.settles !== undefined) {
           const { settles, ...line } = reply;
           const settled = supervisor.cards.threads.settleFromFirstmate({

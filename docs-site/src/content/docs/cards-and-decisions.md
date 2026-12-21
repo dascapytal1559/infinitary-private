@@ -122,6 +122,11 @@ When your words in a thread decide what a decision card asks, its author can mar
 The card's choices go, and it stays in front of you marked "Settled by your reply" with what was decided and one **Close**.
 Your words are kept as the card's answer, so the same question is not asked again.
 
+When your words call for other work before you can decide, its author can answer with what the card waits for.
+The card then leaves Waiting on you, and its task's row and its thread say what it waits for, such as "Waiting for INF-12".
+It comes back once that work ends and its author has looked at it again.
+To choose before then, open the card from its task or from the foot of the card list: its buttons still work.
+
 ## Pointing at part of a card
 
 To say which part of a card your words are about, point at it.

@@ -850,6 +850,8 @@
   "cardThreadWaitModelCredits": "Salvo, ainda não enviado: o modelo desta tarefa precisa de uso extra no seu plano {provider}, e ele acabou. Vai para {who} sozinho assim que o uso extra tiver espaço de novo ou o plano for renovado.",
   "cardThreadWaitReworkAuthor": "Respondido. {who} ainda está atualizando este cartão para a nova versão, e ele volta para você quando terminar.",
   "cardThreadWaitReworkChecks": "Respondido. As verificações estão em execução na nova versão, e este cartão volta para você quando terminarem.",
+  "cardThreadWaitWork": "{waits}. Você ainda pode escolher agora.",
+  "cardThreadWaitWorkOver": "O trabalho que este cartão aguardava terminou. O cartão volta para você quando o autor dele o revisar.",
   "cardThreadWhoCaptain": "você",
   "cardThreadWhoCrewmate": "tripulante",
   "cardThreadWhoFirstmate": "imediato",
@@ -861,6 +863,9 @@
   "cardTradeoffTable": "A comparação em tabela",
   "cardUseSavedReset": "Usar uma redefinição salva",
   "cardUseSavedResets": "Usar redefinições salvas por conta própria",
+  "cardWaitsForAnswer": "Aguardando sua resposta em {cards}",
+  "cardWaitsForWork": "Aguardando {on}",
+  "cardWaitsForWorkAndAnswer": "Aguardando {on} e sua resposta em {cards}",
   "cardWhyOnlyYou": "Por que só você: {reason}",
   "cardWordingAfter": "Redação proposta",
   "cardWordingBefore": "Redação atual"

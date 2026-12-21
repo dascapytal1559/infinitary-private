@@ -145,6 +145,8 @@ public struct PhoneTaskFacts: Sendable {
         let onRequest = task.startPolicy == "on-request"
         if task.status == "done" { return reading("done", task.requiredAction?.result ?? (task.closedReason == "answered" ? PhoneMessages.phoneTaskFactsClosedAnswered() : "")) }
         if task.status == "dropped" { return reading("dropped", task.requiredAction?.result ?? (task.closedReason == "failed" ? PhoneMessages.phoneTaskFactsClosedFailed() : "")) }
+        // Off the captain's stack until that work ends, whatever kind of row the card is on.
+        if task.questionWaits, let wait = task.cardWait { return reading("queued", wait.words) }
         if let required = task.requiredAction {
             // A held step waits on the captain only while a card or an answer of it is theirs to act on.
             guard required.state == "blocked", task.waitingCardId == nil, task.minimizedCardId == nil,
@@ -188,7 +190,9 @@ public struct PhoneTaskFacts: Sendable {
         let waits = task.blockedBy
         let dependency = task.workPosture?.reason == "dependency" && !waits.isEmpty
         let running = task.activity == "running" || task.activity == "starting"
-        let reason = dependency ? dependencyWaitWords(waits)
+        // Interrupted work keeps its own reading: the wait would hide that it needs Continue.
+        let cardWait = task.activity == "interrupted" ? nil : task.cardWait
+        let reason = cardWait.map(\.words) ?? (dependency ? dependencyWaitWords(waits)
             : task.workPosture.map { posture in
                 restWords(posture) ?? (posture.reason == "checks" && posture.batch != nil ? PhoneMessages.phoneTaskFactsWaitingBatchCheck()
                     : posture.atProvider.flatMap { atProviderWords[$0] }
@@ -196,7 +200,7 @@ public struct PhoneTaskFacts: Sendable {
                     ?? postureWords[posture.reason] ?? "")
             }
             ?? (running ? PhoneMessages.phoneTaskFactsStatusWorking() : task.activity == "interrupted" ? PhoneMessages.phoneTaskFactsWorkInterrupted()
-                : PhoneMessages.phoneTaskFactsPostureInactive())
+                : PhoneMessages.phoneTaskFactsPostureInactive()))
         if task.workPosture?.state == "active" || (task.workPosture == nil && running) {
             if away != nil { return awayReading("working", nil) }
             let wait = task.workPosture?.state == "active" ? task.workPosture?.reason : nil

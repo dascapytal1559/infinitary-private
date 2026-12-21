@@ -1,4 +1,4 @@
-import { type Card, onStage } from "@shared/cards";
+import { type Card, onStage, waitsForWork } from "@shared/cards";
 import type { StageHold } from "./cardStage";
 
 /**
@@ -13,12 +13,14 @@ import type { StageHold } from "./cardStage";
  * - `close-out`: written on and waiting for its writer's close-out;
  * - `answer`: sent away on a captain's reply by an older version, waiting
  *   for its author's answer;
+ * - `work`: waiting for the tasks or cards its author's answer named;
  * - `aside`: the captain put it aside.
  */
 export type StackHold =
   | { why: "merge" }
   | { why: "close-out"; writer: Writer }
   | { why: "answer" }
+  | { why: "work"; on: string[]; over: boolean }
   | { why: "aside" };
 
 type Writer = { kind: "firstmate" } | { kind: "crewmate"; taskId: string } | { kind: "author" };
@@ -28,6 +30,15 @@ export function keepsCaptainTurn(hold: StackHold | undefined): boolean {
   return !hold || hold.why === "aside";
 }
 
+/**
+ * Whether an open card still holds its task, so nothing asks what moves it
+ * next: the captain has the turn on it, or it waits for the work its author
+ * named and returns by itself.
+ */
+export function holdsItsTask(hold: StackHold | undefined): boolean {
+  return keepsCaptainTurn(hold) || hold?.why === "work";
+}
+
 /** The hold on a card as the stage stages it, or undefined while the stack shows it. */
 export function stackHold(card: Card, hold: StageHold): StackHold | undefined {
   if (!onStage(card)) {
@@ -35,6 +46,12 @@ export function stackHold(card: Card, hold: StageHold): StackHold | undefined {
     // does not end (`CardRelease.release`), so it is read first.
     if (hold.forMerge) return { why: "merge" };
     if (card.awaiting === "answer") return { why: "answer" };
+    if (waitsForWork(card))
+      return {
+        why: "work",
+        on: card.waitsFor.on.map((entry) => entry.label),
+        over: card.waitsFor.over !== undefined,
+      };
     return { why: "close-out", writer: writerOf(card, hold) };
   }
   if (card.minimized || hold.aside) return { why: "aside" };
@@ -61,6 +78,10 @@ export function stackHoldWords(hold: StackHold, key: (taskId: string) => string)
       return `${off}: a story note of a task that merges on its own, shown once its merge has a result`;
     case "answer":
       return `${off}: waiting for its author's answer to the captain's reply`;
+    case "work":
+      return hold.over
+        ? `${off}: ${hold.on.join(", ")}, which it waited for, has ended, and it returns when its author's turn on it ends`
+        : `${off}: waiting for ${hold.on.join(", ")}, after its author's answer to the captain named it; its buttons still work`;
     case "aside":
       return "put aside by the captain: off their stack until they bring it back or its author answers on it";
     case "close-out":

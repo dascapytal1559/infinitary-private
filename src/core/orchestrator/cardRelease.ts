@@ -5,6 +5,7 @@ import type {
   CardObservationActor,
   CardObservationSource,
   CardThread,
+  CardWaitsFor,
 } from "@shared/cards";
 import { cardWord, mergeEffectOf, onStage } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
@@ -23,6 +24,10 @@ export type CardReleaseOps = {
   /** Whether the card holds an answer from the Firstmate or the crewmate (`CardThreads`). */
   firstmateAnswers(card: Card): boolean;
   crewmateAnswers(card: Card, taskId: string): boolean;
+  /** Whether this author's close-out returns a card waiting for work (`CardWaits.returnsAt`). */
+  waitReturns(card: Card, author: CardAuthorRef): boolean;
+  /** The captain gates of the card's task follow a card that starts or stops waiting for work. */
+  syncGates(card: Card): void;
 };
 
 /**
@@ -74,7 +79,8 @@ export class CardRelease {
       if (mine) this.stage.release(card, "answering");
       moved ||= aside;
       if (writer !== undefined && writer !== key) continue;
-      if (this.releaseWrites(card, reason, released, aside)) moved = true;
+      const back = this.ops.waitReturns(card, author);
+      if (this.releaseWrites(card, reason, released, aside, back)) moved = true;
     }
     if (moved) this.broadcastReleased(released);
   }
@@ -99,9 +105,16 @@ export class CardRelease {
    * Release what a card holds for a close-out: its revisions reach the
    * record's offers, and the stage moves from the version it held to the
    * newest write. Whether the stage moved; a released thread is named in
-   * `released`; `aside`, whether the stage kept the card aside till now.
+   * `released`; `aside`, whether the stage kept the card aside till now;
+   * `waitOver`, whether a card waiting for work returns at this close-out.
    */
-  private releaseWrites(held: Card, reason: CloseOut, released: string[], aside = false): boolean {
+  private releaseWrites(
+    held: Card,
+    reason: CloseOut,
+    released: string[],
+    aside = false,
+    waitOver = false,
+  ): boolean {
     let card = held;
     const { shown } = this.stage.of(card);
     this.stage.release(card, "writer");
@@ -132,9 +145,20 @@ export class CardRelease {
       this.ops.saveCard(back);
       card = back;
     }
-    if (card.awaiting === "close-out") {
+    if (card.awaiting === "work" && !waitOver) {
+      // Off the stack until its work ends, but the captain may open it, so it shows its newest version.
+      if (!shown) return moved;
+      this.host.cardStore.transaction(() =>
+        this.evidence.noteStage({ head: card, shown: card }, "close-out", {
+          source: "host",
+          closeOut: reason,
+        }),
+      );
+    } else if (card.awaiting === "close-out" || card.awaiting === "work") {
       // A reworked merge card held for its checks stays as the captain left it (INF-6241).
       const showed = this.release(card, reason);
+      // Not in `release`, which a start runs before the gates' owner exists; the start's own gate sweep places them.
+      if (card.awaiting === "work") this.ops.syncGates(card);
       if (!showed && aside) this.ops.saveCard({ ...card, minimized: true });
       if (!showed && this.stage.of(card).forChecks) return moved;
     } else if (card.awaiting === "answer") return moved;
@@ -198,7 +222,13 @@ export class CardRelease {
     }
     const before = this.stage.of(card).forChecks;
     this.stage.release(card, "forMerge", "forChecks");
-    const { awaiting: _awaiting, sentBackAt: _sentBackAt, minimized: _aside, ...shown } = card;
+    const {
+      awaiting: _awaiting,
+      waitsFor: _waitsFor,
+      sentBackAt: _sentBackAt,
+      minimized: _aside,
+      ...shown
+    } = card;
     this.host.cardStore.transaction(() => {
       this.host.cardStore.upsert(shown);
       this.evidence.noteStage({ head: shown, shown }, "close-out", {
@@ -209,9 +239,10 @@ export class CardRelease {
     this.cards.set(card.id, shown);
     this.host.cardPlaced?.(shown);
     if (card.author !== "crewmate" || !card.taskId) return true;
-    const returned = this.host.cardStore
-      .messages(card.id)
-      .some((message) => message.who === "captain");
+    // A card that waited for work was theirs before, though the words it waits on may be under another card.
+    const returned =
+      card.awaiting === "work" ||
+      this.host.cardStore.messages(card.id).some((message) => message.who === "captain");
     this.host.tasks.capture.recordCardRaised(card.taskId, {
       cardId: card.id,
       kind: cardWord(card),
@@ -251,6 +282,13 @@ export class CardRelease {
     if (!held) return;
     const released: string[] = [];
     this.releaseWrites(card, "idle", released);
+    this.broadcastReleased(released);
+  }
+
+  /** A card whose work ended returns with no close-out of its author's to wait for (`CardWaits`). */
+  waitOver(card: Card, reason: CloseOut): void {
+    const released: string[] = [];
+    this.releaseWrites(card, reason, released, false, true);
     this.broadcastReleased(released);
   }
 
@@ -313,28 +351,33 @@ export class CardRelease {
   /**
    * Hold a card, waiting on `awaiting`. A captain's reply (`answer`) never
    * moves the card: it stays shown, stamped `sentBackAt`, until close-out
-   * (docs/card-threads.md). The write runs in the caller's transaction; the
-   * stack moves once it committed (`applyHold`).
+   * (docs/card-threads.md). A wait for work (`waitsFor`) takes it off the
+   * stage, whatever kept it there. The write runs in the caller's
+   * transaction; the stack moves once it committed (`applyHold`).
    */
   writeHold(
     id: string,
     awaiting: CardAwaiting,
     by: { actor: CardObservationActor; source: CardObservationSource },
+    waitsFor?: CardWaitsFor,
   ): Card | undefined {
     const card = this.cards.get(id);
     // A second reply settles its send-time visibility again; any other
     // repeat of a hold changes nothing.
-    if (!card || (card.awaiting === awaiting && awaiting !== "answer")) return undefined;
-    const { sentBackAt, ...rest } = card;
-    const held: Card = {
-      ...rest,
-      awaiting,
-      ...(awaiting === "answer"
-        ? { sentBackAt: this.sentBackStamp() }
-        : sentBackAt !== undefined
-          ? { sentBackAt }
-          : {}),
-    };
+    if (!card || (card.awaiting === awaiting && awaiting === "close-out")) return undefined;
+    const { sentBackAt, waitsFor: _waited, ...kept } = card;
+    const { minimized: _aside, ...shown } = kept;
+    const held: Card = waitsFor
+      ? { ...shown, awaiting: "work", waitsFor }
+      : {
+          ...kept,
+          awaiting,
+          ...(awaiting === "answer"
+            ? { sentBackAt: this.sentBackStamp() }
+            : sentBackAt !== undefined
+              ? { sentBackAt }
+              : {}),
+        };
     this.host.cardStore.upsert(held);
     this.evidence.noteStage(
       { head: held, shown: held },
@@ -353,7 +396,9 @@ export class CardRelease {
 
   applyHold(id: string, held: Card | undefined): void {
     if (!held) return;
+    const before = this.cards.get(id);
     this.cards.set(id, held);
+    if (before?.awaiting === "work" || held.awaiting === "work") this.ops.syncGates(held);
     this.ops.scheduleBroadcast();
     // The window marks a replied-under card news when it sees the wait end,
     // so the reply's wait goes out at once: an author answering inside the

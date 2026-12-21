@@ -1,8 +1,16 @@
 import { CARD_LEAVE, wordedNoteDone } from "@shared/cardLeave";
 import { type Card, cardPresentation, firstmateOwnCard, isPriorityCard } from "@shared/cards";
+import { cardWaitWords } from "@shared/cardWait";
 import { formatDate, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { type KeyboardEvent, useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useCardTask } from "../../cards/cardTask";
 import { HEAD_PROJECTS_SHOWN } from "../../cards/TaskKey";
 import { taskKeyIndex } from "../../cards/taskLinks";
@@ -20,13 +28,14 @@ import "./cardList.css";
 /**
  * The card list (design skill CardStack, "The list view"): a 48 px head with
  * the title and put-every-card-aside button, the entries the stack holds
- * (one 44 px row each in the pager's order), and the cards put aside folded
- * at its foot. The head's minus is a Tab stop before the listbox; F6 lands on
+ * (one 44 px row each in the pager's order), and, each folded at its foot,
+ * the cards waiting for work and the cards put aside. The head's minus is a Tab stop before the listbox; F6 lands on
  * the listbox's lit row (`cardIndex`), so the window's card commands act on
  * it, and opening a row shows that entry in front of the list.
  */
 export type CardListProps = {
   entries: readonly StackEntry[];
+  waiting?: readonly Card[];
   aside: readonly Card[];
   lit: number;
   unreadIds: readonly string[];
@@ -53,8 +62,8 @@ const HEAD_HEIGHT = 48;
 const ROW_HEIGHT = 44;
 /** Two 28 px buttons and their gap: the time and the quick actions share it, so nothing moves. */
 const QUICK_WIDTH = 28 * 2 + 4;
-/** Open, the cards put aside scroll past this many rows, so the waiting rows above keep room. */
-const ASIDE_ROWS_SHOWN = 4;
+/** Open, a fold at the foot scrolls past this many rows, so the waiting rows above keep room. */
+const FOOT_ROWS_SHOWN = 4;
 
 /** The note's own acknowledgement, when it is the only thing the card asks. */
 const doneOf = (card: Card) =>
@@ -137,6 +146,7 @@ function WorkingDot({ id }: { id: string }) {
 
 export function CardList({
   entries,
+  waiting = [],
   aside,
   lit,
   unreadIds,
@@ -153,7 +163,6 @@ export function CardList({
   onBringBack,
 }: CardListProps) {
   const listRef = useRef<HTMLDivElement>(null);
-  const [asideOpen, setAsideOpen] = useState(false);
   const rowId = useId();
   const optionId = (index: number) => `${rowId}-${index}`;
   const litIndex = Math.max(0, Math.min(lit, entries.length - 1));
@@ -273,69 +282,108 @@ export function CardList({
             />
           ))}
         </div>
-        {aside.length > 0 && (
-          <div
-            data-card-list-aside=""
-            style={{ ...ROWS_OF_COLUMNS, borderTop: "1px solid var(--line-1)" }}
+        {waiting.length > 0 && (
+          <FootFold
+            mark="waiting"
+            label={m.uiCardListWaiting({ count: waiting.length })}
+            rows={waiting}
           >
-            <button
-              type="button"
-              aria-expanded={asideOpen}
-              onClick={() => setAsideOpen((open) => !open)}
-              style={{
-                all: "unset",
-                ...SPAN_ALL,
-                boxSizing: "border-box",
-                display: "flex",
-                alignItems: "center",
-                gap: "var(--space-2)",
-                width: "100%",
-                height: 36,
-                padding: "0 var(--space-4)",
-                cursor: "pointer",
-                fontSize: "var(--text-xs)",
-                color: "var(--fg-3)",
-              }}
-            >
-              <svg
-                width="10"
-                height="10"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                aria-hidden="true"
-                style={{
-                  transform: asideOpen ? "rotate(90deg)" : "none",
-                  transition: "transform var(--dur-fast) var(--ease-out)",
-                }}
-              >
-                <path d="m9 6 6 6-6 6" />
-              </svg>
-              {m.uiCardListAside({ count: aside.length })}
-            </button>
-            {asideOpen && (
-              <div
-                data-card-list-aside-rows=""
-                style={{
-                  ...ROWS_OF_COLUMNS,
-                  maxHeight: ASIDE_ROWS_SHOWN * ROW_HEIGHT,
-                  overflowY: "auto",
-                }}
-              >
-                {aside.map((card) => (
-                  <AsideRow
-                    key={card.id}
-                    card={card}
-                    working={workingIds.includes(card.id)}
-                    onPress={() => onBringBack(card)}
-                  />
-                ))}
-              </div>
+            {(card) => (
+              <FootRow
+                key={card.id}
+                card={card}
+                mark="waiting"
+                said={cardWaitWords(card.waitsFor?.on ?? [])}
+                working={workingIds.includes(card.id)}
+                onPress={() => onBringBack(card)}
+              />
             )}
-          </div>
+          </FootFold>
+        )}
+        {aside.length > 0 && (
+          <FootFold mark="aside" label={m.uiCardListAside({ count: aside.length })} rows={aside}>
+            {(card) => (
+              <FootRow
+                key={card.id}
+                card={card}
+                mark="aside"
+                working={workingIds.includes(card.id)}
+                onPress={() => onBringBack(card)}
+              />
+            )}
+          </FootFold>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Cards off the waiting rows, folded under one line at the list's foot. */
+function FootFold({
+  mark,
+  label,
+  rows,
+  children,
+}: {
+  mark: "waiting" | "aside";
+  label: string;
+  rows: readonly Card[];
+  children: (card: Card) => ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div
+      {...{ [`data-card-list-${mark}`]: "" }}
+      style={{ ...ROWS_OF_COLUMNS, borderTop: "1px solid var(--line-1)" }}
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((was) => !was)}
+        style={{
+          all: "unset",
+          ...SPAN_ALL,
+          boxSizing: "border-box",
+          display: "flex",
+          alignItems: "center",
+          gap: "var(--space-2)",
+          width: "100%",
+          height: 36,
+          padding: "0 var(--space-4)",
+          cursor: "pointer",
+          fontSize: "var(--text-xs)",
+          color: "var(--fg-3)",
+        }}
+      >
+        <svg
+          width="10"
+          height="10"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          aria-hidden="true"
+          style={{
+            transform: open ? "rotate(90deg)" : "none",
+            transition: "transform var(--dur-fast) var(--ease-out)",
+          }}
+        >
+          <path d="m9 6 6 6-6 6" />
+        </svg>
+        {label}
+      </button>
+      {open && (
+        <div
+          {...{ [`data-card-list-${mark}-rows`]: "" }}
+          style={{
+            ...ROWS_OF_COLUMNS,
+            maxHeight: FOOT_ROWS_SHOWN * ROW_HEIGHT,
+            overflowY: "auto",
+          }}
+        >
+          {rows.map(children)}
+        </div>
+      )}
     </div>
   );
 }
@@ -705,21 +753,27 @@ function ListRow({
   );
 }
 
-function AsideRow({
+/** A card folded at the list's foot; `said` is what it waits for, in place of its task's title. */
+function FootRow({
   card,
+  mark,
+  said,
   working,
   onPress,
 }: {
   card: Card;
+  mark: "waiting" | "aside";
+  said?: string;
   working: boolean;
   onPress: () => void;
 }) {
   const row = useCardRow(card);
   const workingId = useId();
+  const second = said ?? row.task;
   return (
     <button
       type="button"
-      data-list-aside-row={card.id}
+      {...{ [`data-list-${mark}-row`]: card.id }}
       data-list-row-working={working ? "" : undefined}
       aria-describedby={working ? workingId : undefined}
       onClick={onPress}
@@ -751,7 +805,7 @@ function AsideRow({
       </span>
       <span style={{ ...ellipsis, fontSize: "var(--text-sm)", color: "var(--fg-2)" }}>
         {row.title}
-        {row.task && <span style={{ color: "var(--fg-3)" }}>{`  ${row.task}`}</span>}
+        {second && <span style={{ color: "var(--fg-3)" }}>{`  ${second}`}</span>}
       </span>
       <span
         style={{

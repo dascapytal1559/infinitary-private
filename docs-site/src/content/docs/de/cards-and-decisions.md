@@ -17,7 +17,7 @@ source:
   "#old-and-new-wording":
     "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
-    "c82dff0af2d8a52c"
+    "f187a9fcf26f1538"
   "#pointing-at-part-of-a-card":
     "17ae29046cff3be6"
   "#pointing-at-a-picture":
@@ -162,6 +162,11 @@ Ein Crewmitglied zeichnet seine Karte einmal neu, wenn es fertig ist.
 Wenn deine Worte im Verlauf entscheiden, was eine Entscheidungskarte fragt, kann ihr Verfasser seine Antwort so markieren, dass sie die Karte erledigt.
 Die Wahlmöglichkeiten der Karte verschwinden, und sie bleibt vor dir, markiert mit „Durch deine Antwort entschieden“, dem Entschiedenen und einem **Schließen**.
 Deine Worte bleiben als Antwort der Karte erhalten, sodass dieselbe Frage nicht noch einmal gestellt wird.
+
+Wenn vor deiner Entscheidung erst andere Arbeit nötig ist, kann der Verfasser in seiner Antwort angeben, worauf die Karte wartet.
+Die Karte verlässt dann „Wartet auf dich“, und die Zeile ihrer Aufgabe und ihr Verlauf sagen, worauf sie wartet, zum Beispiel „Wartet auf INF-12“.
+Sie kommt zurück, sobald diese Arbeit beendet ist und ihr Verfasser sie sich noch einmal angesehen hat.
+Um schon vorher zu wählen, öffne die Karte über ihre Aufgabe oder am Ende der Kartenliste: Ihre Schaltflächen funktionieren weiter.
 
 ## Auf einen Teil einer Karte zeigen {#pointing-at-part-of-a-card}
 

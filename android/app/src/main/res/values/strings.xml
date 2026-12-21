@@ -1519,6 +1519,8 @@
     <string name="cardThreadWaitModelCredits">Saved, not sent yet: this task\'s model needs extra usage on your %1$s plan, and it is used up. It goes to %2$s on its own once extra usage has room again or the plan resets.</string>
     <string name="cardThreadWaitReworkAuthor">Answered. %1$s is still updating this card for the new version, and it comes back to you when that is done.</string>
     <string name="cardThreadWaitReworkChecks">Answered. Checks are running on the new version, and this card comes back to you when they finish.</string>
+    <string name="cardThreadWaitWork">%1$s. You can still choose now.</string>
+    <string name="cardThreadWaitWorkOver">The work this card waited for has ended. The card comes back to you once its author has looked at it.</string>
     <string name="cardThreadWhoCaptain">you</string>
     <string name="cardThreadWhoCrewmate">crew</string>
     <string name="cardThreadWhoFirstmate">mate</string>
@@ -1530,6 +1532,9 @@
     <string name="cardTradeoffTable">The tradeoff as a table</string>
     <string name="cardUseSavedReset">Use a saved reset</string>
     <string name="cardUseSavedResets">Use saved resets on their own</string>
+    <string name="cardWaitsForAnswer">Waiting for your answer on %1$s</string>
+    <string name="cardWaitsForWork">Waiting for %1$s</string>
+    <string name="cardWaitsForWorkAndAnswer">Waiting for %2$s and for your answer on %1$s</string>
     <string name="cardWhyOnlyYou">Why only you: %1$s</string>
     <string name="cardWordingAfter">Proposed wording</string>
     <string name="cardWordingBefore">Current wording</string>
@@ -8925,6 +8930,7 @@
     <string name="taskQueueWaitSince">%2$s · since %1$s</string>
     <string name="taskQueueWaitSinceUnrecorded">%1$s · start of wait not recorded</string>
     <string name="taskQueueWaitTag">Waiting for a tag holding %1$s</string>
+    <string name="taskRecordCardWaitGuidance">Its card comes back to you once that ends. You can still open it and choose now.</string>
     <string name="taskRecordCrashHeldGuidance">Its turn may be what brought the app down, so the app stopped running it and keeps its message. Your first mate is choosing whether to steer it, restart it in a new conversation or move it to another model.</string>
     <string name="taskRecordCrashHeldNote">Held, not carried on, because the app stopped unexpectedly twice during its turn.</string>
     <string name="taskRecordCrewRefusedNote">Your first mate read this task\'s report as %1$s refusing its account. That account takes no new crew work, and crew work already on it waits, until you resume it.</string>
@@ -9043,6 +9049,10 @@
     <string name="uiCardListShow">List</string>
     <string name="uiCardListStack">Stack</string>
     <string name="uiCardListTitle">Waiting on you</string>
+    <plurals name="uiCardListWaiting">
+        <item quantity="one">%1$s waiting for other work</item>
+        <item quantity="other">%1$s waiting for other work</item>
+    </plurals>
     <string name="uiCardListWorking">Crewmate working</string>
     <string name="uiCardMaximize">Maximize card</string>
     <string name="uiCardNextQuestion">Next question</string>

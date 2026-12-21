@@ -71,8 +71,16 @@ export function lineWriterWords(line: CardMessage): string {
 
 export function heldLineWords(mutation: CardMutation): string {
   // i18n-exempt: a receipt served only to the agent that wrote the line
-  return mutation.display === "held"
+  return mutation.display === "held" && !mutation.waitsOn
     ? " The captain cannot see your line until the card shows on their stack."
+    : "";
+}
+
+/** What an author hears when its line made the card wait for work. */
+export function waitingWords(mutation: Pick<CardMutation, "waitsOn">): string {
+  // i18n-exempt: a receipt served only to the agent that wrote the line
+  return mutation.waitsOn?.length
+    ? ` The card now waits for ${mutation.waitsOn.join(", ")}: it is off the captain's stack with its buttons still working. When that ends its author gets a turn to update or withdraw it, and it returns as that turn ends.`
     : "";
 }
 
@@ -88,7 +96,7 @@ export function ownCardLineWords(write: OwnCardWrite): string {
 function lineWords(
   mutation: Pick<
     CardMutation,
-    "replyId" | "answered" | "alreadyAnswered" | "clarification" | "responseId"
+    "replyId" | "answered" | "alreadyAnswered" | "clarification" | "responseId" | "waitsOn"
   >,
   stillOpen?: number,
 ): string {
@@ -101,11 +109,12 @@ function lineWords(
     return `${line}, a dated clarification on the closed card; it reopens nothing and changes no choice.${response}`;
   }
   if (mutation.answered !== undefined) {
-    return `${line}; it answers the captain's message ${mutation.answered} and ends that question.${response}`;
+    return `${line}; it answers the captain's message ${mutation.answered} and ends that question.${waitingWords(mutation)}${response}`;
   }
   if (mutation.alreadyAnswered) {
     return `${line}, added as a comment: ${mutation.alreadyAnswered.by} had already answered the captain's message ${mutation.alreadyAnswered.messageId} ("${mutation.alreadyAnswered.text}").${response}`;
   }
+  if (mutation.waitsOn?.length) return `${line}.${waitingWords(mutation)}${response}`;
   if (stillOpen !== undefined) {
     return `${line}, a comment: it named no message in answers_message, so the captain's message ${stillOpen} is still open.${response}`;
   }

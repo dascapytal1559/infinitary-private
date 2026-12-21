@@ -892,6 +892,8 @@
   "cardThreadWaitModelCredits": "Сохранено, ещё не отправлено: модели этой задачи нужно дополнительное использование по вашему тарифу {provider}, а оно исчерпано. Сообщение уйдёт само, как только в дополнительном использовании снова появится место или тариф сбросится, — его получит {who}.",
   "cardThreadWaitReworkAuthor": "Ответ получен. {who} ещё обновляет эту карточку под новую версию, и она вернётся к вам, когда это будет сделано.",
   "cardThreadWaitReworkChecks": "Ответ получен. На новой версии выполняются проверки, и эта карточка вернётся к вам, когда они закончатся.",
+  "cardThreadWaitWork": "{waits}. Вы всё ещё можете выбрать сейчас.",
+  "cardThreadWaitWorkOver": "Работа, которую ждала эта карточка, завершилась. Карточка вернётся к вам, когда её автор посмотрит на неё.",
   "cardThreadWhoCaptain": "Вы",
   "cardThreadWhoCrewmate": "Экипаж",
   "cardThreadWhoFirstmate": "Старпом",
@@ -903,6 +905,9 @@
   "cardTradeoffTable": "Сравнение вариантов в виде таблицы",
   "cardUseSavedReset": "Использовать сохранённый сброс",
   "cardUseSavedResets": "Использовать сохранённые сбросы автоматически",
+  "cardWaitsForAnswer": "Ждёт вашего ответа по {cards}",
+  "cardWaitsForWork": "Ждёт {on}",
+  "cardWaitsForWorkAndAnswer": "Ждёт {on} и вашего ответа по {cards}",
   "cardWhyOnlyYou": "Почему только вы: {reason}",
   "cardWordingAfter": "Предлагаемая формулировка",
   "cardWordingBefore": "Текущая формулировка"

@@ -16,10 +16,10 @@ import {
   cardMessageText,
   cardTakesReplies,
   mergeEffectOf,
-  onStage,
   type ShellEffect,
   scriptChooser,
   type TurnImage,
+  takesChoice,
 } from "@shared/cards";
 import { readyPresentation } from "@shared/changePresentation";
 import { isFeedbackRequest } from "@shared/feedback";
@@ -494,7 +494,7 @@ export class CardActions {
     const taskUnavailable = Boolean(
       (asked && !associated) || (associated && TaskService.isClosed(associated)),
     );
-    if (!onStage(card) || card.status !== "ready" || taskUnavailable) {
+    if (!takesChoice(card) || card.status !== "ready" || taskUnavailable) {
       throw new CardChoiceUnavailableError(taskUnavailable ? "task-closed" : "not-ready");
     }
     // Admit only an action declared by the shown offer, before any choice

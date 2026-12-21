@@ -205,6 +205,55 @@ The host refuses the mark with its reason and writes nothing (`crewmateSettleRef
 Where the mark is refused, the card's choices stay for the captain's click, and its author answers in the thread without the mark (the captain's plan on INF-11646: "Those choices stay.").
 The mark crosses from a computer that runs work in `inf:work:reply`'s `settles`; an older home drops it, and the line is written as a plain answer.
 
+## A card that waits for work
+
+A captain's concern often sends other work ahead of the decision, and the card then asks them for nothing until that work ends.
+So the author's answer to their reply may say what the card waits for: `waits_on`, task keys or card ids, on the line that carries `answers_message`.
+The app never infers it, from the thread, a started task or a link; an answer that names nothing returns the card as before.
+
+The card leaves the stack with a third wait, `Card.awaiting: "work"`, and `Card.waitsFor` holds what it waits for, since when and the captain's message it carries out (`cardWaitsForSchema`, `src/shared/cards.ts`).
+`CardService` is its one writer and `CardWaits` (`src/core/orchestrator/cardWaits.ts`) its owner: it checks what a line names, watches those tasks and cards, and ends the wait.
+The saved row keeps `close-out` in its `awaiting` column beside `waits_for_json`, so an older version that opens the same database still holds the card and still returns it.
+
+While it waits:
+
+- The stack, Waiting on you and its counts, the phones' stack and the notification badge leave it out, and nothing nudges its task.
+- Its task's row reads the wait in place of its reason, and on its wait line under the title on the Mac and both phones, under Queued or Working alike: "Waiting for INF-12" for a task, "Waiting for your answer on INF-12" for another card, and both where it waits for both (`cardWaitWords`, `src/shared/cardWait.ts`; `cardWaitLineOf`, `src/shared/taskPresentation.ts`; `TaskView.cardWait`).
+  Interrupted work keeps its own reason and no wait line, since the wait would hide that it needs Continue.
+  A first mate card's row is under Queued and a crewmate's under Working, where that crewmate's task already is.
+- Its thread ends with that line and "You can still choose now.", in the waiting line's place and never beside `working`.
+- The card list folds it at its foot with the other cards that wait, under their count.
+- Its choices work: the captain opens it from its row, its task's record or the list's foot, and a choice resolves it as any choice does.
+  The wait adds no `blocks` link, so it never holds what the choice starts.
+
+A card the captain is reading when it starts to wait stays in front of them until they move on, and so does one they open (`openedWaitingCardId` in the shell store, `PhoneWaitingOnHome` in both phones' session).
+That is each window's own fact: no other window, count or badge reads it, and the card's minus there closes it without putting it aside.
+On the phones a card is read only while Home shows, and each waiting card whose choice Swipe to decide is throwing, holding for Undo or sending stays in the stack until that choice ends, whichever card is open, so the wait never drops a choice.
+
+The wait ends in one of these ways:
+
+1. **The work ends**, however it ends: the last awaited task closes, done or dropped, or the last awaited card leaves the stack.
+   The author gets one turn (`card-wait-over`, `captainWakes.ts`) to revise or withdraw the card, and it returns when that turn ends.
+   Each awaited thing leaves the line as it ends, and a replaced task hands the wait to the task that carries its work on.
+2. **The author's turn never comes.**
+   A failed, set-aside or lost wake, a held lane, or no lane at all returns the card at the next pass (`CardWaits.sweep`), and a restart returns any card whose work has ended (`CardWaits.restore`).
+   A restart keeps the wait while the work is open.
+   No wait has a time limit.
+3. **The author revises the card** without naming a wait: it returns at their close-out, as a revision does.
+4. **The captain replies again**: the wait ends, the card is back awaiting its author, and the new answer says whether it still waits.
+5. **The captain chooses.**
+
+A card may wait for its own task, as after a change of model: it returns at that task's next report, since the task itself may never close.
+
+One reply can hold several cards.
+The first mate alone may also pass `waits_on` on its other open cards, naming the captain's message under the first; a crewmate answers only its own card.
+When a `spawn_crewmate` with `from_card` writes its line, its result reminds the first mate to say which cards now wait for that task (`startedFromCard.ts`).
+
+A refused line writes nothing and says what passes (`CardWaits.check`, `CardThreads.lineFacts`): an unknown or closed task, an empty list, two cards that would wait on each other, directly or through the work between them, the app's own card, a merge card, a line that answers no open captain message, an interim line, and `waits_on` beside `settles` or `signs_off`.
+An answer sent with a revision is judged by the card it revises into, and a card shown from a saved story refuses `waits_on` like the other fields the story decides.
+
+A desktop or phone too old for the wait hears `close-out` with no names, so it leaves the card off its stack and shows no reason.
+
 ## Why a card is off the stack
 
 An open card the stack does not show is not one the captain can find, so the agents' reads of it say so (INF-10798).
@@ -214,6 +263,7 @@ Both read one typed fact, `stackHold` (`stackHold.ts`), from the card's saved wa
 - `merge`: a story note held until its task's merge has a result (`StageHold.forMerge`; "When a card reaches the stage");
 - `close-out`: written on and waiting for its writer's close-out, named as the first mate's turn end or the crewmate on its task reporting or ending its turn (`StageHold.writer`, else the card's author);
 - `answer`: a card an older version sent away on a reply, waiting for its author's answer;
+- `work`: waiting for the tasks or cards its author's answer named ("A card that waits for work");
 - `aside`: the captain put it aside (`Card.minimized`, `StageHold.aside`).
 
 An open card held off the stack is not on the captain's screen: it does not count in the report wake's list or prevent the first mate from showing a card for that work.
@@ -278,6 +328,8 @@ Nothing reads anyone's words.
 - `job`: the author waits for its own background work.
 - `settlement`: the task is being merged or discarded.
 - `guidance`: nothing else holds the author, and it has not answered yet.
+
+A card that waits for work ends with what it waits for, on a first mate's card too, whether or not a turn runs ("A card that waits for work" above).
 
 A running turn shows `working` in its place.
 The two share one status line, the live list's last row (`StatusLine` in `CardThread.tsx`), drawn one small line tall even with nothing in it, so `working` coming and going never changes the thread's height (INF-7551, the captain: "this causes the card to thrash up and down").

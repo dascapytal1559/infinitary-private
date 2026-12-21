@@ -67,6 +67,7 @@ export {
   UNPIN_LABEL,
 } from "@shared/taskPin";
 export {
+  cardWaitLineOf,
   type TaskStatus,
   type TaskStatusReading,
   taskStatusLabel,

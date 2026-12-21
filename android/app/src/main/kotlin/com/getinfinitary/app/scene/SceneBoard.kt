@@ -29,6 +29,8 @@ data class SceneTask(
     val pinnedAt: Double? = null,
     val priority: Double? = null,
     val waitingCardId: String? = null,
+    /** Its card waits for work, so it asks the captain nothing (`PhoneTask.cardWait`). */
+    val cardWaits: Boolean = false,
     val answerNoteId: String? = null,
     val startAttemptPhase: String? = null,
     val startPolicy: String? = null,
@@ -44,7 +46,7 @@ data class SceneTask(
      * task is minimized only by its note's answer, as the iPhone's board presented with no cards reads it.
      */
     val group: PhoneTaskGroup?
-        get() = PhoneTaskGroup.reading(
+        get() = if (questionWaits && answerNoteId == null) PhoneTaskGroup.queued else PhoneTaskGroup.reading(
             status = status, work = kind == "work", required = requiredAction,
             waiting = waitingCardId != null,
             starting = startAttemptPhase == "preparing" || startAttemptPhase == "checking" || (status == "active" && activity == "starting"),
@@ -52,12 +54,15 @@ data class SceneTask(
             backlog = backlogSince != null, handed = firstmate == "handed",
         )
 
+    private val questionWaits: Boolean get() = status == "open" && cardWaits && waitingCardId == null
+
     /** The words the Tasks list gives the task's state, as the iPhone's `PhoneTask.state`. */
     val state: String
         get() {
             if (status == "done") return PhoneMessages.`phoneWorkStateDone`()
             if (status == "dropped") return PhoneMessages.`phoneWorkStateDropped`()
             if (waitingCardId != null || answerNoteId != null) return PhoneMessages.`phoneWorkStateWaitingOnYou`()
+            if (questionWaits) return PhoneMessages.`phoneWorkStateQueued`()
             if (startAttemptPhase == "preparing" || startAttemptPhase == "checking") return PhoneMessages.`phoneWorkStateStarting`()
             if (blockedBy.isNotEmpty()) return PhoneMessages.`phoneWorkStateWaitingOnTask`()
             if (status == "open" && firstmate == "handed") return "${PhoneMessages.`phoneWorkStateWorking`()} · ${PhoneMessages.`taskStatusWithFirstmate`()}"
@@ -136,7 +141,7 @@ class SceneBoard(
                     executionDeviceId = t.executionDeviceId, reviewOf = t.reviewOf, program = t.program,
                     workPosture = t.workPosture?.let { SceneTask.WorkPosture(it.state, it.reason, it.batch, it.maintainers) },
                     place = t.place?.let { SceneTask.Place(it.where, it.name) },
-                    blockedBy = t.blockedBy, pinnedAt = t.pinnedAt, priority = t.priority, waitingCardId = t.waitingCardId,
+                    blockedBy = t.blockedBy, pinnedAt = t.pinnedAt, priority = t.priority, waitingCardId = t.waitingCardId, cardWaits = t.cardWait != null,
                     answerNoteId = t.answerNoteId, startAttemptPhase = t.startAttempt?.phase, startPolicy = t.startPolicy,
                     requiredAction = t.requiredAction != null, backlogSince = t.backlogSince, firstmate = t.firstmate,
                 )

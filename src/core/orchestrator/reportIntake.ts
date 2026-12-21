@@ -56,7 +56,7 @@ import { READER_DATA_LABEL, readerDataAnswer, readerDataLine } from "./readerDat
 import { implausibleReport } from "./reportPlausibility";
 import { carryPassedReview, taskChangeReader } from "./reviewCarry";
 import { planOpen, savedPlanText } from "./savedPlan";
-import { keepsCaptainTurn } from "./stackHold";
+import { holdsItsTask } from "./stackHold";
 import { carryTakenOverReview } from "./takeoverCarry";
 import { retireCheckQuestions } from "./validationQuestionRetire";
 
@@ -581,7 +581,7 @@ export class ReportIntake {
           const hold = this.host.cards.stackHold(card.id);
           // This report closes out its writer immediately after producing the receipt.
           return (
-            keepsCaptainTurn(hold) ||
+            holdsItsTask(hold) ||
             (hold?.why === "close-out" &&
               hold.writer.kind === "crewmate" &&
               hold.writer.taskId === task.id)

@@ -12,6 +12,7 @@ import {
   type CardMutation,
   type CardObservation,
   type CardThread,
+  type CardWaitOn,
   cardAnswerer,
   cardMessageText,
   cardMutationSchema,
@@ -34,7 +35,7 @@ import type { EmittedCardInput } from "../session/tools";
 import { TaskService } from "../tasks/taskService";
 import { cardConsents } from "./automaticChoice";
 import { buildEmittedCard, cardEmitter, FIRSTMATE_CARD_PREFIX } from "./cardEmit";
-import { cardMutationText, heldLineWords, lineWriterWords } from "./cardMutationText";
+import { cardMutationText, heldLineWords, lineWriterWords, waitingWords } from "./cardMutationText";
 import { resolveRevisionTargets, revisionLinks } from "./cardNavigation";
 import {
   crewmateSettleRefusal,
@@ -108,6 +109,8 @@ export type MessageFacts = {
   answersMessage?: number;
   clarification?: true;
   responseId?: string;
+  /** What the line makes the card wait for, and the captain's message it carries out (`CardWaits`). */
+  wait?: { on: CardWaitOn[]; message: number };
   /**
    * A captain line nobody on the card owes an answer to, such as a
    * /feedback reply the first mate takes as a feedback request
@@ -142,6 +145,8 @@ type ReplyInput = {
   signsOff?: boolean;
   /** What the crewmate judged the captain's message decided, ending the card (#454). */
   settles?: string;
+  /** Task keys or card ids the card waits for before it returns to the captain (`CardWaits`). */
+  waitsOn?: readonly string[];
   operationId?: string;
   response?: CrewResponse;
 };
@@ -269,6 +274,9 @@ export class CardThreads {
     const caller: CardCaller = { actor: "crewmate", taskId };
     const signsOff = input.signsOff === true;
     const settles = input.settles;
+    const ends = waitEndsRefusal(input);
+    // i18n-exempt: the crewmate's tool answer, served only to a model
+    if (ends) return `Nothing was written: ${ends}`;
     if (settles !== undefined) {
       const shown = this.stack.cards.get(id);
       const refusal = crewmateSettleRefusal({
@@ -343,7 +351,7 @@ export class CardThreads {
     }
     const answered =
       mutation.answered !== undefined
-        ? ` It answers the captain's message ${mutation.answered}.`
+        ? ` It answers the captain's message ${mutation.answered}.${waitingWords(mutation)}`
         : question
           ? ` The captain's message ${question.id} still waits: a line answers it only by naming it in answers_message.`
           : "";
@@ -888,6 +896,7 @@ export class CardThreads {
         cardId: card.id,
         text,
         ...(facts.answersMessage !== undefined ? { answersMessage: facts.answersMessage } : {}),
+        ...(raw.waitsOn ? { waitsOn: raw.waitsOn } : {}),
         ...(facts.operationId ? { operationId: facts.operationId } : {}),
       });
     }
@@ -901,7 +910,13 @@ export class CardThreads {
         `reply is at most ${CARD_REPLY_MAX_CHARS} characters; say it shorter.`,
       );
     }
-    const answerFacts = answer ? this.answerFacts(card, facts.answersMessage) : undefined;
+    if (raw.waitsOn && !answer) return this.refusedOn(card, contributor, WAIT_NEEDS_LINE);
+    const answerFacts = answer
+      ? this.lineFacts(caller, card, {
+          answersMessage: facts.answersMessage,
+          waitsOn: raw.waitsOn,
+        })
+      : undefined;
     if (answerFacts && "refusal" in answerFacts) {
       return this.refusedOn(card, contributor, answerFacts.refusal);
     }
@@ -942,6 +957,7 @@ export class CardThreads {
         cardId: card.id,
         text: answer,
         ...(facts.answersMessage !== undefined ? { answersMessage: facts.answersMessage } : {}),
+        ...(raw.waitsOn ? { waitsOn: raw.waitsOn } : {}),
         ...(facts.operationId ? { operationId: facts.operationId } : {}),
       });
     }
@@ -1055,7 +1071,7 @@ export class CardThreads {
       const late = this.endedAnswerRefusal(card, input.answersMessage);
       if (late) return refuse(late, card);
     }
-    let answer = this.answerFacts(card, input.answersMessage);
+    let answer = this.lineFacts(caller, card, input);
     if (answer && "refusal" in answer) return refuse(answer.refusal, card);
     // A queued answerer whose question someone else already answered hears
     // that answer instead of answering again: its line is a comment.
@@ -1270,6 +1286,64 @@ export class CardThreads {
   }
 
   /**
+   * What a line does beyond its words: the captain's message it answers, and
+   * what its card waits for (`CardWaits`). A wait needs a captain message
+   * behind it - the one this line answers, or, when the first mate carries
+   * one reply out on several cards, a message under another card. A line
+   * sent with a revision passes it as `revised`: the version the captain
+   * gets back decides whether the card may wait.
+   */
+  lineFacts(
+    caller: CardCaller,
+    card: Card,
+    line: { answersMessage?: number; interim?: boolean; waitsOn?: readonly string[] },
+    revised: Card = card,
+  ): ReturnType<CardThreads["answerFacts"]> {
+    const { answersMessage: named, waitsOn } = line;
+    if (waitsOn === undefined) return this.answerFacts(card, named);
+    // i18n-exempt: refusals served only to the author's model
+    if (!this.stack.cards.has(card.id))
+      return { refusal: "waits_on goes only on a card that is still open." };
+    if (line.interim)
+      return {
+        // i18n-exempt: a refusal served only to the author's model
+        refusal:
+          "an interim line leaves the captain's message unanswered, so the card cannot wait for work yet. Drop interim when this line answers them.",
+      };
+    const message = named === undefined ? undefined : this.host.cardStore.messageById(named);
+    if (named === undefined || message?.who !== "captain")
+      return {
+        // i18n-exempt: a refusal served only to the author's model
+        refusal:
+          "waits_on needs answers_message, naming the captain's message this line answers; a card waits for work only on their words.",
+      };
+    const asks = this.waitingOn(card.id);
+    const elsewhere = message.cardId !== card.id;
+    if (elsewhere && caller.actor !== "firstmate")
+      return {
+        // i18n-exempt: a refusal served only to the author's model
+        refusal: `message ${named} is under another card, and only the first mate carries one reply out on several cards.`,
+      };
+    if (elsewhere ? asks !== undefined : asks !== named)
+      return {
+        refusal:
+          asks === undefined
+            ? // i18n-exempt: a refusal served only to the author's model
+              `message ${named} is already answered, so this line answers nothing and waits_on needs an answer. The card stays where it is.`
+            : // i18n-exempt: a refusal served only to the author's model
+              `the captain's message ${asks} under this card still waits on an answer: name it in answers_message.`,
+      };
+    const wait = this.stack.waits.check(revised, waitsOn);
+    if ("refusal" in wait) return wait;
+    return {
+      facts: {
+        ...(elsewhere ? {} : { answersMessage: named }),
+        wait: { on: wait.on, message: named },
+      },
+    };
+  }
+
+  /**
    * Which captain message a line answers, read from the record: the one it
    * names, checked to be a captain message on this card; a line naming none
    * answers none. A named message someone already answered makes the line
@@ -1425,8 +1499,10 @@ export class CardThreads {
     answer: { facts: MessageFacts; already?: CardMessage } | { refusal: string } | undefined,
   ): Partial<CardMutation> {
     const already = answer && "already" in answer ? answer.already : undefined;
+    const wait = answer && "facts" in answer ? answer.facts.wait : undefined;
     return {
       replyId: line.id,
+      ...(wait ? { waitsOn: wait.on.map((entry) => entry.label) } : {}),
       ...(line.answersMessage !== undefined && !already ? { answered: line.answersMessage } : {}),
       ...(line.clarification ? { clarification: true as const } : {}),
       ...(already
@@ -1440,6 +1516,20 @@ export class CardThreads {
         : {}),
     };
   }
+}
+
+// i18n-exempt: a refusal served only to the author's model
+export const WAIT_NEEDS_LINE =
+  "waits_on rides the line that answers the captain: pass reply with answers_message too.";
+
+/** Why a line that ends its card may not also make it wait. */
+export function waitEndsRefusal(
+  line: Pick<ReplyInput, "signsOff" | "settles" | "waitsOn">,
+): string | undefined {
+  // i18n-exempt: a refusal served only to the author's model
+  return line.waitsOn !== undefined && (line.signsOff || line.settles !== undefined)
+    ? "waits_on keeps the card open until that work ends, and settles and signs_off end it now; pass only one."
+    : undefined;
 }
 
 /** What a receipt adds when another card's thread still waits on its author. */

@@ -1,4 +1,5 @@
-import { type Card, cardAnswerer } from "./cards";
+import { type Card, cardAnswerer, waitsForWork } from "./cards";
+import { type CardWaitName, cardWaitWords } from "./cardWait";
 import * as m from "./i18n/messages.generated.ts";
 import { formatResetText } from "./quota";
 import type { AccountHold, WorkPosture } from "./workPosture";
@@ -22,6 +23,8 @@ export type ThreadWait =
   | { on: "finishing" }
   /** Nothing else holds the author: the answer is its to give. */
   | { on: "author" }
+  /** The author's answer named the work its card waits for (`Card.waitsFor`). */
+  | { on: "work"; waits: readonly CardWaitName[]; over: boolean }
   /**
    * The author answered and pushed a new version: the card comes back once
    * that version's checks end (`checks`), or once the author has updated it
@@ -33,12 +36,17 @@ export type ThreadWait =
  * The wait, or none: on a crewmate's card the captain replied under last,
  * with a posture that says what holds it. A running turn has none - the
  * thread says `working` then - and neither does any card the Firstmate
- * answers.
+ * answers. A card that waits for work has one whoever wrote it.
  */
 export function threadWait(
-  card: Pick<Card, "author" | "awaiting" | "taskId" | "sentBackAt" | "replies" | "answeredBy">,
+  card: Pick<
+    Card,
+    "author" | "awaiting" | "waitsFor" | "taskId" | "sentBackAt" | "replies" | "answeredBy"
+  >,
   posture: WorkPosture | undefined,
 ): ThreadWait | undefined {
+  if (waitsForWork(card))
+    return { on: "work", waits: card.waitsFor.on, over: card.waitsFor.over !== undefined };
   if (cardAnswerer(card) !== "crewmate" || !card.taskId || !posture) return undefined;
   // Answered but still in its close-out wait once its author's turn ended:
   // the core holds a reworked merge card for its new version (INF-6241).
@@ -98,6 +106,10 @@ export function threadWaitWords(
       return `Saved. ${Who} has not answered yet. ${PUT_ASIDE_WAY_ON}`;
     case "account":
       return heldWords(wait.hold, who, now);
+    case "work":
+      return wait.over
+        ? m.cardThreadWaitWorkOver()
+        : m.cardThreadWaitWork({ waits: cardWaitWords(wait.waits) });
     case "rework":
       return wait.checks
         ? m.cardThreadWaitReworkChecks()

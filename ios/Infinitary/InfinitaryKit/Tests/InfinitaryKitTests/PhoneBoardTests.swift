@@ -106,6 +106,91 @@ struct PhoneBoardTests {
         #expect(PhoneBoard.opening(task, in: Array(cards[2...]), canChange: true) == .record)
     }
 
+    // INF-396, the captain's "it's no longer under my decision. It's now kind of waiting for the workers": a card that
+    // waits for work leaves the stack, says what it waits for, and stays open where it is read or opened.
+    @Test func aCardThatWaitsForWorkStaysOpenOnlyWhereItIsRead() throws {
+        func waiting(over: Bool = false) throws -> PhoneCard {
+            var waitsFor: [String: PhoneJSON] = ["since": .number(1_793_000_008_000), "message": .number(1), "on": .array([
+                .object(["kind": .string("task"), "id": .string("t-export"), "label": .string("HOS-124")]),
+                .object(["kind": .string("card"), "id": .string("c-sort"), "label": .string("LIA-162")]),
+            ])]
+            if over { waitsFor["over"] = .number(1_793_000_009_000) }
+            return try shown("c-screen", task: "t-harbour", at: 1_793_000_001_000, actions: true,
+                             extra: ["awaiting": .string("work"), "waitsFor": .object(waitsFor)])
+        }
+        let asked = try shown("c-screen", task: "t-harbour", at: 1_793_000_001_000, actions: true)
+        let other = try shown("c-other", task: "t-mast", at: 1_793_000_006_000)
+        let waits = try waiting()
+        #expect(!waits.onStage && waits.waitsForWork)
+        #expect(waits.waitLine == "Waiting for HOS-124 and for your answer on LIA-162. You can still choose now.")
+        #expect(try waiting(over: true).waitLine == "The work this card waited for has ended. The card comes back to you once its author has looked at it.")
+        #expect(asked.waitLine == nil)
+
+        // Read as the wait begins, or opened from its row, it stays; another card's wait opens nothing.
+        func home(_ change: (inout PhoneWaitingOnHome) -> Void) -> PhoneWaitingOnHome {
+            var home = PhoneWaitingOnHome()
+            change(&home)
+            return home
+        }
+        #expect(home { $0.settle(reading: "c-screen", before: [asked, other], now: [waits, other]) }.shows(waits))
+        #expect(!home { $0.settle(reading: "c-other", before: [asked, other], now: [waits, other]) }.shows(waits))
+        #expect(home { $0.open("c-screen", among: [waits]); $0.settle(reading: nil, before: [waits], now: [waits]) }.shows(waits))
+        // Left, it does not come back by being the last card read; back on the stack, it is no longer kept apart.
+        #expect(!home {
+            $0.open("c-screen", among: [waits]); $0.leave("c-screen")
+            $0.settle(reading: "c-screen", before: [waits], now: [waits])
+        }.shows(waits))
+        #expect(home { $0.open("c-screen", among: [waits]); $0.settle(reading: "c-screen", before: [waits], now: [asked]) }.opened == nil)
+    }
+
+    // INF-396's goal: "The card stays open with working buttons; a click ends the wait." With Swipe to decide on, a choice
+    // thrown on a waiting card is held for Undo, and each way that card stops being the one opened must not drop it.
+    @Test func aChoiceTheDeckHoldsOnAWaitingCardIsStillSent() throws {
+        func decision(_ id: String, waits: Bool) throws -> PhoneCard {
+            try shown(id, task: "t-\(id)", at: 1_793_000_001_000, actions: true, extra: !waits ? [:] : [
+                "awaiting": .string("work"),
+                "waitsFor": .object(["since": .number(1_793_000_008_000), "message": .number(1), "on": .array([
+                    .object(["kind": .string("task"), "id": .string("t-export"), "label": .string("HOS-124")]),
+                ])]),
+            ])
+        }
+        let asked = try decision("c-screen", waits: false), waits = try decision("c-screen", waits: true)
+        let second = try decision("c-sort", waits: true)
+        let other = try shown("c-other", task: "t-mast", at: 1_793_000_006_000)
+        let cards = [waits, second, other]
+        var opened = PhoneWaitingOnHome()
+        opened.open(waits.id, among: cards)
+        let stops: [(why: Comment, before: PhoneWaitingOnHome, stop: (inout PhoneWaitingOnHome) -> Void)] = [
+            ("the captain moved on from it", opened, { $0.leave(waits.id) }),
+            ("another waiting card opened", opened, { $0.open(second.id, among: cards) }),
+            ("its wait began in the hold", PhoneWaitingOnHome(), {
+                $0.settle(reading: other.id, before: [asked, second, other], now: cards)
+            }),
+        ]
+        for (why, before, stop) in stops {
+            var hold = PhoneSwipeHold<String>(), home = before
+            let thrown = hold.hold(version: PhoneSwipeCardVersion(waits), label: "Approve", payload: "approve")
+            home.deciding = hold.hidden
+            stop(&home)
+            func stack() -> [PhoneCard] { cards.filter { $0.onStage || home.shows($0) } }
+            #expect(hold.stackChanged(stack().map(PhoneSwipeCardVersion.init)) == .none, why)
+            guard case .send(let sent) = hold.timerFired(token: thrown.token) else { Issue.record(why); continue }
+            #expect(sent.payload == "approve", why)
+            home.deciding = hold.hidden
+            #expect(stack().contains { $0.id == waits.id }, why)
+            hold.settled(waits.id)
+            home.deciding = hold.hidden
+            #expect(!stack().contains { $0.id == waits.id }, why)
+        }
+
+        // Taken back with Undo, the card is the one opened again, until the captain moves on from it.
+        opened.open(second.id, among: cards)
+        opened.open(waits.id, among: cards)
+        #expect(opened.shows(waits))
+        opened.leave(waits.id)
+        #expect(!opened.shows(waits))
+    }
+
     @Test func aRowShowsTheDecisionItWaitsOnBeforeANewerCard() throws {
         let task = try row("t-harbour", status: "open", waiting: "c-merge", step: "ready")
         let cards = [

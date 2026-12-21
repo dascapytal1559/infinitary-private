@@ -135,6 +135,8 @@ data class PhoneTask(
     val moves: Map<String, PhoneMove>? = null,
     val outcomeSummary: String? = null,
     val waitingCardId: String? = null,
+    /** Its card waits for work the card's author named; absent otherwise, and from an older Mac. */
+    val cardWait: PhoneCardWait? = null,
     val answerNoteId: String? = null,
     val answerSince: Double? = null,
     val assignee: String? = null,
@@ -535,18 +537,29 @@ data class PhoneTask(
      * aside, lists under Waiting on you whatever the task's state, as the table's minimized input does.
      */
     val group: PhoneTaskGroup?
-        get() = PhoneTaskGroup.reading(
+        get() = if (questionWaits && answerNoteId == null && minimizedCardId == null) PhoneTaskGroup.queued else PhoneTaskGroup.reading(
             status = status, work = kind == "work", required = requiredAction != null, waiting = waitingCardId != null,
             starting = startAttempt?.phase == "preparing" || startAttempt?.phase == "checking" || (status == "active" && activity == "starting"),
             onRequest = startPolicy == "on-request", minimized = minimizedCardId != null || answerNoteId != null,
             backlog = backlogSince != null, handed = firstmate == "handed", held = requiredAction?.state == "blocked",
         )
 
+    /** A question, or a step, whose only card waits for work: open, and asking the captain nothing. */
+    internal val questionWaits: Boolean get() = status == "open" && cardWait != null && waitingCardId == null
+
+    /**
+     * What its card waits for, as its row's line says it (the Mac's `cardWaitLineOf`); interrupted work keeps its own
+     * reading, since the wait would hide that it needs Continue.
+     */
+    val cardWaitLine: String?
+        get() = cardWait?.takeIf { waitingCardId == null && activity != "interrupted" && (status == "open" || status == "active") }?.words
+
     val state: String
         get() {
             if (status == "done") return PhoneMessages.phoneWorkStateDone()
             if (status == "dropped") return PhoneMessages.phoneWorkStateDropped()
             if (waitingCardId != null || answerNoteId != null) return PhoneMessages.phoneWorkStateWaitingOnYou()
+            if (questionWaits) return PhoneMessages.phoneWorkStateQueued()
             if (startAttempt?.phase == "preparing" || startAttempt?.phase == "checking") return PhoneMessages.phoneWorkStateStarting()
             if (blockedBy.isNotEmpty()) return PhoneMessages.phoneWorkStateWaitingOnTask()
             // Working though no crewmate holds it, as the Mac's row and summary read a task handed to the first mate.
@@ -594,6 +607,7 @@ data class PhoneTask(
                 moves = f.mapOr("moves", PhoneMove::read),
                 outcomeSummary = f.stringOr("outcomeSummary"),
                 waitingCardId = f.stringOr("waitingCardId"),
+                cardWait = f.objOr("cardWait", PhoneCardWait::read),
                 answerNoteId = f.stringOr("answerNoteId"),
                 answerSince = f.doubleOr("answerSince"),
                 assignee = f.stringOr("assignee"),
@@ -828,7 +842,7 @@ data class PhoneBoard(
         val authorWorking = task.status == "active" && (task.workPosture?.state == "active" ||
             (task.workPosture == null && task.activity == "running") ||
             cards.any { associated(it) && it.awaiting == "answer" })
-        task.copy(minimizedCardId = if (authorWorking) null else cards.firstOrNull { it.minimized && associated(it) }?.id)
+        task.copy(minimizedCardId = if (authorWorking) null else cards.firstOrNull { it.minimized && it.onStage && associated(it) }?.id)
     })
 
     /**
@@ -899,15 +913,15 @@ data class PhoneBoard(
         /**
          * INF-3588: what a task's row shows once it has brought back the cards put aside named in `back`, in the Mac's
          * `openTask` order (src/renderer/src/plugins/point/openTask.ts): the decision the task waits on; a required step
-         * the captain put off, shown again only by a phone that can make changes; the newest card the task owns or waits
-         * on that is on the stack, finished being written and not ended; then the task's record. A first mate question
+         * the captain put off, shown again only by a phone that can make changes; its card that waits for work; the
+         * newest card the task owns or waits on that is on the stack, finished being written and not ended; then the task's record. A first mate question
          * shows its record instead, since its card names no task and offers no way to it on the phone yet (INF-2928,
          * INF-2941).
          */
         fun opening(task: PhoneTask, `in`: List<PhoneCard>, back: Set<String> = emptySet(), canChange: Boolean): PhoneRowOpening {
             val stack = `in`.filter { card ->
                 (card.taskId == task.id || card.id == task.waitingCardId) &&
-                    (card.awaiting == null || card.sentBackAt != null) && (!card.minimized || card.id in back)
+                    card.onStage && (!card.minimized || card.id in back)
             }
             val waiting = if (task.waitingCardId != null && (task.status == "open" || task.status == "active")) {
                 stack.firstOrNull { it.awaiting == null && it.actions.isNotEmpty() }
@@ -916,6 +930,8 @@ data class PhoneBoard(
             if (waiting == null && task.status == "open" && canChange && (step == "ready" || step == "deferred")) {
                 return PhoneRowOpening.showCard
             }
+            val wait = task.cardWait
+            if (waiting == null && wait != null && `in`.any { it.id == wait.cardId && it.waitsForWork }) return PhoneRowOpening.card(wait.cardId)
             fun created(card: PhoneCard): Double = card.value["createdAt"].numeric ?: 0.0
             var newest: PhoneCard? = null
             for (card in stack) {

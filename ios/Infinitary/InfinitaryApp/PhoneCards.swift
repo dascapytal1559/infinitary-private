@@ -36,6 +36,8 @@ struct PhoneCards<Content: View>: View {
     @State var deckBridge = PhoneDeckBridge()
     /// The row is still moving to the card the count already names; that card is read once it settles.
     @State private var moving = false
+    /// The card that waits for work the captain just moved on from, let go once the row rests so the slide ends whole.
+    @State private var leaving: String?
     /// The card a swipe started on; a swipe whose card left the stack meanwhile lets go without paging.
     @State var swipedFrom: String?
     /// The cards built beside the shown one while the row moves; once it stops they are plain edges again.
@@ -117,6 +119,7 @@ struct PhoneCards<Content: View>: View {
             deckBridge.tapSettled = { tapSettled($0) }
         }
         .onChange(of: stack.map(PhoneSwipeCardVersion.init)) { _, _ in reconcileDeckStack() }
+        .onChange(of: deck.deciding(shown: selected), initial: true) { _, cards in session.deckDecides(cards) }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { flushHeld(); dismissDeckMenu(glideBack: false) }
         }
@@ -133,6 +136,7 @@ struct PhoneCards<Content: View>: View {
         .onChange(of: card.map { $0.isPast ? PhoneMessageContext.Card.past($0.id) : .current($0.id) }, initial: true) { _, shown in
             // A panel's card and Settings are this phone's own: the computer hears no card it does not hold.
             messageContext.card = card?.isPhoneOwn == true ? nil : shown
+            readShown()
             messageContext.cardShown = card != nil
             if card == nil { messageContext.replyTucked = false }
             panels?.shownCard = card?.panelEntryID
@@ -190,6 +194,10 @@ struct PhoneCards<Content: View>: View {
             if let id { session.pointAt(id) }
             showRestored(stack.map(\.id))
         }
+        .onChange(of: messageContext.cardsVisible) { _, visible in
+            readShown()
+            if !visible, let opened = session.waitingOnHome.opened { session.leaveWaiting(opened) }
+        }
         // INF-3830 piece 3: a card a panel brought forward from the captain's tap, or a header button's card.
         .onChange(of: messageContext.showOnHome, initial: true) { _, id in
             guard let id else { return }
@@ -200,9 +208,13 @@ struct PhoneCards<Content: View>: View {
         }
         // INF-3460: a card shown from the count's menu, or by the stack's own rule, leaves the row still: the card that
         // showed before sits beside it again, its body set aside with the rest.
-        .onChange(of: selected) { _, _ in
+        .onChange(of: selected) { old, _ in
+            if let old, old == session.waitingOnHome.opened { leaving = old }
+            letGoLeft()
             if !moving && swipedFrom == nil && !stack.isEmpty { bodies.keep(only: keptCards); bodies.setAside(except: card) }
         }
+        .onChange(of: moving) { _, _ in letGoLeft() }
+        .onChange(of: swipedFrom) { _, _ in letGoLeft() }
         // INF-5531 piece 2: each kept body's live reads follow its card, so one its author ended stops updating at once,
         // shown or loaded beside the shown one.
         .onChange(of: stack.map { CardWebHost.liveReads($0, part: .body) }) { _, _ in bodies.declare(stack) }
@@ -244,6 +256,19 @@ struct PhoneCards<Content: View>: View {
             ? visibleStack[PhoneCardRing.index(visibleIndex - 1, count: visibleStack.count)] : nil
         for card in [held, before].compactMap({ $0 }) where !cards.contains(where: { $0.id == card.id }) { cards.append(card) }
         return cards
+    }
+
+    private func letGoLeft() {
+        guard !moving, swipedFrom == nil, let left = leaving else { return }
+        leaving = nil
+        if selected != left { session.leaveWaiting(left) }
+    }
+
+    /// Tells the session which card is being read: none while another tab covers Home, so a wait that begins there takes
+    /// its card off the stack at once.
+    private func readShown() {
+        let shown = card.flatMap { $0.isPast || $0.isPhoneOwn ? nil : $0.id }
+        session.readingCard = messageContext.cardsVisible ? shown : nil
     }
 
     /// INF-11143: the deck's next cards keep their bodies loaded, and the rest are let go, once the deck rests.
@@ -1400,7 +1425,7 @@ struct PhoneCardPane: View {
             .onTapGesture { if messageContext.keyboardUp { dismissPhoneKeyboard() } }
             .fixedSize(horizontal: false, vertical: true)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { backHeadHeight = $0 }
-            PhoneThreadScroller(messages: messages, working: working, bounce: bounce,
+            PhoneThreadScroller(messages: messages, working: working, waiting: card.waitLine, bounce: bounce,
                                 onHeight: { threadHeight = $0 }, onPhase: scrolled,
                                 onNote: card.isPast ? nil : { note in await revealNote(note) })
                 .frame(maxHeight: threadHeight > 0 ? threadHeight : nil)
@@ -1431,17 +1456,20 @@ struct PhoneCardPane: View {
     }
 
     /// INF-1919, the Mac's collapsed-thread row at the face's foot: who wrote last in their color and the newest words
-    /// on one line, then working while the author is at work, the replies new since the back last showed, with a dot
-    /// on the chevron, or how many messages there are. A tap, or Command-backslash, turns the card over.
+    /// on one line, or what the card waits for, then working while the author is at work, the replies new since the back
+    /// last showed, with a dot on the chevron, or how many messages there are. A tap, or Command-backslash, turns the card over.
     var latestLine: some View {
         let last = messages.last
-        let who = last?["who"].text ?? "host"
+        let waiting = working ? nil : card.waitLine
+        let who = waiting == nil ? last?["who"].text ?? "host" : "host"
         let state = working ? PhoneCardWords.threadWorking
             : unread > 0 ? PhoneCardWords.newCount(unread) : PhoneCardWords.messageCount(messages.count)
         return Button { turnOver(back: true) } label: {
             HStack(spacing: PhoneTheme.space2) {
-                Text(PhoneCardWords.threadWho[who] ?? who).font(PhoneFont.mono).foregroundStyle(PhoneCardThread.color(who))
-                Text(last.map(PhoneSentLine.cue) ?? "").font(PhoneFont.caption).lineLimit(1)
+                if waiting == nil {
+                    Text(PhoneCardWords.threadWho[who] ?? who).font(PhoneFont.mono).foregroundStyle(PhoneCardThread.color(who))
+                }
+                Text(waiting ?? last.map(PhoneSentLine.cue) ?? "").font(PhoneFont.caption).lineLimit(1)
                     .foregroundStyle(who == "host" ? PhoneTheme.muted : PhoneTheme.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(state).font(PhoneFont.mono).foregroundStyle(unread > 0 && !working ? PhoneTheme.accent : PhoneTheme.muted)
@@ -1458,7 +1486,7 @@ struct PhoneCardPane: View {
         .buttonStyle(.plain)
         .keyboardShortcut(shown && !showsBack ? KeyboardShortcut("\\", modifiers: .command) : nil)
         .accessibilityLabel(PhoneCardWords.threadCount(messages.count))
-        .accessibilityValue(state)
+        .accessibilityValue(waiting ?? state)
         .accessibilityIdentifier("thread-cue")
     }
 

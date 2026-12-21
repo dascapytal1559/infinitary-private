@@ -315,6 +315,7 @@ function signatureOf(task: PanelTaskRow): string {
     task.blockedBy,
     task.children,
     task.waitingCardId,
+    task.cardWait?.cardId ?? null,
     task.captainWait ?? false,
     task.startedAt,
     task.updatedAt,
