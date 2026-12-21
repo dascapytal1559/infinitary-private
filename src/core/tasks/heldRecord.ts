@@ -10,13 +10,15 @@ export type StepCards = { snapshot(): readonly Card[] };
  * answer note: only started work has one (`CardService.answerNoteForTask`).
  */
 export function heldRecord(
-  record: Pick<TaskRecord, "id" | "status" | "delivery">,
+  record: Pick<TaskRecord, "id" | "status" | "delivery" | "gate">,
   stack: StepCards | undefined,
 ): boolean {
   const requiredAction = record.delivery?.captainAction;
   // Most records are no step, and the stack is read only for one.
   if (!requiredAction) return false;
-  const cards = stack?.snapshot().filter((card) => card.taskId === record.id) ?? [];
+  const cards =
+    stack?.snapshot().filter((card) => card.taskId === record.id || card.id === record.gate?.ref) ??
+    [];
   return heldStep({
     status: record.status,
     requiredAction,
