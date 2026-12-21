@@ -169,6 +169,17 @@ Each build signs with the team's valid Apple Development certificate that ends l
 Once the login keychain holds the renewed certificate and its key, the next build uses it, and `codesign` may ask once to use the new key.
 A permission given to a build from before this rule still holds the old one, so macOS may ask for that permission again if the renewed certificate has another common name.
 
+### Building on the Mac mini
+
+The Mac mini builds, signs and updates the fork as ZM4 does, with the team's rule unchanged: any Apple Development certificate of team `JADLCCYMHV` satisfies it, so the Mac mini needs a certificate of that team, not ZM4's own.
+An Infinitary that does not satisfy the rule never opens on the Mac mini; `go-live.sh` refuses to install over one, and signs nothing it cannot verify against the rule.
+
+- **A keychain of its own.** Over ssh the Mac mini has no unlocked login keychain, so its certificate sits in a dedicated keychain file, unlocked for the run, and `FORK_KEYCHAIN=<file>` makes `go-live.sh` choose and sign with that file alone.
+- **Where the certificate comes from.** Either a second certificate made for the Mac mini, whose private key is made there and never leaves it, or a copy of ZM4's identity; the captain chooses on a consent card before any keychain or certificate is touched.
+- **A scratch run first.** `FORK_INSTALL_PATH=<folder>/Infinitary.app FORK_DATA_DIR=<folder>/data fork/go-live.sh --repo <checkout> --build-only --into <folder>` builds and signs there with the real install and data untouched; `FORK_SIGN_IDENTITY=-` signs ad hoc where no certificate is held. A later update is `fork/go-live.sh --repo <checkout>` once Infinitary is quit, and `--self-update` from the app.
+- **The phone's release.** `fork/release-phone.sh` runs on the Mac mini the same way as on ZM4 once it holds the team's certificate, Xcode, Go and a `release.env` naming the App Store Connect key; the key file is the only secret it reads, kept off every command line and log. A TestFlight build needs one registered iPhone in the team's profile, not either Mac.
+- **The Apple push key.** The `.p8`, its key id and the team id are kept in Secrets (`fork-apns-key-p8`, `fork-apns-key-id`), which hold them for the first mate; the Mac mini's first mate pushes the phone once it holds those entries, so they travel with the first mate's Secrets, never in a file.
+
 ## Updating itself
 
 A build `go-live.sh` installed keeps itself up to date with the local `main` of the checkout it was built from.

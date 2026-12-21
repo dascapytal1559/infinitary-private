@@ -31,6 +31,10 @@ SIGN_TEAM=JADLCCYMHV
 # One of that team's certificates by its SHA-1; empty takes the valid one that
 # ends last, so a renewed certificate is used as soon as the keychain holds it.
 SIGN_IDENTITY="${FORK_SIGN_IDENTITY:-}"
+# A keychain file that holds the certificate, for a computer with no login
+# keychain to sign from (a Mac mini run over ssh); empty reads the keychains
+# the account searches. The file must already be unlocked.
+SIGN_KEYCHAIN="${FORK_KEYCHAIN:-}"
 # What macOS holds the app to: a permission is stored with this rule, and every
 # later build that satisfies it keeps the permission. codesign's own default
 # names the certificate's common name instead, which a renewal can change.
@@ -157,10 +161,10 @@ refuse_if_not_fork() {
 # narrows them to one.
 choose_certificate() {
   local valid
-  valid=$(security find-identity -v -p codesigning | awk '/"Apple Development: / { print $2 }')
+  valid=$(security find-identity -v -p codesigning ${SIGN_KEYCHAIN:+"$SIGN_KEYCHAIN"} | awk '/"Apple Development: / { print $2 }')
   [ -z "$SIGN_IDENTITY" ] || valid=$(grep -ixF -- "$SIGN_IDENTITY" <<<"$valid")
   # shellcheck disable=SC2016,SC2086 # node's own template text; one argument per certificate
-  security find-certificate -a -c "Apple Development: " -p | node -e '
+  security find-certificate -a -c "Apple Development: " -p ${SIGN_KEYCHAIN:+"$SIGN_KEYCHAIN"} | node -e '
     const { X509Certificate } = require("node:crypto");
     const [team, ...valid] = process.argv.slice(1);
     const held = require("node:fs").readFileSync(0, "utf8")
@@ -183,10 +187,12 @@ choose_certificate() {
 # bundle goes last, since its signature seals the background file.
 sign_app() {
   local bundle=$1 file
-  codesign --force --deep --timestamp=none --sign "$SIGN_IDENTITY" "$bundle"
+  local keychain=()
+  [ -z "$SIGN_KEYCHAIN" ] || keychain=(--keychain "$SIGN_KEYCHAIN")
+  codesign --force --deep --timestamp=none ${keychain[@]+"${keychain[@]}"} --sign "$SIGN_IDENTITY" "$bundle"
   [ "$SIGN_IDENTITY" != - ] || return 0
   for file in "$bundle/Contents/MacOS/Infinitary Background" "$bundle"; do
-    codesign --force --timestamp=none --sign "$SIGN_IDENTITY" \
+    codesign --force --timestamp=none ${keychain[@]+"${keychain[@]}"} --sign "$SIGN_IDENTITY" \
       --requirements "=designated => $FORK_REQUIREMENT" "$file"
     codesign --verify --strict -R="$FORK_REQUIREMENT" "$file"
   done
