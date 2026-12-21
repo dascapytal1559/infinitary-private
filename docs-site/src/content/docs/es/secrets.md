@@ -232,7 +232,7 @@ Guárdalas por separado: cualquiera que tenga las dos puede leer los valores gua
 ## Cuando tu computadora no puede confirmar que eres tú {#when-your-computer-cannot-confirm-you}
 
 Algunas computadoras no tienen forma de confirmar que eres tú, como una computadora Linux que ejecuta la AppImage, o una PC con Windows sin Windows Hello cuya cuenta no tiene contraseña.
-Un Mac sin sensor de Touch ID, como un Mac mini sin teclado con Touch ID, es uno de ellos: su contraseña sería la única forma de confirmar que eres tú, y un programa que la tenga podría confirmar en tu lugar. En él, la contraseña no confirma ningún uso de secretos, ni **Empezar de nuevo**, ni la aprobación para otro ordenador, ni el bloqueo de una copia de tu primer oficial. Permite cada uso desde un teléfono, un Mac con sensor de Touch ID o un PC con Windows configurado para aprobar, como se describe abajo. Un Mac con Apple silicon también acepta un Magic Keyboard con Touch ID emparejado.
+Un Mac sin sensor de Touch ID, como un Mac mini sin teclado con Touch ID, es uno de ellos: su contraseña sería la única forma de confirmar que eres tú, y un programa que la tenga podría confirmar en tu lugar. En él, la contraseña no confirma ningún uso de secretos, ni **Empezar de nuevo**, ni la aprobación para otra computadora, ni el bloqueo de una copia de tu primer oficial. Permite cada uso desde un teléfono, un Mac con sensor de Touch ID o un PC con Windows configurado para aprobar, como se describe abajo. Un Mac con Apple silicon también acepta un Magic Keyboard con Touch ID emparejado.
 Allí, Secretos sigue guardando los inicios de sesión de **Integraciones**, pero no se puede permitir ningún uso nuevo de tu tripulación.
 Un aviso arriba de la sección Secretos lo dice, y cómo cambiarlo, por ejemplo instalando el paquete .deb, .rpm o Arch.
 En una computadora Linux con el paquete .deb, .rpm o Arch que no tiene escritorio en su propia pantalla, o a la que llegas por un escritorio remoto o SSH, el aviso indica en su lugar configurar un dispositivo que apruebe usos de secretos, como se describe abajo.
@@ -260,7 +260,7 @@ Las peticiones siguen esperando hasta que se abra.
 Si Secretos no pudo confirmar si un guardado se conservó, se detiene hasta que reinicies Infinitary: Ajustes te pide reiniciar y no ofrece **Desbloquear o volver a revisar**, porque desbloquear no lo recupera.
 Tras el reinicio, Secretos conserva el guardado solo si tu almacén de secretos lo aceptó.
 
-En Linux, si el almacén de secretos aún no tiene llavero, Secretos muestra **Sin llavero**, con **Configurar llavero**: tu sistema te pide, en el propio ordenador Linux, la contraseña del nuevo llavero; elige tu contraseña de inicio de sesión para que el llavero se abra cada vez que inicies sesión.
+En Linux, si el almacén de secretos aún no tiene llavero, Secretos muestra **Sin llavero**, con **Configurar llavero**: tu sistema te pide, en la propia computadora Linux, la contraseña del nuevo llavero; elige tu contraseña de inicio de sesión para que el llavero se abra cada vez que inicies sesión.
 Si no hay ningún almacén de secretos en marcha, Secretos muestra **Sin almacén de secretos**: instala GNOME Keyring, o activa el almacén de secretos en KWallet o KeePassXC, y pulsa **Comprobar de nuevo**.
 Una tarjeta que te pide añadir un secreto muestra el mismo paso en lugar de **Guardar secreto**.
 
@@ -283,7 +283,7 @@ Consulta [El navegador de la tripulación](/es/the-crews-browser/#signed-in-site
 ## Cuando tu primer oficial se muda {#when-your-first-mate-moves}
 
 Cuando tu primer oficial se muda a otra computadora, tus secretos se van con él.
-Pulsa **Mudar ahora** y confirma una vez en la computadora que deja: en una Mac con Touch ID o tu contraseña, en Linux con tu contraseña, y en Windows con Windows Hello o tu contraseña de Windows. Solo confirma el ordenador que tu primer oficial deja. Si es un Mac sin sensor de Touch ID, no puede confirmar que eres tú: tus secretos se quedan en él y los añades de nuevo en el ordenador nuevo. Un Mac sin sensor al que se muda tu primer oficial sí los recibe, pero no puede confirmar un uso, así que permite cada uno desde un teléfono o un Mac que apruebe.
+Pulsa **Mudar ahora** y confirma una vez en la computadora que deja: en una Mac con Touch ID o tu contraseña, en Linux con tu contraseña, y en Windows con Windows Hello o tu contraseña de Windows. Solo confirma la computadora que tu primer oficial deja. Si es un Mac sin sensor de Touch ID, no puede confirmar que eres tú: tus secretos se quedan en él y los añades de nuevo en la computadora nueva. Un Mac sin sensor al que se muda tu primer oficial sí los recibe, pero no puede confirmar un uso, así que permite cada uno desde un teléfono o un Mac que apruebe.
 Pasan sellados para que solo la nueva computadora pueda abrirlos, y ahí no se pregunta nada.
 Si el llavero de esa computadora está bloqueado cuando tu primer oficial arranca ahí, una tarjeta ahí te pide desbloquearlo y pulsar **Volver a intentar**.
 Tus dispositivos que aprueban se mudan también, y una Mac que deja tu primer oficial pasa a ser uno de ellos.
