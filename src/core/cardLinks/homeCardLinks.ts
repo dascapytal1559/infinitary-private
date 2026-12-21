@@ -62,7 +62,7 @@ export function startHomeCardLinks(options: {
     store,
     client,
     channel: isAlphaVersion(options.version) ? "alpha" : "stable",
-    card: options.cards.get,
+    card: (cardId) => options.cards.get(cardId),
     answeredWith: (cardId) => {
       const action = options.cards.chosenAction(cardId);
       if (action === undefined) return undefined;
