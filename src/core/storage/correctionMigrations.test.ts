@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { tmpUserData, lendCardWaits } from "../../../tests/helpers/migrations";
+import { lendCardWaits, tmpUserData } from "../../../tests/helpers/migrations";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { initOverflowDir, withPastedFiles } from "../overflow";
 import { seedTask } from "../tasks/seedTask";

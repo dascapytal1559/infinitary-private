@@ -1,6 +1,6 @@
 import type { WorkShape } from "@shared/routingPolicy";
 import { describe, expect, it, vi } from "vitest";
-import { tmpUserData, lendCardWaits } from "../../../tests/helpers/migrations";
+import { lendCardWaits, tmpUserData } from "../../../tests/helpers/migrations";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { Scheduler } from "../orchestrator/scheduler";
 import { withTaskEvents } from "../orchestrator/taskEvents";

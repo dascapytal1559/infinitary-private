@@ -1,6 +1,6 @@
 import type { PlanChain, PlanPart } from "@shared/planParts";
 import { describe, expect, it } from "vitest";
-import { tmpUserData, lendCardWaits } from "../../../tests/helpers/migrations";
+import { lendCardWaits, tmpUserData } from "../../../tests/helpers/migrations";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { carefulFromAnswers } from "../tasks/planChain";
 import { seedTask } from "../tasks/seedTask";

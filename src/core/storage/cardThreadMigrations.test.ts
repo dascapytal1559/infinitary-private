@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setup } from "../../../tests/helpers/cardServiceHarness";
-import { ALL_VERSIONS, appliedVersions, tmpUserData, lendCardWaits } from "../../../tests/helpers/migrations";
+import {
+  ALL_VERSIONS,
+  appliedVersions,
+  lendCardWaits,
+  tmpUserData,
+} from "../../../tests/helpers/migrations";
 import { seedTask } from "../tasks/seedTask";
 import { addCardWriterColumns } from "./cardMigrations";
 import { INTERIM_ANSWERS_VERSION, openDatabase } from "./db";
