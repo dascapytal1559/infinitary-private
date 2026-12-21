@@ -25,6 +25,11 @@ export const BASELINE: Record<string, Record<string, string>> = {
   "src/core/crewGroups.ts": {
     APP_RESERVE_MAX_SHARE: "an app past half of memory still leaves the crew half; if memory then runs out, the kernel stops a task program first, at its higher score",
   },
+  // GitHub asks for growing waits while it keeps refusing but names no longest one; an hour is the
+  // hourly allowance's window, chosen so a host that answers again is read within the hour.
+  "src/core/forge/forge.ts": {
+    HOST_WAIT_CAP_MS: "a host still refusing is read again once an hour until it answers; nothing to do",
+  },
   "src/core/forge/projects.ts": {
     MAX_LISTED: "first 8 shown, hidden matches uncounted; a fuller name narrows it",
   },

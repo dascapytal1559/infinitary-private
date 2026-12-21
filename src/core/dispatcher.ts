@@ -259,14 +259,14 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
   services.workDevices?.onWorkDevice?.(() => deviceTailscale.devicesChanged());
   /** The panel library as this run read it, which its build fixed (`inf:plugins:library`). */
   let panelLibrary: Promise<PanelLibraryFile[]> | undefined;
-  /**
-   * Start at login is the system's own setting for the program a person
-   * opens, so a first mate a command started reads and changes it through
-   * this computer's window (docs/run.md, "The window opened beside it").
-   * With no window open it answers what the folder last remembered, and
-   * refuses a change in plain words.
-   */
+  // A command's own entry wins even when a window is beside it. Only a
+  // run without a service manager needs that window's native login item.
   const startAtLogin = async (set?: boolean): Promise<boolean> => {
+    const entry = host.presence.commandLogin;
+    if (entry) {
+      if (set !== undefined && set !== entry.get()) await entry.set(set);
+      return entry.get();
+    }
     if (!ownWindow) {
       if (set !== undefined) host.presence.setStartAtLogin(set);
       return host.presence.getStartAtLogin();
@@ -932,6 +932,15 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       await host.voice.ensureModel((progress) => emit("inf:voice:progress", progress));
       return { ok: true as const };
     },
+    "inf:home-login:get": async () => ({
+      startAtLogin: await startAtLogin(),
+      platform: host.app.platform,
+    }),
+    "inf:home-login:set": async (enabled) => {
+      const actual = await startAtLogin(enabled);
+      recordStartAtLogin(services.paths.userData, actual);
+      return { startAtLogin: actual, platform: host.app.platform };
+    },
     "inf:presence:get": async () => ({
       startAtLogin: await startAtLogin(),
       showInDock: services.settings.getShowInDock(),
@@ -973,6 +982,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       services.preferences.setKeymap(keymap);
       return { ok: true as const };
     },
+    "inf:runbooks:files": (request) =>
+      services.runbooks.files(request.kind === "builtin" ? request.id : undefined),
+    "inf:runbooks:read": (request, file, offset) =>
+      services.runbooks.readFile(request.kind === "builtin" ? request.id : undefined, file, offset),
     // A runbook's copy goes in the host's own temporary folder, as the window's program kept it.
     "inf:runbooks:folder": (request) =>
       request.kind === "personal"

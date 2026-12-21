@@ -1617,6 +1617,7 @@ export class CrewmateCards {
           {
             id: "discard",
             label: "Discard",
+            confirmDiscard: true,
             danger: true,
             effect: { kind: "settle", mode: "discard" },
           },

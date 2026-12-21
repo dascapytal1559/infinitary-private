@@ -586,6 +586,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "the oldest readings drop so the file on disk stays small; the newest week is kept",
     ),
   },
+  // GitHub's rate-limit page asks a caller it refused without naming a time to wait at least a minute.
+  "src/core/forge/forge.ts": {
+    HOST_WAIT_FLOOR_MS: outside(
+      "a refused timed read waits a minute or the time the host named, then reads again by itself; nothing to do",
+    ),
+  },
   "src/core/forge/api.ts": {
     API_REQUEST_MAX_BYTES: physical("refused in words naming 256 KiB; send a smaller body"),
     API_RESPONSE_MAX_BYTES: physical("refused in words naming 256 KiB; ask a smaller page with per_page"),

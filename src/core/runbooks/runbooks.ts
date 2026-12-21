@@ -42,6 +42,7 @@ import { renderAppToolMentions } from "../axi/appToolWords";
 import type { ProjectRunbooks } from "../projectFiles/projectRunbooks";
 import { skillFolders } from "../session/projectResources";
 import type { SettingsStore } from "../storage/settingsStore";
+import { readRunbookPiece, runbookFiles } from "./browse";
 import { type CardSectionDefinition, readCardSections } from "./cardSections";
 import { type ReaderOfferDefinition, readReaderOffers } from "./readerOffers";
 import { checkRunbookFiles, FINDER_FILE } from "./runbookFiles";
@@ -434,6 +435,23 @@ export class Runbooks {
   }
   private get keptEntries(): Entry[] {
     return this.scan(true).entries;
+  }
+  private folderToRead(id?: string): string {
+    const root =
+      id === undefined
+        ? this.personalRoot
+        : this.bundled.find((entry) => entry.manifest.id === id)?.dir;
+    if (!root) throw new Error("Choose a built-in runbook or your runbooks folder.");
+    return root;
+  }
+  async files(id?: string): Promise<string[]> {
+    const root = this.folderToRead(id);
+    // Unlike Open folder here, a read from another computer creates nothing.
+    if (id === undefined && !existsSync(root)) return [];
+    return runbookFiles(root);
+  }
+  readFile(id: string | undefined, file: string, offset: number) {
+    return readRunbookPiece(this.folderToRead(id), file, offset);
   }
   /** Only the local host opens folders; a paired view cannot turn a home path into a local one. */
   personalFolder(): string {
