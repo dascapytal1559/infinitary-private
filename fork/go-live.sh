@@ -26,8 +26,18 @@ INSTALL_PATH="${FORK_INSTALL_PATH:-/Applications/Infinitary.app}"
 DATA_DIR="${FORK_DATA_DIR:-$HOME/Library/Application Support/infinitary}"
 # The background copy's launchd label (src/shared/codeNames.ts, `runLabelOf`).
 RUN_LABEL="${FORK_RUN_LABEL:-com.getinfinitary.infinitary.run}"
-# The captain's Apple Development certificate, the one his T3 Code fork is signed with.
-SIGN_IDENTITY="${FORK_SIGN_IDENTITY:-9B1EEBEB13B7CB27C4D91C2F443009E70212BF77}"
+# The captain's Apple team: each of its certificates names it, a renewed one too.
+SIGN_TEAM=JADLCCYMHV
+# One of that team's certificates by its SHA-1; empty takes the valid one that
+# ends last, so a renewed certificate is used as soon as the keychain holds it.
+SIGN_IDENTITY="${FORK_SIGN_IDENTITY:-}"
+# What macOS holds the app to: a permission is stored with this rule, and every
+# later build that satisfies it keeps the permission. codesign's own default
+# names the certificate's common name instead, which a renewal can change.
+# Upstream's releases name their team for the same reason (docs/alpha.md,
+# "Moving releases to another Apple team"). `certificate 1` with this field is
+# Apple's issuer of development certificates.
+FORK_REQUIREMENT="identifier \"com.getinfinitary.infinitary\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.1] exists and certificate leaf[subject.OU] = \"$SIGN_TEAM\""
 # How long a build that was just installed has to say its first mate started.
 START_SECONDS="${FORK_START_SECONDS:-60}"
 # Where the app's updater reads which step its build is at (src/core/update/forkUpdates.ts).
@@ -113,6 +123,46 @@ refuse_if_running() {
     printf 'go-live: or: launchctl bootout gui/%s/%s), then run this again.\n' "$(id -u)" "$RUN_LABEL" >&2
     exit 1
   fi
+}
+
+# The SHA-1 of the certificate to sign with: of the valid Apple Development
+# certificates that name SIGN_TEAM, the one that ends last. FORK_SIGN_IDENTITY
+# narrows them to one.
+choose_certificate() {
+  local valid
+  valid=$(security find-identity -v -p codesigning | awk '/"Apple Development: / { print $2 }')
+  [ -z "$SIGN_IDENTITY" ] || valid=$(grep -ixF -- "$SIGN_IDENTITY" <<<"$valid")
+  # shellcheck disable=SC2016,SC2086 # node's own template text; one argument per certificate
+  security find-certificate -a -c "Apple Development: " -p | node -e '
+    const { X509Certificate } = require("node:crypto");
+    const [team, ...valid] = process.argv.slice(1);
+    const held = require("node:fs").readFileSync(0, "utf8")
+      .match(/-----BEGIN CERTIFICATE-----[^-]+-----END CERTIFICATE-----/g) ?? [];
+    const [last] = held
+      .map((pem) => new X509Certificate(pem))
+      .map(({ fingerprint, subject, validTo }) => ({
+        sha1: fingerprint.replaceAll(":", ""), names: subject.split("\n"), ends: Date.parse(validTo),
+      }))
+      .filter(({ sha1, names }) => valid.includes(sha1) && names.includes(`OU=${team}`))
+      .sort((a, b) => b.ends - a.ends);
+    if (!last) process.exit(1);
+    console.log(`${last.sha1} ${new Date(last.ends).toISOString().slice(0, 10)}`);
+  ' "$SIGN_TEAM" $valid
+}
+
+# Signs the bundle at $1. The two files signed under the app's identifier, the
+# background file and the bundle, are signed again with FORK_REQUIREMENT:
+# `--deep` would give it to every helper too, and each would fail it. The
+# bundle goes last, since its signature seals the background file.
+sign_app() {
+  local bundle=$1 file
+  codesign --force --deep --timestamp=none --sign "$SIGN_IDENTITY" "$bundle"
+  [ "$SIGN_IDENTITY" != - ] || return 0
+  for file in "$bundle/Contents/MacOS/Infinitary Background" "$bundle"; do
+    codesign --force --timestamp=none --sign "$SIGN_IDENTITY" \
+      --requirements "=designated => $FORK_REQUIREMENT" "$file"
+    codesign --verify --strict -R="$FORK_REQUIREMENT" "$file"
+  done
 }
 
 app_version() {
@@ -372,8 +422,12 @@ version=${tag#v}
 for tool in node pnpm go codesign xattr; do
   command -v "$tool" >/dev/null || fail "$tool is not on the search path"
 done
-[ "$SIGN_IDENTITY" = - ] || security find-identity -v -p codesigning | grep -q "$SIGN_IDENTITY" ||
-  fail "the signing certificate $SIGN_IDENTITY is not in the keychain"
+if [ "$SIGN_IDENTITY" != - ]; then
+  chosen=$(choose_certificate) ||
+    fail "the keychain holds no valid Apple Development certificate of team $SIGN_TEAM${SIGN_IDENTITY:+ with the SHA-1 $SIGN_IDENTITY}"
+  SIGN_IDENTITY=${chosen% *}
+  say "signing with the certificate $SIGN_IDENTITY, which ends ${chosen#* }"
+fi
 
 build_root=$(mktemp -d "${TMPDIR:-/tmp}/infinitary-fork-build.XXXXXX")
 keep_build=0
@@ -445,7 +499,7 @@ node -e 'require("node:fs").writeFileSync(process.argv[1], JSON.stringify({ comm
 
 say "signing"
 step sign 3
-codesign --force --deep --timestamp=none --sign "$SIGN_IDENTITY" "$app"
+sign_app "$app"
 codesign --verify --deep --strict "$app"
 say "signature verified"
 
@@ -471,9 +525,13 @@ if [ -d "$INSTALL_PATH" ]; then
   old_version=$(app_version "$INSTALL_PATH")
 fi
 
-# Whether the installed app is a fork build: signed with the captain's certificate.
+# Whether the installed app is the captain's fork: signed under the app's
+# identifier by the captain's team, whichever of its certificates that was.
+# fork-build.json cannot tell, since anyone's build of this fork carries it.
+# `--ignore-resources`: a fork build with a damaged file inside is still the
+# fork, and taking it for the stock app would move its data aside.
 installed_is_fork() {
-  codesign --verify -R="certificate leaf = H\"$SIGN_IDENTITY\"" "$INSTALL_PATH" 2>/dev/null
+  codesign --verify --ignore-resources -R="$FORK_REQUIREMENT" "$INSTALL_PATH" 2>/dev/null
 }
 
 previous="$build_root/previous.app"
