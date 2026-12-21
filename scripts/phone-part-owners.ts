@@ -110,6 +110,9 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneHomeReadings.swift",
     "ios/Infinitary/InfinitaryApp/PhoneQuestionBubble.swift",
     "ios/Infinitary/InfinitaryApp/PhoneSettingsSheet.swift",
+    // INF-330's part phone-card: Settings is one card on every part's Home, its place held while the app runs.
+    "ios/Infinitary/InfinitaryApp/PhoneSettingsCardPane.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSettingsCard.swift",
     "ios/Infinitary/InfinitaryApp/PhoneStyle.swift",
     "ios/Infinitary/InfinitaryApp/PhoneSymbol.swift",
     "ios/Infinitary/InfinitaryApp/PhoneTheme.generated.swift",

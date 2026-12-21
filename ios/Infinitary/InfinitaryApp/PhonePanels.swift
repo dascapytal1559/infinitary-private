@@ -31,11 +31,11 @@ import SwiftUI
     /// The page of the card Home shows. Only the shown card runs a page, as on the desktop: a card paged away from is
     /// born again from its kept place when it shows again.
     private(set) var cardHosts: [String: PanelWebHost] = [:]
-    /// Where the Knowledge card was, kept while the app runs, past its minus (docs/ios.md, "Knowledge on Home").
-    /// It starts where the Mac's Settings → Knowledge opens (`KEPT` in KnowledgeTab.tsx).
-    private var knowledgeKept = PhoneJSON.object(["tab": .string("directions"), "scope": .string("all")])
-    /// Every ask of the Knowledge card while the app runs, its revision (`PhonePanelCards.showKnowledge`).
-    private var knowledgeAsks = 0
+    /// The page the Settings card's Knowledge page draws while it shows (docs/ios.md, "Knowledge in Settings").
+    private(set) var knowledgeHost: PanelWebHost?
+    /// The Knowledge page view that holds `knowledgeHost`: SwiftUI can let an earlier view of the page go after a new one
+    /// appeared, and only the holder's leaving closes the page.
+    private var knowledgeHolder: UUID?
     /// The entry Home shows, when it is one of the panels' cards.
     var shownCard: String? { didSet { if shownCard != oldValue { releaseCardPages() } } }
 
@@ -126,7 +126,7 @@ import SwiftUI
 
     /// Every page the phone runs: each panel's, and the page of the card Home shows, which reads and keeps a store as
     /// its panel does, so both hear the computer's pushes and read again after a reload (docs/ios.md, "Panels").
-    private var pages: [PanelWebHost] { Array(hosts.values) + Array(cardHosts.values) }
+    private var pages: [PanelWebHost] { Array(hosts.values) + Array(cardHosts.values) + [knowledgeHost].compactMap { $0 } }
 
     private func apply(panels next: [PhonePanel], app nextApp: [PhonePanel], layout: PhonePanelLayout) {
         personal = next; app = nextApp; self.layout = layout
@@ -141,6 +141,7 @@ import SwiftUI
         // A panel that left the computer's list, or whose code is not built, takes its cards with it (`closeCards`).
         cards.keepOnly(panels: Set(all.filter { $0.frame != nil }.map(\.id)))
         syncCardPages()
+        if let knowledge { knowledgeHost?.update(knowledge) } else { closeKnowledge() }
         tellStates()
     }
 
@@ -162,7 +163,7 @@ import SwiftUI
         return host
     }
 
-    // MARK: Knowledge on Home
+    // MARK: Knowledge in Settings
 
     /// The computer's Knowledge panel, while it serves the panel's browser card view (docs/knowledge.md, "The browser").
     var knowledge: PhonePanel? {
@@ -172,22 +173,39 @@ import SwiftUI
     /// Whether this model reads `computer`'s panels: Settings asks the workspace's own, which another computer's replaces.
     func reads(_ computer: ReadOnlySession) -> Bool { computer === session }
 
-    /// Puts the Knowledge card up at the front of Home at `item`, or moves the open one there, with its place kept while
-    /// the app runs (docs/ios.md, "Knowledge on Home"); false while the computer serves no Knowledge card.
-    @discardableResult func showKnowledge(item: String?) -> Bool {
-        guard let panel = knowledge else { return false }
-        knowledgeAsks += 1
-        guard let entryID = cards.showKnowledge(panel, title: PhoneMessages.panelSettingsKnowledge(), item: item,
-                                                revision: knowledgeAsks, kept: knowledgeKept) else { return false }
-        syncCardPages()
-        context.showOnHome = entryID
-        return true
+    /// The Knowledge page's browser at `entry` (`PhoneSettingsCard.knowledgePage`), made the first time the page shows
+    /// and moved to a new ask in place. The page keeps its place as a card does through `keep`, but no card of it goes up
+    /// on Home; its pointing goes where a panel's does.
+    func knowledgePage(_ entry: PhonePanelCardEntry, holder: UUID, keep: @escaping @MainActor (PhoneJSON) -> Void) -> PanelWebHost? {
+        guard let panel = knowledge else { return nil }
+        knowledgeHolder = holder
+        if let host = knowledgeHost {
+            if host.card != entry { host.setCard(entry) }
+            return host
+        }
+        let host = makeHost(panel, card: entry)
+        host.onCards = { [weak self] payload throws(PhoneRequestError) in
+            guard payload["op"].text == "keep" else { throw PhoneRequestError(PhoneMessages.phonePanelWebCannotDo()) }
+            guard let self else { return .null }
+            keep(payload["kept"])
+            if var page = knowledgeHost?.card {
+                page.kept = payload["kept"]
+                knowledgeHost?.setCard(page)
+            }
+            return .null
+        }
+        host.setState(collapsed: false, shown: true)
+        knowledgeHost = host
+        return host
     }
 
-    /// The Knowledge card's page runs to the card's edges: the browser draws its own rows' insets.
-    func runsToEdges(_ entryID: String) -> Bool {
-        guard let entry = cards.entry(entryID) else { return false }
-        return entry.panel == knowledge?.id && entry.id == PhonePanelCards.knowledgeCard
+    /// The Knowledge page left the screen: its page closes, and the next showing is born again from its kept place.
+    /// `holder` names the view that left, which closes the page only while it holds it.
+    func closeKnowledge(holder: UUID? = nil) {
+        if let holder, holder != knowledgeHolder { return }
+        knowledgeHolder = nil
+        knowledgeHost?.close()
+        knowledgeHost = nil
     }
 
     // MARK: Piece 3: a panel's cards, header buttons and pointing
@@ -247,7 +265,6 @@ import SwiftUI
             return .null
         case "keep":
             let id = payload["id"].text ?? ""
-            if panel == knowledge?.id && id == PhonePanelCards.knowledgeCard { knowledgeKept = payload["kept"] }
             cards.keep(panel: panel, id: id, payload["kept"])
             syncCardPages()
             return .null
@@ -259,8 +276,8 @@ import SwiftUI
     }
 
     /// A page's pointing, from the captain's own tap in it: a task opens as a Tasks row's tap opens it, or straight to its
-    /// record; a waiting card comes forward on Home; words start the message on Home, unsent; Settings opens at a section
-    /// the phone has, and Knowledge as its card on Home. Each names something the phone holds, or does nothing.
+    /// record; a waiting card comes forward on Home; words start the message on Home, unsent; the Settings card opens at a
+    /// section the phone has, Knowledge included. Each names something the phone holds, or does nothing.
     private func point(_ payload: PhoneJSON) -> Bool {
         switch payload["op"].text {
         case "draft":
@@ -271,10 +288,7 @@ import SwiftUI
         case "settings":
             guard let section = payload["section"].text,
                   let place = PhoneSettingsPlace(section: section, item: payload["item"].text) else { return false }
-            if place.section == .knowledge {
-                guard case .knowledge(let item)? = place.detail else { return showKnowledge(item: nil) }
-                return showKnowledge(item: item)
-            }
+            if place.section == .knowledge && knowledge == nil { return false }
             context.openSettings = place
             return true
         case "task", "record":

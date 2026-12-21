@@ -64,7 +64,7 @@ import { askWords, directionsEverywhere, directionTitle, EVERYWHERE } from "./wo
  *
  * On the phone's card (`phone`) the rows are tighter, since the message box
  * stays under it and the keyboard leaves it little room (docs/ios.md,
- * "Knowledge on Home"): Find and the Project menu share one row, and an open
+ * "Knowledge in Settings"): Find and the Project menu share one row, and an open
  * entry takes the room of Find, the tabs and the status line, which Back
  * brings back.
  */

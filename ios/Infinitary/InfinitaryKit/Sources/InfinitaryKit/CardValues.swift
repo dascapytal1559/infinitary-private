@@ -300,6 +300,19 @@ public struct PhoneCard: Decodable, Identifiable, Sendable {
     }
     /// The panel card this row entry stands for, or nil for one of the computer's cards.
     public var panelEntryID: String? { value["panelCard"] == .null ? nil : id }
+    /// The Settings card's id in Home's row (`PhoneSettingsCard`), which no computer's card or panel's card takes.
+    public static let settingsCardID = "phone-settings-card"
+    /// INF-330's approved plan, part phone-card: Settings as a card in Home's row, held on this phone, never one of the
+    /// computer's cards; the phone's own Settings views draw it.
+    public static func settingsCard(title: String) -> PhoneCard {
+        PhoneCard(trusted: .object([
+            "id": .string(settingsCardID), "title": .string(title), "author": .string("phone"), "body": .string(""),
+            "actions": .array([]), "phoneCard": .string("settings"),
+        ]))
+    }
+    public var isSettingsCard: Bool { value["phoneCard"] == .string("settings") }
+    /// One of this phone's own cards, a panel's or Settings: the computer never hears of it, and it takes no answer.
+    public var isPhoneOwn: Bool { panelEntryID != nil || isSettingsCard }
     public static func canSendReply(_ text: String) -> Bool {
         !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && text.utf16.count <= PhoneLimits.reply
     }

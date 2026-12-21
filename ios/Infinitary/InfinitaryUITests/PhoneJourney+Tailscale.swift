@@ -50,9 +50,8 @@ extension PhoneJourney {
         try await waitForPhoneOnTailscaleInApp()
 
         // Leg 2: Settings -> the computer's row -> Tailscale in this app (on -> off -> on), where INF-14041 put it.
-        let settings = app.buttons["phone-settings"]
-        XCTAssertTrue(settings.waitForPresence(timeout: 10), app.debugDescription)
-        tapOnPhone(settings)
+        let settings = settingsButton
+        openSettingsList()
         let computer = app.buttons["phone-settings-computer"]
         XCTAssertTrue(computer.waitForPresence(timeout: 10), app.debugDescription)
         tapOnPhone(computer)
@@ -108,7 +107,7 @@ extension PhoneJourney {
         app.launchEnvironment["INFINITARY_TEST_TAILSCALE"] = "key-expired"
         app.launch()
         XCTAssertTrue(settings.waitForPresence(timeout: 15), app.debugDescription)
-        tapOnPhone(settings)
+        openSettingsList()
         XCTAssertTrue(computer.waitForPresence(timeout: 10), app.debugDescription)
         tapOnPhone(computer)
         let signInAgain = app.buttons["tailscale-sign-in-again"]

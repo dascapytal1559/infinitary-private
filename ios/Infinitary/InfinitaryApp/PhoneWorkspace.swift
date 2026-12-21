@@ -3,10 +3,8 @@ import SwiftUI
 import Observation
 
 extension EnvironmentValues {
-    /// Opens the phone's Settings sheet at a place, which the window that presents Settings supplies; with none, nothing opens.
+    /// Opens the phone's Settings card at a place, which the window that holds Settings supplies; with none, nothing opens.
     @Entry var phoneOpenSettings: @MainActor (PhoneSettingsPlace) -> Void = { _ in }
-    /// Hands the app the workspace's panels, whose Knowledge card Settings' Knowledge row puts up.
-    @Entry var phoneHoldPanels: @MainActor (PhonePanelsModel) -> Void = { _ in }
     /// Opens Settings at Your computer, which the same window supplies; with none, nothing opens.
     @Entry var phoneOpenComputer: @MainActor () -> Void = {}
     /// Leaves the sample for the first screen, which the same window supplies; with none, nothing happens.
@@ -196,7 +194,8 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
     @Environment(PhoneAppearance.self) private var appearance: PhoneAppearance?
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.phoneOpenSettings) private var openSettings
-    @Environment(\.phoneHoldPanels) private var holdPanels
+    /// INF-330's approved plan, part phone-card: each ask of Settings brings its card to the front of Home.
+    @Environment(PhoneSettingsCardModel.self) private var settingsCard: PhoneSettingsCardModel?
     @Environment(\.phoneOpenComputer) private var openComputer
     @Environment(\.phoneGlanceOpening) private var glanceOpening
     @Environment(\.phoneLeaveSample) private var leaveSample
@@ -438,7 +437,6 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
         }
         .task { PhoneMenuTapProbe.shared?.install(session) }
         .task(id: session.servesPanels) { await panels.run() }
-        .onAppear { holdPanels(panels) }
         // A panel that decides for itself whether it shows runs out of sight until it says so.
         .background { PhonePanelsOutOfSight(model: panels) }
         // A folded or hidden panel keeps running; one on the screen is told so, and the tab leaves once none is left.
@@ -474,6 +472,9 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
         .onChange(of: messageContext.showOnHome) { _, id in if id != nil { selection = .home } }
         // A panel's draft starts the message on Home, whose message box takes the words once it shows.
         .onChange(of: messageContext.draft) { _, draft in if draft != nil { selection = .home } }
+        .onChange(of: settingsCard?.state.asks) { _, _ in
+            if settingsCard?.state.up == true { messageContext.showOnHome = PhoneCard.settingsCardID }
+        }
         .onChange(of: messageContext.openSettings) { _, place in
             guard let place else { return }
             messageContext.openSettings = nil

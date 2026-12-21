@@ -78,13 +78,12 @@ struct PhoneView: View {
     @State private var pasting = false
     @State private var addressing = false
     @State private var linkText = ""
-    /// INF-5265: the way in Your computer's Add another computer picked, opened once Settings has closed.
+    /// INF-5265: the way in Your computer's Add another computer picked.
     @State private var addWay: PhoneAddWay?
-    /// Settings while it shows, and where it was last asked to show: a panel's `point.openSettings` names a place,
-    /// Settings' own button none, and Command-I and the reach line Your computer (`openSettings`).
-    @State private var settings: PhoneSettingsOpening?
-    /// The workspace's panels, for Settings' Knowledge row, which puts up the Knowledge card on Home.
-    @State private var panels: PhonePanelsModel?
+    /// INF-330's approved plan, part phone-card: Settings as one card on Home, and where it was last asked to show: a
+    /// panel's `point.openSettings` names a place, Settings' own button none, and Command-I and the reach line Your
+    /// computer (`openSettings`). It keeps its place while the app runs, past its minus and another computer showing.
+    @State private var settingsCard = PhoneSettingsCardModel()
     @State private var filtering = false
     @State private var keyboardVisible = false
     /// The first screen's get-Infinitary link or sample row, while a keyboard rings it; nowhere until a key is pressed.
@@ -127,7 +126,7 @@ struct PhoneView: View {
                     ToolbarItem(placement: .topBarLeading) {
                         // INF-2820 piece 2: with the computer button gone, Settings' value gives the computer shown and
                         // the reach line's words, which keep the time it went out of reach that the button gave VoiceOver.
-                        Button { openSettings() } label: { PhoneSymbol.settings.image }
+                        Button { openSettings(.settings) } label: { PhoneSymbol.settings.image }
                             .accessibilityLabel(PhoneMessages.phoneCommonSettings())
                             .accessibilityValue(model.shown.map { PhoneMessages.phoneSettingsComputerSummary(computer: $0.mac.name, reach: $0.reachLine) } ?? "")
                             .accessibilityIdentifier("phone-settings")
@@ -159,17 +158,9 @@ struct PhoneView: View {
             .sheet(isPresented: $filtering) {
                 if let session = model.shown { PhoneFilterSheet(session: session) }
             }
-            .sheet(item: $settings, onDismiss: openAddWay) { opening in
-                if let session = model.shown {
-                    PhoneSettingsSheet(session: session, request: opening.request, model: model, panels: panels,
-                                       leave: { named in Task { await model.leave(named) } },
-                                       forget: { pin in model.forgetMac(pin) }, add: { way in addWay = way })
-                        .environment(model.secrets).environment(model.google).environment(model.settings).environment(model.pushes)
-                }
-            }
             .onPhoneKeyboard { up in keyboardVisible = up }
             .onChange(of: model.shown == nil || model.removed) { _, unavailable in
-                if unavailable { settings = nil }
+                if unavailable { settingsCard.hide() }
             }
             .safeAreaInset(edge: .bottom) {
                 if let problem = model.problem {
@@ -251,15 +242,11 @@ struct PhoneView: View {
         }
     }
 
-    /// Shows Settings where it is asked to, or moves the open sheet there in place. A new item would have a new id, and
-    /// SwiftUI dismisses the open sheet and presents another for it: a tap during that slide is lost, as in a join
-    /// part's timeout where one Command-Comma reached this twice while the app was busy.
-    private func openSettings(_ place: PhoneSettingsRequest.Where = .list) {
-        if settings == nil { settings = PhoneSettingsOpening(request: PhoneSettingsRequest(place: place)) }
-        else { settings?.ask(place) }
-    }
+    /// Puts the Settings card up at the front of Home where it is asked to, or moves it there in place
+    /// (`PhoneSettingsCard.ask`).
+    private func openSettings(_ ask: PhoneSettingsCard.Ask) { settingsCard.ask(ask) }
 
-    /// Opens the way in picked under Add another computer, once Settings has gone.
+    /// Opens the way in picked under Add another computer.
     private func openAddWay() {
         guard let way = addWay else { return }
         addWay = nil
@@ -394,8 +381,15 @@ struct PhoneView: View {
         return workspace
             .environment(model.secrets)
             .environment(\.phoneOpenSettings) { place in openSettings(.place(place)) }
-            .environment(\.phoneHoldPanels) { panels = $0 }
             .environment(\.phoneOpenComputer) { openSettings(.computer) }
+            .environment(settingsCard)
+            .environment(\.phoneSettingsPane) { shown, row in
+                AnyView(PhoneSettingsSheet(session: session, card: settingsCard, shown: shown, row: row, model: model,
+                                           leave: { named in Task { await model.leave(named) } },
+                                           forget: { pin in model.forgetMac(pin) }, add: { way in addWay = way; openAddWay() })
+                    .environment(model.secrets).environment(model.google).environment(model.settings).environment(model.pushes))
+            }
+            .environment(\.phoneCloseSettings) { settingsCard.hide() }
             .environment(\.phoneOpenFilter) { filtering = true }
             .environment(\.phoneSentSession, session)
             .environment(\.phoneGlanceOpening, model.glanceOpening)
@@ -414,23 +408,4 @@ struct PhoneView: View {
             }
     }
 
-}
-
-/// One showing of Settings, and where it was last asked to show; asking again keeps the showing and its id.
-struct PhoneSettingsOpening: Identifiable {
-    let id = UUID()
-    private(set) var request: PhoneSettingsRequest
-
-    mutating func ask(_ place: PhoneSettingsRequest.Where) {
-        request = PhoneSettingsRequest(place: place, number: request.number + 1)
-    }
-}
-
-/// Where Settings is asked to show: its list, a panel's place, or Your computer.
-struct PhoneSettingsRequest: Equatable {
-    enum Where: Equatable { case list, place(PhoneSettingsPlace), computer }
-    let place: Where
-    /// Counts the asks of one showing, so asking again for the place last asked still moves the sheet back there, as
-    /// Command-Comma from a page under the list does after an earlier Command-Comma.
-    var number = 0
 }

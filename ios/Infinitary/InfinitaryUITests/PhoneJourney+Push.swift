@@ -41,7 +41,7 @@ extension PhoneJourney {
         XCTAssertEqual(lettered["lettered"] as? Bool, true, "\(lettered)")
         XCTAssertEqual(lettered["letters"] as? Int, 1, "One letter for one computer: \(lettered)")
 
-        tapOnPhone(app.buttons["phone-settings"], repeatDiscarded: false)
+        openSettingsList(repeatDiscarded: false)
         // INF-14041: Notifications is its own row under This phone, whose line says On once this phone gets them.
         showThisPhoneSide()
         let notifications = app.buttons["phone-settings-notifications"]

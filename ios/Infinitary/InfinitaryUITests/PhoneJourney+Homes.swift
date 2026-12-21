@@ -200,7 +200,6 @@ extension PhoneJourney {
         XCTAssertEqual(kept["keys"] as? [String], firstKeys, "The first computer keeps the phone's registration and key: \(kept)")
         _ = try await home("own-theme-remove")
         try reopenAppearance()
-        bringThemeScopeDown()
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "selected == true"), object: phoneThemeTiles.buttons["Dark"], timeout: 10),
                        .completed, "The computer that sent the pick removed it: it goes back to its base")
         tapOnPhone(closeSettings)

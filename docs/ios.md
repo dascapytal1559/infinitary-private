@@ -583,26 +583,24 @@ Focus that a finger, the trackpad or a hardware key gives the message box or a c
 Nothing moves while a field holds focus or while the Pencil writes on one: a waiting move applies once it lets go (`PhonePencilPlacement`).
 An iPad on its side moves the box to the top of the stage column beside the sidebar the same way; a window with a fold and a maximized card keep the box where it was, and an iPhone, which never sees a Pencil, never changes.
 The placement is held only while the app runs, never saved or sent to the computer.
-Settings is this phone's own sheet, `PhoneSettingsSheet`, which shows one of two sides at a time under a switch at its top (INF-14041, the captain's approved plan): **First mate**, the computer's settings, and **This phone** (**This iPad** on a tablet), this device's own.
+Settings is one card on Home ("Settings on Home", below), drawn by `PhoneSettingsSheet`, which shows one of two sides at a time under a switch at its top (INF-14041, the captain's approved plan): **First mate**, the computer's settings, and **This phone** (**This iPad** on a tablet), this device's own.
 First mate opens first: the computer's row (`PhoneComputerPage`, "Several computers"), then Projects, Intelligence, Runbooks, Usage, Automation, Knowledge, Features and Integrations, the desktop's names in the desktop's order.
 This phone holds Notifications, Appearance, Secrets approvals and About.
 The left and right arrows move between the sides, mirrored in a right-to-left language, and put the ring on the side's first row.
-The names, the sheet's own Settings title and Back are the catalog's messages, never words typed into the sheet (`docs/i18n.md`, "On the phone").
-The phone's own sections, Your computer among them (`phoneComputerTitle`), Settings, Done and Back to Settings are the phone's own messages (`PhoneMessages.phoneSettings…`, `phoneCommonSettings`, `phoneCommonDone`); the five pages read from the computer take the computer's own tab names (`PhoneMessages.panelSettings…`).
+The names, the card's own Settings title and Back are the catalog's messages, never words typed into the card (`docs/i18n.md`, "On the phone").
+The phone's own sections, Your computer among them (`phoneComputerTitle`), Settings and Back to Settings are the phone's own messages (`PhoneMessages.phoneSettings…`, `phoneCommonSettings`); the five pages read from the computer take the computer's own tab names (`PhoneMessages.panelSettings…`).
 About holds Infinitary and the phone's version, then **Privacy policy** (`phoneSettingsPrivacy`), which opens the published policy in the browser (`docs/sharing.md`), then **Infinitary on the App Store** (`phoneSettingsAppStore`), which opens the App Store listing.
 Return opens the privacy policy with nothing ringed; Tab or the arrows ring one link at a time, and Return opens the ringed one.
 Back's spoken name on a page under a section is `phoneSettingsBackTo`, and from a page under a page it is the shared `shellTopBarBack`.
-On iOS 26 the sheet's top bar draws two matching circles, as Apple's own sheets do: Back is the chevron alone, still speaking where it goes, and the sheet closes with the system's X (`Button(role: .close)`), since each choice saves as it is made; iOS 18 keeps the chevron with the place's name and the word Done.
-Each row has its name, one current-state line and a chevron, with no icon save the computer's glyph on its own row, and opens its page inside the same sheet on iPhone and iPad alike.
+The card's title row draws Back as the chevron with the place's name in the accent, then the page's title, then Maximize card where any card offers it and the minus, which takes the card off Home, since each choice saves as it is made.
+Each row has its name, one current-state line and a chevron, with no icon save the computer's glyph on its own row, and opens its page inside the same card on iPhone and iPad alike.
 The computer's row says its reach and, while the phone keeps other computers, how many (`phoneSettingsMoreComputers`); Notifications says On or Off, and Secrets approvals On, Off, Confirm on the computer or Set up approvals again.
 The computer's page holds, under its computers, what this phone can do there and that the conversation stays on the computer, then Infinitary on the computer with its update, then Tailscale in this app.
 Appearance holds Theme, Text size, Language, Swipe to decide, Group crew animation and, on a device that folds, Split at the fold, each this device's own; Integrations holds Google on the computer it controls (below); Secrets approvals holds the existing Approves secret uses switch while the computer offers it.
-Projects, Intelligence, Runbooks, Usage and Automation are the computer's own pages ("Settings pages in the computer's words", below); Features is the fork's list from the computer's build ("Settings → Features", below), and Knowledge closes Settings and puts up the Knowledge card on Home ("Knowledge on Home", below), both under First mate.
-Back goes one page back, from a page under a section to that section and from a section to the list on that section's side, Command-[ presses Back, Done closes from any page, and Command-Comma opens the list.
-The sheet keeps its own Command-Comma, since the bar's behind it does not answer while the sheet shows.
-A request that reaches Settings while it shows or slides in, such as a held Command-Comma's repeat, moves the open sheet to the list, the asked page or Your computer in place (`PhoneSettingsRequest`), since a new sheet would slide the open one away first and a tap made during that slide is lost.
+Projects, Intelligence, Runbooks, Usage and Automation are the computer's own pages ("Settings pages in the computer's words", below); Features is the fork's list from the computer's build ("Settings → Features", below), and Knowledge is the computer's knowledge browser ("Knowledge in Settings", below), both under First mate.
+Back goes one page back, from a page under a section to that section and from a section to the list on that section's side, Command-[ presses Back, and the minus or Shift-Command-M takes the card off Home from any page.
 The list starts focused on its first row, the computer's; up and down move among the rows and Return or Space opens the focused section, with native keyboard focus on its controls.
-The row a key moves to scrolls into view where the list is longer than the sheet.
+The row a key moves to scrolls into view where the list is longer than the card.
 Sections with nothing to show stay off the list, so Integrations shows once the computer answers its connections, the five computer pages show together once the computer has answered them, Notifications shows once the phone can post them and Secrets approvals while the computer offers it; the computer's row, always the first, keeps the computer's name, reach, address and Leave or Forget.
 A panel's link to the desktop's General opens About, and one to Devices opens the computer's page (`PhoneSettingsPlace`).
 Theme is this device's own (`PhoneLook`, `PhoneAppearance`): one group of tiles like the computer's (`PhoneThemeTiles`), Dark, Light and the computer's built-in color themes under their makers' names, each a small window in its own colors, under a line saying it is set on this iPhone only (this iPad on an iPad) and the computer keeps its own.
@@ -638,9 +636,8 @@ Whether the device has seen a Pencil is saved too, so a device that never met on
 Tab or the down arrow from the row above reaches it, Return or Space turns it, and the up arrow goes back.
 The talk-compose part's iPad steps launch a simulator with `INFINITARY_PENCIL_SEEN`, read only by a simulator build beside `INFINITARY_ISOLATED_PHONE_TEST`, which saves that a Pencil was seen and answers that Pencil input is expected.
 The launch screen, which iOS draws before the app runs, keeps the device's own appearance.
-While Appearance is open the control holds focus and the left and right arrow keys move the choice, with no command of its own; an unseen shortcut under the sheet never hears an unmodified arrow.
+While Appearance is open the control holds focus and the left and right arrow keys move the choice, with no command of its own; an unseen shortcut under the card never hears an unmodified arrow.
 `PhoneLookTests` holds the saved choice and picks, `PhoneColorThemeTests` the pick worn in each mode, the switch and the widget's palettes, and the join-read part sees a new install follow the device with its two groups, turns the switch off and chooses Dark on a light simulator, sees it drawn dark before and after a relaunch, and turns the switch on again by keyboard.
-It sits on the system's glass and opens at full height, since its sections do not fit half a screen.
 Leave, or Forget while out of reach, is a small button in the hairline outline at the trailing edge of the computer's own row on Your computer; its alert says what leaving costs.
 While the computer's Secrets are set up and open, This phone's side shows Secrets approvals: the Approves secret uses switch, the code to compare with the computer's card, or that this device can allow uses, and Set up approvals again in place of the switch for a damaged record.
 The phone reads its approvals again at each Secrets change the computer announces and each time it reaches the computer, from the connection itself rather than a view's restart, which SwiftUI skips when several changes arrive in one frame: each change starts a read of its own, and only the newest read's answer is shown.
@@ -817,7 +814,7 @@ Initial rosters and reconnects settle in place; an unreachable computer freezes 
 Seats and program rings are prepared with the roster, outside the display callback; only the drawing subtree reads the clock.
 No joining time is invented.
 Joining still confirms the link's computer address, not a name obtained before authenticating that computer.
-The details sheet names the connected view's ability to answer cards, send messages and control tasks, or explains read-only access when the Mac requires an update.
+Your computer's page in Settings names the connected view's ability to answer cards, send messages and control tasks, or explains read-only access when the Mac requires an update.
 
 ## Panels
 
@@ -859,7 +856,7 @@ The computer never hears of these cards: Home names no panel card as the card be
 A panel that reads the board may point at the phone's own things only from the captain's own tap in its page, read as the card page reads one (the page has focus and the browser's user activation): `openTask` opens the task as a Tasks row's tap does, `openRecord` opens its record, and `showCard` brings one of the computer's cards forward on Home; the phone keeps no pointer rest, aim or project focus, so those answer nothing.
 Every panel, whatever it reads, also has the two pointings every desktop panel has, from the captain's own tap in its page or one of its cards: `draft` puts its words, checked by the desktop's rule (`panelDraftSchema`), at the start of Home's message box, unsent, and shows Home, as a card's draft button does; `openSettings` opens the phone's Settings on a section it has, by the desktop's section id, `subscriptions` opening Intelligence (`PhoneSettingsPlace`).
 An item opens an automation's own page in Automation or a project's in Projects; any other item, a kept job's included, is ignored and the section opens, as a desktop section ignores an item it does not know; a section the phone's Settings does not have, such as Secrets, Keyboard or a plugin's, opens nothing and answers false.
-`knowledge` opens no Settings page: it puts up the Knowledge card on Home at the item it names ("Knowledge on Home", below).
+`knowledge` opens Settings' Knowledge page at the item it names ("Knowledge in Settings", below).
 A section opened this way before Settings has read the computer's pages waits for its answer instead of falling back to the list.
 A panel that moves tasks (`moves`) runs `tasks.run` and `tasks.pin` on the phone as on the desktop, from the captain's own tap in its page, read the same way: its page answers them with the desktop's own `panelTasks` (`phonePanelChanges`, `ios/Infinitary/CardRuntime/panelActions.ts`), sends each once as `inf:task:run` or `inf:task:pin`, and names the captain's own or an added panel on the task's record, none for one of the app's own; one asked without the tap writes nothing and answers the desktop's words.
 A panel granted settings (`actions`) changes the ones that live with the first mate from the phone too, such as the Batches panel's Start now, Pause, Resume, Stop and Try again (`docs/ui-plugins.md`, "Changing settings").
@@ -1223,18 +1220,31 @@ With no computer joined, each action says to open Infinitary and join a computer
 The actions' fixed words are catalog messages, keyed by message name in the app's own `InfinitaryApp/<tag>.lproj/Localizable.strings`, and their phrases are keyed by the English phrase in `AppShortcuts.strings` (`docs/i18n.md`, "On the phone").
 `PhoneShortcutTests` covers what Check what's waiting says, live and from the record, and what each end of a send says; `PhoneShortcutSendTests` sends through the action's own send to the disposable real-core home and covers a send the computer accepts arriving once, a lost answer saying to check and never sending again, and a send while the computer is out of reach giving up at the limit with nothing arriving afterwards.
 
-## Knowledge on Home
+## Settings on Home
+
+Settings is one card on Home, above the first mate's message box, so the box stays usable while Settings is read (INF-330's approved plan, part phone-card; the captain asked to look over the settings and still have the input box).
+The gear, Command-Comma, Command-I and the reach line, a panel's `openSettings` and the Knowledge panel's links each put it up at the front of Home, showing Home from any tab, and a later ask moves the same card to the page asked; there is never a second one (`PhoneSettingsCard`, `PhoneSettingsCardModel`, `PhoneSettingsCardPane`).
+The gear and Command-Comma bring the card back where it was, and pressed while it is already in front they go to its list; Command-I and the reach line open Your computer.
+It fills the stage as a panel's card does, with the card's own title row (above); the pager pages to it and past it like any card, it carries no decision, so a throw decides nothing, and the computer never hears of it.
+The minus and Shift-Command-M take it off Home, and it keeps its section, the pages open in it, its side and each page's scroll place for as long as the app runs, never saved or sent to the computer.
+Typing in the message box shrinks the card to the room above the box and the keyboard; a field on one of its pages, such as a project's own cost amount, lifts the card above the keyboard while the message box and pager step aside, as a panel card's field does.
+An iPad on its side shows it on the stage beside the sidebar with Maximize card, as any card.
+System dialogs, such as Leave and Forget on Your computer, Add another computer's ways, a sign-in's browser and Tailscale's, present over it; Leave, Forget and a chosen way take the card off Home.
+`PhoneSettingsCardTests` holds the one card, its doors and its kept place; the settings-pages part sees it on Home with the box, typing, a page's field, the minus and the gear's return at the kept scroll place, and an iPad's side layout.
+
+## Knowledge in Settings
 
 The desktop's Knowledge browser (`src/panels/knowledge/browser.tsx`; `docs/knowledge.md`, "The browser"): Directions, Graph, Concepts and Findings with Find, the inspector and Ask about this.
-It is the Knowledge panel's one card on Home, so the first mate's message box stays in reach under it (INF-296's approved plan, the captain's answers settings-row=card and opened-rule=rule).
-The Knowledge panel's rows and links (`point.openSettings("knowledge", item)`) put it up at the front of Home at the rule, tab or entry they name (`d:<id>`, `tab:<tab>`, `entry:<id>[@revision]`), and a later tap moves the open card there; there is never a second one (`PhonePanelCards.showKnowledge`).
-Settings keeps a Knowledge row under First mate, marked Fork after Automation, shown while the computer serves the Knowledge panel under that panel's gate (`PhonePanelsModel.knowledge`); it closes Settings and puts up the same card.
-The card is the panel's declared `browser` card (`src/panels/knowledge/cards/browser.tsx`), titled from the phone's catalog (`panelSettingsKnowledge`), filling the stage, served with the panel's files and drawn as any panel card with the panel's own reads; no button or command on the computer puts it up, and the desktop keeps its own Settings page.
+It is the Settings card's Knowledge page, so the first mate's message box stays in reach under it (INF-296's approved plan, the captain's answer opened-rule=rule; INF-330's part phone-card moved it from a card of its own into Settings).
+The Knowledge panel's rows and links (`point.openSettings("knowledge", item)`) put up the Settings card at the front of Home on its Knowledge page at the rule, tab or entry they name (`d:<id>`, `tab:<tab>`, `entry:<id>[@revision]`), and a later tap moves it there.
+Settings keeps a Knowledge row under First mate, marked Fork after Automation, shown while the computer serves the Knowledge panel under that panel's gate (`PhonePanelsModel.knowledge`); it opens the page where it was.
+The page draws the panel's declared `browser` card (`src/panels/knowledge/cards/browser.tsx`), served with the panel's files and drawn with the panel's own reads (`PhonePanelsModel.knowledgePage`), filling the card under its title row; no button or command on the computer puts it up, and the desktop keeps its own Settings page.
 It reads and never writes, so a direction has no editor here: ask the first mate to change one.
-It keeps its place while the app runs, past the minus and Shift-Command-M, opening on Directions and All projects the first time; each ask counts up while the app runs, since the browser answers an ask only past the one its kept place last answered.
+It keeps its place while the app runs, past the minus and a page away, opening on Directions and All projects the first time; each ask counts up while the app runs, since the browser answers an ask only past the one its kept place last answered (`PhoneSettingsCard.knowledgePage`).
+Only the shown page runs its browser; one left is born again from its kept place.
 Its page runs to the card's edges, and its rows are tighter than the desktop's: Find and the Project menu share one row, their words kept for VoiceOver alone; the four tabs stay on one row, scrolling sideways at large text sizes; an open rule, concept or finding takes the room of Find, the tabs and the status line, with Back beside its revision line, which brings them back.
-Under 720 px the inspector takes the list's place, with Back; an iPad at 720 px and wider keeps the list and the entry side by side, and offers Maximize card as any card does.
-Ask about this starts the message in the box under the card, unsent, and the card stays; typing in Find lifts the card above the keyboard while the message box steps aside, as any panel card's field does.
+Under 720 px the inspector takes the list's place, with Back; an iPad at 720 px and wider keeps the list and the entry side by side.
+Ask about this starts the message in the box under the card, unsent, and the card stays; typing in Find lifts the card above the keyboard while the message box steps aside, as a page's field does.
 
 ## Google in Settings
 

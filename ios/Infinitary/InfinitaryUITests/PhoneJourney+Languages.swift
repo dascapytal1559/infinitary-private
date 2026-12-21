@@ -154,7 +154,7 @@ extension PhoneJourney {
     }
 
     private func reachSettings() {
-        tapOnPhone(app.buttons["phone-settings"], repeatDiscarded: false)
+        openSettingsList(repeatDiscarded: false)
         showThisPhoneSide()
         XCTAssertTrue(app.buttons["phone-settings-appearance"].waitForPresence(timeout: 10), app.debugDescription)
     }

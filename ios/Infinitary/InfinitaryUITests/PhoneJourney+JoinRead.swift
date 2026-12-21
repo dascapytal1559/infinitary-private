@@ -286,7 +286,7 @@ extension PhoneJourney {
         tapOnPhone(follow)
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == '0'"), object: follow, timeout: 10), .completed)
         // INF-6888's part 3: off, the built-in color themes follow Dark and Light under their makers' names.
-        XCTAssertEqual(theme.buttons.allElementsBoundByIndex.map(\.label), ["Dark", "Light"] + Self.builtInThemes.map(\.name))
+        XCTAssertEqual(try themeTileNames(), ["Dark", "Light"] + Self.builtInThemes.map(\.name))
         XCTAssertTrue(theme.buttons["Light"].isSelected, "Off keeps the light pick worn on a light simulator")
         tapOnPhone(theme.buttons["Dark"])
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "selected == true"), object: theme.buttons["Dark"], timeout: 10), .completed)
@@ -331,9 +331,8 @@ extension PhoneJourney {
         let terminal = theme.buttons["phone-theme-own-old-terminal"]
         XCTAssertTrue(yours.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertEqual(yours.label, "Yours")
-        // The tiles are drawn lazily and the switch above them leaves the new tile below the screen, so the built-in
-        // tiles are read here and the own tile once it is brought up.
-        XCTAssertEqual(theme.buttons.allElementsBoundByIndex.map(\.label), ["Dark", "Light"] + Self.builtInThemes.map(\.name))
+        XCTAssertEqual(try themeTileNames(), ["Dark", "Light"] + Self.builtInThemes.map(\.name) + ["Old terminal"],
+                       "The own theme's tile follows the built-in themes")
         func bringUp() { bringThemeTileUp(terminal) }
         func bringDown() { bringThemeScopeDown() }
         bringUp()
@@ -343,7 +342,7 @@ extension PhoneJourney {
         XCTAssertEqual(labels.filter { $0 == "Old terminal" }.count, 1, "The own theme is one tile, under its own name")
         XCTAssertLessThan(theme.buttons["Tokyo Night"].frame.maxY, yours.frame.minY, "Yours follows the built-in themes")
         XCTAssertLessThanOrEqual(yours.frame.maxY, terminal.frame.minY)
-        XCTAssertLessThanOrEqual(terminal.frame.maxY, app.frame.maxY - 40, "The own theme's tile shows whole")
+        XCTAssertLessThanOrEqual(terminal.frame.maxY, settingsCardReading.maxY, "The own theme's tile shows whole")
         picture("phone-theme-yours")
         // Under Light the own tile keeps its own colors, the light half of this change's hero picture pair.
         bringDown()
@@ -412,9 +411,11 @@ extension PhoneJourney {
             let look = try XCTUnwrap(Self.builtInThemes.first { $0.name == name })
             let again = visits[..<visit].contains(name) ? "-again" : ""
             let slug = "phone-theme-" + name.lowercased().replacingOccurrences(of: " ", with: "-") + again
+            bringThemeTileUp(theme.buttons[name])
             tapOnPhone(theme.buttons[name])
             XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "selected == true"), object: theme.buttons[name], timeout: 10),
                            .completed, "\(name) is chosen")
+            bringThemeScopeDown()
             shown = waitForRedraw(scope, from: shown)
             waitForInks(name, [(look.quiet, scope, 300, "Settings' quiet words")])
             try drawn(slug, dark: look.dark)
@@ -431,7 +432,9 @@ extension PhoneJourney {
         let dracula = try XCTUnwrap(Self.builtInThemes.first { $0.name == "Dracula" })
         try homeDrawn(in: dracula, "phone-theme-dracula-relaunched")
         try reopenAppearance()
+        bringThemeTileUp(theme.buttons["Dracula"])
         XCTAssertTrue(theme.buttons["Dracula"].isSelected, "A built-in theme survives a relaunch")
+        bringThemeScopeDown()
         tapOnPhone(follow)
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == '1'"), object: follow, timeout: 10), .completed)
         try drawn("phone-theme-device-again", dark: false)
@@ -446,25 +449,64 @@ extension PhoneJourney {
         try drawn(name, dark: look.dark)
     }
 
-    /// On an iPhone the built-in themes fill the sheet, so the list scrolls an own theme's tile into view. A tile under
-    /// the sheet's foot still reads hittable, and the grid draws a tile only near view, so its frame decides.
+    /// The part of the Settings card a page shows through: under its title row and above its foot. A tile under the
+    /// card's foot still reads hittable, and the grid draws a tile only near view, so frames decide what shows.
+    private var settingsCardReading: CGRect {
+        let card = settingsCard.frame, head = app.buttons["close-phone-settings"].frame
+        return CGRect(x: card.minX, y: head.maxY + 8, width: card.width, height: max(0, card.maxY - 8 - head.maxY - 8))
+    }
+
+    /// Drags the Settings card's page by a third of its height, held at the end so it stops where the finger does;
+    /// the card is shorter than the screen, so a swipe on the screen could land under it or fling past a row.
+    private func dragSettingsCard(up: Bool) {
+        let (from, to) = up ? (0.75, 0.42) : (0.42, 0.75)
+        settingsCard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: from))
+            .press(forDuration: 0.05, thenDragTo: settingsCard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: to)),
+                   withVelocity: .slow, thenHoldForDuration: 0.3)
+    }
+
+    /// Scrolls Settings' page until the tile shows whole in the card.
     func bringThemeTileUp(_ tile: XCUIElement) {
-        for _ in 0..<4 where !tile.exists || tile.frame.maxY > app.frame.maxY - 40 { app.swipeUp(velocity: .slow) }
+        for _ in 0..<8 where !tile.exists || tile.frame.maxY > settingsCardReading.maxY { dragSettingsCard(up: true) }
     }
 
     /// Scrolls Settings back until the theme's scope line, and the tiles at the top of the grid, show.
     func bringThemeScopeDown() {
         let scope = app.staticTexts["phone-theme-scope"]
-        for _ in 0..<4 where !scope.exists || scope.frame.minY < app.frame.minY + 120 { app.swipeDown(velocity: .slow) }
+        for _ in 0..<8 where !scope.exists || scope.frame.minY < settingsCardReading.minY { dragSettingsCard(up: false) }
     }
 
+    /// The theme tiles' names in the grid's order, from its first row to its last. The grid draws a tile only near view
+    /// and the card shows a few rows, so the page is read a part at a time, each part in its frames' order, and left at
+    /// the scope line.
+    func themeTileNames() throws -> [String] {
+        bringThemeScopeDown()
+        var names: [String] = []
+        for _ in 0..<8 {
+            let grid = try phoneThemeTiles.snapshot()
+            var tiles: [XCUIElementSnapshot] = []
+            func collect(_ node: XCUIElementSnapshot) {
+                if node.elementType == .button { tiles.append(node) } else { node.children.forEach(collect) }
+            }
+            collect(grid)
+            tiles.sort { ($0.frame.minY.rounded(), $0.frame.minX) < ($1.frame.minY.rounded(), $1.frame.minX) }
+            for tile in tiles where !names.contains(tile.label) { names.append(tile.label) }
+            if grid.frame.maxY <= settingsCardReading.maxY { break }
+            dragSettingsCard(up: true)
+        }
+        bringThemeScopeDown()
+        return names
+    }
+
+    /// Opens Settings → Appearance from Home, its page at the scope line whatever place the card kept.
     func reopenAppearance() throws {
-        tapOnPhone(app.buttons["phone-settings"])
+        openSettingsList()
         showThisPhoneSide()
         let appearance = app.buttons["phone-settings-appearance"]
         XCTAssertTrue(appearance.waitForPresence(timeout: 10), app.debugDescription)
         tapOnPhone(appearance)
         XCTAssertTrue(phoneThemeTiles.waitForPresence(timeout: 10), app.debugDescription)
+        bringThemeScopeDown()
     }
 
     /// INF-6888's part 3: waits until one screenshot draws each ink, an sRGB color, on at least `least` pixels inside its

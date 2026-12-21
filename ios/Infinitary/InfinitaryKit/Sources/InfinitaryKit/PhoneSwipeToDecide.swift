@@ -289,7 +289,7 @@ public enum PhoneSwipeDecision {
     /// Resolves a throw toward `side` on `card` in `state` using typed facts only.
     public static func resolve(_ card: PhoneCard, side: PhoneSwipeSide, state: PhoneSwipeCardState) -> PhoneSwipeOutcome {
         // The thread's foot shows the same choices as the face, so a card showing its thread takes a throw too.
-        guard !card.isPast, card.panelEntryID == nil, state.canChange, !state.changing else {
+        guard !card.isPast, !card.isPhoneOwn, state.canChange, !state.changing else {
             return .resist(.unavailable)
         }
 

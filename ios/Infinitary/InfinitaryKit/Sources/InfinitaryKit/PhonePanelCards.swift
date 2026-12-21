@@ -79,27 +79,6 @@ public struct PhonePanelCards: Sendable, Equatable {
         return PhonePanelCardEntry.entryID(panel: panel.id, id: id)
     }
 
-    /// The Knowledge panel's card its manifest declares, which the phone puts up from its own panel's taps and Settings
-    /// (docs/ios.md, "Knowledge on Home").
-    public static let knowledgeCard = "browser"
-
-    /// The Knowledge panel's browser as its one card at the front of Home, put up as a header button puts up its named
-    /// card, with the phone's own `title` and `item` as its data, or the open one moved there. The phone keeps the
-    /// browser's place past Hide and counts every ask while the app runs: the browser answers an ask only past the
-    /// revision its kept place last answered, so a card put up again starts at `revision` and `kept`, not at 1 and none.
-    public mutating func showKnowledge(_ panel: PhonePanel, title: String, item: String?, revision: Int, kept: PhoneJSON) -> String? {
-        guard let declared = panel.cards?[Self.knowledgeCard], panel.cardViews?.contains(declared.view) == true else { return nil }
-        var card: [String: PhoneJSON] = ["id": .string(Self.knowledgeCard), "view": .string(declared.view), "title": .string(title),
-                                         "data": item.map { .object(["item": .string($0)]) } ?? .null]
-        if let width = declared.width { card["width"] = .string(width) }
-        if let height = declared.height { card["height"] = .string(height) }
-        guard case .up(let id, _)? = try? emit(panel: panel.id, .object(card), front: true),
-              let at = entries.firstIndex(where: { $0.panel == panel.id && $0.id == id }) else { return nil }
-        entries[at].revision = revision
-        entries[at].kept = kept
-        return entries[at].entryID
-    }
-
     public mutating func close(panel: String, id: String) {
         entries.removeAll { $0.panel == panel && $0.id == id }
         unread.remove(PhonePanelCardEntry.entryID(panel: panel, id: id))
