@@ -143,7 +143,7 @@ describe("an override citing a heard direction", () => {
       ["d:first-mate-only", "d:first-mate-only is not a direction"],
       [
         "d:first-mate-only",
-        "a First mate only one, or one of another project, passes no hold here",
+        "a First mate only one, or one of another project or organization, passes no hold here",
       ],
       ["d:lighthouse", "d:lighthouse is not a direction"],
       ["d:retired", "There is no current direction d:retired"],
