@@ -58,6 +58,10 @@ test("a list page opens entries beside its list or over it, by pointer and by ke
   expect(openRow()).toBeUndefined();
   expect(heading()).toBe(`${FEATURES.length} features`);
 
+  // "first row within 110 px of the title bar", which the page starts under.
+  const top = (selector: string) => one(selector)?.getBoundingClientRect().top ?? Number.NaN;
+  expect(top("[data-list-group] [data-list-row]") - top("[data-list-page]")).toBeLessThan(110);
+
   // A click opens the entry with what it does and its Why, and the list stays.
   const feature = FEATURES.find(({ id }) => id === second);
   await userEvent.click(rows()[1] as HTMLElement);

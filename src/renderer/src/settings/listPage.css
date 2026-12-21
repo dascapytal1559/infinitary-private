@@ -179,8 +179,9 @@
 :is([data-list-name], [data-list-line]) {
   display: block;
   overflow: hidden;
-  /* Each side reads from the list's own edge, whatever way its words run. */
-  text-align: match-parent;
+  /* Each side reads from the list's own edge, whatever way its words run.
+     Chromium knows only the prefixed value. */
+  text-align: -webkit-match-parent;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -288,7 +289,7 @@
 [data-entry-head] h2 {
   font-size: 18px;
   line-height: 26px;
-  text-align: match-parent;
+  text-align: -webkit-match-parent;
   overflow-wrap: anywhere;
 }
 [data-entry-state] {
@@ -316,7 +317,7 @@
 }
 /* The last action's own words or mark end on the entry's edge, not its unseen box. */
 [data-entry-actions]:has(> [data-entry-ask]:last-child) {
-  margin-inline-end: calc(-1 * var(--space-3));
+  margin-inline-end: calc(-1 * var(--space-3) - 1px);
 }
 [data-entry-actions]:has(> [data-fork-star]:last-child) {
   margin-inline-end: -8px;
@@ -328,7 +329,7 @@
   }
   [data-entry-actions] {
     flex-wrap: wrap;
-    margin-inline-start: calc(-1 * var(--space-3));
+    margin-inline-start: calc(-1 * var(--space-3) - 1px);
   }
 }
 [data-entry-warn] {
