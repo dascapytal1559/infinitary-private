@@ -313,7 +313,7 @@ The Knowledge section stands in one group with Runbooks, Automation and Features
 The tab is the panel's one browser, its card view (`src/panels/knowledge/cards/browser.tsx`: Directions, Graph, Concepts and Findings with Find, one inspector and Ask about this) drawn in the window and reading through the window's own read executor, the way a panel's page reads through its frame; a panel's `card` is a stand-in whose place is not kept, so Settings opens on Directions each time.
 It opens at what an item names: `d:<id>` a rule, `tab:<tab>` a tab, and `entry:<id>[@revision]` an entry at a revision, which is what the panel's rows, a card's reference and a Knowledge used row open (`openKnowledgeEntry`).
 The first mate's `show-settings` takes the same section and items.
-Ask about this switches to Home and starts the message, as everywhere.
+Ask about this starts the message in the message box and leaves the Settings card up, so what the question is about stays in view; from Settings over the whole window it goes home first (`docs/renderer.md`, "Where Settings opens").
 
 What Settings adds goes through the browser's two optional slots, `split` and `editor` (`src/panels/knowledge/browserSlots.ts`); a browser given no `split` is the phone's card.
 

@@ -185,8 +185,9 @@ test("an answer's finding opens the inspector, a task's Knowledge used opens the
       );
       expect(sent).toEqual([]);
       await expect(promptInput(page)).toHaveValue(`${words}Is it still true?`);
-      // The draft is written on Home, so Settings has been left.
-      await expect(browserCard(page)).toHaveCount(0);
+      // What the question is about stays in view beside the message box
+      // (docs/renderer.md, "Settings on the stage").
+      await expect(browserCard(page)).toBeVisible();
     });
 
     await test.step("reading wrote no knowledge, declared no use and filed no task", async () => {
