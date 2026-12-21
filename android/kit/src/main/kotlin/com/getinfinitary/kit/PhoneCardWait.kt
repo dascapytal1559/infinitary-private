@@ -49,22 +49,26 @@ val PhoneCard.waitsForWork: Boolean get() = awaiting == "work" && !value["waitsF
 internal val PhoneCard.holdsForWork: Boolean get() = waitsForWork && value["waitsFor"]["over"].isNull
 
 /**
- * The waiting card Home still shows once `before` became `now`: the one open here while it waits, else the one on the
- * stack the captain was reading as its wait began.
+ * The cards that wait for work and that Home still shows on this device (docs/card-threads.md, "A card that waits for
+ * work"); nothing else counts them. `opened` is the one the captain opened, or was reading as its wait began, until they
+ * move on from it. `deciding` holds the cards whose choice Swipe to decide's deck holds for Undo or is sending. Each stays
+ * whichever card is `opened`: off the stack, the deck would drop its choice unsent.
  */
-internal fun openedWaiting(opened: String?, reading: String?, before: List<PhoneCard>, now: List<PhoneCard>): String? {
-    fun waits(id: String) = now.any { it.id == id && it.waitsForWork }
-    if (opened != null) return opened.takeIf(::waits)
-    return reading?.takeIf { id -> waits(id) && before.any { it.id == id && it.onStage } }
-}
+data class PhoneWaitingOnHome(val opened: String? = null, val deciding: Set<String> = emptySet()) {
+    fun shows(card: PhoneCard): Boolean = card.waitsForWork && (card.id == opened || card.id in deciding)
 
-/**
- * Whether the captain has moved on from the opened card, with `front` in front of them, null while cards move. A card in
- * `deciding`, whose choice Swipe to decide's deck holds for Undo or is sending, is not moved on from: off the stack, the
- * deck would drop its choice unsent. The choice's end closes that card or brings it back in front.
- */
-fun movedOn(opened: String, front: String?, deciding: Set<String>): Boolean =
-    front != null && front != opened && opened !in deciding
+    internal fun open(card: String, among: List<PhoneCard>): PhoneWaitingOnHome =
+        if (among.any { it.id == card && it.waitsForWork }) copy(opened = card) else this
+
+    internal fun leave(card: String): PhoneWaitingOnHome = if (opened == card) copy(opened = null) else this
+
+    /** The cards went from `before` to `now` while the captain was `reading` one. */
+    internal fun settle(reading: String?, before: List<PhoneCard>, now: List<PhoneCard>): PhoneWaitingOnHome {
+        if (opened != null) return copy(opened = null).open(opened, now)
+        if (reading == null || before.none { it.id == reading && it.onStage }) return this
+        return open(reading, now)
+    }
+}
 
 /** The thread's line while it waits (the Mac's `threadWaitWords`); null on every other card. */
 val PhoneCard.waitLine: String? get() {

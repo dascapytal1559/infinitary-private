@@ -7,33 +7,30 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import com.getinfinitary.kit.PhoneCard
 import com.getinfinitary.kit.PhoneSession
-import com.getinfinitary.kit.movedOn
+import com.getinfinitary.kit.PhoneWaitingOnHome
 import com.getinfinitary.kit.onStage
-import com.getinfinitary.kit.waitsForWork
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.dropWhile
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 
 /**
  * The stage's rule: cards awaiting their author leave it unless sent back, and cards put aside wait on their task's row. The
- * card that waits for work open on this device, `opened`, shows among them.
+ * cards that wait for work and that this device still shows, `waiting`, are among them.
  */
-fun onStage(cards: List<PhoneCard>, opened: String? = null): List<PhoneCard> =
-    cards.filter { !it.isPast && if (it.onStage) !it.minimized else it.id == opened && it.waitsForWork }
+fun onStage(cards: List<PhoneCard>, waiting: PhoneWaitingOnHome = PhoneWaitingOnHome()): List<PhoneCard> =
+    cards.filter { !it.isPast && if (it.onStage) !it.minimized else waiting.shows(it) }
 
-/**
- * Lets the card that waits for work go once the captain has moved on from it: `rests` is the card in front at rest, and
- * `deciding` the cards whose choice the deck holds or is sending (`movedOn`).
- */
+/** Lets the card that waits for work go once the captain has moved on from it: `rests` is the card in front at rest. */
 @Composable
-internal fun LeaveWaiting(session: PhoneSession, deciding: Set<String> = emptySet(), rests: () -> String?) {
+internal fun LeaveWaiting(session: PhoneSession, rests: () -> String?) {
     val front by rememberUpdatedState(rests)
-    val decided by rememberUpdatedState(deciding)
     LaunchedEffect(session) {
-        session.openedWaiting.collectLatest { opened ->
+        session.waitingOnHome.map { it.opened }.distinctUntilChanged().collectLatest { opened ->
             if (opened == null) return@collectLatest
-            snapshotFlow { front() to decided }.dropWhile { (shown) -> shown != opened }
-                .first { (shown, choices) -> movedOn(opened, shown, choices) }
+            snapshotFlow { front() }.filterNotNull().dropWhile { it != opened }.first { it != opened }
             session.leaveWaiting(opened)
         }
     }

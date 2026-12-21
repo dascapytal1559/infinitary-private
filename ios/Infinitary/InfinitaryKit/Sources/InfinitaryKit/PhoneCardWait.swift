@@ -33,14 +33,6 @@ extension PhoneCard {
     public var waitsForWork: Bool { awaiting == "work" && value["waitsFor"] != .null }
     /// The work it waits for still goes on, so its author is not at work on it.
     var holdsForWork: Bool { waitsForWork && value["waitsFor"]["over"] == .null }
-    /// The waiting card Home still shows once `before` became `now`: the one open here while it waits, else the one on
-    /// the stack the captain was reading as its wait began.
-    static func openedWaiting(_ opened: String?, reading: String?, before: [PhoneCard], now: [PhoneCard]) -> String? {
-        func waits(_ id: String) -> Bool { now.contains { $0.id == id && $0.waitsForWork } }
-        if let opened { return waits(opened) ? opened : nil }
-        guard let reading, waits(reading), before.contains(where: { $0.id == reading && $0.onStage }) else { return nil }
-        return reading
-    }
     /// The thread's line while it waits (the Mac's `threadWaitWords`); nil on every other card.
     public var waitLine: String? {
         guard waitsForWork, !isPast else { return nil }
@@ -52,16 +44,47 @@ extension PhoneCard {
     }
 }
 
-extension ReadOnlySession {
-    func keepOpened(before: [PhoneCard]) {
-        let kept = PhoneCard.openedWaiting(openedWaiting, reading: readingCard, before: before, now: cards)
-        if kept != openedWaiting { openedWaiting = kept }
+/// The cards that wait for work and that Home still shows on this device (docs/card-threads.md, "A card that waits for
+/// work"); nothing else counts them.
+public struct PhoneWaitingOnHome: Equatable, Sendable {
+    /// The one the captain opened, or was reading as its wait began, until they move on from it.
+    public private(set) var opened: String?
+    /// The cards whose choice Swipe to decide's deck is throwing, holding for Undo or sending. Each stays whichever card
+    /// is `opened`: off the stack, the deck would drop its choice unsent.
+    public var deciding: Set<String> = []
+
+    public init() {}
+
+    public func shows(_ card: PhoneCard) -> Bool { card.waitsForWork && (card.id == opened || deciding.contains(card.id)) }
+
+    mutating func open(_ card: String, among cards: [PhoneCard]) {
+        if cards.contains(where: { $0.id == card && $0.waitsForWork }) { opened = card }
     }
 
-    /// The captain moved on from the card that waits for work, or put it away: it goes back to its Tasks row. A card in
-    /// `deciding`, whose choice Swipe to decide's deck is throwing, holding for Undo or sending, stays: off the stack, the
-    /// deck would drop its choice unsent. The choice's end closes that card or brings it back in front.
-    public func leaveWaiting(_ card: String, deciding: Set<String> = []) {
-        if openedWaiting == card && !deciding.contains(card) { openedWaiting = nil }
+    mutating func leave(_ card: String) { if opened == card { opened = nil } }
+
+    /// The cards went from `before` to `now` while the captain was `reading` one.
+    mutating func settle(reading: String?, before: [PhoneCard], now: [PhoneCard]) {
+        if let shown = opened { opened = nil; open(shown, among: now); return }
+        guard let reading, before.contains(where: { $0.id == reading && $0.onStage }) else { return }
+        open(reading, among: now)
     }
+}
+
+extension ReadOnlySession {
+    func keepOpened(before: [PhoneCard]) {
+        var kept = waitingOnHome
+        kept.settle(reading: readingCard, before: before, now: cards)
+        if kept != waitingOnHome { waitingOnHome = kept }
+    }
+
+    /// Opens a card that waits for work: the captain pointed at it, or its choice came back unsent. Any other card is
+    /// left as it is.
+    public func openWaiting(_ card: String) { waitingOnHome.open(card, among: cards) }
+
+    /// The captain moved on from the card that waits for work, or put it away: it goes back to its Tasks row.
+    public func leaveWaiting(_ card: String) { waitingOnHome.leave(card) }
+
+    /// Swipe to decide's deck says which cards' choices it holds or is sending.
+    public func deckDecides(_ cards: Set<String>) { waitingOnHome.deciding = cards }
 }

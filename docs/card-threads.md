@@ -226,9 +226,9 @@ While it waits:
 - Its choices work: the captain opens it from its row, its task's record or the list's foot, and a choice resolves it as any choice does.
   The wait adds no `blocks` link, so it never holds what the choice starts.
 
-A card the captain is reading when it starts to wait stays in front of them until they move on, and so does one they open (`openedWaitingCardId` in the shell store, `openedWaiting` in both phones' session).
+A card the captain is reading when it starts to wait stays in front of them until they move on, and so does one they open (`openedWaitingCardId` in the shell store, `PhoneWaitingOnHome` in both phones' session).
 That is each window's own fact: no other window, count or badge reads it, and the card's minus there closes it without putting it aside.
-On the phones a card is read only while Home shows, and one whose choice Swipe to decide is throwing, holding for Undo or sending stays in the stack until that choice ends, so moving on never drops it.
+On the phones a card is read only while Home shows, and each waiting card whose choice Swipe to decide is throwing, holding for Undo or sending stays in the stack until that choice ends, whichever card is open, so the wait never drops a choice.
 
 The wait ends in one of these ways:
 

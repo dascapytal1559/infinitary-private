@@ -14,9 +14,7 @@ import Observation
     public private(set) var mac: JoinedMac
     /// What the screens show: the home's last snapshot with the captain's pending intents folded over it (INF-2553).
     public private(set) var cards: [PhoneCard] = [] { didSet { keepOpened(before: oldValue); settleHome() } }
-    /// The card that waits for work open on this device (docs/card-threads.md, "A card that waits for work"): Home shows
-    /// it until the captain moves on from it, and nothing else counts it.
-    public internal(set) var openedWaiting: String?
+    public internal(set) var waitingOnHome = PhoneWaitingOnHome()
     /// The card Home shows now, so one whose author's answer makes it wait is not pulled away from under its reader.
     @ObservationIgnored public var readingCard: String?
     public private(set) var activity: [ActivityLine] = []
@@ -183,10 +181,8 @@ import Observation
     /// held card is neither closed, put aside nor written, so every other screen sees it as before. The card that waits
     /// for work open here shows in its place among them.
     public var stack: [PhoneCard] {
-        let held = homeReadings.heldBack, opened = openedWaiting
-        return cards.filter { card in
-            card.onStage ? !card.minimized && !held.contains(card.id) : card.id == opened && card.waitsForWork
-        }
+        let held = homeReadings.heldBack, waiting = waitingOnHome
+        return cards.filter { $0.onStage ? !$0.minimized && !held.contains($0.id) : waiting.shows($0) }
     }
 
     private func settleHome() {
@@ -201,7 +197,7 @@ import Observation
     /// first mate showing it. Called before the card is looked for on the stack, so a held one is there to show.
     /// One that waits for work opens.
     public func pointAt(_ card: String) {
-        if cards.contains(where: { $0.id == card && $0.waitsForWork }) { openedWaiting = card }
+        openWaiting(card)
         letThrough.point(at: card, under: projectFocus)
     }
     public var unreadCards: Int { stack.filter { !hasSeen($0) }.count }

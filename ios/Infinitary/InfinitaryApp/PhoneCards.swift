@@ -119,6 +119,7 @@ struct PhoneCards<Content: View>: View {
             deckBridge.tapSettled = { tapSettled($0) }
         }
         .onChange(of: stack.map(PhoneSwipeCardVersion.init)) { _, _ in reconcileDeckStack() }
+        .onChange(of: deck.deciding(shown: selected), initial: true) { _, cards in session.deckDecides(cards) }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { flushHeld(); dismissDeckMenu(glideBack: false) }
         }
@@ -195,7 +196,7 @@ struct PhoneCards<Content: View>: View {
         }
         .onChange(of: messageContext.cardsVisible) { _, visible in
             readShown()
-            if !visible, let opened = session.openedWaiting { moveOn(from: opened) }
+            if !visible, let opened = session.waitingOnHome.opened { session.leaveWaiting(opened) }
         }
         // INF-3830 piece 3: a card a panel brought forward from the captain's tap, or a header button's card.
         .onChange(of: messageContext.showOnHome, initial: true) { _, id in
@@ -208,7 +209,7 @@ struct PhoneCards<Content: View>: View {
         // INF-3460: a card shown from the count's menu, or by the stack's own rule, leaves the row still: the card that
         // showed before sits beside it again, its body set aside with the rest.
         .onChange(of: selected) { old, _ in
-            if let old, old == session.openedWaiting { leaving = old }
+            if let old, old == session.waitingOnHome.opened { leaving = old }
             letGoLeft()
             if !moving && swipedFrom == nil && !stack.isEmpty { bodies.keep(only: keptCards); bodies.setAside(except: card) }
         }
@@ -260,10 +261,8 @@ struct PhoneCards<Content: View>: View {
     private func letGoLeft() {
         guard !moving, swipedFrom == nil, let left = leaving else { return }
         leaving = nil
-        if selected != left { moveOn(from: left) }
+        if selected != left { session.leaveWaiting(left) }
     }
-
-    private func moveOn(from opened: String) { session.leaveWaiting(opened, deciding: deck.deciding(shown: selected)) }
 
     /// Tells the session which card is being read: none while another tab covers Home, so a wait that begins there takes
     /// its card off the stack at once.

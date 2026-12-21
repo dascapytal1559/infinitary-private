@@ -1002,6 +1002,7 @@ extension PhoneCards {
     /// comes back on top, flying in, once no finger or flight holds the deck.
     private func bringBack(_ id: String, words: String?) {
         if let words { deck.showNotSent(words) }
+        session.openWaiting(id)
         guard stack.contains(where: { $0.id == id }) else { return }
         if deck.holdsDeck { deck.returning = id } else { flyIn(id) }
     }
@@ -1157,6 +1158,7 @@ extension PhoneCards {
         deck.cancelHoldTimer()
         let effect = deck.hold.undo()
         guard case .undone(let entry) = effect else { return }
+        session.openWaiting(entry.version.cardID)
         releaseDeck()
         deck.clearNotSent()
         flyIn(entry.version.cardID)

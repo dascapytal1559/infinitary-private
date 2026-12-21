@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -179,12 +180,8 @@ class PhoneSession(
     /** A card another screen showed, which Home turns to; each show is its own value, so the same card shows again. */
     val shownCard: StateFlow<PhoneShown?> = _shownCard.asStateFlow()
     private var shows = 0L
-    private val _openedWaiting = MutableStateFlow<String?>(null)
-    /**
-     * The card that waits for work open on this device (docs/card-threads.md, "A card that waits for work"): Home shows it
-     * until the captain moves on from it, and nothing else counts it.
-     */
-    val openedWaiting: StateFlow<String?> = _openedWaiting.asStateFlow()
+    private val _waitingOnHome = MutableStateFlow(PhoneWaitingOnHome())
+    val waitingOnHome: StateFlow<PhoneWaitingOnHome> = _waitingOnHome.asStateFlow()
     /** The card Home shows now, so one whose author's answer makes it wait is not pulled away from under its reader. */
     @Volatile var readingCard: String? = null
     private var answeredShow = 0L
@@ -1443,16 +1440,22 @@ class PhoneSession(
 
     /** Turns Home to a card, as a row of Tasks or a line of Activity asks; one that waits for work opens. */
     fun show(card: String) {
-        if (_cards.value.any { it.id == card && it.waitsForWork }) _openedWaiting.value = card
+        openWaiting(card)
         shows += 1
         _shownCard.value = PhoneShown(card, shows)
     }
 
+    /** Opens a card that waits for work: the captain pointed at it, or its choice came back unsent. Any other is left as it is. */
+    fun openWaiting(card: String) { _waitingOnHome.update { it.open(card, _cards.value) } }
+
     /** The captain moved on from the card that waits for work, or put it away: it goes back to its Tasks row. */
-    fun leaveWaiting(card: String) { _openedWaiting.compareAndSet(card, null) }
+    fun leaveWaiting(card: String) { _waitingOnHome.update { it.leave(card) } }
+
+    /** Swipe to decide's deck says which cards' choices it holds or is sending. */
+    fun deckDecides(cards: Set<String>) { _waitingOnHome.update { it.copy(deciding = cards) } }
 
     private fun keepOpened(before: List<PhoneCard>, now: List<PhoneCard>) {
-        _openedWaiting.value = openedWaiting(_openedWaiting.value, readingCard, before, now)
+        _waitingOnHome.update { it.settle(readingCard, before, now) }
     }
 
     /** True the first time a window answers `ask`; no later window of this app turns to it again. */
@@ -1603,7 +1606,7 @@ class PhoneSession(
         syncedCards = emptyList(); syncedThreads = emptyMap(); ledger.clear(); restorers.clear()
         syncedBoard = null
         attention.clear()
-        _openedWaiting.value = null
+        _waitingOnHome.value = PhoneWaitingOnHome()
         _cards.value = emptyList(); _threads.value = emptyMap(); _pastCards.value = emptyList(); _taskBoard.value = null; _computers.value = emptyList(); _intents.value = emptyList(); _feed.value = null; _lastTurn.value = null; syncedTurn = null; _firstRun.value = null
         strip.clear()
     }

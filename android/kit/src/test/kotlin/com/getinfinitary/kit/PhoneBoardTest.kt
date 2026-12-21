@@ -139,48 +139,58 @@ class PhoneBoardTest {
         assertNull(asked.waitLine)
 
         // Read as the wait begins, or opened from its row, it stays; another card's wait opens nothing.
-        assertEquals("c-screen", openedWaiting(null, "c-screen", listOf(asked, other), listOf(waits, other)))
-        assertNull(openedWaiting(null, "c-other", listOf(asked, other), listOf(waits, other)))
-        assertEquals("c-screen", openedWaiting("c-screen", null, listOf(waits), listOf(waits)))
+        val home = PhoneWaitingOnHome()
+        assertTrue(home.settle("c-screen", listOf(asked, other), listOf(waits, other)).shows(waits))
+        assertFalse(home.settle("c-other", listOf(asked, other), listOf(waits, other)).shows(waits))
+        val opened = home.open("c-screen", listOf(waits))
+        assertTrue(opened.settle(null, listOf(waits), listOf(waits)).shows(waits))
         // Left, it does not come back by being the last card read; back on the stack, it is no longer kept apart.
-        assertNull(openedWaiting(null, "c-screen", listOf(waits), listOf(waits)))
-        assertNull(openedWaiting("c-screen", "c-screen", listOf(waits), listOf(asked)))
+        assertFalse(opened.leave("c-screen").settle("c-screen", listOf(waits), listOf(waits)).shows(waits))
+        assertNull(opened.settle("c-screen", listOf(waits), listOf(asked)).opened)
     }
 
     // INF-396's goal: "The card stays open with working buttons; a click ends the wait." With Swipe to decide on, a choice
-    // thrown on the opened waiting card is held for Undo, and the card it brings up must not drop it.
+    // thrown on a waiting card is held for Undo, and each way that card stops being the one opened must not drop it.
     @Test fun aChoiceTheDeckHoldsOnAWaitingCardIsStillSent() {
-        val waits = shown("c-screen", "t-harbour", 1_793_000_001_000, actions = true, extra = mapOf(
-            "awaiting" to "work",
-            "waitsFor" to mapOf(
-                "since" to 1_793_000_008_000, "message" to 1,
-                "on" to listOf(mapOf("kind" to "task", "id" to "t-export", "label" to "HOS-124")),
-            ),
-        ))
+        fun decision(id: String, waits: Boolean) = shown(id, "t-$id", 1_793_000_001_000, actions = true, extra =
+            if (!waits) emptyMap() else mapOf(
+                "awaiting" to "work",
+                "waitsFor" to mapOf(
+                    "since" to 1_793_000_008_000, "message" to 1,
+                    "on" to listOf(mapOf("kind" to "task", "id" to "t-export", "label" to "HOS-124")),
+                ),
+            ))
+        val asked = decision("c-screen", waits = false)
+        val waits = decision("c-screen", waits = true)
+        val second = decision("c-sort", waits = true)
         val other = shown("c-other", "t-mast", 1_793_000_006_000)
-        val ids = listOf(waits.id, other.id)
-        val hold = PhoneSwipeHold<String>()
-        var front: String? = waits.id
-        fun stack(): List<PhoneSwipeCardVersion> = listOf(waits, other)
-            .filter { it.onStage || !movedOn(it.id, front, hold.hidden) }.map(PhoneSwipeCardVersion::of)
-        val (token) = hold.hold(PhoneSwipeCardVersion.of(waits), "Approve", "approve")
-        front = PhoneCardDeckOrder.comesUp(waits.id, null, ids, ids, hold.hidden)
-        assertEquals("c-other", front)
-        assertEquals(PhoneSwipeHold.Effect.None, hold.stackChanged(stack()))
-        val sent = hold.timerFired(token) as PhoneSwipeHold.Effect.Send
-        assertEquals("approve", sent.entry.payload)
-        assertEquals(ids, stack().map { it.cardId })
+        val cards = listOf(waits, second, other)
+        val opened = PhoneWaitingOnHome().open(waits.id, cards)
+        val stops = mapOf(
+            "the captain moved on from it" to { home: PhoneWaitingOnHome -> home.leave(waits.id) },
+            "another waiting card opened" to { home: PhoneWaitingOnHome -> home.open(second.id, cards) },
+        )
+        val held = stops.map { (why, stop) -> Triple(why, opened, stop) } + Triple("its wait began in the hold", PhoneWaitingOnHome()) {
+            home: PhoneWaitingOnHome -> home.settle(other.id, listOf(asked, second, other), cards)
+        }
+        for ((why, before, stop) in held) {
+            val hold = PhoneSwipeHold<String>()
+            val (token) = hold.hold(PhoneSwipeCardVersion.of(waits), "Approve", "approve")
+            var home = stop(before.copy(deciding = hold.hidden))
+            fun stack() = cards.filter { it.onStage || home.shows(it) }
+            assertEquals(why, PhoneSwipeHold.Effect.None, hold.stackChanged(stack().map(PhoneSwipeCardVersion::of)))
+            assertEquals(why, "approve", (hold.timerFired(token) as PhoneSwipeHold.Effect.Send).entry.payload)
+            home = home.copy(deciding = hold.hidden)
+            assertTrue("$why: it stays while its choice is sent", waits in stack())
+            hold.settled(waits.id)
+            home = home.copy(deciding = hold.hidden)
+            assertFalse("$why: nothing holds it any more", waits in stack())
+        }
 
-        // Taken back with Undo, the card is in front again, and the next card the captain turns to lets it go.
-        hold.settled(waits.id)
-        hold.hold(PhoneSwipeCardVersion.of(waits), "Approve", "approve")
-        hold.undo()
-        front = waits.id
-        assertEquals(ids, stack().map { it.cardId })
-        front = null
-        assertEquals("A card is still moving", ids, stack().map { it.cardId })
-        front = other.id
-        assertEquals(listOf("c-other"), stack().map { it.cardId })
+        // Taken back with Undo, the card is the one opened again, until the captain moves on from it.
+        val undone = opened.open(second.id, cards).open(waits.id, cards)
+        assertTrue(undone.shows(waits))
+        assertFalse(undone.leave(waits.id).shows(waits))
     }
 
     @Test fun aRowShowsTheDecisionItWaitsOnBeforeANewerCard() {
