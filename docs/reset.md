@@ -9,7 +9,8 @@ The row resets the computer whose window shows it, and on a computer that contro
 Pressing Reset turns the row into its question, as Secrets' Forget does: what it deletes, including kept working files and their size when there are any (`docs/task-retention.md`, "Keeping working files longer"), how many open card links end first and how many open tasks stop (`inf:app:reset-scope`), and that projects in the person's own folders keep every file and commit, with Purge task data named for clearing tasks only.
 Keep everything has focus, so Enter never resets; it changes nothing and gives focus back to Reset.
 The danger button, Reset Infinitary, asks the system's own confirmation of the person at this computer, the one Secrets uses: Touch ID or the account password on a Mac, Windows Hello, or the Linux system prompt.
-Cancelling it, or a confirmation that fails, changes nothing and gives focus back to Reset; where the system has none to ask, such as an isolated folder, or a Windows PC without Windows Hello once an empty entry showed that its account has no password (`docs/secrets.md`, "Trusted approvals"), the row's question alone confirms.
+A Mac with no Touch ID sensor asks Touch ID alone, as its Secrets do (`createDarwinFreshAuthentication`'s `touchIdOnlyWithoutSensor`), so its login password, which a program there can hold, confirms no reset.
+Cancelling it, or a confirmation that fails, changes nothing and gives focus back to Reset; where the system has none to ask, such as an isolated folder, a Mac with no Touch ID sensor, or a Windows PC without Windows Hello once an empty entry showed that its account has no password (`docs/secrets.md`, "Trusted approvals"), the row's question alone confirms.
 Once confirmed, the app quits and starts again.
 
 No agent can start a reset.
@@ -65,7 +66,7 @@ A start with no window, a move and a run beside a command count nothing, a perso
 
 `<app> reset` (`src/main/reset/command.ts`) resets this computer's Infinitary from a terminal, for a computer whose window never opens.
 It asks the system's own confirmation of the person at this computer and wipes the folder at once, then says Infinitary opens on the welcome screen next time.
-It refuses, changing nothing, where the system has no confirmation to ask, as on an isolated or chosen folder, so a shell an agent drives can never pass it; while Infinitary runs on the folder, whose own row resets it; and when the person does not confirm.
+It refuses, changing nothing, where the system has no confirmation to ask, as on an isolated or chosen folder or a Mac with no Touch ID sensor, so a shell an agent drives can never pass it; while Infinitary runs on the folder, whose own row resets it; and when the person does not confirm.
 
 ## Before it quits
 

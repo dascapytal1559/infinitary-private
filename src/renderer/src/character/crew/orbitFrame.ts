@@ -193,6 +193,8 @@ export type OrbitFrame = {
   galaxy?: { blend: number; dust: DustMote[] };
   /** The projects at the middle of their crew's groups, while grouping by project. */
   suns?: ProjectSun[];
+  /** The organizations drawn as one group, while grouping by project. */
+  organizations?: OrganizationMark[];
   /** The ellipse the project groups sit on, as half-width and half-height from the Firstmate's center, px; absent with no group seated on it. */
   projectPath?: { a: number; b: number };
 };
@@ -203,6 +205,24 @@ export type OrbitFrame = {
  * absent while full.
  */
 export type ProjectSun = { projectId: string; x: number; y: number; light?: number };
+
+/**
+ * An organization whose projects' crews share one seat (docs/crew-orbits.md,
+ * "Organization groups"): its middle from the Firstmate's center, the radius
+ * of the ring the crews' centers stand on, how far the whole reaches and how
+ * far it does straight down, px, and the projects drawn on it. `light` is the project focus's, absent while full.
+ */
+export type OrganizationMark = {
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+  ring: number;
+  reach: number;
+  below: number;
+  projectIds: readonly string[];
+  light?: number;
+};
 
 /** One stretch of the hairline between two fixed stars (./fixedStars.ts). */
 export type StarJoin = { fromId: string; toId: string };

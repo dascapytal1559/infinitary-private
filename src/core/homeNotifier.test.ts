@@ -2,6 +2,8 @@ import { type Card, PRIORITY_CARD_BAND } from "@shared/cards";
 import { describe, expect, it } from "vitest";
 import { startHomeNotifier } from "./homeNotifier";
 import type { HostNotifications } from "./host";
+import { hostCard } from "./orchestrator/hostCards";
+import { ask, fixture, scriptFolder } from "./secrets/settingsTestKit";
 import { openInMemoryDatabase } from "./storage/db";
 import { SettingsStore } from "./storage/settingsStore";
 
@@ -60,6 +62,8 @@ describe("which cards this computer notifies for", () => {
     return {
       db,
       settings,
+      notifier,
+      posted,
       /** Both cards arrive, then the captain's reply under each is answered. */
       day: () => {
         posted.length = 0;
@@ -88,6 +92,35 @@ describe("which cards this computer notifies for", () => {
       ["decision", false],
       ["incident", false],
     ]);
+  });
+
+  /** A real secret use's approval card, as the app raises it while a crewmate waits on it. */
+  async function approvalCard(): Promise<Card> {
+    const secrets = fixture();
+    await secrets.put("release-key");
+    const script = await scriptFolder();
+    await ask(secrets, script, "task-dns", "the signed build", ["/bin/sh", script.script]);
+    const [raised] = secrets.up();
+    if (!raised) throw new Error("The use raised no approval card.");
+    return { ...hostCard(raised), createdAt: 1_797_528_162_254 };
+  }
+
+  // A review after a sync found the computer quiet for a secret approval under
+  // Priority cards only, while the phone is pushed one at once (docs/phone-push.md).
+  it("posts a secret approval without sound under Priority cards only and Every card, and nothing when off", async () => {
+    const approval = await approvalCard();
+    const { settings, notifier, posted } = computer();
+    const arrives = () => {
+      posted.length = 0;
+      notifier.observe([]);
+      notifier.observe([approval]);
+      return [...posted];
+    };
+    expect(arrives()).toEqual([[approval.id, false]]);
+    settings.setNotifications(true, "every");
+    expect(arrives()).toEqual([[approval.id, false]]);
+    settings.setNotifications(false);
+    expect(arrives()).toEqual([]);
   });
 
   it("keeps a switch turned off before the choice existed off, and posts again once one is picked", () => {

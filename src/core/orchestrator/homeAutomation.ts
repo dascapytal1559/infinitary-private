@@ -53,7 +53,7 @@ export function startHomeAutomation({
   decisions: DecisionModels;
   supervisor: Pick<
     CrewSupervisor,
-    "cards" | "hostOps" | "bindRuleNotes" | "holdRules" | "waits" | "inPlaceWork"
+    "cards" | "hostOps" | "bindRuleNotes" | "holdRules" | "ruleStarts" | "waits" | "inPlaceWork"
   >;
   broadcastEvent: (event: FmEvent) => void;
   /** Late-bound: the first mate is built after Automation. */
@@ -102,6 +102,14 @@ export function startHomeAutomation({
     // A hold's event rule ends its task's hold (docs/automation.md, "A rule that ends a hold").
     endHold: (taskId, ruleId, events) => supervisor.holdRules.ran(taskId, ruleId, events),
     removed: (rule) => supervisor.holdRules.ruleGone(rule),
+    // An event rule starts its own task (docs/automation.md, "A rule that starts a task").
+    startTask: {
+      together: (write) => tasks.together(write),
+      refusal: (rule) => supervisor.ruleStarts.refusal(rule),
+      begin: (rule, run, event) => supervisor.ruleStarts.begin(rule, run, event),
+      after: (outcome) => supervisor.ruleStarts.after(outcome),
+      unbegun: (taskId) => supervisor.ruleStarts.unbegun(taskId),
+    },
     screen: eventScreen(decisions),
     heartbeat: (at) =>
       heartbeatBeat(
@@ -149,13 +157,14 @@ export function startHomeAutomation({
   });
   waitThroughAutomation(supervisor.cards.putOffs, scheduler, tasks);
   supervisor.holdRules.bindRules(scheduler);
+  supervisor.ruleStarts.bindRuns(scheduleStore);
   // A crewmate a rule's run started is handed the rule's notes as a file (docs/automation.md, "A rule's notes").
   supervisor.bindRuleNotes(scheduler);
   supervisor.cards.runs.bindFiredAt((runId) => scheduleStore.runFiredAt(runId));
   // A drop is looked at once, not at the next minute (docs/integrations.md, "The inbox").
   integrationInbox.wakeThrough({
     dropped: () => scheduler.lookNow(INBOX_ID),
-    listening: () => scheduler.listeners(INBOX_ID),
+    listening: (source) => scheduler.listeners(INBOX_ID, { source }),
     // The captain's word on INF-1214: adding the inbox turns its rule on
     // too. A rule kept from before it was last turned off listens to this
     // inbox again, its edits and its state kept.
@@ -165,9 +174,12 @@ export function startHomeAutomation({
       const kept = scheduler
         .rules()
         .filter((rule) => rule.spec.kind === "event" && rule.spec.integration === INBOX_ID);
+      // A rule that starts a task wakes no first mate, so the inbox's own rule is still made beside it
+      // and still hears every note: the first mate is told the same alert at the same moment.
+      const told = kept.some((rule) => !rule.startTask);
       for (const rule of kept)
         if (rule.connection !== current) scheduler.update(rule.id, { reconnect: true }, { say });
-      if (kept.length === 0)
+      if (!told)
         scheduler.create(spec, INBOX_WORDS.rulePrompt, true, INBOX_WORDS.ruleName, undefined, {
           ...(say ? { say } : {}),
         });

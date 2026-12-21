@@ -72,6 +72,9 @@ export const projectLabelsValue = (c: unknown) => ({
   labels: look(c).projectLabels ?? ("icons" as const),
 });
 export const sideBySideValue = (c: unknown) => ({ on: look(c).sideBySideViews ?? true });
+export const settingsPlaceValue = (c: unknown) => ({
+  place: look(c).settingsPlace ?? ("card" as const),
+});
 export const leftSideValue = (c: unknown) => ({ on: look(c).leftSide ?? true });
 export const rightSideValue = (c: unknown) => ({ on: look(c).rightSide ?? true });
 export const dependencyArrowsValue = (c: unknown) => ({

@@ -76,3 +76,25 @@ export function runTaskIds(
     SELECT id FROM round`;
   return (prepared(db, sql).all(ruleId, run) as { id: string }[]).map((row) => row.id);
 }
+
+/**
+ * The newest open task rule `ruleId` started for `thread`, as its saved start names it
+ * (`ruleStartOf`): one seek of the rule's run notes. The task is read in a subquery because
+ * `RUN_EVENT` names its columns bare, as the index's own text does.
+ */
+export function openThreadTask(
+  db: AppDatabase,
+  ruleId: string,
+  thread: string,
+): string | undefined {
+  // i18n-exempt: SQL, never shown to a person
+  const sql = `SELECT task_id AS id FROM task_events ${indexedBy(db, "task_events_run")}
+    WHERE ${RUN_EVENT} AND ${RUN_RULE} = ?
+      AND COALESCE(
+        json_extract(data_json, '$.origin.started.thread'),
+        json_extract(data_json, '$.run.started.thread')
+      ) = ?
+      AND task_id IN (SELECT t.id FROM tasks t WHERE t.status IN ('open', 'active'))
+    ORDER BY at DESC, id DESC LIMIT 1`;
+  return (prepared(db, sql).get(ruleId, thread) as { id: string } | undefined)?.id;
+}

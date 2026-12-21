@@ -403,6 +403,8 @@
 "automationDaysWeekdays" = "En semaine";
 "automationDaysWeekends" = "Le week-end";
 "automationEventsSkipped" = "Événements ignorés";
+"automationFilterSource" = "Source (un seul mot, vide pour toutes)";
+"automationFollowUpNoTask" = "C’était un suivi, et aucune tâche n’était ouverte pour son fil, donc aucune n’a démarré.";
 "automationKeptOffer" = "L’automatisation répond désormais à « %2$@ » par « %1$@ », sans carte - %3$@";
 "automationLooksFailing" = "Chaque vérification des nouveaux événements échoue depuis %1$@, donc rien de nouveau n’arrive à votre second. Elle reprend d’elle-même dès qu’une vérification réussit.";
 "automationLooksFailingAnswer" = "La réponse la plus récente : %1$@";
@@ -414,9 +416,17 @@
 "automationPanelUnreadable" = "Impossible de lire vos automatisations pour le moment.";
 "automationPanelUnreadableSummary" = "illisible";
 "automationRunAlsoSkipped" = "%1$@ ignoré(s)";
+"automationRunByItself" = "Cette automatisation l’a traité d’elle-même, sans votre second.";
 "automationRunFound" = "Trouvé : %1$@";
 "automationRunSkippedState" = "Ignoré";
 "automationScreenedNote" = "Non envoyé à votre second : le modèle de décision a lu ces événements comme ne remplissant clairement pas la condition Seulement si de cette automatisation.";
+"automationSourceOneWord" = "Une source est un seul mot fait de lettres latines, de chiffres et de . _ : @ / + -, de 128 caractères au plus.";
+"automationStartTaskNeedsEvent" = "Seule une automatisation qui s’exécute quand quelque chose se produit peut démarrer une tâche.";
+"automationStartTaskNeedsProject" = "Choisissez le projet auquel appartiennent ses tâches.";
+"automationStartTaskNoOnlyIf" = "Une automatisation qui démarre une tâche en démarre une pour chaque événement. Videz d’abord Seulement si.";
+"automationStartTaskNoRepository" = "Ce projet n’a aucun dépôt et ne peut donc pas contenir de tâche. Choisissez un autre projet.";
+"automationStartTaskUpdateApp" = "Cette automatisation démarre une tâche, ce que cette version de l’app ne peut pas afficher. Mettez l’app à jour pour la modifier.";
+"automationStartTaskUpdateHome" = "Mettez Infinitary à jour sur l’ordinateur où vit votre second avant de faire démarrer une tâche par une automatisation.";
 "automationStartedTask" = "Démarrée en répondant à l’automatisation « %1$@ »";
 "automationStartedTaskUnnamed" = "Démarrée en répondant à une automatisation";
 "automationStateCompleted" = "Terminée";
@@ -424,6 +434,21 @@
 "automationStateEnabled" = "Active";
 "automationStateFailing" = "En échec";
 "automationStatePaused" = "En pause";
+"automationTaskGets" = "L’équipier reçoit";
+"automationTaskKind" = "Type de travail";
+"automationTaskKindAnswer" = "Répondre sans rien modifier";
+"automationTaskKindChange" = "Faire une modification";
+"automationTaskMissed" = "Si Infinitary est fermé ou si l’ordinateur est en veille, ce qui est arrivé entre-temps démarre ses tâches à son retour.";
+"automationTaskMissedThere" = "Si Infinitary est fermé sur %1$@ ou si l’ordinateur est en veille, ce qui est arrivé entre-temps démarre ses tâches à son retour.";
+"automationTaskPrompt" = "Dites à l’équipier";
+"automationTaskRules" = "Règles que suit la tâche";
+"automationTaskRulesPlaceholder" = "Une règle par ligne";
+"automationTaskSends" = "Cette consigne et l’événement sont envoyés à votre abonnement d’IA dans la conversation de la nouvelle tâche. La tâche démarre aussitôt et suit les réglages de son projet.";
+"automationTaskWritePrompt" = "Écrivez ce qu’il faut dire à l’équipier.";
+"automationThen" = "Ensuite";
+"automationThenFirstMate" = "Réveiller votre second";
+"automationThenTask" = "Démarrer une tâche";
+"automationThenTaskNote" = "Chaque événement démarre une tâche de lui-même, sans votre second. Un événement ultérieur du même fil va à la tâche encore ouverte pour ce fil.";
 "automationWaitsFor" = "Seulement si";
 "automationWaitsForNote" = "Votre second n’agit que sur les événements qui remplissent cette condition. Tant que le tri des événements est activé dans les Réglages, un événement qui ne remplit clairement pas cette condition ne passe pas par votre second et reste listé dans l’historique de cette automatisation.";
 "automationWaitsForPlaceholder" = "Chaque événement";
@@ -4343,6 +4368,7 @@
 "recordGoCaptain" = "votre Démarrer lui a donné le feu vert";
 "recordGoFirstmate" = "votre second lui a donné le feu vert";
 "recordGoQueued" = "vous l'avez mise en attente, ce qui lui donne le feu vert quand ses attentes prennent fin";
+"recordGoRule" = "l'automatisation que vous avez activée lui a donné le feu vert";
 "recordHandoffDecided" = "L’app a envoyé à l’équipier le choix fait sur la carte du relecteur, après la clôture de la revue.";
 "recordHandoffDecision" = "L’app a envoyé à l’équipier le choix fait sur la carte du relecteur.";
 "recordHandoffHeld" = "L’app a retenu une transmission de revue sur %1$@ jusqu’à ce que l’équipier puisse la recevoir.";
@@ -4436,6 +4462,8 @@
 "recordStart" = "Démarrer";
 "recordStartAgain" = "Redémarrer";
 "recordStarted" = "%1$@ a démarré.";
+"recordStartedByRule" = "Démarrée par l'automatisation « %1$@ »";
+"recordStartedByUnnamedRule" = "Démarrée par une automatisation";
 "recordStartedCrewmate" = "Un équipier a démarré.";
 "recordStartedCrewmateOn" = "Un équipier a démarré avec %1$@.";
 "recordStartedOn" = "%2$@ a démarré avec %1$@.";
@@ -4596,6 +4624,7 @@
 "secretsApprovalAskedApp" = "Demandé par Infinitary lui-même, pas par une tâche.";
 "secretsApprovalCannotConfirm" = "Cet ordinateur ne peut pas confirmer que c’est vous : il ne propose donc aucune autorisation, et aucun téléphone, Mac ni PC Windows n’approuve l’utilisation des secrets. Sous Linux, le paquet .deb ou .rpm installe cette confirmation ; une AppImage ne le peut pas.";
 "secretsApprovalCannotConfirmNoPassword" = "Cet ordinateur ne peut pas confirmer que c’est vous : il ne propose donc aucune autorisation, et aucun téléphone, Mac ni PC Windows n’approuve l’utilisation des secrets. Votre compte Windows n’a pas de mot de passe : définissez-en un dans Paramètres Windows, Comptes, Options de connexion.";
+"secretsApprovalCannotConfirmNoSensor" = "Cet ordinateur ne peut pas confirmer que c’est vous : il ne propose donc aucune autorisation, et aucun téléphone, Mac ni PC Windows n’approuve l’utilisation des secrets. Ce Mac n’a pas de capteur Touch ID : s’il a une puce Apple, jumelez un Magic Keyboard avec Touch ID pour confirmer avec celui-ci.";
 "secretsApprovalChanged" = "Quelque chose que cette demande utiliserait a changé, donc rien n’a été exécuté. L’équipier peut redemander.";
 "secretsApprovalChecked" = "Tout ce qui a été vérifié";
 "secretsApprovalComputer" = "Sur l’ordinateur";
@@ -4694,6 +4723,7 @@
 "secretsBringPicks" = "Cochez chaque secret à importer";
 "secretsBringReplaces" = "Déjà dans Secrets, version %1$@. Cochez pour le remplacer.";
 "secretsDeny" = "Pas maintenant";
+"secretsDevicesNeedsTouchId" = "%1$@ a besoin de Touch ID pour pouvoir approuver. Sur un Mac avec puce Apple, jumelez un Magic Keyboard avec Touch ID.";
 "secretsDevicesNeedsWindowsHello" = "%1$@ a besoin de Windows Hello pour pouvoir approuver. Sur %1$@, configurez un code PIN, une empreinte ou la reconnaissance faciale dans Paramètres Windows, Comptes, Options de connexion.";
 "secretsEnrollConfirmHere" = "Le système vous demandera de confirmer.";
 "secretsEnrollConfirmOn" = "%2$@ ne peut pas confirmer que c’est vous : confirmez donc ceci sur %1$@, qui demande sa propre confirmation.";
@@ -4705,6 +4735,7 @@
 "secretsKeySaveTitle" = "Enregistrer la clé de récupération séparée";
 "secretsMacConfirmBring" = "donner une fois des clés conservées à un programme pour importer des secrets sur %1$@";
 "secretsMacHomeCannotConfirm" = "%2$@ ne peut pas confirmer que c’est vous : autorisez donc cette utilisation sur %1$@.";
+"secretsMacNoTouchId" = "Ce Mac ne peut pas approuver l’utilisation des secrets tant qu’il n’a pas Touch ID. Sur un Mac avec puce Apple, jumelez un Magic Keyboard avec Touch ID, ou autorisez cette utilisation sur %1$@.";
 "secretsMacSaveOnHomeTask" = "Enregistrez une décision sur %1$@. Cet ordinateur ne peut autoriser que cette fois ou pour cette tâche.";
 "secretsMoveReasonApprovers" = "Déplacer les Secrets et les appareils d’approbation de votre second vers %1$@, scellés pour que seul %1$@ puisse les ouvrir.";
 "secretsMoveReplaceReason" = "Utiliser les Secrets que votre second a apportés de son ancien ordinateur, remplacer les valeurs stockées sur cet ordinateur, réinitialiser toutes les autorisations enregistrées et garder les appareils d’approbation qu’il a apportés.";
@@ -4835,6 +4866,10 @@
 "settingsAppearanceProjectLabelsDescription" = "Comment les projets apparaissent sur l’accueil quand vous regroupez l’équipage par projet.";
 "settingsAppearanceProjectLabelsIcons" = "Icônes";
 "settingsAppearanceProjectLabelsNames" = "Noms";
+"settingsAppearanceSettingsPlace" = "Où s’ouvrent les Réglages";
+"settingsAppearanceSettingsPlaceCard" = "Carte";
+"settingsAppearanceSettingsPlaceDescription" = "En carte agrandie au-dessus de la zone de message, ou sur toute la fenêtre.";
+"settingsAppearanceSettingsPlaceWindow" = "Toute la fenêtre";
 "settingsAppearanceSideBySide" = "Afficher les vues côte à côte dans les fenêtres larges";
 "settingsAppearanceSideBySideDescription" = "Dans une fenêtre large, la liste, la carte et la conversation s’affichent en colonnes.";
 "settingsAppearanceSize" = "Taille";
@@ -5015,6 +5050,7 @@
 "settingsAutomationStoppedWhen" = "En attente d’un nouveau choix de son intégration";
 "settingsAutomationSun" = "Dim";
 "settingsAutomationSunday" = "Dimanche";
+"settingsAutomationTaskEventPreview" = "- (l’événement qui a démarré la tâche)";
 "settingsAutomationThu" = "Jeu";
 "settingsAutomationThursday" = "Jeudi";
 "settingsAutomationTimeOfDay" = "Heure de la journée";
@@ -6318,6 +6354,7 @@
 "settingsPlaceWordsProjectLabels" = "icônes, noms, noms de projet, animation de l’équipage";
 "settingsPlaceWordsPurge" = "supprimer, effacer, nettoyer, espace disque";
 "settingsPlaceWordsReset" = "recommencer, effacer, usine";
+"settingsPlaceWordsSettingsPlace" = "fenêtre entière, plein écran, carte des réglages, page des réglages, engrenage";
 "settingsPlaceWordsSize" = "zoom, échelle, taille du texte, plus grand, plus petit";
 "settingsPlaceWordsSound" = "son, audio, musique";
 "settingsPlaceWordsStartAtLogin" = "démarrage, lancer, ouvrir, allumer";
@@ -6599,6 +6636,9 @@
 "settingsProjectsNameDescription" = "Votre projet garde sa clé et son historique.";
 "settingsProjectsNameLabel" = "Nom du projet";
 "settingsProjectsNone" = "Pas encore de projet";
+"settingsProjectsOrganization" = "Organisation";
+"settingsProjectsOrganizationDescription" = "Les projets de %1$@ partagent un groupe portant ce nom sur la page d’accueil quand l’animation de l’équipage est groupée par projet. Laissez vide pour utiliser %1$@.";
+"settingsProjectsOrganizationLabel" = "Nom de l’organisation";
 "settingsProjectsOrigin" = "Où il est hébergé";
 "settingsProjectsOriginDescription" = "Saisissez l’adresse vers laquelle pointe votre dossier, ou laissez vide pour %1$@.";
 "settingsProjectsOriginLabel" = "Là où le projet est hébergé";
@@ -6860,6 +6900,7 @@
 "settingsSecretsCrewOffNix" = "Installez Infinitary dans la configuration système de NixOS plutôt que dans un profil utilisateur : cela installe la confirmation.";
 "settingsSecretsCrewOffNoDesktop" = "Cet ordinateur n’a pas de bureau sur son propre écran, où polkit pourrait vous le demander. Configurez plutôt un téléphone, un Mac ou un PC Windows pour approuver l’utilisation des secrets : sur un ordinateur qui contrôle votre second, activez Approuve l’utilisation des secrets sur la ligne de cet appareil dans Réglages → Appareils.";
 "settingsSecretsCrewOffNoPassword" = "Votre compte Windows n’a pas de mot de passe : Windows n’a donc rien à vous demander. Définissez un mot de passe dans Paramètres Windows, Comptes, Options de connexion, où vous pouvez aussi configurer Windows Hello.";
+"settingsSecretsCrewOffNoSensor" = "Cet ordinateur n’a pas de capteur Touch ID, et Secrets n’accepte que Touch ID pour confirmer que c’est vous, jamais le mot de passe. Sur un Mac avec puce Apple, jumelez un Magic Keyboard avec Touch ID pour confirmer avec celui-ci.";
 "settingsSecretsCrewOffNote" = "Désactivé tant que cet ordinateur ne peut pas confirmer que c’est vous";
 "settingsSecretsCrewOffNoteThere" = "Désactivé tant que %1$@ ne peut pas confirmer que c’est vous";
 "settingsSecretsCrewOffOther" = "Lancez Infinitary depuis votre propre session de bureau ouverte, où il peut confirmer que c’est vous.";

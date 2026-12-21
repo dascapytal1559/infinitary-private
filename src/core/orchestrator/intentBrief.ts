@@ -1088,8 +1088,14 @@ export function codeElsewhereLine({ repository, change, merged }: CodeElsewhere)
  */
 export type ServedReport = { taskId: string; eventId: number; text: string };
 
-/** A brief in pieces: host text, or a report's text off the record. */
-export type BriefPart = string | ServedReport;
+/**
+ * Words from outside, served whole and never kept on the record: the receipt
+ * holds `kept` in their place.
+ */
+export type ServedUnkept = { text: string; kept: string };
+
+/** A brief in pieces: host text, a report's text off the record, or words the record never keeps. */
+export type BriefPart = string | ServedReport | ServedUnkept;
 
 export function briefText(parts: readonly BriefPart[]): string {
   return parts.map((part) => (typeof part === "string" ? part : part.text)).join("");

@@ -10,12 +10,14 @@ import { Badge } from "../design";
 export const FORK_SETTINGS: Readonly<Record<string, "row" | "heading">> = {
   "dependency-arrows": "heading",
   "left-side": "heading",
-  // A project page's Icon row has no Settings place; this names it for the list.
+  // A project page's rows have no Settings place; these name them for the list.
   "project-icon": "row",
+  "project-organization": "row",
   "phone-push-key": "row",
   "project-labels": "row",
   "queued-rows": "heading",
   "right-side": "heading",
+  "settings-place": "row",
   "theme-follow": "row",
 };
 

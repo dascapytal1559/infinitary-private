@@ -23,7 +23,7 @@ source:
   "#your-phones-own-theme":
     "464efd558fc45bb5"
   "#group-the-crew-animation":
-    "ea370adce6ab81f4"
+    "c1a9736a5e3b9528"
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
@@ -165,6 +165,7 @@ iPhone や iPad の設定 → 外観 → **乗組員のアニメーションの�
 コンピューターとほかのデバイスはそれぞれの選択を保ち、届かないコンピューターの乗組員はそのコンピューターのそばに残ります。
 最初はコンピューターの選択から始まります。
 その下の **プロジェクトの表示** では、これらのグループに **アイコン** か **名前** を選びます。これも端末ごとの設定です。
+プロジェクトごとにまとめると、同じ GitHub 組織のプロジェクトは組織の名前を囲む一つのグループになります。名前を押すとその乗組員だけが明るくなり、もう一度押すと全員が明るくなります。
 
 ## 開いた折りたたみ式 iPhone でカードを読む {#read-a-card-on-an-open-foldable-iphone}
 

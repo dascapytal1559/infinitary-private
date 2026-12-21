@@ -14,6 +14,7 @@ import { slotSchema } from "./modelSlots";
 import { modelSwitchViewSchema } from "./modelSwitch";
 import { personalReadSchema } from "./personalSet";
 import { placementSnapshotSchema } from "./placement";
+import { projectOrganizationSchema } from "./projectOrganizations";
 import { reasoningSchema } from "./reasoning";
 import { repoDeliverySchema, repoKindSchema } from "./repos";
 import { captainActionSchema, requiredActionStatusSchema } from "./requiredActions";
@@ -808,6 +809,12 @@ export const projectViewSchema = z.object({
    * Absent while it has none, and on an older home.
    */
   icon: z.string().optional(),
+  /**
+   * The organization the project belongs to where it lives
+   * (docs/crew-orbits.md, "Organization groups"). Absent for a person's own
+   * project, until the host has said which its owner is, and on an older home.
+   */
+  organization: projectOrganizationSchema.optional(),
   /**
    * The project's own tags, alphabetical (docs/task-tags.md). Absent while
    * it has none, and on an older home.

@@ -64,7 +64,7 @@ async function setup() {
   });
   inbox.wakeThrough({
     dropped: () => scheduler.lookNow(INBOX_ID),
-    listening: () => scheduler.listeners(INBOX_ID),
+    listening: (source) => scheduler.listeners(INBOX_ID, { source }),
     // The rule the app adds on turning on is the journey's (tests/e2e/integrations-inbox.spec.ts).
     added: () => {},
   });
@@ -307,6 +307,53 @@ describe("the inbox", () => {
     const again: OldNameWarning[] = [];
     restart().warnOldNameThrough((raisedCard) => again.push(raisedCard));
     expect(again).toEqual([]);
+  });
+
+  // The approved plan for rules that start a task: "The inbox event gains a source filter, so a
+  // voice journal note starts nothing. Rules without the filter behave as now."
+  it("wakes a rule held to one source on that source's events alone, and one without it on all", async () => {
+    const { integrations, scheduler, inbox, run, served } = await setup();
+    await integrations.signIn(INBOX_ID);
+    const spec = { kind: "event", integration: INBOX_ID, event: "event_arrived" } as const;
+    expect(() =>
+      scheduler.create(
+        { ...spec, filter: { source: "order alerts" } },
+        "Read it.",
+        true,
+        "Two words",
+      ),
+    ).toThrow("A source is one word of letters, digits and . _ : @ / + -, at most 128 characters.");
+    const alerts = { ...spec, filter: { source: "order-alerts" } };
+    scheduler.create(alerts, "Weigh this alert.", true, "Alerts");
+    scheduler.create(spec, "Read this note.", true, "Every note");
+    await scheduler.settled();
+
+    // The receipt counts only the rules that take the note's source.
+    expect(run(["note", "--source", "voice-journal", "Water the plants"]).data).toMatchObject({
+      listening: 1,
+    });
+    await scheduler.settled();
+    expect(served()).toHaveLength(1);
+    expect(served()[0]).toContain("Read this note.");
+
+    expect(run(["note", "--source", "order-alerts", "Error rate 12%"]).data).toMatchObject({
+      listening: 2,
+    });
+    await scheduler.settled();
+    const alerted = served().filter((words) => words.includes("Weigh this alert."));
+    expect(alerted).toHaveLength(1);
+    expect(alerted[0]).toContain("Error rate 12%");
+    expect(alerted[0]).not.toContain("Water the plants");
+
+    // A thread and a follow-up are refused in the caller's own terms, and record nothing.
+    const kept = inbox.door.receipts(0).receipts.length;
+    expect(() => inbox.door.note({ text: "Cleared", thread: "two words" })).toThrow(
+      "The thread is one word of letters, digits and . _ : @ / + -, at most 128.",
+    );
+    expect(() => inbox.door.note({ text: "Cleared", followUp: true })).toThrow(
+      "A follow-up needs the thread it follows: name it with --thread.",
+    );
+    expect(inbox.door.receipts(0).receipts).toHaveLength(kept);
   });
 
   // INF-1567, the captain's direction C: "the switch is the pause, and Delete moves to Data".

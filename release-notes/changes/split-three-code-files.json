@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "split-three-code-files",
+      "reason": "Move the phone computer sheet, the limits baseline and the keyboard command types into files of their own so three files sit under the size warning line; no app behavior changes."
+    }
+  ]
+}

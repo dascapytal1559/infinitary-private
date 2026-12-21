@@ -403,6 +403,8 @@
 "automationDaysWeekdays" = "По будням";
 "automationDaysWeekends" = "По выходным";
 "automationEventsSkipped" = "Пропущенные события";
+"automationFilterSource" = "Источник (одно слово, пусто — любой)";
+"automationFollowUpNoTask" = "Это было продолжение, а для его переписки не было открытой задачи, поэтому задача не запущена.";
 "automationKeptOffer" = "Автоматизация теперь отвечает на «%2$@» вариантом «%1$@», без карточки — %3$@";
 "automationLooksFailing" = "С %1$@ все попытки найти новые события не удаются, поэтому до вашего старпома ничего нового не доходит. Автоматизация снова заработает сама, как только попытка удастся.";
 "automationLooksFailingAnswer" = "Последний ответ: %1$@";
@@ -414,9 +416,17 @@
 "automationPanelUnreadable" = "Сейчас не удаётся прочитать ваши автоматизации.";
 "automationPanelUnreadableSummary" = "не удаётся прочитать";
 "automationRunAlsoSkipped" = "пропущено: %1$@";
+"automationRunByItself" = "Эта автоматизация обработала это сама, без вашего старпома.";
 "automationRunFound" = "Найдено: %1$@";
 "automationRunSkippedState" = "Пропущен";
 "automationScreenedNote" = "Не отправлено вашему старпому: модель решений сочла, что эти события явно не соответствуют условию «Только если» этой автоматизации.";
+"automationSourceOneWord" = "Источник — это одно слово из латинских букв, цифр и . _ : @ / + -, не длиннее 128 символов.";
+"automationStartTaskNeedsEvent" = "Запустить задачу может только автоматизация, которая срабатывает, когда что-то происходит.";
+"automationStartTaskNeedsProject" = "Выберите проект, к которому относятся её задачи.";
+"automationStartTaskNoOnlyIf" = "Автоматизация, которая запускает задачу, запускает её на каждое событие. Сначала очистите «Только если».";
+"automationStartTaskNoRepository" = "В этом проекте нет репозитория, поэтому задачу в нём создать нельзя. Выберите другой проект.";
+"automationStartTaskUpdateApp" = "Эта автоматизация запускает задачу, а эта версия приложения не умеет это показывать. Обновите приложение, чтобы её изменить.";
+"automationStartTaskUpdateHome" = "Прежде чем поручать автоматизации запуск задачи, обновите Infinitary на компьютере, где живёт ваш старпом.";
 "automationStartedTask" = "Запущено в ответ на автоматизацию «%1$@»";
 "automationStartedTaskUnnamed" = "Запущено в ответ на автоматизацию";
 "automationStateCompleted" = "Готово";
@@ -424,6 +434,21 @@
 "automationStateEnabled" = "Работает";
 "automationStateFailing" = "Сбои";
 "automationStatePaused" = "На паузе";
+"automationTaskGets" = "Член экипажа получит";
+"automationTaskKind" = "Вид работы";
+"automationTaskKindAnswer" = "Ответить, ничего не меняя";
+"automationTaskKindChange" = "Внести изменение";
+"automationTaskMissed" = "Если приложение Infinitary закрыто или компьютер спит, всё, что пришло за это время, запустит свои задачи, когда работа возобновится.";
+"automationTaskMissedThere" = "Если приложение Infinitary на компьютере %1$@ закрыто или компьютер спит, всё, что пришло за это время, запустит свои задачи, когда работа возобновится.";
+"automationTaskPrompt" = "Сообщение члену экипажа";
+"automationTaskRules" = "Правила для задачи";
+"automationTaskRulesPlaceholder" = "По одному правилу в строке";
+"automationTaskSends" = "Это сообщение и событие уходят в вашу подписку на ИИ в разговоре новой задачи. Задача начинается сразу и следует настройкам своего проекта.";
+"automationTaskWritePrompt" = "Напишите, что сказать члену экипажа.";
+"automationThen" = "Затем";
+"automationThenFirstMate" = "Разбудить старпома";
+"automationThenTask" = "Запустить задачу";
+"automationThenTaskNote" = "Каждое событие само запускает задачу, без вашего старпома. Более позднее событие той же переписки попадает в задачу, которая для неё ещё открыта.";
 "automationWaitsFor" = "Только если";
 "automationWaitsForNote" = "Ваш старпом реагирует только на события, которые этому соответствуют. Пока в Настройках включён отбор событий, событие, которое явно этому не соответствует, минует вашего старпома, но всё равно попадает в историю этой автоматизации.";
 "automationWaitsForPlaceholder" = "Любое событие";
@@ -4343,6 +4368,7 @@
 "recordGoCaptain" = "вы дали добро кнопкой «Запустить»";
 "recordGoFirstmate" = "ваш старпом дал добро";
 "recordGoQueued" = "вы поставили её в очередь, и она получит добро, когда закончится ожидание";
+"recordGoRule" = "добро дала включённая вами автоматизация";
 "recordHandoffDecided" = "Приложение отправило выбор с карточки ревьюера члену экипажа после того, как ревью закрылось.";
 "recordHandoffDecision" = "Приложение отправило выбор с карточки ревьюера члену экипажа.";
 "recordHandoffHeld" = "Приложение задержало передачу ревью на версии %1$@, пока член экипажа не смог её принять.";
@@ -4436,6 +4462,8 @@
 "recordStart" = "Запустить";
 "recordStartAgain" = "Запустить снова";
 "recordStarted" = "%1$@ начал работу.";
+"recordStartedByRule" = "Запущена автоматизацией «%1$@»";
+"recordStartedByUnnamedRule" = "Запущена автоматизацией";
 "recordStartedCrewmate" = "Член экипажа начал работу.";
 "recordStartedCrewmateOn" = "Член экипажа начал работу на модели %1$@.";
 "recordStartedOn" = "%2$@ начал работу на модели %1$@.";
@@ -4596,6 +4624,7 @@
 "secretsApprovalAskedApp" = "Запрос от самого Infinitary, а не от задачи.";
 "secretsApprovalCannotConfirm" = "Этот компьютер не может подтвердить, что это вы, поэтому кнопки «Разрешить» здесь нет, и ни один телефон, Mac или ПК с Windows не одобряет использование секретов. В Linux такое подтверждение устанавливает пакет .deb или .rpm; AppImage этого не умеет.";
 "secretsApprovalCannotConfirmNoPassword" = "Этот компьютер не может подтвердить, что это вы, поэтому кнопки «Разрешить» здесь нет, и ни один телефон, Mac или ПК с Windows не одобряет использование секретов. У вашей учётной записи Windows нет пароля: задайте его в разделе Параметры Windows → Учётные записи → Варианты входа.";
+"secretsApprovalCannotConfirmNoSensor" = "Этот компьютер не может подтвердить, что это вы, поэтому кнопки «Разрешить» здесь нет, и ни один телефон, Mac или ПК с Windows не одобряет использование секретов. У этого Mac нет датчика Touch ID: если он с чипом Apple, подключите Magic Keyboard с Touch ID, чтобы подтверждать с его помощью.";
 "secretsApprovalChanged" = "Что-то из того, что использует этот запрос, изменилось, поэтому ничего не запущено. Член экипажа может запросить снова.";
 "secretsApprovalChecked" = "Всё, что было проверено";
 "secretsApprovalComputer" = "На компьютере";
@@ -4694,6 +4723,7 @@
 "secretsBringPicks" = "Отметьте секреты, которые нужно перенести";
 "secretsBringReplaces" = "Уже есть в Секретах, версия %1$@. Отметьте, чтобы заменить.";
 "secretsDeny" = "Не сейчас";
+"secretsDevicesNeedsTouchId" = "%1$@ сможет одобрять только с Touch ID. На Mac с чипом Apple подключите Magic Keyboard с Touch ID.";
 "secretsDevicesNeedsWindowsHello" = "%1$@ сможет одобрять только после настройки Windows Hello. На %1$@ настройте PIN-код, отпечаток пальца или распознавание лица в разделе Параметры Windows → Учётные записи → Варианты входа.";
 "secretsEnrollConfirmHere" = "Система попросит подтвердить.";
 "secretsEnrollConfirmOn" = "%2$@ не может подтвердить, что это вы, поэтому подтвердите это на %1$@: он запросит собственное подтверждение.";
@@ -4705,6 +4735,7 @@
 "secretsKeySaveTitle" = "Сохранить отдельный ключ восстановления";
 "secretsMacConfirmBring" = "передать сохранённые ключи программе один раз, чтобы перенести секреты на компьютере %1$@";
 "secretsMacHomeCannotConfirm" = "%2$@ не может подтвердить, что это вы, поэтому разрешите это использование на %1$@.";
+"secretsMacNoTouchId" = "Этот Mac не может одобрять использование секретов, пока у него нет Touch ID. На Mac с чипом Apple подключите Magic Keyboard с Touch ID или разрешите это использование на %1$@.";
 "secretsMacSaveOnHomeTask" = "Сохраните решение на %1$@. Этот компьютер может разрешить только в этот раз или для этой задачи.";
 "secretsMoveReasonApprovers" = "Перенести Секреты вашего старпома и устройства, одобряющие их использование, на устройство %1$@ в запечатанном виде, чтобы открыть их могло только устройство %1$@.";
 "secretsMoveReplaceReason" = "Использовать Секреты, которые старпом принёс с прежнего компьютера, заменить значения, сохранённые на этом компьютере, сбросить все сохранённые разрешения и оставить одобряющие устройства, которые он принёс.";
@@ -4835,6 +4866,10 @@
 "settingsAppearanceProjectLabelsDescription" = "Как проекты отображаются на главном экране, когда экипаж сгруппирован по проектам.";
 "settingsAppearanceProjectLabelsIcons" = "Значки";
 "settingsAppearanceProjectLabelsNames" = "Названия";
+"settingsAppearanceSettingsPlace" = "Где открываются настройки";
+"settingsAppearanceSettingsPlaceCard" = "Карточка";
+"settingsAppearanceSettingsPlaceDescription" = "Развёрнутой карточкой над полем сообщения или на всё окно.";
+"settingsAppearanceSettingsPlaceWindow" = "Всё окно";
 "settingsAppearanceSideBySide" = "Показывать виды рядом в широких окнах";
 "settingsAppearanceSideBySideDescription" = "В широком окне список, карточка и разговор показываются колонками.";
 "settingsAppearanceSize" = "Размер";
@@ -5015,6 +5050,7 @@
 "settingsAutomationStoppedWhen" = "Ждёт, пока её интеграцию снова выберут";
 "settingsAutomationSun" = "Вс";
 "settingsAutomationSunday" = "Воскресенье";
+"settingsAutomationTaskEventPreview" = "- (событие, запустившее задачу)";
 "settingsAutomationThu" = "Чт";
 "settingsAutomationThursday" = "Четверг";
 "settingsAutomationTimeOfDay" = "Время суток";
@@ -6318,6 +6354,7 @@
 "settingsPlaceWordsProjectLabels" = "значки, названия, названия проектов, анимация экипажа";
 "settingsPlaceWordsPurge" = "удалить, стереть, очистить, место на диске";
 "settingsPlaceWordsReset" = "начать заново, стереть, заводские";
+"settingsPlaceWordsSettingsPlace" = "всё окно, полный экран, карточка настроек, страница настроек, шестерёнка";
 "settingsPlaceWordsSize" = "масштаб, увеличение, размер текста, больше, меньше";
 "settingsPlaceWordsSound" = "звук, аудио, музыка";
 "settingsPlaceWordsStartAtLogin" = "автозапуск, запуск, открыть, загрузка";
@@ -6599,6 +6636,9 @@
 "settingsProjectsNameDescription" = "Ваш проект сохраняет свой префикс задач и историю.";
 "settingsProjectsNameLabel" = "Название проекта";
 "settingsProjectsNone" = "Проектов пока нет";
+"settingsProjectsOrganization" = "Организация";
+"settingsProjectsOrganizationDescription" = "Проекты %1$@ образуют на главной странице одну группу с этим названием, когда анимация экипажа сгруппирована по проектам. Оставьте пустым, чтобы использовать %1$@.";
+"settingsProjectsOrganizationLabel" = "Название организации";
 "settingsProjectsOrigin" = "Где размещён";
 "settingsProjectsOriginDescription" = "Введите адрес, на который указывает ваша папка, или оставьте поле пустым, если проект хранится только локально (%1$@).";
 "settingsProjectsOriginLabel" = "Где размещён проект";
@@ -6860,6 +6900,7 @@
 "settingsSecretsCrewOffNix" = "Установите Infinitary в системной конфигурации NixOS, а не в профиле пользователя: так устанавливается это подтверждение.";
 "settingsSecretsCrewOffNoDesktop" = "У этого компьютера нет рабочего стола на собственном экране, где polkit мог бы вас спросить. Вместо этого настройте телефон, Mac или ПК с Windows, который будет одобрять использование секретов: на компьютере, который управляет вашим старпомом, включите «Одобряет использование секретов» в строке этого устройства в разделе Настройки → Устройства.";
 "settingsSecretsCrewOffNoPassword" = "У вашей учётной записи Windows нет пароля, поэтому Windows нечего у вас спросить. Задайте пароль в разделе Параметры Windows → Учётные записи → Варианты входа; там же можно настроить Windows Hello.";
+"settingsSecretsCrewOffNoSensor" = "У этого компьютера нет датчика Touch ID, а Секреты принимают только Touch ID как подтверждение, что это вы, и никогда пароль. На Mac с чипом Apple подключите Magic Keyboard с Touch ID, чтобы подтверждать с его помощью.";
 "settingsSecretsCrewOffNote" = "Выключено, пока этот компьютер не сможет подтвердить, что это вы";
 "settingsSecretsCrewOffNoteThere" = "Выключено, пока компьютер %1$@ не сможет подтвердить, что это вы";
 "settingsSecretsCrewOffOther" = "Запускайте Infinitary из своего сеанса рабочего стола, в который вы вошли: там приложение может подтвердить, что это вы.";

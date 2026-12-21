@@ -12,7 +12,14 @@ type ProjectHandlers = {
 export function projectHandlers(
   services: Pick<
     CoreServices,
-    "taskProtocol" | "repos" | "tasks" | "tagging" | "firstmate" | "captainPlaces" | "projectIcons"
+    | "taskProtocol"
+    | "repos"
+    | "tasks"
+    | "tagging"
+    | "firstmate"
+    | "captainPlaces"
+    | "projectIcons"
+    | "projectOrganizations"
   >,
 ): ProjectHandlers {
   return {
@@ -20,6 +27,7 @@ export function projectHandlers(
     "inf:projects:rename": (projectId, name) => renameProject(services, projectId, name),
     "inf:projects:icon": (hash) => services.projectIcons.read(hash),
     "inf:projects:set-icon": (projectId, source) => services.projectIcons.set(projectId, source),
+    "inf:projects:name-organization": (id, name) => services.projectOrganizations.name(id, name),
     "inf:projects:tags": (change) => services.tasks.changeProjectTags(change),
     // Automatic tagging starts after the record opens; until then no check has counts.
     "inf:projects:tag-checks": (read) => services.tagging?.tagger.views(read) ?? [],

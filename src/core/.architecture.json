@@ -1635,12 +1635,12 @@
     {
       "from": "integrations",
       "to": "shared",
-      "why": "reads integration kinds and shapes"
+      "why": "reads integration kinds and shapes and organization scopes"
     },
     {
       "from": "knowledge",
       "to": "shared",
-      "why": "reads knowledge limits"
+      "why": "reads knowledge limits and organization scopes"
     },
     {
       "from": "models",

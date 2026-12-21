@@ -64,6 +64,7 @@ import {
   runPromptTitle,
   runStateWords,
   runWords,
+  startTaskFacts,
 } from "./automationWords";
 import {
   type OneActiveSeat,
@@ -592,6 +593,18 @@ function pendingFacts(rule: AutomationRule): PhoneFact[] {
   ];
 }
 
+/** The filters an event rule is held to, by the field's own words; a field left empty says nothing. */
+function filterFacts(
+  rule: AutomationRule,
+  listened: ReturnType<typeof listenedOf>,
+): { term: string; value: string }[] {
+  const filter = rule.spec.kind === "event" ? (rule.spec.filter ?? {}) : {};
+  return (listened?.filters ?? []).flatMap((field) => {
+    const value = filter[field.name];
+    return value ? [{ term: field.label, value }] : [];
+  });
+}
+
 /** One rule's page: what it is, the prompt as the first mate gets it, its one action and its runs. */
 export function automationRulePage(input: RuleInput): PhoneRule {
   const { rule, home, now } = input;
@@ -605,6 +618,7 @@ export function automationRulePage(input: RuleInput): PhoneRule {
     rule.prompt,
     rule.spec.kind === "once" ? [rule.spec.at] : dates,
     now,
+    rule.startTask !== undefined,
   );
   const action = ruleAction(rule);
   const listened = listenedOf(rule, input.integrations);
@@ -641,7 +655,10 @@ export function automationRulePage(input: RuleInput): PhoneRule {
       ...(rule.spec.kind === "event" && rule.spec.waitsFor
         ? [{ term: m.automationWaitsFor(), value: rule.spec.waitsFor }]
         : []),
+      // Only the fields it is held to: an event's others are its own to word.
+      ...filterFacts(rule, listened),
       { term: m.settingsAutomationProject(), value: ruleProjectWords(rule.projectId, projects) },
+      ...startTaskFacts(rule.startTask),
       // The state above already says why a rule has no next run.
       ...(runsNext(rule)
         ? [{ term: PHONE_SETTINGS_WORDS.nextRun, value: automationNextWords(rule) }]
@@ -652,7 +669,13 @@ export function automationRulePage(input: RuleInput): PhoneRule {
       // The prompt names its scheduled time from the next dates, so it waits for them.
       ...(input.dates === null
         ? []
-        : [{ term: m.settingsAutomationFirstMateGets(), value: prompt, prompt: true as const }]),
+        : [
+            {
+              term: rule.startTask ? m.automationTaskGets() : m.settingsAutomationFirstMateGets(),
+              value: prompt,
+              prompt: true as const,
+            },
+          ]),
       ...pendingFacts(rule),
     ],
     ...(action ? { action } : {}),
@@ -661,7 +684,14 @@ export function automationRulePage(input: RuleInput): PhoneRule {
           review: {
             title: m.settingsAutomationTurnOnQuestion(),
             facts: reviewFacts(
-              { spec: rule.spec, dates, prompt, projectId: rule.projectId, listened },
+              {
+                spec: rule.spec,
+                dates,
+                prompt,
+                projectId: rule.projectId,
+                listened,
+                startTask: rule.startTask,
+              },
               projects,
               home,
             ),

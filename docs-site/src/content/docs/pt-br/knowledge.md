@@ -3,9 +3,9 @@ source:
   start:
     "06c6b7f235bc30f6"
   "#give-a-standing-direction":
-    "1d1c98caa898cc42"
+    "ca238a48d9b35549"
   "#who-follows-a-direction":
-    "452ad73bf8c2e39a"
+    "7d6b048ae5e5af41"
   "#see-change-or-retire-a-direction":
     "c72ca1e9bfbb664d"
   "#tell-your-first-mate-about-yourself":
@@ -15,7 +15,7 @@ source:
   "#concepts-and-findings":
     "2ed5abcb78e5f680"
   "#open-knowledge":
-    "46631a57175b415e"
+    "84aabad0392aa244"
   "#where-it-is-kept":
     "092b0ef4921aa357"
 title: Conhecimento
@@ -56,10 +56,15 @@ Uma diretriz é para uma destas opções, que diz quem a lê:
 
 - **Em todo lugar**: seu imediato a lê, e também cada tripulante em cada projeto, inclusive os projetos que você adicionar depois.
 - **Só o imediato**: seu imediato a lê, e nenhum tripulante.
+- Uma organização: seu imediato a lê, e também todo tripulante nas tarefas dos projetos que pertencem a essa organização do GitHub, listada com o nome que o grupo dela tem no Início.
 - Um projeto: seu imediato a lê, e também todo tripulante nas tarefas desse projeto.
 
 Para ampliar uma diretriz que você guardou antes, peça ao seu imediato com as suas palavras, como “guarde essa regra em todo lugar”.
 Ele move a diretriz e mantém o histórico dela.
+Mover uma diretriz para uma organização também precisa das suas palavras ou do seu clique.
+
+Uma diretriz guardada para uma organização continua com ela quando você renomeia o grupo.
+Um projeto cujo endereço passa para outro dono deixa de lê-la.
 
 Uma regra sobre como o código do próprio projeto é escrito, testado ou enviado em commit não é guardada como diretriz.
 Seu imediato pede a um tripulante que a escreva nos documentos do próprio projeto, para que ela fique junto do código.
@@ -67,7 +72,7 @@ Seu imediato pede a um tripulante que a escreva nos documentos do próprio proje
 ## Quem segue uma diretriz {#who-follows-a-direction}
 
 - Seu imediato lê todas as diretrizes ativas, toda vez que trabalha.
-- Um tripulante lê as diretrizes de **Em todo lugar** e as do projeto da tarefa dele.
+- Um tripulante lê as diretrizes de **Em todo lugar**, as do projeto da tarefa dele e as da organização a que esse projeto pertence.
 - Uma diretriz **Só o imediato** fica com seu imediato, e nenhum tripulante a lê.
 
 Uma diretriz com as suas próprias palavras é marcada como **Instrução**, e sua tripulação a segue como uma instrução sua.
@@ -75,7 +80,7 @@ Uma guardada a partir de qualquer outra origem é marcada como **Conselho**, que
 Nenhuma diretriz permite mais do que as próprias palavras dizem.
 Uma diretriz permite algo, como um passo que não precisa perguntar, só enquanto as palavras atuais dela foram ouvidas de você: no que você disse ao seu imediato, em um cartão ou na aba **Tripulante** de uma tarefa.
 Uma que seu imediato guardou ou reescreveu sem as suas palavras orienta sua tripulação, mas sozinha não permite nada.
-Seu imediato também pode deixar uma tarefa seguir sem perguntar a você, até onde alcança uma diretriz que você disse para o projeto dela ou para **Em todo lugar**; assim que você muda ou desativa essa diretriz, a tarefa volta a perguntar a você.
+Seu imediato também pode deixar uma tarefa seguir sem perguntar a você, até onde alcança uma diretriz que você disse para o projeto dela, para a organização desse projeto ou para **Em todo lugar**; assim que você muda ou desativa essa diretriz, a tarefa volta a perguntar a você.
 Depois de atualizar de uma versão que não anotava isso, seu imediato pergunta uma única vez, em um cartão, quais das suas diretrizes foram ditas por você, e as que você marcar contam como ouvidas.
 
 ## Ver, mudar ou desativar uma diretriz {#see-change-or-retire-a-direction}
@@ -143,7 +148,7 @@ Pressione **Abrir Conhecimento** no topo do painel **Conhecimento**, ou procure 
 O Conhecimento se abre no próprio cartão, com quatro abas:
 
 - **Diretrizes**: todas as diretrizes.
-  **Projeto** filtra a lista para um escopo, como **Em todo lugar**, **Só o imediato** ou um projeto.
+  **Projeto** filtra a lista para um escopo, como **Em todo lugar**, **Só o imediato**, uma organização ou um projeto.
   **Todos os projetos** mostra todas de novo.
 - **Grafo**: seus conceitos, desenhados em três dimensões.
   Uma seta contínua é uma afirmação que uma constatação faz de uma ideia para outra, e uma linha tracejada liga duas ideias que vale a pena ler juntas.

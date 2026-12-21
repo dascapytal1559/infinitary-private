@@ -1,5 +1,6 @@
 import type { KeptFileRef } from "@shared/attachments";
 import type { CardAsked } from "@shared/cards";
+import { type Said, said, saidLine } from "@shared/i18n/said";
 import { type AskRecord, askReceipt } from "../storage/askStore";
 import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -23,6 +24,11 @@ export type SavedOrigin =
       name?: string;
       /** The run it answered (`schedule_runs.id`); absent on an origin saved before runs were kept with it. */
       run?: number;
+      /**
+       * Set when the rule itself started the task (docs/automation.md, "A rule that starts a
+       * task"), naming the event by its one-word facts alone: the event's words stay on the run.
+       */
+      started?: StartedBy;
     }
   | {
       kind: "chose";
@@ -34,6 +40,9 @@ export type SavedOrigin =
       keptFiles?: KeptFileRef[];
     }
   | { kind: "report"; taskId: string; words?: RelayedWords };
+
+/** The event a rule started a task for: its id, the word its sender named it by and its thread. */
+export type StartedBy = { event: string; ref?: string; thread?: string };
 
 export type AutomationOrigin = Extract<SavedOrigin, { kind: "automation" }>;
 
@@ -92,8 +101,29 @@ export function sameRun(a: AutomationOrigin, b: AutomationOrigin): boolean {
   return a.ruleId === b.ruleId && a.run === b.run;
 }
 
-/** The automation run one event names: its saved automation origin, or the run kept beside another. */
+/**
+ * The automation run one event names: its saved automation origin, or the run kept beside another.
+ * It leaves out `started`, so work that copies the run from a task a rule started never answers for
+ * that task's thread (`ruleStartOf` alone reads it).
+ */
 export function savedRunOf(event: TaskEvent): AutomationOrigin | undefined {
+  const named = namedRunOf(event);
+  if (!named?.started) return named;
+  const { started: _started, ...run } = named;
+  return run;
+}
+
+/** The run a rule started this event's task for, with the event it names (`StartedBy`). */
+export function ruleStartOf(
+  event: TaskEvent,
+): (AutomationOrigin & { started: StartedBy }) | undefined {
+  const named = namedRunOf(event);
+  return named && typeof named.started?.event === "string"
+    ? { ...named, started: named.started }
+    : undefined;
+}
+
+function namedRunOf(event: TaskEvent): AutomationOrigin | undefined {
   const saved = savedOriginOf(event);
   if (saved?.kind === "automation") return saved;
   if (event.kind !== "note") return undefined;
@@ -106,8 +136,21 @@ export function savedRunOf(event: TaskEvent): AutomationOrigin | undefined {
     : undefined;
 }
 
-/** The saved origin's timeline line. */
-export function originNoteText(origin: SavedOrigin, reporter?: string): string {
+/** The saved origin's timeline line, with its fact where the catalog words it. */
+export function originNoteLine(
+  origin: SavedOrigin,
+  reporter?: string,
+): { text: string; said?: Said } {
+  if (origin.kind !== "automation" || !origin.started)
+    return { text: originNoteText(origin, reporter) };
+  return saidLine(
+    origin.name
+      ? said("recordStartedByRule", { name: origin.name })
+      : said("recordStartedByUnnamedRule"),
+  );
+}
+
+function originNoteText(origin: SavedOrigin, reporter?: string): string {
   switch (origin.kind) {
     case "automation":
       return origin.name

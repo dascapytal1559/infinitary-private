@@ -403,6 +403,8 @@
 "automationDaysWeekdays" = "Weekdays";
 "automationDaysWeekends" = "Weekends";
 "automationEventsSkipped" = "Events skipped";
+"automationFilterSource" = "Source (one word, empty for any)";
+"automationFollowUpNoTask" = "This was a follow-up, and no task was open for its thread, so no task started.";
 "automationKeptOffer" = "Automation now answers “%2$@” with “%1$@”, with no card - %3$@";
 "automationLooksFailing" = "Every look for new events has failed since %1$@, so nothing new reaches your first mate. It runs again by itself once a look works.";
 "automationLooksFailingAnswer" = "The newest answer: %1$@";
@@ -414,9 +416,17 @@
 "automationPanelUnreadable" = "Your automations cannot be read right now.";
 "automationPanelUnreadableSummary" = "cannot be read";
 "automationRunAlsoSkipped" = "%1$@ skipped";
+"automationRunByItself" = "This automation handled it by itself, without your first mate.";
 "automationRunFound" = "Found: %1$@";
 "automationRunSkippedState" = "Skipped";
 "automationScreenedNote" = "Not sent to your first mate: the decision model read these events as plainly not meeting this automation's Only if condition.";
+"automationSourceOneWord" = "A source is one word of letters, digits and . _ : @ / + -, at most 128 characters.";
+"automationStartTaskNeedsEvent" = "Only an automation that runs when something happens can start a task.";
+"automationStartTaskNeedsProject" = "Pick the project its tasks belong to.";
+"automationStartTaskNoOnlyIf" = "An automation that starts a task starts one for every event. Clear Only if first.";
+"automationStartTaskNoRepository" = "This project has no repository, so it cannot hold a task. Pick another project.";
+"automationStartTaskUpdateApp" = "This automation starts a task, which this version of the app cannot show. Update the app to change it.";
+"automationStartTaskUpdateHome" = "Update Infinitary on the computer where your first mate lives before having an automation start a task.";
 "automationStartedTask" = "Started while answering the automation “%1$@”";
 "automationStartedTaskUnnamed" = "Started while answering an automation";
 "automationStateCompleted" = "Done";
@@ -424,6 +434,21 @@
 "automationStateEnabled" = "Running";
 "automationStateFailing" = "Failing";
 "automationStatePaused" = "Paused";
+"automationTaskGets" = "The crewmate gets";
+"automationTaskKind" = "Kind of work";
+"automationTaskKindAnswer" = "Answer, changing nothing";
+"automationTaskKindChange" = "Make a change";
+"automationTaskMissed" = "If Infinitary is closed or the computer is asleep, what arrived meanwhile starts its tasks when it returns.";
+"automationTaskMissedThere" = "If Infinitary is closed on %1$@ or the computer is asleep, what arrived meanwhile starts its tasks when it returns.";
+"automationTaskPrompt" = "Tell the crewmate";
+"automationTaskRules" = "Rules the task keeps";
+"automationTaskRulesPlaceholder" = "One rule on each line";
+"automationTaskSends" = "This prompt and the event go to your AI subscription in the new task's conversation. The task starts at once and follows its project's settings.";
+"automationTaskWritePrompt" = "Write what to tell the crewmate.";
+"automationThen" = "Then";
+"automationThenFirstMate" = "Wake your first mate";
+"automationThenTask" = "Start a task";
+"automationThenTaskNote" = "Each event starts a task by itself, without your first mate. A later event on the same thread goes to the task still open for it.";
 "automationWaitsFor" = "Only if";
 "automationWaitsForNote" = "Your first mate acts only on events that meet this. While the event screen is on in Settings, an event that plainly does not meet this skips your first mate and is still listed in this automation's history.";
 "automationWaitsForPlaceholder" = "Every event";
@@ -4343,6 +4368,7 @@
 "recordGoCaptain" = "your Start gave it the go";
 "recordGoFirstmate" = "your first mate gave it the go";
 "recordGoQueued" = "you queued it, which gives it the go once its waits end";
+"recordGoRule" = "the automation you turned on gave it the go";
 "recordHandoffDecided" = "The app sent the choice on the reviewer's card to the crewmate after the review closed.";
 "recordHandoffDecision" = "The app sent the choice on the reviewer's card to the crewmate.";
 "recordHandoffHeld" = "The app held a review handoff at %1$@ until the crewmate could take it.";
@@ -4436,6 +4462,8 @@
 "recordStart" = "Start";
 "recordStartAgain" = "Start again";
 "recordStarted" = "%1$@ started.";
+"recordStartedByRule" = "Started by the automation “%1$@”";
+"recordStartedByUnnamedRule" = "Started by an automation";
 "recordStartedCrewmate" = "A crewmate started.";
 "recordStartedCrewmateOn" = "A crewmate started on %1$@.";
 "recordStartedOn" = "%2$@ started on %1$@.";
@@ -4596,6 +4624,7 @@
 "secretsApprovalAskedApp" = "Asked by Infinitary itself, not by a task.";
 "secretsApprovalCannotConfirm" = "This computer cannot confirm it is you, so it offers no Allow, and no phone, Mac or Windows PC approves secret uses. On Linux, the .deb or .rpm package installs that confirmation; an AppImage cannot.";
 "secretsApprovalCannotConfirmNoPassword" = "This computer cannot confirm it is you, so it offers no Allow, and no phone, Mac or Windows PC approves secret uses. Your Windows account has no password: set one in Windows Settings, Accounts, Sign-in options.";
+"secretsApprovalCannotConfirmNoSensor" = "This computer cannot confirm it is you, so it offers no Allow, and no phone, Mac or Windows PC approves secret uses. This Mac has no Touch ID sensor: if it has Apple silicon, pair a Magic Keyboard with Touch ID to confirm with it.";
 "secretsApprovalChanged" = "Something this request would use changed, so nothing ran. The crewmate can ask again.";
 "secretsApprovalChecked" = "Everything that was checked";
 "secretsApprovalComputer" = "On computer";
@@ -4694,6 +4723,7 @@
 "secretsBringPicks" = "Tick each secret to bring";
 "secretsBringReplaces" = "Already in Secrets, version %1$@. Tick to replace it.";
 "secretsDeny" = "Not now";
+"secretsDevicesNeedsTouchId" = "%1$@ needs Touch ID before it can approve. On a Mac with Apple silicon, pair a Magic Keyboard with Touch ID.";
 "secretsDevicesNeedsWindowsHello" = "%1$@ needs Windows Hello before it can approve. On %1$@, set up a PIN, fingerprint or face in Windows Settings, Accounts, Sign-in options.";
 "secretsEnrollConfirmHere" = "The system will ask you to confirm.";
 "secretsEnrollConfirmOn" = "%2$@ cannot confirm it is you, so confirm this on %1$@, which asks for its own confirmation.";
@@ -4705,6 +4735,7 @@
 "secretsKeySaveTitle" = "Save the separate recovery key";
 "secretsMacConfirmBring" = "give kept keys to a program once to bring secrets on %1$@";
 "secretsMacHomeCannotConfirm" = "%2$@ cannot confirm it is you, so allow this use on %1$@.";
+"secretsMacNoTouchId" = "This Mac cannot approve Secrets uses until it has Touch ID. On a Mac with Apple silicon, pair a Magic Keyboard with Touch ID, or allow this use on %1$@.";
 "secretsMacSaveOnHomeTask" = "Save a decision on %1$@. This computer can allow only this time or for this task.";
 "secretsMoveReasonApprovers" = "Move your first mate's Secrets and approving devices to %1$@, sealed so only %1$@ can open them.";
 "secretsMoveReplaceReason" = "Use the Secrets your first mate brought from its earlier computer, replace this computer's stored values, reset all saved permissions and keep the approving devices it brought.";
@@ -4835,6 +4866,10 @@
 "settingsAppearanceProjectLabelsDescription" = "How projects appear on Home when you group the crew by project.";
 "settingsAppearanceProjectLabelsIcons" = "Icons";
 "settingsAppearanceProjectLabelsNames" = "Names";
+"settingsAppearanceSettingsPlace" = "Where Settings opens";
+"settingsAppearanceSettingsPlaceCard" = "Card";
+"settingsAppearanceSettingsPlaceDescription" = "As a maximized card above the message box, or over the whole window.";
+"settingsAppearanceSettingsPlaceWindow" = "Whole window";
 "settingsAppearanceSideBySide" = "Show views side by side on wide windows";
 "settingsAppearanceSideBySideDescription" = "On a wide window, the list, the card and the conversation show as columns.";
 "settingsAppearanceSize" = "Size";
@@ -5015,6 +5050,7 @@
 "settingsAutomationStoppedWhen" = "Waiting for its integration to be picked again";
 "settingsAutomationSun" = "Sun";
 "settingsAutomationSunday" = "Sunday";
+"settingsAutomationTaskEventPreview" = "- (the event that started the task)";
 "settingsAutomationThu" = "Thu";
 "settingsAutomationThursday" = "Thursday";
 "settingsAutomationTimeOfDay" = "Time of day";
@@ -6318,6 +6354,7 @@
 "settingsPlaceWordsProjectLabels" = "icons, names, project names, crew animation";
 "settingsPlaceWordsPurge" = "delete, erase, clean up, disk space";
 "settingsPlaceWordsReset" = "start over, erase, factory";
+"settingsPlaceWordsSettingsPlace" = "full window, full screen, settings card, settings page, gear";
 "settingsPlaceWordsSize" = "zoom, scale, text size, bigger, smaller";
 "settingsPlaceWordsSound" = "sound, audio, music";
 "settingsPlaceWordsStartAtLogin" = "startup, launch, open, boot";
@@ -6599,6 +6636,9 @@
 "settingsProjectsNameDescription" = "Your project keeps its key and history.";
 "settingsProjectsNameLabel" = "Project name";
 "settingsProjectsNone" = "No projects yet";
+"settingsProjectsOrganization" = "Organization";
+"settingsProjectsOrganizationDescription" = "%1$@'s projects share one group on the home page when the crew animation is grouped by project, under this name. Leave it empty to use %1$@.";
+"settingsProjectsOrganizationLabel" = "Organization name";
 "settingsProjectsOrigin" = "Where it lives";
 "settingsProjectsOriginDescription" = "Enter the address your folder points at, or leave it empty for %1$@.";
 "settingsProjectsOriginLabel" = "Where the project lives";
@@ -6860,6 +6900,7 @@
 "settingsSecretsCrewOffNix" = "Install Infinitary in your NixOS system configuration instead of a user profile: that installs the confirmation.";
 "settingsSecretsCrewOffNoDesktop" = "This computer has no desktop at its own screen, where polkit could ask you. Set up a phone, Mac or Windows PC to approve secret uses instead: on a computer that controls your first mate, turn on Approves secret uses on that device's row in Settings → Devices.";
 "settingsSecretsCrewOffNoPassword" = "Your Windows account has no password, so Windows has nothing to ask you for. Set a password in Windows Settings, Accounts, Sign-in options, where you can set up Windows Hello too.";
+"settingsSecretsCrewOffNoSensor" = "This computer has no Touch ID sensor, and Secrets takes only Touch ID to confirm it is you, never the password. On a Mac with Apple silicon, pair a Magic Keyboard with Touch ID to confirm with it.";
 "settingsSecretsCrewOffNote" = "Off until this computer can confirm it is you";
 "settingsSecretsCrewOffNoteThere" = "Off until %1$@ can confirm it is you";
 "settingsSecretsCrewOffOther" = "Start Infinitary from your own signed-in desktop session, where it can confirm it is you.";

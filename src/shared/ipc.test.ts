@@ -783,6 +783,9 @@ describe("ipc contract", () => {
       // suns"): a phone or another computer's window draws a project's icon by its hash...
       "inf:projects:icon",
       "inf:projects:list",
+      // The captain's approved plan for organization groups (docs/crew-orbits.md, "Organization
+      // groups"): a project page on any computer names the group its project sits in.
+      "inf:projects:name-organization",
       "inf:projects:rename",
       // ...and Settings -> Projects there changes it, from the picture's bytes or a path on
       // the first mate's computer, as a view's Settings takes a typed path for the connection file.

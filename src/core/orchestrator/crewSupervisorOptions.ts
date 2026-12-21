@@ -936,6 +936,8 @@ export type CrewSupervisorOptions = {
    */
   integrations?: {
     forTask: (taskId: string) => TaskIntegrations;
+    /** Words a rule's event brought reach this task's conversation (`IntegrationsService.noteWords`). */
+    noteWords?: (taskId: string, text: string) => void;
     /** An unsafe data reader's reach, which its typed tools call (`IntegrationsService.forReader`). */
     forReader?: (taskId: string) => TaskIntegrations;
     /**

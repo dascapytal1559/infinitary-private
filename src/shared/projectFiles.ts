@@ -93,6 +93,7 @@ export const PROJECT_FILE_GRANTS = [
   "captainRequested",
   "authority",
   "standingStarts",
+  "startTask",
   "standingAnswers",
   "directions",
   "secrets",

@@ -64,6 +64,7 @@
   "recordGoCaptain": "あなたの開始で開始が許可されました",
   "recordGoFirstmate": "一等航海士が開始を許可しました",
   "recordGoQueued": "あなたが待機に入れたため、待っているものが終わると開始が許可されます",
+  "recordGoRule": "あなたがオンにした自動化が開始を許可しました",
   "recordHandoffCard": {
     "plural": "count",
     "other": "レビューの第{round}ラウンド（{head}）であなたへの質問が{count}件見つかり、アプリがレビュー担当に送ってカードで尋ねるようにしました。"
@@ -209,6 +210,8 @@
   "recordStart": "開始",
   "recordStartAgain": "もう一度開始",
   "recordStarted": "{who} が開始しました。",
+  "recordStartedByRule": "自動化「{name}」が開始しました",
+  "recordStartedByUnnamedRule": "自動化が開始しました",
   "recordStartedCrewmate": "乗組員が開始しました。",
   "recordStartedCrewmateOn": "乗組員が {model} で開始しました。",
   "recordStartedOn": "{who} が {model} で開始しました。",

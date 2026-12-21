@@ -54,6 +54,7 @@ import {
 } from "./ProjectFileSettings";
 import { ProjectIconRow } from "./ProjectIconRow";
 import { ProjectIntegrations } from "./ProjectIntegrations";
+import { ProjectOrganizationRow } from "./ProjectOrganizationRow";
 import { ProjectTags } from "./ProjectTags";
 import { PROJECT_COST_WORDS } from "./projectCostWords";
 import type { GroupProject, ProjectEntry } from "./projectGroups";
@@ -130,7 +131,8 @@ export function ProjectPage({
   const project: GroupProject | null = entry.project;
   const personal = chosen.kind === "personal";
   const name = several ? entry.project.name : chosen.name;
-  const icon = useBoardProjects().find((each) => each.id === project?.id)?.icon;
+  const shown = useBoardProjects().find((each) => each.id === project?.id);
+  const icon = shown?.icon;
   return (
     <div data-project-page={project?.key ?? chosen.id}>
       <Button
@@ -237,6 +239,7 @@ export function ProjectPage({
               />
             )}
             {project && <ProjectIconRow projectId={project.id} name={project.name} hash={icon} />}
+            {shown?.organization && <ProjectOrganizationRow organization={shown.organization} />}
             {project && <ProjectAccounts projectId={project.id} />}
             {project && <ProjectIntegrations projectId={project.id} />}
           </Box>

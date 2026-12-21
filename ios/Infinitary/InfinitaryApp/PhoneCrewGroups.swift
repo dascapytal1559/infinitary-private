@@ -1,8 +1,9 @@
+import CoreGraphics
 import InfinitaryKit
 
 /// Grouping the crew animation (docs/crew-orbits.md, "Grouping the crew"), by project or not at all as this device's
 /// Appearance chooses (`PhoneCrewGrouping`): a port of the desktop's src/renderer/src/character/crew/crewGroups.ts
-/// (`groupPlanOf`, `groupOf`), replayed against that rule's own readings in PhoneCrewGroupsTests.
+/// (`groupPlanOf`, `groupOf`, `unitOf`) and projectSeats.ts (`organizationRing`), replayed against that rule's own readings in PhoneCrewGroupsTests.
 ///
 /// - A crewmate whose computer is away (out of reach, or not known to be in reach) stays in that computer's frozen group,
 ///   whatever the grouping.
@@ -16,10 +17,24 @@ enum PhoneCrewGroups {
     static let home = "home"
     /// A project group's id is this, then the project's id: never a computer's id.
     static let prefix = "project:"
+    /// An organization's place is this, then its id: never a computer's or a project group's.
+    static let organizationPrefix = "organization:"
 
-    struct Project: Equatable { let id: String; let name: String; let builtIn: Bool }
+    /// Between two crews in an organization's ring, in desktop scene pixels (the desktop's `ORGANIZATION_GAP_PX`).
+    static let organizationGap = 26.0
+
+    struct Project: Equatable {
+        let id: String; let name: String; let builtIn: Bool
+        var organization: PhoneBoard.Project.Organization? = nil
+        /// The place its group takes: its own, or the one every project of its organization shares.
+        var unit: String { organization.map { PhoneCrewGroups.organizationPrefix + $0.id } ?? prefix + id }
+    }
     struct Crew: Equatable { let id: String; let computer: String; let away: Bool }
-    struct Group: Equatable { let id: String; let name: String }
+    struct Group: Equatable {
+        let id: String; let name: String; let unit: String
+        /// Its organization's name; nil for a project with none.
+        var organization: String? = nil
+    }
     struct Plan: Equatable {
         /// Every crewmate in reach sits with the first mate (`none`), or each by its project.
         var none = false
@@ -45,7 +60,25 @@ enum PhoneCrewGroups {
         let focused = focus.flatMap { byID[$0] }
         let middle = own.count == 1 ? own.first : focused.flatMap { $0.builtIn ? nil : $0.id }
         return Plan(middle: middle, groups: projects.filter { own.contains($0.id) && $0.id != middle }
-            .map { Group(id: prefix + $0.id, name: $0.name) })
+            .map { Group(id: prefix + $0.id, name: $0.name, unit: $0.unit, organization: $0.organization?.name) })
+    }
+
+    /// The small ring an organization's crews share, the first at the top: how far each center stands from the middle,
+    /// how far the whole reaches, how far straight down it does, and each center. The smallest on which no two crews come
+    /// closer than `gap`; one crew alone sits in the middle.
+    static func organizationRing(_ radii: [Double], gap: Double) -> (ring: Double, reach: Double, below: Double, at: [CGPoint]) {
+        let n = radii.count
+        var ring = 0.0
+        for i in 0..<n {
+            for j in (i + 1)..<max(n, i + 1) {
+                ring = max(ring, (radii[i] + radii[j] + gap) / (2 * sin(.pi * Double(min(j - i, n - j + i)) / Double(n))))
+            }
+        }
+        let at = (0..<n).map { i -> CGPoint in
+            let angle = (Double(i) / Double(n) * 2 - 0.5) * .pi
+            return CGPoint(x: ring * cos(angle), y: ring * sin(angle))
+        }
+        return (ring, ring + (radii.max() ?? 0), max(ring, zip(at, radii).map { Double($0.y) + $1 }.max() ?? 0), at)
     }
 
     /// The group a crewmate sits in under `plan`; by project, a project the board does not name keeps its computer.
@@ -61,7 +94,7 @@ enum PhoneCrewGroups {
                      focus: String? = nil)
         -> (plan: Plan, groups: [String: String])? {
         guard let board else { return nil }
-        let projects = board.projects.map { Project(id: $0.id, name: $0.name, builtIn: builtIn($0)) }
+        let projects = board.projects.map { Project(id: $0.id, name: $0.name, builtIn: builtIn($0), organization: $0.organization) }
         let projectOf = Dictionary(tasks.map { ($0.id, $0.projectId) }, uniquingKeysWith: { first, _ in first })
         let crew = tasks.map { task -> Crew in
             let computer = PhoneSceneRoster.computerID(task)

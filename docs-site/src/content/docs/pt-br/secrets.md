@@ -3,37 +3,35 @@ source:
   start:
     "db66a3082a8aaf6b"
   "#where-your-secrets-live":
-    "c666432f7d2215a6"
+    "7dbbc8f4356822e8"
   "#keep-a-secret":
-    "8e559d5b98643e7a"
+    "b7dcb4bb45ef7e5d"
   "#when-a-crewmate-needs-one-you-have-not-kept":
     "2d0a0e30b49fc07e"
   "#copy-a-value":
-    "1cc54d3483dc7550"
+    "3403d7d7982d8147"
   "#allow-a-use":
-    "74825bf7aab5dc02"
+    "bc2a32154d2bbe6d"
   "#when-several-runs-wait":
-    "93db47a9d10cc745"
+    "efa61dd02027b4c2"
   "#saved-decisions":
-    "7da78f952c1c3a02"
-  "#always-allowed":
-    "65d799da637712b9"
+    "764dcaf5f8b2a097"
   "#approve-from-your-phone":
-    "bc9823f685084f63"
+    "ddde47f5f820073b"
   "#move-secrets-from-another-tool":
     "7d70b65ca7f3fe05"
   "#keys-for-your-integrations":
-    "e33fcbf98aab9345"
+    "c72fde7454e5ffb9"
   "#use-history-and-backups":
-    "8b1cc02571e16440"
+    "df0aac666d890d79"
   "#when-your-computer-cannot-confirm-you":
-    "260e35764261a344"
+    "8c76182b5656436d"
   "#when-secrets-cannot-open":
     "025f8851bf317a6a"
   "#signed-in-sites":
-    "f344ddb68beb9138"
+    "3555cb855578838e"
   "#when-your-first-mate-moves":
-    "536ce36cb46210dd"
+    "b5b912a3daf7c011"
 title: Segredos
 description: Guarde as senhas e chaves de que sua tripulação precisa, permita cada uso em um cartão e veja o que as usou.
 ---
@@ -63,7 +61,7 @@ Ali você pode adicionar, substituir e esquecer um segredo, encerrar um acesso, 
 Se o armazenamento de segredos do seu imediato for o GNOME Keyring no Linux, você também pode desbloqueá-lo ou configurá-lo de lá ([Quando Segredos não abre](#when-secrets-cannot-open)).
 Enquanto esse computador não puder confirmar que é você, você configura um dispositivo que aprova a partir de um computador que o controla ([Quando seu computador não consegue confirmar que é você](#when-your-computer-cannot-confirm-you)).
 **Copiar valor** também funciona em uma janela vinculada de um Mac configurado para aprovar, após a confirmação com o Touch ID desse Mac.
-Em uma janela vinculada de um Mac ou PC com Windows já configurado para aprovar, você pode remover uma decisão salva ou parar as aprovações de um dispositivo usando o Touch ID, a senha ou o Windows Hello desse computador.
+Em uma janela vinculada de um Mac ou PC com Windows já configurado para aprovar, você pode remover uma decisão salva ou parar as aprovações de um dispositivo usando o Touch ID, a senha ou o Windows Hello desse computador. Um Mac sem sensor de Touch ID não aceita senha para isso.
 Mudanças nos segredos, acessos e histórico de uso aparecem em **Atividade** com o nome do computador.
 
 ## Guardar um segredo {#keep-a-secret}
@@ -72,8 +70,7 @@ Mudanças nos segredos, acessos e histórico de uso aparecem em **Atividade** co
 2. Dê a ele um **Nome**, como “Publicação do site”.
 3. Cole o valor em **Valor do segredo**.
 4. Se você guardar dois segredos com o mesmo nome, diferencie-os com **Lugar (opcional)**, como staging ou produção.
-5. Deixe **Uso pela tripulação** em **Pergunta a você**, ou escolha **Sempre permitida** para a tripulação poder usá-lo sem cartão ([Sempre permitida](#always-allowed)).
-6. Escolha **Salvar segredo**.
+5. Escolha **Salvar segredo**.
 
 O valor fica oculto depois de salvo.
 Só um uso que você permite o recebe, a menos que você mesmo o copie.
@@ -96,7 +93,7 @@ Digite um segredo só em um campo que o Infinitary desenha, nunca no campo de re
 ## Copiar um valor {#copy-a-value}
 
 Quando você mesmo precisar de um valor, por exemplo para colar uma chave em um site, abra a linha do segredo e escolha **Copiar valor**.
-No computador do imediato, o macOS aceita Touch ID ou sua senha, o Linux pede sua senha e o Windows aceita Windows Hello ou sua senha do Windows.
+No computador do imediato, o macOS aceita Touch ID ou sua senha, o Linux pede sua senha e o Windows aceita Windows Hello ou sua senha do Windows. Um Mac sem sensor de Touch ID, como um Mac mini sem teclado com Touch ID, não aceita senha e não pode confirmar que é você.
 Em uma janela vinculada de um Mac configurado para aprovar, é necessário usar o Touch ID desse Mac; uma senha não confirma essa cópia.
 
 O valor vai apenas para a área de transferência do computador em que você confirmou a cópia.
@@ -131,13 +128,14 @@ Depois escolha:
   Só aparece para a tarefa de um tripulante, e nunca para um segredo configurado para perguntar toda vez.
   Você também pode escolhê-lo em um celular, Mac ou PC com Windows que aprova usos de segredos, para que uma série de execuções de um mesmo script numa tarefa pergunte a você uma vez só.
   Quando o programa roda em outro computador que executa trabalho, vale só para as execuções desse programa a partir dessa tarefa nesse computador, e a linha ao lado do botão diz o nome do computador.
-- **Sempre permitir** dá o segredo para esta execução e coloca cada segredo do cartão em [Sempre permitida](#always-allowed): qualquer programa, qualquer tarefa, qualquer um dos seus computadores, até você desativar nos Ajustes.
-  Só aparece no Infinitary do computador onde seu imediato mora.
+- **Sempre permitir** dá o segredo para esta execução e salva esta execução exata, para qualquer tarefa: o mesmo programa, os mesmos arquivos, argumentos e pasta.
+  Uma execução dentro da cópia de trabalho de uma tarefa é salva pelo lugar dela no projeto, então outra tarefa do mesmo projeto pode executá-la sem mudanças, no computador onde seu imediato mora ou em qualquer computador que execute o seu trabalho.
+  Qualquer coisa diferente pergunta de novo.
 - **Agora não** recusa, e a próxima execução pergunta de novo.
 
 Uma linha acima dos botões diz até onde vai cada um.
 
-Cada permissão pede que você confirme antes: no Mac com Touch ID ou sua senha, no Linux com sua senha, e no Windows com o Windows Hello ou sua senha do Windows.
+Cada permissão pede que você confirme antes: no Mac com Touch ID ou sua senha, no Linux com sua senha, e no Windows com o Windows Hello ou sua senha do Windows. Um Mac sem sensor de Touch ID não confirma nenhuma permissão com a senha.
 Onde o Windows Hello está configurado, o Windows pede seu rosto, sua digital ou seu PIN no lugar da sua senha.
 O que recebe um segredo pode guardá-lo.
 Quando o motivo do tripulante cita um teste, como experimentar uma chamada de voz, permitir também dá a essa tarefa o seu sim para o teste até a tarefa terminar, então o tripulante pergunta a você só neste cartão.
@@ -155,8 +153,7 @@ Enquanto um pedido aguarda, Ajustes → Segredos o mostra no topo, com **Revisar
 Quando tripulantes pedem várias execuções ao mesmo tempo, de uma tarefa ou de várias, um só cartão mostra cada execução em uma linha, com a tarefa que pediu.
 Cada linha já vem marcada, e o número acima dos botões diz quantas você está permitindo; desmarque a execução que você não quer.
 Uma só confirmação permite cada execução marcada, cada uma exatamente como a linha dela mostra, e uma execução desmarcada é recusada, e o tripulante dela fica sabendo.
-**Permitir em cada tarefa** e **Sempre permitir** aparecem só quando todas as execuções do cartão poderiam tê-los.
-**Sempre permitir** coloca em Sempre permitida cada segredo que as execuções marcadas citam.
+**Permitir em cada tarefa** e **Sempre permitir** aparecem só quando todas as execuções do cartão poderiam recebê-los, e cada execução fica com o seu.
 Uma execução que pede enquanto o cartão está aberto entra nele, e tocar no cartão como ele era antes não faz nada; leia de novo e escolha.
 Um pedido que o Infinitary faz para si mesmo, e não para um tripulante, fica com um cartão próprio.
 Um celular, Mac ou PC com Windows que aprova pelo computador onde seu imediato mora permite todas as execuções marcadas com um toque e uma confirmação nele, como Face ID, Touch ID ou Windows Hello, desta vez ou em cada tarefa.
@@ -165,29 +162,10 @@ Um aparelho com uma versão mais antiga do Infinitary permite uma execução mar
 ## Decisões salvas {#saved-decisions}
 
 Abra **Acesso, histórico e recuperação** abaixo da lista de segredos e depois **Decisões salvas**.
-Cada decisão que você salvou com **Sempre permitir** numa versão anterior do Infinitary aparece como uma frase, e continua cobrindo só aquela execução exata.
-**Sempre permitir** não salva mais decisões novas: coloca os segredos em [Sempre permitida](#always-allowed).
+Cada decisão que você salvou com **Sempre permitir** aparece como uma frase.
+
+Você só salva uma decisão no cartão de um pedido.
 Aqui você pode **Remover** uma: seu computador pede que você confirme, e a tripulação pergunta de novo antes do próximo uso.
-
-## Sempre permitida {#always-allowed}
-
-Cada segredo fica em **Pergunta a você**, como começa, ou em **Sempre permitida**.
-Um segredo em **Sempre permitida** é usado sem cartão por qualquer programa que sua tripulação rode, em qualquer tarefa, em qualquer um dos seus computadores.
-Serve para uma chave cujo provedor limita o quanto ela pode gastar, como uma chave de API com limite de uso, em que aprovar cada uso só atrasa você.
-O que a recebe pode guardá-la ou enviá-la, então escolha isto só para uma chave com limite de gastos no provedor.
-
-Abra a linha do segredo em Ajustes → **Segredos** e pressione **Pergunta a você** para mudar para **Sempre permitida**; seu computador pede que você confirme.
-A linha passa a mostrar “Sempre permitida” antes do último uso.
-Pressione **Sempre permitida** para voltar: a linha pergunta “Perguntar antes de usar?”, e depois seu computador pede que você confirme.
-Você só ativa isso no Infinitary do computador onde seu imediato mora.
-Num computador que não consegue confirmar que é você, um Mac ou PC com Windows que aprova usos de segredos pode voltar atrás, como pode **Remover** uma decisão.
-
-Um uso com vários segredos roda sem cartão só quando todos estão em Sempre permitida.
-Sempre permitida é o seu sim para a tripulação usar o segredo e para o que isso gasta; qualquer outra coisa que a execução faça, como enviar, implantar ou publicar, continua perguntando.
-**Histórico de uso** marca cada uso assim com “Permitido pelo seu ajuste”.
-**Copiar valor** continua pedindo confirmação a cada vez.
-Substituir o segredo mantém o ajuste, e esquecê-lo remove o ajuste.
-Sua organização pode desativar Sempre permitida; aí cada segredo volta a perguntar, e o ajuste volta quando a política é retirada ([Gerenciar o Infinitary na sua organização](/pt-br/manage-in-your-organization/)).
 
 ## Aprovar pelo celular {#approve-from-your-phone}
 
@@ -204,6 +182,7 @@ Uma decisão que sempre permite uma execução, ou que a permite por 10 minutos,
 Um Mac que controla seu imediato de outro lugar também pode aprovar usos, configurado do mesmo jeito pela linha dele.
 Um PC com Windows também pode, com o Windows Hello a cada Permitir.
 Se o Windows Hello não estiver configurado nesse PC, a linha dele diz para configurá-lo lá primeiro; sua senha do Windows nunca aprova no lugar dele.
+Se um Mac não tiver sensor de Touch ID, a linha dele diz que ele precisa do Touch ID para poder aprovar.
 
 Para parar, desative esse botão, ou escolha **Parar aprovações** em **Dispositivos que aprovam**, dentro de **Acesso, histórico e recuperação**.
 
@@ -230,7 +209,7 @@ Quando esse comando precisa de uma chave que o Segredos guarda, você confirma d
 
 ## Chaves das suas integrações {#keys-for-your-integrations}
 
-Quando você faz login no Google, GitHub, GitLab, Bitbucket ou em um servidor MCP, ou adiciona um servidor MCP com chaves, em Ajustes → **Integrações**, o Infinitary guarda essas chaves em Segredos.
+Quando você faz login no Google ou em um servidor MCP, ou adiciona um servidor MCP com chaves, em Ajustes → **Integrações**, o Infinitary guarda essas chaves em Segredos.
 Ele também guarda a chave secreta do cliente do Google que você configura lá.
 Segredos as lista com **Gerenciar em Integrações** no lugar de Substituir e Esquecer.
 A chave de um servidor também oferece **Copiar valor**; a entrada de um login, não.
@@ -248,18 +227,19 @@ Ele fica até você excluí-lo, com **Exportar histórico** e **Excluir históri
 
 **Backup e restauração** tem **Salvar backup criptografado**, que salva uma cópia criptografada e uma chave de recuperação separada.
 Guarde as duas em lugares diferentes: quem tiver as duas pode ler os valores salvos, e não há como redefinir a chave.
-**Restaurar do backup** substitui seus valores guardados e apaga as decisões salvas, Sempre permitida, as aprovações pelo celular e os acessos temporários.
+**Restaurar do backup** substitui seus valores guardados e apaga as decisões salvas, as aprovações pelo celular e os acessos temporários.
 
 ## Quando seu computador não consegue confirmar que é você {#when-your-computer-cannot-confirm-you}
 
 Alguns computadores não têm como confirmar que é você, como um computador Linux que roda o AppImage, ou um PC com Windows sem Windows Hello cuja conta não tem senha.
+Um Mac sem sensor de Touch ID, como um Mac mini sem teclado com Touch ID, é um deles: a senha seria o único jeito de confirmar que é você, e um programa que a tenha poderia confirmar no seu lugar. Nele, a senha não confirma nenhum uso de segredo, nem **Começar do zero**, nem a aprovação para outro computador, nem o bloqueio de uma cópia do seu imediato. Permita cada uso a partir de um telefone, de um Mac com sensor de Touch ID ou de um PC com Windows configurado para aprovar, como descrito abaixo. Um Mac com Apple silicon também aceita um Magic Keyboard com Touch ID emparelhado.
 Nele, Segredos continua guardando os logins de **Integrações**, mas nenhum novo uso da sua tripulação pode ser permitido.
 Um aviso no topo da seção Segredos diz isso e como mudar, por exemplo instalando o pacote .deb, .rpm ou Arch.
 Em um computador Linux com o pacote .deb, .rpm ou Arch que não tem desktop na própria tela, ou que você acessa por área de trabalho remota ou SSH, o aviso indica configurar um dispositivo que aprova usos de segredos, como descrito abaixo.
 Em um PC com Windows assim, o aviso indica definir uma senha nas Configurações do Windows, em Contas → Opções de entrada, onde você também pode configurar o Windows Hello.
 Depois de cada início do Infinitary, ele aparece quando você clica em OK em Segurança do Windows sem digitar uma senha.
 **Adicionar segredo** e **Trazer de outra ferramenta** ficam desativados, assim como **Aprova usos de segredos** em Ajustes → **Dispositivos** nesse computador, **Remover** em **Decisões salvas** e **Parar aprovações**.
-Um uso coberto por uma decisão salva, ou cujos segredos estão todos em Sempre permitida, continua rodando.
+Um uso que você salvou com **Sempre permitir** continua rodando.
 Se um celular, Mac ou PC com Windows já aprova usos de segredos, a seção diz o nome dele, assim como cada uso em espera: permita cada uso a partir dele, uma vez ou para a tarefa dele, e **Adicionar segredo** e **Trazer de outra ferramenta** continuam ativados.
 Se uma janela vinculada de Mac ou de PC com Windows já pode aprovar, Remover e Parar aprovações voltam a ficar disponíveis nos Ajustes de Segredos do imediato.
 Responda à pergunta ali e abra Segredos no computador indicado para confirmar com o Touch ID, a senha ou o Windows Hello dele.
@@ -298,17 +278,16 @@ Em um computador que não consegue confirmar que é você, **Restaurar do backup
 
 O fim de Segredos lista **Sites com login**: os sites em que você fez login no navegador de uma tarefa.
 Eles ficam no perfil do navegador daquele computador, não no armazenamento protegido.
-Em um computador que não guarda segredos protegidos, Segredos traz só esta lista.
 Veja [O navegador da tripulação](/pt-br/the-crews-browser/#signed-in-sites).
 
 ## Quando seu imediato muda de computador {#when-your-first-mate-moves}
 
 Quando seu imediato muda para outro computador, seus segredos vão junto.
-Pressione **Mudar agora** e confirme uma vez no computador que ele deixa: no Mac com Touch ID ou sua senha, no Linux com sua senha, e no Windows com o Windows Hello ou sua senha do Windows.
+Pressione **Mudar agora** e confirme uma vez no computador que ele deixa: no Mac com Touch ID ou sua senha, no Linux com sua senha, e no Windows com o Windows Hello ou sua senha do Windows. Só confirma o computador que o imediato deixa. Se for um Mac sem sensor de Touch ID, ele não pode confirmar que é você: seus segredos ficam nele e você os adiciona de novo no computador novo. Um Mac sem sensor para o qual o imediato se muda ainda os recebe, mas não pode confirmar um uso, então permita cada um a partir de um telefone ou Mac que aprove.
 Eles passam selados para que só o novo computador possa abri-los, e nada é perguntado lá.
 Se o chaveiro desse computador estiver bloqueado quando seu imediato começar lá, um cartão lá pede que você o desbloqueie e toque em **Tentar de novo**.
 Seus dispositivos que aprovam vão junto, e um Mac que seu imediato deixa passa a ser um deles.
-As decisões salvas começam vazias no novo computador, e cada segredo volta a perguntar até você colocá-lo em Sempre permitida lá.
+As decisões salvas começam vazias no novo computador.
 Se você não confirmar, seu imediato fica onde está.
 Um computador mais antigo, ou que não consegue guardá-los, não recebe nenhum: seus segredos então ficam no computador que seu imediato deixa, e você os adiciona de novo no novo.
 

@@ -13,14 +13,19 @@ export type MaximizedAt = { entryId: string; focusRequest: number };
  * maximized, and only until the main message is asked for. Paging, a close
  * or another card coming forward starts another visit at its saved default
  * (the stage seeds that visit); a request to focus the main message
- * (Go to the main message, a close that hands focus back) restores it first.
+ * (Go to the main message, a close that hands focus back) restores it first,
+ * unless the card leaves the message box in sight (`besideMessageBox`), as
+ * Settings does.
  */
 export function isMaximized(
   at: MaximizedAt | null,
   shownId: string | undefined,
   focusRequest: number,
+  besideMessageBox = false,
 ): boolean {
-  return at !== null && at.entryId === shownId && at.focusRequest === focusRequest;
+  return (
+    at !== null && at.entryId === shownId && (besideMessageBox || at.focusRequest === focusRequest)
+  );
 }
 
 /** Where a person is reading in a scrolled body: its end, or how far down its top edge is. */

@@ -403,6 +403,8 @@
 "automationDaysWeekdays" = "평일";
 "automationDaysWeekends" = "주말";
 "automationEventsSkipped" = "건너뛴 이벤트";
+"automationFilterSource" = "출처(한 단어, 비우면 모두)";
+"automationFollowUpNoTask" = "후속 알림이었는데, 그 스레드에 열린 작업이 없어서 아무 작업도 시작하지 않았어요.";
 "automationKeptOffer" = "이제 자동화가 \"%2$@\"에 카드 없이 \"%1$@\"(으)로 답해요 - %3$@";
 "automationLooksFailing" = "%1$@부터 새 이벤트 확인이 모두 실패해 일등항해사에게 새로운 내용이 전달되지 않습니다. 확인이 성공하면 자동으로 다시 실행됩니다.";
 "automationLooksFailingAnswer" = "최근 응답: %1$@";
@@ -414,9 +416,17 @@
 "automationPanelUnreadable" = "지금은 자동화를 읽을 수 없어요.";
 "automationPanelUnreadableSummary" = "읽을 수 없음";
 "automationRunAlsoSkipped" = "%1$@개 건너뜀";
+"automationRunByItself" = "이 자동화가 일등항해사 없이 스스로 처리했어요.";
 "automationRunFound" = "찾은 내용: %1$@";
 "automationRunSkippedState" = "건너뜀";
 "automationScreenedNote" = "일등항해사에게 보내지 않았어요. 결정 모델이 이 이벤트들은 이 자동화의 조건에 분명히 맞지 않는다고 판단했어요.";
+"automationSourceOneWord" = "출처는 영문자, 숫자, . _ : @ / + -로 된 한 단어이고 최대 128자예요.";
+"automationStartTaskNeedsEvent" = "어떤 일이 생겼을 때 실행되는 자동화만 작업을 시작할 수 있어요.";
+"automationStartTaskNeedsProject" = "작업이 속할 프로젝트를 고르세요.";
+"automationStartTaskNoOnlyIf" = "작업을 시작하는 자동화는 이벤트마다 하나씩 시작해요. 먼저 조건을 비우세요.";
+"automationStartTaskNoRepository" = "이 프로젝트에는 저장소가 없어서 작업을 둘 수 없어요. 다른 프로젝트를 고르세요.";
+"automationStartTaskUpdateApp" = "이 자동화는 작업을 시작하는데, 이 버전의 앱에서는 보여 줄 수 없어요. 바꾸려면 앱을 업데이트하세요.";
+"automationStartTaskUpdateHome" = "자동화로 작업을 시작하기 전에 일등항해사가 있는 컴퓨터의 Infinitary를 업데이트하세요.";
 "automationStartedTask" = "자동화 “%1$@”에 응답하며 시작됨";
 "automationStartedTaskUnnamed" = "자동화에 응답하며 시작됨";
 "automationStateCompleted" = "완료";
@@ -424,6 +434,21 @@
 "automationStateEnabled" = "실행 중";
 "automationStateFailing" = "실패 중";
 "automationStatePaused" = "일시 정지됨";
+"automationTaskGets" = "선원이 받는 것";
+"automationTaskKind" = "작업 종류";
+"automationTaskKindAnswer" = "아무것도 바꾸지 않고 답하기";
+"automationTaskKindChange" = "변경하기";
+"automationTaskMissed" = "Infinitary가 닫혀 있거나 컴퓨터가 잠자기 상태이면, 그동안 온 것은 돌아왔을 때 작업을 시작해요.";
+"automationTaskMissedThere" = "%1$@에서 Infinitary가 닫혀 있거나 컴퓨터가 잠자기 상태이면, 그동안 온 것은 돌아왔을 때 작업을 시작해요.";
+"automationTaskPrompt" = "선원에게 전할 말";
+"automationTaskRules" = "작업이 지킬 규칙";
+"automationTaskRulesPlaceholder" = "한 줄에 규칙 하나";
+"automationTaskSends" = "이 메시지와 이벤트는 새 작업의 대화에서 AI 구독으로 전달돼요. 작업은 바로 시작하고 프로젝트의 설정을 따라요.";
+"automationTaskWritePrompt" = "선원에게 전할 메시지를 쓰세요.";
+"automationThen" = "그다음";
+"automationThenFirstMate" = "일등항해사 깨우기";
+"automationThenTask" = "작업 시작하기";
+"automationThenTaskNote" = "이벤트마다 일등항해사 없이 작업이 저절로 시작돼요. 같은 스레드의 나중 이벤트는 아직 열려 있는 작업으로 가요.";
 "automationWaitsFor" = "조건";
 "automationWaitsForNote" = "일등항해사는 이 조건에 맞는 이벤트에만 대응해요. 설정에서 이벤트 선별이 켜져 있는 동안, 이 조건에 분명히 맞지 않는 이벤트는 일등항해사에게 가지 않고 이 자동화의 기록에는 남아요.";
 "automationWaitsForPlaceholder" = "모든 이벤트";
@@ -4343,6 +4368,7 @@
 "recordGoCaptain" = "내가 누른 시작으로 시작이 허용됐어요";
 "recordGoFirstmate" = "일등항해사가 시작을 허용했어요";
 "recordGoQueued" = "대기열에 넣었으므로 기다리는 일이 끝나면 시작이 허용돼요";
+"recordGoRule" = "내가 켠 자동화가 시작을 허용했어요";
 "recordHandoffDecided" = "검토가 끝난 뒤 앱이 검토 담당의 카드에서 고른 선택을 선원에게 보냈어요.";
 "recordHandoffDecision" = "앱이 검토 담당의 카드에서 고른 선택을 선원에게 보냈어요.";
 "recordHandoffHeld" = "앱이 %1$@의 검토 전달을 선원이 받을 수 있을 때까지 보류했어요.";
@@ -4436,6 +4462,8 @@
 "recordStart" = "시작";
 "recordStartAgain" = "다시 시작";
 "recordStarted" = "%1$@이(가) 시작했어요.";
+"recordStartedByRule" = "자동화 “%1$@”이(가) 시작했어요";
+"recordStartedByUnnamedRule" = "자동화가 시작했어요";
 "recordStartedCrewmate" = "선원이 시작했어요.";
 "recordStartedCrewmateOn" = "선원이 %1$@(으)로 시작했어요.";
 "recordStartedOn" = "%2$@이(가) %1$@(으)로 시작했어요.";
@@ -4596,6 +4624,7 @@
 "secretsApprovalAskedApp" = "작업이 아니라 Infinitary가 직접 요청했어요.";
 "secretsApprovalCannotConfirm" = "이 컴퓨터는 본인인지 확인할 수 없어서 허용을 제공하지 않고, 비밀 정보 사용을 승인하는 휴대폰, Mac 또는 Windows PC도 없어요. Linux에서는 .deb 또는 .rpm 패키지가 이 확인을 설치해요. AppImage는 설치할 수 없어요.";
 "secretsApprovalCannotConfirmNoPassword" = "이 컴퓨터는 본인인지 확인할 수 없어서 허용을 제공하지 않고, 비밀 정보 사용을 승인하는 휴대폰, Mac 또는 Windows PC도 없어요. Windows 계정에 비밀번호가 없어요. Windows 설정, 계정, 로그인 옵션에서 설정하세요.";
+"secretsApprovalCannotConfirmNoSensor" = "이 컴퓨터는 본인인지 확인할 수 없어서 허용을 제공하지 않고, 비밀 정보 사용을 승인하는 휴대폰, Mac 또는 Windows PC도 없어요. 이 Mac에는 Touch ID 센서가 없어요. Apple 실리콘 Mac이라면 Touch ID 탑재 Magic Keyboard를 페어링해 그것으로 확인할 수 있어요.";
 "secretsApprovalChanged" = "이 요청이 사용할 항목이 바뀌어 아무것도 실행하지 않았어요. 선원이 다시 요청할 수 있어요.";
 "secretsApprovalChecked" = "확인한 모든 것";
 "secretsApprovalComputer" = "컴퓨터";
@@ -4694,6 +4723,7 @@
 "secretsBringPicks" = "가져올 비밀 정보마다 체크하세요";
 "secretsBringReplaces" = "이미 비밀 정보에 있어요(버전 %1$@). 바꾸려면 체크하세요.";
 "secretsDeny" = "나중에";
+"secretsDevicesNeedsTouchId" = "%1$@에서 승인하려면 Touch ID가 필요해요. Apple 실리콘 Mac이라면 Touch ID 탑재 Magic Keyboard를 페어링하세요.";
 "secretsDevicesNeedsWindowsHello" = "%1$@에서 승인하려면 Windows Hello가 필요해요. %1$@의 Windows 설정, 계정, 로그인 옵션에서 PIN, 지문 또는 얼굴 인식을 설정하세요.";
 "secretsEnrollConfirmHere" = "시스템이 확인을 요청해요.";
 "secretsEnrollConfirmOn" = "%2$@은(는) 본인인지 확인할 수 없어요. %1$@에서 확인하세요. %1$@이(가) 자체 확인을 요청해요.";
@@ -4705,6 +4735,7 @@
 "secretsKeySaveTitle" = "별도의 복구 키 저장";
 "secretsMacConfirmBring" = "%1$@에서 비밀 정보를 가져오기 위해 보관된 키를 프로그램에 한 번 넘기기";
 "secretsMacHomeCannotConfirm" = "%2$@은(는) 본인인지 확인할 수 없어요. %1$@에서 이 사용을 허용하세요.";
+"secretsMacNoTouchId" = "이 Mac에 Touch ID가 없으면 비밀 정보 사용을 승인할 수 없어요. Apple 실리콘 Mac이라면 Touch ID 탑재 Magic Keyboard를 페어링하거나, %1$@에서 이 사용을 허용하세요.";
 "secretsMacSaveOnHomeTask" = "%1$@에서 결정을 저장하세요. 이 컴퓨터에서는 이번만 또는 이 작업에만 허용할 수 있어요.";
 "secretsMoveReasonApprovers" = "일등항해사의 비밀 정보와 승인 기기를 %1$@(으)로 옮기고 %1$@만 열 수 있게 봉인해요.";
 "secretsMoveReplaceReason" = "일등항해사가 이전 컴퓨터에서 가져온 비밀 정보를 사용하고, 이 컴퓨터에 저장된 값을 바꾸고, 저장된 모든 권한을 재설정하고, 가져온 승인 기기는 유지해요.";
@@ -4835,6 +4866,10 @@
 "settingsAppearanceProjectLabelsDescription" = "크루를 프로젝트별로 묶었을 때 홈에 프로젝트가 표시되는 방식입니다.";
 "settingsAppearanceProjectLabelsIcons" = "아이콘";
 "settingsAppearanceProjectLabelsNames" = "이름";
+"settingsAppearanceSettingsPlace" = "설정이 열리는 곳";
+"settingsAppearanceSettingsPlaceCard" = "카드";
+"settingsAppearanceSettingsPlaceDescription" = "메시지 상자 위에 최대화된 카드로 열거나, 창 전체에 열어요.";
+"settingsAppearanceSettingsPlaceWindow" = "창 전체";
 "settingsAppearanceSideBySide" = "넓은 창에서 보기를 나란히 표시";
 "settingsAppearanceSideBySideDescription" = "넓은 창에서는 목록, 카드, 대화가 열로 나란히 보여요.";
 "settingsAppearanceSize" = "크기";
@@ -5015,6 +5050,7 @@
 "settingsAutomationStoppedWhen" = "연동이 다시 선택되기를 기다리는 중";
 "settingsAutomationSun" = "일";
 "settingsAutomationSunday" = "일요일";
+"settingsAutomationTaskEventPreview" = "- (작업을 시작한 이벤트)";
 "settingsAutomationThu" = "목";
 "settingsAutomationThursday" = "목요일";
 "settingsAutomationTimeOfDay" = "하루 중 시간";
@@ -6318,6 +6354,7 @@
 "settingsPlaceWordsProjectLabels" = "아이콘, 이름, 프로젝트 이름, 크루 애니메이션";
 "settingsPlaceWordsPurge" = "삭제, 지우기, 정리, 디스크 공간";
 "settingsPlaceWordsReset" = "처음부터, 지우기, 초기화";
+"settingsPlaceWordsSettingsPlace" = "전체 창, 전체 화면, 설정 카드, 설정 페이지, 톱니바퀴";
 "settingsPlaceWordsSize" = "확대, 배율, 글자 크기, 크게, 작게";
 "settingsPlaceWordsSound" = "소리, 오디오, 음악";
 "settingsPlaceWordsStartAtLogin" = "시작, 실행, 열기, 부팅";
@@ -6601,6 +6638,9 @@
 "settingsProjectsNameDescription" = "프로젝트의 키와 기록은 그대로 유지돼요.";
 "settingsProjectsNameLabel" = "프로젝트 이름";
 "settingsProjectsNone" = "아직 프로젝트 없음";
+"settingsProjectsOrganization" = "조직";
+"settingsProjectsOrganizationDescription" = "선원 애니메이션을 프로젝트별로 묶으면 홈에서 %1$@의 프로젝트가 이 이름으로 한 그룹이 돼요. 비워 두면 %1$@을(를) 사용해요.";
+"settingsProjectsOrganizationLabel" = "조직 이름";
 "settingsProjectsOrigin" = "있는 곳";
 "settingsProjectsOriginDescription" = "폴더가 가리키는 주소를 입력하거나, %1$@(으)로 두려면 비워 두세요.";
 "settingsProjectsOriginLabel" = "프로젝트가 있는 곳";
@@ -6862,6 +6902,7 @@
 "settingsSecretsCrewOffNix" = "사용자 프로필 대신 NixOS 시스템 구성에 Infinitary를 설치하세요. 그러면 확인이 설치돼요.";
 "settingsSecretsCrewOffNoDesktop" = "이 컴퓨터에는 polkit이 물어볼 수 있는 자체 화면의 데스크톱이 없어요. 대신 비밀 정보 사용을 승인할 휴대폰, Mac 또는 Windows PC를 설정하세요. 일등항해사를 조작하는 컴퓨터의 설정 → 기기에서 그 기기 행의 비밀 정보 사용 승인을 켜면 돼요.";
 "settingsSecretsCrewOffNoPassword" = "Windows 계정에 비밀번호가 없어서 Windows가 물어볼 것이 없어요. Windows 설정, 계정, 로그인 옵션에서 비밀번호를 설정하세요. Windows Hello도 그곳에서 설정할 수 있어요.";
+"settingsSecretsCrewOffNoSensor" = "이 컴퓨터에는 Touch ID 센서가 없고, 비밀 정보는 본인 확인에 Touch ID만 받으며 암호는 받지 않아요. Apple 실리콘 Mac이라면 Touch ID 탑재 Magic Keyboard를 페어링해 그것으로 확인할 수 있어요.";
 "settingsSecretsCrewOffNote" = "이 컴퓨터가 본인인지 확인할 수 있을 때까지 꺼져 있어요";
 "settingsSecretsCrewOffNoteThere" = "%1$@에서 본인인지 확인할 수 있을 때까지 꺼져 있어요";
 "settingsSecretsCrewOffOther" = "본인인지 확인할 수 있도록, 로그인한 본인의 데스크톱 세션에서 Infinitary를 시작하세요.";

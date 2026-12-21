@@ -470,6 +470,8 @@
     <string name="automationDaysWeekdays">أيام العمل</string>
     <string name="automationDaysWeekends">عطلات نهاية الأسبوع</string>
     <string name="automationEventsSkipped">أحداث متخطاة</string>
+    <string name="automationFilterSource">المصدر (كلمة واحدة، فارغ لأي مصدر)</string>
+    <string name="automationFollowUpNoTask">كان هذا حدث متابعة، ولم تكن هناك مهمة مفتوحة لسلسلته، فلم تبدأ أي مهمة.</string>
     <string name="automationKeptOffer">الأتمتة تجيب الآن عن «%2$s» بـ«%1$s»، دون بطاقة - %3$s</string>
     <string name="automationLooksFailing">فشلت كل محاولة للبحث عن أحداث جديدة منذ %1$s، لذا لا يصل أي جديد إلى نائب القبطان. ستعمل من جديد تلقائيًا بمجرد نجاح إحدى المحاولات.</string>
     <string name="automationLooksFailingAnswer">أحدث رد: %1$s</string>
@@ -505,6 +507,7 @@
     <string name="automationPanelUnreadable">تعذّرت قراءة عمليات الأتمتة الآن.</string>
     <string name="automationPanelUnreadableSummary">تتعذّر قراءتها</string>
     <string name="automationRunAlsoSkipped">تُخطّي %1$s</string>
+    <string name="automationRunByItself">عالجته هذه الأتمتة بنفسها، دون نائب القبطان.</string>
     <string name="automationRunFound">ما وُجد: %1$s</string>
     <plurals name="automationRunSkipped">
         <item quantity="zero">لا أحداث، %2$s</item>
@@ -516,6 +519,13 @@
     </plurals>
     <string name="automationRunSkippedState">متخطّى</string>
     <string name="automationScreenedNote">لم تُرسل إلى نائب القبطان: قرأ نموذج القرارات هذه الأحداث على أنها بوضوح لا تحقق شرط «فقط إذا» في هذه الأتمتة.</string>
+    <string name="automationSourceOneWord">المصدر كلمة واحدة من حروف لاتينية وأرقام و . _ : @ / + -، بحد أقصى 128 حرفًا.</string>
+    <string name="automationStartTaskNeedsEvent">لا يمكن أن تبدأ مهمةً إلا أتمتة تعمل عند حدوث شيء ما.</string>
+    <string name="automationStartTaskNeedsProject">اختر المشروع الذي تنتمي إليه مهامها.</string>
+    <string name="automationStartTaskNoOnlyIf">الأتمتة التي تبدأ مهمة تبدأ واحدة لكل حدث. امسح «فقط إذا» أولًا.</string>
+    <string name="automationStartTaskNoRepository">لا يملك هذا المشروع أي مستودع، فلا يمكنه احتواء مهمة. اختر مشروعًا آخر.</string>
+    <string name="automationStartTaskUpdateApp">تبدأ هذه الأتمتة مهمة، وهذا ما لا يستطيع هذا الإصدار من التطبيق عرضه. حدّث التطبيق لتغييرها.</string>
+    <string name="automationStartTaskUpdateHome">حدّث Infinitary على الحاسوب الذي يقيم عليه نائب القبطان قبل أن تجعل أتمتةً تبدأ مهمة.</string>
     <string name="automationStartedTask">بدأت أثناء الرد على الأتمتة «%1$s»</string>
     <string name="automationStartedTaskUnnamed">بدأت أثناء الرد على أتمتة</string>
     <string name="automationStateCompleted">تمت</string>
@@ -523,6 +533,21 @@
     <string name="automationStateEnabled">قيد التشغيل</string>
     <string name="automationStateFailing">تفشل</string>
     <string name="automationStatePaused">متوقفة مؤقتًا</string>
+    <string name="automationTaskGets">ما يتلقاه فرد الطاقم</string>
+    <string name="automationTaskKind">نوع العمل</string>
+    <string name="automationTaskKindAnswer">الإجابة دون تغيير أي شيء</string>
+    <string name="automationTaskKindChange">إجراء تغيير</string>
+    <string name="automationTaskMissed">إذا كان Infinitary مغلقًا أو كان الحاسوب نائمًا، يبدأ ما وصل في أثناء ذلك مهامه عند عودته.</string>
+    <string name="automationTaskMissedThere">إذا كان Infinitary مغلقًا على %1$s أو كان الحاسوب نائمًا، يبدأ ما وصل في أثناء ذلك مهامه عند عودته.</string>
+    <string name="automationTaskPrompt">ما تقوله لفرد الطاقم</string>
+    <string name="automationTaskRules">قواعد تلتزم بها المهمة</string>
+    <string name="automationTaskRulesPlaceholder">قاعدة واحدة في كل سطر</string>
+    <string name="automationTaskSends">تذهب هذه الرسالة والحدث إلى اشتراكك في الذكاء الاصطناعي في محادثة المهمة الجديدة. تبدأ المهمة فورًا وتتبع إعدادات مشروعها.</string>
+    <string name="automationTaskWritePrompt">اكتب ما تريد قوله لفرد الطاقم.</string>
+    <string name="automationThen">ثم</string>
+    <string name="automationThenFirstMate">إيقاظ نائب القبطان</string>
+    <string name="automationThenTask">بدء مهمة</string>
+    <string name="automationThenTaskNote">يبدأ كل حدث مهمة بنفسه، دون نائب القبطان. ويذهب الحدث اللاحق في السلسلة نفسها إلى المهمة التي لا تزال مفتوحة لها.</string>
     <string name="automationWaitsFor">فقط إذا</string>
     <string name="automationWaitsForNote">لا يتصرف نائب القبطان إلا في الأحداث التي تحقق هذا الشرط. ما دام فرز الأحداث مفعّلًا في الإعدادات، فإن الحدث الذي لا يحقق هذا الشرط بوضوح لا يصل إلى نائب القبطان ويبقى مدرجًا في سجل هذه الأتمتة.</string>
     <string name="automationWaitsForPlaceholder">كل حدث</string>
@@ -5794,6 +5819,7 @@
     <string name="recordGoCaptain">أعطاه ضغطك على بدء الإذن بالبدء</string>
     <string name="recordGoFirstmate">أعطاه نائب القبطان الإذن بالبدء</string>
     <string name="recordGoQueued">وضعته في قائمة الانتظار، وهذا يمنحه الإذن بالبدء عند انتهاء ما ينتظره</string>
+    <string name="recordGoRule">أعطته الأتمتة التي فعّلتها الإذن بالبدء</string>
     <plurals name="recordHandoffCard">
         <item quantity="zero">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s سؤال لك؛ أرسلها التطبيق إلى المراجِع ليطرحها عليك في بطاقة.</item>
         <item quantity="one">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s سؤال لك؛ أرسله التطبيق إلى المراجِع ليطرحه عليك في بطاقة.</item>
@@ -5991,6 +6017,8 @@
     <string name="recordStart">بدء</string>
     <string name="recordStartAgain">بدء من جديد</string>
     <string name="recordStarted">بدأ %1$s.</string>
+    <string name="recordStartedByRule">بدأتها الأتمتة «%1$s»</string>
+    <string name="recordStartedByUnnamedRule">بدأتها أتمتة</string>
     <string name="recordStartedCrewmate">بدأ فرد من الطاقم.</string>
     <string name="recordStartedCrewmateOn">بدأ فرد من الطاقم باستخدام %1$s.</string>
     <string name="recordStartedOn">بدأ %2$s باستخدام %1$s.</string>
@@ -6167,6 +6195,7 @@
     <string name="secretsApprovalAskedApp">طلبه Infinitary نفسه، لا مهمة.</string>
     <string name="secretsApprovalCannotConfirm">لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا لا يعرض السماح، ولا يوجد هاتف أو Mac أو حاسوب Windows يوافق على استخدام الأسرار. على Linux، تثبّت حزمة ‎.deb أو ‎.rpm هذا التأكيد، ولا تستطيع AppImage ذلك.</string>
     <string name="secretsApprovalCannotConfirmNoPassword">لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا لا يعرض السماح، ولا يوجد هاتف أو Mac أو حاسوب Windows يوافق على استخدام الأسرار. ليس لحسابك في Windows كلمة مرور: عيّن واحدة من إعدادات Windows، الحسابات، خيارات تسجيل الدخول.</string>
+    <string name="secretsApprovalCannotConfirmNoSensor">لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا لا يعرض السماح، ولا يوجد هاتف أو Mac أو حاسوب Windows يوافق على استخدام الأسرار. لا يحتوي جهاز Mac هذا على مستشعر Touch ID: إذا كان بشريحة Apple، فاربط به Magic Keyboard مع Touch ID لتؤكد به.</string>
     <string name="secretsApprovalChanged">تغيّر شيء سيستخدمه هذا الطلب، لذلك لم يُشغَّل أي شيء. يمكن لفرد الطاقم أن يطلب مرة أخرى.</string>
     <string name="secretsApprovalChecked">كل ما جرى فحصه</string>
     <string name="secretsApprovalComputer">على الحاسوب</string>
@@ -6305,6 +6334,7 @@
     <string name="secretsBringPicks">حدِّد كل سر تريد جلبه</string>
     <string name="secretsBringReplaces">موجود بالفعل في الأسرار، النسخة %1$s. حدِّده لاستبداله.</string>
     <string name="secretsDeny">ليس الآن</string>
+    <string name="secretsDevicesNeedsTouchId">يحتاج %1$s إلى Touch ID قبل أن يستطيع الموافقة. على Mac بشريحة Apple، اربط Magic Keyboard مع Touch ID.</string>
     <string name="secretsDevicesNeedsWindowsHello">يحتاج %1$s إلى Windows Hello قبل أن يستطيع الموافقة. على %1$s، اضبط رقم PIN أو بصمة أو الوجه من إعدادات Windows، الحسابات، خيارات تسجيل الدخول.</string>
     <string name="secretsEnrollConfirmHere">سيطلب منك النظام التأكيد.</string>
     <string name="secretsEnrollConfirmOn">لا يستطيع %2$s التأكد من أنك أنت، لذا أكّد هذا على %1$s، الذي يطلب تأكيده الخاص.</string>
@@ -6332,6 +6362,7 @@
         <item quantity="other">السماح بـ %1$s استخدام للأسرار لمهامها على %2$s</item>
     </plurals>
     <string name="secretsMacHomeCannotConfirm">لا يستطيع %2$s التأكد من أنك أنت، لذا اسمح بهذا الاستخدام على %1$s.</string>
+    <string name="secretsMacNoTouchId">لا يستطيع هذا الـ Mac الموافقة على استخدام الأسرار حتى يتوفّر فيه Touch ID. على Mac بشريحة Apple، اربط Magic Keyboard مع Touch ID، أو اسمح بهذا الاستخدام على %1$s.</string>
     <string name="secretsMacSaveOnHomeTask">احفظ قرارًا على %1$s. يستطيع هذا الحاسوب السماح لهذه المرة فقط أو لهذه المهمة.</string>
     <string name="secretsMoveReasonApprovers">نقل أسرار نائب القبطان والأجهزة التي توافق إلى %1$s، مختومة بحيث لا يفتحها إلا %1$s.</string>
     <string name="secretsMoveReplaceReason">استخدام الأسرار التي أحضرها نائب القبطان من حاسوبه السابق، واستبدال القيم المخزنة على هذا الحاسوب، وإعادة ضبط كل الأذونات المحفوظة، والاحتفاظ بالأجهزة التي توافق التي أحضرها.</string>
@@ -6518,6 +6549,10 @@
     <string name="settingsAppearanceProjectLabelsDescription">طريقة ظهور المشاريع في الصفحة الرئيسية عند تجميع الطاقم حسب المشروع.</string>
     <string name="settingsAppearanceProjectLabelsIcons">الأيقونات</string>
     <string name="settingsAppearanceProjectLabelsNames">الأسماء</string>
+    <string name="settingsAppearanceSettingsPlace">مكان فتح الإعدادات</string>
+    <string name="settingsAppearanceSettingsPlaceCard">بطاقة</string>
+    <string name="settingsAppearanceSettingsPlaceDescription">كبطاقة مكبّرة فوق مربع الرسالة، أو على النافذة كلها.</string>
+    <string name="settingsAppearanceSettingsPlaceWindow">النافذة كلها</string>
     <string name="settingsAppearanceSideBySide">عرض طرق العرض جنبًا إلى جنب في النوافذ العريضة</string>
     <string name="settingsAppearanceSideBySideDescription">في نافذة عريضة، تظهر القائمة والبطاقة والمحادثة كأعمدة.</string>
     <string name="settingsAppearanceSize">الحجم</string>
@@ -6722,6 +6757,7 @@
     <string name="settingsAutomationStoppedWhen">في انتظار اختيار التكامل الخاص بها من جديد</string>
     <string name="settingsAutomationSun">أحد</string>
     <string name="settingsAutomationSunday">الأحد</string>
+    <string name="settingsAutomationTaskEventPreview">- (الحدث الذي بدأ المهمة)</string>
     <string name="settingsAutomationThu">خميس</string>
     <string name="settingsAutomationThursday">الخميس</string>
     <string name="settingsAutomationTimeOfDay">الوقت من اليوم</string>
@@ -8265,6 +8301,7 @@
     <string name="settingsPlaceWordsProjectLabels">أيقونات، أسماء، أسماء المشاريع، حركة الطاقم</string>
     <string name="settingsPlaceWordsPurge">حذف, مسح, تنظيف, مساحة القرص</string>
     <string name="settingsPlaceWordsReset">البدء من جديد, مسح, ضبط المصنع</string>
+    <string name="settingsPlaceWordsSettingsPlace">نافذة كاملة، ملء الشاشة، بطاقة الإعدادات، صفحة الإعدادات، الترس</string>
     <string name="settingsPlaceWordsSize">تكبير, مقياس, حجم النص, أكبر, أصغر</string>
     <string name="settingsPlaceWordsSound">صوت, صوتيات, موسيقى</string>
     <string name="settingsPlaceWordsStartAtLogin">بدء التشغيل, تشغيل, فتح, إقلاع</string>
@@ -8610,6 +8647,9 @@
     <string name="settingsProjectsNameDescription">يحتفظ مشروعك برمزه وسجله.</string>
     <string name="settingsProjectsNameLabel">اسم المشروع</string>
     <string name="settingsProjectsNone">لا توجد مشاريع بعد</string>
+    <string name="settingsProjectsOrganization">المؤسسة</string>
+    <string name="settingsProjectsOrganizationDescription">تتشارك مشاريع %1$s مجموعة واحدة بهذا الاسم في الصفحة الرئيسية عند تجميع رسوم الطاقم المتحركة حسب المشروع. اتركه فارغًا لاستخدام %1$s.</string>
+    <string name="settingsProjectsOrganizationLabel">اسم المؤسسة</string>
     <string name="settingsProjectsOrigin">حيث يُستضاف</string>
     <string name="settingsProjectsOriginDescription">أدخل العنوان الذي يشير إليه مجلدك، أو اتركه فارغًا لـ%1$s.</string>
     <string name="settingsProjectsOriginLabel">حيث يُستضاف المشروع</string>
@@ -8927,6 +8967,7 @@
     <string name="settingsSecretsCrewOffNix">ثبّت Infinitary في إعدادات نظام NixOS بدلًا من ملف تعريف المستخدم: هذا يثبّت التأكيد.</string>
     <string name="settingsSecretsCrewOffNoDesktop">لا يوجد في هذا الحاسوب سطح مكتب على شاشته نفسها حيث يستطيع polkit أن يسألك. فبدلًا من ذلك، أعدّ هاتفًا أو Mac أو حاسوب Windows ليوافق على استخدام الأسرار: على حاسوب يتحكم في نائب القبطان، شغّل «يوافق على استخدام الأسرار» في صف ذلك الجهاز ضمن الإعدادات ← الأجهزة.</string>
     <string name="settingsSecretsCrewOffNoPassword">ليس لحسابك في Windows كلمة مرور، لذا لا يجد Windows ما يسألك عنه. عيّن كلمة مرور من إعدادات Windows، الحسابات، خيارات تسجيل الدخول، حيث يمكنك أيضًا ضبط Windows Hello.</string>
+    <string name="settingsSecretsCrewOffNoSensor">لا يحتوي هذا الحاسوب على مستشعر Touch ID، والأسرار لا تقبل إلا Touch ID للتأكد من أنك أنت، ولا تقبل كلمة المرور أبدًا. على Mac بشريحة Apple، اربط Magic Keyboard مع Touch ID لتؤكد به.</string>
     <string name="settingsSecretsCrewOffNote">متوقف حتى يستطيع هذا الحاسوب التأكد من أنك أنت</string>
     <string name="settingsSecretsCrewOffNoteThere">متوقف حتى يستطيع %1$s التأكد من أنك أنت</string>
     <string name="settingsSecretsCrewOffOther">شغّل Infinitary من جلسة سطح المكتب التي سجّلت الدخول إليها بنفسك، حيث يستطيع التأكد من أنك أنت.</string>

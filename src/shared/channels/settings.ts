@@ -30,6 +30,7 @@ import {
   shellPreferencesSchema,
 } from "../preferences";
 import { programsViewSchema } from "../programs";
+import { ORGANIZATION_NAME_MAX } from "../projectOrganizations";
 import { projectPanelViewSchema } from "../projectPanels";
 import { runbookViewSchema } from "../runbooks";
 import {
@@ -120,6 +121,19 @@ export const settingsChannels = {
         .nullable(),
     ]),
     response: z.object({ id: z.string(), name: z.string(), cleared: z.boolean() }),
+  },
+  // The name the home page gives an organization's group
+  // (docs/crew-orbits.md, "Organization groups", `project-organizations.md`);
+  // null gives it back its owner's name.
+  "inf:projects:name-organization": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([
+      z.string().min(1),
+      z.string().trim().min(1).max(ORGANIZATION_NAME_MAX).nullable(),
+    ]),
+    response: z.object({ id: z.string(), name: z.string(), was: z.string() }),
   },
   // A project's own tags (docs/task-tags.md, `project-tags.md`): add one,
   // edit its name or description, or remove it from every task. Settings

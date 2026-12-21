@@ -35,7 +35,7 @@ Resolve on your own when one side is clearly right:
 - **Fork departure untouched by upstream**: keep the fork's departure per `FORK.md` and take upstream's surrounding changes.
 - **Upstream refactor or fix touching a fork file**: take upstream's refactor or fix and re-apply the fork's departure cleanly on top.
 - **Duplicate fix**: when both sides fixed the same defect the same way, take upstream's version and move any departure row that no longer differs to `FORK.md`'s "Superseded by upstream" table.
-- **Database migration slot collisions** (`src/core/storage/migrations.ts` and `src/core/storage/knowledgeStore.ts`): never move or renumber a migration already applied to the captain's live database (`firstmate.db` slot 175 for `project_icons`, `knowledgeStore` schema 7 for readable directions).
+- **Database migration slot collisions** (`src/core/storage/migrations.ts` and `src/core/storage/knowledgeStore.ts`): never move or renumber a migration already applied to the captain's live database (`firstmate.db` slot 175 for `project_icons` and slot 182 for `schedules.start_task`, `knowledgeStore` schema 7 for readable directions).
   Keep each fork migration at its existing slot, append upstream's new migrations after it in upstream's order, and backfill any column whose data previously lived in a fork field.
 - **Generated files, catalogs and docs**: resolve hand-edited sources keeping both sides' keys across every catalog language (`docs/i18n.md`), then run the generators.
 

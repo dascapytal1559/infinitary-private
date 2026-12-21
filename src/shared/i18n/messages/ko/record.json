@@ -64,6 +64,7 @@
   "recordGoCaptain": "내가 누른 시작으로 시작이 허용됐어요",
   "recordGoFirstmate": "일등항해사가 시작을 허용했어요",
   "recordGoQueued": "대기열에 넣었으므로 기다리는 일이 끝나면 시작이 허용돼요",
+  "recordGoRule": "내가 켠 자동화가 시작을 허용했어요",
   "recordHandoffCard": {
     "plural": "count",
     "other": "{head}에서 검토 {round}회차가 여쭤볼 질문 {count}개를 찾았고, 앱이 검토 담당에게 보내 카드로 묻게 했어요."
@@ -209,6 +210,8 @@
   "recordStart": "시작",
   "recordStartAgain": "다시 시작",
   "recordStarted": "{who}이(가) 시작했어요.",
+  "recordStartedByRule": "자동화 “{name}”이(가) 시작했어요",
+  "recordStartedByUnnamedRule": "자동화가 시작했어요",
   "recordStartedCrewmate": "선원이 시작했어요.",
   "recordStartedCrewmateOn": "선원이 {model}(으)로 시작했어요.",
   "recordStartedOn": "{who}이(가) {model}(으)로 시작했어요.",

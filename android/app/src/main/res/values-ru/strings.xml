@@ -454,6 +454,8 @@
     <string name="automationDaysWeekdays">По будням</string>
     <string name="automationDaysWeekends">По выходным</string>
     <string name="automationEventsSkipped">Пропущенные события</string>
+    <string name="automationFilterSource">Источник (одно слово, пусто — любой)</string>
+    <string name="automationFollowUpNoTask">Это было продолжение, а для его переписки не было открытой задачи, поэтому задача не запущена.</string>
     <string name="automationKeptOffer">Автоматизация теперь отвечает на «%2$s» вариантом «%1$s», без карточки — %3$s</string>
     <string name="automationLooksFailing">С %1$s все попытки найти новые события не удаются, поэтому до вашего старпома ничего нового не доходит. Автоматизация снова заработает сама, как только попытка удастся.</string>
     <string name="automationLooksFailingAnswer">Последний ответ: %1$s</string>
@@ -483,6 +485,7 @@
     <string name="automationPanelUnreadable">Сейчас не удаётся прочитать ваши автоматизации.</string>
     <string name="automationPanelUnreadableSummary">не удаётся прочитать</string>
     <string name="automationRunAlsoSkipped">пропущено: %1$s</string>
+    <string name="automationRunByItself">Эта автоматизация обработала это сама, без вашего старпома.</string>
     <string name="automationRunFound">Найдено: %1$s</string>
     <plurals name="automationRunSkipped">
         <item quantity="one">%1$s событие, %2$s</item>
@@ -492,6 +495,13 @@
     </plurals>
     <string name="automationRunSkippedState">Пропущен</string>
     <string name="automationScreenedNote">Не отправлено вашему старпому: модель решений сочла, что эти события явно не соответствуют условию «Только если» этой автоматизации.</string>
+    <string name="automationSourceOneWord">Источник — это одно слово из латинских букв, цифр и . _ : @ / + -, не длиннее 128 символов.</string>
+    <string name="automationStartTaskNeedsEvent">Запустить задачу может только автоматизация, которая срабатывает, когда что-то происходит.</string>
+    <string name="automationStartTaskNeedsProject">Выберите проект, к которому относятся её задачи.</string>
+    <string name="automationStartTaskNoOnlyIf">Автоматизация, которая запускает задачу, запускает её на каждое событие. Сначала очистите «Только если».</string>
+    <string name="automationStartTaskNoRepository">В этом проекте нет репозитория, поэтому задачу в нём создать нельзя. Выберите другой проект.</string>
+    <string name="automationStartTaskUpdateApp">Эта автоматизация запускает задачу, а эта версия приложения не умеет это показывать. Обновите приложение, чтобы её изменить.</string>
+    <string name="automationStartTaskUpdateHome">Прежде чем поручать автоматизации запуск задачи, обновите Infinitary на компьютере, где живёт ваш старпом.</string>
     <string name="automationStartedTask">Запущено в ответ на автоматизацию «%1$s»</string>
     <string name="automationStartedTaskUnnamed">Запущено в ответ на автоматизацию</string>
     <string name="automationStateCompleted">Готово</string>
@@ -499,6 +509,21 @@
     <string name="automationStateEnabled">Работает</string>
     <string name="automationStateFailing">Сбои</string>
     <string name="automationStatePaused">На паузе</string>
+    <string name="automationTaskGets">Член экипажа получит</string>
+    <string name="automationTaskKind">Вид работы</string>
+    <string name="automationTaskKindAnswer">Ответить, ничего не меняя</string>
+    <string name="automationTaskKindChange">Внести изменение</string>
+    <string name="automationTaskMissed">Если приложение Infinitary закрыто или компьютер спит, всё, что пришло за это время, запустит свои задачи, когда работа возобновится.</string>
+    <string name="automationTaskMissedThere">Если приложение Infinitary на компьютере %1$s закрыто или компьютер спит, всё, что пришло за это время, запустит свои задачи, когда работа возобновится.</string>
+    <string name="automationTaskPrompt">Сообщение члену экипажа</string>
+    <string name="automationTaskRules">Правила для задачи</string>
+    <string name="automationTaskRulesPlaceholder">По одному правилу в строке</string>
+    <string name="automationTaskSends">Это сообщение и событие уходят в вашу подписку на ИИ в разговоре новой задачи. Задача начинается сразу и следует настройкам своего проекта.</string>
+    <string name="automationTaskWritePrompt">Напишите, что сказать члену экипажа.</string>
+    <string name="automationThen">Затем</string>
+    <string name="automationThenFirstMate">Разбудить старпома</string>
+    <string name="automationThenTask">Запустить задачу</string>
+    <string name="automationThenTaskNote">Каждое событие само запускает задачу, без вашего старпома. Более позднее событие той же переписки попадает в задачу, которая для неё ещё открыта.</string>
     <string name="automationWaitsFor">Только если</string>
     <string name="automationWaitsForNote">Ваш старпом реагирует только на события, которые этому соответствуют. Пока в Настройках включён отбор событий, событие, которое явно этому не соответствует, минует вашего старпома, но всё равно попадает в историю этой автоматизации.</string>
     <string name="automationWaitsForPlaceholder">Любое событие</string>
@@ -5432,6 +5457,7 @@
     <string name="recordGoCaptain">вы дали добро кнопкой «Запустить»</string>
     <string name="recordGoFirstmate">ваш старпом дал добро</string>
     <string name="recordGoQueued">вы поставили её в очередь, и она получит добро, когда закончится ожидание</string>
+    <string name="recordGoRule">добро дала включённая вами автоматизация</string>
     <plurals name="recordHandoffCard">
         <item quantity="one">Раунд ревью %3$s на версии %2$s нашёл %1$s вопрос к вам; приложение отправило его ревьюеру, чтобы тот задал его на карточке.</item>
         <item quantity="few">Раунд ревью %3$s на версии %2$s нашёл %1$s вопроса к вам; приложение отправило их ревьюеру, чтобы тот задал их на карточке.</item>
@@ -5603,6 +5629,8 @@
     <string name="recordStart">Запустить</string>
     <string name="recordStartAgain">Запустить снова</string>
     <string name="recordStarted">%1$s начал работу.</string>
+    <string name="recordStartedByRule">Запущена автоматизацией «%1$s»</string>
+    <string name="recordStartedByUnnamedRule">Запущена автоматизацией</string>
     <string name="recordStartedCrewmate">Член экипажа начал работу.</string>
     <string name="recordStartedCrewmateOn">Член экипажа начал работу на модели %1$s.</string>
     <string name="recordStartedOn">%2$s начал работу на модели %1$s.</string>
@@ -5775,6 +5803,7 @@
     <string name="secretsApprovalAskedApp">Запрос от самого Infinitary, а не от задачи.</string>
     <string name="secretsApprovalCannotConfirm">Этот компьютер не может подтвердить, что это вы, поэтому кнопки «Разрешить» здесь нет, и ни один телефон, Mac или ПК с Windows не одобряет использование секретов. В Linux такое подтверждение устанавливает пакет .deb или .rpm; AppImage этого не умеет.</string>
     <string name="secretsApprovalCannotConfirmNoPassword">Этот компьютер не может подтвердить, что это вы, поэтому кнопки «Разрешить» здесь нет, и ни один телефон, Mac или ПК с Windows не одобряет использование секретов. У вашей учётной записи Windows нет пароля: задайте его в разделе Параметры Windows → Учётные записи → Варианты входа.</string>
+    <string name="secretsApprovalCannotConfirmNoSensor">Этот компьютер не может подтвердить, что это вы, поэтому кнопки «Разрешить» здесь нет, и ни один телефон, Mac или ПК с Windows не одобряет использование секретов. У этого Mac нет датчика Touch ID: если он с чипом Apple, подключите Magic Keyboard с Touch ID, чтобы подтверждать с его помощью.</string>
     <string name="secretsApprovalChanged">Что-то из того, что использует этот запрос, изменилось, поэтому ничего не запущено. Член экипажа может запросить снова.</string>
     <string name="secretsApprovalChecked">Всё, что было проверено</string>
     <string name="secretsApprovalComputer">На компьютере</string>
@@ -5903,6 +5932,7 @@
     <string name="secretsBringPicks">Отметьте секреты, которые нужно перенести</string>
     <string name="secretsBringReplaces">Уже есть в Секретах, версия %1$s. Отметьте, чтобы заменить.</string>
     <string name="secretsDeny">Не сейчас</string>
+    <string name="secretsDevicesNeedsTouchId">%1$s сможет одобрять только с Touch ID. На Mac с чипом Apple подключите Magic Keyboard с Touch ID.</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s сможет одобрять только после настройки Windows Hello. На %1$s настройте PIN-код, отпечаток пальца или распознавание лица в разделе Параметры Windows → Учётные записи → Варианты входа.</string>
     <string name="secretsEnrollConfirmHere">Система попросит подтвердить.</string>
     <string name="secretsEnrollConfirmOn">%2$s не может подтвердить, что это вы, поэтому подтвердите это на %1$s: он запросит собственное подтверждение.</string>
@@ -5926,6 +5956,7 @@
         <item quantity="other">разрешить %1$s использования Секретов для их задач на компьютере %2$s</item>
     </plurals>
     <string name="secretsMacHomeCannotConfirm">%2$s не может подтвердить, что это вы, поэтому разрешите это использование на %1$s.</string>
+    <string name="secretsMacNoTouchId">Этот Mac не может одобрять использование секретов, пока у него нет Touch ID. На Mac с чипом Apple подключите Magic Keyboard с Touch ID или разрешите это использование на %1$s.</string>
     <string name="secretsMacSaveOnHomeTask">Сохраните решение на %1$s. Этот компьютер может разрешить только в этот раз или для этой задачи.</string>
     <string name="secretsMoveReasonApprovers">Перенести Секреты вашего старпома и устройства, одобряющие их использование, на устройство %1$s в запечатанном виде, чтобы открыть их могло только устройство %1$s.</string>
     <string name="secretsMoveReplaceReason">Использовать Секреты, которые старпом принёс с прежнего компьютера, заменить значения, сохранённые на этом компьютере, сбросить все сохранённые разрешения и оставить одобряющие устройства, которые он принёс.</string>
@@ -6098,6 +6129,10 @@
     <string name="settingsAppearanceProjectLabelsDescription">Как проекты отображаются на главном экране, когда экипаж сгруппирован по проектам.</string>
     <string name="settingsAppearanceProjectLabelsIcons">Значки</string>
     <string name="settingsAppearanceProjectLabelsNames">Названия</string>
+    <string name="settingsAppearanceSettingsPlace">Где открываются настройки</string>
+    <string name="settingsAppearanceSettingsPlaceCard">Карточка</string>
+    <string name="settingsAppearanceSettingsPlaceDescription">Развёрнутой карточкой над полем сообщения или на всё окно.</string>
+    <string name="settingsAppearanceSettingsPlaceWindow">Всё окно</string>
     <string name="settingsAppearanceSideBySide">Показывать виды рядом в широких окнах</string>
     <string name="settingsAppearanceSideBySideDescription">В широком окне список, карточка и разговор показываются колонками.</string>
     <string name="settingsAppearanceSize">Размер</string>
@@ -6296,6 +6331,7 @@
     <string name="settingsAutomationStoppedWhen">Ждёт, пока её интеграцию снова выберут</string>
     <string name="settingsAutomationSun">Вс</string>
     <string name="settingsAutomationSunday">Воскресенье</string>
+    <string name="settingsAutomationTaskEventPreview">- (событие, запустившее задачу)</string>
     <string name="settingsAutomationThu">Чт</string>
     <string name="settingsAutomationThursday">Четверг</string>
     <string name="settingsAutomationTimeOfDay">Время суток</string>
@@ -7779,6 +7815,7 @@
     <string name="settingsPlaceWordsProjectLabels">значки, названия, названия проектов, анимация экипажа</string>
     <string name="settingsPlaceWordsPurge">удалить, стереть, очистить, место на диске</string>
     <string name="settingsPlaceWordsReset">начать заново, стереть, заводские</string>
+    <string name="settingsPlaceWordsSettingsPlace">всё окно, полный экран, карточка настроек, страница настроек, шестерёнка</string>
     <string name="settingsPlaceWordsSize">масштаб, увеличение, размер текста, больше, меньше</string>
     <string name="settingsPlaceWordsSound">звук, аудио, музыка</string>
     <string name="settingsPlaceWordsStartAtLogin">автозапуск, запуск, открыть, загрузка</string>
@@ -8108,6 +8145,9 @@
     <string name="settingsProjectsNameDescription">Ваш проект сохраняет свой префикс задач и историю.</string>
     <string name="settingsProjectsNameLabel">Название проекта</string>
     <string name="settingsProjectsNone">Проектов пока нет</string>
+    <string name="settingsProjectsOrganization">Организация</string>
+    <string name="settingsProjectsOrganizationDescription">Проекты %1$s образуют на главной странице одну группу с этим названием, когда анимация экипажа сгруппирована по проектам. Оставьте пустым, чтобы использовать %1$s.</string>
+    <string name="settingsProjectsOrganizationLabel">Название организации</string>
     <string name="settingsProjectsOrigin">Где размещён</string>
     <string name="settingsProjectsOriginDescription">Введите адрес, на который указывает ваша папка, или оставьте поле пустым, если проект хранится только локально (%1$s).</string>
     <string name="settingsProjectsOriginLabel">Где размещён проект</string>
@@ -8411,6 +8451,7 @@
     <string name="settingsSecretsCrewOffNix">Установите Infinitary в системной конфигурации NixOS, а не в профиле пользователя: так устанавливается это подтверждение.</string>
     <string name="settingsSecretsCrewOffNoDesktop">У этого компьютера нет рабочего стола на собственном экране, где polkit мог бы вас спросить. Вместо этого настройте телефон, Mac или ПК с Windows, который будет одобрять использование секретов: на компьютере, который управляет вашим старпомом, включите «Одобряет использование секретов» в строке этого устройства в разделе Настройки → Устройства.</string>
     <string name="settingsSecretsCrewOffNoPassword">У вашей учётной записи Windows нет пароля, поэтому Windows нечего у вас спросить. Задайте пароль в разделе Параметры Windows → Учётные записи → Варианты входа; там же можно настроить Windows Hello.</string>
+    <string name="settingsSecretsCrewOffNoSensor">У этого компьютера нет датчика Touch ID, а Секреты принимают только Touch ID как подтверждение, что это вы, и никогда пароль. На Mac с чипом Apple подключите Magic Keyboard с Touch ID, чтобы подтверждать с его помощью.</string>
     <string name="settingsSecretsCrewOffNote">Выключено, пока этот компьютер не сможет подтвердить, что это вы</string>
     <string name="settingsSecretsCrewOffNoteThere">Выключено, пока компьютер %1$s не сможет подтвердить, что это вы</string>
     <string name="settingsSecretsCrewOffOther">Запускайте Infinitary из своего сеанса рабочего стола, в который вы вошли: там приложение может подтвердить, что это вы.</string>

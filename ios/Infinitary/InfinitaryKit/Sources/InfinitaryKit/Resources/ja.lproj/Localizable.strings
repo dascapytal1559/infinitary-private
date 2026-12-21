@@ -403,6 +403,8 @@
 "automationDaysWeekdays" = "平日";
 "automationDaysWeekends" = "週末";
 "automationEventsSkipped" = "スキップしたイベント";
+"automationFilterSource" = "送信元（1語。空ならすべて）";
+"automationFollowUpNoTask" = "これは続報でしたが、そのスレッドで開いているタスクがなかったため、タスクは開始されませんでした。";
 "automationKeptOffer" = "自動化はこれから、「%2$@」にカードなしで「%1$@」と答えます - %3$@";
 "automationLooksFailing" = "%1$@ から新しいイベントの確認がすべて失敗しているため、一等航海士には何も届いていません。確認が成功すると自動的に再開します。";
 "automationLooksFailingAnswer" = "最新の応答: %1$@";
@@ -414,9 +416,17 @@
 "automationPanelUnreadable" = "自動化を今は読み込めません。";
 "automationPanelUnreadableSummary" = "読み取れません";
 "automationRunAlsoSkipped" = "%1$@件スキップ";
+"automationRunByItself" = "この自動化が、一等航海士を通さずに対応しました。";
 "automationRunFound" = "見つかったこと: %1$@";
 "automationRunSkippedState" = "スキップ";
 "automationScreenedNote" = "一等航海士には送っていません。判断モデルが、これらのイベントはこの自動化の条件に明らかに当てはまらないと判断しました。";
+"automationSourceOneWord" = "送信元は、英字、数字、. _ : @ / + - からなる1語で、128文字までです。";
+"automationStartTaskNeedsEvent" = "タスクを開始できるのは、何かが起きたときに実行される自動化だけです。";
+"automationStartTaskNeedsProject" = "タスクを置くプロジェクトを選んでください。";
+"automationStartTaskNoOnlyIf" = "タスクを開始する自動化は、イベントごとに1つ開始します。先に「条件」を空にしてください。";
+"automationStartTaskNoRepository" = "このプロジェクトにはリポジトリがないため、タスクを置けません。別のプロジェクトを選んでください。";
+"automationStartTaskUpdateApp" = "この自動化はタスクを開始しますが、このバージョンのアプリでは表示できません。変更するにはアプリをアップデートしてください。";
+"automationStartTaskUpdateHome" = "自動化でタスクを開始する前に、一等航海士がいるコンピューターのInfinitaryをアップデートしてください。";
 "automationStartedTask" = "自動化「%1$@」への対応中に開始";
 "automationStartedTaskUnnamed" = "自動化への対応中に開始";
 "automationStateCompleted" = "完了";
@@ -424,6 +434,21 @@
 "automationStateEnabled" = "実行中";
 "automationStateFailing" = "失敗中";
 "automationStatePaused" = "一時停止中";
+"automationTaskGets" = "乗組員が受け取る内容";
+"automationTaskKind" = "仕事の種類";
+"automationTaskKindAnswer" = "何も変更せずに答える";
+"automationTaskKindChange" = "変更を加える";
+"automationTaskMissed" = "Infinitary が閉じているかコンピューターがスリープ中の場合、その間に届いたものは復帰時にタスクを開始します。";
+"automationTaskMissedThere" = "%1$@ の Infinitary が閉じているかコンピューターがスリープ中の場合、その間に届いたものは復帰時にタスクを開始します。";
+"automationTaskPrompt" = "乗組員に伝えること";
+"automationTaskRules" = "タスクが守るルール";
+"automationTaskRulesPlaceholder" = "1行に1つのルール";
+"automationTaskSends" = "このプロンプトとイベントは、新しいタスクの会話で AI サブスクリプションに送られます。タスクはすぐに始まり、プロジェクトの設定に従います。";
+"automationTaskWritePrompt" = "乗組員に伝える内容を書いてください。";
+"automationThen" = "そのあと";
+"automationThenFirstMate" = "一等航海士を起こす";
+"automationThenTask" = "タスクを開始する";
+"automationThenTaskNote" = "イベントごとに、一等航海士を通さずにタスクが始まります。同じスレッドの後のイベントは、まだ開いているタスクに届きます。";
 "automationWaitsFor" = "条件";
 "automationWaitsForNote" = "一等航海士はこの条件に当てはまるイベントにだけ対応します。設定でイベントの選別がオンのあいだ、この条件に明らかに当てはまらないイベントは一等航海士に届かず、この自動化の履歴には残ります。";
 "automationWaitsForPlaceholder" = "すべてのイベント";
@@ -4343,6 +4368,7 @@
 "recordGoCaptain" = "あなたの開始で開始が許可されました";
 "recordGoFirstmate" = "一等航海士が開始を許可しました";
 "recordGoQueued" = "あなたが待機に入れたため、待っているものが終わると開始が許可されます";
+"recordGoRule" = "あなたがオンにした自動化が開始を許可しました";
 "recordHandoffDecided" = "レビューが終わった後、アプリがレビュー担当のカードでの選択を乗組員に送りました。";
 "recordHandoffDecision" = "アプリがレビュー担当のカードでの選択を乗組員に送りました。";
 "recordHandoffHeld" = "アプリは%1$@のレビューの引き渡しを、乗組員が受け取れるようになるまで保留しました。";
@@ -4436,6 +4462,8 @@
 "recordStart" = "開始";
 "recordStartAgain" = "もう一度開始";
 "recordStarted" = "%1$@ が開始しました。";
+"recordStartedByRule" = "自動化「%1$@」が開始しました";
+"recordStartedByUnnamedRule" = "自動化が開始しました";
 "recordStartedCrewmate" = "乗組員が開始しました。";
 "recordStartedCrewmateOn" = "乗組員が %1$@ で開始しました。";
 "recordStartedOn" = "%2$@ が %1$@ で開始しました。";
@@ -4596,6 +4624,7 @@
 "secretsApprovalAskedApp" = "タスクではなく、Infinitary 自身が頼んでいます。";
 "secretsApprovalCannotConfirm" = "このコンピュータではご本人の確認ができないため、許可は表示されません。また、シークレットの使用を承認する電話、Mac、Windows PC もありません。Linuxでは、.debまたは.rpmパッケージがこの確認を入れます。AppImageでは入れられません。";
 "secretsApprovalCannotConfirmNoPassword" = "このコンピューターではご本人の確認ができないため、許可は表示されません。また、シークレットの使用を承認するスマートフォン、Mac、Windows PCもありません。お使いの Windows アカウントにはパスワードがありません。Windows の設定、アカウント、サインイン オプションで設定してください。";
+"secretsApprovalCannotConfirmNoSensor" = "このコンピューターではご本人の確認ができないため、許可は表示されません。また、シークレットの使用を承認するスマートフォン、Mac、Windows PCもありません。この Mac には Touch ID センサーがありません。Appleシリコン搭載の Mac なら、Touch ID 搭載 Magic Keyboard をペアリングすると、それで確認できます。";
 "secretsApprovalChanged" = "このリクエストが使うものが変わったため、何も実行されませんでした。乗組員はもう一度依頼できます。";
 "secretsApprovalChecked" = "確認したことすべて";
 "secretsApprovalComputer" = "コンピューター";
@@ -4694,6 +4723,7 @@
 "secretsBringPicks" = "取り込むシークレットにチェックを入れてください";
 "secretsBringReplaces" = "すでにシークレットにあります（バージョン %1$@）。置き換えるにはチェックを入れてください。";
 "secretsDeny" = "今はしない";
+"secretsDevicesNeedsTouchId" = "%1$@で承認するには Touch ID が必要です。Appleシリコン搭載の Mac なら、Touch ID 搭載 Magic Keyboard をペアリングしてください。";
 "secretsDevicesNeedsWindowsHello" = "%1$@で承認するには Windows Hello が必要です。%1$@の Windows の設定、アカウント、サインイン オプションで、PIN、指紋、または顔認証を設定してください。";
 "secretsEnrollConfirmHere" = "システムが確認を求めます。";
 "secretsEnrollConfirmOn" = "%2$@ ではご本人の確認ができません。%1$@ で確認してください。%1$@ が自身の確認を求めます。";
@@ -4705,6 +4735,7 @@
 "secretsKeySaveTitle" = "アーカイブとは別の復元キーを保存";
 "secretsMacConfirmBring" = "%1$@ でシークレットを取り込むため、保管中のキーをプログラムに一度だけ渡す";
 "secretsMacHomeCannotConfirm" = "%2$@ ではご本人の確認ができません。%1$@ でこの使用を許可してください。";
+"secretsMacNoTouchId" = "この Mac は Touch ID が使えるようになるまで、シークレットの使用を承認できません。Appleシリコン搭載の Mac なら Touch ID 搭載 Magic Keyboard をペアリングするか、%1$@でこの使用を許可してください。";
 "secretsMacSaveOnHomeTask" = "%1$@で決定を保存してください。このコンピューターで許可できるのは今回のみか、このタスクでの許可です。";
 "secretsMoveReasonApprovers" = "一等航海士のシークレットと承認するデバイスを %1$@ へ移し、%1$@ だけが開けるように封をします。";
 "secretsMoveReplaceReason" = "一等航海士が以前のコンピューターから持ってきたシークレットを使い、このコンピューターに保存された値を置き換え、保存されたすべての許可をリセットし、持ってきた承認するデバイスを残します。";
@@ -4835,6 +4866,10 @@
 "settingsAppearanceProjectLabelsDescription" = "クルーをプロジェクトごとにまとめたときの、ホームでのプロジェクトの表示方法です。";
 "settingsAppearanceProjectLabelsIcons" = "アイコン";
 "settingsAppearanceProjectLabelsNames" = "名前";
+"settingsAppearanceSettingsPlace" = "設定を開く場所";
+"settingsAppearanceSettingsPlaceCard" = "カード";
+"settingsAppearanceSettingsPlaceDescription" = "メッセージ欄の上に最大化したカードとして、またはウインドウ全体に開きます。";
+"settingsAppearanceSettingsPlaceWindow" = "ウインドウ全体";
 "settingsAppearanceSideBySide" = "広いウィンドウでビューを並べて表示";
 "settingsAppearanceSideBySideDescription" = "広いウィンドウでは、リスト、カード、会話が列として並びます。";
 "settingsAppearanceSize" = "サイズ";
@@ -5015,6 +5050,7 @@
 "settingsAutomationStoppedWhen" = "連携がもう一度選ばれるのを待っています";
 "settingsAutomationSun" = "日";
 "settingsAutomationSunday" = "日曜日";
+"settingsAutomationTaskEventPreview" = "-（タスクを開始したイベント）";
 "settingsAutomationThu" = "木";
 "settingsAutomationThursday" = "木曜日";
 "settingsAutomationTimeOfDay" = "時刻";
@@ -6318,6 +6354,7 @@
 "settingsPlaceWordsProjectLabels" = "アイコン、名前、プロジェクト名、クルーのアニメーション";
 "settingsPlaceWordsPurge" = "削除, 消去, 片付け, ディスク容量";
 "settingsPlaceWordsReset" = "やり直す, 消去, 初期化";
+"settingsPlaceWordsSettingsPlace" = "ウインドウ全体、全画面、設定カード、設定ページ、歯車";
 "settingsPlaceWordsSize" = "ズーム, 拡大縮小, 文字サイズ, 大きく, 小さく";
 "settingsPlaceWordsSound" = "サウンド, 音, 音楽";
 "settingsPlaceWordsStartAtLogin" = "起動, 開始, 開く, スタートアップ";
@@ -6599,6 +6636,9 @@
 "settingsProjectsNameDescription" = "プロジェクトのタスクキーと履歴はそのまま残ります。";
 "settingsProjectsNameLabel" = "プロジェクト名";
 "settingsProjectsNone" = "プロジェクトはまだありません";
+"settingsProjectsOrganization" = "組織";
+"settingsProjectsOrganizationDescription" = "乗組員のアニメーションをプロジェクトごとにまとめると、ホームで %1$@ のプロジェクトがこの名前の 1 つのグループになります。空のままにすると %1$@ を使います。";
+"settingsProjectsOrganizationLabel" = "組織名";
 "settingsProjectsOrigin" = "保管先";
 "settingsProjectsOriginDescription" = "フォルダが指しているアドレスを入力するか、空のままにして %1$@ を使います。";
 "settingsProjectsOriginLabel" = "プロジェクトの保管先";
@@ -6860,6 +6900,7 @@
 "settingsSecretsCrewOffNix" = "ユーザープロファイルではなく、NixOSのシステム設定にInfinitaryを入れてください。そうすると確認が入ります。";
 "settingsSecretsCrewOffNoDesktop" = "このコンピューター自体の画面には、polkitが確認を求められるデスクトップがありません。代わりに、シークレットの使用を承認するスマートフォン、Mac、Windows PCを設定してください。一等航海士の操作を行うコンピューターで「設定 → デバイス」を開き、そのデバイスの行にある「シークレットの使用を承認」をオンにします。";
 "settingsSecretsCrewOffNoPassword" = "お使いの Windows アカウントにはパスワードがないため、Windows が確認を求められるものがありません。Windows の設定、アカウント、サインイン オプションでパスワードを設定してください。Windows Hello もそこで設定できます。";
+"settingsSecretsCrewOffNoSensor" = "このコンピューターには Touch ID センサーがなく、シークレットはご本人の確認に Touch ID だけを使い、パスワードは使いません。Appleシリコン搭載の Mac なら、Touch ID 搭載 Magic Keyboard をペアリングすると、それで確認できます。";
 "settingsSecretsCrewOffNote" = "このコンピュータでご本人の確認ができるまでオフです";
 "settingsSecretsCrewOffNoteThere" = "%1$@ でご本人の確認ができるまでオフです";
 "settingsSecretsCrewOffOther" = "ご本人の確認ができるよう、サインイン済みのご自身のデスクトップセッションからInfinitaryを起動してください。";

@@ -140,6 +140,29 @@ export function standingStartsKept(answers: AutomationStandingStarts | undefined
   return answers && Object.keys(answers).length > 0 ? { standingStarts: { ...answers } } : {};
 }
 
+/**
+ * An event rule that starts a task (docs/automation.md, "A rule that starts
+ * a task"): each event files one in the rule's project with the rule's
+ * prompt as its words, and starts it with no first mate turn. This is what
+ * the task carries beside those words. `read-only` makes it an answer and
+ * `operation` a task that makes an effect; with neither it makes a change.
+ */
+export const automationStartTaskSchema = z.strictObject({
+  constraints: z
+    .array(
+      z.strictObject({
+        kind: z.enum(["read-only", "operation", "free"]),
+        /** A free constraint's own words, or a qualifier of a typed one. */
+        text: z.string().trim().min(1).max(2000).optional(),
+      }),
+    )
+    .max(16)
+    .optional(),
+  /** 0 urgent, 1 high, 2 normal, 3 low; absent is normal. */
+  priority: z.number().int().min(0).max(3).optional(),
+});
+export type AutomationStartTask = z.infer<typeof automationStartTaskSchema>;
+
 export const automationRuleSchema = z.strictObject({
   id: z.string(),
   /** Absent when nobody named it. */
@@ -151,6 +174,8 @@ export const automationRuleSchema = z.strictObject({
   projectId: z.string().optional(),
   /** Its standing answers to offers to start work; absent when it has none. */
   standingStarts: automationStandingStartsSchema.optional(),
+  /** What its task carries, on an event rule that starts one; absent, the rule wakes the first mate. */
+  startTask: automationStartTaskSchema.optional(),
   revision: z.number().int(),
   /** The next run; null unless the rule is enabled. */
   nextFire: z.number().nullable(),
@@ -337,6 +362,12 @@ export const automationSaveSchema = z.strictObject({
    */
   standingStarts: automationStandingStartsSchema.optional(),
   /**
+   * Start a task on each event, with what the task carries; null wakes the
+   * first mate instead, and absent keeps the rule's ending, so a view that
+   * never shows it never changes it.
+   */
+  startTask: automationStartTaskSchema.nullable().optional(),
+  /**
    * The review's Turn on: the rule runs once saved. Without it a new rule
    * is saved as a draft, and an existing one keeps its state.
    */
@@ -423,10 +454,26 @@ export function scheduleDetailsWords(): string {
   return `A prompt may hold ${both.join(", ")}, ${only(schedule)} or (event rule) ${only(event)}.`;
 }
 
+/**
+ * A word a program names an event by - its request id, source or thread:
+ * short and of safe characters, so it can stand outside the fence its
+ * event's words are read in (docs/integrations.md, "The inbox").
+ */
+export const EVENT_WORD = /^[A-Za-z0-9._:@/+-]{1,128}$/;
+
 /** One event an integration told, as a run carries it: its id there and its typed summary. */
 export type AutomationEventItem = {
   id: string;
   summary: string;
+  /** The id its sender gave it, one `EVENT_WORD`, when it gave one. */
+  ref?: string;
+  /**
+   * What it is about, one `EVENT_WORD`: while a task a rule started for an
+   * earlier event of the thread is open, this one goes to that task.
+   */
+  thread?: string;
+  /** It joins its thread's open task and never starts one. */
+  followUp?: true;
   /**
    * The event screen kept it from the first mate, as plainly not what the
    * rule waits for (docs/automation.md, "The event screen"). It stays on the
@@ -449,6 +496,21 @@ export function eventsWords(items: readonly AutomationEventItem[]): string {
     ...items.map((item) => `- ${item.summary} (id ${item.id})`),
     ...[...labels].map(fencedListReminder),
   ].join("\n");
+}
+
+/**
+ * A rule's saved words as the task it starts carries them: its schedule
+ * details filled, and `{{events}}` naming the event the brief fences below,
+ * so the event's own words never stand in a goal.
+ */
+export function startTaskWords(
+  prompt: string,
+  run: { plannedAt: number; timeZone: string },
+): string {
+  const events = SCHEDULE_DETAILS.find((detail) => detail.id === "events")?.token ?? "";
+  // i18n-exempt: served to the agent the rule starts
+  const words = prompt.split(events).join("the event below");
+  return fillScheduleDetails(words, { ...run, missed: 0 });
 }
 
 /** The planned moment as a prompt says it: "Sunday, October 11, 2026 at 7:00 AM PDT". */

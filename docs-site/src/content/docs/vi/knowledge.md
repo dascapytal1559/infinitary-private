@@ -3,9 +3,9 @@ source:
   start:
     "06c6b7f235bc30f6"
   "#give-a-standing-direction":
-    "1d1c98caa898cc42"
+    "ca238a48d9b35549"
   "#who-follows-a-direction":
-    "452ad73bf8c2e39a"
+    "7d6b048ae5e5af41"
   "#see-change-or-retire-a-direction":
     "c72ca1e9bfbb664d"
   "#tell-your-first-mate-about-yourself":
@@ -15,7 +15,7 @@ source:
   "#concepts-and-findings":
     "2ed5abcb78e5f680"
   "#open-knowledge":
-    "46631a57175b415e"
+    "84aabad0392aa244"
   "#where-it-is-kept":
     "092b0ef4921aa357"
 title: Kiến thức
@@ -56,10 +56,15 @@ Một chỉ dẫn dành cho một trong các loại sau, và loại đó cho bi�
 
 - **Mọi nơi**: thuyền phó đọc nó, và mọi thủy thủ trong mọi dự án cũng đọc, kể cả các dự án bạn thêm sau này.
 - **Chỉ thuyền phó**: thuyền phó đọc nó, và không thủy thủ nào đọc.
+- Một tổ chức: thuyền phó đọc nó, và mọi thủy thủ làm tác vụ của các dự án thuộc tổ chức GitHub đó cũng đọc; tổ chức được liệt kê theo tên mà nhóm của nó mang trên Trang chủ.
 - Một dự án: thuyền phó đọc nó, và mọi thủy thủ làm tác vụ của dự án đó cũng đọc.
 
 Để mở rộng một chỉ dẫn bạn đã giữ trước đó, hãy nhờ thuyền phó bằng lời của bạn, chẳng hạn “giữ quy tắc đó ở mọi nơi”.
 Nó chuyển chỉ dẫn và giữ lại lịch sử của chỉ dẫn.
+Chuyển một chỉ dẫn sang một tổ chức cũng cần chính lời hoặc cú nhấp của bạn.
+
+Một chỉ dẫn giữ cho một tổ chức vẫn ở với tổ chức đó khi bạn đổi tên nhóm.
+Một dự án có địa chỉ chuyển sang chủ sở hữu khác sẽ thôi đọc nó.
 
 Một quy tắc về cách viết, kiểm thử hoặc commit mã của chính một dự án không được giữ thành chỉ dẫn.
 Thuyền phó nhờ một thủy thủ viết nó vào tài liệu riêng của dự án, để nó đi cùng mã.
@@ -67,7 +72,7 @@ Thuyền phó nhờ một thủy thủ viết nó vào tài liệu riêng của 
 ## Ai làm theo một chỉ dẫn {#who-follows-a-direction}
 
 - Thuyền phó đọc mọi chỉ dẫn đang có hiệu lực, mỗi lần nó làm việc.
-- Một thủy thủ đọc các chỉ dẫn **Mọi nơi** và các chỉ dẫn cho dự án của tác vụ mình.
+- Một thủy thủ đọc các chỉ dẫn **Mọi nơi**, các chỉ dẫn cho dự án của tác vụ mình, và các chỉ dẫn cho tổ chức mà dự án đó thuộc về.
 - Một chỉ dẫn **Chỉ thuyền phó** chỉ ở với thuyền phó, và không thủy thủ nào đọc nó.
 
 Một chỉ dẫn bằng lời của chính bạn được đánh dấu **Chỉ thị**, và thủy thủ đoàn làm theo nó như chỉ thị của bạn.
@@ -75,7 +80,7 @@ Một chỉ dẫn được giữ từ bất kỳ nguồn nào khác được đ�
 Không chỉ dẫn nào cho phép nhiều hơn những gì chính lời của nó nói.
 Một chỉ dẫn chỉ cho phép một điều gì đó, chẳng hạn một bước không cần hỏi, khi lời lẽ hiện tại của nó được nghe từ chính bạn: trong lời bạn nói với thuyền phó, trên một thẻ, hoặc trong thẻ mục **Thủy thủ** của một tác vụ.
 Một chỉ dẫn mà thuyền phó giữ hoặc diễn đạt lại không có lời của bạn sẽ hướng dẫn thủy thủ đoàn, nhưng tự nó không cho phép điều gì.
-Thuyền phó cũng có thể để một tác vụ tiếp tục mà không hỏi bạn, trong phạm vi một chỉ dẫn bạn đã nói cho dự án của nó hoặc cho **Mọi nơi**; khi bạn thay đổi hoặc ngừng dùng chỉ dẫn đó, tác vụ sẽ hỏi lại bạn.
+Thuyền phó cũng có thể để một tác vụ tiếp tục mà không hỏi bạn, trong phạm vi một chỉ dẫn bạn đã nói cho dự án của nó, cho tổ chức của dự án đó hoặc cho **Mọi nơi**; khi bạn thay đổi hoặc ngừng dùng chỉ dẫn đó, tác vụ sẽ hỏi lại bạn.
 Sau khi cập nhật từ một phiên bản chưa ghi nhận điều này, thuyền phó hỏi bạn một lần, trên một thẻ, những chỉ dẫn nào của bạn là do bạn đã nói, và những chỉ dẫn bạn đánh dấu sẽ được tính là đã nghe từ bạn.
 
 ## Xem, thay đổi hoặc ngừng dùng một chỉ dẫn {#see-change-or-retire-a-direction}
@@ -143,7 +148,7 @@ Nhấn **Mở Kiến thức** ở phần đầu của bảng **Kiến thức**, 
 Kiến thức mở trên thẻ riêng của nó, với bốn thẻ mục:
 
 - **Chỉ dẫn**: mọi chỉ dẫn.
-  **Dự án** thu hẹp danh sách về một phạm vi, chẳng hạn **Mọi nơi**, **Chỉ thuyền phó** hoặc một dự án.
+  **Dự án** thu hẹp danh sách về một phạm vi, chẳng hạn **Mọi nơi**, **Chỉ thuyền phó**, một tổ chức hoặc một dự án.
   **Tất cả dự án** hiện lại tất cả.
 - **Đồ thị**: các khái niệm của bạn, được vẽ trong ba chiều.
   Một mũi tên liền là một nhận định mà một phát hiện đưa ra từ ý tưởng này đến ý tưởng khác, và một đường nét đứt nối hai ý tưởng đáng đọc cùng nhau.

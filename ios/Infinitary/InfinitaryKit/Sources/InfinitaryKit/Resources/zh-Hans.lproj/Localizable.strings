@@ -403,6 +403,8 @@
 "automationDaysWeekdays" = "工作日";
 "automationDaysWeekends" = "周末";
 "automationEventsSkipped" = "已跳过的事件";
+"automationFilterSource" = "来源（一个词，留空表示任何来源）";
+"automationFollowUpNoTask" = "这是一条后续事件，而它的讨论没有未关闭的任务，因此没有开始任何任务。";
 "automationKeptOffer" = "自动化现在会以“%1$@”答复“%2$@”，不出卡片 - %3$@";
 "automationLooksFailing" = "自 %1$@ 起，每次查看新事件都失败了，因此大副收不到任何新内容。一旦查看成功，它会自动恢复运行。";
 "automationLooksFailingAnswer" = "最新的回答：%1$@";
@@ -414,9 +416,17 @@
 "automationPanelUnreadable" = "目前无法读取你的自动化。";
 "automationPanelUnreadableSummary" = "无法读取";
 "automationRunAlsoSkipped" = "已跳过 %1$@ 个";
+"automationRunByItself" = "此自动化已自行处理，没有经过你的大副。";
 "automationRunFound" = "发现：%1$@";
 "automationRunSkippedState" = "已跳过";
 "automationScreenedNote" = "未发送给你的大副：决定模型认为这些事件明显不符合此自动化的“仅当”条件。";
+"automationSourceOneWord" = "来源是一个词，只含英文字母、数字和 . _ : @ / + -，最多 128 个字符。";
+"automationStartTaskNeedsEvent" = "只有在某事发生时运行的自动化才能开始任务。";
+"automationStartTaskNeedsProject" = "选择其任务所属的项目。";
+"automationStartTaskNoOnlyIf" = "会开始任务的自动化会为每个事件开始一个任务。请先清空“仅当”。";
+"automationStartTaskNoRepository" = "此项目没有仓库，因此无法容纳任务。请选择其他项目。";
+"automationStartTaskUpdateApp" = "此自动化会开始任务，此版本的应用无法显示。请更新应用后再更改它。";
+"automationStartTaskUpdateHome" = "在让自动化开始任务之前，请先更新你的大副所在的电脑上的 Infinitary。";
 "automationStartedTask" = "在响应自动化“%1$@”时开始";
 "automationStartedTaskUnnamed" = "在响应自动化时开始";
 "automationStateCompleted" = "已完成";
@@ -424,6 +434,21 @@
 "automationStateEnabled" = "运行中";
 "automationStateFailing" = "失败中";
 "automationStatePaused" = "已暂停";
+"automationTaskGets" = "船员会收到";
+"automationTaskKind" = "工作类型";
+"automationTaskKindAnswer" = "只回答，不做任何更改";
+"automationTaskKindChange" = "做出更改";
+"automationTaskMissed" = "如果 Infinitary 已关闭或电脑处于睡眠状态，期间到达的内容会在它恢复后开始各自的任务。";
+"automationTaskMissedThere" = "如果 %1$@ 上的 Infinitary 已关闭或电脑处于睡眠状态，期间到达的内容会在它恢复后开始各自的任务。";
+"automationTaskPrompt" = "告诉船员";
+"automationTaskRules" = "任务遵守的规则";
+"automationTaskRulesPlaceholder" = "每行一条规则";
+"automationTaskSends" = "这条提示和事件会在新任务的对话中发送到你的 AI 订阅。任务会立即开始，并遵循其项目的设置。";
+"automationTaskWritePrompt" = "写下要告诉船员的话。";
+"automationThen" = "然后";
+"automationThenFirstMate" = "叫醒你的大副";
+"automationThenTask" = "开始任务";
+"automationThenTaskNote" = "每个事件都会自行开始一个任务，不经过你的大副。同一讨论的后续事件会发送到仍未关闭的那个任务。";
 "automationWaitsFor" = "仅当";
 "automationWaitsForNote" = "你的大副只会处理符合此条件的事件。在设置中开启事件筛选时，明显不符合此条件的事件不会交给你的大副，但仍列在此自动化的记录中。";
 "automationWaitsForPlaceholder" = "每个事件";
@@ -4343,6 +4368,7 @@
 "recordGoCaptain" = "你按下开始，准许它开始";
 "recordGoFirstmate" = "你的大副准许它开始";
 "recordGoQueued" = "你把它放入队列，等待结束后即准许开始";
+"recordGoRule" = "你开启的自动化准许它开始";
 "recordHandoffDecided" = "审查结束后，应用已把审查者卡片上的选择发给船员。";
 "recordHandoffDecision" = "应用已把审查者卡片上的选择发给船员。";
 "recordHandoffHeld" = "应用暂扣了 %1$@ 的一次审查交接，直到船员能够接收。";
@@ -4436,6 +4462,8 @@
 "recordStart" = "开始";
 "recordStartAgain" = "重新开始";
 "recordStarted" = "%1$@ 已开始。";
+"recordStartedByRule" = "由自动化“%1$@”启动";
+"recordStartedByUnnamedRule" = "由自动化启动";
 "recordStartedCrewmate" = "一位船员已开始。";
 "recordStartedCrewmateOn" = "一位船员已使用 %1$@ 开始。";
 "recordStartedOn" = "%2$@ 已使用 %1$@ 开始。";
@@ -4596,6 +4624,7 @@
 "secretsApprovalAskedApp" = "由 Infinitary 自己提出，而不是某个任务。";
 "secretsApprovalCannotConfirm" = "这台电脑无法确认是你本人，因此不提供允许，也没有手机、Mac 或 Windows 电脑批准机密使用。在 Linux 上，.deb 或 .rpm 安装包会安装这项确认；AppImage 无法安装。";
 "secretsApprovalCannotConfirmNoPassword" = "这台电脑无法确认是你本人，因此不提供允许，也没有手机、Mac 或 Windows 电脑批准机密使用。你的 Windows 帐户没有密码：请在 Windows 设置、帐户、登录选项中设置一个。";
+"secretsApprovalCannotConfirmNoSensor" = "这台电脑无法确认是你本人，因此不提供允许，也没有手机、Mac 或 Windows 电脑批准机密使用。这台 Mac 没有触控 ID 传感器：如果它搭载 Apple 芯片，请配对带有触控 ID 的妙控键盘，即可用它确认。";
 "secretsApprovalChanged" = "此请求要用到的内容已更改，因此没有运行任何内容。船员可以再次请求。";
 "secretsApprovalChecked" = "检查过的全部内容";
 "secretsApprovalComputer" = "所在电脑";
@@ -4694,6 +4723,7 @@
 "secretsBringPicks" = "勾选要导入的每项机密";
 "secretsBringReplaces" = "已在机密中，版本 %1$@。勾选即可替换。";
 "secretsDeny" = "暂不";
+"secretsDevicesNeedsTouchId" = "%1$@ 需要有触控 ID 才能批准。在搭载 Apple 芯片的 Mac 上，请配对带有触控 ID 的妙控键盘。";
 "secretsDevicesNeedsWindowsHello" = "%1$@ 需要先设置 Windows Hello 才能批准。请在 %1$@ 的 Windows 设置、帐户、登录选项中设置 PIN、指纹或人脸。";
 "secretsEnrollConfirmHere" = "系统会请你确认。";
 "secretsEnrollConfirmOn" = "%2$@ 无法确认是你本人，请在 %1$@ 上确认，它会请你在那台电脑上确认。";
@@ -4705,6 +4735,7 @@
 "secretsKeySaveTitle" = "保存单独的恢复密钥";
 "secretsMacConfirmBring" = "在 %1$@ 上导入机密时，将保存的密钥交给程序一次";
 "secretsMacHomeCannotConfirm" = "%2$@ 无法确认是你本人，请在 %1$@ 上允许这次使用。";
+"secretsMacNoTouchId" = "这台 Mac 需要有触控 ID 才能批准机密使用。在搭载 Apple 芯片的 Mac 上，请配对带有触控 ID 的妙控键盘，或在 %1$@ 上允许这次使用。";
 "secretsMacSaveOnHomeTask" = "请在 %1$@ 上保存决定。这台电脑只能允许仅此一次或在此任务中允许。";
 "secretsMoveReasonApprovers" = "把你的大副的机密和批准设备搬到 %1$@，密封后只有 %1$@ 能打开。";
 "secretsMoveReplaceReason" = "使用大副从之前的电脑带来的机密，替换这台电脑上存储的值，重置所有已保存的权限，并保留它带来的批准设备。";
@@ -4835,6 +4866,10 @@
 "settingsAppearanceProjectLabelsDescription" = "按项目对船员分组时，项目在主页上的显示方式。";
 "settingsAppearanceProjectLabelsIcons" = "图标";
 "settingsAppearanceProjectLabelsNames" = "名称";
+"settingsAppearanceSettingsPlace" = "设置的打开位置";
+"settingsAppearanceSettingsPlaceCard" = "卡片";
+"settingsAppearanceSettingsPlaceDescription" = "以最大化卡片显示在消息框上方，或占满整个窗口。";
+"settingsAppearanceSettingsPlaceWindow" = "整个窗口";
 "settingsAppearanceSideBySide" = "在宽窗口中并排显示视图";
 "settingsAppearanceSideBySideDescription" = "在宽窗口中，列表、卡片和对话以列的形式并排显示。";
 "settingsAppearanceSize" = "大小";
@@ -5015,6 +5050,7 @@
 "settingsAutomationStoppedWhen" = "正在等待重新选择它的集成";
 "settingsAutomationSun" = "周日";
 "settingsAutomationSunday" = "星期日";
+"settingsAutomationTaskEventPreview" = "-（启动该任务的事件）";
 "settingsAutomationThu" = "周四";
 "settingsAutomationThursday" = "星期四";
 "settingsAutomationTimeOfDay" = "时间";
@@ -6318,6 +6354,7 @@
 "settingsPlaceWordsProjectLabels" = "图标、名称、项目名称、船员动画";
 "settingsPlaceWordsPurge" = "删除, 清除, 清理, 磁盘空间";
 "settingsPlaceWordsReset" = "重新开始, 清除, 恢复出厂";
+"settingsPlaceWordsSettingsPlace" = "整个窗口、全屏、设置卡片、设置页面、齿轮";
 "settingsPlaceWordsSize" = "缩放, 比例, 文字大小, 放大, 缩小";
 "settingsPlaceWordsSound" = "声音, 音频, 音乐";
 "settingsPlaceWordsStartAtLogin" = "开机, 启动, 打开, 自启动";
@@ -6599,6 +6636,9 @@
 "settingsProjectsNameDescription" = "你的项目会保留它的任务编号前缀和历史。";
 "settingsProjectsNameLabel" = "项目名称";
 "settingsProjectsNone" = "还没有项目";
+"settingsProjectsOrganization" = "组织";
+"settingsProjectsOrganizationDescription" = "船员动画按项目分组时，%1$@ 的项目在主页上共用一个以此命名的组。留空则使用 %1$@。";
+"settingsProjectsOrganizationLabel" = "组织名称";
 "settingsProjectsOrigin" = "项目托管处";
 "settingsProjectsOriginDescription" = "输入你的文件夹指向的地址，或留空以使用 %1$@。";
 "settingsProjectsOriginLabel" = "项目托管处";
@@ -6860,6 +6900,7 @@
 "settingsSecretsCrewOffNix" = "请把 Infinitary 安装在 NixOS 系统配置中，而不是用户配置文件中：这样会安装这项确认。";
 "settingsSecretsCrewOffNoDesktop" = "这台电脑本机的屏幕上没有可供 polkit 询问你的桌面。请改为设置一部手机、Mac 或 Windows 电脑来批准机密使用：在控制你的大副的电脑上，打开设置 → 设备，在那台设备的那一行打开“批准机密使用”。";
 "settingsSecretsCrewOffNoPassword" = "你的 Windows 帐户没有密码，因此 Windows 没有可向你确认的内容。请在 Windows 设置、帐户、登录选项中设置密码，也可以在那里设置 Windows Hello。";
+"settingsSecretsCrewOffNoSensor" = "这台电脑没有触控 ID 传感器，机密只接受触控 ID 来确认是你本人，从不接受密码。在搭载 Apple 芯片的 Mac 上，配对带有触控 ID 的妙控键盘，即可用它确认。";
 "settingsSecretsCrewOffNote" = "在这台电脑能确认是你本人之前保持关闭";
 "settingsSecretsCrewOffNoteThere" = "在 %1$@ 能确认是你本人之前保持关闭";
 "settingsSecretsCrewOffOther" = "请从你自己已登录的桌面会话启动 Infinitary，在那里它可以确认是你本人。";

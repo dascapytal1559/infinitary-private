@@ -23,7 +23,7 @@ source:
   "#your-phones-own-theme":
     "464efd558fc45bb5"
   "#group-the-crew-animation":
-    "ea370adce6ab81f4"
+    "c1a9736a5e3b9528"
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
@@ -165,6 +165,7 @@ Choisissez **Par ordinateur**, **Par projet** ou **Sans groupes**, qui place tou
 Votre ordinateur et vos autres appareils gardent leur propre choix, et un équipier sur un ordinateur hors de portée reste avec cet ordinateur.
 Il part du choix de votre ordinateur.
 **Étiquettes de projet**, en dessous, choisit **Icônes** ou **Noms** pour ces groupes et reste propre à cet appareil.
+Groupés par projet, les projets d’une même organisation GitHub partagent un groupe autour de son nom ; appuyez sur le nom pour éclairer leur équipage, et de nouveau pour éclairer tout le monde.
 
 ## Lire une carte sur un iPhone pliable ouvert {#read-a-card-on-an-open-foldable-iphone}
 

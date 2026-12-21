@@ -1,13 +1,13 @@
 ---
 source:
   start:
-    "fbd0ab74252b686a"
+    "70c58704cd5b5248"
   "#the-sections":
     "0e789eda3165b333"
   "#general":
     "0b527c3fb40bd1dd"
   "#appearance":
-    "d2b117c530b77772"
+    "e646a047bfedc3f5"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -22,7 +22,9 @@ description: Ce que contient chaque section des Réglages, avec Général et App
 
 Ouvrez les Réglages avec ⌘, (Ctrl+, sous Linux et Windows), le bouton **Réglages** en haut de la fenêtre, ou **Ouvrir les Réglages** dans la recherche de commandes.
 Les sections sont listées sur la gauche.
-Les flèches haut et bas passent de l’une à l’autre, et Escape ou **Retour** quitte les Réglages.
+Les flèches haut et bas passent de l’une à l’autre.
+Les Réglages s’ouvrent en carte agrandie au-dessus de la zone de message, pour que vous puissiez toujours écrire à votre second, et **Masquer** ou Escape les masque.
+Avec **Où s’ouvrent les Réglages** sur **Toute la fenêtre**, les Réglages occupent plutôt toute la fenêtre, et Escape ou **Retour** les quitte.
 
 Vous pouvez aussi demander à votre second de changer un réglage pour vous, par exemple « passe au thème clair » ou « active la musique d’ambiance ».
 
@@ -113,6 +115,8 @@ Quand **Vos panneaux** est désactivé, la liste apparaît sous l’interrupteur
   Vous pouvez toujours redimensionner chaque carte.
 - **Garder les cartes agrandies** garde chaque carte agrandie après que vous en avez agrandi une, jusqu’à ce que vous en restauriez une.
 - **Afficher les vues côte à côte dans les fenêtres larges** est activé par défaut et affiche la liste des cartes, la carte et la conversation en colonnes dans une fenêtre large.
+- **Où s’ouvrent les Réglages** choisit **Carte**, par défaut, qui ouvre les Réglages en carte agrandie au-dessus de la zone de message, ou **Toute la fenêtre**, qui les ouvre sur toute la fenêtre.
+  Le changer pendant que les Réglages sont ouverts les déplace aussitôt, sur la même section.
 - **Étiquettes de l’équipage** choisit ce qu’affiche l’étiquette de chaque équipier dans l’animation de l’équipage : **Modèle**, **Clé de tâche**, **Titre court** (par défaut), quelques mots qui nomment sa tâche, ou **Désactivé**.
   Les étiquettes s’affichent tant qu’une orbite compte 12 équipiers ou moins, et pointer un équipier ouvre toujours son résumé.
 - **Grouper l’animation de l’équipage** place l’équipage dans l’animation **Par ordinateur**, le réglage par défaut, **Par projet**, les équipiers de chaque projet ensemble quel que soit l’ordinateur qui les exécute, ou **Sans groupes**, tous les équipiers autour de votre second.

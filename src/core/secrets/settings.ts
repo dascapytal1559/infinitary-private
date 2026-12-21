@@ -591,6 +591,7 @@ export class SecretsSettings {
         ? await this.options.desktop?.().catch(() => undefined)
         : undefined;
     const noPassword = allows !== "here" && (await owner.protected.lacksPassword());
+    const noSensor = allows !== "here" && (await owner.protected.lacksSensor());
     const removalMac =
       allows === "elsewhere" && (!fromAnotherWindow() || askingViewLists(SIGNED_SECRET_REMOVALS))
         ? this.authorityChanges.removalMac(authority?.devices)?.label
@@ -669,6 +670,7 @@ export class SecretsSettings {
       ...(this.options.install ? { install: this.options.install } : {}),
       ...(desktop ? { desktop } : {}),
       ...(noPassword ? { noPassword: true as const } : {}),
+      ...(noSensor ? { noSensor: true as const } : {}),
       ...(setup ? { setup } : {}),
       ...(owner.protected.needsRestart() ? { restart: true as const } : {}),
       ...((await keyringPasswordHere(this.options.keyringPassword, availability, setup))
@@ -1295,6 +1297,7 @@ export class SecretsSettings {
     const saved = await savedIdentities(owner);
     const where = await secretAllowsWhere(owner.protected);
     const noPassword = where === "nowhere" && (await owner.protected.lacksPassword());
+    const noSensor = where === "nowhere" && (await owner.protected.lacksSensor());
     const say = (message: string) => {
       this.message = message;
     };
@@ -1338,6 +1341,7 @@ export class SecretsSettings {
           secretApprovers(owner.protected),
           { task: offers.forTask, always: offers.always },
           noPassword,
+          noSensor,
         ),
         actions,
         taskId,
@@ -1383,6 +1387,7 @@ export class SecretsSettings {
         where,
         secretApprovers(owner.protected),
         noPassword,
+        noSensor,
         !this.options.alwaysOff?.(),
       ),
       actions,

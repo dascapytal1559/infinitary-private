@@ -36,6 +36,13 @@ import { ThemeTiles } from "./ThemeTiles";
 const NO_CHOICE = "";
 
 /**
+ * Whether the Where Settings opens pills just moved Settings to its other
+ * place, by a press or a key. Settings is drawn anew there, so the pills
+ * drawn anew take the focus.
+ */
+let placeMoved = false;
+
+/**
  * Keys that step a closed picker from one language to the next: on Linux
  * each step changes the picker's value at once, so such a change is only a
  * draft until Enter or leaving the picker applies it.
@@ -225,6 +232,24 @@ export function AppearanceTab() {
   const setWashStrength = useShellStore((s) => s.setWashStrength);
   const sideBySideViews = useShellStore((s) => s.sideBySideViews);
   const setSideBySideViews = useShellStore((s) => s.setSideBySideViews);
+  const settingsPlace = useShellStore((s) => s.settingsPlace);
+  const setSettingsPlace = useShellStore((s) => s.setSettingsPlace);
+  // After a move the frame Settings lands in takes the focus as it mounts
+  // (the whole window's Back, the stage's card), so the pills take it back
+  // on the frame after. The move is let go only once the focus is given, as
+  // a mount that is undone at once (React's strict mounts) gives it no frame.
+  useEffect(() => {
+    if (!placeMoved) return;
+    const frame = requestAnimationFrame(() => {
+      placeMoved = false;
+      document
+        .querySelector<HTMLInputElement>(
+          '[data-screen-label="Settings"] input[name="settings-place"]:checked',
+        )
+        ?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const crewLabels = useShellStore((s) => s.crewLabels);
   const setCrewLabels = useShellStore((s) => s.setCrewLabels);
   const crewGrouping = useShellStore((s) => s.crewGrouping);
@@ -317,6 +342,27 @@ export function AppearanceTab() {
               checked={sideBySideViews}
               aria-label={m.settingsAppearanceSideBySide()}
               onChange={setSideBySideViews}
+            />
+          }
+        />
+        <SettingRow
+          id="settings-place"
+          error={errorFor("settingsPlace")}
+          title={m.settingsAppearanceSettingsPlace()}
+          description={m.settingsAppearanceSettingsPlaceDescription()}
+          control={
+            <GroupedPills
+              name={m.settingsAppearanceSettingsPlace()}
+              htmlName="settings-place"
+              value={settingsPlace}
+              options={[
+                { value: "card", label: m.settingsAppearanceSettingsPlaceCard() },
+                { value: "window", label: m.settingsAppearanceSettingsPlaceWindow() },
+              ]}
+              onChange={(place) => {
+                placeMoved = true;
+                setSettingsPlace(place);
+              }}
             />
           }
         />

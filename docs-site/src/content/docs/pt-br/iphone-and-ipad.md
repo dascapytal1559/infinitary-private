@@ -23,7 +23,7 @@ source:
   "#your-phones-own-theme":
     "464efd558fc45bb5"
   "#group-the-crew-animation":
-    "ea370adce6ab81f4"
+    "c1a9736a5e3b9528"
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
@@ -165,6 +165,7 @@ Escolha **Por computador**, **Por projeto** ou **Sem agrupar**, que posiciona to
 Seu computador e seus outros dispositivos mantêm a própria escolha, e um tripulante em um computador fora de alcance fica com esse computador.
 Começa com a escolha do seu computador.
 **Rótulos de projeto**, logo abaixo, escolhe **Ícones** ou **Nomes** para esses grupos e também vale só para esse dispositivo.
+Ao agrupar por projeto, os projetos de uma mesma organização do GitHub dividem um grupo em volta do nome dela; pressione o nome para iluminar a tripulação deles e pressione de novo para iluminar todos.
 
 ## Ler um cartão em um iPhone dobrável aberto {#read-a-card-on-an-open-foldable-iphone}
 

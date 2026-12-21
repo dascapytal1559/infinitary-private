@@ -1,13 +1,13 @@
 ---
 source:
   start:
-    "fbd0ab74252b686a"
+    "70c58704cd5b5248"
   "#the-sections":
     "0e789eda3165b333"
   "#general":
     "0b527c3fb40bd1dd"
   "#appearance":
-    "d2b117c530b77772"
+    "e646a047bfedc3f5"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -22,7 +22,9 @@ description: Mỗi mục của Cài đặt chứa gì, với Chung và Giao di�
 
 Mở Cài đặt bằng ⌘, (Ctrl+, trên Linux và Windows), nút **Cài đặt** ở đầu cửa sổ, hoặc **Mở Cài đặt** trong tìm kiếm lệnh.
 Các mục được liệt kê dọc bên trái.
-Phím mũi tên lên và xuống di chuyển giữa các mục, và Escape hoặc **Quay lại** rời khỏi Cài đặt.
+Phím mũi tên lên và xuống di chuyển giữa các mục.
+Cài đặt mở dưới dạng thẻ phóng to hết cỡ phía trên ô tin nhắn, nên bạn vẫn gõ được cho thuyền phó, và **Ẩn** hoặc Escape sẽ ẩn nó.
+Khi **Nơi Cài đặt mở ra** đặt là **Toàn cửa sổ**, Cài đặt chiếm toàn bộ cửa sổ, và Escape hoặc **Quay lại** rời khỏi nó.
 
 Bạn cũng có thể nhờ thuyền phó thay đổi một cài đặt cho bạn, chẳng hạn “chuyển sang chủ đề sáng” hoặc “bật nhạc nền”.
 
@@ -111,6 +113,8 @@ Không có gì ở đó có thể thay đổi trong ứng dụng; xem [Quản l�
   Bạn vẫn có thể đổi kích thước từng thẻ.
 - **Giữ thẻ ở trạng thái phóng to** giữ mọi thẻ ở trạng thái phóng to sau khi bạn phóng to một thẻ, cho đến khi bạn thu nhỏ lại một thẻ.
 - **Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng** bật sẵn và hiển thị danh sách thẻ, thẻ và cuộc trò chuyện thành các cột trên cửa sổ rộng.
+- **Nơi Cài đặt mở ra** chọn **Thẻ**, mặc định, mở Cài đặt dưới dạng thẻ phóng to hết cỡ phía trên ô tin nhắn, hoặc **Toàn cửa sổ**, mở nó trên toàn bộ cửa sổ.
+  Đổi lựa chọn khi Cài đặt đang mở sẽ chuyển Cài đặt ngay, vẫn ở mục đó.
 - **Nhãn thủy thủ đoàn** chọn nội dung nhãn của mỗi thủy thủ trong hình động thủy thủ đoàn: **Mô hình**, **Mã tác vụ**, **Tiêu đề ngắn** (mặc định) gồm vài chữ gọi tên tác vụ, hoặc **Tắt**.
   Nhãn hiện khi một quỹ đạo có từ 12 thủy thủ trở xuống, và trỏ vào một thủy thủ vẫn mở phần tóm tắt của thủy thủ đó.
 - **Nhóm hình động thủy thủ đoàn** xếp thủy thủ đoàn trong hoạt ảnh **Theo máy tính**, mặc định, **Theo dự án**, thủy thủ đoàn của mỗi dự án ngồi cùng nhau dù máy tính nào đang chạy họ, hoặc **Không nhóm**, mọi thành viên ngồi quanh thuyền phó.

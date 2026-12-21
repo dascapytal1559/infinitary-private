@@ -418,6 +418,14 @@ public struct PhoneBoard: Decodable, Sendable {
         public let tags: [PhoneTask.Tag]?
         /// The hash of the project's icon (`inf:projects:icon` reads it); absent while it has none, and from an older Mac.
         public let icon: String?
+        /// The organization it belongs to where it lives (`projectOrganizationSchema`); absent for a person's own project,
+        /// and from an older Mac.
+        public let organization: Organization?
+        public struct Organization: Decodable, Equatable, Sendable {
+            public let id: String
+            public let name: String
+            public init(id: String, name: String) { self.id = id; self.name = name }
+        }
         /// A repository's name and kind. The project focus offers the app's own workspace only while it lists a task.
         public struct Repo: Decodable, Sendable {
             public let name: String

@@ -24,6 +24,8 @@ source:
     "6b0171e915a198d4"
   "#project-icons":
     "2f6e5186638ce7a3"
+  "#group-projects-by-organization":
+    "4af60d96ec5e21d7"
   "#remove-a-project":
     "075fb61057ceb150"
   "#next":
@@ -291,6 +293,15 @@ Dự án chưa có biểu tượng sẽ hiện mã của dự án, chẳng hạn
 Thuyền phó dùng biểu tượng ứng dụng hoặc favicon của chính kho mã, hoặc một ảnh bạn đính kèm.
 Để tự đổi, mở dự án trong **Cài đặt → Dự án** và bấm **Thay đổi** hoặc **Gỡ** ở dòng **Biểu tượng**.
 Nhận ảnh PNG, JPEG, WebP hoặc SVG.
+
+## Nhóm dự án theo tổ chức {#group-projects-by-organization}
+
+Khi **Nhóm hoạt ảnh thủy thủ đoàn theo dự án** đang bật, các dự án thuộc cùng một tổ chức GitHub nằm chung một nhóm trên Trang chủ khi có từ hai dự án trở lên có thủy thủ đoàn.
+Tên tổ chức nằm ở giữa nhóm, và mỗi dự án vẫn giữ biểu tượng và thủy thủ đoàn của mình.
+Để con trỏ lên tên, hoặc chuyển đến bằng phím Tab, để làm sáng thủy thủ đoàn của các dự án đó.
+Dự án của riêng bạn, của người khác và dự án không ở trên GitHub vẫn giữ chỗ riêng.
+Để đổi tên, mở một dự án của tổ chức trong **Cài đặt → Dự án**, nhập tên ở dòng **Tổ chức** rồi bấm **Lưu**, hoặc nhờ thuyền phó.
+Để trống nếu muốn dùng tên của chính tổ chức; trên GitHub không có gì thay đổi.
 
 ## Gỡ bỏ một dự án {#remove-a-project}
 

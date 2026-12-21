@@ -23,7 +23,7 @@ source:
   "#your-phones-own-theme":
     "464efd558fc45bb5"
   "#group-the-crew-animation":
-    "ea370adce6ab81f4"
+    "c1a9736a5e3b9528"
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
@@ -165,6 +165,7 @@ iPhone 或 iPad 上的設定 → 外觀 → **分組船員動畫** 只屬於這�
 你的電腦和其他裝置各自保留自己的選擇，無法連線的電腦上的船員留在那台電腦旁邊。
 它一開始沿用你電腦的選擇。
 它下面的 **專案標籤** 為這些分組選擇 **圖示** 或 **名稱**，同樣只影響這台裝置。
+按專案分組時，同一個 GitHub 組織的專案圍繞組織名稱合成一組；按下名稱只點亮這些專案的船員，再按一次點亮所有人。
 
 ## 在打開的摺疊 iPhone 上讀卡片 {#read-a-card-on-an-open-foldable-iphone}
 

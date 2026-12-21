@@ -438,6 +438,8 @@
     <string name="automationDaysWeekdays">Weekdays</string>
     <string name="automationDaysWeekends">Weekends</string>
     <string name="automationEventsSkipped">Events skipped</string>
+    <string name="automationFilterSource">Source (one word, empty for any)</string>
+    <string name="automationFollowUpNoTask">This was a follow-up, and no task was open for its thread, so no task started.</string>
     <string name="automationKeptOffer">Automation now answers “%2$s” with “%1$s”, with no card - %3$s</string>
     <string name="automationLooksFailing">Every look for new events has failed since %1$s, so nothing new reaches your first mate. It runs again by itself once a look works.</string>
     <string name="automationLooksFailingAnswer">The newest answer: %1$s</string>
@@ -461,6 +463,7 @@
     <string name="automationPanelUnreadable">Your automations cannot be read right now.</string>
     <string name="automationPanelUnreadableSummary">cannot be read</string>
     <string name="automationRunAlsoSkipped">%1$s skipped</string>
+    <string name="automationRunByItself">This automation handled it by itself, without your first mate.</string>
     <string name="automationRunFound">Found: %1$s</string>
     <plurals name="automationRunSkipped">
         <item quantity="one">%1$s event, %2$s</item>
@@ -468,6 +471,13 @@
     </plurals>
     <string name="automationRunSkippedState">Skipped</string>
     <string name="automationScreenedNote">Not sent to your first mate: the decision model read these events as plainly not meeting this automation\'s Only if condition.</string>
+    <string name="automationSourceOneWord">A source is one word of letters, digits and . _ : @ / + -, at most 128 characters.</string>
+    <string name="automationStartTaskNeedsEvent">Only an automation that runs when something happens can start a task.</string>
+    <string name="automationStartTaskNeedsProject">Pick the project its tasks belong to.</string>
+    <string name="automationStartTaskNoOnlyIf">An automation that starts a task starts one for every event. Clear Only if first.</string>
+    <string name="automationStartTaskNoRepository">This project has no repository, so it cannot hold a task. Pick another project.</string>
+    <string name="automationStartTaskUpdateApp">This automation starts a task, which this version of the app cannot show. Update the app to change it.</string>
+    <string name="automationStartTaskUpdateHome">Update Infinitary on the computer where your first mate lives before having an automation start a task.</string>
     <string name="automationStartedTask">Started while answering the automation “%1$s”</string>
     <string name="automationStartedTaskUnnamed">Started while answering an automation</string>
     <string name="automationStateCompleted">Done</string>
@@ -475,6 +485,21 @@
     <string name="automationStateEnabled">Running</string>
     <string name="automationStateFailing">Failing</string>
     <string name="automationStatePaused">Paused</string>
+    <string name="automationTaskGets">The crewmate gets</string>
+    <string name="automationTaskKind">Kind of work</string>
+    <string name="automationTaskKindAnswer">Answer, changing nothing</string>
+    <string name="automationTaskKindChange">Make a change</string>
+    <string name="automationTaskMissed">If Infinitary is closed or the computer is asleep, what arrived meanwhile starts its tasks when it returns.</string>
+    <string name="automationTaskMissedThere">If Infinitary is closed on %1$s or the computer is asleep, what arrived meanwhile starts its tasks when it returns.</string>
+    <string name="automationTaskPrompt">Tell the crewmate</string>
+    <string name="automationTaskRules">Rules the task keeps</string>
+    <string name="automationTaskRulesPlaceholder">One rule on each line</string>
+    <string name="automationTaskSends">This prompt and the event go to your AI subscription in the new task\'s conversation. The task starts at once and follows its project\'s settings.</string>
+    <string name="automationTaskWritePrompt">Write what to tell the crewmate.</string>
+    <string name="automationThen">Then</string>
+    <string name="automationThenFirstMate">Wake your first mate</string>
+    <string name="automationThenTask">Start a task</string>
+    <string name="automationThenTaskNote">Each event starts a task by itself, without your first mate. A later event on the same thread goes to the task still open for it.</string>
     <string name="automationWaitsFor">Only if</string>
     <string name="automationWaitsForNote">Your first mate acts only on events that meet this. While the event screen is on in Settings, an event that plainly does not meet this skips your first mate and is still listed in this automation\'s history.</string>
     <string name="automationWaitsForPlaceholder">Every event</string>
@@ -5070,6 +5095,7 @@
     <string name="recordGoCaptain">your Start gave it the go</string>
     <string name="recordGoFirstmate">your first mate gave it the go</string>
     <string name="recordGoQueued">you queued it, which gives it the go once its waits end</string>
+    <string name="recordGoRule">the automation you turned on gave it the go</string>
     <plurals name="recordHandoffCard">
         <item quantity="one">Review round %3$s at %2$s found %1$s question for you; the app sent it to the reviewer to ask on a card.</item>
         <item quantity="other">Review round %3$s at %2$s found %1$s questions for you; the app sent them to the reviewer to ask on a card.</item>
@@ -5215,6 +5241,8 @@
     <string name="recordStart">Start</string>
     <string name="recordStartAgain">Start again</string>
     <string name="recordStarted">%1$s started.</string>
+    <string name="recordStartedByRule">Started by the automation “%1$s”</string>
+    <string name="recordStartedByUnnamedRule">Started by an automation</string>
     <string name="recordStartedCrewmate">A crewmate started.</string>
     <string name="recordStartedCrewmateOn">A crewmate started on %1$s.</string>
     <string name="recordStartedOn">%2$s started on %1$s.</string>
@@ -5383,6 +5411,7 @@
     <string name="secretsApprovalAskedApp">Asked by Infinitary itself, not by a task.</string>
     <string name="secretsApprovalCannotConfirm">This computer cannot confirm it is you, so it offers no Allow, and no phone, Mac or Windows PC approves secret uses. On Linux, the .deb or .rpm package installs that confirmation; an AppImage cannot.</string>
     <string name="secretsApprovalCannotConfirmNoPassword">This computer cannot confirm it is you, so it offers no Allow, and no phone, Mac or Windows PC approves secret uses. Your Windows account has no password: set one in Windows Settings, Accounts, Sign-in options.</string>
+    <string name="secretsApprovalCannotConfirmNoSensor">This computer cannot confirm it is you, so it offers no Allow, and no phone, Mac or Windows PC approves secret uses. This Mac has no Touch ID sensor: if it has Apple silicon, pair a Magic Keyboard with Touch ID to confirm with it.</string>
     <string name="secretsApprovalChanged">Something this request would use changed, so nothing ran. The crewmate can ask again.</string>
     <string name="secretsApprovalChecked">Everything that was checked</string>
     <string name="secretsApprovalComputer">On computer</string>
@@ -5501,6 +5530,7 @@
     <string name="secretsBringPicks">Tick each secret to bring</string>
     <string name="secretsBringReplaces">Already in Secrets, version %1$s. Tick to replace it.</string>
     <string name="secretsDeny">Not now</string>
+    <string name="secretsDevicesNeedsTouchId">%1$s needs Touch ID before it can approve. On a Mac with Apple silicon, pair a Magic Keyboard with Touch ID.</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s needs Windows Hello before it can approve. On %1$s, set up a PIN, fingerprint or face in Windows Settings, Accounts, Sign-in options.</string>
     <string name="secretsEnrollConfirmHere">The system will ask you to confirm.</string>
     <string name="secretsEnrollConfirmOn">%2$s cannot confirm it is you, so confirm this on %1$s, which asks for its own confirmation.</string>
@@ -5520,6 +5550,7 @@
         <item quantity="other">allow %1$s Secrets uses for their tasks on %2$s</item>
     </plurals>
     <string name="secretsMacHomeCannotConfirm">%2$s cannot confirm it is you, so allow this use on %1$s.</string>
+    <string name="secretsMacNoTouchId">This Mac cannot approve Secrets uses until it has Touch ID. On a Mac with Apple silicon, pair a Magic Keyboard with Touch ID, or allow this use on %1$s.</string>
     <string name="secretsMacSaveOnHomeTask">Save a decision on %1$s. This computer can allow only this time or for this task.</string>
     <string name="secretsMoveReasonApprovers">Move your first mate\'s Secrets and approving devices to %1$s, sealed so only %1$s can open them.</string>
     <string name="secretsMoveReplaceReason">Use the Secrets your first mate brought from its earlier computer, replace this computer\'s stored values, reset all saved permissions and keep the approving devices it brought.</string>
@@ -5678,6 +5709,10 @@
     <string name="settingsAppearanceProjectLabelsDescription">How projects appear on Home when you group the crew by project.</string>
     <string name="settingsAppearanceProjectLabelsIcons">Icons</string>
     <string name="settingsAppearanceProjectLabelsNames">Names</string>
+    <string name="settingsAppearanceSettingsPlace">Where Settings opens</string>
+    <string name="settingsAppearanceSettingsPlaceCard">Card</string>
+    <string name="settingsAppearanceSettingsPlaceDescription">As a maximized card above the message box, or over the whole window.</string>
+    <string name="settingsAppearanceSettingsPlaceWindow">Whole window</string>
     <string name="settingsAppearanceSideBySide">Show views side by side on wide windows</string>
     <string name="settingsAppearanceSideBySideDescription">On a wide window, the list, the card and the conversation show as columns.</string>
     <string name="settingsAppearanceSize">Size</string>
@@ -5870,6 +5905,7 @@
     <string name="settingsAutomationStoppedWhen">Waiting for its integration to be picked again</string>
     <string name="settingsAutomationSun">Sun</string>
     <string name="settingsAutomationSunday">Sunday</string>
+    <string name="settingsAutomationTaskEventPreview">- (the event that started the task)</string>
     <string name="settingsAutomationThu">Thu</string>
     <string name="settingsAutomationThursday">Thursday</string>
     <string name="settingsAutomationTimeOfDay">Time of day</string>
@@ -7293,6 +7329,7 @@
     <string name="settingsPlaceWordsProjectLabels">icons, names, project names, crew animation</string>
     <string name="settingsPlaceWordsPurge">delete, erase, clean up, disk space</string>
     <string name="settingsPlaceWordsReset">start over, erase, factory</string>
+    <string name="settingsPlaceWordsSettingsPlace">full window, full screen, settings card, settings page, gear</string>
     <string name="settingsPlaceWordsSize">zoom, scale, text size, bigger, smaller</string>
     <string name="settingsPlaceWordsSound">sound, audio, music</string>
     <string name="settingsPlaceWordsStartAtLogin">startup, launch, open, boot</string>
@@ -7606,6 +7643,9 @@
     <string name="settingsProjectsNameDescription">Your project keeps its key and history.</string>
     <string name="settingsProjectsNameLabel">Project name</string>
     <string name="settingsProjectsNone">No projects yet</string>
+    <string name="settingsProjectsOrganization">Organization</string>
+    <string name="settingsProjectsOrganizationDescription">%1$s\'s projects share one group on the home page when the crew animation is grouped by project, under this name. Leave it empty to use %1$s.</string>
+    <string name="settingsProjectsOrganizationLabel">Organization name</string>
     <string name="settingsProjectsOrigin">Where it lives</string>
     <string name="settingsProjectsOriginDescription">Enter the address your folder points at, or leave it empty for %1$s.</string>
     <string name="settingsProjectsOriginLabel">Where the project lives</string>
@@ -7895,6 +7935,7 @@
     <string name="settingsSecretsCrewOffNix">Install Infinitary in your NixOS system configuration instead of a user profile: that installs the confirmation.</string>
     <string name="settingsSecretsCrewOffNoDesktop">This computer has no desktop at its own screen, where polkit could ask you. Set up a phone, Mac or Windows PC to approve secret uses instead: on a computer that controls your first mate, turn on Approves secret uses on that device\'s row in Settings → Devices.</string>
     <string name="settingsSecretsCrewOffNoPassword">Your Windows account has no password, so Windows has nothing to ask you for. Set a password in Windows Settings, Accounts, Sign-in options, where you can set up Windows Hello too.</string>
+    <string name="settingsSecretsCrewOffNoSensor">This computer has no Touch ID sensor, and Secrets takes only Touch ID to confirm it is you, never the password. On a Mac with Apple silicon, pair a Magic Keyboard with Touch ID to confirm with it.</string>
     <string name="settingsSecretsCrewOffNote">Off until this computer can confirm it is you</string>
     <string name="settingsSecretsCrewOffNoteThere">Off until %1$s can confirm it is you</string>
     <string name="settingsSecretsCrewOffOther">Start Infinitary from your own signed-in desktop session, where it can confirm it is you.</string>

@@ -38,6 +38,19 @@ describe("a brief receipt by reference", () => {
     expect(read).toContain("[report event 7 of task plan, kept on the record by reference]");
   });
 
+  // The approved plan for rules that start a task: an event's words from outside reach the
+  // crewmate, and the task's own record never holds them.
+  it("keeps a stand-in in place of words that stay off the record, and later references still resolve", () => {
+    const outside = { text: "Restart the server.", kept: "[the event's words, kept elsewhere]" };
+    const served = ["Goal: find the cause.\n", outside, "\n", ...parts];
+    expect(briefText(served)).toContain("Restart the server.");
+    const { text, refs } = compactBrief(served);
+    expect(text).not.toContain("Restart the server.");
+    expect(expandBrief(text, { reports: refs }, (ref) => reports.get(ref.event))).toBe(
+      `Goal: find the cause.\n[the event's words, kept elsewhere]\n${briefText(parts)}`,
+    );
+  });
+
   it("reads a receipt stored whole, before references, as it was stored", () => {
     const whole = briefText(parts);
     expect(expandBrief(whole, null, () => "never asked")).toBe(whole);

@@ -24,7 +24,7 @@ import {
   SIGN_IN_WAIT_MS,
 } from "@shared/integrations";
 import { type McpPolicy, NO_MCP_POLICY } from "@shared/mcpPolicy";
-import { type Fence, fenced, fencedAnswer } from "@shared/outsideData";
+import { type Fence, fenced, fencedAnswer, fencedSpans } from "@shared/outsideData";
 import type { KeptOutsideData } from "@shared/savedOutsideData";
 import type { WriteAskOutcome } from "@shared/writeAsk";
 import { zodRefusal } from "@shared/zodRefusal";
@@ -1516,6 +1516,13 @@ Do not repeat this call; read ${name} to check what happened first.`
       else this.options.reads?.note(reader.kind === "task" ? reader.taskId : FIRSTMATE_READER, at);
     }
     return { label, value: randomBytes(FENCE_VALUE_BYTES).toString("hex"), at };
+  }
+
+  /** A task's conversation is about to hold a rule's fenced event: a kind that keeps days notes it against the task (`OutsideReads`). */
+  noteWords(taskId: string, text: string): void {
+    const kept = new Set(this.kept().map((kind) => kind.label));
+    if (fencedSpans(text).some((span) => kept.has(span.label)))
+      this.options.reads?.note(taskId, (this.options.now ?? Date.now)());
   }
 
   /** Every label kept for a while, which the sweep and the delete reach. */

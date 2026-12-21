@@ -38,8 +38,14 @@ import { keepWordsByFirstMate } from "./firstMateWords";
 import { followOverlayLending } from "./lendDraft";
 import { conversationFocus, projectFocus } from "./projectFocus";
 import { mirrorCardAnswers } from "./savedCardAnswers";
-import { isSettingsRecord, shownEntry, withoutKey } from "./stack";
-import { openNotifiedCard, type StackSlice, settingsToFront, stackSlice } from "./stackActions";
+import { isSettingsRecord, settingsShown, shownEntry, withoutKey } from "./stack";
+import {
+  openNotifiedCard,
+  type StackSlice,
+  settingsOffStack,
+  settingsToFront,
+  stackSlice,
+} from "./stackActions";
 import { STRIP_ROUNDS } from "./strip";
 import { type VoiceSlice, voiceSlice } from "./voice";
 
@@ -55,11 +61,13 @@ import { type VoiceSlice, voiceSlice } from "./voice";
  */
 
 /**
- * Where the window is: always Home at rest. `"settings"` is the request
- * every door that opens Settings writes - the gear, its key, a card's open
- * settings, the first mate's show-settings, a panel's `point.openSettings` -
- * which the store turns into the Settings card at the front of the stack in
- * the same write (`settingsDoor`; docs/renderer.md, "Settings on the stage").
+ * Where the window is: Home, or Settings over the whole window. `"settings"`
+ * is the request every door that opens Settings writes - the gear, its key, a
+ * card's open settings, the first mate's show-settings, a panel's
+ * `point.openSettings` - which, while Settings opens as a card, the store
+ * turns into the Settings card at the front of the stack in the same write,
+ * so the view rests at Home (`settingsDoor`; docs/renderer.md, "Where
+ * Settings opens").
  */
 export type ShellView = "home" | "settings";
 
@@ -310,10 +318,13 @@ export type ShellSet = StoreApi<ShellState>["setState"];
 export type ShellGet = StoreApi<ShellState>["getState"];
 
 /**
- * Turns a write of `view: "settings"` into Settings at the front of the
- * stack, with the view left at Home, before anyone hears the write: so no
- * reader sees the request, and the doors keep upstream's one way of opening
- * Settings, so a door added there later opens the card too.
+ * While Settings opens as a card, turns a write of `view: "settings"` into
+ * Settings at the front of the stack, with the view left at Home, before
+ * anyone hears the write: so no reader sees the request, and the doors keep
+ * upstream's one way of opening Settings, so a door added there later opens
+ * the card too. While it opens over the whole window the write stands, as
+ * upstream's does. A change of the place while Settings is open moves it in
+ * the same write (`settingsMoved`).
  */
 function settingsDoor(creator: StateCreator<ShellState>): StateCreator<ShellState> {
   return (set, get, api) => {
@@ -321,12 +332,29 @@ function settingsDoor(creator: StateCreator<ShellState>): StateCreator<ShellStat
     const through = ((partial: unknown, replace?: boolean) =>
       write((s: ShellState) => {
         const next = (typeof partial === "function" ? partial(s) : partial) as Partial<ShellState>;
-        if (next.view !== "settings") return next;
-        return { ...next, ...settingsToFront({ ...s, ...next }), view: "home" };
+        const after = { ...s, ...next };
+        if (next.settingsPlace !== undefined && next.settingsPlace !== s.settingsPlace)
+          return { ...next, ...settingsMoved(after) };
+        if (next.view !== "settings" || after.settingsPlace === "window") return next;
+        return { ...next, ...settingsToFront(after), view: "home" };
       }, replace)) as ShellSet;
     api.setState = through;
     return creator(through, get, api);
   };
+}
+
+/**
+ * Settings open in one place moved to the other, on its section and scroll
+ * (docs/renderer.md, "Where Settings opens"): the card shown becomes the
+ * whole window, and the whole window becomes the card at the front. A card
+ * behind others leaves the stack, since the whole window has no card.
+ */
+function settingsMoved(s: ShellState): Partial<ShellState> {
+  if (s.settingsPlace === "card")
+    return s.view === "settings" ? { ...settingsToFront(s), view: "home" } : {};
+  if (!s.records.some(isSettingsRecord)) return {};
+  const shown = settingsShown(s);
+  return { ...settingsOffStack(s), ...(shown ? { view: "settings" as const } : {}) };
 }
 
 /** Reads the notes the app showed; unanswered, the last known stay. */
@@ -916,8 +944,9 @@ useShellStore.subscribe((state, previous) =>
 
 // A card's landed sign-in lives only while Settings stays open (INF-8749):
 // one left for a computer that never reported starts nothing on a later visit.
+// Moving between the card and the whole window keeps it open.
 useShellStore.subscribe((state, previous) => {
-  const open = (s: ShellState) => s.records.some(isSettingsRecord);
+  const open = (s: ShellState) => s.view === "settings" || s.records.some(isSettingsRecord);
   if (open(previous) && !open(state) && state.accountArrival)
     useShellStore.setState({ accountArrival: null });
 });

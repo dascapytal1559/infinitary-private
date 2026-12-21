@@ -403,6 +403,8 @@
 "automationDaysWeekdays" = "Các ngày trong tuần";
 "automationDaysWeekends" = "Cuối tuần";
 "automationEventsSkipped" = "Sự kiện đã bỏ qua";
+"automationFilterSource" = "Nguồn (một từ, để trống cho mọi nguồn)";
+"automationFollowUpNoTask" = "Đây là sự kiện tiếp nối, và không có tác vụ nào đang mở cho chuỗi trao đổi của nó, nên không có tác vụ nào bắt đầu.";
 "automationKeptOffer" = "Tự động hóa hiện trả lời “%2$@” bằng “%1$@”, không hiện thẻ - %3$@";
 "automationLooksFailing" = "Mọi lần kiểm tra sự kiện mới đều thất bại từ %1$@, nên không có gì mới đến được thuyền phó của bạn. Tự động hóa sẽ tự chạy lại khi một lần kiểm tra thành công.";
 "automationLooksFailingAnswer" = "Phản hồi mới nhất: %1$@";
@@ -414,9 +416,17 @@
 "automationPanelUnreadable" = "Hiện không thể đọc các tự động hóa của bạn.";
 "automationPanelUnreadableSummary" = "không thể đọc";
 "automationRunAlsoSkipped" = "đã bỏ qua %1$@";
+"automationRunByItself" = "Tự động hóa này đã tự xử lý, không cần thuyền phó của bạn.";
 "automationRunFound" = "Tìm thấy: %1$@";
 "automationRunSkippedState" = "Đã bỏ qua";
 "automationScreenedNote" = "Không gửi đến thuyền phó của bạn: mô hình quyết định nhận thấy các sự kiện này rõ ràng không đáp ứng điều kiện Chỉ khi của tự động hóa này.";
+"automationSourceOneWord" = "Nguồn là một từ gồm chữ cái Latinh, chữ số và . _ : @ / + -, tối đa 128 ký tự.";
+"automationStartTaskNeedsEvent" = "Chỉ tự động hóa chạy khi có điều gì đó xảy ra mới có thể bắt đầu một tác vụ.";
+"automationStartTaskNeedsProject" = "Chọn dự án mà các tác vụ của nó thuộc về.";
+"automationStartTaskNoOnlyIf" = "Tự động hóa bắt đầu tác vụ sẽ bắt đầu một tác vụ cho mỗi sự kiện. Hãy xóa điều kiện Chỉ khi trước.";
+"automationStartTaskNoRepository" = "Dự án này không có kho lưu trữ nên không thể chứa tác vụ. Hãy chọn dự án khác.";
+"automationStartTaskUpdateApp" = "Tự động hóa này bắt đầu một tác vụ, điều mà phiên bản ứng dụng này chưa hiển thị được. Hãy cập nhật ứng dụng để thay đổi.";
+"automationStartTaskUpdateHome" = "Hãy cập nhật Infinitary trên máy tính nơi thuyền phó của bạn đang chạy trước khi để một tự động hóa bắt đầu tác vụ.";
 "automationStartedTask" = "Bắt đầu khi trả lời tự động hóa “%1$@”";
 "automationStartedTaskUnnamed" = "Bắt đầu khi trả lời một tự động hóa";
 "automationStateCompleted" = "Xong";
@@ -424,6 +434,21 @@
 "automationStateEnabled" = "Đang chạy";
 "automationStateFailing" = "Đang thất bại";
 "automationStatePaused" = "Đang tạm dừng";
+"automationTaskGets" = "Thủy thủ sẽ nhận";
+"automationTaskKind" = "Loại công việc";
+"automationTaskKindAnswer" = "Trả lời mà không thay đổi gì";
+"automationTaskKindChange" = "Thực hiện thay đổi";
+"automationTaskMissed" = "Nếu Infinitary đóng hoặc máy tính đang ngủ, các sự kiện đến trong lúc đó sẽ bắt đầu tác vụ của chúng khi máy hoạt động lại.";
+"automationTaskMissedThere" = "Nếu Infinitary trên %1$@ đóng hoặc máy tính đang ngủ, các sự kiện đến trong lúc đó sẽ bắt đầu tác vụ của chúng khi máy hoạt động lại.";
+"automationTaskPrompt" = "Yêu cầu gửi thủy thủ";
+"automationTaskRules" = "Quy tắc mà tác vụ tuân theo";
+"automationTaskRulesPlaceholder" = "Mỗi dòng một quy tắc";
+"automationTaskSends" = "Yêu cầu này và sự kiện sẽ được gửi đến gói đăng ký AI của bạn trong cuộc trò chuyện của tác vụ mới. Tác vụ bắt đầu ngay và tuân theo cài đặt của dự án.";
+"automationTaskWritePrompt" = "Viết nội dung cần báo cho thủy thủ.";
+"automationThen" = "Sau đó";
+"automationThenFirstMate" = "Đánh thức thuyền phó của bạn";
+"automationThenTask" = "Bắt đầu một tác vụ";
+"automationThenTaskNote" = "Mỗi sự kiện tự bắt đầu một tác vụ, không cần thuyền phó của bạn. Sự kiện đến sau trong cùng chuỗi trao đổi sẽ được chuyển đến tác vụ vẫn đang mở cho chuỗi đó.";
 "automationWaitsFor" = "Chỉ khi";
 "automationWaitsForNote" = "Thuyền phó của bạn chỉ xử lý các sự kiện đáp ứng điều kiện này. Khi bộ lọc sự kiện đang bật trong Cài đặt, sự kiện rõ ràng không đáp ứng sẽ bỏ qua thuyền phó của bạn nhưng vẫn được liệt kê trong lịch sử của tự động hóa này.";
 "automationWaitsForPlaceholder" = "Mọi sự kiện";
@@ -4343,6 +4368,7 @@
 "recordGoCaptain" = "lệnh Bắt đầu của bạn đã cho phép chạy";
 "recordGoFirstmate" = "thuyền phó của bạn đã cho phép chạy";
 "recordGoQueued" = "bạn đã đưa vào hàng chờ, nên tác vụ sẽ chạy ngay khi hết các mục đang chờ";
+"recordGoRule" = "tự động hóa bạn đã bật đã cho phép chạy";
 "recordHandoffDecided" = "Ứng dụng đã gửi lựa chọn trên thẻ của người rà soát cho thủy thủ sau khi rà soát kết thúc.";
 "recordHandoffDecision" = "Ứng dụng đã gửi lựa chọn trên thẻ của người rà soát cho thủy thủ.";
 "recordHandoffHeld" = "Ứng dụng đã giữ một lần bàn giao rà soát ở %1$@ cho đến khi thủy thủ có thể nhận.";
@@ -4436,6 +4462,8 @@
 "recordStart" = "Bắt đầu";
 "recordStartAgain" = "Bắt đầu lại";
 "recordStarted" = "%1$@ đã bắt đầu.";
+"recordStartedByRule" = "Được bắt đầu bởi tự động hóa “%1$@”";
+"recordStartedByUnnamedRule" = "Được bắt đầu bởi một tự động hóa";
 "recordStartedCrewmate" = "Một thủy thủ đã bắt đầu.";
 "recordStartedCrewmateOn" = "Một thủy thủ đã bắt đầu trên %1$@.";
 "recordStartedOn" = "%2$@ đã bắt đầu trên %1$@.";
@@ -4596,6 +4624,7 @@
 "secretsApprovalAskedApp" = "Do chính Infinitary yêu cầu, không phải từ một tác vụ.";
 "secretsApprovalCannotConfirm" = "Máy tính này không thể xác nhận đó là bạn nên không hiện nút Cho phép, và cũng không có điện thoại, máy Mac hay máy tính Windows nào duyệt việc dùng bí mật. Trên Linux, gói .deb hoặc .rpm sẽ cài đặt phần xác nhận này; tệp AppImage thì không thể.";
 "secretsApprovalCannotConfirmNoPassword" = "Máy tính này không thể xác nhận đó là bạn nên không hiện nút Cho phép, và cũng không có điện thoại, máy Mac hay máy tính Windows nào duyệt việc dùng bí mật. Tài khoản Windows của bạn không có mật khẩu: hãy đặt mật khẩu trong Cài đặt Windows, Tài khoản, Tùy chọn đăng nhập.";
+"secretsApprovalCannotConfirmNoSensor" = "Máy tính này không thể xác nhận đó là bạn nên không hiện nút Cho phép, và cũng không có điện thoại, máy Mac hay máy tính Windows nào duyệt việc dùng bí mật. Máy Mac này không có cảm biến Touch ID: nếu máy dùng chip Apple, hãy ghép nối Magic Keyboard có Touch ID để xác nhận bằng bàn phím đó.";
 "secretsApprovalChanged" = "Một phần mà yêu cầu này sẽ dùng đã thay đổi, nên không có gì chạy. Thủy thủ có thể hỏi lại.";
 "secretsApprovalChecked" = "Mọi thứ đã được kiểm tra";
 "secretsApprovalComputer" = "Trên máy tính";
@@ -4694,6 +4723,7 @@
 "secretsBringPicks" = "Đánh dấu từng bí mật muốn lấy";
 "secretsBringReplaces" = "Đã có trong Bí mật, phiên bản %1$@. Đánh dấu để thay thế.";
 "secretsDeny" = "Để sau";
+"secretsDevicesNeedsTouchId" = "%1$@ cần Touch ID thì mới duyệt được. Trên máy Mac dùng chip Apple, hãy ghép nối Magic Keyboard có Touch ID.";
 "secretsDevicesNeedsWindowsHello" = "%1$@ cần Windows Hello thì mới duyệt được. Trên %1$@, hãy thiết lập mã PIN, vân tay hoặc khuôn mặt trong Cài đặt Windows, Tài khoản, Tùy chọn đăng nhập.";
 "secretsEnrollConfirmHere" = "Hệ thống sẽ yêu cầu bạn xác nhận.";
 "secretsEnrollConfirmOn" = "%2$@ không thể xác nhận đó là bạn, nên hãy xác nhận việc này trên %1$@, máy sẽ tự yêu cầu xác nhận.";
@@ -4705,6 +4735,7 @@
 "secretsKeySaveTitle" = "Lưu khóa khôi phục riêng";
 "secretsMacConfirmBring" = "cấp các khóa đã lưu cho một chương trình một lần để lấy bí mật trên %1$@";
 "secretsMacHomeCannotConfirm" = "%2$@ không thể xác nhận đó là bạn, nên hãy cho phép lần dùng này trên %1$@.";
+"secretsMacNoTouchId" = "Máy Mac này chưa thể duyệt việc dùng bí mật cho đến khi có Touch ID. Trên máy Mac dùng chip Apple, hãy ghép nối Magic Keyboard có Touch ID, hoặc cho phép lần dùng này trên %1$@.";
 "secretsMacSaveOnHomeTask" = "Hãy lưu quyết định trên %1$@. Máy tính này chỉ có thể cho phép lần này hoặc trong tác vụ này.";
 "secretsMoveReasonApprovers" = "Chuyển Bí mật và các thiết bị duyệt của thuyền phó sang %1$@, được niêm phong để chỉ %1$@ mới mở được.";
 "secretsMoveReplaceReason" = "Dùng Bí mật mà thuyền phó mang từ máy tính trước, thay thế các giá trị đã lưu trên máy tính này, đặt lại mọi quyền đã lưu và giữ lại các thiết bị duyệt mà nó mang theo.";
@@ -4835,6 +4866,10 @@
 "settingsAppearanceProjectLabelsDescription" = "Cách các dự án hiện trên Trang chủ khi bạn nhóm phi hành đoàn theo dự án.";
 "settingsAppearanceProjectLabelsIcons" = "Biểu tượng";
 "settingsAppearanceProjectLabelsNames" = "Tên";
+"settingsAppearanceSettingsPlace" = "Nơi Cài đặt mở ra";
+"settingsAppearanceSettingsPlaceCard" = "Thẻ";
+"settingsAppearanceSettingsPlaceDescription" = "Dưới dạng thẻ phóng to hết cỡ phía trên ô tin nhắn, hoặc trên toàn bộ cửa sổ.";
+"settingsAppearanceSettingsPlaceWindow" = "Toàn cửa sổ";
 "settingsAppearanceSideBySide" = "Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng";
 "settingsAppearanceSideBySideDescription" = "Trên cửa sổ rộng, danh sách, thẻ và cuộc trò chuyện hiển thị thành các cột.";
 "settingsAppearanceSize" = "Kích thước";
@@ -5015,6 +5050,7 @@
 "settingsAutomationStoppedWhen" = "Đang chờ chọn lại tích hợp";
 "settingsAutomationSun" = "CN";
 "settingsAutomationSunday" = "Chủ Nhật";
+"settingsAutomationTaskEventPreview" = "- (sự kiện đã bắt đầu tác vụ)";
 "settingsAutomationThu" = "Th 5";
 "settingsAutomationThursday" = "Thứ Năm";
 "settingsAutomationTimeOfDay" = "Giờ trong ngày";
@@ -6318,6 +6354,7 @@
 "settingsPlaceWordsProjectLabels" = "biểu tượng, tên, tên dự án, hoạt ảnh phi hành đoàn";
 "settingsPlaceWordsPurge" = "xóa, xóa sạch, dọn dẹp, dung lượng ổ đĩa";
 "settingsPlaceWordsReset" = "bắt đầu lại, xóa, khôi phục gốc";
+"settingsPlaceWordsSettingsPlace" = "toàn cửa sổ, toàn màn hình, thẻ cài đặt, trang cài đặt, bánh răng";
 "settingsPlaceWordsSize" = "thu phóng, tỉ lệ, cỡ chữ, to hơn, nhỏ hơn";
 "settingsPlaceWordsSound" = "âm thanh, nhạc";
 "settingsPlaceWordsStartAtLogin" = "khởi động, mở, chạy, bật máy";
@@ -6599,6 +6636,9 @@
 "settingsProjectsNameDescription" = "Dự án của bạn vẫn giữ mã và lịch sử của nó.";
 "settingsProjectsNameLabel" = "Tên dự án";
 "settingsProjectsNone" = "Chưa có dự án nào";
+"settingsProjectsOrganization" = "Tổ chức";
+"settingsProjectsOrganizationDescription" = "Các dự án của %1$@ dùng chung một nhóm mang tên này trên trang chủ khi hình động thủy thủ đoàn được nhóm theo dự án. Để trống để dùng %1$@.";
+"settingsProjectsOrganizationLabel" = "Tên tổ chức";
 "settingsProjectsOrigin" = "Nơi lưu trữ";
 "settingsProjectsOriginDescription" = "Nhập địa chỉ mà thư mục của bạn trỏ tới, hoặc để trống cho %1$@.";
 "settingsProjectsOriginLabel" = "Nơi lưu trữ dự án";
@@ -6860,6 +6900,7 @@
 "settingsSecretsCrewOffNix" = "Hãy cài Infinitary trong cấu hình hệ thống NixOS của bạn thay vì hồ sơ người dùng: cách đó sẽ cài tính năng xác nhận.";
 "settingsSecretsCrewOffNoDesktop" = "Máy tính này không có màn hình nền trên chính màn hình của nó, nơi polkit có thể hỏi bạn. Thay vào đó, hãy thiết lập một điện thoại, máy Mac hoặc máy tính Windows để duyệt việc dùng bí mật: trên máy tính điều khiển thuyền phó của bạn, hãy bật Duyệt việc dùng bí mật ở hàng của thiết bị đó trong Cài đặt → Thiết bị.";
 "settingsSecretsCrewOffNoPassword" = "Tài khoản Windows của bạn không có mật khẩu nên Windows không có gì để hỏi bạn. Hãy đặt mật khẩu trong Cài đặt Windows, Tài khoản, Tùy chọn đăng nhập; tại đó bạn cũng có thể thiết lập Windows Hello.";
+"settingsSecretsCrewOffNoSensor" = "Máy tính này không có cảm biến Touch ID, và Bí mật chỉ nhận Touch ID để xác nhận đó là bạn, không bao giờ nhận mật khẩu. Trên máy Mac dùng chip Apple, hãy ghép nối Magic Keyboard có Touch ID để xác nhận bằng bàn phím đó.";
 "settingsSecretsCrewOffNote" = "Tắt cho đến khi máy tính này có thể xác nhận đó là bạn";
 "settingsSecretsCrewOffNoteThere" = "Tắt cho đến khi %1$@ có thể xác nhận đó là bạn";
 "settingsSecretsCrewOffOther" = "Hãy khởi chạy Infinitary từ phiên làm việc màn hình nền đã đăng nhập của chính bạn, nơi máy có thể xác nhận đó là bạn.";

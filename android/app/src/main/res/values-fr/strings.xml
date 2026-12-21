@@ -446,6 +446,8 @@
     <string name="automationDaysWeekdays">En semaine</string>
     <string name="automationDaysWeekends">Le week-end</string>
     <string name="automationEventsSkipped">Événements ignorés</string>
+    <string name="automationFilterSource">Source (un seul mot, vide pour toutes)</string>
+    <string name="automationFollowUpNoTask">C’était un suivi, et aucune tâche n’était ouverte pour son fil, donc aucune n’a démarré.</string>
     <string name="automationKeptOffer">L’automatisation répond désormais à « %2$s » par « %1$s », sans carte - %3$s</string>
     <string name="automationLooksFailing">Chaque vérification des nouveaux événements échoue depuis %1$s, donc rien de nouveau n’arrive à votre second. Elle reprend d’elle-même dès qu’une vérification réussit.</string>
     <string name="automationLooksFailingAnswer">La réponse la plus récente : %1$s</string>
@@ -472,6 +474,7 @@
     <string name="automationPanelUnreadable">Impossible de lire vos automatisations pour le moment.</string>
     <string name="automationPanelUnreadableSummary">illisible</string>
     <string name="automationRunAlsoSkipped">%1$s ignoré(s)</string>
+    <string name="automationRunByItself">Cette automatisation l’a traité d’elle-même, sans votre second.</string>
     <string name="automationRunFound">Trouvé : %1$s</string>
     <plurals name="automationRunSkipped">
         <item quantity="one">%1$s événement, %2$s</item>
@@ -480,6 +483,13 @@
     </plurals>
     <string name="automationRunSkippedState">Ignoré</string>
     <string name="automationScreenedNote">Non envoyé à votre second : le modèle de décision a lu ces événements comme ne remplissant clairement pas la condition Seulement si de cette automatisation.</string>
+    <string name="automationSourceOneWord">Une source est un seul mot fait de lettres latines, de chiffres et de . _ : @ / + -, de 128 caractères au plus.</string>
+    <string name="automationStartTaskNeedsEvent">Seule une automatisation qui s’exécute quand quelque chose se produit peut démarrer une tâche.</string>
+    <string name="automationStartTaskNeedsProject">Choisissez le projet auquel appartiennent ses tâches.</string>
+    <string name="automationStartTaskNoOnlyIf">Une automatisation qui démarre une tâche en démarre une pour chaque événement. Videz d’abord Seulement si.</string>
+    <string name="automationStartTaskNoRepository">Ce projet n’a aucun dépôt et ne peut donc pas contenir de tâche. Choisissez un autre projet.</string>
+    <string name="automationStartTaskUpdateApp">Cette automatisation démarre une tâche, ce que cette version de l’app ne peut pas afficher. Mettez l’app à jour pour la modifier.</string>
+    <string name="automationStartTaskUpdateHome">Mettez Infinitary à jour sur l’ordinateur où vit votre second avant de faire démarrer une tâche par une automatisation.</string>
     <string name="automationStartedTask">Démarrée en répondant à l’automatisation « %1$s »</string>
     <string name="automationStartedTaskUnnamed">Démarrée en répondant à une automatisation</string>
     <string name="automationStateCompleted">Terminée</string>
@@ -487,6 +497,21 @@
     <string name="automationStateEnabled">Active</string>
     <string name="automationStateFailing">En échec</string>
     <string name="automationStatePaused">En pause</string>
+    <string name="automationTaskGets">L’équipier reçoit</string>
+    <string name="automationTaskKind">Type de travail</string>
+    <string name="automationTaskKindAnswer">Répondre sans rien modifier</string>
+    <string name="automationTaskKindChange">Faire une modification</string>
+    <string name="automationTaskMissed">Si Infinitary est fermé ou si l’ordinateur est en veille, ce qui est arrivé entre-temps démarre ses tâches à son retour.</string>
+    <string name="automationTaskMissedThere">Si Infinitary est fermé sur %1$s ou si l’ordinateur est en veille, ce qui est arrivé entre-temps démarre ses tâches à son retour.</string>
+    <string name="automationTaskPrompt">Dites à l’équipier</string>
+    <string name="automationTaskRules">Règles que suit la tâche</string>
+    <string name="automationTaskRulesPlaceholder">Une règle par ligne</string>
+    <string name="automationTaskSends">Cette consigne et l’événement sont envoyés à votre abonnement d’IA dans la conversation de la nouvelle tâche. La tâche démarre aussitôt et suit les réglages de son projet.</string>
+    <string name="automationTaskWritePrompt">Écrivez ce qu’il faut dire à l’équipier.</string>
+    <string name="automationThen">Ensuite</string>
+    <string name="automationThenFirstMate">Réveiller votre second</string>
+    <string name="automationThenTask">Démarrer une tâche</string>
+    <string name="automationThenTaskNote">Chaque événement démarre une tâche de lui-même, sans votre second. Un événement ultérieur du même fil va à la tâche encore ouverte pour ce fil.</string>
     <string name="automationWaitsFor">Seulement si</string>
     <string name="automationWaitsForNote">Votre second n’agit que sur les événements qui remplissent cette condition. Tant que le tri des événements est activé dans les Réglages, un événement qui ne remplit clairement pas cette condition ne passe pas par votre second et reste listé dans l’historique de cette automatisation.</string>
     <string name="automationWaitsForPlaceholder">Chaque événement</string>
@@ -5251,6 +5276,7 @@
     <string name="recordGoCaptain">votre Démarrer lui a donné le feu vert</string>
     <string name="recordGoFirstmate">votre second lui a donné le feu vert</string>
     <string name="recordGoQueued">vous l\'avez mise en attente, ce qui lui donne le feu vert quand ses attentes prennent fin</string>
+    <string name="recordGoRule">l\'automatisation que vous avez activée lui a donné le feu vert</string>
     <plurals name="recordHandoffCard">
         <item quantity="one">Le tour de revue %3$s sur %2$s a trouvé %1$s question pour vous ; l’app l’a envoyée au relecteur, qui vous la pose sur une carte.</item>
         <item quantity="many">Le tour de revue %3$s sur %2$s a trouvé %1$s questions pour vous ; l’app les a envoyées au relecteur, qui vous les pose sur une carte.</item>
@@ -5409,6 +5435,8 @@
     <string name="recordStart">Démarrer</string>
     <string name="recordStartAgain">Redémarrer</string>
     <string name="recordStarted">%1$s a démarré.</string>
+    <string name="recordStartedByRule">Démarrée par l\'automatisation « %1$s »</string>
+    <string name="recordStartedByUnnamedRule">Démarrée par une automatisation</string>
     <string name="recordStartedCrewmate">Un équipier a démarré.</string>
     <string name="recordStartedCrewmateOn">Un équipier a démarré avec %1$s.</string>
     <string name="recordStartedOn">%2$s a démarré avec %1$s.</string>
@@ -5579,6 +5607,7 @@
     <string name="secretsApprovalAskedApp">Demandé par Infinitary lui-même, pas par une tâche.</string>
     <string name="secretsApprovalCannotConfirm">Cet ordinateur ne peut pas confirmer que c’est vous : il ne propose donc aucune autorisation, et aucun téléphone, Mac ni PC Windows n’approuve l’utilisation des secrets. Sous Linux, le paquet .deb ou .rpm installe cette confirmation ; une AppImage ne le peut pas.</string>
     <string name="secretsApprovalCannotConfirmNoPassword">Cet ordinateur ne peut pas confirmer que c’est vous : il ne propose donc aucune autorisation, et aucun téléphone, Mac ni PC Windows n’approuve l’utilisation des secrets. Votre compte Windows n’a pas de mot de passe : définissez-en un dans Paramètres Windows, Comptes, Options de connexion.</string>
+    <string name="secretsApprovalCannotConfirmNoSensor">Cet ordinateur ne peut pas confirmer que c’est vous : il ne propose donc aucune autorisation, et aucun téléphone, Mac ni PC Windows n’approuve l’utilisation des secrets. Ce Mac n’a pas de capteur Touch ID : s’il a une puce Apple, jumelez un Magic Keyboard avec Touch ID pour confirmer avec celui-ci.</string>
     <string name="secretsApprovalChanged">Quelque chose que cette demande utiliserait a changé, donc rien n’a été exécuté. L’équipier peut redemander.</string>
     <string name="secretsApprovalChecked">Tout ce qui a été vérifié</string>
     <string name="secretsApprovalComputer">Sur l’ordinateur</string>
@@ -5702,6 +5731,7 @@
     <string name="secretsBringPicks">Cochez chaque secret à importer</string>
     <string name="secretsBringReplaces">Déjà dans Secrets, version %1$s. Cochez pour le remplacer.</string>
     <string name="secretsDeny">Pas maintenant</string>
+    <string name="secretsDevicesNeedsTouchId">%1$s a besoin de Touch ID pour pouvoir approuver. Sur un Mac avec puce Apple, jumelez un Magic Keyboard avec Touch ID.</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s a besoin de Windows Hello pour pouvoir approuver. Sur %1$s, configurez un code PIN, une empreinte ou la reconnaissance faciale dans Paramètres Windows, Comptes, Options de connexion.</string>
     <string name="secretsEnrollConfirmHere">Le système vous demandera de confirmer.</string>
     <string name="secretsEnrollConfirmOn">%2$s ne peut pas confirmer que c’est vous : confirmez donc ceci sur %1$s, qui demande sa propre confirmation.</string>
@@ -5723,6 +5753,7 @@
         <item quantity="other">autoriser %1$s utilisations des Secrets pour leurs tâches sur %2$s</item>
     </plurals>
     <string name="secretsMacHomeCannotConfirm">%2$s ne peut pas confirmer que c’est vous : autorisez donc cette utilisation sur %1$s.</string>
+    <string name="secretsMacNoTouchId">Ce Mac ne peut pas approuver l’utilisation des secrets tant qu’il n’a pas Touch ID. Sur un Mac avec puce Apple, jumelez un Magic Keyboard avec Touch ID, ou autorisez cette utilisation sur %1$s.</string>
     <string name="secretsMacSaveOnHomeTask">Enregistrez une décision sur %1$s. Cet ordinateur ne peut autoriser que cette fois ou pour cette tâche.</string>
     <string name="secretsMoveReasonApprovers">Déplacer les Secrets et les appareils d’approbation de votre second vers %1$s, scellés pour que seul %1$s puisse les ouvrir.</string>
     <string name="secretsMoveReplaceReason">Utiliser les Secrets que votre second a apportés de son ancien ordinateur, remplacer les valeurs stockées sur cet ordinateur, réinitialiser toutes les autorisations enregistrées et garder les appareils d’approbation qu’il a apportés.</string>
@@ -5888,6 +5919,10 @@
     <string name="settingsAppearanceProjectLabelsDescription">Comment les projets apparaissent sur l’accueil quand vous regroupez l’équipage par projet.</string>
     <string name="settingsAppearanceProjectLabelsIcons">Icônes</string>
     <string name="settingsAppearanceProjectLabelsNames">Noms</string>
+    <string name="settingsAppearanceSettingsPlace">Où s’ouvrent les Réglages</string>
+    <string name="settingsAppearanceSettingsPlaceCard">Carte</string>
+    <string name="settingsAppearanceSettingsPlaceDescription">En carte agrandie au-dessus de la zone de message, ou sur toute la fenêtre.</string>
+    <string name="settingsAppearanceSettingsPlaceWindow">Toute la fenêtre</string>
     <string name="settingsAppearanceSideBySide">Afficher les vues côte à côte dans les fenêtres larges</string>
     <string name="settingsAppearanceSideBySideDescription">Dans une fenêtre large, la liste, la carte et la conversation s’affichent en colonnes.</string>
     <string name="settingsAppearanceSize">Taille</string>
@@ -6083,6 +6118,7 @@
     <string name="settingsAutomationStoppedWhen">En attente d’un nouveau choix de son intégration</string>
     <string name="settingsAutomationSun">Dim</string>
     <string name="settingsAutomationSunday">Dimanche</string>
+    <string name="settingsAutomationTaskEventPreview">- (l’événement qui a démarré la tâche)</string>
     <string name="settingsAutomationThu">Jeu</string>
     <string name="settingsAutomationThursday">Jeudi</string>
     <string name="settingsAutomationTimeOfDay">Heure de la journée</string>
@@ -7536,6 +7572,7 @@
     <string name="settingsPlaceWordsProjectLabels">icônes, noms, noms de projet, animation de l’équipage</string>
     <string name="settingsPlaceWordsPurge">supprimer, effacer, nettoyer, espace disque</string>
     <string name="settingsPlaceWordsReset">recommencer, effacer, usine</string>
+    <string name="settingsPlaceWordsSettingsPlace">fenêtre entière, plein écran, carte des réglages, page des réglages, engrenage</string>
     <string name="settingsPlaceWordsSize">zoom, échelle, taille du texte, plus grand, plus petit</string>
     <string name="settingsPlaceWordsSound">son, audio, musique</string>
     <string name="settingsPlaceWordsStartAtLogin">démarrage, lancer, ouvrir, allumer</string>
@@ -7857,6 +7894,9 @@
     <string name="settingsProjectsNameDescription">Votre projet garde sa clé et son historique.</string>
     <string name="settingsProjectsNameLabel">Nom du projet</string>
     <string name="settingsProjectsNone">Pas encore de projet</string>
+    <string name="settingsProjectsOrganization">Organisation</string>
+    <string name="settingsProjectsOrganizationDescription">Les projets de %1$s partagent un groupe portant ce nom sur la page d’accueil quand l’animation de l’équipage est groupée par projet. Laissez vide pour utiliser %1$s.</string>
+    <string name="settingsProjectsOrganizationLabel">Nom de l’organisation</string>
     <string name="settingsProjectsOrigin">Où il est hébergé</string>
     <string name="settingsProjectsOriginDescription">Saisissez l’adresse vers laquelle pointe votre dossier, ou laissez vide pour %1$s.</string>
     <string name="settingsProjectsOriginLabel">Là où le projet est hébergé</string>
@@ -8153,6 +8193,7 @@
     <string name="settingsSecretsCrewOffNix">Installez Infinitary dans la configuration système de NixOS plutôt que dans un profil utilisateur : cela installe la confirmation.</string>
     <string name="settingsSecretsCrewOffNoDesktop">Cet ordinateur n’a pas de bureau sur son propre écran, où polkit pourrait vous le demander. Configurez plutôt un téléphone, un Mac ou un PC Windows pour approuver l’utilisation des secrets : sur un ordinateur qui contrôle votre second, activez Approuve l’utilisation des secrets sur la ligne de cet appareil dans Réglages → Appareils.</string>
     <string name="settingsSecretsCrewOffNoPassword">Votre compte Windows n’a pas de mot de passe : Windows n’a donc rien à vous demander. Définissez un mot de passe dans Paramètres Windows, Comptes, Options de connexion, où vous pouvez aussi configurer Windows Hello.</string>
+    <string name="settingsSecretsCrewOffNoSensor">Cet ordinateur n’a pas de capteur Touch ID, et Secrets n’accepte que Touch ID pour confirmer que c’est vous, jamais le mot de passe. Sur un Mac avec puce Apple, jumelez un Magic Keyboard avec Touch ID pour confirmer avec celui-ci.</string>
     <string name="settingsSecretsCrewOffNote">Désactivé tant que cet ordinateur ne peut pas confirmer que c’est vous</string>
     <string name="settingsSecretsCrewOffNoteThere">Désactivé tant que %1$s ne peut pas confirmer que c’est vous</string>
     <string name="settingsSecretsCrewOffOther">Lancez Infinitary depuis votre propre session de bureau ouverte, où il peut confirmer que c’est vous.</string>

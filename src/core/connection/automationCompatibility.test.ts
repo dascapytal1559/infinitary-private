@@ -212,3 +212,44 @@ it("leaves a rule's stoppedBy out for a view without Use on, and keeps it for on
   await older.close();
   await current.close();
 });
+
+// A rule that starts a task (`automation-starts-a-task`): the captain's turn-on is each task's go
+// (the approved plan for rules that start a task), so a view that cannot show what the rule starts
+// never offers it, and is refused a change to it, judged on the saved rule.
+const startsTask: AutomationRule = {
+  ...rule("order-alerts", { kind: "event", integration: "inbox", event: "event_arrived" }),
+  state: "draft",
+  nextFire: null,
+  startTask: { constraints: [{ kind: "read-only" }], priority: 0 },
+};
+
+it("hides a rule that starts a task from a view without the change, and refuses its changes there", async () => {
+  const all = ["automation-several-times", "project-file-rules"];
+  const grant = await (await setup({ state: "ready", rules: [morning, startsTask] })).join();
+  const older = await connectClient(grant, { changes: all });
+  const current = await connectClient(grant, { changes: [...all, "automation-starts-a-task"] });
+  expect(await older.invoke("inf:automation:list", [])).toEqual({
+    state: "ready",
+    rules: [morning],
+  });
+  expect(automationListSchema.parse(await current.invoke("inf:automation:list", []))).toEqual({
+    state: "ready",
+    rules: [morning, startsTask],
+  });
+  await older.close();
+  await current.close();
+
+  const saved = (id: string) => [startsTask, morning].find((one) => one.id === id);
+  const enable = (id: string, viewChanges: string[]) => () =>
+    keepSeveralTimes(
+      "inf:automation:state",
+      [id, "enable"],
+      { kind: "captain", view: "phone-older", viewChanges },
+      saved,
+    );
+  expect(enable(startsTask.id, all)).toThrow(
+    "This automation starts a task, which this version of the app cannot show. Update the app to change it.",
+  );
+  expect(enable(startsTask.id, [...all, "automation-starts-a-task"])).not.toThrow();
+  expect(enable(morning.id, all)).not.toThrow();
+});

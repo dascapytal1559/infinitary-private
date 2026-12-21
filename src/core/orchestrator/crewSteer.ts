@@ -1298,6 +1298,40 @@ export class CrewSteer {
   }
 
   /**
+   * A later event for a task an automation rule started (docs/automation.md,
+   * "A rule that starts a task"), recorded on its lane inside the write that
+   * records the rule's run: the row and its timeline line alone, since the
+   * write may yet be taken back.
+   */
+  recordEvent(taskId: string, wake: TypedWake): void {
+    this.core.options.tasks.turns.endIdle(taskId);
+    const id = this.enqueueSteer(taskId, wake);
+    this.recordSteer(
+      taskId,
+      renderWake(wake),
+      { actor: "supervisor", via: "supervision", decision: null, cardId: null },
+      this.core.options.tasks.get(taskId)?.status === "active"
+        ? "recorded-held"
+        : "recorded-queued",
+      id,
+    );
+  }
+
+  /**
+   * Once that write is kept: its conversation takes the event now, steered
+   * into a running turn or as its next one. One not started yet reads it
+   * after its brief, and one in the backlog keeps it until a Start, which
+   * the first mate hears.
+   */
+  deliverEvent(taskId: string, wake: TypedWake): void {
+    if (this.core.facts.inBacklog(taskId)) {
+      this.tellBacklogNews(taskId, renderWake(wake));
+      return;
+    }
+    void this.core.watch.sweepTaskLane(taskId, this.core.now());
+  }
+
+  /**
    * A steer's durable row. A host steer that goes out once per fact (the
    * check watch's) records its name with the row (`enqueueSteerOnce`).
    */

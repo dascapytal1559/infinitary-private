@@ -63,6 +63,7 @@ export class ViewNotices {
     body: string;
     cardId: string;
     priority?: true;
+    approval?: true;
   }): Promise<void> {
     let setting: NotificationsSetting;
     try {

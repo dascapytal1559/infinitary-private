@@ -4,6 +4,7 @@ import { settingFrom } from "@shared/envSettings";
 import { installSshHostName, type KnownForgeHost } from "@shared/forge";
 import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
+import type { ProjectOrganization } from "@shared/projectOrganizations";
 import { runAntigravityMultiAccount, runComingSoonProviders } from "@shared/providers";
 import type { ComputerSignIns } from "@shared/signIns";
 import { branchWorkGoesInto } from "@shared/workingBranch";
@@ -355,12 +356,14 @@ export async function createServices(
   });
   const activity = new ActivityStore(db);
   let closingResolutionOf: (taskId: string) => CardResolution | undefined = () => undefined;
+  let organizationOf: (projectId: string) => ProjectOrganization | undefined = () => undefined;
   const knowledge = startHomeKnowledge({
     db,
     paths,
     repos,
     tasks,
     closingResolutionOf: (taskId) => closingResolutionOf(taskId),
+    organizationOf: (projectId) => organizationOf(projectId),
     broadcastEvent: (event) => broadcastEvent(event),
     now: ticker.now,
   });
@@ -1143,28 +1146,42 @@ export async function createServices(
     tasks,
   });
   startTimings.mark("crew-plugins");
-  const { projectContributions, projectSetups, projectChanges, teamQueueLeft, projectIcons } =
-    startHomeProjects({
-      repos,
-      tasks,
-      devices: () => devices.list(),
-      forgeFor,
-      supervisor,
-      broadcastEvent,
-      notify: (notice) => firstmateForSeat?.notifyOp(notice, "agent"),
-      // The scheduler starts below; a move card is only asked for later.
-      automationsAbout: (projectId) =>
-        scheduler.rules().filter((rule) => rule.projectId === projectId).length,
-      fileRulesOf: (repoId) => scheduler.fileRules(repoId).length,
-      probe: host.mediaProbe,
-      groupedByProject: () => settings.getAppearance().crewGrouping === "project",
-      runbooksOf: (repoId) => projectRunbooks.countOf(repoId),
-      runbooksIn: async (path) =>
-        (await listRunbookFolders(path, await workspace.projectFilesHead(path, false))).trees.size,
-      panelsOf: (repoId) => projectPanels.countOf(repoId),
-      panelsIn: async (path) =>
-        (await listPanelFolders(path, await workspace.projectFilesHead(path, false))).trees.size,
-    });
+  const {
+    projectContributions,
+    projectSetups,
+    projectChanges,
+    teamQueueLeft,
+    projectIcons,
+    projectOrganizations,
+  } = startHomeProjects({
+    repos,
+    tasks,
+    devices: () => devices.list(),
+    forgeFor,
+    supervisor,
+    broadcastEvent,
+    notify: (notice) => firstmateForSeat?.notifyOp(notice, "agent"),
+    // The scheduler starts below; a move card is only asked for later.
+    automationsAbout: (projectId) =>
+      scheduler.rules().filter((rule) => rule.projectId === projectId).length,
+    fileRulesOf: (repoId) => scheduler.fileRules(repoId).length,
+    probe: host.mediaProbe,
+    groupedByProject: () => settings.getAppearance().crewGrouping === "project",
+    owners: settings,
+    signedInAs: (host) => forgeSignIns.loginOf(host),
+    ownerReads: (host) => {
+      const api = forgeSignIns.stateOf(host) === "ok" ? forges.accountForge(host).api : undefined;
+      return api ? (path) => api.call("GET", path) : null;
+    },
+    runbooksOf: (repoId) => projectRunbooks.countOf(repoId),
+    runbooksIn: async (path) =>
+      (await listRunbookFolders(path, await workspace.projectFilesHead(path, false))).trees.size,
+    panelsOf: (repoId) => projectPanels.countOf(repoId),
+    panelsIn: async (path) =>
+      (await listPanelFolders(path, await workspace.projectFilesHead(path, false))).trees.size,
+  });
+  taskFacts.organizationOf = (projectId) => projectOrganizations.of(projectId);
+  organizationOf = (projectId) => projectOrganizations.of(projectId);
   // A sign-in where projects live, as the captain meets it (PR 1.2), and
   // the first read of every sign-in, below the UI.
   forges.attachCrew({
@@ -1173,6 +1190,7 @@ export async function createServices(
     broadcastEvent,
     settings,
     resumeProjectSetups: (host) => projectSetups.resumeAfterSignIn(host),
+    signInReads: () => void projectOrganizations.read(),
   });
   // The quiet-crewmate watchdog (P4): a stalled turn surfaces instead of
   // spinning forever; escalation only, never an automatic interrupt.
@@ -1722,6 +1740,7 @@ export async function createServices(
     projectChanges,
     teamQueueLeft,
     projectIcons,
+    projectOrganizations,
     batches,
     workspace,
     forges: forgeSignIns,

@@ -137,6 +137,12 @@ const projectLabelsFileSchema = z.strictObject({
   version: z.literal(1),
   labels: z.literal("names"),
 });
+/** Settings over the whole window, beside the look since an older version reads `appearance.json` strictly. */
+const SETTINGS_PLACE_FILE = "settings-place.json";
+const settingsPlaceFileSchema = z.strictObject({
+  version: z.literal(1),
+  place: z.literal("window"),
+});
 /**
  * Says the look's crew labels had their one move to Short title, the default
  * since: a look on Model without it, chosen or never chosen, since an older
@@ -675,6 +681,7 @@ export class JoinedHome {
         ...(size === undefined ? {} : { size }),
         ...(crewLabels === null ? {} : { crewLabels }),
         ...(this.namesProjects() ? { projectLabels: "names" as const } : {}),
+        ...(this.settingsInWindow() ? { settingsPlace: "window" as const } : {}),
         ...(notGrouped ? { crewGrouping: "none" as const } : {}),
         ...(colorTheme === null ? {} : { colorTheme }),
         ...(themeFollow === null ? {} : { themeFollow }),
@@ -695,6 +702,7 @@ export class JoinedHome {
       ownColorThemes,
       crewLabels: _crewLabels,
       projectLabels,
+      settingsPlace,
       crewGrouping,
       size: chosenSize,
       ...rest
@@ -719,6 +727,9 @@ export class JoinedHome {
     if (projectLabels === "names")
       this.write(PROJECT_LABELS_FILE, { version: 1, labels: projectLabels });
     else rmSync(join(this.dir, PROJECT_LABELS_FILE), { force: true });
+    if (settingsPlace === "window")
+      this.write(SETTINGS_PLACE_FILE, { version: 1, place: settingsPlace });
+    else rmSync(join(this.dir, SETTINGS_PLACE_FILE), { force: true });
     if (size.below === undefined) rmSync(join(this.dir, SMALLER_SIZE_FILE), { force: true });
     else this.write(SMALLER_SIZE_FILE, { version: 1, size: size.below });
     // The marker goes first for a 0% look, and its failure fails the save:
@@ -844,6 +855,17 @@ export class JoinedHome {
       return crewLabelsFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).labels;
     } catch {
       return null;
+    }
+  }
+
+  /** Whether Settings over the whole window was chosen beside the look; a file that cannot be read is no. */
+  private settingsInWindow(): boolean {
+    const path = join(this.dir, SETTINGS_PLACE_FILE);
+    if (!existsSync(path)) return false;
+    try {
+      return settingsPlaceFileSchema.safeParse(JSON.parse(readFileSync(path, "utf8"))).success;
+    } catch {
+      return false;
     }
   }
 

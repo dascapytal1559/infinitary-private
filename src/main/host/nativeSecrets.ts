@@ -67,7 +67,10 @@ export const SECRET_STANDBY_NAMES: Readonly<Record<BuildFlavor, string>> = {
  * This computer's lock for the secrets kept with its copy: on macOS, Linux
  * and Windows, only on the person's own data folder, as Secrets are, and only
  * where the computer can confirm the person. The work mode keeps it; the
- * first mate reads it when it starts here from the copy.
+ * first mate reads it when it starts here from the copy. A Mac with no Touch
+ * ID sensor asks Touch ID alone, as its Secrets do, so it keeps no lock: its
+ * login password, which a program there can hold, would otherwise hand a
+ * home a lock that opens every secret kept with the copy.
  */
 export function nativeStandbyLock(input: {
   platform: NodeJS.Platform;
@@ -79,7 +82,7 @@ export function nativeStandbyLock(input: {
   const name = SECRET_STANDBY_NAMES[input.flavor];
   if (input.platform === "darwin") {
     const api = loadDarwinCustodyApi(accountKeychainPath());
-    const authentication = createDarwinFreshAuthentication();
+    const authentication = createDarwinFreshAuthentication({ touchIdOnlyWithoutSensor: true });
     if (!api || !authentication) return undefined;
     return { custody: createDarwinSecretCustody(api, { service: name }), authentication };
   }
@@ -108,8 +111,11 @@ export type NativeApprover = MacApproverHost;
  * This computer's approver, made when its window becomes a view of another
  * computer: only on macOS and Windows, only on the person's own data folder,
  * as Secrets are. A Mac's needs Touch ID or the password to confirm the
- * person; a Windows PC's key is Windows Hello's, and where Windows Hello is
- * not set up the PC keeps none and says so.
+ * person, and Touch ID alone on a Mac with no sensor, as its Secrets do: there
+ * the login password, which a program can hold, would sign for another
+ * computer's asks, so that Mac keeps no key and says it needs Touch ID. A
+ * Windows PC's key is Windows Hello's, and where Windows Hello is not set up
+ * the PC keeps none and says so.
  */
 export function nativeApprover(input: {
   platform: NodeJS.Platform;
@@ -127,7 +133,7 @@ export function nativeApprover(input: {
   }
   if (input.platform !== "darwin") return undefined;
   const api = loadDarwinCustodyApi(accountKeychainPath());
-  const authentication = createDarwinFreshAuthentication();
+  const authentication = createDarwinFreshAuthentication({ touchIdOnlyWithoutSensor: true });
   if (!api || !authentication) return undefined;
   const touchId = createDarwinFreshAuthentication({ touchIdOnly: true });
   return {
@@ -270,7 +276,7 @@ export const NATIVE_SECRETS: NativeSecretsPlatforms = {
     const keychainPath = host.keychainPath ?? accountKeychainPath();
     const api = loadDarwinCustodyApi(keychainPath);
     if (!api) return undefined;
-    const authentication = createDarwinFreshAuthentication();
+    const authentication = createDarwinFreshAuthentication({ touchIdOnlyWithoutSensor: true });
     const custody = createDarwinSecretCustody(api, { service: name });
     return {
       custody,

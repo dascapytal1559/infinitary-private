@@ -22,6 +22,8 @@ struct PhoneCrewScene: View {
     @State private var visible = false
     @State private var preview: PhoneTask?
     @State private var computerPreview: String?
+    /// The organization whose name was pressed, which lights its projects until it, a crewmate or a group is pressed.
+    @State private var litOrganization: String?
     @State private var previewComputer: String?
     @State private var record: PhoneTask?
     @State private var position = ScrollPosition()
@@ -48,7 +50,7 @@ struct PhoneCrewScene: View {
             ScrollView([.horizontal, .vertical]) {
                 PhoneSceneControls(roster: roster, crew: renderer.crew, state: .of(onCall: session.call.on, busy: session.firstmateBusy), observed: session.firstmateObserved,
                                    offset: viewport.offset, scale: viewport.scale, preview: $preview, computerPreview: $computerPreview,
-                                   previewComputer: $previewComputer, selection: selectedCrew, magnifying: pinching,
+                                   previewComputer: $previewComputer, litOrganization: $litOrganization, selection: selectedCrew, magnifying: pinching,
                                    sunWidths: suns.images.mapValues { PhoneSceneSuns.points($0).width })
                     .frame(width: viewport.content.width, height: viewport.content.height)
             }
@@ -78,7 +80,7 @@ struct PhoneCrewScene: View {
                                    fold: CharacterFold(folding: session.firstmateFolding, starts: session.firstmateFoldStarts), still: still,
                                    running: !still && preview == nil, offset: viewport.offset, scale: viewport.scale, selection: selectedCrew,
                                    bracketed: preview.map { ($0.id, previewComputer ?? roster.groupID($0)) },
-                                   lit: PhoneFocusLight.project(held: session.projectFocus, rested: rested(roster)
+                                   lit: PhoneFocusLight.project(held: litOrganization ?? session.projectFocus, rested: rested(roster)
                                        .map { roster.byProject ? PhoneSceneRoster.computerID($0) : $0.projectId }),
                                    litComputer: roster.byProject && rested(roster) != nil, suns: suns)
             }
@@ -107,6 +109,7 @@ struct PhoneCrewScene: View {
                 // a key in the summary can show a task that has no glyph.
                 if let selected = preview { preview = roster.allTasks.first { $0.id == selected.id } }
                 if let id = computerPreview, !roster.computers.contains(where: { $0.id == id }) { computerPreview = nil }
+                if let id = litOrganization, !roster.organizations.contains(where: { $0.id == id }) { litOrganization = nil }
             }
             .overlay(alignment: .bottom) {
                 if let id = computerPreview, let computer = roster.computers.first(where: { $0.id == id }) {
@@ -125,8 +128,8 @@ struct PhoneCrewScene: View {
         .onChange(of: reduceMotion) { _, _ in syncClock() }
         .onChange(of: messageContext.cardsVisible) { _, _ in if !messageContext.cardsVisible { stopBrowsing() }; syncClock() }
         .onChange(of: record?.id) { _, _ in if record != nil { stopBrowsing() }; syncClock() }
-        .onChange(of: preview?.id) { _, _ in if preview != nil { stopBrowsing() }; syncClock() }
-        .onChange(of: computerPreview) { _, _ in if computerPreview != nil { stopBrowsing() } }
+        .onChange(of: preview?.id) { _, _ in if preview != nil { litOrganization = nil; stopBrowsing() }; syncClock() }
+        .onChange(of: computerPreview) { _, _ in if computerPreview != nil { litOrganization = nil; stopBrowsing() } }
         .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { _ in stopBrowsing() }
         .onReceive(NotificationCenter.default.publisher(for: UITextView.textDidBeginEditingNotification)) { _ in stopBrowsing() }
         // INF-1926: a crewmate's summary is the system's standard sheet; Open task swaps it for the task record.
@@ -304,6 +307,7 @@ struct PhoneSceneControls: View {
     @Binding var preview: PhoneTask?
     @Binding var computerPreview: String?
     @Binding var previewComputer: String?
+    @Binding var litOrganization: String?
     var selection: String? = nil
     var magnifying = false
     /// Each sun's drawn width in screen points, which its press covers.
@@ -321,7 +325,16 @@ struct PhoneSceneControls: View {
                 .disabled(magnifying)
                 .accessibilityLabel(group.name)
                 .accessibilityIdentifier("crew-computer-" + group.id)
-                .position(x: group.x * scale + offset.width, y: roster.height / 2 * scale + offset.height)
+                .position(x: group.x * scale + offset.width, y: roster.center(group).y * scale + offset.height)
+            }
+            // Under the crew's touch squares too, so a crewmate passing the name takes its own tap.
+            ForEach(roster.organizations) { organization in
+                PhoneOrganizationName(organization: organization, scale: scale, lit: litOrganization == organization.id) {
+                    preview = nil; computerPreview = nil
+                    litOrganization = litOrganization == organization.id ? nil : organization.id
+                }
+                .disabled(magnifying)
+                .position(x: organization.x * scale + offset.width, y: roster.height / 2 * scale + offset.height)
             }
             PhoneSceneTouches(crew: crew, roster: roster, offset: offset, scale: scale, selection: selection) { task, computer in
                 preview = task; previewComputer = computer; computerPreview = nil
@@ -345,10 +358,35 @@ struct PhoneSceneControls: View {
                         .disabled(magnifying)
                         .accessibilityIdentifier("crew-computer-" + computer.id)
                         if !computer.reachable { Text(PhoneMessages.phoneSceneActivityUnknown()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted) }
-                    }.position(x: computer.x * scale + offset.width, y: (roster.height / 2 + computer.radius + 24) * scale + offset.height)
+                    }.position(x: computer.x * scale + offset.width, y: (roster.center(computer).y + computer.radius + 24) * scale + offset.height)
                 }
             }
         }
+    }
+}
+
+/// An organization's name, in its ring's middle while the ring has room for it and beneath its crews otherwise, as the
+/// desktop's `organizationNameDrop` stands it. A press lights its projects alone, and a second one lights everyone again.
+private struct PhoneOrganizationName: View {
+    let organization: PhoneSceneRoster.Organization
+    let scale: CGFloat
+    let lit: Bool
+    let press: () -> Void
+    @State private var width: CGFloat = 0
+
+    var body: some View {
+        Button(action: press) {
+            Text(organization.name).font(PhoneFont.summary.weight(.medium)).foregroundStyle(PhoneTheme.text).lineLimit(1)
+                .padding(.horizontal, 6)
+                .background(PhoneTheme.background, in: RoundedRectangle(cornerRadius: 6))
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+                .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(lit ? .isSelected : [])
+        .accessibilityIdentifier("crew-organization-" + organization.name)
+        .fixedSize()
+        .offset(y: organization.ring * scale >= width / 2 + 14 ? 0 : organization.below * scale + 36)
     }
 }
 

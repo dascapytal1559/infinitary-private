@@ -527,8 +527,10 @@ const REFUSALS: Readonly<
   },
   "cards.sound": (s, facts) =>
     cardRefusal(s) ?? (facts.soundStrip ? null : m.refuseThisCardIsPlayingNoSound()),
-  // A later ask moves Settings to the front; only Settings already shown has nowhere to go.
-  "settings.open": (s) => (settingsShown(s) ? m.refuseSettingsIsAlreadyOpen() : null),
+  // On the card, a later ask moves Settings to the front; Settings already
+  // shown, as the card or over the whole window, has nowhere to go.
+  "settings.open": (s) =>
+    s.view === "settings" || settingsShown(s) ? m.refuseSettingsIsAlreadyOpen() : null,
   // From anywhere, Settings included: it goes to the Keyboard tab.
   "settings.keyboard": () => null,
   // On a Mac that controls another, its own arrangement (docs/view.md).

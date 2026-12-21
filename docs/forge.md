@@ -340,6 +340,7 @@ No crewmate holds a code host's sign-in: every child the app starts, a crewmate'
   Every other child - the first mate's tools, Git LFS fetching during the app's checkout, a package manager's git dependency - carries the one key that only fetches (`gitRouteEnv`); a task's hooks carry the task's key.
   A push of the app's own git gets a key for that one operation (`gitOperationKey`, `appOperation.ts`), which may push only the refs that one command names and closes when the command ends: crew processes can write the hooks and settings of the repositories the app's git runs in, so the app's git holds no sign-in either.
   A program the person runs themselves, such as a terminal a step opens, gets the person's own git without the route (`personEnv`).
+  A script or app started from a crewmate's shell hands its children neither that shell's key nor its route, so their git goes straight to the code host with no sign-in, which reaches public repositories only (`inheritedParameters`).
 - **Which sign-in** (`signInServing` in `openGitRoute.ts`): the one function the endpoint asks for the sign-in that serves a key's owner on a host; today each host has one sign-in on each computer.
 - **What passes**: git's own requests (`info/refs` for fetch and push, `git-upload-pack`, `git-receive-pack`) and Git LFS's (`info/lfs/objects/batch`, its lock calls, and transfer links the endpoint issued), byte for byte both ways, unknown headers and protocol versions included.
   Every other path on the host is refused with a 403 and a line in the code-host health log: GitLab serves its API at `/api/v4` and GitHub Enterprise at `/api/v3` on the same host as git, and a crewmate reaches those only through the app's own tools.
@@ -963,7 +964,7 @@ A crewmate on another computer asks the same way: its write and its card reach t
 
 **A yes that still stands.**
 A write kept on the task's own project, or through the github.com sign-in, by a task that is no unsafe data reader is the soft hold `kept-write` (`docs/delivery-rigor.md`, "The holds"), the captain's pick on INF-6987.
-Besides the captain's click, a yes of theirs whose words cover the write passes it when the crewmate names it as `github_write`'s `allowance`: a direction of the task's project or everywhere heard from the captain by its `d:` id, a card on the task's Already allowed list, or `standing` for the standing override.
+Besides the captain's click, a yes of theirs whose words cover the write passes it when the crewmate names it as `github_write`'s `allowance`: a direction of the task's project, its organization or everywhere heard from the captain by its `d:` id, a card on the task's Already allowed list, or `standing` for the standing override.
 A named yes is read before the connection's typed yeses, and a yes in words is `github_write`'s own: the integrations command takes no `allowance`.
 A yes the action gate kept on the Already allowed list lets only its own call run, once, and passes no write named with it (`gateYesWords`).
 The host checks only that the yes still stands, through the list a check request's allowance reads (`keptYeses`): a direction while it is heard and current, a card while its yes is kept on the same work, `standing` while the override stands at the task's head; it never reads the words, and whether they cover the write is the crewmate's judgment.

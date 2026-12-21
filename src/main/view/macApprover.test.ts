@@ -46,7 +46,9 @@ import { MacApprover } from "./macApprover";
 // INF-10078's approved plan, part windows-hello-approver: a Windows PC that
 // controls the first mate approves as a Mac does, with a key Windows Hello
 // holds and signs with only after Windows Hello; a PC without Windows Hello
-// keeps no key and its row on the home says to set Windows Hello up.
+// keeps no key and its row on the home says to set Windows Hello up. INF-449:
+// a Mac with no Touch ID sensor keeps no key and tells the home it needs Touch
+// ID, as that PC does.
 const TOKEN = "ya29.invented-mac-approver-token";
 const INPUT = {
   ref: "calendar",
@@ -140,6 +142,7 @@ function world() {
     );
   const macCustody = disposableCustody();
   let touchId = true;
+  let sensor = true;
   let macConfirms = 0;
   const approver = (able = true, custody = macCustody, reach = invoke) =>
     new MacApprover({
@@ -153,6 +156,7 @@ function world() {
                   macConfirms += 1;
                   return touchId;
                 },
+                lacksSensor: async () => !sensor,
               },
             }
           : undefined,
@@ -229,6 +233,9 @@ function world() {
     touchId: (value: boolean) => {
       touchId = value;
     },
+    sensor: (value: boolean) => {
+      sensor = value;
+    },
     homeCanConfirm: (value: boolean) => {
       homeCanConfirm = value;
     },
@@ -272,6 +279,58 @@ const runs = async (w: ReturnType<typeof world>, request: string) =>
   ["executing", "completed"].includes((await w.state(request)) ?? "");
 
 describe("a Mac that approves Secrets uses for another computer", () => {
+  it("keeps no key without a Touch ID sensor, and the home's row says it needs Touch ID", async () => {
+    const w = world();
+    w.sensor(false);
+    await w.settings.put(INPUT);
+    const mac = w.approver();
+    await w.settings.action({ kind: "ask-phone", paired: PAIRED });
+    await mac.refresh();
+    expect((await w.settings.view()).phones).toEqual([
+      { paired: PAIRED, state: "waiting", needsTouchId: true },
+    ]);
+    expect(w.macCustody.slots.size).toBe(0);
+    expect(w.cards).toEqual([]);
+
+    // A use card in its window offers no Allow and says what the Mac needs; its password is never asked.
+    await w.ask();
+    const [shown] = mac.shown([w.cards.at(-1)]) as [Raised];
+    expect(shown.actions.map((action) => action.label)).toEqual([SECRETS_WORDS.deny]);
+    expect(shown.body).toContain(SECRET_MAC_WORDS.noTouchId("MacBook Pro"));
+    const allow = w.pass(SECRETS_WORDS.once);
+    expect(await mac.act(allow.card, allow.action)).toEqual({
+      refusal: SECRET_MAC_WORDS.noTouchId("MacBook Pro"),
+    });
+    expect(w.macConfirms()).toBe(0);
+
+    // A Touch ID keyboard paired later: the window coming to the front offers a key.
+    w.sensor(true);
+    mac.front(true);
+    await vi.waitFor(() =>
+      expect(w.cards.at(-1)?.title).toBe(SECRET_DEVICE_WORDS.enrollTitle("Studio Mac")),
+    );
+    const [setup] = (await w.settings.view()).phones ?? [];
+    expect(setup).toMatchObject({ paired: PAIRED, state: "comparing" });
+    expect(setup).not.toHaveProperty("needsTouchId");
+  });
+
+  it("offers no key it kept from before once its Touch ID sensor is gone", async () => {
+    const w = world();
+    await w.settings.put(INPUT);
+    // Asked and offered once, then turned off on the home before it was confirmed.
+    await setUp(w, w.approver());
+    expect(w.macCustody.slots.size).toBe(1);
+    await w.settings.action({ kind: "cancel-phone", paired: PAIRED });
+    const offers = w.cards.length;
+    w.sensor(false);
+    await w.settings.action({ kind: "ask-phone", paired: PAIRED });
+    await w.approver().refresh();
+    expect((await w.settings.view()).phones).toEqual([
+      { paired: PAIRED, state: "waiting", needsTouchId: true },
+    ]);
+    expect(w.cards).toHaveLength(offers);
+  });
+
   it("is set up once on the home by comparing codes, then allows one use with its own confirmation", async () => {
     const w = world();
     await w.settings.put(INPUT);

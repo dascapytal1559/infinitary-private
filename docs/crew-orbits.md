@@ -221,15 +221,62 @@ The rule is `groupPlanOf` and `groupOf` in `character/crew/crewGroups.ts`, pure 
 - The first mate's ring, which now holds crew from every computer, is named for the middle project while that project's crew sit there, and has no name otherwise (the captain's choice; `ComputerOrbits.computers`, `labeled`).
 
 A group is a cluster as above, with a sun where a computer has its name under it: the same wings, seats, half-size formation, paging, sparks and falls home, and a program whose parts run on two computers draws once in its project's group.
-A page holds the first mate's ring and up to eight groups, which sit on a long ellipse around it with the shape of the crew box (`ComputerOrbits.setBox`, `ellipseSeats`; a faint dashed line draws the ellipse around the first mate, `paintProjectPath`: wide box, wide ellipse; the captain: "Long eliptical instead of rectangle.
-Shape follows div box shape"), where by computer it holds five others in two wings it holds five others (`PROJECTS_PER_PAGE`; the captain: "allow more projects in a single page").
 A spark still flies from the first mate; the page controls and their commands in command search read Previous projects and Next projects.
-A group keeps its slot on the ellipse while it stays on the stage, on any page, so one joining or leaving moves no other, and Next projects then Previous projects bring every group back to its seat; a group that one leaving brings onto the page takes the first free slot when its own is held (`ellipseSeats`).
 A project group whose last crewmate is leaving stays on the stage until its fall home lands, so its cue reaches the first mate (`ComputerOrbits.computers`).
 With one group of the person's own, or No grouping, and nothing away, everyone sits on the first mate's ring and the stage is the single-computer one.
 Until the board names any project, as before the first board or with an older home, By project stays grouped by computer.
 By project, while a crewmate's summary is open, the light falls on its computer's crew across every group (the captain's answer: "Its computer's crew, across every group"; `restedLight` with the stage's `computerOf`), in place of its project's.
-`crewGroups.test.ts` holds the rule and the stage: one project across two computers in one group, eight groups on a page with the ninth on the next, an away computer's frozen group, a starting crewmate seated in its project's group from its start's change, a crewmate whose project is not named yet and its late placement, one the board stops naming as it closes in a project group or on the first mate's ring, a stage of one group, a program drawn once, a leaving group's fall home, switching off, the rest light, No grouping's single unnamed ring beside an away computer's group, and a seeded check of No grouping's rule over generated rosters on the real stage, a project joining or leaving that moves only its own wing's stack or takes the next page, and paging away and back, which finds every group in its seat.
+`crewGroups.test.ts` holds the rule and the stage: one project across two computers in one group, twelve groups on one page and a second page only in a window too small for them, a seat for an organization, an away computer's frozen group, a starting crewmate seated in its project's group from its start's change, a crewmate whose project is not named yet and its late placement, one the board stops naming as it closes in a project group or on the first mate's ring, a stage of one group, a program drawn once, a leaving group's fall home, switching off, the rest light, No grouping's single unnamed ring beside an away computer's group, and a seeded check of No grouping's rule over generated rosters on the real stage, a project joining or leaving that moves only its own wing's stack or takes the next page, and paging away and back, which finds every group in its seat.
+
+## Project seats
+
+Grouped by project, the groups sit on a long ellipse around the first mate with the shape of the crew box (`ComputerOrbits.setBox`, `character/crew/projectSeats.ts`; the captain: "Long eliptical instead of rectangle.
+Shape follows div box shape"), drawn as a faint dashed line (`paintProjectPath`).
+Grouped by computer, the stage keeps its two wings of at most five other computers.
+
+- **One page while it stays readable.**
+  The scene shrinks to hold every group on one page before it takes a second (the captain's ask on INF-387: "instead of this needing two pages, I wonder if we can just scale things down and fit more objects on the screen").
+  A page holds up to eight seats down to the scene's smallest size (`CLUSTER_LAYOUT.minFit`), and up to 16 (`SEATS_PER_PAGE`) while the scene keeps half its full size (`CROWDED_PAGE`).
+  Names, suns and press targets keep their screen size while the orbits and shapes shrink, so below half size the names of a project's own crew would cover each other.
+  A sun stands over the names its crew carry across it, so its key or icon always reads.
+  Twelve projects with the crew of a busy home share one page in a window of 1200 by 800 and larger.
+- **A group keeps its slot** on the ellipse while it stays on the stage, on any page, so one joining or leaving moves no other, and Next projects then Previous projects bring every group back to its seat.
+  A group that one leaving brings onto the page takes the first free slot when its own is held (`claimSlots`).
+  A ninth or a thirteenth seat takes the longer list of slots, which turns the others by one step at most and takes none across the first mate.
+- **Seats give way in a crowded room.**
+  While the ring fits at full size, every group stands on its slot's own angle.
+  Where it would shrink, the groups beside a wide one move along the ellipse to make room for it, keeping their order (`seatUnits`), so the scene stays larger than it would with fixed angles.
+  An empty slot keeps the room of a project with one crewmate, so one joining there turns nobody.
+
+`projectSeats.test.ts` holds a busy home on one page at three window sizes, every group clear of the others, a group joining a crowded room, and the second page past 16 seats.
+
+## Organization groups
+
+Grouped by project, two or more projects with crew that belong to the same organization where they live draw as one group (the captain's ask on INF-381: "what I would want is the home animations to group projects by their organization").
+Their crews ring one center, 26 px of air between them and the first at the top (`organizationRing`), with a faint ring through their centers, a wash of light behind them and the organization's name in the middle, or beneath when the ring has no room for it (`organizationMarks.tsx`).
+Each project keeps its own sun, crew, summary and focus.
+
+- **One seat.**
+  The group takes one seat on the ellipse, the seat its first project with crew holds, so on a page it counts as one.
+- **Which organization.**
+  The organization is the owner in the address of the project's first GitHub repository (`forgeOf`).
+  The login of the app's own sign-in on GitHub says which owner is the person's own account, with nothing asked.
+  An address does not say whether any other owner is an organization or a person, so `ProjectOrganizations` (`src/core/workspace/projectOrganizations.ts`) asks GitHub once for each of those, through that sign-in, and keeps the answer in the `project-owners` settings row.
+  Until GitHub has answered, its projects stand alone.
+- **Who stands alone.**
+  The person's own account, another person's account, a project with no GitHub address, and an organization's project while no other of its projects has crew.
+  The middle project sits with the first mate, whatever its organization.
+- **The name** starts as the owner's, as GitHub spells it, and is the person's to change: **Organization** on a project's page in Settings → Projects, or the first mate's `organization-name` change when asked.
+  An empty name gives back the owner's.
+  It reaches every project of that organization, and nothing changes where the projects live.
+- **Its rules.**
+  A standing direction can be kept for the organization, read by the first mate and the crew of each project that belongs to it ([knowledge.md](knowledge.md), "Collections and who reads them").
+- **Lighting.**
+  Pointing at the name, or Tab to it, lights its projects' crew and dims the rest (`focusLight.ts`, `among`).
+  On a phone a press on the name does, and a second press lights everyone again.
+
+The board's project carries the answer as `organization`, its id and its name (`src/shared/contract-changes/project-organizations.md`), which each phone reads; a phone seats the group as one place in its row ([ios.md](ios.md) and [android.md](android.md)).
+`projectOrganizations.test.ts` holds who is an organization and its name, `crewGroups.test.ts` the one seat and the light, `tests/browser/crew-organizations.test.ts` the group on Home and its name from the keyboard, and the phones replay the ring and the seats (`PhoneCrewGroups.generated.json`).
 
 ## Project suns
 
@@ -237,7 +284,7 @@ While the crew is grouped by project, each project group shows a sun at its seat
 The first mate's ring keeps its middle project's name under the formation, and groups by computer keep theirs.
 
 - **Settings → Appearance → Project labels** chooses the sun's mark: **Icons**, the default, or **Names**, which puts the project's name where the icon was, inside the same button over the same glow.
-  A name is one line of 14 px medium, at most 150 px wide and no wider than the room to the next group on its row less 8 px, cut with an ellipsis; the summary and the accessible name keep it whole.
+  A name is one line of 14 px medium, at most 150 px wide and no wider than the room to the next group on its line less 8 px, cut with an ellipsis; the summary and the accessible name keep it whole.
   Each computer and each phone keeps its own choice, and it is kept while grouping is off.
 - The sun is the project's icon at 30 px with a 7 px corner radius, drawn between its group's far and near crew layers, so a worker on the near half of that orbit passes in front of it and one on the far half behind it.
   The center orbit holding Scratch and built-in workers draws its crew, constellations and labels above the other groups' workers, suns and shapes, on the desktop, iOS and Android apps (`paintFrame.ts`, `CrewOrbit.tsx`, `PhoneCrewPainter.swift`, `PhoneCrewPainter.kt`), while its far half still passes behind the first mate.

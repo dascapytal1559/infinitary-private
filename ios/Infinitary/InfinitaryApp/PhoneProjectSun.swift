@@ -22,10 +22,10 @@ struct PhoneSceneSuns: @unchecked Sendable {
         CGSize(width: Double(image.width) / pixelsPerPoint, height: Double(image.height) / pixelsPerPoint)
     }
 
-    /// The widest a group's name may be drawn, in screen points: the groups sit on one row, so two names held to the
-    /// distance between their centers never cover each other. 8 points keep them apart, and a touch target's 44 stay.
+    /// The widest a group's name may be drawn, in screen points: two names on one line held to the distance between their
+    /// centers never cover each other. 8 points keep them apart, and a touch target's 44 stay.
     static func nameRoom(_ group: PhoneSceneRoster.Computer, roster: PhoneSceneRoster, scale: CGFloat) -> Double {
-        let nearest = roster.computers.filter { $0.id != group.id }.map { abs($0.x - group.x) }.min()
+        let nearest = roster.computers.filter { $0.id != group.id && abs($0.y - group.y) * scale < iconPoints }.map { abs($0.x - group.x) }.min()
         let room = nearest.map { Double($0 * scale) - 8 } ?? namePoints
         return min(namePoints, max(44, room)).rounded()
     }

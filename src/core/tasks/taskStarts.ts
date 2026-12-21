@@ -44,7 +44,7 @@ import { TaskService } from "./taskService";
 import { keyOrId, START_GO_REF, type TaskWriter } from "./taskWriter";
 
 /** Who gave a task's first start a go that outlasts a wait (`TaskStarts.recordGo`). */
-export type StartGo = "captain" | "firstmate" | "as-is";
+export type StartGo = "captain" | "firstmate" | "as-is" | "rule";
 /** The folded line of the captain's queue, whose go waits for the task's waits to end. */
 export const QUEUED_GO_LINE = saidLine(said("recordGoQueued"));
 /** The folded line of a requested first start that ended short of its claim, by who asked. */

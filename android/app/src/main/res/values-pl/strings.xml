@@ -454,6 +454,8 @@
     <string name="automationDaysWeekdays">W dni robocze</string>
     <string name="automationDaysWeekends">W weekendy</string>
     <string name="automationEventsSkipped">Pominięte zdarzenia</string>
+    <string name="automationFilterSource">Źródło (jedno słowo, puste – dowolne)</string>
+    <string name="automationFollowUpNoTask">To była kontynuacja, a dla jej wątku nie było otwartego zadania, więc żadne się nie rozpoczęło.</string>
     <string name="automationKeptOffer">Automatyzacja odpowiada teraz na „%2$s” wyborem „%1$s”, bez karty – %3$s</string>
     <string name="automationLooksFailing">Od %1$s nie udało się żadne sprawdzenie nowych zdarzeń, więc nic nowego nie dociera do twojego pierwszego oficera. Automatyzacja ruszy sama, gdy tylko sprawdzenie się powiedzie.</string>
     <string name="automationLooksFailingAnswer">Najnowsza odpowiedź: %1$s</string>
@@ -483,6 +485,7 @@
     <string name="automationPanelUnreadable">Nie można teraz odczytać twoich automatyzacji.</string>
     <string name="automationPanelUnreadableSummary">nie można odczytać</string>
     <string name="automationRunAlsoSkipped">pominięto: %1$s</string>
+    <string name="automationRunByItself">Ta automatyzacja zajęła się tym sama, bez twojego pierwszego oficera.</string>
     <string name="automationRunFound">Znaleziono: %1$s</string>
     <plurals name="automationRunSkipped">
         <item quantity="one">%1$s zdarzenie, %2$s</item>
@@ -492,6 +495,13 @@
     </plurals>
     <string name="automationRunSkippedState">Pominięto</string>
     <string name="automationScreenedNote">Nie wysłano do twojego pierwszego oficera: model decyzji uznał, że te zdarzenia wyraźnie nie spełniają warunku „Tylko jeśli” tej automatyzacji.</string>
+    <string name="automationSourceOneWord">Źródło to jedno słowo z liter łacińskich, cyfr i znaków . _ : @ / + -, najwyżej 128 znaków.</string>
+    <string name="automationStartTaskNeedsEvent">Tylko automatyzacja uruchamiana, gdy coś się wydarzy, może rozpocząć zadanie.</string>
+    <string name="automationStartTaskNeedsProject">Wybierz projekt, do którego należą jej zadania.</string>
+    <string name="automationStartTaskNoOnlyIf">Automatyzacja, która rozpoczyna zadanie, rozpoczyna je dla każdego zdarzenia. Najpierw wyczyść „Tylko jeśli”.</string>
+    <string name="automationStartTaskNoRepository">Ten projekt nie ma repozytorium, więc nie może mieć zadania. Wybierz inny projekt.</string>
+    <string name="automationStartTaskUpdateApp">Ta automatyzacja rozpoczyna zadanie, czego ta wersja aplikacji nie umie pokazać. Zaktualizuj aplikację, aby ją zmienić.</string>
+    <string name="automationStartTaskUpdateHome">Zanim automatyzacja zacznie rozpoczynać zadania, zaktualizuj Infinitary na komputerze, na którym działa twój pierwszy oficer.</string>
     <string name="automationStartedTask">Rozpoczęte w odpowiedzi na automatyzację „%1$s”</string>
     <string name="automationStartedTaskUnnamed">Rozpoczęte w odpowiedzi na automatyzację</string>
     <string name="automationStateCompleted">Zakończona</string>
@@ -499,6 +509,21 @@
     <string name="automationStateEnabled">Działa</string>
     <string name="automationStateFailing">Nie działa</string>
     <string name="automationStatePaused">Na pauzie</string>
+    <string name="automationTaskGets">Członek załogi dostaje</string>
+    <string name="automationTaskKind">Rodzaj pracy</string>
+    <string name="automationTaskKindAnswer">Odpowiedź bez żadnych zmian</string>
+    <string name="automationTaskKindChange">Wprowadzenie zmiany</string>
+    <string name="automationTaskMissed">Jeśli aplikacja Infinitary jest zamknięta lub komputer jest uśpiony, to, co nadeszło w tym czasie, rozpocznie swoje zadania po wznowieniu pracy.</string>
+    <string name="automationTaskMissedThere">Jeśli aplikacja Infinitary na komputerze %1$s jest zamknięta lub komputer jest uśpiony, to, co nadeszło w tym czasie, rozpocznie swoje zadania po wznowieniu pracy.</string>
+    <string name="automationTaskPrompt">Powiedz członkowi załogi</string>
+    <string name="automationTaskRules">Zasady, których trzyma się zadanie</string>
+    <string name="automationTaskRulesPlaceholder">Jedna zasada w wierszu</string>
+    <string name="automationTaskSends">Ta wiadomość i zdarzenie trafiają do twojej subskrypcji AI w rozmowie nowego zadania. Zadanie rozpoczyna się od razu i stosuje ustawienia swojego projektu.</string>
+    <string name="automationTaskWritePrompt">Napisz, co powiedzieć członkowi załogi.</string>
+    <string name="automationThen">Potem</string>
+    <string name="automationThenFirstMate">Obudź pierwszego oficera</string>
+    <string name="automationThenTask">Rozpocznij zadanie</string>
+    <string name="automationThenTaskNote">Każde zdarzenie samo rozpoczyna zadanie, bez twojego pierwszego oficera. Późniejsze zdarzenie z tego samego wątku trafia do zadania, które jest dla niego jeszcze otwarte.</string>
     <string name="automationWaitsFor">Tylko jeśli</string>
     <string name="automationWaitsForNote">Twój pierwszy oficer reaguje tylko na zdarzenia, które spełniają ten warunek. Gdy w Ustawieniach włączony jest filtr zdarzeń, zdarzenie, które wyraźnie go nie spełnia, omija twojego pierwszego oficera, ale nadal trafia do historii tej automatyzacji.</string>
     <string name="automationWaitsForPlaceholder">Każde zdarzenie</string>
@@ -5432,6 +5457,7 @@
     <string name="recordGoCaptain">zielone światło dało mu twoje „Uruchom”</string>
     <string name="recordGoFirstmate">zielone światło dał mu twój pierwszy oficer</string>
     <string name="recordGoQueued">dodano je do kolejki, więc dostanie zielone światło, gdy skończy się jego oczekiwanie</string>
+    <string name="recordGoRule">zielone światło dała mu włączona przez ciebie automatyzacja</string>
     <plurals name="recordHandoffCard">
         <item quantity="one">W rundzie recenzji %3$s dla wersji %2$s znaleziono %1$s pytanie do ciebie; aplikacja przekazała je recenzentowi, aby zadał je na karcie.</item>
         <item quantity="few">W rundzie recenzji %3$s dla wersji %2$s znaleziono %1$s pytania do ciebie; aplikacja przekazała je recenzentowi, aby zadał je na karcie.</item>
@@ -5603,6 +5629,8 @@
     <string name="recordStart">Uruchom</string>
     <string name="recordStartAgain">Uruchom ponownie</string>
     <string name="recordStarted">%1$s rozpoczął pracę.</string>
+    <string name="recordStartedByRule">Rozpoczęte przez automatyzację „%1$s”</string>
+    <string name="recordStartedByUnnamedRule">Rozpoczęte przez automatyzację</string>
     <string name="recordStartedCrewmate">Członek załogi rozpoczął pracę.</string>
     <string name="recordStartedCrewmateOn">Członek załogi rozpoczął pracę na modelu %1$s.</string>
     <string name="recordStartedOn">%2$s rozpoczął pracę na modelu %1$s.</string>
@@ -5775,6 +5803,7 @@
     <string name="secretsApprovalAskedApp">Prosi o to samo Infinitary, a nie zadanie.</string>
     <string name="secretsApprovalCannotConfirm">Ten komputer nie może potwierdzić, że to ty, więc nie oferuje przycisku „Zezwól”, a żaden telefon, Mac ani komputer z Windows nie zatwierdza użyć sekretów. W Linuksie to potwierdzanie instaluje pakiet .deb lub .rpm; AppImage tego nie potrafi.</string>
     <string name="secretsApprovalCannotConfirmNoPassword">Ten komputer nie może potwierdzić, że to ty, więc nie oferuje przycisku „Zezwól”, a żaden telefon, Mac ani komputer z Windows nie zatwierdza użyć sekretów. Twoje konto Windows nie ma hasła: ustaw je w Ustawieniach systemu Windows, w sekcji Konta, Opcje logowania.</string>
+    <string name="secretsApprovalCannotConfirmNoSensor">Ten komputer nie może potwierdzić, że to ty, więc nie oferuje przycisku „Zezwól”, a żaden telefon, Mac ani komputer z Windows nie zatwierdza użyć sekretów. Ten Mac nie ma czytnika Touch ID: jeśli ma czip Apple, sparuj Magic Keyboard z Touch ID, aby potwierdzać za jego pomocą.</string>
     <string name="secretsApprovalChanged">Coś, czego użyłaby ta prośba, zmieniło się, więc nic nie uruchomiono. Członek załogi może poprosić ponownie.</string>
     <string name="secretsApprovalChecked">Wszystko, co sprawdzono</string>
     <string name="secretsApprovalComputer">Na komputerze</string>
@@ -5903,6 +5932,7 @@
     <string name="secretsBringPicks">Zaznacz każdy sekret do przeniesienia</string>
     <string name="secretsBringReplaces">Już jest w Sekretach, wersja %1$s. Zaznacz, aby go zastąpić.</string>
     <string name="secretsDeny">Nie teraz</string>
+    <string name="secretsDevicesNeedsTouchId">Komputer %1$s wymaga Touch ID, zanim będzie mógł zatwierdzać. Na Macu z czipem Apple sparuj Magic Keyboard z Touch ID.</string>
     <string name="secretsDevicesNeedsWindowsHello">Komputer %1$s wymaga Windows Hello, zanim będzie mógł zatwierdzać. Na komputerze %1$s skonfiguruj PIN, odcisk palca lub twarz w Ustawieniach systemu Windows: Konta, Opcje logowania.</string>
     <string name="secretsEnrollConfirmHere">System poprosi cię o potwierdzenie.</string>
     <string name="secretsEnrollConfirmOn">%2$s nie może potwierdzić, że to ty, więc potwierdź to na komputerze %1$s, który poprosi o własne potwierdzenie.</string>
@@ -5926,6 +5956,7 @@
         <item quantity="other">zezwolić na %1$s użycia sekretów w ich zadaniach na komputerze %2$s</item>
     </plurals>
     <string name="secretsMacHomeCannotConfirm">Komputer %2$s nie może potwierdzić, że to ty, więc zezwól na to użycie tutaj: %1$s.</string>
+    <string name="secretsMacNoTouchId">Ten Mac nie może zatwierdzać użyć sekretów, dopóki nie będzie miał Touch ID. Na Macu z czipem Apple sparuj Magic Keyboard z Touch ID albo zezwól na to użycie na komputerze %1$s.</string>
     <string name="secretsMacSaveOnHomeTask">Decyzję zapiszesz na komputerze %1$s. Ten komputer może zezwolić tylko tym razem albo dla tego zadania.</string>
     <string name="secretsMoveReasonApprovers">Przenieś Sekrety twojego pierwszego oficera i zatwierdzające urządzenia na urządzenie %1$s, zapieczętowane tak, aby mogło je otworzyć tylko urządzenie %1$s.</string>
     <string name="secretsMoveReplaceReason">Użyj Sekretów, które twój pierwszy oficer przyniósł z poprzedniego komputera, zastąp wartości zapisane na tym komputerze, zresetuj wszystkie zapisane uprawnienia i zachowaj zatwierdzające urządzenia, które przyniósł.</string>
@@ -6098,6 +6129,10 @@
     <string name="settingsAppearanceProjectLabelsDescription">Jak projekty wyglądają na ekranie głównym, gdy grupujesz załogę według projektów.</string>
     <string name="settingsAppearanceProjectLabelsIcons">Ikony</string>
     <string name="settingsAppearanceProjectLabelsNames">Nazwy</string>
+    <string name="settingsAppearanceSettingsPlace">Gdzie otwierają się Ustawienia</string>
+    <string name="settingsAppearanceSettingsPlaceCard">Karta</string>
+    <string name="settingsAppearanceSettingsPlaceDescription">Jako zmaksymalizowana karta nad polem wiadomości albo na całe okno.</string>
+    <string name="settingsAppearanceSettingsPlaceWindow">Całe okno</string>
     <string name="settingsAppearanceSideBySide">Pokazuj widoki obok siebie w szerokich oknach</string>
     <string name="settingsAppearanceSideBySideDescription">W szerokim oknie lista, karta i rozmowa są pokazywane jako kolumny.</string>
     <string name="settingsAppearanceSize">Rozmiar</string>
@@ -6296,6 +6331,7 @@
     <string name="settingsAutomationStoppedWhen">Czeka na ponowne wybranie integracji</string>
     <string name="settingsAutomationSun">niedz.</string>
     <string name="settingsAutomationSunday">Niedziela</string>
+    <string name="settingsAutomationTaskEventPreview">- (zdarzenie, które rozpoczęło zadanie)</string>
     <string name="settingsAutomationThu">czw.</string>
     <string name="settingsAutomationThursday">Czwartek</string>
     <string name="settingsAutomationTimeOfDay">Godzina</string>
@@ -7779,6 +7815,7 @@
     <string name="settingsPlaceWordsProjectLabels">ikony, nazwy, nazwy projektów, animacja załogi</string>
     <string name="settingsPlaceWordsPurge">usuń, wymaż, wyczyść, miejsce na dysku</string>
     <string name="settingsPlaceWordsReset">zacznij od nowa, wymaż, reset, ustawienia fabryczne</string>
+    <string name="settingsPlaceWordsSettingsPlace">całe okno, pełny ekran, karta ustawień, strona ustawień, zębatka</string>
     <string name="settingsPlaceWordsSize">zoom, skala, rozmiar tekstu, powiększ, pomniejsz, większy, mniejszy</string>
     <string name="settingsPlaceWordsSound">dźwięk, audio, muzyka</string>
     <string name="settingsPlaceWordsStartAtLogin">autostart, uruchamianie, otwórz, start systemu</string>
@@ -8108,6 +8145,9 @@
     <string name="settingsProjectsNameDescription">Twój projekt zachowuje swój prefiks zadań i historię.</string>
     <string name="settingsProjectsNameLabel">Nazwa projektu</string>
     <string name="settingsProjectsNone">Nie ma jeszcze projektów</string>
+    <string name="settingsProjectsOrganization">Organizacja</string>
+    <string name="settingsProjectsOrganizationDescription">Projekty %1$s tworzą na ekranie głównym jedną grupę o tej nazwie, gdy animacja załogi jest pogrupowana według projektów. Zostaw puste, aby użyć %1$s.</string>
+    <string name="settingsProjectsOrganizationLabel">Nazwa organizacji</string>
     <string name="settingsProjectsOrigin">Gdzie się znajduje</string>
     <string name="settingsProjectsOriginDescription">Wpisz adres, na który wskazuje twój folder, albo zostaw pole puste – wtedy: %1$s.</string>
     <string name="settingsProjectsOriginLabel">Gdzie znajduje się projekt</string>
@@ -8411,6 +8451,7 @@
     <string name="settingsSecretsCrewOffNix">Zainstaluj Infinitary w konfiguracji systemu NixOS zamiast w profilu użytkownika: to instaluje potwierdzanie.</string>
     <string name="settingsSecretsCrewOffNoDesktop">Ten komputer nie ma pulpitu przy własnym ekranie, gdzie polkit mógłby cię zapytać. Zamiast tego skonfiguruj telefon, Maca lub komputer z systemem Windows do zatwierdzania użyć sekretów: na komputerze, który steruje twoim pierwszym oficerem, włącz „Zatwierdza użycia sekretów” w wierszu tego urządzenia w sekcji Ustawienia → Urządzenia.</string>
     <string name="settingsSecretsCrewOffNoPassword">Twoje konto Windows nie ma hasła, więc Windows nie ma o co cię zapytać. Ustaw hasło w Ustawieniach systemu Windows, w sekcji Konta, Opcje logowania, gdzie możesz też skonfigurować Windows Hello.</string>
+    <string name="settingsSecretsCrewOffNoSensor">Ten komputer nie ma czytnika Touch ID, a Sekrety przyjmują tylko Touch ID jako potwierdzenie, że to ty, nigdy hasło. Na Macu z czipem Apple sparuj Magic Keyboard z Touch ID, aby potwierdzać za jego pomocą.</string>
     <string name="settingsSecretsCrewOffNote">Wyłączone, dopóki ten komputer nie będzie mógł potwierdzić, że to ty</string>
     <string name="settingsSecretsCrewOffNoteThere">Wyłączone, dopóki komputer %1$s nie będzie mógł potwierdzić, że to ty</string>
     <string name="settingsSecretsCrewOffOther">Uruchom Infinitary z własnej sesji pulpitu, w której jesteś zalogowany, bo tam może potwierdzić, że to ty.</string>

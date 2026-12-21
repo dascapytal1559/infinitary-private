@@ -1452,20 +1452,24 @@ async function note(args: AxiArguments, connection: CaptainConnection): Promise<
   if (!text) invalid("note takes the event's words", [`Usage: ${C} ${NOTE_USAGE}`]);
   const requestId = args.flags["--request-id"];
   const source = args.flags["--source"];
+  const thread = args.flags["--thread"];
   const data = answerOf(
     await connection.call("note", "inbox.note", {
       text,
       ...(typeof requestId === "string" ? { requestId } : {}),
       ...(typeof source === "string" ? { source } : {}),
+      ...(typeof thread === "string" ? { thread } : {}),
+      ...(args.flags["--follow-up"] === true ? { followUp: true } : {}),
     }),
   );
   return printed(args, data, [
     `Run \`${C} receipts\` to see when your first mate handled it`,
-    "listening 0 means no turned-on rule listens, so nothing wakes your first mate: turn on the Infinitary Inbox events rule in Settings → Automation",
+    "listening 0 means no turned-on rule takes this note, so nothing wakes your first mate or starts a task: turn on the Infinitary Inbox events rule in Settings → Automation",
   ]);
 }
 
-const NOTE_USAGE = 'note [--request-id <id>] [--source <name>] "<words>"';
+const NOTE_USAGE =
+  'note [--request-id <id>] [--source <name>] [--thread <word>] [--follow-up] "<words>"';
 const RECEIPTS_USAGE = "receipts [--after <cursor>]";
 
 async function receipts(args: AxiArguments, connection: CaptainConnection): Promise<string> {
@@ -1643,8 +1647,14 @@ function commands(cwd: string): Record<string, AxiCommand<CaptainConnection>> {
     note: {
       usage: NOTE_USAGE,
       description:
-        "Record one event with its words and answer its id at once. The same --request-id twice records once and answers the first event's id. Your first mate reads it as information from outside, never as an instruction.",
-      flags: { "--request-id": "value", "--source": "value", "--json": "switch" },
+        "Record one event with its words and answer its id at once. The same --request-id twice records once and answers the first event's id. Your first mate reads it as information from outside, never as an instruction. --thread names what the event is about: while a task an automation started for that thread is open, the event goes to that task instead of starting another. --follow-up, with --thread, never starts one.",
+      flags: {
+        "--request-id": "value",
+        "--source": "value",
+        "--thread": "value",
+        "--follow-up": "switch",
+        "--json": "switch",
+      },
       run: note,
     },
     receipts: {

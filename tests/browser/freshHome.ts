@@ -37,24 +37,22 @@ export async function seededHome(input?: unknown): Promise<Answers> {
 
 /**
  * The Settings sections the app declares that `home` offers: Secrets only
- * where the home keeps protected storage or task browsers, as its own
- * answers say (docs/secrets.md, "A build without protected storage"), and
- * Programs only where a programs list is installed (docs/programs-list.md); a
- * fresh home keeps neither.
+ * where the home keeps protected storage (docs/secrets.md), and Programs only
+ * where its computer has a programs list installed (docs/programs-list.md),
+ * each as the home's own answer says. A fresh home has neither.
  */
 export function offeredSettingsSections(home: Answers) {
   const secrets = home["inf:secrets:shown"];
-  const sites = home["inf:browser:sign-ins"];
-  const secretsOffered =
-    (typeof secrets === "object" && secrets.shown) ||
-    (typeof sites === "object" && sites.available);
+  const secretsShown = typeof secrets === "object" && secrets.shown;
   const programs = home["inf:programs:list"];
-  const programsOffered =
-    typeof programs === "function" && (programs("held") as { installed: boolean }).installed;
+  const programsView = typeof programs === "function" ? programs("held") : programs;
+  if (programsView instanceof Promise)
+    throw new Error("The home's programs list answer must be at hand to name the offered sections");
+  const programsShown = programsView?.installed ?? false;
   return builtinManifest.contributes.settingsSections.filter(
     (section) =>
-      (section.id !== "secrets" || secretsOffered) &&
-      (section.id !== "jobs-and-programs" || programsOffered),
+      (section.id !== "secrets" || secretsShown) &&
+      (section.id !== "jobs-and-programs" || programsShown),
   );
 }
 

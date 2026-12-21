@@ -22,7 +22,10 @@ class CrewScenePainter : SceneRenderer.ScenePainter {
         val selection: String? = null,
         /** The crewmate whose summary is open, by task id and the group it was opened in, which the brackets mark. */
         val bracketed: Pair<String, String>? = null,
-        /** The project in light (`PhoneFocusLight`); null lights all. */
+        /**
+         * The project in light (`PhoneFocusLight`), or the organization whose name was pressed, by its place's id; null
+         * lights all.
+         */
         val lit: String? = null,
         /** Whether `lit` names a computer rather than a project. */
         val litComputer: Boolean = false,
@@ -70,7 +73,7 @@ class CrewScenePainter : SceneRenderer.ScenePainter {
         crew.supernova?.let { CharacterSupernova.drawBlast(it, home, ring, palette, pen) }
         val meteors = crew.meteors
         meteors?.let { CharacterMeteors.drawSky(it, home, ring, palette, false, pen) }
-        PhoneCrewPainter.draw(frame, clock, still, pen, palette, input.pictures.at(roster), sunLights(roster), input.scale)
+        PhoneCrewPainter.draw(frame, clock, still, pen, palette, input.pictures.at(roster), lights, input.scale, roster.organizations, home.y)
         val firstmate = pen.copy()
         firstmate.translateBy(roster.homeX - FIRSTMATE / 2, roster.height / 2 - FIRSTMATE / 2)
         CharacterPainter.draw(pose, firstmate, PenSize(FIRSTMATE, FIRSTMATE), cache, palette, "scene")
@@ -79,17 +82,24 @@ class CrewScenePainter : SceneRenderer.ScenePainter {
         return lightMoving
     }
 
-    private fun sunLights(roster: PhoneSceneRoster) = PhoneSceneSuns.groups(roster).associate { it.id to (lights[SUN + it.id] ?: 1.0) }
-
     /**
      * The frame with each crewmate's light eased toward the lit project and folded into its alpha; nothing moves. Each
-     * sun's light eases with its project's crew.
+     * sun's light eases with its project's crew, and an organization's mark with all of its own.
      */
     private fun lit(
         frame: PhoneSceneMotion.Frame, roster: PhoneSceneRoster, project: String?, byComputer: Boolean, elapsed: Double, duration: Double,
     ): Pair<PhoneSceneMotion.Frame, Boolean> {
-        val members = frame.glyphs.map { PhoneFocusLight.Member(it.task.id, if (byComputer) PhoneSceneRoster.computerID(it.task) else it.task.projectId) } +
-            PhoneSceneSuns.groups(roster).map { PhoneFocusLight.Member(SUN + it.id, if (byComputer) null else it.id.removePrefix(PhoneCrewGroups.PREFIX)) }
+        val byOrganization = !byComputer && project?.startsWith(PhoneCrewGroups.ORGANIZATION_PREFIX) == true
+        val members = frame.glyphs.map {
+            val key = if (byOrganization) roster.units[it.group] ?: it.group else if (byComputer) PhoneSceneRoster.computerID(it.task) else it.task.projectId
+            PhoneFocusLight.Member(it.task.id, key)
+        } + PhoneSceneSuns.groups(roster).map {
+            val key = if (byOrganization) roster.units[it.id] ?: it.id else if (byComputer) null else it.id.removePrefix(PhoneCrewGroups.PREFIX)
+            PhoneFocusLight.Member(it.id, key)
+        } + roster.organizations.map {
+            val held = project != null && PhoneCrewGroups.PREFIX + project in it.members
+            PhoneFocusLight.Member(it.id, if (byComputer) null else if (held) project else it.id)
+        }
         val moving = PhoneFocusLight.step(members, project, lights, elapsed, duration)
         if (lights.values.all { it == 1.0 }) return frame to moving
         val glyphs = frame.glyphs.map { glyph -> glyph.copy().also { it.alpha *= lights[it.task.id] ?: 1.0 } }
@@ -99,8 +109,5 @@ class CrewScenePainter : SceneRenderer.ScenePainter {
     companion object {
         /** The first mate's drawing, in points, as the iPhone's scene draws it. */
         const val FIRSTMATE = 280.0
-
-        /** Marks a sun's light among the crewmates', whose task ids have no colon. */
-        private const val SUN = "sun:"
     }
 }

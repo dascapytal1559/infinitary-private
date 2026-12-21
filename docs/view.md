@@ -31,6 +31,7 @@ What a view keeps is `JoinedHome`'s (`src/core/devices/joinedHome.ts`) and the l
 | `crew-labels-short.json` | Says that look's crew labels had their one move from Model to Short title, the default since (`docs/saved-data-compatibility.md`, "What crew labels show") |
 | `crew-grouping.json` | No grouping in that look's Group crew animation, beside it so an older version still reads `appearance.json`, which keeps By computer meanwhile; read only while the look says By computer, so an older version's later By project wins (`docs/crew-orbits.md`, "Grouping the crew") |
 | `project-labels.json` | The project labels of that look when they show project names, beside it so an older version still reads `appearance.json` (`docs/crew-orbits.md`, "Project suns") |
+| `settings-place.json` | Settings over the whole window in that look's Where Settings opens, beside it so an older version still reads `appearance.json` (`docs/renderer.md`, "Where Settings opens") |
 | `smaller-size.json` | The size of that look when it is below 100%, beside it so an older version still reads `appearance.json`, which keeps 100% meanwhile (`docs/saved-data-compatibility.md`, "Sizes below 100%") |
 | `own-color-themes.json` | The person's own color themes that look can wear, beside it for the same reason; since the other Mac keeps them, a copy of the shown first mate's list ("Your own styles and themes" below) |
 | `own-list-joined.json` | That this Mac's own styles and themes joined the other Mac's list once, so no later connect joins them again; it goes with the grant |
@@ -613,7 +614,7 @@ A view posts the other Mac's card-worthy moments to this Mac's Notification Cent
 - It posts only while this Mac's window is in the background or shows another first mate; each Mac reads its own window.
   While more than one first mate is kept, each posts with its first mate's name as the subtitle ("Several first mates" above); on Windows and Linux, which show no subtitle, the name is the body's first line.
 - It follows the other Mac's own notification choice (Settings → General there), asked with `inf:settings:notifications:cards`, a `views` read, before each one (`postsNotice`, `src/shared/notificationsSetting.ts`):
-  - Priority cards only, the default, posts a new priority card, with sound, and nothing else, an answered reply included.
+  - Priority cards only, the default, posts a new priority card, with sound, and a new card asking to approve a use of a secret, silently, as a phone pushed directly hears them (`docs/phone-push.md`, "When the computer sends"); it posts nothing else, an answered reply included.
   - Every card posts each new card and answered reply, silently unless the card is a priority one.
   - Off posts nothing.
 - That choice covers the notifications computers post, the first mate's own computer's and each view's; a phone follows only its own notification setting (`docs/phone-push.md`, "When the computer sends").

@@ -430,6 +430,8 @@
     <string name="automationDaysWeekdays">平日</string>
     <string name="automationDaysWeekends">週末</string>
     <string name="automationEventsSkipped">已略過的事件</string>
+    <string name="automationFilterSource">來源（一個詞，留空表示任何來源）</string>
+    <string name="automationFollowUpNoTask">這是一則後續事件，而它的討論串沒有未關閉的任務，因此沒有開始任何任務。</string>
     <string name="automationKeptOffer">自動化現在會以「%1$s」答覆「%2$s」，不出卡片 - %3$s</string>
     <string name="automationLooksFailing">自 %1$s 起，每次查看新事件都失敗了，因此大副收不到任何新內容。一旦查看成功，它會自動恢復執行。</string>
     <string name="automationLooksFailingAnswer">最新的回覆：%1$s</string>
@@ -450,12 +452,20 @@
     <string name="automationPanelUnreadable">目前無法讀取你的自動化。</string>
     <string name="automationPanelUnreadableSummary">無法讀取</string>
     <string name="automationRunAlsoSkipped">已略過 %1$s 個</string>
+    <string name="automationRunByItself">此自動化已自行處理，沒有經過你的大副。</string>
     <string name="automationRunFound">發現：%1$s</string>
     <plurals name="automationRunSkipped">
         <item quantity="other">%1$s 個事件，%2$s</item>
     </plurals>
     <string name="automationRunSkippedState">已略過</string>
     <string name="automationScreenedNote">未傳送給你的大副：判斷模型認為這些事件明顯不符合此自動化的「僅當」條件。</string>
+    <string name="automationSourceOneWord">來源是一個詞，只含英文字母、數字和 . _ : @ / + -，最多 128 個字元。</string>
+    <string name="automationStartTaskNeedsEvent">只有在某事發生時執行的自動化才能開始任務。</string>
+    <string name="automationStartTaskNeedsProject">選擇其任務所屬的專案。</string>
+    <string name="automationStartTaskNoOnlyIf">會開始任務的自動化會為每個事件開始一個任務。請先清空「僅當」。</string>
+    <string name="automationStartTaskNoRepository">此專案沒有存放庫，因此無法容納任務。請選擇其他專案。</string>
+    <string name="automationStartTaskUpdateApp">此自動化會開始任務，這個版本的 App 無法顯示。請更新 App 後再變更它。</string>
+    <string name="automationStartTaskUpdateHome">在讓自動化開始任務之前，請先更新你的大副所在的電腦上的 Infinitary。</string>
     <string name="automationStartedTask">在回應自動化「%1$s」時開始</string>
     <string name="automationStartedTaskUnnamed">在回應自動化時開始</string>
     <string name="automationStateCompleted">已完成</string>
@@ -463,6 +473,21 @@
     <string name="automationStateEnabled">執行中</string>
     <string name="automationStateFailing">失敗中</string>
     <string name="automationStatePaused">已暫停</string>
+    <string name="automationTaskGets">船員會收到</string>
+    <string name="automationTaskKind">工作類型</string>
+    <string name="automationTaskKindAnswer">只回答，不做任何變更</string>
+    <string name="automationTaskKindChange">做出變更</string>
+    <string name="automationTaskMissed">如果 Infinitary 已關閉或電腦正在睡眠，期間到達的內容會在它恢復後開始各自的任務。</string>
+    <string name="automationTaskMissedThere">如果 %1$s 上的 Infinitary 已關閉或電腦正在睡眠，期間到達的內容會在它恢復後開始各自的任務。</string>
+    <string name="automationTaskPrompt">告訴船員</string>
+    <string name="automationTaskRules">任務遵守的規則</string>
+    <string name="automationTaskRulesPlaceholder">每行一條規則</string>
+    <string name="automationTaskSends">這段提示和事件會在新任務的對話中送到你的 AI 訂閱方案。任務會立即開始，並遵循其專案的設定。</string>
+    <string name="automationTaskWritePrompt">寫下要告訴船員的話。</string>
+    <string name="automationThen">然後</string>
+    <string name="automationThenFirstMate">叫醒你的大副</string>
+    <string name="automationThenTask">開始任務</string>
+    <string name="automationThenTaskNote">每個事件都會自行開始一個任務，不經過你的大副。同一討論串的後續事件會送到仍未關閉的那個任務。</string>
     <string name="automationWaitsFor">僅當</string>
     <string name="automationWaitsForNote">你的大副只會處理符合此條件的事件。在設定中開啟事件篩選時，明顯不符合此條件的事件不會交給你的大副，但仍列在此自動化的紀錄中。</string>
     <string name="automationWaitsForPlaceholder">每個事件</string>
@@ -4889,6 +4914,7 @@
     <string name="recordGoCaptain">你按下開始，准許它開始</string>
     <string name="recordGoFirstmate">你的大副准許它開始</string>
     <string name="recordGoQueued">你把它放入佇列，等待結束後即准許開始</string>
+    <string name="recordGoRule">你開啟的自動化准許它開始</string>
     <plurals name="recordHandoffCard">
         <item quantity="other">第 %3$s 輪審查（%2$s）發現 %1$s 個要問你的問題，應用程式已把它們傳給審查者，由它在卡片上詢問。</item>
     </plurals>
@@ -5021,6 +5047,8 @@
     <string name="recordStart">開始</string>
     <string name="recordStartAgain">重新開始</string>
     <string name="recordStarted">%1$s 已開始。</string>
+    <string name="recordStartedByRule">由自動化「%1$s」啟動</string>
+    <string name="recordStartedByUnnamedRule">由自動化啟動</string>
     <string name="recordStartedCrewmate">一位船員已開始。</string>
     <string name="recordStartedCrewmateOn">一位船員已使用 %1$s 開始。</string>
     <string name="recordStartedOn">%2$s 已使用 %1$s 開始。</string>
@@ -5187,6 +5215,7 @@
     <string name="secretsApprovalAskedApp">由 Infinitary 自己提出，不是某項任務。</string>
     <string name="secretsApprovalCannotConfirm">這台電腦無法確認是你本人，因此不提供允許，也沒有手機、Mac 或 Windows 電腦核准使用機密。在 Linux 上，.deb 或 .rpm 安裝套件會安裝這項確認；AppImage 無法安裝。</string>
     <string name="secretsApprovalCannotConfirmNoPassword">這台電腦無法確認是你本人，因此不提供允許，也沒有手機、Mac 或 Windows 電腦核准使用機密。你的 Windows 帳戶沒有密碼：請在 Windows 設定、帳戶、登入選項中設定一個。</string>
+    <string name="secretsApprovalCannotConfirmNoSensor">這台電腦無法確認是你本人，因此不提供允許，也沒有手機、Mac 或 Windows 電腦核准使用機密。這台 Mac 沒有 Touch ID 感應器：如果它搭載 Apple 晶片，請配對具備 Touch ID 的巧控鍵盤，即可用它確認。</string>
     <string name="secretsApprovalChanged">此請求要用到的內容已變更，因此沒有執行任何內容。船員可以再次請求。</string>
     <string name="secretsApprovalChecked">檢查過的全部內容</string>
     <string name="secretsApprovalComputer">所在電腦</string>
@@ -5300,6 +5329,7 @@
     <string name="secretsBringPicks">勾選要匯入的每項機密</string>
     <string name="secretsBringReplaces">已在機密中，版本 %1$s。勾選即可取代。</string>
     <string name="secretsDeny">暫時不要</string>
+    <string name="secretsDevicesNeedsTouchId">%1$s 需要有 Touch ID 才能核准。在搭載 Apple 晶片的 Mac 上，請配對具備 Touch ID 的巧控鍵盤。</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s 需要先設定 Windows Hello 才能核准。請在 %1$s 的 Windows 設定、帳戶、登入選項中設定 PIN、指紋或臉部辨識。</string>
     <string name="secretsEnrollConfirmHere">系統會請你確認。</string>
     <string name="secretsEnrollConfirmOn">%2$s 無法確認是你本人，請在 %1$s 上確認，它會請你在那台電腦上確認。</string>
@@ -5317,6 +5347,7 @@
         <item quantity="other">在 %2$s 上於各自任務中允許 %1$s 次機密使用</item>
     </plurals>
     <string name="secretsMacHomeCannotConfirm">%2$s 無法確認是你本人，請在 %1$s 上允許這次使用。</string>
+    <string name="secretsMacNoTouchId">這台 Mac 需要有 Touch ID 才能核准使用機密。在搭載 Apple 晶片的 Mac 上，請配對具備 Touch ID 的巧控鍵盤，或在 %1$s 上允許這次使用。</string>
     <string name="secretsMacSaveOnHomeTask">請在 %1$s 上儲存決定。這台電腦只能允許僅此一次或在此任務中允許。</string>
     <string name="secretsMoveReasonApprovers">把你的大副的機密和核准裝置搬到 %1$s，密封後只有 %1$s 能打開。</string>
     <string name="secretsMoveReplaceReason">使用大副從之前的電腦帶來的機密，取代這台電腦上儲存的值，重設所有已儲存的權限，並保留它帶來的核准裝置。</string>
@@ -5468,6 +5499,10 @@
     <string name="settingsAppearanceProjectLabelsDescription">依專案將組員分組時，專案在首頁上的顯示方式。</string>
     <string name="settingsAppearanceProjectLabelsIcons">圖示</string>
     <string name="settingsAppearanceProjectLabelsNames">名稱</string>
+    <string name="settingsAppearanceSettingsPlace">設定的開啟位置</string>
+    <string name="settingsAppearanceSettingsPlaceCard">卡片</string>
+    <string name="settingsAppearanceSettingsPlaceDescription">以最大化卡片顯示在訊息框上方，或佔滿整個視窗。</string>
+    <string name="settingsAppearanceSettingsPlaceWindow">整個視窗</string>
     <string name="settingsAppearanceSideBySide">在寬視窗中並排顯示檢視</string>
     <string name="settingsAppearanceSideBySideDescription">在寬視窗中，清單、卡片和對話會以欄的形式並排顯示。</string>
     <string name="settingsAppearanceSize">大小</string>
@@ -5657,6 +5692,7 @@
     <string name="settingsAutomationStoppedWhen">正在等待重新選擇它的整合</string>
     <string name="settingsAutomationSun">週日</string>
     <string name="settingsAutomationSunday">星期日</string>
+    <string name="settingsAutomationTaskEventPreview">-（啟動該任務的事件）</string>
     <string name="settingsAutomationThu">週四</string>
     <string name="settingsAutomationThursday">星期四</string>
     <string name="settingsAutomationTimeOfDay">時間</string>
@@ -7050,6 +7086,7 @@
     <string name="settingsPlaceWordsProjectLabels">圖示、名稱、專案名稱、組員動畫</string>
     <string name="settingsPlaceWordsPurge">刪除, 清除, 清理, 磁碟空間</string>
     <string name="settingsPlaceWordsReset">重新開始, 清除, 回復原廠</string>
+    <string name="settingsPlaceWordsSettingsPlace">整個視窗、全螢幕、設定卡片、設定頁面、齒輪</string>
     <string name="settingsPlaceWordsSize">縮放, 比例, 文字大小, 放大, 縮小</string>
     <string name="settingsPlaceWordsSound">聲音, 音訊, 音樂</string>
     <string name="settingsPlaceWordsStartAtLogin">開機, 啟動, 開啟, 自動啟動</string>
@@ -7355,6 +7392,9 @@
     <string name="settingsProjectsNameDescription">你的專案會保留它的任務編號前綴和歷史。</string>
     <string name="settingsProjectsNameLabel">專案名稱</string>
     <string name="settingsProjectsNone">還沒有專案</string>
+    <string name="settingsProjectsOrganization">組織</string>
+    <string name="settingsProjectsOrganizationDescription">船員動畫按專案分組時，%1$s 的專案在首頁上共用一個以此命名的群組。留空則使用 %1$s。</string>
+    <string name="settingsProjectsOrganizationLabel">組織名稱</string>
     <string name="settingsProjectsOrigin">專案所在處</string>
     <string name="settingsProjectsOriginDescription">輸入你的資料夾指向的位址，或留白以使用 %1$s。</string>
     <string name="settingsProjectsOriginLabel">專案所在處</string>
@@ -7637,6 +7677,7 @@
     <string name="settingsSecretsCrewOffNix">請把 Infinitary 安裝在 NixOS 系統設定中，而不是使用者設定檔中：這樣會安裝這項確認。</string>
     <string name="settingsSecretsCrewOffNoDesktop">這台電腦本機的螢幕上沒有可供 polkit 詢問你的桌面。請改為設定一支手機、Mac 或 Windows 電腦來核准使用機密：在控制你的大副的電腦上，打開設定 → 裝置，在那台裝置的那一列開啟「核准使用機密」。</string>
     <string name="settingsSecretsCrewOffNoPassword">你的 Windows 帳戶沒有密碼，因此 Windows 沒有可向你確認的內容。請在 Windows 設定、帳戶、登入選項中設定密碼，也可以在那裡設定 Windows Hello。</string>
+    <string name="settingsSecretsCrewOffNoSensor">這台電腦沒有 Touch ID 感應器，機密只接受 Touch ID 來確認是你本人，從不接受密碼。在搭載 Apple 晶片的 Mac 上，配對具備 Touch ID 的巧控鍵盤，即可用它確認。</string>
     <string name="settingsSecretsCrewOffNote">在這台電腦能確認是你本人之前保持關閉</string>
     <string name="settingsSecretsCrewOffNoteThere">在 %1$s 能確認是你本人之前保持關閉</string>
     <string name="settingsSecretsCrewOffOther">請從你自己已登入的桌面工作階段啟動 Infinitary，在那裡它可以確認是你本人。</string>

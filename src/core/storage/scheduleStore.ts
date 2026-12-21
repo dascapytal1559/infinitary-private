@@ -2,8 +2,10 @@ import {
   type AutomationEventItem,
   type AutomationSpec,
   type AutomationStandingStarts,
+  type AutomationStartTask,
   automationEventFilterSchema,
   automationStandingStartsSchema,
+  automationStartTaskSchema,
 } from "@shared/automation";
 import { HEARTBEAT_RULE_ID } from "@shared/heartbeat";
 import type { AppDatabase } from "./db";
@@ -79,6 +81,12 @@ export type ScheduleRecord = {
    * "Standing answers to offers to start work"); absent when it has none.
    */
   standingStarts?: AutomationStandingStarts;
+  /**
+   * An event rule that starts a task from its prompt on each event
+   * (docs/automation.md, "A rule that starts a task"), and what that task
+   * carries. Absent on a rule that wakes the first mate.
+   */
+  startTask?: AutomationStartTask;
   /**
    * The project file that declares this rule (docs/project-files.md): its
    * repository, its key (the file name) and the default-branch commit whose
@@ -195,6 +203,7 @@ type Row = {
   card_id: string | null;
   task_id: string | null;
   standing_starts: string | null;
+  start_task: string | null;
   source_repo: string | null;
   source_key: string | null;
   source_commit: string | null;
@@ -353,6 +362,7 @@ function fromRow(row: Row): ScheduleRecord {
     ...(row.card_id !== null ? { card: row.card_id } : {}),
     ...(row.task_id !== null ? { task: row.task_id } : {}),
     ...standingStartsOf(row.standing_starts),
+    ...startTaskOf(row.start_task),
     ...(row.id === HEARTBEAT_RULE_ID ? { brought: "heartbeat" as const } : {}),
     ...(row.source_repo && row.source_key && row.source_commit
       ? { source: { repoId: row.source_repo, key: row.source_key, commit: row.source_commit } }
@@ -368,6 +378,17 @@ function standingStartsOf(column: string | null): { standingStarts?: AutomationS
     return parsed.success && Object.keys(parsed.data).length > 0
       ? { standingStarts: parsed.data }
       : {};
+  } catch {
+    return {};
+  }
+}
+
+/** A saved ending that no longer parses is read as none, so the rule wakes the first mate. */
+function startTaskOf(column: string | null | undefined): { startTask?: AutomationStartTask } {
+  if (!column) return {};
+  try {
+    const parsed = automationStartTaskSchema.safeParse(JSON.parse(column));
+    return parsed.success ? { startTask: parsed.data } : {};
   } catch {
     return {};
   }
@@ -428,6 +449,7 @@ export class ScheduleStore {
         standingStartsColumn(record),
         ...source.values,
       );
+    this.saveStartTask(record);
   }
 
   save(record: ScheduleRecord): void {
@@ -456,6 +478,20 @@ export class ScheduleStore {
         ...source.values,
         record.id,
       );
+    this.saveStartTask(record);
+  }
+
+  /**
+   * The start-a-task ending in a statement of its own, written only when it
+   * changes: a rule without one keeps the statements a profile from before
+   * the column takes, as `sourceColumns` does.
+   */
+  private saveStartTask(record: ScheduleRecord): void {
+    const next = record.startTask ? JSON.stringify(record.startTask) : null;
+    const held = this.get(record.id)?.startTask;
+    if ((held ? JSON.stringify(held) : null) === next) return;
+    // i18n-exempt: SQL, never shown to a person
+    this.db.prepare("UPDATE schedules SET start_task = ? WHERE id = ?").run(next, record.id);
   }
 
   /**
@@ -613,6 +649,31 @@ export class ScheduleStore {
       )
       .get(inboxId) as RunRow | undefined;
     return row ? runOf(row) : undefined;
+  }
+
+  /** One run by its id, while its record is kept. */
+  run(id: number): RecordedRun | undefined {
+    // i18n-exempt: SQL, never shown to a person
+    const row = prepared(this.db, "SELECT * FROM schedule_runs WHERE id = ?").get(id) as
+      | RunRow
+      | undefined;
+    return row ? runOf(row) : undefined;
+  }
+
+  /**
+   * A planned moment no run of this revision has yet, from `now` on: a rule
+   * that records one run for each event may record several in one moment,
+   * and a run is told apart by its planned time.
+   */
+  freePlannedAt(scheduleId: string, revision: number, now: number): number {
+    const last = (
+      prepared(
+        this.db,
+        // i18n-exempt: SQL, never shown to a person
+        "SELECT MAX(planned_at) AS last FROM schedule_runs WHERE schedule_id = ? AND revision = ?",
+      ).get(scheduleId, revision) as { last: number | null }
+    ).last;
+    return last === null ? now : Math.max(now, last + 1);
   }
 
   /** When a run fired, while its record is kept. */

@@ -7,7 +7,7 @@ import InfinitaryKit
 /// answers on the middle ring, no grouping (INF-14053) and an away computer (scripts/generate-phone-scene.ts).
 final class PhoneCrewGroupsTests: XCTestCase {
     func testThePhonesGroupsMatchTheDesktopsForEachRoster() throws {
-        struct Project: Decodable { let id: String; let name: String; let builtIn: Bool }
+        struct Project: Decodable { let id: String; let name: String; let builtIn: Bool; let organization: PhoneBoard.Project.Organization? }
         struct Member: Decodable { let id: String; let computer: String; let away: Bool; let project: String? }
         struct Group: Decodable { let id: String; let name: String }
         struct Plan: Decodable { let none: Bool; let middle: String?; let groups: [Group] }
@@ -15,10 +15,11 @@ final class PhoneCrewGroupsTests: XCTestCase {
             let name: String; let grouping: String; let focus: String?
             let crew: [Member]; let plan: Plan?; let groups: [String: String]?
         }
-        struct Readings: Decodable { let projects: [Project]; let rosters: [Roster] }
+        struct Readings: Decodable { let projects: [Project]; let units: [String: String]; let rosters: [Roster] }
         let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "PhoneCrewGroups.generated", withExtension: "json"))
         let readings = try JSONDecoder().decode(Readings.self, from: Data(contentsOf: url))
-        let projects = readings.projects.map { PhoneCrewGroups.Project(id: $0.id, name: $0.name, builtIn: $0.builtIn) }
+        let projects = readings.projects.map { PhoneCrewGroups.Project(id: $0.id, name: $0.name, builtIn: $0.builtIn, organization: $0.organization) }
+        XCTAssertEqual(Dictionary(uniqueKeysWithValues: projects.map { ($0.id, $0.unit) }), readings.units)
         for roster in readings.rosters {
             let projectOf = Dictionary(uniqueKeysWithValues: roster.crew.compactMap { m in m.project.map { (m.id, $0) } })
             let crew = roster.crew.map { PhoneCrewGroups.Crew(id: $0.id, computer: $0.computer, away: $0.away) }
@@ -240,5 +241,67 @@ final class PhoneCrewGroupsTests: XCTestCase {
         for id in ["website", "studio", "docs"] { XCTAssertEqual(left[id], joined[id], "\(id) holds still") }
         XCTAssertGreaterThan(left["billing"] ?? 0, joined["billing"] ?? 0, "Billing moves in toward home")
         XCTAssertLessThan(left["billing"] ?? 0, 0, "Billing stays on the left")
+    }
+
+    /// The captain's ask: "the home animations to group projects by their organization". The ring an organization's projects
+    /// share is the desktop's own (`organizationRing` in src/renderer/src/character/crew/projectSeats.ts).
+    func testAnOrganizationsRingMatchesTheDesktops() throws {
+        struct Point: Decodable { let x: Double; let y: Double }
+        struct Ring: Decodable { let radii: [Double]; let ring: Double; let reach: Double; let below: Double; let at: [Point] }
+        struct Readings: Decodable { let rings: [Ring] }
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "PhoneCrewGroups.generated", withExtension: "json"))
+        let readings = try JSONDecoder().decode(Readings.self, from: Data(contentsOf: url))
+        XCTAssertFalse(readings.rings.isEmpty)
+        for desktop in readings.rings {
+            let ring = PhoneCrewGroups.organizationRing(desktop.radii, gap: PhoneCrewGroups.organizationGap), name = "\(desktop.radii)"
+            XCTAssertEqual(ring.ring, desktop.ring, accuracy: 1e-6, name)
+            XCTAssertEqual(ring.reach, desktop.reach, accuracy: 1e-6, name)
+            XCTAssertEqual(ring.below, desktop.below, accuracy: 1e-6, name)
+            XCTAssertEqual(ring.at.count, desktop.at.count, name)
+            for (at, drawn) in zip(ring.at, desktop.at) {
+                XCTAssertEqual(at.x, drawn.x, accuracy: 1e-6, name); XCTAssertEqual(at.y, drawn.y, accuracy: 1e-6, name)
+            }
+        }
+    }
+
+    /// The captain's ask: "the home animations to group projects by their organization", with the approved plan's one place
+    /// for a group's projects and its rule that a project joining leaves the ones already there where they were. Two of an
+    /// organization's projects stand round one center, apart from each other; a third joins them without moving another
+    /// project's group to its other side; one left alone has no name.
+    @MainActor func testAnOrganizationsProjectsShareOnePlace() throws {
+        let acme = ["id": "github.com/acme-labs", "name": "Acme Labs"]
+        func read(_ crew: [String], revision: Int, in cache: PhoneSceneRoster.Cache) throws -> PhoneSceneRoster {
+            let json: [String: Any] = [
+                "seq": revision, "links": [[String: Any]](),
+                "projects": ["website", "billing", "shop", "support", "studio"].map { id -> [String: Any] in
+                    var project: [String: Any] = ["id": id, "name": id, "repo": ["name": id, "kind": "git"]]
+                    if ["billing", "support", "studio"].contains(id) { project["organization"] = acme }
+                    return project
+                },
+                "tasks": crew.map { ["id": $0 + "-1", "key": $0 + "-1", "projectId": $0, "kind": "work", "title": $0, "status": "active",
+                                     "createdAt": 0.0, "blockedBy": [String](), "activity": "running"] },
+            ]
+            let board = try JSONDecoder().decode(PhoneBoard.self, from: JSONSerialization.data(withJSONObject: json))
+            return cache.read(board: board, presence: [], homeName: "Mac", inReach: true, generation: 1, revision: revision,
+                              grouping: "project", focus: nil)
+        }
+        let cache = PhoneSceneRoster.Cache()
+        XCTAssertTrue(try read(["website", "billing", "shop"], revision: 1, in: cache).organizations.isEmpty, "One project alone is not a group")
+        let two = try read(["website", "billing", "shop", "support"], revision: 2, in: cache)
+        let group = try XCTUnwrap(two.organizations.first)
+        XCTAssertEqual(two.organizations.count, 1)
+        XCTAssertEqual(group.name, "Acme Labs")
+        XCTAssertEqual(group.members, ["project:billing", "project:support"])
+        let pair = two.computers.filter { group.members.contains($0.id) }.map(two.center)
+        XCTAssertEqual(pair[0].x, group.x, accuracy: 1e-6); XCTAssertEqual(pair[1].x, group.x, accuracy: 1e-6)
+        XCTAssertLessThan(pair[0].y, two.height / 2, "The first project stands at the ring's top")
+        XCTAssertGreaterThan(pair[1].y, two.height / 2)
+        XCTAssertEqual(two.sides.count, 3, "Four busy projects take three places")
+
+        let three = try read(["website", "billing", "shop", "support", "studio"], revision: 3, in: cache)
+        XCTAssertEqual(three.organizations.first?.members, ["project:billing", "project:support", "project:studio"])
+        for id in two.sides.keys {
+            XCTAssertEqual(try XCTUnwrap(three.sides[id]).sign, try XCTUnwrap(two.sides[id]).sign, "\(id) keeps its side")
+        }
     }
 }

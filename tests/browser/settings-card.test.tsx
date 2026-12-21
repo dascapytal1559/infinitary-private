@@ -5,7 +5,7 @@ import { MAXIMIZE_LABEL, RESTORE_LABEL } from "../../src/renderer/src/design/car
 import { fakeBridge } from "./bridge";
 import { seededHome, subscribed } from "./freshHome";
 import { messageBox, messageBoxLocator } from "./prompt";
-import { drawnOut } from "./settingsCard";
+import { drawnOut, hideSettings, settingsRegion } from "./settingsCard";
 import { SHOWN_ENTRY, stageAtRest } from "./stack";
 import { openWindow } from "./window";
 
@@ -18,7 +18,9 @@ import { openWindow } from "./window";
  * the laptop window and the smallest one, the tab column scrolls inside it,
  * cards that arrive wait behind it, the pager reaches it, the minus and Esc
  * hide it, it comes back on its section and scroll, a later ask moves it in
- * place, and maximized it keeps the message box.
+ * place, and maximized it keeps the message box. The captain's later ask,
+ * "make settings always open in maximized open as a maximized card": every
+ * way in opens it maximized, whatever size it was left at.
  */
 
 const TITLES: [string, string] = ["Compare the two launch plans", "Pick the release window"];
@@ -155,22 +157,41 @@ test("Settings is one card on the stage above the message box", async () => {
   await expect.poll(selectedTab).toBe("Usage");
   expect(pagerCount(), "the ask moved Settings in place, never a second one").toBe(3);
 
-  // Section: maximized, Settings keeps the message box, unlike any other card.
-  await userEvent.click(page.getByRole("button", { name: MAXIMIZE_LABEL, exact: true }));
-  await expect
-    .element(page.getByRole("button", { name: RESTORE_LABEL, exact: true }))
-    .toBeVisible();
-  await stageAtRest();
+  // Section: Settings came up maximized from the gear, the pager and the
+  // first mate's ask alike, and maximized it keeps the message box, unlike any other card.
+  const restore = () => settingsRegion().getByRole("button", { name: RESTORE_LABEL, exact: true });
+  const maximize = () =>
+    settingsRegion().getByRole("button", { name: MAXIMIZE_LABEL, exact: true });
+  await expect.element(restore()).toBeVisible();
   expect(document.documentElement.hasAttribute("data-card-maximized")).toBe(false);
   clearOfMessageBox("maximized");
   expect(
     shownBox().width,
     "maximized, Settings takes more than a Full card's width",
   ).toBeGreaterThan(1040);
-  await userEvent.click(page.getByRole("button", { name: RESTORE_LABEL, exact: true }));
-  await stageAtRest();
 
-  // Section: Esc nothing in Settings used hides it.
+  // Section: going to the main message keeps Settings maximized, since the message box is in sight.
+  // ⌘L reaches the window as main's command push, as in the app.
+  bridge.push("inf:keyboard:command", { command: "focus.main-message" });
+  await expect
+    .poll(() => document.activeElement === messageBox(), {
+      message: "the message box takes the focus",
+    })
+    .toBe(true);
+  await expect.element(restore()).toBeVisible();
+
+  // Section: restored, Settings is a Full card; hidden and opened again, it is maximized again.
+  await userEvent.click(restore());
+  await expect.element(maximize()).toBeVisible();
+  await stageAtRest();
+  expect(shownBox().width, "restored, Settings is a Full card's width").toBeLessThanOrEqual(1040);
+  await hideSettings();
+  await stageAtRest();
+  await openSettingsByGear();
+  await expect.element(restore()).toBeVisible();
+  await expect.poll(selectedTab).toBe("Usage");
+
+  // Section: Esc nothing in Settings used hides it, maximized as it opens, in one press.
   (page.getByRole("tab", { name: "Usage", exact: true }).element() as HTMLElement).focus();
   await userEvent.keyboard("{Escape}");
   await expect.poll(settingsCard).toBeNull();

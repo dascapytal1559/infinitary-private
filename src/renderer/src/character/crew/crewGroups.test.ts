@@ -2,7 +2,7 @@ import type { DeviceView } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import { describe, expect, it } from "vitest";
 import { pickFrom, seededRandom } from "../../../../../tests/helpers/seededRandom";
-import { CLUSTER_LAYOUT, ComputerOrbits, HOME_COMPUTER, PROJECTS_PER_PAGE } from "./computers";
+import { CLUSTER_LAYOUT, ComputerOrbits, HOME_COMPUTER } from "./computers";
 import {
   builtInProject,
   type CrewGroupingInput,
@@ -14,6 +14,7 @@ import { applyCrewEvent } from "./crewSignal";
 import { lightFrame, OUT_OF_FOCUS_LIGHT, restedLight } from "./focusLight";
 import type { OrbitFrame } from "./orbit";
 import { formationRadius } from "./orbitalPlanes";
+import { SEATS_PER_PAGE } from "./projectSeats";
 
 // Grouping the crew animation (docs/crew-orbits.md, "Grouping the crew"), as
 // the captain approved it on INF-6955: the middle ring holds the only project
@@ -245,9 +246,11 @@ describe("the stage grouped by project", () => {
     expect(clusterOf(model, "web-away")).toBe("away-mac");
   });
 
-  // The captain's ask: "allow more projects in a single page". A page held
-  // five project groups; it now holds eight, and the ninth pages on.
-  it("shows eight project groups on a page and pages the ninth, drawing every crewmate", () => {
+  // The captain's ask: "Instead of this needing two pages, I wonder if we can
+  // just scale things down and fit more objects on the screen." Twelve
+  // projects took two pages. A laptop's window now holds them on one, and a
+  // window too small to draw them readably still pages, losing nobody.
+  it("draws twelve project groups on one page, and pages them only in a window too small for them", () => {
     const names = [
       "website",
       "shop",
@@ -258,6 +261,9 @@ describe("the stage grouped by project", () => {
       "design-system",
       "search",
       "mail",
+      "calendar",
+      "photos",
+      "notes",
     ];
     const model = stage(
       names.map((name) => `${name}-home`),
@@ -271,21 +277,16 @@ describe("the stage grouped by project", () => {
     const onPage = (page: number) => {
       model.setPage(page);
       const crew = model.update(0, true).crew.map((c) => c.id);
-      return { groups: model.clusters().map((c) => c.id), crew };
+      return { groups: model.clusters().map((c) => c.name), crew };
     };
+    model.setBox(1440, 676);
+    expect(model.pages).toBe(1);
+    expect(onPage(0).groups.slice(1)).toEqual(names);
+
+    model.setBox(640, 400);
     expect(model.pages).toBe(2);
-    expect(onPage(0).groups).toEqual([
-      HOME_COMPUTER,
-      "project:website",
-      "project:shop",
-      "project:docs",
-      "project:mobile-app",
-      "project:billing",
-      "project:analytics",
-      "project:design-system",
-      "project:search",
-    ]);
-    expect(onPage(1).groups).toEqual([HOME_COMPUTER, "project:mail"]);
+    expect(onPage(0).groups.slice(1)).toEqual(names.slice(0, 8));
+    expect(onPage(1).groups.slice(1)).toEqual(names.slice(8));
     const drawn = new Set([...onPage(0).crew, ...onPage(1).crew]);
     expect([...drawn].sort()).toEqual(names.map((name) => `${name}-home`).sort());
   });
@@ -593,6 +594,14 @@ describe("a project joining the stage grouped by project", () => {
     "notes",
     "mail",
     "search",
+    "maps",
+    "music",
+    "recipes",
+    "travel",
+    "games",
+    "books",
+    "weather",
+    "news",
     "analytics",
     "calendar",
     "photos",
@@ -667,11 +676,11 @@ describe("a project joining the stage grouped by project", () => {
   });
 
   it("seats a project joining a full page on the next page, leaving the full one as it was", () => {
-    const full = ADDED.filter((id) => id !== "docs").slice(0, PROJECTS_PER_PAGE - 1);
+    const full = ADDED.filter((id) => id !== "docs").slice(0, SEATS_PER_PAGE);
     const model = crewed(full);
     let now = settle(model, 16);
     const before = seats(model);
-    expect(Object.keys(before)).toHaveLength(PROJECTS_PER_PAGE - 1);
+    expect(Object.keys(before)).toHaveLength(SEATS_PER_PAGE);
     expect(model.pages).toBe(1);
 
     start(model, "docs", now);
@@ -724,6 +733,95 @@ describe("a project joining the stage grouped by project", () => {
     expect(Object.keys(back).sort()).toEqual([...Object.keys(stayed), "analytics"].sort());
     for (const [id, seat] of Object.entries(stayed)) expectAt(back[id], seat);
     expectAt(back.analytics, docs);
+  });
+});
+
+// The captain's ask: "what I would want is the home animations to group
+// projects by their organization", drawn as the plan they accepted: its own
+// center, one seat for the whole organization, its name with it.
+describe("projects of one organization", () => {
+  const acme = { id: "github.com/acme", name: "Acme" };
+  const board: GroupProject[] = [
+    { id: "scratch", name: "Scratch", builtIn: true },
+    { id: "website", name: "website", builtIn: false },
+    { id: "wholesale", name: "wholesale", builtIn: false, organization: acme },
+    { id: "shop", name: "shop", builtIn: false },
+    { id: "returns", name: "returns", builtIn: false, organization: acme },
+  ];
+  const grouped = (focus: string | null = null): CrewGroupingInput => ({
+    grouping: "project",
+    projects: board,
+    projectOf: (id) => id.split("-")[0],
+    focus,
+  });
+  const HOME = ["website-home", "wholesale-home", "shop-home", "returns-home"];
+  const at = (model: ComputerOrbits, project: string) => {
+    const found = model.clusters().find((cluster) => cluster.id === `project:${project}`);
+    if (!found) throw new Error(`${project} is not on the stage`);
+    return found;
+  };
+
+  it("draws two busy ones as a named ring in one seat, clear of every other project", () => {
+    const model = stage(HOME, null, grouped());
+    const [mark, ...others] = model.update(0, true).organizations ?? [];
+    expect(others).toEqual([]);
+    if (!mark) throw new Error("no organization was drawn");
+    expect(mark).toMatchObject({ name: "Acme", projectIds: ["wholesale", "returns"] });
+    const [first, second] = [at(model, "wholesale"), at(model, "returns")];
+    expect(first.y).toBeLessThan(mark.y);
+    expect(second.y).toBeGreaterThan(mark.y);
+    for (const { x, y } of [first, second])
+      expect(Math.hypot(x - mark.x, y - mark.y)).toBeCloseTo(mark.ring, 3);
+    for (const id of ["website", "shop"]) {
+      const other = at(model, id);
+      expect(Math.hypot(other.x - mark.x, other.y - mark.y)).toBeGreaterThan(
+        mark.reach + other.radius,
+      );
+    }
+  });
+
+  it("draws no ring round one busy project, or when its other one sits with the first mate", () => {
+    const alone = stage(["website-home", "wholesale-home", "shop-home"], null, grouped());
+    expect(alone.update(0, true).organizations).toEqual([]);
+    const focused = stage(HOME, "returns", grouped("returns"));
+    expect(focused.update(0, true).organizations).toEqual([]);
+  });
+
+  it("brings a second project into the first one's seat, leaving the other projects where they were", () => {
+    const model = stage(["website-home", "wholesale-home", "shop-home"], null, grouped());
+    model.setBox(1600, 1100);
+    model.update(0, true);
+    const before = at(model, "wholesale");
+    const side = (p: { x: number; y: number }) => [Math.sign(p.x), Math.sign(Math.round(p.y))];
+    const kept = ["website", "shop"].map((id) => side(at(model, id)));
+    model.setPlacement("returns-home", null);
+    model.spawn("returns-home", "working", 0, true, "high");
+    for (let now = 16; now <= 4000; now += 16) model.update(now);
+    const [mark] = model.update(4016).organizations ?? [];
+    expect(Math.sign(mark?.x ?? 0)).toBe(Math.sign(before.x));
+    expect(["website", "shop"].map((id) => side(at(model, id)))).toEqual(kept);
+  });
+
+  it("leaves only its own projects lit while its name is rested on", () => {
+    const frame = stage(HOME, null, grouped()).update(0, true);
+    const { projectOf } = grouped();
+    const lit = lightFrame(
+      frame,
+      { project: null, among: new Set(["wholesale", "returns"]), projectOf },
+      new Map(),
+      0,
+      0,
+    );
+    expect(
+      Object.fromEntries((lit.suns ?? []).map((sun) => [sun.projectId, sun.light ?? 1])),
+    ).toEqual({
+      website: OUT_OF_FOCUS_LIGHT,
+      wholesale: 1,
+      shop: OUT_OF_FOCUS_LIGHT,
+      returns: 1,
+    });
+    const dimmed = lit.crew.filter((cm, i) => cm.alpha < (frame.crew[i]?.alpha ?? 0));
+    expect(new Set(dimmed.map((cm) => projectOf(cm.id)))).toEqual(new Set(["website", "shop"]));
   });
 });
 

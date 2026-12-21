@@ -229,6 +229,12 @@ export const secretPhoneSetupSchema = z.strictObject({
    * up on that Windows PC. Absent from an older home.
    */
   needs: z.enum(["windows-hello"]).optional(),
+  /**
+   * The same, for a Mac with no Touch ID sensor
+   * (`secret-approver-touch-id.md`). A field of its own, since a new member
+   * of `needs` would break the contract's major.
+   */
+  needsTouchId: z.literal(true).optional(),
 });
 /**
  * The one question Settings asks on the row it is about (docs/secrets.md,
@@ -360,6 +366,13 @@ export const secretsViewSchema = z.strictObject({
    * it; absent otherwise, or from an older home.
    */
   noPassword: z.literal(true).optional(),
+  /**
+   * That this computer cannot confirm the person because it is a Mac with no
+   * Touch ID sensor, where Secrets takes Touch ID alone (docs/secrets.md,
+   * "Trusted approvals"), which names the way out wherever the words say it
+   * cannot. Only a Mac answers it; absent otherwise, or from an older home.
+   */
+  noSensor: z.literal(true).optional(),
   /**
    * What this computer's secret store lacks before Secrets can keep anything
    * (docs/secrets.md, "When the store needs setting up"): `no-keyring` where
@@ -665,11 +678,18 @@ export const secretEnrollInputSchema = z
      * Windows Hello is not set up, so its row says to set it up.
      */
     cannot: z.enum(["windows-hello"]).optional(),
+    /** The same, for a Mac with no Touch ID sensor (`secret-approver-touch-id.md`). */
+    needsTouchId: z.literal(true).optional(),
   })
-  .refine((input) => (input.key === undefined) !== (input.cannot === undefined), {
-    // i18n-exempt: the refused request's error for the program that sent it, never shown
-    message: "An enrollment offers a key or says why it keeps none, never both.",
-  });
+  .refine(
+    (input) =>
+      [input.key, input.cannot, input.needsTouchId].filter((said) => said !== undefined).length ===
+      1,
+    {
+      // i18n-exempt: the refused request's error for the program that sent it, never shown
+      message: "An enrollment offers a key or says why it keeps none, never both.",
+    },
+  );
 /** A phone's decision: an Allow signed by its enrolled key, or a refusal, which needs none. */
 export const secretDecisionInputSchema = z.discriminatedUnion("kind", [
   z.strictObject({
@@ -864,6 +884,10 @@ export const SECRETS_CREW_OFF_WORDS = {
   /** The way out where this person's Windows account has no password, whatever the install. */
   get noPassword() {
     return m.settingsSecretsCrewOffNoPassword();
+  },
+  /** The way out on a Mac with no Touch ID sensor, whatever the install. */
+  get noSensor() {
+    return m.settingsSecretsCrewOffNoSensor();
   },
   /** The other way out there, which needs no confirmation here and so restores nothing. */
   get approver() {
@@ -1123,6 +1147,8 @@ export const SECRET_DEVICE_WORDS = {
   waiting: (name: string) => `Waiting for ${name}. Open Infinitary there to show its code.`,
   /** A Windows PC asked to approve whose Windows Hello is not set up, so it keeps no key. */
   needsWindowsHello: (name: string) => m.secretsDevicesNeedsWindowsHello({ name }),
+  /** A Mac asked to approve that has no Touch ID sensor, so it keeps no key. */
+  needsTouchId: (name: string) => m.secretsDevicesNeedsTouchId({ name }),
   comparing: (name: string) =>
     `${name} offered its key. Check that the card's code matches the one ${name} shows.`,
   compare: "Compare codes",
@@ -1151,6 +1177,8 @@ export const SECRET_MAC_WORDS = {
   code: (code: string) => `This Mac shows the code ${code}.`,
   notSetUp: (home: string) =>
     `This Mac does not approve Secrets uses. To set it up, turn on Approves secret uses on its row in Settings, Devices, then confirm it on ${home}.`,
+  /** A Mac with no Touch ID sensor keeps no key, so it says what it needs. */
+  noTouchId: (home: string) => m.secretsMacNoTouchId({ home }),
   /** Where this window cannot keep an approval key at all, as on Linux. */
   cannotApprove: (home: string) =>
     `This computer cannot approve Secrets uses. Allow this use on ${home}, or on a phone, Mac or Windows PC set up to approve them.`,
@@ -1311,8 +1339,12 @@ export const SECRET_APPROVAL_CARD_WORDS = {
    * In place of the allows when this computer cannot confirm the person and no
    * phone, Mac or Windows PC approves secret uses: why, and what lets it.
    */
-  cannotConfirm: (noPassword: boolean) =>
-    noPassword ? m.secretsApprovalCannotConfirmNoPassword() : m.secretsApprovalCannotConfirm(),
+  cannotConfirm: (noPassword: boolean, noSensor: boolean) =>
+    noPassword
+      ? m.secretsApprovalCannotConfirmNoPassword()
+      : noSensor
+        ? m.secretsApprovalCannotConfirmNoSensor()
+        : m.secretsApprovalCannotConfirm(),
   /**
    * When this computer cannot confirm the person but an enrolled phone, Mac or Windows PC
    * can allow once: names each enrolled device by its label, so the person

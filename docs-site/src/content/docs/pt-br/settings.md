@@ -1,13 +1,13 @@
 ---
 source:
   start:
-    "fbd0ab74252b686a"
+    "70c58704cd5b5248"
   "#the-sections":
     "0e789eda3165b333"
   "#general":
     "0b527c3fb40bd1dd"
   "#appearance":
-    "d2b117c530b77772"
+    "e646a047bfedc3f5"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -22,7 +22,9 @@ description: O que cada seção dos Ajustes contém, com Geral e Aparência expl
 
 Abra os Ajustes com ⌘, (Ctrl+, no Linux e no Windows), com o botão **Ajustes** no topo da janela ou com **Abrir Ajustes** na busca de comandos.
 As seções ficam listadas à esquerda.
-As setas para cima e para baixo passam de uma para outra, e Escape ou **Voltar** sai dos Ajustes.
+As setas para cima e para baixo passam de uma para outra.
+Os Ajustes abrem como um cartão maximizado acima da caixa de mensagem, para você continuar escrevendo ao seu imediato, e **Ocultar** ou Escape os escondem.
+Com **Onde os Ajustes abrem** em **Janela inteira**, os Ajustes ocupam a janela inteira, e Escape ou **Voltar** sai deles.
 
 Você também pode pedir ao seu imediato para mudar um ajuste por você, como “mude para o tema claro” ou “ative a música ambiente”.
 
@@ -113,6 +115,8 @@ Com **Seus painéis** desativado, a lista aparece abaixo do interruptor em **Aju
   Você ainda pode redimensionar cada cartão.
 - **Manter os cartões maximizados** mantém todos os cartões maximizados depois que você maximiza um, até você restaurar um.
 - **Mostrar as visualizações lado a lado em janelas largas** vem ativado e mostra a lista de cartões, o cartão e a conversa como colunas em uma janela larga.
+- **Onde os Ajustes abrem** escolhe **Cartão**, o padrão, que abre os Ajustes como um cartão maximizado acima da caixa de mensagem, ou **Janela inteira**, que os abre na janela inteira.
+  Mudar com os Ajustes abertos os move na hora, na mesma seção.
 - **Rótulos da tripulação** escolhe o que o rótulo de cada tripulante mostra na animação da tripulação: **Modelo**, **Chave da tarefa**, **Título curto** (o padrão), poucas palavras que nomeiam a tarefa, ou **Desativado**.
   Os rótulos aparecem enquanto uma órbita tem 12 tripulantes ou menos, e apontar para um tripulante ainda abre o resumo dele.
 - **Agrupar a animação da tripulação** posiciona a tripulação na animação **Por computador**, o padrão, **Por projeto**, os tripulantes de cada projeto juntos seja qual for o computador que os executa, ou **Sem agrupar**, todos os tripulantes ao redor do seu imediato.

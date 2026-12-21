@@ -403,6 +403,8 @@
 "automationDaysWeekdays" = "Werktags";
 "automationDaysWeekends" = "Am Wochenende";
 "automationEventsSkipped" = "Übersprungene Ereignisse";
+"automationFilterSource" = "Quelle (ein Wort, leer für jede)";
+"automationFollowUpNoTask" = "Das war eine Folgemeldung, und für ihren Verlauf war keine Aufgabe offen, also wurde keine gestartet.";
 "automationKeptOffer" = "Automatisierung beantwortet „%2$@“ jetzt mit „%1$@“, ohne Karte - %3$@";
 "automationLooksFailing" = "Jede Suche nach neuen Ereignissen schlägt seit %1$@ fehl, daher erreicht deinen ersten Offizier nichts Neues. Sie läuft von selbst wieder, sobald eine Suche gelingt.";
 "automationLooksFailingAnswer" = "Die neueste Antwort: %1$@";
@@ -414,9 +416,17 @@
 "automationPanelUnreadable" = "Deine Automatisierungen können gerade nicht gelesen werden.";
 "automationPanelUnreadableSummary" = "nicht lesbar";
 "automationRunAlsoSkipped" = "%1$@ übersprungen";
+"automationRunByItself" = "Diese Automatisierung hat es selbst erledigt, ohne deinen ersten Offizier.";
 "automationRunFound" = "Gefunden: %1$@";
 "automationRunSkippedState" = "Übersprungen";
 "automationScreenedNote" = "Nicht an deinen ersten Offizier gesendet: Das Entscheidungsmodell hat diese Ereignisse als eindeutig nicht passend zur Nur-wenn-Bedingung dieser Automatisierung gelesen.";
+"automationSourceOneWord" = "Eine Quelle ist ein Wort aus lateinischen Buchstaben, Ziffern und . _ : @ / + -, höchstens 128 Zeichen.";
+"automationStartTaskNeedsEvent" = "Nur eine Automatisierung, die läuft, wenn etwas passiert, kann eine Aufgabe starten.";
+"automationStartTaskNeedsProject" = "Wähl das Projekt, zu dem ihre Aufgaben gehören.";
+"automationStartTaskNoOnlyIf" = "Eine Automatisierung, die eine Aufgabe startet, startet eine für jedes Ereignis. Leer zuerst „Nur wenn“.";
+"automationStartTaskNoRepository" = "Dieses Projekt hat kein Repository und kann deshalb keine Aufgabe aufnehmen. Wähl ein anderes Projekt.";
+"automationStartTaskUpdateApp" = "Diese Automatisierung startet eine Aufgabe, was diese Version der App nicht anzeigen kann. Aktualisiere die App, um sie zu ändern.";
+"automationStartTaskUpdateHome" = "Aktualisiere Infinitary auf dem Computer, auf dem dein erster Offizier lebt, bevor du eine Automatisierung eine Aufgabe starten lässt.";
 "automationStartedTask" = "Gestartet bei der Antwort auf die Automatisierung „%1$@“";
 "automationStartedTaskUnnamed" = "Gestartet bei der Antwort auf eine Automatisierung";
 "automationStateCompleted" = "Fertig";
@@ -424,6 +434,21 @@
 "automationStateEnabled" = "Läuft";
 "automationStateFailing" = "Schlägt fehl";
 "automationStatePaused" = "Pausiert";
+"automationTaskGets" = "Das Crewmitglied bekommt";
+"automationTaskKind" = "Art der Arbeit";
+"automationTaskKindAnswer" = "Antworten, ohne etwas zu ändern";
+"automationTaskKindChange" = "Etwas ändern";
+"automationTaskMissed" = "Wenn Infinitary geschlossen ist oder der Computer schläft, startet das in der Zwischenzeit Eingetroffene seine Aufgaben, sobald er zurück ist.";
+"automationTaskMissedThere" = "Wenn Infinitary auf %1$@ geschlossen ist oder der Computer schläft, startet das in der Zwischenzeit Eingetroffene seine Aufgaben, sobald er zurück ist.";
+"automationTaskPrompt" = "Sag dem Crewmitglied";
+"automationTaskRules" = "Regeln für die Aufgabe";
+"automationTaskRulesPlaceholder" = "Eine Regel pro Zeile";
+"automationTaskSends" = "Diese Nachricht und das Ereignis gehen an dein KI-Abo, in der Unterhaltung der neuen Aufgabe. Die Aufgabe startet sofort und folgt den Einstellungen ihres Projekts.";
+"automationTaskWritePrompt" = "Schreib, was das Crewmitglied erfahren soll.";
+"automationThen" = "Dann";
+"automationThenFirstMate" = "Deinen ersten Offizier wecken";
+"automationThenTask" = "Eine Aufgabe starten";
+"automationThenTaskNote" = "Jedes Ereignis startet von selbst eine Aufgabe, ohne deinen ersten Offizier. Ein späteres Ereignis im selben Verlauf geht an die Aufgabe, die dafür noch offen ist.";
 "automationWaitsFor" = "Nur wenn";
 "automationWaitsForNote" = "Dein erster Offizier handelt nur bei Ereignissen, die dies erfüllen. Solange die Ereignisprüfung in den Einstellungen an ist, überspringt ein Ereignis, das dies eindeutig nicht erfüllt, deinen ersten Offizier und steht weiter im Verlauf dieser Automatisierung.";
 "automationWaitsForPlaceholder" = "Jedes Ereignis";
@@ -4343,6 +4368,7 @@
 "recordGoCaptain" = "dein Starten hat es freigegeben";
 "recordGoFirstmate" = "dein erster Offizier hat es freigegeben";
 "recordGoQueued" = "du hast es eingereiht, das gibt es frei, sobald seine Wartezeiten enden";
+"recordGoRule" = "die Automatisierung, die du eingeschaltet hast, hat es freigegeben";
 "recordHandoffDecided" = "Die App hat die Wahl auf der Karte des Reviewers an das Crewmitglied geschickt, nachdem das Review abgeschlossen war.";
 "recordHandoffDecision" = "Die App hat die Wahl auf der Karte des Reviewers an das Crewmitglied geschickt.";
 "recordHandoffHeld" = "Die App hat eine Review-Übergabe bei %1$@ zurückgehalten, bis das Crewmitglied sie annehmen konnte.";
@@ -4436,6 +4462,8 @@
 "recordStart" = "Starten";
 "recordStartAgain" = "Erneut starten";
 "recordStarted" = "%1$@ hat gestartet.";
+"recordStartedByRule" = "Gestartet von der Automatisierung „%1$@“";
+"recordStartedByUnnamedRule" = "Gestartet von einer Automatisierung";
 "recordStartedCrewmate" = "Ein Crewmitglied hat gestartet.";
 "recordStartedCrewmateOn" = "Ein Crewmitglied hat mit %1$@ gestartet.";
 "recordStartedOn" = "%2$@ hat mit %1$@ gestartet.";
@@ -4596,6 +4624,7 @@
 "secretsApprovalAskedApp" = "Von Infinitary selbst erbeten, nicht von einer Aufgabe.";
 "secretsApprovalCannotConfirm" = "Dieser Computer kann nicht bestätigen, dass du es bist, darum bietet er kein Erlauben an, und kein Telefon, Mac oder Windows-PC gibt Geheimnisse frei. Unter Linux installiert das .deb- oder .rpm-Paket diese Bestätigung; ein AppImage kann das nicht.";
 "secretsApprovalCannotConfirmNoPassword" = "Dieser Computer kann nicht bestätigen, dass du es bist, darum bietet er kein Erlauben an, und kein Telefon, Mac oder Windows-PC gibt Geheimnisse frei. Dein Windows-Konto hat kein Passwort: Lege eines unter Windows-Einstellungen, Konten, Anmeldeoptionen fest.";
+"secretsApprovalCannotConfirmNoSensor" = "Dieser Computer kann nicht bestätigen, dass du es bist, darum bietet er kein Erlauben an, und kein Telefon, Mac oder Windows-PC gibt Geheimnisse frei. Dieser Mac hat keinen Touch ID-Sensor: Wenn er einen Apple Chip hat, kopple ein Magic Keyboard mit Touch ID, um damit zu bestätigen.";
 "secretsApprovalChanged" = "Etwas, das diese Anfrage nutzen würde, hat sich geändert, deshalb lief nichts. Das Crewmitglied kann erneut fragen.";
 "secretsApprovalChecked" = "Alles, was überprüft wurde";
 "secretsApprovalComputer" = "Auf Computer";
@@ -4694,6 +4723,7 @@
 "secretsBringPicks" = "Hake jedes Geheimnis an, das übernommen werden soll";
 "secretsBringReplaces" = "Schon in Geheimnisse, Version %1$@. Anhaken, um es zu ersetzen.";
 "secretsDeny" = "Nicht jetzt";
+"secretsDevicesNeedsTouchId" = "%1$@ braucht Touch ID, bevor er freigeben kann. Kopple an einem Mac mit Apple Chip ein Magic Keyboard mit Touch ID.";
 "secretsDevicesNeedsWindowsHello" = "%1$@ braucht Windows Hello, bevor er freigeben kann. Richte auf %1$@ eine PIN, einen Fingerabdruck oder die Gesichtserkennung ein: Windows-Einstellungen, Konten, Anmeldeoptionen.";
 "secretsEnrollConfirmHere" = "Das System bittet dich um eine Bestätigung.";
 "secretsEnrollConfirmOn" = "%2$@ kann nicht bestätigen, dass du es bist. Bestätige das darum auf %1$@, das nach seiner eigenen Bestätigung fragt.";
@@ -4705,6 +4735,7 @@
 "secretsKeySaveTitle" = "Separaten Wiederherstellungsschlüssel sichern";
 "secretsMacConfirmBring" = "einem Programm einmal aufbewahrte Schlüssel geben, um Geheimnisse auf %1$@ zu übernehmen";
 "secretsMacHomeCannotConfirm" = "%2$@ kann nicht bestätigen, dass du es bist. Erlaube diese Nutzung darum auf %1$@.";
+"secretsMacNoTouchId" = "Dieser Mac kann erst Geheimnisse freigeben, wenn er Touch ID hat. Kopple an einem Mac mit Apple Chip ein Magic Keyboard mit Touch ID, oder erlaube diese Verwendung auf %1$@.";
 "secretsMacSaveOnHomeTask" = "Speichere eine Entscheidung auf %1$@. Dieser Computer kann nur für dieses Mal oder für diese Aufgabe erlauben.";
 "secretsMoveReasonApprovers" = "Die Geheimnisse und freigebenden Geräte deines ersten Offiziers auf %1$@ übertragen, so versiegelt, dass nur %1$@ sie öffnen kann.";
 "secretsMoveReplaceReason" = "Die Geheimnisse verwenden, die dein erster Offizier von seinem früheren Computer mitgebracht hat, die auf diesem Computer gespeicherten Werte ersetzen, alle gespeicherten Berechtigungen zurücksetzen und die mitgebrachten freigebenden Geräte behalten.";
@@ -4835,6 +4866,10 @@
 "settingsAppearanceProjectLabelsDescription" = "Wie Projekte auf der Startseite erscheinen, wenn du die Crew nach Projekt gruppierst.";
 "settingsAppearanceProjectLabelsIcons" = "Symbole";
 "settingsAppearanceProjectLabelsNames" = "Namen";
+"settingsAppearanceSettingsPlace" = "Wo sich Einstellungen öffnen";
+"settingsAppearanceSettingsPlaceCard" = "Karte";
+"settingsAppearanceSettingsPlaceDescription" = "Als maximierte Karte über dem Nachrichtenfeld oder über dem ganzen Fenster.";
+"settingsAppearanceSettingsPlaceWindow" = "Ganzes Fenster";
 "settingsAppearanceSideBySide" = "Ansichten in breiten Fenstern nebeneinander zeigen";
 "settingsAppearanceSideBySideDescription" = "In einem breiten Fenster erscheinen die Liste, die Karte und die Unterhaltung als Spalten.";
 "settingsAppearanceSize" = "Größe";
@@ -5015,6 +5050,7 @@
 "settingsAutomationStoppedWhen" = "Wartet darauf, dass ihre Integration wieder gewählt wird";
 "settingsAutomationSun" = "So";
 "settingsAutomationSunday" = "Sonntag";
+"settingsAutomationTaskEventPreview" = "- (das Ereignis, das die Aufgabe gestartet hat)";
 "settingsAutomationThu" = "Do";
 "settingsAutomationThursday" = "Donnerstag";
 "settingsAutomationTimeOfDay" = "Uhrzeit";
@@ -6318,6 +6354,7 @@
 "settingsPlaceWordsProjectLabels" = "Symbole, Namen, Projektnamen, Crew-Animation";
 "settingsPlaceWordsPurge" = "löschen, entfernen, aufräumen, Speicherplatz";
 "settingsPlaceWordsReset" = "neu beginnen, löschen, Werkseinstellungen";
+"settingsPlaceWordsSettingsPlace" = "ganzes Fenster, Vollbild, Einstellungskarte, Einstellungsseite, Zahnrad";
 "settingsPlaceWordsSize" = "Zoom, Skalierung, Schriftgröße, größer, kleiner";
 "settingsPlaceWordsSound" = "Ton, Audio, Musik";
 "settingsPlaceWordsStartAtLogin" = "Systemstart, starten, öffnen, Anmeldung";
@@ -6599,6 +6636,9 @@
 "settingsProjectsNameDescription" = "Dein Projekt behält sein Kürzel und seinen Verlauf.";
 "settingsProjectsNameLabel" = "Projektname";
 "settingsProjectsNone" = "Noch keine Projekte";
+"settingsProjectsOrganization" = "Organisation";
+"settingsProjectsOrganizationDescription" = "Die Projekte von %1$@ teilen sich auf der Startseite eine Gruppe mit diesem Namen, wenn die Crew-Animation nach Projekt gruppiert ist. Leer lassen, um %1$@ zu verwenden.";
+"settingsProjectsOrganizationLabel" = "Name der Organisation";
 "settingsProjectsOrigin" = "Wo es liegt";
 "settingsProjectsOriginDescription" = "Gib die Adresse ein, auf die dein Ordner verweist, oder lass das Feld leer für %1$@.";
 "settingsProjectsOriginLabel" = "Wo das Projekt liegt";
@@ -6860,6 +6900,7 @@
 "settingsSecretsCrewOffNix" = "Installiere Infinitary in deiner NixOS-Systemkonfiguration statt in einem Benutzerprofil: Das installiert die Bestätigung.";
 "settingsSecretsCrewOffNoDesktop" = "Dieser Computer hat keinen Desktop an seinem eigenen Bildschirm, wo polkit dich fragen könnte. Richte stattdessen ein Telefon, einen Mac oder einen Windows-PC ein, der Geheimnisse freigibt: Schalte auf einem Computer, der deinen ersten Offizier steuert, unter Einstellungen → Geräte in der Zeile dieses Geräts die Option Gibt Geheimnisse frei ein.";
 "settingsSecretsCrewOffNoPassword" = "Dein Windows-Konto hat kein Passwort, darum hat Windows nichts, wonach es dich fragen kann. Lege unter Windows-Einstellungen, Konten, Anmeldeoptionen ein Passwort fest; dort kannst du auch Windows Hello einrichten.";
+"settingsSecretsCrewOffNoSensor" = "Dieser Computer hat keinen Touch ID-Sensor, und Geheimnisse bestätigt nur mit Touch ID, dass du es bist, nie mit dem Passwort. Kopple an einem Mac mit Apple Chip ein Magic Keyboard mit Touch ID, um damit zu bestätigen.";
 "settingsSecretsCrewOffNote" = "Aus, bis dieser Computer bestätigen kann, dass du es bist";
 "settingsSecretsCrewOffNoteThere" = "Aus, bis %1$@ bestätigen kann, dass du es bist";
 "settingsSecretsCrewOffOther" = "Starte Infinitary aus deiner eigenen angemeldeten Desktop-Sitzung, wo es bestätigen kann, dass du es bist.";

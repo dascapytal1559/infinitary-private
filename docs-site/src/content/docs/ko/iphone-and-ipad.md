@@ -23,7 +23,7 @@ source:
   "#your-phones-own-theme":
     "464efd558fc45bb5"
   "#group-the-crew-animation":
-    "ea370adce6ab81f4"
+    "c1a9736a5e3b9528"
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
@@ -165,6 +165,7 @@ iPhone이나 iPad의 설정 → 모양 → **선원 애니메이션 묶기**는 
 컴퓨터와 다른 기기는 각자의 선택을 유지하고, 연결할 수 없는 컴퓨터의 선원은 그 컴퓨터 곁에 남아요.
 처음에는 컴퓨터의 선택으로 시작해요.
 그 아래의 **프로젝트 라벨**에서는 이 그룹에 **아이콘** 또는 **이름**을 골라요. 이것도 그 기기만의 설정이에요.
+프로젝트별로 묶으면 같은 GitHub 조직의 프로젝트는 조직 이름을 둘러싼 한 그룹이 돼요. 이름을 누르면 그 선원만 밝아지고, 다시 누르면 모두 밝아져요.
 
 ## 펼친 폴더블 iPhone에서 카드 읽기 {#read-a-card-on-an-open-foldable-iphone}
 

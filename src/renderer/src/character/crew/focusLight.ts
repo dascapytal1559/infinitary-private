@@ -20,6 +20,8 @@ export type FocusLightInput = {
   projectOf: (taskId: string) => string | undefined;
   /** `project` names a computer, so no project's sun is out of its light. */
   computers?: boolean;
+  /** The projects of the organization rested on: they alone stay lit, whatever `project` says. */
+  among?: ReadonlySet<string>;
 };
 
 /** Each crewmate's light as it eases, by task id. */
@@ -47,6 +49,7 @@ export function restedLight(
 
 /** The light a crewmate is headed for: full in the lit project, or with no project known. */
 export function lightTarget(input: FocusLightInput, taskId: string): number {
+  if (input.among) return input.among.has(input.projectOf(taskId) ?? "") ? 1 : OUT_OF_FOCUS_LIGHT;
   if (input.project === null) return 1;
   const project = input.projectOf(taskId);
   return project === undefined || project === input.project ? 1 : OUT_OF_FOCUS_LIGHT;
@@ -83,14 +86,30 @@ export function lightFrame(
     changed = true;
     return { ...cm, alpha: cm.alpha * light };
   });
+  const projectsOut = (ids: readonly string[]): boolean => {
+    const { among, project } = input;
+    if (among) return !ids.some((id) => among.has(id));
+    return !input.computers && project !== null && !ids.includes(project);
+  };
   const suns = frame.suns?.map((sun) => {
-    const out = !input.computers && input.project !== null && input.project !== sun.projectId;
+    const out = projectsOut([sun.projectId]);
     // A project id never collides with a task id's key.
     const light = ease(`sun:${sun.projectId}`, out ? OUT_OF_FOCUS_LIGHT : 1);
     if (light === 1) return sun;
     changed = true;
     return { ...sun, light };
   });
+  const organizations = frame.organizations?.map((mark) => {
+    const light = ease(
+      `organization:${mark.id}`,
+      projectsOut(mark.projectIds) ? OUT_OF_FOCUS_LIGHT : 1,
+    );
+    if (light === 1) return mark;
+    changed = true;
+    return { ...mark, light };
+  });
   for (const id of state.keys()) if (!present.has(id)) state.delete(id);
-  return changed ? { ...frame, crew, ...(suns ? { suns } : {}) } : frame;
+  return changed
+    ? { ...frame, crew, ...(suns ? { suns } : {}), ...(organizations ? { organizations } : {}) }
+    : frame;
 }

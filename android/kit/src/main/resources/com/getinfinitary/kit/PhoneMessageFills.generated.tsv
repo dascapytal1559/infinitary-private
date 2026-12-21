@@ -410,6 +410,8 @@ automationDaysWednesdays
 automationDaysWeekdays		
 automationDaysWeekends		
 automationEventsSkipped		
+automationFilterSource		
+automationFollowUpNoTask		
 automationKeptOffer	choice,offer,rule	
 automationLooksFailing	since	
 automationLooksFailingAnswer	reason	
@@ -424,10 +426,18 @@ automationPanelPausedCount	count	count
 automationPanelUnreadable		
 automationPanelUnreadableSummary		
 automationRunAlsoSkipped	count	
+automationRunByItself		
 automationRunFound	words	
 automationRunSkipped	count,date	count
 automationRunSkippedState		
 automationScreenedNote		
+automationSourceOneWord		
+automationStartTaskNeedsEvent		
+automationStartTaskNeedsProject		
+automationStartTaskNoOnlyIf		
+automationStartTaskNoRepository		
+automationStartTaskUpdateApp		
+automationStartTaskUpdateHome		
 automationStartedTask	name	
 automationStartedTaskUnnamed		
 automationStateCompleted		
@@ -435,6 +445,21 @@ automationStateDraft
 automationStateEnabled		
 automationStateFailing		
 automationStatePaused		
+automationTaskGets		
+automationTaskKind		
+automationTaskKindAnswer		
+automationTaskKindChange		
+automationTaskMissed		
+automationTaskMissedThere	where	
+automationTaskPrompt		
+automationTaskRules		
+automationTaskRulesPlaceholder		
+automationTaskSends		
+automationTaskWritePrompt		
+automationThen		
+automationThenFirstMate		
+automationThenTask		
+automationThenTaskNote		
 automationWaitsFor		
 automationWaitsForNote		
 automationWaitsForPlaceholder		
@@ -4523,6 +4548,7 @@ recordFromVoiceStop	spoken,words
 recordGoCaptain		
 recordGoFirstmate		
 recordGoQueued		
+recordGoRule		
 recordHandoffCard	count,head,round	count
 recordHandoffDecided		
 recordHandoffDecision		
@@ -4629,6 +4655,8 @@ recordSourceGone
 recordStart		
 recordStartAgain		
 recordStarted	who	
+recordStartedByRule	name	
+recordStartedByUnnamedRule		
 recordStartedCrewmate		
 recordStartedCrewmateOn	model	
 recordStartedOn	model,who	
@@ -4791,6 +4819,7 @@ secretsApprovalAlwaysCap
 secretsApprovalAskedApp		
 secretsApprovalCannotConfirm		
 secretsApprovalCannotConfirmNoPassword		
+secretsApprovalCannotConfirmNoSensor		
 secretsApprovalChanged		
 secretsApprovalChecked		
 secretsApprovalComputer		
@@ -4894,6 +4923,7 @@ secretsBringNote
 secretsBringPicks		
 secretsBringReplaces	version	
 secretsDeny		
+secretsDevicesNeedsTouchId	name	
 secretsDevicesNeedsWindowsHello	name	
 secretsEnrollConfirmHere		
 secretsEnrollConfirmOn	computer,home	
@@ -4907,6 +4937,7 @@ secretsMacConfirmBring	home
 secretsMacConfirmRows	count,home	count
 secretsMacConfirmTask	count,home	count
 secretsMacHomeCannotConfirm	devices,home	
+secretsMacNoTouchId	home	
 secretsMacSaveOnHomeTask	home	
 secretsMoveReasonApprovers	device	
 secretsMoveReplaceReason		
@@ -5044,6 +5075,10 @@ settingsAppearanceProjectLabels
 settingsAppearanceProjectLabelsDescription		
 settingsAppearanceProjectLabelsIcons		
 settingsAppearanceProjectLabelsNames		
+settingsAppearanceSettingsPlace		
+settingsAppearanceSettingsPlaceCard		
+settingsAppearanceSettingsPlaceDescription		
+settingsAppearanceSettingsPlaceWindow		
 settingsAppearanceSideBySide		
 settingsAppearanceSideBySideDescription		
 settingsAppearanceSize		
@@ -5227,6 +5262,7 @@ settingsAutomationStoppedNote
 settingsAutomationStoppedWhen		
 settingsAutomationSun		
 settingsAutomationSunday		
+settingsAutomationTaskEventPreview		
 settingsAutomationThu		
 settingsAutomationThursday		
 settingsAutomationTimeOfDay		
@@ -6560,6 +6596,7 @@ settingsPlaceWordsNotifications
 settingsPlaceWordsProjectLabels		
 settingsPlaceWordsPurge		
 settingsPlaceWordsReset		
+settingsPlaceWordsSettingsPlace		
 settingsPlaceWordsSize		
 settingsPlaceWordsSound		
 settingsPlaceWordsStartAtLogin		
@@ -6849,6 +6886,9 @@ settingsProjectsName
 settingsProjectsNameDescription		
 settingsProjectsNameLabel		
 settingsProjectsNone		
+settingsProjectsOrganization		
+settingsProjectsOrganizationDescription	owner	
+settingsProjectsOrganizationLabel		
 settingsProjectsOrigin		
 settingsProjectsOriginDescription	place	
 settingsProjectsOriginLabel		
@@ -7117,6 +7157,7 @@ settingsSecretsCrewOffBody
 settingsSecretsCrewOffNix		
 settingsSecretsCrewOffNoDesktop		
 settingsSecretsCrewOffNoPassword		
+settingsSecretsCrewOffNoSensor		
 settingsSecretsCrewOffNote		
 settingsSecretsCrewOffNoteThere	mac	
 settingsSecretsCrewOffOther		

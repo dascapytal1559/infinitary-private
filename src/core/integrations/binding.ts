@@ -1,3 +1,4 @@
+import type { AutomationEventItem } from "@shared/automation";
 import type { ForgeSignInState } from "@shared/forges";
 import type {
   IntegrationAppChoice,
@@ -178,8 +179,16 @@ export type IntegrationEventFilter = {
   required?: true;
 };
 
-/** One thing that happened, by the place's own id, in one line. */
-export type IntegrationEventItem = { id: string; summary: string };
+/**
+ * One thing that happened, by the place's own id, in one line. Only the
+ * summary is fenced, so whatever else an item names must be one `EVENT_WORD`
+ * the kind checked: `ref`, `thread` and `followUp` as a rule's run carries
+ * them (`AutomationEventItem`).
+ */
+export type IntegrationEventItem = Pick<
+  AutomationEventItem,
+  "id" | "summary" | "ref" | "thread" | "followUp"
+>;
 
 /**
  * What a look found since the cursor: the items, and the cursor to pass

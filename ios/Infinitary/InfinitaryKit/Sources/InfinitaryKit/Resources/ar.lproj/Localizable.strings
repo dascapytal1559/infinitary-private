@@ -403,6 +403,8 @@
 "automationDaysWeekdays" = "أيام العمل";
 "automationDaysWeekends" = "عطلات نهاية الأسبوع";
 "automationEventsSkipped" = "أحداث متخطاة";
+"automationFilterSource" = "المصدر (كلمة واحدة، فارغ لأي مصدر)";
+"automationFollowUpNoTask" = "كان هذا حدث متابعة، ولم تكن هناك مهمة مفتوحة لسلسلته، فلم تبدأ أي مهمة.";
 "automationKeptOffer" = "الأتمتة تجيب الآن عن «%2$@» بـ«%1$@»، دون بطاقة - %3$@";
 "automationLooksFailing" = "فشلت كل محاولة للبحث عن أحداث جديدة منذ %1$@، لذا لا يصل أي جديد إلى نائب القبطان. ستعمل من جديد تلقائيًا بمجرد نجاح إحدى المحاولات.";
 "automationLooksFailingAnswer" = "أحدث رد: %1$@";
@@ -414,9 +416,17 @@
 "automationPanelUnreadable" = "تعذّرت قراءة عمليات الأتمتة الآن.";
 "automationPanelUnreadableSummary" = "تتعذّر قراءتها";
 "automationRunAlsoSkipped" = "تُخطّي %1$@";
+"automationRunByItself" = "عالجته هذه الأتمتة بنفسها، دون نائب القبطان.";
 "automationRunFound" = "ما وُجد: %1$@";
 "automationRunSkippedState" = "متخطّى";
 "automationScreenedNote" = "لم تُرسل إلى نائب القبطان: قرأ نموذج القرارات هذه الأحداث على أنها بوضوح لا تحقق شرط «فقط إذا» في هذه الأتمتة.";
+"automationSourceOneWord" = "المصدر كلمة واحدة من حروف لاتينية وأرقام و . _ : @ / + -، بحد أقصى 128 حرفًا.";
+"automationStartTaskNeedsEvent" = "لا يمكن أن تبدأ مهمةً إلا أتمتة تعمل عند حدوث شيء ما.";
+"automationStartTaskNeedsProject" = "اختر المشروع الذي تنتمي إليه مهامها.";
+"automationStartTaskNoOnlyIf" = "الأتمتة التي تبدأ مهمة تبدأ واحدة لكل حدث. امسح «فقط إذا» أولًا.";
+"automationStartTaskNoRepository" = "لا يملك هذا المشروع أي مستودع، فلا يمكنه احتواء مهمة. اختر مشروعًا آخر.";
+"automationStartTaskUpdateApp" = "تبدأ هذه الأتمتة مهمة، وهذا ما لا يستطيع هذا الإصدار من التطبيق عرضه. حدّث التطبيق لتغييرها.";
+"automationStartTaskUpdateHome" = "حدّث Infinitary على الحاسوب الذي يقيم عليه نائب القبطان قبل أن تجعل أتمتةً تبدأ مهمة.";
 "automationStartedTask" = "بدأت أثناء الرد على الأتمتة «%1$@»";
 "automationStartedTaskUnnamed" = "بدأت أثناء الرد على أتمتة";
 "automationStateCompleted" = "تمت";
@@ -424,6 +434,21 @@
 "automationStateEnabled" = "قيد التشغيل";
 "automationStateFailing" = "تفشل";
 "automationStatePaused" = "متوقفة مؤقتًا";
+"automationTaskGets" = "ما يتلقاه فرد الطاقم";
+"automationTaskKind" = "نوع العمل";
+"automationTaskKindAnswer" = "الإجابة دون تغيير أي شيء";
+"automationTaskKindChange" = "إجراء تغيير";
+"automationTaskMissed" = "إذا كان Infinitary مغلقًا أو كان الحاسوب نائمًا، يبدأ ما وصل في أثناء ذلك مهامه عند عودته.";
+"automationTaskMissedThere" = "إذا كان Infinitary مغلقًا على %1$@ أو كان الحاسوب نائمًا، يبدأ ما وصل في أثناء ذلك مهامه عند عودته.";
+"automationTaskPrompt" = "ما تقوله لفرد الطاقم";
+"automationTaskRules" = "قواعد تلتزم بها المهمة";
+"automationTaskRulesPlaceholder" = "قاعدة واحدة في كل سطر";
+"automationTaskSends" = "تذهب هذه الرسالة والحدث إلى اشتراكك في الذكاء الاصطناعي في محادثة المهمة الجديدة. تبدأ المهمة فورًا وتتبع إعدادات مشروعها.";
+"automationTaskWritePrompt" = "اكتب ما تريد قوله لفرد الطاقم.";
+"automationThen" = "ثم";
+"automationThenFirstMate" = "إيقاظ نائب القبطان";
+"automationThenTask" = "بدء مهمة";
+"automationThenTaskNote" = "يبدأ كل حدث مهمة بنفسه، دون نائب القبطان. ويذهب الحدث اللاحق في السلسلة نفسها إلى المهمة التي لا تزال مفتوحة لها.";
 "automationWaitsFor" = "فقط إذا";
 "automationWaitsForNote" = "لا يتصرف نائب القبطان إلا في الأحداث التي تحقق هذا الشرط. ما دام فرز الأحداث مفعّلًا في الإعدادات، فإن الحدث الذي لا يحقق هذا الشرط بوضوح لا يصل إلى نائب القبطان ويبقى مدرجًا في سجل هذه الأتمتة.";
 "automationWaitsForPlaceholder" = "كل حدث";
@@ -4343,6 +4368,7 @@
 "recordGoCaptain" = "أعطاه ضغطك على بدء الإذن بالبدء";
 "recordGoFirstmate" = "أعطاه نائب القبطان الإذن بالبدء";
 "recordGoQueued" = "وضعته في قائمة الانتظار، وهذا يمنحه الإذن بالبدء عند انتهاء ما ينتظره";
+"recordGoRule" = "أعطته الأتمتة التي فعّلتها الإذن بالبدء";
 "recordHandoffDecided" = "أرسل التطبيق إلى فرد الطاقم الاختيار الذي تم على بطاقة المراجِع بعد انتهاء المراجعة.";
 "recordHandoffDecision" = "أرسل التطبيق إلى فرد الطاقم الاختيار الذي تم على بطاقة المراجِع.";
 "recordHandoffHeld" = "احتفظ التطبيق بتسليم مراجعة على النسخة %1$@ حتى استطاع فرد الطاقم استلامه.";
@@ -4436,6 +4462,8 @@
 "recordStart" = "بدء";
 "recordStartAgain" = "بدء من جديد";
 "recordStarted" = "بدأ %1$@.";
+"recordStartedByRule" = "بدأتها الأتمتة «%1$@»";
+"recordStartedByUnnamedRule" = "بدأتها أتمتة";
 "recordStartedCrewmate" = "بدأ فرد من الطاقم.";
 "recordStartedCrewmateOn" = "بدأ فرد من الطاقم باستخدام %1$@.";
 "recordStartedOn" = "بدأ %2$@ باستخدام %1$@.";
@@ -4596,6 +4624,7 @@
 "secretsApprovalAskedApp" = "طلبه Infinitary نفسه، لا مهمة.";
 "secretsApprovalCannotConfirm" = "لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا لا يعرض السماح، ولا يوجد هاتف أو Mac أو حاسوب Windows يوافق على استخدام الأسرار. على Linux، تثبّت حزمة ‎.deb أو ‎.rpm هذا التأكيد، ولا تستطيع AppImage ذلك.";
 "secretsApprovalCannotConfirmNoPassword" = "لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا لا يعرض السماح، ولا يوجد هاتف أو Mac أو حاسوب Windows يوافق على استخدام الأسرار. ليس لحسابك في Windows كلمة مرور: عيّن واحدة من إعدادات Windows، الحسابات، خيارات تسجيل الدخول.";
+"secretsApprovalCannotConfirmNoSensor" = "لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا لا يعرض السماح، ولا يوجد هاتف أو Mac أو حاسوب Windows يوافق على استخدام الأسرار. لا يحتوي جهاز Mac هذا على مستشعر Touch ID: إذا كان بشريحة Apple، فاربط به Magic Keyboard مع Touch ID لتؤكد به.";
 "secretsApprovalChanged" = "تغيّر شيء سيستخدمه هذا الطلب، لذلك لم يُشغَّل أي شيء. يمكن لفرد الطاقم أن يطلب مرة أخرى.";
 "secretsApprovalChecked" = "كل ما جرى فحصه";
 "secretsApprovalComputer" = "على الحاسوب";
@@ -4694,6 +4723,7 @@
 "secretsBringPicks" = "حدِّد كل سر تريد جلبه";
 "secretsBringReplaces" = "موجود بالفعل في الأسرار، النسخة %1$@. حدِّده لاستبداله.";
 "secretsDeny" = "ليس الآن";
+"secretsDevicesNeedsTouchId" = "يحتاج %1$@ إلى Touch ID قبل أن يستطيع الموافقة. على Mac بشريحة Apple، اربط Magic Keyboard مع Touch ID.";
 "secretsDevicesNeedsWindowsHello" = "يحتاج %1$@ إلى Windows Hello قبل أن يستطيع الموافقة. على %1$@، اضبط رقم PIN أو بصمة أو الوجه من إعدادات Windows، الحسابات، خيارات تسجيل الدخول.";
 "secretsEnrollConfirmHere" = "سيطلب منك النظام التأكيد.";
 "secretsEnrollConfirmOn" = "لا يستطيع %2$@ التأكد من أنك أنت، لذا أكّد هذا على %1$@، الذي يطلب تأكيده الخاص.";
@@ -4705,6 +4735,7 @@
 "secretsKeySaveTitle" = "حفظ مفتاح الاسترداد المنفصل";
 "secretsMacConfirmBring" = "إعطاء مفاتيح محفوظة لبرنامج مرة واحدة لجلب الأسرار على %1$@";
 "secretsMacHomeCannotConfirm" = "لا يستطيع %2$@ التأكد من أنك أنت، لذا اسمح بهذا الاستخدام على %1$@.";
+"secretsMacNoTouchId" = "لا يستطيع هذا الـ Mac الموافقة على استخدام الأسرار حتى يتوفّر فيه Touch ID. على Mac بشريحة Apple، اربط Magic Keyboard مع Touch ID، أو اسمح بهذا الاستخدام على %1$@.";
 "secretsMacSaveOnHomeTask" = "احفظ قرارًا على %1$@. يستطيع هذا الحاسوب السماح لهذه المرة فقط أو لهذه المهمة.";
 "secretsMoveReasonApprovers" = "نقل أسرار نائب القبطان والأجهزة التي توافق إلى %1$@، مختومة بحيث لا يفتحها إلا %1$@.";
 "secretsMoveReplaceReason" = "استخدام الأسرار التي أحضرها نائب القبطان من حاسوبه السابق، واستبدال القيم المخزنة على هذا الحاسوب، وإعادة ضبط كل الأذونات المحفوظة، والاحتفاظ بالأجهزة التي توافق التي أحضرها.";
@@ -4835,6 +4866,10 @@
 "settingsAppearanceProjectLabelsDescription" = "طريقة ظهور المشاريع في الصفحة الرئيسية عند تجميع الطاقم حسب المشروع.";
 "settingsAppearanceProjectLabelsIcons" = "الأيقونات";
 "settingsAppearanceProjectLabelsNames" = "الأسماء";
+"settingsAppearanceSettingsPlace" = "مكان فتح الإعدادات";
+"settingsAppearanceSettingsPlaceCard" = "بطاقة";
+"settingsAppearanceSettingsPlaceDescription" = "كبطاقة مكبّرة فوق مربع الرسالة، أو على النافذة كلها.";
+"settingsAppearanceSettingsPlaceWindow" = "النافذة كلها";
 "settingsAppearanceSideBySide" = "عرض طرق العرض جنبًا إلى جنب في النوافذ العريضة";
 "settingsAppearanceSideBySideDescription" = "في نافذة عريضة، تظهر القائمة والبطاقة والمحادثة كأعمدة.";
 "settingsAppearanceSize" = "الحجم";
@@ -5015,6 +5050,7 @@
 "settingsAutomationStoppedWhen" = "في انتظار اختيار التكامل الخاص بها من جديد";
 "settingsAutomationSun" = "أحد";
 "settingsAutomationSunday" = "الأحد";
+"settingsAutomationTaskEventPreview" = "- (الحدث الذي بدأ المهمة)";
 "settingsAutomationThu" = "خميس";
 "settingsAutomationThursday" = "الخميس";
 "settingsAutomationTimeOfDay" = "الوقت من اليوم";
@@ -6318,6 +6354,7 @@
 "settingsPlaceWordsProjectLabels" = "أيقونات، أسماء، أسماء المشاريع، حركة الطاقم";
 "settingsPlaceWordsPurge" = "حذف, مسح, تنظيف, مساحة القرص";
 "settingsPlaceWordsReset" = "البدء من جديد, مسح, ضبط المصنع";
+"settingsPlaceWordsSettingsPlace" = "نافذة كاملة، ملء الشاشة، بطاقة الإعدادات، صفحة الإعدادات، الترس";
 "settingsPlaceWordsSize" = "تكبير, مقياس, حجم النص, أكبر, أصغر";
 "settingsPlaceWordsSound" = "صوت, صوتيات, موسيقى";
 "settingsPlaceWordsStartAtLogin" = "بدء التشغيل, تشغيل, فتح, إقلاع";
@@ -6599,6 +6636,9 @@
 "settingsProjectsNameDescription" = "يحتفظ مشروعك برمزه وسجله.";
 "settingsProjectsNameLabel" = "اسم المشروع";
 "settingsProjectsNone" = "لا توجد مشاريع بعد";
+"settingsProjectsOrganization" = "المؤسسة";
+"settingsProjectsOrganizationDescription" = "تتشارك مشاريع %1$@ مجموعة واحدة بهذا الاسم في الصفحة الرئيسية عند تجميع رسوم الطاقم المتحركة حسب المشروع. اتركه فارغًا لاستخدام %1$@.";
+"settingsProjectsOrganizationLabel" = "اسم المؤسسة";
 "settingsProjectsOrigin" = "حيث يُستضاف";
 "settingsProjectsOriginDescription" = "أدخل العنوان الذي يشير إليه مجلدك، أو اتركه فارغًا لـ%1$@.";
 "settingsProjectsOriginLabel" = "حيث يُستضاف المشروع";
@@ -6860,6 +6900,7 @@
 "settingsSecretsCrewOffNix" = "ثبّت Infinitary في إعدادات نظام NixOS بدلًا من ملف تعريف المستخدم: هذا يثبّت التأكيد.";
 "settingsSecretsCrewOffNoDesktop" = "لا يوجد في هذا الحاسوب سطح مكتب على شاشته نفسها حيث يستطيع polkit أن يسألك. فبدلًا من ذلك، أعدّ هاتفًا أو Mac أو حاسوب Windows ليوافق على استخدام الأسرار: على حاسوب يتحكم في نائب القبطان، شغّل «يوافق على استخدام الأسرار» في صف ذلك الجهاز ضمن الإعدادات ← الأجهزة.";
 "settingsSecretsCrewOffNoPassword" = "ليس لحسابك في Windows كلمة مرور، لذا لا يجد Windows ما يسألك عنه. عيّن كلمة مرور من إعدادات Windows، الحسابات، خيارات تسجيل الدخول، حيث يمكنك أيضًا ضبط Windows Hello.";
+"settingsSecretsCrewOffNoSensor" = "لا يحتوي هذا الحاسوب على مستشعر Touch ID، والأسرار لا تقبل إلا Touch ID للتأكد من أنك أنت، ولا تقبل كلمة المرور أبدًا. على Mac بشريحة Apple، اربط Magic Keyboard مع Touch ID لتؤكد به.";
 "settingsSecretsCrewOffNote" = "متوقف حتى يستطيع هذا الحاسوب التأكد من أنك أنت";
 "settingsSecretsCrewOffNoteThere" = "متوقف حتى يستطيع %1$@ التأكد من أنك أنت";
 "settingsSecretsCrewOffOther" = "شغّل Infinitary من جلسة سطح المكتب التي سجّلت الدخول إليها بنفسك، حيث يستطيع التأكد من أنك أنت.";

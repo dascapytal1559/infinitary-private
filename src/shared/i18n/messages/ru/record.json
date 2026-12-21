@@ -76,6 +76,7 @@
   "recordGoCaptain": "вы дали добро кнопкой «Запустить»",
   "recordGoFirstmate": "ваш старпом дал добро",
   "recordGoQueued": "вы поставили её в очередь, и она получит добро, когда закончится ожидание",
+  "recordGoRule": "добро дала включённая вами автоматизация",
   "recordHandoffCard": {
     "plural": "count",
     "one": "Раунд ревью {round} на версии {head} нашёл {count} вопрос к вам; приложение отправило его ревьюеру, чтобы тот задал его на карточке.",
@@ -260,6 +261,8 @@
   "recordStart": "Запустить",
   "recordStartAgain": "Запустить снова",
   "recordStarted": "{who} начал работу.",
+  "recordStartedByRule": "Запущена автоматизацией «{name}»",
+  "recordStartedByUnnamedRule": "Запущена автоматизацией",
   "recordStartedCrewmate": "Член экипажа начал работу.",
   "recordStartedCrewmateOn": "Член экипажа начал работу на модели {model}.",
   "recordStartedOn": "{who} начал работу на модели {model}.",

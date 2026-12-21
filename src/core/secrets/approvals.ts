@@ -23,6 +23,11 @@ export interface FreshAuthentication {
    * for, which names the way out. Only Windows answers it.
    */
   lacksPassword?(): Promise<boolean>;
+  /**
+   * Whether it cannot because this Mac has no Touch ID sensor and only Touch
+   * ID confirms here, which names the way out. Only a Mac answers it.
+   */
+  lacksSensor?(): Promise<boolean>;
   confirm(reason: string): Promise<boolean>;
 }
 

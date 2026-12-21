@@ -36,10 +36,15 @@ A direction is for one of these, which says who reads it:
 
 - **Everywhere**: your first mate reads it, and so does every crewmate in every project, including projects you add later.
 - **First mate only**: your first mate reads it, and no crewmate does.
+- One organization: your first mate reads it, and so does every crewmate on the tasks of projects that belong to that GitHub organization, listed under the name its group goes by on Home.
 - One project: your first mate reads it, and so does every crewmate on that project's tasks.
 
 To widen a direction you kept earlier, ask your first mate in your own words, such as "keep that rule everywhere".
 It moves the direction and keeps its history.
+Moving a direction to an organization also needs your own words or click.
+
+A direction kept for an organization stays with it when you rename the group.
+A project whose address moves to another owner stops reading it.
 
 A rule about how a project's own code is written, tested or committed is not kept as a direction.
 Your first mate has a crewmate write it into the project's own documents, so it stays with the code.
@@ -47,7 +52,7 @@ Your first mate has a crewmate write it into the project's own documents, so it 
 ## Who follows a direction
 
 - Your first mate reads every active direction, every time it works.
-- A crewmate reads the **Everywhere** directions and the directions for its task's project.
+- A crewmate reads the **Everywhere** directions, the directions for its task's project, and those for the organization that project belongs to.
 - A **First mate only** direction stays with your first mate, and no crewmate reads it.
 
 A direction in your own words is marked **Instruction**, and your crew follows it as your instruction.
@@ -55,7 +60,7 @@ One kept from anywhere else is marked **Advice**, which your crew weighs.
 No direction allows more than its own words say.
 A direction allows something, such as a step that needs no asking, only while its current wording was heard from you: in your words to your first mate, on a card, or in a task's **Crewmate** tab.
 One your first mate kept or reworded without your words guides your crew, but allows nothing on its own.
-Your first mate can also let a task go on without asking you, as far as a direction you said for its project or for **Everywhere** reaches; once you change or retire that direction, the task asks you again.
+Your first mate can also let a task go on without asking you, as far as a direction you said for its project, its organization or **Everywhere** reaches; once you change or retire that direction, the task asks you again.
 After an update from a version that did not note this, your first mate asks you once, on one card, which of your directions you said, and the ones you tick count as heard.
 
 ## See, change or retire a direction
@@ -123,7 +128,7 @@ Press **Open Knowledge** in the header of the **Knowledge** panel, or search for
 Knowledge opens on its own card, with four tabs:
 
 - **Directions**: every direction.
-  **Project** narrows the list to one scope, such as **Everywhere**, **First mate only** or one project.
+  **Project** narrows the list to one scope, such as **Everywhere**, **First mate only**, an organization or one project.
   **All projects** shows them all again.
 - **Graph**: your concepts, drawn in three dimensions.
   A solid arrow is a claim a finding makes from one idea to another, and a dashed line joins two ideas worth reading together.

@@ -23,7 +23,7 @@ source:
   "#your-phones-own-theme":
     "464efd558fc45bb5"
   "#group-the-crew-animation":
-    "ea370adce6ab81f4"
+    "c1a9736a5e3b9528"
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
@@ -165,6 +165,7 @@ Chọn **Theo máy tính**, **Theo dự án** hoặc **Không nhóm**, xếp m�
 Máy tính và các thiết bị khác của bạn giữ lựa chọn riêng, và thành viên trên một máy tính ngoài tầm với vẫn ở cùng máy tính đó.
 Ban đầu nó theo lựa chọn của máy tính của bạn.
 **Nhãn dự án** bên dưới chọn **Biểu tượng** hoặc **Tên** cho các nhóm này, và cũng là thiết lập riêng của thiết bị đó.
+Khi nhóm theo dự án, các dự án thuộc cùng một tổ chức GitHub nằm chung một nhóm quanh tên tổ chức; bấm vào tên để làm sáng thủy thủ đoàn của chúng, bấm lần nữa để làm sáng tất cả.
 
 ## Đọc thẻ trên iPhone gập đang mở {#read-a-card-on-an-open-foldable-iphone}
 

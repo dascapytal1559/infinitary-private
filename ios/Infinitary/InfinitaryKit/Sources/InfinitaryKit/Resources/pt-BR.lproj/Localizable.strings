@@ -403,6 +403,8 @@
 "automationDaysWeekdays" = "Em dias úteis";
 "automationDaysWeekends" = "Nos fins de semana";
 "automationEventsSkipped" = "Eventos ignorados";
+"automationFilterSource" = "Origem (uma palavra, vazio para qualquer uma)";
+"automationFollowUpNoTask" = "Era um acompanhamento, e nenhuma tarefa estava aberta para essa conversa, então nenhuma foi iniciada.";
 "automationKeptOffer" = "A automação agora responde a “%2$@” com “%1$@”, sem cartão - %3$@";
 "automationLooksFailing" = "Toda verificação de novos eventos falha desde %1$@, então nada novo chega ao seu imediato. Ela volta a funcionar sozinha assim que uma verificação der certo.";
 "automationLooksFailingAnswer" = "A resposta mais recente: %1$@";
@@ -414,9 +416,17 @@
 "automationPanelUnreadable" = "Não é possível ler suas automações agora.";
 "automationPanelUnreadableSummary" = "não pode ser lida";
 "automationRunAlsoSkipped" = "%1$@ ignorados";
+"automationRunByItself" = "Esta automação tratou disso sozinha, sem seu imediato.";
 "automationRunFound" = "Encontrado: %1$@";
 "automationRunSkippedState" = "Ignorado";
 "automationScreenedNote" = "Não enviado ao seu imediato: o modelo de decisão leu estes eventos como claramente fora da condição Somente se desta automação.";
+"automationSourceOneWord" = "Uma origem é uma só palavra com letras latinas, números e . _ : @ / + -, com no máximo 128 caracteres.";
+"automationStartTaskNeedsEvent" = "Só uma automação que roda quando algo acontece pode iniciar uma tarefa.";
+"automationStartTaskNeedsProject" = "Escolha o projeto a que as tarefas dela pertencem.";
+"automationStartTaskNoOnlyIf" = "Uma automação que inicia uma tarefa inicia uma para cada evento. Primeiro limpe Somente se.";
+"automationStartTaskNoRepository" = "Este projeto não tem repositório, então não pode ter uma tarefa. Escolha outro projeto.";
+"automationStartTaskUpdateApp" = "Esta automação inicia uma tarefa, o que esta versão do app não consegue mostrar. Atualize o app para alterá-la.";
+"automationStartTaskUpdateHome" = "Atualize o Infinitary no computador onde seu imediato mora antes de fazer uma automação iniciar uma tarefa.";
 "automationStartedTask" = "Iniciada ao responder à automação “%1$@”";
 "automationStartedTaskUnnamed" = "Iniciada ao responder a uma automação";
 "automationStateCompleted" = "Concluída";
@@ -424,6 +434,21 @@
 "automationStateEnabled" = "Em execução";
 "automationStateFailing" = "Com falha";
 "automationStatePaused" = "Pausada";
+"automationTaskGets" = "O tripulante recebe";
+"automationTaskKind" = "Tipo de trabalho";
+"automationTaskKindAnswer" = "Responder sem alterar nada";
+"automationTaskKindChange" = "Fazer uma alteração";
+"automationTaskMissed" = "Se o Infinitary estiver fechado ou o computador estiver em repouso, o que chegou nesse meio-tempo inicia suas tarefas quando ele voltar.";
+"automationTaskMissedThere" = "Se o Infinitary estiver fechado em %1$@ ou o computador estiver em repouso, o que chegou nesse meio-tempo inicia suas tarefas quando ele voltar.";
+"automationTaskPrompt" = "Diga ao tripulante";
+"automationTaskRules" = "Regras que a tarefa segue";
+"automationTaskRulesPlaceholder" = "Uma regra por linha";
+"automationTaskSends" = "Este pedido e o evento vão para sua assinatura de IA na conversa da nova tarefa. A tarefa começa na hora e segue as configurações do projeto.";
+"automationTaskWritePrompt" = "Escreva o que dizer ao tripulante.";
+"automationThen" = "Então";
+"automationThenFirstMate" = "Acordar seu imediato";
+"automationThenTask" = "Iniciar uma tarefa";
+"automationThenTaskNote" = "Cada evento inicia uma tarefa sozinho, sem seu imediato. Um evento posterior da mesma conversa vai para a tarefa que ainda está aberta para ela.";
 "automationWaitsFor" = "Somente se";
 "automationWaitsForNote" = "Seu imediato só age nos eventos que atendem a isto. Enquanto o filtro de eventos estiver ativado nos Ajustes, um evento que claramente não atende a isto não chega ao seu imediato e continua no histórico desta automação.";
 "automationWaitsForPlaceholder" = "Todo evento";
@@ -4343,6 +4368,7 @@
 "recordGoCaptain" = "seu Iniciar deu sinal verde";
 "recordGoFirstmate" = "seu imediato deu sinal verde";
 "recordGoQueued" = "você a colocou na fila, o que dá sinal verde quando as esperas terminarem";
+"recordGoRule" = "a automação que você ativou deu sinal verde";
 "recordHandoffDecided" = "O app enviou ao tripulante a escolha feita no cartão do revisor, depois que a revisão terminou.";
 "recordHandoffDecision" = "O app enviou ao tripulante a escolha feita no cartão do revisor.";
 "recordHandoffHeld" = "O app reteve uma entrega de revisão em %1$@ até que o tripulante pudesse recebê-la.";
@@ -4436,6 +4462,8 @@
 "recordStart" = "Iniciar";
 "recordStartAgain" = "Iniciar de novo";
 "recordStarted" = "%1$@ começou.";
+"recordStartedByRule" = "Iniciada pela automação “%1$@”";
+"recordStartedByUnnamedRule" = "Iniciada por uma automação";
 "recordStartedCrewmate" = "Um tripulante começou.";
 "recordStartedCrewmateOn" = "Um tripulante começou com %1$@.";
 "recordStartedOn" = "%2$@ começou com %1$@.";
@@ -4596,6 +4624,7 @@
 "secretsApprovalAskedApp" = "Pedido pelo próprio Infinitary, não por uma tarefa.";
 "secretsApprovalCannotConfirm" = "Este computador não consegue confirmar que é você, então não oferece Permitir, e nenhum telefone, Mac ou PC com Windows aprova usos de segredos. No Linux, o pacote .deb ou .rpm instala essa confirmação; um AppImage não consegue.";
 "secretsApprovalCannotConfirmNoPassword" = "Este computador não consegue confirmar que é você, então não oferece Permitir, e nenhum celular, Mac ou PC com Windows aprova usos de segredos. Sua conta do Windows não tem senha: defina uma em Configurações do Windows, Contas, Opções de entrada.";
+"secretsApprovalCannotConfirmNoSensor" = "Este computador não consegue confirmar que é você, então não oferece Permitir, e nenhum celular, Mac ou PC com Windows aprova usos de segredos. Este Mac não tem sensor de Touch ID: se ele tiver chip da Apple, pareie um Magic Keyboard com Touch ID para confirmar com ele.";
 "secretsApprovalChanged" = "Algo que este pedido usaria mudou, então nada foi executado. O tripulante pode pedir de novo.";
 "secretsApprovalChecked" = "Tudo o que foi verificado";
 "secretsApprovalComputer" = "No computador";
@@ -4694,6 +4723,7 @@
 "secretsBringPicks" = "Marque cada segredo que deseja trazer";
 "secretsBringReplaces" = "Já está em Segredos, versão %1$@. Marque para substituí-lo.";
 "secretsDeny" = "Agora não";
+"secretsDevicesNeedsTouchId" = "%1$@ precisa do Touch ID para poder aprovar. Em um Mac com chip da Apple, emparelhe um Magic Keyboard com Touch ID.";
 "secretsDevicesNeedsWindowsHello" = "%1$@ precisa do Windows Hello para poder aprovar. Em %1$@, configure um PIN, uma digital ou o reconhecimento facial em Configurações do Windows, Contas, Opções de entrada.";
 "secretsEnrollConfirmHere" = "O sistema vai pedir que você confirme.";
 "secretsEnrollConfirmOn" = "%2$@ não consegue confirmar que é você, então confirme isto em %1$@, que pede a própria confirmação.";
@@ -4705,6 +4735,7 @@
 "secretsKeySaveTitle" = "Salvar a chave de recuperação separada";
 "secretsMacConfirmBring" = "entregar chaves guardadas a um programa uma vez para trazer segredos em %1$@";
 "secretsMacHomeCannotConfirm" = "%2$@ não consegue confirmar que é você, então permita este uso em %1$@.";
+"secretsMacNoTouchId" = "Este Mac não pode aprovar usos de segredos até ter o Touch ID. Em um Mac com chip da Apple, emparelhe um Magic Keyboard com Touch ID, ou permita este uso em %1$@.";
 "secretsMacSaveOnHomeTask" = "Salve uma decisão em %1$@. Este computador só pode permitir desta vez ou nesta tarefa.";
 "secretsMoveReasonApprovers" = "Mudar os Segredos e os dispositivos que aprovam do seu imediato para %1$@, selados para que só %1$@ possa abri-los.";
 "secretsMoveReplaceReason" = "Usar os Segredos que seu imediato trouxe do computador anterior, substituir os valores guardados neste computador, redefinir todas as permissões salvas e manter os dispositivos que aprovam que ele trouxe.";
@@ -4835,6 +4866,10 @@
 "settingsAppearanceProjectLabelsDescription" = "Como os projetos aparecem no Início quando você agrupa a tripulação por projeto.";
 "settingsAppearanceProjectLabelsIcons" = "Ícones";
 "settingsAppearanceProjectLabelsNames" = "Nomes";
+"settingsAppearanceSettingsPlace" = "Onde os Ajustes abrem";
+"settingsAppearanceSettingsPlaceCard" = "Cartão";
+"settingsAppearanceSettingsPlaceDescription" = "Como um cartão maximizado acima da caixa de mensagem, ou na janela inteira.";
+"settingsAppearanceSettingsPlaceWindow" = "Janela inteira";
 "settingsAppearanceSideBySide" = "Mostrar as visualizações lado a lado em janelas largas";
 "settingsAppearanceSideBySideDescription" = "Em uma janela larga, a lista, o cartão e a conversa aparecem como colunas.";
 "settingsAppearanceSize" = "Tamanho";
@@ -5015,6 +5050,7 @@
 "settingsAutomationStoppedWhen" = "Aguardando a integração ser escolhida de novo";
 "settingsAutomationSun" = "Dom";
 "settingsAutomationSunday" = "Domingo";
+"settingsAutomationTaskEventPreview" = "- (o evento que iniciou a tarefa)";
 "settingsAutomationThu" = "Qui";
 "settingsAutomationThursday" = "Quinta-feira";
 "settingsAutomationTimeOfDay" = "Horário do dia";
@@ -6318,6 +6354,7 @@
 "settingsPlaceWordsProjectLabels" = "ícones, nomes, nomes de projetos, animação da tripulação";
 "settingsPlaceWordsPurge" = "apagar, excluir, limpar, espaço em disco";
 "settingsPlaceWordsReset" = "começar de novo, apagar, fábrica";
+"settingsPlaceWordsSettingsPlace" = "janela inteira, tela cheia, cartão de ajustes, página de ajustes, engrenagem";
 "settingsPlaceWordsSize" = "zoom, escala, tamanho do texto, maior, menor";
 "settingsPlaceWordsSound" = "som, áudio, música";
 "settingsPlaceWordsStartAtLogin" = "inicialização, iniciar, abrir, ligar";
@@ -6599,6 +6636,9 @@
 "settingsProjectsNameDescription" = "Seu projeto mantém a chave e o histórico.";
 "settingsProjectsNameLabel" = "Nome do projeto";
 "settingsProjectsNone" = "Ainda não há projetos";
+"settingsProjectsOrganization" = "Organização";
+"settingsProjectsOrganizationDescription" = "Os projetos de %1$@ dividem um grupo com este nome na página inicial quando a animação da tripulação está agrupada por projeto. Deixe vazio para usar %1$@.";
+"settingsProjectsOrganizationLabel" = "Nome da organização";
 "settingsProjectsOrigin" = "Onde fica";
 "settingsProjectsOriginDescription" = "Informe o endereço para onde sua pasta aponta, ou deixe vazio para %1$@.";
 "settingsProjectsOriginLabel" = "Onde o projeto fica";
@@ -6860,6 +6900,7 @@
 "settingsSecretsCrewOffNix" = "Instale o Infinitary na configuração do sistema do NixOS em vez de um perfil de usuário: isso instala a confirmação.";
 "settingsSecretsCrewOffNoDesktop" = "Este computador não tem um desktop na própria tela, onde o polkit possa perguntar a você. Em vez disso, configure um celular, Mac ou PC com Windows para aprovar usos de segredos: em um computador que controla seu imediato, ative Aprova usos de segredos na linha desse dispositivo em Ajustes → Dispositivos.";
 "settingsSecretsCrewOffNoPassword" = "Sua conta do Windows não tem senha, então o Windows não tem nada para pedir a você. Defina uma senha em Configurações do Windows, Contas, Opções de entrada, onde você também pode configurar o Windows Hello.";
+"settingsSecretsCrewOffNoSensor" = "Este computador não tem sensor de Touch ID, e Segredos só aceita o Touch ID para confirmar que é você, nunca a senha. Em um Mac com chip da Apple, emparelhe um Magic Keyboard com Touch ID para confirmar com ele.";
 "settingsSecretsCrewOffNote" = "Desativado até que este computador consiga confirmar que é você";
 "settingsSecretsCrewOffNoteThere" = "Desativado até que %1$@ consiga confirmar que é você";
 "settingsSecretsCrewOffOther" = "Abra o Infinitary pela sua própria sessão de desktop conectada, onde ele consegue confirmar que é você.";

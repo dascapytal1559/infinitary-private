@@ -24,6 +24,8 @@ source:
     "6b0171e915a198d4"
   "#project-icons":
     "2f6e5186638ce7a3"
+  "#group-projects-by-organization":
+    "4af60d96ec5e21d7"
   "#remove-a-project":
     "075fb61057ceb150"
   "#next":
@@ -291,6 +293,15 @@ Ein Projekt ohne Symbol zeigt sein Kürzel, etwa `WEB`.
 Dein erster Offizier nimmt das App-Symbol oder Favicon aus dem Repository selbst oder ein Bild, das du anhängst.
 Um es selbst zu ändern, öffne das Projekt unter **Einstellungen → Projekte** und drück in der Zeile **Symbol** auf **Ändern** oder **Entfernen**.
 Möglich sind Bilder als PNG, JPEG, WebP oder SVG.
+
+## Projekte nach Organisation gruppieren {#group-projects-by-organization}
+
+Solange **Crew-Animation nach Projekt gruppieren** an ist, teilen sich Projekte derselben GitHub-Organisation auf Home eine Gruppe, sobald zwei oder mehr von ihnen eine Crew haben.
+Der Name der Organisation steht in der Mitte der Gruppe, und jedes Projekt behält sein Symbol und seine Crew.
+Lass den Zeiger auf dem Namen ruhen oder geh mit Tab darauf, um die Crew ihrer Projekte hervorzuheben.
+Deine eigenen Projekte, die einer anderen Person und Projekte, die nicht auf GitHub liegen, behalten einen eigenen Platz.
+Um den Namen zu ändern, öffne eines ihrer Projekte unter **Einstellungen → Projekte**, gib in der Zeile **Organisation** einen Namen ein und drück auf **Speichern**, oder bitte deinen ersten Offizier darum.
+Lass das Feld leer, um den Namen der Organisation zu verwenden; auf GitHub ändert sich nichts.
 
 ## Ein Projekt entfernen {#remove-a-project}
 

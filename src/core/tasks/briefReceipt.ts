@@ -50,6 +50,10 @@ export function compactBrief(parts: readonly BriefPart[]): { text: string; refs:
       text += part;
       continue;
     }
+    if ("kept" in part) {
+      text += part.kept;
+      continue;
+    }
     const stand = standIn(part.taskId, part.eventId);
     const ref: ReceiptRef = {
       at: text.length,

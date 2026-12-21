@@ -25,6 +25,14 @@ export const AUTOMATION_PROJECT_FILES = contractChange("project-file-rules");
  */
 export const AUTOMATION_STOPPED_BY = contractChange("integration-use-on");
 
+/**
+ * A rule that starts a task (`automation-starts-a-task.md`): an older view
+ * would offer Turn on for it and say the first mate gets its prompt, so it
+ * reads the list without such a rule and is refused a change to one. The
+ * captain's turn-on is each task's go, so it is never given unseen.
+ */
+export const AUTOMATION_STARTS_TASK = contractChange("automation-starts-a-task");
+
 /** The answers that carry rules: the list, and the one rule a save, a state change or an Apply answers. */
 const RULE_ANSWERS = new Set([
   "inf:automation:list",
@@ -33,7 +41,9 @@ const RULE_ANSWERS = new Set([
   "inf:automation:apply",
 ]);
 
-type Listed = { rules?: readonly { id?: unknown; spec?: object; source?: unknown }[] };
+type Listed = {
+  rules?: readonly { id?: unknown; spec?: object; source?: unknown; startTask?: unknown }[];
+};
 
 function withoutStoppedBy(rule: unknown): unknown {
   if (!rule || typeof rule !== "object" || !("stoppedBy" in rule)) return rule;
@@ -61,14 +71,18 @@ export function automationFor(
   if (channel !== "inf:automation:list") return value;
   const times = listsChange(changes, AUTOMATION_SEVERAL_TIMES);
   const files = listsChange(changes, AUTOMATION_PROJECT_FILES);
-  if (times && files) return value;
+  const starts = listsChange(changes, AUTOMATION_STARTS_TASK);
+  if (times && files && starts) return value;
   const list = value as Listed & { files?: unknown };
   if (!list || !Array.isArray(list.rules)) return value;
   const { files: _faults, ...rest } = list;
   return {
     ...(files ? list : rest),
     rules: list.rules.filter(
-      (rule) => (times || !severalTimes(rule)) && (files || rule.source === undefined),
+      (rule) =>
+        (times || !severalTimes(rule)) &&
+        (files || rule.source === undefined) &&
+        (starts || rule.startTask === undefined),
     ),
   };
 }
@@ -82,7 +96,8 @@ const RULE_CHANGES = new Set([
 ]);
 
 /**
- * Refuses a paired view from before the change a change to a rule that runs
+ * Refuses a paired view from before the change a change to a rule it cannot
+ * show: one from a project's files, one that starts a task, or one that runs
  * at several times a day, read just as the change is made: its save would
  * keep the first time alone. Another device may add times while that view's
  * edit is open, so the list it read proves nothing.
@@ -91,18 +106,22 @@ export function keepSeveralTimes(
   channel: string,
   args: readonly unknown[],
   actor: ActionActor,
-  saved: (id: string) => { spec: AutomationSpec; source?: unknown } | undefined,
+  saved: (
+    id: string,
+  ) => { spec: AutomationSpec; source?: unknown; startTask?: unknown } | undefined,
 ): void {
   if (!RULE_CHANGES.has(channel) || actor.kind !== "captain" || !actor.view) return;
   const times = listsChange(actor.viewChanges, AUTOMATION_SEVERAL_TIMES);
   const files = listsChange(actor.viewChanges, AUTOMATION_PROJECT_FILES);
-  if (times && files) return;
+  const starts = listsChange(actor.viewChanges, AUTOMATION_STARTS_TASK);
+  if (times && files && starts) return;
   const first = args[0];
   const id = typeof first === "string" ? first : (first as { id?: string } | undefined)?.id;
   const rule = id === undefined ? undefined : saved(id);
   if (!rule) return;
   // A file rule is refused first: an older view could not show it at all.
   if (!files && rule.source !== undefined) throw new Error(m.projectFilesUpdateApp());
+  if (!starts && rule.startTask !== undefined) throw new Error(m.automationStartTaskUpdateApp());
   if (!times && severalTimes(rule)) throw new Error(m.settingsAutomationUpdateForTimes());
 }
 

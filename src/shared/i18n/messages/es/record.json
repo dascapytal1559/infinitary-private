@@ -72,6 +72,7 @@
   "recordGoCaptain": "tu Iniciar le dio luz verde",
   "recordGoFirstmate": "tu primer oficial le dio luz verde",
   "recordGoQueued": "lo pusiste en cola, lo que le da luz verde cuando terminen sus esperas",
+  "recordGoRule": "la automatización que activaste le dio luz verde",
   "recordHandoffCard": {
     "plural": "count",
     "one": "La ronda de revisión {round} en {head} encontró {count} pregunta para ti; la app se la envió al revisor para que te la haga en una tarjeta.",
@@ -243,6 +244,8 @@
   "recordStart": "Iniciar",
   "recordStartAgain": "Volver a iniciar",
   "recordStarted": "{who} empezó.",
+  "recordStartedByRule": "Iniciada por la automatización «{name}»",
+  "recordStartedByUnnamedRule": "Iniciada por una automatización",
   "recordStartedCrewmate": "Un tripulante empezó.",
   "recordStartedCrewmateOn": "Un tripulante empezó con {model}.",
   "recordStartedOn": "{who} empezó con {model}.",

@@ -22,7 +22,7 @@ class PhoneSceneSuns(val at: List<Sun>, val glow: Double) {
     /** Each project group's picture by its group id, made on the main thread for the render thread to draw. */
     data class Pictures(val images: Map<String, Bitmap> = emptyMap(), val glow: Double = 0.1) {
         fun at(roster: PhoneSceneRoster) = PhoneSceneSuns(
-            groups(roster).mapNotNull { group -> images[group.id]?.let { Sun(group.id, Pt(group.x, roster.height / 2), it) } }, glow,
+            groups(roster).mapNotNull { group -> images[group.id]?.let { Sun(group.id, roster.center(group), it) } }, glow,
         )
     }
 
@@ -71,11 +71,12 @@ class PhoneSceneSuns(val at: List<Sun>, val glow: Double) {
         fun height(image: Bitmap): Double = image.height.toDouble() / SCALE
 
         /**
-         * The widest a group's name may be drawn, in screen points: the groups sit on one row, so two names held to the
-         * distance between their centers never cover each other. 8 points keep them apart, and a touch target's 44 stay.
+         * The widest a group's name may be drawn, in screen points: two names on one line held to the distance between
+         * their centers never cover each other. 8 points keep them apart, and a touch target's 44 stay.
          */
         fun nameRoom(group: PhoneSceneRoster.Computer, roster: PhoneSceneRoster, scale: Double): Int {
-            val nearest = roster.computers.filter { it.id != group.id }.minOfOrNull { abs(it.x - group.x) }
+            val nearest = roster.computers.filter { it.id != group.id && abs(it.y - group.y) * scale < ICON_POINTS }
+                .minOfOrNull { abs(it.x - group.x) }
             val room = nearest?.let { it * scale - 8 } ?: NAME_POINTS
             return room.coerceIn(44.0, NAME_POINTS).roundToInt()
         }

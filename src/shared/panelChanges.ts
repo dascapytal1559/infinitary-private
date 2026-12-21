@@ -35,6 +35,7 @@ export const PANEL_CHANGES = {
   "project-settings": true,
   "project-move": true,
   "project-name": true,
+  "organization-name": true,
   "project-icon": [
     "not-a-setting",
     "Takes a picture file from the computer; an icon is set in Settings → Projects",
@@ -168,6 +169,7 @@ export const PANEL_CHANGES = {
   "crew-grouping": true,
   "project-labels": true,
   "side-by-side-views": true,
+  "settings-place": true,
   "left-side": true,
   "right-side": true,
   "dependency-arrows": true,

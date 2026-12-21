@@ -536,6 +536,11 @@ The appearance it hands a view carries `crewGrouping` only for a view whose hell
 A computer that controls the first mate from elsewhere keeps By project in `appearance.json`, which an older version reads, and No grouping in `crew-grouping.json` beside it, read only while the look says By computer, so an older version's later pick of By project wins (`docs/view.md`).
 Each phone keeps its own choice in its own preferences under `phone-crew-grouping` (`computer`, `project` or `none`); a phone with nothing saved, as after an update, takes the computer's choice once, and a value a later version saved that this one does not know reads as nothing saved.
 
+## Project organizations
+
+What GitHub said of each project's owner other than the person's own account, an organization or a person, and the name given to an organization (`docs/crew-orbits.md`, "Organization groups") are the `project-owners` settings row, written once the first answer arrives, so it needs no migration.
+An older build ignores the row and draws every project on its own; a row this build cannot read reads as empty, and the owners are asked for again.
+
 ## What crew labels show
 
 What crew labels show (`docs/crew-orbits.md`, "Crew labels") is the `crew-labels` settings row, written only while it is Task key or Short title; Model and Off stay the look's `showCrewModelNames`, true or false, which every older build reads.
@@ -562,6 +567,13 @@ The appearance it hands a view carries `cardView` only for a view whose hello li
 
 Showing the views side by side on wide windows (`docs/renderer.md`, "Side-by-side views") is the `side-by-side-views` settings row, written only while it is off, so a profile with nothing chosen needs no migration and an older build ignores the row and shows one view.
 The appearance it hands a view carries `sideBySideViews` only for a view whose hello lists the `side-by-side-views` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
+
+## Where Settings opens
+
+Where Settings opens (`docs/renderer.md`, "Where Settings opens") is the `settings-place` settings row, written only while it is `window`, so a profile with nothing chosen needs no migration and an older build ignores the row and opens Settings as it always did.
+A computer showing another's first mate keeps the same choice beside its own look in `settings-place.json` (`docs/view.md`), since an older version reads `appearance.json` strictly.
+The appearance it hands a view carries `settingsPlace` only for a view whose hello lists the `settings-place` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
+The phones keep their own Settings and read nothing of it.
 
 ## Side switches
 
@@ -1142,6 +1154,15 @@ A migration adds the nullable `schedules.standing_starts` column, empty on every
 It holds the rule's answers as JSON, and a value this build cannot read is treated as none.
 An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
 A view from before the change reads a rule without the answers and saves without them, which keeps them.
+
+## A rule that starts a task
+
+A migration adds the nullable `schedules.start_task` column, empty on every row, which keeps every rule waking the first mate as before (`docs/automation.md`, "A rule that starts a task").
+It holds the started task's constraints and priority as JSON; a value this build cannot read is treated as none, so the rule wakes the first mate.
+An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
+Dropping the column and removing the migration's history row reverses it; a rule that started tasks then wakes the first mate, and the tasks it started stay.
+A started task's saved origin may also carry `started`, the event's id, its sender's request id and its thread, inside JSON the timeline already holds; a build that does not know it reads the origin's rule and run as before.
+The inbox's log lines may carry `thread` and `follow_up`, which an older build reads past, so such a note wakes the rule's first mate as any note does.
 
 ## Lines carried to a rule's next notes
 

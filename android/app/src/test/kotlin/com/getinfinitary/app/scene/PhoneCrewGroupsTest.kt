@@ -1,9 +1,11 @@
 package com.getinfinitary.app.scene
 
+import com.getinfinitary.kit.PhoneBoard
 import com.getinfinitary.kit.bool
 import com.getinfinitary.kit.get
 import com.getinfinitary.kit.isNull
 import com.getinfinitary.kit.list
+import com.getinfinitary.kit.numeric
 import com.getinfinitary.kit.text
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -22,7 +24,12 @@ class PhoneCrewGroupsTest {
     @Test
     fun thePhonesGroupsMatchTheDesktopsForEachRoster() {
         val readings = SceneFixtures.readings("PhoneCrewGroups")
-        val projects = readings["projects"].list.map { PhoneCrewGroups.Project(it["id"].text!!, it["name"].text!!, it["builtIn"].bool!!) }
+        val projects = readings["projects"].list.map { project ->
+            val organization = project["organization"].takeUnless { it.isNull }
+                ?.let { PhoneBoard.Project.Organization(it["id"].text!!, it["name"].text!!) }
+            PhoneCrewGroups.Project(project["id"].text!!, project["name"].text!!, project["builtIn"].bool!!, organization)
+        }
+        for (project in projects) assertEquals(readings["units"][project.id].text, project.unit)
         val rosters = readings["rosters"].list
         assertTrue(rosters.isNotEmpty())
         for (roster in rosters) {
@@ -187,5 +194,59 @@ class PhoneCrewGroupsTest {
         for (id in listOf("website", "studio", "docs")) assertEquals("$id holds still", joined[id]!!, left[id]!!, 0.0)
         assertTrue("Billing moves in toward home", left["billing"]!! > joined["billing"]!!)
         assertTrue("Billing stays on the left", left["billing"]!! < 0)
+    }
+
+    /**
+     * The captain's ask: "the home animations to group projects by their organization". The ring an organization's projects
+     * share is the desktop's own (`organizationRing` in src/renderer/src/character/crew/projectSeats.ts).
+     */
+    @Test
+    fun anOrganizationsRingMatchesTheDesktops() {
+        val rings = SceneFixtures.readings("PhoneCrewGroups")["rings"].list
+        assertTrue(rings.isNotEmpty())
+        for (desktop in rings) {
+            val radii = desktop["radii"].list.map { it.numeric!! }
+            val ring = PhoneCrewGroups.organizationRing(radii, PhoneCrewGroups.ORGANIZATION_GAP)
+            assertEquals("$radii", desktop["ring"].numeric!!, ring.ring, 1e-6)
+            assertEquals("$radii", desktop["reach"].numeric!!, ring.reach, 1e-6)
+            assertEquals("$radii", desktop["below"].numeric!!, ring.below, 1e-6)
+            assertEquals("$radii", desktop["at"].list.size, ring.at.size)
+            for ((drawn, at) in desktop["at"].list.zip(ring.at)) {
+                assertEquals("$radii", drawn["x"].numeric!!, at.x, 1e-6); assertEquals("$radii", drawn["y"].numeric!!, at.y, 1e-6)
+            }
+        }
+    }
+
+    /**
+     * The captain's ask: "the home animations to group projects by their organization", with the approved plan's one place
+     * for a group's projects and its rule that a project joining leaves the ones already there where they were. Two of an
+     * organization's projects stand round one center, apart from each other; a third joins them without moving another
+     * project's group to its other side; one left alone has no name.
+     */
+    @Test
+    fun anOrganizationsProjectsShareOnePlace() {
+        val acme = mapOf("id" to "github.com/acme-labs", "name" to "Acme Labs")
+        val projects = listOf("website", "billing", "shop", "support", "studio").map { id ->
+            mapOf("id" to id, "name" to id, "repo" to mapOf("name" to id, "kind" to "git")) +
+                if (id in listOf("billing", "support", "studio")) mapOf("organization" to acme) else emptyMap()
+        }
+        val cache = PhoneSceneRoster.Cache()
+        fun read(crew: List<String>, revision: Int) =
+            cache.read(SceneBoards.board(revision, crew.map { task("$it-1", it) }, projects), emptyList(), "Mac", true, 1, revision, "project", null)
+        assertTrue("One project alone is not a group", read(listOf("website", "billing", "shop"), 1).organizations.isEmpty())
+        val two = read(listOf("website", "billing", "shop", "support"), 2)
+        val group = two.organizations.single()
+        assertEquals("Acme Labs", group.name)
+        assertEquals(listOf("project:billing", "project:support"), group.members)
+        val pair = two.computers.filter { it.id in group.members }.map(two::center)
+        assertEquals(group.x, pair[0].x, 1e-6); assertEquals(group.x, pair[1].x, 1e-6)
+        assertTrue("The first project stands at the ring's top", pair[0].y < two.height / 2)
+        assertTrue(pair[1].y > two.height / 2)
+        assertEquals("Four busy projects take three places", 3, two.sides.size)
+
+        val sides = two.sides
+        val three = read(listOf("website", "billing", "shop", "support", "studio"), 3)
+        assertEquals(listOf("project:billing", "project:support", "project:studio"), three.organizations.single().members)
+        for ((id, at) in sides) assertTrue("$id keeps its side", three.sides[id]!! * at > 0)
     }
 }

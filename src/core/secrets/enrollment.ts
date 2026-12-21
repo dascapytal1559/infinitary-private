@@ -1,15 +1,27 @@
 import type { SecretEnrollInput } from "@shared/secrets";
 import { escapeCardText } from "../orchestrator/cardText";
 import { approvalCode } from "./approvals";
+import type { ApproverNeed } from "./approverKey";
 import type { ApprovalDevice } from "./authority";
 
-/** Asked devices that keep no key yet and what they need first (`SecretEnrollInput.cannot`), for their row. */
+/** What an offer says its device needs before it can keep a key; undefined for one with a key. */
+function neededBy(input: SecretEnrollInput): ApproverNeed | undefined {
+  return input.needsTouchId ? "touch-id" : input.cannot;
+}
+
+/** An offer's fields in place of a key, for a device that needs `need` first. */
+export function needOffer(need: ApproverNeed): Pick<SecretEnrollInput, "cannot" | "needsTouchId"> {
+  return need === "touch-id" ? { needsTouchId: true } : { cannot: need };
+}
+
+/** Asked devices that keep no key yet and what they need first (`neededBy`), for their row. */
 export class ApproverNeeds {
-  private readonly needs = new Map<string, "windows-hello">();
+  private readonly needs = new Map<string, ApproverNeed>();
 
   /** The row's need for one asked device, spread into its entry. */
   of(paired: string) {
     const needs = this.needs.get(paired);
+    if (needs === "touch-id") return { needsTouchId: true as const };
     return needs ? { needs } : {};
   }
 
@@ -20,8 +32,9 @@ export class ApproverNeeds {
    */
   heard(paired: string, input: SecretEnrollInput, asked: boolean): boolean {
     if (input.key !== undefined) return this.needs.delete(paired);
-    if (!asked || !input.cannot || input.cannot === this.needs.get(paired)) return false;
-    this.needs.set(paired, input.cannot);
+    const needed = neededBy(input);
+    if (!asked || !needed || needed === this.needs.get(paired)) return false;
+    this.needs.set(paired, needed);
     return true;
   }
 

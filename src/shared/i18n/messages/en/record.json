@@ -68,6 +68,7 @@
   "recordGoCaptain": "your Start gave it the go",
   "recordGoFirstmate": "your first mate gave it the go",
   "recordGoQueued": "you queued it, which gives it the go once its waits end",
+  "recordGoRule": "the automation you turned on gave it the go",
   "recordHandoffCard": {
     "plural": "count",
     "one": "Review round {round} at {head} found {count} question for you; the app sent it to the reviewer to ask on a card.",
@@ -226,6 +227,8 @@
   "recordStart": "Start",
   "recordStartAgain": "Start again",
   "recordStarted": "{who} started.",
+  "recordStartedByRule": "Started by the automation “{name}”",
+  "recordStartedByUnnamedRule": "Started by an automation",
   "recordStartedCrewmate": "A crewmate started.",
   "recordStartedCrewmateOn": "A crewmate started on {model}.",
   "recordStartedOn": "{who} started on {model}.",
