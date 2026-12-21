@@ -150,7 +150,7 @@ struct PhoneSettingsSheet: View {
     }
 
     /// What a message sent now says is on screen (docs/composer.md, "What is on screen"): the page, and the automation,
-    /// project, rule, concept or finding open on it. This device's own sections and Settings' list say nothing.
+    /// project, program, rule, concept or finding open on it. This device's own sections and Settings' list say nothing.
     private var onScreen: PhoneOnScreen.Place? {
         guard shown, let section, let id = section.onScreenID else { return nil }
         return PhoneOnScreen.Place(section: id, page: section.title, item: openItem(section))
@@ -164,6 +164,11 @@ struct PhoneSettingsSheet: View {
         case .projects:
             guard case .project(let id) = detail, let project = settings?.projects?.projects.first(where: { $0.id == id }) else { return nil }
             return .init(id: id, title: project.name)
+        case .programs:
+            // A computer that could not be read opens as a program does, under an id the desktop names nothing by
+            // (`COMPUTER_ID` in src/renderer/src/settings/phonePages.ts), so there the page goes alone.
+            guard case .program = detail, let program = settings?.program, !program.id.hasPrefix("computer:") else { return nil }
+            return .init(id: program.id, title: program.title)
         case .knowledge:
             guard let open = knowledgeShown else { return nil }
             return (open.tabWord ?? (card.knowledgeTitle?.open == open ? card.knowledgeTitle?.title : nil)).map { .init(id: open.item, title: $0) }
