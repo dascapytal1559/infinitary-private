@@ -74,7 +74,7 @@ export type ComputerChoiceTask = {
 
 export type ComputerChoiceInput = {
   task: ComputerChoiceTask;
-  /** The standing directions that apply to the task's project, everywhere ones included, each whole. */
+  /** The standing directions that apply to the task's project, its organization's and everywhere ones included, each whole. */
   directions: readonly string[];
   computers: readonly ComputerChoiceComputer[];
   /** The wall clock and the person's time zone the signals read; absent, no time is sent. */

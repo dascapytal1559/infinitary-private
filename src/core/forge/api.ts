@@ -78,8 +78,8 @@ export type GithubWriteInput = {
   /**
    * The captain's yes the crewmate names for a write its task would keep for
    * the captain's click (`docs/forge.md`, "A write that asks"): a heard
-   * direction's `d:` id the task's crew is served (its project's or an
-   * everywhere one), a card on Already allowed, or `standing`.
+   * direction's `d:` id the task's crew is served (its project's, its
+   * organization's or an everywhere one), a card on Already allowed, or `standing`.
    */
   allowance?: string;
   /**

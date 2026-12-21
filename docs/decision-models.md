@@ -311,7 +311,7 @@ Neither a receipt nor a draft offer is an active direction.
 `CorrectionCases` exposes bounded inspection, exact offers, verified saving recovery and agent-declared affected-work guidance through `correction_case`.
 Inspect lists the kept directions that apply to the case's project, or every kept direction when the case names none, each with its id, revision, reach and wording, so the first mate can offer new wording for the one a correction changes instead of a second rule beside it; the first mate judges whether it does, and the host matches no words.
 Inspect also names the source's project, when it has one (`sourceProject`).
-An offer names a reach - a registered project, `everywhere` or `captain` (First mate only) - and may name a second reach (INF-11646's plan, the captain's pick "Two Keep buttons: the proposed reach and one other, such as everywhere").
+An offer names a reach - a registered project, the `org:` scope of an organization a project belongs to, `everywhere` or `captain` (First mate only) - and may name a second reach (INF-11646's plan, the captain's pick "Two Keep buttons: the proposed reach and one other, such as everywhere").
 The card's question and its default Keep name the proposed reach (Keep for Harbor, Keep everywhere, Keep for your first mate only), a second Keep names the other, and Just this time stays.
 The first mate proposes the reach by what the rule is about, a judgment the wake leaves to it; a correction with no project may be offered for everywhere or First mate only, and none is invented.
 A captain's reply asking for another reach is answered by offering again on the same card.
@@ -334,7 +334,7 @@ An unchosen offer is withdrawn when its project reach disappears; a chosen save 
 A reply on an open offer's own card answers that offer and is never checked again as new input.
 The Settings purge removes every pending check and case, the first mate's asks about them and a chosen offer's card evidence, whose operation no longer names its card.
 
-Only verified saved wording reaches declared affected active tasks in the same project, or in any project or none for an Everywhere direction, whose words say it holds in every project's work, and to no task for a First mate only one, once per direction revision and recipient through the durable task inbox.
+Only verified saved wording reaches declared affected active tasks in the same project, in that organization's projects for an organization's direction, or in any project or none for an Everywhere direction, whose words say it holds in every project's work, and to no task for a First mate only one, once per direction revision and recipient through the durable task inbox.
 The owner rechecks the saved revision before each send; the first mate, not the host, decides which active work is affected and declares an explicit empty list when none is.
 Fresh, resumed and other-computer conversations continue to receive directions through the existing standing-direction owner, never draft case data.
 Existing private directions remain private, and explicit requests to keep directions retain their existing authority even when reply checks are off or fail.

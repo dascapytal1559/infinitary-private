@@ -13,7 +13,7 @@ Saving an article does not mean the captain believes it, and neither a stored cl
 
 Knowledge runs in every build, including stable.
 The panel, browser, tools, context and purge share the same service.
-A task held on another computer (`docs/helper.md`) receives its everywhere and project directions on its served turns, as a task here does once that computer reports its conversation's folds, and has the same Knowledge tools as one on this Mac: each call asks this Mac to read or write under the same actor and factual access, and nothing of the collection is kept there.
+A task held on another computer (`docs/helper.md`) receives its everywhere, organization and project directions on its served turns, as a task here does once that computer reports its conversation's folds, and has the same Knowledge tools as one on this Mac: each call asks this Mac to read or write under the same actor and factual access, and nothing of the collection is kept there.
 
 ## Where it is kept
 
@@ -158,7 +158,7 @@ Unknown is not expired, and a fulfilled condition applies to authorized work rat
 When the same wording is kept as a direction for several projects, the first mate offers once, on a card, to keep it as one Everywhere direction and retire the copies; the captain's click there is the words a widening needs.
 A revise may move a direction to another scope with the `direction` line's `scope`, keeping its id and history; widening one to Everywhere, or moving one into an organization from any other scope, needs the captain's own words or click cited with `from`, and the host refuses one without, saving nothing (`StandingDirections.change`).
 A move into an organization changes which crews hold any permission the direction gives, so it rests on the captain's yes whichever way it goes.
-A correction's Keep card offers the reach itself: its question and default Keep name the proposed reach, a project, Everywhere or First mate only, and a second Keep may offer another, such as Everywhere beside a project; the Keep pressed is the click a save at that reach cites, and while the correction's case is open the only reach it hears (`docs/decision-models.md`, "Optional reply checks").
+A correction's Keep card offers the reach itself: its question and default Keep name the proposed reach, a project, an organization, Everywhere or First mate only, and a second Keep may offer another, such as Everywhere beside a project; the Keep pressed is the click a save at that reach cites, and while the correction's case is open the only reach it hears (`docs/decision-models.md`, "Optional reply checks").
 To widen a rule kept earlier, the captain asks the first mate in their own words, such as "keep that rule everywhere"; those words cited with `from` are what the widening needs.
 No host parser, trigger store or polling schedule decides these judgments.
 
@@ -326,7 +326,7 @@ The browser reads seven catalog entries, and the app's other surfaces two more (
 | `knowledge.concepts` | twenty concepts a page, by name or as `query` ranks them, each with its findings counted |
 | `knowledge.findings` | twenty findings a page, newest first or as `query` ranks them, each with its standing, filtered to `recheck` or `differing` |
 | `knowledge.entry` | one entry whole, at its current revision or an earlier one: connections and findings for a concept, kept sources with what they read like now, checks, revisions, disagreements and declared uses |
-| `knowledge.directions` | twenty current standing directions a page for one exact scope, or `all` for "Everywhere", "First mate only" and registered projects, instructions before advice and each group newest first, with origin labels |
+| `knowledge.directions` | twenty current standing directions a page for one exact scope, or `all` for "Everywhere", "First mate only", organizations and registered projects, instructions before advice and each group newest first, with origin labels |
 | `knowledge.direction` | one direction with current metadata and twenty Knowledge edits a page, including retired directions by identifier |
 | `knowledge.refs` | the entries among up to 32 ids a card body writes, in the order asked, each with its collection, current revision and standing; an id no collection the window reads holds is left out |
 | `knowledge.uses` | what one task's work declared it used, newest first, each entry and revision once: the revision it used as that revision said it, beside the current one, at most twenty with the total |

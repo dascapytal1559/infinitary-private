@@ -82,7 +82,7 @@ Directions are instructions to weigh with the work, not data to search: they nev
 - A crewmate never writes a direction; it reports the captain's words or choice with `needs_firstmate`.
 - Project scope is exact: project directions follow the project identifier, never a matching name, and a removed project's directions do not pass to a same-name replacement.
 - First mate only directions stay private to the first mate; a crewmate receives its own project's directions, its organization's and every everywhere one, a task with no project included.
-  The captain scope's name says so ("First mate only", `CAPTAIN_SCOPE_NAME`), wherever the window shows it in the window's language, and so does the first mate's `direction` line, so an instruction meant for crewmates goes in a project's scope or everywhere (INF-1217).
+  The captain scope's name says so ("First mate only", `CAPTAIN_SCOPE_NAME`), wherever the window shows it in the window's language, and so does the first mate's `direction` line, so an instruction meant for crewmates goes in a project's scope, an organization's or everywhere (INF-1217).
   The everywhere scope is named "Everywhere" (`EVERYWHERE_SCOPE_NAME`) and reaches a project added after it was kept (#395).
 
 ## Compositions
@@ -107,7 +107,7 @@ Directions are instructions to weigh with the work, not data to search: they nev
 ## Uses
 
 - The first mate's served context: the complete directions in `directions` in each conversation's first context and again after any change, including background wakes.
-- Crewmate turns: a crewmate working in a project receives that project's and the everywhere directions once per conversation and again after a change or a fold, including a task held on another computer.
+- Crewmate turns: a crewmate working in a project receives that project's, its organization's and the everywhere directions once per conversation and again after a change or a fold, including a task held on another computer.
 - Task overrides: a direction-cited override passes the task's soft holds while its revision stands, and ends when it does not.
 - The Knowledge panel and the browser's Directions tab list active directions, captain instructions before advice, with project tags, and Ask about this drafts a question naming `d:<id>`.
 - A direction the captain chooses on a crewmate's card is saved by the first mate on that crewmate's report, without the captain typing it (`../tests/e2e/knowledge-directions.spec.ts`).
