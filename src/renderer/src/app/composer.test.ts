@@ -113,6 +113,22 @@ describe("the Settings place on a message", () => {
     resetShell();
   });
 
+  it("names the card in front, not the Settings page paged behind it", () => {
+    const send = vi.fn(async (_turn: unknown) => ({ ok: true as const }));
+    vi.stubGlobal("window", { infinitary: { conversation: { send } } });
+    useShellStore.setState({
+      cards: [card({ id: "card-fm-1", status: "ready", title: "Quota", body: "ok" })],
+      records: [{ settings: true }],
+      onScreen: { page: { section: "general", name: "General" }, item: null, removed: null },
+      inputText: "how is this going?",
+    });
+    useShellStore.getState().focusCard("card-fm-1");
+    useShellStore.getState().submit();
+    const [turn] = send.mock.calls[0] ?? [];
+    expect(turn).toMatchObject({ visibleCardId: "card-fm-1" });
+    expect(turn).not.toHaveProperty("settings");
+  });
+
   it("keeps a removed label off when the core refuses the message and the draft comes back", async () => {
     const send = vi
       .fn()
