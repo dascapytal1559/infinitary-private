@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "installed-build-journeys-own-port",
+      "reason": "Test launcher only: a journey that stands in for an installed build keeps its connection on a loopback port of its own, so it passes while Infinitary is open on the same computer. The app itself is unchanged."
+    }
+  ]
+}
