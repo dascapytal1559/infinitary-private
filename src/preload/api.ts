@@ -257,8 +257,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       removal: (repoId) => invoke("inf:repos:removal", repoId),
       remove: (repoId) =>
         readableRequest("inf:repos:remove", () => invoke("inf:repos:remove", repoId)),
-      move: (repoIds, target) =>
-        readableRequest("inf:repos:move", () => invoke("inf:repos:move", repoIds, target)),
+      move: (repoIds, target, shown) =>
+        readableRequest("inf:repos:move", () => invoke("inf:repos:move", repoIds, target, shown)),
       list: () => invoke("inf:repos:list"),
       configure: (repoId, changes) =>
         readableRequest("inf:repos:configure", () =>
@@ -591,9 +591,14 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:projects:set-icon", () =>
           invoke("inf:projects:set-icon", projectId, data === null ? null : { data }),
         ),
-      nameOrganization: (id, name) =>
-        readableRequest("inf:projects:name-organization", () =>
-          invoke("inf:projects:name-organization", id, name),
+      groups: () => invoke("inf:projects:groups"),
+      previewGroups: (ask) =>
+        readableRequest("inf:projects:groups:preview", () =>
+          invoke("inf:projects:groups:preview", ask),
+        ),
+      changeGroup: (change, shown) =>
+        readableRequest("inf:projects:groups:set", () =>
+          invoke("inf:projects:groups:set", change, { shown }),
         ),
     },
     quota: {

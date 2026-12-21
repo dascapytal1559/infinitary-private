@@ -242,7 +242,7 @@ function answeredWhileQueued(core: CrewCore, inboxIds: readonly number[]): strin
 }
 
 /**
- * The everywhere, organization and project directions a turn carries, or undefined when its
+ * The everywhere, group and project directions a turn carries, or undefined when its
  * conversation already holds the current set. A task with no project still
  * carries the everywhere ones (the captain's pick on INF-10609's review).
  * A conversation on a computer that cannot say it folded is served them

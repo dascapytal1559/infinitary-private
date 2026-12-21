@@ -1926,7 +1926,51 @@
   "settingsProjectsFolderPickerFailed": "Không thể mở trình chọn thư mục. Vui lòng thử lại.",
   "settingsProjectsFolderSave": "Lưu",
   "settingsProjectsFolderUseDefault": "Dùng mặc định",
+  "settingsProjectsGroupAdd": "Thêm nhóm",
+  "settingsProjectsGroupAddConfirm": "Thêm",
+  "settingsProjectsGroupAddMember": "Thêm vào nhóm này",
+  "settingsProjectsGroupByHand": "Đã thêm thủ công",
+  "settingsProjectsGroupByHandNew": "Đã thêm thủ công, chưa lưu",
+  "settingsProjectsGroupChoose": "Dự án, tổ chức hoặc nhóm",
+  "settingsProjectsGroupCountNamed": "Cho sự cho phép có hiệu lực trong {project}",
+  "settingsProjectsGroupDelete": "Xóa nhóm này",
+  "settingsProjectsGroupDeleteAsk": "Xóa {group}?",
+  "settingsProjectsGroupDeleteConfirm": "Xóa",
+  "settingsProjectsGroupDeleteHolds": {
+    "plural": "count",
+    "other": "Nhóm có {count} chỉ dẫn. Trước hết hãy nhờ thuyền phó chuyển hoặc ngừng chúng."
+  },
+  "settingsProjectsGroupDeleteLine": "Các dự án của nhóm vẫn giữ nguyên, chỉ không còn vòng này trên trang chủ.",
+  "settingsProjectsGroupInner": {
+    "plural": "count",
+    "other": "Nhóm, {count} dự án. Dự án mới của nhóm đó cũng vào đây."
+  },
+  "settingsProjectsGroupLeft": "Không còn thuộc tổ chức của nó. Dự án vẫn đọc các chỉ dẫn cho đến khi bạn trả lời thẻ về việc này.",
   "settingsProjectsGroupNameDescription": "Dự án của bạn vẫn giữ mã {key} và lịch sử của nó. Mỗi kho lưu trữ giữ nguyên tên riêng.",
+  "settingsProjectsGroupNameLabel": "Tên nhóm",
+  "settingsProjectsGroupNameTaken": "Một nhóm khác đã có tên này.",
+  "settingsProjectsGroupNew": "Nhóm mới",
+  "settingsProjectsGroupNotCounting": "Vào nhóm qua tổ chức của nó. Dự án đọc các chỉ dẫn, nhưng chưa có sự cho phép nào trong đó có hiệu lực ở đấy.",
+  "settingsProjectsGroupOpen": "Mở {group}",
+  "settingsProjectsGroupOrganization": {
+    "plural": "count",
+    "other": "Tổ chức, {count} dự án. Dự án mới sẽ tự vào nhóm."
+  },
+  "settingsProjectsGroupOrganizations": "Tổ chức",
+  "settingsProjectsGroupRemoveNamed": "Gỡ bỏ {name} khỏi nhóm này",
+  "settingsProjectsGroupRules": {
+    "plural": "count",
+    "other": "{count} chỉ dẫn"
+  },
+  "settingsProjectsGroupShowRules": {
+    "plural": "count",
+    "other": "Hiện {count} chỉ dẫn"
+  },
+  "settingsProjectsGroupStale": "Các chỉ dẫn mà thay đổi này tác động đã khác. Hãy đọc lại rồi lưu.",
+  "settingsProjectsGroups": "Nhóm",
+  "settingsProjectsGroupsIntro": "Nhóm là một tập hợp dự án do bạn chọn. Trang chủ vẽ thủy thủ đoàn của nhóm trong một vòng, và bạn có thể lưu chỉ dẫn cho cả nhóm.",
+  "settingsProjectsGroupsNone": "Không thuộc nhóm nào. Thêm dự án vào một nhóm trong Cài đặt → Dự án.",
+  "settingsProjectsGroupsReads": "Dự án này đọc các chỉ dẫn được lưu cho từng nhóm.",
   "settingsProjectsIcon": "Biểu tượng",
   "settingsProjectsIconChange": "Thay đổi",
   "settingsProjectsIconDescription": "Hiện ở giữa phi hành đoàn của dự án này trên trang chủ khi Nhãn dự án đặt là Biểu tượng.",
@@ -1950,9 +1994,6 @@
   "settingsProjectsNameDescription": "Dự án của bạn vẫn giữ mã và lịch sử của nó.",
   "settingsProjectsNameLabel": "Tên dự án",
   "settingsProjectsNone": "Chưa có dự án nào",
-  "settingsProjectsOrganization": "Tổ chức",
-  "settingsProjectsOrganizationDescription": "Các dự án của {owner} dùng chung một nhóm mang tên này trên trang chủ khi hình động thủy thủ đoàn được nhóm theo dự án. Để trống để dùng {owner}.",
-  "settingsProjectsOrganizationLabel": "Tên tổ chức",
   "settingsProjectsOrigin": "Nơi lưu trữ",
   "settingsProjectsOriginDescription": "Nhập địa chỉ mà thư mục của bạn trỏ tới, hoặc để trống cho {place}.",
   "settingsProjectsOriginLabel": "Nơi lưu trữ dự án",

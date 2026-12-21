@@ -35,7 +35,10 @@ export const PANEL_CHANGES = {
   "project-settings": true,
   "project-move": true,
   "project-name": true,
-  "organization-name": true,
+  "project-group": [
+    "ruling",
+    "A group's rules may give permission, so only Settings, which lists them first, or the captain's cited words change who reads them",
+  ],
   "project-icon": [
     "not-a-setting",
     "Takes a picture file from the computer; an icon is set in Settings → Projects",

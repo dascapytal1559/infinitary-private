@@ -1,7 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import type { ProjectOrganization } from "@shared/projectOrganizations";
 import type { AppDatabase } from "../storage/db";
 import {
   type ConceptBody,
@@ -75,12 +74,14 @@ export type KnowledgeDeps = {
      * each. Absent, a repository is its own project.
      */
     together?: (id: string) => string[];
+    /** Every project group a direction can be kept for (`ProjectGroups.scopes`). Absent, there is none. */
+    groups?: () => { scope: string; name: string }[];
     /**
-     * The organization the repository's project belongs to where it lives
-     * (`ProjectOrganizations.of`): a direction kept for it reaches a
-     * crewmate there. Absent, no repository belongs to one.
+     * The groups the repository's project is in, by direction scope, and
+     * whether a permission in their directions counts for it
+     * (`ProjectGroups.readingOf`). Absent, it is in none.
      */
-    organizationOf?: (id: string) => ProjectOrganization | undefined;
+    readingOf?: (id: string) => ReadonlyMap<string, boolean>;
   };
   /** Task reports a finding may cite. */
   tasks?: {
@@ -176,7 +177,7 @@ export class KnowledgeService {
       changed: () => this.changed(),
     };
     this.directions = new StandingDirections(handle);
-    this.window = new KnowledgeWindow(handle, () => this.directions.organizations());
+    this.window = new KnowledgeWindow(handle, () => this.directions.groups());
     this.writes = new KnowledgeWrites(handle);
   }
 
@@ -226,6 +227,14 @@ export class KnowledgeService {
   onChange(listener: () => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
+  }
+
+  /**
+   * Say who reads a direction changed though no direction did: a project
+   * joined or left a group, or a repository moved.
+   */
+  readersChanged(): void {
+    this.changed();
   }
 
   private changed(): void {

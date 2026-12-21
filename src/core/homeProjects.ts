@@ -1,5 +1,6 @@
 import type { FmEvent } from "@shared/events";
 import { saidLine } from "@shared/i18n/said";
+import type { KnowledgeService } from "./knowledge/knowledgeService";
 import type { CrewSupervisor } from "./orchestrator/crewSupervisor";
 import type { FirstmateAgent } from "./orchestrator/firstmateAgent";
 import { TeamQueueLeft } from "./orchestrator/teamQueueLeft";
@@ -7,6 +8,7 @@ import type { MediaProbe } from "./pi/cardImages";
 import type { TaskService } from "./tasks/taskService";
 import { ProjectChanges } from "./workspace/projectChanges";
 import { ProjectContributions } from "./workspace/projectContributions";
+import { ProjectGroups } from "./workspace/projectGroups";
 import { ProjectIcons } from "./workspace/projectIcons";
 import { ProjectOrganizations } from "./workspace/projectOrganizations";
 import { ProjectSetups } from "./workspace/projectSetups";
@@ -26,7 +28,8 @@ export function startHomeProjects({
   fileRulesOf,
   probe,
   groupedByProject,
-  owners,
+  knowledge,
+  store,
   signedInAs,
   ownerReads,
   runbooksOf,
@@ -50,8 +53,11 @@ export function startHomeProjects({
   probe: MediaProbe | undefined;
   /** Whether Settings groups the crew by project. */
   groupedByProject: () => boolean;
-  /** Where each project owner's kind and given name are kept. */
-  owners: ConstructorParameters<typeof ProjectOrganizations>[0]["store"];
+  /** The rules kept for project groups, and whoever reads them again when a group changes. */
+  knowledge: Pick<KnowledgeService, "directions" | "readersChanged" | "onChange">;
+  /** Where each project owner's kind, and the project groups, are kept. */
+  store: ConstructorParameters<typeof ProjectOrganizations>[0]["store"] &
+    ConstructorParameters<typeof ProjectGroups>[0]["store"];
   signedInAs: ConstructorParameters<typeof ProjectOrganizations>[0]["signedInAs"];
   ownerReads: ConstructorParameters<typeof ProjectOrganizations>[0]["reads"];
   /** How many runbooks a repository's own folder brings, which arrive off where it moves. */
@@ -84,6 +90,45 @@ export function startHomeProjects({
       notify({ facts: { kind: "project-change", outcome, title: line.text } });
     },
   });
+  const projectOrganizations = new ProjectOrganizations({
+    projects: tasks.projects,
+    repos,
+    store,
+    signedInAs,
+    reads: ownerReads,
+    changed: () => projectGroups.reconcile(),
+  });
+  const projectGroups = new ProjectGroups({
+    projects: tasks.projects,
+    repos,
+    store,
+    organizationOf: (projectId) => projectOrganizations.of(projectId),
+    organizationOfRepository: (repoId) => projectOrganizations.ofRepository(repoId),
+    rules: () => knowledge.directions.keptForGroups(),
+    changed: () => {
+      tasks.invalidatePresentation("projects");
+      knowledge.readersChanged();
+    },
+    card: (id) => supervisor.cards.get(id),
+    raise: (card) => supervisor.cards.hostCards.raiseHostCard(card),
+    withdraw: (id, reason) => supervisor.cards.hostCards.withdrawHostCard(id, reason),
+    note: (fact, outcome) => {
+      const line = saidLine(fact);
+      broadcastEvent({ type: "firstmate_note", ...line });
+      notify({ facts: { kind: "project-change", outcome, title: line.text } });
+    },
+  });
+  projectGroups.carry();
+  knowledge.onChange(() => projectGroups.reconcile());
+  repos.onProjects(() =>
+    // The write that says so may still be inside its transaction.
+    queueMicrotask(() => {
+      void projectOrganizations.read();
+      projectGroups.reconcile();
+      // A repository that moved reads its new project's rules, whether or not a group changed.
+      knowledge.readersChanged();
+    }),
+  );
   const projectSetups = new ProjectSetups({
     repos,
     devices,
@@ -114,6 +159,7 @@ export function startHomeProjects({
         fileRulesOf,
         ...(runbooksOf ? { runbooksOf } : {}),
         ...(panelsOf ? { panelsOf } : {}),
+        rulesMoved: (moving) => projectGroups.moveShifts(moving),
       }),
     raiseCard: (card) => supervisor.cards.hostCards.raiseHostCard(card),
     tell: (facts) => notify({ facts }),
@@ -135,27 +181,21 @@ export function startHomeProjects({
     shown: groupedByProject,
     tell: (facts) => notify({ facts }),
   });
-  const projectOrganizations = new ProjectOrganizations({
-    projects: tasks.projects,
-    repos,
-    store: owners,
-    signedInAs,
-    reads: ownerReads,
-    changed: () => tasks.invalidatePresentation("projects"),
-  });
   supervisor.hostOps.setProjectChange({
     apply: (arg) => {
       if (ProjectContributions.ownsOffer(arg)) void projectContributions.answer(arg);
+      else if (arg && ProjectGroups.ownsOffer(arg)) projectGroups.answer(arg, true);
       else void projectChanges.apply(arg);
     },
     decline: (arg) => {
       if (ProjectContributions.ownsOffer(arg)) projectContributions.decline(arg);
+      else if (arg && ProjectGroups.ownsOffer(arg)) projectGroups.answer(arg, false);
       else projectChanges.decline(arg);
     },
     inspect: (repoId) => projectChanges.inspect(repoId),
   });
   tasks.onChange((change) => {
-    // A new project's first crewmate is when its sun, and its organization's group, first show.
+    // A new project's first crewmate is when its sun first shows.
     if (change.events.some((event) => event.kind === "dispatched")) {
       projectIcons.ask();
       void projectOrganizations.read();
@@ -173,5 +213,6 @@ export function startHomeProjects({
     teamQueueLeft,
     projectIcons,
     projectOrganizations,
+    projectGroups,
   };
 }

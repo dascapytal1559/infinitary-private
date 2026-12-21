@@ -1,3 +1,4 @@
+import { type ProjectGroupPreview, shiftWords } from "@shared/projectGroups";
 import type { RepoMoveResult, RepoMoveTarget } from "@shared/repos";
 import type { CoreServices } from "../coreServices";
 import type { ProjectRecord } from "../storage/projectStore";
@@ -9,10 +10,13 @@ import {
 } from "../workspace/repositoryMove";
 
 type MoveServices = Pick<CoreServices, "repos" | "tasks" | "scheduler"> &
-  Partial<Pick<CoreServices, "projectRunbooks" | "projectPanels">>;
+  Partial<Pick<CoreServices, "projectRunbooks" | "projectPanels" | "projectGroups">>;
 
 function impactOf(
-  services: Pick<MoveServices, "tasks" | "scheduler" | "projectRunbooks" | "projectPanels">,
+  services: Pick<
+    MoveServices,
+    "tasks" | "scheduler" | "projectRunbooks" | "projectPanels" | "projectGroups"
+  >,
   move: RepositoryMove,
 ) {
   return moveImpact(move, {
@@ -22,7 +26,19 @@ function impactOf(
     fileRulesOf: (repoId) => services.scheduler.fileRules(repoId).length,
     runbooksOf: (repoId) => services.projectRunbooks?.countOf(repoId) ?? 0,
     panelsOf: (repoId) => services.projectPanels?.countOf(repoId) ?? 0,
+    rulesMoved: (moving) => services.projectGroups?.moveShifts(moving) ?? [],
   });
+}
+
+/** What a move would do to who reads the project groups' rules, and the digest the move itself then carries. */
+export function previewMove(
+  services: MoveServices,
+  repoIds: readonly string[],
+  target: RepoMoveTarget,
+): ProjectGroupPreview {
+  const move = services.repos.planMove(repoIds, target);
+  const impact = impactOf(services, move);
+  return { shifts: [...(impact.rules ?? [])], digest: moveFingerprint(move, impact) };
 }
 
 /**
@@ -43,8 +59,14 @@ export function moveRepositories(
   expected?: string,
 ): RepoMoveResult {
   const move = services.repos.planMove(repoIds, target);
-  if (expected !== undefined && moveFingerprint(move, impactOf(services, move)) !== expected)
+  const impact = impactOf(services, move);
+  if (expected !== undefined && moveFingerprint(move, impact) !== expected)
     throw new Error(STALE_MOVE_CARD);
+  if (expected === undefined && impact.rules?.length)
+    throw new Error(
+      // i18n-exempt: only a window from before project groups moves a repository without showing its rules
+      `Nothing moved: ${shiftWords(impact.rules)}. Update Infinitary here to see the directions and move it.`,
+    );
   let joined: ProjectRecord | undefined;
   const tasks = services.tasks.joinWithRepositories(
     {

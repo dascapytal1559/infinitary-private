@@ -74,6 +74,7 @@
   "taskNoteSameFiles": "Wersja {head} ma te same pliki co {reviewed}, więc tamtejsza recenzja i potwierdzenie ją obejmują.",
   "taskNoteStepPutOff": "Ten krok został przełożony przyciskiem „Nie teraz”. {back}.",
   "taskNoteStepPutOffNothing": "Ten krok został przełożony przyciskiem „Nie teraz”. Nic nie przywróci jego karty; „Pokaż kartę” w tym zadaniu pokaże ją ponownie.",
+  "taskOverrideDirectionElsewhere": "Twoja wytyczna d:{direction} nie jest już zgodą dla tego projektu, więc w tym zadaniu przestaje pomijać blokady: {holds}.",
   "taskOverrideDirectionGone": "Twoja wytyczna d:{direction} już nie obowiązuje, więc w tym zadaniu przestaje pomijać blokady: {holds}.",
   "taskOverrideDirectionRevised": "Twoja wytyczna d:{direction} ma nową rewizję, więc w tym zadaniu przestaje pomijać blokady: {holds}.",
   "taskOverrideDirectionTask": "Twoja wytyczna d:{direction} do końca tego zadania pomija blokady: {holds} – dopóki nie zostanie zmieniona lub wycofana: „{words}”",

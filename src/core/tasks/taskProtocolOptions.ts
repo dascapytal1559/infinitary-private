@@ -11,7 +11,7 @@ import type { ValidationEvidence } from "@shared/liveValidation";
 import type { ModelChoice } from "@shared/modelChoice";
 import type { ModelReason } from "@shared/modelReason";
 import type { Slot } from "@shared/modelSlots";
-import type { ProjectOrganization } from "@shared/projectOrganizations";
+import type { ProjectGroupRef } from "@shared/projectGroups";
 import type { RepoDelivery } from "@shared/repos";
 import type { TaskBrowserFact } from "@shared/taskBrowser";
 import type { PolicyRepo, TaskRunsOn } from "@shared/taskPolicies";
@@ -41,8 +41,8 @@ export type TaskProtocolOptions = {
       id: string,
     ): ({ name: string; delivery: RepoDelivery; autonomy: boolean } & PolicyRepo) | undefined;
   };
-  /** The organization a project belongs to where it lives; absent for a person's own project. */
-  organizationOf?: (projectId: string) => ProjectOrganization | undefined;
+  /** The group Home draws a project's crew in; absent for a project in none. */
+  groupOf?: (projectId: string) => ProjectGroupRef | undefined;
   /** The open card stack: which decision card a task waits on. */
   cards: {
     listOpen(): Card[];

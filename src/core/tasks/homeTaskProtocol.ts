@@ -36,7 +36,7 @@ export type LateTaskFacts = Partial<
     | "runsOn"
     | "place"
     | "computerMove"
-    | "organizationOf"
+    | "groupOf"
   >
 > & {
   /** The task's runs in its computer's heavy-run line, from a fresh reading. */
@@ -144,7 +144,7 @@ export function startHomeTaskProtocol({
     // And where a task runs, which the crew supervisor decides.
     cost: (record) => late.cost?.(record),
     time: (record, events, evidence) => timeOf(record, events, evidence),
-    organizationOf: (projectId) => late.organizationOf?.(projectId),
+    groupOf: (projectId) => late.groupOf?.(projectId),
     runsOn: (record) => late.runsOn?.(record),
     place: (record) => late.place?.(record),
     computerMove: (record) => late.computerMove?.(record) ?? {},

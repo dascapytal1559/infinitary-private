@@ -2579,6 +2579,118 @@
       <string>%1$ld tasks in %2$@ now build locally, without a pull request.</string>
     </dict>
   </dict>
+  <key>projectsGroupJoinedLead</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%4$@ joined %2$@ through %3$@. It already reads this direction, and any permission in it does not count there yet:</string>
+      <key>other</key>
+      <string>%4$@ joined %2$@ through %3$@. It already reads these %1$ld directions, and any permission in them does not count there yet:</string>
+    </dict>
+  </dict>
+  <key>projectsGroupLeftLead</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%4$@ is no longer in %3$@, which brought it into %2$@. It still reads this direction:</string>
+      <key>other</key>
+      <string>%4$@ is no longer in %3$@, which brought it into %2$@. It still reads these %1$ld directions:</string>
+    </dict>
+  </dict>
+  <key>projectsGroupShiftCounts</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$@ already reads %1$ld direction, and any permission in it starts to count there.</string>
+      <key>other</key>
+      <string>%2$@ already reads %1$ld directions, and any permission in them starts to count there.</string>
+    </dict>
+  </dict>
+  <key>projectsGroupShiftStarts</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$@ starts reading %1$ld direction, and any permission in it counts there.</string>
+      <key>other</key>
+      <string>%2$@ starts reading %1$ld directions, and any permission in them counts there.</string>
+    </dict>
+  </dict>
+  <key>projectsGroupShiftStartsReading</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$@ starts reading %1$ld direction. No permission in it counts there until you say yes.</string>
+      <key>other</key>
+      <string>%2$@ starts reading %1$ld directions. No permission in them counts there until you say yes.</string>
+    </dict>
+  </dict>
+  <key>projectsGroupShiftStops</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$@ stops reading %1$ld direction.</string>
+      <key>other</key>
+      <string>%2$@ stops reading %1$ld directions.</string>
+    </dict>
+  </dict>
+  <key>projectsGroupShiftStopsCounting</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$@ goes on reading %1$ld direction, but no permission in it counts there any more.</string>
+      <key>other</key>
+      <string>%2$@ goes on reading %1$ld directions, but no permission in them counts there any more.</string>
+    </dict>
+  </dict>
   <key>projectsMoveAsks</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3985,6 +4097,86 @@
       <string>%1$ld project</string>
       <key>other</key>
       <string>%1$ld projects</string>
+    </dict>
+  </dict>
+  <key>settingsProjectsGroupDeleteHolds</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>It holds %1$ld direction. Ask your first mate to move or retire it first.</string>
+      <key>other</key>
+      <string>It holds %1$ld directions. Ask your first mate to move or retire them first.</string>
+    </dict>
+  </dict>
+  <key>settingsProjectsGroupInner</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Group, %1$ld project. What it gains joins too.</string>
+      <key>other</key>
+      <string>Group, %1$ld projects. What it gains joins too.</string>
+    </dict>
+  </dict>
+  <key>settingsProjectsGroupOrganization</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Organization, %1$ld project. New ones join.</string>
+      <key>other</key>
+      <string>Organization, %1$ld projects. New ones join.</string>
+    </dict>
+  </dict>
+  <key>settingsProjectsGroupRules</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld direction</string>
+      <key>other</key>
+      <string>%1$ld directions</string>
+    </dict>
+  </dict>
+  <key>settingsProjectsGroupShowRules</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Show the direction</string>
+      <key>other</key>
+      <string>Show the %1$ld directions</string>
     </dict>
   </dict>
   <key>settingsProjectsRepositoryCount</key>

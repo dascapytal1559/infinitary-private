@@ -1625,12 +1625,12 @@
     {
       "from": "integrations",
       "to": "shared",
-      "why": "reads integration kinds and shapes and organization scopes"
+      "why": "reads integration kinds and shapes and project group scopes"
     },
     {
       "from": "knowledge",
       "to": "shared",
-      "why": "reads knowledge limits and organization scopes"
+      "why": "reads knowledge limits and project group scopes"
     },
     {
       "from": "models",

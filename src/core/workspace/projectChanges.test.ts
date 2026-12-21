@@ -292,6 +292,55 @@ describe("named project placement", () => {
   });
 });
 
+// INF-486's approved plan, "No yes changes unnoticed": moving a repository can
+// change who reads a project group's directions, so words given before the
+// captain saw which ones put up the card instead of moving it.
+describe("a move that changes who reads a project group's directions", () => {
+  it("lists them on the card, whatever words came with the ask", async () => {
+    const move: RepositoryMove = {
+      repos: [{ id: "repo-website", name: "website", from: "project-web" }],
+      sources: [{ id: "project-web", key: "WEB", name: "Web", empties: false }],
+      target: { kind: "existing", id: "project-sea", key: "SEA", name: "Sea" },
+    };
+    const raised: Omit<Card, "author" | "priority" | "status" | "createdAt">[] = [];
+    const changes = new ProjectChanges({
+      repos: { planMove: () => move } as unknown as RepoRegistry,
+      devices: () => [],
+      joining: (plan) =>
+        moveImpact(plan, {
+          tasksJoining: () => [],
+          automationsAbout: () => 0,
+          rulesMoved: () => [
+            {
+              project: { id: "repo-website", name: "website" },
+              shift: "starts",
+              rules: [{ id: "deploy", title: "Deploy on <green>" }],
+            },
+          ],
+        }),
+      raiseCard: (card) => raised.push(card),
+      tell: () => {},
+    });
+    changes.bindDispatch((async (channel: string) => {
+      throw new Error(`${channel} moved it unseen.`);
+    }) as CoreDispatch);
+    await changes.request(
+      "project-move",
+      { repoIds: ["repo-website"], project: "project-sea" },
+      {
+        kind: "firstmate",
+        wake: "captain",
+        projectWords: true,
+        evidence: "Move website into Sea",
+      },
+    );
+    expect(raised[0]?.body).toContain(
+      ">website starts reading 1 direction, and any permission in it counts there.<",
+    );
+    expect(raised[0]?.body).toContain("<li>Deploy on &lt;green&gt;</li>");
+  });
+});
+
 // INF-8221's approved plan, the project-file-rules part: a repository joining
 // a project by a move brings its rules turned off, and the move card counts
 // them, so the captain's Apply move never turns running automations off unsaid.

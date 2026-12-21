@@ -2257,6 +2257,104 @@
       <string>%1$ld tác vụ trong %2$@ hiện xây dựng cục bộ, không tạo pull request.</string>
     </dict>
   </dict>
+  <key>projectsGroupJoinedLead</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%4$@ đã vào %2$@ qua %3$@. Dự án đã đọc %1$ld chỉ dẫn, nhưng chưa có sự cho phép nào có hiệu lực ở đó:</string>
+    </dict>
+  </dict>
+  <key>projectsGroupLeftLead</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%4$@ không còn thuộc %3$@, nơi đã đưa dự án vào %2$@. Dự án vẫn đọc %1$ld chỉ dẫn:</string>
+    </dict>
+  </dict>
+  <key>projectsGroupShiftCounts</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%2$@ đã đọc %1$ld chỉ dẫn, và mọi sự cho phép trong đó bắt đầu có hiệu lực.</string>
+    </dict>
+  </dict>
+  <key>projectsGroupShiftStarts</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%2$@ bắt đầu đọc %1$ld chỉ dẫn, và mọi sự cho phép trong đó có hiệu lực.</string>
+    </dict>
+  </dict>
+  <key>projectsGroupShiftStartsReading</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%2$@ bắt đầu đọc %1$ld chỉ dẫn. Không có sự cho phép nào trong đó có hiệu lực cho đến khi bạn đồng ý.</string>
+    </dict>
+  </dict>
+  <key>projectsGroupShiftStops</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%2$@ ngừng đọc %1$ld chỉ dẫn.</string>
+    </dict>
+  </dict>
+  <key>projectsGroupShiftStopsCounting</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%2$@ vẫn đọc %1$ld chỉ dẫn, nhưng không còn sự cho phép nào trong đó có hiệu lực.</string>
+    </dict>
+  </dict>
   <key>projectsMoveAsks</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3487,6 +3585,76 @@
       <string>ld</string>
       <key>other</key>
       <string>%1$ld dự án</string>
+    </dict>
+  </dict>
+  <key>settingsProjectsGroupDeleteHolds</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>Nhóm có %1$ld chỉ dẫn. Trước hết hãy nhờ thuyền phó chuyển hoặc ngừng chúng.</string>
+    </dict>
+  </dict>
+  <key>settingsProjectsGroupInner</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>Nhóm, %1$ld dự án. Dự án mới của nhóm đó cũng vào đây.</string>
+    </dict>
+  </dict>
+  <key>settingsProjectsGroupOrganization</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>Tổ chức, %1$ld dự án. Dự án mới sẽ tự vào nhóm.</string>
+    </dict>
+  </dict>
+  <key>settingsProjectsGroupRules</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld chỉ dẫn</string>
+    </dict>
+  </dict>
+  <key>settingsProjectsGroupShowRules</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>Hiện %1$ld chỉ dẫn</string>
     </dict>
   </dict>
   <key>settingsProjectsRepositoryCount</key>

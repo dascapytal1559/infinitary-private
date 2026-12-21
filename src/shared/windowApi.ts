@@ -163,6 +163,13 @@ import type {
 } from "./preferences";
 import type { PrivateSiteChange, PrivateSitesView } from "./privateSites";
 import type { ProgramsView } from "./programs";
+import type {
+  ProjectGroupAsk,
+  ProjectGroupChange,
+  ProjectGroupChanged,
+  ProjectGroupPreview,
+  ProjectGroupsView,
+} from "./projectGroups";
 import type { ProjectPanelView } from "./projectPanels";
 import type { AuthNotice, AuthPromptView, ProviderView } from "./providers";
 import type {
@@ -488,8 +495,12 @@ export type FirstmateApi = {
     removal: (repoId: string) => Promise<RepoRemoval>;
     /** Takes the project off the list; its folder stays. Refused while tasks are on it. */
     remove: (repoId: string) => Promise<{ id: string; name: string }>;
-    /** Moves repositories into another project, keeping their settings and their tasks' keys (docs/fleet.md). */
-    move: (repoIds: string[], target: RepoMoveTarget) => Promise<RepoMoveResult>;
+    /**
+     * Moves repositories into another project, keeping their settings and
+     * their tasks' keys (docs/fleet.md). `shown` is the digest of the
+     * `projects.previewGroups` answer the person read before pressing Move.
+     */
+    move: (repoIds: string[], target: RepoMoveTarget, shown?: string) => Promise<RepoMoveResult>;
     list: () => Promise<RepoView[]>;
     configure: (repoId: string, changes: RepoPolicyPatch) => Promise<RepoView>;
     /** Apply a waiting change to the repository's own settings file, at the commit shown. */
@@ -1064,8 +1075,12 @@ export type FirstmateApi = {
     icon: (hash: string) => Promise<{ png: string } | null>;
     /** Set a project's icon from a picture's base64 bytes, or clear it with null. */
     setIcon: (projectId: string, data: string | null) => Promise<unknown>;
-    /** Name an organization's group on the home page, or give it back its owner's name with null. */
-    nameOrganization: (id: string, name: string | null) => Promise<{ name: string }>;
+    /** Every project group with who is in it, and what one may hold (docs/crew-orbits.md, "Project groups"). */
+    groups: () => Promise<ProjectGroupsView>;
+    /** What a change to the groups, or a repository's move, would do to who reads their rules. */
+    previewGroups: (ask: ProjectGroupAsk) => Promise<ProjectGroupPreview>;
+    /** Make, change or remove a group; `shown` is the digest of the preview the person saved on. */
+    changeGroup: (change: ProjectGroupChange, shown: string) => Promise<ProjectGroupChanged>;
   };
   quota: {
     snapshot: () => Promise<QuotaSnapshotView | null>;

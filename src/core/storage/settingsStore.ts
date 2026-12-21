@@ -90,6 +90,7 @@ import {
   splitSize,
   themeSchema,
 } from "@shared/preferences";
+import { type ProjectGroupRecord, projectGroupRecordsSchema } from "@shared/projectGroups";
 import { type OwnerRecords, ownerRecordsSchema } from "@shared/projectOrganizations";
 import {
   type PiModelRefView,
@@ -1061,7 +1062,19 @@ export class SettingsStore {
     this.set("release-tracking", releaseTrackingSchema.parse(record));
   }
 
-  /** What each project's owner is where it lives, and its given name (docs/crew-orbits.md, "Organization groups"). */
+  /** The project groups the person made (`ProjectGroups` is their one writer); undefined before any were kept. */
+  getProjectGroups(): ProjectGroupRecord[] | undefined {
+    const saved = this.get("project-groups");
+    if (saved === undefined || saved === null) return undefined;
+    const parsed = projectGroupRecordsSchema.safeParse(saved);
+    return parsed.success ? parsed.data : [];
+  }
+
+  setProjectGroups(records: ProjectGroupRecord[]): void {
+    this.set("project-groups", projectGroupRecordsSchema.parse(records));
+  }
+
+  /** What each project's owner is where it lives (`ProjectOrganizations`). */
   getProjectOwners(): OwnerRecords {
     const parsed = ownerRecordsSchema.safeParse(this.get("project-owners"));
     return parsed.success ? parsed.data : {};

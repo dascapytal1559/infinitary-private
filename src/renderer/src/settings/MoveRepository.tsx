@@ -1,10 +1,12 @@
 import * as m from "@shared/i18n/messages.generated";
+import type { ProjectGroupPreview } from "@shared/projectGroups";
 import type { RepoMoveResult, RepoMoveTarget, RepoView } from "@shared/repos";
 import { useState } from "react";
 import { KeyedText } from "../cards/TaskKey";
 import { Button } from "../design";
 import { FIRSTMATE_SELECT_STYLE } from "./GeneralTab";
 import type { GroupProject } from "./projectGroups";
+import { RuleShifts, useSlow } from "./RuleShifts";
 
 /** The select's value for "A project of its own" - never a task key, which is 2-4 letters or digits. */
 const OWN = "\u0000own";
@@ -16,8 +18,9 @@ const OWN = "\u0000own";
  * repository shares its project; Move then turns the line into one question
  * with Cancel focused, so Enter never moves. Its Move runs the same
  * `inf:repos:move` the move card applies, at once on the captain's click.
+ * The question names every group rule the repository starts or stops reading.
  */
-type Phase = { kind: "rest" } | { kind: "asking" } | { kind: "moving" };
+type Phase = { kind: "rest" } | { kind: "checking" } | { kind: "asking" } | { kind: "moving" };
 
 export function MoveRepository({
   repo,
@@ -39,10 +42,25 @@ export function MoveRepository({
   const own = chosen === OWN && ownOffered;
   const ready = Boolean(target) || own;
 
+  const [rules, setRules] = useState<ProjectGroupPreview | null>(null);
+  const slow = useSlow(phase.kind === "checking");
+
+  const to: RepoMoveTarget = own ? { own: true } : chosen;
+  const ask = () => {
+    setNotice(null);
+    setPhase({ kind: "checking" });
+    const asked = (found: ProjectGroupPreview | null) => {
+      setRules(found);
+      setPhase({ kind: "asking" });
+    };
+    // A first mate's computer too old to answer this keeps no groups, and Move itself says any other refusal.
+    window.infinitary.projects
+      .previewGroups({ move: { repoIds: [repo.id], target: to } })
+      .then(asked, () => asked(null));
+  };
   const move = () => {
-    const to: RepoMoveTarget = own ? { own: true } : chosen;
     setPhase({ kind: "moving" });
-    window.infinitary.repos.move([repo.id], to).then(onMoved, (caught: unknown) => {
+    window.infinitary.repos.move([repo.id], to, rules?.digest).then(onMoved, (caught: unknown) => {
       setNotice(caught instanceof Error ? caught.message : m.settingsProjectsMoveFailed());
       setPhase({ kind: "rest" });
     });
@@ -69,6 +87,7 @@ export function MoveRepository({
         {asking ? (
           <div style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)" }}>
             {question} {m.settingsProjectsMoveQuestion()}
+            {rules && rules.shifts.length > 0 && <RuleShifts shifts={rules.shifts} />}
           </div>
         ) : (
           <>
@@ -115,6 +134,7 @@ export function MoveRepository({
         <span style={{ display: "flex", gap: 8, flexShrink: 0, alignItems: "center" }}>
           <select
             value={chosen}
+            disabled={phase.kind === "checking"}
             aria-label={m.settingsProjectsMoveTarget({ name: repo.name })}
             onChange={(event) => {
               setChosen(event.target.value);
@@ -133,11 +153,9 @@ export function MoveRepository({
           <Button
             variant="secondary"
             size="sm"
-            disabled={!ready}
-            onClick={() => {
-              setNotice(null);
-              setPhase({ kind: "asking" });
-            }}
+            disabled={!ready || phase.kind === "checking"}
+            pending={slow}
+            onClick={ask}
           >
             {m.settingsProjectsMoveConfirm()}
           </Button>

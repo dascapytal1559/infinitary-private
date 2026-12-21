@@ -68,6 +68,7 @@
   "taskNoteSameFiles": "{head} 與 {reviewed} 檔案相同，因此那裡的審查和證明也涵蓋它。",
   "taskNoteStepPutOff": "你用「暫時不要」延後了此步驟。{back}。",
   "taskNoteStepPutOffNothing": "你用「暫時不要」延後了此步驟。沒有設定任何內容讓卡片回來；在此任務上按「顯示卡片」可再次顯示。",
+  "taskOverrideDirectionElsewhere": "你的指引 d:{direction} 對這個專案已不再算作同意，它在這項任務上不再越過{holds}的暫緩。",
   "taskOverrideDirectionGone": "你的指引 d:{direction} 已不再有效，它在這項任務上不再越過{holds}的暫緩。",
   "taskOverrideDirectionRevised": "你的指引 d:{direction} 有了新的修訂，它在這項任務上不再越過{holds}的暫緩。",
   "taskOverrideDirectionTask": "你的指引 d:{direction} 讓這項任務在餘下的時間裡越過{holds}的暫緩，直到它被修訂或停用：「{words}」",

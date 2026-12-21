@@ -4418,6 +4418,24 @@ projectSummaryWorking	count	count
 projectsAddressDiffers		
 projectsAddressKept		
 projectsContributionBuildLocally	count,project	count
+projectsGroupJoinedApply		
+projectsGroupJoinedChoices		
+projectsGroupJoinedCounts	group,project,rules	
+projectsGroupJoinedLater	group,project,rules	
+projectsGroupJoinedLead	count,group,organization,project	count
+projectsGroupJoinedTitle	group,project	
+projectsGroupLeftApply		
+projectsGroupLeftChoices		
+projectsGroupLeftKeep		
+projectsGroupLeftKept	group,project,rules	
+projectsGroupLeftLead	count,group,organization,project	count
+projectsGroupLeftOut	group,project,rules	
+projectsGroupLeftTitle	group,project	
+projectsGroupShiftCounts	count,project	count
+projectsGroupShiftStarts	count,project	count
+projectsGroupShiftStartsReading	count,project	count
+projectsGroupShiftStops	count,project	count
+projectsGroupShiftStopsCounting	count,project	count
 projectsHost		
 projectsMoveAfterNew	key	
 projectsMoveAfterRevive	key	
@@ -6728,7 +6746,36 @@ settingsProjectsFolderLine
 settingsProjectsFolderPickerFailed		
 settingsProjectsFolderSave		
 settingsProjectsFolderUseDefault		
+settingsProjectsGroupAdd		
+settingsProjectsGroupAddConfirm		
+settingsProjectsGroupAddMember		
+settingsProjectsGroupByHand		
+settingsProjectsGroupByHandNew		
+settingsProjectsGroupChoose		
+settingsProjectsGroupCountNamed	project	
+settingsProjectsGroupDelete		
+settingsProjectsGroupDeleteAsk	group	
+settingsProjectsGroupDeleteConfirm		
+settingsProjectsGroupDeleteHolds	count	count
+settingsProjectsGroupDeleteLine		
+settingsProjectsGroupInner	count	count
+settingsProjectsGroupLeft		
 settingsProjectsGroupNameDescription	key	
+settingsProjectsGroupNameLabel		
+settingsProjectsGroupNameTaken		
+settingsProjectsGroupNew		
+settingsProjectsGroupNotCounting		
+settingsProjectsGroupOpen	group	
+settingsProjectsGroupOrganization	count	count
+settingsProjectsGroupOrganizations		
+settingsProjectsGroupRemoveNamed	name	
+settingsProjectsGroupRules	count	count
+settingsProjectsGroupShowRules	count	count
+settingsProjectsGroupStale		
+settingsProjectsGroups		
+settingsProjectsGroupsIntro		
+settingsProjectsGroupsNone		
+settingsProjectsGroupsReads		
 settingsProjectsIcon		
 settingsProjectsIconChange		
 settingsProjectsIconDescription		
@@ -6752,9 +6799,6 @@ settingsProjectsName
 settingsProjectsNameDescription		
 settingsProjectsNameLabel		
 settingsProjectsNone		
-settingsProjectsOrganization		
-settingsProjectsOrganizationDescription	owner	
-settingsProjectsOrganizationLabel		
 settingsProjectsOrigin		
 settingsProjectsOriginDescription	place	
 settingsProjectsOriginLabel		
@@ -8073,6 +8117,7 @@ taskNoteReworkHeld	title
 taskNoteSameFiles	head,reviewed	
 taskNoteStepPutOff	back	
 taskNoteStepPutOffNothing		
+taskOverrideDirectionElsewhere	direction,holds	
 taskOverrideDirectionGone	direction,holds	
 taskOverrideDirectionRevised	direction,holds	
 taskOverrideDirectionTask	direction,holds,words	

@@ -5227,6 +5227,59 @@
         <item quantity="many">%1$s задач в проекте %2$s теперь собираются локально, без пул-реквеста.</item>
         <item quantity="other">%1$s задачи в проекте %2$s теперь собираются локально, без пул-реквеста.</item>
     </plurals>
+    <string name="projectsGroupJoinedApply">Пусть действуют</string>
+    <string name="projectsGroupJoinedChoices">«Пусть действуют» делает каждое разрешение в этих указаниях вашим «да» и там. «Не сейчас» оставляет разрешения в стороне, и позже это можно изменить в разделе «Настройки → Проекты».</string>
+    <string name="projectsGroupJoinedCounts">Разрешения из указаний группы %1$s теперь действуют в проекте %2$s: %3$s.</string>
+    <string name="projectsGroupJoinedLater">%2$s читает указания группы %1$s, и ни одно разрешение в них там не действует: %3$s.</string>
+    <plurals name="projectsGroupJoinedLead">
+        <item quantity="one">Проект %4$s попал в группу %2$s через %3$s. Он уже читает %1$s указание, но ни одно разрешение там пока не действует:</item>
+        <item quantity="few">Проект %4$s попал в группу %2$s через %3$s. Он уже читает %1$s указания, но ни одно разрешение там пока не действует:</item>
+        <item quantity="many">Проект %4$s попал в группу %2$s через %3$s. Он уже читает %1$s указаний, но ни одно разрешение там пока не действует:</item>
+        <item quantity="other">Проект %4$s попал в группу %2$s через %3$s. Он уже читает %1$s указания, но ни одно разрешение там пока не действует:</item>
+    </plurals>
+    <string name="projectsGroupJoinedTitle">Пусть разрешения группы %1$s действуют в проекте %2$s?</string>
+    <string name="projectsGroupLeftApply">Убрать из группы</string>
+    <string name="projectsGroupLeftChoices">«Убрать из группы» прекращает там действие этих указаний. «Оставить в группе» добавляет проект вручную, и каждое разрешение в них там действует.</string>
+    <string name="projectsGroupLeftKeep">Оставить в группе</string>
+    <string name="projectsGroupLeftKept">%2$s остаётся в группе %1$s и продолжает читать её указания: %3$s.</string>
+    <plurals name="projectsGroupLeftLead">
+        <item quantity="one">%4$s больше не входит в %3$s, через которую попал в группу %2$s. Он всё ещё читает %1$s указание:</item>
+        <item quantity="few">%4$s больше не входит в %3$s, через которую попал в группу %2$s. Он всё ещё читает %1$s указания:</item>
+        <item quantity="many">%4$s больше не входит в %3$s, через которую попал в группу %2$s. Он всё ещё читает %1$s указаний:</item>
+        <item quantity="other">%4$s больше не входит в %3$s, через которую попал в группу %2$s. Он всё ещё читает %1$s указания:</item>
+    </plurals>
+    <string name="projectsGroupLeftOut">%2$s больше не в группе %1$s и не читает её указания: %3$s.</string>
+    <string name="projectsGroupLeftTitle">Убрать %2$s из группы %1$s?</string>
+    <plurals name="projectsGroupShiftCounts">
+        <item quantity="one">%2$s уже читает %1$s указание, и каждое разрешение начнёт там действовать.</item>
+        <item quantity="few">%2$s уже читает %1$s указания, и каждое разрешение начнёт там действовать.</item>
+        <item quantity="many">%2$s уже читает %1$s указаний, и каждое разрешение начнёт там действовать.</item>
+        <item quantity="other">%2$s уже читает %1$s указания, и каждое разрешение начнёт там действовать.</item>
+    </plurals>
+    <plurals name="projectsGroupShiftStarts">
+        <item quantity="one">%2$s начнёт читать %1$s указание, и каждое разрешение там будет действовать.</item>
+        <item quantity="few">%2$s начнёт читать %1$s указания, и каждое разрешение там будет действовать.</item>
+        <item quantity="many">%2$s начнёт читать %1$s указаний, и каждое разрешение там будет действовать.</item>
+        <item quantity="other">%2$s начнёт читать %1$s указания, и каждое разрешение там будет действовать.</item>
+    </plurals>
+    <plurals name="projectsGroupShiftStartsReading">
+        <item quantity="one">%2$s начнёт читать %1$s указание. Ни одно разрешение там не действует, пока вы не скажете «да».</item>
+        <item quantity="few">%2$s начнёт читать %1$s указания. Ни одно разрешение там не действует, пока вы не скажете «да».</item>
+        <item quantity="many">%2$s начнёт читать %1$s указаний. Ни одно разрешение там не действует, пока вы не скажете «да».</item>
+        <item quantity="other">%2$s начнёт читать %1$s указания. Ни одно разрешение там не действует, пока вы не скажете «да».</item>
+    </plurals>
+    <plurals name="projectsGroupShiftStops">
+        <item quantity="one">%2$s перестанет читать %1$s указание.</item>
+        <item quantity="few">%2$s перестанет читать %1$s указания.</item>
+        <item quantity="many">%2$s перестанет читать %1$s указаний.</item>
+        <item quantity="other">%2$s перестанет читать %1$s указания.</item>
+    </plurals>
+    <plurals name="projectsGroupShiftStopsCounting">
+        <item quantity="one">%2$s продолжит читать %1$s указание, но ни одно разрешение там больше не будет действовать.</item>
+        <item quantity="few">%2$s продолжит читать %1$s указания, но ни одно разрешение там больше не будет действовать.</item>
+        <item quantity="many">%2$s продолжит читать %1$s указаний, но ни одно разрешение там больше не будет действовать.</item>
+        <item quantity="other">%2$s продолжит читать %1$s указания, но ни одно разрешение там больше не будет действовать.</item>
+    </plurals>
     <string name="projectsHost">хостинг проекта</string>
     <string name="projectsMoveAfterNew">Отдельный проект (%1$s)</string>
     <string name="projectsMoveAfterRevive">Снова отдельный проект (%1$s)</string>
@@ -7977,7 +8030,61 @@
     <string name="settingsProjectsFolderPickerFailed">Не удалось открыть окно выбора папки. Попробуйте снова.</string>
     <string name="settingsProjectsFolderSave">Сохранить</string>
     <string name="settingsProjectsFolderUseDefault">Использовать по умолчанию</string>
+    <string name="settingsProjectsGroupAdd">Добавить группу</string>
+    <string name="settingsProjectsGroupAddConfirm">Добавить</string>
+    <string name="settingsProjectsGroupAddMember">Добавить в эту группу</string>
+    <string name="settingsProjectsGroupByHand">Добавлен вручную</string>
+    <string name="settingsProjectsGroupByHandNew">Добавлен вручную, ещё не сохранено</string>
+    <string name="settingsProjectsGroupChoose">Проект, организация или группа</string>
+    <string name="settingsProjectsGroupCountNamed">Пусть разрешения действуют в проекте %1$s</string>
+    <string name="settingsProjectsGroupDelete">Удалить эту группу</string>
+    <string name="settingsProjectsGroupDeleteAsk">Удалить группу %1$s?</string>
+    <string name="settingsProjectsGroupDeleteConfirm">Удалить</string>
+    <plurals name="settingsProjectsGroupDeleteHolds">
+        <item quantity="one">В ней %1$s указание. Сначала попросите старпома перенести или отозвать их.</item>
+        <item quantity="few">В ней %1$s указания. Сначала попросите старпома перенести или отозвать их.</item>
+        <item quantity="many">В ней %1$s указаний. Сначала попросите старпома перенести или отозвать их.</item>
+        <item quantity="other">В ней %1$s указания. Сначала попросите старпома перенести или отозвать их.</item>
+    </plurals>
+    <string name="settingsProjectsGroupDeleteLine">Её проекты останутся как есть, только без этого кольца на главной странице.</string>
+    <plurals name="settingsProjectsGroupInner">
+        <item quantity="one">Группа, %1$s проект. То, что войдёт в неё, войдёт и сюда.</item>
+        <item quantity="few">Группа, %1$s проекта. То, что войдёт в неё, войдёт и сюда.</item>
+        <item quantity="many">Группа, %1$s проектов. То, что войдёт в неё, войдёт и сюда.</item>
+        <item quantity="other">Группа, %1$s проекта. То, что войдёт в неё, войдёт и сюда.</item>
+    </plurals>
+    <string name="settingsProjectsGroupLeft">Больше не входит в свою организацию. Он читает указания, пока вы не ответите на карточку о нём.</string>
     <string name="settingsProjectsGroupNameDescription">Ваш проект сохраняет префикс задач %1$s и свою историю. Каждый репозиторий сохраняет своё имя.</string>
+    <string name="settingsProjectsGroupNameLabel">Название группы</string>
+    <string name="settingsProjectsGroupNameTaken">Так уже называется другая группа.</string>
+    <string name="settingsProjectsGroupNew">Новая группа</string>
+    <string name="settingsProjectsGroupNotCounting">Присоединился через свою организацию. Он читает указания, но ни одно разрешение в них там пока не действует.</string>
+    <string name="settingsProjectsGroupOpen">Открыть %1$s</string>
+    <plurals name="settingsProjectsGroupOrganization">
+        <item quantity="one">Организация, %1$s проект. Новые присоединяются сами.</item>
+        <item quantity="few">Организация, %1$s проекта. Новые присоединяются сами.</item>
+        <item quantity="many">Организация, %1$s проектов. Новые присоединяются сами.</item>
+        <item quantity="other">Организация, %1$s проекта. Новые присоединяются сами.</item>
+    </plurals>
+    <string name="settingsProjectsGroupOrganizations">Организации</string>
+    <string name="settingsProjectsGroupRemoveNamed">Удалить %1$s из этой группы</string>
+    <plurals name="settingsProjectsGroupRules">
+        <item quantity="one">%1$s указание</item>
+        <item quantity="few">%1$s указания</item>
+        <item quantity="many">%1$s указаний</item>
+        <item quantity="other">%1$s указания</item>
+    </plurals>
+    <plurals name="settingsProjectsGroupShowRules">
+        <item quantity="one">Показать %1$s указание</item>
+        <item quantity="few">Показать %1$s указания</item>
+        <item quantity="many">Показать %1$s указаний</item>
+        <item quantity="other">Показать %1$s указания</item>
+    </plurals>
+    <string name="settingsProjectsGroupStale">Указания, которых это касается, изменились. Прочитайте их ещё раз и сохраните.</string>
+    <string name="settingsProjectsGroups">Группы</string>
+    <string name="settingsProjectsGroupsIntro">Группа — это набор проектов по вашему выбору. Главная страница рисует её экипаж в одном кольце, а указание можно сохранить для всей группы.</string>
+    <string name="settingsProjectsGroupsNone">Не входит ни в одну группу. Добавить его можно в разделе «Настройки → Проекты».</string>
+    <string name="settingsProjectsGroupsReads">Этот проект читает указания, сохранённые для каждой из этих групп.</string>
     <string name="settingsProjectsIcon">Значок</string>
     <string name="settingsProjectsIconChange">Изменить</string>
     <string name="settingsProjectsIconDescription">Показывается в центре экипажа этого проекта на главной странице, когда для меток проектов выбраны значки.</string>
@@ -8001,9 +8108,6 @@
     <string name="settingsProjectsNameDescription">Ваш проект сохраняет свой префикс задач и историю.</string>
     <string name="settingsProjectsNameLabel">Название проекта</string>
     <string name="settingsProjectsNone">Проектов пока нет</string>
-    <string name="settingsProjectsOrganization">Организация</string>
-    <string name="settingsProjectsOrganizationDescription">Проекты %1$s образуют на главной странице одну группу с этим названием, когда анимация экипажа сгруппирована по проектам. Оставьте пустым, чтобы использовать %1$s.</string>
-    <string name="settingsProjectsOrganizationLabel">Название организации</string>
     <string name="settingsProjectsOrigin">Где размещён</string>
     <string name="settingsProjectsOriginDescription">Введите адрес, на который указывает ваша папка, или оставьте поле пустым, если проект хранится только локально (%1$s).</string>
     <string name="settingsProjectsOriginLabel">Где размещён проект</string>
@@ -9457,6 +9561,7 @@
     <string name="taskNoteSameFiles">В версии %1$s те же файлы, что и в %2$s, поэтому ревью и подтверждение той версии распространяются и на неё.</string>
     <string name="taskNoteStepPutOff">Вы отложили этот шаг кнопкой «Не сейчас». %1$s.</string>
     <string name="taskNoteStepPutOffNothing">Вы отложили этот шаг кнопкой «Не сейчас». Ничего не настроено, чтобы вернуть карточку; «Показать карточку» в этой задаче покажет её снова.</string>
+    <string name="taskOverrideDirectionElsewhere">Ваше указание d:%1$s больше не является «да» для этого проекта, поэтому оно перестаёт снимать задержки в этой задаче: %2$s.</string>
     <string name="taskOverrideDirectionGone">Ваше указание d:%1$s больше не действует, поэтому оно перестаёт снимать задержки в этой задаче: %2$s.</string>
     <string name="taskOverrideDirectionRevised">У вашего указания d:%1$s новая редакция, поэтому оно перестаёт снимать задержки в этой задаче: %2$s.</string>
     <string name="taskOverrideDirectionTask">Ваше указание d:%1$s снимает задержки (%2$s) до конца этой задачи, пока его не изменят или не отзовут: «%3$s»</string>

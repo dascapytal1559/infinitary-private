@@ -4744,6 +4744,38 @@
     <plurals name="projectsContributionBuildLocally">
         <item quantity="other">%1$s tác vụ trong %2$s hiện xây dựng cục bộ, không tạo pull request.</item>
     </plurals>
+    <string name="projectsGroupJoinedApply">Cho có hiệu lực</string>
+    <string name="projectsGroupJoinedChoices">Cho có hiệu lực khiến mọi sự cho phép trong các chỉ dẫn này cũng là lời đồng ý của bạn ở đó. Để sau bỏ qua các sự cho phép, và bạn có thể đổi lại trong Cài đặt → Dự án.</string>
+    <string name="projectsGroupJoinedCounts">Sự cho phép trong các chỉ dẫn của %1$s nay có hiệu lực trong %2$s: %3$s.</string>
+    <string name="projectsGroupJoinedLater">%2$s đọc các chỉ dẫn của %1$s, và không có sự cho phép nào trong đó có hiệu lực ở đấy: %3$s.</string>
+    <plurals name="projectsGroupJoinedLead">
+        <item quantity="other">%4$s đã vào %2$s qua %3$s. Dự án đã đọc %1$s chỉ dẫn, nhưng chưa có sự cho phép nào có hiệu lực ở đó:</item>
+    </plurals>
+    <string name="projectsGroupJoinedTitle">Cho sự cho phép của %1$s có hiệu lực trong %2$s?</string>
+    <string name="projectsGroupLeftApply">Đưa ra khỏi nhóm</string>
+    <string name="projectsGroupLeftChoices">Đưa ra khỏi nhóm chấm dứt các chỉ dẫn này ở đó. Giữ trong nhóm thêm dự án vào nhóm theo cách thủ công, và mọi sự cho phép trong đó có hiệu lực.</string>
+    <string name="projectsGroupLeftKeep">Giữ trong nhóm</string>
+    <string name="projectsGroupLeftKept">%2$s ở lại %1$s và tiếp tục đọc các chỉ dẫn của nhóm: %3$s.</string>
+    <plurals name="projectsGroupLeftLead">
+        <item quantity="other">%4$s không còn thuộc %3$s, nơi đã đưa dự án vào %2$s. Dự án vẫn đọc %1$s chỉ dẫn:</item>
+    </plurals>
+    <string name="projectsGroupLeftOut">%2$s đã ra khỏi %1$s và không còn đọc các chỉ dẫn của nhóm: %3$s.</string>
+    <string name="projectsGroupLeftTitle">Đưa %2$s ra khỏi %1$s?</string>
+    <plurals name="projectsGroupShiftCounts">
+        <item quantity="other">%2$s đã đọc %1$s chỉ dẫn, và mọi sự cho phép trong đó bắt đầu có hiệu lực.</item>
+    </plurals>
+    <plurals name="projectsGroupShiftStarts">
+        <item quantity="other">%2$s bắt đầu đọc %1$s chỉ dẫn, và mọi sự cho phép trong đó có hiệu lực.</item>
+    </plurals>
+    <plurals name="projectsGroupShiftStartsReading">
+        <item quantity="other">%2$s bắt đầu đọc %1$s chỉ dẫn. Không có sự cho phép nào trong đó có hiệu lực cho đến khi bạn đồng ý.</item>
+    </plurals>
+    <plurals name="projectsGroupShiftStops">
+        <item quantity="other">%2$s ngừng đọc %1$s chỉ dẫn.</item>
+    </plurals>
+    <plurals name="projectsGroupShiftStopsCounting">
+        <item quantity="other">%2$s vẫn đọc %1$s chỉ dẫn, nhưng không còn sự cho phép nào trong đó có hiệu lực.</item>
+    </plurals>
     <string name="projectsHost">máy chủ dự án</string>
     <string name="projectsMoveAfterNew">Dự án riêng (%1$s)</string>
     <string name="projectsMoveAfterRevive">Trở lại làm dự án riêng (%1$s)</string>
@@ -7230,7 +7262,46 @@
     <string name="settingsProjectsFolderPickerFailed">Không thể mở trình chọn thư mục. Vui lòng thử lại.</string>
     <string name="settingsProjectsFolderSave">Lưu</string>
     <string name="settingsProjectsFolderUseDefault">Dùng mặc định</string>
+    <string name="settingsProjectsGroupAdd">Thêm nhóm</string>
+    <string name="settingsProjectsGroupAddConfirm">Thêm</string>
+    <string name="settingsProjectsGroupAddMember">Thêm vào nhóm này</string>
+    <string name="settingsProjectsGroupByHand">Đã thêm thủ công</string>
+    <string name="settingsProjectsGroupByHandNew">Đã thêm thủ công, chưa lưu</string>
+    <string name="settingsProjectsGroupChoose">Dự án, tổ chức hoặc nhóm</string>
+    <string name="settingsProjectsGroupCountNamed">Cho sự cho phép có hiệu lực trong %1$s</string>
+    <string name="settingsProjectsGroupDelete">Xóa nhóm này</string>
+    <string name="settingsProjectsGroupDeleteAsk">Xóa %1$s?</string>
+    <string name="settingsProjectsGroupDeleteConfirm">Xóa</string>
+    <plurals name="settingsProjectsGroupDeleteHolds">
+        <item quantity="other">Nhóm có %1$s chỉ dẫn. Trước hết hãy nhờ thuyền phó chuyển hoặc ngừng chúng.</item>
+    </plurals>
+    <string name="settingsProjectsGroupDeleteLine">Các dự án của nhóm vẫn giữ nguyên, chỉ không còn vòng này trên trang chủ.</string>
+    <plurals name="settingsProjectsGroupInner">
+        <item quantity="other">Nhóm, %1$s dự án. Dự án mới của nhóm đó cũng vào đây.</item>
+    </plurals>
+    <string name="settingsProjectsGroupLeft">Không còn thuộc tổ chức của nó. Dự án vẫn đọc các chỉ dẫn cho đến khi bạn trả lời thẻ về việc này.</string>
     <string name="settingsProjectsGroupNameDescription">Dự án của bạn vẫn giữ mã %1$s và lịch sử của nó. Mỗi kho lưu trữ giữ nguyên tên riêng.</string>
+    <string name="settingsProjectsGroupNameLabel">Tên nhóm</string>
+    <string name="settingsProjectsGroupNameTaken">Một nhóm khác đã có tên này.</string>
+    <string name="settingsProjectsGroupNew">Nhóm mới</string>
+    <string name="settingsProjectsGroupNotCounting">Vào nhóm qua tổ chức của nó. Dự án đọc các chỉ dẫn, nhưng chưa có sự cho phép nào trong đó có hiệu lực ở đấy.</string>
+    <string name="settingsProjectsGroupOpen">Mở %1$s</string>
+    <plurals name="settingsProjectsGroupOrganization">
+        <item quantity="other">Tổ chức, %1$s dự án. Dự án mới sẽ tự vào nhóm.</item>
+    </plurals>
+    <string name="settingsProjectsGroupOrganizations">Tổ chức</string>
+    <string name="settingsProjectsGroupRemoveNamed">Gỡ bỏ %1$s khỏi nhóm này</string>
+    <plurals name="settingsProjectsGroupRules">
+        <item quantity="other">%1$s chỉ dẫn</item>
+    </plurals>
+    <plurals name="settingsProjectsGroupShowRules">
+        <item quantity="other">Hiện %1$s chỉ dẫn</item>
+    </plurals>
+    <string name="settingsProjectsGroupStale">Các chỉ dẫn mà thay đổi này tác động đã khác. Hãy đọc lại rồi lưu.</string>
+    <string name="settingsProjectsGroups">Nhóm</string>
+    <string name="settingsProjectsGroupsIntro">Nhóm là một tập hợp dự án do bạn chọn. Trang chủ vẽ thủy thủ đoàn của nhóm trong một vòng, và bạn có thể lưu chỉ dẫn cho cả nhóm.</string>
+    <string name="settingsProjectsGroupsNone">Không thuộc nhóm nào. Thêm dự án vào một nhóm trong Cài đặt → Dự án.</string>
+    <string name="settingsProjectsGroupsReads">Dự án này đọc các chỉ dẫn được lưu cho từng nhóm.</string>
     <string name="settingsProjectsIcon">Biểu tượng</string>
     <string name="settingsProjectsIconChange">Thay đổi</string>
     <string name="settingsProjectsIconDescription">Hiện ở giữa phi hành đoàn của dự án này trên trang chủ khi Nhãn dự án đặt là Biểu tượng.</string>
@@ -7254,9 +7325,6 @@
     <string name="settingsProjectsNameDescription">Dự án của bạn vẫn giữ mã và lịch sử của nó.</string>
     <string name="settingsProjectsNameLabel">Tên dự án</string>
     <string name="settingsProjectsNone">Chưa có dự án nào</string>
-    <string name="settingsProjectsOrganization">Tổ chức</string>
-    <string name="settingsProjectsOrganizationDescription">Các dự án của %1$s dùng chung một nhóm mang tên này trên trang chủ khi hình động thủy thủ đoàn được nhóm theo dự án. Để trống để dùng %1$s.</string>
-    <string name="settingsProjectsOrganizationLabel">Tên tổ chức</string>
     <string name="settingsProjectsOrigin">Nơi lưu trữ</string>
     <string name="settingsProjectsOriginDescription">Nhập địa chỉ mà thư mục của bạn trỏ tới, hoặc để trống cho %1$s.</string>
     <string name="settingsProjectsOriginLabel">Nơi lưu trữ dự án</string>
@@ -8629,6 +8697,7 @@
     <string name="taskNoteSameFiles">%1$s có cùng các tệp với %2$s, nên lượt rà soát và bằng chứng ở đó vẫn áp dụng cho nó.</string>
     <string name="taskNoteStepPutOff">Bạn đã hoãn bước này bằng “Để sau”. %1$s.</string>
     <string name="taskNoteStepPutOffNothing">Bạn đã hoãn bước này bằng “Để sau”. Chưa đặt gì để đưa thẻ trở lại; “Hiện thẻ” trong nhiệm vụ này sẽ hiện lại thẻ.</string>
+    <string name="taskOverrideDirectionElsewhere">Chỉ dẫn d:%1$s của bạn không còn là lời đồng ý cho dự án này, nên nó ngừng vượt qua %2$s trên tác vụ này.</string>
     <string name="taskOverrideDirectionGone">Chỉ dẫn d:%1$s của bạn không còn hiệu lực, nên nó ngừng vượt qua %2$s trên tác vụ này.</string>
     <string name="taskOverrideDirectionRevised">Chỉ dẫn d:%1$s của bạn có phiên bản mới, nên nó ngừng vượt qua %2$s trên tác vụ này.</string>
     <string name="taskOverrideDirectionTask">Chỉ dẫn d:%1$s của bạn vượt qua %2$s trong phần còn lại của tác vụ này, cho đến khi được sửa đổi hoặc ngừng dùng: “%3$s”</string>

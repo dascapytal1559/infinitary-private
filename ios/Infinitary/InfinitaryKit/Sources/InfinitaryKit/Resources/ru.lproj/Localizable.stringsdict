@@ -3223,6 +3223,146 @@
       <string>%1$ld задачи в проекте %2$@ теперь собираются локально, без пул-реквеста.</string>
     </dict>
   </dict>
+  <key>projectsGroupJoinedLead</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Проект %4$@ попал в группу %2$@ через %3$@. Он уже читает %1$ld указание, но ни одно разрешение там пока не действует:</string>
+      <key>few</key>
+      <string>Проект %4$@ попал в группу %2$@ через %3$@. Он уже читает %1$ld указания, но ни одно разрешение там пока не действует:</string>
+      <key>many</key>
+      <string>Проект %4$@ попал в группу %2$@ через %3$@. Он уже читает %1$ld указаний, но ни одно разрешение там пока не действует:</string>
+      <key>other</key>
+      <string>Проект %4$@ попал в группу %2$@ через %3$@. Он уже читает %1$ld указания, но ни одно разрешение там пока не действует:</string>
+    </dict>
+  </dict>
+  <key>projectsGroupLeftLead</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%4$@ больше не входит в %3$@, через которую попал в группу %2$@. Он всё ещё читает %1$ld указание:</string>
+      <key>few</key>
+      <string>%4$@ больше не входит в %3$@, через которую попал в группу %2$@. Он всё ещё читает %1$ld указания:</string>
+      <key>many</key>
+      <string>%4$@ больше не входит в %3$@, через которую попал в группу %2$@. Он всё ещё читает %1$ld указаний:</string>
+      <key>other</key>
+      <string>%4$@ больше не входит в %3$@, через которую попал в группу %2$@. Он всё ещё читает %1$ld указания:</string>
+    </dict>
+  </dict>
+  <key>projectsGroupShiftCounts</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$@ уже читает %1$ld указание, и каждое разрешение начнёт там действовать.</string>
+      <key>few</key>
+      <string>%2$@ уже читает %1$ld указания, и каждое разрешение начнёт там действовать.</string>
+      <key>many</key>
+      <string>%2$@ уже читает %1$ld указаний, и каждое разрешение начнёт там действовать.</string>
+      <key>other</key>
+      <string>%2$@ уже читает %1$ld указания, и каждое разрешение начнёт там действовать.</string>
+    </dict>
+  </dict>
+  <key>projectsGroupShiftStarts</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$@ начнёт читать %1$ld указание, и каждое разрешение там будет действовать.</string>
+      <key>few</key>
+      <string>%2$@ начнёт читать %1$ld указания, и каждое разрешение там будет действовать.</string>
+      <key>many</key>
+      <string>%2$@ начнёт читать %1$ld указаний, и каждое разрешение там будет действовать.</string>
+      <key>other</key>
+      <string>%2$@ начнёт читать %1$ld указания, и каждое разрешение там будет действовать.</string>
+    </dict>
+  </dict>
+  <key>projectsGroupShiftStartsReading</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$@ начнёт читать %1$ld указание. Ни одно разрешение там не действует, пока вы не скажете «да».</string>
+      <key>few</key>
+      <string>%2$@ начнёт читать %1$ld указания. Ни одно разрешение там не действует, пока вы не скажете «да».</string>
+      <key>many</key>
+      <string>%2$@ начнёт читать %1$ld указаний. Ни одно разрешение там не действует, пока вы не скажете «да».</string>
+      <key>other</key>
+      <string>%2$@ начнёт читать %1$ld указания. Ни одно разрешение там не действует, пока вы не скажете «да».</string>
+    </dict>
+  </dict>
+  <key>projectsGroupShiftStops</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$@ перестанет читать %1$ld указание.</string>
+      <key>few</key>
+      <string>%2$@ перестанет читать %1$ld указания.</string>
+      <key>many</key>
+      <string>%2$@ перестанет читать %1$ld указаний.</string>
+      <key>other</key>
+      <string>%2$@ перестанет читать %1$ld указания.</string>
+    </dict>
+  </dict>
+  <key>projectsGroupShiftStopsCounting</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$@ продолжит читать %1$ld указание, но ни одно разрешение там больше не будет действовать.</string>
+      <key>few</key>
+      <string>%2$@ продолжит читать %1$ld указания, но ни одно разрешение там больше не будет действовать.</string>
+      <key>many</key>
+      <string>%2$@ продолжит читать %1$ld указаний, но ни одно разрешение там больше не будет действовать.</string>
+      <key>other</key>
+      <string>%2$@ продолжит читать %1$ld указания, но ни одно разрешение там больше не будет действовать.</string>
+    </dict>
+  </dict>
   <key>projectsMoveAsks</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -4981,6 +5121,106 @@
       <string>%1$ld проектов</string>
       <key>other</key>
       <string>%1$ld проекта</string>
+    </dict>
+  </dict>
+  <key>settingsProjectsGroupDeleteHolds</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>В ней %1$ld указание. Сначала попросите старпома перенести или отозвать их.</string>
+      <key>few</key>
+      <string>В ней %1$ld указания. Сначала попросите старпома перенести или отозвать их.</string>
+      <key>many</key>
+      <string>В ней %1$ld указаний. Сначала попросите старпома перенести или отозвать их.</string>
+      <key>other</key>
+      <string>В ней %1$ld указания. Сначала попросите старпома перенести или отозвать их.</string>
+    </dict>
+  </dict>
+  <key>settingsProjectsGroupInner</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Группа, %1$ld проект. То, что войдёт в неё, войдёт и сюда.</string>
+      <key>few</key>
+      <string>Группа, %1$ld проекта. То, что войдёт в неё, войдёт и сюда.</string>
+      <key>many</key>
+      <string>Группа, %1$ld проектов. То, что войдёт в неё, войдёт и сюда.</string>
+      <key>other</key>
+      <string>Группа, %1$ld проекта. То, что войдёт в неё, войдёт и сюда.</string>
+    </dict>
+  </dict>
+  <key>settingsProjectsGroupOrganization</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Организация, %1$ld проект. Новые присоединяются сами.</string>
+      <key>few</key>
+      <string>Организация, %1$ld проекта. Новые присоединяются сами.</string>
+      <key>many</key>
+      <string>Организация, %1$ld проектов. Новые присоединяются сами.</string>
+      <key>other</key>
+      <string>Организация, %1$ld проекта. Новые присоединяются сами.</string>
+    </dict>
+  </dict>
+  <key>settingsProjectsGroupRules</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld указание</string>
+      <key>few</key>
+      <string>%1$ld указания</string>
+      <key>many</key>
+      <string>%1$ld указаний</string>
+      <key>other</key>
+      <string>%1$ld указания</string>
+    </dict>
+  </dict>
+  <key>settingsProjectsGroupShowRules</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Показать %1$ld указание</string>
+      <key>few</key>
+      <string>Показать %1$ld указания</string>
+      <key>many</key>
+      <string>Показать %1$ld указаний</string>
+      <key>other</key>
+      <string>Показать %1$ld указания</string>
     </dict>
   </dict>
   <key>settingsProjectsRepositoryCount</key>

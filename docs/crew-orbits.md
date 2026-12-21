@@ -250,33 +250,42 @@ Grouped by computer, the stage keeps its two wings of at most five other compute
 
 `projectSeats.test.ts` holds a busy home on one page at three window sizes, every group clear of the others, a group joining a crowded room, and the second page past 16 seats.
 
-## Organization groups
+## Project groups
 
-Grouped by project, two or more projects with crew that belong to the same organization where they live draw as one group (the captain's ask on INF-381: "what I would want is the home animations to group projects by their organization").
-Their crews ring one center, 26 px of air between them and the first at the top (`organizationRing`), with a faint ring through their centers, a wash of light behind them and the organization's name in the middle, or beneath when the ring has no room for it (`organizationMarks.tsx`).
+A project group is a collection the person makes and saves: projects added by hand, GitHub organizations, each a shortcut that brings all its projects and later ones, and other groups, whose projects are its own too (the captain's INF-486: "we can manually create a collection of projects", with the answer "Several groups, and groups inside groups").
+Grouped by project, two or more projects of one group with crew draw together (their ask on INF-381).
+Their crews ring one center, 26 px of air between them and the first at the top (`organizationRing`), with a faint ring through their centers, a wash of light behind them and the group's name in the middle, or beneath when the ring has no room for it (`organizationMarks.tsx`).
 Each project keeps its own sun, crew, summary and focus.
 
 - **One seat.**
   The group takes one seat on the ellipse, the seat its first project with crew holds, so on a page it counts as one.
-- **Which organization.**
-  The organization is the owner in the address of the project's first GitHub repository (`forgeOf`).
+- **What a group holds.**
+  `ProjectGroups` (`src/core/workspace/projectGroups.ts`) is the one writer of the `project-groups` settings row.
+  A project may be in several groups, and a group may hold groups, however deep; one that would end up inside itself is refused.
+  Scratch, the personal workspace and a removed project never join one.
+- **Which ring.**
+  A project draws in one ring (`ringOf`): of the groups that hold it directly, one around another gives way to the group inside, and then the first it joined wins.
+- **Who stands alone.**
+  A project in no group, and a group's project while no other of its projects has crew.
+  The middle project sits with the first mate, whatever its groups.
+- **Organizations.**
+  A project's organization is the owner in the address of its first GitHub repository (`forgeOf`).
   The login of the app's own sign-in on GitHub says which owner is the person's own account, with nothing asked.
   An address does not say whether any other owner is an organization or a person, so `ProjectOrganizations` (`src/core/workspace/projectOrganizations.ts`) asks GitHub once for each of those, through that sign-in, and keeps the answer in the `project-owners` settings row.
-  Until GitHub has answered, its projects stand alone.
-- **Who stands alone.**
-  The person's own account, another person's account, a project with no GitHub address, and an organization's project while no other of its projects has crew.
-  The middle project sits with the first mate, whatever its organization.
-- **The name** starts as the owner's, as GitHub spells it, and is the person's to change: **Organization** on a project's page in Settings → Projects, or the first mate's `organization-name` change when asked.
-  An empty name gives back the owner's.
-  It reaches every project of that organization, and nothing changes where the projects live.
-- **Its rules.**
-  A standing direction can be kept for the organization, read by the first mate and the crew of each project that belongs to it ([knowledge.md](knowledge.md), "Collections and who reads them").
+  An organization makes no group by itself.
+  The first start that keeps groups carries each organization the app already grouped into a group with its id, name and projects (`carry`).
+- **Changing one.**
+  Settings → Projects holds a Groups box and a page for each group (design skill `components/projects/ProjectGroups`), and the first mate's `project-group` change does the same when asked.
+  The name reaches every place the group shows, and nothing changes where the projects live.
+- **Its directions.**
+  A standing direction can be kept for a group, read by the first mate and the crew of each project in it.
+  A change to who reads one is shown before it is saved ([knowledge.md](knowledge.md), "A project group's directions").
 - **Lighting.**
   Pointing at the name, or Tab to it, lights its projects' crew and dims the rest (`focusLight.ts`, `among`).
   On a phone a press on the name does, and a second press lights everyone again.
 
-The board's project carries the answer as `organization`, its id and its name (`src/shared/contract-changes/project-organizations.md`), which each phone reads; a phone seats the group as one place in its row ([ios.md](ios.md) and [android.md](android.md)).
-`projectOrganizations.test.ts` holds who is an organization and its name, `crewGroups.test.ts` the one seat and the light, `tests/browser/crew-organizations.test.ts` the group on Home and its name from the keyboard, and the phones replay the ring and the seats (`PhoneCrewGroups.generated.json`).
+The board's project carries the group that rings it as `organization`, its id and its name (`src/shared/contract-changes/project-groups.md`), which each phone reads; a phone seats the group as one place in its row ([ios.md](ios.md) and [android.md](android.md)) and changes no group.
+`projectGroups.test.ts` holds what a group holds, its ring and who reads its directions, `projectOrganizations.test.ts` who is an organization, `crewGroups.test.ts` the one seat and the light, `tests/browser/crew-organizations.test.ts` the group on Home, `tests/e2e/project-groups.spec.ts` making one from the keyboard, and the phones replay the ring and the seats (`PhoneCrewGroups.generated.json`).
 
 ## Project suns
 

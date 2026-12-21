@@ -1,6 +1,5 @@
 import { cardBodyMarkup } from "@shared/cardBodyMarkup";
 import { setCurrentLanguage } from "@shared/i18n/current";
-import type { ProjectOrganization } from "@shared/projectOrganizations";
 import type { WorkShape } from "@shared/routingPolicy";
 import { DomUtils, parseDocument } from "htmlparser2";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -34,13 +33,14 @@ async function fixture() {
   const crewmate = fakeCrewmate();
   const h = setup(crewmate);
   const projects = [{ id: "sample-project", name: "Sample project", path: "/projects/sample" }];
-  // The GitHub organization each project belongs to, as ProjectOrganizations answers it.
-  const organizations = new Map<string, ProjectOrganization>();
+  // The groups each project reads the rules of, as ProjectGroups answers it.
+  const reading = new Map<string, ReadonlyMap<string, boolean>>();
   const knowledge = new KnowledgeService({
     projects: {
       get: (id) => projects.find((p) => p.id === id),
       list: () => projects,
-      organizationOf: (id) => organizations.get(id),
+      groups: () => [{ scope: "org:github.com/acme-labs", name: "Acme Labs" }],
+      readingOf: (id) => reading.get(id) ?? new Map(),
     },
   });
   const consumer = new CorrectionConsumer({
@@ -67,9 +67,8 @@ async function fixture() {
     supervisor: h.supervisor,
     now: () => 1_000,
     project: (id: string) => projects.find((p) => p.id === id),
-    organization: (scope: string) =>
-      knowledge.directions.organizations().find((organization) => organization.scope === scope)
-        ?.name,
+    group: (scope: string) =>
+      knowledge.directions.groups().find((group) => group.scope === scope)?.name,
     newDirectionId: () => knowledge.directions.newId(),
     direction: (id: string) => {
       const read = knowledge.directions.read({ id: id.replace(/^d:/, "") });
@@ -128,7 +127,7 @@ async function fixture() {
     consumer,
     knowledge,
     projects,
-    organizations,
+    reading,
     text,
     inputId,
     offer,
@@ -1308,17 +1307,17 @@ describe("where a kept correction applies", () => {
     );
   });
 
-  // INF-381's approved plan, "Keep a rule for one organization": only that
-  // organization's projects hear its rule, so a kept correction there guides
-  // running work in its projects and no other project's.
-  it("guides running work in an organization's projects, and no other project's, for an organization keep", async () => {
+  // INF-381's approved plan, "Keep a rule for one organization", and INF-483's
+  // for any project group: only that group's projects hear its rule, so a kept
+  // correction there guides running work in its projects and no other project's.
+  it("guides running work in a group's projects, and no other project's, for a group keep", async () => {
     const h = await fixture();
-    const acme = { id: "github.com/acme-labs", name: "Acme Labs" };
+    const scope = "org:github.com/acme-labs";
     const { repo: storefront } = await h.repos.setup({ kind: "init", name: "storefront" });
     const { repo: garden } = await h.repos.setup({ kind: "init", name: "garden" });
     for (const repo of [storefront, garden])
       h.projects.push({ id: repo.id, name: repo.name, path: repo.path });
-    h.organizations.set(storefront.id, acme);
+    h.reading.set(storefront.id, new Map([[scope, true]]));
     const member = await h.supervisor.intake.commission({
       title: "Review the storefront",
       intent: intentOf("Review the storefront's scope."),
@@ -1330,7 +1329,6 @@ describe("where a kept correction applies", () => {
       repoId: garden.id,
     });
     await vi.waitFor(() => expect(h.crewmate.promptCalls).toHaveLength(2));
-    const scope = "org:github.com/acme-labs";
     await h.cases.handle({ op: "offer", inputId: h.inputId, reach: scope, text: h.text });
     expect(h.cardStore.get(h.offer.cardId)?.body).toContain(
       "<p>Keep this instruction for <strong>Acme Labs</strong>?</p>",

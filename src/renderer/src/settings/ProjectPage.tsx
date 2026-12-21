@@ -13,6 +13,7 @@ import {
 import { DECISION_CARDS, DECISION_CARDS_WORDS, decisionCardsOf } from "@shared/decisionCards";
 import { hasChangeRequests } from "@shared/forge";
 import * as m from "@shared/i18n/messages.generated";
+import type { ProjectGroupsView } from "@shared/projectGroups";
 import {
   hostTakesBatches,
   ownsBatches,
@@ -52,9 +53,9 @@ import {
   FileSettingValue,
   fromFile,
 } from "./ProjectFileSettings";
+import { ProjectGroupsRow } from "./ProjectGroupsRow";
 import { ProjectIconRow } from "./ProjectIconRow";
 import { ProjectIntegrations } from "./ProjectIntegrations";
-import { ProjectOrganizationRow } from "./ProjectOrganizationRow";
 import { ProjectTags } from "./ProjectTags";
 import { PROJECT_COST_WORDS } from "./projectCostWords";
 import type { GroupProject, ProjectEntry } from "./projectGroups";
@@ -97,6 +98,8 @@ export type ProjectPageActions = {
   /** A repository moved from its Move line into another project. */
   onMoved: (repoId: string, moved: RepoMoveResult) => void;
   onRenamed: (projectId: string, name: string) => void;
+  /** Opens a group's own page from the project's Groups row. */
+  onGroup: (groupId: string) => void;
 };
 
 export function ProjectPage({
@@ -106,6 +109,7 @@ export function ProjectPage({
   notice,
   repos,
   moveTargets,
+  groups,
   computersFor,
   runsOnError,
   actions,
@@ -121,6 +125,8 @@ export function ProjectPage({
   repos: RepoView[];
   /** The live projects a repository here can move into, for its Move line. */
   moveTargets: GroupProject[];
+  /** Every project group, or null while they are unread. */
+  groups: ProjectGroupsView | null;
   /** Computers that run work for a repository, or null when Runs on is not drawn. */
   computersFor: (repo: RepoView) => DeviceSignIns[] | null;
   runsOnError: string | null;
@@ -239,7 +245,9 @@ export function ProjectPage({
               />
             )}
             {project && <ProjectIconRow projectId={project.id} name={project.name} hash={icon} />}
-            {shown?.organization && <ProjectOrganizationRow organization={shown.organization} />}
+            {project && groups && (
+              <ProjectGroupsRow view={groups} projectId={project.id} onOpen={actions.onGroup} />
+            )}
             {project && <ProjectAccounts projectId={project.id} />}
             {project && <ProjectIntegrations projectId={project.id} />}
           </Box>

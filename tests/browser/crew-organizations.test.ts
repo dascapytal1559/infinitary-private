@@ -7,7 +7,7 @@ import { openSize, openWindow } from "./window";
 // The captain's asks: "the home animations to group projects by their
 // organization", and "instead of this needing two pages, I wonder if we can
 // just scale things down and fit more objects on the screen"
-// (docs/crew-orbits.md, "Organization groups" and "Project seats").
+// (docs/crew-orbits.md, "Project groups" and "Project seats").
 
 const sun = (project: string) =>
   document.querySelector<HTMLElement>(`[data-project-sun][aria-label="${project}"]`);

@@ -1,9 +1,9 @@
 import type { FmEvent } from "@shared/events";
-import type { ProjectOrganization } from "@shared/projectOrganizations";
 import type { AppPaths } from "../paths";
 import type { CardResolution } from "../storage/cardStore";
 import type { AppDatabase } from "../storage/db";
 import type { TaskService } from "../tasks/taskService";
+import type { ProjectGroups } from "../workspace/projectGroups";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import { KnowledgeService } from "./knowledgeService";
 
@@ -19,7 +19,7 @@ export function startHomeKnowledge({
   repos,
   tasks,
   closingResolutionOf,
-  organizationOf,
+  groups,
   broadcastEvent,
   now,
 }: {
@@ -29,8 +29,8 @@ export function startHomeKnowledge({
   tasks: TaskService;
   /** The newest card the captain resolved on a task; the crew is built later. */
   closingResolutionOf: (taskId: string) => CardResolution | undefined;
-  /** The organization a project belongs to (`ProjectOrganizations.of`); its owner is built later. */
-  organizationOf?: (projectId: string) => ProjectOrganization | undefined;
+  /** The project groups; their owner is built later. */
+  groups?: () => Pick<ProjectGroups, "scopes" | "readingOf"> | undefined;
   broadcastEvent: (event: FmEvent) => void;
   now: () => number;
 }): KnowledgeService {
@@ -43,9 +43,10 @@ export function startHomeKnowledge({
         const project = tasks.projects.forRepo(id);
         return project ? tasks.projects.repositoriesOf(project.id).map((repo) => repo.id) : [id];
       },
-      organizationOf: (id) => {
+      groups: () => groups?.()?.scopes() ?? [],
+      readingOf: (id) => {
         const project = tasks.projects.forRepo(id);
-        return project ? organizationOf?.(project.id) : undefined;
+        return (project && groups?.()?.readingOf(project.id)) ?? new Map();
       },
     },
     tasks: {

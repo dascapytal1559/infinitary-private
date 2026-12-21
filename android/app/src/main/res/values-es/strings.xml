@@ -5066,6 +5066,52 @@
         <item quantity="many">%1$s tareas de %2$s ahora se hacen en local, sin solicitud de incorporación de cambios.</item>
         <item quantity="other">%1$s tareas de %2$s ahora se hacen en local, sin solicitud de incorporación de cambios.</item>
     </plurals>
+    <string name="projectsGroupJoinedApply">Dejar que cuenten</string>
+    <string name="projectsGroupJoinedChoices">Dejar que cuenten hace que cualquier permiso de estas directrices valga como un sí también allí. Ahora no deja fuera los permisos, y puedes cambiarlo después en Configuración → Proyectos.</string>
+    <string name="projectsGroupJoinedCounts">Los permisos de las directrices de %1$s ahora cuentan en %2$s: %3$s.</string>
+    <string name="projectsGroupJoinedLater">%2$s lee las directrices de %1$s, y ningún permiso que den cuenta allí: %3$s.</string>
+    <plurals name="projectsGroupJoinedLead">
+        <item quantity="one">%4$s se unió a %2$s por %3$s. Ya lee %1$s directriz, y ningún permiso que den cuenta allí todavía:</item>
+        <item quantity="many">%4$s se unió a %2$s por %3$s. Ya lee %1$s de directrices, y ningún permiso que den cuenta allí todavía:</item>
+        <item quantity="other">%4$s se unió a %2$s por %3$s. Ya lee %1$s directrices, y ningún permiso que den cuenta allí todavía:</item>
+    </plurals>
+    <string name="projectsGroupJoinedTitle">¿Dejar que los permisos de %1$s cuenten en %2$s?</string>
+    <string name="projectsGroupLeftApply">Sacarlo</string>
+    <string name="projectsGroupLeftChoices">Sacarlo pone fin a estas directrices allí. Dejarlo dentro agrega el proyecto al grupo a mano, y cualquier permiso que den cuenta allí.</string>
+    <string name="projectsGroupLeftKeep">Dejarlo dentro</string>
+    <string name="projectsGroupLeftKept">%2$s sigue en %1$s y sigue leyendo sus directrices: %3$s.</string>
+    <plurals name="projectsGroupLeftLead">
+        <item quantity="one">%4$s ya no está en %3$s, que lo había traído a %2$s. Todavía lee %1$s directriz:</item>
+        <item quantity="many">%4$s ya no está en %3$s, que lo había traído a %2$s. Todavía lee %1$s de directrices:</item>
+        <item quantity="other">%4$s ya no está en %3$s, que lo había traído a %2$s. Todavía lee %1$s directrices:</item>
+    </plurals>
+    <string name="projectsGroupLeftOut">%2$s salió de %1$s y ya no lee sus directrices: %3$s.</string>
+    <string name="projectsGroupLeftTitle">¿Sacar %2$s de %1$s?</string>
+    <plurals name="projectsGroupShiftCounts">
+        <item quantity="one">%2$s ya lee %1$s directriz, y cualquier permiso que den empieza a contar allí.</item>
+        <item quantity="many">%2$s ya lee %1$s de directrices, y cualquier permiso que den empieza a contar allí.</item>
+        <item quantity="other">%2$s ya lee %1$s directrices, y cualquier permiso que den empieza a contar allí.</item>
+    </plurals>
+    <plurals name="projectsGroupShiftStarts">
+        <item quantity="one">%2$s empieza a leer %1$s directriz, y cualquier permiso que den cuenta allí.</item>
+        <item quantity="many">%2$s empieza a leer %1$s de directrices, y cualquier permiso que den cuenta allí.</item>
+        <item quantity="other">%2$s empieza a leer %1$s directrices, y cualquier permiso que den cuenta allí.</item>
+    </plurals>
+    <plurals name="projectsGroupShiftStartsReading">
+        <item quantity="one">%2$s empieza a leer %1$s directriz. Ningún permiso que den cuenta allí hasta que digas que sí.</item>
+        <item quantity="many">%2$s empieza a leer %1$s de directrices. Ningún permiso que den cuenta allí hasta que digas que sí.</item>
+        <item quantity="other">%2$s empieza a leer %1$s directrices. Ningún permiso que den cuenta allí hasta que digas que sí.</item>
+    </plurals>
+    <plurals name="projectsGroupShiftStops">
+        <item quantity="one">%2$s deja de leer %1$s directriz.</item>
+        <item quantity="many">%2$s deja de leer %1$s de directrices.</item>
+        <item quantity="other">%2$s deja de leer %1$s directrices.</item>
+    </plurals>
+    <plurals name="projectsGroupShiftStopsCounting">
+        <item quantity="one">%2$s sigue leyendo %1$s directriz, pero ningún permiso que den cuenta ya allí.</item>
+        <item quantity="many">%2$s sigue leyendo %1$s de directrices, pero ningún permiso que den cuenta ya allí.</item>
+        <item quantity="other">%2$s sigue leyendo %1$s directrices, pero ningún permiso que den cuenta ya allí.</item>
+    </plurals>
     <string name="projectsHost">el sitio que aloja el proyecto</string>
     <string name="projectsMoveAfterNew">Un proyecto propio (%1$s)</string>
     <string name="projectsMoveAfterRevive">De nuevo su propio proyecto (%1$s)</string>
@@ -7728,7 +7774,56 @@
     <string name="settingsProjectsFolderPickerFailed">No se pudo abrir el selector de carpetas. Vuelve a intentarlo.</string>
     <string name="settingsProjectsFolderSave">Guardar</string>
     <string name="settingsProjectsFolderUseDefault">Usar la predeterminada</string>
+    <string name="settingsProjectsGroupAdd">Agregar grupo</string>
+    <string name="settingsProjectsGroupAddConfirm">Agregar</string>
+    <string name="settingsProjectsGroupAddMember">Agregar a este grupo</string>
+    <string name="settingsProjectsGroupByHand">Agregado a mano</string>
+    <string name="settingsProjectsGroupByHandNew">Agregado a mano, aún sin guardar</string>
+    <string name="settingsProjectsGroupChoose">Proyecto, organización o grupo</string>
+    <string name="settingsProjectsGroupCountNamed">Dejar que los permisos cuenten en %1$s</string>
+    <string name="settingsProjectsGroupDelete">Eliminar este grupo</string>
+    <string name="settingsProjectsGroupDeleteAsk">¿Eliminar %1$s?</string>
+    <string name="settingsProjectsGroupDeleteConfirm">Eliminar</string>
+    <plurals name="settingsProjectsGroupDeleteHolds">
+        <item quantity="one">Contiene %1$s directriz. Pide antes a tu primer oficial que las mueva o las retire.</item>
+        <item quantity="many">Contiene %1$s de directrices. Pide antes a tu primer oficial que las mueva o las retire.</item>
+        <item quantity="other">Contiene %1$s directrices. Pide antes a tu primer oficial que las mueva o las retire.</item>
+    </plurals>
+    <string name="settingsProjectsGroupDeleteLine">Sus proyectos quedan como están, sin este anillo en la página de inicio.</string>
+    <plurals name="settingsProjectsGroupInner">
+        <item quantity="one">Grupo, %1$s proyecto. Lo que gane se une también.</item>
+        <item quantity="many">Grupo, %1$s de proyectos. Lo que gane se une también.</item>
+        <item quantity="other">Grupo, %1$s proyectos. Lo que gane se une también.</item>
+    </plurals>
+    <string name="settingsProjectsGroupLeft">Ya no está en su organización. Lee las directrices hasta que respondas la tarjeta sobre él.</string>
     <string name="settingsProjectsGroupNameDescription">Tu proyecto mantiene su clave %1$s y su historial. Cada repositorio mantiene su propio nombre.</string>
+    <string name="settingsProjectsGroupNameLabel">Nombre del grupo</string>
+    <string name="settingsProjectsGroupNameTaken">Otro grupo tiene este nombre.</string>
+    <string name="settingsProjectsGroupNew">Grupo nuevo</string>
+    <string name="settingsProjectsGroupNotCounting">Se unió por su organización. Lee las directrices, y ningún permiso que den cuenta allí todavía.</string>
+    <string name="settingsProjectsGroupOpen">Abrir %1$s</string>
+    <plurals name="settingsProjectsGroupOrganization">
+        <item quantity="one">Organización, %1$s proyecto. Los nuevos se unen.</item>
+        <item quantity="many">Organización, %1$s de proyectos. Los nuevos se unen.</item>
+        <item quantity="other">Organización, %1$s proyectos. Los nuevos se unen.</item>
+    </plurals>
+    <string name="settingsProjectsGroupOrganizations">Organizaciones</string>
+    <string name="settingsProjectsGroupRemoveNamed">Quitar %1$s de este grupo</string>
+    <plurals name="settingsProjectsGroupRules">
+        <item quantity="one">%1$s directriz</item>
+        <item quantity="many">%1$s de directrices</item>
+        <item quantity="other">%1$s directrices</item>
+    </plurals>
+    <plurals name="settingsProjectsGroupShowRules">
+        <item quantity="one">Mostrar la directriz</item>
+        <item quantity="many">Mostrar %1$s de directrices</item>
+        <item quantity="other">Mostrar las %1$s directrices</item>
+    </plurals>
+    <string name="settingsProjectsGroupStale">Las directrices que esto cambia ya no son las mismas. Léelas de nuevo y luego guarda.</string>
+    <string name="settingsProjectsGroups">Grupos</string>
+    <string name="settingsProjectsGroupsIntro">Un grupo es un conjunto de proyectos que eliges. La página de inicio dibuja su tripulación en un anillo, y se puede guardar una directriz para él.</string>
+    <string name="settingsProjectsGroupsNone">En ningún grupo. Agrégalo a uno en Configuración → Proyectos.</string>
+    <string name="settingsProjectsGroupsReads">Este proyecto lee las directrices guardadas para cada grupo.</string>
     <string name="settingsProjectsIcon">Icono</string>
     <string name="settingsProjectsIconChange">Cambiar</string>
     <string name="settingsProjectsIconDescription">Se muestra en el centro de la tripulación de este proyecto en la página de inicio cuando Etiquetas de proyecto está en Iconos.</string>
@@ -7752,9 +7847,6 @@
     <string name="settingsProjectsNameDescription">Tu proyecto conserva su clave y su historial.</string>
     <string name="settingsProjectsNameLabel">Nombre del proyecto</string>
     <string name="settingsProjectsNone">Aún no hay proyectos</string>
-    <string name="settingsProjectsOrganization">Organización</string>
-    <string name="settingsProjectsOrganizationDescription">Los proyectos de %1$s comparten un grupo con este nombre en la página de inicio cuando la animación de la tripulación se agrupa por proyecto. Déjalo vacío para usar %1$s.</string>
-    <string name="settingsProjectsOrganizationLabel">Nombre de la organización</string>
     <string name="settingsProjectsOrigin">Dónde se aloja</string>
     <string name="settingsProjectsOriginDescription">Escribe la dirección a la que apunta tu carpeta, o déjala vacía para %1$s.</string>
     <string name="settingsProjectsOriginLabel">Dónde se aloja el proyecto</string>
@@ -9181,6 +9273,7 @@
     <string name="taskNoteSameFiles">%1$s tiene los mismos archivos que %2$s, así que la revisión y la prueba de esa versión lo cubren.</string>
     <string name="taskNoteStepPutOff">Pospusiste este paso con «Ahora no». %1$s.</string>
     <string name="taskNoteStepPutOffNothing">Pospusiste este paso con «Ahora no». Nada está configurado para traer su tarjeta de vuelta; «Mostrar la tarjeta» en esta tarea la vuelve a mostrar.</string>
+    <string name="taskOverrideDirectionElsewhere">Tu directriz d:%1$s ya no es un sí para este proyecto, así que deja de superar %2$s en esta tarea.</string>
     <string name="taskOverrideDirectionGone">Tu directriz d:%1$s ya no está vigente, así que deja de superar %2$s en esta tarea.</string>
     <string name="taskOverrideDirectionRevised">Tu directriz d:%1$s tiene una nueva versión, así que deja de superar %2$s en esta tarea.</string>
     <string name="taskOverrideDirectionTask">Tu directriz d:%1$s supera %2$s durante el resto de esta tarea, hasta que tenga una nueva versión o se retire: «%3$s»</string>

@@ -11,12 +11,15 @@ import { useCutWords } from "../design/core/overflowTitle";
 import { isView } from "../devices/viewWords";
 import { AddProject } from "./AddProject";
 import { FOLDER_THERE_WORDS } from "./addProjectWords";
+import { ProjectGroupPage } from "./ProjectGroupPage";
+import { ProjectGroupsBox } from "./ProjectGroupsBox";
 import { ProjectPage, type ProjectPageActions } from "./ProjectPage";
 import { type GroupProject, type ProjectEntry, projectEntries } from "./projectGroups";
 import { PROJECT_ROW_WORDS, projectRowWords } from "./projectsWords";
 import { runsOnWhere, useWorkComputers } from "./RunsOn";
 import { useReportOpenItem } from "./reportOnScreen";
 import { LABEL_GAP, ROW_GAP, SettingError } from "./settingRows";
+import { useProjectGroups } from "./useProjectGroups";
 import { useSettingSave } from "./useSettingSave";
 
 /**
@@ -29,7 +32,9 @@ import { useSettingSave } from "./useSettingSave";
  * page (`ProjectPage`, INF-4408), whose rows write the same policy
  * `app_change project-settings` already writes. Every sign-in where projects
  * live, this computer's and each other computer's own, is in Settings ->
- * Integrations, so this tab holds none.
+ * Integrations, so this tab holds none. Under the list, the Groups box holds
+ * every project group, each opening a page of its own the same way
+ * (`ProjectGroupPage`, docs/crew-orbits.md, "Project groups").
  */
 
 const chevron = (
@@ -142,10 +147,16 @@ export function ProjectsTab() {
   // The projects the repositories belong to (INF-4220), so a project of several is one line.
   const [projects, setProjects] = useState<ProjectView[]>([]);
   const [page, setPage] = useState<OpenPage | null>(null);
+  const groups = useProjectGroups();
+  // The open group's page: its id, or null for a new group's.
+  const [groupPage, setGroupPage] = useState<{ id: string | null } | null>(null);
   const [adding, setAdding] = useState(false);
   // The confirmation for a repository just added from the page.
   const [notice, setNotice] = useState<string | null>(null);
   const focusLine = useRef<string | null>(null);
+  // The group line focus goes back to; "" is Add group.
+  const focusGroup = useRef<string | null>(null);
+  const groupsBox = useRef<HTMLDivElement>(null);
   const focusHold = useRef<string | null>(null);
   const pagePanel = useRef<HTMLDivElement>(null);
   const previousBack = useRef<HTMLButtonElement | null>(null);
@@ -228,6 +239,7 @@ export function ProjectsTab() {
   const open = (next: OpenPage | null, heldBatch: string | null = null) => {
     focusHold.current = heldBatch;
     setPage(next);
+    setGroupPage(null);
     setAdding(false);
     setNotice(null);
     setRunsOnError(null);
@@ -351,19 +363,62 @@ export function ProjectsTab() {
     button.focus();
   });
 
+  const openGroup = groupPage
+    ? (groups?.groups.find((group) => group.id === groupPage.id) ?? null)
+    : null;
+  useEffect(() => {
+    if (groupPage?.id && groups && !openGroup) setGroupPage(null);
+  }, [groupPage, groups, openGroup]);
+  useEffect(() => {
+    const id = focusGroup.current;
+    if (id === null || groupPage || shown) return;
+    const button = groupsBox.current?.querySelector<HTMLButtonElement>(
+      id ? `[data-group-line="${CSS.escape(id)}"]` : "[data-group-add]",
+    );
+    if (!button) return;
+    focusGroup.current = null;
+    button.focus();
+  });
+
+  const showGroup = (id: string | null) => {
+    open(null);
+    setGroupPage({ id });
+  };
+  const closeGroup = (id: string | null) => {
+    focusGroup.current = id ?? "";
+    setGroupPage(null);
+  };
+
   const back = () => {
     if (shown) focusLine.current = lineId(shown.entry);
     open(null);
   };
   // Escape on a page goes back to the list, not out of Settings around it.
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== "Escape" || !shown || event.defaultPrevented) return;
+    if (event.key !== "Escape" || event.defaultPrevented) return;
+    if (!shown && !groupPage) return;
     event.stopPropagation();
-    back();
+    if (groupPage) closeGroup(groupPage.id);
+    else back();
   };
 
   const computersFor = (repo: RepoView) =>
     computers?.length || (repo.kind === "project" && repo.origin) ? (computers ?? []) : null;
+
+  if (groupPage && groups) {
+    return (
+      // biome-ignore lint/a11y/noStaticElementInteractions: Escape from anywhere on the page goes back to the list.
+      <div ref={pagePanel} onKeyDown={onKeyDown}>
+        <ProjectGroupPage
+          key={groupPage.id ?? ""}
+          view={groups}
+          group={openGroup ?? undefined}
+          onBack={() => closeGroup(groupPage.id)}
+          onDone={closeGroup}
+        />
+      </div>
+    );
+  }
 
   if (shown) {
     const actions: ProjectPageActions = {
@@ -408,6 +463,7 @@ export function ProjectsTab() {
         setProjects((current) =>
           current.map((one) => (one.id === projectId ? { ...one, name } : one)),
         ),
+      onGroup: showGroup,
     };
     return (
       // biome-ignore lint/a11y/noStaticElementInteractions: Escape from anywhere on the page goes back to the list.
@@ -419,6 +475,7 @@ export function ProjectsTab() {
           adding={adding}
           notice={notice}
           repos={repos}
+          groups={groups}
           moveTargets={moveTargets(projects, repos, shown.entry.project?.id ?? null)}
           computersFor={computersFor}
           runsOnError={runsOnError}
@@ -481,6 +538,15 @@ export function ProjectsTab() {
         <AddProject repos={repos} onAdded={added} />
         <ProjectsFolderLine folder={folder} />
       </div>
+      {groups && (
+        <ProjectGroupsBox
+          view={groups}
+          box={groupsBox}
+          chevron={chevron}
+          onOpen={showGroup}
+          onAdd={() => showGroup(null)}
+        />
+      )}
     </div>
   );
 }

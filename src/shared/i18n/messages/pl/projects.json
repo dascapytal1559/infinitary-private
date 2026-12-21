@@ -8,6 +8,66 @@
     "many": "{count} zadań w projekcie {project} jest teraz budowanych lokalnie, bez pull requesta.",
     "other": "{count} zadania w projekcie {project} jest teraz budowane lokalnie, bez pull requesta."
   },
+  "projectsGroupJoinedApply": "Niech się liczą",
+  "projectsGroupJoinedChoices": "„Niech się liczą” sprawia, że każda zgoda w tych wytycznych jest twoim „tak” także tam. „Nie teraz” pomija zgody i możesz to później zmienić w sekcji Ustawienia → Projekty.",
+  "projectsGroupJoinedCounts": "Zgody z wytycznych grupy {group} liczą się teraz w projekcie {project}: {rules}.",
+  "projectsGroupJoinedLater": "{project} czyta wytyczne grupy {group}, a żadna zgoda w nich się tam nie liczy: {rules}.",
+  "projectsGroupJoinedLead": {
+    "plural": "count",
+    "one": "Projekt {project} dołączył do grupy {group} przez organizację {organization}. Czyta już {count} wytyczną, ale żadna zgoda jeszcze się tam nie liczy:",
+    "few": "Projekt {project} dołączył do grupy {group} przez organizację {organization}. Czyta już {count} wytyczne, ale żadna zgoda jeszcze się tam nie liczy:",
+    "many": "Projekt {project} dołączył do grupy {group} przez organizację {organization}. Czyta już {count} wytycznych, ale żadna zgoda jeszcze się tam nie liczy:",
+    "other": "Projekt {project} dołączył do grupy {group} przez organizację {organization}. Czyta już {count} wytycznej, ale żadna zgoda jeszcze się tam nie liczy:"
+  },
+  "projectsGroupJoinedTitle": "Czy zgody z grupy {group} mają się liczyć w projekcie {project}?",
+  "projectsGroupLeftApply": "Wyłącz z grupy",
+  "projectsGroupLeftChoices": "„Wyłącz z grupy” kończy tam działanie tych wytycznych. „Zostaw w grupie” dodaje projekt ręcznie i każda zgoda w nich się tam liczy.",
+  "projectsGroupLeftKeep": "Zostaw w grupie",
+  "projectsGroupLeftKept": "{project} zostaje w grupie {group} i dalej czyta jej wytyczne: {rules}.",
+  "projectsGroupLeftLead": {
+    "plural": "count",
+    "one": "{project} nie należy już do organizacji {organization}, przez którą trafił do grupy {group}. Nadal czyta {count} wytyczną:",
+    "few": "{project} nie należy już do organizacji {organization}, przez którą trafił do grupy {group}. Nadal czyta {count} wytyczne:",
+    "many": "{project} nie należy już do organizacji {organization}, przez którą trafił do grupy {group}. Nadal czyta {count} wytycznych:",
+    "other": "{project} nie należy już do organizacji {organization}, przez którą trafił do grupy {group}. Nadal czyta {count} wytycznej:"
+  },
+  "projectsGroupLeftOut": "{project} nie jest już w grupie {group} i nie czyta jej wytycznych: {rules}.",
+  "projectsGroupLeftTitle": "Wyłączyć {project} z grupy {group}?",
+  "projectsGroupShiftCounts": {
+    "plural": "count",
+    "one": "{project} czyta już {count} wytyczną, a każda zgoda zaczyna się tam liczyć.",
+    "few": "{project} czyta już {count} wytyczne, a każda zgoda zaczyna się tam liczyć.",
+    "many": "{project} czyta już {count} wytycznych, a każda zgoda zaczyna się tam liczyć.",
+    "other": "{project} czyta już {count} wytycznej, a każda zgoda zaczyna się tam liczyć."
+  },
+  "projectsGroupShiftStarts": {
+    "plural": "count",
+    "one": "{project} zaczyna czytać {count} wytyczną, a każda zgoda się tam liczy.",
+    "few": "{project} zaczyna czytać {count} wytyczne, a każda zgoda się tam liczy.",
+    "many": "{project} zaczyna czytać {count} wytycznych, a każda zgoda się tam liczy.",
+    "other": "{project} zaczyna czytać {count} wytycznej, a każda zgoda się tam liczy."
+  },
+  "projectsGroupShiftStartsReading": {
+    "plural": "count",
+    "one": "{project} zaczyna czytać {count} wytyczną. Żadna zgoda się tam nie liczy, dopóki nie powiesz „tak”.",
+    "few": "{project} zaczyna czytać {count} wytyczne. Żadna zgoda się tam nie liczy, dopóki nie powiesz „tak”.",
+    "many": "{project} zaczyna czytać {count} wytycznych. Żadna zgoda się tam nie liczy, dopóki nie powiesz „tak”.",
+    "other": "{project} zaczyna czytać {count} wytycznej. Żadna zgoda się tam nie liczy, dopóki nie powiesz „tak”."
+  },
+  "projectsGroupShiftStops": {
+    "plural": "count",
+    "one": "{project} przestaje czytać wytyczne ({count}).",
+    "few": "{project} przestaje czytać wytyczne ({count}).",
+    "many": "{project} przestaje czytać wytyczne ({count}).",
+    "other": "{project} przestaje czytać wytyczne ({count})."
+  },
+  "projectsGroupShiftStopsCounting": {
+    "plural": "count",
+    "one": "{project} nadal czyta {count} wytyczną, ale żadna zgoda już się tam nie liczy.",
+    "few": "{project} nadal czyta {count} wytyczne, ale żadna zgoda już się tam nie liczy.",
+    "many": "{project} nadal czyta {count} wytycznych, ale żadna zgoda już się tam nie liczy.",
+    "other": "{project} nadal czyta {count} wytycznej, ale żadna zgoda już się tam nie liczy."
+  },
   "projectsHost": "hosting projektu",
   "projectsMoveAfterNew": "Własny projekt ({key})",
   "projectsMoveAfterRevive": "Znowu własny projekt ({key})",

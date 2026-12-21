@@ -11,7 +11,8 @@ import type {
   KnowledgeDirectionUntil,
 } from "@shared/knowledge";
 import { DIRECTION_TITLE_MAX, servedUntil } from "@shared/knowledge";
-import { organizationScope, scopeOrganization } from "@shared/projectOrganizations";
+import { scopeGroup } from "@shared/projectGroups";
+import { cutText } from "@shared/textCut";
 import type { AppDatabase } from "../storage/db";
 import type { DirectionMark, DirectionRow } from "../storage/knowledgeStore";
 import {
@@ -39,7 +40,7 @@ import type { KnowledgeHandle } from "./knowledgeService";
 /**
  * The captain scope's name where directions are listed (INF-1217): it
  * applies in every project, and only the first mate reads it, never a
- * crewmate (`StandingDirections.visible`). The Knowledge panel's Project
+ * crewmate (`StandingDirections.readerOf`). The Knowledge panel's Project
  * filter, rows and inspector say the same in the window's language
  * (`directionScopeName`, `src/panels/knowledge/words.ts`).
  */
@@ -48,7 +49,7 @@ export const CAPTAIN_SCOPE_NAME = "First mate only";
 /**
  * The everywhere scope's name where directions are listed (#395): the first
  * mate and every crewmate read it, in every project or none, a project added later
- * included (`StandingDirections.visible`). The Knowledge panel says the same
+ * included (`StandingDirections.readerOf`). The Knowledge panel says the same
  * in the window's language (`directionScopeName`,
  * `src/panels/knowledge/words.ts`).
  */
@@ -93,6 +94,12 @@ function matchId(rows: readonly DirectionRow[], bare: string): DirectionIdMatch 
         .join(", ")}. Name the whole id.`,
     };
   return { ok: false, why: "missing", text: missingDirection(bare) };
+}
+
+/** A direction without a title goes by its own first words, on one line as a title is. */
+function firstWords(text: string): string {
+  const line = text.replace(/\s+/g, " ");
+  return line.length > DIRECTION_TITLE_MAX ? `${cutText(line, DIRECTION_TITLE_MAX - 1)}…` : line;
 }
 
 /** What a read or change naming no direction is told: read first, never add again. */
@@ -146,11 +153,15 @@ export class StandingDirections {
 
   /** Full authoritative set, never shortened to a search or formatting budget. */
   standing(actor: KnowledgeActor): KnowledgeDirectionRow[] {
+    const heardFor = this.readerOf(actor);
     return this.handle
       .open()
       .directions()
-      .filter((row) => !row.retired && this.visible(actor, row))
-      .map((row) => this.row(row));
+      .filter((row) => !row.retired)
+      .flatMap((row) => {
+        const served = heardFor(row);
+        return served ? [this.row(served)] : [];
+      });
   }
 
   /**
@@ -172,12 +183,15 @@ export class StandingDirections {
    * First mate only ones otherwise reach only the first mate.
    */
   applying(repoId: string): KnowledgeDirectionRow[] {
-    const crew: KnowledgeActor = { kind: "crewmate", taskId: "", repoId };
+    const heardFor = this.readerOf({ kind: "crewmate", taskId: "", repoId });
     return this.handle
       .open()
       .directions()
-      .filter((row) => !row.retired && (row.scope === PRIVATE_SCOPE || this.visible(crew, row)))
-      .map((row) => this.row(row));
+      .filter((row) => !row.retired)
+      .flatMap((row) => {
+        const served = row.scope === PRIVATE_SCOPE ? row : heardFor(row);
+        return served ? [this.row(served)] : [];
+      });
   }
 
   /** A paged browser view of the authoritative directions. */
@@ -215,11 +229,10 @@ export class StandingDirections {
    */
   resolveId(cited: string, actor: KnowledgeActor = WINDOW): DirectionIdMatch {
     const bare = cited.trim().replace(/^d:/, "");
+    const heardFor = this.readerOf(actor);
     const found = this.handle.browsing((store) =>
       matchId(
-        (store?.directions() ?? []).filter(
-          (row) => this.known(row.scope) && this.visible(actor, row),
-        ),
+        (store?.directions() ?? []).filter((row) => this.known(row.scope) && heardFor(row)),
         bare,
       ),
     );
@@ -244,9 +257,11 @@ export class StandingDirections {
 
   read(args: KnowledgeDirectionArgs, actor: KnowledgeActor = WINDOW): KnowledgeDirectionRead {
     return this.handle.browsing((store): KnowledgeDirectionRead => {
-      const row = store?.directions().find((entry) => entry.id === args.id);
-      if (!store || !row || !this.known(row.scope) || !this.visible(actor, row))
-        return { state: "missing" };
+      const kept = store?.directions().find((entry) => entry.id === args.id);
+      const row = kept && this.known(kept.scope) ? this.readerOf(actor)(kept) : undefined;
+      if (!store || !kept || !row) return { state: "missing" };
+      // A history's marks would say the yes its row does not carry here.
+      const unheard = Boolean(kept.heard) && !row.heard;
       const history = store.directionHistory(row.id);
       const { rows, page } = pageOf(history, args.page);
       return {
@@ -258,7 +273,7 @@ export class StandingDirections {
           createdAt: row.createdAt,
           history: rows.map(({ heard, until, ...revision }) => ({
             ...revision,
-            ...(heard ? { heard } : {}),
+            ...(heard && !unheard ? { heard } : {}),
             ...(until ? { until } : {}),
           })),
           page,
@@ -319,19 +334,19 @@ export class StandingDirections {
       refuse(
         `d:${id} widens to everywhere only on the captain's own words or click: cite where they were heard with from. Nothing was saved.`,
       );
-    // A move into an organization changes which crews hold a permission it
+    // A move into a project group changes which crews hold a permission it
     // gives, widening or narrowing, so it too rests on the captain's yes
     // (INF-381's approved plan); a move without it would also leave a heard
     // direction unheard.
     if (
       change.op === "revise" &&
-      scopeOrganization(scope) !== undefined &&
+      scopeGroup(scope) !== undefined &&
       previous?.scope !== scope &&
       !change.heard
     )
       // i18n-exempt: a refusal served to the first mate, which stays English
       refuse(
-        `d:${id} moves to an organization only on the captain's own words or click: cite where they were heard with from. Nothing was saved.`,
+        `d:${id} moves to a project group only on the captain's own words or click: cite where they were heard with from. Nothing was saved.`,
       );
     const text =
       change.op === "retire"
@@ -390,77 +405,90 @@ export class StandingDirections {
     };
   }
 
-  /**
-   * Each organization a registered project belongs to, by its direction
-   * scope, with the name its group goes by: what the rule editor and the
-   * Knowledge panel offer beside the projects. One whose id is too long for
-   * a scope is left out, as no direction can be kept for it.
-   * An organization's directions (INF-381's approved plan, "Keep a rule for
-   * one organization") are read by the first mate and the crewmates of every
-   * project that belongs to it now (`visible`). The scope keeps the host and
-   * GitHub owner (`organizationScope`), so a renamed group keeps its
-   * directions and a project whose address leaves the owner stops reading them.
-   */
-  organizations(): { scope: string; name: string }[] {
-    const found = new Map<string, string>();
-    const { projects } = this.handle.deps;
-    for (const project of projects.list()) {
-      const organization = projects.organizationOf?.(project.id);
-      const scope = organization && organizationScope(organization.id);
-      if (organization && scope && !found.has(scope)) found.set(scope, organization.name);
-    }
-    return [...found]
-      .map(([scope, name]) => ({ scope, name }))
-      .sort((a, b) => a.name.localeCompare(b.name) || (a.scope < b.scope ? -1 : 1));
+  /** Each project group a direction can be kept for, by its scope. */
+  groups(): { scope: string; name: string }[] {
+    return this.handle.deps.projects.groups?.() ?? [];
   }
 
-  private visible(actor: KnowledgeActor, row: DirectionRow): boolean {
-    // First mate only directions stay private to Firstmate. Crew receive
-    // every everywhere direction, their organization's and their project's -
-    // those saved for any repository in it (INF-4220) - including when a
-    // brief is carried to another computer.
-    if (actor.kind === "firstmate" || row.scope === EVERYWHERE_SCOPE) return true;
-    const projects = this.handle.deps.projects;
-    const organization = scopeOrganization(row.scope);
-    if (organization !== undefined)
-      return (
-        Boolean(projects.get(actor.repoId)) &&
-        projects.organizationOf?.(actor.repoId)?.id === organization
-      );
-    if (row.scope === PRIVATE_SCOPE || !projects.get(row.scope) || !projects.get(actor.repoId))
-      return false;
-    return (
-      row.scope === actor.repoId || Boolean(projects.together?.(actor.repoId).includes(row.scope))
+  /**
+   * The current directions kept for any project group, for the groups' owner:
+   * what a change to a group would hand out or take away
+   * (`ProjectGroups`). Undefined while the collection cannot be read. One
+   * whose group is gone is included, so carrying groups over loses none.
+   */
+  keptForGroups(): { id: string; title: string; scope: string; revision: number }[] | undefined {
+    const rows = this.handle.browsing((store) =>
+      (store?.directions() ?? []).filter(
+        (row) => !row.retired && scopeGroup(row.scope) !== undefined,
+      ),
     );
+    if (!Array.isArray(rows)) return undefined;
+    return rows.map(({ id, title, text, scope, revision }) => ({
+      id,
+      title: title ?? firstWords(text),
+      scope,
+      revision,
+    }));
   }
 
   /**
-   * A reserved scope, a project still registered, or an organization one
-   * belongs to; a removed one's directions stay out.
+   * Which directions one reader is served, and how: the row as the reader
+   * has it, or undefined for one it does not read. First mate only
+   * directions stay private to the first mate. Crew receive every everywhere
+   * direction, their project's - those saved for any repository in it
+   * (INF-4220) - and those of each group their project is in, including when
+   * a brief is carried to another computer.
+   *
+   * A project an organization brought into a group reads its directions with
+   * no heard mark until the captain confirms it (`ProjectGroups.readingOf`),
+   * and only a heard direction is a yes, so nothing it permits counts there.
+   * Dropping the mark here, where every crew read passes, keeps that true for
+   * each consumer without one of them knowing about groups.
    */
+  private readerOf(
+    actor: KnowledgeActor,
+  ): <Row extends DirectionRow & { heard?: DirectionMark }>(row: Row) => Row | undefined {
+    if (actor.kind === "firstmate") return (row) => row;
+    const { projects } = this.handle.deps;
+    const here = Boolean(projects.get(actor.repoId));
+    const together = here ? [actor.repoId, ...(projects.together?.(actor.repoId) ?? [])] : [];
+    const groups = here ? projects.readingOf?.(actor.repoId) : undefined;
+    return (row) => {
+      if (row.scope === EVERYWHERE_SCOPE) return row;
+      if (row.scope === PRIVATE_SCOPE) return undefined;
+      if (scopeGroup(row.scope) === undefined)
+        return together.includes(row.scope) && projects.get(row.scope) ? row : undefined;
+      const counts = groups?.get(row.scope);
+      if (counts === undefined) return undefined;
+      // Unmarked stays unmarked: `heard` absent is a mark never kept, null is none.
+      return counts || !row.heard ? row : { ...row, heard: null };
+    };
+  }
+
+  /** A reserved scope, a project still registered, or a group that is here; a removed one's directions stay out. */
   private known(scope: string): boolean {
-    if (scopeOrganization(scope) !== undefined) return this.organizationName(scope) !== undefined;
     return (
       scope === PRIVATE_SCOPE ||
       scope === EVERYWHERE_SCOPE ||
-      Boolean(this.handle.deps.projects.get(scope))
+      (scopeGroup(scope) !== undefined
+        ? this.groupName(scope) !== undefined
+        : Boolean(this.handle.deps.projects.get(scope)))
     );
   }
 
   private scope(scope: string): string {
     if (!this.known(scope))
       refuse(
-        scopeOrganization(scope) !== undefined
+        scopeGroup(scope) !== undefined
           ? // i18n-exempt: a refusal served to the first mate; the window words its own
-            "No project on your list belongs to that organization."
+            "No project group has that scope. Read the current groups for theirs."
           : "This project is not available.",
       );
     return scope;
   }
 
-  /** The name an organization's group goes by, while a registered project belongs to it. */
-  private organizationName(scope: string): string | undefined {
-    return this.organizations().find((organization) => organization.scope === scope)?.name;
+  private groupName(scope: string): string | undefined {
+    return this.groups().find((group) => group.scope === scope)?.name;
   }
 
   /**
@@ -540,8 +568,8 @@ export class StandingDirections {
           ? CAPTAIN_SCOPE_NAME
           : row.scope === EVERYWHERE_SCOPE
             ? EVERYWHERE_SCOPE_NAME
-            : scopeOrganization(row.scope) !== undefined
-              ? (this.organizationName(row.scope) ?? row.scope)
+            : scopeGroup(row.scope) !== undefined
+              ? (this.groupName(row.scope) ?? row.scope)
               : (this.handle.deps.projects.get(row.scope)?.name ?? row.scope),
       origin: row.origin,
       authority: row.origin === "captain-turn" ? "instruction" : "advice",

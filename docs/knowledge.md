@@ -13,7 +13,7 @@ Saving an article does not mean the captain believes it, and neither a stored cl
 
 Knowledge runs in every build, including stable.
 The panel, browser, tools, context and purge share the same service.
-A task held on another computer (`docs/helper.md`) receives its everywhere, organization and project directions on its served turns, as a task here does once that computer reports its conversation's folds, and has the same Knowledge tools as one on this Mac: each call asks this Mac to read or write under the same actor and factual access, and nothing of the collection is kept there.
+A task held on another computer (`docs/helper.md`) receives its everywhere, project group and project directions on its served turns, as a task here does once that computer reports its conversation's folds, and has the same Knowledge tools as one on this Mac: each call asks this Mac to read or write under the same actor and factual access, and nothing of the collection is kept there.
 
 ## Where it is kept
 
@@ -54,8 +54,8 @@ Schema 4 removes them while keeping captain-owned personal context and saved ref
 ## Collections and who reads them
 
 Personal context and saved references live in the captain's collection (`captain`).
-Standing directions use one of four kinds of scope, which say who reads them: `everywhere` (Everywhere: the first mate and every crewmate in every project, a project added later included), the captain's scope `captain` (First mate only: the first mate alone), an organization's scope (the first mate and the crewmates of every project that belongs to that organization now), or an exact project identifier (the first mate and that project's crewmates).
-An organization's scope is `org:` and its id, the host and GitHub owner a project's address names (`organizationScope`, `docs/crew-orbits.md`, "Organization groups"), such as `org:github.com/acme-labs`, and is listed under the name its group goes by; a scope holds at most 64 characters, so an organization whose id is longer is not offered.
+Standing directions use one of four kinds of scope, which say who reads them: `everywhere` (Everywhere: the first mate and every crewmate in every project, a project added later included), the captain's scope `captain` (First mate only: the first mate alone), a project group's scope (the first mate and the crewmates of every project in that group now), or an exact project identifier (the first mate and that project's crewmates).
+A group's scope is `group:` and its id, such as `group:1a2b3c4d`, or, for a group carried over from an organization, `org:` and that organization's id, such as `org:github.com/acme-labs`, so a direction saved before groups keeps its scope (`groupScope`, `src/shared/projectGroups.ts`; `docs/crew-orbits.md`, "Project groups"); it is listed under the group's name, and a scope holds at most 64 characters, so a carried-over group whose id is longer is not offered.
 It keeps the owner, never the name, so a renamed group keeps its directions, and a project whose address moves to another owner stops reading them; while no registered project belongs to it, its directions stay out, as a removed project's do.
 Everywhere is for how work is done; First mate only is for how the first mate runs the work, such as routing, merges and starts (#395: a rule kept once per project because the old scope for everywhere reached only the first mate).
 The Collection picker lists the captain's collection and projects for their directions; it does not expose old project facts.
@@ -68,7 +68,7 @@ A crewmate cannot retire an entry or change a direction.
 Task tools offer no saving grant, and a task shape an older build saved with its `knowledge_access` grant reads without it (`docs/saved-data-compatibility.md`, "Retired task fields").
 Every reference stays inside its collection, and an unreadable entry is indistinguishable from a missing one.
 Project directions follow exact identifiers, never a matching project name.
-Only that project's directions, its organization's and the Everywhere ones reach a crewmate, including fresh, resumed and placed turns; a crewmate on a task with no project reads the Everywhere ones alone, and a heard one is its yes too; First mate only directions stay with the first mate.
+Only that project's directions, its groups' and the Everywhere ones reach a crewmate, including fresh, resumed and placed turns; a crewmate on a task with no project reads the Everywhere ones alone, and a heard one is its yes too; First mate only directions stay with the first mate.
 A direction is saved for one repository, and reaches a crewmate in every repository of the same project (`KnowledgeDeps.projects.together`).
 A development practice the captain states for a project, such as how its tests, style, structure or commits work, is never a direction: it is how that project works, so the first mate has a crewmate write it into the project's own `AGENTS.md`, or the `CLAUDE.md` it keeps instead.
 How the first mate runs a project's work, such as who merges, when work starts and which models it uses, stays a direction.
@@ -156,9 +156,9 @@ The offer names the direction and evidence and offers Retire and Keep; unresolve
 Unmet or unknown conditions remain in direction text and are reconsidered when relevant facts arrive, never dispatched as tasks to wait for or check the trigger; a direction's typed `until` ("Kept until a task is done" below) is the one exception.
 Unknown is not expired, and a fulfilled condition applies to authorized work rather than authorizing new work.
 When the same wording is kept as a direction for several projects, the first mate offers once, on a card, to keep it as one Everywhere direction and retire the copies; the captain's click there is the words a widening needs.
-A revise may move a direction to another scope with the `direction` line's `scope`, keeping its id and history; widening one to Everywhere, or moving one into an organization from any other scope, needs the captain's own words or click cited with `from`, and the host refuses one without, saving nothing (`StandingDirections.change`).
-A move into an organization changes which crews hold any permission the direction gives, so it rests on the captain's yes whichever way it goes.
-A correction's Keep card offers the reach itself: its question and default Keep name the proposed reach, a project, an organization, Everywhere or First mate only, and a second Keep may offer another, such as Everywhere beside a project; the Keep pressed is the click a save at that reach cites, and while the correction's case is open the only reach it hears (`docs/decision-models.md`, "Optional reply checks").
+A revise may move a direction to another scope with the `direction` line's `scope`, keeping its id and history; widening one to Everywhere, or moving one into a project group from any other scope, needs the captain's own words or click cited with `from`, and the host refuses one without, saving nothing (`StandingDirections.change`).
+A move into a group changes which crews hold any permission the direction gives, so it rests on the captain's yes whichever way it goes.
+A correction's Keep card offers the reach itself: its question and default Keep name the proposed reach, a project, a project group, Everywhere or First mate only, and a second Keep may offer another, such as Everywhere beside a project; the Keep pressed is the click a save at that reach cites, and while the correction's case is open the only reach it hears (`docs/decision-models.md`, "Optional reply checks").
 To widen a rule kept earlier, the captain asks the first mate in their own words, such as "keep that rule everywhere"; those words cited with `from` are what the widening needs.
 No host parser, trigger store or polling schedule decides these judgments.
 
@@ -211,14 +211,33 @@ A correction offer's Keep wakes tell the first mate to cite the offer card as `f
 When an uncited add or revise names a source that is words the captain typed or their click on a card, its answer opens with a `notice` field before the list of directions (`unheardDirectionNotice`, `src/core/orchestrator/unheardDirection.ts`; INF-9366 finding 1): the new revision is not heard, so no crewmate can use it as the captain's yes; when it replaced a heard revision, the yes that revision gave has ended; and the citation this turn would pass, checked by the same rule a cited change meets, or that none would.
 The notice refuses and decides nothing, and an action that names none of the captain's words, such as one on a report or a scheduled check, gets none.
 A revision is heard only from what its own change carried, so a later revision with no cited words is not heard, even when an earlier one was.
-Only a heard current revision is consent: `keptYeses` (`src/core/tasks/alreadyAllowed.ts`) lists a direction the task's crew reads, its project's, its organization's or an Everywhere one (the captain's pick for #395: "a yes in every project, like a project direction"), so an organization's gives no yes outside its projects, for a check approval, a visible validation effect or a kept write (`docs/forge.md`, "A write that asks") only then, so an approval that rests on one waits for a click once its current revision is not heard.
+Only a heard current revision is consent: `keptYeses` (`src/core/tasks/alreadyAllowed.ts`) lists a direction the task's crew reads, its project's, a group's it is in or an Everywhere one (the captain's pick for #395: "a yes in every project, like a project direction"), so a group's gives no yes outside its projects, nor in one that waits for the captain's confirmation ("A project group's directions"), for a check approval, a visible validation effect or a kept write (`docs/forge.md`, "A write that asks") only then, so an approval that rests on one waits for a click once its current revision is not heard.
 `renderDirections` serves each direction's `heard`, where it was heard or `false`, and Knowledge's inspector says it for the current revision and for each one in the history.
-A heard current direction of the task's project, its organization or Everywhere can also pass a task's soft holds, when the first mate cites it by its `d:` id for that task's override; the host ends the override once the direction is revised or retired (`docs/delivery-rigor.md`, "The override").
+A heard current direction of the task's project, a group it is in or Everywhere can also pass a task's soft holds, when the first mate cites it by its `d:` id for that task's override; the host ends the override once the direction is revised or retired, or no longer counts for the task's project (`docs/delivery-rigor.md`, "The override").
 
 A direction whose current revision was saved before Infinitary kept these marks has none, and reads as not heard (`docs/saved-data-compatibility.md`, "The knowledge collection").
 At the first start that finds any, the first mate is asked once to raise one card listing them, each a checkbox whose value is its `d:` id with none ticked (`askToConfirmDirections`, `src/core/orchestrator/directionsToConfirm.ts`; the captain's pick: "Confirm today's directions once, on one card").
 It revises each ticked one with its unchanged wording, citing that card, so the new revision is heard from it; the rest stay instructions that are not heard.
 The inbox keeps the ask with no task, so it is never asked again, and a start that finds none records the ask as made.
+
+### A project group's directions
+
+Who is in a project group decides who reads its directions, so no change to one moves a reader unseen (`ProjectGroups`, `src/core/workspace/projectGroups.ts`; `docs/crew-orbits.md`, "Project groups").
+A project reads the directions of every group it is in, and of every group around those.
+
+- **In Settings.**
+  A group's page lists each direction a project would start or stop reading above Save, and the save carries a digest of that list; one that no longer matches saves nothing and shows the list again.
+  A repository's Move asks the same way (`docs/fleet.md`).
+- **By the first mate.**
+  Its `project-group` change to a group a direction rests on, that group's own or one around it, needs `from`, where the captain's own words or click for it were heard, and is refused without it.
+- **A project an organization brings in later** reads the group's directions at once, served without the heard mark, so none is a yes there.
+  One card asks to let them count; Not now leaves them unheard for that project.
+  Adding the project to the group by hand confirms it too.
+- **A project that leaves the organization** goes on reading them as before until the captain answers one card: Take it out, or Keep it in, which adds it by hand.
+- **Deleting.**
+  A group a direction is still kept for cannot be deleted; its directions move or retire first.
+
+A card goes up only when a direction is at stake, and `reconcile` withdraws one whose question has settled another way.
 
 ## Knowledge as needed
 
@@ -226,7 +245,7 @@ Knowledge is the only source for personal context, saved references and standing
 
 - The first context of every first mate conversation carries the complete current directions in `directions`, regardless of the words searched or whether the turn is a background wake.
   When any direction changes, the next context carries the complete set again, and one emptied says so (`docs/orchestrator-contract.md`, "What a context carries").
-- A crewmate's first turn in a conversation carries the complete current directions of its project, its organization and Everywhere, superseding earlier copies; retired directions have no active influence.
+- A crewmate's first turn in a conversation carries the complete current directions of its project, its groups and Everywhere, superseding earlier copies; retired directions have no active influence.
   A later turn carries the complete set again only when it changed, the conversation folded its context, its session is a new conversation, the computer holding it reopened it, or the conversation never read the turn that carried them (INF-2599, `src/core/orchestrator/crewDirections.ts`).
   A conversation on a computer that does not report its folds (outside the current work major) carries them on every turn.
   The brief holds none of its own, so a brief served again to a new conversation carries no stale copy.
@@ -306,7 +325,7 @@ From the keyboard, the divider is a Tab stop (`role="separator"`): the left and 
 When the list pane is 340 px or narrower, Concepts and Findings rows stack their metadata under the title instead of beside it, and the Graph view scales to the pane's width.
 
 Directions are edited here: New rule, then per rule Edit and Retire (`KnowledgeDirectionEditor.tsx`).
-The editor takes a title (80 characters, counted), who reads the rule (First mate only, Everywhere, an organization a project belongs to, by its group's name, or a project), an optional task key to keep it until (`until`), the rule in Markdown with Write and Preview, and a history note; Save sends one `inf:knowledge:direction:set` change through `window.infinitary.knowledge.setDirection`, `revise` with the revision the page read as `expectedRevision`, so a rule that moved meanwhile is refused, and `add` with no id of its own.
+The editor takes a title (80 characters, counted), who reads the rule (First mate only, Everywhere, a project group by its name, or a project), an optional task key to keep it until (`until`), the rule in Markdown with Write and Preview, and a history note; Save sends one `inf:knowledge:direction:set` change through `window.infinitary.knowledge.setDirection`, `revise` with the revision the page read as `expectedRevision`, so a rule that moved meanwhile is refused, and `add` with no id of its own.
 A revise names the Keep until task only when the field changed, and `null` when it was emptied, so a rule whose task closed without meeting it keeps that task and still saves: the core refuses a closed or unknown task only when a change names one.
 A refused Save or Retire shows the window's own words in the person's language, never the core's refusal, which is English written for the first mate: the editor reads again the task Keep until names (`tasks.keys`) and says when there is none or it is closed, then the rule (`knowledge.direction`) and says when it changed or was retired meanwhile, and otherwise asks to try again or have the first mate make the change.
 The core stamps a window's change as heard from the captain (`heardFromActor`), as it does for no one else.
@@ -326,7 +345,7 @@ The browser reads seven catalog entries, and the app's other surfaces two more (
 | `knowledge.concepts` | twenty concepts a page, by name or as `query` ranks them, each with its findings counted |
 | `knowledge.findings` | twenty findings a page, newest first or as `query` ranks them, each with its standing, filtered to `recheck` or `differing` |
 | `knowledge.entry` | one entry whole, at its current revision or an earlier one: connections and findings for a concept, kept sources with what they read like now, checks, revisions, disagreements and declared uses |
-| `knowledge.directions` | twenty current standing directions a page for one exact scope, or `all` for "Everywhere", "First mate only", organizations and registered projects, instructions before advice and each group newest first, with origin labels |
+| `knowledge.directions` | twenty current standing directions a page for one exact scope, or `all` for "Everywhere", "First mate only", project groups and registered projects, instructions before advice and each group newest first, with origin labels |
 | `knowledge.direction` | one direction with current metadata and twenty Knowledge edits a page, including retired directions by identifier |
 | `knowledge.refs` | the entries among up to 32 ids a card body writes, in the order asked, each with its collection, current revision and standing; an id no collection the window reads holds is left out |
 | `knowledge.uses` | what one task's work declared it used, newest first, each entry and revision once: the revision it used as that revision said it, beside the current one, at most twenty with the total |
@@ -363,7 +382,7 @@ The browser keeps its place while it pages; leaving Settings lets it go.
 
 Directions leads the Directions, Graph, Concepts and Findings tabs, not a factual claim in the graph or a search candidate.
 There is one captain-owned graph, with no Collection picker or Older notes.
-Directions lists the Everywhere scope, the captain scope, named "First mate only" because no crewmate reads it, each organization a registered project belongs to, by its group's name, and all registered projects, with a Project filter listing them in that order after All projects (`knowledge.collections` lists the organizations after the captain's collection, holding directions only); the filter, each row and the inspector's Applies to word the two reserved scopes' names from the catalog in the window's language, while the core's `scopeName` stays the English name the first mate reads; removed projects are excluded by identifier, so a same-name replacement cannot inherit their directions.
+Directions lists the Everywhere scope, the captain scope, named "First mate only" because no crewmate reads it, each project group by its name, and all registered projects, with a Project filter listing them in that order after All projects (`knowledge.collections` lists the groups after the captain's collection, holding directions only); the filter, each row and the inspector's Applies to word the two reserved scopes' names from the catalog in the window's language, while the core's `scopeName` stays the English name the first mate reads; removed projects are excluded by identifier, so a same-name replacement cannot inherit their directions.
 Find and keyboard navigation remain; the Project filter never changes the graph.
 The list names each rule by its title.
 The inspector draws it as a rule card: the title, chips for its reach, whether it is heard and its lifecycle, the drawn body and the captain's words, then Details, folded, with applicability, origin, where the words were heard, the task it is kept until and its dates.

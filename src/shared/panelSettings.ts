@@ -84,7 +84,7 @@ export const PANEL_SETTINGS: Record<ActionName, PanelSetting> = {
   "project-settings": { unreadable: "names" },
   "project-move": { unreadable: "names" },
   "project-name": { unreadable: "names" },
-  "organization-name": { unreadable: "names" },
+  "project-group": { unreadable: "names" },
   "project-icon": { unreadable: "names" },
   "project-tags": { unreadable: "names" },
   "project-tag-check": { unreadable: "act" },
