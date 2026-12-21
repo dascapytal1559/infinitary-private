@@ -505,7 +505,7 @@ Grouping the crew animation (`docs/crew-orbits.md`, "Grouping the crew") is the 
 An older build reads the row with the stricter choice of two and groups by computer for `none`; one with only By project reads `project` as before.
 The appearance it hands a view carries `crewGrouping` only for a view whose hello lists the `crew-grouping` change (`unreadLook`), since an older view's strict look refuses a field it does not know, and carries `none` only for one that lists `crew-grouping-none`; one without it reads no field, By computer, and the crew grouping pair answers it `computer` (`lookFor`).
 A computer that controls the first mate from elsewhere keeps By project in `appearance.json`, which an older version reads, and No grouping in `crew-grouping.json` beside it, read only while the look says By computer, so an older version's later pick of By project wins (`docs/view.md`).
-Each phone keeps its own choice in its own preferences under `phone-crew-grouping` (`computer`, `project` or `none`); a phone with nothing saved, as after an update, takes the computer's choice once, and a value a later version saved that this one does not know reads as nothing saved.
+Each phone keeps its own choice in its own preferences under `phone-crew-grouping` (`computer`, `project` or `none`); a phone with nothing saved, as after an update, saves `computer` once it hears the computer's choice, whatever that is, and a value a later version saved that this one does not know reads as nothing saved.
 
 ## Project organizations
 
