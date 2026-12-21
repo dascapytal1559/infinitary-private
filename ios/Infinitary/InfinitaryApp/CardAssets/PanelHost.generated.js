@@ -172664,6 +172664,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Priority cards only`;
   }
+  function settingsGeneralNotifyRefused() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحظر macOS إشعارات Infinitary على هذا الحاسوب. شغّل «السماح بالإشعارات» في إعدادات النظام، ضمن الإشعارات، Infinitary.`;
+      case "de":
+        return `macOS blockiert die Mitteilungen von Infinitary auf diesem Computer. Schalte in den Systemeinstellungen unter Mitteilungen, Infinitary die Option „Mitteilungen erlauben“ ein.`;
+      case "es":
+        return `macOS bloquea las notificaciones de Infinitary en esta computadora. Activa Permitir notificaciones en Configuración del Sistema, en Notificaciones, Infinitary.`;
+      case "fr":
+        return `macOS bloque les notifications d’Infinitary sur cet ordinateur. Activez « Autoriser les notifications » dans Réglages Système, sous Notifications, Infinitary.`;
+      case "ja":
+        return `macOS がこのコンピューターで Infinitary の通知をブロックしています。システム設定の「通知」>「Infinitary」で「通知を許可」をオンにしてください。`;
+      case "ko":
+        return `macOS가 이 컴퓨터에서 Infinitary의 알림을 막고 있어요. 시스템 설정의 알림 › Infinitary에서 알림 허용을 켜세요.`;
+      case "pl":
+        return `macOS blokuje powiadomienia Infinitary na tym komputerze. Włącz opcję „Włącz powiadomienia” w Ustawieniach systemowych, w sekcji Powiadomienia, Infinitary.`;
+      case "pt-BR":
+        return `O macOS está bloqueando as notificações do Infinitary neste computador. Ative Permitir notificações em Ajustes do Sistema, em Notificações, Infinitary.`;
+      case "ru":
+        return `macOS блокирует уведомления Infinitary на этом компьютере. Включите «Допуск уведомлений» в Системных настройках › Уведомления › Infinitary.`;
+      case "vi":
+        return `macOS đang chặn thông báo của Infinitary trên máy tính này. Hãy bật Cho phép thông báo trong Cài đặt hệ thống, mục Thông báo, Infinitary.`;
+      case "zh-Hans":
+        return `macOS 正在这台电脑上阻止 Infinitary 的通知。请在“系统设置”的“通知”›“Infinitary”中开启“允许通知”。`;
+      case "zh-Hant":
+        return `macOS 正在這台電腦上封鎖 Infinitary 的通知。請到「系統設定」的「通知」›「Infinitary」開啟「允許通知」。`;
+      case "en-XA":
+        return `[ɱáçÖŠ îš ƀļöçķîñĝ Îñƒîñîţáŕý'š ñöţîƒîçáţîöñš öñ ţĥîš çöɱþûţéŕ. Ţûŕñ öñ Åļļöŵ ñöţîƒîçáţîöñš îñ Šýšţéɱ Šéţţîñĝš, ûñðéŕ Ñöţîƒîçáţîöñš, Îñƒîñîţáŕý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮macOS is blocking Infinitary's notifications on this computer. Turn on Allow notifications in System Settings, under Notifications, Infinitary.‬`;
+    }
+    return `macOS is blocking Infinitary's notifications on this computer. Turn on Allow notifications in System Settings, under Notifications, Infinitary.`;
+  }
   function settingsGeneralPurge() {
     switch (currentLanguage()) {
       case "ar":
@@ -272029,6 +272062,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsGeneralNotifyEvery,
     settingsGeneralNotifyOff,
     settingsGeneralNotifyPriority,
+    settingsGeneralNotifyRefused,
     settingsGeneralPurge,
     settingsGeneralPurgeButton,
     settingsGeneralPurgeConfirm,
@@ -279237,6 +279271,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsGeneralNotifyEvery": [],
     "settingsGeneralNotifyOff": [],
     "settingsGeneralNotifyPriority": [],
+    "settingsGeneralNotifyRefused": [],
     "settingsGeneralPurge": [],
     "settingsGeneralPurgeButton": [],
     "settingsGeneralPurgeConfirm": [],

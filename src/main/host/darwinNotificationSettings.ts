@@ -44,11 +44,14 @@ function bindUserNotifications(): () => Promise<number | undefined> {
   const objc = koffi.load("/usr/lib/libobjc.A.dylib");
   koffi.load("/System/Library/Frameworks/UserNotifications.framework/UserNotifications");
   const system = koffi.load("/usr/lib/libSystem.B.dylib");
+  // i18n-exempt: a C type
   const getClass = objc.func("objc_getClass", "void *", ["const char *"]);
+  // i18n-exempt: a C type
   const selector = objc.func("sel_registerName", "void *", ["const char *"]);
   const send = objc.func("objc_msgSend", "void *", ["void *", "void *"]);
   const sendLong = objc.func("objc_msgSend", "long", ["void *", "void *"]);
   const sendBlock = objc.func("objc_msgSend", "void", ["void *", "void *", "void *"]);
+  // i18n-exempt: a C declaration, read by no one
   const Reply = koffi.proto(
     "void InfinitaryNotificationSettingsReply(void *block, void *settings)",
   );

@@ -692,7 +692,11 @@ export function registerIpc(options: IpcOptions): void {
   }));
   handleInvoke("inf:app:open-notification-settings", rendererSource, async () => {
     if (hostPlatform() === "darwin")
-      await host.openExternal(notificationSettingsUrl(appIdOf(host.app.flavor)));
+      await host.openExternal(
+        notificationSettingsUrl(
+          appIdOf(host.app.flavor ?? (host.app.packaged ? "release" : "dev")),
+        ),
+      );
     return { ok: true as const };
   });
   // Where this computer transcribes (docs/architecture.md section 8, "Where
