@@ -86,7 +86,7 @@ export function phoneTalkControls(
       };
     },
     /** One of the three message controls above, by its name in the test home's commands. */
-    message: (command: string, body: string) =>
+    message: (command: string | undefined, body: string) =>
       command === "talk-took" ? took(body) : command === "talk-ask" ? ask(body) : sent(),
   };
 }
