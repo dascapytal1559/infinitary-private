@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "settings",
       "title": "The keyboard stays on your row in the Settings card",
-      "body": "In the Settings card, pressing Keep secret, or a switch or button that takes a moment to save, moved the keyboard down to the message box. It now goes back to the row you were on. A card's button that opens one row of Settings also lands on that row again, marked, instead of losing it while the setting loads.",
+      "body": "In the Settings card, a button or switch that takes a moment to save, such as Keep secret, took the keyboard off its row: after a click it went to the message box, so what you typed next landed there. It now goes back to the row you were on. A card's button that opens one row of Settings also keeps that row marked while its setting loads.",
       "picture": {
         "dark": "settings-card-keeps-focus-dark.webp",
         "light": "settings-card-keeps-focus-light.webp",
