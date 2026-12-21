@@ -250,33 +250,42 @@ Grouped by computer, the stage keeps its two wings of at most five other compute
 
 `projectSeats.test.ts` holds a busy home on one page at three window sizes, every group clear of the others, a group joining a crowded room, and the second page past 16 seats.
 
-## Organization groups
+## Project groups
 
-Grouped by project, two or more projects with crew that belong to the same organization where they live draw as one group (the captain's ask on INF-381: "what I would want is the home animations to group projects by their organization").
-Their crews ring one center, 26 px of air between them and the first at the top (`organizationRing`), with a faint ring through their centers, a wash of light behind them and the organization's name in the middle, or beneath when the ring has no room for it (`organizationMarks.tsx`).
+A project group is a collection the person makes and saves: projects added by hand, GitHub organizations, each a shortcut that brings all its projects and later ones, and other groups, whose projects are its own too (the captain's INF-486: "we can manually create a collection of projects", with the answer "Several groups, and groups inside groups").
+Grouped by project, two or more projects of one group with crew draw together (their ask on INF-381).
+Their crews ring one center, 26 px of air between them and the first at the top (`organizationRing`), with a faint ring through their centers, a wash of light behind them and the group's name in the middle, or beneath when the ring has no room for it (`organizationMarks.tsx`).
 Each project keeps its own sun, crew, summary and focus.
 
 - **One seat.**
   The group takes one seat on the ellipse, the seat its first project with crew holds, so on a page it counts as one.
-- **Which organization.**
-  The organization is the owner in the address of the project's first GitHub repository (`forgeOf`).
+- **What a group holds.**
+  `ProjectGroups` (`src/core/workspace/projectGroups.ts`) is the one writer of the `project-groups` settings row.
+  A project may be in several groups, and a group may hold groups, however deep; one that would end up inside itself is refused.
+  Scratch, the personal workspace and a removed project never join one.
+- **Which ring.**
+  A project draws in one ring (`ringOf`): of the groups that hold it directly, one around another gives way to the group inside, and then the first it joined wins.
+- **Who stands alone.**
+  A project in no group, and a group's project while no other of its projects has crew.
+  The middle project sits with the first mate, whatever its groups.
+- **Organizations.**
+  A project's organization is the owner in the address of its first GitHub repository (`forgeOf`).
   The login of the app's own sign-in on GitHub says which owner is the person's own account, with nothing asked.
   An address does not say whether any other owner is an organization or a person, so `ProjectOrganizations` (`src/core/workspace/projectOrganizations.ts`) asks GitHub once for each of those, through that sign-in, and keeps the answer in the `project-owners` settings row.
-  Until GitHub has answered, its projects stand alone.
-- **Who stands alone.**
-  The person's own account, another person's account, a project with no GitHub address, and an organization's project while no other of its projects has crew.
-  The middle project sits with the first mate, whatever its organization.
-- **The name** starts as the owner's, as GitHub spells it, and is the person's to change: **Organization** on a project's page in Settings → Projects, or the first mate's `organization-name` change when asked.
-  An empty name gives back the owner's.
-  It reaches every project of that organization, and nothing changes where the projects live.
-- **Its rules.**
-  A standing direction can be kept for the organization, read by the first mate and the crew of each project that belongs to it ([knowledge.md](knowledge.md), "Collections and who reads them").
+  An organization makes no group by itself.
+  The first start that keeps groups carries each organization the app already grouped into a group with its id, name and projects (`carry`).
+- **Changing one.**
+  Settings → Projects holds a Groups box and a page for each group (design skill `components/projects/ProjectGroups`), and the first mate's `project-group` change does the same when asked.
+  The name reaches every place the group shows, and nothing changes where the projects live.
+- **Its directions.**
+  A standing direction can be kept for a group, read by the first mate and the crew of each project in it.
+  A change to who reads one is shown before it is saved ([knowledge.md](knowledge.md), "A project group's directions").
 - **Lighting.**
   Pointing at the name, or Tab to it, lights its projects' crew and dims the rest (`focusLight.ts`, `among`).
   On a phone a press on the name does, and a second press lights everyone again.
 
-The board's project carries the answer as `organization`, its id and its name (`src/shared/contract-changes/project-organizations.md`), which each phone reads; a phone seats the group as one place in its row ([ios.md](ios.md) and [android.md](android.md)).
-`projectOrganizations.test.ts` holds who is an organization and its name, `crewGroups.test.ts` the one seat and the light, `tests/browser/crew-organizations.test.ts` the group on Home and its name from the keyboard, and the phones replay the ring and the seats (`PhoneCrewGroups.generated.json`).
+The board's project carries the group that rings it as `organization`, its id and its name (`src/shared/contract-changes/project-groups.md`), which each phone reads; a phone seats the group as one place in its row ([ios.md](ios.md) and [android.md](android.md)) and changes no group.
+`projectGroups.test.ts` holds what a group holds, its ring and who reads its directions, `projectOrganizations.test.ts` who is an organization, `crewGroups.test.ts` the one seat and the light, `tests/browser/crew-organizations.test.ts` the group on Home, `tests/e2e/project-groups.spec.ts` making one from the keyboard, and the phones replay the ring and the seats (`PhoneCrewGroups.generated.json`).
 
 ## Project suns
 
@@ -286,13 +295,14 @@ The first mate's ring keeps its middle project's name under the formation, and g
 - **Settings → Appearance → Project labels** chooses the sun's mark: **Icons**, the default, or **Names**, which puts the project's name where the icon was, inside the same button over the same glow.
   A name is one line of 14 px medium, at most 150 px wide and no wider than the room to the next group on its line less 8 px, cut with an ellipsis; the summary and the accessible name keep it whole.
   Each computer and each phone keeps its own choice, and it is kept while grouping is off.
-- The sun is the project's icon at 30 px with a 7 px corner radius, drawn between its group's far and near crew layers, so a worker on the near half of that orbit passes in front of it and one on the far half behind it.
-  The center orbit holding Scratch and built-in workers draws its crew, constellations and labels above the other groups' workers, suns and shapes, on the desktop, iOS and Android apps (`paintFrame.ts`, `CrewOrbit.tsx`, `PhoneCrewPainter.swift`, `PhoneCrewPainter.kt`), while its far half still passes behind the first mate.
+- The sun is the project's icon at 30 px with a 7 px corner radius, drawn between the far and near crew layers, so a worker on the near half of the orbit passes in front of it and one on the far half behind it.
+  The center orbit holding Scratch and built-in workers comes last in each of those two layers, over the other groups' workers there, on the desktop, iOS and Android apps (`byLayer` in `computers.ts`, `PhoneSceneRoster.swift`, `PhoneSceneMotion.kt`), and its labels are in front of theirs ("Crew labels").
+  At rest every group's orbits stand clear of the center orbit; while the groups glide to new seats, or where a program in Scratch circles out to a neighboring group, another project's near-half wires may briefly cross over a Scratch shape on the far half.
   It follows the seat's spring every frame and keeps its size at every scene scale, as labels do.
 - A glow in the wire accent sits behind it, painted on the far canvas: 46 px in radius, 0.10 opacity at the center (0.12 in light themes), 45% of that at 0.45 of the radius and none at the edge.
 - The sun is a button and one Tab stop, named by the project.
   Resting on it or focusing it opens the Project summary and lights that project's crew; Enter or a click focuses the window on the project, as its project pill does, and Esc releases that focus.
-  A center-orbit worker or a near-half worker over the sun takes the pointer; otherwise the sun does.
+  A near-half worker over the sun takes the pointer; otherwise the sun does.
 - While another project has focus, a sun dims as its crew does.
 - Reduced motion paints one settled frame, the sun and glow included.
 

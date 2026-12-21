@@ -3,10 +3,10 @@
  * A2; docs/delivery-rigor.md, "The override"): update_task override may cite
  * a heard, current direction of the task's project by its d: id, on any
  * turn, a scheduled check's included; the override ends when that direction
- * is revised or retired, at once or at the next start; and the captain's own
- * words stand over it, both ways. Each case drives the first mate's own
- * tools, or the crew's CaptainOverrides, over the real knowledge collection
- * and task record.
+ * is revised or retired, or stops counting for the task's project, at once or
+ * at the next start; and the captain's own words stand over it, both ways.
+ * Each case drives the first mate's own tools, or the crew's CaptainOverrides,
+ * over the real knowledge collection and task record.
  */
 
 import { rmSync, writeFileSync } from "node:fs";
@@ -71,8 +71,10 @@ function line(tasks: TaskService, taskId: string, text: string) {
 }
 
 /** A first mate over a Harbor project whose crew reads the same knowledge, with one idle task. */
-async function harbor(): Promise<{ h: Harness; knowledge: KnowledgeService; repo: string }> {
-  const h = setup({ silent: true, crewKnowledge: true });
+async function harbor(
+  options: Pick<NonNullable<Parameters<typeof setup>[0]>, "groups"> = {},
+): Promise<{ h: Harness; knowledge: KnowledgeService; repo: string }> {
+  const h = setup({ silent: true, crewKnowledge: true, ...options });
   const { repo } = await h.repos.setup({ kind: "init", name: "harbor" });
   for (const [id, title] of [
     ["t-release", "Release the harbor build"],
@@ -107,13 +109,13 @@ describe("an override citing a heard direction", () => {
     const row = line(
       h.tasks,
       "t-release",
-      `Your direction d:release-checks passes the checks and asking first for the rest of this task, until it is revised or retired: “${RULE}”`,
+      `Your direction d:release-checks passes the checks and asking first for the rest of this task, until it is revised, retired or no longer a yes for this project: “${RULE}”`,
     );
     expect(row).toMatchObject({ kind: "note", actor: "firstmate" });
     // The window words the row's saved fact in the captain's language.
     setCurrentLanguage("de");
     expect(wordedLine({ text: row?.text ?? "", said: saidSchema.parse(row?.data?.said) })).toBe(
-      `Wegen deiner Vorgabe d:release-checks halten diese Punkte die Aufgabe für den Rest ihrer Laufzeit nicht mehr zurück: die Überprüfungen und das Fragen vorher. Das gilt, bis die Vorgabe eine neue Revision bekommt oder zurückgezogen wird: „${RULE}“`,
+      `Wegen deiner Vorgabe d:release-checks halten diese Punkte die Aufgabe für den Rest ihrer Laufzeit nicht mehr zurück: die Überprüfungen und das Fragen vorher. Das gilt, bis die Vorgabe eine neue Revision bekommt, zurückgezogen wird oder für dieses Projekt kein Ja mehr ist: „${RULE}“`,
     );
   });
 
@@ -143,7 +145,7 @@ describe("an override citing a heard direction", () => {
       ["d:first-mate-only", "d:first-mate-only is not a direction"],
       [
         "d:first-mate-only",
-        "a First mate only one, or one of another project or organization, passes no hold here",
+        "a First mate only one, or one of another project or project group, passes no hold here",
       ],
       ["d:lighthouse", "d:lighthouse is not a direction"],
       ["d:retired", "There is no current direction d:retired"],
@@ -322,6 +324,34 @@ describe("an override citing a heard direction", () => {
       words: DOCS,
       direction: { id: "docs-checks", revision: 1 },
     });
+  });
+
+  // INF-486's approved plan: a yes reaches only the group's projects, so one
+  // cited for a task ends once its project leaves the group.
+  it("ends the override when its direction's group no longer holds the task's project", async () => {
+    const HOBBY = "group:1a2b3c4d";
+    const reads = new Map([[HOBBY, true]]);
+    const { h, knowledge } = await harbor({
+      groups: { scopes: () => [{ scope: HOBBY, name: "Hobby" }], readingOf: () => reads },
+    });
+    heard(knowledge, "hobby-checks", HOBBY, DEPLOY);
+    await h.agent.converse("Use my Hobby rule for this build's checks.");
+    expect(
+      await override(h, "t-deploy", { holds: ["checks"], until: "task", from: "d:hobby-checks" }),
+    ).toContain("Recorded an override on");
+
+    reads.delete(HOBBY);
+    knowledge.readersChanged();
+    await tick();
+
+    expect(overridePasses(h.tasks.get("t-deploy")?.delivery, "checks")).toBe(false);
+    expect(
+      line(
+        h.tasks,
+        "t-deploy",
+        "Your direction d:hobby-checks is no longer a yes for this project, so it stops passing the checks on this task.",
+      ),
+    ).toMatchObject({ kind: "note", actor: "host" });
   });
 
   it("keeps the captain's own words standing over a direction, and lets theirs replace one", async () => {

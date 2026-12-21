@@ -750,7 +750,7 @@ data class PhoneBoard(
         /** The content hash of the project's icon (`projectViewSchema`); absent while it has none, and from an older Mac. */
         val icon: String? = null,
         /**
-         * The organization it belongs to where it lives (`projectOrganizationSchema`); absent for a person's own project,
+         * The project group Home draws its crew in (`projectGroupRefSchema`); absent for a project in no group,
          * and from an older Mac.
          */
         val organization: Organization? = null,

@@ -6,6 +6,52 @@
     "one": "{count} Aufgabe in {project} wird jetzt lokal erledigt, ohne Pull Request.",
     "other": "{count} Aufgaben in {project} werden jetzt lokal erledigt, ohne Pull Request."
   },
+  "projectsGroupJoinedApply": "Zählen lassen",
+  "projectsGroupJoinedChoices": "„Zählen lassen“ macht jede Erlaubnis in diesen Vorgaben auch dort zu einem Ja. „Nicht jetzt“ lässt Erlaubnisse außen vor; das kannst du später unter Einstellungen → Projekte ändern.",
+  "projectsGroupJoinedCounts": "Erlaubnisse in den Vorgaben für {group} zählen jetzt in {project}: {rules}.",
+  "projectsGroupJoinedLater": "{project} liest die Vorgaben für {group}, und keine Erlaubnis daraus zählt dort: {rules}.",
+  "projectsGroupJoinedLead": {
+    "plural": "count",
+    "one": "{project} ist über {organization} zu {group} gekommen. Es liest bereits {count} Vorgabe, aber noch zählt dort keine Erlaubnis daraus:",
+    "other": "{project} ist über {organization} zu {group} gekommen. Es liest bereits {count} Vorgaben, aber noch zählt dort keine Erlaubnis daraus:"
+  },
+  "projectsGroupJoinedTitle": "Erlaubnisse aus {group} in {project} zählen lassen?",
+  "projectsGroupLeftApply": "Herausnehmen",
+  "projectsGroupLeftChoices": "„Herausnehmen“ beendet diese Vorgaben dort. „Drin lassen“ fügt das Projekt der Gruppe von Hand hinzu, und jede Erlaubnis darin zählt dort.",
+  "projectsGroupLeftKeep": "Drin lassen",
+  "projectsGroupLeftKept": "{project} bleibt in {group} und liest ihre Vorgaben weiter: {rules}.",
+  "projectsGroupLeftLead": {
+    "plural": "count",
+    "one": "{project} gehört nicht mehr zu {organization}, wodurch es in {group} kam. Es liest noch {count} Vorgabe:",
+    "other": "{project} gehört nicht mehr zu {organization}, wodurch es in {group} kam. Es liest noch {count} Vorgaben:"
+  },
+  "projectsGroupLeftOut": "{project} ist nicht mehr in {group} und liest ihre Vorgaben nicht mehr: {rules}.",
+  "projectsGroupLeftTitle": "{project} aus {group} herausnehmen?",
+  "projectsGroupShiftCounts": {
+    "plural": "count",
+    "one": "{project} liest bereits {count} Vorgabe, und jede Erlaubnis daraus zählt dort ab dann.",
+    "other": "{project} liest bereits {count} Vorgaben, und jede Erlaubnis daraus zählt dort ab dann."
+  },
+  "projectsGroupShiftStarts": {
+    "plural": "count",
+    "one": "{project} liest ab dann {count} Vorgabe, und jede Erlaubnis daraus zählt dort.",
+    "other": "{project} liest ab dann {count} Vorgaben, und jede Erlaubnis daraus zählt dort."
+  },
+  "projectsGroupShiftStartsReading": {
+    "plural": "count",
+    "one": "{project} liest ab dann {count} Vorgabe. Keine Erlaubnis daraus zählt dort, bis du Ja sagst.",
+    "other": "{project} liest ab dann {count} Vorgaben. Keine Erlaubnis daraus zählt dort, bis du Ja sagst."
+  },
+  "projectsGroupShiftStops": {
+    "plural": "count",
+    "one": "{project} liest {count} Vorgabe nicht mehr.",
+    "other": "{project} liest {count} Vorgaben nicht mehr."
+  },
+  "projectsGroupShiftStopsCounting": {
+    "plural": "count",
+    "one": "{project} liest weiterhin {count} Vorgabe, aber keine Erlaubnis daraus zählt dort noch.",
+    "other": "{project} liest weiterhin {count} Vorgaben, aber keine Erlaubnis daraus zählt dort noch."
+  },
   "projectsHost": "der Host des Projekts",
   "projectsMoveAfterNew": "Ein eigenes Projekt ({key})",
   "projectsMoveAfterRevive": "Wieder ein eigenes Projekt ({key})",

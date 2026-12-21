@@ -1610,6 +1610,8 @@ public enum PhoneMessages {
     public static func `composerHintReplaces`() -> String { PhoneWords.format("composerHintReplaces", []) }
     public static func `composerHintSendsAsNew`() -> String { PhoneWords.format("composerHintSendsAsNew", []) }
     public static func `composerLines`(`count`: Int) -> String { PhoneWords.format("composerLines", [`count`]) }
+    public static func `composerOnScreen`(`page`: String) -> String { PhoneWords.format("composerOnScreen", [`page`]) }
+    public static func `composerOnScreenItem`(`page`: String, `title`: String) -> String { PhoneWords.format("composerOnScreenItem", [`page`, `title`]) }
     public static func `composerPictureOpen`(`name`: String) -> String { PhoneWords.format("composerPictureOpen", [`name`]) }
     public static func `composerPicturePeekHint`() -> String { PhoneWords.format("composerPicturePeekHint", []) }
     public static func `composerPictureTooBig`(`max`: String) -> String { PhoneWords.format("composerPictureTooBig", [`max`]) }
@@ -4448,6 +4450,24 @@ public enum PhoneMessages {
     public static func `projectsAddressDiffers`() -> String { PhoneWords.format("projectsAddressDiffers", []) }
     public static func `projectsAddressKept`() -> String { PhoneWords.format("projectsAddressKept", []) }
     public static func `projectsContributionBuildLocally`(`count`: Int, `project`: String) -> String { PhoneWords.format("projectsContributionBuildLocally", [`count`, `project`]) }
+    public static func `projectsGroupJoinedApply`() -> String { PhoneWords.format("projectsGroupJoinedApply", []) }
+    public static func `projectsGroupJoinedChoices`() -> String { PhoneWords.format("projectsGroupJoinedChoices", []) }
+    public static func `projectsGroupJoinedCounts`(`group`: String, `project`: String, `rules`: String) -> String { PhoneWords.format("projectsGroupJoinedCounts", [`group`, `project`, `rules`]) }
+    public static func `projectsGroupJoinedLater`(`group`: String, `project`: String, `rules`: String) -> String { PhoneWords.format("projectsGroupJoinedLater", [`group`, `project`, `rules`]) }
+    public static func `projectsGroupJoinedLead`(`count`: Int, `group`: String, `organization`: String, `project`: String) -> String { PhoneWords.format("projectsGroupJoinedLead", [`count`, `group`, `organization`, `project`]) }
+    public static func `projectsGroupJoinedTitle`(`group`: String, `project`: String) -> String { PhoneWords.format("projectsGroupJoinedTitle", [`group`, `project`]) }
+    public static func `projectsGroupLeftApply`() -> String { PhoneWords.format("projectsGroupLeftApply", []) }
+    public static func `projectsGroupLeftChoices`() -> String { PhoneWords.format("projectsGroupLeftChoices", []) }
+    public static func `projectsGroupLeftKeep`() -> String { PhoneWords.format("projectsGroupLeftKeep", []) }
+    public static func `projectsGroupLeftKept`(`group`: String, `project`: String, `rules`: String) -> String { PhoneWords.format("projectsGroupLeftKept", [`group`, `project`, `rules`]) }
+    public static func `projectsGroupLeftLead`(`count`: Int, `group`: String, `organization`: String, `project`: String) -> String { PhoneWords.format("projectsGroupLeftLead", [`count`, `group`, `organization`, `project`]) }
+    public static func `projectsGroupLeftOut`(`group`: String, `project`: String, `rules`: String) -> String { PhoneWords.format("projectsGroupLeftOut", [`group`, `project`, `rules`]) }
+    public static func `projectsGroupLeftTitle`(`group`: String, `project`: String) -> String { PhoneWords.format("projectsGroupLeftTitle", [`group`, `project`]) }
+    public static func `projectsGroupShiftCounts`(`count`: Int, `project`: String) -> String { PhoneWords.format("projectsGroupShiftCounts", [`count`, `project`]) }
+    public static func `projectsGroupShiftStarts`(`count`: Int, `project`: String) -> String { PhoneWords.format("projectsGroupShiftStarts", [`count`, `project`]) }
+    public static func `projectsGroupShiftStartsReading`(`count`: Int, `project`: String) -> String { PhoneWords.format("projectsGroupShiftStartsReading", [`count`, `project`]) }
+    public static func `projectsGroupShiftStops`(`count`: Int, `project`: String) -> String { PhoneWords.format("projectsGroupShiftStops", [`count`, `project`]) }
+    public static func `projectsGroupShiftStopsCounting`(`count`: Int, `project`: String) -> String { PhoneWords.format("projectsGroupShiftStopsCounting", [`count`, `project`]) }
     public static func `projectsHost`() -> String { PhoneWords.format("projectsHost", []) }
     public static func `projectsMoveAfterNew`(`key`: String) -> String { PhoneWords.format("projectsMoveAfterNew", [`key`]) }
     public static func `projectsMoveAfterRevive`(`key`: String) -> String { PhoneWords.format("projectsMoveAfterRevive", [`key`]) }
@@ -6870,7 +6890,36 @@ public enum PhoneMessages {
     public static func `settingsProjectsFolderPickerFailed`() -> String { PhoneWords.format("settingsProjectsFolderPickerFailed", []) }
     public static func `settingsProjectsFolderSave`() -> String { PhoneWords.format("settingsProjectsFolderSave", []) }
     public static func `settingsProjectsFolderUseDefault`() -> String { PhoneWords.format("settingsProjectsFolderUseDefault", []) }
+    public static func `settingsProjectsGroupAdd`() -> String { PhoneWords.format("settingsProjectsGroupAdd", []) }
+    public static func `settingsProjectsGroupAddConfirm`() -> String { PhoneWords.format("settingsProjectsGroupAddConfirm", []) }
+    public static func `settingsProjectsGroupAddMember`() -> String { PhoneWords.format("settingsProjectsGroupAddMember", []) }
+    public static func `settingsProjectsGroupByHand`() -> String { PhoneWords.format("settingsProjectsGroupByHand", []) }
+    public static func `settingsProjectsGroupByHandNew`() -> String { PhoneWords.format("settingsProjectsGroupByHandNew", []) }
+    public static func `settingsProjectsGroupChoose`() -> String { PhoneWords.format("settingsProjectsGroupChoose", []) }
+    public static func `settingsProjectsGroupCountNamed`(`project`: String) -> String { PhoneWords.format("settingsProjectsGroupCountNamed", [`project`]) }
+    public static func `settingsProjectsGroupDelete`() -> String { PhoneWords.format("settingsProjectsGroupDelete", []) }
+    public static func `settingsProjectsGroupDeleteAsk`(`group`: String) -> String { PhoneWords.format("settingsProjectsGroupDeleteAsk", [`group`]) }
+    public static func `settingsProjectsGroupDeleteConfirm`() -> String { PhoneWords.format("settingsProjectsGroupDeleteConfirm", []) }
+    public static func `settingsProjectsGroupDeleteHolds`(`count`: Int) -> String { PhoneWords.format("settingsProjectsGroupDeleteHolds", [`count`]) }
+    public static func `settingsProjectsGroupDeleteLine`() -> String { PhoneWords.format("settingsProjectsGroupDeleteLine", []) }
+    public static func `settingsProjectsGroupInner`(`count`: Int) -> String { PhoneWords.format("settingsProjectsGroupInner", [`count`]) }
+    public static func `settingsProjectsGroupLeft`() -> String { PhoneWords.format("settingsProjectsGroupLeft", []) }
     public static func `settingsProjectsGroupNameDescription`(`key`: String) -> String { PhoneWords.format("settingsProjectsGroupNameDescription", [`key`]) }
+    public static func `settingsProjectsGroupNameLabel`() -> String { PhoneWords.format("settingsProjectsGroupNameLabel", []) }
+    public static func `settingsProjectsGroupNameTaken`() -> String { PhoneWords.format("settingsProjectsGroupNameTaken", []) }
+    public static func `settingsProjectsGroupNew`() -> String { PhoneWords.format("settingsProjectsGroupNew", []) }
+    public static func `settingsProjectsGroupNotCounting`() -> String { PhoneWords.format("settingsProjectsGroupNotCounting", []) }
+    public static func `settingsProjectsGroupOpen`(`group`: String) -> String { PhoneWords.format("settingsProjectsGroupOpen", [`group`]) }
+    public static func `settingsProjectsGroupOrganization`(`count`: Int) -> String { PhoneWords.format("settingsProjectsGroupOrganization", [`count`]) }
+    public static func `settingsProjectsGroupOrganizations`() -> String { PhoneWords.format("settingsProjectsGroupOrganizations", []) }
+    public static func `settingsProjectsGroupRemoveNamed`(`name`: String) -> String { PhoneWords.format("settingsProjectsGroupRemoveNamed", [`name`]) }
+    public static func `settingsProjectsGroupRules`(`count`: Int) -> String { PhoneWords.format("settingsProjectsGroupRules", [`count`]) }
+    public static func `settingsProjectsGroupShowRules`(`count`: Int) -> String { PhoneWords.format("settingsProjectsGroupShowRules", [`count`]) }
+    public static func `settingsProjectsGroupStale`() -> String { PhoneWords.format("settingsProjectsGroupStale", []) }
+    public static func `settingsProjectsGroups`() -> String { PhoneWords.format("settingsProjectsGroups", []) }
+    public static func `settingsProjectsGroupsIntro`() -> String { PhoneWords.format("settingsProjectsGroupsIntro", []) }
+    public static func `settingsProjectsGroupsNone`() -> String { PhoneWords.format("settingsProjectsGroupsNone", []) }
+    public static func `settingsProjectsGroupsReads`() -> String { PhoneWords.format("settingsProjectsGroupsReads", []) }
     public static func `settingsProjectsIcon`() -> String { PhoneWords.format("settingsProjectsIcon", []) }
     public static func `settingsProjectsIconChange`() -> String { PhoneWords.format("settingsProjectsIconChange", []) }
     public static func `settingsProjectsIconDescription`() -> String { PhoneWords.format("settingsProjectsIconDescription", []) }
@@ -6894,9 +6943,6 @@ public enum PhoneMessages {
     public static func `settingsProjectsNameDescription`() -> String { PhoneWords.format("settingsProjectsNameDescription", []) }
     public static func `settingsProjectsNameLabel`() -> String { PhoneWords.format("settingsProjectsNameLabel", []) }
     public static func `settingsProjectsNone`() -> String { PhoneWords.format("settingsProjectsNone", []) }
-    public static func `settingsProjectsOrganization`() -> String { PhoneWords.format("settingsProjectsOrganization", []) }
-    public static func `settingsProjectsOrganizationDescription`(`owner`: String) -> String { PhoneWords.format("settingsProjectsOrganizationDescription", [`owner`]) }
-    public static func `settingsProjectsOrganizationLabel`() -> String { PhoneWords.format("settingsProjectsOrganizationLabel", []) }
     public static func `settingsProjectsOrigin`() -> String { PhoneWords.format("settingsProjectsOrigin", []) }
     public static func `settingsProjectsOriginDescription`(`place`: String) -> String { PhoneWords.format("settingsProjectsOriginDescription", [`place`]) }
     public static func `settingsProjectsOriginLabel`() -> String { PhoneWords.format("settingsProjectsOriginLabel", []) }
@@ -8229,6 +8275,7 @@ public enum PhoneMessages {
     public static func `taskNoteSameFiles`(`head`: String, `reviewed`: String) -> String { PhoneWords.format("taskNoteSameFiles", [`head`, `reviewed`]) }
     public static func `taskNoteStepPutOff`(`back`: String) -> String { PhoneWords.format("taskNoteStepPutOff", [`back`]) }
     public static func `taskNoteStepPutOffNothing`() -> String { PhoneWords.format("taskNoteStepPutOffNothing", []) }
+    public static func `taskOverrideDirectionElsewhere`(`direction`: String, `holds`: String) -> String { PhoneWords.format("taskOverrideDirectionElsewhere", [`direction`, `holds`]) }
     public static func `taskOverrideDirectionGone`(`direction`: String, `holds`: String) -> String { PhoneWords.format("taskOverrideDirectionGone", [`direction`, `holds`]) }
     public static func `taskOverrideDirectionRevised`(`direction`: String, `holds`: String) -> String { PhoneWords.format("taskOverrideDirectionRevised", [`direction`, `holds`]) }
     public static func `taskOverrideDirectionTask`(`direction`: String, `holds`: String, `words`: String) -> String { PhoneWords.format("taskOverrideDirectionTask", [`direction`, `holds`, `words`]) }
@@ -10349,6 +10396,8 @@ extension PhoneWords {
         "composerHintReplaces": [],
         "composerHintSendsAsNew": [],
         "composerLines": ["count"],
+        "composerOnScreen": ["page"],
+        "composerOnScreenItem": ["page", "title"],
         "composerPictureOpen": ["name"],
         "composerPicturePeekHint": [],
         "composerPictureTooBig": ["max"],
@@ -13187,6 +13236,24 @@ extension PhoneWords {
         "projectsAddressDiffers": [],
         "projectsAddressKept": [],
         "projectsContributionBuildLocally": ["count", "project"],
+        "projectsGroupJoinedApply": [],
+        "projectsGroupJoinedChoices": [],
+        "projectsGroupJoinedCounts": ["group", "project", "rules"],
+        "projectsGroupJoinedLater": ["group", "project", "rules"],
+        "projectsGroupJoinedLead": ["count", "group", "organization", "project"],
+        "projectsGroupJoinedTitle": ["group", "project"],
+        "projectsGroupLeftApply": [],
+        "projectsGroupLeftChoices": [],
+        "projectsGroupLeftKeep": [],
+        "projectsGroupLeftKept": ["group", "project", "rules"],
+        "projectsGroupLeftLead": ["count", "group", "organization", "project"],
+        "projectsGroupLeftOut": ["group", "project", "rules"],
+        "projectsGroupLeftTitle": ["group", "project"],
+        "projectsGroupShiftCounts": ["count", "project"],
+        "projectsGroupShiftStarts": ["count", "project"],
+        "projectsGroupShiftStartsReading": ["count", "project"],
+        "projectsGroupShiftStops": ["count", "project"],
+        "projectsGroupShiftStopsCounting": ["count", "project"],
         "projectsHost": [],
         "projectsMoveAfterNew": ["key"],
         "projectsMoveAfterRevive": ["key"],
@@ -15609,7 +15676,36 @@ extension PhoneWords {
         "settingsProjectsFolderPickerFailed": [],
         "settingsProjectsFolderSave": [],
         "settingsProjectsFolderUseDefault": [],
+        "settingsProjectsGroupAdd": [],
+        "settingsProjectsGroupAddConfirm": [],
+        "settingsProjectsGroupAddMember": [],
+        "settingsProjectsGroupByHand": [],
+        "settingsProjectsGroupByHandNew": [],
+        "settingsProjectsGroupChoose": [],
+        "settingsProjectsGroupCountNamed": ["project"],
+        "settingsProjectsGroupDelete": [],
+        "settingsProjectsGroupDeleteAsk": ["group"],
+        "settingsProjectsGroupDeleteConfirm": [],
+        "settingsProjectsGroupDeleteHolds": ["count"],
+        "settingsProjectsGroupDeleteLine": [],
+        "settingsProjectsGroupInner": ["count"],
+        "settingsProjectsGroupLeft": [],
         "settingsProjectsGroupNameDescription": ["key"],
+        "settingsProjectsGroupNameLabel": [],
+        "settingsProjectsGroupNameTaken": [],
+        "settingsProjectsGroupNew": [],
+        "settingsProjectsGroupNotCounting": [],
+        "settingsProjectsGroupOpen": ["group"],
+        "settingsProjectsGroupOrganization": ["count"],
+        "settingsProjectsGroupOrganizations": [],
+        "settingsProjectsGroupRemoveNamed": ["name"],
+        "settingsProjectsGroupRules": ["count"],
+        "settingsProjectsGroupShowRules": ["count"],
+        "settingsProjectsGroupStale": [],
+        "settingsProjectsGroups": [],
+        "settingsProjectsGroupsIntro": [],
+        "settingsProjectsGroupsNone": [],
+        "settingsProjectsGroupsReads": [],
         "settingsProjectsIcon": [],
         "settingsProjectsIconChange": [],
         "settingsProjectsIconDescription": [],
@@ -15633,9 +15729,6 @@ extension PhoneWords {
         "settingsProjectsNameDescription": [],
         "settingsProjectsNameLabel": [],
         "settingsProjectsNone": [],
-        "settingsProjectsOrganization": [],
-        "settingsProjectsOrganizationDescription": ["owner"],
-        "settingsProjectsOrganizationLabel": [],
         "settingsProjectsOrigin": [],
         "settingsProjectsOriginDescription": ["place"],
         "settingsProjectsOriginLabel": [],
@@ -16968,6 +17061,7 @@ extension PhoneWords {
         "taskNoteSameFiles": ["head", "reviewed"],
         "taskNoteStepPutOff": ["back"],
         "taskNoteStepPutOffNothing": [],
+        "taskOverrideDirectionElsewhere": ["direction", "holds"],
         "taskOverrideDirectionGone": ["direction", "holds"],
         "taskOverrideDirectionRevised": ["direction", "holds"],
         "taskOverrideDirectionTask": ["direction", "holds", "words"],
@@ -17644,6 +17738,13 @@ extension PhoneWords {
         "projectSummaryWaiting": "count",
         "projectSummaryWorking": "count",
         "projectsContributionBuildLocally": "count",
+        "projectsGroupJoinedLead": "count",
+        "projectsGroupLeftLead": "count",
+        "projectsGroupShiftCounts": "count",
+        "projectsGroupShiftStarts": "count",
+        "projectsGroupShiftStartsReading": "count",
+        "projectsGroupShiftStops": "count",
+        "projectsGroupShiftStopsCounting": "count",
         "projectsMoveAsks": "count",
         "projectsMoveAutomations": "count",
         "projectsMoveFileRules": "count",
@@ -17732,6 +17833,11 @@ extension PhoneWords {
         "settingsProjectsBatchHeldNotCarried": "count",
         "settingsProjectsBatchSentBack": "count",
         "settingsProjectsCount": "count",
+        "settingsProjectsGroupDeleteHolds": "count",
+        "settingsProjectsGroupInner": "count",
+        "settingsProjectsGroupOrganization": "count",
+        "settingsProjectsGroupRules": "count",
+        "settingsProjectsGroupShowRules": "count",
         "settingsProjectsRepositoryCount": "count",
         "settingsProjectsTagsCheckCost": "count",
         "settingsProjectsTagsCheckCostOwn": "count",

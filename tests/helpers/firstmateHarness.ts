@@ -42,6 +42,7 @@ import { FIRSTMATE_RECIPIENT, InboxStore } from "../../src/core/storage/inboxSto
 import { SettingsStore } from "../../src/core/storage/settingsStore";
 import { seedTask, type TaskSeed } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
+import type { ProjectGroups } from "../../src/core/workspace/projectGroups";
 import { RepoRegistry } from "../../src/core/workspace/repoRegistry";
 import type { WorkspaceService } from "../../src/core/workspace/workspaceService";
 import { AdmissionClock } from "./admissionClock";
@@ -342,6 +343,10 @@ export function setup(
     >[0]["completionPresentation"];
     crewSource?: ConstructorParameters<typeof CrewSupervisor>[0]["source"];
     captainPlaces?: ConstructorParameters<typeof CrewSupervisor>[0]["captainPlaces"];
+    /** The names of what Settings can have open, read from this setup's knowledge. */
+    openSettings?: (
+      knowledge: KnowledgeService,
+    ) => ConstructorParameters<typeof FirstmateAgent>[0]["openSettings"];
     /** A task's run waiting in its computer's heavy-run line, as a fresh reading gives it. */
     lineRun?: ConstructorParameters<typeof CrewSupervisor>[0]["lineRun"];
     failCreate?: string;
@@ -391,6 +396,8 @@ export function setup(
     silent?: boolean;
     /** Knowledge (docs/knowledge.md), in memory for this fixture. */
     knowledge?: boolean;
+    /** The project groups a direction can be kept for, and which of them count for a repository. */
+    groups?: Pick<ProjectGroups, "scopes" | "readingOf">;
     /**
      * The crew reads the same knowledge, as the app's own crew does
      * (`startHomeCrew`): an override citing a direction reads it there.
@@ -430,7 +437,16 @@ export function setup(
   const knowledge =
     options.knowledge !== false
       ? new KnowledgeService({
-          projects: { get: (id) => repos.get(id), list: () => repos.list() },
+          projects: {
+            get: (id) => repos.get(id),
+            list: () => repos.list(),
+            ...(options.groups
+              ? {
+                  groups: () => options.groups?.scopes() ?? [],
+                  readingOf: options.groups.readingOf,
+                }
+              : {}),
+          },
         })
       : undefined;
   const supervisor = new CrewSupervisor({
@@ -529,6 +545,9 @@ export function setup(
       supervisor,
       tasks,
       ...(knowledge ? { knowledge } : {}),
+      ...(knowledge && options.openSettings
+        ? { openSettings: options.openSettings(knowledge) }
+        : {}),
       ...(options.scheduler ? { scheduler: options.scheduler } : {}),
       ...(options.forges ? { forges: options.forges } : {}),
       ...(options.platform ? { platform: options.platform } : {}),

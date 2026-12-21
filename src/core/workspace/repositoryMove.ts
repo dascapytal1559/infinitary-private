@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { type Said, type SaidPart, said, saidPart } from "@shared/i18n/said";
+import type { ProjectGroupPreview } from "@shared/projectGroups";
 import type { RepoMoveTarget, RepoView } from "@shared/repos";
 import type { AppDatabase } from "../storage/db";
 import {
@@ -173,6 +174,8 @@ export type MoveImpact = {
   runbooks?: number;
   /** The panels the moving repositories' own folders bring, which arrive off (docs/project-files.md, "Panels"). */
   panels?: number;
+  /** The project groups' rules a moving repository's tasks start or stop reading (`ProjectGroups.previewMove`). */
+  rules?: ProjectGroupPreview;
 };
 
 /**
@@ -193,8 +196,10 @@ export function moveImpact(
     fileRulesOf?: (repoId: string) => number;
     runbooksOf?: (repoId: string) => number;
     panelsOf?: (repoId: string) => number;
+    rulesMoved?: (move: RepositoryMove) => ProjectGroupPreview | undefined;
   },
 ): MoveImpact {
+  const rules = reach.rulesMoved?.(move);
   const runbooks = move.repos.reduce((sum, repo) => sum + (reach.runbooksOf?.(repo.id) ?? 0), 0);
   const panels = move.repos.reduce((sum, repo) => sum + (reach.panelsOf?.(repo.id) ?? 0), 0);
   const emptied = new Set(
@@ -216,6 +221,7 @@ export function moveImpact(
     fileRules: move.repos.reduce((sum, repo) => sum + (reach.fileRulesOf?.(repo.id) ?? 0), 0),
     ...(runbooks > 0 ? { runbooks } : {}),
     ...(panels > 0 ? { panels } : {}),
+    ...(rules?.shifts.length ? { rules } : {}),
   };
 }
 
@@ -240,9 +246,10 @@ export function moveFingerprint(move: RepositoryMove, impact: MoveImpact): strin
         tasks: impact.tasks.map(({ key, title, status }) => ({ key, title, status })),
         automations: impact.automations,
         fileRules: impact.fileRules,
-        // Only when there are some, so a card from before the runbooks or panels keeps its digest.
+        // Only when there are some, so a card from before the runbooks, panels or rules keeps its digest.
         ...(impact.runbooks ? { runbooks: impact.runbooks } : {}),
         ...(impact.panels ? { panels: impact.panels } : {}),
+        ...(impact.rules ? { rules: impact.rules } : {}),
       }),
     )
     .digest("hex");

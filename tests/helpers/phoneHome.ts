@@ -379,7 +379,6 @@ export async function startPhoneHome(
     boardHold?.pushes?.();
     boardHold = undefined;
   };
-  let releaseBoardPushes: (() => void) | undefined;
   let latePicture: { name: string; asked: ReturnType<typeof cardBarrier> } | undefined;
   // A real TCP endpoint that never answers TLS: no HTTP response can reset a refusal.
   const stalledSockets = new Set<Socket>();
@@ -2241,17 +2240,6 @@ export async function startPhoneHome(
             released: cardBarrier(),
             pushes: core.services.taskProtocol.holdPushes(),
           };
-          result = { ok: true };
-          break;
-        // The task board's pushes alone, so a board read can answer between a change and the push that carries it.
-        case "POST hold-board-pushes":
-          releaseBoardPushes?.();
-          releaseBoardPushes = core.services.taskProtocol.holdPushes();
-          result = { ok: true };
-          break;
-        case "POST release-board-pushes":
-          releaseBoardPushes?.();
-          releaseBoardPushes = undefined;
           result = { ok: true };
           break;
         case "POST board-read-held": {

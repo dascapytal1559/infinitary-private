@@ -14,7 +14,7 @@ import { slotSchema } from "./modelSlots";
 import { modelSwitchViewSchema } from "./modelSwitch";
 import { personalReadSchema } from "./personalSet";
 import { placementSnapshotSchema } from "./placement";
-import { projectOrganizationSchema } from "./projectOrganizations";
+import { projectGroupRefSchema } from "./projectGroups";
 import { reasoningSchema } from "./reasoning";
 import { repoDeliverySchema, repoKindSchema } from "./repos";
 import { captainActionSchema, requiredActionStatusSchema } from "./requiredActions";
@@ -824,11 +824,12 @@ export const projectViewSchema = z.object({
    */
   icon: z.string().optional(),
   /**
-   * The organization the project belongs to where it lives
-   * (docs/crew-orbits.md, "Organization groups"). Absent for a person's own
-   * project, until the host has said which its owner is, and on an older home.
+   * The project group Home draws the project's crew in (docs/crew-orbits.md,
+   * "Project groups"). It keeps the name it had when only an organization made
+   * a group, which the phone apps and an older window read. Absent for a
+   * project in no group, and on an older home.
    */
-  organization: projectOrganizationSchema.optional(),
+  organization: projectGroupRefSchema.optional(),
   /**
    * The project's own tags, alphabetical (docs/task-tags.md). Absent while
    * it has none, and on an older home.

@@ -699,15 +699,11 @@ export function partReach(
         if (parsed.get(path)!.some((each) => each.start <= at + 1 && each.end >= at + 1)) continue;
         for (const token of line.matchAll(/\b[A-Za-z_]\w*\b/g)) global.add(token[0]);
       }
-      // A matching word still keeps coverage for the name itself, but global setup cannot call a local function.
-      // Its enclosing declaration already includes the local body's references. Keep shared boundary lines conservative.
-      const nonlocal = declarations.filter((each) =>
-        !parsed.get(each.path)!.some((outer) => outer.start < each.start && each.end < outer.end));
       const globalReach = new Set(global);
       const frontier = [...global];
       while (frontier.length) {
         const name = frontier.pop()!;
-        for (const each of nonlocal.filter((each) => each.name === name))
+        for (const each of declarations.filter((each) => each.name === name))
           for (const token of each.body.matchAll(/\b[A-Za-z_]\w*\b/g))
             if (!globalReach.has(token[0])) { globalReach.add(token[0]); frontier.push(token[0]); }
       }

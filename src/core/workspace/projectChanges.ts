@@ -12,6 +12,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { cardWordsMark, englishOf, said, saidMark } from "@shared/i18n/said";
 import type { CoreInvokeChannel } from "@shared/ipc";
 import { AUTOMATIC_COMPUTER, AUTOMATIC_WORD, type PlacementRequirements } from "@shared/placement";
+import { ruleShiftSaid } from "@shared/projectGroups";
 import {
   opensPullRequest,
   type RepoMoveTarget,
@@ -250,7 +251,10 @@ export class ProjectChanges {
       value.repoIds as string[],
       value.project as RepoMoveTarget,
     );
+    const joining = this.options.joining?.(plan) ?? { tasks: [], automations: 0, fileRules: 0 };
+    // Rules that change readers are on the card alone, so words given without seeing them never move it.
     if (
+      !joining.rules &&
       actor.kind === "firstmate" &&
       actor.wake !== "captain-choice" &&
       actor.projectWords === true &&
@@ -265,7 +269,6 @@ export class ProjectChanges {
         }),
       };
     }
-    const joining = this.options.joining?.(plan) ?? { tasks: [], automations: 0, fileRules: 0 };
     const titleSaid = MOVE_CARD_SAID.title(plan);
     const title = englishOf(titleSaid);
     const offer: Offer = {
@@ -384,6 +387,11 @@ function moveBody(plan: RepositoryMove, joining: MoveImpact): string {
     parts.push(saidMark(said("projectsMovePanels", { count: joining.panels, project }), "p"));
   if (plan.target.kind === "existing")
     parts.push(saidMark(said("projectsMoveDirections", { project }), "p"));
+  for (const shift of joining.rules?.shifts ?? [])
+    parts.push(
+      saidMark(ruleShiftSaid(shift), "p"),
+      `<ul>${shift.rules.map((rule) => `<li>${escapeCardText(rule.title)}</li>`).join("")}</ul>`,
+    );
   const leaving = plan.sources.filter((source) => source.empties);
   if (leaving.length)
     parts.push(

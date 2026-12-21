@@ -154,6 +154,8 @@ export function askOf(data: StoreValue): Ask {
     string,
     unknown
   >;
+  // The phone hands its card a Settings item, which it cannot read itself (docs/ios.md, "Knowledge in Settings").
+  if (typeof d.item === "string") return askOf(knowledgeAsk(d.item));
   const id = typeof d.entry === "string" && /^[cf]-[a-z0-9]{6}$/.test(d.entry) ? d.entry : null;
   const direction =
     typeof d.direction === "string" && DIRECTION_ID.test(d.direction) ? d.direction : null;
@@ -193,6 +195,18 @@ export function entryIdOf(selection: Selection | null): string | null {
   if (selection.kind !== "connection") return selection.id;
   const [kind, first] = selection.id.split(":");
   return kind === "claim" || kind === "context" ? (first ?? null) : null;
+}
+
+/**
+ * The item that opens Settings → Knowledge on this selection, read back by
+ * `knowledgeAsk`: a claim is its finding, and a link between two concepts is
+ * no entry of its own, so it has none.
+ */
+export function selectionItem(selection: Selection | null): string | null {
+  if (!selection) return null;
+  if (selection.kind === "direction") return `d:${selection.id}`;
+  if (selection.kind === "connection" && !selection.id.startsWith("claim:")) return null;
+  return `entry:${entryIdOf(selection)}${selection.revision ? `@${selection.revision}` : ""}`;
 }
 
 /**

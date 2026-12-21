@@ -2,7 +2,7 @@ import type { PanelKnowledgeDirectionRow, PanelProps } from "@infinitary/contrac
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
-import type { DirectionNote } from "../../src/panels/knowledge/browser";
+import type { DirectionNote } from "../../src/panels/knowledge/browserSlots";
 import KnowledgePanel from "../../src/panels/knowledge/panel";
 import {
   DirectionEditor,

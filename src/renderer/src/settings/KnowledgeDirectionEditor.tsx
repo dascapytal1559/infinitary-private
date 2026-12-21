@@ -3,7 +3,7 @@ import * as m from "@shared/i18n/messages.generated";
 import type { KnowledgeDirectionChange } from "@shared/knowledge";
 import { DIRECTION_TITLE_MAX } from "@shared/knowledge";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
-import type { DirectionNote } from "../../../panels/knowledge/browser";
+import type { DirectionNote } from "../../../panels/knowledge/browserSlots";
 import { Markdown } from "../../../panels/knowledge/markdown";
 import * as words from "../../../panels/knowledge/messages.generated";
 import { Button, focusWithRing } from "../design";

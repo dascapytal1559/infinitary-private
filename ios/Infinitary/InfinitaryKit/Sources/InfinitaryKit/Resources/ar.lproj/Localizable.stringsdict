@@ -3915,6 +3915,174 @@
       <string>%1$ld مهمة في %2$@ تُنفَّذ الآن محليًا، دون طلب سحب.</string>
     </dict>
   </dict>
+  <key>projectsGroupJoinedLead</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>انضم %4$@ إلى %2$@ عبر %3$@. يقرأ بالفعل %1$ld توجيه، ولا يسري هناك أي إذن بعد:</string>
+      <key>one</key>
+      <string>انضم %4$@ إلى %2$@ عبر %3$@. يقرأ بالفعل %1$ld توجيه، ولا يسري هناك أي إذن بعد:</string>
+      <key>two</key>
+      <string>انضم %4$@ إلى %2$@ عبر %3$@. يقرأ بالفعل %1$ld توجيهين، ولا يسري هناك أي إذن بعد:</string>
+      <key>few</key>
+      <string>انضم %4$@ إلى %2$@ عبر %3$@. يقرأ بالفعل %1$ld توجيهات، ولا يسري هناك أي إذن بعد:</string>
+      <key>many</key>
+      <string>انضم %4$@ إلى %2$@ عبر %3$@. يقرأ بالفعل %1$ld توجيهًا، ولا يسري هناك أي إذن بعد:</string>
+      <key>other</key>
+      <string>انضم %4$@ إلى %2$@ عبر %3$@. يقرأ بالفعل %1$ld توجيه، ولا يسري هناك أي إذن بعد:</string>
+    </dict>
+  </dict>
+  <key>projectsGroupLeftLead</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>لم يعد %4$@ في %3$@ التي أدخلته إلى %2$@. ما زال يقرأ %1$ld توجيه:</string>
+      <key>one</key>
+      <string>لم يعد %4$@ في %3$@ التي أدخلته إلى %2$@. ما زال يقرأ %1$ld توجيه:</string>
+      <key>two</key>
+      <string>لم يعد %4$@ في %3$@ التي أدخلته إلى %2$@. ما زال يقرأ %1$ld توجيهين:</string>
+      <key>few</key>
+      <string>لم يعد %4$@ في %3$@ التي أدخلته إلى %2$@. ما زال يقرأ %1$ld توجيهات:</string>
+      <key>many</key>
+      <string>لم يعد %4$@ في %3$@ التي أدخلته إلى %2$@. ما زال يقرأ %1$ld توجيهًا:</string>
+      <key>other</key>
+      <string>لم يعد %4$@ في %3$@ التي أدخلته إلى %2$@. ما زال يقرأ %1$ld توجيه:</string>
+    </dict>
+  </dict>
+  <key>projectsGroupShiftCounts</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>يقرأ %2$@ بالفعل %1$ld توجيه، ويبدأ أي إذن فيها بالسريان هناك.</string>
+      <key>one</key>
+      <string>يقرأ %2$@ بالفعل %1$ld توجيه، ويبدأ أي إذن فيها بالسريان هناك.</string>
+      <key>two</key>
+      <string>يقرأ %2$@ بالفعل %1$ld توجيهين، ويبدأ أي إذن فيها بالسريان هناك.</string>
+      <key>few</key>
+      <string>يقرأ %2$@ بالفعل %1$ld توجيهات، ويبدأ أي إذن فيها بالسريان هناك.</string>
+      <key>many</key>
+      <string>يقرأ %2$@ بالفعل %1$ld توجيهًا، ويبدأ أي إذن فيها بالسريان هناك.</string>
+      <key>other</key>
+      <string>يقرأ %2$@ بالفعل %1$ld توجيه، ويبدأ أي إذن فيها بالسريان هناك.</string>
+    </dict>
+  </dict>
+  <key>projectsGroupShiftStarts</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>يبدأ %2$@ بقراءة %1$ld توجيه، ويسري هناك أي إذن فيها.</string>
+      <key>one</key>
+      <string>يبدأ %2$@ بقراءة %1$ld توجيه، ويسري هناك أي إذن فيها.</string>
+      <key>two</key>
+      <string>يبدأ %2$@ بقراءة %1$ld توجيهين، ويسري هناك أي إذن فيها.</string>
+      <key>few</key>
+      <string>يبدأ %2$@ بقراءة %1$ld توجيهات، ويسري هناك أي إذن فيها.</string>
+      <key>many</key>
+      <string>يبدأ %2$@ بقراءة %1$ld توجيهًا، ويسري هناك أي إذن فيها.</string>
+      <key>other</key>
+      <string>يبدأ %2$@ بقراءة %1$ld توجيه، ويسري هناك أي إذن فيها.</string>
+    </dict>
+  </dict>
+  <key>projectsGroupShiftStartsReading</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>يبدأ %2$@ بقراءة %1$ld توجيه. لا يسري هناك أي إذن فيها حتى توافق.</string>
+      <key>one</key>
+      <string>يبدأ %2$@ بقراءة %1$ld توجيه. لا يسري هناك أي إذن فيها حتى توافق.</string>
+      <key>two</key>
+      <string>يبدأ %2$@ بقراءة %1$ld توجيهين. لا يسري هناك أي إذن فيها حتى توافق.</string>
+      <key>few</key>
+      <string>يبدأ %2$@ بقراءة %1$ld توجيهات. لا يسري هناك أي إذن فيها حتى توافق.</string>
+      <key>many</key>
+      <string>يبدأ %2$@ بقراءة %1$ld توجيهًا. لا يسري هناك أي إذن فيها حتى توافق.</string>
+      <key>other</key>
+      <string>يبدأ %2$@ بقراءة %1$ld توجيه. لا يسري هناك أي إذن فيها حتى توافق.</string>
+    </dict>
+  </dict>
+  <key>projectsGroupShiftStops</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>يتوقف %2$@ عن قراءة %1$ld توجيه.</string>
+      <key>one</key>
+      <string>يتوقف %2$@ عن قراءة %1$ld توجيه.</string>
+      <key>two</key>
+      <string>يتوقف %2$@ عن قراءة %1$ld توجيهين.</string>
+      <key>few</key>
+      <string>يتوقف %2$@ عن قراءة %1$ld توجيهات.</string>
+      <key>many</key>
+      <string>يتوقف %2$@ عن قراءة %1$ld توجيهًا.</string>
+      <key>other</key>
+      <string>يتوقف %2$@ عن قراءة %1$ld توجيه.</string>
+    </dict>
+  </dict>
+  <key>projectsGroupShiftStopsCounting</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>يواصل %2$@ قراءة %1$ld توجيه، لكن لم يعد يسري هناك أي إذن فيها.</string>
+      <key>one</key>
+      <string>يواصل %2$@ قراءة %1$ld توجيه، لكن لم يعد يسري هناك أي إذن فيها.</string>
+      <key>two</key>
+      <string>يواصل %2$@ قراءة %1$ld توجيهين، لكن لم يعد يسري هناك أي إذن فيها.</string>
+      <key>few</key>
+      <string>يواصل %2$@ قراءة %1$ld توجيهات، لكن لم يعد يسري هناك أي إذن فيها.</string>
+      <key>many</key>
+      <string>يواصل %2$@ قراءة %1$ld توجيهًا، لكن لم يعد يسري هناك أي إذن فيها.</string>
+      <key>other</key>
+      <string>يواصل %2$@ قراءة %1$ld توجيه، لكن لم يعد يسري هناك أي إذن فيها.</string>
+    </dict>
+  </dict>
   <key>projectsMoveAsks</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -6025,6 +6193,126 @@
       <string>%1$ld مشروعًا</string>
       <key>other</key>
       <string>%1$ld مشروع</string>
+    </dict>
+  </dict>
+  <key>settingsProjectsGroupDeleteHolds</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>فيها %1$ld توجيه. اطلب من نائب القبطان نقلها أو سحبها أولًا.</string>
+      <key>one</key>
+      <string>فيها %1$ld توجيه. اطلب من نائب القبطان نقلها أو سحبها أولًا.</string>
+      <key>two</key>
+      <string>فيها %1$ld توجيهين. اطلب من نائب القبطان نقلها أو سحبها أولًا.</string>
+      <key>few</key>
+      <string>فيها %1$ld توجيهات. اطلب من نائب القبطان نقلها أو سحبها أولًا.</string>
+      <key>many</key>
+      <string>فيها %1$ld توجيهًا. اطلب من نائب القبطان نقلها أو سحبها أولًا.</string>
+      <key>other</key>
+      <string>فيها %1$ld توجيه. اطلب من نائب القبطان نقلها أو سحبها أولًا.</string>
+    </dict>
+  </dict>
+  <key>settingsProjectsGroupInner</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>مجموعة، %1$ld مشروع. ما ينضم إليها ينضم هنا أيضًا.</string>
+      <key>one</key>
+      <string>مجموعة، %1$ld مشروع. ما ينضم إليها ينضم هنا أيضًا.</string>
+      <key>two</key>
+      <string>مجموعة، %1$ld مشروعان. ما ينضم إليها ينضم هنا أيضًا.</string>
+      <key>few</key>
+      <string>مجموعة، %1$ld مشاريع. ما ينضم إليها ينضم هنا أيضًا.</string>
+      <key>many</key>
+      <string>مجموعة، %1$ld مشروعًا. ما ينضم إليها ينضم هنا أيضًا.</string>
+      <key>other</key>
+      <string>مجموعة، %1$ld مشروع. ما ينضم إليها ينضم هنا أيضًا.</string>
+    </dict>
+  </dict>
+  <key>settingsProjectsGroupOrganization</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>مؤسسة، %1$ld مشروع. تنضم المشاريع الجديدة إليها.</string>
+      <key>one</key>
+      <string>مؤسسة، %1$ld مشروع. تنضم المشاريع الجديدة إليها.</string>
+      <key>two</key>
+      <string>مؤسسة، %1$ld مشروعان. تنضم المشاريع الجديدة إليها.</string>
+      <key>few</key>
+      <string>مؤسسة، %1$ld مشاريع. تنضم المشاريع الجديدة إليها.</string>
+      <key>many</key>
+      <string>مؤسسة، %1$ld مشروعًا. تنضم المشاريع الجديدة إليها.</string>
+      <key>other</key>
+      <string>مؤسسة، %1$ld مشروع. تنضم المشاريع الجديدة إليها.</string>
+    </dict>
+  </dict>
+  <key>settingsProjectsGroupRules</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld توجيه</string>
+      <key>one</key>
+      <string>%1$ld توجيه</string>
+      <key>two</key>
+      <string>%1$ld توجيهان</string>
+      <key>few</key>
+      <string>%1$ld توجيهات</string>
+      <key>many</key>
+      <string>%1$ld توجيهًا</string>
+      <key>other</key>
+      <string>%1$ld توجيه</string>
+    </dict>
+  </dict>
+  <key>settingsProjectsGroupShowRules</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>عرض %1$ld توجيه</string>
+      <key>one</key>
+      <string>عرض التوجيه</string>
+      <key>two</key>
+      <string>عرض التوجيهين</string>
+      <key>few</key>
+      <string>عرض %1$ld توجيهات</string>
+      <key>many</key>
+      <string>عرض %1$ld توجيهًا</string>
+      <key>other</key>
+      <string>عرض %1$ld توجيه</string>
     </dict>
   </dict>
   <key>settingsProjectsRepositoryCount</key>

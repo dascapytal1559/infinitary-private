@@ -12,6 +12,7 @@ import type { FirstmateContext } from "./firstmateContext";
 import type { FirstmatePictures } from "./firstmatePictures";
 import type { FirstmateSeat } from "./firstmateSeat";
 import type { FirstmateTurn } from "./firstmateTurn";
+import { settingsInFront } from "./openSettings";
 import {
   FIRSTMATE_CAPTAIN_THINKING_LEVEL,
   FIRSTMATE_OPERATIONAL_THINKING_LEVEL,
@@ -264,6 +265,7 @@ export class FirstmateLane {
         undefined,
         sourceFacts,
         captainPlace,
+        settingsInFront(batch),
       ),
       batch,
     );

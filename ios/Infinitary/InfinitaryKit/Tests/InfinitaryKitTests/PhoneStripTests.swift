@@ -1,5 +1,3 @@
-import CoreText
-import Foundation
 import Testing
 @testable import InfinitaryKit
 
@@ -11,10 +9,8 @@ import Testing
 /// card round 28, and the rounds stand 12 apart; 852 points is an iPhone 17's screen. Fixture: the captain's own words.
 /// Failure: a newest round held to a limit, a strip that moves Home as a long reply lands (including on a conversation's
 /// first turn), an older round drawn over the newest's room, a card or Pencil view given two rounds' height, a round
-/// taller than a quarter of the screen that does not stop growing, a button hidden while minimized, or a line cut part
-/// way through a word.
+/// taller than a quarter of the screen that does not stop growing, or a button hidden while minimized.
 struct PhoneStripTests {
-    private let font = CTFontCreateUIFontForLanguage(.system, 15, nil)!
     private let twoRounds = 124.0
     private let line = 18.0
 
@@ -74,35 +70,5 @@ struct PhoneStripTests {
         #expect(room(113) == PhoneStrip.Room(height: 113, showsOlder: false))
         // The same quarter of the screen ends it.
         #expect(room(400) == PhoneStrip.Room(height: 198, showsOlder: false))
-    }
-
-    private func width(_ text: some StringProtocol) -> CGFloat {
-        let set = NSAttributedString(string: String(text), attributes: [NSAttributedString.Key(kCTFontAttributeName as String): font])
-        return CGFloat(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(set), nil, nil, nil))
-    }
-
-    @Test func endsEachLineOfACutRoundOnAWholeWord() throws {
-        let words = "Lets update the design to try to show more of the lastest turn from both human and firstmate"
-        var cuts = 0
-        for limit in [2, 3, 4] {
-            for room in stride(from: width(words) / CGFloat(limit) - 7, to: 100, by: -7) {
-                let lines = WholeWords.shown(words, font: font, room: room, lines: limit).split(separator: "\n").map(String.init)
-                #expect(lines.count == limit, "\(limit) lines of \(room) points: \(lines)")
-                for line in lines { #expect(width(line) <= room, "\(line) is wider than \(room) points") }
-                let shown = lines.joined(separator: " ")
-                #expect(shown.hasSuffix("…"))
-                let kept = shown.dropLast()
-                #expect(words.hasPrefix(kept) && words.dropFirst(kept.count).first == " ", "Cut part way through a word: \(shown)")
-                // The next whole word would not fit beside the ellipsis.
-                let next = words.dropFirst(kept.count + 1).prefix { $0 != " " }
-                #expect(width(lines[limit - 1].dropLast() + " " + next + "…") > room, "\(shown) stops a word early")
-                cuts += 1
-            }
-        }
-        #expect(cuts > 10)
-        #expect(WholeWords.shown(words, font: font, room: width(words) + 1, lines: 2) == words)
-        // A message's own line break takes a line, a blank one none, and words past the last line leave an ellipsis.
-        #expect(WholeWords.shown("Ship it\n\nthen tell me", font: font, room: 300, lines: 2) == "Ship it\nthen tell me")
-        #expect(WholeWords.shown("Ship it\nthen tell me\nwhat broke", font: font, room: 300, lines: 2) == "Ship it\nthen tell me…")
     }
 }

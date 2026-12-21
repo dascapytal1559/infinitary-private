@@ -964,7 +964,7 @@ A crewmate on another computer asks the same way: its write and its card reach t
 
 **A yes that still stands.**
 A write kept on the task's own project, or through the github.com sign-in, by a task that is no unsafe data reader is the soft hold `kept-write` (`docs/delivery-rigor.md`, "The holds"), the captain's pick on INF-6987.
-Besides the captain's click, a yes of theirs whose words cover the write passes it when the crewmate names it as `github_write`'s `allowance`: a direction of the task's project, its organization or everywhere heard from the captain by its `d:` id, a card on the task's Already allowed list, or `standing` for the standing override.
+Besides the captain's click, a yes of theirs whose words cover the write passes it when the crewmate names it as `github_write`'s `allowance`: a direction of the task's project, a group it is in or everywhere heard from the captain by its `d:` id, a card on the task's Already allowed list, or `standing` for the standing override.
 A named yes is read before the connection's typed yeses, and a yes in words is `github_write`'s own: the integrations command takes no `allowance`.
 A yes the action gate kept on the Already allowed list lets only its own call run, once, and passes no write named with it (`gateYesWords`).
 The host checks only that the yes still stands, through the list a check request's allowance reads (`keptYeses`): a direction while it is heard and current, a card while its yes is kept on the same work, `standing` while the override stands at the task's head; it never reads the words, and whether they cover the write is the crewmate's judgment.

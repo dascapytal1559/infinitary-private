@@ -167,7 +167,7 @@ c7aa6493d6	expiring-allowance-goes-first	docs(routing): the first mate's account
 02a2adcdcb	longer-latest-turn	fix(phone): keep strip height steady on a conversation's first round
 b008f35e9b	quiet-posterboard-on-phone-test-simulators,local-phone-check-on-installed-xcode	fix(phone): support installed runtimes and standalone PosterBoard quieting
 77d0fd9218	expiring-allowance-goes-first	fix(routing): keep expiry ranking off the reserve, questions and budgets
-ad20f6232d	local-helpers-in-the-phone-chooser	fix(phone): keep local helpers out of global dependency traversal
+ad20f6232d	withdrawn	fix(phone): keep local helpers out of global dependency traversal
 8559374d01	runbooks-automation-programs-knowledge-and-features-side-by-side-in-settings	test(settings): match the fork’s section order on a controlling computer
 e6cc27ad0c	knowledge-in-settings	fix(knowledge): leave the inspector for the tab when its list is empty
 12e7ade02d	iphone-app-on-testflight	docs(fork): say the phone's in-app notice ignores the computer's Notifications switch

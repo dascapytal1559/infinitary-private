@@ -2,8 +2,8 @@
 # Builds Infinitary from one commit of this repository with upstream's own
 # identity, turns its updater off, signs it with the captain's Apple
 # Development certificate, and installs it over /Applications/Infinitary.app.
-# Over the stock app it first sets the stock data and app aside, so the fork
-# starts blank; over a fork build it keeps a copy of the old app (FORK.md).
+# Over a fork build it keeps a copy of the old app; over any other app, such as
+# upstream's own, it refuses and says what lets it pass (FORK.md).
 #
 #   fork/go-live.sh                      build main, sign it, install it
 #   fork/go-live.sh --ref <commit>       the same from another commit
@@ -121,6 +121,28 @@ refuse_if_running() {
     printf 'go-live: Infinitary is running, so nothing was copied or replaced.\n' >&2
     printf 'go-live: Quit it and stop its background copy (Settings > General > Stop,\n' >&2
     printf 'go-live: or: launchctl bootout gui/%s/%s), then run this again.\n' "$(id -u)" "$RUN_LABEL" >&2
+    exit 1
+  fi
+}
+
+# Whether the installed app is the captain's fork: signed under the app's
+# identifier by the captain's team, whichever of its certificates that was.
+# fork-build.json cannot tell, since anyone's build of this fork carries it.
+# `--ignore-resources`: a fork build with a damaged file inside is still the
+# fork, which this replaces.
+installed_is_fork() {
+  codesign --verify --ignore-resources -R="$FORK_REQUIREMENT" "$INSTALL_PATH" 2>/dev/null
+}
+
+# The fork opens the saved data where it finds it, and saved data only moves
+# forward, so another app's is never taken over without the captain moving it.
+refuse_if_not_fork() {
+  if [ -d "$INSTALL_PATH" ] && ! installed_is_fork; then
+    printf 'go-live: %s (version %s) is not signed by the team %s,\n' "$INSTALL_PATH" "$(app_version "$INSTALL_PATH")" "$SIGN_TEAM" >&2
+    printf "go-live: so it is not this fork's build, and nothing was copied or replaced.\n" >&2
+    printf 'go-live: Move that app out of %s, then run this again. The new build opens\n' "$(dirname "$INSTALL_PATH")" >&2
+    printf 'go-live: the saved data it finds at %s,\n' "$DATA_DIR" >&2
+    printf 'go-live: so move that folder too if the build should start blank.\n' >&2
     exit 1
   fi
 }
@@ -404,7 +426,10 @@ if [ -n "$self_update" ]; then
 fi
 
 # Refuse before spending a build on an install that cannot happen.
-[ "$build_only" = 1 ] || refuse_if_running
+if [ "$build_only" = 0 ]; then
+  refuse_if_running
+  refuse_if_not_fork
+fi
 
 [ -n "$repo" ] || repo=$(dirname "$0")
 # The build records this folder and the next one is handed what it recorded, so
@@ -463,7 +488,8 @@ step build 2
   node scripts/generate-messages.ts --compiled
   node scripts/build-tailscale.ts
   pnpm exec electron-vite build
-  node scripts/generate-self-source.mjs
+  # The app reads its own source only when this index names the version the app reports.
+  INFINITARY_RELEASE_VERSION="$version" node scripts/generate-self-source.mjs
   node scripts/release-notes.ts generate --dev --out packaging/generated/release-notes.json
   pnpm exec electron-builder --mac dir --universal --publish never \
     -c.extraMetadata.version="$version" \
@@ -519,61 +545,19 @@ fi
 
 # The build took minutes: check again right before anything is moved or copied.
 refuse_if_running
+refuse_if_not_fork
 
 old_version="none"
 if [ -d "$INSTALL_PATH" ]; then
   old_version=$(app_version "$INSTALL_PATH")
 fi
 
-# Whether the installed app is the captain's fork: signed under the app's
-# identifier by the captain's team, whichever of its certificates that was.
-# fork-build.json cannot tell, since anyone's build of this fork carries it.
-# `--ignore-resources`: a fork build with a damaged file inside is still the
-# fork, and taking it for the stock app would move its data aside.
-installed_is_fork() {
-  codesign --verify --ignore-resources -R="$FORK_REQUIREMENT" "$INSTALL_PATH" 2>/dev/null
-}
-
-previous="$build_root/previous.app"
-if [ -d "$INSTALL_PATH" ] && ! installed_is_fork; then
-  # The first go-live, over a stock install: the fork starts from a blank
-  # slate (FORK.md, "Going live"). The stock app's data folder and the app
-  # itself are moved aside, never deleted, into one folder beside the data
-  # folder; the app goes inside it, not beside it in /Applications, where
-  # macOS could still open it for the bundle id the fork shares.
-  aside="$DATA_DIR.before-fork-$(date +%Y-%m-%d)"
-  [ ! -e "$aside" ] || fail "$aside already exists; nothing was moved"
-  size="no saved data"
-  if [ -d "$DATA_DIR" ]; then
-    size=$(du -sh "$DATA_DIR" | cut -f1)
-    mv "$DATA_DIR" "$aside"
-  else
-    mkdir "$aside"
-  fi
-  mv "$INSTALL_PATH" "$aside/Infinitary.app"
-  cat >"$aside/SET-ASIDE-NOTE.md" <<NOTE
-# The stock Infinitary's saved data and app, set aside for the fork
-
-- **What:** the saved data folder of the stock Infinitary $old_version from the captain's trial before the fork ($size, with its own first mate database, accounts and sign-ins), moved here from $DATA_DIR, and that app, in \`Infinitary.app\`.
-- **Why:** the fork starts from a blank slate, and every part of the trial is ported over deliberately, if at all.
-- **Task:** infinitary-wave0 (fork/go-live.sh, first go-live, building $version from commit $commit).
-- **Where else it exists:** nowhere. The app is a released version, also on upstream's releases page.
-- **When it can go:** on the captain's word.
-- **Going back:** quit Infinitary and stop its background copy (\`launchctl bootout gui/$(id -u)/$RUN_LABEL\`), move $DATA_DIR aside, move \`Infinitary.app\` from here into /Applications, then rename this folder back to $DATA_DIR (this note can stay).
-NOTE
-  say "set the stock app ($old_version) and its saved data ($size) aside in $aside"
-  if ! mv "$app" "$INSTALL_PATH"; then
-    mv "$aside/Infinitary.app" "$INSTALL_PATH"
-    fail "could not put the new copy in $INSTALL_PATH; the stock app is back, its data stays in $aside"
-  fi
-else
-  # A later go-live: the fork's own data stays, and a copy of it and of the
-  # old app goes beside it first. A clone takes no room until either side changes.
-  backup="$DATA_DIR.before-go-live-$(date -u +%Y%m%dT%H%M%SZ)"
-  keep_copy "$backup" "fork/go-live.sh replaced the app with the fork's build of $version (commit $commit)." "$old_version"
-  say "kept the old app ($old_version) in $backup"
-  # The old copy moves into the build folder, which is deleted on exit.
-  swap_app "$app" "$previous" || fail "could not put the new copy in $INSTALL_PATH; the old one is back"
-fi
+# The fork's own data stays, and a copy of the old app goes beside it first. A
+# clone takes no room until either side changes.
+backup="$DATA_DIR.before-go-live-$(date -u +%Y%m%dT%H%M%SZ)"
+keep_copy "$backup" "fork/go-live.sh replaced the app with the fork's build of $version (commit $commit)." "$old_version"
+say "kept the old app ($old_version) in $backup"
+# The old copy moves into the build folder, which is deleted on exit.
+swap_app "$app" "$build_root/previous.app" || fail "could not put the new copy in $INSTALL_PATH; the old one is back"
 codesign --verify --deep --strict "$INSTALL_PATH"
 say "installed $INSTALL_PATH: $version from ${commit:0:10}, replacing $old_version"

@@ -1,7 +1,16 @@
 import { KNOWLEDGE_STANDING_WORDS } from "@shared/knowledge";
 import { describe, expect, it } from "vitest";
 import { HOME_CAMERA } from "./graph";
-import { askOf, entryIdOf, FRESH, placeOf, startOf } from "./place";
+import {
+  askOf,
+  entryIdOf,
+  FRESH,
+  knowledgeAsk,
+  placeOf,
+  type Selection,
+  selectionItem,
+  startOf,
+} from "./place";
 import {
   askWords,
   connectionSentence,
@@ -95,12 +104,45 @@ describe("the browser's place", () => {
     });
   });
 
+  // The captain asked for Knowledge in the phone's Settings card, which hands its card the item a link named
+  // (docs/ios.md, "Knowledge in Settings").
+  it("opens the phone's card at the item a link named", () => {
+    expect(askOf({ item: "d:friday-merges" })).toEqual({
+      focus: "inspector",
+      scope: "all",
+      entry: { kind: "direction", id: "friday-merges" },
+    });
+    expect(askOf({ item: "nowhere" })).toEqual({ focus: null, scope: null, entry: null });
+  });
+
   it("reads a connection through its finding or its declaring concept", () => {
     expect(entryIdOf({ kind: "connection", id: "claim:f-abc123" })).toBe("f-abc123");
     expect(entryIdOf({ kind: "connection", id: "context:c-aaaaaa:c-bbbbbb" })).toBe("c-aaaaaa");
     expect(entryIdOf({ kind: "finding", id: "f-abc123" })).toBe("f-abc123");
     expect(startOf({ kind: "connection", id: "context:c-aaaaaa:c-bbbbbb" })).toBe("c-aaaaaa");
     expect(startOf({ kind: "concept", id: "c-cccccc" })).toBe("c-cccccc");
+  });
+});
+
+// Intent: "this rule" beside an open rule means that rule (docs/composer.md, "What is on
+// screen"): the item a message names is one that opens Settings back on the same entry.
+describe("the item a selection is named by", () => {
+  it("names a rule, a concept, a finding, and a claim by its finding", () => {
+    const items = new Map<Selection, string>([
+      [{ kind: "direction", id: "plain-words" }, "d:plain-words"],
+      [{ kind: "concept", id: "c-abc123" }, "entry:c-abc123"],
+      [{ kind: "finding", id: "f-abc123", revision: 2 }, "entry:f-abc123@2"],
+      [{ kind: "connection", id: "claim:f-abc123" }, "entry:f-abc123"],
+    ]);
+    for (const [selection, item] of items) {
+      expect(selectionItem(selection)).toBe(item);
+      expect(knowledgeAsk(item)).toMatchObject({ focus: "inspector" });
+    }
+  });
+
+  it("names nothing for a link between two concepts, or for no selection", () => {
+    expect(selectionItem({ kind: "connection", id: "context:c-aaaaaa:c-bbbbbb" })).toBeNull();
+    expect(selectionItem(null)).toBeNull();
   });
 });
 

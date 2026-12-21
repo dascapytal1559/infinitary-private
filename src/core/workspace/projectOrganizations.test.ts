@@ -59,8 +59,8 @@ function home(origins: Record<string, string | null>, { signedIn = true } = {}) 
 
 // The captain: "I guess this is also reflected in GitHub as ... the
 // organization. Maybe that's an easy way to do that for now." Their accepted
-// plan (docs/crew-orbits.md, "Organization groups"): the owner in a project's
-// address names its organization, and a person's own account makes no group.
+// plan (docs/crew-orbits.md, "Project groups"): the owner in a project's
+// address names its organization, and a person's own account is none.
 describe("the organization a project belongs to", () => {
   it("is the owner both address forms name, when GitHub calls it an organization", async () => {
     const { organizations, of, asked } = home({
@@ -109,26 +109,5 @@ describe("the organization a project belongs to", () => {
     expect(of("gone")).toBeUndefined();
     expect(records()).toEqual({});
     expect(asked).toEqual(["/users/renamed-away", "/users/renamed-away"]);
-  });
-
-  it("takes a given name on every project of it, and gives the owner's name back", async () => {
-    const { organizations, of } = home({
-      ledger: "git@github.com:acme-labs/ledger.git",
-      radar: "git@github.com:acme-labs/radar.git",
-    });
-    await organizations.read();
-    const id = "github.com/acme-labs";
-    expect(organizations.name(id, "Acme Research")).toEqual({
-      id,
-      name: "Acme Research",
-      was: "Acme-Labs",
-    });
-    expect([of("ledger")?.name, of("radar")?.name]).toEqual(["Acme Research", "Acme Research"]);
-
-    organizations.name(id, null);
-    expect(of("ledger")?.name).toBe("Acme-Labs");
-    expect(() => organizations.name("github.com/sam", "Sam")).toThrow(
-      "No project on your list belongs to that organization.",
-    );
   });
 });

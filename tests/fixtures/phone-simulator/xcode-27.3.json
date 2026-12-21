@@ -1,0 +1,34 @@
+{
+  "devicetypes": [
+    {
+      "name": "iPhone Duo",
+      "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-Duo"
+    },
+    {
+      "name": "iPhone 16",
+      "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-16"
+    },
+    {
+      "name": "iPad Pro 11-inch (M4)",
+      "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M4-8GB"
+    }
+  ],
+  "runtimes": [
+    {
+      "identifier": "com.apple.CoreSimulator.SimRuntime.iOS-27-2",
+      "isAvailable": true,
+      "version": "27.2",
+      "buildversion": "24B8117",
+      "supportedDeviceTypes": [
+        {
+          "name": "iPhone 16",
+          "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-16"
+        },
+        {
+          "name": "iPad Pro 11-inch (M4)",
+          "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M4-8GB"
+        }
+      ]
+    }
+  ]
+}

@@ -1836,6 +1836,8 @@
         <item quantity="one">%1$s Zeile</item>
         <item quantity="other">%1$s Zeilen</item>
     </plurals>
+    <string name="composerOnScreen">Auf dem Bildschirm: %1$s</string>
+    <string name="composerOnScreenItem">Auf dem Bildschirm: %1$s · %2$s</string>
     <string name="composerPictureOpen">%1$s öffnen</string>
     <string name="composerPicturePeekHint">Klicken oder Enter zum Öffnen</string>
     <string name="composerPictureTooBig">Dieses Bild ist zu groß und wurde nicht hinzugefügt. Ein Bild darf höchstens %1$s MB groß sein.</string>
@@ -4935,6 +4937,45 @@
         <item quantity="one">%1$s Aufgabe in %2$s wird jetzt lokal erledigt, ohne Pull Request.</item>
         <item quantity="other">%1$s Aufgaben in %2$s werden jetzt lokal erledigt, ohne Pull Request.</item>
     </plurals>
+    <string name="projectsGroupJoinedApply">Zählen lassen</string>
+    <string name="projectsGroupJoinedChoices">„Zählen lassen“ macht jede Erlaubnis in diesen Vorgaben auch dort zu einem Ja. „Nicht jetzt“ lässt Erlaubnisse außen vor; das kannst du später unter Einstellungen → Projekte ändern.</string>
+    <string name="projectsGroupJoinedCounts">Erlaubnisse in den Vorgaben für %1$s zählen jetzt in %2$s: %3$s.</string>
+    <string name="projectsGroupJoinedLater">%2$s liest die Vorgaben für %1$s, und keine Erlaubnis daraus zählt dort: %3$s.</string>
+    <plurals name="projectsGroupJoinedLead">
+        <item quantity="one">%4$s ist über %3$s zu %2$s gekommen. Es liest bereits %1$s Vorgabe, aber noch zählt dort keine Erlaubnis daraus:</item>
+        <item quantity="other">%4$s ist über %3$s zu %2$s gekommen. Es liest bereits %1$s Vorgaben, aber noch zählt dort keine Erlaubnis daraus:</item>
+    </plurals>
+    <string name="projectsGroupJoinedTitle">Erlaubnisse aus %1$s in %2$s zählen lassen?</string>
+    <string name="projectsGroupLeftApply">Herausnehmen</string>
+    <string name="projectsGroupLeftChoices">„Herausnehmen“ beendet diese Vorgaben dort. „Drin lassen“ fügt das Projekt der Gruppe von Hand hinzu, und jede Erlaubnis darin zählt dort.</string>
+    <string name="projectsGroupLeftKeep">Drin lassen</string>
+    <string name="projectsGroupLeftKept">%2$s bleibt in %1$s und liest ihre Vorgaben weiter: %3$s.</string>
+    <plurals name="projectsGroupLeftLead">
+        <item quantity="one">%4$s gehört nicht mehr zu %3$s, wodurch es in %2$s kam. Es liest noch %1$s Vorgabe:</item>
+        <item quantity="other">%4$s gehört nicht mehr zu %3$s, wodurch es in %2$s kam. Es liest noch %1$s Vorgaben:</item>
+    </plurals>
+    <string name="projectsGroupLeftOut">%2$s ist nicht mehr in %1$s und liest ihre Vorgaben nicht mehr: %3$s.</string>
+    <string name="projectsGroupLeftTitle">%2$s aus %1$s herausnehmen?</string>
+    <plurals name="projectsGroupShiftCounts">
+        <item quantity="one">%2$s liest bereits %1$s Vorgabe, und jede Erlaubnis daraus zählt dort ab dann.</item>
+        <item quantity="other">%2$s liest bereits %1$s Vorgaben, und jede Erlaubnis daraus zählt dort ab dann.</item>
+    </plurals>
+    <plurals name="projectsGroupShiftStarts">
+        <item quantity="one">%2$s liest ab dann %1$s Vorgabe, und jede Erlaubnis daraus zählt dort.</item>
+        <item quantity="other">%2$s liest ab dann %1$s Vorgaben, und jede Erlaubnis daraus zählt dort.</item>
+    </plurals>
+    <plurals name="projectsGroupShiftStartsReading">
+        <item quantity="one">%2$s liest ab dann %1$s Vorgabe. Keine Erlaubnis daraus zählt dort, bis du Ja sagst.</item>
+        <item quantity="other">%2$s liest ab dann %1$s Vorgaben. Keine Erlaubnis daraus zählt dort, bis du Ja sagst.</item>
+    </plurals>
+    <plurals name="projectsGroupShiftStops">
+        <item quantity="one">%2$s liest %1$s Vorgabe nicht mehr.</item>
+        <item quantity="other">%2$s liest %1$s Vorgaben nicht mehr.</item>
+    </plurals>
+    <plurals name="projectsGroupShiftStopsCounting">
+        <item quantity="one">%2$s liest weiterhin %1$s Vorgabe, aber keine Erlaubnis daraus zählt dort noch.</item>
+        <item quantity="other">%2$s liest weiterhin %1$s Vorgaben, aber keine Erlaubnis daraus zählt dort noch.</item>
+    </plurals>
     <string name="projectsHost">der Host des Projekts</string>
     <string name="projectsMoveAfterNew">Ein eigenes Projekt (%1$s)</string>
     <string name="projectsMoveAfterRevive">Wieder ein eigenes Projekt (%1$s)</string>
@@ -7621,7 +7662,51 @@
     <string name="settingsProjectsFolderPickerFailed">Die Ordnerauswahl konnte nicht geöffnet werden. Bitte versuch es erneut.</string>
     <string name="settingsProjectsFolderSave">Speichern</string>
     <string name="settingsProjectsFolderUseDefault">Standard verwenden</string>
+    <string name="settingsProjectsGroupAdd">Gruppe hinzufügen</string>
+    <string name="settingsProjectsGroupAddConfirm">Hinzufügen</string>
+    <string name="settingsProjectsGroupAddMember">Zu dieser Gruppe hinzufügen</string>
+    <string name="settingsProjectsGroupByHand">Von Hand hinzugefügt</string>
+    <string name="settingsProjectsGroupByHandNew">Von Hand hinzugefügt, noch nicht gespeichert</string>
+    <string name="settingsProjectsGroupChoose">Projekt, Organisation oder Gruppe</string>
+    <string name="settingsProjectsGroupCountNamed">Erlaubnisse in %1$s zählen lassen</string>
+    <string name="settingsProjectsGroupDelete">Diese Gruppe löschen</string>
+    <string name="settingsProjectsGroupDeleteAsk">%1$s löschen?</string>
+    <string name="settingsProjectsGroupDeleteConfirm">Löschen</string>
+    <plurals name="settingsProjectsGroupDeleteHolds">
+        <item quantity="one">Sie enthält %1$s Vorgabe. Bitte zuerst deinen ersten Offizier, das zu verschieben oder zurückzuziehen.</item>
+        <item quantity="other">Sie enthält %1$s Vorgaben. Bitte zuerst deinen ersten Offizier, das zu verschieben oder zurückzuziehen.</item>
+    </plurals>
+    <string name="settingsProjectsGroupDeleteLine">Ihre Projekte bleiben, wie sie sind, nur ohne diesen Ring auf der Startseite.</string>
+    <plurals name="settingsProjectsGroupInner">
+        <item quantity="one">Gruppe, %1$s Projekt. Neue Projekte darin kommen auch hier dazu.</item>
+        <item quantity="other">Gruppe, %1$s Projekte. Neue Projekte darin kommen auch hier dazu.</item>
+    </plurals>
+    <string name="settingsProjectsGroupLeft">Nicht mehr in seiner Organisation. Es liest die Vorgaben, bis du die Karte dazu beantwortest.</string>
     <string name="settingsProjectsGroupNameDescription">Dein Projekt behält sein Kürzel %1$s und seinen Verlauf. Jedes Repository behält seinen eigenen Namen.</string>
+    <string name="settingsProjectsGroupNameLabel">Name der Gruppe</string>
+    <string name="settingsProjectsGroupNameTaken">Eine andere Gruppe heißt schon so.</string>
+    <string name="settingsProjectsGroupNew">Neue Gruppe</string>
+    <string name="settingsProjectsGroupNotCounting">Über die Organisation dazugekommen. Es liest die Vorgaben, aber noch zählt dort keine Erlaubnis daraus.</string>
+    <string name="settingsProjectsGroupOpen">%1$s öffnen</string>
+    <plurals name="settingsProjectsGroupOrganization">
+        <item quantity="one">Organisation, %1$s Projekt. Neue kommen dazu.</item>
+        <item quantity="other">Organisation, %1$s Projekte. Neue kommen dazu.</item>
+    </plurals>
+    <string name="settingsProjectsGroupOrganizations">Organisationen</string>
+    <string name="settingsProjectsGroupRemoveNamed">%1$s aus dieser Gruppe entfernen</string>
+    <plurals name="settingsProjectsGroupRules">
+        <item quantity="one">%1$s Vorgabe</item>
+        <item quantity="other">%1$s Vorgaben</item>
+    </plurals>
+    <plurals name="settingsProjectsGroupShowRules">
+        <item quantity="one">Vorgabe anzeigen</item>
+        <item quantity="other">%1$s Vorgaben anzeigen</item>
+    </plurals>
+    <string name="settingsProjectsGroupStale">Die betroffenen Vorgaben haben sich geändert. Lies sie noch einmal und speichere dann.</string>
+    <string name="settingsProjectsGroups">Gruppen</string>
+    <string name="settingsProjectsGroupsIntro">Eine Gruppe ist eine Auswahl deiner Projekte. Die Startseite zeichnet ihre Crew in einem Ring, und eine Vorgabe kann für die Gruppe gelten.</string>
+    <string name="settingsProjectsGroupsNone">In keiner Gruppe. Nimm es unter Einstellungen → Projekte in eine auf.</string>
+    <string name="settingsProjectsGroupsReads">Dieses Projekt liest die Vorgaben jeder dieser Gruppen.</string>
     <string name="settingsProjectsIcon">Symbol</string>
     <string name="settingsProjectsIconChange">Ändern</string>
     <string name="settingsProjectsIconDescription">Wird auf der Startseite in der Mitte der Crew dieses Projekts angezeigt, wenn Projektbeschriftungen auf Symbole steht.</string>
@@ -7645,9 +7730,6 @@
     <string name="settingsProjectsNameDescription">Dein Projekt behält sein Kürzel und seinen Verlauf.</string>
     <string name="settingsProjectsNameLabel">Projektname</string>
     <string name="settingsProjectsNone">Noch keine Projekte</string>
-    <string name="settingsProjectsOrganization">Organisation</string>
-    <string name="settingsProjectsOrganizationDescription">Die Projekte von %1$s teilen sich auf der Startseite eine Gruppe mit diesem Namen, wenn die Crew-Animation nach Projekt gruppiert ist. Leer lassen, um %1$s zu verwenden.</string>
-    <string name="settingsProjectsOrganizationLabel">Name der Organisation</string>
     <string name="settingsProjectsOrigin">Wo es liegt</string>
     <string name="settingsProjectsOriginDescription">Gib die Adresse ein, auf die dein Ordner verweist, oder lass das Feld leer für %1$s.</string>
     <string name="settingsProjectsOriginLabel">Wo das Projekt liegt</string>
@@ -9064,10 +9146,11 @@
     <string name="taskNoteSameFiles">%1$s hat dieselben Dateien wie %2$s, daher gelten das Review und der Nachweis dort auch hierfür.</string>
     <string name="taskNoteStepPutOff">Du hast diesen Schritt mit „Nicht jetzt“ verschoben. %1$s.</string>
     <string name="taskNoteStepPutOffNothing">Du hast diesen Schritt mit „Nicht jetzt“ verschoben. Nichts ist eingestellt, um seine Karte zurückzubringen; „Karte anzeigen“ in dieser Aufgabe zeigt sie wieder an.</string>
+    <string name="taskOverrideDirectionElsewhere">Deine Vorgabe d:%1$s ist für dieses Projekt kein Ja mehr, daher halten diese Punkte die Aufgabe wieder zurück: %2$s.</string>
     <string name="taskOverrideDirectionGone">Deine Vorgabe d:%1$s gilt nicht mehr, daher halten diese Punkte die Aufgabe wieder zurück: %2$s.</string>
     <string name="taskOverrideDirectionRevised">Deine Vorgabe d:%1$s hat eine neue Revision, daher halten diese Punkte die Aufgabe wieder zurück: %2$s.</string>
-    <string name="taskOverrideDirectionTask">Wegen deiner Vorgabe d:%1$s halten diese Punkte die Aufgabe für den Rest ihrer Laufzeit nicht mehr zurück: %2$s. Das gilt, bis die Vorgabe eine neue Revision bekommt oder zurückgezogen wird: „%3$s“</string>
-    <string name="taskOverrideDirectionVersion">Wegen deiner Vorgabe d:%1$s halten diese Punkte diese Version nicht mehr zurück: %2$s. Das gilt, bis die Vorgabe eine neue Revision bekommt oder zurückgezogen wird: „%3$s“</string>
+    <string name="taskOverrideDirectionTask">Wegen deiner Vorgabe d:%1$s halten diese Punkte die Aufgabe für den Rest ihrer Laufzeit nicht mehr zurück: %2$s. Das gilt, bis die Vorgabe eine neue Revision bekommt, zurückgezogen wird oder für dieses Projekt kein Ja mehr ist: „%3$s“</string>
+    <string name="taskOverrideDirectionVersion">Wegen deiner Vorgabe d:%1$s halten diese Punkte diese Version nicht mehr zurück: %2$s. Das gilt, bis die Vorgabe eine neue Revision bekommt, zurückgezogen wird oder für dieses Projekt kein Ja mehr ist: „%3$s“</string>
     <string name="taskPinPin">Anheften</string>
     <string name="taskPinUnpin">Nicht mehr anheften</string>
     <string name="taskPostureChangesRequested">Änderungen angefordert von %1$s</string>

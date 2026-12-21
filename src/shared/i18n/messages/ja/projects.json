@@ -5,6 +5,45 @@
     "plural": "count",
     "other": "{project} のタスク{count}件は、プルリクエストを作らずにローカルで作業するようになりました。"
   },
+  "projectsGroupJoinedApply": "有効にする",
+  "projectsGroupJoinedChoices": "「有効にする」を選ぶと、これらの方針にある許可がそこでもあなたの承諾になります。「今はしない」では許可は含まれず、後で 設定 → プロジェクト で変更できます。",
+  "projectsGroupJoinedCounts": "{group} 向けの方針にある許可が {project} で有効になりました: {rules}。",
+  "projectsGroupJoinedLater": "{project} は {group} 向けの方針を読みますが、その中の許可はそこでは有効ではありません: {rules}。",
+  "projectsGroupJoinedLead": {
+    "plural": "count",
+    "other": "{project} は {organization} を通じて {group} に加わりました。すでに方針{count}件を読んでいますが、その中の許可はまだそこでは有効ではありません:"
+  },
+  "projectsGroupJoinedTitle": "{group} の許可を {project} で有効にしますか？",
+  "projectsGroupLeftApply": "外す",
+  "projectsGroupLeftChoices": "「外す」を選ぶと、そこでこれらの方針は終わります。「残す」を選ぶと、プロジェクトを手動でグループに追加し、方針にある許可がそこで有効になります。",
+  "projectsGroupLeftKeep": "残す",
+  "projectsGroupLeftKept": "{project} は {group} に残り、その方針を読み続けます: {rules}。",
+  "projectsGroupLeftLead": {
+    "plural": "count",
+    "other": "{project} は、{group} に入るもとになった {organization} にもう入っていません。まだ方針{count}件を読んでいます:"
+  },
+  "projectsGroupLeftOut": "{project} は {group} から外れ、その方針を読まなくなりました: {rules}。",
+  "projectsGroupLeftTitle": "{project} を {group} から外しますか？",
+  "projectsGroupShiftCounts": {
+    "plural": "count",
+    "other": "{project} はすでに方針{count}件を読んでいて、その中の許可がそこで有効になります。"
+  },
+  "projectsGroupShiftStarts": {
+    "plural": "count",
+    "other": "{project} は方針{count}件を読み始め、その中の許可がそこで有効になります。"
+  },
+  "projectsGroupShiftStartsReading": {
+    "plural": "count",
+    "other": "{project} は方針{count}件を読み始めます。あなたが承諾するまで、その中の許可はそこでは有効になりません。"
+  },
+  "projectsGroupShiftStops": {
+    "plural": "count",
+    "other": "{project} は方針{count}件を読まなくなります。"
+  },
+  "projectsGroupShiftStopsCounting": {
+    "plural": "count",
+    "other": "{project} は方針{count}件を読み続けますが、その中の許可はそこでは有効でなくなります。"
+  },
   "projectsHost": "プロジェクトのホスト",
   "projectsMoveAfterNew": "単独のプロジェクト（{key}）",
   "projectsMoveAfterRevive": "再び単独のプロジェクト（{key}）",

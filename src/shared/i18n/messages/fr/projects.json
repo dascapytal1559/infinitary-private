@@ -7,6 +7,59 @@
     "many": "{count} tâches de {project} se font désormais en local, sans demande de tirage.",
     "other": "{count} tâches de {project} se font désormais en local, sans demande de tirage."
   },
+  "projectsGroupJoinedApply": "Les faire compter",
+  "projectsGroupJoinedChoices": "Les faire compter donne à toute autorisation de ces consignes la valeur d’un oui là-bas aussi. Pas maintenant laisse les autorisations de côté, et vous pourrez changer cela plus tard dans Réglages → Projets.",
+  "projectsGroupJoinedCounts": "Les autorisations des consignes de {group} comptent maintenant dans {project} : {rules}.",
+  "projectsGroupJoinedLater": "{project} lit les consignes de {group}, et aucune autorisation qu’elles donnent n’y compte : {rules}.",
+  "projectsGroupJoinedLead": {
+    "plural": "count",
+    "one": "{project} a rejoint {group} par {organization}. Il lit déjà {count} consigne, et aucune autorisation donnée n’y compte encore :",
+    "many": "{project} a rejoint {group} par {organization}. Il lit déjà {count} consignes, et aucune autorisation donnée n’y compte encore :",
+    "other": "{project} a rejoint {group} par {organization}. Il lit déjà {count} consignes, et aucune autorisation donnée n’y compte encore :"
+  },
+  "projectsGroupJoinedTitle": "Faire compter les autorisations de {group} dans {project} ?",
+  "projectsGroupLeftApply": "Le retirer",
+  "projectsGroupLeftChoices": "Le retirer met fin à ces consignes là-bas. Le garder ajoute le projet au groupe à la main, et toute autorisation qu’elles donnent y compte.",
+  "projectsGroupLeftKeep": "Le garder",
+  "projectsGroupLeftKept": "{project} reste dans {group} et continue de lire ses consignes : {rules}.",
+  "projectsGroupLeftLead": {
+    "plural": "count",
+    "one": "{project} n’est plus dans {organization}, qui l’avait amené dans {group}. Il lit encore {count} consigne :",
+    "many": "{project} n’est plus dans {organization}, qui l’avait amené dans {group}. Il lit encore {count} consignes :",
+    "other": "{project} n’est plus dans {organization}, qui l’avait amené dans {group}. Il lit encore {count} consignes :"
+  },
+  "projectsGroupLeftOut": "{project} est sorti de {group} et ne lit plus ses consignes : {rules}.",
+  "projectsGroupLeftTitle": "Retirer {project} de {group} ?",
+  "projectsGroupShiftCounts": {
+    "plural": "count",
+    "one": "{project} lit déjà {count} consigne, et toute autorisation donnée commence à y compter.",
+    "many": "{project} lit déjà {count} consignes, et toute autorisation donnée commence à y compter.",
+    "other": "{project} lit déjà {count} consignes, et toute autorisation donnée commence à y compter."
+  },
+  "projectsGroupShiftStarts": {
+    "plural": "count",
+    "one": "{project} commence à lire {count} consigne, et toute autorisation donnée y compte.",
+    "many": "{project} commence à lire {count} consignes, et toute autorisation donnée y compte.",
+    "other": "{project} commence à lire {count} consignes, et toute autorisation donnée y compte."
+  },
+  "projectsGroupShiftStartsReading": {
+    "plural": "count",
+    "one": "{project} commence à lire {count} consigne. Aucune autorisation donnée n’y compte tant que vous n’avez pas dit oui.",
+    "many": "{project} commence à lire {count} consignes. Aucune autorisation donnée n’y compte tant que vous n’avez pas dit oui.",
+    "other": "{project} commence à lire {count} consignes. Aucune autorisation donnée n’y compte tant que vous n’avez pas dit oui."
+  },
+  "projectsGroupShiftStops": {
+    "plural": "count",
+    "one": "{project} cesse de lire {count} consigne.",
+    "many": "{project} cesse de lire {count} consignes.",
+    "other": "{project} cesse de lire {count} consignes."
+  },
+  "projectsGroupShiftStopsCounting": {
+    "plural": "count",
+    "one": "{project} continue de lire {count} consigne, mais aucune autorisation donnée n’y compte plus.",
+    "many": "{project} continue de lire {count} consignes, mais aucune autorisation donnée n’y compte plus.",
+    "other": "{project} continue de lire {count} consignes, mais aucune autorisation donnée n’y compte plus."
+  },
   "projectsHost": "l’hébergeur du projet",
   "projectsMoveAfterNew": "Un projet à part ({key})",
   "projectsMoveAfterRevive": "De nouveau son propre projet ({key})",

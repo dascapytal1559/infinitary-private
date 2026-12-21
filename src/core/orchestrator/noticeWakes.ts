@@ -469,7 +469,7 @@ export type NoticeFacts =
       task: { id: string; key: string; title: string };
       override: Pick<HoldOverride, "words" | "holds" | "until" | "direction">;
       withdrawn?: true;
-      /** It ended because the direction it cited was revised or retired (INF-7021). */
+      /** It ended because the direction it cited was revised or retired, or stopped counting for the task's project (INF-7021). */
       directionChanged?: true;
     }
   | {
@@ -620,14 +620,6 @@ export type NoticeFacts =
        * (`directionsToConfirm.ts`).
        */
       kind: "directions-to-confirm";
-      directions: string[];
-    }
-  | {
-      /**
-       * The standing directions saved without a title, by `d:` id, which the
-       * captain is offered once, rewritten (`directionsToRewrite.ts`).
-       */
-      kind: "directions-to-rewrite";
       directions: string[];
     };
 
@@ -974,13 +966,6 @@ function renderDirectionsToConfirm(
   return `[fm-op] These standing directions were saved before Infinitary recorded where it heard the captain's own words for each: ${facts.directions.join(", ")}. Until the captain is heard, each stays an instruction, and no check approval or visible validation effect rests on it. Raise one card now listing each with its exact wording and project as a checkbox whose value is its d: id, none ticked, asking which are the captain's own. When they answer, revise each ticked direction with its exact current text and expectedRevision, citing from that card's id; leave the rest as they are. This is asked once: if they decline or put the card away, do not ask again.`;
 }
 
-function renderDirectionsToRewrite(
-  facts: Extract<WakeFacts, { kind: "directions-to-rewrite" }>,
-): string {
-  // i18n-exempt: a wake served to the first mate, never shown to a person
-  return `[fm-op] These standing directions have no title, so each reads as one block of text: ${facts.directions.join(", ")}. Read each with knowledge get. Offer on one card to rewrite them, showing each rule's current wording beside the proposal, with a checkbox per rule whose value is its d: id, none ticked. A proposal is a short title, a body stating the rule itself in plain imperative words that keeps every condition and exception and quotes nobody, and words: the captain's exact words it quoted or that you know were theirs, left out when you have none. Revise only the ticked directions, each with its expectedRevision, citing from that card's id; change none without the captain's click. This is asked once: if they decline or put the card away, do not ask again.`;
-}
-
 // i18n-exempt: typed operational guidance served to the first mate.
 const FSEVENTSD_PRESSURE_WORDS =
   " Name the measured fseventsd footprint separately from task and unattributed resident memory; these figures are not additive.";
@@ -994,14 +979,13 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
     // i18n-exempt: a steer served only to a crewmate's model
     `The captain kept this instruction ${facts.everywhere ? "everywhere, for every project's work" : "for your project"} (${facts.id}, revision ${facts.revision}). Apply it where it concerns your current work; it grants no new permission.\n${facts.text}`,
   "directions-to-confirm": renderDirectionsToConfirm,
-  "directions-to-rewrite": renderDirectionsToRewrite,
   "direction-until-unmet": (facts) =>
     `[fm-op] Standing direction ${facts.id} (revision ${facts.revision}) was kept until ${facts.taskKey} is done, and ${facts.taskKey} closed without finishing (${facts.closed}). The direction still stands. If another open task now carries the same work or wait, revise ${facts.id} with until naming that task. Otherwise ask the captain on one card whether to keep it as a lasting direction (revise it with until null) or retire it. Its wording: ${facts.text}`,
   "correction-input": (facts) =>
     `A new captain input is queued for a closed question: ${facts.source.key}.`,
   "correction-review": (facts) =>
     facts.saved
-      ? `A verified direction awaits your affected-work judgment. Use ${seatTool("correction_case")} inspect and recover with inputId ${facts.inputId}, then guide only affected running task ids, or an empty list: any running task may be affected by an everywhere direction, only its project's by a project one, only its projects' by an organization's, and none by a First mate only one. Do not offer or save it again.`
+      ? `A verified direction awaits your affected-work judgment. Use ${seatTool("correction_case")} inspect and recover with inputId ${facts.inputId}, then guide only affected running task ids, or an empty list: any running task may be affected by an everywhere direction, only its project's by a project one, only its projects' by a project group's, and none by a First mate only one. Do not offer or save it again.`
       : facts.retry
         ? `The captain's chosen instruction is still not saved after your turn on it. Use ${seatTool("correction_case")} inspect and recover with inputId ${facts.inputId}. If it can be saved, use the existing ${seatTool("app_change")} direction writer with the offer's stable identifier, exact wording, scope as the offer's projectId (the reach of the Keep the captain pressed), until when the offer has one, expected revision, and from set to the offer's cardId so the revision is heard from the captain. If it cannot, use ${seatTool("correction_case")} ignore with a reply telling the captain why it was not kept. The app does not ask again.`
         : facts.selected
@@ -1012,7 +996,7 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
               `Use ${seatTool("correction_case")} inspect with inputId to read the source-time text. Check its meaning, the reach it is meant for, existing directions and earlier offers. A current product request alone need not become a direction. When the captain wants the rule applied now and also asked for work that makes it permanent, offer it with untilTask: the app retires it once that task is done. Name the build itself only when its merge is when its effect reaches the captain. When that is a release or another event, first file ${seatTool("create_task")} side_effect true, doer firstmate, start_policy when-ready, blocked_by the build, with moment tag and the product's moment_tag or waits_for naming the event, its goal to close done; name that task, and drop it if the captain declines.`,
               `If useful for later work, use ${seatTool("correction_case")} offer with the exact proposed text and its reach. Preserve all conditions and numbers, including bounded rules; always and repetition are not required. Otherwise use ${seatTool("correction_case")} ignore. Never silently edit project instruction files.`,
               // i18n-exempt: wake guidance served only to the first mate's model
-              "Propose the reach by what the rule is about: a rule about one project's code, tools or delivery is for that project (inspect's sourceProject); a rule about the work of one organization's projects is for that organization's org: scope; a rule about how any work is done is everywhere; a rule about how you run the work, such as routing, merges and starts, is captain (First mate only). Give secondReach as the other reach the captain would plausibly want instead, such as everywhere beside a project, so the card offers both Keeps. When the captain replies on the offer card asking for another reach, offer again with that reach, reply and answersMessage.",
+              "Propose the reach by what the rule is about: a rule about one project's code, tools or delivery is for that project (inspect's sourceProject); a rule about the work of one project group's projects is for that group's scope; a rule about how any work is done is everywhere; a rule about how you run the work, such as routing, merges and starts, is captain (First mate only). Give secondReach as the other reach the captain would plausibly want instead, such as everywhere beside a project, so the card offers both Keeps. When the captain replies on the offer card asking for another reach, offer again with that reach, reply and answersMessage.",
               // i18n-exempt: wake guidance served only to the first mate's model
               "When the correction changes what a kept direction in inspect's keptDirections says, offer its whole new wording with that directionId and expectedRevision, on the same card, instead of a second rule beside it; add a separate rule only when the captain asks for one. When the captain replies on the offer card asking to change a kept direction instead, offer again with its directionId, expectedRevision, reply and answersMessage.",
               "Keep the offer separate from the original task's approval and merge. Reuse an unresolved offer. A declined offer stays declined without new evidence. A correction with no project may be offered for everywhere or First mate only; never invent a project.",

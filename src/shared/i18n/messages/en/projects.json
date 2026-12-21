@@ -6,6 +6,52 @@
     "one": "{count} task in {project} now builds locally, without a pull request.",
     "other": "{count} tasks in {project} now build locally, without a pull request."
   },
+  "projectsGroupJoinedApply": "Let them count",
+  "projectsGroupJoinedChoices": "Let them count makes any permission in these directions a yes there too. Not now leaves permissions out, and you can change that later in Settings → Projects.",
+  "projectsGroupJoinedCounts": "Permissions in the directions for {group} now count in {project}: {rules}.",
+  "projectsGroupJoinedLater": "{project} reads the directions for {group}, and no permission in them counts there: {rules}.",
+  "projectsGroupJoinedLead": {
+    "plural": "count",
+    "one": "{project} joined {group} through {organization}. It already reads this direction, and any permission in it does not count there yet:",
+    "other": "{project} joined {group} through {organization}. It already reads these {count} directions, and any permission in them does not count there yet:"
+  },
+  "projectsGroupJoinedTitle": "Let permissions from {group} count in {project}?",
+  "projectsGroupLeftApply": "Take it out",
+  "projectsGroupLeftChoices": "Take it out ends these directions there. Keep it in adds the project to the group by hand, and any permission in them counts there.",
+  "projectsGroupLeftKeep": "Keep it in",
+  "projectsGroupLeftKept": "{project} stays in {group} and goes on reading its directions: {rules}.",
+  "projectsGroupLeftLead": {
+    "plural": "count",
+    "one": "{project} is no longer in {organization}, which brought it into {group}. It still reads this direction:",
+    "other": "{project} is no longer in {organization}, which brought it into {group}. It still reads these {count} directions:"
+  },
+  "projectsGroupLeftOut": "{project} is out of {group} and no longer reads its directions: {rules}.",
+  "projectsGroupLeftTitle": "Take {project} out of {group}?",
+  "projectsGroupShiftCounts": {
+    "plural": "count",
+    "one": "{project} already reads {count} direction, and any permission in it starts to count there.",
+    "other": "{project} already reads {count} directions, and any permission in them starts to count there."
+  },
+  "projectsGroupShiftStarts": {
+    "plural": "count",
+    "one": "{project} starts reading {count} direction, and any permission in it counts there.",
+    "other": "{project} starts reading {count} directions, and any permission in them counts there."
+  },
+  "projectsGroupShiftStartsReading": {
+    "plural": "count",
+    "one": "{project} starts reading {count} direction. No permission in it counts there until you say yes.",
+    "other": "{project} starts reading {count} directions. No permission in them counts there until you say yes."
+  },
+  "projectsGroupShiftStops": {
+    "plural": "count",
+    "one": "{project} stops reading {count} direction.",
+    "other": "{project} stops reading {count} directions."
+  },
+  "projectsGroupShiftStopsCounting": {
+    "plural": "count",
+    "one": "{project} goes on reading {count} direction, but no permission in it counts there any more.",
+    "other": "{project} goes on reading {count} directions, but no permission in them counts there any more."
+  },
   "projectsHost": "the project's host",
   "projectsMoveAfterNew": "A project of its own ({key})",
   "projectsMoveAfterRevive": "Its own project again ({key})",

@@ -91,6 +91,13 @@ function holdsSaid(holds: readonly string[]): SaidPart {
   return saidList([first, ...rest]);
 }
 
+/** What a task hears when the direction its override rested on stops being a yes there. */
+const DIRECTION_ENDED = {
+  revised: "taskOverrideDirectionRevised",
+  gone: "taskOverrideDirectionGone",
+  elsewhere: "taskOverrideDirectionElsewhere",
+} as const;
+
 /** Why an override citing a direction is refused, after `OVERRIDE_REFUSED`. */
 // i18n-exempt: refusals served to the first mate, never shown to a person
 const CITED_DIRECTION_WHY = {
@@ -99,11 +106,11 @@ const CITED_DIRECTION_WHY = {
   unreadable: (reason: string) =>
     `The standing directions cannot be read now (${reason}); cite the captain's own words.`,
   notProject: (id: string, handle: string) =>
-    `d:${id} is not a direction ${handle}'s crew reads: a First mate only one, or one of another project or organization, passes no hold here. Cite a current direction of its project, its organization or everywhere, or the captain's own words.`,
+    `d:${id} is not a direction ${handle}'s crew reads: a First mate only one, or one of another project or project group, passes no hold here. Cite a current direction of its project, a group it is in or everywhere, or the captain's own words.`,
   missing: (id: string) =>
     `There is no current direction d:${id}: it is unknown or retired. Read your standing directions again, or cite the captain's own words.`,
   unheard: (id: string) =>
-    `d:${id}'s current revision was not heard from the captain, so it is no yes and passes no hold. Cite the captain's own words; a revision saved from their words is heard.`,
+    `d:${id}'s current revision was not heard from the captain, or no permission in it counts for this project yet, so it is no yes and passes no hold. Cite the captain's own words; a revision saved from their words is heard, and a project an organization brought into a group counts only once the captain confirms it.`,
   captainStands: (handle: string, words: string) =>
     `The captain's own words already stand on ${handle} ("${words}"), and an override citing a direction never replaces them. To name more holds with their words, cite from standing.`,
   changed: (id: string, revision: number) =>
@@ -113,7 +120,7 @@ const CITED_DIRECTION_WHY = {
 /** What else a scheduled check may cite for an override, after its refusal of the captain's words. */
 // i18n-exempt: served to the first mate, never shown to a person
 export const SCHEDULED_CITES_DIRECTION =
-  "A heard direction of the task's project, its organization or everywhere, cited by its d: id, may still record one.";
+  "A heard direction of the task's project, a group it is in or everywhere, cited by its d: id, may still record one.";
 
 /** How a direction change refused on its cited words begins. */
 // i18n-exempt: a refusal served to the first mate, never shown to a person
@@ -278,10 +285,15 @@ export class CaptainOverrides {
       };
     // Words carried through `standing` may rest on a revision that changed
     // since, such as a closed parent's, which the change hook never reached.
-    if (input.direction && !this.directionStands(input.direction))
+    const rests = input.direction ? this.restsOn(record, input.direction) : "stands";
+    if (input.direction && rests !== "stands")
       return {
         ok: false,
-        text: `${OVERRIDE_REFUSED} ${CITED_DIRECTION_WHY.changed(input.direction.id, input.direction.revision)}`,
+        text: `${OVERRIDE_REFUSED} ${
+          rests === "elsewhere"
+            ? CITED_DIRECTION_WHY.unheard(input.direction.id)
+            : CITED_DIRECTION_WHY.changed(input.direction.id, input.direction.revision)
+        }`,
       };
     if (input.until === "version" && !head)
       return {
@@ -332,7 +344,7 @@ export class CaptainOverrides {
       return {
         ok: true,
         // i18n-exempt: an answer served to the first mate, never shown to a person
-        text: `Recorded an override on ${handle} from the captain's direction d:${input.direction.id} (revision ${input.direction.revision}): it passes ${holdNames(holds)} ${overrideSpan(override)} while that revision stands; the host ends it when the direction is revised or retired. The captain's own words stand over it: words of theirs you record replace it, and it never replaces theirs. Every soft hold named reads it; go on as the direction asks. override with empty holds takes it back.`,
+        text: `Recorded an override on ${handle} from the captain's direction d:${input.direction.id} (revision ${input.direction.revision}): it passes ${holdNames(holds)} ${overrideSpan(override)} while that revision stands; the host ends it when the direction is revised or retired, or stops counting for the task's project. The captain's own words stand over it: words of theirs you record replace it, and it never replaces theirs. Every soft hold named reads it; go on as the direction asks. override with empty holds takes it back.`,
       };
     return {
       ok: true,
@@ -342,7 +354,7 @@ export class CaptainOverrides {
 
   /**
    * The captain's standing direction an override cites by its `d:` id
-   * (INF-7021): a current direction of the task's project, its organization or everywhere whose current
+   * (INF-7021): a current direction of the task's project, a group it is in or everywhere whose current
    * revision is the captain's own, heard from their words - the yes
    * `keptYeses` counts. Its words are the direction's text, kept with its
    * id and revision so the override ends when it changes
@@ -407,7 +419,8 @@ export class CaptainOverrides {
   /**
    * End each standing override that cites a direction no longer at the
    * revision it cited (INF-7021): the direction was revised, retired or
-   * removed. It runs on the knowledge collection's change hook, and once
+   * removed, or its permission no longer counts for the task's project, which
+   * left the project group it is kept for. It runs on the knowledge collection's change hook, and once
    * at start for a change made while the app was closed. A collection that
    * cannot be read ends nothing, since it cannot say the direction changed.
    */
@@ -429,13 +442,12 @@ export class CaptainOverrides {
       return override?.direction ? [{ record, override, cited: override.direction }] : [];
     });
     if (resting.length === 0) return;
-    const current = directions.revisions();
-    if (!(current instanceof Map)) return;
+    if (!(directions.revisions() instanceof Map)) return;
     for (const { record, override, cited } of resting) {
-      const now = current.get(cited.id);
-      if (now && !now.retired && now.revision === cited.revision) continue;
+      const rests = this.restsOn(record, cited);
+      if (rests === "stands") continue;
       const line = saidLine(
-        said(now && !now.retired ? "taskOverrideDirectionRevised" : "taskOverrideDirectionGone", {
+        said(DIRECTION_ENDED[rests], {
           direction: cited.id,
           holds: holdsSaid(override.holds),
         }),
@@ -462,11 +474,20 @@ export class CaptainOverrides {
     }
   }
 
-  /** Whether the direction an override cites is still current at the revision it cites. */
-  private directionStands(cited: CitedDirection): boolean {
-    const current = this.options.knowledge?.directions.revisions();
+  /** Whether the direction an override cites is still current at the revision it cites, and still a yes for the task's crew. */
+  private restsOn(
+    record: TaskRecord,
+    cited: CitedDirection,
+  ): "stands" | "revised" | "gone" | "elsewhere" {
+    const directions = this.options.knowledge?.directions;
+    const current = directions?.revisions();
     const now = current instanceof Map ? current.get(cited.id) : undefined;
-    return now !== undefined && !now.retired && now.revision === cited.revision;
+    if (!directions || !now || now.retired) return "gone";
+    if (now.revision !== cited.revision) return "revised";
+    const heard = directions
+      .standing({ kind: "crewmate", taskId: record.id, repoId: record.repoId ?? "" })
+      .some((row) => row.id === cited.id && row.heard);
+    return heard ? "stands" : "elsewhere";
   }
 
   /** update_task override with empty holds: the captain takes his override back; a second row says so. */

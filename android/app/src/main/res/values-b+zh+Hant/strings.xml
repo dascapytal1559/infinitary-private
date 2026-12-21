@@ -1760,6 +1760,8 @@
     <plurals name="composerLines">
         <item quantity="other">%1$s 行</item>
     </plurals>
+    <string name="composerOnScreen">目前顯示：%1$s</string>
+    <string name="composerOnScreenItem">目前顯示：%1$s · %2$s</string>
     <string name="composerPictureOpen">開啟 %1$s</string>
     <string name="composerPicturePeekHint">按一下或按 Enter 開啟</string>
     <string name="composerPictureTooBig">該圖片太大，未新增。每張圖片最大 %1$s MB。</string>
@@ -4772,6 +4774,38 @@
     <plurals name="projectsContributionBuildLocally">
         <item quantity="other">%2$s 中的 %1$s 個任務現在改為在本機建置，不建立 pull request。</item>
     </plurals>
+    <string name="projectsGroupJoinedApply">讓許可生效</string>
+    <string name="projectsGroupJoinedChoices">「讓許可生效」會使這些指引中的許可在那裡也算作你的同意。「暫時不要」則不含許可，之後可在 設定 → 專案 中變更。</string>
+    <string name="projectsGroupJoinedCounts">%1$s 指引中的許可現已在 %2$s 中生效：%3$s。</string>
+    <string name="projectsGroupJoinedLater">%2$s 會讀取 %1$s 的指引，但其中的許可在那裡不生效：%3$s。</string>
+    <plurals name="projectsGroupJoinedLead">
+        <item quantity="other">%4$s 透過 %3$s 加入了 %2$s。它已在讀取 %1$s 項指引，但其中的許可在那裡尚未生效：</item>
+    </plurals>
+    <string name="projectsGroupJoinedTitle">讓 %1$s 的許可在 %2$s 中生效？</string>
+    <string name="projectsGroupLeftApply">移出</string>
+    <string name="projectsGroupLeftChoices">「移出」會讓這些指引在那裡失效。「保留」會把專案手動加入該群組，指引中的許可在那裡生效。</string>
+    <string name="projectsGroupLeftKeep">保留</string>
+    <string name="projectsGroupLeftKept">%2$s 留在 %1$s 中，繼續讀取它的指引：%3$s。</string>
+    <plurals name="projectsGroupLeftLead">
+        <item quantity="other">%4$s 已不在 %3$s 中，它當初因此加入 %2$s。它仍在讀取 %1$s 項指引：</item>
+    </plurals>
+    <string name="projectsGroupLeftOut">%2$s 已移出 %1$s，不再讀取它的指引：%3$s。</string>
+    <string name="projectsGroupLeftTitle">將 %2$s 移出 %1$s？</string>
+    <plurals name="projectsGroupShiftCounts">
+        <item quantity="other">%2$s 已在讀取 %1$s 項指引，其中的許可將開始在那裡生效。</item>
+    </plurals>
+    <plurals name="projectsGroupShiftStarts">
+        <item quantity="other">%2$s 將開始讀取 %1$s 項指引，其中的許可在那裡生效。</item>
+    </plurals>
+    <plurals name="projectsGroupShiftStartsReading">
+        <item quantity="other">%2$s 將開始讀取 %1$s 項指引。在你同意之前，其中的許可在那裡不生效。</item>
+    </plurals>
+    <plurals name="projectsGroupShiftStops">
+        <item quantity="other">%2$s 將不再讀取 %1$s 項指引。</item>
+    </plurals>
+    <plurals name="projectsGroupShiftStopsCounting">
+        <item quantity="other">%2$s 會繼續讀取 %1$s 項指引，但其中的許可在那裡不再生效。</item>
+    </plurals>
     <string name="projectsHost">專案的主機</string>
     <string name="projectsMoveAfterNew">單獨的專案（%1$s）</string>
     <string name="projectsMoveAfterRevive">重新成為單獨的專案（%1$s）</string>
@@ -7370,7 +7404,46 @@
     <string name="settingsProjectsFolderPickerFailed">無法開啟資料夾選擇器。請再試一次。</string>
     <string name="settingsProjectsFolderSave">儲存</string>
     <string name="settingsProjectsFolderUseDefault">使用預設</string>
+    <string name="settingsProjectsGroupAdd">加入群組</string>
+    <string name="settingsProjectsGroupAddConfirm">加入</string>
+    <string name="settingsProjectsGroupAddMember">加入到這個群組</string>
+    <string name="settingsProjectsGroupByHand">手動加入</string>
+    <string name="settingsProjectsGroupByHandNew">手動加入，尚未儲存</string>
+    <string name="settingsProjectsGroupChoose">專案、組織或群組</string>
+    <string name="settingsProjectsGroupCountNamed">讓許可在 %1$s 中生效</string>
+    <string name="settingsProjectsGroupDelete">刪除這個群組</string>
+    <string name="settingsProjectsGroupDeleteAsk">刪除 %1$s？</string>
+    <string name="settingsProjectsGroupDeleteConfirm">刪除</string>
+    <plurals name="settingsProjectsGroupDeleteHolds">
+        <item quantity="other">其中有 %1$s 項指引。請先讓大副移走或撤下。</item>
+    </plurals>
+    <string name="settingsProjectsGroupDeleteLine">其中的專案保持不變，只是首頁上不再有這個環。</string>
+    <plurals name="settingsProjectsGroupInner">
+        <item quantity="other">群組，%1$s 個專案。它新增的專案也會加入。</item>
+    </plurals>
+    <string name="settingsProjectsGroupLeft">已不在原來的組織中。在你回答相關卡片之前，它仍會讀取這些指引。</string>
     <string name="settingsProjectsGroupNameDescription">你的專案會保留它的任務編號前綴 %1$s 和歷史。每個存放庫保留自己的名稱。</string>
+    <string name="settingsProjectsGroupNameLabel">群組名稱</string>
+    <string name="settingsProjectsGroupNameTaken">另一個群組已使用這個名稱。</string>
+    <string name="settingsProjectsGroupNew">新群組</string>
+    <string name="settingsProjectsGroupNotCounting">透過所屬組織加入。它會讀取這些指引，但其中的許可在那裡尚未生效。</string>
+    <string name="settingsProjectsGroupOpen">開啟 %1$s</string>
+    <plurals name="settingsProjectsGroupOrganization">
+        <item quantity="other">組織，%1$s 個專案。新專案會自動加入。</item>
+    </plurals>
+    <string name="settingsProjectsGroupOrganizations">組織</string>
+    <string name="settingsProjectsGroupRemoveNamed">從這個群組移除 %1$s</string>
+    <plurals name="settingsProjectsGroupRules">
+        <item quantity="other">%1$s 項指引</item>
+    </plurals>
+    <plurals name="settingsProjectsGroupShowRules">
+        <item quantity="other">顯示 %1$s 項指引</item>
+    </plurals>
+    <string name="settingsProjectsGroupStale">這項變更涉及的指引已有變化。請重新閱讀後再儲存。</string>
+    <string name="settingsProjectsGroups">群組</string>
+    <string name="settingsProjectsGroupsIntro">群組是你挑選的一組專案。首頁會把它的船員畫在同一個環裡，也可以為它儲存指引。</string>
+    <string name="settingsProjectsGroupsNone">不在任何群組中。可在 設定 → 專案 中把它加入群組。</string>
+    <string name="settingsProjectsGroupsReads">這個專案會讀取為每個群組儲存的指引。</string>
     <string name="settingsProjectsIcon">圖示</string>
     <string name="settingsProjectsIconChange">更換</string>
     <string name="settingsProjectsIconDescription">當專案標籤設為圖示時，顯示在首頁上此專案組員的中央。</string>
@@ -7394,9 +7467,6 @@
     <string name="settingsProjectsNameDescription">你的專案會保留它的任務編號前綴和歷史。</string>
     <string name="settingsProjectsNameLabel">專案名稱</string>
     <string name="settingsProjectsNone">還沒有專案</string>
-    <string name="settingsProjectsOrganization">組織</string>
-    <string name="settingsProjectsOrganizationDescription">船員動畫按專案分組時，%1$s 的專案在首頁上共用一個以此命名的群組。留空則使用 %1$s。</string>
-    <string name="settingsProjectsOrganizationLabel">組織名稱</string>
     <string name="settingsProjectsOrigin">專案所在處</string>
     <string name="settingsProjectsOriginDescription">輸入你的資料夾指向的位址，或留白以使用 %1$s。</string>
     <string name="settingsProjectsOriginLabel">專案所在處</string>
@@ -8785,10 +8855,11 @@
     <string name="taskNoteSameFiles">%1$s 與 %2$s 檔案相同，因此那裡的審查和證明也涵蓋它。</string>
     <string name="taskNoteStepPutOff">你用「暫時不要」延後了此步驟。%1$s。</string>
     <string name="taskNoteStepPutOffNothing">你用「暫時不要」延後了此步驟。沒有設定任何內容讓卡片回來；在此任務上按「顯示卡片」可再次顯示。</string>
+    <string name="taskOverrideDirectionElsewhere">你的指引 d:%1$s 對這個專案已不再算作同意，它在這項任務上不再越過%2$s的暫緩。</string>
     <string name="taskOverrideDirectionGone">你的指引 d:%1$s 已不再有效，它在這項任務上不再越過%2$s的暫緩。</string>
     <string name="taskOverrideDirectionRevised">你的指引 d:%1$s 有了新的修訂，它在這項任務上不再越過%2$s的暫緩。</string>
-    <string name="taskOverrideDirectionTask">你的指引 d:%1$s 讓這項任務在餘下的時間裡越過%2$s的暫緩，直到它被修訂或停用：「%3$s」</string>
-    <string name="taskOverrideDirectionVersion">你的指引 d:%1$s 讓這個版本越過%2$s的暫緩，直到它被修訂或停用：「%3$s」</string>
+    <string name="taskOverrideDirectionTask">你的指引 d:%1$s 讓這項任務在餘下的時間裡越過%2$s的暫緩，直到它被修訂、停用，或對這個專案不再算作同意：「%3$s」</string>
+    <string name="taskOverrideDirectionVersion">你的指引 d:%1$s 讓這個版本越過%2$s的暫緩，直到它被修訂、停用，或對這個專案不再算作同意：「%3$s」</string>
     <string name="taskPinPin">釘選</string>
     <string name="taskPinUnpin">取消釘選</string>
     <string name="taskPostureChangesRequested">%1$s 要求修改</string>

@@ -311,6 +311,7 @@ const isolatedUnit = [
   "src/core/orchestrator/firstmateRunout.test.ts",
   // Each loads the Claude SDK through the first mate's harness.
   "src/core/orchestrator/firstmateAgent.appToolWords.test.ts",
+  "src/core/orchestrator/firstmateAgent.openSettings.test.ts",
   "src/core/orchestrator/firstmateAgent.summaryPoint.test.ts",
 ];
 
@@ -337,6 +338,9 @@ export default defineConfig({
       "@infinitary/contracts": resolve(__dirname, "src/shared/personal/contracts.ts"),
       "@firstmate/ui": resolve(__dirname, "src/renderer/src/design/index.ts"),
       "@firstmate/contracts": resolve(__dirname, "src/shared/personal/contracts.ts"),
+      // Settings → Knowledge draws the Knowledge panel's card, whose stylesheet
+      // is text to it, as the panel compiler gives it (src/panels/stylesheet.d.ts).
+      "../browser.css": `${resolve(__dirname, "src/panels/knowledge/browser.css")}?raw`,
     },
   },
   test: {

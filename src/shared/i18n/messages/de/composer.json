@@ -12,6 +12,8 @@
     "one": "{count} Zeile",
     "other": "{count} Zeilen"
   },
+  "composerOnScreen": "Auf dem Bildschirm: {page}",
+  "composerOnScreenItem": "Auf dem Bildschirm: {page} · {title}",
   "composerPictureOpen": "{name} öffnen",
   "composerPicturePeekHint": "Klicken oder Enter zum Öffnen",
   "composerPictureTooBig": "Dieses Bild ist zu groß und wurde nicht hinzugefügt. Ein Bild darf höchstens {max} MB groß sein.",

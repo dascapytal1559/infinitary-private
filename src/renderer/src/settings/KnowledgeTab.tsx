@@ -6,13 +6,13 @@ import type {
   StoreValue,
 } from "@infinitary/contracts";
 import * as m from "@shared/i18n/messages.generated";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import KnowledgeBrowser, {
-  type BrowserExtras,
-  type BrowserSplit,
-  type DirectionNote,
-} from "../../../panels/knowledge/browser";
-import browserCss from "../../../panels/knowledge/browser.css?raw";
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type {
+  BrowserEditor,
+  BrowserSplit,
+  DirectionNote,
+} from "../../../panels/knowledge/browserSlots";
+import KnowledgeBrowser from "../../../panels/knowledge/cards/browser";
 import { knowledgeAsk } from "../../../panels/knowledge/place";
 import { useShellStore } from "../app/store";
 import { Button } from "../design";
@@ -21,6 +21,7 @@ import { useLitTaskId } from "../plugins/point/litTask";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
 import { DirectionEditor, DirectionRetire } from "./KnowledgeDirectionEditor";
 import { KnowledgeSplitDivider } from "./KnowledgeSplitDivider";
+import { useKnowledgeOnScreen } from "./knowledgeOnScreen";
 import {
   DEFAULT_KNOWLEDGE_LIST_SHARE,
   knowledgeSplitCssValue,
@@ -71,17 +72,24 @@ export function KnowledgeTab() {
     if (data) setArrival((current) => ({ revision: current.revision + 1, data }));
   }, [item]);
 
+  const [editing, setEditing] = useState<Editing | null>(null);
+  const page = useRef<HTMLDivElement>(null);
+  const keep = useKnowledgeOnScreen({
+    reads,
+    page,
+    born: KEPT,
+    editing: editing?.mode === "edit" ? editing.note : (editing?.mode ?? null),
+  });
   const card = useMemo<PanelCard>(
     () => ({
       id: "settings",
       data: arrival.data,
       revision: arrival.revision,
       kept: KEPT,
-      keep: async () => {},
+      keep,
     }),
-    [arrival],
+    [arrival, keep],
   );
-  const page = useRef<HTMLDivElement>(null);
   const point = useMemo(
     () =>
       panelPoint("knowledge", {
@@ -99,7 +107,6 @@ export function KnowledgeTab() {
     [litTaskId],
   );
 
-  const [editing, setEditing] = useState<Editing | null>(null);
   // The button that opened the editor, focused again once it closes: Save,
   // Cancel and Escape take the editor's controls away, and Settings has no
   // lost-focus landing, so focus would rest on the page's body. A control the
@@ -155,13 +162,18 @@ export function KnowledgeTab() {
     writeKnowledgeSplit(null);
   }, []);
 
+  const body = useRef<HTMLDivElement>(null);
   const split: BrowserSplit = {
-    listShare: knowledgeSplitCssValue(listShare),
-    dragging,
-    divider: (bodyRef) => (
+    body: {
+      ref: body,
+      style: { "--kb-list-share": knowledgeSplitCssValue(listShare) } as CSSProperties,
+      "data-knowledge-split": "",
+      "data-knowledge-resizing": dragging ? "" : undefined,
+    },
+    divider: (
       <KnowledgeSplitDivider
         share={listShare}
-        bodyRef={bodyRef}
+        bodyRef={body}
         onChange={onSplitChange}
         onReset={onSplitReset}
         onDragging={setDragging}
@@ -169,58 +181,61 @@ export function KnowledgeTab() {
     ),
   };
 
-  const extras: BrowserExtras = {
-    split,
-    ...(canEdit
-      ? {
-          chrome: (
-            <Button
-              variant="secondary"
-              size="sm"
-              data-knowledge-new-rule=""
-              onClick={() => setEditing({ mode: "new" })}
-            >
-              {m.settingsKnowledgeNewRule()}
-            </Button>
+  const editor: BrowserEditor | undefined = canEdit
+    ? {
+        newRule: (
+          <Button
+            variant="secondary"
+            size="sm"
+            data-knowledge-new-rule=""
+            onClick={() => setEditing({ mode: "new" })}
+          >
+            {m.settingsKnowledgeNewRule()}
+          </Button>
+        ),
+        actions: (note) =>
+          note.retired ? null : (
+            <div className="fm-kb-chips" data-knowledge-rule-actions="">
+              <Button
+                variant="secondary"
+                size="sm"
+                data-knowledge-edit=""
+                onClick={() => setEditing({ mode: "edit", note })}
+              >
+                {m.settingsKnowledgeEdit()}
+              </Button>
+              <DirectionRetire note={note} onRetired={onRetired} />
+            </div>
           ),
-          directionActions: (note: DirectionNote) =>
-            note.retired ? null : (
-              <div className="fm-kb-chips" data-knowledge-rule-actions="">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  data-knowledge-edit=""
-                  onClick={() => setEditing({ mode: "edit", note })}
-                >
-                  {m.settingsKnowledgeEdit()}
-                </Button>
-                <DirectionRetire note={note} onRetired={onRetired} />
-              </div>
-            ),
-          editor: editing ? (
-            // The editor copies its fields from its rule only when it mounts, so
-            // each rule and New rule get an editor of their own: New rule pressed
-            // while a rule is open starts empty instead of saving that rule's
-            // words as a new rule.
-            <DirectionEditor
-              key={editing.mode === "edit" ? `edit:${editing.note.id}` : "new"}
-              note={editing.mode === "edit" ? editing.note : null}
-              scopes={scopes}
-              onDone={() => {
-                opener.current =
-                  editing.mode === "edit" ? "[data-knowledge-edit]" : "[data-knowledge-new-rule]";
-                setEditing(null);
-              }}
-            />
-          ) : null,
-        }
-      : {}),
-  };
+        form: editing ? (
+          // The editor copies its fields from its rule only when it mounts, so
+          // each rule and New rule get an editor of their own: New rule pressed
+          // while a rule is open starts empty instead of saving that rule's
+          // words as a new rule.
+          <DirectionEditor
+            key={editing.mode === "edit" ? `edit:${editing.note.id}` : "new"}
+            note={editing.mode === "edit" ? editing.note : null}
+            scopes={scopes}
+            onDone={() => {
+              opener.current =
+                editing.mode === "edit" ? "[data-knowledge-edit]" : "[data-knowledge-new-rule]";
+              setEditing(null);
+            }}
+          />
+        ) : null,
+      }
+    : undefined;
 
   return (
     <div ref={page} data-knowledge-settings="" style={{ ...SECTION_FILLS_CARD, display: "flex" }}>
-      <style>{browserCss}</style>
-      <KnowledgeBrowser card={card} reads={reads} point={point} view={view} extras={extras} />
+      <KnowledgeBrowser
+        card={card}
+        reads={reads}
+        point={point}
+        view={view}
+        split={split}
+        editor={editor}
+      />
     </div>
   );
 }

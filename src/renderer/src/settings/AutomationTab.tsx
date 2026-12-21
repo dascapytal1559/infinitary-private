@@ -30,6 +30,7 @@ import {
   formOf,
 } from "./automationWords";
 import { KEPT_ITEM_PREFIX, KeptRunning } from "./KeptRunning";
+import { useReportOpenItem } from "./reportOnScreen";
 import { LABEL_GAP, ROW_GAP, SettingError } from "./settingRows";
 
 /** The parts of a saved automation's page past its header, one at a time. */
@@ -126,6 +127,10 @@ export function AutomationTab() {
     );
   }, [rules, search]);
   const current = rules?.find((rule) => rule.id === selected);
+  useReportOpenItem(
+    "automation",
+    current ? { id: current.id, title: automationRuleTitle(current) } : null,
+  );
   const running = (rules ?? []).some((rule) => rule.state === "enabled");
 
   const pauseAllKeys = useCommandKeys("automation.pause-all");

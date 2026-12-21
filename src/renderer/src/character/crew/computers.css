@@ -104,8 +104,8 @@
   outline: none;
   box-shadow: var(--focus-ring);
 }
-/* An organization's name, in the middle of its projects' crews or under them
-   (docs/crew-orbits.md, "Organization groups"). */
+/* A project group's name, in the middle of its projects' crews or under them
+   (docs/crew-orbits.md, "Project groups"). */
 .fm-organization-name {
   position: absolute;
   z-index: 1; /* over the crew's names, as a project's own mark is */

@@ -49,16 +49,13 @@ object PhoneCrewPainter {
                 StrokeStyle(lineWidth = 1.0, dash = if (link.review) emptyList() else listOf(3.0, 4.0)),
             )
         }
-        fun isHome(group: String) = group == PhoneCrewGroups.HOME
-        val byId = if (frame.starJoins.isEmpty()) emptyMap() else HashMap<String, SceneGlyph>().also { map ->
-            for (glyph in frame.glyphs) map.putIfAbsent(glyph.taskId, glyph)
-        }
-        fun drawJoins(homeOnly: Boolean) {
+        for (mark in frame.marks) program(mark, pen, palette)
+        // The hairline joining the fixed stars lies under them.
+        if (frame.starJoins.isNotEmpty()) {
+            val byId = HashMap<String, SceneGlyph>(); for (glyph in frame.glyphs) byId.putIfAbsent(glyph.taskId, glyph)
             for ((fromId, toId) in frame.starJoins) {
                 val from = byId[fromId]; val to = byId[toId]
-                if (from != null && to != null && (isHome(from.group) || isHome(to.group)) == homeOnly) {
-                    starJoin(from, to, pen, palette)
-                }
+                if (from != null && to != null) starJoin(from, to, pen, palette)
             }
         }
         fun crew(glyphs: List<SceneGlyph>) {
@@ -67,25 +64,17 @@ object PhoneCrewPainter {
                 draw(glyph, now, still, pen, palette)
             }
         }
-        // Other groups' marks, far crew, project suns and near crew draw first, so center (home) workers sit above them.
-        val otherGlyphs = frame.glyphs.filter { !isHome(it.group) }
-        val homeGlyphs = frame.glyphs.filter { isHome(it.group) }
-        for (mark in frame.marks) if (!isHome(mark.computerID)) program(mark, pen, palette)
-        drawJoins(false)
-        if (suns.at.isEmpty()) crew(otherGlyphs) else {
+        if (suns.at.isEmpty()) crew(frame.glyphs) else {
             for (sun in suns.at) glow(sun, PhoneSceneSuns.GLOW_POINTS / zoom, suns.glow * (sunLights[sun.id] ?: 1.0), pen, palette)
-            crew(otherGlyphs.filter { it.depth < 0.5 })
+            crew(frame.glyphs.filter { it.depth < 0.5 })
             for (sun in suns.at) {
                 val width = PhoneSceneSuns.width(sun.image) / zoom; val height = PhoneSceneSuns.height(sun.image) / zoom
                 val picture = pen.copy()
                 picture.opacity *= sunLights[sun.id] ?: 1.0
                 picture.image(sun.image, Rect(sun.center.x - width / 2, sun.center.y - height / 2, width, height))
             }
-            crew(otherGlyphs.filter { it.depth >= 0.5 })
+            crew(frame.glyphs.filter { it.depth >= 0.5 })
         }
-        for (mark in frame.marks) if (isHome(mark.computerID)) program(mark, pen, palette)
-        drawJoins(true)
-        crew(homeGlyphs)
         for (packet in frame.packets) {
             pen.fill(circle(packet.point, 5.0), fade(palette.acc, 0.6 * packet.strength, packet.point, 5.0))
             pen.fill(circle(packet.point, 2.0), solid(palette.acc.color(packet.strength)))

@@ -17,7 +17,7 @@ export const correctionOfferSchema = z.object({
   cardOfferId: z.string().optional(),
   directionId: z.string(),
   /**
-   * The reach Keep saves at: a project's id, an organization's `org:` scope,
+   * The reach Keep saves at: a project's id, a project group's scope,
    * `everywhere` or `captain` (First mate only). Once the captain presses the second Keep, it is that reach.
    */
   projectId: z.string(),

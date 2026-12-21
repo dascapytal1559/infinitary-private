@@ -23,6 +23,7 @@ Nothing in a sync pushes to `upstream` or installs `/Applications/Infinitary.app
    Never squash or cherry-pick upstream commits, so future syncs advance the merge base cleanly.
 7. Resolve conflicts per the rules below and any captain choices.
 8. If `pnpm-lock.yaml` or `patches/` changed, run `pnpm install --frozen-lockfile`.
+   Two fork scripts copy upstream's release steps, so no conflict shows when those change: carry a change in `package.json`'s `package:mac` or the Build and packaging steps of `.github/workflows/release.yml` to `fork/go-live.sh`, and one in `scripts/release-phone.sh` to `fork/release-phone.sh`.
 9. Delete every message key upstream deleted, in every catalog language, since keeping both sides' keys brings it back.
    Before the merge is committed, this prints each one still in the English catalog:
 

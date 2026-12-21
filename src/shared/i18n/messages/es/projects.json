@@ -7,6 +7,59 @@
     "many": "{count} tareas de {project} ahora se hacen en local, sin solicitud de incorporación de cambios.",
     "other": "{count} tareas de {project} ahora se hacen en local, sin solicitud de incorporación de cambios."
   },
+  "projectsGroupJoinedApply": "Dejar que cuenten",
+  "projectsGroupJoinedChoices": "Dejar que cuenten hace que cualquier permiso de estas directrices valga como un sí también allí. Ahora no deja fuera los permisos, y puedes cambiarlo después en Configuración → Proyectos.",
+  "projectsGroupJoinedCounts": "Los permisos de las directrices de {group} ahora cuentan en {project}: {rules}.",
+  "projectsGroupJoinedLater": "{project} lee las directrices de {group}, y ningún permiso que den cuenta allí: {rules}.",
+  "projectsGroupJoinedLead": {
+    "plural": "count",
+    "one": "{project} se unió a {group} por {organization}. Ya lee {count} directriz, y ningún permiso que den cuenta allí todavía:",
+    "many": "{project} se unió a {group} por {organization}. Ya lee {count} de directrices, y ningún permiso que den cuenta allí todavía:",
+    "other": "{project} se unió a {group} por {organization}. Ya lee {count} directrices, y ningún permiso que den cuenta allí todavía:"
+  },
+  "projectsGroupJoinedTitle": "¿Dejar que los permisos de {group} cuenten en {project}?",
+  "projectsGroupLeftApply": "Sacarlo",
+  "projectsGroupLeftChoices": "Sacarlo pone fin a estas directrices allí. Dejarlo dentro agrega el proyecto al grupo a mano, y cualquier permiso que den cuenta allí.",
+  "projectsGroupLeftKeep": "Dejarlo dentro",
+  "projectsGroupLeftKept": "{project} sigue en {group} y sigue leyendo sus directrices: {rules}.",
+  "projectsGroupLeftLead": {
+    "plural": "count",
+    "one": "{project} ya no está en {organization}, que lo había traído a {group}. Todavía lee {count} directriz:",
+    "many": "{project} ya no está en {organization}, que lo había traído a {group}. Todavía lee {count} de directrices:",
+    "other": "{project} ya no está en {organization}, que lo había traído a {group}. Todavía lee {count} directrices:"
+  },
+  "projectsGroupLeftOut": "{project} salió de {group} y ya no lee sus directrices: {rules}.",
+  "projectsGroupLeftTitle": "¿Sacar {project} de {group}?",
+  "projectsGroupShiftCounts": {
+    "plural": "count",
+    "one": "{project} ya lee {count} directriz, y cualquier permiso que den empieza a contar allí.",
+    "many": "{project} ya lee {count} de directrices, y cualquier permiso que den empieza a contar allí.",
+    "other": "{project} ya lee {count} directrices, y cualquier permiso que den empieza a contar allí."
+  },
+  "projectsGroupShiftStarts": {
+    "plural": "count",
+    "one": "{project} empieza a leer {count} directriz, y cualquier permiso que den cuenta allí.",
+    "many": "{project} empieza a leer {count} de directrices, y cualquier permiso que den cuenta allí.",
+    "other": "{project} empieza a leer {count} directrices, y cualquier permiso que den cuenta allí."
+  },
+  "projectsGroupShiftStartsReading": {
+    "plural": "count",
+    "one": "{project} empieza a leer {count} directriz. Ningún permiso que den cuenta allí hasta que digas que sí.",
+    "many": "{project} empieza a leer {count} de directrices. Ningún permiso que den cuenta allí hasta que digas que sí.",
+    "other": "{project} empieza a leer {count} directrices. Ningún permiso que den cuenta allí hasta que digas que sí."
+  },
+  "projectsGroupShiftStops": {
+    "plural": "count",
+    "one": "{project} deja de leer {count} directriz.",
+    "many": "{project} deja de leer {count} de directrices.",
+    "other": "{project} deja de leer {count} directrices."
+  },
+  "projectsGroupShiftStopsCounting": {
+    "plural": "count",
+    "one": "{project} sigue leyendo {count} directriz, pero ningún permiso que den cuenta ya allí.",
+    "many": "{project} sigue leyendo {count} de directrices, pero ningún permiso que den cuenta ya allí.",
+    "other": "{project} sigue leyendo {count} directrices, pero ningún permiso que den cuenta ya allí."
+  },
   "projectsHost": "el sitio que aloja el proyecto",
   "projectsMoveAfterNew": "Un proyecto propio ({key})",
   "projectsMoveAfterRevive": "De nuevo su propio proyecto ({key})",

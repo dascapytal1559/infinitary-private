@@ -50,13 +50,13 @@ import { checkSource, keptSources, type SourceCheck } from "./sources";
 export class KnowledgeWindow {
   constructor(
     private readonly handle: KnowledgeHandle,
-    /** The organizations directions can be kept for (`StandingDirections.organizations`). */
-    private readonly organizations: () => { scope: string; name: string }[],
+    /** The project groups directions can be kept for (`StandingDirections.groups`). */
+    private readonly groups: () => { scope: string; name: string }[],
   ) {}
 
   /**
-   * Each collection, private first, then each organization's and each
-   * project's by name, with its entries counted.
+   * Each collection, private first, then each project group's and
+   * each project's by name, with its entries counted.
    */
   collections(): KnowledgeCollections {
     return this.handle.browsing((store) => {
@@ -73,9 +73,9 @@ export class KnowledgeWindow {
         state: "ready",
         collections: [
           { scope: PRIVATE_SCOPE, name: "", private: true },
-          // An organization holds directions only, never entries; it stands
+          // A project group holds directions only, never entries; it stands
           // before the projects, as the rule editor and the Project filter list it.
-          ...this.organizations().map((organization) => ({ ...organization, private: false })),
+          ...this.groups().map((group) => ({ ...group, private: false })),
           ...projects.map((project) => ({ scope: project.id, name: project.name, private: false })),
         ].map((collection) => ({
           ...collection,

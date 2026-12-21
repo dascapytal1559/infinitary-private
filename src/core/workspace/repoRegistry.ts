@@ -370,6 +370,8 @@ export class RepoRegistry {
   /** Who hears a project's Runs on change (`onRunsOn`). */
   private readonly runsOnListeners = new Set<(repo: RepoView) => void>();
   private readonly addressListeners = new Set<(former: RepoView, origin: string | null) => void>();
+  /** Who hears which repositories are here, or where one lives, change (`onProjects`). */
+  private readonly projectListeners = new Set<() => void>();
   /** Who hears a project's line of approved changes or its open batch change (`onBatch`). */
   private readonly batchListeners = new Set<(repo: RepoView) => void>();
   /** Who hears the app start or end a project's no-checks record (`onNoChecks`). */
@@ -554,6 +556,7 @@ export class RepoRegistry {
       moved += stamp.run(where.kind, where.host, row.id).changes;
       this.projection?.delete(row.id);
     }
+    if (moved) this.projectsChanged();
     return moved;
   }
 
@@ -1008,6 +1011,7 @@ export class RepoRegistry {
     this.projection?.delete(id);
     if (nextLink !== oldLink && oldTarget !== undefined) unlinkSync(oldLink);
     const next = this.get(id) as RepoView;
+    if (origin !== repo.origin) this.projectsChanged();
     if (next.runsOn !== repo.runsOn)
       for (const listener of [...this.runsOnListeners]) listener(next);
     return next;
@@ -1270,6 +1274,19 @@ export class RepoRegistry {
     this.addressListeners.add(listener);
   }
 
+  /**
+   * Hears each repository added, removed, moved to another project or given
+   * another address. A caller's transaction may still be open, so a listener
+   * reads once it has closed.
+   */
+  onProjects(listener: () => void): void {
+    this.projectListeners.add(listener);
+  }
+
+  private projectsChanged(): void {
+    for (const listener of this.projectListeners) listener();
+  }
+
   /** Hears each change of a project's line or open batch, after it is written; answers its own unsubscribe. */
   onBatch(listener: (repo: RepoView) => void): () => void {
     this.batchListeners.add(listener);
@@ -1322,6 +1339,7 @@ export class RepoRegistry {
       if (left.length === 1 && left[0]) this.projects.renameForRepo(left[0].id, left[0].name);
     });
     drop();
+    this.projectsChanged();
   }
 
   /**
@@ -1359,6 +1377,7 @@ export class RepoRegistry {
   applyMove(move: RepositoryMove): ProjectRecord {
     const joined = applyRepositoryMove({ db: this.db, projects: this.projects }, move);
     for (const repo of move.repos) this.projection?.delete(repo.id);
+    this.projectsChanged();
     return joined;
   }
 
@@ -1612,6 +1631,7 @@ export class RepoRegistry {
       this.options.knownHosts?.() ?? [],
     );
     this.projection?.delete(repo.id);
+    this.projectsChanged();
     return repo;
   }
 

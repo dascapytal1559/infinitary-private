@@ -104,6 +104,60 @@ describe("the project filter on a message", () => {
 
 // INF-4012 piece 2: two versions apart, the first mate there still hears this window's plain
 // words, without the hints about what is on screen, and nothing with pictures leaves.
+// Intent: the approved plan for the captain's "can you see the exact rule … I'm looking at"
+// (docs/composer.md, "What is on screen"): a removed label is off for that message. The
+// journey through the real pages is tests/browser/settings-on-screen.test.tsx.
+describe("the Settings place on a message", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    resetShell();
+  });
+
+  it("names the card in front, not the Settings page paged behind it", () => {
+    const send = vi.fn(async (_turn: unknown) => ({ ok: true as const }));
+    vi.stubGlobal("window", { infinitary: { conversation: { send } } });
+    useShellStore.setState({
+      cards: [card({ id: "card-fm-1", status: "ready", title: "Quota", body: "ok" })],
+      records: [{ settings: true }],
+      onScreen: { page: { section: "general", name: "General" }, item: null, removed: null },
+      inputText: "how is this going?",
+    });
+    useShellStore.getState().focusCard("card-fm-1");
+    useShellStore.getState().submit();
+    const [turn] = send.mock.calls[0] ?? [];
+    expect(turn).toMatchObject({ visibleCardId: "card-fm-1" });
+    expect(turn).not.toHaveProperty("settings");
+  });
+
+  it("keeps a removed label off when the core refuses the message and the draft comes back", async () => {
+    const send = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("not taken"))
+      .mockResolvedValue({ ok: true });
+    vi.stubGlobal("window", { infinitary: { conversation: { send } } });
+    useShellStore.setState({ records: [{ settings: true }] });
+    useShellStore.setState({
+      inputText: "what is running?",
+      onScreen: {
+        page: { section: "knowledge", name: "Knowledge" },
+        item: { section: "knowledge", id: "d:plain-words", title: "Plain words" },
+        removed: null,
+      },
+    });
+    useShellStore.getState().removeOnScreen();
+    useShellStore.getState().submit();
+    await vi.waitFor(() => expect(useShellStore.getState().inputText).toBe("what is running?"));
+    useShellStore.getState().submit();
+    expect(send.mock.calls).toEqual([["what is running?"], ["what is running?"]]);
+
+    useShellStore.getState().setInputText("shorten this rule");
+    useShellStore.getState().submit();
+    expect(send).toHaveBeenLastCalledWith(
+      expect.objectContaining({ settings: { section: "knowledge", item: "d:plain-words" } }),
+    );
+  });
+});
+
 describe("a view reading only", () => {
   afterEach(() => {
     vi.unstubAllGlobals();

@@ -9,8 +9,8 @@ import { Scheduler } from "../orchestrator/scheduler";
 import { openInMemoryDatabase } from "../storage/db";
 import type { ProjectRecord } from "../storage/projectStore";
 import { ScheduleStore } from "../storage/scheduleStore";
-import type { RepositoryMove } from "../workspace/repositoryMove";
-import { moveRepositories } from "./repositoryMove";
+import { type RepositoryMove, STALE_MOVE_CARD } from "../workspace/repositoryMove";
+import { moveRepositories, previewMove } from "./repositoryMove";
 
 const NOW = Date.parse("2026-12-01T12:00:00Z");
 const SEA = { id: "project-sea", key: "SEA", name: "Sea" };
@@ -55,14 +55,14 @@ function moving(empties: boolean) {
       },
     },
   } as unknown as Parameters<typeof moveRepositories>[0];
-  moveRepositories(services, ["repo-harbour"], SEA.id);
-  return { scheduler, rule, app };
+  return { services, scheduler, rule, app };
 }
 
 describe("moving a repository with rules in its files", () => {
   for (const empties of [false, true])
     it(`brings its rules to the new project turned off${empties ? ", when the move empties its project" : ""}`, () => {
-      const { scheduler, rule, app } = moving(empties);
+      const { services, scheduler, rule, app } = moving(empties);
+      moveRepositories(services, ["repo-harbour"], SEA.id);
       expect(scheduler.rule(rule.id)).toMatchObject({
         projectId: SEA.id,
         state: "draft",
@@ -74,4 +74,35 @@ describe("moving a repository with rules in its files", () => {
         state: "enabled",
       });
     });
+});
+
+// INF-486's approved plan, "No yes changes unnoticed": the move the person
+// pressed carries what its question showed, down to each direction's wording,
+// which `ProjectGroups.previewMove`'s digest names.
+it("moves nothing once a group's direction reads differently from the one shown", () => {
+  const { services, scheduler, rule } = moving(false);
+  const reads = (digest: string) =>
+    Object.assign(services, {
+      projectGroups: {
+        previewMove: () => ({
+          shifts: [
+            {
+              project: { id: "repo-harbour", name: "harbour" },
+              shift: "stops",
+              rules: [{ id: "deploy", title: "Deploy on green" }],
+            },
+          ],
+          digest,
+        }),
+      },
+    });
+  reads("as shown");
+  const { digest } = previewMove(services, ["repo-harbour"], SEA.id);
+  const move = () => moveRepositories(services, ["repo-harbour"], SEA.id, digest);
+
+  reads("reworded");
+  expect(move).toThrow(STALE_MOVE_CARD);
+  expect(scheduler.rule(rule.id)?.projectId).toBe("project-docks");
+  reads("as shown");
+  expect(move().project.key).toBe("SEA");
 });

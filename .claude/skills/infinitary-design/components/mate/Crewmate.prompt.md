@@ -26,7 +26,7 @@ A label sits immediately above its own solid, 4px clear of it: one normal-case l
 It says the work's short title, the model or the task key, a key in the code font.
 A model is its name and version alone: a leading "Claude " is dropped here and nowhere else.
 Where a label crosses the first mate's wires it is drawn over them.
-Where two labels overlap, the one further along the crew's turn is in front, the right one near six o'clock and the left one near twelve (captain, 2026-12-14); the center orbit (Scratch and built-in projects) sits in front of the other groups' workers, shapes and labels, a later other group's labels sit over an earlier one's, and the label of the crewmate being pointed at or focused is in front of all.
+Where two labels overlap, the one further along the crew's turn is in front, the right one near six o'clock and the left one near twelve (captain, 2026-12-14); the center orbit's labels (Scratch and built-in projects) sit in front of the other groups' labels, a later other group's labels sit over an earlier one's, and the label of the crewmate being pointed at or focused is in front of all.
 While one project is lit, its labels are in front of every unlit one, and the turn's order holds between two of the same light (captain's picked answer, 2026-12-14).
 The front label blurs what lies under its words by 3px, through a mask that fades out over 6px, with no plate, border or fill.
 Each letter of every label carries a 1px ring of `--bg-0` at 90%, painted under its fill, at all times, so a title reads over a project's icon (captain's picked answer, 2026-12-15).

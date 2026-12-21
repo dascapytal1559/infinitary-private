@@ -19,7 +19,7 @@ extension PhoneJourney {
         XCTAssertTrue(field.waitForPresence(timeout: 10), app.debugDescription)
         // A secure field reads its placeholder while empty and bullets once it holds anything.
         let empty = field.value as? String
-        func type(_ text: String) {
+        func typeStepPassword(_ text: String) {
             let field = app.secureTextFields["step-password"]
             revealPhoneCardReading(field, in: app.scrollViews["card-scroll"], app: app)
             tapOnPhone(field)
@@ -33,7 +33,7 @@ extension PhoneJourney {
         }
 
         // Pressed: the wrong password goes, and the field is empty for the next try.
-        type(wrong)
+        typeStepPassword(wrong)
         let run = app.buttons["card-action-run-with-password"]
         reveal(run); tapOnPhone(run)
         // The press takes the card off the phone while the command runs; the stand-in sudo refuses the wrong password
@@ -46,13 +46,13 @@ extension PhoneJourney {
 
         // Drawn again with a new pass.
         XCTAssertTrue(field.waitForPresence(timeout: 10), app.debugDescription)
-        type(wrong)
+        typeStepPassword(wrong)
         _ = try await home("step-password-redraw")
         XCTAssertEqual(waitForPhonePredicate(emptied, object: nil, timeout: 20), .completed, "A card drawn again kept the password\n\(app.debugDescription)")
 
         // Left: the Tasks tab shown, then Home again.
         XCTAssertTrue(field.waitForPresence(timeout: 10), app.debugDescription)
-        type(wrong)
+        typeStepPassword(wrong)
         tapOnPhone(app.buttons["tab-tasks"])
         XCTAssertTrue(app.secureTextFields["step-password"].waitForAbsence(timeout: 10), app.debugDescription)
         tapOnPhone(app.buttons["tab-home"])

@@ -207,8 +207,8 @@ export type OrbitFrame = {
 export type ProjectSun = { projectId: string; x: number; y: number; light?: number };
 
 /**
- * An organization whose projects' crews share one seat (docs/crew-orbits.md,
- * "Organization groups"): its middle from the Firstmate's center, the radius
+ * A project group whose projects' crews share one seat (docs/crew-orbits.md,
+ * "Project groups"): its middle from the Firstmate's center, the radius
  * of the ring the crews' centers stand on, how far the whole reaches and how
  * far it does straight down, px, and the projects drawn on it. `light` is the project focus's, absent while full.
  */

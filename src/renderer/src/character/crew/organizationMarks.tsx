@@ -4,9 +4,9 @@ import { writeStyle } from "./domWrites";
 import type { OrganizationMark } from "./orbitFrame";
 
 /**
- * The mark round an organization's projects (docs/crew-orbits.md,
- * "Organization groups"): a faint ring through their crews' centers, a wash of
- * light behind them and the organization's name.
+ * The mark round a project group's projects (docs/crew-orbits.md,
+ * "Project groups"): a faint ring through their crews' centers, a wash of
+ * light behind them and the group's name.
  */
 
 /** The wash's reach past the crews, and its strength at the middle. */

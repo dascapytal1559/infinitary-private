@@ -4,7 +4,6 @@ import { settingFrom } from "@shared/envSettings";
 import { installSshHostName, type KnownForgeHost } from "@shared/forge";
 import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
-import type { ProjectOrganization } from "@shared/projectOrganizations";
 import { runAntigravityMultiAccount, runComingSoonProviders } from "@shared/providers";
 import type { ComputerSignIns } from "@shared/signIns";
 import { ArtifactAccount, releaseHoldsAsTasksEnd } from "./accounts/artifactAccount";
@@ -145,6 +144,7 @@ import { DEV_STARTER_SETTING, readStarterSession } from "./update/devStarter";
 import { startHomeUpdateChecker } from "./update/homeUpdateChecker";
 import { homeOrgTelemetry } from "./usageReport/homeUsageReport";
 import { adoptBundledGit } from "./workspace/bundledGit";
+import type { ProjectGroups } from "./workspace/projectGroups";
 import { sshHostName } from "./workspace/sshHostName";
 
 /**
@@ -342,14 +342,14 @@ export async function createServices(
   });
   const activity = new ActivityStore(db);
   let closingResolutionOf: (taskId: string) => CardResolution | undefined = () => undefined;
-  let organizationOf: (projectId: string) => ProjectOrganization | undefined = () => undefined;
+  let groupsHere: ProjectGroups | undefined;
   const knowledge = startHomeKnowledge({
     db,
     paths,
     repos,
     tasks,
     closingResolutionOf: (taskId) => closingResolutionOf(taskId),
-    organizationOf: (projectId) => organizationOf(projectId),
+    groups: () => groupsHere,
     broadcastEvent: (event) => broadcastEvent(event),
     now: ticker.now,
   });
@@ -1131,6 +1131,7 @@ export async function createServices(
     teamQueueLeft,
     projectIcons,
     projectOrganizations,
+    projectGroups,
   } = startHomeProjects({
     repos,
     tasks,
@@ -1145,7 +1146,8 @@ export async function createServices(
     fileRulesOf: (repoId) => scheduler.fileRules(repoId).length,
     probe: host.mediaProbe,
     groupedByProject: () => settings.getAppearance().crewGrouping === "project",
-    owners: settings,
+    knowledge,
+    store: settings,
     signedInAs: (host) => forgeSignIns.loginOf(host),
     ownerReads: (host) => {
       const api = forgeSignIns.stateOf(host) === "ok" ? forges.accountForge(host).api : undefined;
@@ -1158,8 +1160,8 @@ export async function createServices(
     panelsIn: async (path) =>
       (await listPanelFolders(path, await workspace.projectFilesHead(path, false))).trees.size,
   });
-  taskFacts.organizationOf = (projectId) => projectOrganizations.of(projectId);
-  organizationOf = (projectId) => projectOrganizations.of(projectId);
+  groupsHere = projectGroups;
+  taskFacts.groupOf = (projectId) => projectGroups.ringOf(projectId);
   // A sign-in where projects live, as the captain meets it (PR 1.2), and
   // the first read of every sign-in, below the UI.
   forges.attachCrew({
@@ -1297,6 +1299,7 @@ export async function createServices(
     repos,
   });
   const tagging = startTaskTagger({ ...decisionUses, broadcastEvent });
+  const programs = programsListAt();
   // The first mate's allowance line names every computer's accounts; the port is built after it.
   const firstmate = startHomeFirstmate({
     step,
@@ -1339,6 +1342,7 @@ export async function createServices(
     knowledge,
     scheduler,
     keptJobs: placed.keptJobs,
+    programs,
     selfSourceDir,
     source,
     sourceLocation,
@@ -1715,6 +1719,7 @@ export async function createServices(
     teamQueueLeft,
     projectIcons,
     projectOrganizations,
+    projectGroups,
     batches,
     workspace,
     forges: forgeSignIns,
@@ -1754,7 +1759,7 @@ export async function createServices(
     computerDirections,
     placed,
     keptRunning: keptRunningAt(placed.keptJobs, workDevices, devices, homeName),
-    programs: programsListAt(),
+    programs,
     leftovers: leftoverPrograms,
     deviceSignIns,
     webSearchKeys,

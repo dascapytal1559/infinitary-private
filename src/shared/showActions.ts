@@ -18,10 +18,15 @@ export const SETTINGS_SECTION_NAMES = {
   runbooks: "Runbooks",
   usage: "Usage",
   automation: "Automation",
-  knowledge: "knowledge".replace(/^./, (first) => first.toUpperCase()),
+  // i18n-exempt: read only by the first mate's model
+  knowledge: "Knowledge",
   integrations: "Integrations",
   secrets: "Secrets",
   devices: "Devices",
+  // i18n-exempt: read only by the first mate's model
+  "jobs-and-programs": "Programs",
+  // i18n-exempt: read only by the first mate's model
+  fork: "Features",
   observe: "Observe",
 } as const;
 
@@ -41,8 +46,8 @@ export const settingsItemSchema = z
 
 /**
  * The request that opens Settings in the captain's window, a section and
- * what it shows: one shape for a panel's `point.openSettings` and the first
- * mate's `show-settings`.
+ * what it shows: one shape for a panel's `point.openSettings`, the first
+ * mate's `show-settings` and the place a message names as open.
  */
 export const settingsShowSchema = z.strictObject({
   section: settingsSectionSchema,

@@ -32,17 +32,6 @@ import XCTest
         }
     }
 
-    /// What the home holds goes out even when a check fails, so it holds nothing up for the checks after it.
-    private func releaseAtTearDown(_ release: String) {
-        addTeardownBlock {
-            guard let control = ProcessInfo.processInfo.environment["PHONE_TEST_HOME"],
-                  let url = URL(string: control + "/" + release) else { return }
-            var request = URLRequest(url: url)
-            request.httpMethod = "POST"
-            _ = try? await URLSession.shared.data(for: request)
-        }
-    }
-
     /// Each change the screens are told of: every assignment of the shown board or cards, as SwiftUI observes them.
     /// The session changes them on the main actor, which calls `onChange` inside the assignment, so each is counted
     /// and watched again there. A count left to a Task queued after the assignment trailed the board and cards the
@@ -65,26 +54,6 @@ import XCTest
     }
 
     func testACatchUpChangesTheScreensOnceAndPlaysNoReactionFromWhileAway() async throws {
-        try await catchUp()
-    }
-
-    /// INF-2773's one change, when the disconnect cut a board read, which the return sends again after the replay:
-    /// that read's answer must not change the board a second time.
-    func testACatchUpAfterACutBoardReadChangesTheScreensOnce() async throws {
-        try await catchUp(.cutBoardRead)
-    }
-
-    /// INF-2773's one change, when the board held was read between a change and its push: the replayed update then does
-    /// not fit that board, and the read it asks for must not change the board after the replay already did.
-    func testACatchUpOnABoardReadBetweenPushesChangesTheScreensOnce() async throws {
-        try await catchUp(.readBetweenPushes)
-    }
-
-    /// What the board was doing as the phone went away.
-    private enum Away { case settled, cutBoardRead, readBetweenPushes }
-
-    private func catchUp(_ leaving: Away = .settled) async throws {
-        let boardReadCut = leaving == .cutBoardRead
         #if !targetEnvironment(simulator)
         throw PhoneError.refused("This check requires a disposable simulator.")
         #endif
@@ -110,27 +79,7 @@ import XCTest
 
         // Away: the connection is closed while the computer adds six tasks, one board update each, two cards, one card
         // list each, and a reaction. One at a time, the screens would change six times and twice.
-        if boardReadCut {
-            // Showing closed rows reads the board again; the computer holds that answer past the disconnect.
-            _ = try await home("hold-board-read")
-            releaseAtTearDown("release-board-read")
-            session.readClosedRows()
-            _ = try await home("board-read-held")
-        }
-        if leaving == .readBetweenPushes {
-            _ = try await home("hold-board-pushes")
-            releaseAtTearDown("release-board-pushes")
-            let unpushed = try await home("board-task")
-            let id = try XCTUnwrap(unpushed["id"] as? String)
-            session.readClosedRows()
-            try await until("a board read holding the change not yet pushed") { session.board?.tasks.contains { $0.id == id } == true }
-            // A second change after that read, so the one push holding both does not fit the board read.
-            _ = try await home("board-task")
-        }
         session.stop()
-        if leaving == .readBetweenPushes { _ = try await home("release-board-pushes") }
-        // The hold keeps the board's pushes too, which the away traffic waits for.
-        if boardReadCut { _ = try await home("release-board-read") }
         let away = try await home("away-traffic")
         let added = try XCTUnwrap(away["ids"] as? [String])
         let cards = try XCTUnwrap(away["cards"] as? [String])
@@ -140,18 +89,7 @@ import XCTest
         // replay is read rather than one call an update.
         var panelCalls: [[PhonePanelPush]] = []
         session.onPanelPush = { panelCalls.append($0) }
-        // Holds the cut read once the return sends it again, so the screens are read between the replay and its answer.
-        if boardReadCut { _ = try await home("hold-board-read") }
         session.start()
-        if boardReadCut {
-            _ = try await home("board-read-held")
-            try await until("the cards from while away, before the board read answers") {
-                cards.allSatisfy(Set(session.cards.map(\.id)).contains)
-            }
-            XCTAssertEqual(shown.boards, 0, "The board stays as it was until the read the cut left out answers")
-            XCTAssertFalse(session.readsCurrent)
-            _ = try await home("release-board-read")
-        }
         try await until("the board and cards from while away") {
             let ids = Set(session.board?.tasks.map(\.id) ?? [])
             let shownCards = Set(session.cards.map(\.id))
@@ -183,7 +121,6 @@ import XCTest
         XCTAssertEqual(session.board?.tasks.map(\.id), fresh.tasks.map(\.id))
         XCTAssertEqual(session.board?.tasks.map(\.status), fresh.tasks.map(\.status))
         XCTAssertEqual(session.board?.closedLeftOut?.done, fresh.closedLeftOut?.done)
-        XCTAssertEqual(shown.boards, 1, "Every read the return sent has answered, and the shown board still changed once")
 
         _ = try await home("emote")
         try await until("the live reaction") { emotes == ["ponder"] }
@@ -298,6 +235,67 @@ import XCTest
         _ = try await home("remove")
     }
 
+    /// INF-144: a board read the disconnect cut goes again at the return, after the replay, and its answer changed the
+    /// shown board a second time. The board keeps what it showed until that read answers, then changes once.
+    func testACatchUpAfterACutBoardReadChangesTheScreensOnce() async throws {
+        #if !targetEnvironment(simulator)
+        throw PhoneError.refused("This check requires a disposable simulator.")
+        #endif
+        _ = try await home("remove")
+        // The home replays only what weighs less than reading again, which a light board this short would not.
+        _ = try await home("catch-up-board")
+        let invitation = try await home("link")
+        let link = try JoinLink(XCTUnwrap(invitation["link"] as? String))
+        let phone = try PhoneIdentity.loadOrCreate()
+        let transport = PinnedTransport(pin: link.pin, phone: phone, purpose: .pairing)
+        let mac = try await transport.pair(link, name: "Cut-read test phone")
+        transport.close()
+        // A board push goes whole first and after rows vanish; once one has gone, the next task change goes as a delta.
+        _ = try await home("board-task-pushed")
+        let session = ReadOnlySession(mac: mac, phone: phone)
+        session.start()
+        defer { session.stop() }
+        try await until("the first board") { session.board != nil }
+        _ = try await session.read(.past, [.string("no-such-cut-read-card")])
+        _ = try await home("hold-board-read")
+        addTeardownBlock {
+            guard let control = ProcessInfo.processInfo.environment["PHONE_TEST_HOME"],
+                  let url = URL(string: control + "/release-board-read") else { return }
+            var request = URLRequest(url: url)
+            request.httpMethod = "POST"
+            _ = try? await URLSession.shared.data(for: request)
+        }
+        // Showing closed rows reads the board again; the computer holds that answer past the disconnect.
+        session.readClosedRows()
+        _ = try await home("board-read-held")
+
+        // Away: a change the replay brings as a delta that fits the board held.
+        session.stop()
+        _ = try await home("release-board-read")
+        let pushed = try await home("board-task-pushed")
+        XCTAssertEqual(pushed["channel"] as? String, "inf:tasks:delta", "The change went out as a delta")
+        let id = try XCTUnwrap(pushed["id"] as? String)
+        let shown = Shown(session)
+        var panelCalls: [[PhonePanelPush]] = []
+        session.onPanelPush = { panelCalls.append($0) }
+        // Holds the cut read once the return sends it again, so the board is seen between the replay and its answer.
+        _ = try await home("hold-board-read")
+        session.start()
+        _ = try await home("board-read-held")
+        try await until("the replay, before the board read answers") { !panelCalls.isEmpty }
+        XCTAssertTrue(panelCalls[0].contains { $0.channel == "inf:tasks:delta" && $0.payload["upserts"].list.contains { $0["id"].text == id } },
+                      "The replay brought the change from while away")
+        XCTAssertEqual(shown.boards, 0, "The board stays as it was until the read the cut left out answers")
+        XCTAssertFalse(session.readsCurrent)
+        _ = try await home("release-board-read")
+        try await until("the board with the change from while away") { session.board?.tasks.contains { $0.id == id } == true }
+        // The computer answers in the order asked, so every board read the return sent has answered before this one.
+        _ = try await session.read(.past, [.string("no-such-cut-read-card")])
+        XCTAssertEqual(shown.boards, 1, "The catch-up changed the shown board once, when the cut read answered")
+        _ = try await home("away-cleanup")
+        _ = try await home("remove")
+    }
+
     /// INF-3750, the captain: "after i don't use the ios app for a while and come back to it, it takes quite a while for
     /// it to finish connection". On a large record the task board outweighs every other first read together, and the
     /// computer answers in the order asked. The phone asks for the board last and says In reach once the small reads
@@ -314,7 +312,14 @@ import XCTest
         let mac = try await transport.pair(link, name: "Board-last test phone")
         transport.close()
         _ = try await home("hold-board-read")
-        releaseAtTearDown("release-board-read")
+        // The held answer goes out even when this check fails, so it holds nothing up for the checks after it.
+        addTeardownBlock {
+            guard let control = ProcessInfo.processInfo.environment["PHONE_TEST_HOME"],
+                  let url = URL(string: control + "/release-board-read") else { return }
+            var request = URLRequest(url: url)
+            request.httpMethod = "POST"
+            _ = try? await URLSession.shared.data(for: request)
+        }
         let session = ReadOnlySession(mac: mac, phone: phone)
         session.start()
         defer { session.stop() }

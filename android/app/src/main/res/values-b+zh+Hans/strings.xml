@@ -1760,6 +1760,8 @@
     <plurals name="composerLines">
         <item quantity="other">%1$s 行</item>
     </plurals>
+    <string name="composerOnScreen">当前显示：%1$s</string>
+    <string name="composerOnScreenItem">当前显示：%1$s · %2$s</string>
     <string name="composerPictureOpen">打开 %1$s</string>
     <string name="composerPicturePeekHint">点击或按 Enter 打开</string>
     <string name="composerPictureTooBig">该图片太大，未添加。每张图片最大 %1$s MB。</string>
@@ -4772,6 +4774,38 @@
     <plurals name="projectsContributionBuildLocally">
         <item quantity="other">%2$s 中的 %1$s 个任务现在改为在本地构建，不创建拉取请求。</item>
     </plurals>
+    <string name="projectsGroupJoinedApply">让许可生效</string>
+    <string name="projectsGroupJoinedChoices">“让许可生效”会使这些指引中的许可在那里也算作你的同意。“暂不”则不含许可，之后可在 设置 → 项目 中更改。</string>
+    <string name="projectsGroupJoinedCounts">%1$s 指引中的许可现已在 %2$s 中生效：%3$s。</string>
+    <string name="projectsGroupJoinedLater">%2$s 会读取 %1$s 的指引，但其中的许可在那里不生效：%3$s。</string>
+    <plurals name="projectsGroupJoinedLead">
+        <item quantity="other">%4$s 通过 %3$s 加入了 %2$s。它已在读取 %1$s 条指引，但其中的许可在那里尚未生效：</item>
+    </plurals>
+    <string name="projectsGroupJoinedTitle">让 %1$s 的许可在 %2$s 中生效？</string>
+    <string name="projectsGroupLeftApply">移出</string>
+    <string name="projectsGroupLeftChoices">“移出”会让这些指引在那里失效。“保留”会把项目手动加入该组，指引中的许可在那里生效。</string>
+    <string name="projectsGroupLeftKeep">保留</string>
+    <string name="projectsGroupLeftKept">%2$s 留在 %1$s 中，继续读取它的指引：%3$s。</string>
+    <plurals name="projectsGroupLeftLead">
+        <item quantity="other">%4$s 已不在 %3$s 中，它当初因此加入 %2$s。它仍在读取 %1$s 条指引：</item>
+    </plurals>
+    <string name="projectsGroupLeftOut">%2$s 已移出 %1$s，不再读取它的指引：%3$s。</string>
+    <string name="projectsGroupLeftTitle">将 %2$s 移出 %1$s？</string>
+    <plurals name="projectsGroupShiftCounts">
+        <item quantity="other">%2$s 已在读取 %1$s 条指引，其中的许可将开始在那里生效。</item>
+    </plurals>
+    <plurals name="projectsGroupShiftStarts">
+        <item quantity="other">%2$s 将开始读取 %1$s 条指引，其中的许可在那里生效。</item>
+    </plurals>
+    <plurals name="projectsGroupShiftStartsReading">
+        <item quantity="other">%2$s 将开始读取 %1$s 条指引。在你同意之前，其中的许可在那里不生效。</item>
+    </plurals>
+    <plurals name="projectsGroupShiftStops">
+        <item quantity="other">%2$s 将不再读取 %1$s 条指引。</item>
+    </plurals>
+    <plurals name="projectsGroupShiftStopsCounting">
+        <item quantity="other">%2$s 会继续读取 %1$s 条指引，但其中的许可在那里不再生效。</item>
+    </plurals>
     <string name="projectsHost">项目的托管平台</string>
     <string name="projectsMoveAfterNew">单独的项目（%1$s）</string>
     <string name="projectsMoveAfterRevive">重新成为单独的项目（%1$s）</string>
@@ -7370,7 +7404,46 @@
     <string name="settingsProjectsFolderPickerFailed">无法打开文件夹选择器。请重试。</string>
     <string name="settingsProjectsFolderSave">保存</string>
     <string name="settingsProjectsFolderUseDefault">使用默认</string>
+    <string name="settingsProjectsGroupAdd">添加组</string>
+    <string name="settingsProjectsGroupAddConfirm">添加</string>
+    <string name="settingsProjectsGroupAddMember">添加到此组</string>
+    <string name="settingsProjectsGroupByHand">手动添加</string>
+    <string name="settingsProjectsGroupByHandNew">手动添加，尚未保存</string>
+    <string name="settingsProjectsGroupChoose">项目、组织或组</string>
+    <string name="settingsProjectsGroupCountNamed">让许可在 %1$s 中生效</string>
+    <string name="settingsProjectsGroupDelete">删除此组</string>
+    <string name="settingsProjectsGroupDeleteAsk">删除 %1$s？</string>
+    <string name="settingsProjectsGroupDeleteConfirm">删除</string>
+    <plurals name="settingsProjectsGroupDeleteHolds">
+        <item quantity="other">其中有 %1$s 条指引。请先让大副移走或撤下。</item>
+    </plurals>
+    <string name="settingsProjectsGroupDeleteLine">其中的项目保持不变，只是主页上不再有这个环。</string>
+    <plurals name="settingsProjectsGroupInner">
+        <item quantity="other">组，%1$s 个项目。它新增的项目也会加入。</item>
+    </plurals>
+    <string name="settingsProjectsGroupLeft">已不在原来的组织中。在你回答相关卡片之前，它仍会读取这些指引。</string>
     <string name="settingsProjectsGroupNameDescription">你的项目会保留它的任务编号前缀 %1$s 和历史。每个仓库保留自己的名称。</string>
+    <string name="settingsProjectsGroupNameLabel">组名</string>
+    <string name="settingsProjectsGroupNameTaken">另一个组已使用此名称。</string>
+    <string name="settingsProjectsGroupNew">新建组</string>
+    <string name="settingsProjectsGroupNotCounting">通过所属组织加入。它会读取这些指引，但其中的许可在那里尚未生效。</string>
+    <string name="settingsProjectsGroupOpen">打开 %1$s</string>
+    <plurals name="settingsProjectsGroupOrganization">
+        <item quantity="other">组织，%1$s 个项目。新项目会自动加入。</item>
+    </plurals>
+    <string name="settingsProjectsGroupOrganizations">组织</string>
+    <string name="settingsProjectsGroupRemoveNamed">从此组中移除 %1$s</string>
+    <plurals name="settingsProjectsGroupRules">
+        <item quantity="other">%1$s 条指引</item>
+    </plurals>
+    <plurals name="settingsProjectsGroupShowRules">
+        <item quantity="other">显示 %1$s 条指引</item>
+    </plurals>
+    <string name="settingsProjectsGroupStale">此更改涉及的指引已有变化。请重新阅读后再保存。</string>
+    <string name="settingsProjectsGroups">组</string>
+    <string name="settingsProjectsGroupsIntro">组是你挑选的一组项目。主页会把它的船员画在同一个环里，也可以为它保存指引。</string>
+    <string name="settingsProjectsGroupsNone">不在任何组中。可在 设置 → 项目 中把它加入一个组。</string>
+    <string name="settingsProjectsGroupsReads">此项目会读取为每个组保存的指引。</string>
     <string name="settingsProjectsIcon">图标</string>
     <string name="settingsProjectsIconChange">更换</string>
     <string name="settingsProjectsIconDescription">当项目标签设为图标时，显示在主页上此项目船员的中心。</string>
@@ -7394,9 +7467,6 @@
     <string name="settingsProjectsNameDescription">你的项目会保留它的任务编号前缀和历史。</string>
     <string name="settingsProjectsNameLabel">项目名称</string>
     <string name="settingsProjectsNone">还没有项目</string>
-    <string name="settingsProjectsOrganization">组织</string>
-    <string name="settingsProjectsOrganizationDescription">船员动画按项目分组时，%1$s 的项目在主页上共用一个以此命名的组。留空则使用 %1$s。</string>
-    <string name="settingsProjectsOrganizationLabel">组织名称</string>
     <string name="settingsProjectsOrigin">项目托管处</string>
     <string name="settingsProjectsOriginDescription">输入你的文件夹指向的地址，或留空以使用 %1$s。</string>
     <string name="settingsProjectsOriginLabel">项目托管处</string>
@@ -8785,10 +8855,11 @@
     <string name="taskNoteSameFiles">%1$s 与 %2$s 文件相同，因此那里的审查和证明也涵盖它。</string>
     <string name="taskNoteStepPutOff">你用“暂不”推迟了此步骤。%1$s。</string>
     <string name="taskNoteStepPutOffNothing">你用“暂不”推迟了此步骤。没有设置任何内容让卡片回来；在此任务上点“显示卡片”可再次显示。</string>
+    <string name="taskOverrideDirectionElsewhere">你的指引 d:%1$s 对此项目已不再算作同意，它在这个任务上不再越过%2$s的暂缓。</string>
     <string name="taskOverrideDirectionGone">你的指引 d:%1$s 已不再有效，它在这个任务上不再越过%2$s的暂缓。</string>
     <string name="taskOverrideDirectionRevised">你的指引 d:%1$s 有了新的修订，它在这个任务上不再越过%2$s的暂缓。</string>
-    <string name="taskOverrideDirectionTask">你的指引 d:%1$s 让这个任务在余下的时间里越过%2$s的暂缓，直到它被修订或停用：“%3$s”</string>
-    <string name="taskOverrideDirectionVersion">你的指引 d:%1$s 让这个版本越过%2$s的暂缓，直到它被修订或停用：“%3$s”</string>
+    <string name="taskOverrideDirectionTask">你的指引 d:%1$s 让这个任务在余下的时间里越过%2$s的暂缓，直到它被修订、停用，或对此项目不再算作同意：“%3$s”</string>
+    <string name="taskOverrideDirectionVersion">你的指引 d:%1$s 让这个版本越过%2$s的暂缓，直到它被修订、停用，或对此项目不再算作同意：“%3$s”</string>
     <string name="taskPinPin">固定</string>
     <string name="taskPinUnpin">取消固定</string>
     <string name="taskPostureChangesRequested">%1$s 要求修改</string>

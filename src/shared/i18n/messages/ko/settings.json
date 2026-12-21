@@ -2004,7 +2004,51 @@
   "settingsProjectsFolderPickerFailed": "폴더 선택 창을 열 수 없어요. 다시 시도해 주세요.",
   "settingsProjectsFolderSave": "저장",
   "settingsProjectsFolderUseDefault": "기본값 사용",
+  "settingsProjectsGroupAdd": "그룹 추가",
+  "settingsProjectsGroupAddConfirm": "추가",
+  "settingsProjectsGroupAddMember": "이 그룹에 추가",
+  "settingsProjectsGroupByHand": "직접 추가함",
+  "settingsProjectsGroupByHandNew": "직접 추가함, 아직 저장 안 됨",
+  "settingsProjectsGroupChoose": "프로젝트, 조직 또는 그룹",
+  "settingsProjectsGroupCountNamed": "{project}에서 허락이 효력을 갖게 하기",
+  "settingsProjectsGroupDelete": "이 그룹 삭제",
+  "settingsProjectsGroupDeleteAsk": "{group} 그룹을 삭제할까요?",
+  "settingsProjectsGroupDeleteConfirm": "삭제",
+  "settingsProjectsGroupDeleteHolds": {
+    "plural": "count",
+    "other": "지침 {count}개가 있어요. 먼저 일등항해사에게 옮기거나 거두어 달라고 하세요."
+  },
+  "settingsProjectsGroupDeleteLine": "프로젝트는 그대로 남고, 홈의 이 고리만 없어져요.",
+  "settingsProjectsGroupInner": {
+    "plural": "count",
+    "other": "그룹, 프로젝트 {count}개. 그곳에 더해지는 것도 들어와요."
+  },
+  "settingsProjectsGroupLeft": "더 이상 조직에 속하지 않아요. 이 일을 묻는 카드에 답할 때까지 지침을 읽어요.",
   "settingsProjectsGroupNameDescription": "프로젝트는 작업 키 {key}와 기록을 그대로 유지해요. 각 저장소는 자기 이름을 유지해요.",
+  "settingsProjectsGroupNameLabel": "그룹 이름",
+  "settingsProjectsGroupNameTaken": "다른 그룹이 이 이름을 쓰고 있어요.",
+  "settingsProjectsGroupNew": "새 그룹",
+  "settingsProjectsGroupNotCounting": "조직을 통해 들어왔어요. 지침은 읽지만, 그 안의 허락은 아직 여기서 효력이 없어요.",
+  "settingsProjectsGroupOpen": "{group} 열기",
+  "settingsProjectsGroupOrganization": {
+    "plural": "count",
+    "other": "조직, 프로젝트 {count}개. 새 프로젝트도 들어와요."
+  },
+  "settingsProjectsGroupOrganizations": "조직",
+  "settingsProjectsGroupRemoveNamed": "이 그룹에서 {name} 제거",
+  "settingsProjectsGroupRules": {
+    "plural": "count",
+    "other": "지침 {count}개"
+  },
+  "settingsProjectsGroupShowRules": {
+    "plural": "count",
+    "other": "지침 {count}개 보기"
+  },
+  "settingsProjectsGroupStale": "이 변경이 다루는 지침이 달라졌어요. 다시 읽고 저장하세요.",
+  "settingsProjectsGroups": "그룹",
+  "settingsProjectsGroupsIntro": "그룹은 직접 고른 프로젝트 모음이에요. 홈에서는 그 선원들을 한 고리에 그리고, 그룹을 위한 지침도 저장할 수 있어요.",
+  "settingsProjectsGroupsNone": "속한 그룹이 없어요. 설정 → 프로젝트에서 그룹에 추가하세요.",
+  "settingsProjectsGroupsReads": "이 프로젝트는 각 그룹에 저장된 지침을 읽어요.",
   "settingsProjectsIcon": "아이콘",
   "settingsProjectsIconChange": "변경",
   "settingsProjectsIconDescription": "프로젝트 라벨이 아이콘일 때 홈에서 이 프로젝트 크루의 중앙에 표시됩니다.",
@@ -2028,9 +2072,6 @@
   "settingsProjectsNameDescription": "프로젝트의 키와 기록은 그대로 유지돼요.",
   "settingsProjectsNameLabel": "프로젝트 이름",
   "settingsProjectsNone": "아직 프로젝트 없음",
-  "settingsProjectsOrganization": "조직",
-  "settingsProjectsOrganizationDescription": "선원 애니메이션을 프로젝트별로 묶으면 홈에서 {owner}의 프로젝트가 이 이름으로 한 그룹이 돼요. 비워 두면 {owner}을(를) 사용해요.",
-  "settingsProjectsOrganizationLabel": "조직 이름",
   "settingsProjectsOrigin": "있는 곳",
   "settingsProjectsOriginDescription": "폴더가 가리키는 주소를 입력하거나, {place}(으)로 두려면 비워 두세요.",
   "settingsProjectsOriginLabel": "프로젝트가 있는 곳",

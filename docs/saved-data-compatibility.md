@@ -534,12 +534,17 @@ Grouping the crew animation (`docs/crew-orbits.md`, "Grouping the crew") is the 
 An older build reads the row with the stricter choice of two and groups by computer for `none`; one with only By project reads `project` as before.
 The appearance it hands a view carries `crewGrouping` only for a view whose hello lists the `crew-grouping` change (`unreadLook`), since an older view's strict look refuses a field it does not know, and carries `none` only for one that lists `crew-grouping-none`; one without it reads no field, By computer, and the crew grouping pair answers it `computer` (`lookFor`).
 A computer that controls the first mate from elsewhere keeps By project in `appearance.json`, which an older version reads, and No grouping in `crew-grouping.json` beside it, read only while the look says By computer, so an older version's later pick of By project wins (`docs/view.md`).
-Each phone keeps its own choice in its own preferences under `phone-crew-grouping` (`computer`, `project` or `none`); a phone with nothing saved, as after an update, takes the computer's choice once, and a value a later version saved that this one does not know reads as nothing saved.
+Each phone keeps its own choice in its own preferences under `phone-crew-grouping` (`computer`, `project` or `none`); a phone with nothing saved, as after an update, saves `computer` once it hears the computer's choice, whatever that is, and a value a later version saved that this one does not know reads as nothing saved.
 
-## Project organizations
+## Project groups and organizations
 
-What GitHub said of each project's owner other than the person's own account, an organization or a person, and the name given to an organization (`docs/crew-orbits.md`, "Organization groups") are the `project-owners` settings row, written once the first answer arrives, so it needs no migration.
+What GitHub said of each project's owner other than the person's own account, an organization or a person, is the `project-owners` settings row (`docs/crew-orbits.md`, "Project groups"), written once the first answer arrives, so it needs no migration.
 An older build ignores the row and draws every project on its own; a row this build cannot read reads as empty, and the owners are asked for again.
+A name an earlier build saved there is read once, for the carry-over below, and the row keeps it.
+
+The person's groups are the `project-groups` settings row (`ProjectGroups`, `src/core/workspace/projectGroups.ts`), with no migration.
+Its absence means the carry-over has not run: the first start that finds no row writes one, with a group for each organization already grouped, under that organization's id, name and projects, all confirmed, so a direction saved for `org:` and that id keeps its scope and its yes.
+An older build ignores the row, groups by organization again and serves no direction kept under a `group:` scope; its own changes to an organization's name do not reach the groups.
 
 ## What crew labels show
 
@@ -985,7 +990,7 @@ An older build ignores `readerHolds` and serves no `web_read`.
 ## An override citing a direction
 
 A task's standing override (`HoldOverride`, `docs/delivery-rigor.md`, "The override") may carry `direction`, the id and revision of the heard direction its words are; it rides the existing JSON and adds no migration.
-An older build ignores `direction` and reads such an override as one the captain's words gave, so it never ends it when the direction is revised or retired; downgrading while one stands is unsupported.
+An older build ignores `direction` and reads such an override as one the captain's words gave, so it never ends it when the direction is revised or retired, or stops counting for the task's project; downgrading while one stands is unsupported.
 The next start of a build that knows the field ends it if the direction changed meanwhile.
 Its Activity lines name the holds it passes as a list fill (`docs/i18n.md`, "Saved facts"), which an older build or phone cannot word, so it shows those lines in their saved English.
 

@@ -26,22 +26,29 @@ class PhoneCrewGroupingTest {
         assertNull(PhoneCrewGrouping.saved(saved))
     }
 
-    /** The captain's pick (FORK.md): a phone with no saved choice starts on By computer and never copies the computer's. */
-    @Test fun theComputersChoiceIsNeverCopiedAndThisPhonesOwnIsKept() {
+    /**
+     * The captain's pick (FORK.md): a phone with no saved choice starts on By computer, whatever the computer's own
+     * choice is, and a later computer change never overrides its own.
+     */
+    @Test fun aPhoneStartsOnByComputerAndKeepsItsOwnAfter() {
         val kept = mutableMapOf<String, String>()
         val saved = object : PhoneSaved {
             override fun read(key: String) = kept[key]
             override fun write(key: String, value: String?) { if (value == null) kept.remove(key) else kept[key] = value }
         }
-        assertNull(PhoneCrewGrouping.seed("project", saved))
+        assertNull(PhoneCrewGrouping.seed(null, saved))
+        assertNull(PhoneCrewGrouping.seed("by-team", saved))
         assertNull(PhoneCrewGrouping.saved(saved))
-        PhoneCrewGrouping.save("none", saved)
-        assertEquals("none", PhoneCrewGrouping.seed("project", saved))
+        assertEquals("computer", PhoneCrewGrouping.seed("project", saved))
+        assertEquals("computer", PhoneCrewGrouping.saved(saved))
+        PhoneCrewGrouping.save("project", saved)
+        assertEquals("project", PhoneCrewGrouping.seed("none", saved))
+        assertEquals("project", PhoneCrewGrouping.saved(saved))
     }
 
     @Test fun thisPhonesChoiceIsDrawnOverTheComputersAndByComputerWhereTheComputerCannotGroup() {
         assertEquals("none", PhoneCrewGrouping.drawn(saved = "none", heard = "project", homeGroupsCrew = true))
-        assertEquals("computer", PhoneCrewGrouping.drawn(saved = null, heard = "project", homeGroupsCrew = true))
+        assertEquals("project", PhoneCrewGrouping.drawn(saved = null, heard = "project", homeGroupsCrew = true))
         assertEquals("computer", PhoneCrewGrouping.drawn(saved = null, heard = null, homeGroupsCrew = true))
         assertEquals("computer", PhoneCrewGrouping.drawn(saved = "none", heard = null, homeGroupsCrew = false))
     }

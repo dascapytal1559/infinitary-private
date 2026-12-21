@@ -14,8 +14,8 @@ const KINDS: Partial<Record<string, OwnerRecords[string]["kind"]>> = {
 type Owner = { id: string; host: string; login: string };
 
 /**
- * Which organization each project belongs to (docs/crew-orbits.md,
- * "Organization groups"). The app's own sign-in says which owner is the
+ * Which organization each project belongs to, which a project group takes as
+ * a shortcut for all of them (docs/crew-orbits.md, "Project groups"). The app's own sign-in says which owner is the
  * person's own account, which is no organization. An address cannot say
  * whether any other owner is an organization or a person, so each of those is
  * looked up once where the project lives and the answer is kept; until then
@@ -36,29 +36,28 @@ export class ProjectOrganizations {
       signedInAs: (host: string) => string | null;
       /** Reads a GitHub host's API with the app's sign-in there; null while it has none that works. */
       reads: (host: string) => ((path: string) => Promise<{ status: number; body: string }>) | null;
-      /** The board reads its projects again. */
+      /** An owner is now known to be an organization, so the groups that hold it read again. */
       changed: () => void;
     },
   ) {}
 
+  /** The project's organization: that of its first repository. */
   of(projectId: string): ProjectOrganization | undefined {
-    const owner = this.ownerOf(projectId);
-    const record = owner && this.options.store.getProjectOwners()[owner.id];
-    if (!owner || record?.kind !== "organization") return undefined;
-    return { id: owner.id, name: record.name ?? record.login };
+    const first = this.options.projects.repositoriesOf(projectId)[0];
+    return first && this.ofRepository(first.id);
   }
 
-  /** Name an organization, or give it back its owner's name with null. */
-  name(id: string, name: string | null): { id: string; name: string; was: string } {
-    const records = this.options.store.getProjectOwners();
-    const record = records[id];
-    if (record?.kind !== "organization")
-      throw new Error("No project on your list belongs to that organization.");
-    const { name: was, ...owner } = record;
-    const kept = name === null || name === owner.login ? owner : { ...owner, name };
-    this.options.store.setProjectOwners({ ...records, [id]: kept });
-    this.options.changed();
-    return { id, name: name ?? owner.login, was: was ?? owner.login };
+  ofRepository(repoId: string): ProjectOrganization | undefined {
+    const owner = this.ownerOf(repoId);
+    const record = owner && this.options.store.getProjectOwners()[owner.id];
+    if (!owner || record?.kind !== "organization") return undefined;
+    return { id: owner.id, name: record.login };
+  }
+
+  /** An organization's own name, as the host spells it. */
+  loginOf(id: string): string | undefined {
+    const record = this.options.store.getProjectOwners()[id];
+    return record?.kind === "organization" ? record.login : undefined;
   }
 
   /** Look up the owners not known yet; calls that overlap share one read. */
@@ -72,7 +71,11 @@ export class ProjectOrganizations {
   private async lookUp(): Promise<void> {
     const owners = new Map<string, Owner>();
     for (const project of this.options.projects.list()) {
-      const owner = project.archivedAt === null ? this.ownerOf(project.id) : undefined;
+      const first =
+        project.archivedAt === null
+          ? this.options.projects.repositoriesOf(project.id)[0]
+          : undefined;
+      const owner = first && this.ownerOf(first.id);
       if (owner) owners.set(owner.id, owner);
     }
     for (const owner of owners.values()) {
@@ -102,10 +105,8 @@ export class ProjectOrganizations {
     }
   }
 
-  /** The GitHub owner of the project's first repository; a project of several repositories has one. */
-  private ownerOf(projectId: string): Owner | undefined {
-    const first = this.options.projects.repositoriesOf(projectId)[0];
-    const repo = first && this.options.repos.get(first.id);
+  private ownerOf(repoId: string): Owner | undefined {
+    const repo = this.options.repos.get(repoId);
     if (repo?.kind !== "project" || repo.host?.kind !== "github") return undefined;
     const login = forgeOf(repo.origin).owner;
     const host = repo.host.name ?? GITHUB_COM;

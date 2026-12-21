@@ -30,7 +30,15 @@ import {
   shellPreferencesSchema,
 } from "../preferences";
 import { programsViewSchema } from "../programs";
-import { ORGANIZATION_NAME_MAX } from "../projectOrganizations";
+import {
+  PROJECT_GROUP_NAME_MAX,
+  projectGroupAskSchema,
+  projectGroupAuthoritySchema,
+  projectGroupChangedSchema,
+  projectGroupChangeSchema,
+  projectGroupPreviewSchema,
+  projectGroupsViewSchema,
+} from "../projectGroups";
 import { projectPanelViewSchema } from "../projectPanels";
 import { runbookViewSchema } from "../runbooks";
 import {
@@ -122,16 +130,39 @@ export const settingsChannels = {
     ]),
     response: z.object({ id: z.string(), name: z.string(), cleared: z.boolean() }),
   },
-  // The name the home page gives an organization's group
-  // (docs/crew-orbits.md, "Organization groups", `project-organizations.md`);
-  // null gives it back its owner's name.
+  // Project groups (docs/crew-orbits.md, "Project groups", `project-groups.md`):
+  // every group with who is in it, what a change would do to who reads its
+  // rules, and one change. Settings sends the digest of what it showed.
+  "inf:projects:groups": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: projectGroupsViewSchema,
+  },
+  "inf:projects:groups:preview": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([projectGroupAskSchema]),
+    response: projectGroupPreviewSchema,
+  },
+  "inf:projects:groups:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([projectGroupChangeSchema, projectGroupAuthoritySchema.optional()]),
+    response: projectGroupChangedSchema,
+  },
+  // How a window from before project groups names an organization's group,
+  // now the group carried over from it; null gives it its owner's name.
   "inf:projects:name-organization": {
     effect: "change",
     surface: "core",
     reach: "views",
     request: z.tuple([
       z.string().min(1),
-      z.string().trim().min(1).max(ORGANIZATION_NAME_MAX).nullable(),
+      z.string().trim().min(1).max(PROJECT_GROUP_NAME_MAX).nullable(),
     ]),
     response: z.object({ id: z.string(), name: z.string(), was: z.string() }),
   },

@@ -200,7 +200,7 @@ extension PhoneJourney {
     /// concepts and a finding (`panel-knowledge-on`). Completion: a tap on the direction in the Knowledge panel puts up
     /// the one Settings card on Home at its Knowledge page and that rule, with the message box under it, on iPhone and
     /// iPad alike, and no Knowledge card of its own. A page under the browser's 720 points (`NARROW_PX` in
-    /// src/panels/knowledge/browser.tsx), as on an iPhone, gives the rule the whole page with only Back, which returns to
+    /// src/panels/knowledge/cards/browser.tsx), as on an iPhone, gives the rule the whole page with only Back, which returns to
     /// the list and its tabs; a wider one, as on an iPad, keeps the list and its tabs beside the rule. A second tap moves
     /// the same card; Ask about this starts the message with the card still up and the keyboard opens under it; the minus
     /// puts the card away, the gear puts it back at the rule it kept, and Settings' Knowledge row opens it there too.

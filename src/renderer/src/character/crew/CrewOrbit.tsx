@@ -352,7 +352,6 @@ export function CrewOrbit({
   );
   const rootRef = useRef<HTMLDivElement>(null);
   const farRef = useRef<HTMLCanvasElement>(null);
-  const middleRef = useRef<HTMLCanvasElement>(null);
   const nearRef = useRef<HTMLCanvasElement>(null);
   const nameRefs = useRef(new Map<string, HTMLButtonElement>());
   // A program's root and its finished or unstarted parts, each a button of
@@ -1026,7 +1025,7 @@ export function CrewOrbit({
       }
       const viewport = { width: viewportWidth, height: viewportHeight };
       const box = sceneBox(frame.scene, viewport, extent);
-      for (const canvas of [nearRef.current, middleRef.current, farRef.current]) {
+      for (const canvas of [nearRef.current, farRef.current]) {
         if (!canvas) continue;
         writeStyle(canvas, "width", `${box.width}px`);
         writeStyle(canvas, "height", `${box.height}px`);
@@ -1034,7 +1033,6 @@ export function CrewOrbit({
         writeStyle(canvas, "top", `${(extent - box.height) / 2}px`);
       }
       const near = layerOf(nearRef.current, box);
-      const middle = layerOf(middleRef.current, box);
       const far = layerOf(farRef.current, box);
       if (!near || !far) return;
       pictureRef.current = true;
@@ -1342,7 +1340,6 @@ export function CrewOrbit({
       paintFrame(
         near,
         far,
-        middle,
         box,
         frame,
         colorsRef.current,
@@ -1376,13 +1373,11 @@ export function CrewOrbit({
         // Given-back layers hold no picture; their first frame seen draws the still.
         if (!view || figuresGiveBack(true)) return;
         const near = layerOf(nearRef.current, view.box);
-        const middle = layerOf(middleRef.current, view.box);
         const far = layerOf(farRef.current, view.box);
         if (!near || !far) return;
         paintFrame(
           near,
           far,
-          middle,
           view.box,
           view.frame,
           colorsRef.current,
@@ -1492,7 +1487,6 @@ export function CrewOrbit({
           stage={organizationStage}
           interactive={interactive}
         />
-        {computers && <canvas ref={middleRef} data-crew-layer="middle" style={layerStyle} />}
         <div
           style={{
             position: "absolute",

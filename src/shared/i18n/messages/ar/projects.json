@@ -10,6 +10,80 @@
     "many": "{count} مهمةً في {project} تُنفَّذ الآن محليًا، دون طلب سحب.",
     "other": "{count} مهمة في {project} تُنفَّذ الآن محليًا، دون طلب سحب."
   },
+  "projectsGroupJoinedApply": "اجعلها تسري",
+  "projectsGroupJoinedChoices": "«اجعلها تسري» يجعل أي إذن في هذه التوجيهات موافقة منك هناك أيضًا. «ليس الآن» يستثني الأذونات، ويمكنك تغيير ذلك لاحقًا من الإعدادات ← المشاريع.",
+  "projectsGroupJoinedCounts": "تسري الآن أذونات توجيهات {group} في {project}: {rules}.",
+  "projectsGroupJoinedLater": "يقرأ {project} توجيهات {group}، ولا يسري هناك أي إذن فيها: {rules}.",
+  "projectsGroupJoinedLead": {
+    "plural": "count",
+    "zero": "انضم {project} إلى {group} عبر {organization}. يقرأ بالفعل {count} توجيه، ولا يسري هناك أي إذن بعد:",
+    "one": "انضم {project} إلى {group} عبر {organization}. يقرأ بالفعل {count} توجيه، ولا يسري هناك أي إذن بعد:",
+    "two": "انضم {project} إلى {group} عبر {organization}. يقرأ بالفعل {count} توجيهين، ولا يسري هناك أي إذن بعد:",
+    "few": "انضم {project} إلى {group} عبر {organization}. يقرأ بالفعل {count} توجيهات، ولا يسري هناك أي إذن بعد:",
+    "many": "انضم {project} إلى {group} عبر {organization}. يقرأ بالفعل {count} توجيهًا، ولا يسري هناك أي إذن بعد:",
+    "other": "انضم {project} إلى {group} عبر {organization}. يقرأ بالفعل {count} توجيه، ولا يسري هناك أي إذن بعد:"
+  },
+  "projectsGroupJoinedTitle": "هل تسري أذونات {group} في {project}؟",
+  "projectsGroupLeftApply": "أخرجه",
+  "projectsGroupLeftChoices": "«أخرجه» ينهي هذه التوجيهات هناك. «أبقه» يضيف المشروع إلى المجموعة يدويًا، ويسري هناك أي إذن فيها.",
+  "projectsGroupLeftKeep": "أبقه",
+  "projectsGroupLeftKept": "يبقى {project} في {group} ويواصل قراءة توجيهاتها: {rules}.",
+  "projectsGroupLeftLead": {
+    "plural": "count",
+    "zero": "لم يعد {project} في {organization} التي أدخلته إلى {group}. ما زال يقرأ {count} توجيه:",
+    "one": "لم يعد {project} في {organization} التي أدخلته إلى {group}. ما زال يقرأ {count} توجيه:",
+    "two": "لم يعد {project} في {organization} التي أدخلته إلى {group}. ما زال يقرأ {count} توجيهين:",
+    "few": "لم يعد {project} في {organization} التي أدخلته إلى {group}. ما زال يقرأ {count} توجيهات:",
+    "many": "لم يعد {project} في {organization} التي أدخلته إلى {group}. ما زال يقرأ {count} توجيهًا:",
+    "other": "لم يعد {project} في {organization} التي أدخلته إلى {group}. ما زال يقرأ {count} توجيه:"
+  },
+  "projectsGroupLeftOut": "خرج {project} من {group} ولم يعد يقرأ توجيهاتها: {rules}.",
+  "projectsGroupLeftTitle": "هل تخرج {project} من {group}؟",
+  "projectsGroupShiftCounts": {
+    "plural": "count",
+    "zero": "يقرأ {project} بالفعل {count} توجيه، ويبدأ أي إذن فيها بالسريان هناك.",
+    "one": "يقرأ {project} بالفعل {count} توجيه، ويبدأ أي إذن فيها بالسريان هناك.",
+    "two": "يقرأ {project} بالفعل {count} توجيهين، ويبدأ أي إذن فيها بالسريان هناك.",
+    "few": "يقرأ {project} بالفعل {count} توجيهات، ويبدأ أي إذن فيها بالسريان هناك.",
+    "many": "يقرأ {project} بالفعل {count} توجيهًا، ويبدأ أي إذن فيها بالسريان هناك.",
+    "other": "يقرأ {project} بالفعل {count} توجيه، ويبدأ أي إذن فيها بالسريان هناك."
+  },
+  "projectsGroupShiftStarts": {
+    "plural": "count",
+    "zero": "يبدأ {project} بقراءة {count} توجيه، ويسري هناك أي إذن فيها.",
+    "one": "يبدأ {project} بقراءة {count} توجيه، ويسري هناك أي إذن فيها.",
+    "two": "يبدأ {project} بقراءة {count} توجيهين، ويسري هناك أي إذن فيها.",
+    "few": "يبدأ {project} بقراءة {count} توجيهات، ويسري هناك أي إذن فيها.",
+    "many": "يبدأ {project} بقراءة {count} توجيهًا، ويسري هناك أي إذن فيها.",
+    "other": "يبدأ {project} بقراءة {count} توجيه، ويسري هناك أي إذن فيها."
+  },
+  "projectsGroupShiftStartsReading": {
+    "plural": "count",
+    "zero": "يبدأ {project} بقراءة {count} توجيه. لا يسري هناك أي إذن فيها حتى توافق.",
+    "one": "يبدأ {project} بقراءة {count} توجيه. لا يسري هناك أي إذن فيها حتى توافق.",
+    "two": "يبدأ {project} بقراءة {count} توجيهين. لا يسري هناك أي إذن فيها حتى توافق.",
+    "few": "يبدأ {project} بقراءة {count} توجيهات. لا يسري هناك أي إذن فيها حتى توافق.",
+    "many": "يبدأ {project} بقراءة {count} توجيهًا. لا يسري هناك أي إذن فيها حتى توافق.",
+    "other": "يبدأ {project} بقراءة {count} توجيه. لا يسري هناك أي إذن فيها حتى توافق."
+  },
+  "projectsGroupShiftStops": {
+    "plural": "count",
+    "zero": "يتوقف {project} عن قراءة {count} توجيه.",
+    "one": "يتوقف {project} عن قراءة {count} توجيه.",
+    "two": "يتوقف {project} عن قراءة {count} توجيهين.",
+    "few": "يتوقف {project} عن قراءة {count} توجيهات.",
+    "many": "يتوقف {project} عن قراءة {count} توجيهًا.",
+    "other": "يتوقف {project} عن قراءة {count} توجيه."
+  },
+  "projectsGroupShiftStopsCounting": {
+    "plural": "count",
+    "zero": "يواصل {project} قراءة {count} توجيه، لكن لم يعد يسري هناك أي إذن فيها.",
+    "one": "يواصل {project} قراءة {count} توجيه، لكن لم يعد يسري هناك أي إذن فيها.",
+    "two": "يواصل {project} قراءة {count} توجيهين، لكن لم يعد يسري هناك أي إذن فيها.",
+    "few": "يواصل {project} قراءة {count} توجيهات، لكن لم يعد يسري هناك أي إذن فيها.",
+    "many": "يواصل {project} قراءة {count} توجيهًا، لكن لم يعد يسري هناك أي إذن فيها.",
+    "other": "يواصل {project} قراءة {count} توجيه، لكن لم يعد يسري هناك أي إذن فيها."
+  },
   "projectsHost": "مستضيف المشروع",
   "projectsMoveAfterNew": "مشروع مستقل ({key})",
   "projectsMoveAfterRevive": "مشروعه المستقل مجددًا ({key})",

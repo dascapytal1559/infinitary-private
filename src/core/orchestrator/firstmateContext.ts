@@ -66,6 +66,7 @@ import {
   DELIVERY_COMPLETE,
 } from "./contextDelivery";
 import type { FirstmateAgentOptions } from "./firstmateAgent";
+import { type SettingsInFront, settingsHintLine } from "./openSettings";
 import { asksInTurn, IN_TURN } from "./openWork";
 import type { ProjectFilter } from "./projectFilter";
 import {
@@ -279,6 +280,7 @@ export class FirstmateContext {
     pastCardId?: string,
     sourceFacts = this.source,
     captainPlace?: CaptainInputPlace,
+    inFront: readonly SettingsInFront[] = [],
   ): string {
     this.source = sourceFacts;
     const builtAt = Date.now();
@@ -291,6 +293,7 @@ export class FirstmateContext {
         this.captainFilter,
         sourceFacts,
         captainPlace,
+        inFront,
       ),
     );
     const rendered = this.delivery.render(parts.saved);
@@ -680,6 +683,7 @@ export class FirstmateContext {
     filter?: ProjectFilter,
     sourceFacts?: SelfSourceFacts,
     captainPlace?: CaptainInputPlace,
+    inFront: readonly SettingsInFront[] = [],
   ): {
     saved: Record<string, ContextSection>;
     turn: Record<string, unknown>;
@@ -799,6 +803,7 @@ export class FirstmateContext {
         : undefined);
     const filterLine = this.projectFilterLine(filter);
     const captainAt = this.captainAtLine(captainPlace, this.now());
+    const settingsHint = inFront.map((place) => settingsHintLine(place, this.options.openSettings));
     // The first mate reads every standing direction whoever's words the turn
     // carries: reading one grants nothing.
     const standing = this.options.knowledge?.directions.standing({
@@ -950,6 +955,9 @@ export class FirstmateContext {
       ...(captainResolutions.length > 0 ? { captain_resolutions: captainResolutions } : {}),
       ...(threadActivity.length > 0 ? { thread_activity: threadActivity } : {}),
       ...(maybeCard ? { visible_card_hint: maybeCard } : {}),
+      ...(settingsHint.length > 0
+        ? { visible_settings_hint: settingsHint.length === 1 ? settingsHint[0] : settingsHint }
+        : {}),
       ...(about ? { about } : {}),
       ...(filterLine ? { project_filter: filterLine } : {}),
       ...(captainAt ? { captain_at: captainAt } : {}),
