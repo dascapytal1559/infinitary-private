@@ -111,6 +111,8 @@ struct PhoneSettingsSheet: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: shown ? .infinity : nil, alignment: .topLeading)
+            // The Knowledge page runs to the card's foot, and the surface rounds only its own fill, so the page is cut here.
+            .clipShape(RoundedRectangle(cornerRadius: PhoneTheme.cardRadius, style: .continuous))
             .phoneCardSurface()
             // A page's text field speaks for the card as a panel card's page does, so the message box steps aside.
             .focusedValue(\.phoneSettingsField, true)
