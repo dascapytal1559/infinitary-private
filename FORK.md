@@ -166,19 +166,20 @@ The same rule tells the installed fork from any other app, whichever of the team
 
 **A renewed certificate needs no edit.**
 Each build signs with the team's valid Apple Development certificate that ends last, and says which one and its end date; `FORK_SIGN_IDENTITY` names one by its SHA-1 instead.
-Once the login keychain holds the renewed certificate and its key, the next build uses it, and `codesign` may ask once to use the new key.
+Once the keychain holds the renewed certificate and its key, the next build uses it, and `codesign` may ask once to use the new key.
 A permission given to a build from before this rule still holds the old one, so macOS may ask for that permission again if the renewed certificate has another common name.
 
 ### Building on the Mac mini
 
-The Mac mini builds, signs and updates the fork as ZM4 does, with the team's rule unchanged: any Apple Development certificate of team `JADLCCYMHV` satisfies it, so the Mac mini needs a certificate of that team, not ZM4's own.
-An Infinitary that does not satisfy the rule never opens on the Mac mini; `go-live.sh` refuses to install over one, and signs nothing it cannot verify against the rule.
+The Mac mini builds, signs and updates the fork as ZM4 does, under the same rule: any Apple Development certificate of team `JADLCCYMHV` satisfies it, so the Mac mini needs a certificate of that team, not ZM4's own.
+Never open an Infinitary there that does not satisfy the rule (`codesign --verify -R="<the rule>" /Applications/Infinitary.app`); `go-live.sh` refuses to install over an app that fails it, but nothing stops one opened by hand.
+A build signed with `FORK_SIGN_IDENTITY=-` is ad hoc: it skips the rule, so keep it to a scratch path.
 
-- **A keychain of its own.** Over ssh the Mac mini has no unlocked login keychain, so its certificate sits in a dedicated keychain file, unlocked for the run, and `FORK_KEYCHAIN=<file>` makes `go-live.sh` choose and sign with that file alone.
-- **Where the certificate comes from.** Either a second certificate made for the Mac mini, whose private key is made there and never leaves it, or a copy of ZM4's identity; the captain chooses on a consent card before any keychain or certificate is touched.
-- **A scratch run first.** `FORK_INSTALL_PATH=<folder>/Infinitary.app FORK_DATA_DIR=<folder>/data fork/go-live.sh --repo <checkout> --build-only --into <folder>` builds and signs there with the real install and data untouched; `FORK_SIGN_IDENTITY=-` signs ad hoc where no certificate is held. A later update is `fork/go-live.sh --repo <checkout>` once Infinitary is quit, and `--self-update` from the app.
-- **The phone's release.** `fork/release-phone.sh` runs on the Mac mini the same way as on ZM4 once it holds the team's certificate, Xcode, Go and a `release.env` naming the App Store Connect key; the key file is the only secret it reads, kept off every command line and log. A TestFlight build needs one registered iPhone in the team's profile, not either Mac.
-- **The Apple push key.** The `.p8`, its key id and the team id are kept in Secrets (`fork-apns-key-p8`, `fork-apns-key-id`), which hold them for the first mate; the Mac mini's first mate pushes the phone once it holds those entries, so they travel with the first mate's Secrets, never in a file.
+- **The certificate.** A second Apple Development certificate of the team, made for the Mac mini: its private key is made there and never leaves it. It sits in a keychain file of its own, `~/Library/Keychains/infinitary-fork-signing.keychain-db`, on the account's keychain search list, so `security`, `codesign` and `xcodebuild` find it with no option, whether the app's Build, `go-live.sh` or `release-phone.sh` runs them. The file has no password and no automatic lock, and a login agent unlocks it at each login; a run over ssh unlocks it first with `security unlock-keychain -p "" ~/Library/Keychains/infinitary-fork-signing.keychain-db`. To remove it: take the file off the search list, delete it and the agent, and revoke the certificate in the Apple Developer account.
+- **A scratch run first.** `FORK_INSTALL_PATH=<folder>/Infinitary.app FORK_DATA_DIR=<folder>/data fork/go-live.sh --repo <checkout> --build-only --into <folder>` builds and signs there, leaving the real install and data alone. An update is `fork/go-live.sh --repo <checkout>` once Infinitary is quit, or the app's own Build and Restart.
+- **The same build on both Macs.** The updater follows the local `main` of the checkout the app was built from and fetches only `upstream`. A change merged on the Mac mini reaches ZM4 by pushing `main` to the private copy (`origin`) and running `git pull --ff-only origin main` in ZM4's checkout; then Build there builds the same commit. The same two commands, the other way round, bring the Mac mini up to a merge made on ZM4.
+- **The phone's release.** `fork/release-phone.sh` runs on the Mac mini like on ZM4 once it holds Xcode, Go, a `release.env` naming the App Store Connect key, and the certificate above, which it finds on the search list. The key file is the only secret it reads, kept off every command line and log. A TestFlight build needs one registered iPhone in the team's profile, not either Mac.
+- **The Apple push key.** The app keeps the `.p8`, its key id and the team id as one hidden entry of the consumer `phone-push`, made in Settings → General → Apple push key, with a setting naming it. That entry travels with the first mate's Secrets when it moves; if it does not arrive, add the key again in Settings there.
 
 ## Updating itself
 
@@ -241,7 +242,7 @@ fork/release-phone.sh --check         # unsigned archive, no account or key
 
 It reads the private config the phone-apps repository and the T3 Code fork share, `~/.config/phone-apps/release.env` (team, App Store Connect key id, issuer id and key path), and never prints the key.
 It builds in a fresh clone under `$TMPDIR`, so the checkout never changes and every build comes from a commit.
-Xcode signs the archive automatically through the App Store Connect key, as upstream's release does, so no Apple ID need be signed into Xcode: it registers the bundle ids with their push capability and makes the profiles, which needs his iPhone registered to the team and the team's Apple Development certificate in the login keychain. The same key exports and uploads, for internal testing only.
+Xcode signs the archive automatically through the App Store Connect key, as upstream's release does, so no Apple ID need be signed into Xcode: it registers the bundle ids with their push capability and makes the profiles, which needs his iPhone registered to the team and the team's Apple Development certificate in a keychain on the account's search list (ZM4's login keychain, the Mac mini's signing keychain). The same key exports and uploads, for internal testing only.
 It needs Xcode, Node and Go; Go fetches the toolchain libtailscale's `go.mod` names.
 Before an upload, and in `--check`, it runs upstream's `scripts/phone-bundle-loads.ts` on the archive, as upstream's release does: an app that needs a library its bundle carries but cannot find it closes at launch.
 Output, the build log and `release.json` go to `~/Library/Developer/phone-apps/infinitary-fork/<build>/`, with one line per upload in the shared `releases.tsv` beside it.

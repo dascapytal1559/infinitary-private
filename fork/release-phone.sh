@@ -27,7 +27,7 @@
 # upstream's release does, so no Apple ID need be signed into Xcode: it
 # registers the bundle ids and their push capability and makes the profiles.
 # A development profile needs one iPhone registered to the team, and the
-# team's Apple Development certificate in the login keychain. The same key
+# team's Apple Development certificate in a keychain on the search list. The same key
 # exports and uploads. It needs Go (for libtailscale, which upstream's release
 # embeds), Node and Xcode. Each build gets an increasing build number from the UTC clock
 # (YYYYMMDD.HHMMSS without leading zeros in the time); override with
