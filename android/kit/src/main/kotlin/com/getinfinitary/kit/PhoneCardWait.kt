@@ -58,6 +58,14 @@ internal fun openedWaiting(opened: String?, reading: String?, before: List<Phone
     return reading?.takeIf { id -> waits(id) && before.any { it.id == id && it.onStage } }
 }
 
+/**
+ * Whether the captain has moved on from the opened card, with `front` in front of them, null while cards move. A card in
+ * `deciding`, whose choice Swipe to decide's deck holds for Undo or is sending, is not moved on from: off the stack, the
+ * deck would drop its choice unsent. The choice's end closes that card or brings it back in front.
+ */
+fun movedOn(opened: String, front: String?, deciding: Set<String>): Boolean =
+    front != null && front != opened && opened !in deciding
+
 /** The thread's line while it waits (the Mac's `threadWaitWords`); null on every other card. */
 val PhoneCard.waitLine: String? get() {
     if (!waitsForWork || isPast) return null

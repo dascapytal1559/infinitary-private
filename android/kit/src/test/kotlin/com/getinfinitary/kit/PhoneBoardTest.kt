@@ -147,6 +147,42 @@ class PhoneBoardTest {
         assertNull(openedWaiting("c-screen", "c-screen", listOf(waits), listOf(asked)))
     }
 
+    // INF-396's goal: "The card stays open with working buttons; a click ends the wait." With Swipe to decide on, a choice
+    // thrown on the opened waiting card is held for Undo, and the card it brings up must not drop it.
+    @Test fun aChoiceTheDeckHoldsOnAWaitingCardIsStillSent() {
+        val waits = shown("c-screen", "t-harbour", 1_793_000_001_000, actions = true, extra = mapOf(
+            "awaiting" to "work",
+            "waitsFor" to mapOf(
+                "since" to 1_793_000_008_000, "message" to 1,
+                "on" to listOf(mapOf("kind" to "task", "id" to "t-export", "label" to "HOS-124")),
+            ),
+        ))
+        val other = shown("c-other", "t-mast", 1_793_000_006_000)
+        val ids = listOf(waits.id, other.id)
+        val hold = PhoneSwipeHold<String>()
+        var front: String? = waits.id
+        fun stack(): List<PhoneSwipeCardVersion> = listOf(waits, other)
+            .filter { it.onStage || !movedOn(it.id, front, hold.hidden) }.map(PhoneSwipeCardVersion::of)
+        val (token) = hold.hold(PhoneSwipeCardVersion.of(waits), "Approve", "approve")
+        front = PhoneCardDeckOrder.comesUp(waits.id, null, ids, ids, hold.hidden)
+        assertEquals("c-other", front)
+        assertEquals(PhoneSwipeHold.Effect.None, hold.stackChanged(stack()))
+        val sent = hold.timerFired(token) as PhoneSwipeHold.Effect.Send
+        assertEquals("approve", sent.entry.payload)
+        assertEquals(ids, stack().map { it.cardId })
+
+        // Taken back with Undo, the card is in front again, and the next card the captain turns to lets it go.
+        hold.settled(waits.id)
+        hold.hold(PhoneSwipeCardVersion.of(waits), "Approve", "approve")
+        hold.undo()
+        front = waits.id
+        assertEquals(ids, stack().map { it.cardId })
+        front = null
+        assertEquals("A card is still moving", ids, stack().map { it.cardId })
+        front = other.id
+        assertEquals(listOf("c-other"), stack().map { it.cardId })
+    }
+
     @Test fun aRowShowsTheDecisionItWaitsOnBeforeANewerCard() {
         val task = row("t-harbour", status = "open", waiting = "c-merge", step = "ready")
         val cards = listOf(

@@ -417,7 +417,7 @@ internal fun CardDeck(
     }
     val shownCard by session.shownCard.collectAsState()
     LaunchedEffect(shownCard) { shownCard?.card?.takeIf { id -> id in ids && id !in hold.hidden }?.let(::show) }
-    LeaveWaiting(session) { top?.id }
+    LeaveWaiting(session, deciding = hidden) { top?.id }
     LaunchedEffect(top?.id) { panels?.shownCard = top?.panelEntryId }
     DisposableEffect(top) {
         inView(top)

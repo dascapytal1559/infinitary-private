@@ -13,10 +13,11 @@ import org.junit.runner.RunWith
  * captain: "after I have respond with my concerns to the card is it's no longer under my decision. It's now kind of waiting
  * for the workers, waiting for other cards to be ready" (docs/card-threads.md, "A card that waits for work").
  *
- * Data: two first mate decisions and one running task (tests/helpers/phoneCardWaits.ts); the captain's concern under the
- * first card, and the first mate's answer, which names that task for both.
+ * Data: two first mate decisions and the running task its answer names (tests/helpers/phoneCardWaits.ts); the captain's
+ * concern under the first card, and the first mate's answer, which names that task for both.
  * Completion: the card being read stays in front and says what it waits for on its face and in its thread; both rows leave
  * Waiting on you, each saying it; the row opens its card again; and once the task closes both rows ask again.
+ * The iPhone's also chooses on the waiting cards; here the deck's hold on such a choice is `PhoneBoardTest`'s.
  */
 @RunWith(AndroidJUnit4::class)
 class CardsWaitingJourney : Journey() {
