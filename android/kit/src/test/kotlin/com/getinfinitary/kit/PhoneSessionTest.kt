@@ -353,6 +353,42 @@ class PhoneSessionTest {
         }
     }
 
+    /**
+     * INF-465: Done opened at any point of a reconnect that reads everything again shows its tasks once the first reads
+     * answer. Opened before the welcome, the welcome's own board read brings them; opened later, one more board read does.
+     */
+    @Test fun doneOpenedDuringAReloadsFirstReadsShowsItsTasks() = runTest {
+        for ((opened, boardReads) in listOf("before the welcome" to 1, "while the board is read" to 2, "while the cards are read" to 2)) {
+            val h = harness()
+            val first = h.computer()
+            h.session.start()
+            runCurrent()
+            h.welcome(first, 0, "reload")
+            answerFirstReads(first)
+
+            h.session.stop()
+            val second = h.computer()
+            h.session.start()
+            runCurrent()
+            if (opened == "before the welcome") { h.session.readClosedRows(); runCurrent() }
+            h.welcome(second, 0, "reload")
+            if (opened == "while the cards are read") answerBoard(second, second.boardReads.single())
+            if (opened != "before the welcome") { h.session.readClosedRows(); runCurrent() }
+            assertEquals(opened, PhoneReach.CatchingUp, h.session.reach.value)
+            var answered = if (opened == "while the cards are read") 1 else 0
+            for (read in second.invokes.map { it["channel"].text!! }.toSet() - PhoneRequest.`board`.raw) second.answer(only = read)
+            runCurrent()
+            while (answered < second.boardReads.size) answerBoard(second, second.boardReads[answered++])
+
+            assertEquals(opened, PhoneReach.InReach, h.session.reach.value)
+            val board = h.session.taskBoard.value
+            assertEquals(opened, setOf("t-mooring-1", "t-charted"), board?.tasks?.map { it.id }?.toSet())
+            assertNull(opened, board?.closedLeftOut)
+            assertEquals(opened, boardReads, second.boardReads.size)
+            h.session.stop()
+        }
+    }
+
     private val Computer.boardReads get() = invokes.filter { it["channel"].text == PhoneRequest.`board`.raw }
 
     /** Every first read but the board, then the board without its Done row, as a computer listing `board-without-closed` does. */

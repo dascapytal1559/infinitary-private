@@ -1202,7 +1202,9 @@ class PhoneSession(
         if (closedRowsWanted) return
         closedRowsWanted = true
         val socket = socket ?: return
-        if (syncedBoard?.closedLeftOut == null || contact != PhoneReach.InReach) return
+        if (syncedBoard?.closedLeftOut == null) return
+        // Before this connection's welcome no board read has gone, and the one the welcome sends brings the closed rows.
+        if (PhoneRequest.`board`.raw !in pending.values && PhoneRequest.`board`.raw !in ready) return
         scope.launch { runCatching { refresh(PhoneRequest.`board`.raw, socket) }.onFailure { if (it is CancellationException) throw it } }
     }
 
