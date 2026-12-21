@@ -10,9 +10,10 @@
  */
 
 import { join, resolve } from "node:path";
-import { HERE, signInPlace } from "@shared/deviceNames";
+import { HERE } from "@shared/deviceNames";
 import { fencedSpans } from "@shared/outsideData";
 import { AUTOMATIC_COMPUTER } from "@shared/placement";
+import { signInPlace } from "@shared/signIns";
 import { describe, expect, it, vi } from "vitest";
 import { EPOCH, macMini, world } from "../../../tests/helpers/automaticPlacementWorld";
 import {
