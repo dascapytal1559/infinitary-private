@@ -22,7 +22,9 @@ export const SETTINGS_SECTION_NAMES = {
   integrations: "Integrations",
   secrets: "Secrets",
   devices: "Devices",
+  // i18n-exempt: read only by the first mate's model
   "jobs-and-programs": "Programs",
+  // i18n-exempt: read only by the first mate's model
   fork: "Features",
   observe: "Observe",
 } as const;

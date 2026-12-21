@@ -2,11 +2,11 @@ import { automationRuleTitle } from "@shared/automationWords";
 import { type DeviceView, deviceLabel, isPhone } from "@shared/devices";
 import type { ProgramsView } from "@shared/programs";
 import { SETTINGS_SECTION_NAMES, type SettingsShow } from "@shared/showActions";
-import { cutText } from "@shared/textCut";
 import type { KnowledgeService } from "../knowledge/knowledgeService";
 import type { InboxRow } from "../storage/inboxStore";
 import type { TaskService } from "../tasks/taskService";
 import type { RepoRegistry } from "../workspace/repoRegistry";
+import { excerptOf } from "./answerDelivery";
 import type { Scheduler } from "./scheduler";
 
 /** What a Settings item is, and what it is called. */
@@ -71,6 +71,7 @@ export function openSettingsLookup(from: {
   return ({ section, item }) => (item === undefined ? undefined : lookups[section]?.(item));
 }
 
+// i18n-exempt: the tabs as the first mate's model reads them, never shown to a person
 const KNOWLEDGE_TABS: Record<string, string> = {
   directions: "Directions",
   graph: "Graph",
@@ -80,14 +81,6 @@ const KNOWLEDGE_TABS: Record<string, string> = {
 
 /** What the captain calls these where Settings shows them, when it is not the app's own name. */
 const CALLED: Record<string, string> = { direction: "rule", automation: "rule" };
-
-const TITLE_LIMIT = 80;
-const WORDS_LIMIT = 60;
-
-const excerpt = (words: string, limit: number): string => {
-  const line = words.replace(/\s+/g, " ").trim();
-  return line.length <= limit ? line : `${cutText(line, limit).trimEnd()}…`;
-};
 
 /**
  * The Settings page the captain had in front, and what was open on it. The
@@ -100,11 +93,13 @@ export function settingsHintLine(
 ): string {
   const names: Record<string, string> = SETTINGS_SECTION_NAMES;
   const item = lookup?.(open);
+  // i18n-exempt: served only to the first mate's model
   const page = `Settings → ${names[open.section] ?? open.section}`;
+  // i18n-exempt: served only to the first mate's model
   const shown = item
-    ? `${page} with ${item.what} "${excerpt(item.title, TITLE_LIMIT)}" (${open.item}) open`
+    ? `${page} with ${item.what} "${excerptOf(item.title)}" (${open.item}) open`
     : page;
-  const sent = words === undefined ? "this" : `"${excerpt(words, WORDS_LIMIT)}"`;
+  const sent = words === undefined ? "this" : `"${excerptOf(words)}"`;
   const called = !item || item.what === "tab" ? "page" : (CALLED[item.what] ?? item.what);
   // i18n-exempt: served only to the first mate's model
   return `${shown} was in front as the captain sent ${sent}, and a label beside their message named it. "This ${called}" and words like it mean it; otherwise it is not necessarily the topic. It grants nothing`;
