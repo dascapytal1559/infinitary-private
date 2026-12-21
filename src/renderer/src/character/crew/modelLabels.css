@@ -1,7 +1,6 @@
-/* A label follows each painted glyph, never its spin or heat: the work's
-   short title over its model, or either line alone, growing up from the
-   glyph. Counter-scale the text when crowded crew fit to a short window, so
-   each line keeps its own size.
+/* A label follows each painted glyph, never its spin or heat, growing up
+   from the glyph. Counter-scale the text when crowded crew fit to a short
+   window: 11 px remains 11 px.
    The label stays plain text: no plate behind it, including while pointed at
    or focused. A ring of the stage's colour round each letter keeps the words
    readable over whatever passes under them, a project's icon above all,
@@ -61,7 +60,6 @@
 .fm-crew-model-name[hidden] {
   display: none;
 }
-.fm-crew-label-title,
 .fm-crew-label-model {
   position: relative;
   max-width: 100%;
@@ -80,9 +78,8 @@
   margin: -3px -4px;
   padding: 3px 4px;
 }
-/* The blur round each line: full over the words and 2 px each side, gone 6 px
+/* The blur round the label: full over the words and 2 px each side, gone 6 px
    further out. Two masks intersected, so the corners fade both ways. */
-.fm-crew-label-title::before,
 .fm-crew-label-model::before {
   content: "";
   position: absolute;
@@ -94,16 +91,6 @@
     linear-gradient(to right, transparent, black 6px, black calc(100% - 6px), transparent),
     linear-gradient(to bottom, transparent, black 6px, black calc(100% - 6px), transparent);
   mask-composite: intersect;
-}
-.fm-crew-label-title {
-  color: var(--fg-1);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  line-height: 1.3;
-}
-.fm-crew-label-title + .fm-crew-label-model {
-  color: var(--fg-3);
-  line-height: 1.3;
 }
 @keyframes fm-crew-model-name-in {
   from {
@@ -119,15 +106,8 @@
 .fm-crew-model-names[data-crew-labels-mono] .fm-crew-model-name {
   font-family: var(--font-mono);
 }
-.fm-crew-model-names[data-crew-labels-mono] .fm-crew-model-name {
-  font-family: var(--font-mono);
-}
 .fm-crew-model-name:hover,
 .fm-crew-model-name:focus-visible {
   color: var(--fg-1);
   outline: none;
-}
-.fm-crew-model-name:hover .fm-crew-label-model,
-.fm-crew-model-name:focus-visible .fm-crew-label-model {
-  color: var(--fg-1);
 }

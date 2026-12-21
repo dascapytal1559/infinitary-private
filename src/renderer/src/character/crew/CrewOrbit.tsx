@@ -43,7 +43,7 @@ import {
   type DrawnLabel,
   drawnLabel,
   GLYPH_TARGET_CLASS,
-  LabelLines,
+  LabelLine,
   useLabelStack,
   writeLabelButton,
 } from "./labelButtons";
@@ -1535,7 +1535,7 @@ export function CrewOrbit({
                   {computers && (!namedClusters.has(computers.groupOf(id)) || !label) ? (
                     <span className="fm-computer-crew-accessible">{name}</span>
                   ) : (
-                    <LabelLines text={label} />
+                    <LabelLine text={label} />
                   )}
                 </button>
               </div>

@@ -15,7 +15,7 @@ export type DrawnLabel = Pick<StackedLabel, "id" | "ring" | "angle" | "lit"> & {
   y: number;
 };
 
-export function LabelLines({ text }: { text: string | undefined }) {
+export function LabelLine({ text }: { text: string | undefined }) {
   if (!text) return null;
   return (
     <span className="fm-crew-label-model">

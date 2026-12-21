@@ -22,24 +22,23 @@ In orbit (home view, captain-approved 2026-09-14; the app's `src/renderer/src/ch
 Color follows the first mate's own heat ramp: a working crewmate blends ice cyan to ember (`--wire-hot`) with a white-hot filament and a halo in its own heat; an idle one stays a dim ice cyan.
 Color is never the only cue - working is a fast double spin and pulsing nodes ON the ring, idle a slow tumble and bob 6% farther out.
 Reports and steers are packets on the crewmate's line, a finished crewmate folds home into the first mate, a dropped one dims and drifts off, and each of its finished model requests is a token flicker on its own wires - the first mate's filament rule (readme), same curve.
-A label sits immediately above its own solid, 4px clear of it, in up to two normal-case lines at a 1.3 line height: the work's short title (two or three words the first mate wrote) at `--text-sm` (12.5px), weight 500, `--fg-1`, then its model at `--text-xs` (11px), `--fg-3`.
-Each line is at most 160px wide, with an ellipsis rather than smaller type.
-A label with one line keeps no gap for the other; a model alone is `--fg-2`.
-The model line is the model's name and version alone: a leading "Claude " is dropped here and nowhere else.
+A label sits immediately above its own solid, 4px clear of it: one normal-case line at `--text-xs` (11px), `--fg-2`, at most 160px wide, with an ellipsis rather than smaller type.
+It says the work's short title, the model or the task key, a key in the code font.
+A model is its name and version alone: a leading "Claude " is dropped here and nowhere else.
 Where a label crosses the first mate's wires it is drawn over them.
 Where two labels overlap, the one further along the crew's turn is in front, the right one near six o'clock and the left one near twelve (captain, 2026-12-14); the center orbit (Scratch and built-in projects) sits in front of the other groups' workers, shapes and labels, a later other group's labels sit over an earlier one's, and the label of the crewmate being pointed at or focused is in front of all.
 While one project is lit, its labels are in front of every unlit one, and the turn's order holds between two of the same light (captain's picked answer, 2026-12-14).
-The front label blurs what lies under each of its lines by 3px, through a mask that fades out over 6px, with no plate, border or fill.
+The front label blurs what lies under its words by 3px, through a mask that fades out over 6px, with no plate, border or fill.
 Each letter of every label carries a 1px ring of `--bg-0` at 90%, painted under its fill, at all times, so a title reads over a project's icon (captain's picked answer, 2026-12-15).
 A label's button is only as wide as its words, and its depth fade is on the words: once it has faded in, nothing above them carries opacity below 1, a filter or a mask, which would stop the blur.
 Pointing at a label, or focusing it from the keyboard, points at its crewmate and opens that crewmate's summary, which carries the whole title and the full model name (below).
 Crowded formation fitting scales positions and glyphs, not label text.
 Known OpenRouter maker prefixes are omitted using the model’s namespace and an exact prefix map, never by splitting arbitrary names at a colon.
 Unknown/custom names retain their wording.
-Settings → Appearance → Crew work titles and Crew model names each show or hide their own line, default on and persist through restart; they affect only these labels, never the first mate or tier solids.
-Show labels only while exactly one orbit is active and it holds eight crew or fewer; hide them all past that, then restore the lines whose switch is still on.
+Settings → Appearance → Crew labels picks what a label says: Model, Task key, Short title (the default) or Off; the choice persists through restart and affects only these labels, never the first mate or tier solids.
+Show labels only while exactly one orbit is active and it holds twelve crew or fewer; hide them all past that, then restore them unless the choice is Off.
 A label fades in by opacity alone over `--dur-med` (`--ease-out`) whenever it shows, a reroute's new name included, and over an even `--dur-fade` under reduced motion; hiding is immediate.
-Automatic hiding never writes a stored choice.
+Automatic hiding never writes the stored choice.
 The strip and feed still carry activity.
 Reduced motion: every crewmate appears settled on its slot, one still frame.
 
