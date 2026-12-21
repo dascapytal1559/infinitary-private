@@ -4745,6 +4745,7 @@ object PhoneMessages {
     fun `secretsApprovalAskedApp`(): String = PhoneWords.format("secretsApprovalAskedApp", listOf())
     fun `secretsApprovalCannotConfirm`(): String = PhoneWords.format("secretsApprovalCannotConfirm", listOf())
     fun `secretsApprovalCannotConfirmNoPassword`(): String = PhoneWords.format("secretsApprovalCannotConfirmNoPassword", listOf())
+    fun `secretsApprovalCannotConfirmNoSensor`(): String = PhoneWords.format("secretsApprovalCannotConfirmNoSensor", listOf())
     fun `secretsApprovalChanged`(): String = PhoneWords.format("secretsApprovalChanged", listOf())
     fun `secretsApprovalChecked`(): String = PhoneWords.format("secretsApprovalChecked", listOf())
     fun `secretsApprovalComputer`(): String = PhoneWords.format("secretsApprovalComputer", listOf())

@@ -283,6 +283,7 @@ export function secretApprovalBody(
   confirms: SecretAllowsWhere = "here",
   approvers: readonly string[] = [],
   noPassword = false,
+  noSensor = false,
 ): string {
   const text = escapeCardText;
   const words = SECRET_APPROVAL_CARD_WORDS;
@@ -397,7 +398,7 @@ export function secretApprovalBody(
     </details>
     ${
       confirms === "nowhere"
-        ? `<p class="secret-request-none">${text(words.cannotConfirm(noPassword))}</p>`
+        ? `<p class="secret-request-none">${text(words.cannotConfirm(noPassword, noSensor))}</p>`
         : `<dl class="inf-asks-buttons" aria-label="${text(words.listAllows)}">${choices}</dl>
     <p class="inf-muted">${text(`${words.keep(many)} ${confirms === "here" ? words.confirm : words.confirmElsewhere(approvers)}`)}</p>`
     }
@@ -463,6 +464,7 @@ export function secretRowsBody(
   approvers: readonly string[],
   buttons: { task: boolean; always: boolean },
   noPassword: boolean,
+  noSensor: boolean,
 ): string {
   const text = escapeCardText;
   const words = SECRET_ROWS_WORDS;
@@ -544,7 +546,7 @@ export function secretRowsBody(
     <p class="inf-muted">${text(card.never)}</p>
     ${
       confirms === "nowhere"
-        ? `<p class="secret-request-none">${text(card.cannotConfirm(noPassword))}</p>`
+        ? `<p class="secret-request-none">${text(card.cannotConfirm(noPassword, noSensor))}</p>`
         : `<dl class="inf-asks-buttons" aria-label="${text(card.listAllows)}">${legend}</dl>
     <p class="inf-muted">${text(`${card.keep(many)} ${confirms === "here" ? words.confirm : words.confirmElsewhere(approvers)}`)}</p>`
     }

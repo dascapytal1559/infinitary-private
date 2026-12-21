@@ -4739,6 +4739,7 @@ secretsApprovalAlwaysProject
 secretsApprovalAskedApp		
 secretsApprovalCannotConfirm		
 secretsApprovalCannotConfirmNoPassword		
+secretsApprovalCannotConfirmNoSensor		
 secretsApprovalChanged		
 secretsApprovalChecked		
 secretsApprovalComputer		

@@ -1294,8 +1294,12 @@ export const SECRET_APPROVAL_CARD_WORDS = {
    * In place of the allows when this computer cannot confirm the person and no
    * phone, Mac or Windows PC approves secret uses: why, and what lets it.
    */
-  cannotConfirm: (noPassword: boolean) =>
-    noPassword ? m.secretsApprovalCannotConfirmNoPassword() : m.secretsApprovalCannotConfirm(),
+  cannotConfirm: (noPassword: boolean, noSensor: boolean) =>
+    noPassword
+      ? m.secretsApprovalCannotConfirmNoPassword()
+      : noSensor
+        ? m.secretsApprovalCannotConfirmNoSensor()
+        : m.secretsApprovalCannotConfirm(),
   /**
    * When this computer cannot confirm the person but an enrolled phone, Mac or Windows PC
    * can allow once: names each enrolled device by its label, so the person

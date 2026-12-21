@@ -128605,6 +128605,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This computer cannot confirm it is you, so it offers no Allow, and no phone, Mac or Windows PC approves secret uses. Your Windows account has no password: set one in Windows Settings, Accounts, Sign-in options.`;
   }
+  function secretsApprovalCannotConfirmNoSensor() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا لا يعرض السماح، ولا يوجد هاتف أو Mac أو حاسوب Windows يوافق على استخدام الأسرار. لا يحتوي جهاز Mac هذا على مستشعر Touch ID: إذا كان بشريحة Apple، فاربط به Magic Keyboard مع Touch ID لتؤكد به.`;
+      case "de":
+        return `Dieser Computer kann nicht bestätigen, dass du es bist, darum bietet er kein Erlauben an, und kein Telefon, Mac oder Windows-PC gibt Geheimnisse frei. Dieser Mac hat keinen Touch ID-Sensor: Wenn er einen Apple Chip hat, kopple ein Magic Keyboard mit Touch ID, um damit zu bestätigen.`;
+      case "es":
+        return `Esta computadora no puede confirmar que eres tú, así que no ofrece Permitir, y ningún teléfono, Mac ni PC con Windows aprueba usos de secretos. Esta Mac no tiene sensor de Touch ID: si tiene chip de Apple, enlaza un Magic Keyboard con Touch ID para confirmar con él.`;
+      case "fr":
+        return `Cet ordinateur ne peut pas confirmer que c’est vous : il ne propose donc aucune autorisation, et aucun téléphone, Mac ni PC Windows n’approuve l’utilisation des secrets. Ce Mac n’a pas de capteur Touch ID : s’il a une puce Apple, jumelez un Magic Keyboard avec Touch ID pour confirmer avec celui-ci.`;
+      case "ja":
+        return `このコンピューターではご本人の確認ができないため、許可は表示されません。また、シークレットの使用を承認するスマートフォン、Mac、Windows PCもありません。この Mac には Touch ID センサーがありません。Appleシリコン搭載の Mac なら、Touch ID 搭載 Magic Keyboard をペアリングすると、それで確認できます。`;
+      case "ko":
+        return `이 컴퓨터는 본인인지 확인할 수 없어서 허용을 제공하지 않고, 비밀 정보 사용을 승인하는 휴대폰, Mac 또는 Windows PC도 없어요. 이 Mac에는 Touch ID 센서가 없어요. Apple 실리콘 Mac이라면 Touch ID 탑재 Magic Keyboard를 페어링해 그것으로 확인할 수 있어요.`;
+      case "pl":
+        return `Ten komputer nie może potwierdzić, że to ty, więc nie oferuje przycisku „Zezwól”, a żaden telefon, Mac ani komputer z Windows nie zatwierdza użyć sekretów. Ten Mac nie ma czytnika Touch ID: jeśli ma czip Apple, sparuj Magic Keyboard z Touch ID, aby potwierdzać za jego pomocą.`;
+      case "pt-BR":
+        return `Este computador não consegue confirmar que é você, então não oferece Permitir, e nenhum celular, Mac ou PC com Windows aprova usos de segredos. Este Mac não tem sensor de Touch ID: se ele tiver chip da Apple, pareie um Magic Keyboard com Touch ID para confirmar com ele.`;
+      case "ru":
+        return `Этот компьютер не может подтвердить, что это вы, поэтому кнопки «Разрешить» здесь нет, и ни один телефон, Mac или ПК с Windows не одобряет использование секретов. У этого Mac нет датчика Touch ID: если он с чипом Apple, подключите Magic Keyboard с Touch ID, чтобы подтверждать с его помощью.`;
+      case "vi":
+        return `Máy tính này không thể xác nhận đó là bạn nên không hiện nút Cho phép, và cũng không có điện thoại, máy Mac hay máy tính Windows nào duyệt việc dùng bí mật. Máy Mac này không có cảm biến Touch ID: nếu máy dùng chip Apple, hãy ghép nối Magic Keyboard có Touch ID để xác nhận bằng bàn phím đó.`;
+      case "zh-Hans":
+        return `这台电脑无法确认是你本人，因此不提供允许，也没有手机、Mac 或 Windows 电脑批准机密使用。这台 Mac 没有触控 ID 传感器：如果它搭载 Apple 芯片，请配对带有触控 ID 的妙控键盘，即可用它确认。`;
+      case "zh-Hant":
+        return `這台電腦無法確認是你本人，因此不提供允許，也沒有手機、Mac 或 Windows 電腦核准使用機密。這台 Mac 沒有 Touch ID 感應器：如果它搭載 Apple 晶片，請配對具備 Touch ID 的巧控鍵盤，即可用它確認。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ çáññöţ çöñƒîŕɱ îţ îš ýöû, šö îţ öƒƒéŕš ñö Åļļöŵ, áñð ñö þĥöñé, Ṁáç öŕ Ŵîñðöŵš ÞÇ áþþŕöṽéš šéçŕéţ ûšéš. Ţĥîš Ṁáç ĥáš ñö Ţöûçĥ ÎÐ šéñšöŕ: îƒ îţ ĥáš Åþþļé šîļîçöñ, þáîŕ á Ṁáĝîç Ķéýƀöáŕð ŵîţĥ Ţöûçĥ ÎÐ ţö çöñƒîŕɱ ŵîţĥ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer cannot confirm it is you, so it offers no Allow, and no phone, Mac or Windows PC approves secret uses. This Mac has no Touch ID sensor: if it has Apple silicon, pair a Magic Keyboard with Touch ID to confirm with it.‬`;
+    }
+    return `This computer cannot confirm it is you, so it offers no Allow, and no phone, Mac or Windows PC approves secret uses. This Mac has no Touch ID sensor: if it has Apple silicon, pair a Magic Keyboard with Touch ID to confirm with it.`;
+  }
   function secretsApprovalChanged() {
     switch (currentLanguage()) {
       case "ar":
@@ -266148,6 +266181,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsApprovalAskedApp,
     secretsApprovalCannotConfirm,
     secretsApprovalCannotConfirmNoPassword,
+    secretsApprovalCannotConfirmNoSensor,
     secretsApprovalChanged,
     secretsApprovalChecked,
     secretsApprovalComputer,
@@ -273261,6 +273295,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsApprovalAskedApp": [],
     "secretsApprovalCannotConfirm": [],
     "secretsApprovalCannotConfirmNoPassword": [],
+    "secretsApprovalCannotConfirmNoSensor": [],
     "secretsApprovalChanged": [],
     "secretsApprovalChecked": [],
     "secretsApprovalComputer": [],

@@ -5325,6 +5325,7 @@
     <string name="secretsApprovalAskedApp">Asked by Infinitary itself, not by a task.</string>
     <string name="secretsApprovalCannotConfirm">This computer cannot confirm it is you, so it offers no Allow, and no phone, Mac or Windows PC approves secret uses. On Linux, the .deb or .rpm package installs that confirmation; an AppImage cannot.</string>
     <string name="secretsApprovalCannotConfirmNoPassword">This computer cannot confirm it is you, so it offers no Allow, and no phone, Mac or Windows PC approves secret uses. Your Windows account has no password: set one in Windows Settings, Accounts, Sign-in options.</string>
+    <string name="secretsApprovalCannotConfirmNoSensor">This computer cannot confirm it is you, so it offers no Allow, and no phone, Mac or Windows PC approves secret uses. This Mac has no Touch ID sensor: if it has Apple silicon, pair a Magic Keyboard with Touch ID to confirm with it.</string>
     <string name="secretsApprovalChanged">Something this request would use changed, so nothing ran. The crewmate can ask again.</string>
     <string name="secretsApprovalChecked">Everything that was checked</string>
     <string name="secretsApprovalComputer">On computer</string>

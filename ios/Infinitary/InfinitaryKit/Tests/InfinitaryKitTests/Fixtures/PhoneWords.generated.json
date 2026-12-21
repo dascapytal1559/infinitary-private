@@ -3690,6 +3690,7 @@
   {"said":{"m":"secretsApprovalAskedApp"},"words":"Asked by Infinitary itself, not by a task."},
   {"said":{"m":"secretsApprovalCannotConfirm"},"words":"This computer cannot confirm it is you, so it offers no Allow, and no phone, Mac or Windows PC approves secret uses. On Linux, the .deb or .rpm package installs that confirmation; an AppImage cannot."},
   {"said":{"m":"secretsApprovalCannotConfirmNoPassword"},"words":"This computer cannot confirm it is you, so it offers no Allow, and no phone, Mac or Windows PC approves secret uses. Your Windows account has no password: set one in Windows Settings, Accounts, Sign-in options."},
+  {"said":{"m":"secretsApprovalCannotConfirmNoSensor"},"words":"This computer cannot confirm it is you, so it offers no Allow, and no phone, Mac or Windows PC approves secret uses. This Mac has no Touch ID sensor: if it has Apple silicon, pair a Magic Keyboard with Touch ID to confirm with it."},
   {"said":{"m":"secretsApprovalChanged"},"words":"Something this request would use changed, so nothing ran. The crewmate can ask again."},
   {"said":{"m":"secretsApprovalChecked"},"words":"Everything that was checked"},
   {"said":{"m":"secretsApprovalComputer"},"words":"On computer"},

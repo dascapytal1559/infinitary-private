@@ -44,6 +44,8 @@ import { SecretsSettings } from "./settings";
 // Outside report #1491: a Windows PC whose account has no password has nothing
 // to confirm the person with, so the card and Settings say that and how to set
 // one, and a card no device can allow never says to allow from an unnamed one.
+// INF-441: a card up when a Mac with no Touch ID sensor stops confirming names
+// the Touch ID keyboard that can, never a Linux package.
 // Custody and the system confirmation are disposable stand-ins; the program is
 // a real /bin/sh script and the phone's key and signature are real P-256 ones.
 
@@ -217,6 +219,33 @@ describe("a use card on a computer that cannot confirm the person", () => {
     expect(shared()?.body).toContain("Your Windows account has no password");
     expect(shared()?.body).not.toContain("allow from");
     expect(f.confirms()).toBe(0);
+  });
+
+  it("names a Touch ID keyboard on a Mac with no sensor, on a card of one use and of several", async () => {
+    const f = fixture({ install: "other" }, { noSensor: true });
+    const use = await f.deploy();
+    f.cannotConfirm();
+    await f.click(SECRETS_WORDS.once, use.card());
+    const why =
+      "This Mac has no Touch ID sensor: if it has Apple silicon, pair a Magic Keyboard with Touch ID to confirm with it.";
+    expect(use.labels()).toEqual([SECRETS_WORDS.deny]);
+    expect(use.card()?.body).toContain(why);
+    expect(use.card()?.body).not.toContain("On Linux");
+
+    const several = fixture({ install: "other" }, { noSensor: true });
+    await several.deploy();
+    await several.settings.commandFor({ task: "preview-task" }).inject({
+      id: "preview-1",
+      reason: "Deploy a preview of the website",
+      ...(await several.deployRun()),
+    });
+    const shared = () => several.cards.at(-1);
+    expect(shared()?.title).toBe("Give secrets to 2 programs?");
+    several.cannotConfirm();
+    await several.click(SECRETS_WORDS.once);
+    expect(shared()?.actions.map((action) => action.label)).toEqual([SECRETS_WORDS.deny]);
+    expect(shared()?.body).toContain(why);
+    expect(shared()?.body).not.toContain("On Linux");
   });
 
   it("keeps Only this time for an enrolled phone, and a press here asks nothing and says where to allow", async () => {

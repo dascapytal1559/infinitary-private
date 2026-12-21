@@ -5519,6 +5519,7 @@
     <string name="secretsApprovalAskedApp">Pedido pelo próprio Infinitary, não por uma tarefa.</string>
     <string name="secretsApprovalCannotConfirm">Este computador não consegue confirmar que é você, então não oferece Permitir, e nenhum telefone, Mac ou PC com Windows aprova usos de segredos. No Linux, o pacote .deb ou .rpm instala essa confirmação; um AppImage não consegue.</string>
     <string name="secretsApprovalCannotConfirmNoPassword">Este computador não consegue confirmar que é você, então não oferece Permitir, e nenhum celular, Mac ou PC com Windows aprova usos de segredos. Sua conta do Windows não tem senha: defina uma em Configurações do Windows, Contas, Opções de entrada.</string>
+    <string name="secretsApprovalCannotConfirmNoSensor">Este computador não consegue confirmar que é você, então não oferece Permitir, e nenhum celular, Mac ou PC com Windows aprova usos de segredos. Este Mac não tem sensor de Touch ID: se ele tiver chip da Apple, pareie um Magic Keyboard com Touch ID para confirmar com ele.</string>
     <string name="secretsApprovalChanged">Algo que este pedido usaria mudou, então nada foi executado. O tripulante pode pedir de novo.</string>
     <string name="secretsApprovalChecked">Tudo o que foi verificado</string>
     <string name="secretsApprovalComputer">No computador</string>

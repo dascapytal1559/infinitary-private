@@ -4546,6 +4546,7 @@
 "secretsApprovalAskedApp" = "Lo pidió el propio Infinitary, no una tarea.";
 "secretsApprovalCannotConfirm" = "Este ordenador no puede confirmar que eres tú, así que no ofrece Permitir, y ningún teléfono, Mac ni PC con Windows aprueba usos de secretos. En Linux, el paquete .deb o .rpm instala esa confirmación; una AppImage no puede.";
 "secretsApprovalCannotConfirmNoPassword" = "Esta computadora no puede confirmar que eres tú, así que no ofrece Permitir, y ningún teléfono, Mac ni PC con Windows aprueba usos de secretos. Tu cuenta de Windows no tiene contraseña: pon una en Configuración de Windows, Cuentas, Opciones de inicio de sesión.";
+"secretsApprovalCannotConfirmNoSensor" = "Esta computadora no puede confirmar que eres tú, así que no ofrece Permitir, y ningún teléfono, Mac ni PC con Windows aprueba usos de secretos. Esta Mac no tiene sensor de Touch ID: si tiene chip de Apple, enlaza un Magic Keyboard con Touch ID para confirmar con él.";
 "secretsApprovalChanged" = "Algo que esta solicitud usaría cambió, así que no se ejecutó nada. El tripulante puede volver a pedirlo.";
 "secretsApprovalChecked" = "Todo lo que se comprobó";
 "secretsApprovalComputer" = "En la computadora";

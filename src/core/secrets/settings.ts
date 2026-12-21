@@ -1242,6 +1242,7 @@ export class SecretsSettings {
     const saved = await savedIdentities(owner);
     const where = await secretAllowsWhere(owner.protected);
     const noPassword = where === "nowhere" && (await owner.protected.lacksPassword());
+    const noSensor = where === "nowhere" && (await owner.protected.lacksSensor());
     const say = (message: string) => {
       this.message = message;
     };
@@ -1283,6 +1284,7 @@ export class SecretsSettings {
           secretApprovers(owner.protected),
           { task: offers.forTask, always: offers.always },
           noPassword,
+          noSensor,
         ),
         actions,
         taskId,
@@ -1328,6 +1330,7 @@ export class SecretsSettings {
         where,
         secretApprovers(owner.protected),
         noPassword,
+        noSensor,
       ),
       actions,
       this.requesters.first(request),

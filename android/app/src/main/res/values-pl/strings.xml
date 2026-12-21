@@ -5713,6 +5713,7 @@
     <string name="secretsApprovalAskedApp">Prosi o to samo Infinitary, a nie zadanie.</string>
     <string name="secretsApprovalCannotConfirm">Ten komputer nie może potwierdzić, że to ty, więc nie oferuje przycisku „Zezwól”, a żaden telefon, Mac ani komputer z Windows nie zatwierdza użyć sekretów. W Linuksie to potwierdzanie instaluje pakiet .deb lub .rpm; AppImage tego nie potrafi.</string>
     <string name="secretsApprovalCannotConfirmNoPassword">Ten komputer nie może potwierdzić, że to ty, więc nie oferuje przycisku „Zezwól”, a żaden telefon, Mac ani komputer z Windows nie zatwierdza użyć sekretów. Twoje konto Windows nie ma hasła: ustaw je w Ustawieniach systemu Windows, w sekcji Konta, Opcje logowania.</string>
+    <string name="secretsApprovalCannotConfirmNoSensor">Ten komputer nie może potwierdzić, że to ty, więc nie oferuje przycisku „Zezwól”, a żaden telefon, Mac ani komputer z Windows nie zatwierdza użyć sekretów. Ten Mac nie ma czytnika Touch ID: jeśli ma czip Apple, sparuj Magic Keyboard z Touch ID, aby potwierdzać za jego pomocą.</string>
     <string name="secretsApprovalChanged">Coś, czego użyłaby ta prośba, zmieniło się, więc nic nie uruchomiono. Członek załogi może poprosić ponownie.</string>
     <string name="secretsApprovalChecked">Wszystko, co sprawdzono</string>
     <string name="secretsApprovalComputer">Na komputerze</string>
