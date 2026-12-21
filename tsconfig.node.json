@@ -34,6 +34,7 @@
     "electron.vite.config.ts",
     "vitest.config.ts",
     "scripts/**/*.ts",
+    "fork/**/*.ts",
     // The docs site's languages; its scripts and checks read them here (docs/docs-site.md, "Languages").
     "docs-site/languages.ts",
     "tests/**/*.ts",

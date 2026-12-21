@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ReleaseIdentity, ReleaseTrackingRecord } from "@shared/releaseTracking";
-import { compareSemver, parseSemver } from "@shared/semver";
+import { compareSemver, parseSemver } from "../shared/semver.ts";
 
 /**
  * Durable version tracking (docs/release-notes.md "Version tracking"): the
@@ -31,19 +31,38 @@ export type LaunchOutcome =
   /** The running version is not a SemVer, so nothing was recorded. */
   | "unreadable";
 
-/** The source commit a packaged build was made from, or null when it carries none. */
-export function bundledSource(resourcesDir: string, version: string): string | null {
+/** The release the catalog in `resourcesDir` is for, or nothing when it names none. */
+function bundledRelease(resourcesDir: string): { version?: unknown; sourceCommit?: unknown } {
   try {
     const catalog = JSON.parse(readFileSync(join(resourcesDir, "release-notes.json"), "utf8")) as {
       release?: { version?: unknown; sourceCommit?: unknown };
     };
-    const release = catalog.release;
-    return release?.version === version && typeof release.sourceCommit === "string"
-      ? release.sourceCommit
-      : null;
+    return catalog.release ?? {};
   } catch {
-    return null;
+    return {};
   }
+}
+
+/** The source commit a packaged build was made from, or null when it carries none. */
+export function bundledSource(resourcesDir: string, version: string): string | null {
+  const release = bundledRelease(resourcesDir);
+  return release.version === version && typeof release.sourceCommit === "string"
+    ? release.sourceCommit
+    : null;
+}
+
+/**
+ * The version this build's release note goes by. Every fork build of one
+ * upstream release reports the same `version`, so its catalog adds the commit
+ * as build metadata (`0.8.19+beb161e`), which tells two builds apart and ranks
+ * them equal. The build's change log names the installed app by this too
+ * (`fork/change-log.ts`), so its range starts at the version that app recorded.
+ */
+export function noteVersion(resourcesDir: string, version: string): string {
+  const named = bundledRelease(resourcesDir).version;
+  return typeof named === "string" && named.startsWith(`${version}+`) && parseSemver(named)
+    ? named
+    : version;
 }
 
 /**

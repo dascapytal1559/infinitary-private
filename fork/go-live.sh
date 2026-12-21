@@ -490,7 +490,15 @@ step build 2
   pnpm exec electron-vite build
   # The app reads its own source only when this index names the version the app reports.
   INFINITARY_RELEASE_VERSION="$version" node scripts/generate-self-source.mjs
-  node scripts/release-notes.ts generate --dev --out packaging/generated/release-notes.json
+  # What changed since the installed app, which What's new shows on this build's
+  # first start. A build never stops for it: without one it packages upstream's
+  # placeholder, and the app says it has no notes to show.
+  notes=packaging/generated/release-notes.json
+  if ! node fork/change-log.ts --app "$INSTALL_PATH" --app-version "$(app_version "$INSTALL_PATH")" \
+    --source "$commit" --version "$version" --out "$notes"; then
+    say "no change log: this build says nothing about what changed"
+    node scripts/release-notes.ts generate --dev --out "$notes"
+  fi
   pnpm exec electron-builder --mac dir --universal --publish never \
     -c.extraMetadata.version="$version" \
     -c.mac.bundleShortVersion="$version" \

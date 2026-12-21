@@ -8,16 +8,9 @@
  * desktop's list and the computer's answer to a phone.
  */
 import forkPage from "../../FORK.md?raw";
+import { type ForkFeature, listedRows, SUPERSEDED, supersededRows } from "./forkTable.ts";
 
-export type ForkFeature = {
-  name: string;
-  /**
-   * What it does, or for a superseded one what the fork's own did, as the
-   * table words it, without its pointers into the repository.
-   */
-  summary: string;
-  area: string;
-};
+export { type ForkFeature, SUPERSEDED };
 
 /** The areas in the order Settings shows them; FORK.md gives each row one. */
 // i18n-exempt: matched against FORK.md's own cells, which the section shows as written
@@ -29,60 +22,13 @@ export const FORK_AREAS = [
   "Checks and tooling",
 ] as const;
 
-/** A row that changes nothing a person or a crewmate meets, such as the list itself. */
-// i18n-exempt: a FORK.md cell, never shown
-const NOT_LISTED = "Not listed";
-
-/**
- * FORK.md's heading over the features upstream has since built its own way:
- * Settings keeps them, greyed out under it, after every area, as a record of
- * how far the fork's direction and upstream's overlap.
- */
-// i18n-exempt: FORK.md's own heading, which the section shows as written
-export const SUPERSEDED = "Superseded by upstream";
-
-/** A pointer to a docs page or a heading, with the section it names: no use outside the repository. */
-const POINTER = /\s*\(?\[[^\]]*\]\((?:docs\/|#)[^)]*\)(?:, "[^"]*")?\)?/g;
-
-const LINK = /\[([^\]]*)\]\([^)]*\)/g;
-
-/** The cells of each row of the table under one of FORK.md's headings. */
-function tableRows(page: string, heading: string): string[][] {
-  const section = page.split(`\n## ${heading}\n`)[1]?.split("\n## ")[0] ?? "";
-  // A table's first two lines are its header and the rule under it.
-  return section
-    .split("\n")
-    .filter((line) => line.startsWith("|"))
-    .slice(2)
-    .map((row) =>
-      row
-        .split("|")
-        .slice(1, -1)
-        .map((cell) => cell.trim()),
-    );
-}
-
-function feature(what: string, does: string, area: string): ForkFeature {
-  return {
-    // Each row's first cell is the feature's name, then its files in parentheses.
-    name: what.replace(LINK, "$1").split(/ \(|: /)[0] ?? "",
-    // A Settings description is a sentence: the table leaves most without their period.
-    summary: does.replace(POINTER, "").replace(LINK, "$1").trim().replace(/[^.]$/, "$&."),
-    area,
-  };
-}
-
 export function forkFeatures(page: string = forkPage): ForkFeature[] {
-  // i18n-exempt: FORK.md's own heading, which finds its table
-  return tableRows(page, "Every departure from upstream").flatMap(
-    ([what = "", does = "", , area = ""]) =>
-      area === NOT_LISTED ? [] : [feature(what, does, area)],
-  );
+  return listedRows(page);
 }
 
 /** The features upstream has since built its own way, each under `SUPERSEDED`. */
 export function supersededForkFeatures(page: string = forkPage): ForkFeature[] {
-  return tableRows(page, SUPERSEDED).map(([what = "", did = ""]) => feature(what, did, SUPERSEDED));
+  return supersededRows(page);
 }
 
 /**

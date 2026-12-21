@@ -10,7 +10,7 @@ import { openInMemoryDatabase } from "../storage/db";
 import { SettingsStore } from "../storage/settingsStore";
 import { TaskService } from "../tasks/taskService";
 import { type CatalogLoad, loadCatalog, ReleaseNotesService } from "./startup";
-import { catalogFor, ENTRIES, RELEASES } from "./testCatalog";
+import { catalogFor, ENTRIES, entry, RELEASES, release } from "./testCatalog";
 
 /**
  * The startup note on the real writers (TaskService, CardStore, CardService
@@ -242,6 +242,69 @@ describe("an upgrade", () => {
     expect(f.launch("0.1.27")).toBe("delivered");
     expect(f.top()?.title).toBe("Your alpha is now stable");
     expect(f.tracking().deliveries["0.1.27"]).toMatchObject({ entryIds: [], coverage: "complete" });
+  });
+});
+
+// The captain: "we should show a change log ... upon the first start of a build". Fork builds of
+// one upstream release share its version and differ in the commit behind it.
+describe("a new build of the same version", () => {
+  const FIRST = "0.8.19+7b0be2e";
+  const SECOND = "0.8.19+beb161e";
+
+  function builds() {
+    const f = setup();
+    f.seed("0.8.19");
+    const entries = [
+      entry("tasks-one-line", { area: "tasks", kind: "fix" }),
+      entry("fork-beb161e-project-suns", { area: "fork", kind: "improvement" }),
+    ];
+    f.catalog((version) => ({
+      kind: "ok",
+      catalog: catalogFor(
+        version,
+        version === FIRST
+          ? [release("0.8.19", []), release(FIRST, [])]
+          : [
+              release(FIRST, []),
+              release(
+                SECOND,
+                entries.map(({ id }) => id),
+              ),
+            ],
+        entries,
+      ),
+      picturesDir: f.picturesDir,
+    }));
+    f.launch(FIRST);
+    return f;
+  }
+
+  it("gets one note on its first start, naming both builds, with the fork's changes first", () => {
+    const f = builds();
+    f.cards().takeDown(f.top()?.id ?? "", "dismissed");
+
+    expect(f.launch(SECOND)).toBe("delivered");
+    expect(f.launch(SECOND)).toBe("unchanged");
+
+    expect(f.releaseNotes().map((card) => card.title)).toEqual([
+      "What’s new in stable 0.8.19+beb161e",
+    ]);
+    const body = f.top()?.body ?? "";
+    expect(body).toContain('aria-label="From stable 0.8.19+7b0be2e to stable 0.8.19+beb161e"');
+    expect(body).toContain("Everything new since the version you last opened.");
+    expect(listed(body)).toEqual(["Change fork-beb161e-project-suns", "Change tasks-one-line"]);
+    expect(body.indexOf("This fork")).toBeLessThan(body.indexOf("Tasks"));
+  });
+
+  it("gets no second note when the earlier build ran in between", () => {
+    const f = builds();
+    f.launch(SECOND);
+    const shown = f.releaseNotes().length;
+
+    f.launch(FIRST);
+    f.launch(SECOND);
+
+    expect(f.releaseNotes()).toHaveLength(shown);
   });
 });
 

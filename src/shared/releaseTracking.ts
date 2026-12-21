@@ -12,7 +12,7 @@ import { isAlphaVersion } from "./semver";
  * classification while setup is pending.
  */
 export const releaseIdentitySchema = z.object({
-  /** The exact logical version, as `host.app.version` reports it. */
+  /** The exact logical version, as `noteVersion` (src/core/releaseTracking.ts) reads it. */
   version: z.string().min(1),
   /** The bundled catalog's source commit, or null when this build carries none. */
   source: z.string().min(1).nullable(),
