@@ -20,8 +20,6 @@ const middle = (element: Element | null) => {
   if (!box) throw new Error("Nothing is drawn there");
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 };
-const apart = (a: { x: number; y: number }, b: { x: number; y: number }) =>
-  Math.hypot(a.x - b.x, a.y - b.y);
 
 test("Twelve projects share one page, and the keyboard on an organization's name lights the three round it", async () => {
   const members = ["billing", "support", "storefront"];
@@ -56,16 +54,22 @@ test("Twelve projects share one page, and the keyboard on an organization's name
   await expect.poll(names).toEqual(["Acme Labs"]);
 
   const name = page.getByRole("button", { name: "Acme Labs", exact: true });
-  // The three stand one distance from their ring's middle, nearer it than any other project does.
+  // The three stand one distance from the group's icon in their ring's middle, along
+  // the crew's own plane, which tilts 42 degrees and leans -0.42 rad; every other
+  // project stands farther out.
   await expect
     .poll(() => {
-      const points = members.map((id) => middle(sun(id)));
-      const center = {
-        x: points.reduce((sum, p) => sum + p.x, 0) / 3,
-        y: points.reduce((sum, p) => sum + p.y, 0) / 3,
+      const center = middle(name.element());
+      const out = (id: string) => {
+        const { x, y } = middle(sun(id));
+        const [dx, dy] = [x - center.x, y - center.y];
+        return Math.hypot(
+          dx * Math.cos(-0.42) + dy * Math.sin(-0.42),
+          (dy * Math.cos(-0.42) - dx * Math.sin(-0.42)) / Math.cos((42 * Math.PI) / 180),
+        );
       };
-      const reach = points.map((point) => apart(point, center));
-      const next = Math.min(...others.map((id) => apart(middle(sun(id)), center)));
+      const reach = members.map(out);
+      const next = Math.min(...others.map(out));
       return Math.max(...reach) - Math.min(...reach) < 2 && next > Math.max(...reach);
     })
     .toBe(true);

@@ -99,6 +99,7 @@
     "src/renderer/src/character/crew/programs.ts",
     "src/renderer/src/character/crew/computers.ts",
     "src/renderer/src/character/crew/projectSeats.ts",
+    "src/renderer/src/character/crew/seatGlide.ts",
     "src/renderer/src/character/crew/crewGroups.ts",
     "src/renderer/src/character/crew/focusLight.ts",
     "src/renderer/src/character/crew/satellites.ts",

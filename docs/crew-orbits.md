@@ -230,35 +230,47 @@ By project, while a crewmate's summary is open, the light falls on its computer'
 
 ## Project seats
 
-Grouped by project, the groups sit on a long ellipse around the first mate with the shape of the crew box (`ComputerOrbits.setBox`, `character/crew/projectSeats.ts`; the captain: "Long eliptical instead of rectangle.
-Shape follows div box shape"), drawn as a faint dashed line (`paintProjectPath`).
+Grouped by project, the groups sit on one ring around the first mate that lies on the crew's own first orbital plane (`onRing` over `projectPlane`, `character/crew/projectSeats.ts`), so every ring on Home shares one tilt.
+The captain asked for it: "what it would look like if we stayed consistent with the upstream's orbit style".
 Grouped by computer, the stage keeps its two wings of at most five other computers.
 
+- **The ring fills the room.**
+  Only the ring round the first mate stretches, across and up and down apart, until its groups reach the crew box's edges (`ComputerOrbits.setBox`, `seatUnits`; the captain: "Stretched and still tilted.").
+  The groups on it keep their shape and size, and a resized window restretches it as it is dragged.
+- **Seats share the ring.**
+  `pack` finds the smallest ring on which neighbours keep today's gaps and none covers the first mate's own crew, then shares the spare room evenly.
+  Groups keep their order round it, the first at the top, so one joining or leaving glides the others along the ring and passes none.
+- **It travels.**
+  The ring turns 1.5 degrees a second, once in four minutes, the way the first crew orbit turns, and the ring inside each project group turns against it 1.75 times as fast (`ringTurn`), the crew orbits' own rule (`GROWING_RING.innerFasterShare`).
+  A group holds its exact place on the turning ring and glides only when the place it is given changes (`seatGlide.ts`).
+  The turn runs on the stage's clock, so it slows near the pointer and stops while one rests on a crewmate, a project's sun or a group's icon ("Slowing near the pointer and the crewmate summary"); reduced motion paints one still frame.
+- **Near and far.**
+  A group on the ring's far side draws its crew smaller and fainter by the amounts the first crew orbit uses, and nearer groups draw over farther ones.
+  Suns, group icons and names keep their size and their light at every depth.
 - **One page while it stays readable.**
   The scene shrinks to hold every group on one page before it takes a second (the captain's ask on INF-387: "instead of this needing two pages, I wonder if we can just scale things down and fit more objects on the screen").
+  Its fit counts a whole turn, so it never zooms while the ring travels.
   A page holds up to eight seats down to the scene's smallest size (`CLUSTER_LAYOUT.minFit`), and up to 16 (`SEATS_PER_PAGE`) while the scene keeps half its full size (`CROWDED_PAGE`).
   Names, suns and press targets keep their screen size while the orbits and shapes shrink, so below half size the names of a project's own crew would cover each other.
   A sun stands over the names its crew carry across it, so its key or icon always reads.
   Twelve projects with the crew of a busy home share one page in a window of 1200 by 800 and larger.
-- **A group keeps its slot** on the ellipse while it stays on the stage, on any page, so one joining or leaving moves no other, and Next projects then Previous projects bring every group back to its seat.
-  A group that one leaving brings onto the page takes the first free slot when its own is held (`claimSlots`).
-  A ninth or a thirteenth seat takes the longer list of slots, which turns the others by one step at most and takes none across the first mate.
-- **Seats give way in a crowded room.**
-  While the ring fits at full size, every group stands on its slot's own angle.
-  Where it would shrink, the groups beside a wide one move along the ellipse to make room for it, keeping their order (`seatUnits`), so the scene stays larger than it would with fixed angles.
-  An empty slot keeps the room of a project with one crewmate, so one joining there turns nobody.
+  Next projects then Previous projects bring every group back to its page and its order.
 
-`projectSeats.test.ts` holds a busy home on one page at three window sizes, every group clear of the others, a group joining a crowded room, and the second page past 16 seats.
+**The line** of the ring round the first mate, of each group's ring and of a program's own is one line (`ringLine.ts`, `ringLight`): short round-capped strokes, one screen pixel wide at any scene scale, that brighten evenly from 0.13 at the far end to 0.3 at the near one.
+
+`projectSeats.test.ts` holds a busy home on one page at three window sizes, every group clear of the others over a whole turn, the stretch into the room, and the second page past 16 seats.
+`ringLine.test.ts` holds the lines, and `tests/browser/crew-project-rest.test.ts` a rest by the pointer or Tab stopping the rings.
 
 ## Project groups
 
 A project group is a collection the person makes and saves: projects added by hand, GitHub organizations, each a shortcut that brings all its projects and later ones, and other groups, whose projects are its own too (the captain's INF-486: "we can manually create a collection of projects", with the answer "Several groups, and groups inside groups").
 Grouped by project, two or more projects of one group with crew draw together (their ask on INF-381).
-Their crews ring one center, 26 px of air between them and the first at the top (`organizationRing`), with a faint ring through their centers, a wash of light behind them and the group's icon in the middle, or beneath when the ring has no room for it (`organizationMarks.tsx`).
+Their crews travel a ring of their own on the crew's tilted plane, 26 px of air between them and the group's icon clear in the middle (`organizationRing`), with the ring's line through their centers and a wash of light behind them; the icon stands beneath when the ring has no room for it (`organizationMarks.tsx`).
+Only one ring of projects draws inside another: a group inside a group rings its own projects, never a ring of rings.
 Each project keeps its own sun, crew, summary and focus.
 
 - **One seat.**
-  The group takes one seat on the ellipse, the seat its first project with crew holds, so on a page it counts as one.
+  The group takes one seat on the ring round the first mate, the seat its first project with crew holds, so on a page it counts as one.
 - **What a group holds.**
   `ProjectGroups` (`src/core/workspace/projectGroups.ts`) is the one writer of the `project-groups` settings row.
   A project may be in several groups, and a group may hold groups, however deep; one that would end up inside itself is refused.
@@ -387,7 +399,7 @@ Before the galaxy's arm scale, a ring's radius is at least 40 px, wide enough fo
 `layoutProgram` places the parts in the order filed, evenly round their ring, the first ring turning one way and the second the other, so the running crewmates stay apart without a fan to widen.
 A remote computer's group draws at half the scene's size with its glyphs at nearly full size, so its layout asks for the same room on screen.
 In the galaxy the rings shrink with the first arm's glyphs, but never because of where the mark rides, so a part may pass beyond the window's edge or over another computer's crew.
-A part on the near half of its ring draws in front of the mark and its line brighter, 0.3 against 0.13 in the quiet color, 1 px.
+A part on the near half of its ring draws in front of the mark, and the ring's line brightens evenly from 0.13 at the far end to 0.3 at the near one in the quiet color, 1 px with round caps (`ringLight`), on the desktop, iPhone, iPad and Android apps.
 A live part's crewmate keeps its spark, solid, heat, label, summary and departure; once it has arrived it glides to its place on the springs a waiting crewmate's circle uses, without reserving angular space on the main orbit.
 A seated part never circles a blocker, and every wait arrow it has stays, to another part or a task outside its parent, so the arrows into a busy blocker count every live waiter.
 

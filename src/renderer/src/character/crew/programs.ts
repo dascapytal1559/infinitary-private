@@ -241,9 +241,14 @@ export function programFrames(
         const folded = { ...ring, radius: ring.radius * (1 - fold) };
         const line: ProgramFrame["rings"][number] = [];
         for (let i = 0; i <= RING_LINE_POINTS; i++) {
-          const at = ringPoint(folded, (i / RING_LINE_POINTS) * Math.PI * 2);
+          const theta = (i / RING_LINE_POINTS) * Math.PI * 2;
+          const at = ringPoint(folded, theta);
           const p = project({ x: root.x + at.x, y: root.y + at.y, depth: root.depth }, root.radius);
-          line.push({ x: p.x * (1 - fall), y: p.y * (1 - fall), near: at.z > 0 });
+          line.push({
+            x: p.x * (1 - fall),
+            y: p.y * (1 - fall),
+            near: (1 + Math.sin(theta)) / 2,
+          });
         }
         lines.push(line);
       }

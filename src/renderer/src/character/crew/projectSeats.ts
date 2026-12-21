@@ -1,19 +1,32 @@
 import type { CLUSTER_LAYOUT } from "./computers";
-import { DEFAULT_ORBIT } from "./orbit";
-import { formationRadius } from "./orbitalPlanes";
+import { CROWDED_PLANES, GROWING_RING, projectPlane } from "./orbitalPlanes";
 
 /**
  * Where the groups sit while the crew are grouped by project
- * (docs/crew-orbits.md, "Project seats"): how many seats a page holds, which
- * slot of the ellipse each takes and how far out the ellipse stands. Pure.
+ * (docs/crew-orbits.md, "Project seats"): every ring lies on the crew's own
+ * first plane, how far out it stands, how its seats share it, how far it is
+ * stretched to fill the room and how many seats a page holds. Pure.
  */
 
 type Layout = typeof CLUSTER_LAYOUT;
-export type Point = { x: number; y: number };
-/** One seat on the ellipse: a project's group, or an organization's whole ring of them. */
+/** One seat on the ring round the first mate: a project's group, or an organization's whole ring of them. */
 export type SeatUnit = { id: string; radius: number };
 /** The room the stage has, px. */
 export type SeatBox = { width: number; height: number };
+
+const DEG = Math.PI / 180;
+/** The ring round the first mate turns this fast, degrees a second: once in four minutes. */
+const TOP_DEG_PER_SEC = 1.5;
+
+/**
+ * How far each ring has turned after `turned` seconds of travel, radians: the
+ * ring round the first mate the way the crew's first orbit does, and a ring
+ * inside it against it and faster, by the crew orbits' own rule.
+ */
+export const ringTurn = {
+  top: (turned: number) => -turned * TOP_DEG_PER_SEC * DEG,
+  group: (turned: number) => turned * TOP_DEG_PER_SEC * (1 + GROWING_RING.innerFasterShare) * DEG,
+} as const;
 
 /** The most seats one page holds, whatever the room. */
 export const SEATS_PER_PAGE = 16;
@@ -27,220 +40,151 @@ export const CROWDED_PAGE = {
   minFit: 0.5,
 } as const;
 
-/**
- * The slots, degrees of the ellipse's parametric angle (0 is right, 90 is
- * down), by how many the page needs. Each list keeps the order of sides of
- * the one before it, so a ninth or a thirteenth seat turns the others by at
- * most a step and takes none across the first mate.
- */
-const SLOTS = [
-  [0, 180, 45, 225, 135, 315, 90, 270],
-  [0, 180, 30, 210, 150, 330, 90, 270, 60, 240, 120, 300],
-  [0, 180, 45, 225, 135, 315, 90, 270, 67.5, 247.5, 112.5, 292.5, 22.5, 202.5, 157.5, 337.5],
-] as const;
-
-/** Between two crews in an organization's ring, scene px. */
+/** Between two crews in an organization's ring, and between the widest and the icon's seat in its middle, scene px. */
 const ORGANIZATION_GAP_PX = 26;
+const ORGANIZATION_MIDDLE_PX = 28;
+
+/** How far a circle of radius 1 on the plane reaches across and up or down the screen. */
+export const RING_REACH = (() => {
+  const { node, inclination } = CROWDED_PLANES[0];
+  const flat = Math.cos(inclination * DEG);
+  return {
+    x: Math.hypot(Math.cos(node), flat * Math.sin(node)),
+    y: Math.hypot(Math.sin(node), flat * Math.cos(node)),
+  };
+})();
+
+/** The point at `angle` on a ring round its own middle, and how near the viewer it is: 0 the far end, 1 the near one. */
+export function onRing(angle: number, radius: number): { x: number; y: number; near: number } {
+  const { x, y } = projectPlane(0, angle, radius);
+  return { x, y, near: (1 + Math.sin(angle)) / 2 };
+}
+
+const HALVINGS = 50;
 
 /**
- * The small ring an organization's crews share, the first at the top: how far
- * each center stands from the middle, how far the whole reaches, how far
- * straight down it does, and each center. The smallest on which no two crews
- * come closer than the gap; one crew alone sits in the middle.
+ * The smallest ring on which neighbours `radii` wide keep `gap`, never
+ * smaller than `clear`, and each one's angle on it: the first at the top, the
+ * others after it in order, the room to spare shared evenly.
+ */
+function pack(
+  radii: readonly number[],
+  gap: number,
+  clear: number,
+): { ring: number; angles: number[] } {
+  const n = radii.length;
+  if (n < 2) return { ring: clear, angles: radii.map(() => -Math.PI / 2) };
+  const apart = radii.map((radius, i) => radius + (radii[(i + 1) % n] ?? 0) + gap);
+  const steps = (ring: number) => apart.map((d) => 2 * Math.asin(Math.min(1, d / (2 * ring))));
+  const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);
+  let small = Math.max(clear, ...apart.map((d) => d / 2));
+  let ring = small;
+  if (sum(steps(small)) > 2 * Math.PI) {
+    // A chord is at least 2/pi of its arc, so the neighbours always fit a ring this size.
+    ring = Math.max(small, sum(apart) / 4);
+    for (let i = 0; i < HALVINGS; i++) {
+      const middle = (small + ring) / 2;
+      if (sum(steps(middle)) > 2 * Math.PI) small = middle;
+      else ring = middle;
+    }
+  }
+  const taken = steps(ring);
+  const spare = (2 * Math.PI - sum(taken)) / n;
+  let angle = -Math.PI / 2;
+  const angles = taken.map((step) => {
+    const at = angle;
+    angle += step + spare;
+    return at;
+  });
+  return { ring, angles };
+}
+
+/**
+ * The ring an organization's crews share: how far each center stands from the
+ * middle, how far the whole reaches along the plane, how far straight down the
+ * screen it does over a whole turn, and each crew's angle. One crew alone sits
+ * in the middle.
  */
 export function organizationRing(radii: readonly number[]): {
   ring: number;
   reach: number;
   below: number;
-  at: Point[];
+  angles: number[];
 } {
-  const n = radii.length;
-  let ring = 0;
-  for (let i = 0; i < n; i++)
-    for (let j = i + 1; j < n; j++) {
-      const apart = (radii[i] ?? 0) + (radii[j] ?? 0) + ORGANIZATION_GAP_PX;
-      ring = Math.max(ring, apart / (2 * Math.sin((Math.PI * Math.min(j - i, n - j + i)) / n)));
-    }
-  const at = radii.map((_, i) => {
-    const angle = ((i / n) * 2 - 0.5) * Math.PI;
-    return { x: ring * Math.cos(angle), y: ring * Math.sin(angle) };
-  });
-  return {
-    ring,
-    reach: ring + Math.max(0, ...radii),
-    below: Math.max(ring, ...at.map(({ y }, i) => y + (radii[i] ?? 0))),
-    at,
-  };
+  const widest = Math.max(0, ...radii);
+  const { ring, angles } =
+    radii.length < 2
+      ? { ring: 0, angles: radii.map(() => 0) }
+      : pack(radii, ORGANIZATION_GAP_PX, widest + ORGANIZATION_MIDDLE_PX);
+  const reach = ring + widest;
+  return { ring, reach, below: reach * RING_REACH.y, angles };
 }
 
-/**
- * Each unit's slot: the one it holds in `kept`, claimed in the units' order,
- * else the first free one. One already here so keeps its slot ahead of one
- * come from a later page that finds it taken.
- */
-export function claimSlots(
-  units: readonly SeatUnit[],
-  kept: ReadonlyMap<string, number>,
-): Map<string, number> {
-  const slots = new Map<string, number>();
-  const taken = new Set<number>();
-  for (const { id } of units) {
-    const slot = kept.get(id);
-    if (slot === undefined || taken.has(slot)) continue;
-    taken.add(slot);
-    slots.set(id, slot);
-  }
-  for (const { id } of units) {
-    if (slots.has(id)) continue;
-    let slot = 0;
-    while (taken.has(slot)) slot++;
-    taken.add(slot);
-    slots.set(id, slot);
-  }
-  return slots;
-}
-
-/** The seats of one page: the ellipse's half axes, each unit's center, and the share of its size the scene keeps. */
-type Seating = { a: number; b: number; at: Map<string, Point>; fit: number };
+/** One page's seats on the ring round the first mate. */
+export type Seating = {
+  /** The ring's radius across and up and down the screen, px: the packed ring's, each stretched to fill the room. */
+  across: number;
+  down: number;
+  /** Each unit's angle on the ring, before it turns. */
+  angles: Map<string, number>;
+  /** The share of its size the scene keeps. */
+  fit: number;
+  /** How far the scene reaches over a whole turn, clear air included, px. */
+  halfWidth: number;
+  halfHeight: number;
+};
 /** What a seating is worked out from besides its units. */
 export type SeatRoom = {
   /** The home formation's edge, which every seat clears, px. */
   homeEdge: number;
-  /** The ellipse's width over its height. */
-  aspect: number;
-  /** Null before the stage has measured itself: then nothing shrinks. */
+  /** Null before the stage has measured itself: then nothing shrinks or stretches. */
   box: SeatBox | null;
   layout: Layout;
 };
 
-/** Sweeps of `giveWay`: past these a ring still too tight counts as too small. */
-const SWEEPS = 60;
-/** How near a gap counts as kept, scene px. */
-const CLOSE_PX = 0.5;
-const HALVINGS = 14;
-
 /**
- * Where each unit of one page sits. On its slot, on the smallest ellipse of
- * the box's shape that keeps every gap, while the scene fits the room at its
- * full size. When that ellipse would shrink the scene, seats next to a wide
- * unit give way along the ring instead, and only as far as the smaller ellipse
- * needs: fixed slots keep a one-crew project as much room as a whole
- * organization, so the ring would shrink round empty stretches. An empty slot
- * keeps a one-crew project's room, so one joining or leaving turns nobody.
+ * Where each unit of one page sits: in order round one ring on the crew's
+ * plane. The scene's fit counts the reach of a whole turn, so it never zooms
+ * while the ring turns; then the ring alone stretches, across and up and down,
+ * into the room that is left, and the groups on it keep their shape.
  */
 export function seatUnits(
   units: readonly SeatUnit[],
-  slots: ReadonlyMap<string, number>,
-  { homeEdge, aspect, box, layout }: SeatRoom,
+  { homeEdge, box, layout }: SeatRoom,
   pager = 0,
 ): Seating {
-  // The highest slot held, not the count, picks the list: one leaving then turns nobody.
-  const highest = Math.max(0, ...units.map(({ id }) => slots.get(id) ?? 0));
-  const list = SLOTS.find((angles) => highest < angles.length) ?? SLOTS[2];
-  const held = new Map(units.map((unit) => [slots.get(unit.id) ?? 0, unit]));
-  const ring = list
-    .map((degrees, slot) => ({
-      id: held.get(slot)?.id,
-      radius: held.get(slot)?.radius ?? formationRadius(1) * layout.sizeShare,
-      angle: (degrees * Math.PI) / 180,
-    }))
-    .sort((p, q) => p.angle - q.angle);
-  const slotted = ring.map(({ angle }) => angle);
-  const point = (k: number, angle: number): Point => ({
-    x: k * aspect * Math.cos(angle),
-    y: k * Math.sin(angle),
-  });
-  const gap = layout.gapPx + layout.stackPx;
-  const apart = (i: number, j: number) => (ring[i]?.radius ?? 0) + (ring[j]?.radius ?? 0) + gap;
-  const off = (p: Point, q: Point) => Math.hypot(p.x - q.x, p.y - q.y);
-
-  let slotK = 0;
-  slotted.forEach((angle, i) => {
-    if (!ring[i]?.id) return;
-    const p = point(1, angle);
-    slotK = Math.max(
-      slotK,
-      (homeEdge + layout.gapPx + (ring[i]?.radius ?? 0)) / Math.hypot(p.x, p.y),
-    );
-    for (let j = 0; j < i; j++)
-      if (ring[j]?.id) slotK = Math.max(slotK, apart(i, j) / off(p, point(1, slotted[j] ?? 0)));
-  });
-
-  /** The angles nearest the slots that keep every gap on an ellipse `k` high, or null when it is too small. */
-  const giveWay = (k: number): number[] | null => {
-    const angles = [...slotted];
-    const n = angles.length;
-    for (let sweep = 0; sweep < SWEEPS; sweep++) {
-      let moved = false;
-      for (let i = 0; i < n; i++) {
-        const j = (i + 1) % n;
-        const p = angles[i] ?? 0;
-        const q = angles[j] ?? 0;
-        const short = apart(i, j) - off(point(k, p), point(k, q));
-        if (short <= CLOSE_PX / 2) continue;
-        moved = true;
-        const middle = (p + q + (j === 0 ? 2 * Math.PI : 0)) / 2;
-        const perRadian = k * Math.hypot(aspect * Math.sin(middle), Math.cos(middle));
-        angles[i] = p - short / perRadian / 2;
-        angles[j] = q + short / perRadian / 2;
-      }
-      if (!moved) break;
-    }
-    const at = angles.map((angle) => point(k, angle));
-    const kept = at.every(
-      (p, i) =>
-        (!ring[i]?.id ||
-          Math.hypot(p.x, p.y) + CLOSE_PX >= homeEdge + layout.gapPx + (ring[i]?.radius ?? 0)) &&
-        at.slice(0, i).every((q, j) => off(p, q) + CLOSE_PX >= apart(i, j)),
-    );
-    return kept ? angles : null;
-  };
-  /** The share of its size the scene keeps, as `frameScene` fits it. */
-  const fitOf = (k: number, angles: readonly number[]): number => {
-    if (!box) return 1;
-    let left = homeEdge;
-    let right = homeEdge;
-    let half = homeEdge;
-    angles.forEach((angle, i) => {
-      if (!ring[i]?.id) return;
-      const { x, y } = point(k, angle);
-      const radius = ring[i]?.radius ?? 0;
-      const across = radius * (1 + DEFAULT_ORBIT.idleOffset) + layout.glyphPx + layout.sideMarginPx;
-      left = Math.max(left, across - x);
-      right = Math.max(right, across + x);
-      half = Math.max(half, Math.abs(y) + radius + layout.endMarginPx);
-    });
-    return Math.min(1, box.width / (left + right), box.height / (2 * (half + pager)));
-  };
-
-  let best = { k: slotK, angles: slotted, fit: fitOf(slotK, slotted) };
-  if (best.fit < 1) {
-    let small = 0;
-    let large = slotK;
-    for (let n = 0; n < HALVINGS; n++) {
-      const k = (small + large) / 2;
-      const angles = giveWay(k);
-      if (!angles) {
-        small = k;
-        continue;
-      }
-      const fit = fitOf(k, angles);
-      if (fit >= best.fit) best = { k, angles, fit };
-      // Full size reached: no seat gives way further than that takes.
-      if (fit >= 1) small = k;
-      else large = k;
-    }
-  }
+  const radii = units.map((unit) => unit.radius);
+  const widest = Math.max(0, ...radii);
+  const { ring, angles } = pack(
+    radii,
+    layout.gapPx + layout.stackPx,
+    homeEdge + layout.gapPx + widest,
+  );
+  const beside = widest * RING_REACH.x + layout.glyphPx + layout.sideMarginPx;
+  const under = widest * RING_REACH.y + layout.endMarginPx + pager;
+  const x = ring * RING_REACH.x;
+  const y = ring * RING_REACH.y;
+  const fit = box ? Math.min(1, box.width / 2 / (x + beside), box.height / 2 / (y + under)) : 1;
+  const drawn = Math.max(layout.minFit, fit);
+  const halfWidth = Math.max(x + beside, box ? box.width / 2 / drawn : 0);
+  const halfHeight = Math.max(y + under, box ? box.height / 2 / drawn : 0);
   return {
-    a: best.k * aspect,
-    b: best.k,
-    at: new Map(
-      ring.flatMap(({ id }, i) =>
-        id === undefined ? [] : [[id, point(best.k, best.angles[i] ?? 0)] as const],
-      ),
-    ),
-    fit: best.fit,
+    across: (ring * (halfWidth - beside)) / x,
+    down: (ring * (halfHeight - under)) / y,
+    angles: new Map(units.map((unit, i) => [unit.id, angles[i] ?? 0])),
+    fit,
+    halfWidth,
+    halfHeight,
   };
+}
+
+/** The point at `angle` on a seating's ring, from the first mate's center. */
+export function onSeating(
+  { across, down }: Pick<Seating, "across" | "down">,
+  angle: number,
+): { x: number; y: number; near: number } {
+  const { x, y, near } = onRing(angle, 1);
+  return { x: x * across, y: y * down, near };
 }
 
 /**
@@ -250,16 +194,12 @@ export function seatUnits(
  * `CROWDED_PAGE.minFit`. Before the stage has measured its room, only the
  * count bounds a page.
  */
-export function seatPages(
-  units: readonly SeatUnit[],
-  kept: ReadonlyMap<string, number>,
-  room: SeatRoom,
-): SeatUnit[][] {
+export function seatPages(units: readonly SeatUnit[], room: SeatRoom): SeatUnit[][] {
   const take = (from: number, pager: number): SeatUnit[] => {
     for (let n = Math.min(SEATS_PER_PAGE, units.length - from); n > 1; n--) {
       const page = units.slice(from, from + n);
       const floor = n > CROWDED_PAGE.past ? CROWDED_PAGE.minFit : room.layout.minFit;
-      if (seatUnits(page, claimSlots(page, kept), room, pager).fit >= floor) return page;
+      if (seatUnits(page, room, pager).fit >= floor) return page;
     }
     return units.slice(from, from + 1);
   };

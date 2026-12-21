@@ -14,6 +14,7 @@ import { applyCrewEvent } from "./crewSignal";
 import { lightFrame, OUT_OF_FOCUS_LIGHT, restedLight } from "./focusLight";
 import type { OrbitFrame } from "./orbit";
 import { SEATS_PER_PAGE } from "./projectSeats";
+import { sceneReach } from "./sceneFrame";
 
 // Grouping the crew animation (docs/crew-orbits.md, "Grouping the crew"), as
 // the captain approved it on INF-6955: the middle ring holds the only project
@@ -284,61 +285,68 @@ describe("the stage grouped by project", () => {
 
     model.setBox(640, 400);
     expect(model.pages).toBe(2);
-    expect(onPage(0).groups.slice(1)).toEqual(names.slice(0, 8));
-    expect(onPage(1).groups.slice(1)).toEqual(names.slice(8));
+    expect(onPage(0).groups.slice(1)).toEqual(names.slice(0, 9));
+    expect(onPage(1).groups.slice(1)).toEqual(names.slice(9));
     const drawn = new Set([...onPage(0).crew, ...onPage(1).crew]);
     expect([...drawn].sort()).toEqual(names.map((name) => `${name}-home`).sort());
   });
 
-  // The captain: "Long eliptical instead of rectangle. Shape follows div box
-  // shape". Eight groups sit on an ellipse whose width over height is the box's.
-  it("seats eight project groups on an ellipse that takes the box's shape, clear of each other", () => {
-    const names = ["a", "b", "c", "d", "e", "f", "g", "h"];
-    let lastModel: ComputerOrbits | undefined;
-    const seats = (width: number, height: number) => {
-      const model = stage(
-        names.map((name) => `${name}-home`),
-        null,
-        {
-          ...input(),
-          projects: names.map((name) => ({ id: name, name, builtIn: false })),
-          projectOf: (id) => id.replace(/-home$/, ""),
-        },
-      );
-      model.setBox(width, height);
-      model.update(0, true);
-      lastModel = model;
-      return model.clusters().filter((c) => c.id !== HOME_COMPUTER);
+  // The approved plan for the tilted ring: it turns once in four minutes, 1.5
+  // degrees a second the way the crew's own orbit does, a group's ring against
+  // it 1.75 times as fast, the scene's size counts the whole turn "so no zoom
+  // while moving", and reduced motion is one still frame.
+  it("turns the ring at its own pace without zooming, a group's ring against it, and holds still under reduced motion", () => {
+    const names = ["a", "b", "c", "d", "e"];
+    const pair = { id: "github.com/pair", name: "Pair" };
+    const model = stage(
+      names.map((name) => `${name}-home`),
+      null,
+      {
+        ...input(),
+        projects: names.map((name) => ({
+          id: name,
+          name,
+          builtIn: false,
+          ...(name < "c" ? { organization: pair } : {}),
+        })),
+        projectOf: (id) => id.replace(/-home$/, ""),
+      },
+    );
+    model.setBox(1792, 848);
+    /** Degrees round a ring on the crew's plane, which tilts 42 degrees and leans -0.42 rad. */
+    const degrees = (x: number, y: number) =>
+      (Math.atan2(
+        (y * Math.cos(-0.42) - x * Math.sin(-0.42)) / Math.cos((42 * Math.PI) / 180),
+        x * Math.cos(-0.42) + y * Math.sin(-0.42),
+      ) *
+        180) /
+      Math.PI;
+    const read = (now: number, settled = false) => {
+      const frame = model.update(now, settled);
+      const at = (id: string) => {
+        const found = model.clusters().find((c) => c.id === `project:${id}`);
+        if (!found) throw new Error(`${id} is not on the stage`);
+        return found;
+      };
+      const [path, mark] = [frame.projectPath, frame.organizations?.[0]];
+      if (!path || !mark) throw new Error("no ring was drawn");
+      return {
+        ring: degrees(at("c").x / path.across, at("c").y / path.down),
+        group: degrees(at("a").x - mark.x, at("a").y - mark.y),
+        scene: { ...frame.scene, ...sceneReach(frame) },
+      };
     };
-    const spread = (list: Array<{ x: number; y: number; radius: number }>) => ({
-      x: Math.max(...list.map((c) => Math.abs(c.x))),
-      y: Math.max(...list.map((c) => Math.abs(c.y))),
-    });
-    const wide = seats(1600, 640);
-    const wideModel = lastModel as ComputerOrbits;
-    const tall = seats(640, 1600);
-    expect(wide).toHaveLength(8);
-    // The drawn line (the captain: "Draw the line where projects should be
-    // scattered around the central tesseract") is the ellipse every seat is on.
-    const path = wideModel.update(0, true).projectPath;
-    expect(path?.a).toBeCloseTo((path?.b ?? 0) * 2.5, 1);
-    for (const c of wide)
-      expect((c.x / (path?.a ?? 1)) ** 2 + (c.y / (path?.b ?? 1)) ** 2).toBeCloseTo(1, 1);
-    // The ellipse's long axis lies along the box's long side: 4:1 and 1:4 boxes
-    // hit the aspect clamp's 4, so the seats' reach keeps that ratio.
-    expect(spread(wide).x / spread(wide).y).toBeGreaterThan(2);
-    expect(spread(tall).y / spread(tall).x).toBeGreaterThan(1.5);
-    // No two groups overlap, and none touches the first mate's formation.
-    for (const list of [wide, tall]) {
-      for (const [i, c] of list.entries()) {
-        expect(Math.hypot(c.x, c.y)).toBeGreaterThan(c.radius + 150);
-        for (const other of list.slice(i + 1)) {
-          expect(Math.hypot(c.x - other.x, c.y - other.y)).toBeGreaterThanOrEqual(
-            c.radius + other.radius,
-          );
-        }
-      }
-    }
+    const start = read(0, true);
+    const scenes = new Set([JSON.stringify(start.scene)]);
+    for (let now = 50; now < 20_000; now += 50) scenes.add(JSON.stringify(read(now).scene));
+    const end = read(20_000);
+    expect(scenes.size).toBe(1);
+    const turned = (from: number, to: number) => ((to - from + 540) % 360) - 180;
+    expect(turned(start.ring, end.ring)).toBeCloseTo(-30, 6);
+    expect(turned(start.group, end.group)).toBeCloseTo(52.5, 6);
+    const still = read(30_000, true);
+    expect(still.ring).toBeCloseTo(end.ring, 9);
+    expect(still.group).toBeCloseTo(end.group, 9);
   });
 
   it("keeps a starting crewmate on its computer's group until the board names its project", () => {
@@ -565,11 +573,27 @@ describe("the stage grouped by project", () => {
     const lastOtherCrew = frame.crew.findLastIndex((c) => !isHome(c.computerId));
     expect(firstHomeCrew).toBeGreaterThan(lastOtherCrew);
     expect(lastOtherCrew).toBeGreaterThanOrEqual(0);
-    // Within each side, crew remain ordered far to near.
-    const otherDepths = frame.crew.slice(0, firstHomeCrew).map((c) => c.depth);
-    const homeDepths = frame.crew.slice(firstHomeCrew).map((c) => c.depth);
-    expect(otherDepths).toEqual([...otherDepths].sort((a, b) => a - b));
-    expect(homeDepths).toEqual([...homeDepths].sort((a, b) => a - b));
+    // The approved plan for the tilted ring draws "nearer projects over farther
+    // ones": website sits first, at the far end, and shop at the near one.
+    const others = frame.crew.slice(0, firstHomeCrew);
+    expect(others.map((c) => c.computerId)).toEqual([
+      "project:website",
+      "project:website",
+      "project:shop",
+      "project:shop",
+    ]);
+    // "Crew on a far project draw smaller and fainter, by the amounts upstream
+    // uses for its own crew": 0.84 to 1.16 of their size, 0.68 to 1 of their light.
+    const own = (c: (typeof others)[number]) => 23 * (0.84 + 0.32 * c.depth);
+    expect(others.map((c) => c.size / own(c)).map((share) => Number(share.toFixed(4)))).toEqual([
+      0.84, 0.84, 1.16, 1.16,
+    ]);
+    expect(others.map((c) => c.groupLight ?? 1)).toEqual([0.68, 0.68, 1, 1]);
+    // Within a group and round the first mate, crew remain ordered far to near.
+    for (const crew of [others.slice(0, 2), others.slice(2), frame.crew.slice(firstHomeCrew)]) {
+      const depths = crew.map((c) => c.depth);
+      expect(depths).toEqual([...depths].sort((a, b) => a - b));
+    }
     // Programs carry their group id and follow the same order.
     const firstHomeProg = frame.programs.findIndex((p) => isHome(p.computerId));
     const lastOtherProg = frame.programs.findLastIndex((p) => !isHome(p.computerId));
@@ -627,105 +651,120 @@ describe("a project joining the stage grouped by project", () => {
     model.setPlacement(`${project}-1`, null);
     model.spawn(`${project}-1`, "working", now);
   }
+  // Four seconds for a spark to land or a crewmate to fall home, then a still
+  // frame, in which every group stands exactly on the ring as it has turned.
   function settle(model: ComputerOrbits, from: number): number {
     for (let now = from; now <= from + 4000; now += 16) model.update(now);
+    model.update(from + 4016, true);
     return from + 4016;
   }
-  const seats = (model: ComputerOrbits) =>
-    Object.fromEntries(
-      model
-        .clusters()
-        .filter((cluster) => cluster.id !== HOME_COMPUTER)
-        .map((cluster) => [cluster.id.slice("project:".length), { x: cluster.x, y: cluster.y }]),
-    );
-  // Settled springs still close the last fraction of a pixel.
-  const expectAt = (seat: { x: number; y: number } | undefined, at: { x: number; y: number }) => {
-    expect(seat?.x).toBeCloseTo(at.x, 1);
-    expect(seat?.y).toBeCloseTo(at.y, 1);
+  const groups = (model: ComputerOrbits) =>
+    model
+      .clusters()
+      .filter((cluster) => cluster.id !== HOME_COMPUTER)
+      .map((cluster) => ({ ...cluster, id: cluster.id.slice("project:".length) }));
+  /** The page's groups in the order they stand round the ring, from the first of `from` still there. */
+  const round = (model: ComputerOrbits, from: string) => {
+    const path = model.update(settledAt, true).projectPath;
+    if (!path) throw new Error("no ring was drawn");
+    // On the ring unstretched and laid flat: the plan's lean of -0.42 rad and tilt of 42 degrees.
+    const angle = ({ x, y }: { x: number; y: number }) => {
+      const [u, v] = [x / path.across, y / path.down];
+      return Math.atan2(
+        (v * Math.cos(-0.42) - u * Math.sin(-0.42)) / Math.cos((42 * Math.PI) / 180),
+        u * Math.cos(-0.42) + v * Math.sin(-0.42),
+      );
+    };
+    const order = groups(model)
+      .sort((p, q) => angle(p) - angle(q))
+      .map(({ id }) => id);
+    const first = order.indexOf(from);
+    return [...order.slice(first), ...order.slice(0, first)];
   };
+  let settledAt = 0;
 
-  // INF-161's rule, on the ellipse: a group keeps its side and its slot when
-  // another project joins or leaves, so none crosses the first mate.
-  it("keeps every group in its slot on the ellipse when another joins or leaves", () => {
+  // The approved plan for the tilted ring: "Their order round the ring still
+  // holds" when another project joins or leaves.
+  it("keeps the groups' order round the ring when another joins or leaves", () => {
     const model = crewed(["website", "shop", "studio", "billing"]);
-    let now = settle(model, 16);
-    const before = seats(model);
-    expect(Object.keys(before).sort()).toEqual(["billing", "shop", "studio", "website"]);
+    settledAt = settle(model, 16);
+    const kept = round(model, "website");
+    expect([...kept].sort()).toEqual(["billing", "shop", "studio", "website"]);
 
-    start(model, "docs", now);
-    now = settle(model, now);
-    const joined = seats(model);
-    const quadrant = (p?: { x: number; y: number }) => [Math.sign(p?.x ?? 0), Math.sign(p?.y ?? 0)];
-    for (const id of ["website", "shop", "studio", "billing"])
-      expect(quadrant(joined[id])).toEqual(quadrant(before[id]));
-    expect(Object.keys(joined)).toContain("docs");
+    start(model, "docs", settledAt);
+    settledAt = settle(model, settledAt);
+    const joined = round(model, "website");
+    expect(joined.filter((id) => id !== "docs")).toEqual(kept);
+    expect(joined).toContain("docs");
 
-    model.leave("shop-1", "home", now);
-    settle(model, now);
-    const left = seats(model);
-    expect(left.shop).toBeUndefined();
-    for (const id of ["website", "studio", "billing", "docs"])
-      expect(quadrant(left[id])).toEqual(quadrant(joined[id]));
+    model.leave("shop-1", "home", settledAt);
+    settledAt = settle(model, settledAt);
+    expect(round(model, "website")).toEqual(joined.filter((id) => id !== "shop"));
   });
 
+  // The rule a full page keeps: a project joining it goes on the next page,
+  // and Next projects then Previous projects bring the full one back as it was.
   it("seats a project joining a full page on the next page, leaving the full one as it was", () => {
     const full = ADDED.filter((id) => id !== "docs").slice(0, SEATS_PER_PAGE);
     const model = crewed(full);
-    let now = settle(model, 16);
-    const before = seats(model);
-    expect(Object.keys(before)).toHaveLength(SEATS_PER_PAGE);
+    settledAt = settle(model, 16);
+    const before = round(model, "website");
+    expect(before).toHaveLength(SEATS_PER_PAGE);
     expect(model.pages).toBe(1);
 
+    start(model, "docs", settledAt);
+    settledAt = settle(model, settledAt);
+    expect(model.pages).toBe(2);
+    expect(round(model, "website")).toEqual(before);
+    model.setPage(1);
+    settledAt = settle(model, settledAt);
+    expect(groups(model).map(({ id }) => id)).toEqual(["docs"]);
+    model.setPage(0);
+    settledAt = settle(model, settledAt);
+    expect(round(model, "website")).toEqual(before);
+  });
+
+  // A project leaving a full page lets the next page's first one in, after
+  // those already there, also while the next page is the one on the stage.
+  it("keeps the order of the groups that stayed when one leaves while the next page shows", () => {
+    const model = crewed(ADDED);
+    settledAt = settle(model, 16);
+    const stayed = round(model, "website").filter((id) => id !== "docs");
+    model.setPage(1);
+    settledAt = settle(model, settledAt);
+    expect(groups(model).map(({ id }) => id)).toEqual(["analytics", "calendar", "photos"]);
+
+    model.leave("docs-1", "home", settledAt);
+    settledAt = settle(model, settledAt);
+    model.setPage(0);
+    settledAt = settle(model, settledAt);
+    expect(round(model, "website")).toEqual([...stayed, "analytics"]);
+  });
+
+  // The captain's order for the ring: a slow travel that never jumps. A glide
+  // to a new place carries on from where the group stood, the ring turning on.
+  it("glides each group to its new place when another joins, never jumping", () => {
+    const model = crewed(["website", "shop", "studio", "billing"]);
+    let now = settle(model, 16);
+    let last = new Map(groups(model).map((c) => [c.id, c]));
     start(model, "docs", now);
-    now = settle(model, now);
-    expect(model.pages).toBe(2);
-    expect(seats(model)).toEqual(before);
-    model.setPage(1);
-    settle(model, now);
-    expect(Object.keys(seats(model))).toEqual(["docs"]);
-  });
-
-  // FORK.md's "Project groups hold their wings": a group keeps its side,
-  // which the goodnight review of INF-161's change found lost on Next
-  // projects and Previous projects. Docs leaving lets analytics, from the
-  // second page, take its seat on the first.
-  it("brings every group back to its seat after Next projects and Previous projects", () => {
-    const model = crewed(ADDED);
-    let now = settle(model, 16);
-    model.leave("docs-1", "home", now);
-    now = settle(model, now);
-    const before = seats(model);
-    expect(Object.keys(before)).toContain("analytics");
-    expect(model.pages).toBe(2);
-
-    model.setPage(1);
-    now = settle(model, now);
-    model.setPage(0);
-    settle(model, now);
-    const back = seats(model);
-    expect(Object.keys(back).sort()).toEqual(Object.keys(before).sort());
-    for (const [id, seat] of Object.entries(before)) expectAt(back[id], seat);
-  });
-
-  // Analytics sat in the second page's first slot; coming to the first page
-  // it finds that slot held, so it takes the one docs left.
-  it("keeps every group that stayed in its seat when one leaves while the next page shows", () => {
-    const model = crewed(ADDED);
-    let now = settle(model, 16);
-    const { docs, ...stayed } = seats(model);
-    if (!docs) throw new Error("docs had no seat on the first page");
-    model.setPage(1);
-    now = settle(model, now);
-    expect(Object.keys(seats(model))).toEqual(["analytics", "calendar", "photos"]);
-
-    model.leave("docs-1", "home", now);
-    now = settle(model, now);
-    model.setPage(0);
-    settle(model, now);
-    const back = seats(model);
-    expect(Object.keys(back).sort()).toEqual([...Object.keys(stayed), "analytics"].sort());
-    for (const [id, seat] of Object.entries(stayed)) expectAt(back[id], seat);
-    expectAt(back.analytics, docs);
+    let farthest = 0;
+    let moved = 0;
+    for (const end = now + 3000; now < end; ) {
+      now += 16;
+      model.update(now);
+      const next = new Map(groups(model).map((c) => [c.id, c]));
+      for (const [id, c] of next) {
+        const was = last.get(id);
+        if (!was) continue;
+        const step = Math.hypot(c.x - was.x, c.y - was.y);
+        farthest = Math.max(farthest, step);
+        moved += step;
+      }
+      last = next;
+    }
+    expect(moved).toBeGreaterThan(100);
+    expect(farthest).toBeLessThan(15);
   });
 });
 
@@ -763,8 +802,14 @@ describe("projects of one organization", () => {
     const [first, second] = [at(model, "wholesale"), at(model, "returns")];
     expect(first.y).toBeLessThan(mark.y);
     expect(second.y).toBeGreaterThan(mark.y);
-    for (const { x, y } of [first, second])
-      expect(Math.hypot(x - mark.x, y - mark.y)).toBeCloseTo(mark.ring, 3);
+    // A circle on the crew's own plane: laid flat, by its lean of -0.42 rad
+    // and its tilt of 42 degrees, both centers stand the ring's radius out.
+    for (const { x, y } of [first, second]) {
+      const [dx, dy] = [x - mark.x, y - mark.y];
+      const along = dx * Math.cos(-0.42) + dy * Math.sin(-0.42);
+      const up = (dy * Math.cos(-0.42) - dx * Math.sin(-0.42)) / Math.cos((42 * Math.PI) / 180);
+      expect(Math.hypot(along, up)).toBeCloseTo(mark.ring, 3);
+    }
     for (const id of ["website", "shop"]) {
       const other = at(model, id);
       expect(Math.hypot(other.x - mark.x, other.y - mark.y)).toBeGreaterThan(

@@ -40,7 +40,7 @@ import { BATCH_GATE } from "@shared/batchGate";
 import type { Slot } from "@shared/modelSlots";
 import { noise1, TAU } from "../face";
 import { FLICKER_TUNING, filamentWaver } from "../flicker";
-import { CONSTELLATION } from "./constellation";
+import { CONSTELLATION, ringLight } from "./constellation";
 import { FIXED_STARS } from "./fixedStars";
 import type { DustMote } from "./largeFleet";
 import type { CrewmateFrame, DependencyLink, PacketFrame, ProgramFrame } from "./orbit";
@@ -225,7 +225,7 @@ function mix(a: Rgb, b: Rgb, t: number): Rgb {
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 }
 
-function rgba(c: Rgb, alpha: number): string {
+export function rgba(c: Rgb, alpha: number): string {
   return `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${Math.max(0, Math.min(1, alpha))})`;
 }
 
@@ -774,15 +774,13 @@ export function drawConstellation(
   ctx.save();
   ctx.globalAlpha = program.alpha;
   ctx.lineWidth = 1;
+  ctx.lineCap = "round";
   for (const line of program.rings)
     for (let i = 1; i < line.length; i++) {
       const a = line[i - 1];
       const b = line[i];
       if (!a || !b) continue;
-      ctx.strokeStyle = rgba(
-        quiet,
-        a.near ? CONSTELLATION.ringLineNear : CONSTELLATION.ringLineFar,
-      );
+      ctx.strokeStyle = rgba(quiet, ringLight((a.near + b.near) / 2));
       ctx.beginPath();
       ctx.moveTo(cx + a.x, cy + a.y);
       ctx.lineTo(cx + b.x, cy + b.y);

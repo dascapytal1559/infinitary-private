@@ -6,7 +6,8 @@ import { taskPeek } from "../../plugins/point/taskPeek";
 import { PROJECT_GROUP } from "./crewGroups";
 import type { CrewColors } from "./crewmate";
 import { writeStyle } from "./domWrites";
-import type { ProjectSun } from "./orbitFrame";
+import type { OrbitFrame, ProjectSun } from "./orbitFrame";
+import { paintRingLine } from "./ringLine";
 
 /** A sun's glow, screen px (docs/crew-orbits.md, "Project suns"). */
 const SUN_GLOW_PX = 46;
@@ -37,28 +38,16 @@ export function paintSunGlows(
   }
 }
 
-/**
- * The line the project groups sit on: the ellipse around the first mate,
- * drawn faint and dashed on the far canvas, at one screen pixel wide at any
- * scene scale (docs/crew-orbits.md, "Grouping by project").
- */
+/** The ring the project groups travel, on the far canvas (docs/crew-orbits.md, "Project seats"). */
 export function paintProjectPath(
   ctx: CanvasRenderingContext2D,
-  path: { a: number; b: number } | undefined,
+  path: OrbitFrame["projectPath"],
   cx: number,
   cy: number,
   scale: number,
   colors: CrewColors,
 ): void {
-  if (!path) return;
-  ctx.save();
-  ctx.strokeStyle = `rgba(${colors.accent.join(",")},0.22)`;
-  ctx.lineWidth = 1 / scale;
-  ctx.setLineDash([6 / scale, 8 / scale]);
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, path.a, path.b, 0, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.restore();
+  if (path) paintRingLine(ctx, { x: cx, y: cy, ...path }, scale, colors);
 }
 
 /** The theme's glow at a sun's centre. */
@@ -97,18 +86,45 @@ export function pointSun(sun: HTMLElement | null, crewmate: string | null): void
   else restSun(sun);
 }
 
+/**
+ * Whether the pointer or the keyboard rests on a project's sun or a project
+ * group's mark, or a sun's summary is open, which holds the stage still as
+ * resting on a crewmate does. Focus counts only where it shows: a mouse press
+ * leaves focus behind it, and Home would stand still until the next one.
+ */
+export function restsOnProject(stage: Element | null): boolean {
+  if (!stage) return false;
+  const held = taskPeek.get();
+  return (
+    (held !== null && "anchor" in held && sunUnder(held.anchor) !== null) ||
+    stage.querySelector(
+      ":is([data-project-sun], [data-organization]):is(:hover, :focus-visible)",
+    ) !== null
+  );
+}
+
 /** Two names on rows closer than this, scene px, share the room between their seats. */
 const NAME_ROW_PX = 40;
+/** Past that the room grows this many px for each px between the rows, so a name passing another as the ring turns widens steadily... */
+const NAME_ROOM_GROWS = 8;
+/** ...until no name at the smallest scene is this wide, and the room has no bound. */
+const NAME_ROOM_MAX_PX = 600;
 
 /**
  * The room a sun's name has, scene px: the distance across to its nearest neighbor on the same row. Two names centered
  * on their seats and held to it never cover each other; with no such neighbor, the name has no limit but its own.
  */
 export function sunRoom(sun: ProjectSun, suns: readonly ProjectSun[]): number | undefined {
-  const across = suns
-    .filter((other) => other !== sun && Math.abs(other.y - sun.y) < NAME_ROW_PX)
-    .map((other) => Math.abs(other.x - sun.x));
-  return across.length ? Math.round(Math.min(...across)) : undefined;
+  const room = Math.min(
+    ...suns
+      .filter((other) => other !== sun)
+      .map(
+        (other) =>
+          Math.abs(other.x - sun.x) +
+          NAME_ROOM_GROWS * Math.max(0, Math.abs(other.y - sun.y) - NAME_ROW_PX),
+      ),
+  );
+  return room < NAME_ROOM_MAX_PX ? Math.round(room) : undefined;
 }
 
 /** A sun on its seat, counter-scaled like every label. */

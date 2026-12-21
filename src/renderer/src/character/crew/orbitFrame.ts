@@ -112,6 +112,12 @@ export type CrewmateFrame = {
   twinkle?: number;
   /** How far its formation has come into the large fleet's galaxy, and the seats on its arm; absent outside it. */
   galaxy?: { blend: number; seats: number };
+  /**
+   * The light its project's place on the ring round the first mate leaves it,
+   * already in `alpha`; absent off that ring. Its name leaves it out, so the
+   * names of the farthest project stay readable.
+   */
+  groupLight?: number;
   /** Present only in a multi-computer scene. */
   computerId?: string;
   /** Last-known remote appearance is not evidence of current activity. */
@@ -151,8 +157,8 @@ export type ProgramFrame = {
   spin: number;
   /** Each running part, where its crewmate is drawn. */
   nodes: Array<{ id: string; x: number; y: number }>;
-  /** Each ring the parts circle on, as a closed line; `near` is its half toward the viewer. */
-  rings: Array<Array<{ x: number; y: number; near: boolean }>>;
+  /** Each ring the parts circle on, as a closed line; `near` runs from 0 at its far end to 1 at its near one. */
+  rings: Array<Array<{ x: number; y: number; near: number }>>;
   /** Present only in a multi-group scene. */
   computerId?: string;
 };
@@ -163,9 +169,10 @@ export type OrbitFrame = {
   /**
    * How far that scene reaches from the Firstmate's center, px, clear air
    * included; the view fits the scene to the window's height from it, and
-   * the width to the room the panels leave (./sceneFrame.ts).
+   * the width to the room the panels leave (./sceneFrame.ts). `turning` says
+   * its groups travel a ring, and both count that ring's whole turn.
    */
-  scene?: { halfWidth: number; halfHeight: number };
+  scene?: { halfWidth: number; halfHeight: number; turning?: true };
   crew: CrewmateFrame[];
   /**
    * The occupied orbits: one for each plane a crewmate that is not leaving
@@ -195,8 +202,12 @@ export type OrbitFrame = {
   suns?: ProjectSun[];
   /** The organizations drawn as one group, while grouping by project. */
   organizations?: OrganizationMark[];
-  /** The ellipse the project groups sit on, as half-width and half-height from the Firstmate's center, px; absent with no group seated on it. */
-  projectPath?: { a: number; b: number };
+  /**
+   * The ring the project groups travel, round the Firstmate's center on the
+   * crew's plane: its radius across and up and down the screen, px
+   * (./projectSeats.ts `onSeating`); absent with no group seated on it.
+   */
+  projectPath?: { across: number; down: number };
 };
 
 /**
@@ -208,15 +219,17 @@ export type ProjectSun = { projectId: string; x: number; y: number; light?: numb
 
 /**
  * A project group whose projects' crews share one seat (docs/crew-orbits.md,
- * "Project groups"): its middle from the Firstmate's center, the radius
- * of the ring the crews' centers stand on, how far the whole reaches and how
- * far it does straight down, px, and the projects drawn on it. `light` is the project focus's, absent while full.
+ * "Project groups"): its middle from the Firstmate's center, how near the
+ * viewer that is (0..1), the radius of the tilted ring the crews' centers
+ * travel, how far the whole reaches along its plane and how far straight down
+ * the screen, px, and the projects drawn on it. `light` is the project focus's, absent while full.
  */
 export type OrganizationMark = {
   id: string;
   name: string;
   x: number;
   y: number;
+  near: number;
   ring: number;
   reach: number;
   below: number;

@@ -64,6 +64,7 @@ import {
   inFrontOf,
   ProjectSuns,
   pointSun,
+  restsOnProject,
   sunGlowStrength,
   sunUnder,
   useProjectSuns,
@@ -1148,7 +1149,7 @@ export function CrewOrbit({
                 inZone:
                   pointer !== null &&
                   inCrewZone({ orbits: frame.orbits, crew: marks }, pointer.x, pointer.y, scale),
-                onCrewmate: there,
+                onCrewmate: there || restsOnProject(wrapNow),
                 restedMs: pointer ? real - pointer.movedAt : Number.POSITIVE_INFINITY,
               }
             : null,
