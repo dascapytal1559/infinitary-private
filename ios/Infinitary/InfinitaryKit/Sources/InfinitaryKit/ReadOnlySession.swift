@@ -309,8 +309,7 @@ import Observation
     /// Counts the cards a notification's tap opened, so the workspace turns to Home for each.
     public private(set) var pushOpens = 0
     /// INF-3764: the home reads the board without its closed rows (`board-without-closed`), so the first board read
-    /// leaves them out; `closedRowsWanted` is set once Tasks shows Done or a search, and reads them. It lasts for this
-    /// connection, and past it while the board held still leaves them out.
+    /// leaves them out; `closedRowsWanted`, set once Tasks shows Done or a search, reads them on this connection or the next.
     /// INF-3830 piece 2: the computer serves its panels to a phone (`panels-on-the-phone`), said in its welcome or folded
     /// into major 16; an older computer shows no panel here (docs/ios.md, "Panels").
     public private(set) var servesPanels = false
@@ -1514,13 +1513,12 @@ import Observation
                 let delta = try decoded.delta()
                 if let held = syncedBoard, let next = held.applying(delta) {
                     if next.seq != held.seq {
-                        syncedBoard = next; saw(.board(next), replayed: replayed)
+                        syncedBoard = next; saw(.board(next), replayed: replayed); workRevision += 1
                         // A delta brings no closed row, so a read out for the rows this board leaves out still answers,
                         // and the delta folds onto that answer (INF-3764).
                         if !replayed, closedRowsWanted, next.closedLeftOut != nil, pending.values.contains(PhoneRequest.board.rawValue) {
                             boardDeltasWaiting.append(delta)
                         } else if !replayed { supersede(PhoneRequest.board.rawValue) }
-                        workRevision += 1
                     }
                 } else {
                     try await resyncBoard(after: delta, on: socket)
