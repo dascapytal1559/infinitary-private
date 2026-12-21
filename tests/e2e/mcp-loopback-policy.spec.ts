@@ -156,6 +156,8 @@ test("restrictLoopbackMcp holds a saved server on ::1 with its reason, refuses o
       await page.keyboard.press("Escape");
       await expect(tab).toHaveCount(0);
       await pressWindowKey(app, ",", ["meta"]);
+      // Settings comes back on the section it was left at (docs/renderer.md, "Settings on the stage").
+      await pressKey(page.getByRole("tab", { name: "General", exact: true }), "Enter");
       await expect(settingsSection(page, "general")).toBeVisible();
       const policyRow = settingRow(page, "policy-restrictLoopbackMcp");
       await expect(policyRow).toContainText(m.settingsPolicyLoopbackMcp());

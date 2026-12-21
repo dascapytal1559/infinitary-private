@@ -148,14 +148,15 @@ test("Vim: paging, putting aside and answering chain from the shown card, with n
       await expect(prompt).toHaveValue("");
     });
 
-    await test.step("leaving Keyboard settings returns focus to the card", async () => {
+    await test.step("leaving Keyboard settings lands on the first card, ringed", async () => {
       await pressWindowKey(app, "?", ["shift"]);
       await expect(page.getByRole("tab", { name: "Keyboard", exact: true })).toHaveAttribute(
         "aria-selected",
         "true",
       );
       await pressWindowKey(app, "Escape");
-      await expect(pagerAt(page, 4, 4)).toBeVisible();
+      // Settings is a card, and its Hide shows the first card (`departureIndex`).
+      await expect(pagerAt(page, 1, 4)).toBeVisible();
       await expectCardFocused(page);
     });
 

@@ -139,6 +139,8 @@ test("an MCP allowlist blocks a saved server it leaves out, refuses one as it is
       await page.keyboard.press("Escape");
       await expect(tab).toHaveCount(0);
       await pressWindowKey(app, ",", ["meta"]);
+      // Settings comes back on the section it was left at (docs/renderer.md, "Settings on the stage").
+      await pressKey(page.getByRole("tab", { name: "General", exact: true }), "Enter");
       await expect(settingsSection(page, "general")).toBeVisible();
       const servers = settingRow(page, "policy-allowedMcpServers");
       await expect(servers).toContainText(m.settingsPolicyMcpServers(), { timeout: 30_000 });
