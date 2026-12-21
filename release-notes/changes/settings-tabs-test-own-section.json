@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "settings-tabs-test-own-section",
-      "reason": "The Settings tabs browser test measures each section by Settings' own tab panel, so the Knowledge section's nested tab panel no longer fails it; no app behavior changes."
-    }
-  ]
-}

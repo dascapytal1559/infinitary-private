@@ -6,10 +6,6 @@ source:
     "34f3e368de2569f9"
   "#arrange-your-panels":
     "03bec221a1bf3117"
-  "#turn-a-side-off":
-    "3fe899fb4b8c2fe2"
-  "#tasks-arrows-and-queued-rows":
-    "7074719c5e802b06"
   "#show-a-panel-only-in-some-projects":
     "64037fac2732e70e"
   "#remove-a-panel":
@@ -74,25 +70,6 @@ Un panneau que vous masquez reste dans la liste des **Réglages**, pour que vous
 Quand une colonne manque de place, les panneaux les plus proches de son milieu se replient d’abord.
 Si même leurs en-têtes ne tiennent pas, une ligne comme **2 de plus** liste les autres.
 Choisissez-en un là pour le ramener sur la colonne.
-
-## Désactiver un côté {#turn-a-side-off}
-
-Vous pouvez désactiver tout un côté de la fenêtre et masquer ses panneaux.
-Ouvrez **Réglages**, puis **Panneaux**, et désactivez **Côté gauche** ou **Côté droit** sous **Côtés**.
-Vous pouvez aussi lancer **Afficher ou masquer le côté gauche** ou **Afficher ou masquer le côté droit** depuis la recherche de commandes, ou le demander à votre second.
-Tant qu’un côté est désactivé, ses panneaux sont masqués, et F6 et Tab le sautent.
-Les cartes et la zone de message gardent la largeur qu’elles ont avec les deux côtés activés, et se tiennent au milieu de la place que laisse l’autre côté.
-Chaque panneau garde sa place et son état, et revient quand vous réactivez le côté.
-Une commande propre à un panneau, comme **Rechercher une tâche**, réactive son côté.
-
-## Flèches de Tâches et tâches en attente {#tasks-arrows-and-queued-rows}
-
-Le panneau **Tâches** trace un trait d’une tâche en attente à la tâche qui la bloque.
-Ouvrez **Réglages**, puis **Panneaux**, et sous **Tâches**, réglez **Flèches de dépendance** sur **Droite**, **Gauche** ou **Désactivé**.
-Les traits commencent à droite des lignes, et **Désactivé** laisse leur place aux titres des tâches.
-Chaque tâche en attente occupe une ligne.
-Réglez **Tâches en attente** sur **Deux lignes** pour voir aussi, sous le titre, ce qu’elle attend.
-Vous pouvez aussi demander à votre second de changer l’un ou l’autre.
 
 ## Afficher un panneau seulement dans certains projets {#show-a-panel-only-in-some-projects}
 

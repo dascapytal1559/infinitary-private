@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "phone-composer-accessibility-frame",
-      "reason": "Give the phone's message box area its own rectangle as its accessibility frame, so the talk-compose journey's bounds and press checks read the drawn box on the iOS 27.2 simulator; nothing drawn or pressed by touch changes."
-    }
-  ]
-}

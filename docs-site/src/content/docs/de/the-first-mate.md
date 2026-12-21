@@ -7,7 +7,7 @@ source:
   "#what-it-leaves-to-the-crew":
     "b5449effe754d86b"
   "#talking-to-your-first-mate":
-    "cbd2fe96ba7cf61d"
+    "112ae9108f936249"
   "#take-back-a-message":
     "582900af3a0f234f"
   "#add-pictures-and-files":
@@ -49,12 +49,9 @@ Siehe [Aufgaben und Crewmitglieder](/de/tasks-and-crewmates/).
 ## Mit deinem ersten Offizier sprechen {#talking-to-your-first-mate}
 
 Tipp in das Nachrichtenfeld unten im Fenster und sende es ab.
-Deine letzte Nachricht und die Antwort deines ersten Offiziers bleiben direkt über dem Feld und stehen ganz da, ob eine Karte offen ist oder nicht.
-Ein sehr langer Austausch scrollt an Ort und Stelle, sobald er ein Viertel der Fensterhöhe einnimmt.
-Läuft eine Nachricht über eine Zeile hinaus, steht am Ende der Antwort die Schaltfläche **Minimieren**: Drücke sie oder nutze **Nachrichten minimieren oder ganz zeigen** in der Befehlssuche, um beide auf je eine Zeile einzuklappen, und drücke den Pfeil an ihrer Stelle, um sie wieder ganz zu zeigen.
-Dein Fenster behält diese Wahl über neue Nachrichten und Neustarts hinweg.
+Deine letzten zwei Nachrichten und die kurzen Antworten deines ersten Offiziers bleiben direkt über dem Feld.
 Auch eine Antwort, die du auf einer Karte gegeben hast, steht dort, neben einem kleinen Kartenzeichen und dem Titel der Karte.
-Die Nachricht und Antwort davor erscheinen, wenn Platz ist, und verblassen nach ein paar Sekunden.
+Die ältere der beiden verblasst nach ein paar Sekunden.
 Drück auf diese Zeilen, um [die ganze Unterhaltung](#the-whole-conversation) zu lesen.
 
 Ein paar Dinge helfen:

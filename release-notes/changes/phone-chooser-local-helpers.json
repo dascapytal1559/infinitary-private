@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "phone-chooser-local-helpers",
-      "reason": "Only the repository's selection of phone tests changes; the app is unchanged."
-    }
-  ]
-}

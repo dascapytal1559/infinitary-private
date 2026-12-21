@@ -6,10 +6,6 @@ source:
     "34f3e368de2569f9"
   "#arrange-your-panels":
     "03bec221a1bf3117"
-  "#turn-a-side-off":
-    "3fe899fb4b8c2fe2"
-  "#tasks-arrows-and-queued-rows":
-    "7074719c5e802b06"
   "#show-a-panel-only-in-some-projects":
     "64037fac2732e70e"
   "#remove-a-panel":
@@ -74,25 +70,6 @@ Ein Panel, das du ausblendest, bleibt in der Liste unter **Einstellungen**, soda
 Wenn einer Leiste der Platz ausgeht, klappen zuerst die Panels in ihrer Mitte zusammen.
 Passen auch deren Kopfzeilen nicht mehr, listet eine Zeile wie **2 weitere** den Rest auf.
 Wähl dort eines aus, um es zurück auf die Leiste zu holen.
-
-## Eine Seite ausschalten {#turn-a-side-off}
-
-Du kannst eine ganze Seite des Fensters ausschalten und ihre Panels ausblenden.
-Öffne **Einstellungen**, dann **Panels**, und schalte unter **Seiten** die **Linke Seite** oder die **Rechte Seite** aus.
-Du kannst auch in der Befehlssuche **Linke Seite ein- oder ausblenden** oder **Rechte Seite ein- oder ausblenden** ausführen oder deinen ersten Offizier darum bitten.
-Solange eine Seite aus ist, sind ihre Panels verborgen, und F6 und Tab überspringen sie.
-Karten und das Nachrichtenfeld behalten die Breiten, die sie bei zwei eingeschalteten Seiten haben, und stehen in der Mitte des Platzes, den die andere Seite lässt.
-Jedes Panel behält seinen Platz und seinen Zustand und kommt zurück, wenn du die Seite wieder einschaltest.
-Ein eigener Befehl eines Panels, etwa **Aufgabe suchen**, schaltet seine Seite wieder ein.
-
-## Pfeile und eingereihte Zeilen in Aufgaben {#tasks-arrows-and-queued-rows}
-
-Das Panel **Aufgaben** zeichnet eine Linie von einer wartenden Aufgabe zu der Aufgabe, die sie blockiert.
-Öffne **Einstellungen**, dann **Panels**, und stelle unter **Aufgaben** **Abhängigkeitspfeile** auf **Rechts**, **Links** oder **Aus**.
-Die Linien stehen zunächst rechts von den Zeilen, und **Aus** gibt ihren Platz an die Aufgabentitel.
-Jede eingereihte Aufgabe belegt eine Zeile.
-Stelle **Eingereihte Zeilen** auf **Zwei Zeilen**, um unter dem Titel auch zu sehen, worauf sie wartet.
-Du kannst auch deinen Ersten Offizier bitten, eines von beiden zu ändern.
 
 ## Ein Panel nur in manchen Projekten zeigen {#show-a-panel-only-in-some-projects}
 

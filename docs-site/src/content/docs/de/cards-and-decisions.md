@@ -17,7 +17,7 @@ source:
   "#old-and-new-wording":
     "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
-    "f187a9fcf26f1538"
+    "8861058583725f9d"
   "#pointing-at-part-of-a-card":
     "17ae29046cff3be6"
   "#pointing-at-a-picture":
@@ -37,7 +37,7 @@ source:
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
-    "d45fd77388faf390"
+    "ad10259ea803e191"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Karten und Entscheidungen
@@ -143,7 +143,6 @@ Eine sehr lange Formulierung oder eine, die kaum etwas mit der aktuellen gemeins
 ## Das Antwortfeld und der Verlauf {#the-reply-field-and-the-thread}
 
 Jede Karte hat unter ihrem Text ein Feld mit dem Hinweis „noch etwas hinzuzufügen?“, außer der Begrüßungskarte.
-Eine Karte mit einem eigenen verdeckten Feld, etwa einem Passwortfeld, hat dieses Feld nicht: Drück auf **Chat**, um ihren Verlauf zu öffnen, und schreib dort.
 Eine Antwort unter einer Karte, die erscheint, während dein erster Offizier ausfällt, wartet, bis er zurück ist, und die Karte bleibt, bis dein erster Offizier dort antwortet.
 
 - Schreib hinein und drück auf **Chat**, um eine Antwort zu senden, ohne zu wählen.
@@ -162,11 +161,6 @@ Ein Crewmitglied zeichnet seine Karte einmal neu, wenn es fertig ist.
 Wenn deine Worte im Verlauf entscheiden, was eine Entscheidungskarte fragt, kann ihr Verfasser seine Antwort so markieren, dass sie die Karte erledigt.
 Die Wahlmöglichkeiten der Karte verschwinden, und sie bleibt vor dir, markiert mit „Durch deine Antwort entschieden“, dem Entschiedenen und einem **Schließen**.
 Deine Worte bleiben als Antwort der Karte erhalten, sodass dieselbe Frage nicht noch einmal gestellt wird.
-
-Wenn vor deiner Entscheidung erst andere Arbeit nötig ist, kann der Verfasser in seiner Antwort angeben, worauf die Karte wartet.
-Die Karte verlässt dann „Wartet auf dich“, und die Zeile ihrer Aufgabe und ihr Verlauf sagen, worauf sie wartet, zum Beispiel „Wartet auf INF-12“.
-Sie kommt zurück, sobald diese Arbeit beendet ist und ihr Verfasser sie sich noch einmal angesehen hat.
-Um schon vorher zu wählen, öffne die Karte über ihre Aufgabe oder am Ende der Kartenliste: Ihre Schaltflächen funktionieren weiter.
 
 ## Auf einen Teil einer Karte zeigen {#pointing-at-part-of-a-card}
 
@@ -335,7 +329,6 @@ Die Karte, die den Schritt ankündigt, und die Karte des Schritts selbst erklär
 Nachdem du die Änderung zusammengeführt oder den Plan genehmigt hast, kommt jedes davon als eigene Karte zurück.
 Tu, was sie sagt, und drück dann ihre Schaltfläche zur Bestätigung.
 Hat es nicht funktioniert, füg in ihr Feld ein, was du gesehen hast, und wähl **Es ist fehlgeschlagen**, und dein erster Offizier sorgt für eine Lösung.
-Eine Karte mit Passwortfeld hat kein solches Feld: Drück auf **Chat**, schick, was du gesehen hast, und wähl dann **Es ist fehlgeschlagen**.
 Ein Schritt auf einer Website kann außerdem **Im Browser der Crew erledigen** anbieten: Dein erster Offizier startet eine Aufgabe, die den Schritt im Browser der Crew erledigt, und du meldest dich dort nur an, gibst einen Code ein, bezahlst oder wählst.
 Bei einem solchen Schritt ist sie die Hauptschaltfläche, und die eigene Schaltfläche des Schritts bleibt daneben, falls du den Schritt schon selbst erledigt hast.
 **Nicht jetzt** lässt es in „Aufgaben“ unter „Wartet auf dich“ liegen, wo seine Zeile sagt, was seine Karte zurückbringt, oder dass nichts dafür eingestellt ist; **Karte anzeigen** in seiner Aufgabe zeigt sie wieder an.
@@ -347,8 +340,6 @@ Im Infinitary-Fenster auf einem Computer, den der Schritt nennt, öffnet **Im Te
 Dein Terminal zeigt den Befehl noch einmal und führt ihn erst aus, wenn du Return drückst; das Fenster zu schließen führt nichts aus.
 Wie er endete, kommt mit dem Ende seiner Ausgabe in den Verlauf der Karte zurück, und ein Schritt, der mit dem Erfolg seines Befehls erledigt ist, wird von selbst erledigt.
 In einem Fenster auf einem anderen Computer oder auf deinem Telefon sagt die Karte, wo du **Im Terminal ausführen** drückst.
-Wenn auf einem Mac oder einem Linux-Computer der ganze Befehl Administratorrechte braucht, hat die Karte in einem Mac-Fenster oder auf deinem iPhone oder iPad außerdem ein Passwortfeld: Gib das Passwort dieses Computers ein und drücke **Mit Passwort ausführen** oder Return.
-Nur sudo auf diesem Computer liest das Passwort, und nichts bewahrt es auf.
 Hast du den Befehl selbst ausgeführt, wähle auf der Karte **Ich habe ihn selbst ausgeführt**, in jedem Fenster oder auf deinem Telefon, und der Schritt ist auf dein Wort hin erledigt.
 Braucht ein Crewmitglied einen solchen Schritt, bevor etwas freigegeben ist, etwa einen Bericht über die Festplatte, den nur ein Administrator ausführen kann, erscheint die eigene Karte des Schritts sofort, und die Karte des Crewmitglieds sagt, dass sie jetzt da ist.
 

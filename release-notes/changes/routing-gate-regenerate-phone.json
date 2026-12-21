@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "routing-gate-regenerate-phone",
-      "reason": "Format one line of the allowance signals as the formatter wants and regenerate the iPhone and Android Settings, card and panel bundles that carry that code, so the change check passes again; the phones now run the same expiry rules the expiring-allowance-curve-no-low-line note already describes."
-    }
-  ]
-}

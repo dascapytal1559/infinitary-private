@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "chooser-base-local-main",
-      "reason": "Run the test choosers from the local main when changes land there and origin's copy is behind; only how the project is checked changes."
-    }
-  ]
-}

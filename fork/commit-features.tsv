@@ -1,6 +1,6 @@
 b26d6116b6	this-list,go-live-build	chore(fork): build, sign and install the fork with its updater off
 fbfcd51bcc	iphone-app-on-testflight	chore(fork): release the iPhone app to internal TestFlight as Infinitary Fork
-0df4568d6f	devlog	docs(devlog): the phone app on TestFlight as Infinitary Fork
+0df4568d6f	withdrawn	docs(devlog): the phone app on TestFlight as Infinitary Fork
 0b119c6180	this-list	docs(fork): keep only the deployment rules and add the sync rule
 764cfd1de2	the-time-on-a-stale-allowance-reading	fix(quota): keep a carried-forward reading's own time
 97d738075c	the-time-on-a-stale-allowance-reading	docs(quota): say when a carried-forward row has no time

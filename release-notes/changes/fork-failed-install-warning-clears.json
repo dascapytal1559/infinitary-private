@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "fork-failed-install-warning-clears",
-      "reason": "Only a build made by this fork's go-live script updates itself from the fork's main, and only its update part now drops Restart at a build whose install gave up and clears a failed install's warning once main is no longer past the running build; no released build carries the file that turns it on."
-    }
-  ]
-}

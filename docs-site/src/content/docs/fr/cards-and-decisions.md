@@ -17,7 +17,7 @@ source:
   "#old-and-new-wording":
     "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
-    "f187a9fcf26f1538"
+    "8861058583725f9d"
   "#pointing-at-part-of-a-card":
     "17ae29046cff3be6"
   "#pointing-at-a-picture":
@@ -37,7 +37,7 @@ source:
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
-    "d45fd77388faf390"
+    "ad10259ea803e191"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Cartes et décisions
@@ -143,7 +143,6 @@ Une formulation très longue, ou qui n'a presque rien en commun avec la formulat
 ## Le champ de réponse et le fil {#the-reply-field-and-the-thread}
 
 Chaque carte a, sous son corps, un champ qui indique « quelque chose à ajouter ? », sauf la carte de bienvenue.
-Une carte qui a son propre champ masqué, comme un champ de mot de passe, n’a pas ce champ : appuyez sur **Discuter** pour ouvrir son fil et écrivez-y.
 Une réponse sous une carte affichée pendant que votre second est arrêté attend son retour, et la carte reste affichée jusqu’à ce que votre second y réponde.
 
 - Tapez-y et appuyez sur **Discuter** pour envoyer une réponse sans choisir.
@@ -162,11 +161,6 @@ Un équipier redessine sa carte une seule fois, quand il a terminé.
 Quand vos mots dans le fil décident de ce que demande une carte de décision, son auteur peut marquer sa réponse comme réglant la carte.
 Les choix de la carte disparaissent, et elle reste devant vous, marquée « Réglée par votre réponse », avec ce qui a été décidé et un seul **Fermer**.
 Vos mots sont gardés comme réponse de la carte, si bien que la même question n’est pas reposée.
-
-Quand vos mots demandent un autre travail avant que vous puissiez décider, son auteur peut répondre en disant ce que la carte attend.
-La carte quitte alors celles qui vous attendent, et la ligne de sa tâche et son fil disent ce qu’elle attend, par exemple « Attend INF-12 ».
-Elle revient une fois ce travail terminé et la carte revue par son auteur.
-Pour choisir avant, ouvrez la carte depuis sa tâche ou en bas de la liste des cartes : ses boutons fonctionnent toujours.
 
 ## Désigner une partie d’une carte {#pointing-at-part-of-a-card}
 
@@ -335,7 +329,6 @@ La carte qui annonce l’étape et la carte de l’étape elle-même expliquent 
 Après la fusion du changement ou l’approbation du plan, chacune de ces actions revient sous forme de carte à part.
 Faites ce qu’elle dit, puis appuyez sur son bouton pour confirmer.
 Si cela n’a pas marché, collez ce que vous avez vu dans son champ et choisissez **Ça n’a pas marché**, et votre second organise une correction.
-Une carte avec un champ de mot de passe n’a pas de tel champ : appuyez sur **Discuter**, envoyez ce que vous avez vu, puis choisissez **Ça n’a pas marché**.
 Une étape sur un site web peut aussi proposer **Le faire dans le navigateur de l’équipage** : votre second lance une tâche qui fait l’étape dans le navigateur de l’équipage, et vous n’y faites que vous connecter, saisir un code, payer ou choisir.
 Sur une telle étape, c’est le bouton principal, et le bouton propre à l’étape reste à côté pour le cas où vous l’avez déjà faite vous-même.
 **Pas maintenant** la laisse sous En attente de vous dans Tâches, où sa ligne dit ce qui ramène sa carte, ou que rien n'est prévu pour cela ; **Afficher la carte** dans sa tâche la réaffiche.
@@ -347,8 +340,6 @@ Dans la fenêtre d’Infinitary sur un ordinateur que l’étape nomme, **Exécu
 Votre terminal affiche à nouveau la commande et ne l’exécute que lorsque vous appuyez sur Retour ; fermer la fenêtre n’exécute rien.
 Son issue revient dans le fil de la carte avec la fin de sa sortie, et une étape terminée par la réussite de sa commande se termine d’elle-même.
 Dans une fenêtre sur un autre ordinateur, ou sur votre téléphone, la carte indique où appuyer sur **Exécuter dans Terminal**.
-Quand une commande entière nécessite un administrateur sur un Mac ou un ordinateur Linux, la carte dans une fenêtre Mac, ou sur votre iPhone ou iPad, a aussi un champ de mot de passe : saisissez le mot de passe de cet ordinateur et appuyez sur **Exécuter avec le mot de passe**, ou sur Return.
-Seul sudo sur cet ordinateur lit le mot de passe, et rien ne le conserve.
 Si vous avez exécuté la commande vous-même, choisissez **Je l’ai exécutée moi-même** sur la carte, dans n’importe quelle fenêtre ou sur votre téléphone, et l’étape se termine sur votre parole.
 Quand un équipier a besoin d’une telle étape avant toute approbation, comme un rapport du disque que seul un administrateur peut lancer, la carte propre à l’étape s’affiche aussitôt, et la carte de l’équipier indique qu’elle est affichée.
 

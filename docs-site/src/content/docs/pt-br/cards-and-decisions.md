@@ -17,7 +17,7 @@ source:
   "#old-and-new-wording":
     "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
-    "f187a9fcf26f1538"
+    "8861058583725f9d"
   "#pointing-at-part-of-a-card":
     "17ae29046cff3be6"
   "#pointing-at-a-picture":
@@ -37,7 +37,7 @@ source:
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
-    "d45fd77388faf390"
+    "ad10259ea803e191"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Cartões e decisões
@@ -143,7 +143,6 @@ Uma redação muito longa, ou que quase não tem nada em comum com a atual, apar
 ## O campo de resposta e a conversa {#the-reply-field-and-the-thread}
 
 Todo cartão tem, embaixo do corpo, um campo que diz “algo a acrescentar?”, exceto o de boas-vindas.
-Um cartão com um campo oculto próprio, como o de senha, não tem esse campo: pressione **Chat** para abrir a conversa dele e escreva ali.
 Uma resposta em um cartão que aparece enquanto seu imediato está parado espera até ele voltar, e o cartão continua ali até seu imediato responder nele.
 
 - Digite nele e pressione **Chat** para enviar uma resposta sem escolher.
@@ -162,11 +161,6 @@ Um tripulante redesenha o cartão uma única vez, quando termina.
 Quando suas palavras na conversa decidem o que um cartão de decisão pergunta, o autor pode marcar a resposta dele como a que resolve o cartão.
 As opções do cartão somem, e ele fica na sua frente marcado como "Resolvido pela sua resposta", com o que foi decidido e um único **Fechar**.
 Suas palavras ficam como a resposta do cartão, então a mesma pergunta não é feita de novo.
-
-Quando suas palavras pedem outro trabalho antes que você possa decidir, o autor pode responder dizendo o que o cartão aguarda.
-O cartão sai então dos que esperam por você, e a linha da tarefa e a conversa dele dizem o que ele aguarda, como "Aguardando INF-12".
-Ele volta quando esse trabalho termina e o autor o revisa de novo.
-Para escolher antes disso, abra o cartão pela tarefa ou no fim da lista de cartões: os botões dele continuam funcionando.
 
 ## Apontar para uma parte de um cartão {#pointing-at-part-of-a-card}
 
@@ -335,7 +329,6 @@ O cartão que anuncia a etapa e o cartão da própria etapa explicam por que a t
 Depois que você mescla a mudança ou aprova o plano, cada um desses itens volta como um cartão próprio.
 Faça o que ele diz e depois pressione o botão dele para confirmar.
 Se não deu certo, cole o que você viu no campo dele e escolha **Falhou**, e o seu imediato providencia uma correção.
-Um cartão com campo de senha não tem esse campo: pressione **Chat**, envie o que você viu e depois escolha **Falhou**.
 Uma etapa feita num site também pode oferecer **Fazer no navegador da tripulação**: o seu imediato inicia uma tarefa que faz a etapa no navegador da tripulação, e lá você só entra na conta, digita um código, paga ou escolhe.
 Numa etapa assim, ele é o botão principal, e o botão da própria etapa fica ao lado para quando você já fez a etapa por conta própria.
 **Agora não** deixa o cartão em Aguardando você, em Tarefas, onde a linha dele diz o que traz o cartão de volta, ou que nada está configurado para isso; **Mostrar o cartão** na tarefa o mostra de novo.
@@ -347,8 +340,6 @@ Na janela do Infinitary em um computador que a etapa indica, **Executar no Termi
 Seu terminal mostra o comando de novo e só o executa quando você pressiona Return; fechar a janela não executa nada.
 Como terminou volta para a conversa do cartão com o final da saída, e uma etapa concluída pelo sucesso do comando se conclui sozinha.
 Em uma janela em outro computador, ou no seu celular, o cartão diz onde tocar em **Executar no Terminal**.
-Quando um comando inteiro precisa de um administrador em um Mac ou computador Linux, o cartão em uma janela do Mac, ou no seu iPhone ou iPad, também tem um campo de senha: digite a senha desse computador e pressione **Executar com senha**, ou Return.
-Só o sudo desse computador lê a senha, e nada a guarda.
 Se você executou o comando por conta própria, escolha **Executei por conta própria** no cartão, em qualquer janela ou no seu celular, e a etapa é concluída pela sua palavra.
 Quando um tripulante precisa de uma etapa assim antes de qualquer aprovação, como um relatório do disco que só um administrador pode executar, o cartão próprio da etapa aparece na hora, e o cartão do tripulante diz que ele já está à vista.
 

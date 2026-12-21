@@ -1,13 +1,13 @@
 ---
 source:
   start:
-    "70c58704cd5b5248"
+    "fbd0ab74252b686a"
   "#the-sections":
-    "0e789eda3165b333"
+    "08a7ecd211af637e"
   "#general":
     "4d08e39a17869528"
   "#appearance":
-    "e646a047bfedc3f5"
+    "639faa02c09bcb75"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -22,9 +22,7 @@ description: Mỗi mục của Cài đặt chứa gì, với Chung và Giao di�
 
 Mở Cài đặt bằng ⌘, (Ctrl+, trên Linux và Windows), nút **Cài đặt** ở đầu cửa sổ, hoặc **Mở Cài đặt** trong tìm kiếm lệnh.
 Các mục được liệt kê dọc bên trái.
-Phím mũi tên lên và xuống di chuyển giữa các mục.
-Cài đặt mở dưới dạng thẻ phóng to hết cỡ phía trên ô tin nhắn, nên bạn vẫn gõ được cho thuyền phó, và **Ẩn** hoặc Escape sẽ ẩn nó.
-Khi **Nơi Cài đặt mở ra** đặt là **Toàn cửa sổ**, Cài đặt chiếm toàn bộ cửa sổ, và Escape hoặc **Quay lại** rời khỏi nó.
+Phím mũi tên lên và xuống di chuyển giữa các mục, và Escape hoặc **Quay lại** rời khỏi Cài đặt.
 
 Bạn cũng có thể nhờ thuyền phó thay đổi một cài đặt cho bạn, chẳng hạn “chuyển sang chủ đề sáng” hoặc “bật nhạc nền”.
 
@@ -46,7 +44,7 @@ Các từ như hộp thư, chế độ tối hay chi tiêu tìm được cài đ
 | --- | --- | --- |
 | **Chung** | Khởi chạy khi đăng nhập, thông báo, nhập giọng nói, bảng của bạn, thời gian giữ tệp làm việc của tác vụ đã đóng, Chia sẻ, và phiên bản bạn đang chạy | [Bên dưới](#general) |
 | **Giao diện** | Kích thước, thẻ, chủ đề, phông chữ, ngôn ngữ và nhạc nền | [Bên dưới](#appearance) |
-| **Bảng** | Vị trí của mỗi bảng ở hai bên cửa sổ, những bảng nào hiện, và gỡ bỏ bảng của riêng bạn, cùng mũi tên và hàng đang xếp hàng của bảng Tác vụ | [Bảng](/vi/panels/#arrange-your-panels) |
+| **Bảng** | Vị trí của mỗi bảng ở hai bên cửa sổ, những bảng nào hiện, và gỡ bỏ bảng của riêng bạn | [Bảng](/vi/panels/#arrange-your-panels) |
 | **Bàn phím** | Bộ phím của bạn, phím cho từng lệnh, và **Hiện gợi ý phím khi không chọn ô nhập** | [Bàn phím](/vi/keyboard/) |
 | **Dự án** | Các dự án của bạn, và với mỗi dự án là độ kỹ lưỡng, cách gộp và nơi chạy | [Dự án](/vi/projects/) |
 | **Trí tuệ** | Các gói đăng ký AI của bạn, mô hình của thuyền phó, các mô hình thủy thủ đoàn dùng và một giới hạn chi tiêu | [Gói đăng ký và hạn mức](/vi/subscriptions-and-quota/) |
@@ -114,22 +112,13 @@ Trên máy tính nơi thuyền phó của bạn sống, chúng nằm dưới **T
   Bạn vẫn có thể đổi kích thước từng thẻ.
 - **Giữ thẻ ở trạng thái phóng to** giữ mọi thẻ ở trạng thái phóng to sau khi bạn phóng to một thẻ, cho đến khi bạn thu nhỏ lại một thẻ.
 - **Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng** bật sẵn và hiển thị danh sách thẻ, thẻ và cuộc trò chuyện thành các cột trên cửa sổ rộng.
-- **Nơi Cài đặt mở ra** chọn **Thẻ**, mặc định, mở Cài đặt dưới dạng thẻ phóng to hết cỡ phía trên ô tin nhắn, hoặc **Toàn cửa sổ**, mở nó trên toàn bộ cửa sổ.
-  Đổi lựa chọn khi Cài đặt đang mở sẽ chuyển Cài đặt ngay, vẫn ở mục đó.
 - **Nhãn thủy thủ đoàn** chọn nội dung nhãn của mỗi thủy thủ trong hình động thủy thủ đoàn: **Mô hình**, **Mã tác vụ**, **Tiêu đề ngắn** (mặc định) gồm vài chữ gọi tên tác vụ, hoặc **Tắt**.
   Nhãn hiện khi một quỹ đạo có từ 12 thủy thủ trở xuống, và trỏ vào một thủy thủ vẫn mở phần tóm tắt của thủy thủ đó.
 - **Nhóm hình động thủy thủ đoàn** xếp thủy thủ đoàn trong hoạt ảnh **Theo máy tính**, mặc định, **Theo dự án**, thủy thủ đoàn của mỗi dự án ngồi cùng nhau dù máy tính nào đang chạy họ, hoặc **Không nhóm**, mọi thành viên ngồi quanh thuyền phó.
   Nó chỉ áp dụng trên máy tính này, nên các máy tính và điện thoại khác của bạn giữ lựa chọn riêng.
   Nó hiện khi bạn có từ hai dự án trở lên hoặc một máy tính thứ hai chạy công việc, và tìm kiếm lệnh cùng thuyền phó cũng có thể đổi nó.
-- **Nhãn dự án** chọn dấu hiệu của thủy thủ đoàn mỗi dự án trên Trang chủ khi đang nhóm theo dự án: **Biểu tượng**, mặc định, hoặc **Tên** để hiện tên từng dự án ở đó.
-  Mục này nằm cạnh công tắc nhóm và giữ lựa chọn của bạn khi không nhóm.
 - **Lớp phủ cửa sổ**, trên máy Mac, đặt mức màu chủ đề phủ lên nền mờ.
   Mặc định là 40%, giúp chữ vẫn dễ đọc trên một màn hình nền sáng.
-- **Sáng/Tối theo hệ thống**, một công tắc trong **Chủ đề**, mặc định tắt.
-  Khi bật, Infinitary dùng giao diện sáng lúc máy tính ở chế độ sáng và giao diện tối lúc ở chế độ tối, và đổi theo máy.
-  Khi đó các giao diện hiện thành hai nhóm, **Giao diện sáng** và **Giao diện tối**: nhấn một lần vào một ô là chọn giao diện cho nhóm đó, và giao diện của bạn dưới **Của bạn** thuộc về nhóm phù hợp.
-  **Hiện tại** đánh dấu nhóm đang dùng. Thuyền phó cũng có thể đặt giao diện bất kỳ vào một trong hai, hoặc cùng một giao diện vào cả hai.
-  Tắt đi thì giữ nguyên giao diện đang dùng và nhớ cả hai lựa chọn cho lần sau.
 - **Chủ đề** là **Tối**, **Sáng**, hoặc một trong mười ba chủ đề mang tên người tạo, chẳng hạn **Dracula**, **Catppuccin Mocha** hoặc **Rosé Pine Dawn**.
   Một lựa chọn sẽ đổi màu cửa sổ, các thẻ và các bảng ngay lập tức, và các phím mũi tên di chuyển giữa các lựa chọn.
   Để tạo một chủ đề của riêng bạn, hãy mô tả nó cho thuyền phó, chẳng hạn “một màn hình dòng lệnh màu xanh lá kiểu cũ”: thuyền phó lưu chủ đề dưới **Của bạn** và áp dụng nó ngay, và Infinitary giữ mọi màu luôn dễ đọc.

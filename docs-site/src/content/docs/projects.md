@@ -250,26 +250,6 @@ Once an account is limited with **Use on**, a project's page in **Settings → P
 To change it, open the account's menu in **Settings → Intelligence** and choose **Use on**; see [Choose which account does what](/subscriptions-and-quota/#choose-which-account-does-what).
 If no account may run the project, its work waits until one does.
 
-## Project icons
-
-While **Group crew animation by project** is on, each project shows as its icon at the center of its crew on Home.
-Choose **Names** under **Settings → Appearance → Project labels** to show each project's name there instead.
-Rest the pointer on it, or Tab to it, to see its name and counts.
-Press it to focus the window on that project, and press Esc to show every project again.
-A project without an icon shows its key, such as `WEB`.
-Your first mate uses the repository's own app icon or favicon, or a picture you attach.
-To change it yourself, open the project in **Settings → Projects** and press **Change** or **Remove** on its **Icon** row.
-It takes a PNG, JPEG, WebP or SVG picture.
-
-## Group projects by organization
-
-While **Group crew animation by project** is on, projects that belong to the same GitHub organization share one group on Home once two or more of them have crew.
-The organization's name stands in the middle of the group, and each project keeps its own icon and crew.
-Rest the pointer on the name, or Tab to it, to light its projects' crew.
-Your own projects, another person's, and projects that are not on GitHub keep a place of their own.
-To change the name, open one of its projects in **Settings → Projects**, type a name on the **Organization** row and press **Save**, or ask your first mate.
-Leave it empty to use the organization's own name; nothing changes on GitHub.
-
 ## Remove a project
 
 1. Open the project in **Settings → Projects**.

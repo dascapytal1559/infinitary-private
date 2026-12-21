@@ -3,7 +3,7 @@ source:
   start:
     "806201a37b5f0720"
   "#where-a-task-stands":
-    "3749110e5169baf1"
+    "defd451ae580806b"
   "#the-mark-beside-each-task":
     "ebf508fa38b04a21"
   "#the-task-board":
@@ -23,7 +23,7 @@ source:
   "#when-a-live-check-cannot-run":
     "9eacaca65498afce"
   "#which-model-reviews":
-    "5950dff341a3ada2"
+    "aafa49e9940f1417"
   "#switch-a-tasks-model":
     "d0c2bc351801c401"
   "#asking-before-merging":
@@ -50,7 +50,6 @@ Tác vụ, ở bên phải cửa sổ, liệt kê các tác vụ của bạn the
   Một tác vụ mà chỉ người khác mới đẩy tiếp được, chẳng hạn những người bảo trì của một dự án khác, được liệt kê cuối cùng dưới **đang chờ người khác**, và một tác vụ bạn đã hoãn cho đến khi bạn lên tiếng được liệt kê dưới **bạn đã hoãn**; cả hai đều không được tính là đang làm.
   Một tác vụ bạn đã hoãn sẽ rời khỏi **bạn đã hoãn** ngay khi nó tự quay lại làm việc.
 - **Đang xếp hàng**: nó tự bắt đầu khi thứ nó chờ đã xong, chẳng hạn một tác vụ khác.
-  Một bước chỉ bạn làm được cũng nằm ở đây khi còn công việc khác giữ nó, và chuyển sang **Đang chờ bạn** khi thẻ của nó hiện ra.
 - **Kho chờ**: nó chờ bạn bắt đầu.
   Nhấn **Bắt đầu** trên hàng của nó khi bạn muốn nó bắt đầu.
   Một tác vụ được giao cho thuyền phó của bạn, chẳng hạn một bước thuyền phó tự làm sau khi gộp, cũng chờ ở đây: nút **Bắt đầu** của nó giao nó cho thuyền phó thay vì cho một thủy thủ. Khi thuyền phó đã nhận, nó chuyển sang **Đang làm**, ghi *Đang ở chỗ thuyền phó của bạn* và không có **Bắt đầu**, và nó ở đó cho đến khi thuyền phó đóng nó.
@@ -248,7 +247,7 @@ Một lượt rà soát độc lập chạy trên một mô hình của nhà cun
 Khi không có nhà cung cấp nào khác mà bạn đã đăng nhập có mô hình ở mức đó, lượt rà soát chạy trên nhà cung cấp của người xây dựng.
 
 Hạn mức gói của bạn là ngoại lệ duy nhất.
-Khi mọi mô hình ở mức đó của các nhà cung cấp khác đã hết hạn mức hoặc đang tiêu tín dụng, và nhà cung cấp của người xây dựng có mô hình ở mức đó còn hạn mức, lượt rà soát ở lại với nhà cung cấp của người xây dựng.
+Khi mô hình ở mức đó của mọi nhà cung cấp khác chỉ còn 10% hạn mức hoặc ít hơn, hoặc đang tiêu tín dụng, và nhà cung cấp của người xây dựng có mô hình ở mức đó còn hơn 10%, lượt rà soát ở lại với nhà cung cấp của người xây dựng.
 Mô hình của một nhà cung cấp khác mà hạn mức chưa được đọc thì vẫn nhận lượt rà soát.
 
 Mục **Vì sao chọn mô hình này** của tác vụ cho biết mô hình nào rà soát và nêu tên mô hình đã bị bỏ qua.

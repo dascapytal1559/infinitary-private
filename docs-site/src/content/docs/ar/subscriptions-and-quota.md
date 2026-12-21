@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "038426480d37ea99"
   "#your-google-ai-plan-through-antigravity":
-    "6cf07f16685a041f"
+    "a07c13bd659ada50"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":

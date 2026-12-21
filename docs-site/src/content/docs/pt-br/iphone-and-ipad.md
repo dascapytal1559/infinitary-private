@@ -13,7 +13,7 @@ source:
   "#what-it-shows":
     "d1dac04ffb8c65a6"
   "#swipe-to-decide":
-    "4cc4d0e5703cdfd4"
+    "e09f1059c2e57852"
   "#open-a-cards-files":
     "97fd70c6ffe7b5f2"
   "#a-tasks-files-in-one-place":
@@ -21,9 +21,9 @@ source:
   "#where-a-tasks-time-went":
     "f7785ecd38503d70"
   "#your-phones-own-theme":
-    "464efd558fc45bb5"
+    "30937530742d2a87"
   "#group-the-crew-animation":
-    "c1a9736a5e3b9528"
+    "7716df78f3cf8f4c"
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
@@ -120,7 +120,7 @@ Vem desativado por padrão e fica salvo só naquele iPhone ou iPad.
 - Deslize um cartão na direção do botão principal para escolher a ação padrão ou o botão de uma nota.
 - Deslizar funciona do mesmo jeito enquanto um cartão mostra sua conversa.
 - Deslize para o outro lado para deixar uma nota de lado, tocar no único outro botão do cartão ou abrir um menu acima das setas quando o cartão tiver mais de um outro botão ou uma opção vermelha.
-- Deslizar sozinho nunca aciona uma opção vermelha, uma opção respondida no computador, uma ação de Segredos, **Executar com senha** ou um padrão com pergunta obrigatória sem resposta.
+- Deslizar sozinho nunca aciona uma opção vermelha, uma opção respondida no computador, uma ação de Segredos ou um padrão com pergunta obrigatória sem resposta.
 - Um marcador desliza de trás do cartão e mostra o nome da opção antes de você soltar; quando um deslize não pode decidir, o motivo aparece no topo da tela no lugar das abas.
 - **Desfazer** segura uma resposta deslizada no celular por 4 segundos antes de enviá-la.
 
@@ -150,9 +150,7 @@ Cada faixa (Trabalhando, Verificações, Revisão, Aguardando você, Esperando n
 ## O tema próprio do seu celular {#your-phones-own-theme}
 
 Ajustes → Aparência → **Tema** no seu iPhone ou iPad é só dele.
-Escolha **Escuro**, **Claro** ou um dos treze temas do seu computador com o nome que o autor deu, como **Dracula** ou **Catppuccin Latte**.
-Com **Claro/Escuro do sistema** ligado, como começa, um toque em um bloco em **Tema claro** ou **Tema escuro** escolhe esse tema, e seu dispositivo usa o do modo em que está.
-As duas escolhas continuam enquanto a chave está desligada.
+Escolha **Dispositivo**, **Escuro**, **Claro** ou um dos treze temas do seu computador com o nome que o autor deu, como **Dracula** ou **Catppuccin Latte**.
 A escolha muda as cores do app inteiro na hora, cartões incluídos, e continua depois que o Infinitary fecha.
 Seu computador e seus outros dispositivos mantêm o próprio tema.
 Os temas que você fez com seu imediato no computador aparecem em **Seus**, e mudam ali quando você os muda no computador.
@@ -164,8 +162,6 @@ Ajustes → Aparência → **Agrupar a animação da tripulação** no seu iPhon
 Escolha **Por computador**, **Por projeto** ou **Sem agrupar**, que posiciona todos os tripulantes ao redor do seu imediato.
 Seu computador e seus outros dispositivos mantêm a própria escolha, e um tripulante em um computador fora de alcance fica com esse computador.
 Começa com a escolha do seu computador.
-**Rótulos de projeto**, logo abaixo, escolhe **Ícones** ou **Nomes** para esses grupos e também vale só para esse dispositivo.
-Ao agrupar por projeto, os projetos de uma mesma organização do GitHub dividem um grupo em volta do nome dela; pressione o nome para iluminar a tripulação deles e pressione de novo para iluminar todos.
 
 ## Ler um cartão em um iPhone dobrável aberto {#read-a-card-on-an-open-foldable-iphone}
 

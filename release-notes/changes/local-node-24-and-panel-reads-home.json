@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "local-node-24-and-panel-reads-home",
-      "reason": "Local runs use Node 24 as the project's own workflows do, and one unit test boots on a scratch home instead of the computer's own; it changes only how the project is checked, nothing a person using the app notices."
-    }
-  ]
-}

@@ -79,7 +79,7 @@ It is off by default and saved on that iPhone or iPad only.
 - Swipe a card toward its main button to choose its default action, or **Got it** / **Done** on a note.
 - Swiping works the same while a card shows its chat thread.
 - Swipe the other way to put a note aside, press the card's single other button, or open a menu above the arrows when the card has more than one other button or a red choice.
-- A swipe alone never presses a red choice, a choice answered on your computer, a Secrets action, **Run with password**, or a default with an unanswered required question.
+- A swipe alone never presses a red choice, a choice answered on your computer, a Secrets action, or a default with an unanswered required question.
 - A bookmark slides out from behind the card and names the choice before you let go; when a swipe cannot decide, the reason shows at the top of the screen in place of the tabs.
 - **Undo** holds a swiped answer on your phone for 4 seconds before sending it.
 
@@ -109,9 +109,7 @@ Each lane - Working, Checks, Review, Waiting on you, Waiting in line, Merging an
 ## Your phone's own theme
 
 Settings → Appearance → **Theme** on your iPhone or iPad is its own.
-Choose **Dark**, **Light** or one of your computer's thirteen themes under their makers' names, such as **Dracula** or **Catppuccin Latte**.
-With **System Light/Dark** on, as it starts, one tap on a tile under **Light theme** or **Dark theme** chooses that theme, and your device uses the one for the mode it is in.
-Both choices stay while the switch is off.
+Choose **Device**, **Dark**, **Light** or one of your computer's thirteen themes under their makers' names, such as **Dracula** or **Catppuccin Latte**.
 A pick recolors the whole app at once, cards included, and stays after Infinitary closes.
 Your computer and your other devices keep their own theme.
 Themes you made with your first mate on your computer show under **Yours**, and change there when you change them on your computer.
@@ -123,8 +121,6 @@ Settings → Appearance → **Group crew animation** on your iPhone or iPad is i
 Choose **By computer**, **By project** or **No grouping**, which seats every crewmate around your first mate.
 Your computer and your other devices keep their own choice, and a crewmate on a computer out of reach stays with that computer.
 It starts with your computer's choice.
-**Project labels** under it picks **Icons** or **Names** for those groups, and is that device's own too.
-Grouped by project, projects of the same GitHub organization share one group around its name; press the name to light their crew, and press it again to light everyone.
 
 ## Read a card on an open foldable iPhone
 

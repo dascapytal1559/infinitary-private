@@ -7,7 +7,7 @@ source:
   "#what-it-leaves-to-the-crew":
     "b5449effe754d86b"
   "#talking-to-your-first-mate":
-    "cbd2fe96ba7cf61d"
+    "112ae9108f936249"
   "#take-back-a-message":
     "582900af3a0f234f"
   "#add-pictures-and-files":
@@ -49,12 +49,9 @@ Voir [Tâches et équipiers](/fr/tasks-and-crewmates/).
 ## Parler à votre second {#talking-to-your-first-mate}
 
 Tapez dans la zone de message en bas de la fenêtre et envoyez.
-Votre dernier message et la réponse de votre second restent juste au-dessus de la zone, en entier, qu’une carte soit affichée ou non.
-Un échange très long défile sur place dès qu’il occupe un quart de la hauteur de la fenêtre.
-Quand un message dépasse une ligne, un bouton **Réduire** apparaît au bout de la réponse : appuyez dessus, ou utilisez **Réduire les messages ou les afficher en entier** dans la recherche de commandes, pour replier les deux sur une ligne chacun, puis appuyez sur la flèche qui prend sa place pour les afficher de nouveau en entier.
-Votre fenêtre garde ce choix entre les messages et après un redémarrage.
+Vos deux derniers messages et les courtes réponses de votre second restent juste au-dessus de la zone.
 Une réponse que vous avez donnée sur une carte s’y affiche aussi, à côté d’une petite marque de carte et du titre de la carte.
-Le message et la réponse précédents s’affichent quand il y a de la place, et s’estompent après quelques secondes.
+Le plus ancien des deux s’estompe après quelques secondes.
 Appuyez sur ces lignes pour lire [toute la conversation](#the-whole-conversation).
 
 Quelques astuces aident :

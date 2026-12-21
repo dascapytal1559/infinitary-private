@@ -3,21 +3,21 @@ source:
   start:
     "db66a3082a8aaf6b"
   "#where-your-secrets-live":
-    "7dbbc8f4356822e8"
+    "c666432f7d2215a6"
   "#keep-a-secret":
     "b7dcb4bb45ef7e5d"
   "#when-a-crewmate-needs-one-you-have-not-kept":
     "2d0a0e30b49fc07e"
   "#copy-a-value":
-    "3403d7d7982d8147"
+    "1cc54d3483dc7550"
   "#allow-a-use":
-    "bc2a32154d2bbe6d"
+    "772884be728eb1ea"
   "#when-several-runs-wait":
     "efa61dd02027b4c2"
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#approve-from-your-phone":
-    "ddde47f5f820073b"
+    "bc9823f685084f63"
   "#move-secrets-from-another-tool":
     "7d70b65ca7f3fe05"
   "#keys-for-your-integrations":
@@ -25,13 +25,13 @@ source:
   "#use-history-and-backups":
     "df0aac666d890d79"
   "#when-your-computer-cannot-confirm-you":
-    "8c76182b5656436d"
+    "12f606c592455d0d"
   "#when-secrets-cannot-open":
     "025f8851bf317a6a"
   "#signed-in-sites":
     "3555cb855578838e"
   "#when-your-first-mate-moves":
-    "b5b912a3daf7c011"
+    "eb30b42b53a84d06"
 title: 비밀 정보
 description: 선원들에게 필요한 암호와 키를 보관하고, 카드에서 사용을 하나씩 허용하고, 무엇이 사용했는지 확인하세요.
 ---
@@ -61,7 +61,7 @@ Linux와 Windows에서는 선원들이 선장님의 승인이 있을 때만 쓰�
 일등항해사의 비밀 저장소가 Linux의 GNOME Keyring이면 그곳에서도 잠금을 해제하거나 설정할 수 있어요([비밀 정보가 열리지 않을 때](#when-secrets-cannot-open)).
 그 컴퓨터가 본인임을 확인할 수 없는 동안에는, 대신 그 컴퓨터를 제어하는 컴퓨터에서 승인하는 기기를 설정해요([컴퓨터가 선장님을 확인할 수 없을 때](#when-your-computer-cannot-confirm-you)).
 승인하도록 설정한 연결된 Mac 창에서도 해당 Mac의 Touch ID로 확인한 뒤 **값 복사**를 사용할 수 있어요.
-승인하도록 설정된 연결 Mac 또는 Windows PC 창에서는 그 컴퓨터의 Touch ID, 암호 또는 Windows Hello로 저장한 결정을 제거하거나 기기의 승인을 중지할 수 있어요. Touch ID 센서가 없는 Mac은 이 작업에 비밀번호를 받지 않습니다.
+승인하도록 설정된 연결 Mac 또는 Windows PC 창에서는 그 컴퓨터의 Touch ID, 암호 또는 Windows Hello로 저장한 결정을 제거하거나 기기의 승인을 중지할 수 있어요.
 비밀 정보, 접근, 사용 기록을 변경하면 해당 컴퓨터 이름과 함께 **활동**에 표시돼요.
 
 ## 비밀 정보 보관하기 {#keep-a-secret}
@@ -93,7 +93,7 @@ Infinitary가 카드에 그리는 숨겨진 칸에 각 값을 입력하거나 �
 ## 값 복사하기 {#copy-a-value}
 
 웹사이트에 키를 붙여 넣을 때처럼 선장님이 직접 값이 필요하면, 비밀 정보의 줄을 열고 **값 복사**를 고르세요.
-일등항해사가 있는 컴퓨터에서는 macOS가 Touch ID 또는 암호를, Linux가 암호를, Windows가 Windows Hello 또는 Windows 암호를 사용해요. Touch ID 센서가 없는 Mac(Touch ID 키보드가 없는 Mac mini 등)은 비밀번호를 받지 않으며 본인을 확인할 수 없습니다.
+일등항해사가 있는 컴퓨터에서는 macOS가 Touch ID 또는 암호를, Linux가 암호를, Windows가 Windows Hello 또는 Windows 암호를 사용해요.
 승인하도록 설정한 연결된 Mac 창에서는 해당 Mac의 Touch ID가 필요하며 암호로는 이 복사를 확인할 수 없어요.
 
 값은 복사를 확인한 컴퓨터의 클립보드에만 들어가요.
@@ -135,7 +135,7 @@ Infinitary는 그 시각이 되거나, 선장님이 **지금 지우기**를 고�
 
 버튼 위의 한 줄이 각 버튼이 어디까지 미치는지 알려 줘요.
 
-모든 허용은 먼저 확인을 요청해요: Mac에서는 Touch ID나 암호로, Linux에서는 암호로, Windows에서는 Windows Hello나 Windows 암호로요. Touch ID 센서가 없는 Mac은 비밀번호로 허용을 확인하지 않습니다.
+모든 허용은 먼저 확인을 요청해요: Mac에서는 Touch ID나 암호로, Linux에서는 암호로, Windows에서는 Windows Hello나 Windows 암호로요.
 Windows Hello를 설정해 둔 곳에서는 Windows가 암호 대신 얼굴, 지문 또는 PIN을 요청해요.
 받는 쪽은 그 값을 보관할 수 있어요.
 선원의 이유에 음성 통화를 시험하는 것 같은 테스트가 적혀 있으면, 허용할 때 작업이 끝날 때까지 그 테스트에 대한 동의도 그 작업에 함께 주어지므로 선원은 이 카드에서만 물어봐요.
@@ -182,7 +182,6 @@ Infinitary가 이전 버전인 기기는 한 번 누를 때마다 체크된 실�
 다른 곳에서 일등항해사를 다루는 Mac도 그 줄에서 같은 방식으로 설정하면 사용을 승인할 수 있어요.
 Windows PC도 그렇게 할 수 있으며, 허용할 때마다 Windows Hello를 사용해요.
 그 PC에 Windows Hello가 설정되어 있지 않으면 그 줄에 먼저 그곳에서 설정하라고 나오고, Windows 암호가 대신 승인하는 일은 없어요.
-Mac에 Touch ID 센서가 없으면 승인하려면 Touch ID가 필요하다고 그 줄에 나와요.
 
 그만하려면 스위치를 끄거나, **접근, 기록 및 복구**의 **승인하는 기기** 아래에서 **승인 중지**를 고르세요.
 
@@ -232,7 +231,6 @@ Automic Vault, .env 파일, Mac의 키체인 같은 다른 도구에 비밀 정�
 ## 컴퓨터가 선장님을 확인할 수 없을 때 {#when-your-computer-cannot-confirm-you}
 
 어떤 컴퓨터는 선장님 본인인지 확인할 방법이 없어요. AppImage를 실행하는 Linux 컴퓨터나, Windows Hello가 없고 계정에 비밀번호도 없는 Windows PC가 그 예예요.
-Touch ID 센서가 없는 Mac(Touch ID 키보드가 없는 Mac mini 등)도 여기에 해당합니다. 비밀번호가 본인을 확인할 유일한 방법이라 그 비밀번호를 아는 프로그램이 대신 확인할 수 있기 때문입니다. 그 Mac에서는 비밀번호로 비밀 사용, **처음부터 다시 시작**, 다른 컴퓨터의 승인, 일등항해사 사본의 잠금을 확인하지 않습니다. 대신 아래 설명대로 승인하도록 설정한 휴대폰, Touch ID 센서가 있는 Mac 또는 Windows PC에서 사용할 때마다 허용하세요. Apple 실리콘 Mac은 페어링한 Touch ID 탑재 Magic Keyboard도 받습니다.
 그런 컴퓨터에서도 비밀 정보는 **연동**의 로그인을 계속 보관하지만, 선원들의 새 사용은 허용할 수 없어요.
 비밀 정보 영역 맨 위의 안내가 이를 알리고, .deb, .rpm, Arch 패키지 설치처럼 바꾸는 방법을 알려 줘요.
 .deb, .rpm, Arch 패키지를 설치한 Linux 컴퓨터에 자체 화면의 데스크톱이 없거나 원격 데스크톱이나 SSH로 접속하는 경우에는, 안내가 대신 아래처럼 비밀 정보 사용을 승인할 기기를 설정하라고 알려 줘요.
@@ -283,7 +281,7 @@ Infinitary가 보관한 것을 더 이상 읽을 수 없으면 비밀 정보에 
 ## 일등항해사가 옮겨 갈 때 {#when-your-first-mate-moves}
 
 일등항해사가 다른 컴퓨터로 옮겨 가면, 비밀 정보도 함께 옮겨 가요.
-**지금 옮기기**를 누르고, 떠나는 컴퓨터에서 한 번 확인하세요: Mac에서는 Touch ID나 암호로, Linux에서는 암호로, Windows에서는 Windows Hello나 Windows 암호로요. 확인하는 것은 일등항해사가 떠나는 컴퓨터뿐입니다. 그 컴퓨터가 Touch ID 센서가 없는 Mac이면 본인을 확인할 수 없어 비밀이 그 Mac에 남고, 새 컴퓨터에서 다시 추가해야 합니다. 일등항해사가 옮겨 가는 곳이 센서 없는 Mac이면 비밀은 받지만 사용을 확인할 수 없으므로, 승인하는 휴대폰이나 Mac에서 사용마다 허용하세요.
+**지금 옮기기**를 누르고, 떠나는 컴퓨터에서 한 번 확인하세요: Mac에서는 Touch ID나 암호로, Linux에서는 암호로, Windows에서는 Windows Hello나 Windows 암호로요.
 새 컴퓨터만 열 수 있도록 봉인되어 넘어가고, 그곳에서는 아무것도 묻지 않아요.
 일등항해사가 그곳에서 시작할 때 그 컴퓨터의 키체인이 잠겨 있으면, 그곳의 카드가 잠금을 해제하고 **다시 시도**를 누르라고 안내해요.
 승인하는 기기도 함께 옮겨지고, 일등항해사가 떠나는 Mac도 승인 기기가 돼요.

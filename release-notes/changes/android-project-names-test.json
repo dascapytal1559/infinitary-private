@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "android-project-names-test",
-      "reason": "Bring the Android project names test up to the app: its phone chooses By project itself and opens Appearance from the This phone side; no app behavior changes."
-    }
-  ]
-}

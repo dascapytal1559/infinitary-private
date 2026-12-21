@@ -3,21 +3,21 @@ source:
   start:
     "db66a3082a8aaf6b"
   "#where-your-secrets-live":
-    "7dbbc8f4356822e8"
+    "c666432f7d2215a6"
   "#keep-a-secret":
     "b7dcb4bb45ef7e5d"
   "#when-a-crewmate-needs-one-you-have-not-kept":
     "2d0a0e30b49fc07e"
   "#copy-a-value":
-    "3403d7d7982d8147"
+    "1cc54d3483dc7550"
   "#allow-a-use":
-    "bc2a32154d2bbe6d"
+    "772884be728eb1ea"
   "#when-several-runs-wait":
     "efa61dd02027b4c2"
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#approve-from-your-phone":
-    "ddde47f5f820073b"
+    "bc9823f685084f63"
   "#move-secrets-from-another-tool":
     "7d70b65ca7f3fe05"
   "#keys-for-your-integrations":
@@ -25,13 +25,13 @@ source:
   "#use-history-and-backups":
     "df0aac666d890d79"
   "#when-your-computer-cannot-confirm-you":
-    "8c76182b5656436d"
+    "12f606c592455d0d"
   "#when-secrets-cannot-open":
     "025f8851bf317a6a"
   "#signed-in-sites":
     "3555cb855578838e"
   "#when-your-first-mate-moves":
-    "b5b912a3daf7c011"
+    "eb30b42b53a84d06"
 title: 機密
 description: 保存船員需要的密碼和金鑰，在卡片上允許每一次使用，並查看是什麼使用了它們。
 ---
@@ -61,7 +61,7 @@ description: 保存船員需要的密碼和金鑰，在卡片上允許每一次�
 如果大副的機密儲存區是 Linux 上的 GNOME Keyring，你也可以在那裡解鎖或設定它（[機密無法開啟時](#when-secrets-cannot-open)）。
 當那台電腦無法確認是你本人時，改為在控制它的電腦上設定核准裝置（[當你的電腦無法確認是你時](#when-your-computer-cannot-confirm-you)）。
 在已設定為核准的連結 Mac 視窗中，用該 Mac 的 Touch ID 確認後，也可以**複製值**。
-在已設定為可核准的連結 Mac 或 Windows PC 視窗中，可用這台電腦的 Touch ID、密碼或 Windows Hello 移除已儲存的決定，或停止裝置的核准權限。 沒有 Touch ID 感應器的 Mac 不接受以密碼完成此操作。
+在已設定為可核准的連結 Mac 或 Windows PC 視窗中，可用這台電腦的 Touch ID、密碼或 Windows Hello 移除已儲存的決定，或停止裝置的核准權限。
 機密、存取權和使用紀錄的變更會顯示在**動態**中，並寫明使用的電腦。
 
 ## 保存一項機密 {#keep-a-secret}
@@ -93,7 +93,7 @@ description: 保存船員需要的密碼和金鑰，在卡片上允許每一次�
 ## 複製一個值 {#copy-a-value}
 
 當你自己需要某個值時，例如要把金鑰貼到某個網站，請打開那項機密的那一列，選擇 **複製值**。
-在大副所在的電腦上，macOS 接受 Touch ID 或密碼，Linux 要求輸入密碼，Windows 接受 Windows Hello 或 Windows 密碼。 沒有 Touch ID 感應器的 Mac（例如沒有 Touch ID 鍵盤的 Mac mini）不接受密碼，也無法確認是你本人。
+在大副所在的電腦上，macOS 接受 Touch ID 或密碼，Linux 要求輸入密碼，Windows 接受 Windows Hello 或 Windows 密碼。
 在已設定為核准的連結 Mac 視窗中，必須使用該 Mac 的 Touch ID；密碼無法確認這次複製。
 
 值只會進入你確認複製的那台電腦的剪貼簿。
@@ -135,7 +135,7 @@ description: 保存船員需要的密碼和金鑰，在卡片上允許每一次�
 
 按鈕上方有一行字，說明每個按鈕涵蓋的範圍。
 
-每次允許都會先請你確認：在 Mac 上用 Touch ID 或你的密碼，在 Linux 上用你的密碼，在 Windows 上用 Windows Hello 或你的 Windows 密碼。 沒有 Touch ID 感應器的 Mac 不會以密碼確認任何允許。
+每次允許都會先請你確認：在 Mac 上用 Touch ID 或你的密碼，在 Linux 上用你的密碼，在 Windows 上用 Windows Hello 或你的 Windows 密碼。
 在設定了 Windows Hello 的地方，Windows 會改用你的臉部、指紋或 PIN 來代替密碼。
 收到機密的東西可以保留它。
 當船員的理由寫明一項測試（例如試打一通語音通話）時，允許也會把你對這項測試的同意交給該任務，直到任務結束，因此船員只會在這張卡片上問你。
@@ -182,7 +182,6 @@ Infinitary 為自己而不是為船員提出的請求，會保留自己的卡片
 從別處控制大副的 Mac 也可以核准使用，從它那一列用同樣的方式設定。
 Windows PC 也可以，每次允許都用 Windows Hello。
 如果那台 PC 上沒有設定 Windows Hello，它那一列會提示你先在那裡設定；你的 Windows 密碼絕不會代替它核准。
-如果某台 Mac 沒有 Touch ID 感應器，它那一列會說明它需要有 Touch ID 才能核准。
 
 想停止，就關閉開關，或在 **存取、歷史紀錄與復原** 的 **核准裝置** 底下選擇 **停止核准**。
 
@@ -232,7 +231,6 @@ Infinitary 使用它們時不會問你，因為登入或加入帶有金鑰的伺
 ## 當你的電腦無法確認是你時 {#when-your-computer-cannot-confirm-you}
 
 有些電腦無法確認是你本人，例如執行 AppImage 的 Linux 電腦，或者沒有 Windows Hello 且帳戶沒有密碼的 Windows 電腦。
-沒有 Touch ID 感應器的 Mac（例如沒有 Touch ID 鍵盤的 Mac mini）也屬此類：密碼會是它確認你本人的唯一方式，而持有密碼的程式可以代你確認。在這樣的 Mac 上，密碼不能確認任何機密使用、**重新開始**、對另一台電腦的核准，或大副副本的鎖。請改從已設定為核准的手機、具備 Touch ID 感應器的 Mac 或 Windows PC 逐次允許，見下文。 採用 Apple 晶片的 Mac 也接受已配對的附 Touch ID 的巧控鍵盤。
 在這樣的電腦上，機密仍會保存 **整合** 中的登入資訊，但無法允許船員的新使用。
 機密區域頂端的提示會說明這一點，以及如何改變，例如安裝 .deb、.rpm 或 Arch 套件。
 在安裝了 .deb、.rpm 或 Arch 套件的 Linux 電腦上，如果它本機的螢幕上沒有桌面，或者你是透過遠端桌面或 SSH 連到它的，提示會改為引導你設定一台核准使用機密的裝置，如下所述。
@@ -283,7 +281,7 @@ Infinitary 使用它們時不會問你，因為登入或加入帶有金鑰的伺
 ## 大副搬家時 {#when-your-first-mate-moves}
 
 當大副搬到另一台電腦時，你的機密會跟著一起搬過去。
-按下 **立即搬移**，並在它離開的那台電腦上確認一次：在 Mac 上用 Touch ID 或你的密碼，在 Linux 上用你的密碼，在 Windows 上用 Windows Hello 或你的 Windows 密碼。 只有大副離開的那台電腦會確認。如果它是沒有 Touch ID 感應器的 Mac，就無法確認是你本人，機密會留在這台 Mac 上，你需要在新電腦上重新加入。大副搬到的沒有感應器的 Mac 仍會收到機密，但無法確認任何使用，請改從負責核准的手機或 Mac 逐次允許。
+按下 **立即搬移**，並在它離開的那台電腦上確認一次：在 Mac 上用 Touch ID 或你的密碼，在 Linux 上用你的密碼，在 Windows 上用 Windows Hello 或你的 Windows 密碼。
 機密會密封後搬過去，只有新的電腦能打開，新的電腦上不會詢問任何事。
 如果大副在新的電腦上啟動時那裡的鑰匙圈已鎖定，那裡的卡片會請你解鎖它，然後按 **再試一次**。
 你的核准裝置也會一起搬過去，大副離開的那台 Mac 也會成為其中之一。

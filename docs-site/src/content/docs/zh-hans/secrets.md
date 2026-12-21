@@ -3,21 +3,21 @@ source:
   start:
     "db66a3082a8aaf6b"
   "#where-your-secrets-live":
-    "7dbbc8f4356822e8"
+    "c666432f7d2215a6"
   "#keep-a-secret":
     "b7dcb4bb45ef7e5d"
   "#when-a-crewmate-needs-one-you-have-not-kept":
     "2d0a0e30b49fc07e"
   "#copy-a-value":
-    "3403d7d7982d8147"
+    "1cc54d3483dc7550"
   "#allow-a-use":
-    "bc2a32154d2bbe6d"
+    "772884be728eb1ea"
   "#when-several-runs-wait":
     "efa61dd02027b4c2"
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#approve-from-your-phone":
-    "ddde47f5f820073b"
+    "bc9823f685084f63"
   "#move-secrets-from-another-tool":
     "7d70b65ca7f3fe05"
   "#keys-for-your-integrations":
@@ -25,13 +25,13 @@ source:
   "#use-history-and-backups":
     "df0aac666d890d79"
   "#when-your-computer-cannot-confirm-you":
-    "8c76182b5656436d"
+    "12f606c592455d0d"
   "#when-secrets-cannot-open":
     "025f8851bf317a6a"
   "#signed-in-sites":
     "3555cb855578838e"
   "#when-your-first-mate-moves":
-    "b5b912a3daf7c011"
+    "eb30b42b53a84d06"
 title: 机密
 description: 保存船员需要的密码和密钥，在卡片上逐次允许每一次使用，并查看是什么用了它们。
 ---
@@ -61,7 +61,7 @@ description: 保存船员需要的密码和密钥，在卡片上逐次允许每�
 如果大副的机密存储是 Linux 上的 GNOME Keyring，你也可以在那里解锁或设置它（[机密无法打开时](#when-secrets-cannot-open)）。
 当那台电脑无法确认是你本人时，改为在控制它的电脑上设置批准设备（[当你的电脑无法确认是你时](#when-your-computer-cannot-confirm-you)）。
 在已设置为批准的关联 Mac 窗口中，用该 Mac 的触控 ID 确认后，也可以**复制值**。
-在已设置为可批准的关联 Mac 或 Windows PC 窗口中，可用这台电脑的触控 ID、密码或 Windows Hello 移除已保存的决定，或停止设备的批准权限。 没有触控 ID 传感器的 Mac 不接受用密码完成此操作。
+在已设置为可批准的关联 Mac 或 Windows PC 窗口中，可用这台电脑的触控 ID、密码或 Windows Hello 移除已保存的决定，或停止设备的批准权限。
 对机密、访问权限和使用历史记录的更改会显示在**动态**中，并写明所用的电脑。
 
 ## 保存一个机密 {#keep-a-secret}
@@ -93,7 +93,7 @@ description: 保存船员需要的密码和密钥，在卡片上逐次允许每�
 ## 复制一个值 {#copy-a-value}
 
 当你自己需要某个值时，例如要把密钥粘贴到某个网站上，请打开这个机密所在的行，选择**复制值**。
-在大副所在的电脑上，macOS 接受触控 ID 或密码，Linux 要求输入密码，Windows 接受 Windows Hello 或 Windows 密码。 没有触控 ID 传感器的 Mac（例如没有触控 ID 键盘的 Mac mini）不接受密码，也无法确认是你本人。
+在大副所在的电脑上，macOS 接受触控 ID 或密码，Linux 要求输入密码，Windows 接受 Windows Hello 或 Windows 密码。
 在已设置为批准的关联 Mac 窗口中，必须使用该 Mac 的触控 ID；密码无法确认这次复制。
 
 值只会进入你确认复制的那台电脑的剪贴板。
@@ -135,7 +135,7 @@ Infinitary 会在那时清除它，也会在你选择**立即清除**或退出 I
 
 按钮上方有一行文字，说明每个按钮的适用范围。
 
-每次允许前都会先请你确认：在 Mac 上用触控 ID 或密码，在 Linux 上用密码，在 Windows 上用 Windows Hello 或 Windows 密码。 没有触控 ID 传感器的 Mac 不会用密码确认任何允许。
+每次允许前都会先请你确认：在 Mac 上用触控 ID 或密码，在 Linux 上用密码，在 Windows 上用 Windows Hello 或 Windows 密码。
 在设置了 Windows Hello 的地方，Windows 会改用你的面部、指纹或 PIN 来代替密码。
 拿到机密的程序可以保留它。
 当船员的理由写明一项测试（例如试打一次语音通话）时，允许也会把你对这项测试的同意交给该任务，直到任务结束，因此船员只在这张卡片上问你。
@@ -182,7 +182,6 @@ Infinitary 为自己而非为船员提出的请求，会保留自己单独的卡
 从别处控制你大副的 Mac 也可以批准使用，在它自己的那一行用同样的方式设置。
 Windows PC 也可以，每次允许都用 Windows Hello。
 如果那台 PC 上没有设置 Windows Hello，它的那一行会提示你先在那里设置；你的 Windows 密码绝不会代替它批准。
-如果某台 Mac 没有触控 ID 传感器，它的那一行会说明它需要有触控 ID 才能批准。
 
 要停止，请关闭这个开关，或者在**访问、历史记录与恢复**中的**批准设备**下选择**停止批准**。
 
@@ -232,7 +231,6 @@ Infinitary 使用它们时不会询问，因为登录或添加带密钥的服务
 ## 当你的电脑无法确认是你时 {#when-your-computer-cannot-confirm-you}
 
 有些电脑无法确认是你本人，例如运行 AppImage 的 Linux 电脑，或者没有 Windows Hello 且帐户没有密码的 Windows 电脑。
-没有触控 ID 传感器的 Mac（例如没有触控 ID 键盘的 Mac mini）也属于此类：密码会是它确认你本人的唯一方式，而持有密码的程序可以代你确认。在这样的 Mac 上，密码不能确认任何机密使用、**重新开始**、对另一台电脑的批准，或大副副本的锁。请改从已设置为批准的手机、带 触控 ID 传感器的 Mac 或 Windows PC 上逐次允许，见下文。 采用 Apple 芯片的 Mac 也接受已配对的带触控 ID 的妙控键盘。
 在这样的电脑上，机密仍然保存**集成**中的登录信息，但无法允许船员的新使用。
 机密区域顶部的提示会说明这一点，以及如何改变，例如安装 .deb、.rpm 或 Arch 软件包。
 在安装了 .deb、.rpm 或 Arch 软件包的 Linux 电脑上，如果它本机的屏幕上没有桌面，或者你是通过远程桌面或 SSH 连到它的，提示会改为指引你设置一台批准机密使用的设备，如下所述。
@@ -283,7 +281,7 @@ Infinitary 使用它们时不会询问，因为登录或添加带密钥的服务
 ## 当你的大副迁移时 {#when-your-first-mate-moves}
 
 当你的大副迁移到另一台电脑时，你的机密会随它一起迁移。
-按下 **立即搬移**，并在它离开的那台电脑上确认一次：在 Mac 上用触控 ID 或密码，在 Linux 上用密码，在 Windows 上用 Windows Hello 或 Windows 密码。 只有大副离开的那台电脑会确认。如果它是没有触控 ID 传感器的 Mac，就无法确认是你本人，机密会留在这台 Mac 上，你需要在新电脑上重新添加。大副搬到的没有传感器的 Mac 仍会收到机密，但无法确认任何使用，请改从负责批准的手机或 Mac 逐次允许。
+按下 **立即搬移**，并在它离开的那台电脑上确认一次：在 Mac 上用触控 ID 或密码，在 Linux 上用密码，在 Windows 上用 Windows Hello 或 Windows 密码。
 机密会被密封后迁移，只有新电脑能打开，新电脑上不会询问任何事。
 如果大副在新电脑上启动时那里的钥匙串已锁定，那里的卡片会请你解锁它，然后按 **重试**。
 你的批准设备也会一起搬过去，大副离开的那台 Mac 也会成为其中之一。

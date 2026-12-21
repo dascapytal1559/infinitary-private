@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "phone-reach-dropped-handshake",
-      "reason": "The phone's move reach check now reads a connection reset or dropped as its handshake begins as refused at once, as the computer's own check and the docs already say, instead of no answer after the dial's limit; the address still reads as not reached, and the change mainly steadies the phone package's reach test."
-    }
-  ]
-}

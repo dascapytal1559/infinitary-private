@@ -28,7 +28,7 @@ There you can add, replace and forget a secret, end access, review or cancel a w
 Where your first mate's secret store is GNOME Keyring on Linux, you can also unlock it or set it up from there ([When Secrets cannot open](#when-secrets-cannot-open)).
 While that computer cannot confirm it is you, you set up an approving device from a computer that controls it instead ([When your computer cannot confirm you](#when-your-computer-cannot-confirm-you)).
 **Copy value** also works in a linked Mac window set up to approve, after that Mac’s Touch ID.
-A linked Mac or Windows PC window already set up to approve can remove a saved decision or stop a device’s approvals with that computer’s Touch ID, password or Windows Hello. A Mac with no Touch ID sensor accepts no password for this.
+A linked Mac or Windows PC window already set up to approve can remove a saved decision or stop a device’s approvals with that computer’s Touch ID, password or Windows Hello.
 Changes to secrets, access and use history from another computer show in **Activity**, naming that computer.
 
 ## Keep a secret
@@ -60,7 +60,7 @@ Type a secret only into a field Infinitary draws, never into a card's reply fiel
 ## Copy a value
 
 When you need a value yourself, such as to paste a key into a website, open the secret's row and choose **Copy value**.
-At the first mate’s computer, macOS accepts Touch ID or your password, Linux asks for your password, and Windows accepts Windows Hello or your Windows password. A Mac with no Touch ID sensor, such as a Mac mini without a Touch ID keyboard, accepts no password and cannot confirm you.
+At the first mate’s computer, macOS accepts Touch ID or your password, Linux asks for your password, and Windows accepts Windows Hello or your Windows password.
 In a linked Mac window set up to approve, the Mac you are using requires its own Touch ID; a password does not approve that copy.
 
 The value goes only onto the clipboard of the computer where you confirmed the copy.
@@ -102,7 +102,7 @@ Then choose:
 
 A line above the buttons says how far each one reaches.
 
-Each allow asks you to confirm first: on a Mac with Touch ID or your password, on Linux with your password, and on Windows with Windows Hello or your Windows password. A Mac with no Touch ID sensor confirms no allow with its password.
+Each allow asks you to confirm first: on a Mac with Touch ID or your password, on Linux with your password, and on Windows with Windows Hello or your Windows password.
 Where Windows Hello is set up, Windows asks for your face, fingerprint or PIN in place of your password.
 What receives a secret can keep it.
 When the crewmate's reason names a test, such as trying a voice call, allowing also gives that task your yes for the test until the task ends, so the crewmate asks you only on this card.
@@ -149,7 +149,6 @@ A decision that always allows a run, or allows it for 10 minutes, is made only o
 A Mac that controls your first mate from elsewhere can approve uses too, set up the same way from its row.
 So can a Windows PC, with Windows Hello for each Allow.
 If Windows Hello is not set up on that PC, its row says to set it up there first; your Windows password never approves in its place.
-If a Mac has no Touch ID sensor, its row says it needs Touch ID before it can approve.
 
 To stop, turn the switch off, or choose **Stop approvals** under **Approving devices** in **Access, history & recovery**.
 
@@ -199,7 +198,6 @@ Keep them apart: anyone with both can read the saved values, and there is no key
 ## When your computer cannot confirm you
 
 Some computers have no way to confirm it is you, such as a Linux computer running the AppImage, or a Windows PC without Windows Hello whose account has no password.
-A Mac with no Touch ID sensor, such as a Mac mini without a Touch ID keyboard, is one of them: its password is the only way it could confirm you, and a program that holds it could confirm in your place. On it, no secret use, **Start over**, approval for another computer or lock on a copy of your first mate is confirmed with the password. Allow each use instead from a phone, a Mac with a Touch ID sensor or a Windows PC set up to approve, as described below. A Mac with Apple silicon also accepts a paired Magic Keyboard with Touch ID.
 There, Secrets still keeps the sign-ins in **Integrations**, but no new use by your crew can be allowed.
 A notice at the top of the Secrets section says so, and how to change it, such as installing the .deb, .rpm or Arch package.
 On a Linux computer with the .deb, .rpm or Arch package that has no desktop at its own screen, or that you reach through a remote desktop or SSH, the notice names setting up an approving device instead, as described below.
@@ -250,7 +248,7 @@ See [The crew's browser](/the-crews-browser/#signed-in-sites).
 ## When your first mate moves
 
 When your first mate moves to another computer, your secrets go along.
-Press **Move now** and confirm once on the computer it leaves: on a Mac with Touch ID or your password, on Linux with your password, and on Windows with Windows Hello or your Windows password. Only the computer your first mate leaves confirms. If it is a Mac with no Touch ID sensor, it cannot confirm you, so your secrets stay on it and you add them again on the new computer. A Mac with no sensor that your first mate moves to still takes them, but it cannot confirm a use, so allow each one from an approving phone or Mac.
+Press **Move now** and confirm once on the computer it leaves: on a Mac with Touch ID or your password, on Linux with your password, and on Windows with Windows Hello or your Windows password.
 They cross sealed so only the new computer can open them, and nothing is asked there.
 If that computer's keychain is locked when your first mate starts there, a card there asks you to unlock it and press **Try again**.
 Your approving devices go along too, and a Mac your first mate leaves becomes one of them.

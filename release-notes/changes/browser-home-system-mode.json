@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "browser-home-system-mode",
-      "reason": "The browser tests' fresh home answers the window's read of the computer's Light or Dark, so the tests that open Settings → Appearance pass again; no app behavior changes."
-    }
-  ]
-}

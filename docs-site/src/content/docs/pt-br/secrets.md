@@ -3,21 +3,21 @@ source:
   start:
     "db66a3082a8aaf6b"
   "#where-your-secrets-live":
-    "7dbbc8f4356822e8"
+    "c666432f7d2215a6"
   "#keep-a-secret":
     "b7dcb4bb45ef7e5d"
   "#when-a-crewmate-needs-one-you-have-not-kept":
     "2d0a0e30b49fc07e"
   "#copy-a-value":
-    "3403d7d7982d8147"
+    "1cc54d3483dc7550"
   "#allow-a-use":
-    "bc2a32154d2bbe6d"
+    "772884be728eb1ea"
   "#when-several-runs-wait":
     "efa61dd02027b4c2"
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#approve-from-your-phone":
-    "ddde47f5f820073b"
+    "bc9823f685084f63"
   "#move-secrets-from-another-tool":
     "7d70b65ca7f3fe05"
   "#keys-for-your-integrations":
@@ -25,13 +25,13 @@ source:
   "#use-history-and-backups":
     "df0aac666d890d79"
   "#when-your-computer-cannot-confirm-you":
-    "8c76182b5656436d"
+    "12f606c592455d0d"
   "#when-secrets-cannot-open":
     "025f8851bf317a6a"
   "#signed-in-sites":
     "3555cb855578838e"
   "#when-your-first-mate-moves":
-    "b5b912a3daf7c011"
+    "eb30b42b53a84d06"
 title: Segredos
 description: Guarde as senhas e chaves de que sua tripulação precisa, permita cada uso em um cartão e veja o que as usou.
 ---
@@ -61,7 +61,7 @@ Ali você pode adicionar, substituir e esquecer um segredo, encerrar um acesso, 
 Se o armazenamento de segredos do seu imediato for o GNOME Keyring no Linux, você também pode desbloqueá-lo ou configurá-lo de lá ([Quando Segredos não abre](#when-secrets-cannot-open)).
 Enquanto esse computador não puder confirmar que é você, você configura um dispositivo que aprova a partir de um computador que o controla ([Quando seu computador não consegue confirmar que é você](#when-your-computer-cannot-confirm-you)).
 **Copiar valor** também funciona em uma janela vinculada de um Mac configurado para aprovar, após a confirmação com o Touch ID desse Mac.
-Em uma janela vinculada de um Mac ou PC com Windows já configurado para aprovar, você pode remover uma decisão salva ou parar as aprovações de um dispositivo usando o Touch ID, a senha ou o Windows Hello desse computador. Um Mac sem sensor de Touch ID não aceita senha para isso.
+Em uma janela vinculada de um Mac ou PC com Windows já configurado para aprovar, você pode remover uma decisão salva ou parar as aprovações de um dispositivo usando o Touch ID, a senha ou o Windows Hello desse computador.
 Mudanças nos segredos, acessos e histórico de uso aparecem em **Atividade** com o nome do computador.
 
 ## Guardar um segredo {#keep-a-secret}
@@ -93,7 +93,7 @@ Digite um segredo só em um campo que o Infinitary desenha, nunca no campo de re
 ## Copiar um valor {#copy-a-value}
 
 Quando você mesmo precisar de um valor, por exemplo para colar uma chave em um site, abra a linha do segredo e escolha **Copiar valor**.
-No computador do imediato, o macOS aceita Touch ID ou sua senha, o Linux pede sua senha e o Windows aceita Windows Hello ou sua senha do Windows. Um Mac sem sensor de Touch ID, como um Mac mini sem teclado com Touch ID, não aceita senha e não pode confirmar que é você.
+No computador do imediato, o macOS aceita Touch ID ou sua senha, o Linux pede sua senha e o Windows aceita Windows Hello ou sua senha do Windows.
 Em uma janela vinculada de um Mac configurado para aprovar, é necessário usar o Touch ID desse Mac; uma senha não confirma essa cópia.
 
 O valor vai apenas para a área de transferência do computador em que você confirmou a cópia.
@@ -135,7 +135,7 @@ Depois escolha:
 
 Uma linha acima dos botões diz até onde vai cada um.
 
-Cada permissão pede que você confirme antes: no Mac com Touch ID ou sua senha, no Linux com sua senha, e no Windows com o Windows Hello ou sua senha do Windows. Um Mac sem sensor de Touch ID não confirma nenhuma permissão com a senha.
+Cada permissão pede que você confirme antes: no Mac com Touch ID ou sua senha, no Linux com sua senha, e no Windows com o Windows Hello ou sua senha do Windows.
 Onde o Windows Hello está configurado, o Windows pede seu rosto, sua digital ou seu PIN no lugar da sua senha.
 O que recebe um segredo pode guardá-lo.
 Quando o motivo do tripulante cita um teste, como experimentar uma chamada de voz, permitir também dá a essa tarefa o seu sim para o teste até a tarefa terminar, então o tripulante pergunta a você só neste cartão.
@@ -182,7 +182,6 @@ Uma decisão que sempre permite uma execução, ou que a permite por 10 minutos,
 Um Mac que controla seu imediato de outro lugar também pode aprovar usos, configurado do mesmo jeito pela linha dele.
 Um PC com Windows também pode, com o Windows Hello a cada Permitir.
 Se o Windows Hello não estiver configurado nesse PC, a linha dele diz para configurá-lo lá primeiro; sua senha do Windows nunca aprova no lugar dele.
-Se um Mac não tiver sensor de Touch ID, a linha dele diz que ele precisa do Touch ID para poder aprovar.
 
 Para parar, desative esse botão, ou escolha **Parar aprovações** em **Dispositivos que aprovam**, dentro de **Acesso, histórico e recuperação**.
 
@@ -232,7 +231,6 @@ Guarde as duas em lugares diferentes: quem tiver as duas pode ler os valores sal
 ## Quando seu computador não consegue confirmar que é você {#when-your-computer-cannot-confirm-you}
 
 Alguns computadores não têm como confirmar que é você, como um computador Linux que roda o AppImage, ou um PC com Windows sem Windows Hello cuja conta não tem senha.
-Um Mac sem sensor de Touch ID, como um Mac mini sem teclado com Touch ID, é um deles: a senha seria o único jeito de confirmar que é você, e um programa que a tenha poderia confirmar no seu lugar. Nele, a senha não confirma nenhum uso de segredo, nem **Começar do zero**, nem a aprovação para outro computador, nem o bloqueio de uma cópia do seu imediato. Permita cada uso a partir de um telefone, de um Mac com sensor de Touch ID ou de um PC com Windows configurado para aprovar, como descrito abaixo. Um Mac com Apple silicon também aceita um Magic Keyboard com Touch ID emparelhado.
 Nele, Segredos continua guardando os logins de **Integrações**, mas nenhum novo uso da sua tripulação pode ser permitido.
 Um aviso no topo da seção Segredos diz isso e como mudar, por exemplo instalando o pacote .deb, .rpm ou Arch.
 Em um computador Linux com o pacote .deb, .rpm ou Arch que não tem desktop na própria tela, ou que você acessa por área de trabalho remota ou SSH, o aviso indica configurar um dispositivo que aprova usos de segredos, como descrito abaixo.
@@ -283,7 +281,7 @@ Veja [O navegador da tripulação](/pt-br/the-crews-browser/#signed-in-sites).
 ## Quando seu imediato muda de computador {#when-your-first-mate-moves}
 
 Quando seu imediato muda para outro computador, seus segredos vão junto.
-Pressione **Mudar agora** e confirme uma vez no computador que ele deixa: no Mac com Touch ID ou sua senha, no Linux com sua senha, e no Windows com o Windows Hello ou sua senha do Windows. Só confirma o computador que o imediato deixa. Se for um Mac sem sensor de Touch ID, ele não pode confirmar que é você: seus segredos ficam nele e você os adiciona de novo no computador novo. Um Mac sem sensor para o qual o imediato se muda ainda os recebe, mas não pode confirmar um uso, então permita cada um a partir de um telefone ou Mac que aprove.
+Pressione **Mudar agora** e confirme uma vez no computador que ele deixa: no Mac com Touch ID ou sua senha, no Linux com sua senha, e no Windows com o Windows Hello ou sua senha do Windows.
 Eles passam selados para que só o novo computador possa abri-los, e nada é perguntado lá.
 Se o chaveiro desse computador estiver bloqueado quando seu imediato começar lá, um cartão lá pede que você o desbloqueie e toque em **Tentar de novo**.
 Seus dispositivos que aprovam vão junto, e um Mac que seu imediato deixa passa a ser um deles.

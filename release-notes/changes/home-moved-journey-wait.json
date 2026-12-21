@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "home-moved-journey-wait",
-      "reason": "Internal: the journey for a Mac finding its home at a new address waits for the window's one redial after the drop, which listens for announcements before it gives up, instead of failing on a quiet Mac; nothing a person sees changes."
-    }
-  ]
-}

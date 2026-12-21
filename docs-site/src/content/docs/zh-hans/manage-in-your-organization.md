@@ -7,7 +7,7 @@ source:
   "#allow-only-some-kinds-of-remote-connection":
     "b459c032b5882e9b"
   "#ask-the-person-before-another-device-drives-a-computer":
-    "2441780854a6130c"
+    "afd182ab4ca0e4e3"
   "#approval-modes-and-automatic-review":
     "74c2ed780ebd2606"
   "#the-reviewers-rules":
@@ -126,13 +126,12 @@ description: 面向管理员。通过 Mac 配置描述文件、Windows 组策略
 另一个开关 `requireLocalApproval` 会保持远程访问开启，但会先询问。
 在自己的策略把它设为 `true` 的电脑上，在那台电脑前的人同意之前，其他设备都不能在那里操作 Infinitary：
 
-- 另一台电脑上的大副在那里打开船员对话、给它发消息、从那里复制文件，或在那里更新 Infinitary，或用在卡片上输入的密码在那里运行管理员步骤；
+- 另一台电脑上的大副在那里打开船员对话、给它发消息、从那里复制文件，或在那里更新 Infinitary；
 - 另一台电脑上的窗口，或手机、平板电脑，操作住在那里的大副。
 
 那个人可以在那台电脑上的 Infinitary 窗口里回答，也可以在带有“**允许**”和“**暂不**”的系统通知中回答；在没有屏幕的电脑上，则在终端中用 `work allow` 和 `work end` 回答。
 船员启动的程序无法回答。
 许可会写明提出请求的设备，持续 8 小时，除非那个人提前在设置中或用 `work end` 结束它。
-一次许可涵盖上述除更新以外的所有操作，包括用输入的密码运行的管理员步骤。
 更新每次都会询问，并写明那里的版本和将要更新到的版本。
 在终端中，`work allow --update` 只允许这一次更新。
 电脑等待期间，另一台设备上的任务会显示“**正在等待许可**”，并写明那台电脑。

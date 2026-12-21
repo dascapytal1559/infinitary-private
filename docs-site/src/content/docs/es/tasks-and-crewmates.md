@@ -3,7 +3,7 @@ source:
   start:
     "806201a37b5f0720"
   "#where-a-task-stands":
-    "3749110e5169baf1"
+    "defd451ae580806b"
   "#the-mark-beside-each-task":
     "ebf508fa38b04a21"
   "#the-task-board":
@@ -23,7 +23,7 @@ source:
   "#when-a-live-check-cannot-run":
     "9eacaca65498afce"
   "#which-model-reviews":
-    "5950dff341a3ada2"
+    "aafa49e9940f1417"
   "#switch-a-tasks-model":
     "d0c2bc351801c401"
   "#asking-before-merging":
@@ -50,7 +50,6 @@ Tareas, a la derecha de la ventana, enumera tus tareas según en qué punto est�
   Una tarea que solo otra persona puede mover, como los mantenedores de otro proyecto, aparece al final bajo **esperando a otros**, y una que pospusiste hasta que tú lo digas aparece bajo **pospuesto por ti**; ninguna cuenta como trabajando.
   Una tarea que pospusiste sale de **pospuesto por ti** en cuanto vuelve a trabajar por su cuenta.
 - **En cola**: empieza sola cuando termina aquello que espera, como otra tarea.
-  Un paso que solo tú puedes dar también aparece aquí mientras otro trabajo lo retiene, y pasa a **Esperándote** cuando sale su tarjeta.
 - **Pendientes**: espera a que la inicies.
   Presiona **Iniciar** en su fila cuando quieras que empiece.
   Una tarea asignada a tu primer oficial, como un paso que hace por sí mismo después de una fusión, también espera aquí: su **Iniciar** se la entrega a tu primer oficial en lugar de a un tripulante. Cuando tu primer oficial la tiene, pasa a **Trabajando**, dice *Con tu primer oficial* y ya no tiene **Iniciar**, y sigue ahí hasta que tu primer oficial la cierra.
@@ -248,7 +247,7 @@ Una revisión independiente se hace con un modelo de un proveedor distinto del q
 Si ningún otro proveedor en el que iniciaste sesión tiene un modelo en ese nivel, la revisión se hace en el proveedor de quien construyó el cambio.
 
 Tu asignación es la única excepción.
-Si todos los modelos de los demás proveedores en ese nivel están agotados o están gastando créditos, y el proveedor de quien construyó el cambio tiene ahí un modelo con asignación restante, la revisión se queda en ese proveedor.
+Si a todos los modelos de los demás proveedores en ese nivel les queda un 10% o menos, o están gastando créditos, y el proveedor de quien construyó el cambio tiene ahí un modelo con más del 10%, la revisión se queda en ese proveedor.
 Un modelo de otro proveedor cuya asignación todavía no se ha leído sigue haciendo la revisión.
 
 **Why this model** en la tarea dice qué modelo revisa y nombra el que dejó de lado.

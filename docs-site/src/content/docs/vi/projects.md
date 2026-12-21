@@ -22,10 +22,6 @@ source:
     "082a97436fcc7e45"
   "#the-accounts-a-project-uses":
     "6b0171e915a198d4"
-  "#project-icons":
-    "2f6e5186638ce7a3"
-  "#group-projects-by-organization":
-    "4af60d96ec5e21d7"
   "#remove-a-project":
     "075fb61057ceb150"
   "#next":
@@ -280,26 +276,6 @@ Xem [Tệp của dự án](/vi/project-files/) để biết từng cài đặt, 
 Khi một tài khoản bị giới hạn bằng **Dùng cho**, trang của một dự án trong **Cài đặt → Dự án** sẽ hiển thị dòng **Tài khoản**: các tài khoản mà công việc của dự án có thể chạy trên đó, trên máy tính nơi thuyền phó của bạn sống và trên các máy tính khác của bạn.
 Để thay đổi, hãy mở menu của tài khoản trong **Cài đặt → Trí tuệ** và chọn **Dùng cho**; xem [Chọn tài khoản nào làm việc gì](/vi/subscriptions-and-quota/#choose-which-account-does-what).
 Nếu không tài khoản nào được phép chạy dự án, công việc của dự án sẽ chờ cho đến khi có một tài khoản được phép.
-
-## Biểu tượng dự án {#project-icons}
-
-Khi **Nhóm hoạt ảnh thủy thủ đoàn theo dự án** đang bật, mỗi dự án hiện trên Trang chủ bằng biểu tượng ở giữa thủy thủ đoàn của nó.
-Chọn **Tên** trong **Cài đặt → Giao diện → Nhãn dự án** để hiện tên từng dự án ở đó.
-Để con trỏ lên biểu tượng, hoặc chuyển đến bằng phím Tab, để xem tên và các con số.
-Bấm vào đó để cửa sổ tập trung vào dự án ấy, và nhấn Esc để hiện lại mọi dự án.
-Dự án chưa có biểu tượng sẽ hiện mã của dự án, chẳng hạn `WEB`.
-Thuyền phó dùng biểu tượng ứng dụng hoặc favicon của chính kho mã, hoặc một ảnh bạn đính kèm.
-Để tự đổi, mở dự án trong **Cài đặt → Dự án** và bấm **Thay đổi** hoặc **Gỡ** ở dòng **Biểu tượng**.
-Nhận ảnh PNG, JPEG, WebP hoặc SVG.
-
-## Nhóm dự án theo tổ chức {#group-projects-by-organization}
-
-Khi **Nhóm hoạt ảnh thủy thủ đoàn theo dự án** đang bật, các dự án thuộc cùng một tổ chức GitHub nằm chung một nhóm trên Trang chủ khi có từ hai dự án trở lên có thủy thủ đoàn.
-Tên tổ chức nằm ở giữa nhóm, và mỗi dự án vẫn giữ biểu tượng và thủy thủ đoàn của mình.
-Để con trỏ lên tên, hoặc chuyển đến bằng phím Tab, để làm sáng thủy thủ đoàn của các dự án đó.
-Dự án của riêng bạn, của người khác và dự án không ở trên GitHub vẫn giữ chỗ riêng.
-Để đổi tên, mở một dự án của tổ chức trong **Cài đặt → Dự án**, nhập tên ở dòng **Tổ chức** rồi bấm **Lưu**, hoặc nhờ thuyền phó.
-Để trống nếu muốn dùng tên của chính tổ chức; trên GitHub không có gì thay đổi.
 
 ## Gỡ bỏ một dự án {#remove-a-project}
 

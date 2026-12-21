@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "fork-features-docs-link",
-      "reason": "FORK.md's row for the diagram tests names its docs page as a link, so the fork's list of its own test changes in Settings drops a repository path from that row's sentence; no app behavior changes."
-    }
-  ]
-}

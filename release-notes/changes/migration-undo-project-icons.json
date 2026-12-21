@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "migration-undo-project-icons",
-      "reason": "The test helper that undoes newer migrations now also drops the project icons table, so the rollback tests that compare against the version 48 and 49 table lists pass again; no app behavior changes."
-    }
-  ]
-}

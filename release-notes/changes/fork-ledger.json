@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "fork-ledger",
-      "reason": "Internal: FORK.md gives each departure an id and truer reasons, and a script lists each commit or changed file no row names; Settings → Features shows the same rows."
-    }
-  ]
-}

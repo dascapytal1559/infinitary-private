@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "mac-update-fixture-node-modules",
-      "reason": "The Mac update journeys' fixture keeps Node's own modules for the database package the fork's updater reaches, so the fixture loads and the update and administrator policy journeys run again; no app behavior changes."
-    }
-  ]
-}

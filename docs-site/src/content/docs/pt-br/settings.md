@@ -1,13 +1,13 @@
 ---
 source:
   start:
-    "70c58704cd5b5248"
+    "fbd0ab74252b686a"
   "#the-sections":
-    "0e789eda3165b333"
+    "08a7ecd211af637e"
   "#general":
     "4d08e39a17869528"
   "#appearance":
-    "e646a047bfedc3f5"
+    "639faa02c09bcb75"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -22,9 +22,7 @@ description: O que cada seção dos Ajustes contém, com Geral e Aparência expl
 
 Abra os Ajustes com ⌘, (Ctrl+, no Linux e no Windows), com o botão **Ajustes** no topo da janela ou com **Abrir Ajustes** na busca de comandos.
 As seções ficam listadas à esquerda.
-As setas para cima e para baixo passam de uma para outra.
-Os Ajustes abrem como um cartão maximizado acima da caixa de mensagem, para você continuar escrevendo ao seu imediato, e **Ocultar** ou Escape os escondem.
-Com **Onde os Ajustes abrem** em **Janela inteira**, os Ajustes ocupam a janela inteira, e Escape ou **Voltar** sai deles.
+As setas para cima e para baixo passam de uma para outra, e Escape ou **Voltar** sai dos Ajustes.
 
 Você também pode pedir ao seu imediato para mudar um ajuste por você, como “mude para o tema claro” ou “ative a música ambiente”.
 
@@ -46,7 +44,7 @@ Palavras como caixa de entrada, tema ou gastos encontram o ajuste mesmo quando o
 | --- | --- | --- |
 | **Geral** | Abrir ao fazer login, avisos, ditado, seus painéis, por quanto tempo os arquivos de trabalho de uma tarefa fechada ficam, Compartilhamento e a versão que você usa | [Abaixo](#general) |
 | **Aparência** | Tamanho, cartões, tema, fontes, idioma e música ambiente | [Abaixo](#appearance) |
-| **Painéis** | Onde cada painel fica nas laterais da janela, quais aparecem, e remover os seus, e as setas e linhas na fila do painel Tarefas | [Painéis](/pt-br/panels/#arrange-your-panels) |
+| **Painéis** | Onde cada painel fica nas laterais da janela, quais aparecem, e remover os seus | [Painéis](/pt-br/panels/#arrange-your-panels) |
 | **Teclado** | Seu conjunto de teclas e as teclas de cada comando e **Mostrar a dica de tecla quando o campo de entrada estiver sem foco** | [Teclado](/pt-br/keyboard/) |
 | **Projetos** | Seus projetos e, para cada um, o cuidado, como ele mescla e onde ele roda | [Projetos](/pt-br/projects/) |
 | **Inteligência** | Suas assinaturas de IA, o modelo do seu imediato, os modelos que sua tripulação usa e um limite de gastos | [Assinaturas e franquia](/pt-br/subscriptions-and-quota/) |
@@ -116,22 +114,13 @@ Com **Seus painéis** desativado, a lista aparece abaixo do interruptor em **Aju
   Você ainda pode redimensionar cada cartão.
 - **Manter os cartões maximizados** mantém todos os cartões maximizados depois que você maximiza um, até você restaurar um.
 - **Mostrar as visualizações lado a lado em janelas largas** vem ativado e mostra a lista de cartões, o cartão e a conversa como colunas em uma janela larga.
-- **Onde os Ajustes abrem** escolhe **Cartão**, o padrão, que abre os Ajustes como um cartão maximizado acima da caixa de mensagem, ou **Janela inteira**, que os abre na janela inteira.
-  Mudar com os Ajustes abertos os move na hora, na mesma seção.
 - **Rótulos da tripulação** escolhe o que o rótulo de cada tripulante mostra na animação da tripulação: **Modelo**, **Chave da tarefa**, **Título curto** (o padrão), poucas palavras que nomeiam a tarefa, ou **Desativado**.
   Os rótulos aparecem enquanto uma órbita tem 12 tripulantes ou menos, e apontar para um tripulante ainda abre o resumo dele.
 - **Agrupar a animação da tripulação** posiciona a tripulação na animação **Por computador**, o padrão, **Por projeto**, os tripulantes de cada projeto juntos seja qual for o computador que os executa, ou **Sem agrupar**, todos os tripulantes ao redor do seu imediato.
   Vale só neste computador, então seus outros computadores e celulares mantêm a própria escolha.
   Aparece quando você tem dois projetos ou mais ou um segundo computador que executa trabalho, e a busca de comandos e o seu imediato também podem alterá-lo.
-- **Rótulos de projeto** escolhe o que identifica a tripulação de cada projeto no Início quando ela está agrupada por projeto: **Ícones**, o padrão, ou **Nomes**, que mostra ali o nome de cada projeto.
-  Aparece junto à opção de agrupamento e guarda a sua escolha enquanto o agrupamento está desligado.
 - **Véu da janela**, no Mac, define quanto da cor do tema cobre o fundo desfocado.
   40% é o padrão, o que mantém o texto legível sobre uma área de trabalho clara.
-- **Claro/Escuro do sistema**, uma chave dentro de **Tema**, vem desativado.
-  Ativado, o Infinitary usa um tema claro enquanto o computador está no modo claro e um escuro no modo escuro, e muda junto com ele.
-  Os temas então aparecem em dois grupos, **Tema claro** e **Tema escuro**: um clique em um bloco escolhe o tema daquele grupo, e os seus, em **Seus**, entram no grupo que combina com eles.
-  **Agora** marca o grupo em uso. Seu imediato também pode colocar qualquer tema em qualquer um deles, inclusive o mesmo nos dois.
-  Desativar mantém o tema em uso e lembra as duas escolhas para a próxima vez.
 - **Tema** é **Escuro**, **Claro** ou um de treze temas com o nome que o autor deu, como **Dracula**, **Catppuccin Mocha** ou **Rosé Pine Dawn**.
   A escolha muda na hora as cores da janela, dos cartões e dos painéis, e as setas do teclado passam de uma opção para outra.
   Para ter um tema seu, descreva-o ao seu imediato, como "um terminal verde antigo": ele salva o tema em **Seus** e o aplica na hora, e o Infinitary mantém todas as cores fáceis de ler.

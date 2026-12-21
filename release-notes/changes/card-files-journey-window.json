@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "card-files-journey-window",
-      "reason": "Give the folded card files journey a 900 px tall window, so the card's height cap holds its file rows beside the whole latest turn above the message box; only how the project is checked changes."
-    }
-  ]
-}

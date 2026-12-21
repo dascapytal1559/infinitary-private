@@ -3,7 +3,7 @@ source:
   start:
     "806201a37b5f0720"
   "#where-a-task-stands":
-    "3749110e5169baf1"
+    "defd451ae580806b"
   "#the-mark-beside-each-task":
     "ebf508fa38b04a21"
   "#the-task-board":
@@ -23,7 +23,7 @@ source:
   "#when-a-live-check-cannot-run":
     "9eacaca65498afce"
   "#which-model-reviews":
-    "5950dff341a3ada2"
+    "aafa49e9940f1417"
   "#switch-a-tasks-model":
     "d0c2bc351801c401"
   "#asking-before-merging":
@@ -50,7 +50,6 @@ Tarefas, à direita da janela, lista suas tarefas conforme onde cada uma está:
   Uma tarefa que só outra pessoa pode mover, como os mantenedores de outro projeto, aparece por último em **aguardando outras pessoas**, e uma que você adiou até dizer aparece em **adiado por você**; nenhuma conta como trabalhando.
   Uma tarefa que você adiou sai de **adiado por você** assim que volta a trabalhar por conta própria.
 - **Na fila**: ela começa sozinha assim que aquilo que ela aguarda estiver concluído, como outra tarefa.
-  Uma etapa que só você pode fazer também aparece aqui enquanto outro trabalho a segura, e passa para **Aguardando você** quando o cartão dela aparece.
 - **Backlog**: ela espera você iniciá-la.
   Pressione **Iniciar** na linha dela quando quiser que ela comece.
   Uma tarefa atribuída ao seu imediato, como uma etapa que ele faz sozinho depois de uma mesclagem, também espera aqui: o **Iniciar** dela a entrega ao seu imediato em vez de a um tripulante. Quando seu imediato a recebe, ela passa para **Trabalhando**, mostra *Com seu imediato* e não tem mais **Iniciar**, e fica até seu imediato fechá-la.
@@ -248,7 +247,7 @@ Uma revisão independente roda em um modelo de um provedor diferente do que cons
 Quando nenhum outro provedor em que você entrou tem um modelo nesse nível, a revisão roda no provedor de quem construiu a mudança.
 
 Sua franquia é a única exceção.
-Quando todo modelo dos outros provedores nesse nível está esgotado ou gastando créditos, e o provedor de quem construiu a mudança tem ali um modelo com franquia restante, a revisão fica nesse provedor.
+Quando todo modelo dos outros provedores nesse nível tem 10% ou menos restante, ou está gastando créditos, e o provedor de quem construiu a mudança tem ali um modelo com mais de 10%, a revisão fica nesse provedor.
 Um modelo de outro provedor cuja franquia ainda não foi lida continua fazendo a revisão.
 
 O **Why this model** da tarefa diz qual modelo revisa e nomeia o que ficou de lado.

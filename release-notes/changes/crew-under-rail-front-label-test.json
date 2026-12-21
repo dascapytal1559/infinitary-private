@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "crew-under-rail-front-label-test",
-      "reason": "A test repair: the check that crew under a rail take the pointer aims at a label drawn in front, once the labels are stacked. Nothing in the app changes."
-    }
-  ]
-}

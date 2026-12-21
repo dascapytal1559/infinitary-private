@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { changeBase } from "../scripts/check-changed.ts";
+import { changeBase, onlyOnLocalMain } from "../scripts/check-changed.ts";
 import { scratchDir } from "./helpers/scratchDirs";
 
 /**
@@ -148,5 +148,55 @@ describe("the base pnpm check:changed measures from", () => {
     git("checkout", "-q", "-b", "inf/fresh", "origin/main");
     git("remote", "set-url", "origin", join(root, "gone.git"));
     expect(changeBase(git("rev-parse", "--show-toplevel"))).toEqual({ base: main });
+  });
+});
+
+/**
+ * INF-402's approved plan, "Stop release notes and help-site pages for fork
+ * changes": a change that lands on the fork's local main is asked for no
+ * release note, and one offered upstream or through origin still is.
+ */
+describe("the changes pnpm check:changed asks a release note of", () => {
+  it("asks none of a branch cut from a main only this copy holds", () => {
+    const { root, git, own } = project();
+    const landed = own("src/core/landed.ts");
+    git("checkout", "-q", "-b", "inf/own");
+    own("src/core/own.ts");
+    expect(onlyOnLocalMain(landed, join(root, "work"))).toBe(true);
+  });
+
+  it("asks one of a branch cut from origin's main", () => {
+    const { root, git, own, main } = project();
+    own("src/core/landed.ts");
+    git("checkout", "-q", "-b", "inf/own", "origin/main");
+    own("src/core/own.ts");
+    expect(onlyOnLocalMain(main, join(root, "work"))).toBe(false);
+  });
+
+  it("asks one of a branch cut from upstream's main, which the local main has merged", () => {
+    const { root, git, own, commitIn, make, maker } = project();
+    make("checkout", "-q", "main");
+    make("reset", "-q", "--hard", "origin/main");
+    const upstreams = commitIn(
+      maker,
+      "src/core/up.ts",
+      "export const up = 1;\n",
+      "fix: upstream's",
+    );
+    git("remote", "add", "upstream", maker);
+    git("fetch", "-q", "upstream");
+    own("src/core/landed.ts");
+    git("merge", "-q", "--no-ff", "-m", "chore: sync", "upstream/main");
+    git("checkout", "-q", "-b", "inf/offered", "upstream/main");
+    own("src/core/own.ts");
+    expect(onlyOnLocalMain(upstreams, join(root, "work"))).toBe(false);
+  });
+
+  it("asks one of a branch rebuilt on a batch's version, which no main holds", () => {
+    const { root, git, own, batch } = project();
+    git("fetch", "-q", "origin", "infinitary-batch/b1");
+    git("checkout", "-q", "-b", "inf/on-batch", "origin/infinitary-batch/b1");
+    own("src/core/own.ts");
+    expect(onlyOnLocalMain(batch, join(root, "work"))).toBe(false);
   });
 });

@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "joined-home-leave-project-labels",
-      "reason": "Remove stale project-labels.json when leaving a joined first mate and document it in docs/view.md; nothing visible changes for people using the app."
-    }
-  ]
-}
