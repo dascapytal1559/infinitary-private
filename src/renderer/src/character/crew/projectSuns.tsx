@@ -10,8 +10,8 @@ import type { ProjectSun } from "./orbitFrame";
 
 /** A sun's glow, screen px (docs/crew-orbits.md, "Project suns"). */
 const SUN_GLOW_PX = 46;
-/** A sun's icon, screen px. */
-const SUN_ICON_PX = 30;
+/** A sun's icon, and a project group's in the middle of its ring, screen px. */
+export const SUN_ICON_PX = 30;
 
 /** The glow under each sun, on the far canvas; `scale` is the scene's fit, so it keeps its screen size as the sun does. */
 export function paintSunGlows(
@@ -207,7 +207,7 @@ export function ProjectSuns({
       ) : (
         <ProjectIcon
           name={sun.name}
-          projectKey={keys?.[sun.projectId]}
+          letters={keys?.[sun.projectId]}
           hash={icons?.[sun.projectId]}
           size={SUN_ICON_PX}
         />

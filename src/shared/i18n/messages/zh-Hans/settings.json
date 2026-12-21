@@ -1941,6 +1941,7 @@
     "other": "其中有 {count} 条指引。请先让大副移走或撤下。"
   },
   "settingsProjectsGroupDeleteLine": "其中的项目保持不变，只是主页上不再有这个环。",
+  "settingsProjectsGroupIconDescription": "当项目标签设为图标时，显示在主页上此组的环中央。",
   "settingsProjectsGroupInner": {
     "plural": "count",
     "other": "组，{count} 个项目。它新增的项目也会加入。"

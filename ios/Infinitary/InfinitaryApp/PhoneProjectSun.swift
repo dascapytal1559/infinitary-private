@@ -3,10 +3,12 @@ import SwiftUI
 import UIKit
 
 /// The project groups' suns (docs/crew-orbits.md, "Project suns"): each one's picture, made on the main thread for the
-/// render thread to draw between the far and near crew.
+/// render thread to draw between the far and near crew, and the pictures of the organizations round them.
 struct PhoneSceneSuns: @unchecked Sendable {
     /// Each project group's picture by its group id, three pixels a point: its icon with rounded corners, or its name.
     var images: [String: CGImage] = [:]
+    /// Each organization's icon or letters by its id, which its press draws in the middle of its ring; empty on Names.
+    var organizations: [String: CGImage] = [:]
     /// The glow's opacity at its centre.
     var glow = 0.1
 
@@ -42,20 +44,35 @@ struct PhoneSceneSuns: @unchecked Sendable {
         func read(_ roster: PhoneSceneRoster, board: PhoneBoard?, icons: [String: Data], labels: PhoneProjectLabels,
                   scale: CGFloat, scheme: ColorScheme, theme: String) -> PhoneSceneSuns {
             var suns = PhoneSceneSuns(glow: scheme == .light ? 0.12 : 0.1)
+            let look = [scheme == .light ? "light" : "dark", theme]
+            func kept(_ id: String, _ mark: [String], draw: () -> CGImage?) -> CGImage? {
+                let key = (mark + look).joined(separator: "\n")
+                if let held = drawn[id], held.key == key { return held.image }
+                guard let image = draw() else { return nil }
+                drawn[id] = (key, image)
+                return image
+            }
+            func tile(_ id: String, letters: String, hash: String?) -> CGImage? {
+                let data = hash.flatMap { icons[$0] }
+                return kept(id, data == nil ? ["letters", letters] : ["icon", hash ?? ""]) {
+                    PhoneSceneSuns.picture(letters: letters, icon: data, scheme: scheme)
+                }
+            }
             for group in PhoneSceneSuns.groups(roster) {
+                if labels == .names {
+                    let room = PhoneSceneSuns.nameRoom(group, roster: roster, scale: scale)
+                    suns.images[group.id] = kept(group.id, ["name \(room)", group.name]) {
+                        PhoneSceneSuns.namePicture(group.name, room: room, scheme: scheme)
+                    }
+                    continue
+                }
                 let id = String(group.id.dropFirst(PhoneCrewGroups.prefix.count))
                 let project = board?.projects.first { $0.id == id }
-                let hash = project?.icon
-                let data = hash.flatMap { icons[$0] }
-                let room = PhoneSceneSuns.nameRoom(group, roster: roster, scale: scale)
-                let mark = labels == .names ? "name \(room)" : data == nil ? "initial \(project?.key ?? "")" : hash ?? ""
-                let key = [mark, group.name, scheme == .light ? "light" : "dark", theme].joined(separator: "\n")
-                if let held = drawn[group.id], held.key == key { suns.images[group.id] = held.image; continue }
-                let image = labels == .names ? PhoneSceneSuns.namePicture(group.name, room: room, scheme: scheme)
-                    : PhoneSceneSuns.picture(name: group.name, key: project?.key, icon: data, scheme: scheme)
-                guard let image else { continue }
-                drawn[group.id] = (key, image)
-                suns.images[group.id] = image
+                suns.images[group.id] = tile(group.id, letters: project?.key ?? PhoneSceneSuns.initial(group.name), hash: project?.icon)
+            }
+            for organization in labels == .names ? [] : roster.organizations {
+                let group = board?.projects.lazy.compactMap(\.organization).first { PhoneCrewGroups.organizationPrefix + $0.id == organization.id }
+                suns.organizations[organization.id] = tile(organization.id, letters: PhoneSceneSuns.initials(organization.name), hash: group?.icon)
             }
             return suns
         }
@@ -85,20 +102,12 @@ struct PhoneSceneSuns: @unchecked Sendable {
         }.cgImage
     }
 
-    /// The project's icon, or its key (else its initial) on a quiet tile, at three pixels a point with a 7-point corner
-    /// radius. The tile widens past 30 points to hold a key of up to four letters at 14 points, 6 points each side, as
-    /// the desktop's `ProjectIcon` does.
-    @MainActor static func picture(name: String, key: String?, icon: Data?, scheme: ColorScheme) -> CGImage? {
-        let side = iconPoints
+    /// An icon, or its letters on a quiet tile, 30 points square at three pixels a point with a 7-point corner radius.
+    @MainActor static func picture(letters: String, icon: Data?, scheme: ColorScheme) -> CGImage? {
         let traits = UITraitCollection(userInterfaceStyle: scheme == .light ? .light : .dark)
         let resolved = { (color: Color) in UIColor(color).resolvedColor(with: traits) }
         let picture = icon.flatMap(UIImage.init(data:))
-        let letters = NSAttributedString(string: key ?? initial(name), attributes: [
-            .font: UIFont.systemFont(ofSize: 14, weight: .medium), .foregroundColor: resolved(PhoneTheme.secondary),
-        ])
-        let size = letters.size()
-        let width = picture == nil ? max(side, (size.width + 12).rounded(.up)) : side
-        let bounds = CGRect(x: 0, y: 0, width: width, height: side)
+        let bounds = CGRect(x: 0, y: 0, width: iconPoints, height: iconPoints)
         let format = UIGraphicsImageRendererFormat(for: traits)
         format.scale = pixelsPerPoint; format.opaque = false; format.preferredRange = .standard
         return UIGraphicsImageRenderer(bounds: bounds, format: format).image { _ in
@@ -111,8 +120,31 @@ struct PhoneSceneSuns: @unchecked Sendable {
             resolved(PhoneTheme.panel).setFill(); tile.fill()
             let edge = UIBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), cornerRadius: 6.5)
             resolved(PhoneTheme.lineStrong).setStroke(); edge.stroke()
-            letters.draw(at: CGPoint(x: (width - size.width) / 2, y: (side - size.height) / 2))
+            let words = fitted(letters, color: resolved(PhoneTheme.secondary)), size = words.size()
+            words.draw(at: CGPoint(x: (iconPoints - size.width) / 2, y: (iconPoints - size.height) / 2))
         }.cgImage
+    }
+
+    /// A tile's letters as the desktop's `ProjectIcon` fits them in its square: fewer are larger, four stand closer
+    /// together, and a wide set shrinks to keep 4 points clear inside the 1-point border on each side.
+    private static func fitted(_ letters: String, color: UIColor) -> NSAttributedString {
+        let sized = { (points: Double) in
+            let words = NSMutableAttributedString(string: letters, attributes: [
+                .font: UIFont.systemFont(ofSize: points, weight: .medium), .foregroundColor: color,
+            ])
+            // The spacing after the last letter would push the word off its center.
+            if letters.count > 3 { words.addAttribute(.kern, value: -0.06 * points, range: NSRange(location: 0, length: words.length - 1)) }
+            return words
+        }
+        let points = letters.count < 3 ? 14 : letters.count == 3 ? 11 : 8.5
+        let words = sized(points), room = iconPoints - 10, width = words.size().width
+        return width > room ? sized(points * room / width) : words
+    }
+
+    /// The letters a project group without an icon shows: its first two words' first letters (the desktop's `groupInitials`).
+    static func initials(_ name: String) -> String {
+        let words = name.split(whereSeparator: \.isWhitespace).prefix(2).map { initial(String($0)) }.joined()
+        return words.isEmpty ? initial(name) : words
     }
 
     /// The letter a project without an icon or a key shows (the desktop's `projectInitial`).

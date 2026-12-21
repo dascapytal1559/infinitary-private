@@ -1935,6 +1935,7 @@
     "other": "지침 {count}개가 있어요. 먼저 일등항해사에게 옮기거나 거두어 달라고 하세요."
   },
   "settingsProjectsGroupDeleteLine": "프로젝트는 그대로 남고, 홈의 이 고리만 없어져요.",
+  "settingsProjectsGroupIconDescription": "프로젝트 라벨이 아이콘일 때 홈에서 이 그룹의 고리 한가운데에 표시돼요.",
   "settingsProjectsGroupInner": {
     "plural": "count",
     "other": "그룹, 프로젝트 {count}개. 그곳에 더해지는 것도 들어와요."

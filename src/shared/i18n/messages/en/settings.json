@@ -1986,6 +1986,7 @@
     "other": "It holds {count} directions. Ask your first mate to move or retire them first."
   },
   "settingsProjectsGroupDeleteLine": "Its projects stay as they are, without this ring on the home page.",
+  "settingsProjectsGroupIconDescription": "Shown in the middle of this group's ring on the home page when Project labels is set to Icons.",
   "settingsProjectsGroupInner": {
     "plural": "count",
     "one": "Group, {count} project. What it gains joins too.",

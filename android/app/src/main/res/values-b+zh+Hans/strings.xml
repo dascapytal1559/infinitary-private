@@ -7276,6 +7276,7 @@
         <item quantity="other">其中有 %1$s 条指引。请先让大副移走或撤下。</item>
     </plurals>
     <string name="settingsProjectsGroupDeleteLine">其中的项目保持不变，只是主页上不再有这个环。</string>
+    <string name="settingsProjectsGroupIconDescription">当项目标签设为图标时，显示在主页上此组的环中央。</string>
     <plurals name="settingsProjectsGroupInner">
         <item quantity="other">组，%1$s 个项目。它新增的项目也会加入。</item>
     </plurals>

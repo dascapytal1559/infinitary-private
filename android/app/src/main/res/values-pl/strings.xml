@@ -8047,6 +8047,7 @@
         <item quantity="other">Zawiera %1$s wytycznej. Najpierw poproś pierwszego oficera o przeniesienie lub wycofanie.</item>
     </plurals>
     <string name="settingsProjectsGroupDeleteLine">Jej projekty zostają bez zmian, tylko bez tego pierścienia na ekranie głównym.</string>
+    <string name="settingsProjectsGroupIconDescription">Widoczna pośrodku pierścienia tej grupy na ekranie głównym, gdy Podpisy projektów mają wartość Ikony.</string>
     <plurals name="settingsProjectsGroupInner">
         <item quantity="one">Grupa, %1$s projekt. Dołącza też to, co do niej dojdzie.</item>
         <item quantity="few">Grupa, %1$s projekty. Dołącza też to, co do niej dojdzie.</item>

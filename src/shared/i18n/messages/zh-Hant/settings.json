@@ -1941,6 +1941,7 @@
     "other": "其中有 {count} 項指引。請先讓大副移走或撤下。"
   },
   "settingsProjectsGroupDeleteLine": "其中的專案保持不變，只是首頁上不再有這個環。",
+  "settingsProjectsGroupIconDescription": "當專案標籤設為圖示時，顯示在首頁上此群組的環中央。",
   "settingsProjectsGroupInner": {
     "plural": "count",
     "other": "群組，{count} 個專案。它新增的專案也會加入。"

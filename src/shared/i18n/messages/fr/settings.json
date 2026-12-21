@@ -2031,6 +2031,7 @@
     "other": "Il contient {count} consignes. Demandez d’abord à votre second de les déplacer ou de les retirer."
   },
   "settingsProjectsGroupDeleteLine": "Ses projets restent tels quels, sans cet anneau sur la page d’accueil.",
+  "settingsProjectsGroupIconDescription": "Affichée au milieu de l’anneau de ce groupe sur la page d’accueil quand Étiquettes de projet est réglé sur Icônes.",
   "settingsProjectsGroupInner": {
     "plural": "count",
     "one": "Groupe, {count} projet. Ce qu’il gagne arrive ici aussi.",

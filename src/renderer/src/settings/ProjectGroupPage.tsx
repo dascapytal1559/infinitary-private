@@ -7,10 +7,12 @@ import {
   type ProjectGroupView,
   type RuleShift,
 } from "@shared/projectGroups";
+import { groupIconKey, groupInitials } from "@shared/projectIcon";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Button, Input } from "../design";
 import { FIRSTMATE_SELECT_STYLE } from "./GeneralTab";
 import { groupWords } from "./ProjectGroupsBox";
+import { ProjectIconRow } from "./ProjectIconRow";
 import { MemberNames, RuleShifts, RuleTitles, useSlow } from "./RuleShifts";
 import { ROW_GAP, SettingError } from "./settingRows";
 
@@ -298,9 +300,20 @@ export function ProjectGroupPage({
         </form>
       </GroupBox>
       {group && (
-        <GroupBox>
-          <DeleteGroup group={group} onDeleted={() => onDone(null)} />
-        </GroupBox>
+        <>
+          <GroupBox>
+            <ProjectIconRow
+              iconKey={groupIconKey(group.id)}
+              name={group.name}
+              letters={groupInitials(group.name)}
+              hash={group.icon}
+              description={m.settingsProjectsGroupIconDescription()}
+            />
+          </GroupBox>
+          <GroupBox>
+            <DeleteGroup group={group} onDeleted={() => onDone(null)} />
+          </GroupBox>
+        </>
       )}
     </div>
   );

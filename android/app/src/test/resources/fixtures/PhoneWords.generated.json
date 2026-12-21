@@ -5898,6 +5898,7 @@
   {"said":{"m":"settingsProjectsGroupDeleteHolds","a":{"count":2}},"words":"It holds 2 directions. Ask your first mate to move or retire them first."},
   {"said":{"m":"settingsProjectsGroupDeleteHolds","a":{"count":1234}},"words":"It holds 1,234 directions. Ask your first mate to move or retire them first."},
   {"said":{"m":"settingsProjectsGroupDeleteLine"},"words":"Its projects stay as they are, without this ring on the home page."},
+  {"said":{"m":"settingsProjectsGroupIconDescription"},"words":"Shown in the middle of this group's ring on the home page when Project labels is set to Icons."},
   {"said":{"m":"settingsProjectsGroupInner","a":{"count":0}},"words":"Group, 0 projects. What it gains joins too."},
   {"said":{"m":"settingsProjectsGroupInner","a":{"count":1}},"words":"Group, 1 project. What it gains joins too."},
   {"said":{"m":"settingsProjectsGroupInner","a":{"count":2}},"words":"Group, 2 projects. What it gains joins too."},

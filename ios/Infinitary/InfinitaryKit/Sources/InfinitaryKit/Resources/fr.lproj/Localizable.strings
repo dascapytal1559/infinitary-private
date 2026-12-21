@@ -6502,6 +6502,7 @@
 "settingsProjectsGroupDeleteAsk" = "Supprimer %1$@ ?";
 "settingsProjectsGroupDeleteConfirm" = "Supprimer";
 "settingsProjectsGroupDeleteLine" = "Ses projets restent tels quels, sans cet anneau sur la page d’accueil.";
+"settingsProjectsGroupIconDescription" = "Affichée au milieu de l’anneau de ce groupe sur la page d’accueil quand Étiquettes de projet est réglé sur Icônes.";
 "settingsProjectsGroupLeft" = "N’est plus dans son organisation. Il lit les consignes jusqu’à votre réponse à la carte à son sujet.";
 "settingsProjectsGroupNameDescription" = "Votre projet garde sa clé %1$@ et son historique. Chaque dépôt garde son propre nom.";
 "settingsProjectsGroupNameLabel" = "Nom du groupe";

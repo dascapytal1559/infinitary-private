@@ -29,6 +29,12 @@ function home({ grouped = true } = {}) {
     repos: new RepoRegistry(db, root),
     probe: async () => ({ ok: true, width: 256, height: 256, durationMs: 0, png: DRAWN }),
     changed: () => {},
+    groups: {
+      nameOf: () => {
+        throw new Error("This home has no groups.");
+      },
+      changed: () => {},
+    },
     shown: () => grouped,
     tell: (facts) => told.push(facts.projects.map(({ name, folders }) => ({ name, folders }))),
   });

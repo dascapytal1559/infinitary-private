@@ -8047,6 +8047,7 @@
         <item quantity="other">В ней %1$s указания. Сначала попросите старпома перенести или отозвать их.</item>
     </plurals>
     <string name="settingsProjectsGroupDeleteLine">Её проекты останутся как есть, только без этого кольца на главной странице.</string>
+    <string name="settingsProjectsGroupIconDescription">Показывается в центре кольца этой группы на главной странице, когда для меток проектов выбраны значки.</string>
     <plurals name="settingsProjectsGroupInner">
         <item quantity="one">Группа, %1$s проект. То, что войдёт в неё, войдёт и сюда.</item>
         <item quantity="few">Группа, %1$s проекта. То, что войдёт в неё, войдёт и сюда.</item>

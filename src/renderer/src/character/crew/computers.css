@@ -104,23 +104,46 @@
   outline: none;
   box-shadow: var(--focus-ring);
 }
-/* A project group's name, in the middle of its projects' crews or under them
-   (docs/crew-orbits.md, "Project groups"). */
-.fm-organization-name {
+/* A project group's icon or name, in the middle of its projects' crews or under
+   them (docs/crew-orbits.md, "Project groups"). */
+.fm-organization-name,
+.fm-organization-icon {
   position: absolute;
   z-index: 1; /* over the crew's names, as a project's own mark is */
   left: 0; /* physical: the painter writes left-based orbit coordinates */
   top: 0;
-  padding: 0 6px;
   border: 0;
+  cursor: default;
+}
+.fm-organization-name,
+.fm-organization-icon-name {
+  padding: 0 6px;
   border-radius: var(--radius-s);
   background: var(--bg-0);
   color: var(--fg-1);
   font: 500 14px / 22px var(--font-ui);
   white-space: nowrap;
-  cursor: default;
 }
-.fm-organization-name:focus-visible {
+.fm-organization-icon {
+  padding: 0;
+  background: none;
+  border-radius: 7px;
+}
+/* Shown while the icon is rested on, and never a target: it lies over the crew. */
+.fm-organization-icon-name {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%; /* physical: centred with translateX(-50%), which mirrors to itself */
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.fm-organization-icon:is(:hover, :focus) .fm-organization-icon-name {
+  opacity: 1;
+}
+.fm-organization-name:focus-visible,
+.fm-organization-icon:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
 }

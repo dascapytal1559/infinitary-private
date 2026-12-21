@@ -1,18 +1,22 @@
+import type { ProjectLabels } from "@shared/preferences";
+import { groupInitials } from "@shared/projectIcon";
 import { useMemo, useRef, useState } from "react";
+import { ProjectIcon } from "../../app/ProjectIcon";
 import type { CrewColors } from "./crewmate";
 import { writeStyle } from "./domWrites";
 import type { OrganizationMark } from "./orbitFrame";
+import { SUN_ICON_PX } from "./projectSuns";
 
 /**
  * The mark round a project group's projects (docs/crew-orbits.md,
  * "Project groups"): a faint ring through their crews' centers, a wash of
- * light behind them and the group's name.
+ * light behind them, and the group's icon or its name.
  */
 
 /** The wash's reach past the crews, and its strength at the middle. */
 const WASH = { pastPx: 20, alpha: 0.09 } as const;
 const RING_ALPHA = 0.4;
-/** Screen px: clear air each side of a name inside the ring, and how far under the crews one that does not fit stands. */
+/** Screen px: clear air each side of a name or icon inside the ring, and how far under the crews one that does not fit stands. */
 const NAME = { clearPx: 14, underPx: 36 } as const;
 
 /** The washes and rings, on the far canvas under the suns; a ring's line keeps one screen pixel at any scene scale. */
@@ -40,7 +44,7 @@ export function paintOrganizations(
   }
 }
 
-/** How far under its ring's middle a name `width` px wide stands, screen px: nothing while the ring has room for it. */
+/** How far under its ring's middle a name or icon `width` px wide stands, screen px: nothing while the ring has room for it. */
 export function organizationNameDrop(
   { ring, below }: Pick<OrganizationMark, "ring" | "below">,
   width: number,
@@ -80,24 +84,34 @@ export function useOrganizationNames() {
   return { stage, rested };
 }
 
-/** Each organization's name, a stop for the keyboard that lights its projects while it is rested on. */
+/**
+ * Each organization's icon, or its name while Project labels is on Names: a
+ * stop for the keyboard that lights its projects while it is rested on. An
+ * icon shows its name under it then.
+ */
 export function OrganizationNames({
   organizations,
   stage,
   interactive,
+  icons,
+  labels,
 }: {
   organizations: readonly OrganizationMark[];
   stage: ReturnType<typeof useOrganizationNames>["stage"];
   interactive: boolean;
+  icons: Readonly<Record<string, string | undefined>> | undefined;
+  labels: ProjectLabels | undefined;
 }) {
+  const named = labels === "names";
   return organizations.map(({ id, name }) => (
     <button
-      // The name's width is read as its element arrives, so a new name is a new element.
-      key={`${id}\n${name}`}
+      // The mark's width is read as its element arrives, so whatever may change it makes a new element.
+      key={[id, name, named ? "names" : (icons?.[id] ?? "")].join("\n")}
       ref={(element) => stage.hold(id, element)}
       type="button"
-      className="fm-organization-name"
+      className={named ? "fm-organization-name" : "fm-organization-icon"}
       data-organization={id}
+      aria-label={name}
       tabIndex={interactive ? 0 : -1}
       style={{ pointerEvents: interactive ? "auto" : "none" }}
       onPointerEnter={() => stage.rest(id)}
@@ -107,7 +121,19 @@ export function OrganizationNames({
       onFocus={() => stage.rest(id)}
       onBlur={() => stage.rest(null)}
     >
-      {name}
+      {named ? (
+        name
+      ) : (
+        <>
+          <ProjectIcon
+            name={name}
+            letters={groupInitials(name)}
+            hash={icons?.[id]}
+            size={SUN_ICON_PX}
+          />
+          <span className="fm-organization-icon-name">{name}</span>
+        </>
+      )}
     </button>
   ));
 }

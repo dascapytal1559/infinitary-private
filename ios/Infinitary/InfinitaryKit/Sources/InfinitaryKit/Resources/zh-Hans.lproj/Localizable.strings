@@ -6502,6 +6502,7 @@
 "settingsProjectsGroupDeleteAsk" = "删除 %1$@？";
 "settingsProjectsGroupDeleteConfirm" = "删除";
 "settingsProjectsGroupDeleteLine" = "其中的项目保持不变，只是主页上不再有这个环。";
+"settingsProjectsGroupIconDescription" = "当项目标签设为图标时，显示在主页上此组的环中央。";
 "settingsProjectsGroupLeft" = "已不在原来的组织中。在你回答相关卡片之前，它仍会读取这些指引。";
 "settingsProjectsGroupNameDescription" = "你的项目会保留它的任务编号前缀 %1$@ 和历史。每个仓库保留自己的名称。";
 "settingsProjectsGroupNameLabel" = "组名";

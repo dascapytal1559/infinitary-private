@@ -2031,6 +2031,7 @@
     "other": "Contiene {count} directrices. Pide antes a tu primer oficial que las mueva o las retire."
   },
   "settingsProjectsGroupDeleteLine": "Sus proyectos quedan como están, sin este anillo en la página de inicio.",
+  "settingsProjectsGroupIconDescription": "Se muestra en el centro del anillo de este grupo en la página de inicio cuando Etiquetas de proyecto está en Iconos.",
   "settingsProjectsGroupInner": {
     "plural": "count",
     "one": "Grupo, {count} proyecto. Lo que gane se une también.",

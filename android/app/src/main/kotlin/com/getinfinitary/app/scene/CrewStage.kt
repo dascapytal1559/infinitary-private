@@ -4,8 +4,10 @@ import kotlin.math.abs
 import com.getinfinitary.kit.PhoneProjectLabels
 import com.getinfinitary.app.R
 import com.getinfinitary.app.LocalProjectLabels
+import android.graphics.Bitmap
 import android.view.accessibility.AccessibilityManager
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -52,6 +54,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -73,6 +76,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
@@ -241,7 +245,7 @@ fun CrewStage(
     val characterPalette = remember(palette, dark) { CharacterPainter.Palette.of(palette, dark) }
     val icons = remember(read, roster) {
         val grouped = PhoneSceneSuns.groups(roster).map { it.id.removePrefix(PhoneCrewGroups.PREFIX) }.toSet()
-        read?.projects.orEmpty().filter { it.id in grouped }.mapNotNull { it.icon }
+        read?.projects.orEmpty().filter { it.id in grouped }.flatMap { listOfNotNull(it.icon, it.organization?.icon) }.distinct()
     }
     // Read again as the computer comes back in reach, for an icon a lost connection left unread.
     LaunchedEffect(icons, reach) {
@@ -461,8 +465,8 @@ fun CrewStage(
         }
         if (roster.organizations.isNotEmpty()) Box(Modifier.matchParentSize().clipToBounds()) {
             for (organization in roster.organizations) key(organization.id) {
-                OrganizationName(
-                    organization, viewport.scale, lit = litOrganization == organization.id,
+                OrganizationMark(
+                    organization, pictures.organizations[organization.id], viewport.scale, lit = litOrganization == organization.id,
                     x = organization.x * viewport.scale + viewport.offset.width - point.x,
                     y = roster.height / 2 * viewport.scale + viewport.offset.height - point.y,
                 ) { light(organization.id) }
@@ -491,12 +495,13 @@ fun CrewStage(
 }
 
 /**
- * An organization's name, in its ring's middle while the ring has room for it and beneath its crews otherwise, as the
- * desktop's `organizationNameDrop` stands it. A press lights its projects alone, and a second one lights everyone again.
+ * An organization's icon, or its name with Project labels on Names, in its ring's middle while the ring has room for it
+ * and beneath its crews otherwise, as the desktop's `organizationNameDrop` stands it. A press lights its projects alone
+ * and shows an icon's name under it, and a second one lights everyone again.
  */
 @Composable
-private fun OrganizationName(
-    organization: PhoneSceneRoster.Organization, scale: Double, lit: Boolean, x: Double, y: Double, press: () -> Unit,
+private fun OrganizationMark(
+    organization: PhoneSceneRoster.Organization, icon: Bitmap?, scale: Double, lit: Boolean, x: Double, y: Double, press: () -> Unit,
 ) {
     val palette = LocalPalette.current
     val density = LocalDensity.current
@@ -504,15 +509,29 @@ private fun OrganizationName(
     val drop = if (organization.ring * scale >= width / 2 + 14) 0.0 else organization.below * scale + 36
     Box(
         Modifier.centeredAt(x, y + drop).sizeIn(minWidth = 44.dp, minHeight = 44.dp).testTag("crew-organization-" + organization.name)
-            .semantics { selected = lit }.clickable(role = Role.Button, onClick = press),
+            .semantics {
+                selected = lit
+                if (icon != null) contentDescription = organization.name
+            }.clickable(role = Role.Button, onClick = press),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            organization.name, style = PhoneFonts.subheadline.copy(fontWeight = FontWeight.Medium, fontSize = 14.sp), color = palette.text, maxLines = 1,
-            modifier = Modifier.onSizeChanged { width = with(density) { it.width.toDp().value.toDouble() } }
-                .background(palette.background, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp),
-        )
+        val measured = Modifier.onSizeChanged { width = with(density) { it.width.toDp().value.toDouble() } }
+        if (icon != null) Image(icon.asImageBitmap(), contentDescription = null, modifier = measured.size(PhoneSceneSuns.ICON_POINTS.dp))
+        else OrganizationName(organization.name, measured)
     }
+    // Its top 6 points under the icon's edge, and no press of its own: a crewmate under it takes its tap.
+    if (icon != null && lit) OrganizationName(
+        organization.name, Modifier.centeredAt(x, y + drop + PhoneSceneSuns.ICON_POINTS / 2 + 6 + 11).clearAndSetSemantics {},
+    )
+}
+
+@Composable
+private fun OrganizationName(name: String, modifier: Modifier) {
+    val palette = LocalPalette.current
+    Text(
+        name, style = PhoneFonts.subheadline.copy(fontWeight = FontWeight.Medium, fontSize = 14.sp), color = palette.text, maxLines = 1,
+        modifier = modifier.background(palette.background, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp),
+    )
 }
 
 /** A project group's marker: its press is `width` screen points wide, centered on the group at `at` in the scene. */

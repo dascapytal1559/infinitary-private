@@ -2076,6 +2076,7 @@
     "other": "Zawiera {count} wytycznej. Najpierw poproś pierwszego oficera o przeniesienie lub wycofanie."
   },
   "settingsProjectsGroupDeleteLine": "Jej projekty zostają bez zmian, tylko bez tego pierścienia na ekranie głównym.",
+  "settingsProjectsGroupIconDescription": "Widoczna pośrodku pierścienia tej grupy na ekranie głównym, gdy Podpisy projektów mają wartość Ikony.",
   "settingsProjectsGroupInner": {
     "plural": "count",
     "one": "Grupa, {count} projekt. Dołącza też to, co do niej dojdzie.",

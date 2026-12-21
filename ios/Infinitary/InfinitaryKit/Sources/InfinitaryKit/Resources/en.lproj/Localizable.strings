@@ -6502,6 +6502,7 @@
 "settingsProjectsGroupDeleteAsk" = "Delete %1$@?";
 "settingsProjectsGroupDeleteConfirm" = "Delete";
 "settingsProjectsGroupDeleteLine" = "Its projects stay as they are, without this ring on the home page.";
+"settingsProjectsGroupIconDescription" = "Shown in the middle of this group's ring on the home page when Project labels is set to Icons.";
 "settingsProjectsGroupLeft" = "No longer in its organization. It reads the directions until you answer the card about it.";
 "settingsProjectsGroupNameDescription" = "Your project keeps its key %1$@ and its history. Each repository keeps its own name.";
 "settingsProjectsGroupNameLabel" = "Group name";

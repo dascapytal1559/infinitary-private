@@ -85176,6 +85176,9 @@
                     "name": {
                       "type": "string",
                       "minLength": 1
+                    },
+                    "icon": {
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -107406,6 +107409,9 @@
                 "name": {
                   "type": "string",
                   "minLength": 1
+                },
+                "icon": {
+                  "type": "string"
                 }
               },
               "required": [
@@ -107619,6 +107625,9 @@
           },
           "cleared": {
             "type": "boolean"
+          },
+          "had": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -107718,6 +107727,9 @@
                   }
                 },
                 "scope": {
+                  "type": "string"
+                },
+                "icon": {
                   "type": "string"
                 }
               },
@@ -179909,6 +179921,9 @@
                     "name": {
                       "type": "string",
                       "minLength": 1
+                    },
+                    "icon": {
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -184877,6 +184892,9 @@
                     "name": {
                       "type": "string",
                       "minLength": 1
+                    },
+                    "icon": {
+                      "type": "string"
                     }
                   },
                   "required": [

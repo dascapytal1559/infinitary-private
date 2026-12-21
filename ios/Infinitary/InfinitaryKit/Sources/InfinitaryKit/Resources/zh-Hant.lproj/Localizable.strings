@@ -6502,6 +6502,7 @@
 "settingsProjectsGroupDeleteAsk" = "刪除 %1$@？";
 "settingsProjectsGroupDeleteConfirm" = "刪除";
 "settingsProjectsGroupDeleteLine" = "其中的專案保持不變，只是首頁上不再有這個環。";
+"settingsProjectsGroupIconDescription" = "當專案標籤設為圖示時，顯示在首頁上此群組的環中央。";
 "settingsProjectsGroupLeft" = "已不在原來的組織中。在你回答相關卡片之前，它仍會讀取這些指引。";
 "settingsProjectsGroupNameDescription" = "你的專案會保留它的任務編號前綴 %1$@ 和歷史。每個存放庫保留自己的名稱。";
 "settingsProjectsGroupNameLabel" = "群組名稱";

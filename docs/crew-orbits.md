@@ -254,7 +254,7 @@ Grouped by computer, the stage keeps its two wings of at most five other compute
 
 A project group is a collection the person makes and saves: projects added by hand, GitHub organizations, each a shortcut that brings all its projects and later ones, and other groups, whose projects are its own too (the captain's INF-486: "we can manually create a collection of projects", with the answer "Several groups, and groups inside groups").
 Grouped by project, two or more projects of one group with crew draw together (their ask on INF-381).
-Their crews ring one center, 26 px of air between them and the first at the top (`organizationRing`), with a faint ring through their centers, a wash of light behind them and the group's name in the middle, or beneath when the ring has no room for it (`organizationMarks.tsx`).
+Their crews ring one center, 26 px of air between them and the first at the top (`organizationRing`), with a faint ring through their centers, a wash of light behind them and the group's icon in the middle, or beneath when the ring has no room for it (`organizationMarks.tsx`).
 Each project keeps its own sun, crew, summary and focus.
 
 - **One seat.**
@@ -277,15 +277,20 @@ Each project keeps its own sun, crew, summary and focus.
 - **Changing one.**
   Settings → Projects holds a Groups box and a page for each group (design skill `components/projects/ProjectGroups`), and the first mate's `project-group` change does the same when asked.
   The name reaches every place the group shows, and nothing changes where the projects live.
+- **Its icon.**
+  The icon stands alone, 30 px like a sun's (the captain: "Can we get project groups an icon as well?"), and its name shows 6 px under it while it is pointed at or focused.
+  A group without one shows the first letters of its name's first two words on a project's letter tile, drawn from the name each time and never saved.
+  With Project labels on Names, the group's name takes the icon's place.
+  An icon is set on the group's page or by the first mate when asked, and it goes with the group when the group is deleted; it is kept as a project's is ("Project suns", "The icon").
 - **Its directions.**
   A standing direction can be kept for a group, read by the first mate and the crew of each project in it.
   A change to who reads one is shown before it is saved ([knowledge.md](knowledge.md), "A project group's directions").
 - **Lighting.**
-  Pointing at the name, or Tab to it, lights its projects' crew and dims the rest (`focusLight.ts`, `among`).
-  On a phone a press on the name does, and a second press lights everyone again.
+  Pointing at the icon or name, or Tab to it, lights its projects' crew and dims the rest (`focusLight.ts`, `among`).
+  On a phone a press on it does, which also shows an icon's name, and a second press lights everyone again.
 
-The board's project carries the group that rings it as `organization`, its id and its name (`src/shared/contract-changes/project-groups.md`), which each phone reads; a phone seats the group as one place in its row ([ios.md](ios.md) and [android.md](android.md)) and changes no group.
-`projectGroups.test.ts` holds what a group holds, its ring and who reads its directions, `projectOrganizations.test.ts` who is an organization, `crewGroups.test.ts` the one seat and the light, `tests/browser/crew-organizations.test.ts` the group on Home, `tests/e2e/project-groups.spec.ts` making one from the keyboard, and the phones replay the ring and the seats (`PhoneCrewGroups.generated.json`).
+The board's project carries the group that rings it as `organization`, its id, its name and its icon's hash (`src/shared/contract-changes/project-groups.md`, `group-icons.md`), which each phone reads; a phone seats the group as one place in its row ([ios.md](ios.md) and [android.md](android.md)) and changes no group.
+`projectGroups.test.ts` holds what a group holds, its ring, its icon and who reads its directions, `projectOrganizations.test.ts` who is an organization, `crewGroups.test.ts` the one seat and the light, `tests/browser/crew-organizations.test.ts` the group on Home, `tests/browser/crew-organization-icons.test.ts` its icon there, `organizationMarks.test.ts` the ring its icon fits, `tests/e2e/project-groups.spec.ts` making one from the keyboard, and the phones replay the ring and the seats (`PhoneCrewGroups.generated.json`).
 
 ## Project suns
 
@@ -308,15 +313,17 @@ The first mate's ring keeps its middle project's name under the formation, and g
 
 **The icon.**
 A project's icon is optional: a square PNG of at most 256 px kept in `project_icons` with the project's record (`ProjectIconStore`), chosen from a PNG, JPEG, WebP or SVG of at most 5 MB.
+A project group's icon is a row there too, under `group:` and the group's id (`groupIconKey`), and is read, set and cleared the same way.
 The home draws the chosen picture to PNG (`ProjectIcons`, `src/main/mediaProbe.ts`), so nothing in an SVG runs or loads, and names it by its content hash.
 The board's project view carries that hash, `inf:projects:icon` reads the picture by it, and `inf:projects:set-icon` sets or clears it, so a phone and a Windows computer read a picture once and keep it.
 Both reach every paired view (`reach: "views"`): a window on another computer sends the bytes of the picture chosen there, and a path names a file on the first mate's computer whichever device asks, as a whole path typed in a view's Settings does (`docs/custom-api.md`, "Connection file").
 Settings → Projects shows the icon beside each project and offers Change and Remove on the project's page.
 The first mate sets or clears one with `app_change`'s `project-icon`: when asked, when it sets up a project, and once for each project a `project-icons` wake names while the crew are grouped by project.
-A project without an icon shows its key on a tile on the home page, on the desktop, iPhone, iPad and Android apps: `--bg-3`, a 1 px `--line-2` border, the letters in `--fg-2` at weight 500, 14 px on the 30 px sun.
-The tile keeps its height and widens to hold a key of up to four letters with 6 px each side (`ProjectIcon`, `PhoneSceneSuns.picture`), so a four-letter key such as `WOLF` reads at the size a single letter does.
+It sets a group's under `groupId`, from the whole path of a picture, only when asked: no wake names a group.
+A project without an icon shows its key on a tile on the home page, on the desktop, iPhone, iPad and Android apps: `--bg-3`, a 1 px `--line-2` border, the letters in `--fg-2` at weight 500.
+The tile is the picture's own 30 px square, and its letters shrink to fit it: one or two are 14 px, three 11 px and four 8.5 px at -0.06em, each smaller still when a wide set such as `WWW` would come within 4 px of the border (`ProjectIcon`, `PhoneSceneSuns.picture`; the captain's "smaller text to accommodate the same size icon").
 Settings → Projects' tiles, which sit beside the printed key, keep the project's initial, as a phone does for a home that sends no key.
-`projectIcons.test.ts` holds the setting, the reading and the asking, and `tests/browser/crew-project-keys.test.ts` the key on the home page's tile.
+`projectIcons.test.ts` holds the setting, the reading and the asking, and `tests/browser/crew-project-keys.test.ts` the key inside the home page's square tile, as `PhoneCrewGroupsTests` and `PhoneProjectLabelsTest` do on the phones.
 
 ## Visible seats
 

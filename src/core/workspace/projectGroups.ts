@@ -16,6 +16,7 @@ import {
   scopeGroup,
   shiftWords,
 } from "@shared/projectGroups";
+import { groupIconKey } from "@shared/projectIcon";
 import type { OwnerRecords, ProjectOrganization } from "@shared/projectOrganizations";
 import { escapeCardText } from "../orchestrator/cardText";
 import type { ProjectRecord, ProjectStore } from "../storage/projectStore";
@@ -60,7 +61,7 @@ const cardIdOf = (kind: Ask["kind"], projectId: string) =>
 export class ProjectGroups {
   constructor(
     private readonly options: {
-      projects: Pick<ProjectStore, "list" | "get" | "byKey" | "repositoriesOf">;
+      projects: Pick<ProjectStore, "list" | "get" | "byKey" | "repositoriesOf" | "icons">;
       repos: Pick<RepoRegistry, "list">;
       store: {
         getProjectGroups(): ProjectGroupRecord[] | undefined;
@@ -177,9 +178,11 @@ export class ProjectGroups {
       organization: this.organizationId(project.id),
     }));
     const owners = this.options.store.getProjectOwners();
+    const icons = this.options.projects.icons.hashes();
     return {
       groups: records.map((group) => {
         const scope = groupScope(group.id);
+        const icon = icons.get(groupIconKey(group.id));
         return {
           id: group.id,
           name: group.name,
@@ -210,6 +213,7 @@ export class ProjectGroups {
             .filter((rule) => rule.scope === scope)
             .map(({ id, title }) => ({ id, title })),
           ...(scope ? { scope } : {}),
+          ...(icon ? { icon } : {}),
         };
       }),
       organizations: Object.entries(owners)
@@ -261,6 +265,7 @@ export class ProjectGroups {
         `Nothing was saved: ${was ?? group.name} holds directions (${guards.map((rule) => rule.title).join("; ")}), or a group around it does, so it changes only on the captain's own words or click. Cite where they were heard with from.${shifts.length ? ` This change: ${shiftWords(shifts)}.` : ""}`,
       );
     this.options.store.setProjectGroups(after);
+    if (change.op === "remove") this.options.projects.icons.forget(groupIconKey(group.id));
     this.reconcile();
     this.options.changed();
     return {

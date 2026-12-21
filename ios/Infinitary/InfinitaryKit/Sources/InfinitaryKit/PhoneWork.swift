@@ -442,7 +442,9 @@ public struct PhoneBoard: Decodable, Sendable {
         public struct Organization: Decodable, Equatable, Sendable {
             public let id: String
             public let name: String
-            public init(id: String, name: String) { self.id = id; self.name = name }
+            /// The hash of the group's own icon, read as a project's is; absent while it has none, and from an older Mac.
+            public let icon: String?
+            public init(id: String, name: String, icon: String? = nil) { self.id = id; self.name = name; self.icon = icon }
         }
         /// A repository's name and kind. The project focus offers the app's own workspace only while it lists a task.
         public struct Repo: Decodable, Sendable {

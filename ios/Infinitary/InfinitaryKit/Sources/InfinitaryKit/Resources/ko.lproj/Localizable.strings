@@ -6504,6 +6504,7 @@
 "settingsProjectsGroupDeleteAsk" = "%1$@ 그룹을 삭제할까요?";
 "settingsProjectsGroupDeleteConfirm" = "삭제";
 "settingsProjectsGroupDeleteLine" = "프로젝트는 그대로 남고, 홈의 이 고리만 없어져요.";
+"settingsProjectsGroupIconDescription" = "프로젝트 라벨이 아이콘일 때 홈에서 이 그룹의 고리 한가운데에 표시돼요.";
 "settingsProjectsGroupLeft" = "더 이상 조직에 속하지 않아요. 이 일을 묻는 카드에 답할 때까지 지침을 읽어요.";
 "settingsProjectsGroupNameDescription" = "프로젝트는 작업 키 %1$@와 기록을 그대로 유지해요. 각 저장소는 자기 이름을 유지해요.";
 "settingsProjectsGroupNameLabel" = "그룹 이름";

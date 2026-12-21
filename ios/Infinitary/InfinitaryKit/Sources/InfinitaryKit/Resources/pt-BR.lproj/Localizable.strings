@@ -6502,6 +6502,7 @@
 "settingsProjectsGroupDeleteAsk" = "Excluir %1$@?";
 "settingsProjectsGroupDeleteConfirm" = "Excluir";
 "settingsProjectsGroupDeleteLine" = "Os projetos ficam como estão, sem este anel na página inicial.";
+"settingsProjectsGroupIconDescription" = "Aparece no meio do anel deste grupo na página inicial quando Rótulos de projeto está em Ícones.";
 "settingsProjectsGroupLeft" = "Não está mais na organização. Ele lê as diretrizes até você responder ao cartão sobre isso.";
 "settingsProjectsGroupNameDescription" = "Seu projeto mantém a chave %1$@ e o histórico. Cada repositório mantém o próprio nome.";
 "settingsProjectsGroupNameLabel" = "Nome do grupo";

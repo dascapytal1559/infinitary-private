@@ -7790,6 +7790,7 @@
         <item quantity="other">Contiene %1$s directrices. Pide antes a tu primer oficial que las mueva o las retire.</item>
     </plurals>
     <string name="settingsProjectsGroupDeleteLine">Sus proyectos quedan como están, sin este anillo en la página de inicio.</string>
+    <string name="settingsProjectsGroupIconDescription">Se muestra en el centro del anillo de este grupo en la página de inicio cuando Etiquetas de proyecto está en Iconos.</string>
     <plurals name="settingsProjectsGroupInner">
         <item quantity="one">Grupo, %1$s proyecto. Lo que gane se une también.</item>
         <item quantity="many">Grupo, %1$s de proyectos. Lo que gane se une también.</item>

@@ -14,7 +14,7 @@ const sun = (project: string) =>
 const suns = () => document.querySelectorAll("[data-project-sun]").length;
 const light = (project: string) => Number(sun(project)?.style.opacity || 1);
 const names = () =>
-  [...document.querySelectorAll<HTMLElement>("[data-organization]")].map((el) => el.textContent);
+  [...document.querySelectorAll("[data-organization]")].map((el) => el.getAttribute("aria-label"));
 const middle = (element: Element | null) => {
   const box = element?.getBoundingClientRect();
   if (!box) throw new Error("Nothing is drawn there");

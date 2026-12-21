@@ -17,6 +17,8 @@ export const PROJECT_GROUP_NAME_MAX = 64;
 export const projectGroupRefSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
+  /** The content hash of the group's icon, read through `inf:projects:icon`; absent while it has none. */
+  icon: z.string().optional(),
 });
 export type ProjectGroupRef = z.infer<typeof projectGroupRefSchema>;
 
@@ -154,6 +156,8 @@ export const projectGroupViewSchema = z.object({
   rules: z.array(groupRuleSchema),
   /** The scope a rule for this group is saved under; absent when its id is too long for one. */
   scope: z.string().optional(),
+  /** The content hash of its icon, as `projectGroupRefSchema` carries it. */
+  icon: z.string().optional(),
 });
 export type ProjectGroupView = z.infer<typeof projectGroupViewSchema>;
 

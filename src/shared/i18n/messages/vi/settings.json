@@ -1941,6 +1941,7 @@
     "other": "Nhóm có {count} chỉ dẫn. Trước hết hãy nhờ thuyền phó chuyển hoặc ngừng chúng."
   },
   "settingsProjectsGroupDeleteLine": "Các dự án của nhóm vẫn giữ nguyên, chỉ không còn vòng này trên trang chủ.",
+  "settingsProjectsGroupIconDescription": "Hiện ở giữa vòng của nhóm này trên trang chủ khi Nhãn dự án đặt là Biểu tượng.",
   "settingsProjectsGroupInner": {
     "plural": "count",
     "other": "Nhóm, {count} dự án. Dự án mới của nhóm đó cũng vào đây."

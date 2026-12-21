@@ -6502,6 +6502,7 @@
 "settingsProjectsGroupDeleteAsk" = "Usunąć grupę %1$@?";
 "settingsProjectsGroupDeleteConfirm" = "Usuń";
 "settingsProjectsGroupDeleteLine" = "Jej projekty zostają bez zmian, tylko bez tego pierścienia na ekranie głównym.";
+"settingsProjectsGroupIconDescription" = "Widoczna pośrodku pierścienia tej grupy na ekranie głównym, gdy Podpisy projektów mają wartość Ikony.";
 "settingsProjectsGroupLeft" = "Nie należy już do swojej organizacji. Czyta wytyczne, dopóki nie odpowiesz na kartę w tej sprawie.";
 "settingsProjectsGroupNameDescription" = "Twój projekt zachowuje prefiks zadań %1$@ i swoją historię. Każde repozytorium zachowuje własną nazwę.";
 "settingsProjectsGroupNameLabel" = "Nazwa grupy";

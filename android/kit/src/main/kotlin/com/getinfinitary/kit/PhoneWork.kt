@@ -754,7 +754,8 @@ data class PhoneBoard(
          */
         val organization: Organization? = null,
     ) {
-        data class Organization(val id: String, val name: String)
+        /** `icon` is the hash of the group's own icon; null while it has none, and from an older Mac. */
+        data class Organization(val id: String, val name: String, val icon: String? = null)
 
         /** A repository's name and kind. The project focus offers the app's own workspace only while it lists a task. */
         data class Repo(
@@ -779,7 +780,7 @@ data class PhoneBoard(
                 return Project(
                     f.string("id"), f.stringOr("key"), f.string("name"), f.objOr("repo", repo), f.listOr("repos", repo),
                     f.boolOr("archived"), f.listOr("tags", PhoneTask.Tag::read), f.stringOr("icon"),
-                    f.objOr("organization") { val o = PhoneFields.of(it); Organization(o.string("id"), o.string("name")) },
+                    f.objOr("organization") { val o = PhoneFields.of(it); Organization(o.string("id"), o.string("name"), o.stringOr("icon")) },
                 )
             }
         }

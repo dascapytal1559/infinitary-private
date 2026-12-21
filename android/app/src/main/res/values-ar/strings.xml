@@ -8561,6 +8561,7 @@
         <item quantity="other">فيها %1$s توجيه. اطلب من نائب القبطان نقلها أو سحبها أولًا.</item>
     </plurals>
     <string name="settingsProjectsGroupDeleteLine">تبقى مشاريعها كما هي، من دون هذه الحلقة في الصفحة الرئيسية.</string>
+    <string name="settingsProjectsGroupIconDescription">تظهر في وسط حلقة هذه المجموعة في الصفحة الرئيسية عند ضبط تسميات المشاريع على الأيقونات.</string>
     <plurals name="settingsProjectsGroupInner">
         <item quantity="zero">مجموعة، %1$s مشروع. ما ينضم إليها ينضم هنا أيضًا.</item>
         <item quantity="one">مجموعة، %1$s مشروع. ما ينضم إليها ينضم هنا أيضًا.</item>

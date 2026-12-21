@@ -171,7 +171,9 @@ export type CrewOrbitProps = {
   projectIcons?: Readonly<Record<string, string | undefined>>;
   /** Each project's key, by project id, which a sun without an icon shows. */
   projectKeys?: Readonly<Record<string, string>>;
-  /** What names each project's sun: its icon or its name. */
+  /** Each project group's icon hash, by the seat its projects share (./crewGroups.ts, `unitOf`). */
+  organizationIcons?: Readonly<Record<string, string | undefined>>;
+  /** What names each project's sun and each group: its icon or its name. */
   projectLabels?: ProjectLabels;
 };
 
@@ -300,6 +302,7 @@ export function CrewOrbit({
   focus,
   projectIcons,
   projectKeys,
+  organizationIcons,
   projectLabels,
 }: CrewOrbitProps) {
   // A command bumps the version: the loop restarts on it, so a reduced-motion
@@ -1474,6 +1477,8 @@ export function CrewOrbit({
           organizations={organizations}
           stage={organizationStage}
           interactive={interactive}
+          icons={organizationIcons}
+          labels={projectLabels}
         />
         <div
           style={{

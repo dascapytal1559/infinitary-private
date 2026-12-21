@@ -19,14 +19,19 @@ import kotlin.math.roundToInt
 class PhoneSceneSuns(val at: List<Sun>, val glow: Double) {
     data class Sun(val id: String, val center: Pt, val image: Bitmap)
 
-    /** Each project group's picture by its group id, made on the main thread for the render thread to draw. */
-    data class Pictures(val images: Map<String, Bitmap> = emptyMap(), val glow: Double = 0.1) {
+    /**
+     * Each project group's picture by its group id, made on the main thread for the render thread to draw, and each
+     * organization's icon or letters by its id, which its press draws in the middle of its ring; empty on Names.
+     */
+    data class Pictures(
+        val images: Map<String, Bitmap> = emptyMap(), val glow: Double = 0.1, val organizations: Map<String, Bitmap> = emptyMap(),
+    ) {
         fun at(roster: PhoneSceneRoster) = PhoneSceneSuns(
             groups(roster).mapNotNull { group -> images[group.id]?.let { Sun(group.id, roster.center(group), it) } }, glow,
         )
     }
 
-    /** The colors a project without an icon draws its initial in, as packed ARGB. */
+    /** The colors a mark without an icon draws its letters in, as packed ARGB. */
     data class Tile(val fill: Int, val line: Int, val letter: Int)
 
     /** What Names draws a project's name with: its color and Space Grotesk. */
@@ -40,21 +45,30 @@ class PhoneSceneSuns(val at: List<Sun>, val glow: Double) {
             roster: PhoneSceneRoster, projects: List<SceneBoard.Project>, icons: Map<String, ByteArray>, tile: Tile, light: Boolean,
             names: Names? = null, scale: Double = 1.0,
         ): Pictures {
+            fun kept(id: String, vararg mark: String, draw: () -> Bitmap): Bitmap {
+                val key = (mark.toList() + tile.toString()).joinToString("\n")
+                return drawn[id]?.takeIf { it.first == key }?.second ?: draw().also { drawn[id] = key to it }
+            }
+            fun tiled(id: String, letters: String, hash: String?): Bitmap {
+                val data = hash?.let { icons[it] }
+                return if (data == null) kept(id, "letters", letters) { picture(letters, null, tile) }
+                else kept(id, "icon", hash.orEmpty()) { picture(letters, data, tile) }
+            }
             val images = HashMap<String, Bitmap>()
             for (group in groups(roster)) {
-                val project = projects.firstOrNull { it.id == group.id.removePrefix(PhoneCrewGroups.PREFIX) }
-                val hash = project?.icon
-                val data = hash?.let { icons[it] }
                 val room = nameRoom(group, roster, scale)
-                val mark = if (names != null) "name $room $names" else if (data == null) "initial ${project?.key}" else hash
-                val key = listOf(mark, group.name, tile.toString()).joinToString("\n")
-                val held = drawn[group.id]?.takeIf { it.first == key }
-                val image = held?.second
-                    ?: (if (names != null) namePicture(group.name, room, names) else picture(group.name, project?.key, data, tile))
-                        .also { drawn[group.id] = key to it }
-                images[group.id] = image
+                val project = projects.firstOrNull { it.id == group.id.removePrefix(PhoneCrewGroups.PREFIX) }
+                images[group.id] =
+                    if (names != null) kept(group.id, "name $room $names", group.name) { namePicture(group.name, room, names) }
+                    else tiled(group.id, project?.key ?: initial(group.name), project?.icon)
             }
-            return Pictures(images, if (light) 0.12 else 0.1)
+            val organizations = if (names != null) emptyMap() else roster.organizations.associate { organization ->
+                val group = projects.firstNotNullOfOrNull { project ->
+                    project.organization?.takeIf { PhoneCrewGroups.ORGANIZATION_PREFIX + it.id == organization.id }
+                }
+                organization.id to tiled(organization.id, initials(organization.name), group?.icon)
+            }
+            return Pictures(images, if (light) 0.12 else 0.1, organizations)
         }
     }
 
@@ -105,21 +119,14 @@ class PhoneSceneSuns(val at: List<Sun>, val glow: Double) {
             if (roster.computers.size > 1) roster.computers.filter { it.id.startsWith(PhoneCrewGroups.PREFIX) && it.name.isNotEmpty() }
             else emptyList()
 
-        /**
-         * The project's icon, or its key (else its initial) on a quiet tile, with a 7-point corner radius. The tile
-         * widens past 30 points to hold a key of up to four letters at 14 points, 6 points each side, as the desktop's
-         * `ProjectIcon` does.
-         */
-        fun picture(name: String, key: String?, icon: ByteArray?, tile: Tile): Bitmap {
+        /** An icon, or its letters on a quiet tile, 30 points square with a 7-point corner radius. */
+        fun picture(letters: String, icon: ByteArray?, tile: Tile): Bitmap {
             val side = (ICON_POINTS * SCALE).toInt()
             val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-            paint.textSize = 14f * SCALE; paint.typeface = Typeface.create(Typeface.DEFAULT, 500, false)
-            val letters = key ?: initial(name)
             val picture = icon?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
-            val wide = if (picture != null) side else maxOf(side, ceil(paint.measureText(letters) + 12f * SCALE).toInt())
-            val bitmap = Bitmap.createBitmap(wide, side, Bitmap.Config.ARGB_8888)
+            val bitmap = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)
-            val bounds = RectF(0f, 0f, wide.toFloat(), side.toFloat())
+            val bounds = RectF(0f, 0f, side.toFloat(), side.toFloat())
             val radius = 7f * SCALE
             if (picture != null) {
                 canvas.clipPath(android.graphics.Path().apply { addRoundRect(bounds, radius, radius, android.graphics.Path.Direction.CW) })
@@ -130,11 +137,29 @@ class PhoneSceneSuns(val at: List<Sun>, val glow: Double) {
             canvas.drawRoundRect(bounds, radius, radius, paint)
             paint.color = tile.line; paint.style = Paint.Style.STROKE; paint.strokeWidth = SCALE.toFloat()
             val half = SCALE / 2f
-            canvas.drawRoundRect(RectF(half, half, wide - half, side - half), radius - half, radius - half, paint)
+            canvas.drawRoundRect(RectF(half, half, side - half, side - half), radius - half, radius - half, paint)
             paint.style = Paint.Style.FILL; paint.color = tile.letter; paint.textAlign = Paint.Align.CENTER
-            canvas.drawText(letters, wide / 2f, side / 2f - (paint.ascent() + paint.descent()) / 2, paint)
+            fit(letters, paint)
+            canvas.drawText(letters, side / 2f, side / 2f - (paint.ascent() + paint.descent()) / 2, paint)
             return bitmap
         }
+
+        /**
+         * Sizes a tile's letters as the desktop's `ProjectIcon` fits them in its square: fewer are larger, four stand
+         * closer together, and a wide set shrinks to keep 4 points clear inside the 1-point border on each side.
+         */
+        private fun fit(letters: String, paint: Paint) {
+            val count = letters.codePointCount(0, letters.length)
+            paint.typeface = Typeface.create(Typeface.DEFAULT, 500, false)
+            paint.textSize = (if (count < 3) 14f else if (count == 3) 11f else 8.5f) * SCALE
+            if (count > 3) paint.letterSpacing = -0.06f
+            val room = (ICON_POINTS.toFloat() - 10) * SCALE
+            val width = paint.measureText(letters)
+            if (width > room) paint.textSize *= room / width
+        }
+
+        /** The letters a project group without an icon shows: its first two words' first letters (the desktop's `groupInitials`). */
+        fun initials(name: String): String = name.trim().split(Regex("\\s+")).take(2).joinToString("", transform = ::initial)
 
         /** The letter a project without an icon or a key shows (the desktop's `projectInitial`). */
         fun initial(name: String): String = name.trim().let { if (it.isEmpty()) "?" else String(Character.toChars(it.codePointAt(0))).uppercase() }

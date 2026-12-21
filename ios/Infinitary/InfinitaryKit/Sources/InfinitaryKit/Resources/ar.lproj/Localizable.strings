@@ -6502,6 +6502,7 @@
 "settingsProjectsGroupDeleteAsk" = "حذف %1$@؟";
 "settingsProjectsGroupDeleteConfirm" = "حذف";
 "settingsProjectsGroupDeleteLine" = "تبقى مشاريعها كما هي، من دون هذه الحلقة في الصفحة الرئيسية.";
+"settingsProjectsGroupIconDescription" = "تظهر في وسط حلقة هذه المجموعة في الصفحة الرئيسية عند ضبط تسميات المشاريع على الأيقونات.";
 "settingsProjectsGroupLeft" = "لم يعد في مؤسسته. يقرأ التوجيهات حتى تجيب عن البطاقة الخاصة به.";
 "settingsProjectsGroupNameDescription" = "يحتفظ مشروعك برمزه %1$@ وسجله. ويحتفظ كل مستودع باسمه.";
 "settingsProjectsGroupNameLabel" = "اسم المجموعة";

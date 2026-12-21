@@ -6502,6 +6502,7 @@
 "settingsProjectsGroupDeleteAsk" = "%1$@ を削除しますか？";
 "settingsProjectsGroupDeleteConfirm" = "削除";
 "settingsProjectsGroupDeleteLine" = "プロジェクトはそのままで、ホームのこの輪だけがなくなります。";
+"settingsProjectsGroupIconDescription" = "プロジェクトの表示がアイコンのとき、ホームでこのグループの輪の中心に表示されます。";
 "settingsProjectsGroupLeft" = "もう組織に入っていません。このことを尋ねるカードに答えるまで方針を読みます。";
 "settingsProjectsGroupNameDescription" = "プロジェクトのタスクキー %1$@ と履歴はそのまま残ります。各リポジトリは自分の名前を保ちます。";
 "settingsProjectsGroupNameLabel" = "グループ名";

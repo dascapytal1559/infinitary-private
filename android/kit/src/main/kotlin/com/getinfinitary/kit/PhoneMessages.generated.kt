@@ -6764,6 +6764,7 @@ object PhoneMessages {
     fun `settingsProjectsGroupDeleteConfirm`(): String = PhoneWords.format("settingsProjectsGroupDeleteConfirm", listOf())
     fun `settingsProjectsGroupDeleteHolds`(`count`: Int): String = PhoneWords.format("settingsProjectsGroupDeleteHolds", listOf(`count`), count = `count`)
     fun `settingsProjectsGroupDeleteLine`(): String = PhoneWords.format("settingsProjectsGroupDeleteLine", listOf())
+    fun `settingsProjectsGroupIconDescription`(): String = PhoneWords.format("settingsProjectsGroupIconDescription", listOf())
     fun `settingsProjectsGroupInner`(`count`: Int): String = PhoneWords.format("settingsProjectsGroupInner", listOf(`count`), count = `count`)
     fun `settingsProjectsGroupLeft`(): String = PhoneWords.format("settingsProjectsGroupLeft", listOf())
     fun `settingsProjectsGroupNameDescription`(`key`: String): String = PhoneWords.format("settingsProjectsGroupNameDescription", listOf(`key`))

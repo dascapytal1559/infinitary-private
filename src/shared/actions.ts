@@ -67,6 +67,7 @@ import {
   projectGroupChangeSchema,
   shiftWords,
 } from "./projectGroups";
+import { groupIconKey } from "./projectIcon";
 import { projectSettingsRead } from "./projectSettingsRead";
 import { projectSetupProposalSchema } from "./projectSetup";
 import { catalogEntry, speedOffersLine } from "./providers";
@@ -289,13 +290,22 @@ const actionLines = {
     tier: "asked",
     change: "inf:projects:set-icon",
     current: "inf:projects:list",
-    value: z.strictObject({
-      projectId: z.string().min(1),
-      file: z.string().trim().min(1).nullable(),
-    }),
+    value: z
+      .strictObject({
+        projectId: z.string().min(1).optional(),
+        groupId: z.string().min(1).optional(),
+        file: z.string().trim().min(1).nullable(),
+      })
+      .refine((v) => (v.projectId === undefined) !== (v.groupId === undefined), {
+        // i18n-exempt: served to the first mate, a model, never shown
+        message: "Give either projectId or groupId.",
+      }),
     // i18n-exempt: served to the first mate, a model, never shown
-    line: "Set or clear a project's icon, shown at the center of its crew on the home page (projectId from the current projects): file is a PNG, JPEG, WebP or SVG picture, a path in the project's repository or the whole path of a picture the captain attached, and null clears it. Do it when the captain asks. Also do it on your own when you set up a project, and once for each project a wake names as having none: use the repository's own app icon or favicon if it has one, and leave the project without one if it has none; never draw or generate one.",
-    toRequest: (v) => [v.projectId, v.file === null ? null : { path: v.file as string }],
+    line: "Set or clear a project's icon, shown at the center of its crew on the home page (projectId from the current projects): file is a PNG, JPEG, WebP or SVG picture, a path in the project's repository or the whole path of a picture the captain attached, and null clears it. Do it when the captain asks. Also do it on your own when you set up a project, and once for each project a wake names as having none: use the repository's own app icon or favicon if it has one, and leave the project without one if it has none; never draw or generate one. For a project group's icon, shown in the middle of its ring there, give groupId from the current project groups instead of projectId, only when the captain asks; its file is the whole path of a picture, such as one they attached.",
+    toRequest: (v) => [
+      v.groupId === undefined ? v.projectId : groupIconKey(v.groupId as string),
+      v.file === null ? null : { path: v.file as string },
+    ],
     readValue: (c) => ({
       projects: (c as ProjectView[])
         .filter((project) => !project.archived && project.repo !== null)
@@ -305,12 +315,19 @@ const actionLines = {
     // The handler's answer names the one project the act changed, which the
     // list read back does not. A line is written only when what the value
     // shows changed, whether the project has an icon, so neither a picture
-    // replaced nor a clear of none writes one.
+    // replaced nor a clear of none writes one. The list does not name every
+    // group, so a group's answer says itself whether it had one.
     trailOf: ([projectId], result, before) => {
-      const answer = result as { name: string; cleared: boolean };
-      const had = (before as ProjectView[]).some(
-        (project) => project.id === projectId && project.icon !== undefined,
-      );
+      const { had: groupHad, ...answer } = result as {
+        name: string;
+        cleared: boolean;
+        had?: boolean;
+      };
+      const had =
+        groupHad ??
+        (before as ProjectView[]).some(
+          (project) => project.id === projectId && project.icon !== undefined,
+        );
       return had === answer.cleared ? answer : null;
     },
     // i18n-exempt: activity trail line matching sibling actions
@@ -413,8 +430,9 @@ const actionLines = {
       const { groups, organizations, projects } = c as ProjectGroupsView;
       const keyOf = (id: string) => projects.find((project) => project.id === id)?.key ?? id;
       return {
-        groups: groups.map((group) => ({
+        groups: groups.map(({ icon, ...group }) => ({
           ...group,
+          hasIcon: icon !== undefined,
           projects: group.projects.map(keyOf),
           members: group.members.map((member) => ({ ...member, id: keyOf(member.id) })),
         })),

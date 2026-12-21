@@ -2031,6 +2031,7 @@
     "other": "Ele tem {count} diretrizes. Peça antes ao seu imediato para mover ou retirar."
   },
   "settingsProjectsGroupDeleteLine": "Os projetos ficam como estão, sem este anel na página inicial.",
+  "settingsProjectsGroupIconDescription": "Aparece no meio do anel deste grupo na página inicial quando Rótulos de projeto está em Ícones.",
   "settingsProjectsGroupInner": {
     "plural": "count",
     "one": "Grupo, {count} projeto. O que ele ganhar entra também.",

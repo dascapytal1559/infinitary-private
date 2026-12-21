@@ -1,6 +1,7 @@
 import { type Card, type CardWaitsFor, isReadyDecision, waitsForWork } from "@shared/cards";
 import { overridePasses } from "@shared/holds";
 import type { Slot } from "@shared/modelSlots";
+import { groupIconKey } from "@shared/projectIcon";
 import { captainActionResult } from "@shared/requiredActions";
 import { assignedToFirstmate } from "@shared/routingPolicy";
 import type { ProjectTagView } from "@shared/tags";
@@ -527,9 +528,7 @@ export function projectViews(
         a.createdAt - b.createdAt ||
         a.id.localeCompare(b.id),
     )
-    .map((project) =>
-      projectView(options, project, counts, tags.get(project.id) ?? [], icons.get(project.id)),
-    );
+    .map((project) => projectView(options, project, counts, tags.get(project.id) ?? [], icons));
 }
 
 function tagsOf<T>(tags: readonly T[]): { tags?: T[] } {
@@ -541,8 +540,9 @@ function projectView(
   project: ProjectRecord,
   counts: Map<string, ProjectView["counts"]>,
   tags: readonly ProjectTagView[],
-  icon: string | undefined,
+  icons: ReadonlyMap<string, string>,
 ): ProjectView {
+  const icon = icons.get(project.id);
   const repos = options.tasks.projects.repositoriesOf(project.id).flatMap((member) => {
     const repo = options.repos.get(member.id);
     return repo
@@ -558,6 +558,7 @@ function projectView(
       : [];
   });
   const group = options.groupOf?.(project.id);
+  const groupIcon = group && icons.get(groupIconKey(group.id));
   return {
     id: project.id,
     key: project.key,
@@ -566,7 +567,7 @@ function projectView(
     ...(repos.length > 0 ? { repos } : {}),
     archived: project.archivedAt !== null,
     ...(icon ? { icon } : {}),
-    ...(group ? { organization: group } : {}),
+    ...(group ? { organization: { ...group, ...(groupIcon ? { icon: groupIcon } : {}) } } : {}),
     ...tagsOf(tags),
     counts: counts.get(project.id) ?? NO_COUNTS,
   };

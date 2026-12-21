@@ -6764,6 +6764,7 @@ public enum PhoneMessages {
     public static func `settingsProjectsGroupDeleteConfirm`() -> String { PhoneWords.format("settingsProjectsGroupDeleteConfirm", []) }
     public static func `settingsProjectsGroupDeleteHolds`(`count`: Int) -> String { PhoneWords.format("settingsProjectsGroupDeleteHolds", [`count`]) }
     public static func `settingsProjectsGroupDeleteLine`() -> String { PhoneWords.format("settingsProjectsGroupDeleteLine", []) }
+    public static func `settingsProjectsGroupIconDescription`() -> String { PhoneWords.format("settingsProjectsGroupIconDescription", []) }
     public static func `settingsProjectsGroupInner`(`count`: Int) -> String { PhoneWords.format("settingsProjectsGroupInner", [`count`]) }
     public static func `settingsProjectsGroupLeft`() -> String { PhoneWords.format("settingsProjectsGroupLeft", []) }
     public static func `settingsProjectsGroupNameDescription`(`key`: String) -> String { PhoneWords.format("settingsProjectsGroupNameDescription", [`key`]) }
@@ -15364,6 +15365,7 @@ extension PhoneWords {
         "settingsProjectsGroupDeleteConfirm": [],
         "settingsProjectsGroupDeleteHolds": ["count"],
         "settingsProjectsGroupDeleteLine": [],
+        "settingsProjectsGroupIconDescription": [],
         "settingsProjectsGroupInner": ["count"],
         "settingsProjectsGroupLeft": [],
         "settingsProjectsGroupNameDescription": ["key"],

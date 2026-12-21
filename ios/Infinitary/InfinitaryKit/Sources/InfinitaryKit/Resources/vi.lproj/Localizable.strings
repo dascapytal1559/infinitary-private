@@ -6502,6 +6502,7 @@
 "settingsProjectsGroupDeleteAsk" = "Xóa %1$@?";
 "settingsProjectsGroupDeleteConfirm" = "Xóa";
 "settingsProjectsGroupDeleteLine" = "Các dự án của nhóm vẫn giữ nguyên, chỉ không còn vòng này trên trang chủ.";
+"settingsProjectsGroupIconDescription" = "Hiện ở giữa vòng của nhóm này trên trang chủ khi Nhãn dự án đặt là Biểu tượng.";
 "settingsProjectsGroupLeft" = "Không còn thuộc tổ chức của nó. Dự án vẫn đọc các chỉ dẫn cho đến khi bạn trả lời thẻ về việc này.";
 "settingsProjectsGroupNameDescription" = "Dự án của bạn vẫn giữ mã %1$@ và lịch sử của nó. Mỗi kho lưu trữ giữ nguyên tên riêng.";
 "settingsProjectsGroupNameLabel" = "Tên nhóm";

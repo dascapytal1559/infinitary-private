@@ -6502,6 +6502,7 @@
 "settingsProjectsGroupDeleteAsk" = "Удалить группу %1$@?";
 "settingsProjectsGroupDeleteConfirm" = "Удалить";
 "settingsProjectsGroupDeleteLine" = "Её проекты останутся как есть, только без этого кольца на главной странице.";
+"settingsProjectsGroupIconDescription" = "Показывается в центре кольца этой группы на главной странице, когда для меток проектов выбраны значки.";
 "settingsProjectsGroupLeft" = "Больше не входит в свою организацию. Он читает указания, пока вы не ответите на карточку о нём.";
 "settingsProjectsGroupNameDescription" = "Ваш проект сохраняет префикс задач %1$@ и свою историю. Каждый репозиторий сохраняет своё имя.";
 "settingsProjectsGroupNameLabel" = "Название группы";

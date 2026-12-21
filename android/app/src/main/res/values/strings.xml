@@ -7533,6 +7533,7 @@
         <item quantity="other">It holds %1$s directions. Ask your first mate to move or retire them first.</item>
     </plurals>
     <string name="settingsProjectsGroupDeleteLine">Its projects stay as they are, without this ring on the home page.</string>
+    <string name="settingsProjectsGroupIconDescription">Shown in the middle of this group\'s ring on the home page when Project labels is set to Icons.</string>
     <plurals name="settingsProjectsGroupInner">
         <item quantity="one">Group, %1$s project. What it gains joins too.</item>
         <item quantity="other">Group, %1$s projects. What it gains joins too.</item>

@@ -7276,6 +7276,7 @@
         <item quantity="other">方針%1$s件があります。先に一等航海士に移動か取り下げを頼んでください。</item>
     </plurals>
     <string name="settingsProjectsGroupDeleteLine">プロジェクトはそのままで、ホームのこの輪だけがなくなります。</string>
+    <string name="settingsProjectsGroupIconDescription">プロジェクトの表示がアイコンのとき、ホームでこのグループの輪の中心に表示されます。</string>
     <plurals name="settingsProjectsGroupInner">
         <item quantity="other">グループ、%1$s件のプロジェクト。そこに加わるものもここに入ります。</item>
     </plurals>

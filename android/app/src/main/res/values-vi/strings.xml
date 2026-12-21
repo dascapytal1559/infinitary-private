@@ -7276,6 +7276,7 @@
         <item quantity="other">Nhóm có %1$s chỉ dẫn. Trước hết hãy nhờ thuyền phó chuyển hoặc ngừng chúng.</item>
     </plurals>
     <string name="settingsProjectsGroupDeleteLine">Các dự án của nhóm vẫn giữ nguyên, chỉ không còn vòng này trên trang chủ.</string>
+    <string name="settingsProjectsGroupIconDescription">Hiện ở giữa vòng của nhóm này trên trang chủ khi Nhãn dự án đặt là Biểu tượng.</string>
     <plurals name="settingsProjectsGroupInner">
         <item quantity="other">Nhóm, %1$s dự án. Dự án mới của nhóm đó cũng vào đây.</item>
     </plurals>

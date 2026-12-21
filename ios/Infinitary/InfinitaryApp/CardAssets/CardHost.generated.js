@@ -201521,6 +201521,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Its projects stay as they are, without this ring on the home page.`;
   }
+  function settingsProjectsGroupIconDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تظهر في وسط حلقة هذه المجموعة في الصفحة الرئيسية عند ضبط تسميات المشاريع على الأيقونات.`;
+      case "de":
+        return `Wird auf der Startseite in der Mitte des Rings dieser Gruppe angezeigt, wenn Projektbeschriftungen auf Symbole steht.`;
+      case "es":
+        return `Se muestra en el centro del anillo de este grupo en la página de inicio cuando Etiquetas de proyecto está en Iconos.`;
+      case "fr":
+        return `Affichée au milieu de l’anneau de ce groupe sur la page d’accueil quand Étiquettes de projet est réglé sur Icônes.`;
+      case "ja":
+        return `プロジェクトの表示がアイコンのとき、ホームでこのグループの輪の中心に表示されます。`;
+      case "ko":
+        return `프로젝트 라벨이 아이콘일 때 홈에서 이 그룹의 고리 한가운데에 표시돼요.`;
+      case "pl":
+        return `Widoczna pośrodku pierścienia tej grupy na ekranie głównym, gdy Podpisy projektów mają wartość Ikony.`;
+      case "pt-BR":
+        return `Aparece no meio do anel deste grupo na página inicial quando Rótulos de projeto está em Ícones.`;
+      case "ru":
+        return `Показывается в центре кольца этой группы на главной странице, когда для меток проектов выбраны значки.`;
+      case "vi":
+        return `Hiện ở giữa vòng của nhóm này trên trang chủ khi Nhãn dự án đặt là Biểu tượng.`;
+      case "zh-Hans":
+        return `当项目标签设为图标时，显示在主页上此组的环中央。`;
+      case "zh-Hant":
+        return `當專案標籤設為圖示時，顯示在首頁上此群組的環中央。`;
+      case "en-XA":
+        return `[Šĥöŵñ îñ ţĥé ɱîððļé öƒ ţĥîš ĝŕöûþ'š ŕîñĝ öñ ţĥé ĥöɱé þáĝé ŵĥéñ Þŕöĵéçţ ļáƀéļš îš šéţ ţö Îçöñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Shown in the middle of this group's ring on the home page when Project labels is set to Icons.‬`;
+    }
+    return `Shown in the middle of this group's ring on the home page when Project labels is set to Icons.`;
+  }
   function settingsProjectsGroupInner(input2) {
     const count = formatNumber(input2.count);
     switch (currentLanguage()) {
@@ -272093,6 +272126,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsGroupDeleteConfirm,
     settingsProjectsGroupDeleteHolds,
     settingsProjectsGroupDeleteLine,
+    settingsProjectsGroupIconDescription,
     settingsProjectsGroupInner,
     settingsProjectsGroupLeft,
     settingsProjectsGroupNameDescription,
@@ -279289,6 +279323,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsGroupDeleteConfirm": [],
     "settingsProjectsGroupDeleteHolds": ["count"],
     "settingsProjectsGroupDeleteLine": [],
+    "settingsProjectsGroupIconDescription": [],
     "settingsProjectsGroupInner": ["count"],
     "settingsProjectsGroupLeft": [],
     "settingsProjectsGroupNameDescription": ["key"],
@@ -303399,7 +303434,9 @@ ${startersHtml()}`;
   const PROJECT_GROUP_NAME_MAX = 64;
   const projectGroupRefSchema = object({
     id: string().min(1),
-    name: string().min(1)
+    name: string().min(1),
+    /** The content hash of the group's icon, read through `inf:projects:icon`; absent while it has none. */
+    icon: string().optional()
   });
   const joinedSchema = object({
     id: string().min(1),
@@ -303501,7 +303538,9 @@ ${startersHtml()}`;
     /** The rules kept for this group itself, never those of a group around it. */
     rules: array(groupRuleSchema),
     /** The scope a rule for this group is saved under; absent when its id is too long for one. */
-    scope: string().optional()
+    scope: string().optional(),
+    /** The content hash of its icon, as `projectGroupRefSchema` carries it. */
+    icon: string().optional()
   });
   object({
     groups: array(projectGroupViewSchema),

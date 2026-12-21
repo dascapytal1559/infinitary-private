@@ -7790,6 +7790,7 @@
         <item quantity="other">Il contient %1$s consignes. Demandez d’abord à votre second de les déplacer ou de les retirer.</item>
     </plurals>
     <string name="settingsProjectsGroupDeleteLine">Ses projets restent tels quels, sans cet anneau sur la page d’accueil.</string>
+    <string name="settingsProjectsGroupIconDescription">Affichée au milieu de l’anneau de ce groupe sur la page d’accueil quand Étiquettes de projet est réglé sur Icônes.</string>
     <plurals name="settingsProjectsGroupInner">
         <item quantity="one">Groupe, %1$s projet. Ce qu’il gagne arrive ici aussi.</item>
         <item quantity="many">Groupe, %1$s projets. Ce qu’il gagne arrive ici aussi.</item>

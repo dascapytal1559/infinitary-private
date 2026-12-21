@@ -248,6 +248,69 @@ final class PhoneCrewGroupsTests: XCTestCase {
         XCTAssertLessThan(left["billing"] ?? 0, 0, "Billing stays on the left")
     }
 
+    /// A picture's pixels, four bytes each, row by row from its top.
+    private func pixels(_ image: CGImage) throws -> [UInt8] {
+        var bytes = [UInt8](repeating: 0, count: image.width * image.height * 4)
+        let context = try XCTUnwrap(CGContext(data: &bytes, width: image.width, height: image.height, bitsPerComponent: 8,
+                                              bytesPerRow: image.width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        return bytes
+    }
+
+    /// The captain's ask: letter icons "just smaller text to accommodate the same size icon", with "slight padding on the
+    /// letter icons. Maybe just four pixels on each side." Every tile is the picture's own square, and no letter reaches
+    /// the 4 points inside its 1-point border, held to a third of a point (one pixel).
+    @MainActor func testLettersKeepClearOfTheirSquareTilesEdges() throws {
+        let blank = try pixels(XCTUnwrap(PhoneSceneSuns.picture(letters: " ", icon: nil, scheme: .dark)))
+        for letters in ["B", "AL", "WW", "SHO", "WWW", "WOLF", "WWWW"] {
+            let tile = try XCTUnwrap(PhoneSceneSuns.picture(letters: letters, icon: nil, scheme: .dark))
+            XCTAssertEqual(PhoneSceneSuns.points(tile), CGSize(width: 30, height: 30), letters)
+            let drawn = try pixels(tile)
+            let inked = Set((0..<drawn.count).filter { drawn[$0] != blank[$0] }.map { $0 / 4 % tile.width })
+            XCTAssertGreaterThanOrEqual(try XCTUnwrap(inked.min()), 14, "\(letters) keeps the start clear")
+            XCTAssertLessThanOrEqual(try XCTUnwrap(inked.max()), 75, "\(letters) keeps the end clear")
+        }
+    }
+
+    /// The captain's ask: "Can we get project groups an icon as well?", with letters while it has none. The group's icon
+    /// stands in for its letters once it is read, its letters follow its name, and Names draws neither.
+    @MainActor func testAGroupWearsItsIconOrItsLetters() throws {
+        let png = try XCTUnwrap(UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).image { context in
+            UIColor.systemGreen.setFill(); context.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
+        }.pngData())
+        func mark(_ name: String, icon: String? = nil, labels: PhoneProjectLabels = .icons) throws -> [UInt8]? {
+            let group = ["id": "github.com/acme-labs", "name": name, "icon": icon].compactMapValues { $0 }
+            let json: [String: Any] = [
+                "seq": 1, "links": [[String: Any]](),
+                "projects": ["website", "billing", "support"].map { id -> [String: Any] in
+                    let project: [String: Any] = ["id": id, "name": id, "repo": ["name": id, "kind": "git"]]
+                    return id == "website" ? project : project.merging(["organization": group]) { $1 }
+                },
+                "tasks": ["website", "billing", "support"].map {
+                    ["id": $0 + "-1", "key": $0 + "-1", "projectId": $0, "kind": "work", "title": $0, "status": "active",
+                     "createdAt": 0.0, "blockedBy": [String](), "activity": "running"]
+                },
+            ]
+            let board = try JSONDecoder().decode(PhoneBoard.self, from: JSONSerialization.data(withJSONObject: json))
+            XCTAssertEqual(board.iconHashes, icon.map { [$0, $0] } ?? [], "The phone reads the group's icon")
+            let roster = PhoneSceneRoster(board: board, presence: [], homeName: "Mac", inReach: true, generation: 1,
+                                          grouping: "project", focus: nil)
+            let suns = PhoneSceneSuns.Cache().read(roster, board: board, icons: ["logo": png], labels: labels, scale: 1,
+                                                   scheme: .dark, theme: "")
+            return try suns.organizations["organization:github.com/acme-labs"].map(pixels)
+        }
+        func letters(_ words: String) throws -> [UInt8] {
+            try pixels(XCTUnwrap(PhoneSceneSuns.picture(letters: words, icon: nil, scheme: .dark)))
+        }
+        XCTAssertEqual(try mark("Acme Labs"), try letters("AL"))
+        XCTAssertEqual(try mark("Billing and support"), try letters("BA"), "A renamed group's letters follow its name")
+        XCTAssertEqual(try mark("Acme Labs", icon: "unread"), try letters("AL"), "Letters stand in until the icon is read")
+        XCTAssertEqual(try mark("Acme Labs", icon: "logo"),
+                       try pixels(XCTUnwrap(PhoneSceneSuns.picture(letters: "AL", icon: png, scheme: .dark))))
+        XCTAssertNil(try mark("Acme Labs", icon: "logo", labels: .names), "Names draws the name")
+    }
+
     /// The captain's ask: "the home animations to group projects by their organization". The ring an organization's projects
     /// share is the desktop's own (`organizationRing` in src/renderer/src/character/crew/projectSeats.ts).
     func testAnOrganizationsRingMatchesTheDesktops() throws {

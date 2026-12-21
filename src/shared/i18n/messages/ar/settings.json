@@ -2166,6 +2166,7 @@
     "other": "فيها {count} توجيه. اطلب من نائب القبطان نقلها أو سحبها أولًا."
   },
   "settingsProjectsGroupDeleteLine": "تبقى مشاريعها كما هي، من دون هذه الحلقة في الصفحة الرئيسية.",
+  "settingsProjectsGroupIconDescription": "تظهر في وسط حلقة هذه المجموعة في الصفحة الرئيسية عند ضبط تسميات المشاريع على الأيقونات.",
   "settingsProjectsGroupInner": {
     "plural": "count",
     "zero": "مجموعة، {count} مشروع. ما ينضم إليها ينضم هنا أيضًا.",

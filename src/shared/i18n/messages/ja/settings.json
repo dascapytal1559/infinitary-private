@@ -1941,6 +1941,7 @@
     "other": "方針{count}件があります。先に一等航海士に移動か取り下げを頼んでください。"
   },
   "settingsProjectsGroupDeleteLine": "プロジェクトはそのままで、ホームのこの輪だけがなくなります。",
+  "settingsProjectsGroupIconDescription": "プロジェクトの表示がアイコンのとき、ホームでこのグループの輪の中心に表示されます。",
   "settingsProjectsGroupInner": {
     "plural": "count",
     "other": "グループ、{count}件のプロジェクト。そこに加わるものもここに入ります。"
