@@ -230,7 +230,11 @@ test("Administrator policy: read-only rows on a managed computer, the strictest 
       );
       await expect(settingRow(page, "policy-unknown")).toHaveCount(0);
       // Tall enough for every row in one picture, inside the Settings card.
-      await resizeWindow(app.app, page, { width: 1200, height: 1000 });
+      // Each row names this run's scratch folder, whose path differs in length
+      // and letters from run to run and computer to computer, so the rows wrap
+      // onto a varying number of lines; the height leaves room for about twenty
+      // more lines than the shortest paths need.
+      await resizeWindow(app.app, page, { width: 1200, height: 1400 });
       await regionShot(section(page), test.info().outputPath("browser-rules-rows.png"));
       await heroShot(app.app, page, {
         region: section(page),
