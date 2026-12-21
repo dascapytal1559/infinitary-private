@@ -6,7 +6,7 @@ import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
 import { runAntigravityMultiAccount, runComingSoonProviders } from "@shared/providers";
 import type { ComputerSignIns } from "@shared/signIns";
-import { ArtifactAccount, releaseHoldsAsTasksEnd } from "./accounts/artifactAccount";
+import { startHomeArtifactAccount } from "./accounts/artifactAccount";
 import { startHomeAccountCards } from "./accounts/homeAccountCards";
 import { startHomeAccountUpkeep } from "./accounts/homeAccountUpkeep";
 import { ApnsClient } from "./apnsClient";
@@ -115,7 +115,7 @@ import { startHomeSecrets } from "./secrets/homeSecrets";
 import type { SecretsSettings } from "./secrets/settings";
 import { readSelfSource, readSelfSourceIdentity, resolveSelfSourceDir } from "./selfSource/resolve";
 import { SessionBinder } from "./session/binding";
-import { JobEnds, type Told } from "./session/conversationRules";
+import type { Told } from "./session/conversationRules";
 import { startHomeSessionFactories } from "./session/homeSessionFactories";
 import { LOCAL_MACHINE_ID, type SessionFactories } from "./session/session";
 import { startHomeSharing } from "./sharing/homeSharing";
@@ -933,25 +933,7 @@ export async function createServices(
     recordUsage,
   });
   // The one Claude account that publishes Claude artifacts (docs/claude-client.md).
-  const artifactAccount = new ArtifactAccount({
-    saved: () => vault.artifactAccount(),
-    account: (accountId) => {
-      const record = vault.get(accountId);
-      return record
-        ? {
-            label: record.label,
-            enabled: record.enabled,
-            connected: vault.connectedSync(accountId),
-            spent: vault.heldSpent(accountId),
-          }
-        : undefined;
-    },
-    allowsTask: (accountId, taskId) =>
-      homeRouting.accounts.allows(accountId, homeRouting.accounts.projectOf(taskId)),
-    held: () => vault.artifactHolds(),
-    keep: (taskIds) => vault.setArtifactHolds(taskIds),
-  });
-  releaseHoldsAsTasksEnd(artifactAccount, tasks);
+  const artifactAccount = startHomeArtifactAccount(vault, homeRouting, tasks);
   // The crew's restore draws each open merge card's project-files line, which
   // names rules the scheduler keeps, but startHomeAutomation makes the
   // scheduler only once the supervisor exists: until then the line names each

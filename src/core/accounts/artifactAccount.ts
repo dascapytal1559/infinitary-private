@@ -13,6 +13,8 @@
  * another on the captain's word (`account-artifact`).
  */
 
+import type { AccountVault } from "../pi/accountVault";
+import type { AccountSelector } from "../routing/accountRouter";
 import type { TaskService } from "../tasks/taskService";
 
 /** What the gate reads of one account; absent when the vault no longer has it. */
@@ -109,6 +111,41 @@ export function releaseHoldsAsTasksEnd(
   };
   artifacts.releaseEnded(open);
   return tasks.onChange(() => artifacts.releaseEnded(open));
+}
+
+/**
+ * The home's artifact account, read from its account vault and routing, with
+ * each hold let go as its task ends. The fork's wiring lives here, not in
+ * upstream's services.ts, which makes it with this one call (FORK.md).
+ */
+export function startHomeArtifactAccount(
+  vault: Pick<
+    AccountVault,
+    "artifactAccount" | "get" | "connectedSync" | "heldSpent" | "artifactHolds" | "setArtifactHolds"
+  >,
+  routing: { accounts: Pick<AccountSelector, "allows" | "projectOf"> },
+  tasks: Pick<TaskService, "get" | "isClosed" | "onChange">,
+): ArtifactAccount {
+  const artifactAccount = new ArtifactAccount({
+    saved: () => vault.artifactAccount(),
+    account: (accountId) => {
+      const record = vault.get(accountId);
+      return record
+        ? {
+            label: record.label,
+            enabled: record.enabled,
+            connected: vault.connectedSync(accountId),
+            spent: vault.heldSpent(accountId),
+          }
+        : undefined;
+    },
+    allowsTask: (accountId, taskId) =>
+      routing.accounts.allows(accountId, routing.accounts.projectOf(taskId)),
+    held: () => vault.artifactHolds(),
+    keep: (taskIds) => vault.setArtifactHolds(taskIds),
+  });
+  releaseHoldsAsTasksEnd(artifactAccount, tasks);
+  return artifactAccount;
 }
 
 function refuse(reason: string): ArtifactDecision {

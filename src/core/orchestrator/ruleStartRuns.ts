@@ -11,7 +11,7 @@ import { eventsFact } from "./automationEventItems";
 import { localTimeZone } from "./calendar";
 import type { RuleStartOutcome } from "./ruleStarts";
 import { wakeOf } from "./scheduledWake";
-import type { ListenedEvent } from "./scheduler";
+import type { ListenedEvent, SchedulerOptions } from "./scheduler";
 import type { TypedWake } from "./wakes";
 
 /**
@@ -44,6 +44,25 @@ export type RuleStartRunsHost = {
   handled?: ((integration: string, events: string[], at: number) => void) | undefined;
   projectOf?: ((id: string) => { key: string; name: string } | undefined) | undefined;
 };
+
+/** The host a Scheduler gives these runs: its own options, with its clock and its wake. */
+export function ruleStartRunsHost(
+  options: SchedulerOptions,
+  now: () => number,
+  wake: (wake: TypedWake) => number | null,
+): RuleStartRunsHost {
+  return { ...options, hooks: options.startTask, now, wake };
+}
+
+/** Whether a finished rule still has a task to begin, which reads its event off the rule's run. */
+export function holdsUnbegunTask(
+  options: Pick<SchedulerOptions, "store" | "startTask">,
+  record: ScheduleRecord,
+): boolean {
+  const start = record.startTask && options.startTask;
+  if (!start) return false;
+  return options.store.runs(record.id).some((run) => (run.tasks ?? []).some(start.unbegun));
+}
 
 /** Whether two rules start the same task, whatever order their keys came in. */
 export function sameStartTask(
@@ -158,7 +177,7 @@ function notStarted(
  * rule never wakes, so it takes none.
  */
 export function checkStartTask(
-  hooks: RuleStartHooks | undefined,
+  { startTask: hooks }: Pick<SchedulerOptions, "startTask">,
   rule: {
     spec: ScheduleSpec;
     prompt: string;
