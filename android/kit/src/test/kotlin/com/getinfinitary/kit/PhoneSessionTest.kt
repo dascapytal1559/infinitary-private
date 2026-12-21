@@ -264,6 +264,35 @@ class PhoneSessionTest {
         }
     }
 
+    /**
+     * INF-437: a stop while a read is out, with nothing else arriving, forgot that read, and a return that replays
+     * sends only the reads a cut left unanswered, so it was never sent again.
+     */
+    @Test fun aReadOutAtAStopGoesAgainAtTheReturn() = runTest {
+        val h = harness()
+        val first = h.computer()
+        h.session.start()
+        runCurrent()
+        h.welcome(first, 0, "reload")
+        val boardReads = { computer: Computer -> computer.invokes.filter { it["channel"].text == PhoneRequest.`board`.raw } }
+        for (read in first.invokes.map { it["channel"].text!! }.toSet() - PhoneRequest.`board`.raw) first.answer(only = read)
+        first.frame("t" to "result", "id" to boardReads(first).single()["id"].whole, "ok" to true, "value" to moorings(1) + mapOf(
+            "closedLeftOut" to mapOf("done" to mapOf("proj-harbour" to listOf("t-charted"))),
+        ))
+        runCurrent()
+        h.session.readClosedRows()
+        runCurrent()
+        assertEquals("A board read is out", 2, boardReads(first).size)
+
+        h.session.stop()
+        runCurrent()
+        val second = h.computer()
+        h.session.start()
+        runCurrent()
+        h.welcome(second, 0, "replay")
+        assertEquals(1, boardReads(second).size)
+    }
+
     @Test fun twoRefusalsAsAPhoneTheComputerNoLongerListsMeanRemoved() = runTest {
         val h = harness()
         var removed = false

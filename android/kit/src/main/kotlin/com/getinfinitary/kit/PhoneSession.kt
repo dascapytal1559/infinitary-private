@@ -522,6 +522,9 @@ class PhoneSession(
         awayEnd?.cancel(); awayEnd = null
         awayHeld = false
         showHeld()
+        // Kept here, not by `serve`: a stop on a quiet connection cancels the waiting receive, which throws past where
+        // `serve` keeps the reads still out, so the next replaying welcome would never send them again.
+        owed += pending.values
         generation += 1
         loop?.cancel(); loop = null
         endPause()

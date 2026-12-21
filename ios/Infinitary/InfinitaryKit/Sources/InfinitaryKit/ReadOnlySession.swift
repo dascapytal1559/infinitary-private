@@ -202,8 +202,9 @@ import Observation
     /// Whether the message box sends: everything while changes are on, plain words while `messagesWhileReading`.
     public var canMessage: Bool { canChange || messagesWhileReading }
     /// INF-7418: the computer is in reach and what this phone shows of it is current: every first read, the board
-    /// included, has answered and no catch-up is still being read, so Check what's waiting answers from it.
-    public var readsCurrent: Bool { contact == "in-reach" && caughtUp && catchingUp == nil && held == nil }
+    /// included, has answered, no catch-up is still being read and the board waits for no read after one, so Check
+    /// what's waiting answers from it.
+    public var readsCurrent: Bool { contact == "in-reach" && caughtUp && catchingUp == nil && held == nil && !boardAwaitsRead }
     /// The line under the message box: that the first mate still hears this phone, or why changes are off.
     public var messageLine: String? {
         guard reach == "in-reach", messagesWhileReading else { return nil }
@@ -1071,6 +1072,9 @@ import Observation
 
     public func stop() {
         showHeld()
+        // Kept here, not by `serve`: a stop on a quiet connection cancels the waiting receive, which returns before
+        // `serve` keeps the reads still out, so the next replaying welcome would never send them again.
+        owed.formUnion(pending.values)
         generation += 1
         loop?.cancel(); loop = nil
         endPause()
