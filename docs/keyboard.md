@@ -788,6 +788,8 @@ When the control holding focus goes away, as when the shown card pages, is answe
 3. Not typing and no card left, as when a key answers or puts aside the last card: the main message, in every preset, plain keys installed or not.
    Escape in the main message still leaves it for the empty card area, where plain keys work ("Keys used when not typing").
 
+The shown Settings card gives focus back itself, as Settings over the whole window does, so the fallback stays out of its way (`settingsGivesFocus`, `src/renderer/src/app/focusLanding.ts`): a row whose controls held focus takes it back after its save or its question, such as Forget after Keep secret, and a row a door named takes it once its setting is read.
+
 The card overlay's panel runs the same fallback (`docs/card-overlay.md`): focus lands on the shown card whole, typing or not, and its message box takes focus when no card is left, its caret at the end of its words, or when the panel opened with no card.
 
 Focus that rests anywhere else, such as in a side panel, stays there when a card changes: the card stack never asks for the main message.

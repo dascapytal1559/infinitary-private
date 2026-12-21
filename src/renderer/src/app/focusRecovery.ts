@@ -30,8 +30,8 @@ export type Landing = { land: () => void; waiting: () => boolean };
  * `landing` puts focus where the window's rule says (./focusLanding,
  * docs/keyboard.md "Where focus lands"). No remembered card or pager target
  * survives a blur. A live reply field (including #712's read-only send)
- * stays focused; Settings and the first-launch gate have no available
- * composer. `wayBack` goes first and says whether it put focus somewhere:
+ * stays focused; Settings over the whole window and the first-launch gate
+ * have no available composer. `wayBack` goes first and says whether it put focus somewhere:
  * the frame the window's own page just took focus from by itself gets it
  * back (`giveHandedFocusBack`). While the landing waits for its place (a
  * card not ready yet), every change in the window asks it again.
