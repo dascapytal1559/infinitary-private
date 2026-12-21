@@ -2,6 +2,7 @@ import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { type ProjectRunbookView, projectRunbookCardId, type RunbookView } from "@shared/runbooks";
 import type React from "react";
+import { openCardJustRaised } from "../app/stackActions";
 import { useShellStore } from "../app/store";
 import { Button } from "../design/core/Button";
 import { Switch } from "../design/core/Switch";
@@ -10,6 +11,11 @@ import { PolicyLockedLine, PolicyLockedValue, useManagedPolicy } from "./policyL
 import { ROW_GAP, SECTION_GAP, SETTINGS_QUIET_TEXT, SectionLabel, SettingRow } from "./settingRows";
 
 type ProjectBook = RunbookView & { project: ProjectRunbookView };
+
+function bringAddCardForward(id: string): void {
+  useShellStore.getState().setView("home");
+  void openCardJustRaised(useShellStore.getState, projectRunbookCardId(id)).catch(() => {});
+}
 
 /**
  * Settings, Runbooks' From your projects (docs/runbooks.md, "From a
@@ -111,9 +117,7 @@ export function ProjectRunbookGroup({
                             );
                             // Settings covers the stage, so the add card this press put up comes forward.
                             if (next.find((each) => each.id === book.id)?.project?.asking) {
-                              const shell = useShellStore.getState();
-                              shell.setView("home");
-                              shell.focusCard(projectRunbookCardId(book.id));
+                              bringAddCardForward(book.id);
                             }
                             return next;
                           })
@@ -189,9 +193,7 @@ function Waiting({
               const next = await window.infinitary.settings.applyRunbook(book.id, waiting.commit);
               // Applying a change whose panels ask for more puts the add card up; Settings covers the stage.
               if (next.find((each) => each.id === book.id)?.project?.asking) {
-                const shell = useShellStore.getState();
-                shell.setView("home");
-                shell.focusCard(projectRunbookCardId(book.id));
+                bringAddCardForward(book.id);
               }
               return next;
             })

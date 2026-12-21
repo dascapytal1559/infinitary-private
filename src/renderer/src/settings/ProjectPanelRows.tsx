@@ -1,6 +1,7 @@
 import * as m from "@shared/i18n/messages.generated";
 import { type ProjectPanelView, projectPanelCardId } from "@shared/projectPanels";
 import { useEffect } from "react";
+import { openCardJustRaised } from "../app/stackActions";
 import { useShellStore } from "../app/store";
 import { Button } from "../design/core/Button";
 import { Switch } from "../design/core/Switch";
@@ -38,9 +39,8 @@ export function ProjectPanelGroup() {
   const bringForward = (next: ProjectPanelView[], id: string) => {
     // Settings covers the stage, so the add card this press put up comes forward.
     if (next.find((each) => each.id === id)?.asking) {
-      const shell = useShellStore.getState();
-      shell.setView("home");
-      shell.focusCard(projectPanelCardId(id));
+      useShellStore.getState().setView("home");
+      void openCardJustRaised(useShellStore.getState, projectPanelCardId(id)).catch(() => {});
     }
     return next;
   };

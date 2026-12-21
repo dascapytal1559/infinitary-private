@@ -510,9 +510,19 @@ function freshPanelCardId(open: readonly { panelCard: PanelCardEntry }[]): strin
  */
 export async function openNotifiedCard(get: ShellGet): Promise<void> {
   const { cardId } = await window.infinitary.cards.takeNotified();
-  if (!cardId || get().focusCard(cardId)) return;
+  if (cardId) await openCardJustRaised(get, cardId);
+}
+
+/**
+ * Brings a card to the front that this window may not hold yet: the answer
+ * to the press that raised it, or the click on its notification, can come
+ * before the card does, so the cards are read again first.
+ */
+export async function openCardJustRaised(get: ShellGet, cardId: string): Promise<void> {
+  const since = pressesSoFar();
+  if (get().focusCard(cardId, since)) return;
   await readCardsAgain(get);
-  get().focusCard(cardId);
+  get().focusCard(cardId, since);
 }
 
 /**
