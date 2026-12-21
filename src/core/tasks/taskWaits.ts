@@ -57,6 +57,8 @@ export function taskWaitsOf(input: {
   decision: boolean;
   /** Its card waits for work instead of the captain (`TaskView.cardWait`). */
   cardWaits?: boolean;
+  /** A step whose own captain gate asks nothing yet (`heldStep`, src/shared/heldStep.ts). */
+  stepHeld?: boolean;
   /** It has parts of its own, which do its work; absent counts as none. */
   parts?: boolean;
   /** It was handed to the first mate, who does it with no Start. */
@@ -157,12 +159,10 @@ export function taskWaitsOf(input: {
         : {}),
       next: { kind: "start", at: gate.until },
     });
-  // A held step's own captain gate asks nothing yet: its card waits for that work.
-  const step = delivery?.captainAction;
   if (
     !cardWaits &&
     (decision ||
-      (record.status === "open" && gate?.kind === "captain" && step?.state !== "blocked") ||
+      (record.status === "open" && gate?.kind === "captain" && !input.stepHeld) ||
       (posture?.state === "idle" && posture.reason === "captain"))
   )
     waits.push({
@@ -181,7 +181,7 @@ export function taskWaitsOf(input: {
       !cardWaits &&
       !parts &&
       !handed &&
-      !step) ||
+      !delivery?.captainAction) ||
     (record.status === "active" && record.backlogSince != null)
   )
     waits.push({

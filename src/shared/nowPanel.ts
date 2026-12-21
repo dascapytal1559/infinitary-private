@@ -1,3 +1,4 @@
+import { heldStep } from "./heldStep";
 import * as m from "./i18n/messages.generated.ts";
 import { taskStatusOf } from "./taskPresentation";
 import type { TaskView } from "./tasks";
@@ -95,7 +96,7 @@ export function nowGroupOf(task: NowGroupInput): NowGroup | null {
   if (task.answerNoteId || task.minimizedCardId) return "waiting";
   if (task.cardWait && !task.waitingCardId && task.status === "open") return "queued";
   if (task.requiredAction && (task.status === "open" || task.status === "active"))
-    return task.requiredAction.state === "blocked" && !task.waitingCardId ? "queued" : "waiting";
+    return heldStep(task) ? "queued" : "waiting";
   // A task that is starting (a start attempt preparing or checking, or a
   // claimed row whose crewmate has not begun) is queued until it begins; a
   // ready decision still outranks that.

@@ -1,4 +1,5 @@
 import { cardWaitWords } from "./cardWait";
+import { heldStep } from "./heldStep";
 import { formatList, formatNumber } from "./i18n/format";
 import * as m from "./i18n/messages.generated";
 import { PRESSING_STATUS, type TaskStatus, taskStatusOf } from "./taskPresentation";
@@ -35,6 +36,8 @@ type AttentionDetail = Pick<
   | "flags"
   | "blockedBy"
   | "waitingCardId"
+  | "minimizedCardId"
+  | "answerNoteId"
   | "workPosture"
   | "captainWait"
   | "outcomeSummary"
@@ -81,10 +84,9 @@ export function recordAttentionOf(task: AttentionDetail, now: number): RecordAtt
     urgent = task.flags.blocked;
   } else if (live && task.blockedBy.length > 0) {
     title = `Waiting on ${task.blockedBy.join(", ")}`;
-    guidance =
-      task.requiredAction?.state === "blocked"
-        ? m.taskRecordHeldStepGuidance()
-        : "This task is blocked by other work.";
+    guidance = heldStep(task)
+      ? m.taskRecordHeldStepGuidance()
+      : "This task is blocked by other work.";
     urgent = true;
   } else if (live && task.waitingCardId) {
     // The status says a decision is waiting, and the bar has Show the card.

@@ -1022,6 +1022,8 @@ try {
       ["a required step ready", { ...unstarted, requiredAction: { cardId: "card-r", state: "ready" } }, null],
       ["a required step held by a task", { ...unstarted, startPolicy: "on-request", blockedBy: ["INF-3010"],
         requiredAction: { cardId: "card-r", state: "blocked" }, waits: [wait("w-7", "dependency", "INF-3010")] }, null],
+      ["a required step held by a task, another card of it up", { ...unstarted, startPolicy: "on-request", blockedBy: ["INF-3010"], waitingCardId: "card-q",
+        requiredAction: { cardId: "card-r", state: "blocked" }, waits: [wait("w-7", "dependency", "INF-3010")] }, null],
       ["paused by its report", { activity: "idle", workPosture: { state: "idle", reason: "captain" }, captainWait: true, outcomeSummary: "It needs the old harbour chart." }, null],
       ["paused with no report", { activity: "idle", workPosture: { state: "idle", reason: "captain" }, flags: { blocked: false, held: false, needsYou: true, ready: false } }, null],
       ["held by a gate after starting", { activity: "idle", workPosture: { state: "idle", reason: "inactive" }, hold: { title: "Held for the tide", text: "It goes on at high tide." } }, null],

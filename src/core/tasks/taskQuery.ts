@@ -16,7 +16,8 @@ import type { TaskDelivery, TaskRecord, TaskStatus } from "../storage/taskRecord
 import type { TaskSelection, TaskSelectionInput } from "../storage/taskSelection";
 import type { TagReader } from "../workspace/tagReader";
 import { alreadyAllowed } from "./alreadyAllowed";
-import { crewFilingStateOf, heldStep, queueWaitOf } from "./queueWait";
+import { heldRecord, type StepCards } from "./heldRecord";
+import { crewFilingStateOf, queueWaitOf } from "./queueWait";
 import { servedLinkLines } from "./readerLinkLines";
 import type { ReportEntry } from "./reportEntry";
 import { servedHoldWords } from "./servedHold";
@@ -109,6 +110,8 @@ export type TaskQueryReach = {
   sessionFolderOf?: (record: TaskRecord) => { dir: string; computer: string };
   /** The words of a task's newest card, served as its body is (`servedNewestWords`). */
   cardWords?: (taskId: string) => string | undefined;
+  /** The cards that hand a held step back to the captain (`heldStep`). */
+  stepCards?: StepCards;
   /** Where a task's time went, as its record's Timeline tab reads it (`taskTimeFrom`). */
   time?: (record: TaskRecord) => TaskTime;
   /**
@@ -485,7 +488,9 @@ export function queryTasks(
     const found = new Map(tasks.getMany(wanted).map((record) => [record.id, record]));
     const rows = wanted.flatMap((id) => {
       const record = found.get(id);
-      return record ? [toRow(tasks, record, projectKeys, repoName)] : [];
+      return record
+        ? [toRow(tasks, record, projectKeys, repoName, undefined, reach.stepCards)]
+        : [];
     });
     return { rows, total: rows.length };
   }
@@ -550,7 +555,14 @@ export function queryTasks(
         // compact index and never carries bodies in bulk.
         .map((record) => {
           const resolved = one ? resolution(record.id) : undefined;
-          const row = toRow(tasks, record, projectKeys, repoName, one ? cardBody : undefined);
+          const row = toRow(
+            tasks,
+            record,
+            projectKeys,
+            repoName,
+            one ? cardBody : undefined,
+            reach.stepCards,
+          );
           return {
             ...row,
             ...(one
@@ -628,6 +640,7 @@ function toRow(
   projectKeys: Map<string, string>,
   repoName: (repoId: string) => string | undefined,
   cardBody?: (taskId: string) => string | undefined,
+  stepCards?: StepCards,
 ): TaskQueryRow {
   const history = cardBody ? tasks.timeline(record.id) : [];
   const reports = cardBody ? tasks.reportEntries(record.id).map(reportRead) : [];
@@ -681,7 +694,7 @@ function toRow(
           ),
         )?.line
       : undefined) ??
-    (record.gate && !heldStep(record)
+    (record.gate && !heldRecord(record, stepCards)
       ? record.gate.kind === "captain"
         ? (record.gate.reason ?? "waiting on you")
         : record.gate.kind === "quota-reset"

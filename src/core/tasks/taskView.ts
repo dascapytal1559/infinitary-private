@@ -1,4 +1,5 @@
 import { type Card, type CardWaitsFor, isReadyDecision, waitsForWork } from "@shared/cards";
+import { heldStep } from "@shared/heldStep";
 import { overridePasses } from "@shared/holds";
 import type { Slot } from "@shared/modelSlots";
 import { captainActionResult } from "@shared/requiredActions";
@@ -23,7 +24,7 @@ import type { PartCounts, TaskRecord } from "../storage/taskRecords";
 import { deliveryViewOf } from "./deliveryView";
 import { standingDependencyWaits } from "./dependencyWaits";
 import { holdingWaits, waitsSince } from "./holdingWaits";
-import { crewFilingStateOf, heldStep, queueWaitOf } from "./queueWait";
+import { crewFilingStateOf, queueWaitOf } from "./queueWait";
 import { reportHeadline } from "./recordActivity";
 import { savedStartNotice } from "./roomRetry";
 import { stepWayBack } from "./stepWaits";
@@ -339,6 +340,12 @@ export function viewOf(
   const cardWait = cardWaitOf(record, graph);
   const captainWait =
     record.status === "active" && !cardWait && Boolean(record.delivery?.captainWait);
+  const stepHeld = heldStep({
+    status: record.status,
+    requiredAction: record.delivery?.captainAction,
+    waitingCardId,
+    answerNoteId: answerNote?.id,
+  });
   const needsYou =
     !TaskService.isClosed(record) &&
     (answerNote !== undefined ||
@@ -346,7 +353,7 @@ export function viewOf(
       captainWait ||
       graph.durableDecisions.has(record.id) ||
       gateCard !== null ||
-      (open && record.gate?.kind === "captain" && !cardWait && !heldStep(record)) ||
+      (open && record.gate?.kind === "captain" && !cardWait && !stepHeld) ||
       deadBlocker);
   const filing = crewFilingStateOf(record, crewFilingOrigin(record, graph) !== undefined, () =>
     options.tasks.starts.stoppedByCaptain(record),
@@ -391,6 +398,7 @@ export function viewOf(
       decision:
         waitingCardId !== null || gateCard !== null || graph.durableDecisions.has(record.id),
       cardWaits: cardWait !== undefined,
+      stepHeld,
       parts: (graph.children.get(record.id)?.total ?? 0) > 0,
       handed: assignedToFirstmate(record) && options.tasks.starts.handedToFirstmate(record.id),
       ...(filing ? { filing } : {}),
@@ -505,8 +513,7 @@ export function projectViews(
     if (TaskService.isClosed(record)) continue;
     const view = viewed(record);
     if (view.flags.needsYou) entry.needsYou += 1;
-    const stepUp =
-      view.requiredAction && view.requiredAction.state !== "blocked" && view.status === "open";
+    const stepUp = view.requiredAction && !heldStep(view) && view.status === "open";
     if (view.answerNoteId || view.waitingCardId || stepUp) entry.waitingOnYou += 1;
   }
   // Scratch first, then repo projects oldest first: a stable order a

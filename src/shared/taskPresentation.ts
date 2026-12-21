@@ -1,5 +1,6 @@
 import { answerWaitWords } from "./cardLeave.ts";
 import { cardWaitWords } from "./cardWait.ts";
+import { heldStep } from "./heldStep.ts";
 import { formatDate, formatTime } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
 import { type RequiredActionStatus, stepWayBackWords } from "./requiredActions.ts";
@@ -204,15 +205,13 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
   // Off the captain's stack until that work ends, whatever kind of row the card is on.
   if (task.status === "open" && cardWait) return reading("queued", cardWait);
   if (task.requiredAction) {
-    const words = stepStatusWords(task.requiredAction);
-    // A held step waits on the captain only while a card or an answer of it is theirs to act on.
-    const held =
-      task.requiredAction.state === "blocked" &&
-      !task.waitingCardId &&
-      !task.minimizedCardId &&
-      !task.answerNoteId;
-    if (!held) return reading("waiting", task.requiredAction.state === "blocked" ? "" : words);
-    return reading("queued", task.blockedBy?.length ? dependencyWaitWords(task.blockedBy) : words);
+    if (!heldStep(task)) return reading("waiting", stepStatusWords(task.requiredAction));
+    return reading(
+      "queued",
+      task.blockedBy?.length
+        ? dependencyWaitWords(task.blockedBy)
+        : heldStepWords(task.requiredAction),
+    );
   }
   if (task.answerNoteId)
     return {
@@ -373,13 +372,16 @@ export function taskStatusLabel(reading: TaskStatusReading): string {
 }
 
 /**
- * A step's reason beside Waiting on you: what brings its card up, or, once put
- * off with Not now, that nothing is set to (docs/required-actions.md, "A
- * step's way back"). An older home sends no way back and keeps its old words.
+ * A step's reason beside Waiting on you once put off with Not now: what brings
+ * its card up, or that nothing is set to (docs/required-actions.md, "A step's
+ * way back"). An older home sends no way back and keeps its old words.
  */
 function stepStatusWords({ state, wayBack }: RequiredActionStatus): string {
-  const back = wayBack ? stepWayBackWords(wayBack) : undefined;
-  if (state === "deferred") return back ?? (wayBack ? m.taskStatusStepPutOff() : "");
-  if (state === "blocked") return back ?? "Waiting for prerequisites";
-  return "";
+  if (state !== "deferred" || !wayBack) return "";
+  return stepWayBackWords(wayBack) ?? m.taskStatusStepPutOff();
+}
+
+/** A held step's reason beside Queued when no open task holds it: what brings its card up. */
+function heldStepWords({ wayBack }: RequiredActionStatus): string {
+  return (wayBack && stepWayBackWords(wayBack)) ?? "Waiting for prerequisites";
 }

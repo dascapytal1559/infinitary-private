@@ -171,6 +171,64 @@ describe("a step held by other work, as the first mate reads it", () => {
     session.resolveNextPrompt();
     await tick();
   });
+
+  it("counts it waiting on the captain while another card on it is up", async () => {
+    const { agent, session, specs, tasks, supervisor } = setup({
+      seedTasks: [
+        {
+          id: "release",
+          title: "Release the phone build",
+          status: "queued",
+          startPolicy: "on-request",
+        },
+        {
+          id: "step",
+          title: "Update Infinitary in TestFlight",
+          kind: "operation",
+          status: "queued",
+          startPolicy: "on-request",
+          gate: { kind: "captain", ref: "card-fm-required-action-step" },
+          blockedBy: ["release"],
+        },
+      ],
+    });
+    seedDelivery(tasks, "step", {
+      captainAction: {
+        requirements: [],
+        generation: 1,
+        presentedGeneration: 0,
+        activatedAt: 1,
+        state: "blocked",
+        cardId: "card-fm-required-action-step",
+      },
+    });
+    await agent.converse("what waits on me?");
+    const read = async () => {
+      const backlog = decodeContext(agent.buildContextBlock()).backlog?.projects ?? [];
+      const answer = await toolsOf(specs)
+        .get("tasks")
+        ?.execute("read", {
+          key: tasks.get("step")?.key,
+        });
+      return {
+        waitingOnYou: Number(backlog[0]?.waiting_on_you ?? 0),
+        waiting: readTaskQueryText(answer?.content[0]?.text ?? "")[0]?.waiting,
+      };
+    };
+    expect(await read()).toEqual({
+      waitingOnYou: 0,
+      waiting: `blocked by ${tasks.get("release")?.key}`,
+    });
+    supervisor.cards.put({
+      ...crewCard("card-fm-which-phone", "step", "Which phone gets it first", "Pick one."),
+      author: "firstmate",
+      actions: [{ id: "iphone", label: "The iPhone" }],
+    });
+    expect(await read()).toEqual({ waitingOnYou: 1, waiting: "waiting on you" });
+    session.emitTurnEnd("Listed.");
+    session.resolveNextPrompt();
+    await tick();
+  });
 });
 
 describe("an active task's crew row names the waits that hold its merge", () => {

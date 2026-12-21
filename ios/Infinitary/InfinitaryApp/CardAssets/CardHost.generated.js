@@ -301638,6 +301638,9 @@ ${startersHtml()}`;
     if (!cards) return cardWaitsForWork({ on: tasks });
     return tasks ? cardWaitsForWorkAndAnswer({ on: tasks, cards }) : cardWaitsForAnswer({ cards });
   }
+  function heldStep(task) {
+    return (task.status === "open" || task.status === "active") && task.requiredAction?.state === "blocked" && !task.waitingCardId && !task.minimizedCardId && !task.answerNoteId;
+  }
   function cardWaitLineOf(task) {
     if (!task.cardWait || task.waitingCardId || task.activity === "interrupted") return void 0;
     return task.status === "open" || task.status === "active" ? cardWaitWords(task.cardWait.on) : void 0;
@@ -301687,10 +301690,11 @@ ${startersHtml()}`;
     const cardWait = cardWaitLineOf(task);
     if (task.status === "open" && cardWait) return reading("queued", cardWait);
     if (task.requiredAction) {
-      const words2 = stepStatusWords(task.requiredAction);
-      const held = task.requiredAction.state === "blocked" && !task.waitingCardId && !task.minimizedCardId && !task.answerNoteId;
-      if (!held) return reading("waiting", task.requiredAction.state === "blocked" ? "" : words2);
-      return reading("queued", task.blockedBy?.length ? dependencyWaitWords(task.blockedBy) : words2);
+      if (!heldStep(task)) return reading("waiting", stepStatusWords(task.requiredAction));
+      return reading(
+        "queued",
+        task.blockedBy?.length ? dependencyWaitWords(task.blockedBy) : heldStepWords(task.requiredAction)
+      );
     }
     if (task.answerNoteId)
       return {
@@ -301769,10 +301773,11 @@ ${startersHtml()}`;
     return `${formatDate(date2, { month: "short", day: "numeric" })}, ${time2}`;
   }
   function stepStatusWords({ state, wayBack }) {
-    const back = wayBack ? stepWayBackWords(wayBack) : void 0;
-    if (state === "deferred") return back ?? (wayBack ? taskStatusStepPutOff() : "");
-    if (state === "blocked") return back ?? "Waiting for prerequisites";
-    return "";
+    if (state !== "deferred" || !wayBack) return "";
+    return stepWayBackWords(wayBack) ?? taskStatusStepPutOff();
+  }
+  function heldStepWords({ wayBack }) {
+    return (wayBack && stepWayBackWords(wayBack)) ?? "Waiting for prerequisites";
   }
   const taskWaitSchema = object({
     id: string(),
@@ -304382,7 +304387,7 @@ ${startersHtml()}`;
   function presentProjects(projects, tasks) {
     const counts = /* @__PURE__ */ new Map();
     for (const task of tasks) {
-      if (task.answerNoteId || task.waitingCardId || task.minimizedCardId || task.requiredAction && task.requiredAction.state !== "blocked" && (task.status === "open" || task.status === "active")) {
+      if (task.answerNoteId || task.waitingCardId || task.minimizedCardId || task.requiredAction && !heldStep(task) && (task.status === "open" || task.status === "active")) {
         counts.set(task.projectId, (counts.get(task.projectId) ?? 0) + 1);
       }
     }

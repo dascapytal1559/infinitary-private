@@ -324,7 +324,7 @@ object PhoneRecord {
             urgent = task.flags?.blocked == true
         } else if (live && task.blockedBy.isNotEmpty()) {
             title = PhoneMessages.phoneRecordAttentionWaitingOn(keys = task.blockedBy.joinToString(", "))
-            guidance = if (task.requiredAction?.state == "blocked") PhoneMessages.taskRecordHeldStepGuidance()
+            guidance = if (task.heldStep) PhoneMessages.taskRecordHeldStepGuidance()
             else PhoneMessages.phoneRecordAttentionBlockedGuidance()
             urgent = true
         } else if (live && task.waitingCardId != null) {

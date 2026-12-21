@@ -1,4 +1,5 @@
 import { type Card, isReadyDecision, onStage } from "./cards";
+import { heldStep } from "./heldStep";
 import { currentLanguage } from "./i18n/current";
 import { wordSaid } from "./i18n/said";
 import { cardMerges, taskMovesOf } from "./taskMoves";
@@ -87,7 +88,7 @@ export function presentProjects(
       task.waitingCardId ||
       task.minimizedCardId ||
       (task.requiredAction &&
-        task.requiredAction.state !== "blocked" &&
+        !heldStep(task) &&
         (task.status === "open" || task.status === "active"))
     ) {
       counts.set(task.projectId, (counts.get(task.projectId) ?? 0) + 1);
