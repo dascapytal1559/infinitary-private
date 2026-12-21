@@ -62,10 +62,11 @@ test("a Mac that refuses notifications is named beside the choice, which leads t
         "x-apple.systempreferences:com.apple.preference.notifications?id=com.getinfinitary.infinitary.dev",
       ]);
 
+    // A click, not a check: the choice moves once Settings has saved it.
     await test.step("with notifications off here, macOS's refusal changes nothing", async () => {
-      await choice(m.settingsGeneralNotifyOff()).check();
+      await choice(m.settingsGeneralNotifyOff()).click();
       await expect(refused).toHaveCount(0);
-      await choice(m.settingsGeneralNotifyEvery()).check();
+      await choice(m.settingsGeneralNotifyEvery()).click();
       await expect(refused).toBeVisible();
     });
 
