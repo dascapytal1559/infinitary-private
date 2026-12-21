@@ -213,11 +213,11 @@
   },
   "panels": {
     "iphone": {
-      "reads": 484,
+      "reads": 1616,
       "launches": 3
     },
     "ipad": {
-      "reads": 547,
+      "reads": 1529,
       "launches": 3
     }
   },
