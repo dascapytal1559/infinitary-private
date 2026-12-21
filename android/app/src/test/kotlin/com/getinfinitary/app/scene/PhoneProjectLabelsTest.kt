@@ -12,7 +12,7 @@ import com.getinfinitary.app.PhoneAppearance
 import com.getinfinitary.app.PhoneScreenFixture
 import com.getinfinitary.app.PreferencesSaved
 import com.getinfinitary.kit.PhoneContract
-import com.getinfinitary.kit.PhoneJson
+import com.getinfinitary.kit.PhoneCrewGrouping
 import com.getinfinitary.kit.PhoneProjectLabels
 import com.getinfinitary.kit.PhoneRequest
 import com.getinfinitary.kit.StandInComputer
@@ -65,13 +65,10 @@ class PhoneProjectLabelsTest : PhoneScreenFixture() {
     @Test
     fun namesAreChosenInAppearanceAndKeptOnThePhone() {
         val board = SceneBoards.json(mapOf("seq" to 0, "tasks" to tasks, "projects" to projects, "links" to emptyList<Any>()))
-        val computer = StandInComputer(
-            mapOf(
-                PhoneRequest.`board`.raw to board,
-                PhoneRequest.`crewGrouping`.raw to PhoneJson.parse("{\"grouping\":\"project\"}"),
-            ),
-        )
+        val computer = StandInComputer(mapOf(PhoneRequest.`board`.raw to board))
         val saved = PreferencesSaved(context)
+        // A phone never copies its computer's grouping (FORK.md, "A phone starts on By computer").
+        PhoneCrewGrouping.save("project", saved)
         inReach(
             computer, cards = JsonArray(emptyList()), appearance = PhoneAppearance(saved),
             scene = { session -> CrewSceneHost(context, session) }, changes = listOf(PhoneContract.crewGrouping),

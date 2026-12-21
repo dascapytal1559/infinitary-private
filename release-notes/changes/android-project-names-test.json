@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-project-names-test",
+      "reason": "Give the Android project names test a phone that chose By project itself, since a phone no longer copies its computer's grouping; no app behavior changes."
+    }
+  ]
+}
