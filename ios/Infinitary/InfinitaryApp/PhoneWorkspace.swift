@@ -118,10 +118,15 @@ extension EnvironmentValues {
     var projectFocus: String?
     /// The card a call with the first mate is about: the one the captain looks at now.
     var cardInFront: String? { fields["visibleCardId"] }
-    /// The page and item the Settings card shows in front, as that card reports them (`PhoneSettingsSheet`).
+    /// The page and item the Settings card last showed in front, as that card reports them (`PhoneSettingsSheet`).
     var onScreen = PhoneOnScreen()
+    /// Whether the Settings card is the one Home shows. Home says so, never the card's own view: SwiftUI can say that view
+    /// disappeared just after it came to the front (`PhoneKnowledgePage`).
+    var settingsCardShown = false
     /// The Settings place a message sent now carries: only while Home shows the card in front, with no task record open.
-    var settingsInFront: PhoneOnScreen.Place? { taskID == nil && cardsVisible ? onScreen.labelled : nil }
+    var settingsInFront: PhoneOnScreen.Place? {
+        taskID == nil && cardsVisible && settingsCardShown ? onScreen.labelled : nil
+    }
     var fields: [String: String] {
         var fields: [String: String] = projectFocus.map { ["focusedProjectId": $0] } ?? [:]
         if let taskID { fields["taskId"] = taskID; return fields }

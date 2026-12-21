@@ -136,6 +136,7 @@ struct PhoneCards<Content: View>: View {
         .onChange(of: card.map { $0.isPast ? PhoneMessageContext.Card.past($0.id) : .current($0.id) }, initial: true) { _, shown in
             // A panel's card and Settings are this phone's own: the computer hears no card it does not hold.
             messageContext.card = card?.isPhoneOwn == true ? nil : shown
+            messageContext.settingsCardShown = card?.isSettingsCard == true
             readShown()
             messageContext.cardShown = card != nil
             if card == nil { messageContext.replyTucked = false }
