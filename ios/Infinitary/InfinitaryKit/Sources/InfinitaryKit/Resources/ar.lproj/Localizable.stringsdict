@@ -5955,6 +5955,30 @@
       <string>مفعّلة: %1$ld</string>
     </dict>
   </dict>
+  <key>settingsProgramsFind</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>بحث في %1$ld برنامج</string>
+      <key>one</key>
+      <string>بحث في برنامج واحد</string>
+      <key>two</key>
+      <string>بحث في برنامجين</string>
+      <key>few</key>
+      <string>بحث في %1$ld برامج</string>
+      <key>many</key>
+      <string>بحث في %1$ld برنامجًا</string>
+      <key>other</key>
+      <string>بحث في %1$ld برنامج</string>
+    </dict>
+  </dict>
   <key>settingsProgramsToLookAtCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

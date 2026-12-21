@@ -6360,7 +6360,11 @@
 "settingsPrivateSitesLead" = "مواقع على شبكة مكتبك أو منزلك أو شبكتك الافتراضية الخاصة يجوز لمتصفحات المهام فتحها. تنطبق القائمة على كل حواسيبك.";
 "settingsPrivateSitesOpen" = "موقع";
 "settingsPrivateSitesTitle" = "المواقع الخاصة";
+"settingsProgramsAbout" = "بخصوص «%1$@»: ";
+"settingsProgramsAndMore" = "%1$@ والمزيد";
+"settingsProgramsAsk" = "السؤال عن هذا";
 "settingsProgramsCommand" = "ما يعمل";
+"settingsProgramsComputerNotRead" = "تعذّرت قراءته بالكامل";
 "settingsProgramsComputerUnread" = "تعذّرت قراءته بالكامل: %1$@";
 "settingsProgramsFailed" = "تعذّرت قراءة القائمة في %1$@.";
 "settingsProgramsFilter" = "تصفية البرامج";
@@ -6372,6 +6376,9 @@
 "settingsProgramsNeverRead" = "لم يُقرأ قط";
 "settingsProgramsNextRun" = "التشغيل التالي";
 "settingsProgramsNoMatch" = "لا توجد برامج مطابقة.";
+"settingsProgramsNoneListed" = "لا توجد برامج في القائمة.";
+"settingsProgramsNotReadYet" = "لم تُقرأ بعد";
+"settingsProgramsNotRunning" = "لا يعمل";
 "settingsProgramsNothingToLookAt" = "لا شيء يحتاج إلى نظر";
 "settingsProgramsParts" = "الأجزاء";
 "settingsProgramsProject" = "المشروع";
@@ -6379,9 +6386,12 @@
 "settingsProgramsReading" = "جارٍ القراءة…";
 "settingsProgramsRefresh" = "تحديث";
 "settingsProgramsResult" = "آخر نتيجة";
+"settingsProgramsRunning" = "يعمل";
 "settingsProgramsShowKept" = "الإظهار في الأتمتة";
 "settingsProgramsStop" = "لإيقافه أو إزالته";
 "settingsProgramsToLookAt" = "يحتاج إلى نظر";
+"settingsProgramsWaitsForEvent" = "في انتظار حدثه";
+"settingsProgramsWaitsForRun" = "في انتظار تشغيله التالي";
 "settingsProjectsAccounts" = "الحسابات";
 "settingsProjectsAccountsDescription" = "الحسابات التي يمكن أن يعمل عليها عمل هذا المشروع. غيّر «الاستخدام في» لحساب من الإعدادات ← الذكاء.";
 "settingsProjectsAccountsLine" = "الحسابات: %1$@";

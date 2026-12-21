@@ -9,10 +9,11 @@ import {
   PHONE_PROJECT_RUNBOOKS,
   PHONE_SETTINGS_ACCOUNTS,
   PHONE_SETTINGS_PROJECTS,
+  phoneProgramsHome,
 } from "./helpers/phoneSettings";
 import { scratchDir } from "./helpers/scratchDirs";
 
-// INF-3563 puts Intelligence, Automation, Usage, Projects and Runbooks in the phone's Settings, each
+// INF-3563 puts Intelligence, Automation, Usage, Projects and Runbooks in the phone's Settings, and INF-489 Programs, each
 // saying what the computer holds in the computer's own words: the phone reads the computer's answers
 // and hands them to one script built from the computer's own row rules (docs/ios.md, "Settings pages
 // in the computer's words"). This file owns that composition: the answers a paired phone may ask for,
@@ -71,6 +72,12 @@ type PhoneProjects = {
     decisionCards?: { choices: (Choice & { label: string })[] };
   }[];
 };
+type PhonePrograms = {
+  summary: string;
+  find: string | null;
+  status: string;
+  groups: { id: string; label: string; count: string; rows: { id: string; lines: string[] }[] }[];
+};
 type PhoneRunbooks = {
   summary: string;
   groups: {
@@ -89,9 +96,10 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
   vi.stubEnv("PI_OFFLINE", "1");
   for (const name of ["INFINITARY_CONNECTION_LOOPBACK_PORT", "INFINITARY_DNS_SD"])
     vi.stubEnv(name, process.env[name]);
-  const home = await startPhoneHome(scratchDir("infinitary-phone-settings-"), undefined, {
-    settings: true,
-  });
+  const root = scratchDir("infinitary-phone-settings-");
+  // The computer looks for its programs list under its home folder, never this one's own.
+  vi.stubEnv("HOME", phoneProgramsHome(root));
+  const home = await startPhoneHome(root, undefined, { settings: true });
   try {
     const context = vm.createContext({});
     vm.runInContext(
@@ -118,6 +126,16 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
       const list = await read<AutomationList>("inf:automation:list");
       const projects = await read("inf:projects:list");
       const books = await read<RunbookView[]>("inf:settings:runbooks:get");
+      const programs = {
+        home: HOME,
+        now,
+        find: "",
+        reading: false,
+        away: false,
+        askFailedAt: null,
+      };
+      const held = await read("inf:programs:list", ["held"]);
+      const listed = await read("inf:programs:list", ["fresh"]);
       const usage = await read("inf:usage:summary", [{ period: "30d", scope: "all" }]);
       const rules: Record<string, PhoneRule> = {};
       for (const rule of list.rules) {
@@ -135,6 +153,12 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
       return {
         books,
         rules,
+        unread: page<PhonePrograms>("programs", { ...programs, view: held }),
+        programs: page<PhonePrograms>("programs", { ...programs, view: listed }),
+        jellyfin: page<{ program: unknown }>("program", {
+          view: listed,
+          id: "docker:jellyfin@nas",
+        }).program,
         intelligence: page<PhoneIntelligence>("intelligence", {
           accounts: await read("inf:accounts:list"),
           snapshot: await read("inf:quota:snapshot"),
@@ -248,6 +272,25 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
       "Website",
       "Other work",
     ]);
+
+    // INF-489's approved plan, part iphone-programs: Programs says nothing until the computer has run its list, then
+    // the programs its own Settings shows. src/renderer/src/settings/phonePages.programs.test.ts owns the wording.
+    const { unread, programs, jellyfin } = pages;
+    expect(unread).toMatchObject({ summary: "Not read yet", find: null, groups: [] });
+    expect(programs.summary).toBe("16 · 3 to look at");
+    expect(programs.status).toBe("Last read 3 hr ago.");
+    expect(programs.groups.map((group) => [group.label, group.count])).toEqual([
+      ["To look at", "3"],
+      ["Studio", "7"],
+      ["NAS", "3"],
+      ["Media box", "2"],
+      ["Public server", "2"],
+    ]);
+    expect(jellyfin).toMatchObject({
+      title: "Jellyfin",
+      state: "Running · always on · NAS",
+      reasons: ["Its container says it is unhealthy"],
+    });
 
     // Projects: each project's standing choices; one that lives only on the computer merges there.
     const { projects } = pages;

@@ -6360,7 +6360,11 @@
 "settingsPrivateSitesLead" = "Сайты в вашей офисной, домашней сети или в сети VPN, которые могут открывать браузеры задач. Список действует на всех ваших компьютерах.";
 "settingsPrivateSitesOpen" = "Сайт";
 "settingsPrivateSitesTitle" = "Частные сайты";
+"settingsProgramsAbout" = "О «%1$@»: ";
+"settingsProgramsAndMore" = "%1$@ и другое";
+"settingsProgramsAsk" = "Спросить об этом";
 "settingsProgramsCommand" = "Что запускается";
+"settingsProgramsComputerNotRead" = "Не удалось прочитать полностью";
 "settingsProgramsComputerUnread" = "Не удалось прочитать полностью: %1$@";
 "settingsProgramsFailed" = "Не удалось прочитать список (%1$@).";
 "settingsProgramsFilter" = "Фильтр программ";
@@ -6372,6 +6376,9 @@
 "settingsProgramsNeverRead" = "Ещё не читался";
 "settingsProgramsNextRun" = "Следующий запуск";
 "settingsProgramsNoMatch" = "Подходящих программ нет.";
+"settingsProgramsNoneListed" = "В списке нет программ.";
+"settingsProgramsNotReadYet" = "Ещё не прочитано";
+"settingsProgramsNotRunning" = "Не работает";
 "settingsProgramsNothingToLookAt" = "проверять нечего";
 "settingsProgramsParts" = "Части";
 "settingsProgramsProject" = "Проект";
@@ -6379,9 +6386,12 @@
 "settingsProgramsReading" = "Чтение…";
 "settingsProgramsRefresh" = "Обновить";
 "settingsProgramsResult" = "Последний результат";
+"settingsProgramsRunning" = "Работает";
 "settingsProgramsShowKept" = "Показать в разделе «Автоматизация»";
 "settingsProgramsStop" = "Как остановить или удалить";
 "settingsProgramsToLookAt" = "Нужно проверить";
+"settingsProgramsWaitsForEvent" = "Ждёт своего события";
+"settingsProgramsWaitsForRun" = "Ждёт следующего запуска";
 "settingsProjectsAccounts" = "Аккаунты";
 "settingsProjectsAccountsDescription" = "Аккаунты, на которых может выполняться работа этого проекта. Изменить «Использовать в» для аккаунта можно в разделе «Настройки → Интеллект».";
 "settingsProjectsAccountsLine" = "Аккаунты: %1$@";

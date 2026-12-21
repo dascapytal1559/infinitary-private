@@ -7851,10 +7851,20 @@
     <string name="settingsPrivateSitesLead">Strony w twojej sieci firmowej, domowej lub VPN, które mogą otwierać przeglądarki zadań. Lista obowiązuje na wszystkich twoich komputerach.</string>
     <string name="settingsPrivateSitesOpen">Strona</string>
     <string name="settingsPrivateSitesTitle">Strony prywatne</string>
+    <string name="settingsProgramsAbout">O „%1$s”:\u0020</string>
+    <string name="settingsProgramsAndMore">%1$s i więcej</string>
+    <string name="settingsProgramsAsk">Zapytaj o to</string>
     <string name="settingsProgramsCommand">Co działa</string>
+    <string name="settingsProgramsComputerNotRead">Nie udało się odczytać w całości</string>
     <string name="settingsProgramsComputerUnread">Nie udało się odczytać w całości: %1$s</string>
     <string name="settingsProgramsFailed">Nie udało się odczytać listy (%1$s).</string>
     <string name="settingsProgramsFilter">Filtruj programy</string>
+    <plurals name="settingsProgramsFind">
+        <item quantity="one">Szukaj w %1$s programie</item>
+        <item quantity="few">Szukaj w %1$s programach</item>
+        <item quantity="many">Szukaj w %1$s programach</item>
+        <item quantity="other">Szukaj w %1$s programu</item>
+    </plurals>
     <string name="settingsProgramsFine">Nic do sprawdzenia</string>
     <string name="settingsProgramsLastRead">Ostatni odczyt: %1$s.</string>
     <string name="settingsProgramsLastRun">Ostatnie uruchomienie</string>
@@ -7863,6 +7873,9 @@
     <string name="settingsProgramsNeverRead">Nigdy nie odczytano</string>
     <string name="settingsProgramsNextRun">Następne uruchomienie</string>
     <string name="settingsProgramsNoMatch">Brak pasujących programów.</string>
+    <string name="settingsProgramsNoneListed">Na liście nie ma programów.</string>
+    <string name="settingsProgramsNotReadYet">Jeszcze nie odczytano</string>
+    <string name="settingsProgramsNotRunning">Nie działa</string>
     <string name="settingsProgramsNothingToLookAt">nic do sprawdzenia</string>
     <string name="settingsProgramsParts">Części</string>
     <string name="settingsProgramsProject">Projekt</string>
@@ -7870,6 +7883,7 @@
     <string name="settingsProgramsReading">Odczytywanie…</string>
     <string name="settingsProgramsRefresh">Odśwież</string>
     <string name="settingsProgramsResult">Ostatni wynik</string>
+    <string name="settingsProgramsRunning">Działa</string>
     <string name="settingsProgramsShowKept">Pokaż w Automatyzacji</string>
     <string name="settingsProgramsStop">Jak zatrzymać lub usunąć</string>
     <string name="settingsProgramsToLookAt">Do sprawdzenia</string>
@@ -7879,6 +7893,8 @@
         <item quantity="many">%1$s do sprawdzenia</item>
         <item quantity="other">%1$s do sprawdzenia</item>
     </plurals>
+    <string name="settingsProgramsWaitsForEvent">Czeka na swoje zdarzenie</string>
+    <string name="settingsProgramsWaitsForRun">Czeka na następne uruchomienie</string>
     <string name="settingsProjectsAccounts">Konta</string>
     <string name="settingsProjectsAccountsDescription">Konta, na których może działać praca w tym projekcie. Ustawienie „Używaj w” danego konta zmienisz w sekcji Ustawienia → Inteligencja.</string>
     <string name="settingsProjectsAccountsLine">Konta: %1$s</string>

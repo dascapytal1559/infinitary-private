@@ -7107,10 +7107,17 @@
     <string name="settingsPrivateSitesLead">Các trang trong mạng văn phòng, gia đình hoặc VPN mà trình duyệt tác vụ được phép mở. Danh sách này áp dụng trên tất cả máy tính của bạn.</string>
     <string name="settingsPrivateSitesOpen">Trang web</string>
     <string name="settingsPrivateSitesTitle">Trang riêng tư</string>
+    <string name="settingsProgramsAbout">Về “%1$s”:\u0020</string>
+    <string name="settingsProgramsAndMore">%1$s và thêm nữa</string>
+    <string name="settingsProgramsAsk">Hỏi về mục này</string>
     <string name="settingsProgramsCommand">Lệnh được chạy</string>
+    <string name="settingsProgramsComputerNotRead">Không thể đọc đầy đủ</string>
     <string name="settingsProgramsComputerUnread">Không thể đọc đầy đủ: %1$s</string>
     <string name="settingsProgramsFailed">Không thể đọc danh sách lúc %1$s.</string>
     <string name="settingsProgramsFilter">Lọc chương trình</string>
+    <plurals name="settingsProgramsFind">
+        <item quantity="other">Tìm trong %1$s chương trình</item>
+    </plurals>
     <string name="settingsProgramsFine">Không có gì cần xem</string>
     <string name="settingsProgramsLastRead">Đọc lần cuối %1$s.</string>
     <string name="settingsProgramsLastRun">Lần chạy gần nhất</string>
@@ -7119,6 +7126,9 @@
     <string name="settingsProgramsNeverRead">Chưa từng đọc</string>
     <string name="settingsProgramsNextRun">Lần chạy tiếp theo</string>
     <string name="settingsProgramsNoMatch">Không có chương trình nào phù hợp.</string>
+    <string name="settingsProgramsNoneListed">Danh sách không có chương trình nào.</string>
+    <string name="settingsProgramsNotReadYet">Chưa đọc</string>
+    <string name="settingsProgramsNotRunning">Không chạy</string>
     <string name="settingsProgramsNothingToLookAt">không có gì cần xem</string>
     <string name="settingsProgramsParts">Các phần</string>
     <string name="settingsProgramsProject">Dự án</string>
@@ -7126,12 +7136,15 @@
     <string name="settingsProgramsReading">Đang đọc…</string>
     <string name="settingsProgramsRefresh">Làm mới</string>
     <string name="settingsProgramsResult">Kết quả gần nhất</string>
+    <string name="settingsProgramsRunning">Đang chạy</string>
     <string name="settingsProgramsShowKept">Hiện trong Tự động hóa</string>
     <string name="settingsProgramsStop">Để dừng hoặc gỡ bỏ</string>
     <string name="settingsProgramsToLookAt">Cần xem</string>
     <plurals name="settingsProgramsToLookAtCount">
         <item quantity="other">%1$s mục cần xem</item>
     </plurals>
+    <string name="settingsProgramsWaitsForEvent">Đang chờ sự kiện của nó</string>
+    <string name="settingsProgramsWaitsForRun">Đang chờ lần chạy tiếp theo</string>
     <string name="settingsProjectsAccounts">Tài khoản</string>
     <string name="settingsProjectsAccountsDescription">Các tài khoản có thể dùng để chạy công việc của dự án này. Đổi mục Dùng cho của từng tài khoản trong Cài đặt → Trí tuệ.</string>
     <string name="settingsProjectsAccountsLine">Tài khoản: %1$s</string>

@@ -6360,7 +6360,11 @@
 "settingsPrivateSitesLead" = "任務瀏覽器可以開啟的、位於你的辦公室、家庭或 VPN 網路上的網站。此清單適用於你的所有電腦。";
 "settingsPrivateSitesOpen" = "網站";
 "settingsPrivateSitesTitle" = "私人網站";
+"settingsProgramsAbout" = "關於「%1$@」：";
+"settingsProgramsAndMore" = "%1$@等";
+"settingsProgramsAsk" = "詢問這項";
 "settingsProgramsCommand" = "執行內容";
+"settingsProgramsComputerNotRead" = "未能完整讀取";
 "settingsProgramsComputerUnread" = "未能完整讀取：%1$@";
 "settingsProgramsFailed" = "%1$@ 未能讀取清單。";
 "settingsProgramsFilter" = "篩選程式";
@@ -6372,6 +6376,9 @@
 "settingsProgramsNeverRead" = "從未讀取";
 "settingsProgramsNextRun" = "下次執行";
 "settingsProgramsNoMatch" = "沒有相符的程式。";
+"settingsProgramsNoneListed" = "清單中沒有程式。";
+"settingsProgramsNotReadYet" = "尚未讀取";
+"settingsProgramsNotRunning" = "未執行";
 "settingsProgramsNothingToLookAt" = "無需查看";
 "settingsProgramsParts" = "組成部分";
 "settingsProgramsProject" = "專案";
@@ -6379,9 +6386,12 @@
 "settingsProgramsReading" = "正在讀取…";
 "settingsProgramsRefresh" = "重新整理";
 "settingsProgramsResult" = "上次結果";
+"settingsProgramsRunning" = "執行中";
 "settingsProgramsShowKept" = "在「自動化」中顯示";
 "settingsProgramsStop" = "如何停止或移除";
 "settingsProgramsToLookAt" = "需要查看";
+"settingsProgramsWaitsForEvent" = "等待其事件";
+"settingsProgramsWaitsForRun" = "等待下次執行";
 "settingsProjectsAccounts" = "帳號";
 "settingsProjectsAccountsDescription" = "這個專案的工作可以使用的帳號。在 設定 → 智慧等級 中變更帳號的「用於」。";
 "settingsProjectsAccountsLine" = "帳號：%1$@";

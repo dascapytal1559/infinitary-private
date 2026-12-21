@@ -4963,6 +4963,26 @@
       <string>%1$ld włączonej</string>
     </dict>
   </dict>
+  <key>settingsProgramsFind</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Szukaj w %1$ld programie</string>
+      <key>few</key>
+      <string>Szukaj w %1$ld programach</string>
+      <key>many</key>
+      <string>Szukaj w %1$ld programach</string>
+      <key>other</key>
+      <string>Szukaj w %1$ld programu</string>
+    </dict>
+  </dict>
   <key>settingsProgramsToLookAtCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

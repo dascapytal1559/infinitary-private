@@ -103,10 +103,9 @@ import { phoneSecretsElsewhere } from "./phoneSecretsElsewhere";
 import { phoneSecretUses } from "./phoneSecretUses";
 import { phoneSentRowControls } from "./phoneSentRows";
 import {
-  PHONE_SETTINGS_SESSION_LATER,
   phoneAppearanceCommand,
+  phoneSettingsCommand,
   phoneSettingsState,
-  readPhoneAllowanceAgain,
   seedPhoneSettings,
   seedRunningPhoneSettings,
 } from "./phoneSettings";
@@ -1135,12 +1134,6 @@ export async function startPhoneHome(
         // INF-3563: what the computer holds after the phone's Settings pages asked it to change something.
         case "GET settings-state":
           result = await phoneSettingsState(core, settingsRules);
-          break;
-        case "POST settings-allowance":
-          // Only a computer started on the stand-in readings reads them again.
-          if (!options.settings) throw new Error("This computer was started without Settings data");
-          await readPhoneAllowanceAgain(core, root);
-          result = { session: PHONE_SETTINGS_SESSION_LATER };
           break;
         // INF-3830 piece 2's phone part: the fixture panel on the computer, its data, its stop and its library.
         case "POST panel-seed":
@@ -3168,6 +3161,9 @@ export async function startPhoneHome(
           result ??=
             (await google.answer(`${request.method} ${command}`)) ??
             (await phoneAppearanceCommand(core, `${request.method} ${command}`, takeOver)) ??
+            (options.settings
+              ? await phoneSettingsCommand(core, root, `${request.method} ${command}`)
+              : undefined) ??
             (await phoneSecretBringCommand(core, task.id, root, `${request.method} ${command}`)) ??
             (await phoneSecretsElsewhere.command(core, `${request.method} ${command}`)) ??
             (await secretUses.command(`${request.method} ${command}`));

@@ -3475,6 +3475,20 @@
       <string>%1$ld 個開啟</string>
     </dict>
   </dict>
+  <key>settingsProgramsFind</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>在 %1$ld 個程式中尋找</string>
+    </dict>
+  </dict>
   <key>settingsProgramsToLookAtCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

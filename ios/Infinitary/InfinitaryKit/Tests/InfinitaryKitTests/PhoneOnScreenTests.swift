@@ -36,7 +36,7 @@ struct PhoneOnScreenTests {
         let sent = Dictionary(uniqueKeysWithValues: PhoneSettingsCard.Section.allCases.map { ($0.rawValue, $0.onScreenID) })
         #expect(sent == [
             "computer": "devices", "projects": "projects", "intelligence": "subscriptions", "runbooks": "runbooks",
-            "usage": "usage", "automation": "automation", "knowledge": "knowledge", "features": "fork", "integrations": "integrations",
+            "usage": "usage", "automation": "automation", "programs": "jobs-and-programs", "knowledge": "knowledge", "features": "fork", "integrations": "integrations",
             "notifications": nil, "appearance": nil, "approvals": nil, "about": nil,
         ])
     }

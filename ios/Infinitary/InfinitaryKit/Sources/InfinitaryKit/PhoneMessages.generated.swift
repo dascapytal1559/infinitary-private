@@ -6613,10 +6613,15 @@ public enum PhoneMessages {
     public static func `settingsPrivateSitesLead`() -> String { PhoneWords.format("settingsPrivateSitesLead", []) }
     public static func `settingsPrivateSitesOpen`() -> String { PhoneWords.format("settingsPrivateSitesOpen", []) }
     public static func `settingsPrivateSitesTitle`() -> String { PhoneWords.format("settingsPrivateSitesTitle", []) }
+    public static func `settingsProgramsAbout`(`name`: String) -> String { PhoneWords.format("settingsProgramsAbout", [`name`]) }
+    public static func `settingsProgramsAndMore`(`first`: String) -> String { PhoneWords.format("settingsProgramsAndMore", [`first`]) }
+    public static func `settingsProgramsAsk`() -> String { PhoneWords.format("settingsProgramsAsk", []) }
     public static func `settingsProgramsCommand`() -> String { PhoneWords.format("settingsProgramsCommand", []) }
+    public static func `settingsProgramsComputerNotRead`() -> String { PhoneWords.format("settingsProgramsComputerNotRead", []) }
     public static func `settingsProgramsComputerUnread`(`why`: String) -> String { PhoneWords.format("settingsProgramsComputerUnread", [`why`]) }
     public static func `settingsProgramsFailed`(`time`: String) -> String { PhoneWords.format("settingsProgramsFailed", [`time`]) }
     public static func `settingsProgramsFilter`() -> String { PhoneWords.format("settingsProgramsFilter", []) }
+    public static func `settingsProgramsFind`(`count`: Int) -> String { PhoneWords.format("settingsProgramsFind", [`count`]) }
     public static func `settingsProgramsFine`() -> String { PhoneWords.format("settingsProgramsFine", []) }
     public static func `settingsProgramsLastRead`(`age`: String) -> String { PhoneWords.format("settingsProgramsLastRead", [`age`]) }
     public static func `settingsProgramsLastRun`() -> String { PhoneWords.format("settingsProgramsLastRun", []) }
@@ -6625,6 +6630,9 @@ public enum PhoneMessages {
     public static func `settingsProgramsNeverRead`() -> String { PhoneWords.format("settingsProgramsNeverRead", []) }
     public static func `settingsProgramsNextRun`() -> String { PhoneWords.format("settingsProgramsNextRun", []) }
     public static func `settingsProgramsNoMatch`() -> String { PhoneWords.format("settingsProgramsNoMatch", []) }
+    public static func `settingsProgramsNoneListed`() -> String { PhoneWords.format("settingsProgramsNoneListed", []) }
+    public static func `settingsProgramsNotReadYet`() -> String { PhoneWords.format("settingsProgramsNotReadYet", []) }
+    public static func `settingsProgramsNotRunning`() -> String { PhoneWords.format("settingsProgramsNotRunning", []) }
     public static func `settingsProgramsNothingToLookAt`() -> String { PhoneWords.format("settingsProgramsNothingToLookAt", []) }
     public static func `settingsProgramsParts`() -> String { PhoneWords.format("settingsProgramsParts", []) }
     public static func `settingsProgramsProject`() -> String { PhoneWords.format("settingsProgramsProject", []) }
@@ -6632,10 +6640,13 @@ public enum PhoneMessages {
     public static func `settingsProgramsReading`() -> String { PhoneWords.format("settingsProgramsReading", []) }
     public static func `settingsProgramsRefresh`() -> String { PhoneWords.format("settingsProgramsRefresh", []) }
     public static func `settingsProgramsResult`() -> String { PhoneWords.format("settingsProgramsResult", []) }
+    public static func `settingsProgramsRunning`() -> String { PhoneWords.format("settingsProgramsRunning", []) }
     public static func `settingsProgramsShowKept`() -> String { PhoneWords.format("settingsProgramsShowKept", []) }
     public static func `settingsProgramsStop`() -> String { PhoneWords.format("settingsProgramsStop", []) }
     public static func `settingsProgramsToLookAt`() -> String { PhoneWords.format("settingsProgramsToLookAt", []) }
     public static func `settingsProgramsToLookAtCount`(`count`: Int) -> String { PhoneWords.format("settingsProgramsToLookAtCount", [`count`]) }
+    public static func `settingsProgramsWaitsForEvent`() -> String { PhoneWords.format("settingsProgramsWaitsForEvent", []) }
+    public static func `settingsProgramsWaitsForRun`() -> String { PhoneWords.format("settingsProgramsWaitsForRun", []) }
     public static func `settingsProjectsAccounts`() -> String { PhoneWords.format("settingsProjectsAccounts", []) }
     public static func `settingsProjectsAccountsDescription`() -> String { PhoneWords.format("settingsProjectsAccountsDescription", []) }
     public static func `settingsProjectsAccountsLine`(`accounts`: String) -> String { PhoneWords.format("settingsProjectsAccountsLine", [`accounts`]) }
@@ -15214,10 +15225,15 @@ extension PhoneWords {
         "settingsPrivateSitesLead": [],
         "settingsPrivateSitesOpen": [],
         "settingsPrivateSitesTitle": [],
+        "settingsProgramsAbout": ["name"],
+        "settingsProgramsAndMore": ["first"],
+        "settingsProgramsAsk": [],
         "settingsProgramsCommand": [],
+        "settingsProgramsComputerNotRead": [],
         "settingsProgramsComputerUnread": ["why"],
         "settingsProgramsFailed": ["time"],
         "settingsProgramsFilter": [],
+        "settingsProgramsFind": ["count"],
         "settingsProgramsFine": [],
         "settingsProgramsLastRead": ["age"],
         "settingsProgramsLastRun": [],
@@ -15226,6 +15242,9 @@ extension PhoneWords {
         "settingsProgramsNeverRead": [],
         "settingsProgramsNextRun": [],
         "settingsProgramsNoMatch": [],
+        "settingsProgramsNoneListed": [],
+        "settingsProgramsNotReadYet": [],
+        "settingsProgramsNotRunning": [],
         "settingsProgramsNothingToLookAt": [],
         "settingsProgramsParts": [],
         "settingsProgramsProject": [],
@@ -15233,10 +15252,13 @@ extension PhoneWords {
         "settingsProgramsReading": [],
         "settingsProgramsRefresh": [],
         "settingsProgramsResult": [],
+        "settingsProgramsRunning": [],
         "settingsProgramsShowKept": [],
         "settingsProgramsStop": [],
         "settingsProgramsToLookAt": [],
         "settingsProgramsToLookAtCount": ["count"],
+        "settingsProgramsWaitsForEvent": [],
+        "settingsProgramsWaitsForRun": [],
         "settingsProjectsAccounts": [],
         "settingsProjectsAccountsDescription": [],
         "settingsProjectsAccountsLine": ["accounts"],
@@ -17453,6 +17475,7 @@ extension PhoneWords {
         "settingsPhonePauseAllAsk": "count",
         "settingsPhoneRunbooksOff": "count",
         "settingsPhoneRunbooksOn": "count",
+        "settingsProgramsFind": "count",
         "settingsProgramsToLookAtCount": "count",
         "settingsProjectsBatchGapHours": "count",
         "settingsProjectsBatchGapMinutes": "count",

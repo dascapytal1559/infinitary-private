@@ -4467,6 +4467,24 @@
       <string>%1$ld ativados</string>
     </dict>
   </dict>
+  <key>settingsProgramsFind</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Buscar em %1$ld programa</string>
+      <key>many</key>
+      <string>Buscar em %1$ld de programas</string>
+      <key>other</key>
+      <string>Buscar em %1$ld programas</string>
+    </dict>
+  </dict>
   <key>settingsProgramsToLookAtCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

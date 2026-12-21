@@ -6360,7 +6360,11 @@
 "settingsPrivateSitesLead" = "Les sites du réseau de votre bureau, de votre domicile ou de votre VPN que les navigateurs des tâches peuvent ouvrir. La liste s’applique à tous vos ordinateurs.";
 "settingsPrivateSitesOpen" = "Site";
 "settingsPrivateSitesTitle" = "Sites privés";
+"settingsProgramsAbout" = "À propos de « %1$@ » : ";
+"settingsProgramsAndMore" = "%1$@ et plus";
+"settingsProgramsAsk" = "Poser une question à ce sujet";
 "settingsProgramsCommand" = "Ce qui s’exécute";
+"settingsProgramsComputerNotRead" = "Lecture incomplète";
 "settingsProgramsComputerUnread" = "Lecture incomplète : %1$@";
 "settingsProgramsFailed" = "Impossible de lire la liste (%1$@).";
 "settingsProgramsFilter" = "Filtrer les programmes";
@@ -6372,6 +6376,9 @@
 "settingsProgramsNeverRead" = "Jamais lu";
 "settingsProgramsNextRun" = "Prochaine exécution";
 "settingsProgramsNoMatch" = "Aucun programme correspondant.";
+"settingsProgramsNoneListed" = "Aucun programme n’est répertorié.";
+"settingsProgramsNotReadYet" = "Pas encore lu";
+"settingsProgramsNotRunning" = "À l’arrêt";
 "settingsProgramsNothingToLookAt" = "rien à vérifier";
 "settingsProgramsParts" = "Parties";
 "settingsProgramsProject" = "Projet";
@@ -6379,9 +6386,12 @@
 "settingsProgramsReading" = "Lecture…";
 "settingsProgramsRefresh" = "Actualiser";
 "settingsProgramsResult" = "Dernier résultat";
+"settingsProgramsRunning" = "En cours d’exécution";
 "settingsProgramsShowKept" = "Afficher dans Automatisation";
 "settingsProgramsStop" = "Pour l’arrêter ou le retirer";
 "settingsProgramsToLookAt" = "À vérifier";
+"settingsProgramsWaitsForEvent" = "En attente de son événement";
+"settingsProgramsWaitsForRun" = "En attente de sa prochaine exécution";
 "settingsProjectsAccounts" = "Comptes";
 "settingsProjectsAccountsDescription" = "Les comptes sur lesquels le travail de ce projet peut tourner. Modifiez le réglage « Utiliser pour » d’un compte dans Réglages → Intelligence.";
 "settingsProjectsAccountsLine" = "Comptes : %1$@";

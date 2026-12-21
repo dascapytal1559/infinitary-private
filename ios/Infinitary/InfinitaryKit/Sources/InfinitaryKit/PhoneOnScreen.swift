@@ -70,6 +70,7 @@ public extension PhoneSettingsCard.Section {
         switch self {
         case .computer: "devices"
         case .intelligence: "subscriptions"
+        case .programs: "jobs-and-programs"
         case .features: "fork"
         case .projects, .runbooks, .usage, .automation, .knowledge, .integrations: rawValue
         case .notifications, .appearance, .approvals, .about: nil

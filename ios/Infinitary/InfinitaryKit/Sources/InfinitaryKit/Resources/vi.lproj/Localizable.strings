@@ -6360,7 +6360,11 @@
 "settingsPrivateSitesLead" = "Các trang trong mạng văn phòng, gia đình hoặc VPN mà trình duyệt tác vụ được phép mở. Danh sách này áp dụng trên tất cả máy tính của bạn.";
 "settingsPrivateSitesOpen" = "Trang web";
 "settingsPrivateSitesTitle" = "Trang riêng tư";
+"settingsProgramsAbout" = "Về “%1$@”: ";
+"settingsProgramsAndMore" = "%1$@ và thêm nữa";
+"settingsProgramsAsk" = "Hỏi về mục này";
 "settingsProgramsCommand" = "Lệnh được chạy";
+"settingsProgramsComputerNotRead" = "Không thể đọc đầy đủ";
 "settingsProgramsComputerUnread" = "Không thể đọc đầy đủ: %1$@";
 "settingsProgramsFailed" = "Không thể đọc danh sách lúc %1$@.";
 "settingsProgramsFilter" = "Lọc chương trình";
@@ -6372,6 +6376,9 @@
 "settingsProgramsNeverRead" = "Chưa từng đọc";
 "settingsProgramsNextRun" = "Lần chạy tiếp theo";
 "settingsProgramsNoMatch" = "Không có chương trình nào phù hợp.";
+"settingsProgramsNoneListed" = "Danh sách không có chương trình nào.";
+"settingsProgramsNotReadYet" = "Chưa đọc";
+"settingsProgramsNotRunning" = "Không chạy";
 "settingsProgramsNothingToLookAt" = "không có gì cần xem";
 "settingsProgramsParts" = "Các phần";
 "settingsProgramsProject" = "Dự án";
@@ -6379,9 +6386,12 @@
 "settingsProgramsReading" = "Đang đọc…";
 "settingsProgramsRefresh" = "Làm mới";
 "settingsProgramsResult" = "Kết quả gần nhất";
+"settingsProgramsRunning" = "Đang chạy";
 "settingsProgramsShowKept" = "Hiện trong Tự động hóa";
 "settingsProgramsStop" = "Để dừng hoặc gỡ bỏ";
 "settingsProgramsToLookAt" = "Cần xem";
+"settingsProgramsWaitsForEvent" = "Đang chờ sự kiện của nó";
+"settingsProgramsWaitsForRun" = "Đang chờ lần chạy tiếp theo";
 "settingsProjectsAccounts" = "Tài khoản";
 "settingsProjectsAccountsDescription" = "Các tài khoản có thể dùng để chạy công việc của dự án này. Đổi mục Dùng cho của từng tài khoản trong Cài đặt → Trí tuệ.";
 "settingsProjectsAccountsLine" = "Tài khoản: %1$@";
