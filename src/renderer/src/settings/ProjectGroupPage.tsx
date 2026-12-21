@@ -283,6 +283,7 @@ export function ProjectGroupPage({
               display: "flex",
               justifyContent: "flex-end",
               gap: "var(--space-2)",
+              marginTop: (error ?? preview.error) ? "var(--space-2)" : 0,
               padding: "var(--space-3) 0",
               borderTop: "1px solid var(--line-1)",
             }}
