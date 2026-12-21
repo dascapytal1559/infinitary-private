@@ -208817,6 +208817,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your Windows account has no password, so Windows has nothing to ask you for. Set a password in Windows Settings, Accounts, Sign-in options, where you can set up Windows Hello too.`;
   }
+  function settingsSecretsCrewOffNoSensor() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يحتوي هذا الحاسوب على مستشعر Touch ID، والأسرار لا تقبل إلا Touch ID للتأكد من أنك أنت، ولا تقبل كلمة المرور أبدًا. على Mac بشريحة Apple، اربط Magic Keyboard مع Touch ID لتؤكد به.`;
+      case "de":
+        return `Dieser Computer hat keinen Touch ID-Sensor, und Geheimnisse bestätigt nur mit Touch ID, dass du es bist, nie mit dem Passwort. Kopple an einem Mac mit Apple Chip ein Magic Keyboard mit Touch ID, um damit zu bestätigen.`;
+      case "es":
+        return `Esta computadora no tiene sensor de Touch ID, y Secretos solo acepta Touch ID para confirmar que eres tú, nunca la contraseña. En una Mac con chip de Apple, enlaza un Magic Keyboard con Touch ID para confirmar con él.`;
+      case "fr":
+        return `Cet ordinateur n’a pas de capteur Touch ID, et Secrets n’accepte que Touch ID pour confirmer que c’est vous, jamais le mot de passe. Sur un Mac avec puce Apple, jumelez un Magic Keyboard avec Touch ID pour confirmer avec celui-ci.`;
+      case "ja":
+        return `このコンピューターには Touch ID センサーがなく、シークレットはご本人の確認に Touch ID だけを使い、パスワードは使いません。Appleシリコン搭載の Mac なら、Touch ID 搭載 Magic Keyboard をペアリングすると、それで確認できます。`;
+      case "ko":
+        return `이 컴퓨터에는 Touch ID 센서가 없고, 비밀 정보는 본인 확인에 Touch ID만 받으며 암호는 받지 않아요. Apple 실리콘 Mac이라면 Touch ID 탑재 Magic Keyboard를 페어링해 그것으로 확인할 수 있어요.`;
+      case "pl":
+        return `Ten komputer nie ma czytnika Touch ID, a Sekrety przyjmują tylko Touch ID jako potwierdzenie, że to ty, nigdy hasło. Na Macu z czipem Apple sparuj Magic Keyboard z Touch ID, aby potwierdzać za jego pomocą.`;
+      case "pt-BR":
+        return `Este computador não tem sensor de Touch ID, e Segredos só aceita o Touch ID para confirmar que é você, nunca a senha. Em um Mac com chip da Apple, emparelhe um Magic Keyboard com Touch ID para confirmar com ele.`;
+      case "ru":
+        return `У этого компьютера нет датчика Touch ID, а Секреты принимают только Touch ID как подтверждение, что это вы, и никогда пароль. На Mac с чипом Apple подключите Magic Keyboard с Touch ID, чтобы подтверждать с его помощью.`;
+      case "vi":
+        return `Máy tính này không có cảm biến Touch ID, và Bí mật chỉ nhận Touch ID để xác nhận đó là bạn, không bao giờ nhận mật khẩu. Trên máy Mac dùng chip Apple, hãy ghép nối Magic Keyboard có Touch ID để xác nhận bằng bàn phím đó.`;
+      case "zh-Hans":
+        return `这台电脑没有触控 ID 传感器，机密只接受触控 ID 来确认是你本人，从不接受密码。在搭载 Apple 芯片的 Mac 上，配对带有触控 ID 的妙控键盘，即可用它确认。`;
+      case "zh-Hant":
+        return `這台電腦沒有 Touch ID 感應器，機密只接受 Touch ID 來確認是你本人，從不接受密碼。在搭載 Apple 晶片的 Mac 上，配對具備 Touch ID 的巧控鍵盤，即可用它確認。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ĥáš ñö Ţöûçĥ ÎÐ šéñšöŕ, áñð Šéçŕéţš ţáķéš öñļý Ţöûçĥ ÎÐ ţö çöñƒîŕɱ îţ îš ýöû, ñéṽéŕ ţĥé þáššŵöŕð. Öñ á Ṁáç ŵîţĥ Åþþļé šîļîçöñ, þáîŕ á Ṁáĝîç Ķéýƀöáŕð ŵîţĥ Ţöûçĥ ÎÐ ţö çöñƒîŕɱ ŵîţĥ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer has no Touch ID sensor, and Secrets takes only Touch ID to confirm it is you, never the password. On a Mac with Apple silicon, pair a Magic Keyboard with Touch ID to confirm with it.‬`;
+    }
+    return `This computer has no Touch ID sensor, and Secrets takes only Touch ID to confirm it is you, never the password. On a Mac with Apple silicon, pair a Magic Keyboard with Touch ID to confirm with it.`;
+  }
   function settingsSecretsCrewOffNote() {
     switch (currentLanguage()) {
       case "ar":
@@ -268601,6 +268634,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsCrewOffNix,
     settingsSecretsCrewOffNoDesktop,
     settingsSecretsCrewOffNoPassword,
+    settingsSecretsCrewOffNoSensor,
     settingsSecretsCrewOffNote,
     settingsSecretsCrewOffNoteThere,
     settingsSecretsCrewOffOther,
@@ -275713,6 +275747,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsCrewOffNix": [],
     "settingsSecretsCrewOffNoDesktop": [],
     "settingsSecretsCrewOffNoPassword": [],
+    "settingsSecretsCrewOffNoSensor": [],
     "settingsSecretsCrewOffNote": [],
     "settingsSecretsCrewOffNoteThere": ["mac"],
     "settingsSecretsCrewOffOther": [],
