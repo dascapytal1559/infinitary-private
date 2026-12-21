@@ -10,8 +10,11 @@
  */
 
 import { join, resolve } from "node:path";
+import { HERE, signInPlace } from "@shared/deviceNames";
 import { fencedSpans } from "@shared/outsideData";
+import { AUTOMATIC_COMPUTER } from "@shared/placement";
 import { describe, expect, it, vi } from "vitest";
+import { EPOCH, macMini, world } from "../../../tests/helpers/automaticPlacementWorld";
 import {
   endTurn,
   fakeCrewmate,
@@ -36,6 +39,10 @@ import {
   Inbox,
   type InboxNote,
 } from "../integrations/providers/inbox";
+import type { AutomaticPlacement } from "../placed/automaticPlacement";
+import type { ComputerResourceFeed } from "../placed/computerResourceFeed";
+import type { CrewMachines } from "../placed/crewMachines";
+import { memoryUsedBytes } from "../placed/memoryUsed";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import { ScheduleStore } from "../storage/scheduleStore";
 import { seedProject } from "../workspace/seedProject";
@@ -66,13 +73,29 @@ const CLEARED: InboxNote = {
   thread: "orders-errors",
   followUp: true,
 };
+/** A 16-core Mac under other tasks' load, read over two seconds on 21 December 2026: 0.15 spare processors, and room in memory. */
+const BUSY = {
+  epoch: EPOCH,
+  sequence: 1,
+  status: "sampled" as const,
+  sampleMs: 2002.200582999998,
+  cpu: { logicalCpus: 16, idleFraction: 0.011852776044915784 },
+  memory: {
+    totalBytes: 68_719_476_736,
+    freeBytes: 1_490_583_552,
+    purgeableBytes: 250_675_200,
+    fileBackedBytes: 15_995_994_112,
+    inactiveBytes: 25_853_444_096,
+    speculativeBytes: 506_642_432,
+  },
+};
 const WORDS = "Find the cause of this alert. Change nothing. Report what you found.";
 
 describe("a rule that starts a task", () => {
   const { clock, clockedSetup } = idleLadderHarness();
 
   /** The app's crew, inbox and Automation on one database, with one project to file into. */
-  async function automation(extras: SetupExtras = {}) {
+  async function automation(extras: SetupExtras = {}, runsOn: string | null = null) {
     const crewmate = fakeCrewmate();
     const root = scratchDir("infinitary-rule-starts-");
     const inbox = new Inbox({
@@ -105,7 +128,9 @@ describe("a rule that starts a task", () => {
       id: "repo-orders",
       name: "orders",
       path: scratchDir("infinitary-orders-"),
-      runsOn: null,
+      // A project with no origin is kept on this computer, whatever its Runs on.
+      ...(runsOn ? { origin: "https://github.com/o/orders.git" } : {}),
+      runsOn,
     });
     const { supervisor, tasks } = h;
     const project = tasks.projects.forRepo(repo.id);
@@ -139,7 +164,9 @@ describe("a rule that starts a task", () => {
       for (let i = 0; i < 20; i++) await settle();
     };
     /** The captain's rule on the alert source, turned on and in its place unless it stays a draft. */
-    const rule = async (more: { draft?: boolean; startsTask?: boolean } = {}) => {
+    const rule = async (
+      more: { draft?: boolean; startsTask?: boolean; priority?: number } = {},
+    ) => {
       const made = scheduler.create(
         {
           kind: "event",
@@ -158,7 +185,7 @@ describe("a rule that starts a task", () => {
             : {
                 startTask: {
                   constraints: [{ kind: "operation" }, { kind: "free", text: "Change nothing." }],
-                  priority: 0,
+                  priority: more.priority ?? 0,
                 },
               }),
         },
@@ -185,6 +212,41 @@ describe("a rule that starts a task", () => {
       drop,
       filed,
     };
+  }
+
+  /** The app on a Mac with no room for a start, its project on Automatic, compared by the real placement. */
+  async function busyAutomatic() {
+    let placement: AutomaticPlacement | undefined;
+    const h = await automation(
+      {
+        automatic: {
+          choose: (...args) => {
+            if (!placement) throw new Error("a start came before the rule");
+            return placement.choose(...args);
+          },
+        },
+      },
+      AUTOMATIC_COMPUTER,
+    );
+    const fresh = {
+      status: "fresh" as const,
+      observation: BUSY,
+      ageMs: 0,
+      memoryUsedBytes: memoryUsedBytes(BUSY.memory),
+    };
+    placement = world(() => clock.now, {
+      tasks: h.tasks,
+      repo: (id) => h.repos.get(id),
+      resources: {
+        onSample: () => () => {},
+        readCurrent: async () => {},
+        snapshot: () => ({
+          computers: [{ computerId: null, label: HERE.This, reading: fresh }],
+        }),
+        sampledAt: () => undefined,
+      } as unknown as ComputerResourceFeed,
+    }).placement;
+    return h;
   }
 
   it("files and starts one task from the rule's saved words, with the event fenced and the first mate not woken", async () => {
@@ -339,6 +401,47 @@ describe("a rule that starts a task", () => {
     expect(h.ops.filter((line) => line.includes("is ready to start for the first time"))).toEqual(
       [],
     );
+  });
+
+  // The bug: on a busy Mac an incident's agent, priority 0, waited 81 seconds for room.
+  it("starts a priority 0 task at once on a Mac with no room, in a project on Automatic", async () => {
+    const h = await busyAutomatic();
+    await h.rule();
+    await h.drop(ALERT);
+    expect(h.filed()).toMatchObject([{ status: "active", priority: 0 }]);
+    expect(h.tasks.get(h.filed()[0]?.id ?? "")?.deviceId ?? null).toBeNull();
+    expect(h.crewmate.promptCalls).toHaveLength(1);
+  });
+
+  // The fix's bound: only priority 0 skips the room check.
+  it("keeps a lower priority task waiting for room on that Mac", async () => {
+    const h = await busyAutomatic();
+    await h.rule({ priority: 1 });
+    await h.drop(ALERT);
+    const [task] = h.filed();
+    expect(task).toMatchObject({ status: "open", priority: 1 });
+    expect(h.tasks.get(task?.id ?? "")?.shape?.placement_wait?.words).toContain(
+      "spare processing capacity",
+    );
+    expect(h.crewmate.promptCalls).toEqual([]);
+  });
+
+  // The fix's bound: a project set to a named computer keeps that choice.
+  it("keeps a priority 0 task on the computer its project names, waiting while that is out of reach", async () => {
+    const machines = {
+      computers: () => [macMini.id],
+      ready: () => false,
+      nameOf: () => macMini.name,
+      placeOf: () => signInPlace({ name: macMini.name, onThisMac: false }),
+      signInWait: () => undefined,
+    } as unknown as CrewMachines;
+    const h = await automation({ machines }, macMini.id);
+    await h.rule();
+    await h.drop(ALERT);
+    const [task] = h.filed();
+    expect(task).toMatchObject({ status: "open", priority: 0 });
+    expect(h.tasks.get(task?.id ?? "")?.deviceId).toBe(macMini.id);
+    expect(h.crewmate.promptCalls).toEqual([]);
   });
 
   it("tells the first mate once, with the reason, when the task cannot be filed", async () => {

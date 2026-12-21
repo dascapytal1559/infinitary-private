@@ -3,6 +3,8 @@ import { type AutomationEventItem, EVENT_WORD, startTaskWords } from "@shared/au
 import * as m from "@shared/i18n/messages.generated";
 import { said, saidLine } from "@shared/i18n/said";
 import { fenced, fencedListReminder, fencedSpans } from "@shared/outsideData";
+import { AUTOMATIC_COMPUTER } from "@shared/placement";
+import { type RepoView, RUNS_ON_THIS_MAC } from "@shared/repos";
 import { shortTaskTitle } from "@shared/taskTitle";
 import type { RecordedRun, ScheduleRecord } from "../storage/scheduleStore";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -51,6 +53,7 @@ const KEPT_ON_THE_RUN = "[the event's words, kept on the automation's run]";
 
 type RuleStartsHost = {
   tasks: TaskService;
+  repos: { get(id: string): Pick<RepoView, "runsOn"> | undefined };
   now(): number;
   /** Files the task quietly, inside the caller's write (`Intake.plan`). */
   plan(input: {
@@ -58,6 +61,7 @@ type RuleStartsHost = {
     intent: SpawnIntent;
     repoId: string;
     priority?: number;
+    shape?: { runs_on_ask: string };
     startPolicy: "when-ready";
     origin: { kind: "automation"; ruleId: string; name?: string; run: number; started: StartedBy };
   }): TaskRecord;
@@ -76,12 +80,14 @@ export function ruleStartsFor(
   crew: { intake: TaskIntake; watch: CrewWatch; steer: CrewSteer },
   options: {
     tasks: TaskService;
+    repos: RuleStartsHost["repos"];
     now: () => number;
     integrations?: { noteWords?: (taskId: string, text: string) => void } | undefined;
   },
 ): RuleStarts {
   return new RuleStarts({
     tasks: options.tasks,
+    repos: options.repos,
     now: options.now,
     plan: (input) => crew.intake.plan(input, undefined, true),
     announcePlanned: (records) => crew.intake.announcePlanned(records),
@@ -195,12 +201,17 @@ export class RuleStarts {
     });
     const ref = word(event.ref);
     const id = idOf(event);
+    // Automatic holds every start for spare room, whatever its priority, and
+    // never compares computers for a task with a Runs on of its own.
+    const atOnce =
+      rule.startTask?.priority === 0 && this.host.repos.get(repoId)?.runsOn === AUTOMATIC_COMPUTER;
     const filed = this.host.plan({
       title: shortTaskTitle(rule.name ?? words),
       // i18n-exempt: served to the crewmate as the first line of its goal
       intent: intentOf(rule, id ? `Event id: ${id}\n${words}` : words),
       repoId,
       ...(rule.startTask?.priority !== undefined ? { priority: rule.startTask.priority } : {}),
+      ...(atOnce ? { shape: { runs_on_ask: RUNS_ON_THIS_MAC } } : {}),
       startPolicy: "when-ready",
       origin: {
         kind: "automation",

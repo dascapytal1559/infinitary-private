@@ -103,6 +103,9 @@ The rule saves the task's words as its prompt, its project, the rules the task m
   The brief carries the event after the goal, fenced as data from outside, read from the run as the crewmate starts; the brief's receipt, the timeline and every approval keep only a stand-in for it (`docs/integrations.md`, "Data from outside").
 - A start that cannot be filed, such as when the project's repository was removed, wakes the first mate once with the reason, the event and the words the task would have had, and nothing tries it again.
   A start filed that finds no room waits and begins by itself, as any start with a go does (`docs/task-graph.md`, "A start that found no room").
+- A priority 0 task of a project whose Runs on is Automatic is filed with its own Runs on, this computer (`RUNS_ON_THIS_MAC`), so it starts on the first mate's computer at once, without the check for spare processors and memory that holds every Automatic start (`docs/helper.md`, "Automatic starts").
+  A lower priority keeps that check, and a project set to a named computer keeps that computer.
+  Room in a subscription's allowance is a separate wait, which priority 0 keeps.
 - The task's origin is the rule, shown by its name, and its reports go to the first mate ("A run's card").
 - A view from before this ending never sees such a rule and cannot turn it on, since its review would say the first mate is told (`src/core/connection/automationCompatibility.ts`).
 
