@@ -30,13 +30,7 @@ import { fileRuleRefusal } from "./fileRules";
 import { HEARTBEAT_LINE, HEARTBEAT_MINUTES, type HeartbeatBeat } from "./heartbeat";
 import { type LookHold, LookHolds } from "./lookHolds";
 import { checkNotesPage } from "./notesChecks";
-import {
-  checkStartTask,
-  type RuleStartHooks,
-  type RuleStartRunsHost,
-  sameStartTask,
-  startEventTasks,
-} from "./ruleStartRuns";
+import * as starts from "./ruleStartRuns";
 import {
   letsUnderUseOn,
   looksAt,
@@ -221,7 +215,7 @@ export type SchedulerOptions = {
    */
   endHold?: (taskId: string, ruleId: string, events: string) => void;
   /** Start a task on each event of a rule that says so (`RuleStartHooks`); absent, no rule can be saved with that ending. */
-  startTask?: RuleStartHooks;
+  startTask?: starts.RuleStartHooks;
   /** Told each rule taken away, with the task it is tied to and what it watched, so a part it alone could start is not left waiting unseen. */
   removed?: (rule: ScheduleRecord) => void;
   /**
@@ -365,17 +359,12 @@ export class Scheduler {
   private readonly failedLooks = new Map<string, FailedLooks>();
   private readonly holds = new LookHolds(() => this.now());
 
-  private readonly ruleStartRuns: RuleStartRunsHost;
+  private readonly ruleStartRuns: starts.RuleStartRunsHost;
 
   constructor(private readonly options: SchedulerOptions) {
     const now = options.now;
     this.now = now ? () => now() : () => Date.now();
-    this.ruleStartRuns = {
-      ...options,
-      hooks: options.startTask,
-      now: this.now,
-      wake: (wake) => this.wake(wake),
-    };
+    this.ruleStartRuns = starts.ruleStartRunsHost(options, this.now, (wake) => this.wake(wake));
   }
 
   /** Boot: one catch-up pass for fires missed while closed, then the tick. */
@@ -847,7 +836,7 @@ export class Scheduler {
       return;
     }
     if (current.startTask) {
-      startEventTasks(this.ruleStartRuns, current, fresh, answer.cursor, found);
+      starts.startEventTasks(this.ruleStartRuns, current, fresh, answer.cursor, found);
       return;
     }
     // The event screen asks about each new event while the rule waits; a
@@ -1047,12 +1036,7 @@ export class Scheduler {
       if (record.state !== "completed" || this.options.store.waiting(record.id).length > 0) {
         continue;
       }
-      const start = record.startTask && this.options.startTask;
-      if (
-        start &&
-        this.options.store.runs(record.id).some((run) => (run.tasks ?? []).some(start.unbegun))
-      )
-        continue;
+      if (starts.holdsUnbegunTask(this.options, record)) continue;
       this.options.store.delete(record.id);
       this.options.broadcastEvent({
         type: "firstmate_note",
@@ -1172,7 +1156,7 @@ export class Scheduler {
     this.checkProject(projectId);
     if (options.task && spec.kind !== "event")
       throw new Error("Only an event rule ends a hold; the hold's own time ends it otherwise.");
-    checkStartTask(this.options.startTask, { ...options, spec, prompt: trimmed, projectId });
+    starts.checkStartTask(this.options, { ...options, spec, prompt: trimmed, projectId });
     // A rule that ends a hold runs once and is no ongoing rule: it runs
     // without the captain's turn-on, as a put-off's rule does (INF-5145).
     const draft =
@@ -1254,7 +1238,7 @@ export class Scheduler {
     if (projectId !== record.projectId) this.checkProject(projectId);
     const startTask =
       changes.startTask === undefined ? record.startTask : (changes.startTask ?? undefined);
-    checkStartTask(this.options.startTask, { ...record, spec, prompt, projectId, startTask });
+    starts.checkStartTask(this.options, { ...record, spec, prompt, projectId, startTask });
     // What the rule waits for is read like its prompt: a new revision that
     // keeps the rule's place, never a new schedule.
     const rescheduled =
@@ -1265,7 +1249,7 @@ export class Scheduler {
       specKey(spec) !== specKey(record.spec) ||
       prompt !== record.prompt ||
       projectId !== record.projectId ||
-      !sameStartTask(startTask, record.startTask);
+      !starts.sameStartTask(startTask, record.startTask);
     const state: RuleState =
       options.enable === true ||
       (record.state === "completed" && spec.kind === "once" && spec.at > now)
