@@ -1063,6 +1063,7 @@
   "settingsGeneralNotifyEvery": "すべてのカード",
   "settingsGeneralNotifyOff": "オフ",
   "settingsGeneralNotifyPriority": "最優先カードのみ",
+  "settingsGeneralNotifyRefused": "macOS がこのコンピューターで Infinitary の通知をブロックしています。システム設定の「通知」>「Infinitary」で「通知を許可」をオンにしてください。",
   "settingsGeneralPurge": "タスクのデータを消去",
   "settingsGeneralPurgeButton": "消去",
   "settingsGeneralPurgeConfirm": "消去を確定",
@@ -1847,10 +1848,18 @@
   "settingsPrivateSitesLead": "タスクのブラウザーが開いてよい、オフィス、自宅、VPN のネットワーク上のサイトです。この一覧はすべてのコンピューターに適用されます。",
   "settingsPrivateSitesOpen": "サイト",
   "settingsPrivateSitesTitle": "プライベートサイト",
+  "settingsProgramsAbout": "「{name}」について: ",
+  "settingsProgramsAndMore": "{first}、ほか",
+  "settingsProgramsAsk": "これについて質問",
   "settingsProgramsCommand": "実行内容",
+  "settingsProgramsComputerNotRead": "一部を読み込めませんでした",
   "settingsProgramsComputerUnread": "一部を読み込めませんでした: {why}",
   "settingsProgramsFailed": "{time} に一覧を読み込めませんでした。",
   "settingsProgramsFilter": "プログラムを絞り込む",
+  "settingsProgramsFind": {
+    "plural": "count",
+    "other": "{count} 件のプログラムを検索"
+  },
   "settingsProgramsFine": "確認が必要な点はありません",
   "settingsProgramsLastRead": "最終読み込み: {age}",
   "settingsProgramsLastRun": "前回の実行",
@@ -1859,6 +1868,9 @@
   "settingsProgramsNeverRead": "未読み込み",
   "settingsProgramsNextRun": "次回の実行",
   "settingsProgramsNoMatch": "一致するプログラムはありません。",
+  "settingsProgramsNoneListed": "一覧にプログラムはありません。",
+  "settingsProgramsNotReadYet": "まだ読み込んでいません",
+  "settingsProgramsNotRunning": "停止中",
   "settingsProgramsNothingToLookAt": "要確認なし",
   "settingsProgramsParts": "構成",
   "settingsProgramsProject": "プロジェクト",
@@ -1866,6 +1878,7 @@
   "settingsProgramsReading": "読み込み中…",
   "settingsProgramsRefresh": "更新",
   "settingsProgramsResult": "前回の結果",
+  "settingsProgramsRunning": "実行中",
   "settingsProgramsShowKept": "自動化で表示",
   "settingsProgramsStop": "停止または削除するには",
   "settingsProgramsToLookAt": "要確認",
@@ -1873,6 +1886,8 @@
     "plural": "count",
     "other": "要確認 {count}"
   },
+  "settingsProgramsWaitsForEvent": "イベント待ち",
+  "settingsProgramsWaitsForRun": "次回の実行待ち",
   "settingsProjectsAccounts": "アカウント",
   "settingsProjectsAccountsDescription": "このプロジェクトの作業に使えるアカウントです。アカウントの使用先は 設定 → インテリジェンス で変更します。",
   "settingsProjectsAccountsLine": "アカウント: {accounts}",
@@ -2025,6 +2040,7 @@
     "other": "方針{count}件があります。先に一等航海士に移動か取り下げを頼んでください。"
   },
   "settingsProjectsGroupDeleteLine": "プロジェクトはそのままで、ホームのこの輪だけがなくなります。",
+  "settingsProjectsGroupIconDescription": "プロジェクトの表示がアイコンのとき、ホームでこのグループの輪の中心に表示されます。",
   "settingsProjectsGroupInner": {
     "plural": "count",
     "other": "グループ、{count}件のプロジェクト。そこに加わるものもここに入ります。"

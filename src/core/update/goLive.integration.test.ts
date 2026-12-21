@@ -17,6 +17,8 @@ import { promisify } from "node:util";
 import { afterEach, describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../hostEnv";
+import { loadCatalog } from "../releaseNotes/startup";
+import { noteVersion } from "../releaseTracking";
 import { readSelfSource } from "../selfSource/resolve";
 import { git } from "../workspace/git";
 import { readForkBuild } from "./forkUpdates";
@@ -226,10 +228,14 @@ fi`);
   },
 );
 
-/** A repository to build and the build's tools: packaging leaves an app of the tagged version. */
+/**
+ * A repository to build and the build's tools: packaging leaves an app of the tagged version,
+ * and this repository's own scripts write the notes it carries.
+ */
 async function buildable(root: string) {
   const bin = join(root, "bin");
   const repo = join(root, "repo");
+  const installPath = join(root, "Applications", "Infinitary.app");
   for (const dir of [bin, join(repo, "packaging")]) mkdirSync(dir, { recursive: true });
   writeFileSync(
     join(repo, "packaging", "mac-installation.json"),
@@ -270,6 +276,10 @@ for (const folder of ["generated", "generated/self-source"])
     join(bin, "node"),
     `case "$1" in
   scripts/generate-self-source.mjs) exec "${process.execPath}" "${indexer}" ;;
+  fork/change-log.ts | scripts/release-notes.ts)
+    script="${resolve(".")}/$1"
+    shift
+    exec "${process.execPath}" "$script" "$@" ;;
   scripts/*) exit 0 ;;
 esac
 exec "${process.execPath}" "$@"`,
@@ -280,9 +290,13 @@ exec "${process.execPath}" "$@"`,
 
   const goLive = (args: string[], env: Record<string, string>) =>
     promisify(execFile)("bash", [SCRIPT, ...args], {
-      env: { ...hostEnv({ TMPDIR: root, ...env }), PATH: `${bin}:/usr/bin:/bin:/usr/sbin:/sbin` },
+      env: {
+        // The change log reads the installed app, so no build here looks at this Mac's own.
+        ...hostEnv({ TMPDIR: root, FORK_INSTALL_PATH: installPath, ...env }),
+        PATH: `${bin}:/usr/bin:/bin:/usr/sbin:/sbin`,
+      },
     });
-  return { bin, repo, goLive };
+  return { bin, repo, installPath, goLive };
 }
 
 // A checkout moved, with a link left at its old path: the app's updater hands the
@@ -291,15 +305,11 @@ describe.runIf(process.platform === "darwin")("building the fork", { timeout: 30
   it("records the checkout's real folder when it is handed a linked one", async () => {
     const root = scratchDir("go-live-");
     const linked = join(root, "linked");
-    const installPath = join(root, "Applications", "Infinitary.app");
     const into = join(root, "into");
-    const { repo, goLive } = await buildable(root);
+    const { repo, installPath, goLive } = await buildable(root);
     symlinkSync(repo, linked);
 
-    await goLive(["--build-only", "--repo", linked, "--into", into], {
-      FORK_INSTALL_PATH: installPath,
-      FORK_SIGN_IDENTITY: "-",
-    });
+    await goLive(["--build-only", "--repo", linked, "--into", into], { FORK_SIGN_IDENTITY: "-" });
 
     // Read as the installed app reads it, from where it was built to install into.
     const resources = join(installPath, "Contents", "Resources");
@@ -327,6 +337,71 @@ describe.runIf(process.platform === "darwin")("building the fork", { timeout: 30
       version: "0.8.17",
     });
   });
+
+  // The captain's ask for a change log on a build's first start, and the plan's rule that a
+  // failed one never stops a build.
+  describe("its change log", () => {
+    /** Builds one fix past a release, over an installed app built from `installed` of the release's commit. */
+    async function rebuilt(installed: (released: string) => string) {
+      const root = scratchDir("go-live-");
+      const into = join(root, "into");
+      const { repo, installPath, goLive } = await buildable(root);
+      const released = (await git(repo, ["rev-parse", "HEAD"])).trim();
+      const resources = join(installPath, "Contents", "Resources");
+      mkdirSync(resources, { recursive: true });
+      writeFileSync(
+        join(resources, "fork-build.json"),
+        JSON.stringify({ commit: installed(released) }),
+      );
+      await promisify(execFile)(
+        "/usr/libexec/PlistBuddy",
+        [
+          "-c",
+          "Add :CFBundleShortVersionString string 0.8.17",
+          join(installPath, "Contents", "Info.plist"),
+        ],
+        { env: hostEnv() },
+      );
+      writeFileSync(
+        join(repo, "FORK.md"),
+        "\n## Every departure from upstream\n\n| File | Does | Why | Area |\n| --- | --- | --- | --- |\n| Project suns | Draws them | He asked | Home page |\n",
+      );
+      await git(repo, ["add", "-A"]);
+      await git(repo, [
+        ...["commit", "-q", "-m"],
+        "feat(crew): put each project at the center\n\nFork-Feature: project-suns",
+      ]);
+      const built = (await git(repo, ["rev-parse", "HEAD"])).trim();
+      const { stdout } = await goLive(["--build-only", "--repo", repo, "--into", into], {
+        FORK_SIGN_IDENTITY: "-",
+      });
+      const carried = join(into, "Infinitary.app", "Contents", "Resources");
+      const version = noteVersion(carried, "0.8.17");
+      return { built, stdout, version, load: loadCatalog(carried, version) };
+    }
+
+    it("carries what changed since the installed app", async () => {
+      const { built, version, load } = await rebuilt((released) => released);
+
+      expect(version).toBe(`0.8.17+${built.slice(0, 7)}`);
+      expect(load).toMatchObject({
+        kind: "ok",
+        catalog: {
+          entries: [{ title: "Project suns", body: "Put each project at the center." }],
+          releases: [{ version: "0.8.17" }, { version }],
+        },
+      });
+    });
+
+    it("gives way to upstream's placeholder, and the build goes on, when the installed commit is unknown", async () => {
+      const { stdout, version, load } = await rebuilt(() => "c".repeat(40));
+
+      expect(stdout).toContain("no change log");
+      expect(stdout).toContain("built and signed 0.8.17");
+      expect(version).toBe("0.8.17");
+      expect(load).toEqual({ kind: "unavailable" });
+    });
+  });
 });
 
 // The captain's approved plan for permissions that last: a renewed certificate
@@ -343,11 +418,10 @@ describe.runIf(process.platform === "darwin")("going live by hand", { timeout: 6
     const root = scratchDir("go-live-");
     const keychain = join(root, "keychain");
     const dataDir = join(root, "data", "infinitary");
-    const installPath = join(root, "Applications", "Infinitary.app");
     for (const dir of [keychain, dataDir, join(root, "Applications")])
       mkdirSync(dir, { recursive: true });
     writeFileSync(join(dataDir, "firstmate.db"), "the record");
-    const { bin, repo, goLive } = await buildable(root);
+    const { bin, repo, installPath, goLive } = await buildable(root);
     const signing = `exec "${process.execPath}" "${SIGNING}" "${keychain}"`;
     for (const tool of ["codesign", "security"])
       program(join(bin, tool), `${signing} ${tool} "$@"`);
@@ -369,7 +443,7 @@ describe.runIf(process.platform === "darwin")("going live by hand", { timeout: 6
       renameSync(pem, join(keychain, `${sha1}.pem`));
       return sha1;
     };
-    const env = { FORK_INSTALL_PATH: installPath, FORK_DATA_DIR: dataDir };
+    const env = { FORK_DATA_DIR: dataDir };
     /** Puts an app this script builds, signed with `sha1`, where the app installs. */
     const installSignedBy = async (sha1: string) => {
       await goLive(["--build-only", "--repo", repo, "--into", join(root, "Applications")], {

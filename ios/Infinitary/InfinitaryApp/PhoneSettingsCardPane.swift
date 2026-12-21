@@ -19,6 +19,11 @@ extension EnvironmentValues {
     /// Swipe to decide changes how Home draws its cards, so a flip draws this card anew and SwiftUI focus leaves the
     /// switch; a key that flipped it sets this, and the Appearance page drawn anew puts focus back on the switch.
     var swipeKeyed = false
+    /// The Knowledge page's width in points, which decides whether its list and its inspector show side by side.
+    var knowledgeWidth: Double = 0
+    /// What the computer calls the rule, concept or finding the Knowledge page last had open.
+    private(set) var knowledgeTitle: (open: PhoneKnowledgeOpen, title: String?)?
+    @ObservationIgnored private var titleRead: Task<Void, Never>?
 
     func ask(_ ask: PhoneSettingsCard.Ask) { state.ask(ask, inFront: inFront) }
     func hide() { state.hide() }
@@ -26,6 +31,19 @@ extension EnvironmentValues {
     func open(_ page: PhoneSettingsCard.Page, over: Bool = false) { state.open(page, over: over) }
     func keepKnowledge(_ kept: PhoneJSON) { state.keepKnowledge(kept) }
     func keepScroll(_ offset: Double, at key: String) { state.scrolls[key] = offset }
+
+    /// Reads what the computer calls the rule, concept or finding open in Knowledge: the browser keeps its place by id
+    /// alone. Until the answer the page goes without an item, so a message carries what its label says. The read is held
+    /// here and not by the page's view, whose `task` ends for good when SwiftUI says the page disappeared as it comes to
+    /// the front (`PhoneKnowledgePage`).
+    func readTitle(of open: PhoneKnowledgeOpen, from session: ReadOnlySession) {
+        titleRead?.cancel()
+        guard let read = open.read else { return }
+        titleRead = Task {
+            guard let answer = try? await session.panelAsk(read.channel, read.args), !Task.isCancelled else { return }
+            knowledgeTitle = (open, PhoneKnowledgeOpen.title(in: answer))
+        }
+    }
 
     var section: PhoneSettingsCard.Section? {
         get { state.section }
@@ -143,6 +161,7 @@ struct PhoneKnowledgePage: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("phone-knowledge")
+        .onGeometryChange(for: Double.self) { $0.size.width } action: { card.knowledgeWidth = $0 }
         // Only the shown page runs: one paged away from, or behind the minus, is born again from its kept place. Its place
         // on the screen comes from UIKit, since SwiftUI can say the page disappeared just after it appeared as the card
         // comes to the front, with the page still on the screen and no second appear.

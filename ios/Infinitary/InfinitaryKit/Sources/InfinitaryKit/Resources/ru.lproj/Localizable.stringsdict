@@ -5003,6 +5003,26 @@
       <string>включено: %1$ld</string>
     </dict>
   </dict>
+  <key>settingsProgramsFind</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Найти в %1$ld программе</string>
+      <key>few</key>
+      <string>Найти в %1$ld программах</string>
+      <key>many</key>
+      <string>Найти в %1$ld программах</string>
+      <key>other</key>
+      <string>Найти в %1$ld программы</string>
+    </dict>
+  </dict>
   <key>settingsProgramsToLookAtCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

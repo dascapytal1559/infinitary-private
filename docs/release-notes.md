@@ -60,7 +60,7 @@ Never hand-edit `CHANGELOG.md`; it stopped changing at stable 0.1.30.
 | `archive.json` | The record of past releases ("A fresh history"): where the archived history lives, the newest `stable` and `alpha` it published, and each of its releases' manifest by the SHA-256 of its file. |
 
 An entry has a stable `id`, a `kind` (`feature`, `improvement`, `fix`, `removal`, or `maintenance`, which a change or a release review no longer writes), a `title`, an optional `body`, an optional `highlight` rank, an `area`, a `picture` or a `noPicture` reason, `docsSite` pages or a `noDocsSite` reason, and `provenance` (`origin`: `change`, `release-review` or `changelog-backfill`; `covers`: commits beyond the adding commit).
-The `area` is one of the closed list in `NOTE_AREAS` (`src/core/releaseNotes/catalog.ts`), in the order a person meets them: First mate, Message box, Cards, Tasks, Crewmates, Projects, Subscriptions, Settings and appearance, Your devices, Updates, Other changes.
+The `area` is one of the closed list in `NOTE_AREAS` (`src/core/releaseNotes/catalog.ts`), in the order a person meets them: This fork (which only a fork build's change log declares), First mate, Message box, Cards, Tasks, Crewmates, Projects, Subscriptions, Settings and appearance, Your devices, Updates, Other changes.
 Every entry a change or a release review writes declares one; nothing infers an area from the words, and backfilled history declares none.
 An exclusion has an `id`, a `reason`, and optional `covers`.
 Fields are closed: an unknown field is refused.
@@ -187,6 +187,7 @@ Migration 61 writes it once and records the profile as `fresh` (created after tr
 The baseline starts unknown.
 
 At startup, after the saved-data check, migrations and first-run eligibility, the running logical version from `host.app.version` (and, for a build that carries a catalog, its source commit) is reconciled against the record: by the startup note below, or, in a build with no catalog to read, by `recordLaunch` (`src/core/releaseTracking.ts`) alone.
+A build whose catalog names the app's version with a commit behind it, such as `0.8.19+beb161e`, is reconciled as that (`noteVersion`), so two builds of one version are told apart; such a catalog comes from the fork's change log (`FORK.md`, "Going live").
 The first known baseline is seeded silently; a different version replaces the baseline and keeps the old one as `previous`; the same version writes nothing; a downgrade records the lower version; an unreadable version records nothing.
 The baseline is the previous successfully reconciled launch: a version installed but never opened is not recoverable.
 The record also keeps each delivered version's note (its boundary, the entry ids it listed, its coverage and card) and the ranges a catalog could not cover.

@@ -73,6 +73,17 @@ struct PhoneSettingsCardTests {
         #expect(card.scrollKey == "automation/rule/nightly")
     }
 
+    /// INF-489's approved plan, part iphone-programs: a row opens one page and Back returns to the list where it was.
+    @Test func aProgramOpensItsOwnPageAndTheListKeepsItsScroll() {
+        var card = PhoneSettingsCard()
+        card.open(.programs)
+        card.scrolls[card.scrollKey] = 320
+        card.open(.program("docker:jellyfin@nas"))
+        #expect(card.section == .programs && card.scrolls[card.scrollKey] == nil)
+        card.path.removeLast()
+        #expect(card.scrolls[card.scrollKey] == 320)
+    }
+
     /// INF-296's approved plan carried into the card: a Knowledge tap opens the card's Knowledge page with the item, each
     /// tap counts as an ask past the revision the browser's kept place last answered, and that place outlives the minus.
     @Test func knowledgeLinksOpenTheKnowledgePageWithTheItemAndItsKeptPlace() throws {

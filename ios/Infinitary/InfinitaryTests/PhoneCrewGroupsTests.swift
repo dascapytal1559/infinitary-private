@@ -186,7 +186,8 @@ final class PhoneCrewGroupsTests: XCTestCase {
         scratchFar.alpha = 1; scratchFar.unfold = 1
         var scratchNear = PhoneSceneMotion.Glyph(task: scratchTask, point: CGPoint(x: 450, y: 120), center: CGPoint(x: 450, y: 120), group: PhoneCrewGroups.home, depth: 0.9)
         scratchNear.alpha = 1; scratchNear.unfold = 1
-        let drawFrame = PhoneSceneMotion.Frame(glyphs: [otherFar, otherNear, scratchFar, scratchNear], marks: [], packets: [], links: [])
+        let drawFrame = PhoneSceneMotion.Frame(glyphs: [otherFar, otherNear, scratchFar, scratchNear], marks: [], packets: [], links: [],
+                                              places: ["project:north": .init(center: CGPoint(x: 160, y: 120), near: 0.5)])
 
         let colorSpace = CGColorSpaceCreateDeviceRGB()
         let bitmap = try XCTUnwrap(CGContext(data: nil, width: 4, height: 4, bitsPerComponent: 8, bytesPerRow: 16,
@@ -248,23 +249,93 @@ final class PhoneCrewGroupsTests: XCTestCase {
         XCTAssertLessThan(left["billing"] ?? 0, 0, "Billing stays on the left")
     }
 
+    /// A picture's pixels, four bytes each, row by row from its top.
+    private func pixels(_ image: CGImage) throws -> [UInt8] {
+        var bytes = [UInt8](repeating: 0, count: image.width * image.height * 4)
+        let context = try XCTUnwrap(CGContext(data: &bytes, width: image.width, height: image.height, bitsPerComponent: 8,
+                                              bytesPerRow: image.width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        return bytes
+    }
+
+    /// The captain's ask: letter icons "just smaller text to accommodate the same size icon", with "slight padding on the
+    /// letter icons. Maybe just four pixels on each side." Every tile is the picture's own square, and no letter reaches
+    /// the 4 points inside its 1-point border, held to a third of a point (one pixel).
+    @MainActor func testLettersKeepClearOfTheirSquareTilesEdges() throws {
+        let blank = try pixels(XCTUnwrap(PhoneSceneSuns.picture(letters: " ", icon: nil, scheme: .dark)))
+        for letters in ["B", "AL", "WW", "SHO", "WWW", "WOLF", "WWWW"] {
+            let tile = try XCTUnwrap(PhoneSceneSuns.picture(letters: letters, icon: nil, scheme: .dark))
+            XCTAssertEqual(PhoneSceneSuns.points(tile), CGSize(width: 30, height: 30), letters)
+            let drawn = try pixels(tile)
+            let inked = Set((0..<drawn.count).filter { drawn[$0] != blank[$0] }.map { $0 / 4 % tile.width })
+            XCTAssertGreaterThanOrEqual(try XCTUnwrap(inked.min()), 14, "\(letters) keeps the start clear")
+            XCTAssertLessThanOrEqual(try XCTUnwrap(inked.max()), 75, "\(letters) keeps the end clear")
+        }
+    }
+
+    /// The captain's ask: "Can we get project groups an icon as well?", with letters while it has none. The group's icon
+    /// stands in for its letters once it is read, its letters follow its name, and Names draws neither.
+    @MainActor func testAGroupWearsItsIconOrItsLetters() throws {
+        let png = try XCTUnwrap(UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).image { context in
+            UIColor.systemGreen.setFill(); context.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
+        }.pngData())
+        func mark(_ name: String, icon: String? = nil, labels: PhoneProjectLabels = .icons) throws -> [UInt8]? {
+            let group = ["id": "github.com/acme-labs", "name": name, "icon": icon].compactMapValues { $0 }
+            let json: [String: Any] = [
+                "seq": 1, "links": [[String: Any]](),
+                "projects": ["website", "billing", "support"].map { id -> [String: Any] in
+                    let project: [String: Any] = ["id": id, "name": id, "repo": ["name": id, "kind": "git"]]
+                    return id == "website" ? project : project.merging(["organization": group]) { $1 }
+                },
+                "tasks": ["website", "billing", "support"].map {
+                    ["id": $0 + "-1", "key": $0 + "-1", "projectId": $0, "kind": "work", "title": $0, "status": "active",
+                     "createdAt": 0.0, "blockedBy": [String](), "activity": "running"]
+                },
+            ]
+            let board = try JSONDecoder().decode(PhoneBoard.self, from: JSONSerialization.data(withJSONObject: json))
+            XCTAssertEqual(board.iconHashes, icon.map { [$0, $0] } ?? [], "The phone reads the group's icon")
+            let roster = PhoneSceneRoster(board: board, presence: [], homeName: "Mac", inReach: true, generation: 1,
+                                          grouping: "project", focus: nil)
+            let suns = PhoneSceneSuns.Cache().read(roster, board: board, icons: ["logo": png], labels: labels, scale: 1,
+                                                   scheme: .dark, theme: "")
+            return try suns.organizations["organization:github.com/acme-labs"].map(pixels)
+        }
+        func letters(_ words: String) throws -> [UInt8] {
+            try pixels(XCTUnwrap(PhoneSceneSuns.picture(letters: words, icon: nil, scheme: .dark)))
+        }
+        XCTAssertEqual(try mark("Acme Labs"), try letters("AL"))
+        XCTAssertEqual(try mark("Billing and support"), try letters("BA"), "A renamed group's letters follow its name")
+        XCTAssertEqual(try mark("Acme Labs", icon: "unread"), try letters("AL"), "Letters stand in until the icon is read")
+        XCTAssertEqual(try mark("Acme Labs", icon: "logo"),
+                       try pixels(XCTUnwrap(PhoneSceneSuns.picture(letters: "AL", icon: png, scheme: .dark))))
+        XCTAssertNil(try mark("Acme Labs", icon: "logo", labels: .names), "Names draws the name")
+    }
+
     /// The captain's ask: "the home animations to group projects by their organization". The ring an organization's projects
-    /// share is the desktop's own (`organizationRing` in src/renderer/src/character/crew/projectSeats.ts).
+    /// share is the desktop's own (`organizationRing` and `onRing` in src/renderer/src/character/crew/projectSeats.ts), on
+    /// the crew's tilted plane by the approved plan: "only the group rings tilt, on iPhone, iPad and Android alike".
     func testAnOrganizationsRingMatchesTheDesktops() throws {
-        struct Point: Decodable { let x: Double; let y: Double }
-        struct Ring: Decodable { let radii: [Double]; let ring: Double; let reach: Double; let below: Double; let at: [Point] }
+        struct Point: Decodable { let x: Double; let y: Double; let near: Double }
+        struct Ring: Decodable {
+            let radii: [Double]; let ring: Double; let reach: Double; let below: Double; let angles: [Double]
+            /// Where each stands once the ring has turned for `turned` seconds.
+            let turned: Double; let at: [Point]
+        }
         struct Readings: Decodable { let rings: [Ring] }
         let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "PhoneCrewGroups.generated", withExtension: "json"))
         let readings = try JSONDecoder().decode(Readings.self, from: Data(contentsOf: url))
         XCTAssertFalse(readings.rings.isEmpty)
         for desktop in readings.rings {
-            let ring = PhoneCrewGroups.organizationRing(desktop.radii, gap: PhoneCrewGroups.organizationGap), name = "\(desktop.radii)"
+            let ring = PhoneCrewGroups.organizationRing(desktop.radii, scale: 1), name = "\(desktop.radii)"
             XCTAssertEqual(ring.ring, desktop.ring, accuracy: 1e-6, name)
             XCTAssertEqual(ring.reach, desktop.reach, accuracy: 1e-6, name)
             XCTAssertEqual(ring.below, desktop.below, accuracy: 1e-6, name)
-            XCTAssertEqual(ring.at.count, desktop.at.count, name)
-            for (at, drawn) in zip(ring.at, desktop.at) {
-                XCTAssertEqual(at.x, drawn.x, accuracy: 1e-6, name); XCTAssertEqual(at.y, drawn.y, accuracy: 1e-6, name)
+            XCTAssertEqual(ring.angles.count, desktop.at.count, name)
+            for (angle, drawn) in zip(ring.angles, desktop.at) {
+                let at = PhoneCrewGroups.onRing(angle + PhoneCrewGroups.turn(desktop.turned), radius: ring.ring)
+                XCTAssertEqual(at.point.x, drawn.x, accuracy: 1e-6, name); XCTAssertEqual(at.point.y, drawn.y, accuracy: 1e-6, name)
+                XCTAssertEqual(at.near, drawn.near, accuracy: 1e-6, name)
             }
         }
     }
@@ -274,31 +345,18 @@ final class PhoneCrewGroupsTests: XCTestCase {
     /// organization's projects stand round one center, apart from each other; a third joins them without moving another
     /// project's group to its other side; one left alone has no name.
     @MainActor func testAnOrganizationsProjectsShareOnePlace() throws {
-        let acme = ["id": "github.com/acme-labs", "name": "Acme Labs"]
-        func read(_ crew: [String], revision: Int, in cache: PhoneSceneRoster.Cache) throws -> PhoneSceneRoster {
-            let json: [String: Any] = [
-                "seq": revision, "links": [[String: Any]](),
-                "projects": ["website", "billing", "shop", "support", "studio"].map { id -> [String: Any] in
-                    var project: [String: Any] = ["id": id, "name": id, "repo": ["name": id, "kind": "git"]]
-                    if ["billing", "support", "studio"].contains(id) { project["organization"] = acme }
-                    return project
-                },
-                "tasks": crew.map { ["id": $0 + "-1", "key": $0 + "-1", "projectId": $0, "kind": "work", "title": $0, "status": "active",
-                                     "createdAt": 0.0, "blockedBy": [String](), "activity": "running"] },
-            ]
-            let board = try JSONDecoder().decode(PhoneBoard.self, from: JSONSerialization.data(withJSONObject: json))
-            return cache.read(board: board, presence: [], homeName: "Mac", inReach: true, generation: 1, revision: revision,
-                              grouping: "project", focus: nil)
-        }
         let cache = PhoneSceneRoster.Cache()
+        func read(_ crew: [String], revision: Int, in cache: PhoneSceneRoster.Cache) throws -> PhoneSceneRoster {
+            try Self.organized(crew, revision: revision, in: cache)
+        }
         XCTAssertTrue(try read(["website", "billing", "shop"], revision: 1, in: cache).organizations.isEmpty, "One project alone is not a group")
         let two = try read(["website", "billing", "shop", "support"], revision: 2, in: cache)
         let group = try XCTUnwrap(two.organizations.first)
         XCTAssertEqual(two.organizations.count, 1)
         XCTAssertEqual(group.name, "Acme Labs")
         XCTAssertEqual(group.members, ["project:billing", "project:support"])
-        let pair = two.computers.filter { group.members.contains($0.id) }.map(two.center)
-        XCTAssertEqual(pair[0].x, group.x, accuracy: 1e-6); XCTAssertEqual(pair[1].x, group.x, accuracy: 1e-6)
+        let pair = two.computers.filter { group.members.contains($0.id) }.map { two.center($0, turned: 0) }
+        XCTAssertEqual((pair[0].x + pair[1].x) / 2, group.x, accuracy: 1e-6, "They stand across the ring's middle from each other")
         XCTAssertLessThan(pair[0].y, two.height / 2, "The first project stands at the ring's top")
         XCTAssertGreaterThan(pair[1].y, two.height / 2)
         XCTAssertEqual(two.sides.count, 3, "Four busy projects take three places")
@@ -308,5 +366,85 @@ final class PhoneCrewGroupsTests: XCTestCase {
         for id in two.sides.keys {
             XCTAssertEqual(try XCTUnwrap(three.sides[id]).sign, try XCTUnwrap(two.sides[id]).sign, "\(id) keeps its side")
         }
+    }
+
+    /// The captain's ask that the projects' orbits stay "consistent with the upstream's orbit style", with the approved
+    /// plan's "On the phone only the group rings tilt" and its travel: a group's projects go round its ring on the crew's
+    /// tilted plane in the direction and at the speed of the desktop's, their crew with them, and a press finds a project's
+    /// icon where it is drawn now. A project on its own holds its place, and with motion reduced so does the ring.
+    @MainActor func testAGroupsProjectsTravelItsTiltedRing() throws {
+        let roster = try Self.organized(["website", "billing", "shop", "support"], revision: 1, in: PhoneSceneRoster.Cache())
+        let group = try XCTUnwrap(roster.organizations.first), motion = PhoneSceneMotion()
+        let start = motion.frame(roster: roster, now: 0, settled: false)
+        var frame = start
+        for step in 1...(40 * 60) { frame = motion.frame(roster: roster, now: Double(step) / 60, settled: false) }
+        let touches = PhoneSceneTouchView(crew: motion)
+        touches.roster = roster; touches.offset = CGSize(width: 12, height: 30); touches.scale = 0.5
+        let suns = touches.suns(in: frame)
+        XCTAssertEqual(Set(suns.map(\.id)), ["project:website", "project:billing", "project:shop", "project:support"])
+        let middle = CGPoint(x: group.x, y: roster.height / 2), lean = -0.42, flat = cos(42 * Double.pi / 180)
+        /// Where a place stands round the ring, on the plane the ring lies on, degrees.
+        func angle(_ at: CGPoint) -> Double {
+            let x = at.x - middle.x, y = at.y - middle.y
+            let u = x * cos(lean) + y * sin(lean), v = (y * cos(lean) - x * sin(lean)) / flat
+            XCTAssertEqual(hypot(u, v), group.ring, accuracy: 1e-6, "On the tilted ring")
+            return atan2(v, u) * 180 / .pi
+        }
+        for (id, before) in ["project:billing": -90.0, "project:support": 90] {
+            let place = try XCTUnwrap(frame.places[id]), crew = try XCTUnwrap(frame.glyphs.first { $0.group == id })
+            XCTAssertEqual(angle(try XCTUnwrap(start.places[id]).center), before, accuracy: 1e-6)
+            // 40 seconds at 1.75 times a degree and a half a second is 105 degrees.
+            XCTAssertEqual(remainder(angle(place.center) - before, 360), 105, accuracy: 1e-6, "\(id) has gone round with its ring")
+            XCTAssertEqual(crew.center.x, place.center.x, accuracy: 1e-6); XCTAssertEqual(crew.center.y, place.center.y, accuracy: 1e-6)
+            let area = try XCTUnwrap(suns.first { $0.id == id }).area
+            XCTAssertEqual(area.midX, place.center.x * 0.5 + 12, accuracy: 1e-6); XCTAssertEqual(area.midY, place.center.y * 0.5 + 30, accuracy: 1e-6)
+        }
+        for id in ["project:website", "project:shop"] { XCTAssertEqual(frame.places[id]?.center, start.places[id]?.center, "\(id) stands alone") }
+        let held = motion.frame(roster: roster, now: 60, settled: true)
+        XCTAssertEqual(held.places["project:billing"]?.center, frame.places["project:billing"]?.center, "Reduced motion holds the ring")
+    }
+
+    /// The captain's ask that every ring's line look like the ring a task's parts circle on, and the approved plan's "no
+    /// brightness step" in it: round a program's ring and round a group's, each stroke's light is close to the next one's,
+    /// from 0.13 at the far end to 0.3 at the near one.
+    @MainActor func testARingsLineBrightensWithNoStep() throws {
+        let palette = CharacterPainter.Palette(.dark)
+        for (name, crew) in [("program", ["website"]), ("group", ["website", "billing", "shop", "support"])] {
+            let program = name == "program"
+            let roster = try Self.organized(crew, program: program, revision: 1, in: PhoneSceneRoster.Cache())
+            let marks = PhoneSceneMotion().frame(roster: roster, now: 0, settled: true).marks
+            XCTAssertEqual(marks.count, program ? 1 : 0); XCTAssertEqual(roster.organizations.count, program ? 0 : 1)
+            let batch = PenBatch()
+            batch.reset(width: Int(roster.width), height: Int(roster.height), scale: 1)
+            var pen = ScenePen(batch)
+            PhoneCrewPainter.draw(.init(glyphs: [], marks: marks, packets: [], links: []), roster: roster, now: 0, still: true, in: &pen, palette: palette)
+            let light = batch.targets[0].instances.filter { $0.kind == .segment }.map { Double($0.color0.w) }
+            XCTAssertGreaterThanOrEqual(light.count, 48, name)
+            XCTAssertEqual(try XCTUnwrap(light.max()), 0.3, accuracy: 0.002, name)
+            XCTAssertEqual(try XCTUnwrap(light.min()), 0.13, accuracy: 0.002, name)
+            for (one, next) in zip(light, light.dropFirst()) { XCTAssertEqual(one, next, accuracy: 0.0125, name) }
+        }
+    }
+
+    /// A board of five projects, three of them in one group, with one crewmate on each project named, every one a part
+    /// of one task when `program`.
+    @MainActor private static func organized(_ crew: [String], program: Bool = false, revision: Int, in cache: PhoneSceneRoster.Cache) throws -> PhoneSceneRoster {
+        let json: [String: Any] = [
+            "seq": revision, "links": [[String: Any]](),
+            "projects": ["website", "billing", "shop", "support", "studio"].map { id -> [String: Any] in
+                var project: [String: Any] = ["id": id, "name": id, "repo": ["name": id, "kind": "git"]]
+                if ["billing", "support", "studio"].contains(id) { project["organization"] = ["id": "github.com/acme-labs", "name": "Acme Labs"] }
+                return project
+            },
+            "tasks": ((program ? ["plan"] : []) + crew).map { id -> [String: Any] in
+                var task: [String: Any] = ["id": id + "-1", "key": id + "-1", "projectId": id == "plan" ? crew[0] : id, "kind": "work", "title": id,
+                                           "status": "active", "createdAt": 0.0, "blockedBy": [String](), "activity": "running"]
+                if id == "plan" { task["program"] = true } else if program { task["parentId"] = "plan-1" }
+                return task
+            },
+        ]
+        let board = try JSONDecoder().decode(PhoneBoard.self, from: JSONSerialization.data(withJSONObject: json))
+        return cache.read(board: board, presence: [], homeName: "Mac", inReach: true, generation: 1, revision: revision,
+                          grouping: "project", focus: nil)
     }
 }

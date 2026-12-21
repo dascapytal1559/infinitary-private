@@ -73,7 +73,7 @@ class CrewScenePainter : SceneRenderer.ScenePainter {
         crew.supernova?.let { CharacterSupernova.drawBlast(it, home, ring, palette, pen) }
         val meteors = crew.meteors
         meteors?.let { CharacterMeteors.drawSky(it, home, ring, palette, false, pen) }
-        PhoneCrewPainter.draw(frame, clock, still, pen, palette, input.pictures.at(roster), lights, input.scale, roster.organizations, home.y)
+        PhoneCrewPainter.draw(frame, clock, still, pen, palette, input.pictures.at(roster, frame), lights, input.scale, roster.organizations, home.y)
         val firstmate = pen.copy()
         firstmate.translateBy(roster.homeX - FIRSTMATE / 2, roster.height / 2 - FIRSTMATE / 2)
         CharacterPainter.draw(pose, firstmate, PenSize(FIRSTMATE, FIRSTMATE), cache, palette, "scene")
@@ -103,7 +103,7 @@ class CrewScenePainter : SceneRenderer.ScenePainter {
         val moving = PhoneFocusLight.step(members, project, lights, elapsed, duration)
         if (lights.values.all { it == 1.0 }) return frame to moving
         val glyphs = frame.glyphs.map { glyph -> glyph.copy().also { it.alpha *= lights[it.task.id] ?: 1.0 } }
-        return PhoneSceneMotion.Frame(glyphs, frame.marks, frame.packets, frame.links, frame.starJoins, frame.dust) to moving
+        return PhoneSceneMotion.Frame(glyphs, frame.marks, frame.packets, frame.links, frame.starJoins, frame.dust, frame.places) to moving
     }
 
     companion object {

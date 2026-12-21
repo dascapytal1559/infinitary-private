@@ -13,6 +13,8 @@ enum PhoneSymbol: CaseIterable {
     case plus
     /// Settings → Features' star, Lucide's: outlined until the feature is starred, filled after.
     case star, starred
+    /// Settings → Programs' Refresh, Lucide's rotate-cw.
+    case refresh
 
     @MainActor var image: Image { Image(uiImage: Self.images[self]!) }
 
@@ -78,6 +80,12 @@ enum PhoneSymbol: CaseIterable {
                 context.closePath()
                 context.setFillColor(UIColor.label.cgColor)
                 context.drawPath(using: symbol == .starred ? .fillStroke : .stroke)
+            case .refresh:
+                // Lucide's rotate-cw: a ring of radius 9 about the middle, open where its arrow turns back onto it.
+                let ring = UIBezierPath(arcCenter: CGPoint(x: 12, y: 12), radius: 9, startAngle: 0,
+                                        endAngle: atan2(8 - 12, 21 - 12.26), clockwise: true)
+                context.addPath(ring.cgPath); context.strokePath()
+                points([(21, 3), (21, 8), (16, 8)])
             case .settings:
                 // Lucide's settings: a six-toothed wheel whose every corner is rounded at radius 2, around a hub.
                 context.addEllipse(in: CGRect(x: 9, y: 9, width: 6, height: 6)); context.strokePath()

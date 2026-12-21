@@ -491,6 +491,7 @@ Its × is a button before the field in Tab order; it takes the place off this me
 The label is back with the next message, or as soon as another page or item is in front; a send the core refused comes back with its label still off.
 The label is nothing to send by itself, changes neither Up nor the foot row, and does not show on a view whose home hears plain words only.
 A reply under a card, the Crewmate tab and a call send no Settings place.
+On the iPhone and iPad a message over the Settings card carries the same field under the same label (`docs/ios.md`, "Settings on Home"); Android's Settings covers its message box, so it has none to carry.
 
 ## At launch
 

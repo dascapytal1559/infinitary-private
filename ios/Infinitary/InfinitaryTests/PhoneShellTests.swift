@@ -78,6 +78,25 @@ import XCTest
         XCTAssertEqual(context.fields, [:])
     }
 
+    /// INF-485's approved plan, part 2: a message says which Settings page is open only while Home shows that card in front.
+    func testTheSettingsPlaceGoesOnlyWhileItsCardIsInFront() {
+        let context = PhoneMessageContext()
+        let rule = PhoneOnScreen.Place(section: "knowledge", page: "Knowledge", item: .init(id: "d:friday-merges", title: "Ask on Fridays"))
+        context.onScreen.show(rule)
+        XCTAssertNil(context.settingsInFront, "Home shows another card")
+        context.settingsCardShown = true
+        XCTAssertEqual(context.settingsInFront, rule)
+        context.taskID = "phone-work"
+        XCTAssertNil(context.settingsInFront, "An open task record is what the message is over")
+        context.taskID = nil
+        context.cardsVisible = false
+        XCTAssertNil(context.settingsInFront, "Another tab covers the card")
+        context.cardsVisible = true
+        XCTAssertEqual(context.settingsInFront, rule)
+        context.onScreen.show(nil)
+        XCTAssertNil(context.settingsInFront)
+    }
+
     /// INF-1533: the strip in the top bar has the same frames from launch through a change of appearance or type size,
     /// so the join journey's strip check holds whether or not a dark switch reached the app first. While the strip took
     /// its segmented control's fitted size, it drew 42-point segments until the first such change widened them to 48.

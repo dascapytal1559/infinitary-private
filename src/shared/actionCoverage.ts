@@ -963,6 +963,10 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
   ],
   "inf:files:choose": ["window", "The system's file picker on the computer the person is at"],
   "inf:voice:mic-access": ["window", "Whether this computer lets the app use its microphone"],
+  "inf:app:open-notification-settings": [
+    "window",
+    "Opens this computer's own notification settings for the app",
+  ],
   "inf:cards:take-notified": [
     "window",
     "The card a click on this computer's notification asked to open",

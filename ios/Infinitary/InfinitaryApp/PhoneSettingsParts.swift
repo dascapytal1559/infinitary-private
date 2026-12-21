@@ -23,6 +23,9 @@ struct PhoneStopsPage<Content: View>: View {
     let stops: [PhoneStop]
     var active = true
     var uncovered: String?
+    /// The page's margin at its sides, and the gap between its parts.
+    var inset = PhoneTheme.space5
+    var spacing = PhoneTheme.space5
     let back: () -> Void
     @ViewBuilder let content: (PhoneStopRing) -> Content
     @State private var at: String?
@@ -31,8 +34,8 @@ struct PhoneStopsPage<Content: View>: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                VStack(alignment: .leading, spacing: PhoneTheme.space5) { content(PhoneStopRing(at: browsing ? at : nil)) }
-                    .padding(PhoneTheme.space5).frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: spacing) { content(PhoneStopRing(at: browsing ? at : nil)) }
+                    .padding(inset).frame(maxWidth: .infinity, alignment: .leading)
             }
             .phoneSettingsKeptScroll()
             // The page reuses the scene's native keyboard owner, as the Settings list does, and like it steps aside
@@ -149,6 +152,9 @@ struct PhoneFacts: View {
                             .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
                             .padding(PhoneTheme.space3).frame(maxWidth: .infinity, alignment: .leading)
                             .background(PhoneTheme.surface, in: RoundedRectangle(cornerRadius: PhoneTheme.controlRadius))
+                    } else if fact.mono == true {
+                        Text(fact.value).font(PhoneFont.data).foregroundStyle(PhoneTheme.text)
+                            .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
                     } else {
                         ForEach(fact.lines ?? [fact.value], id: \.self) { line in
                             Text(line).font(PhoneFont.body).foregroundStyle(PhoneTheme.text)

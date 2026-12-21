@@ -61,7 +61,7 @@ try {
   const { CLUSTER_LAYOUT, ComputerOrbits } = await runner.import<typeof import("../src/renderer/src/character/crew/computers.ts")>(join(character, "crew/computers.ts"));
   const { OUT_OF_FOCUS_LIGHT, lightFrame, restedLight } = await runner.import<typeof import("../src/renderer/src/character/crew/focusLight.ts")>(join(character, "crew/focusLight.ts"));
   const { groupOf, groupPlanOf, unitOf } = await runner.import<typeof import("../src/renderer/src/character/crew/crewGroups.ts")>(join(character, "crew/crewGroups.ts"));
-  const { organizationRing } = await runner.import<typeof import("../src/renderer/src/character/crew/projectSeats.ts")>(join(character, "crew/projectSeats.ts"));
+  const { onRing, organizationRing, ringTurn } = await runner.import<typeof import("../src/renderer/src/character/crew/projectSeats.ts")>(join(character, "crew/projectSeats.ts"));
   const { ORION, BIG_DIPPER } = await runner.import<typeof import("../src/renderer/src/character/constellations.ts")>(join(character, "constellations.ts"));
   const { SATURN } = await runner.import<typeof import("../src/renderer/src/character/saturn.ts")>(join(character, "saturn.ts"));
   const { GALAXY } = await runner.import<typeof import("../src/renderer/src/character/galaxy.ts")>(join(character, "galaxy.ts"));
@@ -135,7 +135,7 @@ try {
       firstmateID: FIRSTMATE_SESSION_ID, dependency: { ...DEPENDENCY_VISUAL, phase: satellitePhase(0, 1, 0, true) },
       targets: FM_STATES, durations: EMOTE_DURATION_MS, fidgets: FIDGET_DURATION_MS,
       solids: TIER_SOLIDS, gemWires: GEM_WIRES, planes: CROWDED_PLANES,
-      ring: { startRadiusPx: GROWING_RING.startRadiusPx, remoteShare: CLUSTER_LAYOUT.sizeShare, glyphPx: PLANES_GLYPH_PX,
+      ring: { startRadiusPx: GROWING_RING.startRadiusPx, groupDegS: Math.round((ringTurn.group(1) * 180) / Math.PI * 1e9) / 1e9, remoteShare: CLUSTER_LAYOUT.sizeShare, glyphPx: PLANES_GLYPH_PX,
         remoteGlyphPx: CLUSTER_LAYOUT.crewGlyphPx, crowdedGlyphPx: CLUSTER_LAYOUT.crowdedGlyphPx, crowdedCrew: CLUSTER_LAYOUT.crowdedCrew }, constellations: { orion: ORION, dipper: BIG_DIPPER },
       saturn: SATURN, galaxy: GALAXY, algol: ALGOL, flicker: FLICKER_TUNING, calm: { ...CALM, restOuter: CALM_REST[0], restInner: CALM_REST[1] }, cinch: CINCH, warp: warpData(), supernova: supernovaData(),
       meteors: meteorsData(),
@@ -346,7 +346,12 @@ try {
       { name: "no grouping with an away computer's crew", grouping: "none", focus: null, crew: ["web-home", "shop-studio", "web-away", "shop-away"] },
     ];
     // How far the crews of one, two, three and five projects reach, in scene pixels: a lone crewmate's orbit and up.
-    const rings = [[75], [75, 75], [110, 75, 75], [128, 96, 88, 75, 75]].map((radii) => ({ radii, ...organizationRing(radii) }));
+    // Each stands where its ring has turned it after a quarter of a minute too.
+    const turned = 15;
+    const rings = [[75], [75, 75], [110, 75, 75], [128, 96, 88, 75, 75]].map((radii) => {
+      const ring = organizationRing(radii);
+      return { radii, ...ring, turned, at: ring.angles.map((angle) => onRing(angle + ringTurn.group(turned), ring.ring)) };
+    });
     return { projects, units: Object.fromEntries(projects.map((project) => [project.id, unitOf(project)])), rings, rosters: rosters.map((roster) => {
       const projectOf = (id: string) => (id === roster.unknown ? "gone" : ofTask[id]);
       const input = { grouping: roster.grouping, projects, projectOf, focus: roster.focus };

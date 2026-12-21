@@ -208,6 +208,7 @@ public enum PhoneRequest: String, Sendable {
     case viewAnswer = "inf:view:answer"
     case devicesAddedAddressAdd = "inf:devices:added-address:add"
     case forkFeatures = "inf:fork:features"
+    case programs = "inf:programs:list"
     case reportPreview = "inf:settings:sharing:report-preview"
     case report = "inf:settings:sharing:report"
     case cardLinks = "inf:card-links:get"

@@ -32,6 +32,9 @@ export type ProvenanceOrigin = (typeof PROVENANCE_ORIGINS)[number];
  * declares none, which is backfilled history.
  */
 export const NOTE_AREAS = [
+  // Only a fork build's change log files entries here (fork/change-log.ts).
+  // i18n-exempt: a note's body is saved in English, its areas' labels with it
+  { id: "fork", label: "This fork" },
   { id: "firstmate", label: "First mate" },
   { id: "message-box", label: "Message box" },
   { id: "cards", label: "Cards" },
@@ -128,7 +131,7 @@ export type NoteExclusion = {
 export type NoteFile = { entries: NoteEntry[]; exclusions: NoteExclusion[] };
 
 export type ReleaseManifest = {
-  /** The exact logical version, as `host.app.version` reports it. */
+  /** The exact logical version, as `noteVersion` (../releaseTracking.ts) reads it. */
   version: string;
   channel: "stable" | "alpha";
   sourceCommit: string;
@@ -425,7 +428,9 @@ export function parseManifest(
     problems,
   );
   const version = typeof value.version === "string" ? value.version : "";
-  if (!parseSemver(version) || (!isStableVersion(version) && !isAlphaVersion(version)))
+  // A fork build's version is a stable one with its commit as build metadata.
+  const release = version.replace(/\+.*$/, "");
+  if (!parseSemver(version) || (!isStableVersion(release) && !isAlphaVersion(version)))
     problems.push(`${where}.version: expected a stable X.Y.Z or alpha X.Y.Z-alpha.N version`);
   else if (
     (value.channel === "alpha") !== isAlphaVersion(version) ||

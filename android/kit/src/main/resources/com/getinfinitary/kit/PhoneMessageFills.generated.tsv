@@ -6012,6 +6012,7 @@ settingsGeneralNotifyDescription
 settingsGeneralNotifyEvery		
 settingsGeneralNotifyOff		
 settingsGeneralNotifyPriority		
+settingsGeneralNotifyRefused		
 settingsGeneralPurge		
 settingsGeneralPurgeButton		
 settingsGeneralPurgeConfirm		
@@ -6745,10 +6746,15 @@ settingsPrivateSitesEmpty
 settingsPrivateSitesLead		
 settingsPrivateSitesOpen		
 settingsPrivateSitesTitle		
+settingsProgramsAbout	name	
+settingsProgramsAndMore	first	
+settingsProgramsAsk		
 settingsProgramsCommand		
+settingsProgramsComputerNotRead		
 settingsProgramsComputerUnread	why	
 settingsProgramsFailed	time	
 settingsProgramsFilter		
+settingsProgramsFind	count	count
 settingsProgramsFine		
 settingsProgramsLastRead	age	
 settingsProgramsLastRun		
@@ -6757,6 +6763,9 @@ settingsProgramsLog
 settingsProgramsNeverRead		
 settingsProgramsNextRun		
 settingsProgramsNoMatch		
+settingsProgramsNoneListed		
+settingsProgramsNotReadYet		
+settingsProgramsNotRunning		
 settingsProgramsNothingToLookAt		
 settingsProgramsParts		
 settingsProgramsProject		
@@ -6764,10 +6773,13 @@ settingsProgramsPurpose
 settingsProgramsReading		
 settingsProgramsRefresh		
 settingsProgramsResult		
+settingsProgramsRunning		
 settingsProgramsShowKept		
 settingsProgramsStop		
 settingsProgramsToLookAt		
 settingsProgramsToLookAtCount	count	count
+settingsProgramsWaitsForEvent		
+settingsProgramsWaitsForRun		
 settingsProjectsAccounts		
 settingsProjectsAccountsDescription		
 settingsProjectsAccountsLine	accounts	
@@ -6896,6 +6908,7 @@ settingsProjectsGroupDeleteAsk	group
 settingsProjectsGroupDeleteConfirm		
 settingsProjectsGroupDeleteHolds	count	count
 settingsProjectsGroupDeleteLine		
+settingsProjectsGroupIconDescription		
 settingsProjectsGroupInner	count	count
 settingsProjectsGroupLeft		
 settingsProjectsGroupNameDescription	key	

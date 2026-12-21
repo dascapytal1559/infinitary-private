@@ -98,6 +98,10 @@ export function startHomeProjects({
     reads: ownerReads,
     changed: () => projectGroups.reconcile(),
   });
+  const groupsChanged = () => {
+    tasks.invalidatePresentation("projects");
+    knowledge.readersChanged();
+  };
   const projectGroups = new ProjectGroups({
     projects: tasks.projects,
     repos,
@@ -105,10 +109,7 @@ export function startHomeProjects({
     organizationOf: (projectId) => projectOrganizations.of(projectId),
     organizationOfRepository: (repoId) => projectOrganizations.ofRepository(repoId),
     rules: () => knowledge.directions.keptForGroups(),
-    changed: () => {
-      tasks.invalidatePresentation("projects");
-      knowledge.readersChanged();
-    },
+    changed: groupsChanged,
     card: (id) => supervisor.cards.get(id),
     raise: (card) => supervisor.cards.hostCards.raiseHostCard(card),
     withdraw: (id, reason) => supervisor.cards.hostCards.withdrawHostCard(id, reason),
@@ -178,6 +179,7 @@ export function startHomeProjects({
     repos,
     probe,
     changed: () => tasks.invalidatePresentation("projects"),
+    groups: { nameOf: (id) => projectGroups.nameOf(id), changed: groupsChanged },
     shown: groupedByProject,
     tell: (facts) => notify({ facts }),
   });

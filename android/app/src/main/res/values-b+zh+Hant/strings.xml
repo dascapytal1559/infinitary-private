@@ -6482,6 +6482,7 @@
     <string name="settingsGeneralNotifyEvery">所有卡片</string>
     <string name="settingsGeneralNotifyOff">關閉</string>
     <string name="settingsGeneralNotifyPriority">僅優先卡片</string>
+    <string name="settingsGeneralNotifyRefused">macOS 正在這台電腦上封鎖 Infinitary 的通知。請到「系統設定」的「通知」›「Infinitary」開啟「允許通知」。</string>
     <string name="settingsGeneralPurge">清除任務資料</string>
     <string name="settingsGeneralPurgeButton">清除</string>
     <string name="settingsGeneralPurgeConfirm">確認清除</string>
@@ -7249,10 +7250,17 @@
     <string name="settingsPrivateSitesLead">任務瀏覽器可以開啟的、位於你的辦公室、家庭或 VPN 網路上的網站。此清單適用於你的所有電腦。</string>
     <string name="settingsPrivateSitesOpen">網站</string>
     <string name="settingsPrivateSitesTitle">私人網站</string>
+    <string name="settingsProgramsAbout">關於「%1$s」：</string>
+    <string name="settingsProgramsAndMore">%1$s等</string>
+    <string name="settingsProgramsAsk">詢問這項</string>
     <string name="settingsProgramsCommand">執行內容</string>
+    <string name="settingsProgramsComputerNotRead">未能完整讀取</string>
     <string name="settingsProgramsComputerUnread">未能完整讀取：%1$s</string>
     <string name="settingsProgramsFailed">%1$s 未能讀取清單。</string>
     <string name="settingsProgramsFilter">篩選程式</string>
+    <plurals name="settingsProgramsFind">
+        <item quantity="other">在 %1$s 個程式中尋找</item>
+    </plurals>
     <string name="settingsProgramsFine">無需查看</string>
     <string name="settingsProgramsLastRead">上次讀取：%1$s</string>
     <string name="settingsProgramsLastRun">上次執行</string>
@@ -7261,6 +7269,9 @@
     <string name="settingsProgramsNeverRead">從未讀取</string>
     <string name="settingsProgramsNextRun">下次執行</string>
     <string name="settingsProgramsNoMatch">沒有相符的程式。</string>
+    <string name="settingsProgramsNoneListed">清單中沒有程式。</string>
+    <string name="settingsProgramsNotReadYet">尚未讀取</string>
+    <string name="settingsProgramsNotRunning">未執行</string>
     <string name="settingsProgramsNothingToLookAt">無需查看</string>
     <string name="settingsProgramsParts">組成部分</string>
     <string name="settingsProgramsProject">專案</string>
@@ -7268,12 +7279,15 @@
     <string name="settingsProgramsReading">正在讀取…</string>
     <string name="settingsProgramsRefresh">重新整理</string>
     <string name="settingsProgramsResult">上次結果</string>
+    <string name="settingsProgramsRunning">執行中</string>
     <string name="settingsProgramsShowKept">在「自動化」中顯示</string>
     <string name="settingsProgramsStop">如何停止或移除</string>
     <string name="settingsProgramsToLookAt">需要查看</string>
     <plurals name="settingsProgramsToLookAtCount">
         <item quantity="other">%1$s 個需要查看</item>
     </plurals>
+    <string name="settingsProgramsWaitsForEvent">等待其事件</string>
+    <string name="settingsProgramsWaitsForRun">等待下次執行</string>
     <string name="settingsProjectsAccounts">帳號</string>
     <string name="settingsProjectsAccountsDescription">這個專案的工作可以使用的帳號。在 設定 → 智慧等級 中變更帳號的「用於」。</string>
     <string name="settingsProjectsAccountsLine">帳號：%1$s</string>
@@ -7418,6 +7432,7 @@
         <item quantity="other">其中有 %1$s 項指引。請先讓大副移走或撤下。</item>
     </plurals>
     <string name="settingsProjectsGroupDeleteLine">其中的專案保持不變，只是首頁上不再有這個環。</string>
+    <string name="settingsProjectsGroupIconDescription">當專案標籤設為圖示時，顯示在首頁上此群組的環中央。</string>
     <plurals name="settingsProjectsGroupInner">
         <item quantity="other">群組，%1$s 個專案。它新增的專案也會加入。</item>
     </plurals>

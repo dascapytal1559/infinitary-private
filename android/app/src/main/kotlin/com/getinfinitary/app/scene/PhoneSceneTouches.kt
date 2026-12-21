@@ -1,6 +1,7 @@
 package com.getinfinitary.app.scene
 
 import com.getinfinitary.kit.PhoneMessages
+import kotlin.math.abs
 
 /**
  * The crew answer touch, the keyboard and accessibility from the frame the render thread drew, read only when a touch, a
@@ -37,6 +38,16 @@ object PhoneSceneTouches {
         val centers = targets.map { it.point }
         return targets.firstOrNull { contains(cell(it.point, centers, square(it.point)), at) }
     }
+
+    /**
+     * The project whose sun `at` presses on `frame`, the nearest group first: 44 points high, and as wide as `widths` says
+     * its picture is, by its group's id. A group travels round its ring, so a press reads the frame it landed on.
+     */
+    fun sun(at: Pt, frame: PhoneSceneMotion.Frame, offset: PenSize, scale: Double, widths: Map<String, Double>): String? =
+        widths.keys.mapNotNull { id -> frame.places[id]?.let { id to it } }.sortedByDescending { it.second.near }.firstOrNull { (id, place) ->
+            abs(at.x - (place.center.x * scale + offset.width)) <= widths.getValue(id) / 2 &&
+                abs(at.y - (place.center.y * scale + offset.height)) <= 22
+        }?.first
 
     fun square(point: Pt): Rect = Rect(point.x - 22, point.y - 22, 44.0, 44.0)
 

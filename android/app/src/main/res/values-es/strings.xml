@@ -6948,6 +6948,7 @@
     <string name="settingsGeneralNotifyEvery">Todas las tarjetas</string>
     <string name="settingsGeneralNotifyOff">Desactivado</string>
     <string name="settingsGeneralNotifyPriority">Solo tarjetas con prioridad</string>
+    <string name="settingsGeneralNotifyRefused">macOS bloquea las notificaciones de Infinitary en esta computadora. Activa Permitir notificaciones en Configuración del Sistema, en Notificaciones, Infinitary.</string>
     <string name="settingsGeneralPurge">Eliminar los datos de las tareas</string>
     <string name="settingsGeneralPurgeButton">Eliminar</string>
     <string name="settingsGeneralPurgeConfirm">Confirmar la eliminación</string>
@@ -7749,10 +7750,19 @@
     <string name="settingsPrivateSitesLead">Sitios de la red de tu oficina, tu casa o tu VPN que los navegadores de tareas pueden abrir. La lista se aplica en todas tus computadoras.</string>
     <string name="settingsPrivateSitesOpen">Sitio</string>
     <string name="settingsPrivateSitesTitle">Sitios privados</string>
+    <string name="settingsProgramsAbout">Sobre «%1$s»:\u0020</string>
+    <string name="settingsProgramsAndMore">%1$s y más</string>
+    <string name="settingsProgramsAsk">Preguntar sobre esto</string>
     <string name="settingsProgramsCommand">Qué se ejecuta</string>
+    <string name="settingsProgramsComputerNotRead">No se pudo leer por completo</string>
     <string name="settingsProgramsComputerUnread">No se pudo leer por completo: %1$s</string>
     <string name="settingsProgramsFailed">No se pudo leer la lista (%1$s).</string>
     <string name="settingsProgramsFilter">Filtrar programas</string>
+    <plurals name="settingsProgramsFind">
+        <item quantity="one">Buscar en %1$s programa</item>
+        <item quantity="many">Buscar en %1$s de programas</item>
+        <item quantity="other">Buscar en %1$s programas</item>
+    </plurals>
     <string name="settingsProgramsFine">Nada que revisar</string>
     <string name="settingsProgramsLastRead">Última lectura %1$s.</string>
     <string name="settingsProgramsLastRun">Última ejecución</string>
@@ -7761,6 +7771,9 @@
     <string name="settingsProgramsNeverRead">Nunca leído</string>
     <string name="settingsProgramsNextRun">Próxima ejecución</string>
     <string name="settingsProgramsNoMatch">Ningún programa coincide.</string>
+    <string name="settingsProgramsNoneListed">No hay programas en la lista.</string>
+    <string name="settingsProgramsNotReadYet">Aún sin leer</string>
+    <string name="settingsProgramsNotRunning">No está en ejecución</string>
     <string name="settingsProgramsNothingToLookAt">nada que revisar</string>
     <string name="settingsProgramsParts">Partes</string>
     <string name="settingsProgramsProject">Proyecto</string>
@@ -7768,6 +7781,7 @@
     <string name="settingsProgramsReading">Leyendo…</string>
     <string name="settingsProgramsRefresh">Actualizar</string>
     <string name="settingsProgramsResult">Último resultado</string>
+    <string name="settingsProgramsRunning">En ejecución</string>
     <string name="settingsProgramsShowKept">Mostrar en Automatización</string>
     <string name="settingsProgramsStop">Para detenerlo o quitarlo</string>
     <string name="settingsProgramsToLookAt">Para revisar</string>
@@ -7776,6 +7790,8 @@
         <item quantity="many">%1$s por revisar</item>
         <item quantity="other">%1$s por revisar</item>
     </plurals>
+    <string name="settingsProgramsWaitsForEvent">A la espera de su evento</string>
+    <string name="settingsProgramsWaitsForRun">A la espera de su próxima ejecución</string>
     <string name="settingsProjectsAccounts">Cuentas</string>
     <string name="settingsProjectsAccountsDescription">Las cuentas en las que puede ejecutarse el trabajo de este proyecto. Cambia el «Usar en» de una cuenta en Configuración → Inteligencia.</string>
     <string name="settingsProjectsAccountsLine">Cuentas: %1$s</string>
@@ -7936,6 +7952,7 @@
         <item quantity="other">Contiene %1$s directrices. Pide antes a tu primer oficial que las mueva o las retire.</item>
     </plurals>
     <string name="settingsProjectsGroupDeleteLine">Sus proyectos quedan como están, sin este anillo en la página de inicio.</string>
+    <string name="settingsProjectsGroupIconDescription">Se muestra en el centro del anillo de este grupo en la página de inicio cuando Etiquetas de proyecto está en Iconos.</string>
     <plurals name="settingsProjectsGroupInner">
         <item quantity="one">Grupo, %1$s proyecto. Lo que gane se une también.</item>
         <item quantity="many">Grupo, %1$s de proyectos. Lo que gane se une también.</item>

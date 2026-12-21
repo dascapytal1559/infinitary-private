@@ -5780,6 +5780,7 @@
 "settingsGeneralNotifyEvery" = "すべてのカード";
 "settingsGeneralNotifyOff" = "オフ";
 "settingsGeneralNotifyPriority" = "最優先カードのみ";
+"settingsGeneralNotifyRefused" = "macOS がこのコンピューターで Infinitary の通知をブロックしています。システム設定の「通知」>「Infinitary」で「通知を許可」をオンにしてください。";
 "settingsGeneralPurge" = "タスクのデータを消去";
 "settingsGeneralPurgeButton" = "消去";
 "settingsGeneralPurgeConfirm" = "消去を確定";
@@ -6496,7 +6497,11 @@
 "settingsPrivateSitesLead" = "タスクのブラウザーが開いてよい、オフィス、自宅、VPN のネットワーク上のサイトです。この一覧はすべてのコンピューターに適用されます。";
 "settingsPrivateSitesOpen" = "サイト";
 "settingsPrivateSitesTitle" = "プライベートサイト";
+"settingsProgramsAbout" = "「%1$@」について: ";
+"settingsProgramsAndMore" = "%1$@、ほか";
+"settingsProgramsAsk" = "これについて質問";
 "settingsProgramsCommand" = "実行内容";
+"settingsProgramsComputerNotRead" = "一部を読み込めませんでした";
 "settingsProgramsComputerUnread" = "一部を読み込めませんでした: %1$@";
 "settingsProgramsFailed" = "%1$@ に一覧を読み込めませんでした。";
 "settingsProgramsFilter" = "プログラムを絞り込む";
@@ -6508,6 +6513,9 @@
 "settingsProgramsNeverRead" = "未読み込み";
 "settingsProgramsNextRun" = "次回の実行";
 "settingsProgramsNoMatch" = "一致するプログラムはありません。";
+"settingsProgramsNoneListed" = "一覧にプログラムはありません。";
+"settingsProgramsNotReadYet" = "まだ読み込んでいません";
+"settingsProgramsNotRunning" = "停止中";
 "settingsProgramsNothingToLookAt" = "要確認なし";
 "settingsProgramsParts" = "構成";
 "settingsProgramsProject" = "プロジェクト";
@@ -6515,9 +6523,12 @@
 "settingsProgramsReading" = "読み込み中…";
 "settingsProgramsRefresh" = "更新";
 "settingsProgramsResult" = "前回の結果";
+"settingsProgramsRunning" = "実行中";
 "settingsProgramsShowKept" = "自動化で表示";
 "settingsProgramsStop" = "停止または削除するには";
 "settingsProgramsToLookAt" = "要確認";
+"settingsProgramsWaitsForEvent" = "イベント待ち";
+"settingsProgramsWaitsForRun" = "次回の実行待ち";
 "settingsProjectsAccounts" = "アカウント";
 "settingsProjectsAccountsDescription" = "このプロジェクトの作業に使えるアカウントです。アカウントの使用先は 設定 → インテリジェンス で変更します。";
 "settingsProjectsAccountsLine" = "アカウント: %1$@";
@@ -6638,6 +6649,7 @@
 "settingsProjectsGroupDeleteAsk" = "%1$@ を削除しますか？";
 "settingsProjectsGroupDeleteConfirm" = "削除";
 "settingsProjectsGroupDeleteLine" = "プロジェクトはそのままで、ホームのこの輪だけがなくなります。";
+"settingsProjectsGroupIconDescription" = "プロジェクトの表示がアイコンのとき、ホームでこのグループの輪の中心に表示されます。";
 "settingsProjectsGroupLeft" = "もう組織に入っていません。このことを尋ねるカードに答えるまで方針を読みます。";
 "settingsProjectsGroupNameDescription" = "プロジェクトのタスクキー %1$@ と履歴はそのまま残ります。各リポジトリは自分の名前を保ちます。";
 "settingsProjectsGroupNameLabel" = "グループ名";

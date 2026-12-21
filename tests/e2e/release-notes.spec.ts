@@ -240,6 +240,55 @@ test("an upgrade puts one release note on top of the stack, a restart keeps it, 
   });
 });
 
+// The captain: "we should show a change log ... upon the first start of a build". The app reports
+// one version for every fork build of a release, so only the catalog says this build is new.
+test("a new build of the same version shows its change log on its first start, once", async () => {
+  const userDataDir = scratchDir("infinitary-release-notes-build-");
+  const earlier = `${VERSION}+7b0be2e`;
+  const build = `${VERSION}+beb161e`;
+  const suns = "Project suns";
+  const notes = scratchDir("infinitary-release-notes-build-dir-");
+  writeFileSync(
+    join(notes, "release-notes.json"),
+    JSON.stringify({
+      schema: 1,
+      release: { version: build, sourceCommit: sha(3) },
+      entries: [entry("fork-beb161e-project-suns", "improvement", suns, { area: "fork" })],
+      releases: [manifest(earlier, [], 1), manifest(build, ["fork-beb161e-project-suns"], 3)],
+    } satisfies Catalog),
+  );
+  const db = openDatabase(userDataDir);
+  const settings = new SettingsStore(db);
+  settings.setReleaseTracking({
+    ...settings.getReleaseTracking(),
+    profile: "legacy",
+    baseline: { version: earlier, source: sha(1), recordedAt: Date.now() - 86_400_000 },
+    previous: { version: VERSION, source: null, recordedAt: Date.now() - 2 * 86_400_000 },
+  });
+  db.close();
+
+  for (const start of ["first", "second"])
+    await test.step(`the ${start} start`, async () => {
+      const launched = await launchApp({
+        userDataDir,
+        withMockProvider: true,
+        env: { INFINITARY_RELEASE_NOTES_DIR: notes },
+      });
+      try {
+        const cards = await stack(launched.page);
+        if (start === "second") return expect(cards).toEqual([]);
+        const title = `What’s new in stable ${build}`;
+        expect(cards.map((card) => card.title)).toEqual([title]);
+        const body = cardBody(launched.page, title);
+        await expect(body.getByText("This fork", { exact: false }).first()).toBeVisible();
+        await expect(body.getByText(suns, { exact: true })).toBeVisible();
+        await closeOpenCards(launched.page);
+      } finally {
+        await launched.close();
+      }
+    });
+});
+
 test("a first installation that needs no setup shows no note and records its version quietly", async () => {
   const userDataDir = scratchDir("infinitary-release-notes-fresh-");
   const launched = await launchApp({

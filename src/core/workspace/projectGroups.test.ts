@@ -7,10 +7,17 @@
  * Layer: the groups' owner over the home's own projects, organizations and
  * Knowledge (`groupsHome`), with GitHub's answers and the card stack stood in.
  */
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { ACTIONS } from "@shared/actions";
+import { groupIconKey } from "@shared/projectIcon";
 import { describe, expect, it } from "vitest";
 import { groupsHome } from "../../../tests/helpers/groupsHome";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { projectHandlers } from "../dispatcher/projectHandlers";
 import type { SettingsStore } from "../storage/settingsStore";
+import { projectViews } from "../tasks/taskView";
+import { ProjectIcons } from "./projectIcons";
 
 const ACME_ID = "github.com/acme-labs";
 const ACME = `org:${ACME_ID}`;
@@ -361,5 +368,94 @@ describe("a project its organization brings or takes", () => {
     expect(home.heardBy("storefront")).toEqual(["deploy"]);
     expect(home.groups.view().groups[0]?.projects).toEqual([home.projectId("storefront")]);
     expect(home.cards.size).toBe(0);
+  });
+});
+
+// The captain: "Can we get project groups an icon as well?" (docs/crew-orbits.md, "Project groups").
+describe("a group's icon", () => {
+  const LOGO = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x02]);
+
+  /** `drawing` runs while the computer's picture reader draws the logo. */
+  async function iconsHome(drawing: () => void = () => {}) {
+    const home = await groupsHome();
+    const { projects } = home.tasks;
+    const icons = new ProjectIcons({
+      projects,
+      repos: home.repos,
+      probe: async () => {
+        drawing();
+        return { ok: true, width: 256, height: 256, durationMs: 0, png: LOGO };
+      },
+      changed: () => {},
+      groups: { nameOf: (id) => home.groups.nameOf(id), changed: () => {} },
+      shown: () => true,
+      tell: () => {},
+    });
+    const file = join(scratchDir("infinitary-group-icon-"), "logo.png");
+    writeFileSync(file, LOGO);
+    /** The icon Home draws in the ring round a project, as the board carries it. */
+    const inRingOf = (name: string) =>
+      projectViews(
+        {
+          tasks: home.tasks,
+          repos: home.repos,
+          groupOf: (id: string) => home.groups.ringOf(id),
+          cards: undefined,
+        } as unknown as Parameters<typeof projectViews>[0],
+        [],
+        0,
+        () => {
+          throw new Error("No task is read.");
+        },
+      ).find((project) => project.name === name)?.organization?.icon;
+    return { ...home, icons, file, inRingOf };
+  }
+
+  // "deleting the group clears its row"
+  it("reaches the board and Settings, and goes with the group", async () => {
+    const { groups, icons, file, inRingOf } = await iconsHome();
+
+    await icons.set(groupIconKey(ACME_ID), { path: file });
+    const hash = inRingOf("billing") ?? "";
+    expect(icons.read(hash)).toEqual({ png: LOGO.toString("base64") });
+    expect(inRingOf("storefront")).toBe(hash);
+    expect(inRingOf("garden")).toBeUndefined();
+    expect(groups.view().groups[0]?.icon).toBe(hash);
+
+    groups.change({ op: "remove", id: ACME_ID });
+    expect(icons.read(hash)).toBeNull();
+  });
+
+  it("is not kept for a group deleted while its picture was drawn", async () => {
+    const home = await iconsHome(() => home.groups.change({ op: "remove", id: ACME_ID }));
+
+    await expect(
+      home.icons.set(groupIconKey(ACME_ID), { data: LOGO.toString("base64") }),
+    ).rejects.toThrow("That project group is not here.");
+    expect(home.tasks.projects.icons.hashes().size).toBe(0);
+  });
+
+  // "project-icon accepts groupId instead of projectId"
+  it("is set and cleared by the first mate under groupId, with a line only for a change", async () => {
+    const { icons, file, groups } = await iconsHome();
+    const action = ACTIONS["project-icon"];
+    const act = async (picture: string | null) => {
+      const value = action.value.parse({ groupId: ACME_ID, file: picture }) as Record<
+        string,
+        unknown
+      >;
+      const args = action.toRequest(value, null, (path) => path);
+      const answer = await icons.set(...(args as Parameters<ProjectIcons["set"]>));
+      const said = action.trailOf?.(args, answer, []);
+      return said ? action.done(said) : null;
+    };
+
+    await expect(act("public/logo.png")).rejects.toThrow("Give the whole path of a picture.");
+    expect(await act(file)).toBe("Set the icon of Acme-Labs");
+    expect(groups.view().groups[0]?.icon).toBeDefined();
+    expect(await act(file)).toBeNull();
+    expect(await act(null)).toBe("Cleared the icon of Acme-Labs");
+    expect(groups.view().groups[0]?.icon).toBeUndefined();
+    expect(action.value.safeParse({ projectId: "p", groupId: ACME_ID, file }).success).toBe(false);
   });
 });

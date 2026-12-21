@@ -401,6 +401,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/PhoneAutomationPage.swift",
     "ios/Infinitary/InfinitaryApp/PhoneFeaturesPage.swift",
     "ios/Infinitary/InfinitaryApp/PhoneIntelligencePage.swift",
+    "ios/Infinitary/InfinitaryApp/PhoneProgramsPage.swift",
     "ios/Infinitary/InfinitaryApp/PhoneProjectsPage.swift",
     "ios/Infinitary/InfinitaryApp/PhoneRunbooksPage.swift",
     "ios/Infinitary/InfinitaryApp/PhoneSettingsParts.swift",
@@ -461,6 +462,11 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   // The test home's appearance commands sit with its settings seeds: the panels part turns the music on, and the
   // join-read part saves and removes an own theme (INF-7024).
   { parts: [...family("settings"), ...family("panels"), "join-read"], files: ["tests/helpers/phoneSettings.ts"] },
+  // The page and item Settings shows in front, named in the message box: the parts that open Settings' own pages.
+  { parts: [...family("settings"), ...family("panels")], files: [
+    "ios/Infinitary/InfinitaryApp/PhoneOnScreenLabel.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneOnScreen.swift",
+  ] },
   // Every native gate runs the Swift package tests before its part. One smoke part owns their inputs; the weak-link
   // part's own package target (INF-4326) is its test code, read in affected-phone.
   { parts: ["join-read"], files: ["ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/"] },

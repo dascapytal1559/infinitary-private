@@ -66,6 +66,12 @@ export type HostAppInfo = {
 export type HostNotifications = {
   /** False when the host cannot (or must not) post notifications at all. */
   supported: () => boolean;
+  /**
+   * Whether the system refuses the ones the host posts, though `supported`
+   * holds: a Mac whose Allow notifications is off for the app
+   * (docs/view.md, "Notifications"). Absent on a host that cannot tell.
+   */
+  refused?: () => Promise<boolean>;
   /** True while a host window has focus - focused means stay quiet. */
   focused: () => boolean;
   /**

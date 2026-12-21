@@ -51,7 +51,7 @@ struct PhoneCrewScene: View {
                 PhoneSceneControls(roster: roster, crew: renderer.crew, state: .of(onCall: session.call.on, busy: session.firstmateBusy), observed: session.firstmateObserved,
                                    offset: viewport.offset, scale: viewport.scale, preview: $preview, computerPreview: $computerPreview,
                                    previewComputer: $previewComputer, litOrganization: $litOrganization, selection: selectedCrew, magnifying: pinching,
-                                   sunWidths: suns.images.mapValues { PhoneSceneSuns.points($0).width })
+                                   sunWidths: suns.images.mapValues { PhoneSceneSuns.points($0).width }, organizationIcons: suns.organizations)
                     .frame(width: viewport.content.width, height: viewport.content.height)
             }
             .simultaneousGesture(MagnifyGesture()
@@ -119,7 +119,7 @@ struct PhoneCrewScene: View {
             }
         }
         // A new or changed icon is read as the board names it, and again once the computer is back in reach.
-        .task(id: (session.board?.projects.compactMap(\.icon) ?? []).joined(separator: ",") + session.contact) {
+        .task(id: (session.board?.iconHashes ?? []).joined(separator: ",") + session.contact) {
             await session.readProjectIcons()
         }
         .onAppear { visible = true; syncClock() }
@@ -312,33 +312,23 @@ struct PhoneSceneControls: View {
     var magnifying = false
     /// Each sun's drawn width in screen points, which its press covers.
     var sunWidths: [String: CGFloat] = [:]
+    /// Each organization's icon or letters, by its id; empty while Project labels is on Names.
+    var organizationIcons: [String: CGImage] = [:]
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            // A project's sun is drawn with the scene; this is its press. It lies under the crew's touch squares, so a
-            // crewmate passing it takes its own tap.
-            ForEach(PhoneSceneSuns.groups(roster)) { group in
-                Button { preview = nil; computerPreview = group.id } label: {
-                    Color.clear.frame(width: max(44, sunWidths[group.id] ?? 44), height: 44).contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .disabled(magnifying)
-                .accessibilityLabel(group.name)
-                .accessibilityIdentifier("crew-computer-" + group.id)
-                .position(x: group.x * scale + offset.width, y: roster.center(group).y * scale + offset.height)
-            }
-            // Under the crew's touch squares too, so a crewmate passing the name takes its own tap.
+            // Under the crew's touch squares too, so a crewmate passing the mark takes its own tap.
             ForEach(roster.organizations) { organization in
-                PhoneOrganizationName(organization: organization, scale: scale, lit: litOrganization == organization.id) {
+                PhoneOrganizationMark(organization: organization, icon: organizationIcons[organization.id], scale: scale, lit: litOrganization == organization.id) {
                     preview = nil; computerPreview = nil
                     litOrganization = litOrganization == organization.id ? nil : organization.id
                 }
                 .disabled(magnifying)
                 .position(x: organization.x * scale + offset.width, y: roster.height / 2 * scale + offset.height)
             }
-            PhoneSceneTouches(crew: crew, roster: roster, offset: offset, scale: scale, selection: selection) { task, computer in
+            PhoneSceneTouches(crew: crew, roster: roster, offset: offset, scale: scale, selection: selection, sunWidths: sunWidths) { task, computer in
                 preview = task; previewComputer = computer; computerPreview = nil
-            }
+            } openGroup: { id in preview = nil; computerPreview = id }
             Color.clear.frame(width: 280 * scale, height: 280 * scale)
                 .accessibilityElement(children: .ignore).accessibilityLabel(PhoneMessages.phoneCharacterFirstMate())
                 .accessibilityValue(observed ? state.rawValue : PhoneMessages.phoneSceneActivityUnknown()).accessibilityIdentifier("phone-character")
@@ -358,17 +348,19 @@ struct PhoneSceneControls: View {
                         .disabled(magnifying)
                         .accessibilityIdentifier("crew-computer-" + computer.id)
                         if !computer.reachable { Text(PhoneMessages.phoneSceneActivityUnknown()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted) }
-                    }.position(x: computer.x * scale + offset.width, y: (roster.center(computer).y + computer.radius + 24) * scale + offset.height)
+                    }.position(x: computer.x * scale + offset.width, y: (roster.height / 2 + computer.radius + 24) * scale + offset.height)
                 }
             }
         }
     }
 }
 
-/// An organization's name, in its ring's middle while the ring has room for it and beneath its crews otherwise, as the
-/// desktop's `organizationNameDrop` stands it. A press lights its projects alone, and a second one lights everyone again.
-private struct PhoneOrganizationName: View {
+/// An organization's icon, or its name with Project labels on Names, in its ring's middle while the ring has room for it
+/// and beneath its crews otherwise, as the desktop's `organizationNameDrop` stands it. A press lights its projects alone
+/// and shows an icon's name under it, and a second one lights everyone again.
+private struct PhoneOrganizationMark: View {
     let organization: PhoneSceneRoster.Organization
+    let icon: CGImage?
     let scale: CGFloat
     let lit: Bool
     let press: () -> Void
@@ -376,17 +368,30 @@ private struct PhoneOrganizationName: View {
 
     var body: some View {
         Button(action: press) {
-            Text(organization.name).font(PhoneFont.summary.weight(.medium)).foregroundStyle(PhoneTheme.text).lineLimit(1)
-                .padding(.horizontal, 6)
-                .background(PhoneTheme.background, in: RoundedRectangle(cornerRadius: 6))
-                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-                .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+            Group {
+                if let icon { Image(decorative: icon, scale: PhoneSceneSuns.pixelsPerPoint) } else { name }
+            }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(organization.name)
+        .overlay(alignment: .top) {
+            // 6 points under the icon, which stands in the middle of its 44-point target.
+            if icon != nil && lit {
+                name.fixedSize().offset(y: 22 + PhoneSceneSuns.iconPoints / 2 + 6).allowsHitTesting(false).accessibilityHidden(true)
+            }
+        }
         .accessibilityAddTraits(lit ? .isSelected : [])
         .accessibilityIdentifier("crew-organization-" + organization.name)
         .fixedSize()
-        .offset(y: organization.ring * scale >= width / 2 + 14 ? 0 : organization.below * scale + 36)
+        .offset(y: PhoneCrewGroups.nameDrop(ring: organization.ring, below: organization.below, width: width, scale: scale))
+    }
+
+    private var name: some View {
+        Text(organization.name).font(PhoneFont.summary.weight(.medium)).foregroundStyle(PhoneTheme.text).lineLimit(1)
+            .padding(.horizontal, 6)
+            .background(PhoneTheme.background, in: RoundedRectangle(cornerRadius: 6))
     }
 }
 

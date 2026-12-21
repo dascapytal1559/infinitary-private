@@ -4,8 +4,10 @@ import kotlin.math.abs
 import com.getinfinitary.kit.PhoneProjectLabels
 import com.getinfinitary.app.R
 import com.getinfinitary.app.LocalProjectLabels
+import android.graphics.Bitmap
 import android.view.accessibility.AccessibilityManager
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -52,6 +54,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -73,6 +76,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
@@ -241,7 +245,7 @@ fun CrewStage(
     val characterPalette = remember(palette, dark) { CharacterPainter.Palette.of(palette, dark) }
     val icons = remember(read, roster) {
         val grouped = PhoneSceneSuns.groups(roster).map { it.id.removePrefix(PhoneCrewGroups.PREFIX) }.toSet()
-        read?.projects.orEmpty().filter { it.id in grouped }.mapNotNull { it.icon }
+        read?.projects.orEmpty().filter { it.id in grouped }.flatMap { listOfNotNull(it.icon, it.organization?.icon) }.distinct()
     }
     // Read again as the computer comes back in reach, for an icon a lost connection left unread.
     LaunchedEffect(icons, reach) {
@@ -261,10 +265,11 @@ fun CrewStage(
     val pictures = host.suns.read(
         roster, read?.projects.orEmpty(), host.projectIcons.toMap(), tile, light = !dark, names = names, scale = viewport.scale,
     )
-    // Each project group's marker where the scene draws it: its press and what accessibility reads.
+    // Each project group's marker: its press reads the frame drawn, and accessibility the place last read from one.
+    var places by remember { mutableStateOf(emptyMap<String, PhoneSceneMotion.Place>()) }
     val suns = PhoneSceneSuns.groups(roster).mapNotNull { group ->
         val image = pictures.images[group.id] ?: return@mapNotNull null
-        SunTarget(group.id, group.name, roster.center(group), maxOf(44.0, PhoneSceneSuns.width(image)))
+        SunTarget(group.id, group.name, places[group.id]?.center?.takeIf { group.seat != null } ?: roster.center(group, 0.0), maxOf(44.0, PhoneSceneSuns.width(image)))
     }
     val latestSuns by rememberUpdatedState(suns)
     val input = CrewScenePainter.Input(
@@ -290,7 +295,9 @@ fun CrewStage(
     LaunchedEffect(listening, host) {
         if (!listening) { targets = emptyList(); return@LaunchedEffect }
         while (true) {
-            pan.viewport?.let { targets = PhoneSceneTouches.targets(host.painter.crew.current, latest, it.offset, it.scale) }
+            val drawn = host.painter.crew.current
+            pan.viewport?.let { targets = PhoneSceneTouches.targets(drawn, latest, it.offset, it.scale) }
+            places = drawn.places
             // The outer crew orbit at about 20 points a second, so a tenth of a second keeps each square on its crewmate.
             delay(100)
         }
@@ -327,16 +334,14 @@ fun CrewStage(
                     waitForUpOrCancellation() ?: return@awaitEachGesture
                     val current = pan.viewport ?: return@awaitEachGesture
                     val at = with(density) { Pt(down.position.x.toDp().value + pan.point.x, down.position.y.toDp().value + pan.point.y) }
-                    val drawn = PhoneSceneTouches.targets(host.painter.crew.frame(at = down.uptimeMillis / 1000.0), latest, current.offset, current.scale)
-                    val hit = PhoneSceneTouches.target(at, drawn)
+                    val frame = host.painter.crew.frame(at = down.uptimeMillis / 1000.0)
+                    val hit = PhoneSceneTouches.target(at, PhoneSceneTouches.targets(frame, latest, current.offset, current.scale))
                     // A crewmate passing a project's marker takes its own tap; the marker takes the rest.
-                    val sun = if (hit != null) null else latestSuns.firstOrNull {
-                        abs(at.x - (it.at.x * current.scale + current.offset.width)) <= it.width / 2 &&
-                            abs(at.y - (it.at.y * current.scale + current.offset.height)) <= 22
-                    }
+                    val sun = if (hit != null) null
+                    else PhoneSceneTouches.sun(at, frame, current.offset, current.scale, latestSuns.associate { it.id to it.width })
                     when {
                         hit != null -> open(hit.task, hit.computer)
-                        sun != null -> openGroup(sun.id)
+                        sun != null -> openGroup(sun)
                         secondary -> zoomTo(PhoneSceneTouches.resetZoom(current, pan.point))
                     }
                 }
@@ -442,7 +447,7 @@ fun CrewStage(
             // group has its marker at its center instead.
             for (computer in roster.computers.filter { it.name.isNotEmpty() && suns.none { sun -> sun.id == it.id } }) key(computer.id) {
                 val x = computer.x * viewport.scale + viewport.offset.width - point.x
-                val y = (roster.center(computer).y + computer.radius + 24) * viewport.scale + viewport.offset.height - point.y
+                val y = (roster.height / 2 + computer.radius + 24) * viewport.scale + viewport.offset.height - point.y
                 Column(
                     Modifier.centeredAt(x, y),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -461,8 +466,8 @@ fun CrewStage(
         }
         if (roster.organizations.isNotEmpty()) Box(Modifier.matchParentSize().clipToBounds()) {
             for (organization in roster.organizations) key(organization.id) {
-                OrganizationName(
-                    organization, viewport.scale, lit = litOrganization == organization.id,
+                OrganizationMark(
+                    organization, pictures.organizations[organization.id], viewport.scale, lit = litOrganization == organization.id,
                     x = organization.x * viewport.scale + viewport.offset.width - point.x,
                     y = roster.height / 2 * viewport.scale + viewport.offset.height - point.y,
                 ) { light(organization.id) }
@@ -491,31 +496,46 @@ fun CrewStage(
 }
 
 /**
- * An organization's name, in its ring's middle while the ring has room for it and beneath its crews otherwise, as the
- * desktop's `organizationNameDrop` stands it. A press lights its projects alone, and a second one lights everyone again.
+ * An organization's icon, or its name with Project labels on Names, in its ring's middle while the ring has room for it
+ * and beneath its crews otherwise, as the desktop's `organizationNameDrop` stands it. A press lights its projects alone
+ * and shows an icon's name under it, and a second one lights everyone again.
  */
 @Composable
-private fun OrganizationName(
-    organization: PhoneSceneRoster.Organization, scale: Double, lit: Boolean, x: Double, y: Double, press: () -> Unit,
+private fun OrganizationMark(
+    organization: PhoneSceneRoster.Organization, icon: Bitmap?, scale: Double, lit: Boolean, x: Double, y: Double, press: () -> Unit,
 ) {
     val palette = LocalPalette.current
     val density = LocalDensity.current
     var width by remember { mutableDoubleStateOf(0.0) }
-    val drop = if (organization.ring * scale >= width / 2 + 14) 0.0 else organization.below * scale + 36
+    val drop = PhoneCrewGroups.nameDrop(organization.ring, organization.below, width, scale)
     Box(
         Modifier.centeredAt(x, y + drop).sizeIn(minWidth = 44.dp, minHeight = 44.dp).testTag("crew-organization-" + organization.name)
-            .semantics { selected = lit }.clickable(role = Role.Button, onClick = press),
+            .semantics {
+                selected = lit
+                if (icon != null) contentDescription = organization.name
+            }.clickable(role = Role.Button, onClick = press),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            organization.name, style = PhoneFonts.subheadline.copy(fontWeight = FontWeight.Medium, fontSize = 14.sp), color = palette.text, maxLines = 1,
-            modifier = Modifier.onSizeChanged { width = with(density) { it.width.toDp().value.toDouble() } }
-                .background(palette.background, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp),
-        )
+        val measured = Modifier.onSizeChanged { width = with(density) { it.width.toDp().value.toDouble() } }
+        if (icon != null) Image(icon.asImageBitmap(), contentDescription = null, modifier = measured.size(PhoneSceneSuns.ICON_POINTS.dp))
+        else OrganizationName(organization.name, measured)
     }
+    // Its top 6 points under the icon's edge, and no press of its own: a crewmate under it takes its tap.
+    if (icon != null && lit) OrganizationName(
+        organization.name, Modifier.centeredAt(x, y + drop + PhoneSceneSuns.ICON_POINTS / 2 + 6 + 11).clearAndSetSemantics {},
+    )
 }
 
-/** A project group's marker: its press is `width` screen points wide, centered on the group at `at` in the scene. */
+@Composable
+private fun OrganizationName(name: String, modifier: Modifier) {
+    val palette = LocalPalette.current
+    Text(
+        name, style = PhoneFonts.subheadline.copy(fontWeight = FontWeight.Medium, fontSize = 14.sp), color = palette.text, maxLines = 1,
+        modifier = modifier.background(palette.background, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp),
+    )
+}
+
+/** A project group's marker: its press is `width` screen points wide, centered on the group, at `at` in the scene when last read. */
 private data class SunTarget(val id: String, val name: String, val at: Pt, val width: Double)
 
 /** An open summary: the task, and the group it was opened in, which the brackets mark. */

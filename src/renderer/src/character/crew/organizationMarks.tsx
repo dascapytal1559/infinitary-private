@@ -1,21 +1,30 @@
+import type { ProjectLabels } from "@shared/preferences";
+import { groupInitials } from "@shared/projectIcon";
 import { useMemo, useRef, useState } from "react";
+import { ProjectIcon } from "../../app/ProjectIcon";
 import type { CrewColors } from "./crewmate";
 import { writeStyle } from "./domWrites";
+import { CROWDED_PLANES } from "./orbitalPlanes";
 import type { OrganizationMark } from "./orbitFrame";
+import { SUN_ICON_PX } from "./projectSuns";
+import { paintRingLine } from "./ringLine";
 
 /**
  * The mark round a project group's projects (docs/crew-orbits.md,
- * "Project groups"): a faint ring through their crews' centers, a wash of
- * light behind them and the group's name.
+ * "Project groups"): the tilted ring their crews' centers travel, a wash of
+ * light behind them on the same plane, and the group's icon or its name.
  */
 
 /** The wash's reach past the crews, and its strength at the middle. */
 const WASH = { pastPx: 20, alpha: 0.09 } as const;
-const RING_ALPHA = 0.4;
-/** Screen px: clear air each side of a name inside the ring, and how far under the crews one that does not fit stands. */
-const NAME = { clearPx: 14, underPx: 36 } as const;
+/** Screen px: clear air each side of a name or icon inside the ring, half its height, and how far under the crews one that does not fit stands. */
+const NAME = { clearPx: 14, halfPx: 15, underPx: 36 } as const;
 
-/** The washes and rings, on the far canvas under the suns; a ring's line keeps one screen pixel at any scene scale. */
+const { node: LEAN, inclination } = CROWDED_PLANES[0];
+/** How flat the tilt draws a circle. */
+const FLAT = Math.cos((inclination * Math.PI) / 180);
+
+/** The washes and rings, on the far canvas under the suns, in the order given: the farthest group's first. */
 export function paintOrganizations(
   ctx: CanvasRenderingContext2D,
   organizations: readonly OrganizationMark[],
@@ -27,26 +36,40 @@ export function paintOrganizations(
   const accent = colors.accent.join(",");
   for (const { x, y, ring, reach, light = 1 } of organizations) {
     const radius = reach + WASH.pastPx;
-    const wash = ctx.createRadialGradient(cx + x, cy + y, 0, cx + x, cy + y, radius);
+    const wash = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
     wash.addColorStop(0, `rgba(${accent},${WASH.alpha * light})`);
     wash.addColorStop(1, `rgba(${accent},0)`);
+    ctx.save();
+    ctx.translate(cx + x, cy + y);
+    ctx.rotate(LEAN);
+    ctx.scale(1, FLAT);
     ctx.fillStyle = wash;
-    ctx.fillRect(cx + x - radius, cy + y - radius, radius * 2, radius * 2);
-    ctx.strokeStyle = `rgba(${accent},${RING_ALPHA * light})`;
-    ctx.lineWidth = 1 / scale;
-    ctx.beginPath();
-    ctx.arc(cx + x, cy + y, ring, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
+    ctx.restore();
+    paintRingLine(ctx, { x: cx + x, y: cy + y, across: ring, down: ring }, scale, colors, light);
   }
 }
 
-/** How far under its ring's middle a name `width` px wide stands, screen px: nothing while the ring has room for it. */
+/**
+ * How far under its ring's middle a name or icon `width` px wide stands,
+ * screen px: nothing while its corners, with their clear air, lie inside the
+ * tilted ring.
+ */
 export function organizationNameDrop(
   { ring, below }: Pick<OrganizationMark, "ring" | "below">,
   width: number,
   scale: number,
 ): number {
-  return ring * scale >= width / 2 + NAME.clearPx ? 0 : below * scale + NAME.underPx;
+  const x = width / 2 + NAME.clearPx;
+  const corner = Math.max(
+    ...[NAME.halfPx, -NAME.halfPx].map((y) =>
+      Math.hypot(
+        x * Math.cos(LEAN) + y * Math.sin(LEAN),
+        (y * Math.cos(LEAN) - x * Math.sin(LEAN)) / FLAT,
+      ),
+    ),
+  );
+  return ring * scale >= corner ? 0 : below * scale + NAME.underPx;
 }
 
 /** The names' elements, which each frame places, and the organization a pointer or the keyboard rests on. */
@@ -80,24 +103,34 @@ export function useOrganizationNames() {
   return { stage, rested };
 }
 
-/** Each organization's name, a stop for the keyboard that lights its projects while it is rested on. */
+/**
+ * Each organization's icon, or its name while Project labels is on Names: a
+ * stop for the keyboard that lights its projects while it is rested on. An
+ * icon shows its name under it then.
+ */
 export function OrganizationNames({
   organizations,
   stage,
   interactive,
+  icons,
+  labels,
 }: {
   organizations: readonly OrganizationMark[];
   stage: ReturnType<typeof useOrganizationNames>["stage"];
   interactive: boolean;
+  icons: Readonly<Record<string, string | undefined>> | undefined;
+  labels: ProjectLabels | undefined;
 }) {
+  const named = labels === "names";
   return organizations.map(({ id, name }) => (
     <button
-      // The name's width is read as its element arrives, so a new name is a new element.
-      key={`${id}\n${name}`}
+      // The mark's width is read as its element arrives, so whatever may change it makes a new element.
+      key={[id, name, named ? "names" : (icons?.[id] ?? "")].join("\n")}
       ref={(element) => stage.hold(id, element)}
       type="button"
-      className="fm-organization-name"
+      className={named ? "fm-organization-name" : "fm-organization-icon"}
       data-organization={id}
+      aria-label={name}
       tabIndex={interactive ? 0 : -1}
       style={{ pointerEvents: interactive ? "auto" : "none" }}
       onPointerEnter={() => stage.rest(id)}
@@ -107,7 +140,19 @@ export function OrganizationNames({
       onFocus={() => stage.rest(id)}
       onBlur={() => stage.rest(null)}
     >
-      {name}
+      {named ? (
+        name
+      ) : (
+        <>
+          <ProjectIcon
+            name={name}
+            letters={groupInitials(name)}
+            hash={icons?.[id]}
+            size={SUN_ICON_PX}
+          />
+          <span className="fm-organization-icon-name">{name}</span>
+        </>
+      )}
     </button>
   ));
 }

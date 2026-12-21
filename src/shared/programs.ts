@@ -23,6 +23,10 @@ const programSchema = z.object({
   stop: z.string(),
   /** Why it is one to look at; empty when nothing is wrong. */
   problems: z.array(z.string()),
+  /** Whether it was running as the list asked; null where the list could not tell. An older home sends none. */
+  running: z.boolean().nullable().optional(),
+  /** What starts it: `scheduled`, `always` or `event`, or a later list's own word. An older home sends none. */
+  kind: z.string().optional(),
   /** Set when its computer did not answer, so the rest is what it last said. */
   last_seen: z.number().nullable(),
   parts: z.array(z.object({ key: z.string(), computer: z.string(), result: z.string() })),

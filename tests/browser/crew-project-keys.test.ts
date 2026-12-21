@@ -9,29 +9,33 @@ import { openSize, openWindow } from "./window";
 const projects = [
   { name: "zdata-ops", key: "ZDO" },
   { name: "wolframe", key: "WOLF" },
+  { name: "wide-web", key: "WWWW" },
   { name: "baby-project", key: "BAP", icon: true },
 ];
 
 const sun = (name: string) => {
   const found = document.querySelector<HTMLElement>(`[data-project-sun][aria-label="${name}"]`);
-  if (!found) return null;
-  const tile = found.querySelector<HTMLElement>(".fm-project-icon");
-  let inside = false;
-  if (tile && tile.tagName !== "IMG") {
-    const range = document.createRange();
-    range.selectNodeContents(tile);
-    const text = range.getBoundingClientRect();
-    const box = tile.getBoundingClientRect();
-    inside =
-      text.left >= box.left &&
-      text.right <= box.right &&
-      text.top >= box.top &&
-      text.bottom <= box.bottom;
-  }
-  return { words: tile?.textContent ?? null, picture: tile?.tagName === "IMG", inside };
+  const tile = found?.querySelector<HTMLElement>(".fm-project-icon");
+  if (!tile) return null;
+  const box = tile.getBoundingClientRect();
+  const size = [Math.round(box.width), Math.round(box.height)];
+  if (tile.tagName === "IMG") return { words: "", picture: true, size, clear: null };
+  const range = document.createRange();
+  range.selectNodeContents(tile);
+  const text = range.getBoundingClientRect();
+  return {
+    words: tile.textContent,
+    picture: false,
+    size,
+    /** The least air between the letters and the tile's outer edge, px. */
+    clear: Math.min(text.left - box.left, box.right - text.right),
+  };
 };
 
-test("a project without an icon shows its key on its tile, whole", async () => {
+// The captain, on INF-508's plan: "just smaller text to accommodate the same
+// size icon", and "slight padding on the letter icons. Maybe just four pixels
+// on each side", inside the tile's 1 px border.
+test("a project without an icon shows its key inside the picture's own square", async () => {
   const home = subscribed(await seededHome({ projects }));
   const bridge = fakeBridge(home);
   await openSize();
@@ -41,7 +45,11 @@ test("a project without an icon shows its key on its tile, whole", async () => {
   bridge.push("inf:tasks", board);
 
   await expect.poll(() => sun("baby-project")?.picture).toBe(true);
-  expect(sun("baby-project")?.words).toBe("");
-  expect(sun("zdata-ops")).toEqual({ words: "ZDO", picture: false, inside: true });
-  expect(sun("wolframe")).toEqual({ words: "WOLF", picture: false, inside: true });
+  expect(sun("baby-project")?.size).toEqual([30, 30]);
+  for (const { name, key } of projects.filter((project) => !project.icon)) {
+    const tile = sun(name);
+    expect(tile).toMatchObject({ words: key, picture: false, size: [30, 30] });
+    // Half a pixel is a letter's own edge blur.
+    expect(tile?.clear, key).toBeGreaterThan(4.5);
+  }
 });

@@ -620,6 +620,10 @@ A view posts the other Mac's card-worthy moments to this Mac's Notification Cent
 - That choice covers the notifications computers post, the first mate's own computer's and each view's; a phone follows only its own notification setting (`docs/phone-push.md`, "When the computer sends").
   A choice it could not ask about posts nothing.
 - A home built before the choice has only its switch, so a view reads it as Every card while that is on, and says to update that home when asked for priority cards only (`src/main/view/notificationCards.ts`).
+- A Mac shows none of them while Allow notifications is off for the app in System Settings, though Electron still says it can post.
+  Settings → General then says so under the choice, on the Mac whose window is open and whichever first mate it shows, with Open System Settings, which opens the app's page there (`NotificationsRefused.tsx`; `inf:app:notifications-refused`, `inf:app:open-notification-settings`).
+  The shell reads macOS's own answer, which never asks the person (`src/main/host/darwinNotificationSettings.ts`), as the section opens and each time the window comes back to the front; with the choice Off the line does not show.
+  A development or test run stands in the refusal with `INFINITARY_NOTIFICATIONS_REFUSED=1`.
 - What the view finds when it reads everything again - at its start, or after a reload - is old news, as restored cards are at a restart: it seeds from `inf:cards:list` and posts only what changes after.
 - A replay is news: a card that became ready while a dropped connection was being mended posts when its push arrives.
 

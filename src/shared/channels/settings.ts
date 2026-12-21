@@ -107,7 +107,9 @@ export const settingsChannels = {
   },
   // A project's icon (docs/crew-orbits.md, "Project suns",
   // `project-icons.md`): read by the hash the board names, and set or cleared
-  // from the picture's bytes or a file on the first mate's computer.
+  // from the picture's bytes or a file on the first mate's computer. A group's
+  // is set the same way under `groupIconKey` (`group-icons.md`), and its answer
+  // says whether it had one, since the projects list does not name every group.
   "inf:projects:icon": {
     effect: "read",
     surface: "core",
@@ -128,7 +130,12 @@ export const settingsChannels = {
         ])
         .nullable(),
     ]),
-    response: z.object({ id: z.string(), name: z.string(), cleared: z.boolean() }),
+    response: z.object({
+      id: z.string(),
+      name: z.string(),
+      cleared: z.boolean(),
+      had: z.boolean().optional(),
+    }),
   },
   // Project groups (docs/crew-orbits.md, "Project groups", `project-groups.md`):
   // every group with who is in it, what a change would do to who reads its

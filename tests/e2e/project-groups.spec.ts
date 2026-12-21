@@ -15,7 +15,8 @@ import { focusOn, pressKey, pressWindowKey, typeInto } from "./windowKeys";
  * The data is four projects with crew in a private home, one project of them
  * left out of the group. Who reads a rule is
  * `src/core/workspace/projectGroups.test.ts`'s; this holds the way there:
- * the group made in Settings reaches Home's ring and the Knowledge editor,
+ * the group made in Settings, and the icon chosen for it there ("Can we get
+ * project groups an icon as well?"), reach Home's ring and the Knowledge editor,
  * and a change to it says what it does before it is saved.
  */
 
@@ -24,6 +25,8 @@ const OUTSIDE = "wallet";
 const GROUP = "Home lab";
 const SPARE = "Spare";
 const RULE = "Deploy on green";
+/** The app's own icon, standing in for a picture someone chose. */
+const PICTURE = "packaging/build/linux-icons/256x256.png";
 
 const focused = (page: Page) => page.locator(":focus");
 
@@ -68,13 +71,27 @@ test("a group made by hand in Settings rings on Home, and a change to it lists i
       for (const project of MEMBERS) await addByKeys(page, project);
       await expect(page.locator("[data-group-member]")).toHaveCount(3);
       await pressKey(page.getByRole("button", { name: m.settingsProjectsFolderSave() }), "Enter");
-      await expect(line).toHaveText(`${GROUP}${m.settingsProjectsCount({ count: 3 })}`);
+      // Its letters stand in for the icon it does not have yet.
+      await expect(line).toHaveText(`HL${GROUP}${m.settingsProjectsCount({ count: 3 })}`);
       await expect(line).toBeFocused();
     });
 
     await test.step("Home rings the three under the group's name", async () => {
       await page.keyboard.press("Escape");
-      await expect(ring).toHaveText(GROUP);
+      await expect(ring).toHaveAccessibleName(GROUP);
+    });
+
+    await test.step("a picture chosen on the group's page saves at once and stands in the ring", async () => {
+      await openProjects();
+      await pressKey(line, "Enter");
+      const icon = page.locator("[data-project-icon-row]");
+      await focusOn(icon.getByRole("button", { name: m.settingsProjectsIconChange() }));
+      await icon.locator("input[type=file]").setInputFiles(PICTURE);
+      await expect(icon.locator("img")).toBeVisible();
+      await pressKey(page.locator("[data-project-back]"), "Enter");
+      await expect(line.locator("img")).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(ring.locator("img")).toBeVisible();
     });
 
     let rule = "";

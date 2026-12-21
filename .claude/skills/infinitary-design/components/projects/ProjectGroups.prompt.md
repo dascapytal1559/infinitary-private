@@ -2,7 +2,7 @@ Settings → Projects holds a Groups box under the projects list: collections of
 
 **The box.**
 The uppercase micro label "Groups", then one `--text-sm` `--fg-3` line saying what a group is, over a box like the projects list's own.
-One line per group, each a button the width of the box: an 18 px ring where a project's icon would be, so the names of both boxes line up, the group's name, then in quiet mono words how many projects and directions it holds ("5 projects · 3 directions"), and a chevron at the line's end.
+One line per group, each a button the width of the box: its icon at 18 px where a project's is, or its letters on the same tile, so the names of both boxes line up, the group's name, then in quiet mono words how many projects and directions it holds ("5 projects · 3 directions"), and a chevron at the line's end.
 Add group, a small secondary Button, ends the box.
 A first mate's computer too old to keep groups draws no box.
 
@@ -22,8 +22,12 @@ While that list is read again it dims once 100 ms pass, and Save waits for it.
 When the directions changed since the list was read, the new list shows with a line saying so, and nothing is saved.
 Cancel (ghost) and Save (primary) end the box; both, and Escape, go back to the list with focus on the group's line.
 
+**Its icon.**
+A saved group's page holds a second box with the project page's own icon row (`ProjectIconRow`): the icon or the letters at 30 px, a line saying where it shows, Change, and Remove once it has one.
+It saves at once, apart from the box above, which waits for Save.
+
 **Deleting.**
-A second box holds Delete this group.
+The last box holds Delete this group.
 While directions are kept for the group, Delete is disabled and the row says how many, with their titles folded under it.
 Otherwise it turns into one question with Cancel focused, listing any direction of a group around it that its projects stop reading.
 

@@ -159,6 +159,8 @@ public struct PhoneFact: Decodable, Sendable, Equatable, Identifiable {
     public let value: String
     public let lines: [String]?
     public let prompt: Bool?
+    /// Words of a computer's, such as a command or a path.
+    public let mono: Bool?
     public var id: String { term }
 }
 
@@ -346,6 +348,49 @@ public struct PhoneProjectsPage: Decodable, Sendable, Equatable {
     public let projects: [Project]
     public let empty: String?
     public let foot: String
+}
+
+/// Settings → Programs as the script answers it (docs/programs-list.md): the programs the person's computers run.
+public struct PhoneProgramsPage: Decodable, Sendable, Equatable {
+    public struct Row: Decodable, Sendable, Equatable, Identifiable {
+        public let id: String
+        public let name: String
+        public let mark: PhoneDotTone
+        /// The second line in its wordings, longest first: a row shows the first that fits.
+        public let lines: [String]
+    }
+    public struct Group: Decodable, Sendable, Equatable, Identifiable {
+        public let id: String
+        public let label: String
+        public let count: String
+        public let rows: [Row]
+        /// What the list says it never covers on that computer.
+        public let note: String?
+    }
+    public let summary: String
+    /// The Find field's words; nil before the computer's first reading.
+    public let find: String?
+    public let refresh: String
+    public let status: String
+    public let groups: [Group]
+    public let empty: String?
+}
+
+/// One program's page as the script answers it.
+public struct PhoneProgramPage: Decodable, Sendable, Equatable, Identifiable {
+    public struct Ask: Decodable, Sendable, Equatable {
+        public let label: String
+        public let draft: String
+    }
+    /// The script's answer, which names no program once the reading has none by that id.
+    struct Answer: Decodable { let program: PhoneProgramPage? }
+    public let id: String
+    public let title: String
+    public let mark: PhoneDotTone
+    public let state: String
+    public let reasons: [String]
+    public let facts: [PhoneFact]
+    public let ask: Ask
 }
 
 /// Settings → Runbooks as the script answers it.

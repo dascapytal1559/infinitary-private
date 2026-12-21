@@ -19,7 +19,7 @@ import { keepPictureFile } from "./pi/cardImages";
 import type { PiAuthService } from "./pi/piAuth";
 import { releaseNotesView } from "./releaseNotes/shown";
 import { loadCatalog, ReleaseNotesService } from "./releaseNotes/startup";
-import { bundledSource, recordLaunch } from "./releaseTracking";
+import { bundledSource, noteVersion, recordLaunch } from "./releaseTracking";
 import type { HomeRouting } from "./routing/homeRouting";
 import type { SharingService } from "./sharing/sharingService";
 import type { StandIns } from "./standIns";
@@ -161,12 +161,13 @@ export function startFirstLaunch(options: {
   const notesDir = host.app.packaged
     ? host.app.resourcesDir
     : (options.standIns.releaseNotesDir ?? null);
+  const version = notesDir ? noteVersion(notesDir, host.app.version) : host.app.version;
   const releaseNotes = notesDir
     ? new ReleaseNotesService(
         {
           settings,
           isOpen: (cardId) => supervisor.cards.has(cardId),
-          catalog: () => loadCatalog(notesDir, host.app.version),
+          catalog: () => loadCatalog(notesDir, version),
           createNote: (note, record) => {
             supervisor.cards.addRecordedFirstmateNote(note, record, { onTop: true });
             // What's new can open it now: the window and the Help menu look again.
@@ -188,7 +189,7 @@ export function startFirstLaunch(options: {
           githubSignedIn: () => new ForgeSignInStore(paths.forgesDir).present(GITHUB_COM),
           now,
         },
-        { version: host.app.version, source: bundledSource(notesDir, host.app.version) },
+        { version, source: bundledSource(notesDir, version) },
       )
     : null;
   const reconcileReleaseNotes = () => {

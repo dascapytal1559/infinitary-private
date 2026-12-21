@@ -5780,6 +5780,7 @@
 "settingsGeneralNotifyEvery" = "Todos os cartões";
 "settingsGeneralNotifyOff" = "Desativado";
 "settingsGeneralNotifyPriority" = "Só cartões com prioridade";
+"settingsGeneralNotifyRefused" = "O macOS está bloqueando as notificações do Infinitary neste computador. Ative Permitir notificações em Ajustes do Sistema, em Notificações, Infinitary.";
 "settingsGeneralPurge" = "Excluir dados das tarefas";
 "settingsGeneralPurgeButton" = "Excluir";
 "settingsGeneralPurgeConfirm" = "Confirmar exclusão";
@@ -6496,7 +6497,11 @@
 "settingsPrivateSitesLead" = "Sites da rede do seu escritório, da sua casa ou da sua VPN que os navegadores das tarefas podem abrir. A lista vale em todos os seus computadores.";
 "settingsPrivateSitesOpen" = "Site";
 "settingsPrivateSitesTitle" = "Sites privados";
+"settingsProgramsAbout" = "Sobre “%1$@”: ";
+"settingsProgramsAndMore" = "%1$@ e mais";
+"settingsProgramsAsk" = "Perguntar sobre isto";
 "settingsProgramsCommand" = "O que roda";
+"settingsProgramsComputerNotRead" = "Não foi possível ler por completo";
 "settingsProgramsComputerUnread" = "Não foi possível ler por completo: %1$@";
 "settingsProgramsFailed" = "Não foi possível ler a lista (%1$@).";
 "settingsProgramsFilter" = "Filtrar programas";
@@ -6508,6 +6513,9 @@
 "settingsProgramsNeverRead" = "Nunca lido";
 "settingsProgramsNextRun" = "Próxima execução";
 "settingsProgramsNoMatch" = "Nenhum programa encontrado.";
+"settingsProgramsNoneListed" = "Nenhum programa na lista.";
+"settingsProgramsNotReadYet" = "Ainda não lido";
+"settingsProgramsNotRunning" = "Não está em execução";
 "settingsProgramsNothingToLookAt" = "nada para verificar";
 "settingsProgramsParts" = "Partes";
 "settingsProgramsProject" = "Projeto";
@@ -6515,9 +6523,12 @@
 "settingsProgramsReading" = "Lendo…";
 "settingsProgramsRefresh" = "Atualizar";
 "settingsProgramsResult" = "Último resultado";
+"settingsProgramsRunning" = "Em execução";
 "settingsProgramsShowKept" = "Mostrar em Automação";
 "settingsProgramsStop" = "Para parar ou remover";
 "settingsProgramsToLookAt" = "Para verificar";
+"settingsProgramsWaitsForEvent" = "Aguardando seu evento";
+"settingsProgramsWaitsForRun" = "Aguardando a próxima execução";
 "settingsProjectsAccounts" = "Contas";
 "settingsProjectsAccountsDescription" = "As contas em que o trabalho deste projeto pode rodar. Mude o “Usar em” de uma conta em Ajustes → Inteligência.";
 "settingsProjectsAccountsLine" = "Contas: %1$@";
@@ -6638,6 +6649,7 @@
 "settingsProjectsGroupDeleteAsk" = "Excluir %1$@?";
 "settingsProjectsGroupDeleteConfirm" = "Excluir";
 "settingsProjectsGroupDeleteLine" = "Os projetos ficam como estão, sem este anel na página inicial.";
+"settingsProjectsGroupIconDescription" = "Aparece no meio do anel deste grupo na página inicial quando Rótulos de projeto está em Ícones.";
 "settingsProjectsGroupLeft" = "Não está mais na organização. Ele lê as diretrizes até você responder ao cartão sobre isso.";
 "settingsProjectsGroupNameDescription" = "Seu projeto mantém a chave %1$@ e o histórico. Cada repositório mantém o próprio nome.";
 "settingsProjectsGroupNameLabel" = "Nome do grupo";

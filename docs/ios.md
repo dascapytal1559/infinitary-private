@@ -598,7 +598,7 @@ Each row has its name, one current-state line and a chevron, with no icon save t
 The computer's row says its reach and, while the phone keeps other computers, how many (`phoneSettingsMoreComputers`); Notifications says On or Off, and Secrets approvals On, Off, Confirm on the computer or Set up approvals again.
 The computer's page holds, under its computers, what this phone can do there and that the conversation stays on the computer, then Infinitary on the computer with its update, then Tailscale in this app.
 Appearance holds Theme, Text size, Language, Swipe to decide, Group crew animation and, on a device that folds, Split at the fold, each this device's own; Integrations holds Google on the computer it controls (below); Secrets approvals holds the existing Approves secret uses switch while the computer offers it.
-Projects, Intelligence, Runbooks, Usage and Automation are the computer's own pages ("Settings pages in the computer's words", below); Features is the fork's list from the computer's build ("Settings → Features", below), and Knowledge is the computer's knowledge browser ("Knowledge in Settings", below), both under First mate.
+Projects, Intelligence, Runbooks, Usage and Automation are the computer's own pages ("Settings pages in the computer's words", below); Programs is the computer's programs list ("Settings → Programs", below), Knowledge is the computer's knowledge browser ("Knowledge in Settings", below) and Features is the fork's list from the computer's build ("Settings → Features", below), all three under First mate.
 Back goes one page back, from a page under a section to that section and from a section to the list on that section's side; Command-[ and Esc go back as it does, while Esc in a text field, such as the message box under the card, stays with that field; and the minus or Shift-Command-M takes the card off Home from any page.
 The list starts focused on its first row, the computer's; up and down move among the rows and Return or Space opens the focused section, with native keyboard focus on its controls.
 The row a key moves to scrolls into view where the list is longer than the card.
@@ -766,7 +766,10 @@ By project, the first mate's ring takes the middle project's name while its crew
 The middle project is the one project of the person's own with crew, else the phone's own project focus ("The project filter" below), as the window's focus on the desktop; a summary's light falls on its computer's crew, while the focus alone still lights its project, as on the desktop.
 Each project group shows its sun at its center in place of a name under it (`docs/crew-orbits.md`, "Project suns"): `PhoneSceneSuns` draws it between the far and near crew, reading each icon once by its hash (`inf:projects:icon`), and a press on it opens the group's preview, with the project's name as its accessibility label.
 Project labels, under Group crew animation in Settings → Appearance and shown when it is, puts each project's name where its sun's icon is (**Names**) or keeps the icon (**Icons**, the default); it is this device's own too (`PhoneProjectLabels`), and the sun's press is as wide as the name.
-Two or more projects of one project group with crew take one place in the row, ringed round the group's name (`docs/crew-orbits.md`, "Project groups"; `PhoneSceneRoster.Organization`): a press on the name lights their crew alone, and a second press lights everyone again.
+Two or more projects of one project group with crew take one place in the row, ringed round the group's icon or its letters, or its name on Names (`docs/crew-orbits.md`, "Project groups"; `PhoneSceneRoster.Organization`): a press on it lights their crew alone and shows an icon's name under it, and a second press lights everyone again.
+That ring lies on the crew's tilted plane and turns in place, 2.625 degrees a second, while the group keeps its place in the row (`PhoneCrewGroups.onRing` and `turn`, `PhoneSceneMotion.turned`): each project's sun, its press and its VoiceOver element travel with it, and Reduce Motion holds it still.
+A phone has no ring round the first mate, so nothing in its row grows or fades with depth.
+The phone sets no group's icon.
 
 The phone draws the desktop's orbits at `PhoneSceneRoster.ringScale`, derived so that eight crewmates on the first orbit stay inside the narrowest portrait iPhone (375 points), the captain's ask.
 Crew glyphs start at the desktop's size and shrink with a full galaxy arm: home's crowded glyph (`PLANES_GLYPH_PX`), and in another computer's cluster the smaller glyph `CLUSTER_LAYOUT` names, smaller again once that cluster holds more than its `crowdedCrew` (INF-1854).
@@ -904,6 +907,7 @@ A tile opens its card on Home: one on the stage comes forward, one put aside com
 Reading the Conversation sends nothing; with a computer that refuses the read it shows the last turn's two messages and says only those could be read.
 Its component owns messages and photos; the shared shell places it at the foot of Home, or at the top while Apple Pencil is in use on an iPad (the Pencil paragraph under "Native shell").
 A send carries the visible entry’s `visibleCardId`, `pastCardId` or `taskId` through the published conversation request as a hint, never as the message’s topic.
+A message sent while the Settings card is in front also carries its page and open item (`settings`; "Settings on Home").
 The native multiline field uses the keyboard’s own dictation; Infinitary adds no speech model, and asks for the microphone only for a call with the first mate.
 While the box is empty, Send's place holds Call (`call-start`, ⌥⌘C) for a computer whose build offers calls, and during a call the box grows by the call's row, with ⌥⌘C to end it and ⌥⌘U to mute (`docs/live-voice.md`, "From a phone"; `PhoneCallViews.swift`).
 Both keys are UIKit key commands on the window's root view controller that never repeat (`PhoneCallKeys`), as the pager's are, because a SwiftUI shortcut on one of the box's buttons reaches the keyboard only while the box holds focus.
@@ -1232,6 +1236,12 @@ The minus and Shift-Command-M take it off Home, and it keeps its section, the pa
 Typing in the message box shrinks the card to the room above the box and the keyboard; a field on one of its pages, such as a project's own cost amount, lifts the card above the keyboard while the message box and pager step aside, as a panel card's field does.
 An iPad on its side shows it on the stage beside the sidebar with Maximize card, as any card.
 System dialogs, such as Leave and Forget on Your computer, Add another computer's ways, a sign-in's browser and Tailscale's, present over it; Leave, Forget and a chosen way take the card off Home.
+While it is in front, a message carries the page it shows and the id of the automation, project, program, rule, concept or finding open on it, as the desktop's does (`settings` on `inf:converse`; `docs/composer.md`, "What is on screen"; `PhoneOnScreen` in the kit).
+Settings' list and this device's own sections (Notifications, Appearance, Secrets approvals and About) carry nothing; Integrations and every other page of the computer's carry the page alone, by the desktop's id for it (Your computer is `devices`).
+Knowledge's item comes from the browser's kept place and the page's width, which decides whether its inspector shows, and its title from the inspector's own read; until that answers the page goes alone.
+The message box names what will go, On screen: and the page and item, over the photos once there are words or a photo, or beside them on an iPhone on its side (`PhoneOnScreenLabel`); its cross takes it off that message, and from a keyboard Tab in the field rings the cross, Return or Space presses it, and Tab goes on to the photos.
+Reading only, where words alone go, the box names nothing.
+`PhoneOnScreenTests` holds what is named and when a label taken off comes back; the panels part sends a message over an open rule, one with its label taken off and one with Settings hidden, and reads what the computer took.
 `PhoneSettingsCardTests` holds the one card, its doors and its kept place; the settings-pages part sees it on Home with the box, typing, a page's field, the minus and the gear's return at the kept scroll place, and an iPad's side layout.
 
 ## Knowledge in Settings
@@ -1322,6 +1332,25 @@ Writing a runbook and opening its folder stay on the computer.
 
 Every row and control on these pages is a keyboard stop (`PhoneStopsPage`): the up and down arrows and Tab walk them and keep the one under the ring in view, Return or Space presses it, the left and right arrows step a choice, and Esc or Command-[ goes back one page.
 `tests/phone-settings-pages.test.ts` builds every page from a stand-in computer's answers, read as a paired phone reads them, with the committed script; `phonePages.test.ts` owns the grouping by computer; and the settings-pages part of the phone check drives the pages on a home that holds accounts, rules, usage, projects and runbooks (`tests/helpers/phoneSettings.ts`).
+
+## Settings → Programs
+
+Programs, marked Fork, is Settings → Programs of the computer the phone controls, read only (`docs/programs-list.md`).
+It reads `inf:programs:list`, and `programsPage` and `programPage` (`phonePages.ts`) word it from the rules the desktop's section uses, so both show the same programs, times and reasons (`PhoneSettings`, `PhoneProgramsPage.swift`).
+As Settings opens, the phone reads what the computer already holds, which runs nothing there; opening Programs, and the computer coming back into reach while it is open, has the computer run its list once.
+Until the computer has a reading the section's line says Not read yet, and a computer with no list installed leaves the section off Settings.
+
+The page is a Find field, a line saying how old the reading is, what there is to look at, then one group per computer with its count.
+A row is always two lines: its mark and name, then the reason on a program to look at, and otherwise its schedule, led by Running, Not running or Last seen where that is its state.
+The computer sends a line in the wordings it may take, whole, its first part and "and more", then its first part, and the row draws the longest that fits; VoiceOver hears the whole line.
+A mark is a diamond on what there is to look at, a filled dot on a program that runs and a ring on one at rest.
+A computer that could not be read is a row among those to look at, and its page says why.
+
+A row opens the program's page: its state, schedule and computer, each reason whole, then what the list says it is for, what runs, its last and next run, last result, parts, log and how to stop it, as text to copy.
+Ask about this starts a message about it in the message box and sends nothing.
+Refresh, in the card's title row, and Command-R have the computer run its list again; the list stays as it was and cannot be pressed until the answer, and past a tenth of a second it goes faint and a ring turns in Refresh's place.
+A list that fails, and a computer out of reach, leave the last reading up and say so on the line under Find; out of reach, Refresh waits for the computer.
+Android has no such page.
 
 ## Settings → Features
 

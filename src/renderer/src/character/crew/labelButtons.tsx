@@ -47,7 +47,8 @@ export function writeLabelButton(
   if (element.parentElement) {
     writeStyle(element.parentElement, "opacity", String(cm.unfold));
     // Two places, or every frame would restyle every label.
-    writeStyle(element.parentElement, "--crew-label-depth", cm.alpha.toFixed(2));
+    const depth = cm.alpha / (cm.groupLight ?? 1);
+    writeStyle(element.parentElement, "--crew-label-depth", depth.toFixed(2));
   }
   return hidden;
 }

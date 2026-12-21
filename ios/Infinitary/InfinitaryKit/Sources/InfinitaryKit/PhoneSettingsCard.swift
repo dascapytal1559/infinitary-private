@@ -7,12 +7,12 @@ import Foundation
 public struct PhoneSettingsCard: Sendable, Equatable {
     /// Settings' sections in the list's order: the computer's under First mate, then this device's own.
     public enum Section: String, CaseIterable, Sendable {
-        case computer, projects, intelligence, runbooks, usage, automation, knowledge, features, integrations
+        case computer, projects, intelligence, runbooks, usage, automation, programs, knowledge, features, integrations
         case notifications, appearance, approvals, about
 
         public var side: Side {
             switch self {
-            case .computer, .projects, .intelligence, .runbooks, .usage, .automation, .knowledge, .features, .integrations: .computer
+            case .computer, .projects, .intelligence, .runbooks, .usage, .automation, .programs, .knowledge, .features, .integrations: .computer
             case .notifications, .appearance, .approvals, .about: .phone
             }
         }
@@ -21,8 +21,8 @@ public struct PhoneSettingsCard: Sendable, Equatable {
     /// Whose settings the list shows: the computer's, under the switch's First mate, or this device's own.
     public enum Side: Hashable, Sendable { case computer, phone }
 
-    /// A page opened inside a section: an automation, its review, a project.
-    public enum Page: Hashable, Sendable { case rule(String), review(String), project(String) }
+    /// A page opened inside a section: an automation, its review, a project, a program.
+    public enum Page: Hashable, Sendable { case rule(String), review(String), project(String), program(String) }
 
     /// What a door asks of Settings.
     public enum Ask: Equatable, Sendable {
@@ -76,6 +76,7 @@ public struct PhoneSettingsCard: Sendable, Equatable {
             switch place.detail {
             case .rule(let id): open(.rule(id))
             case .project(let id): open(.project(id))
+            case .program(let id): open(.program(id))
             case .knowledge(let item): knowledgeAsks += 1; knowledgeItem = item
             case nil: if opening == .knowledge { knowledgeAsks += 1; knowledgeItem = nil }
             }
@@ -126,6 +127,7 @@ public struct PhoneSettingsCard: Sendable, Equatable {
         case .rule(let id)?: return "\(section.rawValue)/rule/\(id)"
         case .review(let id)?: return "\(section.rawValue)/review/\(id)"
         case .project(let id)?: return "\(section.rawValue)/project/\(id)"
+        case .program(let id)?: return "\(section.rawValue)/program/\(id)"
         case nil: return section.rawValue
         }
     }

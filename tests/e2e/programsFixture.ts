@@ -21,10 +21,17 @@ function install(homeDir: string, script: string): void {
   chmodSync(listIn(homeDir), 0o755);
 }
 
-/** Installs the list, or has it print something else from now on. */
-export function installProgramsList(homeDir: string, change: Partial<ProgramsReading> = {}): void {
+/**
+ * Installs the list, or has it print something else from now on, after the
+ * seconds a list that asks other computers takes.
+ */
+export function installProgramsList(
+  homeDir: string,
+  change: Partial<ProgramsReading> = {},
+  seconds = 0,
+): void {
   const read_at = Date.now() / 1000 - 3 * 3600 - 60;
-  install(homeDir, 'exec cat "$(dirname "$0")/reading.json"');
+  install(homeDir, `sleep ${seconds}\nexec cat "$(dirname "$0")/reading.json"`);
   writeFileSync(
     join(homeDir, ".local/share/programs/reading.json"),
     JSON.stringify({ ...READING, read_at, ...change }),

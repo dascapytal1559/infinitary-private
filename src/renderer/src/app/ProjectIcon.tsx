@@ -1,5 +1,5 @@
 import { projectInitial } from "@shared/projectIcon";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./ProjectIcon.css";
 
 // A hash names one picture for good, so each is read once per window.
@@ -20,20 +20,24 @@ function pictureOf(hash: string): Promise<string | null> {
   return read;
 }
 
+/** A tile's letters at 30 px, by how many there are, and the air they keep inside its border each side. */
+const TILE = { px: 30, borderPx: 1, clearPx: 4, letterPx: [14, 14, 11, 8.5] } as const;
+
 /**
- * A project's icon (docs/crew-orbits.md, "Project suns"), or its key (else its
- * initial) on a quiet tile while it has none or its picture is not read yet.
- * The tile widens past `size` to hold a key of up to four letters at the
- * initial's size. Decorative: the holder names the project.
+ * A project's or a project group's icon (docs/crew-orbits.md, "Project suns"),
+ * or its `letters` (else the name's initial) on a quiet tile while it has none
+ * or its picture is not read yet. The tile is the picture's own square, and
+ * its letters shrink with their count to fit it. Decorative: the holder names
+ * what it stands for.
  */
 export function ProjectIcon({
   name,
-  projectKey,
+  letters,
   hash,
   size,
 }: {
   name: string;
-  projectKey?: string;
+  letters?: string;
   hash: string | undefined;
   size: number;
 }) {
@@ -58,18 +62,51 @@ export function ProjectIcon({
       draggable={false}
     />
   ) : (
+    <LetterTile letters={letters ?? projectInitial(name)} size={size} borderRadius={borderRadius} />
+  );
+}
+
+function LetterTile({
+  letters,
+  size,
+  borderRadius,
+}: {
+  letters: string;
+  size: number;
+  borderRadius: number;
+}) {
+  const words = useRef<HTMLSpanElement>(null);
+  const scale = size / TILE.px;
+  const count = Math.min(Array.from(letters).length, TILE.letterPx.length);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: new letters are measured again
+  useLayoutEffect(() => {
+    const word = words.current;
+    const tile = word?.parentElement;
+    if (!word || !tile) return;
+    const fit = () => {
+      word.style.fontSize = "";
+      // Shares of the tile, since the crew scene draws it under a scale of its own.
+      const share = word.getBoundingClientRect().width / tile.getBoundingClientRect().width;
+      const room = 1 - (2 * (TILE.borderPx + TILE.clearPx * scale)) / size;
+      if (share > room) word.style.fontSize = `${room / share}em`;
+    };
+    fit();
+    // The first letters a window draws may stand in another face until its own is read.
+    void document.fonts.ready.then(fit);
+  }, [letters, size, scale]);
+  return (
     <span
-      className="fm-project-icon fm-project-icon-initial"
+      className="fm-project-icon fm-project-icon-letters"
       aria-hidden="true"
       style={{
-        minWidth: size,
+        width: size,
         height: size,
-        paddingInline: Math.round(size * 0.2),
         borderRadius,
-        fontSize: Math.round(size * 0.47),
+        fontSize: (TILE.letterPx[count - 1] ?? TILE.letterPx[0]) * scale,
+        letterSpacing: count === TILE.letterPx.length ? "-0.06em" : undefined,
       }}
     >
-      {projectKey ?? projectInitial(name)}
+      <span ref={words}>{letters}</span>
     </span>
   );
 }

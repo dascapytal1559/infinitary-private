@@ -268,8 +268,11 @@ describe("the program on the orbit", () => {
     }
     // The ring line passes round the mark, nearer on its lower half.
     const line = program?.rings[0] ?? [];
-    expect(line.some((p) => p.near)).toBe(true);
-    expect(line.some((p) => !p.near)).toBe(true);
+    const [nearest] = [...line].sort((a, b) => b.near - a.near);
+    const [farthest] = [...line].sort((a, b) => a.near - b.near);
+    expect([nearest?.near, farthest?.near]).toEqual([1, 0]);
+    expect(nearest?.y).toBeGreaterThan(program?.y ?? Number.NaN);
+    expect(farthest?.y).toBeLessThan(program?.y ?? Number.NaN);
     // Without their parent the same two crewmates keep their slots.
     const plain = adaptive();
     seedCrew(

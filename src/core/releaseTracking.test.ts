@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
-import { bundledSource, recordLaunch } from "./releaseTracking";
+import { bundledSource, noteVersion, recordLaunch } from "./releaseTracking";
 import { openInMemoryDatabase } from "./storage/db";
 import { SettingsStore } from "./storage/settingsStore";
 
@@ -112,14 +112,14 @@ describe("the profile classification", () => {
   });
 });
 
-describe("the bundled source", () => {
-  function resources(catalog: unknown): string {
-    const dir = scratchDir("infinitary-bundled-notes-");
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(join(dir, "release-notes.json"), JSON.stringify(catalog));
-    return dir;
-  }
+function resources(catalog: unknown): string {
+  const dir = scratchDir("infinitary-bundled-notes-");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "release-notes.json"), JSON.stringify(catalog));
+  return dir;
+}
 
+describe("the bundled source", () => {
   it("reads the source commit only from a catalog for the running version", () => {
     const dir = resources({ release: { version: "0.1.28-alpha.3", sourceCommit: SOURCE } });
     expect(bundledSource(dir, "0.1.28-alpha.3")).toBe(SOURCE);
@@ -129,5 +129,22 @@ describe("the bundled source", () => {
   it("is null when the build carries no readable catalog", () => {
     expect(bundledSource(scratchDir("infinitary-bundled-none-"), "0.1.28")).toBeNull();
     expect(bundledSource(resources("not an object"), "0.1.28")).toBeNull();
+  });
+});
+
+// The captain's ask for a change log on the first start of each build: every fork build of one
+// upstream release reports the same version, so only its catalog tells it from the last one.
+describe("the version a build's note goes by", () => {
+  it("is the catalog's when that is the app's version with a commit behind it", () => {
+    const dir = resources({ release: { version: "0.8.19+beb161e", sourceCommit: SOURCE } });
+    expect(noteVersion(dir, "0.8.19")).toBe("0.8.19+beb161e");
+  });
+
+  it.each([
+    { carries: "a placeholder", catalog: { schema: 1, unavailable: "A development build." } },
+    { carries: "another version's catalog", catalog: { release: { version: "0.8.18+beb161e" } } },
+    { carries: "an unreadable version", catalog: { release: { version: "0.8.19+" } } },
+  ])("is the app's own when the build carries $carries", ({ catalog }) => {
+    expect(noteVersion(resources(catalog), "0.8.19")).toBe("0.8.19");
   });
 });

@@ -7181,6 +7181,7 @@
     <string name="settingsGeneralNotifyEvery">Все карточки</string>
     <string name="settingsGeneralNotifyOff">Выкл.</string>
     <string name="settingsGeneralNotifyPriority">Только приоритетные карточки</string>
+    <string name="settingsGeneralNotifyRefused">macOS блокирует уведомления Infinitary на этом компьютере. Включите «Допуск уведомлений» в Системных настройках › Уведомления › Infinitary.</string>
     <string name="settingsGeneralPurge">Безвозвратно удалить данные задач</string>
     <string name="settingsGeneralPurgeButton">Удалить безвозвратно</string>
     <string name="settingsGeneralPurgeConfirm">Подтвердить удаление</string>
@@ -7999,10 +8000,20 @@
     <string name="settingsPrivateSitesLead">Сайты в вашей офисной, домашней сети или в сети VPN, которые могут открывать браузеры задач. Список действует на всех ваших компьютерах.</string>
     <string name="settingsPrivateSitesOpen">Сайт</string>
     <string name="settingsPrivateSitesTitle">Частные сайты</string>
+    <string name="settingsProgramsAbout">О «%1$s»:\u0020</string>
+    <string name="settingsProgramsAndMore">%1$s и другое</string>
+    <string name="settingsProgramsAsk">Спросить об этом</string>
     <string name="settingsProgramsCommand">Что запускается</string>
+    <string name="settingsProgramsComputerNotRead">Не удалось прочитать полностью</string>
     <string name="settingsProgramsComputerUnread">Не удалось прочитать полностью: %1$s</string>
     <string name="settingsProgramsFailed">Не удалось прочитать список (%1$s).</string>
     <string name="settingsProgramsFilter">Фильтр программ</string>
+    <plurals name="settingsProgramsFind">
+        <item quantity="one">Найти в %1$s программе</item>
+        <item quantity="few">Найти в %1$s программах</item>
+        <item quantity="many">Найти в %1$s программах</item>
+        <item quantity="other">Найти в %1$s программы</item>
+    </plurals>
     <string name="settingsProgramsFine">Проверять нечего</string>
     <string name="settingsProgramsLastRead">Последнее чтение: %1$s.</string>
     <string name="settingsProgramsLastRun">Последний запуск</string>
@@ -8011,6 +8022,9 @@
     <string name="settingsProgramsNeverRead">Ещё не читался</string>
     <string name="settingsProgramsNextRun">Следующий запуск</string>
     <string name="settingsProgramsNoMatch">Подходящих программ нет.</string>
+    <string name="settingsProgramsNoneListed">В списке нет программ.</string>
+    <string name="settingsProgramsNotReadYet">Ещё не прочитано</string>
+    <string name="settingsProgramsNotRunning">Не работает</string>
     <string name="settingsProgramsNothingToLookAt">проверять нечего</string>
     <string name="settingsProgramsParts">Части</string>
     <string name="settingsProgramsProject">Проект</string>
@@ -8018,6 +8032,7 @@
     <string name="settingsProgramsReading">Чтение…</string>
     <string name="settingsProgramsRefresh">Обновить</string>
     <string name="settingsProgramsResult">Последний результат</string>
+    <string name="settingsProgramsRunning">Работает</string>
     <string name="settingsProgramsShowKept">Показать в разделе «Автоматизация»</string>
     <string name="settingsProgramsStop">Как остановить или удалить</string>
     <string name="settingsProgramsToLookAt">Нужно проверить</string>
@@ -8027,6 +8042,8 @@
         <item quantity="many">%1$s нужно проверить</item>
         <item quantity="other">%1$s нужно проверить</item>
     </plurals>
+    <string name="settingsProgramsWaitsForEvent">Ждёт своего события</string>
+    <string name="settingsProgramsWaitsForRun">Ждёт следующего запуска</string>
     <string name="settingsProjectsAccounts">Аккаунты</string>
     <string name="settingsProjectsAccountsDescription">Аккаунты, на которых может выполняться работа этого проекта. Изменить «Использовать в» для аккаунта можно в разделе «Настройки → Интеллект».</string>
     <string name="settingsProjectsAccountsLine">Аккаунты: %1$s</string>
@@ -8195,6 +8212,7 @@
         <item quantity="other">В ней %1$s указания. Сначала попросите старпома перенести или отозвать их.</item>
     </plurals>
     <string name="settingsProjectsGroupDeleteLine">Её проекты останутся как есть, только без этого кольца на главной странице.</string>
+    <string name="settingsProjectsGroupIconDescription">Показывается в центре кольца этой группы на главной странице, когда для меток проектов выбраны значки.</string>
     <plurals name="settingsProjectsGroupInner">
         <item quantity="one">Группа, %1$s проект. То, что войдёт в неё, войдёт и сюда.</item>
         <item quantity="few">Группа, %1$s проекта. То, что войдёт в неё, войдёт и сюда.</item>

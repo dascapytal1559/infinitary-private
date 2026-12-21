@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { changeBase, onlyOnLocalMain } from "../scripts/check-changed.ts";
+import { changeBase, leftForkMain } from "../scripts/check-changed.ts";
 import { scratchDir } from "./helpers/scratchDirs";
 
 /**
@@ -130,24 +130,32 @@ describe("the base pnpm check:changed measures from", () => {
 
 /**
  * INF-402's approved plan, "Stop release notes and help-site pages for fork
- * changes": a change that lands on the fork's local main is asked for no
- * release note, and one offered upstream or through origin still is.
+ * changes": a change that lands on the fork's main is asked for no release
+ * note, and one offered upstream still is.
  */
 describe("the changes pnpm check:changed asks a release note of", () => {
-  it("asks none of a branch cut from a main only this copy holds", () => {
+  // INF-539: the fork's main is pushed to origin after each merge, and the check
+  // asked a note of every branch cut from a commit already pushed.
+  it.each([
+    ["not pushed yet", false],
+    ["already pushed to origin", true],
+  ])("asks none of a branch cut from the fork's main, %s", (_, pushed) => {
     const { root, git, own } = project();
+    own("FORK.md");
     const landed = own("src/core/landed.ts");
+    if (pushed) git("push", "-q", "origin", "main");
     git("checkout", "-q", "-b", "inf/own");
     own("src/core/own.ts");
-    expect(onlyOnLocalMain(landed, join(root, "work"))).toBe(true);
+    expect(git("rev-parse", "origin/main") === landed).toBe(pushed);
+    expect(leftForkMain(landed, join(root, "work"))).toBe(true);
   });
 
-  it("asks one of a branch cut from origin's main", () => {
+  it("asks one of a branch cut from origin's main where origin is upstream's", () => {
     const { root, git, own, main } = project();
-    own("src/core/landed.ts");
+    own("FORK.md");
     git("checkout", "-q", "-b", "inf/own", "origin/main");
     own("src/core/own.ts");
-    expect(onlyOnLocalMain(main, join(root, "work"))).toBe(false);
+    expect(leftForkMain(main, join(root, "work"))).toBe(false);
   });
 
   it("asks one of a branch cut from upstream's main, which the local main has merged", () => {
@@ -162,11 +170,11 @@ describe("the changes pnpm check:changed asks a release note of", () => {
     );
     git("remote", "add", "upstream", maker);
     git("fetch", "-q", "upstream");
-    own("src/core/landed.ts");
+    own("FORK.md");
     git("merge", "-q", "--no-ff", "-m", "chore: sync", "upstream/main");
     git("checkout", "-q", "-b", "inf/offered", "upstream/main");
     own("src/core/own.ts");
-    expect(onlyOnLocalMain(upstreams, join(root, "work"))).toBe(false);
+    expect(leftForkMain(upstreams, join(root, "work"))).toBe(false);
   });
 
   it("asks one of a branch rebuilt on a batch's version, which no main holds", () => {
@@ -174,6 +182,6 @@ describe("the changes pnpm check:changed asks a release note of", () => {
     git("fetch", "-q", "origin", "infinitary-batch/b1");
     git("checkout", "-q", "-b", "inf/on-batch", "origin/infinitary-batch/b1");
     own("src/core/own.ts");
-    expect(onlyOnLocalMain(batch, join(root, "work"))).toBe(false);
+    expect(leftForkMain(batch, join(root, "work"))).toBe(false);
   });
 });

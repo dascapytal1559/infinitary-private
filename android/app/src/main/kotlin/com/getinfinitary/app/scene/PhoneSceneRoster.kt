@@ -108,12 +108,15 @@ class PhoneSceneRoster(
         val share: Double,
         val radius: Double,
         var x: Double = 0.0,
-        /** How far under the row's middle it stands: its place on its organization's ring, zero for every other group. */
-        var y: Double = 0.0,
+        /** Its place on its organization's ring, which turns round `x`; null for every other group, which stands at `x`. */
+        var seat: Seat? = null,
     ) {
         /** Its group's reach from its center: its orbits, and its stars when it has any, which hang past them. */
         val extent get() = max(radius, skyReach)
     }
+
+    /** A place on an organization's ring: the ring's radius along its plane, and the angle before it turns. */
+    data class Seat(val ring: Double, val angle: Double)
 
     /**
      * A project group with two or more projects' crews here (docs/crew-orbits.md, "Project groups"): they share one
@@ -222,16 +225,13 @@ class PhoneSceneRoster(
      * and how far out, which the next roster keeps.
      */
     val sides: Map<String, Double>
-        get() {
-            val middles = organizations.associate { it.id to it.x }
-            return computers.filter { it.id != "home" }.associate { computer ->
-                val unit = units[computer.id] ?: computer.id
-                unit to (middles[unit] ?: computer.x) - homeX
-            }
-        }
+        get() = computers.filter { it.id != "home" }.associate { (units[it.id] ?: it.id) to it.x - homeX }
 
-    /** Where a group's crew circle. */
-    fun center(computer: Computer) = Pt(computer.x, height / 2 + computer.y)
+    /** Where a group's crew circle once the groups' rings have turned for `turned` seconds (`PhoneSceneMotion`). */
+    fun center(computer: Computer, turned: Double): Pt {
+        val at = computer.seat?.let { PhoneCrewGroups.onRing(it.angle + PhoneCrewGroups.turn(turned), it.ring).point } ?: Pt.ZERO
+        return Pt(computer.x + at.x, height / 2 + at.y)
+    }
 
     init {
         val all = allTasks
@@ -291,17 +291,17 @@ class PhoneSceneRoster(
         val reach = HashMap<String, Double>(); val shared = LinkedHashMap<String, Organization>()
         for ((unit, list) in members) {
             list.sortBy { computer -> before.indexOf(computer.id).let { if (it < 0) before.size else it } }
-            val ring = PhoneCrewGroups.organizationRing(list.map { it.extent }, PhoneCrewGroups.ORGANIZATION_GAP * ringScale)
+            val ring = PhoneCrewGroups.organizationRing(list.map { it.extent }, ringScale)
             reach[unit] = ring.reach
             val name = plan?.first?.groups.orEmpty().firstOrNull { it.unit == unit }?.organization
             if (list.size < 2 || name == null) continue
             shared[unit] = Organization(unit, name, list.map { it.id }, ring.ring, ring.reach, ring.below)
-            for ((computer, at) in list.zip(ring.at)) { computer.x = at.x; computer.y = at.y }
+            for ((computer, angle) in list.zip(ring.angles)) computer.seat = Seat(ring.ring, angle)
         }
         organizations = shared.values.toList()
         fun settle(unit: String, x: Double) {
             shared[unit]?.x = x
-            for (computer in members[unit].orEmpty()) computer.x += x
+            for (computer in members[unit].orEmpty()) computer.x = x
         }
         fun half(unit: String) = (reach[unit] ?: 0.0) + 40
         var left = -(computers[0].extent + 40); var right = computers[0].extent + 40

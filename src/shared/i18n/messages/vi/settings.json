@@ -1063,6 +1063,7 @@
   "settingsGeneralNotifyEvery": "Mọi thẻ",
   "settingsGeneralNotifyOff": "Tắt",
   "settingsGeneralNotifyPriority": "Chỉ thẻ ưu tiên",
+  "settingsGeneralNotifyRefused": "macOS đang chặn thông báo của Infinitary trên máy tính này. Hãy bật Cho phép thông báo trong Cài đặt hệ thống, mục Thông báo, Infinitary.",
   "settingsGeneralPurge": "Xóa sạch dữ liệu tác vụ",
   "settingsGeneralPurgeButton": "Xóa sạch",
   "settingsGeneralPurgeConfirm": "Xác nhận xóa sạch",
@@ -1847,10 +1848,18 @@
   "settingsPrivateSitesLead": "Các trang trong mạng văn phòng, gia đình hoặc VPN mà trình duyệt tác vụ được phép mở. Danh sách này áp dụng trên tất cả máy tính của bạn.",
   "settingsPrivateSitesOpen": "Trang web",
   "settingsPrivateSitesTitle": "Trang riêng tư",
+  "settingsProgramsAbout": "Về “{name}”: ",
+  "settingsProgramsAndMore": "{first} và thêm nữa",
+  "settingsProgramsAsk": "Hỏi về mục này",
   "settingsProgramsCommand": "Lệnh được chạy",
+  "settingsProgramsComputerNotRead": "Không thể đọc đầy đủ",
   "settingsProgramsComputerUnread": "Không thể đọc đầy đủ: {why}",
   "settingsProgramsFailed": "Không thể đọc danh sách lúc {time}.",
   "settingsProgramsFilter": "Lọc chương trình",
+  "settingsProgramsFind": {
+    "plural": "count",
+    "other": "Tìm trong {count} chương trình"
+  },
   "settingsProgramsFine": "Không có gì cần xem",
   "settingsProgramsLastRead": "Đọc lần cuối {age}.",
   "settingsProgramsLastRun": "Lần chạy gần nhất",
@@ -1859,6 +1868,9 @@
   "settingsProgramsNeverRead": "Chưa từng đọc",
   "settingsProgramsNextRun": "Lần chạy tiếp theo",
   "settingsProgramsNoMatch": "Không có chương trình nào phù hợp.",
+  "settingsProgramsNoneListed": "Danh sách không có chương trình nào.",
+  "settingsProgramsNotReadYet": "Chưa đọc",
+  "settingsProgramsNotRunning": "Không chạy",
   "settingsProgramsNothingToLookAt": "không có gì cần xem",
   "settingsProgramsParts": "Các phần",
   "settingsProgramsProject": "Dự án",
@@ -1866,6 +1878,7 @@
   "settingsProgramsReading": "Đang đọc…",
   "settingsProgramsRefresh": "Làm mới",
   "settingsProgramsResult": "Kết quả gần nhất",
+  "settingsProgramsRunning": "Đang chạy",
   "settingsProgramsShowKept": "Hiện trong Tự động hóa",
   "settingsProgramsStop": "Để dừng hoặc gỡ bỏ",
   "settingsProgramsToLookAt": "Cần xem",
@@ -1873,6 +1886,8 @@
     "plural": "count",
     "other": "{count} mục cần xem"
   },
+  "settingsProgramsWaitsForEvent": "Đang chờ sự kiện của nó",
+  "settingsProgramsWaitsForRun": "Đang chờ lần chạy tiếp theo",
   "settingsProjectsAccounts": "Tài khoản",
   "settingsProjectsAccountsDescription": "Các tài khoản có thể dùng để chạy công việc của dự án này. Đổi mục Dùng cho của từng tài khoản trong Cài đặt → Trí tuệ.",
   "settingsProjectsAccountsLine": "Tài khoản: {accounts}",
@@ -2025,6 +2040,7 @@
     "other": "Nhóm có {count} chỉ dẫn. Trước hết hãy nhờ thuyền phó chuyển hoặc ngừng chúng."
   },
   "settingsProjectsGroupDeleteLine": "Các dự án của nhóm vẫn giữ nguyên, chỉ không còn vòng này trên trang chủ.",
+  "settingsProjectsGroupIconDescription": "Hiện ở giữa vòng của nhóm này trên trang chủ khi Nhãn dự án đặt là Biểu tượng.",
   "settingsProjectsGroupInner": {
     "plural": "count",
     "other": "Nhóm, {count} dự án. Dự án mới của nhóm đó cũng vào đây."

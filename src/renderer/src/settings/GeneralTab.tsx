@@ -26,6 +26,7 @@ import { HomeUpdateRow } from "./HomeUpdateRow";
 import { HooksRow } from "./HooksRow";
 import { KeptFilesRow } from "./KeptFilesRow";
 import { LocalSeatSection } from "./LocalSeatSection";
+import { NotificationsRefused, useNotificationsRefused } from "./NotificationsRefused";
 import { OffPanelList } from "./OffPanelList";
 import { OrganizationSection } from "./OrganizationSection";
 import { PhonePushKeyRow } from "./PhonePushKeyRow";
@@ -546,6 +547,7 @@ export function GeneralTab() {
   const [presenceField, setPresenceField] = useState<keyof PresenceSettings>("startAtLogin");
   const presence = presenceSave.value;
   const notifications = notificationSave.value;
+  const notificationsRefused = useNotificationsRefused();
   const [purgeArmed, setPurgeArmed] = useState(false);
   const [purgedNote, setPurgedNote] = useState<string | null>(null);
   const [purging, setPurging] = useState(false);
@@ -679,6 +681,8 @@ export function GeneralTab() {
               onChange={saveNotifications}
             />
           }
+          // After the choice, which stays the control Settings lands on (settingsLanding.ts).
+          below={notificationsRefused && notifications?.enabled && <NotificationsRefused />}
         />
         {!remote && <PhonePushKeyRow />}
         <CrewActionsRow />

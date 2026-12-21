@@ -23,6 +23,49 @@ export function ageWords(at: number, now: number): string {
     : m.recordAgeDays({ count: Math.floor(hours / 24) });
 }
 
+/** Only the first letter: a reason or a schedule may hold a name in capitals. */
+export const capitalized = (words: string) => words.charAt(0).toLocaleUpperCase() + words.slice(1);
+
+/** Not running, with nothing on its way that will start it. */
+const idle = (program: Program) =>
+  program.running === false && program.next_run === null && program.kind !== "event";
+
+/** A program's state as its own page says it; null where neither the list nor the home tells. */
+export function programState(program: Program): string | null {
+  if (program.last_seen !== null)
+    return m.settingsProgramsLastSeen({ time: programTime(program.last_seen) });
+  if (program.running == null) return null;
+  if (program.running) return m.settingsProgramsRunning();
+  if (idle(program)) return m.settingsProgramsNotRunning();
+  return program.next_run === null
+    ? m.settingsProgramsWaitsForEvent()
+    : m.settingsProgramsWaitsForRun();
+}
+
+/**
+ * A line in the wordings a row may give it, longest first: whole, then its
+ * first part with "and more", then its first part. A row takes the first that
+ * fits, so only the last is ever cut.
+ */
+const fittings = (whole: string, first: string): string[] =>
+  whole === first ? [whole] : [whole, m.settingsProgramsAndMore({ first }), first];
+
+/** What is wrong with a program to look at, by whole reasons: part of one can say the opposite. */
+export function reasonFittings(program: Program): string[] {
+  const reasons = program.problems.map(capitalized);
+  return fittings(reasons.join(" · "), reasons[0] ?? "");
+}
+
+/** When a program runs, led by its state only where the schedule does not already imply it. */
+export function scheduleFittings(program: Program): string[] {
+  const state =
+    program.last_seen !== null || program.running || idle(program) ? programState(program) : null;
+  const lead = (schedule: string) =>
+    state ? [state, schedule].filter(Boolean).join(" · ") : capitalized(schedule);
+  const [first = ""] = program.schedule.split(/[;,]/);
+  return fittings(lead(program.schedule), lead(first.trim()));
+}
+
 export type ProgramGroup = { id: string; name: string; programs: Program[]; cannotRead?: string };
 
 /**

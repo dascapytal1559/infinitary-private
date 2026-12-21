@@ -7647,6 +7647,7 @@
     <string name="settingsGeneralNotifyEvery">كل البطاقات</string>
     <string name="settingsGeneralNotifyOff">متوقف</string>
     <string name="settingsGeneralNotifyPriority">البطاقات ذات الأولوية فقط</string>
+    <string name="settingsGeneralNotifyRefused">يحظر macOS إشعارات Infinitary على هذا الحاسوب. شغّل «السماح بالإشعارات» في إعدادات النظام، ضمن الإشعارات، Infinitary.</string>
     <string name="settingsGeneralPurge">محو بيانات المهام</string>
     <string name="settingsGeneralPurgeButton">محو</string>
     <string name="settingsGeneralPurgeConfirm">تأكيد المحو</string>
@@ -8499,10 +8500,22 @@
     <string name="settingsPrivateSitesLead">مواقع على شبكة مكتبك أو منزلك أو شبكتك الافتراضية الخاصة يجوز لمتصفحات المهام فتحها. تنطبق القائمة على كل حواسيبك.</string>
     <string name="settingsPrivateSitesOpen">موقع</string>
     <string name="settingsPrivateSitesTitle">المواقع الخاصة</string>
+    <string name="settingsProgramsAbout">بخصوص «%1$s»:\u0020</string>
+    <string name="settingsProgramsAndMore">%1$s والمزيد</string>
+    <string name="settingsProgramsAsk">السؤال عن هذا</string>
     <string name="settingsProgramsCommand">ما يعمل</string>
+    <string name="settingsProgramsComputerNotRead">تعذّرت قراءته بالكامل</string>
     <string name="settingsProgramsComputerUnread">تعذّرت قراءته بالكامل: %1$s</string>
     <string name="settingsProgramsFailed">تعذّرت قراءة القائمة في %1$s.</string>
     <string name="settingsProgramsFilter">تصفية البرامج</string>
+    <plurals name="settingsProgramsFind">
+        <item quantity="zero">بحث في %1$s برنامج</item>
+        <item quantity="one">بحث في برنامج واحد</item>
+        <item quantity="two">بحث في برنامجين</item>
+        <item quantity="few">بحث في %1$s برامج</item>
+        <item quantity="many">بحث في %1$s برنامجًا</item>
+        <item quantity="other">بحث في %1$s برنامج</item>
+    </plurals>
     <string name="settingsProgramsFine">لا شيء يحتاج إلى نظر</string>
     <string name="settingsProgramsLastRead">آخر قراءة %1$s.</string>
     <string name="settingsProgramsLastRun">آخر تشغيل</string>
@@ -8511,6 +8524,9 @@
     <string name="settingsProgramsNeverRead">لم يُقرأ قط</string>
     <string name="settingsProgramsNextRun">التشغيل التالي</string>
     <string name="settingsProgramsNoMatch">لا توجد برامج مطابقة.</string>
+    <string name="settingsProgramsNoneListed">لا توجد برامج في القائمة.</string>
+    <string name="settingsProgramsNotReadYet">لم تُقرأ بعد</string>
+    <string name="settingsProgramsNotRunning">لا يعمل</string>
     <string name="settingsProgramsNothingToLookAt">لا شيء يحتاج إلى نظر</string>
     <string name="settingsProgramsParts">الأجزاء</string>
     <string name="settingsProgramsProject">المشروع</string>
@@ -8518,6 +8534,7 @@
     <string name="settingsProgramsReading">جارٍ القراءة…</string>
     <string name="settingsProgramsRefresh">تحديث</string>
     <string name="settingsProgramsResult">آخر نتيجة</string>
+    <string name="settingsProgramsRunning">يعمل</string>
     <string name="settingsProgramsShowKept">الإظهار في الأتمتة</string>
     <string name="settingsProgramsStop">لإيقافه أو إزالته</string>
     <string name="settingsProgramsToLookAt">يحتاج إلى نظر</string>
@@ -8529,6 +8546,8 @@
         <item quantity="many">%1$s يحتاج إلى نظر</item>
         <item quantity="other">%1$s يحتاج إلى نظر</item>
     </plurals>
+    <string name="settingsProgramsWaitsForEvent">في انتظار حدثه</string>
+    <string name="settingsProgramsWaitsForRun">في انتظار تشغيله التالي</string>
     <string name="settingsProjectsAccounts">الحسابات</string>
     <string name="settingsProjectsAccountsDescription">الحسابات التي يمكن أن يعمل عليها عمل هذا المشروع. غيّر «الاستخدام في» لحساب من الإعدادات ← الذكاء.</string>
     <string name="settingsProjectsAccountsLine">الحسابات: %1$s</string>
@@ -8713,6 +8732,7 @@
         <item quantity="other">فيها %1$s توجيه. اطلب من نائب القبطان نقلها أو سحبها أولًا.</item>
     </plurals>
     <string name="settingsProjectsGroupDeleteLine">تبقى مشاريعها كما هي، من دون هذه الحلقة في الصفحة الرئيسية.</string>
+    <string name="settingsProjectsGroupIconDescription">تظهر في وسط حلقة هذه المجموعة في الصفحة الرئيسية عند ضبط تسميات المشاريع على الأيقونات.</string>
     <plurals name="settingsProjectsGroupInner">
         <item quantity="zero">مجموعة، %1$s مشروع. ما ينضم إليها ينضم هنا أيضًا.</item>
         <item quantity="one">مجموعة، %1$s مشروع. ما ينضم إليها ينضم هنا أيضًا.</item>

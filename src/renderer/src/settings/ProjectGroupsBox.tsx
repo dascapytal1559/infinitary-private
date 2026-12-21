@@ -1,6 +1,8 @@
 import * as m from "@shared/i18n/messages.generated";
 import type { ProjectGroupsView, ProjectGroupView } from "@shared/projectGroups";
+import { groupInitials } from "@shared/projectIcon";
 import type { ReactNode, RefObject } from "react";
+import { ProjectIcon } from "../app/ProjectIcon";
 import { Button } from "../design";
 import { ForkBadge } from "./forkSettings";
 import { LABEL_GAP, ROW_GAP, SECTION_GAP } from "./settingRows";
@@ -99,18 +101,13 @@ function GroupLine({
     >
       <span style={{ display: "flex", alignItems: "baseline", gap: 12, minWidth: 0 }}>
         {/* The size of a project's icon, so the names of both boxes line up. */}
-        <span style={{ alignSelf: "center", display: "flex", color: "var(--fg-3)" }}>
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 18 18"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.5}
-            aria-hidden="true"
-          >
-            <circle cx="9" cy="9" r="7.5" />
-          </svg>
+        <span style={{ alignSelf: "center", display: "flex" }}>
+          <ProjectIcon
+            name={group.name}
+            letters={groupInitials(group.name)}
+            hash={group.icon}
+            size={18}
+          />
         </span>
         <span
           style={{ fontSize: "var(--text-sm)", color: "var(--fg-1)", overflowWrap: "anywhere" }}

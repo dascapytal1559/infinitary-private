@@ -2,7 +2,7 @@
   display: block;
   flex: none;
 }
-.fm-project-icon-initial {
+.fm-project-icon-letters {
   box-sizing: border-box;
   display: grid;
   place-items: center;
@@ -12,4 +12,5 @@
   font-family: var(--font-ui);
   font-weight: var(--weight-medium);
   line-height: 1;
+  white-space: nowrap;
 }

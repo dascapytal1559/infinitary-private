@@ -24,6 +24,7 @@ import { appWindows, frontWindows } from "../windows";
 import { askNotification } from "./askNotification";
 import { type AutostartEntry, readAutostart, writeAutostart } from "./autostartEntry";
 import { createAxiProcessSpawner } from "./axiProcess";
+import { notificationsRefused } from "./darwinNotificationSettings";
 import { createDarwinSecretClipboard } from "./darwinSecretClipboard";
 import { diskDiscovery } from "./diskDiscovery";
 import { createDesktopKeychain } from "./electronKeychain";
@@ -301,6 +302,11 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     notifications: {
       supported: () =>
         notificationCenter !== undefined || (!isolatedUserDataDir && Notification.isSupported()),
+      refused: () =>
+        notificationsRefused({
+          isolated: Boolean(isolatedUserDataDir),
+          packaged: app.isPackaged,
+        }),
       focused: () => appWindows().some((win) => win.isFocused()),
       show: ({ title, subtitle, body, cardId, priority, opening }) => {
         // Only macOS draws a subtitle; elsewhere the name leads the body.

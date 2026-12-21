@@ -5780,6 +5780,7 @@
 "settingsGeneralNotifyEvery" = "Every card";
 "settingsGeneralNotifyOff" = "Off";
 "settingsGeneralNotifyPriority" = "Priority cards only";
+"settingsGeneralNotifyRefused" = "macOS is blocking Infinitary's notifications on this computer. Turn on Allow notifications in System Settings, under Notifications, Infinitary.";
 "settingsGeneralPurge" = "Purge task data";
 "settingsGeneralPurgeButton" = "Purge";
 "settingsGeneralPurgeConfirm" = "Confirm purge";
@@ -6496,7 +6497,11 @@
 "settingsPrivateSitesLead" = "Sites on your office, home or VPN network that task browsers may open. The list applies on all your computers.";
 "settingsPrivateSitesOpen" = "Site";
 "settingsPrivateSitesTitle" = "Private sites";
+"settingsProgramsAbout" = "About “%1$@”: ";
+"settingsProgramsAndMore" = "%1$@ and more";
+"settingsProgramsAsk" = "Ask about this";
 "settingsProgramsCommand" = "What runs";
+"settingsProgramsComputerNotRead" = "Couldn't be read in full";
 "settingsProgramsComputerUnread" = "Couldn't be read in full: %1$@";
 "settingsProgramsFailed" = "Couldn't read the list at %1$@.";
 "settingsProgramsFilter" = "Filter programs";
@@ -6508,6 +6513,9 @@
 "settingsProgramsNeverRead" = "Never read";
 "settingsProgramsNextRun" = "Next run";
 "settingsProgramsNoMatch" = "No programs match.";
+"settingsProgramsNoneListed" = "No programs are listed.";
+"settingsProgramsNotReadYet" = "Not read yet";
+"settingsProgramsNotRunning" = "Not running";
 "settingsProgramsNothingToLookAt" = "nothing to look at";
 "settingsProgramsParts" = "Parts";
 "settingsProgramsProject" = "Project";
@@ -6515,9 +6523,12 @@
 "settingsProgramsReading" = "Reading…";
 "settingsProgramsRefresh" = "Refresh";
 "settingsProgramsResult" = "Last result";
+"settingsProgramsRunning" = "Running";
 "settingsProgramsShowKept" = "Show in Automation";
 "settingsProgramsStop" = "To stop or remove it";
 "settingsProgramsToLookAt" = "To look at";
+"settingsProgramsWaitsForEvent" = "Waiting for its event";
+"settingsProgramsWaitsForRun" = "Waiting for its next run";
 "settingsProjectsAccounts" = "Accounts";
 "settingsProjectsAccountsDescription" = "The accounts this project's work may run on. Change an account's Use on in Settings → Intelligence.";
 "settingsProjectsAccountsLine" = "Accounts: %1$@";
@@ -6638,6 +6649,7 @@
 "settingsProjectsGroupDeleteAsk" = "Delete %1$@?";
 "settingsProjectsGroupDeleteConfirm" = "Delete";
 "settingsProjectsGroupDeleteLine" = "Its projects stay as they are, without this ring on the home page.";
+"settingsProjectsGroupIconDescription" = "Shown in the middle of this group's ring on the home page when Project labels is set to Icons.";
 "settingsProjectsGroupLeft" = "No longer in its organization. It reads the directions until you answer the card about it.";
 "settingsProjectsGroupNameDescription" = "Your project keeps its key %1$@ and its history. Each repository keeps its own name.";
 "settingsProjectsGroupNameLabel" = "Group name";

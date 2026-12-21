@@ -244,7 +244,7 @@ export function ProjectPage({
                 }}
               />
             )}
-            {project && <ProjectIconRow projectId={project.id} name={project.name} hash={icon} />}
+            {project && <ProjectIconRow iconKey={project.id} name={project.name} hash={icon} />}
             {project && groups && (
               <ProjectGroupsRow view={groups} projectId={project.id} onOpen={actions.onGroup} />
             )}

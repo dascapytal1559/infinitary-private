@@ -87743,6 +87743,9 @@
                     "name": {
                       "type": "string",
                       "minLength": 1
+                    },
+                    "icon": {
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -110288,6 +110291,9 @@
                 "name": {
                   "type": "string",
                   "minLength": 1
+                },
+                "icon": {
+                  "type": "string"
                 }
               },
               "required": [
@@ -110501,6 +110507,9 @@
           },
           "cleared": {
             "type": "boolean"
+          },
+          "had": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -110600,6 +110609,9 @@
                   }
                 },
                 "scope": {
+                  "type": "string"
+                },
+                "icon": {
                   "type": "string"
                 }
               },
@@ -133513,6 +133525,19 @@
                           "items": {
                             "type": "string"
                           }
+                        },
+                        "running": {
+                          "anyOf": [
+                            {
+                              "type": "boolean"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "kind": {
+                          "type": "string"
                         },
                         "last_seen": {
                           "anyOf": [
@@ -183000,6 +183025,9 @@
                     "name": {
                       "type": "string",
                       "minLength": 1
+                    },
+                    "icon": {
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -187968,6 +187996,9 @@
                     "name": {
                       "type": "string",
                       "minLength": 1
+                    },
+                    "icon": {
+                      "type": "string"
                     }
                   },
                   "required": [

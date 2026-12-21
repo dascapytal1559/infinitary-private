@@ -91,6 +91,22 @@ export const shellChannels = {
     request: z.tuple([z.string().min(1).max(OPEN_EXTERNAL_HREF_MAX)]),
     response: openExternalResultSchema,
   },
+  // Whether macOS refuses the notifications this computer posts, for the line
+  // in Settings → General (docs/view.md, "Notifications"), and the app's page
+  // in System Settings. This computer's permission, so the shell answers,
+  // whichever first mate the window shows.
+  "inf:app:notifications-refused": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
+    response: z.object({ refused: z.boolean() }),
+  },
+  "inf:app:open-notification-settings": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([]),
+    response: okSchema,
+  },
   // Local folders only, chosen by identity rather than an arbitrary renderer path.
   "inf:app:open-runbook-folder": {
     effect: "change",

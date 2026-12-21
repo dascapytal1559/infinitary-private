@@ -19,6 +19,7 @@ import {
   seedAccountRoot,
   seedAccountStore,
 } from "../e2e/accountFixtures";
+import { failProgramsList, installProgramsList, READING } from "../e2e/programsFixture";
 import { seedHostedOrigins, seedProject } from "../e2e/projectSeed";
 import { seedQuotaFixture } from "../e2e/quotaFixtures";
 import { starterFor } from "../e2e/starters";
@@ -309,6 +310,25 @@ export function seedPhoneSettings(root: string, userData: string): void {
   // Read once the computer's allowance reader starts, in place of every provider's own address.
   process.env.INFINITARY_QUOTA_FIXTURE_DIR = seedAllowance(allowanceDir(root), now);
   seedWork(userData, now);
+  installProgramsList(phoneProgramsHome(root));
+}
+
+/** The home folder a computer started on `root` must run with, so its programs list is this fixture's. */
+export const phoneProgramsHome = (root: string) => join(root, "home");
+
+/** Jellyfin runs well again, so one program and the computer out of reach are left to look at. */
+function mendPhonePrograms(root: string) {
+  installProgramsList(
+    phoneProgramsHome(root),
+    {
+      read_at: Date.now() / 1000,
+      to_look_at: READING.to_look_at - 1,
+      programs: READING.programs.map((program) =>
+        program.name === "Jellyfin" ? { ...program, problems: [] } : program,
+      ),
+    },
+    6,
+  );
 }
 
 /** INF-6888's own-theme fixture: the old green terminal, as the first mate's trial wrote it from one sentence. */
@@ -347,15 +367,31 @@ export async function phoneAppearanceCommand(
 }
 
 /** What is left of the first account's session window once the computer reads its allowance again. */
-export const PHONE_SETTINGS_SESSION_LATER = 41;
+const PHONE_SETTINGS_SESSION_LATER = 41;
 
 /**
  * The computer reads its allowance again, as it does on its own clock, and
  * finds the first account's session window further used.
  */
-export async function readPhoneAllowanceAgain(core: Core, root: string): Promise<void> {
+async function readPhoneAllowanceAgain(core: Core, root: string): Promise<void> {
   seedAllowance(allowanceDir(root), Date.now(), PHONE_SETTINGS_SESSION_LATER);
   await core.dispatch("inf:quota:refresh", []);
+}
+
+/** What a phone test may have a computer started on this fixture's readings do. */
+export async function phoneSettingsCommand(
+  core: Core,
+  root: string,
+  command: string,
+): Promise<unknown> {
+  if (command === "POST settings-allowance") {
+    await readPhoneAllowanceAgain(core, root);
+    return { session: PHONE_SETTINGS_SESSION_LATER };
+  }
+  if (command === "POST programs-mend") mendPhonePrograms(root);
+  else if (command === "POST programs-fail") failProgramsList(phoneProgramsHome(root));
+  else return undefined;
+  return { ok: true };
 }
 
 /** The prompt of the one automation that has run, with the detail the computer fills in as it runs. */

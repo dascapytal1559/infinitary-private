@@ -5780,6 +5780,7 @@
 "settingsGeneralNotifyEvery" = "كل البطاقات";
 "settingsGeneralNotifyOff" = "متوقف";
 "settingsGeneralNotifyPriority" = "البطاقات ذات الأولوية فقط";
+"settingsGeneralNotifyRefused" = "يحظر macOS إشعارات Infinitary على هذا الحاسوب. شغّل «السماح بالإشعارات» في إعدادات النظام، ضمن الإشعارات، Infinitary.";
 "settingsGeneralPurge" = "محو بيانات المهام";
 "settingsGeneralPurgeButton" = "محو";
 "settingsGeneralPurgeConfirm" = "تأكيد المحو";
@@ -6496,7 +6497,11 @@
 "settingsPrivateSitesLead" = "مواقع على شبكة مكتبك أو منزلك أو شبكتك الافتراضية الخاصة يجوز لمتصفحات المهام فتحها. تنطبق القائمة على كل حواسيبك.";
 "settingsPrivateSitesOpen" = "موقع";
 "settingsPrivateSitesTitle" = "المواقع الخاصة";
+"settingsProgramsAbout" = "بخصوص «%1$@»: ";
+"settingsProgramsAndMore" = "%1$@ والمزيد";
+"settingsProgramsAsk" = "السؤال عن هذا";
 "settingsProgramsCommand" = "ما يعمل";
+"settingsProgramsComputerNotRead" = "تعذّرت قراءته بالكامل";
 "settingsProgramsComputerUnread" = "تعذّرت قراءته بالكامل: %1$@";
 "settingsProgramsFailed" = "تعذّرت قراءة القائمة في %1$@.";
 "settingsProgramsFilter" = "تصفية البرامج";
@@ -6508,6 +6513,9 @@
 "settingsProgramsNeverRead" = "لم يُقرأ قط";
 "settingsProgramsNextRun" = "التشغيل التالي";
 "settingsProgramsNoMatch" = "لا توجد برامج مطابقة.";
+"settingsProgramsNoneListed" = "لا توجد برامج في القائمة.";
+"settingsProgramsNotReadYet" = "لم تُقرأ بعد";
+"settingsProgramsNotRunning" = "لا يعمل";
 "settingsProgramsNothingToLookAt" = "لا شيء يحتاج إلى نظر";
 "settingsProgramsParts" = "الأجزاء";
 "settingsProgramsProject" = "المشروع";
@@ -6515,9 +6523,12 @@
 "settingsProgramsReading" = "جارٍ القراءة…";
 "settingsProgramsRefresh" = "تحديث";
 "settingsProgramsResult" = "آخر نتيجة";
+"settingsProgramsRunning" = "يعمل";
 "settingsProgramsShowKept" = "الإظهار في الأتمتة";
 "settingsProgramsStop" = "لإيقافه أو إزالته";
 "settingsProgramsToLookAt" = "يحتاج إلى نظر";
+"settingsProgramsWaitsForEvent" = "في انتظار حدثه";
+"settingsProgramsWaitsForRun" = "في انتظار تشغيله التالي";
 "settingsProjectsAccounts" = "الحسابات";
 "settingsProjectsAccountsDescription" = "الحسابات التي يمكن أن يعمل عليها عمل هذا المشروع. غيّر «الاستخدام في» لحساب من الإعدادات ← الذكاء.";
 "settingsProjectsAccountsLine" = "الحسابات: %1$@";
@@ -6638,6 +6649,7 @@
 "settingsProjectsGroupDeleteAsk" = "حذف %1$@؟";
 "settingsProjectsGroupDeleteConfirm" = "حذف";
 "settingsProjectsGroupDeleteLine" = "تبقى مشاريعها كما هي، من دون هذه الحلقة في الصفحة الرئيسية.";
+"settingsProjectsGroupIconDescription" = "تظهر في وسط حلقة هذه المجموعة في الصفحة الرئيسية عند ضبط تسميات المشاريع على الأيقونات.";
 "settingsProjectsGroupLeft" = "لم يعد في مؤسسته. يقرأ التوجيهات حتى تجيب عن البطاقة الخاصة به.";
 "settingsProjectsGroupNameDescription" = "يحتفظ مشروعك برمزه %1$@ وسجله. ويحتفظ كل مستودع باسمه.";
 "settingsProjectsGroupNameLabel" = "اسم المجموعة";

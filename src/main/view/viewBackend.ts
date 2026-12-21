@@ -74,6 +74,7 @@ import { namedCards } from "@shared/namedCards";
 import { type OwnList, ownListJoinedSchema, ownListSchema } from "@shared/ownList";
 import { personalSnapshotSchema } from "@shared/personal/manifest";
 import { type ShellPreferences, shellPreferencesSchema } from "@shared/preferences";
+import { iconGroupId } from "@shared/projectIcon";
 import type { SecretBringInput } from "@shared/secretBring";
 import { SECRET_COPY_WORDS, type SecretsView, secretActionSchema } from "@shared/secrets";
 import { HOME_GOODBYE_LIVE } from "@shared/standby";
@@ -130,6 +131,7 @@ const FILE_REFERENCES = contractChange("message-file-references");
 const PAIRED_PROJECT_EDITS = contractChange("paired-project-edits");
 const PROJECT_ICONS = contractChange("project-icons");
 const PROJECT_GROUPS = contractChange("project-groups");
+const GROUP_ICONS = contractChange("group-icons");
 /** A home that keeps a custom connection's allowance reader (`custom-allowance-reader.md`). */
 const CUSTOM_ALLOWANCE_READER = contractChange("custom-allowance-reader");
 /** A home that carries a work computer's sign-in with another account there (`computer-sign-in-another.md`). */
@@ -1011,6 +1013,12 @@ export class ViewBackend {
       !listsChange(this.link.state().homeChanges, PROJECT_ICONS)
     )
       throw new Error(`Update Infinitary on ${HOME.the} before changing a project's icon here.`);
+    if (
+      channel === "inf:projects:set-icon" &&
+      iconGroupId(String(rawArgs[0])) !== undefined &&
+      !listsChange(this.link.state().homeChanges, GROUP_ICONS)
+    )
+      throw new Error(`Update Infinitary on ${HOME.the} before changing a group's icon here.`);
     if (
       channel.startsWith("inf:projects:groups") &&
       !listsChange(this.link.state().homeChanges, PROJECT_GROUPS)

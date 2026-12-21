@@ -25,7 +25,7 @@ export const CONSTELLATION = {
   speedDegS: 26,
   /** Past this many running parts a second ring opens outside the first. */
   secondRingPastParts: 10,
-  /** The faint ring line's light on its near half and its far half (`ring_line: "faint"`). */
+  /** The faint ring line's light at its nearest and its farthest (`ring_line: "faint"`); `ringLight` eases between them. */
   ringLineNear: 0.3,
   ringLineFar: 0.13,
   /** Each part's share of its ring's length, so neighbours keep a glyph and some air apart, px. */
@@ -223,6 +223,10 @@ export function ringPoint(ring: MoonRing, theta: number): { x: number; y: number
   const s = Math.sin(ring.node);
   return { x: across * c - flat * s, y: across * s + flat * c, z: along * Math.sin(ring.tilt) };
 }
+
+/** A ring line's light at `near`, 0 at its far end to 1 at its near one. */
+export const ringLight = (near: number): number =>
+  CONSTELLATION.ringLineFar + (CONSTELLATION.ringLineNear - CONSTELLATION.ringLineFar) * near;
 
 export type NodePlace = { x: number; y: number; z: number; ring: number };
 
