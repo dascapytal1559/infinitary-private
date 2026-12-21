@@ -289,6 +289,7 @@ export const SPLIT_OWNER_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/orchestrator/firstmateAgent.appToolWords.test.ts",
       "src/core/orchestrator/firstmateAgent.flagship.test.ts",
       "src/core/orchestrator/firstmateAgent.lane.test.ts",
+      "src/core/orchestrator/firstmateAgent.openSettings.test.ts",
       "src/core/orchestrator/firstmateAgent.seat.test.ts",
       "src/core/orchestrator/firstmateAgent.summaryPoint.test.ts",
       "src/core/orchestrator/firstmateCardAuthor.test.ts",
