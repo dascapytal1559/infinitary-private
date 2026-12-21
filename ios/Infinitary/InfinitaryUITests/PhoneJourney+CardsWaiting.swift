@@ -10,8 +10,8 @@ extension PhoneJourney {
     /// Completion: a wait that begins while the captain is on Tasks takes both cards off Home, and both rows leave Waiting
     /// on you for Queued, each saying what it waits for; a row opens its card; once the task closes both cards are back on
     /// the stack, asking. A wait that begins while the card is read leaves it in front, saying so on its face and in its
-    /// thread. A choice tapped on one waiting card, and one thrown on the other with Swipe to decide on as the captain
-    /// leaves Home within its Undo, both reach the computer.
+    /// thread. With Swipe to decide on, a choice thrown on one waiting card reaches the computer though the captain leaves
+    /// Home and opens the other within its Undo, and so does a choice tapped on that other.
     func testCardWaitsForWork() async throws {
         try await launchJoined()
         let fixture = try await home("card-waits-fixture")
@@ -80,16 +80,15 @@ extension PhoneJourney {
         waitForSteadyTarget(foot)
         picture("2-thread-says-what-it-waits-for")
 
-        openWaitingCard(rows[1], other, otherChoice)
-        tapOnPhone(app.buttons[otherChoice])
-        try await waitForChosen([nil, otherChoice])
-
         turnOnSwipeToDecide()
         openWaitingCard(rows[0], title, choice)
         throwCard(right: true, from: cardHeading(title))
         XCTAssertTrue(app.buttons["swipe-undo"].firstMatch.waitForPresence(timeout: 10),
                       "The throw is held for Undo: \(app.debugDescription)")
-        tab("Tasks")
+        // Within that Undo the captain leaves Home and opens the other waiting card, which takes the first one's place.
+        openWaitingCard(rows[1], other, otherChoice)
+        try await waitForChosen([main, nil])
+        tapOnPhone(app.buttons[otherChoice])
         try await waitForChosen([main, otherChoice])
     }
 
