@@ -15,10 +15,7 @@ import {
   thisRun,
 } from "./heavy-run-place.ts";
 import { jobCores, jobMemory } from "./job-cores.ts";
-import { baseRef } from "./left-main.ts";
 import { rebaseRecheck, recordProof, workingTree } from "./rebase-recheck.ts";
-
-export { baseRef };
 
 /**
  * The quick check a crewmate runs before every push (INF-2588's report, fix 1;
@@ -47,6 +44,22 @@ const git = (args: string[], cwd?: string) =>
     maxBuffer: 64 * 1024 * 1024,
     stdio: ["ignore", "pipe", "pipe"],
   }).trim();
+
+/**
+ * The commit the branch grew from: its merge base with main, or HEAD's own
+ * commit in a checkout with no main to compare with, such as the main
+ * check's one-commit checkout of a push, where nothing is committed since.
+ */
+export function baseRef(cwd?: string): string {
+  // This fork lands changes on its local main, so origin's copy stays far behind.
+  for (const ref of ["main", "origin/main"]) {
+    try {
+      return git(["merge-base", "HEAD", ref], cwd);
+    } catch {
+    }
+  }
+  return git(["rev-parse", "HEAD"], cwd);
+}
 
 /**
  * How long the listing of origin's batch and practice versions may take. It
