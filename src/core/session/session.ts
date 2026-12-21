@@ -78,6 +78,9 @@ export type ControlProfile = {
   toolAnswerWhole?: number;
 };
 
+/** What an `artifactGate` answers. */
+export type ArtifactVerdict = { allow: true } | { allow: false; text: string };
+
 /**
  * Which backend serves a session, and on what. A Pi binding carries the
  * runtime its account (or the base runtime) resolved to; a Claude binding
@@ -85,9 +88,6 @@ export type ControlProfile = {
  * its own sign-in and the app never builds a runtime for it. `local` marks
  * the dev local seat's runtime (bounded compaction, terminal failures).
  */
-/** What an `artifactGate` answers. */
-export type ArtifactVerdict = { allow: true } | { allow: false; text: string };
-
 export type SessionBinding =
   | { backend: "pi"; accountId?: string; runtime: ModelRuntime; local?: boolean }
   | { backend: "claude"; accountId: string }

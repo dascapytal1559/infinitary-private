@@ -5297,7 +5297,6 @@
     <string name="refuseNoCardIsShownOrPutAside">No card is shown or put aside</string>
     <string name="refuseNoCardThreadIsReadAboveIts">No card thread is read above its latest message</string>
     <string name="refuseNoCardsAreOpen">No cards are open</string>
-    <string name="refuseNoLiveVoiceModel">Pick a live voice model in Settings → Intelligence first</string>
     <string name="refuseNoMessageToFold">No message above the input to fold</string>
     <string name="refuseNoMessageToRevert">No message to revert: it is past a minute old or already reverted</string>
     <string name="refuseNoOtherCardIsNew">No other card is new</string>
@@ -5781,7 +5780,6 @@
     <string name="settingsAutomationEventsPreview">- (a summary of each event that arrived)</string>
     <string name="settingsAutomationFilterGmailSearch">Search words (Gmail\'s own, such as from:ada@example.com; empty for every message)</string>
     <string name="settingsAutomationFilterReleaseAtLeast">Lowest version (empty for any new release)</string>
-    <string name="settingsAutomationFilterReleaseRepository">Repository (owner/name)</string>
     <string name="settingsAutomationFilterRepository">Repository (owner/name)</string>
     <string name="settingsAutomationFilterRunBranch">Branch (empty for every one)</string>
     <string name="settingsAutomationFilterRunWorkflow">Workflow (name or file; empty for every one)</string>
@@ -6602,7 +6600,6 @@
     <string name="settingsForgeCommitEmail">Email</string>
     <string name="settingsForgeCommitGit">Git’s settings %1$s</string>
     <string name="settingsForgeCommitHint">New commits by tasks %1$s through this sign-in carry this name and email. Commits already made keep theirs.</string>
-    <string name="settingsForgeCommitIdentitySummary">Commit identity: %1$s</string>
     <string name="settingsForgeCommitSaveFailed">Could not save the commit identity.</string>
     <string name="settingsForgeCommitUnreadable">Cannot read the saved name</string>
     <string name="settingsForgeCommitsAs">Commits as</string>

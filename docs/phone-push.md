@@ -202,7 +202,7 @@ What differs:
 ## Direct pushes
 
 The fork's iPhone app cannot be reached by the relay, whose Apple key belongs to another app, so its computer posts to Apple itself (contract change `phone-push-direct`; FORK.md, "Pushing straight from the computer").
-Upstream's relay path is unchanged for every other phone.
+Every other phone keeps upstream's relay path, though a priority card and a secret approval reach it at once too ("When the computer sends").
 
 - **The registration.**
   The phone hands `{ direct: true, token, environment, key, withdrawals? }` with no `grant`.

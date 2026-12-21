@@ -260,7 +260,13 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
                  waiting: waitingCardId != nil,
                  starting: startAttempt?.phase == "preparing" || startAttempt?.phase == "checking" || (status == "active" && activity == "starting"),
                  onRequest: startPolicy == "on-request", minimized: minimizedCardId != nil || answerNoteId != nil,
-                 backlog: backlogSince != nil, handed: firstmate == "handed", held: requiredAction?.state == "blocked")
+                 backlog: backlogSince != nil, handed: firstmate == "handed", held: heldStep)
+    }
+    /// The Mac's `heldStep` (src/shared/heldStep.ts): a step whose card waits for the work it needs, with no other card
+    /// or answer of it for the captain to act on.
+    var heldStep: Bool {
+        (status == "open" || status == "active") && requiredAction?.state == "blocked"
+            && waitingCardId == nil && minimizedCardId == nil && answerNoteId == nil
     }
     /// A question, or a step, whose only card waits for work: open, and asking the captain nothing.
     var questionWaits: Bool { status == "open" && cardWait != nil && waitingCardId == nil }

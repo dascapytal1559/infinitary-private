@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "browser-safe-architecture-map-helper",
-      "reason": "Move the test helper's node:fs MAP_PART read into a Node-only helper so the architecture map browser tests load and pass; no app behavior changes."
-    }
-  ]
-}

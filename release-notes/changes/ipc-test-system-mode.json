@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "ipc-test-system-mode",
-      "reason": "The channel contract test names the window's read of the computer's Light or Dark, and the push when it changes, among the requests and pushes that stay on this computer, so it passes again; no app behavior changes."
-    }
-  ]
-}

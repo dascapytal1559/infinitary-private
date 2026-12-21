@@ -5492,7 +5492,6 @@
     <string name="refuseNoCardIsShownOrPutAside">Aucune carte n’est affichée ni mise de côté</string>
     <string name="refuseNoCardThreadIsReadAboveIts">Aucun fil de carte n’est lu au-dessus de son dernier message</string>
     <string name="refuseNoCardsAreOpen">Aucune carte ouverte</string>
-    <string name="refuseNoLiveVoiceModel">Choisissez d’abord un modèle de voix en direct dans Réglages → Intelligence</string>
     <string name="refuseNoMessageToFold">Aucun message au-dessus du champ à replier</string>
     <string name="refuseNoMessageToRevert">Aucun message à annuler : il date de plus d’une minute ou a déjà été annulé</string>
     <string name="refuseNoOtherCardIsNew">Aucune autre carte n’est nouvelle</string>
@@ -5991,7 +5990,6 @@
     <string name="settingsAutomationEventsPreview">- (un résumé de chaque événement arrivé)</string>
     <string name="settingsAutomationFilterGmailSearch">Mots de recherche (au format de Gmail, comme from:ada@example.com ; vide pour chaque message)</string>
     <string name="settingsAutomationFilterReleaseAtLeast">Version minimale (vide pour toute nouvelle version)</string>
-    <string name="settingsAutomationFilterReleaseRepository">Dépôt (propriétaire/nom)</string>
     <string name="settingsAutomationFilterRepository">Dépôt (propriétaire/nom)</string>
     <string name="settingsAutomationFilterRunBranch">Branche (vide pour toutes)</string>
     <string name="settingsAutomationFilterRunWorkflow">Workflow (nom ou fichier ; vide pour tous)</string>
@@ -6825,7 +6823,6 @@
     <string name="settingsForgeCommitEmail">Adresse e-mail</string>
     <string name="settingsForgeCommitGit">Réglages de Git %1$s</string>
     <string name="settingsForgeCommitHint">Les nouveaux commits des tâches %1$s via cette connexion portent ce nom et cet e-mail. Les commits déjà faits gardent les leurs.</string>
-    <string name="settingsForgeCommitIdentitySummary">Identité des commits : %1$s</string>
     <string name="settingsForgeCommitSaveFailed">Impossible d’enregistrer l’identité des commits.</string>
     <string name="settingsForgeCommitUnreadable">Nom enregistré illisible</string>
     <string name="settingsForgeCommitsAs">Commits au nom de</string>

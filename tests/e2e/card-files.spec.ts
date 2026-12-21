@@ -160,11 +160,8 @@ test("saves every file of a folded card into one new Downloads folder named for 
   try {
     const { app, page, userDataDir } = launched;
     await recordOpens(launched);
-    // The three rows and the counting row need the card's cap to hold them,
-    // or a card whose body would then scroll folds them to the counting row
-    // alone. At 800 px the cap is a few pixels short once the last turn above
-    // the message box shows this prompt's two lines whole; at 900 px it has
-    // room to spare.
+    // At 800 px the last turn shows this prompt's two lines whole, which leaves
+    // the card room for the counting row alone (FORK.md, "Longer latest turn").
     await resizeWindow(app, page, { width: 1200, height: 900 });
     const downloads = await app.evaluate(({ app: electron }) => electron.getPath("downloads"));
     const input = promptInput(page);

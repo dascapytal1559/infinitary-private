@@ -17,7 +17,7 @@ source:
   "#old-and-new-wording":
     "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
-    "f187a9fcf26f1538"
+    "8861058583725f9d"
   "#pointing-at-part-of-a-card":
     "17ae29046cff3be6"
   "#pointing-at-a-picture":
@@ -41,7 +41,7 @@ source:
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
-    "d45fd77388faf390"
+    "ad10259ea803e191"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Tarjetas y decisiones
@@ -147,7 +147,6 @@ Una redacción muy larga, o que casi no comparte nada con la actual, se muestra 
 ## El campo de respuesta y el hilo {#the-reply-field-and-the-thread}
 
 Cada tarjeta tiene, debajo de su cuerpo, un campo que dice «¿algo que agregar?», salvo la de bienvenida.
-Una tarjeta con un campo oculto propio, como el de una contraseña, no tiene ese campo: presiona **Conversar** para abrir su hilo y escribe allí.
 Una respuesta bajo una tarjeta que aparece mientras tu primer oficial está detenido espera a que vuelva, y la tarjeta sigue ahí hasta que tu primer oficial responde en ella.
 
 - Escribe en él y presiona **Conversar** para enviar una respuesta sin elegir.
@@ -166,11 +165,6 @@ Un tripulante vuelve a dibujar su tarjeta una vez, cuando ha terminado.
 Cuando tus palabras en el hilo deciden lo que pregunta una tarjeta de decisión, su autor puede marcar su respuesta como la que la resuelve.
 Las opciones de la tarjeta desaparecen, y la tarjeta sigue delante de ti marcada «Resuelta por tu respuesta», con lo decidido y un solo **Cerrar**.
 Tus palabras quedan como la respuesta de la tarjeta, así que no se vuelve a hacer la misma pregunta.
-
-Cuando tus palabras piden otro trabajo antes de que puedas decidir, su autor puede responder con lo que espera la tarjeta.
-La tarjeta sale entonces de las que esperan por ti, y la fila de su tarea y su hilo dicen qué espera, por ejemplo «Esperando a INF-12».
-Vuelve cuando ese trabajo termina y su autor la ha revisado de nuevo.
-Para elegir antes, abre la tarjeta desde su tarea o al pie de la lista de tarjetas: sus botones siguen funcionando.
 
 ## Señalar una parte de una tarjeta {#pointing-at-part-of-a-card}
 
@@ -355,7 +349,6 @@ La tarjeta que anuncia el paso y la tarjeta del propio paso explican por qué la
 Después de fusionar el cambio o aprobar el plan, cada una de estas cosas vuelve como una tarjeta propia.
 Haz lo que dice y luego presiona su botón para confirmarlo.
 Si no funcionó, pega lo que viste en su campo y elige **Falló**, y tu primer oficial organiza una corrección.
-Una tarjeta con campo de contraseña no tiene ese campo: presiona **Conversar**, envía lo que viste y luego elige **Falló**.
 Un paso que se hace en un sitio web también puede ofrecer **Hacerlo en el navegador de la tripulación**: tu primer oficial inicia una tarea que hace el paso en el navegador de la tripulación, y tú allí solo inicias sesión, escribes un código, pagas o eliges.
 En un paso así es el botón principal, y el botón propio del paso sigue a su lado por si ya hiciste el paso tú mismo.
 **Ahora no** la deja en Esperándote, en Tareas, donde su fila dice qué trae su tarjeta de vuelta, o que nada está configurado para hacerlo; **Mostrar la tarjeta** en su tarea la vuelve a mostrar.
@@ -367,8 +360,6 @@ En la ventana de Infinitary en un ordenador que nombra el paso, **Ejecutar en Te
 Tu terminal vuelve a mostrar el comando y solo lo ejecuta cuando pulsas Return; cerrar la ventana no ejecuta nada.
 Cómo terminó vuelve al hilo de la tarjeta con el final de su salida, y un paso que se completa cuando su comando tiene éxito se completa solo.
 En una ventana en otro ordenador, o en tu teléfono, la tarjeta dice dónde pulsar **Ejecutar en Terminal**.
-Cuando un comando entero necesita un administrador en un Mac o en un ordenador con Linux, la tarjeta en una ventana de Mac, o en tu iPhone o iPad, tiene además un campo de contraseña: escribe la contraseña de ese ordenador y pulsa **Ejecutar con contraseña**, o Return.
-Solo sudo en ese ordenador lee la contraseña, y nada la conserva.
 Si ejecutaste el comando por tu cuenta, elige **Lo ejecuté por mi cuenta** en la tarjeta, en cualquier ventana o en tu teléfono, y el paso se completa con tu palabra.
 Cuando un tripulante necesita un paso así antes de que se apruebe nada, como un informe del disco que solo un administrador puede ejecutar, la propia tarjeta del paso aparece enseguida, y la tarjeta del tripulante dice que ya está a la vista.
 

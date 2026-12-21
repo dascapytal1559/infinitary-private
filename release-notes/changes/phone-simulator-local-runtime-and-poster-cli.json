@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "phone-simulator-local-runtime-and-poster-cli",
-      "reason": "Add --installed-runtime to scripts/test-phone.ts for local phone checks on this Mac's installed Xcode and iOS runtime without editing scripts/phone-pin.json, and add node scripts/phone-simulator.ts quiet-posterboard <udid> so standalone disposable simulators also ignore wallpaper extensions in PosterBoard before first boot; only how local phone tests and screenshot simulators run changes."
-    }
-  ]
-}

@@ -6,10 +6,6 @@ source:
     "34f3e368de2569f9"
   "#arrange-your-panels":
     "03bec221a1bf3117"
-  "#turn-a-side-off":
-    "3fe899fb4b8c2fe2"
-  "#tasks-arrows-and-queued-rows":
-    "7074719c5e802b06"
   "#show-a-panel-only-in-some-projects":
     "64037fac2732e70e"
   "#remove-a-panel":
@@ -74,25 +70,6 @@ Một bảng bạn ẩn vẫn ở trong danh sách trong **Cài đặt**, để 
 Khi một thanh bên hết chỗ, các bảng gần giữa thanh nhất sẽ được gấp lại trước.
 Nếu ngay cả phần đầu của chúng cũng không vừa, một hàng như **Thêm 2** liệt kê các bảng còn lại.
 Chọn một bảng ở đó để đưa nó trở lại thanh bên.
-
-## Tắt một bên {#turn-a-side-off}
-
-Bạn có thể tắt cả một bên của cửa sổ và ẩn các bảng của bên đó.
-Mở **Cài đặt**, rồi **Bảng**, và tắt **Bên trái** hoặc **Bên phải** trong **Hai bên**.
-Bạn cũng có thể chạy **Hiện hoặc ẩn bên trái** hoặc **Hiện hoặc ẩn bên phải** từ ô tìm lệnh, hoặc nhờ thuyền phó thứ nhất.
-Khi một bên đang tắt, các bảng bên đó bị ẩn, và F6 và Tab bỏ qua nó.
-Thẻ và khung tin nhắn giữ nguyên độ rộng như khi cả hai bên bật, và nằm ở giữa khoảng trống mà bên còn lại để lại.
-Mỗi bảng giữ nguyên vị trí và trạng thái, và trở lại khi bạn bật bên đó.
-Một lệnh riêng của bảng, chẳng hạn **Tìm một tác vụ**, sẽ bật lại bên chứa nó.
-
-## Mũi tên của Tác vụ và hàng đang xếp hàng {#tasks-arrows-and-queued-rows}
-
-Bảng **Tác vụ** vẽ một đường từ tác vụ đang chờ đến tác vụ chặn nó.
-Mở **Cài đặt**, rồi **Bảng**, và dưới **Tác vụ** đặt **Mũi tên phụ thuộc** thành **Phải**, **Trái** hoặc **Tắt**.
-Ban đầu các đường nằm bên phải các hàng, và **Tắt** nhường chỗ đó cho tiêu đề tác vụ.
-Mỗi tác vụ đang xếp hàng chiếm một dòng.
-Đặt **Hàng đang xếp hàng** thành **Hai dòng** để thấy thêm, bên dưới tiêu đề, điều nó đang chờ.
-Bạn cũng có thể nhờ thuyền phó thay đổi một trong hai.
 
 ## Chỉ hiện một bảng trong vài dự án {#show-a-panel-only-in-some-projects}
 

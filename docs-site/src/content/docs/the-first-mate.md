@@ -24,12 +24,9 @@ See [Tasks and crewmates](/tasks-and-crewmates/).
 ## Talking to your first mate
 
 Type in the message box at the bottom of the window and send it.
-Your last message and your first mate's reply stay just above the box, shown whole, with a card up or not.
-A very long exchange scrolls in place once it takes a quarter of the window's height.
-When a message runs past one line, a **Minimize** button sits at the end of the reply: press it, or use **Minimize or show whole messages** in command search, to fold both to one line each, and press the arrow that takes its place to show them whole again.
-Your window keeps that choice between messages and restarts.
+Your last two messages and your first mate's short replies stay just above the box.
 An answer you gave on a card shows there too, beside a small card mark and the card's title.
-The message and reply before them show when there is room, and fade after a few seconds.
+The older of the two fades after a few seconds.
 Press these lines to read [the whole conversation](#the-whole-conversation).
 
 A few things help:

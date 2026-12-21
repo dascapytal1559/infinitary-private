@@ -23,8 +23,10 @@ import type { PartCounts, TaskRecord } from "../storage/taskRecords";
 import { outcomeHeadline } from "./boardRecords";
 import { boardDeliveryOf } from "./deliveryView";
 import { standingDependencyWaits } from "./dependencyWaits";
+import { heldRecord, type StepCards } from "./heldRecord";
 import { holdingWaits, waitsSince } from "./holdingWaits";
-import { crewFilingStateOf, heldStep, queueWaitOf } from "./queueWait";
+import { crewFilingStateOf, queueWaitOf } from "./queueWait";
+import { reportHeadline } from "./recordActivity";
 import { savedStartNotice } from "./roomRetry";
 import { stepWayBack } from "./stepWaits";
 import type { TaskProtocolOptions } from "./taskProtocolOptions";
@@ -67,6 +69,8 @@ export type Graph = {
   /** The card that waits for work its author named, for a row with no ready decision. */
   waitingCards: Map<string, WorkWaitingCard>;
   openCardIds: Set<string>;
+  /** The cards this graph was read from, for the one rule that needs them whole (`heldRecord`). */
+  stepCards: StepCards;
   durableDecisions: Set<string>;
   /** What carries each dropped or superseded row's work on (`TaskService.graph.replacementsOf`). */
   replacedBy: Map<string, string>;
@@ -96,8 +100,9 @@ export function factsKey(facts: LiveFacts): string {
 /**
  * The card facts a view reads: the decision card it waits on and whether
  * that card merges, a durable decision on it, whether its gate's card is
- * up, and what a card of it waits for. Read from the cards at each read, so a card raised or resolved
- * with no write of the row still rebuilds it.
+ * up, what a card of it waits for, and whether its step is held. Read from
+ * the cards at each read, so a card raised, put aside or resolved with no
+ * write of the row still rebuilds it.
  */
 export function cardFactsOf(record: TaskRecord, graph: Graph): string {
   const card = TaskService.isClosed(record) ? undefined : graph.decisionCards.get(record.id);
@@ -105,7 +110,7 @@ export function cardFactsOf(record: TaskRecord, graph: Graph): string {
     record.gate?.kind === "captain" && record.gate.ref
       ? graph.openCardIds.has(record.gate.ref)
       : false;
-  return `${card?.id ?? ""}\0${card ? cardMerges(card) : false}\0${graph.durableDecisions.has(record.id)}\0${gateUp}\0${JSON.stringify(cardWaitOf(record, graph) ?? null)}`;
+  return `${card?.id ?? ""}\0${card ? cardMerges(card) : false}\0${graph.durableDecisions.has(record.id)}\0${gateUp}\0${JSON.stringify(cardWaitOf(record, graph) ?? null)}\0${heldRecord(record, graph.stepCards)}`;
 }
 
 /**
@@ -245,6 +250,7 @@ export function graphOf(
     waitingCards,
     durableDecisions,
     openCardIds,
+    stepCards: { snapshot: () => cards },
     replacedBy,
   };
 }
@@ -344,6 +350,7 @@ export function viewOf(
   const cardWait = cardWaitOf(record, graph);
   const captainWait =
     record.status === "active" && !cardWait && Boolean(record.delivery?.captainWait);
+  const stepHeld = heldRecord(record, graph.stepCards);
   const needsYou =
     !TaskService.isClosed(record) &&
     (answerNote !== undefined ||
@@ -351,7 +358,7 @@ export function viewOf(
       captainWait ||
       graph.durableDecisions.has(record.id) ||
       gateCard !== null ||
-      (open && record.gate?.kind === "captain" && !cardWait && !heldStep(record)) ||
+      (open && record.gate?.kind === "captain" && !cardWait && !stepHeld) ||
       deadBlocker);
   const filing = crewFilingStateOf(record, crewFilingOrigin(record, graph) !== undefined, () =>
     options.tasks.starts.stoppedByCaptain(record),
@@ -389,6 +396,7 @@ export function viewOf(
       decision:
         waitingCardId !== null || gateCard !== null || graph.durableDecisions.has(record.id),
       cardWaits: cardWait !== undefined,
+      stepHeld,
       parts: (graph.children.get(record.id)?.total ?? 0) > 0,
       handed: assignedToFirstmate(record) && options.tasks.starts.handedToFirstmate(record.id),
       ...(filing ? { filing } : {}),
@@ -476,7 +484,7 @@ export function viewOf(
  * row's view, from the views already built for this read where it can.
  */
 export function projectViews(
-  options: Pick<TaskProtocolOptions, "tasks" | "repos" | "organizationOf">,
+  options: Pick<TaskProtocolOptions, "tasks" | "repos" | "organizationOf" | "cards">,
   all: readonly TaskRecord[],
   now: number,
   viewed: (record: TaskRecord) => TaskView,
@@ -503,7 +511,7 @@ export function projectViews(
     const view = viewed(record);
     if (view.flags.needsYou) entry.needsYou += 1;
     const stepUp =
-      view.requiredAction && view.requiredAction.state !== "blocked" && view.status === "open";
+      view.requiredAction && view.status === "open" && !heldRecord(record, options.cards);
     if (view.answerNoteId || view.waitingCardId || stepUp) entry.waitingOnYou += 1;
   }
   // Scratch first, then repo projects oldest first: a stable order a

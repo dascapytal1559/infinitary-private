@@ -542,8 +542,16 @@ data class PhoneTask(
             status = status, work = kind == "work", required = requiredAction != null, waiting = waitingCardId != null,
             starting = startAttempt?.phase == "preparing" || startAttempt?.phase == "checking" || (status == "active" && activity == "starting"),
             onRequest = startPolicy == "on-request", minimized = minimizedCardId != null || answerNoteId != null,
-            backlog = backlogSince != null, handed = firstmate == "handed", held = requiredAction?.state == "blocked",
+            backlog = backlogSince != null, handed = firstmate == "handed", held = heldStep,
         )
+
+    /**
+     * The Mac's `heldStep` (src/shared/heldStep.ts): a step whose card waits for the work it needs, with no other card
+     * or answer of it for the captain to act on.
+     */
+    internal val heldStep: Boolean
+        get() = (status == "open" || status == "active") && requiredAction?.state == "blocked" &&
+            waitingCardId == null && minimizedCardId == null && answerNoteId == null
 
     /** A question, or a step, whose only card waits for work: open, and asking the captain nothing. */
     internal val questionWaits: Boolean get() = status == "open" && cardWait != null && waitingCardId == null

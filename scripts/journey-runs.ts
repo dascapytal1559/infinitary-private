@@ -4,7 +4,6 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { changedPaths } from "./affected-probes.ts";
 import { type JourneyLane, laneFiles } from "./journey-groups.ts";
-import { chooserBase } from "./left-main.ts";
 
 /** INF-2259: ordinary proof once; directly edited selected files twice more.
  * Each round is fresh, without retries. A failure or interruption stops later rounds.
@@ -118,7 +117,7 @@ function main(): void {
   const files = value("--files").split(/\s+/).filter(Boolean);
   if (!files.length || files.some((file) => !/^tests\/e2e\/[^/]+\.spec\.ts$/.test(file) || !existsSync(file)))
     throw new Error("Name existing selected journey files, not an empty or unreadable selection.");
-  const { base, changed } = journeyComparison(value("--base") || chooserBase());
+  const { base, changed } = journeyComparison(value("--base") || "origin/main");
   const extra = args.includes("--") ? args.slice(args.indexOf("--") + 1) : [];
   const rounds = journeyRounds(files, changed);
   const onceTag = value("--edited-once-except");

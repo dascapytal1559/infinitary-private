@@ -4514,7 +4514,6 @@
 "refuseNoCardIsShownOrPutAside" = "Нет показанных или убранных в сторону карточек";
 "refuseNoCardThreadIsReadAboveIts" = "Ни одна переписка карточки не прокручена выше последнего сообщения";
 "refuseNoCardsAreOpen" = "Открытых карточек нет";
-"refuseNoLiveVoiceModel" = "Сначала выберите модель живого голоса в разделе Настройки → Интеллект";
 "refuseNoMessageToFold" = "Над полем ввода нет сообщения, которое можно свернуть";
 "refuseNoMessageToRevert" = "Нет сообщения, которое можно отозвать: прошло больше минуты или его уже отозвали";
 "refuseNoOtherCardIsNew" = "Других новых карточек нет";
@@ -4938,7 +4937,6 @@
 "settingsAutomationEventsPreview" = "- (сводка по каждому пришедшему событию)";
 "settingsAutomationFilterGmailSearch" = "Слова для поиска (в синтаксисе Gmail, например from:ada@example.com; пусто — все письма)";
 "settingsAutomationFilterReleaseAtLeast" = "Наименьшая версия (пусто — любой новый релиз)";
-"settingsAutomationFilterReleaseRepository" = "Репозиторий (владелец/название)";
 "settingsAutomationFilterRepository" = "Репозиторий (владелец/название)";
 "settingsAutomationFilterRunBranch" = "Ветка (пусто — любая)";
 "settingsAutomationFilterRunWorkflow" = "Рабочий процесс (название или файл; пусто — любой)";
@@ -5707,7 +5705,6 @@
 "settingsForgeCommitEmail" = "Эл. почта";
 "settingsForgeCommitGit" = "Настройки Git %1$@";
 "settingsForgeCommitHint" = "Новые коммиты задач %1$@ через этот вход несут это имя и почту. Уже сделанные коммиты сохраняют свои.";
-"settingsForgeCommitIdentitySummary" = "Автор коммитов: %1$@";
 "settingsForgeCommitSaveFailed" = "Не удалось сохранить автора коммитов.";
 "settingsForgeCommitUnreadable" = "Не удаётся прочитать сохранённое имя";
 "settingsForgeCommitsAs" = "Автор коммитов";

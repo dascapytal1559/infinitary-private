@@ -759,6 +759,14 @@ export class SettingsStore {
     return stars.success && stars.data?.length ? { starredForkFeatures: stars.data } : {};
   }
 
+  private tasksRows(): Pick<Appearance, "dependencyArrows" | "queuedRows"> {
+    const arrows = this.get("dependency-arrows");
+    return {
+      ...(arrows === "off" || arrows === "left" ? { dependencyArrows: arrows } : {}),
+      ...(this.get("queued-rows") === "two" ? { queuedRows: "two" as const } : {}),
+    };
+  }
+
   /**
    * Saves the look. Keep cards maximized and whether cards are maximized go
    * to their own row (`card-maximize`), so the `appearance` row stays one an
@@ -801,14 +809,6 @@ export class SettingsStore {
    * and the `appearance` row keeps 100, which an older build reads; any
    * other size removes that row.
    */
-  private tasksRows(): Pick<Appearance, "dependencyArrows" | "queuedRows"> {
-    const arrows = this.get("dependency-arrows");
-    return {
-      ...(arrows === "off" || arrows === "left" ? { dependencyArrows: arrows } : {}),
-      ...(this.get("queued-rows") === "two" ? { queuedRows: "two" as const } : {}),
-    };
-  }
-
   setAppearance(appearance: Appearance): void {
     const {
       language: _saved,

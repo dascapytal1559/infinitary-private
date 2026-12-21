@@ -1,3 +1,4 @@
+import type { Card } from "@shared/cards";
 import { describe, expect, it } from "vitest";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { openInMemoryDatabase } from "../storage/db";
@@ -416,6 +417,72 @@ it("gives a held step only the wait on the work that holds it, and counts it for
       needsYou: true,
       projectsNeedYou: 1,
     });
+  } finally {
+    protocol.dispose();
+    db.close();
+  }
+});
+
+// The captain asked for one held-step rule, with the fullest set of conditions its readers had: the
+// Tasks panel gave a step back to them for a note of it put aside, and this board still called it held.
+it("gives a held step back to the captain once a note of it is put aside", () => {
+  const db = openInMemoryDatabase();
+  const tasks = new TaskService({ db, strict: true, now: () => 1_000_000 });
+  const cards: Card[] = [];
+  const protocol = new TaskProtocol({
+    tasks,
+    repos: { get: () => undefined },
+    cards: { listOpen: () => [...cards], snapshot: () => [...cards] },
+    broadcastEvent: () => {},
+    emit: () => {},
+    waitFacts: () => ({ job: false, timerOwned: false }),
+  });
+  try {
+    seedTask(tasks, { id: "release", title: "Release the phone build", status: "queued" });
+    seedTask(tasks, {
+      id: "step",
+      title: "Update Infinitary in TestFlight",
+      kind: "operation",
+      status: "queued",
+      startPolicy: "on-request",
+      gate: { kind: "captain", ref: "card-fm-required-action-step" },
+      blockedBy: ["release"],
+    });
+    seedDelivery(tasks, "step", {
+      captainAction: {
+        requirements: [],
+        generation: 1,
+        presentedGeneration: 0,
+        activatedAt: 1,
+        state: "blocked",
+        cardId: "card-fm-required-action-step",
+      },
+    });
+    const read = () => {
+      const board = protocol.board();
+      const step = board.tasks.find((row) => row.id === "step");
+      return {
+        needsYou: step?.flags.needsYou,
+        waits: step?.waits?.map((wait) => wait.kind),
+        waitingOnYou: board.projects.reduce((sum, p) => sum + p.counts.waitingOnYou, 0),
+      };
+    };
+    expect(read()).toEqual({ needsYou: false, waits: ["dependency"], waitingOnYou: 0 });
+    // Nothing writes the step's row, so only its cards can bring the kept row up to date.
+    cards.push({
+      id: "card-fm-build-notes",
+      taskId: "step",
+      author: "firstmate",
+      priority: 15,
+      title: "What the new phone build changes",
+      meta: "",
+      body: "<p>The Home Screen label reads Infinitary.</p>",
+      actions: [],
+      status: "ready",
+      createdAt: 1,
+      minimized: true,
+    });
+    expect(read()).toEqual({ needsYou: true, waits: ["dependency", "decision"], waitingOnYou: 1 });
   } finally {
     protocol.dispose();
     db.close();

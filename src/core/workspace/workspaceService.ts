@@ -40,21 +40,6 @@ import {
   releaseTaskRemote,
   taskRemoteName,
 } from "./git";
-import {
-  AWAY_COPY_REF_PREFIX,
-  awayCopyRefFor,
-  checkedOutRefFor,
-  KEPT_REF_PREFIX,
-  type KeptWork,
-  keptRefFor,
-  keptRefsFor,
-  keptWorkWords,
-  OLDER_KEPT_REF_PREFIX,
-  OLDER_SEEDED_REF,
-  SEEDED_REF,
-  sourceRefFor,
-  sourceRefPatterns,
-} from "./keptRefs";
 import { countChangeLines, type LineTotals } from "./lineCount";
 import {
   headLandedIn,
@@ -63,6 +48,7 @@ import {
   landingBranch,
   requireFolderTakesMerge,
 } from "./localLand";
+import { homeReviewBase, localReviewBase } from "./localReviewBase";
 import { type FolderStartReading, ManagedCheckout } from "./managedCheckout";
 import { clearOtherFormat, type ObjectFormat } from "./objectFormat";
 import { PNPM_NOT_FOUND, type PnpmCommand, pnpmCommand } from "./pnpmCommand";
@@ -206,23 +192,97 @@ const FETCH_ATTEMPTS = 3;
 /** A cold online install of a large monorepo fits comfortably; a hang does not. */
 const INSTALL_TIMEOUT_MS = 10 * 60 * 1000;
 
-export type { KeptWork } from "./keptRefs";
-
-export {
-  AWAY_COPY_REF_PREFIX,
-  awayCopyRefFor,
-  checkedOutRefFor,
-  KEPT_REF_PREFIX,
-  keptRefFor,
-  keptRefsFor,
-  keptWorkWords,
-  OLDER_KEPT_REF_PREFIX,
-  OLDER_SEEDED_REF,
-  SEEDED_REF,
-  sourceRefFor,
-  sourceRefPatterns,
-} from "./keptRefs";
 export { TASK_BRANCH_PREFIX } from "./taskBranches";
+
+/**
+ * Where a computer that runs work keeps the home's default workspace in its
+ * own (docs/helper.md, "Its working copies"): the commit a task with no
+ * project there starts from.
+ */
+export const SEEDED_REF = "refs/infinitary/home-main";
+/** Where Firstmate 3000 kept it, read beside `SEEDED_REF` (the Infinitary rename). */
+export const OLDER_SEEDED_REF = "refs/fm3000/home-main";
+
+/**
+ * Where a closed task's unlanded work is kept once its worktree and branch
+ * are gone: a ref outside `refs/heads`, `refs/tags` and `refs/remotes`, so
+ * no branch listing, no branch picker and no push of branches or tags ever
+ * shows it. `git log refs/infinitary/kept/<id>` reads it back; nothing
+ * expires it yet.
+ */
+export const KEPT_REF_PREFIX = "refs/infinitary/kept/";
+/**
+ * Where Firstmate 3000 kept that work before the Infinitary rename: still
+ * read, so work kept before an update is found after it, here and on a
+ * computer that runs work.
+ */
+export const OLDER_KEPT_REF_PREFIX = "refs/fm3000/kept/";
+
+export function keptRefFor(taskId: string): string {
+  return `${KEPT_REF_PREFIX}${taskId}`;
+}
+
+/**
+ * Where the home keeps the other branch a placed task's crewmate checked
+ * out on the computer that runs it, to deliver it (INF-2490): one ref of
+ * the task's own, so a branch of the same name here is never moved.
+ */
+export function checkedOutRefFor(taskId: string): string {
+  return `refs/infinitary/checked-out/${taskId}`;
+}
+
+/** Where the copies a task left on computers it moved off are kept, each on its own ref (`awayCopyRefFor`). */
+export const AWAY_COPY_REF_PREFIX = "refs/infinitary/away-copy/";
+
+/**
+ * Where the home keeps what a task's copy left on a computer it moved off
+ * while that computer was out of reach held that never merged, once that
+ * computer is back (docs/helper.md, "Moving a task off a computer that is
+ * out of reach"): one ref per move, so the task's own kept ref is never
+ * written over.
+ */
+export function awayCopyRefFor(taskId: string, movedAt: number): string {
+  return `${AWAY_COPY_REF_PREFIX}${taskId}/${movedAt}`;
+}
+
+/** Every name a task's kept work may be under, Infinitary's first. */
+export function keptRefsFor(taskId: string): string[] {
+  return [keptRefFor(taskId), `${OLDER_KEPT_REF_PREFIX}${taskId}`];
+}
+
+/**
+ * The private ref a destination computer fetches a task's starting work
+ * into (docs/helper.md, "Starting from a source task"): Infinitary's name
+ * for a computer that takes it (`speaksInfinitaryNames`), Firstmate 3000's
+ * for an older one, which takes no other.
+ */
+export function sourceRefFor(taskId: string, sourceId: string, infinitary: boolean): string {
+  return `refs/${infinitary ? "infinitary" : "fm3000"}/sources/${taskId}-${sourceId}`;
+}
+
+/** The refs a destination computer may keep a task's starting work under, in either name. */
+export function sourceRefPatterns(taskId: string): string[] {
+  return [`refs/infinitary/sources/${taskId}-*`, `refs/fm3000/sources/${taskId}-*`];
+}
+
+/** The one commit a retired worktree's unlanded work was saved as. */
+export type KeptWork = {
+  ref: string;
+  sha: string;
+  dirty: boolean;
+  unlandedCommits: number;
+};
+
+/** What a save held, in the timeline's words: "its 2 commits not in yet and uncommitted edits". */
+export function keptWorkWords(kept: KeptWork): string {
+  const commits =
+    kept.unlandedCommits > 0
+      ? `${kept.unlandedCommits} ${kept.unlandedCommits === 1 ? "commit" : "commits"} not in yet`
+      : "";
+  const edits = kept.dirty ? "uncommitted edits" : "";
+  const held = [commits, edits].filter(Boolean).join(" and ");
+  return held ? `its ${held}` : "its work";
+}
 
 /**
  * A retired worktree: removed, with the work it held saved first when any
@@ -535,44 +595,24 @@ export class WorkspaceService {
     return this.workingReviewBase(repoDir, own, fetch);
   }
 
-  /**
-   * The branch local-only work merges into, as this repository has it;
-   * undefined for work that opens a pull request. A task can start from
-   * origin's copy while this one lacks its commits (`dispatchBase`): those are
-   * the project's, never the change's, so origin's copy is named while the
-   * version left it later.
-   */
+  /** `localReviewBase.ts`'s, undefined for work that opens a pull request. */
   async localReviewBase(
     repoDir: string,
     taskId: string,
     headSha: string | null | undefined,
   ): Promise<string | undefined> {
     if (!this.options.landsLocally?.(taskId)) return undefined;
-    const into = await landingBranch(repoDir, this.options.workingBranch?.(repoDir, taskId)).catch(
-      () => "",
-    );
-    if (!into) return undefined;
-    const local = `refs/heads/${into}`;
-    const remote = `refs/remotes/origin/${into}`;
-    if (!headSha || !(await resolveCommit(repoDir, remote))) return local;
-    return (await leftLater(repoDir, headSha, local, remote)) ? remote : local;
+    return localReviewBase(repoDir, headSha, this.options.workingBranch?.(repoDir, taskId));
   }
 
-  /**
-   * On a computer that runs work, what `localReviewBase` is at the home: the
-   * commit a version left the home's branch at (`localBase`), or `base` when
-   * the version left that branch later, as work started there from commits of
-   * `origin` the home lacks did. `base` is as `reviewChangedFiles`'s
-   * `defaultBranch`, undefined for `origin`'s own.
-   */
-  async homeReviewBase(
+  /** `localReviewBase.ts`'s, on a computer that runs work. */
+  homeReviewBase(
     repoDir: string,
     headSha: string,
     localBase: string,
     base: string | undefined,
   ): Promise<string | undefined> {
-    const remote = await reviewDiffBase(repoDir, base, this.options.workingBranch?.(repoDir));
-    return (await leftLater(repoDir, headSha, localBase, remote)) ? base : localBase;
+    return homeReviewBase(repoDir, headSha, localBase, base, this.options.workingBranch?.(repoDir));
   }
 
   /**
@@ -1737,16 +1777,4 @@ function firstGitError(message: string): string {
     .map((entry) => entry.trim())
     .find((entry) => entry.startsWith("CONFLICT") || entry.startsWith("error:"));
   return line ?? "";
-}
-
-/** Whether a version left `remote` later than `local`, so `remote` holds more of what it started from. */
-async function leftLater(
-  repoDir: string,
-  headSha: string,
-  local: string,
-  remote: string,
-): Promise<boolean> {
-  const leftAt = (ref: string) => git(repoDir, ["merge-base", ref, headSha]).catch(() => null);
-  const [here, there] = await Promise.all([leftAt(local), leftAt(remote)]);
-  return !!here && !!there && here !== there && (await isAncestor(repoDir, here, there));
 }

@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "fork-feature-row-ids",
-      "reason": "Settings → Features rows write their row id as a template again, so the check that every Settings row has a registered place can read it; the ids and what a person sees are unchanged."
-    }
-  ]
-}

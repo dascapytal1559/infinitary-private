@@ -53,7 +53,7 @@ Record the version, selection reasons, files or parts, required platforms or dev
   A check requiring a CI environment uses `platforms=mac` or `both` instead of equivalent local proof, not in addition.
 - Every edited Vitest file runs three total fresh invocations locally, including Linux-eligible files (the captain's INF-2273 override).
   The pull request's check also runs each one once on Linux ("Notes"), since three changes whose edited tests passed their Mac rounds first failed on Linux in the merge batch (INF-3690's gap 3, the captain's "Yes: start it now"); the three local rounds stay.
-  `pnpm test:repeats --workers <declared workers>` uses the existing changed-path reader and stops at the first failed or interrupted round without retries.
+  `pnpm test:repeats --base origin/main --workers <declared workers>` uses the existing changed-path reader and stops at the first failed or interrupted round without retries.
   A run where every round passed keeps its pass in the working copy's git folder, never in a commit: the working copy's tree as the run started and the selection that passed (`scripts/unit-repeats-pass.ts`).
   A later run reads what changed between that tree and the working copy and runs only what those changes reach: an edited test whose content changed, or that was not among the edited tests that passed, gets its three fresh rounds; an edited test whose content is as it passed but which reads a changed file runs once; an unedited reader runs once when it changed, reads a changed file by the same selector, or was not in the passing selection; the rest stand, and the run's output names the pass it reuses.
   A change to `package.json`, `pnpm-lock.yaml`, `vitest.config.ts` or a file it names by a `./` path, which every run reads without the selector seeing it, makes the pass stand for nothing, and `--full` runs every selected file.
@@ -572,13 +572,8 @@ pnpm leaves out an optional package whose download failed and says nothing, and 
 Most optional packages here are a platform's native part, such as the Claude SDK's or esbuild's, so the install looks whole until a program loads that part: the same batch's hosted Linux journeys installed without the Claude SDK's Linux package, and its Claude journeys failed with "Cannot find module".
 `scripts/check-installed-packages.ts` runs first in the project's own `postinstall` and refuses such an install, naming each package left out and the packages that need it.
 Each package that needs a left-out package still links to it, so pnpm leaves a link that leads nowhere, while a package built for another platform gets no link at all; the check fails on a link that leads nowhere.
-The pinned pnpm 11.1.2 can also leave a patched package without its patch and still exit 0.
-Installing into a folder already installed, it applies a changed patch only below the project's own packages that changed, so a changed patch to a package the project reaches through another, such as `playwright-core` through `@playwright/test`, leaves that package as published in the new patch's folder; Playwright's runner then passed every journey without running it.
-Removing only that copy and installing again leaves it unpatched; `pnpm install --force` copies every package in again and applies every patch.
-The check reads each patch `pnpm-workspace.yaml` names and refuses an install in which a copy the project links to does not hold its patch, naming each such copy.
-A copy under an earlier patch stays for a week after the project stops linking to it, so the check reads only copies the project links to.
-The Windows installer check installs without scripts, which still applies patches, and runs the check by itself.
-`tests/check-installed-packages.test.ts` runs the project's own pnpm, with the check as its `postinstall`, against a stand-in registry publishing a package shaped as the Claude SDK is, whose native part arrives slowly, and one shaped as Playwright is, whose core the project patches, then changes the patch and installs again with a frozen lockfile.
+The Windows installer check installs without scripts and runs the check by itself.
+`tests/check-installed-packages.test.ts` runs the project's own pnpm, with the check as its `postinstall`, against a stand-in registry publishing a package shaped as the Claude SDK is, whose native part arrives slowly.
 
 pnpm can also install a patched package without its patch, and says nothing.
 An install over an earlier one, in a working copy after a pull or a reused worktree, patches only the changed packages it reaches from the project's own changed dependencies.
@@ -738,15 +733,13 @@ The routes:
 `pnpm check` (`scripts/check.ts`) runs every step it names in `package.json`, one after another, even after one fails, and ends by naming each step that failed, so one failure never hides the lints after it (INF-5379).
 Only its first command, the refusal in CI mode, stops it.
 
-A crewmate runs `pnpm check:changed` (`scripts/check-changed.ts`, INF-2588 fix 1) before every push, on a CI-mode computer or not: Biome on the files its branch changed, the design adherence lint on the changed renderer files, every node script `pnpm check` runs (its project lints and generated-file `--check` scripts, read from `package.json`), the pull request's release-notes check once the branch has a commit, the size headroom ("The size check's warning line"), the phone contract flag ("What a pull request runs"), and the whole-project typecheck.
+A crewmate runs `pnpm check:changed` (`scripts/check-changed.ts`, INF-2588 fix 1) before every push, on a CI-mode computer or not: Biome on the files its branch changed, the design adherence lint on the changed renderer files, every node script `pnpm check` runs (its project lints and generated-file `--check` scripts, read from `package.json`), the pull request's release-notes check once the branch has a commit, unless it left a main only this copy holds (`onlyOnLocalMain`), the size headroom ("The size check's warning line"), the phone contract flag ("What a pull request runs"), and the whole-project typecheck.
 They run side by side, as many at once as the job has cores (`scripts/job-cores.ts`) and its computer's memory holds at 2 GiB a step, room for the largest, so a lint or a missing release note fails before the push instead of in the pull request's check.
 A step that loads the app through a Vite module runner holds about 0.9 GB, so cores alone are no bound: an 11-core, 9 GB Linux guest with no swap runs four at once, where eleven ran it out of memory beside the test files sharing it.
 Started all at once they hold more memory than the two-processor Linux runner has beside the tests it runs.
 Biome is handed every changed file and its own configuration picks which of them it checks, as in the full lint, so the quick check keeps no list of file kinds of its own.
 Refresh generated files with their own scripts rather than hand-editing them, including `*.generated.ts`, phone message files, `docs/contract.json` and `CHANGELOG.md`.
-Where the branch left `main` is the newest commit it shares with `origin/main` or the local `main`, so a copy whose changes land on its local `main` and are never pushed still measures only the branch's own files (`baseRef`).
-On `main` itself only `origin/main` counts, so its unpushed commits are still checked.
-`pnpm test:repeats` and the journey, probe and phone choosers start there too when run with no `--base` (`chooserBase`, `scripts/left-main.ts`); a workflow names its own base.
+Where the branch left `main` is its merge base with the local `main`, which this fork lands its changes on, or with `origin/main` in a checkout with no local one (`baseRef`).
 A checkout with no main branch to compare with, such as main's own check of a push, counts as having nothing committed since main, so its release-notes check waits.
 Every step measures from the base the branch check's `Find the change's base` step would find ("A pushed branch"; `changeBase`): where the branch left `main`, or, for a branch rebuilt on a batch's version or a practice version, that version, so its changed files, release-notes check, size headroom, phone contract flag and raw-words count read only the branch's own commits (INF-9183).
 The branch check skips its steps on such a branch, while this command still runs them from that version, so the push has its proof.
@@ -1590,7 +1583,7 @@ So a journey the change only reaches some other way, by a word, a helper most jo
 
 The journeys the chooser lists are not requested after the branch check: its `journeys` job calls `journeys.yml` as soon as the short `journeys-list` job has read the list (without waiting for the rest of `code-checks`), beside the branch check's other jobs, with the listed files, `platforms=both` and `mac_once` when the change edits one of them (INF-11058's velocity review of Dec 9, the captain's pick "Repo rule: run a change's listed journeys beside its branch check"; INF-12050's velocity review of Dec 11, "Repo rule: start a change's journeys once its list is known"); if `code-checks` fails, `cancel-journeys` enters `journeys`'s concurrency group with `cancel-in-progress` to cancel it.
 It runs on every push whose list has no earlier proof, and a crewmate requests those journeys by hand only to prove a version the push did not run.
-Before pushing, run `node scripts/affected-journeys.ts --request` from the committed head you intend to push.
+Before pushing, run `node scripts/affected-journeys.ts --request --base origin/main` from the committed head you intend to push.
 Its plain output keeps the CI file list on stdout and prints a local Mac command on stderr for each selected file with an `@mac-only` case.
 Run every new or edited `@mac-only` case locally on a Mac at that exact head, before pushing it, and record the head, selected files and result in the push report.
 The local command runs only the tagged cases in the named file; it does not replace CI's `mac_once` round of the edited file's other cases.
@@ -1661,7 +1654,7 @@ A failure there is retried the same way, and the whole affected selection then r
 
 A pushed branch's check calls `journeys.yml` with the journeys its change lists, beside its other jobs ("What a task branch requests"); that run is an edited journey's three rounds and its Mac round.
 A crewmate requests journeys by hand only to prove a version the push did not run, and the other journeys its change reaches wait for the swept batch.
-`node scripts/affected-journeys.ts` lists the journeys a change reaches, which tells its author what the swept batch will check.
+`node scripts/affected-journeys.ts --base origin/main` lists the journeys a change reaches, which tells its author what the swept batch will check.
 A whole selection is the swept batch's and main's, never pruned by hand (INF-2394 measure 2): `--plan` reads its route, a sweep above 40 files, and `--ran "<files>"` compares it with the files that ran, exiting nonzero on missing coverage.
 Neither is a task branch's duty, and no listed-versus-run record is kept for one.
 INF-2539 removed the pull request selection from `journeys.yml`, its Linux starter job included; a request names its journeys ("Journeys on request").

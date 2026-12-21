@@ -1,0 +1,75 @@
+import { describe, expect, it } from "vitest";
+import { heldStep } from "./heldStep";
+import { nowGroupOf } from "./nowPanel";
+import { recordAttentionOf } from "./recordAttention";
+import { taskStatusOf } from "./taskPresentation";
+import type { ProjectView, TaskDetail } from "./tasks";
+import { presentProjects } from "./taskWaiting";
+
+/** "Update Infinitary in TestFlight", filed after a merge and held by the task that releases the build. */
+function step(changes: Partial<TaskDetail> = {}): TaskDetail {
+  return {
+    id: "3ea9202e",
+    key: "INF-141",
+    projectId: "infinitary",
+    kind: "operation",
+    title: "Update Infinitary in TestFlight",
+    status: "open",
+    activity: null,
+    closedReason: null,
+    startPolicy: "on-request",
+    flags: { blocked: true, held: true, needsYou: false, ready: false },
+    blockedBy: ["INF-110"],
+    children: { total: 0, closed: 0 },
+    waitingCardId: null,
+    outcomeSummary: null,
+    problem: null,
+    requiredAction: { cardId: "card-fm-required-action-3ea9202e", state: "blocked", result: "" },
+    ...changes,
+  } as TaskDetail;
+}
+
+function readings(task: TaskDetail) {
+  const projects = [
+    {
+      id: "infinitary",
+      counts: { needsYou: 0, waitingOnYou: 0, open: 1, active: 0, doneRecent: 0 },
+    },
+  ] as ProjectView[];
+  return {
+    held: heldStep(task),
+    panel: nowGroupOf(task),
+    page: taskStatusOf(task).mark,
+    waitingOnYou: presentProjects(projects, [task])[0]?.counts.waitingOnYou,
+    record: recordAttentionOf(task, Date.UTC(2026, 11, 15))?.guidance,
+  };
+}
+
+// The captain (FORK.md, "Held steps read Queued"): "if it's waiting for another card, can it
+// really be said to be waiting on me". The fork audit found each reader testing this for itself,
+// and the record promising the step's card while another card of it was already up.
+describe("one step reads the same on every screen", () => {
+  it("is queued everywhere while only other work can move it", () => {
+    expect(readings(step())).toEqual({
+      held: true,
+      panel: "queued",
+      page: "queued",
+      waitingOnYou: 0,
+      record: "Its card comes up for you once that work is done.",
+    });
+  });
+
+  it.each([
+    ["another card of it is up", { waitingCardId: "card-1" }],
+    ["a card of it is put aside", { minimizedCardId: "card-1" }],
+    ["an answer on it is not marked done", { answerNoteId: "card-1" }],
+  ])("waits on the captain everywhere while %s", (_when, changes) => {
+    expect(readings(step(changes))).toEqual({
+      held: false,
+      panel: "waiting",
+      page: "waiting",
+      waitingOnYou: 1,
+      record: "This task is blocked by other work.",
+    });
+  });
+});

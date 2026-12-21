@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "settings-card-steady-menu",
-      "reason": "Polishes the Settings card that settings-on-a-card adds, before any release carries it: the tab column stays where it rests while the section scrolls, and a wheel over the column no longer scrolls the section. Its own note covers what a person sees."
-    }
-  ]
-}

@@ -180,21 +180,11 @@ it("leaves an open card's unreadable actions as saved through migration 29", () 
 });
 
 // Upstream sync (FORK.md): existing fork databases already hold migration 175
-// (`project_icons`) and short titles saved inside `task_contracts`. Upgrading
-// preserves `project_icons`, applies upstream's later migrations at 176-178,
-// and carries those short titles into `tasks.short_title`.
-it("preserves fork slot 175 project_icons and backfills tasks.short_title from task_contracts", () => {
+// (`project_icons`), so upstream's later migrations run at the slots after it
+// and leave its pictures as saved.
+it("preserves fork slot 175 project_icons through upstream's later migrations", () => {
   const dir = scratchDir("infinitary-db-fork-slot-175-");
   const at175 = openDatabase(dir, 175);
-  at175
-    .prepare(
-      `INSERT INTO tasks (id, kind, title, repo_id, repo_dir, worktree_dir, branch, status, created_at)
-       VALUES ('fork-t1', 'work', 'Rehearse the upstream sync', NULL, '/repo', '/worktrees/t1', 'inf/sync', 'active', 1000)`,
-    )
-    .run();
-  at175
-    .prepare("INSERT INTO task_contracts (task_id, value_json) VALUES (?, ?)")
-    .run("fork-t1", JSON.stringify({ short_title: "  Upstream sync  " }));
   at175
     .prepare(
       "INSERT INTO project_icons (project_id, hash, png, asked) VALUES ('p1', 'h1', X'8950', 1)",
@@ -203,9 +193,6 @@ it("preserves fork slot 175 project_icons and backfills tasks.short_title from t
   at175.close();
 
   const upgraded = openDatabase(dir);
-  expect(upgraded.prepare("SELECT short_title FROM tasks WHERE id = 'fork-t1'").get()).toEqual({
-    short_title: "Upstream sync",
-  });
   expect(
     upgraded
       .prepare("SELECT project_id, hash, asked FROM project_icons WHERE project_id = 'p1'")

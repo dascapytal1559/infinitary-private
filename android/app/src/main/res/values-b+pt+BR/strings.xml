@@ -5492,7 +5492,6 @@
     <string name="refuseNoCardIsShownOrPutAside">Nenhum cartão está sendo mostrado nem foi deixado de lado</string>
     <string name="refuseNoCardThreadIsReadAboveIts">Nenhuma conversa de cartão está sendo lida acima da última mensagem</string>
     <string name="refuseNoCardsAreOpen">Não há cartões abertos</string>
-    <string name="refuseNoLiveVoiceModel">Escolha primeiro um modelo de voz ao vivo em Ajustes → Inteligência</string>
     <string name="refuseNoMessageToFold">Não há mensagem acima do campo para recolher</string>
     <string name="refuseNoMessageToRevert">Nenhuma mensagem para reverter: já passou de um minuto ou já foi revertida</string>
     <string name="refuseNoOtherCardIsNew">Nenhum outro cartão é novo</string>
@@ -5991,7 +5990,6 @@
     <string name="settingsAutomationEventsPreview">- (um resumo de cada evento que chegou)</string>
     <string name="settingsAutomationFilterGmailSearch">Palavras de busca (no formato do Gmail, como from:ada@example.com; vazio para toda mensagem)</string>
     <string name="settingsAutomationFilterReleaseAtLeast">Versão mínima (vazio para qualquer versão nova)</string>
-    <string name="settingsAutomationFilterReleaseRepository">Repositório (dono/nome)</string>
     <string name="settingsAutomationFilterRepository">Repositório (dono/nome)</string>
     <string name="settingsAutomationFilterRunBranch">Branch (vazio para todos)</string>
     <string name="settingsAutomationFilterRunWorkflow">Workflow (nome ou arquivo; vazio para todos)</string>
@@ -6825,7 +6823,6 @@
     <string name="settingsForgeCommitEmail">E-mail</string>
     <string name="settingsForgeCommitGit">Configurações do Git %1$s</string>
     <string name="settingsForgeCommitHint">Novos commits de tarefas %1$s por este login levam este nome e e-mail. Commits já feitos mantêm os seus.</string>
-    <string name="settingsForgeCommitIdentitySummary">Identidade dos commits: %1$s</string>
     <string name="settingsForgeCommitSaveFailed">Não foi possível salvar a identidade dos commits.</string>
     <string name="settingsForgeCommitUnreadable">Não foi possível ler o nome salvo</string>
     <string name="settingsForgeCommitsAs">Commits como</string>

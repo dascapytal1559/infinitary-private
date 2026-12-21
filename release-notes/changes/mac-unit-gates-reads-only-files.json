@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "mac-unit-gates-reads-only-files",
-      "reason": "The unit check that each Mac-only case sits in a file the Mac lane runs now skips the screenshot folders Vitest saves for a failed browser test; it changes only how the project is checked, nothing a person using the app notices."
-    }
-  ]
-}

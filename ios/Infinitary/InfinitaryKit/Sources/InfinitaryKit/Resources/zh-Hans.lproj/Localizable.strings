@@ -4514,7 +4514,6 @@
 "refuseNoCardIsShownOrPutAside" = "没有显示或放到一边的卡片";
 "refuseNoCardThreadIsReadAboveIts" = "没有哪张卡片的讨论停在最新消息之上";
 "refuseNoCardsAreOpen" = "没有打开的卡片";
-"refuseNoLiveVoiceModel" = "请先在设置 → 智能中选择一个实时语音模型";
 "refuseNoMessageToFold" = "输入框上方没有可折叠的消息";
 "refuseNoMessageToRevert" = "没有可撤回的消息：已超过一分钟或已经撤回";
 "refuseNoOtherCardIsNew" = "没有其他新卡片";
@@ -4938,7 +4937,6 @@
 "settingsAutomationEventsPreview" = "- （每个到达事件的摘要）";
 "settingsAutomationFilterGmailSearch" = "搜索词（Gmail 自己的格式，例如 from:ada@example.com；留空则接收每封邮件）";
 "settingsAutomationFilterReleaseAtLeast" = "最低版本（留空则接收任何新版本）";
-"settingsAutomationFilterReleaseRepository" = "仓库（所有者/名称）";
 "settingsAutomationFilterRepository" = "仓库（所有者/名称）";
 "settingsAutomationFilterRunBranch" = "分支（留空则为所有分支）";
 "settingsAutomationFilterRunWorkflow" = "工作流（名称或文件；留空则为所有工作流）";
@@ -5707,7 +5705,6 @@
 "settingsForgeCommitEmail" = "电子邮箱";
 "settingsForgeCommitGit" = "%1$@的 Git 设置";
 "settingsForgeCommitHint" = "任务%1$@通过这个登录做出的新提交使用这个姓名和邮箱。已有的提交保持原样。";
-"settingsForgeCommitIdentitySummary" = "提交身份：%1$@";
 "settingsForgeCommitSaveFailed" = "无法保存提交身份。";
 "settingsForgeCommitUnreadable" = "无法读取已保存的姓名";
 "settingsForgeCommitsAs" = "提交身份";

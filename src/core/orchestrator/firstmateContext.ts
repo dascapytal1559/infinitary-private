@@ -52,7 +52,7 @@ import type { ScheduleRecord } from "../storage/scheduleStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { standingDependencyWaits } from "../tasks/dependencyWaits";
 import { FIRSTMATE_TASK_CLOSE_WORDS, liveFirstmateTasks } from "../tasks/firstmateTasks";
-import { heldStep } from "../tasks/queueWait";
+import { heldRecord, type StepCards } from "../tasks/heldRecord";
 import { type TaskCardClick, TaskService } from "../tasks/taskService";
 import { waitedTaskWords } from "../tasks/taskWaits";
 import type { TurnOrigin } from "./askCapture";
@@ -795,7 +795,7 @@ export class FirstmateContext {
       aboutCardLine ??
       pastLine ??
       (hinted
-        ? `about: ${hinted.key || hinted.id} "${this.taskTitle(hinted)}" (${indexStatus(hinted)}) - task_id ${hinted.id}; the open card points at it`
+        ? `about: ${hinted.key || hinted.id} "${this.taskTitle(hinted)}" (${indexStatus(hinted, this.options.supervisor.cards)}) - task_id ${hinted.id}; the open card points at it`
         : undefined);
     const filterLine = this.projectFilterLine(filter);
     const captainAt = this.captainAtLine(captainPlace, this.now());
@@ -1185,7 +1185,7 @@ export class FirstmateContext {
             task_id: record.id,
             ...(record.key ? { key: record.key } : {}),
             ...(record.kind === "work" ? {} : { kind: record.kind }),
-            status: entry?.status ?? indexStatus(record),
+            status: entry?.status ?? indexStatus(record, this.options.supervisor.cards),
             title: this.taskTitle(record),
             ...(answer
               ? {
@@ -1318,7 +1318,7 @@ export class FirstmateContext {
       const open = byProject.get(project.id);
       if (!open?.length) return [];
       const count = (predicate: (record: TaskRecord) => boolean) => open.filter(predicate).length;
-      const waiting = count((record) => indexRank(record) === 0);
+      const waiting = count((record) => indexRank(record, this.options.supervisor.cards) === 0);
       const onRequest = count((record) => record.startPolicy === "on-request");
       return [
         {
@@ -1457,23 +1457,23 @@ function scheduleTextOf(record: ScheduleRecord): string {
 }
 
 /** The status word an index row shows: the record's, or its activity while active. */
-function indexStatus(record: TaskRecord): string {
+function indexStatus(record: TaskRecord, cards: StepCards): string {
   if (record.status === "active") return record.activity ?? "active";
-  if (record.status === "open") return waitsOnCaptain(record) ? "waiting on you" : "open";
+  if (record.status === "open") return waitsOnCaptain(record, cards) ? "waiting on you" : "open";
   return record.closedReason ?? record.status;
 }
 
-/** An open decision or captain gate, but not a step whose card waits for work it needs. */
-function waitsOnCaptain(record: TaskRecord): boolean {
+/** An open decision or captain gate, but not a held step (`heldStep`). */
+function waitsOnCaptain(record: TaskRecord, cards: StepCards): boolean {
   return (
     record.status === "open" &&
-    (record.kind === "decision" || (record.gate?.kind === "captain" && !heldStep(record)))
+    (record.kind === "decision" || (record.gate?.kind === "captain" && !heldRecord(record, cards)))
   );
 }
 
 /** Index order: needs-you first, then live before closed, then priority, then recency. */
-function indexRank(record: TaskRecord): number {
-  if (waitsOnCaptain(record)) return 0;
+function indexRank(record: TaskRecord, cards: StepCards): number {
+  if (waitsOnCaptain(record, cards)) return 0;
   if (record.status === "active") return 1;
   if (record.status === "open") return 2;
   return 3;

@@ -148,10 +148,8 @@ public struct PhoneTaskFacts: Sendable {
         // Off the captain's stack until that work ends, whatever kind of row the card is on.
         if task.questionWaits, let wait = task.cardWait { return reading("queued", wait.words) }
         if let required = task.requiredAction {
-            // A held step waits on the captain only while a card or an answer of it is theirs to act on.
-            guard required.state == "blocked", task.waitingCardId == nil, task.minimizedCardId == nil,
-                  task.answerNoteId == nil else { return reading("waiting", required.state == "blocked" ? "" : stepStatusWords(required)) }
-            return reading("queued", task.blockedBy.isEmpty ? stepStatusWords(required) : dependencyWaitWords(task.blockedBy))
+            guard task.heldStep else { return reading("waiting", stepStatusWords(required)) }
+            return reading("queued", task.blockedBy.isEmpty ? heldStepWords(required) : dependencyWaitWords(task.blockedBy))
         }
         // A note's answer waits on the captain, with how long (`answerWaitWords`, src/shared/cardLeave.ts).
         if task.answerNoteId != nil {
@@ -502,10 +500,13 @@ public struct PhoneTaskFacts: Sendable {
 
 /// A step's reason beside Waiting on you, as the Mac's `stepStatusWords` reads it (src/shared/taskPresentation.ts).
 func stepStatusWords(_ required: PhoneTask.RequiredAction) -> String {
-    let back = required.wayBack.flatMap(stepWayBackWords)
-    if required.state == "deferred" { return back ?? (required.wayBack != nil ? PhoneMessages.taskStatusStepPutOff() : "") }
-    if required.state == "blocked" { return back ?? PhoneMessages.phoneTaskFactsWaitingPrerequisites() }
-    return ""
+    guard required.state == "deferred", let wayBack = required.wayBack else { return "" }
+    return stepWayBackWords(wayBack) ?? PhoneMessages.taskStatusStepPutOff()
+}
+
+/// A held step's reason beside Queued, as the Mac's `heldStepWords` reads it (src/shared/taskPresentation.ts).
+func heldStepWords(_ required: PhoneTask.RequiredAction) -> String {
+    required.wayBack.flatMap(stepWayBackWords) ?? PhoneMessages.phoneTaskFactsWaitingPrerequisites()
 }
 
 /// What brings a step's card up, as the Mac's `stepWayBackWords` reads it (src/shared/requiredActions.ts).

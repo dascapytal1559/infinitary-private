@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "check-changed-local-main",
-      "reason": "Measure pnpm check:changed from the local main when changes land there and origin's copy is behind; only how the project is checked changes."
-    }
-  ]
-}

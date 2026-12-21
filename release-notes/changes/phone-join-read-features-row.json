@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "phone-join-read-features-row",
-      "reason": "The iPhone join-read journey counts the fork's Features row on its way down to Integrations; only how the project is checked changes."
-    }
-  ]
-}

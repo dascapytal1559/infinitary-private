@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "organization-unit-tests",
-      "reason": "Bring two unit tests up to the organization features they read: the Activity trail's own branch for naming an organization, and the override refusal that names organizations; no app behavior changes."
-    }
-  ]
-}

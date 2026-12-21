@@ -67,6 +67,8 @@ declare global {
       resync(): void;
       textScale(value: number): void;
       pressMoved(): void;
+      /** Esc pressed outside the page, for the frame to use as its own; one it leaves comes back as native code's `escape`. */
+      escape(): void;
     };
   }
 }
@@ -355,6 +357,8 @@ window.phonePanel = {
         onDrawn: (height) => { sendScale(); void native({ type: "drawn", height: Math.max(0, Math.ceil(height)) }).catch(() => {}); },
         onUnresponsive: () => { void native({ type: "unresponsive" }).catch(() => {}); },
         onSteady: () => { void native({ type: "steady" }).catch(() => {}); },
+        // An Escape nothing in a card used leaves the card's page, where native code has somewhere to go back to.
+        ...(card ? { onEscape: () => void native({ type: "escape" }).catch(() => {}) } : {}),
         store: { extensionId: panel.id },
         state: viewState() as never,
       },
@@ -395,6 +399,8 @@ window.phonePanel = {
   textScale(value) { scale = textScale(value); sendScale(); },
   // The finger on the panel moved on the screen as the column's scroller takes it: the press does nothing.
   pressMoved() { frame?.contentWindow?.postMessage({ fm: FRAME_BRIDGE_VERSION, type: "press-moved" }, "*"); },
+  // The frame's bridge presses a key only while its own document holds the focus.
+  escape() { frame?.focus(); controller?.move("Escape"); },
 };
 
 void native({ type: "loaded" }).catch(() => {});

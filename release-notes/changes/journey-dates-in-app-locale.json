@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "journey-dates-in-app-locale",
-      "reason": "Journeys work out the dates they expect in the locale the launched app writes them in, so they pass on a computer of any region; only how the project is checked changes."
-    }
-  ]
-}

@@ -4714,7 +4714,6 @@ public enum PhoneMessages {
     public static func `refuseNoCardIsShownOrPutAside`() -> String { PhoneWords.format("refuseNoCardIsShownOrPutAside", []) }
     public static func `refuseNoCardThreadIsReadAboveIts`() -> String { PhoneWords.format("refuseNoCardThreadIsReadAboveIts", []) }
     public static func `refuseNoCardsAreOpen`() -> String { PhoneWords.format("refuseNoCardsAreOpen", []) }
-    public static func `refuseNoLiveVoiceModel`() -> String { PhoneWords.format("refuseNoLiveVoiceModel", []) }
     public static func `refuseNoMessageToFold`() -> String { PhoneWords.format("refuseNoMessageToFold", []) }
     public static func `refuseNoMessageToRevert`() -> String { PhoneWords.format("refuseNoMessageToRevert", []) }
     public static func `refuseNoOtherCardIsNew`() -> String { PhoneWords.format("refuseNoOtherCardIsNew", []) }
@@ -5153,7 +5152,6 @@ public enum PhoneMessages {
     public static func `settingsAutomationEventsPreview`() -> String { PhoneWords.format("settingsAutomationEventsPreview", []) }
     public static func `settingsAutomationFilterGmailSearch`() -> String { PhoneWords.format("settingsAutomationFilterGmailSearch", []) }
     public static func `settingsAutomationFilterReleaseAtLeast`() -> String { PhoneWords.format("settingsAutomationFilterReleaseAtLeast", []) }
-    public static func `settingsAutomationFilterReleaseRepository`() -> String { PhoneWords.format("settingsAutomationFilterReleaseRepository", []) }
     public static func `settingsAutomationFilterRepository`() -> String { PhoneWords.format("settingsAutomationFilterRepository", []) }
     public static func `settingsAutomationFilterRunBranch`() -> String { PhoneWords.format("settingsAutomationFilterRunBranch", []) }
     public static func `settingsAutomationFilterRunWorkflow`() -> String { PhoneWords.format("settingsAutomationFilterRunWorkflow", []) }
@@ -5935,7 +5933,6 @@ public enum PhoneMessages {
     public static func `settingsForgeCommitEmail`() -> String { PhoneWords.format("settingsForgeCommitEmail", []) }
     public static func `settingsForgeCommitGit`(`where`: String) -> String { PhoneWords.format("settingsForgeCommitGit", [`where`]) }
     public static func `settingsForgeCommitHint`(`where`: String) -> String { PhoneWords.format("settingsForgeCommitHint", [`where`]) }
-    public static func `settingsForgeCommitIdentitySummary`(`identity`: String) -> String { PhoneWords.format("settingsForgeCommitIdentitySummary", [`identity`]) }
     public static func `settingsForgeCommitSaveFailed`() -> String { PhoneWords.format("settingsForgeCommitSaveFailed", []) }
     public static func `settingsForgeCommitUnreadable`() -> String { PhoneWords.format("settingsForgeCommitUnreadable", []) }
     public static func `settingsForgeCommitsAs`() -> String { PhoneWords.format("settingsForgeCommitsAs", []) }
@@ -13456,7 +13453,6 @@ extension PhoneWords {
         "refuseNoCardIsShownOrPutAside": [],
         "refuseNoCardThreadIsReadAboveIts": [],
         "refuseNoCardsAreOpen": [],
-        "refuseNoLiveVoiceModel": [],
         "refuseNoMessageToFold": [],
         "refuseNoMessageToRevert": [],
         "refuseNoOtherCardIsNew": [],
@@ -13895,7 +13891,6 @@ extension PhoneWords {
         "settingsAutomationEventsPreview": [],
         "settingsAutomationFilterGmailSearch": [],
         "settingsAutomationFilterReleaseAtLeast": [],
-        "settingsAutomationFilterReleaseRepository": [],
         "settingsAutomationFilterRepository": [],
         "settingsAutomationFilterRunBranch": [],
         "settingsAutomationFilterRunWorkflow": [],
@@ -14677,7 +14672,6 @@ extension PhoneWords {
         "settingsForgeCommitEmail": [],
         "settingsForgeCommitGit": ["where"],
         "settingsForgeCommitHint": ["where"],
-        "settingsForgeCommitIdentitySummary": ["identity"],
         "settingsForgeCommitSaveFailed": [],
         "settingsForgeCommitUnreadable": [],
         "settingsForgeCommitsAs": [],

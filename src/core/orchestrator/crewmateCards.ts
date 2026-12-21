@@ -192,6 +192,8 @@ export class CrewmateCards {
 
   /** The supervisor's options and card host the checks gate reads (`crewmateCardChecks.ts`). */
   private readonly checksDeps: CardChecksDeps;
+  /** Cards whose merge the app sent with no kept approval, as last put up, until it answers. */
+  private readonly mergingNow = new Map<string, Card>();
 
   constructor(
     private readonly options: CrewSupervisorOptions,
@@ -1297,7 +1299,13 @@ export class CrewmateCards {
     if (!shown) return false;
     // A merge the app sends now gives the card back its buttons when it is
     // refused, so the merge is never left with no one (INF-2746).
+    // A merge that waits for the turn's end decides a card revised meanwhile
+    // too: another attempt would be refused as a second settle, and the
+    // buttons it gave back would outlive the merge.
     const mergeNow = (mode: "land" | "merge-pr") => {
+      const waits = this.mergingNow.has(cardId);
+      this.mergingNow.set(cardId, shown);
+      if (waits) return true;
       void this.host.settling.settle
         .reportCardSettle(
           taskId,
@@ -1310,7 +1318,9 @@ export class CrewmateCards {
           questionHead,
         )
         .then((result) => {
-          if (!result.ok) this.restoreButtons(taskId, shown);
+          const last = this.mergingNow.get(cardId) ?? shown;
+          this.mergingNow.delete(cardId);
+          if (!result.ok) this.restoreButtons(taskId, last);
         });
       return true;
     };

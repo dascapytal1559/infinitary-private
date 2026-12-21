@@ -4514,7 +4514,6 @@
 "refuseNoCardIsShownOrPutAside" = "No card is shown or put aside";
 "refuseNoCardThreadIsReadAboveIts" = "No card thread is read above its latest message";
 "refuseNoCardsAreOpen" = "No cards are open";
-"refuseNoLiveVoiceModel" = "Pick a live voice model in Settings → Intelligence first";
 "refuseNoMessageToFold" = "No message above the input to fold";
 "refuseNoMessageToRevert" = "No message to revert: it is past a minute old or already reverted";
 "refuseNoOtherCardIsNew" = "No other card is new";
@@ -4938,7 +4937,6 @@
 "settingsAutomationEventsPreview" = "- (a summary of each event that arrived)";
 "settingsAutomationFilterGmailSearch" = "Search words (Gmail's own, such as from:ada@example.com; empty for every message)";
 "settingsAutomationFilterReleaseAtLeast" = "Lowest version (empty for any new release)";
-"settingsAutomationFilterReleaseRepository" = "Repository (owner/name)";
 "settingsAutomationFilterRepository" = "Repository (owner/name)";
 "settingsAutomationFilterRunBranch" = "Branch (empty for every one)";
 "settingsAutomationFilterRunWorkflow" = "Workflow (name or file; empty for every one)";
@@ -5707,7 +5705,6 @@
 "settingsForgeCommitEmail" = "Email";
 "settingsForgeCommitGit" = "Git’s settings %1$@";
 "settingsForgeCommitHint" = "New commits by tasks %1$@ through this sign-in carry this name and email. Commits already made keep theirs.";
-"settingsForgeCommitIdentitySummary" = "Commit identity: %1$@";
 "settingsForgeCommitSaveFailed" = "Could not save the commit identity.";
 "settingsForgeCommitUnreadable" = "Cannot read the saved name";
 "settingsForgeCommitsAs" = "Commits as";

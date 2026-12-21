@@ -5297,7 +5297,6 @@
     <string name="refuseNoCardIsShownOrPutAside">Keine Karte wird angezeigt oder liegt beiseite</string>
     <string name="refuseNoCardThreadIsReadAboveIts">Kein Kartenverlauf ist oberhalb seiner neuesten Nachricht gelesen</string>
     <string name="refuseNoCardsAreOpen">Keine Karten sind offen</string>
-    <string name="refuseNoLiveVoiceModel">Wähl zuerst ein Live-Sprachmodell unter Einstellungen → Intelligenz</string>
     <string name="refuseNoMessageToFold">Keine Nachricht über dem Eingabefeld zum Einklappen</string>
     <string name="refuseNoMessageToRevert">Keine Nachricht zum Zurücknehmen: Sie ist älter als eine Minute oder schon zurückgenommen</string>
     <string name="refuseNoOtherCardIsNew">Keine andere Karte ist neu</string>
@@ -5781,7 +5780,6 @@
     <string name="settingsAutomationEventsPreview">- (eine Zusammenfassung jedes eingetroffenen Ereignisses)</string>
     <string name="settingsAutomationFilterGmailSearch">Suchbegriffe (in Gmails Form, etwa from:ada@example.com; leer für jede Nachricht)</string>
     <string name="settingsAutomationFilterReleaseAtLeast">Niedrigste Version (leer für jedes neue Release)</string>
-    <string name="settingsAutomationFilterReleaseRepository">Repository (Besitzer/Name)</string>
     <string name="settingsAutomationFilterRepository">Repository (Besitzer/Name)</string>
     <string name="settingsAutomationFilterRunBranch">Branch (leer für alle)</string>
     <string name="settingsAutomationFilterRunWorkflow">Workflow (Name oder Datei; leer für alle)</string>
@@ -6602,7 +6600,6 @@
     <string name="settingsForgeCommitEmail">E-Mail</string>
     <string name="settingsForgeCommitGit">Git-Einstellungen %1$s</string>
     <string name="settingsForgeCommitHint">Neue Commits von Aufgaben %1$s über diese Anmeldung tragen diesen Namen und diese E-Mail. Bereits gemachte Commits behalten ihre.</string>
-    <string name="settingsForgeCommitIdentitySummary">Commit-Identität: %1$s</string>
     <string name="settingsForgeCommitSaveFailed">Die Commit-Identität konnte nicht gespeichert werden.</string>
     <string name="settingsForgeCommitUnreadable">Gespeicherter Name nicht lesbar</string>
     <string name="settingsForgeCommitsAs">Commits als</string>

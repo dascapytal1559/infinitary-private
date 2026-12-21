@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "last-turn-unfold-containment-check",
-      "reason": "Test-only: the minimize journey checks that unfolding gives the reply back its whole box through the shared layout helpers instead of a Math.abs height gap, which the end-to-end lint refuses; nothing in the app changes."
-    }
-  ]
-}

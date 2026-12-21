@@ -1721,33 +1721,10 @@ export const MIGRATIONS: readonly Migration[] = [
   // CardStore alone writes attribution; drop the three nullable columns to reverse.
   addCardWriterColumns,
   // A task's short title (docs/task-record.md, "A task's short title"): null
-  // on every existing task, which reads its title's first three words, after
-  // carrying forward any short title earlier fork builds kept in task_contracts.
+  // on every existing task, which reads its title's first three words.
   // `TaskService` is the only writer; no published view reads it. Dropping
   // the column reverses it.
-  (db) => {
-    addColumn(db, "tasks", "short_title", "TEXT");
-    // i18n-exempt: SQL, never shown
-    db.exec(
-      `UPDATE tasks
-         SET short_title = (
-           SELECT trim(json_extract(c.value_json, '$.short_title'))
-             FROM task_contracts c
-            WHERE c.task_id = tasks.id
-              AND json_valid(c.value_json)
-              AND json_type(c.value_json, '$.short_title') = 'text'
-              AND length(trim(json_extract(c.value_json, '$.short_title'))) > 0
-         )
-       WHERE short_title IS NULL
-         AND EXISTS (
-           SELECT 1 FROM task_contracts c
-            WHERE c.task_id = tasks.id
-              AND json_valid(c.value_json)
-              AND json_type(c.value_json, '$.short_title') = 'text'
-              AND length(trim(json_extract(c.value_json, '$.short_title'))) > 0
-         )`,
-    );
-  },
+  (db) => addColumn(db, "tasks", "short_title", "TEXT"),
   // The registry an added npm runbook or panel was packed from, which the
   // administrator's install sources judge it by (docs/managed-policy.md,
   // "Install sources"). Null on every existing row: such an item counts as

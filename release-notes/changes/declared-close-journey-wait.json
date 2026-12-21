@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "declared-close-journey-wait",
-      "reason": "A journey now waits for one merge to finish before asking for the next; no app behavior changes."
-    }
-  ]
-}

@@ -17,7 +17,7 @@ source:
   "#old-and-new-wording":
     "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
-    "f187a9fcf26f1538"
+    "8861058583725f9d"
   "#pointing-at-part-of-a-card":
     "17ae29046cff3be6"
   "#pointing-at-a-picture":
@@ -41,7 +41,7 @@ source:
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
-    "d45fd77388faf390"
+    "ad10259ea803e191"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Thẻ và quyết định
@@ -147,7 +147,6 @@ Cách viết rất dài, hoặc gần như không có gì chung với cách vi�
 ## Ô trả lời và chuỗi trao đổi {#the-reply-field-and-the-thread}
 
 Mọi thẻ đều có một ô dưới phần thân ghi “có gì muốn thêm không?”, trừ thẻ chào mừng.
-Thẻ có ô che riêng, chẳng hạn ô mật khẩu, thì không có ô này: nhấn **Trò chuyện** để mở chuỗi trao đổi của thẻ và viết ở đó.
 Câu trả lời dưới một thẻ được hiển thị khi thuyền phó của bạn đang ngừng hoạt động sẽ chờ đến khi thuyền phó trở lại, và thẻ vẫn ở đó cho đến khi thuyền phó trả lời tại đó.
 
 - Gõ vào ô và nhấn **TrÃ² chuyá»n** để gửi câu trả lời mà không chọn.
@@ -166,11 +165,6 @@ Một thủy thủ vẽ lại thẻ của mình một lần, khi đã làm xong.
 Khi lời bạn viết trong chuỗi trao đổi quyết định điều một thẻ quyết định đang hỏi, tác giả của thẻ có thể đánh dấu câu trả lời của mình là đã chốt thẻ.
 Các lựa chọn của thẻ biến mất, và thẻ vẫn ở trước mặt bạn với dòng "Đã chốt theo trả lời của bạn", điều đã quyết định và một nút **Đóng**.
 Lời bạn được giữ làm câu trả lời của thẻ, nên cùng câu hỏi đó sẽ không bị hỏi lại.
-
-Khi lời bạn cần một việc khác xong trước rồi bạn mới quyết định được, tác giả của thẻ có thể trả lời kèm điều thẻ đang chờ.
-Thẻ khi đó rời khỏi danh sách đang chờ bạn, và dòng tác vụ cùng chuỗi trao đổi của thẻ cho biết thẻ chờ gì, chẳng hạn "Đang chờ INF-12".
-Thẻ quay lại khi việc đó kết thúc và tác giả đã xem lại thẻ.
-Để chọn sớm hơn, hãy mở thẻ từ tác vụ của nó hoặc ở cuối danh sách thẻ: các nút của thẻ vẫn dùng được.
 
 ## Chỉ vào một phần của thẻ {#pointing-at-part-of-a-card}
 
@@ -355,7 +349,6 @@ Lời đề xuất và thẻ riêng của bước giải thích vì sao thủy t
 Sau khi bạn gộp thay đổi hoặc phê duyệt kế hoạch, mỗi việc như vậy trở lại thành một thẻ riêng.
 Hãy làm theo những gì thẻ nói, rồi nhấn nút của thẻ để xác nhận.
 Nếu không được, hãy dán những gì bạn thấy vào ô của thẻ và chọn **Không thành công**, và thuyền phó của bạn sẽ sắp xếp cách khắc phục.
-Thẻ có ô mật khẩu thì không có ô đó: nhấn **Trò chuyện**, gửi những gì bạn thấy, rồi chọn **Không thành công**.
 Một bước làm trên trang web cũng có thể có **Làm trong trình duyệt của thủy thủ đoàn**: thuyền phó của bạn bắt đầu một tác vụ làm bước đó trong trình duyệt của thủy thủ đoàn, còn bạn chỉ đăng nhập, nhập mã, thanh toán hoặc chọn ở đó.
 Ở bước như vậy, đây là nút chính, và nút riêng của bước vẫn nằm bên cạnh cho trường hợp bạn đã tự làm bước đó.
 **Để sau** để nó lại dưới Đang chờ bạn trong Tác vụ, nơi dòng của nó cho biết điều gì đưa thẻ trở lại, hoặc chưa đặt gì cho việc đó; **Hiện thẻ** trong nhiệm vụ của nó sẽ hiện lại thẻ.
@@ -367,8 +360,6 @@ Trong cửa sổ Infinitary trên một máy tính mà bước đó nêu, **Ch�
 Terminal hiện lại lệnh và chỉ chạy khi bạn nhấn Return; đóng cửa sổ thì không có gì chạy.
 Kết quả quay về luồng của thẻ cùng phần cuối đầu ra, và một bước hoàn tất khi lệnh thành công sẽ tự hoàn tất.
 Trong cửa sổ trên máy tính khác, hoặc trên điện thoại, thẻ cho biết nơi nhấn **Chạy trong Terminal**.
-Khi cả lệnh cần quyền quản trị trên máy Mac hoặc máy Linux, thẻ trong cửa sổ trên Mac, hoặc trên iPhone hay iPad, còn có ô mật khẩu: nhập mật khẩu của máy tính đó rồi nhấn **Chạy bằng mật khẩu**, hoặc Return.
-Chỉ sudo trên máy tính đó đọc mật khẩu, và không nơi nào lưu lại.
 Nếu bạn đã tự chạy lệnh, hãy chọn **Tôi đã tự chạy** trên thẻ, ở bất kỳ cửa sổ nào hoặc trên điện thoại, và bước đó hoàn tất theo lời bạn.
 Khi một thủy thủ cần một bước như vậy trước khi có gì được phê duyệt, chẳng hạn một báo cáo ổ đĩa mà chỉ quản trị viên mới chạy được, thẻ riêng của bước đó hiện ra ngay, và thẻ của thủy thủ cho biết thẻ đó đang hiển thị.
 

@@ -7,7 +7,7 @@ source:
   "#what-it-leaves-to-the-crew":
     "b5449effe754d86b"
   "#talking-to-your-first-mate":
-    "cbd2fe96ba7cf61d"
+    "112ae9108f936249"
   "#take-back-a-message":
     "582900af3a0f234f"
   "#add-pictures-and-files":
@@ -49,12 +49,9 @@ Veja [Tarefas e tripulantes](/pt-br/tasks-and-crewmates/).
 ## Falar com o seu imediato {#talking-to-your-first-mate}
 
 Digite na caixa de mensagem, na parte de baixo da janela, e envie.
-Sua última mensagem e a resposta do seu imediato ficam logo acima da caixa, inteiras, haja um cartão aberto ou não.
-Uma troca muito longa rola no lugar quando ocupa um quarto da altura da janela.
-Quando uma mensagem passa de uma linha, um botão **Minimizar** aparece no fim da resposta: toque nele, ou use **Minimizar ou mostrar as mensagens inteiras** na busca de comandos, para recolher as duas em uma linha cada, e toque na seta que ocupa o lugar dele para mostrá-las inteiras de novo.
-Sua janela guarda essa escolha entre mensagens e ao reiniciar.
+Suas duas últimas mensagens e as respostas curtas do seu imediato ficam logo acima da caixa.
 Uma resposta que você deu em um cartão também aparece ali, ao lado de uma pequena marca de cartão e do título do cartão.
-A mensagem e a resposta anteriores aparecem quando há espaço, e somem depois de alguns segundos.
+A mais antiga das duas some depois de alguns segundos.
 Pressione essas linhas para ler [a conversa inteira](#the-whole-conversation).
 
 Algumas coisas ajudam:

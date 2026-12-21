@@ -4514,7 +4514,6 @@
 "refuseNoCardIsShownOrPutAside" = "表示中のカードも脇に置いたカードもありません";
 "refuseNoCardThreadIsReadAboveIts" = "最新メッセージより上を読んでいるカードのスレッドはありません";
 "refuseNoCardsAreOpen" = "開いているカードはありません";
-"refuseNoLiveVoiceModel" = "先に 設定 → インテリジェンス でライブ音声モデルを選んでください";
 "refuseNoMessageToFold" = "折りたたむメッセージが入力欄の上にありません";
 "refuseNoMessageToRevert" = "取り消せるメッセージがありません。送信から 1 分を過ぎたか、すでに取り消しています";
 "refuseNoOtherCardIsNew" = "ほかに新着カードはありません";
@@ -4938,7 +4937,6 @@
 "settingsAutomationEventsPreview" = "-（届いた各イベントの要約）";
 "settingsAutomationFilterGmailSearch" = "検索語（Gmail の形式。例：from:ada@example.com。空欄ならすべてのメッセージ）";
 "settingsAutomationFilterReleaseAtLeast" = "最低バージョン（空欄なら新しいリリースすべて）";
-"settingsAutomationFilterReleaseRepository" = "リポジトリ（所有者/名前）";
 "settingsAutomationFilterRepository" = "リポジトリ（所有者/名前）";
 "settingsAutomationFilterRunBranch" = "ブランチ（空欄ならすべて）";
 "settingsAutomationFilterRunWorkflow" = "ワークフロー（名前またはファイル。空欄ならすべて）";
@@ -5707,7 +5705,6 @@
 "settingsForgeCommitEmail" = "メールアドレス";
 "settingsForgeCommitGit" = "%1$@の Git の設定";
 "settingsForgeCommitHint" = "タスクが%1$@このサインインで作る新しいコミットには、この名前とメールアドレスが入ります。作成済みのコミットはそのままです。";
-"settingsForgeCommitIdentitySummary" = "コミットの作成者情報：%1$@";
 "settingsForgeCommitSaveFailed" = "コミットの作成者情報を保存できませんでした。";
 "settingsForgeCommitUnreadable" = "保存済みの名前を読み取れません";
 "settingsForgeCommitsAs" = "コミットの作成者";

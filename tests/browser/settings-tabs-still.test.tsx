@@ -45,19 +45,15 @@ async function placesKept(
   width: number,
   tabs: Locator,
   screen: HTMLElement,
-  sections: readonly { id: string; label: string }[],
+  sections: readonly { label: string }[],
 ): Promise<void> {
   const places: { label: string; scrolls: boolean; tabsLeft: number; sectionWidth: number }[] = [];
-  for (const { id, label } of sections) {
+  for (const { label } of sections) {
     const tab = tabs.getByRole("tab", { name: label, exact: true });
     await userEvent.click(tab);
     await expect.element(tab).toHaveAttribute("aria-selected", "true");
-    // A section can hold tab panels of its own, such as Knowledge's views, so
-    // the section is Settings' own panel, found by its id as
-    // tests/e2e/settings.ts `settingsSection` finds it.
-    const section = document.querySelector(`[role="tabpanel"][data-settings-section="${id}"]`);
-    if (!section) throw new Error(`Settings drew no ${label} section`);
-    const panel = section.getBoundingClientRect();
+    // Settings' own panel comes before any a section holds, such as Knowledge's.
+    const panel = page.getByRole("tabpanel").first().element().getBoundingClientRect();
     places.push({
       label,
       scrolls: screen.scrollHeight > screen.clientHeight,

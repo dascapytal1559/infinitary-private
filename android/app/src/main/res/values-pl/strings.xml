@@ -3273,7 +3273,7 @@
     </plurals>
     <string name="knowledgePanelDirectionDates">%1$s · zaktualizowano %2$s</string>
     <string name="knowledgePanelDirectionEyebrow">Wytyczna · rewizja %1$s</string>
-    <string name="knowledgePanelDirectionHistoryNote">Zmiany wprowadzone w Wiedzy zachowują brzmienie, pochodzenie i projekt każdej rewizji.</string>
+    <string name="knowledgePanelDirectionHistoryNote">Zmiany wprowadzone w Wiedzy zachowują tytuł, brzmienie, twoje słowa, pochodzenie i projekt każdej rewizji.</string>
     <string name="knowledgePanelDirectionLabel">%1$s · Otwórz Wiedzę</string>
     <string name="knowledgePanelDirectionNote">Tę wytyczną dostarcza Wiedza. Poleceniami są tylko twoje słowa; żaden zapis nie daje uprawnień.</string>
     <string name="knowledgePanelDirectionRetiredRevision">Ta rewizja wycofała zapis bez nowych słów.</string>
@@ -3516,7 +3516,7 @@
     <string name="localYesCliWhich">O zgodę prosi tu kilka urządzeń: %1$s.</string>
     <string name="localYesControl">Sterować pierwszym oficerem tego komputera</string>
     <string name="localYesDevice">Urządzenie</string>
-    <string name="localYesFiles">Kopiować pliki z tego komputera</string>
+    <string name="localYesFiles">Kopiować pliki z tego komputera. Zgoda pozwala mu też otwierać tu rozmowy załogi i wykonywać kroki administratora z hasłem wpisanym na ich karcie</string>
     <string name="localYesFor">Na jak długo</string>
     <string name="localYesForHours">8 godzin albo do chwili, gdy wycofasz ją w Ustawieniach</string>
     <string name="localYesForUpdate">Tylko ta aktualizacja</string>
@@ -3525,7 +3525,7 @@
     <string name="localYesNoRunOn">Infinitary nie działa na komputerze %1$s, więc nic nie może tam poprosić osoby przy nim o zgodę. Uruchom tam Infinitary, a potem zaktualizuj ponownie.</string>
     <string name="localYesNotNow">Nie teraz</string>
     <string name="localYesRefusedOn">„Nie teraz” – tak odpowiada osoba przy komputerze %1$s.</string>
-    <string name="localYesSession">Otwierać tu rozmowy załogi i przekazywać jej słowa</string>
+    <string name="localYesSession">Otwierać tu rozmowy załogi i przekazywać jej słowa. Zgoda pozwala mu też sięgać tu do plików i wykonywać kroki administratora z hasłem wpisanym na ich karcie</string>
     <string name="localYesTitle">Urządzenie %1$s prosi o użycie tego komputera</string>
     <string name="localYesUpdate">Zaktualizować Infinitary tutaj z wersji %1$s do %2$s</string>
     <string name="localYesUpdateThere">Infinitary pozostaje tam bez zmian, dopóki osoba przy tamtym komputerze nie zezwoli na tę aktualizację.</string>
@@ -3663,7 +3663,7 @@
     <string name="modelWhyModelOnlyUnleveled">Jedyny model, który mógł się tym zająć</string>
     <string name="modelWhyModelPinned">Przypięty w Ustawieniach</string>
     <string name="modelWhyModelRecency">Najnowszy model w swojej linii</string>
-    <string name="modelWhyModelSpend">Ta sama prognoza; jego limit ma większą szansę pozostać niewykorzystany</string>
+    <string name="modelWhyModelSpend">Ta sama ocena; jego limit pilniej wymaga wykorzystania</string>
     <string name="modelWhyModelTurns">Brak odczytu, więc modele pracowały na zmianę</string>
     <string name="modelWhyModelUsual">Brak odczytu, więc zdecydowała zwykła kolejność</string>
     <string name="modelWhyNamedSkips">Model wskazany przez ciebie</string>
@@ -5687,7 +5687,6 @@
     <string name="refuseNoCardIsShownOrPutAside">Żadna karta nie jest pokazana ani odłożona na bok</string>
     <string name="refuseNoCardThreadIsReadAboveIts">Żaden wątek karty nie jest czytany powyżej najnowszej wiadomości</string>
     <string name="refuseNoCardsAreOpen">Żadna karta nie jest otwarta</string>
-    <string name="refuseNoLiveVoiceModel">Najpierw wybierz model głosowy na żywo w Ustawieniach → Inteligencja</string>
     <string name="refuseNoMessageToFold">Nad polem wiadomości nie ma wiadomości do zwinięcia</string>
     <string name="refuseNoMessageToRevert">Nie ma wiadomości do cofnięcia: ma ponad minutę albo już ją cofnięto</string>
     <string name="refuseNoOtherCardIsNew">Żadna inna karta nie jest nowa</string>
@@ -6201,7 +6200,6 @@
     <string name="settingsAutomationEventsPreview">- (podsumowanie każdego zdarzenia, które nadeszło)</string>
     <string name="settingsAutomationFilterGmailSearch">Wyszukiwane słowa (w składni Gmaila, na przykład from:ada@example.com; puste – każda wiadomość)</string>
     <string name="settingsAutomationFilterReleaseAtLeast">Najniższa wersja (puste – każde nowe wydanie)</string>
-    <string name="settingsAutomationFilterReleaseRepository">Repozytorium (właściciel/nazwa)</string>
     <string name="settingsAutomationFilterRepository">Repozytorium (właściciel/nazwa)</string>
     <string name="settingsAutomationFilterRunBranch">Gałąź (puste – każda)</string>
     <string name="settingsAutomationFilterRunWorkflow">Workflow (nazwa lub plik; puste – każdy)</string>
@@ -7048,7 +7046,6 @@
     <string name="settingsForgeCommitEmail">E-mail</string>
     <string name="settingsForgeCommitGit">Ustawienia Gita %1$s</string>
     <string name="settingsForgeCommitHint">Nowe commity zadań %1$s tworzone przez to logowanie mają tę nazwę i ten adres e-mail. Commity już utworzone zachowują swoje.</string>
-    <string name="settingsForgeCommitIdentitySummary">Tożsamość commitów: %1$s</string>
     <string name="settingsForgeCommitSaveFailed">Nie udało się zapisać tożsamości w commitach.</string>
     <string name="settingsForgeCommitUnreadable">Nie można odczytać zapisanej nazwy</string>
     <string name="settingsForgeCommitsAs">Commity jako</string>

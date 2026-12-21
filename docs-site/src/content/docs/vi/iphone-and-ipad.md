@@ -13,7 +13,7 @@ source:
   "#what-it-shows":
     "d1dac04ffb8c65a6"
   "#swipe-to-decide":
-    "4cc4d0e5703cdfd4"
+    "e09f1059c2e57852"
   "#open-a-cards-files":
     "97fd70c6ffe7b5f2"
   "#a-tasks-files-in-one-place":
@@ -21,9 +21,9 @@ source:
   "#where-a-tasks-time-went":
     "f7785ecd38503d70"
   "#your-phones-own-theme":
-    "464efd558fc45bb5"
+    "30937530742d2a87"
   "#group-the-crew-animation":
-    "c1a9736a5e3b9528"
+    "7716df78f3cf8f4c"
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
@@ -120,7 +120,7 @@ Tùy chọn này mặc định tắt và chỉ được lưu trên iPhone hoặc
 - Vuốt thẻ về phía nút chính để chọn hành động mặc định, hoặc **Đã hiểu** / **Xong** trên một ghi chú.
 - Vuốt hoạt động giống hệt khi thẻ đang hiện chuỗi trò chuyện của nó.
 - Vuốt ngược lại để đặt ghi chú sang một bên, nhấn nút còn lại duy nhất của thẻ, hoặc mở trình đơn phía trên các mũi tên khi thẻ có nhiều hơn một nút khác hoặc có lựa chọn màu đỏ.
-- Chỉ riêng thao tác vuốt không bao giờ nhấn một lựa chọn màu đỏ, một lựa chọn cần trả lời trên máy tính của bạn, một hành động Bí mật, **Chạy bằng mật khẩu**, hay lựa chọn mặc định khi còn câu hỏi bắt buộc chưa trả lời.
+- Chỉ riêng thao tác vuốt không bao giờ nhấn một lựa chọn màu đỏ, một lựa chọn cần trả lời trên máy tính của bạn, một hành động Bí mật, hay lựa chọn mặc định khi còn câu hỏi bắt buộc chưa trả lời.
 - Một dải đánh dấu trượt ra từ phía sau thẻ và nêu tên lựa chọn trước khi bạn thả tay; khi một lần vuốt không thể quyết định, lý do hiện ở đầu màn hình thay cho các thẻ chuyển trang.
 - **Hoàn tác** giữ câu trả lời vừa vuốt trên điện thoại của bạn trong 4 giây trước khi gửi.
 
@@ -150,9 +150,7 @@ Mỗi làn (Đang làm, Các kiểm tra, Rà soát, Đang chờ bạn, Đang x�
 ## Chủ đề riêng của điện thoại {#your-phones-own-theme}
 
 Cài đặt → Giao diện → **Chủ đề** trên iPhone hoặc iPad của bạn là của riêng thiết bị đó.
-Chọn **Tối**, **Sáng** hoặc một trong mười ba chủ đề của máy tính bạn dưới tên tác giả của chúng, chẳng hạn **Dracula** hoặc **Catppuccin Latte**.
-Khi **Sáng/Tối theo hệ thống** đang bật, như lúc đầu, một lần chạm vào ô dưới **Giao diện sáng** hoặc **Giao diện tối** sẽ chọn chủ đề đó, và thiết bị của bạn dùng chủ đề hợp với chế độ hiện tại.
-Cả hai lựa chọn vẫn được giữ khi công tắc tắt.
+Chọn **Theo thiết bị**, **Tối**, **Sáng** hoặc một trong mười ba chủ đề của máy tính bạn dưới tên tác giả của chúng, chẳng hạn **Dracula** hoặc **Catppuccin Latte**.
 Một lựa chọn sẽ đổi màu toàn bộ ứng dụng ngay lập tức, kể cả thẻ, và vẫn giữ sau khi Infinitary đóng.
 Máy tính và các thiết bị khác của bạn giữ chủ đề riêng của chúng.
 Các chủ đề bạn tạo cùng thuyền phó trên máy tính hiển thị dưới **Của bạn**, và thay đổi ở đó khi bạn thay đổi chúng trên máy tính.
@@ -164,8 +162,6 @@ Cài đặt → Giao diện → **Nhóm hình động thủy thủ đoàn** trê
 Chọn **Theo máy tính**, **Theo dự án** hoặc **Không nhóm**, xếp mọi thành viên ngồi quanh thuyền phó.
 Máy tính và các thiết bị khác của bạn giữ lựa chọn riêng, và thành viên trên một máy tính ngoài tầm với vẫn ở cùng máy tính đó.
 Ban đầu nó theo lựa chọn của máy tính của bạn.
-**Nhãn dự án** bên dưới chọn **Biểu tượng** hoặc **Tên** cho các nhóm này, và cũng là thiết lập riêng của thiết bị đó.
-Khi nhóm theo dự án, các dự án thuộc cùng một tổ chức GitHub nằm chung một nhóm quanh tên tổ chức; bấm vào tên để làm sáng thủy thủ đoàn của chúng, bấm lần nữa để làm sáng tất cả.
 
 ## Đọc thẻ trên iPhone gập đang mở {#read-a-card-on-an-open-foldable-iphone}
 

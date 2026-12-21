@@ -1150,43 +1150,22 @@ describe("a crewmate's published story shows on a note and merges from its card"
     });
   });
 
-  // Outside issue #1135: the app's own local merge from a self-merging
-  // task's merge card is refused, the card comes back with the captain's
-  // buttons, and the captain's later press merges, where it was refused as
-  // a change to the card before.
-  it("lands on the captain's press of a merge card the app's refused merge gave back (#1135)", async () => {
+  /** A self-merging local-only task whose crewmate, still mid-turn, can put up and revise one merge card. */
+  async function localMergeCard() {
     const crewmate = fakeCrewmate();
     const head = "5ca2d466ee21f9733827383f23df81f3874e0d10";
-    const story: ChangePresentation = {
-      version: 1,
-      taskId: "",
-      revision: 1,
-      destination: { kind: "local", project: "repo-meter" },
-      title: "The upload survives restart",
-      base: head,
-      head,
-      why: ["Confirmed uploads must not be sent twice."],
-      whatChanged: ["The task keeps each confirmed receipt."],
-      before: ["Restart lost the receipt."],
-      after: ["Restart reuses the receipt."],
-      views: [],
-      noPicture: "This changes upload recovery, not a visible view.",
-      verification: ["Restart recovery passed."],
-      risk: METER_RISK,
-      requiredActions: [],
-      unfinished: [],
-      projectText: "",
-      assets: [],
-      pictures: [],
-    };
+    const stories: ChangePresentation[] = [];
     const harness = setup(crewmate, {
-      completionPresentation: async () => ({
-        title: story.title,
-        body: presentationCardBody(story),
-        riskDeclaration: story.risk,
-        requiredActions: story.requiredActions,
-        pictures: story.pictures,
-      }),
+      completionPresentation: async (_taskId: string, revision: number) => {
+        const story = stories[revision - 1] as ChangePresentation;
+        return {
+          title: story.title,
+          body: presentationCardBody(story),
+          riskDeclaration: story.risk,
+          requiredActions: story.requiredActions,
+          pictures: story.pictures,
+        };
+      },
       validateLocalStory: async () => head,
     });
     const { supervisor, tasks, specs, workspace } = harness;
@@ -1195,9 +1174,6 @@ describe("a crewmate's published story shows on a note and merges from its card"
       unlandedCommits: 1,
     });
     const land = workspace.landTaskWork as ReturnType<typeof vi.fn>;
-    land.mockRejectedValueOnce(
-      new Error("The repository has uncommitted changes; commit or stash them first."),
-    );
     const { taskId } = await supervisor.intake.commission({
       title: "Share the completed change",
       intent: intentOf("share the same story"),
@@ -1206,26 +1182,63 @@ describe("a crewmate's published story shows on a note and merges from its card"
     await tick();
     vi.spyOn(supervisor.facts, "taskDelivery").mockReturnValue("local-only");
     vi.spyOn(supervisor.facts, "taskAutonomy").mockReturnValue(true);
-    tasks.delivery.updateChangePresentation(taskId, () => ({
-      revisions: [{ ...story, taskId }],
-      receipts: [],
-      completion: { revision: 1, head, contentHash: "fixture-story-content" },
-    }));
     seedDelivery(tasks, taskId, { ci: "green" });
-    await bindTool(EMIT_CARD_TOOL, specs[0] as CrewmateSpec).run({
-      id: "meter-story",
-      title: "Ignored",
-      presentation: 1,
-      actions: [MERGE_ACTION],
-    });
+    /** Save the story's next revision at the same commit and show it on the one merge card. */
+    const show = async (after: string, action: Record<string, unknown> = MERGE_ACTION) => {
+      const revision = stories.length + 1;
+      stories.push({
+        version: 1,
+        taskId,
+        revision,
+        destination: { kind: "local", project: "repo-meter" },
+        title: "The upload survives restart",
+        base: head,
+        head,
+        why: ["Confirmed uploads must not be sent twice."],
+        whatChanged: ["The task keeps each confirmed receipt."],
+        before: ["Restart lost the receipt."],
+        after: [after],
+        views: [],
+        noPicture: "This changes upload recovery, not a visible view.",
+        verification: ["Restart recovery passed."],
+        risk: METER_RISK,
+        requiredActions: [],
+        unfinished: [],
+        projectText: "",
+        assets: [],
+        pictures: [],
+      });
+      tasks.delivery.updateChangePresentation(taskId, () => ({
+        revisions: [...stories],
+        receipts: [],
+        completion: { revision, head, contentHash: `fixture-story-content-${revision}` },
+      }));
+      await bindTool(EMIT_CARD_TOOL, specs[0] as CrewmateSpec).run({
+        id: "meter-story",
+        title: "Ignored",
+        presentation: revision,
+        actions: [action],
+      });
+    };
+    const card = () => supervisor.cards.snapshot().find((entry) => entry.taskId === taskId) as Card;
+    return { crewmate, supervisor, tasks, taskId, land, show, card };
+  }
+
+  // Outside issue #1135: the app's own local merge from a self-merging
+  // task's merge card is refused, the card comes back with the captain's
+  // buttons, and the captain's later press merges, where it was refused as
+  // a change to the card before.
+  it("lands on the captain's press of a merge card the app's refused merge gave back (#1135)", async () => {
+    const { crewmate, supervisor, tasks, taskId, land, show, card } = await localMergeCard();
+    land.mockRejectedValueOnce(
+      new Error("The repository has uncommitted changes; commit or stash them first."),
+    );
+    await show("Restart reuses the receipt.");
     crewmate.finishPrompt();
     await vi.waitFor(() => expect(land).toHaveBeenCalledTimes(1));
     const returned = await vi.waitFor(() => {
-      const card = supervisor.cards
-        .snapshot()
-        .find((entry) => entry.taskId === taskId && entry.actions.length > 0);
-      expect(card?.actions.map((action) => action.effect?.kind)).toContain("merge");
-      return card as Card;
+      expect(card().actions.map((action) => action.effect?.kind)).toContain("merge");
+      return card();
     });
     expect(onStage(returned)).toBe(true);
     expect(tasks.get(taskId)?.status).not.toBe("done");
@@ -1234,5 +1247,48 @@ describe("a crewmate's published story shows on a note and merges from its card"
       expect(tasks.get(taskId)).toMatchObject({ status: "done", closedReason: "landed" }),
     );
     expect(land).toHaveBeenCalledTimes(2);
+  });
+
+  // The bug: a crewmate fixed one word on its merge card while the app's
+  // local merge waited for that turn to end. The change merged seconds later,
+  // and the card stayed up asking the captain to merge it.
+  it("shows a merge card revised while the app's local merge waited as merged, with no buttons", async () => {
+    const { crewmate, tasks, taskId, land, show, card } = await localMergeCard();
+    const keepsOpen = { id: "merge", effect: { ...SETTLE_MERGE, after: "continue" } };
+    await show("Restart reuses the receipt.", keepsOpen);
+    await show("Restart reuses each receipt.", keepsOpen);
+    expect(card().body).toContain("Restart reuses each receipt.");
+    expect(card().actions).toEqual([]);
+    crewmate.finishPrompt();
+    await vi.waitFor(() => expect(land).toHaveBeenCalledTimes(1));
+    await tick();
+    expect(tasks.get(taskId)?.status).not.toBe("done");
+    expect(card().actions).toEqual([]);
+    expect(onStage(card())).toBe(true);
+    expect(mergeLineOf(card())).toContain(MERGE_CLOSES_WORDS.continues);
+    expect(card().body).toContain("Restart reuses each receipt.");
+    expect(land).toHaveBeenCalledTimes(1);
+  });
+
+  // The other end of the same bug: the merge that waited is refused, so the
+  // captain's buttons return on the words the crewmate last showed.
+  it("gives a card revised while the app's local merge waited its buttons back as last revised when that merge is refused", async () => {
+    const { crewmate, supervisor, tasks, taskId, land, show, card } = await localMergeCard();
+    land.mockRejectedValueOnce(
+      new Error("The repository has uncommitted changes; commit or stash them first."),
+    );
+    await show("Restart reuses the receipt.");
+    await show("Restart reuses each receipt.");
+    expect(card().actions).toEqual([]);
+    crewmate.finishPrompt();
+    const returned = await vi.waitFor(() => {
+      expect(card().actions.map((action) => action.effect?.kind)).toContain("merge");
+      return card();
+    });
+    expect(returned.body).toContain("Restart reuses each receipt.");
+    supervisor.cardActions.act(returned.id, "merge");
+    await vi.waitFor(() =>
+      expect(tasks.get(taskId)).toMatchObject({ status: "done", closedReason: "landed" }),
+    );
   });
 });

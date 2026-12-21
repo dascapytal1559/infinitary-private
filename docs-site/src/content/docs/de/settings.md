@@ -1,13 +1,13 @@
 ---
 source:
   start:
-    "70c58704cd5b5248"
+    "fbd0ab74252b686a"
   "#the-sections":
-    "0e789eda3165b333"
+    "08a7ecd211af637e"
   "#general":
     "0b527c3fb40bd1dd"
   "#appearance":
-    "e646a047bfedc3f5"
+    "639faa02c09bcb75"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -22,9 +22,7 @@ description: Was jeder Bereich der Einstellungen enthält – Allgemein und Ersc
 
 Öffne die Einstellungen mit ⌘, (Strg+, unter Linux und Windows), mit der Schaltfläche **Einstellungen** oben im Fenster oder mit **Einstellungen öffnen** in der Befehlssuche.
 Die Bereiche stehen links untereinander.
-Die Pfeiltasten nach oben und unten wechseln zwischen ihnen.
-Die Einstellungen öffnen sich als maximierte Karte über dem Nachrichtenfeld, sodass du deinem ersten Offizier weiter schreiben kannst, und **Ausblenden** oder Escape blendet sie aus.
-Steht **Wo sich Einstellungen öffnen** auf **Ganzes Fenster**, füllen die Einstellungen stattdessen das Fenster, und Escape oder **Zurück** verlässt sie.
+Die Pfeiltasten nach oben und unten wechseln zwischen ihnen, und Escape oder **Zurück** verlässt die Einstellungen.
 
 Du kannst deinen ersten Offizier auch bitten, eine Einstellung für dich zu ändern, etwa „Wechsle zum hellen Design“ oder „Schalte Ambient-Musik ein“.
 
@@ -46,7 +44,7 @@ Wörter wie Posteingang, Design oder Ausgaben finden die Einstellung, auch wenn 
 | --- | --- | --- |
 | **Allgemein** | Start bei Anmeldung, Benachrichtigungen, Diktat, deine Panels, wie lange die Arbeitsdateien abgeschlossener Aufgaben bleiben, Teilen und die Version, die du nutzt | [Unten](#general) |
 | **Erscheinungsbild** | Größe, Karten, Design, Schriften, Sprache und Ambient-Musik | [Unten](#appearance) |
-| **Panels** | Wo jedes Panel an den Seiten des Fensters sitzt, welche angezeigt werden, und deine eigenen entfernen, sowie Pfeile und eingereihte Zeilen im Panel Aufgaben | [Panels](/de/panels/#arrange-your-panels) |
+| **Panels** | Wo jedes Panel an den Seiten des Fensters sitzt, welche angezeigt werden, und deine eigenen entfernen | [Panels](/de/panels/#arrange-your-panels) |
 | **Tastatur** | Deine Tastenbelegung und die Tasten für jeden Befehl und **Tastenhinweis anzeigen, wenn das Eingabefeld nicht im Fokus ist** | [Tastatur](/de/keyboard/) |
 | **Projekte** | Deine Projekte und für jedes seine Sorgfalt, wie es zusammenführt und wo es läuft | [Projekte](/de/projects/) |
 | **Intelligenz** | Deine KI-Abos, das Modell deines ersten Offiziers, die Modelle deiner Crew und ein Ausgabenlimit | [Abos und Kontingent](/de/subscriptions-and-quota/) |
@@ -115,22 +113,13 @@ Wenn **Deine Panels** ausgeschaltet ist, steht die Liste unter dem Schalter in *
   Du kannst jede Karte trotzdem in der Größe ändern.
 - **Karten maximiert lassen** hält jede Karte maximiert, nachdem du eine maximiert hast, bis du eine wiederherstellst.
 - **Ansichten in breiten Fenstern nebeneinander zeigen** ist standardmäßig an und zeigt in einem breiten Fenster die Kartenliste, die Karte und die Unterhaltung als Spalten.
-- **Wo sich Einstellungen öffnen** wählt **Karte** (die Voreinstellung), die die Einstellungen als maximierte Karte über dem Nachrichtenfeld öffnet, oder **Ganzes Fenster**, das sie über dem ganzen Fenster öffnet.
-  Eine Änderung bei geöffneten Einstellungen verschiebt sie sofort, im selben Bereich.
 - **Crew-Beschriftungen** wählt, was die Beschriftung jedes Crewmitglieds in der Crew-Animation zeigt: **Modell**, **Aufgabenkürzel**, **Kurztitel** (die Voreinstellung), ein paar Wörter, die seine Aufgabe nennen, oder **Aus**.
   Die Beschriftungen erscheinen, solange eine Umlaufbahn 12 Crewmitglieder oder weniger hat, und wenn du auf ein Crewmitglied zeigst, öffnet sich weiterhin seine Zusammenfassung.
 - **Crew-Animation gruppieren** setzt die Crew in der Crew-Animation **Nach Computer**, so ist es voreingestellt, **Nach Projekt**, jedes Projekt mit seiner Crew zusammen, egal welcher Computer sie ausführt, oder mit **Keine Gruppen** jedes Crewmitglied um deinen ersten Offizier.
   Es gilt nur auf diesem Computer, deine anderen Computer und Telefone behalten ihre eigene Wahl.
   Es erscheint, sobald du zwei oder mehr Projekte oder einen zweiten Computer hast, der Arbeit ausführt, und auch die Befehlssuche und dein erster Offizier können es ändern.
-- **Projektbeschriftungen** legt fest, womit die Crew jedes Projekts auf Home gekennzeichnet wird, während nach Projekt gruppiert ist: **Symbole**, die Voreinstellung, oder **Namen**, womit dort stattdessen der Name jedes Projekts steht.
-  Die Auswahl steht beim Gruppierungsschalter und bleibt erhalten, solange nicht gruppiert wird.
 - **Fenstertönung** legt auf einem Mac fest, wie viel von der Farbe des Designs den unscharfen Hintergrund bedeckt.
   40 % ist die Standardeinstellung, damit Text auch über einem hellen Schreibtisch lesbar bleibt.
-- **System: Hell/Dunkel**, ein Schalter unter **Design**, ist standardmäßig aus.
-  Ist es an, trägt Infinitary ein helles Design, solange der Computer im hellen Modus ist, und ein dunkles im dunklen Modus, und wechselt mit dem Computer.
-  Die Designs erscheinen dann in zwei Gruppen, **Helles Design** und **Dunkles Design**: Ein Druck auf eine Kachel wählt das Design dieser Gruppe, und deine eigenen Designs unter **Deine** gehören zur passenden Gruppe.
-  **Jetzt** markiert die aktive Gruppe. Dein Erster Offizier kann auch jedes Design in beide setzen, auch dasselbe in beide.
-  Schaltest du es aus, bleibt das aktive Design, und beide Auswahlen werden für das nächste Mal gemerkt.
 - **Design** ist **Dunkel**, **Hell** oder eines von dreizehn Designs unter den Namen ihrer Macher, etwa **Dracula**, **Catppuccin Mocha** oder **Rosé Pine Dawn**.
   Deine Wahl färbt das Fenster, seine Karten und seine Panels sofort um, und die Pfeiltasten wechseln zwischen den Möglichkeiten.
   Für ein eigenes Design beschreibst du es deinem ersten Offizier, etwa „ein altes grünes Terminal“: Er speichert es unter **Deine** und wendet es sofort an, und Infinitary hält jede Farbe gut lesbar.

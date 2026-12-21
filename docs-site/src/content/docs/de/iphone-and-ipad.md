@@ -13,7 +13,7 @@ source:
   "#what-it-shows":
     "d1dac04ffb8c65a6"
   "#swipe-to-decide":
-    "4cc4d0e5703cdfd4"
+    "e09f1059c2e57852"
   "#open-a-cards-files":
     "97fd70c6ffe7b5f2"
   "#a-tasks-files-in-one-place":
@@ -21,9 +21,9 @@ source:
   "#where-a-tasks-time-went":
     "f7785ecd38503d70"
   "#your-phones-own-theme":
-    "464efd558fc45bb5"
+    "30937530742d2a87"
   "#group-the-crew-animation":
-    "c1a9736a5e3b9528"
+    "7716df78f3cf8f4c"
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
@@ -120,7 +120,7 @@ Es ist standardmäßig aus und wird nur auf diesem iPhone oder iPad gespeichert.
 - Wische eine Karte in Richtung ihrer Hauptschaltfläche, um die Standardoption zu wählen, oder den Knopf einer Notiz zu drücken.
 - Wischen funktioniert genauso, während eine Karte ihren Chatverlauf zeigt.
 - Wische in die andere Richtung, um eine Notiz beiseitezulegen, die einzige andere Schaltfläche der Karte zu drücken oder über den Pfeilen ein Menü zu öffnen, wenn die Karte mehr als eine weitere Schaltfläche oder eine rote Option hat.
-- Ein Wisch allein drückt niemals eine rote Option, eine Option, die auf deinem Computer beantwortet wird, eine Geheimnis-Aktion, **Mit Passwort ausführen** oder eine Standardoption mit unbeantworteter Pflichtfrage.
+- Ein Wisch allein drückt niemals eine rote Option, eine Option, die auf deinem Computer beantwortet wird, eine Geheimnis-Aktion oder eine Standardoption mit unbeantworteter Pflichtfrage.
 - Ein Lesezeichen gleitet hinter der Karte hervor und nennt die Option, bevor du loslässt; kann ein Wischen nicht entscheiden, steht der Grund oben auf dem Bildschirm anstelle der Tabs.
 - **Rückgängig** hält eine gewischte Antwort 4 Sekunden lang auf deinem Telefon zurück, bevor sie gesendet wird.
 
@@ -150,9 +150,7 @@ Jede Bahn - Arbeitet, Überprüfungen, Review, Wartet auf dich, Wartet in der Sc
 ## Die eigene Darstellung deines Telefons {#your-phones-own-theme}
 
 Einstellungen → Erscheinungsbild → **Darstellung** gilt nur für dein iPhone oder iPad.
-Wähle **Dunkel**, **Hell** oder eines der dreizehn Designs deines Computers unter den Namen ihrer Macher, etwa **Dracula** oder **Catppuccin Latte**.
-Ist **System: Hell/Dunkel** eingeschaltet, wie zu Beginn, wählt ein Tippen auf eine Kachel unter **Helles Design** oder **Dunkles Design** dieses Design, und dein Gerät nutzt das für seinen Modus.
-Beide Wahlen bleiben, solange der Schalter aus ist.
+Wähle **Gerät**, **Dunkel**, **Hell** oder eines der dreizehn Designs deines Computers unter den Namen ihrer Macher, etwa **Dracula** oder **Catppuccin Latte**.
 Eine Wahl färbt sofort die ganze App um, Karten eingeschlossen, und bleibt auch, nachdem Infinitary geschlossen wurde.
 Dein Computer und deine anderen Geräte behalten ihr eigenes Design.
 Designs, die du auf deinem Computer mit deinem ersten Offizier gemacht hast, stehen unter **Deine** und ändern sich dort, wenn du sie auf deinem Computer änderst.
@@ -164,8 +162,6 @@ Einstellungen → Erscheinungsbild → **Crew-Animation gruppieren** gilt nur f�
 Wähle **Nach Computer**, **Nach Projekt** oder **Keine Gruppen**, das jedes Crewmitglied um deinen ersten Offizier setzt.
 Dein Computer und deine anderen Geräte behalten ihre eigene Wahl, und ein Crewmitglied auf einem unerreichbaren Computer bleibt bei diesem Computer.
 Es beginnt mit der Wahl deines Computers.
-**Projektbeschriftungen** darunter wählt für diese Gruppen **Symbole** oder **Namen** und gilt ebenfalls nur für dieses Gerät.
-Nach Projekt gruppiert, teilen sich Projekte derselben GitHub-Organisation eine Gruppe um deren Namen; drück auf den Namen, um ihre Crew hervorzuheben, und noch einmal, um wieder alle zu zeigen.
 
 ## Eine Karte auf einem aufgeklappten faltbaren iPhone lesen {#read-a-card-on-an-open-foldable-iphone}
 

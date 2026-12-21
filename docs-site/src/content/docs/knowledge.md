@@ -10,8 +10,8 @@ It holds three kinds of thing:
 - Personal context: what you tell your first mate about yourself.
 - Saved sources: articles and pages you asked your crew to keep, with what they say.
 
-<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="The Knowledge card on its Directions tab: four directions listed by name, one for Everywhere, one for your first mate only and one each for the harbor and website projects, with the Harbor release direction open, showing its rule and your words." width="1600" height="900" />
-<img class="picture-light" src="/pictures/knowledge-light.webp" alt="The Knowledge card on its Directions tab: four directions listed by name, one for Everywhere, one for your first mate only and one each for the harbor and website projects, with the Harbor release direction open, showing its rule and your words." width="1600" height="900" />
+<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="The Knowledge card on its Directions tab: four directions in your own words, one for Everywhere, one for your first mate only and one each for the harbor and website projects, with the Harbor release direction selected." width="1031" height="580" />
+<img class="picture-light" src="/pictures/knowledge-light.webp" alt="The Knowledge card on its Directions tab: four directions in your own words, one for Everywhere, one for your first mate only and one each for the harbor and website projects, with the Harbor release direction selected." width="1031" height="580" />
 
 ## Give a standing direction
 
@@ -19,12 +19,8 @@ Tell your first mate, in your own words, how you want something done from now on
 For example, "from now on, ask me before merging anything in website", or "use Claude for every task in the docs project".
 Your first mate decides when your words are meant to last, and keeps them as a direction.
 It can also keep one from a choice you make on a card, when that choice should hold for later work.
-Each direction has a short name and the rule in plain instructions, which can use headings, lists, tables, bold and code.
-When the rule came from something you said, your words are kept beside it, unchanged.
-Your first mate and your crew read the name and the rule.
-If you kept directions before they had names, your first mate offers once, on one card, to rewrite them this way, and changes only those you tick.
 When you correct your crew in a reply, your first mate may offer, on a card titled **Keep this for future work?**, to keep your correction where it fits: for one project, everywhere, or for your first mate only.
-The card can give the rule's name above its wording, and asks about the place your first mate proposes, such as **Keep for Harbor**, and may offer one more, such as **Keep everywhere**; the rule is kept where the button you press says.
+The card asks about the place your first mate proposes, such as **Keep for Harbor**, and may offer one more, such as **Keep everywhere**; the rule is kept where the button you press says.
 Choose **Just this time** to keep nothing, or reply on the card to change the wording or the place first.
 When your correction changes a direction you already have, the card shows the current wording beside the proposed wording: the words it removes are struck through and the words it adds are highlighted.
 
@@ -36,15 +32,10 @@ A direction is for one of these, which says who reads it:
 
 - **Everywhere**: your first mate reads it, and so does every crewmate in every project, including projects you add later.
 - **First mate only**: your first mate reads it, and no crewmate does.
-- One organization: your first mate reads it, and so does every crewmate on the tasks of projects that belong to that GitHub organization, listed under the name its group goes by on Home.
 - One project: your first mate reads it, and so does every crewmate on that project's tasks.
 
 To widen a direction you kept earlier, ask your first mate in your own words, such as "keep that rule everywhere".
 It moves the direction and keeps its history.
-Moving a direction to an organization also needs your own words or click.
-
-A direction kept for an organization stays with it when you rename the group.
-A project whose address moves to another owner stops reading it.
 
 A rule about how a project's own code is written, tested or committed is not kept as a direction.
 Your first mate has a crewmate write it into the project's own documents, so it stays with the code.
@@ -52,7 +43,7 @@ Your first mate has a crewmate write it into the project's own documents, so it 
 ## Who follows a direction
 
 - Your first mate reads every active direction, every time it works.
-- A crewmate reads the **Everywhere** directions, the directions for its task's project, and those for the organization that project belongs to.
+- A crewmate reads the **Everywhere** directions and the directions for its task's project.
 - A **First mate only** direction stays with your first mate, and no crewmate reads it.
 
 A direction in your own words is marked **Instruction**, and your crew follows it as your instruction.
@@ -60,14 +51,13 @@ One kept from anywhere else is marked **Advice**, which your crew weighs.
 No direction allows more than its own words say.
 A direction allows something, such as a step that needs no asking, only while its current wording was heard from you: in your words to your first mate, on a card, or in a task's **Crewmate** tab.
 One your first mate kept or reworded without your words guides your crew, but allows nothing on its own.
-Your first mate can also let a task go on without asking you, as far as a direction you said for its project, its organization or **Everywhere** reaches; once you change or retire that direction, the task asks you again.
+Your first mate can also let a task go on without asking you, as far as a direction you said for its project or for **Everywhere** reaches; once you change or retire that direction, the task asks you again.
 After an update from a version that did not note this, your first mate asks you once, on one card, which of your directions you said, and the ones you tick count as heard.
 
 ## See, change or retire a direction
 
 The **Knowledge** panel sits under **Tasks** on the right side of the window, once there is something in Knowledge.
-It lists up to four of your directions by name, newest first.
-One kept before directions had names shows its first line.
+It lists up to four of your directions, newest first.
 Beside each one it names who the direction is for, such as a project's name or **First mate only**.
 An **Everywhere** direction has no name beside it, since everyone reads it.
 Click a direction to read it, or the link that counts them, such as **All 6 directions**, to see every one.
@@ -128,7 +118,7 @@ Press **Open Knowledge** in the header of the **Knowledge** panel, or search for
 Knowledge opens on its own card, with four tabs:
 
 - **Directions**: every direction.
-  **Project** narrows the list to one scope, such as **Everywhere**, **First mate only**, an organization or one project.
+  **Project** narrows the list to one scope, such as **Everywhere**, **First mate only** or one project.
   **All projects** shows them all again.
 - **Graph**: your concepts, drawn in three dimensions.
   A solid arrow is a claim a finding makes from one idea to another, and a dashed line joins two ideas worth reading together.
@@ -139,10 +129,8 @@ Knowledge opens on its own card, with four tabs:
 
 **Find** searches the tab you are on.
 Pick anything to read it beside the list, under **Overview**, **Evidence**, **History** and **Used in**.
-A direction shows **Overview** and **History**.
-**Overview** shows the rule, who it is for, whether it was heard from you, and your words.
-**Details** holds where it came from, its dates and **Where you said it**, which says where its current wording was heard.
-**History** keeps each earlier name, wording and copy of your words, and says whether each was heard from you.
+A direction shows **Overview** and **History**, which keeps each earlier wording.
+Under **Where you said it**, a direction says whether its current wording was heard from you, and where, and **History** says the same of each earlier wording.
 
 **Ask about this**, under each section, starts your next message to your first mate with a question about what you are reading.
 Nothing is sent until you send it.

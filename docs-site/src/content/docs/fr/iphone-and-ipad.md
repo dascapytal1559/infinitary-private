@@ -13,7 +13,7 @@ source:
   "#what-it-shows":
     "d1dac04ffb8c65a6"
   "#swipe-to-decide":
-    "4cc4d0e5703cdfd4"
+    "e09f1059c2e57852"
   "#open-a-cards-files":
     "97fd70c6ffe7b5f2"
   "#a-tasks-files-in-one-place":
@@ -21,9 +21,9 @@ source:
   "#where-a-tasks-time-went":
     "f7785ecd38503d70"
   "#your-phones-own-theme":
-    "464efd558fc45bb5"
+    "30937530742d2a87"
   "#group-the-crew-animation":
-    "c1a9736a5e3b9528"
+    "7716df78f3cf8f4c"
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
@@ -120,7 +120,7 @@ Il est désactivé par défaut et enregistré uniquement sur cet iPhone ou cet i
 - Balayez une carte vers son bouton principal pour choisir l’action par défaut ou le bouton d’une note.
 - Le balayage fonctionne de la même façon quand une carte affiche son fil de discussion.
 - Balayez dans l’autre sens pour mettre une note de côté, appuyer sur l’unique autre bouton de la carte ou ouvrir un menu au-dessus des flèches lorsque la carte comporte plusieurs autres boutons ou un choix rouge.
-- Un balayage seul n’appuie jamais sur un choix rouge, un choix traité sur votre ordinateur, une action de Secrets, **Exécuter avec le mot de passe** ou un choix par défaut dont une question obligatoire reste sans réponse.
+- Un balayage seul n’appuie jamais sur un choix rouge, un choix traité sur votre ordinateur, une action de Secrets ou un choix par défaut dont une question obligatoire reste sans réponse.
 - Un marque-page glisse de derrière la carte et indique le choix avant que vous relâchiez ; quand un balayage ne peut pas décider, la raison s’affiche en haut de l’écran à la place des onglets.
 - **Annuler** retient une réponse balayée sur votre téléphone pendant 4 secondes avant de l’envoyer.
 
@@ -150,9 +150,7 @@ Chaque couloir (Au travail, Vérifications, Revue, En attente de vous, En file d
 ## Le thème propre à votre téléphone {#your-phones-own-theme}
 
 Réglages → Apparence → **Thème** sur votre iPhone ou iPad lui est propre.
-Choisissez **Sombre**, **Clair** ou l’un des treize thèmes de votre ordinateur sous le nom que leur a donné leur auteur, comme **Dracula** ou **Catppuccin Latte**.
-Avec **Clair/Sombre du système** activé, comme au départ, un toucher sur une vignette sous **Thème clair** ou **Thème sombre** choisit ce thème, et votre appareil utilise celui du mode où il se trouve.
-Les deux choix restent tant que l’interrupteur est désactivé.
+Choisissez **Appareil**, **Sombre**, **Clair** ou l’un des treize thèmes de votre ordinateur sous le nom que leur a donné leur auteur, comme **Dracula** ou **Catppuccin Latte**.
 Un choix recolore toute l’app aussitôt, cartes comprises, et reste après la fermeture d’Infinitary.
 Votre ordinateur et vos autres appareils gardent leur propre thème.
 Les thèmes que vous avez faits avec votre second sur votre ordinateur apparaissent sous **Les vôtres**, et changent là quand vous les changez sur votre ordinateur.
@@ -164,8 +162,6 @@ Réglages → Apparence → **Grouper l’animation de l’équipage** sur votre
 Choisissez **Par ordinateur**, **Par projet** ou **Sans groupes**, qui place tous les équipiers autour de votre second.
 Votre ordinateur et vos autres appareils gardent leur propre choix, et un équipier sur un ordinateur hors de portée reste avec cet ordinateur.
 Il part du choix de votre ordinateur.
-**Étiquettes de projet**, en dessous, choisit **Icônes** ou **Noms** pour ces groupes et reste propre à cet appareil.
-Groupés par projet, les projets d’une même organisation GitHub partagent un groupe autour de son nom ; appuyez sur le nom pour éclairer leur équipage, et de nouveau pour éclairer tout le monde.
 
 ## Lire une carte sur un iPhone pliable ouvert {#read-a-card-on-an-open-foldable-iphone}
 

@@ -6,10 +6,6 @@ source:
     "34f3e368de2569f9"
   "#arrange-your-panels":
     "03bec221a1bf3117"
-  "#turn-a-side-off":
-    "3fe899fb4b8c2fe2"
-  "#tasks-arrows-and-queued-rows":
-    "7074719c5e802b06"
   "#show-a-panel-only-in-some-projects":
     "64037fac2732e70e"
   "#remove-a-panel":
@@ -74,25 +70,6 @@ Um painel que você oculta continua na lista em **Ajustes**, então você pode m
 Quando falta espaço em uma barra lateral, os painéis mais perto do meio dela se recolhem primeiro.
 Se nem os cabeçalhos deles couberem, uma linha como **mais 2** lista o resto.
 Escolha um ali para trazê-lo de volta à barra lateral.
-
-## Desativar um lado {#turn-a-side-off}
-
-Você pode desativar um lado inteiro da janela e ocultar os painéis dele.
-Abra **Configurações**, depois **Painéis**, e desative **Lado esquerdo** ou **Lado direito** em **Lados**.
-Você também pode executar **Mostrar ou ocultar o lado esquerdo** ou **Mostrar ou ocultar o lado direito** na busca de comandos, ou pedir ao seu imediato.
-Enquanto um lado está desativado, os painéis dele ficam ocultos, e F6 e Tab o pulam.
-Os cartões e a caixa de mensagem mantêm a largura que têm com os dois lados ativados e ficam no meio do espaço que o outro lado deixa.
-Cada painel mantém seu lugar e seu estado, e volta quando você ativa o lado novamente.
-Um comando próprio de um painel, como **Buscar uma tarefa**, ativa o lado dele de novo.
-
-## Setas de Tarefas e linhas na fila {#tasks-arrows-and-queued-rows}
-
-O painel **Tarefas** desenha uma linha de uma tarefa em espera até a tarefa que a bloqueia.
-Abra **Configurações**, depois **Painéis**, e em **Tarefas** defina **Setas de dependência** como **Direita**, **Esquerda** ou **Desativado**.
-As linhas começam à direita das tarefas, e **Desativado** cede o espaço delas aos títulos das tarefas.
-Cada tarefa na fila ocupa uma linha.
-Defina **Linhas na fila** como **Duas linhas** para ver também, abaixo do título, o que ela está esperando.
-Você também pode pedir ao seu imediato que mude qualquer um deles.
 
 ## Mostrar um painel só em alguns projetos {#show-a-panel-only-in-some-projects}
 

@@ -1,13 +1,13 @@
 ---
 source:
   start:
-    "70c58704cd5b5248"
+    "fbd0ab74252b686a"
   "#the-sections":
-    "0e789eda3165b333"
+    "08a7ecd211af637e"
   "#general":
     "0b527c3fb40bd1dd"
   "#appearance":
-    "e646a047bfedc3f5"
+    "639faa02c09bcb75"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -22,9 +22,7 @@ description: Ce que contient chaque section des Réglages, avec Général et App
 
 Ouvrez les Réglages avec ⌘, (Ctrl+, sous Linux et Windows), le bouton **Réglages** en haut de la fenêtre, ou **Ouvrir les Réglages** dans la recherche de commandes.
 Les sections sont listées sur la gauche.
-Les flèches haut et bas passent de l’une à l’autre.
-Les Réglages s’ouvrent en carte agrandie au-dessus de la zone de message, pour que vous puissiez toujours écrire à votre second, et **Masquer** ou Escape les masque.
-Avec **Où s’ouvrent les Réglages** sur **Toute la fenêtre**, les Réglages occupent plutôt toute la fenêtre, et Escape ou **Retour** les quitte.
+Les flèches haut et bas passent de l’une à l’autre, et Escape ou **Retour** quitte les Réglages.
 
 Vous pouvez aussi demander à votre second de changer un réglage pour vous, par exemple « passe au thème clair » ou « active la musique d’ambiance ».
 
@@ -46,7 +44,7 @@ Des mots comme boîte de réception, thème ou dépenses trouvent le réglage m�
 | --- | --- | --- |
 | **Général** | L’ouverture à la connexion, les notifications, la dictée, vos panneaux, la durée de conservation des fichiers de travail d’une tâche close, le Partage et la version que vous utilisez | [Ci-dessous](#general) |
 | **Apparence** | La taille, les cartes, le thème, les polices, la langue et la musique d’ambiance | [Ci-dessous](#appearance) |
-| **Panneaux** | L’emplacement de chaque panneau sur les côtés de la fenêtre, ceux qui s’affichent, et le retrait des vôtres, ainsi que les flèches et les tâches en attente du panneau Tâches | [Panneaux](/fr/panels/#arrange-your-panels) |
+| **Panneaux** | L’emplacement de chaque panneau sur les côtés de la fenêtre, ceux qui s’affichent, et le retrait des vôtres | [Panneaux](/fr/panels/#arrange-your-panels) |
 | **Clavier** | Votre jeu de touches, et les touches de chaque commande et **Afficher la touche lorsque le champ de saisie n’a pas le focus** | [Clavier](/fr/keyboard/) |
 | **Projets** | Vos projets et, pour chacun, son soin, sa façon de fusionner et l’endroit où il s’exécute | [Projets](/fr/projects/) |
 | **Intelligence** | Vos abonnements d’IA, le modèle de votre second, les modèles qu’utilise votre équipage et une limite de dépenses | [Abonnements et allocation](/fr/subscriptions-and-quota/) |
@@ -115,22 +113,13 @@ Quand **Vos panneaux** est désactivé, la liste apparaît sous l’interrupteur
   Vous pouvez toujours redimensionner chaque carte.
 - **Garder les cartes agrandies** garde chaque carte agrandie après que vous en avez agrandi une, jusqu’à ce que vous en restauriez une.
 - **Afficher les vues côte à côte dans les fenêtres larges** est activé par défaut et affiche la liste des cartes, la carte et la conversation en colonnes dans une fenêtre large.
-- **Où s’ouvrent les Réglages** choisit **Carte**, par défaut, qui ouvre les Réglages en carte agrandie au-dessus de la zone de message, ou **Toute la fenêtre**, qui les ouvre sur toute la fenêtre.
-  Le changer pendant que les Réglages sont ouverts les déplace aussitôt, sur la même section.
 - **Étiquettes de l’équipage** choisit ce qu’affiche l’étiquette de chaque équipier dans l’animation de l’équipage : **Modèle**, **Clé de tâche**, **Titre court** (par défaut), quelques mots qui nomment sa tâche, ou **Désactivé**.
   Les étiquettes s’affichent tant qu’une orbite compte 12 équipiers ou moins, et pointer un équipier ouvre toujours son résumé.
 - **Grouper l’animation de l’équipage** place l’équipage dans l’animation **Par ordinateur**, le réglage par défaut, **Par projet**, les équipiers de chaque projet ensemble quel que soit l’ordinateur qui les exécute, ou **Sans groupes**, tous les équipiers autour de votre second.
   Il ne vaut que pour cet ordinateur, et vos autres ordinateurs et téléphones gardent leur propre choix.
   Il apparaît dès que vous avez au moins deux projets ou un deuxième ordinateur qui exécute du travail, et la recherche de commandes et votre second peuvent aussi le changer.
-- **Étiquettes de projet** choisit ce qui désigne l’équipage de chaque projet sur l’accueil quand l’équipage est groupé par projet : **Icônes**, par défaut, ou **Noms**, qui y affiche à la place le nom de chaque projet.
-  Il apparaît près du réglage de groupement et garde votre choix tant que le groupement est désactivé.
 - **Voile de la fenêtre**, sur un Mac, règle la part de la couleur du thème qui recouvre l’arrière-plan flouté.
   40 % est la valeur par défaut, qui garde le texte lisible sur un bureau clair.
-- **Clair/Sombre du système**, un interrupteur sous **Thème**, est désactivé par défaut.
-  Activé, Infinitary porte un thème clair quand l’ordinateur est en mode clair et un thème sombre quand il est en mode sombre, et change avec lui.
-  Les thèmes apparaissent alors en deux groupes, **Thème clair** et **Thème sombre** : un appui sur une vignette choisit le thème de ce groupe, et les vôtres, sous **Les vôtres**, vont dans le groupe qui leur convient.
-  **Actuel** marque le groupe porté. Votre second peut aussi mettre n’importe quel thème dans l’un ou l’autre, et le même dans les deux.
-  Le désactiver garde le thème en place et retient les deux choix pour la prochaine fois.
 - **Thème** est **Sombre**, **Clair** ou l’un de treize thèmes sous le nom que leur a donné leur auteur, comme **Dracula**, **Catppuccin Mocha** ou **Rosé Pine Dawn**.
   Votre choix recolore aussitôt la fenêtre, ses cartes et ses panneaux, et les touches fléchées passent d’un choix à l’autre.
   Pour avoir votre propre thème, décrivez-le à votre second, par exemple « un vieux terminal vert » : il l’enregistre sous **Les vôtres** et l’applique aussitôt, et Infinitary garde chaque couleur facile à lire.

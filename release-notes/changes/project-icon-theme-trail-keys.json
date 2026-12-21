@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "project-icon-theme-trail-keys",
-      "reason": "The project icon line's Activity trail moves from a branch of the catalog dispatcher to the line's own trailOf, and the theme line's value names its light and dark picks instead of spreading them, so the generic trail test reads every key they word; each writes the same Activity lines as before, so nothing a person sees changes."
-    }
-  ]
-}

@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "paired-view-project-icons",
-      "reason": "The contract test's list of requests a paired view may ask now names the project icon read and change, which already reached paired views; no app behavior changes."
-    }
-  ]
-}

@@ -1043,6 +1043,7 @@ export class CrewToolHooks {
       time: this.core.options.taskTime,
       pendingResponses: (taskId) => this.core.options.inbox.pendingResponses(taskId),
       cardWords: (taskId) => servedNewestWords(this.core.cards, taskId),
+      stepCards: this.core.cards,
       projectFolder: (repoId) => this.core.options.repos.get(repoId)?.path,
       tags: this.core.inPlaceWork.tagWaits.reader,
       sessionFolderOf: (record) => ({

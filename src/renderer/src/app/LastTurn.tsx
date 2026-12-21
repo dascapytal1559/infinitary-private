@@ -4,7 +4,6 @@ import { KEYBOARD_COMMANDS } from "@shared/keyboard";
 import type { LastRound } from "@shared/lastTurn";
 import { CAPTAIN_COMMAND } from "@shared/through";
 import {
-  type CSSProperties,
   type MouseEvent,
   useCallback,
   useEffect,
@@ -37,7 +36,7 @@ import {
   useNewestHeight,
   useWindowHeight,
 } from "./lastTurnFold";
-import { ALL_LINES, exchangeMost, messageRoundHeight, olderFits, stripLane } from "./lastTurnRoom";
+import { exchangeMost, messageRoundHeight, olderFits, stripLane } from "./lastTurnRoom";
 import { conversationFocus, useProjectFocus } from "./projectFocus";
 import { LAST_TURN_GAP, LAST_TURN_ROUND, lastTurnLane } from "./promptGeometry";
 import { type ConversationEntry, conversationShown, stackOf } from "./stack";
@@ -58,9 +57,9 @@ import "./lastTurn.css";
  * card's glyph and title, then the filled bubble (Chose “…” for a press of
  * the card's button, INF-9586's plan, or the typed words), with no reply
  * line. The older round sits above at half strength; while a
- * card is up only the newest shows. While none is, the newest message wraps
- * onto up to five lines, and the older round draws only when it still fits
- * (./lastTurnRoom).
+ * card is up only the newest shows. The newest message shows whole, card up
+ * or not, scrolling past a quarter of the window, and the older round draws
+ * only when it still fits (./lastTurnRoom).
  *
  * While the Firstmate works, the newest round's mark turns ember and spins
  * (INF-2483's plan, the captain's Approve and build: "turn the mark to
@@ -76,7 +75,7 @@ import "./lastTurn.css";
  * not drawn: the conversation holds the same rounds whole. During a call the
  * words heard and said stand as the newest round until a recorded one takes
  * their place (../call/callCaption, docs/live-voice.md "The words"); the
- * conversation does not hold them, so they are drawn beside it too. Words too long for their lines end on their last whole word
+ * conversation does not hold them, so they are drawn beside it too. Words too long for their one line end on their last whole word
  * and an ellipsis, never part way through a word (../design/core/wholeWords);
  * resting on a cut line shows its whole text and pauses the count.
  *
@@ -333,7 +332,7 @@ function MateLine({
   announce,
   older,
   opens,
-  maxLines,
+  tall,
   onLines,
 }: {
   target: Mate | null;
@@ -343,7 +342,8 @@ function MateLine({
   older: boolean;
   /** Where the reply's press opens the conversation; null where the reply is plain words. */
   opens: ConversationEntry | null | undefined;
-  maxLines: number;
+  /** The reply wraps and shows whole. */
+  tall: boolean;
   onLines: (lines: number) => void;
 }) {
   const [shown, setShown] = useState<Mate | null>(target);
@@ -398,7 +398,7 @@ function MateLine({
         ? `reply:${reply.text}`
         : "working";
   const mateFit = useOverflowTitle(shown ? mateWords : undefined);
-  const { ref: mateCut, lines } = useWholeWords(shown ? mateWords : undefined, LANE, maxLines);
+  const { ref: mateCut, lines } = useWholeWords(shown ? mateWords : undefined, LANE, tall);
   useLayoutEffect(() => onLines(lines), [lines, onLines]);
   const mateRef = useCuttingRef(mateFit.ref, mateCut);
   // A reply is a button that opens it whole; the working words, and a reply that opens nothing, are not.
@@ -431,12 +431,7 @@ function MateLine({
                   className="said"
                   data-leaving={leaving ? "" : undefined}
                 >
-                  <span
-                    className="words"
-                    data-last-turn-words=""
-                    ref={mateRef}
-                    style={lineLimit(maxLines)}
-                  >
+                  <span className="words" data-last-turn-words="" ref={mateRef}>
                     {mateWords}
                   </span>
                 </span>
@@ -453,11 +448,6 @@ function MateLine({
       )}
     </>
   );
-}
-
-/** lastTurn.css holds wrapped words to this many lines. */
-function lineLimit(lines: number): CSSProperties | undefined {
-  return lines > 1 ? ({ "--lines": lines } as CSSProperties) : undefined;
 }
 
 /** The card a round acted on, as the strip names it. */
@@ -563,7 +553,7 @@ export function LastTurnRound({
   opens?: ConversationEntry | null;
   /** The newest message may still be taken back: the revert control stands beside it. */
   onRevert?: () => void;
-  /** The newest message with no card up: its words and reply wrap (./lastTurnRoom). */
+  /** The newest message unless minimized: its words and reply wrap (./lastTurnRoom). */
   tall?: boolean;
   /** Told a tall round's height as its lines change. */
   onHeight?: (height: number) => void;
@@ -575,8 +565,7 @@ export function LastTurnRound({
     said || (file ? (file.pasted ? m.sentFilePasted() : file.name) : m.shellLastTurnPictureOnly());
   const you = act === "choice" ? m.shellConversationChose({ label: base }) : base;
   const youFit = useOverflowTitle(leaving ? undefined : you);
-  const youLimit = tall ? ALL_LINES : 1;
-  const { ref: youCut, lines: youLines } = useWholeWords(you, LANE, youLimit);
+  const { ref: youCut, lines: youLines } = useWholeWords(you, LANE, tall);
   const youRef = useCuttingRef(youFit.ref, youCut);
   const [replyLines, setReplyLines] = useState(1);
   const height = tall ? messageRoundHeight(youLines, replyLines) : null;
@@ -634,12 +623,7 @@ export function LastTurnRound({
             title={youFit.title}
           >
             {round.spoken ? <SpokenMark /> : null}
-            <span
-              className="words"
-              data-last-turn-words=""
-              ref={youRef}
-              style={lineLimit(youLimit)}
-            >
+            <span className="words" data-last-turn-words="" ref={youRef}>
               {you}
             </span>
           </span>
@@ -658,7 +642,7 @@ export function LastTurnRound({
           announce={announce && !older}
           older={older}
           opens={opens}
-          maxLines={tall ? ALL_LINES : 1}
+          tall={tall}
           onLines={setReplyLines}
         />
       )}

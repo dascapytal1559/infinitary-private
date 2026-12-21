@@ -22,10 +22,6 @@ source:
     "082a97436fcc7e45"
   "#the-accounts-a-project-uses":
     "6b0171e915a198d4"
-  "#project-icons":
-    "2f6e5186638ce7a3"
-  "#group-projects-by-organization":
-    "4af60d96ec5e21d7"
   "#remove-a-project":
     "075fb61057ceb150"
   "#next":
@@ -282,26 +278,6 @@ Veja [Arquivos do projeto](/pt-br/project-files/) para cada ajuste, um exemplo e
 Assim que uma conta é limitada com **Usar em**, a página de um projeto em **Ajustes → Projetos** mostra uma linha **Contas**: as contas em que o trabalho dele pode rodar, no computador onde seu imediato mora e nos seus outros computadores.
 Para mudar, abra o menu da conta em **Ajustes → Inteligência** e escolha **Usar em**; veja [Escolher o que cada conta faz](/pt-br/subscriptions-and-quota/#choose-which-account-does-what).
 Se nenhuma conta puder rodar o projeto, o trabalho dele espera até que alguma possa.
-
-## Ícones dos projetos {#project-icons}
-
-Enquanto **Agrupar a animação da tripulação por projeto** está ligado, cada projeto aparece no Início com seu ícone no centro da sua tripulação.
-Escolha **Nomes** em **Ajustes → Aparência → Rótulos de projeto** para mostrar ali o nome de cada projeto.
-Deixe o ponteiro sobre ele, ou chegue com Tab, para ver o nome e as contagens.
-Pressione-o para focar a janela nesse projeto, e pressione Esc para ver todos os projetos de novo.
-Um projeto sem ícone mostra a chave dele, como `WEB`.
-Seu imediato usa o ícone do app ou o favicon do próprio repositório, ou uma imagem que você anexar.
-Para mudar você mesmo, abra o projeto em **Ajustes → Projetos** e pressione **Alterar** ou **Remover** na linha **Ícone**.
-São aceitas imagens PNG, JPEG, WebP ou SVG.
-
-## Agrupar projetos por organização {#group-projects-by-organization}
-
-Enquanto **Agrupar a animação da tripulação por projeto** está ligado, os projetos de uma mesma organização do GitHub dividem um grupo no Início quando dois ou mais têm tripulação.
-O nome da organização fica no meio do grupo, e cada projeto mantém seu ícone e sua tripulação.
-Deixe o ponteiro sobre o nome, ou chegue com Tab, para iluminar a tripulação dos projetos dela.
-Seus próprios projetos, os de outra pessoa e os que não estão no GitHub mantêm um lugar só deles.
-Para mudar o nome, abra um dos projetos dela em **Ajustes → Projetos**, digite um nome na linha **Organização** e pressione **Salvar**, ou peça ao seu imediato.
-Deixe vazio para usar o nome da própria organização; nada muda no GitHub.
 
 ## Remover um projeto {#remove-a-project}
 

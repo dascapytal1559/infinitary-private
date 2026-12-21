@@ -102,7 +102,6 @@ Wording that is very long, or shares almost nothing with the current wording, sh
 ## The reply field and the thread
 
 Every card has a field under its body that reads "anything to add?", except the welcome.
-A card with a masked field of its own, such as a password field, has no such field: press **Chat** to open its thread and write there.
 A reply under a card shown while your first mate is down waits until it is back, and the card stays up until your first mate answers there.
 
 - Type in it and press **Chat** to send a reply without choosing.
@@ -121,11 +120,6 @@ A crewmate redraws its card once, when it has finished.
 When your words in a thread decide what a decision card asks, its author can mark its answer as settling the card.
 The card's choices go, and it stays in front of you marked "Settled by your reply" with what was decided and one **Close**.
 Your words are kept as the card's answer, so the same question is not asked again.
-
-When your words call for other work before you can decide, its author can answer with what the card waits for.
-The card then leaves Waiting on you, and its task's row and its thread say what it waits for, such as "Waiting for INF-12".
-It comes back once that work ends and its author has looked at it again.
-To choose before then, open the card from its task or from the foot of the card list: its buttons still work.
 
 ## Pointing at part of a card
 
@@ -310,7 +304,6 @@ The offer and the step’s own card explain why the crew cannot do the step for 
 After you merge the change or approve the plan, each of these comes back as a card of its own.
 Do what it says, then press its button to confirm.
 If it did not work, paste what you saw into its field and choose **It failed**, and your first mate arranges a fix.
-A card with a password field has no such field: press **Chat**, send what you saw, then choose **It failed**.
 A step done on a website can also offer **Do it in the crew's browser**: your first mate starts a task that does the step in the crew's browser, and you only sign in, enter a code, pay or choose there.
 On such a step it is the main button, and the step's own button stays beside it for when you already did the step yourself.
 **Not now** leaves it under Waiting on you in Tasks, where its row says what brings its card back, or that nothing is set to; **Show the card** on its task puts it up again.
@@ -322,8 +315,6 @@ In Infinitary's window on a computer the step names, **Run in Terminal** opens t
 Your terminal shows the command again and runs it only when you press Return; closing the window runs nothing.
 How it ended comes back to the card's thread with the end of its output, and a step that is done when its command succeeds completes on its own.
 In a window on another computer, or on your phone, the card says where to press **Run in Terminal**.
-When a whole command needs an administrator on a Mac or a Linux computer, the card in a Mac window, or on your iPhone or iPad, also has a password field: type that computer's password and press **Run with password**, or Return.
-Only sudo on that computer reads the password, and nothing keeps it.
 If you ran the command yourself, choose **I ran it myself** on the card, in any window or on your phone, and the step completes on your word.
 When a crewmate needs such a step before anything is approved, such as a disk report only an administrator can run, the step's own card comes up at once, and the crewmate's card says it is up now.
 

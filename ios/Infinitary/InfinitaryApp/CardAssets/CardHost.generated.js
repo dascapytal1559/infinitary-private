@@ -98441,7 +98441,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ko":
         return `이 컴퓨터에서 파일 복사. 허용하면 여기에서 크루 대화를 열고 카드에 입력한 비밀번호로 관리자 단계를 실행할 수도 있습니다`;
       case "pl":
-        return `Kopiować pliki z tego komputera`;
+        return `Kopiować pliki z tego komputera. Zgoda pozwala mu też otwierać tu rozmowy załogi i wykonywać kroki administratora z hasłem wpisanym na ich karcie`;
       case "pt-BR":
         return `Copiar arquivos deste computador. Um sim também permite abrir aqui conversas da tripulação e executar etapas de administrador com uma senha digitada no cartão delas`;
       case "ru":
@@ -98741,7 +98741,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ko":
         return `여기서 선원 대화를 열고 메시지 보내기. 허용하면 여기의 파일에 접근하고 카드에 입력한 비밀번호로 관리자 단계를 실행할 수도 있습니다`;
       case "pl":
-        return `Otwierać tu rozmowy załogi i przekazywać jej słowa`;
+        return `Otwierać tu rozmowy załogi i przekazywać jej słowa. Zgoda pozwala mu też sięgać tu do plików i wykonywać kroki administratora z hasłem wpisanym na ich karcie`;
       case "pt-BR":
         return `Abrir conversas da tripulação aqui e enviar mensagens a elas. Um sim também permite acessar arquivos aqui e executar etapas de administrador com uma senha digitada no cartão delas`;
       case "ru":
@@ -103376,7 +103376,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ko":
         return `순위는 같고, 한도를 써야 할 시급성이 더 커요`;
       case "pl":
-        return `Ta sama prognoza; jego limit ma większą szansę pozostać niewykorzystany`;
+        return `Ta sama ocena; jego limit pilniej wymaga wykorzystania`;
       case "pt-BR":
         return `Mesma posição; é mais urgente usar a franquia dele`;
       case "ru":
@@ -127595,39 +127595,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `No cards are open`;
   }
-  function refuseNoLiveVoiceModel() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `اختر نموذج صوت مباشر في الإعدادات ← الذكاء أولًا`;
-      case "de":
-        return `Wähl zuerst ein Live-Sprachmodell unter Einstellungen → Intelligenz`;
-      case "es":
-        return `Primero elige un modelo de voz en vivo en Configuración → Inteligencia`;
-      case "fr":
-        return `Choisissez d’abord un modèle de voix en direct dans Réglages → Intelligence`;
-      case "ja":
-        return `先に 設定 → インテリジェンス でライブ音声モデルを選んでください`;
-      case "ko":
-        return `먼저 설정 → 지능에서 실시간 음성 모델을 고르세요`;
-      case "pl":
-        return `Najpierw wybierz model głosowy na żywo w Ustawieniach → Inteligencja`;
-      case "pt-BR":
-        return `Escolha primeiro um modelo de voz ao vivo em Ajustes → Inteligência`;
-      case "ru":
-        return `Сначала выберите модель живого голоса в разделе Настройки → Интеллект`;
-      case "vi":
-        return `Hãy chọn một mô hình giọng nói trực tiếp trong Cài đặt → Trí tuệ trước`;
-      case "zh-Hans":
-        return `请先在设置 → 智能中选择一个实时语音模型`;
-      case "zh-Hant":
-        return `請先在設定 → 智慧等級 中選擇一個即時語音模型`;
-      case "en-XA":
-        return `[Þîçķ á ļîṽé ṽöîçé ɱöðéļ îñ Šéţţîñĝš → Îñţéļļîĝéñçé ƒîŕšţ ~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Pick a live voice model in Settings → Intelligence first‬`;
-    }
-    return `Pick a live voice model in Settings → Intelligence first`;
-  }
   function refuseNoMessageToFold() {
     switch (currentLanguage()) {
       case "ar":
@@ -143523,39 +143490,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Lowest version (empty for any new release)‬`;
     }
     return `Lowest version (empty for any new release)`;
-  }
-  function settingsAutomationFilterReleaseRepository() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `المستودع (المالك/الاسم)`;
-      case "de":
-        return `Repository (Besitzer/Name)`;
-      case "es":
-        return `Repositorio (propietario/nombre)`;
-      case "fr":
-        return `Dépôt (propriétaire/nom)`;
-      case "ja":
-        return `リポジトリ（所有者/名前）`;
-      case "ko":
-        return `저장소(소유자/이름)`;
-      case "pl":
-        return `Repozytorium (właściciel/nazwa)`;
-      case "pt-BR":
-        return `Repositório (dono/nome)`;
-      case "ru":
-        return `Репозиторий (владелец/название)`;
-      case "vi":
-        return `Kho lưu trữ (chủ sở hữu/tên)`;
-      case "zh-Hans":
-        return `仓库（所有者/名称）`;
-      case "zh-Hant":
-        return `存放庫（擁有者/名稱）`;
-      case "en-XA":
-        return `[Ŕéþöšîţöŕý (öŵñéŕ/ñáɱé) ~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Repository (owner/name)‬`;
-    }
-    return `Repository (owner/name)`;
   }
   function settingsAutomationFilterRepository() {
     switch (currentLanguage()) {
@@ -170789,40 +170723,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮New commits by tasks ‬${where}‮ through this sign-in carry this name and email. Commits already made keep theirs.‬`;
     }
     return `New commits by tasks ${where} through this sign-in carry this name and email. Commits already made keep theirs.`;
-  }
-  function settingsForgeCommitIdentitySummary(input2) {
-    const identity = input2.identity;
-    switch (currentLanguage()) {
-      case "ar":
-        return `هوية الالتزام: ${identity}`;
-      case "de":
-        return `Commit-Identität: ${identity}`;
-      case "es":
-        return `Identidad de los commits: ${identity}`;
-      case "fr":
-        return `Identité des commits : ${identity}`;
-      case "ja":
-        return `コミットの作成者情報：${identity}`;
-      case "ko":
-        return `커밋 작성자 정보: ${identity}`;
-      case "pl":
-        return `Tożsamość commitów: ${identity}`;
-      case "pt-BR":
-        return `Identidade dos commits: ${identity}`;
-      case "ru":
-        return `Автор коммитов: ${identity}`;
-      case "vi":
-        return `Danh tính commit: ${identity}`;
-      case "zh-Hans":
-        return `提交身份：${identity}`;
-      case "zh-Hant":
-        return `提交身分：${identity}`;
-      case "en-XA":
-        return `[Çöɱɱîţ îðéñţîţý: ${identity} ~~~~~~]`;
-      case "ar-XB":
-        return `‮Commit identity: ‬${identity}`;
-    }
-    return `Commit identity: ${identity}`;
   }
   function settingsForgeCommitSaveFailed() {
     switch (currentLanguage()) {
@@ -273920,7 +273820,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseNoCardIsShownOrPutAside,
     refuseNoCardThreadIsReadAboveIts,
     refuseNoCardsAreOpen,
-    refuseNoLiveVoiceModel,
     refuseNoMessageToFold,
     refuseNoMessageToRevert,
     refuseNoOtherCardIsNew,
@@ -274359,7 +274258,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAutomationEventsPreview,
     settingsAutomationFilterGmailSearch,
     settingsAutomationFilterReleaseAtLeast,
-    settingsAutomationFilterReleaseRepository,
     settingsAutomationFilterRepository,
     settingsAutomationFilterRunBranch,
     settingsAutomationFilterRunWorkflow,
@@ -275141,7 +275039,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsForgeCommitEmail,
     settingsForgeCommitGit,
     settingsForgeCommitHint,
-    settingsForgeCommitIdentitySummary,
     settingsForgeCommitSaveFailed,
     settingsForgeCommitUnreadable,
     settingsForgeCommitsAs,
@@ -281254,7 +281151,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseNoCardIsShownOrPutAside": [],
     "refuseNoCardThreadIsReadAboveIts": [],
     "refuseNoCardsAreOpen": [],
-    "refuseNoLiveVoiceModel": [],
     "refuseNoMessageToFold": [],
     "refuseNoMessageToRevert": [],
     "refuseNoOtherCardIsNew": [],
@@ -281693,7 +281589,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAutomationEventsPreview": [],
     "settingsAutomationFilterGmailSearch": [],
     "settingsAutomationFilterReleaseAtLeast": [],
-    "settingsAutomationFilterReleaseRepository": [],
     "settingsAutomationFilterRepository": [],
     "settingsAutomationFilterRunBranch": [],
     "settingsAutomationFilterRunWorkflow": [],
@@ -282475,7 +282370,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsForgeCommitEmail": [],
     "settingsForgeCommitGit": ["where"],
     "settingsForgeCommitHint": ["where"],
-    "settingsForgeCommitIdentitySummary": ["identity"],
     "settingsForgeCommitSaveFailed": [],
     "settingsForgeCommitUnreadable": [],
     "settingsForgeCommitsAs": [],
@@ -308924,6 +308818,9 @@ ${startersHtml()}`;
     if (!cards) return cardWaitsForWork({ on: tasks });
     return tasks ? cardWaitsForWorkAndAnswer({ on: tasks, cards }) : cardWaitsForAnswer({ cards });
   }
+  function heldStep(task) {
+    return (task.status === "open" || task.status === "active") && task.requiredAction?.state === "blocked" && !task.waitingCardId && !task.minimizedCardId && !task.answerNoteId;
+  }
   function cardWaitLineOf(task) {
     if (!task.cardWait || task.waitingCardId || task.activity === "interrupted") return void 0;
     return task.status === "open" || task.status === "active" ? cardWaitWords(task.cardWait.on) : void 0;
@@ -308973,10 +308870,11 @@ ${startersHtml()}`;
     const cardWait = cardWaitLineOf(task);
     if (task.status === "open" && cardWait) return reading("queued", cardWait);
     if (task.requiredAction) {
-      const words2 = stepStatusWords(task.requiredAction);
-      const held = task.requiredAction.state === "blocked" && !task.waitingCardId && !task.minimizedCardId && !task.answerNoteId;
-      if (!held) return reading("waiting", task.requiredAction.state === "blocked" ? "" : words2);
-      return reading("queued", task.blockedBy?.length ? dependencyWaitWords(task.blockedBy) : words2);
+      if (!heldStep(task)) return reading("waiting", stepStatusWords(task.requiredAction));
+      return reading(
+        "queued",
+        task.blockedBy?.length ? dependencyWaitWords(task.blockedBy) : heldStepWords(task.requiredAction)
+      );
     }
     if (task.answerNoteId)
       return {
@@ -309055,10 +308953,11 @@ ${startersHtml()}`;
     return `${formatDate(date2, { month: "short", day: "numeric" })}, ${time2}`;
   }
   function stepStatusWords({ state, wayBack }) {
-    const back = wayBack ? stepWayBackWords(wayBack) : void 0;
-    if (state === "deferred") return back ?? (wayBack ? taskStatusStepPutOff() : "");
-    if (state === "blocked") return back ?? "Waiting for prerequisites";
-    return "";
+    if (state !== "deferred" || !wayBack) return "";
+    return stepWayBackWords(wayBack) ?? taskStatusStepPutOff();
+  }
+  function heldStepWords({ wayBack }) {
+    return (wayBack && stepWayBackWords(wayBack)) ?? "Waiting for prerequisites";
   }
   const taskWaitSchema = object({
     id: string(),
@@ -311660,7 +311559,7 @@ ${startersHtml()}`;
   function presentProjects(projects, tasks) {
     const counts = /* @__PURE__ */ new Map();
     for (const task of tasks) {
-      if (task.answerNoteId || task.waitingCardId || task.minimizedCardId || task.requiredAction && task.requiredAction.state !== "blocked" && (task.status === "open" || task.status === "active")) {
+      if (task.answerNoteId || task.waitingCardId || task.minimizedCardId || task.requiredAction && !heldStep(task) && (task.status === "open" || task.status === "active")) {
         counts.set(task.projectId, (counts.get(task.projectId) ?? 0) + 1);
       }
     }

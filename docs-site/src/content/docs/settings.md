@@ -5,9 +5,7 @@ description: What each section of Settings holds, with General and Appearance ex
 
 Open Settings with ⌘, (Ctrl+, on Linux and Windows), the **Settings** button at the top of the window, or **Open Settings** in command search.
 The sections are listed down the left.
-The up and down arrows move between them.
-Settings opens as a maximized card above the message box, so you can still type to your first mate, and **Hide** or Escape hides it.
-With **Where Settings opens** set to **Whole window**, Settings fills the window instead, and Escape or **Back** leaves it.
+The up and down arrows move between them, and Escape or **Back** leaves Settings.
 
 You can also ask your first mate to change a setting for you, such as "switch to the light theme" or "turn on ambient music".
 
@@ -29,7 +27,7 @@ Words such as inbox, theme or spending find the setting even where its name lack
 | --- | --- | --- |
 | **General** | Start at login, notifications, dictation, your panels, how long a closed task's working files stay, Sharing, and the version you run | [Below](#general) |
 | **Appearance** | Size, cards, theme, fonts, language and ambient music | [Below](#appearance) |
-| **Panels** | Where each panel sits on the sides of the window, which ones show, and removing your own, and the Tasks panel's arrows and queued rows | [Panels](/panels/#arrange-your-panels) |
+| **Panels** | Where each panel sits on the sides of the window, which ones show, and removing your own | [Panels](/panels/#arrange-your-panels) |
 | **Keyboard** | Your set of keys, keys for each command, and **Show key hint when input is out of focus** | [Keyboard](/keyboard/) |
 | **Projects** | Your projects, and for each one its rigor, how it merges and where it runs | [Projects](/projects/) |
 | **Intelligence** | Your AI subscriptions, your first mate's model, the models your crew uses and a spending limit | [Subscriptions and allowance](/subscriptions-and-quota/) |
@@ -96,22 +94,13 @@ Nothing there can be changed in the app; see [Manage Infinitary in your organiza
   You can still resize each card.
 - **Keep cards maximized** keeps every card maximized after you maximize one, until you restore one.
 - **Show views side by side on wide windows** is on by default and shows the card list, the card and the conversation as columns on a wide window.
-- **Where Settings opens** chooses **Card**, the default, which opens Settings as a maximized card above the message box, or **Whole window**, which opens it over the whole window.
-  Changing it while Settings is open moves Settings at once, on the same section.
 - **Crew labels** chooses what each crewmate's label in the crew animation shows: **Model**, **Task key**, **Short title**, the default, which names its task in a few words, or **Off**.
   Labels show while one orbit holds 12 crew or fewer, and pointing at a crewmate still opens its summary.
 - **Group crew animation** seats the crew in the crew animation **By computer**, the default, **By project**, each project's crew together whichever computer runs them, or with **No grouping**, every crewmate around your first mate.
   It is set on this computer only, so your other computers and phones keep their own choice.
   It shows once you have two projects or more or a second computer that runs work, and command search and your first mate can change it too.
-- **Project labels** picks what marks each project's crew on Home while the crew are grouped by project: **Icons**, the default, or **Names**, which shows each project's name there instead.
-  It shows beside the grouping switch and keeps your choice while grouping is off.
 - **Window wash**, on a Mac, sets how much of the theme color covers the blurred background.
   40% is the default, which keeps words readable over a bright desktop.
-- **System Light/Dark**, a switch under **Theme**, is off by default.
-  With it on, Infinitary wears a light theme while the computer is in Light and a dark theme while it is in Dark, and changes as the computer does.
-  The themes then show in two groups, **Light theme** and **Dark theme**: one press on a tile chooses that group's theme, and your own themes under **Yours** go to the group they suit.
-  **Now** marks the group being worn. Your first mate can also put any theme in either, the same one in both too.
-  Turning it off keeps the theme you have on and remembers both choices for the next time.
 - **Theme** is **Dark**, **Light**, or one of thirteen themes under their makers' names, such as **Dracula**, **Catppuccin Mocha** or **Rosé Pine Dawn**.
   A pick recolors the window, its cards and its panels at once, and the arrow keys move between the choices.
   To make a theme of your own, describe it to your first mate, such as "an old green terminal": it saves the theme under **Yours** and puts it on at once, and Infinitary keeps every color easy to read.

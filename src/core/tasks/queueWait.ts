@@ -37,21 +37,6 @@ export function waitingStep(
 }
 
 /**
- * A step whose card waits for the work it needs (docs/required-actions.md,
- * "A step's waits"): its captain gate asks the captain nothing until that
- * work is done, so it waits on that work, not on them.
- */
-export function heldStep(
-  record: Pick<TaskRecord, "status" | "kind" | "delivery"> | undefined,
-): boolean {
-  return (
-    record?.status === "open" &&
-    record.kind === "operation" &&
-    record.delivery?.captainAction?.state === "blocked"
-  );
-}
-
-/**
  * The gate an outside event's wait leaves behind once it lifts: a step for
  * the captain goes back to waiting on its own card (docs/required-actions.md,
  * "A step's waits"), and any other task to no gate.
