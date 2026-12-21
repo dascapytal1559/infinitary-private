@@ -190,7 +190,7 @@ export function scopeSignals(input: {
   scope: string;
   windows: QuotaWindowView[];
   nowMs: number;
-  /** A pay-per-use spending budget: no expiry weight and no last-day floor drop. */
+  /** A pay-per-use spending budget: no expiry weight, and the near-floor of `CREW_NEAR_FLOOR_PERCENT`, where an allowance has none. */
   budget?: boolean;
 }): ScopeSignals {
   const boundedBy = input.windows.map((window) => window.id);
@@ -285,7 +285,7 @@ export function scopeSignals(input: {
       ? entry.signals.cycleSeconds
       : (entry.window.windowSeconds ?? 0);
   // A spending budget caps real-money pay-per-use spend rather than prepaid
-  // allowance expiring unused, so it keeps pace weight 1 and the regular floor.
+  // allowance expiring unused, so it keeps pace weight 1 and the 10% near-floor.
   const isBudgetWindow = (entry: (typeof perWindow)[number]) =>
     input.budget === true || entry.window.id === SPEND_WINDOW_ID;
   let spendPriority: number | undefined;

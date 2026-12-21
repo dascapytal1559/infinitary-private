@@ -4463,7 +4463,6 @@
 "refuseNoCardIsShownOrPutAside" = "Aucune carte n’est affichée ni mise de côté";
 "refuseNoCardThreadIsReadAboveIts" = "Aucun fil de carte n’est lu au-dessus de son dernier message";
 "refuseNoCardsAreOpen" = "Aucune carte ouverte";
-"refuseNoLiveVoiceModel" = "Choisissez d’abord un modèle de voix en direct dans Réglages → Intelligence";
 "refuseNoMessageToFold" = "Aucun message au-dessus du champ à replier";
 "refuseNoMessageToRevert" = "Aucun message à annuler : il date de plus d’une minute ou a déjà été annulé";
 "refuseNoOtherCardIsNew" = "Aucune autre carte n’est nouvelle";
@@ -4886,7 +4885,6 @@
 "settingsAutomationEventsPreview" = "- (un résumé de chaque événement arrivé)";
 "settingsAutomationFilterGmailSearch" = "Mots de recherche (au format de Gmail, comme from:ada@example.com ; vide pour chaque message)";
 "settingsAutomationFilterReleaseAtLeast" = "Version minimale (vide pour toute nouvelle version)";
-"settingsAutomationFilterReleaseRepository" = "Dépôt (propriétaire/nom)";
 "settingsAutomationFilterRepository" = "Dépôt (propriétaire/nom)";
 "settingsAutomationFilterRunBranch" = "Branche (vide pour toutes)";
 "settingsAutomationFilterRunWorkflow" = "Workflow (nom ou fichier ; vide pour tous)";
@@ -5650,7 +5648,6 @@
 "settingsForgeCommitEmail" = "Adresse e-mail";
 "settingsForgeCommitGit" = "Réglages de Git %1$@";
 "settingsForgeCommitHint" = "Les nouveaux commits des tâches %1$@ via cette connexion portent ce nom et cet e-mail. Les commits déjà faits gardent les leurs.";
-"settingsForgeCommitIdentitySummary" = "Identité des commits : %1$@";
 "settingsForgeCommitSaveFailed" = "Impossible d’enregistrer l’identité des commits.";
 "settingsForgeCommitUnreadable" = "Nom enregistré illisible";
 "settingsForgeCommitsAs" = "Commits au nom de";

@@ -72,7 +72,6 @@ It goes to crewmate 7 then, on its own.").
 It is derived from the task's state, never a thread message, so it changes or leaves with that state and the card beside it does not change; `working` replaces it while a turn runs.
 `working` and the waiting line share one **status line**, the live list's last row, one `--text-xs` body-leading line tall even with nothing in it, so a turn starting or ending never changes the thread's height and never moves the card beside it (the captain on INF-7551: "this causes the card to thrash up and down").
 The status line never gives back height it reached while the same card version shows at the same width: a two-line waiting line followed by `working` keeps both lines; a new version, a new width or a window resize starts it again.
-The message list keeps a scroll bar's room whether or not it scrolls (`scrollbar-gutter: stable`, as the card body does), so a scroll bar that takes width never rewraps the messages or changes the status line's width as it comes and goes.
 A past card's thread keeps no status line.
 
 A message is a two-column grid: a mono `--fg-3` who in a column as wide as the longest of the language's four whos and never under `34px`, then the text at `--text-sm` / `--leading-body` in `--fg-1`, its line breaks kept (`pre-wrap`), with the time trailing in mono `--fg-3` on one line.

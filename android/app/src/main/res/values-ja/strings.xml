@@ -5045,7 +5045,6 @@
     <string name="refuseNoCardIsShownOrPutAside">表示中のカードも脇に置いたカードもありません</string>
     <string name="refuseNoCardThreadIsReadAboveIts">最新メッセージより上を読んでいるカードのスレッドはありません</string>
     <string name="refuseNoCardsAreOpen">開いているカードはありません</string>
-    <string name="refuseNoLiveVoiceModel">先に 設定 → インテリジェンス でライブ音声モデルを選んでください</string>
     <string name="refuseNoMessageToFold">折りたたむメッセージが入力欄の上にありません</string>
     <string name="refuseNoMessageToRevert">取り消せるメッセージがありません。送信から 1 分を過ぎたか、すでに取り消しています</string>
     <string name="refuseNoOtherCardIsNew">ほかに新着カードはありません</string>
@@ -5513,7 +5512,6 @@
     <string name="settingsAutomationEventsPreview">-（届いた各イベントの要約）</string>
     <string name="settingsAutomationFilterGmailSearch">検索語（Gmail の形式。例：from:ada@example.com。空欄ならすべてのメッセージ）</string>
     <string name="settingsAutomationFilterReleaseAtLeast">最低バージョン（空欄なら新しいリリースすべて）</string>
-    <string name="settingsAutomationFilterReleaseRepository">リポジトリ（所有者/名前）</string>
     <string name="settingsAutomationFilterRepository">リポジトリ（所有者/名前）</string>
     <string name="settingsAutomationFilterRunBranch">ブランチ（空欄ならすべて）</string>
     <string name="settingsAutomationFilterRunWorkflow">ワークフロー（名前またはファイル。空欄ならすべて）</string>
@@ -6316,7 +6314,6 @@
     <string name="settingsForgeCommitEmail">メールアドレス</string>
     <string name="settingsForgeCommitGit">%1$sの Git の設定</string>
     <string name="settingsForgeCommitHint">タスクが%1$sこのサインインで作る新しいコミットには、この名前とメールアドレスが入ります。作成済みのコミットはそのままです。</string>
-    <string name="settingsForgeCommitIdentitySummary">コミットの作成者情報：%1$s</string>
     <string name="settingsForgeCommitSaveFailed">コミットの作成者情報を保存できませんでした。</string>
     <string name="settingsForgeCommitUnreadable">保存済みの名前を読み取れません</string>
     <string name="settingsForgeCommitsAs">コミットの作成者</string>

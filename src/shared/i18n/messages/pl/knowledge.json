@@ -107,7 +107,7 @@
   },
   "knowledgePanelDirectionDates": "{created} · zaktualizowano {updated}",
   "knowledgePanelDirectionEyebrow": "Wytyczna · rewizja {revision}",
-  "knowledgePanelDirectionHistoryNote": "Zmiany wprowadzone w Wiedzy zachowują brzmienie, pochodzenie i projekt każdej rewizji.",
+  "knowledgePanelDirectionHistoryNote": "Zmiany wprowadzone w Wiedzy zachowują tytuł, brzmienie, twoje słowa, pochodzenie i projekt każdej rewizji.",
   "knowledgePanelDirectionLabel": "{text} · Otwórz Wiedzę",
   "knowledgePanelDirectionNote": "Tę wytyczną dostarcza Wiedza. Poleceniami są tylko twoje słowa; żaden zapis nie daje uprawnień.",
   "knowledgePanelDirectionRetiredRevision": "Ta rewizja wycofała zapis bez nowych słów.",

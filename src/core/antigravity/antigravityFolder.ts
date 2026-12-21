@@ -343,10 +343,13 @@ const KEYCHAINS = "Keychains";
 /**
  * Makes a Terminal-sign-in account's read home afresh, unless it holds a
  * sign-in agy wrote into it (`keepsAgyFallback`), which stays with the home.
- * That sign-in lives in the person's login keychain, which macOS finds under
- * the home folder's `Library/Keychains`, so on macOS the home links that one
- * folder to the person's own; Windows and Linux keep the sign-in outside the
- * home folder.
+ * When agy's own home (`personHome`, as `agyOwnHome` gives it) marks a
+ * unified sign-in, the read home gets an empty marker of its own, on every
+ * system, so agy looks for that sign-in (#1965, #855); the marker carries no
+ * sign-in. That sign-in lives in the person's login keychain, which macOS
+ * finds under the home folder's `Library/Keychains`, so on macOS the home
+ * links that one folder to the person's own; Windows and Linux keep the
+ * sign-in outside the home folder.
  */
 export function prepareAntigravityReadHome(
   readHome: string,

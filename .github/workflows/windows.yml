@@ -809,9 +809,8 @@ jobs:
       - uses: ./.release-tooling/.github/actions/electron-download
       # The journey runs the installed app, so the check's own install builds
       # nothing: the machine has no Python or compiler for native modules. It
-      # only refuses an install that left out a package or a patch, as the
-      # postinstall does, and compiles the message catalogs the journey's
-      # imports read.
+      # only refuses an install that left out a package, as the postinstall
+      # does, and compiles the message catalogs the journey's imports read.
       - run: |
           pnpm install --frozen-lockfile --ignore-scripts
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

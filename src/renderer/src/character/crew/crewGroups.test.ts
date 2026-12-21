@@ -2,7 +2,7 @@ import type { DeviceView } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import { describe, expect, it } from "vitest";
 import { pickFrom, seededRandom } from "../../../../../tests/helpers/seededRandom";
-import { CLUSTER_LAYOUT, ComputerOrbits, HOME_COMPUTER } from "./computers";
+import { ComputerOrbits, HOME_COMPUTER } from "./computers";
 import {
   builtInProject,
   type CrewGroupingInput,
@@ -13,7 +13,6 @@ import {
 import { applyCrewEvent } from "./crewSignal";
 import { lightFrame, OUT_OF_FOCUS_LIGHT, restedLight } from "./focusLight";
 import type { OrbitFrame } from "./orbit";
-import { formationRadius } from "./orbitalPlanes";
 import { SEATS_PER_PAGE } from "./projectSeats";
 
 // Grouping the crew animation (docs/crew-orbits.md, "Grouping the crew"), as
@@ -644,12 +643,6 @@ describe("a project joining the stage grouped by project", () => {
     expect(seat?.x).toBeCloseTo(at.x, 1);
     expect(seat?.y).toBeCloseTo(at.y, 1);
   };
-  // Every group here holds one crewmate, so a wing's clusters stand one step apart.
-  const halfStep =
-    (2 * formationRadius(1) * CLUSTER_LAYOUT.sizeShare +
-      CLUSTER_LAYOUT.gapPx +
-      CLUSTER_LAYOUT.stackPx) /
-    2;
 
   // INF-161's rule, on the ellipse: a group keeps its side and its slot when
   // another project joins or leaves, so none crosses the first mate.

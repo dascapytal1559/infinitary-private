@@ -6010,7 +6010,6 @@
     <string name="refuseNoCardIsShownOrPutAside">لا توجد بطاقة معروضة أو موضوعة جانبًا</string>
     <string name="refuseNoCardThreadIsReadAboveIts">لا توجد سلسلة بطاقة مقروءة حتى ما قبل أحدث رسائلها</string>
     <string name="refuseNoCardsAreOpen">لا توجد بطاقات مفتوحة</string>
-    <string name="refuseNoLiveVoiceModel">اختر نموذج صوت مباشر في الإعدادات ← الذكاء أولًا</string>
     <string name="refuseNoMessageToFold">لا توجد رسالة فوق حقل الإدخال لطيّها</string>
     <string name="refuseNoMessageToRevert">لا توجد رسالة للتراجع عنها: مرّت عليها أكثر من دقيقة أو تم التراجع عنها</string>
     <string name="refuseNoOtherCardIsNew">لا توجد بطاقة جديدة أخرى</string>
@@ -6553,7 +6552,6 @@
     <string name="settingsAutomationEventsPreview">- (ملخص لكل حدث وصل)</string>
     <string name="settingsAutomationFilterGmailSearch">كلمات البحث (بصيغة Gmail، مثل from:ada@example.com؛ اتركها فارغة لكل رسالة)</string>
     <string name="settingsAutomationFilterReleaseAtLeast">أدنى إصدار (اتركه فارغًا لأي إصدار جديد)</string>
-    <string name="settingsAutomationFilterReleaseRepository">المستودع (المالك/الاسم)</string>
     <string name="settingsAutomationFilterRepository">المستودع (المالك/الاسم)</string>
     <string name="settingsAutomationFilterRunBranch">الفرع (اتركه فارغًا لكل الفروع)</string>
     <string name="settingsAutomationFilterRunWorkflow">سير العمل (الاسم أو الملف؛ اتركه فارغًا لكل سير عمل)</string>
@@ -7421,7 +7419,6 @@
     <string name="settingsForgeCommitEmail">البريد الإلكتروني</string>
     <string name="settingsForgeCommitGit">إعدادات Git %1$s</string>
     <string name="settingsForgeCommitHint">تحمل الإيداعات الجديدة للمهام %1$s عبر تسجيل الدخول هذا هذا الاسم والبريد. تحتفظ الإيداعات السابقة بما لديها.</string>
-    <string name="settingsForgeCommitIdentitySummary">هوية الالتزام: %1$s</string>
     <string name="settingsForgeCommitSaveFailed">تعذر حفظ هوية الالتزام.</string>
     <string name="settingsForgeCommitUnreadable">تعذرت قراءة الاسم المحفوظ</string>
     <string name="settingsForgeCommitsAs">يودِع باسم</string>

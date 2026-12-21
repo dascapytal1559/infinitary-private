@@ -4655,7 +4655,6 @@ refuseNoCardIsShown
 refuseNoCardIsShownOrPutAside		
 refuseNoCardThreadIsReadAboveIts		
 refuseNoCardsAreOpen		
-refuseNoLiveVoiceModel		
 refuseNoMessageToFold		
 refuseNoMessageToRevert		
 refuseNoOtherCardIsNew		
@@ -5093,7 +5092,6 @@ settingsAutomationEventWorkflowRunSucceeded
 settingsAutomationEventsPreview		
 settingsAutomationFilterGmailSearch		
 settingsAutomationFilterReleaseAtLeast		
-settingsAutomationFilterReleaseRepository		
 settingsAutomationFilterRepository		
 settingsAutomationFilterRunBranch		
 settingsAutomationFilterRunWorkflow		
@@ -5870,7 +5868,6 @@ settingsForgeCommitDefault
 settingsForgeCommitEmail		
 settingsForgeCommitGit	where	
 settingsForgeCommitHint	where	
-settingsForgeCommitIdentitySummary	identity	
 settingsForgeCommitSaveFailed		
 settingsForgeCommitUnreadable		
 settingsForgeCommitsAs		

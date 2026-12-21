@@ -20,7 +20,7 @@ Voice, panels the person added and Observe stay on the computer that holds the f
 The update notice at the top bar's right is this computer's own, the same notice and panel the computer that holds the first mate shows for itself, naming this computer's version.
 
 **Settings** shows the first mate's own sections, read and changed on MacBook Pro, but Secrets and Observe, beside this computer's Appearance, Keyboard and Devices.
-Appearance holds this computer's own size, theme, window wash, crew work titles and crew model names (captain's pick), starting from the other computer's when it joins, under the line "Set on this computer only.
+Appearance holds this computer's own size, theme, window wash and crew model names (captain's pick), starting from the other computer's when it joins, under the line "Set on this computer only.
 MacBook Pro keeps its own."
 Devices holds the micro label `CONTROLLING`, the line "What you do here happens on MacBook Pro.
 Its Secrets and voice stay there.", and one row in the Devices list's shape: a `StatusDot`, the name, the mono line "joined today 14:06 · 192.168.1.20", and a small secondary "Leave".
