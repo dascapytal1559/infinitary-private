@@ -23,10 +23,20 @@ Nothing in a sync pushes to `upstream` or installs `/Applications/Infinitary.app
    Never squash or cherry-pick upstream commits, so future syncs advance the merge base cleanly.
 7. Resolve conflicts per the rules below and any captain choices.
 8. If `pnpm-lock.yaml` or `patches/` changed, run `pnpm install --frozen-lockfile`.
-9. Regenerate every derived file whose source changed (never hand-merge `*.generated.*`, `docs/contract.json`, `Localizable.strings`, `strings.xml` or `PhoneWords.generated.json`): `pnpm generate:messages`, `node scripts/generate-messages.ts --compiled`, `pnpm generate:contract`, `node scripts/generate-phone-theme.ts`, `node scripts/generate-phone-scene.ts`, `node scripts/generate-phone-conversation.ts`, `node scripts/generate-phone-cards.ts`, `node scripts/generate-phone-settings.ts`, `node scripts/generate-runbook-fallback.ts`, `node scripts/generate-card-sections.ts`, `node scripts/generate-runbook-parts.ts`, `node scripts/generate-validation-shape.ts`, `node scripts/generate-project-file-schemas.ts`, `pnpm generate:personal-env`, `node scripts/docs-site-keyboard.ts`, `node scripts/docs-site-languages.ts --stamp docs-site/src/content/docs/<lang>/<page>` for any edited translated docs-site page, and `node scripts/reflow-docs.ts --write`.
-10. Update `FORK.md` per "Keeping FORK.md up to date" below.
-11. Commit the merge as `chore(fork): sync with upstream main (<short-sha>, <N> commits)`, listing kept departures, resolved overlaps and any captain decisions in the body.
-12. Run the checks for the time of day, then deliver through the local-only merge card and report.
+9. Delete every message key upstream deleted, in every catalog language, since keeping both sides' keys brings it back.
+   Before the merge is committed, this prints each one still in the English catalog:
+
+   ```bash
+   keys() { git grep -hoE '^  "[^"]+"' "$@" -- src/shared/i18n/messages/en | sort -u; }
+   comm -12 <(comm -23 <(keys "$(git merge-base HEAD upstream/main)") <(keys upstream/main)) <(keys)
+   ```
+
+10. Regenerate every derived file whose source changed (never hand-merge `*.generated.*`, `docs/contract.json`, `Localizable.strings`, `strings.xml` or `PhoneWords.generated.json`): `pnpm generate:messages`, `node scripts/generate-messages.ts --compiled`, `pnpm generate:contract`, `node scripts/generate-phone-theme.ts`, `node scripts/generate-phone-scene.ts`, `node scripts/generate-phone-conversation.ts`, `node scripts/generate-phone-cards.ts`, `node scripts/generate-phone-settings.ts`, `node scripts/generate-runbook-fallback.ts`, `node scripts/generate-card-sections.ts`, `node scripts/generate-runbook-parts.ts`, `node scripts/generate-validation-shape.ts`, `node scripts/generate-project-file-schemas.ts`, `pnpm generate:personal-env`, `node scripts/docs-site-keyboard.ts`, `node scripts/docs-site-languages.ts --stamp docs-site/src/content/docs/<lang>/<page>` for any edited translated docs-site page, and `node scripts/reflow-docs.ts --write`.
+11. Update `FORK.md` per "Keeping FORK.md up to date" below.
+12. Commit the merge as `chore(fork): sync with upstream main (<short-sha>, <N> commits)`, listing kept departures, resolved overlaps and any captain decisions in the body.
+13. Run `fork/ledger.sh`, which prints each fork commit with no row id and each changed file no row names, and nothing when all are accounted for.
+    For each line, name the row, add one, or put upstream's text back; a commit already on `main` gets its row id in `fork/commit-features.tsv`.
+14. Run the checks for the time of day, then deliver through the local-only merge card and report.
 
 ## Conflict rules
 
@@ -37,7 +47,7 @@ Resolve on your own when one side is clearly right:
 - **Duplicate fix**: when both sides fixed the same defect the same way, take upstream's version and move any departure row that no longer differs to `FORK.md`'s "Superseded by upstream" table.
 - **Database migration slot collisions** (`src/core/storage/migrations.ts` and `src/core/storage/knowledgeStore.ts`): never move or renumber a migration already applied to the captain's live database (`firstmate.db` slot 175 for `project_icons`, slot 182 for `schedules.start_task` and slot 183 for `cards.waits_for_json`, `knowledgeStore` schema 7 for readable directions).
   Keep each fork migration at its existing slot, append upstream's new migrations after it in upstream's order, and backfill any column whose data previously lived in a fork field.
-- **Generated files, catalogs and docs**: resolve hand-edited sources keeping both sides' keys across every catalog language (`docs/i18n.md`), then run the generators.
+- **Generated files, catalogs and docs**: resolve hand-edited sources keeping both sides' keys across every catalog language (`docs/i18n.md`), except those upstream deleted (step 9), then run the generators.
 
 Bring to the captain on one decision card only when:
 
@@ -46,7 +56,7 @@ Bring to the captain on one decision card only when:
 
 ## Keeping FORK.md up to date
 
-Settings → Features parses both tables in `FORK.md` directly (`src/renderer/src/settings/forkFeatures.ts`).
+Settings → Features parses both tables in `FORK.md` directly (`src/shared/forkFeatures.ts`).
 After every sync:
 
 - Move each row that upstream's own implementation or a duplicate fix replaced to the "Superseded by upstream" table, saying what the fork's version did and what upstream built, and remove any retired fork-only setting from `FORK_SETTINGS`.
@@ -57,8 +67,7 @@ After every sync:
 
 ## Checks
 
-- **By day** (`d:fork-day-checks`, `FORK.md`, "Checks by day"): run `pnpm check:changed` bare, plus the unit and browser tests covering resolved conflicts and touched fork departures (three runs and a break check for any test file the sync itself edited).
-  Run no importer sweep, directory sweep, whole unit suite or journey loop by day.
+- **By day** (`d:fork-day-checks`, `FORK.md`, "Checks by day"): run the checks named there, plus the unit and browser tests covering resolved conflicts and touched fork departures.
 - **At goodnight** (Goodnight runbook, part 1): run `pnpm check:changed`, then the whole unit suite (`unit`, `unit-isolated`, `pure`, `browser`), the journeys covering the day's merges and the upstream merge, and one review read of the day's merges and every upstream commit touching a fork feature; file a ready-to-start fix task for each failure.
 - **A sync that touches `ios/`, by day or at goodnight**: run `fork/release-phone.sh --check --ref <sync commit>` before merging, since no other check here compiles the iPhone and iPad app.
 

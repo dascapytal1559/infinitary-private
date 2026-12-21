@@ -1,0 +1,381 @@
+b26d6116b6	this-list,go-live-build	chore(fork): build, sign and install the fork with its updater off
+fbfcd51bcc	iphone-app-on-testflight	chore(fork): release the iPhone app to internal TestFlight as Infinitary Fork
+0df4568d6f	devlog	docs(devlog): the phone app on TestFlight as Infinitary Fork
+0b119c6180	this-list	docs(fork): keep only the deployment rules and add the sync rule
+764cfd1de2	the-time-on-a-stale-allowance-reading	fix(quota): keep a carried-forward reading's own time
+97d738075c	the-time-on-a-stale-allowance-reading	docs(quota): say when a carried-forward row has no time
+56141f5901	node-24-for-local-runs	test(storage): size the transcript copy's partial-line reads past Node's real pool block
+78fcf6c123	the-install-checks-patch-refusal	fix(install): refuse an install that left a patched package unpatched
+35fae40823	the-install-checks-patch-refusal	docs(fork): list the install check's patch refusal as a departure
+c0d8e4ed71	the-install-checks-patch-refusal	chore(install): format the patch case's test and reflow its docs
+029d93d01e	switches-for-the-two-sides-of-the-window	feat(panels): turn off a side of the window and give its room to the cards
+cfb68cf16f	checks-by-day,go-live-build,the-forks-own-updater	feat(fork): let a fork build update itself from main once nothing is working
+23827cc0a3	crew-label-readability,crew-work-titles	feat(crew): show a short work title over each crewmate on the home page
+b46660009c	crew-work-titles	test(settings): turn crew work titles on and off through the first mate's action
+304ab3a7aa	readable-standing-directions	feat(knowledge): give each standing direction a title, a readable body and your words
+914c19b42f	readable-standing-directions	docs(fork): list readable rules as a departure
+3eab7758fb	tasks-arrows-and-queued-rows	feat(tasks): choose where the dependency arrows go and keep queued rows on one line
+38a1a049c2	tasks-arrows-and-queued-rows	test(tasks): show the compact backlog check against two-line queued rows
+119dc24c33	project-suns	feat(crew): put each project at the center of its group
+07dcd68349	crew-work-titles	feat(settings): combine the crew label switches into one tick box row
+27f2cae43d	a-theme-that-follows-the-computer	feat(appearance): follow the computer's light or dark mode
+9ad79e7037	withdrawn	feat(panels): draw a slim scroll line in place of a side panel's scroll bar
+7bac2bed0a	withdrawn	fix(panels): end a scroll line drag when the line leaves, and correct its comments
+eab495b4b5	a-theme-that-follows-the-computer	feat(appearance): put System Light/Dark inside the Theme section
+eee1c4d227	withdrawn	feat(cards): let card text fill the card, with lines up to 132ch
+78c9717d6e	upstream-journeys-the-fork-repairs	test(e2e): seed the finished folder task with its conversation
+a54e976e60	go-live-build,the-forks-own-updater	fix(fork): reopen within seconds after a self-update
+ed1d57942f	the-declared-close-journeys-wait-for-the-cards-merge	test(e2e): wait for the card's merge before the first mate's in declared-close
+6f05d9bae0	a-theme-that-follows-the-computer	fix(appearance): draw System Light/Dark inside Theme without a box of its own
+693a534add	crew-work-titles,a-theme-that-follows-the-computer	chore(design): leave the Settings tabs page as upstream has it
+afcf95e8ea	the-panel-reads-test-on-a-scratch-home,node-24-for-local-runs	test: run local checks on Node 24 and boot the panel reads test on a scratch home
+f2a58183ba	journeys-expected-dates-in-the-apps-locale	test(e2e): work out journeys' expected dates in the app's locale
+4f480a7573	select-chevrons	fix(selects): draw every select's chevron set in like its words
+effce3e576	the-purge-waits-for-a-crew-session-still-opening	fix(purge): wait for a crew session still opening before removing its folder
+b787563b1c	crew-work-titles	fix(settings): split the crew label tick boxes back into two switch rows
+5c7633f6b7	a-fork-badge-on-the-forks-own-settings	feat(settings): mark the fork's own settings with a Fork badge
+f98dadce94	a-theme-that-follows-the-computer	feat(settings): set each theme from its own group and keep both picks
+7810db4191	a-theme-that-follows-the-computer	docs(release-notes): show a chosen theme in each group on the following-theme pictures
+f5405c2483	antigravitys-allowance-read-while-idle	fix(quota): read an idle Antigravity account before its reading turns stale
+c2ae166bac	antigravitys-allowance-read-while-idle	refactor(quota): take the idle read's tick from the quota timer
+f8d6ffbcbe	this-list,the-forks-features-in-settings	feat(settings): list the fork's features in a Settings section
+f9504b5c5e	the-forks-features-in-settings	docs(release-notes): retake the Features section pictures
+e26198f2d5	the-forks-features-in-settings	chore(settings): format the Features section and mark FORK.md's own words
+e8bf340300	the-forks-features-in-settings	chore(settings): mark FORK.md's heading as its own words
+f1787ad34f	the-forks-features-in-settings	fix(settings): keep the Features tab's name apart from its Fork mark
+5fbd34ec2b	the-forks-features-in-settings	docs(release-notes): retake the Features section pictures
+589370eda7	withdrawn	feat(cards): make a long text-only card as wide as its text
+0f8811ea3f	withdrawn	test(cards): cover a preview card's maximized You asked line
+d568924e2d	withdrawn	test(cards): draw the risk chart on the seeded drawing card
+b29edd84fb	withdrawn	fix(cards): keep the body's air under the You asked row
+8e8ecd148f	withdrawn	fix(cards): keep a short question beside You asked
+d0a63795be	a-theme-that-follows-the-computer	test(browser): answer the system mode read from the fresh home
+f00d49a23d	go-live-build,the-forks-own-updater	fix(fork): build main only when Check for updates is pressed
+7f9af1907e	withdrawn	chore(panels): take the slim scroll line off side panels
+d018427f3b	crew-label-readability	fix(crew): bring the label further along the turn in front where two overlap
+79eeac4445	crew-label-readability	refactor(crew): give the label buttons and their stacking a file of their own
+41e78969ee	crew-label-readability	chore(crew): regenerate the phones' card host
+b90935826c	crew-label-readability	chore(crew): record the label overlap rule in the design skill and read the clusters once a frame
+20e19d62cb	crew-label-readability	fix(crew): keep a lit project's labels in front of dimmed ones
+1d9fcecfb2	a-phone-starts-on-by-computer	feat(phone): give the phone its own crew grouping switch
+6598267203	go-live-build	fix(fork): record the checkout's real folder in a go-live build
+6b19e41cd6	iphone-app-on-testflight	fix(phone): release the iPhone app under its own name, Infinitary
+3b0d70bcce	project-suns	test(storage): drop project icons before reopening the keep-open fixture
+e9458ea580	the-forks-own-updater	test(updates): keep Node's own modules in the Mac update fixture's bundle
+f9286afa0c	the-mac-only-inventory-reads-only-files	test: read only files in the Mac-only case inventory
+f781afbe8a	the-forks-own-updater	fix(fork): refuse Update and restart when main cannot be read
+f74ac87e72	a-theme-that-follows-the-computer	test(ipc): name the computer's light or dark mode among the shell's own channels
+ebb0f68b63	project-suns	test(storage): undo the project icons table in the shared migration rollback
+2ea5943359	withdrawn	test(cards): answer the card-place test's delayed sighting
+f15adebd2f	the-forks-own-updater	fix(fork): read main again after saving work before installing a build
+5d3463a6f2	upstream-journeys-the-fork-repairs	test(devices): wait out the view's redial before it says the home moved away
+4cad40fba5	a-reply-card-that-keeps-its-height	fix(cards): keep a reply card's height while its crewmate answers
+357b8f94b5	project-suns	test(contract): list the project icon requests a paired view asks
+d486884481	the-diagram-tests-page-at-the-windows-size	test(browser): open the diagram tests' page at the window's size
+5f4dd635d7	crew-label-readability	fix(crew): keep work titles readable over project icons
+c4667c830e	upstream-journeys-the-fork-repairs	test(composer): step the quiet messages journey's clock with fastForward
+b8fe773d35	the-forks-own-updater	fix(fork): offer only Try again when the fork update cannot read main
+86a56d26d5	the-forks-own-updater	test(fork): read the failed fork status at the updater's own layer
+fed43fd3f6	held-steps-read-queued	fix(tasks): read a step held by other work as Queued
+326c2e733b	the-forks-features-in-settings	fix(fork): link the diagram tests' docs page in FORK.md
+61b1a3e5b9	one-board-change-after-the-phone-catches-up	fix(phone): change the board once after a catch-up
+bc55c8440f	stars-on-the-forks-features	feat(settings): star the fork's features
+5d45732f82	the-forks-own-updater	feat(fork): offer main's new commits with Build main, Restart and a version timeline
+9ad20ec493	the-forks-own-updater	fix(fork): draw one point when update-track builds share a commit
+e2ac57a426	crew-work-titles	fix(fork): finish short_title migration cleanup and add slot 175 backfill test
+5049b24fbb	crew-label-readability	fix(test): push shell preferences channel in crew-label-ring browser test
+a44e3cc6e7	crew-work-titles,stars-on-the-forks-features	fix(fork): account for starredForkFeatures in actionCoverage and fix slot 175 test insert
+ef8fcc71f0	knowledge-in-settings	feat(settings): add a Knowledge page to Settings
+6e507ad7ac	the-forks-own-updater	feat(fork): draw the update timeline as a branching graph
+93509e211a	scratch-center-orbit-on-top	fix(crew): draw center Scratch workers above other projects
+00c1d379f0	scratch-center-orbit-on-top	fix(crew): avoid nullish computerId comparison in hover and sun hit checks
+dc62dbcaf9	knowledge-in-settings	feat(settings): default Knowledge page to resizable 3-9 split
+f755592041	more-projects-on-a-page	feat(crew): show up to eight projects on a page of the crew animation
+1fa6233a6b	project-groups-hold-their-wings	fix(crew): keep project groups on their side when a project joins
+e2b1bdef72	more-projects-on-a-page	feat(crew): seat project groups on an ellipse shaped like the crew box
+2865a30dfd	more-projects-on-a-page	docs(crew): describe the ellipse layout and add its release note
+a94ef57fe1	more-projects-on-a-page	fix(crew): satisfy the typechecker on the slot table
+0536e8538c	more-projects-on-a-page	feat(crew): draw the ellipse the project groups sit on and keep each group's slot
+a4f63ae812	more-projects-on-a-page	docs(crew): add the ellipse release note picture
+549ca5e5c3	more-projects-on-a-page	fix(crew): leave room for the page controls under the project ellipse
+459895c956	checks-by-day	chore(release-notes): cover ten fork commits that merged without a note
+1f32f5fdd1	the-forks-own-updater	fix(fork): keep Restart at the kept build when a build of main fails
+779d919f83	held-steps-read-queued	fix(tasks): count a step held by other work as waiting on nobody
+c1fffc4820	the-settings-tabs-test-reads-settings-own-section	test(browser): measure Settings' own section in the tabs test
+7f179d7b54	a-phone-starts-on-by-computer	fix(android): build again with the crew grouping line about the computer
+9519c467b5	checks-by-day	chore(release-notes): cover the fork commits from Dec 9 to 16 that lack a note
+aefba3e06d	project-groups-hold-their-wings	fix(crew): keep project groups in their seats when paging away and back
+720beeadc6	knowledge-in-settings	test(pi): include knowledge in cardTool Settings section refusal check
+e5a230ffd6	the-forks-features-in-settings	fix(settings): give the Features rows a template id the place check reads
+176abe46f3	project-groups-hold-their-wings	fix(crew): keep computer clusters on their side when paging away and back
+59e7c8028b	the-forks-own-updater	fix(fork): keep sync merge on version graph after upstream moves
+3541fd9623	project-suns,a-theme-that-follows-the-computer	refactor(actions): word the project icon and theme trails from keys they hold
+6f7b843ec3	a-turn-after-compaction-keeps-its-thinking	fix(custom-api): keep the thinking of a turn started in its summary's millisecond
+bd0fdbed1e	a-turn-after-compaction-keeps-its-thinking	style(custom-api): format the compacted thinking boundary test
+5436eb465f	knowledge-in-settings	fix(settings): open an empty editor on New rule while a Knowledge rule is open
+e7baff3ed9	stars-on-the-forks-features	test(design): draw the star glyph in the coherence gallery
+a96183f926	the-forks-own-updater	fix(fork): drop a failed install's stale Restart and clear its warning
+54d996a1ec	project-suns	test(projects): walk the icon row's Change stop in the project page's keys journey
+ac42f4eb4d	knowledge-in-settings	fix(settings): save a Knowledge rule whose Keep until task closed, and word its refusals
+863f4975f1	knowledge-in-settings	fix(settings): keep keyboard focus on a control around the Knowledge rule editor
+420f6813e0	knowledge-in-settings	test(settings): name the editor's way out in the Knowledge focus test's poll
+4bccef9ed0	knowledge-in-settings	fix(settings): keep Settings open on an Escape the Knowledge page used
+dfa0042bed	knowledge-in-settings	test(knowledge): open Knowledge from the expanded panel and reach the narrow page
+dbca4525ec	runbooks-automation-programs-knowledge-and-features-side-by-side-in-settings	feat(settings): group Runbooks, Automation, Knowledge and Features together
+a1ebeb8cd7	this-list,upstream-sync-runbook,the-forks-features-in-settings	feat(settings): keep fork features upstream superseded, greyed out at the bottom
+148538dd34	settings-as-one-card-on-the-phones-home	feat(ios): add Knowledge to Settings on iPhone and iPad
+55b53562bc	fork-features-in-the-phones-settings	feat(ios): add the fork's features to Settings on iPhone and iPad
+676fb74e8d	run-with-password-on-an-administrator-step	feat(required-actions): run an administrator step with the password typed on its card
+31900878a0	run-with-password-on-an-administrator-step	feat(required-actions): add the card's picture, limits and phone card hosts
+02dbf2fb08	run-with-password-on-an-administrator-step	fix(required-actions): bind the typed password to its card, link and one line
+90da62b948	run-with-password-on-an-administrator-step	fix(required-actions): disclose the yes's scope, let go of the password and bound the folder checks
+37893e1b3e	run-with-password-on-an-administrator-step	fix(required-actions): bound the git probes, name the way a step ran and correct the guide
+c82370b24e	run-with-password-on-an-administrator-step	chore(required-actions): regenerate the phone card hosts
+967f843715	run-with-password-on-an-administrator-step	chore(required-actions): mark the served wake words as exempt
+740b8b630e	run-with-password-on-an-administrator-step	docs(required-actions): say which runs and windows the step comments cover
+8d7747ab84	run-with-password-on-an-administrator-step	docs(required-actions): stop saying the terminal check passes every other choice
+8be9dcd8ef	run-with-password-on-an-administrator-step	fix(required-actions): say an account sudo-rs refuses may not use sudo
+ba3fb30ce9	run-with-password-on-an-administrator-step	feat(required-actions): type an administrator step's password on the Android app's card
+2d1c57db09	run-with-password-on-an-administrator-step	fix(required-actions): keep the Android password field out of autofill, above the keyboard and clear of empty presses
+9d76d67066	run-with-password-on-an-administrator-step	fix(required-actions): let the Android password field release the keyboard when its card turns
+73ce75d9c2	run-with-password-on-an-administrator-step	feat(required-actions): type an administrator step's password on the iPhone and iPad
+5cd92e382f	run-with-password-on-an-administrator-step	fix(required-actions): clear the typed password on a new pass and keep the step field's focus and guards
+37d8bf5bce	run-with-password-on-an-administrator-step	test(required-actions): drive the thread's back with a step button that is not the default
+f5ce9be857	run-with-password-on-an-administrator-step	test(required-actions): check the phone's password field empties after a press, a new pass and leaving the card
+bf48a0a66c	run-with-password-on-an-administrator-step	test(required-actions): register the password journey's companions and restore the stand-in sudo
+343085b690	run-with-password-on-an-administrator-step	fix(required-actions): declare the administrator-step change once after merging the Android card
+5e7b74cf0a	switches-for-the-two-sides-of-the-window	fix(panels): keep card and message box widths when a side of the window is off
+46da29cc9a	run-with-password-on-an-administrator-step	test(required-actions): check the password button for each phone the home reads
+eb9f29336d	switches-for-the-two-sides-of-the-window	docs(panels): stamp the translated side-off pages
+37564d6e39	switches-for-the-two-sides-of-the-window	test(panels): page the side-off width test with showCard and give it its time
+b1a5854497	switches-for-the-two-sides-of-the-window	fix(panels): reword the side switches' settings and served lines, and test the side-off reading
+eee4fdbfef	quiet-posterboard-on-phone-test-simulators	fix(phone): ignore wallpaper extensions in PosterBoard on phone test simulators
+451ab6b8e6	expiring-allowance-goes-first	feat(routing): use allowance closest to expiring first, with a last-day cliff
+92bc568a42	expiring-allowance-goes-first	chore(routing): record the new limits and regenerate the phone bundles
+09e8af8e5b	expiring-allowance-goes-first	test(routing): a crewmate takes the week ending tomorrow
+9bdfba67d3	expiring-allowance-goes-first	test(routing): name the reserved-floor cases plainly
+c7aa6493d6	expiring-allowance-goes-first	docs(routing): the first mate's account serves a question above its floor
+95196b868c	longer-latest-turn	feat(phone): show more of the latest turn above the message box
+3bc7cd65a7	longer-latest-turn	chore(phone): name the strip rule's owning phone parts
+2c60355f44	expiring-allowance-goes-first	fix(routing): keep a stale reset off the last-day floor and correct the why sentence
+40d66857d3	longer-latest-turn	feat(composer): show more of the newest turn above the message box
+6e24496c12	project-labels	feat(home): name project groups or show their icons
+51da4bfadd	project-labels	chore(phone): name the project labels rule's owning phone part
+548555e5b3	knowledge-in-settings	docs(knowledge): say an unused Escape is left for Settings in browser comments
+4cd92aa9ad	project-labels	fix(devices): remove project-labels.json when leaving a joined home
+3c2d7fbf74	run-with-password-on-an-administrator-step	test(browser): read MAP_PART in a Node-only helper
+02a2adcdcb	longer-latest-turn	fix(phone): keep strip height steady on a conversation's first round
+b008f35e9b	quiet-posterboard-on-phone-test-simulators,local-phone-check-on-installed-xcode	fix(phone): support installed runtimes and standalone PosterBoard quieting
+77d0fd9218	expiring-allowance-goes-first	fix(routing): keep expiry ranking off the reserve, questions and budgets
+ad20f6232d	local-helpers-in-the-phone-chooser	fix(phone): keep local helpers out of global dependency traversal
+8559374d01	runbooks-automation-programs-knowledge-and-features-side-by-side-in-settings	test(settings): match the fork’s section order on a controlling computer
+e6cc27ad0c	knowledge-in-settings	fix(knowledge): leave the inspector for the tab when its list is empty
+12e7ade02d	iphone-app-on-testflight	docs(fork): say the phone's in-app notice ignores the computer's Notifications switch
+38320e0748	a-once-schedules-words-test-in-any-time-zone	test(automation): word a once rule set in local time, so its date holds in any zone
+3a10204dad	run-with-password-on-an-administrator-step	fix(android): resist Run with password on Swipe to decide
+b4ed44fff7	a-merge-click-during-a-reports-read-sends-no-re-review	fix(reviews): decide a report's return on the task as it stands after the version read
+0e9075cf12	a-task-close-that-leaves-another-apps-programs-running	fix(tasks): leave running a holder an older app started
+af1ee8de49	a-task-close-that-leaves-another-apps-programs-running	chore(tasks): regenerate shapes and note the spared-programs contract change
+e886ba5106	a-task-close-that-leaves-another-apps-programs-running	fix(tasks): leave running holders of other macOS app bundles
+4e7e33f448	a-priority-card	feat(cards): pin the first mate's priority card first, with sound and an at-once phone push
+cf58058d06	claude-artifacts-from-one-account	feat(claude): publish Claude artifacts from one saved account only
+4e5b614c70	claude-artifacts-from-one-account	chore(claude): order imports and fix the test stand-in's binding
+9d9156dbd7	expiring-allowance-goes-first	feat(routing): raise the expiry curve early and drop the low-account lines
+34429e5cb6	expiring-allowance-goes-first	docs(routing): translate the review-allowance sentence and drop the retired floor limit
+bafc3621e9	readable-standing-directions	feat(knowledge): draw headings in a rule's body
+510e89327d	expiring-allowance-goes-first	chore(routing): format the allowance signals and regenerate the phone bundles
+a91c960918	account-juggling-in-settings	feat(settings): show Account juggling under Models and number Claude accounts alike
+a1a2b0930e	iphone-app-on-testflight,card-pushes-straight-from-the-computer-to-the-forks-phone	feat(phone): push cards to the fork's iPhone straight from the Mac
+9532b14282	card-pushes-straight-from-the-computer-to-the-forks-phone	fix(phone): address review of the direct push change
+9222346372	card-pushes-straight-from-the-computer-to-the-forks-phone	fix(phone): hero pictures for the push key row and truer key comments
+741c78149b	switches-for-the-two-sides-of-the-window	fix(panels): stand the project pill over the crew when a side is off
+129e800e37	switches-for-the-two-sides-of-the-window	style(panels): read the registered stage shift without a px fallback in the top bar
+afa5262e4a	project-suns	feat(crew): show a project's key on its home tile when it has no icon
+cc92f200a3	project-suns	style(crew): format the project-key tile test
+566dc4d62a	card-pushes-straight-from-the-computer-to-the-forks-phone	fix(phone): push the fork's iPhone only for priority cards
+d366a4e2b5	longer-latest-turn	feat(phone): show both latest messages whole on Home, with a minimize button
+5ba5a6f251	antigravitys-allowance-read-while-idle,card-pushes-straight-from-the-computer-to-the-forks-phone	fix(fork): stamp the translated docs pages and add the stand-ins the merged tests need
+8b6759a317	card-pushes-straight-from-the-computer-to-the-forks-phone	fix(fork): give the merged push test the direct-push stand-in
+99c3544345	run-with-password-on-an-administrator-step,longer-latest-turn	style(fork): format the merged connection and strip files
+194ef6d47a	longer-latest-turn	feat(home): show both latest messages whole on the desktop, with a Minimize button
+72c485a7da	a-priority-card	test(fork): account for the fork's phone phrases and the priority card field after the sync
+56cb5fb022	longer-latest-turn	docs(fork): say what each platform's longer latest turn does now
+ae2ac7b9b7	a-priority-card	fix(cards): read a raised card sent again unchanged as no change
+80d8b6a9ba	longer-latest-turn	test(last-turn): check the unfolded reply's box through the layout helpers
+7df5e25b85	the-resource-feeds-round-count-test-in-its-own-worker	test(placed): run the resource feed's round-count test in its own worker
+5d1db83f86	the-resource-feeds-round-count-test-in-its-own-worker	docs(fork): list the round-count test's own worker as a departure from upstream
+5778be2b7b	card-pushes-straight-from-the-computer-to-the-forks-phone	fix(settings): keep a refused Apple push key in its dialog
+ea4e207fac	claude-artifacts-from-one-account	feat(claude): save another artifact account on the captain's word and keep spent-task holds
+a05b699216	run-with-password-on-an-administrator-step	test(android): check that the Run with password field empties on Android
+a5b2179108	run-with-password-on-an-administrator-step	test(android): record the step password journey's measured time
+5e4bac58df	run-with-password-on-an-administrator-step	docs(fork): name the Android journey that checks Run with password
+f811f44389	settings-as-one-card-on-the-phones-home	feat(ios): show Knowledge as a card on Home on iPhone and iPad
+63905c618c	the-last-turn-steps-aside-while-typing-on-the-phones-home	feat(ios): hide the last messages while the Home message box types
+d4f089a2aa	the-message-boxs-accessibility-frame-on-the-phone	fix(ios): keep the message box inside its accessibility frame on iOS 27.2
+ba82dd9992	a-dropped-handshake-reads-as-refused-in-the-phones-reach-check	fix(ios): read a dropped reach handshake as refused
+7568fab7c7	the-forks-own-updater,crew-label-readability,knowledge-in-settings,antigravitys-allowance-read-while-idle,run-with-password-on-an-administrator-step	fix(fork): adapt fork tests and the knowledge points to the upstream sync
+f92cba3290	crew-label-readability,account-juggling-in-settings	fix(fork): retype two journeys for the sync's label default and account juggling
+167fdcc4fd	project-labels	fix(panels): name the project labels setting on a panel's approval card
+255c13b8a5	a-phone-starts-on-by-computer	fix(ios): finish merging the phone crew grouping into the app and its tests
+a3121ca374	a-phone-starts-on-by-computer	feat(ios): start a phone on By computer instead of copying its computer's grouping
+15d27db929	card-pushes-straight-from-the-computer-to-the-forks-phone	fix(settings): list the Apple push key only where Secrets is offered
+e210486edd	longer-latest-turn,the-folded-card-files-journeys-taller-window	test(cards): give the folded card files journey room beside the whole latest turn
+61a7dbeaf2	crew-label-readability	test(crew): aim the under-rail hover at a label drawn in front
+18403ffdcc	line-counts-for-local-only-work	refactor(workspace): move kept-ref helpers out of workspaceService.ts
+9c3c786a68	line-counts-for-local-only-work	refactor(workspace): classify keptRefs.ts beside workspaceService.ts in the old-name and raw-word ledgers
+140dba0c6c	antigravitys-sign-in-through-agys-keychain-save-race	fix(antigravity): keep the sign-in through agy's keychain save race
+03a6ebd4e2	a-theme-that-follows-the-computer	feat(phone): give System Light/Dark a light and a dark theme on the phone
+01a5898bd7	fork-features-in-the-phones-settings	test(phone): count the Features row on join-read's way down to Integrations
+4302068099	antigravitys-sign-in-through-agys-keychain-save-race	fix(fork): keep a kept Antigravity read home through the unified marker and give the Knowledge test a rail that keeps
+0b64585ed5	crew-label-readability	style(fork): format the label journey's imports
+8fec72f88d	a-bridge-address-the-loopback-link-test-cannot-listen-on	test(connection): show the loopback link test's bridge at an address this computer does not hold
+6eb58d1c50	upstream	chore(size): read the whole tree's tracked paths past 1 MiB
+b50742e3e3	xctests-element-queries-left-out-of-the-phone-gates-log	test(phone): leave XCTest's element queries out of the phone gate's log
+3d78e9a73e	xctests-element-queries-left-out-of-the-phone-gates-log	test(phone): leave out XCTest's type-mismatch errors too
+e3e475fad3	xctests-element-queries-left-out-of-the-phone-gates-log	docs(phone): give the measured size of XCTest's element queries
+e39c96e02d	the-settings-tabs-test-reads-settings-own-section,settings-on-a-card	feat(settings): show Settings as one card on the stage
+4faac2ca89	settings-on-a-card	fix(settings): give the chosen Settings tab a fill the card shows
+c410730c97	knowledge-in-settings,settings-on-a-card	fix(settings): scroll the Settings card's Knowledge list alone
+0c26333ce9	upstream-sync-runbook	docs(fork): name the Goodnight runbook for the nightly upstream sync
+2437287fb3	view-on-your-own-runbooks	feat(settings): give your own runbooks the built-in runbooks' View button
+28aa0ab6f6	view-on-your-own-runbooks	test(runbooks): name why the View journey writes its own runbook
+3c3e8b101b	settings-on-a-card	fix(settings): keep the Settings card's tab column still while a section scrolls
+6fd5842a50	finders-hidden-file-leaves-a-runbook-on	fix(runbooks): keep a runbook on when Finder leaves .DS_Store in its folder
+ffc24dd299	a-secret-approval-reaches-every-phone-at-once,card-pushes-straight-from-the-computer-to-the-forks-phone	feat(phone): push a secret approval to the fork's iPhone when it arrives
+954cf809aa	the-changed-files-check-and-the-test-choosers-measured-from-the-local-main	fix(checks): measure check:changed from the local main when changes land there
+09bb9ef8d0	line-counts-for-local-only-work	fix(cards): count local-only work from the branch it merges into
+873852d4a2	crew-commands-that-would-log-you-out-or-ask-for-your-password	fix(crew): refuse launchctl and sfltool calls that would log the person out or ask for their password
+ecb6c4d3a6	crew-commands-that-would-log-you-out-or-ask-for-your-password	feat(crew): count each refused launchctl and sfltool call
+b1aa182f52	the-changed-files-check-and-the-test-choosers-measured-from-the-local-main	fix(checks): run the test choosers from the local main when changes land there
+5b202cc024	the-changed-files-check-and-the-test-choosers-measured-from-the-local-main	test(checks): give the journey status fixture the chooser's base module
+fbb6d51feb	go-live-build,the-forks-own-updater	fix(fork): keep the newest three old app copies at each update
+656f7d5cc6	line-counts-for-local-only-work	fix(cards): judge local-only merges on the change's own files
+08fd8483dd	conflict-repairs-of-local-only-work	fix(delivery): let a local-only change with a remote declare its conflict repair
+acdb0379fe	account-juggling-in-settings	fix(settings): give an account's email, number and tag a line each
+ef6b53885d	account-juggling-in-settings	fix(settings): keep the crew preference mark beside a long email
+4245c7e044	account-juggling-in-settings	fix(settings): put the firstmate tag above a numbered account's email
+d09acc2bc7	choose-which-cards-notify	feat(settings): choose which cards notify on your computers
+3a9afdcd48	choose-which-cards-notify	fix(settings): bring the notification choice's generated phone files and tests in step
+ca5151abc5	a-part-added-to-a-plan-keeps-its-proposed-tick	fix(cards): tick a plan's new part when a careful review is recommended
+da3ecd3142	a-part-added-to-a-plan-keeps-its-proposed-tick	test(cards): name the plan fixture's app generically
+fe9ea77eb2	a-part-added-to-a-plan-keeps-its-proposed-tick	style(cards): format the new part tick test
+ff3d9c10d1	a-secret-approvals-notification-gives-the-reason	fix(notifications): end a secret approval's notice with the crewmate's reason
+653ce8bf50	line-counts-for-local-only-work	fix(cards): count local-only work done on another computer from the home's branch
+bf575a12b0	longer-latest-turn	fix(ios): close the last turn strip's measures so the app compiles
+bcb48907db	longer-latest-turn	docs(release-notes): exclude the phone composer's brace repair
+bdb02e402a	upstream-sync-runbook	docs(fork): compile the phone app before merging a sync that touches it
+5c0b19ab09	a-priority-cards-push-tried-again	feat(phone): try a priority card's failed push to the fork's iPhone again
+a9504ac07f	a-priority-cards-push-tried-again	refactor(phone): name a card push once for the logs
+a00e70763d	a-priority-cards-push-tried-again	test(phone): cover a push reset before Apple answers
+71b5e2ae92	a-priority-cards-push-tried-again	test(phone): describe the stand-in for Apple
+ce335de831	a-priority-cards-push-tried-again	fix(phone): log an unanswered push as unanswered, never as a refusal
+a832b5a3eb	programs-in-settings	feat(settings): list every program from the installed programs list
+7a9b1eace1	programs-in-settings	fix(settings): mark the programs log line as never shown
+a921446967	programs-in-settings	feat(settings): add the programs section's release note pictures
+e441522752	programs-in-settings	fix(settings): say which tabs carry the fork's mark
+9886edc856	programs-in-settings	test(settings): give the stand-in programs list its own owner
+bc8f4d5843	touch-id-only-on-a-mac-without-a-sensor	fix(secrets): ask Touch ID alone on a Mac without a sensor
+7ad36596e7	touch-id-only-on-a-mac-without-a-sensor	fix(reset): ask Touch ID alone on a Mac without a sensor
+da2c4cba97	organization-groups,more-projects-on-a-page	feat(home): group projects by organization and fit a full ring on one page
+9688d2540d	organization-groups	chore(phone): regenerate the card hosts with the organization setting
+2a9b6a3c4b	organization-groups	fix(home): keep project keys over the crew names a shrunk ring brings across them
+2e84496a2d	organization-groups	docs(release-notes): add the organization groups picture
+bb5d33524e	organization-groups	fix(android): read an organization without a serializer
+068b3948ed	organization-groups	test(home): check the crew a resting organization name dims
+e37abca41b	organization-groups	fix(android): give the organization's name the crew summary's size
+8ac68d14c2	organization-groups	fix(android): read a project's organization from the board
+dc16b4ac68	organization-groups	chore(limits): list the organization name's length
+e89571545e	organization-groups	fix(ios): seat the organizations before the roster's own groups are read
+fc18ecddbd	organization-groups	fix(home): know the person's own account from the sign-in, without asking GitHub
+55999e0cbe	organization-groups	chore(home): format the organization lookup
+34befa2292	organization-groups	refactor: split three code files below the size warning line
+9d15841991	choose-which-cards-notify	fix(settings): notify a computer of a secret approval under priority cards only
+58d0678ee5	where-settings-opens	feat(settings): choose whether Settings opens as a card or over the whole window
+eedaac3e02	programs-in-settings	test(browser): answer the programs list read from the fresh home
+d56083975d	organization-rules	feat(knowledge): keep a standing rule for one organization
+55b69d03a5	organization-rules	chore(knowledge): list the scope length and regenerate the phone card hosts
+2219a6e691	touch-id-only-on-a-mac-without-a-sensor	fix(secrets): ask Touch ID alone to approve or keep a copy's lock on a Mac without a sensor
+b066734f07	touch-id-only-on-a-mac-without-a-sensor	docs(devices): say a Mac without a sensor keeps no copy's lock in its own sentence
+ad61629769	touch-id-only-on-a-mac-without-a-sensor	fix(secrets): name the way out on a Mac without Touch ID
+748928b6c0	touch-id-only-on-a-mac-without-a-sensor	docs(release-notes): add the Mac without Touch ID notice's pictures
+453bbbcda9	touch-id-only-on-a-mac-without-a-sensor	chore(phone): carry the Touch ID way-out words in the card bundles
+a7be11169e	organization-rules	fix(knowledge): name the organization wherever a direction's yes is described
+83f25706a3	touch-id-only-on-a-mac-without-a-sensor	docs(release-notes): retake the Mac without Touch ID pictures in the current Settings layout
+83dbb16963	organization-rules	fix(knowledge): name the organization in the correction wakes and remaining notes
+b13d70f19d	a-rule-that-starts-a-task-by-itself	feat(automation): let an event rule start a task by itself
+7bdca02b80	a-rule-that-starts-a-task-by-itself	chore(phone): regenerate the card assets after the rebase
+c899073ad2	a-rule-that-starts-a-task-by-itself	refactor(automation): keep a rule's task starts beside the scheduler, under its size line
+7258e1df2f	a-rule-that-starts-a-task-by-itself	style(automation): order the rule start imports
+5466affbd1	a-rule-that-starts-a-task-by-itself	fix(automation): count only the rules that take a note, and prove a rule's no-room start
+031187c7e2	upstream	fix(projects): leave a merged project's folder alone when it has no remote
+20fe691c84	no-folder-task-when-the-folder-holds-the-merge	fix(projects): file no folder task when the folder holds a merge named by a short commit
+d345fdfea7	no-folder-task-when-the-folder-holds-the-merge	style(projects): format the folder check
+650d03f944	touch-id-only-on-a-mac-without-a-sensor	docs(secrets): say a Mac without Touch ID confirms nothing with its password
+2228708cf2	touch-id-only-on-a-mac-without-a-sensor	docs(secrets): stamp the translated Secrets pages
+b732791f61	touch-id-only-on-a-mac-without-a-sensor	docs(secrets): name the Touch ID keyboard way out and that a sensorless Mac's secrets stay in a move
+09eb643601	settings-as-one-card-on-the-phones-home	feat(ios): open Settings as one card on Home on iPhone and iPad
+60aee198c0	settings-as-one-card-on-the-phones-home	fix(ios): keep the message box's keyboard while a Settings page shows
+26d2ff37a6	settings-as-one-card-on-the-phones-home	test(ios): read Settings' theme tiles and the draft through the Settings card
+6c8909a326	settings-as-one-card-on-the-phones-home	test(ios): check the message box is on screen and takes a tap under Settings
+ec5f5705f5	settings-as-one-card-on-the-phones-home	fix(ios): keep keyboard focus on Swipe to decide after a key flips it in the Settings card
+100339d832	settings-as-one-card-on-the-phones-home	fix(ios): keep the Knowledge page's browser while the page stays on screen
+bb7560d350	settings-as-one-card-on-the-phones-home	docs(fork): say Android's Settings waits for its own card change, not for the computer's pages
+b7ff8fe080	settings-as-one-card-on-the-phones-home	fix(ios): keep the Knowledge page inside the Settings card's rounded corners
+22475b83d3	touch-id-only-on-a-mac-without-a-sensor	docs(secrets): say which computer confirms a move's secrets
+4d9c4b3ca1	finders-hidden-file-leaves-a-runbook-on	fix(runbooks): add no row for Finder's .DS_Store in the runbooks folder
+0202c9e258	touch-id-only-on-a-mac-without-a-sensor	fix(secrets): name a Touch ID keyboard on a card a Mac without a sensor cannot allow
+9e9ae0c3fd	package-fetches-in-checks-started-from-a-crewmates-shell	fix(checks): fetch public packages straight from their host in a check a crew shell starts
+5e9846a1bd	touch-id-only-on-a-mac-without-a-sensor	fix(secrets): say a Mac without a sensor needs Touch ID to approve, and keep no key there
+6b957f769d	touch-id-only-on-a-mac-without-a-sensor	docs(secrets): name the first mate and a computer with one word per language
+d405c30f3c	an-approving-computer-reads-its-standing-again	fix(secrets): read again after a push heard during the approver's own read
+7befc65d98	project-labels	test(android): choose By project on the phone in the project names test
+c7d4efd4fb	project-labels	test(android): open Appearance from the This phone side in the project names test
+aa4dc0822d	a-read-a-stop-cut-goes-again	fix(phone): send a read again when a stop cut it
+0f2419cdf2	a-replied-card-waits-for-the-work-it-names	feat(cards): let a replied card wait for the work it named
+b16b3b91a4	a-replied-card-waits-for-the-work-it-names	chore(cards): regenerate the phones' card host with the wait's words
+95bdf1e17a	a-replied-card-waits-for-the-work-it-names	docs(fork): say what the next upstream sync does with a waiting card's hold
+8a4ebada38	a-replied-card-waits-for-the-work-it-names	fix(cards): let go of a waiting card its minus closes
+fd84e0a688	a-replied-card-waits-for-the-work-it-names	fix(phone): say a waiting card's wait on its thread line
+491236fb4f	a-replied-card-waits-for-the-work-it-names	test(cards): cover a card that waits for work on the desktop and the phones
+2e598eec5e	a-replied-card-waits-for-the-work-it-names	test(cards): seed the waiting-card journeys as the card service files them
+69cdcfff10	a-replied-card-waits-for-the-work-it-names	fix(cards): say what a waiting card waits for on its Tasks row's own line
+553f31e7db	a-replied-card-waits-for-the-work-it-names	test(cards): photograph the waiting-card journey once the rows and stage are still
+e5240d07c7	a-replied-card-waits-for-the-work-it-names	chore(phone): record the cards-waiting part's measured time and work
+810ce1836e	a-replied-card-waits-for-the-work-it-names	docs(release-notes): picture a card that waits for the work it named
+43d8a807e4	a-replied-card-waits-for-the-work-it-names	chore(cards): format the waiting card's row and crewmate view lines
+c5df87a15d	a-replied-card-waits-for-the-work-it-names	chore(i18n): mark the card wait's refusals and wake as served to a model
+314e8a828e	a-replied-card-waits-for-the-work-it-names	chore(phone): name the parts that own the phone's card wait file
+7357eeb056	a-replied-card-waits-for-the-work-it-names	chore(phone): regenerate the phones' card and panel hosts with the waiting row's line
+2a6ac3ed12	a-replied-card-waits-for-the-work-it-names	refactor(cards): move the waiting card's code out of files at the size line
+57e4f5bbbd	a-replied-card-waits-for-the-work-it-names	test(phone): photograph the waiting card once its turn and fade-in end
+5bfba0aa0c	a-replied-card-waits-for-the-work-it-names	chore(phone): record the cards-waiting part's screen reads with its waits
+e33c7eece9	a-replied-card-waits-for-the-work-it-names	fix(cards): judge a revised answer's wait by the card it revises into
+985d116c42	a-replied-card-waits-for-the-work-it-names	test(cards): cover a crewmate's waiting card and the revised answer's wait
+0ca79aeffd	a-replied-card-waits-for-the-work-it-names	fix(android): keep a waiting card while Swipe to decide holds its choice
+2d84785e48	a-replied-card-waits-for-the-work-it-names	fix(ios): keep a waiting card while Swipe to decide holds its choice, and read none off Home
+27d58a9ed4	a-replied-card-waits-for-the-work-it-names	test(ios): choose on both waiting cards and start a wait off Home
+a58b170df6	a-replied-card-waits-for-the-work-it-names	refactor(cards): read a card's lanes from one file
+baa52f0079	a-replied-card-waits-for-the-work-it-names	fix(phone): keep every waiting card whose choice the deck still holds
+bb8dde9602	a-replied-card-waits-for-the-work-it-names	test(ios): open another waiting card within a thrown choice's Undo
+d78620fe92	a-replied-card-waits-for-the-work-it-names	docs(ios): name what keeps a waiting card on Home
+d7cc16a3b7	a-replied-card-waits-for-the-work-it-names	fix(cards): start the app when a waited-for task ended while it was closed
+94372ac314	a-replied-card-waits-for-the-work-it-names	test(ios): open Settings as its card in the waiting-card journey
+c4e3226fb0	a-priority-card	fix(phone): show the Priority chip on priority cards on iPhone and Android
+f799e0ac9a	organization-groups,organization-rules	test: match the organization trail branch and override refusal
+5c3d30aabb	done-rows-read-through-a-task-change-or-a-cut	fix(phone): keep Done's rows coming through a task change or a reconnect
+47ec26752d	a-read-a-stop-cut-goes-again,done-rows-read-through-a-task-change-or-a-cut	test(ios): wait for the read itself after a replaying return
+4c5d46a7a3	a-read-a-stop-cut-goes-again,done-rows-read-through-a-task-change-or-a-cut	refactor(ios): keep the phone session within its size line
+733b9a943b	closed-iphone-dials-that-leave-no-connection-open	fix(ios): close a dial's connection when its answer arrives during the close
+b5cd863450	a-killed-phone-check-leaves-nothing-running	fix(phone-check): leave nothing running or waiting after a killed phone check
+c7c6e37b05	a-killed-phone-check-leaves-nothing-running	fix(phone-check): close the second test home when its run stops it
+7af07de94d	done-rows-read-through-a-task-change-or-a-cut	fix(android): read Done's rows when it opens during a reconnect
+efd554c268	settings-on-a-card	fix(settings): keep the keyboard on the row the Settings card was left at
+b8c62117f1	settings-on-a-card	test(e2e): open and leave Settings through its card
+f1d6c0f7ed	settings-on-a-card	test(e2e): check the call's chip is away before a card covers the box
+dea80a0306	settings-on-a-card	test(browser): read the devices map in Settings as it opens, maximized
+804299f25b	settings-on-a-card	docs(release-notes): say where the keyboard went from a Settings row
+0994718d82	upstream-journeys-the-fork-repairs	test(e2e): give an installed-build journey its own connection port
+f3c1e02e15	settings-as-one-card-on-the-phones-home	fix(ios): go back in the Settings card with Esc and Command-[
+a076dd13b3	settings-as-one-card-on-the-phones-home	docs(release-notes): say what Esc and Command-[ do in the phone's Settings card
+70554a3aae	settings-as-one-card-on-the-phones-home	test(ios): read the keys a panel card's page hears after its typing checks
+4084527429	a-card-revised-while-the-apps-local-merge-waits	fix(cards): end a merge card revised while its local merge waits as merged
