@@ -233,6 +233,18 @@ describe("runbooks over existing prompt and skill doors", () => {
       error: expect.stringContaining("skills/run.sh is not one of those files"),
     });
   });
+  // Intent: INF-369. Open folder opens the folder that holds every personal runbook, so Finder can
+  // write .DS_Store beside them; it showed there as a runbook that is not available.
+  it("lists no runbook for Finder's .DS_Store beside personal runbooks, and still shows any other stray file", () => {
+    const personal = join(scratchDir("inf-finder-root-"), "runbooks");
+    mkdirSync(personal);
+    writeFileSync(join(personal, ".DS_Store"), Buffer.from("\0\0\0\x01Bud1", "latin1"));
+    writeFileSync(join(personal, "notes.md"), "Ideas for later.\n");
+    const listed = new Runbooks(root, fixture().settings, () => [], personal)
+      .list()
+      .filter((book) => book.source === "personal");
+    expect(listed.map((book) => book.name)).toEqual(["notes.md"]);
+  });
   it("starts every bundled runbook but an experiment on and persists an individual switch without taking programs away", () => {
     const { db, books } = fixture();
     expect(books.list()).toHaveLength(BUILTIN_RUNBOOK_ORDER.length);

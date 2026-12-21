@@ -44,7 +44,7 @@ import { skillFolders } from "../session/projectResources";
 import type { SettingsStore } from "../storage/settingsStore";
 import { type CardSectionDefinition, readCardSections } from "./cardSections";
 import { type ReaderOfferDefinition, readReaderOffers } from "./readerOffers";
-import { checkRunbookFiles } from "./runbookFiles";
+import { checkRunbookFiles, FINDER_FILE } from "./runbookFiles";
 
 /**
  * How the runbook guide index opens. It names the read the first mate's
@@ -498,6 +498,7 @@ export class Runbooks {
       return [];
     }
     return readdirSync(root)
+      .filter((name) => name !== FINDER_FILE)
       .sort()
       .map((name) => join(root, name));
   }
