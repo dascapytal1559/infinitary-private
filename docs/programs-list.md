@@ -18,7 +18,6 @@ One JSON object, whose shape is `programsReadingSchema` (`src/shared/programs.ts
 `count` is how many programs it found and `to_look_at` how many of them, and of the computers, need a look: the section says the total as printed.
 `computers` names each computer, with `error` when it did not answer; `groups` gives the order the programs are drawn in, and `programs` the programs themselves.
 A program with `problems` is one to look at, and one with `last_seen` is shown as its computer last had it, because that computer did not answer.
-`running` says whether a program was running as the list asked, null where it could not tell, and `kind` what starts it: `scheduled`, `always` or `event`.
 `kept_job` is the id of the Kept running job the program is (`docs/leftover-programs.md`, "Kept running").
 `running` says whether a program runs now, or null where the list cannot tell, and `kind` what starts it: `scheduled`, `always` or `event`; a program without them has no state on the phone.
 The list keeps secrets out of what it prints: the app shows its words as they are.
