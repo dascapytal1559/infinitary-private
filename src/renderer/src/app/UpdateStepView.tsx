@@ -148,12 +148,7 @@ export function UpdateStepText({
       )}
       {step.percent !== undefined && (
         <progress
-          // A check's progress is named by its line, which says what it does.
-          aria-label={
-            step.state === "downloading"
-              ? UPDATE_WORDS.progress
-              : (step.line ?? UPDATE_WORDS.progress)
-          }
+          aria-label={UPDATE_WORDS.progress}
           value={step.percent}
           max={100}
           style={{ width: "100%", accentColor: "var(--accent)" }}

@@ -58,7 +58,7 @@ export type UpdateStep = {
   secondary?: UpdateStepButton;
   /** Saving work: each task whose running work the update waits for. */
   waiting?: string[];
-  /** Downloading, or a check that says how far it has come: how far, out of 100. */
+  /** Downloading: how far, out of 100. */
   percent?: number;
   /** The command that installs the offered version by hand, selectable. */
   command?: string;
@@ -130,16 +130,6 @@ export function updateStep(
       problem: false,
       percent: status.percent ?? 0,
       primary: { action: "install", label: installLabel, pending: UPDATE_WORDS.downloading },
-    };
-  // A check that says how far it has come (a build of the fork, FORK.md "Updating itself")
-  // draws that over any offer, so the wait shows where the check was pressed.
-  if (status.phase === "checking" && status.percent !== undefined)
-    return {
-      state: "checking",
-      line: status.notice ?? UPDATE_WORDS.checking,
-      problem: false,
-      percent: status.percent,
-      primary: { action: "check", label: UPDATE_WORDS.checkingButton, disabled: pressed.busy },
     };
   const problem = pressed.problem ?? status.problem ?? null;
   if (status.phase === "ready")

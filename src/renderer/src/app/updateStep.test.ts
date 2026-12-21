@@ -176,33 +176,6 @@ describe("the update ladder", () => {
     expect(downloading?.secondary).toBeUndefined();
   });
 
-  // The captain's ask for the fork, "Build only when I press Check for updates": the build
-  // that press starts shows the step it is at and how far, even over a build already offered.
-  it("draws a check that says how far it has come, over any offer", () => {
-    const building = m.updateForkBuildInstalling({ commit: "5d6e7f8", branch: "main" });
-    const source: UpdateStatus = {
-      ...STATUS,
-      currentVersion: "1a2b3c4",
-      latestVersion: null,
-      notice: undefined,
-      source: { branch: "main", behind: 2 },
-    };
-    const offered: UpdateStatus = {
-      ...source,
-      latestVersion: "9c8b7a6",
-      updateAvailable: true,
-      install: { asksPassword: false, restarts: true },
-    };
-    for (const status of [source, offered])
-      expect(step({ ...status, phase: "checking", notice: building, percent: 25 })).toEqual({
-        state: "checking",
-        line: building,
-        problem: false,
-        percent: 25,
-        primary: { action: "check", label: UPDATE_WORDS.checkingButton, disabled: false },
-      });
-  });
-
   // INF-2245: the crew's work around this computer's update, saved then resumed.
   it("says the update saves work, then updates, then resumes the work it paused", () => {
     expect(
