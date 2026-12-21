@@ -656,7 +656,7 @@ On Home with a card showing, the same app-owned responder as crew browsing lets 
 Explicitly shown panels stay open when new cards arrive, and the device remembers the choice across cards.
 Without a card the panel shows; a new card waits until the panel keyboard closes before folding it automatically.
 On the open Duo, when the pager and message box are on the same page, they share a row if they both fit and stack if they do not.
-On the open split Duo, touching the card tucks away the last turn; a new reply or a tap in the message box brings it back.
+On the open split Duo, touching the card tucks away the last turn; a new reply brings it back, and so does a tap in the message box once its keyboard closes.
 Wherever the sidebar shares the window, an open Duo in either pose or an iPad on its side, each card's head and its thread's head carry Maximize card, outward arrows just before the minus (`PhoneCardSizeButton`), as the Mac's card does.
 Maximized, the card takes the window less 16-point gutters, from the top bar to its pager, the sidebar and the message box wait hidden with their state kept, and the control reads Restore card with inward arrows (`PhoneLayout.maximized`).
 The choice is saved on the device beside Theme (`PhoneCardMaximized`), so it holds from card to card, through a turn or a fold and after a relaunch; opening a task's record in the panel's place restores the card so the record shows.
@@ -740,8 +740,7 @@ Three pills sit under its name with the line "Set on this iPhone only.
 Your computer and your other devices keep their own choice."
 (iPad on an iPad); they are one Tab stop whose left and right arrows move the choice.
 The row shows while the computer lists `crew-grouping` and has two projects of the person's own, a second computer runs work, or the choice is other than By computer.
-A device with no saved choice starts on By computer and never copies the computer's choice (FORK.md, "A phone starts on By computer"; `PhoneCrewGrouping.seed` returns only its own saved choice), so a computer grouped by project leaves it ungrouped until it picks; it lists `crew-grouping-none`, so it hears No grouping as it is.
-(`PhoneCrewGrouping.drawn`).
+A device with no saved choice starts on By computer and never copies the computer's choice (FORK.md, "A phone starts on By computer"; `PhoneCrewGrouping.seed` returns only its own saved choice), so a computer grouped by project leaves it ungrouped until it picks; it lists `crew-grouping-none`, so it hears No grouping as it is (`PhoneCrewGrouping.drawn`).
 Under a home without `crew-grouping`, the scene groups by computer.
 By project or with No grouping, the crew scene seats each crewmate in the group the desktop's rule picks (`PhoneCrewGroups`, a port of `crewGroups.ts`), and `PhoneCrewGroupsTests` replays that rule's own readings (`PhoneCrewGroups.generated.json`, from `scripts/generate-phone-scene.ts`).
 With No grouping, every crewmate in reach sits on the first mate's ring, which has no name, and an away computer's crew keep that computer's group.
