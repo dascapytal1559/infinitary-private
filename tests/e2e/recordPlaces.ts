@@ -232,7 +232,12 @@ export async function timeRecordPlaces(userDataDir: string, runs = 5): Promise<P
       const parsed = JSON.parse(frame);
       return JSON.stringify({
         ...parsed,
-        payload: terminalStepFor(parsed.payload, { reads: true, here: [TERMINAL_HOME_ID], administrator: true, password: true }),
+        payload: terminalStepFor(parsed.payload, {
+          reads: true,
+          here: [TERMINAL_HOME_ID],
+          administrator: true,
+          password: true,
+        }),
       }).length;
     };
     // A launch's first ready sweep and closed-task pass, before the repeats.
