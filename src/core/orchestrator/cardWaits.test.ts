@@ -310,6 +310,44 @@ describe("a card that waits for the work its author's answer names", () => {
   });
 });
 
+// INF-393's spec, case 2: a crewmate card's task sits under Working while its
+// card waits, so its supervision reads the wait and never nudges it as idle.
+describe("the task of a crewmate's card that waits for work", () => {
+  const held = (f: ReturnType<typeof fixture>, taskId = "scr") => ({
+    witness: f.cards.holdWitness(taskId),
+    awaits: f.cards.holdAwaits(taskId).map((task) => task.id),
+    posture: f.cards.holdPosture(taskId),
+  });
+  const FREE = { witness: undefined, awaits: [], posture: undefined };
+  const HELD = { witness: "wait", awaits: ["hos"], posture: { kind: "close" } };
+
+  it("rests until the work ends, as waiting on another task", async () => {
+    const f = fixture();
+    const id = f.crewmateCard("scr");
+    expect(held(f)).toEqual(FREE);
+    f.crewmateReplies("scr", id, [f.key("hos")], f.captainSays(id));
+    f.cards.closeOut({ kind: "crewmate", taskId: "scr" }, "idle");
+    expect(held(f)).toEqual(HELD);
+    expect(held(f, "hos")).toEqual(FREE);
+
+    await f.ends("hos");
+    expect(held(f)).toEqual(FREE);
+  });
+
+  it("holds nothing for its own next report, or for a first mate's card", () => {
+    const f = fixture();
+    const own = f.crewmateCard("scr");
+    f.crewmateReplies("scr", own, [f.key("scr")], f.captainSays(own));
+    expect(f.cards.get(own)?.waitsFor?.on).toMatchObject([{ id: "scr", own: true }]);
+    expect(held(f)).toEqual(FREE);
+
+    const mate = f.firstmateCard("Which host?");
+    f.firstmateReplies(mate, [f.key("hos")], f.captainSays(mate));
+    expect(f.cards.get(mate)?.awaiting).toBe("work");
+    expect(held(f)).toEqual(FREE);
+  });
+});
+
 describe("a wait whose author's turn never comes", () => {
   const waiting = () => {
     const f = fixture();
@@ -461,6 +499,45 @@ describe("what a card may not wait for", () => {
       () => f.firstmateReplies(host.id, [f.key("hos")], onHost),
       /the app's own cards leave by themselves/,
     );
+  });
+
+  // The review of INF-396 found a revision judged by the version it replaced.
+  it("judges an answer sent with a revision by the card it revises into", () => {
+    const f = fixture();
+    const MERGE = [
+      { id: "merge", label: "Merge", default: true, effect: { kind: "merge", after: "close" } },
+    ] as unknown as typeof CHOICES;
+    const revises = (id: string, actions: typeof CHOICES, answersMessage: number) =>
+      f.cards.emitCrewmateCard(
+        "scr",
+        {
+          id,
+          title: "Which host?",
+          body: "<p>Which host?</p>",
+          actions,
+          reply: ANSWER,
+          answersMessage,
+          waitsOn: [f.key("hos")],
+        },
+        "Which host?",
+        "model",
+      );
+
+    const plain = f.crewmateCard("scr");
+    const asked = f.captainSays(plain);
+    expect(() => revises(plain, MERGE, asked)).toThrow(/a merge card never waits/);
+    expect(f.cards.get(plain)?.actions.map((action) => action.id)).toEqual(
+      expect.arrayContaining(["keep", "move"]),
+    );
+    expect(f.cards.get(plain)?.waitsFor).toBeUndefined();
+
+    const merge = f.crewmateCard("scr", "Merge the host change?", MERGE);
+    revises(merge, CHOICES, f.captainSays(merge));
+    f.cards.closeOut({ kind: "crewmate", taskId: "scr" }, "idle");
+    expect(f.drawn(merge)).toMatchObject({
+      awaiting: "work",
+      waitsFor: { on: [{ kind: "task", id: "hos" }] },
+    });
   });
 
   it("refuses a line that answers nothing: an interim one, one naming no message, and one already answered", () => {
