@@ -309,7 +309,8 @@ import Observation
     /// Counts the cards a notification's tap opened, so the workspace turns to Home for each.
     public private(set) var pushOpens = 0
     /// INF-3764: the home reads the board without its closed rows (`board-without-closed`), so the first board read
-    /// leaves them out; `closedRowsWanted` is set once Tasks shows Done or a search on this connection, and reads them.
+    /// leaves them out; `closedRowsWanted` is set once Tasks shows Done or a search, and reads them. It lasts for this
+    /// connection, and past it while the board held still leaves them out.
     /// INF-3830 piece 2: the computer serves its panels to a phone (`panels-on-the-phone`), said in its welcome or folded
     /// into major 16; an older computer shows no panel here (docs/ios.md, "Panels").
     public private(set) var servesPanels = false
@@ -1428,7 +1429,8 @@ import Observation
             if !homeUpdates { homeUpdate = nil }
             homeHearsWhileReading = folded
                 || homeChanges.contains(PhoneContract.messagesWhileReading)
-            closedRowsWanted = false
+            // Tasks asks for the closed rows once, so an ask no read has answered yet carries over to this connection.
+            closedRowsWanted = closedRowsWanted && syncedBoard?.closedLeftOut != nil
             if !sceneObservations { computers = [] }
             sceneGeneration += 1
             contact = "reaching"
@@ -1441,6 +1443,7 @@ import Observation
             if catchUp == "replay", caughtUp, !lost {
                 catchingUp = named && seq > sequence ? "replay" : nil
                 let again = owed.union(sceneObservations ? [PhoneRequest.conversationState.rawValue, PhoneRequest.computers.rawValue] : [])
+                    .union(closedRowsWanted ? [PhoneRequest.board.rawValue] : [])
                 ready.formUnion(initialReads); markReady(PhoneContract.cards)
                 for channel in again.sorted() {
                     guard self.socket === socket, !Task.isCancelled else { return }
@@ -1510,7 +1513,15 @@ import Observation
             } else if frame["channel"] as? String == "inf:tasks:delta", frame["payload"] != nil {
                 let delta = try decoded.delta()
                 if let held = syncedBoard, let next = held.applying(delta) {
-                    if next.seq != held.seq { syncedBoard = next; saw(.board(next), replayed: replayed); if !replayed { supersede(PhoneRequest.board.rawValue) }; workRevision += 1 }
+                    if next.seq != held.seq {
+                        syncedBoard = next; saw(.board(next), replayed: replayed)
+                        // A delta brings no closed row, so a read out for the rows this board leaves out still answers,
+                        // and the delta folds onto that answer (INF-3764).
+                        if !replayed, closedRowsWanted, next.closedLeftOut != nil, pending.values.contains(PhoneRequest.board.rawValue) {
+                            boardDeltasWaiting.append(delta)
+                        } else if !replayed { supersede(PhoneRequest.board.rawValue) }
+                        workRevision += 1
+                    }
                 } else {
                     try await resyncBoard(after: delta, on: socket)
                 }

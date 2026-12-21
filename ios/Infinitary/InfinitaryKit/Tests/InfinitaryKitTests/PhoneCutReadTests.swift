@@ -7,20 +7,23 @@ import Testing
 /// Android's `PhoneSessionTest` holds the same.
 @MainActor @Suite struct PhoneCutReadTests {
     /// The sample home's end of one connection. It replays to a phone that returns with its cursor, as a computer that
-    /// kept what the phone missed does, and leaves the last turn's read unanswered while `holdsTurn`.
+    /// kept what the phone missed does, unless `replays` is false, and leaves the last turn's read unanswered while
+    /// `holdsTurn`.
     final class Computer: PhoneSocket, @unchecked Sendable {
-        private let home = PhoneSampleHome(), socket: PhoneSampleSocket
+        private let home = PhoneSampleHome(), socket: PhoneSampleSocket, replays: Bool
         private let lock = NSLock()
         private var heldTurns = 0, holding = false, asked: [String] = []
         var holdsTurn: Bool { get { lock.withLock { holding } } set { lock.withLock { holding = newValue } } }
         var turnsHeld: Int { lock.withLock { heldTurns } }
         var reads: [String] { lock.withLock { asked } }
-        init() { socket = home.connect() }
+        init(replays: Bool = true) { self.replays = replays; socket = home.connect() }
+
+        func deliver(_ text: String) { socket.deliver(text) }
 
         func send(_ message: URLSessionWebSocketTask.Message) async throws {
             guard case .string(let text) = message,
                   let frame = try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any] else { return }
-            if frame["t"] as? String == "hello", let cursor = frame["cursor"] as? [String: Any] {
+            if replays, frame["t"] as? String == "hello", let cursor = frame["cursor"] as? [String: Any] {
                 let welcome: [String: Any] = ["t": "welcome", "epoch": cursor["epoch"] ?? "", "seq": cursor["seq"] ?? 0, "catchUp": "replay",
                                               "access": "full", "protocolVersion": PhoneContract.version, "name": "Studio", "changes": [String]()]
                 return socket.deliver(String(decoding: try JSONSerialization.data(withJSONObject: welcome), as: UTF8.self))
