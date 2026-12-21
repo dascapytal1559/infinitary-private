@@ -101,6 +101,10 @@ public struct PhoneSettingsCard: Sendable, Equatable {
     /// The Knowledge page's browser kept its place.
     public mutating func keepKnowledge(_ kept: PhoneJSON) { knowledgeKept = kept }
 
+    /// Whether the Knowledge page shows one rule or entry in place of its list, with a Back of its own (`detail` in
+    /// src/panels/knowledge/place.ts, set only where the page is too narrow for both).
+    public var knowledgeOpen: Bool { knowledgeKept["detail"] == .bool(true) }
+
     /// The Knowledge panel's card its manifest declares, the browser (src/panels/knowledge/manifest.json).
     public static let knowledgeView = "browser"
 

@@ -189,6 +189,7 @@ extension PhoneJourney {
         XCTAssertTrue(panelsTab.waitForAbsence(timeout: 30), "The tab leaves once no rule is saved")
         try await verifyPanelPresses(panelsTab: panelsTab)
         try await verifyKnowledgePage()
+        try await verifyBackKeys()
     }
 
     /// Bring knowledge to the phone (the captain: "Bring knowledge and fork features to our mobile app"), shown on Home
@@ -270,6 +271,73 @@ extension PhoneJourney {
         XCTAssertTrue(row.waitForPresence(timeout: 10), app.debugDescription)
         tapOnPhone(row, repeatDiscarded: false)
         XCTAssertTrue(ask.waitForPresence(timeout: 60), "The Knowledge row opens the page at the rule it kept: \(app.debugDescription)")
+        closeComputerDetails(repeatDiscarded: false)
+    }
+
+    /// INF-300: "Esc and Command-[ on the Settings card that INF-332 puts on Home leave an open page as its Back button
+    /// does". Data: the Knowledge panel `verifyKnowledgePage` turned on, its one rule opened from the panel. Escape comes
+    /// from the home, since XCTest's typist sends none. Completion: with nothing on the page tapped, Esc leaves the rule as
+    /// the nearest Back does, for its list on an iPhone and for Settings beside its list on an iPad; from the list, and
+    /// after a tap on a row, Esc and Command-[ each go back one page; Esc leaves a page the phone draws, one with focused
+    /// tiles among them, and stays with the message box while it is typed in.
+    private func verifyBackKeys() async throws {
+        let card = app.otherElements["phone-settings-card"]
+        let ask = card.webViews.buttons["Ask about this"]
+        let back = app.buttons["phone-settings-back"]
+        let knowledge = app.buttons["phone-settings-knowledge"]
+        let count = card.webViews.staticTexts["1 direction"]
+        let named = NSPredicate(format: "label BEGINSWITH %@", "Ask before merging on Fridays")
+        let inList = card.webViews.descendants(matching: .any).matching(
+            NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "Ask before merging on Fridays", "Your words")).firstMatch
+        try await pressPhoneKey("4", modifiers: .command, in: app)
+        let rule = app.webViews.buttons.matching(named).firstMatch
+        XCTAssertTrue(rule.waitForPresence(timeout: 60), app.debugDescription)
+        tapOnPhone(rule, repeatDiscarded: false)
+        XCTAssertTrue(ask.waitForPresence(timeout: 60), app.debugDescription)
+        let ownBack = card.webViews.buttons["Back"].exists
+        picture("panels-knowledge-keys-rule")
+        if ownBack {
+            try await pressKeyThroughHome("escape")
+            XCTAssertTrue(count.waitForPresence(timeout: 10), "Esc closes the rule with nothing on the page tapped: \(app.debugDescription)")
+            XCTAssertTrue(ask.waitForAbsence(timeout: 10), app.debugDescription)
+            picture("panels-knowledge-keys-list")
+            tapOnPhone(inList, repeatDiscarded: false)
+            XCTAssertTrue(ask.waitForPresence(timeout: 10), app.debugDescription)
+            try await pressKeyThroughHome("escape")
+            XCTAssertTrue(count.waitForPresence(timeout: 10), "Esc closes the rule after a tap on its row: \(app.debugDescription)")
+            tapOnPhone(inList, repeatDiscarded: false)
+            XCTAssertTrue(ask.waitForPresence(timeout: 10), app.debugDescription)
+            try await pressPhoneKey("[", modifiers: .command, in: app)
+            XCTAssertTrue(count.waitForPresence(timeout: 10), "Command-[ closes the rule, as the page's own Back does: \(app.debugDescription)")
+            XCTAssertTrue(back.exists, "Command-[ leaves the card at Knowledge: \(app.debugDescription)")
+        }
+        try await pressKeyThroughHome("escape")
+        XCTAssertTrue(knowledge.waitForPresence(timeout: 10), "Esc leaves Knowledge for Settings: \(app.debugDescription)")
+        picture("panels-settings-keys-list")
+        tapOnPhone(knowledge, repeatDiscarded: false)
+        XCTAssertTrue(count.waitForPresence(timeout: 60), app.debugDescription)
+        try await pressPhoneKey("[", modifiers: .command, in: app)
+        XCTAssertTrue(knowledge.waitForPresence(timeout: 10), "Command-[ leaves Knowledge for Settings: \(app.debugDescription)")
+
+        tapOnPhone(app.buttons["phone-settings-computer"], repeatDiscarded: false)
+        XCTAssertTrue(back.waitForPresence(timeout: 10), app.debugDescription)
+        picture("panels-computer-keys-page")
+        let box = keyboardInput("message-box")
+        tapOnPhone(box, repeatDiscarded: false)
+        XCTAssertTrue(app.keyboards.firstMatch.waitForPresence(timeout: 10), app.debugDescription)
+        try await pressKeyThroughHome("escape")
+        XCTAssertFalse(back.waitForAbsence(timeout: 2), "Esc in the message box leaves the page under it alone: \(app.debugDescription)")
+        try await dismissKeyboardForProbe()
+        try await pressKeyThroughHome("escape")
+        XCTAssertTrue(back.waitForAbsence(timeout: 10), "Esc leaves Your computer for Settings: \(app.debugDescription)")
+
+        tapOnPhone(phoneSettingsSides.buttons.matching(NSPredicate(format: "selected == false")).firstMatch, repeatDiscarded: false)
+        let appearance = app.buttons["phone-settings-appearance"]
+        XCTAssertTrue(appearance.waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(appearance, repeatDiscarded: false)
+        XCTAssertTrue(back.waitForPresence(timeout: 10), app.debugDescription)
+        try await pressKeyThroughHome("escape")
+        XCTAssertTrue(appearance.waitForPresence(timeout: 10), "Esc leaves Appearance for Settings: \(app.debugDescription)")
         closeComputerDetails(repeatDiscarded: false)
     }
 
@@ -380,6 +448,11 @@ extension PhoneJourney {
         XCTAssertTrue(app.webViews.staticTexts["Noted 1"].waitForPresence(timeout: 20), app.debugDescription)
         XCTAssertTrue(app.webViews.staticTexts["Put up 1 times"].exists, "The same card, not put up again: \(app.debugDescription)")
         picture("panel-card-hears-push")
+        // INF-300: "a panel card's page hears keys after a tap on one of its rows".
+        tapOnPhone(app.webViews.staticTexts["Note from button"], repeatDiscarded: false)
+        try await pressKeyThroughHome("escape")
+        try await pressKeyThroughHome("return")
+        XCTAssertTrue(app.webViews.staticTexts["Heard Escape Enter"].waitForPresence(timeout: 10), app.debugDescription)
         // INF-14160: on an iPhone the note's first keyboard opens on its side, where iOS can show its typing guide on a
         // simulator's keyboard; the guide's Continue grows the keys and lifts WebKit's form bar with no keyboard notice.
         if phoneTurnedLayout(app) == .onItsSide {

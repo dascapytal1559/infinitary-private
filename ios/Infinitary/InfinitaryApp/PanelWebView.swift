@@ -36,6 +36,8 @@ import SwiftUI
     var onCards: ((PhoneJSON) throws(PhoneRequestError) -> PhoneJSON)?
     /// The page's pointing at a task or a card, answered by the panels model with whether it happened.
     var onPoint: ((PhoneJSON) -> Bool)?
+    /// An Escape the page did not use, for a page with somewhere to go back to: the Settings card's Knowledge page.
+    var onEscape: (() -> Void)?
     /// The file the page's `files.show` reads and the system viewer shows (docs/ios.md, "Files a panel shows"): its read
     /// stops and its copy goes with this page.
     let files = PhoneCardFileOpening()
@@ -235,6 +237,16 @@ import SwiftUI
         view?.evaluateJavaScript("window.phonePanel?.pressMoved()", completionHandler: nil)
     }
 
+    /// Whether the page has the keyboard, from a tap on it or a field in it.
+    var holdsKeys: Bool { view?.phoneFirstResponder() != nil }
+
+    /// Presses Escape in the page, which takes the keyboard first: its frame answers a key only while it has the focus.
+    func pressEscape() {
+        guard stand == .drawn, let view else { onEscape?(); return }
+        if !holdsKeys { view.becomeFirstResponder() }
+        view.evaluateJavaScript("window.phonePanel?.escape()", completionHandler: nil)
+    }
+
     /// The device's Text Size: a page not yet mounted takes it with its mount, and a shown one redraws at it in place.
     func updateTextScale(_ scale: Double) {
         guard scale != textScale else { return }
@@ -345,6 +357,9 @@ import SwiftUI
             replyHandler(true, nil)
         case "unresponsive":
             stopped()
+            replyHandler(true, nil)
+        case "escape":
+            onEscape?()
             replyHandler(true, nil)
         case "steady":
             reloaded = false

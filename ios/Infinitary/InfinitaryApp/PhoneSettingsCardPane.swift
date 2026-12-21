@@ -115,6 +115,8 @@ private struct PhoneSettingsKeptPlace: ViewModifier {
 struct PhoneKnowledgePage: View {
     let card: PhoneSettingsCardModel
     let panels: PhonePanelsModel
+    /// Leaves the page, as the title row's Back does, at an Escape the browser did not use.
+    let back: @MainActor () -> Void
     @Environment(\.colorScheme) private var scheme
     @State private var holder = UUID()
 
@@ -149,7 +151,7 @@ struct PhoneKnowledgePage: View {
     }
 
     private func open(_ entry: PhonePanelCardEntry?) {
-        if let entry { _ = panels.knowledgePage(entry, holder: holder, keep: { [card] in card.keepKnowledge($0) }) }
+        if let entry { _ = panels.knowledgePage(entry, holder: holder, keep: { [card] in card.keepKnowledge($0) }, escaped: back) }
     }
 
     private func line(_ words: String) -> some View {
