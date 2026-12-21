@@ -133,10 +133,8 @@ import Testing
         session.stop()
         if askedAway { session.readClosedRows() }
         session.start()
-        try await until("the return") { session.readsCurrent }
-        // Answers come in order, so every read the welcome sent has answered once this one has.
-        _ = try await session.ask(.thread, [.string("sample-photo")])
-        #expect(session.board?.tasks.contains { $0.id == "sample-2" } == true, "The done row shows")
+        // A replaying welcome says In reach before it sends its reads, so only the row itself says they answered.
+        try await until("the done row") { session.board?.tasks.contains { $0.id == "sample-2" } == true }
         #expect(session.board?.closedLeftOut == nil, "The board holds every row")
     }
 }

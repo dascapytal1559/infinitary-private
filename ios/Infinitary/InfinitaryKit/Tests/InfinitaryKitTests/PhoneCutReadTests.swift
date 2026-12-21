@@ -66,8 +66,8 @@ import Testing
 
         session.stop()
         session.start()
-        try await until("the return") { session.contact == "in-reach" }
-        // Answers come in order, so every read the welcome sent has gone out once this one answers.
+        // A replaying welcome says In reach before it sends its reads, so only the read itself says it went again.
+        try await until("the read sent again") { second.reads.contains(PhoneRequest.lastTurn.rawValue) }
         _ = try await session.ask(.thread, [.string("sample-photo")])
         #expect(second.reads.filter { $0 == PhoneRequest.lastTurn.rawValue }.count == 1)
     }
