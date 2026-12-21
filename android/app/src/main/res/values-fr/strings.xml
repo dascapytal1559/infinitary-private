@@ -6920,9 +6920,23 @@
     <string name="settingsForgeThisMacRole">cet ordinateur · ouvre, vérifie et fusionne les demandes de tirage</string>
     <string name="settingsForgeTryAgain">Réessayer</string>
     <string name="settingsForgeUnreachable">Impossible de joindre %1$s – réessayez.</string>
+    <string name="settingsForkAbout">Ce que ce fork ajoute à l’app qu’il suit.</string>
     <string name="settingsForkBadge">Fork</string>
+    <plurals name="settingsForkCount">
+        <item quantity="one">%1$s fonction</item>
+        <item quantity="many">%1$s de fonctions</item>
+        <item quantity="other">%1$s fonctions</item>
+    </plurals>
+    <plurals name="settingsForkFind">
+        <item quantity="one">Rechercher dans %1$s fonction</item>
+        <item quantity="many">Rechercher dans %1$s de fonctions</item>
+        <item quantity="other">Rechercher dans %1$s fonctions</item>
+    </plurals>
+    <string name="settingsForkNoMatch">Aucune fonction correspondante.</string>
     <string name="settingsForkStar">Ajouter une étoile à %1$s</string>
+    <string name="settingsForkStarred">Avec étoile</string>
     <string name="settingsForkUnstar">Retirer l’étoile de %1$s</string>
+    <string name="settingsForkUpstreamBuilt">Ce que l’app d’origine a créé</string>
     <string name="settingsGeneralCustomApi">API personnalisée</string>
     <string name="settingsGeneralDictation">Dictée</string>
     <string name="settingsGeneralDictationDescription">Appuyez sur la touche ou maintenez-la pour parler au lieu d’écrire, avec une transcription sur %1$s. Désactivé, la touche et le micro restent aux autres apps.</string>
@@ -7395,7 +7409,6 @@
     <string name="settingsKnowledgeRefusedClosedTask">Rien n’a été enregistré : la tâche %1$s est déjà clôturée. Indiquez une tâche ouverte dans « Garder jusqu’à la clôture de la tâche », ou videz le champ pour garder la règle jusqu’à ce que vous la retiriez.</string>
     <string name="settingsKnowledgeRefusedNoTask">Rien n’a été enregistré : la tâche %1$s n’existe pas. Indiquez une tâche ouverte dans « Garder jusqu’à la clôture de la tâche », ou videz le champ pour garder la règle jusqu’à ce que vous la retiriez.</string>
     <string name="settingsKnowledgeRefusedOther">Rien n’a été enregistré. Réessayez, et si l’échec se répète, demandez à votre second de faire la modification.</string>
-    <string name="settingsKnowledgeResize">Redimensionner la liste et l’inspecteur</string>
     <string name="settingsKnowledgeRetire">Retirer</string>
     <string name="settingsKnowledgeRetireAsk">Retirer cette règle ? L’équipage cesse de la lire ; son historique reste.</string>
     <string name="settingsKnowledgeRuleText">Règle (markdown)</string>
@@ -7464,6 +7477,8 @@
     <string name="settingsLevelsTurnOffLabel">Désépingler %1$s</string>
     <string name="settingsLevelsUsedAt">Prend en charge %1$s.</string>
     <string name="settingsLevelsUsedNone">Inutilisé. Il n’est jamais choisi de lui-même.</string>
+    <string name="settingsListAskAboutThis">Poser une question à ce sujet</string>
+    <string name="settingsListResize">Redimensionner la liste</string>
     <string name="settingsLiveVoiceActions">Actions de la voix en direct</string>
     <string name="settingsLiveVoiceAddKey">Ajouter une clé Gemini</string>
     <string name="settingsLiveVoiceCannotCall">ne peut pas tenir un appel</string>
@@ -7783,25 +7798,34 @@
     <string name="settingsProgramsCommand">Ce qui s’exécute</string>
     <string name="settingsProgramsComputerNotRead">Lecture incomplète</string>
     <string name="settingsProgramsComputerUnread">Lecture incomplète : %1$s</string>
+    <plurals name="settingsProgramsCount">
+        <item quantity="one">%1$s programme</item>
+        <item quantity="many">%1$s de programmes</item>
+        <item quantity="other">%1$s programmes</item>
+    </plurals>
     <string name="settingsProgramsFailed">Impossible de lire la liste (%1$s).</string>
-    <string name="settingsProgramsFilter">Filtrer les programmes</string>
     <plurals name="settingsProgramsFind">
         <item quantity="one">Rechercher dans %1$s programme</item>
         <item quantity="many">Rechercher dans %1$s de programmes</item>
         <item quantity="other">Rechercher dans %1$s programmes</item>
     </plurals>
-    <string name="settingsProgramsFine">Rien à vérifier</string>
     <string name="settingsProgramsLastRead">Dernière lecture %1$s.</string>
     <string name="settingsProgramsLastRun">Dernière exécution</string>
     <string name="settingsProgramsLastSeen">Vu pour la dernière fois : %1$s</string>
     <string name="settingsProgramsLog">Journal</string>
     <string name="settingsProgramsNeverRead">Jamais lu</string>
     <string name="settingsProgramsNextRun">Prochaine exécution</string>
+    <string name="settingsProgramsNextToRun">Prochains à s’exécuter</string>
     <string name="settingsProgramsNoMatch">Aucun programme correspondant.</string>
     <string name="settingsProgramsNoneListed">Aucun programme n’est répertorié.</string>
     <string name="settingsProgramsNotReadYet">Pas encore lu</string>
     <string name="settingsProgramsNotRunning">À l’arrêt</string>
     <string name="settingsProgramsNothingToLookAt">rien à vérifier</string>
+    <plurals name="settingsProgramsOnComputers">
+        <item quantity="one">Sur %1$s ordinateur.</item>
+        <item quantity="many">Sur %1$s d’ordinateurs.</item>
+        <item quantity="other">Sur %1$s ordinateurs.</item>
+    </plurals>
     <string name="settingsProgramsParts">Parties</string>
     <string name="settingsProgramsProject">Projet</string>
     <string name="settingsProgramsPurpose">À quoi il sert</string>

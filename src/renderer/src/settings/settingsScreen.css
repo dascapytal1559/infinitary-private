@@ -110,51 +110,6 @@
   border-radius: var(--radius-m);
 }
 
-/* A fork feature's star (ForkTab.tsx; design skill readme, "Palette"): it
-   keeps its room while hidden, so showing it moves nothing. Faint and unfilled
-   until starred, then solid in the accent and always shown. */
-[data-fork-star] {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  /* Taller than the title's line at small sizes, which it must not stretch. */
-  margin-block: -2px;
-  margin-inline-start: var(--space-2);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--fg-3);
-  cursor: pointer;
-  vertical-align: middle;
-  opacity: 0;
-  transition:
-    opacity var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out);
-}
-[data-setting-row]:hover [data-fork-star],
-[data-setting-row]:focus-visible [data-fork-star] {
-  opacity: 1;
-}
-[data-fork-star] svg {
-  opacity: 0.5;
-}
-[data-fork-star]:hover {
-  color: var(--fg-1);
-}
-[data-fork-star]:hover svg {
-  opacity: 0.7;
-}
-[data-fork-star][aria-pressed="true"] {
-  color: var(--accent);
-  opacity: 1;
-}
-[data-fork-star][aria-pressed="true"] svg {
-  opacity: 1;
-}
-
 /* The row a card, show-settings or a panel landed on (settingsLanding.ts):
    the accent tint and a 2px accent edge on its leading side, as a sign-in
    card's account row is marked (subscriptions.css), until focus or a press

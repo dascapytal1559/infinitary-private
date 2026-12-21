@@ -5767,9 +5767,13 @@
 "settingsForgeThisMacRole" = "dieser Computer · öffnet, prüft und führt Pull Requests zusammen";
 "settingsForgeTryAgain" = "Erneut versuchen";
 "settingsForgeUnreachable" = "%1$@ war nicht erreichbar – versuch es erneut.";
+"settingsForkAbout" = "Was dieser Fork der App hinzufügt, der er folgt.";
 "settingsForkBadge" = "Fork";
+"settingsForkNoMatch" = "Keine passenden Funktionen.";
 "settingsForkStar" = "%1$@ mit Stern markieren";
+"settingsForkStarred" = "Mit Stern";
 "settingsForkUnstar" = "Stern von %1$@ entfernen";
+"settingsForkUpstreamBuilt" = "Was die Original-App stattdessen hat";
 "settingsGeneralCustomApi" = "Eigene API";
 "settingsGeneralDictation" = "Diktat";
 "settingsGeneralDictationDescription" = "Drück oder halte die Taste, um zu sprechen statt zu tippen, transkribiert auf %1$@. Aus überlässt die Taste und das Mikrofon anderen Apps.";
@@ -6167,7 +6171,6 @@
 "settingsKnowledgeRefusedClosedTask" = "Nichts wurde gespeichert: %1$@ ist bereits geschlossen. Gib unter „Behalten, bis die Aufgabe schließt“ eine offene Aufgabe an, oder leere das Feld, damit die Regel bleibt, bis du sie zurückziehst.";
 "settingsKnowledgeRefusedNoTask" = "Nichts wurde gespeichert: Es gibt keine Aufgabe %1$@. Gib unter „Behalten, bis die Aufgabe schließt“ eine offene Aufgabe an, oder leere das Feld, damit die Regel bleibt, bis du sie zurückziehst.";
 "settingsKnowledgeRefusedOther" = "Nichts wurde gespeichert. Versuche es noch einmal, und wenn es wieder fehlschlägt, bitte deinen ersten Offizier, die Änderung vorzunehmen.";
-"settingsKnowledgeResize" = "Breite von Liste und Inspektor ändern";
 "settingsKnowledgeRetire" = "Zurückziehen";
 "settingsKnowledgeRetireAsk" = "Diese Regel zurückziehen? Die Crew liest sie nicht mehr; ihr Verlauf bleibt.";
 "settingsKnowledgeRuleText" = "Regel (Markdown)";
@@ -6236,6 +6239,8 @@
 "settingsLevelsTurnOffLabel" = "%1$@ nicht mehr anheften";
 "settingsLevelsUsedAt" = "Übernimmt %1$@.";
 "settingsLevelsUsedNone" = "Nicht in Gebrauch. Es wird nie von selbst gewählt.";
+"settingsListAskAboutThis" = "Danach fragen";
+"settingsListResize" = "Breite der Liste ändern";
 "settingsLiveVoiceActions" = "Aktionen für die Live-Sprache";
 "settingsLiveVoiceAddKey" = "Gemini-Schlüssel hinzufügen";
 "settingsLiveVoiceCannotCall" = "kann keinen Anruf führen";
@@ -6531,14 +6536,13 @@
 "settingsProgramsComputerNotRead" = "Konnte nicht vollständig gelesen werden";
 "settingsProgramsComputerUnread" = "Konnte nicht vollständig gelesen werden: %1$@";
 "settingsProgramsFailed" = "Die Liste konnte nicht gelesen werden (%1$@).";
-"settingsProgramsFilter" = "Programme filtern";
-"settingsProgramsFine" = "Nichts zu prüfen";
 "settingsProgramsLastRead" = "Zuletzt gelesen %1$@.";
 "settingsProgramsLastRun" = "Letzter Lauf";
 "settingsProgramsLastSeen" = "Zuletzt gesehen %1$@";
 "settingsProgramsLog" = "Protokoll";
 "settingsProgramsNeverRead" = "Nie gelesen";
 "settingsProgramsNextRun" = "Nächster Lauf";
+"settingsProgramsNextToRun" = "Laufen als Nächstes";
 "settingsProgramsNoMatch" = "Keine passenden Programme.";
 "settingsProgramsNoneListed" = "Es sind keine Programme aufgeführt.";
 "settingsProgramsNotReadYet" = "Noch nicht gelesen";

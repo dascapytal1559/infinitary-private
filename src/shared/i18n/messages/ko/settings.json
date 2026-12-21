@@ -1014,9 +1014,21 @@
   "settingsForgeThisMacRole": "이 컴퓨터 · 끌어오기 요청을 열고, 검사하고, 병합해요",
   "settingsForgeTryAgain": "다시 시도",
   "settingsForgeUnreachable": "{host}에 연결할 수 없어요. 다시 시도하세요.",
+  "settingsForkAbout": "이 포크가 원래 앱에 더한 기능이에요.",
   "settingsForkBadge": "포크",
+  "settingsForkCount": {
+    "plural": "count",
+    "other": "기능 {count}개"
+  },
+  "settingsForkFind": {
+    "plural": "count",
+    "other": "기능 {count}개에서 찾기"
+  },
+  "settingsForkNoMatch": "일치하는 기능이 없어요.",
   "settingsForkStar": "{name}에 별표 표시",
+  "settingsForkStarred": "별표 표시됨",
   "settingsForkUnstar": "{name} 별표 해제",
+  "settingsForkUpstreamBuilt": "원래 앱이 만든 것",
   "settingsGeneralCustomApi": "사용자 지정 API",
   "settingsGeneralDictation": "받아쓰기",
   "settingsGeneralDictationDescription": "타이핑 대신 말하려면 키를 누르거나 누르고 있으세요. 받아쓰기는 {place}에서 처리돼요. 끄면 키와 마이크를 다른 앱이 쓸 수 있어요.",
@@ -1474,7 +1486,6 @@
   "settingsKnowledgeRefusedClosedTask": "아무것도 저장되지 않았어요. {task} 작업은 이미 닫혔어요. ‘작업이 닫힐 때까지 유지’에 열려 있는 작업을 입력하거나, 칸을 비워 폐기할 때까지 규칙을 유지하세요.",
   "settingsKnowledgeRefusedNoTask": "아무것도 저장되지 않았어요. {task} 작업이 없어요. ‘작업이 닫힐 때까지 유지’에 열려 있는 작업을 입력하거나, 칸을 비워 폐기할 때까지 규칙을 유지하세요.",
   "settingsKnowledgeRefusedOther": "아무것도 저장되지 않았어요. 다시 시도하고, 또 실패하면 일등항해사에게 변경을 요청하세요.",
-  "settingsKnowledgeResize": "목록과 상세 보기 너비 조절",
   "settingsKnowledgeRetire": "폐기",
   "settingsKnowledgeRetireAsk": "이 규칙을 폐기할까요? 크루가 더 이상 읽지 않으며 기록은 남습니다.",
   "settingsKnowledgeRuleText": "규칙(마크다운)",
@@ -1543,6 +1554,8 @@
   "settingsLevelsTurnOffLabel": "{model} 고정 해제",
   "settingsLevelsUsedAt": "{levels}을 담당합니다.",
   "settingsLevelsUsedNone": "사용 안 함. 저절로 선택되는 일은 없어요.",
+  "settingsListAskAboutThis": "이것에 대해 묻기",
+  "settingsListResize": "목록 너비 조절",
   "settingsLiveVoiceActions": "실시간 음성 동작",
   "settingsLiveVoiceAddKey": "Gemini 키 추가",
   "settingsLiveVoiceCannotCall": "통화할 수 없어요",
@@ -1857,24 +1870,31 @@
   "settingsProgramsCommand": "실행 내용",
   "settingsProgramsComputerNotRead": "전부 읽지 못했어요",
   "settingsProgramsComputerUnread": "전부 읽지 못했어요: {why}",
+  "settingsProgramsCount": {
+    "plural": "count",
+    "other": "프로그램 {count}개"
+  },
   "settingsProgramsFailed": "{time}에 목록을 읽지 못했어요.",
-  "settingsProgramsFilter": "프로그램 필터",
   "settingsProgramsFind": {
     "plural": "count",
     "other": "프로그램 {count}개에서 찾기"
   },
-  "settingsProgramsFine": "확인할 것 없음",
   "settingsProgramsLastRead": "마지막으로 읽음: {age}",
   "settingsProgramsLastRun": "마지막 실행",
   "settingsProgramsLastSeen": "마지막 확인: {time}",
   "settingsProgramsLog": "로그",
   "settingsProgramsNeverRead": "읽은 적 없음",
   "settingsProgramsNextRun": "다음 실행",
+  "settingsProgramsNextToRun": "다음에 실행",
   "settingsProgramsNoMatch": "일치하는 프로그램이 없어요.",
   "settingsProgramsNoneListed": "목록에 프로그램이 없어요.",
   "settingsProgramsNotReadYet": "아직 읽지 않음",
   "settingsProgramsNotRunning": "실행 중 아님",
   "settingsProgramsNothingToLookAt": "확인할 것 없음",
+  "settingsProgramsOnComputers": {
+    "plural": "count",
+    "other": "컴퓨터 {count}대."
+  },
   "settingsProgramsParts": "구성 요소",
   "settingsProgramsProject": "프로젝트",
   "settingsProgramsPurpose": "용도",

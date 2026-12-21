@@ -1,4 +1,4 @@
-import { formatDateTime } from "@shared/i18n/format";
+import { formatDateTime, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { Program, ProgramsReading } from "@shared/programs";
 
@@ -8,6 +8,8 @@ const WHEN: Intl.DateTimeFormatOptions = {
   hour: "numeric",
   minute: "2-digit",
 };
+
+const HOUR: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" };
 
 /** A time of the list's, which counts in seconds. */
 export const programTime = (seconds: number) => formatDateTime(seconds * 1000, WHEN);
@@ -64,6 +66,33 @@ export function scheduleFittings(program: Program): string[] {
     state ? [state, schedule].filter(Boolean).join(" · ") : capitalized(schedule);
   const [first = ""] = program.schedule.split(/[;,]/);
   return fittings(lead(program.schedule), lead(first.trim()));
+}
+
+const NEXT_SHOWN = 5;
+
+/** The programs that run soonest after `now`, in milliseconds, each with when: the hour alone today. */
+export function nextToRun(
+  reading: ProgramsReading,
+  now: number,
+): { program: Program; line: string }[] {
+  const today = new Date(now).toDateString();
+  return reading.programs
+    .flatMap((program) =>
+      program.next_run !== null && program.next_run * 1000 > now
+        ? [{ program, at: program.next_run * 1000 }]
+        : [],
+    )
+    .sort((a, b) => a.at - b.at)
+    .slice(0, NEXT_SHOWN)
+    .map(({ program, at }) => ({
+      program,
+      line: [
+        new Date(at).toDateString() === today ? formatTime(at, HOUR) : programTime(at / 1000),
+        program.schedule,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    }));
 }
 
 export type ProgramGroup = { id: string; name: string; programs: Program[]; cannotRead?: string };

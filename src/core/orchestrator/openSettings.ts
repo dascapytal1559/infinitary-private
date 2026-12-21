@@ -1,5 +1,6 @@
 import { automationRuleTitle } from "@shared/automationWords";
 import { type DeviceView, deviceLabel, isPhone } from "@shared/devices";
+import { listedForkFeatures } from "@shared/forkFeatures";
 import type { ProgramsView } from "@shared/programs";
 import { SETTINGS_SECTION_NAMES, type SettingsShow } from "@shared/showActions";
 import type { KnowledgeService } from "../knowledge/knowledgeService";
@@ -67,6 +68,8 @@ export function openSettingsLookup(from: {
         "program",
         from.programs().reading?.programs.find((program) => program.id === item)?.name,
       ),
+    fork: (item) =>
+      titled("feature", listedForkFeatures().find((feature) => feature.id === item)?.name),
   };
   return ({ section, item }) => (item === undefined ? undefined : lookups[section]?.(item));
 }

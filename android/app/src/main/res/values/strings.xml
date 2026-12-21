@@ -6690,9 +6690,21 @@
     <string name="settingsForgeThisMacRole">this computer · opens, checks and merges pull requests</string>
     <string name="settingsForgeTryAgain">Try again</string>
     <string name="settingsForgeUnreachable">Could not reach %1$s - try again.</string>
+    <string name="settingsForkAbout">What this fork adds to the app it follows.</string>
     <string name="settingsForkBadge">Fork</string>
+    <plurals name="settingsForkCount">
+        <item quantity="one">%1$s feature</item>
+        <item quantity="other">%1$s features</item>
+    </plurals>
+    <plurals name="settingsForkFind">
+        <item quantity="one">Find in %1$s feature</item>
+        <item quantity="other">Find in %1$s features</item>
+    </plurals>
+    <string name="settingsForkNoMatch">No features match.</string>
     <string name="settingsForkStar">Star %1$s</string>
+    <string name="settingsForkStarred">Starred</string>
     <string name="settingsForkUnstar">Unstar %1$s</string>
+    <string name="settingsForkUpstreamBuilt">What the original app built</string>
     <string name="settingsGeneralCustomApi">Custom API</string>
     <string name="settingsGeneralDictation">Dictation</string>
     <string name="settingsGeneralDictationDescription">Press or hold the key to talk instead of typing, transcribed on %1$s. Off leaves the key and the microphone to other apps.</string>
@@ -7150,7 +7162,6 @@
     <string name="settingsKnowledgeRefusedClosedTask">Nothing was saved: %1$s is already closed. Type an open task\'s key under Keep until task closes, or clear it to keep the rule until you retire it.</string>
     <string name="settingsKnowledgeRefusedNoTask">Nothing was saved: there is no task %1$s. Type an open task\'s key under Keep until task closes, or clear it to keep the rule until you retire it.</string>
     <string name="settingsKnowledgeRefusedOther">Nothing was saved. Try again, and if it fails again, ask your first mate to make the change.</string>
-    <string name="settingsKnowledgeResize">Resize list and inspector</string>
     <string name="settingsKnowledgeRetire">Retire</string>
     <string name="settingsKnowledgeRetireAsk">Retire this rule? Crew stop reading it; its history stays.</string>
     <string name="settingsKnowledgeRuleText">Rule (markdown)</string>
@@ -7219,6 +7230,8 @@
     <string name="settingsLevelsTurnOffLabel">Unpin %1$s</string>
     <string name="settingsLevelsUsedAt">Takes %1$s.</string>
     <string name="settingsLevelsUsedNone">Not in use. It is never picked on its own.</string>
+    <string name="settingsListAskAboutThis">Ask about this</string>
+    <string name="settingsListResize">Resize the list</string>
     <string name="settingsLiveVoiceActions">Live voice actions</string>
     <string name="settingsLiveVoiceAddKey">Add a Gemini key</string>
     <string name="settingsLiveVoiceCannotCall">cannot hold a call</string>
@@ -7533,24 +7546,31 @@
     <string name="settingsProgramsCommand">What runs</string>
     <string name="settingsProgramsComputerNotRead">Couldn\'t be read in full</string>
     <string name="settingsProgramsComputerUnread">Couldn\'t be read in full: %1$s</string>
+    <plurals name="settingsProgramsCount">
+        <item quantity="one">%1$s program</item>
+        <item quantity="other">%1$s programs</item>
+    </plurals>
     <string name="settingsProgramsFailed">Couldn\'t read the list at %1$s.</string>
-    <string name="settingsProgramsFilter">Filter programs</string>
     <plurals name="settingsProgramsFind">
         <item quantity="one">Find in %1$s program</item>
         <item quantity="other">Find in %1$s programs</item>
     </plurals>
-    <string name="settingsProgramsFine">Nothing to look at</string>
     <string name="settingsProgramsLastRead">Last read %1$s.</string>
     <string name="settingsProgramsLastRun">Last run</string>
     <string name="settingsProgramsLastSeen">Last seen %1$s</string>
     <string name="settingsProgramsLog">Log</string>
     <string name="settingsProgramsNeverRead">Never read</string>
     <string name="settingsProgramsNextRun">Next run</string>
+    <string name="settingsProgramsNextToRun">Next to run</string>
     <string name="settingsProgramsNoMatch">No programs match.</string>
     <string name="settingsProgramsNoneListed">No programs are listed.</string>
     <string name="settingsProgramsNotReadYet">Not read yet</string>
     <string name="settingsProgramsNotRunning">Not running</string>
     <string name="settingsProgramsNothingToLookAt">nothing to look at</string>
+    <plurals name="settingsProgramsOnComputers">
+        <item quantity="one">On %1$s computer.</item>
+        <item quantity="other">On %1$s computers.</item>
+    </plurals>
     <string name="settingsProgramsParts">Parts</string>
     <string name="settingsProgramsProject">Project</string>
     <string name="settingsProgramsPurpose">What it is for</string>

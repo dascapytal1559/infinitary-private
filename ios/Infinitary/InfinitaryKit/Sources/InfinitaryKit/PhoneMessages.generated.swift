@@ -6002,9 +6002,15 @@ public enum PhoneMessages {
     public static func `settingsForgeThisMacRole`() -> String { PhoneWords.format("settingsForgeThisMacRole", []) }
     public static func `settingsForgeTryAgain`() -> String { PhoneWords.format("settingsForgeTryAgain", []) }
     public static func `settingsForgeUnreachable`(`host`: String) -> String { PhoneWords.format("settingsForgeUnreachable", [`host`]) }
+    public static func `settingsForkAbout`() -> String { PhoneWords.format("settingsForkAbout", []) }
     public static func `settingsForkBadge`() -> String { PhoneWords.format("settingsForkBadge", []) }
+    public static func `settingsForkCount`(`count`: Int) -> String { PhoneWords.format("settingsForkCount", [`count`]) }
+    public static func `settingsForkFind`(`count`: Int) -> String { PhoneWords.format("settingsForkFind", [`count`]) }
+    public static func `settingsForkNoMatch`() -> String { PhoneWords.format("settingsForkNoMatch", []) }
     public static func `settingsForkStar`(`name`: String) -> String { PhoneWords.format("settingsForkStar", [`name`]) }
+    public static func `settingsForkStarred`() -> String { PhoneWords.format("settingsForkStarred", []) }
     public static func `settingsForkUnstar`(`name`: String) -> String { PhoneWords.format("settingsForkUnstar", [`name`]) }
+    public static func `settingsForkUpstreamBuilt`() -> String { PhoneWords.format("settingsForkUpstreamBuilt", []) }
     public static func `settingsGeneralCustomApi`() -> String { PhoneWords.format("settingsGeneralCustomApi", []) }
     public static func `settingsGeneralDictation`() -> String { PhoneWords.format("settingsGeneralDictation", []) }
     public static func `settingsGeneralDictationDescription`(`place`: String) -> String { PhoneWords.format("settingsGeneralDictationDescription", [`place`]) }
@@ -6417,7 +6423,6 @@ public enum PhoneMessages {
     public static func `settingsKnowledgeRefusedClosedTask`(`task`: String) -> String { PhoneWords.format("settingsKnowledgeRefusedClosedTask", [`task`]) }
     public static func `settingsKnowledgeRefusedNoTask`(`task`: String) -> String { PhoneWords.format("settingsKnowledgeRefusedNoTask", [`task`]) }
     public static func `settingsKnowledgeRefusedOther`() -> String { PhoneWords.format("settingsKnowledgeRefusedOther", []) }
-    public static func `settingsKnowledgeResize`() -> String { PhoneWords.format("settingsKnowledgeResize", []) }
     public static func `settingsKnowledgeRetire`() -> String { PhoneWords.format("settingsKnowledgeRetire", []) }
     public static func `settingsKnowledgeRetireAsk`() -> String { PhoneWords.format("settingsKnowledgeRetireAsk", []) }
     public static func `settingsKnowledgeRuleText`() -> String { PhoneWords.format("settingsKnowledgeRuleText", []) }
@@ -6486,6 +6491,8 @@ public enum PhoneMessages {
     public static func `settingsLevelsTurnOffLabel`(`model`: String) -> String { PhoneWords.format("settingsLevelsTurnOffLabel", [`model`]) }
     public static func `settingsLevelsUsedAt`(`levels`: String) -> String { PhoneWords.format("settingsLevelsUsedAt", [`levels`]) }
     public static func `settingsLevelsUsedNone`() -> String { PhoneWords.format("settingsLevelsUsedNone", []) }
+    public static func `settingsListAskAboutThis`() -> String { PhoneWords.format("settingsListAskAboutThis", []) }
+    public static func `settingsListResize`() -> String { PhoneWords.format("settingsListResize", []) }
     public static func `settingsLiveVoiceActions`() -> String { PhoneWords.format("settingsLiveVoiceActions", []) }
     public static func `settingsLiveVoiceAddKey`() -> String { PhoneWords.format("settingsLiveVoiceAddKey", []) }
     public static func `settingsLiveVoiceCannotCall`() -> String { PhoneWords.format("settingsLiveVoiceCannotCall", []) }
@@ -6785,21 +6792,22 @@ public enum PhoneMessages {
     public static func `settingsProgramsCommand`() -> String { PhoneWords.format("settingsProgramsCommand", []) }
     public static func `settingsProgramsComputerNotRead`() -> String { PhoneWords.format("settingsProgramsComputerNotRead", []) }
     public static func `settingsProgramsComputerUnread`(`why`: String) -> String { PhoneWords.format("settingsProgramsComputerUnread", [`why`]) }
+    public static func `settingsProgramsCount`(`count`: Int) -> String { PhoneWords.format("settingsProgramsCount", [`count`]) }
     public static func `settingsProgramsFailed`(`time`: String) -> String { PhoneWords.format("settingsProgramsFailed", [`time`]) }
-    public static func `settingsProgramsFilter`() -> String { PhoneWords.format("settingsProgramsFilter", []) }
     public static func `settingsProgramsFind`(`count`: Int) -> String { PhoneWords.format("settingsProgramsFind", [`count`]) }
-    public static func `settingsProgramsFine`() -> String { PhoneWords.format("settingsProgramsFine", []) }
     public static func `settingsProgramsLastRead`(`age`: String) -> String { PhoneWords.format("settingsProgramsLastRead", [`age`]) }
     public static func `settingsProgramsLastRun`() -> String { PhoneWords.format("settingsProgramsLastRun", []) }
     public static func `settingsProgramsLastSeen`(`time`: String) -> String { PhoneWords.format("settingsProgramsLastSeen", [`time`]) }
     public static func `settingsProgramsLog`() -> String { PhoneWords.format("settingsProgramsLog", []) }
     public static func `settingsProgramsNeverRead`() -> String { PhoneWords.format("settingsProgramsNeverRead", []) }
     public static func `settingsProgramsNextRun`() -> String { PhoneWords.format("settingsProgramsNextRun", []) }
+    public static func `settingsProgramsNextToRun`() -> String { PhoneWords.format("settingsProgramsNextToRun", []) }
     public static func `settingsProgramsNoMatch`() -> String { PhoneWords.format("settingsProgramsNoMatch", []) }
     public static func `settingsProgramsNoneListed`() -> String { PhoneWords.format("settingsProgramsNoneListed", []) }
     public static func `settingsProgramsNotReadYet`() -> String { PhoneWords.format("settingsProgramsNotReadYet", []) }
     public static func `settingsProgramsNotRunning`() -> String { PhoneWords.format("settingsProgramsNotRunning", []) }
     public static func `settingsProgramsNothingToLookAt`() -> String { PhoneWords.format("settingsProgramsNothingToLookAt", []) }
+    public static func `settingsProgramsOnComputers`(`count`: Int) -> String { PhoneWords.format("settingsProgramsOnComputers", [`count`]) }
     public static func `settingsProgramsParts`() -> String { PhoneWords.format("settingsProgramsParts", []) }
     public static func `settingsProgramsProject`() -> String { PhoneWords.format("settingsProgramsProject", []) }
     public static func `settingsProgramsPurpose`() -> String { PhoneWords.format("settingsProgramsPurpose", []) }
@@ -14832,9 +14840,15 @@ extension PhoneWords {
         "settingsForgeThisMacRole": [],
         "settingsForgeTryAgain": [],
         "settingsForgeUnreachable": ["host"],
+        "settingsForkAbout": [],
         "settingsForkBadge": [],
+        "settingsForkCount": ["count"],
+        "settingsForkFind": ["count"],
+        "settingsForkNoMatch": [],
         "settingsForkStar": ["name"],
+        "settingsForkStarred": [],
         "settingsForkUnstar": ["name"],
+        "settingsForkUpstreamBuilt": [],
         "settingsGeneralCustomApi": [],
         "settingsGeneralDictation": [],
         "settingsGeneralDictationDescription": ["place"],
@@ -15247,7 +15261,6 @@ extension PhoneWords {
         "settingsKnowledgeRefusedClosedTask": ["task"],
         "settingsKnowledgeRefusedNoTask": ["task"],
         "settingsKnowledgeRefusedOther": [],
-        "settingsKnowledgeResize": [],
         "settingsKnowledgeRetire": [],
         "settingsKnowledgeRetireAsk": [],
         "settingsKnowledgeRuleText": [],
@@ -15316,6 +15329,8 @@ extension PhoneWords {
         "settingsLevelsTurnOffLabel": ["model"],
         "settingsLevelsUsedAt": ["levels"],
         "settingsLevelsUsedNone": [],
+        "settingsListAskAboutThis": [],
+        "settingsListResize": [],
         "settingsLiveVoiceActions": [],
         "settingsLiveVoiceAddKey": [],
         "settingsLiveVoiceCannotCall": [],
@@ -15615,21 +15630,22 @@ extension PhoneWords {
         "settingsProgramsCommand": [],
         "settingsProgramsComputerNotRead": [],
         "settingsProgramsComputerUnread": ["why"],
+        "settingsProgramsCount": ["count"],
         "settingsProgramsFailed": ["time"],
-        "settingsProgramsFilter": [],
         "settingsProgramsFind": ["count"],
-        "settingsProgramsFine": [],
         "settingsProgramsLastRead": ["age"],
         "settingsProgramsLastRun": [],
         "settingsProgramsLastSeen": ["time"],
         "settingsProgramsLog": [],
         "settingsProgramsNeverRead": [],
         "settingsProgramsNextRun": [],
+        "settingsProgramsNextToRun": [],
         "settingsProgramsNoMatch": [],
         "settingsProgramsNoneListed": [],
         "settingsProgramsNotReadYet": [],
         "settingsProgramsNotRunning": [],
         "settingsProgramsNothingToLookAt": [],
+        "settingsProgramsOnComputers": ["count"],
         "settingsProgramsParts": [],
         "settingsProgramsProject": [],
         "settingsProgramsPurpose": [],
@@ -17893,6 +17909,8 @@ extension PhoneWords {
         "settingsDevicesTasks": "count",
         "settingsDevicesTasksWait": "count",
         "settingsDevicesWayCount": "count",
+        "settingsForkCount": "count",
+        "settingsForkFind": "count",
         "settingsGeneralKeptFilesHeld": "count",
         "settingsGeneralKeptFilesHeldOn": "count",
         "settingsGeneralKeptFilesShorterQuestion": "count",
@@ -17913,7 +17931,9 @@ extension PhoneWords {
         "settingsPhonePauseAllAsk": "count",
         "settingsPhoneRunbooksOff": "count",
         "settingsPhoneRunbooksOn": "count",
+        "settingsProgramsCount": "count",
         "settingsProgramsFind": "count",
+        "settingsProgramsOnComputers": "count",
         "settingsProgramsToLookAtCount": "count",
         "settingsProjectsBatchGapHours": "count",
         "settingsProjectsBatchGapMinutes": "count",

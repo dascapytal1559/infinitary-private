@@ -7610,9 +7610,29 @@
     <string name="settingsForgeThisMacRole">هذا الحاسوب · يفتح طلبات السحب ويفحصها ويدمجها</string>
     <string name="settingsForgeTryAgain">المحاولة مجددًا</string>
     <string name="settingsForgeUnreachable">تعذّر الوصول إلى %1$s - حاول مجددًا.</string>
+    <string name="settingsForkAbout">ما يضيفه هذا الفورك إلى التطبيق الذي يتبعه.</string>
     <string name="settingsForkBadge">فورك</string>
+    <plurals name="settingsForkCount">
+        <item quantity="zero">%1$s ميزة</item>
+        <item quantity="one">ميزة واحدة</item>
+        <item quantity="two">ميزتان</item>
+        <item quantity="few">%1$s ميزات</item>
+        <item quantity="many">%1$s ميزة</item>
+        <item quantity="other">%1$s ميزة</item>
+    </plurals>
+    <plurals name="settingsForkFind">
+        <item quantity="zero">بحث في %1$s ميزة</item>
+        <item quantity="one">بحث في ميزة واحدة</item>
+        <item quantity="two">بحث في ميزتين</item>
+        <item quantity="few">بحث في %1$s ميزات</item>
+        <item quantity="many">بحث في %1$s ميزة</item>
+        <item quantity="other">بحث في %1$s ميزة</item>
+    </plurals>
+    <string name="settingsForkNoMatch">لا توجد ميزات مطابقة.</string>
     <string name="settingsForkStar">تمييز %1$s بنجمة</string>
+    <string name="settingsForkStarred">المميزة بنجمة</string>
     <string name="settingsForkUnstar">إزالة النجمة من %1$s</string>
+    <string name="settingsForkUpstreamBuilt">ما بناه التطبيق الأصلي</string>
     <string name="settingsGeneralCustomApi">واجهة API مخصصة</string>
     <string name="settingsGeneralDictation">الإملاء</string>
     <string name="settingsGeneralDictationDescription">اضغط المفتاح أو اضغط عليه مطولًا لتتحدث بدل الكتابة، ويُحوَّل كلامك إلى نص على %1$s. الإيقاف يترك المفتاح والميكروفون للتطبيقات الأخرى.</string>
@@ -8130,7 +8150,6 @@
     <string name="settingsKnowledgeRefusedClosedTask">لم يُحفظ شيء: المهمة %1$s مغلقة بالفعل. اكتب مهمة مفتوحة في «الإبقاء حتى تُغلق المهمة»، أو أفرغ الحقل لتبقى القاعدة حتى توقفها.</string>
     <string name="settingsKnowledgeRefusedNoTask">لم يُحفظ شيء: لا توجد مهمة %1$s. اكتب مهمة مفتوحة في «الإبقاء حتى تُغلق المهمة»، أو أفرغ الحقل لتبقى القاعدة حتى توقفها.</string>
     <string name="settingsKnowledgeRefusedOther">لم يُحفظ شيء. حاول مرة أخرى، وإن فشل ذلك مجددًا فاطلب من نائب القبطان إجراء التغيير.</string>
-    <string name="settingsKnowledgeResize">تغيير حجم القائمة والتفاصيل</string>
     <string name="settingsKnowledgeRetire">إيقاف</string>
     <string name="settingsKnowledgeRetireAsk">إيقاف هذه القاعدة؟ يتوقف الطاقم عن قراءتها ويبقى سجلها.</string>
     <string name="settingsKnowledgeRuleText">القاعدة (ماركداون)</string>
@@ -8199,6 +8218,8 @@
     <string name="settingsLevelsTurnOffLabel">إلغاء تثبيت %1$s</string>
     <string name="settingsLevelsUsedAt">يتولى %1$s.</string>
     <string name="settingsLevelsUsedNone">غير مستخدم. لا يُختار أبدًا من تلقاء نفسه.</string>
+    <string name="settingsListAskAboutThis">السؤال عن هذا</string>
+    <string name="settingsListResize">تغيير عرض القائمة</string>
     <string name="settingsLiveVoiceActions">إجراءات الصوت المباشر</string>
     <string name="settingsLiveVoiceAddKey">إضافة مفتاح Gemini</string>
     <string name="settingsLiveVoiceCannotCall">لا يستطيع إجراء مكالمة</string>
@@ -8533,8 +8554,15 @@
     <string name="settingsProgramsCommand">ما يعمل</string>
     <string name="settingsProgramsComputerNotRead">تعذّرت قراءته بالكامل</string>
     <string name="settingsProgramsComputerUnread">تعذّرت قراءته بالكامل: %1$s</string>
+    <plurals name="settingsProgramsCount">
+        <item quantity="zero">%1$s برنامج</item>
+        <item quantity="one">برنامج واحد</item>
+        <item quantity="two">برنامجان</item>
+        <item quantity="few">%1$s برامج</item>
+        <item quantity="many">%1$s برنامجًا</item>
+        <item quantity="other">%1$s برنامج</item>
+    </plurals>
     <string name="settingsProgramsFailed">تعذّرت قراءة القائمة في %1$s.</string>
-    <string name="settingsProgramsFilter">تصفية البرامج</string>
     <plurals name="settingsProgramsFind">
         <item quantity="zero">بحث في %1$s برنامج</item>
         <item quantity="one">بحث في برنامج واحد</item>
@@ -8543,18 +8571,26 @@
         <item quantity="many">بحث في %1$s برنامجًا</item>
         <item quantity="other">بحث في %1$s برنامج</item>
     </plurals>
-    <string name="settingsProgramsFine">لا شيء يحتاج إلى نظر</string>
     <string name="settingsProgramsLastRead">آخر قراءة %1$s.</string>
     <string name="settingsProgramsLastRun">آخر تشغيل</string>
     <string name="settingsProgramsLastSeen">آخر ظهور %1$s</string>
     <string name="settingsProgramsLog">السجل</string>
     <string name="settingsProgramsNeverRead">لم يُقرأ قط</string>
     <string name="settingsProgramsNextRun">التشغيل التالي</string>
+    <string name="settingsProgramsNextToRun">التالية في التشغيل</string>
     <string name="settingsProgramsNoMatch">لا توجد برامج مطابقة.</string>
     <string name="settingsProgramsNoneListed">لا توجد برامج في القائمة.</string>
     <string name="settingsProgramsNotReadYet">لم تُقرأ بعد</string>
     <string name="settingsProgramsNotRunning">لا يعمل</string>
     <string name="settingsProgramsNothingToLookAt">لا شيء يحتاج إلى نظر</string>
+    <plurals name="settingsProgramsOnComputers">
+        <item quantity="zero">على %1$s حاسوب.</item>
+        <item quantity="one">على حاسوب واحد.</item>
+        <item quantity="two">على حاسوبين.</item>
+        <item quantity="few">على %1$s حواسيب.</item>
+        <item quantity="many">على %1$s حاسوبًا.</item>
+        <item quantity="other">على %1$s حاسوب.</item>
+    </plurals>
     <string name="settingsProgramsParts">الأجزاء</string>
     <string name="settingsProgramsProject">المشروع</string>
     <string name="settingsProgramsPurpose">الغرض منه</string>

@@ -6460,9 +6460,19 @@
     <string name="settingsForgeThisMacRole">이 컴퓨터 · 끌어오기 요청을 열고, 검사하고, 병합해요</string>
     <string name="settingsForgeTryAgain">다시 시도</string>
     <string name="settingsForgeUnreachable">%1$s에 연결할 수 없어요. 다시 시도하세요.</string>
+    <string name="settingsForkAbout">이 포크가 원래 앱에 더한 기능이에요.</string>
     <string name="settingsForkBadge">포크</string>
+    <plurals name="settingsForkCount">
+        <item quantity="other">기능 %1$s개</item>
+    </plurals>
+    <plurals name="settingsForkFind">
+        <item quantity="other">기능 %1$s개에서 찾기</item>
+    </plurals>
+    <string name="settingsForkNoMatch">일치하는 기능이 없어요.</string>
     <string name="settingsForkStar">%1$s에 별표 표시</string>
+    <string name="settingsForkStarred">별표 표시됨</string>
     <string name="settingsForkUnstar">%1$s 별표 해제</string>
+    <string name="settingsForkUpstreamBuilt">원래 앱이 만든 것</string>
     <string name="settingsGeneralCustomApi">사용자 지정 API</string>
     <string name="settingsGeneralDictation">받아쓰기</string>
     <string name="settingsGeneralDictationDescription">타이핑 대신 말하려면 키를 누르거나 누르고 있으세요. 받아쓰기는 %1$s에서 처리돼요. 끄면 키와 마이크를 다른 앱이 쓸 수 있어요.</string>
@@ -6905,7 +6915,6 @@
     <string name="settingsKnowledgeRefusedClosedTask">아무것도 저장되지 않았어요. %1$s 작업은 이미 닫혔어요. ‘작업이 닫힐 때까지 유지’에 열려 있는 작업을 입력하거나, 칸을 비워 폐기할 때까지 규칙을 유지하세요.</string>
     <string name="settingsKnowledgeRefusedNoTask">아무것도 저장되지 않았어요. %1$s 작업이 없어요. ‘작업이 닫힐 때까지 유지’에 열려 있는 작업을 입력하거나, 칸을 비워 폐기할 때까지 규칙을 유지하세요.</string>
     <string name="settingsKnowledgeRefusedOther">아무것도 저장되지 않았어요. 다시 시도하고, 또 실패하면 일등항해사에게 변경을 요청하세요.</string>
-    <string name="settingsKnowledgeResize">목록과 상세 보기 너비 조절</string>
     <string name="settingsKnowledgeRetire">폐기</string>
     <string name="settingsKnowledgeRetireAsk">이 규칙을 폐기할까요? 크루가 더 이상 읽지 않으며 기록은 남습니다.</string>
     <string name="settingsKnowledgeRuleText">규칙(마크다운)</string>
@@ -6974,6 +6983,8 @@
     <string name="settingsLevelsTurnOffLabel">%1$s 고정 해제</string>
     <string name="settingsLevelsUsedAt">%1$s을 담당합니다.</string>
     <string name="settingsLevelsUsedNone">사용 안 함. 저절로 선택되는 일은 없어요.</string>
+    <string name="settingsListAskAboutThis">이것에 대해 묻기</string>
+    <string name="settingsListResize">목록 너비 조절</string>
     <string name="settingsLiveVoiceActions">실시간 음성 동작</string>
     <string name="settingsLiveVoiceAddKey">Gemini 키 추가</string>
     <string name="settingsLiveVoiceCannotCall">통화할 수 없어요</string>
@@ -7283,23 +7294,28 @@
     <string name="settingsProgramsCommand">실행 내용</string>
     <string name="settingsProgramsComputerNotRead">전부 읽지 못했어요</string>
     <string name="settingsProgramsComputerUnread">전부 읽지 못했어요: %1$s</string>
+    <plurals name="settingsProgramsCount">
+        <item quantity="other">프로그램 %1$s개</item>
+    </plurals>
     <string name="settingsProgramsFailed">%1$s에 목록을 읽지 못했어요.</string>
-    <string name="settingsProgramsFilter">프로그램 필터</string>
     <plurals name="settingsProgramsFind">
         <item quantity="other">프로그램 %1$s개에서 찾기</item>
     </plurals>
-    <string name="settingsProgramsFine">확인할 것 없음</string>
     <string name="settingsProgramsLastRead">마지막으로 읽음: %1$s</string>
     <string name="settingsProgramsLastRun">마지막 실행</string>
     <string name="settingsProgramsLastSeen">마지막 확인: %1$s</string>
     <string name="settingsProgramsLog">로그</string>
     <string name="settingsProgramsNeverRead">읽은 적 없음</string>
     <string name="settingsProgramsNextRun">다음 실행</string>
+    <string name="settingsProgramsNextToRun">다음에 실행</string>
     <string name="settingsProgramsNoMatch">일치하는 프로그램이 없어요.</string>
     <string name="settingsProgramsNoneListed">목록에 프로그램이 없어요.</string>
     <string name="settingsProgramsNotReadYet">아직 읽지 않음</string>
     <string name="settingsProgramsNotRunning">실행 중 아님</string>
     <string name="settingsProgramsNothingToLookAt">확인할 것 없음</string>
+    <plurals name="settingsProgramsOnComputers">
+        <item quantity="other">컴퓨터 %1$s대.</item>
+    </plurals>
     <string name="settingsProgramsParts">구성 요소</string>
     <string name="settingsProgramsProject">프로젝트</string>
     <string name="settingsProgramsPurpose">용도</string>

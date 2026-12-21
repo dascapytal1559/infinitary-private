@@ -5767,9 +5767,13 @@
 "settingsForgeThisMacRole" = "cet ordinateur · ouvre, vérifie et fusionne les demandes de tirage";
 "settingsForgeTryAgain" = "Réessayer";
 "settingsForgeUnreachable" = "Impossible de joindre %1$@ – réessayez.";
+"settingsForkAbout" = "Ce que ce fork ajoute à l’app qu’il suit.";
 "settingsForkBadge" = "Fork";
+"settingsForkNoMatch" = "Aucune fonction correspondante.";
 "settingsForkStar" = "Ajouter une étoile à %1$@";
+"settingsForkStarred" = "Avec étoile";
 "settingsForkUnstar" = "Retirer l’étoile de %1$@";
+"settingsForkUpstreamBuilt" = "Ce que l’app d’origine a créé";
 "settingsGeneralCustomApi" = "API personnalisée";
 "settingsGeneralDictation" = "Dictée";
 "settingsGeneralDictationDescription" = "Appuyez sur la touche ou maintenez-la pour parler au lieu d’écrire, avec une transcription sur %1$@. Désactivé, la touche et le micro restent aux autres apps.";
@@ -6167,7 +6171,6 @@
 "settingsKnowledgeRefusedClosedTask" = "Rien n’a été enregistré : la tâche %1$@ est déjà clôturée. Indiquez une tâche ouverte dans « Garder jusqu’à la clôture de la tâche », ou videz le champ pour garder la règle jusqu’à ce que vous la retiriez.";
 "settingsKnowledgeRefusedNoTask" = "Rien n’a été enregistré : la tâche %1$@ n’existe pas. Indiquez une tâche ouverte dans « Garder jusqu’à la clôture de la tâche », ou videz le champ pour garder la règle jusqu’à ce que vous la retiriez.";
 "settingsKnowledgeRefusedOther" = "Rien n’a été enregistré. Réessayez, et si l’échec se répète, demandez à votre second de faire la modification.";
-"settingsKnowledgeResize" = "Redimensionner la liste et l’inspecteur";
 "settingsKnowledgeRetire" = "Retirer";
 "settingsKnowledgeRetireAsk" = "Retirer cette règle ? L’équipage cesse de la lire ; son historique reste.";
 "settingsKnowledgeRuleText" = "Règle (markdown)";
@@ -6236,6 +6239,8 @@
 "settingsLevelsTurnOffLabel" = "Désépingler %1$@";
 "settingsLevelsUsedAt" = "Prend en charge %1$@.";
 "settingsLevelsUsedNone" = "Inutilisé. Il n’est jamais choisi de lui-même.";
+"settingsListAskAboutThis" = "Poser une question à ce sujet";
+"settingsListResize" = "Redimensionner la liste";
 "settingsLiveVoiceActions" = "Actions de la voix en direct";
 "settingsLiveVoiceAddKey" = "Ajouter une clé Gemini";
 "settingsLiveVoiceCannotCall" = "ne peut pas tenir un appel";
@@ -6531,14 +6536,13 @@
 "settingsProgramsComputerNotRead" = "Lecture incomplète";
 "settingsProgramsComputerUnread" = "Lecture incomplète : %1$@";
 "settingsProgramsFailed" = "Impossible de lire la liste (%1$@).";
-"settingsProgramsFilter" = "Filtrer les programmes";
-"settingsProgramsFine" = "Rien à vérifier";
 "settingsProgramsLastRead" = "Dernière lecture %1$@.";
 "settingsProgramsLastRun" = "Dernière exécution";
 "settingsProgramsLastSeen" = "Vu pour la dernière fois : %1$@";
 "settingsProgramsLog" = "Journal";
 "settingsProgramsNeverRead" = "Jamais lu";
 "settingsProgramsNextRun" = "Prochaine exécution";
+"settingsProgramsNextToRun" = "Prochains à s’exécuter";
 "settingsProgramsNoMatch" = "Aucun programme correspondant.";
 "settingsProgramsNoneListed" = "Aucun programme n’est répertorié.";
 "settingsProgramsNotReadYet" = "Pas encore lu";

@@ -19,7 +19,8 @@ export type SectionWithItems =
   | "automation"
   | "projects"
   | "devices"
-  | "jobs-and-programs";
+  | "jobs-and-programs"
+  | "fork";
 
 /** The item open on a page, by the name `show-settings` opens it with, and what the page calls it. */
 export type OpenItem = { id: string; title: string };

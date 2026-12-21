@@ -7150,9 +7150,25 @@
     <string name="settingsForgeThisMacRole">этот компьютер · открывает, проверяет и сливает пул-реквесты</string>
     <string name="settingsForgeTryAgain">Повторить</string>
     <string name="settingsForgeUnreachable">Не удалось связаться с %1$s — попробуйте снова.</string>
+    <string name="settingsForkAbout">Что этот форк добавляет к приложению, за которым следует.</string>
     <string name="settingsForkBadge">Форк</string>
+    <plurals name="settingsForkCount">
+        <item quantity="one">%1$s функция</item>
+        <item quantity="few">%1$s функции</item>
+        <item quantity="many">%1$s функций</item>
+        <item quantity="other">%1$s функции</item>
+    </plurals>
+    <plurals name="settingsForkFind">
+        <item quantity="one">Найти в %1$s функции</item>
+        <item quantity="few">Найти в %1$s функциях</item>
+        <item quantity="many">Найти в %1$s функциях</item>
+        <item quantity="other">Найти в %1$s функции</item>
+    </plurals>
+    <string name="settingsForkNoMatch">Подходящих функций нет.</string>
     <string name="settingsForkStar">Отметить «%1$s» звездой</string>
+    <string name="settingsForkStarred">Со звездой</string>
     <string name="settingsForkUnstar">Убрать звезду у «%1$s»</string>
+    <string name="settingsForkUpstreamBuilt">Что сделано в исходном приложении</string>
     <string name="settingsGeneralCustomApi">Свой API</string>
     <string name="settingsGeneralDictation">Диктовка</string>
     <string name="settingsGeneralDictationDescription">Нажмите или удерживайте клавишу, чтобы говорить вместо набора текста; речь распознаёт %1$s. Если выключено, клавиша и микрофон остаются другим приложениям.</string>
@@ -7640,7 +7656,6 @@
     <string name="settingsKnowledgeRefusedClosedTask">Ничего не сохранено: задача %1$s уже закрыта. Укажите открытую задачу в поле «Хранить, пока задача не закроется» или очистите его, чтобы правило действовало, пока вы его не снимете.</string>
     <string name="settingsKnowledgeRefusedNoTask">Ничего не сохранено: задачи %1$s нет. Укажите открытую задачу в поле «Хранить, пока задача не закроется» или очистите его, чтобы правило действовало, пока вы его не снимете.</string>
     <string name="settingsKnowledgeRefusedOther">Ничего не сохранено. Попробуйте ещё раз, а если снова не получится, попросите старпома внести изменение.</string>
-    <string name="settingsKnowledgeResize">Изменить ширину списка и инспектора</string>
     <string name="settingsKnowledgeRetire">Снять</string>
     <string name="settingsKnowledgeRetireAsk">Снять это правило? Экипаж перестанет его читать; история останется.</string>
     <string name="settingsKnowledgeRuleText">Правило (markdown)</string>
@@ -7709,6 +7724,8 @@
     <string name="settingsLevelsTurnOffLabel">Открепить %1$s</string>
     <string name="settingsLevelsUsedAt">Берёт %1$s.</string>
     <string name="settingsLevelsUsedNone">Не используется. Сама никогда не выбирается.</string>
+    <string name="settingsListAskAboutThis">Спросить об этом</string>
+    <string name="settingsListResize">Изменить ширину списка</string>
     <string name="settingsLiveVoiceActions">Действия живого голоса</string>
     <string name="settingsLiveVoiceAddKey">Добавить ключ Gemini</string>
     <string name="settingsLiveVoiceCannotCall">не может вести звонок</string>
@@ -8033,26 +8050,37 @@
     <string name="settingsProgramsCommand">Что запускается</string>
     <string name="settingsProgramsComputerNotRead">Не удалось прочитать полностью</string>
     <string name="settingsProgramsComputerUnread">Не удалось прочитать полностью: %1$s</string>
+    <plurals name="settingsProgramsCount">
+        <item quantity="one">%1$s программа</item>
+        <item quantity="few">%1$s программы</item>
+        <item quantity="many">%1$s программ</item>
+        <item quantity="other">%1$s программы</item>
+    </plurals>
     <string name="settingsProgramsFailed">Не удалось прочитать список (%1$s).</string>
-    <string name="settingsProgramsFilter">Фильтр программ</string>
     <plurals name="settingsProgramsFind">
         <item quantity="one">Найти в %1$s программе</item>
         <item quantity="few">Найти в %1$s программах</item>
         <item quantity="many">Найти в %1$s программах</item>
         <item quantity="other">Найти в %1$s программы</item>
     </plurals>
-    <string name="settingsProgramsFine">Проверять нечего</string>
     <string name="settingsProgramsLastRead">Последнее чтение: %1$s.</string>
     <string name="settingsProgramsLastRun">Последний запуск</string>
     <string name="settingsProgramsLastSeen">Последний раз на связи: %1$s</string>
     <string name="settingsProgramsLog">Журнал</string>
     <string name="settingsProgramsNeverRead">Ещё не читался</string>
     <string name="settingsProgramsNextRun">Следующий запуск</string>
+    <string name="settingsProgramsNextToRun">Запустятся следующими</string>
     <string name="settingsProgramsNoMatch">Подходящих программ нет.</string>
     <string name="settingsProgramsNoneListed">В списке нет программ.</string>
     <string name="settingsProgramsNotReadYet">Ещё не прочитано</string>
     <string name="settingsProgramsNotRunning">Не работает</string>
     <string name="settingsProgramsNothingToLookAt">проверять нечего</string>
+    <plurals name="settingsProgramsOnComputers">
+        <item quantity="one">На %1$s компьютере.</item>
+        <item quantity="few">На %1$s компьютерах.</item>
+        <item quantity="many">На %1$s компьютерах.</item>
+        <item quantity="other">На %1$s компьютера.</item>
+    </plurals>
     <string name="settingsProgramsParts">Части</string>
     <string name="settingsProgramsProject">Проект</string>
     <string name="settingsProgramsPurpose">Для чего нужна</string>

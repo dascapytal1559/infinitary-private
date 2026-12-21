@@ -5767,9 +5767,13 @@
 "settingsForgeThisMacRole" = "этот компьютер · открывает, проверяет и сливает пул-реквесты";
 "settingsForgeTryAgain" = "Повторить";
 "settingsForgeUnreachable" = "Не удалось связаться с %1$@ — попробуйте снова.";
+"settingsForkAbout" = "Что этот форк добавляет к приложению, за которым следует.";
 "settingsForkBadge" = "Форк";
+"settingsForkNoMatch" = "Подходящих функций нет.";
 "settingsForkStar" = "Отметить «%1$@» звездой";
+"settingsForkStarred" = "Со звездой";
 "settingsForkUnstar" = "Убрать звезду у «%1$@»";
+"settingsForkUpstreamBuilt" = "Что сделано в исходном приложении";
 "settingsGeneralCustomApi" = "Свой API";
 "settingsGeneralDictation" = "Диктовка";
 "settingsGeneralDictationDescription" = "Нажмите или удерживайте клавишу, чтобы говорить вместо набора текста; речь распознаёт %1$@. Если выключено, клавиша и микрофон остаются другим приложениям.";
@@ -6167,7 +6171,6 @@
 "settingsKnowledgeRefusedClosedTask" = "Ничего не сохранено: задача %1$@ уже закрыта. Укажите открытую задачу в поле «Хранить, пока задача не закроется» или очистите его, чтобы правило действовало, пока вы его не снимете.";
 "settingsKnowledgeRefusedNoTask" = "Ничего не сохранено: задачи %1$@ нет. Укажите открытую задачу в поле «Хранить, пока задача не закроется» или очистите его, чтобы правило действовало, пока вы его не снимете.";
 "settingsKnowledgeRefusedOther" = "Ничего не сохранено. Попробуйте ещё раз, а если снова не получится, попросите старпома внести изменение.";
-"settingsKnowledgeResize" = "Изменить ширину списка и инспектора";
 "settingsKnowledgeRetire" = "Снять";
 "settingsKnowledgeRetireAsk" = "Снять это правило? Экипаж перестанет его читать; история останется.";
 "settingsKnowledgeRuleText" = "Правило (markdown)";
@@ -6236,6 +6239,8 @@
 "settingsLevelsTurnOffLabel" = "Открепить %1$@";
 "settingsLevelsUsedAt" = "Берёт %1$@.";
 "settingsLevelsUsedNone" = "Не используется. Сама никогда не выбирается.";
+"settingsListAskAboutThis" = "Спросить об этом";
+"settingsListResize" = "Изменить ширину списка";
 "settingsLiveVoiceActions" = "Действия живого голоса";
 "settingsLiveVoiceAddKey" = "Добавить ключ Gemini";
 "settingsLiveVoiceCannotCall" = "не может вести звонок";
@@ -6531,14 +6536,13 @@
 "settingsProgramsComputerNotRead" = "Не удалось прочитать полностью";
 "settingsProgramsComputerUnread" = "Не удалось прочитать полностью: %1$@";
 "settingsProgramsFailed" = "Не удалось прочитать список (%1$@).";
-"settingsProgramsFilter" = "Фильтр программ";
-"settingsProgramsFine" = "Проверять нечего";
 "settingsProgramsLastRead" = "Последнее чтение: %1$@.";
 "settingsProgramsLastRun" = "Последний запуск";
 "settingsProgramsLastSeen" = "Последний раз на связи: %1$@";
 "settingsProgramsLog" = "Журнал";
 "settingsProgramsNeverRead" = "Ещё не читался";
 "settingsProgramsNextRun" = "Следующий запуск";
+"settingsProgramsNextToRun" = "Запустятся следующими";
 "settingsProgramsNoMatch" = "Подходящих программ нет.";
 "settingsProgramsNoneListed" = "В списке нет программ.";
 "settingsProgramsNotReadYet" = "Ещё не прочитано";

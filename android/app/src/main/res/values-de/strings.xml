@@ -6690,9 +6690,21 @@
     <string name="settingsForgeThisMacRole">dieser Computer · öffnet, prüft und führt Pull Requests zusammen</string>
     <string name="settingsForgeTryAgain">Erneut versuchen</string>
     <string name="settingsForgeUnreachable">%1$s war nicht erreichbar – versuch es erneut.</string>
+    <string name="settingsForkAbout">Was dieser Fork der App hinzufügt, der er folgt.</string>
     <string name="settingsForkBadge">Fork</string>
+    <plurals name="settingsForkCount">
+        <item quantity="one">%1$s Funktion</item>
+        <item quantity="other">%1$s Funktionen</item>
+    </plurals>
+    <plurals name="settingsForkFind">
+        <item quantity="one">In %1$s Funktion suchen</item>
+        <item quantity="other">In %1$s Funktionen suchen</item>
+    </plurals>
+    <string name="settingsForkNoMatch">Keine passenden Funktionen.</string>
     <string name="settingsForkStar">%1$s mit Stern markieren</string>
+    <string name="settingsForkStarred">Mit Stern</string>
     <string name="settingsForkUnstar">Stern von %1$s entfernen</string>
+    <string name="settingsForkUpstreamBuilt">Was die Original-App stattdessen hat</string>
     <string name="settingsGeneralCustomApi">Eigene API</string>
     <string name="settingsGeneralDictation">Diktat</string>
     <string name="settingsGeneralDictationDescription">Drück oder halte die Taste, um zu sprechen statt zu tippen, transkribiert auf %1$s. Aus überlässt die Taste und das Mikrofon anderen Apps.</string>
@@ -7150,7 +7162,6 @@
     <string name="settingsKnowledgeRefusedClosedTask">Nichts wurde gespeichert: %1$s ist bereits geschlossen. Gib unter „Behalten, bis die Aufgabe schließt“ eine offene Aufgabe an, oder leere das Feld, damit die Regel bleibt, bis du sie zurückziehst.</string>
     <string name="settingsKnowledgeRefusedNoTask">Nichts wurde gespeichert: Es gibt keine Aufgabe %1$s. Gib unter „Behalten, bis die Aufgabe schließt“ eine offene Aufgabe an, oder leere das Feld, damit die Regel bleibt, bis du sie zurückziehst.</string>
     <string name="settingsKnowledgeRefusedOther">Nichts wurde gespeichert. Versuche es noch einmal, und wenn es wieder fehlschlägt, bitte deinen ersten Offizier, die Änderung vorzunehmen.</string>
-    <string name="settingsKnowledgeResize">Breite von Liste und Inspektor ändern</string>
     <string name="settingsKnowledgeRetire">Zurückziehen</string>
     <string name="settingsKnowledgeRetireAsk">Diese Regel zurückziehen? Die Crew liest sie nicht mehr; ihr Verlauf bleibt.</string>
     <string name="settingsKnowledgeRuleText">Regel (Markdown)</string>
@@ -7219,6 +7230,8 @@
     <string name="settingsLevelsTurnOffLabel">%1$s nicht mehr anheften</string>
     <string name="settingsLevelsUsedAt">Übernimmt %1$s.</string>
     <string name="settingsLevelsUsedNone">Nicht in Gebrauch. Es wird nie von selbst gewählt.</string>
+    <string name="settingsListAskAboutThis">Danach fragen</string>
+    <string name="settingsListResize">Breite der Liste ändern</string>
     <string name="settingsLiveVoiceActions">Aktionen für die Live-Sprache</string>
     <string name="settingsLiveVoiceAddKey">Gemini-Schlüssel hinzufügen</string>
     <string name="settingsLiveVoiceCannotCall">kann keinen Anruf führen</string>
@@ -7533,24 +7546,31 @@
     <string name="settingsProgramsCommand">Was läuft</string>
     <string name="settingsProgramsComputerNotRead">Konnte nicht vollständig gelesen werden</string>
     <string name="settingsProgramsComputerUnread">Konnte nicht vollständig gelesen werden: %1$s</string>
+    <plurals name="settingsProgramsCount">
+        <item quantity="one">%1$s Programm</item>
+        <item quantity="other">%1$s Programme</item>
+    </plurals>
     <string name="settingsProgramsFailed">Die Liste konnte nicht gelesen werden (%1$s).</string>
-    <string name="settingsProgramsFilter">Programme filtern</string>
     <plurals name="settingsProgramsFind">
         <item quantity="one">In %1$s Programm suchen</item>
         <item quantity="other">In %1$s Programmen suchen</item>
     </plurals>
-    <string name="settingsProgramsFine">Nichts zu prüfen</string>
     <string name="settingsProgramsLastRead">Zuletzt gelesen %1$s.</string>
     <string name="settingsProgramsLastRun">Letzter Lauf</string>
     <string name="settingsProgramsLastSeen">Zuletzt gesehen %1$s</string>
     <string name="settingsProgramsLog">Protokoll</string>
     <string name="settingsProgramsNeverRead">Nie gelesen</string>
     <string name="settingsProgramsNextRun">Nächster Lauf</string>
+    <string name="settingsProgramsNextToRun">Laufen als Nächstes</string>
     <string name="settingsProgramsNoMatch">Keine passenden Programme.</string>
     <string name="settingsProgramsNoneListed">Es sind keine Programme aufgeführt.</string>
     <string name="settingsProgramsNotReadYet">Noch nicht gelesen</string>
     <string name="settingsProgramsNotRunning">Läuft nicht</string>
     <string name="settingsProgramsNothingToLookAt">nichts zu prüfen</string>
+    <plurals name="settingsProgramsOnComputers">
+        <item quantity="one">Auf %1$s Computer.</item>
+        <item quantity="other">Auf %1$s Computern.</item>
+    </plurals>
     <string name="settingsProgramsParts">Teile</string>
     <string name="settingsProgramsProject">Projekt</string>
     <string name="settingsProgramsPurpose">Wofür es da ist</string>

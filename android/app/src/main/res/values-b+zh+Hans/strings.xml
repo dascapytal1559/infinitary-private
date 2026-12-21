@@ -6460,9 +6460,19 @@
     <string name="settingsForgeThisMacRole">这台电脑 · 创建、检查和合并拉取请求</string>
     <string name="settingsForgeTryAgain">重试</string>
     <string name="settingsForgeUnreachable">无法连接 %1$s——请重试。</string>
+    <string name="settingsForkAbout">此复刻在原应用之上增加的内容。</string>
     <string name="settingsForkBadge">复刻</string>
+    <plurals name="settingsForkCount">
+        <item quantity="other">%1$s 项功能</item>
+    </plurals>
+    <plurals name="settingsForkFind">
+        <item quantity="other">在 %1$s 项功能中查找</item>
+    </plurals>
+    <string name="settingsForkNoMatch">没有匹配的功能。</string>
     <string name="settingsForkStar">为%1$s加星标</string>
+    <string name="settingsForkStarred">已加星标</string>
     <string name="settingsForkUnstar">取消%1$s的星标</string>
+    <string name="settingsForkUpstreamBuilt">原应用的做法</string>
     <string name="settingsGeneralCustomApi">自定义 API</string>
     <string name="settingsGeneralDictation">听写</string>
     <string name="settingsGeneralDictationDescription">按下或按住这个键即可用说话代替打字，在 %1$s 上转写。关闭后，这个键和麦克风会留给其他应用。</string>
@@ -6905,7 +6915,6 @@
     <string name="settingsKnowledgeRefusedClosedTask">未保存任何内容：%1$s 已关闭。请在“保留到任务关闭”中填写一个未关闭的任务，或清空该栏，让规则一直保留到你停用它。</string>
     <string name="settingsKnowledgeRefusedNoTask">未保存任何内容：没有任务 %1$s。请在“保留到任务关闭”中填写一个未关闭的任务，或清空该栏，让规则一直保留到你停用它。</string>
     <string name="settingsKnowledgeRefusedOther">未保存任何内容。请重试；如果仍然失败，请让你的大副来做这项修改。</string>
-    <string name="settingsKnowledgeResize">调整列表与检查器宽度</string>
     <string name="settingsKnowledgeRetire">停用</string>
     <string name="settingsKnowledgeRetireAsk">停用这条规则？船员将不再读取它，历史记录会保留。</string>
     <string name="settingsKnowledgeRuleText">规则（Markdown）</string>
@@ -6974,6 +6983,8 @@
     <string name="settingsLevelsTurnOffLabel">取消固定 %1$s</string>
     <string name="settingsLevelsUsedAt">处理%1$s。</string>
     <string name="settingsLevelsUsedNone">未使用。它不会被单独选中。</string>
+    <string name="settingsListAskAboutThis">就此提问</string>
+    <string name="settingsListResize">调整列表宽度</string>
     <string name="settingsLiveVoiceActions">实时语音操作</string>
     <string name="settingsLiveVoiceAddKey">添加 Gemini 密钥</string>
     <string name="settingsLiveVoiceCannotCall">无法进行通话</string>
@@ -7283,23 +7294,28 @@
     <string name="settingsProgramsCommand">运行内容</string>
     <string name="settingsProgramsComputerNotRead">未能完整读取</string>
     <string name="settingsProgramsComputerUnread">未能完整读取：%1$s</string>
+    <plurals name="settingsProgramsCount">
+        <item quantity="other">%1$s 个程序</item>
+    </plurals>
     <string name="settingsProgramsFailed">%1$s 未能读取列表。</string>
-    <string name="settingsProgramsFilter">筛选程序</string>
     <plurals name="settingsProgramsFind">
         <item quantity="other">在 %1$s 个程序中查找</item>
     </plurals>
-    <string name="settingsProgramsFine">无需查看</string>
     <string name="settingsProgramsLastRead">上次读取：%1$s</string>
     <string name="settingsProgramsLastRun">上次运行</string>
     <string name="settingsProgramsLastSeen">上次看到：%1$s</string>
     <string name="settingsProgramsLog">日志</string>
     <string name="settingsProgramsNeverRead">从未读取</string>
     <string name="settingsProgramsNextRun">下次运行</string>
+    <string name="settingsProgramsNextToRun">即将运行</string>
     <string name="settingsProgramsNoMatch">没有匹配的程序。</string>
     <string name="settingsProgramsNoneListed">列表中没有程序。</string>
     <string name="settingsProgramsNotReadYet">尚未读取</string>
     <string name="settingsProgramsNotRunning">未运行</string>
     <string name="settingsProgramsNothingToLookAt">无需查看</string>
+    <plurals name="settingsProgramsOnComputers">
+        <item quantity="other">分布在 %1$s 台电脑上。</item>
+    </plurals>
     <string name="settingsProgramsParts">组成部分</string>
     <string name="settingsProgramsProject">项目</string>
     <string name="settingsProgramsPurpose">用途</string>

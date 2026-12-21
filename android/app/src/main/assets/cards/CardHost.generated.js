@@ -173476,6 +173476,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Could not reach ${host} - try again.`;
   }
+  function settingsForkAbout() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ما يضيفه هذا الفورك إلى التطبيق الذي يتبعه.`;
+      case "de":
+        return `Was dieser Fork der App hinzufügt, der er folgt.`;
+      case "es":
+        return `Lo que este fork añade a la app que sigue.`;
+      case "fr":
+        return `Ce que ce fork ajoute à l’app qu’il suit.`;
+      case "ja":
+        return `このフォークが元のアプリに加えたものです。`;
+      case "ko":
+        return `이 포크가 원래 앱에 더한 기능이에요.`;
+      case "pl":
+        return `Co ten fork dodaje do aplikacji, za którą podąża.`;
+      case "pt-BR":
+        return `O que este fork acrescenta ao app que ele segue.`;
+      case "ru":
+        return `Что этот форк добавляет к приложению, за которым следует.`;
+      case "vi":
+        return `Những gì bản fork này thêm vào ứng dụng gốc.`;
+      case "zh-Hans":
+        return `此复刻在原应用之上增加的内容。`;
+      case "zh-Hant":
+        return `這個分叉在原應用程式之上增加的內容。`;
+      case "en-XA":
+        return `[Ŵĥáţ ţĥîš ƒöŕķ áððš ţö ţĥé áþþ îţ ƒöļļöŵš. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮What this fork adds to the app it follows.‬`;
+    }
+    return `What this fork adds to the app it follows.`;
+  }
   function settingsForkBadge() {
     switch (currentLanguage()) {
       case "ar":
@@ -173508,6 +173541,281 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Fork‬`;
     }
     return `Fork`;
+  }
+  function settingsForkCount(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${count} ميزة`;
+          case "one":
+            return `ميزة واحدة`;
+          case "two":
+            return `ميزتان`;
+          case "few":
+            return `${count} ميزات`;
+          case "many":
+            return `${count} ميزة`;
+          default:
+            return `${count} ميزة`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} Funktion`;
+          default:
+            return `${count} Funktionen`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} función`;
+          case "many":
+            return `${count} de funciones`;
+          default:
+            return `${count} funciones`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} fonction`;
+          case "many":
+            return `${count} de fonctions`;
+          default:
+            return `${count} fonctions`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 件の機能`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `기능 ${count}개`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} funkcja`;
+          case "few":
+            return `${count} funkcje`;
+          case "many":
+            return `${count} funkcji`;
+          default:
+            return `${count} funkcji`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} recurso`;
+          case "many":
+            return `${count} de recursos`;
+          default:
+            return `${count} recursos`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} функция`;
+          case "few":
+            return `${count} функции`;
+          case "many":
+            return `${count} функций`;
+          default:
+            return `${count} функции`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} tính năng`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 项功能`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 項功能`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} ƒéáţûŕé ~~~]`;
+          default:
+            return `[${count} ƒéáţûŕéš ~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ feature‬`;
+          default:
+            return `${count}‮ features‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} feature`;
+      default:
+        return `${count} features`;
+    }
+  }
+  function settingsForkFind(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `بحث في ${count} ميزة`;
+          case "one":
+            return `بحث في ميزة واحدة`;
+          case "two":
+            return `بحث في ميزتين`;
+          case "few":
+            return `بحث في ${count} ميزات`;
+          case "many":
+            return `بحث في ${count} ميزة`;
+          default:
+            return `بحث في ${count} ميزة`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `In ${count} Funktion suchen`;
+          default:
+            return `In ${count} Funktionen suchen`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Buscar en ${count} función`;
+          case "many":
+            return `Buscar en ${count} de funciones`;
+          default:
+            return `Buscar en ${count} funciones`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Rechercher dans ${count} fonction`;
+          case "many":
+            return `Rechercher dans ${count} de fonctions`;
+          default:
+            return `Rechercher dans ${count} fonctions`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 件の機能を検索`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `기능 ${count}개에서 찾기`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Szukaj w ${count} funkcji`;
+          case "few":
+            return `Szukaj w ${count} funkcjach`;
+          case "many":
+            return `Szukaj w ${count} funkcjach`;
+          default:
+            return `Szukaj w ${count} funkcji`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Buscar em ${count} recurso`;
+          case "many":
+            return `Buscar em ${count} de recursos`;
+          default:
+            return `Buscar em ${count} recursos`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Найти в ${count} функции`;
+          case "few":
+            return `Найти в ${count} функциях`;
+          case "many":
+            return `Найти в ${count} функциях`;
+          default:
+            return `Найти в ${count} функции`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Tìm trong ${count} tính năng`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `在 ${count} 项功能中查找`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `在 ${count} 項功能中尋找`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Ƒîñð îñ ${count} ƒéáţûŕé ~~~~~~]`;
+          default:
+            return `[Ƒîñð îñ ${count} ƒéáţûŕéš ~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Find in ‬${count}‮ feature‬`;
+          default:
+            return `‮Find in ‬${count}‮ features‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Find in ${count} feature`;
+      default:
+        return `Find in ${count} features`;
+    }
+  }
+  function settingsForkNoMatch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا توجد ميزات مطابقة.`;
+      case "de":
+        return `Keine passenden Funktionen.`;
+      case "es":
+        return `Ninguna función coincide.`;
+      case "fr":
+        return `Aucune fonction correspondante.`;
+      case "ja":
+        return `一致する機能はありません。`;
+      case "ko":
+        return `일치하는 기능이 없어요.`;
+      case "pl":
+        return `Brak pasujących funkcji.`;
+      case "pt-BR":
+        return `Nenhum recurso encontrado.`;
+      case "ru":
+        return `Подходящих функций нет.`;
+      case "vi":
+        return `Không có tính năng nào phù hợp.`;
+      case "zh-Hans":
+        return `没有匹配的功能。`;
+      case "zh-Hant":
+        return `沒有相符的功能。`;
+      case "en-XA":
+        return `[Ñö ƒéáţûŕéš ɱáţçĥ. ~~~~~~]`;
+      case "ar-XB":
+        return `‮No features match.‬`;
+    }
+    return `No features match.`;
   }
   function settingsForkStar(input2) {
     const name = input2.name;
@@ -173543,6 +173851,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Star ${name}`;
   }
+  function settingsForkStarred() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المميزة بنجمة`;
+      case "de":
+        return `Mit Stern`;
+      case "es":
+        return `Con estrella`;
+      case "fr":
+        return `Avec étoile`;
+      case "ja":
+        return `スター付き`;
+      case "ko":
+        return `별표 표시됨`;
+      case "pl":
+        return `Z gwiazdką`;
+      case "pt-BR":
+        return `Com estrela`;
+      case "ru":
+        return `Со звездой`;
+      case "vi":
+        return `Đã gắn sao`;
+      case "zh-Hans":
+        return `已加星标`;
+      case "zh-Hant":
+        return `已加上星號`;
+      case "en-XA":
+        return `[Šţáŕŕéð ~~~]`;
+      case "ar-XB":
+        return `‮Starred‬`;
+    }
+    return `Starred`;
+  }
   function settingsForkUnstar(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -173576,6 +173917,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Unstar ‬${name}`;
     }
     return `Unstar ${name}`;
+  }
+  function settingsForkUpstreamBuilt() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ما بناه التطبيق الأصلي`;
+      case "de":
+        return `Was die Original-App stattdessen hat`;
+      case "es":
+        return `Lo que creó la app original`;
+      case "fr":
+        return `Ce que l’app d’origine a créé`;
+      case "ja":
+        return `元のアプリが作ったもの`;
+      case "ko":
+        return `원래 앱이 만든 것`;
+      case "pl":
+        return `Co zbudowała oryginalna aplikacja`;
+      case "pt-BR":
+        return `O que o app original criou`;
+      case "ru":
+        return `Что сделано в исходном приложении`;
+      case "vi":
+        return `Những gì ứng dụng gốc đã làm`;
+      case "zh-Hans":
+        return `原应用的做法`;
+      case "zh-Hant":
+        return `原應用程式的做法`;
+      case "en-XA":
+        return `[Ŵĥáţ ţĥé öŕîĝîñáļ áþþ ƀûîļţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮What the original app built‬`;
+    }
+    return `What the original app built`;
   }
   function settingsGeneralCustomApi() {
     switch (currentLanguage()) {
@@ -188667,39 +189041,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Nothing was saved. Try again, and if it fails again, ask your first mate to make the change.`;
   }
-  function settingsKnowledgeResize() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تغيير حجم القائمة والتفاصيل`;
-      case "de":
-        return `Breite von Liste und Inspektor ändern`;
-      case "es":
-        return `Cambiar el tamaño de la lista y el inspector`;
-      case "fr":
-        return `Redimensionner la liste et l’inspecteur`;
-      case "ja":
-        return `一覧とインスペクターの幅を調整`;
-      case "ko":
-        return `목록과 상세 보기 너비 조절`;
-      case "pl":
-        return `Zmień rozmiar listy i podglądu`;
-      case "pt-BR":
-        return `Redimensionar a lista e o inspetor`;
-      case "ru":
-        return `Изменить ширину списка и инспектора`;
-      case "vi":
-        return `Đổi kích thước danh sách và khung chi tiết`;
-      case "zh-Hans":
-        return `调整列表与检查器宽度`;
-      case "zh-Hant":
-        return `調整列表與檢閱器寬度`;
-      case "en-XA":
-        return `[Ŕéšîžé ļîšţ áñð îñšþéçţöŕ ~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Resize list and inspector‬`;
-    }
-    return `Resize list and inspector`;
-  }
   function settingsKnowledgeRetire() {
     switch (currentLanguage()) {
       case "ar":
@@ -190977,6 +191318,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Not in use. It is never picked on its own.‬`;
     }
     return `Not in use. It is never picked on its own.`;
+  }
+  function settingsListAskAboutThis() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `السؤال عن هذا`;
+      case "de":
+        return `Danach fragen`;
+      case "es":
+        return `Preguntar sobre esto`;
+      case "fr":
+        return `Poser une question à ce sujet`;
+      case "ja":
+        return `これについて質問`;
+      case "ko":
+        return `이것에 대해 묻기`;
+      case "pl":
+        return `Zapytaj o to`;
+      case "pt-BR":
+        return `Perguntar sobre isto`;
+      case "ru":
+        return `Спросить об этом`;
+      case "vi":
+        return `Hỏi về mục này`;
+      case "zh-Hans":
+        return `就此提问`;
+      case "zh-Hant":
+        return `詢問這項`;
+      case "en-XA":
+        return `[Åšķ áƀöûţ ţĥîš ~~~~~]`;
+      case "ar-XB":
+        return `‮Ask about this‬`;
+    }
+    return `Ask about this`;
+  }
+  function settingsListResize() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير عرض القائمة`;
+      case "de":
+        return `Breite der Liste ändern`;
+      case "es":
+        return `Cambiar el ancho de la lista`;
+      case "fr":
+        return `Redimensionner la liste`;
+      case "ja":
+        return `一覧の幅を調整`;
+      case "ko":
+        return `목록 너비 조절`;
+      case "pl":
+        return `Zmień szerokość listy`;
+      case "pt-BR":
+        return `Redimensionar a lista`;
+      case "ru":
+        return `Изменить ширину списка`;
+      case "vi":
+        return `Đổi độ rộng danh sách`;
+      case "zh-Hans":
+        return `调整列表宽度`;
+      case "zh-Hant":
+        return `調整列表寬度`;
+      case "en-XA":
+        return `[Ŕéšîžé ţĥé ļîšţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Resize the list‬`;
+    }
+    return `Resize the list`;
   }
   function settingsLiveVoiceActions() {
     switch (currentLanguage()) {
@@ -201371,6 +201778,127 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Couldn't be read in full: ${why}`;
   }
+  function settingsProgramsCount(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${count} برنامج`;
+          case "one":
+            return `برنامج واحد`;
+          case "two":
+            return `برنامجان`;
+          case "few":
+            return `${count} برامج`;
+          case "many":
+            return `${count} برنامجًا`;
+          default:
+            return `${count} برنامج`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} Programm`;
+          default:
+            return `${count} Programme`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} programa`;
+          case "many":
+            return `${count} de programas`;
+          default:
+            return `${count} programas`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} programme`;
+          case "many":
+            return `${count} de programmes`;
+          default:
+            return `${count} programmes`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 件のプログラム`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `프로그램 ${count}개`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} program`;
+          case "few":
+            return `${count} programy`;
+          case "many":
+            return `${count} programów`;
+          default:
+            return `${count} programu`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} programa`;
+          case "many":
+            return `${count} de programas`;
+          default:
+            return `${count} programas`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} программа`;
+          case "few":
+            return `${count} программы`;
+          case "many":
+            return `${count} программ`;
+          default:
+            return `${count} программы`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} chương trình`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 个程序`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 個程式`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} þŕöĝŕáɱ ~~~]`;
+          default:
+            return `[${count} þŕöĝŕáɱš ~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ program‬`;
+          default:
+            return `${count}‮ programs‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} program`;
+      default:
+        return `${count} programs`;
+    }
+  }
   function settingsProgramsFailed(input2) {
     const time2 = input2.time;
     switch (currentLanguage()) {
@@ -201404,39 +201932,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Couldn't read the list at ‬${time2}‮.‬`;
     }
     return `Couldn't read the list at ${time2}.`;
-  }
-  function settingsProgramsFilter() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تصفية البرامج`;
-      case "de":
-        return `Programme filtern`;
-      case "es":
-        return `Filtrar programas`;
-      case "fr":
-        return `Filtrer les programmes`;
-      case "ja":
-        return `プログラムを絞り込む`;
-      case "ko":
-        return `프로그램 필터`;
-      case "pl":
-        return `Filtruj programy`;
-      case "pt-BR":
-        return `Filtrar programas`;
-      case "ru":
-        return `Фильтр программ`;
-      case "vi":
-        return `Lọc chương trình`;
-      case "zh-Hans":
-        return `筛选程序`;
-      case "zh-Hant":
-        return `篩選程式`;
-      case "en-XA":
-        return `[Ƒîļţéŕ þŕöĝŕáɱš ~~~~~]`;
-      case "ar-XB":
-        return `‮Filter programs‬`;
-    }
-    return `Filter programs`;
   }
   function settingsProgramsFind(input2) {
     const count = formatNumber(input2.count);
@@ -201558,39 +202053,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       default:
         return `Find in ${count} programs`;
     }
-  }
-  function settingsProgramsFine() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `لا شيء يحتاج إلى نظر`;
-      case "de":
-        return `Nichts zu prüfen`;
-      case "es":
-        return `Nada que revisar`;
-      case "fr":
-        return `Rien à vérifier`;
-      case "ja":
-        return `確認が必要な点はありません`;
-      case "ko":
-        return `확인할 것 없음`;
-      case "pl":
-        return `Nic do sprawdzenia`;
-      case "pt-BR":
-        return `Nada para verificar`;
-      case "ru":
-        return `Проверять нечего`;
-      case "vi":
-        return `Không có gì cần xem`;
-      case "zh-Hans":
-        return `无需查看`;
-      case "zh-Hant":
-        return `無需查看`;
-      case "en-XA":
-        return `[Ñöţĥîñĝ ţö ļööķ áţ ~~~~~~]`;
-      case "ar-XB":
-        return `‮Nothing to look at‬`;
-    }
-    return `Nothing to look at`;
   }
   function settingsProgramsLastRead(input2) {
     const age = input2.age;
@@ -201792,6 +202254,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Next run`;
   }
+  function settingsProgramsNextToRun() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التالية في التشغيل`;
+      case "de":
+        return `Laufen als Nächstes`;
+      case "es":
+        return `Próximos en ejecutarse`;
+      case "fr":
+        return `Prochains à s’exécuter`;
+      case "ja":
+        return `次に実行`;
+      case "ko":
+        return `다음에 실행`;
+      case "pl":
+        return `Uruchomią się następne`;
+      case "pt-BR":
+        return `Próximos a executar`;
+      case "ru":
+        return `Запустятся следующими`;
+      case "vi":
+        return `Sắp chạy`;
+      case "zh-Hans":
+        return `即将运行`;
+      case "zh-Hant":
+        return `即將執行`;
+      case "en-XA":
+        return `[Ñéẋţ ţö ŕûñ ~~~~]`;
+      case "ar-XB":
+        return `‮Next to run‬`;
+    }
+    return `Next to run`;
+  }
   function settingsProgramsNoMatch() {
     switch (currentLanguage()) {
       case "ar":
@@ -201956,6 +202451,127 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮nothing to look at‬`;
     }
     return `nothing to look at`;
+  }
+  function settingsProgramsOnComputers(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `على ${count} حاسوب.`;
+          case "one":
+            return `على حاسوب واحد.`;
+          case "two":
+            return `على حاسوبين.`;
+          case "few":
+            return `على ${count} حواسيب.`;
+          case "many":
+            return `على ${count} حاسوبًا.`;
+          default:
+            return `على ${count} حاسوب.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Auf ${count} Computer.`;
+          default:
+            return `Auf ${count} Computern.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `En ${count} computadora.`;
+          case "many":
+            return `En ${count} de computadoras.`;
+          default:
+            return `En ${count} computadoras.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Sur ${count} ordinateur.`;
+          case "many":
+            return `Sur ${count} d’ordinateurs.`;
+          default:
+            return `Sur ${count} ordinateurs.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 台のコンピューター。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `컴퓨터 ${count}대.`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Na ${count} komputerze.`;
+          case "few":
+            return `Na ${count} komputerach.`;
+          case "many":
+            return `Na ${count} komputerach.`;
+          default:
+            return `Na ${count} komputera.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Em ${count} computador.`;
+          case "many":
+            return `Em ${count} de computadores.`;
+          default:
+            return `Em ${count} computadores.`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `На ${count} компьютере.`;
+          case "few":
+            return `На ${count} компьютерах.`;
+          case "many":
+            return `На ${count} компьютерах.`;
+          default:
+            return `На ${count} компьютера.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Trên ${count} máy tính.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `分布在 ${count} 台电脑上。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `分佈在 ${count} 台電腦上。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Öñ ${count} çöɱþûţéŕ. ~~~~~]`;
+          default:
+            return `[Öñ ${count} çöɱþûţéŕš. ~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮On ‬${count}‮ computer.‬`;
+          default:
+            return `‮On ‬${count}‮ computers.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `On ${count} computer.`;
+      default:
+        return `On ${count} computers.`;
+    }
   }
   function settingsProgramsParts() {
     switch (currentLanguage()) {
@@ -279107,9 +279723,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsForgeThisMacRole,
     settingsForgeTryAgain,
     settingsForgeUnreachable,
+    settingsForkAbout,
     settingsForkBadge,
+    settingsForkCount,
+    settingsForkFind,
+    settingsForkNoMatch,
     settingsForkStar,
+    settingsForkStarred,
     settingsForkUnstar,
+    settingsForkUpstreamBuilt,
     settingsGeneralCustomApi,
     settingsGeneralDictation,
     settingsGeneralDictationDescription,
@@ -279522,7 +280144,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsKnowledgeRefusedClosedTask,
     settingsKnowledgeRefusedNoTask,
     settingsKnowledgeRefusedOther,
-    settingsKnowledgeResize,
     settingsKnowledgeRetire,
     settingsKnowledgeRetireAsk,
     settingsKnowledgeRuleText,
@@ -279591,6 +280212,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsLevelsTurnOffLabel,
     settingsLevelsUsedAt,
     settingsLevelsUsedNone,
+    settingsListAskAboutThis,
+    settingsListResize,
     settingsLiveVoiceActions,
     settingsLiveVoiceAddKey,
     settingsLiveVoiceCannotCall,
@@ -279890,21 +280513,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProgramsCommand,
     settingsProgramsComputerNotRead,
     settingsProgramsComputerUnread,
+    settingsProgramsCount,
     settingsProgramsFailed,
-    settingsProgramsFilter,
     settingsProgramsFind,
-    settingsProgramsFine,
     settingsProgramsLastRead,
     settingsProgramsLastRun,
     settingsProgramsLastSeen,
     settingsProgramsLog,
     settingsProgramsNeverRead,
     settingsProgramsNextRun,
+    settingsProgramsNextToRun,
     settingsProgramsNoMatch,
     settingsProgramsNoneListed,
     settingsProgramsNotReadYet,
     settingsProgramsNotRunning,
     settingsProgramsNothingToLookAt,
+    settingsProgramsOnComputers,
     settingsProgramsParts,
     settingsProgramsProject,
     settingsProgramsPurpose,
@@ -286523,9 +287147,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsForgeThisMacRole": [],
     "settingsForgeTryAgain": [],
     "settingsForgeUnreachable": ["host"],
+    "settingsForkAbout": [],
     "settingsForkBadge": [],
+    "settingsForkCount": ["count"],
+    "settingsForkFind": ["count"],
+    "settingsForkNoMatch": [],
     "settingsForkStar": ["name"],
+    "settingsForkStarred": [],
     "settingsForkUnstar": ["name"],
+    "settingsForkUpstreamBuilt": [],
     "settingsGeneralCustomApi": [],
     "settingsGeneralDictation": [],
     "settingsGeneralDictationDescription": ["place"],
@@ -286938,7 +287568,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsKnowledgeRefusedClosedTask": ["task"],
     "settingsKnowledgeRefusedNoTask": ["task"],
     "settingsKnowledgeRefusedOther": [],
-    "settingsKnowledgeResize": [],
     "settingsKnowledgeRetire": [],
     "settingsKnowledgeRetireAsk": [],
     "settingsKnowledgeRuleText": [],
@@ -287007,6 +287636,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsLevelsTurnOffLabel": ["model"],
     "settingsLevelsUsedAt": ["levels"],
     "settingsLevelsUsedNone": [],
+    "settingsListAskAboutThis": [],
+    "settingsListResize": [],
     "settingsLiveVoiceActions": [],
     "settingsLiveVoiceAddKey": [],
     "settingsLiveVoiceCannotCall": [],
@@ -287306,21 +287937,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProgramsCommand": [],
     "settingsProgramsComputerNotRead": [],
     "settingsProgramsComputerUnread": ["why"],
+    "settingsProgramsCount": ["count"],
     "settingsProgramsFailed": ["time"],
-    "settingsProgramsFilter": [],
     "settingsProgramsFind": ["count"],
-    "settingsProgramsFine": [],
     "settingsProgramsLastRead": ["age"],
     "settingsProgramsLastRun": [],
     "settingsProgramsLastSeen": ["time"],
     "settingsProgramsLog": [],
     "settingsProgramsNeverRead": [],
     "settingsProgramsNextRun": [],
+    "settingsProgramsNextToRun": [],
     "settingsProgramsNoMatch": [],
     "settingsProgramsNoneListed": [],
     "settingsProgramsNotReadYet": [],
     "settingsProgramsNotRunning": [],
     "settingsProgramsNothingToLookAt": [],
+    "settingsProgramsOnComputers": ["count"],
     "settingsProgramsParts": [],
     "settingsProgramsProject": [],
     "settingsProgramsPurpose": [],

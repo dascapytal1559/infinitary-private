@@ -1,0 +1,57 @@
+/* The edge between a list and its open entry (ListDivider.tsx): a 13px strip
+   to press, centered on the edge, in a grid column 0px wide. Its grip always
+   shows, so the edge reads as one that moves; under the pointer, the keyboard
+   or a drag the edge and the grip take the accent. */
+[data-list-divider] {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 13px;
+  margin-inline-start: -7px;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+[data-list-divider]::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 6px;
+  width: 1px;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+[data-list-divider]::after {
+  content: "";
+  position: relative;
+  width: 4px;
+  height: 32px;
+  border-radius: var(--radius-pill);
+  background: var(--fg-3);
+  opacity: 0.55;
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out);
+}
+[data-list-divider]:is(:hover, :focus-visible, [data-dragging])::before {
+  opacity: 1;
+}
+[data-list-divider]:is(:hover, :focus-visible, [data-dragging])::after {
+  background: var(--accent);
+  opacity: 1;
+}
+[data-list-divider]:focus-visible {
+  box-shadow: none;
+}
+[data-list-divider]:focus-visible::after {
+  box-shadow: var(--focus-ring);
+}
+/* Every row the pointer crosses keeps the drag's cursor, and nothing is selected. */
+:has(> [data-list-divider][data-dragging]) {
+  user-select: none;
+}
+:has(> [data-list-divider][data-dragging]) * {
+  cursor: col-resize;
+}

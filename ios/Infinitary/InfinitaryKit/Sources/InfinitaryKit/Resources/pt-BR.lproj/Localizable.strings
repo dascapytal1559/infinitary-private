@@ -5767,9 +5767,13 @@
 "settingsForgeThisMacRole" = "este computador · abre, verifica e mescla solicitações de pull";
 "settingsForgeTryAgain" = "Tentar de novo";
 "settingsForgeUnreachable" = "Não foi possível alcançar o %1$@ - tente de novo.";
+"settingsForkAbout" = "O que este fork acrescenta ao app que ele segue.";
 "settingsForkBadge" = "Fork";
+"settingsForkNoMatch" = "Nenhum recurso encontrado.";
 "settingsForkStar" = "Marcar %1$@ com estrela";
+"settingsForkStarred" = "Com estrela";
 "settingsForkUnstar" = "Remover estrela de %1$@";
+"settingsForkUpstreamBuilt" = "O que o app original criou";
 "settingsGeneralCustomApi" = "API personalizada";
 "settingsGeneralDictation" = "Ditado";
 "settingsGeneralDictationDescription" = "Pressione ou segure a tecla para falar em vez de digitar, com transcrição em %1$@. Desligado deixa a tecla e o microfone para outros apps.";
@@ -6167,7 +6171,6 @@
 "settingsKnowledgeRefusedClosedTask" = "Nada foi salvo: %1$@ já está fechada. Digite uma tarefa aberta em “Manter até a tarefa fechar” ou limpe o campo para manter a regra até você aposentá-la.";
 "settingsKnowledgeRefusedNoTask" = "Nada foi salvo: a tarefa %1$@ não existe. Digite uma tarefa aberta em “Manter até a tarefa fechar” ou limpe o campo para manter a regra até você aposentá-la.";
 "settingsKnowledgeRefusedOther" = "Nada foi salvo. Tente de novo e, se falhar outra vez, peça ao seu imediato para fazer a alteração.";
-"settingsKnowledgeResize" = "Redimensionar a lista e o inspetor";
 "settingsKnowledgeRetire" = "Aposentar";
 "settingsKnowledgeRetireAsk" = "Aposentar esta regra? A tripulação deixa de lê-la; o histórico permanece.";
 "settingsKnowledgeRuleText" = "Regra (markdown)";
@@ -6236,6 +6239,8 @@
 "settingsLevelsTurnOffLabel" = "Desafixar %1$@";
 "settingsLevelsUsedAt" = "Executa %1$@.";
 "settingsLevelsUsedNone" = "Sem uso. Nunca é escolhido sozinho.";
+"settingsListAskAboutThis" = "Perguntar sobre isto";
+"settingsListResize" = "Redimensionar a lista";
 "settingsLiveVoiceActions" = "Ações da voz ao vivo";
 "settingsLiveVoiceAddKey" = "Adicionar uma chave do Gemini";
 "settingsLiveVoiceCannotCall" = "não consegue manter uma ligação";
@@ -6531,14 +6536,13 @@
 "settingsProgramsComputerNotRead" = "Não foi possível ler por completo";
 "settingsProgramsComputerUnread" = "Não foi possível ler por completo: %1$@";
 "settingsProgramsFailed" = "Não foi possível ler a lista (%1$@).";
-"settingsProgramsFilter" = "Filtrar programas";
-"settingsProgramsFine" = "Nada para verificar";
 "settingsProgramsLastRead" = "Última leitura %1$@.";
 "settingsProgramsLastRun" = "Última execução";
 "settingsProgramsLastSeen" = "Visto por último: %1$@";
 "settingsProgramsLog" = "Log";
 "settingsProgramsNeverRead" = "Nunca lido";
 "settingsProgramsNextRun" = "Próxima execução";
+"settingsProgramsNextToRun" = "Próximos a executar";
 "settingsProgramsNoMatch" = "Nenhum programa encontrado.";
 "settingsProgramsNoneListed" = "Nenhum programa na lista.";
 "settingsProgramsNotReadYet" = "Ainda não lido";

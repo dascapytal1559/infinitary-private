@@ -7150,9 +7150,25 @@
     <string name="settingsForgeThisMacRole">ten komputer · otwiera, sprawdza i scala pull requesty</string>
     <string name="settingsForgeTryAgain">Spróbuj ponownie</string>
     <string name="settingsForgeUnreachable">Nie udało się połączyć z serwisem %1$s – spróbuj ponownie.</string>
+    <string name="settingsForkAbout">Co ten fork dodaje do aplikacji, za którą podąża.</string>
     <string name="settingsForkBadge">Fork</string>
+    <plurals name="settingsForkCount">
+        <item quantity="one">%1$s funkcja</item>
+        <item quantity="few">%1$s funkcje</item>
+        <item quantity="many">%1$s funkcji</item>
+        <item quantity="other">%1$s funkcji</item>
+    </plurals>
+    <plurals name="settingsForkFind">
+        <item quantity="one">Szukaj w %1$s funkcji</item>
+        <item quantity="few">Szukaj w %1$s funkcjach</item>
+        <item quantity="many">Szukaj w %1$s funkcjach</item>
+        <item quantity="other">Szukaj w %1$s funkcji</item>
+    </plurals>
+    <string name="settingsForkNoMatch">Brak pasujących funkcji.</string>
     <string name="settingsForkStar">Oznacz gwiazdką: %1$s</string>
+    <string name="settingsForkStarred">Z gwiazdką</string>
     <string name="settingsForkUnstar">Usuń gwiazdkę: %1$s</string>
+    <string name="settingsForkUpstreamBuilt">Co zbudowała oryginalna aplikacja</string>
     <string name="settingsGeneralCustomApi">Własne API</string>
     <string name="settingsGeneralDictation">Dyktowanie</string>
     <string name="settingsGeneralDictationDescription">Naciśnij lub przytrzymaj klawisz, aby mówić zamiast pisać; mowę zamienia na tekst %1$s. Po wyłączeniu klawisz i mikrofon zostają dla innych aplikacji.</string>
@@ -7640,7 +7656,6 @@
     <string name="settingsKnowledgeRefusedClosedTask">Nic nie zapisano: zadanie %1$s jest już zamknięte. Wpisz klucz otwartego zadania w polu „Obowiązuje do zamknięcia zadania” albo wyczyść je, by reguła obowiązywała do jej wycofania.</string>
     <string name="settingsKnowledgeRefusedNoTask">Nic nie zapisano: nie ma zadania %1$s. Wpisz klucz otwartego zadania w polu „Obowiązuje do zamknięcia zadania” albo wyczyść je, by reguła obowiązywała do jej wycofania.</string>
     <string name="settingsKnowledgeRefusedOther">Nic nie zapisano. Spróbuj ponownie, a jeśli znów się nie uda, poproś pierwszego oficera o wprowadzenie zmiany.</string>
-    <string name="settingsKnowledgeResize">Zmień rozmiar listy i podglądu</string>
     <string name="settingsKnowledgeRetire">Wycofaj</string>
     <string name="settingsKnowledgeRetireAsk">Wycofać tę regułę? Załoga przestanie ją czytać; jej historia zostaje.</string>
     <string name="settingsKnowledgeRuleText">Reguła (markdown)</string>
@@ -7709,6 +7724,8 @@
     <string name="settingsLevelsTurnOffLabel">Odepnij model %1$s</string>
     <string name="settingsLevelsUsedAt">Obsługuje: %1$s.</string>
     <string name="settingsLevelsUsedNone">Nieużywany. Nigdy nie jest wybierany samoczynnie.</string>
+    <string name="settingsListAskAboutThis">Zapytaj o to</string>
+    <string name="settingsListResize">Zmień szerokość listy</string>
     <string name="settingsLiveVoiceActions">Działania głosu na żywo</string>
     <string name="settingsLiveVoiceAddKey">Dodaj klucz Gemini</string>
     <string name="settingsLiveVoiceCannotCall">nie obsługuje połączeń</string>
@@ -8033,26 +8050,37 @@
     <string name="settingsProgramsCommand">Co działa</string>
     <string name="settingsProgramsComputerNotRead">Nie udało się odczytać w całości</string>
     <string name="settingsProgramsComputerUnread">Nie udało się odczytać w całości: %1$s</string>
+    <plurals name="settingsProgramsCount">
+        <item quantity="one">%1$s program</item>
+        <item quantity="few">%1$s programy</item>
+        <item quantity="many">%1$s programów</item>
+        <item quantity="other">%1$s programu</item>
+    </plurals>
     <string name="settingsProgramsFailed">Nie udało się odczytać listy (%1$s).</string>
-    <string name="settingsProgramsFilter">Filtruj programy</string>
     <plurals name="settingsProgramsFind">
         <item quantity="one">Szukaj w %1$s programie</item>
         <item quantity="few">Szukaj w %1$s programach</item>
         <item quantity="many">Szukaj w %1$s programach</item>
         <item quantity="other">Szukaj w %1$s programu</item>
     </plurals>
-    <string name="settingsProgramsFine">Nic do sprawdzenia</string>
     <string name="settingsProgramsLastRead">Ostatni odczyt: %1$s.</string>
     <string name="settingsProgramsLastRun">Ostatnie uruchomienie</string>
     <string name="settingsProgramsLastSeen">Ostatnio widziano: %1$s</string>
     <string name="settingsProgramsLog">Dziennik</string>
     <string name="settingsProgramsNeverRead">Nigdy nie odczytano</string>
     <string name="settingsProgramsNextRun">Następne uruchomienie</string>
+    <string name="settingsProgramsNextToRun">Uruchomią się następne</string>
     <string name="settingsProgramsNoMatch">Brak pasujących programów.</string>
     <string name="settingsProgramsNoneListed">Na liście nie ma programów.</string>
     <string name="settingsProgramsNotReadYet">Jeszcze nie odczytano</string>
     <string name="settingsProgramsNotRunning">Nie działa</string>
     <string name="settingsProgramsNothingToLookAt">nic do sprawdzenia</string>
+    <plurals name="settingsProgramsOnComputers">
+        <item quantity="one">Na %1$s komputerze.</item>
+        <item quantity="few">Na %1$s komputerach.</item>
+        <item quantity="many">Na %1$s komputerach.</item>
+        <item quantity="other">Na %1$s komputera.</item>
+    </plurals>
     <string name="settingsProgramsParts">Części</string>
     <string name="settingsProgramsProject">Projekt</string>
     <string name="settingsProgramsPurpose">Do czego służy</string>

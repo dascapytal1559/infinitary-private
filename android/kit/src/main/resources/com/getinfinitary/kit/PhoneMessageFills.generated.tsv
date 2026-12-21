@@ -5996,9 +5996,15 @@ settingsForgeStarting
 settingsForgeThisMacRole		
 settingsForgeTryAgain		
 settingsForgeUnreachable	host	
+settingsForkAbout		
 settingsForkBadge		
+settingsForkCount	count	count
+settingsForkFind	count	count
+settingsForkNoMatch		
 settingsForkStar	name	
+settingsForkStarred		
 settingsForkUnstar	name	
+settingsForkUpstreamBuilt		
 settingsGeneralCustomApi		
 settingsGeneralDictation		
 settingsGeneralDictationDescription	place	
@@ -6411,7 +6417,6 @@ settingsKnowledgeRefusedChanged
 settingsKnowledgeRefusedClosedTask	task	
 settingsKnowledgeRefusedNoTask	task	
 settingsKnowledgeRefusedOther		
-settingsKnowledgeResize		
 settingsKnowledgeRetire		
 settingsKnowledgeRetireAsk		
 settingsKnowledgeRuleText		
@@ -6480,6 +6485,8 @@ settingsLevelsTurnOff
 settingsLevelsTurnOffLabel	model	
 settingsLevelsUsedAt	levels	
 settingsLevelsUsedNone		
+settingsListAskAboutThis		
+settingsListResize		
 settingsLiveVoiceActions		
 settingsLiveVoiceAddKey		
 settingsLiveVoiceCannotCall		
@@ -6779,21 +6786,22 @@ settingsProgramsAsk
 settingsProgramsCommand		
 settingsProgramsComputerNotRead		
 settingsProgramsComputerUnread	why	
+settingsProgramsCount	count	count
 settingsProgramsFailed	time	
-settingsProgramsFilter		
 settingsProgramsFind	count	count
-settingsProgramsFine		
 settingsProgramsLastRead	age	
 settingsProgramsLastRun		
 settingsProgramsLastSeen	time	
 settingsProgramsLog		
 settingsProgramsNeverRead		
 settingsProgramsNextRun		
+settingsProgramsNextToRun		
 settingsProgramsNoMatch		
 settingsProgramsNoneListed		
 settingsProgramsNotReadYet		
 settingsProgramsNotRunning		
 settingsProgramsNothingToLookAt		
+settingsProgramsOnComputers	count	count
 settingsProgramsParts		
 settingsProgramsProject		
 settingsProgramsPurpose		

@@ -4603,6 +4603,46 @@
       <string>%1$ld компьютера</string>
     </dict>
   </dict>
+  <key>settingsForkCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld функция</string>
+      <key>few</key>
+      <string>%1$ld функции</string>
+      <key>many</key>
+      <string>%1$ld функций</string>
+      <key>other</key>
+      <string>%1$ld функции</string>
+    </dict>
+  </dict>
+  <key>settingsForkFind</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Найти в %1$ld функции</string>
+      <key>few</key>
+      <string>Найти в %1$ld функциях</string>
+      <key>many</key>
+      <string>Найти в %1$ld функциях</string>
+      <key>other</key>
+      <string>Найти в %1$ld функции</string>
+    </dict>
+  </dict>
   <key>settingsGeneralKeptFilesHeld</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -5003,6 +5043,26 @@
       <string>включено: %1$ld</string>
     </dict>
   </dict>
+  <key>settingsProgramsCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld программа</string>
+      <key>few</key>
+      <string>%1$ld программы</string>
+      <key>many</key>
+      <string>%1$ld программ</string>
+      <key>other</key>
+      <string>%1$ld программы</string>
+    </dict>
+  </dict>
   <key>settingsProgramsFind</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -5021,6 +5081,26 @@
       <string>Найти в %1$ld программах</string>
       <key>other</key>
       <string>Найти в %1$ld программы</string>
+    </dict>
+  </dict>
+  <key>settingsProgramsOnComputers</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>На %1$ld компьютере.</string>
+      <key>few</key>
+      <string>На %1$ld компьютерах.</string>
+      <key>many</key>
+      <string>На %1$ld компьютерах.</string>
+      <key>other</key>
+      <string>На %1$ld компьютера.</string>
     </dict>
   </dict>
   <key>settingsProgramsToLookAtCount</key>
