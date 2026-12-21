@@ -85,7 +85,7 @@ public enum PhoneKnowledgeOpen: Hashable, Sendable {
     case entry(String, revision: Int?)
 
     /// The width in points under which the browser draws its list or its inspector, never both (`NARROW_PX` in
-    /// src/panels/knowledge/browser.tsx).
+    /// src/panels/knowledge/cards/browser.tsx).
     public static let sideBySide = 720.0
 
     /// The item that opens Settings → Knowledge here.
