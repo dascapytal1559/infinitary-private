@@ -1096,6 +1096,7 @@
   "settingsGeneralNotifyEvery": "Todas las tarjetas",
   "settingsGeneralNotifyOff": "Desactivado",
   "settingsGeneralNotifyPriority": "Solo tarjetas con prioridad",
+  "settingsGeneralNotifyRefused": "macOS bloquea las notificaciones de Infinitary en esta computadora. Activa Permitir notificaciones en Configuración del Sistema, en Notificaciones, Infinitary.",
   "settingsGeneralPurge": "Eliminar los datos de las tareas",
   "settingsGeneralPurgeButton": "Eliminar",
   "settingsGeneralPurgeConfirm": "Confirmar la eliminación",

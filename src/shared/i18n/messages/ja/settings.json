@@ -1058,6 +1058,7 @@
   "settingsGeneralNotifyEvery": "すべてのカード",
   "settingsGeneralNotifyOff": "オフ",
   "settingsGeneralNotifyPriority": "最優先カードのみ",
+  "settingsGeneralNotifyRefused": "macOS がこのコンピューターで Infinitary の通知をブロックしています。システム設定の「通知」>「Infinitary」で「通知を許可」をオンにしてください。",
   "settingsGeneralPurge": "タスクのデータを消去",
   "settingsGeneralPurgeButton": "消去",
   "settingsGeneralPurgeConfirm": "消去を確定",

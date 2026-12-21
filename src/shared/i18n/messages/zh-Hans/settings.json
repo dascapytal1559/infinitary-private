@@ -1058,6 +1058,7 @@
   "settingsGeneralNotifyEvery": "所有卡片",
   "settingsGeneralNotifyOff": "关闭",
   "settingsGeneralNotifyPriority": "仅优先卡片",
+  "settingsGeneralNotifyRefused": "macOS 正在这台电脑上阻止 Infinitary 的通知。请在“系统设置”的“通知”›“Infinitary”中开启“允许通知”。",
   "settingsGeneralPurge": "清除任务数据",
   "settingsGeneralPurgeButton": "清除",
   "settingsGeneralPurgeConfirm": "确认清除",

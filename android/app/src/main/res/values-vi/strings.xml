@@ -6419,6 +6419,7 @@
     <string name="settingsGeneralNotifyEvery">Mọi thẻ</string>
     <string name="settingsGeneralNotifyOff">Tắt</string>
     <string name="settingsGeneralNotifyPriority">Chỉ thẻ ưu tiên</string>
+    <string name="settingsGeneralNotifyRefused">macOS đang chặn thông báo của Infinitary trên máy tính này. Hãy bật Cho phép thông báo trong Cài đặt hệ thống, mục Thông báo, Infinitary.</string>
     <string name="settingsGeneralPurge">Xóa sạch dữ liệu tác vụ</string>
     <string name="settingsGeneralPurgeButton">Xóa sạch</string>
     <string name="settingsGeneralPurgeConfirm">Xác nhận xóa sạch</string>

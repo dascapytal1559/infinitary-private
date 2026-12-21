@@ -5723,6 +5723,7 @@
 "settingsGeneralNotifyEvery" = "Jede Karte";
 "settingsGeneralNotifyOff" = "Aus";
 "settingsGeneralNotifyPriority" = "Nur Karten mit Priorität";
+"settingsGeneralNotifyRefused" = "macOS blockiert die Mitteilungen von Infinitary auf diesem Computer. Schalte in den Systemeinstellungen unter Mitteilungen, Infinitary die Option „Mitteilungen erlauben“ ein.";
 "settingsGeneralPurge" = "Aufgabendaten endgültig löschen";
 "settingsGeneralPurgeButton" = "Endgültig löschen";
 "settingsGeneralPurgeConfirm" = "Löschen bestätigen";

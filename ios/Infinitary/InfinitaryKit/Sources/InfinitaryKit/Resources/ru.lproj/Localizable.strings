@@ -5723,6 +5723,7 @@
 "settingsGeneralNotifyEvery" = "Все карточки";
 "settingsGeneralNotifyOff" = "Выкл.";
 "settingsGeneralNotifyPriority" = "Только приоритетные карточки";
+"settingsGeneralNotifyRefused" = "macOS блокирует уведомления Infinitary на этом компьютере. Включите «Допуск уведомлений» в Системных настройках › Уведомления › Infinitary.";
 "settingsGeneralPurge" = "Безвозвратно удалить данные задач";
 "settingsGeneralPurgeButton" = "Удалить безвозвратно";
 "settingsGeneralPurgeConfirm" = "Подтвердить удаление";

@@ -5723,6 +5723,7 @@
 "settingsGeneralNotifyEvery" = "Mọi thẻ";
 "settingsGeneralNotifyOff" = "Tắt";
 "settingsGeneralNotifyPriority" = "Chỉ thẻ ưu tiên";
+"settingsGeneralNotifyRefused" = "macOS đang chặn thông báo của Infinitary trên máy tính này. Hãy bật Cho phép thông báo trong Cài đặt hệ thống, mục Thông báo, Infinitary.";
 "settingsGeneralPurge" = "Xóa sạch dữ liệu tác vụ";
 "settingsGeneralPurgeButton" = "Xóa sạch";
 "settingsGeneralPurgeConfirm" = "Xác nhận xóa sạch";

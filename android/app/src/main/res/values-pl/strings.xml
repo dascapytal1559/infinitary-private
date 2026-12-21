@@ -7112,6 +7112,7 @@
     <string name="settingsGeneralNotifyEvery">Każda karta</string>
     <string name="settingsGeneralNotifyOff">Wyłączone</string>
     <string name="settingsGeneralNotifyPriority">Tylko karty priorytetowe</string>
+    <string name="settingsGeneralNotifyRefused">macOS blokuje powiadomienia Infinitary na tym komputerze. Włącz opcję „Włącz powiadomienia” w Ustawieniach systemowych, w sekcji Powiadomienia, Infinitary.</string>
     <string name="settingsGeneralPurge">Usuń trwale dane zadań</string>
     <string name="settingsGeneralPurgeButton">Usuń trwale</string>
     <string name="settingsGeneralPurgeConfirm">Potwierdź trwałe usunięcie</string>

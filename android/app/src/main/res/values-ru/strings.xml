@@ -7112,6 +7112,7 @@
     <string name="settingsGeneralNotifyEvery">Все карточки</string>
     <string name="settingsGeneralNotifyOff">Выкл.</string>
     <string name="settingsGeneralNotifyPriority">Только приоритетные карточки</string>
+    <string name="settingsGeneralNotifyRefused">macOS блокирует уведомления Infinitary на этом компьютере. Включите «Допуск уведомлений» в Системных настройках › Уведомления › Infinitary.</string>
     <string name="settingsGeneralPurge">Безвозвратно удалить данные задач</string>
     <string name="settingsGeneralPurgeButton">Удалить безвозвратно</string>
     <string name="settingsGeneralPurgeConfirm">Подтвердить удаление</string>

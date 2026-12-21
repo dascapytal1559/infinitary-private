@@ -5723,6 +5723,7 @@
 "settingsGeneralNotifyEvery" = "Every card";
 "settingsGeneralNotifyOff" = "Off";
 "settingsGeneralNotifyPriority" = "Priority cards only";
+"settingsGeneralNotifyRefused" = "macOS is blocking Infinitary's notifications on this computer. Turn on Allow notifications in System Settings, under Notifications, Infinitary.";
 "settingsGeneralPurge" = "Purge task data";
 "settingsGeneralPurgeButton" = "Purge";
 "settingsGeneralPurgeConfirm" = "Confirm purge";

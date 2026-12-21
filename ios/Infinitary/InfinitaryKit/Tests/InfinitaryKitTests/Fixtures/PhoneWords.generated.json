@@ -5015,6 +5015,7 @@
   {"said":{"m":"settingsGeneralNotifyEvery"},"words":"Every card"},
   {"said":{"m":"settingsGeneralNotifyOff"},"words":"Off"},
   {"said":{"m":"settingsGeneralNotifyPriority"},"words":"Priority cards only"},
+  {"said":{"m":"settingsGeneralNotifyRefused"},"words":"macOS is blocking Infinitary's notifications on this computer. Turn on Allow notifications in System Settings, under Notifications, Infinitary."},
   {"said":{"m":"settingsGeneralPurge"},"words":"Purge task data"},
   {"said":{"m":"settingsGeneralPurgeButton"},"words":"Purge"},
   {"said":{"m":"settingsGeneralPurgeConfirm"},"words":"Confirm purge"},

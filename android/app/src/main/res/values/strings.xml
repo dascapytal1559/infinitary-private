@@ -6650,6 +6650,7 @@
     <string name="settingsGeneralNotifyEvery">Every card</string>
     <string name="settingsGeneralNotifyOff">Off</string>
     <string name="settingsGeneralNotifyPriority">Priority cards only</string>
+    <string name="settingsGeneralNotifyRefused">macOS is blocking Infinitary\'s notifications on this computer. Turn on Allow notifications in System Settings, under Notifications, Infinitary.</string>
     <string name="settingsGeneralPurge">Purge task data</string>
     <string name="settingsGeneralPurgeButton">Purge</string>
     <string name="settingsGeneralPurgeConfirm">Confirm purge</string>

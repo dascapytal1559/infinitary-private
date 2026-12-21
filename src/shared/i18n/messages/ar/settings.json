@@ -1153,6 +1153,7 @@
   "settingsGeneralNotifyEvery": "كل البطاقات",
   "settingsGeneralNotifyOff": "متوقف",
   "settingsGeneralNotifyPriority": "البطاقات ذات الأولوية فقط",
+  "settingsGeneralNotifyRefused": "يحظر macOS إشعارات Infinitary على هذا الحاسوب. شغّل «السماح بالإشعارات» في إعدادات النظام، ضمن الإشعارات، Infinitary.",
   "settingsGeneralPurge": "محو بيانات المهام",
   "settingsGeneralPurgeButton": "محو",
   "settingsGeneralPurgeConfirm": "تأكيد المحو",

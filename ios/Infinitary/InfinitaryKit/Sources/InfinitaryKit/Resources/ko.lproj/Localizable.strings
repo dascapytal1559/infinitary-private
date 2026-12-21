@@ -5723,6 +5723,7 @@
 "settingsGeneralNotifyEvery" = "모든 카드";
 "settingsGeneralNotifyOff" = "꺼짐";
 "settingsGeneralNotifyPriority" = "우선 카드만";
+"settingsGeneralNotifyRefused" = "macOS가 이 컴퓨터에서 Infinitary의 알림을 막고 있어요. 시스템 설정의 알림 › Infinitary에서 알림 허용을 켜세요.";
 "settingsGeneralPurge" = "작업 데이터 완전 삭제";
 "settingsGeneralPurgeButton" = "완전 삭제";
 "settingsGeneralPurgeConfirm" = "삭제 확인";

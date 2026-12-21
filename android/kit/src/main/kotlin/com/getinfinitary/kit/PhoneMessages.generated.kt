@@ -5959,6 +5959,7 @@ object PhoneMessages {
     fun `settingsGeneralNotifyEvery`(): String = PhoneWords.format("settingsGeneralNotifyEvery", listOf())
     fun `settingsGeneralNotifyOff`(): String = PhoneWords.format("settingsGeneralNotifyOff", listOf())
     fun `settingsGeneralNotifyPriority`(): String = PhoneWords.format("settingsGeneralNotifyPriority", listOf())
+    fun `settingsGeneralNotifyRefused`(): String = PhoneWords.format("settingsGeneralNotifyRefused", listOf())
     fun `settingsGeneralPurge`(): String = PhoneWords.format("settingsGeneralPurge", listOf())
     fun `settingsGeneralPurgeButton`(): String = PhoneWords.format("settingsGeneralPurgeButton", listOf())
     fun `settingsGeneralPurgeConfirm`(): String = PhoneWords.format("settingsGeneralPurgeConfirm", listOf())

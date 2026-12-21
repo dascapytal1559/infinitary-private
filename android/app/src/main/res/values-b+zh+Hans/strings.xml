@@ -6419,6 +6419,7 @@
     <string name="settingsGeneralNotifyEvery">所有卡片</string>
     <string name="settingsGeneralNotifyOff">关闭</string>
     <string name="settingsGeneralNotifyPriority">仅优先卡片</string>
+    <string name="settingsGeneralNotifyRefused">macOS 正在这台电脑上阻止 Infinitary 的通知。请在“系统设置”的“通知”›“Infinitary”中开启“允许通知”。</string>
     <string name="settingsGeneralPurge">清除任务数据</string>
     <string name="settingsGeneralPurgeButton">清除</string>
     <string name="settingsGeneralPurgeConfirm">确认清除</string>

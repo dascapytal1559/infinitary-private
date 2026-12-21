@@ -6881,6 +6881,7 @@
     <string name="settingsGeneralNotifyEvery">Toutes les cartes</string>
     <string name="settingsGeneralNotifyOff">Désactivé</string>
     <string name="settingsGeneralNotifyPriority">Cartes prioritaires uniquement</string>
+    <string name="settingsGeneralNotifyRefused">macOS bloque les notifications d’Infinitary sur cet ordinateur. Activez « Autoriser les notifications » dans Réglages Système, sous Notifications, Infinitary.</string>
     <string name="settingsGeneralPurge">Effacer les données des tâches</string>
     <string name="settingsGeneralPurgeButton">Effacer</string>
     <string name="settingsGeneralPurgeConfirm">Confirmer l’effacement</string>

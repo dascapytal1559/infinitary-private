@@ -6419,6 +6419,7 @@
     <string name="settingsGeneralNotifyEvery">모든 카드</string>
     <string name="settingsGeneralNotifyOff">꺼짐</string>
     <string name="settingsGeneralNotifyPriority">우선 카드만</string>
+    <string name="settingsGeneralNotifyRefused">macOS가 이 컴퓨터에서 Infinitary의 알림을 막고 있어요. 시스템 설정의 알림 › Infinitary에서 알림 허용을 켜세요.</string>
     <string name="settingsGeneralPurge">작업 데이터 완전 삭제</string>
     <string name="settingsGeneralPurgeButton">완전 삭제</string>
     <string name="settingsGeneralPurgeConfirm">삭제 확인</string>

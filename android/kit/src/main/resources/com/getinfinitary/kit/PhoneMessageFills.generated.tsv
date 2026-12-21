@@ -5953,6 +5953,7 @@ settingsGeneralNotifyDescription
 settingsGeneralNotifyEvery		
 settingsGeneralNotifyOff		
 settingsGeneralNotifyPriority		
+settingsGeneralNotifyRefused		
 settingsGeneralPurge		
 settingsGeneralPurgeButton		
 settingsGeneralPurgeConfirm		

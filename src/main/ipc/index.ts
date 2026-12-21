@@ -16,6 +16,7 @@ import { writePrivateFile } from "@core/secrets/custody";
 import { readStandIns } from "@core/standIns";
 import { CHOSEN_FILES_MAX } from "@shared/attachments";
 import { type CardFileSaved, taskFileKey } from "@shared/cardFiles";
+import { appIdOf } from "@shared/codeNames";
 import * as m from "@shared/i18n/messages.generated";
 import {
   CORE_INVOKE_CHANNELS,
@@ -41,6 +42,7 @@ import type { CardOverlayHost } from "../cardOverlayWindow";
 import type { SystemMode } from "../followSystemMode";
 import type { FileViews } from "../frames/fileViews";
 import type { FrameMountRegistry } from "../frames/frameMounts";
+import { notificationSettingsUrl } from "../host/darwinNotificationSettings";
 import {
   focusedFrameName,
   offerWindowKey,
@@ -681,6 +683,16 @@ export function registerIpc(options: IpcOptions): void {
   }));
   handleInvoke("inf:voice:open-mic-settings", rendererSource, async () => {
     await host.openExternal(micSettingsUrl());
+    return { ok: true as const };
+  });
+  // Whether macOS refuses this computer's notifications, for the line in
+  // Settings → General (docs/view.md, "Notifications"); reading never asks.
+  handleInvoke("inf:app:notifications-refused", rendererSource, async () => ({
+    refused: (await host.notifications.refused?.()) ?? false,
+  }));
+  handleInvoke("inf:app:open-notification-settings", rendererSource, async () => {
+    if (hostPlatform() === "darwin")
+      await host.openExternal(notificationSettingsUrl(appIdOf(host.app.flavor)));
     return { ok: true as const };
   });
   // Where this computer transcribes (docs/architecture.md section 8, "Where

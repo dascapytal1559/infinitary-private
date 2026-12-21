@@ -332,8 +332,10 @@ describe("ipc contract", () => {
     expect([...HOST_INVOKE_CHANNELS].sort()).toEqual([
       "inf:app:choose-file",
       "inf:app:choose-folder",
+      "inf:app:notifications-refused",
       "inf:app:open-external",
       "inf:app:open-kept-files",
+      "inf:app:open-notification-settings",
       "inf:app:open-runbook-folder",
       "inf:app:quit",
       // Reset Infinitary quits this program and starts it again (docs/reset.md).

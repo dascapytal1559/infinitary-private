@@ -144,6 +144,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       firstRun: () => invoke("inf:app:first-run"),
       noteCrewWord: (word) => invoke("inf:app:first-run:crew-word", word),
       openExternal: (url) => invoke("inf:app:open-external", url),
+      notificationsRefused: () => invoke("inf:app:notifications-refused"),
+      openNotificationSettings: () => invoke("inf:app:open-notification-settings"),
       chooseFolder: (startAt) =>
         startAt === undefined
           ? invoke("inf:app:choose-folder")

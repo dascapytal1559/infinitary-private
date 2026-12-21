@@ -5959,6 +5959,7 @@ public enum PhoneMessages {
     public static func `settingsGeneralNotifyEvery`() -> String { PhoneWords.format("settingsGeneralNotifyEvery", []) }
     public static func `settingsGeneralNotifyOff`() -> String { PhoneWords.format("settingsGeneralNotifyOff", []) }
     public static func `settingsGeneralNotifyPriority`() -> String { PhoneWords.format("settingsGeneralNotifyPriority", []) }
+    public static func `settingsGeneralNotifyRefused`() -> String { PhoneWords.format("settingsGeneralNotifyRefused", []) }
     public static func `settingsGeneralPurge`() -> String { PhoneWords.format("settingsGeneralPurge", []) }
     public static func `settingsGeneralPurgeButton`() -> String { PhoneWords.format("settingsGeneralPurgeButton", []) }
     public static func `settingsGeneralPurgeConfirm`() -> String { PhoneWords.format("settingsGeneralPurgeConfirm", []) }
@@ -14571,6 +14572,7 @@ extension PhoneWords {
         "settingsGeneralNotifyEvery": [],
         "settingsGeneralNotifyOff": [],
         "settingsGeneralNotifyPriority": [],
+        "settingsGeneralNotifyRefused": [],
         "settingsGeneralPurge": [],
         "settingsGeneralPurgeButton": [],
         "settingsGeneralPurgeConfirm": [],
