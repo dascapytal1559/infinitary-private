@@ -18,6 +18,7 @@ export const SETTINGS_SECTION_NAMES = {
   runbooks: "Runbooks",
   usage: "Usage",
   automation: "Automation",
+  // i18n-exempt: read only by the first mate's model
   knowledge: "Knowledge",
   integrations: "Integrations",
   secrets: "Secrets",
