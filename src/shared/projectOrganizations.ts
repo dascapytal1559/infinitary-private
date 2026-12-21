@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { KNOWLEDGE_SCOPE_MAX } from "./knowledge";
 
 /**
  * The organization a project belongs to where it lives
@@ -40,4 +41,26 @@ export function organizationsIn(
     found.set(organization.id, entry);
   }
   return [...found.values()];
+}
+
+/**
+ * A standing direction kept for one organization (docs/knowledge.md, "Who
+ * reads a direction") is saved under this scope: the organization's id, its
+ * host and GitHub owner, and never its name, so a renamed group keeps its
+ * directions. A project id is eight hex characters and the reserved scopes
+ * are words, so the prefix names no other scope.
+ */
+const ORGANIZATION_SCOPE = "org:";
+
+/** An organization's direction scope, or undefined when its id is too long for one. */
+export function organizationScope(id: string): string | undefined {
+  const scope = `${ORGANIZATION_SCOPE}${id}`;
+  return scope.length <= KNOWLEDGE_SCOPE_MAX ? scope : undefined;
+}
+
+/** The organization id a direction scope names, or undefined for any other scope. */
+export function scopeOrganization(scope: string): string | undefined {
+  return scope.startsWith(ORGANIZATION_SCOPE) && scope.length > ORGANIZATION_SCOPE.length
+    ? scope.slice(ORGANIZATION_SCOPE.length)
+    : undefined;
 }

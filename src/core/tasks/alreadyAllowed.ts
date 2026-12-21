@@ -95,7 +95,7 @@ export function inheritedOverride(
  * on (INF-4446): each kept yes by its card, the captain's standing
  * override by `standing` while it stands at `head`, the version under
  * validation, given when it was recorded, and each direction the task's
- * crew reads - its project's and every everywhere one, a task with no
+ * crew reads - its project's, its organization's and every everywhere one, a task with no
  * project included (#395, the captain's pick "a yes in every project, like
  * a project direction", and on its review "count a heard one as yes") - whose
  * current revision was heard from the captain (docs/knowledge.md, "Heard

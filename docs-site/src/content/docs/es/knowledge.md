@@ -3,9 +3,9 @@ source:
   start:
     "06c6b7f235bc30f6"
   "#give-a-standing-direction":
-    "1d1c98caa898cc42"
+    "ca238a48d9b35549"
   "#who-follows-a-direction":
-    "452ad73bf8c2e39a"
+    "7d6b048ae5e5af41"
   "#see-change-or-retire-a-direction":
     "c72ca1e9bfbb664d"
   "#tell-your-first-mate-about-yourself":
@@ -15,7 +15,7 @@ source:
   "#concepts-and-findings":
     "2ed5abcb78e5f680"
   "#open-knowledge":
-    "46631a57175b415e"
+    "84aabad0392aa244"
   "#where-it-is-kept":
     "092b0ef4921aa357"
 title: Conocimiento
@@ -56,10 +56,15 @@ Una directriz es para una de estas opciones, que dice quién la lee:
 
 - **En todas partes**: la lee tu primer oficial, y también cada tripulante en cada proyecto, incluidos los proyectos que añadas más adelante.
 - **Solo el primer oficial**: la lee tu primer oficial, y ningún tripulante.
+- Una organización: la lee tu primer oficial, y también cada tripulante en las tareas de los proyectos que pertenecen a esa organización de GitHub, que aparece con el nombre que su grupo lleva en Inicio.
 - Un proyecto: la lee tu primer oficial, y también cada tripulante en las tareas de ese proyecto.
 
 Para ampliar una directriz que guardaste antes, pídeselo a tu primer oficial con tus propias palabras, como «guarda esa regla en todas partes».
 Mueve la directriz y conserva su historial.
+Mover una directriz a una organización también necesita tus propias palabras o tu clic.
+
+Una directriz guardada para una organización sigue con ella cuando cambias el nombre del grupo.
+Un proyecto cuya dirección pasa a otro propietario deja de leerla.
 
 Una regla sobre cómo se escribe, se prueba o se confirma el código propio de un proyecto no se guarda como directriz.
 Tu primer oficial pide a un tripulante que la escriba en los documentos propios del proyecto, para que se quede con el código.
@@ -67,7 +72,7 @@ Tu primer oficial pide a un tripulante que la escriba en los documentos propios 
 ## Quién sigue una directriz {#who-follows-a-direction}
 
 - Tu primer oficial lee cada directriz activa, cada vez que trabaja.
-- Un tripulante lee las directrices de **En todas partes** y las del proyecto de su tarea.
+- Un tripulante lee las directrices de **En todas partes**, las del proyecto de su tarea y las de la organización a la que pertenece ese proyecto.
 - Una directriz de **Solo el primer oficial** se queda con tu primer oficial, y ningún tripulante la lee.
 
 Una directriz con tus propias palabras se marca como **Instrucción**, y tu tripulación la sigue como una instrucción tuya.
@@ -75,7 +80,7 @@ Una guardada desde cualquier otro lugar se marca como **Consejo**, que tu tripul
 Ninguna directriz permite más de lo que dicen sus propias palabras.
 Una directriz permite algo, como un paso que no necesita preguntarte, solo mientras su redacción actual se te haya oído a ti: en tus palabras a tu primer oficial, en una tarjeta o en la pestaña **Tripulante** de una tarea.
 Una que tu primer oficial guardó o reformuló sin tus palabras guía a tu tripulación, pero por sí sola no permite nada.
-Tu primer oficial también puede dejar que una tarea siga sin preguntarte, hasta donde llegue una directriz que dijiste para su proyecto o para **En todas partes**; en cuanto cambies o retires esa directriz, la tarea vuelve a preguntarte.
+Tu primer oficial también puede dejar que una tarea siga sin preguntarte, hasta donde llegue una directriz que dijiste para su proyecto, para su organización o para **En todas partes**; en cuanto cambies o retires esa directriz, la tarea vuelve a preguntarte.
 Tras actualizar desde una versión que no anotaba esto, tu primer oficial te pregunta una sola vez, en una tarjeta, cuáles de tus directrices dijiste tú, y las que marques cuentan como oídas.
 
 ## Ver, cambiar o retirar una directriz {#see-change-or-retire-a-direction}
@@ -143,7 +148,7 @@ Presiona **Abrir Conocimiento** en el encabezado del panel **Conocimiento**, o b
 Conocimiento se abre en su propia tarjeta, con cuatro pestañas:
 
 - **Directrices**: cada directriz.
-  **Proyecto** filtra la lista a un ámbito, como **En todas partes**, **Solo el primer oficial** o un proyecto.
+  **Proyecto** filtra la lista a un ámbito, como **En todas partes**, **Solo el primer oficial**, una organización o un proyecto.
   **Todos los proyectos** vuelve a mostrarlas todas.
 - **Grafo**: tus conceptos, dibujados en tres dimensiones.
   Una flecha continua es una afirmación que hace un hallazgo de una idea a otra, y una línea discontinua une dos ideas que vale la pena leer juntas.

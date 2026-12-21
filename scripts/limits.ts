@@ -1302,6 +1302,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     KNOWLEDGE_GRAPH_LIMITS: physical("shown beside total; focus or Find narrows the graph"),
     QUERY_MAX: physical("none yet: a longer Find is refused at the IPC check, unnamed"),
     KNOWLEDGE_REFS_MAX: physical("ids past 32 stay plain text, unlinked"),
+    KNOWLEDGE_SCOPE_MAX: physical(
+      "a longer scope is refused at the IPC check; an organization whose scope would pass 64 is not offered, and its projects keep their own scopes",
+    ),
     // The captain's approved readable-rules plan chose 80 for a rule's title.
     DIRECTION_TITLE_MAX: {
       rests: "consent",

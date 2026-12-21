@@ -3,9 +3,9 @@ source:
   start:
     "06c6b7f235bc30f6"
   "#give-a-standing-direction":
-    "1d1c98caa898cc42"
+    "ca238a48d9b35549"
   "#who-follows-a-direction":
-    "452ad73bf8c2e39a"
+    "7d6b048ae5e5af41"
   "#see-change-or-retire-a-direction":
     "c72ca1e9bfbb664d"
   "#tell-your-first-mate-about-yourself":
@@ -15,7 +15,7 @@ source:
   "#concepts-and-findings":
     "2ed5abcb78e5f680"
   "#open-knowledge":
-    "46631a57175b415e"
+    "84aabad0392aa244"
   "#where-it-is-kept":
     "092b0ef4921aa357"
 title: Connaissances
@@ -56,10 +56,15 @@ Une consigne concerne l’un de ces cas, qui dit qui la lit :
 
 - **Partout** : votre second la lit, ainsi que chaque équipier dans chaque projet, y compris les projets que vous ajoutez plus tard.
 - **Second uniquement** : votre second la lit, et aucun équipier.
+- Une organisation : votre second la lit, ainsi que chaque équipier sur les tâches des projets qui appartiennent à cette organisation GitHub, listée sous le nom que son groupe porte sur l’accueil.
 - Un projet : votre second la lit, ainsi que chaque équipier sur les tâches de ce projet.
 
 Pour élargir une consigne gardée plus tôt, demandez-le à votre second avec vos propres mots, comme « garde cette règle partout ».
 Il déplace la consigne et garde son historique.
+Déplacer une consigne vers une organisation demande aussi vos propres mots ou votre clic.
+
+Une consigne gardée pour une organisation reste avec elle quand vous renommez le groupe.
+Un projet dont l’adresse passe à un autre propriétaire cesse de la lire.
 
 Une règle sur la façon dont le code d’un projet est écrit, testé ou commité n’est pas gardée comme consigne.
 Votre second demande à un équipier de l’écrire dans les documents du projet lui-même, pour qu’elle reste avec le code.
@@ -67,7 +72,7 @@ Votre second demande à un équipier de l’écrire dans les documents du projet
 ## Qui suit une consigne {#who-follows-a-direction}
 
 - Votre second lit chaque consigne active, chaque fois qu’il travaille.
-- Un équipier lit les consignes **Partout** et les consignes du projet de sa tâche.
+- Un équipier lit les consignes **Partout**, les consignes du projet de sa tâche et celles de l’organisation à laquelle ce projet appartient.
 - Une consigne **Second uniquement** reste avec votre second, et aucun équipier ne la lit.
 
 Une consigne dans vos propres mots porte la mention **Instruction**, et votre équipage la suit comme votre instruction.
@@ -75,7 +80,7 @@ Une consigne gardée à partir de toute autre source porte la mention **Conseil*
 Aucune consigne n’autorise plus que ce que disent ses propres mots.
 Une consigne n’autorise quelque chose, comme une étape qui n’a pas besoin de vous demander, que tant que sa formulation actuelle a été entendue de vous : dans vos mots à votre second, sur une carte, ou dans l’onglet **Équipier** d’une tâche.
 Une consigne que votre second a gardée ou reformulée sans vos mots guide votre équipage, mais n’autorise rien à elle seule.
-Votre second peut aussi laisser une tâche avancer sans vous demander, aussi loin que porte une consigne que vous avez dite pour son projet ou pour **Partout** ; dès que vous changez ou retirez cette consigne, la tâche vous demande à nouveau.
+Votre second peut aussi laisser une tâche avancer sans vous demander, aussi loin que porte une consigne que vous avez dite pour son projet, pour son organisation ou pour **Partout** ; dès que vous changez ou retirez cette consigne, la tâche vous demande à nouveau.
 Après une mise à jour depuis une version qui ne le notait pas, votre second vous demande une seule fois, sur une carte, lesquelles de vos consignes vous avez dites, et celles que vous cochez comptent comme entendues.
 
 ## Voir, changer ou retirer une consigne {#see-change-or-retire-a-direction}
@@ -143,7 +148,7 @@ Appuyez sur **Ouvrir Connaissances** dans l’en-tête du panneau **Connaissance
 Connaissances s’ouvre sur sa propre carte, avec quatre onglets :
 
 - **Consignes** : toutes les consignes.
-  **Projet** restreint la liste à une portée, comme **Partout**, **Second uniquement** ou un projet.
+  **Projet** restreint la liste à une portée, comme **Partout**, **Second uniquement**, une organisation ou un projet.
   **Tous les projets** les affiche de nouveau toutes.
 - **Graphe** : vos concepts, dessinés en trois dimensions.
   Une flèche pleine est une affirmation qu’un constat fait d’une idée vers une autre, et une ligne pointillée relie deux idées qui gagnent à être lues ensemble.
