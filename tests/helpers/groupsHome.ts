@@ -29,7 +29,14 @@ const SIGNED_IN = "sam";
  * garden, radio and tides are on the person's own account. Every project has a
  * running task, `t-<name>`.
  */
-export async function groupsHome({ before }: { before?: (settings: SettingsStore) => void } = {}) {
+export async function groupsHome({
+  before,
+  knowledgeReads = true,
+}: {
+  before?: (settings: SettingsStore) => void;
+  /** Whether Knowledge can be read while the groups are carried over. */
+  knowledgeReads?: boolean;
+} = {}) {
   const db = openInMemoryDatabase();
   const root = scratchDir("infinitary-project-groups-");
   const settings = new SettingsStore(db);
@@ -79,7 +86,7 @@ export async function groupsHome({ before }: { before?: (settings: SettingsStore
     store: settings,
     organizationOf: (projectId) => organizations.of(projectId),
     organizationOfRepository: (repoId) => organizations.ofRepository(repoId),
-    rules: () => knowledge.directions.keptForGroups(),
+    rules: () => (knowledgeReads ? knowledge.directions.keptForGroups() : undefined),
     changed: () => knowledge.readersChanged(),
     card: (id) => cards.get(id),
     raise: (card) => void cards.set(card.id, card as Card),
@@ -93,6 +100,7 @@ export async function groupsHome({ before }: { before?: (settings: SettingsStore
   db.prepare("DELETE FROM settings WHERE key = 'project-groups'").run();
   before?.(settings);
   groups.carry();
+  knowledgeReads = true;
   knowledge.onChange(() => groups.reconcile());
 
   const projectId = (name: string) => {

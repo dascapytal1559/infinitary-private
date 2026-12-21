@@ -22,6 +22,7 @@ import { focusOn, pressKey, pressWindowKey, typeInto } from "./windowKeys";
 const MEMBERS = ["aussie-radar", "baby-project", "home-server"];
 const OUTSIDE = "wallet";
 const GROUP = "Home lab";
+const SPARE = "Spare";
 const RULE = "Deploy on green";
 
 const focused = (page: Page) => page.locator(":focus");
@@ -112,6 +113,37 @@ test("a group made by hand in Settings rings on Home, and a change to it lists i
       await expect(line).toContainText(m.settingsProjectsCount({ count: 4 }));
       await pressKey(line, "Enter");
       await expect(page.locator("[data-group-delete]")).toBeDisabled();
+    });
+
+    await test.step("Escape leaves a draft unsaved, and a group that holds no rule is deleted", async () => {
+      await page.keyboard.press("Escape");
+      await expect(line).toBeFocused();
+      await pressKey(page.locator("[data-group-add]"), "Enter");
+      const name = page.getByLabel(m.settingsProjectsGroupNameLabel());
+      await focusOn(name);
+      await typeInto(name, "Never saved");
+      await page.keyboard.press("Escape");
+      await expect(page.locator("[data-group-add]")).toBeFocused();
+      await expect(line).toHaveCount(1);
+
+      await page.keyboard.press("Enter");
+      await focusOn(name);
+      await typeInto(name, SPARE);
+      await page.keyboard.press("Enter");
+      const spare = line.filter({ hasText: SPARE });
+      await expect(spare).toBeFocused();
+      await page.keyboard.press("Enter");
+      await pressKey(page.locator("[data-group-delete]"), "Enter");
+      const cancel = page.getByRole("button", {
+        name: m.settingsProjectsRemoveCancel(),
+        exact: true,
+      });
+      await expect(cancel.last()).toBeFocused();
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Enter");
+      await expect(page.locator("[data-group-add]")).toBeFocused();
+      await expect(line).toHaveCount(1);
+      await expect(line).toContainText(GROUP);
     });
   } finally {
     await launched.close();

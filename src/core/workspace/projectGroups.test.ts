@@ -10,6 +10,7 @@
 import { describe, expect, it } from "vitest";
 import { groupsHome } from "../../../tests/helpers/groupsHome";
 import { projectHandlers } from "../dispatcher/projectHandlers";
+import type { SettingsStore } from "../storage/settingsStore";
 
 const ACME_ID = "github.com/acme-labs";
 const ACME = `org:${ACME_ID}`;
@@ -66,6 +67,22 @@ describe("the groups carried over from organizations", () => {
       "Acme-Labs",
       "orbit-works",
     ]);
+  });
+
+  // "no saved rule is rewritten": an organization whose projects are all gone
+  // may still hold one, which a start that cannot read Knowledge cannot tell.
+  it("keep an organization with no projects while Knowledge cannot be read", async () => {
+    const orbit = "github.com/orbit-works";
+    const met = (settings: SettingsStore) =>
+      settings.setProjectOwners({
+        ...settings.getProjectOwners(),
+        [orbit]: { kind: "organization", login: "orbit-works" },
+      });
+    const ids = (home: Awaited<ReturnType<typeof groupsHome>>) =>
+      home.groups.view().groups.map((group) => group.id);
+
+    expect(ids(await groupsHome({ before: met, knowledgeReads: false }))).toEqual([ACME_ID, orbit]);
+    expect(ids(await groupsHome({ before: met }))).toEqual([ACME_ID]);
   });
 
   // A window from before groups names an organization's group by its own request.
