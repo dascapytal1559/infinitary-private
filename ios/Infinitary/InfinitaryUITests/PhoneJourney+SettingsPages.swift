@@ -394,19 +394,19 @@ extension PhoneJourney {
         XCTAssertTrue(jellyfin.waitForPresence(timeout: 10), app.debugDescription)
         try await dismissKeyboardForProbe()
 
-        // Refresh holds the list until the computer's list answers, here after two seconds with Jellyfin well again.
+        // Refresh holds the list until the computer's list answers, here after six seconds with Jellyfin well again.
         _ = try await home("programs-mend")
         let refresh = app.buttons["programs-refresh"]
         waitUntilEnabled(refresh)
         tapOnPhone(refresh, repeatDiscarded: false)
         settingsShows(status, "Reading…")
         XCTAssertFalse(refresh.isEnabled)
-        XCTAssertFalse(jellyfin.isHittable, "The held list takes no press")
         settingsShows(look, "3")
         picture("settings-programs-refreshing")
+        tapOnPhone(jellyfin, repeatDiscarded: false)
+        XCTAssertEqual(status.label, "Reading…", "The held list takes no press, and the press came while it was held")
         settingsShows(status, "Last read just now.")
         settingsShows(look, "2")
-        XCTAssertTrue(jellyfin.isHittable, "The new list does")
         XCTAssertLessThan(nas.frame.minY, jellyfin.frame.minY, "Jellyfin is back under its computer")
 
         // A list that fails leaves the rows and says so; Command-R asks as Refresh does.

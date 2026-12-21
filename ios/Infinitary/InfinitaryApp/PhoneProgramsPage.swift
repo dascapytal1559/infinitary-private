@@ -53,7 +53,8 @@ struct PhoneProgramsView: View {
             .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
             .accessibilityIdentifier("programs-\(group.id)")
             ForEach(group.rows) { row in
-                Button { open(row.id) } label: { label(row) }
+                // VoiceOver presses a button through a view that takes no touches, so a held list turns the press away here.
+                Button { if !settings.refreshingPrograms { open(row.id) } } label: { label(row) }
                     .buttonStyle(PhoneRowStyle()).phoneStop(row.id, ring)
                     .accessibilityIdentifier("program-\(row.id)")
             }

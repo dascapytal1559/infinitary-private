@@ -327,7 +327,7 @@ function mendPhonePrograms(root: string) {
         program.name === "Jellyfin" ? { ...program, problems: [] } : program,
       ),
     },
-    2,
+    6,
   );
 }
 
