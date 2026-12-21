@@ -25,13 +25,13 @@ source:
   "#use-history-and-backups":
     "df0aac666d890d79"
   "#when-your-computer-cannot-confirm-you":
-    "88ff96303dc477f0"
+    "8c76182b5656436d"
   "#when-secrets-cannot-open":
     "025f8851bf317a6a"
   "#signed-in-sites":
     "3555cb855578838e"
   "#when-your-first-mate-moves":
-    "eb30b42b53a84d06"
+    "0d575ffb43c79501"
 title: Bí mật
 description: Giữ các mật khẩu và khóa mà thủy thủ đoàn của bạn cần, cho phép từng lần dùng trên một thẻ và xem những gì đã dùng chúng.
 ---
@@ -231,7 +231,7 @@ Hãy giữ chúng tách biệt: bất kỳ ai có cả hai đều đọc đượ
 ## Khi máy tính của bạn không thể xác nhận đó là bạn {#when-your-computer-cannot-confirm-you}
 
 Một số máy tính không có cách nào xác nhận đó là bạn, chẳng hạn máy tính Linux chạy bản AppImage, hoặc máy tính Windows không có Windows Hello mà tài khoản không có mật khẩu.
-Mac không có cảm biến Touch ID, như Mac mini không có bàn phím Touch ID, thuộc nhóm này: mật khẩu sẽ là cách duy nhất để xác nhận bạn, và một chương trình biết mật khẩu có thể xác nhận thay bạn. Trên máy đó, mật khẩu không xác nhận việc dùng bí mật, **Bắt đầu lại**, việc phê duyệt cho máy tính khác hay khóa của một bản sao thuyền phó thứ nhất. Thay vào đó, hãy cho phép từng lần dùng từ điện thoại, Mac có cảm biến Touch ID hoặc PC Windows đã được thiết lập để phê duyệt, như mô tả bên dưới.
+Mac không có cảm biến Touch ID, như Mac mini không có bàn phím Touch ID, thuộc nhóm này: mật khẩu sẽ là cách duy nhất để xác nhận bạn, và một chương trình biết mật khẩu có thể xác nhận thay bạn. Trên máy đó, mật khẩu không xác nhận việc dùng bí mật, **Bắt đầu lại**, việc phê duyệt cho máy tính khác hay khóa của một bản sao thuyền phó thứ nhất. Thay vào đó, hãy cho phép từng lần dùng từ điện thoại, Mac có cảm biến Touch ID hoặc PC Windows đã được thiết lập để phê duyệt, như mô tả bên dưới. Mac dùng chip Apple cũng chấp nhận Magic Keyboard có Touch ID đã ghép đôi.
 Trên máy đó, Bí mật vẫn giữ các lần đăng nhập trong **Tích hợp**, nhưng không lần dùng mới nào của thủy thủ đoàn có thể được cho phép.
 Một thông báo ở đầu mục Bí mật cho biết điều này, và cách thay đổi, chẳng hạn cài gói .deb, .rpm hoặc gói Arch.
 Trên máy tính Linux cài gói .deb, .rpm hoặc gói Arch mà không có màn hình nền trên chính màn hình của nó, hoặc bạn truy cập qua màn hình từ xa hay SSH, thông báo sẽ hướng dẫn thiết lập một thiết bị duyệt việc dùng bí mật thay vào đó, như mô tả bên dưới.
@@ -282,7 +282,7 @@ Xem [Trình duyệt của thủy thủ đoàn](/vi/the-crews-browser/#signed-in-
 ## Khi thuyền phó của bạn chuyển đi {#when-your-first-mate-moves}
 
 Khi thuyền phó của bạn chuyển sang một máy tính khác, các bí mật của bạn đi cùng.
-Nhấn **Chuyển ngay** và xác nhận một lần trên máy tính nó rời đi: trên Mac bằng Touch ID hoặc mật khẩu của bạn, trên Linux bằng mật khẩu của bạn, và trên Windows bằng Windows Hello hoặc mật khẩu Windows của bạn.
+Nhấn **Chuyển ngay** và xác nhận một lần trên máy tính nó rời đi: trên Mac bằng Touch ID hoặc mật khẩu của bạn, trên Linux bằng mật khẩu của bạn, và trên Windows bằng Windows Hello hoặc mật khẩu Windows của bạn. Mac không có cảm biến Touch ID không thể xác nhận đó là bạn, nên khi thuyền phó thứ nhất chuyển đi, bí mật của bạn ở lại máy đó và bạn thêm lại trên máy tính mới.
 Chúng được chuyển đi ở dạng niêm phong để chỉ máy tính mới mở được, và ở đó không có gì được hỏi.
 Nếu chuỗi khóa của máy tính đó đang khóa khi thuyền phó của bạn khởi động ở đó, một thẻ ở đó sẽ yêu cầu bạn mở khóa và nhấn **Thử lại**.
 Các thiết bị duyệt của bạn cũng đi cùng, và máy Mac mà thuyền phó rời đi sẽ trở thành một trong số đó.

@@ -198,7 +198,7 @@ Keep them apart: anyone with both can read the saved values, and there is no key
 ## When your computer cannot confirm you
 
 Some computers have no way to confirm it is you, such as a Linux computer running the AppImage, or a Windows PC without Windows Hello whose account has no password.
-A Mac with no Touch ID sensor, such as a Mac mini without a Touch ID keyboard, is one of them: its password is the only way it could confirm you, and a program that holds it could confirm in your place. On it, no secret use, **Start over**, approval for another computer or lock on a copy of your first mate is confirmed with the password. Allow each use instead from a phone, a Mac with a Touch ID sensor or a Windows PC set up to approve, as described below.
+A Mac with no Touch ID sensor, such as a Mac mini without a Touch ID keyboard, is one of them: its password is the only way it could confirm you, and a program that holds it could confirm in your place. On it, no secret use, **Start over**, approval for another computer or lock on a copy of your first mate is confirmed with the password. Allow each use instead from a phone, a Mac with a Touch ID sensor or a Windows PC set up to approve, as described below. A Mac with Apple silicon also accepts a paired Magic Keyboard with Touch ID.
 There, Secrets still keeps the sign-ins in **Integrations**, but no new use by your crew can be allowed.
 A notice at the top of the Secrets section says so, and how to change it, such as installing the .deb, .rpm or Arch package.
 On a Linux computer with the .deb, .rpm or Arch package that has no desktop at its own screen, or that you reach through a remote desktop or SSH, the notice names setting up an approving device instead, as described below.
@@ -249,7 +249,7 @@ See [The crew's browser](/the-crews-browser/#signed-in-sites).
 ## When your first mate moves
 
 When your first mate moves to another computer, your secrets go along.
-Press **Move now** and confirm once on the computer it leaves: on a Mac with Touch ID or your password, on Linux with your password, and on Windows with Windows Hello or your Windows password.
+Press **Move now** and confirm once on the computer it leaves: on a Mac with Touch ID or your password, on Linux with your password, and on Windows with Windows Hello or your Windows password. A Mac with no Touch ID sensor cannot confirm you, so your secrets stay on it when your first mate moves, and you add them again on the new computer.
 They cross sealed so only the new computer can open them, and nothing is asked there.
 If that computer's keychain is locked when your first mate starts there, a card there asks you to unlock it and press **Try again**.
 Your approving devices go along too, and a Mac your first mate leaves becomes one of them.

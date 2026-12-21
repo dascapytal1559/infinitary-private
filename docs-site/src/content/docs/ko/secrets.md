@@ -25,13 +25,13 @@ source:
   "#use-history-and-backups":
     "df0aac666d890d79"
   "#when-your-computer-cannot-confirm-you":
-    "88ff96303dc477f0"
+    "8c76182b5656436d"
   "#when-secrets-cannot-open":
     "025f8851bf317a6a"
   "#signed-in-sites":
     "3555cb855578838e"
   "#when-your-first-mate-moves":
-    "eb30b42b53a84d06"
+    "0d575ffb43c79501"
 title: 비밀 정보
 description: 선원들에게 필요한 암호와 키를 보관하고, 카드에서 사용을 하나씩 허용하고, 무엇이 사용했는지 확인하세요.
 ---
@@ -231,7 +231,7 @@ Automic Vault, .env 파일, Mac의 키체인 같은 다른 도구에 비밀 정�
 ## 컴퓨터가 선장님을 확인할 수 없을 때 {#when-your-computer-cannot-confirm-you}
 
 어떤 컴퓨터는 선장님 본인인지 확인할 방법이 없어요. AppImage를 실행하는 Linux 컴퓨터나, Windows Hello가 없고 계정에 비밀번호도 없는 Windows PC가 그 예예요.
-Touch ID 센서가 없는 Mac(Touch ID 키보드가 없는 Mac mini 등)도 여기에 해당합니다. 비밀번호가 본인을 확인할 유일한 방법이라 그 비밀번호를 아는 프로그램이 대신 확인할 수 있기 때문입니다. 그 Mac에서는 비밀번호로 비밀 사용, **처음부터 다시 시작**, 다른 컴퓨터의 승인, 일등항해사 사본의 잠금을 확인하지 않습니다. 대신 아래 설명대로 승인하도록 설정한 휴대폰, Touch ID 센서가 있는 Mac 또는 Windows PC에서 사용할 때마다 허용하세요.
+Touch ID 센서가 없는 Mac(Touch ID 키보드가 없는 Mac mini 등)도 여기에 해당합니다. 비밀번호가 본인을 확인할 유일한 방법이라 그 비밀번호를 아는 프로그램이 대신 확인할 수 있기 때문입니다. 그 Mac에서는 비밀번호로 비밀 사용, **처음부터 다시 시작**, 다른 컴퓨터의 승인, 일등항해사 사본의 잠금을 확인하지 않습니다. 대신 아래 설명대로 승인하도록 설정한 휴대폰, Touch ID 센서가 있는 Mac 또는 Windows PC에서 사용할 때마다 허용하세요. Apple 실리콘 Mac은 페어링한 Touch ID 탑재 Magic Keyboard도 받습니다.
 그런 컴퓨터에서도 비밀 정보는 **연동**의 로그인을 계속 보관하지만, 선원들의 새 사용은 허용할 수 없어요.
 비밀 정보 영역 맨 위의 안내가 이를 알리고, .deb, .rpm, Arch 패키지 설치처럼 바꾸는 방법을 알려 줘요.
 .deb, .rpm, Arch 패키지를 설치한 Linux 컴퓨터에 자체 화면의 데스크톱이 없거나 원격 데스크톱이나 SSH로 접속하는 경우에는, 안내가 대신 아래처럼 비밀 정보 사용을 승인할 기기를 설정하라고 알려 줘요.
@@ -282,7 +282,7 @@ Infinitary가 보관한 것을 더 이상 읽을 수 없으면 비밀 정보에 
 ## 일등항해사가 옮겨 갈 때 {#when-your-first-mate-moves}
 
 일등항해사가 다른 컴퓨터로 옮겨 가면, 비밀 정보도 함께 옮겨 가요.
-**지금 옮기기**를 누르고, 떠나는 컴퓨터에서 한 번 확인하세요: Mac에서는 Touch ID나 암호로, Linux에서는 암호로, Windows에서는 Windows Hello나 Windows 암호로요.
+**지금 옮기기**를 누르고, 떠나는 컴퓨터에서 한 번 확인하세요: Mac에서는 Touch ID나 암호로, Linux에서는 암호로, Windows에서는 Windows Hello나 Windows 암호로요. Touch ID 센서가 없는 Mac은 본인을 확인할 수 없으므로 일등항해사가 옮겨 갈 때 비밀은 그 Mac에 남으며, 새 컴퓨터에서 다시 추가해야 합니다.
 새 컴퓨터만 열 수 있도록 봉인되어 넘어가고, 그곳에서는 아무것도 묻지 않아요.
 일등항해사가 그곳에서 시작할 때 그 컴퓨터의 키체인이 잠겨 있으면, 그곳의 카드가 잠금을 해제하고 **다시 시도**를 누르라고 안내해요.
 승인하는 기기도 함께 옮겨지고, 일등항해사가 떠나는 Mac도 승인 기기가 돼요.

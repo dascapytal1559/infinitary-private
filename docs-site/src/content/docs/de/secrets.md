@@ -25,13 +25,13 @@ source:
   "#use-history-and-backups":
     "df0aac666d890d79"
   "#when-your-computer-cannot-confirm-you":
-    "88ff96303dc477f0"
+    "8c76182b5656436d"
   "#when-secrets-cannot-open":
     "025f8851bf317a6a"
   "#signed-in-sites":
     "3555cb855578838e"
   "#when-your-first-mate-moves":
-    "eb30b42b53a84d06"
+    "0d575ffb43c79501"
 title: Geheimnisse
 description: Bewahre die Passwörter und Schlüssel auf, die deine Crew braucht, erlaube jede Nutzung auf einer Karte und sieh, was sie genutzt hat.
 ---
@@ -231,7 +231,7 @@ Bewahre sie getrennt auf: Wer beides hat, kann die gespeicherten Werte lesen, un
 ## Wenn dein Computer dich nicht bestätigen kann {#when-your-computer-cannot-confirm-you}
 
 Manche Computer können nicht bestätigen, dass du es bist, etwa ein Linux-Computer, der das AppImage ausführt, oder ein Windows-PC ohne Windows Hello, dessen Konto kein Passwort hat.
-Ein Mac ohne Touch-ID-Sensor, etwa ein Mac mini ohne Tastatur mit Touch ID, gehört dazu: Sein Passwort wäre der einzige Weg, dich zu bestätigen, und ein Programm, das es kennt, könnte an deiner Stelle bestätigen. Darauf bestätigt das Passwort weder eine Nutzung von Geheimnissen noch **Neu beginnen**, noch die Freigabe für einen anderen Computer oder die Sperre einer Kopie deines ersten Offiziers. Erlaube stattdessen jede Nutzung von einem Telefon, einem Mac mit Touch-ID-Sensor oder einem Windows-PC, der für Freigaben eingerichtet ist, wie unten beschrieben.
+Ein Mac ohne Touch-ID-Sensor, etwa ein Mac mini ohne Tastatur mit Touch ID, gehört dazu: Sein Passwort wäre der einzige Weg, dich zu bestätigen, und ein Programm, das es kennt, könnte an deiner Stelle bestätigen. Darauf bestätigt das Passwort weder eine Nutzung von Geheimnissen noch **Neu beginnen**, noch die Freigabe für einen anderen Computer oder die Sperre einer Kopie deines ersten Offiziers. Erlaube stattdessen jede Nutzung von einem Telefon, einem Mac mit Touch-ID-Sensor oder einem Windows-PC, der für Freigaben eingerichtet ist, wie unten beschrieben. Ein Mac mit Apple-Chip akzeptiert auch ein gekoppeltes Magic Keyboard mit Touch ID.
 Dort bewahrt Geheimnisse weiter die Anmeldungen in **Integrationen** auf, aber keine neue Nutzung deiner Crew kann erlaubt werden.
 Ein Hinweis oben im Bereich Geheimnisse sagt das und wie du es änderst, etwa indem du das .deb-, .rpm- oder Arch-Paket installierst.
 Auf einem Linux-Computer mit dem .deb-, .rpm- oder Arch-Paket, der keinen Desktop an seinem eigenen Bildschirm hat oder den du über einen Remote-Desktop oder SSH erreichst, nennt der Hinweis stattdessen, ein Gerät einzurichten, das Geheimnisse freigibt, wie unten beschrieben.
@@ -282,7 +282,7 @@ Siehe [Der Browser der Crew](/de/the-crews-browser/#signed-in-sites).
 ## Wenn dein erster Offizier umzieht {#when-your-first-mate-moves}
 
 Wenn dein erster Offizier auf einen anderen Computer umzieht, kommen deine Geheimnisse mit.
-Drücke **Jetzt umziehen** und bestätige einmal auf dem Computer, den er verlässt: auf einem Mac mit Touch ID oder deinem Passwort, unter Linux mit deinem Passwort und unter Windows mit Windows Hello oder deinem Windows-Passwort.
+Drücke **Jetzt umziehen** und bestätige einmal auf dem Computer, den er verlässt: auf einem Mac mit Touch ID oder deinem Passwort, unter Linux mit deinem Passwort und unter Windows mit Windows Hello oder deinem Windows-Passwort. Ein Mac ohne Touch-ID-Sensor kann dich nicht bestätigen; seine Geheimnisse bleiben bei einem Umzug deines ersten Offiziers dort, und du fügst sie auf dem neuen Computer neu hinzu.
 Sie gehen versiegelt hinüber, sodass nur der neue Computer sie öffnen kann, und dort wird nichts gefragt.
 Ist der Schlüsselbund dieses Computers gesperrt, wenn dein erster Offizier dort startet, bittet dich eine Karte dort, ihn zu entsperren und **Erneut versuchen** zu drücken.
 Deine freigebenden Geräte ziehen mit, und ein Mac, den dein erster Offizier verlässt, wird eines davon.

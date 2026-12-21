@@ -25,13 +25,13 @@ source:
   "#use-history-and-backups":
     "df0aac666d890d79"
   "#when-your-computer-cannot-confirm-you":
-    "88ff96303dc477f0"
+    "8c76182b5656436d"
   "#when-secrets-cannot-open":
     "025f8851bf317a6a"
   "#signed-in-sites":
     "3555cb855578838e"
   "#when-your-first-mate-moves":
-    "eb30b42b53a84d06"
+    "0d575ffb43c79501"
 title: Secrets
 description: Gardez les mots de passe et les clés dont votre équipage a besoin, autorisez chaque utilisation sur une carte et voyez ce qui les a utilisés.
 ---
@@ -231,7 +231,7 @@ Conservez-les à l’écart l’une de l’autre : quiconque a les deux peut li
 ## Quand votre ordinateur ne peut pas confirmer que c’est vous {#when-your-computer-cannot-confirm-you}
 
 Certains ordinateurs n’ont aucun moyen de confirmer que c’est vous, comme un ordinateur Linux qui exécute l’AppImage, ou un PC Windows sans Windows Hello dont le compte n’a pas de mot de passe.
-Un Mac sans capteur Touch ID, comme un Mac mini sans clavier Touch ID, en fait partie : son mot de passe serait le seul moyen de confirmer que c'est vous, et un programme qui le détient pourrait confirmer à votre place. Sur lui, le mot de passe ne confirme ni un usage de secret, ni **Tout recommencer**, ni l'approbation pour un autre ordinateur, ni le verrou d'une copie de votre premier officier. Autorisez plutôt chaque usage depuis un téléphone, un Mac avec capteur Touch ID ou un PC Windows configuré pour approuver, comme décrit plus bas.
+Un Mac sans capteur Touch ID, comme un Mac mini sans clavier Touch ID, en fait partie : son mot de passe serait le seul moyen de confirmer que c'est vous, et un programme qui le détient pourrait confirmer à votre place. Sur lui, le mot de passe ne confirme ni un usage de secret, ni **Tout recommencer**, ni l'approbation pour un autre ordinateur, ni le verrou d'une copie de votre premier officier. Autorisez plutôt chaque usage depuis un téléphone, un Mac avec capteur Touch ID ou un PC Windows configuré pour approuver, comme décrit plus bas. Un Mac avec puce Apple accepte aussi un Magic Keyboard avec Touch ID associé.
 Là, Secrets garde toujours les connexions d’**Intégrations**, mais aucune nouvelle utilisation par votre équipage ne peut être autorisée.
 Un avis en haut de la section Secrets le dit, et comment changer cela, par exemple en installant le paquet .deb, .rpm ou Arch.
 Sur un ordinateur Linux avec le paquet .deb, .rpm ou Arch qui n’a pas de bureau sur son propre écran, ou auquel vous accédez par un bureau à distance ou SSH, l’avis indique plutôt de configurer un appareil qui approuve l’utilisation des secrets, comme décrit ci-dessous.
@@ -282,7 +282,7 @@ Voir [Le navigateur de l’équipage](/fr/the-crews-browser/#signed-in-sites).
 ## Quand votre second déménage {#when-your-first-mate-moves}
 
 Quand votre second déménage sur un autre ordinateur, vos secrets partent avec lui.
-Appuyez sur **Déplacer maintenant** et confirmez une fois sur l’ordinateur qu’il quitte : sur un Mac avec Touch ID ou votre mot de passe, sous Linux avec votre mot de passe, et sous Windows avec Windows Hello ou votre mot de passe Windows.
+Appuyez sur **Déplacer maintenant** et confirmez une fois sur l’ordinateur qu’il quitte : sur un Mac avec Touch ID ou votre mot de passe, sous Linux avec votre mot de passe, et sous Windows avec Windows Hello ou votre mot de passe Windows. Un Mac sans capteur Touch ID ne peut pas confirmer que c'est vous : vos secrets y restent quand votre premier officier déménage, et vous les ajoutez de nouveau sur le nouvel ordinateur.
 Ils passent scellés pour que seul le nouvel ordinateur puisse les ouvrir, et rien n’est demandé là-bas.
 Si le trousseau de cet ordinateur est verrouillé quand votre second y démarre, une carte là-bas vous demande de le déverrouiller et d’appuyer sur **Réessayer**.
 Vos appareils qui approuvent suivent aussi, et un Mac que votre second quitte en devient un.
