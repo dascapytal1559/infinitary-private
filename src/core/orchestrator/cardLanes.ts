@@ -1,14 +1,29 @@
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
+import { FIRSTMATE_CARD_PREFIX } from "./cardEmit";
+import type { CardServiceHost } from "./cardStackTypes";
 import type { WaitAuthor } from "./cardWaits";
 import type { CrewCore } from "./crewCore";
 import { SUPERVISOR_STEER } from "./crewRuntime";
+
+/** What the card service reads and wakes in the crew's lanes. */
+export function cardLanes(
+  core: CrewCore,
+): Required<Pick<CardServiceHost, "choiceUnheard" | "waitAuthor">> {
+  return {
+    choiceUnheard: (card) => {
+      const lane = card.id.startsWith(FIRSTMATE_CARD_PREFIX) ? FIRSTMATE_RECIPIENT : card.taskId;
+      return lane !== undefined && core.options.inbox.holdsUndeliveredChoice(lane, card.id);
+    },
+    waitAuthor: cardWaitAuthor(core),
+  };
+}
 
 /**
  * How a card that waited for work reaches its author through the crew's lanes
  * (docs/card-threads.md, "A card that waits for work"): the first mate's card
  * through its op notice, a crewmate's through a steer on its task.
  */
-export function cardWaitAuthor(core: CrewCore): WaitAuthor {
+function cardWaitAuthor(core: CrewCore): WaitAuthor {
   return {
     wake: (card, wake) => {
       if (card.author === "firstmate")
