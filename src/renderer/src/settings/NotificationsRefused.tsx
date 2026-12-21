@@ -1,6 +1,6 @@
 import * as m from "@shared/i18n/messages.generated";
 import { useEffect, useState } from "react";
-import { Button } from "../design";
+import { Button, StatusDot } from "../design";
 
 /**
  * Whether macOS refuses this computer's notifications, read again each time
@@ -27,6 +27,7 @@ export function useNotificationsRefused(): boolean {
 
 /** What stands under the notification choice while macOS shows none of what it posts (docs/view.md, "Notifications"). */
 export function NotificationsRefused() {
+  const line = m.settingsGeneralNotifyRefused();
   return (
     <div
       data-notifications-refused=""
@@ -39,8 +40,17 @@ export function NotificationsRefused() {
         marginBlockStart: "var(--space-3)",
       }}
     >
-      <span style={{ fontSize: "var(--text-sm)", color: "var(--warn)" }}>
-        {m.settingsGeneralNotifyRefused()}
+      {/* The dot carries the warning color: --warn words on the light theme are under 4.5:1. */}
+      <span style={{ fontSize: "var(--text-sm)", color: "var(--fg-1)" }}>
+        <span aria-hidden="true">
+          <StatusDot
+            tone="warn"
+            label={line}
+            nativeTitle={false}
+            style={{ marginInlineEnd: "var(--space-2)", verticalAlign: "middle" }}
+          />
+        </span>
+        {line}
       </span>
       <Button
         variant="secondary"
