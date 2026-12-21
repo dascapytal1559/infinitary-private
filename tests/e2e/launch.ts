@@ -41,9 +41,8 @@ export type LaunchedApp = {
   homeDir: string;
   /**
    * The port this app's connection listens at while a device is paired or a
-   * link is open: its own loopback port, or the connection's own port for a
-   * packaged launch, which ignores that. A probe of this app dials it, never
-   * the port an installed app holds.
+   * link is open: its own loopback port, in a packaged launch too. A probe of
+   * this app dials it, never the port an installed app holds.
    */
   connectionPort: number;
   mockProvider?: MockProviderServer;
@@ -78,7 +77,12 @@ export function builtAppDir(cwd = process.cwd()): string {
  * its menu follow this computer's own desktop (docs/architecture.md,
  * "Desktop platform facts").
  */
-export function packagedEntry(appDir = builtAppDir(), devFlavor = false, version?: string): string {
+export function packagedEntry(
+  appDir = builtAppDir(),
+  devFlavor = false,
+  version?: string,
+  loopbackPort?: string,
+): string {
   let metadataDir = appDir;
   if (devFlavor) {
     metadataDir = scratchDir("infinitary-dev-package-");
@@ -132,10 +136,38 @@ export function packagedEntry(appDir = builtAppDir(), devFlavor = false, version
     // A packaged app reads no stand-in address, so its made-up sign-ins'
     // requests move to the closed port here (tests/e2e/closedProviders.ts).
     ${closedProvidersScript()}
+    ${loopbackPort === undefined ? "" : ownConnectionScript(appDir, loopbackPort)}
     await import(${JSON.stringify(pathToFileURL(join(appDir, "out/main/index.js")).href)});
   `,
   );
   return entry;
+}
+
+/**
+ * What a packaged launch's entry runs before the app loads, so its connection
+ * stays on loopback at the launch's own port. A packaged app reads no stand-in
+ * port, and an Infinitary open on this computer already holds the real one: a
+ * link naming that port joins the person's app instead of the test's.
+ *
+ * The number is changed in the built code as it loads, not at the socket: the
+ * link and the addresses a home tells its devices carry it too.
+ */
+function ownConnectionScript(appDir: string, loopbackPort: string): string {
+  const built = pathToFileURL(join(appDir, "out", "main")).href;
+  return `
+    const { registerHooks, syncBuiltinESMExports } = await import("node:module");
+    const { default: os } = await import("node:os");
+    os.networkInterfaces = () => ({});
+    syncBuiltinESMExports();
+    registerHooks({
+      load(url, context, nextLoad) {
+        const loaded = nextLoad(url, context);
+        if (!url.startsWith(${JSON.stringify(`${built}/`)}) || !loaded.source) return loaded;
+        const source = Buffer.from(loaded.source).toString("utf8");
+        return { ...loaded, source: source.replace(/\\b${CONNECTION_PORT}\\b/g, ${JSON.stringify(loopbackPort)}) };
+      },
+    });
+  `;
 }
 
 /**
@@ -717,7 +749,9 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
     // (docs/testing.md, "The runner's microphone access").
     args: [
       options.entry ??
-        (options.packaged ? packagedEntry(appDir, options.devFlavor, options.version) : appDir),
+        (options.packaged
+          ? packagedEntry(appDir, options.devFlavor, options.version, loopbackPort)
+          : appDir),
       // Chromium honors this before JavaScript. Playwright's electron loader
       // calls `app.whenReady()` before the main script's `setPath`, so the
       // env-only isolated dir is too late: every parallel electron otherwise
@@ -841,7 +875,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
     userDataDir,
     diagnosticsDir: diagnostics.dir,
     homeDir,
-    connectionPort: options.packaged ? CONNECTION_PORT : Number(loopbackPort),
+    connectionPort: Number(loopbackPort),
     ...(mockProvider ? { mockProvider } : {}),
     // Once, like closeApp: a second close waits for the first.
     close: () => {

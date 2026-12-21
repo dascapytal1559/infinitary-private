@@ -2051,6 +2051,7 @@ The list then says a computer still looks for this Mac at its old address, per a
 A development run may keep the connection to loopback at a port of its own with `INFINITARY_CONNECTION_LOOPBACK_PORT`: pairing then sees no private address, so a link names `127.0.0.1` at that port and the connection listens there alone; a packaged app ignores it.
 A development run may also stand in addresses and a network name with `INFINITARY_STAND_IN_ADDRESSES` and `INFINITARY_STAND_IN_NETWORK_NAME`, so a picture can show the rows without this computer's own network; a packaged app ignores both.
 Every end-to-end launch sets it (`tests/e2e/launch.ts`), so a test never listens on the Mac's own network, where a firewall can drop the dial, or on the port a real app holds.
+A launch that stands in for an installed build ignores the variable as a packaged app does, so its test entry gives the built app no network of its own and that same port as it loads (`ownConnectionScript`).
 The launch reports that port as `connectionPort`, so a test that probes whether its app listens dials that app, never the port an installed app holds (`tests/e2e/phase0-guardrails.spec.ts`).
 The app lists only this Mac's own interfaces and never reads another program's settings.
 

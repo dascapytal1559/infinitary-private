@@ -2,6 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { VoiceStandIn } from "../../src/core/call/voiceStandIn";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
+import { parsePairingLink } from "../../src/shared/devices";
 import * as m from "../../src/shared/i18n/messages.generated";
 import type { CallLive } from "../../src/shared/liveVoice";
 import { seedGrokVoicePicked } from "../helpers/liveVoiceHome";
@@ -70,8 +71,11 @@ async function press(control: Locator): Promise<void> {
   await pressKey(control, "Enter");
 }
 /** Joins `view` to `home`, as a link pasted in Devices does; joining starts the window over. */
-async function joinTo(view: Page, home: Page): Promise<void> {
-  const invite = await home.evaluate(() => window.infinitary.devices.invite({ kind: "mac" }));
+async function joinTo(view: Page, home: LaunchedApp): Promise<void> {
+  const invite = await home.page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" }));
+  // INF-462: the link names the home this test launched, an installed build too, never an
+  // Infinitary open on this computer.
+  expect(parsePairingLink(invite.link).at).toBe(`127.0.0.1:${home.connectionPort}`);
   await view.evaluate((link) => {
     void window.infinitary.devices.join(link);
   }, invite.link);
@@ -114,7 +118,7 @@ test("another computer holds the same call with its own card, and loses it with 
       env: { INFINITARY_DEVICE_NAME: "MacBook Air" },
     });
     const view = air.page;
-    await joinTo(view, pro.page);
+    await joinTo(view, pro);
     await listen(pro.page);
     await listen(view);
 
@@ -233,7 +237,7 @@ test("a first mate's computer on a stable release gives another computer a call"
     });
     const { page: view } = air;
     await expect(callButton(view)).toBeVisible();
-    await joinTo(view, pro.page);
+    await joinTo(view, pro);
 
     await test.step("on a stable release: Call is offered, and a direct start gets as far as the picked model", async () => {
       await freshness(view, "live");
