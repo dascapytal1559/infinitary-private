@@ -20,7 +20,7 @@ export function createCorrectionTool(handle: (request: CorrectionCaseRequest) =>
         // i18n-exempt: a parameter description served only to the first mate's model
         Type.String({
           description:
-            'On offer, where the instruction applies, named on the card\'s question and its default Keep: a project\'s id, "everywhere" or "captain" (First mate only). A replacement keeps its kept direction\'s reach unless this names another.',
+            'On offer, where the instruction applies, named on the card\'s question and its default Keep: a project\'s id, the org: scope of an organization a project belongs to, "everywhere" or "captain" (First mate only). A replacement keeps its kept direction\'s reach unless this names another.',
         }),
       ),
       secondReach: Type.Optional(

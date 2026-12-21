@@ -278,13 +278,13 @@ export class CorrectionCases {
     const reach = scope !== undefined ? this.reachOf(scope) : undefined;
     if (scope === undefined || !reach || !request.text?.trim())
       throw new Error(
-        `Name reach - a registered project's id, "${EVERYWHERE_SCOPE}" or "${PRIVATE_SCOPE}" (First mate only) - and the exact wording before offering.`,
+        `Name reach - a registered project's id, the org: scope of an organization a project belongs to, "${EVERYWHERE_SCOPE}" or "${PRIVATE_SCOPE}" (First mate only) - and the exact wording before offering.`,
       );
     const secondScope = request.secondReach;
     const secondReach = secondScope !== undefined ? this.reachOf(secondScope) : undefined;
     if (secondScope !== undefined && !secondReach)
       throw new Error(
-        `secondReach "${secondScope}" is not a registered project's id, "${EVERYWHERE_SCOPE}" or "${PRIVATE_SCOPE}".`,
+        `secondReach "${secondScope}" is not a registered project's id, the org: scope of an organization a project belongs to, "${EVERYWHERE_SCOPE}" or "${PRIVATE_SCOPE}".`,
       );
     if (secondScope === scope)
       throw new Error("secondReach names the offer's own reach: name another, or leave it out.");

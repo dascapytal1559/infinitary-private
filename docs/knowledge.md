@@ -213,7 +213,7 @@ The notice refuses and decides nothing, and an action that names none of the cap
 A revision is heard only from what its own change carried, so a later revision with no cited words is not heard, even when an earlier one was.
 Only a heard current revision is consent: `keptYeses` (`src/core/tasks/alreadyAllowed.ts`) lists a direction the task's crew reads, its project's, its organization's or an Everywhere one (the captain's pick for #395: "a yes in every project, like a project direction"), so an organization's gives no yes outside its projects, for a check approval, a visible validation effect or a kept write (`docs/forge.md`, "A write that asks") only then, so an approval that rests on one waits for a click once its current revision is not heard.
 `renderDirections` serves each direction's `heard`, where it was heard or `false`, and Knowledge's inspector says it for the current revision and for each one in the history.
-A heard current direction of the task's project or Everywhere can also pass a task's soft holds, when the first mate cites it by its `d:` id for that task's override; the host ends the override once the direction is revised or retired (`docs/delivery-rigor.md`, "The override").
+A heard current direction of the task's project, its organization or Everywhere can also pass a task's soft holds, when the first mate cites it by its `d:` id for that task's override; the host ends the override once the direction is revised or retired (`docs/delivery-rigor.md`, "The override").
 
 A direction whose current revision was saved before Infinitary kept these marks has none, and reads as not heard (`docs/saved-data-compatibility.md`, "The knowledge collection").
 At the first start that finds any, the first mate is asked once to raise one card listing them, each a checkbox whose value is its `d:` id with none ticked (`askToConfirmDirections`, `src/core/orchestrator/directionsToConfirm.ts`; the captain's pick: "Confirm today's directions once, on one card").
@@ -226,7 +226,7 @@ Knowledge is the only source for personal context, saved references and standing
 
 - The first context of every first mate conversation carries the complete current directions in `directions`, regardless of the words searched or whether the turn is a background wake.
   When any direction changes, the next context carries the complete set again, and one emptied says so (`docs/orchestrator-contract.md`, "What a context carries").
-- A crewmate's first turn in a conversation carries the complete current directions of its project and Everywhere, superseding earlier copies; retired directions have no active influence.
+- A crewmate's first turn in a conversation carries the complete current directions of its project, its organization and Everywhere, superseding earlier copies; retired directions have no active influence.
   A later turn carries the complete set again only when it changed, the conversation folded its context, its session is a new conversation, the computer holding it reopened it, or the conversation never read the turn that carried them (INF-2599, `src/core/orchestrator/crewDirections.ts`).
   A conversation on a computer that does not report its folds (outside the current work major) carries them on every turn.
   The brief holds none of its own, so a brief served again to a new conversation carries no stale copy.

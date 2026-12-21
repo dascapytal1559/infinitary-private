@@ -1,18 +1,18 @@
 /**
  * A standing direction kept for one organization (INF-381's approved plan,
  * "Keep a rule for one organization"; docs/knowledge.md, "Collections and
- * who reads them"). The captain's words: "Done when: the editor lists Based
- * Capital; a wolframe task hears such a rule, an aussie-radar task does not,
- * and the first mate hears both", "A rule that gives permission works only
- * inside the organization", "Store the GitHub owner, so a renamed group
- * keeps its rules; a project that leaves stops hearing them", and "moving a
+ * who reads them"). The plan's words, with this test's stand-ins: a member
+ * project's task hears such a rule, another project's task does not, and
+ * the first mate hears both; "A rule that gives permission works only
+ * inside the organization"; "Store the GitHub owner, so a renamed group
+ * keeps its rules; a project that leaves stops hearing them"; and "moving a
  * rule still needs the captain's own yes cited".
  *
  * Layer: the home's own wiring (`startHomeKnowledge`) over the home's
  * organization lookup (`ProjectOrganizations`), with GitHub's answers about
- * each owner stood in, on an in-memory record. Here acme-labs stands for an
- * organization such as Based Capital, billing and storefront for its
- * projects, and garden for a project on the person's own account.
+ * each owner stood in, on an in-memory record. acme-labs is the
+ * organization, billing and storefront are its projects, and garden is a
+ * project on the person's own account.
  */
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";

@@ -6,8 +6,9 @@ import { openSize, openWindow } from "./window";
 
 /**
  * INF-381's approved plan, "Keep a rule for one organization": "offer the
- * choice under the group's name in the rule editor, the Knowledge panel"
- * and, done when, "the editor lists Based Capital". Settings → Knowledge's
+ * choice under the group's name in the rule editor, the Knowledge panel",
+ * and done when the editor lists the organization's group, here the
+ * stand-in Acme Labs. Settings → Knowledge's
  * Project filter and its rule editor list an organization a project belongs
  * to by its group's name, after Everywhere and First mate only and before
  * the single projects; the filter narrows to its rules, and Save keeps a

@@ -56,15 +56,6 @@ export const CAPTAIN_SCOPE_NAME = "First mate only";
 export const EVERYWHERE_SCOPE_NAME = "Everywhere";
 
 /**
- * An organization's directions (INF-381's approved plan, "Keep a rule for
- * one organization") are listed under the name its group goes by on Home,
- * and read by the first mate and the crewmates of every project that
- * belongs to it now (`StandingDirections.visible`). The scope keeps the
- * host and GitHub owner (`organizationScope`), so a renamed group keeps its
- * directions and a project whose address leaves the owner stops reading them.
- */
-
-/**
  * The fewest characters of a bare direction id that may name it, as agents
  * shorten a long id the way they shorten a commit's (INF-9366: a 36-character
  * id named by its first 8 was not found, and a duplicate was saved). A short
@@ -404,6 +395,11 @@ export class StandingDirections {
    * scope, with the name its group goes by: what the rule editor and the
    * Knowledge panel offer beside the projects. One whose id is too long for
    * a scope is left out, as no direction can be kept for it.
+   * An organization's directions (INF-381's approved plan, "Keep a rule for
+   * one organization") are read by the first mate and the crewmates of every
+   * project that belongs to it now (`visible`). The scope keeps the host and
+   * GitHub owner (`organizationScope`), so a renamed group keeps its
+   * directions and a project whose address leaves the owner stops reading them.
    */
   organizations(): { scope: string; name: string }[] {
     const found = new Map<string, string>();
