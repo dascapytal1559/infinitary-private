@@ -310,6 +310,7 @@
   "settingsAutomationStoppedWhen": "En attente d’un nouveau choix de son intégration",
   "settingsAutomationSun": "Dim",
   "settingsAutomationSunday": "Dimanche",
+  "settingsAutomationTaskEventPreview": "- (l’événement qui a démarré la tâche)",
   "settingsAutomationThu": "Jeu",
   "settingsAutomationThursday": "Jeudi",
   "settingsAutomationTimeOfDay": "Heure de la journée",

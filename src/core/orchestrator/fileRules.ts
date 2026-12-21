@@ -19,6 +19,7 @@ export function fileRuleRefusal(
     spec?: AutomationSpec;
     prompt?: string;
     projectId?: string | null;
+    startTask?: unknown;
     delete?: true;
   },
 ): string | undefined {
@@ -27,6 +28,8 @@ export function fileRuleRefusal(
   const changed =
     changes.delete === true ||
     (changes.name !== undefined && changes.name.trim() !== (record.name ?? "")) ||
+    // A project file declares no task to start, so its rule takes none here either.
+    (changes.startTask !== undefined && changes.startTask !== null) ||
     (changes.prompt !== undefined && changes.prompt.trim() !== record.prompt) ||
     (changes.spec !== undefined &&
       stable(normalized(changes.spec)) !== stable(normalized(record.spec))) ||

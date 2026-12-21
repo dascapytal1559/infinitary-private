@@ -1,3 +1,4 @@
+import { type AutomationStartTask, automationSaveSchema } from "@shared/automation";
 import { afterEach, describe, expect, it } from "vitest";
 import { formOf, saveOf } from "../../renderer/src/settings/automationWords";
 import { automationRuleOf } from "../automationViews";
@@ -67,5 +68,66 @@ describe("renaming a one-time rule in Settings", () => {
     const request = saveOf({ ...form, at: "2026-10-31T09:00" });
     if (typeof request === "string") throw new Error(request);
     expect(request.spec).toEqual({ kind: "once", at: Date.parse("2026-10-31T09:00:00Z") });
+  });
+});
+
+// docs/automation.md, "A rule that starts a task": Setup holds the task's kind of work, priority
+// and rules as fields of their own, and saving the form unchanged starts the same task as before.
+describe("a rule that starts a task in Settings", () => {
+  const rule = (startTask?: AutomationStartTask) => ({
+    id: "order-alerts",
+    name: "Order alerts",
+    state: "enabled" as const,
+    spec: {
+      kind: "event" as const,
+      integration: "inbox",
+      event: "event_arrived",
+      filter: { source: "order-alerts" },
+    },
+    prompt: "Find the cause of this alert.",
+    projectId: "proj-orders",
+    revision: 1,
+    nextFire: null,
+    lastFired: null,
+    captainRequested: true,
+    ...(startTask ? { startTask } : {}),
+  });
+  const saved = (form: ReturnType<typeof formOf>) => {
+    const request = saveOf(form);
+    if (typeof request === "string") throw new Error(request);
+    return automationSaveSchema.parse(request);
+  };
+
+  it("saves what it starts unchanged, and the fields as they are edited", () => {
+    const startTask: AutomationStartTask = {
+      constraints: [
+        { kind: "operation", text: "restart nothing" },
+        { kind: "free", text: "Change nothing." },
+      ],
+      priority: 0,
+    };
+    const form = formOf(rule(startTask));
+    expect(saved(form).startTask).toEqual(startTask);
+    expect(
+      saved({
+        ...form,
+        taskKind: "change",
+        taskPriority: "2",
+        taskRules: "Change nothing.\n\nName the file.",
+      }).startTask,
+    ).toEqual({
+      constraints: [
+        { kind: "free", text: "Change nothing." },
+        { kind: "free", text: "Name the file." },
+      ],
+    });
+  });
+
+  it("says it wakes the first mate again only for a rule that started a task, and asks for a project first", () => {
+    expect(saved({ ...formOf(rule({})), ending: "first-mate" }).startTask).toBeNull();
+    expect("startTask" in saved(formOf(rule()))).toBe(false);
+    expect(saveOf({ ...formOf(rule()), ending: "task", projectId: "" })).toBe(
+      "Pick the project its tasks belong to.",
+    );
   });
 });

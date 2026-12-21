@@ -59,6 +59,7 @@ export const APPLICATION_SUITES = [
   "appearance.spec.ts",
   "automation-panel.spec.ts",
   "automation-events.spec.ts",
+  "automation-starts-task.spec.ts",
   "autonomy.spec.ts",
   "cap-gate.spec.ts",
   "card-action-feedback.spec.ts",

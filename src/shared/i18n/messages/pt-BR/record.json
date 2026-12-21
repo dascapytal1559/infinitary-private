@@ -61,6 +61,7 @@
   "recordGoCaptain": "seu Iniciar deu sinal verde",
   "recordGoFirstmate": "seu imediato deu sinal verde",
   "recordGoQueued": "você a colocou na fila, o que dá sinal verde quando as esperas terminarem",
+  "recordGoRule": "a automação que você ativou deu sinal verde",
   "recordHandoffCard": {
     "plural": "count",
     "one": "A rodada de revisão {round} em {head} encontrou {count} pergunta para você; o app a enviou ao revisor para perguntar em um cartão.",
@@ -221,6 +222,8 @@
   "recordSourceGone": "Esta fonte histórica não está mais disponível.",
   "recordStart": "Iniciar",
   "recordStartAgain": "Iniciar de novo",
+  "recordStartedByRule": "Iniciada pela automação “{name}”",
+  "recordStartedByUnnamedRule": "Iniciada por uma automação",
   "recordStarting": "Iniciando",
   "recordSwitchKeep": "Manter {running}",
   "recordSwitchNow": "Trocar agora",

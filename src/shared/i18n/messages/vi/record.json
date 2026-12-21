@@ -53,6 +53,7 @@
   "recordGoCaptain": "lệnh Bắt đầu của bạn đã cho phép chạy",
   "recordGoFirstmate": "thuyền phó của bạn đã cho phép chạy",
   "recordGoQueued": "bạn đã đưa vào hàng chờ, nên tác vụ sẽ chạy ngay khi hết các mục đang chờ",
+  "recordGoRule": "tự động hóa bạn đã bật đã cho phép chạy",
   "recordHandoffCard": {
     "plural": "count",
     "other": "Vòng rà soát {round} ở {head} tìm thấy {count} câu hỏi cho bạn; ứng dụng đã gửi chúng cho người rà soát để hỏi bạn trên một thẻ."
@@ -187,6 +188,8 @@
   "recordSourceGone": "Nguồn lịch sử này không còn khả dụng.",
   "recordStart": "Bắt đầu",
   "recordStartAgain": "Bắt đầu lại",
+  "recordStartedByRule": "Được bắt đầu bởi tự động hóa “{name}”",
+  "recordStartedByUnnamedRule": "Được bắt đầu bởi một tự động hóa",
   "recordStarting": "Đang khởi chạy",
   "recordSwitchKeep": "Giữ {running}",
   "recordSwitchNow": "Chuyển ngay",

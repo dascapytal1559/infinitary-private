@@ -57,6 +57,7 @@
   "recordGoCaptain": "dein Starten hat es freigegeben",
   "recordGoFirstmate": "dein erster Offizier hat es freigegeben",
   "recordGoQueued": "du hast es eingereiht, das gibt es frei, sobald seine Wartezeiten enden",
+  "recordGoRule": "die Automatisierung, die du eingeschaltet hast, hat es freigegeben",
   "recordHandoffCard": {
     "plural": "count",
     "one": "Review-Runde {round} bei {head} fand {count} Frage an dich; die App hat sie an den Reviewer geschickt, der sie dir auf einer Karte stellt.",
@@ -204,6 +205,8 @@
   "recordSourceGone": "Diese frühere Quelle ist nicht mehr verfügbar.",
   "recordStart": "Starten",
   "recordStartAgain": "Erneut starten",
+  "recordStartedByRule": "Gestartet von der Automatisierung „{name}“",
+  "recordStartedByUnnamedRule": "Gestartet von einer Automatisierung",
   "recordStarting": "Startet",
   "recordSwitchKeep": "{running} behalten",
   "recordSwitchNow": "Jetzt wechseln",

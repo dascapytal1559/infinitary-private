@@ -20928,6 +20928,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Events skipped`;
   }
+  function automationFilterSource() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المصدر (كلمة واحدة، فارغ لأي مصدر)`;
+      case "de":
+        return `Quelle (ein Wort, leer für jede)`;
+      case "es":
+        return `Origen (una palabra, vacío para cualquiera)`;
+      case "fr":
+        return `Source (un seul mot, vide pour toutes)`;
+      case "ja":
+        return `送信元（1語。空ならすべて）`;
+      case "ko":
+        return `출처(한 단어, 비우면 모두)`;
+      case "pl":
+        return `Źródło (jedno słowo, puste – dowolne)`;
+      case "pt-BR":
+        return `Origem (uma palavra, vazio para qualquer uma)`;
+      case "ru":
+        return `Источник (одно слово, пусто — любой)`;
+      case "vi":
+        return `Nguồn (một từ, để trống cho mọi nguồn)`;
+      case "zh-Hans":
+        return `来源（一个词，留空表示任何来源）`;
+      case "zh-Hant":
+        return `來源（一個詞，留空表示任何來源）`;
+      case "en-XA":
+        return `[Šöûŕçé (öñé ŵöŕð, éɱþţý ƒöŕ áñý) ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Source (one word, empty for any)‬`;
+    }
+    return `Source (one word, empty for any)`;
+  }
+  function automationFollowUpNoTask() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كان هذا حدث متابعة، ولم تكن هناك مهمة مفتوحة لسلسلته، فلم تبدأ أي مهمة.`;
+      case "de":
+        return `Das war eine Folgemeldung, und für ihren Verlauf war keine Aufgabe offen, also wurde keine gestartet.`;
+      case "es":
+        return `Era un seguimiento y no había ninguna tarea abierta para su hilo, así que no se inició ninguna.`;
+      case "fr":
+        return `C’était un suivi, et aucune tâche n’était ouverte pour son fil, donc aucune n’a démarré.`;
+      case "ja":
+        return `これは続報でしたが、そのスレッドで開いているタスクがなかったため、タスクは開始されませんでした。`;
+      case "ko":
+        return `후속 알림이었는데, 그 스레드에 열린 작업이 없어서 아무 작업도 시작하지 않았어요.`;
+      case "pl":
+        return `To była kontynuacja, a dla jej wątku nie było otwartego zadania, więc żadne się nie rozpoczęło.`;
+      case "pt-BR":
+        return `Era um acompanhamento, e nenhuma tarefa estava aberta para essa conversa, então nenhuma foi iniciada.`;
+      case "ru":
+        return `Это было продолжение, а для его переписки не было открытой задачи, поэтому задача не запущена.`;
+      case "vi":
+        return `Đây là sự kiện tiếp nối, và không có tác vụ nào đang mở cho chuỗi trao đổi của nó, nên không có tác vụ nào bắt đầu.`;
+      case "zh-Hans":
+        return `这是一条后续事件，而它的讨论没有未关闭的任务，因此没有开始任何任务。`;
+      case "zh-Hant":
+        return `這是一則後續事件，而它的討論串沒有未關閉的任務，因此沒有開始任何任務。`;
+      case "en-XA":
+        return `[Ţĥîš ŵáš á ƒöļļöŵ-ûþ, áñð ñö ţášķ ŵáš öþéñ ƒöŕ îţš ţĥŕéáð, šö ñö ţášķ šţáŕţéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This was a follow-up, and no task was open for its thread, so no task started.‬`;
+    }
+    return `This was a follow-up, and no task was open for its thread, so no task started.`;
+  }
   function automationKeptOffer(input2) {
     const choice = input2.choice;
     const offer = input2.offer;
@@ -21099,6 +21165,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count}‮ skipped‬`;
     }
     return `${count} skipped`;
+  }
+  function automationRunByItself() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عالجته هذه الأتمتة بنفسها، دون نائب القبطان.`;
+      case "de":
+        return `Diese Automatisierung hat es selbst erledigt, ohne deinen ersten Offizier.`;
+      case "es":
+        return `Esta automatización lo atendió por sí sola, sin tu primer oficial.`;
+      case "fr":
+        return `Cette automatisation l’a traité d’elle-même, sans votre second.`;
+      case "ja":
+        return `この自動化が、一等航海士を通さずに対応しました。`;
+      case "ko":
+        return `이 자동화가 일등항해사 없이 스스로 처리했어요.`;
+      case "pl":
+        return `Ta automatyzacja zajęła się tym sama, bez twojego pierwszego oficera.`;
+      case "pt-BR":
+        return `Esta automação tratou disso sozinha, sem seu imediato.`;
+      case "ru":
+        return `Эта автоматизация обработала это сама, без вашего старпома.`;
+      case "vi":
+        return `Tự động hóa này đã tự xử lý, không cần thuyền phó của bạn.`;
+      case "zh-Hans":
+        return `此自动化已自行处理，没有经过你的大副。`;
+      case "zh-Hant":
+        return `此自動化已自行處理，沒有經過你的大副。`;
+      case "en-XA":
+        return `[Ţĥîš áûţöɱáţîöñ ĥáñðļéð îţ ƀý îţšéļƒ, ŵîţĥöûţ ýöûŕ ƒîŕšţ ɱáţé. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This automation handled it by itself, without your first mate.‬`;
+    }
+    return `This automation handled it by itself, without your first mate.`;
   }
   function automationRunFound(input2) {
     const words2 = input2.words;
@@ -21322,6 +21421,237 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Not sent to your first mate: the decision model read these events as plainly not meeting this automation's Only if condition.`;
   }
+  function automationSourceOneWord() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المصدر كلمة واحدة من حروف لاتينية وأرقام و . _ : @ / + -، بحد أقصى 128 حرفًا.`;
+      case "de":
+        return `Eine Quelle ist ein Wort aus lateinischen Buchstaben, Ziffern und . _ : @ / + -, höchstens 128 Zeichen.`;
+      case "es":
+        return `Un origen es una sola palabra con letras latinas, cifras y . _ : @ / + -, de 128 caracteres como máximo.`;
+      case "fr":
+        return `Une source est un seul mot fait de lettres latines, de chiffres et de . _ : @ / + -, de 128 caractères au plus.`;
+      case "ja":
+        return `送信元は、英字、数字、. _ : @ / + - からなる1語で、128文字までです。`;
+      case "ko":
+        return `출처는 영문자, 숫자, . _ : @ / + -로 된 한 단어이고 최대 128자예요.`;
+      case "pl":
+        return `Źródło to jedno słowo z liter łacińskich, cyfr i znaków . _ : @ / + -, najwyżej 128 znaków.`;
+      case "pt-BR":
+        return `Uma origem é uma só palavra com letras latinas, números e . _ : @ / + -, com no máximo 128 caracteres.`;
+      case "ru":
+        return `Источник — это одно слово из латинских букв, цифр и . _ : @ / + -, не длиннее 128 символов.`;
+      case "vi":
+        return `Nguồn là một từ gồm chữ cái Latinh, chữ số và . _ : @ / + -, tối đa 128 ký tự.`;
+      case "zh-Hans":
+        return `来源是一个词，只含英文字母、数字和 . _ : @ / + -，最多 128 个字符。`;
+      case "zh-Hant":
+        return `來源是一個詞，只含英文字母、數字和 . _ : @ / + -，最多 128 個字元。`;
+      case "en-XA":
+        return `[Å šöûŕçé îš öñé ŵöŕð öƒ ļéţţéŕš, ðîĝîţš áñð . _ : @ / + -, áţ ɱöšţ 128 çĥáŕáçţéŕš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A source is one word of letters, digits and . _ : @ / + -, at most 128 characters.‬`;
+    }
+    return `A source is one word of letters, digits and . _ : @ / + -, at most 128 characters.`;
+  }
+  function automationStartTaskNeedsEvent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكن أن تبدأ مهمةً إلا أتمتة تعمل عند حدوث شيء ما.`;
+      case "de":
+        return `Nur eine Automatisierung, die läuft, wenn etwas passiert, kann eine Aufgabe starten.`;
+      case "es":
+        return `Solo una automatización que se ejecuta cuando pasa algo puede iniciar una tarea.`;
+      case "fr":
+        return `Seule une automatisation qui s’exécute quand quelque chose se produit peut démarrer une tâche.`;
+      case "ja":
+        return `タスクを開始できるのは、何かが起きたときに実行される自動化だけです。`;
+      case "ko":
+        return `어떤 일이 생겼을 때 실행되는 자동화만 작업을 시작할 수 있어요.`;
+      case "pl":
+        return `Tylko automatyzacja uruchamiana, gdy coś się wydarzy, może rozpocząć zadanie.`;
+      case "pt-BR":
+        return `Só uma automação que roda quando algo acontece pode iniciar uma tarefa.`;
+      case "ru":
+        return `Запустить задачу может только автоматизация, которая срабатывает, когда что-то происходит.`;
+      case "vi":
+        return `Chỉ tự động hóa chạy khi có điều gì đó xảy ra mới có thể bắt đầu một tác vụ.`;
+      case "zh-Hans":
+        return `只有在某事发生时运行的自动化才能开始任务。`;
+      case "zh-Hant":
+        return `只有在某事發生時執行的自動化才能開始任務。`;
+      case "en-XA":
+        return `[Öñļý áñ áûţöɱáţîöñ ţĥáţ ŕûñš ŵĥéñ šöɱéţĥîñĝ ĥáþþéñš çáñ šţáŕţ á ţášķ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Only an automation that runs when something happens can start a task.‬`;
+    }
+    return `Only an automation that runs when something happens can start a task.`;
+  }
+  function automationStartTaskNeedsProject() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختر المشروع الذي تنتمي إليه مهامها.`;
+      case "de":
+        return `Wähl das Projekt, zu dem ihre Aufgaben gehören.`;
+      case "es":
+        return `Elige el proyecto al que pertenecen sus tareas.`;
+      case "fr":
+        return `Choisissez le projet auquel appartiennent ses tâches.`;
+      case "ja":
+        return `タスクを置くプロジェクトを選んでください。`;
+      case "ko":
+        return `작업이 속할 프로젝트를 고르세요.`;
+      case "pl":
+        return `Wybierz projekt, do którego należą jej zadania.`;
+      case "pt-BR":
+        return `Escolha o projeto a que as tarefas dela pertencem.`;
+      case "ru":
+        return `Выберите проект, к которому относятся её задачи.`;
+      case "vi":
+        return `Chọn dự án mà các tác vụ của nó thuộc về.`;
+      case "zh-Hans":
+        return `选择其任务所属的项目。`;
+      case "zh-Hant":
+        return `選擇其任務所屬的專案。`;
+      case "en-XA":
+        return `[Þîçķ ţĥé þŕöĵéçţ îţš ţášķš ƀéļöñĝ ţö. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Pick the project its tasks belong to.‬`;
+    }
+    return `Pick the project its tasks belong to.`;
+  }
+  function automationStartTaskNoOnlyIf() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأتمتة التي تبدأ مهمة تبدأ واحدة لكل حدث. امسح «فقط إذا» أولًا.`;
+      case "de":
+        return `Eine Automatisierung, die eine Aufgabe startet, startet eine für jedes Ereignis. Leer zuerst „Nur wenn“.`;
+      case "es":
+        return `Una automatización que inicia una tarea inicia una por cada evento. Primero vacía Solo si.`;
+      case "fr":
+        return `Une automatisation qui démarre une tâche en démarre une pour chaque événement. Videz d’abord Seulement si.`;
+      case "ja":
+        return `タスクを開始する自動化は、イベントごとに1つ開始します。先に「条件」を空にしてください。`;
+      case "ko":
+        return `작업을 시작하는 자동화는 이벤트마다 하나씩 시작해요. 먼저 조건을 비우세요.`;
+      case "pl":
+        return `Automatyzacja, która rozpoczyna zadanie, rozpoczyna je dla każdego zdarzenia. Najpierw wyczyść „Tylko jeśli”.`;
+      case "pt-BR":
+        return `Uma automação que inicia uma tarefa inicia uma para cada evento. Primeiro limpe Somente se.`;
+      case "ru":
+        return `Автоматизация, которая запускает задачу, запускает её на каждое событие. Сначала очистите «Только если».`;
+      case "vi":
+        return `Tự động hóa bắt đầu tác vụ sẽ bắt đầu một tác vụ cho mỗi sự kiện. Hãy xóa điều kiện Chỉ khi trước.`;
+      case "zh-Hans":
+        return `会开始任务的自动化会为每个事件开始一个任务。请先清空“仅当”。`;
+      case "zh-Hant":
+        return `會開始任務的自動化會為每個事件開始一個任務。請先清空「僅當」。`;
+      case "en-XA":
+        return `[Åñ áûţöɱáţîöñ ţĥáţ šţáŕţš á ţášķ šţáŕţš öñé ƒöŕ éṽéŕý éṽéñţ. Çļéáŕ Öñļý îƒ ƒîŕšţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮An automation that starts a task starts one for every event. Clear Only if first.‬`;
+    }
+    return `An automation that starts a task starts one for every event. Clear Only if first.`;
+  }
+  function automationStartTaskNoRepository() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يملك هذا المشروع أي مستودع، فلا يمكنه احتواء مهمة. اختر مشروعًا آخر.`;
+      case "de":
+        return `Dieses Projekt hat kein Repository und kann deshalb keine Aufgabe aufnehmen. Wähl ein anderes Projekt.`;
+      case "es":
+        return `Este proyecto no tiene ningún repositorio, así que no puede tener una tarea. Elige otro proyecto.`;
+      case "fr":
+        return `Ce projet n’a aucun dépôt et ne peut donc pas contenir de tâche. Choisissez un autre projet.`;
+      case "ja":
+        return `このプロジェクトにはリポジトリがないため、タスクを置けません。別のプロジェクトを選んでください。`;
+      case "ko":
+        return `이 프로젝트에는 저장소가 없어서 작업을 둘 수 없어요. 다른 프로젝트를 고르세요.`;
+      case "pl":
+        return `Ten projekt nie ma repozytorium, więc nie może mieć zadania. Wybierz inny projekt.`;
+      case "pt-BR":
+        return `Este projeto não tem repositório, então não pode ter uma tarefa. Escolha outro projeto.`;
+      case "ru":
+        return `В этом проекте нет репозитория, поэтому задачу в нём создать нельзя. Выберите другой проект.`;
+      case "vi":
+        return `Dự án này không có kho lưu trữ nên không thể chứa tác vụ. Hãy chọn dự án khác.`;
+      case "zh-Hans":
+        return `此项目没有仓库，因此无法容纳任务。请选择其他项目。`;
+      case "zh-Hant":
+        return `此專案沒有存放庫，因此無法容納任務。請選擇其他專案。`;
+      case "en-XA":
+        return `[Ţĥîš þŕöĵéçţ ĥáš ñö ŕéþöšîţöŕý, šö îţ çáññöţ ĥöļð á ţášķ. Þîçķ áñöţĥéŕ þŕöĵéçţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This project has no repository, so it cannot hold a task. Pick another project.‬`;
+    }
+    return `This project has no repository, so it cannot hold a task. Pick another project.`;
+  }
+  function automationStartTaskUpdateApp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تبدأ هذه الأتمتة مهمة، وهذا ما لا يستطيع هذا الإصدار من التطبيق عرضه. حدّث التطبيق لتغييرها.`;
+      case "de":
+        return `Diese Automatisierung startet eine Aufgabe, was diese Version der App nicht anzeigen kann. Aktualisiere die App, um sie zu ändern.`;
+      case "es":
+        return `Esta automatización inicia una tarea, algo que esta versión de la app no puede mostrar. Actualiza la app para cambiarla.`;
+      case "fr":
+        return `Cette automatisation démarre une tâche, ce que cette version de l’app ne peut pas afficher. Mettez l’app à jour pour la modifier.`;
+      case "ja":
+        return `この自動化はタスクを開始しますが、このバージョンのアプリでは表示できません。変更するにはアプリをアップデートしてください。`;
+      case "ko":
+        return `이 자동화는 작업을 시작하는데, 이 버전의 앱에서는 보여 줄 수 없어요. 바꾸려면 앱을 업데이트하세요.`;
+      case "pl":
+        return `Ta automatyzacja rozpoczyna zadanie, czego ta wersja aplikacji nie umie pokazać. Zaktualizuj aplikację, aby ją zmienić.`;
+      case "pt-BR":
+        return `Esta automação inicia uma tarefa, o que esta versão do app não consegue mostrar. Atualize o app para alterá-la.`;
+      case "ru":
+        return `Эта автоматизация запускает задачу, а эта версия приложения не умеет это показывать. Обновите приложение, чтобы её изменить.`;
+      case "vi":
+        return `Tự động hóa này bắt đầu một tác vụ, điều mà phiên bản ứng dụng này chưa hiển thị được. Hãy cập nhật ứng dụng để thay đổi.`;
+      case "zh-Hans":
+        return `此自动化会开始任务，此版本的应用无法显示。请更新应用后再更改它。`;
+      case "zh-Hant":
+        return `此自動化會開始任務，這個版本的 App 無法顯示。請更新 App 後再變更它。`;
+      case "en-XA":
+        return `[Ţĥîš áûţöɱáţîöñ šţáŕţš á ţášķ, ŵĥîçĥ ţĥîš ṽéŕšîöñ öƒ ţĥé áþþ çáññöţ šĥöŵ. Ûþðáţé ţĥé áþþ ţö çĥáñĝé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This automation starts a task, which this version of the app cannot show. Update the app to change it.‬`;
+    }
+    return `This automation starts a task, which this version of the app cannot show. Update the app to change it.`;
+  }
+  function automationStartTaskUpdateHome() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حدّث Infinitary على الحاسوب الذي يقيم عليه نائب القبطان قبل أن تجعل أتمتةً تبدأ مهمة.`;
+      case "de":
+        return `Aktualisiere Infinitary auf dem Computer, auf dem dein erster Offizier lebt, bevor du eine Automatisierung eine Aufgabe starten lässt.`;
+      case "es":
+        return `Actualiza Infinitary en la computadora donde vive tu primer oficial antes de hacer que una automatización inicie una tarea.`;
+      case "fr":
+        return `Mettez Infinitary à jour sur l’ordinateur où vit votre second avant de faire démarrer une tâche par une automatisation.`;
+      case "ja":
+        return `自動化でタスクを開始する前に、一等航海士がいるコンピューターのInfinitaryをアップデートしてください。`;
+      case "ko":
+        return `자동화로 작업을 시작하기 전에 일등항해사가 있는 컴퓨터의 Infinitary를 업데이트하세요.`;
+      case "pl":
+        return `Zanim automatyzacja zacznie rozpoczynać zadania, zaktualizuj Infinitary na komputerze, na którym działa twój pierwszy oficer.`;
+      case "pt-BR":
+        return `Atualize o Infinitary no computador onde seu imediato mora antes de fazer uma automação iniciar uma tarefa.`;
+      case "ru":
+        return `Прежде чем поручать автоматизации запуск задачи, обновите Infinitary на компьютере, где живёт ваш старпом.`;
+      case "vi":
+        return `Hãy cập nhật Infinitary trên máy tính nơi thuyền phó của bạn đang chạy trước khi để một tự động hóa bắt đầu tác vụ.`;
+      case "zh-Hans":
+        return `在让自动化开始任务之前，请先更新你的大副所在的电脑上的 Infinitary。`;
+      case "zh-Hant":
+        return `在讓自動化開始任務之前，請先更新你的大副所在的電腦上的 Infinitary。`;
+      case "en-XA":
+        return `[Ûþðáţé Îñƒîñîţáŕý öñ ţĥé çöɱþûţéŕ ŵĥéŕé ýöûŕ ƒîŕšţ ɱáţé ļîṽéš ƀéƒöŕé ĥáṽîñĝ áñ áûţöɱáţîöñ šţáŕţ á ţášķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Update Infinitary on the computer where your first mate lives before having an automation start a task.‬`;
+    }
+    return `Update Infinitary on the computer where your first mate lives before having an automation start a task.`;
+  }
   function automationStateCompleted() {
     switch (currentLanguage()) {
       case "ar":
@@ -21486,6 +21816,502 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Paused‬`;
     }
     return `Paused`;
+  }
+  function automationTaskGets() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ما يتلقاه فرد الطاقم`;
+      case "de":
+        return `Das Crewmitglied bekommt`;
+      case "es":
+        return `El tripulante recibe`;
+      case "fr":
+        return `L’équipier reçoit`;
+      case "ja":
+        return `乗組員が受け取る内容`;
+      case "ko":
+        return `선원이 받는 것`;
+      case "pl":
+        return `Członek załogi dostaje`;
+      case "pt-BR":
+        return `O tripulante recebe`;
+      case "ru":
+        return `Член экипажа получит`;
+      case "vi":
+        return `Thủy thủ sẽ nhận`;
+      case "zh-Hans":
+        return `船员会收到`;
+      case "zh-Hant":
+        return `船員會收到`;
+      case "en-XA":
+        return `[Ţĥé çŕéŵɱáţé ĝéţš ~~~~~~]`;
+      case "ar-XB":
+        return `‮The crewmate gets‬`;
+    }
+    return `The crewmate gets`;
+  }
+  function automationTaskKind() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نوع العمل`;
+      case "de":
+        return `Art der Arbeit`;
+      case "es":
+        return `Tipo de trabajo`;
+      case "fr":
+        return `Type de travail`;
+      case "ja":
+        return `仕事の種類`;
+      case "ko":
+        return `작업 종류`;
+      case "pl":
+        return `Rodzaj pracy`;
+      case "pt-BR":
+        return `Tipo de trabalho`;
+      case "ru":
+        return `Вид работы`;
+      case "vi":
+        return `Loại công việc`;
+      case "zh-Hans":
+        return `工作类型`;
+      case "zh-Hant":
+        return `工作類型`;
+      case "en-XA":
+        return `[Ķîñð öƒ ŵöŕķ ~~~~]`;
+      case "ar-XB":
+        return `‮Kind of work‬`;
+    }
+    return `Kind of work`;
+  }
+  function automationTaskKindAnswer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإجابة دون تغيير أي شيء`;
+      case "de":
+        return `Antworten, ohne etwas zu ändern`;
+      case "es":
+        return `Responder sin cambiar nada`;
+      case "fr":
+        return `Répondre sans rien modifier`;
+      case "ja":
+        return `何も変更せずに答える`;
+      case "ko":
+        return `아무것도 바꾸지 않고 답하기`;
+      case "pl":
+        return `Odpowiedź bez żadnych zmian`;
+      case "pt-BR":
+        return `Responder sem alterar nada`;
+      case "ru":
+        return `Ответить, ничего не меняя`;
+      case "vi":
+        return `Trả lời mà không thay đổi gì`;
+      case "zh-Hans":
+        return `只回答，不做任何更改`;
+      case "zh-Hant":
+        return `只回答，不做任何變更`;
+      case "en-XA":
+        return `[Åñšŵéŕ, çĥáñĝîñĝ ñöţĥîñĝ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Answer, changing nothing‬`;
+    }
+    return `Answer, changing nothing`;
+  }
+  function automationTaskKindChange() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إجراء تغيير`;
+      case "de":
+        return `Etwas ändern`;
+      case "es":
+        return `Hacer un cambio`;
+      case "fr":
+        return `Faire une modification`;
+      case "ja":
+        return `変更を加える`;
+      case "ko":
+        return `변경하기`;
+      case "pl":
+        return `Wprowadzenie zmiany`;
+      case "pt-BR":
+        return `Fazer uma alteração`;
+      case "ru":
+        return `Внести изменение`;
+      case "vi":
+        return `Thực hiện thay đổi`;
+      case "zh-Hans":
+        return `做出更改`;
+      case "zh-Hant":
+        return `做出變更`;
+      case "en-XA":
+        return `[Ṁáķé á çĥáñĝé ~~~~~]`;
+      case "ar-XB":
+        return `‮Make a change‬`;
+    }
+    return `Make a change`;
+  }
+  function automationTaskMissed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إذا كان Infinitary مغلقًا أو كان الحاسوب نائمًا، يبدأ ما وصل في أثناء ذلك مهامه عند عودته.`;
+      case "de":
+        return `Wenn Infinitary geschlossen ist oder der Computer schläft, startet das in der Zwischenzeit Eingetroffene seine Aufgaben, sobald er zurück ist.`;
+      case "es":
+        return `Si Infinitary está cerrado o la computadora está en reposo, lo que llegó mientras tanto inicia sus tareas cuando vuelve.`;
+      case "fr":
+        return `Si Infinitary est fermé ou si l’ordinateur est en veille, ce qui est arrivé entre-temps démarre ses tâches à son retour.`;
+      case "ja":
+        return `Infinitary が閉じているかコンピューターがスリープ中の場合、その間に届いたものは復帰時にタスクを開始します。`;
+      case "ko":
+        return `Infinitary가 닫혀 있거나 컴퓨터가 잠자기 상태이면, 그동안 온 것은 돌아왔을 때 작업을 시작해요.`;
+      case "pl":
+        return `Jeśli aplikacja Infinitary jest zamknięta lub komputer jest uśpiony, to, co nadeszło w tym czasie, rozpocznie swoje zadania po wznowieniu pracy.`;
+      case "pt-BR":
+        return `Se o Infinitary estiver fechado ou o computador estiver em repouso, o que chegou nesse meio-tempo inicia suas tarefas quando ele voltar.`;
+      case "ru":
+        return `Если приложение Infinitary закрыто или компьютер спит, всё, что пришло за это время, запустит свои задачи, когда работа возобновится.`;
+      case "vi":
+        return `Nếu Infinitary đóng hoặc máy tính đang ngủ, các sự kiện đến trong lúc đó sẽ bắt đầu tác vụ của chúng khi máy hoạt động lại.`;
+      case "zh-Hans":
+        return `如果 Infinitary 已关闭或电脑处于睡眠状态，期间到达的内容会在它恢复后开始各自的任务。`;
+      case "zh-Hant":
+        return `如果 Infinitary 已關閉或電腦正在睡眠，期間到達的內容會在它恢復後開始各自的任務。`;
+      case "en-XA":
+        return `[Îƒ Îñƒîñîţáŕý îš çļöšéð öŕ ţĥé çöɱþûţéŕ îš ášļééþ, ŵĥáţ áŕŕîṽéð ɱéáñŵĥîļé šţáŕţš îţš ţášķš ŵĥéñ îţ ŕéţûŕñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮If Infinitary is closed or the computer is asleep, what arrived meanwhile starts its tasks when it returns.‬`;
+    }
+    return `If Infinitary is closed or the computer is asleep, what arrived meanwhile starts its tasks when it returns.`;
+  }
+  function automationTaskMissedThere(input2) {
+    const where = input2.where;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إذا كان Infinitary مغلقًا على ${where} أو كان الحاسوب نائمًا، يبدأ ما وصل في أثناء ذلك مهامه عند عودته.`;
+      case "de":
+        return `Wenn Infinitary auf ${where} geschlossen ist oder der Computer schläft, startet das in der Zwischenzeit Eingetroffene seine Aufgaben, sobald er zurück ist.`;
+      case "es":
+        return `Si Infinitary está cerrado en ${where} o la computadora está en reposo, lo que llegó mientras tanto inicia sus tareas cuando vuelve.`;
+      case "fr":
+        return `Si Infinitary est fermé sur ${where} ou si l’ordinateur est en veille, ce qui est arrivé entre-temps démarre ses tâches à son retour.`;
+      case "ja":
+        return `${where} の Infinitary が閉じているかコンピューターがスリープ中の場合、その間に届いたものは復帰時にタスクを開始します。`;
+      case "ko":
+        return `${where}에서 Infinitary가 닫혀 있거나 컴퓨터가 잠자기 상태이면, 그동안 온 것은 돌아왔을 때 작업을 시작해요.`;
+      case "pl":
+        return `Jeśli aplikacja Infinitary na komputerze ${where} jest zamknięta lub komputer jest uśpiony, to, co nadeszło w tym czasie, rozpocznie swoje zadania po wznowieniu pracy.`;
+      case "pt-BR":
+        return `Se o Infinitary estiver fechado em ${where} ou o computador estiver em repouso, o que chegou nesse meio-tempo inicia suas tarefas quando ele voltar.`;
+      case "ru":
+        return `Если приложение Infinitary на компьютере ${where} закрыто или компьютер спит, всё, что пришло за это время, запустит свои задачи, когда работа возобновится.`;
+      case "vi":
+        return `Nếu Infinitary trên ${where} đóng hoặc máy tính đang ngủ, các sự kiện đến trong lúc đó sẽ bắt đầu tác vụ của chúng khi máy hoạt động lại.`;
+      case "zh-Hans":
+        return `如果 ${where} 上的 Infinitary 已关闭或电脑处于睡眠状态，期间到达的内容会在它恢复后开始各自的任务。`;
+      case "zh-Hant":
+        return `如果 ${where} 上的 Infinitary 已關閉或電腦正在睡眠，期間到達的內容會在它恢復後開始各自的任務。`;
+      case "en-XA":
+        return `[Îƒ Îñƒîñîţáŕý îš çļöšéð öñ ${where} öŕ ţĥé çöɱþûţéŕ îš ášļééþ, ŵĥáţ áŕŕîṽéð ɱéáñŵĥîļé šţáŕţš îţš ţášķš ŵĥéñ îţ ŕéţûŕñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮If Infinitary is closed on ‬${where}‮ or the computer is asleep, what arrived meanwhile starts its tasks when it returns.‬`;
+    }
+    return `If Infinitary is closed on ${where} or the computer is asleep, what arrived meanwhile starts its tasks when it returns.`;
+  }
+  function automationTaskPrompt() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ما تقوله لفرد الطاقم`;
+      case "de":
+        return `Sag dem Crewmitglied`;
+      case "es":
+        return `Dile al tripulante`;
+      case "fr":
+        return `Dites à l’équipier`;
+      case "ja":
+        return `乗組員に伝えること`;
+      case "ko":
+        return `선원에게 전할 말`;
+      case "pl":
+        return `Powiedz członkowi załogi`;
+      case "pt-BR":
+        return `Diga ao tripulante`;
+      case "ru":
+        return `Сообщение члену экипажа`;
+      case "vi":
+        return `Yêu cầu gửi thủy thủ`;
+      case "zh-Hans":
+        return `告诉船员`;
+      case "zh-Hant":
+        return `告訴船員`;
+      case "en-XA":
+        return `[Ţéļļ ţĥé çŕéŵɱáţé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Tell the crewmate‬`;
+    }
+    return `Tell the crewmate`;
+  }
+  function automationTaskRules() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قواعد تلتزم بها المهمة`;
+      case "de":
+        return `Regeln für die Aufgabe`;
+      case "es":
+        return `Reglas que cumple la tarea`;
+      case "fr":
+        return `Règles que suit la tâche`;
+      case "ja":
+        return `タスクが守るルール`;
+      case "ko":
+        return `작업이 지킬 규칙`;
+      case "pl":
+        return `Zasady, których trzyma się zadanie`;
+      case "pt-BR":
+        return `Regras que a tarefa segue`;
+      case "ru":
+        return `Правила для задачи`;
+      case "vi":
+        return `Quy tắc mà tác vụ tuân theo`;
+      case "zh-Hans":
+        return `任务遵守的规则`;
+      case "zh-Hant":
+        return `任務遵守的規則`;
+      case "en-XA":
+        return `[Ŕûļéš ţĥé ţášķ ķééþš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Rules the task keeps‬`;
+    }
+    return `Rules the task keeps`;
+  }
+  function automationTaskRulesPlaceholder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قاعدة واحدة في كل سطر`;
+      case "de":
+        return `Eine Regel pro Zeile`;
+      case "es":
+        return `Una regla por línea`;
+      case "fr":
+        return `Une règle par ligne`;
+      case "ja":
+        return `1行に1つのルール`;
+      case "ko":
+        return `한 줄에 규칙 하나`;
+      case "pl":
+        return `Jedna zasada w wierszu`;
+      case "pt-BR":
+        return `Uma regra por linha`;
+      case "ru":
+        return `По одному правилу в строке`;
+      case "vi":
+        return `Mỗi dòng một quy tắc`;
+      case "zh-Hans":
+        return `每行一条规则`;
+      case "zh-Hant":
+        return `每行一條規則`;
+      case "en-XA":
+        return `[Öñé ŕûļé öñ éáçĥ ļîñé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮One rule on each line‬`;
+    }
+    return `One rule on each line`;
+  }
+  function automationTaskSends() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تذهب هذه الرسالة والحدث إلى اشتراكك في الذكاء الاصطناعي في محادثة المهمة الجديدة. تبدأ المهمة فورًا وتتبع إعدادات مشروعها.`;
+      case "de":
+        return `Diese Nachricht und das Ereignis gehen an dein KI-Abo, in der Unterhaltung der neuen Aufgabe. Die Aufgabe startet sofort und folgt den Einstellungen ihres Projekts.`;
+      case "es":
+        return `Esta indicación y el evento van a tu suscripción de IA en la conversación de la tarea nueva. La tarea empieza de inmediato y sigue la configuración de su proyecto.`;
+      case "fr":
+        return `Cette consigne et l’événement sont envoyés à votre abonnement d’IA dans la conversation de la nouvelle tâche. La tâche démarre aussitôt et suit les réglages de son projet.`;
+      case "ja":
+        return `このプロンプトとイベントは、新しいタスクの会話で AI サブスクリプションに送られます。タスクはすぐに始まり、プロジェクトの設定に従います。`;
+      case "ko":
+        return `이 메시지와 이벤트는 새 작업의 대화에서 AI 구독으로 전달돼요. 작업은 바로 시작하고 프로젝트의 설정을 따라요.`;
+      case "pl":
+        return `Ta wiadomość i zdarzenie trafiają do twojej subskrypcji AI w rozmowie nowego zadania. Zadanie rozpoczyna się od razu i stosuje ustawienia swojego projektu.`;
+      case "pt-BR":
+        return `Este pedido e o evento vão para sua assinatura de IA na conversa da nova tarefa. A tarefa começa na hora e segue as configurações do projeto.`;
+      case "ru":
+        return `Это сообщение и событие уходят в вашу подписку на ИИ в разговоре новой задачи. Задача начинается сразу и следует настройкам своего проекта.`;
+      case "vi":
+        return `Yêu cầu này và sự kiện sẽ được gửi đến gói đăng ký AI của bạn trong cuộc trò chuyện của tác vụ mới. Tác vụ bắt đầu ngay và tuân theo cài đặt của dự án.`;
+      case "zh-Hans":
+        return `这条提示和事件会在新任务的对话中发送到你的 AI 订阅。任务会立即开始，并遵循其项目的设置。`;
+      case "zh-Hant":
+        return `這段提示和事件會在新任務的對話中送到你的 AI 訂閱方案。任務會立即開始，並遵循其專案的設定。`;
+      case "en-XA":
+        return `[Ţĥîš þŕöɱþţ áñð ţĥé éṽéñţ ĝö ţö ýöûŕ ÅÎ šûƀšçŕîþţîöñ îñ ţĥé ñéŵ ţášķ'š çöñṽéŕšáţîöñ. Ţĥé ţášķ šţáŕţš áţ öñçé áñð ƒöļļöŵš îţš þŕöĵéçţ'š šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This prompt and the event go to your AI subscription in the new task's conversation. The task starts at once and follows its project's settings.‬`;
+    }
+    return `This prompt and the event go to your AI subscription in the new task's conversation. The task starts at once and follows its project's settings.`;
+  }
+  function automationTaskWritePrompt() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اكتب ما تريد قوله لفرد الطاقم.`;
+      case "de":
+        return `Schreib, was das Crewmitglied erfahren soll.`;
+      case "es":
+        return `Escribe qué decirle al tripulante.`;
+      case "fr":
+        return `Écrivez ce qu’il faut dire à l’équipier.`;
+      case "ja":
+        return `乗組員に伝える内容を書いてください。`;
+      case "ko":
+        return `선원에게 전할 메시지를 쓰세요.`;
+      case "pl":
+        return `Napisz, co powiedzieć członkowi załogi.`;
+      case "pt-BR":
+        return `Escreva o que dizer ao tripulante.`;
+      case "ru":
+        return `Напишите, что сказать члену экипажа.`;
+      case "vi":
+        return `Viết nội dung cần báo cho thủy thủ.`;
+      case "zh-Hans":
+        return `写下要告诉船员的话。`;
+      case "zh-Hant":
+        return `寫下要告訴船員的話。`;
+      case "en-XA":
+        return `[Ŵŕîţé ŵĥáţ ţö ţéļļ ţĥé çŕéŵɱáţé. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Write what to tell the crewmate.‬`;
+    }
+    return `Write what to tell the crewmate.`;
+  }
+  function automationThen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ثم`;
+      case "de":
+        return `Dann`;
+      case "es":
+        return `Entonces`;
+      case "fr":
+        return `Ensuite`;
+      case "ja":
+        return `そのあと`;
+      case "ko":
+        return `그다음`;
+      case "pl":
+        return `Potem`;
+      case "pt-BR":
+        return `Então`;
+      case "ru":
+        return `Затем`;
+      case "vi":
+        return `Sau đó`;
+      case "zh-Hans":
+        return `然后`;
+      case "zh-Hant":
+        return `然後`;
+      case "en-XA":
+        return `[Ţĥéñ ~~]`;
+      case "ar-XB":
+        return `‮Then‬`;
+    }
+    return `Then`;
+  }
+  function automationThenFirstMate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاظ نائب القبطان`;
+      case "de":
+        return `Deinen ersten Offizier wecken`;
+      case "es":
+        return `Despertar a tu primer oficial`;
+      case "fr":
+        return `Réveiller votre second`;
+      case "ja":
+        return `一等航海士を起こす`;
+      case "ko":
+        return `일등항해사 깨우기`;
+      case "pl":
+        return `Obudź pierwszego oficera`;
+      case "pt-BR":
+        return `Acordar seu imediato`;
+      case "ru":
+        return `Разбудить старпома`;
+      case "vi":
+        return `Đánh thức thuyền phó của bạn`;
+      case "zh-Hans":
+        return `叫醒你的大副`;
+      case "zh-Hant":
+        return `叫醒你的大副`;
+      case "en-XA":
+        return `[Ŵáķé ýöûŕ ƒîŕšţ ɱáţé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Wake your first mate‬`;
+    }
+    return `Wake your first mate`;
+  }
+  function automationThenTask() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدء مهمة`;
+      case "de":
+        return `Eine Aufgabe starten`;
+      case "es":
+        return `Iniciar una tarea`;
+      case "fr":
+        return `Démarrer une tâche`;
+      case "ja":
+        return `タスクを開始する`;
+      case "ko":
+        return `작업 시작하기`;
+      case "pl":
+        return `Rozpocznij zadanie`;
+      case "pt-BR":
+        return `Iniciar uma tarefa`;
+      case "ru":
+        return `Запустить задачу`;
+      case "vi":
+        return `Bắt đầu một tác vụ`;
+      case "zh-Hans":
+        return `开始任务`;
+      case "zh-Hant":
+        return `開始任務`;
+      case "en-XA":
+        return `[Šţáŕţ á ţášķ ~~~~]`;
+      case "ar-XB":
+        return `‮Start a task‬`;
+    }
+    return `Start a task`;
+  }
+  function automationThenTaskNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبدأ كل حدث مهمة بنفسه، دون نائب القبطان. ويذهب الحدث اللاحق في السلسلة نفسها إلى المهمة التي لا تزال مفتوحة لها.`;
+      case "de":
+        return `Jedes Ereignis startet von selbst eine Aufgabe, ohne deinen ersten Offizier. Ein späteres Ereignis im selben Verlauf geht an die Aufgabe, die dafür noch offen ist.`;
+      case "es":
+        return `Cada evento inicia una tarea por sí solo, sin tu primer oficial. Un evento posterior del mismo hilo va a la tarea que sigue abierta para él.`;
+      case "fr":
+        return `Chaque événement démarre une tâche de lui-même, sans votre second. Un événement ultérieur du même fil va à la tâche encore ouverte pour ce fil.`;
+      case "ja":
+        return `イベントごとに、一等航海士を通さずにタスクが始まります。同じスレッドの後のイベントは、まだ開いているタスクに届きます。`;
+      case "ko":
+        return `이벤트마다 일등항해사 없이 작업이 저절로 시작돼요. 같은 스레드의 나중 이벤트는 아직 열려 있는 작업으로 가요.`;
+      case "pl":
+        return `Każde zdarzenie samo rozpoczyna zadanie, bez twojego pierwszego oficera. Późniejsze zdarzenie z tego samego wątku trafia do zadania, które jest dla niego jeszcze otwarte.`;
+      case "pt-BR":
+        return `Cada evento inicia uma tarefa sozinho, sem seu imediato. Um evento posterior da mesma conversa vai para a tarefa que ainda está aberta para ela.`;
+      case "ru":
+        return `Каждое событие само запускает задачу, без вашего старпома. Более позднее событие той же переписки попадает в задачу, которая для неё ещё открыта.`;
+      case "vi":
+        return `Mỗi sự kiện tự bắt đầu một tác vụ, không cần thuyền phó của bạn. Sự kiện đến sau trong cùng chuỗi trao đổi sẽ được chuyển đến tác vụ vẫn đang mở cho chuỗi đó.`;
+      case "zh-Hans":
+        return `每个事件都会自行开始一个任务，不经过你的大副。同一讨论的后续事件会发送到仍未关闭的那个任务。`;
+      case "zh-Hant":
+        return `每個事件都會自行開始一個任務，不經過你的大副。同一討論串的後續事件會送到仍未關閉的那個任務。`;
+      case "en-XA":
+        return `[Éáçĥ éṽéñţ šţáŕţš á ţášķ ƀý îţšéļƒ, ŵîţĥöûţ ýöûŕ ƒîŕšţ ɱáţé. Å ļáţéŕ éṽéñţ öñ ţĥé šáɱé ţĥŕéáð ĝöéš ţö ţĥé ţášķ šţîļļ öþéñ ƒöŕ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Each event starts a task by itself, without your first mate. A later event on the same thread goes to the task still open for it.‬`;
+    }
+    return `Each event starts a task by itself, without your first mate. A later event on the same thread goes to the task still open for it.`;
   }
   function automationWaitsFor() {
     switch (currentLanguage()) {
@@ -118863,6 +119689,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `you queued it, which gives it the go once its waits end`;
   }
+  function recordGoRule() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أعطته الأتمتة التي فعّلتها الإذن بالبدء`;
+      case "de":
+        return `die Automatisierung, die du eingeschaltet hast, hat es freigegeben`;
+      case "es":
+        return `la automatización que activaste le dio luz verde`;
+      case "fr":
+        return `l'automatisation que vous avez activée lui a donné le feu vert`;
+      case "ja":
+        return `あなたがオンにした自動化が開始を許可しました`;
+      case "ko":
+        return `내가 켠 자동화가 시작을 허용했어요`;
+      case "pl":
+        return `zielone światło dała mu włączona przez ciebie automatyzacja`;
+      case "pt-BR":
+        return `a automação que você ativou deu sinal verde`;
+      case "ru":
+        return `добро дала включённая вами автоматизация`;
+      case "vi":
+        return `tự động hóa bạn đã bật đã cho phép chạy`;
+      case "zh-Hans":
+        return `你开启的自动化准许它开始`;
+      case "zh-Hant":
+        return `你開啟的自動化准許它開始`;
+      case "en-XA":
+        return `[ţĥé áûţöɱáţîöñ ýöû ţûŕñéð öñ ĝáṽé îţ ţĥé ĝö ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the automation you turned on gave it the go‬`;
+    }
+    return `the automation you turned on gave it the go`;
+  }
   function recordHandoffCard(input2) {
     const count = formatNumber(input2.count);
     const head2 = input2.head;
@@ -123194,6 +124053,73 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Start again‬`;
     }
     return `Start again`;
+  }
+  function recordStartedByRule(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدأتها الأتمتة «${name}»`;
+      case "de":
+        return `Gestartet von der Automatisierung „${name}“`;
+      case "es":
+        return `Iniciada por la automatización «${name}»`;
+      case "fr":
+        return `Démarrée par l'automatisation « ${name} »`;
+      case "ja":
+        return `自動化「${name}」が開始しました`;
+      case "ko":
+        return `자동화 “${name}”이(가) 시작했어요`;
+      case "pl":
+        return `Rozpoczęte przez automatyzację „${name}”`;
+      case "pt-BR":
+        return `Iniciada pela automação “${name}”`;
+      case "ru":
+        return `Запущена автоматизацией «${name}»`;
+      case "vi":
+        return `Được bắt đầu bởi tự động hóa “${name}”`;
+      case "zh-Hans":
+        return `由自动化“${name}”启动`;
+      case "zh-Hant":
+        return `由自動化「${name}」啟動`;
+      case "en-XA":
+        return `[Šţáŕţéð ƀý ţĥé áûţöɱáţîöñ “${name}” ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Started by the automation “‬${name}‮”‬`;
+    }
+    return `Started by the automation “${name}”`;
+  }
+  function recordStartedByUnnamedRule() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدأتها أتمتة`;
+      case "de":
+        return `Gestartet von einer Automatisierung`;
+      case "es":
+        return `Iniciada por una automatización`;
+      case "fr":
+        return `Démarrée par une automatisation`;
+      case "ja":
+        return `自動化が開始しました`;
+      case "ko":
+        return `자동화가 시작했어요`;
+      case "pl":
+        return `Rozpoczęte przez automatyzację`;
+      case "pt-BR":
+        return `Iniciada por uma automação`;
+      case "ru":
+        return `Запущена автоматизацией`;
+      case "vi":
+        return `Được bắt đầu bởi một tự động hóa`;
+      case "zh-Hans":
+        return `由自动化启动`;
+      case "zh-Hant":
+        return `由自動化啟動`;
+      case "en-XA":
+        return `[Šţáŕţéð ƀý áñ áûţöɱáţîöñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Started by an automation‬`;
+    }
+    return `Started by an automation`;
   }
   function recordStarting() {
     switch (currentLanguage()) {
@@ -144733,6 +145659,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Sunday‬`;
     }
     return `Sunday`;
+  }
+  function settingsAutomationTaskEventPreview() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `- (الحدث الذي بدأ المهمة)`;
+      case "de":
+        return `- (das Ereignis, das die Aufgabe gestartet hat)`;
+      case "es":
+        return `- (el evento que inició la tarea)`;
+      case "fr":
+        return `- (l’événement qui a démarré la tâche)`;
+      case "ja":
+        return `-（タスクを開始したイベント）`;
+      case "ko":
+        return `- (작업을 시작한 이벤트)`;
+      case "pl":
+        return `- (zdarzenie, które rozpoczęło zadanie)`;
+      case "pt-BR":
+        return `- (o evento que iniciou a tarefa)`;
+      case "ru":
+        return `- (событие, запустившее задачу)`;
+      case "vi":
+        return `- (sự kiện đã bắt đầu tác vụ)`;
+      case "zh-Hans":
+        return `-（启动该任务的事件）`;
+      case "zh-Hant":
+        return `-（啟動該任務的事件）`;
+      case "en-XA":
+        return `[- (ţĥé éṽéñţ ţĥáţ šţáŕţéð ţĥé ţášķ) ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮- (the event that started the task)‬`;
+    }
+    return `- (the event that started the task)`;
   }
   function settingsAutomationThu() {
     switch (currentLanguage()) {
@@ -263252,20 +264211,45 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     automationDaysWeekdays,
     automationDaysWeekends,
     automationEventsSkipped,
+    automationFilterSource,
+    automationFollowUpNoTask,
     automationKeptOffer,
     automationLooksFailing,
     automationLooksFailingAnswer,
     automationNotesCarried,
     automationRunAlsoSkipped,
+    automationRunByItself,
     automationRunFound,
     automationRunSkipped,
     automationRunSkippedState,
     automationScreenedNote,
+    automationSourceOneWord,
+    automationStartTaskNeedsEvent,
+    automationStartTaskNeedsProject,
+    automationStartTaskNoOnlyIf,
+    automationStartTaskNoRepository,
+    automationStartTaskUpdateApp,
+    automationStartTaskUpdateHome,
     automationStateCompleted,
     automationStateDraft,
     automationStateEnabled,
     automationStateFailing,
     automationStatePaused,
+    automationTaskGets,
+    automationTaskKind,
+    automationTaskKindAnswer,
+    automationTaskKindChange,
+    automationTaskMissed,
+    automationTaskMissedThere,
+    automationTaskPrompt,
+    automationTaskRules,
+    automationTaskRulesPlaceholder,
+    automationTaskSends,
+    automationTaskWritePrompt,
+    automationThen,
+    automationThenFirstMate,
+    automationThenTask,
+    automationThenTaskNote,
     automationWaitsFor,
     automationWaitsForNote,
     automationWaitsForPlaceholder,
@@ -265928,6 +266912,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordGoCaptain,
     recordGoFirstmate,
     recordGoQueued,
+    recordGoRule,
     recordHandoffCard,
     recordHandoffDecided,
     recordHandoffDecision,
@@ -266023,6 +267008,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordSourceGone,
     recordStart,
     recordStartAgain,
+    recordStartedByRule,
+    recordStartedByUnnamedRule,
     recordStarting,
     recordSwitchKeep,
     recordSwitchNow,
@@ -266620,6 +267607,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAutomationStoppedWhen,
     settingsAutomationSun,
     settingsAutomationSunday,
+    settingsAutomationTaskEventPreview,
     settingsAutomationThu,
     settingsAutomationThursday,
     settingsAutomationTimeOfDay,
@@ -270366,20 +271354,45 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "automationDaysWeekdays": [],
     "automationDaysWeekends": [],
     "automationEventsSkipped": [],
+    "automationFilterSource": [],
+    "automationFollowUpNoTask": [],
     "automationKeptOffer": ["choice", "offer", "rule"],
     "automationLooksFailing": ["since"],
     "automationLooksFailingAnswer": ["reason"],
     "automationNotesCarried": ["rule"],
     "automationRunAlsoSkipped": ["count"],
+    "automationRunByItself": [],
     "automationRunFound": ["words"],
     "automationRunSkipped": ["count", "date"],
     "automationRunSkippedState": [],
     "automationScreenedNote": [],
+    "automationSourceOneWord": [],
+    "automationStartTaskNeedsEvent": [],
+    "automationStartTaskNeedsProject": [],
+    "automationStartTaskNoOnlyIf": [],
+    "automationStartTaskNoRepository": [],
+    "automationStartTaskUpdateApp": [],
+    "automationStartTaskUpdateHome": [],
     "automationStateCompleted": [],
     "automationStateDraft": [],
     "automationStateEnabled": [],
     "automationStateFailing": [],
     "automationStatePaused": [],
+    "automationTaskGets": [],
+    "automationTaskKind": [],
+    "automationTaskKindAnswer": [],
+    "automationTaskKindChange": [],
+    "automationTaskMissed": [],
+    "automationTaskMissedThere": ["where"],
+    "automationTaskPrompt": [],
+    "automationTaskRules": [],
+    "automationTaskRulesPlaceholder": [],
+    "automationTaskSends": [],
+    "automationTaskWritePrompt": [],
+    "automationThen": [],
+    "automationThenFirstMate": [],
+    "automationThenTask": [],
+    "automationThenTaskNote": [],
     "automationWaitsFor": [],
     "automationWaitsForNote": [],
     "automationWaitsForPlaceholder": [],
@@ -273042,6 +274055,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordGoCaptain": [],
     "recordGoFirstmate": [],
     "recordGoQueued": [],
+    "recordGoRule": [],
     "recordHandoffCard": ["count", "head", "round"],
     "recordHandoffDecided": [],
     "recordHandoffDecision": [],
@@ -273137,6 +274151,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordSourceGone": [],
     "recordStart": [],
     "recordStartAgain": [],
+    "recordStartedByRule": ["name"],
+    "recordStartedByUnnamedRule": [],
     "recordStarting": [],
     "recordSwitchKeep": ["running"],
     "recordSwitchNow": [],
@@ -273734,6 +274750,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAutomationStoppedWhen": [],
     "settingsAutomationSun": [],
     "settingsAutomationSunday": [],
+    "settingsAutomationTaskEventPreview": [],
     "settingsAutomationThu": [],
     "settingsAutomationThursday": [],
     "settingsAutomationTimeOfDay": [],
@@ -302102,13 +303119,14 @@ ${startersHtml()}`;
       // i18n-exempt: served only to the first mate, as the read's description (src/core/pi/appReads.ts).
       description: "Each project on batched pull requests: the approved changes in line, the open batch with its checks, the changes left out and the batches that ended in the last day."
     }),
-    // A delivery is handled when a Firstmate turn ends, which no feed line says.
+    // A delivery is handled when a Firstmate turn ends, which no feed line says,
+    // and a run that starts or joins a task has no such turn: its task's timeline says it.
     "automation.history": entry({
       channel: "inf:automation:history",
       args: strictObject({ id: string().min(1) }),
       toRequest: (args) => [args.id],
       invalidate: {
-        events: (event) => event.type === "firstmate_note" || event.type === "personalized" || event.type === "firstmate_state",
+        events: (event) => event.type === "firstmate_note" || event.type === "personalized" || event.type === "firstmate_state" || event.type === "task_event",
         pollMs: 3e4
       },
       description: "One automation rule's recent runs, newest first, each with where its delivery stands."

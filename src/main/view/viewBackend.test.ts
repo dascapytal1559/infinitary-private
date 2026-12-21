@@ -1306,6 +1306,41 @@ it("says to update an older home before sending further times, and sends one tim
   expect(invoke).toHaveBeenCalledExactlyOnceWith("inf:automation:preview", [several]);
 });
 
+// A rule that starts a task (`automation-starts-a-task`): an older home's request schema would
+// refuse the field as malformed, so the window says to update that home and sends nothing.
+it("says to update an older home before saving a rule that starts a task", async () => {
+  let changes: HomeLinkState["homeChanges"] = ["automation-several-times"];
+  const invoke = vi.fn(async () => ({ answered: true }));
+  const view = viewOf(
+    () => ({
+      contact: "in-reach",
+      access: "full",
+      homeVersion: PROTOCOL_VERSION,
+      homeChanges: changes,
+      name: null,
+      takesWork: null,
+      onHomeMac: null,
+      heardAt: null,
+      removed: false,
+    }),
+    invoke,
+  );
+  const save = {
+    name: "Order alerts",
+    spec: { kind: "event", integration: "inbox", event: "event_arrived" },
+    prompt: "Find the cause.",
+    projectId: "proj-orders",
+    startTask: {},
+  };
+  await expect(view.dispatch("inf:automation:save", [save] as never)).rejects.toThrow(
+    "Update Infinitary on the computer where your first mate lives before having an automation start a task.",
+  );
+  expect(invoke).not.toHaveBeenCalled();
+  changes = ["automation-several-times", "automation-starts-a-task"];
+  await view.dispatch("inf:automation:save", [save] as never);
+  expect(invoke).toHaveBeenCalledExactlyOnceWith("inf:automation:save", [save]);
+});
+
 // Review of the typed address (`browser-typed-address`): a home without the change refuses a
 // typed address as malformed, so a window controlling it answers with an update line and sends
 // nothing, while the task browser's other input still goes there.

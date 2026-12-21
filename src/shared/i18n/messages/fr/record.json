@@ -61,6 +61,7 @@
   "recordGoCaptain": "votre Démarrer lui a donné le feu vert",
   "recordGoFirstmate": "votre second lui a donné le feu vert",
   "recordGoQueued": "vous l'avez mise en attente, ce qui lui donne le feu vert quand ses attentes prennent fin",
+  "recordGoRule": "l'automatisation que vous avez activée lui a donné le feu vert",
   "recordHandoffCard": {
     "plural": "count",
     "one": "Le tour de revue {round} sur {head} a trouvé {count} question pour vous ; l’app l’a envoyée au relecteur, qui vous la pose sur une carte.",
@@ -221,6 +222,8 @@
   "recordSourceGone": "Cette source historique n’est plus disponible.",
   "recordStart": "Démarrer",
   "recordStartAgain": "Redémarrer",
+  "recordStartedByRule": "Démarrée par l'automatisation « {name} »",
+  "recordStartedByUnnamedRule": "Démarrée par une automatisation",
   "recordStarting": "Démarrage",
   "recordSwitchKeep": "Garder {running}",
   "recordSwitchNow": "Changer maintenant",

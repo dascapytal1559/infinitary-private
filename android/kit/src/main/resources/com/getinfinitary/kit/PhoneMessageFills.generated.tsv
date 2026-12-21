@@ -410,6 +410,8 @@ automationDaysWednesdays
 automationDaysWeekdays		
 automationDaysWeekends		
 automationEventsSkipped		
+automationFilterSource		
+automationFollowUpNoTask		
 automationKeptOffer	choice,offer,rule	
 automationLooksFailing	since	
 automationLooksFailingAnswer	reason	
@@ -424,15 +426,38 @@ automationPanelPausedCount	count	count
 automationPanelUnreadable		
 automationPanelUnreadableSummary		
 automationRunAlsoSkipped	count	
+automationRunByItself		
 automationRunFound	words	
 automationRunSkipped	count,date	count
 automationRunSkippedState		
 automationScreenedNote		
+automationSourceOneWord		
+automationStartTaskNeedsEvent		
+automationStartTaskNeedsProject		
+automationStartTaskNoOnlyIf		
+automationStartTaskNoRepository		
+automationStartTaskUpdateApp		
+automationStartTaskUpdateHome		
 automationStateCompleted		
 automationStateDraft		
 automationStateEnabled		
 automationStateFailing		
 automationStatePaused		
+automationTaskGets		
+automationTaskKind		
+automationTaskKindAnswer		
+automationTaskKindChange		
+automationTaskMissed		
+automationTaskMissedThere	where	
+automationTaskPrompt		
+automationTaskRules		
+automationTaskRulesPlaceholder		
+automationTaskSends		
+automationTaskWritePrompt		
+automationThen		
+automationThenFirstMate		
+automationThenTask		
+automationThenTaskNote		
 automationWaitsFor		
 automationWaitsForNote		
 automationWaitsForPlaceholder		
@@ -4486,6 +4511,7 @@ recordFromTask	key
 recordGoCaptain		
 recordGoFirstmate		
 recordGoQueued		
+recordGoRule		
 recordHandoffCard	count,head,round	count
 recordHandoffDecided		
 recordHandoffDecision		
@@ -4581,6 +4607,8 @@ recordShowEarlier	count	count
 recordSourceGone		
 recordStart		
 recordStartAgain		
+recordStartedByRule	name	
+recordStartedByUnnamedRule		
 recordStarting		
 recordSwitchKeep	running	
 recordSwitchNow		
@@ -5178,6 +5206,7 @@ settingsAutomationStoppedNote
 settingsAutomationStoppedWhen		
 settingsAutomationSun		
 settingsAutomationSunday		
+settingsAutomationTaskEventPreview		
 settingsAutomationThu		
 settingsAutomationThursday		
 settingsAutomationTimeOfDay		

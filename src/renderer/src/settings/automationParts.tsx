@@ -168,6 +168,7 @@ const FILTER_LABELS: Record<string, (() => string) | undefined> = {
   "github/workflow_run_succeeded/repository": m.settingsAutomationFilterRepository,
   "github/workflow_run_succeeded/workflow": m.settingsAutomationFilterRunWorkflow,
   "github/workflow_run_succeeded/branch": m.settingsAutomationFilterRunBranch,
+  "inbox/event_arrived/source": m.automationFilterSource,
   "tasks/task_tagged/tasks": m.settingsAutomationFilterTaggedTasks,
   "tasks/task_tagged/tag": m.settingsAutomationFilterTaggedTag,
   "mcp/thread_replied/thread": m.settingsAutomationFilterSlackThread,

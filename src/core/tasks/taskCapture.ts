@@ -43,9 +43,11 @@ import {
   HOST_MARK_KEY,
   ORIGIN_NOTE_KEY,
   originAbout,
-  originNoteText,
+  originNoteLine,
   RUN_NOTE_KEY,
+  ruleStartOf,
   type SavedOrigin,
+  type StartedBy,
   savedOriginOf,
   savedRunOf,
   type TaskOriginLine,
@@ -292,6 +294,20 @@ export class TaskCapture {
     return this.savedRun(id)?.run;
   }
 
+  /** The run and event a rule started this task for (docs/automation.md, "A rule that starts a task"). */
+  ruleStart(id: string): (AutomationOrigin & { started: StartedBy }) | undefined {
+    for (const event of this.writer.events.listFor(id)) {
+      const start = ruleStartOf(event);
+      if (start) return start;
+    }
+    return undefined;
+  }
+
+  /** The newest open task this rule started for this thread, the one its next event joins. */
+  openThreadTask(ruleId: string, thread: string): string | undefined {
+    return this.writer.events.openThreadTask(ruleId, thread);
+  }
+
   /**
    * The one lookup rule notes, a run's history and the lead share. A
    * program's part, which the program files with no note, comes from its
@@ -312,23 +328,26 @@ export class TaskCapture {
    * Start again's fresh row keeps the run its dropped task kept, and the
    * host's mark stays the host's: saved on the fresh row when Start again
    * files it, never read back through a `replaced-by` link, which a carrier
-   * an existing task closed into also has.
+   * an existing task closed into also has. A task a rule started keeps its
+   * event and thread too, so its brief and the thread's next event find them.
    */
   carryStartAgain(fromId: string, toId: string): void {
     this.writer.write(() => {
-      const run = this.automationRun(fromId);
+      const run = this.ruleStart(fromId) ?? this.automationRun(fromId);
       const marked = this.hostMarked(fromId);
       // The host marks only work it saved an origin for (`saveOrigin`).
       const origin = this.savedOrigin(fromId) ?? run;
       if (!origin || (!run && !marked)) return;
       const reporter = origin.kind === "report" ? this.writer.store.get(origin.taskId) : undefined;
+      const line = originNoteLine(origin, reporter?.key || reporter?.title);
       this.writer.addEvent({
         taskId: toId,
         at: this.writer.now(),
         actor: "host",
         kind: "note",
-        text: originNoteText(origin, reporter?.key || reporter?.title),
+        text: line.text,
         data: {
+          ...(line.said ? { said: line.said } : {}),
           ...(run ? { [RUN_NOTE_KEY]: run } : {}),
           ...(marked ? { [HOST_MARK_KEY]: true } : {}),
         },
@@ -414,6 +433,7 @@ export class TaskCapture {
       this.writer.mustGet(taskId);
       if (this.writer.events.listFor(taskId).some((event) => savedOriginOf(event))) return false;
       const reporter = origin.kind === "report" ? this.writer.store.get(origin.taskId) : undefined;
+      const line = originNoteLine(origin, reporter?.key || reporter?.title);
       // A report's work keeps the run its reporter came from beside it.
       const run = origin.kind === "report" ? this.automationRun(origin.taskId) : undefined;
       this.writer.addEvent({
@@ -421,8 +441,9 @@ export class TaskCapture {
         at: this.writer.now(),
         actor: "host",
         kind: "note",
-        text: originNoteText(origin, reporter?.key || reporter?.title),
+        text: line.text,
         data: {
+          ...(line.said ? { said: line.said } : {}),
           [ORIGIN_NOTE_KEY]: origin,
           ...(run ? { [RUN_NOTE_KEY]: run } : {}),
           ...(hostMarked ? { [HOST_MARK_KEY]: true } : {}),

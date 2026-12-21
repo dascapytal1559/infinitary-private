@@ -313,7 +313,8 @@ export const readCatalog = {
     description:
       "Each project on batched pull requests: the approved changes in line, the open batch with its checks, the changes left out and the batches that ended in the last day.",
   }),
-  // A delivery is handled when a Firstmate turn ends, which no feed line says.
+  // A delivery is handled when a Firstmate turn ends, which no feed line says,
+  // and a run that starts or joins a task has no such turn: its task's timeline says it.
   "automation.history": entry({
     channel: "inf:automation:history",
     args: z.strictObject({ id: z.string().min(1) }),
@@ -322,7 +323,8 @@ export const readCatalog = {
       events: (event) =>
         event.type === "firstmate_note" ||
         event.type === "personalized" ||
-        event.type === "firstmate_state",
+        event.type === "firstmate_state" ||
+        event.type === "task_event",
       pollMs: 30_000,
     },
     description:

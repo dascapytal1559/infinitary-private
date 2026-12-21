@@ -51,6 +51,7 @@ public enum PhoneContract {
     public static let automationPreviewRule = "automation-preview-rule"
     public static let projectFileRules = "project-file-rules"
     public static let integrationUseOn = "integration-use-on"
+    public static let automationStartsTask = "automation-starts-a-task"
     public static let sentPictures = "sent-pictures"
     public static let sentFiles = "sent-files"
     public static let pictureSets = "message-picture-sets"

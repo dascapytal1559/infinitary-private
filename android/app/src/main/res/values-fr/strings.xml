@@ -446,6 +446,8 @@
     <string name="automationDaysWeekdays">En semaine</string>
     <string name="automationDaysWeekends">Le week-end</string>
     <string name="automationEventsSkipped">Événements ignorés</string>
+    <string name="automationFilterSource">Source (un seul mot, vide pour toutes)</string>
+    <string name="automationFollowUpNoTask">C’était un suivi, et aucune tâche n’était ouverte pour son fil, donc aucune n’a démarré.</string>
     <string name="automationKeptOffer">L’automatisation répond désormais à « %2$s » par « %1$s », sans carte - %3$s</string>
     <string name="automationLooksFailing">Chaque vérification des nouveaux événements échoue depuis %1$s, donc rien de nouveau n’arrive à votre second. Elle reprend d’elle-même dès qu’une vérification réussit.</string>
     <string name="automationLooksFailingAnswer">La réponse la plus récente : %1$s</string>
@@ -472,6 +474,7 @@
     <string name="automationPanelUnreadable">Impossible de lire vos automatisations pour le moment.</string>
     <string name="automationPanelUnreadableSummary">illisible</string>
     <string name="automationRunAlsoSkipped">%1$s ignoré(s)</string>
+    <string name="automationRunByItself">Cette automatisation l’a traité d’elle-même, sans votre second.</string>
     <string name="automationRunFound">Trouvé : %1$s</string>
     <plurals name="automationRunSkipped">
         <item quantity="one">%1$s événement, %2$s</item>
@@ -480,11 +483,33 @@
     </plurals>
     <string name="automationRunSkippedState">Ignoré</string>
     <string name="automationScreenedNote">Non envoyé à votre second : le modèle de décision a lu ces événements comme ne remplissant clairement pas la condition Seulement si de cette automatisation.</string>
+    <string name="automationSourceOneWord">Une source est un seul mot fait de lettres latines, de chiffres et de . _ : @ / + -, de 128 caractères au plus.</string>
+    <string name="automationStartTaskNeedsEvent">Seule une automatisation qui s’exécute quand quelque chose se produit peut démarrer une tâche.</string>
+    <string name="automationStartTaskNeedsProject">Choisissez le projet auquel appartiennent ses tâches.</string>
+    <string name="automationStartTaskNoOnlyIf">Une automatisation qui démarre une tâche en démarre une pour chaque événement. Videz d’abord Seulement si.</string>
+    <string name="automationStartTaskNoRepository">Ce projet n’a aucun dépôt et ne peut donc pas contenir de tâche. Choisissez un autre projet.</string>
+    <string name="automationStartTaskUpdateApp">Cette automatisation démarre une tâche, ce que cette version de l’app ne peut pas afficher. Mettez l’app à jour pour la modifier.</string>
+    <string name="automationStartTaskUpdateHome">Mettez Infinitary à jour sur l’ordinateur où vit votre second avant de faire démarrer une tâche par une automatisation.</string>
     <string name="automationStateCompleted">Terminée</string>
     <string name="automationStateDraft">Brouillon</string>
     <string name="automationStateEnabled">Active</string>
     <string name="automationStateFailing">En échec</string>
     <string name="automationStatePaused">En pause</string>
+    <string name="automationTaskGets">L’équipier reçoit</string>
+    <string name="automationTaskKind">Type de travail</string>
+    <string name="automationTaskKindAnswer">Répondre sans rien modifier</string>
+    <string name="automationTaskKindChange">Faire une modification</string>
+    <string name="automationTaskMissed">Si Infinitary est fermé ou si l’ordinateur est en veille, ce qui est arrivé entre-temps démarre ses tâches à son retour.</string>
+    <string name="automationTaskMissedThere">Si Infinitary est fermé sur %1$s ou si l’ordinateur est en veille, ce qui est arrivé entre-temps démarre ses tâches à son retour.</string>
+    <string name="automationTaskPrompt">Dites à l’équipier</string>
+    <string name="automationTaskRules">Règles que suit la tâche</string>
+    <string name="automationTaskRulesPlaceholder">Une règle par ligne</string>
+    <string name="automationTaskSends">Cette consigne et l’événement sont envoyés à votre abonnement d’IA dans la conversation de la nouvelle tâche. La tâche démarre aussitôt et suit les réglages de son projet.</string>
+    <string name="automationTaskWritePrompt">Écrivez ce qu’il faut dire à l’équipier.</string>
+    <string name="automationThen">Ensuite</string>
+    <string name="automationThenFirstMate">Réveiller votre second</string>
+    <string name="automationThenTask">Démarrer une tâche</string>
+    <string name="automationThenTaskNote">Chaque événement démarre une tâche de lui-même, sans votre second. Un événement ultérieur du même fil va à la tâche encore ouverte pour ce fil.</string>
     <string name="automationWaitsFor">Seulement si</string>
     <string name="automationWaitsForNote">Votre second n’agit que sur les événements qui remplissent cette condition. Tant que le tri des événements est activé dans les Réglages, un événement qui ne remplit clairement pas cette condition ne passe pas par votre second et reste listé dans l’historique de cette automatisation.</string>
     <string name="automationWaitsForPlaceholder">Chaque événement</string>
@@ -5206,6 +5231,7 @@
     <string name="recordGoCaptain">votre Démarrer lui a donné le feu vert</string>
     <string name="recordGoFirstmate">votre second lui a donné le feu vert</string>
     <string name="recordGoQueued">vous l\'avez mise en attente, ce qui lui donne le feu vert quand ses attentes prennent fin</string>
+    <string name="recordGoRule">l\'automatisation que vous avez activée lui a donné le feu vert</string>
     <plurals name="recordHandoffCard">
         <item quantity="one">Le tour de revue %3$s sur %2$s a trouvé %1$s question pour vous ; l’app l’a envoyée au relecteur, qui vous la pose sur une carte.</item>
         <item quantity="many">Le tour de revue %3$s sur %2$s a trouvé %1$s questions pour vous ; l’app les a envoyées au relecteur, qui vous les pose sur une carte.</item>
@@ -5353,6 +5379,8 @@
     <string name="recordSourceGone">Cette source historique n’est plus disponible.</string>
     <string name="recordStart">Démarrer</string>
     <string name="recordStartAgain">Redémarrer</string>
+    <string name="recordStartedByRule">Démarrée par l\'automatisation « %1$s »</string>
+    <string name="recordStartedByUnnamedRule">Démarrée par une automatisation</string>
     <string name="recordStarting">Démarrage</string>
     <string name="recordSwitchKeep">Garder %1$s</string>
     <string name="recordSwitchNow">Changer maintenant</string>
@@ -6026,6 +6054,7 @@
     <string name="settingsAutomationStoppedWhen">En attente d’un nouveau choix de son intégration</string>
     <string name="settingsAutomationSun">Dim</string>
     <string name="settingsAutomationSunday">Dimanche</string>
+    <string name="settingsAutomationTaskEventPreview">- (l’événement qui a démarré la tâche)</string>
     <string name="settingsAutomationThu">Jeu</string>
     <string name="settingsAutomationThursday">Jeudi</string>
     <string name="settingsAutomationTimeOfDay">Heure de la journée</string>

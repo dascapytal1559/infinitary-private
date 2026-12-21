@@ -454,6 +454,8 @@
     <string name="automationDaysWeekdays">По будням</string>
     <string name="automationDaysWeekends">По выходным</string>
     <string name="automationEventsSkipped">Пропущенные события</string>
+    <string name="automationFilterSource">Источник (одно слово, пусто — любой)</string>
+    <string name="automationFollowUpNoTask">Это было продолжение, а для его переписки не было открытой задачи, поэтому задача не запущена.</string>
     <string name="automationKeptOffer">Автоматизация теперь отвечает на «%2$s» вариантом «%1$s», без карточки — %3$s</string>
     <string name="automationLooksFailing">С %1$s все попытки найти новые события не удаются, поэтому до вашего старпома ничего нового не доходит. Автоматизация снова заработает сама, как только попытка удастся.</string>
     <string name="automationLooksFailingAnswer">Последний ответ: %1$s</string>
@@ -483,6 +485,7 @@
     <string name="automationPanelUnreadable">Сейчас не удаётся прочитать ваши автоматизации.</string>
     <string name="automationPanelUnreadableSummary">не удаётся прочитать</string>
     <string name="automationRunAlsoSkipped">пропущено: %1$s</string>
+    <string name="automationRunByItself">Эта автоматизация обработала это сама, без вашего старпома.</string>
     <string name="automationRunFound">Найдено: %1$s</string>
     <plurals name="automationRunSkipped">
         <item quantity="one">%1$s событие, %2$s</item>
@@ -492,11 +495,33 @@
     </plurals>
     <string name="automationRunSkippedState">Пропущен</string>
     <string name="automationScreenedNote">Не отправлено вашему старпому: модель решений сочла, что эти события явно не соответствуют условию «Только если» этой автоматизации.</string>
+    <string name="automationSourceOneWord">Источник — это одно слово из латинских букв, цифр и . _ : @ / + -, не длиннее 128 символов.</string>
+    <string name="automationStartTaskNeedsEvent">Запустить задачу может только автоматизация, которая срабатывает, когда что-то происходит.</string>
+    <string name="automationStartTaskNeedsProject">Выберите проект, к которому относятся её задачи.</string>
+    <string name="automationStartTaskNoOnlyIf">Автоматизация, которая запускает задачу, запускает её на каждое событие. Сначала очистите «Только если».</string>
+    <string name="automationStartTaskNoRepository">В этом проекте нет репозитория, поэтому задачу в нём создать нельзя. Выберите другой проект.</string>
+    <string name="automationStartTaskUpdateApp">Эта автоматизация запускает задачу, а эта версия приложения не умеет это показывать. Обновите приложение, чтобы её изменить.</string>
+    <string name="automationStartTaskUpdateHome">Прежде чем поручать автоматизации запуск задачи, обновите Infinitary на компьютере, где живёт ваш старпом.</string>
     <string name="automationStateCompleted">Готово</string>
     <string name="automationStateDraft">Черновик</string>
     <string name="automationStateEnabled">Работает</string>
     <string name="automationStateFailing">Сбои</string>
     <string name="automationStatePaused">На паузе</string>
+    <string name="automationTaskGets">Член экипажа получит</string>
+    <string name="automationTaskKind">Вид работы</string>
+    <string name="automationTaskKindAnswer">Ответить, ничего не меняя</string>
+    <string name="automationTaskKindChange">Внести изменение</string>
+    <string name="automationTaskMissed">Если приложение Infinitary закрыто или компьютер спит, всё, что пришло за это время, запустит свои задачи, когда работа возобновится.</string>
+    <string name="automationTaskMissedThere">Если приложение Infinitary на компьютере %1$s закрыто или компьютер спит, всё, что пришло за это время, запустит свои задачи, когда работа возобновится.</string>
+    <string name="automationTaskPrompt">Сообщение члену экипажа</string>
+    <string name="automationTaskRules">Правила для задачи</string>
+    <string name="automationTaskRulesPlaceholder">По одному правилу в строке</string>
+    <string name="automationTaskSends">Это сообщение и событие уходят в вашу подписку на ИИ в разговоре новой задачи. Задача начинается сразу и следует настройкам своего проекта.</string>
+    <string name="automationTaskWritePrompt">Напишите, что сказать члену экипажа.</string>
+    <string name="automationThen">Затем</string>
+    <string name="automationThenFirstMate">Разбудить старпома</string>
+    <string name="automationThenTask">Запустить задачу</string>
+    <string name="automationThenTaskNote">Каждое событие само запускает задачу, без вашего старпома. Более позднее событие той же переписки попадает в задачу, которая для неё ещё открыта.</string>
     <string name="automationWaitsFor">Только если</string>
     <string name="automationWaitsForNote">Ваш старпом реагирует только на события, которые этому соответствуют. Пока в Настройках включён отбор событий, событие, которое явно этому не соответствует, минует вашего старпома, но всё равно попадает в историю этой автоматизации.</string>
     <string name="automationWaitsForPlaceholder">Любое событие</string>
@@ -5385,6 +5410,7 @@
     <string name="recordGoCaptain">вы дали добро кнопкой «Запустить»</string>
     <string name="recordGoFirstmate">ваш старпом дал добро</string>
     <string name="recordGoQueued">вы поставили её в очередь, и она получит добро, когда закончится ожидание</string>
+    <string name="recordGoRule">добро дала включённая вами автоматизация</string>
     <plurals name="recordHandoffCard">
         <item quantity="one">Раунд ревью %3$s на версии %2$s нашёл %1$s вопрос к вам; приложение отправило его ревьюеру, чтобы тот задал его на карточке.</item>
         <item quantity="few">Раунд ревью %3$s на версии %2$s нашёл %1$s вопроса к вам; приложение отправило их ревьюеру, чтобы тот задал их на карточке.</item>
@@ -5545,6 +5571,8 @@
     <string name="recordSourceGone">Этот исторический источник больше недоступен.</string>
     <string name="recordStart">Запустить</string>
     <string name="recordStartAgain">Запустить снова</string>
+    <string name="recordStartedByRule">Запущена автоматизацией «%1$s»</string>
+    <string name="recordStartedByUnnamedRule">Запущена автоматизацией</string>
     <string name="recordStarting">Запускается</string>
     <string name="recordSwitchKeep">Оставить %1$s</string>
     <string name="recordSwitchNow">Переключить сейчас</string>
@@ -6237,6 +6265,7 @@
     <string name="settingsAutomationStoppedWhen">Ждёт, пока её интеграцию снова выберут</string>
     <string name="settingsAutomationSun">Вс</string>
     <string name="settingsAutomationSunday">Воскресенье</string>
+    <string name="settingsAutomationTaskEventPreview">- (событие, запустившее задачу)</string>
     <string name="settingsAutomationThu">Чт</string>
     <string name="settingsAutomationThursday">Четверг</string>
     <string name="settingsAutomationTimeOfDay">Время суток</string>

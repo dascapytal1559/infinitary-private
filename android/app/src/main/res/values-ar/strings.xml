@@ -470,6 +470,8 @@
     <string name="automationDaysWeekdays">أيام العمل</string>
     <string name="automationDaysWeekends">عطلات نهاية الأسبوع</string>
     <string name="automationEventsSkipped">أحداث متخطاة</string>
+    <string name="automationFilterSource">المصدر (كلمة واحدة، فارغ لأي مصدر)</string>
+    <string name="automationFollowUpNoTask">كان هذا حدث متابعة، ولم تكن هناك مهمة مفتوحة لسلسلته، فلم تبدأ أي مهمة.</string>
     <string name="automationKeptOffer">الأتمتة تجيب الآن عن «%2$s» بـ«%1$s»، دون بطاقة - %3$s</string>
     <string name="automationLooksFailing">فشلت كل محاولة للبحث عن أحداث جديدة منذ %1$s، لذا لا يصل أي جديد إلى نائب القبطان. ستعمل من جديد تلقائيًا بمجرد نجاح إحدى المحاولات.</string>
     <string name="automationLooksFailingAnswer">أحدث رد: %1$s</string>
@@ -505,6 +507,7 @@
     <string name="automationPanelUnreadable">تعذّرت قراءة عمليات الأتمتة الآن.</string>
     <string name="automationPanelUnreadableSummary">تتعذّر قراءتها</string>
     <string name="automationRunAlsoSkipped">تُخطّي %1$s</string>
+    <string name="automationRunByItself">عالجته هذه الأتمتة بنفسها، دون نائب القبطان.</string>
     <string name="automationRunFound">ما وُجد: %1$s</string>
     <plurals name="automationRunSkipped">
         <item quantity="zero">لا أحداث، %2$s</item>
@@ -516,11 +519,33 @@
     </plurals>
     <string name="automationRunSkippedState">متخطّى</string>
     <string name="automationScreenedNote">لم تُرسل إلى نائب القبطان: قرأ نموذج القرارات هذه الأحداث على أنها بوضوح لا تحقق شرط «فقط إذا» في هذه الأتمتة.</string>
+    <string name="automationSourceOneWord">المصدر كلمة واحدة من حروف لاتينية وأرقام و . _ : @ / + -، بحد أقصى 128 حرفًا.</string>
+    <string name="automationStartTaskNeedsEvent">لا يمكن أن تبدأ مهمةً إلا أتمتة تعمل عند حدوث شيء ما.</string>
+    <string name="automationStartTaskNeedsProject">اختر المشروع الذي تنتمي إليه مهامها.</string>
+    <string name="automationStartTaskNoOnlyIf">الأتمتة التي تبدأ مهمة تبدأ واحدة لكل حدث. امسح «فقط إذا» أولًا.</string>
+    <string name="automationStartTaskNoRepository">لا يملك هذا المشروع أي مستودع، فلا يمكنه احتواء مهمة. اختر مشروعًا آخر.</string>
+    <string name="automationStartTaskUpdateApp">تبدأ هذه الأتمتة مهمة، وهذا ما لا يستطيع هذا الإصدار من التطبيق عرضه. حدّث التطبيق لتغييرها.</string>
+    <string name="automationStartTaskUpdateHome">حدّث Infinitary على الحاسوب الذي يقيم عليه نائب القبطان قبل أن تجعل أتمتةً تبدأ مهمة.</string>
     <string name="automationStateCompleted">تمت</string>
     <string name="automationStateDraft">مسودة</string>
     <string name="automationStateEnabled">قيد التشغيل</string>
     <string name="automationStateFailing">تفشل</string>
     <string name="automationStatePaused">متوقفة مؤقتًا</string>
+    <string name="automationTaskGets">ما يتلقاه فرد الطاقم</string>
+    <string name="automationTaskKind">نوع العمل</string>
+    <string name="automationTaskKindAnswer">الإجابة دون تغيير أي شيء</string>
+    <string name="automationTaskKindChange">إجراء تغيير</string>
+    <string name="automationTaskMissed">إذا كان Infinitary مغلقًا أو كان الحاسوب نائمًا، يبدأ ما وصل في أثناء ذلك مهامه عند عودته.</string>
+    <string name="automationTaskMissedThere">إذا كان Infinitary مغلقًا على %1$s أو كان الحاسوب نائمًا، يبدأ ما وصل في أثناء ذلك مهامه عند عودته.</string>
+    <string name="automationTaskPrompt">ما تقوله لفرد الطاقم</string>
+    <string name="automationTaskRules">قواعد تلتزم بها المهمة</string>
+    <string name="automationTaskRulesPlaceholder">قاعدة واحدة في كل سطر</string>
+    <string name="automationTaskSends">تذهب هذه الرسالة والحدث إلى اشتراكك في الذكاء الاصطناعي في محادثة المهمة الجديدة. تبدأ المهمة فورًا وتتبع إعدادات مشروعها.</string>
+    <string name="automationTaskWritePrompt">اكتب ما تريد قوله لفرد الطاقم.</string>
+    <string name="automationThen">ثم</string>
+    <string name="automationThenFirstMate">إيقاظ نائب القبطان</string>
+    <string name="automationThenTask">بدء مهمة</string>
+    <string name="automationThenTaskNote">يبدأ كل حدث مهمة بنفسه، دون نائب القبطان. ويذهب الحدث اللاحق في السلسلة نفسها إلى المهمة التي لا تزال مفتوحة لها.</string>
     <string name="automationWaitsFor">فقط إذا</string>
     <string name="automationWaitsForNote">لا يتصرف نائب القبطان إلا في الأحداث التي تحقق هذا الشرط. ما دام فرز الأحداث مفعّلًا في الإعدادات، فإن الحدث الذي لا يحقق هذا الشرط بوضوح لا يصل إلى نائب القبطان ويبقى مدرجًا في سجل هذه الأتمتة.</string>
     <string name="automationWaitsForPlaceholder">كل حدث</string>
@@ -5743,6 +5768,7 @@
     <string name="recordGoCaptain">أعطاه ضغطك على بدء الإذن بالبدء</string>
     <string name="recordGoFirstmate">أعطاه نائب القبطان الإذن بالبدء</string>
     <string name="recordGoQueued">وضعته في قائمة الانتظار، وهذا يمنحه الإذن بالبدء عند انتهاء ما ينتظره</string>
+    <string name="recordGoRule">أعطته الأتمتة التي فعّلتها الإذن بالبدء</string>
     <plurals name="recordHandoffCard">
         <item quantity="zero">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s سؤال لك؛ أرسلها التطبيق إلى المراجِع ليطرحها عليك في بطاقة.</item>
         <item quantity="one">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s سؤال لك؛ أرسله التطبيق إلى المراجِع ليطرحه عليك في بطاقة.</item>
@@ -5929,6 +5955,8 @@
     <string name="recordSourceGone">لم يعد هذا المصدر التاريخي متاحًا.</string>
     <string name="recordStart">بدء</string>
     <string name="recordStartAgain">بدء من جديد</string>
+    <string name="recordStartedByRule">بدأتها الأتمتة «%1$s»</string>
+    <string name="recordStartedByUnnamedRule">بدأتها أتمتة</string>
     <string name="recordStarting">جارٍ البدء</string>
     <string name="recordSwitchKeep">الإبقاء على %1$s</string>
     <string name="recordSwitchNow">التبديل الآن</string>
@@ -6659,6 +6687,7 @@
     <string name="settingsAutomationStoppedWhen">في انتظار اختيار التكامل الخاص بها من جديد</string>
     <string name="settingsAutomationSun">أحد</string>
     <string name="settingsAutomationSunday">الأحد</string>
+    <string name="settingsAutomationTaskEventPreview">- (الحدث الذي بدأ المهمة)</string>
     <string name="settingsAutomationThu">خميس</string>
     <string name="settingsAutomationThursday">الخميس</string>
     <string name="settingsAutomationTimeOfDay">الوقت من اليوم</string>

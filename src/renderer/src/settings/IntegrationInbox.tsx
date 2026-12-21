@@ -88,9 +88,11 @@ function inboxRuleLine(rules: readonly AutomationRule[]): {
   state: "told" | "paused" | "none";
   words: string;
 } {
-  if (rules.some((rule) => rule.state === "enabled" && rule.stopped === undefined))
+  // A rule that starts a task tells the first mate nothing.
+  const telling = rules.filter((rule) => !rule.startTask);
+  if (telling.some((rule) => rule.state === "enabled" && rule.stopped === undefined))
     return { state: "told", words: INBOX_WORDS.told };
-  const paused = rules.find((rule) => rule.state === "paused");
+  const paused = telling.find((rule) => rule.state === "paused");
   if (paused)
     return { state: "paused", words: INBOX_WORDS.rulePaused(paused.name ?? INBOX_WORDS.ruleName) };
   return { state: "none", words: INBOX_WORDS.noRule };

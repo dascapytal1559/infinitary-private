@@ -2,6 +2,7 @@ import {
   type AutomationRule,
   type AutomationSave,
   type AutomationSpec,
+  type AutomationStartTask,
   scheduleDetailsFor,
 } from "@shared/automation";
 import {
@@ -41,8 +42,13 @@ import {
   reviewFacts,
   saveOf,
   specOf,
+  startTaskOf,
+  taskKindWords,
+  taskPriorities,
   weekdayToggles,
+  writePromptWords,
 } from "./automationWords";
+import { ForkBadge } from "./forkSettings";
 import { ROW_GAP, SettingError } from "./settingRows";
 
 /** The fields as one group a rule from a project file reads but never edits. */
@@ -71,6 +77,7 @@ export function PreviewBody({
   prompt,
   shown,
   projectId,
+  startTask,
   listened,
   projects,
   where,
@@ -79,13 +86,15 @@ export function PreviewBody({
   prompt: string;
   shown: Dates | null;
   projectId: string | undefined;
+  startTask?: AutomationStartTask | undefined;
   listened: Listenable | undefined;
   projects: readonly ProjectView[];
   where: string | null;
 }) {
   if (typeof spec === "string") return <span style={NOTE_STYLE}>{spec}</span>;
   if (shown?.refused) return <span style={NOTE_STYLE}>{shown.refused}</span>;
-  if (!prompt.trim()) return <span style={NOTE_STYLE}>{m.settingsAutomationWritePrompt()}</span>;
+  if (!prompt.trim())
+    return <span style={NOTE_STYLE}>{writePromptWords(startTask !== undefined)}</span>;
   const dates = shown?.dates ?? null;
   if (spec.kind !== "event" && dates === null) return null;
   return (
@@ -95,8 +104,9 @@ export function PreviewBody({
         {
           spec,
           dates: dates ?? [],
-          prompt: previewPrompt(spec, prompt, dates ?? [], Date.now()),
+          prompt: previewPrompt(spec, prompt, dates ?? [], Date.now(), startTask !== undefined),
           projectId,
+          startTask,
           listened,
         },
         projects,
@@ -161,6 +171,8 @@ export function AutomationSetup({
   };
 
   const spec = useMemo(() => specOf(form), [form]);
+  const startTask = startTaskOf(form);
+  const startsTask = startTask !== undefined;
   // The schedule as text, so an edit elsewhere in the form reads no dates again.
   const schedule = typeof spec === "string" || spec.kind === "event" ? null : JSON.stringify(spec);
   const [dates, setDates] = useState<Dates | null>(null);
@@ -221,7 +233,13 @@ export function AutomationSetup({
         save: request,
         spec: request.spec,
         dates: next,
-        prompt: previewPrompt(request.spec, form.prompt, next, Date.now()),
+        prompt: previewPrompt(
+          request.spec,
+          form.prompt,
+          next,
+          Date.now(),
+          Boolean(request.startTask),
+        ),
       });
     });
   const closeReview = () => {
@@ -353,16 +371,17 @@ export function AutomationSetup({
           calendar={calendar}
           caption={caption}
         />
+        {form.kind === "event" && <Then form={form} set={set} />}
         <div style={FIELD_STYLE}>
           <label htmlFor="automation-prompt" style={LABEL_STYLE}>
-            {m.settingsAutomationPrompt()}
+            {startsTask ? m.automationTaskPrompt() : m.settingsAutomationPrompt()}
           </label>
           <textarea
             id="automation-prompt"
             ref={promptRef}
             value={form.prompt}
             rows={4}
-            placeholder={m.settingsAutomationPromptPlaceholder()}
+            placeholder={startsTask ? undefined : m.settingsAutomationPromptPlaceholder()}
             onChange={(event) => set("prompt", event.target.value)}
             style={TEXTAREA_STYLE}
           />
@@ -371,6 +390,21 @@ export function AutomationSetup({
             onInsert={(token) => insertDetail(token)}
           />
         </div>
+        {startsTask && (
+          <div style={FIELD_STYLE}>
+            <label htmlFor="automation-task-rules" style={LABEL_STYLE}>
+              {m.automationTaskRules()}
+            </label>
+            <textarea
+              id="automation-task-rules"
+              value={form.taskRules}
+              rows={2}
+              placeholder={m.automationTaskRulesPlaceholder()}
+              onChange={(event) => set("taskRules", event.target.value)}
+              style={TEXTAREA_STYLE}
+            />
+          </div>
+        )}
         <details data-automation-preview style={{ fontSize: "var(--text-sm)" }}>
           <summary style={{ cursor: "pointer", width: "fit-content", color: "var(--fg-2)" }}>
             {m.settingsAutomationPreview()}
@@ -381,6 +415,7 @@ export function AutomationSetup({
               prompt={form.prompt}
               shown={shown}
               projectId={form.projectId || undefined}
+              startTask={startTask}
               listened={listened}
               projects={projects}
               where={where}
@@ -674,7 +709,7 @@ function When({
           ))}
         </div>
       )}
-      {form.kind === "event" && (
+      {form.kind === "event" && form.ending !== "task" && (
         <div style={FIELD_STYLE}>
           <label htmlFor="automation-waits-for" style={LABEL_STYLE}>
             {m.automationWaitsFor()}
@@ -691,6 +726,80 @@ function When({
         {caption}
       </span>
     </fieldset>
+  );
+}
+
+/**
+ * Then: whether an event wakes the first mate or starts a task by itself
+ * (docs/automation.md, "A rule that starts a task"), and what that task is.
+ */
+function Then({
+  form,
+  set,
+}: {
+  form: RuleForm;
+  set: <K extends keyof RuleForm>(key: K, value: RuleForm[K]) => void;
+}) {
+  const startsTask = form.ending === "task";
+  return (
+    <div style={{ ...FIELD_STYLE, gap: "var(--space-2)" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2) var(--space-3)" }}>
+        <div style={FIELD_STYLE}>
+          <label htmlFor="automation-then" style={LABEL_STYLE}>
+            {m.automationThen()}
+            <ForkBadge />
+          </label>
+          <select
+            id="automation-then"
+            value={form.ending}
+            onChange={(event) => set("ending", event.target.value as RuleForm["ending"])}
+            style={SELECT_STYLE}
+          >
+            <option value="first-mate">{m.automationThenFirstMate()}</option>
+            <option value="task">{m.automationThenTask()}</option>
+          </select>
+        </div>
+        {startsTask && (
+          <>
+            <div style={FIELD_STYLE}>
+              <label htmlFor="automation-task-kind" style={LABEL_STYLE}>
+                {m.automationTaskKind()}
+              </label>
+              <select
+                id="automation-task-kind"
+                value={form.taskKind}
+                onChange={(event) => set("taskKind", event.target.value as RuleForm["taskKind"])}
+                style={SELECT_STYLE}
+              >
+                {(["change", "read-only", "operation"] as const).map((kind) => (
+                  <option key={kind} value={kind}>
+                    {taskKindWords(kind)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div style={FIELD_STYLE}>
+              <label htmlFor="automation-task-priority" style={LABEL_STYLE}>
+                {m.uiTaskFactsPriority()}
+              </label>
+              <select
+                id="automation-task-priority"
+                value={form.taskPriority}
+                onChange={(event) => set("taskPriority", event.target.value)}
+                style={SELECT_STYLE}
+              >
+                {taskPriorities().map((one) => (
+                  <option key={one.value} value={one.value}>
+                    {one.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </>
+        )}
+      </div>
+      {startsTask && <span style={NOTE_STYLE}>{m.automationThenTaskNote()}</span>}
+    </div>
   );
 }
 
@@ -865,7 +974,12 @@ function ReviewPanel({
       </div>
       <Facts
         facts={reviewFacts(
-          { ...review, projectId: review.save.projectId, listened },
+          {
+            ...review,
+            projectId: review.save.projectId,
+            startTask: review.save.startTask,
+            listened,
+          },
           projects,
           where,
           { zoneNote: true },

@@ -430,6 +430,8 @@
     <string name="automationDaysWeekdays">Các ngày trong tuần</string>
     <string name="automationDaysWeekends">Cuối tuần</string>
     <string name="automationEventsSkipped">Sự kiện đã bỏ qua</string>
+    <string name="automationFilterSource">Nguồn (một từ, để trống cho mọi nguồn)</string>
+    <string name="automationFollowUpNoTask">Đây là sự kiện tiếp nối, và không có tác vụ nào đang mở cho chuỗi trao đổi của nó, nên không có tác vụ nào bắt đầu.</string>
     <string name="automationKeptOffer">Tự động hóa hiện trả lời “%2$s” bằng “%1$s”, không hiện thẻ - %3$s</string>
     <string name="automationLooksFailing">Mọi lần kiểm tra sự kiện mới đều thất bại từ %1$s, nên không có gì mới đến được thuyền phó của bạn. Tự động hóa sẽ tự chạy lại khi một lần kiểm tra thành công.</string>
     <string name="automationLooksFailingAnswer">Phản hồi mới nhất: %1$s</string>
@@ -450,17 +452,40 @@
     <string name="automationPanelUnreadable">Hiện không thể đọc các tự động hóa của bạn.</string>
     <string name="automationPanelUnreadableSummary">không thể đọc</string>
     <string name="automationRunAlsoSkipped">đã bỏ qua %1$s</string>
+    <string name="automationRunByItself">Tự động hóa này đã tự xử lý, không cần thuyền phó của bạn.</string>
     <string name="automationRunFound">Tìm thấy: %1$s</string>
     <plurals name="automationRunSkipped">
         <item quantity="other">%1$s sự kiện, %2$s</item>
     </plurals>
     <string name="automationRunSkippedState">Đã bỏ qua</string>
     <string name="automationScreenedNote">Không gửi đến thuyền phó của bạn: mô hình quyết định nhận thấy các sự kiện này rõ ràng không đáp ứng điều kiện Chỉ khi của tự động hóa này.</string>
+    <string name="automationSourceOneWord">Nguồn là một từ gồm chữ cái Latinh, chữ số và . _ : @ / + -, tối đa 128 ký tự.</string>
+    <string name="automationStartTaskNeedsEvent">Chỉ tự động hóa chạy khi có điều gì đó xảy ra mới có thể bắt đầu một tác vụ.</string>
+    <string name="automationStartTaskNeedsProject">Chọn dự án mà các tác vụ của nó thuộc về.</string>
+    <string name="automationStartTaskNoOnlyIf">Tự động hóa bắt đầu tác vụ sẽ bắt đầu một tác vụ cho mỗi sự kiện. Hãy xóa điều kiện Chỉ khi trước.</string>
+    <string name="automationStartTaskNoRepository">Dự án này không có kho lưu trữ nên không thể chứa tác vụ. Hãy chọn dự án khác.</string>
+    <string name="automationStartTaskUpdateApp">Tự động hóa này bắt đầu một tác vụ, điều mà phiên bản ứng dụng này chưa hiển thị được. Hãy cập nhật ứng dụng để thay đổi.</string>
+    <string name="automationStartTaskUpdateHome">Hãy cập nhật Infinitary trên máy tính nơi thuyền phó của bạn đang chạy trước khi để một tự động hóa bắt đầu tác vụ.</string>
     <string name="automationStateCompleted">Xong</string>
     <string name="automationStateDraft">Bản nháp</string>
     <string name="automationStateEnabled">Đang chạy</string>
     <string name="automationStateFailing">Đang thất bại</string>
     <string name="automationStatePaused">Đang tạm dừng</string>
+    <string name="automationTaskGets">Thủy thủ sẽ nhận</string>
+    <string name="automationTaskKind">Loại công việc</string>
+    <string name="automationTaskKindAnswer">Trả lời mà không thay đổi gì</string>
+    <string name="automationTaskKindChange">Thực hiện thay đổi</string>
+    <string name="automationTaskMissed">Nếu Infinitary đóng hoặc máy tính đang ngủ, các sự kiện đến trong lúc đó sẽ bắt đầu tác vụ của chúng khi máy hoạt động lại.</string>
+    <string name="automationTaskMissedThere">Nếu Infinitary trên %1$s đóng hoặc máy tính đang ngủ, các sự kiện đến trong lúc đó sẽ bắt đầu tác vụ của chúng khi máy hoạt động lại.</string>
+    <string name="automationTaskPrompt">Yêu cầu gửi thủy thủ</string>
+    <string name="automationTaskRules">Quy tắc mà tác vụ tuân theo</string>
+    <string name="automationTaskRulesPlaceholder">Mỗi dòng một quy tắc</string>
+    <string name="automationTaskSends">Yêu cầu này và sự kiện sẽ được gửi đến gói đăng ký AI của bạn trong cuộc trò chuyện của tác vụ mới. Tác vụ bắt đầu ngay và tuân theo cài đặt của dự án.</string>
+    <string name="automationTaskWritePrompt">Viết nội dung cần báo cho thủy thủ.</string>
+    <string name="automationThen">Sau đó</string>
+    <string name="automationThenFirstMate">Đánh thức thuyền phó của bạn</string>
+    <string name="automationThenTask">Bắt đầu một tác vụ</string>
+    <string name="automationThenTaskNote">Mỗi sự kiện tự bắt đầu một tác vụ, không cần thuyền phó của bạn. Sự kiện đến sau trong cùng chuỗi trao đổi sẽ được chuyển đến tác vụ vẫn đang mở cho chuỗi đó.</string>
     <string name="automationWaitsFor">Chỉ khi</string>
     <string name="automationWaitsForNote">Thuyền phó của bạn chỉ xử lý các sự kiện đáp ứng điều kiện này. Khi bộ lọc sự kiện đang bật trong Cài đặt, sự kiện rõ ràng không đáp ứng sẽ bỏ qua thuyền phó của bạn nhưng vẫn được liệt kê trong lịch sử của tự động hóa này.</string>
     <string name="automationWaitsForPlaceholder">Mọi sự kiện</string>
@@ -4848,6 +4873,7 @@
     <string name="recordGoCaptain">lệnh Bắt đầu của bạn đã cho phép chạy</string>
     <string name="recordGoFirstmate">thuyền phó của bạn đã cho phép chạy</string>
     <string name="recordGoQueued">bạn đã đưa vào hàng chờ, nên tác vụ sẽ chạy ngay khi hết các mục đang chờ</string>
+    <string name="recordGoRule">tự động hóa bạn đã bật đã cho phép chạy</string>
     <plurals name="recordHandoffCard">
         <item quantity="other">Vòng rà soát %3$s ở %2$s tìm thấy %1$s câu hỏi cho bạn; ứng dụng đã gửi chúng cho người rà soát để hỏi bạn trên một thẻ.</item>
     </plurals>
@@ -4969,6 +4995,8 @@
     <string name="recordSourceGone">Nguồn lịch sử này không còn khả dụng.</string>
     <string name="recordStart">Bắt đầu</string>
     <string name="recordStartAgain">Bắt đầu lại</string>
+    <string name="recordStartedByRule">Được bắt đầu bởi tự động hóa “%1$s”</string>
+    <string name="recordStartedByUnnamedRule">Được bắt đầu bởi một tự động hóa</string>
     <string name="recordStarting">Đang khởi chạy</string>
     <string name="recordSwitchKeep">Giữ %1$s</string>
     <string name="recordSwitchNow">Chuyển ngay</string>
@@ -5604,6 +5632,7 @@
     <string name="settingsAutomationStoppedWhen">Đang chờ chọn lại tích hợp</string>
     <string name="settingsAutomationSun">CN</string>
     <string name="settingsAutomationSunday">Chủ Nhật</string>
+    <string name="settingsAutomationTaskEventPreview">- (sự kiện đã bắt đầu tác vụ)</string>
     <string name="settingsAutomationThu">Th 5</string>
     <string name="settingsAutomationThursday">Thứ Năm</string>
     <string name="settingsAutomationTimeOfDay">Giờ trong ngày</string>

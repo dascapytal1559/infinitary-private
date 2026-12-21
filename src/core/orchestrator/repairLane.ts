@@ -105,7 +105,8 @@ export function laneOnSend(lane: ConversationLane, sender: Sender): Conversation
  * wait it set, a write, secret use, program or browser handoff it asked for.
  * With none open they reopen the conversation the record names, as a row
  * with one open goes to the open one, never a fresh repair, which would read
- * a result without the work that asked for it.
+ * a result without the work that asked for it. A later event on the thread a
+ * task was started for is that same conversation's matter, so it goes there too.
  */
 export const OWN_WORK_ROWS: ReadonlySet<WakeFacts["kind"]> = new Set<WakeFacts["kind"]>([
   "job-exit",
@@ -126,6 +127,7 @@ export const OWN_WORK_ROWS: ReadonlySet<WakeFacts["kind"]> = new Set<WakeFacts["
   "program-ended",
   "browser-returned",
   "browser-slot-free",
+  "automation-event",
 ]);
 
 /** What opens when the task has no conversation open and a delivery needs one. */

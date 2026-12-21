@@ -304,6 +304,7 @@
   "settingsAutomationStoppedWhen": "Waiting for its integration to be picked again",
   "settingsAutomationSun": "Sun",
   "settingsAutomationSunday": "Sunday",
+  "settingsAutomationTaskEventPreview": "- (the event that started the task)",
   "settingsAutomationThu": "Thu",
   "settingsAutomationThursday": "Thursday",
   "settingsAutomationTimeOfDay": "Time of day",

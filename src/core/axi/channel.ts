@@ -1202,12 +1202,15 @@ export class AxiChannel {
     try {
       switch (message.op) {
         case "inbox.note": {
-          const { text, requestId, source } = (message.input ?? {}) as InboxOpInput["inbox.note"];
+          const { text, requestId, source, thread, followUp } = (message.input ??
+            {}) as InboxOpInput["inbox.note"];
           return {
             data: inbox.note({
               text: String(text ?? ""),
               ...(typeof requestId === "string" ? { requestId } : {}),
               ...(typeof source === "string" ? { source } : {}),
+              ...(typeof thread === "string" ? { thread } : {}),
+              ...(followUp === true ? { followUp: true } : {}),
             }),
           };
         }

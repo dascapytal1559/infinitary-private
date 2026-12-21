@@ -65,6 +65,7 @@
   "recordGoCaptain": "zielone światło dało mu twoje „Uruchom”",
   "recordGoFirstmate": "zielone światło dał mu twój pierwszy oficer",
   "recordGoQueued": "dodano je do kolejki, więc dostanie zielone światło, gdy skończy się jego oczekiwanie",
+  "recordGoRule": "zielone światło dała mu włączona przez ciebie automatyzacja",
   "recordHandoffCard": {
     "plural": "count",
     "one": "W rundzie recenzji {round} dla wersji {head} znaleziono {count} pytanie do ciebie; aplikacja przekazała je recenzentowi, aby zadał je na karcie.",
@@ -238,6 +239,8 @@
   "recordSourceGone": "To historyczne źródło nie jest już dostępne.",
   "recordStart": "Uruchom",
   "recordStartAgain": "Uruchom ponownie",
+  "recordStartedByRule": "Rozpoczęte przez automatyzację „{name}”",
+  "recordStartedByUnnamedRule": "Rozpoczęte przez automatyzację",
   "recordStarting": "Uruchamianie",
   "recordSwitchKeep": "Zostaw {running}",
   "recordSwitchNow": "Przełącz teraz",

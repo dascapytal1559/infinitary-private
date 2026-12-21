@@ -1,6 +1,7 @@
 import { AUTOMATION_UNREADABLE, automationRuleSchema } from "@shared/automation";
 import { inLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
+import type { IntegrationsView } from "@shared/integrations";
 import { describe, expect, it } from "vitest";
 import { automationStoppedNote } from "./automationWords";
 import { automationPage, automationRulePage } from "./phonePages";
@@ -136,5 +137,80 @@ describe("the phone's Automation page for a waiting event rule", () => {
     expect(page(lost).notes).toContain(
       "Its integration was removed or replaced, so it waits until its integration is picked again. Pick its integration again in Settings → Automation on Studio.",
     );
+  });
+});
+
+/**
+ * The approved plan for rules that start a task: "Settings, Automation shows
+ * the new ending and the filter, on the computer and the phone." The phone's
+ * Turn on is a captain's go for every task the rule starts, so its review
+ * says what starts. Fixture: a drafted rule as the home lists it.
+ */
+describe("the phone's page of a rule that starts a task", () => {
+  it("names the ending, the filter and what the task carries, on the page and in the Turn on review", () => {
+    const draft = automationRuleSchema.parse({
+      id: "order-alerts",
+      name: "Order alerts",
+      state: "draft",
+      spec: {
+        kind: "event",
+        integration: "inbox",
+        event: "event_arrived",
+        filter: { source: "order-alerts" },
+      },
+      prompt: "Find the cause of this alert.",
+      projectId: "orders",
+      revision: 1,
+      nextFire: null,
+      lastFired: null,
+      captainRequested: false,
+      startTask: {
+        constraints: [{ kind: "read-only" }, { kind: "free", text: "Name the file." }],
+        priority: 0,
+      },
+    });
+    const page = automationRulePage({
+      rule: draft,
+      dates: [],
+      runs: [],
+      projects: [{ id: "orders", name: "Orders", archived: false }],
+      integrations: {
+        integrations: [
+          {
+            id: "inbox",
+            name: "Infinitary Inbox",
+            events: [
+              {
+                name: "event_arrived",
+                label: "An event arrives",
+                every: 1,
+                filters: [{ name: "source", label: "Source" }],
+              },
+            ],
+          },
+        ],
+      } as unknown as IntegrationsView,
+      home: "Studio",
+      now: NOW,
+    });
+    const starts = [
+      { term: "Source", value: "order-alerts" },
+      {
+        term: "Then",
+        value:
+          "Start a task. Each event starts a task by itself, without your first mate. A later event on the same thread goes to the task still open for it.",
+      },
+      { term: "Kind of work", value: "Answer, changing nothing" },
+      { term: "Priority", value: "Urgent" },
+      { term: "Rules the task keeps", value: "Name the file." },
+    ];
+    for (const facts of [page.facts, page.review?.facts ?? []]) {
+      const read = facts.map(({ term, value }) => ({ term, value }));
+      for (const fact of starts) expect(read).toContainEqual(fact);
+      expect(facts.find((fact) => fact.term === "The crewmate gets")?.value).toContain(
+        "Find the cause of this alert.",
+      );
+      expect(facts.map((fact) => fact.term)).not.toContain("Your first mate gets");
+    }
   });
 });

@@ -53,6 +53,7 @@
   "recordGoCaptain": "你按下开始，准许它开始",
   "recordGoFirstmate": "你的大副准许它开始",
   "recordGoQueued": "你把它放入队列，等待结束后即准许开始",
+  "recordGoRule": "你开启的自动化准许它开始",
   "recordHandoffCard": {
     "plural": "count",
     "other": "第 {round} 轮审查（{head}）发现 {count} 个要问你的问题，应用已把它们发给审查者，由它在卡片上询问。"
@@ -187,6 +188,8 @@
   "recordSourceGone": "这个历史来源已不可用。",
   "recordStart": "开始",
   "recordStartAgain": "重新开始",
+  "recordStartedByRule": "由自动化“{name}”启动",
+  "recordStartedByUnnamedRule": "由自动化启动",
   "recordStarting": "正在开始",
   "recordSwitchKeep": "保留 {running}",
   "recordSwitchNow": "立即切换",
