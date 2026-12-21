@@ -507,19 +507,6 @@ export class StandingDirections {
   }
 
   /**
-   * The current directions saved without a title, which the captain is
-   * offered once, rewritten (`directionsToRewrite.ts`). Read as `unmarked`
-   * reads.
-   */
-  untitled(): KnowledgeDirectionRow[] | { state: "unavailable"; reason: string } {
-    return this.handle.browsing((store) =>
-      (store?.directions() ?? [])
-        .filter((row) => !row.retired && !row.title && this.known(row.scope))
-        .map((row) => this.row(row)),
-    );
-  }
-
-  /**
    * Each direction's current revision and whether it is retired, read as a
    * browser read is (`unmarked`): what an override citing a direction checks
    * it still rests on (`CaptainOverrides.directionsChanged`). A collection

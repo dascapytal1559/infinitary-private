@@ -621,14 +621,6 @@ export type NoticeFacts =
        */
       kind: "directions-to-confirm";
       directions: string[];
-    }
-  | {
-      /**
-       * The standing directions saved without a title, by `d:` id, which the
-       * captain is offered once, rewritten (`directionsToRewrite.ts`).
-       */
-      kind: "directions-to-rewrite";
-      directions: string[];
     };
 
 /** The policy notice's heading over the runbook sections the new facts select that the crewmate's instructions did not carry (INF-1876). */
@@ -974,13 +966,6 @@ function renderDirectionsToConfirm(
   return `[fm-op] These standing directions were saved before Infinitary recorded where it heard the captain's own words for each: ${facts.directions.join(", ")}. Until the captain is heard, each stays an instruction, and no check approval or visible validation effect rests on it. Raise one card now listing each with its exact wording and project as a checkbox whose value is its d: id, none ticked, asking which are the captain's own. When they answer, revise each ticked direction with its exact current text and expectedRevision, citing from that card's id; leave the rest as they are. This is asked once: if they decline or put the card away, do not ask again.`;
 }
 
-function renderDirectionsToRewrite(
-  facts: Extract<WakeFacts, { kind: "directions-to-rewrite" }>,
-): string {
-  // i18n-exempt: a wake served to the first mate, never shown to a person
-  return `[fm-op] These standing directions have no title, so each reads as one block of text: ${facts.directions.join(", ")}. Read each with knowledge get. Offer on one card to rewrite them, showing each rule's current wording beside the proposal, with a checkbox per rule whose value is its d: id, none ticked. A proposal is a short title, a body stating the rule itself in plain imperative words that keeps every condition and exception and quotes nobody, and words: the captain's exact words it quoted or that you know were theirs, left out when you have none. Revise only the ticked directions, each with its expectedRevision, citing from that card's id; change none without the captain's click. This is asked once: if they decline or put the card away, do not ask again.`;
-}
-
 // i18n-exempt: typed operational guidance served to the first mate.
 const FSEVENTSD_PRESSURE_WORDS =
   " Name the measured fseventsd footprint separately from task and unattributed resident memory; these figures are not additive.";
@@ -994,7 +979,6 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
     // i18n-exempt: a steer served only to a crewmate's model
     `The captain kept this instruction ${facts.everywhere ? "everywhere, for every project's work" : "for your project"} (${facts.id}, revision ${facts.revision}). Apply it where it concerns your current work; it grants no new permission.\n${facts.text}`,
   "directions-to-confirm": renderDirectionsToConfirm,
-  "directions-to-rewrite": renderDirectionsToRewrite,
   "direction-until-unmet": (facts) =>
     `[fm-op] Standing direction ${facts.id} (revision ${facts.revision}) was kept until ${facts.taskKey} is done, and ${facts.taskKey} closed without finishing (${facts.closed}). The direction still stands. If another open task now carries the same work or wait, revise ${facts.id} with until naming that task. Otherwise ask the captain on one card whether to keep it as a lasting direction (revise it with until null) or retire it. Its wording: ${facts.text}`,
   "correction-input": (facts) =>

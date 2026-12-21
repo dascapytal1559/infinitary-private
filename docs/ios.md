@@ -1215,7 +1215,7 @@ System dialogs, such as Leave and Forget on Your computer, Add another computer'
 
 ## Knowledge in Settings
 
-The desktop's Knowledge browser (`src/panels/knowledge/browser.tsx`; `docs/knowledge.md`, "The browser"): Directions, Graph, Concepts and Findings with Find, the inspector and Ask about this.
+The desktop's Knowledge browser (`src/panels/knowledge/cards/browser.tsx`; `docs/knowledge.md`, "The browser"): Directions, Graph, Concepts and Findings with Find, the inspector and Ask about this.
 It is the Settings card's Knowledge page, so the first mate's message box stays in reach under it (INF-296's approved plan, the captain's answer opened-rule=rule; INF-330's part phone-card moved it from a card of its own into Settings).
 The Knowledge panel's rows and links (`point.openSettings("knowledge", item)`) put up the Settings card at the front of Home on its Knowledge page at the rule, tab or entry they name (`d:<id>`, `tab:<tab>`, `entry:<id>[@revision]`), and a later tap moves it there.
 Settings keeps a Knowledge row under First mate, marked Fork after Automation, shown while the computer serves the Knowledge panel under that panel's gate (`PhonePanelsModel.knowledge`); it opens the page where it was.

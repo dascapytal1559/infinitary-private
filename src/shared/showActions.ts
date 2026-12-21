@@ -18,7 +18,7 @@ export const SETTINGS_SECTION_NAMES = {
   runbooks: "Runbooks",
   usage: "Usage",
   automation: "Automation",
-  knowledge: "knowledge".replace(/^./, (first) => first.toUpperCase()),
+  knowledge: "Knowledge",
   integrations: "Integrations",
   secrets: "Secrets",
   devices: "Devices",

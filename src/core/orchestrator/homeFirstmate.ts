@@ -44,7 +44,6 @@ import type { RepoRegistry } from "../workspace/repoRegistry";
 import { runningComputerVersions } from "./computerFacts";
 import type { CrewSupervisor } from "./crewSupervisor";
 import { askToConfirmDirections } from "./directionsToConfirm";
-import { askToRewriteDirections } from "./directionsToRewrite";
 import { DirectionsUntilTask } from "./directionsUntilTask";
 import { FirstmateAgent, type FirstmateAgentOptions } from "./firstmateAgent";
 import { readFirstmateEffort } from "./firstmateEffort";
@@ -325,7 +324,6 @@ export function startHomeFirstmate({
     changeProject: (action, value, actor) => projectChanges.request(action, value, actor),
   });
   askToConfirmDirections({ knowledge, inbox, notify: (wake) => firstmate.notifyOp(wake, "agent") });
-  askToRewriteDirections({ knowledge, inbox, notify: (wake) => firstmate.notifyOp(wake, "agent") });
   const untilTask = new DirectionsUntilTask({
     directions: knowledge.directions,
     tasks,

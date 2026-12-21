@@ -154,6 +154,8 @@ export function askOf(data: StoreValue): Ask {
     string,
     unknown
   >;
+  // The phone hands its card a Settings item, which it cannot read itself (docs/ios.md, "Knowledge in Settings").
+  if (typeof d.item === "string") return askOf(knowledgeAsk(d.item));
   const id = typeof d.entry === "string" && /^[cf]-[a-z0-9]{6}$/.test(d.entry) ? d.entry : null;
   const direction =
     typeof d.direction === "string" && DIRECTION_ID.test(d.direction) ? d.direction : null;

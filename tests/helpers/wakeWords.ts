@@ -119,7 +119,6 @@ export type FirstmateWakeKind =
   | "seat-moved"
   | "taken-back"
   | "directions-to-confirm"
-  | "directions-to-rewrite"
   | "direction-until-unmet";
 
 /**

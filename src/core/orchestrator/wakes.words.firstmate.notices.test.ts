@@ -1089,16 +1089,6 @@ const CASES: WordsCases<FirstmateNoticeWakeKind> = {
         "[fm-op] These standing directions were saved before Infinitary recorded where it heard the captain's own words for each: d:release-review, d:quiet-hours. Until the captain is heard, each stays an instruction, and no check approval or visible validation effect rests on it. Raise one card now listing each with its exact wording and project as a checkbox whose value is its d: id, none ticked, asking which are the captain's own. When they answer, revise each ticked direction with its exact current text and expectedRevision, citing from that card's id; leave the rest as they are. This is asked once: if they decline or put the card away, do not ask again.",
     },
   ],
-  "directions-to-rewrite": [
-    {
-      name: "the rules saved before titles (the captain's pick: offer the rewrite once, rewrite none unasked)",
-      wake: {
-        facts: { kind: "directions-to-rewrite", directions: ["d:release-review", "d:quiet-hours"] },
-      },
-      words:
-        "[fm-op] These standing directions have no title, so each reads as one block of text: d:release-review, d:quiet-hours. Read each with knowledge get. Offer on one card to rewrite them, showing each rule's current wording beside the proposal, with a checkbox per rule whose value is its d: id, none ticked. A proposal is a short title, a body stating the rule itself in plain imperative words that keeps every condition and exception and quotes nobody, and words: the captain's exact words it quoted or that you know were theirs, left out when you have none. Revise only the ticked directions, each with its expectedRevision, citing from that card's id; change none without the captain's click. This is asked once: if they decline or put the card away, do not ask again.",
-    },
-  ],
   "direction-until-unmet": [
     {
       name: "a direction kept until a task is done, whose task closed without finishing (the Dec 9 session audit's finding 1)",

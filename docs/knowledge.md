@@ -177,10 +177,6 @@ The body is drawn by the Knowledge panel's own renderer (`src/panels/knowledge/m
 A line of one to six `#`, a space and words is a heading, so a long rule reads as sections, each heading over its detail: the rule's title is the inspector's `h3`, so `#` draws as `h4`, `##` as `h5`, and `###` or deeper as `h6`.
 It has no links, images or raw HTML.
 
-At the first start that finds a current direction with no title, the first mate is asked once, ever, to offer those rules rewritten into a title, a body and words on one card, each a checkbox with none ticked, showing the current wording beside the proposal (`askToRewriteDirections`, `src/core/orchestrator/directionsToRewrite.ts`).
-It revises only the ticked ones, so no rule changes without the captain's click.
-The inbox keeps the ask with no task, so it is never asked again, and a start that finds none records the ask as made.
-
 ### Kept until a task is done
 
 A rule the captain wants applied now, while the work that makes it permanent has yet to reach them, is kept as a direction naming a task: the `direction` line's `until` takes the open task's key, and the direction applies at once (the Dec 9 session audit's finding 1, which the captain started).
@@ -314,10 +310,12 @@ The command `settings.knowledge` (Open Knowledge, no default key, shown with the
 
 The captain: "lets add knowledge as a page in settings".
 The Knowledge section stands in one group with Runbooks, Automation and Features, after Automation (`order` 22 beside Automation, which sorts before it by id), marked Fork in the tab list and in command search, and offered wherever this build keeps knowledge, empty or not (`inf:knowledge:enabled`), on a view too, which reads its first mate's knowledge (`src/renderer/src/settings/KnowledgeTab.tsx`).
-The tab is the panel's one browser (`src/panels/knowledge/browser.tsx`: Directions, Graph, Concepts and Findings with Find, one inspector and Ask about this) drawn in the window and reading through the window's own read executor, the way a panel's page reads through its frame; a panel's `card` is a stand-in whose place is not kept, so Settings opens on Directions each time.
+The tab is the panel's one browser, its card view (`src/panels/knowledge/cards/browser.tsx`: Directions, Graph, Concepts and Findings with Find, one inspector and Ask about this) drawn in the window and reading through the window's own read executor, the way a panel's page reads through its frame; a panel's `card` is a stand-in whose place is not kept, so Settings opens on Directions each time.
 It opens at what an item names: `d:<id>` a rule, `tab:<tab>` a tab, and `entry:<id>[@revision]` an entry at a revision, which is what the panel's rows, a card's reference and a Knowledge used row open (`openKnowledgeEntry`).
 The first mate's `show-settings` takes the same section and items.
 Ask about this switches to Home and starts the message, as everywhere.
+
+What Settings adds goes through the browser's two optional slots, `split` and `editor` (`src/panels/knowledge/browserSlots.ts`); a browser given no `split` is the phone's card.
 
 While the page is 720 px or wider, the list pane and the inspector split 3 to 9 by default (25% list, 75% inspector), parted by a vertical divider (`KnowledgeSplitDivider.tsx`, `knowledgeSplit.ts`) styled after a card's resize edge (`CardEdges.tsx`).
 Dragging the divider adjusts the split within readable minimums (160 px for the list, 280 px for the inspector), and the window keeps the dragged share in `localStorage` across visits and restarts.

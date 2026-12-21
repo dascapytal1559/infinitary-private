@@ -104,6 +104,17 @@ describe("the browser's place", () => {
     });
   });
 
+  // The captain asked for Knowledge in the phone's Settings card, which hands its card the item a link named
+  // (docs/ios.md, "Knowledge in Settings").
+  it("opens the phone's card at the item a link named", () => {
+    expect(askOf({ item: "d:friday-merges" })).toEqual({
+      focus: "inspector",
+      scope: "all",
+      entry: { kind: "direction", id: "friday-merges" },
+    });
+    expect(askOf({ item: "nowhere" })).toEqual({ focus: null, scope: null, entry: null });
+  });
+
   it("reads a connection through its finding or its declaring concept", () => {
     expect(entryIdOf({ kind: "connection", id: "claim:f-abc123" })).toBe("f-abc123");
     expect(entryIdOf({ kind: "connection", id: "context:c-aaaaaa:c-bbbbbb" })).toBe("c-aaaaaa");

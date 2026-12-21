@@ -342,23 +342,8 @@ describe("the directions an agent is served", () => {
 });
 
 // The approved readable-rule plan: each revision gains a title and the
-// captain's words; a rule without a title is offered for rewriting.
+// captain's words.
 describe("a rule's title and words", () => {
-  it("lists for rewriting only the current rules that have no title", () => {
-    const { knowledge } = fixture();
-    knowledge.directions.carry(notesDatabase(NOTES));
-    knowledge.directions.change({
-      op: "revise",
-      id: "mornings",
-      title: "Reviews in the morning",
-      text: "Plan reviews for the morning.",
-      reason: "Named.",
-    });
-    knowledge.directions.change({ op: "retire", id: "suggest-small-prs", reason: "Done." });
-    const untitled = knowledge.directions.untitled();
-    expect(Array.isArray(untitled) && untitled.map((row) => row.id)).toEqual(["keep-harbor-green"]);
-  });
-
   it("refuses a title past its limit, saving nothing", () => {
     const { knowledge } = fixture();
     expect(() =>

@@ -255,7 +255,6 @@ const WAKES = {
   // INF-6987's approved plan, piece P: the one ask to confirm the directions
   // saved before heard marks were kept.
   "directions to confirm": { kind: "directions-to-confirm", directions: ["d:squash-merges"] },
-  "directions to rewrite": { kind: "directions-to-rewrite", directions: ["d:squash-merges"] },
 } satisfies Record<string, WakeFacts>;
 
 /**
