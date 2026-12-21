@@ -233,6 +233,8 @@ extension PhoneJourney {
         // The card at the rule in light and dark, as the release note's picture pair shows it.
         try await appearances("panels-knowledge", showing: card.staticTexts["phone-settings-title"])
 
+        try await messageOverTheOpenRule(card: card, box: box)
+
         if sideBySide {
             XCTAssertTrue(card.webViews.staticTexts["1 direction"].exists, "The list stays beside the rule: \(app.debugDescription)")
         } else {
@@ -262,6 +264,10 @@ extension PhoneJourney {
 
         tapOnPhone(card.buttons["close-phone-settings"], repeatDiscarded: false)
         XCTAssertTrue(card.waitForAbsence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(app.staticTexts["on-screen"].exists, "With Settings hidden the box names no page: \(app.debugDescription)")
+        // The draft Ask about this started is still in the box.
+        let hidden = try await sendFromBox(box)
+        XCTAssertNil(hidden["settings"], "A message sent with Settings hidden names no page: \(hidden)")
         tapOnPhone(settingsButton, repeatDiscarded: false)
         XCTAssertTrue(card.waitForPresence(timeout: 20), app.debugDescription)
         XCTAssertTrue(ask.waitForPresence(timeout: 60), "The gear brings the card back at the rule it kept: \(app.debugDescription)")
@@ -272,6 +278,49 @@ extension PhoneJourney {
         tapOnPhone(row, repeatDiscarded: false)
         XCTAssertTrue(ask.waitForPresence(timeout: 60), "The Knowledge row opens the page at the rule it kept: \(app.debugDescription)")
         closeComputerDetails(repeatDiscarded: false)
+    }
+
+    /// INF-485's approved plan, part 2 (the captain: "I would sometimes open a screen and look at a rule and refer to it
+    /// and ask you to make changes ... I think it should be automatic"): a message sent over an open rule tells the first
+    /// mate which rule. Completion: the box names the rule once it holds words, the message carries the page and the
+    /// rule's id alone, and the label taken off, by keys and by a tap, goes from that message only.
+    private func messageOverTheOpenRule(card: XCUIElement, box: XCUIElement) async throws {
+        let label = app.staticTexts["on-screen"], remove = app.buttons["on-screen-remove"]
+        // The draft a panel's own button started before is still in the box.
+        _ = try await sendFromBox(box)
+        XCTAssertFalse(label.exists, "An empty box names no page: \(app.debugDescription)")
+        focusForPhoneTyping(box, in: app); box.typeText("Make this rule stricter")
+        waitForSteadyTarget(card)
+        try await appearances("panels-on-screen", showing: box)
+        XCTAssertTrue(label.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertEqual(label.label, "On screen: Knowledge · Ask before merging on Fridays")
+        let first = try await sendFromBox(box)
+        XCTAssertEqual(first["settings"] as? [String: String], ["section": "knowledge", "item": "d:phone-knowledge-rule"], "\(first)")
+
+        focusForPhoneTyping(box, in: app); box.typeText("What else changed today?")
+        XCTAssertTrue(remove.waitForPresence(timeout: 10), "The next message names the rule again: \(app.debugDescription)")
+        app.typeKey("\t", modifierFlags: [])
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "selected == true"), object: remove, timeout: 10), .completed,
+                       "Tab rings Remove from message: \(app.debugDescription)")
+        picture("panels-on-screen-ring")
+        app.typeKey("\n", modifierFlags: [])
+        XCTAssertTrue(label.waitForAbsence(timeout: 10), app.debugDescription)
+        let second = try await sendFromBox(box)
+        XCTAssertNil(second["settings"], "A message whose label was taken off names no page: \(second)")
+
+        focusForPhoneTyping(box, in: app); box.typeText("x")
+        XCTAssertTrue(remove.waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(remove, repeatDiscarded: false)
+        XCTAssertTrue(label.waitForAbsence(timeout: 10), app.debugDescription)
+        box.typeText(XCUIKeyboardKey.delete.rawValue)
+        try await dismissKeyboardForProbe()
+    }
+
+    /// Sends what the message box holds, and answers the message as the computer took it.
+    private func sendFromBox(_ box: XCUIElement) async throws -> [String: Any] {
+        let words = try XCTUnwrap(box.value as? String).trimmingCharacters(in: .whitespacesAndNewlines)
+        tapOnPhone(app.buttons["send-message"], repeatDiscarded: false)
+        return try await home("talk-took", body: words)
     }
 
     /// INF-300: "Esc and Command-[ on the Settings card that INF-332 puts on Home leave an open page as its Back button

@@ -44,6 +44,16 @@ export function phoneTalkControls(
         writer: m.cardModelAndEffort({ model: MOCK_MODEL_LABEL, level: m.settingsReasoningNone() }),
       };
     },
+    /** The message with these words, as the computer took it from the phone. */
+    async took(text: string) {
+      const message = () =>
+        writes
+          .filter((write) => write.channel === "inf:converse")
+          .map((write) => write.args[0] as { text?: string } | undefined)
+          .findLast((payload) => payload?.text === text);
+      await until(() => message() !== undefined);
+      return structuredClone(message());
+    },
     /** The harbour ask's turn ended on the computer. */
     async sent() {
       await until(() =>

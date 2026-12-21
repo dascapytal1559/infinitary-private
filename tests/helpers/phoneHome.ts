@@ -3087,6 +3087,9 @@ export async function startPhoneHome(
         case "POST talk-sent":
           result = await talk.sent();
           break;
+        case "POST talk-took":
+          result = await talk.took(await controlBody(request));
+          break;
         case "POST talk-ask":
           result = await talk.ask(await controlBody(request));
           break;

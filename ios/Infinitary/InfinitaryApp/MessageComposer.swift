@@ -62,6 +62,11 @@ struct MessageComposer: View {
         session.offersCall && !session.call.on && !loading && photos.isEmpty && text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
+    /// The Settings page in front that this message carries, named once there is something for it to go with.
+    private var named: PhoneOnScreen.Place? {
+        session.canChange && !(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && photos.isEmpty) ? messageContext.settingsInFront : nil
+    }
+
     private func dial() { session.call.dial(card: messageContext.cardInFront) }
 
     private struct TurnReading: Equatable {
@@ -124,6 +129,11 @@ struct MessageComposer: View {
             }
             // AnyLayout moves the same controls; neither rotation nor a tab creates a second draft.
             draftLayout {
+                if let named {
+                    PhoneOnScreenLabel(place: named, look: $look, photos: photos, typing: focused, here: enabled && messageContext.cardsVisible,
+                                       remove: { messageContext.onScreen.remove() }) { focused = true }
+                        .frame(maxWidth: compact ? 240 : .infinity, alignment: .leading)
+                }
                 if !photos.isEmpty {
                     PhonePhotoChips(photos: $photos, look: $look, identifier: "photo-chip", typing: focused,
                                     here: enabled && messageContext.cardsVisible) { focused = true }
@@ -153,6 +163,7 @@ struct MessageComposer: View {
                         .simultaneousGesture(TapGesture().onEnded { messageContext.replyTucked = false })
                         // A copied picture goes in as the Photos button's do, and not while only words can go.
                         .pastesPhotos(when: !session.messagesWhileReading) { pictures in Task { await pastePhotos(pictures) } }
+                        .tabReachesLabel(named != nil, $look) { focused = false }
                         .tabReachesPhotos(photos, $look) { focused = false }
                     if callInSendsPlace {
                         PhoneCallButton(press: dial).hidesKeyboardBefore(focused && messageContext.keyboardUp, diameter: 32, height: 48)
@@ -560,6 +571,9 @@ struct MessageComposer: View {
         let words = text, pictures = photos
         var payload: [String: Any] = ["text": words, "images": pictures.map(\.wire)]
         for (key, value) in messageContext.fields { payload[key] = value }
+        let onScreen = messageContext.onScreen
+        if let place = messageContext.settingsInFront { payload["settings"] = place.settings }
+        messageContext.onScreen.sent()
         let replaces = self.replaces
         if let replaces { payload["replaces"] = replaces }
         let args: [Any] = plain ? [words] : [payload]
@@ -572,10 +586,11 @@ struct MessageComposer: View {
         let intent = PhoneIntent.Kind.send(text: words.trimmingCharacters(in: .whitespacesAndNewlines), before: PhoneTurnMark(session.lastTurn))
         Task {
             do {
-                let box = $text, shelf = $photos, sets = session.homeTakesPictureSets
+                let box = $text, shelf = $photos, sets = session.homeTakesPictureSets, context = messageContext
                 let restore: @MainActor () -> Void = { @MainActor in
                     box.wrappedValue = box.wrappedValue.isEmpty ? words : words + "\n" + box.wrappedValue
                     shelf.wrappedValue = PhonePictureBudget.kept(pictures + shelf.wrappedValue, sets: sets) { $0.data.count }
+                    context.onScreen.refused(onScreen)
                 }
                 if let replaces { try await session.replace(replaces, with: intent, args: args, restore: restore) }
                 else { try await session.change(intent, .converse, args: args, restore: restore) }

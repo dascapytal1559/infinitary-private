@@ -5,6 +5,8 @@ import SwiftUI
 struct PhonePhotoLook: Equatable {
     var open: PhonePhoto.ID?
     var ring: PhonePhoto.ID?
+    /// The keyboard rings the message box's label instead, on its Remove from message (`PhoneOnScreenLabel`).
+    var onLabel = false
     /// The viewer is on screen, its closing included: a view under it can take neither the keys nor the focus until then.
     var covered = false
     /// The last photo was removed from the keyboard, so the field takes the focus once the viewer is gone.
@@ -135,7 +137,7 @@ extension View {
             PhoneWaitingPhotoViewer(photos: photos, look: look, session: session)
         }
         .onChange(of: photos.wrappedValue.isEmpty) { _, empty in if empty { look.wrappedValue.ring = nil } }
-        .modifier(PhonePhotoRingClaim(ringed: look.wrappedValue.ring != nil))
+        .modifier(PhonePhotoRingClaim(ringed: look.wrappedValue.ring != nil || look.wrappedValue.onLabel))
     }
 }
 
