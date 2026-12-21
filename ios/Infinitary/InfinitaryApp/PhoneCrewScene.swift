@@ -317,18 +317,6 @@ struct PhoneSceneControls: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            // A project's sun is drawn with the scene; this is its press. It lies under the crew's touch squares, so a
-            // crewmate passing it takes its own tap.
-            ForEach(PhoneSceneSuns.groups(roster)) { group in
-                Button { preview = nil; computerPreview = group.id } label: {
-                    Color.clear.frame(width: max(44, sunWidths[group.id] ?? 44), height: 44).contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .disabled(magnifying)
-                .accessibilityLabel(group.name)
-                .accessibilityIdentifier("crew-computer-" + group.id)
-                .position(x: group.x * scale + offset.width, y: roster.center(group).y * scale + offset.height)
-            }
             // Under the crew's touch squares too, so a crewmate passing the mark takes its own tap.
             ForEach(roster.organizations) { organization in
                 PhoneOrganizationMark(organization: organization, icon: organizationIcons[organization.id], scale: scale, lit: litOrganization == organization.id) {
@@ -338,9 +326,9 @@ struct PhoneSceneControls: View {
                 .disabled(magnifying)
                 .position(x: organization.x * scale + offset.width, y: roster.height / 2 * scale + offset.height)
             }
-            PhoneSceneTouches(crew: crew, roster: roster, offset: offset, scale: scale, selection: selection) { task, computer in
+            PhoneSceneTouches(crew: crew, roster: roster, offset: offset, scale: scale, selection: selection, sunWidths: sunWidths) { task, computer in
                 preview = task; previewComputer = computer; computerPreview = nil
-            }
+            } openGroup: { id in preview = nil; computerPreview = id }
             Color.clear.frame(width: 280 * scale, height: 280 * scale)
                 .accessibilityElement(children: .ignore).accessibilityLabel(PhoneMessages.phoneCharacterFirstMate())
                 .accessibilityValue(observed ? state.rawValue : PhoneMessages.phoneSceneActivityUnknown()).accessibilityIdentifier("phone-character")
@@ -360,7 +348,7 @@ struct PhoneSceneControls: View {
                         .disabled(magnifying)
                         .accessibilityIdentifier("crew-computer-" + computer.id)
                         if !computer.reachable { Text(PhoneMessages.phoneSceneActivityUnknown()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted) }
-                    }.position(x: computer.x * scale + offset.width, y: (roster.center(computer).y + computer.radius + 24) * scale + offset.height)
+                    }.position(x: computer.x * scale + offset.width, y: (roster.height / 2 + computer.radius + 24) * scale + offset.height)
                 }
             }
         }
@@ -397,7 +385,7 @@ private struct PhoneOrganizationMark: View {
         .accessibilityAddTraits(lit ? .isSelected : [])
         .accessibilityIdentifier("crew-organization-" + organization.name)
         .fixedSize()
-        .offset(y: organization.ring * scale >= width / 2 + 14 ? 0 : organization.below * scale + 36)
+        .offset(y: PhoneCrewGroups.nameDrop(ring: organization.ring, below: organization.below, width: width, scale: scale))
     }
 
     private var name: some View {

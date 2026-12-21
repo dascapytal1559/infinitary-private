@@ -1,5 +1,6 @@
 package com.getinfinitary.app.scene
 
+import com.getinfinitary.app.PhonePalette
 import com.getinfinitary.kit.PhoneBoard
 import com.getinfinitary.kit.bool
 import com.getinfinitary.kit.get
@@ -11,6 +12,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.PI
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.sin
 
 /**
  * Port the crew scene's painters and replay the desktop traces from generate-phone-scene.ts. The iPhone's own intent
@@ -198,7 +204,8 @@ class PhoneCrewGroupsTest {
 
     /**
      * The captain's ask: "the home animations to group projects by their organization". The ring an organization's projects
-     * share is the desktop's own (`organizationRing` in src/renderer/src/character/crew/projectSeats.ts).
+     * share is the desktop's own (`organizationRing` and `onRing` in src/renderer/src/character/crew/projectSeats.ts), on
+     * the crew's tilted plane by the approved plan: "only the group rings tilt, on iPhone, iPad and Android alike".
      */
     @Test
     fun anOrganizationsRingMatchesTheDesktops() {
@@ -206,13 +213,15 @@ class PhoneCrewGroupsTest {
         assertTrue(rings.isNotEmpty())
         for (desktop in rings) {
             val radii = desktop["radii"].list.map { it.numeric!! }
-            val ring = PhoneCrewGroups.organizationRing(radii, PhoneCrewGroups.ORGANIZATION_GAP)
+            val ring = PhoneCrewGroups.organizationRing(radii, 1.0)
             assertEquals("$radii", desktop["ring"].numeric!!, ring.ring, 1e-6)
             assertEquals("$radii", desktop["reach"].numeric!!, ring.reach, 1e-6)
             assertEquals("$radii", desktop["below"].numeric!!, ring.below, 1e-6)
-            assertEquals("$radii", desktop["at"].list.size, ring.at.size)
-            for ((drawn, at) in desktop["at"].list.zip(ring.at)) {
-                assertEquals("$radii", drawn["x"].numeric!!, at.x, 1e-6); assertEquals("$radii", drawn["y"].numeric!!, at.y, 1e-6)
+            assertEquals("$radii", desktop["at"].list.size, ring.angles.size)
+            for ((drawn, angle) in desktop["at"].list.zip(ring.angles)) {
+                val at = PhoneCrewGroups.onRing(angle + PhoneCrewGroups.turn(desktop["turned"].numeric!!), ring.ring)
+                assertEquals("$radii", drawn["x"].numeric!!, at.point.x, 1e-6); assertEquals("$radii", drawn["y"].numeric!!, at.point.y, 1e-6)
+                assertEquals("$radii", drawn["near"].numeric!!, at.near, 1e-6)
             }
         }
     }
@@ -225,21 +234,15 @@ class PhoneCrewGroupsTest {
      */
     @Test
     fun anOrganizationsProjectsShareOnePlace() {
-        val acme = mapOf("id" to "github.com/acme-labs", "name" to "Acme Labs")
-        val projects = listOf("website", "billing", "shop", "support", "studio").map { id ->
-            mapOf("id" to id, "name" to id, "repo" to mapOf("name" to id, "kind" to "git")) +
-                if (id in listOf("billing", "support", "studio")) mapOf("organization" to acme) else emptyMap()
-        }
         val cache = PhoneSceneRoster.Cache()
-        fun read(crew: List<String>, revision: Int) =
-            cache.read(SceneBoards.board(revision, crew.map { task("$it-1", it) }, projects), emptyList(), "Mac", true, 1, revision, "project", null)
+        fun read(crew: List<String>, revision: Int) = organized(crew.map { task("$it-1", it) }, revision, cache)
         assertTrue("One project alone is not a group", read(listOf("website", "billing", "shop"), 1).organizations.isEmpty())
         val two = read(listOf("website", "billing", "shop", "support"), 2)
         val group = two.organizations.single()
         assertEquals("Acme Labs", group.name)
         assertEquals(listOf("project:billing", "project:support"), group.members)
-        val pair = two.computers.filter { it.id in group.members }.map(two::center)
-        assertEquals(group.x, pair[0].x, 1e-6); assertEquals(group.x, pair[1].x, 1e-6)
+        val pair = two.computers.filter { it.id in group.members }.map { two.center(it, 0.0) }
+        assertEquals("They stand across the ring's middle from each other", group.x, (pair[0].x + pair[1].x) / 2, 1e-6)
         assertTrue("The first project stands at the ring's top", pair[0].y < two.height / 2)
         assertTrue(pair[1].y > two.height / 2)
         assertEquals("Four busy projects take three places", 3, two.sides.size)
@@ -248,5 +251,80 @@ class PhoneCrewGroupsTest {
         val three = read(listOf("website", "billing", "shop", "support", "studio"), 3)
         assertEquals(listOf("project:billing", "project:support", "project:studio"), three.organizations.single().members)
         for ((id, at) in sides) assertTrue("$id keeps its side", three.sides[id]!! * at > 0)
+    }
+
+    /** A board of five projects, three of them in one group. */
+    private fun organized(crew: List<Map<String, Any?>>, revision: Int, cache: PhoneSceneRoster.Cache): PhoneSceneRoster {
+        val projects = listOf("website", "billing", "shop", "support", "studio").map { id ->
+            mapOf("id" to id, "name" to id, "repo" to mapOf("name" to id, "kind" to "git")) +
+                if (id in listOf("billing", "support", "studio")) mapOf("organization" to mapOf("id" to "github.com/acme-labs", "name" to "Acme Labs"))
+                else emptyMap()
+        }
+        return cache.read(SceneBoards.board(revision, crew, projects), emptyList(), "Mac", true, 1, revision, "project", null)
+    }
+
+    /**
+     * The captain's ask that the projects' orbits stay "consistent with the upstream's orbit style", with the approved
+     * plan's "On the phone only the group rings tilt" and its travel: a group's projects go round its ring on the crew's
+     * tilted plane in the direction and at the speed of the desktop's, their crew with them, and a press finds a project's
+     * icon where it is drawn now. A project on its own holds its place, and with motion reduced so does the ring.
+     */
+    @Test
+    fun aGroupsProjectsTravelItsTiltedRing() {
+        val roster = organized(listOf("website", "billing", "shop", "support").map { task("$it-1", it) }, 1, PhoneSceneRoster.Cache())
+        val group = roster.organizations.single(); val motion = PhoneSceneMotion()
+        val start = motion.frame(roster, 0.0, false); var frame = start
+        for (step in 1..40 * 60) frame = motion.frame(roster, step / 60.0, false)
+        val lean = -0.42; val flat = cos(42 * PI / 180)
+        // Where a place stands round the ring, on the plane the ring lies on, degrees.
+        fun angle(at: Pt): Double {
+            val x = at.x - group.x; val y = at.y - roster.height / 2
+            val u = x * cos(lean) + y * sin(lean); val v = (y * cos(lean) - x * sin(lean)) / flat
+            assertEquals("On the tilted ring", group.ring, hypot(u, v), 1e-6)
+            return atan2(v, u) * 180 / PI
+        }
+        val widths = roster.computers.drop(1).associate { it.id to 44.0 }
+        for ((id, before) in mapOf("project:billing" to -90.0, "project:support" to 90.0)) {
+            val place = frame.places.getValue(id)
+            assertEquals(before, angle(start.places.getValue(id).center), 1e-6)
+            // 40 seconds at 1.75 times a degree and a half a second is 105 degrees.
+            assertEquals("$id has gone round with its ring", 105.0, (angle(place.center) - before + 360) % 360, 1e-6)
+            val crew = frame.glyphs.first { it.group == id }
+            assertEquals(place.center.x, crew.center.x, 1e-6); assertEquals(place.center.y, crew.center.y, 1e-6)
+            val press = Pt(place.center.x * 0.5 + 12, place.center.y * 0.5 + 30)
+            assertEquals(id, PhoneSceneTouches.sun(press, frame, PenSize(12.0, 30.0), 0.5, widths))
+        }
+        for (id in listOf("project:website", "project:shop")) assertEquals("$id stands alone", start.places[id], frame.places[id])
+        assertEquals("Reduced motion holds the ring", frame.places["project:billing"], motion.frame(roster, 60.0, true).places["project:billing"])
+    }
+
+    /**
+     * The captain's ask that every ring's line look like the ring a task's parts circle on, and the approved plan's "no
+     * brightness step" in it: round a program's ring and round a group's, each stroke's light is close to the next one's,
+     * from 0.13 at the far end to 0.3 at the near one.
+     */
+    @Test
+    fun aRingsLineBrightensWithNoStep() {
+        val palette = CharacterPainter.Palette.of(PhonePalette.Dark, dark = true)
+        val program = organized(
+            listOf(task("plan", "website", program = true), task("website-1", "website", parent = "plan")), 1, PhoneSceneRoster.Cache(),
+        )
+        val group = organized(listOf("website", "billing", "shop", "support").map { task("$it-1", it) }, 1, PhoneSceneRoster.Cache())
+        for ((name, roster) in listOf("program" to program, "group" to group)) {
+            val marks = PhoneSceneMotion().frame(roster, 0.0, true).marks
+            assertEquals(name, if (name == "program") 1 to 0 else 0 to 1, marks.size to roster.organizations.size)
+            val batch = PenBatch()
+            batch.reset(roster.width.toInt(), roster.height.toInt(), 1.0)
+            PhoneCrewPainter.draw(
+                PhoneSceneMotion.Frame(emptyList(), marks, emptyList(), emptyList()), 0.0, true, ScenePen(batch), palette,
+                organizations = roster.organizations, middle = roster.height / 2,
+            )
+            val drawn = batch.target(0)
+            // An instance's color0 starts at its 28th float, and its alpha is the last of the four.
+            val light = (0 until drawn.count).filter { drawn.kind(it) == PenBatch.KIND_SEGMENT }.map { drawn.data[it * PenBatch.FLOATS + 31].toDouble() }
+            assertTrue("$name: ${light.size} strokes", light.size >= 48)
+            assertEquals(name, 0.3, light.max(), 0.002); assertEquals(name, 0.13, light.min(), 0.002)
+            for ((one, next) in light.zipWithNext()) assertEquals(name, one, next, 0.0125)
+        }
     }
 }

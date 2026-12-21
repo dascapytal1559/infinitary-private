@@ -9,6 +9,7 @@ import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /** Solids share the desktop's vertices, edges, depth projection, heat, the banked background-wait ring and the waiting-on-you beacon. */
@@ -82,13 +83,30 @@ object PhoneCrewPainter {
     }
 
     /**
-     * The mark round an organization's projects (the desktop's `paintOrganizations`): a wash of light behind them and a
-     * faint ring through their centers, one screen point wide at any zoom.
+     * The mark round an organization's projects (the desktop's `paintOrganizations`): a wash of light behind them and the
+     * tilted ring their centers travel, drawn as a program's own.
      */
     private fun mark(organization: PhoneSceneRoster.Organization, middle: Double, light: Double, zoom: Double, pen: ScenePen, palette: Palette) {
         val center = Pt(organization.x, middle); val radius = organization.reach + 20 * PhoneSceneRoster.ringScale
         pen.fill(circle(center, radius), fade(palette.acc, 0.09 * light, center, radius))
-        pen.stroke(circle(center, organization.ring), solid(palette.acc.color(0.4 * light)), 1 / zoom)
+        val stroke = 2 * PI * CharacterCatalog.shared.program["ringPx"]!! / 48
+        val strokes = max(48, (2 * PI * organization.ring * zoom / stroke).roundToInt())
+        ringLine((0..strokes).map { i ->
+            val at = PhoneCrewGroups.onRing(2 * PI * i / strokes, organization.ring)
+            PhoneSceneMotion.RingPoint(center + at.point, at.near)
+        }, light, 1 / zoom, pen, palette)
+    }
+
+    /**
+     * A tilted ring's line (the desktop's `paintRingLine`): short strokes that brighten evenly from the far end to
+     * the near one. Their ends are flat, since round ones overlap into a row of dots on a phone's screen.
+     */
+    private fun ringLine(line: List<PhoneSceneMotion.RingPoint>, light: Double, width: Double, pen: ScenePen, palette: Palette) {
+        val tuning = CharacterCatalog.shared.program; val far = tuning["ringLineFar"]!!; val near = tuning["ringLineNear"]!!
+        for ((from, to) in line.zipWithNext()) pen.stroke(
+            PenPath.line(from.point, to.point),
+            solid(palette.dim.color((far + (near - far) * (from.near + to.near) / 2) * light)), width,
+        )
     }
 
     private fun glow(sun: PhoneSceneSuns.Sun, radius: Double, alpha: Double, pen: ScenePen, palette: Palette) {
@@ -102,14 +120,7 @@ object PhoneCrewPainter {
      */
     private fun program(mark: PhoneSceneMotion.Mark, pen: ScenePen, palette: Palette) {
         val tuning = CharacterCatalog.shared.program
-        for (line in mark.rings) {
-            for (i in 1 until line.size) {
-                pen.stroke(
-                    PenPath.line(line[i - 1].point, line[i].point),
-                    solid(palette.dim.color(if (line[i - 1].near) tuning["ringLineNear"]!! else tuning["ringLineFar"]!!)), 1.0,
-                )
-            }
-        }
+        for (line in mark.rings) ringLine(line, 1.0, 1.0, pen, palette)
         pen.stroke(circle(mark.point, tuning["rootMarkPx"]!!), solid(palette.acc.color(0.8)), 1.2)
         if (mark.gem <= 0) return
         val solidShape = CharacterCatalog.shared.solids["high"]!!; val px = tuning["gemPx"]!!

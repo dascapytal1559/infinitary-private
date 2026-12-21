@@ -29,9 +29,11 @@ enum PhoneCrewPainter {
                 if let from = byID[join.from], let to = byID[join.to] { starJoin(from, to, in: &context, palette: palette) }
             }
         }
-        // A sun sits between its far and near crew: the far half passes behind it, the near half in front.
-        let groups = suns.images.isEmpty ? [] : PhoneSceneSuns.groups(roster)
-        for group in groups { glow(at: roster.center(group), suns: suns, light: sunLights[group.id] ?? 1, zoom: zoom, in: &context, palette: palette) }
+        // A sun sits between its far and near crew: the far half passes behind it, the near half in front. Suns draw from
+        // the farthest group on its ring to the nearest, as the frame lists the crew.
+        let groups = suns.images.isEmpty ? [] : PhoneSceneSuns.groups(roster).compactMap { group in frame.places[group.id].map { (id: group.id, at: $0) } }
+            .sorted { $0.at.near < $1.at.near }
+        for group in groups { glow(at: group.at.center, suns: suns, light: sunLights[group.id] ?? 1, zoom: zoom, in: &context, palette: palette) }
         let near = groups.isEmpty ? frame.glyphs : frame.glyphs.filter { $0.depth >= 0.5 }
         if !groups.isEmpty {
             for glyph in frame.glyphs where glyph.depth < 0.5 {
@@ -43,7 +45,7 @@ enum PhoneCrewPainter {
             guard let image = suns.images[group.id] else { continue }
             // Its screen size whatever the scene's zoom, as every label keeps its own.
             let points = PhoneSceneSuns.points(image)
-            let width = points.width / zoom, height = points.height / zoom, center = roster.center(group)
+            let width = points.width / zoom, height = points.height / zoom, center = group.at.center
             var pen = context
             pen.opacity *= sunLights[group.id] ?? 1
             pen.draw(image, in: CGRect(x: center.x - width / 2, y: center.y - height / 2, width: width, height: height))
@@ -57,8 +59,8 @@ enum PhoneCrewPainter {
             context.fill(circle(point, 2), with: .color(palette.acc.color(strength)))
         }
     }
-    /// The mark round an organization's projects (the desktop's `paintOrganizations`): a wash of light behind them and a
-    /// faint ring through their centers, one screen point wide at any zoom.
+    /// The mark round an organization's projects (the desktop's `paintOrganizations`): a wash of light behind them and the
+    /// tilted ring their centers travel, drawn as a program's own.
     private static func organizations(_ roster: PhoneSceneRoster, lights: [String: Double], zoom: CGFloat,
                                       in context: inout ScenePen, palette: CharacterPainter.Palette) {
         for organization in roster.organizations {
@@ -66,7 +68,22 @@ enum PhoneCrewPainter {
             let radius = organization.reach + 20 * PhoneSceneRoster.ringScale
             context.fill(circle(center, radius), with: .radialGradient(PenGradient(colors: [palette.acc.color(0.09 * light), palette.acc.color(0)]),
                                                                        center: center, startRadius: 0, endRadius: radius))
-            context.stroke(circle(center, organization.ring), with: .color(palette.acc.color(0.4 * light)), lineWidth: 1 / zoom)
+            let tuning = CharacterCatalog.shared.program, least = 48.0, stroke = 2 * .pi * tuning["ringPx"]! / least
+            let strokes = Int(max(least, (2 * .pi * organization.ring * zoom / stroke).rounded()))
+            ringLine((0...strokes).map { i in
+                let at = PhoneCrewGroups.onRing(2 * .pi * Double(i) / Double(strokes), radius: organization.ring)
+                return (CGPoint(x: center.x + at.point.x, y: center.y + at.point.y), at.near)
+            }, light: light, width: 1 / zoom, in: &context, palette: palette)
+        }
+    }
+    /// A tilted ring's line (the desktop's `paintRingLine`): short strokes that brighten evenly from the far end to
+    /// the near one. Their ends are flat, since round ones overlap into a row of dots on a phone's screen.
+    private static func ringLine(_ line: [(point: CGPoint, near: Double)], light: Double = 1, width: CGFloat = 1,
+                                 in context: inout ScenePen, palette: CharacterPainter.Palette) {
+        let far = CharacterCatalog.shared.program["ringLineFar"]!, near = CharacterCatalog.shared.program["ringLineNear"]!
+        for (from, to) in zip(line, line.dropFirst()) {
+            var path = Path(); path.move(to: from.point); path.addLine(to: to.point)
+            context.stroke(path, with: .color(palette.dim.color((far + (near - far) * (from.near + to.near) / 2) * light)), lineWidth: width)
         }
     }
     private static func glow(at center: CGPoint, suns: PhoneSceneSuns, light: Double, zoom: CGFloat,
@@ -81,12 +98,7 @@ enum PhoneCrewPainter {
     /// front of the mark, the mark, and the gem inside it, one wire for each share of the program finished.
     private static func program(_ mark: PhoneSceneMotion.Mark, in context: inout ScenePen, palette: CharacterPainter.Palette) {
         let tuning = CharacterCatalog.shared.program
-        for line in mark.rings {
-            for i in line.indices.dropFirst() {
-                var path = Path(); path.move(to: line[i - 1].point); path.addLine(to: line[i].point)
-                context.stroke(path, with: .color(palette.dim.color(line[i - 1].near ? tuning["ringLineNear"]! : tuning["ringLineFar"]!)), lineWidth: 1)
-            }
-        }
+        for line in mark.rings { ringLine(line, in: &context, palette: palette) }
         context.stroke(circle(mark.point, tuning["rootMarkPx"]!), with: .color(palette.acc.color(0.8)), lineWidth: 1.2)
         guard mark.gem > 0 else { return }
         let solid = CharacterCatalog.shared.solids["high"]!, px = tuning["gemPx"]!

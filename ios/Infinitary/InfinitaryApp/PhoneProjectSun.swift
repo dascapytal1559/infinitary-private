@@ -25,9 +25,16 @@ struct PhoneSceneSuns: @unchecked Sendable {
     }
 
     /// The widest a group's name may be drawn, in screen points: two names on one line held to the distance between their
-    /// centers never cover each other. 8 points keep them apart, and a touch target's 44 stay.
+    /// centers never cover each other, wherever their rings have turned them. 8 points keep them apart, and a touch
+    /// target's 44 stay.
     static func nameRoom(_ group: PhoneSceneRoster.Computer, roster: PhoneSceneRoster, scale: CGFloat) -> Double {
-        let nearest = roster.computers.filter { $0.id != group.id && abs($0.y - group.y) * scale < iconPoints }.map { abs($0.x - group.x) }.min()
+        let others = roster.computers.filter { $0.id != group.id }
+        // Every ring turns alike, so one turn of it holds every place two groups take beside each other.
+        let turn = 360 / CharacterCatalog.shared.ring["groupDegS"]!, moments = roster.organizations.isEmpty ? 1 : 72
+        let nearest = (0..<moments).flatMap { i -> [Double] in
+            let turned = turn * Double(i) / Double(moments), at = roster.center(group, turned: turned)
+            return others.map { roster.center($0, turned: turned) }.filter { abs($0.y - at.y) * scale < iconPoints }.map { abs($0.x - at.x) }
+        }.min()
         let room = nearest.map { Double($0 * scale) - 8 } ?? namePoints
         return min(namePoints, max(44, room)).rounded()
     }

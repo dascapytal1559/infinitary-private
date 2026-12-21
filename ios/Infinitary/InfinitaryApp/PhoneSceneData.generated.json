@@ -1425,6 +1425,7 @@
   ],
   "ring": {
     "startRadiusPx": 150,
+    "groupDegS": 2.625,
     "remoteShare": 0.5,
     "glyphPx": 25,
     "remoteGlyphPx": 23,

@@ -26,8 +26,11 @@ class PhoneSceneSuns(val at: List<Sun>, val glow: Double) {
     data class Pictures(
         val images: Map<String, Bitmap> = emptyMap(), val glow: Double = 0.1, val organizations: Map<String, Bitmap> = emptyMap(),
     ) {
-        fun at(roster: PhoneSceneRoster) = PhoneSceneSuns(
-            groups(roster).mapNotNull { group -> images[group.id]?.let { Sun(group.id, roster.center(group), it) } }, glow,
+        /** The suns where `frame` drew their groups, from the farthest on its ring to the nearest. */
+        fun at(roster: PhoneSceneRoster, frame: PhoneSceneMotion.Frame) = PhoneSceneSuns(
+            groups(roster).mapNotNull { group -> frame.places[group.id]?.let { group.id to it } }.sortedBy { it.second.near }
+                .mapNotNull { (id, place) -> images[id]?.let { Sun(id, place.center, it) } },
+            glow,
         )
     }
 
@@ -86,11 +89,17 @@ class PhoneSceneSuns(val at: List<Sun>, val glow: Double) {
 
         /**
          * The widest a group's name may be drawn, in screen points: two names on one line held to the distance between
-         * their centers never cover each other. 8 points keep them apart, and a touch target's 44 stay.
+         * their centers never cover each other, wherever their rings have turned them. 8 points keep them apart, and a
+         * touch target's 44 stay.
          */
         fun nameRoom(group: PhoneSceneRoster.Computer, roster: PhoneSceneRoster, scale: Double): Int {
-            val nearest = roster.computers.filter { it.id != group.id && abs(it.y - group.y) * scale < ICON_POINTS }
-                .minOfOrNull { abs(it.x - group.x) }
+            val others = roster.computers.filter { it.id != group.id }
+            // Every ring turns alike, so one turn of it holds every place two groups take beside each other.
+            val turn = 360 / CharacterCatalog.shared.ring["groupDegS"]!!; val moments = if (roster.organizations.isEmpty()) 1 else 72
+            val nearest = (0 until moments).flatMap { i ->
+                val turned = turn * i / moments; val at = roster.center(group, turned)
+                others.map { roster.center(it, turned) }.filter { abs(it.y - at.y) * scale < ICON_POINTS }.map { abs(it.x - at.x) }
+            }.minOrNull()
             val room = nearest?.let { it * scale - 8 } ?: NAME_POINTS
             return room.coerceIn(44.0, NAME_POINTS).roundToInt()
         }

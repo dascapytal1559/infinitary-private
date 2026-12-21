@@ -33,11 +33,11 @@ class PhoneSceneMotion(private val uptime: () -> Double = { System.nanoTime() / 
 
     private class Packet(val taskId: String, val report: Boolean, val started: Double)
 
-    data class RingPoint(val point: Pt, val near: Boolean)
+    data class RingPoint(val point: Pt, val near: Double)
 
     data class Mark(
         val task: SceneTask, val computerID: String, val center: Pt, val point: Pt, val parts: List<String>,
-        /** Its rings as drawn round the mark, each point marked near when it lies in front of the mark. */
+        /** Its rings as drawn round the mark, each point with how near the viewer it is, 0 the far end to 1 the near one. */
         val rings: List<List<RingPoint>>,
         /** How much of the gem is wired, and its turn. */
         val gem: Double, val spin: Double,
@@ -47,6 +47,9 @@ class PhoneSceneMotion(private val uptime: () -> Double = { System.nanoTime() / 
 
     data class Flight(val point: Pt, val strength: Double)
     data class Link(val from: Pt, val to: Pt, val review: Boolean)
+
+    /** Where a group's crew circled as a frame was drawn, and how near the viewer its ring held it, 0 to 1; 0.5 off a ring. */
+    data class Place(val center: Pt, val near: Double)
 
     class Frame(
         /** Every crewmate drawn, far first; the frame's own copies, which nothing changes after it is made. */
@@ -58,6 +61,8 @@ class PhoneSceneMotion(private val uptime: () -> Double = { System.nanoTime() / 
         val starJoins: List<Pair<String, String>> = emptyList(),
         /** The large fleet's star dust along each galaxy's arms, drawn under everything else. */
         val dust: List<PhoneLargeFleet.Dust> = emptyList(),
+        /** Each group's place, by its id: an organization's groups travel round its ring. */
+        val places: Map<String, Place> = emptyMap(),
     )
 
     private class Base(val blocker: String, val origin: Pt, val slot: Pt)
@@ -90,6 +95,9 @@ class PhoneSceneMotion(private val uptime: () -> Double = { System.nanoTime() / 
     private var time = 0.0
     private var last: Double? = null
     private val computerTime = HashMap<String, Double>()
+
+    /** How long the organizations' rings have turned, seconds. */
+    private var turned = 0.0
     private val packets = ArrayList<Packet>()
 
     /** Each program ring's place on its computer's first orbit, gliding as the crew's do. */
@@ -203,6 +211,20 @@ class PhoneSceneMotion(private val uptime: () -> Double = { System.nanoTime() / 
             }
         }
         home = firstmate
+        // A ring carries its groups' crew with it whole, so their own easing never trails its travel.
+        val before = turned
+        if (!settled && roster.inReach) turned += dt
+        val places = HashMap<String, Place>(); val carried = HashMap<String, Pt>()
+        for (computer in roster.computers) {
+            val center = roster.center(computer, turned); val was = roster.center(computer, before)
+            val near = computer.seat?.let { PhoneCrewGroups.onRing(it.angle + PhoneCrewGroups.turn(turned), it.ring).near } ?: 0.5
+            places[computer.id] = Place(center, near)
+            if (center != was) carried[computer.id] = center - was
+        }
+        for (member in members.values) carried[member.glyph.group]?.let { by ->
+            member.glyph.point = member.glyph.point + by
+            member.glyph.center = member.glyph.center + by
+        }
         if (roster.sequence >= 0 && roster.inReach) rosterReady = true
         val target = LinkedHashMap<String, SceneGlyph>(); val marks = ArrayList<Mark>()
         val parts = roster.computers.flatMap { it.programParts }.toSet()
@@ -223,7 +245,7 @@ class PhoneSceneMotion(private val uptime: () -> Double = { System.nanoTime() / 
             // A warp lends the home crew its lead, which stays where the warp leaves it; other computers keep their pace.
             val travel = if (computer.id == "home") warp?.let { CharacterWarp.crewTravel(it.variant, it.sp) } ?: 1.0 else 1.0
             if (turning) computerTime[computer.id] = (computerTime[computer.id] ?: 0.0) + dt * travel
-            val localTime = computerTime[computer.id] ?: 0.0; val center = roster.center(computer)
+            val localTime = computerTime[computer.id] ?: 0.0; val center = roster.center(computer, turned)
             val counts = computer.book.counts
             // Past 48 crew this formation takes the large fleet's galaxy on its own count (PhoneLargeFleet).
             val firstFrame = fleets[computer.id] == null
@@ -312,7 +334,8 @@ class PhoneSceneMotion(private val uptime: () -> Double = { System.nanoTime() / 
                 if (had != null && eased < 1) {
                     val gliding = had.orbit.copy()
                     glide(gliding, root.orbit, eased)
-                    root = MarkPlace(gliding, Pt(had.center.x + (center.x - had.center.x) * eased, had.center.y + (center.y - had.center.y) * eased))
+                    val from = had.center + (carried[computer.id] ?: Pt.ZERO)
+                    root = MarkPlace(gliding, Pt(from.x + (center.x - from.x) * eased, from.y + (center.y - from.y) * eased))
                 }
                 markPlaces[markID] = root
                 val (rootPoint, _) = place(root.orbit, root.center)
@@ -324,8 +347,8 @@ class PhoneSceneMotion(private val uptime: () -> Double = { System.nanoTime() / 
                 val steps = 48
                 val rings = program.rings.map { ring ->
                     (0..steps).map { i ->
-                        val at = PhoneSceneRoster.Program.point(ring, 2 * PI * i / steps)
-                        RingPoint(Pt(rootPoint.x + at[0] * moon, rootPoint.y + at[1] * moon), at[2] > 0)
+                        val angle = 2 * PI * i / steps; val at = PhoneSceneRoster.Program.point(ring, angle)
+                        RingPoint(Pt(rootPoint.x + at[0] * moon, rootPoint.y + at[1] * moon), (1 + sin(angle)) / 2)
                     }
                 }
                 marks += Mark(
@@ -470,8 +493,9 @@ class PhoneSceneMotion(private val uptime: () -> Double = { System.nanoTime() / 
             val lights = CharacterMeteors.crewLights(meteors, PhoneSceneRoster.ringScale)
             for (glyph in glyphs) if (rides(glyph)) CharacterMeteors.light(glyph, firstmate, meteors, lights, PhoneSceneRoster.ringScale)
         }
-        // Center (home) crew draw above other groups' workers, far to near within each side.
-        glyphs.sortWith(compareBy({ if (it.group == PhoneCrewGroups.HOME) 1 else 0 }, { it.depth }))
+        // Center (home) crew draw above other groups' workers; the others from the farthest group on its ring to the
+        // nearest, and far to near within each.
+        glyphs.sortWith(compareBy({ if (it.group == PhoneCrewGroups.HOME) 2.0 else places[it.group]?.near ?: 0.5 }, { it.depth }))
         val byId = HashMap<String, SceneGlyph>(); for (glyph in glyphs) byId[glyph.taskId] = glyph
         val byKey = HashMap<String, SceneGlyph>(); for (glyph in glyphs) byKey[glyph.task.key] = glyph
         val links = ArrayList<Link>()
@@ -498,7 +522,7 @@ class PhoneSceneMotion(private val uptime: () -> Double = { System.nanoTime() / 
             )
         }
         val lit = glyphs.filter { it.star > 0.01 }.map { it.taskId }.toSet()
-        latest = Frame(glyphs, marks, flying, links, starJoins.filter { it.first in lit && it.second in lit }, dust)
+        latest = Frame(glyphs, marks, flying, links, starJoins.filter { it.first in lit && it.second in lit }, dust, places)
         val drawnAt = uptime()
         drawn += drawnAt to latest
         val stale = drawn.indexOfFirst { drawnAt - it.first <= 0.5 }

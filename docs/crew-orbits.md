@@ -256,7 +256,8 @@ Grouped by computer, the stage keeps its two wings of at most five other compute
   Twelve projects with the crew of a busy home share one page in a window of 1200 by 800 and larger.
   Next projects then Previous projects bring every group back to its page and its order.
 
-**The line** of the ring round the first mate, of each group's ring and of a program's own is one line (`ringLine.ts`, `ringLight`): short round-capped strokes, one screen pixel wide at any scene scale, that brighten evenly from 0.13 at the far end to 0.3 at the near one.
+**The line** of the ring round the first mate, of each group's ring and of a program's own is one line (`ringLine.ts`, `ringLight`): short strokes, one screen pixel wide at any scene scale, that brighten evenly from 0.13 at the far end to 0.3 at the near one.
+Their ends are round on the desktop and flat in the iPhone, iPad and Android apps, where round ones overlap into a row of dots.
 
 `projectSeats.test.ts` holds a busy home on one page at three window sizes, every group clear of the others over a whole turn, the stretch into the room, and the second page past 16 seats.
 `ringLine.test.ts` holds the lines, and `tests/browser/crew-project-rest.test.ts` a rest by the pointer or Tab stopping the rings.
@@ -399,7 +400,7 @@ Before the galaxy's arm scale, a ring's radius is at least 40 px, wide enough fo
 `layoutProgram` places the parts in the order filed, evenly round their ring, the first ring turning one way and the second the other, so the running crewmates stay apart without a fan to widen.
 A remote computer's group draws at half the scene's size with its glyphs at nearly full size, so its layout asks for the same room on screen.
 In the galaxy the rings shrink with the first arm's glyphs, but never because of where the mark rides, so a part may pass beyond the window's edge or over another computer's crew.
-A part on the near half of its ring draws in front of the mark, and the ring's line brightens evenly from 0.13 at the far end to 0.3 at the near one in the quiet color, 1 px with round caps (`ringLight`), on the desktop, iPhone, iPad and Android apps.
+A part on the near half of its ring draws in front of the mark, and the ring's line brightens evenly from 0.13 at the far end to 0.3 at the near one in the quiet color, 1 px (`ringLight`), on the desktop, iPhone, iPad and Android apps.
 A live part's crewmate keeps its spark, solid, heat, label, summary and departure; once it has arrived it glides to its place on the springs a waiting crewmate's circle uses, without reserving angular space on the main orbit.
 A seated part never circles a blocker, and every wait arrow it has stays, to another part or a task outside its parent, so the arrows into a busy blocker count every live waiter.
 

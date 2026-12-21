@@ -748,6 +748,8 @@ The middle project is the one project of the person's own with crew, else the ph
 Each project group shows its sun at its center in place of a name under it (`docs/crew-orbits.md`, "Project suns"): `PhoneSceneSuns` draws it between the far and near crew, reading each icon once by its hash (`inf:projects:icon`), and a press on it opens the group's preview, with the project's name as its accessibility label.
 Project labels, under Group crew animation in Settings → Appearance and shown when it is, puts each project's name where its sun's icon is (**Names**) or keeps the icon (**Icons**, the default); it is this device's own too (`PhoneProjectLabels`), and the sun's press is as wide as the name.
 Two or more projects of one project group with crew take one place in the row, ringed round the group's icon or its letters, or its name on Names (`docs/crew-orbits.md`, "Project groups"; `PhoneSceneRoster.Organization`): a press on it lights their crew alone and shows an icon's name under it, and a second press lights everyone again.
+That ring lies on the crew's tilted plane and turns in place, 2.625 degrees a second, while the group keeps its place in the row (`PhoneCrewGroups.onRing` and `turn`, `PhoneSceneMotion.turned`): each project's sun, its press and its VoiceOver element travel with it, and Reduce Motion holds it still.
+A phone has no ring round the first mate, so nothing in its row grows or fades with depth.
 The phone sets no group's icon.
 
 The phone draws the desktop's orbits at `PhoneSceneRoster.ringScale`, derived so that eight crewmates on the first orbit stay inside the narrowest portrait iPhone (375 points), the captain's ask.

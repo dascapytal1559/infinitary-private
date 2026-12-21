@@ -3,7 +3,7 @@ import InfinitaryKit
 
 /// Grouping the crew animation (docs/crew-orbits.md, "Grouping the crew"), by project or not at all as this device's
 /// Appearance chooses (`PhoneCrewGrouping`): a port of the desktop's src/renderer/src/character/crew/crewGroups.ts
-/// (`groupPlanOf`, `groupOf`, `unitOf`) and projectSeats.ts (`organizationRing`), replayed against that rule's own readings in PhoneCrewGroupsTests.
+/// (`groupPlanOf`, `groupOf`, `unitOf`) and projectSeats.ts (`onRing`, `organizationRing`), replayed against that rule's own readings in PhoneCrewGroupsTests.
 ///
 /// - A crewmate whose computer is away (out of reach, or not known to be in reach) stays in that computer's frozen group,
 ///   whatever the grouping.
@@ -22,6 +22,8 @@ enum PhoneCrewGroups {
 
     /// Between two crews in an organization's ring, in desktop scene pixels (the desktop's `ORGANIZATION_GAP_PX`).
     static let organizationGap = 26.0
+    /// Between the widest crew on that ring and its middle, where the organization's icon stands (`ORGANIZATION_MIDDLE_PX`).
+    static let organizationMiddle = 28.0
 
     struct Project: Equatable {
         let id: String; let name: String; let builtIn: Bool
@@ -63,22 +65,54 @@ enum PhoneCrewGroups {
             .map { Group(id: prefix + $0.id, name: $0.name, unit: $0.unit, organization: $0.organization?.name) })
     }
 
-    /// The small ring an organization's crews share, the first at the top: how far each center stands from the middle,
-    /// how far the whole reaches, how far straight down it does, and each center. The smallest on which no two crews come
-    /// closer than `gap`; one crew alone sits in the middle.
-    static func organizationRing(_ radii: [Double], gap: Double) -> (ring: Double, reach: Double, below: Double, at: [CGPoint]) {
-        let n = radii.count
-        var ring = 0.0
-        for i in 0..<n {
-            for j in (i + 1)..<max(n, i + 1) {
-                ring = max(ring, (radii[i] + radii[j] + gap) / (2 * sin(.pi * Double(min(j - i, n - j + i)) / Double(n))))
+    /// A point on a ring that lies on the crew's own first orbital plane (the desktop's `onRing`): how far from the
+    /// ring's middle it is drawn, and how near the viewer it is, 0 the far end and 1 the near one.
+    static func onRing(_ angle: Double, radius: Double) -> (point: CGPoint, near: Double) {
+        (PhoneSceneRoster.projected(.init(plane: 0, angle: angle, radius: radius)).point, (1 + sin(angle)) / 2)
+    }
+
+    /// How far a project group's ring has turned after `seconds` of travel, radians (the desktop's `ringTurn.group`).
+    static func turn(_ seconds: Double) -> Double { seconds * CharacterCatalog.shared.ring["groupDegS"]! * .pi / 180 }
+
+    /// The ring an organization's crews share, on the crew's own tilted plane (the desktop's `organizationRing`): how far
+    /// each center stands from the middle along the plane, how far the whole reaches along it, how far straight down the
+    /// screen it does over a whole turn, and each crew's angle. The first stands at the top and the others follow in
+    /// order, the room to spare shared evenly. It is the smallest ring on which no two neighbours come closer than
+    /// `organizationGap` and none covers the middle; one crew alone sits there. `scale` is the scene's share of the
+    /// desktop's size.
+    static func organizationRing(_ radii: [Double], scale: Double) -> (ring: Double, reach: Double, below: Double, angles: [Double]) {
+        let widest = radii.max() ?? 0
+        let (ring, angles) = radii.count < 2 ? (0, radii.map { _ in 0 })
+            : packed(radii, gap: organizationGap * scale, clear: widest + organizationMiddle * scale)
+        let plane = CharacterCatalog.shared.planes[0], flat = cos(plane.inclination * .pi / 180)
+        return (ring, ring + widest, (ring + widest) * hypot(sin(plane.node), flat * cos(plane.node)), angles)
+    }
+    private static func packed(_ radii: [Double], gap: Double, clear: Double) -> (Double, [Double]) {
+        let apart = radii.indices.map { radii[$0] + radii[($0 + 1) % radii.count] + gap }
+        let steps = { (ring: Double) in apart.map { 2 * asin(min(1, $0 / (2 * ring))) } }
+        var small = max(clear, (apart.max() ?? 0) / 2), ring = small
+        if steps(small).reduce(0, +) > 2 * .pi {
+            // A chord is at least 2/pi of its arc, so the neighbours always fit a ring this size.
+            ring = max(small, apart.reduce(0, +) / 4)
+            for _ in 0..<50 {
+                let middle = (small + ring) / 2
+                if steps(middle).reduce(0, +) > 2 * .pi { small = middle } else { ring = middle }
             }
         }
-        let at = (0..<n).map { i -> CGPoint in
-            let angle = (Double(i) / Double(n) * 2 - 0.5) * .pi
-            return CGPoint(x: ring * cos(angle), y: ring * sin(angle))
-        }
-        return (ring, ring + (radii.max() ?? 0), max(ring, zip(at, radii).map { Double($0.y) + $1 }.max() ?? 0), at)
+        let taken = steps(ring), spare = (2 * .pi - taken.reduce(0, +)) / Double(radii.count)
+        var angle = -Double.pi / 2
+        return (ring, taken.map { step in defer { angle += step + spare }; return angle })
+    }
+
+    /// How far under its ring's middle an organization's name or icon `width` screen points wide stands (the desktop's
+    /// `organizationNameDrop`): nothing while its corners, with their clear air, lie inside the tilted ring. Both
+    /// are 30 points tall at most.
+    static func nameDrop(ring: Double, below: Double, width: Double, scale: Double) -> Double {
+        let plane = CharacterCatalog.shared.planes[0], flat = cos(plane.inclination * .pi / 180), x = width / 2 + 14
+        let corner = [15.0, -15].map { y in
+            hypot(x * cos(plane.node) + y * sin(plane.node), (y * cos(plane.node) - x * sin(plane.node)) / flat)
+        }.max()!
+        return ring * scale >= corner ? 0 : below * scale + 36
     }
 
     /// The group a crewmate sits in under `plan`; by project, a project the board does not name keeps its computer.

@@ -3,7 +3,9 @@ package com.getinfinitary.app.scene
 import com.getinfinitary.kit.PhoneBoard
 import com.getinfinitary.kit.PhoneComputerPresence
 import kotlin.math.PI
+import kotlin.math.asin
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
@@ -11,7 +13,7 @@ import kotlin.math.sin
 /**
  * Grouping the crew animation (docs/crew-orbits.md, "Grouping the crew"), by project or not at all as this phone's
  * Appearance chooses (`PhoneAppearance`): a port of the desktop's src/renderer/src/character/crew/crewGroups.ts
- * (`groupPlanOf`, `groupOf`, `unitOf`) and projectSeats.ts (`organizationRing`), replayed against that rule's own
+ * (`groupPlanOf`, `groupOf`, `unitOf`) and projectSeats.ts (`onRing`, `organizationRing`), replayed against that rule's own
  * readings in PhoneCrewGroupsTest.
  *
  * - A crewmate whose computer is away (out of reach, or not known to be in reach) stays in that computer's frozen group,
@@ -34,6 +36,9 @@ object PhoneCrewGroups {
     /** Between two crews in an organization's ring, in desktop scene pixels (the desktop's `ORGANIZATION_GAP_PX`). */
     const val ORGANIZATION_GAP = 26.0
 
+    /** Between the widest crew on that ring and its middle, where the organization's icon stands (`ORGANIZATION_MIDDLE_PX`). */
+    const val ORGANIZATION_MIDDLE = 28.0
+
     data class Project(val id: String, val name: String, val builtIn: Boolean, val organization: PhoneBoard.Project.Organization? = null) {
         /** The place its group takes: its own, or the one every project of its organization shares. */
         val unit get() = organization?.let { ORGANIZATION_PREFIX + it.id } ?: (PREFIX + id)
@@ -45,25 +50,65 @@ object PhoneCrewGroups {
         val organization: String? = null,
     )
 
-    /**
-     * The small ring an organization's crews share, the first at the top: how far each center stands from the middle,
-     * how far the whole reaches, how far straight down it does, and each center.
-     */
-    data class Ring(val ring: Double, val reach: Double, val below: Double, val at: List<Pt>)
+    data class OnRing(val point: Pt, val near: Double)
 
-    /** The smallest ring on which no two crews come closer than `gap`; one crew alone sits in the middle. */
-    fun organizationRing(radii: List<Double>, gap: Double): Ring {
-        val n = radii.size
-        var ring = 0.0
-        for (i in 0 until n) for (j in i + 1 until n) {
-            ring = max(ring, (radii[i] + radii[j] + gap) / (2 * sin(PI * min(j - i, n - j + i) / n)))
+    /**
+     * A point on a ring that lies on the crew's own first orbital plane (the desktop's `onRing`): how far from the ring's
+     * middle it is drawn, and how near the viewer it is, 0 the far end and 1 the near one.
+     */
+    fun onRing(angle: Double, radius: Double) =
+        OnRing(PhoneSceneRoster.projected(SceneOrbit(plane = 0.0, angle = angle, radius = radius)).point, (1 + sin(angle)) / 2)
+
+    /** How far a project group's ring has turned after `seconds` of travel, radians (the desktop's `ringTurn.group`). */
+    fun turn(seconds: Double) = seconds * CharacterCatalog.shared.ring["groupDegS"]!! * PI / 180
+
+    /**
+     * The ring an organization's crews share, on the crew's own tilted plane: how far each center stands from the middle
+     * along the plane, how far the whole reaches along it, how far straight down the screen it does over a whole turn, and
+     * each crew's angle.
+     */
+    data class Ring(val ring: Double, val reach: Double, val below: Double, val angles: List<Double>)
+
+    /**
+     * The smallest ring on which no two neighbours come closer than `ORGANIZATION_GAP` and none covers the middle (the
+     * desktop's `organizationRing`): the first at the top, the others after it in order, the room to spare shared evenly.
+     * One crew alone sits in the middle. `scale` is the scene's share of the desktop's size.
+     */
+    fun organizationRing(radii: List<Double>, scale: Double): Ring {
+        val widest = radii.maxOrNull() ?: 0.0
+        val (ring, angles) = if (radii.size < 2) 0.0 to radii.map { 0.0 }
+        else packed(radii, ORGANIZATION_GAP * scale, widest + ORGANIZATION_MIDDLE * scale)
+        val plane = CharacterCatalog.shared.planes[0]; val flat = cos(plane.inclination * PI / 180)
+        return Ring(ring, ring + widest, (ring + widest) * hypot(sin(plane.node), flat * cos(plane.node)), angles)
+    }
+
+    private fun packed(radii: List<Double>, gap: Double, clear: Double): Pair<Double, List<Double>> {
+        val apart = radii.indices.map { radii[it] + radii[(it + 1) % radii.size] + gap }
+        fun steps(ring: Double) = apart.map { 2 * asin(min(1.0, it / (2 * ring))) }
+        var small = max(clear, apart.max() / 2); var ring = small
+        if (steps(small).sum() > 2 * PI) {
+            // A chord is at least 2/pi of its arc, so the neighbours always fit a ring this size.
+            ring = max(small, apart.sum() / 4)
+            repeat(50) {
+                val middle = (small + ring) / 2
+                if (steps(middle).sum() > 2 * PI) small = middle else ring = middle
+            }
         }
-        val at = (0 until n).map { i ->
-            val angle = (i.toDouble() / n * 2 - 0.5) * PI
-            Pt(ring * cos(angle), ring * sin(angle))
+        val taken = steps(ring); val spare = (2 * PI - taken.sum()) / radii.size
+        return ring to taken.runningFold(-PI / 2) { angle, step -> angle + step + spare }.dropLast(1)
+    }
+
+    /**
+     * How far under its ring's middle an organization's name or icon `width` screen points wide stands (the desktop's
+     * `organizationNameDrop`): nothing while its corners, with their clear air, lie inside the tilted ring. Both are 30
+     * points tall at most.
+     */
+    fun nameDrop(ring: Double, below: Double, width: Double, scale: Double): Double {
+        val plane = CharacterCatalog.shared.planes[0]; val flat = cos(plane.inclination * PI / 180); val x = width / 2 + 14
+        val corner = listOf(15.0, -15.0).maxOf { y ->
+            hypot(x * cos(plane.node) + y * sin(plane.node), (y * cos(plane.node) - x * sin(plane.node)) / flat)
         }
-        val below = at.withIndex().maxOfOrNull { (i, point) -> point.y + radii[i] } ?: 0.0
-        return Ring(ring, ring + (radii.maxOrNull() ?: 0.0), max(ring, below), at)
+        return if (ring * scale >= corner) 0.0 else below * scale + 36
     }
 
     data class Plan(

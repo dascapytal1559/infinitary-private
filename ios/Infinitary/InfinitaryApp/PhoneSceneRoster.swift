@@ -81,8 +81,8 @@ struct PhoneSceneRoster {
         let share: Double
         let radius: Double
         var x: Double = 0
-        /// How far under the row's middle it stands: its place on its organization's ring, zero for every other group.
-        var y: Double = 0
+        /// Its place on its organization's ring, which turns round `x`; nil for every other group, which stands at `x`.
+        var seat: (ring: Double, angle: Double)?
         /// Its group's reach from its center: its orbits, and its stars when it has any, which hang past them.
         var extent: Double { max(radius, skyReach) }
     }
@@ -171,14 +171,14 @@ struct PhoneSceneRoster {
     /// Each place's center from home's, right positive, by its organization's or its one group's id: the side it sits on
     /// and how far out, which the next roster keeps.
     var sides: [String: Double] {
-        let middles = Dictionary(uniqueKeysWithValues: organizations.map { ($0.id, $0.x) })
-        return Dictionary(computers.filter { $0.id != "home" }.map { computer in
-            let unit = units[computer.id] ?? computer.id
-            return (unit, (middles[unit] ?? computer.x) - homeX)
-        }, uniquingKeysWith: { first, _ in first })
+        Dictionary(computers.filter { $0.id != "home" }.map { (units[$0.id] ?? $0.id, $0.x - homeX) },
+                   uniquingKeysWith: { first, _ in first })
     }
-    /// Where a group's crew circle.
-    func center(_ computer: Computer) -> CGPoint { CGPoint(x: computer.x, y: height / 2 + computer.y) }
+    /// Where a group's crew circle once the groups' rings have turned for `turned` seconds (`PhoneSceneMotion`).
+    func center(_ computer: Computer, turned: Double) -> CGPoint {
+        let at = computer.seat.map { PhoneCrewGroups.onRing($0.angle + PhoneCrewGroups.turn(turned), radius: $0.ring).point } ?? .zero
+        return CGPoint(x: computer.x + at.x, y: height / 2 + at.y)
+    }
 
     init(board: PhoneBoard?, presence: [PhoneComputerPresence], homeName: String, inReach: Bool, generation: Int, retainedPrograms: [String: Set<String>] = [:], seats previous: [String: SeatBook]? = nil,
          sides kept: [String: Double]? = nil, rings: [[String]] = [], grouping: String = "computer", focus: String? = nil) {
@@ -248,18 +248,15 @@ struct PhoneSceneRoster {
         var shared: [String: Organization] = [:], reach: [String: Double] = [:]
         for (unit, list) in members {
             let extents = list.compactMap { index[$0] }.map { placed[$0].extent }
-            let ring = PhoneCrewGroups.organizationRing(extents, gap: PhoneCrewGroups.organizationGap * Self.ringScale)
+            let ring = PhoneCrewGroups.organizationRing(extents, scale: Self.ringScale)
             reach[unit] = ring.reach
             guard list.count > 1, let name = plan?.plan.groups.first(where: { $0.unit == unit })?.organization else { continue }
             shared[unit] = Organization(id: unit, name: name, members: list, ring: ring.ring, reach: ring.reach, below: ring.below, x: 0)
-            for (id, at) in zip(list, ring.at) {
-                guard let i = index[id] else { continue }
-                placed[i].x = at.x; placed[i].y = at.y
-            }
+            for (id, angle) in zip(list, ring.angles) { if let i = index[id] { placed[i].seat = (ring.ring, angle) } }
         }
         func settle(_ unit: String, at x: Double) {
             shared[unit]?.x = x
-            for id in members[unit] ?? [] { if let i = index[id] { placed[i].x += x } }
+            for id in members[unit] ?? [] { if let i = index[id] { placed[i].x = x } }
         }
         let half = { (unit: String) in (reach[unit] ?? 0) + 40 }
         var left = -(computers[0].extent + 40), right = computers[0].extent + 40
@@ -419,18 +416,22 @@ final class PhoneSceneMotion: @unchecked Sendable {
     struct Packet { let id: UUID; let taskID: String; let report: Bool; let started: Double }
     struct Mark: Identifiable {
         let task: PhoneTask; let computerID: String; let center: CGPoint; let point: CGPoint; let parts: [String]
-        /// Its rings as drawn round the mark, each point marked near when it lies in front of the mark.
-        let rings: [[(point: CGPoint, near: Bool)]]
+        /// Its rings as drawn round the mark, each point with how near the viewer it is, 0 the far end to 1 the near one.
+        let rings: [[(point: CGPoint, near: Double)]]
         /// How much of the gem is wired, and its turn.
         let gem: Double; let spin: Double
         var id: String { computerID + ":" + task.id }
     }
+    /// Where a group's crew circled as this frame was drawn, and how near the viewer its ring held it, 0 to 1; 0.5 off a ring.
+    struct Place { let center: CGPoint; let near: Double }
     struct Frame {
         var glyphs: [Glyph]; let marks: [Mark]; let packets: [(CGPoint, Double)]; let links: [(CGPoint, CGPoint, Bool)]
         /// The hairline joining neighbouring fixed stars within one corner of the sky, by task id, drawn under the crew.
         var starJoins: [(from: String, to: String)] = []
         /// The large fleet's star dust along each galaxy's arms, drawn under everything else.
         var dust: [PhoneLargeFleet.Dust] = []
+        /// Each group's place, by its id: an organization's groups travel round its ring.
+        var places: [String: Place] = [:]
     }
     private struct Member {
         var glyph: Glyph
@@ -455,6 +456,8 @@ final class PhoneSceneMotion: @unchecked Sendable {
     private var time = 0.0
     private var last: Double?
     private var computerTime: [String: Double] = [:]
+    /// How long the organizations' rings have turned, seconds.
+    private var turned = 0.0
     private var packets: [Packet] = []
     /// Each program ring's place on its computer's first orbit, gliding as the crew's do.
     private var markOrbits: [String: (orbit: PhoneSceneRoster.Orbit, center: CGPoint)] = [:]
@@ -542,6 +545,22 @@ final class PhoneSceneMotion: @unchecked Sendable {
             }
         }
         home = firstmate
+        // A ring carries its groups' crew with it whole, so their own easing never trails its travel.
+        let before = turned
+        if !settled && roster.inReach { turned += dt }
+        var places: [String: Place] = [:], carried: [String: CGPoint] = [:]
+        for computer in roster.computers {
+            let center = roster.center(computer, turned: turned), was = roster.center(computer, turned: before)
+            places[computer.id] = Place(center: center, near: computer.seat.map {
+                PhoneCrewGroups.onRing($0.angle + PhoneCrewGroups.turn(turned), radius: $0.ring).near
+            } ?? 0.5)
+            if center != was { carried[computer.id] = CGPoint(x: center.x - was.x, y: center.y - was.y) }
+        }
+        for id in Array(members.keys) {
+            guard let by = members[id].flatMap({ carried[$0.glyph.group] }) else { continue }
+            members[id]?.glyph.point.x += by.x; members[id]?.glyph.point.y += by.y
+            members[id]?.glyph.center.x += by.x; members[id]?.glyph.center.y += by.y
+        }
         if roster.sequence >= 0 && roster.inReach { rosterReady = true }
         var target: [String: Glyph] = [:], marks: [Mark] = []
         let parts = Set(roster.computers.flatMap { $0.programParts })
@@ -562,7 +581,7 @@ final class PhoneSceneMotion: @unchecked Sendable {
             // A warp lends the home crew its lead, which stays where the warp leaves it; other computers keep their pace.
             let travel = computer.id == "home" ? warp.map { CharacterWarp.crewTravel($0.variant, $0.sp) } ?? 1 : 1
             if turning { computerTime[computer.id, default: 0] += dt * travel }
-            let localTime = computerTime[computer.id, default: 0], center = roster.center(computer)
+            let localTime = computerTime[computer.id, default: 0], center = roster.center(computer, turned: turned)
             let counts = computer.book.counts
             // Past 48 crew this formation takes the large fleet's galaxy on its own count (PhoneLargeFleet).
             var fleet = fleets[computer.id] ?? PhoneLargeFleet.Switch(), arm = arms[computer.id] ?? PhoneLargeFleet.Arms()
@@ -645,6 +664,7 @@ final class PhoneSceneMotion: @unchecked Sendable {
                 let markID = computer.id + ":" + program.task.id
                 var root = (orbit: orbit(plane: 0, slot: slot, key: "mark:" + program.id), center: center)
                 if var had = markOrbits[markID], eased < 1 {
+                    if let by = carried[computer.id] { had.center.x += by.x; had.center.y += by.y }
                     Self.glide(&had.orbit, toward: root.orbit, eased)
                     had.center = CGPoint(x: had.center.x + (center.x - had.center.x) * eased, y: had.center.y + (center.y - had.center.y) * eased)
                     root = had
@@ -658,9 +678,9 @@ final class PhoneSceneMotion: @unchecked Sendable {
                 }
                 let steps = 48
                 let rings = program.rings.map { ring in
-                    (0...steps).map { i -> (point: CGPoint, near: Bool) in
-                        let at = PhoneSceneRoster.Program.point(ring, 2 * .pi * Double(i) / Double(steps))
-                        return (CGPoint(x: rootPoint.x + at.x * moon, y: rootPoint.y + at.y * moon), at.z > 0)
+                    (0...steps).map { i -> (point: CGPoint, near: Double) in
+                        let angle = 2 * .pi * Double(i) / Double(steps), at = PhoneSceneRoster.Program.point(ring, angle)
+                        return (CGPoint(x: rootPoint.x + at.x * moon, y: rootPoint.y + at.y * moon), (1 + sin(angle)) / 2)
                     }
                 }
                 marks.append(Mark(task: program.task, computerID: computer.id, center: root.center, point: rootPoint,
@@ -792,11 +812,10 @@ final class PhoneSceneMotion: @unchecked Sendable {
                 CharacterMeteors.light(&glyphs[i], around: firstmate, f: meteors, lights: lights, scale: PhoneSceneRoster.ringScale)
             }
         }
-        // Center (home) crew draw above other groups' workers, far to near within each side.
-        glyphs.sort {
-            ($0.group == PhoneCrewGroups.home ? 1 : 0, $0.depth)
-                < ($1.group == PhoneCrewGroups.home ? 1 : 0, $1.depth)
-        }
+        // Center (home) crew draw above other groups' workers; the others from the farthest group on its ring to the
+        // nearest, and far to near within each.
+        let layer = { (glyph: Glyph) in glyph.group == PhoneCrewGroups.home ? 2 : places[glyph.group]?.near ?? 0.5 }
+        glyphs.sort { (layer($0), $0.depth) < (layer($1), $1.depth) }
         let byID = Dictionary(uniqueKeysWithValues: glyphs.map { ($0.task.id, $0) })
         let byKey = Dictionary(uniqueKeysWithValues: glyphs.map { ($0.task.key, $0) })
         var links: [(CGPoint, CGPoint, Bool)] = []
@@ -821,7 +840,7 @@ final class PhoneSceneMotion: @unchecked Sendable {
         }
         let lit = Set(glyphs.filter { $0.star > 0.01 }.map(\.task.id))
         latest = Frame(glyphs: glyphs, marks: marks, packets: flying, links: links,
-                       starJoins: starJoins.filter { lit.contains($0.from) && lit.contains($0.to) }, dust: dust)
+                       starJoins: starJoins.filter { lit.contains($0.from) && lit.contains($0.to) }, dust: dust, places: places)
         let drawnAt = ProcessInfo.processInfo.systemUptime
         drawn.append((drawnAt, latest))
         if let stale = drawn.firstIndex(where: { drawnAt - $0.at <= 0.5 }), stale > 0 { drawn.removeFirst(stale) }
