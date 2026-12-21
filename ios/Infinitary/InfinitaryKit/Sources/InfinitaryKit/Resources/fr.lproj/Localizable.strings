@@ -7833,8 +7833,8 @@
 "taskOverrideDirectionElsewhere" = "Votre consigne d:%1$@ n’est plus un oui pour ce projet : elle ne lève plus %2$@ sur cette tâche.";
 "taskOverrideDirectionGone" = "Votre consigne d:%1$@ n’est plus en vigueur : elle ne lève plus %2$@ sur cette tâche.";
 "taskOverrideDirectionRevised" = "Votre consigne d:%1$@ a une nouvelle révision : elle ne lève plus %2$@ sur cette tâche.";
-"taskOverrideDirectionTask" = "Votre consigne d:%1$@ lève %2$@ pour le reste de cette tâche, jusqu’à ce qu’elle soit révisée ou retirée : « %3$@ »";
-"taskOverrideDirectionVersion" = "Votre consigne d:%1$@ lève %2$@ pour cette version, jusqu’à ce qu’elle soit révisée ou retirée : « %3$@ »";
+"taskOverrideDirectionTask" = "Votre consigne d:%1$@ lève %2$@ pour le reste de cette tâche, jusqu’à ce qu’elle soit révisée, retirée ou ne soit plus un oui pour ce projet : « %3$@ »";
+"taskOverrideDirectionVersion" = "Votre consigne d:%1$@ lève %2$@ pour cette version, jusqu’à ce qu’elle soit révisée, retirée ou ne soit plus un oui pour ce projet : « %3$@ »";
 "taskPinPin" = "Épingler";
 "taskPinUnpin" = "Désépingler";
 "taskPostureChangesRequested" = "Modifications demandées par %1$@";

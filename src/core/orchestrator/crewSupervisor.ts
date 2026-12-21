@@ -955,8 +955,8 @@ export class CrewSupervisor {
         this.integrationAsks.showWaiting(record.id, true);
       this.settling.settle.resumePendingSettles();
       this.settling.kept.resumeMergeAuthorizations();
-      // A direction revised or retired while the app was closed ends the
-      // override that cited it now.
+      // A direction that changed, or stopped counting for a task's project,
+      // while the app was closed ends the override that cited it now.
       this.directionsChanged();
       this.holdRules.wakePathReady();
       // Once after the update that asks every outside action for its moment.

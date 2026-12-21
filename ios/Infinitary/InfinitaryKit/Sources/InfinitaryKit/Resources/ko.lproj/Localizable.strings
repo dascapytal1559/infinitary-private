@@ -7835,8 +7835,8 @@
 "taskOverrideDirectionElsewhere" = "지침 d:%1$@이(가) 더 이상 이 프로젝트에 대한 동의가 아니어서, 이 작업에서 다음 보류가 다시 적용돼요: %2$@.";
 "taskOverrideDirectionGone" = "지침 d:%1$@의 효력이 끝나, 이 작업에서 다음 보류가 다시 적용돼요: %2$@.";
 "taskOverrideDirectionRevised" = "지침 d:%1$@에 새 수정본이 생겨, 이 작업에서 다음 보류가 다시 적용돼요: %2$@.";
-"taskOverrideDirectionTask" = "지침 d:%1$@ 덕분에 이 작업은 남은 기간 동안 다음 보류를 넘어가요: %2$@. 지침이 수정되거나 폐기될 때까지 유효해요: “%3$@”";
-"taskOverrideDirectionVersion" = "지침 d:%1$@ 덕분에 이 버전은 다음 보류를 넘어가요: %2$@. 지침이 수정되거나 폐기될 때까지 유효해요: “%3$@”";
+"taskOverrideDirectionTask" = "지침 d:%1$@ 덕분에 이 작업은 남은 기간 동안 다음 보류를 넘어가요: %2$@. 지침이 수정되거나 폐기되거나 더 이상 이 프로젝트에 대한 동의가 아니게 될 때까지 유효해요: “%3$@”";
+"taskOverrideDirectionVersion" = "지침 d:%1$@ 덕분에 이 버전은 다음 보류를 넘어가요: %2$@. 지침이 수정되거나 폐기되거나 더 이상 이 프로젝트에 대한 동의가 아니게 될 때까지 유효해요: “%3$@”";
 "taskPinPin" = "고정";
 "taskPinUnpin" = "고정 해제";
 "taskPostureChangesRequested" = "%1$@님이 변경 요청";

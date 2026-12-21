@@ -8988,8 +8988,8 @@
     <string name="taskOverrideDirectionElsewhere">Deine Vorgabe d:%1$s ist für dieses Projekt kein Ja mehr, daher halten diese Punkte die Aufgabe wieder zurück: %2$s.</string>
     <string name="taskOverrideDirectionGone">Deine Vorgabe d:%1$s gilt nicht mehr, daher halten diese Punkte die Aufgabe wieder zurück: %2$s.</string>
     <string name="taskOverrideDirectionRevised">Deine Vorgabe d:%1$s hat eine neue Revision, daher halten diese Punkte die Aufgabe wieder zurück: %2$s.</string>
-    <string name="taskOverrideDirectionTask">Wegen deiner Vorgabe d:%1$s halten diese Punkte die Aufgabe für den Rest ihrer Laufzeit nicht mehr zurück: %2$s. Das gilt, bis die Vorgabe eine neue Revision bekommt oder zurückgezogen wird: „%3$s“</string>
-    <string name="taskOverrideDirectionVersion">Wegen deiner Vorgabe d:%1$s halten diese Punkte diese Version nicht mehr zurück: %2$s. Das gilt, bis die Vorgabe eine neue Revision bekommt oder zurückgezogen wird: „%3$s“</string>
+    <string name="taskOverrideDirectionTask">Wegen deiner Vorgabe d:%1$s halten diese Punkte die Aufgabe für den Rest ihrer Laufzeit nicht mehr zurück: %2$s. Das gilt, bis die Vorgabe eine neue Revision bekommt, zurückgezogen wird oder für dieses Projekt kein Ja mehr ist: „%3$s“</string>
+    <string name="taskOverrideDirectionVersion">Wegen deiner Vorgabe d:%1$s halten diese Punkte diese Version nicht mehr zurück: %2$s. Das gilt, bis die Vorgabe eine neue Revision bekommt, zurückgezogen wird oder für dieses Projekt kein Ja mehr ist: „%3$s“</string>
     <string name="taskPinPin">Anheften</string>
     <string name="taskPinUnpin">Nicht mehr anheften</string>
     <string name="taskPostureChangesRequested">Änderungen angefordert von %1$s</string>

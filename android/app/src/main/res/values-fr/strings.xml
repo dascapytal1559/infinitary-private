@@ -9276,8 +9276,8 @@
     <string name="taskOverrideDirectionElsewhere">Votre consigne d:%1$s n’est plus un oui pour ce projet : elle ne lève plus %2$s sur cette tâche.</string>
     <string name="taskOverrideDirectionGone">Votre consigne d:%1$s n’est plus en vigueur : elle ne lève plus %2$s sur cette tâche.</string>
     <string name="taskOverrideDirectionRevised">Votre consigne d:%1$s a une nouvelle révision : elle ne lève plus %2$s sur cette tâche.</string>
-    <string name="taskOverrideDirectionTask">Votre consigne d:%1$s lève %2$s pour le reste de cette tâche, jusqu’à ce qu’elle soit révisée ou retirée : « %3$s »</string>
-    <string name="taskOverrideDirectionVersion">Votre consigne d:%1$s lève %2$s pour cette version, jusqu’à ce qu’elle soit révisée ou retirée : « %3$s »</string>
+    <string name="taskOverrideDirectionTask">Votre consigne d:%1$s lève %2$s pour le reste de cette tâche, jusqu’à ce qu’elle soit révisée, retirée ou ne soit plus un oui pour ce projet : « %3$s »</string>
+    <string name="taskOverrideDirectionVersion">Votre consigne d:%1$s lève %2$s pour cette version, jusqu’à ce qu’elle soit révisée, retirée ou ne soit plus un oui pour ce projet : « %3$s »</string>
     <string name="taskPinPin">Épingler</string>
     <string name="taskPinUnpin">Désépingler</string>
     <string name="taskPostureChangesRequested">Modifications demandées par %1$s</string>

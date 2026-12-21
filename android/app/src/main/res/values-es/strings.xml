@@ -9276,8 +9276,8 @@
     <string name="taskOverrideDirectionElsewhere">Tu directriz d:%1$s ya no es un sí para este proyecto, así que deja de superar %2$s en esta tarea.</string>
     <string name="taskOverrideDirectionGone">Tu directriz d:%1$s ya no está vigente, así que deja de superar %2$s en esta tarea.</string>
     <string name="taskOverrideDirectionRevised">Tu directriz d:%1$s tiene una nueva versión, así que deja de superar %2$s en esta tarea.</string>
-    <string name="taskOverrideDirectionTask">Tu directriz d:%1$s supera %2$s durante el resto de esta tarea, hasta que tenga una nueva versión o se retire: «%3$s»</string>
-    <string name="taskOverrideDirectionVersion">Tu directriz d:%1$s supera %2$s para el cambio tal como está ahora, hasta que tenga una nueva versión o se retire: «%3$s»</string>
+    <string name="taskOverrideDirectionTask">Tu directriz d:%1$s supera %2$s durante el resto de esta tarea, hasta que tenga una nueva versión, se retire o deje de ser un sí para este proyecto: «%3$s»</string>
+    <string name="taskOverrideDirectionVersion">Tu directriz d:%1$s supera %2$s para el cambio tal como está ahora, hasta que tenga una nueva versión, se retire o deje de ser un sí para este proyecto: «%3$s»</string>
     <string name="taskPinPin">Fijar</string>
     <string name="taskPinUnpin">Desfijar</string>
     <string name="taskPostureChangesRequested">%1$s pidió cambios</string>

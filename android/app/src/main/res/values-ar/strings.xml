@@ -10140,8 +10140,8 @@
     <string name="taskOverrideDirectionElsewhere">لم يعد توجيهك d:%1$s موافقة لهذا المشروع، فتوقّف عن تجاوز %2$s في هذه المهمة.</string>
     <string name="taskOverrideDirectionGone">لم يعد توجيهك d:%1$s قائمًا، فتوقّف عن تجاوز %2$s في هذه المهمة.</string>
     <string name="taskOverrideDirectionRevised">صار لتوجيهك d:%1$s تعديل جديد، فتوقّف عن تجاوز %2$s في هذه المهمة.</string>
-    <string name="taskOverrideDirectionTask">يتجاوز توجيهك d:%1$s %2$s طوال ما تبقّى من هذه المهمة، إلى أن يُعدَّل أو يُستبعَد: «%3$s»</string>
-    <string name="taskOverrideDirectionVersion">يتجاوز توجيهك d:%1$s %2$s في هذه النسخة، إلى أن يُعدَّل أو يُستبعَد: «%3$s»</string>
+    <string name="taskOverrideDirectionTask">يتجاوز توجيهك d:%1$s %2$s طوال ما تبقّى من هذه المهمة، إلى أن يُعدَّل أو يُستبعَد أو لا يعود موافقة لهذا المشروع: «%3$s»</string>
+    <string name="taskOverrideDirectionVersion">يتجاوز توجيهك d:%1$s %2$s في هذه النسخة، إلى أن يُعدَّل أو يُستبعَد أو لا يعود موافقة لهذا المشروع: «%3$s»</string>
     <string name="taskPinPin">تثبيت</string>
     <string name="taskPinUnpin">إلغاء التثبيت</string>
     <string name="taskPostureChangesRequested">طلب %1$s تغييرات</string>

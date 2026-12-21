@@ -249592,35 +249592,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const words2 = input2.words;
     switch (currentLanguage()) {
       case "ar":
-        return `يتجاوز توجيهك d:${direction} ${holds} طوال ما تبقّى من هذه المهمة، إلى أن يُعدَّل أو يُستبعَد: «${words2}»`;
+        return `يتجاوز توجيهك d:${direction} ${holds} طوال ما تبقّى من هذه المهمة، إلى أن يُعدَّل أو يُستبعَد أو لا يعود موافقة لهذا المشروع: «${words2}»`;
       case "de":
-        return `Wegen deiner Vorgabe d:${direction} halten diese Punkte die Aufgabe für den Rest ihrer Laufzeit nicht mehr zurück: ${holds}. Das gilt, bis die Vorgabe eine neue Revision bekommt oder zurückgezogen wird: „${words2}“`;
+        return `Wegen deiner Vorgabe d:${direction} halten diese Punkte die Aufgabe für den Rest ihrer Laufzeit nicht mehr zurück: ${holds}. Das gilt, bis die Vorgabe eine neue Revision bekommt, zurückgezogen wird oder für dieses Projekt kein Ja mehr ist: „${words2}“`;
       case "es":
-        return `Tu directriz d:${direction} supera ${holds} durante el resto de esta tarea, hasta que tenga una nueva versión o se retire: «${words2}»`;
+        return `Tu directriz d:${direction} supera ${holds} durante el resto de esta tarea, hasta que tenga una nueva versión, se retire o deje de ser un sí para este proyecto: «${words2}»`;
       case "fr":
-        return `Votre consigne d:${direction} lève ${holds} pour le reste de cette tâche, jusqu’à ce qu’elle soit révisée ou retirée : « ${words2} »`;
+        return `Votre consigne d:${direction} lève ${holds} pour le reste de cette tâche, jusqu’à ce qu’elle soit révisée, retirée ou ne soit plus un oui pour ce projet : « ${words2} »`;
       case "ja":
-        return `あなたの方針 d:${direction} により、このタスクは残りの期間、${holds}の保留を越えて進めます。改訂または廃止されるまで有効です：「${words2}」`;
+        return `あなたの方針 d:${direction} により、このタスクは残りの期間、${holds}の保留を越えて進めます。改訂または廃止されるか、このプロジェクトでの承諾でなくなるまで有効です：「${words2}」`;
       case "ko":
-        return `지침 d:${direction} 덕분에 이 작업은 남은 기간 동안 다음 보류를 넘어가요: ${holds}. 지침이 수정되거나 폐기될 때까지 유효해요: “${words2}”`;
+        return `지침 d:${direction} 덕분에 이 작업은 남은 기간 동안 다음 보류를 넘어가요: ${holds}. 지침이 수정되거나 폐기되거나 더 이상 이 프로젝트에 대한 동의가 아니게 될 때까지 유효해요: “${words2}”`;
       case "pl":
-        return `Twoja wytyczna d:${direction} do końca tego zadania pomija blokady: ${holds} – dopóki nie zostanie zmieniona lub wycofana: „${words2}”`;
+        return `Twoja wytyczna d:${direction} do końca tego zadania pomija blokady: ${holds} – dopóki nie zostanie zmieniona lub wycofana albo nie przestanie być zgodą dla tego projektu: „${words2}”`;
       case "pt-BR":
-        return `Sua diretriz d:${direction} libera ${holds} pelo resto desta tarefa, até ganhar uma nova versão ou ser desativada: “${words2}”`;
+        return `Sua diretriz d:${direction} libera ${holds} pelo resto desta tarefa, até ganhar uma nova versão, ser desativada ou deixar de ser um sim para este projeto: “${words2}”`;
       case "ru":
-        return `Ваше указание d:${direction} снимает задержки (${holds}) до конца этой задачи, пока его не изменят или не отзовут: «${words2}»`;
+        return `Ваше указание d:${direction} снимает задержки (${holds}) до конца этой задачи, пока его не изменят, не отзовут или пока оно не перестанет быть «да» для этого проекта: «${words2}»`;
       case "vi":
-        return `Chỉ dẫn d:${direction} của bạn vượt qua ${holds} trong phần còn lại của tác vụ này, cho đến khi được sửa đổi hoặc ngừng dùng: “${words2}”`;
+        return `Chỉ dẫn d:${direction} của bạn vượt qua ${holds} trong phần còn lại của tác vụ này, cho đến khi được sửa đổi, ngừng dùng hoặc không còn là lời đồng ý cho dự án này: “${words2}”`;
       case "zh-Hans":
-        return `你的指引 d:${direction} 让这个任务在余下的时间里越过${holds}的暂缓，直到它被修订或停用：“${words2}”`;
+        return `你的指引 d:${direction} 让这个任务在余下的时间里越过${holds}的暂缓，直到它被修订、停用，或对此项目不再算作同意：“${words2}”`;
       case "zh-Hant":
-        return `你的指引 d:${direction} 讓這項任務在餘下的時間裡越過${holds}的暫緩，直到它被修訂或停用：「${words2}」`;
+        return `你的指引 d:${direction} 讓這項任務在餘下的時間裡越過${holds}的暫緩，直到它被修訂、停用，或對這個專案不再算作同意：「${words2}」`;
       case "en-XA":
-        return `[Ýöûŕ ðîŕéçţîöñ ð:${direction} þáššéš ${holds} ƒöŕ ţĥé ŕéšţ öƒ ţĥîš ţášķ, ûñţîļ îţ îš ŕéṽîšéð öŕ ŕéţîŕéð: “${words2}” ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ýöûŕ ðîŕéçţîöñ ð:${direction} þáššéš ${holds} ƒöŕ ţĥé ŕéšţ öƒ ţĥîš ţášķ, ûñţîļ îţ îš ŕéṽîšéð, ŕéţîŕéð öŕ ñö ļöñĝéŕ á ýéš ƒöŕ ţĥîš þŕöĵéçţ: “${words2}” ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Your direction d:‬${direction}‮ passes ‬${holds}‮ for the rest of this task, until it is revised or retired: “‬${words2}‮”‬`;
+        return `‮Your direction d:‬${direction}‮ passes ‬${holds}‮ for the rest of this task, until it is revised, retired or no longer a yes for this project: “‬${words2}‮”‬`;
     }
-    return `Your direction d:${direction} passes ${holds} for the rest of this task, until it is revised or retired: “${words2}”`;
+    return `Your direction d:${direction} passes ${holds} for the rest of this task, until it is revised, retired or no longer a yes for this project: “${words2}”`;
   }
   function taskOverrideDirectionVersion(input2) {
     const direction = input2.direction;
@@ -249628,35 +249628,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const words2 = input2.words;
     switch (currentLanguage()) {
       case "ar":
-        return `يتجاوز توجيهك d:${direction} ${holds} في هذه النسخة، إلى أن يُعدَّل أو يُستبعَد: «${words2}»`;
+        return `يتجاوز توجيهك d:${direction} ${holds} في هذه النسخة، إلى أن يُعدَّل أو يُستبعَد أو لا يعود موافقة لهذا المشروع: «${words2}»`;
       case "de":
-        return `Wegen deiner Vorgabe d:${direction} halten diese Punkte diese Version nicht mehr zurück: ${holds}. Das gilt, bis die Vorgabe eine neue Revision bekommt oder zurückgezogen wird: „${words2}“`;
+        return `Wegen deiner Vorgabe d:${direction} halten diese Punkte diese Version nicht mehr zurück: ${holds}. Das gilt, bis die Vorgabe eine neue Revision bekommt, zurückgezogen wird oder für dieses Projekt kein Ja mehr ist: „${words2}“`;
       case "es":
-        return `Tu directriz d:${direction} supera ${holds} para el cambio tal como está ahora, hasta que tenga una nueva versión o se retire: «${words2}»`;
+        return `Tu directriz d:${direction} supera ${holds} para el cambio tal como está ahora, hasta que tenga una nueva versión, se retire o deje de ser un sí para este proyecto: «${words2}»`;
       case "fr":
-        return `Votre consigne d:${direction} lève ${holds} pour cette version, jusqu’à ce qu’elle soit révisée ou retirée : « ${words2} »`;
+        return `Votre consigne d:${direction} lève ${holds} pour cette version, jusqu’à ce qu’elle soit révisée, retirée ou ne soit plus un oui pour ce projet : « ${words2} »`;
       case "ja":
-        return `あなたの方針 d:${direction} により、このバージョンは${holds}の保留を越えて進めます。改訂または廃止されるまで有効です：「${words2}」`;
+        return `あなたの方針 d:${direction} により、このバージョンは${holds}の保留を越えて進めます。改訂または廃止されるか、このプロジェクトでの承諾でなくなるまで有効です：「${words2}」`;
       case "ko":
-        return `지침 d:${direction} 덕분에 이 버전은 다음 보류를 넘어가요: ${holds}. 지침이 수정되거나 폐기될 때까지 유효해요: “${words2}”`;
+        return `지침 d:${direction} 덕분에 이 버전은 다음 보류를 넘어가요: ${holds}. 지침이 수정되거나 폐기되거나 더 이상 이 프로젝트에 대한 동의가 아니게 될 때까지 유효해요: “${words2}”`;
       case "pl":
-        return `Twoja wytyczna d:${direction} dla tej wersji pomija blokady: ${holds} – dopóki nie zostanie zmieniona lub wycofana: „${words2}”`;
+        return `Twoja wytyczna d:${direction} dla tej wersji pomija blokady: ${holds} – dopóki nie zostanie zmieniona lub wycofana albo nie przestanie być zgodą dla tego projektu: „${words2}”`;
       case "pt-BR":
-        return `Sua diretriz d:${direction} libera ${holds} para a mudança como está agora, até ganhar uma nova versão ou ser desativada: “${words2}”`;
+        return `Sua diretriz d:${direction} libera ${holds} para a mudança como está agora, até ganhar uma nova versão, ser desativada ou deixar de ser um sim para este projeto: “${words2}”`;
       case "ru":
-        return `Ваше указание d:${direction} снимает задержки (${holds}) для этой версии, пока его не изменят или не отзовут: «${words2}»`;
+        return `Ваше указание d:${direction} снимает задержки (${holds}) для этой версии, пока его не изменят, не отзовут или пока оно не перестанет быть «да» для этого проекта: «${words2}»`;
       case "vi":
-        return `Chỉ dẫn d:${direction} của bạn vượt qua ${holds} cho phiên bản này, cho đến khi được sửa đổi hoặc ngừng dùng: “${words2}”`;
+        return `Chỉ dẫn d:${direction} của bạn vượt qua ${holds} cho phiên bản này, cho đến khi được sửa đổi, ngừng dùng hoặc không còn là lời đồng ý cho dự án này: “${words2}”`;
       case "zh-Hans":
-        return `你的指引 d:${direction} 让这个版本越过${holds}的暂缓，直到它被修订或停用：“${words2}”`;
+        return `你的指引 d:${direction} 让这个版本越过${holds}的暂缓，直到它被修订、停用，或对此项目不再算作同意：“${words2}”`;
       case "zh-Hant":
-        return `你的指引 d:${direction} 讓這個版本越過${holds}的暫緩，直到它被修訂或停用：「${words2}」`;
+        return `你的指引 d:${direction} 讓這個版本越過${holds}的暫緩，直到它被修訂、停用，或對這個專案不再算作同意：「${words2}」`;
       case "en-XA":
-        return `[Ýöûŕ ðîŕéçţîöñ ð:${direction} þáššéš ${holds} ƒöŕ ţĥîš ṽéŕšîöñ, ûñţîļ îţ îš ŕéṽîšéð öŕ ŕéţîŕéð: “${words2}” ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ýöûŕ ðîŕéçţîöñ ð:${direction} þáššéš ${holds} ƒöŕ ţĥîš ṽéŕšîöñ, ûñţîļ îţ îš ŕéṽîšéð, ŕéţîŕéð öŕ ñö ļöñĝéŕ á ýéš ƒöŕ ţĥîš þŕöĵéçţ: “${words2}” ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Your direction d:‬${direction}‮ passes ‬${holds}‮ for this version, until it is revised or retired: “‬${words2}‮”‬`;
+        return `‮Your direction d:‬${direction}‮ passes ‬${holds}‮ for this version, until it is revised, retired or no longer a yes for this project: “‬${words2}‮”‬`;
     }
-    return `Your direction d:${direction} passes ${holds} for this version, until it is revised or retired: “${words2}”`;
+    return `Your direction d:${direction} passes ${holds} for this version, until it is revised, retired or no longer a yes for this project: “${words2}”`;
   }
   function taskPinPin() {
     switch (currentLanguage()) {

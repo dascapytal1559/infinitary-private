@@ -469,7 +469,7 @@ export type NoticeFacts =
       task: { id: string; key: string; title: string };
       override: Pick<HoldOverride, "words" | "holds" | "until" | "direction">;
       withdrawn?: true;
-      /** It ended because the direction it cited was revised or retired (INF-7021). */
+      /** It ended because the direction it cited was revised or retired, or stopped counting for the task's project (INF-7021). */
       directionChanged?: true;
     }
   | {

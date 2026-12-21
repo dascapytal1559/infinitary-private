@@ -9564,8 +9564,8 @@
     <string name="taskOverrideDirectionElsewhere">Ваше указание d:%1$s больше не является «да» для этого проекта, поэтому оно перестаёт снимать задержки в этой задаче: %2$s.</string>
     <string name="taskOverrideDirectionGone">Ваше указание d:%1$s больше не действует, поэтому оно перестаёт снимать задержки в этой задаче: %2$s.</string>
     <string name="taskOverrideDirectionRevised">У вашего указания d:%1$s новая редакция, поэтому оно перестаёт снимать задержки в этой задаче: %2$s.</string>
-    <string name="taskOverrideDirectionTask">Ваше указание d:%1$s снимает задержки (%2$s) до конца этой задачи, пока его не изменят или не отзовут: «%3$s»</string>
-    <string name="taskOverrideDirectionVersion">Ваше указание d:%1$s снимает задержки (%2$s) для этой версии, пока его не изменят или не отзовут: «%3$s»</string>
+    <string name="taskOverrideDirectionTask">Ваше указание d:%1$s снимает задержки (%2$s) до конца этой задачи, пока его не изменят, не отзовут или пока оно не перестанет быть «да» для этого проекта: «%3$s»</string>
+    <string name="taskOverrideDirectionVersion">Ваше указание d:%1$s снимает задержки (%2$s) для этой версии, пока его не изменят, не отзовут или пока оно не перестанет быть «да» для этого проекта: «%3$s»</string>
     <string name="taskPinPin">Закрепить</string>
     <string name="taskPinUnpin">Открепить</string>
     <string name="taskPostureChangesRequested">Изменения запросил %1$s</string>

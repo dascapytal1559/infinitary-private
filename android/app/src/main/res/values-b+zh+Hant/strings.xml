@@ -8700,8 +8700,8 @@
     <string name="taskOverrideDirectionElsewhere">你的指引 d:%1$s 對這個專案已不再算作同意，它在這項任務上不再越過%2$s的暫緩。</string>
     <string name="taskOverrideDirectionGone">你的指引 d:%1$s 已不再有效，它在這項任務上不再越過%2$s的暫緩。</string>
     <string name="taskOverrideDirectionRevised">你的指引 d:%1$s 有了新的修訂，它在這項任務上不再越過%2$s的暫緩。</string>
-    <string name="taskOverrideDirectionTask">你的指引 d:%1$s 讓這項任務在餘下的時間裡越過%2$s的暫緩，直到它被修訂或停用：「%3$s」</string>
-    <string name="taskOverrideDirectionVersion">你的指引 d:%1$s 讓這個版本越過%2$s的暫緩，直到它被修訂或停用：「%3$s」</string>
+    <string name="taskOverrideDirectionTask">你的指引 d:%1$s 讓這項任務在餘下的時間裡越過%2$s的暫緩，直到它被修訂、停用，或對這個專案不再算作同意：「%3$s」</string>
+    <string name="taskOverrideDirectionVersion">你的指引 d:%1$s 讓這個版本越過%2$s的暫緩，直到它被修訂、停用，或對這個專案不再算作同意：「%3$s」</string>
     <string name="taskPinPin">釘選</string>
     <string name="taskPinUnpin">取消釘選</string>
     <string name="taskPostureChangesRequested">%1$s 要求修改</string>

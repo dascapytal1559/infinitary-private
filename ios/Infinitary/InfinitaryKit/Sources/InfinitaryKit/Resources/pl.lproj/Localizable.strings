@@ -7833,8 +7833,8 @@
 "taskOverrideDirectionElsewhere" = "Twoja wytyczna d:%1$@ nie jest już zgodą dla tego projektu, więc w tym zadaniu przestaje pomijać blokady: %2$@.";
 "taskOverrideDirectionGone" = "Twoja wytyczna d:%1$@ już nie obowiązuje, więc w tym zadaniu przestaje pomijać blokady: %2$@.";
 "taskOverrideDirectionRevised" = "Twoja wytyczna d:%1$@ ma nową rewizję, więc w tym zadaniu przestaje pomijać blokady: %2$@.";
-"taskOverrideDirectionTask" = "Twoja wytyczna d:%1$@ do końca tego zadania pomija blokady: %2$@ – dopóki nie zostanie zmieniona lub wycofana: „%3$@”";
-"taskOverrideDirectionVersion" = "Twoja wytyczna d:%1$@ dla tej wersji pomija blokady: %2$@ – dopóki nie zostanie zmieniona lub wycofana: „%3$@”";
+"taskOverrideDirectionTask" = "Twoja wytyczna d:%1$@ do końca tego zadania pomija blokady: %2$@ – dopóki nie zostanie zmieniona lub wycofana albo nie przestanie być zgodą dla tego projektu: „%3$@”";
+"taskOverrideDirectionVersion" = "Twoja wytyczna d:%1$@ dla tej wersji pomija blokady: %2$@ – dopóki nie zostanie zmieniona lub wycofana albo nie przestanie być zgodą dla tego projektu: „%3$@”";
 "taskPinPin" = "Przypnij";
 "taskPinUnpin" = "Odepnij";
 "taskPostureChangesRequested" = "O zmiany prosi: %1$@";

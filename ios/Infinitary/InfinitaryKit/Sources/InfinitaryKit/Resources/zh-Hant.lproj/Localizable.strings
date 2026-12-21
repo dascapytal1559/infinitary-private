@@ -7833,8 +7833,8 @@
 "taskOverrideDirectionElsewhere" = "你的指引 d:%1$@ 對這個專案已不再算作同意，它在這項任務上不再越過%2$@的暫緩。";
 "taskOverrideDirectionGone" = "你的指引 d:%1$@ 已不再有效，它在這項任務上不再越過%2$@的暫緩。";
 "taskOverrideDirectionRevised" = "你的指引 d:%1$@ 有了新的修訂，它在這項任務上不再越過%2$@的暫緩。";
-"taskOverrideDirectionTask" = "你的指引 d:%1$@ 讓這項任務在餘下的時間裡越過%2$@的暫緩，直到它被修訂或停用：「%3$@」";
-"taskOverrideDirectionVersion" = "你的指引 d:%1$@ 讓這個版本越過%2$@的暫緩，直到它被修訂或停用：「%3$@」";
+"taskOverrideDirectionTask" = "你的指引 d:%1$@ 讓這項任務在餘下的時間裡越過%2$@的暫緩，直到它被修訂、停用，或對這個專案不再算作同意：「%3$@」";
+"taskOverrideDirectionVersion" = "你的指引 d:%1$@ 讓這個版本越過%2$@的暫緩，直到它被修訂、停用，或對這個專案不再算作同意：「%3$@」";
 "taskPinPin" = "釘選";
 "taskPinUnpin" = "取消釘選";
 "taskPostureChangesRequested" = "%1$@ 要求修改";

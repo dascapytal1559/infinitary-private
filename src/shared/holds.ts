@@ -211,8 +211,9 @@ export type HoldOverride = {
    * task's project, cited by its id (INF-7021), at the revision that was
    * current and heard when the first mate cited it. The override stands
    * only while that revision does: the host ends it once the direction is
-   * revised or retired (`CaptainOverrides.directionsChanged`), and the
-   * captain's own words replace it but never the other way round.
+   * revised or retired, or stops counting for the task's project
+   * (`CaptainOverrides.directionsChanged`), and the captain's own words
+   * replace it but never the other way round.
    */
   direction?: { id: string; revision: number };
   at: number;
@@ -350,19 +351,19 @@ export function reviewerOverrideWords(
 
 /**
  * What a crewmate is served beside a standing override whose words are a
- * direction's (INF-7021): it lasts only while that direction's revision does.
+ * direction's (INF-7021), which the override never outlasts.
  */
 export function directionOverrideWords(direction: NonNullable<HoldOverride["direction"]>): string {
   // i18n-exempt: served to a crewmate, never shown to a person
-  return `These words are the captain's direction d:${direction.id}, revision ${direction.revision}: the override ends when that direction is revised or retired.`;
+  return `These words are the captain's direction d:${direction.id}, revision ${direction.revision}: the override ends when that direction is revised or retired, or stops counting for this task's project.`;
 }
 
-/** What a crewmate is served when the direction its standing override cited changes (INF-7021). */
+/** What a crewmate is served when the direction its standing override cited no longer carries it (INF-7021). */
 export function directionOverrideEndedWords(
   override: Pick<HoldOverride, "holds"> & { direction: NonNullable<HoldOverride["direction"]> },
 ): string {
   // i18n-exempt: served to a crewmate, never shown to a person
-  return `The captain's direction d:${override.direction.id} was revised or retired, so the standing override on this task that cited it ended: ${holdNames(override.holds)} hold again, and its words no longer stand in for your consent asks.`;
+  return `The captain's direction d:${override.direction.id} was revised or retired, or no longer counts for this task's project, so the standing override on this task that cited it ended: ${holdNames(override.holds)} hold again, and its words no longer stand in for your consent asks.`;
 }
 
 /** What a crewmate is served when the captain takes his override back (INF-1216). */

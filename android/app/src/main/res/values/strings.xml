@@ -8988,8 +8988,8 @@
     <string name="taskOverrideDirectionElsewhere">Your direction d:%1$s is no longer a yes for this project, so it stops passing %2$s on this task.</string>
     <string name="taskOverrideDirectionGone">Your direction d:%1$s no longer stands, so it stops passing %2$s on this task.</string>
     <string name="taskOverrideDirectionRevised">Your direction d:%1$s has a new revision, so it stops passing %2$s on this task.</string>
-    <string name="taskOverrideDirectionTask">Your direction d:%1$s passes %2$s for the rest of this task, until it is revised or retired: “%3$s”</string>
-    <string name="taskOverrideDirectionVersion">Your direction d:%1$s passes %2$s for this version, until it is revised or retired: “%3$s”</string>
+    <string name="taskOverrideDirectionTask">Your direction d:%1$s passes %2$s for the rest of this task, until it is revised, retired or no longer a yes for this project: “%3$s”</string>
+    <string name="taskOverrideDirectionVersion">Your direction d:%1$s passes %2$s for this version, until it is revised, retired or no longer a yes for this project: “%3$s”</string>
     <string name="taskPinPin">Pin</string>
     <string name="taskPinUnpin">Unpin</string>
     <string name="taskPostureChangesRequested">Changes requested by %1$s</string>

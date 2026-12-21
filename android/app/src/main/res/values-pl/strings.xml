@@ -9564,8 +9564,8 @@
     <string name="taskOverrideDirectionElsewhere">Twoja wytyczna d:%1$s nie jest już zgodą dla tego projektu, więc w tym zadaniu przestaje pomijać blokady: %2$s.</string>
     <string name="taskOverrideDirectionGone">Twoja wytyczna d:%1$s już nie obowiązuje, więc w tym zadaniu przestaje pomijać blokady: %2$s.</string>
     <string name="taskOverrideDirectionRevised">Twoja wytyczna d:%1$s ma nową rewizję, więc w tym zadaniu przestaje pomijać blokady: %2$s.</string>
-    <string name="taskOverrideDirectionTask">Twoja wytyczna d:%1$s do końca tego zadania pomija blokady: %2$s – dopóki nie zostanie zmieniona lub wycofana: „%3$s”</string>
-    <string name="taskOverrideDirectionVersion">Twoja wytyczna d:%1$s dla tej wersji pomija blokady: %2$s – dopóki nie zostanie zmieniona lub wycofana: „%3$s”</string>
+    <string name="taskOverrideDirectionTask">Twoja wytyczna d:%1$s do końca tego zadania pomija blokady: %2$s – dopóki nie zostanie zmieniona lub wycofana albo nie przestanie być zgodą dla tego projektu: „%3$s”</string>
+    <string name="taskOverrideDirectionVersion">Twoja wytyczna d:%1$s dla tej wersji pomija blokady: %2$s – dopóki nie zostanie zmieniona lub wycofana albo nie przestanie być zgodą dla tego projektu: „%3$s”</string>
     <string name="taskPinPin">Przypnij</string>
     <string name="taskPinUnpin">Odepnij</string>
     <string name="taskPostureChangesRequested">O zmiany prosi: %1$s</string>

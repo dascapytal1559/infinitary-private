@@ -3,10 +3,10 @@
  * A2; docs/delivery-rigor.md, "The override"): update_task override may cite
  * a heard, current direction of the task's project by its d: id, on any
  * turn, a scheduled check's included; the override ends when that direction
- * is revised or retired, at once or at the next start; and the captain's own
- * words stand over it, both ways. Each case drives the first mate's own
- * tools, or the crew's CaptainOverrides, over the real knowledge collection
- * and task record.
+ * is revised or retired, or stops counting for the task's project, at once or
+ * at the next start; and the captain's own words stand over it, both ways.
+ * Each case drives the first mate's own tools, or the crew's CaptainOverrides,
+ * over the real knowledge collection and task record.
  */
 
 import { rmSync, writeFileSync } from "node:fs";
@@ -109,13 +109,13 @@ describe("an override citing a heard direction", () => {
     const row = line(
       h.tasks,
       "t-release",
-      `Your direction d:release-checks passes the checks and asking first for the rest of this task, until it is revised or retired: “${RULE}”`,
+      `Your direction d:release-checks passes the checks and asking first for the rest of this task, until it is revised, retired or no longer a yes for this project: “${RULE}”`,
     );
     expect(row).toMatchObject({ kind: "note", actor: "firstmate" });
     // The window words the row's saved fact in the captain's language.
     setCurrentLanguage("de");
     expect(wordedLine({ text: row?.text ?? "", said: saidSchema.parse(row?.data?.said) })).toBe(
-      `Wegen deiner Vorgabe d:release-checks halten diese Punkte die Aufgabe für den Rest ihrer Laufzeit nicht mehr zurück: die Überprüfungen und das Fragen vorher. Das gilt, bis die Vorgabe eine neue Revision bekommt oder zurückgezogen wird: „${RULE}“`,
+      `Wegen deiner Vorgabe d:release-checks halten diese Punkte die Aufgabe für den Rest ihrer Laufzeit nicht mehr zurück: die Überprüfungen und das Fragen vorher. Das gilt, bis die Vorgabe eine neue Revision bekommt, zurückgezogen wird oder für dieses Projekt kein Ja mehr ist: „${RULE}“`,
     );
   });
 

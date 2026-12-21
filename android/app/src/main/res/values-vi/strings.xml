@@ -8700,8 +8700,8 @@
     <string name="taskOverrideDirectionElsewhere">Chỉ dẫn d:%1$s của bạn không còn là lời đồng ý cho dự án này, nên nó ngừng vượt qua %2$s trên tác vụ này.</string>
     <string name="taskOverrideDirectionGone">Chỉ dẫn d:%1$s của bạn không còn hiệu lực, nên nó ngừng vượt qua %2$s trên tác vụ này.</string>
     <string name="taskOverrideDirectionRevised">Chỉ dẫn d:%1$s của bạn có phiên bản mới, nên nó ngừng vượt qua %2$s trên tác vụ này.</string>
-    <string name="taskOverrideDirectionTask">Chỉ dẫn d:%1$s của bạn vượt qua %2$s trong phần còn lại của tác vụ này, cho đến khi được sửa đổi hoặc ngừng dùng: “%3$s”</string>
-    <string name="taskOverrideDirectionVersion">Chỉ dẫn d:%1$s của bạn vượt qua %2$s cho phiên bản này, cho đến khi được sửa đổi hoặc ngừng dùng: “%3$s”</string>
+    <string name="taskOverrideDirectionTask">Chỉ dẫn d:%1$s của bạn vượt qua %2$s trong phần còn lại của tác vụ này, cho đến khi được sửa đổi, ngừng dùng hoặc không còn là lời đồng ý cho dự án này: “%3$s”</string>
+    <string name="taskOverrideDirectionVersion">Chỉ dẫn d:%1$s của bạn vượt qua %2$s cho phiên bản này, cho đến khi được sửa đổi, ngừng dùng hoặc không còn là lời đồng ý cho dự án này: “%3$s”</string>
     <string name="taskPinPin">Ghim</string>
     <string name="taskPinUnpin">Bỏ ghim</string>
     <string name="taskPostureChangesRequested">%1$s đã yêu cầu chỉnh sửa</string>

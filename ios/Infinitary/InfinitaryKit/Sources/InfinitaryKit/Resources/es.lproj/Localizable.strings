@@ -7833,8 +7833,8 @@
 "taskOverrideDirectionElsewhere" = "Tu directriz d:%1$@ ya no es un sí para este proyecto, así que deja de superar %2$@ en esta tarea.";
 "taskOverrideDirectionGone" = "Tu directriz d:%1$@ ya no está vigente, así que deja de superar %2$@ en esta tarea.";
 "taskOverrideDirectionRevised" = "Tu directriz d:%1$@ tiene una nueva versión, así que deja de superar %2$@ en esta tarea.";
-"taskOverrideDirectionTask" = "Tu directriz d:%1$@ supera %2$@ durante el resto de esta tarea, hasta que tenga una nueva versión o se retire: «%3$@»";
-"taskOverrideDirectionVersion" = "Tu directriz d:%1$@ supera %2$@ para el cambio tal como está ahora, hasta que tenga una nueva versión o se retire: «%3$@»";
+"taskOverrideDirectionTask" = "Tu directriz d:%1$@ supera %2$@ durante el resto de esta tarea, hasta que tenga una nueva versión, se retire o deje de ser un sí para este proyecto: «%3$@»";
+"taskOverrideDirectionVersion" = "Tu directriz d:%1$@ supera %2$@ para el cambio tal como está ahora, hasta que tenga una nueva versión, se retire o deje de ser un sí para este proyecto: «%3$@»";
 "taskPinPin" = "Fijar";
 "taskPinUnpin" = "Desfijar";
 "taskPostureChangesRequested" = "%1$@ pidió cambios";

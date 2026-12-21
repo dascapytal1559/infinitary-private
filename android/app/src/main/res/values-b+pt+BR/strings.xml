@@ -9276,8 +9276,8 @@
     <string name="taskOverrideDirectionElsewhere">Sua diretriz d:%1$s não é mais um sim para este projeto, então deixa de liberar %2$s nesta tarefa.</string>
     <string name="taskOverrideDirectionGone">Sua diretriz d:%1$s não vale mais, então deixa de liberar %2$s nesta tarefa.</string>
     <string name="taskOverrideDirectionRevised">Sua diretriz d:%1$s tem uma nova versão, então deixa de liberar %2$s nesta tarefa.</string>
-    <string name="taskOverrideDirectionTask">Sua diretriz d:%1$s libera %2$s pelo resto desta tarefa, até ganhar uma nova versão ou ser desativada: “%3$s”</string>
-    <string name="taskOverrideDirectionVersion">Sua diretriz d:%1$s libera %2$s para a mudança como está agora, até ganhar uma nova versão ou ser desativada: “%3$s”</string>
+    <string name="taskOverrideDirectionTask">Sua diretriz d:%1$s libera %2$s pelo resto desta tarefa, até ganhar uma nova versão, ser desativada ou deixar de ser um sim para este projeto: “%3$s”</string>
+    <string name="taskOverrideDirectionVersion">Sua diretriz d:%1$s libera %2$s para a mudança como está agora, até ganhar uma nova versão, ser desativada ou deixar de ser um sim para este projeto: “%3$s”</string>
     <string name="taskPinPin">Fixar</string>
     <string name="taskPinUnpin">Desafixar</string>
     <string name="taskPostureChangesRequested">Mudanças pedidas por %1$s</string>

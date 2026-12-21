@@ -7833,8 +7833,8 @@
 "taskOverrideDirectionElsewhere" = "Chỉ dẫn d:%1$@ của bạn không còn là lời đồng ý cho dự án này, nên nó ngừng vượt qua %2$@ trên tác vụ này.";
 "taskOverrideDirectionGone" = "Chỉ dẫn d:%1$@ của bạn không còn hiệu lực, nên nó ngừng vượt qua %2$@ trên tác vụ này.";
 "taskOverrideDirectionRevised" = "Chỉ dẫn d:%1$@ của bạn có phiên bản mới, nên nó ngừng vượt qua %2$@ trên tác vụ này.";
-"taskOverrideDirectionTask" = "Chỉ dẫn d:%1$@ của bạn vượt qua %2$@ trong phần còn lại của tác vụ này, cho đến khi được sửa đổi hoặc ngừng dùng: “%3$@”";
-"taskOverrideDirectionVersion" = "Chỉ dẫn d:%1$@ của bạn vượt qua %2$@ cho phiên bản này, cho đến khi được sửa đổi hoặc ngừng dùng: “%3$@”";
+"taskOverrideDirectionTask" = "Chỉ dẫn d:%1$@ của bạn vượt qua %2$@ trong phần còn lại của tác vụ này, cho đến khi được sửa đổi, ngừng dùng hoặc không còn là lời đồng ý cho dự án này: “%3$@”";
+"taskOverrideDirectionVersion" = "Chỉ dẫn d:%1$@ của bạn vượt qua %2$@ cho phiên bản này, cho đến khi được sửa đổi, ngừng dùng hoặc không còn là lời đồng ý cho dự án này: “%3$@”";
 "taskPinPin" = "Ghim";
 "taskPinUnpin" = "Bỏ ghim";
 "taskPostureChangesRequested" = "%1$@ đã yêu cầu chỉnh sửa";
