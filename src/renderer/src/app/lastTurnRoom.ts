@@ -16,8 +16,6 @@ import { type ShownRound, stripRoundHeight } from "./strip";
 
 /** One line of the strip's type (lastTurn.css). */
 const LINE = 18;
-/** More lines than any message has: a wrapped node holds all its words. */
-export const ALL_LINES = 1000;
 /** The fewest lines the exchange may be held to: one each. */
 const LEAST_LINES = 2;
 

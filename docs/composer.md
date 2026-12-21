@@ -157,7 +157,7 @@ A round is one thing the captain did and what came back: a message and the reply
   A press anywhere on a round opens the conversation (below) at that round, unless it ended a drag that selected words, so no press on the strip opens a card: a card opens from its tile in the conversation (INF-6623's plan, the captain's Approve and build: "always open up the conversation first"); the captain's words take no Tab stop and draw no underline or focus ring.
   Each round has one Tab stop, a button that opens the conversation at its round: a message's reply line, the older one included, or a card round's name (below); it takes the focus ring and no other chrome; the working words are not a button.
   While a card or another stack entry is up, only the newest round shows, whole, so a card gives up the lines the exchange takes.
-  On iPhone and iPad the newest round's lines run longer than one, to five (`docs/ios.md`, "Talk and tasks").
+  On iPhone and iPad the newest round shows whole too (`docs/ios.md`, "Talk and tasks").
 - **Minimize.**
   A 20 px icon button (`IconButton`) stands at the right end of the newest reply's last line, a minus labelled Minimize, or an upward arrow labelled Show whole messages while minimized; it shows when the newest round is a message that runs past one line, or while minimized (`FoldControl`, `LastTurn.tsx`).
   Its press folds the newest exchange alone to one line each, cut on a whole word, with a card up or not, and the arrow in the same place opens it again; it opens no conversation, as it stands outside the round.
