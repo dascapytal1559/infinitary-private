@@ -101,7 +101,7 @@ a4f63ae812	more-projects-on-a-page	docs(crew): add the ellipse release note pict
 459895c956	checks-by-day	chore(release-notes): cover ten fork commits that merged without a note
 1f32f5fdd1	the-forks-own-updater	fix(fork): keep Restart at the kept build when a build of main fails
 779d919f83	held-steps-read-queued	fix(tasks): count a step held by other work as waiting on nobody
-c1fffc4820	the-settings-tabs-test-reads-settings-own-section	test(browser): measure Settings' own section in the tabs test
+c1fffc4820	knowledge-in-settings	test(browser): measure Settings' own section in the tabs test
 7f179d7b54	a-phone-starts-on-by-computer	fix(android): build again with the crew grouping line about the computer
 9519c467b5	checks-by-day	chore(release-notes): cover the fork commits from Dec 9 to 16 that lack a note
 aefba3e06d	project-groups-hold-their-wings	fix(crew): keep project groups in their seats when paging away and back
@@ -219,7 +219,7 @@ f92cba3290	crew-label-readability,account-juggling-in-settings	fix(fork): retype
 255c13b8a5	a-phone-starts-on-by-computer	fix(ios): finish merging the phone crew grouping into the app and its tests
 a3121ca374	a-phone-starts-on-by-computer	feat(ios): start a phone on By computer instead of copying its computer's grouping
 15d27db929	card-pushes-straight-from-the-computer-to-the-forks-phone	fix(settings): list the Apple push key only where Secrets is offered
-e210486edd	longer-latest-turn,the-folded-card-files-journeys-taller-window	test(cards): give the folded card files journey room beside the whole latest turn
+e210486edd	longer-latest-turn	test(cards): give the folded card files journey room beside the whole latest turn
 61a7dbeaf2	crew-label-readability	test(crew): aim the under-rail hover at a label drawn in front
 18403ffdcc	line-counts-for-local-only-work	refactor(workspace): move kept-ref helpers out of workspaceService.ts
 9c3c786a68	line-counts-for-local-only-work	refactor(workspace): classify keptRefs.ts beside workspaceService.ts in the old-name and raw-word ledgers
@@ -233,7 +233,7 @@ e210486edd	longer-latest-turn,the-folded-card-files-journeys-taller-window	test(
 b50742e3e3	xctests-element-queries-left-out-of-the-phone-gates-log	test(phone): leave XCTest's element queries out of the phone gate's log
 3d78e9a73e	xctests-element-queries-left-out-of-the-phone-gates-log	test(phone): leave out XCTest's type-mismatch errors too
 e3e475fad3	xctests-element-queries-left-out-of-the-phone-gates-log	docs(phone): give the measured size of XCTest's element queries
-e39c96e02d	the-settings-tabs-test-reads-settings-own-section,settings-on-a-card	feat(settings): show Settings as one card on the stage
+e39c96e02d	settings-on-a-card	feat(settings): show Settings as one card on the stage
 4faac2ca89	settings-on-a-card	fix(settings): give the chosen Settings tab a fill the card shows
 c410730c97	knowledge-in-settings,settings-on-a-card	fix(settings): scroll the Settings card's Knowledge list alone
 0c26333ce9	upstream-sync-runbook	docs(fork): name the Goodnight runbook for the nightly upstream sync
