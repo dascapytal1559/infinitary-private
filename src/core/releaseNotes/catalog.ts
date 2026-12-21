@@ -33,6 +33,7 @@ export type ProvenanceOrigin = (typeof PROVENANCE_ORIGINS)[number];
  */
 export const NOTE_AREAS = [
   // Only a fork build's change log files entries here (fork/change-log.ts).
+  // i18n-exempt: a note's body is saved in English, its areas' labels with it
   { id: "fork", label: "This fork" },
   { id: "firstmate", label: "First mate" },
   { id: "message-box", label: "Message box" },
