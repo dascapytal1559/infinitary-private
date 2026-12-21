@@ -766,7 +766,8 @@ export class ComputerOrbits extends CrewOrbit {
     if (!this.multiple) return [];
     return [...this.organizationSeats].map(([id, seat]) => ({
       id,
-      name: seat.name,
+      // A rename draws at once: the seat takes its name on the next frame, which draws no words.
+      name: this.organizationName(id) ?? seat.name,
       x: seat.x.x,
       y: seat.y.x,
       ring: seat.ring.x,
