@@ -55,7 +55,7 @@ import {
   mcpNotesTwice,
 } from "./scenarios/mcpNotes";
 import { launchSecrets } from "./secretsHarness";
-import { settingsSection } from "./settings";
+import { settingsGone, settingsSection } from "./settings";
 import { showCard, shownCard } from "./stack";
 import { pressKey, runFromSearch, typeInto, untilFocused } from "./windowKeys";
 
@@ -224,10 +224,7 @@ test("an MCP server added from Settings by keys alone shows its own tools, and a
 
   await test.step("a crewmate calls one of its reads from its shell and reports the answer", async () => {
     await page.keyboard.press("Escape");
-    await expect(page.locator("[data-screen-label]")).not.toHaveAttribute(
-      "data-screen-label",
-      "Settings",
-    );
+    await settingsGone(page);
     // INF-1110: the Settings addition names the server in its completed record
     // and in the Activity the captain returns to, not the integration list.
     const addition = ACTIONS["integration-add-mcp"].done({ name: MCP_NOTES_NAME });

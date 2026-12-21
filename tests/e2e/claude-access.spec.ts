@@ -7,6 +7,7 @@ import { claudeSettingsGateway } from "./claudeAccount";
 import { CLAUDE_SEAT_MODEL, NO_CLAUDE_LOGIN_USER, say } from "./claudeSeat";
 import { launchApp } from "./launch";
 import { ANSWER_PROMPT_MARKER, MOCK_ANSWER_TITLE, startMockProvider } from "./mockProvider";
+import { settingsGone } from "./settings";
 import { shownCard } from "./stack";
 
 /**
@@ -63,10 +64,7 @@ test("Claude connects from the gateway in the person's Claude settings, with no 
         CLAUDE_SEAT_MODEL,
       );
       await page.keyboard.press("Escape");
-      await expect(page.locator("[data-screen-label]")).not.toHaveAttribute(
-        "data-screen-label",
-        "Settings",
-      );
+      await settingsGone(page);
       await say(page, `why does the meter idle? ${ANSWER_PROMPT_MARKER}`);
       await expect(shownCard(page, MOCK_ANSWER_TITLE)).toBeVisible({ timeout: 45_000 });
       const headers = mockProvider.requestHeaders();

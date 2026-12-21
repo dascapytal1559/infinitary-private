@@ -16,7 +16,7 @@ import {
   MCP_NOTES_REPORT_PREFIX,
   mcpNotes,
 } from "./scenarios/mcpNotes";
-import { settingsSection } from "./settings";
+import { settingsGone, settingsSection } from "./settings";
 import { pressKey, runFromSearch } from "./windowKeys";
 
 /**
@@ -138,10 +138,7 @@ test("a connection limited to one project refuses another project's crewmate, na
     if (evidenceDir)
       await regionShot(row.locator("xpath=.."), join(evidenceDir, "use-on-row-after.png"));
     await page.keyboard.press("Escape");
-    await expect(page.locator("[data-screen-label]")).not.toHaveAttribute(
-      "data-screen-label",
-      "Settings",
-    );
+    await settingsGone(page);
   });
 
   await test.step("a crewmate in home-site is refused in words naming Use on", async () => {

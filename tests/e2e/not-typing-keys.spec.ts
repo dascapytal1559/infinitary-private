@@ -25,6 +25,7 @@ import {
   TYPING_MARK_NOTE,
   typingMarkNote,
 } from "./scenarios/notTypingKeys";
+import { hideSettings } from "./settings";
 import {
   cardReply,
   focusFrameAfterStage,
@@ -79,6 +80,10 @@ test("a bare key works outside typing and cannot borrow a field, another frame o
   const url = `http://127.0.0.1:${(site.address() as { port: number }).port}/`;
   const title = `${NOT_TYPING_MARKER}${url}`;
   const home = () => runFromSearch(app, page, "focus.main-message");
+  const homeFromSettings = async () => {
+    await hideSettings(page);
+    await home();
+  };
   const settings = () => page.getByRole("tab", { name: "General", exact: true });
   // Electron injects a window key into the shell, not an out-of-process frame.
   // Witness it through the native owner, then deliver it to the focused frame through its key driver.
@@ -164,13 +169,13 @@ test("a bare key works outside typing and cannot borrow a field, another frame o
       await expect(place).toHaveValue("not-typing");
       await chooseKeyPlace(place, "anywhere");
       await expect(place).toHaveValue("anywhere");
-      await home();
+      await homeFromSettings();
       await keepsLetter(prompt);
       await pressWindowKey(app, "Escape");
       await expect(prompt).not.toBeFocused();
       await pressWindowKey(app, "s");
       await expect(settings()).toBeVisible();
-      await home();
+      await homeFromSettings();
       await expect(prompt).toHaveValue("s");
     });
 
@@ -195,13 +200,13 @@ test("a bare key works outside typing and cannot borrow a field, another frame o
         await expect(shownEntry(page)).toBeFocused();
         await frameKey(body.getByRole("region", { name: "Note text" }), "s", "goes");
         await expect(settings()).toBeVisible();
-        await home();
+        await homeFromSettings();
         // Settings took the cards away, so going home makes every card's page again.
         await showCard(page, cardTitle);
         await focusFrameAfterStage(page, cardBodyElement(page, cardTitle));
         await frameKey(body.getByRole("radio", { name: "Ready for review" }), "s", "goes");
         await expect(settings()).toBeVisible();
-        await home();
+        await homeFromSettings();
       }
       await stagePrepared(page);
       await runFromSearch(app, page, "panel:now/find");
@@ -276,7 +281,7 @@ test("a bare key works outside typing and cannot borrow a field, another frame o
       await expect(settings()).toHaveCount(0);
       await frameKey(reader, "s", "goes");
       await expect(settings()).toBeVisible();
-      await home();
+      await homeFromSettings();
     });
 
     await test.step("the task list runs the key, while the Crewmate prompt and controlled browser keep it", async () => {
@@ -286,6 +291,9 @@ test("a bare key works outside typing and cannot borrow a field, another frame o
         title,
       );
       if (!task) throw new Error("The scenario's task is missing");
+      // The task's own card is in front already, so its row changes no card:
+      // one that did would fold the panels again for the card's width.
+      await showCard(page, NOT_TYPING_TITLES.served);
       await expandDock(page, "now");
       await pressRow(page, task.key);
       // The row brings the task's card forward, which takes the focus once it
@@ -295,7 +303,7 @@ test("a bare key works outside typing and cannot borrow a field, another frame o
       await focusFrameAfterStage(page, dockFrameElement(page, "now"));
       await frameKey(nowRow(page, task.key), "s", "stays");
       await expect(settings()).toBeVisible();
-      await home();
+      await homeFromSettings();
       await showCard(page, NOT_TYPING_TITLES.served);
       await runFromSearch(app, page, "cards.show-crewmate");
       await keepsLetter(crewComposer(crewmateView(page, task.id)));
@@ -317,7 +325,7 @@ test("a bare key works outside typing and cannot borrow a field, another frame o
       await runFromSearch(app, page, "settings.keyboard");
       await keyboard.resetAll.click();
       await keyboard.resetAll.click();
-      await home();
+      await homeFromSettings();
       await showCard(page, NOT_TYPING_TITLES.served);
       await focusOn(cardReply(page).field);
       await pressWindowKey(app, "Escape");
@@ -388,6 +396,7 @@ test("warned answer keys survive a restart, allow other saves and run their card
     await expect(installed.row("settings.open").locator("[data-keyboard-warning]")).toHaveCount(0);
     await endRecording(restarted.app, restarted.page, "Enter");
     await expect(installed.row("settings.open")).toHaveAttribute("data-keyboard-changed", "true");
+    await hideSettings(restarted.page);
     await runFromSearch(restarted.app, restarted.page, "focus.main-message");
     await promptInput(restarted.page).fill(`${SPAWN_PROMPT_MARKER} ${RISKY_KEYS_MARKER}`);
     await pressKey(promptInput(restarted.page), "Enter");
@@ -438,6 +447,7 @@ test("the first letter shortcut shows the Continue writing hint until writing re
     const draft = "Keep the project note";
     await runFromSearch(app, page, "settings.keyboard");
     await expect(setting(page)).not.toBeChecked();
+    await hideSettings(page);
     await runFromSearch(app, page, "focus.main-message");
     await pressWindowKey(app, "Escape");
     await expect(page.locator("[data-stage]")).toBeFocused();
@@ -446,6 +456,7 @@ test("the first letter shortcut shows the Continue writing hint until writing re
     await runFromSearch(app, page, "settings.keyboard");
     await expect(setting(page)).not.toBeChecked();
 
+    await hideSettings(page);
     await runFromSearch(app, page, "focus.main-message");
     await prompt.fill(`${SPAWN_PROMPT_MARKER} ${cardTitle}`);
     await pressKey(prompt, "Enter");

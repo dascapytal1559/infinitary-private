@@ -60,7 +60,16 @@ export function settingsHide(page: Page): Locator {
 /** Hides the Settings card with its Hide and waits until it has left the stage. */
 export async function hideSettings(page: Page): Promise<void> {
   await settingsHide(page).click();
-  await expect(page.locator("[data-settings-card]")).toHaveCount(0);
+  await settingsGone(page);
+}
+
+/**
+ * Waits until Settings has left, whichever way it was left. It asks for
+ * Settings' own label: while the card leaves the stage, the home screen's
+ * label is back beside it, so "the screen's label" names two elements.
+ */
+export async function settingsGone(page: Page): Promise<void> {
+  await expect(page.locator('[data-screen-label="Settings"]')).toHaveCount(0);
 }
 
 /**

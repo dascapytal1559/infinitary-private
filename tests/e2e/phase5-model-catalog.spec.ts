@@ -10,6 +10,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { seedAccountAuth, seedAccountRegistry, seedAccountStore } from "./accountFixtures";
 import { expectClaudeConnected, launchSignedInClaude } from "./claudeAccount";
 import type { LaunchedApp } from "./launch";
+import { resizeWindow } from "./layout";
 import { writeMockClaudeClient } from "./mockClaudeClient";
 import {
   alwaysUseSwitch,
@@ -311,7 +312,9 @@ test("a model's panel appears only when its name is clicked, and changes the mod
 });
 
 test("dragging a model moves it, ⌥ keeps both levels, and Not in use takes it out of every level", async () => {
-  const { page } = launched;
+  const { app, page } = launched;
+  // A drag reaches only a level the Settings card shows: every level, down to Not in use, at once.
+  await resizeWindow(app, page, { width: 1280, height: 1400 });
   const models = await openModels(page);
   const { key, from, to, spare } = await modelInOneLevel(page);
   await closeModelPanel(models);

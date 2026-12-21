@@ -27,7 +27,13 @@ import {
   FINISH_PROMPT_MARKER,
   SPAWN_PROMPT_MARKER,
 } from "./mockProvider";
-import { assertReadableSettingsFeedback, REFUSAL, refuseNext, releaseSave } from "./settings";
+import {
+  assertReadableSettingsFeedback,
+  REFUSAL,
+  refuseNext,
+  releaseSave,
+  settingsGone,
+} from "./settings";
 
 /**
  * Diagnostics, on by default (docs/sharing.md): the allowlisted events of
@@ -176,10 +182,7 @@ async function openSettings(page: Page): Promise<void> {
 
 async function closeSettings(page: Page): Promise<void> {
   await page.keyboard.press("Escape");
-  await expect(page.locator("[data-screen-label]")).not.toHaveAttribute(
-    "data-screen-label",
-    "Settings",
-  );
+  await settingsGone(page);
 }
 
 async function homeShown(page: Page): Promise<void> {

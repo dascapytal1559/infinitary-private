@@ -10,7 +10,7 @@ import { type GitHubStub, STUB_LOGIN, seedGitHubSignIn, startGitHubStub } from "
 import { holdFrames } from "./heldFrames";
 import { type LaunchedApp, launchApp } from "./launch";
 import { settingsSection } from "./settings";
-import { pressKey, runFromSearch, untilFocused } from "./windowKeys";
+import { focusOn, pressKey, pressWindowKey, runFromSearch, untilFocused } from "./windowKeys";
 
 /**
  * Settings -> Integrations from the keyboard (INF-775 piece 1; the
@@ -123,7 +123,9 @@ test("Open Integrations leaves focus a person moved into the tab before a late f
   const frames = await holdFrames(page.locator("body"));
   await runFromSearch(app, page, "settings.integrations");
   await expect(tab.locator('[data-integration-row="github"]')).toBeVisible();
-  await pressKey(tab.locator('[data-integration-add="mcp"] button'), "Enter");
+  await focusOn(tab.locator('[data-integration-add="mcp"] button'));
+  // The Settings card cannot finish arriving while its frames are held.
+  await pressWindowKey(app, "Space", [], { whileArriving: true });
   const name = tab.locator("[data-integration-mcp-form]").getByLabel(INTEGRATIONS_MCP_WORDS.name);
   await untilFocused(name);
   await frames.release();

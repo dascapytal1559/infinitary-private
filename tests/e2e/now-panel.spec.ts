@@ -399,10 +399,13 @@ test("Tasks panel, record hints, stack navigation, sizing and filings", {
       frame.locator("html").evaluate((el) => el.getAttribute("data-theme"));
     await setThemeViaSettings(page, "light");
     await expect.poll(() => themeOf(nowFrame(page))).toBe("light");
+    // Hiding Settings shows the first card (`departureIndex`), so its row brings the record back.
+    await pressRow(page, statusKey);
     await expect(recordCard(page)).toHaveCount(1);
     await expect.poll(() => themeOf(recordFrame(page))).toBe("light");
     await setThemeViaSettings(page, "dark");
     await expect.poll(() => themeOf(nowFrame(page))).toBe("dark");
+    await pressRow(page, statusKey);
     await expect(recordCard(page)).toHaveCount(1);
     await expect.poll(() => themeOf(recordFrame(page))).toBe("dark");
 

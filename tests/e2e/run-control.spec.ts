@@ -41,7 +41,7 @@ import { mockModelsJson } from "./mockModels";
 import { type MockProviderServer, startMockProvider } from "./mockProvider";
 import { readSavedData } from "./savedData";
 import { launchSecrets, secretsEntry } from "./secretsHarness";
-import { settingRow, settingsSection } from "./settings";
+import { settingRow, settingsGone, settingsSection } from "./settings";
 import { showCard, shownCard } from "./stack";
 import { pressKey, runFromSearch } from "./windowKeys";
 
@@ -408,10 +408,7 @@ test("another computer controls a first mate with its window: a card's Settings 
     await test.step("its Knowledge shows here and opens", async () => {
       // The panels sit on the home screen, so Settings closes first.
       await (view as LaunchedApp).page.keyboard.press("Escape");
-      await expect((view as LaunchedApp).page.locator("[data-screen-label]")).not.toHaveAttribute(
-        "data-screen-label",
-        "Settings",
-      );
+      await settingsGone((view as LaunchedApp).page);
       // Its header's Open Knowledge opens Settings → Knowledge, by keys; the
       // header draws it once the panel is expanded. The panel's own page
       // says when it shows, and Settings closed that page, so the panel is

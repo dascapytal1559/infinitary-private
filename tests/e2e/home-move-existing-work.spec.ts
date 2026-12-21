@@ -170,7 +170,7 @@ test("existing work at the SSH destination of a home move", async () => {
       .toBe("in-reach");
     const before = await old.page.evaluate((id) => window.infinitary.tasks.detail(id), task);
     expect(before).toMatchObject({ status: "active" });
-    await resizeWindow(old.app, old.page, { width: 1200, height: 800 });
+    await resizeWindow(old.app, old.page, { width: 1200, height: 900 });
     await openDevices(old.page);
     await selectDevice(old.page, grant.deviceId);
     await pressKey(abilitySwitch(old.page, grant.deviceId, "runs"), "Space");
@@ -187,7 +187,7 @@ test("existing work at the SSH destination of a home move", async () => {
     old = undefined;
     if (!newer) throw Error("Move did not start the new home");
     const home = await newer;
-    await resizeWindow(home.app, home.page, { width: 1200, height: 800 });
+    await resizeWindow(home.app, home.page, { width: 1200, height: 900 });
     route.withdraw(generation);
     await tunnel.close();
     // The work service's own run ends once the first mate took its work over.

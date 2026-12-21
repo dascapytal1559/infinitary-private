@@ -14,7 +14,7 @@ import { askFirstmate } from "./lastTurn";
 import { launchApp } from "./launch";
 import { APP_CATALOG_PROMPT_MARKER } from "./mockProvider";
 import { promptInput } from "./prompt";
-import { hideSettings, settingRow } from "./settings";
+import { hideSettings, settingRow, settingsGone } from "./settings";
 import { SHOWN_ENTRY, shownCardFrame, stageAtRest } from "./stack";
 import { MAC_ONLY_TAG } from "./tags";
 import {
@@ -201,10 +201,7 @@ test("What's new brings the release note back from the Help menu, command search
       const row = settingRow(page, "version").locator(`[data-release-note="${VERSION}"]`);
       await expect(row).toBeVisible();
       await pressKey(row, "Enter");
-      await expect(page.locator("[data-screen-label]")).not.toHaveAttribute(
-        "data-screen-label",
-        "Settings",
-      );
+      await settingsGone(page);
       await expect(pastNote).toBeVisible();
       await stageAtRest(page);
       await page.keyboard.press("Escape");

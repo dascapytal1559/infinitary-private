@@ -33,6 +33,7 @@ import {
   ownBatchTask,
   ownBatchTitle,
 } from "./scenarios/ownBatch";
+import { settingsGone } from "./settings";
 import { completionAction, factsStrip, showCard } from "./stack";
 import { focusOn, pressKey, typeInto } from "./windowKeys";
 
@@ -420,10 +421,7 @@ test("approved changes of a batched project merge in batches of the captain's ow
     await expect(meterlabLine).toBeVisible();
     await expect(page.locator("[data-project-back]")).toHaveCount(0);
     await pressKey(meterlabLine, "Escape");
-    await expect(page.locator("[data-screen-label]")).not.toHaveAttribute(
-      "data-screen-label",
-      "Settings",
-    );
+    await settingsGone(page);
     await showCard(page, ownBatchTitle("axis"));
     const axisStrip = factsStrip(cardBody(page, ownBatchTitle("axis")));
     await expect(axisStrip.batch).toHaveText(BATCH_CHECK_WORDS.sentBack(1), { timeout: 30_000 });
