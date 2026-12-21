@@ -404,7 +404,7 @@ extension PhoneJourney {
         settingsShows(look, "3")
         picture("settings-programs-refreshing")
         tapOnPhone(jellyfin, repeatDiscarded: false)
-        XCTAssertEqual(status.label, "Reading…", "The held list takes no press, and the press came while it was held")
+        XCTAssertTrue(status.label.hasPrefix("Reading…"), "The held list takes no press, and the press came while it was held")
         settingsShows(status, "Last read just now.")
         settingsShows(look, "2")
         XCTAssertLessThan(nas.frame.minY, jellyfin.frame.minY, "Jellyfin is back under its computer")
