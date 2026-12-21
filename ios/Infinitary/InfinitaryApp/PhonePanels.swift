@@ -176,7 +176,8 @@ import SwiftUI
     /// The Knowledge page's browser at `entry` (`PhoneSettingsCard.knowledgePage`), made the first time the page shows
     /// and moved to a new ask in place. The page keeps its place as a card does through `keep`, but no card of it goes up
     /// on Home; its pointing goes where a panel's does.
-    func knowledgePage(_ entry: PhonePanelCardEntry, holder: UUID, keep: @escaping @MainActor (PhoneJSON) -> Void) -> PanelWebHost? {
+    func knowledgePage(_ entry: PhonePanelCardEntry, holder: UUID, keep: @escaping @MainActor (PhoneJSON) -> Void,
+                       escaped: @escaping @MainActor () -> Void) -> PanelWebHost? {
         guard let panel = knowledge else { return nil }
         knowledgeHolder = holder
         if let host = knowledgeHost {
@@ -194,6 +195,7 @@ import SwiftUI
             }
             return .null
         }
+        host.onEscape = escaped
         host.setState(collapsed: false, shown: true)
         knowledgeHost = host
         return host

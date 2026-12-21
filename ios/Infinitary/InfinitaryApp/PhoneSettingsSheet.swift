@@ -154,9 +154,9 @@ struct PhoneSettingsSheet: View {
             if shown, section != nil {
                 Button { back() } label: { backLook.frame(minHeight: 44).contentShape(Rectangle()) }
                     .buttonStyle(.plain)
-                    .keyboardShortcut("[", modifiers: .command)
                     .accessibilityLabel(backLabel)
                     .accessibilityIdentifier("phone-settings-back")
+                    .background { backKeys }
             }
             Text(shown ? title : PhoneMessages.phoneCommonSettings())
                 .font(.custom("SpaceGrotesk-Light", size: 17, relativeTo: .headline).weight(.medium))
@@ -180,7 +180,7 @@ struct PhoneSettingsSheet: View {
     @ViewBuilder private var content: some View {
         if let section {
             if section == .knowledge {
-                if let knowledgePanels { PhoneKnowledgePage(card: card, panels: knowledgePanels) }
+                if let knowledgePanels { PhoneKnowledgePage(card: card, panels: knowledgePanels, back: { back() }) }
             } else if section.live == nil {
                 page { own(section) }
             } else if let settings {
@@ -350,6 +350,32 @@ struct PhoneSettingsSheet: View {
             section = nil
         }
         if !path.contains(where: { if case .project = $0 { false } else { true } }) { settings?.closeRule() }
+    }
+
+    /// Command-[ and Esc, unseen beside Back. A page that owns its keys (`PhoneBrowsingKeys`) hears Esc before this does.
+    private var backKeys: some View {
+        Group {
+            Button(backLabel) { back(by: .command) }.keyboardShortcut("[", modifiers: .command)
+            Button(PhoneMessages.shellTopBarBack()) { back(by: .escape) }.keyboardShortcut(.cancelAction)
+        }
+        .frame(width: 0, height: 0).hidden()
+    }
+
+    private enum BackKey { case command, escape }
+
+    /// Goes back as the nearest Back does: a rule open over the Knowledge list has its own, inside its page. The page
+    /// takes Esc as the computer's does, clearing Find before it is left (`PanelWebHost.onEscape`), and Esc in a text
+    /// field anywhere else, such as the message box under the card, is that field's.
+    private func back(by key: BackKey) {
+        let page = section == .knowledge ? panels?.knowledgeHost : nil
+        switch key {
+        case .command:
+            if let page, card.state.knowledgeOpen { page.pressEscape() } else { back() }
+        case .escape:
+            if let page, page.holdsKeys { page.pressEscape(); return }
+            if phoneFocusTakesText() { return }
+            if let page { page.pressEscape() } else { back() }
+        }
     }
 
     private func open(_ detail: Detail, over: Bool = false) {

@@ -302304,6 +302304,9 @@ svg { ${pinned} }
             void native({ type: "steady" }).catch(() => {
             });
           },
+          // An Escape nothing in a card used leaves the card's page, where native code has somewhere to go back to.
+          ...card ? { onEscape: () => void native({ type: "escape" }).catch(() => {
+          }) } : {},
           store: { extensionId: panel.id },
           state: viewState()
         },
@@ -302353,6 +302356,11 @@ svg { ${pinned} }
     // The finger on the panel moved on the screen as the column's scroller takes it: the press does nothing.
     pressMoved() {
       frame?.contentWindow?.postMessage({ fm: FRAME_BRIDGE_VERSION, type: "press-moved" }, "*");
+    },
+    // The frame's bridge presses a key only while its own document holds the focus.
+    escape() {
+      frame?.focus();
+      controller?.move("Escape");
     }
   };
   void native({ type: "loaded" }).catch(() => {
