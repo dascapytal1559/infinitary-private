@@ -29,17 +29,16 @@ import { type UpdateSaving, withUpdateWork } from "./updateWork";
 /**
  * The fork's own update mode (FORK.md, "Updating itself"): a build
  * `fork/go-live.sh` installed follows `main` of the checkout it was built
- * from. Only Check for updates builds main once it is past the installed
- * commit, with that commit's own go-live script, into a folder beside the
- * data folder, saying which step the build is at; then it offers Update and
- * restart, which alone installs it, saving running work first as an
- * installed update does. The script stops the app, keeps a copy, swaps the
- * build in, starts it again and goes back when it does not start.
+ * from. Main past the installed commit is offered at once, and only Build
+ * main (`install({ build: true })`) builds it, with that commit's own go-live
+ * script, into a folder beside the data folder, saying which step the build
+ * is at; then it offers Restart, which alone installs it, saving running work
+ * first as an installed update does. The script stops the app, keeps a copy,
+ * swaps the build in, starts it again and goes back when it does not start.
  *
- * Main past the installed commit is offered at once, before any build of it
- * (Build main, `install({ build: true })`); Check for updates only reads
- * main and upstream again. The status carries a `fork` timeline of the
- * running build, the kept build, main and upstream's main.
+ * Check for updates only reads main and upstream again. The status carries a
+ * `fork` timeline of the running build, the kept build, main and upstream's
+ * main.
  */
 
 const FILE = "fork-build.json";

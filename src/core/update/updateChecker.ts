@@ -1046,6 +1046,18 @@ export function createInstalledUpdateChecker(
   const policyChannel = () => lockedChannel(policy?.current() ?? null)?.channel;
   // A copy run by `pnpm dev`'s starter updates from source (./sourceUpdates.ts,
   // docs/alpha.md "Updates from source"); a test may still ask for the made-up offer.
+  const starterDir = app.packaged ? undefined : settingFrom(env, DEV_STARTER_SETTING)?.trim();
+  const starter = starterDir ? readStarterSession(starterDir) : null;
+  if (starterDir && starter && settingFrom(env, "SIMULATE_UPDATE") !== "1")
+    return createSourceUpdateChecker({
+      starterDir,
+      session: starter,
+      channel: () => policyChannel() ?? resolveUpdateChannel(app.userDataDir, currentVersion),
+      saving: createUpdateSaving(options.work),
+      // The app ends and its starter starts it again.
+      ...(options.endForInstaller ? { end: options.endForInstaller } : {}),
+      openExternal: options.openExternal,
+    });
   // A build of the fork (FORK.md) updates from the main it was built from. A
   // run that is not the packaged app may stand one in.
   const forkResources =
@@ -1060,18 +1072,6 @@ export function createInstalledUpdateChecker(
       saving: createUpdateSaving(options.work),
       ...(options.runsCrew ? { runsCrew: true } : {}),
       ...(options.notify ? { notify: options.notify } : {}),
-    });
-  const starterDir = app.packaged ? undefined : settingFrom(env, DEV_STARTER_SETTING)?.trim();
-  const starter = starterDir ? readStarterSession(starterDir) : null;
-  if (starterDir && starter && settingFrom(env, "SIMULATE_UPDATE") !== "1")
-    return createSourceUpdateChecker({
-      starterDir,
-      session: starter,
-      channel: () => policyChannel() ?? resolveUpdateChannel(app.userDataDir, currentVersion),
-      saving: createUpdateSaving(options.work),
-      // The app ends and its starter starts it again.
-      ...(options.endForInstaller ? { end: options.endForInstaller } : {}),
-      openExternal: options.openExternal,
     });
   const installation = options.macDriver?.installation;
   const cannotUpdate =

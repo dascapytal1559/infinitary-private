@@ -29,7 +29,7 @@
 # A development profile needs one iPhone registered to the team, and the
 # team's Apple Development certificate in the login keychain. The same key
 # exports and uploads. It needs Go (for libtailscale, which upstream's release
-# embeds) and Xcode. Each build gets an increasing build number from the UTC clock
+# embeds), Node and Xcode. Each build gets an increasing build number from the UTC clock
 # (YYYYMMDD.HHMMSS without leading zeros in the time); override with
 # BUILD_NUMBER=... Output goes to ~/Library/Developer/phone-apps/infinitary-fork/<build>/,
 # or under PHONE_APPS_BUILD_DIR, with one line per upload in releases.tsv beside it.
@@ -70,7 +70,7 @@ while [ $# -gt 0 ]; do
 done
 
 [ "$(uname -s)" = Darwin ] || die "this builds the iPhone app and runs only on a Mac"
-for tool in git go xcodebuild perl; do
+for tool in git go node xcodebuild perl; do
   command -v "$tool" >/dev/null || die "$tool is not on the search path"
 done
 
@@ -211,6 +211,11 @@ if [[ -n "$APPLE_TEAM_ID" ]]; then
   left="$(grep -rlaw "$UPSTREAM_TEAM" "$APP_BUNDLE" || true)"
   [[ -z "$left" ]] || die "the archive still names team $UPSTREAM_TEAM in: $left"
 fi
+
+step "checking that the app finds every library its archive carries, as upstream's release does"
+# By the clone's real path: reached through a link, as macOS's own temporary folder is, the script takes itself for
+# an import, checks nothing and ends well.
+run node "$(cd "$src" && pwd -P)/scripts/phone-bundle-loads.ts" "$APP_BUNDLE"
 
 if [[ "$MODE" == release ]]; then
   step "checking the signed parts' entitlements"

@@ -17,6 +17,7 @@ import { promisify } from "node:util";
 import { afterEach, describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../hostEnv";
+import { readSelfSource } from "../selfSource/resolve";
 import { git } from "../workspace/git";
 import { readForkBuild } from "./forkUpdates";
 
@@ -246,14 +247,32 @@ async function buildable(root: string) {
     `if [ "$2" = electron-builder ]; then
   app=dist/mac-universal/Infinitary.app/Contents
   mkdir -p "$app/Resources" "$app/MacOS"
+  cp -R packaging/generated/. "$app/Resources"
   : >"$app/MacOS/Infinitary Background"
   /usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string 0.8.17" "$app/Info.plist"
 fi`,
   );
-  // node still runs the script's own one-line programs.
+  // node still runs the script's own one-line programs, and an index of one file
+  // stands in for the app's source, its version named by upstream's own rule.
+  const indexer = join(root, "indexer.mjs");
+  writeFileSync(
+    indexer,
+    `import { mkdirSync, writeFileSync } from "node:fs";
+import { selfMapVersion } from ${JSON.stringify(resolve("scripts/generate-self-source.mjs"))};
+const map = { version: selfMapVersion("0.1.30"), commit: "${COMMIT}", modules: { "app.ts": "out/main" } };
+mkdirSync("packaging/generated/self-source", { recursive: true });
+writeFileSync("packaging/generated/self-source/app.ts", "");
+for (const folder of ["generated", "generated/self-source"])
+  writeFileSync(\`packaging/\${folder}/self-map.json\`, JSON.stringify(map));
+`,
+  );
   program(
     join(bin, "node"),
-    `case "$1" in scripts/*) exit 0 ;; esac\nexec "${process.execPath}" "$@"`,
+    `case "$1" in
+  scripts/generate-self-source.mjs) exec "${process.execPath}" "${indexer}" ;;
+  scripts/*) exit 0 ;;
+esac
+exec "${process.execPath}" "$@"`,
   );
   program(join(bin, "xattr"), `[ "$1" != -p ]`);
   program(join(bin, "codesign"), "exit 0");
@@ -291,112 +310,160 @@ describe.runIf(process.platform === "darwin")("building the fork", { timeout: 30
     );
     expect(readForkBuild(resources)?.repo).toBe(realpathSync(repo));
   });
+
+  // INF-402's approved audit, F03: the installed app reported its own source
+  // unavailable, its index saying 0.1.30 beside an app at the tag's version.
+  it("makes an app that can read its own source", async () => {
+    const root = scratchDir("go-live-");
+    const into = join(root, "into");
+    const { repo, goLive } = await buildable(root);
+
+    await goLive(["--build-only", "--repo", repo, "--into", into], { FORK_SIGN_IDENTITY: "-" });
+
+    const resourcesPath = join(into, "Infinitary.app", "Contents", "Resources");
+    const app = { isPackaged: true, resourcesPath, appPath: "", computer: "Mac" };
+    expect(readSelfSource({ ...app, version: "0.8.17" })).toMatchObject({
+      availability: "available",
+      version: "0.8.17",
+    });
+  });
 });
 
 // The captain's approved plan for permissions that last: a renewed certificate
 // is picked with nothing edited, the build it signs keeps the permissions given
-// to the last one, and no data moves; another team's app is never the fork.
-describe.runIf(process.platform === "darwin")(
-  "going live by hand after a certificate renewal",
-  { timeout: 60_000 },
-  () => {
-    const SIGNING = resolve("tests/fixtures/go-live-signing.mjs");
-    // The team on the certificate that signs the installed app.
-    const TEAM = "JADLCCYMHV";
+// to the last one, and no data moves. Another team's app is never the fork, and
+// INF-402's approved audit has the script refuse it, saying what passes.
+describe.runIf(process.platform === "darwin")("going live by hand", { timeout: 60_000 }, () => {
+  const SIGNING = resolve("tests/fixtures/go-live-signing.mjs");
+  // The team on the certificate that signs the installed app.
+  const TEAM = "JADLCCYMHV";
 
-    /** A Mac holding certificates, an app to replace and a data folder. */
-    async function mac() {
-      const root = scratchDir("go-live-");
-      const keychain = join(root, "keychain");
-      const dataDir = join(root, "data", "infinitary");
-      const installPath = join(root, "Applications", "Infinitary.app");
-      for (const dir of [keychain, dataDir, join(root, "Applications")])
-        mkdirSync(dir, { recursive: true });
-      writeFileSync(join(dataDir, "firstmate.db"), "the record");
-      const { bin, repo, goLive } = await buildable(root);
-      const signing = `exec "${process.execPath}" "${SIGNING}" "${keychain}"`;
-      for (const tool of ["codesign", "security"])
-        program(join(bin, tool), `${signing} ${tool} "$@"`);
+  /** A Mac holding certificates, an app to replace and a data folder. */
+  async function mac() {
+    const root = scratchDir("go-live-");
+    const keychain = join(root, "keychain");
+    const dataDir = join(root, "data", "infinitary");
+    const installPath = join(root, "Applications", "Infinitary.app");
+    for (const dir of [keychain, dataDir, join(root, "Applications")])
+      mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dataDir, "firstmate.db"), "the record");
+    const { bin, repo, goLive } = await buildable(root);
+    const signing = `exec "${process.execPath}" "${SIGNING}" "${keychain}"`;
+    for (const tool of ["codesign", "security"])
+      program(join(bin, tool), `${signing} ${tool} "$@"`);
 
-      const run = promisify(execFile);
-      /** Adds a certificate to the keychain, and returns its SHA-1. */
-      const issue = async (name: string, team: string, days: number) => {
-        const pem = join(root, "issued.pem");
-        const subject = `/CN=${name}/OU=${team}`;
-        await run(
-          "/usr/bin/openssl",
-          [
-            ...["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", join(root, "key.pem")],
-            ...["-subj", subject, "-days", String(days), "-out", pem],
-          ],
-          { env: hostEnv() },
-        );
-        const sha1 = new X509Certificate(readFileSync(pem)).fingerprint.replaceAll(":", "");
-        renameSync(pem, join(keychain, `${sha1}.pem`));
-        return sha1;
-      };
-      const env = { FORK_INSTALL_PATH: installPath, FORK_DATA_DIR: dataDir };
-      /** Puts an app this script builds, signed with `sha1`, where the app installs. */
-      const installSignedBy = async (sha1: string) => {
-        await goLive(["--build-only", "--repo", repo, "--into", join(root, "Applications")], {
-          ...env,
-          FORK_SIGN_IDENTITY: sha1,
-        });
-      };
-      const byHand = () => goLive(["--repo", repo], env);
-      const satisfies = (file: string, rule: string) =>
-        run(join(bin, "codesign"), ["--verify", `-R=${rule}`, file], { env: hostEnv() }).then(
-          () => true,
-          () => false,
-        );
-      return { root, keychain, dataDir, installPath, issue, installSignedBy, byHand, satisfies };
-    }
-
-    const signerOf = (app: string) =>
-      new X509Certificate(
-        readFileSync(join(app, "Contents", "signature.pem")),
-      ).fingerprint.replaceAll(":", "");
-
-    it("signs with the renewed certificate, keeps the last build's permissions and moves no data", async () => {
-      const f = await mac();
-      const present = await f.issue("Apple Development: captain (AAAAAAAAAA)", TEAM, 30);
-      await f.installSignedBy(present);
-      const background = join("Contents", "MacOS", "Infinitary Background");
-      // What macOS stored with each permission: the rule of the build it was given to.
-      const stored = [join("Contents", "signature"), background].map((file) =>
-        readFileSync(join(f.installPath, `${file}.requirement`), "utf8"),
+    const run = promisify(execFile);
+    /** Adds a certificate to the keychain, and returns its SHA-1. */
+    const issue = async (name: string, team: string, days: number) => {
+      const pem = join(root, "issued.pem");
+      const subject = `/CN=${name}/OU=${team}`;
+      await run(
+        "/usr/bin/openssl",
+        [
+          ...["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", join(root, "key.pem")],
+          ...["-subj", subject, "-days", String(days), "-out", pem],
+        ],
+        { env: hostEnv() },
       );
-      const renewed = await f.issue("Apple Development: captain (BBBBBBBBBB)", TEAM, 395);
-      await f.issue("Apple Development: work (CCCCCCCCCC)", "OTHERTEAM1", 700);
-
-      await f.byHand();
-
-      expect(signerOf(f.installPath)).toBe(renewed);
-      expect(await f.satisfies(f.installPath, stored[0] as string)).toBe(true);
-      expect(await f.satisfies(join(f.installPath, background), stored[1] as string)).toBe(true);
-      expect(readFileSync(join(f.dataDir, "firstmate.db"), "utf8")).toBe("the record");
-      const beside = readdirSync(join(f.root, "data")).filter((name) => name !== "infinitary");
-      expect(beside).toEqual([expect.stringContaining("before-go-live")]);
-    });
-
-    it.each([
-      { whose: "the stock app", signer: "Developer ID Application: Infinitary Labs, Inc." },
-      { whose: "another person's build of this fork", signer: "Apple Development: someone" },
-    ])("takes $whose for the stock app and sets it aside with its data", async ({ signer }) => {
-      const f = await mac();
+      const sha1 = new X509Certificate(readFileSync(pem)).fingerprint.replaceAll(":", "");
+      renameSync(pem, join(keychain, `${sha1}.pem`));
+      return sha1;
+    };
+    const env = { FORK_INSTALL_PATH: installPath, FORK_DATA_DIR: dataDir };
+    /** Puts an app this script builds, signed with `sha1`, where the app installs. */
+    const installSignedBy = async (sha1: string) => {
+      await goLive(["--build-only", "--repo", repo, "--into", join(root, "Applications")], {
+        ...env,
+        FORK_SIGN_IDENTITY: sha1,
+      });
+    };
+    const byHand = () => goLive(["--repo", repo], env);
+    const satisfies = (file: string, rule: string) =>
+      run(join(bin, "codesign"), ["--verify", `-R=${rule}`, file], { env: hostEnv() }).then(
+        () => true,
+        () => false,
+      );
+    /** Puts an app another team signed where the app installs, and returns its signer. */
+    const installAnothers = async (signer: string) => {
       // Built by the captain's team first: the script signs with no other.
-      await f.installSignedBy(await f.issue("Apple Development: captain (AAAAAAAAAA)", TEAM, 30));
-      const theirs = await f.issue(signer, "Y44V95NP6K", 700);
-      const signature = join(f.installPath, "Contents", "signature.pem");
-      copyFileSync(join(f.keychain, `${theirs}.pem`), signature);
+      await installSignedBy(await issue("Apple Development: captain (AAAAAAAAAA)", TEAM, 30));
+      const theirs = await issue(signer, "Y44V95NP6K", 700);
+      const signature = join(installPath, "Contents", "signature.pem");
+      copyFileSync(join(keychain, `${theirs}.pem`), signature);
+      return theirs;
+    };
+    return {
+      ...{ root, bin, dataDir, installPath, issue, installSignedBy, installAnothers },
+      ...{ byHand, satisfies },
+    };
+  }
 
-      await f.byHand();
+  const signerOf = (app: string) =>
+    new X509Certificate(
+      readFileSync(join(app, "Contents", "signature.pem")),
+    ).fingerprint.replaceAll(":", "");
 
-      const aside = readdirSync(join(f.root, "data")).find((name) => name.includes("before-fork"));
-      const kept = join(f.root, "data", aside as string);
-      expect(readFileSync(join(kept, "firstmate.db"), "utf8")).toBe("the record");
-      expect(signerOf(join(kept, "Infinitary.app"))).toBe(theirs);
-      expect(existsSync(f.dataDir)).toBe(false);
+  it("signs with the renewed certificate, keeps the last build's permissions and moves no data", async () => {
+    const f = await mac();
+    const present = await f.issue("Apple Development: captain (AAAAAAAAAA)", TEAM, 30);
+    await f.installSignedBy(present);
+    const background = join("Contents", "MacOS", "Infinitary Background");
+    // What macOS stored with each permission: the rule of the build it was given to.
+    const stored = [join("Contents", "signature"), background].map((file) =>
+      readFileSync(join(f.installPath, `${file}.requirement`), "utf8"),
+    );
+    const renewed = await f.issue("Apple Development: captain (BBBBBBBBBB)", TEAM, 395);
+    await f.issue("Apple Development: work (CCCCCCCCCC)", "OTHERTEAM1", 700);
+
+    await f.byHand();
+
+    expect(signerOf(f.installPath)).toBe(renewed);
+    expect(await f.satisfies(f.installPath, stored[0] as string)).toBe(true);
+    expect(await f.satisfies(join(f.installPath, background), stored[1] as string)).toBe(true);
+    expect(readFileSync(join(f.dataDir, "firstmate.db"), "utf8")).toBe("the record");
+    const beside = readdirSync(join(f.root, "data")).filter((name) => name !== "infinitary");
+    expect(beside).toEqual([expect.stringContaining("before-go-live")]);
+  });
+
+  it.each([
+    { whose: "the stock app", signer: "Developer ID Application: Infinitary Labs, Inc." },
+    { whose: "another person's build of this fork", signer: "Apple Development: someone" },
+  ])("refuses to replace $whose, and installs once it is moved away", async ({ signer }) => {
+    const f = await mac();
+    const theirs = await f.installAnothers(signer);
+
+    // Before a build, which would say so on standard output.
+    await expect(f.byHand()).rejects.toMatchObject({
+      stdout: "",
+      stderr: expect.stringMatching(
+        new RegExp(`Move that app out of ${join(f.root, "Applications")},[^]*${f.dataDir}`),
+      ),
     });
-  },
-);
+
+    expect(signerOf(f.installPath)).toBe(theirs);
+    expect(readdirSync(join(f.root, "data"))).toEqual(["infinitary"]);
+
+    renameSync(f.installPath, join(f.root, "moved.app"));
+    await f.byHand();
+
+    expect(signerOf(f.installPath)).not.toBe(theirs);
+    expect(readFileSync(join(f.dataDir, "firstmate.db"), "utf8")).toBe("the record");
+  });
+
+  it("refuses an app another team signed that was put there while it built", async () => {
+    const f = await mac();
+    const theirs = await f.installAnothers("Developer ID Application: Infinitary Labs, Inc.");
+    const waiting = join(f.root, "waiting.app");
+    renameSync(f.installPath, waiting);
+    // The script takes the installation mark off once the app is packaged.
+    program(
+      join(f.bin, "xattr"),
+      `[ ! -d "${waiting}" ] || mv "${waiting}" "${f.installPath}"\n[ "$1" != -p ]`,
+    );
+
+    await expect(f.byHand()).rejects.toThrow("Move that app out of");
+
+    expect(signerOf(f.installPath)).toBe(theirs);
+    expect(readdirSync(join(f.root, "data"))).toEqual(["infinitary"]);
+  });
+});

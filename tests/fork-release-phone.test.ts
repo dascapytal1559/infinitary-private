@@ -1,0 +1,101 @@
+import { execFile } from "node:child_process";
+import { copyFileSync, mkdirSync, symlinkSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { promisify } from "node:util";
+import { describe, expect, it } from "vitest";
+import { hostEnv } from "../src/core/hostEnv";
+import { git } from "../src/core/workspace/git";
+import { writeNodeStandIn } from "./helpers/nodeStandIn";
+import { scratchDir } from "./helpers/scratchDirs";
+
+// INF-402's approved audit, F12: the fork's phone release lacked the check upstream added
+// after outside issue #1308, an app that closed at launch because it could not find a
+// library its own bundle carried.
+const LOADS = resolve("tests/fixtures/phone-bundle-loads");
+
+/** Runs the fork's release script to the end of an unsigned archive, whose app holds the load commands of a real `build`. */
+async function archive(build: "fixed" | "unfixed") {
+  const root = scratchDir("fork-phone-");
+  const [bin, repo, temp] = ["bin", "repo", "temp"].map((name) => join(root, name)) as [
+    string,
+    string,
+    string,
+  ];
+  const sources = join(repo, "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit");
+  for (const folder of [bin, temp, sources, join(repo, "scripts"), join(repo, "fork")])
+    mkdirSync(folder, { recursive: true });
+  // macOS's own temporary folder is reached through a link.
+  symlinkSync(temp, join(root, "linked"));
+  for (const file of [
+    "fork/release-phone.sh",
+    "scripts/phone-bundle-loads.ts",
+    "ios/Infinitary/Info.plist",
+    "ios/Infinitary/Infinitary.entitlements",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhonePush.swift",
+  ])
+    copyFileSync(file, join(repo, file));
+  writeFileSync(join(repo, "scripts/build-phone-tailscale.sh"), "");
+  for (const args of [
+    ["init", "-q", "-b", "main"],
+    ["add", "-A"],
+    ["-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-q", "-m", "release"],
+    ["tag", "v0.8.17"],
+  ])
+    await git(repo, args);
+
+  writeNodeStandIn(
+    join(bin, "xcodebuild"),
+    `const { mkdirSync, writeFileSync } = require("node:fs");
+const args = process.argv.slice(2);
+const setting = (name) => args.find((arg) => arg.startsWith(name + "=")).slice(name.length + 1);
+const app = args[args.indexOf("-archivePath") + 1] + "/Products/Applications/Infinitary.app";
+mkdirSync(app + "/Frameworks", { recursive: true });
+writeFileSync(app + "/Frameworks/libswiftCompatibilitySpan.dylib", "");
+for (const [folder, name, id] of [["", "Infinitary", ""], ["/PlugIns/InfinitaryNotifications.appex", "InfinitaryNotifications", ".notifications"],
+  ["/PlugIns/InfinitaryWidget.appex", "InfinitaryWidget", ".widget"]]) {
+  mkdirSync(app + folder, { recursive: true });
+  writeFileSync(app + folder + "/" + name, "");
+  const values = { CFBundleIdentifier: "capytal.phoneapps.infinitary" + id, CFBundleDisplayName: "Infinitary",
+    CFBundleShortVersionString: setting("MARKETING_VERSION"), CFBundleVersion: setting("CURRENT_PROJECT_VERSION") };
+  writeFileSync(app + folder + "/Info.plist", '<plist version="1.0"><dict>' +
+    Object.entries(values).map(([key, value]) => "<key>" + key + "</key><string>" + value + "</string>").join("") + "</dict></plist>");
+}`,
+  );
+  writeNodeStandIn(
+    join(bin, "otool"),
+    `const { existsSync, readFileSync } = require("node:fs");
+const part = { Infinitary: "app", InfinitaryWidget: "widget", InfinitaryNotifications: "notifications" }[require("node:path").basename(process.argv.at(-1))];
+const read = (build) => ${JSON.stringify(LOADS)} + "/" + build + "-" + part + ".txt";
+// The notification part needed no fix, so only its fixed reading was kept.
+process.stdout.write(readFileSync(existsSync(read("${build}")) ? read("${build}") : read("fixed"), "utf8"));`,
+  );
+  writeNodeStandIn(join(bin, "go"), "");
+
+  return promisify(execFile)("bash", [join(repo, "fork/release-phone.sh"), "--check"], {
+    env: {
+      ...hostEnv({
+        TMPDIR: join(root, "linked"),
+        PHONE_APPS_CONFIG: join(root, "none.env"),
+        PHONE_APPS_BUILD_DIR: join(root, "builds"),
+        BUILD_NUMBER: "1",
+      }),
+      PATH: `${bin}:${resolve(process.execPath, "..")}:/usr/bin:/bin:/usr/sbin:/sbin`,
+    },
+  });
+}
+
+describe.runIf(process.platform === "darwin")(
+  "the fork's phone release",
+  { timeout: 60_000 },
+  () => {
+    it("stops at an archive whose app would close at launch", async () => {
+      await expect(archive("unfixed")).rejects.toMatchObject({
+        stderr: expect.stringContaining("requires @rpath/libswiftCompatibilitySpan.dylib"),
+      });
+    });
+
+    it("goes on with one whose app finds its libraries", async () => {
+      expect((await archive("fixed")).stdout).toContain("check passed");
+    });
+  },
+);
