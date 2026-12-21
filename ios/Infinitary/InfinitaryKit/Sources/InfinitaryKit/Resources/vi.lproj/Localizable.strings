@@ -4463,7 +4463,6 @@
 "refuseNoCardIsShownOrPutAside" = "Không có thẻ nào đang hiển thị hoặc được gác lại";
 "refuseNoCardThreadIsReadAboveIts" = "Không có chuỗi trao đổi nào của thẻ đang được xem phía trên tin nhắn mới nhất";
 "refuseNoCardsAreOpen" = "Không có thẻ nào đang mở";
-"refuseNoLiveVoiceModel" = "Hãy chọn một mô hình giọng nói trực tiếp trong Cài đặt → Trí tuệ trước";
 "refuseNoMessageToFold" = "Không có tin nhắn phía trên ô nhập để thu gọn";
 "refuseNoMessageToRevert" = "Không có tin nhắn nào để hoàn tác: tin nhắn đã quá một phút hoặc đã được hoàn tác rồi";
 "refuseNoOtherCardIsNew" = "Không có thẻ mới nào khác";
@@ -4886,7 +4885,6 @@
 "settingsAutomationEventsPreview" = "- (tóm tắt từng sự kiện đã đến)";
 "settingsAutomationFilterGmailSearch" = "Từ khóa tìm kiếm (theo cú pháp của Gmail, ví dụ from:ada@example.com; để trống để nhận mọi thư)";
 "settingsAutomationFilterReleaseAtLeast" = "Phiên bản thấp nhất (để trống cho mọi bản phát hành mới)";
-"settingsAutomationFilterReleaseRepository" = "Kho lưu trữ (chủ sở hữu/tên)";
 "settingsAutomationFilterRepository" = "Kho lưu trữ (chủ sở hữu/tên)";
 "settingsAutomationFilterRunBranch" = "Nhánh (để trống cho mọi nhánh)";
 "settingsAutomationFilterRunWorkflow" = "Workflow (tên hoặc tệp; để trống cho mọi workflow)";
@@ -5650,7 +5648,6 @@
 "settingsForgeCommitEmail" = "Email";
 "settingsForgeCommitGit" = "Cài đặt của Git %1$@";
 "settingsForgeCommitHint" = "Commit mới của các tác vụ %1$@ qua đăng nhập này mang tên và email này. Commit đã có giữ nguyên tên và email của chúng.";
-"settingsForgeCommitIdentitySummary" = "Danh tính commit: %1$@";
 "settingsForgeCommitSaveFailed" = "Không thể lưu danh tính commit.";
 "settingsForgeCommitUnreadable" = "Không thể đọc tên đã lưu";
 "settingsForgeCommitsAs" = "Commit với tên";

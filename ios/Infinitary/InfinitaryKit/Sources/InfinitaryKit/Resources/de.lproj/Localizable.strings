@@ -4463,7 +4463,6 @@
 "refuseNoCardIsShownOrPutAside" = "Keine Karte wird angezeigt oder liegt beiseite";
 "refuseNoCardThreadIsReadAboveIts" = "Kein Kartenverlauf ist oberhalb seiner neuesten Nachricht gelesen";
 "refuseNoCardsAreOpen" = "Keine Karten sind offen";
-"refuseNoLiveVoiceModel" = "Wähl zuerst ein Live-Sprachmodell unter Einstellungen → Intelligenz";
 "refuseNoMessageToFold" = "Keine Nachricht über dem Eingabefeld zum Einklappen";
 "refuseNoMessageToRevert" = "Keine Nachricht zum Zurücknehmen: Sie ist älter als eine Minute oder schon zurückgenommen";
 "refuseNoOtherCardIsNew" = "Keine andere Karte ist neu";
@@ -4886,7 +4885,6 @@
 "settingsAutomationEventsPreview" = "- (eine Zusammenfassung jedes eingetroffenen Ereignisses)";
 "settingsAutomationFilterGmailSearch" = "Suchbegriffe (in Gmails Form, etwa from:ada@example.com; leer für jede Nachricht)";
 "settingsAutomationFilterReleaseAtLeast" = "Niedrigste Version (leer für jedes neue Release)";
-"settingsAutomationFilterReleaseRepository" = "Repository (Besitzer/Name)";
 "settingsAutomationFilterRepository" = "Repository (Besitzer/Name)";
 "settingsAutomationFilterRunBranch" = "Branch (leer für alle)";
 "settingsAutomationFilterRunWorkflow" = "Workflow (Name oder Datei; leer für alle)";
@@ -5650,7 +5648,6 @@
 "settingsForgeCommitEmail" = "E-Mail";
 "settingsForgeCommitGit" = "Git-Einstellungen %1$@";
 "settingsForgeCommitHint" = "Neue Commits von Aufgaben %1$@ über diese Anmeldung tragen diesen Namen und diese E-Mail. Bereits gemachte Commits behalten ihre.";
-"settingsForgeCommitIdentitySummary" = "Commit-Identität: %1$@";
 "settingsForgeCommitSaveFailed" = "Die Commit-Identität konnte nicht gespeichert werden.";
 "settingsForgeCommitUnreadable" = "Gespeicherter Name nicht lesbar";
 "settingsForgeCommitsAs" = "Commits als";

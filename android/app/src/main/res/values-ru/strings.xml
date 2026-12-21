@@ -5624,7 +5624,6 @@
     <string name="refuseNoCardIsShownOrPutAside">Нет показанных или убранных в сторону карточек</string>
     <string name="refuseNoCardThreadIsReadAboveIts">Ни одна переписка карточки не прокручена выше последнего сообщения</string>
     <string name="refuseNoCardsAreOpen">Открытых карточек нет</string>
-    <string name="refuseNoLiveVoiceModel">Сначала выберите модель живого голоса в разделе Настройки → Интеллект</string>
     <string name="refuseNoMessageToFold">Над полем ввода нет сообщения, которое можно свернуть</string>
     <string name="refuseNoMessageToRevert">Нет сообщения, которое можно отозвать: прошло больше минуты или его уже отозвали</string>
     <string name="refuseNoOtherCardIsNew">Других новых карточек нет</string>
@@ -6137,7 +6136,6 @@
     <string name="settingsAutomationEventsPreview">- (сводка по каждому пришедшему событию)</string>
     <string name="settingsAutomationFilterGmailSearch">Слова для поиска (в синтаксисе Gmail, например from:ada@example.com; пусто — все письма)</string>
     <string name="settingsAutomationFilterReleaseAtLeast">Наименьшая версия (пусто — любой новый релиз)</string>
-    <string name="settingsAutomationFilterReleaseRepository">Репозиторий (владелец/название)</string>
     <string name="settingsAutomationFilterRepository">Репозиторий (владелец/название)</string>
     <string name="settingsAutomationFilterRunBranch">Ветка (пусто — любая)</string>
     <string name="settingsAutomationFilterRunWorkflow">Рабочий процесс (название или файл; пусто — любой)</string>
@@ -6979,7 +6977,6 @@
     <string name="settingsForgeCommitEmail">Эл. почта</string>
     <string name="settingsForgeCommitGit">Настройки Git %1$s</string>
     <string name="settingsForgeCommitHint">Новые коммиты задач %1$s через этот вход несут это имя и почту. Уже сделанные коммиты сохраняют свои.</string>
-    <string name="settingsForgeCommitIdentitySummary">Автор коммитов: %1$s</string>
     <string name="settingsForgeCommitSaveFailed">Не удалось сохранить автора коммитов.</string>
     <string name="settingsForgeCommitUnreadable">Не удаётся прочитать сохранённое имя</string>
     <string name="settingsForgeCommitsAs">Автор коммитов</string>

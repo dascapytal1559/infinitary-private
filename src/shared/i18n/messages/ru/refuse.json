@@ -18,7 +18,6 @@
   "refuseNoCardIsShownOrPutAside": "Нет показанных или убранных в сторону карточек",
   "refuseNoCardThreadIsReadAboveIts": "Ни одна переписка карточки не прокручена выше последнего сообщения",
   "refuseNoCardsAreOpen": "Открытых карточек нет",
-  "refuseNoLiveVoiceModel": "Сначала выберите модель живого голоса в разделе Настройки → Интеллект",
   "refuseNoMessageToFold": "Над полем ввода нет сообщения, которое можно свернуть",
   "refuseNoMessageToRevert": "Нет сообщения, которое можно отозвать: прошло больше минуты или его уже отозвали",
   "refuseNoOtherCardIsNew": "Других новых карточек нет",

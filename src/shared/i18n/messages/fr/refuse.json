@@ -18,7 +18,6 @@
   "refuseNoCardIsShownOrPutAside": "Aucune carte n’est affichée ni mise de côté",
   "refuseNoCardThreadIsReadAboveIts": "Aucun fil de carte n’est lu au-dessus de son dernier message",
   "refuseNoCardsAreOpen": "Aucune carte ouverte",
-  "refuseNoLiveVoiceModel": "Choisissez d’abord un modèle de voix en direct dans Réglages → Intelligence",
   "refuseNoMessageToFold": "Aucun message au-dessus du champ à replier",
   "refuseNoMessageToRevert": "Aucun message à annuler : il date de plus d’une minute ou a déjà été annulé",
   "refuseNoOtherCardIsNew": "Aucune autre carte n’est nouvelle",
