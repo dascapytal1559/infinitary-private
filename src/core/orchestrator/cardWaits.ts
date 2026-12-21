@@ -263,14 +263,15 @@ export class CardWaits {
 
   /**
    * The app started: every turn the last run held is gone, so a wait that
-   * ended, then or while the app was closed, returns its card now.
+   * ended, then or while the app was closed, returns its card now. `release`
+   * is the start's own, since a running app's reaches parts not made yet.
    */
-  restore(): void {
+  restore(release: (card: Card) => void): void {
     for (const card of this.waiting()) {
       if (card.waitsFor.over === undefined && this.settle(card, this.standing(card)) === "waits")
         continue;
       const now = this.host.cards.get(card.id);
-      if (now) this.host.release(now);
+      if (now) release(now);
     }
   }
 

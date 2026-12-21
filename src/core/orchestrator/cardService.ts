@@ -268,7 +268,7 @@ export class CardService {
     // card that waited on one reaches the stage now. One the captain's
     // reply holds stays off it until its author answers, and one waiting for
     // work that is still open keeps that wait.
-    this.waits.restore();
+    this.waits.restore((card) => this.releases.release(card, "restart"));
     for (const card of [...this.cards.values()]) {
       if (card.awaiting === "close-out") this.releases.release(card, "restart");
       if (card.awaiting !== "answer" && card.lifecycleId) {

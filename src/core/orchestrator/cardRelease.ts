@@ -157,6 +157,8 @@ export class CardRelease {
     } else if (card.awaiting === "close-out" || card.awaiting === "work") {
       // A reworked merge card held for its checks stays as the captain left it (INF-6241).
       const showed = this.release(card, reason);
+      // Not in `release`, which a start runs before the gates' owner exists; the start's own gate sweep places them.
+      if (card.awaiting === "work") this.ops.syncGates(card);
       if (!showed && aside) this.ops.saveCard({ ...card, minimized: true });
       if (!showed && this.stage.of(card).forChecks) return moved;
     } else if (card.awaiting === "answer") return moved;
@@ -235,12 +237,12 @@ export class CardRelease {
       });
     });
     this.cards.set(card.id, shown);
-    if (card.awaiting === "work") this.ops.syncGates(shown);
     this.host.cardPlaced?.(shown);
     if (card.author !== "crewmate" || !card.taskId) return true;
-    const returned = this.host.cardStore
-      .messages(card.id)
-      .some((message) => message.who === "captain");
+    // A card that waited for work was theirs before, though the words it waits on may be under another card.
+    const returned =
+      card.awaiting === "work" ||
+      this.host.cardStore.messages(card.id).some((message) => message.who === "captain");
     this.host.tasks.capture.recordCardRaised(card.taskId, {
       cardId: card.id,
       kind: cardWord(card),

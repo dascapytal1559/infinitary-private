@@ -1,8 +1,10 @@
 import type { Card } from "@shared/cards";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { setup } from "../../../tests/helpers/cardServiceHarness";
+import { setup as crewSetup, fakeCrewmate, reboot } from "../../../tests/helpers/crewHarness";
 import type { InboxRow } from "../storage/inboxStore";
 import { seedTask } from "../tasks/seedTask";
+import { TaskService } from "../tasks/taskService";
 import { cardMutationText } from "./cardMutationText";
 import type { CardService } from "./cardService";
 
@@ -33,8 +35,14 @@ function fixture() {
   const wakes: Wake[] = [];
   const rows = new Map<string, InboxRow>();
   const lane = { busy: false, held: false, takes: true };
+  /** The cards the app was asked to choose on by itself (the Decision cards setting). */
+  const offeredToTheApp: string[] = [];
   const start = (): CardService =>
     f.make(undefined, undefined, {
+      chooseAutomatically: (card) => {
+        offeredToTheApp.push(card.id);
+        return false;
+      },
       waitAuthor: {
         wake: (card, wake) => {
           if (!lane.takes) return false;
@@ -145,6 +153,7 @@ function fixture() {
     wakes,
     rows,
     lane,
+    offeredToTheApp,
     get cards() {
       return service.now;
     },
@@ -263,6 +272,21 @@ describe("a card that waits for the work its author's answer names", () => {
     expect(cards.map((id) => onStack(f.drawn(id)))).toEqual([true, true, true]);
   });
 
+  // docs/fleet.md, "Decision cards": the app chooses only on a card's first arrival, so one that comes back is the
+  // captain's to answer, though the words it waited on are under another card.
+  it("comes back for the captain to answer, never for the app to choose on", async () => {
+    const f = fixture();
+    const asked = f.captainSays(f.firstmateCard("Which host?"));
+    const marked = f.crewmateCard("scr");
+    expect(f.offeredToTheApp).toEqual([marked]);
+    f.firstmateReplies(marked, [f.key("hos")], asked);
+    f.cards.closeOut({ kind: "firstmate" }, "idle");
+    await f.ends("hos");
+    f.authorTurn(marked, { kind: "crewmate", taskId: "scr" });
+    expect(onStack(f.drawn(marked))).toBe(true);
+    expect(f.offeredToTheApp).toEqual([marked]);
+  });
+
   it("links no task to the work, so nothing holds an early choice", () => {
     const f = fixture();
     const id = f.crewmateCard("scr");
@@ -378,6 +402,48 @@ describe("a wait whose author's turn never comes", () => {
     closed.f.restart();
     expect(onStack(closed.f.drawn(closed.id))).toBe(true);
     expect(closed.f.wakes).toEqual([]);
+  });
+
+  // INF-396's live run: the start returned the card through parts of the crew's supervisor not made yet, and the app
+  // opened no window. The stand-in host above has them all, so this one starts the real supervisor again.
+  it("lets the app start when the work ended while it was closed, and returns the card and its task's gate", async () => {
+    const { db, paths, workspace, tasks, supervisor } = crewSetup(fakeCrewmate());
+    await Promise.resolve();
+    for (const [id, title] of [
+      ["scr", "Choose a host for the scraper"],
+      ["hos", "Price the move"],
+    ] as const)
+      seedTask(tasks, { id, title, status: "idle", worktreeDir: `/work/${id}` });
+    const id = supervisor.cards.emitCrewmateCard(
+      "scr",
+      { title: "Which host?", body: "<p>Which host?</p>", actions: CHOICES, asking: true },
+      "Which host?",
+      "model",
+    );
+    supervisor.cards.closeOut({ kind: "crewmate", taskId: "scr" }, "idle");
+    const { id: asked } = supervisor.cards.addMessage(id, "captain", CONCERN);
+    supervisor.cards.replyFromCrewmate("scr", {
+      cardId: id,
+      text: ANSWER,
+      answersMessage: asked,
+      waitsOn: [tasks.get("hos")?.key as string],
+    });
+    supervisor.cards.closeOut({ kind: "crewmate", taskId: "scr" }, "idle");
+    expect(supervisor.cards.get(id)?.awaiting).toBe("work");
+    expect(tasks.get("scr")?.gate).toBeNull();
+    supervisor.disposeAll();
+
+    const reopened = new TaskService({ db, strict: true });
+    reopened.close("hos", { status: "done", reason: "finished", actor: "firstmate" });
+    const restarted = reboot(
+      { paths, db, workspace },
+      vi.fn(async () => fakeCrewmate()),
+      { tasks: reopened },
+    );
+    expect(onStack(restarted.cards.get(id))).toBe(true);
+    await restarted.watch.sweepGates(Date.now());
+    expect(reopened.get("scr")?.gate).toMatchObject({ kind: "captain", ref: id });
+    restarted.disposeAll();
   });
 
   it("returns at once when no turn can be asked for", async () => {
