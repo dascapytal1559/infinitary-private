@@ -18,7 +18,7 @@ extension PhoneJourney {
     func testGoogleSignInAndOut() async throws {
         try await launchFresh()
         try await join()
-        tapOnPhone(app.buttons["phone-settings"], repeatDiscarded: false)
+        openSettingsList(repeatDiscarded: false)
         // The captain's reply on the merge card: Google sits under Integrations, as in the computer's Settings.
         let integrations = app.buttons["phone-settings-integrations"]
         XCTAssertTrue(integrations.waitForPresence(timeout: 20), app.debugDescription)
@@ -139,7 +139,7 @@ extension PhoneJourney {
             let close = app.buttons["close-phone-settings"]
             tapOnPhone(close, repeatDiscarded: false)
             XCTAssertTrue(close.waitForAbsence(timeout: 10), app.debugDescription)
-            tapOnPhone(app.buttons["phone-settings"], repeatDiscarded: false)
+            openSettingsList(repeatDiscarded: false)
             XCTAssertTrue(integrations.waitForPresence(timeout: 20), app.debugDescription)
             tapOnPhone(integrations, repeatDiscarded: false)
             XCTAssertTrue(account.waitForPresence(timeout: 20), app.debugDescription)

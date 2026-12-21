@@ -61,16 +61,17 @@ extension ReadOnlySession {
 /// shown first with its role, reach and address and a small plain Leave, or Forget while out of reach, at its trailing
 /// edge (the Mac draws Leave on its own device row this way); the other kept computers next (INF-5265); and Add another
 /// computer last. Leave stays the page's first control, so it is in view as the page opens at every Text Size.
-/// INF-2820 piece 1: it is Settings' first page, Your computer (`PhoneSettingsSheet`), and each choice closes Settings.
+/// INF-2820 piece 1: it is Settings' first page, Your computer (`PhoneSettingsSheet`), and each choice takes the Settings
+/// card off Home, as its minus does.
 struct PhoneComputerPage: View {
     let session: ReadOnlySession
     let model: PhoneModel
     /// INF-5265: each acts on the computer its confirmation named, even when another shows by the time it is answered.
     let leave: (ReadOnlySession) -> Void
     let forget: (String) -> Void
-    /// Opens a way in to join one more computer, after Settings closes.
+    /// Opens a way in to join one more computer.
     let add: (PhoneAddWay) -> Void
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.phoneCloseSettings) private var dismiss
     @State private var leaving = false
     @State private var forgetting = false
     /// The computer the open confirmation names.
@@ -125,11 +126,11 @@ struct PhoneComputerPage: View {
         // The sample is not kept, so its page lists only itself: no other computer to show and none to add.
         if session.isSample {
             // Its one control is Leave the sample, so Return or Space leaves from a keyboard. The scene's native keyboard
-            // owner takes those keys from the start: SwiftUI focus set as this page appears inside the Settings sheet
-            // can fail to land, which left Return with nothing to press.
+            // owner takes those keys from the start: SwiftUI focus set as this page appears inside Settings can fail to
+            // land, which left Return with nothing to press. It steps aside for the message box under the card.
             PhoneList { shownComputer }.frame(maxWidth: .infinity, alignment: .leading)
                 .background {
-                    PhoneBrowsingKeys(active: true, returnOpens: true, keys: [.open]) { key in
+                    PhoneBrowsingKeys(active: true, returnOpens: true, keys: [.open], yieldsToTextInput: true) { key in
                         if key == .open { dismiss(); model.leaveSample() }
                     }.frame(width: 0, height: 0).accessibilityHidden(true)
                 }
@@ -173,7 +174,7 @@ struct PhoneComputerPage: View {
         }.buttonStyle(PhoneRowStyle()).frame(maxWidth: .infinity, alignment: .leading)
             // With other computers kept, or a way to reach this one at another address, the page opens with the first
             // of those rows focused, so a keyboard's arrows and Return reach the list at once.
-            // Set after the page is drawn: this Settings sheet can drop focus set in the update that draws its target.
+            // Set after the page is drawn: Settings can drop focus set in the update that draws its target.
             .onAppear { if order.count > 1 { Task { @MainActor in focusedRow = order.first } } }
     }
 

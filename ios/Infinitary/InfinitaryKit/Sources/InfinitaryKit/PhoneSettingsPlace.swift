@@ -6,7 +6,7 @@ import Foundation
 /// phone has no page for is ignored and the section opens, as a desktop section ignores an item it does not know
 /// (`PanelPoint.openSettings` in src/shared/personal/contracts.ts).
 public struct PhoneSettingsPlace: Equatable, Sendable {
-    /// The phone's Settings sections, by the raw value the sheet's own sections carry.
+    /// The phone's Settings sections, by the raw value the card's own sections carry (`PhoneSettingsCard.Section`).
     public enum Section: String, Sendable { case computer, about, appearance, projects, intelligence, runbooks, usage, automation, knowledge, integrations }
     /// `knowledge` carries the item as the panel passed it: the desktop's browser reads it (`knowledgeAsk` in src/panels/knowledge/place.ts).
     public enum Detail: Equatable, Sendable { case rule(String), project(String), knowledge(String) }

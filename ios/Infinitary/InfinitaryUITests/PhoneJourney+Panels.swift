@@ -191,16 +191,18 @@ extension PhoneJourney {
         try await verifyKnowledgePage()
     }
 
-    /// Bring knowledge to the phone (the captain: "Bring knowledge and fork features to our mobile app"), then show it as a
-    /// card on Home (INF-296's plan; the captain: "When i open knowledge on phone i wanna see it as a card, so i can still
-    /// use firstmates input box", answering that the rule fills the card with only Back). Data: the test home's real core
-    /// records one direction, two concepts and a finding (`panel-knowledge-on`). Completion: a tap on the direction in the
-    /// Knowledge panel puts up the Knowledge card on Home at that rule, with the message box under it, on iPhone and iPad
-    /// alike. A card under the browser's 720 points (`NARROW_PX` in src/panels/knowledge/browser.tsx), as on an iPhone,
-    /// gives the rule the whole card with only Back, which returns to the list and its tabs; a wider one, as on an iPad,
-    /// keeps the list and its tabs beside the rule. A second tap moves the same card; Ask about this starts the message
-    /// with the card still up and the keyboard opens under it; minus puts the card away and Settings' Knowledge row puts
-    /// it back at the rule it kept.
+    /// Bring knowledge to the phone (the captain: "Bring knowledge and fork features to our mobile app"), shown on Home
+    /// so the message box stays usable (the captain: "When i open knowledge on phone i wanna see it as a card, so i can
+    /// still use firstmates input box"), now as the Settings card's Knowledge page (INF-330's part phone-card; the
+    /// captain: "this might seek to put the entire settings on a card so everything can remain as where they are and we
+    /// can still have the input box over the settings"). Data: the test home's real core records one direction, two
+    /// concepts and a finding (`panel-knowledge-on`). Completion: a tap on the direction in the Knowledge panel puts up
+    /// the one Settings card on Home at its Knowledge page and that rule, with the message box under it, on iPhone and
+    /// iPad alike, and no Knowledge card of its own. A page under the browser's 720 points (`NARROW_PX` in
+    /// src/panels/knowledge/browser.tsx), as on an iPhone, gives the rule the whole page with only Back, which returns to
+    /// the list and its tabs; a wider one, as on an iPad, keeps the list and its tabs beside the rule. A second tap moves
+    /// the same card; Ask about this starts the message with the card still up and the keyboard opens under it; the minus
+    /// puts the card away, the gear puts it back at the rule it kept, and Settings' Knowledge row opens it there too.
     private func verifyKnowledgePage() async throws {
         _ = try await home("panel-knowledge-on")
         XCTAssertTrue(app.buttons["tab-panels"].waitForPresence(timeout: 30), app.debugDescription)
@@ -212,8 +214,11 @@ extension PhoneJourney {
         tapOnPhone(rule, repeatDiscarded: false)
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "selected == true"), object: app.buttons["tab-home"], timeout: 10),
                        .completed, "Knowledge shows as a card on Home")
-        let card = app.otherElements["panel-card-knowledge-browser"]
+        let card = app.otherElements["phone-settings-card"]
         XCTAssertTrue(card.waitForPresence(timeout: 20), app.debugDescription)
+        XCTAssertTrue(card.otherElements["phone-knowledge"].waitForPresence(timeout: 20), "The card opens at its Knowledge page: \(app.debugDescription)")
+        let ownCards = app.otherElements.matching(NSPredicate(format: "identifier BEGINSWITH %@", "panel-card-knowledge-"))
+        XCTAssertEqual(ownCards.count, 0, "Knowledge has no card of its own: \(app.debugDescription)")
         let ask = card.webViews.buttons["Ask about this"]
         XCTAssertTrue(ask.waitForPresence(timeout: 60), app.debugDescription)
         XCTAssertTrue(card.webViews.staticTexts["Do not merge on a Friday without asking first."].exists, app.debugDescription)
@@ -225,7 +230,7 @@ extension PhoneJourney {
         XCTAssertTrue(box.waitForPresence(timeout: 10) && box.isHittable, app.debugDescription)
         XCTAssertGreaterThanOrEqual(box.frame.minY, card.frame.maxY - 1, "The message box sits under the card")
         // The card at the rule in light and dark, as the release note's picture pair shows it.
-        try await appearances("panels-knowledge", showing: card.staticTexts["panel-card-title"])
+        try await appearances("panels-knowledge", showing: card.staticTexts["phone-settings-title"])
 
         if sideBySide {
             XCTAssertTrue(card.webViews.staticTexts["1 direction"].exists, "The list stays beside the rule: \(app.debugDescription)")
@@ -240,8 +245,9 @@ extension PhoneJourney {
         XCTAssertTrue(rule.waitForPresence(timeout: 20), app.debugDescription)
         tapOnPhone(rule, repeatDiscarded: false)
         XCTAssertTrue(ask.waitForPresence(timeout: 20), app.debugDescription)
-        let knowledgeCards = app.otherElements.matching(NSPredicate(format: "identifier BEGINSWITH %@", "panel-card-knowledge-"))
-        XCTAssertEqual(knowledgeCards.count, 1, "A second tap moves the one Knowledge card: \(app.debugDescription)")
+        let settingsCards = app.otherElements.matching(identifier: "phone-settings-card")
+        XCTAssertEqual(settingsCards.count, 1, "A second tap moves the one Settings card: \(app.debugDescription)")
+        XCTAssertEqual(ownCards.count, 0, "Knowledge has no card of its own: \(app.debugDescription)")
 
         tapOnPhone(ask, repeatDiscarded: false)
         let drafted = NSPredicate(format: "value CONTAINS %@", "d:phone-knowledge-rule")
@@ -253,15 +259,18 @@ extension PhoneJourney {
         picture("panels-knowledge-keyboard")
         try await dismissKeyboardForProbe()
 
-        tapOnPhone(card.buttons["panel-card-hide"], repeatDiscarded: false)
+        tapOnPhone(card.buttons["close-phone-settings"], repeatDiscarded: false)
         XCTAssertTrue(card.waitForAbsence(timeout: 10), app.debugDescription)
         tapOnPhone(settingsButton, repeatDiscarded: false)
+        XCTAssertTrue(card.waitForPresence(timeout: 20), app.debugDescription)
+        XCTAssertTrue(ask.waitForPresence(timeout: 60), "The gear brings the card back at the rule it kept: \(app.debugDescription)")
+        openSettingsList(repeatDiscarded: false)
+        showFirstMateSide()
         let row = app.buttons["phone-settings-knowledge"]
         XCTAssertTrue(row.waitForPresence(timeout: 10), app.debugDescription)
         tapOnPhone(row, repeatDiscarded: false)
-        XCTAssertTrue(app.buttons["close-phone-settings"].waitForAbsence(timeout: 10), "The row closes Settings")
-        XCTAssertTrue(card.waitForPresence(timeout: 20), app.debugDescription)
-        XCTAssertTrue(ask.waitForPresence(timeout: 60), "The card comes back at the rule it kept: \(app.debugDescription)")
+        XCTAssertTrue(ask.waitForPresence(timeout: 60), "The Knowledge row opens the page at the rule it kept: \(app.debugDescription)")
+        closeComputerDetails(repeatDiscarded: false)
     }
 
     /// Part 2 of the plan for the Batches panel's controls on the phone: the captain asked why the Batches panel on

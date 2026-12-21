@@ -319,7 +319,7 @@ extension PhoneJourney {
     }
 
     private func openCrewGrouping() throws -> XCUIElement {
-        tapOnPhone(app.buttons["phone-settings"], repeatDiscarded: false)
+        openSettingsList(repeatDiscarded: false)
         showThisPhoneSide()
         XCTAssertTrue(app.buttons["phone-settings-appearance"].waitForPresence(timeout: 10), app.debugDescription)
         tapOnPhone(app.buttons["phone-settings-appearance"])

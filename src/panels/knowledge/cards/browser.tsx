@@ -4,7 +4,7 @@ import styles from "../browser.css";
 import { knowledgeAsk } from "../place";
 
 /**
- * The browser as a card view, the phone's Knowledge card on its Home (docs/ios.md, "Knowledge on Home"): the phone
+ * The browser as a card view, the phone's Knowledge page in its Settings card (docs/ios.md, "Knowledge in Settings"): the phone
  * cannot read an item itself, so it hands over `{ item }` and the card reads it as the Mac's Settings does. Nothing on
  * the desktop puts this card up, so it draws the phone's tighter rows.
  */

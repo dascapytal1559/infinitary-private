@@ -56,7 +56,7 @@ extension PhoneJourney {
         XCTAssertTrue(done.waitForAbsence(timeout: 10), app.debugDescription)
         XCTAssertEqual(waitForPhonePredicate(below, object: nil, timeout: 10), .completed,
                        "Losing focus leaves the box at the foot: \(app.debugDescription)")
-        tapOnPhone(app.buttons["phone-settings"], repeatDiscarded: false)
+        openSettingsList(repeatDiscarded: false)
         showThisPhoneSide()
         let appearance = app.buttons["phone-settings-appearance"]
         XCTAssertTrue(appearance.waitForPresence(timeout: 10), app.debugDescription)
@@ -89,7 +89,7 @@ extension PhoneJourney {
         XCTAssertTrue(heading.waitForAbsence(timeout: 10), app.debugDescription)
         XCTAssertFalse(older.exists, "At the top only the newest exchange shows, card or no card: \(app.debugDescription)")
         XCTAssertEqual(box.frame.minY, top.minY, accuracy: 1, "The card leaving does not move the box at the top")
-        tapOnPhone(app.buttons["phone-settings"], repeatDiscarded: false)
+        openSettingsList(repeatDiscarded: false)
         showThisPhoneSide()
         let appearance = app.buttons["phone-settings-appearance"]
         XCTAssertTrue(appearance.waitForPresence(timeout: 10), app.debugDescription)
@@ -376,7 +376,7 @@ extension PhoneJourney {
         try await verifyComposerDraft(words)
         let afterDraft = try await home("talk-state", method: "GET")
         XCTAssertEqual((afterDraft["writes"] as? [Any])?.count, (beforeDraft["writes"] as? [Any])?.count,
-            "Command-Return behind the details sheet sends no hidden composer request")
+            "Settings opened over the draft sends no composer request")
         try await pastePhoneJourneyScreenshot(app: app, words: words)
         try await verifyWaitingPhotos(words)
         // The completed keyboard/details interactions follow rotation's intermediate redraw.
