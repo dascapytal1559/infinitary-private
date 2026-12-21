@@ -1605,6 +1605,8 @@ object PhoneMessages {
     fun `composerHintReplaces`(): String = PhoneWords.format("composerHintReplaces", listOf())
     fun `composerHintSendsAsNew`(): String = PhoneWords.format("composerHintSendsAsNew", listOf())
     fun `composerLines`(`count`: Int): String = PhoneWords.format("composerLines", listOf(`count`), count = `count`)
+    fun `composerOnScreen`(`page`: String): String = PhoneWords.format("composerOnScreen", listOf(`page`))
+    fun `composerOnScreenItem`(`page`: String, `title`: String): String = PhoneWords.format("composerOnScreenItem", listOf(`page`, `title`))
     fun `composerPictureOpen`(`name`: String): String = PhoneWords.format("composerPictureOpen", listOf(`name`))
     fun `composerPicturePeekHint`(): String = PhoneWords.format("composerPicturePeekHint", listOf())
     fun `composerPictureTooBig`(`max`: String): String = PhoneWords.format("composerPictureTooBig", listOf(`max`))

@@ -11,6 +11,8 @@
     "plural": "count",
     "other": "{count} 行"
   },
+  "composerOnScreen": "当前显示：{page}",
+  "composerOnScreenItem": "当前显示：{page} · {title}",
   "composerPictureOpen": "打开 {name}",
   "composerPicturePeekHint": "点击或按 Enter 打开",
   "composerPictureTooBig": "该图片太大，未添加。每张图片最大 {max} MB。",

@@ -27,6 +27,7 @@ import {
   repoSetupSpecSchema,
   repoViewSchema,
 } from "../repos";
+import { settingsShowSchema } from "../showActions";
 import { takeBackRequestSchema, takeBackResultSchema } from "../takeBack";
 import { moveOptionsSchema } from "../tasks";
 import { type ChannelDeclaration, okSchema, pastedFilesSchema } from "./common";
@@ -70,6 +71,13 @@ export const talkChannels = {
            * as history. A hint like the card, never the topic by itself.
            */
           pastCardId: z.string().min(1).max(128).optional(),
+          /**
+           * The Settings page in front, and the item open on it, by the
+           * names `show-settings` opens it with: a hint like the card, never
+           * the topic by itself. Its title, contents and unsaved edits stay
+           * in the window.
+           */
+          settings: settingsShowSchema.optional(),
           /**
            * The project the window is focused on (the top bar's project
            * pill, docs/project-focus.md): the project filter the first mate

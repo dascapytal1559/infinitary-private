@@ -11,6 +11,7 @@ import { focusWithRing } from "../design/focus";
 import { useInPlaceReveal } from "../design/reveals";
 import { settingsPlaceState } from "../plugins/point/settingsPlace";
 import { rowStep } from "./panelsWords";
+import { useReportOpenItem } from "./reportOnScreen";
 import "./programs.css";
 import { ageWords, partsWords, programsShown, programTime } from "./programsWords";
 import { ROW_GAP, SECTION_GAP, SETTINGS_QUIET_TEXT, SectionLabel } from "./settingRows";
@@ -73,6 +74,10 @@ export function ProgramsTab() {
     ? [...shown.look, ...shown.groups.flatMap((group) => group.programs)].map(({ id }) => id)
     : [];
   const current = focused !== null && order.includes(focused) ? focused : order[0];
+  // Several opened are none in particular.
+  const expanded = list?.programs.filter(({ id }) => open.has(id) && order.includes(id)) ?? [];
+  const [only] = expanded.length === 1 ? expanded : [];
+  useReportOpenItem("jobs-and-programs", only ? { id: only.id, title: only.name } : null);
 
   const row = (program: Program, look: boolean) => (
     <ProgramRow

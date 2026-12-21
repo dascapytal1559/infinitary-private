@@ -16,6 +16,8 @@
     "many": "{count} سطرًا",
     "other": "{count} سطر"
   },
+  "composerOnScreen": "على الشاشة: {page}",
+  "composerOnScreenItem": "على الشاشة: {page} · {title}",
   "composerPictureOpen": "فتح {name}",
   "composerPicturePeekHint": "انقر أو اضغط Enter للفتح",
   "composerPictureTooBig": "هذه الصورة كبيرة جدًا، لذا لم تُضف. يمكن أن يصل حجم كل صورة إلى {max} ميغابايت.",

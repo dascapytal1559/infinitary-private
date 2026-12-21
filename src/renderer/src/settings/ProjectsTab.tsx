@@ -15,6 +15,7 @@ import { ProjectPage, type ProjectPageActions } from "./ProjectPage";
 import { type GroupProject, type ProjectEntry, projectEntries } from "./projectGroups";
 import { PROJECT_ROW_WORDS, projectRowWords } from "./projectsWords";
 import { runsOnWhere, useWorkComputers } from "./RunsOn";
+import { useReportOpenItem } from "./reportOnScreen";
 import { LABEL_GAP, ROW_GAP, SettingError } from "./settingRows";
 import { useSettingSave } from "./useSettingSave";
 
@@ -288,6 +289,14 @@ export function ProjectsTab() {
 
   const entries = projectEntries(repos, projects);
   const shown = page ? pageEntry(entries, page) : null;
+  // A repository no project holds yet has a page of its own.
+  useReportOpenItem(
+    "projects",
+    shown && {
+      id: (shown.entry.project ?? shown.chosen).id,
+      title: shown.entry.kind === "several" ? shown.entry.project.name : shown.chosen.name,
+    },
+  );
   // A project a card or a panel named (`settingsItem`): its page opens, by
   // the project's id or key or a repository's id, once the list is read.
   const arrival = useShellStore((s) =>

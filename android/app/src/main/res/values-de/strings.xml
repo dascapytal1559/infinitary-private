@@ -1825,6 +1825,8 @@
         <item quantity="one">%1$s Zeile</item>
         <item quantity="other">%1$s Zeilen</item>
     </plurals>
+    <string name="composerOnScreen">Auf dem Bildschirm: %1$s</string>
+    <string name="composerOnScreenItem">Auf dem Bildschirm: %1$s · %2$s</string>
     <string name="composerPictureOpen">%1$s öffnen</string>
     <string name="composerPicturePeekHint">Klicken oder Enter zum Öffnen</string>
     <string name="composerPictureTooBig">Dieses Bild ist zu groß und wurde nicht hinzugefügt. Ein Bild darf höchstens %1$s MB groß sein.</string>

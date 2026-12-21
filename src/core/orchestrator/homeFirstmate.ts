@@ -22,6 +22,7 @@ import { parseAccountKey } from "../placed/placedAccounts";
 import type { WorkDevices } from "../placed/workDevices";
 import type { PluginInstaller } from "../plugins/pluginInstaller";
 import type { ShellPreferencesService } from "../preferences/shellPreferences";
+import type { ProgramsList } from "../programs/programsList";
 import type { HomeQuota } from "../quota/homeQuota";
 import type { QuotaService } from "../quota/quotaService";
 import type { HomeRouting } from "../routing/homeRouting";
@@ -49,6 +50,7 @@ import { FirstmateAgent, type FirstmateAgentOptions } from "./firstmateAgent";
 import { readFirstmateEffort } from "./firstmateEffort";
 import type { Flagship } from "./flagship";
 import { HoldsBehind } from "./holdsBehind";
+import { openSettingsLookup } from "./openSettings";
 import type { Scheduler } from "./scheduler";
 import type { Ticker } from "./ticker";
 
@@ -101,6 +103,7 @@ export function startHomeFirstmate({
   knowledge,
   scheduler,
   keptJobs,
+  programs,
   selfSourceDir,
   source,
   sourceLocation,
@@ -166,6 +169,7 @@ export function startHomeFirstmate({
   scheduler: Scheduler;
   /** The jobs kept running past their task's close, which keep the Automation panel shown. */
   keptJobs: Pick<KeptJobs, "list">;
+  programs: Pick<ProgramsList, "held">;
   selfSourceDir: string;
   source: () => SelfSourceFacts;
   sourceLocation: Parameters<typeof readSelfSourceAsync>[0];
@@ -270,6 +274,14 @@ export function startHomeFirstmate({
     tasks,
     knowledge,
     scheduler,
+    openSettings: openSettingsLookup({
+      knowledge,
+      scheduler,
+      tasks,
+      repos,
+      devices: () => computers.list(),
+      programs: () => programs.held(),
+    }),
     broadcastEvent,
     selfSourceDir,
     selfSourceFacts: source,

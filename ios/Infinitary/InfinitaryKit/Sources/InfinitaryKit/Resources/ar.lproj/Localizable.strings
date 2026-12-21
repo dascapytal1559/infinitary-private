@@ -1526,6 +1526,8 @@
 "composerHintFeedback" = "%1$@: أخبر صانع Infinitary بمشكلة أو فكرة";
 "composerHintReplaces" = "يستبدل ·";
 "composerHintSendsAsNew" = "يرسل كرسالة جديدة";
+"composerOnScreen" = "على الشاشة: %1$@";
+"composerOnScreenItem" = "على الشاشة: %1$@ · %2$@";
 "composerPictureOpen" = "فتح %1$@";
 "composerPicturePeekHint" = "انقر أو اضغط Enter للفتح";
 "composerPictureTooBig" = "هذه الصورة كبيرة جدًا، لذا لم تُضف. يمكن أن يصل حجم كل صورة إلى %1$@ ميغابايت.";

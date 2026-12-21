@@ -12,6 +12,8 @@
     "one": "{count} line",
     "other": "{count} lines"
   },
+  "composerOnScreen": "On screen: {page}",
+  "composerOnScreenItem": "On screen: {page} · {title}",
   "composerPictureOpen": "Open {name}",
   "composerPicturePeekHint": "Click or Enter to open",
   "composerPictureTooBig": "That picture is too large, so it was not added. Each picture can be up to {max} MB.",

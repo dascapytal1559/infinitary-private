@@ -104,6 +104,44 @@ describe("the project filter on a message", () => {
 
 // INF-4012 piece 2: two versions apart, the first mate there still hears this window's plain
 // words, without the hints about what is on screen, and nothing with pictures leaves.
+// Intent: the approved plan for the captain's "can you see the exact rule … I'm looking at"
+// (docs/composer.md, "What is on screen"): a removed label is off for that message. The
+// journey through the real pages is tests/browser/settings-on-screen.test.tsx.
+describe("the Settings place on a message", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    resetShell();
+  });
+
+  it("keeps a removed label off when the core refuses the message and the draft comes back", async () => {
+    const send = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("not taken"))
+      .mockResolvedValue({ ok: true });
+    vi.stubGlobal("window", { infinitary: { conversation: { send } } });
+    useShellStore.setState({ records: [{ settings: true }] });
+    useShellStore.setState({
+      inputText: "what is running?",
+      onScreen: {
+        page: { section: "knowledge", name: "Knowledge" },
+        item: { section: "knowledge", id: "d:plain-words", title: "Plain words" },
+        removed: null,
+      },
+    });
+    useShellStore.getState().removeOnScreen();
+    useShellStore.getState().submit();
+    await vi.waitFor(() => expect(useShellStore.getState().inputText).toBe("what is running?"));
+    useShellStore.getState().submit();
+    expect(send.mock.calls).toEqual([["what is running?"], ["what is running?"]]);
+
+    useShellStore.getState().setInputText("shorten this rule");
+    useShellStore.getState().submit();
+    expect(send).toHaveBeenLastCalledWith(
+      expect.objectContaining({ settings: { section: "knowledge", item: "d:plain-words" } }),
+    );
+  });
+});
+
 describe("a view reading only", () => {
   afterEach(() => {
     vi.unstubAllGlobals();

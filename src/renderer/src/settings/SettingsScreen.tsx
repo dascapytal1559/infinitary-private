@@ -20,6 +20,7 @@ import { FrameMount } from "../plugins/frames/FrameMount";
 import { orderSettingsSections, pluginHost, useContributions } from "../plugins/host";
 import { FORK_SECTIONS, ForkBadge } from "./forkSettings";
 import { HomeUpdateRow } from "./HomeUpdateRow";
+import { useReportSettingsPage } from "./reportOnScreen";
 import { SettingsFindField } from "./SettingsFindField";
 import { SharingAsk } from "./SharingSection";
 import "./settingsScreen.css";
@@ -183,6 +184,9 @@ export function SettingsScreen({ wholeWindow = false }: { wholeWindow?: boolean 
   const changed = useRef(hasShellPainted());
   const tab = offered.find((section) => section.id === tabId) ?? offered[0];
   if (previousTab.current !== undefined && previousTab.current !== tab?.id) changed.current = true;
+  // Over the whole window Settings covers the message box, so it names nothing there.
+  const inCard = wholeWindow ? undefined : tab;
+  useReportSettingsPage(inCard?.id, inCard?.label);
   const screen = useRef<HTMLDivElement>(null);
   const column = useRef<HTMLDivElement>(null);
   const { restoring, stop: stopRestoring } = useKeptScroll(screen, column);

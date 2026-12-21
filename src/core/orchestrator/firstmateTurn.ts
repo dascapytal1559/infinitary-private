@@ -2,6 +2,7 @@ import type { AttachmentRef } from "@shared/attachments";
 import { type CutOff, isAuthFailureMessage } from "@shared/authFailure";
 import type { TurnFailureReason } from "@shared/diagnostics";
 import { isRunawayProviderError } from "@shared/plainProblem";
+import type { SettingsShow } from "@shared/showActions";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
 import type { TurnOrigin } from "./askCapture";
 import type { ReplyFacts } from "./replyLine";
@@ -138,4 +139,6 @@ export type AcceptedSteer = {
   tagSuggestion?: TagSuggestionFacts;
   /** Where the captain wrote from, kept for parked turns and retries. */
   place?: CaptainInputPlace;
+  /** The Settings place in front as the captain wrote, kept as `place` is. */
+  settings?: SettingsShow;
 };

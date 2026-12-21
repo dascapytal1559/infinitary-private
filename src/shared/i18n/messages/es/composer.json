@@ -13,6 +13,8 @@
     "many": "{count} de líneas",
     "other": "{count} líneas"
   },
+  "composerOnScreen": "En pantalla: {page}",
+  "composerOnScreenItem": "En pantalla: {page} · {title}",
   "composerPictureOpen": "Abrir {name}",
   "composerPicturePeekHint": "Haz clic o pulsa Enter para abrir",
   "composerPictureTooBig": "Esa imagen es demasiado grande, así que no se añadió. Cada imagen puede tener hasta {max} MB.",

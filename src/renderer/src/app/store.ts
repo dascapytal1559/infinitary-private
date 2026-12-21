@@ -35,6 +35,7 @@ import { readCardsAgain } from "./cardsReadAgain";
 import { type ComposerSlice, composerSlice, mainInputHeld, mainSendWaits } from "./composer";
 import { keepWordsByFirstMate } from "./firstMateWords";
 import { followOverlayLending } from "./lendDraft";
+import { NOTHING_ON_SCREEN, type OnScreen } from "./onScreen";
 import { conversationFocus, projectFocus } from "./projectFocus";
 import { mirrorCardAnswers } from "./savedCardAnswers";
 import { isSettingsRecord, settingsShown, shownEntry, withoutKey } from "./stack";
@@ -162,6 +163,8 @@ type ShellCore = {
    * a section that reads its own item keeps it; consumed once by the screen.
    */
   settingsLanding: { section: string; item: string } | null;
+  /** What Settings has in front of the message box (./onScreen). */
+  onScreen: OnScreen;
   /**
    * A card asking for a model account's sign-in: Settings -> Intelligence
    * lands on that account's row, or its provider's Add account chip, in the
@@ -489,6 +492,7 @@ const shellStore: StateCreator<ShellState> = (set, get) => ({
   settingsSection: null,
   settingsItem: null,
   settingsLanding: null,
+  onScreen: NOTHING_ON_SCREEN,
   accountArrival: null,
   pendingUseSavedReset: null,
   pendingUseSavedResets: null,

@@ -22,6 +22,8 @@ export const SETTINGS_SECTION_NAMES = {
   integrations: "Integrations",
   secrets: "Secrets",
   devices: "Devices",
+  "jobs-and-programs": "Programs",
+  fork: "Features",
   observe: "Observe",
 } as const;
 
@@ -41,8 +43,8 @@ export const settingsItemSchema = z
 
 /**
  * The request that opens Settings in the captain's window, a section and
- * what it shows: one shape for a panel's `point.openSettings` and the first
- * mate's `show-settings`.
+ * what it shows: one shape for a panel's `point.openSettings`, the first
+ * mate's `show-settings` and the place a message names as open.
  */
 export const settingsShowSchema = z.strictObject({
   section: settingsSectionSchema,

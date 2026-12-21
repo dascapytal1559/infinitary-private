@@ -41,6 +41,7 @@ import { DirectedLine } from "./DirectedLine";
 import { readTailnets } from "./deviceTailnet";
 import { HomeMoveQuestion, useHomeMove } from "./HomeMove";
 import { ThisComputerAlone } from "./LocalTailscaleRow";
+import { useReportOpenItem } from "./reportOnScreen";
 import { StandbyQuestion, useStandbyViews } from "./Standby";
 import { KeepHomeQuestion } from "./TakeOverSection";
 import { TakeoverAddresses } from "./TakeoverAddresses";
@@ -143,6 +144,12 @@ export function DevicesTabView(
   ].find((id) => id === THIS_ROW || devices.some((device) => device.id === id));
   const selected = devices.find((device) => device.id === (question ?? props.selection));
   const selectedPeer = selected && !localUsers.includes(selected) ? selected : null;
+  useReportOpenItem(
+    "devices",
+    selectedPeer && !given.remoteOff
+      ? { id: selectedPeer.id, title: wordedDeviceLabel(selectedPeer) }
+      : null,
+  );
   const inspector = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
   // The row whose ⋯ opened the question: a rename redraws that ⋯ under a new label.

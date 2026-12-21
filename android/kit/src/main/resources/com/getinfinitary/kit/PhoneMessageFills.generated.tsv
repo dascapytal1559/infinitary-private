@@ -1599,6 +1599,8 @@ composerHintFeedback	command
 composerHintReplaces		
 composerHintSendsAsNew		
 composerLines	count	count
+composerOnScreen	page	
+composerOnScreenItem	page,title	
 composerPictureOpen	name	
 composerPicturePeekHint		
 composerPictureTooBig	max	

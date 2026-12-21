@@ -210,6 +210,7 @@ import type {
   SecretsView,
 } from "./secrets";
 import type { SharingAskAnswer, SharingChannel, SharingPreview, SharingView } from "./sharing";
+import type { SettingsShow } from "./showActions";
 import type { DeviceSignInEvent, DeviceSignIns } from "./signIns";
 import type { StandbyReady, StandbyViews } from "./standby";
 import type { SummaryPoint, SummaryPointView } from "./summaryPoint";
@@ -369,6 +370,7 @@ export type FirstmateApi = {
             visibleCardId?: string;
             taskId?: string;
             pastCardId?: string;
+            settings?: SettingsShow;
             focusedProjectId?: string;
             allProjects?: true;
             replaces?: string;

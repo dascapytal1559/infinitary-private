@@ -336,6 +336,10 @@ export function setup(
     >[0]["completionPresentation"];
     crewSource?: ConstructorParameters<typeof CrewSupervisor>[0]["source"];
     captainPlaces?: ConstructorParameters<typeof CrewSupervisor>[0]["captainPlaces"];
+    /** The names of what Settings can have open, read from this setup's knowledge. */
+    openSettings?: (
+      knowledge: KnowledgeService,
+    ) => ConstructorParameters<typeof FirstmateAgent>[0]["openSettings"];
     /** A task's run waiting in its computer's heavy-run line, as a fresh reading gives it. */
     lineRun?: ConstructorParameters<typeof CrewSupervisor>[0]["lineRun"];
     failCreate?: string;
@@ -523,6 +527,9 @@ export function setup(
       supervisor,
       tasks,
       ...(knowledge ? { knowledge } : {}),
+      ...(knowledge && options.openSettings
+        ? { openSettings: options.openSettings(knowledge) }
+        : {}),
       ...(options.scheduler ? { scheduler: options.scheduler } : {}),
       ...(options.forges ? { forges: options.forges } : {}),
       ...(options.platform ? { platform: options.platform } : {}),

@@ -21,6 +21,7 @@ import { useLitTaskId } from "../plugins/point/litTask";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
 import { DirectionEditor, DirectionRetire } from "./KnowledgeDirectionEditor";
 import { KnowledgeSplitDivider } from "./KnowledgeSplitDivider";
+import { useKnowledgeOnScreen } from "./knowledgeOnScreen";
 import {
   DEFAULT_KNOWLEDGE_LIST_SHARE,
   knowledgeSplitCssValue,
@@ -71,17 +72,24 @@ export function KnowledgeTab() {
     if (data) setArrival((current) => ({ revision: current.revision + 1, data }));
   }, [item]);
 
+  const [editing, setEditing] = useState<Editing | null>(null);
+  const page = useRef<HTMLDivElement>(null);
+  const keep = useKnowledgeOnScreen({
+    reads,
+    page,
+    born: KEPT,
+    editing: editing?.mode === "edit" ? editing.note : (editing?.mode ?? null),
+  });
   const card = useMemo<PanelCard>(
     () => ({
       id: "settings",
       data: arrival.data,
       revision: arrival.revision,
       kept: KEPT,
-      keep: async () => {},
+      keep,
     }),
-    [arrival],
+    [arrival, keep],
   );
-  const page = useRef<HTMLDivElement>(null);
   const point = useMemo(
     () =>
       panelPoint("knowledge", {
@@ -99,7 +107,6 @@ export function KnowledgeTab() {
     [litTaskId],
   );
 
-  const [editing, setEditing] = useState<Editing | null>(null);
   // The button that opened the editor, focused again once it closes: Save,
   // Cancel and Escape take the editor's controls away, and Settings has no
   // lost-focus landing, so focus would rest on the page's body. A control the
