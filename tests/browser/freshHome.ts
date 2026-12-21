@@ -150,6 +150,9 @@ function homeAnswers({ plain, asked }: FreshHomeAnswers): Answers {
     // The computer's own Light, as main reads a Mac left on its default appearance, which
     // writes no AppleInterfaceStyle (src/main/systemMode.ts); Settings → Appearance asks it.
     "inf:window:system-mode": { mode: "light" },
+    // macOS refuses none of this app's notifications, as main answers in every isolated run
+    // (src/main/host/darwinNotificationSettings.ts); Settings → General asks it.
+    "inf:app:notifications-refused": { refused: false },
     // The card a notification's click asked the window to open: none, as nothing was clicked.
     "inf:cards:take-notified": { cardId: null },
     // A frame's document is served over the shell's own scheme, which a page
