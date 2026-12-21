@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import type { Core } from "@core/index";
 import { seedTask } from "@core/tasks/seedTask";
 
@@ -66,9 +65,8 @@ export async function openCatchUpBoard(core: Core, opened: string[]) {
       while (core.services.tasks.get(`phone-catch-up-board-${page}`));
       opened.push(
         seedTask(core.services.tasks, {
-          // Unique on a home that opens this board again: the closed rows of the last one stay.
-          id: `phone-catch-up-board-${randomUUID()}`,
-          title: `Log the harbour's tide marks and moorings for the season, page ${opened.length + 1}`,
+          id: `phone-catch-up-board-${page}`,
+          title: `Log the harbour's tide marks and moorings for the season, page ${page}`,
           status: "queued",
           startPolicy: "on-request",
         }).id,
@@ -115,9 +113,9 @@ export async function awayTraffic(core: Core, home: CatchUpHome) {
       ids.push(id);
       await home.until(() => pushed.has(id));
     }
-    for (const title of ["The pilot boat came in", "The tide turned"]) {
+    for (const [n, title] of ["The pilot boat came in", "The tide turned"].entries()) {
       const card = core.services.supervisor.addFirstmateCard({
-        id: `phone-away-${randomUUID()}`,
+        id: `phone-away-${n}`,
         title,
         body: `<p>${title} while you were away.</p>`,
         actions: [],
