@@ -109,7 +109,7 @@ extension PhoneJourney {
     }
 
     private func turnOnSwipeToDecide() {
-        tapOnPhone(app.buttons["phone-settings"])
+        openSettingsList()
         showThisPhoneSide()
         let appearance = app.buttons["phone-settings-appearance"]
         XCTAssertTrue(appearance.waitForPresence(timeout: 10), app.debugDescription)
