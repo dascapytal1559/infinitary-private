@@ -32,6 +32,7 @@ import {
 } from "../../core/secrets/approvals";
 import {
   type ApproverKey,
+  type ApproverNeed,
   type ApproverSigner,
   type HeldApproverKey,
   type MacApproverHost,
@@ -39,6 +40,7 @@ import {
   readApproverKey,
 } from "../../core/secrets/approverKey";
 import type { SecretCustody } from "../../core/secrets/custody";
+import { needOffer } from "../../core/secrets/enrollment";
 
 /**
  * A Mac's signer: its P-256 key read once from its custody, made and kept
@@ -62,6 +64,7 @@ export function softwareSigner(
     key ? { device: key.device, publicKey: key.publicKey } : key;
   return {
     kind: "mac",
+    needs: async () => ((await authentication.lacksSensor?.()) ? "touch-id" : undefined),
     read: async () => shown(await read()),
     make: async () => {
       const made = await makeApproverKey(custody);
@@ -135,7 +138,7 @@ export class MacApprover {
   private signing: ApproverSigner | undefined;
   private touchIdSigning: ApproverSigner | undefined;
   /** What this computer said it lacks before it can keep a key, as its last read found. */
-  private lacks: "windows-hello" | undefined;
+  private lacks: ApproverNeed | undefined;
   /**
    * The person declined making a key, or it failed: no push asks again until
    * the home asks anew, or the window leaves the front (`left`) and comes back.
@@ -201,8 +204,8 @@ export class MacApprover {
 
   /**
    * The window came to the front or left it: back after leaving since a
-   * decline, a key is asked for again, and a PC that lacked Windows Hello
-   * reads again whether it is set up now.
+   * decline, a key is asked for again, and a PC that lacked Windows Hello, or
+   * a Mac that lacked Touch ID, reads again whether it has it now.
    */
   front(inFront: boolean): void {
     if (!inFront) {
@@ -231,22 +234,22 @@ export class MacApprover {
         { device },
       ])) as SecretApprovals;
       this.bringing(approvals);
-      this.standing(
-        !!existing && approvals.device?.key === existing.publicKey,
-        approvals.formats?.includes(ROWS_DECISION_TASK) === true,
-      );
-      const lacks = existing ? undefined : await this.signer()?.needs?.();
+      const enrolled = !!existing && approvals.device?.key === existing.publicKey;
+      this.standing(enrolled, approvals.formats?.includes(ROWS_DECISION_TASK) === true);
+      // A key kept from before the home asked anew is offered only where it can still sign.
+      const lacks = enrolled ? undefined : await this.signer()?.needs?.();
       if (lacks !== this.lacks) {
         this.lacks = lacks;
         this.options.changed?.();
       }
       if (!approvals.asked) this.declined = false;
       if (!approvals.asked || approvals.offered) return;
-      if (approvals.device && approvals.device.key === existing?.publicKey) return;
+      if (enrolled) return;
       const label = (await this.options.label()).slice(0, 64);
-      // A PC without Windows Hello keeps no key and never falls back to a password; its row says so.
+      // A PC without Windows Hello, or a Mac without Touch ID, keeps no key
+      // and never falls back to a password; its row says so.
       if (lacks) {
-        await this.options.invoke("inf:secrets:enroll", [{ device, label, cannot: lacks }]);
+        await this.options.invoke("inf:secrets:enroll", [{ device, label, ...needOffer(lacks) }]);
         return;
       }
       if (this.declined) return;
@@ -416,9 +419,9 @@ export class MacApprover {
   private notApproving(home: string): string {
     if (this.approvers?.length) return SECRET_MAC_WORDS.homeCannotConfirm(home, this.approvers);
     if (!this.approver()) return SECRET_MAC_WORDS.cannotApprove(home);
-    return this.lacks === "windows-hello"
-      ? SECRET_PC_WORDS.noHello(home)
-      : this.words().notSetUp(home);
+    if (this.lacks === "windows-hello") return SECRET_PC_WORDS.noHello(home);
+    if (this.lacks === "touch-id") return SECRET_MAC_WORDS.noTouchId(home);
+    return this.words().notSetUp(home);
   }
 
   /**

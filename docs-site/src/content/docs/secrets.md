@@ -149,6 +149,7 @@ A decision that always allows a run, or allows it for 10 minutes, is made only o
 A Mac that controls your first mate from elsewhere can approve uses too, set up the same way from its row.
 So can a Windows PC, with Windows Hello for each Allow.
 If Windows Hello is not set up on that PC, its row says to set it up there first; your Windows password never approves in its place.
+If a Mac has no Touch ID sensor, its row says it needs Touch ID before it can approve.
 
 To stop, turn the switch off, or choose **Stop approvals** under **Approving devices** in **Access, history & recovery**.
 

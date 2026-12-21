@@ -133653,6 +133653,10 @@
                 "enum": [
                   "windows-hello"
                 ]
+              },
+              "needsTouchId": {
+                "type": "boolean",
+                "const": true
               }
             },
             "required": [
@@ -135132,6 +135136,10 @@
                   "enum": [
                     "windows-hello"
                   ]
+                },
+                "needsTouchId": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [
@@ -136127,6 +136135,10 @@
                   "enum": [
                     "windows-hello"
                   ]
+                },
+                "needsTouchId": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [
@@ -137604,6 +137616,10 @@
                   "enum": [
                     "windows-hello"
                   ]
+                },
+                "needsTouchId": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [

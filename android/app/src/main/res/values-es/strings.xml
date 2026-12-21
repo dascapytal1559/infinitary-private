@@ -5671,6 +5671,7 @@
     <string name="secretsBringPicks">Marca cada secreto que quieras traer</string>
     <string name="secretsBringReplaces">Ya está en Secretos, versión %1$s. Márcalo para reemplazarlo.</string>
     <string name="secretsDeny">Ahora no</string>
+    <string name="secretsDevicesNeedsTouchId">%1$s necesita Touch ID para poder aprobar. En una Mac con chip de Apple, enlaza un Magic Keyboard con Touch ID.</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s necesita Windows Hello para poder aprobar. En %1$s, configura un PIN, una huella o el reconocimiento facial en Configuración de Windows, Cuentas, Opciones de inicio de sesión.</string>
     <string name="secretsEnrollConfirmHere">El sistema te pedirá que confirmes.</string>
     <string name="secretsEnrollConfirmOn">%2$s no puede confirmar que eres tú, así que confírmalo en %1$s, que pide su propia confirmación.</string>
@@ -5692,6 +5693,7 @@
         <item quantity="other">permitir %1$s usos de Secretos para sus tareas en %2$s</item>
     </plurals>
     <string name="secretsMacHomeCannotConfirm">%2$s no puede confirmar que eres tú, así que permite este uso en %1$s.</string>
+    <string name="secretsMacNoTouchId">Esta Mac no puede aprobar usos de secretos hasta que tenga Touch ID. En una Mac con chip de Apple, enlaza un Magic Keyboard con Touch ID, o permite este uso en %1$s.</string>
     <string name="secretsMacSaveOnHomeTask">Guarda una decisión en %1$s. Esta computadora solo puede permitir esta vez o para esta tarea.</string>
     <string name="secretsMoveReasonApprovers">Mudar los Secretos y los dispositivos que aprueban de tu primer oficial a %1$s, sellados para que solo %1$s pueda abrirlos.</string>
     <string name="secretsMoveReplaceReason">Usar los Secretos que tu primer oficial trajo de su computadora anterior, reemplazar los valores guardados en esta computadora, restablecer todos los permisos guardados y conservar los dispositivos que aprueban que trajo.</string>

@@ -17,7 +17,7 @@ source:
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#approve-from-your-phone":
-    "bc9823f685084f63"
+    "ddde47f5f820073b"
   "#move-secrets-from-another-tool":
     "7d70b65ca7f3fe05"
   "#keys-for-your-integrations":
@@ -182,6 +182,7 @@ Infinitary 為自己而不是為船員提出的請求，會保留自己的卡片
 從別處控制大副的 Mac 也可以核准使用，從它那一列用同樣的方式設定。
 Windows PC 也可以，每次允許都用 Windows Hello。
 如果那台 PC 上沒有設定 Windows Hello，它那一列會提示你先在那裡設定；你的 Windows 密碼絕不會代替它核准。
+如果某台 Mac 沒有 Touch ID 感應器，它那一列會說明它需要有 Touch ID 才能核准。
 
 想停止，就關閉開關，或在 **存取、歷史紀錄與復原** 的 **核准裝置** 底下選擇 **停止核准**。
 

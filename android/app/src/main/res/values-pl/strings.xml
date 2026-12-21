@@ -5870,6 +5870,7 @@
     <string name="secretsBringPicks">Zaznacz każdy sekret do przeniesienia</string>
     <string name="secretsBringReplaces">Już jest w Sekretach, wersja %1$s. Zaznacz, aby go zastąpić.</string>
     <string name="secretsDeny">Nie teraz</string>
+    <string name="secretsDevicesNeedsTouchId">Komputer %1$s wymaga Touch ID, zanim będzie mógł zatwierdzać. Na Macu z czipem Apple sparuj Magic Keyboard z Touch ID.</string>
     <string name="secretsDevicesNeedsWindowsHello">Komputer %1$s wymaga Windows Hello, zanim będzie mógł zatwierdzać. Na komputerze %1$s skonfiguruj PIN, odcisk palca lub twarz w Ustawieniach systemu Windows: Konta, Opcje logowania.</string>
     <string name="secretsEnrollConfirmHere">System poprosi cię o potwierdzenie.</string>
     <string name="secretsEnrollConfirmOn">%2$s nie może potwierdzić, że to ty, więc potwierdź to na komputerze %1$s, który poprosi o własne potwierdzenie.</string>
@@ -5893,6 +5894,7 @@
         <item quantity="other">zezwolić na %1$s użycia sekretów w ich zadaniach na komputerze %2$s</item>
     </plurals>
     <string name="secretsMacHomeCannotConfirm">Komputer %2$s nie może potwierdzić, że to ty, więc zezwól na to użycie tutaj: %1$s.</string>
+    <string name="secretsMacNoTouchId">Ten Mac nie może zatwierdzać użyć sekretów, dopóki nie będzie miał Touch ID. Na Macu z czipem Apple sparuj Magic Keyboard z Touch ID albo zezwól na to użycie na komputerze %1$s.</string>
     <string name="secretsMacSaveOnHomeTask">Decyzję zapiszesz na komputerze %1$s. Ten komputer może zezwolić tylko tym razem albo dla tego zadania.</string>
     <string name="secretsMoveReasonApprovers">Przenieś Sekrety twojego pierwszego oficera i zatwierdzające urządzenia na urządzenie %1$s, zapieczętowane tak, aby mogło je otworzyć tylko urządzenie %1$s.</string>
     <string name="secretsMoveReplaceReason">Użyj Sekretów, które twój pierwszy oficer przyniósł z poprzedniego komputera, zastąp wartości zapisane na tym komputerze, zresetuj wszystkie zapisane uprawnienia i zachowaj zatwierdzające urządzenia, które przyniósł.</string>

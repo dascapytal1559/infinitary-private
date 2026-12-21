@@ -5870,6 +5870,7 @@
     <string name="secretsBringPicks">Отметьте секреты, которые нужно перенести</string>
     <string name="secretsBringReplaces">Уже есть в Секретах, версия %1$s. Отметьте, чтобы заменить.</string>
     <string name="secretsDeny">Не сейчас</string>
+    <string name="secretsDevicesNeedsTouchId">%1$s сможет одобрять только с Touch ID. На Mac с чипом Apple подключите Magic Keyboard с Touch ID.</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s сможет одобрять только после настройки Windows Hello. На %1$s настройте PIN-код, отпечаток пальца или распознавание лица в разделе Параметры Windows → Учётные записи → Варианты входа.</string>
     <string name="secretsEnrollConfirmHere">Система попросит подтвердить.</string>
     <string name="secretsEnrollConfirmOn">%2$s не может подтвердить, что это вы, поэтому подтвердите это на %1$s: он запросит собственное подтверждение.</string>
@@ -5893,6 +5894,7 @@
         <item quantity="other">разрешить %1$s использования Секретов для их задач на компьютере %2$s</item>
     </plurals>
     <string name="secretsMacHomeCannotConfirm">%2$s не может подтвердить, что это вы, поэтому разрешите это использование на %1$s.</string>
+    <string name="secretsMacNoTouchId">Этот Mac не может одобрять использование секретов, пока у него нет Touch ID. На Mac с чипом Apple подключите Magic Keyboard с Touch ID или разрешите это использование на %1$s.</string>
     <string name="secretsMacSaveOnHomeTask">Сохраните решение на %1$s. Этот компьютер может разрешить только в этот раз или для этой задачи.</string>
     <string name="secretsMoveReasonApprovers">Перенести Секреты вашего старпома и устройства, одобряющие их использование, на устройство %1$s в запечатанном виде, чтобы открыть их могло только устройство %1$s.</string>
     <string name="secretsMoveReplaceReason">Использовать Секреты, которые старпом принёс с прежнего компьютера, заменить значения, сохранённые на этом компьютере, сбросить все сохранённые разрешения и оставить одобряющие устройства, которые он принёс.</string>

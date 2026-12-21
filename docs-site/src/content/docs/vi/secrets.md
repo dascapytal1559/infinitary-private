@@ -17,7 +17,7 @@ source:
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#approve-from-your-phone":
-    "bc9823f685084f63"
+    "ddde47f5f820073b"
   "#move-secrets-from-another-tool":
     "7d70b65ca7f3fe05"
   "#keys-for-your-integrations":
@@ -182,6 +182,7 @@ Quyết định luôn cho phép một lần chạy, hoặc cho phép nó trong 1
 Một máy Mac điều khiển thuyền phó của bạn từ nơi khác cũng có thể duyệt các lần dùng, được thiết lập theo cùng cách từ hàng của nó.
 Một PC Windows cũng vậy, với Windows Hello cho mỗi lần Cho phép.
 Nếu Windows Hello chưa được thiết lập trên PC đó, hàng của nó sẽ bảo bạn thiết lập ở đó trước; mật khẩu Windows của bạn không bao giờ duyệt thay cho nó.
+Nếu máy Mac không có cảm biến Touch ID, hàng của nó sẽ cho biết nó cần Touch ID thì mới duyệt được.
 
 Để dừng, hãy tắt công tắc, hoặc chọn **Dừng duyệt** bên dưới **Thiết bị duyệt** trong **Quyền truy cập, lịch sử & khôi phục**.
 

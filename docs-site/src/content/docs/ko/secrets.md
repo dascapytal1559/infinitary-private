@@ -17,7 +17,7 @@ source:
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#approve-from-your-phone":
-    "bc9823f685084f63"
+    "ddde47f5f820073b"
   "#move-secrets-from-another-tool":
     "7d70b65ca7f3fe05"
   "#keys-for-your-integrations":
@@ -182,6 +182,7 @@ Infinitary가 이전 버전인 기기는 한 번 누를 때마다 체크된 실�
 다른 곳에서 일등항해사를 다루는 Mac도 그 줄에서 같은 방식으로 설정하면 사용을 승인할 수 있어요.
 Windows PC도 그렇게 할 수 있으며, 허용할 때마다 Windows Hello를 사용해요.
 그 PC에 Windows Hello가 설정되어 있지 않으면 그 줄에 먼저 그곳에서 설정하라고 나오고, Windows 암호가 대신 승인하는 일은 없어요.
+Mac에 Touch ID 센서가 없으면 승인하려면 Touch ID가 필요하다고 그 줄에 나와요.
 
 그만하려면 스위치를 끄거나, **접근, 기록 및 복구**의 **승인하는 기기** 아래에서 **승인 중지**를 고르세요.
 

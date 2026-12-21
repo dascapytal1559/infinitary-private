@@ -113,8 +113,9 @@ export type NativeApprover = MacApproverHost;
  * as Secrets are. A Mac's needs Touch ID or the password to confirm the
  * person, and Touch ID alone on a Mac with no sensor, as its Secrets do: there
  * the login password, which a program can hold, would sign for another
- * computer's asks. A Windows PC's key is Windows Hello's, and where Windows
- * Hello is not set up the PC keeps none and says so.
+ * computer's asks, so that Mac keeps no key and says it needs Touch ID. A
+ * Windows PC's key is Windows Hello's, and where Windows Hello is not set up
+ * the PC keeps none and says so.
  */
 export function nativeApprover(input: {
   platform: NodeJS.Platform;

@@ -4673,6 +4673,7 @@
 "secretsBringPicks" = "Marca cada secreto que quieras traer";
 "secretsBringReplaces" = "Ya está en Secretos, versión %1$@. Márcalo para reemplazarlo.";
 "secretsDeny" = "Ahora no";
+"secretsDevicesNeedsTouchId" = "%1$@ necesita Touch ID para poder aprobar. En una Mac con chip de Apple, enlaza un Magic Keyboard con Touch ID.";
 "secretsDevicesNeedsWindowsHello" = "%1$@ necesita Windows Hello para poder aprobar. En %1$@, configura un PIN, una huella o el reconocimiento facial en Configuración de Windows, Cuentas, Opciones de inicio de sesión.";
 "secretsEnrollConfirmHere" = "El sistema te pedirá que confirmes.";
 "secretsEnrollConfirmOn" = "%2$@ no puede confirmar que eres tú, así que confírmalo en %1$@, que pide su propia confirmación.";
@@ -4684,6 +4685,7 @@
 "secretsKeySaveTitle" = "Guardar la clave de recuperación aparte";
 "secretsMacConfirmBring" = "dar claves guardadas a un programa una vez para traer secretos en %1$@";
 "secretsMacHomeCannotConfirm" = "%2$@ no puede confirmar que eres tú, así que permite este uso en %1$@.";
+"secretsMacNoTouchId" = "Esta Mac no puede aprobar usos de secretos hasta que tenga Touch ID. En una Mac con chip de Apple, enlaza un Magic Keyboard con Touch ID, o permite este uso en %1$@.";
 "secretsMacSaveOnHomeTask" = "Guarda una decisión en %1$@. Esta computadora solo puede permitir esta vez o para esta tarea.";
 "secretsMoveReasonApprovers" = "Mudar los Secretos y los dispositivos que aprueban de tu primer oficial a %1$@, sellados para que solo %1$@ pueda abrirlos.";
 "secretsMoveReplaceReason" = "Usar los Secretos que tu primer oficial trajo de su computadora anterior, reemplazar los valores guardados en esta computadora, restablecer todos los permisos guardados y conservar los dispositivos que aprueban que trajo.";

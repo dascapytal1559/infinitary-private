@@ -4673,6 +4673,7 @@
 "secretsBringPicks" = "取り込むシークレットにチェックを入れてください";
 "secretsBringReplaces" = "すでにシークレットにあります（バージョン %1$@）。置き換えるにはチェックを入れてください。";
 "secretsDeny" = "今はしない";
+"secretsDevicesNeedsTouchId" = "%1$@で承認するには Touch ID が必要です。Appleシリコン搭載の Mac なら、Touch ID 搭載 Magic Keyboard をペアリングしてください。";
 "secretsDevicesNeedsWindowsHello" = "%1$@で承認するには Windows Hello が必要です。%1$@の Windows の設定、アカウント、サインイン オプションで、PIN、指紋、または顔認証を設定してください。";
 "secretsEnrollConfirmHere" = "システムが確認を求めます。";
 "secretsEnrollConfirmOn" = "%2$@ ではご本人の確認ができません。%1$@ で確認してください。%1$@ が自身の確認を求めます。";
@@ -4684,6 +4685,7 @@
 "secretsKeySaveTitle" = "アーカイブとは別の復元キーを保存";
 "secretsMacConfirmBring" = "%1$@ でシークレットを取り込むため、保管中のキーをプログラムに一度だけ渡す";
 "secretsMacHomeCannotConfirm" = "%2$@ ではご本人の確認ができません。%1$@ でこの使用を許可してください。";
+"secretsMacNoTouchId" = "この Mac は Touch ID が使えるようになるまで、シークレットの使用を承認できません。Appleシリコン搭載の Mac なら Touch ID 搭載 Magic Keyboard をペアリングするか、%1$@でこの使用を許可してください。";
 "secretsMacSaveOnHomeTask" = "%1$@で決定を保存してください。このコンピューターで許可できるのは今回のみか、このタスクでの許可です。";
 "secretsMoveReasonApprovers" = "一等航海士のシークレットと承認するデバイスを %1$@ へ移し、%1$@ だけが開けるように封をします。";
 "secretsMoveReplaceReason" = "一等航海士が以前のコンピューターから持ってきたシークレットを使い、このコンピューターに保存された値を置き換え、保存されたすべての許可をリセットし、持ってきた承認するデバイスを残します。";

@@ -223,6 +223,12 @@ export const secretPhoneSetupSchema = z.strictObject({
    * up on that Windows PC. Absent from an older home.
    */
   needs: z.enum(["windows-hello"]).optional(),
+  /**
+   * The same, for a Mac with no Touch ID sensor
+   * (`secret-approver-touch-id.md`). A field of its own, since a new member
+   * of `needs` would break the contract's major.
+   */
+  needsTouchId: z.literal(true).optional(),
 });
 /**
  * The one question Settings asks on the row it is about (docs/secrets.md,
@@ -642,11 +648,18 @@ export const secretEnrollInputSchema = z
      * Windows Hello is not set up, so its row says to set it up.
      */
     cannot: z.enum(["windows-hello"]).optional(),
+    /** The same, for a Mac with no Touch ID sensor (`secret-approver-touch-id.md`). */
+    needsTouchId: z.literal(true).optional(),
   })
-  .refine((input) => (input.key === undefined) !== (input.cannot === undefined), {
-    // i18n-exempt: the refused request's error for the program that sent it, never shown
-    message: "An enrollment offers a key or says why it keeps none, never both.",
-  });
+  .refine(
+    (input) =>
+      [input.key, input.cannot, input.needsTouchId].filter((said) => said !== undefined).length ===
+      1,
+    {
+      // i18n-exempt: the refused request's error for the program that sent it, never shown
+      message: "An enrollment offers a key or says why it keeps none, never both.",
+    },
+  );
 /** A phone's decision: an Allow signed by its enrolled key, or a refusal, which needs none. */
 export const secretDecisionInputSchema = z.discriminatedUnion("kind", [
   z.strictObject({
@@ -1104,6 +1117,8 @@ export const SECRET_DEVICE_WORDS = {
   waiting: (name: string) => `Waiting for ${name}. Open Infinitary there to show its code.`,
   /** A Windows PC asked to approve whose Windows Hello is not set up, so it keeps no key. */
   needsWindowsHello: (name: string) => m.secretsDevicesNeedsWindowsHello({ name }),
+  /** A Mac asked to approve that has no Touch ID sensor, so it keeps no key. */
+  needsTouchId: (name: string) => m.secretsDevicesNeedsTouchId({ name }),
   comparing: (name: string) =>
     `${name} offered its key. Check that the card's code matches the one ${name} shows.`,
   compare: "Compare codes",
@@ -1132,6 +1147,8 @@ export const SECRET_MAC_WORDS = {
   code: (code: string) => `This Mac shows the code ${code}.`,
   notSetUp: (home: string) =>
     `This Mac does not approve Secrets uses. To set it up, turn on Approves secret uses on its row in Settings, Devices, then confirm it on ${home}.`,
+  /** A Mac with no Touch ID sensor keeps no key, so it says what it needs. */
+  noTouchId: (home: string) => m.secretsMacNoTouchId({ home }),
   /** Where this window cannot keep an approval key at all, as on Linux. */
   cannotApprove: (home: string) =>
     `This computer cannot approve Secrets uses. Allow this use on ${home}, or on a phone, Mac or Windows PC set up to approve them.`,

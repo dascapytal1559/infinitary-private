@@ -5472,6 +5472,7 @@
     <string name="secretsBringPicks">Tick each secret to bring</string>
     <string name="secretsBringReplaces">Already in Secrets, version %1$s. Tick to replace it.</string>
     <string name="secretsDeny">Not now</string>
+    <string name="secretsDevicesNeedsTouchId">%1$s needs Touch ID before it can approve. On a Mac with Apple silicon, pair a Magic Keyboard with Touch ID.</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s needs Windows Hello before it can approve. On %1$s, set up a PIN, fingerprint or face in Windows Settings, Accounts, Sign-in options.</string>
     <string name="secretsEnrollConfirmHere">The system will ask you to confirm.</string>
     <string name="secretsEnrollConfirmOn">%2$s cannot confirm it is you, so confirm this on %1$s, which asks for its own confirmation.</string>
@@ -5491,6 +5492,7 @@
         <item quantity="other">allow %1$s Secrets uses for their tasks on %2$s</item>
     </plurals>
     <string name="secretsMacHomeCannotConfirm">%2$s cannot confirm it is you, so allow this use on %1$s.</string>
+    <string name="secretsMacNoTouchId">This Mac cannot approve Secrets uses until it has Touch ID. On a Mac with Apple silicon, pair a Magic Keyboard with Touch ID, or allow this use on %1$s.</string>
     <string name="secretsMacSaveOnHomeTask">Save a decision on %1$s. This computer can allow only this time or for this task.</string>
     <string name="secretsMoveReasonApprovers">Move your first mate\'s Secrets and approving devices to %1$s, sealed so only %1$s can open them.</string>
     <string name="secretsMoveReplaceReason">Use the Secrets your first mate brought from its earlier computer, replace this computer\'s stored values, reset all saved permissions and keep the approving devices it brought.</string>

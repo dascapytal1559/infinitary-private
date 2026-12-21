@@ -245,15 +245,30 @@ describe("approving for another computer on a Mac without Touch ID", () => {
     const state = standInMac(mac);
     shutKeychain();
     const { nativeApprover } = await import("./nativeSecrets");
+    const { softwareSigner } = await import("../view/macApprover");
     const host = nativeApprover({
       platform: "darwin",
       choice: { kind: "flavor", flavor: "release", dir: "/nowhere/Infinitary" },
     });
     return {
       authentication: host && "authentication" in host ? host.authentication : undefined,
+      signer:
+        host && "authentication" in host
+          ? softwareSigner(host.custody, host.authentication)
+          : undefined,
       state,
     };
   }
+
+  // Intent: INF-449 - "A Mac with no Touch ID sensor keeps no approval key and
+  // tells the home it needs Touch ID"; a MacBook with its lid closed needs
+  // nothing, and a Magic Keyboard with Touch ID paired later counts at once.
+  it("needs Touch ID only while the Mac has no sensor, lid closed included", async () => {
+    const { signer, state } = await approver({ biometryType: 0, touchIdUsable: false });
+    expect(await signer?.needs?.()).toBe("touch-id");
+    state.biometryType = 1;
+    expect(await signer?.needs?.()).toBeUndefined();
+  });
 
   // Intent: INF-421 - a Mac's window signs Allows for another computer's asks,
   // and on a Mac with no sensor the login password alone signed them; there it
