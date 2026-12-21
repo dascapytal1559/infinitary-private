@@ -31,7 +31,7 @@ source:
   "#signed-in-sites":
     "3555cb855578838e"
   "#when-your-first-mate-moves":
-    "0d575ffb43c79501"
+    "b5b912a3daf7c011"
 title: Bí mật
 description: Giữ các mật khẩu và khóa mà thủy thủ đoàn của bạn cần, cho phép từng lần dùng trên một thẻ và xem những gì đã dùng chúng.
 ---
@@ -282,7 +282,7 @@ Xem [Trình duyệt của thủy thủ đoàn](/vi/the-crews-browser/#signed-in-
 ## Khi thuyền phó của bạn chuyển đi {#when-your-first-mate-moves}
 
 Khi thuyền phó của bạn chuyển sang một máy tính khác, các bí mật của bạn đi cùng.
-Nhấn **Chuyển ngay** và xác nhận một lần trên máy tính nó rời đi: trên Mac bằng Touch ID hoặc mật khẩu của bạn, trên Linux bằng mật khẩu của bạn, và trên Windows bằng Windows Hello hoặc mật khẩu Windows của bạn. Mac không có cảm biến Touch ID không thể xác nhận đó là bạn, nên khi thuyền phó thứ nhất chuyển đi, bí mật của bạn ở lại máy đó và bạn thêm lại trên máy tính mới.
+Nhấn **Chuyển ngay** và xác nhận một lần trên máy tính nó rời đi: trên Mac bằng Touch ID hoặc mật khẩu của bạn, trên Linux bằng mật khẩu của bạn, và trên Windows bằng Windows Hello hoặc mật khẩu Windows của bạn. Chỉ máy tính mà thuyền phó thứ nhất rời đi mới xác nhận. Nếu đó là Mac không có cảm biến Touch ID, nó không thể xác nhận đó là bạn: bí mật ở lại máy đó và bạn thêm lại trên máy tính mới. Mac không có cảm biến mà thuyền phó thứ nhất chuyển đến vẫn nhận được chúng, nhưng không thể xác nhận một lần dùng, nên hãy cho phép từng lần từ điện thoại hoặc Mac phê duyệt.
 Chúng được chuyển đi ở dạng niêm phong để chỉ máy tính mới mở được, và ở đó không có gì được hỏi.
 Nếu chuỗi khóa của máy tính đó đang khóa khi thuyền phó của bạn khởi động ở đó, một thẻ ở đó sẽ yêu cầu bạn mở khóa và nhấn **Thử lại**.
 Các thiết bị duyệt của bạn cũng đi cùng, và máy Mac mà thuyền phó rời đi sẽ trở thành một trong số đó.

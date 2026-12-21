@@ -31,7 +31,7 @@ source:
   "#signed-in-sites":
     "3555cb855578838e"
   "#when-your-first-mate-moves":
-    "0d575ffb43c79501"
+    "b5b912a3daf7c011"
 title: Secretos
 description: Guarda las contraseñas y claves que necesita tu tripulación, permite cada uso en una tarjeta y mira qué las usó.
 ---
@@ -282,7 +282,7 @@ Consulta [El navegador de la tripulación](/es/the-crews-browser/#signed-in-site
 ## Cuando tu primer oficial se muda {#when-your-first-mate-moves}
 
 Cuando tu primer oficial se muda a otra computadora, tus secretos se van con él.
-Pulsa **Mudar ahora** y confirma una vez en la computadora que deja: en una Mac con Touch ID o tu contraseña, en Linux con tu contraseña, y en Windows con Windows Hello o tu contraseña de Windows. Un Mac sin sensor de Touch ID no puede confirmar que eres tú, así que tus secretos se quedan en él cuando tu primer oficial se muda, y los añades de nuevo en el ordenador nuevo.
+Pulsa **Mudar ahora** y confirma una vez en la computadora que deja: en una Mac con Touch ID o tu contraseña, en Linux con tu contraseña, y en Windows con Windows Hello o tu contraseña de Windows. Solo confirma el ordenador que tu primer oficial deja. Si es un Mac sin sensor de Touch ID, no puede confirmar que eres tú: tus secretos se quedan en él y los añades de nuevo en el ordenador nuevo. Un Mac sin sensor al que se muda tu primer oficial sí los recibe, pero no puede confirmar un uso, así que permite cada uno desde un teléfono o un Mac que apruebe.
 Pasan sellados para que solo la nueva computadora pueda abrirlos, y ahí no se pregunta nada.
 Si el llavero de esa computadora está bloqueado cuando tu primer oficial arranca ahí, una tarjeta ahí te pide desbloquearlo y pulsar **Volver a intentar**.
 Tus dispositivos que aprueban se mudan también, y una Mac que deja tu primer oficial pasa a ser uno de ellos.

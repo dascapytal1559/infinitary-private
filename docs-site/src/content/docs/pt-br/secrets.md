@@ -31,7 +31,7 @@ source:
   "#signed-in-sites":
     "3555cb855578838e"
   "#when-your-first-mate-moves":
-    "0d575ffb43c79501"
+    "b5b912a3daf7c011"
 title: Segredos
 description: Guarde as senhas e chaves de que sua tripulação precisa, permita cada uso em um cartão e veja o que as usou.
 ---
@@ -282,7 +282,7 @@ Veja [O navegador da tripulação](/pt-br/the-crews-browser/#signed-in-sites).
 ## Quando seu imediato muda de computador {#when-your-first-mate-moves}
 
 Quando seu imediato muda para outro computador, seus segredos vão junto.
-Pressione **Mudar agora** e confirme uma vez no computador que ele deixa: no Mac com Touch ID ou sua senha, no Linux com sua senha, e no Windows com o Windows Hello ou sua senha do Windows. Um Mac sem sensor de Touch ID não pode confirmar que é você, então seus segredos ficam nele quando o primeiro imediato se muda, e você os adiciona de novo no computador novo.
+Pressione **Mudar agora** e confirme uma vez no computador que ele deixa: no Mac com Touch ID ou sua senha, no Linux com sua senha, e no Windows com o Windows Hello ou sua senha do Windows. Só confirma o computador que o primeiro imediato deixa. Se for um Mac sem sensor de Touch ID, ele não pode confirmar que é você: seus segredos ficam nele e você os adiciona de novo no computador novo. Um Mac sem sensor para o qual o primeiro imediato se muda ainda os recebe, mas não pode confirmar um uso, então permita cada um a partir de um telefone ou Mac que aprove.
 Eles passam selados para que só o novo computador possa abri-los, e nada é perguntado lá.
 Se o chaveiro desse computador estiver bloqueado quando seu imediato começar lá, um cartão lá pede que você o desbloqueie e toque em **Tentar de novo**.
 Seus dispositivos que aprovam vão junto, e um Mac que seu imediato deixa passa a ser um deles.

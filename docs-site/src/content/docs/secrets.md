@@ -249,7 +249,7 @@ See [The crew's browser](/the-crews-browser/#signed-in-sites).
 ## When your first mate moves
 
 When your first mate moves to another computer, your secrets go along.
-Press **Move now** and confirm once on the computer it leaves: on a Mac with Touch ID or your password, on Linux with your password, and on Windows with Windows Hello or your Windows password. A Mac with no Touch ID sensor cannot confirm you, so your secrets stay on it when your first mate moves, and you add them again on the new computer.
+Press **Move now** and confirm once on the computer it leaves: on a Mac with Touch ID or your password, on Linux with your password, and on Windows with Windows Hello or your Windows password. Only the computer your first mate leaves confirms. If it is a Mac with no Touch ID sensor, it cannot confirm you, so your secrets stay on it and you add them again on the new computer. A Mac with no sensor that your first mate moves to still takes them, but it cannot confirm a use, so allow each one from an approving phone or Mac.
 They cross sealed so only the new computer can open them, and nothing is asked there.
 If that computer's keychain is locked when your first mate starts there, a card there asks you to unlock it and press **Try again**.
 Your approving devices go along too, and a Mac your first mate leaves becomes one of them.

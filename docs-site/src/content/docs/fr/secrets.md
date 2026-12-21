@@ -31,7 +31,7 @@ source:
   "#signed-in-sites":
     "3555cb855578838e"
   "#when-your-first-mate-moves":
-    "0d575ffb43c79501"
+    "b5b912a3daf7c011"
 title: Secrets
 description: Gardez les mots de passe et les clés dont votre équipage a besoin, autorisez chaque utilisation sur une carte et voyez ce qui les a utilisés.
 ---
@@ -282,7 +282,7 @@ Voir [Le navigateur de l’équipage](/fr/the-crews-browser/#signed-in-sites).
 ## Quand votre second déménage {#when-your-first-mate-moves}
 
 Quand votre second déménage sur un autre ordinateur, vos secrets partent avec lui.
-Appuyez sur **Déplacer maintenant** et confirmez une fois sur l’ordinateur qu’il quitte : sur un Mac avec Touch ID ou votre mot de passe, sous Linux avec votre mot de passe, et sous Windows avec Windows Hello ou votre mot de passe Windows. Un Mac sans capteur Touch ID ne peut pas confirmer que c'est vous : vos secrets y restent quand votre premier officier déménage, et vous les ajoutez de nouveau sur le nouvel ordinateur.
+Appuyez sur **Déplacer maintenant** et confirmez une fois sur l’ordinateur qu’il quitte : sur un Mac avec Touch ID ou votre mot de passe, sous Linux avec votre mot de passe, et sous Windows avec Windows Hello ou votre mot de passe Windows. Seul l'ordinateur que quitte votre premier officier confirme. Si c'est un Mac sans capteur Touch ID, il ne peut pas confirmer que c'est vous : vos secrets y restent et vous les ajoutez de nouveau sur le nouvel ordinateur. Un Mac sans capteur vers lequel déménage votre premier officier les reçoit quand même, mais il ne peut pas confirmer un usage ; autorisez chacun depuis un téléphone ou un Mac qui approuve.
 Ils passent scellés pour que seul le nouvel ordinateur puisse les ouvrir, et rien n’est demandé là-bas.
 Si le trousseau de cet ordinateur est verrouillé quand votre second y démarre, une carte là-bas vous demande de le déverrouiller et d’appuyer sur **Réessayer**.
 Vos appareils qui approuvent suivent aussi, et un Mac que votre second quitte en devient un.

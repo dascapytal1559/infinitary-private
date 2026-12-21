@@ -31,7 +31,7 @@ source:
   "#signed-in-sites":
     "3555cb855578838e"
   "#when-your-first-mate-moves":
-    "0d575ffb43c79501"
+    "b5b912a3daf7c011"
 title: Geheimnisse
 description: Bewahre die Passwörter und Schlüssel auf, die deine Crew braucht, erlaube jede Nutzung auf einer Karte und sieh, was sie genutzt hat.
 ---
@@ -282,7 +282,7 @@ Siehe [Der Browser der Crew](/de/the-crews-browser/#signed-in-sites).
 ## Wenn dein erster Offizier umzieht {#when-your-first-mate-moves}
 
 Wenn dein erster Offizier auf einen anderen Computer umzieht, kommen deine Geheimnisse mit.
-Drücke **Jetzt umziehen** und bestätige einmal auf dem Computer, den er verlässt: auf einem Mac mit Touch ID oder deinem Passwort, unter Linux mit deinem Passwort und unter Windows mit Windows Hello oder deinem Windows-Passwort. Ein Mac ohne Touch-ID-Sensor kann dich nicht bestätigen; seine Geheimnisse bleiben bei einem Umzug deines ersten Offiziers dort, und du fügst sie auf dem neuen Computer neu hinzu.
+Drücke **Jetzt umziehen** und bestätige einmal auf dem Computer, den er verlässt: auf einem Mac mit Touch ID oder deinem Passwort, unter Linux mit deinem Passwort und unter Windows mit Windows Hello oder deinem Windows-Passwort. Nur der Computer, den dein erster Offizier verlässt, bestätigt. Ist das ein Mac ohne Touch-ID-Sensor, kann er dich nicht bestätigen: Deine Geheimnisse bleiben dann dort, und du fügst sie auf dem neuen Computer neu hinzu. Ein Mac ohne Sensor, zu dem dein erster Offizier umzieht, übernimmt sie trotzdem, kann aber keine Nutzung bestätigen; erlaube jede von einem Telefon oder Mac, der Freigaben erteilt.
 Sie gehen versiegelt hinüber, sodass nur der neue Computer sie öffnen kann, und dort wird nichts gefragt.
 Ist der Schlüsselbund dieses Computers gesperrt, wenn dein erster Offizier dort startet, bittet dich eine Karte dort, ihn zu entsperren und **Erneut versuchen** zu drücken.
 Deine freigebenden Geräte ziehen mit, und ein Mac, den dein erster Offizier verlässt, wird eines davon.
