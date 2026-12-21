@@ -1289,12 +1289,15 @@ export class CardThreads {
    * What a line does beyond its words: the captain's message it answers, and
    * what its card waits for (`CardWaits`). A wait needs a captain message
    * behind it - the one this line answers, or, when the first mate carries
-   * one reply out on several cards, a message under another card.
+   * one reply out on several cards, a message under another card. A line
+   * sent with a revision passes it as `revised`: the version the captain
+   * gets back decides whether the card may wait.
    */
   lineFacts(
     caller: CardCaller,
     card: Card,
     line: { answersMessage?: number; interim?: boolean; waitsOn?: readonly string[] },
+    revised: Card = card,
   ): ReturnType<CardThreads["answerFacts"]> {
     const { answersMessage: named, waitsOn } = line;
     if (waitsOn === undefined) return this.answerFacts(card, named);
@@ -1330,7 +1333,7 @@ export class CardThreads {
             : // i18n-exempt: a refusal served only to the author's model
               `the captain's message ${asks} under this card still waits on an answer: name it in answers_message.`,
       };
-    const wait = this.stack.waits.check(card, waitsOn);
+    const wait = this.stack.waits.check(revised, waitsOn);
     if ("refusal" in wait) return wait;
     return {
       facts: {

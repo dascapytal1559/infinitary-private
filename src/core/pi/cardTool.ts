@@ -1128,6 +1128,7 @@ function savedStoryRefusedFields(params: EmitCardParams, note = false): string[]
         "asking",
         "design_only",
         "continues",
+        "waits_on",
       ] as const
     )
       .filter((field) => {
@@ -1136,8 +1137,15 @@ function savedStoryRefusedFields(params: EmitCardParams, note = false): string[]
         return Array.isArray(value) ? value.length > 0 : Boolean(value);
       })
       // The story's own files ride its merge card (`STORY_FILES_RULE`).
-      // i18n-exempt: a refusal served only to the crewmate's model
-      .map((field) => (field === "files" ? "files (name them in the story's files)" : field)),
+      .map((field) =>
+        field === "files"
+          ? // i18n-exempt: a refusal served only to the crewmate's model
+            "files (name them in the story's files)"
+          : field === "waits_on"
+            ? // i18n-exempt: a refusal served only to the crewmate's model
+              "waits_on (a card shown from a saved story never waits for work; send it without waits_on, or withdraw it and show it once that work is done)"
+            : field,
+      ),
   ];
 }
 

@@ -480,6 +480,7 @@ export class CardEmits {
       }
       if (input.waitsOn && !answer)
         throw new Error(`Card refused: ${WAIT_NEEDS_LINE} The card and its thread are unchanged.`);
+      const revised = buildEmittedCard(resolved, input, context, existing.createdAt);
       // The reply ends the captain's question only when it names it.
       const named = answer
         ? this.threads.lineFacts(
@@ -488,6 +489,7 @@ export class CardEmits {
               : { actor: "firstmate" },
             existing,
             input,
+            revised,
           )
         : this.threads.answerFacts(existing, undefined);
       if ("refusal" in named) {
@@ -510,7 +512,6 @@ export class CardEmits {
           `Card refused: the captain's message ${asked.id} under card "${resolved}" waits on your answer, and this reply does not name it, so the card would keep showing them the version they replied under. Call ${appTool("emit_card")} again with the same id and the same card plus answers_message ${asked.id} when the reply answers them, or interim true when it is a progress note and you answer later. The card and its thread are unchanged.`,
         );
       }
-      const revised = buildEmittedCard(resolved, input, context, existing.createdAt);
       // Pinning or unpinning is a change; a host raise above the base
       // priority, which the rebuilt card drops, is not.
       const changed =
