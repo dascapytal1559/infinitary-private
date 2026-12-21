@@ -42,7 +42,7 @@ A failed read says so under Find and leaves the list as it was.
 
 **Keys.**
 Find, the action, the list, the edge and the open entry are the Tab stops, the list one of them.
-↑, ↓, Home and End move through the rows and open each as they go; on a page with one side they only move, and Enter opens.
-↓ in Find goes to the list.
+In the list, ↑, ↓, Home and End move through the rows and open each as they go; on a page with one side they only move, and Enter opens.
+In Find, ↓ goes to the list.
 Esc empties Find, then closes the entry and lands on its row; the next one leaves Settings.
 On the edge ← and → move it 16 px, Home and End go to its limits, and Enter or a double press gives the first width back.

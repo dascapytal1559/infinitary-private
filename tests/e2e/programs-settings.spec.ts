@@ -119,7 +119,7 @@ test("Settings → Programs lists every program, opens one beside the list, and 
       await expect(total).toHaveText(await rows.last().locator("[data-list-name]").innerText());
       await pressKey(rows.last(), "Home");
       await pressKey(rows.first(), "ArrowDown");
-      await expect(total).toHaveText("Screen recordings to the NAS");
+      await expect(total).toHaveText(await rows.nth(1).locator("[data-list-name]").innerText());
     });
 
     await test.step("an open program says how to stop it and offers no stop", async () => {
