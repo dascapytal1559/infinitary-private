@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "crew-shell-package-fetch",
+      "reason": "A check started from a crewmate's shell, such as the phone check, fetches public packages straight from their host; nothing in the app changes for a person using it."
+    }
+  ]
+}

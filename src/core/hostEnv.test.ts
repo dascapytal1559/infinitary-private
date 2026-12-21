@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { realpath } from "node:fs/promises";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import {
   captureLoginPath,
@@ -426,5 +426,33 @@ describe("hostEnv (no repository chosen by whoever started the app)", () => {
         else process.env[name] = value;
       }
     }
+  });
+});
+
+/**
+ * INF-450: the phone check, started from a crewmate's shell, could not fetch
+ * Apple's public Swift packages. The settings are the ones such a shell
+ * carries, after one the person set themselves.
+ */
+describe("hostEnv (a script started from a crewmate's shell)", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("sends a child's git straight to the code host, and keeps the person's own setting", async () => {
+    vi.stubEnv("GIT_CONFIG_GLOBAL", "/dev/null");
+    vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
+    vi.stubEnv(
+      "GIT_CONFIG_PARAMETERS",
+      [
+        "'core.abbrev=12'",
+        "'credential.https://github.com.helper='",
+        "'url.http://127.0.0.1:49587/forge/github.com/.insteadOf=https://github.com/'",
+        "'http.http://127.0.0.1:49587/.proxy='",
+        "'credential.http://127.0.0.1:49587.helper='",
+        `'credential.http://127.0.0.1:49587.helper=!sh "/Applications/Infinitary.app/Contents/Resources/git-credential-infinitary"'`,
+      ].join(" "),
+    );
+    const address = "https://github.com/apple/swift-nio.git";
+    expect(await runAsChild(`git ls-remote --get-url ${address}`)).toBe(address);
+    expect(await runAsChild("git config core.abbrev")).toBe("12");
   });
 });

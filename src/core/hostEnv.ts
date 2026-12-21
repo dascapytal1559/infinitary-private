@@ -280,7 +280,9 @@ export function gitRouteParameters(): string[] {
  * The settings the app was started with, less another app's route: an app
  * started from a crewmate's shell (a test run) would otherwise send its
  * children's git to that app's endpoint, since git keeps the first of two
- * equal `insteadOf` matches.
+ * equal `insteadOf` matches. A script on `hostEnv` alone, such as the phone
+ * check, opens no route of its own, and its children carry no key for that
+ * endpoint, which would refuse even a public repository.
  */
 function inheritedParameters(): string[] {
   const inherited = process.env.GIT_CONFIG_PARAMETERS?.trim();
@@ -288,6 +290,13 @@ function inheritedParameters(): string[] {
   const entries = inherited.match(/'(?:[^']|'\\'')*'(?:='(?:[^']|'\\'')*')?/g);
   if (!entries || entries.join(" ") !== inherited.replace(/\s+/g, " ")) return [inherited];
   return entries.filter((entry) => !/^'url\.http:\/\/127\.0\.0\.1:\d+\/forge\//.test(entry));
+}
+
+/** Leaves `env` the settings the app was started with, less another app's route. */
+function keepInheritedParameters(env: NodeJS.ProcessEnv): void {
+  const own = inheritedParameters();
+  if (own.length > 0) env.GIT_CONFIG_PARAMETERS = own.join(" ");
+  else delete env.GIT_CONFIG_PARAMETERS;
 }
 
 /**
@@ -328,9 +337,7 @@ export function gitOperationKey(
 export function personEnv(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   const env = hostEnv(extra);
   if (!gitRoute) return env;
-  const own = inheritedParameters();
-  if (own.length > 0) env.GIT_CONFIG_PARAMETERS = own.join(" ");
-  else delete env.GIT_CONFIG_PARAMETERS;
+  keepInheritedParameters(env);
   delete env[GIT_KEY_ENV];
   for (const name of ["GIT_TERMINAL_PROMPT", "CARGO_NET_GIT_FETCH_WITH_CLI"] as const) {
     if (process.env[name] === undefined) delete env[name];
@@ -505,6 +512,7 @@ export function hostEnv(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   for (const prefix of SETTING_PREFIXES) delete inherited[`${prefix}${DEV_STARTER_SETTING}`];
   for (const name of REPOSITORY_GIT_VARIABLES) delete inherited[name];
   for (const name of INHERITED_GIT_ROUTE) delete inherited[name];
+  keepInheritedParameters(inherited);
   // An older app's helper printed its sign-in; a child of this one never names it.
   if (/git-askpass$/.test(inherited.GIT_ASKPASS ?? "")) delete inherited.GIT_ASKPASS;
   return {
