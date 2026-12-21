@@ -5,7 +5,7 @@ import type {
   StoreValue,
 } from "@infinitary/contracts";
 import { type RefObject, useCallback, useEffect, useState } from "react";
-import type { DirectionNote } from "../../../panels/knowledge/browser";
+import type { DirectionNote } from "../../../panels/knowledge/browserSlots";
 import * as m from "../../../panels/knowledge/messages.generated";
 import {
   entryIdOf,
