@@ -268,6 +268,12 @@ test("a call's voice moves through the cards, puts one aside and brings it back,
   });
 
   await test.step("a move with Settings open returns the window to its cards", async () => {
+    // Upstream's Settings is the whole window, which draws no cards; the fork's
+    // default Settings card sits in the stack, so a move would start from it.
+    await page.evaluate(async () => {
+      const look = await window.infinitary.settings.getAppearance();
+      await window.infinitary.settings.setAppearance({ ...look, settingsPlace: "window" });
+    });
     const general = page.locator("[data-settings-column]");
     await runFromSearch(app, page, "settings.open");
     await expect(general).toBeVisible();
