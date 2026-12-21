@@ -79,8 +79,9 @@ const requests = {
   // INF-10525: the phone answers a move's reach check the home asks it by `inf:view:ask` (docs/ios.md, "Moving the first mate").
   viewAnswer: "inf:view:answer",
   devicesAddedAddressAdd: "inf:devices:added-address:add",
-  // The fork's own: Settings → Features (FORK.md).
+  // The fork's own: Settings → Features (FORK.md) and Settings → Programs (docs/programs-list.md).
   forkFeatures: "inf:fork:features",
+  programs: "inf:programs:list",
   // A Report sheet's facts and its Send (docs/sharing.md, "A report of a model's words").
   reportPreview: "inf:settings:sharing:report-preview", report: "inf:settings:sharing:report",
 };

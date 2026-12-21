@@ -215,6 +215,7 @@ enum class PhoneRequest(val raw: String) {
     `viewAnswer`("inf:view:answer"),
     `devicesAddedAddressAdd`("inf:devices:added-address:add"),
     `forkFeatures`("inf:fork:features"),
+    `programs`("inf:programs:list"),
     `reportPreview`("inf:settings:sharing:report-preview"),
     `report`("inf:settings:sharing:report"),
     ;

@@ -195957,6 +195957,107 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Private sites`;
   }
+  function settingsProgramsAbout(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بخصوص «${name}»: `;
+      case "de":
+        return `Zu „${name}“: `;
+      case "es":
+        return `Sobre «${name}»: `;
+      case "fr":
+        return `À propos de « ${name} » : `;
+      case "ja":
+        return `「${name}」について: `;
+      case "ko":
+        return `“${name}”에 대해: `;
+      case "pl":
+        return `O „${name}”: `;
+      case "pt-BR":
+        return `Sobre “${name}”: `;
+      case "ru":
+        return `О «${name}»: `;
+      case "vi":
+        return `Về “${name}”: `;
+      case "zh-Hans":
+        return `关于“${name}”：`;
+      case "zh-Hant":
+        return `關於「${name}」：`;
+      case "en-XA":
+        return `[Åƀöûţ “${name}”:  ~~~~]`;
+      case "ar-XB":
+        return `‮About “‬${name}‮”: ‬`;
+    }
+    return `About “${name}”: `;
+  }
+  function settingsProgramsAndMore(input2) {
+    const first = input2.first;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${first} والمزيد`;
+      case "de":
+        return `${first} und mehr`;
+      case "es":
+        return `${first} y más`;
+      case "fr":
+        return `${first} et plus`;
+      case "ja":
+        return `${first}、ほか`;
+      case "ko":
+        return `${first} 외`;
+      case "pl":
+        return `${first} i więcej`;
+      case "pt-BR":
+        return `${first} e mais`;
+      case "ru":
+        return `${first} и другое`;
+      case "vi":
+        return `${first} và thêm nữa`;
+      case "zh-Hans":
+        return `${first}等`;
+      case "zh-Hant":
+        return `${first}等`;
+      case "en-XA":
+        return `[${first} áñð ɱöŕé ~~~]`;
+      case "ar-XB":
+        return `${first}‮ and more‬`;
+    }
+    return `${first} and more`;
+  }
+  function settingsProgramsAsk() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `السؤال عن هذا`;
+      case "de":
+        return `Danach fragen`;
+      case "es":
+        return `Preguntar sobre esto`;
+      case "fr":
+        return `Poser une question à ce sujet`;
+      case "ja":
+        return `これについて質問`;
+      case "ko":
+        return `이것에 대해 묻기`;
+      case "pl":
+        return `Zapytaj o to`;
+      case "pt-BR":
+        return `Perguntar sobre isto`;
+      case "ru":
+        return `Спросить об этом`;
+      case "vi":
+        return `Hỏi về mục này`;
+      case "zh-Hans":
+        return `就此提问`;
+      case "zh-Hant":
+        return `詢問這項`;
+      case "en-XA":
+        return `[Åšķ áƀöûţ ţĥîš ~~~~~]`;
+      case "ar-XB":
+        return `‮Ask about this‬`;
+    }
+    return `Ask about this`;
+  }
   function settingsProgramsCommand() {
     switch (currentLanguage()) {
       case "ar":
@@ -195989,6 +196090,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮What runs‬`;
     }
     return `What runs`;
+  }
+  function settingsProgramsComputerNotRead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت قراءته بالكامل`;
+      case "de":
+        return `Konnte nicht vollständig gelesen werden`;
+      case "es":
+        return `No se pudo leer por completo`;
+      case "fr":
+        return `Lecture incomplète`;
+      case "ja":
+        return `一部を読み込めませんでした`;
+      case "ko":
+        return `전부 읽지 못했어요`;
+      case "pl":
+        return `Nie udało się odczytać w całości`;
+      case "pt-BR":
+        return `Não foi possível ler por completo`;
+      case "ru":
+        return `Не удалось прочитать полностью`;
+      case "vi":
+        return `Không thể đọc đầy đủ`;
+      case "zh-Hans":
+        return `未能完整读取`;
+      case "zh-Hant":
+        return `未能完整讀取`;
+      case "en-XA":
+        return `[Çöûļðñ'ţ ƀé ŕéáð îñ ƒûļļ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Couldn't be read in full‬`;
+    }
+    return `Couldn't be read in full`;
   }
   function settingsProgramsComputerUnread(input2) {
     const why = input2.why;
@@ -196090,6 +196224,127 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Filter programs‬`;
     }
     return `Filter programs`;
+  }
+  function settingsProgramsFind(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `بحث في ${count} برنامج`;
+          case "one":
+            return `بحث في برنامج واحد`;
+          case "two":
+            return `بحث في برنامجين`;
+          case "few":
+            return `بحث في ${count} برامج`;
+          case "many":
+            return `بحث في ${count} برنامجًا`;
+          default:
+            return `بحث في ${count} برنامج`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `In ${count} Programm suchen`;
+          default:
+            return `In ${count} Programmen suchen`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Buscar en ${count} programa`;
+          case "many":
+            return `Buscar en ${count} de programas`;
+          default:
+            return `Buscar en ${count} programas`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Rechercher dans ${count} programme`;
+          case "many":
+            return `Rechercher dans ${count} de programmes`;
+          default:
+            return `Rechercher dans ${count} programmes`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 件のプログラムを検索`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `프로그램 ${count}개에서 찾기`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Szukaj w ${count} programie`;
+          case "few":
+            return `Szukaj w ${count} programach`;
+          case "many":
+            return `Szukaj w ${count} programach`;
+          default:
+            return `Szukaj w ${count} programu`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Buscar em ${count} programa`;
+          case "many":
+            return `Buscar em ${count} de programas`;
+          default:
+            return `Buscar em ${count} programas`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Найти в ${count} программе`;
+          case "few":
+            return `Найти в ${count} программах`;
+          case "many":
+            return `Найти в ${count} программах`;
+          default:
+            return `Найти в ${count} программы`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Tìm trong ${count} chương trình`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `在 ${count} 个程序中查找`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `在 ${count} 個程式中尋找`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Ƒîñð îñ ${count} þŕöĝŕáɱ ~~~~~~]`;
+          default:
+            return `[Ƒîñð îñ ${count} þŕöĝŕáɱš ~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Find in ‬${count}‮ program‬`;
+          default:
+            return `‮Find in ‬${count}‮ programs‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Find in ${count} program`;
+      default:
+        return `Find in ${count} programs`;
+    }
   }
   function settingsProgramsFine() {
     switch (currentLanguage()) {
@@ -196357,6 +196612,105 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `No programs match.`;
   }
+  function settingsProgramsNoneListed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا توجد برامج في القائمة.`;
+      case "de":
+        return `Es sind keine Programme aufgeführt.`;
+      case "es":
+        return `No hay programas en la lista.`;
+      case "fr":
+        return `Aucun programme n’est répertorié.`;
+      case "ja":
+        return `一覧にプログラムはありません。`;
+      case "ko":
+        return `목록에 프로그램이 없어요.`;
+      case "pl":
+        return `Na liście nie ma programów.`;
+      case "pt-BR":
+        return `Nenhum programa na lista.`;
+      case "ru":
+        return `В списке нет программ.`;
+      case "vi":
+        return `Danh sách không có chương trình nào.`;
+      case "zh-Hans":
+        return `列表中没有程序。`;
+      case "zh-Hant":
+        return `清單中沒有程式。`;
+      case "en-XA":
+        return `[Ñö þŕöĝŕáɱš áŕé ļîšţéð. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No programs are listed.‬`;
+    }
+    return `No programs are listed.`;
+  }
+  function settingsProgramsNotReadYet() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تُقرأ بعد`;
+      case "de":
+        return `Noch nicht gelesen`;
+      case "es":
+        return `Aún sin leer`;
+      case "fr":
+        return `Pas encore lu`;
+      case "ja":
+        return `まだ読み込んでいません`;
+      case "ko":
+        return `아직 읽지 않음`;
+      case "pl":
+        return `Jeszcze nie odczytano`;
+      case "pt-BR":
+        return `Ainda não lido`;
+      case "ru":
+        return `Ещё не прочитано`;
+      case "vi":
+        return `Chưa đọc`;
+      case "zh-Hans":
+        return `尚未读取`;
+      case "zh-Hant":
+        return `尚未讀取`;
+      case "en-XA":
+        return `[Ñöţ ŕéáð ýéţ ~~~~]`;
+      case "ar-XB":
+        return `‮Not read yet‬`;
+    }
+    return `Not read yet`;
+  }
+  function settingsProgramsNotRunning() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يعمل`;
+      case "de":
+        return `Läuft nicht`;
+      case "es":
+        return `No está en ejecución`;
+      case "fr":
+        return `À l’arrêt`;
+      case "ja":
+        return `停止中`;
+      case "ko":
+        return `실행 중 아님`;
+      case "pl":
+        return `Nie działa`;
+      case "pt-BR":
+        return `Não está em execução`;
+      case "ru":
+        return `Не работает`;
+      case "vi":
+        return `Không chạy`;
+      case "zh-Hans":
+        return `未运行`;
+      case "zh-Hant":
+        return `未執行`;
+      case "en-XA":
+        return `[Ñöţ ŕûññîñĝ ~~~~]`;
+      case "ar-XB":
+        return `‮Not running‬`;
+    }
+    return `Not running`;
+  }
   function settingsProgramsNothingToLookAt() {
     switch (currentLanguage()) {
       case "ar":
@@ -196588,6 +196942,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Last result`;
   }
+  function settingsProgramsRunning() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل`;
+      case "de":
+        return `Läuft`;
+      case "es":
+        return `En ejecución`;
+      case "fr":
+        return `En cours d’exécution`;
+      case "ja":
+        return `実行中`;
+      case "ko":
+        return `실행 중`;
+      case "pl":
+        return `Działa`;
+      case "pt-BR":
+        return `Em execução`;
+      case "ru":
+        return `Работает`;
+      case "vi":
+        return `Đang chạy`;
+      case "zh-Hans":
+        return `运行中`;
+      case "zh-Hant":
+        return `執行中`;
+      case "en-XA":
+        return `[Ŕûññîñĝ ~~~]`;
+      case "ar-XB":
+        return `‮Running‬`;
+    }
+    return `Running`;
+  }
   function settingsProgramsShowKept() {
     switch (currentLanguage()) {
       case "ar":
@@ -196807,6 +197194,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       default:
         return `${count} to look at`;
     }
+  }
+  function settingsProgramsWaitsForEvent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في انتظار حدثه`;
+      case "de":
+        return `Wartet auf sein Ereignis`;
+      case "es":
+        return `A la espera de su evento`;
+      case "fr":
+        return `En attente de son événement`;
+      case "ja":
+        return `イベント待ち`;
+      case "ko":
+        return `이벤트 대기 중`;
+      case "pl":
+        return `Czeka na swoje zdarzenie`;
+      case "pt-BR":
+        return `Aguardando seu evento`;
+      case "ru":
+        return `Ждёт своего события`;
+      case "vi":
+        return `Đang chờ sự kiện của nó`;
+      case "zh-Hans":
+        return `等待其事件`;
+      case "zh-Hant":
+        return `等待其事件`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ îţš éṽéñţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for its event‬`;
+    }
+    return `Waiting for its event`;
+  }
+  function settingsProgramsWaitsForRun() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في انتظار تشغيله التالي`;
+      case "de":
+        return `Wartet auf den nächsten Lauf`;
+      case "es":
+        return `A la espera de su próxima ejecución`;
+      case "fr":
+        return `En attente de sa prochaine exécution`;
+      case "ja":
+        return `次回の実行待ち`;
+      case "ko":
+        return `다음 실행 대기 중`;
+      case "pl":
+        return `Czeka na następne uruchomienie`;
+      case "pt-BR":
+        return `Aguardando a próxima execução`;
+      case "ru":
+        return `Ждёт следующего запуска`;
+      case "vi":
+        return `Đang chờ lần chạy tiếp theo`;
+      case "zh-Hans":
+        return `等待下次运行`;
+      case "zh-Hant":
+        return `等待下次執行`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ îţš ñéẋţ ŕûñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for its next run‬`;
+    }
+    return `Waiting for its next run`;
   }
   function settingsProjectsAccounts() {
     switch (currentLanguage()) {
@@ -272230,10 +272683,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPrivateSitesLead,
     settingsPrivateSitesOpen,
     settingsPrivateSitesTitle,
+    settingsProgramsAbout,
+    settingsProgramsAndMore,
+    settingsProgramsAsk,
     settingsProgramsCommand,
+    settingsProgramsComputerNotRead,
     settingsProgramsComputerUnread,
     settingsProgramsFailed,
     settingsProgramsFilter,
+    settingsProgramsFind,
     settingsProgramsFine,
     settingsProgramsLastRead,
     settingsProgramsLastRun,
@@ -272242,6 +272700,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProgramsNeverRead,
     settingsProgramsNextRun,
     settingsProgramsNoMatch,
+    settingsProgramsNoneListed,
+    settingsProgramsNotReadYet,
+    settingsProgramsNotRunning,
     settingsProgramsNothingToLookAt,
     settingsProgramsParts,
     settingsProgramsProject,
@@ -272249,10 +272710,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProgramsReading,
     settingsProgramsRefresh,
     settingsProgramsResult,
+    settingsProgramsRunning,
     settingsProgramsShowKept,
     settingsProgramsStop,
     settingsProgramsToLookAt,
     settingsProgramsToLookAtCount,
+    settingsProgramsWaitsForEvent,
+    settingsProgramsWaitsForRun,
     settingsProjectsAccounts,
     settingsProjectsAccountsDescription,
     settingsProjectsAccountsLine,
@@ -279427,10 +279891,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPrivateSitesLead": [],
     "settingsPrivateSitesOpen": [],
     "settingsPrivateSitesTitle": [],
+    "settingsProgramsAbout": ["name"],
+    "settingsProgramsAndMore": ["first"],
+    "settingsProgramsAsk": [],
     "settingsProgramsCommand": [],
+    "settingsProgramsComputerNotRead": [],
     "settingsProgramsComputerUnread": ["why"],
     "settingsProgramsFailed": ["time"],
     "settingsProgramsFilter": [],
+    "settingsProgramsFind": ["count"],
     "settingsProgramsFine": [],
     "settingsProgramsLastRead": ["age"],
     "settingsProgramsLastRun": [],
@@ -279439,6 +279908,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProgramsNeverRead": [],
     "settingsProgramsNextRun": [],
     "settingsProgramsNoMatch": [],
+    "settingsProgramsNoneListed": [],
+    "settingsProgramsNotReadYet": [],
+    "settingsProgramsNotRunning": [],
     "settingsProgramsNothingToLookAt": [],
     "settingsProgramsParts": [],
     "settingsProgramsProject": [],
@@ -279446,10 +279918,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProgramsReading": [],
     "settingsProgramsRefresh": [],
     "settingsProgramsResult": [],
+    "settingsProgramsRunning": [],
     "settingsProgramsShowKept": [],
     "settingsProgramsStop": [],
     "settingsProgramsToLookAt": [],
     "settingsProgramsToLookAtCount": ["count"],
+    "settingsProgramsWaitsForEvent": [],
+    "settingsProgramsWaitsForRun": [],
     "settingsProjectsAccounts": [],
     "settingsProjectsAccountsDescription": [],
     "settingsProjectsAccountsLine": ["accounts"],

@@ -579,7 +579,7 @@ Each row has its name, one current-state line and a chevron, with no icon save t
 The computer's row says its reach and, while the phone keeps other computers, how many (`phoneSettingsMoreComputers`); Notifications says On or Off, and Secrets approvals On, Off, Confirm on the computer or Set up approvals again.
 The computer's page holds, under its computers, what this phone can do there and that the conversation stays on the computer, then Infinitary on the computer with its update, then Tailscale in this app.
 Appearance holds Theme, Text size, Language, Swipe to decide, Group crew animation and, on a device that folds, Split at the fold, each this device's own; Integrations holds Google on the computer it controls (below); Secrets approvals holds the existing Approves secret uses switch while the computer offers it.
-Projects, Intelligence, Runbooks, Usage and Automation are the computer's own pages ("Settings pages in the computer's words", below); Features is the fork's list from the computer's build ("Settings → Features", below), and Knowledge is the computer's knowledge browser ("Knowledge in Settings", below), both under First mate.
+Projects, Intelligence, Runbooks, Usage and Automation are the computer's own pages ("Settings pages in the computer's words", below); Programs is the computer's programs list ("Settings → Programs", below), Knowledge is the computer's knowledge browser ("Knowledge in Settings", below) and Features is the fork's list from the computer's build ("Settings → Features", below), all three under First mate.
 Back goes one page back, from a page under a section to that section and from a section to the list on that section's side; Command-[ and Esc go back as it does, while Esc in a text field, such as the message box under the card, stays with that field; and the minus or Shift-Command-M takes the card off Home from any page.
 The list starts focused on its first row, the computer's; up and down move among the rows and Return or Space opens the focused section, with native keyboard focus on its controls.
 The row a key moves to scrolls into view where the list is longer than the card.
@@ -1309,6 +1309,25 @@ Writing a runbook and opening its folder stay on the computer.
 
 Every row and control on these pages is a keyboard stop (`PhoneStopsPage`): the up and down arrows and Tab walk them and keep the one under the ring in view, Return or Space presses it, the left and right arrows step a choice, and Esc or Command-[ goes back one page.
 `tests/phone-settings-pages.test.ts` builds every page from a stand-in computer's answers, read as a paired phone reads them, with the committed script; `phonePages.test.ts` owns the grouping by computer; and the settings-pages part of the phone check drives the pages on a home that holds accounts, rules, usage, projects and runbooks (`tests/helpers/phoneSettings.ts`).
+
+## Settings → Programs
+
+Programs, marked Fork, is Settings → Programs of the computer the phone controls, read only (`docs/programs-list.md`).
+It reads `inf:programs:list`, and `programsPage` and `programPage` (`phonePages.ts`) word it from the rules the desktop's section uses, so both show the same programs, times and reasons (`PhoneSettings`, `PhoneProgramsPage.swift`).
+As Settings opens, the phone reads what the computer already holds, which runs nothing there; opening Programs, and the computer coming back into reach while it is open, has the computer run its list once.
+Until the computer has a reading the section's line says Not read yet, and a computer with no list installed leaves the section off Settings.
+
+The page is a Find field, a line saying how old the reading is, what there is to look at, then one group per computer with its count.
+A row is always two lines: its mark and name, then the reason on a program to look at, and otherwise its schedule, led by Running, Not running or Last seen where that is its state.
+The computer sends a line in the wordings it may take, whole, its first part and "and more", then its first part, and the row draws the longest that fits; VoiceOver hears the whole line.
+A mark is a diamond on what there is to look at, a filled dot on a program that runs and a ring on one at rest.
+A computer that could not be read is a row among those to look at, and its page says why.
+
+A row opens the program's page: its state, schedule and computer, each reason whole, then what the list says it is for, what runs, its last and next run, last result, parts, log and how to stop it, as text to copy.
+Ask about this starts a message about it in the message box and sends nothing.
+Refresh, in the card's title row, and Command-R have the computer run its list again; the list stays as it was and cannot be pressed until the answer, and past a tenth of a second it goes faint and a ring turns in Refresh's place.
+A list that fails, and a computer out of reach, leave the last reading up and say so on the line under Find; out of reach, Refresh waits for the computer.
+Android has no such page.
 
 ## Settings → Features
 

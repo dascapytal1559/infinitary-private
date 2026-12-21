@@ -7603,10 +7603,19 @@
     <string name="settingsPrivateSitesLead">Sites da rede do seu escritório, da sua casa ou da sua VPN que os navegadores das tarefas podem abrir. A lista vale em todos os seus computadores.</string>
     <string name="settingsPrivateSitesOpen">Site</string>
     <string name="settingsPrivateSitesTitle">Sites privados</string>
+    <string name="settingsProgramsAbout">Sobre “%1$s”:\u0020</string>
+    <string name="settingsProgramsAndMore">%1$s e mais</string>
+    <string name="settingsProgramsAsk">Perguntar sobre isto</string>
     <string name="settingsProgramsCommand">O que roda</string>
+    <string name="settingsProgramsComputerNotRead">Não foi possível ler por completo</string>
     <string name="settingsProgramsComputerUnread">Não foi possível ler por completo: %1$s</string>
     <string name="settingsProgramsFailed">Não foi possível ler a lista (%1$s).</string>
     <string name="settingsProgramsFilter">Filtrar programas</string>
+    <plurals name="settingsProgramsFind">
+        <item quantity="one">Buscar em %1$s programa</item>
+        <item quantity="many">Buscar em %1$s de programas</item>
+        <item quantity="other">Buscar em %1$s programas</item>
+    </plurals>
     <string name="settingsProgramsFine">Nada para verificar</string>
     <string name="settingsProgramsLastRead">Última leitura %1$s.</string>
     <string name="settingsProgramsLastRun">Última execução</string>
@@ -7615,6 +7624,9 @@
     <string name="settingsProgramsNeverRead">Nunca lido</string>
     <string name="settingsProgramsNextRun">Próxima execução</string>
     <string name="settingsProgramsNoMatch">Nenhum programa encontrado.</string>
+    <string name="settingsProgramsNoneListed">Nenhum programa na lista.</string>
+    <string name="settingsProgramsNotReadYet">Ainda não lido</string>
+    <string name="settingsProgramsNotRunning">Não está em execução</string>
     <string name="settingsProgramsNothingToLookAt">nada para verificar</string>
     <string name="settingsProgramsParts">Partes</string>
     <string name="settingsProgramsProject">Projeto</string>
@@ -7622,6 +7634,7 @@
     <string name="settingsProgramsReading">Lendo…</string>
     <string name="settingsProgramsRefresh">Atualizar</string>
     <string name="settingsProgramsResult">Último resultado</string>
+    <string name="settingsProgramsRunning">Em execução</string>
     <string name="settingsProgramsShowKept">Mostrar em Automação</string>
     <string name="settingsProgramsStop">Para parar ou remover</string>
     <string name="settingsProgramsToLookAt">Para verificar</string>
@@ -7630,6 +7643,8 @@
         <item quantity="many">%1$s para verificar</item>
         <item quantity="other">%1$s para verificar</item>
     </plurals>
+    <string name="settingsProgramsWaitsForEvent">Aguardando seu evento</string>
+    <string name="settingsProgramsWaitsForRun">Aguardando a próxima execução</string>
     <string name="settingsProjectsAccounts">Contas</string>
     <string name="settingsProjectsAccountsDescription">As contas em que o trabalho deste projeto pode rodar. Mude o “Usar em” de uma conta em Ajustes → Inteligência.</string>
     <string name="settingsProjectsAccountsLine">Contas: %1$s</string>

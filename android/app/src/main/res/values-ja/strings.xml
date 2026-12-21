@@ -7107,10 +7107,17 @@
     <string name="settingsPrivateSitesLead">タスクのブラウザーが開いてよい、オフィス、自宅、VPN のネットワーク上のサイトです。この一覧はすべてのコンピューターに適用されます。</string>
     <string name="settingsPrivateSitesOpen">サイト</string>
     <string name="settingsPrivateSitesTitle">プライベートサイト</string>
+    <string name="settingsProgramsAbout">「%1$s」について:\u0020</string>
+    <string name="settingsProgramsAndMore">%1$s、ほか</string>
+    <string name="settingsProgramsAsk">これについて質問</string>
     <string name="settingsProgramsCommand">実行内容</string>
+    <string name="settingsProgramsComputerNotRead">一部を読み込めませんでした</string>
     <string name="settingsProgramsComputerUnread">一部を読み込めませんでした: %1$s</string>
     <string name="settingsProgramsFailed">%1$s に一覧を読み込めませんでした。</string>
     <string name="settingsProgramsFilter">プログラムを絞り込む</string>
+    <plurals name="settingsProgramsFind">
+        <item quantity="other">%1$s 件のプログラムを検索</item>
+    </plurals>
     <string name="settingsProgramsFine">確認が必要な点はありません</string>
     <string name="settingsProgramsLastRead">最終読み込み: %1$s</string>
     <string name="settingsProgramsLastRun">前回の実行</string>
@@ -7119,6 +7126,9 @@
     <string name="settingsProgramsNeverRead">未読み込み</string>
     <string name="settingsProgramsNextRun">次回の実行</string>
     <string name="settingsProgramsNoMatch">一致するプログラムはありません。</string>
+    <string name="settingsProgramsNoneListed">一覧にプログラムはありません。</string>
+    <string name="settingsProgramsNotReadYet">まだ読み込んでいません</string>
+    <string name="settingsProgramsNotRunning">停止中</string>
     <string name="settingsProgramsNothingToLookAt">要確認なし</string>
     <string name="settingsProgramsParts">構成</string>
     <string name="settingsProgramsProject">プロジェクト</string>
@@ -7126,12 +7136,15 @@
     <string name="settingsProgramsReading">読み込み中…</string>
     <string name="settingsProgramsRefresh">更新</string>
     <string name="settingsProgramsResult">前回の結果</string>
+    <string name="settingsProgramsRunning">実行中</string>
     <string name="settingsProgramsShowKept">自動化で表示</string>
     <string name="settingsProgramsStop">停止または削除するには</string>
     <string name="settingsProgramsToLookAt">要確認</string>
     <plurals name="settingsProgramsToLookAtCount">
         <item quantity="other">要確認 %1$s</item>
     </plurals>
+    <string name="settingsProgramsWaitsForEvent">イベント待ち</string>
+    <string name="settingsProgramsWaitsForRun">次回の実行待ち</string>
     <string name="settingsProjectsAccounts">アカウント</string>
     <string name="settingsProjectsAccountsDescription">このプロジェクトの作業に使えるアカウントです。アカウントの使用先は 設定 → インテリジェンス で変更します。</string>
     <string name="settingsProjectsAccountsLine">アカウント: %1$s</string>

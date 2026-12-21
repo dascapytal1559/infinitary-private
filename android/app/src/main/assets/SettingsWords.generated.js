@@ -9219,6 +9219,402 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `From ${file} at ${commit}`;
   }
+  function recordAgeDays(input) {
+    const count = formatNumber(input.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input.count)) {
+          case "zero":
+            return `قبل ${count} يوم`;
+          case "one":
+            return `قبل ${count} يوم`;
+          case "two":
+            return `قبل ${count} يومين`;
+          case "few":
+            return `قبل ${count} أيام`;
+          case "many":
+            return `قبل ${count} يومًا`;
+          default:
+            return `قبل ${count} يوم`;
+        }
+      case "de":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `vor ${count} Tag`;
+          default:
+            return `vor ${count} Tagen`;
+        }
+      case "es":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `hace ${count} día`;
+          case "many":
+            return `hace ${count} de días`;
+          default:
+            return `hace ${count} días`;
+        }
+      case "fr":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `il y a ${count} jour`;
+          case "many":
+            return `il y a ${count} jours`;
+          default:
+            return `il y a ${count} jours`;
+        }
+      case "ja":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count}日前`;
+        }
+      case "ko":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count}일 전`;
+        }
+      case "pl":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `${count} dzień temu`;
+          case "few":
+            return `${count} dni temu`;
+          case "many":
+            return `${count} dni temu`;
+          default:
+            return `${count} dnia temu`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `há ${count} dia`;
+          case "many":
+            return `há ${count} dias`;
+          default:
+            return `há ${count} dias`;
+        }
+      case "ru":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `${count} день назад`;
+          case "few":
+            return `${count} дня назад`;
+          case "many":
+            return `${count} дней назад`;
+          default:
+            return `${count} дня назад`;
+        }
+      case "vi":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} ngày trước`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} 天前`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} 天前`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `[${count} ðáý áĝö ~~~]`;
+          default:
+            return `[${count} ðáýš áĝö ~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `${count}‮ day ago‬`;
+          default:
+            return `${count}‮ days ago‬`;
+        }
+    }
+    switch (pluralCategory(input.count)) {
+      case "one":
+        return `${count} day ago`;
+      default:
+        return `${count} days ago`;
+    }
+  }
+  function recordAgeHours(input) {
+    const count = formatNumber(input.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input.count)) {
+          case "zero":
+            return `قبل ${count} ساعة`;
+          case "one":
+            return `قبل ${count} ساعة`;
+          case "two":
+            return `قبل ${count} ساعتين`;
+          case "few":
+            return `قبل ${count} ساعات`;
+          case "many":
+            return `قبل ${count} ساعةً`;
+          default:
+            return `قبل ${count} ساعة`;
+        }
+      case "de":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `vor ${count} Std.`;
+          default:
+            return `vor ${count} Std.`;
+        }
+      case "es":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `hace ${count} h`;
+          case "many":
+            return `hace ${count} h`;
+          default:
+            return `hace ${count} h`;
+        }
+      case "fr":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `il y a ${count} h`;
+          case "many":
+            return `il y a ${count} h`;
+          default:
+            return `il y a ${count} h`;
+        }
+      case "ja":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count}時間前`;
+        }
+      case "ko":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count}시간 전`;
+        }
+      case "pl":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `${count} godz. temu`;
+          case "few":
+            return `${count} godz. temu`;
+          case "many":
+            return `${count} godz. temu`;
+          default:
+            return `${count} godz. temu`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `há ${count} h`;
+          case "many":
+            return `há ${count} h`;
+          default:
+            return `há ${count} h`;
+        }
+      case "ru":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `${count} ч назад`;
+          case "few":
+            return `${count} ч назад`;
+          case "many":
+            return `${count} ч назад`;
+          default:
+            return `${count} ч назад`;
+        }
+      case "vi":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} giờ trước`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} 小时前`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} 小時前`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `[${count} ĥŕ áĝö ~~~]`;
+          default:
+            return `[${count} ĥŕ áĝö ~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `${count}‮ hr ago‬`;
+          default:
+            return `${count}‮ hr ago‬`;
+        }
+    }
+    switch (pluralCategory(input.count)) {
+      case "one":
+        return `${count} hr ago`;
+      default:
+        return `${count} hr ago`;
+    }
+  }
+  function recordAgeJustNow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قبل لحظات`;
+      case "de":
+        return `gerade eben`;
+      case "es":
+        return `justo ahora`;
+      case "fr":
+        return `à l’instant`;
+      case "ja":
+        return `たった今`;
+      case "ko":
+        return `방금`;
+      case "pl":
+        return `przed chwilą`;
+      case "pt-BR":
+        return `agora mesmo`;
+      case "ru":
+        return `только что`;
+      case "vi":
+        return `vừa xong`;
+      case "zh-Hans":
+        return `刚刚`;
+      case "zh-Hant":
+        return `剛剛`;
+      case "en-XA":
+        return `[ĵûšţ ñöŵ ~~~]`;
+      case "ar-XB":
+        return `‮just now‬`;
+    }
+    return `just now`;
+  }
+  function recordAgeMinutes(input) {
+    const count = formatNumber(input.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input.count)) {
+          case "zero":
+            return `قبل ${count} دقيقة`;
+          case "one":
+            return `قبل ${count} دقيقة`;
+          case "two":
+            return `قبل ${count} دقيقتين`;
+          case "few":
+            return `قبل ${count} دقائق`;
+          case "many":
+            return `قبل ${count} دقيقةً`;
+          default:
+            return `قبل ${count} دقيقة`;
+        }
+      case "de":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `vor ${count} Min.`;
+          default:
+            return `vor ${count} Min.`;
+        }
+      case "es":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `hace ${count} min`;
+          case "many":
+            return `hace ${count} min`;
+          default:
+            return `hace ${count} min`;
+        }
+      case "fr":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `il y a ${count} min`;
+          case "many":
+            return `il y a ${count} min`;
+          default:
+            return `il y a ${count} min`;
+        }
+      case "ja":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count}分前`;
+        }
+      case "ko":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count}분 전`;
+        }
+      case "pl":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `${count} min temu`;
+          case "few":
+            return `${count} min temu`;
+          case "many":
+            return `${count} min temu`;
+          default:
+            return `${count} min temu`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `há ${count} min`;
+          case "many":
+            return `há ${count} min`;
+          default:
+            return `há ${count} min`;
+        }
+      case "ru":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `${count} мин назад`;
+          case "few":
+            return `${count} мин назад`;
+          case "many":
+            return `${count} мин назад`;
+          default:
+            return `${count} мин назад`;
+        }
+      case "vi":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} phút trước`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} 分钟前`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} 分鐘前`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `[${count} ɱîñ áĝö ~~~]`;
+          default:
+            return `[${count} ɱîñ áĝö ~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `${count}‮ min ago‬`;
+          default:
+            return `${count}‮ min ago‬`;
+        }
+    }
+    switch (pluralCategory(input.count)) {
+      case "one":
+        return `${count} min ago`;
+      default:
+        return `${count} min ago`;
+    }
+  }
   function recordFactOperation() {
     switch (currentLanguage()) {
       case "ar":
@@ -13800,6 +14196,1178 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮the ‬${name}‮ runbook‬`;
     }
     return `the ${name} runbook`;
+  }
+  function settingsProgramsAbout(input) {
+    const name = input.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بخصوص «${name}»: `;
+      case "de":
+        return `Zu „${name}“: `;
+      case "es":
+        return `Sobre «${name}»: `;
+      case "fr":
+        return `À propos de « ${name} » : `;
+      case "ja":
+        return `「${name}」について: `;
+      case "ko":
+        return `“${name}”에 대해: `;
+      case "pl":
+        return `O „${name}”: `;
+      case "pt-BR":
+        return `Sobre “${name}”: `;
+      case "ru":
+        return `О «${name}»: `;
+      case "vi":
+        return `Về “${name}”: `;
+      case "zh-Hans":
+        return `关于“${name}”：`;
+      case "zh-Hant":
+        return `關於「${name}」：`;
+      case "en-XA":
+        return `[Åƀöûţ “${name}”:  ~~~~]`;
+      case "ar-XB":
+        return `‮About “‬${name}‮”: ‬`;
+    }
+    return `About “${name}”: `;
+  }
+  function settingsProgramsAndMore(input) {
+    const first = input.first;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${first} والمزيد`;
+      case "de":
+        return `${first} und mehr`;
+      case "es":
+        return `${first} y más`;
+      case "fr":
+        return `${first} et plus`;
+      case "ja":
+        return `${first}、ほか`;
+      case "ko":
+        return `${first} 외`;
+      case "pl":
+        return `${first} i więcej`;
+      case "pt-BR":
+        return `${first} e mais`;
+      case "ru":
+        return `${first} и другое`;
+      case "vi":
+        return `${first} và thêm nữa`;
+      case "zh-Hans":
+        return `${first}等`;
+      case "zh-Hant":
+        return `${first}等`;
+      case "en-XA":
+        return `[${first} áñð ɱöŕé ~~~]`;
+      case "ar-XB":
+        return `${first}‮ and more‬`;
+    }
+    return `${first} and more`;
+  }
+  function settingsProgramsAsk() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `السؤال عن هذا`;
+      case "de":
+        return `Danach fragen`;
+      case "es":
+        return `Preguntar sobre esto`;
+      case "fr":
+        return `Poser une question à ce sujet`;
+      case "ja":
+        return `これについて質問`;
+      case "ko":
+        return `이것에 대해 묻기`;
+      case "pl":
+        return `Zapytaj o to`;
+      case "pt-BR":
+        return `Perguntar sobre isto`;
+      case "ru":
+        return `Спросить об этом`;
+      case "vi":
+        return `Hỏi về mục này`;
+      case "zh-Hans":
+        return `就此提问`;
+      case "zh-Hant":
+        return `詢問這項`;
+      case "en-XA":
+        return `[Åšķ áƀöûţ ţĥîš ~~~~~]`;
+      case "ar-XB":
+        return `‮Ask about this‬`;
+    }
+    return `Ask about this`;
+  }
+  function settingsProgramsCommand() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ما يعمل`;
+      case "de":
+        return `Was läuft`;
+      case "es":
+        return `Qué se ejecuta`;
+      case "fr":
+        return `Ce qui s’exécute`;
+      case "ja":
+        return `実行内容`;
+      case "ko":
+        return `실행 내용`;
+      case "pl":
+        return `Co działa`;
+      case "pt-BR":
+        return `O que roda`;
+      case "ru":
+        return `Что запускается`;
+      case "vi":
+        return `Lệnh được chạy`;
+      case "zh-Hans":
+        return `运行内容`;
+      case "zh-Hant":
+        return `執行內容`;
+      case "en-XA":
+        return `[Ŵĥáţ ŕûñš ~~~]`;
+      case "ar-XB":
+        return `‮What runs‬`;
+    }
+    return `What runs`;
+  }
+  function settingsProgramsComputerNotRead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت قراءته بالكامل`;
+      case "de":
+        return `Konnte nicht vollständig gelesen werden`;
+      case "es":
+        return `No se pudo leer por completo`;
+      case "fr":
+        return `Lecture incomplète`;
+      case "ja":
+        return `一部を読み込めませんでした`;
+      case "ko":
+        return `전부 읽지 못했어요`;
+      case "pl":
+        return `Nie udało się odczytać w całości`;
+      case "pt-BR":
+        return `Não foi possível ler por completo`;
+      case "ru":
+        return `Не удалось прочитать полностью`;
+      case "vi":
+        return `Không thể đọc đầy đủ`;
+      case "zh-Hans":
+        return `未能完整读取`;
+      case "zh-Hant":
+        return `未能完整讀取`;
+      case "en-XA":
+        return `[Çöûļðñ'ţ ƀé ŕéáð îñ ƒûļļ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Couldn't be read in full‬`;
+    }
+    return `Couldn't be read in full`;
+  }
+  function settingsProgramsComputerUnread(input) {
+    const why = input.why;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت قراءته بالكامل: ${why}`;
+      case "de":
+        return `Konnte nicht vollständig gelesen werden: ${why}`;
+      case "es":
+        return `No se pudo leer por completo: ${why}`;
+      case "fr":
+        return `Lecture incomplète : ${why}`;
+      case "ja":
+        return `一部を読み込めませんでした: ${why}`;
+      case "ko":
+        return `전부 읽지 못했어요: ${why}`;
+      case "pl":
+        return `Nie udało się odczytać w całości: ${why}`;
+      case "pt-BR":
+        return `Não foi possível ler por completo: ${why}`;
+      case "ru":
+        return `Не удалось прочитать полностью: ${why}`;
+      case "vi":
+        return `Không thể đọc đầy đủ: ${why}`;
+      case "zh-Hans":
+        return `未能完整读取：${why}`;
+      case "zh-Hant":
+        return `未能完整讀取：${why}`;
+      case "en-XA":
+        return `[Çöûļðñ'ţ ƀé ŕéáð îñ ƒûļļ: ${why} ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Couldn't be read in full: ‬${why}`;
+    }
+    return `Couldn't be read in full: ${why}`;
+  }
+  function settingsProgramsFailed(input) {
+    const time2 = input.time;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت قراءة القائمة في ${time2}.`;
+      case "de":
+        return `Die Liste konnte nicht gelesen werden (${time2}).`;
+      case "es":
+        return `No se pudo leer la lista (${time2}).`;
+      case "fr":
+        return `Impossible de lire la liste (${time2}).`;
+      case "ja":
+        return `${time2} に一覧を読み込めませんでした。`;
+      case "ko":
+        return `${time2}에 목록을 읽지 못했어요.`;
+      case "pl":
+        return `Nie udało się odczytać listy (${time2}).`;
+      case "pt-BR":
+        return `Não foi possível ler a lista (${time2}).`;
+      case "ru":
+        return `Не удалось прочитать список (${time2}).`;
+      case "vi":
+        return `Không thể đọc danh sách lúc ${time2}.`;
+      case "zh-Hans":
+        return `${time2} 未能读取列表。`;
+      case "zh-Hant":
+        return `${time2} 未能讀取清單。`;
+      case "en-XA":
+        return `[Çöûļðñ'ţ ŕéáð ţĥé ļîšţ áţ ${time2}. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Couldn't read the list at ‬${time2}‮.‬`;
+    }
+    return `Couldn't read the list at ${time2}.`;
+  }
+  function settingsProgramsFind(input) {
+    const count = formatNumber(input.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input.count)) {
+          case "zero":
+            return `بحث في ${count} برنامج`;
+          case "one":
+            return `بحث في برنامج واحد`;
+          case "two":
+            return `بحث في برنامجين`;
+          case "few":
+            return `بحث في ${count} برامج`;
+          case "many":
+            return `بحث في ${count} برنامجًا`;
+          default:
+            return `بحث في ${count} برنامج`;
+        }
+      case "de":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `In ${count} Programm suchen`;
+          default:
+            return `In ${count} Programmen suchen`;
+        }
+      case "es":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Buscar en ${count} programa`;
+          case "many":
+            return `Buscar en ${count} de programas`;
+          default:
+            return `Buscar en ${count} programas`;
+        }
+      case "fr":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Rechercher dans ${count} programme`;
+          case "many":
+            return `Rechercher dans ${count} de programmes`;
+          default:
+            return `Rechercher dans ${count} programmes`;
+        }
+      case "ja":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} 件のプログラムを検索`;
+        }
+      case "ko":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `프로그램 ${count}개에서 찾기`;
+        }
+      case "pl":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Szukaj w ${count} programie`;
+          case "few":
+            return `Szukaj w ${count} programach`;
+          case "many":
+            return `Szukaj w ${count} programach`;
+          default:
+            return `Szukaj w ${count} programu`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Buscar em ${count} programa`;
+          case "many":
+            return `Buscar em ${count} de programas`;
+          default:
+            return `Buscar em ${count} programas`;
+        }
+      case "ru":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Найти в ${count} программе`;
+          case "few":
+            return `Найти в ${count} программах`;
+          case "many":
+            return `Найти в ${count} программах`;
+          default:
+            return `Найти в ${count} программы`;
+        }
+      case "vi":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `Tìm trong ${count} chương trình`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `在 ${count} 个程序中查找`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `在 ${count} 個程式中尋找`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `[Ƒîñð îñ ${count} þŕöĝŕáɱ ~~~~~~]`;
+          default:
+            return `[Ƒîñð îñ ${count} þŕöĝŕáɱš ~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `‮Find in ‬${count}‮ program‬`;
+          default:
+            return `‮Find in ‬${count}‮ programs‬`;
+        }
+    }
+    switch (pluralCategory(input.count)) {
+      case "one":
+        return `Find in ${count} program`;
+      default:
+        return `Find in ${count} programs`;
+    }
+  }
+  function settingsProgramsLastRead(input) {
+    const age = input.age;
+    switch (currentLanguage()) {
+      case "ar":
+        return `آخر قراءة ${age}.`;
+      case "de":
+        return `Zuletzt gelesen ${age}.`;
+      case "es":
+        return `Última lectura ${age}.`;
+      case "fr":
+        return `Dernière lecture ${age}.`;
+      case "ja":
+        return `最終読み込み: ${age}`;
+      case "ko":
+        return `마지막으로 읽음: ${age}`;
+      case "pl":
+        return `Ostatni odczyt: ${age}.`;
+      case "pt-BR":
+        return `Última leitura ${age}.`;
+      case "ru":
+        return `Последнее чтение: ${age}.`;
+      case "vi":
+        return `Đọc lần cuối ${age}.`;
+      case "zh-Hans":
+        return `上次读取：${age}`;
+      case "zh-Hant":
+        return `上次讀取：${age}`;
+      case "en-XA":
+        return `[Ļášţ ŕéáð ${age}. ~~~~]`;
+      case "ar-XB":
+        return `‮Last read ‬${age}‮.‬`;
+    }
+    return `Last read ${age}.`;
+  }
+  function settingsProgramsLastRun() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `آخر تشغيل`;
+      case "de":
+        return `Letzter Lauf`;
+      case "es":
+        return `Última ejecución`;
+      case "fr":
+        return `Dernière exécution`;
+      case "ja":
+        return `前回の実行`;
+      case "ko":
+        return `마지막 실행`;
+      case "pl":
+        return `Ostatnie uruchomienie`;
+      case "pt-BR":
+        return `Última execução`;
+      case "ru":
+        return `Последний запуск`;
+      case "vi":
+        return `Lần chạy gần nhất`;
+      case "zh-Hans":
+        return `上次运行`;
+      case "zh-Hant":
+        return `上次執行`;
+      case "en-XA":
+        return `[Ļášţ ŕûñ ~~~]`;
+      case "ar-XB":
+        return `‮Last run‬`;
+    }
+    return `Last run`;
+  }
+  function settingsProgramsLastSeen(input) {
+    const time2 = input.time;
+    switch (currentLanguage()) {
+      case "ar":
+        return `آخر ظهور ${time2}`;
+      case "de":
+        return `Zuletzt gesehen ${time2}`;
+      case "es":
+        return `Visto por última vez: ${time2}`;
+      case "fr":
+        return `Vu pour la dernière fois : ${time2}`;
+      case "ja":
+        return `最終確認: ${time2}`;
+      case "ko":
+        return `마지막 확인: ${time2}`;
+      case "pl":
+        return `Ostatnio widziano: ${time2}`;
+      case "pt-BR":
+        return `Visto por último: ${time2}`;
+      case "ru":
+        return `Последний раз на связи: ${time2}`;
+      case "vi":
+        return `Thấy lần cuối: ${time2}`;
+      case "zh-Hans":
+        return `上次看到：${time2}`;
+      case "zh-Hant":
+        return `上次看到：${time2}`;
+      case "en-XA":
+        return `[Ļášţ šééñ ${time2} ~~~~]`;
+      case "ar-XB":
+        return `‮Last seen ‬${time2}`;
+    }
+    return `Last seen ${time2}`;
+  }
+  function settingsProgramsLog() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `السجل`;
+      case "de":
+        return `Protokoll`;
+      case "es":
+        return `Registro`;
+      case "fr":
+        return `Journal`;
+      case "ja":
+        return `ログ`;
+      case "ko":
+        return `로그`;
+      case "pl":
+        return `Dziennik`;
+      case "pt-BR":
+        return `Log`;
+      case "ru":
+        return `Журнал`;
+      case "vi":
+        return `Nhật ký`;
+      case "zh-Hans":
+        return `日志`;
+      case "zh-Hant":
+        return `記錄檔`;
+      case "en-XA":
+        return `[Ļöĝ ~]`;
+      case "ar-XB":
+        return `‮Log‬`;
+    }
+    return `Log`;
+  }
+  function settingsProgramsNeverRead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُقرأ قط`;
+      case "de":
+        return `Nie gelesen`;
+      case "es":
+        return `Nunca leído`;
+      case "fr":
+        return `Jamais lu`;
+      case "ja":
+        return `未読み込み`;
+      case "ko":
+        return `읽은 적 없음`;
+      case "pl":
+        return `Nigdy nie odczytano`;
+      case "pt-BR":
+        return `Nunca lido`;
+      case "ru":
+        return `Ещё не читался`;
+      case "vi":
+        return `Chưa từng đọc`;
+      case "zh-Hans":
+        return `从未读取`;
+      case "zh-Hant":
+        return `從未讀取`;
+      case "en-XA":
+        return `[Ñéṽéŕ ŕéáð ~~~~]`;
+      case "ar-XB":
+        return `‮Never read‬`;
+    }
+    return `Never read`;
+  }
+  function settingsProgramsNextRun() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التشغيل التالي`;
+      case "de":
+        return `Nächster Lauf`;
+      case "es":
+        return `Próxima ejecución`;
+      case "fr":
+        return `Prochaine exécution`;
+      case "ja":
+        return `次回の実行`;
+      case "ko":
+        return `다음 실행`;
+      case "pl":
+        return `Następne uruchomienie`;
+      case "pt-BR":
+        return `Próxima execução`;
+      case "ru":
+        return `Следующий запуск`;
+      case "vi":
+        return `Lần chạy tiếp theo`;
+      case "zh-Hans":
+        return `下次运行`;
+      case "zh-Hant":
+        return `下次執行`;
+      case "en-XA":
+        return `[Ñéẋţ ŕûñ ~~~]`;
+      case "ar-XB":
+        return `‮Next run‬`;
+    }
+    return `Next run`;
+  }
+  function settingsProgramsNoMatch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا توجد برامج مطابقة.`;
+      case "de":
+        return `Keine passenden Programme.`;
+      case "es":
+        return `Ningún programa coincide.`;
+      case "fr":
+        return `Aucun programme correspondant.`;
+      case "ja":
+        return `一致するプログラムはありません。`;
+      case "ko":
+        return `일치하는 프로그램이 없어요.`;
+      case "pl":
+        return `Brak pasujących programów.`;
+      case "pt-BR":
+        return `Nenhum programa encontrado.`;
+      case "ru":
+        return `Подходящих программ нет.`;
+      case "vi":
+        return `Không có chương trình nào phù hợp.`;
+      case "zh-Hans":
+        return `没有匹配的程序。`;
+      case "zh-Hant":
+        return `沒有相符的程式。`;
+      case "en-XA":
+        return `[Ñö þŕöĝŕáɱš ɱáţçĥ. ~~~~~~]`;
+      case "ar-XB":
+        return `‮No programs match.‬`;
+    }
+    return `No programs match.`;
+  }
+  function settingsProgramsNoneListed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا توجد برامج في القائمة.`;
+      case "de":
+        return `Es sind keine Programme aufgeführt.`;
+      case "es":
+        return `No hay programas en la lista.`;
+      case "fr":
+        return `Aucun programme n’est répertorié.`;
+      case "ja":
+        return `一覧にプログラムはありません。`;
+      case "ko":
+        return `목록에 프로그램이 없어요.`;
+      case "pl":
+        return `Na liście nie ma programów.`;
+      case "pt-BR":
+        return `Nenhum programa na lista.`;
+      case "ru":
+        return `В списке нет программ.`;
+      case "vi":
+        return `Danh sách không có chương trình nào.`;
+      case "zh-Hans":
+        return `列表中没有程序。`;
+      case "zh-Hant":
+        return `清單中沒有程式。`;
+      case "en-XA":
+        return `[Ñö þŕöĝŕáɱš áŕé ļîšţéð. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No programs are listed.‬`;
+    }
+    return `No programs are listed.`;
+  }
+  function settingsProgramsNotReadYet() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تُقرأ بعد`;
+      case "de":
+        return `Noch nicht gelesen`;
+      case "es":
+        return `Aún sin leer`;
+      case "fr":
+        return `Pas encore lu`;
+      case "ja":
+        return `まだ読み込んでいません`;
+      case "ko":
+        return `아직 읽지 않음`;
+      case "pl":
+        return `Jeszcze nie odczytano`;
+      case "pt-BR":
+        return `Ainda não lido`;
+      case "ru":
+        return `Ещё не прочитано`;
+      case "vi":
+        return `Chưa đọc`;
+      case "zh-Hans":
+        return `尚未读取`;
+      case "zh-Hant":
+        return `尚未讀取`;
+      case "en-XA":
+        return `[Ñöţ ŕéáð ýéţ ~~~~]`;
+      case "ar-XB":
+        return `‮Not read yet‬`;
+    }
+    return `Not read yet`;
+  }
+  function settingsProgramsNotRunning() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يعمل`;
+      case "de":
+        return `Läuft nicht`;
+      case "es":
+        return `No está en ejecución`;
+      case "fr":
+        return `À l’arrêt`;
+      case "ja":
+        return `停止中`;
+      case "ko":
+        return `실행 중 아님`;
+      case "pl":
+        return `Nie działa`;
+      case "pt-BR":
+        return `Não está em execução`;
+      case "ru":
+        return `Не работает`;
+      case "vi":
+        return `Không chạy`;
+      case "zh-Hans":
+        return `未运行`;
+      case "zh-Hant":
+        return `未執行`;
+      case "en-XA":
+        return `[Ñöţ ŕûññîñĝ ~~~~]`;
+      case "ar-XB":
+        return `‮Not running‬`;
+    }
+    return `Not running`;
+  }
+  function settingsProgramsNothingToLookAt() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا شيء يحتاج إلى نظر`;
+      case "de":
+        return `nichts zu prüfen`;
+      case "es":
+        return `nada que revisar`;
+      case "fr":
+        return `rien à vérifier`;
+      case "ja":
+        return `要確認なし`;
+      case "ko":
+        return `확인할 것 없음`;
+      case "pl":
+        return `nic do sprawdzenia`;
+      case "pt-BR":
+        return `nada para verificar`;
+      case "ru":
+        return `проверять нечего`;
+      case "vi":
+        return `không có gì cần xem`;
+      case "zh-Hans":
+        return `无需查看`;
+      case "zh-Hant":
+        return `無需查看`;
+      case "en-XA":
+        return `[ñöţĥîñĝ ţö ļööķ áţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮nothing to look at‬`;
+    }
+    return `nothing to look at`;
+  }
+  function settingsProgramsParts() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأجزاء`;
+      case "de":
+        return `Teile`;
+      case "es":
+        return `Partes`;
+      case "fr":
+        return `Parties`;
+      case "ja":
+        return `構成`;
+      case "ko":
+        return `구성 요소`;
+      case "pl":
+        return `Części`;
+      case "pt-BR":
+        return `Partes`;
+      case "ru":
+        return `Части`;
+      case "vi":
+        return `Các phần`;
+      case "zh-Hans":
+        return `组成部分`;
+      case "zh-Hant":
+        return `組成部分`;
+      case "en-XA":
+        return `[Þáŕţš ~~]`;
+      case "ar-XB":
+        return `‮Parts‬`;
+    }
+    return `Parts`;
+  }
+  function settingsProgramsPurpose() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الغرض منه`;
+      case "de":
+        return `Wofür es da ist`;
+      case "es":
+        return `Para qué sirve`;
+      case "fr":
+        return `À quoi il sert`;
+      case "ja":
+        return `用途`;
+      case "ko":
+        return `용도`;
+      case "pl":
+        return `Do czego służy`;
+      case "pt-BR":
+        return `Para que serve`;
+      case "ru":
+        return `Для чего нужна`;
+      case "vi":
+        return `Dùng để làm gì`;
+      case "zh-Hans":
+        return `用途`;
+      case "zh-Hant":
+        return `用途`;
+      case "en-XA":
+        return `[Ŵĥáţ îţ îš ƒöŕ ~~~~~]`;
+      case "ar-XB":
+        return `‮What it is for‬`;
+    }
+    return `What it is for`;
+  }
+  function settingsProgramsReading() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ القراءة…`;
+      case "de":
+        return `Wird gelesen…`;
+      case "es":
+        return `Leyendo…`;
+      case "fr":
+        return `Lecture…`;
+      case "ja":
+        return `読み込み中…`;
+      case "ko":
+        return `읽는 중…`;
+      case "pl":
+        return `Odczytywanie…`;
+      case "pt-BR":
+        return `Lendo…`;
+      case "ru":
+        return `Чтение…`;
+      case "vi":
+        return `Đang đọc…`;
+      case "zh-Hans":
+        return `正在读取…`;
+      case "zh-Hant":
+        return `正在讀取…`;
+      case "en-XA":
+        return `[Ŕéáðîñĝ… ~~~]`;
+      case "ar-XB":
+        return `‮Reading…‬`;
+    }
+    return `Reading…`;
+  }
+  function settingsProgramsRefresh() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحديث`;
+      case "de":
+        return `Aktualisieren`;
+      case "es":
+        return `Actualizar`;
+      case "fr":
+        return `Actualiser`;
+      case "ja":
+        return `更新`;
+      case "ko":
+        return `새로 고침`;
+      case "pl":
+        return `Odśwież`;
+      case "pt-BR":
+        return `Atualizar`;
+      case "ru":
+        return `Обновить`;
+      case "vi":
+        return `Làm mới`;
+      case "zh-Hans":
+        return `刷新`;
+      case "zh-Hant":
+        return `重新整理`;
+      case "en-XA":
+        return `[Ŕéƒŕéšĥ ~~~]`;
+      case "ar-XB":
+        return `‮Refresh‬`;
+    }
+    return `Refresh`;
+  }
+  function settingsProgramsResult() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `آخر نتيجة`;
+      case "de":
+        return `Letztes Ergebnis`;
+      case "es":
+        return `Último resultado`;
+      case "fr":
+        return `Dernier résultat`;
+      case "ja":
+        return `前回の結果`;
+      case "ko":
+        return `마지막 결과`;
+      case "pl":
+        return `Ostatni wynik`;
+      case "pt-BR":
+        return `Último resultado`;
+      case "ru":
+        return `Последний результат`;
+      case "vi":
+        return `Kết quả gần nhất`;
+      case "zh-Hans":
+        return `上次结果`;
+      case "zh-Hant":
+        return `上次結果`;
+      case "en-XA":
+        return `[Ļášţ ŕéšûļţ ~~~~]`;
+      case "ar-XB":
+        return `‮Last result‬`;
+    }
+    return `Last result`;
+  }
+  function settingsProgramsRunning() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل`;
+      case "de":
+        return `Läuft`;
+      case "es":
+        return `En ejecución`;
+      case "fr":
+        return `En cours d’exécution`;
+      case "ja":
+        return `実行中`;
+      case "ko":
+        return `실행 중`;
+      case "pl":
+        return `Działa`;
+      case "pt-BR":
+        return `Em execução`;
+      case "ru":
+        return `Работает`;
+      case "vi":
+        return `Đang chạy`;
+      case "zh-Hans":
+        return `运行中`;
+      case "zh-Hant":
+        return `執行中`;
+      case "en-XA":
+        return `[Ŕûññîñĝ ~~~]`;
+      case "ar-XB":
+        return `‮Running‬`;
+    }
+    return `Running`;
+  }
+  function settingsProgramsStop() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لإيقافه أو إزالته`;
+      case "de":
+        return `Beenden oder entfernen`;
+      case "es":
+        return `Para detenerlo o quitarlo`;
+      case "fr":
+        return `Pour l’arrêter ou le retirer`;
+      case "ja":
+        return `停止または削除するには`;
+      case "ko":
+        return `중지하거나 제거하려면`;
+      case "pl":
+        return `Jak zatrzymać lub usunąć`;
+      case "pt-BR":
+        return `Para parar ou remover`;
+      case "ru":
+        return `Как остановить или удалить`;
+      case "vi":
+        return `Để dừng hoặc gỡ bỏ`;
+      case "zh-Hans":
+        return `如何停止或移除`;
+      case "zh-Hant":
+        return `如何停止或移除`;
+      case "en-XA":
+        return `[Ţö šţöþ öŕ ŕéɱöṽé îţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮To stop or remove it‬`;
+    }
+    return `To stop or remove it`;
+  }
+  function settingsProgramsToLookAt() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحتاج إلى نظر`;
+      case "de":
+        return `Zu prüfen`;
+      case "es":
+        return `Para revisar`;
+      case "fr":
+        return `À vérifier`;
+      case "ja":
+        return `要確認`;
+      case "ko":
+        return `확인할 것`;
+      case "pl":
+        return `Do sprawdzenia`;
+      case "pt-BR":
+        return `Para verificar`;
+      case "ru":
+        return `Нужно проверить`;
+      case "vi":
+        return `Cần xem`;
+      case "zh-Hans":
+        return `需要查看`;
+      case "zh-Hant":
+        return `需要查看`;
+      case "en-XA":
+        return `[Ţö ļööķ áţ ~~~~]`;
+      case "ar-XB":
+        return `‮To look at‬`;
+    }
+    return `To look at`;
+  }
+  function settingsProgramsToLookAtCount(input) {
+    const count = formatNumber(input.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input.count)) {
+          case "zero":
+            return `${count} يحتاج إلى نظر`;
+          case "one":
+            return `${count} يحتاج إلى نظر`;
+          case "two":
+            return `${count} يحتاج إلى نظر`;
+          case "few":
+            return `${count} يحتاج إلى نظر`;
+          case "many":
+            return `${count} يحتاج إلى نظر`;
+          default:
+            return `${count} يحتاج إلى نظر`;
+        }
+      case "de":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `${count} zu prüfen`;
+          default:
+            return `${count} zu prüfen`;
+        }
+      case "es":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `${count} por revisar`;
+          case "many":
+            return `${count} por revisar`;
+          default:
+            return `${count} por revisar`;
+        }
+      case "fr":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `${count} à vérifier`;
+          case "many":
+            return `${count} à vérifier`;
+          default:
+            return `${count} à vérifier`;
+        }
+      case "ja":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `要確認 ${count}`;
+        }
+      case "ko":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `확인할 것 ${count}개`;
+        }
+      case "pl":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `${count} do sprawdzenia`;
+          case "few":
+            return `${count} do sprawdzenia`;
+          case "many":
+            return `${count} do sprawdzenia`;
+          default:
+            return `${count} do sprawdzenia`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `${count} para verificar`;
+          case "many":
+            return `${count} para verificar`;
+          default:
+            return `${count} para verificar`;
+        }
+      case "ru":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `${count} нужно проверить`;
+          case "few":
+            return `${count} нужно проверить`;
+          case "many":
+            return `${count} нужно проверить`;
+          default:
+            return `${count} нужно проверить`;
+        }
+      case "vi":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} mục cần xem`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} 个需要查看`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} 個需要查看`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `[${count} ţö ļööķ áţ ~~~~]`;
+          default:
+            return `[${count} ţö ļööķ áţ ~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `${count}‮ to look at‬`;
+          default:
+            return `${count}‮ to look at‬`;
+        }
+    }
+    switch (pluralCategory(input.count)) {
+      case "one":
+        return `${count} to look at`;
+      default:
+        return `${count} to look at`;
+    }
+  }
+  function settingsProgramsWaitsForEvent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في انتظار حدثه`;
+      case "de":
+        return `Wartet auf sein Ereignis`;
+      case "es":
+        return `A la espera de su evento`;
+      case "fr":
+        return `En attente de son événement`;
+      case "ja":
+        return `イベント待ち`;
+      case "ko":
+        return `이벤트 대기 중`;
+      case "pl":
+        return `Czeka na swoje zdarzenie`;
+      case "pt-BR":
+        return `Aguardando seu evento`;
+      case "ru":
+        return `Ждёт своего события`;
+      case "vi":
+        return `Đang chờ sự kiện của nó`;
+      case "zh-Hans":
+        return `等待其事件`;
+      case "zh-Hant":
+        return `等待其事件`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ îţš éṽéñţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for its event‬`;
+    }
+    return `Waiting for its event`;
+  }
+  function settingsProgramsWaitsForRun() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في انتظار تشغيله التالي`;
+      case "de":
+        return `Wartet auf den nächsten Lauf`;
+      case "es":
+        return `A la espera de su próxima ejecución`;
+      case "fr":
+        return `En attente de sa prochaine exécution`;
+      case "ja":
+        return `次回の実行待ち`;
+      case "ko":
+        return `다음 실행 대기 중`;
+      case "pl":
+        return `Czeka na następne uruchomienie`;
+      case "pt-BR":
+        return `Aguardando a próxima execução`;
+      case "ru":
+        return `Ждёт следующего запуска`;
+      case "vi":
+        return `Đang chờ lần chạy tiếp theo`;
+      case "zh-Hans":
+        return `等待下次运行`;
+      case "zh-Hant":
+        return `等待下次執行`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ îţš ñéẋţ ŕûñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for its next run‬`;
+    }
+    return `Waiting for its next run`;
   }
   function settingsProjectsAccountsLine(input) {
     const accounts = input.accounts;
@@ -22300,6 +23868,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Each subtotal includes the model calls made for its tasks.`;
   }
+  function taskStatusComputerOutOfReach(input) {
+    const computer = input.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${computer} خارج المتناول`;
+      case "de":
+        return `Außer Reichweite: ${computer}`;
+      case "es":
+        return `Fuera de alcance: ${computer}`;
+      case "fr":
+        return `Hors de portée : ${computer}`;
+      case "ja":
+        return `連絡がつきません：${computer}`;
+      case "ko":
+        return `연락 닿지 않음: ${computer}`;
+      case "pl":
+        return `${computer} jest poza zasięgiem`;
+      case "pt-BR":
+        return `${computer} está fora de alcance`;
+      case "ru":
+        return `Вне досягаемости: ${computer}`;
+      case "vi":
+        return `Ngoài tầm với: ${computer}`;
+      case "zh-Hans":
+        return `无法联系：${computer}`;
+      case "zh-Hant":
+        return `連絡不上：${computer}`;
+      case "en-XA":
+        return `[${computer} îš öûţ öƒ ŕéáçĥ ~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ is out of reach‬`;
+    }
+    return `${computer} is out of reach`;
+  }
   function uiTaskFactsPriority() {
     switch (currentLanguage()) {
       case "ar":
@@ -23463,13 +25065,13 @@ ${events}` : prompt;
       ["tym komputerem", "komputerem {name}"]
     ]
   };
-  const capitalized = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+  const capitalized$1 = (text) => text.charAt(0).toUpperCase() + text.slice(1);
   const HERE_FORMS = new Map(
     Object.values(HERE_IN).flat().flatMap((form) => {
       const [said, around] = typeof form === "string" ? [form, "{name}"] : form;
       return [
         [said, around],
-        [capitalized(said), capitalized(around)]
+        [capitalized$1(said), capitalized$1(around)]
       ];
     }).sort(([a], [b]) => b.length - a.length)
   );
@@ -30950,6 +32552,82 @@ ${AUTOMATION_SHEET_WORDS.taskEventPreview}`;
   function saysNotActive(seat, view) {
     return seat !== void 0 && !seat.inUse && !view.signIn && view.kind !== "paused" && view.kind !== "auth" && view.kind !== "disconnected";
   }
+  const WHEN = {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit"
+  };
+  const programTime = (seconds) => formatDateTime(seconds * 1e3, WHEN);
+  function ageWords(at, now) {
+    const minutes = Math.max(0, Math.floor((now - at) / 6e4));
+    if (minutes < 1) return recordAgeJustNow();
+    if (minutes < 60) return recordAgeMinutes({ count: minutes });
+    const hours = Math.floor(minutes / 60);
+    return hours < 24 ? recordAgeHours({ count: hours }) : recordAgeDays({ count: Math.floor(hours / 24) });
+  }
+  const capitalized = (words) => words.charAt(0).toLocaleUpperCase() + words.slice(1);
+  const idle = (program2) => program2.running === false && program2.next_run === null && program2.kind !== "event";
+  function programState(program2) {
+    if (program2.last_seen !== null)
+      return settingsProgramsLastSeen({ time: programTime(program2.last_seen) });
+    if (program2.running == null) return null;
+    if (program2.running) return settingsProgramsRunning();
+    if (idle(program2)) return settingsProgramsNotRunning();
+    return program2.next_run === null ? settingsProgramsWaitsForEvent() : settingsProgramsWaitsForRun();
+  }
+  const fittings = (whole, first) => whole === first ? [whole] : [whole, settingsProgramsAndMore({ first }), first];
+  function reasonFittings(program2) {
+    const reasons = program2.problems.map(capitalized);
+    return fittings(reasons.join(" · "), reasons[0] ?? "");
+  }
+  function scheduleFittings(program2) {
+    const state = program2.last_seen !== null || program2.running || idle(program2) ? programState(program2) : null;
+    const lead = (schedule) => state ? [state, schedule].filter(Boolean).join(" · ") : capitalized(schedule);
+    const [first = ""] = program2.schedule.split(/[;,]/);
+    return fittings(lead(program2.schedule), lead(first.trim()));
+  }
+  function programsShown(reading, filter) {
+    const computers = new Map(reading.computers.map((computer) => [computer.id, computer]));
+    const words = filter.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    const holds = (...texts) => {
+      const text = texts.join("\n").toLocaleLowerCase();
+      return words.every((word) => text.includes(word));
+    };
+    const byId = new Map(
+      reading.programs.filter(
+        (program2) => holds(
+          program2.name,
+          program2.purpose,
+          program2.project,
+          program2.schedule,
+          program2.command,
+          computers.get(program2.computer ?? "")?.name
+        )
+      ).map((program2) => [program2.id, program2])
+    );
+    const inGroups = reading.groups.map((group) => ({
+      group,
+      programs: group.programs.flatMap((id) => byId.get(id) ?? [])
+    }));
+    return {
+      unread: reading.computers.filter((computer) => computer.error && holds(computer.name)),
+      look: inGroups.flatMap(({ programs }) => programs.filter((p) => p.problems.length > 0)),
+      groups: inGroups.map(({ group, programs }) => ({
+        id: group.id,
+        name: group.name,
+        programs: programs.filter((program2) => program2.problems.length === 0),
+        cannotRead: words.length ? void 0 : computers.get(group.id)?.cannot_read ?? void 0
+      })).filter((group) => group.programs.length > 0)
+    };
+  }
+  function partsWords(program2, reading) {
+    return program2.parts.map((part) => {
+      const line = `${part.key.slice(part.key.indexOf(":") + 1)}: ${part.result}`;
+      const elsewhere = part.computer === program2.computer ? null : reading.computers.find((computer) => computer.id === part.computer)?.name;
+      return elsewhere ? `${line} (${elsewhere})` : line;
+    }).join("\n");
+  }
   function namedProjectAccount(account, where) {
     const named = settingsProjectsAccountsName({
       provider: catalogEntry(account.providerId)?.name ?? account.providerId,
@@ -32024,13 +33702,127 @@ ${file.after}`);
       foot: settingsRunbooksFolderRemote({ computer: home })
     };
   }
+  const programMark = (program2) => program2.problems.length > 0 ? "warn" : program2.running && program2.last_seen === null ? "ok" : "ring";
+  const COMPUTER_ID = "computer:";
+  const lastSeenWords = (computer) => computer.last_read === null ? settingsProgramsNeverRead() : settingsProgramsLastSeen({ time: programTime(computer.last_read) });
+  function programsStatus({ view, home, now, reading, away, askFailedAt }) {
+    const at = view.reading ? view.reading.read_at * 1e3 : null;
+    const age = at === null ? null : settingsProgramsLastRead({ age: ageWords(at, now) });
+    if (away)
+      return [taskStatusComputerOutOfReach({ computer: home }), age].filter(Boolean).join(" · ");
+    const failedAt = Math.max(view.failedAt ?? 0, askFailedAt ?? 0);
+    const newer = reading ? settingsProgramsReading() : failedAt ? settingsProgramsFailed({ time: programTime(failedAt / 1e3) }) : null;
+    return [newer, age].filter(Boolean).join(" ");
+  }
+  function programsPage(input) {
+    const { view, find } = input;
+    const list = view.reading;
+    const page2 = {
+      refresh: settingsProgramsRefresh(),
+      status: programsStatus(input)
+    };
+    if (!list) return { ...page2, summary: settingsProgramsNotReadYet(), find: null, groups: [] };
+    const { unread, look, groups } = programsShown(list, find);
+    const row = (program2) => ({
+      id: program2.id,
+      name: program2.name,
+      mark: programMark(program2),
+      lines: program2.problems.length > 0 ? reasonFittings(program2) : scheduleFittings(program2)
+    });
+    const toLookAt = [
+      ...unread.map((computer) => ({
+        id: `${COMPUTER_ID}${computer.id}`,
+        name: computer.name,
+        mark: "warn",
+        lines: [
+          settingsProgramsComputerUnread({ why: computer.error ?? "" }),
+          settingsProgramsComputerNotRead()
+        ]
+      })),
+      ...look.map(row)
+    ];
+    const shown = [
+      ...toLookAt.length > 0 ? [{ id: "to-look-at", label: settingsProgramsToLookAt(), rows: toLookAt }] : [],
+      ...groups.map((group) => ({
+        id: `group:${group.id}`,
+        label: group.name,
+        rows: group.programs.map(row),
+        ...group.cannotRead ? { note: group.cannotRead } : {}
+      }))
+    ];
+    return {
+      ...page2,
+      summary: [
+        formatNumber(list.count),
+        list.to_look_at > 0 ? settingsProgramsToLookAtCount({ count: list.to_look_at }) : settingsProgramsNothingToLookAt()
+      ].join(" · "),
+      find: settingsProgramsFind({ count: list.count }),
+      groups: shown.map((group) => ({ ...group, count: formatNumber(group.rows.length) })),
+      ...shown.length > 0 ? {} : { empty: find.trim() ? settingsProgramsNoMatch() : settingsProgramsNoneListed() }
+    };
+  }
+  function programPage(input) {
+    const { id } = input;
+    const list = input.view.reading;
+    const ask = (name) => ({
+      label: settingsProgramsAsk(),
+      draft: settingsProgramsAbout({ name })
+    });
+    const computer = list?.computers.find((one) => one.error && `${COMPUTER_ID}${one.id}` === id);
+    if (computer) {
+      return {
+        program: {
+          id,
+          title: computer.name,
+          mark: "warn",
+          state: lastSeenWords(computer),
+          reasons: [settingsProgramsComputerUnread({ why: computer.error ?? "" })],
+          facts: [],
+          ask: ask(computer.name)
+        }
+      };
+    }
+    const program2 = list?.programs.find((one) => one.id === id);
+    if (!list || !program2) return { program: null };
+    const time2 = (at) => at === null ? null : programTime(at);
+    const parts = partsWords(program2, list);
+    const facts = [
+      [settingsProgramsPurpose(), program2.purpose],
+      [settingsProgramsCommand(), program2.command, { mono: true }],
+      [settingsProgramsLastRun(), time2(program2.last_run)],
+      [settingsProgramsNextRun(), time2(program2.next_run)],
+      [settingsProgramsResult(), program2.result],
+      [settingsProgramsParts(), parts, { lines: parts.split("\n") }],
+      [settingsProgramsLog(), program2.log, { mono: true }],
+      [settingsProgramsStop(), program2.stop, { mono: true }]
+    ];
+    return {
+      program: {
+        id,
+        title: program2.name,
+        mark: programMark(program2),
+        state: capitalized(
+          [
+            programState(program2),
+            program2.schedule,
+            list.computers.find((one) => one.id === program2.computer)?.name
+          ].filter(Boolean).join(" · ")
+        ),
+        reasons: program2.problems.map(capitalized),
+        facts: facts.flatMap(([term, value, more]) => value ? [{ term, value, ...more }] : []),
+        ask: ask(program2.name)
+      }
+    };
+  }
   const PHONE_PAGES = {
     intelligence: intelligencePage,
     automation: automationPage,
     automationRule: automationRulePage,
     usage: usagePage,
     projects: projectsPage,
-    runbooks: runbooksPage
+    runbooks: runbooksPage,
+    programs: programsPage,
+    program: programPage
   };
   function phonePage(name, input) {
     const page2 = PHONE_PAGES[name];

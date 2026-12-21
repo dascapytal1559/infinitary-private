@@ -7355,10 +7355,18 @@
     <string name="settingsPrivateSitesLead">Sites on your office, home or VPN network that task browsers may open. The list applies on all your computers.</string>
     <string name="settingsPrivateSitesOpen">Site</string>
     <string name="settingsPrivateSitesTitle">Private sites</string>
+    <string name="settingsProgramsAbout">About “%1$s”:\u0020</string>
+    <string name="settingsProgramsAndMore">%1$s and more</string>
+    <string name="settingsProgramsAsk">Ask about this</string>
     <string name="settingsProgramsCommand">What runs</string>
+    <string name="settingsProgramsComputerNotRead">Couldn\'t be read in full</string>
     <string name="settingsProgramsComputerUnread">Couldn\'t be read in full: %1$s</string>
     <string name="settingsProgramsFailed">Couldn\'t read the list at %1$s.</string>
     <string name="settingsProgramsFilter">Filter programs</string>
+    <plurals name="settingsProgramsFind">
+        <item quantity="one">Find in %1$s program</item>
+        <item quantity="other">Find in %1$s programs</item>
+    </plurals>
     <string name="settingsProgramsFine">Nothing to look at</string>
     <string name="settingsProgramsLastRead">Last read %1$s.</string>
     <string name="settingsProgramsLastRun">Last run</string>
@@ -7367,6 +7375,9 @@
     <string name="settingsProgramsNeverRead">Never read</string>
     <string name="settingsProgramsNextRun">Next run</string>
     <string name="settingsProgramsNoMatch">No programs match.</string>
+    <string name="settingsProgramsNoneListed">No programs are listed.</string>
+    <string name="settingsProgramsNotReadYet">Not read yet</string>
+    <string name="settingsProgramsNotRunning">Not running</string>
     <string name="settingsProgramsNothingToLookAt">nothing to look at</string>
     <string name="settingsProgramsParts">Parts</string>
     <string name="settingsProgramsProject">Project</string>
@@ -7374,6 +7385,7 @@
     <string name="settingsProgramsReading">Reading…</string>
     <string name="settingsProgramsRefresh">Refresh</string>
     <string name="settingsProgramsResult">Last result</string>
+    <string name="settingsProgramsRunning">Running</string>
     <string name="settingsProgramsShowKept">Show in Automation</string>
     <string name="settingsProgramsStop">To stop or remove it</string>
     <string name="settingsProgramsToLookAt">To look at</string>
@@ -7381,6 +7393,8 @@
         <item quantity="one">%1$s to look at</item>
         <item quantity="other">%1$s to look at</item>
     </plurals>
+    <string name="settingsProgramsWaitsForEvent">Waiting for its event</string>
+    <string name="settingsProgramsWaitsForRun">Waiting for its next run</string>
     <string name="settingsProjectsAccounts">Accounts</string>
     <string name="settingsProjectsAccountsDescription">The accounts this project\'s work may run on. Change an account\'s Use on in Settings → Intelligence.</string>
     <string name="settingsProjectsAccountsLine">Accounts: %1$s</string>

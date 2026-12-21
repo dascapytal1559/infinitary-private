@@ -6,9 +6,10 @@ extension PhoneJourney {
     /// Intelligence (the allowance only), Automation (Pause, Resume, Pause all, and a draft turned on after the
     /// computer's review), Usage (read only), Projects and Runbooks, in the computer's own words, and signing in stays
     /// on the computer. INF-190's approved plan adds Features: the computer's build's FORK.md, superseded rows last,
-    /// with this device's own stars.
+    /// with this device's own stars. INF-489's approved plan adds Programs, read only: what there is to look at, then each
+    /// computer's programs, one program's page, Find, Refresh, a read that fails and the computer out of reach.
     /// Data: this part's computer starts with four accounts, the allowance readings of three, two projects, a few weeks
-    /// of recorded usage and four automations (tests/helpers/phoneSettings.ts), each written by the app's own writers.
+    /// of recorded usage, four automations and an installed programs list (tests/helpers/phoneSettings.ts), each written by the app's own writers.
     /// Completion: each page shows what the computer holds; each change asked here is the computer's own afterwards
     /// (`settings-state`); a new allowance reading reaches the open page; the arrows, Return and Command-[ reach and
     /// leave every page. Escape leaves a page too, but XCTest's typist sends the simulator no key event for it, so
@@ -31,7 +32,7 @@ extension PhoneJourney {
         // The list: the computer's sections in the computer's order under First mate, after the computer's own row
         // (INF-14041), each row saying its state in the computer's words.
         openSettingsList(repeatDiscarded: false)
-        let rows = ["computer", "projects", "intelligence", "runbooks", "usage", "automation", "features", "integrations"]
+        let rows = ["computer", "projects", "intelligence", "runbooks", "usage", "automation", "programs", "features", "integrations"]
             .map { app.buttons["phone-settings-\($0)"] }
         for row in rows { XCTAssertTrue(row.waitForPresence(timeout: 20), "\(row)\n\(app.debugDescription)") }
         for (above, below) in zip(rows, rows.dropFirst()) { XCTAssertLessThan(above.frame.maxY, below.frame.minY + 1, "\(above) sits above \(below)") }
@@ -41,7 +42,8 @@ extension PhoneJourney {
         settingsShows(rows[3], "\(on) on · \(books.count - on) off")
         settingsShows(rows[4], "19.00M tokens · Last 30 days")
         settingsShows(rows[5], "1 active · 1 paused")
-        settingsShows(rows[6], "What this fork adds")
+        settingsShows(rows[6], "Not read yet")
+        settingsShows(rows[7], "What this fork adds")
         try await appearances("settings-pages", showing: rows[2])
         try await settingsCardWithBox()
 
@@ -62,6 +64,12 @@ extension PhoneJourney {
 
         waitForSteadyTarget(rows[6])
         tapOnPhone(rows[6], repeatDiscarded: false)
+        try await settingsPrograms()
+        try await settingsBackToList()
+        settingsShows(rows[6], "16 · 2 to look at")
+
+        waitForSteadyTarget(rows[7])
+        tapOnPhone(rows[7], repeatDiscarded: false)
         try await settingsFeatures()
         try await settingsBackToList()
 
@@ -327,6 +335,97 @@ extension PhoneJourney {
         try await settingsKeeps("rules.draft.state", "enabled")
         // Making, changing and deleting a rule stay on the computer.
         for words in ["New automation", "Edit", "Delete"] { XCTAssertFalse(app.buttons[words].exists, words) }
+    }
+
+    /// INF-489's approved plan, part iphone-programs, with its final rows: always two lines, the reason on a program to look
+    /// at and otherwise the schedule. Data: the reading a real list printed (tests/fixtures/programs-reading.json).
+    private func settingsPrograms() async throws {
+        let jellyfin = app.buttons["program-docker:jellyfin@nas"], status = app.staticTexts["programs-status"]
+        let look = settingsPart("programs-to-look-at"), nas = settingsPart("programs-group:nas")
+        XCTAssertTrue(jellyfin.waitForPresence(timeout: 20), app.debugDescription)
+        settingsShows(status, "Last read 3 hr ago.")
+        settingsShows(look, "To look at")
+        settingsShows(look, "3")
+        settingsShows(jellyfin, "Its container says it is unhealthy")
+        settingsShows(app.buttons["program-computer:media-box"], "Couldn't be read in full: ")
+        settingsShows(app.buttons["program-launchd:com.google.GoogleUpdater.wake@studio"], "Not running · every hour")
+        let faces = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "program-")).allElementsBoundByIndex
+        XCTAssertEqual(faces.count, 17, "Sixteen programs and the computer that could not be read")
+        for face in faces { XCTAssertEqual(face.frame.height, jellyfin.frame.height, accuracy: 0.5, "Always two lines: \(face)") }
+        try await appearances("settings-programs", showing: jellyfin)
+
+        // Down rests on Find, then on each row: the computer, the recordings, then Jellyfin, which Return opens.
+        waitForSteadyTarget(jellyfin)
+        for _ in 0..<4 { app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: []) }
+        app.typeKey("\n", modifierFlags: [])
+        let state = settingsPart("program-state")
+        XCTAssertTrue(state.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertEqual(state.label, "Running · always on · NAS")
+        XCTAssertEqual(app.staticTexts["phone-settings-page-name"].label, "Jellyfin")
+        XCTAssertTrue(app.staticTexts["Its container says it is unhealthy"].exists, app.debugDescription)
+        for term in ["What it is for", "What runs", "Last result", "Log", "To stop or remove it"] {
+            XCTAssertTrue(settingsFact(term).exists, "\(term)\n\(app.debugDescription)")
+        }
+        XCTAssertFalse(app.buttons["programs-refresh"].exists, "A program's page has Ask about this alone")
+        try await appearances("settings-program", showing: state)
+        let ask = app.buttons["program-ask"], box = keyboardInput("message-box")
+        tapOnPhone(ask, repeatDiscarded: false)
+        let draft = "About “Jellyfin”: "
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == %@", draft), object: box, timeout: 10), .completed,
+                       "\(String(describing: box.value))")
+        focusForPhoneTyping(box, in: app)
+        box.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: draft.count))
+        try await dismissKeyboardForProbe()
+        try await pressPhoneKey("[", modifiers: .command, in: app)
+        XCTAssertTrue(jellyfin.waitForPresence(timeout: 10), app.debugDescription)
+
+        let find = app.textFields["programs-find"]
+        focusForPhoneTyping(find, in: app)
+        find.typeText("syncthing")
+        XCTAssertTrue(jellyfin.waitForAbsence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.buttons["program-docker:syncthing@nas"].exists && app.buttons["program-app:syncthing@media-box"].exists)
+        picture("settings-programs-find")
+        find.typeText(" nothing")
+        settingsShows(settingsPart("programs-empty"), "No programs match.")
+        find.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: "syncthing nothing".count))
+        XCTAssertTrue(jellyfin.waitForPresence(timeout: 10), app.debugDescription)
+        try await dismissKeyboardForProbe()
+
+        // Refresh holds the list until the computer's list answers, here after two seconds with Jellyfin well again.
+        _ = try await home("programs-mend")
+        let refresh = app.buttons["programs-refresh"]
+        waitUntilEnabled(refresh)
+        tapOnPhone(refresh, repeatDiscarded: false)
+        settingsShows(status, "Reading…")
+        XCTAssertFalse(refresh.isEnabled)
+        XCTAssertFalse(jellyfin.isHittable, "The held list takes no press")
+        settingsShows(look, "3")
+        picture("settings-programs-refreshing")
+        settingsShows(status, "Last read just now.")
+        settingsShows(look, "2")
+        XCTAssertTrue(jellyfin.isHittable, "The new list does")
+        XCTAssertLessThan(nas.frame.minY, jellyfin.frame.minY, "Jellyfin is back under its computer")
+
+        // A list that fails leaves the rows and says so; Command-R asks as Refresh does.
+        _ = try await home("programs-fail")
+        waitUntilEnabled(refresh)
+        try await pressPhoneKey("r", modifiers: .command, in: app)
+        settingsShows(status, "Couldn't read the list at ")
+        XCTAssertTrue(jellyfin.exists, "The last reading stays up")
+        picture("settings-programs-failed")
+
+        _ = try await home("offline")
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in self.settingsEveryWord(status).contains("Test Mac mini is out of reach") },
+                                             object: nil, timeout: 35), .completed, app.debugDescription)
+        XCTAssertTrue(jellyfin.exists, "The last reading stays up out of reach")
+        XCTAssertFalse(refresh.isEnabled, "Refresh waits for the computer")
+        picture("settings-programs-away")
+        _ = try await home("online")
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in !self.settingsEveryWord(status).contains("out of reach") },
+                                             object: nil, timeout: 35), .completed, app.debugDescription)
+        app.swipeUp()
+        waitForSteadyTarget(app.buttons["program-timer:apt-daily@vps"])
+        picture("settings-programs-end")
     }
 
     /// Data: the computer's own build, so the rows are this repository's FORK.md.

@@ -8,7 +8,7 @@ A task's own script-driven steps are another thing with a like name (`docs/progr
 
 The list is a command of the person's own at `.local/share/programs/programs` under the home folder of the first mate's computer.
 `programsListAt` (`src/core/programs/programsList.ts`) runs it with `--json` through `runBoundedCommand`, so it starts from the home folder with `hostEnv()` and no input, and everything it started is stopped at 60 seconds or 8 MB of output.
-A list that asks several computers over the network can take some seconds, so the window shows the last reading at once and runs the list when the section opens and at each Refresh; asks made while one runs share its answer.
+A list that asks several computers over the network can take some seconds, so the window and the phone show the last reading at once and run the list when the section opens and at each Refresh; asks made while one runs share its answer.
 Nothing else runs it, and no reading is saved to disk: the app holds the last one until it quits.
 Where no executable list stands at that path, Settings has no Programs section.
 
@@ -19,6 +19,7 @@ One JSON object, whose shape is `programsReadingSchema` (`src/shared/programs.ts
 `computers` names each computer, with `error` when it did not answer; `groups` gives the order the programs are drawn in, and `programs` the programs themselves.
 A program with `problems` is one to look at, and one with `last_seen` is shown as its computer last had it, because that computer did not answer.
 `kept_job` is the id of the Kept running job the program is (`docs/leftover-programs.md`, "Kept running").
+`running` says whether a program runs now, or null where the list cannot tell, and `kind` what starts it: `scheduled`, `always` or `event`; a program without them has no state on the phone.
 The list keeps secrets out of what it prints: the app shows its words as they are.
 
 ## The section
@@ -33,4 +34,5 @@ The programs on a computer that did not answer are marked by a grey dot and the 
 
 The rows are one Tab stop after Refresh: the arrows, Home and End move through them, and Enter or Space opens one (`docs/keyboard.md`).
 A Mac that controls the first mate's computer reads that computer's list (`inf:programs:list`, reach views).
-The phones have no such section.
+The iPhone and iPad have the section in their own layout, read only (`docs/ios.md`, "Settings → Programs"); `programsWords.ts` words both, so a program has the same reason, times and place in either.
+Android has no such section.

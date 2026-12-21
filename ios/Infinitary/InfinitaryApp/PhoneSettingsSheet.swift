@@ -8,7 +8,7 @@ import SwiftUI
 /// Theme and approvals keep their existing owners.
 /// INF-3563: Projects, Intelligence, Runbooks, Usage and Automation are the computer's own pages in the computer's
 /// words (docs/ios.md, "Settings pages in the computer's words"); signing in stays on the computer. The fork's Features
-/// lists what the computer's build adds (FORK.md).
+/// lists what the computer's build adds (FORK.md), and its Programs what the person's computers run.
 /// INF-14041, the captain's picks: a switch at the top shows one side at a time, First mate (the computer's rows) and
 /// This phone or This iPad (this device's own), so each setting has one place and General and Devices are gone.
 struct PhoneSettingsSheet: View {
@@ -56,7 +56,7 @@ struct PhoneSettingsSheet: View {
         get { card.section }
         nonmutating set { card.section = newValue }
     }
-    /// The pages opened inside a section, outermost first: an automation, its review, a project.
+    /// The pages opened inside a section, outermost first: an automation, its review, a project, a program.
     private var path: [Detail] {
         get { card.path }
         nonmutating set { card.path = newValue }
@@ -138,7 +138,7 @@ struct PhoneSettingsSheet: View {
         .task(id: shown ? watch : nil) { if shown { await follow() } }
         // A page the computer stopped answering leaves the list.
         .onChange(of: shown ? listed : nil) { _, listed in
-            if let listed, let section, !listed.contains(section), !waiting(section) { path = []; settings?.closeRule(); self.section = nil }
+            if let listed, let section, !listed.contains(section), !waiting(section) { path = []; settings?.closeRule(); settings?.closeProgram(); self.section = nil }
         }
         .onChange(of: card.state.asks, initial: true) { _, _ in arrived() }
         .font(PhoneFont.body).foregroundStyle(PhoneTheme.text).tint(PhoneTheme.accent)
@@ -192,6 +192,9 @@ struct PhoneSettingsSheet: View {
                 .lineLimit(2).accessibilityAddTraits(.isHeader).accessibilityIdentifier("phone-settings-title")
             Spacer(minLength: PhoneTheme.space2)
             if shown {
+                if section == .programs, detail == nil, let settings, let page = settings.programs {
+                    PhoneProgramsRefresh(words: page.refresh, settings: settings).buttonStyle(.plain)
+                }
                 PhoneCardSizeButton()
                 Button { dismiss() } label: {
                     Label(PhoneCardWords.panelLeave, systemImage: "minus")
@@ -289,7 +292,7 @@ struct PhoneSettingsSheet: View {
             if let pushes { PhonePushSection(session: session, pushes: pushes) }
         case .approvals:
             if let secrets, secrets.standing != .unavailable { approvals(secrets) }
-        case .knowledge, .projects, .intelligence, .runbooks, .usage, .automation, .features:
+        case .knowledge, .projects, .intelligence, .runbooks, .usage, .automation, .programs, .features:
             EmptyView()
         }
     }
@@ -305,6 +308,17 @@ struct PhoneSettingsSheet: View {
             if let page = settings.runbooks { PhoneRunbooksView(page: page, settings: settings, back: back) }
         case .features:
             if let areas = settings.features { PhoneFeaturesView(areas: areas, back: back) }
+        case .programs:
+            ZStack {
+                if case .program = detail, let program = settings.program {
+                    PhoneProgramView(page: program, back: back)
+                } else if let page = settings.programs {
+                    PhoneProgramsView(page: page, settings: settings, open: { open(.program($0)) }, back: back)
+                }
+            }
+            // One fresh reading as the section opens or its computer comes back, as the computer's own page asks: the
+            // list and a program's page are the same visit.
+            .task(id: session.contact == "in-reach") { await settings.askPrograms() }
         case .projects:
             if case .project(let id) = detail, let project = settings.projects?.projects.first(where: { $0.id == id }) {
                 PhoneProjectView(project: project, settings: settings, back: back)
@@ -332,6 +346,7 @@ struct PhoneSettingsSheet: View {
             case .rule(let id): settings?.rule?.id == id
             case .review(let id): settings?.rule?.id == id && settings?.rule?.review != nil
             case .project(let id): settings?.projects?.projects.contains(where: { $0.id == id }) == true
+            case .program(let id): settings?.program?.id == id
             }
         }
     }
@@ -378,6 +393,7 @@ struct PhoneSettingsSheet: View {
         } else {
             section = nil
         }
+        if path.isEmpty { settings?.closeProgram() }
         if !path.contains(where: { if case .project = $0 { false } else { true } }) { settings?.closeRule() }
     }
 
@@ -411,6 +427,7 @@ struct PhoneSettingsSheet: View {
         settings?.problem = nil
         switch detail {
         case .rule(let id), .review(let id): if !over { settings?.openRule(id) }
+        case .program(let id): settings?.openProgram(id)
         case .project: break
         }
         card.open(detail, over: over)
@@ -467,7 +484,7 @@ struct PhoneSettingsSheet: View {
                         PhoneRow(symbol: .computer, title: session.mac.name, line: summary(section), chevron: true)
                     } else {
                         PhoneRow(title: section.title, line: summary(section), chevron: true,
-                                 mark: section == .knowledge || section == .features ? PhoneMessages.settingsForkBadge() : nil)
+                                 mark: section == .programs || section == .knowledge || section == .features ? PhoneMessages.settingsForkBadge() : nil)
                     }
                 }
                 .buttonStyle(PhoneRowStyle())
@@ -522,6 +539,7 @@ struct PhoneSettingsSheet: View {
             case .runbooks: settings?.read == true && settings?.runbooks != nil
             case .usage: settings?.read == true && settings?.usage != nil
             case .automation: settings?.read == true && settings?.automation != nil
+            case .programs: settings?.read == true && settings?.programs != nil
             case .features: settings?.read == true && settings?.features != nil
             case .knowledge: knowledgePanels?.knowledge != nil
             case .notifications: !session.isSample && pushes != nil
@@ -553,6 +571,7 @@ struct PhoneSettingsSheet: View {
         case .runbooks: settings?.runbooks?.summary ?? ""
         case .usage: settings?.usage?.summary ?? ""
         case .automation: settings?.automation?.summary ?? ""
+        case .programs: settings?.programs?.summary ?? ""
         case .knowledge: PhoneMessages.phoneSettingsKnowledgeSummary()
         case .features: PhoneMessages.phoneSettingsFeaturesSummary()
         case .integrations: PhoneMessages.phoneSettingsGoogleSummary(account: google.flatMap { $0.rows.isEmpty ? nil : PhoneFormats.list($0.rows.map { $0.account ?? PhoneMessages.phoneSettingsGoogleSignedIn() }) } ?? PhoneMessages.phoneSettingsGoogleSignedOut())
@@ -578,7 +597,8 @@ struct PhoneSettingsSheet: View {
         settings?.problem = nil
         switch path.first {
         case .rule(let id)?, .review(let id)?: if settings?.rule?.id != id { settings?.openRule(id) }
-        case .project?, nil: settings?.closeRule()
+        case .program(let id)?: if settings?.program?.id != id { settings?.openProgram(id) }
+        case .project?, nil: settings?.closeRule(); settings?.closeProgram()
         }
     }
 
@@ -913,6 +933,7 @@ private extension PhoneSettingsCard.Section {
         case .runbooks: PhoneMessages.panelSettingsRunbooks()
         case .usage: PhoneMessages.panelSettingsUsage()
         case .automation: PhoneMessages.panelSettingsAutomation()
+        case .programs: PhoneMessages.panelSettingsPrograms()
         case .knowledge: PhoneMessages.panelSettingsKnowledge()
         case .features: PhoneMessages.panelSettingsFork()
         case .integrations: PhoneMessages.phoneSettingsIntegrations()
@@ -931,16 +952,19 @@ private extension PhoneSettingsCard.Section {
         case .runbooks: .runbooks
         case .usage: .usage
         case .automation: .automation
+        case .programs: .programs
         case .features: .features
         case .computer, .integrations, .notifications, .appearance, .approvals, .about, .knowledge: nil
         }
     }
 
-    /// How often the computer's own page reads again with nothing said: its accounts and its automations.
+    /// How often the computer's own page reads again with nothing said: its accounts and its automations. Programs
+    /// reads what the computer already holds, for the reading's age, and runs nothing there.
     var readsEvery: Duration? {
         switch self {
         case .intelligence: .seconds(10)
         case .automation: .seconds(30)
+        case .programs: .seconds(60)
         default: nil
         }
     }

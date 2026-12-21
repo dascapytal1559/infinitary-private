@@ -130644,6 +130644,19 @@
                             "type": "string"
                           }
                         },
+                        "running": {
+                          "anyOf": [
+                            {
+                              "type": "boolean"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "kind": {
+                          "type": "string"
+                        },
                         "last_seen": {
                           "anyOf": [
                             {

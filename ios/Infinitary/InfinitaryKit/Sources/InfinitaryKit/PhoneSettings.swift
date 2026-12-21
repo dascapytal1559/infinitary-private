@@ -2,19 +2,28 @@ import Foundation
 import Observation
 
 /// The phone's Settings pages over the computer's own Settings (docs/ios.md, "Settings pages in the computer's
-/// words"): Intelligence, Automation, Usage, Projects and Runbooks. Each page reads what the computer's page reads,
+/// words"): Intelligence, Automation, Usage, Projects, Runbooks and Programs. Each page reads what the computer's page reads,
 /// hands it to the computer's own row rules (`PhoneSettingsWords`) and keeps the rows they answer; the fork's
 /// Features comes ready from the computer (`PhoneForkArea`). A page the
 /// computer does not answer stays nil and its row stays off Settings; out of reach, the last reading stays. What a
 /// page changes goes through the computer's existing actions, and signing in stays on the computer.
 @MainActor @Observable public final class PhoneSettings {
-    public enum Section: String, CaseIterable, Sendable { case intelligence, automation, usage, projects, runbooks, features }
+    public enum Section: String, CaseIterable, Sendable { case intelligence, automation, usage, projects, runbooks, programs, features }
 
     public private(set) var intelligence: PhoneIntelligencePage?
     public private(set) var automation: PhoneAutomationPage?
     public private(set) var usage: PhoneUsagePage?
     public private(set) var projects: PhoneProjectsPage?
     public private(set) var runbooks: PhoneRunbooksPage?
+    public private(set) var programs: PhoneProgramsPage?
+    /// The program whose page is open.
+    public private(set) var program: PhoneProgramPage?
+    /// A newer reading of the programs is on its way, and whether the person's Refresh asked for it, which holds the
+    /// list as it was until the answer.
+    public private(set) var readingPrograms = false
+    public private(set) var refreshingPrograms = false
+    /// The words in Programs' Find field, which stay while a program's page is open.
+    public private(set) var programsFind = ""
     public private(set) var features: [PhoneForkArea]?
     /// The automation whose page is open.
     public private(set) var rule: PhoneRulePage?
@@ -32,12 +41,14 @@ import Observation
     @ObservationIgnored private var usagePeriod: String
     @ObservationIgnored private var usageUnit: String
     @ObservationIgnored private var ruleID: String?
+    @ObservationIgnored private var programID: String?
+    @ObservationIgnored private var programsFailedAt: Date?
     @ObservationIgnored private var ruleAnswers: (id: String, dates: PhoneJSON, runs: PhoneJSON)?
     /// Whether the last `keep` stopped because the computer was out of reach, which keeps the page as last read.
     @ObservationIgnored private var away = false
 
     private enum Reading: Hashable {
-        case accounts, quota, providers, flagship, devices, automations, names, summary, repos, folder, books, integrations, features
+        case accounts, quota, providers, flagship, devices, automations, names, summary, repos, folder, books, integrations, features, programs
         /// This computer's accounts as Projects reads them, apart from Intelligence's, which a refusal here must not empty.
         case projectAccounts
     }
@@ -61,7 +72,8 @@ import Observation
         async let fourth: Void = refresh(.projects)
         async let fifth: Void = refresh(.runbooks)
         async let sixth: Void = refresh(.features)
-        _ = await (first, second, third, fourth, fifth, sixth)
+        async let seventh: Void = refresh(.programs)
+        _ = await (first, second, third, fourth, fifth, sixth, seventh)
         // A cancelled reading asked for nothing it can vouch for: its pages stayed as they were, so Settings would read
         // a page it never received as one the computer no longer has, and close a section a panel had just opened.
         if !Task.isCancelled { read = true }
@@ -74,6 +86,7 @@ import Observation
         case .usage: await readUsage()
         case .projects: await readProjects()
         case .runbooks: await readRunbooks()
+        case .programs: await readPrograms()
         case .features: await readFeatures()
         }
     }
@@ -307,6 +320,72 @@ import Observation
             self.answers[.books] = books
             self.buildRunbooks()
         }
+    }
+
+    // MARK: - Programs
+
+    /// What the computer read last, which runs nothing there: a reading asks every computer and takes seconds.
+    private func readPrograms() async {
+        let answer = await ask(.programs, ["held"])
+        guard keep([(.programs, answer)]) else {
+            if !away { programs = nil; program = nil } else { buildPrograms() }
+            return
+        }
+        buildPrograms()
+    }
+
+    /// Whether a press on Refresh would ask anything now.
+    public var asksPrograms: Bool { session.contact == "in-reach" && !readingPrograms }
+
+    /// Has the computer run its list again, as its own Programs does when it opens and at each Refresh. The last
+    /// reading stays up until the answer, and after one that fails.
+    public func askPrograms(pressed: Bool = false) async {
+        guard asksPrograms else { return }
+        readingPrograms = true; refreshingPrograms = pressed
+        buildPrograms()
+        // A list waiting on a computer out of reach takes up to a minute, which is no sign that this computer stopped
+        // answering, so the session's own answer clock leaves this ask out.
+        let answer: Answer
+        do { answer = .value(try await session.request(.programs, args: ["fresh"], as: PhoneJSON.self, waits: false)) }
+        catch PhoneError.unavailable { answer = .away }
+        catch is CancellationError { answer = .away }
+        catch { answer = .refused }
+        readingPrograms = false; refreshingPrograms = false
+        switch answer {
+        case .value(let value): answers[.programs] = value; programsFailedAt = nil
+        case .refused: programsFailedAt = Date()
+        case .away: break
+        }
+        buildPrograms()
+    }
+
+    public func findPrograms(_ words: String) {
+        guard words != programsFind else { return }
+        programsFind = words
+        buildPrograms()
+    }
+
+    public func openProgram(_ id: String) { programID = id; program = nil; buildProgram() }
+
+    public func closeProgram() { programID = nil; program = nil }
+
+    private func buildPrograms() {
+        guard let view = answers[.programs] else { return }
+        // A computer with no list installed offers no section, as its own Settings does.
+        guard view["installed"].flag else { programs = nil; program = nil; return }
+        programs = page("programs", [
+            "view": view, "find": .string(programsFind), "home": .string(session.mac.name),
+            "now": .number(Date().timeIntervalSince1970 * 1000), "reading": .bool(readingPrograms),
+            "away": .bool(!["in-reach", "reaching"].contains(session.contact)),
+            "askFailedAt": programsFailedAt.map { .number($0.timeIntervalSince1970 * 1000) } ?? .null,
+        ], keeping: programs)
+        buildProgram()
+    }
+
+    private func buildProgram() {
+        guard let programID, let view = answers[.programs] else { return }
+        let last = program?.id == programID ? PhoneProgramPage.Answer(program: program) : nil
+        program = page("program", ["view": view, "id": .string(programID)], keeping: last)?.program
     }
 
     // MARK: - Features
