@@ -264,8 +264,11 @@ test("Open Knowledge by name, then the keys walk the graph, orbit and zoom it, o
     await test.step("the arrow moves to Findings, and a frame that comes late leaves focus on the finding row it has moved to since", async () => {
       // INF-699: a virtual Mac drew a frame the tab's key asked for after
       // focus had moved to a finding row, and focus went back to the tab.
+      await focusOn(tab(page, "concepts"));
       const frames = await holdBrowserFrames(page);
-      await pressKey(tab(page, "concepts"), "ArrowRight");
+      // The browser shares the window's page, so the wait for a card at rest
+      // would ask for a frame that is held (`cardArrived`).
+      await pressWindowKey(app, "Right", [], { whileArriving: true });
       await expect(tab(page, "findings")).toHaveAttribute("aria-selected", "true");
       const first = browser(page).locator(
         '[data-knowledge-list="findings"] [data-knowledge-row][tabindex="0"]',
