@@ -23,8 +23,10 @@ const stop = async () => {
   // The scratch folders go as the process exits.
   process.exit(0);
 };
-process.once("SIGTERM", () => void stop());
-process.once("SIGINT", () => void stop());
+// `on`, never `once`: signal-exit, which the core loads later, ends the process by the same signal when it finds no
+// other listener left, and a `once` listener is gone by then, so nothing here would close or be removed.
+process.on("SIGTERM", () => void stop());
+process.on("SIGINT", () => void stop());
 // The run that started this home holds the other end of its input and writes nothing, so the input closes however
 // that run ends. A killed run sends no signal here.
 process.stdin.once("close", () => void stop()).resume();
