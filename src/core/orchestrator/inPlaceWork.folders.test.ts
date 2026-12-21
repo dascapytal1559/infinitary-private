@@ -293,6 +293,42 @@ describe("a merge that leaves the project's folder behind (INF-549, real git)", 
     await h.supervisor.disposeAll();
   });
 
+  /**
+   * The fork's bug, seen on its own projects: a local-only project pushed
+   * later is ahead of origin, and the first mate closed its task as merged
+   * naming the commit in git's short form. The folder already held it, yet
+   * each close filed a repair saying the branch had commits origin lacked.
+   */
+  it("a merged close naming a short commit files no repair when the folder is only ahead of origin", async () => {
+    const h = await behindAfterMerge();
+    rmSync(join(h.folder, "draft.txt"));
+    h.repos.configure(h.repo.id, { delivery: "local-only" });
+    await run(h.folder, "pull", "--ff-only", "origin", "main");
+    await run(h.folder, "commit", "--allow-empty", "-m", "feat: merged here, pushed later");
+    const landed = await git(h.folder, ["rev-parse", "HEAD"]);
+    seedTask(h.tasks, {
+      id: "landed1",
+      title: "Ship the shop",
+      status: "idle",
+      outcome: "The shop is ready.",
+      repoId: h.repo.id,
+      repoDir: h.folder,
+    });
+
+    const closed = await h.supervisor.settling.done.close("landed1", {
+      why: "merged",
+      deliveredIn: landed.slice(0, 7),
+    });
+
+    expect(closed.text).toContain("The managed checkout is up to date.");
+    expect(h.tasks.get("landed1")).toMatchObject({ status: "done", closedReason: "merged" });
+    expect(h.tasks.timeline("landed1").filter((event) => event.data?.folderRefresh)).toEqual([]);
+    expect(repairOf(h.tasks, h.repo.id)).toEqual([]);
+    expect(await git(h.folder, ["rev-parse", "main"])).toBe(landed);
+    expect(await git(h.folder, ["rev-parse", "origin/main"])).toBe(h.merged);
+    await h.supervisor.disposeAll();
+  });
+
   it("the captain's merge click keeps the fact on the record, and its own line says it once", async () => {
     const h = await behindAfterMerge();
     h.ship("clicked1", "Ship the shop");
