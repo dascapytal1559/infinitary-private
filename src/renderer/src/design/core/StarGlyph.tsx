@@ -1,5 +1,5 @@
 /**
- * The star on a fork feature's row in Settings: Lucide's star, outlined until
+ * The star a fork feature in Settings is marked with: Lucide's star, outlined until
  * the feature is starred and filled after. Drawn in the control's own color.
  */
 export function StarGlyph({ starred, size = 14 }: { starred: boolean; size?: number }) {

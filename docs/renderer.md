@@ -499,6 +499,23 @@ Maximized, it takes the maximized width but keeps its place and height above the
 While it is shown it names the screen (`data-screen-label="Settings"`), and the home screen's own label steps aside.
 Only the desktop window draws it so; the phone apps keep their own Settings.
 
+## List pages
+
+Settings' pages for a registry, a kind of thing a person has many of and opens one at a time, are one part: `ListPage` (`src/renderer/src/settings/ListPage.tsx`), which Programs and Features fill (the look is the design skill's `components/core/ListPage.prompt.md`).
+A page gives it groups of rows, the words Find looks for, at most one icon action, the open entry and an overview; the part owns the two sides, their scrolling, the keys and where focus lands, so no page has its own.
+The page takes back the screen's padding and what a wide window leaves beside the section's column (`--settings-column`, `SettingsScreen.tsx`), so it reaches the card's edges and its first row stands within 110 px of the title bar.
+
+- **Width.** `listWidth.ts` keeps one px width for every list page, Knowledge included, in this window's storage (`infinitary.listWidth`): 284 px until the person moves `ListDivider`, the list never under 240 px nor the entry under 360 px.
+  A window too narrow for it shows less and saves nothing, so widening gives it back.
+- **One side.** Under 720 px of page the open entry takes the list's place, with Back, and the divider goes; the arrows then only move focus.
+- **The open entry.** `useOpenEntry` keeps the entry each page was left on while the app runs, in the module's own memory, and takes the item a card, a panel or the first mate opened Settings at.
+  An id that names no entry draws the overview, as before the page's first read.
+- **What the message box sends.** A page reports its open entry (`useReportOpenItem`), and an overview the page alone (`docs/composer.md`, "What is on screen").
+- **Row lines.** `fittingWords.ts` measures a second line's wordings against the row's own room and draws the longest that fits, again when the width or a font changes.
+- **Waiting.** While `held`, the list and the entry stay as they are, faint after 100 ms, `inert`, and the page is `aria-busy`; Find and the action stay usable.
+
+`tests/browser/settings-list-page.test.tsx` and `tests/browser/settings-list-width.test.tsx` check the part in the real window.
+
 ## Whole-window size (FI3-489)
 
 Settings → Appearance offers Size at 80, 90, 100, 110, 125 and 150%.
