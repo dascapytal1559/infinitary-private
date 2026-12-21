@@ -175,7 +175,7 @@ final class PhoneCrewGroupsTests: XCTestCase {
         XCTAssertEqual(otherDepths, otherDepths.sorted())
         XCTAssertEqual(homeDepths, homeDepths.sorted())
 
-        // Painter draw order: other far -> project sun image -> other near -> Scratch far (even at depth 0.1).
+        // Painter draw order around a sun: other far -> Scratch far -> project sun image -> other near -> Scratch near.
         let otherTask = try XCTUnwrap(roster.tasks.first { $0.id == "north-1" })
         let scratchTask = try XCTUnwrap(roster.tasks.first { $0.id == "scratch-1" })
         var otherFar = PhoneSceneMotion.Glyph(task: otherTask, point: CGPoint(x: 60, y: 120), center: CGPoint(x: 60, y: 120), group: "project:north", depth: 0.2)
@@ -184,7 +184,9 @@ final class PhoneCrewGroupsTests: XCTestCase {
         otherNear.alpha = 1; otherNear.unfold = 1
         var scratchFar = PhoneSceneMotion.Glyph(task: scratchTask, point: CGPoint(x: 360, y: 120), center: CGPoint(x: 360, y: 120), group: PhoneCrewGroups.home, depth: 0.1)
         scratchFar.alpha = 1; scratchFar.unfold = 1
-        let drawFrame = PhoneSceneMotion.Frame(glyphs: [otherFar, otherNear, scratchFar], marks: [], packets: [], links: [])
+        var scratchNear = PhoneSceneMotion.Glyph(task: scratchTask, point: CGPoint(x: 450, y: 120), center: CGPoint(x: 450, y: 120), group: PhoneCrewGroups.home, depth: 0.9)
+        scratchNear.alpha = 1; scratchNear.unfold = 1
+        let drawFrame = PhoneSceneMotion.Frame(glyphs: [otherFar, otherNear, scratchFar, scratchNear], marks: [], packets: [], links: [])
 
         let colorSpace = CGColorSpaceCreateDeviceRGB()
         let bitmap = try XCTUnwrap(CGContext(data: nil, width: 4, height: 4, bitsPerComponent: 8, bytesPerRow: 16,
@@ -204,9 +206,12 @@ final class PhoneCrewGroupsTests: XCTestCase {
         let otherNearFirst = try XCTUnwrap(instances.firstIndex { $0.kind != .layer && abs($0.quad.x - 260) < 35 })
         let otherNearLast = try XCTUnwrap(instances.lastIndex { $0.kind != .layer && abs($0.quad.x - 260) < 35 })
         let scratchFarFirst = try XCTUnwrap(instances.firstIndex { $0.kind != .layer && abs($0.quad.x - 360) < 35 })
-        XCTAssertLessThan(otherFarLast, sunIdx, "Other project's far worker draws behind its sun")
+        let scratchFarLast = try XCTUnwrap(instances.lastIndex { $0.kind != .layer && abs($0.quad.x - 360) < 35 })
+        let scratchNearFirst = try XCTUnwrap(instances.firstIndex { $0.kind != .layer && abs($0.quad.x - 450) < 35 })
+        XCTAssertLessThan(otherFarLast, scratchFarFirst, "Scratch center far worker draws above other projects' far workers")
+        XCTAssertLessThan(scratchFarLast, sunIdx, "Every far worker, Scratch's included, draws behind a project's sun")
         XCTAssertLessThan(sunIdx, otherNearFirst, "Other project's near worker draws above its sun")
-        XCTAssertLessThan(otherNearLast, scratchFarFirst, "Scratch center far worker draws above other projects' near workers and suns")
+        XCTAssertLessThan(otherNearLast, scratchNearFirst, "Scratch center near worker draws above other projects' near workers and suns")
     }
 
     /// The captain's ask on INF-161: "when a new project worker is added the other project clusters shift too much position

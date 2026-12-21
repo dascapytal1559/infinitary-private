@@ -4,7 +4,8 @@ import { seededHome, subscribed } from "./freshHome";
 import { openSize, openWindow } from "./window";
 
 // The captain's ask: "animation zindex ordering: make scratch workers (orbits
-// in center) sit above other projects".
+// in center) sit above other projects", and their later choice to keep that
+// order on two canvases, with no third one between the suns and the first mate.
 
 test("Scratch center orbit layers and labels stack above other projects in the rendered stage", async () => {
   const home = subscribed(await seededHome());
@@ -18,24 +19,25 @@ test("Scratch center orbit layers and labels stack above other projects in the r
   await expect
     .poll(() => ({
       suns: document.querySelectorAll("[data-project-sun]").length,
-      middle: document.querySelectorAll('canvas[data-crew-layer="middle"]').length,
+      layers: [...document.querySelectorAll<HTMLElement>("canvas[data-crew-layer]")].map(
+        (canvas) => canvas.dataset.crewLayer,
+      ),
       stacked: [...document.querySelectorAll<HTMLElement>("[data-crew-model-anchor]")].filter(
         (anchor) => Number(anchor.style.zIndex || "0") > 0,
       ).length,
     }))
-    .toEqual({ suns: 2, middle: 1, stacked: 6 });
+    .toEqual({ suns: 2, layers: ["far", "near"], stacked: 6 });
 
   // DOM layer order inside [data-crew-formation]:
-  // far canvas -> ProjectSuns -> middle canvas (other near + home far) -> Firstmate -> near canvas -> labels.
+  // far canvas -> ProjectSuns -> Firstmate -> near canvas -> labels.
   const formation = document.querySelector("[data-crew-formation]");
   if (!formation) throw new Error("Crew formation missing");
   const far = formation.querySelector('canvas[data-crew-layer="far"]');
   const sun = formation.querySelector("[data-project-sun]");
-  const middle = formation.querySelector('canvas[data-crew-layer="middle"]');
   const firstmate = formation.querySelector('canvas[aria-label^="First mate"]');
   const near = formation.querySelector('canvas[data-crew-layer="near"]');
   const labels = formation.querySelector(".fm-crew-model-names");
-  const sequence = [far, sun, middle, firstmate, near, labels];
+  const sequence = [far, sun, firstmate, near, labels];
   for (const node of sequence) expect(node).not.toBeNull();
   for (let i = 0; i < sequence.length - 1; i++) {
     const before = sequence[i] as Node;

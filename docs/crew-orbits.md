@@ -286,13 +286,14 @@ The first mate's ring keeps its middle project's name under the formation, and g
 - **Settings → Appearance → Project labels** chooses the sun's mark: **Icons**, the default, or **Names**, which puts the project's name where the icon was, inside the same button over the same glow.
   A name is one line of 14 px medium, at most 150 px wide and no wider than the room to the next group on its line less 8 px, cut with an ellipsis; the summary and the accessible name keep it whole.
   Each computer and each phone keeps its own choice, and it is kept while grouping is off.
-- The sun is the project's icon at 30 px with a 7 px corner radius, drawn between its group's far and near crew layers, so a worker on the near half of that orbit passes in front of it and one on the far half behind it.
-  The center orbit holding Scratch and built-in workers draws its crew, constellations and labels above the other groups' workers, suns and shapes, on the desktop, iOS and Android apps (`paintFrame.ts`, `CrewOrbit.tsx`, `PhoneCrewPainter.swift`, `PhoneCrewPainter.kt`), while its far half still passes behind the first mate.
+- The sun is the project's icon at 30 px with a 7 px corner radius, drawn between the far and near crew layers, so a worker on the near half of the orbit passes in front of it and one on the far half behind it.
+  The center orbit holding Scratch and built-in workers comes last in each of those two layers, over the other groups' workers there, on the desktop, iOS and Android apps (`byLayer` in `computers.ts`, `PhoneSceneRoster.swift`, `PhoneSceneMotion.kt`), and its labels are in front of theirs ("Crew labels").
+  At rest every group's orbits stand clear of the center orbit; while the groups glide to new seats, or where a program in Scratch circles out to a neighboring group, another project's near-half wires may briefly cross over a Scratch shape on the far half.
   It follows the seat's spring every frame and keeps its size at every scene scale, as labels do.
 - A glow in the wire accent sits behind it, painted on the far canvas: 46 px in radius, 0.10 opacity at the center (0.12 in light themes), 45% of that at 0.45 of the radius and none at the edge.
 - The sun is a button and one Tab stop, named by the project.
   Resting on it or focusing it opens the Project summary and lights that project's crew; Enter or a click focuses the window on the project, as its project pill does, and Esc releases that focus.
-  A center-orbit worker or a near-half worker over the sun takes the pointer; otherwise the sun does.
+  A near-half worker over the sun takes the pointer; otherwise the sun does.
 - While another project has focus, a sun dims as its crew does.
 - Reduced motion paints one settled frame, the sun and glow included.
 

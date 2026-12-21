@@ -7,7 +7,9 @@ import { type Layer, paintFrame } from "./paintFrame";
 import { inFrontOf } from "./projectSuns";
 
 // The captain's ask: "animation zindex ordering: make scratch workers (orbits
-// in center) sit above other projects".
+// in center) sit above other projects", and their later choice to draw it on
+// the two crew canvases alone: at rest Scratch comes last on each canvas, and
+// only depth decides which canvas a shape is on.
 
 const COLORS: CrewColors = {
   accent: [127, 220, 255],
@@ -109,16 +111,16 @@ function baseFrame(patch: Partial<OrbitFrame>): OrbitFrame {
 }
 
 describe("paintFrame z-order", () => {
-  it("draws other projects' far shapes on far, their near shapes before center far shapes on middle, and center near shapes on near", () => {
+  it("puts every group's far shapes on far and near shapes on near, each in the frame's order, Scratch last", () => {
     const log: Array<{ layer: string; x: number }> = [];
     const far = recordingLayer("far", log);
-    const middle = recordingLayer("middle", log);
     const near = recordingLayer("near", log);
 
     // Distinct x offsets from center (cx = 500) so each painted mark identifies itself.
     const frame = baseFrame({
       clustered: true,
       crew: [
+        // The order the stage hands over: other groups, then the center orbit, far to near in each.
         crewmate("other-far", "project:shop", -300, 0.2),
         crewmate("other-near", "project:shop", -150, 0.8),
         crewmate("scratch-far", HOME_COMPUTER, 150, 0.1),
@@ -135,7 +137,6 @@ describe("paintFrame z-order", () => {
     paintFrame(
       near,
       far,
-      middle,
       { width: 1000, height: 600 },
       frame,
       COLORS,
@@ -163,18 +164,21 @@ describe("paintFrame z-order", () => {
       ...new Set(log.filter((entry) => entry.layer === layer).map((entry) => bucket(entry.x))),
     ];
 
-    expect(byLayer("far")).toEqual(["prog-other-far", "other-far"]);
-    // On middle, other projects' near shapes paint strictly before Scratch's far shapes.
-    expect(byLayer("middle")).toEqual([
-      "prog-other-near",
-      "other-near",
+    expect(byLayer("far")).toEqual([
+      "prog-other-far",
       "prog-scratch-far",
+      "other-far",
       "scratch-far",
     ]);
-    expect(byLayer("near")).toEqual(["prog-scratch-near", "scratch-near"]);
+    expect(byLayer("near")).toEqual([
+      "prog-other-near",
+      "prog-scratch-near",
+      "other-near",
+      "scratch-near",
+    ]);
   });
 
-  it("keeps two-layer painting unchanged in single-group mode when no middle canvas is present", () => {
+  it("paints one group on the same two layers", () => {
     const log: Array<{ layer: string; x: number }> = [];
     const far = recordingLayer("far", log);
     const near = recordingLayer("near", log);
@@ -186,20 +190,7 @@ describe("paintFrame z-order", () => {
       ],
     });
 
-    paintFrame(
-      near,
-      far,
-      null,
-      { width: 600, height: 600 },
-      frame,
-      COLORS,
-      0,
-      null,
-      null,
-      null,
-      null,
-      1,
-    );
+    paintFrame(near, far, { width: 600, height: 600 }, frame, COLORS, 0, null, null, null, null, 1);
 
     const farXs = log.filter((entry) => entry.layer === "far").map((entry) => entry.x);
     const nearXs = log.filter((entry) => entry.layer === "near").map((entry) => entry.x);
@@ -211,7 +202,7 @@ describe("paintFrame z-order", () => {
 });
 
 describe("center orbit hit-testing over other projects", () => {
-  it("treats center-orbit crewmates as in front of project suns even on their far half", () => {
+  it("gives the pointer to a near-half crewmate over a project sun, and to the sun over any far-half one", () => {
     const sun = {} as Element;
     const marks = [
       crewmate("other-far", "project:shop", 0, 0.2),
@@ -219,11 +210,7 @@ describe("center orbit hit-testing over other projects", () => {
       crewmate("scratch-far", HOME_COMPUTER, 0, 0.1),
       crewmate("scratch-near", HOME_COMPUTER, 0, 0.9),
     ];
-    expect(inFrontOf(sun, marks).map((m) => m.id)).toEqual([
-      "other-near",
-      "scratch-far",
-      "scratch-near",
-    ]);
+    expect(inFrontOf(sun, marks).map((m) => m.id)).toEqual(["other-near", "scratch-near"]);
   });
 
   it("prefers a center-orbit crewmate over another project's crewmate on a distance tie", () => {
