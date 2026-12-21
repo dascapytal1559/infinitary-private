@@ -1,5 +1,9 @@
 package com.getinfinitary.kit
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.JsonElement
 
 /**
@@ -78,4 +82,19 @@ val PhoneCard.waitLine: String? get() {
         entry["kind"].text?.let { kind -> entry["label"].text?.let { PhoneCardWaitName(kind, it) } }
     }
     return PhoneMessages.cardThreadWaitWork(waits = PhoneCardWaitName.words(on))
+}
+
+/** A session's one `PhoneWaitingOnHome`, which only these moves change. */
+class PhoneWaitingHome {
+    private val state = MutableStateFlow(PhoneWaitingOnHome())
+    val flow: StateFlow<PhoneWaitingOnHome> = state.asStateFlow()
+
+    /** The card Home shows now, read by `settle` from the thread that folds the cards. */
+    @Volatile var reading: String? = null
+
+    fun open(card: String, cards: List<PhoneCard>) { state.update { it.open(card, cards) } }
+    fun leave(card: String) { state.update { it.leave(card) } }
+    fun deciding(cards: Set<String>) { state.update { it.copy(deciding = cards) } }
+    fun settle(before: List<PhoneCard>, now: List<PhoneCard>) { state.update { it.settle(reading, before, now) } }
+    fun reset() { state.value = PhoneWaitingOnHome() }
 }

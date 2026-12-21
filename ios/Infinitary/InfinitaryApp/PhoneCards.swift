@@ -37,9 +37,9 @@ struct PhoneCards<Content: View>: View {
     /// The shown card's scroller and minus, which a call's voice moves reach (`voiceMove`).
     @State var voiceHooks = PhoneVoiceHooks()
     /// The row is still moving to the card the count already names; that card is read once it settles.
-    @State private var moving = false
+    @State var moving = false
     /// The card that waits for work the captain just moved on from, let go once the row rests so the slide ends whole.
-    @State private var leaving: String?
+    @State var leaving: String?
     /// The card a swipe started on; a swipe whose card left the stack meanwhile lets go without paging.
     @State var swipedFrom: String?
     /// The cards built beside the shown one while the row moves; once it stops they are plain edges again.
@@ -54,7 +54,7 @@ struct PhoneCards<Content: View>: View {
     /// INF-3460: moves the row frame by frame through a release, a chevron's slide or a page key's.
     @State var driver = PhoneCardRowDriver()
     /// INF-3460: the bodies of the shown card and the cards beside it, kept loaded while the row is still.
-    @State private var bodies = PhoneCardBodies()
+    @State var bodies = PhoneCardBodies()
     /// INF-4541: with two cards the row's other card sits on one side only, the side the last move came from or the one a
     /// swipe heads to: 1 after the shown card, -1 before it. Nil leaves it on its side in the stack.
     @State private var ringSide: Int?
@@ -252,7 +252,7 @@ struct PhoneCards<Content: View>: View {
     /// The cards whose bodies stay loaded: the row's neighbours, or with Swipe to decide on the deck's own next cards
     /// (INF-11143), which are the cards a throw brings up, with the card held for Undo, which Undo brings back, and the
     /// card before the shown one, which the back chevron brings up.
-    private var keptCards: [PhoneCard] {
+    var keptCards: [PhoneCard] {
         guard swipeToDecide && past == nil else { return rowCards.map(\.card) }
         var cards = deckSlots.map(\.card)
         let held = deck.heldEntry.flatMap { entry in stack.first { $0.id == entry.version.cardID } }
@@ -260,26 +260,6 @@ struct PhoneCards<Content: View>: View {
             ? visibleStack[PhoneCardRing.index(visibleIndex - 1, count: visibleStack.count)] : nil
         for card in [held, before].compactMap({ $0 }) where !cards.contains(where: { $0.id == card.id }) { cards.append(card) }
         return cards
-    }
-
-    private func letGoLeft() {
-        guard !moving, swipedFrom == nil, let left = leaving else { return }
-        leaving = nil
-        if selected != left { session.leaveWaiting(left) }
-    }
-
-    /// Tells the session which card is being read: none while another tab covers Home, so a wait that begins there takes
-    /// its card off the stack at once.
-    private func readShown() {
-        let shown = card.flatMap { $0.isPast || $0.isPhoneOwn ? nil : $0.id }
-        session.readingCard = messageContext.cardsVisible ? shown : nil
-    }
-
-    /// INF-11143: the deck's next cards keep their bodies loaded, and the rest are let go, once the deck rests.
-    func keepDeckBodies() {
-        guard !moving, !deck.holdsDeck, !stack.isEmpty else { return }
-        bodies.keep(only: keptCards)
-        bodies.setAside(except: card)
     }
 
     /// The cards beside the shown one are built as the row starts to move, so the one it brings in is the real card.
