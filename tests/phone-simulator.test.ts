@@ -680,13 +680,20 @@ describe("the gate's start of a simulator's Face ID interface", () => {
   });
 });
 
-// FORK.md ("Quiet PosterBoard on phone test simulators"): iOS 27.2's real `System/Library/xpc/launchd.plist`
-// `AppExtensions`, trimmed to both ExtensionKit and NSExtension poster providers, a duplicate ClockPosterExtension
-// entry, and PosterBoard's own non-poster diagnostic extension.
+// FORK.md ("Quiet PosterBoard on phone test simulators"): iOS 27.3's real `System/Library/xpc/launchd.plist`
+// `AppExtensions` as `plutil -extract AppExtensions xml1` writes it, trimmed to both ExtensionKit and NSExtension poster
+// providers, a duplicate ClockPosterExtension entry, PosterBoard's own non-poster diagnostic extension, and the Calendar
+// poster whose `posterData` is a `<data>` value, which made plutil refuse the JSON form on iOS 27.3 (INF-681).
 const LAUNCHD_APP_EXTENSIONS = readFileSync(
-  "tests/fixtures/phone-simulator/launchd-app-extensions-ios-27.2.json",
+  "tests/fixtures/phone-simulator/launchd-app-extensions-ios-27.3.plist",
   "utf8",
 );
+const POSTER_PROVIDERS = [
+  "com.apple.ClockPoster.ClockPosterExtension",
+  "com.apple.WallpaperKit.CollectionsPoster",
+  "com.apple.ambient.AmbientUI.InfographPoster",
+  "com.apple.mobilecal.CalendarPosterExtension",
+];
 const POSTER_SIMULATOR = "61FE9673-8F1F-4CEF-BAE6-89913494986D";
 
 describe("quieting PosterBoard on phone test simulators", () => {
@@ -700,12 +707,8 @@ describe("quieting PosterBoard on phone test simulators", () => {
       calls.push([command, args]);
       return LAUNCHD_APP_EXTENSIONS;
     });
-    expect(calls).toEqual([["plutil", ["-extract", "AppExtensions", "json", "-o", "-", launchd]]]);
-    expect(ids).toEqual([
-      "com.apple.ClockPoster.ClockPosterExtension",
-      "com.apple.WallpaperKit.CollectionsPoster",
-      "com.apple.ambient.AmbientUI.InfographPoster",
-    ]);
+    expect(calls).toEqual([["plutil", ["-extract", "AppExtensions", "xml1", "-o", "-", launchd]]]);
+    expect(ids).toEqual(POSTER_PROVIDERS);
   });
 
   it("returns no poster extensions when a runtime has no launchd.plist", async () => {
@@ -752,25 +755,26 @@ describe("quieting PosterBoard on phone test simulators", () => {
       }
       return "";
     });
-    const expected = [
-      "com.apple.ClockPoster.ClockPosterExtension",
-      "com.apple.WallpaperKit.CollectionsPoster",
-      "com.apple.ambient.AmbientUI.InfographPoster",
-    ];
     expect(result).toEqual({
       simulator: POSTER_SIMULATOR,
       runtime: "com.apple.CoreSimulator.SimRuntime.iOS-27-2",
       version: "27.2",
       build: "24B8117",
-      ignored: expected,
+      ignored: POSTER_PROVIDERS,
     });
     expect(calls).toEqual([
       ["xcrun", ["simctl", "list", "--json"]],
-      ["plutil", ["-extract", "AppExtensions", "json", "-o", "-", launchd]],
+      ["plutil", ["-extract", "AppExtensions", "xml1", "-o", "-", launchd]],
       ["plutil", ["-create", "xml1", preferences]],
       [
         "plutil",
-        ["-replace", "IgnoredExtensionIdentifiers", "-json", JSON.stringify(expected), preferences],
+        [
+          "-replace",
+          "IgnoredExtensionIdentifiers",
+          "-json",
+          JSON.stringify(POSTER_PROVIDERS),
+          preferences,
+        ],
       ],
     ]);
   });
