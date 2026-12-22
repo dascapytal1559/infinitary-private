@@ -9142,31 +9142,10 @@
     <plurals name="uiCardListCount">
         <item quantity="other">%1$s 張卡片</item>
     </plurals>
-    <plurals name="uiCardListCountDecisions">
-        <item quantity="other">%1$s 個決定</item>
-    </plurals>
-    <plurals name="uiCardListCountNotes">
-        <item quantity="other">%1$s 則筆記</item>
-    </plurals>
-    <string name="uiCardListFilter">篩選和排序</string>
-    <plurals name="uiCardListHeldBack">
-        <item quantity="other">已隱藏 %1$s 張</item>
-    </plurals>
     <string name="uiCardListLabel">等你處理的卡片</string>
-    <string name="uiCardListOrderGroup">順序</string>
-    <string name="uiCardListOrderNewest">最新優先</string>
-    <string name="uiCardListOrderNow">維持現狀</string>
-    <string name="uiCardListOrderOldest">最早優先</string>
     <string name="uiCardListShow">清單</string>
-    <string name="uiCardListShowBoth">全部</string>
-    <string name="uiCardListShowDecisions">決定</string>
-    <string name="uiCardListShowGroup">顯示</string>
-    <string name="uiCardListShowNotes">筆記</string>
-    <string name="uiCardListShowTooFew">清單至少需要兩張</string>
     <string name="uiCardListStack">卡片堆</string>
     <string name="uiCardListTitle">等你處理</string>
-    <string name="uiCardListTitleDecisions">等你處理 · 決定</string>
-    <string name="uiCardListTitleNotes">等你處理 · 筆記</string>
     <plurals name="uiCardListWaiting">
         <item quantity="other">%1$s 張在等待其他工作</item>
     </plurals>

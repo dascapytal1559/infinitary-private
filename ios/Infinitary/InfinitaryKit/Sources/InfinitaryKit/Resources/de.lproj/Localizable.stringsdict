@@ -4899,54 +4899,6 @@
       <string>%1$ld Karten</string>
     </dict>
   </dict>
-  <key>uiCardListCountDecisions</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld Entscheidung</string>
-      <key>other</key>
-      <string>%1$ld Entscheidungen</string>
-    </dict>
-  </dict>
-  <key>uiCardListCountNotes</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld Notiz</string>
-      <key>other</key>
-      <string>%1$ld Notizen</string>
-    </dict>
-  </dict>
-  <key>uiCardListHeldBack</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld Karte zurückgehalten</string>
-      <key>other</key>
-      <string>%1$ld Karten zurückgehalten</string>
-    </dict>
-  </dict>
   <key>uiCardListWaiting</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

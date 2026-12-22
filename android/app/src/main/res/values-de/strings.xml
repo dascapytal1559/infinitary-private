@@ -9448,34 +9448,10 @@
         <item quantity="one">%1$s Karte</item>
         <item quantity="other">%1$s Karten</item>
     </plurals>
-    <plurals name="uiCardListCountDecisions">
-        <item quantity="one">%1$s Entscheidung</item>
-        <item quantity="other">%1$s Entscheidungen</item>
-    </plurals>
-    <plurals name="uiCardListCountNotes">
-        <item quantity="one">%1$s Notiz</item>
-        <item quantity="other">%1$s Notizen</item>
-    </plurals>
-    <string name="uiCardListFilter">Filtern und sortieren</string>
-    <plurals name="uiCardListHeldBack">
-        <item quantity="one">%1$s Karte zurückgehalten</item>
-        <item quantity="other">%1$s Karten zurückgehalten</item>
-    </plurals>
     <string name="uiCardListLabel">Karten, die auf dich warten</string>
-    <string name="uiCardListOrderGroup">Reihenfolge</string>
-    <string name="uiCardListOrderNewest">Neueste zuerst</string>
-    <string name="uiCardListOrderNow">Wie bisher</string>
-    <string name="uiCardListOrderOldest">Älteste zuerst</string>
     <string name="uiCardListShow">Liste</string>
-    <string name="uiCardListShowBoth">Beides</string>
-    <string name="uiCardListShowDecisions">Entscheidungen</string>
-    <string name="uiCardListShowGroup">Anzeigen</string>
-    <string name="uiCardListShowNotes">Notizen</string>
-    <string name="uiCardListShowTooFew">Weniger als zwei für die Liste</string>
     <string name="uiCardListStack">Stapel</string>
     <string name="uiCardListTitle">Wartet auf dich</string>
-    <string name="uiCardListTitleDecisions">Wartet auf dich · Entscheidungen</string>
-    <string name="uiCardListTitleNotes">Wartet auf dich · Notizen</string>
     <plurals name="uiCardListWaiting">
         <item quantity="one">%1$s wartet auf andere Arbeit</item>
         <item quantity="other">%1$s warten auf andere Arbeit</item>

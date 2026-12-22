@@ -31,34 +31,10 @@
     "plural": "count",
     "other": "{count} 張卡片"
   },
-  "uiCardListCountDecisions": {
-    "plural": "count",
-    "other": "{count} 個決定"
-  },
-  "uiCardListCountNotes": {
-    "plural": "count",
-    "other": "{count} 則筆記"
-  },
-  "uiCardListFilter": "篩選和排序",
-  "uiCardListHeldBack": {
-    "plural": "count",
-    "other": "已隱藏 {count} 張"
-  },
   "uiCardListLabel": "等你處理的卡片",
-  "uiCardListOrderGroup": "順序",
-  "uiCardListOrderNewest": "最新優先",
-  "uiCardListOrderNow": "維持現狀",
-  "uiCardListOrderOldest": "最早優先",
   "uiCardListShow": "清單",
-  "uiCardListShowBoth": "全部",
-  "uiCardListShowDecisions": "決定",
-  "uiCardListShowGroup": "顯示",
-  "uiCardListShowNotes": "筆記",
-  "uiCardListShowTooFew": "清單至少需要兩張",
   "uiCardListStack": "卡片堆",
   "uiCardListTitle": "等你處理",
-  "uiCardListTitleDecisions": "等你處理 · 決定",
-  "uiCardListTitleNotes": "等你處理 · 筆記",
   "uiCardListWaiting": {
     "plural": "count",
     "other": "{count} 張在等待其他工作"

@@ -23,8 +23,6 @@ export interface CardStackProps {
   };
   /** The list rests in front, or the conversation is on the stage: the pager shows the count in place of the arrows. */
   listing?: boolean;
-  /** The count's words while listing under the list's filter ("6 decisions"); "N cards" by default. */
-  countWords?: string;
   width?: number | string;
   /** The currently visible card (a ResponseCard). One at a time, always. */
   children?: React.ReactNode;

@@ -1,4 +1,4 @@
-import { type Card, isPriorityCard, onStage, waitsForWork } from "@shared/cards";
+import { type Card, onStage, waitsForWork } from "@shared/cards";
 import type { PanelCardHeight, PanelCardWidth, StoreValue } from "@shared/personal/contracts";
 import type { CardView } from "@shared/preferences";
 import { arrivedInBrowser } from "../cards/browserRequest";
@@ -536,49 +536,13 @@ export function newPassDrawn(pass: NewPass, entry: StackEntry): NewPass {
   return pass.drawn.includes(key) ? pass : { ...pass, drawn: [...pass.drawn, key] };
 }
 
-/**
- * Which cards the list's Filter and sort shows (docs/renderer.md, "The list
- * view"): every card, decisions (cards with buttons, the app's own asks
- * included) or notes (cards with none). Window memory, never saved.
- */
-export type ListShow = "both" | "decisions" | "notes";
-export const LIST_SHOWS: readonly ListShow[] = ["both", "decisions", "notes"];
-
-/** The order the list and the pager draw cards in: the home's own (`compareStack`), newest or oldest first. */
-export type ListOrder = "now" | "newest" | "oldest";
-export const LIST_ORDERS: readonly ListOrder[] = ["now", "newest", "oldest"];
-
-/** Whether `show` lets `card` onto the stack; a held view is no card and always shows. */
-export function showsUnder(show: ListShow): (card: Pick<Card, "actions">) => boolean {
-  if (show === "decisions") return (card) => card.actions.length > 0;
-  if (show === "notes") return (card) => card.actions.length === 0;
-  return () => true;
-}
-
-/**
- * `cards` in `order`: as the home sent them for `now`; otherwise the cards
- * the first mate marked priority first, in the home's order, then the rest
- * by when they arrived. Stable, so one order applied twice moves nothing.
- */
-export function orderCards<C extends Pick<Card, "priority" | "createdAt">>(
-  cards: C[],
-  order: ListOrder,
-): C[] {
-  if (order === "now") return cards;
-  const sign = order === "newest" ? -1 : 1;
-  const ranked = (card: C) => (isPriorityCard(card) ? 0 : 1);
-  return [...cards].sort(
-    (a, b) => ranked(a) - ranked(b) || (ranked(a) === 0 ? 0 : sign * (a.createdAt - b.createdAt)),
-  );
-}
-
 /** The part of the shell state the stack's reconciliation reads and writes. */
 export type StackState = {
   cards: StageCard[];
   records: OpenRecord[];
   cardIndex: number;
   unreadCardIds: string[];
-  /** Cards the project focus or the list's filter holds back off the stack (docs/project-focus.md). */
+  /** Cards the project focus holds back off the stack (docs/project-focus.md). */
   heldBackCardIds: string[];
   cardsSeeded: boolean;
   /**
@@ -753,21 +717,19 @@ export type ListLines = { entries: StackEntry[]; waiting: Card[]; aside: Card[] 
  * What the list view draws (docs/renderer.md, "The list view"): every entry
  * of the stack, in the stack's own order and nothing else, so the list and
  * the pager agree; then, folded at its foot, the cards that wait for work
- * and the cards put aside that the project focus lets through, in `order`
- * (`orderCards`), newest first while it is As now.
+ * and the cards put aside that the project focus lets through, newest first.
  */
 export function listLines(
   s: Pick<StackState, "cards" | "heldBackCardIds" | "records">,
   putAside: readonly Card[],
   waiting: readonly Card[] = [],
-  order: ListOrder = "now",
 ): ListLines {
-  // The folds have no home order of their own: As now keeps them newest first.
-  const folded = (cards: readonly Card[]) =>
-    order === "now"
-      ? [...cards].sort((a, b) => b.createdAt - a.createdAt)
-      : orderCards([...cards], order);
-  return { entries: stackOf(s), waiting: folded(waiting), aside: folded(putAside) };
+  const newestFirst = (a: Card, b: Card) => b.createdAt - a.createdAt;
+  return {
+    entries: stackOf(s),
+    waiting: [...waiting].sort(newestFirst),
+    aside: [...putAside].sort(newestFirst),
+  };
 }
 
 /** Keep local selection and project holds while applying the owner's current-update seen marks.

@@ -9754,37 +9754,10 @@
         <item quantity="many">%1$s tarjetas</item>
         <item quantity="other">%1$s tarjetas</item>
     </plurals>
-    <plurals name="uiCardListCountDecisions">
-        <item quantity="one">%1$s decisión</item>
-        <item quantity="many">%1$s decisiones</item>
-        <item quantity="other">%1$s decisiones</item>
-    </plurals>
-    <plurals name="uiCardListCountNotes">
-        <item quantity="one">%1$s nota</item>
-        <item quantity="many">%1$s notas</item>
-        <item quantity="other">%1$s notas</item>
-    </plurals>
-    <string name="uiCardListFilter">Filtrar y ordenar</string>
-    <plurals name="uiCardListHeldBack">
-        <item quantity="one">%1$s tarjeta retenida</item>
-        <item quantity="many">%1$s tarjetas retenidas</item>
-        <item quantity="other">%1$s tarjetas retenidas</item>
-    </plurals>
     <string name="uiCardListLabel">Tarjetas que te esperan</string>
-    <string name="uiCardListOrderGroup">Orden</string>
-    <string name="uiCardListOrderNewest">Más recientes primero</string>
-    <string name="uiCardListOrderNow">Como ahora</string>
-    <string name="uiCardListOrderOldest">Más antiguas primero</string>
     <string name="uiCardListShow">Lista</string>
-    <string name="uiCardListShowBoth">Ambas</string>
-    <string name="uiCardListShowDecisions">Decisiones</string>
-    <string name="uiCardListShowGroup">Mostrar</string>
-    <string name="uiCardListShowNotes">Notas</string>
-    <string name="uiCardListShowTooFew">Menos de dos para la lista</string>
     <string name="uiCardListStack">Pila</string>
     <string name="uiCardListTitle">Esperándote</string>
-    <string name="uiCardListTitleDecisions">Esperándote · Decisiones</string>
-    <string name="uiCardListTitleNotes">Esperándote · Notas</string>
     <plurals name="uiCardListWaiting">
         <item quantity="one">%1$s esperando otro trabajo</item>
         <item quantity="many">%1$s esperando otro trabajo</item>

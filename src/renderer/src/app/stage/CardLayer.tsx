@@ -99,15 +99,14 @@ import {
   offeredViews,
   pagedIndex,
   type StackEntry,
-  showsUnder,
   stackOf,
   unreadAround,
 } from "../stack";
-import { cardsPutAside, cardsWaitingForWork, listShowCounts } from "../stackActions";
+import { cardsPutAside, cardsWaitingForWork } from "../stackActions";
 import { useShellStore } from "../store";
 import { useAtRest } from "./atRest";
 import { CardEdges, FocusEdge, FoldedRailTabs } from "./CardEdges";
-import { CardList, type ListFilter } from "./CardList";
+import { CardList } from "./CardList";
 import { COLUMN_ATTRIBUTE, lastColumn } from "./columnFocus";
 import { drawStageSlots, type Frozen, heldCorner, type Lent, leavingBox } from "./drawStageSlots";
 import {
@@ -321,10 +320,6 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const letThroughCardIds = useShellStore((s) => s.letThroughCardIds);
   const letThroughFocus = useShellStore((s) => s.letThroughFocus);
   const goingAsideCardIds = useShellStore((s) => s.goingAsideCardIds);
-  const listShow = useShellStore((s) => s.listShow);
-  const listOrder = useShellStore((s) => s.listOrder);
-  const setListShow = useShellStore((s) => s.setListShow);
-  const setListOrder = useShellStore((s) => s.setListOrder);
   const newPass = useShellStore((s) => s.newPass);
   const noteNewDrawn = useShellStore((s) => s.noteNewDrawn);
   // How the pager's last move went, for the page number's slide; it counts
@@ -1380,34 +1375,14 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     defaultCardSize === "full" || defaultCardSize === "maximized"
       ? CARD_SIZES.full
       : CARD_SIZES.wide;
-  // The list's filter holds its folds' cards back too; ⌥⇧⌘M still brings back every kind.
-  const shows = showsUnder(listShow);
   const lines =
     listView || listPlace
       ? listLines(
           { cards, heldBackCardIds, records },
-          cardsPutAside({ cards, letThroughCardIds, letThroughFocus, goingAsideCardIds }).filter(
-            shows,
-          ),
-          cardsWaitingForWork({ cards, letThroughCardIds, letThroughFocus }).filter(shows),
-          listOrder,
+          cardsPutAside({ cards, letThroughCardIds, letThroughFocus, goingAsideCardIds }),
+          cardsWaitingForWork({ cards, letThroughCardIds, letThroughFocus }),
         )
       : null;
-  const listFilter: ListFilter | undefined = lines
-    ? {
-        show: listShow,
-        order: listOrder,
-        counts: listShowCounts({ cards, records, letThroughCardIds, letThroughFocus }),
-        onShow: setListShow,
-        onOrder: setListOrder,
-      }
-    : undefined;
-  const countWords =
-    listShow === "decisions"
-      ? m.uiCardListCountDecisions({ count: shown.length })
-      : listShow === "notes"
-        ? m.uiCardListCountNotes({ count: shown.length })
-        : undefined;
   const workingIds = lines
     ? [...lines.entries, ...lines.waiting, ...lines.aside]
         .filter((entry) => entryCrewmateWorking(entry, crewActivity))
@@ -1508,7 +1483,6 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
             resting={false}
             column
             minimizeAllKeys={minimizeAllKeys}
-            filter={listFilter}
             // A lit row's card shows beside the list at once; opening it
             // puts the keyboard in the card's column.
             onLight={lightListRow}
@@ -1578,7 +1552,6 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           newKeys={newKeys}
           viewSwitch={viewSwitch}
           listing={listing || conversationOn}
-          countWords={countWords}
         >
           {lines && card && !sideColumns && (
             <div ref={listRef} data-card-list-stage="" style={depth(!listing, listWidth, sliding)}>
@@ -1592,7 +1565,6 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
                 width={listWidth}
                 resting={listing}
                 minimizeAllKeys={minimizeAllKeys}
-                filter={listFilter}
                 onLight={lightListRow}
                 onOpen={openListRow}
                 onPutAside={(entry) => {

@@ -8526,25 +8526,10 @@ uiCardKindPriority
 uiCardKindTask		
 uiCardListAside	count	count
 uiCardListCount	count	count
-uiCardListCountDecisions	count	count
-uiCardListCountNotes	count	count
-uiCardListFilter		
-uiCardListHeldBack	count	count
 uiCardListLabel		
-uiCardListOrderGroup		
-uiCardListOrderNewest		
-uiCardListOrderNow		
-uiCardListOrderOldest		
 uiCardListShow		
-uiCardListShowBoth		
-uiCardListShowDecisions		
-uiCardListShowGroup		
-uiCardListShowNotes		
-uiCardListShowTooFew		
 uiCardListStack		
 uiCardListTitle		
-uiCardListTitleDecisions		
-uiCardListTitleNotes		
 uiCardListWaiting	count	count
 uiCardListWorking		
 uiCardMaximize		

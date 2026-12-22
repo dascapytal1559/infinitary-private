@@ -118,7 +118,6 @@ How the stack draws it is the design skill's `components/cards/CardStack.prompt.
 
 Every reading of the window's stack passes its project-held cards through `stackOf` and `shownEntry`; no automatic note-collapse list exists.
 The hold moves with the focus and the board: the stack reads them as each cards snapshot lands and again whenever the focus store speaks (`applyHold`), and writes nothing when the held cards stay the same.
-The list's filter (`docs/renderer.md`, "The list view") holds cards back through the same hold (`holdOf`), so a held card follows every rule above whichever of the two holds it.
 
 ## The conversation
 

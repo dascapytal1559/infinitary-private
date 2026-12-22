@@ -8532,25 +8532,10 @@ public enum PhoneMessages {
     public static func `uiCardKindTask`() -> String { PhoneWords.format("uiCardKindTask", []) }
     public static func `uiCardListAside`(`count`: Int) -> String { PhoneWords.format("uiCardListAside", [`count`]) }
     public static func `uiCardListCount`(`count`: Int) -> String { PhoneWords.format("uiCardListCount", [`count`]) }
-    public static func `uiCardListCountDecisions`(`count`: Int) -> String { PhoneWords.format("uiCardListCountDecisions", [`count`]) }
-    public static func `uiCardListCountNotes`(`count`: Int) -> String { PhoneWords.format("uiCardListCountNotes", [`count`]) }
-    public static func `uiCardListFilter`() -> String { PhoneWords.format("uiCardListFilter", []) }
-    public static func `uiCardListHeldBack`(`count`: Int) -> String { PhoneWords.format("uiCardListHeldBack", [`count`]) }
     public static func `uiCardListLabel`() -> String { PhoneWords.format("uiCardListLabel", []) }
-    public static func `uiCardListOrderGroup`() -> String { PhoneWords.format("uiCardListOrderGroup", []) }
-    public static func `uiCardListOrderNewest`() -> String { PhoneWords.format("uiCardListOrderNewest", []) }
-    public static func `uiCardListOrderNow`() -> String { PhoneWords.format("uiCardListOrderNow", []) }
-    public static func `uiCardListOrderOldest`() -> String { PhoneWords.format("uiCardListOrderOldest", []) }
     public static func `uiCardListShow`() -> String { PhoneWords.format("uiCardListShow", []) }
-    public static func `uiCardListShowBoth`() -> String { PhoneWords.format("uiCardListShowBoth", []) }
-    public static func `uiCardListShowDecisions`() -> String { PhoneWords.format("uiCardListShowDecisions", []) }
-    public static func `uiCardListShowGroup`() -> String { PhoneWords.format("uiCardListShowGroup", []) }
-    public static func `uiCardListShowNotes`() -> String { PhoneWords.format("uiCardListShowNotes", []) }
-    public static func `uiCardListShowTooFew`() -> String { PhoneWords.format("uiCardListShowTooFew", []) }
     public static func `uiCardListStack`() -> String { PhoneWords.format("uiCardListStack", []) }
     public static func `uiCardListTitle`() -> String { PhoneWords.format("uiCardListTitle", []) }
-    public static func `uiCardListTitleDecisions`() -> String { PhoneWords.format("uiCardListTitleDecisions", []) }
-    public static func `uiCardListTitleNotes`() -> String { PhoneWords.format("uiCardListTitleNotes", []) }
     public static func `uiCardListWaiting`(`count`: Int) -> String { PhoneWords.format("uiCardListWaiting", [`count`]) }
     public static func `uiCardListWorking`() -> String { PhoneWords.format("uiCardListWorking", []) }
     public static func `uiCardMaximize`() -> String { PhoneWords.format("uiCardMaximize", []) }
@@ -17423,25 +17408,10 @@ extension PhoneWords {
         "uiCardKindTask": [],
         "uiCardListAside": ["count"],
         "uiCardListCount": ["count"],
-        "uiCardListCountDecisions": ["count"],
-        "uiCardListCountNotes": ["count"],
-        "uiCardListFilter": [],
-        "uiCardListHeldBack": ["count"],
         "uiCardListLabel": [],
-        "uiCardListOrderGroup": [],
-        "uiCardListOrderNewest": [],
-        "uiCardListOrderNow": [],
-        "uiCardListOrderOldest": [],
         "uiCardListShow": [],
-        "uiCardListShowBoth": [],
-        "uiCardListShowDecisions": [],
-        "uiCardListShowGroup": [],
-        "uiCardListShowNotes": [],
-        "uiCardListShowTooFew": [],
         "uiCardListStack": [],
         "uiCardListTitle": [],
-        "uiCardListTitleDecisions": [],
-        "uiCardListTitleNotes": [],
         "uiCardListWaiting": ["count"],
         "uiCardListWorking": [],
         "uiCardMaximize": [],
@@ -18091,9 +18061,6 @@ extension PhoneWords {
         "taskLeftoversOthers": "count",
         "uiCardListAside": "count",
         "uiCardListCount": "count",
-        "uiCardListCountDecisions": "count",
-        "uiCardListCountNotes": "count",
-        "uiCardListHeldBack": "count",
         "uiCardListWaiting": "count",
         "uiCardStackNew": "count",
         "uiTaskFactsFoldedDone": "count",

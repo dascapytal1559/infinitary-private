@@ -6123,66 +6123,6 @@
       <string>%1$ld карточки</string>
     </dict>
   </dict>
-  <key>uiCardListCountDecisions</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld решение</string>
-      <key>few</key>
-      <string>%1$ld решения</string>
-      <key>many</key>
-      <string>%1$ld решений</string>
-      <key>other</key>
-      <string>%1$ld решения</string>
-    </dict>
-  </dict>
-  <key>uiCardListCountNotes</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld заметка</string>
-      <key>few</key>
-      <string>%1$ld заметки</string>
-      <key>many</key>
-      <string>%1$ld заметок</string>
-      <key>other</key>
-      <string>%1$ld заметки</string>
-    </dict>
-  </dict>
-  <key>uiCardListHeldBack</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld карточка скрыта</string>
-      <key>few</key>
-      <string>%1$ld карточки скрыты</string>
-      <key>many</key>
-      <string>%1$ld карточек скрыто</string>
-      <key>other</key>
-      <string>%1$ld карточки скрыто</string>
-    </dict>
-  </dict>
   <key>uiCardListWaiting</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

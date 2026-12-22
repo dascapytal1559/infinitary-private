@@ -4287,48 +4287,6 @@
       <string>%1$ld thẻ</string>
     </dict>
   </dict>
-  <key>uiCardListCountDecisions</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>%1$ld quyết định</string>
-    </dict>
-  </dict>
-  <key>uiCardListCountNotes</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>%1$ld ghi chú</string>
-    </dict>
-  </dict>
-  <key>uiCardListHeldBack</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>Đã ẩn %1$ld thẻ</string>
-    </dict>
-  </dict>
   <key>uiCardListWaiting</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

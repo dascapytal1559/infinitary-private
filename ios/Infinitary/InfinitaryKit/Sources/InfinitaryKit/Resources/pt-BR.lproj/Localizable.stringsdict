@@ -5511,60 +5511,6 @@
       <string>%1$ld cartões</string>
     </dict>
   </dict>
-  <key>uiCardListCountDecisions</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld decisão</string>
-      <key>many</key>
-      <string>%1$ld decisões</string>
-      <key>other</key>
-      <string>%1$ld decisões</string>
-    </dict>
-  </dict>
-  <key>uiCardListCountNotes</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld nota</string>
-      <key>many</key>
-      <string>%1$ld notas</string>
-      <key>other</key>
-      <string>%1$ld notas</string>
-    </dict>
-  </dict>
-  <key>uiCardListHeldBack</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld cartão retido</string>
-      <key>many</key>
-      <string>%1$ld cartões retidos</string>
-      <key>other</key>
-      <string>%1$ld cartões retidos</string>
-    </dict>
-  </dict>
   <key>uiCardListWaiting</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

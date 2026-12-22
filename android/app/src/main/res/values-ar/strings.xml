@@ -10672,46 +10672,10 @@
         <item quantity="many">%1$s بطاقة</item>
         <item quantity="other">%1$s بطاقة</item>
     </plurals>
-    <plurals name="uiCardListCountDecisions">
-        <item quantity="zero">%1$s قرار</item>
-        <item quantity="one">قرار واحد</item>
-        <item quantity="two">قراران</item>
-        <item quantity="few">%1$s قرارات</item>
-        <item quantity="many">%1$s قرارًا</item>
-        <item quantity="other">%1$s قرار</item>
-    </plurals>
-    <plurals name="uiCardListCountNotes">
-        <item quantity="zero">%1$s ملاحظة</item>
-        <item quantity="one">ملاحظة واحدة</item>
-        <item quantity="two">ملاحظتان</item>
-        <item quantity="few">%1$s ملاحظات</item>
-        <item quantity="many">%1$s ملاحظة</item>
-        <item quantity="other">%1$s ملاحظة</item>
-    </plurals>
-    <string name="uiCardListFilter">التصفية والترتيب</string>
-    <plurals name="uiCardListHeldBack">
-        <item quantity="zero">لا بطاقات محجوبة</item>
-        <item quantity="one">بطاقة واحدة محجوبة</item>
-        <item quantity="two">بطاقتان محجوبتان</item>
-        <item quantity="few">%1$s بطاقات محجوبة</item>
-        <item quantity="many">%1$s بطاقة محجوبة</item>
-        <item quantity="other">%1$s بطاقة محجوبة</item>
-    </plurals>
     <string name="uiCardListLabel">بطاقات تنتظرك</string>
-    <string name="uiCardListOrderGroup">الترتيب</string>
-    <string name="uiCardListOrderNewest">الأحدث أولًا</string>
-    <string name="uiCardListOrderNow">كما هو الآن</string>
-    <string name="uiCardListOrderOldest">الأقدم أولًا</string>
     <string name="uiCardListShow">القائمة</string>
-    <string name="uiCardListShowBoth">الكل</string>
-    <string name="uiCardListShowDecisions">القرارات</string>
-    <string name="uiCardListShowGroup">عرض</string>
-    <string name="uiCardListShowNotes">الملاحظات</string>
-    <string name="uiCardListShowTooFew">تحتاج القائمة إلى اثنتين على الأقل</string>
     <string name="uiCardListStack">الكومة</string>
     <string name="uiCardListTitle">بانتظارك</string>
-    <string name="uiCardListTitleDecisions">بانتظارك · القرارات</string>
-    <string name="uiCardListTitleNotes">بانتظارك · الملاحظات</string>
     <plurals name="uiCardListWaiting">
         <item quantity="zero">%1$s بانتظار عمل آخر</item>
         <item quantity="one">%1$s بانتظار عمل آخر</item>

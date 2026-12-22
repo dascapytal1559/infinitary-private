@@ -35,40 +35,10 @@
     "many": "{count} cartões",
     "other": "{count} cartões"
   },
-  "uiCardListCountDecisions": {
-    "plural": "count",
-    "one": "{count} decisão",
-    "many": "{count} decisões",
-    "other": "{count} decisões"
-  },
-  "uiCardListCountNotes": {
-    "plural": "count",
-    "one": "{count} nota",
-    "many": "{count} notas",
-    "other": "{count} notas"
-  },
-  "uiCardListFilter": "Filtrar e ordenar",
-  "uiCardListHeldBack": {
-    "plural": "count",
-    "one": "{count} cartão retido",
-    "many": "{count} cartões retidos",
-    "other": "{count} cartões retidos"
-  },
   "uiCardListLabel": "Cartões esperando por você",
-  "uiCardListOrderGroup": "Ordem",
-  "uiCardListOrderNewest": "Mais recentes primeiro",
-  "uiCardListOrderNow": "Como agora",
-  "uiCardListOrderOldest": "Mais antigos primeiro",
   "uiCardListShow": "Lista",
-  "uiCardListShowBoth": "Ambos",
-  "uiCardListShowDecisions": "Decisões",
-  "uiCardListShowGroup": "Mostrar",
-  "uiCardListShowNotes": "Notas",
-  "uiCardListShowTooFew": "Menos de dois para listar",
   "uiCardListStack": "Pilha",
   "uiCardListTitle": "Aguardando você",
-  "uiCardListTitleDecisions": "Aguardando você · Decisões",
-  "uiCardListTitleNotes": "Aguardando você · Notas",
   "uiCardListWaiting": {
     "plural": "count",
     "one": "{count} aguardando outro trabalho",
