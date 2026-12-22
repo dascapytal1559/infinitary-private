@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-answered-plan-reads-its-open-parts",
+      "kind": "fix",
+      "title": "An answered plan reads its open parts",
+      "body": "A plan answered with parts still open shows their most pressing mark, such as Queued or Working, instead of a tick, with Answered beside it.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

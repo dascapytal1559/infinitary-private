@@ -143,7 +143,8 @@ public struct PhoneTaskFacts: Sendable {
         // Updating and connecting keep the mark as it was: only out of reach draws it in warn.
         func awayReading(_ mark: String, _ reason: String?) -> Status { reading(mark, reason ?? awayWords, outOfReach: !connecting && !updating) }
         let onRequest = task.startPolicy == "on-request"
-        if task.status == "done" { return reading("done", task.requiredAction?.result ?? (task.closedReason == "answered" ? PhoneMessages.phoneTaskFactsClosedAnswered() : "")) }
+        // A plan answered with parts still open reads their most pressing word, its reason Answered (`taskStatusOf`).
+        if task.status == "done" { return reading((followParts ? task.partsStatus : nil) ?? "done", task.requiredAction?.result ?? (task.closedReason == "answered" ? PhoneMessages.phoneTaskFactsClosedAnswered() : "")) }
         if task.status == "dropped" { return reading("dropped", task.requiredAction?.result ?? (task.closedReason == "failed" ? PhoneMessages.phoneTaskFactsClosedFailed() : "")) }
         if let required = task.requiredAction {
             guard task.heldStep else { return reading("waiting", stepStatusWords(required)) }

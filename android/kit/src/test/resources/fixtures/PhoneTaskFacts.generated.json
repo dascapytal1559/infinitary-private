@@ -1744,6 +1744,67 @@
       }
     },
     {
+      "name": "a plan answered with a part still queued",
+      "row": {
+        "id": "t-1887",
+        "key": "INF-1887",
+        "projectId": "p-inf",
+        "parentId": null,
+        "kind": "work",
+        "title": "Show the crewmate's checks on the phone",
+        "goal": "Show the crewmate's checks on the phone",
+        "priority": 0,
+        "status": "done",
+        "activity": null,
+        "closedReason": "answered",
+        "startPolicy": "when-ready",
+        "flags": {
+          "blocked": false,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [],
+        "blocks": [],
+        "children": {
+          "total": 3,
+          "closed": 1
+        },
+        "assignee": "crewmate",
+        "model": "openai-codex/gpt-6.1-terra",
+        "tier": "high",
+        "repo": {
+          "name": "infinitary",
+          "branch": "fm/task-1887"
+        },
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": null,
+        "createdAt": 1793287800000,
+        "updatedAt": 1793293080000,
+        "startedAt": 1793288400000,
+        "closedAt": null,
+        "partsStatus": "queued"
+      },
+      "facts": {
+        "key": "INF-1887",
+        "status": {
+          "mark": "queued",
+          "word": "Queued",
+          "reason": "Answered"
+        },
+        "title": "Show the crewmate's checks on the phone",
+        "model": "GPT-6.1 Terra",
+        "tier": "high",
+        "reasoning": null,
+        "reason": null,
+        "delivery": null,
+        "browser": null,
+        "priority": "Urgent",
+        "label": "Queued · Answered"
+      }
+    },
+    {
       "name": "a program waiting on its one part",
       "row": {
         "id": "t-1887",

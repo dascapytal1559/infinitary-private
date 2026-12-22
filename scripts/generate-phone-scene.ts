@@ -551,6 +551,8 @@ try {
         partsStatus: "working" }],
       ["a backlog parent whose part waits on you", { status: "open", activity: null, workPosture: undefined, startPolicy: "on-request", children: { total: 3, closed: 1 },
         partsStatus: "waiting" }],
+      ["a plan answered with a part still queued", { status: "done", activity: null, workPosture: undefined, closedReason: "answered",
+        children: { total: 3, closed: 1 }, partsStatus: "queued" }],
       ["a program waiting on its one part", { status: "open", activity: null, workPosture: undefined, program: true, children: { total: 1, closed: 0 } }],
       ["backlog on a computer out of reach", { status: "open", activity: null, workPosture: undefined, startPolicy: "on-request",
         executionDeviceId: "dev-mini", place: { name: "Mac mini", where: "on Mac mini", reach: "out-of-reach" } }],
@@ -1009,6 +1011,9 @@ try {
         parts: closedParts,
         partsUnderFinished: [part(3046, "Chart the reef", { parentId: "t-3041", status: "active", activity: "running",
           workPosture: { state: "active", reason: "turn" }, startedAt: now - 9 * min })] }, null],
+      // A plan answered with its parts filed under it reads its open parts' word, its reason Answered.
+      ["a plan answered with a part still open", { ...unstarted, status: "done", closedReason: "answered", closedAt: now - 30 * min,
+        children: { total: 3, closed: 2 }, parts: [...closedParts, openPart(3043, {})] }, null],
       ["a running program with an open part", { ...unstarted, startPolicy: "on-request", program: true, children: { total: 3, closed: 2 },
         parts: [...closedParts, openPart(3043, {})] }, null],
       ["a parent that starts by itself when nothing holds it", { ...unstarted, startPolicy: "when-ready", children: { total: 3, closed: 2 },

@@ -157,8 +157,9 @@ data class PhoneTask(
     val flags: Flags? = null,
     val children: Children? = null,
     /**
-     * The most pressing status among its open parts, on a backlog parent that runs no program and nothing blocks
-     * (`taskViewSchema.partsStatus`): its status word follows them. Absent on every other task and from an older Mac.
+     * The most pressing status among its open parts, on a backlog parent that runs no program and nothing blocks,
+     * or on a plan answered with parts still open (`taskViewSchema.partsStatus`): its status word follows them.
+     * Absent on every other task and from an older Mac.
      */
     val partsStatus: String? = null,
     val startNotice: StartNotice? = null,

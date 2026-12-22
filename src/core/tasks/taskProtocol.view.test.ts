@@ -1,4 +1,5 @@
 import { recordAttentionOf } from "@shared/recordAttention";
+import { taskStatusOf } from "@shared/taskPresentation";
 import { type TaskPlace, taskDetailSchema } from "@shared/tasks";
 import type { WorkPosture } from "@shared/workPosture";
 import { describe, expect, it, vi } from "vitest";
@@ -992,6 +993,57 @@ describe("the task protocol (task-system P3)", () => {
     expect(record.parts?.map((part) => part.partsStatus)).toEqual([row("tools")?.partsStatus]);
     expect(recordAttentionOf(record, f.clock())).toMatchObject({
       title: "Its last part is waiting on you",
+    });
+    f.protocol.dispose();
+    f.db.close();
+  });
+
+  // The same answer for a plan with no parent: answered with its parts filed under it, it read a
+  // tick while its parts bar showed open work. Its mark now reads that work, Answered beside it.
+  it("reads a plan answered with parts still open by its parts, its reason still Answered", () => {
+    const f = taskProtocolFixture();
+    const unstarted = { status: "queued", startPolicy: "on-request" } as const;
+    seedTask(f.tasks, {
+      id: "plan",
+      title: "Plan making the Mac mini a second home",
+      ...unstarted,
+    });
+    seedTask(f.tasks, {
+      id: "disk",
+      title: "Move the disk images",
+      parentId: "plan",
+      ...unstarted,
+    });
+    seedTask(f.tasks, {
+      id: "link",
+      title: "Link it to the tailnet",
+      parentId: "plan",
+      ...unstarted,
+    });
+    seedTask(f.tasks, {
+      id: "sync",
+      title: "Sync the record",
+      parentId: "plan",
+      status: "queued",
+      startPolicy: "when-ready",
+      blockedBy: ["link"],
+    });
+    f.tasks.close("disk", { status: "done", reason: "settled", actor: "host" });
+    f.tasks.close("plan", { status: "done", reason: "answered", actor: "host" });
+    const row = () => f.protocol.board().tasks.find((task) => task.id === "plan");
+    expect(row()?.partsStatus).toBe("queued");
+    expect(taskStatusOf(row() as NonNullable<ReturnType<typeof row>>)).toMatchObject({
+      mark: "queued",
+      word: "Queued",
+      reason: "Answered",
+    });
+    expect(f.protocol.detail("plan").partsStatus).toBe("queued");
+    f.tasks.close("link", { status: "done", reason: "settled", actor: "host" });
+    f.tasks.close("sync", { status: "done", reason: "settled", actor: "host" });
+    expect(row()?.partsStatus).toBeUndefined();
+    expect(taskStatusOf(row() as NonNullable<ReturnType<typeof row>>)).toMatchObject({
+      mark: "done",
+      reason: "Answered",
     });
     f.protocol.dispose();
     f.db.close();

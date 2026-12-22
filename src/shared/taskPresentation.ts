@@ -123,8 +123,9 @@ const words: Record<TaskStatus, string> = {
  * captain's word, Queued starts by itself; a blocker or a hold is the reason
  * beside the word, never a different word. A backlog parent whose parts do
  * its work reads its open parts' most pressing word (`partsStatus`, INF-6805
- * piece 2), with its own reason beside it; the Tasks groups and the board's
- * columns still place it by its own state (`nowGroupOf`). Open,
+ * piece 2), with its own reason beside it, and so does a plan answered with
+ * parts still open, its reason Answered; the Tasks groups and the
+ * board's columns still place it by its own state (`nowGroupOf`). Open,
  * working or idle work whose computer is out of reach says so: its mark in
  * `--warn`, and its reason ("Mac mini is out of reach", or "Mac mini takes no new work" while it
  * is connected on an older Firstmate; "Mac mini is updating", with the mark as it was, while the
@@ -173,8 +174,10 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
       : { outOfReach: true as const }),
   });
   if (task.status === "done") {
+    // A plan answered with parts still open reads their most pressing word,
+    // which the host sets only on such a plan (`partsStatusOf`).
     return reading(
-      "done",
+      task.partsStatus ?? "done",
       task.requiredAction?.result ?? (task.closedReason === "answered" ? "Answered" : ""),
     );
   }
