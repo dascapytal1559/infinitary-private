@@ -244,10 +244,10 @@ Grouped by computer, the stage keeps its two wings of at most five other compute
   The ring round the first mate holds still, so each project's sun, a button, keeps its place (the captain's pick: "Stop the ring of project seats turning; each group's crew still turns").
   Each group's own crew keep turning, and the ring inside a project group turns 2.625 degrees a second, 1.75 times the first crew orbit's 1.5 (`ringTurn`), the crew orbits' own rule for a ring inside another (`GROWING_RING.innerFasterShare`), as it does on the phones.
   A group glides only when the place it is given changes (`seatGlide.ts`).
-  The turn runs on the stage's clock, so it slows near the pointer and stops while one rests on a crewmate, a project's sun or a group's icon ("Slowing near the pointer and the crewmate summary"); reduced motion paints one still frame.
+  The turn runs on the stage's clock, so it slows near the pointer and stops while one rests on a crewmate, a project's sun or a group's mark ("Slowing near the pointer and the crewmate summary"); reduced motion paints one still frame.
 - **Near and far.**
   A group on the ring's far side draws its crew smaller and fainter by the amounts the first crew orbit uses, and nearer groups draw over farther ones.
-  Suns, group icons and names keep their size and their light at every depth.
+  Suns, group marks and names keep their size and their light at every depth.
 - **One page while it stays readable.**
   The scene shrinks to hold every group on one page before it takes a second (the captain's ask on INF-387: "instead of this needing two pages, I wonder if we can just scale things down and fit more objects on the screen").
   Its fit counts the whole ring, so it never zooms while a group glides round it to a new seat.
@@ -265,46 +265,31 @@ Their ends are round on the desktop and flat in the iPhone, iPad and Android app
 
 ## Project groups
 
-A project group is a collection the person makes and saves: projects added by hand, GitHub organizations, each a shortcut that brings all its projects and later ones, and other groups, whose projects are its own too (the captain's INF-486: "we can manually create a collection of projects", with the answer "Several groups, and groups inside groups").
-Grouped by project, two or more projects of one group with crew draw together (their ask on INF-381).
-Their crews travel a ring of their own on the crew's tilted plane, 26 px of air between them and the group's icon clear in the middle (`organizationRing`), with the ring's line through their centers and a wash of light behind them; the icon stands beneath when the ring has no room for it (`organizationMarks.tsx`).
-Only one ring of projects draws inside another: a group inside a group rings its own projects, never a ring of rings.
+A project group is the GitHub owner in the address of a project's first repository (`forgeOf`), such as `acme-labs` in `github.com/acme-labs/api` (the captain's ask on INF-381: "what I would want is the home animations to group projects by their organization").
+Grouped by project, two or more projects of one group with crew draw together.
+Their crews travel a ring of their own on the crew's tilted plane, 26 px of air between them and the group's mark clear in the middle (`organizationRing`), with the ring's line through their centers and a wash of light behind them; the mark stands beneath when the ring has no room for it (`organizationMarks.tsx`).
 Each project keeps its own sun, crew, summary and focus.
 
 - **One seat.**
   The group takes one seat on the ring round the first mate, the seat its first project with crew holds, so on a page it counts as one.
-- **What a group holds.**
-  `ProjectGroups` (`src/core/workspace/projectGroups.ts`) is the one writer of the `project-groups` settings row.
-  A project may be in several groups, and a group may hold groups, however deep; one that would end up inside itself is refused.
+- **Which group.**
+  `ProjectOrganizations` (`src/core/workspace/projectOrganizations.ts`) reads the owner from the address, in lower case so every spelling of one owner agrees, and asks nothing: nobody makes, names, nests or deletes a group, and a project's group changes only with its address.
+  The login of the app's own sign-in on that host is the person's own account, which makes no group.
   Scratch, the personal workspace and a removed project never join one.
-- **Which ring.**
-  A project draws in one ring (`ringOf`): of the groups that hold it directly, one around another gives way to the group inside, and then the first it joined wins.
 - **Who stands alone.**
-  A project in no group, and a group's project while no other of its projects has crew.
-  The middle project sits with the first mate, whatever its groups.
-- **Organizations.**
-  A project's organization is the owner in the address of its first GitHub repository (`forgeOf`).
-  The login of the app's own sign-in on GitHub says which owner is the person's own account, with nothing asked.
-  An address does not say whether any other owner is an organization or a person, so `ProjectOrganizations` (`src/core/workspace/projectOrganizations.ts`) asks GitHub once for each of those, through that sign-in, and keeps the answer in the `project-owners` settings row.
-  An organization makes no group by itself.
-  The first start that keeps groups carries each organization the app already grouped into a group with its id, name and projects (`carry`).
-- **Changing one.**
-  Settings → Projects holds a Groups box and a page for each group (design skill `components/projects/ProjectGroups`), and the first mate's `project-group` change does the same when asked.
-  The name reaches every place the group shows, and nothing changes where the projects live.
-- **Its icon.**
-  The icon stands alone, 30 px like a sun's (the captain: "Can we get project groups an icon as well?"), and its name shows 6 px under it while it is pointed at or focused.
-  A group without one shows the first letters of its name's first two words on a project's letter tile, drawn from the name each time and never saved.
-  With Project labels on Names, the group's name takes the icon's place.
-  An icon is set on the group's page or by the first mate when asked, and it goes with the group when the group is deleted; it is kept as a project's is ("Project suns", "The icon").
+  The person's own account, a project with no address, and a group's project while no other of its projects has crew.
+  The middle project sits with the first mate, whatever its group.
+- **Its mark.**
+  The first letters of the owner's first two words on a project's letter tile, 30 px like a sun's, drawn from the name each time and never saved; its name shows 6 px under it while it is pointed at or focused.
+  With Project labels on Names, the group's name takes the tile's place.
 - **Its directions.**
-  A standing direction can be kept for a group, read by the first mate and the crew of each project in it.
-  A change to who reads one is shown before it is saved ([knowledge.md](knowledge.md), "A project group's directions").
+  A standing direction can be kept for a group, read by the first mate and the crew of each project in it ([knowledge.md](knowledge.md), "A project group's directions").
 - **Lighting.**
-  Pointing at the icon or name, or Tab to it, lights its projects' crew and dims the rest (`focusLight.ts`, `among`).
-  On a phone a press on it does, which also shows an icon's name, and a second press lights everyone again.
+  Pointing at the mark or name, or Tab to it, lights its projects' crew and dims the rest (`focusLight.ts`, `among`).
+  On a phone a press on it does, and a second press lights everyone again.
 
-The board's project carries the group that rings it as `organization`, its id, its name and its icon's hash (`src/shared/contract-changes/project-groups.md`, `group-icons.md`), which each phone reads; a phone seats the group as one place in its row ([ios.md](ios.md) and [android.md](android.md)) and changes no group.
-`projectGroups.test.ts` holds what a group holds, its ring, its icon and who reads its directions, `projectOrganizations.test.ts` who is an organization, `crewGroups.test.ts` the one seat and the light, `tests/browser/crew-organizations.test.ts` the group on Home, `tests/browser/crew-organization-icons.test.ts` its icon there, `organizationMarks.test.ts` the ring its icon fits, `tests/e2e/project-groups.spec.ts` making one from the keyboard, and the phones replay the ring and the seats (`PhoneCrewGroups.generated.json`).
+The board's project carries the group that rings it as `organization`, its id and its name (`src/shared/contract-changes/organization-groups-by-owner.md`), which each phone reads; a phone seats the group as one place in its row ([ios.md](ios.md) and [android.md](android.md)).
+`projectOrganizations.test.ts` holds which owner groups a project, `projectGroups.test.ts` the ring and who reads its directions, `crewGroups.test.ts` the one seat and the light, `tests/browser/crew-organizations.test.ts` the group on Home, `tests/browser/crew-organization-icons.test.ts` its mark there, `organizationMarks.test.ts` the ring its mark fits, and the phones replay the ring and the seats (`PhoneCrewGroups.generated.json`).
 
 ## Project suns
 
@@ -327,7 +312,6 @@ The first mate's ring keeps its middle project's name under the formation, and g
 
 **The icon.**
 A project's icon is optional: a square PNG of at most 256 px kept in `project_icons` with the project's record (`ProjectIconStore`), chosen from a PNG, JPEG, WebP or SVG of at most 5 MB.
-A project group's icon is a row there too, under `group:` and the group's id (`groupIconKey`), and is read, set and cleared the same way.
 The home draws the chosen picture to PNG (`ProjectIcons`, `src/main/mediaProbe.ts`), so nothing in an SVG runs or loads, and names it by its content hash.
 The board's project view carries that hash, `inf:projects:icon` reads the picture by it, and `inf:projects:set-icon` sets or clears it, so a phone and a Windows computer read a picture once and keep it.
 Both reach every paired view (`reach: "views"`): a window on another computer sends the bytes of the picture chosen there, and a path names a file on the first mate's computer whichever device asks, as a whole path typed in a view's Settings does (`docs/custom-api.md`, "Connection file").

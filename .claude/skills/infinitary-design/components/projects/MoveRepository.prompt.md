@@ -8,7 +8,8 @@ It lists every other live project that holds a repository, as “{name} ({key})�
 Scratch and the personal workspace are never listed.
 
 Move turns the line into one question in place, the move card's own title (“Move {name} into {project}?” or “Move {name} into a project of its own?”), then “Its folder and settings stay with it, and its tasks join with their keys.”
-When the move changes who reads a project group's directions, they are listed under the question as on a group's page (`ProjectGroups.prompt.md`); a check slower than an instant spins Move until the question is ready.
+When the move changes who reads an organization's directions, the question lists every direction each project would start or stop reading, by title and in the open, in a `--bg-2` panel with a `--line-2` hairline; projects that share a list share a panel, and a check slower than an instant spins Move until the question is ready.
+When the directions changed since the list was read, the new list shows with a line saying so, and nothing moves.
 Cancel (secondary, focused, so Enter never moves) sits beside the primary Move.
 While it runs the button reads “Moving...”.
 It runs the same move the first mate's move card applies (`ChangeCard.prompt.md`), at once on the captain's click, as Add a repository does; no card goes up.

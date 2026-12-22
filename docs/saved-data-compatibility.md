@@ -538,13 +538,13 @@ Each phone keeps its own choice in its own preferences under `phone-crew-groupin
 
 ## Project groups and organizations
 
-What GitHub said of each project's owner other than the person's own account, an organization or a person, is the `project-owners` settings row (`docs/crew-orbits.md`, "Project groups"), written once the first answer arrives, so it needs no migration.
-An older build ignores the row and draws every project on its own; a row this build cannot read reads as empty, and the owners are asked for again.
-A name an earlier build saved there is read once, for the carry-over below, and the row keeps it.
+A project's group is read from its address each time, so nothing saves it (`docs/crew-orbits.md`, "Project groups").
+The `project-owners` settings row an earlier build kept, what GitHub said of each owner, is left as it is and read by nothing.
 
-The person's groups are the `project-groups` settings row (`ProjectGroups`, `src/core/workspace/projectGroups.ts`), with no migration.
-Its absence means the carry-over has not run: the first start that finds no row writes one, with a group for each organization already grouped, under that organization's id, name and projects, all confirmed, so a direction saved for `org:` and that id keeps its scope and its yes.
-An older build ignores the row, groups by organization again and serves no direction kept under a `group:` scope; its own changes to an organization's name do not reach the groups.
+The `project-groups` settings row (`ProjectGroups`, `src/core/workspace/projectGroups.ts`) keeps, for each organization by its id, the projects it holds and whether each one's permissions count, with no migration.
+A record an earlier build kept is read for that: its name, members and nested groups are ignored, and a group made by hand, whose id has no slash, is left out and dropped at the next write.
+An earlier build cannot read a row this build wrote and reads it as no groups: it rings no projects together and serves no group's directions.
+A project icon row an earlier build kept for a group, under `group:`, is left as it is and read by nothing.
 
 ## What crew labels show
 

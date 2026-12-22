@@ -55,8 +55,9 @@ Schema 4 removes them while keeping captain-owned personal context and saved ref
 
 Personal context and saved references live in the captain's collection (`captain`).
 Standing directions use one of four kinds of scope, which say who reads them: `everywhere` (Everywhere: the first mate and every crewmate in every project, a project added later included), the captain's scope `captain` (First mate only: the first mate alone), a project group's scope (the first mate and the crewmates of every project in that group now), or an exact project identifier (the first mate and that project's crewmates).
-A group's scope is `group:` and its id, such as `group:1a2b3c4d`, or, for a group carried over from an organization, `org:` and that organization's id, such as `org:github.com/acme-labs`, so a direction saved before groups keeps its scope (`groupScope`, `src/shared/projectGroups.ts`; `docs/crew-orbits.md`, "Project groups"); it is listed under the group's name, and a scope holds at most 64 characters, so a carried-over group whose id is longer is not offered.
-It keeps the owner, never the name, so a renamed group keeps its directions, and a project whose address moves to another owner stops reading them; while no registered project belongs to it, its directions stay out, as a removed project's do.
+A group's scope is `org:` and its id, the host and owner, such as `org:github.com/acme-labs` (`groupScope`, `src/shared/projectGroups.ts`; `docs/crew-orbits.md`, "Project groups"); it is listed under the owner's name, and a scope holds at most 64 characters, so a group whose id is longer is not offered.
+A `group:` scope saved by an earlier version stays out of every project, as a removed project's direction does.
+A project whose address moves to another owner stops reading them; while no registered project belongs to it, its directions stay out, as a removed project's do.
 Everywhere is for how work is done; First mate only is for how the first mate runs the work, such as routing, merges and starts (#395: a rule kept once per project because the old scope for everywhere reached only the first mate).
 The Collection picker lists the captain's collection and projects for their directions; it does not expose old project facts.
 The first mate reads all active directions and keeps them on its own judgment of what the captain wants, on any turn (below, "Directions are the first mate's to keep"); it writes a personal statement only on an action that names the captain's own words.
@@ -219,19 +220,12 @@ The inbox keeps the ask with no task, so it is never asked again, and a start th
 ### A project group's directions
 
 Who is in a project group decides who reads its directions, so no change to one moves a reader unseen (`ProjectGroups`, `src/core/workspace/projectGroups.ts`; `docs/crew-orbits.md`, "Project groups").
-A project reads the directions of every group it is in, and of every group around those.
+A project reads the directions of the group its address names.
 
-- **In Settings.**
-  A group's page lists each direction a project would start or stop reading above Save, and the save carries a digest of that list; one that no longer matches saves nothing and shows the list again.
-  A repository's Move asks the same way (`docs/fleet.md`).
-- **By the first mate.**
-  Its `project-group` change to a group a direction rests on, that group's own or one around it, needs `from`, where the captain's own words or click for it were heard, and is refused without it.
-- **A project an organization brings in later** reads the group's directions at once, served without the heard mark, so none is a yes there.
-  One card asks to let them count; Not now leaves them unheard for that project.
-  Adding the project to the group by hand confirms it too.
-- **A project that leaves the organization** goes on reading them as before until the captain answers one card: Take it out, or Keep it in, which adds it by hand.
-- **Deleting.**
-  A group a direction is still kept for cannot be deleted; its directions move or retire first.
+- **A repository's Move** between projects lists each direction a project would start or stop reading before Move, and carries a digest of that list; one that no longer matches moves nothing and shows the list again (`docs/fleet.md`).
+- **A project that joins a group later**, by its address, reads the group's directions at once, served without the heard mark, so none is a yes there.
+  One card asks to let them count; Not now leaves them unheard for that project for good.
+- **A project that leaves the group**, by its address, stops reading them with no card.
 
 A card goes up only when a direction is at stake, and `reconcile` withdraws one whose question has settled another way.
 
