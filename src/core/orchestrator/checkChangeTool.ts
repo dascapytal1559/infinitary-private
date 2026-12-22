@@ -13,7 +13,6 @@ import { landingBranch } from "../workspace/localLand";
 import { fileManages } from "../workspace/repoFileSettings";
 import { approvedBaseCandidates, approvedChangeBase, followBase } from "./baseFollow";
 import {
-  approvedForLocalMerge,
   carefulRepairFrom,
   currentCarefulApproval,
   recordCarefulRepair,
@@ -315,7 +314,7 @@ export class CheckChangeTool {
           !record ||
           !approval ||
           !repo ||
-          !approvedForLocalMerge(record, approval) ||
+          approval.target.prNumber !== undefined ||
           this.options.tasks.policiesOf(record)?.delivery.value !== "local-only"
         )
           return located.said;

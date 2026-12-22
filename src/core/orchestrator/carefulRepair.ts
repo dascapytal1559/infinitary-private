@@ -12,7 +12,6 @@ import {
   type LiveValidationSummary,
   liveValidationSummary,
 } from "@shared/liveValidationSummary";
-import { localPresentation } from "@shared/presentationDestination";
 import { currentChange } from "../storage/changeProjection";
 import type {
   CarefulApproval,
@@ -180,24 +179,6 @@ export function currentCarefulApproval(
       item.target.base === (delivery.checkTarget?.base ?? delivery.prBase) &&
       item.scenarioRevision === delivery.liveValidation?.scenarioRevision &&
       !delivery.completionOffers?.some((offer) => offer.offerId === item.offerId && offer.retired),
-  );
-}
-
-/**
- * Whether the version the captain approved was to merge locally. An offer in a
- * clone with a remote names that remote, so the origin alone never says it.
- * The newest story does, though saving it dropped the approved revision: a
- * story leaves a local merge for a host but never comes back
- * (`ChangePresentations.prepare`), and an approval of a hosted branch has a
- * hosted story, or its pull request's number.
- */
-export function approvedForLocalMerge(record: TaskRecord, approval: CarefulApproval): boolean {
-  if (approval.target.origin === "") return true;
-  const story = record.delivery?.presentation?.revisions.at(-1);
-  return (
-    approval.target.prNumber === undefined &&
-    story !== undefined &&
-    localPresentation(story.destination)
   );
 }
 

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "conflict-repair-local-only",
+      "reason": "Take a conflict repair declaration on a local-only task whose approval names no pull request, instead of reading the approved story; nothing a person sees changes."
+    }
+  ]
+}
