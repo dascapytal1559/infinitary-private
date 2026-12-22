@@ -23,8 +23,7 @@ import { rebaseRecheck, recordProof, workingTree } from "./rebase-recheck.ts";
  * lints here too): Biome on only the files this branch changed, the adherence
  * lint on its renderer files, every node script `pnpm check` runs (the
  * project lints and the generated-file checks), the release-notes check the
- * pull request runs first (`leftForkMain` says when it is skipped), the
- * size headroom, the phone contract flag, and the whole-project
+ * pull request runs first, the size headroom, the phone contract flag, and the whole-project
  * typecheck. Each step measures from the base the branch check would
  * (`changeBase`). After a rebase that brought in only others' changes since its
  * last pass it re-checks only what that rebase changed (`rebase-recheck.ts`).
@@ -113,17 +112,6 @@ export function changeBase(cwd?: string): { base: string; batch?: string; unread
   const listed = listedVersions(cwd);
   const found = batchBase(left, "HEAD", (args) => git(args, cwd), undefined, "versions" in listed ? listed.versions : []);
   return "unread" in listed ? { ...found, unread: listed.unread } : found;
-}
-
-/**
- * Whether the branch left this fork's main, so the change lands in no
- * published release. The base's own files say so, since which remotes hold it
- * changes with every push and differs between copies: each commit of the
- * fork's main holds FORK.md, and none of upstream's does, so a branch offered
- * upstream is still asked for its note.
- */
-export function leftForkMain(base: string, cwd?: string): boolean {
-  return git(["ls-tree", "--full-tree", "--name-only", base, "FORK.md"], cwd) !== "";
 }
 
 /** Files that exist now and differ from the branch's base, committed or not. */
@@ -341,16 +329,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
         steps.push({ label: args.join(" "), command: "node", args });
       // The pull request's first step. It reads commits, so it waits for the
       // branch's first one; before that there is nothing to push.
-      if (base === git(["rev-parse", "HEAD"]))
-        console.log("check:changed: no commit since the base yet, so the release-notes check waits");
-      else if (leftForkMain(base))
-        console.log("check:changed: this branch left the fork's main, so the release-notes check is skipped");
-      else
+      if (base !== git(["rev-parse", "HEAD"]))
         steps.push({
           label: "release notes",
           command: "node",
           args: ["scripts/release-notes.ts", "change", "--base", base],
         });
+      else console.log("check:changed: no commit since the base yet, so the release-notes check waits");
       // The branch check's size headroom, against the same base, uncommitted
       // edits included.
       steps.push({

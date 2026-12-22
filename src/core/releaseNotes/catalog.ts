@@ -32,7 +32,7 @@ export type ProvenanceOrigin = (typeof PROVENANCE_ORIGINS)[number];
  * declares none, which is backfilled history.
  */
 export const NOTE_AREAS = [
-  // Only a fork build's change log files entries here (fork/change-log.ts).
+  // Only this fork's own notes declare it (FORK.md, "Checks by day").
   // i18n-exempt: a note's body is saved in English, its areas' labels with it
   { id: "fork", label: "This fork" },
   { id: "firstmate", label: "First mate" },

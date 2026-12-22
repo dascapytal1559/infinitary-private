@@ -60,7 +60,7 @@ Never hand-edit `CHANGELOG.md`; it stopped changing at stable 0.1.30.
 | `archive.json` | The record of past releases ("A fresh history"): where the archived history lives, the newest `stable` and `alpha` it published, and each of its releases' manifest by the SHA-256 of its file. |
 
 An entry has a stable `id`, a `kind` (`feature`, `improvement`, `fix`, `removal`, or `maintenance`, which a change or a release review no longer writes), a `title`, an optional `body`, an optional `highlight` rank, an `area`, a `picture` or a `noPicture` reason, `docsSite` pages or a `noDocsSite` reason, and `provenance` (`origin`: `change`, `release-review` or `changelog-backfill`; `covers`: commits beyond the adding commit).
-The `area` is one of the closed list in `NOTE_AREAS` (`src/core/releaseNotes/catalog.ts`), in the order a person meets them: This fork (which only a fork build's change log declares), First mate, Message box, Cards, Tasks, Crewmates, Projects, Subscriptions, Settings and appearance, Your devices, Updates, Other changes.
+The `area` is one of the closed list in `NOTE_AREAS` (`src/core/releaseNotes/catalog.ts`), in the order a person meets them: This fork (which only this fork's own notes declare, `FORK.md`, "Checks by day"), First mate, Message box, Cards, Tasks, Crewmates, Projects, Subscriptions, Settings and appearance, Your devices, Updates, Other changes.
 Every entry a change or a release review writes declares one; nothing infers an area from the words, and backfilled history declares none.
 An exclusion has an `id`, a `reason`, and optional `covers`.
 Fields are closed: an unknown field is refused.

@@ -11,37 +11,40 @@ import { git } from "../src/core/workspace/git";
 import { scratchDir } from "./helpers/scratchDirs";
 
 // The captain: "if we rebuild something and then we restart ... we should get a change log of
-// like what happened since". Each case is a repository as this fork keeps one, with FORK.md's
-// table, commits naming their rows and upstream's note files, and an installed app built from
-// one of its commits. The log is read back as the app reads it.
+// like what happened since". INF-589's row 9, Kun's change the captain chose: each fork change
+// writes one plain sentence in an ordinary note, and the build collects those notes the way it
+// collects upstream's, never a commit subject. Each case is a repository as this fork keeps one,
+// with commits that add note files, and an installed app built from one of its commits. The log
+// is read back as the app reads it.
 
 const SCRIPT = resolve("fork/change-log.ts");
 const APP_VERSION = "0.8.19";
 
-type Row = [name: string, area: string];
-const SUNS: Row = ["Project suns", "Home page"];
-const UPDATER: Row = ["The fork's own updater", "Updates and builds"];
-const HOOKS: Row = ["Checks by day", "Not listed"];
-
-const page = (rows: Row[]) => `# Infinitary fork
-
-## Every departure from upstream
-
-| File | What it does | Why | Area |
-| --- | --- | --- | --- |
-${rows.map(([name, area]) => `| ${name} ([a.ts](src/a.ts)) | Does it | He asked | ${area} |`).join("\n")}
-
-## Going live
-`;
-
-const upstreamNote = (id: string, title: string, extra: Partial<NoteEntry> = {}) =>
+/** A note file as a change adds it under release-notes/changes/. */
+const noteFile = (
+  entries: Partial<NoteEntry>[],
+  exclusions: { id: string; reason: string }[] = [],
+) =>
   JSON.stringify({
-    entries: [
-      { id, kind: "fix", title, area: "tasks", provenance: { origin: "change" }, ...extra },
-    ],
+    entries: entries.map((entry) => ({ kind: "fix", provenance: { origin: "change" }, ...entry })),
+    exclusions,
   });
 
-async function fork(rows: Row[]) {
+/** A fork note as FORK.md, "Checks by day", says to write one. */
+const forkNote = (id: string, kind: NoteEntry["kind"], title: string, body: string) => ({
+  id,
+  kind,
+  title,
+  body,
+  area: "fork" as const,
+  noPicture: "A fork build's note shows no pictures.",
+  noDocsSite: "This fork publishes no help site.",
+});
+
+const upstreamNote = (id: string, title: string, extra: Partial<NoteEntry> = {}) =>
+  noteFile([{ id, title, area: "tasks", ...extra }]);
+
+async function fork() {
   const root = scratchDir("fork-change-log-");
   const repo = join(root, "repo");
   const resources = join(root, "Infinitary.app", "Contents", "Resources");
@@ -82,9 +85,7 @@ async function fork(rows: Row[]) {
     if (load.kind !== "ok") throw new Error("the app cannot read this log");
     return { version, ...load.catalog };
   };
-  const first = await commit("feat(crew): start the fork\n\nFork-Feature: project-suns", {
-    "FORK.md": page(rows),
-  });
+  const first = await commit("feat(crew): start the fork\n\nFork-Feature: project-suns");
   installed(first);
   return { repo, out, commit, installed, write, log, first };
 }
@@ -93,74 +94,77 @@ const told = (entries: NoteEntry[]) =>
   entries.map(({ kind, title, body, area }) => ({ kind, title, body, area }));
 
 describe("a build's change log", () => {
-  it("tells the fork's own changes by feature, tagged by what they did, and leaves out internal work", async () => {
-    const f = await fork([SUNS, UPDATER, HOOKS]);
+  it("tells each fork change in the one sentence its note wrote, under This fork", async () => {
+    const f = await fork();
     await f.commit(
-      "fix(update): reopen in front after an update\n\nFork-Feature: the-forks-own-updater",
-    );
-    await f.commit("test(update): cover the reopen\n\nFork-Feature: the-forks-own-updater");
-    await f.commit("perf(crew)!: draw suns once\n\nFork-Feature: project-suns");
-    await f.commit("fix(crew): keep a sun's icon\n\nFork-Feature: project-suns");
-    await f.commit("fix(crew): keep a sun's icon\n\nFork-Feature: project-suns");
-    await f.commit("feat(fork): run fewer checks by day\n\nFork-Feature: checks-by-day");
-    await f.commit("feat(tasks): a change of upstream's own");
-    await f.commit(
-      "feat(settings): choose which cards notify\n\nFork-Feature: project-suns\nFork-Feature: choose-which-cards-notify",
-      { "FORK.md": page([SUNS, UPDATER, HOOKS, ["Choose which cards notify", "Settings"]]) },
+      "feat(settings): star the fork's features\n\nFork-Feature: stars-on-the-forks-features",
+      {
+        "release-notes/changes/fork-stars.json": noteFile([
+          forkNote(
+            "fork-stars",
+            "feature",
+            "Stars on the fork's features",
+            "Star a feature to find it again later.",
+          ),
+        ]),
+      },
     );
     const to = await f.commit(
-      "fix(settings): line its switches up\n\nFork-Feature: choose-which-cards-notify",
+      "fix(update): reopen in front after an update\n\nFork-Feature: the-forks-own-updater",
+      {
+        "release-notes/changes/fork-updater-front.json": noteFile([
+          forkNote(
+            "fork-updater-front",
+            "fix",
+            "The fork's own updater",
+            "The app comes back in front of other windows after it installs a build.",
+          ),
+        ]),
+      },
     );
 
     await f.write(to);
 
     expect(told(f.log().entries)).toEqual([
       {
+        kind: "feature",
+        title: "Stars on the fork's features",
+        body: "Star a feature to find it again later.",
+        area: "fork",
+      },
+      {
         kind: "fix",
         title: "The fork's own updater",
-        body: "Reopen in front after an update.",
-        area: "fork",
-      },
-      {
-        kind: "improvement",
-        title: "Project suns",
-        body: "Draw suns once. Keep a sun's icon.",
-        area: "fork",
-      },
-      {
-        kind: "feature",
-        title: "Choose which cards notify",
-        body: "Choose which cards notify.",
+        body: "The app comes back in front of other windows after it installs a build.",
         area: "fork",
       },
     ]);
   });
 
-  it("calls a renamed feature improved, not added, by the commits the file moved to its new name", async () => {
-    const f = await fork([SUNS]);
-    const older = await f.commit("feat(crew): name each sun\n\nFork-Feature: project-suns");
-    f.installed(older);
-    const since = await f.commit("feat(crew): give a sun an icon\n\nFork-Feature: project-suns");
-    const line = (commit: string) => `${commit.slice(0, 10)}\tproject-centers\ta subject\n`;
-    const to = await f.commit("docs(fork): rename the row", {
-      "FORK.md": page([["Project centers", "Home page"]]),
-      "fork/commit-features.tsv": line(older) + line(since),
+  it("quotes no commit subject: a change with no note, or only an exclusion, adds nothing", async () => {
+    const f = await fork();
+    await f.commit(
+      "fix: account for starredForkFeatures in actionCoverage and fix slot 175 test insert\n\nFork-Feature: stars-on-the-forks-features",
+    );
+    const to = await f.commit("perf(crew)!: draw suns once\n\nFork-Feature: project-suns", {
+      "release-notes/changes/fork-suns-once.json": noteFile(
+        [],
+        [
+          {
+            id: "fork-suns-once",
+            reason: "Draws the same suns with fewer passes; nothing looks different.",
+          },
+        ],
+      ),
     });
 
     await f.write(to);
 
-    expect(told(f.log().entries)).toEqual([
-      {
-        kind: "improvement",
-        title: "Project centers",
-        body: "Give a sun an icon.",
-        area: "fork",
-      },
-    ]);
+    expect(f.log().entries).toEqual([]);
   });
 
   it("adds upstream's notes the installed build lacks, in upstream's words and with no highlight or picture", async () => {
-    const f = await fork([SUNS]);
+    const f = await fork();
     const had = upstreamNote("board-reads-faster", "The board reads faster");
     const from = await f.commit("chore: sync", { "release-notes/changes/board.json": had });
     f.installed(from);
@@ -200,8 +204,17 @@ describe("a build's change log", () => {
   });
 
   it("starts at the version the installed build's own note went by, and keeps that log when the same commit is built again", async () => {
-    const f = await fork([SUNS]);
-    const middle = await f.commit("feat(crew): name each sun\n\nFork-Feature: project-suns");
+    const f = await fork();
+    const middle = await f.commit("feat(crew): name each sun\n\nFork-Feature: project-suns", {
+      "release-notes/changes/fork-sun-names.json": noteFile([
+        forkNote(
+          "fork-sun-names",
+          "feature",
+          "Project suns",
+          "Each sun carries its project's name.",
+        ),
+      ]),
+    });
     await f.write(middle);
     const kept = readFileSync(f.out, "utf8");
     f.installed(middle, kept);
@@ -209,7 +222,11 @@ describe("a build's change log", () => {
     await f.write(middle);
     expect(readFileSync(f.out, "utf8")).toBe(kept);
 
-    const to = await f.commit("fix(crew): keep a sun's icon\n\nFork-Feature: project-suns");
+    const to = await f.commit("fix(crew): keep a sun's icon\n\nFork-Feature: project-suns", {
+      "release-notes/changes/fork-sun-icon.json": noteFile([
+        forkNote("fork-sun-icon", "fix", "Project suns", "A sun keeps its project's icon."),
+      ]),
+    });
     await f.write(to);
 
     const { version, releases, entries } = f.log();
@@ -218,11 +235,11 @@ describe("a build's change log", () => {
       `0.8.19+${middle.slice(0, 7)}`,
       `0.8.19+${to.slice(0, 7)}`,
     ]);
-    expect(entries.map(({ body }) => body)).toEqual(["Keep a sun's icon."]);
+    expect(entries.map(({ body }) => body)).toEqual(["A sun keeps its project's icon."]);
   });
 
   it("fails and writes nothing when the installed build's commit is not in the repository", async () => {
-    const f = await fork([SUNS]);
+    const f = await fork();
     f.installed("c".repeat(40));
 
     await expect(f.write(f.first)).rejects.toMatchObject({ code: 1 });

@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { changeBase, leftForkMain } from "../scripts/check-changed.ts";
+import { changeBase } from "../scripts/check-changed.ts";
 import { scratchDir } from "./helpers/scratchDirs";
 
 /**
@@ -67,7 +67,7 @@ function project() {
   const git = gitIn(work);
   const own = (file: string) =>
     commitIn(work, file, "export const own = 1;\n", "fix: the branch's own change");
-  return { root, git, own, main, batch, practice, make, commitIn, maker };
+  return { root, git, own, main, batch, practice };
 }
 
 describe("the base pnpm check:changed measures from", () => {
@@ -125,63 +125,5 @@ describe("the base pnpm check:changed measures from", () => {
     git("checkout", "-q", "-b", "inf/fresh", "origin/main");
     git("remote", "set-url", "origin", join(root, "gone.git"));
     expect(changeBase(git("rev-parse", "--show-toplevel"))).toEqual({ base: main });
-  });
-});
-
-/**
- * INF-402's approved plan, "Stop release notes and help-site pages for fork
- * changes": a change that lands on the fork's main is asked for no release
- * note, and one offered upstream still is.
- */
-describe("the changes pnpm check:changed asks a release note of", () => {
-  // INF-539: the fork's main is pushed to origin after each merge, and the check
-  // asked a note of every branch cut from a commit already pushed.
-  it.each([
-    ["not pushed yet", false],
-    ["already pushed to origin", true],
-  ])("asks none of a branch cut from the fork's main, %s", (_, pushed) => {
-    const { root, git, own } = project();
-    own("FORK.md");
-    const landed = own("src/core/landed.ts");
-    if (pushed) git("push", "-q", "origin", "main");
-    git("checkout", "-q", "-b", "inf/own");
-    own("src/core/own.ts");
-    expect(git("rev-parse", "origin/main") === landed).toBe(pushed);
-    expect(leftForkMain(landed, join(root, "work"))).toBe(true);
-  });
-
-  it("asks one of a branch cut from origin's main where origin is upstream's", () => {
-    const { root, git, own, main } = project();
-    own("FORK.md");
-    git("checkout", "-q", "-b", "inf/own", "origin/main");
-    own("src/core/own.ts");
-    expect(leftForkMain(main, join(root, "work"))).toBe(false);
-  });
-
-  it("asks one of a branch cut from upstream's main, which the local main has merged", () => {
-    const { root, git, own, commitIn, make, maker } = project();
-    make("checkout", "-q", "main");
-    make("reset", "-q", "--hard", "origin/main");
-    const upstreams = commitIn(
-      maker,
-      "src/core/up.ts",
-      "export const up = 1;\n",
-      "fix: upstream's",
-    );
-    git("remote", "add", "upstream", maker);
-    git("fetch", "-q", "upstream");
-    own("FORK.md");
-    git("merge", "-q", "--no-ff", "-m", "chore: sync", "upstream/main");
-    git("checkout", "-q", "-b", "inf/offered", "upstream/main");
-    own("src/core/own.ts");
-    expect(leftForkMain(upstreams, join(root, "work"))).toBe(false);
-  });
-
-  it("asks one of a branch rebuilt on a batch's version, which no main holds", () => {
-    const { root, git, own, batch } = project();
-    git("fetch", "-q", "origin", "infinitary-batch/b1");
-    git("checkout", "-q", "-b", "inf/on-batch", "origin/infinitary-batch/b1");
-    own("src/core/own.ts");
-    expect(leftForkMain(batch, join(root, "work"))).toBe(false);
   });
 });

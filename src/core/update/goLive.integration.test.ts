@@ -401,8 +401,8 @@ describe.runIf(process.platform === "darwin")("building the fork", { timeout: 30
     });
   });
 
-  // The captain's ask for a change log on a build's first start, and the plan's rule that a
-  // failed one never stops a build.
+  // The captain's ask for a change log on a build's first start, in the sentence each change's
+  // note wrote (INF-589, row 9), and the plan's rule that a failed one never stops a build.
   describe("its change log", () => {
     /** Builds one fix past a release, over an installed app built from `installed` of the release's commit. */
     async function rebuilt(installed: (released: string) => string) {
@@ -425,9 +425,24 @@ describe.runIf(process.platform === "darwin")("building the fork", { timeout: 30
         ],
         { env: hostEnv() },
       );
+      mkdirSync(join(repo, "release-notes", "changes"), { recursive: true });
       writeFileSync(
-        join(repo, "FORK.md"),
-        "\n## Every departure from upstream\n\n| File | Does | Why | Area |\n| --- | --- | --- | --- |\n| Project suns | Draws them | He asked | Home page |\n",
+        join(repo, "release-notes", "changes", "fork-suns-centered.json"),
+        JSON.stringify({
+          entries: [
+            {
+              id: "fork-suns-centered",
+              kind: "feature",
+              title: "Project suns",
+              body: "Each project sits at the center of its crew.",
+              area: "fork",
+              noPicture: "A fork build's note shows no pictures.",
+              noDocsSite: "This fork publishes no help site.",
+              provenance: { origin: "change" },
+            },
+          ],
+          exclusions: [],
+        }),
       );
       await git(repo, ["add", "-A"]);
       await git(repo, [
@@ -450,7 +465,9 @@ describe.runIf(process.platform === "darwin")("building the fork", { timeout: 30
       expect(load).toMatchObject({
         kind: "ok",
         catalog: {
-          entries: [{ title: "Project suns", body: "Put each project at the center." }],
+          entries: [
+            { title: "Project suns", body: "Each project sits at the center of its crew." },
+          ],
           releases: [{ version: "0.8.17" }, { version }],
         },
       });

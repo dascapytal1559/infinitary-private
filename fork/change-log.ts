@@ -18,24 +18,14 @@ import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 import {
   type Catalog,
-  type EntryKind,
   type NoteEntry,
   PACKAGED_PICTURES_DIR,
   type ReleaseManifest,
   verifyCatalog,
 } from "../src/core/releaseNotes/catalog.ts";
 import { noteVersion } from "../src/core/releaseTracking.ts";
-import { listedRows, rowId, rowIds } from "../src/shared/forkTable.ts";
 
-const PAGE = "FORK.md";
-const COMMIT_ROWS = "fork/commit-features.tsv";
 const NOTES = "release-notes/changes";
-/** An entry's body holds 600 characters; the rest is for " And 99 more.". */
-const BODY_ROOM = 580;
-/** The commits a person can notice; upstream's notes leave out the same kinds of internal work. */
-const NOTICED = /^(feat|fix|perf)(?:\([^)]*\))?!?: (.+)$/;
-
-type Change = { type: string; words: string };
 
 const { values } = parseArgs({
   options: {
@@ -80,85 +70,12 @@ function filesAt(commit: string, paths: string[]): Map<string, string> {
   return files;
 }
 
-/** The changes' own words as sentences, each once, as many as an entry holds. */
-function sentences(changes: Change[]): string {
-  const all = [...new Set(changes.map(({ words }) => words))].map(
-    (words) => `${words.charAt(0).toUpperCase()}${words.slice(1)}.`,
-  );
-  let body = "";
-  let shown = 0;
-  for (const sentence of all) {
-    if (body.length + 1 + sentence.length > BODY_ROOM) break;
-    body = body ? `${body} ${sentence}` : sentence;
-    shown += 1;
-  }
-  return shown < all.length ? `${body} And ${all.length - shown} more.`.trim() : body;
-}
-
-/** One entry for each FORK.md row Settings lists that a commit since `from` served. */
-function forkEntries(from: string, to: string): NoteEntry[] {
-  const files = filesAt(to, [PAGE, COMMIT_ROWS]);
-  const listed = new Map(
-    listedRows(files.get(PAGE) ?? "").map(({ name }) => [rowId(name), name] as const),
-  );
-  const idsOf = (cell: string) => cell.split(",").map((id) => id.trim());
-  // Its line in the file wins over a commit's trailers, as in fork/ledger.sh.
-  const assigned = new Map(
-    (files.get(COMMIT_ROWS) ?? "").split("\n").flatMap((line) => {
-      const [commit, ids] = line.split("\t");
-      return commit && ids ? [[commit, idsOf(ids)] as const] : [];
-    }),
-  );
-  const commits = lines(
-    git([
-      "log",
-      "--no-merges",
-      "--reverse",
-      "--format=%H%x09%(trailers:key=Fork-Feature,valueonly,separator=%x2C)%x09%s",
-      `${from}..${to}`,
-    ]),
-  ).map((line) => {
-    const [commit = "", trailers = "", ...subject] = line.split("\t");
-    const short = commit.slice(0, 10);
-    return { short, ids: assigned.get(short) ?? idsOf(trailers), subject: subject.join(" ") };
-  });
-  // A renamed row is not new: its earlier commits are assigned to its new name in the file.
-  const known = rowIds(filesAt(from, [PAGE]).get(PAGE) ?? "");
-  const since = new Set(commits.map(({ short }) => short));
-  for (const [commit, ids] of assigned) if (!since.has(commit)) for (const id of ids) known.add(id);
-
-  const byRow = new Map<string, Change[]>();
-  for (const { ids, subject } of commits) {
-    const [, type, words] = NOTICED.exec(subject) ?? [];
-    const rows = ids.filter((id) => listed.has(id));
-    // One change is told once: under the row it adds, or else the first it names.
-    const row = rows.find((id) => !known.has(id)) ?? rows[0];
-    if (!type || !words || !row) continue;
-    byRow.set(row, [...(byRow.get(row) ?? []), { type, words }]);
-  }
-  return [...byRow].map(([row, changes]) => {
-    const added = changes.filter(({ type }) => type === "feat");
-    const isNew = !known.has(row);
-    const kind: EntryKind = isNew
-      ? "feature"
-      : changes.some(({ type }) => type !== "fix")
-        ? "improvement"
-        : "fix";
-    return {
-      // The build is in the id, since the note never lists one id twice and a row changes again.
-      id: `fork-${to.slice(0, 7)}-${row}`.slice(0, 80),
-      kind,
-      title: listed.get(row) ?? row,
-      // Fixes to a feature nobody has met yet are part of adding it.
-      body: sentences(isNew && added.length > 0 ? added : changes),
-      area: "fork",
-      provenance: { origin: "change" },
-    };
-  });
-}
-
-/** Upstream's own notes that `to` holds and `from` lacks, with no highlight or picture. */
-function upstreamEntries(from: string, to: string): NoteEntry[] {
+/**
+ * The notes `to` holds and `from` lacks, with no highlight or picture: the
+ * fork's own, which its changes write in the This fork area (FORK.md, "Checks
+ * by day"), and upstream's.
+ */
+function noteEntries(from: string, to: string): NoteEntry[] {
   const paths = git(["diff", "--no-renames", "--name-only", "-z", from, to, "--", NOTES])
     .toString("utf8")
     .split("\0")
@@ -199,9 +116,7 @@ function main(): string {
     return `kept the log of ${version}, which is installed`;
   }
 
-  const fork = forkEntries(from, to);
-  const upstream = upstreamEntries(from, to);
-  const entries = [...fork, ...upstream];
+  const entries = noteEntries(from, to);
   const release = (name: string, commit: string, entryIds: string[]): ReleaseManifest => ({
     version: name,
     channel: "stable",
@@ -226,7 +141,8 @@ function main(): string {
   const problems = verifyCatalog(catalog, { version, sourceCommit: to });
   if (problems.length > 0) throw new Error(problems.join("; "));
   writeFileSync(out, `${JSON.stringify(catalog, null, 2)}\n`);
-  return `${fork.length} fork features and ${upstream.length} upstream changes since ${earlier}`;
+  const fork = entries.filter(({ area }) => area === "fork").length;
+  return `${fork} fork changes and ${entries.length - fork} upstream changes since ${earlier}`;
 }
 
 try {

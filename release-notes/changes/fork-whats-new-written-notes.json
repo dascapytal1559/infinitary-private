@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-whats-new-written-notes",
+      "kind": "improvement",
+      "title": "What's new in each build",
+      "body": "Each of this fork's changes now reads as one plain sentence written with it, never a commit subject.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

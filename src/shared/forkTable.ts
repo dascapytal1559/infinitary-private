@@ -1,8 +1,7 @@
 /**
  * FORK.md's tables read as rows, with nothing Vite alone can load, so plain
  * Node runs it too: Settings lists the rows through `forkFeatures.ts`, which
- * bundles the page, and a build's change log names its changes by them
- * (`fork/change-log.ts`).
+ * bundles the page.
  */
 
 export type ForkFeature = {
@@ -82,15 +81,10 @@ export function supersededRows(page: string): ForkFeature[] {
 }
 
 /** A row's id as a commit names it: `slug()` in fork/ledger.sh is the same rule. */
-export function rowId(name: string): string {
+function rowId(name: string): string {
   return name
     .toLowerCase()
     .replace(/['’]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
-}
-
-/** The id of every row the page holds, listed in Settings or not. */
-export function rowIds(page: string): Set<string> {
-  return new Set([...departures(page), ...supersededRows(page)].map(({ id }) => id));
 }

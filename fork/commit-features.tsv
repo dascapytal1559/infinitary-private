@@ -384,3 +384,6 @@ cb2b8ae953	withdrawn	chore(phone): give the split Home row file its part owners
 15212a8b19	withdrawn	feat(cards): filter and sort the Waiting on you list
 ee3dab6d3b	withdrawn	feat(cards): Show every card puts the list's filter back to Both
 0261ccca83	withdrawn	fix(cards): keep an opened waiting card in the list's waiting fold
+0325cd165e	no-help-pages,checks-by-day,crew-commands-that-would-log-you-out-or-ask-for-your-password	chore(fork): stop keeping release notes and help-site pages
+03b4b273ee	withdrawn	fix(checks): ask no release note of a fork branch once main is pushed
+1c8430934b	withdrawn	chore(fork): drop the exclusion added only to pass the release-notes step
