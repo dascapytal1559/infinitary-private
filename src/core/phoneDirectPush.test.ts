@@ -14,7 +14,11 @@ import {
 } from "node:http2";
 import type { AddressInfo } from "node:net";
 import { type Card, PRIORITY_CARD_BAND } from "@shared/cards";
-import { DIRECT_PUSH_TOPIC, type DirectPhonePushRegistration } from "@shared/phonePush";
+import {
+  DIRECT_PUSH_TOPIC,
+  type DirectPhonePushRegistration,
+  phonePushWithdrawalSchema,
+} from "@shared/phonePush";
 import { SECRETS_WORDS } from "@shared/secrets";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApnsClient, type ApnsKey, type ApnsRequest } from "./apnsClient";
@@ -326,6 +330,69 @@ describe("a direct card push", () => {
     expect(waits).toEqual([]);
     expect(forgotten).toEqual([]);
     expect(problems[0]).toContain("429");
+  });
+
+  // A defect: a relay 503 held every push, so a relay phone paired beside the
+  // fork's phone muted its priority cards, approvals and withdrawals for a minute.
+  it("keeps going to Apple while a relay 503 holds the relay's phones for its minute", async () => {
+    const phone = direct(true);
+    const relayPhone = {
+      token: "9a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9",
+      environment: "production" as const,
+      grant: `1797811200.${randomBytes(32).toString("base64url")}`,
+      key: randomBytes(32).toString("base64url"),
+    };
+    const relayPosts: string[] = [];
+    const client = new ApnsClient({ ...authorities, timeoutMs: 200 });
+    const problems: string[] = [];
+    const held: number[] = [];
+    let now = 5_000_000;
+    const pushes = new PhonePushes({
+      targets: () => [
+        { deviceId: "relay-phone", registration: relayPhone },
+        { deviceId: "fork-phone", registration: phone },
+      ],
+      forget: () => {
+        throw new Error("a 503 forgets nothing");
+      },
+      direct: (request) => client.send(key, request),
+      relay: "https://relay.test/v1/push",
+      fetch: (async (url: string | URL | Request) => {
+        relayPosts.push(String(url));
+        return new Response(null, { status: 503 });
+      }) as typeof fetch,
+      now: () => now,
+      later: (_run, ms) => held.push(ms),
+      onProblem: (text) => problems.push(text),
+    });
+
+    pushes.send(NOTICE);
+    await pushes.settled();
+    now += 30_000;
+    const second = { ...NOTICE, cardId: "card-launch-venue", title: "Book the launch venue" };
+    pushes.send(second);
+    pushes.send(APPROVAL);
+    await pushes.settled();
+    pushes.observe([]);
+    await pushes.settled();
+    client.close();
+
+    expect(relayPosts).toEqual(["https://relay.test/v1/push"]);
+    expect(problems).toEqual(["the push relay refused a card push with 503"]);
+    const alerts = received.filter((post) => post.headers["apns-push-type"] === "alert");
+    expect(
+      alerts.map((post) => openAsThePhone(phone.key, JSON.parse(post.body).sealed).cardId).sort(),
+    ).toEqual([NOTICE.cardId, second.cardId, APPROVAL.cardId].sort());
+    // The fork's phone's first withdrawal goes at once, waiting for nothing.
+    expect(held).toEqual([]);
+    const withdrawals = received.filter((post) => post.headers["apns-push-type"] === "background");
+    expect(withdrawals).toHaveLength(1);
+    const withdrawal = phonePushWithdrawalSchema.parse(
+      openAsThePhone(phone.key, JSON.parse(withdrawals[0]?.body ?? "").sealed),
+    );
+    expect(withdrawal.cards.map((card) => card.cardId).sort()).toEqual(
+      [NOTICE.cardId, second.cardId, APPROVAL.cardId].sort(),
+    );
   });
 
   it("is built to the relay's payload, so a phone opens either alike", () => {

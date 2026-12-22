@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-direct-push-past-relay-503",
+      "kind": "fix",
+      "title": "Card pushes straight from the computer to the fork's phone",
+      "body": "When the push relay answers that it is not ready, only phones it serves wait a minute; the fork's phone still gets its priority cards, secret approvals and withdrawals straight from the computer.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
