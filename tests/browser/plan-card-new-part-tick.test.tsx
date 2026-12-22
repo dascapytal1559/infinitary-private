@@ -142,9 +142,7 @@ test("a part a revision adds arrives with its proposed careful tick, and a tick 
 
   // Section: the planner adds a fourth part with a review reason. The captain
   // has changed a tick, so their saved list is whole and the new part arrives unticked.
-  bridge.push("inf:cards", [
-    { ...listed[0], body: body([FOLD, REGISTRY, INSTALLS, UPDATES]) },
-  ]);
+  bridge.push("inf:cards", [{ ...listed[0], body: body([FOLD, REGISTRY, INSTALLS, UPDATES]) }]);
   await expect.poll(async () => Object.keys(await ticks())).toHaveLength(4);
   expect(await ticks()).toEqual({
     [FOLD.id]: false,
