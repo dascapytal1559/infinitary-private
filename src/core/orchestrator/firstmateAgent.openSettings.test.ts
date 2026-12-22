@@ -46,6 +46,9 @@ const lookup = (knowledge: KnowledgeService) =>
     devices: () => [],
     programs: () => ({}) as never,
     forkFeatures: listedForkFeatures,
+    runbooks: () => [
+      { id: "casual-projects", name: "Casual projects", description: "", enabled: true },
+    ],
   });
 
 async function hintFor(settings: SettingsShow): Promise<unknown> {
@@ -71,6 +74,13 @@ describe("the open Settings place on a first mate turn", () => {
     );
   });
 
+  // INF-489's approved plan: an open runbook is an item a message names, as an open program is.
+  it("names the open runbook by its name, and says what this runbook means", async () => {
+    expect(await hintFor({ section: "runbooks", item: "casual-projects" })).toBe(
+      `Settings → Runbooks with runbook "Casual projects" (casual-projects) open was in front as the captain sent this, and a label beside their message named it. "This runbook" and words like it mean it; ${REST}`,
+    );
+  });
+
   it("names the open rule by its title and id, and says what this rule means", async () => {
     expect(await hintFor({ section: "knowledge", item: "d:plain-words" })).toBe(
       `Settings → Knowledge with direction "Measure before adding a limit" (d:plain-words) open was in front as the captain sent this, and a label beside their message named it. "This rule" and words like it mean it; ${REST}`,
@@ -89,6 +99,7 @@ describe("the open Settings place on a first mate turn", () => {
     expect(await hintFor({ section: "knowledge", item: "d:gone" })).toBe(page("Knowledge"));
     expect(await hintFor({ section: "secrets", item: "website-staging" })).toBe(page("Secrets"));
     expect(await hintFor({ section: "fork", item: "gone" })).toBe(page("Features"));
+    expect(await hintFor({ section: "runbooks", item: "gone" })).toBe(page("Runbooks"));
     expect(await hintFor({ section: "jobs-and-programs" })).toBe(page("Programs"));
   });
 

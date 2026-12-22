@@ -479,7 +479,7 @@ A message sent with Settings in front of the main message box carries where Sett
 It is read at Send, and only while Settings is the shown entry of the stack: hidden, under another card or over the whole window, Settings is not sent.
 
 - What travels is the page and the id of the one item open on it, in the names `show-settings` opens items with (`settingsShowSchema`, `src/shared/showActions.ts`): never a title, what a page holds, typed fields or unsaved edits.
-- Each page reports its own open item (`src/renderer/src/settings/reportOnScreen.ts`): in Knowledge the rule, concept or finding the inspector shows, else the tab; in Automation, Projects and Devices the open automation, project or computer; in Programs and Features the open program or feature.
+- Each page reports its own open item (`src/renderer/src/settings/reportOnScreen.ts`): in Knowledge the rule, concept or finding the inspector shows, else the tab; in Automation, Projects and Devices the open automation, project or computer; in Programs, Features and Runbooks the open program, feature or runbook.
 - A new rule or automation not saved yet, an item merely listed and a list page's overview send the page alone, as every other page does.
 - Secrets and Integrations always send the page alone, and the first mate's computer names no item there whatever a message carries.
 

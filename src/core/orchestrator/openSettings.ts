@@ -2,6 +2,7 @@ import { automationRuleTitle } from "@shared/automationWords";
 import { type DeviceView, deviceLabel, isPhone } from "@shared/devices";
 import type { ForkFeature } from "@shared/forkTable";
 import type { ProgramsView } from "@shared/programs";
+import type { RunbookView } from "@shared/runbooks";
 import { SETTINGS_SECTION_NAMES, type SettingsShow } from "@shared/showActions";
 import type { KnowledgeService } from "../knowledge/knowledgeService";
 import type { InboxRow } from "../storage/inboxStore";
@@ -37,6 +38,7 @@ export function openSettingsLookup(from: {
    * through a bundler-only import that the journeys importing this file cannot load.
    */
   forkFeatures: () => readonly ForkFeature[];
+  runbooks: () => readonly RunbookView[];
 }): OpenSettingsLookup {
   const titled = (what: string, title: string | undefined) => (title ? { what, title } : undefined);
   const lookups: Record<string, (item: string) => OpenSettingsItem | undefined> = {
@@ -75,6 +77,8 @@ export function openSettingsLookup(from: {
       ),
     fork: (item) =>
       titled("feature", from.forkFeatures().find((feature) => feature.id === item)?.name),
+    runbooks: (item) =>
+      titled("runbook", from.runbooks().find((book) => book.id === item && !book.error)?.name),
   };
   return ({ section, item }) => (item === undefined ? undefined : lookups[section]?.(item));
 }
