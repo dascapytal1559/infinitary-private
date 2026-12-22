@@ -1963,6 +1963,8 @@
     <string name="commandComputersPrevious">حواسيب العمل السابقة</string>
     <string name="commandCrewBrowse">تصفح الطاقم</string>
     <string name="commandCrewGroupingComputer">تجميع رسوم الطاقم المتحركة حسب الحاسوب</string>
+    <string name="commandCrewGroupingComputerProject">تجميع رسوم الطاقم المتحركة حسب الحاسوب والمشروع</string>
+    <string name="commandCrewGroupingComputerProjectWords">طاقم, رسوم متحركة, مدار, حاسوب, مشروع, تجميع, جناح</string>
     <string name="commandCrewGroupingComputerWords">طاقم, رسوم متحركة, مدار, حاسوب, تجميع</string>
     <string name="commandCrewGroupingNone">بلا تجميع في رسوم الطاقم المتحركة</string>
     <string name="commandCrewGroupingNoneWords">طاقم, رسوم متحركة, مدار, بلا تجميع, معًا, نائب القبطان</string>
@@ -6598,9 +6600,11 @@
     <string name="settingsAppearanceCardUsual">عادي</string>
     <string name="settingsAppearanceCardWide">عريض</string>
     <string name="settingsAppearanceCrewGroupedByComputer">جُمّعت رسوم الطاقم المتحركة حسب الحاسوب</string>
+    <string name="settingsAppearanceCrewGroupedByComputerProject">جُمّعت رسوم الطاقم المتحركة حسب الحاسوب والمشروع</string>
     <string name="settingsAppearanceCrewGroupedByProject">جُمّعت رسوم الطاقم المتحركة حسب المشروع</string>
     <string name="settingsAppearanceCrewGrouping">تجميع رسوم الطاقم المتحركة</string>
     <string name="settingsAppearanceCrewGroupingComputer">حسب الحاسوب</string>
+    <string name="settingsAppearanceCrewGroupingComputerProject">حسب الحاسوب والمشروع</string>
     <string name="settingsAppearanceCrewGroupingDescription">أي أفراد الطاقم يدورون معًا في رسوم الطاقم المتحركة. مضبوط على هذا الحاسوب فقط.</string>
     <string name="settingsAppearanceCrewGroupingNone">بلا تجميع</string>
     <string name="settingsAppearanceCrewGroupingProject">حسب المشروع</string>

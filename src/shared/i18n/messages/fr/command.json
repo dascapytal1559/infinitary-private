@@ -102,6 +102,8 @@
   "commandComputersPrevious": "Ordinateurs de travail précédents",
   "commandCrewBrowse": "Parcourir l’équipage",
   "commandCrewGroupingComputer": "Grouper l’animation de l’équipage par ordinateur",
+  "commandCrewGroupingComputerProject": "Grouper l’animation de l’équipage par ordinateur et projet",
+  "commandCrewGroupingComputerProjectWords": "équipage, animation, orbite, ordinateur, projet, grouper, aile",
   "commandCrewGroupingComputerWords": "équipage, animation, orbite, ordinateur, grouper",
   "commandCrewGroupingNone": "Ne pas grouper l’animation de l’équipage",
   "commandCrewGroupingNoneWords": "équipage, animation, orbite, dégrouper, ensemble, second",

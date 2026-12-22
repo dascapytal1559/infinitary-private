@@ -712,6 +712,8 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "crew-grouping.computer": () => useShellStore.getState().setCrewGrouping("computer"),
   "crew-grouping.project": () => useShellStore.getState().setCrewGrouping("project"),
   "crew-grouping.none": () => useShellStore.getState().setCrewGrouping("none"),
+  "crew-grouping.computer-project": () =>
+    useShellStore.getState().setCrewGrouping("computer-project"),
   // The other unit, saved by the core, seen in Usage.
   "usage.unit": () => {
     const s = useShellStore.getState();

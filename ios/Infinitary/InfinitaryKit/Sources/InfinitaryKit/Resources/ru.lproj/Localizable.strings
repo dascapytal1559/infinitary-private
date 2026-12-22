@@ -1360,6 +1360,8 @@
 "commandComputersPrevious" = "Показать предыдущие рабочие компьютеры";
 "commandCrewBrowse" = "Просмотреть экипаж";
 "commandCrewGroupingComputer" = "Группировать анимацию экипажа по компьютерам";
+"commandCrewGroupingComputerProject" = "Группировать анимацию экипажа по компьютерам и проектам";
+"commandCrewGroupingComputerProjectWords" = "экипаж, анимация, орбита, компьютер, проект, группа, крыло";
 "commandCrewGroupingComputerWords" = "экипаж, анимация, орбита, компьютер, группа";
 "commandCrewGroupingNone" = "Не группировать анимацию экипажа";
 "commandCrewGroupingNoneWords" = "экипаж, анимация, орбита, без групп, вместе, старпом";
@@ -4875,9 +4877,11 @@
 "settingsAppearanceCardUsual" = "Обычный";
 "settingsAppearanceCardWide" = "Широкий";
 "settingsAppearanceCrewGroupedByComputer" = "Анимация экипажа сгруппирована по компьютерам";
+"settingsAppearanceCrewGroupedByComputerProject" = "Анимация экипажа сгруппирована по компьютерам и проектам";
 "settingsAppearanceCrewGroupedByProject" = "Анимация экипажа сгруппирована по проектам";
 "settingsAppearanceCrewGrouping" = "Группировать анимацию экипажа";
 "settingsAppearanceCrewGroupingComputer" = "По компьютерам";
+"settingsAppearanceCrewGroupingComputerProject" = "По компьютерам и проектам";
 "settingsAppearanceCrewGroupingDescription" = "Какой экипаж движется по общей орбите в анимации. Действует только на этом компьютере.";
 "settingsAppearanceCrewGroupingNone" = "Без групп";
 "settingsAppearanceCrewGroupingProject" = "По проектам";

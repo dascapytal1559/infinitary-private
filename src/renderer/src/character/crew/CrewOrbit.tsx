@@ -78,9 +78,11 @@ import {
   inFrontOf,
   ProjectSuns,
   pointSun,
+  restedSun,
   restsOnProject,
   sunGlowStrength,
   sunUnder,
+  twinsOf,
   useProjectSuns,
 } from "./projectSuns";
 import { crewRush } from "./rush";
@@ -1010,13 +1012,15 @@ export function CrewOrbit({
       const warp = reducedMotion ? null : crewWarp.frame(now);
       const supernova = reducedMotion ? null : crewSupernova.frame(now);
       const meteors = reducedMotion ? null : crewMeteors.frame(now);
-      const frame = lightFrame(
+      const lit = lightFrame(
         model.update(now, reducedMotion, crewRush.level(now), warp, supernova, meteors),
         focusRef.current,
         light.state,
         light.at === 0 ? 0 : real - light.at,
         reducedMotion ? 0 : light.duration,
       );
+      const twins = twinsOf(lit.suns ?? [], restedSun());
+      const frame = twins === undefined ? lit : { ...lit, twins };
       light.at = real;
       // Stopped while nothing can be seen, a step keeps the model, its cues
       // to the character and the label current, and draws nothing: it gives

@@ -1360,6 +1360,8 @@
 "commandComputersPrevious" = "Computadores de trabalho anteriores";
 "commandCrewBrowse" = "Navegar pela tripulação";
 "commandCrewGroupingComputer" = "Agrupar a animação da tripulação por computador";
+"commandCrewGroupingComputerProject" = "Agrupar a animação da tripulação por computador e projeto";
+"commandCrewGroupingComputerProjectWords" = "tripulação, animação, órbita, computador, projeto, agrupar, ala";
 "commandCrewGroupingComputerWords" = "tripulação, animação, órbita, computador, agrupar";
 "commandCrewGroupingNone" = "Não agrupar a animação da tripulação";
 "commandCrewGroupingNoneWords" = "tripulação, animação, órbita, desagrupar, juntos, imediato";
@@ -4875,9 +4877,11 @@
 "settingsAppearanceCardUsual" = "Normal";
 "settingsAppearanceCardWide" = "Largo";
 "settingsAppearanceCrewGroupedByComputer" = "Animação da tripulação agrupada por computador";
+"settingsAppearanceCrewGroupedByComputerProject" = "Animação da tripulação agrupada por computador e projeto";
 "settingsAppearanceCrewGroupedByProject" = "Animação da tripulação agrupada por projeto";
 "settingsAppearanceCrewGrouping" = "Agrupar a animação da tripulação";
 "settingsAppearanceCrewGroupingComputer" = "Por computador";
+"settingsAppearanceCrewGroupingComputerProject" = "Por computador e projeto";
 "settingsAppearanceCrewGroupingDescription" = "Quais tripulantes orbitam juntos na animação da tripulação. Definido só neste computador.";
 "settingsAppearanceCrewGroupingNone" = "Sem agrupar";
 "settingsAppearanceCrewGroupingProject" = "Por projeto";

@@ -359,13 +359,17 @@ export function AppearanceTab() {
                   { value: "computer", label: m.settingsAppearanceCrewGroupingComputer() },
                   { value: "project", label: m.settingsAppearanceCrewGroupingProject() },
                   { value: "none", label: m.settingsAppearanceCrewGroupingNone() },
+                  {
+                    value: "computer-project",
+                    label: m.settingsAppearanceCrewGroupingComputerProject(),
+                  },
                 ]}
                 onChange={setCrewGrouping}
               />
             }
           />
         )}
-        {(groupingShown || crewGrouping === "project") && (
+        {(groupingShown || crewGrouping === "project" || crewGrouping === "computer-project") && (
           <SettingRow
             id="project-labels"
             error={errorFor("projectLabels")}

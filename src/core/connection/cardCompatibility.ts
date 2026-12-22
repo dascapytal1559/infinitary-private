@@ -40,6 +40,20 @@ export const CREW_GROUPING_NONE = contractChange("crew-grouping-none");
  * which its strict look and the crew grouping pair cannot read.
  */
 export const CREW_GROUPING_NONE_UNREAD = "crewGroupingNone";
+/** By computer and project in the look's crew grouping (`crew-grouping-computer-project.md`). */
+export const CREW_GROUPING_COMPUTER_PROJECT = contractChange("crew-grouping-computer-project");
+/** What `unreadLook` names for a view without `crew-grouping-computer-project`, as for none. */
+export const CREW_GROUPING_COMPUTER_PROJECT_UNREAD = "crewGroupingComputerProject";
+/** Each crew grouping a view may lack, by what `unreadLook` names for a view without it. */
+const UNREAD_GROUPINGS: Readonly<Record<string, string>> = {
+  none: CREW_GROUPING_NONE_UNREAD,
+  "computer-project": CREW_GROUPING_COMPUTER_PROJECT_UNREAD,
+};
+/** Whether a view that cannot read `unread` lacks the crew grouping `grouping`, which it reads as by computer. */
+function groupingUnread(grouping: unknown, unread: readonly string[]): boolean {
+  const named = typeof grouping === "string" ? UNREAD_GROUPINGS[grouping] : undefined;
+  return named !== undefined && unread.includes(named);
+}
 /** What crew labels show in the look, and a panel's read of it (`crew-labels.md`). */
 export const CREW_LABELS = contractChange("crew-labels");
 /** Project names on the home page in the look (`project-labels.md`). */
@@ -414,11 +428,10 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
       signIns: value.signIns.map((row) => without(row, ["commitIdentity", "identityRevision"])),
     };
   if (channel === "inf:settings:appearance:get") return appearanceFor(value, unread);
-  if (
-    unread.includes(CREW_GROUPING_NONE_UNREAD) &&
-    (channel === "inf:settings:crew-grouping:get" || channel === "inf:settings:crew-grouping:set")
-  )
-    return (value as { grouping?: unknown }).grouping === "none" ? { grouping: "computer" } : value;
+  if (channel === "inf:settings:crew-grouping:get" || channel === "inf:settings:crew-grouping:set")
+    return groupingUnread((value as { grouping?: unknown }).grouping, unread)
+      ? { grouping: "computer" }
+      : value;
   if (ADDRESS_CHANNELS.has(channel)) return without(value, unread);
   if (devicesRead(channel, unread)) {
     const fields = DEVICE_FIELDS.filter((field) => unread.includes(field));
@@ -592,8 +605,8 @@ function without(appearance: unknown, unread: readonly string[]): unknown {
 
 /**
  * The look a view reads: without the choices it cannot read, 100 for a size
- * below 100 it does not know, and no crew grouping, by computer, for a none it
- * does not know.
+ * below 100 it does not know, and no crew grouping, by computer, for a none or
+ * a by computer and project it does not know.
  */
 function appearanceFor(appearance: unknown, unread: readonly string[]): unknown {
   const kept = without(appearance, unread);
@@ -603,8 +616,8 @@ function appearanceFor(appearance: unknown, unread: readonly string[]): unknown 
     unread.includes(SIZES_BELOW_100) && typeof size === "number" && size < 100
       ? { ...kept, size: 100 }
       : kept;
-  if (!unread.includes(CREW_GROUPING_NONE_UNREAD) || crewGrouping !== "none") return sized;
-  const { crewGrouping: _none, ...grouped } = sized as Record<string, unknown>;
+  if (!groupingUnread(crewGrouping, unread)) return sized;
+  const { crewGrouping: _unknown, ...grouped } = sized as Record<string, unknown>;
   return grouped;
 }
 

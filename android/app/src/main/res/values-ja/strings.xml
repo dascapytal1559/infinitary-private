@@ -1588,6 +1588,8 @@
     <string name="commandComputersPrevious">前の作業コンピューター</string>
     <string name="commandCrewBrowse">乗組員を閲覧</string>
     <string name="commandCrewGroupingComputer">乗組員のアニメーションをコンピューターごとにまとめる</string>
+    <string name="commandCrewGroupingComputerProject">乗組員のアニメーションをコンピューターとプロジェクトごとにまとめる</string>
+    <string name="commandCrewGroupingComputerProjectWords">乗組員, アニメーション, 軌道, コンピューター, プロジェクト, グループ, ウイング</string>
     <string name="commandCrewGroupingComputerWords">乗組員, アニメーション, 軌道, コンピューター, グループ</string>
     <string name="commandCrewGroupingNone">乗組員のアニメーションをまとめない</string>
     <string name="commandCrewGroupingNoneWords">乗組員, アニメーション, 軌道, まとめない, 一緒, 一等航海士</string>
@@ -5523,9 +5525,11 @@
     <string name="settingsAppearanceCardUsual">通常</string>
     <string name="settingsAppearanceCardWide">ワイド</string>
     <string name="settingsAppearanceCrewGroupedByComputer">乗組員のアニメーションをコンピューターごとにまとめました</string>
+    <string name="settingsAppearanceCrewGroupedByComputerProject">乗組員のアニメーションをコンピューターとプロジェクトごとにまとめました</string>
     <string name="settingsAppearanceCrewGroupedByProject">乗組員のアニメーションをプロジェクトごとにまとめました</string>
     <string name="settingsAppearanceCrewGrouping">乗組員のアニメーションのまとめ方</string>
     <string name="settingsAppearanceCrewGroupingComputer">コンピューターごと</string>
+    <string name="settingsAppearanceCrewGroupingComputerProject">コンピューターとプロジェクトごと</string>
     <string name="settingsAppearanceCrewGroupingDescription">乗組員のアニメーションで一緒に周回する乗組員の決め方です。このコンピューターでのみ設定されます。</string>
     <string name="settingsAppearanceCrewGroupingNone">まとめない</string>
     <string name="settingsAppearanceCrewGroupingProject">プロジェクトごと</string>

@@ -102,6 +102,8 @@
   "commandComputersPrevious": "Computadores de trabalho anteriores",
   "commandCrewBrowse": "Navegar pela tripulação",
   "commandCrewGroupingComputer": "Agrupar a animação da tripulação por computador",
+  "commandCrewGroupingComputerProject": "Agrupar a animação da tripulação por computador e projeto",
+  "commandCrewGroupingComputerProjectWords": "tripulação, animação, órbita, computador, projeto, agrupar, ala",
   "commandCrewGroupingComputerWords": "tripulação, animação, órbita, computador, agrupar",
   "commandCrewGroupingNone": "Não agrupar a animação da tripulação",
   "commandCrewGroupingNoneWords": "tripulação, animação, órbita, desagrupar, juntos, imediato",

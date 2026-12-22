@@ -1360,6 +1360,8 @@
 "commandComputersPrevious" = "前の作業コンピューター";
 "commandCrewBrowse" = "乗組員を閲覧";
 "commandCrewGroupingComputer" = "乗組員のアニメーションをコンピューターごとにまとめる";
+"commandCrewGroupingComputerProject" = "乗組員のアニメーションをコンピューターとプロジェクトごとにまとめる";
+"commandCrewGroupingComputerProjectWords" = "乗組員, アニメーション, 軌道, コンピューター, プロジェクト, グループ, ウイング";
 "commandCrewGroupingComputerWords" = "乗組員, アニメーション, 軌道, コンピューター, グループ";
 "commandCrewGroupingNone" = "乗組員のアニメーションをまとめない";
 "commandCrewGroupingNoneWords" = "乗組員, アニメーション, 軌道, まとめない, 一緒, 一等航海士";
@@ -4875,9 +4877,11 @@
 "settingsAppearanceCardUsual" = "通常";
 "settingsAppearanceCardWide" = "ワイド";
 "settingsAppearanceCrewGroupedByComputer" = "乗組員のアニメーションをコンピューターごとにまとめました";
+"settingsAppearanceCrewGroupedByComputerProject" = "乗組員のアニメーションをコンピューターとプロジェクトごとにまとめました";
 "settingsAppearanceCrewGroupedByProject" = "乗組員のアニメーションをプロジェクトごとにまとめました";
 "settingsAppearanceCrewGrouping" = "乗組員のアニメーションのまとめ方";
 "settingsAppearanceCrewGroupingComputer" = "コンピューターごと";
+"settingsAppearanceCrewGroupingComputerProject" = "コンピューターとプロジェクトごと";
 "settingsAppearanceCrewGroupingDescription" = "乗組員のアニメーションで一緒に周回する乗組員の決め方です。このコンピューターでのみ設定されます。";
 "settingsAppearanceCrewGroupingNone" = "まとめない";
 "settingsAppearanceCrewGroupingProject" = "プロジェクトごと";

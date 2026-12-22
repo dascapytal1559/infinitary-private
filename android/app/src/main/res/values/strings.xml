@@ -1663,6 +1663,8 @@
     <string name="commandComputersPrevious">Previous work computers</string>
     <string name="commandCrewBrowse">Browse crew</string>
     <string name="commandCrewGroupingComputer">Group crew animation by computer</string>
+    <string name="commandCrewGroupingComputerProject">Group crew animation by computer and project</string>
+    <string name="commandCrewGroupingComputerProjectWords">crew, animation, orbit, computer, project, group, wing</string>
     <string name="commandCrewGroupingComputerWords">crew, animation, orbit, computer, group</string>
     <string name="commandCrewGroupingNone">No grouping in crew animation</string>
     <string name="commandCrewGroupingNoneWords">crew, animation, orbit, ungroup, together, first mate</string>
@@ -5738,9 +5740,11 @@
     <string name="settingsAppearanceCardUsual">Usual</string>
     <string name="settingsAppearanceCardWide">Wide</string>
     <string name="settingsAppearanceCrewGroupedByComputer">Crew animation grouped by computer</string>
+    <string name="settingsAppearanceCrewGroupedByComputerProject">Crew animation grouped by computer and project</string>
     <string name="settingsAppearanceCrewGroupedByProject">Crew animation grouped by project</string>
     <string name="settingsAppearanceCrewGrouping">Group crew animation</string>
     <string name="settingsAppearanceCrewGroupingComputer">By computer</string>
+    <string name="settingsAppearanceCrewGroupingComputerProject">By computer and project</string>
     <string name="settingsAppearanceCrewGroupingDescription">Which crew orbit together in the crew animation. Set on this computer only.</string>
     <string name="settingsAppearanceCrewGroupingNone">No grouping</string>
     <string name="settingsAppearanceCrewGroupingProject">By project</string>

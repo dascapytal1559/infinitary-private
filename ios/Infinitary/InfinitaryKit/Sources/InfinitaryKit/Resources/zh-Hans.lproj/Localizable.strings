@@ -1360,6 +1360,8 @@
 "commandComputersPrevious" = "上一组工作电脑";
 "commandCrewBrowse" = "浏览船员";
 "commandCrewGroupingComputer" = "按电脑分组船员动画";
+"commandCrewGroupingComputerProject" = "按电脑和项目分组船员动画";
+"commandCrewGroupingComputerProjectWords" = "船员, 动画, 轨道, 电脑, 项目, 分组, 侧翼";
 "commandCrewGroupingComputerWords" = "船员, 动画, 轨道, 电脑, 分组";
 "commandCrewGroupingNone" = "船员动画不分组";
 "commandCrewGroupingNoneWords" = "船员, 动画, 轨道, 不分组, 一起, 大副";
@@ -4875,9 +4877,11 @@
 "settingsAppearanceCardUsual" = "常规";
 "settingsAppearanceCardWide" = "宽";
 "settingsAppearanceCrewGroupedByComputer" = "船员动画已按电脑分组";
+"settingsAppearanceCrewGroupedByComputerProject" = "船员动画已按电脑和项目分组";
 "settingsAppearanceCrewGroupedByProject" = "船员动画已按项目分组";
 "settingsAppearanceCrewGrouping" = "分组船员动画";
 "settingsAppearanceCrewGroupingComputer" = "按电脑";
+"settingsAppearanceCrewGroupingComputerProject" = "按电脑和项目";
 "settingsAppearanceCrewGroupingDescription" = "船员动画中哪些船员一起环绕。仅在这台电脑上设置。";
 "settingsAppearanceCrewGroupingNone" = "不分组";
 "settingsAppearanceCrewGroupingProject" = "按项目";

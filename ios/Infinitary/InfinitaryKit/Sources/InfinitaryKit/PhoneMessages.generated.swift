@@ -1440,6 +1440,8 @@ public enum PhoneMessages {
     public static func `commandComputersPrevious`() -> String { PhoneWords.format("commandComputersPrevious", []) }
     public static func `commandCrewBrowse`() -> String { PhoneWords.format("commandCrewBrowse", []) }
     public static func `commandCrewGroupingComputer`() -> String { PhoneWords.format("commandCrewGroupingComputer", []) }
+    public static func `commandCrewGroupingComputerProject`() -> String { PhoneWords.format("commandCrewGroupingComputerProject", []) }
+    public static func `commandCrewGroupingComputerProjectWords`() -> String { PhoneWords.format("commandCrewGroupingComputerProjectWords", []) }
     public static func `commandCrewGroupingComputerWords`() -> String { PhoneWords.format("commandCrewGroupingComputerWords", []) }
     public static func `commandCrewGroupingNone`() -> String { PhoneWords.format("commandCrewGroupingNone", []) }
     public static func `commandCrewGroupingNoneWords`() -> String { PhoneWords.format("commandCrewGroupingNoneWords", []) }
@@ -5095,9 +5097,11 @@ public enum PhoneMessages {
     public static func `settingsAppearanceCardUsual`() -> String { PhoneWords.format("settingsAppearanceCardUsual", []) }
     public static func `settingsAppearanceCardWide`() -> String { PhoneWords.format("settingsAppearanceCardWide", []) }
     public static func `settingsAppearanceCrewGroupedByComputer`() -> String { PhoneWords.format("settingsAppearanceCrewGroupedByComputer", []) }
+    public static func `settingsAppearanceCrewGroupedByComputerProject`() -> String { PhoneWords.format("settingsAppearanceCrewGroupedByComputerProject", []) }
     public static func `settingsAppearanceCrewGroupedByProject`() -> String { PhoneWords.format("settingsAppearanceCrewGroupedByProject", []) }
     public static func `settingsAppearanceCrewGrouping`() -> String { PhoneWords.format("settingsAppearanceCrewGrouping", []) }
     public static func `settingsAppearanceCrewGroupingComputer`() -> String { PhoneWords.format("settingsAppearanceCrewGroupingComputer", []) }
+    public static func `settingsAppearanceCrewGroupingComputerProject`() -> String { PhoneWords.format("settingsAppearanceCrewGroupingComputerProject", []) }
     public static func `settingsAppearanceCrewGroupingDescription`() -> String { PhoneWords.format("settingsAppearanceCrewGroupingDescription", []) }
     public static func `settingsAppearanceCrewGroupingNone`() -> String { PhoneWords.format("settingsAppearanceCrewGroupingNone", []) }
     public static func `settingsAppearanceCrewGroupingProject`() -> String { PhoneWords.format("settingsAppearanceCrewGroupingProject", []) }
@@ -10271,6 +10275,8 @@ extension PhoneWords {
         "commandComputersPrevious": [],
         "commandCrewBrowse": [],
         "commandCrewGroupingComputer": [],
+        "commandCrewGroupingComputerProject": [],
+        "commandCrewGroupingComputerProjectWords": [],
         "commandCrewGroupingComputerWords": [],
         "commandCrewGroupingNone": [],
         "commandCrewGroupingNoneWords": [],
@@ -13926,9 +13932,11 @@ extension PhoneWords {
         "settingsAppearanceCardUsual": [],
         "settingsAppearanceCardWide": [],
         "settingsAppearanceCrewGroupedByComputer": [],
+        "settingsAppearanceCrewGroupedByComputerProject": [],
         "settingsAppearanceCrewGroupedByProject": [],
         "settingsAppearanceCrewGrouping": [],
         "settingsAppearanceCrewGroupingComputer": [],
+        "settingsAppearanceCrewGroupingComputerProject": [],
         "settingsAppearanceCrewGroupingDescription": [],
         "settingsAppearanceCrewGroupingNone": [],
         "settingsAppearanceCrewGroupingProject": [],

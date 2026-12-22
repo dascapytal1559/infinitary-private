@@ -1738,6 +1738,8 @@
     <string name="commandComputersPrevious">Computadores de trabalho anteriores</string>
     <string name="commandCrewBrowse">Navegar pela tripulação</string>
     <string name="commandCrewGroupingComputer">Agrupar a animação da tripulação por computador</string>
+    <string name="commandCrewGroupingComputerProject">Agrupar a animação da tripulação por computador e projeto</string>
+    <string name="commandCrewGroupingComputerProjectWords">tripulação, animação, órbita, computador, projeto, agrupar, ala</string>
     <string name="commandCrewGroupingComputerWords">tripulação, animação, órbita, computador, agrupar</string>
     <string name="commandCrewGroupingNone">Não agrupar a animação da tripulação</string>
     <string name="commandCrewGroupingNoneWords">tripulação, animação, órbita, desagrupar, juntos, imediato</string>
@@ -5953,9 +5955,11 @@
     <string name="settingsAppearanceCardUsual">Normal</string>
     <string name="settingsAppearanceCardWide">Largo</string>
     <string name="settingsAppearanceCrewGroupedByComputer">Animação da tripulação agrupada por computador</string>
+    <string name="settingsAppearanceCrewGroupedByComputerProject">Animação da tripulação agrupada por computador e projeto</string>
     <string name="settingsAppearanceCrewGroupedByProject">Animação da tripulação agrupada por projeto</string>
     <string name="settingsAppearanceCrewGrouping">Agrupar a animação da tripulação</string>
     <string name="settingsAppearanceCrewGroupingComputer">Por computador</string>
+    <string name="settingsAppearanceCrewGroupingComputerProject">Por computador e projeto</string>
     <string name="settingsAppearanceCrewGroupingDescription">Quais tripulantes orbitam juntos na animação da tripulação. Definido só neste computador.</string>
     <string name="settingsAppearanceCrewGroupingNone">Sem agrupar</string>
     <string name="settingsAppearanceCrewGroupingProject">Por projeto</string>

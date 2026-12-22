@@ -535,10 +535,10 @@ An older build refuses the profile on its migration history ("Before services st
 
 ## Grouping the crew animation
 
-Grouping the crew animation (`docs/crew-orbits.md`, "Grouping the crew") is the `crew-grouping` settings row on the computer where the first mate lives, written only while it is By project or No grouping (`project` or `none`), so a profile with nothing chosen needs no migration.
-An older build reads the row with the stricter choice of two and groups by computer for `none`; one with only By project reads `project` as before.
-The appearance it hands a view carries `crewGrouping` only for a view whose hello lists the `crew-grouping` change (`unreadLook`), since an older view's strict look refuses a field it does not know, and carries `none` only for one that lists `crew-grouping-none`; one without it reads no field, By computer, and the crew grouping pair answers it `computer` (`lookFor`).
-A computer that controls the first mate from elsewhere keeps By project in `appearance.json`, which an older version reads, and No grouping in `crew-grouping.json` beside it, read only while the look says By computer, so an older version's later pick of By project wins (`docs/view.md`).
+Grouping the crew animation (`docs/crew-orbits.md`, "Grouping the crew") is the `crew-grouping` settings row on the computer where the first mate lives, written only while it is By project, No grouping or By computer and project (`project`, `none` or `computer-project`), so a profile with nothing chosen needs no migration.
+An older build reads the row with the stricter choice of two and groups by computer for `none` and `computer-project`; one with only By project reads `project` as before, and one without By computer and project groups by computer for it.
+The appearance it hands a view carries `crewGrouping` only for a view whose hello lists the `crew-grouping` change (`unreadLook`), since an older view's strict look refuses a field it does not know, carries `none` only for one that lists `crew-grouping-none`, and `computer-project` only for one that lists `crew-grouping-computer-project`; one without the choice's change reads no field, By computer, and the crew grouping pair answers it `computer` (`lookFor`).
+A computer that controls the first mate from elsewhere keeps By project in `appearance.json`, which an older version reads, and No grouping or By computer and project in `crew-grouping.json` beside it, read only while the look says By computer, so an older version's later pick of By project wins (`docs/view.md`).
 Each phone keeps its own choice in its own preferences under `phone-crew-grouping` (`computer`, `project` or `none`); a phone with nothing saved, as after an update, saves `computer` once it hears the computer's choice, whatever that is, and a value a later version saved that this one does not know reads as nothing saved.
 
 ## Project groups and organizations

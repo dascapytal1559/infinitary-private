@@ -919,6 +919,137 @@ describe("the stage with No grouping", () => {
   });
 });
 
+// INF-675's Design C, as the captain approved it: computer wings with
+// project suns. The first mate's computer's projects sit on the ring round the
+// first mate, each other computer's in a wing of its own named for it, a
+// project on two computers has a sun on each, built-in projects stay with the
+// first mate, and an away computer's crew keep its frozen group in its wing.
+describe("the stage grouped by computer and then project", () => {
+  const byComputerProject = (focus: string | null = null) => ({
+    ...input(focus),
+    grouping: "computer-project" as const,
+  });
+  const STUDIO_WEB = `project:${JSON.stringify(["website", "studio"])}`;
+  const STUDIO_SHOP = `project:${JSON.stringify(["shop", "studio"])}`;
+
+  it("gives each project of the person's own a group on each computer in reach, and seats the built-in ones with the first mate", () => {
+    const crew = ["web-home", "web-studio", "shop-studio", "scratch-studio", "web-away"].map(
+      crewAt,
+    );
+    const plan = groupPlanOf(byComputerProject(), crew);
+    if (!plan) throw new Error("Expected a plan");
+    const groups = Object.fromEntries(
+      crew.map((cm) => [cm.id, groupOf(plan, byComputerProject(), cm)]),
+    );
+    expect(groups).toEqual({
+      "web-home": "project:website",
+      "web-studio": STUDIO_WEB,
+      "shop-studio": STUDIO_SHOP,
+      "scratch-studio": HOME_COMPUTER,
+      "web-away": "away-mac",
+    });
+  });
+
+  it("keeps the focused project's crew in its own groups, since no project sits with the first mate", () => {
+    const model = stage(
+      ["web-home", "web-studio", "shop-home"],
+      "website",
+      byComputerProject("website"),
+    );
+    expect(clusterOf(model, "web-home")).toBe("project:website");
+    expect(clusterOf(model, "web-studio")).toBe(STUDIO_WEB);
+  });
+
+  it("seats another computer's project groups in its wing, clear of the first mate's ring and inside the scene, named for that computer", () => {
+    const model = stage(
+      ["web-home", "shop-home", "web-studio", "shop-studio", "scratch-studio"],
+      null,
+      byComputerProject(),
+    );
+    model.setBox(1200, 576);
+    const frame = model.update(0, true);
+    expect(clusterOf(model, "scratch-studio")).toBe(HOME_COMPUTER);
+    const byId = (a: string[], b: string[]) => String(a[0]).localeCompare(String(b[0]));
+    expect(
+      model
+        .labeled()
+        .map((c) => [c.id, c.name])
+        .sort(byId),
+    ).toEqual(
+      [
+        [HOME_COMPUTER, "This computer"],
+        ["project:website", "website"],
+        ["project:shop", "shop"],
+        [STUDIO_WEB, "website"],
+        [STUDIO_SHOP, "shop"],
+        ["wing:studio", "Computer studio"],
+      ].sort(byId),
+    );
+    const at = (id: string) => {
+      const found = model.clusters().find((c) => c.id === id);
+      if (!found) throw new Error(`${id} is not on the stage`);
+      return found;
+    };
+    const wing = at("wing:studio");
+    const ringReach = Math.max(
+      ...["project:website", "project:shop"].map((id) => Math.abs(at(id).x) + at(id).radius),
+    );
+    expect(Math.abs(wing.x) - wing.radius).toBeGreaterThan(ringReach);
+    expect(Math.abs(wing.x) + wing.radius).toBeLessThan(frame.scene?.halfWidth ?? 0);
+    for (const id of [STUDIO_WEB, STUDIO_SHOP])
+      expect(Math.hypot(at(id).x - wing.x, at(id).y - wing.y) + at(id).radius).toBeLessThanOrEqual(
+        wing.radius + 1e-9,
+      );
+    expect(frame.computerRings).toEqual([{ x: wing.x, y: wing.y, ring: expect.any(Number) }]);
+  });
+
+  it("draws a sun for a project on each computer that runs it", () => {
+    const model = stage(["web-home", "web-studio", "shop-studio"], null, byComputerProject());
+    const frame = model.update(0, true);
+    expect(frame.suns?.map((sun) => [sun.projectId, sun.group])).toEqual([
+      ["website", "project:website"],
+      ["website", STUDIO_WEB],
+      ["shop", STUDIO_SHOP],
+    ]);
+  });
+
+  // A project's sun on each computer eases its own light, so both dim at the
+  // surface move's pace when another project is lit.
+  it("dims each of a project's suns on two computers at the same pace", () => {
+    const model = stage(["web-home", "web-studio", "shop-home"], null, byComputerProject());
+    const frame = model.update(0, true);
+    const state = new Map<string, number>();
+    const all = { project: null, projectOf: (id: string) => PROJECT_OF[id] };
+    lightFrame(frame, all, state, 0, 200);
+    const lit = lightFrame(frame, { ...all, project: "shop" }, state, 100, 200);
+    const half = 1 - (1 - OUT_OF_FOCUS_LIGHT) / 2;
+    expect(lit.suns?.map((sun) => [sun.group, sun.light ?? 1])).toEqual([
+      ["project:website", half],
+      [STUDIO_WEB, half],
+      ["project:shop", 1],
+    ]);
+  });
+
+  it("keeps an away computer's crew frozen in its own wing, named for it and out of reach", () => {
+    const model = stage(["web-home", "web-studio", "web-away"], null, byComputerProject());
+    const frame = model.update(0, true);
+    expect(clusterOf(model, "web-away")).toBe("away-mac");
+    expect(model.labeled().find((c) => c.id === "wing:away-mac")).toMatchObject({
+      name: "Computer away-mac",
+      reachable: false,
+    });
+    expect(frame.crew.find((c) => c.id === "web-away")).toMatchObject({ activityUnknown: true });
+  });
+
+  it("goes back to each computer's group when By computer is picked again", () => {
+    const model = stage(["web-home", "web-studio"], null, byComputerProject());
+    model.setGrouping(null);
+    expect(clusterOf(model, "web-home")).toBe(HOME_COMPUTER);
+    expect(clusterOf(model, "web-studio")).toBe("studio");
+    expect(model.update(0, true).computerRings).toEqual([]);
+  });
+});
+
 // Formal verification of the captain's rule on INF-14053, "no grouping
 // (everything grouped under the default first mate cluster)", with their
 // answer A for away computers: under No grouping, every crewmate whose

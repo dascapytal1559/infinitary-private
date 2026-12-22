@@ -2,7 +2,7 @@ import type { ProjectLabels } from "@shared/preferences";
 import { type RefObject, useEffect, useMemo, useRef } from "react";
 import { ProjectIcon } from "../../app/ProjectIcon";
 import { projectFocus } from "../../app/projectFocus";
-import { taskPeek } from "../../plugins/point/taskPeek";
+import { projectOfPeek, taskPeek } from "../../plugins/point/taskPeek";
 import { PROJECT_GROUP } from "./crewGroups";
 import type { CrewColors } from "./crewmate";
 import { writeStyle } from "./domWrites";
@@ -51,6 +51,76 @@ export function paintProjectPath(
   if (path) paintRingLine(ctx, { x: cx, y: cy, ...path }, scale, colors);
 }
 
+/**
+ * By computer and project, the ring each other computer's project groups
+ * travel, on the far canvas, as the ring round the first mate is drawn.
+ */
+export function paintComputerRings(
+  ctx: CanvasRenderingContext2D,
+  rings: OrbitFrame["computerRings"],
+  cx: number,
+  cy: number,
+  scale: number,
+  colors: CrewColors,
+): void {
+  for (const { x, y, ring } of rings ?? [])
+    paintRingLine(ctx, { x: cx + x, y: cy + y, across: ring, down: ring }, scale, colors);
+}
+
+/**
+ * The project whose suns stand on two or more computers, by computer and
+ * project, while a pointer or the keyboard rests on one of them: they are
+ * joined by an arc (INF-675's Design C). Undefined otherwise.
+ */
+export function twinsOf(suns: readonly ProjectSun[], rested: string | null): string | undefined {
+  if (rested === null) return undefined;
+  return suns.filter((sun) => sun.projectId === rested).length > 1 ? rested : undefined;
+}
+
+/** A twin arc's dash and gap, screen px, and its light. */
+const TWIN_DASH_PX = [4, 5];
+const TWIN_ALPHA = 0.72;
+/** How far a twin arc's middle lifts above the line between its ends, as a share of their distance. */
+const TWIN_LIFT = 0.22;
+
+/**
+ * The faint dashed arc from the first of `twins`' suns to each next one, on
+ * the far canvas, one screen pixel wide at any scene scale, its middle
+ * lifted so it bows over the crew between them.
+ */
+export function paintTwinArcs(
+  ctx: CanvasRenderingContext2D,
+  suns: readonly ProjectSun[],
+  twins: string | undefined,
+  cx: number,
+  cy: number,
+  scale: number,
+  colors: CrewColors,
+): void {
+  if (twins === undefined) return;
+  const ends = suns.filter((sun) => sun.projectId === twins);
+  ctx.save();
+  ctx.lineWidth = 1 / scale;
+  ctx.setLineDash(TWIN_DASH_PX.map((px) => px / scale));
+  for (let i = 1; i < ends.length; i++) {
+    const from = ends[i - 1] as ProjectSun;
+    const to = ends[i] as ProjectSun;
+    const lift = Math.hypot(to.x - from.x, to.y - from.y) * TWIN_LIFT;
+    const light = Math.min(from.light ?? 1, to.light ?? 1);
+    ctx.strokeStyle = `rgba(${colors.accent.join(",")},${TWIN_ALPHA * light})`;
+    ctx.beginPath();
+    ctx.moveTo(cx + from.x, cy + from.y);
+    ctx.quadraticCurveTo(
+      cx + (from.x + to.x) / 2,
+      cy + (from.y + to.y) / 2 - lift,
+      cx + to.x,
+      cy + to.y,
+    );
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 /** The theme's glow at a sun's centre. */
 export const sunGlowStrength = (far: Element): number =>
   Number.parseFloat(getComputedStyle(far).getPropertyValue("--project-sun-glow")) || 0.1;
@@ -78,6 +148,12 @@ function restSun(sun: HTMLElement): void {
   const { top, right, bottom, left } = sun.getBoundingClientRect();
   const box = { top, right, bottom, left };
   taskPeek.set({ taskId: null, projectId, anchor: sun, key: box, card: box });
+}
+
+/** The project of the sun a pointer or the keyboard rests on, or null. */
+export function restedSun(): string | null {
+  const held = taskPeek.get();
+  return held && "anchor" in held && sunUnder(held.anchor) !== null ? projectOfPeek(held) : null;
 }
 
 /** The pointer over a sun rests on it, unless a crewmate in front takes it. */
@@ -158,7 +234,7 @@ export function useProjectSuns(wrapRef: RefObject<HTMLElement | null>) {
       elements: elements.current,
       place(suns: readonly ProjectSun[], extent: number): void {
         for (const sun of suns) {
-          const element = elements.current.get(sun.projectId);
+          const element = elements.current.get(sun.group ?? sun.projectId);
           if (!element) continue;
           writeStyle(element, "transform", sunTransform(sun, extent));
           writeStyle(element, "opacity", String(sun.light ?? 1));
@@ -197,15 +273,15 @@ export function ProjectSuns({
 }) {
   return suns.map((sun) => (
     <button
-      key={sun.projectId}
+      key={sun.group ?? sun.projectId}
       ref={(node) => {
-        if (node) stage.elements.set(sun.projectId, node);
-        else stage.elements.delete(sun.projectId);
+        if (node) stage.elements.set(sun.group ?? sun.projectId, node);
+        else stage.elements.delete(sun.group ?? sun.projectId);
       }}
       type="button"
       className="fm-project-sun"
       data-project-sun={sun.projectId}
-      data-computer-cluster={`${PROJECT_GROUP}${sun.projectId}`}
+      data-computer-cluster={sun.group ?? `${PROJECT_GROUP}${sun.projectId}`}
       aria-label={sun.name}
       tabIndex={interactive ? 0 : -1}
       style={{

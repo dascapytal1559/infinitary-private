@@ -102,6 +102,8 @@
   "commandComputersPrevious": "Vorherige Arbeitscomputer",
   "commandCrewBrowse": "Crew durchblättern",
   "commandCrewGroupingComputer": "Crew-Animation nach Computer gruppieren",
+  "commandCrewGroupingComputerProject": "Crew-Animation nach Computer und Projekt gruppieren",
+  "commandCrewGroupingComputerProjectWords": "Crew, Animation, Umlaufbahn, Computer, Projekt, Gruppe, Flügel",
   "commandCrewGroupingComputerWords": "Crew, Animation, Umlaufbahn, Computer, Gruppe",
   "commandCrewGroupingNone": "Crew-Animation nicht gruppieren",
   "commandCrewGroupingNoneWords": "Crew, Animation, Umlaufbahn, nicht gruppieren, zusammen, erster Offizier",

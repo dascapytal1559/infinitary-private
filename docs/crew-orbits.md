@@ -202,11 +202,11 @@ All clusters and their controls hide with the character frame under cards.
 
 ## Grouping the crew
 
-Settings → Appearance's **Group crew animation** (the captain's INF-6955 and INF-14053 plans) seats the crew By computer (the default), By project, whichever computer runs each crewmate, or with No grouping, every crewmate on the first mate's ring.
+Settings → Appearance's **Group crew animation** (the captain's INF-6955 and INF-14053 plans) seats the crew By computer (the default), By project, whichever computer runs each crewmate, or with No grouping, every crewmate on the first mate's ring; By computer and project (the captain's Design C on INF-675, desktop only) seats each computer's crew by project within that computer's own place ("By computer and project").
 Each device keeps its own choice, so different devices draw different groupings: the computer where the first mate lives keeps its choice in its own settings row (`crew-grouping`, kept only while it is other than By computer) for its windows; a computer that controls the first mate from elsewhere keeps its own in its look (`docs/view.md`); each phone keeps its own beside its Theme and never sends it (`docs/ios.md`, `docs/android.md`, "Grouping the crew").
-The row's line reads "Which crew orbit together in the crew animation" and then "Set on this computer only", and the row shows with two projects of the person's own (the project pill, `docs/project-focus.md`), a second computer that runs work, or a choice other than By computer (`useCrewGroupingShown`); it is one Tab stop of three pills whose left and right arrows move the choice.
-Command search's Group crew animation by computer, by project and No grouping in crew animation (`crew-grouping.computer`, `crew-grouping.project`, `crew-grouping.none`, no default key) and the first mate's `crew-grouping` appearance action set it on this computer too; a key saved under the retired `crew-grouping.toggle` runs By project.
-A computer or phone without `crew-grouping-none` is never sent No grouping and reads By computer (`src/shared/contract-changes/crew-grouping-none.md`).
+The row's line reads "Which crew orbit together in the crew animation" and then "Set on this computer only", and the row shows with two projects of the person's own (the project pill, `docs/project-focus.md`), a second computer that runs work, or a choice other than By computer (`useCrewGroupingShown`); it is one Tab stop of four pills whose left and right arrows move the choice.
+Command search's Group crew animation by computer, by project, No grouping in crew animation and Group crew animation by computer and project (`crew-grouping.computer`, `crew-grouping.project`, `crew-grouping.none`, `crew-grouping.computer-project`, no default key) and the first mate's `crew-grouping` appearance action set it on this computer too; a key saved under the retired `crew-grouping.toggle` runs By project.
+A computer or phone without `crew-grouping-none` is never sent No grouping and reads By computer (`src/shared/contract-changes/crew-grouping-none.md`); one without `crew-grouping-computer-project`, every phone among them, is never sent By computer and project and reads By computer too (`src/shared/contract-changes/crew-grouping-computer-project.md`).
 
 The rule is `groupPlanOf` and `groupOf` in `character/crew/crewGroups.ts`, pure so the phone replays its own readings; `ComputerOrbits.setGrouping` hands it to the stage:
 
@@ -285,6 +285,24 @@ Each project keeps its own sun, crew, summary and focus.
 
 The board's project carries the group that rings it as `organization`, its id and its name (`src/shared/contract-changes/organization-groups-by-owner.md`), which each phone reads; a phone seats the group as one place in its row ([ios.md](ios.md) and [android.md](android.md)).
 `projectOrganizations.test.ts` holds which owner groups a project, `projectGroups.test.ts` the ring and who reads its directions, `crewGroups.test.ts` the one seat and the light, `tests/browser/crew-organizations.test.ts` the group on Home, `tests/browser/crew-organization-icons.test.ts` its mark there, `organizationMarks.test.ts` the ring its mark fits, and the phones replay the ring and the seats (`PhoneCrewGroups.generated.json`).
+
+## By computer and project
+
+By computer and project (the captain's Design C on INF-675: computer wings with project suns; "this doesnt need to be on a phone. just desktop") follows By project's rule with each computer kept apart (`splitPlanOf`, `ComputerOrbits.wingTargets`):
+
+- The built-in projects from every computer sit with the first mate, as By project's do; no other project does, focused or not, so the first mate's ring has no middle project.
+- Every other crewmate on the first mate's computer sits in its project's group, `project:` and the project's id, on the ring round the first mate, as By project seats them ("Project seats").
+- A crewmate on another computer sits in that computer's group for its project, `project:` and the JSON pair of the project's and the computer's ids (`projectGroupOn`), so a project on two computers has a group, and a sun, on each.
+- Each other computer's groups share one seat, its wing: a small ring of their own on the crew's plane that turns as an organization's does, left or right beyond the ring round the first mate, by the same rule as a computer's cluster By computer (`sidesOf`), stacked within a side.
+  The ring round the first mate keeps each side the room its widest wing takes (`SeatRoom.aside`), so the whole scene still fits the room.
+  A wing of two or more groups draws its ring's line (`computerRings`), and the computer's name stands under its lowest reach, `wing:` and the computer's id; the first mate's computer's name stands under its ring while any wing shows.
+- An away computer's crew keep its frozen group, dimmed, in its wing, which is named for it with the away word.
+- The page controls read Previous computers and Next computers; a page holds five seats on the ring round the first mate and five wings.
+- Resting on a crewmate lights its project on every computer (`restedLight` without `computerOf`), and each sun eases its own light (`sun:` and its group).
+- Resting on a sun, or focusing it, joins it to the same project's sun on each other computer with a dashed arc in the wire accent at 0.72 opacity, one screen pixel wide, its middle lifted by 0.22 of the distance (`twinsOf`, `paintTwinArcs`); nothing joins them otherwise.
+
+The iPhone, iPad and Android scenes are unchanged: a phone never lists the change, so it reads By computer.
+`crewGroups.test.ts` holds the rule and the stage: a group per project on each computer in reach, the built-in ones with the first mate, a wing clear of the ring and inside the scene, a sun on each computer, the suns dimming at one pace, an away computer's frozen wing, and By computer again; `projectSuns.test.ts` the arc, and `tests/browser/crew-computer-wings.test.ts` the choice from the keyboard reaching the stage.
 
 ## Project suns
 

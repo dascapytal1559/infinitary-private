@@ -102,6 +102,8 @@
   "commandComputersPrevious": "前の作業コンピューター",
   "commandCrewBrowse": "乗組員を閲覧",
   "commandCrewGroupingComputer": "乗組員のアニメーションをコンピューターごとにまとめる",
+  "commandCrewGroupingComputerProject": "乗組員のアニメーションをコンピューターとプロジェクトごとにまとめる",
+  "commandCrewGroupingComputerProjectWords": "乗組員, アニメーション, 軌道, コンピューター, プロジェクト, グループ, ウイング",
   "commandCrewGroupingComputerWords": "乗組員, アニメーション, 軌道, コンピューター, グループ",
   "commandCrewGroupingNone": "乗組員のアニメーションをまとめない",
   "commandCrewGroupingNoneWords": "乗組員, アニメーション, 軌道, まとめない, 一緒, 一等航海士",

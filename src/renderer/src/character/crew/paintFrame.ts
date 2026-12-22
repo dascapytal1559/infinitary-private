@@ -14,7 +14,7 @@ import {
 } from "./crewmate";
 import type { OrbitFrame } from "./orbit";
 import { paintOrganizations } from "./organizationMarks";
-import { paintProjectPath, paintSunGlows } from "./projectSuns";
+import { paintComputerRings, paintProjectPath, paintSunGlows, paintTwinArcs } from "./projectSuns";
 
 export type Layer = { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D };
 /** A crew canvas's size, CSS px, centered on the Firstmate. */
@@ -88,7 +88,9 @@ export function paintFrame(
   // The large fleet's star dust lies along the galaxy's arms, behind every crewmate.
   if (frame.galaxy) drawGalaxyDust(far.ctx, frame.galaxy.dust, cx, cy, colors);
   paintProjectPath(far.ctx, frame.projectPath, cx, cy, scale, colors);
+  paintComputerRings(far.ctx, frame.computerRings, cx, cy, scale, colors);
   paintOrganizations(far.ctx, frame.organizations ?? [], cx, cy, scale, colors);
+  paintTwinArcs(far.ctx, frame.suns ?? [], frame.twins, cx, cy, scale, colors);
   paintSunGlows(far.ctx, frame.suns ?? [], cx, cy, scale, colors);
   const byId = new Map(frame.crew.map((cm) => [cm.id, cm]));
   // A constellation lies flat at its mark's depth, under the crew it seats.

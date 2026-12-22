@@ -102,6 +102,8 @@
   "commandComputersPrevious": "Показать предыдущие рабочие компьютеры",
   "commandCrewBrowse": "Просмотреть экипаж",
   "commandCrewGroupingComputer": "Группировать анимацию экипажа по компьютерам",
+  "commandCrewGroupingComputerProject": "Группировать анимацию экипажа по компьютерам и проектам",
+  "commandCrewGroupingComputerProjectWords": "экипаж, анимация, орбита, компьютер, проект, группа, крыло",
   "commandCrewGroupingComputerWords": "экипаж, анимация, орбита, компьютер, группа",
   "commandCrewGroupingNone": "Не группировать анимацию экипажа",
   "commandCrewGroupingNoneWords": "экипаж, анимация, орбита, без групп, вместе, старпом",

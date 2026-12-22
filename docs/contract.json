@@ -111181,7 +111181,8 @@
             "enum": [
               "computer",
               "project",
-              "none"
+              "none",
+              "computer-project"
             ]
           },
           "projectLabels": {
@@ -124179,7 +124180,8 @@
                 "enum": [
                   "computer",
                   "project",
-                  "none"
+                  "none",
+                  "computer-project"
                 ]
               },
               "projectLabels": {
@@ -126314,7 +126316,8 @@
             "enum": [
               "computer",
               "project",
-              "none"
+              "none",
+              "computer-project"
             ]
           },
           "projectLabels": {
@@ -128243,7 +128246,8 @@
             "enum": [
               "computer",
               "project",
-              "none"
+              "none",
+              "computer-project"
             ]
           }
         },
@@ -128266,7 +128270,8 @@
                 "enum": [
                   "computer",
                   "project",
-                  "none"
+                  "none",
+                  "computer-project"
                 ]
               }
             },
@@ -128288,7 +128293,8 @@
             "enum": [
               "computer",
               "project",
-              "none"
+              "none",
+              "computer-project"
             ]
           }
         },
@@ -129105,7 +129111,8 @@
                 "enum": [
                   "computer",
                   "project",
-                  "none"
+                  "none",
+                  "computer-project"
                 ]
               },
               "projectLabels": {
@@ -189802,7 +189809,8 @@
                 "enum": [
                   "computer",
                   "project",
-                  "none"
+                  "none",
+                  "computer-project"
                 ]
               },
               "projectLabels": {

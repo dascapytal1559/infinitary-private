@@ -102,6 +102,8 @@
   "commandComputersPrevious": "Previous work computers",
   "commandCrewBrowse": "Browse crew",
   "commandCrewGroupingComputer": "Group crew animation by computer",
+  "commandCrewGroupingComputerProject": "Group crew animation by computer and project",
+  "commandCrewGroupingComputerProjectWords": "crew, animation, orbit, computer, project, group, wing",
   "commandCrewGroupingComputerWords": "crew, animation, orbit, computer, group",
   "commandCrewGroupingNone": "No grouping in crew animation",
   "commandCrewGroupingNoneWords": "crew, animation, orbit, ungroup, together, first mate",

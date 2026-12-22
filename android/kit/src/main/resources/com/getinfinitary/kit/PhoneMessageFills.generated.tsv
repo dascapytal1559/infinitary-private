@@ -1434,6 +1434,8 @@ commandComputersNext
 commandComputersPrevious		
 commandCrewBrowse		
 commandCrewGroupingComputer		
+commandCrewGroupingComputerProject		
+commandCrewGroupingComputerProjectWords		
 commandCrewGroupingComputerWords		
 commandCrewGroupingNone		
 commandCrewGroupingNoneWords		
@@ -5089,9 +5091,11 @@ settingsAppearanceCardSizeDescription
 settingsAppearanceCardUsual		
 settingsAppearanceCardWide		
 settingsAppearanceCrewGroupedByComputer		
+settingsAppearanceCrewGroupedByComputerProject		
 settingsAppearanceCrewGroupedByProject		
 settingsAppearanceCrewGrouping		
 settingsAppearanceCrewGroupingComputer		
+settingsAppearanceCrewGroupingComputerProject		
 settingsAppearanceCrewGroupingDescription		
 settingsAppearanceCrewGroupingNone		
 settingsAppearanceCrewGroupingProject		

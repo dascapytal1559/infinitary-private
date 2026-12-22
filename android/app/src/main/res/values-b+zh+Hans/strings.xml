@@ -1588,6 +1588,8 @@
     <string name="commandComputersPrevious">上一组工作电脑</string>
     <string name="commandCrewBrowse">浏览船员</string>
     <string name="commandCrewGroupingComputer">按电脑分组船员动画</string>
+    <string name="commandCrewGroupingComputerProject">按电脑和项目分组船员动画</string>
+    <string name="commandCrewGroupingComputerProjectWords">船员, 动画, 轨道, 电脑, 项目, 分组, 侧翼</string>
     <string name="commandCrewGroupingComputerWords">船员, 动画, 轨道, 电脑, 分组</string>
     <string name="commandCrewGroupingNone">船员动画不分组</string>
     <string name="commandCrewGroupingNoneWords">船员, 动画, 轨道, 不分组, 一起, 大副</string>
@@ -5523,9 +5525,11 @@
     <string name="settingsAppearanceCardUsual">常规</string>
     <string name="settingsAppearanceCardWide">宽</string>
     <string name="settingsAppearanceCrewGroupedByComputer">船员动画已按电脑分组</string>
+    <string name="settingsAppearanceCrewGroupedByComputerProject">船员动画已按电脑和项目分组</string>
     <string name="settingsAppearanceCrewGroupedByProject">船员动画已按项目分组</string>
     <string name="settingsAppearanceCrewGrouping">分组船员动画</string>
     <string name="settingsAppearanceCrewGroupingComputer">按电脑</string>
+    <string name="settingsAppearanceCrewGroupingComputerProject">按电脑和项目</string>
     <string name="settingsAppearanceCrewGroupingDescription">船员动画中哪些船员一起环绕。仅在这台电脑上设置。</string>
     <string name="settingsAppearanceCrewGroupingNone">不分组</string>
     <string name="settingsAppearanceCrewGroupingProject">按项目</string>

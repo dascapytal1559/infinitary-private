@@ -102,6 +102,8 @@
   "commandComputersPrevious": "上一組工作電腦",
   "commandCrewBrowse": "瀏覽船員",
   "commandCrewGroupingComputer": "按電腦分組船員動畫",
+  "commandCrewGroupingComputerProject": "按電腦和專案分組船員動畫",
+  "commandCrewGroupingComputerProjectWords": "船員, 動畫, 軌道, 電腦, 專案, 分組, 側翼",
   "commandCrewGroupingComputerWords": "船員, 動畫, 軌道, 電腦, 分組",
   "commandCrewGroupingNone": "船員動畫不分組",
   "commandCrewGroupingNoneWords": "船員, 動畫, 軌道, 不分組, 一起, 大副",

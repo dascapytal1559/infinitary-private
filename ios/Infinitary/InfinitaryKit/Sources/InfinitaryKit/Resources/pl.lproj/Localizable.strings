@@ -1360,6 +1360,8 @@
 "commandComputersPrevious" = "Poprzednie komputery do pracy";
 "commandCrewBrowse" = "Przeglądaj załogę";
 "commandCrewGroupingComputer" = "Grupuj animację załogi według komputerów";
+"commandCrewGroupingComputerProject" = "Grupuj animację załogi według komputerów i projektów";
+"commandCrewGroupingComputerProjectWords" = "załoga, animacja, orbita, komputer, projekt, grupuj, skrzydło";
 "commandCrewGroupingComputerWords" = "załoga, animacja, orbita, komputer, grupuj";
 "commandCrewGroupingNone" = "Bez grupowania w animacji załogi";
 "commandCrewGroupingNoneWords" = "załoga, animacja, orbita, rozgrupuj, razem, pierwszy oficer";
@@ -4875,9 +4877,11 @@
 "settingsAppearanceCardUsual" = "Zwykła";
 "settingsAppearanceCardWide" = "Szeroka";
 "settingsAppearanceCrewGroupedByComputer" = "Animacja załogi pogrupowana według komputerów";
+"settingsAppearanceCrewGroupedByComputerProject" = "Animacja załogi pogrupowana według komputerów i projektów";
 "settingsAppearanceCrewGroupedByProject" = "Animacja załogi pogrupowana według projektów";
 "settingsAppearanceCrewGrouping" = "Grupuj animację załogi";
 "settingsAppearanceCrewGroupingComputer" = "Według komputerów";
+"settingsAppearanceCrewGroupingComputerProject" = "Według komputerów i projektów";
 "settingsAppearanceCrewGroupingDescription" = "Którzy członkowie załogi krążą razem w animacji załogi. Ustawione tylko na tym komputerze.";
 "settingsAppearanceCrewGroupingNone" = "Bez grupowania";
 "settingsAppearanceCrewGroupingProject" = "Według projektów";

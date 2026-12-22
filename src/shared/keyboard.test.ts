@@ -136,6 +136,7 @@ describe("the command catalog", () => {
       "crew-grouping.computer",
       "crew-grouping.project",
       "crew-grouping.none",
+      "crew-grouping.computer-project", // INF-675's Design C: chosen by name, no default key.
       "usage.unit",
       "usage.wrapped",
       "allowance.recheck",
@@ -283,6 +284,7 @@ describe("the command catalog", () => {
       "crew-grouping.computer",
       "crew-grouping.project",
       "crew-grouping.none",
+      "crew-grouping.computer-project",
       "usage.unit",
       "usage.wrapped",
       "allowance.recheck",

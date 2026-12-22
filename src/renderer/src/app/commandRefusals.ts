@@ -612,6 +612,7 @@ const REFUSALS: Readonly<
   "crew-grouping.computer": () => null,
   "crew-grouping.project": () => null,
   "crew-grouping.none": () => null,
+  "crew-grouping.computer-project": () => null,
   "usage.unit": refusedUntilUpdate,
   // Wrapped reads the first mate's record, which an older first mate cannot answer.
   "usage.wrapped": refusedUntilUpdate,

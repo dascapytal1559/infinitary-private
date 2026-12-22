@@ -15,6 +15,8 @@ import {
   COMPUTER_TAILNET,
   COMPUTER_UPDATING,
   CREW_GROUPING,
+  CREW_GROUPING_COMPUTER_PROJECT,
+  CREW_GROUPING_COMPUTER_PROJECT_UNREAD,
   CREW_GROUPING_NONE,
   CREW_GROUPING_NONE_UNREAD,
   CREW_LABELS,
@@ -130,6 +132,9 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, AMBIENT_AWAY) ? [] : ["ambientPlaysWhenAway"]),
     ...(listsChange(hello.changes, CREW_GROUPING) ? [] : ["crewGrouping"]),
     ...(listsChange(hello.changes, CREW_GROUPING_NONE) ? [] : [CREW_GROUPING_NONE_UNREAD]),
+    ...(listsChange(hello.changes, CREW_GROUPING_COMPUTER_PROJECT)
+      ? []
+      : [CREW_GROUPING_COMPUTER_PROJECT_UNREAD]),
     ...(listsChange(hello.changes, CREW_LABELS) ? [] : ["crewLabels"]),
     ...(listsChange(hello.changes, PROJECT_LABELS) ? [] : ["projectLabels"]),
     ...(listsChange(hello.changes, CARD_VIEW) ? [] : ["cardView"]),

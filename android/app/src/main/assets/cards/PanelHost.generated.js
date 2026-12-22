@@ -53945,6 +53945,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Group crew animation by computer`;
   }
+  function commandCrewGroupingComputerProject() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تجميع رسوم الطاقم المتحركة حسب الحاسوب والمشروع`;
+      case "de":
+        return `Crew-Animation nach Computer und Projekt gruppieren`;
+      case "es":
+        return `Agrupar la animación de la tripulación por computadora y proyecto`;
+      case "fr":
+        return `Grouper l’animation de l’équipage par ordinateur et projet`;
+      case "ja":
+        return `乗組員のアニメーションをコンピューターとプロジェクトごとにまとめる`;
+      case "ko":
+        return `선원 애니메이션을 컴퓨터와 프로젝트별로 묶기`;
+      case "pl":
+        return `Grupuj animację załogi według komputerów i projektów`;
+      case "pt-BR":
+        return `Agrupar a animação da tripulação por computador e projeto`;
+      case "ru":
+        return `Группировать анимацию экипажа по компьютерам и проектам`;
+      case "vi":
+        return `Nhóm hình động thủy thủ đoàn theo máy tính và dự án`;
+      case "zh-Hans":
+        return `按电脑和项目分组船员动画`;
+      case "zh-Hant":
+        return `按電腦和專案分組船員動畫`;
+      case "en-XA":
+        return `[Ĝŕöûþ çŕéŵ áñîɱáţîöñ ƀý çöɱþûţéŕ áñð þŕöĵéçţ ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Group crew animation by computer and project‬`;
+    }
+    return `Group crew animation by computer and project`;
+  }
+  function commandCrewGroupingComputerProjectWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طاقم, رسوم متحركة, مدار, حاسوب, مشروع, تجميع, جناح`;
+      case "de":
+        return `Crew, Animation, Umlaufbahn, Computer, Projekt, Gruppe, Flügel`;
+      case "es":
+        return `tripulación, animación, órbita, computadora, proyecto, agrupar, ala`;
+      case "fr":
+        return `équipage, animation, orbite, ordinateur, projet, grouper, aile`;
+      case "ja":
+        return `乗組員, アニメーション, 軌道, コンピューター, プロジェクト, グループ, ウイング`;
+      case "ko":
+        return `선원, 애니메이션, 궤도, 컴퓨터, 프로젝트, 그룹, 날개`;
+      case "pl":
+        return `załoga, animacja, orbita, komputer, projekt, grupuj, skrzydło`;
+      case "pt-BR":
+        return `tripulação, animação, órbita, computador, projeto, agrupar, ala`;
+      case "ru":
+        return `экипаж, анимация, орбита, компьютер, проект, группа, крыло`;
+      case "vi":
+        return `thủy thủ đoàn, hình động, quỹ đạo, máy tính, dự án, nhóm, cánh`;
+      case "zh-Hans":
+        return `船员, 动画, 轨道, 电脑, 项目, 分组, 侧翼`;
+      case "zh-Hant":
+        return `船員, 動畫, 軌道, 電腦, 專案, 分組, 側翼`;
+      case "en-XA":
+        return `[çŕéŵ, áñîɱáţîöñ, öŕƀîţ, çöɱþûţéŕ, þŕöĵéçţ, ĝŕöûþ, ŵîñĝ ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮crew, animation, orbit, computer, project, group, wing‬`;
+    }
+    return `crew, animation, orbit, computer, project, group, wing`;
+  }
   function commandCrewGroupingComputerWords() {
     switch (currentLanguage()) {
       case "ar":
@@ -141809,6 +141875,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Crew animation grouped by computer`;
   }
+  function settingsAppearanceCrewGroupedByComputerProject() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جُمّعت رسوم الطاقم المتحركة حسب الحاسوب والمشروع`;
+      case "de":
+        return `Crew-Animation nach Computer und Projekt gruppiert`;
+      case "es":
+        return `Animación de la tripulación agrupada por computadora y proyecto`;
+      case "fr":
+        return `Animation de l’équipage groupée par ordinateur et projet`;
+      case "ja":
+        return `乗組員のアニメーションをコンピューターとプロジェクトごとにまとめました`;
+      case "ko":
+        return `선원 애니메이션을 컴퓨터와 프로젝트별로 묶었어요`;
+      case "pl":
+        return `Animacja załogi pogrupowana według komputerów i projektów`;
+      case "pt-BR":
+        return `Animação da tripulação agrupada por computador e projeto`;
+      case "ru":
+        return `Анимация экипажа сгруппирована по компьютерам и проектам`;
+      case "vi":
+        return `Hình động thủy thủ đoàn nhóm theo máy tính và dự án`;
+      case "zh-Hans":
+        return `船员动画已按电脑和项目分组`;
+      case "zh-Hant":
+        return `船員動畫已按電腦和專案分組`;
+      case "en-XA":
+        return `[Çŕéŵ áñîɱáţîöñ ĝŕöûþéð ƀý çöɱþûţéŕ áñð þŕöĵéçţ ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Crew animation grouped by computer and project‬`;
+    }
+    return `Crew animation grouped by computer and project`;
+  }
   function settingsAppearanceCrewGroupedByProject() {
     switch (currentLanguage()) {
       case "ar":
@@ -141907,6 +142006,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮By computer‬`;
     }
     return `By computer`;
+  }
+  function settingsAppearanceCrewGroupingComputerProject() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حسب الحاسوب والمشروع`;
+      case "de":
+        return `Nach Computer und Projekt`;
+      case "es":
+        return `Por computadora y proyecto`;
+      case "fr":
+        return `Par ordinateur et projet`;
+      case "ja":
+        return `コンピューターとプロジェクトごと`;
+      case "ko":
+        return `컴퓨터와 프로젝트별`;
+      case "pl":
+        return `Według komputerów i projektów`;
+      case "pt-BR":
+        return `Por computador e projeto`;
+      case "ru":
+        return `По компьютерам и проектам`;
+      case "vi":
+        return `Theo máy tính và dự án`;
+      case "zh-Hans":
+        return `按电脑和项目`;
+      case "zh-Hant":
+        return `按電腦和專案`;
+      case "en-XA":
+        return `[Ɓý çöɱþûţéŕ áñð þŕöĵéçţ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮By computer and project‬`;
+    }
+    return `By computer and project`;
   }
   function settingsAppearanceCrewGroupingDescription() {
     switch (currentLanguage()) {
@@ -276200,6 +276332,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandComputersPrevious,
     commandCrewBrowse,
     commandCrewGroupingComputer,
+    commandCrewGroupingComputerProject,
+    commandCrewGroupingComputerProjectWords,
     commandCrewGroupingComputerWords,
     commandCrewGroupingNone,
     commandCrewGroupingNoneWords,
@@ -278602,9 +278736,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceCardUsual,
     settingsAppearanceCardWide,
     settingsAppearanceCrewGroupedByComputer,
+    settingsAppearanceCrewGroupedByComputerProject,
     settingsAppearanceCrewGroupedByProject,
     settingsAppearanceCrewGrouping,
     settingsAppearanceCrewGroupingComputer,
+    settingsAppearanceCrewGroupingComputerProject,
     settingsAppearanceCrewGroupingDescription,
     settingsAppearanceCrewGroupingNone,
     settingsAppearanceCrewGroupingProject,
@@ -283607,6 +283743,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandComputersPrevious": [],
     "commandCrewBrowse": [],
     "commandCrewGroupingComputer": [],
+    "commandCrewGroupingComputerProject": [],
+    "commandCrewGroupingComputerProjectWords": [],
     "commandCrewGroupingComputerWords": [],
     "commandCrewGroupingNone": [],
     "commandCrewGroupingNoneWords": [],
@@ -286009,9 +286147,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceCardUsual": [],
     "settingsAppearanceCardWide": [],
     "settingsAppearanceCrewGroupedByComputer": [],
+    "settingsAppearanceCrewGroupedByComputerProject": [],
     "settingsAppearanceCrewGroupedByProject": [],
     "settingsAppearanceCrewGrouping": [],
     "settingsAppearanceCrewGroupingComputer": [],
+    "settingsAppearanceCrewGroupingComputerProject": [],
     "settingsAppearanceCrewGroupingDescription": [],
     "settingsAppearanceCrewGroupingNone": [],
     "settingsAppearanceCrewGroupingProject": [],
@@ -291167,7 +291307,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       }
     },
     // Settings → Appearance's Group crew animation, one command for each of its
-    // three choices (docs/crew-orbits.md, "Grouping the crew"). No default keys.
+    // four choices (docs/crew-orbits.md, "Grouping the crew"). No default keys.
     "crew-grouping.computer": {
       get label() {
         return commandCrewGroupingComputer();
@@ -291205,6 +291345,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       keys: [],
       get searchWords() {
         return searchWords(commandCrewGroupingNoneWords());
+      }
+    },
+    "crew-grouping.computer-project": {
+      get label() {
+        return commandCrewGroupingComputerProject();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCrewGroupingComputerProjectWords());
       }
     },
     // Tokens or estimated dollars, everywhere in Usage at once; it opens

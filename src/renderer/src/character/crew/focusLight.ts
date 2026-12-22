@@ -125,9 +125,11 @@ export function lightFrame(
     input.among ? input.among.has(id) : !input.computers && input.project === id;
   const suns = frame.suns?.map((sun) => {
     const out = projectsOut([sun.projectId]);
-    // A project id never collides with a task id's key.
-    const light = ease(`sun:${sun.projectId}`, out ? OUT_OF_FOCUS_LIGHT : 1);
-    const glow = ease(`glow:${sun.projectId}`, projectLit(sun.projectId) ? 1 : 0, 1);
+    // A project id never collides with a task id's key; by computer and
+    // project a project has a sun on each computer, each with its own light.
+    const key = sun.group ?? sun.projectId;
+    const light = ease(`sun:${key}`, out ? OUT_OF_FOCUS_LIGHT : 1);
+    const glow = ease(`glow:${key}`, projectLit(sun.projectId) ? 1 : 0, 1);
     if (light === 1 && glow === 0) return sun;
     changed = true;
     return { ...sun, ...(light === 1 ? {} : { light }), ...(glow === 0 ? {} : { glow }) };

@@ -102,6 +102,8 @@
   "commandComputersPrevious": "Poprzednie komputery do pracy",
   "commandCrewBrowse": "Przeglądaj załogę",
   "commandCrewGroupingComputer": "Grupuj animację załogi według komputerów",
+  "commandCrewGroupingComputerProject": "Grupuj animację załogi według komputerów i projektów",
+  "commandCrewGroupingComputerProjectWords": "załoga, animacja, orbita, komputer, projekt, grupuj, skrzydło",
   "commandCrewGroupingComputerWords": "załoga, animacja, orbita, komputer, grupuj",
   "commandCrewGroupingNone": "Bez grupowania w animacji załogi",
   "commandCrewGroupingNoneWords": "załoga, animacja, orbita, rozgrupuj, razem, pierwszy oficer",

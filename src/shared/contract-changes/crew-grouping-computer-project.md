@@ -1,0 +1,2 @@
+The look's `crewGrouping`, and the `grouping` that `inf:settings:crew-grouping:get` and `inf:settings:crew-grouping:set` read and set, may be `computer-project`: each computer's crew sit in its own group, and inside it in a group for each project.
+A view or phone without this change is never sent `computer-project`: its look leaves `crewGrouping` out, and the pair answers `computer`, so it groups by computer.

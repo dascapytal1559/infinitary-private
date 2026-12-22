@@ -102,6 +102,8 @@
   "commandComputersPrevious": "이전 작업 컴퓨터",
   "commandCrewBrowse": "선원 둘러보기",
   "commandCrewGroupingComputer": "선원 애니메이션을 컴퓨터별로 묶기",
+  "commandCrewGroupingComputerProject": "선원 애니메이션을 컴퓨터와 프로젝트별로 묶기",
+  "commandCrewGroupingComputerProjectWords": "선원, 애니메이션, 궤도, 컴퓨터, 프로젝트, 그룹, 날개",
   "commandCrewGroupingComputerWords": "선원, 애니메이션, 궤도, 컴퓨터, 그룹",
   "commandCrewGroupingNone": "선원 애니메이션을 묶지 않기",
   "commandCrewGroupingNoneWords": "선원, 애니메이션, 궤도, 묶지 않기, 함께, 일등항해사",

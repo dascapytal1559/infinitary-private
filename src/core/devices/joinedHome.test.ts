@@ -148,33 +148,37 @@ const olderGroupingLook = appearanceSchema.extend({
   crewGrouping: z.enum(["computer", "project"]).optional(),
 });
 
-it("keeps a window's No grouping beside its look, where an older version still reads the look", () => {
-  const dir = scratchDir("joined-crew-grouping-");
-  const joined = new JoinedHome(dir);
-  joined.setLook({
-    appearance: { ...DEFAULT_APPEARANCE, crewGrouping: "none" },
-    layout: DEFAULT_LAYOUT,
-  });
-  expect(joined.look()?.appearance.crewGrouping).toBe("none");
-  const saved = JSON.parse(readFileSync(join(dir, "appearance.json"), "utf8"));
-  expect(olderGroupingLook.safeParse(saved.appearance).success).toBe(true);
-  expect(saved.appearance).not.toHaveProperty("crewGrouping");
+// INF-675's Design C keeps By computer and project beside the look the same way.
+it.each(["none", "computer-project"] as const)(
+  "keeps a window's %s beside its look, where an older version still reads the look",
+  (choice) => {
+    const dir = scratchDir("joined-crew-grouping-");
+    const joined = new JoinedHome(dir);
+    joined.setLook({
+      appearance: { ...DEFAULT_APPEARANCE, crewGrouping: choice },
+      layout: DEFAULT_LAYOUT,
+    });
+    expect(joined.look()?.appearance.crewGrouping).toBe(choice);
+    const saved = JSON.parse(readFileSync(join(dir, "appearance.json"), "utf8"));
+    expect(olderGroupingLook.safeParse(saved.appearance).success).toBe(true);
+    expect(saved.appearance).not.toHaveProperty("crewGrouping");
 
-  // An older version picks By project since: its pick wins.
-  writeFileSync(
-    join(dir, "appearance.json"),
-    JSON.stringify({ ...saved, appearance: { ...saved.appearance, crewGrouping: "project" } }),
-  );
-  expect(joined.look()?.appearance.crewGrouping).toBe("project");
+    // An older version picks By project since: its pick wins.
+    writeFileSync(
+      join(dir, "appearance.json"),
+      JSON.stringify({ ...saved, appearance: { ...saved.appearance, crewGrouping: "project" } }),
+    );
+    expect(joined.look()?.appearance.crewGrouping).toBe("project");
 
-  // Picking By computer here leaves nothing beside the look.
-  joined.setLook({
-    appearance: { ...DEFAULT_APPEARANCE, crewGrouping: "computer" },
-    layout: DEFAULT_LAYOUT,
-  });
-  expect(joined.look()?.appearance).not.toHaveProperty("crewGrouping");
-  expect(existsSync(join(dir, "crew-grouping.json"))).toBe(false);
-});
+    // Picking By computer here leaves nothing beside the look.
+    joined.setLook({
+      appearance: { ...DEFAULT_APPEARANCE, crewGrouping: "computer" },
+      layout: DEFAULT_LAYOUT,
+    });
+    expect(joined.look()?.appearance).not.toHaveProperty("crewGrouping");
+    expect(existsSync(join(dir, "crew-grouping.json"))).toBe(false);
+  },
+);
 
 // INF-12223: a window that controls another computer keeps each panel's
 // projects in a file of its own beside its look, so an older version's strict

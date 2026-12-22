@@ -1813,6 +1813,8 @@
     <string name="commandComputersPrevious">Poprzednie komputery do pracy</string>
     <string name="commandCrewBrowse">Przeglądaj załogę</string>
     <string name="commandCrewGroupingComputer">Grupuj animację załogi według komputerów</string>
+    <string name="commandCrewGroupingComputerProject">Grupuj animację załogi według komputerów i projektów</string>
+    <string name="commandCrewGroupingComputerProjectWords">załoga, animacja, orbita, komputer, projekt, grupuj, skrzydło</string>
     <string name="commandCrewGroupingComputerWords">załoga, animacja, orbita, komputer, grupuj</string>
     <string name="commandCrewGroupingNone">Bez grupowania w animacji załogi</string>
     <string name="commandCrewGroupingNoneWords">załoga, animacja, orbita, rozgrupuj, razem, pierwszy oficer</string>
@@ -6168,9 +6170,11 @@
     <string name="settingsAppearanceCardUsual">Zwykła</string>
     <string name="settingsAppearanceCardWide">Szeroka</string>
     <string name="settingsAppearanceCrewGroupedByComputer">Animacja załogi pogrupowana według komputerów</string>
+    <string name="settingsAppearanceCrewGroupedByComputerProject">Animacja załogi pogrupowana według komputerów i projektów</string>
     <string name="settingsAppearanceCrewGroupedByProject">Animacja załogi pogrupowana według projektów</string>
     <string name="settingsAppearanceCrewGrouping">Grupuj animację załogi</string>
     <string name="settingsAppearanceCrewGroupingComputer">Według komputerów</string>
+    <string name="settingsAppearanceCrewGroupingComputerProject">Według komputerów i projektów</string>
     <string name="settingsAppearanceCrewGroupingDescription">Którzy członkowie załogi krążą razem w animacji załogi. Ustawione tylko na tym komputerze.</string>
     <string name="settingsAppearanceCrewGroupingNone">Bez grupowania</string>
     <string name="settingsAppearanceCrewGroupingProject">Według projektów</string>

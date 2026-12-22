@@ -1360,6 +1360,8 @@
 "commandComputersPrevious" = "حواسيب العمل السابقة";
 "commandCrewBrowse" = "تصفح الطاقم";
 "commandCrewGroupingComputer" = "تجميع رسوم الطاقم المتحركة حسب الحاسوب";
+"commandCrewGroupingComputerProject" = "تجميع رسوم الطاقم المتحركة حسب الحاسوب والمشروع";
+"commandCrewGroupingComputerProjectWords" = "طاقم, رسوم متحركة, مدار, حاسوب, مشروع, تجميع, جناح";
 "commandCrewGroupingComputerWords" = "طاقم, رسوم متحركة, مدار, حاسوب, تجميع";
 "commandCrewGroupingNone" = "بلا تجميع في رسوم الطاقم المتحركة";
 "commandCrewGroupingNoneWords" = "طاقم, رسوم متحركة, مدار, بلا تجميع, معًا, نائب القبطان";
@@ -4875,9 +4877,11 @@
 "settingsAppearanceCardUsual" = "عادي";
 "settingsAppearanceCardWide" = "عريض";
 "settingsAppearanceCrewGroupedByComputer" = "جُمّعت رسوم الطاقم المتحركة حسب الحاسوب";
+"settingsAppearanceCrewGroupedByComputerProject" = "جُمّعت رسوم الطاقم المتحركة حسب الحاسوب والمشروع";
 "settingsAppearanceCrewGroupedByProject" = "جُمّعت رسوم الطاقم المتحركة حسب المشروع";
 "settingsAppearanceCrewGrouping" = "تجميع رسوم الطاقم المتحركة";
 "settingsAppearanceCrewGroupingComputer" = "حسب الحاسوب";
+"settingsAppearanceCrewGroupingComputerProject" = "حسب الحاسوب والمشروع";
 "settingsAppearanceCrewGroupingDescription" = "أي أفراد الطاقم يدورون معًا في رسوم الطاقم المتحركة. مضبوط على هذا الحاسوب فقط.";
 "settingsAppearanceCrewGroupingNone" = "بلا تجميع";
 "settingsAppearanceCrewGroupingProject" = "حسب المشروع";

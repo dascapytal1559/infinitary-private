@@ -1663,6 +1663,8 @@
     <string name="commandComputersPrevious">Vorherige Arbeitscomputer</string>
     <string name="commandCrewBrowse">Crew durchblättern</string>
     <string name="commandCrewGroupingComputer">Crew-Animation nach Computer gruppieren</string>
+    <string name="commandCrewGroupingComputerProject">Crew-Animation nach Computer und Projekt gruppieren</string>
+    <string name="commandCrewGroupingComputerProjectWords">Crew, Animation, Umlaufbahn, Computer, Projekt, Gruppe, Flügel</string>
     <string name="commandCrewGroupingComputerWords">Crew, Animation, Umlaufbahn, Computer, Gruppe</string>
     <string name="commandCrewGroupingNone">Crew-Animation nicht gruppieren</string>
     <string name="commandCrewGroupingNoneWords">Crew, Animation, Umlaufbahn, nicht gruppieren, zusammen, erster Offizier</string>
@@ -5738,9 +5740,11 @@
     <string name="settingsAppearanceCardUsual">Normal</string>
     <string name="settingsAppearanceCardWide">Breit</string>
     <string name="settingsAppearanceCrewGroupedByComputer">Crew-Animation nach Computer gruppiert</string>
+    <string name="settingsAppearanceCrewGroupedByComputerProject">Crew-Animation nach Computer und Projekt gruppiert</string>
     <string name="settingsAppearanceCrewGroupedByProject">Crew-Animation nach Projekt gruppiert</string>
     <string name="settingsAppearanceCrewGrouping">Crew-Animation gruppieren</string>
     <string name="settingsAppearanceCrewGroupingComputer">Nach Computer</string>
+    <string name="settingsAppearanceCrewGroupingComputerProject">Nach Computer und Projekt</string>
     <string name="settingsAppearanceCrewGroupingDescription">Welche Crew in der Crew-Animation gemeinsam kreist. Nur auf diesem Computer eingestellt.</string>
     <string name="settingsAppearanceCrewGroupingNone">Keine Gruppen</string>
     <string name="settingsAppearanceCrewGroupingProject">Nach Projekt</string>

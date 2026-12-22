@@ -129,9 +129,11 @@ export function ambientStyleIn(
  * How the crew animation groups the crew: by computer, the default, by
  * project, or not at all, every crewmate in reach on the first mate's ring
  * (`none`, which a computer or phone without `crew-grouping-none` reads as
- * by computer).
+ * by computer), or by computer and project, each computer's crew in its own
+ * project groups (`computer-project`, which a computer or phone without
+ * `crew-grouping-computer-project` reads as by computer).
  */
-export const crewGroupingSchema = z.enum(["computer", "project", "none"]);
+export const crewGroupingSchema = z.enum(["computer", "project", "none", "computer-project"]);
 export type CrewGrouping = z.infer<typeof crewGroupingSchema>;
 
 /**
@@ -323,7 +325,8 @@ export const appearanceSchema = z.strictObject({
   crewLabels: crewLabelsSchema.optional(),
   /**
    * How the crew animation groups the crew (docs/crew-orbits.md, "Grouping
-   * the crew"): by the computer each runs on, by project, or not at all.
+   * the crew"): by the computer each runs on, by project, not at all, or by
+   * computer and then project.
    * Missing means by computer, on a fresh install and an older one. The core
    * keeps it in a row of its own, so an older build never meets it, and each
    * computer and phone keeps its own.

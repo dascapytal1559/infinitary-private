@@ -1588,6 +1588,8 @@
     <string name="commandComputersPrevious">Các máy tính làm việc trước đó</string>
     <string name="commandCrewBrowse">Duyệt thủy thủ đoàn</string>
     <string name="commandCrewGroupingComputer">Nhóm hình động thủy thủ đoàn theo máy tính</string>
+    <string name="commandCrewGroupingComputerProject">Nhóm hình động thủy thủ đoàn theo máy tính và dự án</string>
+    <string name="commandCrewGroupingComputerProjectWords">thủy thủ đoàn, hình động, quỹ đạo, máy tính, dự án, nhóm, cánh</string>
     <string name="commandCrewGroupingComputerWords">thủy thủ đoàn, hình động, quỹ đạo, máy tính, nhóm</string>
     <string name="commandCrewGroupingNone">Không nhóm hình động thủy thủ đoàn</string>
     <string name="commandCrewGroupingNoneWords">thủy thủ đoàn, hình động, quỹ đạo, không nhóm, cùng nhau, thuyền phó</string>
@@ -5523,9 +5525,11 @@
     <string name="settingsAppearanceCardUsual">Thường</string>
     <string name="settingsAppearanceCardWide">Rộng</string>
     <string name="settingsAppearanceCrewGroupedByComputer">Hình động thủy thủ đoàn nhóm theo máy tính</string>
+    <string name="settingsAppearanceCrewGroupedByComputerProject">Hình động thủy thủ đoàn nhóm theo máy tính và dự án</string>
     <string name="settingsAppearanceCrewGroupedByProject">Hình động thủy thủ đoàn nhóm theo dự án</string>
     <string name="settingsAppearanceCrewGrouping">Nhóm hình động thủy thủ đoàn</string>
     <string name="settingsAppearanceCrewGroupingComputer">Theo máy tính</string>
+    <string name="settingsAppearanceCrewGroupingComputerProject">Theo máy tính và dự án</string>
     <string name="settingsAppearanceCrewGroupingDescription">Những thủy thủ nào xoay quanh cùng nhau trong hình động thủy thủ đoàn. Chỉ áp dụng trên máy tính này.</string>
     <string name="settingsAppearanceCrewGroupingNone">Không nhóm</string>
     <string name="settingsAppearanceCrewGroupingProject">Theo dự án</string>

@@ -1813,6 +1813,8 @@
     <string name="commandComputersPrevious">Показать предыдущие рабочие компьютеры</string>
     <string name="commandCrewBrowse">Просмотреть экипаж</string>
     <string name="commandCrewGroupingComputer">Группировать анимацию экипажа по компьютерам</string>
+    <string name="commandCrewGroupingComputerProject">Группировать анимацию экипажа по компьютерам и проектам</string>
+    <string name="commandCrewGroupingComputerProjectWords">экипаж, анимация, орбита, компьютер, проект, группа, крыло</string>
     <string name="commandCrewGroupingComputerWords">экипаж, анимация, орбита, компьютер, группа</string>
     <string name="commandCrewGroupingNone">Не группировать анимацию экипажа</string>
     <string name="commandCrewGroupingNoneWords">экипаж, анимация, орбита, без групп, вместе, старпом</string>
@@ -6168,9 +6170,11 @@
     <string name="settingsAppearanceCardUsual">Обычный</string>
     <string name="settingsAppearanceCardWide">Широкий</string>
     <string name="settingsAppearanceCrewGroupedByComputer">Анимация экипажа сгруппирована по компьютерам</string>
+    <string name="settingsAppearanceCrewGroupedByComputerProject">Анимация экипажа сгруппирована по компьютерам и проектам</string>
     <string name="settingsAppearanceCrewGroupedByProject">Анимация экипажа сгруппирована по проектам</string>
     <string name="settingsAppearanceCrewGrouping">Группировать анимацию экипажа</string>
     <string name="settingsAppearanceCrewGroupingComputer">По компьютерам</string>
+    <string name="settingsAppearanceCrewGroupingComputerProject">По компьютерам и проектам</string>
     <string name="settingsAppearanceCrewGroupingDescription">Какой экипаж движется по общей орбите в анимации. Действует только на этом компьютере.</string>
     <string name="settingsAppearanceCrewGroupingNone">Без групп</string>
     <string name="settingsAppearanceCrewGroupingProject">По проектам</string>

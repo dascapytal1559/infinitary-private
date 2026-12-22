@@ -102,6 +102,8 @@
   "commandComputersPrevious": "Các máy tính làm việc trước đó",
   "commandCrewBrowse": "Duyệt thủy thủ đoàn",
   "commandCrewGroupingComputer": "Nhóm hình động thủy thủ đoàn theo máy tính",
+  "commandCrewGroupingComputerProject": "Nhóm hình động thủy thủ đoàn theo máy tính và dự án",
+  "commandCrewGroupingComputerProjectWords": "thủy thủ đoàn, hình động, quỹ đạo, máy tính, dự án, nhóm, cánh",
   "commandCrewGroupingComputerWords": "thủy thủ đoàn, hình động, quỹ đạo, máy tính, nhóm",
   "commandCrewGroupingNone": "Không nhóm hình động thủy thủ đoàn",
   "commandCrewGroupingNoneWords": "thủy thủ đoàn, hình động, quỹ đạo, không nhóm, cùng nhau, thuyền phó",

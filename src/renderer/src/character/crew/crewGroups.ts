@@ -19,12 +19,49 @@ import type { ProjectOrganization } from "@shared/projectOrganizations";
  * - A crewmate whose project nothing names yet keeps its computer's group.
  *   The stage names a starting crewmate's project from its start's change,
  *   ahead of its board row; an older core's change names none.
+ *
+ * By computer and project (the captain's Design C on INF-675), the same, but
+ * a crewmate on another computer sits in that computer's group for its
+ * project (`projectGroupOn`), and no project sits with the first mate but the
+ * built-in ones: each computer's projects keep their own suns.
  */
 
 /** The first mate's own ring, as the stage names it. */
 export const HOME_GROUP = "home";
 /** A project group's id is this, then the project's id: never a computer's id. */
 export const PROJECT_GROUP = "project:";
+
+/**
+ * By computer and project, a project's group on a computer other than the
+ * first mate's: the project and the computer as one JSON pair after
+ * `PROJECT_GROUP`, so no project's or computer's id can make one id read as
+ * another. The first mate's computer's groups keep the plain project id.
+ */
+export function projectGroupOn(project: string, computer: string): string {
+  return computer === HOME_GROUP
+    ? PROJECT_GROUP + project
+    : PROJECT_GROUP + JSON.stringify([project, computer]);
+}
+
+/** The project and computer of a project group's id (`projectGroupOn`); the first mate's computer for a plain one. */
+export function groupParts(id: string): { project: string; computer: string } {
+  const rest = id.slice(PROJECT_GROUP.length);
+  if (rest.startsWith("[")) {
+    try {
+      const pair: unknown = JSON.parse(rest);
+      if (
+        Array.isArray(pair) &&
+        pair.length === 2 &&
+        typeof pair[0] === "string" &&
+        typeof pair[1] === "string"
+      )
+        return { project: pair[0], computer: pair[1] };
+    } catch {
+      // A project id that only starts like a pair is a plain one.
+    }
+  }
+  return { project: rest, computer: HOME_GROUP };
+}
 
 export type GroupProject = {
   id: string;
@@ -47,13 +84,15 @@ export type CrewGroupingInput = {
 /** A crewmate on the stage: the computer it runs on, and whether that computer is away. */
 export type GroupCrew = { id: string; computer: string; away: boolean };
 
-/** What grouping by project, or not at all, settled for one roster. */
+/** What grouping by project, by computer and project, or not at all, settled for one roster. */
 export type GroupPlan = {
   /** Every crewmate in reach on the first mate's ring (`none`), or each by its project. */
   none: boolean;
+  /** By computer and project: each computer's crew in its own project groups. */
+  split?: true;
   /** The project that orbits the first mate at full size, or none. */
   middle: string | null;
-  /** The project groups that hold crew, in the board's order. */
+  /** The project groups that hold crew, in the board's order, then the computers' order of arrival. */
   groups: Array<{ id: string; name: string }>;
 };
 
@@ -83,6 +122,8 @@ export function groupPlanOf(
   crew: readonly GroupCrew[],
 ): GroupPlan | null {
   if (input?.grouping === "none") return { none: true, middle: null, groups: [] };
+  if (input?.grouping === "computer-project" && input.projects.length > 0)
+    return splitPlanOf(input, crew);
   if (input?.grouping !== "project" || input.projects.length === 0) return null;
   const byId = new Map(input.projects.map((project) => [project.id, project]));
   const placed = crew.filter((cm) => !cm.away);
@@ -103,6 +144,35 @@ export function groupPlanOf(
   };
 }
 
+/**
+ * By computer and project: a group for each project of the person's own on
+ * each computer in reach with its crew, the first mate's computer's first,
+ * then the others in the order their crew appear in `crew`. No middle.
+ */
+function splitPlanOf(input: CrewGroupingInput, crew: readonly GroupCrew[]): GroupPlan {
+  const byId = new Map(input.projects.map((project) => [project.id, project]));
+  const computers = [HOME_GROUP];
+  const held = new Set<string>();
+  for (const cm of crew) {
+    if (cm.away) continue;
+    const project = byId.get(input.projectOf(cm.id) ?? "");
+    if (!project || project.builtIn) continue;
+    if (!computers.includes(cm.computer)) computers.push(cm.computer);
+    held.add(projectGroupOn(project.id, cm.computer));
+  }
+  return {
+    none: false,
+    split: true,
+    middle: null,
+    groups: input.projects.flatMap((project) =>
+      computers
+        .map((computer) => projectGroupOn(project.id, computer))
+        .filter((id) => held.has(id))
+        .map((id) => ({ id, name: project.name })),
+    ),
+  };
+}
+
 /** The group a crewmate sits in under `plan`; by project, a project the board does not name keeps its computer. */
 export function groupOf(plan: GroupPlan, input: CrewGroupingInput, cm: GroupCrew): string {
   if (cm.away) return cm.computer;
@@ -110,5 +180,6 @@ export function groupOf(plan: GroupPlan, input: CrewGroupingInput, cm: GroupCrew
   const projectId = input.projectOf(cm.id);
   const project = input.projects.find((p) => p.id === projectId);
   if (!project) return cm.computer;
-  return project.builtIn || project.id === plan.middle ? HOME_GROUP : PROJECT_GROUP + project.id;
+  if (project.builtIn || project.id === plan.middle) return HOME_GROUP;
+  return plan.split ? projectGroupOn(project.id, cm.computer) : PROJECT_GROUP + project.id;
 }

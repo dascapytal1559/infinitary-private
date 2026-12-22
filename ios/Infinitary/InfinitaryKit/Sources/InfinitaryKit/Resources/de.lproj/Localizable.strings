@@ -1360,6 +1360,8 @@
 "commandComputersPrevious" = "Vorherige Arbeitscomputer";
 "commandCrewBrowse" = "Crew durchblättern";
 "commandCrewGroupingComputer" = "Crew-Animation nach Computer gruppieren";
+"commandCrewGroupingComputerProject" = "Crew-Animation nach Computer und Projekt gruppieren";
+"commandCrewGroupingComputerProjectWords" = "Crew, Animation, Umlaufbahn, Computer, Projekt, Gruppe, Flügel";
 "commandCrewGroupingComputerWords" = "Crew, Animation, Umlaufbahn, Computer, Gruppe";
 "commandCrewGroupingNone" = "Crew-Animation nicht gruppieren";
 "commandCrewGroupingNoneWords" = "Crew, Animation, Umlaufbahn, nicht gruppieren, zusammen, erster Offizier";
@@ -4875,9 +4877,11 @@
 "settingsAppearanceCardUsual" = "Normal";
 "settingsAppearanceCardWide" = "Breit";
 "settingsAppearanceCrewGroupedByComputer" = "Crew-Animation nach Computer gruppiert";
+"settingsAppearanceCrewGroupedByComputerProject" = "Crew-Animation nach Computer und Projekt gruppiert";
 "settingsAppearanceCrewGroupedByProject" = "Crew-Animation nach Projekt gruppiert";
 "settingsAppearanceCrewGrouping" = "Crew-Animation gruppieren";
 "settingsAppearanceCrewGroupingComputer" = "Nach Computer";
+"settingsAppearanceCrewGroupingComputerProject" = "Nach Computer und Projekt";
 "settingsAppearanceCrewGroupingDescription" = "Welche Crew in der Crew-Animation gemeinsam kreist. Nur auf diesem Computer eingestellt.";
 "settingsAppearanceCrewGroupingNone" = "Keine Gruppen";
 "settingsAppearanceCrewGroupingProject" = "Nach Projekt";

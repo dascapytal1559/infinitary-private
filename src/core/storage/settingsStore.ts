@@ -275,9 +275,13 @@ function crewLabelsRow(saved: unknown): { crewLabels?: "key" | "short" } {
   return saved === "key" || saved === "short" ? { crewLabels: saved } : {};
 }
 
-/** The `crew-grouping` row's choice, by project or none; anything else reads as by computer. */
-function crewGroupingRow(saved: unknown): { crewGrouping?: "project" | "none" } {
-  return saved === "project" || saved === "none" ? { crewGrouping: saved } : {};
+/** The `crew-grouping` row's choice, by project, none or by computer and project; anything else reads as by computer. */
+function crewGroupingRow(saved: unknown): {
+  crewGrouping?: "project" | "none" | "computer-project";
+} {
+  return saved === "project" || saved === "none" || saved === "computer-project"
+    ? { crewGrouping: saved }
+    : {};
 }
 
 /** A saved space between rail panels; a row a newer build widened past this one's range reads as none. */
@@ -798,8 +802,9 @@ export class SettingsStore {
    * (`ambient-music`), and a look without them keeps the saved ones; its
    * style goes to `ambient-style` the same way. Keep playing while away is
    * `ambient-away-plays`, kept only while on, and grouping the crew by
-   * project or not at all is `crew-grouping`, kept only while chosen; an
-   * older build reads anything but project there as by computer. Crew labels showing
+   * project, not at all or by computer and project is `crew-grouping`, kept
+   * only while chosen; an older build reads anything it does not know there as
+   * by computer. Crew labels showing
    * a task's key or short title are `crew-labels`, kept only while chosen,
    * and the look keeps `showCrewModelNames` false for Off and true for every
    * other choice, which an older build reads (`crewLabelsOf`). Project names on
@@ -891,7 +896,7 @@ export class SettingsStore {
     this.remove("ambient-paused");
     if (ambientPlaysWhenAway) this.set("ambient-away-plays", true);
     else this.remove("ambient-away-plays");
-    if (crewGrouping === "project" || crewGrouping === "none")
+    if (crewGrouping !== undefined && crewGrouping !== "computer")
       this.set("crew-grouping", crewGrouping);
     else this.remove("crew-grouping");
     if (labels === "key" || labels === "short") this.set("crew-labels", labels);

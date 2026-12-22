@@ -208,15 +208,31 @@ export type OrbitFrame = {
    * (./projectSeats.ts `onSeating`); absent with no group seated on it.
    */
   projectPath?: { across: number; down: number };
+  /**
+   * By computer and project, the ring each other computer's project groups
+   * travel round its middle on the crew's plane, px from the Firstmate's
+   * center; absent with none (docs/crew-orbits.md, "By computer and project").
+   */
+  computerRings?: Array<{ x: number; y: number; ring: number }>;
+  /** The project whose suns on two or more computers are joined by an arc while it is in light. */
+  twins?: string;
 };
 
 /**
  * A project drawn at its group's seat (docs/crew-orbits.md, "Project suns"):
  * `x` and `y` from the Firstmate's center, px, the project focus's light,
  * absent while full, and its glow, 0 to 1 as it eases in while its project is
- * lit, absent while none.
+ * lit, absent while none. `group` is the group it marks, absent where a project has
+ * one group: by computer and project, a project has one on each computer.
  */
-export type ProjectSun = { projectId: string; x: number; y: number; light?: number; glow?: number };
+export type ProjectSun = {
+  projectId: string;
+  group?: string;
+  x: number;
+  y: number;
+  light?: number;
+  glow?: number;
+};
 
 /**
  * A project group whose projects' crews share one seat (docs/crew-orbits.md,

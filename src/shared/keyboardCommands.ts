@@ -1415,7 +1415,7 @@ export const KEYBOARD_COMMANDS = {
     },
   },
   // Settings → Appearance's Group crew animation, one command for each of its
-  // three choices (docs/crew-orbits.md, "Grouping the crew"). No default keys.
+  // four choices (docs/crew-orbits.md, "Grouping the crew"). No default keys.
   "crew-grouping.computer": {
     get label() {
       return m.commandCrewGroupingComputer();
@@ -1453,6 +1453,19 @@ export const KEYBOARD_COMMANDS = {
     keys: [],
     get searchWords() {
       return searchWords(m.commandCrewGroupingNoneWords());
+    },
+  },
+  "crew-grouping.computer-project": {
+    get label() {
+      return m.commandCrewGroupingComputerProject();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandCrewGroupingComputerProjectWords());
     },
   },
   // Tokens or estimated dollars, everywhere in Usage at once; it opens

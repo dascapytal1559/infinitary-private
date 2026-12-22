@@ -138,6 +138,11 @@ export type SeatRoom = {
    * ./crewMotion.ts). Missing is 1.
    */
   stretch?: number;
+  /**
+   * Room kept each side of the ring beyond its own clear air, scene px: by
+   * computer and project, the other computers' wings. Missing is none.
+   */
+  aside?: number;
 };
 
 /**
@@ -149,7 +154,7 @@ export type SeatRoom = {
  */
 export function seatUnits(
   units: readonly SeatUnit[],
-  { homeEdge, box, layout, stretch = 1 }: SeatRoom,
+  { homeEdge, box, layout, stretch = 1, aside = 0 }: SeatRoom,
   pager = 0,
 ): Seating {
   const radii = units.map((unit) => unit.radius);
@@ -159,7 +164,7 @@ export function seatUnits(
     layout.gapPx + layout.stackPx,
     homeEdge + layout.gapPx + widest,
   );
-  const beside = widest * RING_REACH.x + layout.glyphPx + layout.sideMarginPx;
+  const beside = widest * RING_REACH.x + layout.glyphPx + layout.sideMarginPx + aside;
   const under = widest * RING_REACH.y + layout.endMarginPx + pager;
   const x = ring * RING_REACH.x;
   const y = ring * RING_REACH.y;

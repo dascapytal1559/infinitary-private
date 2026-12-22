@@ -1,0 +1,93 @@
+import type { DeviceView } from "@shared/devices";
+import { expect, test } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { fakeBridge } from "./bridge";
+import { seededHome, subscribed } from "./freshHome";
+import { openSize, openWindow } from "./window";
+
+/**
+ * INF-675's Design C, as the captain approved it: Settings → Appearance's
+ * Group crew animation gains By computer and project, and choosing it, here
+ * from the keyboard, seats the other computer's crew in a wing named for that
+ * computer, with a sun for each project on each computer that runs it
+ * (docs/crew-orbits.md, "By computer and project").
+ */
+
+const MINI: DeviceView = {
+  id: "mini",
+  kind: "mac",
+  name: "Mac mini",
+  pairedAt: 1_700_000_000_000,
+  onThisMac: false,
+  inReach: true,
+  seenAt: 1_700_000_100_000,
+  tasks: 3,
+  runs: [],
+};
+const projects = [
+  { id: "repo-web", name: "Website", key: "WEB" },
+  { id: "repo-shop", name: "Shop", key: "SHP" },
+  { id: "repo-docs", name: "Docs", key: "DOC" },
+];
+const crew = [
+  { id: "web-1", title: "Homepage hero layout", project: "repo-web", device: null },
+  { id: "web-2", title: "Footer contrast check", project: "repo-web", device: null },
+  { id: "shop-1", title: "Checkout tax rounding", project: "repo-shop", device: null },
+  { id: "scratch-1", title: "Release notes draft", project: null, device: null },
+  { id: "web-3", title: "Image compression run", project: "repo-web", device: "mini" },
+  { id: "docs-1", title: "API reference pass", project: "repo-docs", device: "mini" },
+  { id: "docs-2", title: "Search index rebuild", project: "repo-docs", device: "mini" },
+];
+
+const named = (id: string) =>
+  document.querySelector<HTMLElement>(`[data-computer-cluster="${id}"]`)?.textContent ?? null;
+const sunsOf = (key: string) =>
+  [...document.querySelectorAll<HTMLElement>("[data-project-sun]")]
+    .filter((sun) => sun.textContent === key)
+    .map((sun) => sun.dataset.computerCluster);
+
+test("choosing By computer and project from the keyboard seats the Mac mini's crew in its own named wing, with a sun for each project on each computer", async () => {
+  const home = subscribed(
+    await seededHome({ grouping: "computer", deviceId: "mini", projects, crew }),
+  );
+  const bridge = fakeBridge(home);
+  bridge.answer("inf:devices:list", () => [MINI]);
+  // The first mate's computer keeps what the window saves (src/core/storage/settingsStore.test.ts owns that).
+  bridge.answer("inf:settings:appearance:set", (look) => look);
+  await openSize();
+  await openWindow(bridge);
+  const board = home["inf:tasks:board"];
+  if (!board || typeof board === "function") throw new Error("the home has no board");
+  bridge.push("inf:tasks", board);
+  await expect
+    .poll(() => named("mini"), { message: "the Mac mini's cluster", timeout: 30_000 })
+    .toBe("Mac mini");
+  expect(sunsOf("WEB"), "by computer, no project has a sun").toEqual([]);
+
+  await userEvent.click(page.getByRole("button", { name: "Settings", exact: true }));
+  await userEvent.click(page.getByRole("tab", { name: "Appearance", exact: true }));
+  const pill = (value: string) =>
+    document.querySelector<HTMLInputElement>(`input[name="crew-grouping"][value="${value}"]`);
+  await expect
+    .poll(() => pill("computer")?.checked, { message: "By computer is chosen" })
+    .toBe(true);
+  pill("computer")?.focus();
+  // The arrows move the choice; going back from the first pill reaches the last.
+  await userEvent.keyboard("{ArrowLeft}");
+  await expect
+    .poll(() => pill("computer-project")?.checked, { message: "By computer and project is chosen" })
+    .toBe(true);
+  expect(bridge.requests("inf:settings:appearance:set").at(-1)?.[0]?.crewGrouping).toBe(
+    "computer-project",
+  );
+  await userEvent.keyboard("{Escape}");
+
+  await expect
+    .poll(() => named("wing:mini"), { message: "the Mac mini's wing", timeout: 10_000 })
+    .toBe("Mac mini");
+  expect(named("mini"), "the Mac mini's own cluster is gone").toBeNull();
+  await expect.poll(() => sunsOf("WEB").length).toBe(2);
+  expect(new Set(sunsOf("WEB")).size, "one Website sun on each computer").toBe(2);
+  expect(sunsOf("DOC"), "Docs runs only on the Mac mini").toHaveLength(1);
+  expect(sunsOf("SHP"), "Shop runs only here").toEqual(["project:proj-repo-shop"]);
+});
