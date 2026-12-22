@@ -10090,39 +10090,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Card: ${title}`;
   }
-  function settingsAutomationChangeWaiting() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تغيير على ملفاتها ينتظر «تطبيق»`;
-      case "de":
-        return `Eine Änderung an ihren Dateien wartet auf Übernehmen`;
-      case "es":
-        return `Un cambio en sus archivos espera a Aplicar`;
-      case "fr":
-        return `Une modification de ses fichiers attend Appliquer`;
-      case "ja":
-        return `ファイルの変更が「適用」を待っています`;
-      case "ko":
-        return `파일 변경이 적용을 기다리고 있어요`;
-      case "pl":
-        return `Zmiana w jej plikach czeka na Zastosuj`;
-      case "pt-BR":
-        return `Uma alteração nos arquivos aguarda Aplicar`;
-      case "ru":
-        return `Изменение в её файлах ждёт «Применить»`;
-      case "vi":
-        return `Một thay đổi trong tệp của nó đang chờ Áp dụng`;
-      case "zh-Hans":
-        return `文件有改动，等待应用`;
-      case "zh-Hant":
-        return `檔案有變更，等待套用`;
-      case "en-XA":
-        return `[Å çĥáñĝé ţö îţš ƒîļéš ŵáîţš ƒöŕ Åþþļý ~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮A change to its files waits for Apply‬`;
-    }
-    return `A change to its files waits for Apply`;
-  }
   function settingsAutomationClockHere() {
     switch (currentLanguage()) {
       case "ar":
@@ -10464,7 +10431,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           case "one":
             return `بحث في عملية أتمتة واحدة`;
           case "two":
-            return `بحث في عمليتي أتمتة`;
+            return `بحث في عمليتَي أتمتة`;
           case "few":
             return `بحث في ${count} عمليات أتمتة`;
           case "many":
@@ -10546,12 +10513,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "zh-Hans":
         switch (pluralCategory(input.count)) {
           default:
-            return `在 ${count} 项自动化中查找`;
+            return `在 ${count} 个自动化中查找`;
         }
       case "zh-Hant":
         switch (pluralCategory(input.count)) {
           default:
-            return `在 ${count} 項自動化中尋找`;
+            return `在 ${count} 個自動化中尋找`;
         }
       case "en-XA":
         switch (pluralCategory(input.count, "en")) {
@@ -11869,6 +11836,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This prompt and a short summary of each event go to your AI subscription and stay in your first mate's conversation. Nothing else gets new access.`;
   }
+  function settingsAutomationRules() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المواعيد والأحداث`;
+      case "de":
+        return `Zeitpläne und Ereignisse`;
+      case "es":
+        return `Horarios y eventos`;
+      case "fr":
+        return `Horaires et événements`;
+      case "ja":
+        return `スケジュールとイベント`;
+      case "ko":
+        return `일정과 이벤트`;
+      case "pl":
+        return `Harmonogramy i zdarzenia`;
+      case "pt-BR":
+        return `Agendas e eventos`;
+      case "ru":
+        return `Расписания и события`;
+      case "vi":
+        return `Lịch và sự kiện`;
+      case "zh-Hans":
+        return `日程和事件`;
+      case "zh-Hant":
+        return `排程和事件`;
+      case "en-XA":
+        return `[Šçĥéðûļéš áñð éṽéñţš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Schedules and events‬`;
+    }
+    return `Schedules and events`;
+  }
   function settingsAutomationRunCatchingUp(input) {
     const planned = input.planned;
     const sent = input.sent;
@@ -12404,39 +12404,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Sat`;
   }
-  function settingsAutomationScheduled() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `الجداول والأحداث`;
-      case "de":
-        return `Zeitpläne und Ereignisse`;
-      case "es":
-        return `Horarios y eventos`;
-      case "fr":
-        return `Horaires et événements`;
-      case "ja":
-        return `スケジュールとイベント`;
-      case "ko":
-        return `일정과 이벤트`;
-      case "pl":
-        return `Harmonogramy i zdarzenia`;
-      case "pt-BR":
-        return `Agendamentos e eventos`;
-      case "ru":
-        return `Расписания и события`;
-      case "vi":
-        return `Lịch và sự kiện`;
-      case "zh-Hans":
-        return `计划与事件`;
-      case "zh-Hant":
-        return `排程與事件`;
-      case "en-XA":
-        return `[Šçĥéðûļéš áñð éṽéñţš ~~~~~~~]`;
-      case "ar-XB":
-        return `‮Schedules and events‬`;
-    }
-    return `Schedules and events`;
-  }
   function settingsAutomationStoppedWhen() {
     switch (currentLanguage()) {
       case "ar":
@@ -12601,39 +12568,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Time zone‬`;
     }
     return `Time zone`;
-  }
-  function settingsAutomationToLookAt() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `يحتاج إلى نظر`;
-      case "de":
-        return `Zu prüfen`;
-      case "es":
-        return `Para revisar`;
-      case "fr":
-        return `À vérifier`;
-      case "ja":
-        return `要確認`;
-      case "ko":
-        return `확인할 것`;
-      case "pl":
-        return `Do sprawdzenia`;
-      case "pt-BR":
-        return `Para verificar`;
-      case "ru":
-        return `Нужно проверить`;
-      case "vi":
-        return `Cần xem`;
-      case "zh-Hans":
-        return `需要查看`;
-      case "zh-Hant":
-        return `需要查看`;
-      case "en-XA":
-        return `[Ţö ļööķ áţ ~~~~]`;
-      case "ar-XB":
-        return `‮To look at‬`;
-    }
-    return `To look at`;
   }
   function settingsAutomationTue() {
     switch (currentLanguage()) {
@@ -19355,6 +19289,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `No runbooks match.`;
   }
+  function settingsRunbooksOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متوقف`;
+      case "de":
+        return `Aus`;
+      case "es":
+        return `Desactivado`;
+      case "fr":
+        return `Désactivée`;
+      case "ja":
+        return `オフ`;
+      case "ko":
+        return `꺼짐`;
+      case "pl":
+        return `Wyłączona`;
+      case "pt-BR":
+        return `Desativado`;
+      case "ru":
+        return `Отключено`;
+      case "vi":
+        return `Tắt`;
+      case "zh-Hans":
+        return `关闭`;
+      case "zh-Hant":
+        return `關閉`;
+      case "en-XA":
+        return `[Öƒƒ ~]`;
+      case "ar-XB":
+        return `‮Off‬`;
+    }
+    return `Off`;
+  }
+  function settingsRunbooksOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مفعّل`;
+      case "de":
+        return `An`;
+      case "es":
+        return `Activado`;
+      case "fr":
+        return `Activée`;
+      case "ja":
+        return `オン`;
+      case "ko":
+        return `켜짐`;
+      case "pl":
+        return `Włączona`;
+      case "pt-BR":
+        return `Ativado`;
+      case "ru":
+        return `Включено`;
+      case "vi":
+        return `Bật`;
+      case "zh-Hans":
+        return `开启`;
+      case "zh-Hant":
+        return `開啟`;
+      case "en-XA":
+        return `[Öñ ~]`;
+      case "ar-XB":
+        return `‮On‬`;
+    }
+    return `On`;
+  }
   function settingsRunbooksPersonalPolicy() {
     switch (currentLanguage()) {
       case "ar":
@@ -19794,72 +19794,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Off: your organization keeps the ‬${name}‮ runbook on in its place. It cannot be changed here.‬`;
     }
     return `Off: your organization keeps the ${name} runbook on in its place. It cannot be changed here.`;
-  }
-  function settingsRunbooksStateOff() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `متوقف`;
-      case "de":
-        return `Aus`;
-      case "es":
-        return `Desactivado`;
-      case "fr":
-        return `Désactivé`;
-      case "ja":
-        return `オフ`;
-      case "ko":
-        return `꺼짐`;
-      case "pl":
-        return `Wyłączone`;
-      case "pt-BR":
-        return `Desativado`;
-      case "ru":
-        return `Выкл.`;
-      case "vi":
-        return `Tắt`;
-      case "zh-Hans":
-        return `关`;
-      case "zh-Hant":
-        return `關`;
-      case "en-XA":
-        return `[Öƒƒ ~]`;
-      case "ar-XB":
-        return `‮Off‬`;
-    }
-    return `Off`;
-  }
-  function settingsRunbooksStateOn() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `مفعّل`;
-      case "de":
-        return `An`;
-      case "es":
-        return `Activado`;
-      case "fr":
-        return `Activé`;
-      case "ja":
-        return `オン`;
-      case "ko":
-        return `켜짐`;
-      case "pl":
-        return `Włączone`;
-      case "pt-BR":
-        return `Ativado`;
-      case "ru":
-        return `Вкл.`;
-      case "vi":
-        return `Bật`;
-      case "zh-Hans":
-        return `开`;
-      case "zh-Hant":
-        return `開`;
-      case "en-XA":
-        return `[Öñ ~]`;
-      case "ar-XB":
-        return `‮On‬`;
-    }
-    return `On`;
   }
   function settingsRunbooksYours() {
     switch (currentLanguage()) {
@@ -33048,6 +32982,83 @@ ${events}` : prompt;
     const time2 = formatTime(device.asOf, { hour: "2-digit", minute: "2-digit" });
     return `${away} · ${settingsDevicesSignInsAsOf({ time: time2 })}`;
   }
+  const WHEN = {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit"
+  };
+  const programTime = (seconds) => formatDateTime(seconds * 1e3, WHEN);
+  function ageWords(at, now) {
+    const minutes = Math.max(0, Math.floor((now - at) / 6e4));
+    if (minutes < 1) return recordAgeJustNow();
+    if (minutes < 60) return recordAgeMinutes({ count: minutes });
+    const hours = Math.floor(minutes / 60);
+    return hours < 24 ? recordAgeHours({ count: hours }) : recordAgeDays({ count: Math.floor(hours / 24) });
+  }
+  const capitalized = (words) => words.charAt(0).toLocaleUpperCase() + words.slice(1);
+  const idle = (program2) => program2.running === false && program2.next_run === null && program2.kind !== "event";
+  function programState(program2) {
+    if (program2.last_seen !== null)
+      return settingsProgramsLastSeen({ time: programTime(program2.last_seen) });
+    if (program2.running == null) return null;
+    if (program2.running) return settingsProgramsRunning();
+    if (idle(program2)) return settingsProgramsNotRunning();
+    return program2.next_run === null ? settingsProgramsWaitsForEvent() : settingsProgramsWaitsForRun();
+  }
+  const fittings = (whole, first) => whole === first ? [whole] : [whole, settingsProgramsAndMore({ first }), first];
+  function reasonFittings(program2) {
+    const reasons = program2.problems.map(capitalized);
+    return fittings(reasons.join(" · "), reasons[0] ?? "");
+  }
+  function scheduleFittings(program2) {
+    const state = program2.last_seen !== null || program2.running || idle(program2) ? programState(program2) : null;
+    const lead = (schedule) => state ? [state, schedule].filter(Boolean).join(" · ") : capitalized(schedule);
+    const [first = ""] = program2.schedule.split(/[;,]/);
+    return fittings(lead(program2.schedule), lead(first.trim()));
+  }
+  function holdsEveryWord(find, ...texts) {
+    const words = find.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    const text = texts.join("\n").toLocaleLowerCase();
+    return words.every((word) => text.includes(word));
+  }
+  function programsShown(reading, filter) {
+    const computers = new Map(reading.computers.map((computer) => [computer.id, computer]));
+    const holds = (...texts) => holdsEveryWord(filter, ...texts);
+    const byId = new Map(
+      reading.programs.filter(
+        (program2) => holds(
+          program2.name,
+          program2.purpose,
+          program2.project,
+          program2.schedule,
+          program2.command,
+          computers.get(program2.computer ?? "")?.name
+        )
+      ).map((program2) => [program2.id, program2])
+    );
+    const inGroups = reading.groups.map((group) => ({
+      group,
+      programs: group.programs.flatMap((id) => byId.get(id) ?? [])
+    }));
+    return {
+      unread: reading.computers.filter((computer) => computer.error && holds(computer.name)),
+      look: inGroups.flatMap(({ programs }) => programs.filter((p) => p.problems.length > 0)),
+      groups: inGroups.map(({ group, programs }) => ({
+        id: group.id,
+        name: group.name,
+        programs: programs.filter((program2) => program2.problems.length === 0),
+        cannotRead: filter.trim() ? void 0 : computers.get(group.id)?.cannot_read ?? void 0
+      })).filter((group) => group.programs.length > 0)
+    };
+  }
+  function partsWords(program2, reading) {
+    return program2.parts.map((part) => {
+      const line = `${part.key.slice(part.key.indexOf(":") + 1)}: ${part.result}`;
+      const elsewhere = part.computer === program2.computer ? null : reading.computers.find((computer) => computer.id === part.computer)?.name;
+      return elsewhere ? `${line} (${elsewhere})` : line;
+    }).join("\n");
+  }
   function hereZone() {
     return Intl.DateTimeFormat().resolvedOptions().timeZone;
   }
@@ -33200,21 +33211,17 @@ ${events}` : prompt;
   function automationStoppedWhen(rule) {
     return rule.stoppedBy === "use-on" ? AUTOMATION_SHEET_WORDS.useOnWhen : AUTOMATION_SHEET_WORDS.stoppedWhen;
   }
-  function automationNeedsLook(rule) {
-    return Boolean(rule.failing || rule.stopped || rule.pending);
-  }
-  function automationRowLines(rule) {
+  const automationScheduleWords = (rule) => rule.stopped ? automationStoppedWhen(rule) : automationWhenWords(rule.spec, rule.when);
+  function automationRuleLine(rule) {
     if (rule.failing) {
-      const state2 = automationStateWords(rule);
-      const reason = rule.failing.reason.replace(/\s+/g, " ").trim();
-      return reason ? [`${state2} · ${reason}`, state2] : [state2];
+      const reason = capitalized(rule.failing.reason.trim());
+      const [first2 = reason] = reason.split(/(?<=[.!?。])\s+/u);
+      return { wordings: fittings(reason, first2), look: true };
     }
-    if (rule.stopped) return [automationStoppedWhen(rule)];
-    if (rule.pending) return [settingsAutomationChangeWaiting()];
-    const when = automationWhenWords(rule.spec, rule.when);
-    if (rule.state === "enabled") return [when];
-    const state = automationStateWords(rule);
-    return [`${state} · ${when}`, state];
+    const led = (schedule) => `${automationStateWords(rule)} · ${schedule}`;
+    const spec = rule.spec;
+    const first = !rule.stopped && (spec.kind === "daily" || spec.kind === "weekly") && spec.alsoAt?.length ? automationWhenWords({ ...spec, alsoAt: [] }) : automationScheduleWords(rule);
+    return { wordings: fittings(led(automationScheduleWords(rule)), led(first)) };
   }
   function previewPrompt(spec, prompt, dates, now, startsTask = false) {
     if (startsTask)
@@ -33340,83 +33347,6 @@ ${AUTOMATION_SHEET_WORDS.taskEventPreview}`;
   }
   function saysNotActive(seat, view) {
     return seat !== void 0 && !seat.inUse && !view.signIn && view.kind !== "paused" && view.kind !== "auth" && view.kind !== "disconnected";
-  }
-  const WHEN = {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit"
-  };
-  const programTime = (seconds) => formatDateTime(seconds * 1e3, WHEN);
-  function ageWords(at, now) {
-    const minutes = Math.max(0, Math.floor((now - at) / 6e4));
-    if (minutes < 1) return recordAgeJustNow();
-    if (minutes < 60) return recordAgeMinutes({ count: minutes });
-    const hours = Math.floor(minutes / 60);
-    return hours < 24 ? recordAgeHours({ count: hours }) : recordAgeDays({ count: Math.floor(hours / 24) });
-  }
-  const capitalized = (words) => words.charAt(0).toLocaleUpperCase() + words.slice(1);
-  const idle = (program2) => program2.running === false && program2.next_run === null && program2.kind !== "event";
-  function programState(program2) {
-    if (program2.last_seen !== null)
-      return settingsProgramsLastSeen({ time: programTime(program2.last_seen) });
-    if (program2.running == null) return null;
-    if (program2.running) return settingsProgramsRunning();
-    if (idle(program2)) return settingsProgramsNotRunning();
-    return program2.next_run === null ? settingsProgramsWaitsForEvent() : settingsProgramsWaitsForRun();
-  }
-  const fittings = (whole, first) => whole === first ? [whole] : [whole, settingsProgramsAndMore({ first }), first];
-  function reasonFittings(program2) {
-    const reasons = program2.problems.map(capitalized);
-    return fittings(reasons.join(" · "), reasons[0] ?? "");
-  }
-  function scheduleFittings(program2) {
-    const state = program2.last_seen !== null || program2.running || idle(program2) ? programState(program2) : null;
-    const lead = (schedule) => state ? [state, schedule].filter(Boolean).join(" · ") : capitalized(schedule);
-    const [first = ""] = program2.schedule.split(/[;,]/);
-    return fittings(lead(program2.schedule), lead(first.trim()));
-  }
-  function holdsEveryWord(find, ...texts) {
-    const words = find.toLocaleLowerCase().split(/\s+/).filter(Boolean);
-    const text = texts.join("\n").toLocaleLowerCase();
-    return words.every((word) => text.includes(word));
-  }
-  function programsShown(reading, filter) {
-    const computers = new Map(reading.computers.map((computer) => [computer.id, computer]));
-    const holds = (...texts) => holdsEveryWord(filter, ...texts);
-    const byId = new Map(
-      reading.programs.filter(
-        (program2) => holds(
-          program2.name,
-          program2.purpose,
-          program2.project,
-          program2.schedule,
-          program2.command,
-          computers.get(program2.computer ?? "")?.name
-        )
-      ).map((program2) => [program2.id, program2])
-    );
-    const inGroups = reading.groups.map((group) => ({
-      group,
-      programs: group.programs.flatMap((id) => byId.get(id) ?? [])
-    }));
-    return {
-      unread: reading.computers.filter((computer) => computer.error && holds(computer.name)),
-      look: inGroups.flatMap(({ programs }) => programs.filter((p) => p.problems.length > 0)),
-      groups: inGroups.map(({ group, programs }) => ({
-        id: group.id,
-        name: group.name,
-        programs: programs.filter((program2) => program2.problems.length === 0),
-        cannotRead: filter.trim() ? void 0 : computers.get(group.id)?.cannot_read ?? void 0
-      })).filter((group) => group.programs.length > 0)
-    };
-  }
-  function partsWords(program2, reading) {
-    return program2.parts.map((part) => {
-      const line = `${part.key.slice(part.key.indexOf(":") + 1)}: ${part.result}`;
-      const elsewhere = part.computer === program2.computer ? null : reading.computers.find((computer) => computer.id === part.computer)?.name;
-      return elsewhere ? `${line} (${elsewhere})` : line;
-    }).join("\n");
   }
   function namedProjectAccount(account, where) {
     const named = settingsProjectsAccountsName({
@@ -34017,19 +33947,19 @@ ${AUTOMATION_SHEET_WORDS.taskEventPreview}`;
     const row = (rule) => ({
       id: rule.id,
       name: automationRuleTitle(rule),
-      mark: automationNeedsLook(rule) ? "warn" : automationStateTone(rule),
-      lines: automationRowLines(rule)
+      mark: rule.failing ? "warn" : automationStateTone(rule),
+      lines: automationRuleLine(rule).wordings
     });
     const listed = [
       {
         id: "to-look-at",
-        label: settingsAutomationToLookAt(),
-        rows: found.filter(automationNeedsLook).map(row)
+        label: settingsProgramsToLookAt(),
+        rows: found.filter((rule) => rule.failing).map(row)
       },
       {
-        id: "scheduled",
-        label: settingsAutomationScheduled(),
-        rows: found.filter((rule) => !automationNeedsLook(rule)).map(row)
+        id: "rules",
+        label: settingsAutomationRules(),
+        rows: found.filter((rule) => !rule.failing).map(row)
       }
     ].filter((group) => group.rows.length > 0);
     return {
@@ -34460,7 +34390,7 @@ ${file.after}`);
   }
   function runbooksPage(input) {
     const { books, home, find = "" } = input;
-    const row = (book) => withMark({
+    const row = (book) => withMark(book, {
       id: book.id,
       name: book.name,
       description: book.description,
@@ -34491,6 +34421,7 @@ ${file.after}`);
       if (!book.project) continue;
       const group = projects.get(book.project.id) ?? {
         label: settingsRunbooksFromProjectNamed({ project: book.project.name }),
+        project: book.project.name,
         books: []
       };
       group.books.push(book);
@@ -34507,13 +34438,16 @@ ${file.after}`);
       ...[...projects.entries()].map(([id, group]) => ({
         id: `project-${id}`,
         label: group.label,
+        project: group.project,
         books: group.books.map(row)
       }))
     ];
     const [builtinGroup, yoursGroup, ...projectGroups] = groups;
     const listed = [yoursGroup, builtinGroup, ...projectGroups].flatMap((group) => {
       if (!group) return [];
-      const rows = group.books.filter((book) => holdsEveryWord(find, book.name, book.description));
+      const rows = group.books.filter(
+        (book) => holdsEveryWord(find, book.name, book.description, group.project)
+      );
       const kept = rows.length > 0 || group.empty !== void 0 && !find.trim();
       return kept ? [
         {
@@ -34528,19 +34462,21 @@ ${file.after}`);
     return {
       summary: runbooksSummary(books),
       lead: PHONE_SETTINGS_WORDS.runbooksLead,
-      groups,
+      groups: groups.map(({ project: _, ...group }) => group),
       find: settingsRunbooksFind({ count: books.length }),
       listed,
       ...books.length > 0 && listed.every((group) => group.rows.length === 0) ? { noMatch: settingsRunbooksNoMatch() } : {},
       foot: settingsRunbooksFolderRemote({ computer: home })
     };
   }
-  function withMark(book) {
+  function withMark(view, book) {
+    const serves = view.enabled && !view.policyOff && !view.policyBlocked && !view.project?.policyOff;
+    const look = Boolean(view.error || view.policyBlocked);
     return {
       ...book,
-      mark: book.error ? "warn" : book.enabled ? "ok" : "ring",
-      state: book.enabled ? settingsRunbooksStateOn() : settingsRunbooksStateOff(),
-      ...book.enabled ? {} : { end: settingsRunbooksStateOff() }
+      mark: look ? "warn" : serves ? "ok" : "ring",
+      state: serves ? settingsRunbooksOn() : settingsRunbooksOff(),
+      ...look || serves ? {} : { end: settingsRunbooksOff() }
     };
   }
   const programMark = (program2) => program2.problems.length > 0 ? "warn" : program2.running && program2.last_seen === null ? "ok" : "ring";

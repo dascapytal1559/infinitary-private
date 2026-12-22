@@ -9,7 +9,8 @@ import { automationPage, featurePage, featuresPage, runbooksPage } from "./phone
  * Automation and Features read as the desktop's list pages do, Find with the
  * count first, then groups with their counts. The captain set the lines per
  * row: "automation should be two lines", "same as programs, we dont need
- * right-aligned label", "runbooks and features 1 line".
+ * right-aligned label", "runbooks and features 1 line". The task's goal: an
+ * automation's second line is worded as on the desktop.
  */
 
 const NOW = Date.UTC(2026, 11, 21, 22, 0);
@@ -59,15 +60,15 @@ describe("the phone's Automation list", () => {
     expect(page().find).toBe("Find in 4 automations");
   });
 
-  it("gives every row a second line: the reason, else the schedule led by a state other than running", () => {
+  it("gives every row the desktop's second line: the reason, else the schedule led by its state", () => {
     const lines = Object.fromEntries(
       page().listed.flatMap((group) => group.rows.map((row) => [row.id, [row.mark, ...row.lines]])),
     );
     expect(lines).toEqual({
-      photos: ["warn", "Failing · The camera folder was not there", "Failing"],
-      morning: ["ok", "Every day at 8:00 AM"],
-      goodnight: ["idle", "Paused · Every day at 8:00 AM", "Paused"],
-      "wrap-up": ["ring", "Draft · Fridays at 5:00 PM", "Draft"],
+      photos: ["warn", "The camera folder was not there"],
+      morning: ["ok", "Running · Every day at 8:00 AM"],
+      goodnight: ["idle", "Paused · Every day at 8:00 AM"],
+      "wrap-up": ["ring", "Draft · Fridays at 5:00 PM"],
     });
   });
 
@@ -92,7 +93,7 @@ describe("the phone's Automation list", () => {
 
 /**
  * Fixture: three built-in runbooks, one of them off and one an organization
- * keeps off, and none of the person's own, parsed by the published schema.
+ * blocks, and a project's own, parsed by the published schema.
  */
 describe("the phone's Runbooks list", () => {
   const books = [
@@ -113,32 +114,51 @@ describe("the phone's Runbooks list", () => {
       name: "Lessons",
       description: "Teach a subject across days.",
       enabled: false,
-      policyLocked: true,
+      policyBlocked: true,
     },
-  ].map((book) => runbookViewSchema.parse({ ...book, source: "builtin" }));
+  ]
+    .map((book) => runbookViewSchema.parse({ ...book, source: "builtin" }))
+    .concat(
+      runbookViewSchema.parse({
+        id: "release@website",
+        name: "Release",
+        description: "How a release goes out.",
+        enabled: true,
+        project: {
+          id: "website",
+          name: "Website",
+          repository: { id: "website", name: "website" },
+          folder: "release",
+        },
+      }),
+    );
   const page = (find = "") => runbooksPage({ books, home: "Studio Mac", find });
 
   it("puts Yours first, saying where yours appear, then Built in with its count", () => {
     expect(page().listed.map((group) => [group.label, group.count, group.empty])).toEqual([
       ["Yours", "0", "Runbooks you add or make with the first mate appear here."],
       ["Built in", "3", undefined],
+      ["From your projects: Website", "1", undefined],
     ]);
-    expect(page().find).toBe("Find in 3 runbooks");
+    expect(page().find).toBe("Find in 4 runbooks");
   });
 
-  it("ends an off runbook's one line with Off, and marks the one its organization holds", () => {
+  it("ends an off runbook's one line with Off, and marks the one its organization blocks to look at", () => {
     const rows = page().listed[1]?.rows ?? [];
     expect(rows.map((row) => [row.name, row.mark, row.end ?? null, row.state])).toEqual([
       ["Rigor levels", "ok", null, "On"],
       ["Advanced architecture", "ring", "Off", "Off"],
-      ["Lessons", "warn", "Off", "Off"],
+      ["Lessons", "warn", null, "Off"],
     ]);
   });
 
-  it("finds by the words a runbook says, and leaves out the groups Find empties", () => {
+  it("finds by a runbook's words or its project's name, and leaves out the groups Find empties", () => {
     expect(
       page("flat diagrams").listed.map((group) => [group.label, group.rows.map((row) => row.id)]),
     ).toEqual([["Built in", ["advanced-architecture"]]]);
+    expect(page("website").listed.flatMap((group) => group.rows.map((row) => row.id))).toEqual([
+      "release@website",
+    ]);
     expect(page("harvest").noMatch).toBe("No runbooks match.");
   });
 });

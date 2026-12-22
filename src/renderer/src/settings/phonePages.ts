@@ -54,8 +54,7 @@ import { quotaMicroMeterLook } from "../design/quota/quotaMeterLook";
 import { accountsSummary, awayNote, clockOf, DEVICE_SIGN_INS_WORDS, rowView } from "./accountRows";
 import {
   AUTOMATION_SHEET_WORDS,
-  automationNeedsLook,
-  automationRowLines,
+  automationRuleLine,
   automationStoppedWhen,
   DELIVERY_TONES,
   deliveryNote,
@@ -495,19 +494,20 @@ export function automationPage(input: {
   const row = (rule: AutomationRule): PhoneListRow => ({
     id: rule.id,
     name: automationRuleTitle(rule),
-    mark: automationNeedsLook(rule) ? "warn" : automationStateTone(rule),
-    lines: automationRowLines(rule),
+    mark: rule.failing ? "warn" : automationStateTone(rule),
+    lines: automationRuleLine(rule).wordings,
   });
+  // The desktop's groups (AutomationTab.tsx): the failing rules to look at, then the rest.
   const listed = [
     {
       id: "to-look-at",
-      label: m.settingsAutomationToLookAt(),
-      rows: found.filter(automationNeedsLook).map(row),
+      label: m.settingsProgramsToLookAt(),
+      rows: found.filter((rule) => rule.failing).map(row),
     },
     {
-      id: "scheduled",
-      label: m.settingsAutomationScheduled(),
-      rows: found.filter((rule) => !automationNeedsLook(rule)).map(row),
+      id: "rules",
+      label: m.settingsAutomationRules(),
+      rows: found.filter((rule) => !rule.failing).map(row),
     },
   ].filter((group) => group.rows.length > 0);
   return {
@@ -1268,7 +1268,7 @@ export function runbooksPage(input: {
 }): PhoneRunbooks {
   const { books, home, find = "" } = input;
   const row = (book: RunbookView): PhoneRunbook =>
-    withMark({
+    withMark(book, {
       id: book.id,
       name: book.name,
       description: book.description,
@@ -1303,17 +1303,18 @@ export function runbooksPage(input: {
   const builtin = books.filter((book) => book.source === "builtin");
   // A project's runbook carries no source; it has a group of its project's own.
   const yours = books.filter((book) => book.source !== "builtin" && !book.project);
-  const projects = new Map<string, { label: string; books: RunbookView[] }>();
+  const projects = new Map<string, { label: string; project: string; books: RunbookView[] }>();
   for (const book of books) {
     if (!book.project) continue;
     const group = projects.get(book.project.id) ?? {
       label: m.settingsRunbooksFromProjectNamed({ project: book.project.name }),
+      project: book.project.name,
       books: [],
     };
     group.books.push(book);
     projects.set(book.project.id, group);
   }
-  const groups = [
+  const groups: (PhoneRunbooks["groups"][number] & { project?: string })[] = [
     { id: "builtin", label: m.settingsRunbooksBuiltIn(), books: builtin.map(row) },
     {
       id: "yours",
@@ -1324,13 +1325,17 @@ export function runbooksPage(input: {
     ...[...projects.entries()].map(([id, group]) => ({
       id: `project-${id}`,
       label: group.label,
+      project: group.project,
       books: group.books.map(row),
     })),
   ];
   const [builtinGroup, yoursGroup, ...projectGroups] = groups;
   const listed = [yoursGroup, builtinGroup, ...projectGroups].flatMap((group) => {
     if (!group) return [];
-    const rows = group.books.filter((book) => holdsEveryWord(find, book.name, book.description));
+    // Find reads what the desktop's does: the name, the description and the project's name.
+    const rows = group.books.filter((book) =>
+      holdsEveryWord(find, book.name, book.description, group.project),
+    );
     // Yours says where yours appear while you have none, unless Find is what empties it.
     const kept = rows.length > 0 || (group.empty !== undefined && !find.trim());
     return kept
@@ -1348,7 +1353,7 @@ export function runbooksPage(input: {
   return {
     summary: runbooksSummary(books),
     lead: PHONE_SETTINGS_WORDS.runbooksLead,
-    groups,
+    groups: groups.map(({ project: _, ...group }) => group),
     find: m.settingsRunbooksFind({ count: books.length }),
     listed,
     ...(books.length > 0 && listed.every((group) => group.rows.length === 0)
@@ -1358,13 +1363,22 @@ export function runbooksPage(input: {
   };
 }
 
-/** A runbook's mark and state words, from what its row says: an error or policy line is a reason to look at it. */
-function withMark(book: Omit<PhoneRunbook, "mark" | "state" | "end">): PhoneRunbook {
+/**
+ * A runbook's mark and state words, by the desktop's rule (RunbooksTab.tsx): one with an error or a policy that
+ * blocks it is to look at, one that serves is on, and any other is off, with Off at its row's end.
+ */
+function withMark(
+  view: RunbookView,
+  book: Omit<PhoneRunbook, "mark" | "state" | "end">,
+): PhoneRunbook {
+  const serves =
+    view.enabled && !view.policyOff && !view.policyBlocked && !view.project?.policyOff;
+  const look = Boolean(view.error || view.policyBlocked);
   return {
     ...book,
-    mark: book.error ? "warn" : book.enabled ? "ok" : "ring",
-    state: book.enabled ? m.settingsRunbooksStateOn() : m.settingsRunbooksStateOff(),
-    ...(book.enabled ? {} : { end: m.settingsRunbooksStateOff() }),
+    mark: look ? "warn" : serves ? "ok" : "ring",
+    state: serves ? m.settingsRunbooksOn() : m.settingsRunbooksOff(),
+    ...(look || serves ? {} : { end: m.settingsRunbooksOff() }),
   };
 }
 

@@ -17,6 +17,7 @@ import {
   automationZoneWords,
 } from "@shared/automationWords";
 import * as m from "@shared/i18n/messages.generated";
+import { capitalized, fittings } from "./programsWords";
 
 /**
  * The form conversions and the sheet's own words of Settings → Automation
@@ -496,39 +497,34 @@ export function automationStoppedWhen(rule: Pick<AutomationRule, "stoppedBy">): 
     : AUTOMATION_SHEET_WORDS.stoppedWhen;
 }
 
-/**
- * A rule a person should look at: every look fails, its integration has to be
- * picked again, or a change to its files waits for Apply.
- */
-export function automationNeedsLook(
-  rule: Pick<AutomationRule, "failing" | "stopped" | "pending">,
-): boolean {
-  return Boolean(rule.failing || rule.stopped || rule.pending);
-}
+/** Its schedule, alone: a stopped rule says what it waits for instead. */
+export const automationScheduleWords = (
+  rule: Pick<AutomationRule, "stopped" | "stoppedBy" | "spec" | "when">,
+) =>
+  rule.stopped ? automationStoppedWhen(rule) : automationWhenWords(rule.spec, rule.when);
 
 /**
- * A rule's second line in a list, longest wording first, for a row that shows
- * the first that fits (INF-489's plan, "Lines per row"): the reason on a rule
- * to look at, else its schedule, led by its state unless it is running.
+ * A rule's second line in a list, in wordings from the longest, for a row that
+ * shows the first that fits: why a failing one gets nothing new, else its
+ * schedule led by its state. The shorter wordings keep the schedule's first
+ * time of day, and the reason's first sentence. The desktop's list and the
+ * phone's both read it.
  */
-export function automationRowLines(
-  rule: Pick<
-    AutomationRule,
-    "state" | "failing" | "stopped" | "stoppedBy" | "pending" | "spec" | "when"
-  >,
-): string[] {
+export function automationRuleLine(
+  rule: Pick<AutomationRule, "state" | "failing" | "stopped" | "stoppedBy" | "spec" | "when">,
+): { wordings: string[]; look?: true } {
   if (rule.failing) {
-    const state = automationStateWords(rule);
-    // A reason the integration answered can run to several lines; the row keeps one.
-    const reason = rule.failing.reason.replace(/\s+/g, " ").trim();
-    return reason ? [`${state} · ${reason}`, state] : [state];
+    const reason = capitalized(rule.failing.reason.trim());
+    const [first = reason] = reason.split(/(?<=[.!?。])\s+/u);
+    return { wordings: fittings(reason, first), look: true };
   }
-  if (rule.stopped) return [automationStoppedWhen(rule)];
-  if (rule.pending) return [m.settingsAutomationChangeWaiting()];
-  const when = automationWhenWords(rule.spec, rule.when);
-  if (rule.state === "enabled") return [when];
-  const state = automationStateWords(rule);
-  return [`${state} · ${when}`, state];
+  const led = (schedule: string) => `${automationStateWords(rule)} · ${schedule}`;
+  const spec = rule.spec;
+  const first =
+    !rule.stopped && (spec.kind === "daily" || spec.kind === "weekly") && spec.alsoAt?.length
+      ? automationWhenWords({ ...spec, alsoAt: [] })
+      : automationScheduleWords(rule);
+  return { wordings: fittings(led(automationScheduleWords(rule)), led(first)) };
 }
 
 /** What an event rule listens for, as its integration declares it: its words, cadence and filters. */

@@ -1305,8 +1305,8 @@ Automation, Runbooks, Features and Programs read alike (INF-489's approved plan,
 `phonePages.ts` words every row, group and count (`automationPage`, `runbooksPage`, `featuresPage`), and Find keeps the entries holding every word typed, as `holdsEveryWord` reads them for Programs too.
 A row's mark is a diamond on an entry to look at and otherwise its status dot; the row presses nothing but its page, which holds the entry's switch, action or star.
 
-Automation's rows are always two lines: the name, then the schedule (`automationRowLines`, which the desktop's list reads too), led by the state where it is not on (Paused, Draft, Done), and on a failing rule its state and reason in the warning color.
-A rule to look at, one failing, stopped or waiting for Apply, sits first under To look at; the rest sit under Schedules and events.
+Automation's rows are always two lines: the name, then the desktop list's own second line (`automationRuleLine`, which `AutomationTab.tsx` reads too), the schedule led by the state, or on a failing rule its reason in the warning color, each in the longest of its wordings that fits.
+A failing rule sits first under To look at; the rest sit under Schedules and events, as on the desktop.
 Pause all sits under the list, asks once and names how many it pauses.
 A rule's page holds its one action, Pause, Resume, Apply, or Turn on… on a draft; Pause, Resume and Pause all are the computer's own actions (`inf:automation:state`, `inf:automation:pause-all`).
 A row opens the rule: its name, state, schedule, what an event rule listens to alone (its filters) and waits for (Only if), what it starts when it starts a task (`startTaskFacts`; `docs/automation.md`, "A rule that starts a task"), project, its next run while it is on, the prompt as the first mate gets it, and its runs, each with what it led to and the prompt as sent.
@@ -1327,7 +1327,7 @@ Choosing an amount of its own for the cost limit uncovers the amount at the page
 An iPhone types the amount on the decimal pad and an iPad on its full keyboard's numbers, since an iPad shows a decimal pad as a popover beside the field and a tap outside a popover only closes it: the first tap on Save would save nothing.
 Adding or removing a project, its folder and where it runs stay on the computer.
 
-Runbooks lists the person's own, the built-in ones, then one group per project whose own files bring runbooks, one line each: its mark and name, with Off at the end of one turned off.
+Runbooks lists the person's own, the built-in ones, then one group per project whose own files bring runbooks, one line each: its mark and name, with Off at the end of one that serves nothing, by the desktop's rule (a runbook with an error or one its organization blocks is to look at instead); Find reads its name, its words and its project's name.
 A runbook's page holds the computer's switch (`inf:settings:runbooks:set`) beside its state, what it is for, a project runbook's repository and commit and what waits on the person, and Apply for a change the person did not merge (`inf:settings:runbooks:apply`; `docs/runbooks.md`, "From a project").
 Writing a runbook and opening its folder stay on the computer.
 

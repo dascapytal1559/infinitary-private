@@ -245,9 +245,9 @@ extension PhoneJourney {
         let pauseAll = app.buttons["automation-pause-all"], find = app.textFields["automation-find"]
         XCTAssertTrue(pauseAll.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertEqual(find.placeholderValue, "Find in 4 automations")
-        settingsShows(settingsPart("automation-scheduled"), "Schedules and events")
+        settingsShows(settingsPart("automation-rules"), "Schedules and events")
         let rows = [
-            (morning, ["Morning summary", "Every day at 8:00 AM"]),
+            (morning, ["Morning summary", "Running · Every day at 8:00 AM"]),
             (weekly, ["Check for outdated packages", "Paused · Mondays at 9:30 AM"]),
             (draft, ["Friday wrap-up", "Draft · Fridays at 4:00 PM"]),
             (once, ["Release notes reminder", "Done · Once, "]),

@@ -23,8 +23,9 @@ import { AutomationSetup } from "./AutomationSetup";
 import { messageOf } from "./automationParts";
 import {
   AUTOMATION_SHEET_WORDS,
+  automationRuleLine,
+  automationScheduleWords,
   automationStoppedNote,
-  automationStoppedWhen,
   blankForm,
   formOf,
 } from "./automationWords";
@@ -39,7 +40,6 @@ import {
   Mark,
   useOpenEntry,
 } from "./ListPage";
-import { capitalized, fittings } from "./programsWords";
 import { useReportOpenItem } from "./reportOnScreen";
 import { SettingError } from "./settingRows";
 
@@ -284,36 +284,12 @@ function markOf(rule: AutomationRule): ListMark {
   return rule.state === "enabled" ? "on" : "off";
 }
 
-/** Its schedule, alone: a stopped rule says what it waits for instead. */
-const scheduleWords = (rule: AutomationRule) =>
-  rule.stopped ? automationStoppedWhen(rule) : automationWhenWords(rule.spec, rule.when);
-
-/**
- * A rule's second line: why a failing one gets nothing new, else its
- * schedule led by its state. The shorter wordings keep the schedule's first
- * time of day, and the reason's first sentence.
- */
-function ruleLine(rule: AutomationRule): ListEntry["line"] {
-  if (rule.failing) {
-    const reason = capitalized(rule.failing.reason.trim());
-    const [first = reason] = reason.split(/(?<=[.!?。])\s+/u);
-    return { wordings: fittings(reason, first), look: true };
-  }
-  const led = (schedule: string) => `${automationStateWords(rule)} · ${schedule}`;
-  const spec = rule.spec;
-  const first =
-    !rule.stopped && (spec.kind === "daily" || spec.kind === "weekly") && spec.alsoAt?.length
-      ? automationWhenWords({ ...spec, alsoAt: [] })
-      : scheduleWords(rule);
-  return { wordings: fittings(led(scheduleWords(rule)), led(first)) };
-}
-
 function ruleEntry(rule: AutomationRule): ListEntry {
   return {
     id: rule.id,
     name: automationRuleTitle(rule),
     mark: markOf(rule),
-    line: ruleLine(rule),
+    line: automationRuleLine(rule),
     attributes: { "data-automation-row": rule.id },
   };
 }
@@ -328,7 +304,7 @@ function nextToRun(rules: readonly AutomationRule[]): ListEntry[] {
       id: rule.id,
       name: automationRuleTitle(rule),
       mark: markOf(rule),
-      line: { wordings: [`${automationNextShort(rule)} · ${scheduleWords(rule)}`] },
+      line: { wordings: [`${automationNextShort(rule)} · ${automationScheduleWords(rule)}`] },
     }));
 }
 
@@ -457,7 +433,7 @@ function Header({
               <span style={{ color: rule.failing ? "var(--danger)" : "var(--fg-1)" }}>
                 {automationStateWords(rule)}
               </span>{" "}
-              · {scheduleWords(rule)}
+              · {automationScheduleWords(rule)}
               {nextFire !== null && (
                 <>
                   {" "}
