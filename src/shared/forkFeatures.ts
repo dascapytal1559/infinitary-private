@@ -55,12 +55,20 @@ export function forkFeaturesByArea(features: ForkFeature[]): [string, ForkFeatur
 /**
  * Settings → Features as the computer answers it to a phone: grouped and
  * ordered here, so the phone draws the desktop's list without its rules.
+ * Given the look's stars, each feature says whether it is starred, by name as
+ * the desktop saves them.
  */
-export function forkFeatureList(page: string = forkPage) {
+export function forkFeatureList(page: string = forkPage, starred?: readonly string[]) {
   return forkFeaturesByArea(listedForkFeatures(page)).map(([area, features]) => ({
     area,
     superseded: area === SUPERSEDED,
-    features: features.map(({ id, name, summary, why }) => ({ id, name, summary, why })),
+    features: features.map(({ id, name, summary, why }) => ({
+      id,
+      name,
+      summary,
+      why,
+      ...(starred ? { starred: starred.includes(name) } : {}),
+    })),
   }));
 }
 

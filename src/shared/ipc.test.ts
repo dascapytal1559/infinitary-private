@@ -704,6 +704,7 @@ describe("ipc contract", () => {
       "inf:forges:sign-in-key",
       "inf:forges:sign-out",
       "inf:fork:features",
+      "inf:fork:star",
       // docs/view.md, Settings on a view: the command owns startup, but Dock stays local.
       "inf:home-login:get",
       "inf:home-login:set",

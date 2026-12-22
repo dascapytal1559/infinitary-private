@@ -1577,15 +1577,19 @@ export function programPage(input: { view: ProgramsView; id: string }): {
 
 /**
  * Settings → Features as the computer answered it. A computer from before a
- * feature's id and why were sent answers neither.
+ * feature's id and why were sent answers neither, and one from before its
+ * stars were sent answers no `starred`.
  */
 type FeatureAreas = (Omit<ForkFeatureArea, "features"> & {
   features: (Pick<ForkFeatureArea["features"][number], "name" | "summary"> &
-    Partial<Pick<ForkFeatureArea["features"][number], "id" | "why">>)[];
+    Partial<Pick<ForkFeatureArea["features"][number], "id" | "why" | "starred">>)[];
 })[];
 
-/** A feature's row: its name alone on one line. Its id is its name where the computer sent none. */
-export type PhoneFeatureRow = { id: string; name: string };
+/**
+ * A feature's row: its name alone on one line, and the computer's star at its
+ * end. Its id is its name where the computer sent none.
+ */
+export type PhoneFeatureRow = { id: string; name: string; starred?: true };
 
 export type PhoneFeatures = {
   /** The Find field's words, with how many features it looks through. */
@@ -1602,7 +1606,11 @@ export function featuresPage(input: { areas: FeatureAreas; find: string }): Phon
   const listed = areas.flatMap((area) => {
     const rows = area.features
       .filter((feature) => holdsEveryWord(find, feature.name, feature.summary, feature.why))
-      .map((feature) => ({ id: feature.id ?? feature.name, name: feature.name }));
+      .map((feature) => ({
+        id: feature.id ?? feature.name,
+        name: feature.name,
+        ...(feature.starred ? { starred: true as const } : {}),
+      }));
     return rows.length > 0
       ? [
           {
@@ -1632,6 +1640,8 @@ export type PhoneFeature = {
   words: string;
   why?: { title: string; words: string };
   ask: { label: string; draft: string };
+  /** Whether the computer stars it; none from a computer that sends no stars, which offers no star to press. */
+  starred?: boolean;
 };
 
 /** Null once the computer's list no longer names it. */
@@ -1660,6 +1670,7 @@ export function featurePage(input: { areas: FeatureAreas; id: string }): {
           label: m.settingsListAskAboutThis(),
           draft: m.settingsProgramsAbout({ name: feature.name }),
         },
+        ...(feature.starred === undefined ? {} : { starred: feature.starred }),
       },
     };
   }

@@ -6,10 +6,10 @@ extension PhoneJourney {
     /// Intelligence (the allowance only), Automation (Pause, Resume, Pause all, and a draft turned on after the
     /// computer's review), Usage (read only), Projects and Runbooks, in the computer's own words, and signing in stays
     /// on the computer. INF-190's approved plan adds Features: the computer's build's FORK.md, superseded rows last,
-    /// with this device's own stars. INF-489's approved plan adds Programs, read only: what there is to look at, then each
-    /// computer's programs, one program's page, Find, Refresh, a read that fails and the computer out of reach. Its final
-    /// rows bring Runbooks, Automation and Features to the same list: Find with its count, groups with counts, and one
-    /// page per entry, which keeps the entry's switch, action or star.
+    /// with the computer's stars (INF-589's design pass, row 39). INF-489's approved plan adds Programs, read only: what
+    /// there is to look at, then each computer's programs, one program's page, Find, Refresh, a read that fails and the
+    /// computer out of reach. Its final rows bring Runbooks, Automation and Features to the same list: Find with its
+    /// count, groups with counts, and one page per entry, which keeps the entry's switch, action or star.
     /// Data: this part's computer starts with four accounts, the allowance readings of three, two projects, a few weeks
     /// of recorded usage, four automations and an installed programs list (tests/helpers/phoneSettings.ts), each written by the app's own writers.
     /// Completion: each page shows what the computer holds; each change asked here is the computer's own afterwards
@@ -550,7 +550,7 @@ extension PhoneJourney {
         XCTAssertTrue(goLive.waitForPresence(timeout: 10), app.debugDescription)
         try await dismissKeyboardForProbe()
 
-        // The stars are the device's own: they are there again when the page opens anew.
+        // The stars are the computer's: they are there again when the page reads them anew.
         try await settingsBackToList()
         tapOnPhone(app.buttons["phone-settings-features"], repeatDiscarded: false)
         XCTAssertTrue(goLive.waitForPresence(timeout: 10), app.debugDescription)

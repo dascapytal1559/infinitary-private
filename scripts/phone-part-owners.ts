@@ -384,7 +384,6 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   // both parts'; each page's own drawing is the settings part's.
   { parts: [...family("settings"), "join-read"], files: [
     "ios/Infinitary/InfinitaryApp/SettingsWords.generated.js",
-    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneForkFeatures.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSettings.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSettingsWords.swift",
   ] },

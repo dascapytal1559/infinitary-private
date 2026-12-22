@@ -34650,7 +34650,11 @@ ${file.after}`);
     const { areas, find } = input;
     const count = areas.reduce((sum, area) => sum + area.features.length, 0);
     const listed = areas.flatMap((area) => {
-      const rows = area.features.filter((feature) => holdsEveryWord(find, feature.name, feature.summary, feature.why)).map((feature) => ({ id: feature.id ?? feature.name, name: feature.name }));
+      const rows = area.features.filter((feature) => holdsEveryWord(find, feature.name, feature.summary, feature.why)).map((feature) => ({
+        id: feature.id ?? feature.name,
+        name: feature.name,
+        ...feature.starred ? { starred: true } : {}
+      }));
       return rows.length > 0 ? [
         {
           id: area.area,
@@ -34687,7 +34691,8 @@ ${file.after}`);
           ask: {
             label: settingsListAskAboutThis(),
             draft: settingsProgramsAbout({ name: feature.name })
-          }
+          },
+          ...feature.starred === void 0 ? {} : { starred: feature.starred }
         }
       };
     }

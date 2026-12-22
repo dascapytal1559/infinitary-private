@@ -285,7 +285,7 @@ struct PhoneSettingsSheet: View {
             }
         case .features:
             if case .feature = detail, let feature = settings.feature {
-                PhoneFeatureView(page: feature, back: back)
+                PhoneFeatureView(page: feature, settings: settings, back: back)
             } else if let page = settings.features {
                 PhoneFeaturesView(page: page, settings: settings, open: { open(.feature($0)) }, back: back)
             }

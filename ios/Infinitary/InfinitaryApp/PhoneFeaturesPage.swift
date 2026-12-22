@@ -2,14 +2,13 @@ import InfinitaryKit
 import SwiftUI
 
 /// Settings → Features on the phone (FORK.md): what the computer's build has that upstream does not, by area as the
-/// desktop draws it, the superseded ones greyed out at the bottom, one line each. A feature opens to its own page with
-/// its words, why the fork has it, and its star, which is this device's own.
+/// desktop draws it, the superseded ones greyed out at the bottom, one line each, with the computer's stars. A feature
+/// opens to its own page with its words, why the fork has it, and its star, which sets the computer's.
 struct PhoneFeaturesView: View {
     let page: PhoneFeaturesPage
     let settings: PhoneSettings
     let open: (String) -> Void
     let back: () -> Void
-    @State private var starred = PhoneForkStars.saved()
 
     var body: some View {
         PhoneListPage(name: "fork", entry: "fork-feature", find: page.find,
@@ -20,30 +19,33 @@ struct PhoneFeaturesView: View {
                 Text(feature.name).font(PhoneFont.body).foregroundStyle(quiet ? PhoneTheme.muted : PhoneTheme.text)
                     .lineLimit(1)
                 Spacer(minLength: PhoneTheme.space2)
-                if starred.contains(feature.name) {
+                if feature.starred == true {
                     PhoneSymbol.starred.image.resizable().frame(width: 14, height: 14).foregroundStyle(PhoneTheme.accent)
                         .accessibilityLabel(PhoneMessages.settingsForkStarred())
                 }
             }
             .modifier(PhoneForkWords())
         }
-        // A star set on a feature's page shows here once the list is back.
-        .onAppear { starred = PhoneForkStars.saved() }
     }
 }
 
 /// One feature: its area, what it does and why the fork has it, in FORK.md's own words. Asking the first mate about it
-/// and starring it are the page's choices.
+/// and starring it are the page's choices; a computer that sends no stars offers no star.
 struct PhoneFeatureView: View {
     let page: PhoneFeaturePage
+    let settings: PhoneSettings
     let back: () -> Void
-    @State private var starred = PhoneForkStars.saved()
     @Environment(PhoneMessageContext.self) private var messageContext
 
-    private var on: Bool { starred.contains(page.title) }
+    private var on: Bool { page.starred == true }
+    private var busy: Bool { !settings.canChange || settings.changing.contains(page.id) }
+
+    private var stops: [PhoneStop] {
+        [PhoneStop(id: "ask", press: ask)] + (page.starred == nil ? [] : [PhoneStop(id: "star", press: toggle)])
+    }
 
     var body: some View {
-        PhoneStopsPage(stops: [PhoneStop(id: "ask", press: ask), PhoneStop(id: "star", press: toggle)], back: back) { ring in
+        PhoneStopsPage(stops: stops, back: back) { ring in
             VStack(alignment: .leading, spacing: PhoneTheme.space2) {
                 PhonePageName(page.title)
                 Text(page.state).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
@@ -64,22 +66,28 @@ struct PhoneFeatureView: View {
             PhoneChoiceRow {
                 Button(page.ask.label, action: ask).buttonStyle(PhoneChoiceStyle(.secondary))
                     .phoneStop("ask", ring).accessibilityIdentifier("fork-feature-ask")
-                Button(action: toggle) {
-                    (on ? PhoneSymbol.starred : .star).image.resizable().frame(width: 18, height: 18)
-                        .foregroundStyle(on ? PhoneTheme.accent : PhoneTheme.secondary)
-                        .frame(width: 44, height: 44).contentShape(Rectangle())
+                if page.starred != nil {
+                    Button(action: toggle) {
+                        (on ? PhoneSymbol.starred : .star).image.resizable().frame(width: 18, height: 18)
+                            .foregroundStyle(on ? PhoneTheme.accent : PhoneTheme.secondary)
+                            .frame(width: 44, height: 44).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain).disabled(busy).phoneStop("star", ring)
+                    .accessibilityLabel(on ? PhoneMessages.settingsForkUnstar(name: page.title) : PhoneMessages.settingsForkStar(name: page.title))
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                    .accessibilityIdentifier("fork-star-\(page.title)")
                 }
-                .buttonStyle(.plain).phoneStop("star", ring)
-                .accessibilityLabel(on ? PhoneMessages.settingsForkUnstar(name: page.title) : PhoneMessages.settingsForkStar(name: page.title))
-                .accessibilityAddTraits(on ? .isSelected : [])
-                .accessibilityIdentifier("fork-star-\(page.title)")
             }
+            PhoneProblemLine(problem: settings.problem)
         }
     }
 
     private func ask() { messageContext.draft = page.ask.draft }
 
-    private func toggle() { starred = PhoneForkStars.toggle(page.title) }
+    private func toggle() {
+        guard !busy else { return }
+        Task { await settings.setStar(page, on: !on) }
+    }
 
     /// `code` spans are the only markup FORK.md's sentences keep.
     static func sentence(_ words: String) -> AttributedString {

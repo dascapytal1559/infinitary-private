@@ -60,6 +60,25 @@ import {
 import { type ChannelDeclaration, okSchema } from "./common";
 import { runbookFolderRequestSchema } from "./ownWindow";
 
+/** Settings → Features as the computer answers it to a phone, by area (FORK.md). */
+const forkFeatureListSchema = z.array(
+  z.object({
+    area: z.string(),
+    superseded: z.boolean(),
+    features: z.array(
+      z.object({
+        // The row's id and why the fork has it (`fork-feature-pages.md`).
+        id: z.string().optional(),
+        name: z.string(),
+        summary: z.string(),
+        why: z.string().optional(),
+        // Whether the look stars it (`fork-stars-from-the-computer.md`).
+        starred: z.boolean().optional(),
+      }),
+    ),
+  }),
+);
+
 /** Projects and the window's settings: look, layout, panels, sharing, dictation, runbooks and notifications. */
 export const settingsChannels = {
   // The first mate's computer's administrator policy, for Settings' rows Set
@@ -390,21 +409,16 @@ export const settingsChannels = {
     surface: "core",
     reach: "views",
     request: z.tuple([]),
-    response: z.array(
-      z.object({
-        area: z.string(),
-        superseded: z.boolean(),
-        features: z.array(
-          z.object({
-            // The row's id and why the fork has it (`fork-feature-pages.md`).
-            id: z.string().optional(),
-            name: z.string(),
-            summary: z.string(),
-            why: z.string().optional(),
-          }),
-        ),
-      }),
-    ),
+    response: forkFeatureListSchema,
+  },
+  // Stars or unstars one feature by name in the look, as Settings → Features
+  // does on the computer, and answers the list again (`fork-stars-from-the-computer.md`).
+  "inf:fork:star": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string(), z.boolean()]),
+    response: forkFeatureListSchema,
   },
   // The fork's own read: Settings → Programs (docs/programs-list.md).
   "inf:programs:list": {
