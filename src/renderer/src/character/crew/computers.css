@@ -14,6 +14,31 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* A name in its cluster's middle sits under the computer's picture, the pair
+   centred on the seat, so the counter-scale keeps that middle where it is. */
+.fm-computer-name[data-centered] {
+  transform-origin: 50% 50%;
+}
+.fm-computer-picture {
+  display: block;
+  margin: 0 auto var(--space-1);
+  fill: none;
+  stroke: var(--fg-3);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.fm-computer-picture-corner {
+  fill: var(--fg-3);
+  stroke: none;
+}
+.fm-computer-picture-light {
+  fill: var(--accent);
+  stroke: none;
+}
+.fm-computer-name[data-computer-reachable="false"] .fm-computer-picture {
+  opacity: 0.45;
+}
 .fm-computer-name .fm-computer-unreachable {
   color: var(--warn);
 }

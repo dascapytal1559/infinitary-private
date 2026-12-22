@@ -108,8 +108,8 @@ A crewmate whose task closes while its spark is still flying leaves on the frame
 
 With more than one configured work computer, the home stage keeps the home formation as it is and seats every other computer's crew beside it (the captain's FI3-1519 plan, 2026-10-10, built on the captain's FI3-1406 Home constellation).
 The home cluster contains the one first mate; each other computer's crew use an invisible local center.
-Spacing, local motion and quiet machine names establish the clusters, without plates, outlines, center markers or crew counts.
-A cluster shows its machine name only while it has crew and a computer other than home on the page has crew; an empty cluster never shows one (`ComputerOrbits.labeled`).
+Spacing, local motion and quiet machine names establish the clusters, without plates, outlines or crew counts.
+A cluster shows its machine name only while it has crew and a computer other than home on the page has crew; an empty cluster never shows one, and the first mate's computer never shows its own (`ComputerOrbits.labeled`; the captain on INF-678: "We don't need that label for this computer").
 The home orbit keeps its original owner, radius, glyph size, motion, expressions, crew labels and height-fit transform in every scene, including multiple computers.
 The first mate stays at its original 300 px size.
 
@@ -124,7 +124,9 @@ A cluster keeps its wing while it has crew, on another page too, so Next compute
 A wing stands beyond the home formation's edge - its outer occupied orbit or galaxy rim, plus half a glyph - by a 40 px gap plus its widest cluster's radius, and stacked clusters keep that gap plus room for a name between them.
 A computer with no crew keeps no seat, so the others close up; its first crewmate seats it.
 A seat glides on a spring when the formations around it grow or shrink (each of home's first 24 crew moves both wings about 4.6 px out), a new seat appears in place, and reduced motion settles seats at once.
-A computer's name sits 20 px under its cluster's edge and follows its seat; a project's group shows its sun instead ("Project suns" below).
+A computer's name stands in its cluster's middle under a small wireframe computer, 44 by 23 px, drawn in the name's quiet color with a dot of accent light (`ComputerPicture`), so its crew orbit something (the captain on INF-678: "It just feels odd that it circles nothing"); both follow the seat at every scene scale, and an away computer's picture dims.
+The iPhone, iPad and Android scenes keep each name under its cluster and the first mate's computer's name (the captain: "just desktop").
+A project's group shows its sun in its middle instead, and its name 20 px under its edge ("Project suns" below).
 
 **The crew layer is the window.**
 With one computer or several, the two crew canvases grow to the window's width and to its height less the room the activity line and the input keep (`sceneBox` in `CrewOrbit.tsx`), centered on the first mate and never smaller than the home formation's 560 px square or than the scene reaches; they already lie under the rails, their panels, the cards and the message box, and nothing in the app moves or resizes for them.
@@ -295,8 +297,8 @@ By computer and project (the captain's Design C on INF-675: computer wings with 
 - A crewmate on another computer sits in that computer's group for its project, `project:` and the JSON pair of the project's and the computer's ids (`projectGroupOn`), so a project on two computers has a group, and a sun, on each.
 - Each other computer's groups share one seat, its wing: a small ring of their own on the crew's plane that turns as an organization's does, left or right beyond the ring round the first mate, by the same rule as a computer's cluster By computer (`sidesOf`), stacked within a side.
   The ring round the first mate keeps each side the room its widest wing takes (`SeatRoom.aside`), so the whole scene still fits the room.
-  A wing of two or more groups draws its ring's line (`computerRings`), and the computer's name stands under its lowest reach, `wing:` and the computer's id; the first mate's computer's name stands under its ring while any wing shows.
-- An away computer's crew keep its frozen group, dimmed, in its wing, which is named for it with the away word.
+  A wing of two or more groups draws its ring's line (`computerRings`), and the computer's picture and name stand in its middle, `wing:` and the computer's id; a wing of one project group seats it in the middle, where its sun stands, so the name goes 20 px under its reach; the first mate's computer has no name.
+- An away computer's crew keep its frozen group, dimmed, round its picture in its wing, which is named for it with the away word.
 - The page controls read Previous computers and Next computers; a page holds five seats on the ring round the first mate and five wings.
 - Resting on a crewmate lights its project on every computer (`restedLight` without `computerOf`), and each sun eases its own light (`sun:` and its group).
 - Resting on a sun, or focusing it, joins it to the same project's sun on each other computer with a dashed arc in the wire accent at 0.72 opacity, one screen pixel wide, its middle lifted by 0.22 of the distance (`twinsOf`, `paintTwinArcs`); nothing joins them otherwise.

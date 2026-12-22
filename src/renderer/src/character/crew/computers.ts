@@ -106,6 +106,13 @@ export type ComputerCluster = {
   x: number;
   y: number;
   labelY: number;
+  /**
+   * Whether the name stands in the middle of the cluster, under the
+   * computer's picture, so its crew orbit something (the captain's ask on
+   * INF-678): a computer's own cluster, or a wing whose groups ring an empty
+   * middle. `labelY` is then the middle; otherwise the name's top, under it.
+   */
+  centered?: true;
   /** The cluster's outer orbit as painted, px. */
   radius: number;
   /** How near the viewer its place on the projects' ring is, 0..1, and the light its crew keep there (./seatGlide.ts). */
@@ -340,6 +347,7 @@ export class ComputerOrbits extends CrewOrbit {
       if (old) {
         delete old.frozen;
         delete old.lastFrame;
+        delete old.lastCenter;
       }
     }
     this.owners.set(id, after);
@@ -349,6 +357,7 @@ export class ComputerOrbits extends CrewOrbit {
       const next = this.local(after);
       delete next.frozen;
       delete next.lastFrame;
+      delete next.lastCenter;
       next.model.spawn(id, status ?? "idle", next.time, settled, this.tiers.get(id), wait);
     }
   }
@@ -876,66 +885,64 @@ export class ComputerOrbits extends CrewOrbit {
     const out: ComputerCluster[] = [];
     if (home) {
       const radius = ringedFormationRadius(super.present().length, crewMotion.firstMate.ring);
-      // By computer and project the first mate's computer's name sits under
-      // its whole ring of projects, as each wing's sits under its own.
-      const ring = this.split && this.path ? this.path.down.x * RING_REACH.y : 0;
-      const labelY = Math.max(224, ring + this.ringWidest() + CLUSTER_LAYOUT.labelPx);
-      out.push({ ...home, x: 0, y: 0, labelY, radius, near: 0.5, light: 1 });
+      out.push({ ...home, x: 0, y: 0, labelY: 224, radius, near: 0.5, light: 1 });
     }
     for (const peer of peers) {
       const seat = this.seats.get(peer.id);
       if (!seat) continue;
       const place = seat.glide.place(this.turned);
+      // A project group's middle holds its sun, and its name goes under it.
+      const computer = !peer.id.startsWith(PROJECT_GROUP);
       out.push({
         ...peer,
         ...place,
-        labelY: place.y + seat.radius + CLUSTER_LAYOUT.labelPx,
+        labelY: computer ? place.y : place.y + seat.radius + CLUSTER_LAYOUT.labelPx,
+        ...(computer ? { centered: true as const } : {}),
         radius: seat.radius,
       });
     }
     for (const [id, seat] of this.organizationSeats) {
       if (!seat.wing) continue;
       const place = seat.glide.place(this.turned);
-      const ring = seat.sizes.ring.x;
       const reach = seat.sizes.reach.x;
+      // A wing of one project group seats it in the middle, where its sun
+      // stands, so the name goes under the lowest that group reaches; the
+      // computer's own group (crew away) has no sun, so its name stays there.
+      const ringed =
+        seat.members.length > 1 || !seat.members.some((id) => id.startsWith(PROJECT_GROUP));
       out.push({
         id,
         name: seat.name,
         ...seat.wing,
         ...place,
-        // Under the lowest a member reaches as the ring turns: its ring's
-        // lowest point, then the widest member's formation below it.
-        labelY: place.y + ring * RING_REACH.y + (reach - ring) + CLUSTER_LAYOUT.labelPx,
+        labelY: ringed ? place.y : place.y + reach + CLUSTER_LAYOUT.labelPx,
+        ...(ringed ? { centered: true as const } : {}),
         radius: reach,
         light: 1,
       });
     }
     return out;
   }
-  /** The widest project group seated on the ring round the first mate, px. */
-  private ringWidest(): number {
-    let widest = 0;
-    for (const [id, seat] of this.seats)
-      if (id.startsWith(PROJECT_GROUP) && groupParts(id).computer === HOME_COMPUTER)
-        widest = Math.max(widest, seat.radius);
-    return widest;
-  }
-  /** The clusters that show their name: only those with crew on this page
-   * and a name, and none while home's are the only crew. */
+  /**
+   * The clusters that show their name: only those with crew on this page
+   * and a name, and none while home's are the only crew. The first mate's
+   * computer shows no name of its own (the captain's ask on INF-678), only By
+   * project the middle project's.
+   */
   labeled(): ComputerCluster[] {
     const crewed = new Set(this.present().map((id) => this.groupOf(id)));
     const clusters = this.clusters();
-    if (this.split) {
-      // A wing has no crew of its own, its groups do; the first mate's
-      // computer's name shows only beside another's.
-      const wings = clusters.filter((cluster) => cluster.id.startsWith(WING));
-      const groups = clusters.filter(
-        (cluster) => cluster.id.startsWith(PROJECT_GROUP) && crewed.has(cluster.id),
+    if (this.split)
+      // A wing has no crew of its own, its groups do.
+      return clusters.filter(
+        (cluster) =>
+          cluster.id.startsWith(WING) ||
+          (cluster.id.startsWith(PROJECT_GROUP) && crewed.has(cluster.id)),
       );
-      const home = clusters.filter((cluster) => cluster.id === HOME_COMPUTER);
-      return [...(wings.length > 0 ? home : []), ...groups, ...wings];
-    }
-    const named = clusters.filter((cluster) => crewed.has(cluster.id) && cluster.name);
+    const named = clusters.filter(
+      (cluster) =>
+        crewed.has(cluster.id) && cluster.name && (cluster.id !== HOME_COMPUTER || this.byProject),
+    );
     return named.some((cluster) => cluster.id !== HOME_COMPUTER) ? named : [];
   }
   /** The project groups that show their sun, each at its seat as it stands. */

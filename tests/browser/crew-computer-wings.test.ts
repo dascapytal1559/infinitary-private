@@ -1,4 +1,4 @@
-import type { DeviceView } from "@shared/devices";
+import { awayWord, type DeviceView } from "@shared/devices";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { fakeBridge } from "./bridge";
@@ -9,8 +9,12 @@ import { openSize, openWindow } from "./window";
  * INF-675's Design C, as the captain approved it: Settings → Appearance's
  * Group crew animation gains By computer and project, and choosing it, here
  * from the keyboard, seats the other computer's crew in a wing named for that
- * computer, with a sun for each project on each computer that runs it
- * (docs/crew-orbits.md, "By computer and project").
+ * computer, with a sun for each project on each computer that runs it;
+ * resting on a sun keeps both of its project's suns lit and dims the rest,
+ * and an away computer keeps its wing, named with the away word
+ * (docs/crew-orbits.md, "By computer and project"). The captain's ask on
+ * INF-678: each computer's name stands in the middle of its orbit with a
+ * picture of a computer, and the first mate's computer has no name.
  */
 
 const MINI: DeviceView = {
@@ -41,17 +45,29 @@ const crew = [
 
 const named = (id: string) =>
   document.querySelector<HTMLElement>(`[data-computer-cluster="${id}"]`)?.textContent ?? null;
+const clusterIds = () =>
+  [...document.querySelectorAll<HTMLElement>("[data-computer-cluster]")].map(
+    (cluster) => cluster.dataset.computerCluster,
+  );
+const pictured = (id: string) =>
+  document.querySelector(`[data-computer-cluster="${id}"][data-centered] svg`) !== null;
 const sunsOf = (key: string) =>
   [...document.querySelectorAll<HTMLElement>("[data-project-sun]")]
     .filter((sun) => sun.textContent === key)
     .map((sun) => sun.dataset.computerCluster);
+const sunsNamed = (key: string) =>
+  [...document.querySelectorAll<HTMLElement>("[data-project-sun]")].filter(
+    (sun) => sun.textContent === key,
+  );
+const light = (sun: HTMLElement) => Number(sun.style.opacity || 1);
 
 test("choosing By computer and project from the keyboard seats the Mac mini's crew in its own named wing, with a sun for each project on each computer", async () => {
   const home = subscribed(
     await seededHome({ grouping: "computer", deviceId: "mini", projects, crew }),
   );
   const bridge = fakeBridge(home);
-  bridge.answer("inf:devices:list", () => [MINI]);
+  let listed = [MINI];
+  bridge.answer("inf:devices:list", () => listed);
   // The first mate's computer keeps what the window saves (src/core/storage/settingsStore.test.ts owns that).
   bridge.answer("inf:settings:appearance:set", (look) => look);
   await openSize();
@@ -63,6 +79,8 @@ test("choosing By computer and project from the keyboard seats the Mac mini's cr
     .poll(() => named("mini"), { message: "the Mac mini's cluster", timeout: 30_000 })
     .toBe("Mac mini");
   expect(sunsOf("WEB"), "by computer, no project has a sun").toEqual([]);
+  expect(clusterIds(), "only the Mac mini is named").toEqual(["mini"]);
+  expect(pictured("mini"), "the Mac mini's name stands under its picture").toBe(true);
 
   await userEvent.click(page.getByRole("button", { name: "Settings", exact: true }));
   await userEvent.click(page.getByRole("tab", { name: "Appearance", exact: true }));
@@ -86,8 +104,28 @@ test("choosing By computer and project from the keyboard seats the Mac mini's cr
     .poll(() => named("wing:mini"), { message: "the Mac mini's wing", timeout: 10_000 })
     .toBe("Mac mini");
   expect(named("mini"), "the Mac mini's own cluster is gone").toBeNull();
+  expect(pictured("wing:mini"), "its wing rings its picture").toBe(true);
   await expect.poll(() => sunsOf("WEB").length).toBe(2);
   expect(new Set(sunsOf("WEB")).size, "one Website sun on each computer").toBe(2);
   expect(sunsOf("DOC"), "Docs runs only on the Mac mini").toHaveLength(1);
   expect(sunsOf("SHP"), "Shop runs only here").toEqual(["project:proj-repo-shop"]);
+
+  // A focused sun rests as a pointed one does (tests/browser/crew-project-rest.test.ts owns reaching it by Tab).
+  sunsNamed("WEB")[0]?.focus();
+  await expect
+    .poll(() => ({
+      website: sunsNamed("WEB").map(light),
+      others: [...sunsNamed("SHP"), ...sunsNamed("DOC")].every((sun) => light(sun) < 1),
+    }))
+    .toEqual({ website: [1, 1], others: true });
+  (document.activeElement as HTMLElement).blur();
+
+  listed = [{ ...MINI, inReach: false }];
+  bridge.push("inf:devices", listed);
+  const wing = () => document.querySelector<HTMLElement>('[data-computer-cluster="wing:mini"]');
+  await expect
+    .poll(() => wing()?.getAttribute("data-computer-reachable"), { message: "the wing is away" })
+    .toBe("false");
+  expect(wing()?.textContent?.toLowerCase()).toContain(awayWord(false).toLowerCase());
+  expect(pictured("wing:mini"), "the away wing keeps its picture").toBe(true);
 });

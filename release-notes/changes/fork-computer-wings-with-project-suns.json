@@ -4,7 +4,7 @@
       "id": "fork-computer-wings-with-project-suns",
       "kind": "feature",
       "title": "Computer wings with project suns",
-      "body": "Group crew animation in Settings → Appearance has By computer and project on the desktop: each other computer's crew sit in a wing of their own, grouped by project with a sun for each, and resting on a sun joins it to the same project's sun on another computer.",
+      "body": "Group crew animation in Settings → Appearance has By computer and project on the desktop: each other computer's crew sit in a wing of their own, grouped by project with a sun for each, and resting on a sun joins it to the same project's sun on another computer. Each other computer's crew now orbit a small picture of a computer with its name in the middle, and the first mate's computer shows no name.",
       "area": "fork",
       "noPicture": "A fork build's note shows no pictures.",
       "noDocsSite": "This fork publishes no help site.",

@@ -656,7 +656,10 @@ describe("the multi-computer stage (FI3-1519)", () => {
       2 * remoteRadius(6) + gap + CLUSTER_LAYOUT.stackPx,
       6,
     );
-    expect(by.a?.labelY).toBeCloseTo((by.a?.y ?? 0) + remoteRadius(6) + CLUSTER_LAYOUT.labelPx, 6);
+    // The captain's ask on INF-678: each computer's name in the middle of its
+    // orbit, under its picture, and no name for the first mate's computer.
+    expect(by.a).toMatchObject({ centered: true, labelY: by.a?.y });
+    expect(model.labeled().map((c) => c.id)).toEqual(["a", "b", "c"]);
     for (const c of frame.crew.filter((c) => c.computerId !== HOME_COMPUTER))
       expect(Math.hypot(c.x, c.y)).toBeGreaterThanOrEqual(homeEdge + gap - 1);
     // The scene reaches as far as its widest wing and its lowest cluster, clear air included.

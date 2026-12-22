@@ -977,7 +977,6 @@ describe("the stage grouped by computer and then project", () => {
         .sort(byId),
     ).toEqual(
       [
-        [HOME_COMPUTER, "This computer"],
         ["project:website", "website"],
         ["project:shop", "shop"],
         [STUDIO_WEB, "website"],
@@ -991,6 +990,8 @@ describe("the stage grouped by computer and then project", () => {
       return found;
     };
     const wing = at("wing:studio");
+    // The captain's ask on INF-678: the computer's name in the middle of its orbit.
+    expect(wing).toMatchObject({ centered: true, labelY: wing.y });
     const ringReach = Math.max(
       ...["project:website", "project:shop"].map((id) => Math.abs(at(id).x) + at(id).radius),
     );
@@ -1039,6 +1040,28 @@ describe("the stage grouped by computer and then project", () => {
       reachable: false,
     });
     expect(frame.crew.find((c) => c.id === "web-away")).toMatchObject({ activityUnknown: true });
+  });
+
+  // The captain's ask on INF-678 puts the computer's picture in its wing's
+  // middle for the crew to orbit; a computer leaving reach once drew its
+  // frozen crew where the group last stood by computer, far from its wing.
+  it("freezes a computer's crew round its wing's middle when it leaves reach", () => {
+    const model = stage(["web-home", "web-studio", "shop-studio"], null, byComputerProject());
+    for (let t = 16; t < 2000; t += 16) model.update(t, false);
+    model.configure([device("studio", { inReach: false }), device("away-mac", { inReach: false })]);
+    let frame = model.update(2000, false);
+    for (let t = 2016; t < 4000; t += 16) frame = model.update(t, false);
+    const wing = model.labeled().find((c) => c.id === "wing:studio");
+    expect(wing).toMatchObject({ reachable: false, centered: true });
+    for (const id of ["web-studio", "shop-studio"]) {
+      const crewmate = frame.crew.find((c) => c.id === id);
+      expect(crewmate?.computerId).toBe("studio");
+      const apart = Math.hypot(
+        (crewmate?.x ?? 0) - (wing?.x ?? 0),
+        (crewmate?.y ?? 0) - (wing?.y ?? 0),
+      );
+      expect(apart, id).toBeLessThanOrEqual(wing?.radius ?? 0);
+    }
   });
 
   it("goes back to each computer's group when By computer is picked again", () => {

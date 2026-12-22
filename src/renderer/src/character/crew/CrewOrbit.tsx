@@ -42,6 +42,7 @@ import { setCrewMotion } from "./crewMotion";
 import "./computers.css";
 import "./scene.css";
 import { CrewSummary } from "./CrewSummary";
+import { ComputerPicture } from "./computerPicture";
 import type { CrewColors } from "./crewmate";
 import { parseRgb, writeStyle } from "./domWrites";
 import { type FocusLightInput, type FocusLightState, lightFrame, restedLight } from "./focusLight";
@@ -299,10 +300,17 @@ export function sceneBox(
   };
 }
 
-/** A cluster's name under its seat, counter-scaled like every label. */
-function clusterNameTransform(cluster: { x: number; labelY: number }, extent: number): string {
+/**
+ * A cluster's name under its seat, or with its computer's picture in its
+ * middle, counter-scaled like every label.
+ */
+function clusterNameTransform(
+  cluster: { x: number; labelY: number; centered?: true },
+  extent: number,
+): string {
   const px = (value: number) => `${Math.round(value * 10) / 10}px`;
-  return `translate(${px(extent / 2 + cluster.x)}, ${px(extent / 2 + cluster.labelY)}) translateX(-50%) scale(calc(1 / var(--crew-fit-scale)))`;
+  const center = cluster.centered ? "translate(-50%, -50%)" : "translateX(-50%)";
+  return `translate(${px(extent / 2 + cluster.x)}, ${px(extent / 2 + cluster.labelY)}) ${center} scale(calc(1 / var(--crew-fit-scale)))`;
 }
 
 export function CrewOrbit({
@@ -1619,8 +1627,10 @@ export function CrewOrbit({
             className="fm-computer-name"
             data-computer-cluster={cluster.id}
             data-computer-reachable={cluster.reachable}
+            data-centered={cluster.centered}
             style={{ left: 0, top: 0, transform: clusterNameTransform(cluster, extent) }}
           >
+            {cluster.centered && <ComputerPicture />}
             <span>{cluster.name}</span>
             {!cluster.reachable &&
               (cluster.away ? (
