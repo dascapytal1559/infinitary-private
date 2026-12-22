@@ -1,3 +1,4 @@
+import * as m from "@shared/i18n/messages.generated";
 import type { ReleaseNotesView, ShownReleaseNote } from "@shared/releaseTracking";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -9,8 +10,11 @@ import { noteStop, VersionRowView } from "./VersionRow";
  * one Tab stop that the arrows move through.
  */
 
+// The fork tags this row with its Fork badge (FORK.md, "A Fork badge on the fork's own
+// settings"); forkSettings.test.tsx checks the badge, so these read the row without it.
 const text = (html: string) =>
   html
+    .replace(new RegExp(`<span[^>]*>${m.settingsForkBadge()}</span>`), "")
     .replace(/<[^>]+>/g, " ")
     .replace(/\s+/g, " ")
     .trim();
