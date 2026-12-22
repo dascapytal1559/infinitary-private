@@ -1141,9 +1141,9 @@ describe("put every card aside or bring them back (INF-4002)", () => {
     await vi.waitFor(() => expect(state().listOpen).toBe(false));
   });
 
-  // INF-589 row 3, Kun's change: Show all is the one bring-back reached for every project,
-  // and it leaves the saved Stack or List choice as the person set it.
-  it("Show every card brings back every project's cards and keeps the saved card view", () => {
+  // INF-589 row 3 and the captain's answer: Show all is upstream's bring-back with a button,
+  // focus-limited as the shortcut is, and it leaves the saved Stack or List choice as set.
+  it("Show every card is the focus-limited bring-back and keeps the saved card view", () => {
     focus.on = "repo-inf";
     const inf = ready("inf", { taskId: "inf-1", minimized: true });
     const web = ready("web", { taskId: "web-1", minimized: true });
@@ -1161,16 +1161,15 @@ describe("put every card aside or bring them back (INF-4002)", () => {
 
     minimize.mockClear();
     state().showEveryCard();
-    expect(minimize.mock.calls).toEqual([
-      ["inf", false],
-      ["web", false],
-    ]);
+    expect(minimize.mock.calls).toEqual([["inf", false]]);
     expect(state().cardView).toBe("stack");
   });
 
   it("Show every card leaves an open conversation so the cards it brings back are seen", () => {
     vi.stubGlobal("window", {
-      infinitary: { cards: { minimize: async () => ({ ok: true as const }), list: async () => [] } },
+      infinitary: {
+        cards: { minimize: async () => ({ ok: true as const }), list: async () => [] },
+      },
     });
     useShellStore.setState({ cardView: "stack", conversation: { opened: 1 } as never });
     state().showEveryCard();

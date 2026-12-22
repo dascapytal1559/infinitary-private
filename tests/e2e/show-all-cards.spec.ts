@@ -22,9 +22,11 @@ import { pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
  * Data: two projects, a decision and a note put aside on a task in each,
  * a first mate note put aside about no task, and one decision left out,
  * with the window focused on one project. Signal: every card's saved
- * put-aside state and the saved card view staying Stack (INF-589 row 3: Show
- * all no longer opens or saves the List view); the same move from command
- * search (Show every card). Hidden Electron with the mock provider; no sign-in or real
+ * put-aside state, the other project's card staying aside under the focus,
+ * and the saved card view staying Stack (INF-589 row 3, as the captain
+ * settled it: Show all is upstream's bring-back with a button and no longer
+ * opens or saves the List view); the same move from command search (Show
+ * every card). Hidden Electron with the mock provider; no sign-in or real
  * data. Pictures of the panel when SHOW_ALL_EVIDENCE names a
  * folder.
  */
@@ -138,6 +140,8 @@ function putAside(page: Page): Promise<Record<string, boolean>> {
 }
 
 const everyCard = (aside: boolean) => Object.fromEntries(CARDS.map((card) => [card.id, aside]));
+// Upstream's bring-back leaves the other project's card aside under the window's focus.
+const backInFocus = { ...everyCard(false), "card-web-choice": true };
 const asSeeded = Object.fromEntries(CARDS.map((card) => [card.id, card.aside]));
 const list = (page: Page) => page.locator("[data-card-list-resting]");
 const litView = (page: Page) => page.locator("[data-card-view-switch] [data-lit]");
@@ -145,7 +149,7 @@ const showAll = (page: Page) => nowFrame(page).locator("[data-now-show-all]");
 const pill = (page: Page) => page.locator("[data-project-focus-pill]");
 const option = (page: Page, key: string) => page.locator(`[data-project-focus-option="${key}"]`);
 
-test("Show all on Waiting on you brings back every card put aside, in every project, and keeps the card view", async () => {
+test("Show all on Waiting on you brings back every card the project focus lets through, and keeps the card view", async () => {
   test.setTimeout(180_000);
   const userDataDir = scratchDir("infinitary-show-all-");
   seed(userDataDir);
@@ -171,10 +175,10 @@ test("Show all on Waiting on you brings back every card put aside, in every proj
       }
     });
 
-    await test.step("Enter on Show all brings back every card, the other project's too, and keeps the Stack view", async () => {
+    await test.step("Enter on Show all brings back the focused project's cards and keeps the Stack view", async () => {
       await expect(showAll(page)).toHaveAccessibleName("Show all");
       await pressKey(showAll(page), "Enter");
-      await expect.poll(() => putAside(page)).toEqual(everyCard(false));
+      await expect.poll(() => putAside(page)).toEqual(backInFocus);
       await expect(litView(page)).toHaveAttribute("data-card-view", "stack");
       await expect(list(page)).toHaveCount(0);
       // The focus still holds the other project's decision back in this window.
@@ -191,7 +195,7 @@ test("Show all on Waiting on you brings back every card put aside, in every proj
 
     await test.step("Show every card in command search makes the same move", async () => {
       await runFromSearch(app, page, "cards.show-all");
-      await expect.poll(() => putAside(page)).toEqual(everyCard(false));
+      await expect.poll(() => putAside(page)).toEqual(backInFocus);
       await expect(litView(page)).toHaveAttribute("data-card-view", "stack");
     });
   } finally {

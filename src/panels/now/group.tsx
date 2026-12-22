@@ -301,7 +301,7 @@ export function Group({
 
 /**
  * Show all at the end of Waiting on you's heading (INF-556's plan): every card
- * put aside comes back, in every project; the Stack or List choice stays. Its own Tab
+ * put aside that the project focus lets through comes back; the Stack or List choice stays. Its own Tab
  * stop, outside the list's arrows, as the heading it sits on is no stop.
  */
 function ShowAll({ onShowAll }: { onShowAll: () => void }) {
