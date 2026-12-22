@@ -1,8 +1,4 @@
-/**
- * FORK.md's tables read as rows, with nothing Vite alone can load, so plain
- * Node runs it too: Settings lists the rows through `forkFeatures.ts`, which
- * bundles the page.
- */
+/** FORK.md's tables read as rows: Settings lists them through `forkFeatures.ts`, which bundles the page. */
 
 export type ForkFeature = {
   /** Its row's id (FORK.md), which a commit's trailer and an open Settings page name it by. */
