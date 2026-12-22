@@ -1042,10 +1042,12 @@ describe("the stage grouped by computer and then project", () => {
   });
 
   it("goes back to each computer's group when By computer is picked again", () => {
-    const model = stage(["web-home", "web-studio"], null, byComputerProject());
+    const model = stage(["web-home", "web-studio", "shop-studio"], null, byComputerProject());
+    expect(model.update(0, true).computerRings).toHaveLength(1);
     model.setGrouping(null);
     expect(clusterOf(model, "web-home")).toBe(HOME_COMPUTER);
     expect(clusterOf(model, "web-studio")).toBe("studio");
+    expect(clusterOf(model, "shop-studio")).toBe("studio");
     expect(model.update(0, true).computerRings).toEqual([]);
   });
 });
