@@ -3,9 +3,11 @@ import type { ProgramFact, ProgramId } from "@shared/programUpdates";
 import { CODEX_SAVED_RESET_FLOOR } from "@shared/savedResets";
 import { resolveAgyExecutable } from "../antigravity/agyExecutable";
 import { AGY_OLDEST_SERVED } from "../antigravity/antigravityWords";
-import { checkClaudeClient, claudeClientFloor } from "../claude/claudeCli";
-import { checkCodexCli } from "../codex/codexCli";
-import { hostEnv } from "../hostEnv";
+import { checkClaudeClient, claudeClientFloor, SHELL_LOOKUP_RETRY_MS } from "../claude/claudeCli";
+import { checkCodexCli, parseCodexVersion } from "../codex/codexCli";
+import { hostEnv, loginPathCapture } from "../hostEnv";
+import { hostPlatform } from "../platform";
+import { isExecutable, lookupThroughLoginShell } from "../userBin";
 
 /** A `--version` that does not answer in this long reads as no version. */
 const VERSION_TIMEOUT_MS = 10_000;
@@ -13,11 +15,47 @@ const VERSION_TIMEOUT_MS = 10_000;
 /** One installed program before its newest release is added. */
 export type InstalledProgram = Omit<ProgramFact, "newest">;
 
-/** The first x.y.z a program's `--version` prints. */
-export function versionIn(text: string): string | undefined {
-  const match = text.match(/(\d+)\.(\d+)\.(\d+)/);
-  return match ? `${match[1]}.${match[2]}.${match[3]}` : undefined;
+/** The first x.y.z a program's `--version` or release names, read as Codex's own `--version` is. */
+export const versionIn: (text: string) => string | undefined = parseCodexVersion;
+
+export type ShellLookupGuards = {
+  lookup?: (name: string, env: NodeJS.ProcessEnv) => Promise<string | undefined>;
+  now?: () => number;
+  platform?: () => string;
+  /** Whether this run's settings file named the folders (`loginPathCapture`). */
+  settingsNamed?: () => boolean;
+};
+
+/**
+ * The login shell's `command -v name` for a read that repeats, such as the
+ * programs' facts every few minutes on every computer, guarded as
+ * `primeClaudeExecutable` guards Claude's: a hit is kept while it stays
+ * executable, a miss is not asked again for `SHELL_LOOKUP_RETRY_MS`, and
+ * Windows or a run whose settings named the folders asks no shell, since
+ * nobody may be logged in there to answer it.
+ */
+export function guardedShellLookup(
+  name: string,
+  guards: ShellLookupGuards = {},
+): (env: NodeJS.ProcessEnv) => Promise<string | undefined> {
+  const lookup = guards.lookup ?? lookupThroughLoginShell;
+  const now = guards.now ?? Date.now;
+  const platform = guards.platform ?? hostPlatform;
+  const settingsNamed = guards.settingsNamed ?? (() => loginPathCapture()?.source === "settings");
+  let found: string | undefined;
+  let missedAt: number | undefined;
+  return async (env) => {
+    if (platform() === "win32" || settingsNamed()) return undefined;
+    if (found !== undefined && isExecutable(found)) return found;
+    found = undefined;
+    if (missedAt !== undefined && now() - missedAt < SHELL_LOOKUP_RETRY_MS) return undefined;
+    found = await lookup(name, env);
+    missedAt = found === undefined ? now() : undefined;
+    return found;
+  };
 }
+
+const codexThroughShell = guardedShellLookup("codex");
 
 /** agy updates itself at the start of a run unless told not to, so a read never updates it. */
 export function agyEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
@@ -66,7 +104,7 @@ export async function installedProgram(
       minimum: AGY_OLDEST_SERVED.join("."),
     };
   }
-  const check = await checkCodexCli({ env });
+  const check = await checkCodexCli({ env, lookup: codexThroughShell });
   if (check.state === "missing") return undefined;
   const version = versionIn(check.version);
   return {

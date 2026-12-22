@@ -788,6 +788,7 @@ Removed in reach, a computer this Mac reaches over its own SSH hears it through 
 ## Updating the programs the crew runs
 
 Each computer that runs work, the first mate's own included, says which Claude Code, Antigravity CLI and Codex CLI the crew runs there: the copy its sessions start (`checkClaudeClient`, `resolveAgyExecutable`, `checkCodexCli`), its version, the oldest version Infinitary drives and the newest release (`installedProgram`, `src/core/programUpdates/programsHere.ts`).
+Since this read repeats, Codex's login-shell lookup is guarded as Claude's is (`guardedShellLookup`): a found copy is kept, a miss is asked again only after five minutes, and Windows or a run whose settings named the folders asks no shell.
 It reads each installed program's newest release at most every 4 hours, keeping the last answer when a read fails, with no credential (`NewestReleases`, `src/core/programUpdates/newestReleases.ts`): Claude Code's own release channel (`downloads.claude.ai/claude-code-releases/latest`, or `stable` when Claude Code's settings choose that channel), Antigravity CLI's update manifest for its system and chip, and the npm registry's `@openai/codex` latest.
 `agy --version` runs with the program's automatic update off, so a read never updates it.
 The first mate's computer answers its own; a computer that lists `program-updates` answers the home's `inf:program-update:facts` and `inf:program-update:run` (`src/shared/contract-changes/program-updates.md`), and one that does not is listed with "Update Infinitary there first".
