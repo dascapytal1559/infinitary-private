@@ -78,15 +78,16 @@ test("on a tradeoff chart under Vim keys, }, Space, a digit and Enter pick the o
   await expect.poll(() => checked("cover")).toBe("words");
   await expect.poll(async () => (await underCursor())?.mark).toBe("words");
 
-  // w past the chart's last words steps through "Only the What's New words, once", the
-  // "User experience" axis, then the visible Something else row, never into the
-  // options' labels the chart moved out of view.
+  // w past the chart's last words steps through "Only the What's New words, once", then
+  // the visible Something else row and the folded table's "The tradeoff as a table",
+  // never into the options' labels the chart moved out of view. Each spider tile draws
+  // its heading names before its words, so this walk from the last tile meets none.
   const steps: string[] = [];
   for (let presses = 0; presses < 9; presses++) {
     await userEvent.keyboard("w");
     steps.push(await cursorChar(TITLE));
   }
-  expect(steps).toEqual(["t", "W", "N", "w", ",", "o", "U", "e", "S"]);
+  expect(steps).toEqual(["t", "W", "N", "w", ",", "o", "S", "e", "T"]);
   await userEvent.keyboard("2");
   await expect.poll(async () => (await underCursor())?.mark).toBe("words");
 
