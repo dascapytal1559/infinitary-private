@@ -30,7 +30,7 @@ The first mate selects any runbook Settings lists, built-in, added or your own, 
 It skips links and sends a plain file in pieces; the window displays pictures as images and source, including HTML, as text.
 A controlling window paired with an older first mate still names the computer that can open the folder.
 Open Runbooks and Open your runbooks folder are commands without default keys.
-Open Runbooks puts focus on the list's Tab stop row, or on Back where a narrow window shows the open runbook in the list's place; Open your runbooks folder closes any open runbook so the overview shows, then presses its Open folder (`openListOverview`, `ListPage.tsx`).
+Open Runbooks puts focus on the list's Tab stop row, or on Back where a narrow window shows the open runbook in the list's place; Open your runbooks folder closes any open runbook and empties Find so the overview shows, in a narrow window too, then presses its Open folder (`openListOverview`, `ListPage.tsx`).
 Make your own gives short examples of what to ask the first mate, not a hand-written format or an in-app editor.
 The first mate reads the same list and changes it through `app_state` and `app_change runbook`, an asked catalog action.
 The dispatcher owns the attributed feed line, named from the manifest rather than an internal identifier, and does not report unchanged writes as changes.

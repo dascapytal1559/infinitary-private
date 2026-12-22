@@ -86,10 +86,13 @@ export function openListOverview(section: string): void {
 
 /**
  * The entry open on a page: the one it was left on, or the one a card, a
- * panel or the first mate opened Settings at.
+ * panel or the first mate opened Settings at. The overview's arrival also
+ * empties Find through `setFind`, since a page under 720 px draws its
+ * overview only while Find is empty.
  */
 export function useOpenEntry(
   section: string,
+  setFind?: (value: string) => void,
 ): [open: string | null, setOpen: (id: string | null) => void] {
   const [open, show] = useState<string | null>(() => left.get(section) ?? null);
   const setOpen = useCallback(
@@ -106,8 +109,12 @@ export function useOpenEntry(
   useEffect(() => {
     if (arrival === null) return;
     useShellStore.getState().clearSettingsItem();
-    setOpen(arrival === OVERVIEW ? null : arrival);
-  }, [arrival, setOpen]);
+    if (arrival !== OVERVIEW) setOpen(arrival);
+    else {
+      setOpen(null);
+      setFind?.("");
+    }
+  }, [arrival, setOpen, setFind]);
   return [open, setOpen];
 }
 
