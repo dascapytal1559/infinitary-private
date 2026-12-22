@@ -2805,7 +2805,7 @@
     {
       "from": "homeMove",
       "to": "secrets",
-      "why": "carries the Secrets approvers' keys"
+      "why": "confirms the transfer locally or by a signed window reply and carries the approving devices"
     },
     {
       "from": "homeMove",

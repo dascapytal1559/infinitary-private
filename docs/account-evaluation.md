@@ -227,6 +227,7 @@ A write whose body is not JSON text gets the gateway's own refusal, `body must b
   Score recorded responses with `node scripts/evals/intake-replay-score.ts --out SCORE_DIR --responses RUN_DIR/responses.json`.
   `node scripts/intake-replay-map.ts --base main` maps edited sections of `docs/outside-intake.md` to the steps and cases a method change must run before merging.
   `tests/intake-replay-set.test.ts` checks the section map, that a replay proposer is served every section the map sends it to, that each step's sheets hold its cases once each, the set's structure, fenced reader tools, stand-in GitHub and page-path override, the seats' closed-check scripts and the list seat's saved reads, the proposer's file reads in both arms, the stand-in's refusal of a body that is not JSON, the proposer's follow-ups, the cards and reports a seat made, and each proposer case's own items.
+  The seats copy the intake scripts by name (`scripts/evals/intakeScripts.ts`), so a branch check selects it for a change to any file under `scripts/intake/` or any module those scripts import (`scripts/unit-reach-links.ts`): an import a script gained that the lists left out held a batch 61.2 minutes (INF-16142's fix 3).
   `tests/intake-replay-score.test.ts` checks the typed scorer with no model; no token-spending run starts without the run sheet and the captain's go.
 
 Each case's recorded `state` carries what the step expects (`expects`), the records' goals, waits, moments and states, each open side-effect task's queue line, `blocked_by` and `waits` before the turn (`queueLines`, `readsBefore`), the starts, every card the turn showed with its words, closed ones included (`shownCards`), and for a crewmate seat the stand-in's reads, writes, each closed-check script it ran (`intakeScripts`) and each report it made with what it asked (`reports`), since an evaluated turn never reaches the turn end where the app counts a report.
@@ -696,7 +697,9 @@ Every sheet binds that source and the installed Claude client version.
 Name the same Claude account and `claude-opus-5-5` for both roles.
 Both sides use `xhigh` effort and no retries.
 The Infinitary trial runs a fresh first mate filing turn with the original words and the production prompt, then the production Default builder on the task's prepared intent brief, ending at the first accepted story.
-The plain trial refuses an account folder with user instructions or settings, and workspace ancestors with inherited Claude instructions.
+The plain trial refuses an account folder holding user instructions (`CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md` or `rules/`), settings, agents, skills or commands, and any `plugins/` entry besides the client's own plugin directory cache (`plugin-directory-cache-v2.json`) and its built-in AGENTS.md loader's usage record (`store/cc-plugin-agents-md_builtin-*.json`); the refusal names the entry it found.
+It also refuses workspace ancestors holding `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, `.claude/CLAUDE.md`, `.claude/AGENTS.md` or `.claude/rules/`, each of which Claude Code 2.1.346 can load from any folder above the working copy.
+The working copy's own instructions load as they would for anyone running Claude Code there; that client loads `AGENTS.md` files, the working copy's own included, only when the working copy has no `CLAUDE.md`.
 Use a dedicated evaluation account, not a personal Claude configuration.
 The plain trial serves the native `claude_code` preset without an append, project settings only and the client's default tools.
 Its only prompt suffix asks for a commit on a new branch.
