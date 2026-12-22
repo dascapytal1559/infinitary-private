@@ -3337,6 +3337,12 @@
     <string name="knowledgePanelFindingsColumn">Выводы</string>
     <string name="knowledgePanelFindingsLabel">Выводы</string>
     <string name="knowledgePanelFocusNearby">Показать окрестность</string>
+    <string name="knowledgePanelFromCard">Карточка</string>
+    <string name="knowledgePanelFromCrewmateTab">Вкладка «Член экипажа»</string>
+    <string name="knowledgePanelFromEarlier">Раньше</string>
+    <string name="knowledgePanelFromMessage">Сообщение</string>
+    <string name="knowledgePanelFromSettings">Настройки</string>
+    <string name="knowledgePanelFromStanding">Постоянный ответ</string>
     <plurals name="knowledgePanelGraphConceptsOf">
         <item quantity="one">%2$s из %1$s понятия</item>
         <item quantity="few">%2$s из %1$s понятий</item>
@@ -7645,12 +7651,6 @@
         <item quantity="many">Найти в %1$s правилах</item>
         <item quantity="other">Найти в %1$s правила</item>
     </plurals>
-    <string name="settingsKnowledgeFromCard">Карточка</string>
-    <string name="settingsKnowledgeFromCrewmateTab">Вкладка «Член экипажа»</string>
-    <string name="settingsKnowledgeFromEarlier">Раньше</string>
-    <string name="settingsKnowledgeFromMessage">Сообщение</string>
-    <string name="settingsKnowledgeFromSettings">Настройки</string>
-    <string name="settingsKnowledgeFromStanding">Постоянный ответ</string>
     <string name="settingsKnowledgeKeep">Оставить</string>
     <string name="settingsKnowledgeKeptAbout">Сохранено из источников, которые вы просили сохранить.</string>
     <string name="settingsKnowledgeNewRule">Новое правило</string>

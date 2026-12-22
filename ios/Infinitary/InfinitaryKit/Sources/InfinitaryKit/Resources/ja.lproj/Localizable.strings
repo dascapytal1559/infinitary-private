@@ -2686,6 +2686,12 @@
 "knowledgePanelFindingsColumn" = "知見";
 "knowledgePanelFindingsLabel" = "知見";
 "knowledgePanelFocusNearby" = "近くに絞る";
+"knowledgePanelFromCard" = "カード";
+"knowledgePanelFromCrewmateTab" = "乗組員タブ";
+"knowledgePanelFromEarlier" = "以前";
+"knowledgePanelFromMessage" = "メッセージ";
+"knowledgePanelFromSettings" = "設定";
+"knowledgePanelFromStanding" = "有効な返信";
 "knowledgePanelGraphLabel" = "概念の 3D 表示";
 "knowledgePanelGraphLegend" = "実線の矢印：記録された主張 · 破線：併せて読む · 奥行きは配置のみ";
 "knowledgePanelHeardCard" = "カード「%1$@」で聞きました";
@@ -6142,12 +6148,6 @@
 "settingsKnowledgeCancel" = "キャンセル";
 "settingsKnowledgeChangedMost" = "変更が多い順";
 "settingsKnowledgeEdit" = "編集";
-"settingsKnowledgeFromCard" = "カード";
-"settingsKnowledgeFromCrewmateTab" = "乗組員タブ";
-"settingsKnowledgeFromEarlier" = "以前";
-"settingsKnowledgeFromMessage" = "メッセージ";
-"settingsKnowledgeFromSettings" = "設定";
-"settingsKnowledgeFromStanding" = "有効な返信";
 "settingsKnowledgeKeep" = "残す";
 "settingsKnowledgeKeptAbout" = "保存を頼んだ情報源から残しています。";
 "settingsKnowledgeNewRule" = "新しいルール";

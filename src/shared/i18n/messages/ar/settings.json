@@ -1666,12 +1666,6 @@
     "many": "بحث في {count} قاعدةً",
     "other": "بحث في {count} قاعدة"
   },
-  "settingsKnowledgeFromCard": "بطاقة",
-  "settingsKnowledgeFromCrewmateTab": "تبويب فرد الطاقم",
-  "settingsKnowledgeFromEarlier": "سابقًا",
-  "settingsKnowledgeFromMessage": "رسالة",
-  "settingsKnowledgeFromSettings": "الإعدادات",
-  "settingsKnowledgeFromStanding": "رد قائم",
   "settingsKnowledgeKeep": "إبقاء",
   "settingsKnowledgeKeptAbout": "محفوظة من مصادر طلبت حفظها.",
   "settingsKnowledgeNewRule": "قاعدة جديدة",

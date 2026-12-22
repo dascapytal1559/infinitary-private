@@ -133,6 +133,12 @@
   "knowledgePanelFindingsColumn": "Findings",
   "knowledgePanelFindingsLabel": "Findings",
   "knowledgePanelFocusNearby": "Focus nearby",
+  "knowledgePanelFromCard": "Card",
+  "knowledgePanelFromCrewmateTab": "Crewmate tab",
+  "knowledgePanelFromEarlier": "Earlier",
+  "knowledgePanelFromMessage": "Message",
+  "knowledgePanelFromSettings": "Settings",
+  "knowledgePanelFromStanding": "Standing reply",
   "knowledgePanelGraphConceptsOf": {
     "plural": "count",
     "one": "{shown} of {count} concepts",

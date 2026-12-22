@@ -1481,12 +1481,6 @@
     "plural": "count",
     "other": "在 {count} 條規則中尋找"
   },
-  "settingsKnowledgeFromCard": "卡片",
-  "settingsKnowledgeFromCrewmateTab": "船員分頁",
-  "settingsKnowledgeFromEarlier": "先前",
-  "settingsKnowledgeFromMessage": "訊息",
-  "settingsKnowledgeFromSettings": "設定",
-  "settingsKnowledgeFromStanding": "有效回覆",
   "settingsKnowledgeKeep": "保留",
   "settingsKnowledgeKeptAbout": "從你要求儲存的來源中保留。",
   "settingsKnowledgeNewRule": "新規則",

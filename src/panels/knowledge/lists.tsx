@@ -7,9 +7,8 @@ import { Button, focusWithRing } from "@infinitary/ui";
 import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useRef } from "react";
 import * as m from "./messages.generated";
 import type { Filter, Selection } from "./place";
+import { ruleLine } from "./ruleLine";
 import {
-  directionOrigin,
-  directionScopeName,
   directionTitle,
   rangeOf,
   STANDING_WORDS,
@@ -371,12 +370,7 @@ export function DirectionList({
             >
               <span className="fm-kb-row-main">
                 <span className="fm-kb-row-name">{directionTitle(row)}</span>
-                <span className="fm-kb-row-detail">
-                  {directionScopeName(row)} · {directionOrigin(row.origin)} ·{" "}
-                  {row.authority === "instruction"
-                    ? m.knowledgePanelInstruction()
-                    : m.knowledgePanelAdvice()}
-                </span>
+                <span className="fm-kb-row-detail">{ruleLine(row)}</span>
               </span>
             </div>
           ))}

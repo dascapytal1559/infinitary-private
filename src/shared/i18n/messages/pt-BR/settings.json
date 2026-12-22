@@ -1555,12 +1555,6 @@
     "many": "Buscar em {count} de regras",
     "other": "Buscar em {count} regras"
   },
-  "settingsKnowledgeFromCard": "Cartão",
-  "settingsKnowledgeFromCrewmateTab": "Aba Tripulante",
-  "settingsKnowledgeFromEarlier": "Antes",
-  "settingsKnowledgeFromMessage": "Mensagem",
-  "settingsKnowledgeFromSettings": "Ajustes",
-  "settingsKnowledgeFromStanding": "Resposta permanente",
   "settingsKnowledgeKeep": "Manter",
   "settingsKnowledgeKeptAbout": "Guardado de fontes que você pediu para salvar.",
   "settingsKnowledgeNewRule": "Nova regra",

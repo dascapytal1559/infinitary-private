@@ -123,6 +123,12 @@
   "knowledgePanelFindingsColumn": "知見",
   "knowledgePanelFindingsLabel": "知見",
   "knowledgePanelFocusNearby": "近くに絞る",
+  "knowledgePanelFromCard": "カード",
+  "knowledgePanelFromCrewmateTab": "乗組員タブ",
+  "knowledgePanelFromEarlier": "以前",
+  "knowledgePanelFromMessage": "メッセージ",
+  "knowledgePanelFromSettings": "設定",
+  "knowledgePanelFromStanding": "有効な返信",
   "knowledgePanelGraphConceptsOf": {
     "plural": "count",
     "other": "概念{count}件中{shown}件"

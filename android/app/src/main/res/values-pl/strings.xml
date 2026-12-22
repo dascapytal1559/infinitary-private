@@ -3337,6 +3337,12 @@
     <string name="knowledgePanelFindingsColumn">Ustalenia</string>
     <string name="knowledgePanelFindingsLabel">Ustalenia</string>
     <string name="knowledgePanelFocusNearby">Skup na otoczeniu</string>
+    <string name="knowledgePanelFromCard">Karta</string>
+    <string name="knowledgePanelFromCrewmateTab">Zakładka „Członek załogi”</string>
+    <string name="knowledgePanelFromEarlier">Wcześniej</string>
+    <string name="knowledgePanelFromMessage">Wiadomość</string>
+    <string name="knowledgePanelFromSettings">Ustawienia</string>
+    <string name="knowledgePanelFromStanding">Stała odpowiedź</string>
     <plurals name="knowledgePanelGraphConceptsOf">
         <item quantity="one">%2$s z %1$s pojęcia</item>
         <item quantity="few">%2$s z %1$s pojęć</item>
@@ -7645,12 +7651,6 @@
         <item quantity="many">Szukaj w %1$s regułach</item>
         <item quantity="other">Szukaj w %1$s reguły</item>
     </plurals>
-    <string name="settingsKnowledgeFromCard">Karta</string>
-    <string name="settingsKnowledgeFromCrewmateTab">Zakładka „Członek załogi”</string>
-    <string name="settingsKnowledgeFromEarlier">Wcześniej</string>
-    <string name="settingsKnowledgeFromMessage">Wiadomość</string>
-    <string name="settingsKnowledgeFromSettings">Ustawienia</string>
-    <string name="settingsKnowledgeFromStanding">Stała odpowiedź</string>
     <string name="settingsKnowledgeKeep">Zachowaj</string>
     <string name="settingsKnowledgeKeptAbout">Zachowane ze źródeł, które kazałeś zapisać.</string>
     <string name="settingsKnowledgeNewRule">Nowa reguła</string>

@@ -143,6 +143,12 @@
   "knowledgePanelFindingsColumn": "Hallazgos",
   "knowledgePanelFindingsLabel": "Hallazgos",
   "knowledgePanelFocusNearby": "Enfocar lo cercano",
+  "knowledgePanelFromCard": "Tarjeta",
+  "knowledgePanelFromCrewmateTab": "Pestaña Tripulante",
+  "knowledgePanelFromEarlier": "Antes",
+  "knowledgePanelFromMessage": "Mensaje",
+  "knowledgePanelFromSettings": "Ajustes",
+  "knowledgePanelFromStanding": "Respuesta vigente",
   "knowledgePanelGraphConceptsOf": {
     "plural": "count",
     "one": "{shown} de {count} conceptos",

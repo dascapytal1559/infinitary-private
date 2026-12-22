@@ -2686,6 +2686,12 @@
 "knowledgePanelFindingsColumn" = "Constatações";
 "knowledgePanelFindingsLabel" = "Constatações";
 "knowledgePanelFocusNearby" = "Focar na vizinhança";
+"knowledgePanelFromCard" = "Cartão";
+"knowledgePanelFromCrewmateTab" = "Aba Tripulante";
+"knowledgePanelFromEarlier" = "Antes";
+"knowledgePanelFromMessage" = "Mensagem";
+"knowledgePanelFromSettings" = "Ajustes";
+"knowledgePanelFromStanding" = "Resposta permanente";
 "knowledgePanelGraphLabel" = "Conceitos em três dimensões";
 "knowledgePanelGraphLegend" = "Seta contínua: afirmação registrada · Linha tracejada: ler juntos · A profundidade é só layout";
 "knowledgePanelHeardCard" = "Ouvida de você, no cartão “%1$@”";
@@ -6142,12 +6148,6 @@
 "settingsKnowledgeCancel" = "Cancelar";
 "settingsKnowledgeChangedMost" = "Alteradas com mais frequência";
 "settingsKnowledgeEdit" = "Editar";
-"settingsKnowledgeFromCard" = "Cartão";
-"settingsKnowledgeFromCrewmateTab" = "Aba Tripulante";
-"settingsKnowledgeFromEarlier" = "Antes";
-"settingsKnowledgeFromMessage" = "Mensagem";
-"settingsKnowledgeFromSettings" = "Ajustes";
-"settingsKnowledgeFromStanding" = "Resposta permanente";
 "settingsKnowledgeKeep" = "Manter";
 "settingsKnowledgeKeptAbout" = "Guardado de fontes que você pediu para salvar.";
 "settingsKnowledgeNewRule" = "Nova regra";

@@ -153,6 +153,12 @@
   "knowledgePanelFindingsColumn": "Выводы",
   "knowledgePanelFindingsLabel": "Выводы",
   "knowledgePanelFocusNearby": "Показать окрестность",
+  "knowledgePanelFromCard": "Карточка",
+  "knowledgePanelFromCrewmateTab": "Вкладка «Член экипажа»",
+  "knowledgePanelFromEarlier": "Раньше",
+  "knowledgePanelFromMessage": "Сообщение",
+  "knowledgePanelFromSettings": "Настройки",
+  "knowledgePanelFromStanding": "Постоянный ответ",
   "knowledgePanelGraphConceptsOf": {
     "plural": "count",
     "one": "{shown} из {count} понятия",

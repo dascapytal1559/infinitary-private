@@ -2686,6 +2686,12 @@
 "knowledgePanelFindingsColumn" = "Phát hiện";
 "knowledgePanelFindingsLabel" = "Phát hiện";
 "knowledgePanelFocusNearby" = "Tập trung vùng lân cận";
+"knowledgePanelFromCard" = "Thẻ";
+"knowledgePanelFromCrewmateTab" = "Thẻ mục Thủy thủ";
+"knowledgePanelFromEarlier" = "Trước đây";
+"knowledgePanelFromMessage" = "Tin nhắn";
+"knowledgePanelFromSettings" = "Cài đặt";
+"knowledgePanelFromStanding" = "Phản hồi cố định";
 "knowledgePanelGraphLabel" = "Các khái niệm trong không gian ba chiều";
 "knowledgePanelGraphLegend" = "Mũi tên nét liền: nhận định đã ghi nhận · Đường nét đứt: đọc cùng nhau · Chiều sâu chỉ để bố cục";
 "knowledgePanelHeardCard" = "Nghe từ bạn trên thẻ “%1$@”";
@@ -6142,12 +6148,6 @@
 "settingsKnowledgeCancel" = "Hủy";
 "settingsKnowledgeChangedMost" = "Thay đổi nhiều nhất";
 "settingsKnowledgeEdit" = "Sửa";
-"settingsKnowledgeFromCard" = "Thẻ";
-"settingsKnowledgeFromCrewmateTab" = "Thẻ mục Thủy thủ";
-"settingsKnowledgeFromEarlier" = "Trước đây";
-"settingsKnowledgeFromMessage" = "Tin nhắn";
-"settingsKnowledgeFromSettings" = "Cài đặt";
-"settingsKnowledgeFromStanding" = "Phản hồi cố định";
 "settingsKnowledgeKeep" = "Giữ lại";
 "settingsKnowledgeKeptAbout" = "Giữ lại từ các nguồn bạn đã nhờ lưu.";
 "settingsKnowledgeNewRule" = "Quy tắc mới";

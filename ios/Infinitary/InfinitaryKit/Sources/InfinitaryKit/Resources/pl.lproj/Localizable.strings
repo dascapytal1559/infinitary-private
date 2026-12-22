@@ -2686,6 +2686,12 @@
 "knowledgePanelFindingsColumn" = "Ustalenia";
 "knowledgePanelFindingsLabel" = "Ustalenia";
 "knowledgePanelFocusNearby" = "Skup na otoczeniu";
+"knowledgePanelFromCard" = "Karta";
+"knowledgePanelFromCrewmateTab" = "Zakładka „Członek załogi”";
+"knowledgePanelFromEarlier" = "Wcześniej";
+"knowledgePanelFromMessage" = "Wiadomość";
+"knowledgePanelFromSettings" = "Ustawienia";
+"knowledgePanelFromStanding" = "Stała odpowiedź";
 "knowledgePanelGraphLabel" = "Pojęcia w trzech wymiarach";
 "knowledgePanelGraphLegend" = "Ciągła strzałka: zapisane twierdzenie · Linia przerywana: czytane razem · Głębia to tylko układ";
 "knowledgePanelHeardCard" = "Usłyszane od ciebie na karcie „%1$@”";
@@ -6142,12 +6148,6 @@
 "settingsKnowledgeCancel" = "Anuluj";
 "settingsKnowledgeChangedMost" = "Zmieniane najczęściej";
 "settingsKnowledgeEdit" = "Edytuj";
-"settingsKnowledgeFromCard" = "Karta";
-"settingsKnowledgeFromCrewmateTab" = "Zakładka „Członek załogi”";
-"settingsKnowledgeFromEarlier" = "Wcześniej";
-"settingsKnowledgeFromMessage" = "Wiadomość";
-"settingsKnowledgeFromSettings" = "Ustawienia";
-"settingsKnowledgeFromStanding" = "Stała odpowiedź";
 "settingsKnowledgeKeep" = "Zachowaj";
 "settingsKnowledgeKeptAbout" = "Zachowane ze źródeł, które kazałeś zapisać.";
 "settingsKnowledgeNewRule" = "Nowa reguła";

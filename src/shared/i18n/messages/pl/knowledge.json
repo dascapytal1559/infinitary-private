@@ -153,6 +153,12 @@
   "knowledgePanelFindingsColumn": "Ustalenia",
   "knowledgePanelFindingsLabel": "Ustalenia",
   "knowledgePanelFocusNearby": "Skup na otoczeniu",
+  "knowledgePanelFromCard": "Karta",
+  "knowledgePanelFromCrewmateTab": "Zakładka „Członek załogi”",
+  "knowledgePanelFromEarlier": "Wcześniej",
+  "knowledgePanelFromMessage": "Wiadomość",
+  "knowledgePanelFromSettings": "Ustawienia",
+  "knowledgePanelFromStanding": "Stała odpowiedź",
   "knowledgePanelGraphConceptsOf": {
     "plural": "count",
     "one": "{shown} z {count} pojęcia",

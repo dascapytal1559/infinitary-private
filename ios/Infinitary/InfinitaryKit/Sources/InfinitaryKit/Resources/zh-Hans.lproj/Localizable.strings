@@ -2686,6 +2686,12 @@
 "knowledgePanelFindingsColumn" = "发现";
 "knowledgePanelFindingsLabel" = "发现";
 "knowledgePanelFocusNearby" = "聚焦附近";
+"knowledgePanelFromCard" = "卡片";
+"knowledgePanelFromCrewmateTab" = "船员标签页";
+"knowledgePanelFromEarlier" = "早先";
+"knowledgePanelFromMessage" = "消息";
+"knowledgePanelFromSettings" = "设置";
+"knowledgePanelFromStanding" = "有效回复";
 "knowledgePanelGraphLabel" = "三维概念图";
 "knowledgePanelGraphLegend" = "实线箭头：已记录的论断 · 虚线：一起阅读 · 深度仅为布局";
 "knowledgePanelHeardCard" = "听你说过，在卡片“%1$@”上";
@@ -6142,12 +6148,6 @@
 "settingsKnowledgeCancel" = "取消";
 "settingsKnowledgeChangedMost" = "改动最多";
 "settingsKnowledgeEdit" = "编辑";
-"settingsKnowledgeFromCard" = "卡片";
-"settingsKnowledgeFromCrewmateTab" = "船员标签页";
-"settingsKnowledgeFromEarlier" = "早先";
-"settingsKnowledgeFromMessage" = "消息";
-"settingsKnowledgeFromSettings" = "设置";
-"settingsKnowledgeFromStanding" = "有效回复";
 "settingsKnowledgeKeep" = "保留";
 "settingsKnowledgeKeptAbout" = "从你要求保存的来源中保留。";
 "settingsKnowledgeNewRule" = "新规则";

@@ -1592,12 +1592,6 @@
     "many": "Szukaj w {count} regułach",
     "other": "Szukaj w {count} reguły"
   },
-  "settingsKnowledgeFromCard": "Karta",
-  "settingsKnowledgeFromCrewmateTab": "Zakładka „Członek załogi”",
-  "settingsKnowledgeFromEarlier": "Wcześniej",
-  "settingsKnowledgeFromMessage": "Wiadomość",
-  "settingsKnowledgeFromSettings": "Ustawienia",
-  "settingsKnowledgeFromStanding": "Stała odpowiedź",
   "settingsKnowledgeKeep": "Zachowaj",
   "settingsKnowledgeKeptAbout": "Zachowane ze źródeł, które kazałeś zapisać.",
   "settingsKnowledgeNewRule": "Nowa reguła",

@@ -173,6 +173,12 @@
   "knowledgePanelFindingsColumn": "النتائج",
   "knowledgePanelFindingsLabel": "النتائج",
   "knowledgePanelFocusNearby": "التركيز على المحيط",
+  "knowledgePanelFromCard": "بطاقة",
+  "knowledgePanelFromCrewmateTab": "تبويب فرد الطاقم",
+  "knowledgePanelFromEarlier": "سابقًا",
+  "knowledgePanelFromMessage": "رسالة",
+  "knowledgePanelFromSettings": "الإعدادات",
+  "knowledgePanelFromStanding": "رد قائم",
   "knowledgePanelGraphConceptsOf": {
     "plural": "count",
     "zero": "{shown} من {count} مفهوم",

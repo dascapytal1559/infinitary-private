@@ -2793,6 +2793,12 @@ knowledgePanelFindingEyebrow	revision
 knowledgePanelFindingsColumn		
 knowledgePanelFindingsLabel		
 knowledgePanelFocusNearby		
+knowledgePanelFromCard		
+knowledgePanelFromCrewmateTab		
+knowledgePanelFromEarlier		
+knowledgePanelFromMessage		
+knowledgePanelFromSettings		
+knowledgePanelFromStanding		
 knowledgePanelGraphConceptsOf	count,shown	count
 knowledgePanelGraphConnectionsOf	count,shown	count
 knowledgePanelGraphLabel		
@@ -6391,12 +6397,6 @@ settingsKnowledgeEdit
 settingsKnowledgeFindConcepts	count	count
 settingsKnowledgeFindFindings	count	count
 settingsKnowledgeFindRules	count	count
-settingsKnowledgeFromCard		
-settingsKnowledgeFromCrewmateTab		
-settingsKnowledgeFromEarlier		
-settingsKnowledgeFromMessage		
-settingsKnowledgeFromSettings		
-settingsKnowledgeFromStanding		
 settingsKnowledgeKeep		
 settingsKnowledgeKeptAbout		
 settingsKnowledgeNewRule		

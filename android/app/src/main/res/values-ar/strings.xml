@@ -3553,6 +3553,12 @@
     <string name="knowledgePanelFindingsColumn">النتائج</string>
     <string name="knowledgePanelFindingsLabel">النتائج</string>
     <string name="knowledgePanelFocusNearby">التركيز على المحيط</string>
+    <string name="knowledgePanelFromCard">بطاقة</string>
+    <string name="knowledgePanelFromCrewmateTab">تبويب فرد الطاقم</string>
+    <string name="knowledgePanelFromEarlier">سابقًا</string>
+    <string name="knowledgePanelFromMessage">رسالة</string>
+    <string name="knowledgePanelFromSettings">الإعدادات</string>
+    <string name="knowledgePanelFromStanding">رد قائم</string>
     <plurals name="knowledgePanelGraphConceptsOf">
         <item quantity="zero">%2$s من %1$s مفهوم</item>
         <item quantity="one">%2$s من %1$s مفهوم</item>
@@ -8145,12 +8151,6 @@
         <item quantity="many">بحث في %1$s قاعدةً</item>
         <item quantity="other">بحث في %1$s قاعدة</item>
     </plurals>
-    <string name="settingsKnowledgeFromCard">بطاقة</string>
-    <string name="settingsKnowledgeFromCrewmateTab">تبويب فرد الطاقم</string>
-    <string name="settingsKnowledgeFromEarlier">سابقًا</string>
-    <string name="settingsKnowledgeFromMessage">رسالة</string>
-    <string name="settingsKnowledgeFromSettings">الإعدادات</string>
-    <string name="settingsKnowledgeFromStanding">رد قائم</string>
     <string name="settingsKnowledgeKeep">إبقاء</string>
     <string name="settingsKnowledgeKeptAbout">محفوظة من مصادر طلبت حفظها.</string>
     <string name="settingsKnowledgeNewRule">قاعدة جديدة</string>

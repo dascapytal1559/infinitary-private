@@ -123,6 +123,12 @@
   "knowledgePanelFindingsColumn": "Phát hiện",
   "knowledgePanelFindingsLabel": "Phát hiện",
   "knowledgePanelFocusNearby": "Tập trung vùng lân cận",
+  "knowledgePanelFromCard": "Thẻ",
+  "knowledgePanelFromCrewmateTab": "Thẻ mục Thủy thủ",
+  "knowledgePanelFromEarlier": "Trước đây",
+  "knowledgePanelFromMessage": "Tin nhắn",
+  "knowledgePanelFromSettings": "Cài đặt",
+  "knowledgePanelFromStanding": "Phản hồi cố định",
   "knowledgePanelGraphConceptsOf": {
     "plural": "count",
     "other": "{shown} trên {count} khái niệm"

@@ -1481,12 +1481,6 @@
     "plural": "count",
     "other": "{count} 件のルールを検索"
   },
-  "settingsKnowledgeFromCard": "カード",
-  "settingsKnowledgeFromCrewmateTab": "乗組員タブ",
-  "settingsKnowledgeFromEarlier": "以前",
-  "settingsKnowledgeFromMessage": "メッセージ",
-  "settingsKnowledgeFromSettings": "設定",
-  "settingsKnowledgeFromStanding": "有効な返信",
   "settingsKnowledgeKeep": "残す",
   "settingsKnowledgeKeptAbout": "保存を頼んだ情報源から残しています。",
   "settingsKnowledgeNewRule": "新しいルール",

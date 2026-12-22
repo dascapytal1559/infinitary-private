@@ -2799,6 +2799,12 @@ public enum PhoneMessages {
     public static func `knowledgePanelFindingsColumn`() -> String { PhoneWords.format("knowledgePanelFindingsColumn", []) }
     public static func `knowledgePanelFindingsLabel`() -> String { PhoneWords.format("knowledgePanelFindingsLabel", []) }
     public static func `knowledgePanelFocusNearby`() -> String { PhoneWords.format("knowledgePanelFocusNearby", []) }
+    public static func `knowledgePanelFromCard`() -> String { PhoneWords.format("knowledgePanelFromCard", []) }
+    public static func `knowledgePanelFromCrewmateTab`() -> String { PhoneWords.format("knowledgePanelFromCrewmateTab", []) }
+    public static func `knowledgePanelFromEarlier`() -> String { PhoneWords.format("knowledgePanelFromEarlier", []) }
+    public static func `knowledgePanelFromMessage`() -> String { PhoneWords.format("knowledgePanelFromMessage", []) }
+    public static func `knowledgePanelFromSettings`() -> String { PhoneWords.format("knowledgePanelFromSettings", []) }
+    public static func `knowledgePanelFromStanding`() -> String { PhoneWords.format("knowledgePanelFromStanding", []) }
     public static func `knowledgePanelGraphConceptsOf`(`count`: Int, `shown`: String) -> String { PhoneWords.format("knowledgePanelGraphConceptsOf", [`count`, `shown`]) }
     public static func `knowledgePanelGraphConnectionsOf`(`count`: Int, `shown`: String) -> String { PhoneWords.format("knowledgePanelGraphConnectionsOf", [`count`, `shown`]) }
     public static func `knowledgePanelGraphLabel`() -> String { PhoneWords.format("knowledgePanelGraphLabel", []) }
@@ -6397,12 +6403,6 @@ public enum PhoneMessages {
     public static func `settingsKnowledgeFindConcepts`(`count`: Int) -> String { PhoneWords.format("settingsKnowledgeFindConcepts", [`count`]) }
     public static func `settingsKnowledgeFindFindings`(`count`: Int) -> String { PhoneWords.format("settingsKnowledgeFindFindings", [`count`]) }
     public static func `settingsKnowledgeFindRules`(`count`: Int) -> String { PhoneWords.format("settingsKnowledgeFindRules", [`count`]) }
-    public static func `settingsKnowledgeFromCard`() -> String { PhoneWords.format("settingsKnowledgeFromCard", []) }
-    public static func `settingsKnowledgeFromCrewmateTab`() -> String { PhoneWords.format("settingsKnowledgeFromCrewmateTab", []) }
-    public static func `settingsKnowledgeFromEarlier`() -> String { PhoneWords.format("settingsKnowledgeFromEarlier", []) }
-    public static func `settingsKnowledgeFromMessage`() -> String { PhoneWords.format("settingsKnowledgeFromMessage", []) }
-    public static func `settingsKnowledgeFromSettings`() -> String { PhoneWords.format("settingsKnowledgeFromSettings", []) }
-    public static func `settingsKnowledgeFromStanding`() -> String { PhoneWords.format("settingsKnowledgeFromStanding", []) }
     public static func `settingsKnowledgeKeep`() -> String { PhoneWords.format("settingsKnowledgeKeep", []) }
     public static func `settingsKnowledgeKeptAbout`() -> String { PhoneWords.format("settingsKnowledgeKeptAbout", []) }
     public static func `settingsKnowledgeNewRule`() -> String { PhoneWords.format("settingsKnowledgeNewRule", []) }
@@ -11617,6 +11617,12 @@ extension PhoneWords {
         "knowledgePanelFindingsColumn": [],
         "knowledgePanelFindingsLabel": [],
         "knowledgePanelFocusNearby": [],
+        "knowledgePanelFromCard": [],
+        "knowledgePanelFromCrewmateTab": [],
+        "knowledgePanelFromEarlier": [],
+        "knowledgePanelFromMessage": [],
+        "knowledgePanelFromSettings": [],
+        "knowledgePanelFromStanding": [],
         "knowledgePanelGraphConceptsOf": ["count", "shown"],
         "knowledgePanelGraphConnectionsOf": ["count", "shown"],
         "knowledgePanelGraphLabel": [],
@@ -15215,12 +15221,6 @@ extension PhoneWords {
         "settingsKnowledgeFindConcepts": ["count"],
         "settingsKnowledgeFindFindings": ["count"],
         "settingsKnowledgeFindRules": ["count"],
-        "settingsKnowledgeFromCard": [],
-        "settingsKnowledgeFromCrewmateTab": [],
-        "settingsKnowledgeFromEarlier": [],
-        "settingsKnowledgeFromMessage": [],
-        "settingsKnowledgeFromSettings": [],
-        "settingsKnowledgeFromStanding": [],
         "settingsKnowledgeKeep": [],
         "settingsKnowledgeKeptAbout": [],
         "settingsKnowledgeNewRule": [],

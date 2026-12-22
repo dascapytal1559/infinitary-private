@@ -1242,6 +1242,7 @@ The page draws the panel's declared `browser` card (`src/panels/knowledge/cards/
 It reads and never writes, so a direction has no editor here: ask the first mate to change one.
 It keeps its place while the app runs, past the minus and a page away, opening on Directions and All projects the first time; each ask counts up while the app runs, since the browser answers an ask only past the one its kept place last answered (`PhoneSettingsCard.knowledgePage`).
 Only the shown page runs its browser; one left is born again from its kept place.
+Each rule's row reads its title, then who reads it and where it was set from, the desktop's own second line (`ruleLine`; `docs/knowledge.md`, "Settings → Knowledge").
 Its page runs to the card's edges, and its rows are tighter than the desktop's: Find and the Project menu share one row, their words kept for VoiceOver alone; the four tabs stay on one row, scrolling sideways at large text sizes; an open rule, concept or finding takes the room of Find, the tabs and the status line, with Back beside its revision line, which brings them back.
 Under 720 px the inspector takes the list's place, with Back; an iPad at 720 px and wider keeps the list and the entry side by side.
 Where the entry takes the list's place, Command-[ and Esc bring the list back, as that Back does, and from the list they go to Settings (`PhoneSettingsSheet.back(by:)`).

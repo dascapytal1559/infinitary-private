@@ -116,7 +116,7 @@ Keys as Concepts.
 
 Directions is a read-only list across all registered projects plus the captain scope, using the same paged rows, Find, arrow keys and inspector.
 Its Project filter narrows this list; removed projects stay out, and a same-name replacement never inherits their directions.
-Each row shows the direction's title (its first line when it has none), its exact project applicability, and whether its recorded origin is the captain or advice from an agent or a crewmate report.
+Each row shows the direction's title (its first line when it has none), then the line Settings' rule rows show (`ruleLine`, `src/panels/knowledge/ruleLine.ts`): who reads it and where it was set from, or the recorded origin of a rule the crew set, such as an agent or a crewmate report.
 Neither a direction nor a saved claim grants permission.
 The inspector draws a direction as a rule card, the readable layer first and the record folded:
 

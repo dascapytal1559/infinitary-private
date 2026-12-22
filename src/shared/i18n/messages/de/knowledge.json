@@ -133,6 +133,12 @@
   "knowledgePanelFindingsColumn": "Erkenntnisse",
   "knowledgePanelFindingsLabel": "Erkenntnisse",
   "knowledgePanelFocusNearby": "Umgebung zeigen",
+  "knowledgePanelFromCard": "Karte",
+  "knowledgePanelFromCrewmateTab": "Tab „Crewmitglied“",
+  "knowledgePanelFromEarlier": "Früher",
+  "knowledgePanelFromMessage": "Nachricht",
+  "knowledgePanelFromSettings": "Einstellungen",
+  "knowledgePanelFromStanding": "Stehende Antwort",
   "knowledgePanelGraphConceptsOf": {
     "plural": "count",
     "one": "{shown} von {count} Begriff",

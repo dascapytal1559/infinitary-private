@@ -1518,12 +1518,6 @@
     "one": "Find in {count} rule",
     "other": "Find in {count} rules"
   },
-  "settingsKnowledgeFromCard": "Card",
-  "settingsKnowledgeFromCrewmateTab": "Crewmate tab",
-  "settingsKnowledgeFromEarlier": "Earlier",
-  "settingsKnowledgeFromMessage": "Message",
-  "settingsKnowledgeFromSettings": "Settings",
-  "settingsKnowledgeFromStanding": "Standing reply",
   "settingsKnowledgeKeep": "Keep",
   "settingsKnowledgeKeptAbout": "Kept from sources you asked to save.",
   "settingsKnowledgeNewRule": "New rule",

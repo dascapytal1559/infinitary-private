@@ -1481,12 +1481,6 @@
     "plural": "count",
     "other": "Tìm trong {count} quy tắc"
   },
-  "settingsKnowledgeFromCard": "Thẻ",
-  "settingsKnowledgeFromCrewmateTab": "Thẻ mục Thủy thủ",
-  "settingsKnowledgeFromEarlier": "Trước đây",
-  "settingsKnowledgeFromMessage": "Tin nhắn",
-  "settingsKnowledgeFromSettings": "Cài đặt",
-  "settingsKnowledgeFromStanding": "Phản hồi cố định",
   "settingsKnowledgeKeep": "Giữ lại",
   "settingsKnowledgeKeptAbout": "Giữ lại từ các nguồn bạn đã nhờ lưu.",
   "settingsKnowledgeNewRule": "Quy tắc mới",
