@@ -292,16 +292,6 @@ export const signInChannels = {
     request: z.tuple([z.string().min(1).max(256), accountBudgetSchema.nullable()]),
     response: okSchema,
   },
-  // The Claude account that publishes Claude artifacts (docs/claude-client.md,
-  // "Claude artifacts publish from one account"): one of this Mac's own Claude
-  // accounts, by id. Only the first mate's `account-artifact` sends it.
-  "inf:accounts:artifact": {
-    effect: "change",
-    surface: "core",
-    reach: "views",
-    request: z.tuple([z.string().min(1).max(256)]),
-    response: okSchema,
-  },
   // Check now in the reader's sheet: runs the command once on the computer
   // the account is on and answers what it read. It saves nothing.
   "inf:accounts:allowance-reader-check": {

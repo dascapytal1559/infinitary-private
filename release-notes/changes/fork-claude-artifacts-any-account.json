@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-claude-artifacts-any-account",
+      "reason": "Internal: Claude artifacts publish from whichever account a crewmate runs on, as upstream's client does, in place of the fork's one saved account."
+    }
+  ]
+}

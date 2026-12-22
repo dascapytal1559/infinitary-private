@@ -93,7 +93,6 @@ import type { WorkflowEvidenceService } from "./workflowEvidence";
  * late-binds what the crew's own presence lets it build afterwards.
  */
 export function startHomeCrew({
-  artifactAccount,
   webSearch,
   images,
   captainPlaces,
@@ -170,8 +169,6 @@ export function startHomeCrew({
   onCardPlaced,
   later,
 }: {
-  /** The Claude account that publishes Claude artifacts (docs/claude-client.md). */
-  artifactAccount?: import("../accounts/artifactAccount").ArtifactAccount;
   /** The app's routed web search (docs/web-search.md). */
   webSearch?: import("../search/webSearchService").HomeWebSearch;
   /** The crew's pictures from a Codex plan (docs/image-generation.md). */
@@ -363,7 +360,6 @@ export function startHomeCrew({
       runsFor: (projectId, policy) => homeHooks.runsFor(projectId, policy),
       copies: () => homeHooks.copies(),
     },
-    ...(artifactAccount ? { artifactAccount } : {}),
     ...(webSearch ? { webSearch } : {}),
     ...(images ? { images } : {}),
     personalVersion: async (plugins) => (await homePersonalSet.current(plugins)).version,

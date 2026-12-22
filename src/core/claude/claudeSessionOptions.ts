@@ -16,7 +16,6 @@ import { type ClaudeClientExit, claudeClientSpawn } from "./claudeClientProcess"
 import {
   CLAUDE_REMOVED_CLIENT_TOOLS,
   CLAUDE_WEB_SEARCH_TOOL,
-  claudeArtifactGate,
   claudeKeptClientSkills,
   claudeSkillHooksGate,
   claudeWebSearchGate,
@@ -328,11 +327,9 @@ function sessionHooks(
   searchGate?: HookCallback,
   actionGate?: HookCallback,
   afterGate?: HookCallback,
-  artifactGate?: HookCallback,
   summaryInstructions?: string,
 ): Pick<Options, "hooks"> {
   const gates = [
-    ...(artifactGate ? [artifactGate] : []),
     ...(fence ? [fence] : []),
     ...(skillHooks ? [skillHooks] : []),
     ...(searchGate ? [searchGate] : []),
@@ -551,7 +548,6 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
           : undefined,
         attachment.actionGate?.hook,
         attachment.actionGate?.after,
-        coding && !fenced && spec.artifactGate ? claudeArtifactGate(spec.artifactGate) : undefined,
         spec.summaryInstructions,
       ),
       ...("resume" in attachment.session

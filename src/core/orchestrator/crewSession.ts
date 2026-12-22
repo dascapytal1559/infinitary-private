@@ -71,8 +71,6 @@ export type CrewmateSpec = CrewmateToolDelegate & {
   hooks?: import("../session/session").SessionSpec["hooks"];
   /** Told each file its own write or edit tools write in the working copy (`SessionSpec.edits`). */
   edits?: (path: string) => void;
-  /** Asked before each Claude Artifact call (`SessionSpec.artifactGate`). */
-  artifactGate?: import("../session/session").SessionSpec["artifactGate"];
   source?: SelfSourceFacts;
   taskId: string;
   /** The machine it runs on (D-11): "local", or the computer that runs work its task names. */
@@ -624,7 +622,6 @@ function servedCrewmateSpec(
     builtins: "coding",
     ...(spec.fenced ? { fenced: true as const } : {}),
     ...(spec.providerSearch !== undefined ? { providerSearch: spec.providerSearch } : {}),
-    ...(spec.artifactGate ? { artifactGate: spec.artifactGate } : {}),
     ...(spec.noRepositorySkills ? { noRepositorySkills: true as const } : {}),
     tools,
     ...(split ? { appCommands: split.commands } : {}),

@@ -11,7 +11,6 @@ import type { HomeQuota } from "../quota/homeQuota";
 import { syncSignInAgainCards } from "../quota/needsReauth";
 import type { HomeRouting } from "../routing/homeRouting";
 import type { TaskService } from "../tasks/taskService";
-import type { ArtifactAccount } from "./artifactAccount";
 import { syncComingSoonCards } from "./comingSoon";
 import { startHomeClaudeCards } from "./homeClaudeCards";
 
@@ -37,7 +36,6 @@ export function startHomeAccountCards({
   homeQuota,
   firstmate,
   scheduleWorkPresentation,
-  artifactAccount,
 }: {
   deviceSignIns: Pick<HomeDevices["signIns"], "view">;
   computerPort: ReturnType<typeof computerPortOf>;
@@ -60,7 +58,6 @@ export function startHomeAccountCards({
   homeQuota: Pick<HomeQuota, "forgetLogin" | "readerChanged" | "limitRefused">;
   firstmate: Pick<FirstmateAgent, "onCutOffChanged">;
   scheduleWorkPresentation: (trigger?: string) => void;
-  artifactAccount?: Pick<ArtifactAccount, "holds"> & { savedId(): string | undefined };
 }) {
   const claudeCardIds = () => deviceSignIns.view().map((computer) => computer.deviceId);
   const claudeCards = startHomeClaudeCards({
@@ -73,12 +70,6 @@ export function startHomeAccountCards({
         ? placed.accountOf(record.deviceId, record.id)
         : (record.accountId ?? undefined),
     waitsToRun: (taskId) => supervisor.facts.servesTurn(taskId, ticker.now()),
-    ...(artifactAccount
-      ? {
-          keptOnAccount: (taskId: string, accountId: string) =>
-            artifactAccount.holds(taskId) && artifactAccount.savedId() === accountId,
-        }
-      : {}),
     router,
     supervisor,
     ticker,

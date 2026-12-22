@@ -38,12 +38,6 @@ export const accountViewSchema = z.object({
   /** The provider-level account pin (the one that always wins selection). */
   pinned: z.boolean(),
   /**
-   * The Claude account saved to publish Claude artifacts
-   * (docs/claude-client.md, "Claude artifacts publish from one account"),
-   * Absent on every other account, and on an older side.
-   */
-  artifactAccount: z.literal(true).optional(),
-  /**
    * Keep going on credits (docs/quota.md): once its allowance is spent, the
    * account keeps serving on the credits set up with its provider. Absent is off.
    */
