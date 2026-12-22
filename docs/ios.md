@@ -902,7 +902,6 @@ A tile opens its card on Home: one on the stage comes forward, one put aside com
 Reading the Conversation sends nothing; with a computer that refuses the read it shows the last turn's two messages and says only those could be read.
 Its component owns messages and photos; the shared shell places it at the foot of Home, or at the top while Apple Pencil is in use on an iPad (the Pencil paragraph under "Native shell").
 A send carries the visible entry’s `visibleCardId`, `pastCardId` or `taskId` through the published conversation request as a hint, never as the message’s topic.
-A message sent while the Settings card is in front also carries its page and open item (`settings`; "Settings on Home").
 The native multiline field uses the keyboard’s own dictation; Infinitary adds no speech model, and asks for the microphone only for a call with the first mate.
 While the box is empty, Send's place holds Call (`call-start`, ⌥⌘C) for a computer whose build offers calls, and during a call the box grows by the call's row, with ⌥⌘C to end it and ⌥⌘U to mute (`docs/live-voice.md`, "From a phone"; `PhoneCallViews.swift`).
 Both keys are UIKit key commands on the window's root view controller that never repeat (`PhoneCallKeys`), as the pager's are, because a SwiftUI shortcut on one of the box's buttons reaches the keyboard only while the box holds focus.
@@ -1231,12 +1230,6 @@ The minus and Shift-Command-M take it off Home, and it keeps its section, the pa
 Typing in the message box shrinks the card to the room above the box and the keyboard; a field on one of its pages, such as a project's own cost amount, lifts the card above the keyboard while the message box and pager step aside, as a panel card's field does.
 An iPad on its side shows it on the stage beside the sidebar with Maximize card, as any card.
 System dialogs, such as Leave and Forget on Your computer, Add another computer's ways, a sign-in's browser and Tailscale's, present over it; Leave, Forget and a chosen way take the card off Home.
-While it is in front, a message carries the page it shows and the id of the automation, project, program, runbook, feature, rule, concept or finding open on it, as the desktop's does (`settings` on `inf:converse`; `docs/composer.md`, "What is on screen"; `PhoneOnScreen` in the kit).
-Settings' list and this device's own sections (Notifications, Appearance, Secrets approvals and About) carry nothing; Integrations and every other page of the computer's carry the page alone, by the desktop's id for it (Your computer is `devices`).
-Knowledge's item comes from the browser's kept place and the page's width, which decides whether its inspector shows, and its title from the inspector's own read; until that answers the page goes alone.
-The message box names what will go, On screen: and the page and item, over the photos once there are words or a photo, or beside them on an iPhone on its side (`PhoneOnScreenLabel`); its cross takes it off that message, and from a keyboard Tab in the field rings the cross, Return or Space presses it, and Tab goes on to the photos.
-Reading only, where words alone go, the box names nothing.
-`PhoneOnScreenTests` holds what is named and when a label taken off comes back; the panels part sends a message over an open rule, one with its label taken off and one with Settings hidden, and reads what the computer took.
 `PhoneSettingsCardTests` holds the one card, its doors and its kept place; the settings-pages part sees it on Home with the box, typing, a page's field, the minus and the gear's return at the kept scroll place, and an iPad's side layout.
 
 ## Knowledge in Settings

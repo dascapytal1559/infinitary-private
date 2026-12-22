@@ -19,10 +19,6 @@ extension EnvironmentValues {
     /// Swipe to decide changes how Home draws its cards, so a flip draws this card anew and SwiftUI focus leaves the
     /// switch; a key that flipped it sets this, and the Appearance page drawn anew puts focus back on the switch.
     var swipeKeyed = false
-    /// The Knowledge page's width in points, which decides whether its list and its inspector show side by side.
-    var knowledgeWidth: Double = 0
-    /// What the computer calls the rule, concept or finding the Knowledge page last had open.
-    var knowledgeTitle: (open: PhoneKnowledgeOpen, title: String?)?
 
     func ask(_ ask: PhoneSettingsCard.Ask) { state.ask(ask, inFront: inFront) }
     func hide() { state.hide() }
@@ -147,7 +143,6 @@ struct PhoneKnowledgePage: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("phone-knowledge")
-        .onGeometryChange(for: Double.self) { $0.size.width } action: { card.knowledgeWidth = $0 }
         // Only the shown page runs: one paged away from, or behind the minus, is born again from its kept place. Its place
         // on the screen comes from UIKit, since SwiftUI can say the page disappeared just after it appeared as the card
         // comes to the front, with the page still on the screen and no second appear.

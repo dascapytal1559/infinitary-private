@@ -130,9 +130,7 @@ struct PhoneSettingsSheet: View {
         .onChange(of: shown && typing, initial: shown) { was, typing in
             if shown || was { messageContext.panelCardTyping = typing }
         }
-        .onDisappear { if shown { messageContext.panelCardTyping = false; card.inFront = false; messageContext.onScreen.show(nil) } }
-        .onChange(of: onScreen, initial: shown) { was, now in if was != nil || now != nil { messageContext.onScreen.show(now) } }
-        .task(id: shown ? knowledgeShown : nil) { if shown { await readKnowledgeTitle() } }
+        .onDisappear { if shown { messageContext.panelCardTyping = false; card.inFront = false } }
         // INF-3454: Integrations shows once the computer answered its connections; one that cannot hides it.
         .task(id: shown ? session.contact : nil) { if shown { await google?.refresh() } }
         .task(id: shown ? watch : nil) { if shown { await follow() } }
@@ -149,53 +147,6 @@ struct PhoneSettingsSheet: View {
     /// A text box in the card holds the keyboard: a field on one of its pages, or the Knowledge browser's own.
     private var typing: Bool {
         (messageContext.keyboardUp && fieldFocused == true) || (section == .knowledge && panels?.knowledgeHost?.typing == true)
-    }
-
-    /// What a message sent now says is on screen (docs/composer.md, "What is on screen"): the page, and the automation,
-    /// project, program, rule, concept or finding open on it. This device's own sections and Settings' list say nothing.
-    private var onScreen: PhoneOnScreen.Place? {
-        guard shown, let section, let id = section.onScreenID else { return nil }
-        return PhoneOnScreen.Place(section: id, page: section.title, item: openItem(section))
-    }
-
-    private func openItem(_ section: Section) -> PhoneOnScreen.Item? {
-        switch section {
-        case .automation:
-            guard detail != nil, let rule = settings?.rule else { return nil }
-            return .init(id: rule.id, title: rule.title)
-        case .projects:
-            guard case .project(let id) = detail, let project = settings?.projects?.projects.first(where: { $0.id == id }) else { return nil }
-            return .init(id: id, title: project.name)
-        case .programs:
-            // A computer that could not be read opens as a program does, under an id the desktop names nothing by
-            // (`COMPUTER_ID` in src/renderer/src/settings/phonePages.ts), so there the page goes alone.
-            guard case .program = detail, let program = settings?.program, !program.id.hasPrefix("computer:") else { return nil }
-            return .init(id: program.id, title: program.title)
-        case .runbooks:
-            guard case .runbook(let id) = detail, let book = settings?.runbooks?.book(id) else { return nil }
-            return .init(id: book.id, title: book.name)
-        case .features:
-            // A computer that sends no feature ids names no feature, so there the page goes alone.
-            guard case .feature = detail, let feature = settings?.feature, let item = feature.item else { return nil }
-            return .init(id: item, title: feature.title)
-        case .knowledge:
-            guard let open = knowledgeShown else { return nil }
-            return (open.tabWord ?? (card.knowledgeTitle?.open == open ? card.knowledgeTitle?.title : nil)).map { .init(id: open.item, title: $0) }
-        case .computer, .intelligence, .usage, .integrations, .notifications, .appearance, .approvals, .about:
-            return nil
-        }
-    }
-
-    private var knowledgeShown: PhoneKnowledgeOpen? {
-        section == .knowledge ? card.state.knowledgeShown(width: card.knowledgeWidth) : nil
-    }
-
-    /// Reads what the computer calls the rule, concept or finding open in Knowledge: the browser keeps its place by id
-    /// alone. Until the answer the page goes without an item, so a message carries what its label says.
-    private func readKnowledgeTitle() async {
-        guard let open = knowledgeShown, let read = open.read,
-              let answer = try? await session.panelAsk(read.channel, read.args) else { return }
-        card.knowledgeTitle = (open, PhoneKnowledgeOpen.title(in: answer))
     }
 
     /// The card's title row, as a panel's card draws one: Back once a section is open, the page's name, and while it

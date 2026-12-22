@@ -105,8 +105,8 @@ extension EnvironmentValues {
     /// The shown card's bring rows take Tab, the arrows, Space and Return (`PhoneCardBring.swift`), so the open Duo's
     /// panel button steps aside for them.
     var bringRowsTakeKeys = false
-    /// A box's waiting photos, or the message box's label (`PhoneOnScreenLabel`), hold the ring and take Tab, the arrows,
-    /// Space and Return (`PhonePhotoChips`), so the open Duo's panel button and a bring card's rows step aside for them.
+    /// A box's waiting photos hold the ring and take Tab, the arrows, Space and Return (`PhonePhotoChips`), so the open
+    /// Duo's panel button and a bring card's rows step aside for them.
     var waitingPhotosTakeKeys = false
     /// INF-3468, the captain: "hide pager and everything below the card (the main chat input etc) to make more space.
     /// they come back when the keyboard gets collapsed". On every device, upright or on its side, while a text box in the
@@ -131,10 +131,6 @@ extension EnvironmentValues {
     var projectFocus: String?
     /// The card a call with the first mate is about: the one the captain looks at now.
     var cardInFront: String? { fields["visibleCardId"] }
-    /// The page and item the Settings card shows in front, as that card reports them (`PhoneSettingsSheet`).
-    var onScreen = PhoneOnScreen()
-    /// The Settings place a message sent now carries: only while Home shows the card in front, with no task record open.
-    var settingsInFront: PhoneOnScreen.Place? { taskID == nil && cardsVisible ? onScreen.labelled : nil }
     var fields: [String: String] {
         var fields: [String: String] = projectFocus.map { ["focusedProjectId": $0] } ?? [:]
         if let taskID { fields["taskId"] = taskID; return fields }
