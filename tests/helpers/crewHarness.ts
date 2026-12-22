@@ -827,7 +827,6 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     prefillCard: (cardId, lifecycle, answers) => {
       cardDrafts.prefill(cardId, lifecycle, answers);
     },
-    offerTicks: (cardId, lifecycle, question) => cardDrafts.offer(cardId, lifecycle, question),
     emptyCardField: (cardId) => cardDrafts.replied(cardId),
   });
   const hooks: FirstmateHooks = {
