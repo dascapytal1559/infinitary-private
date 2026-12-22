@@ -188,9 +188,10 @@ test("Show all on Waiting on you brings back every card the project focus lets t
 
     await test.step("putting the shown card aside still works afterwards", async () => {
       await runFromSearch(app, page, "cards.minimize");
+      // The focus keeps card-web-choice aside, so one more card makes two.
       await expect
         .poll(async () => Object.values(await putAside(page)).filter(Boolean).length)
-        .toBe(1);
+        .toBe(2);
     });
 
     await test.step("Show every card in command search makes the same move", async () => {
