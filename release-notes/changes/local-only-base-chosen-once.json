@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "local-only-base-chosen-once",
+      "reason": "Internal refactor: a local-only change's base is chosen inside reviewDiffBase, not beside it; no count, card or review changes."
+    }
+  ]
+}
