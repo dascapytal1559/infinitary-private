@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-turned-iphone-reply-shows-whole",
+      "kind": "fix",
+      "title": "A turned iPhone's reply shows whole",
+      "body": "On an iPhone on its side, a card's reply of two or three lines now shows whole above the keyboard instead of losing its top edge under the top bar.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
