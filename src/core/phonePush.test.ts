@@ -175,6 +175,42 @@ describe("PhonePushes", () => {
     expect(forgotten).toEqual([]);
   });
 
+  // Kun's design pass, row 19 (approved by the captain): each phone picks which cards it is pushed.
+  it("pushes a phone that chose Priority cards only its priority cards, and every card to a phone that named no choice", async () => {
+    const chose = { ...androidRegistration(), cards: "priority" as const };
+    const named = registration();
+    const relay = relayStandIn();
+    const pushes = new PhonePushes({
+      targets: () => [
+        { deviceId: PHONE, registration: chose },
+        { deviceId: "tablet", registration: named },
+      ],
+      forget: () => {},
+      relay: "https://relay.test/v1/push",
+      fetch: relay.fetch,
+      onProblem: (text) => {
+        throw new Error(text);
+      },
+    });
+    pushes.send(NOTICE);
+    pushes.send({ kind: "reply", cardId: "card-venue-answer", title: "Reply", body: "Done." });
+    pushes.send({ ...NOTICE, cardId: "card-ship-date", priority: true });
+    await pushes.settled();
+
+    const opened = relay.posts.map((post) => {
+      const { grant, sealed } = phonePushRelayRequestSchema.parse(JSON.parse(post.body));
+      return grant === chose.grant
+        ? `phone ${openAsThePhone(chose.key, sealed).cardId}`
+        : `tablet ${openAsThePhone(named.key, sealed).cardId}`;
+    });
+    expect(opened.sort()).toEqual([
+      "phone card-ship-date",
+      "tablet card-launch-week",
+      "tablet card-ship-date",
+      "tablet card-venue-answer",
+    ]);
+  });
+
   it("cuts a long title so a push stays inside Apple's payload, and keeps a reply a reply", async () => {
     const phone = registration();
     const relay = relayStandIn();

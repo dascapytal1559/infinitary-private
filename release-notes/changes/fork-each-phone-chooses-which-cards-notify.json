@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-each-phone-chooses-which-cards-notify",
+      "kind": "improvement",
+      "title": "Choose which cards notify",
+      "body": "Each iPhone and Android phone now offers Priority cards only, Every card and Off on its Notifications page, the computer's own three choices, and is pushed what it picked; the fork's iPhone still starts on Priority cards only.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

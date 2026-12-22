@@ -812,11 +812,13 @@
     "other": "{reach} · {count} حاسوب آخر"
   },
   "phoneSettingsNotifications": "الإشعارات",
+  "phoneSettingsNotificationsChosenOff": "متوقفة على جهاز {device} هذا، لذا لا يرسل إليه {computer} شيئًا.",
   "phoneSettingsNotificationsNeedPlay": "متوقفة: تحتاج الإشعارات إلى خدمات Google Play، وجهاز {device} هذا لا يحتوي عليها.",
   "phoneSettingsNotificationsNotAsked": "متوقفة. شغّلها لترى كل بطاقة ورد جديدين من {computer} وInfinitary مغلق.",
   "phoneSettingsNotificationsOff": "متوقفة في إعدادات جهاز {device} هذا، لذا لا يرسل إليه {computer} شيئًا.",
   "phoneSettingsNotificationsOn": "مشغّلة. تصل كل بطاقة ورد جديدين من {computer} إلى جهاز {device} هذا وInfinitary مغلق.",
   "phoneSettingsNotificationsOpen": "التغيير في الإعدادات",
+  "phoneSettingsNotificationsPriority": "مشغّلة. تصل كل بطاقة جديدة ذات أولوية من {computer}، وكل طلب لاستخدام سر، إلى جهاز {device} هذا وInfinitary مغلق.",
   "phoneSettingsNotificationsUpdate": "حدّث Infinitary على {computer} لتصلك هنا إشعارات لكل بطاقة.",
   "phoneSettingsPencilTop": "نقل مربع الرسالة من أجل Apple Pencil",
   "phoneSettingsPencilTopScope": "عند الكتابة بـ Apple Pencil، ينقل جهاز iPad هذا مربع الرسالة إلى الأعلى مع مساحة للكتابة. يعيده الإصبع أو لوحة المفاتيح إلى مكانه. مضبوط على جهاز iPad هذا فقط.",

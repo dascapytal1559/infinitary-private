@@ -548,7 +548,8 @@ struct PhoneSettingsSheet: View {
                 : PhoneMessages.phoneSettingsMoreComputers(count: model.kept.others.count, reach: session.reachWords)
         case .about: PhoneMessages.phoneSettingsVersion(version: Self.version)
         case .notifications:
-            session.homeTakesPushes && pushes?.permission == .on ? PhoneMessages.phoneSettingsStateOn() : PhoneMessages.phoneSettingsStateOff()
+            session.homeTakesPushes && pushes?.permission == .on && !(pushes?.homeTakesCards == true && pushes?.choice == .off)
+                ? PhoneMessages.phoneSettingsStateOn() : PhoneMessages.phoneSettingsStateOff()
         case .approvals:
             switch secrets?.standing ?? .unavailable {
             case .enrolled: PhoneMessages.phoneSettingsStateOn()

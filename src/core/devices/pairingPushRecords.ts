@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { hostname } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
+import { type NotifyCards, notifyCardsSchema } from "@shared/notificationsSetting";
 import {
   apnsTokenSchema,
   fcmTokenSchema,
@@ -97,6 +98,17 @@ const withdrawalsFileSchema = z.strictObject({
 });
 
 /**
+ * Each phone's notification choice, by device (docs/phone-push.md, "Each
+ * phone's choice"), beside `pushes.json`, which an older app reads strictly.
+ * A phone that names none is absent.
+ */
+const CARDS_FILE = "push-cards.json";
+const cardsFileSchema = z.strictObject({
+  version: z.literal(1),
+  devices: z.record(z.string(), notifyCardsSchema),
+});
+
+/**
  * What each phone's letters left (docs/phone-push.md, "Letters"): the key
  * kept after the relay refused its grant, with that grant and whether it took
  * withdrawals; when its box was last read; and when the phone wrote the last
@@ -185,6 +197,10 @@ export class PairingPushRecords {
   private withdrawalsUnreadable = false;
   /** Memory holds a phone that stopped taking withdrawals that the file does not yet. */
   private withdrawalsUnsaved = false;
+  /** Each phone's notification choice, as its newest registration named it. */
+  private cards = new Map<string, NotifyCards>();
+  /** That could not be read this run: it is never written over, and each phone is pushed what naming none means. */
+  private cardsUnreadable = false;
   /** The newest stamp a registration was handed with, saved or not: the next one is later. */
   private lastStamp = 0;
   /**
@@ -261,6 +277,19 @@ export class PairingPushRecords {
       );
     }
     try {
+      const path = join(this.dir, CARDS_FILE);
+      if (existsSync(path)) {
+        const { devices } = cardsFileSchema.parse(JSON.parse(readFileSync(path, "utf8")));
+        this.cards = new Map(Object.entries(devices));
+      }
+    } catch {
+      this.cardsUnreadable = true;
+      this.onProblem(
+        // i18n-exempt: a log line, never shown to a person
+        "Which cards each phone chose cannot be read; each phone is pushed what naming none means until it is moved away.",
+      );
+    }
+    try {
       const path = join(this.dir, LETTERS_FILE);
       if (existsSync(path)) {
         const { devices } = lettersFileSchema.parse(JSON.parse(readFileSync(path, "utf8")));
@@ -296,6 +325,7 @@ export class PairingPushRecords {
   remove(deviceId: string): void {
     if (this.pushes.delete(deviceId) && !this.pushesUnreadable) this.savePushes();
     this.setWithdrawals(deviceId, undefined);
+    this.setCards(deviceId, undefined);
     this.refusedGrants.delete(deviceId);
     this.setLetters(deviceId, undefined);
     this.setHome(deviceId, undefined);
@@ -312,11 +342,12 @@ export class PairingPushRecords {
     if (registration === null) {
       if (this.pushes.delete(deviceId)) this.savePushes();
       this.setWithdrawals(deviceId, undefined);
+      this.setCards(deviceId, undefined);
       this.setHome(deviceId, undefined);
       this.dropKeptKey(deviceId, before, undefined);
       return { kept: false };
     }
-    const { withdrawals, token, environment, key } = registration;
+    const { withdrawals, cards, token, environment, key } = registration;
     const at = Math.max(this.now(), this.lastStamp + 1);
     if ("direct" in registration) {
       this.lastStamp = at;
@@ -329,6 +360,7 @@ export class PairingPushRecords {
     }
     this.savePushes();
     this.setWithdrawals(deviceId, withdrawals === true ? at : undefined);
+    this.setCards(deviceId, cards);
     this.setHome(deviceId, this.here());
     this.dropKeptKey(deviceId, before, key);
     return { kept: true };
@@ -346,7 +378,11 @@ export class PairingPushRecords {
         ? [
             {
               deviceId: entry.id,
-              registration: registrationOf(kept, withdrawals),
+              registration: registrationOf(
+                kept,
+                withdrawals,
+                this.cardsUnreadable ? undefined : this.cards.get(entry.id),
+              ),
             },
           ]
         : [];
@@ -368,6 +404,23 @@ export class PairingPushRecords {
     } catch (error) {
       this.withdrawalsUnsaved = true;
       this.onProblem(`could not keep whether a phone takes withdrawals: ${error}`);
+    }
+  }
+
+  /**
+   * Keeps a phone's notification choice, or forgets it. It outlives a
+   * registration the relay or Apple refused, so a letter's renewal keeps it;
+   * a write that fails is one line, and memory holds the choice this run.
+   */
+  private setCards(deviceId: string, cards: NotifyCards | undefined): void {
+    if (this.cardsUnreadable || this.cards.get(deviceId) === cards) return;
+    if (cards === undefined) this.cards.delete(deviceId);
+    else this.cards.set(deviceId, cards);
+    try {
+      this.writeFile(CARDS_FILE, { version: 1, devices: Object.fromEntries(this.cards) });
+    } catch (error) {
+      // i18n-exempt: a log line, never shown to a person
+      this.onProblem(`could not keep which cards a phone chose: ${(error as Error).message}`);
     }
   }
 
@@ -434,6 +487,7 @@ export class PairingPushRecords {
       if (!state?.key || !state.grant) return [];
       if (now > grantExpiry(state.grant) + LETTER_KEY_LAPSE_MS) {
         this.dropKeptKey(entry.id, state.key, undefined);
+        this.setCards(entry.id, undefined);
         this.setHome(entry.id, undefined);
         return [];
       }
@@ -467,6 +521,7 @@ export class PairingPushRecords {
     if (letter.kind === "stop") {
       if (kept && this.pushes.delete(deviceId)) this.savePushesOrSay();
       this.setWithdrawals(deviceId, undefined);
+      this.setCards(deviceId, undefined);
       this.setHome(deviceId, undefined);
       this.setLetters(deviceId, { at: letter.at });
       return "stopped";
@@ -589,9 +644,16 @@ export class PairingPushRecords {
 }
 
 /** The registration a kept record stands for, as the phone handed it: Apple's names no service. */
-function registrationOf(kept: PushRecord, withdrawals: boolean | undefined): PhonePushRegistration {
+function registrationOf(
+  kept: PushRecord,
+  withdrawals: boolean | undefined,
+  cards: NotifyCards | undefined,
+): PhonePushRegistration {
   const { token, grant, key } = kept;
-  const also = withdrawals ? { withdrawals: true as const } : {};
+  const also = {
+    ...(withdrawals ? { withdrawals: true as const } : {}),
+    ...(cards ? { cards } : {}),
+  };
   if (kept.service === "direct" || grant === undefined)
     return { direct: true, token, environment: kept.environment, key, ...also };
   return kept.service === "fcm"

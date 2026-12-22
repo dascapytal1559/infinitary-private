@@ -3951,11 +3951,13 @@
 "phoneSettingsLanguageOpen" = "Изменить в Настройках";
 "phoneSettingsLanguageScope" = "Задаётся на странице Infinitary в Настройках этого %2$@. Компьютер %1$@ использует свой язык, и экипаж пишет на нём.";
 "phoneSettingsNotifications" = "Уведомления";
+"phoneSettingsNotificationsChosenOff" = "Выключены на этом %2$@, поэтому компьютер %1$@ не отправляет сюда уведомления.";
 "phoneSettingsNotificationsNeedPlay" = "Выключены: для уведомлений нужны сервисы Google Play, которых нет на этом %1$@.";
 "phoneSettingsNotificationsNotAsked" = "Выключены. Включите их, чтобы видеть каждую новую карточку и ответ с компьютера %1$@, пока приложение Infinitary закрыто.";
 "phoneSettingsNotificationsOff" = "Выключены в Настройках этого %2$@, поэтому компьютер %1$@ не отправляет сюда уведомления.";
 "phoneSettingsNotificationsOn" = "Включены. Каждая новая карточка и ответ с компьютера %1$@ приходят на этот %2$@, пока приложение Infinitary закрыто.";
 "phoneSettingsNotificationsOpen" = "Изменить в Настройках";
+"phoneSettingsNotificationsPriority" = "Включены. Каждая новая приоритетная карточка с компьютера %1$@ и каждый запрос на использование секрета приходят на этот %2$@, пока приложение Infinitary закрыто.";
 "phoneSettingsNotificationsUpdate" = "Чтобы получать здесь уведомление о каждой карточке, обновите Infinitary на компьютере %1$@.";
 "phoneSettingsPencilTop" = "Перемещать поле сообщения для Apple Pencil";
 "phoneSettingsPencilTopScope" = "С Apple Pencil этот iPad переносит поле сообщения наверх, оставляя место для письма. Касание пальцем или клавиатура возвращают его на место. Действует только на этом iPad.";

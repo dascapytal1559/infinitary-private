@@ -530,6 +530,7 @@ The config's API key is restricted to the app's package with the committed debug
   Not now stays until Settings' Turn on.
 - **The registration.**
   `PhonePushes` keeps one FCM token and the relay's grant for every kept computer, and a sealing key of its own for each; each welcome hands that computer `inf:devices:push` with `service: "fcm"` only when its hello lists `phone-push-fcm`, and null while alerts are off.
+  It names the person's pick of cards to a computer that lists `phone-push-cards` (`docs/phone-push.md`, "Each phone's choice"), kept in the app's preferences and Every card until they pick; Off hands null.
   A new token asks the relay for a grant, which arrives through FCM, and each kept computer gets a renew letter; leaving or forgetting a computer writes it a stop letter, and forgetting the last gives up the token.
   The keys, token and grant are kept in one file in the no-backup folder, sealed under an AES key Android Keystore makes and never lets out (`CardAlertStore`).
 - **An alert.**
@@ -544,7 +545,8 @@ The config's API key is restricted to the app's package with the committed debug
   Alerts through UnifiedPush, for phones without Google Play services, are a later part open to contributors.
 
 Settings' Notifications says whether alerts are on for the computer shown, offers Turn on or Android's own notification settings for the app, and names a computer whose hello lacks `phone-push-fcm` for an update.
-The `push` part (`PushJourney`) joins the test home, turns alerts on, reads the kept record back through a fresh `CardAlertStore`, hands the app the stand-in relay's FCM messages as FCM's service would, sees no alert while Home shows that computer, sees a withdrawal cancel only the seen card's alert, opens the other alert's card and relaunches with no second ask; every other journey leaves alerts out (`CardAlerts.isolated`), as the iPhone's isolated checks do, and the benchmarks' join answers Not now; `PhonePushesTest` checks opening, withdrawing, the registration, letters and the resync against the computer's own sealed fixtures.
+While alerts are on and the computer lists `phone-push-cards`, it also offers the computer's three choices of cards in its own words, Priority cards only, Every card and Off, as radio rows, and its line names what the pick sends; Off makes the This phone row say Off.
+The `push` part (`PushJourney`) joins the test home, turns alerts on, reads the kept record back through a fresh `CardAlertStore`, hands the app the stand-in relay's FCM messages as FCM's service would, sees no alert while Home shows that computer, sees a withdrawal cancel only the seen card's alert, opens the other alert's card and relaunches with no second ask; every other journey leaves alerts out (`CardAlerts.isolated`), as the iPhone's isolated checks do, and the benchmarks' join answers Not now; `PhonePushesTest` checks opening, withdrawing, the registration and its pick of cards, letters and the resync against the computer's own sealed fixtures.
 
 #### The Phase 2 gate
 

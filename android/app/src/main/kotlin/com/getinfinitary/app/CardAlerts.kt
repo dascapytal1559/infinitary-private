@@ -15,6 +15,7 @@ import androidx.annotation.VisibleForTesting
 import com.getinfinitary.kit.PhoneGlance
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhonePushArrival
+import com.getinfinitary.kit.PhonePushChoice
 import com.getinfinitary.kit.PhonePushEffects
 import com.getinfinitary.kit.PhonePushHeld
 import com.getinfinitary.kit.PhonePushNotice
@@ -100,6 +101,11 @@ class CardAlerts(private val context: Context) {
         override fun now(): Long = System.currentTimeMillis()
 
         override suspend fun wait(ms: Long) = delay(ms)
+
+        override fun chosen(): PhonePushChoice? =
+            answers.getString(CARDS, null)?.let { kept -> PhonePushChoice.entries.firstOrNull { it.wire == kept } }
+
+        override fun choose(choice: PhonePushChoice) { answers.edit().putString(CARDS, choice.wire).apply() }
     })
 
     init {
@@ -174,6 +180,7 @@ class CardAlerts(private val context: Context) {
         private const val ID = 1
         private const val RESYNC_JOB = 7101
         private const val WANTED = "wanted"
+        private const val CARDS = "cards"
 
         /** Set by the push journey before the app takes its first step on alerts. */
         @VisibleForTesting

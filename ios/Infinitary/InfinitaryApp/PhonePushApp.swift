@@ -93,6 +93,7 @@ extension PhonePushes {
         let made = PhonePushesBox()
         let center = UNUserNotificationCenter.current()
         let asked = "phonePushAsked" // i18n-exempt: a saved setting's name, not shown
+        let chosen = "phonePushCards" // i18n-exempt: a saved setting's name, not shown
         let effects = PhonePushEffects(
             permission: {
                 switch await center.notificationSettings().authorizationStatus {
@@ -138,7 +139,9 @@ extension PhonePushes {
             // widget's push slot; a write the Keychain refuses, such as before the first unlock, waits for the next push.
             glance: { glance in
                 if (try? PhoneGlanceStore.keepPushed(glance)) == true { WidgetCenter.shared.reloadAllTimelines() }
-            })
+            },
+            chosen: { UserDefaults.standard.string(forKey: chosen).flatMap(PhonePushChoice.init(rawValue:)) },
+            choose: { UserDefaults.standard.set($0.rawValue, forKey: chosen) })
         let profile = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision").flatMap { try? Data(contentsOf: $0) }
         let pushes = PhonePushes(effects: effects, environment: PhonePush.environment(profile: profile))
         made.pushes = pushes

@@ -3951,11 +3951,13 @@
 "phoneSettingsLanguageOpen" = "設定で変更";
 "phoneSettingsLanguageScope" = "この %2$@ の設定にある Infinitary のページで設定します。%1$@ は独自の言語を保ち、乗組員はその言語で書きます。";
 "phoneSettingsNotifications" = "通知";
+"phoneSettingsNotificationsChosenOff" = "この %2$@ でオフにしているため、%1$@ からは何も送られません。";
 "phoneSettingsNotificationsNeedPlay" = "オフ：通知には Google Play 開発者サービスが必要ですが、この %1$@ にはありません。";
 "phoneSettingsNotificationsNotAsked" = "オフです。オンにすると、Infinitary を閉じている間も %1$@ からの新しいカードと返信が表示されます。";
 "phoneSettingsNotificationsOff" = "この %2$@ の設定でオフになっているため、%1$@ からは何も送られません。";
 "phoneSettingsNotificationsOn" = "オンです。Infinitary を閉じている間も、%1$@ からの新しいカードと返信がこの %2$@ に届きます。";
 "phoneSettingsNotificationsOpen" = "設定で変更";
+"phoneSettingsNotificationsPriority" = "オンです。Infinitary を閉じている間も、%1$@ からの新しい最優先カードとシークレットの使用依頼がこの %2$@ に届きます。";
 "phoneSettingsNotificationsUpdate" = "ここでカードごとに通知を受け取るには、%1$@ の Infinitary をアップデートしてください。";
 "phoneSettingsPencilTop" = "Apple Pencil 用にメッセージ欄を移動";
 "phoneSettingsPencilTopScope" = "Apple Pencil で書くと、この iPad はメッセージ欄を上部に移動し、書くための余白を空けます。指やキーボードを使うと元に戻ります。この iPad でのみ設定されます。";

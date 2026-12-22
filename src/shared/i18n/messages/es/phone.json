@@ -743,11 +743,13 @@
     "other": "{reach} · {count} computadoras más"
   },
   "phoneSettingsNotifications": "Notificaciones",
+  "phoneSettingsNotificationsChosenOff": "Desactivadas en este {device}, así que {computer} no le envía ninguna.",
   "phoneSettingsNotificationsNeedPlay": "Desactivadas: las notificaciones necesitan los servicios de Google Play, que este {device} no tiene.",
   "phoneSettingsNotificationsNotAsked": "Desactivadas. Actívalas para ver cada tarjeta y respuesta nuevas de {computer} mientras Infinitary está cerrado.",
   "phoneSettingsNotificationsOff": "Desactivadas en los Ajustes de este {device}, así que {computer} no le envía ninguna.",
   "phoneSettingsNotificationsOn": "Activadas. Cada tarjeta y respuesta nuevas de {computer} llegan a este {device} mientras Infinitary está cerrado.",
   "phoneSettingsNotificationsOpen": "Cambiar en Ajustes",
+  "phoneSettingsNotificationsPriority": "Activadas. Cada tarjeta con prioridad nueva de {computer}, y cada petición para usar un secreto, llega a este {device} mientras Infinitary está cerrado.",
   "phoneSettingsNotificationsUpdate": "Actualiza Infinitary en {computer} para recibir aquí una notificación por cada tarjeta.",
   "phoneSettingsPencilTop": "Mover el cuadro de mensaje para el Apple Pencil",
   "phoneSettingsPencilTopScope": "Con el Apple Pencil, este iPad sube el cuadro de mensaje y le da espacio para escribir. Un dedo o el teclado lo devuelven a su sitio. Solo se aplica en este iPad.",

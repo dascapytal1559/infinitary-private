@@ -4410,11 +4410,13 @@
         <item quantity="other">%2$s · 컴퓨터 %1$s대 더</item>
     </plurals>
     <string name="phoneSettingsNotifications">알림</string>
+    <string name="phoneSettingsNotificationsChosenOff">이 %2$s에서 꺼 두어서 %1$s이(가) 아무것도 보내지 않아요.</string>
     <string name="phoneSettingsNotificationsNeedPlay">꺼짐: 알림에는 Google Play 서비스가 필요한데 이 %1$s에는 없어요.</string>
     <string name="phoneSettingsNotificationsNotAsked">꺼져 있어요. 켜면 Infinitary가 닫혀 있어도 %1$s의 새 카드와 답장을 볼 수 있어요.</string>
     <string name="phoneSettingsNotificationsOff">이 %2$s의 설정에서 꺼져 있어서 %1$s이(가) 아무것도 보내지 않아요.</string>
     <string name="phoneSettingsNotificationsOn">켜져 있어요. Infinitary가 닫혀 있어도 %1$s의 새 카드와 답장이 이 %2$s에 도착해요.</string>
     <string name="phoneSettingsNotificationsOpen">설정에서 변경</string>
+    <string name="phoneSettingsNotificationsPriority">켜져 있어요. Infinitary가 닫혀 있어도 %1$s의 새 우선 카드와 비밀 정보 사용 요청이 이 %2$s에 도착해요.</string>
     <string name="phoneSettingsNotificationsUpdate">여기서 카드마다 알림을 받으려면 %1$s의 Infinitary를 업데이트하세요.</string>
     <string name="phoneSettingsPencilTop">Apple Pencil용으로 메시지 상자 옮기기</string>
     <string name="phoneSettingsPencilTopScope">Apple Pencil로 쓰면 이 iPad는 메시지 상자를 위쪽으로 옮기고 쓸 공간을 넓혀요. 손가락이나 키보드를 쓰면 제자리로 돌아가요. 이 iPad에서만 설정돼요.</string>

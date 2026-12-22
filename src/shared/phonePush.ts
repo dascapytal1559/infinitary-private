@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { KEY_TEXT_PATTERN } from "./devices";
+import { type NotifyCards, notifyCardsSchema } from "./notificationsSetting";
 
 /**
  * Card pushes to a phone (docs/phone-push.md): the shapes a paired phone,
@@ -61,6 +62,13 @@ const registrationRest = {
    * that change, since an older computer's registration refuses it.
    */
   withdrawals: z.literal(true).optional(),
+  /**
+   * Which cards the phone's own notification choice lets through (contract
+   * change `phone-push-cards`); its Off hands null. A phone sends it only to
+   * a computer that lists that change, since an older computer's
+   * registration refuses it (`phonePushCards` says what its absence means).
+   */
+  cards: notifyCardsSchema.optional(),
 };
 
 /**
@@ -86,6 +94,7 @@ export const phonePushRegistrationSchema = z.union([
     environment: phonePushEnvironmentSchema,
     key: phonePushKeySchema,
     withdrawals: z.literal(true).optional(),
+    cards: notifyCardsSchema.optional(),
   }),
   z.strictObject({
     service: z.literal("apns").optional(),
@@ -105,6 +114,16 @@ export type PhonePushRegistration = z.infer<typeof phonePushRegistrationSchema>;
 export type RelayPhonePushRegistration = Extract<PhonePushRegistration, { grant: string }>;
 /** A registration the computer posts straight to Apple with its own key (`phone-push-direct`). */
 export type DirectPhonePushRegistration = Extract<PhonePushRegistration, { direct: true }>;
+
+/**
+ * Which cards a phone is pushed (docs/phone-push.md, "Each phone's choice"):
+ * its own choice, or for a phone that names none, what it was pushed before
+ * phones chose: the fork's direct iPhone priority cards and secret approvals
+ * alone, any other phone every card.
+ */
+export function phonePushCards(registration: PhonePushRegistration): NotifyCards {
+  return registration.cards ?? ("direct" in registration ? "priority" : "every");
+}
 
 /** One phone the computer pushes to (`DevicePairing.pushTargets`), with its registration. */
 export type PhonePushTarget = {

@@ -4108,11 +4108,13 @@ public enum PhoneMessages {
     public static func `phoneSettingsLanguageScope`(`computer`: String, `device`: String) -> String { PhoneWords.format("phoneSettingsLanguageScope", [`computer`, `device`]) }
     public static func `phoneSettingsMoreComputers`(`count`: Int, `reach`: String) -> String { PhoneWords.format("phoneSettingsMoreComputers", [`count`, `reach`]) }
     public static func `phoneSettingsNotifications`() -> String { PhoneWords.format("phoneSettingsNotifications", []) }
+    public static func `phoneSettingsNotificationsChosenOff`(`computer`: String, `device`: String) -> String { PhoneWords.format("phoneSettingsNotificationsChosenOff", [`computer`, `device`]) }
     public static func `phoneSettingsNotificationsNeedPlay`(`device`: String) -> String { PhoneWords.format("phoneSettingsNotificationsNeedPlay", [`device`]) }
     public static func `phoneSettingsNotificationsNotAsked`(`computer`: String) -> String { PhoneWords.format("phoneSettingsNotificationsNotAsked", [`computer`]) }
     public static func `phoneSettingsNotificationsOff`(`computer`: String, `device`: String) -> String { PhoneWords.format("phoneSettingsNotificationsOff", [`computer`, `device`]) }
     public static func `phoneSettingsNotificationsOn`(`computer`: String, `device`: String) -> String { PhoneWords.format("phoneSettingsNotificationsOn", [`computer`, `device`]) }
     public static func `phoneSettingsNotificationsOpen`() -> String { PhoneWords.format("phoneSettingsNotificationsOpen", []) }
+    public static func `phoneSettingsNotificationsPriority`(`computer`: String, `device`: String) -> String { PhoneWords.format("phoneSettingsNotificationsPriority", [`computer`, `device`]) }
     public static func `phoneSettingsNotificationsUpdate`(`computer`: String) -> String { PhoneWords.format("phoneSettingsNotificationsUpdate", [`computer`]) }
     public static func `phoneSettingsPencilTop`() -> String { PhoneWords.format("phoneSettingsPencilTop", []) }
     public static func `phoneSettingsPencilTopScope`() -> String { PhoneWords.format("phoneSettingsPencilTopScope", []) }
@@ -12939,11 +12941,13 @@ extension PhoneWords {
         "phoneSettingsLanguageScope": ["computer", "device"],
         "phoneSettingsMoreComputers": ["count", "reach"],
         "phoneSettingsNotifications": [],
+        "phoneSettingsNotificationsChosenOff": ["computer", "device"],
         "phoneSettingsNotificationsNeedPlay": ["device"],
         "phoneSettingsNotificationsNotAsked": ["computer"],
         "phoneSettingsNotificationsOff": ["computer", "device"],
         "phoneSettingsNotificationsOn": ["computer", "device"],
         "phoneSettingsNotificationsOpen": [],
+        "phoneSettingsNotificationsPriority": ["computer", "device"],
         "phoneSettingsNotificationsUpdate": ["computer"],
         "phoneSettingsPencilTop": [],
         "phoneSettingsPencilTopScope": [],

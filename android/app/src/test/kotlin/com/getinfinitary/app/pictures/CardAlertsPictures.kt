@@ -13,10 +13,12 @@ import com.getinfinitary.app.LocalPalette
 import com.getinfinitary.app.PhoneLook
 import com.getinfinitary.app.PhoneTheme
 import com.getinfinitary.kit.PhoneMessages
+import com.getinfinitary.kit.PhonePushChoice
 
 /**
- * Settings' Notifications in each state a person meets (docs/android.md, "Card alerts"): not asked yet, on, off in
- * Android's settings, a computer that needs an update, and a phone without Google Play services.
+ * Settings' Notifications in each state a person meets (docs/android.md, "Card alerts"): not asked yet, on with every
+ * card and with priority cards only picked among the computer's three choices, off in Android's settings, a computer
+ * that needs an update, and a phone without Google Play services.
  */
 @Composable
 fun CardAlertsPicture() = PhoneLook {
@@ -27,7 +29,8 @@ fun CardAlertsPicture() = PhoneLook {
         verticalArrangement = Arrangement.spacedBy(PhoneTheme.space4),
     ) {
         CardAlertsSection(PhoneMessages.`phoneSettingsNotificationsNotAsked`(computer), CardAlertsChoice.TurnOn) {}
-        CardAlertsSection(PhoneMessages.`phoneSettingsNotificationsOn`(computer, device), CardAlertsChoice.OpenSettings) {}
+        CardAlertsSection(PhoneMessages.`phoneSettingsNotificationsOn`(computer, device), CardAlertsChoice.OpenSettings, PhonePushChoice.Every) {}
+        CardAlertsSection(PhoneMessages.`phoneSettingsNotificationsPriority`(computer, device), CardAlertsChoice.OpenSettings, PhonePushChoice.Priority) {}
         CardAlertsSection(PhoneMessages.`phoneSettingsNotificationsOff`(computer, device), CardAlertsChoice.OpenSettings) {}
         CardAlertsSection(PhoneMessages.`phoneSettingsNotificationsUpdate`(computer), CardAlertsChoice.None) {}
         CardAlertsSection(PhoneMessages.`phoneSettingsNotificationsNeedPlay`(device), CardAlertsChoice.None) {}

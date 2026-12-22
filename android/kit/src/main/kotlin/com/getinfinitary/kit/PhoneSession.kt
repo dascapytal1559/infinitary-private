@@ -202,6 +202,8 @@ class PhoneSession(
     val homeTakesPushes: StateFlow<Boolean?> = _homeTakesPushes.asStateFlow()
     /** The computer's welcome lists `phone-push-withdraw`, so the registration says this phone takes withdrawals. */
     var homeTakesWithdrawals = false; private set
+    /** The computer's welcome lists `phone-push-cards`: it takes this phone's choice of cards (docs/phone-push.md). */
+    var homeTakesPushCards = false; private set
     /** Called each time the computer comes in reach, once its first reads answered. */
     var onReached: (() -> Unit)? = null
     var cardNotes = false; private set
@@ -910,6 +912,7 @@ class PhoneSession(
         update.welcomed(frame["protocolVersion"].text, changes)
         _homeTakesPushes.value = PhoneContract.phonePushFcm in changes
         homeTakesWithdrawals = PhoneContract.phonePushWithdraw in changes
+        homeTakesPushCards = PhoneContract.phonePushCards in changes
         setContact(PhoneReach.Reaching)
         // A replay brings every push the phone missed, so what it holds is current once the replay is read; only reads a
         // cut left unanswered go again, unawaited. A change whose result was lost still waits on the full reads.

@@ -697,11 +697,13 @@
     "other": "{reach} · thêm {count} máy tính"
   },
   "phoneSettingsNotifications": "Thông báo",
+  "phoneSettingsNotificationsChosenOff": "Đang tắt trên {device} này, nên {computer} không gửi thông báo nào.",
   "phoneSettingsNotificationsNeedPlay": "Đang tắt: thông báo cần dịch vụ Google Play, mà {device} này không có.",
   "phoneSettingsNotificationsNotAsked": "Đang tắt. Bật lên để xem từng thẻ mới và phản hồi từ {computer} khi Infinitary đang đóng.",
   "phoneSettingsNotificationsOff": "Đang tắt trong Cài đặt của {device} này, nên {computer} không gửi thông báo nào.",
   "phoneSettingsNotificationsOn": "Đang bật. Từng thẻ mới và phản hồi từ {computer} sẽ đến {device} này khi Infinitary đang đóng.",
   "phoneSettingsNotificationsOpen": "Thay đổi trong Cài đặt",
+  "phoneSettingsNotificationsPriority": "Đang bật. Từng thẻ ưu tiên mới và yêu cầu dùng bí mật từ {computer} sẽ đến {device} này khi Infinitary đang đóng.",
   "phoneSettingsNotificationsUpdate": "Cập nhật Infinitary trên {computer} để nhận thông báo tại đây cho mỗi thẻ.",
   "phoneSettingsPencilTop": "Di chuyển ô tin nhắn lên trên cho Apple Pencil",
   "phoneSettingsPencilTopScope": "Với Apple Pencil, iPad này sẽ chuyển ô tin nhắn lên trên cùng để có không gian viết. Chạm bằng ngón tay hoặc bàn phím sẽ đưa ô về chỗ cũ. Chỉ áp dụng trên iPad này.",

@@ -314,6 +314,9 @@ import Observation
     public internal(set) var cardLinkCounts: [String: PhoneCardLinkCount] = [:]
     /// The computer's welcome lists `phone-push-withdraw` (docs/phone-push.md, "Withdrawals").
     public private(set) var homeTakesWithdrawals = false
+    /// The computer's welcome lists `phone-push-cards`: it takes this phone's choice of cards (docs/phone-push.md,
+    /// "Each phone's choice").
+    public private(set) var homeTakesPushCards = false
     /// The computer takes this phone's own Tailscale (`phone-tailscale`), said in its welcome (docs/ios.md, "Tailscale
     /// in this app").
     public private(set) var homeTakesPhoneTailscale = false
@@ -1351,6 +1354,7 @@ import Observation
             if !homeSharesCards { cardLinks = nil }
             if !homeCountsLinkInput { cardLinkCounts = [:] }
             homeTakesWithdrawals = homeChanges.contains(PhoneContract.phonePushWithdraw)
+            homeTakesPushCards = homeChanges.contains(PhoneContract.phonePushCards)
             homeTakesPhoneTailscale = homeChanges.contains(PhoneContract.phoneTailscale)
             homeKeepsGivenAddresses = homeChanges.contains(PhoneContract.homeAddedAddresses)
             servesPanels = folded || homeChanges.contains(PhonePanelRequest.change)

@@ -3951,11 +3951,13 @@
 "phoneSettingsLanguageOpen" = "在設定中更改";
 "phoneSettingsLanguageScope" = "在這台 %2$@ 的「設定」裡 Infinitary 的頁面上設定。%1$@ 會保留自己的語言，船員用它來寫。";
 "phoneSettingsNotifications" = "通知";
+"phoneSettingsNotificationsChosenOff" = "已在這台 %2$@ 上關閉，所以 %1$@ 不會傳送任何通知給它。";
 "phoneSettingsNotificationsNeedPlay" = "已關閉：通知需要 Google Play 服務，而這台 %1$@ 沒有。";
 "phoneSettingsNotificationsNotAsked" = "已關閉。開啟後，即使 Infinitary 沒有開著，也能看到來自 %1$@ 的每張新卡片和回覆。";
 "phoneSettingsNotificationsOff" = "已在這台 %2$@ 的「設定」中關閉，所以 %1$@ 不會傳送任何通知給它。";
 "phoneSettingsNotificationsOn" = "已開啟。即使 Infinitary 沒有開著，來自 %1$@ 的每張新卡片和回覆也會送到這台 %2$@。";
 "phoneSettingsNotificationsOpen" = "在設定中更改";
+"phoneSettingsNotificationsPriority" = "已開啟。即使 Infinitary 沒有開著，來自 %1$@ 的每張新優先卡片和每個使用機密的請求也會送到這台 %2$@。";
 "phoneSettingsNotificationsUpdate" = "在 %1$@ 上更新 Infinitary，才能在這裡收到每張卡片的通知。";
 "phoneSettingsPencilTop" = "為 Apple Pencil 移動訊息框";
 "phoneSettingsPencilTopScope" = "使用 Apple Pencil 時，這台 iPad 會把訊息框移到頂端並留出書寫空間。用手指或鍵盤時會移回原處。只套用在這台 iPad 上。";

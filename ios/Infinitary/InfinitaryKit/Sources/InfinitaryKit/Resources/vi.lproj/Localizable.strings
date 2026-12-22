@@ -3951,11 +3951,13 @@
 "phoneSettingsLanguageOpen" = "Thay đổi trong Cài đặt";
 "phoneSettingsLanguageScope" = "Đặt trên trang của Infinitary trong Cài đặt của %2$@ này. %1$@ giữ nguyên ngôn ngữ riêng của máy và thủy thủ đoàn viết bằng ngôn ngữ đó.";
 "phoneSettingsNotifications" = "Thông báo";
+"phoneSettingsNotificationsChosenOff" = "Đang tắt trên %2$@ này, nên %1$@ không gửi thông báo nào.";
 "phoneSettingsNotificationsNeedPlay" = "Đang tắt: thông báo cần dịch vụ Google Play, mà %1$@ này không có.";
 "phoneSettingsNotificationsNotAsked" = "Đang tắt. Bật lên để xem từng thẻ mới và phản hồi từ %1$@ khi Infinitary đang đóng.";
 "phoneSettingsNotificationsOff" = "Đang tắt trong Cài đặt của %2$@ này, nên %1$@ không gửi thông báo nào.";
 "phoneSettingsNotificationsOn" = "Đang bật. Từng thẻ mới và phản hồi từ %1$@ sẽ đến %2$@ này khi Infinitary đang đóng.";
 "phoneSettingsNotificationsOpen" = "Thay đổi trong Cài đặt";
+"phoneSettingsNotificationsPriority" = "Đang bật. Từng thẻ ưu tiên mới và yêu cầu dùng bí mật từ %1$@ sẽ đến %2$@ này khi Infinitary đang đóng.";
 "phoneSettingsNotificationsUpdate" = "Cập nhật Infinitary trên %1$@ để nhận thông báo tại đây cho mỗi thẻ.";
 "phoneSettingsPencilTop" = "Di chuyển ô tin nhắn lên trên cho Apple Pencil";
 "phoneSettingsPencilTopScope" = "Với Apple Pencil, iPad này sẽ chuyển ô tin nhắn lên trên cùng để có không gian viết. Chạm bằng ngón tay hoặc bàn phím sẽ đưa ô về chỗ cũ. Chỉ áp dụng trên iPad này.";

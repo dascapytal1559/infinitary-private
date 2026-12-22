@@ -35,6 +35,8 @@ class PhonePushesTest {
         val removed = mutableListOf<String>()
         val handed = mutableListOf<PhonePushRegistration?>()
         var token: String? = null
+        /** The person's kept choice of cards on this phone. */
+        var chosen: PhonePushChoice? = null
 
         val effects = object : PhonePushEffects {
             override fun permission() = permission
@@ -54,6 +56,8 @@ class PhonePushesTest {
             override fun remove(ids: List<String>) { removed += ids; shown.removeAll { it.id in ids } }
             override fun now() = now
             override suspend fun wait(ms: Long) { now += ms }
+            override fun chosen() = chosen
+            override fun choose(choice: PhonePushChoice) { chosen = choice }
         }
 
         suspend fun hand(registration: PhonePushRegistration?): Boolean { handed += registration; return true }
@@ -165,6 +169,36 @@ class PhonePushesTest {
         pushes.opened()
         pushes.reached(studio.pin, takesPushes = true, takesWithdrawals = true, hand = outside::hand)
         assertNull(outside.handed.last())
+    }
+
+    // Kun's design pass, row 19, approved by the captain: each phone picks which cards it is pushed from the computer's
+    // three choices. Only a computer that lists `phone-push-cards` is handed it, since an older one refuses the field; a
+    // new pick is kept and handed at once, and Off hands no registration.
+    @Test fun handsItsChoiceOfCardsOnlyToAComputerThatListsItAndOffHandsNone() = runTest {
+        val outside = Outside(PhonePushHeld(listOf(studio), token = token, grant = grant(20)))
+        val pushes = PhonePushes(outside.effects)
+        assertEquals(PhonePushChoice.Every, pushes.choice.value)
+        pushes.opened()
+        pushes.tokenArrived(token)
+        pushes.reached(studio.pin, takesPushes = true, takesWithdrawals = true, hand = outside::hand)
+        assertNull(outside.handed.last()!!.argument["cards"])
+        pushes.reached(studio.pin, takesPushes = true, takesWithdrawals = true, takesCards = true, hand = outside::hand)
+        assertEquals("every", outside.handed.last()!!.argument["cards"].text)
+        pushes.choose(PhonePushChoice.Priority)
+        assertEquals(PhonePushChoice.Priority, outside.chosen)
+        assertEquals("priority", outside.handed.last()!!.argument["cards"].text)
+        val before = outside.handed.size
+        pushes.choose(PhonePushChoice.Off)
+        assertEquals(before + 1, outside.handed.size)
+        assertNull(outside.handed.last())
+        val next = PhonePushes(outside.effects)
+        assertEquals(PhonePushChoice.Off, next.choice.value)
+        next.opened()
+        next.tokenArrived(token)
+        next.reached(studio.pin, takesPushes = true, takesWithdrawals = true, takesCards = true, hand = outside::hand)
+        assertNull(outside.handed.last())
+        next.reached(studio.pin, takesPushes = true, takesWithdrawals = true, hand = outside::hand)
+        assertEquals(token, outside.handed.last()!!.token)
     }
 
     @Test fun aNewTokenAsksTheRelayForAGrantAndLettersEachComputer() = runTest {

@@ -28,6 +28,7 @@ public enum PhoneContract {
     public static let draftQuietMs = 400
     public static let phonePush = "phone-push"
     public static let phonePushWithdraw = "phone-push-withdraw"
+    public static let phonePushCards = "phone-push-cards"
     public static let phoneTailscale = "phone-tailscale"
     public static let pushRelay = "https://push.getinfinitary.com/v1/push"
     public static let privacyPolicyPage = "https://getinfinitary.com/privacy/"

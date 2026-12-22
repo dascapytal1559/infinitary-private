@@ -276,12 +276,3 @@ struct PhoneProjectView: View {
         Task { await settings.configure(project.id, ["costLimit": ["usd": usd]]) }
     }
 }
-
-private struct PhoneRadio: View {
-    let on: Bool
-    var body: some View {
-        Circle().strokeBorder(on ? PhoneTheme.accent : PhoneTheme.lineStrong, lineWidth: 1.5)
-            .overlay { if on { Circle().fill(PhoneTheme.accent).padding(4.5) } }
-            .frame(width: 20, height: 20).accessibilityHidden(true)
-    }
-}

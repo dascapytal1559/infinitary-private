@@ -8,6 +8,12 @@ import kotlinx.serialization.json.JsonPrimitive
 /** Whether this phone shows card alerts: the person's answer to the one ask, and Android's own setting for the app. */
 enum class PhonePushPermission { NotAsked, On, Off }
 
+/**
+ * Which cards this phone is pushed (docs/phone-push.md, "Each phone's choice"): the same three choices as a computer's
+ * Notify me, kept on the phone and handed to each computer that lists `phone-push-cards`; Off hands no registration.
+ */
+enum class PhonePushChoice(val wire: String) { Priority("priority"), Every("every"), Off("off") }
+
 /** One alert shown now: its own name, the card it opens, which push of that card, and the computer whose key opened it. */
 data class PhonePushShown(val id: String, val cardId: String?, val push: String?, val computer: String?)
 
@@ -37,6 +43,10 @@ interface PhonePushEffects {
     fun remove(ids: List<String>)
     fun now(): Long
     suspend fun wait(ms: Long)
+    /** The person's choice of cards on this phone, null until they made one. */
+    fun chosen(): PhonePushChoice? = null
+    /** Keeps a new choice of cards. */
+    fun choose(choice: PhonePushChoice) {}
 }
 
 /**
@@ -53,6 +63,12 @@ class PhonePushes(private val effects: PhonePushEffects) {
     val asking: StateFlow<Boolean> = _asking.asStateFlow()
     private val _available = MutableStateFlow(true)
     val available: StateFlow<Boolean> = _available.asStateFlow()
+    /** Which cards this phone is pushed: the person's choice, else every card, what it was pushed before the choice. */
+    private val _choice = MutableStateFlow(effects.chosen() ?: PhonePushChoice.Every)
+    val choice: StateFlow<PhonePushChoice> = _choice.asStateFlow()
+    /** The computer in reach lists `phone-push-cards`, so it takes the choice; an older one is handed what it was before. */
+    private val _takesCards = MutableStateFlow(false)
+    val takesCards: StateFlow<Boolean> = _takesCards.asStateFlow()
 
     private var held: PhonePushHeld? = null
     private var token: String? = null
@@ -103,13 +119,28 @@ class PhonePushes(private val effects: PhonePushEffects) {
      * A computer's welcome: `hand` asks `inf:devices:push` on that connection. Only a computer whose hello lists
      * `phone-push-fcm` takes an Android phone's registration; another is named for an update and gets none.
      */
-    suspend fun reached(computer: String, takesPushes: Boolean, takesWithdrawals: Boolean, hand: suspend (PhonePushRegistration?) -> Boolean) {
+    suspend fun reached(
+        computer: String,
+        takesPushes: Boolean,
+        takesWithdrawals: Boolean,
+        takesCards: Boolean = false,
+        hand: suspend (PhonePushRegistration?) -> Boolean,
+    ) {
         reaching = computer
         this.takesWithdrawals = takesWithdrawals
+        _takesCards.value = takesCards
         this.hand = if (takesPushes) hand else null
         if (_permission.value == null) refresh()
         if (takesPushes && _permission.value == PhonePushPermission.On && _available.value && token == null) fetchToken()
         update()
+        handOver()
+    }
+
+    /** The person picked which cards this phone is pushed: it is kept and handed to the computer in reach. */
+    suspend fun choose(choice: PhonePushChoice) {
+        if (choice == _choice.value) return
+        _choice.value = choice
+        effects.choose(choice)
         handOver()
     }
 
@@ -215,11 +246,13 @@ class PhonePushes(private val effects: PhonePushEffects) {
             PhonePushPermission.Off -> runCatching { hand(null) }
             PhonePushPermission.On -> {
                 if (!_available.value) { runCatching { hand(null) }; return }
+                val cards = if (_takesCards.value) _choice.value else null
+                if (cards == PhonePushChoice.Off) { runCatching { hand(null) }; return }
                 val held = keep() ?: return
                 val token = token ?: held.token ?: return
                 val grant = held.grant?.takeIf { held.token == token && (PhonePushSeal.expiry(it) ?: 0) > effects.now() } ?: return
                 val key = held.computers.firstOrNull { it.pin == reaching }?.key ?: return
-                val registration = PhonePushRegistration(token, grant, key, takesWithdrawals)
+                val registration = PhonePushRegistration(token, grant, key, takesWithdrawals, cards)
                 val kept = runCatching { hand(registration) }.getOrNull() ?: return
                 if (kept) return
                 // The computer did not keep the grant: the relay refused it this run, so the phone asks for a new one. Only

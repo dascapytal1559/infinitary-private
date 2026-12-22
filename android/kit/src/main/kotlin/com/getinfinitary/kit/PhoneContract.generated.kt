@@ -30,6 +30,7 @@ object PhoneContract {
     const val draftQuietMs = 400
     const val phonePush = "phone-push"
     const val phonePushWithdraw = "phone-push-withdraw"
+    const val phonePushCards = "phone-push-cards"
     const val phonePushFcm = "phone-push-fcm"
     const val phoneTailscale = "phone-tailscale"
     const val homeMoveReachPhone = "home-move-reach-phone"

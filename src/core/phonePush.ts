@@ -1,6 +1,7 @@
 import { createCipheriv, randomBytes, randomUUID } from "node:crypto";
 import { type Card, onStage } from "@shared/cards";
 import { hereAs } from "@shared/deviceNames";
+import { postsNotice } from "@shared/notificationsSetting";
 import {
   DIRECT_PUSH_TOPIC,
   type DirectPhonePushRegistration,
@@ -10,6 +11,7 @@ import {
   type PhonePushRelayRequest,
   type PhonePushTarget,
   type PhonePushWithdrawal,
+  phonePushCards,
   phoneWithdrawRelay,
 } from "@shared/phonePush";
 import type { TaskBoard } from "@shared/tasks";
@@ -249,9 +251,8 @@ export class PhonePushes {
   }
 
   /**
-   * Sends one card-worthy moment to every phone that asked, a direct phone
-   * only a priority card's or a secret approval's; never waits for the
-   * relay. A phone the relay asked to wait is skipped until the wait ends:
+   * Sends one card-worthy moment to every phone whose own choice lets it
+   * through (`phonePushCards`); never waits for the relay. A phone the relay asked to wait is skipped until the wait ends:
    * Apple keeps only an app's newest push, and the card stays on the stage
    * for when the phone opens.
    */
@@ -275,10 +276,8 @@ export class PhonePushes {
     const posts: Promise<void>[] = [];
     for (const target of this.options.targets()) {
       const { deviceId } = target;
-      // Only the fork's own phone app is pushed directly, and it is notified
-      // of priority cards and secret approvals alone, so routine decisions
-      // never interrupt the phone; relay phones keep upstream's rule (FORK.md).
-      if ("direct" in target.registration && !goesAtOnce(notice)) continue;
+      if (!postsNotice({ enabled: true, cards: phonePushCards(target.registration) }, notice))
+        continue;
       if (now < this.relayWaitFor(target.registration)) continue;
       if (now < (this.waiting.get(deviceId) ?? 0)) continue;
       this.waiting.delete(deviceId);
