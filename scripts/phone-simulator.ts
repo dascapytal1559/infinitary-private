@@ -109,6 +109,60 @@ type LaunchdExtension = {
   };
 };
 
+const XML_ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+const xmlText = (raw: string) => raw.replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/gi, (whole, name: string) => {
+  if (name.startsWith("#x") || name.startsWith("#X")) return String.fromCodePoint(Number.parseInt(name.slice(2), 16));
+  if (name.startsWith("#")) return String.fromCodePoint(Number(name.slice(1)));
+  return XML_ENTITIES[name] ?? whole;
+});
+
+/**
+ * The value of an XML property list as plutil's `xml1` writes it. Data and dates stay their text (base64 and ISO
+ * 8601); integers and reals become numbers. Refuses an element a property list never holds rather than misreading it.
+ */
+export function readXmlPlist(xml: string): unknown {
+  const tokens = [...xml.matchAll(/<(\/?)([a-z]+)[^>]*?(\/?)>([^<]*)/g)]
+    .map(([, close, name = "", empty, after = ""]) => ({ close: close === "/", name, empty: empty === "/", after }));
+  let at = 0;
+  const next = () => {
+    const token = tokens[at++];
+    if (!token) throw new Error("The property list ends before its last value closes");
+    return token;
+  };
+  const value = (): unknown => {
+    const { close, name, empty, after } = next();
+    if (close) throw new Error(`The property list closes ${name} where a value belongs`);
+    if (name === "plist") {
+      const inner = value();
+      next();
+      return inner;
+    }
+    if (name === "true" || name === "false") return name === "true";
+    if (name === "dict" || name === "array") {
+      const keys: string[] = [];
+      const items: unknown[] = [];
+      while (!empty && !tokens[at]?.close) {
+        if (name === "dict") {
+          const key = next();
+          if (key.name !== "key") throw new Error(`The property list holds ${key.name} where a dict key belongs`);
+          keys.push(key.empty ? "" : xmlText(key.after));
+          if (!key.empty) next();
+        }
+        items.push(value());
+      }
+      if (!empty) next();
+      return name === "dict" ? Object.fromEntries(keys.map((key, index) => [key, items[index]])) : items;
+    }
+    if (!["string", "data", "date", "integer", "real"].includes(name)) {
+      throw new Error(`The property list holds ${name}, which is not a property list value`);
+    }
+    if (!empty) next();
+    const text = empty ? "" : xmlText(after);
+    return name === "integer" || name === "real" ? Number(text) : text;
+  };
+  return value();
+}
+
 /**
  * Every unique wallpaper extension (`POSTER_PROVIDER_POINT`) registered in an iOS simulator runtime's `launchd.plist`,
  * read through `run` (FORK.md). Listed in `PosterBoard`'s `IgnoredExtensionIdentifiers` before a new simulator's first
@@ -121,8 +175,10 @@ export async function phonePosterExtensions(
 ): Promise<string[]> {
   const launchd = join(runtimeRoot, "System", "Library", "xpc", "launchd.plist");
   if (!existsSync(launchd)) return [];
-  const extensions = JSON.parse(
-    await run("plutil", ["-extract", "AppExtensions", "json", "-o", "-", launchd]),
+  // XML, not JSON: plutil refuses to write `<data>` values as JSON, and iOS 27.3's wallpaper extensions hold some
+  // (`PRStaticDescriptorUserInfo`'s `posterData`).
+  const extensions = readXmlPlist(
+    await run("plutil", ["-extract", "AppExtensions", "xml1", "-o", "-", launchd]),
   ) as Record<string, LaunchdExtension>;
   const ids = new Set<string>();
   for (const entry of Object.values(extensions)) {

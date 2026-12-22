@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "posterboard-launchd-xml",
+      "reason": "The local phone check reads an iOS simulator runtime's wallpaper extensions from its launchd.plist as XML, since plutil refuses the JSON form of the data values iOS 27.3's posters hold, so its simulators start again. No app behavior changes."
+    }
+  ]
+}
