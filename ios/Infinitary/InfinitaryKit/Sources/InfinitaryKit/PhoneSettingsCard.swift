@@ -6,14 +6,24 @@ import Foundation
 /// held on this device only, never saved or sent to the computer.
 public struct PhoneSettingsCard: Sendable, Equatable {
     /// Settings' sections in the list's order: the computer's under First mate, then this device's own.
+    /// INF-570's approved plan, the captain's bottom-gap: the registry pages stand last under First mate, as they stand
+    /// last in the desktop's tab column (`REGISTRY_SECTIONS` in src/renderer/src/settings/forkSettings.tsx).
     public enum Section: String, CaseIterable, Sendable {
-        case computer, projects, intelligence, runbooks, usage, automation, programs, knowledge, features, integrations
+        case computer, projects, intelligence, usage, integrations, runbooks, automation, programs, knowledge, features
         case notifications, appearance, approvals, about
 
         public var side: Side {
             switch self {
-            case .computer, .projects, .intelligence, .runbooks, .usage, .automation, .programs, .knowledge, .features, .integrations: .computer
+            case .computer, .projects, .intelligence, .usage, .integrations, .runbooks, .automation, .programs, .knowledge, .features: .computer
             case .notifications, .appearance, .approvals, .about: .phone
+            }
+        }
+
+        /// One of the registry pages, which the list draws in a box of their own, with no header.
+        public var registry: Bool {
+            switch self {
+            case .runbooks, .automation, .programs, .knowledge, .features: true
+            default: false
             }
         }
     }

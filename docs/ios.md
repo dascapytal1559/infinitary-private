@@ -586,7 +586,8 @@ Nothing moves while a field holds focus or while the Pencil writes on one: a wai
 An iPad on its side moves the box to the top of the stage column beside the sidebar the same way; a window with a fold and a maximized card keep the box where it was, and an iPhone, which never sees a Pencil, never changes.
 The placement is held only while the app runs, never saved or sent to the computer.
 Settings is one card on Home ("Settings on Home", below), drawn by `PhoneSettingsSheet`, which shows one of two sides at a time under a switch at its top (INF-14041, the captain's approved plan): **First mate**, the computer's settings, and **This phone** (**This iPad** on a tablet), this device's own.
-First mate opens first: the computer's row (`PhoneComputerPage`, "Several computers"), then Projects, Intelligence, Runbooks, Usage, Automation, Knowledge, Features and Integrations, the desktop's names in the desktop's order.
+First mate opens first, in two boxes with the desktop's names in the desktop's order: the computer's row (`PhoneComputerPage`, "Several computers"), Projects, Intelligence, Usage and Integrations, then Runbooks, Automation, Programs, Knowledge and Features in a box of their own with no header, as the desktop's tab column keeps those five last after a gap (INF-570, the captain's bottom-gap; `PhoneSettingsCard.Section.registry`).
+The up and down arrows walk both boxes as one list.
 This phone holds Notifications, Appearance, Secrets approvals and About.
 The left and right arrows move between the sides, mirrored in a right-to-left language, and put the ring on the side's first row.
 The names, the card's own Settings title and Back are the catalog's messages, never words typed into the card (`docs/i18n.md`, "On the phone").

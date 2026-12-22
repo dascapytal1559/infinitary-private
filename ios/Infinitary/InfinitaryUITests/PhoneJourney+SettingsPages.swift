@@ -31,61 +31,67 @@ extension PhoneJourney {
         let draft = try XCTUnwrap(rules["draft"]?["id"] as? String), once = try XCTUnwrap(rules["once"]?["id"] as? String)
         let books = try XCTUnwrap(start["runbooks"] as? [String: Bool])
 
-        // The list: the computer's sections in the computer's order under First mate, after the computer's own row
-        // (INF-14041), each row saying its state in the computer's words.
+        // The list: the computer's sections under First mate, after the computer's own row (INF-14041), each row saying
+        // its state in the computer's words. INF-570's approved plan, the captain's bottom-gap: Usage and Integrations
+        // follow Intelligence, and Runbooks, Automation, Programs and Features stand last in a box of their own with no
+        // header, as the desktop's tab column keeps them after a 16-point gap.
         openSettingsList(repeatDiscarded: false)
-        let rows = ["computer", "projects", "intelligence", "runbooks", "usage", "automation", "programs", "features", "integrations"]
-            .map { app.buttons["phone-settings-\($0)"] }
+        let rows = ["computer", "projects", "intelligence", "usage", "integrations", "runbooks", "automation", "programs", "features"]
+            .map(settingsRow)
         for row in rows { XCTAssertTrue(row.waitForPresence(timeout: 20), "\(row)\n\(app.debugDescription)") }
         for (above, below) in zip(rows, rows.dropFirst()) { XCTAssertLessThan(above.frame.maxY, below.frame.minY + 1, "\(above) sits above \(below)") }
+        XCTAssertEqual(settingsRow("runbooks").frame.minY - settingsRow("integrations").frame.maxY, 16, accuracy: 1,
+                       "Runbooks starts a box of its own, 16 points under Integrations' box")
         let on = books.values.filter { $0 }.count
-        settingsShows(rows[1], "2 projects")
-        settingsShows(rows[2], "4 accounts · 1 needs a sign-in")
-        settingsShows(rows[3], "\(on) on · \(books.count - on) off")
-        settingsShows(rows[4], "19.00M tokens · Last 30 days")
-        settingsShows(rows[5], "1 active · 1 paused")
-        settingsShows(rows[6], "Not read yet")
-        settingsShows(rows[7], "What this fork adds")
-        try await appearances("settings-pages", showing: rows[2])
+        settingsShows(settingsRow("projects"), "2 projects")
+        settingsShows(settingsRow("intelligence"), "4 accounts · 1 needs a sign-in")
+        settingsShows(settingsRow("usage"), "19.00M tokens · Last 30 days")
+        settingsShows(settingsRow("runbooks"), "\(on) on · \(books.count - on) off")
+        settingsShows(settingsRow("automation"), "1 active · 1 paused")
+        settingsShows(settingsRow("programs"), "Not read yet")
+        settingsShows(settingsRow("features"), "What this fork adds")
+        try await appearances("settings-pages", showing: settingsRow("intelligence"))
         try await settingsCardWithBox()
 
-        try await settingsIntelligence(from: rows[2])
+        try await settingsIntelligence(from: settingsRow("intelligence"))
         // Command-Comma on a page moves the card to its list in place (docs/ios.md). A card put up afresh would start its
         // ring on Your computer, so the step below reaching Automation proves the card was kept.
         waitForSteadyTarget(app.buttons["phone-settings-back"])
         try await pressPhoneKey(",", modifiers: .command, in: app)
         XCTAssertTrue(app.buttons["phone-settings-back"].waitForAbsence(timeout: 10), app.debugDescription)
-        XCTAssertTrue(rows[0].waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(settingsRow("computer").waitForPresence(timeout: 10), app.debugDescription)
 
-        // The ring rests where the last page opened, on Intelligence: three rows down is Automation.
-        waitForSteadyTarget(rows[5])
-        for _ in 0..<3 { app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: []) }
+        // The ring rests where the last page opened, on Intelligence: four rows down, past Usage, Integrations and
+        // Runbooks, is Automation, the arrows crossing into the registry box as one list.
+        waitForSteadyTarget(settingsRow("automation"))
+        for _ in 0..<4 { app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: []) }
+        try await appearances("settings-registries", showing: settingsRow("automation"))
         app.typeKey("\n", modifierFlags: [])
         try await settingsAutomation(morning: morning, weekly: weekly, draft: draft, once: once)
         try await settingsBackToList()
 
-        waitForSteadyTarget(rows[6])
-        tapOnPhone(rows[6], repeatDiscarded: false)
+        waitForSteadyTarget(settingsRow("programs"))
+        tapOnPhone(settingsRow("programs"), repeatDiscarded: false)
         try await settingsPrograms()
         try await settingsBackToList()
-        settingsShows(rows[6], "16 · 2 to look at")
+        settingsShows(settingsRow("programs"), "16 · 2 to look at")
 
-        waitForSteadyTarget(rows[7])
-        tapOnPhone(rows[7], repeatDiscarded: false)
+        waitForSteadyTarget(settingsRow("features"))
+        tapOnPhone(settingsRow("features"), repeatDiscarded: false)
         try await settingsFeatures()
         try await settingsBackToList()
 
-        tapOnPhone(rows[4], repeatDiscarded: false)
+        tapOnPhone(settingsRow("usage"), repeatDiscarded: false)
         try await settingsUsage()
         try await settingsBackToList()
 
-        waitForSteadyTarget(rows[1])
-        tapOnPhone(rows[1], repeatDiscarded: false)
+        waitForSteadyTarget(settingsRow("projects"))
+        tapOnPhone(settingsRow("projects"), repeatDiscarded: false)
         try await settingsProjects()
         try await settingsBackToList()
 
-        waitForSteadyTarget(rows[3])
-        tapOnPhone(rows[3], repeatDiscarded: false)
+        waitForSteadyTarget(settingsRow("runbooks"))
+        tapOnPhone(settingsRow("runbooks"), repeatDiscarded: false)
         try await settingsRunbooks()
         try await settingsHideAndReturn()
         try await settingsBesideSidebar()
