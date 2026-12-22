@@ -8,6 +8,7 @@ import "../../src/renderer/src/settings/usage.css";
 import "../../src/renderer/src/settings/usageConnection.css";
 import { createRoot } from "react-dom/client";
 import { expect, test } from "vitest";
+import { ShareDaysSelect } from "../../src/renderer/src/cards/share/ShareDaysSelect";
 import {
   frameStylesheet,
   panelStylesheet,
@@ -16,14 +17,16 @@ import { SELECT_STYLE } from "../../src/renderer/src/settings/automationParts";
 import { FIRSTMATE_SELECT_STYLE } from "../../src/renderer/src/settings/GeneralTab";
 
 /**
- * INF-58, the captain's ask: every select draws its own chevron, set in from
- * the end edge by the select's end padding, as INF-50's card shows it.
+ * INF-58, the captain's ask: every select draws its own chevron, as INF-50's
+ * card shows it. INF-647, Kun's change the captain chose on row 57 of
+ * INF-589: the chevron sits 12px from the end edge and the words keep the
+ * select's own padding, with nothing set beside it.
  */
 
-/** A 5px arm on each side of the point, then --space-2 before the words. */
-const CHEVRON_ROOM = 10 + 8;
-/** Chromium's own extra start padding on a native menu list, which the words keep. */
-const NATIVE_START = 4;
+/** --space-3 between the end edge and the chevron's point. */
+const CHEVRON_INSET = 12;
+/** The point, a 5px arm on each side of it, then --space-2 before the words. */
+const END_ROOM = CHEVRON_INSET + 10 + 8;
 
 const SELECTS: {
   name: string;
@@ -44,6 +47,7 @@ const SELECTS: {
   { name: "device address", own: "fm-devices-address", pad: 8 },
   { name: "Runs on", own: "fm-runs-on", pad: 8 },
   { name: "knowledge", own: "fm-kb-select", pad: 8 },
+  { name: "share days", pad: 8 },
 ];
 
 function drawn(select: Element) {
@@ -64,30 +68,39 @@ const chevronAt = (side: "left" | "right", inset: number) => {
   return arms.map(from).join(", ");
 };
 
-test("every select in the window draws its chevron as far in as its words, on either side", async () => {
+test("every select in the window draws its chevron 12px in from its end edge, on either side, and keeps its own padding", async () => {
   const host = document.body.appendChild(document.createElement("div"));
   const root = createRoot(host);
   root.render(
     <>
-      {SELECTS.map(({ name, wrap, own, style }) => (
-        <div key={name} className={wrap}>
-          <select aria-label={name} className={own} style={style}>
-            <option>Full access</option>
-          </select>
-        </div>
-      ))}
+      {SELECTS.map(({ name, wrap, own, style }) =>
+        name === "share days" ? (
+          <div key={name} data-name={name}>
+            <ShareDaysSelect
+              allowance={{ inUse: 1, links: 20, days: 30 }}
+              days={7}
+              onChange={() => {}}
+            />
+          </div>
+        ) : (
+          <div key={name} className={wrap} data-name={name}>
+            <select className={own} style={style}>
+              <option>Full access</option>
+            </select>
+          </div>
+        ),
+      )}
     </>,
   );
   await expect.poll(() => host.querySelectorAll("select").length).toBe(SELECTS.length);
   for (const select of host.querySelectorAll("select")) {
-    const name = select.getAttribute("aria-label");
+    const name = select.parentElement?.getAttribute("data-name");
     const { appearance, arms, start, end, position } = drawn(select);
     expect({ name, appearance, arms }).toEqual({ name, appearance: "none", arms: 2 });
-    expect({ name, room: end - start }).toEqual({ name, room: CHEVRON_ROOM });
-    // The words stay where the native select drew them.
+    expect({ name, end }).toEqual({ name, end: END_ROOM });
     const pad = SELECTS.find((each) => each.name === name)?.pad ?? 0;
-    expect({ name, start }).toEqual({ name, start: pad + NATIVE_START });
-    expect({ name, position }).toEqual({ name, position: chevronAt("right", start) });
+    expect({ name, start }).toEqual({ name, start: pad });
+    expect({ name, position }).toEqual({ name, position: chevronAt("right", CHEVRON_INSET) });
     // Only the arrow changes: the height stays the native select's, 1px more
     // above and below than the box its padding and words make.
     const height = select.getBoundingClientRect().height;
@@ -100,7 +113,7 @@ test("every select in the window draws its chevron as far in as its words, on ei
     select.dir = "rtl";
     expect({ name, position: drawn(select).position }).toEqual({
       name,
-      position: chevronAt("left", start),
+      position: chevronAt("left", CHEVRON_INSET),
     });
     select.dir = "ltr";
     const bright = getComputedStyle(select).backgroundImage;
@@ -120,9 +133,9 @@ test("a card's select and a panel's draw the same chevron, and a list box keeps 
     expect(drawn(inside("one"))).toEqual({
       appearance: "none",
       arms: 2,
-      start: 12 + NATIVE_START,
-      end: 12 + NATIVE_START + CHEVRON_ROOM,
-      position: chevronAt("right", 12 + NATIVE_START),
+      start: 12,
+      end: END_ROOM,
+      position: chevronAt("right", CHEVRON_INSET),
     });
     expect(drawn(inside("list")).arms).toBe(0);
     frame.remove();

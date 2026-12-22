@@ -311019,7 +311019,65 @@ details[open]::details-content {
     transform var(--dur-fast) var(--ease-out);
 }
 `;
-  const selectCss = '/*\n * Every select draws its own chevron (design skill, components/core/Input\n * .prompt.md, "Selects"): Chromium keeps the native arrow about 4px inside\n * the border and no padding moves it. Loaded by the window and by every frame.\n *\n * --select-inset is the select\'s own end padding. A rule that pads a select\n * other than --space-3 sets it beside that padding, since CSS cannot read one\n * property into another.\n *\n * The layers and both side paddings are !important because a select\'s own\n * `background` and `padding` shorthands, inline ones included, would erase\n * the chevron, move the words or let them run under it. Forced colors drop gradients, so\n * there the native arrow stays.\n */\n@media not (forced-colors: active) {\n  :where(select:not([multiple], [size]:not([size="1"]))) {\n    --select-ink: currentColor;\n    --select-arm: 5px;\n    /* Chromium pads a native menu list\'s words 4px past its own padding. That\n       goes with the arrow, so both edges take it back and the words stay put. */\n    --select-pad: calc(var(--select-inset, var(--space-3)) + 4px);\n    --select-far: calc(var(--select-pad) + var(--select-arm));\n    appearance: none !important;\n    /* Chromium pads a native menu list 1px above and below, which goes too; this keeps its height, and a row\'s stretch still applies. */\n    min-block-size: calc-size(fit-content, size + 2px);\n    padding-inline-start: var(--select-pad) !important;\n    padding-inline-end: calc(var(--select-far) + var(--select-arm) + var(--space-2)) !important;\n    background-image:\n      linear-gradient(\n        45deg,\n        transparent calc(50% - 0.6px),\n        var(--select-ink) calc(50% - 0.6px) calc(50% + 0.6px),\n        transparent calc(50% + 0.6px)\n      ),\n      linear-gradient(\n        135deg,\n        transparent calc(50% - 0.6px),\n        var(--select-ink) calc(50% - 0.6px) calc(50% + 0.6px),\n        transparent calc(50% + 0.6px)\n      ) !important;\n    background-size: var(--select-arm) var(--select-arm) !important;\n    background-repeat: no-repeat !important;\n    background-position:\n      right var(--select-far) center,\n      right var(--select-pad) center !important;\n  }\n\n  /* The two arms swap sides with the chevron, which stays pointing down. */\n  :where(select:not([multiple], [size]:not([size="1"]))):dir(rtl) {\n    background-position:\n      left var(--select-pad) center,\n      left var(--select-far) center !important;\n  }\n\n  :where(select:not([multiple], [size]:not([size="1"]))):disabled {\n    --select-ink: color-mix(in srgb, currentColor 40%, transparent);\n  }\n}\n';
+  const selectCss = `/*
+ * Every select draws its own chevron (design skill, components/core/Input
+ * .prompt.md, "Selects"): Chromium keeps the native arrow about 4px inside
+ * the border and no padding moves it. Loaded by the window and by every frame.
+ *
+ * The chevron sits a fixed --space-3 from the end edge whatever the select's
+ * own padding, so a select needs nothing beside its padding. The 4px Chromium
+ * adds past a native menu list's start padding goes with the arrow, so the
+ * words sit at the select's own padding, as an input's do; an indent cannot
+ * put it back, since a select's width leaves the indent out and clips the words.
+ *
+ * The layers and the end padding are !important because a select's own
+ * \`background\` and \`padding\` shorthands, inline ones included, would erase
+ * the chevron or let the words run under it. Forced colors drop gradients, so
+ * there the native arrow stays.
+ */
+@media not (forced-colors: active) {
+  :where(select:not([multiple], [size]:not([size="1"]))) {
+    --select-ink: currentColor;
+    --select-arm: 5px;
+    --select-near: var(--space-3);
+    --select-far: calc(var(--select-near) + var(--select-arm));
+    appearance: none !important;
+    /* Chromium pads a native menu list 1px above and below, which goes with
+       the arrow; this keeps its height, and a row's stretch still applies. */
+    min-block-size: calc-size(fit-content, size + 2px);
+    padding-inline-end: calc(var(--select-far) + var(--select-arm) + var(--space-2)) !important;
+    background-image:
+      linear-gradient(
+        45deg,
+        transparent calc(50% - 0.6px),
+        var(--select-ink) calc(50% - 0.6px) calc(50% + 0.6px),
+        transparent calc(50% + 0.6px)
+      ),
+      linear-gradient(
+        135deg,
+        transparent calc(50% - 0.6px),
+        var(--select-ink) calc(50% - 0.6px) calc(50% + 0.6px),
+        transparent calc(50% + 0.6px)
+      ) !important;
+    background-size: var(--select-arm) var(--select-arm) !important;
+    background-repeat: no-repeat !important;
+    background-position:
+      right var(--select-far) center,
+      right var(--select-near) center !important;
+  }
+
+  /* The two arms swap sides with the chevron, which stays pointing down. */
+  :where(select:not([multiple], [size]:not([size="1"]))):dir(rtl) {
+    background-position:
+      left var(--select-near) center,
+      left var(--select-far) center !important;
+  }
+
+  :where(select:not([multiple], [size]:not([size="1"]))):disabled {
+    --select-ink: color-mix(in srgb, currentColor 40%, transparent);
+  }
+}
+`;
   const colorsCss = `/* Infinitary — color system. Dark ("deep space") is the default theme; light opts in via [data-theme="light"]. */
 :root {
   --bg-0: #05070d; /* void — the opaque fallback behind --material-tint */

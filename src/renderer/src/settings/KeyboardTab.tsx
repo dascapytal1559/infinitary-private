@@ -661,7 +661,6 @@ function Keys({ keys, place }: { keys: readonly KeyBinding[]; place?: PlaceContr
                 border: "1px solid var(--line-1)",
                 borderRadius: "var(--radius-s)",
                 padding: "var(--space-1)",
-                ...({ "--select-inset": "var(--space-1)" } as object),
               }}
             >
               <option value="anywhere">{m.settingsKeyboardAnywhere()}</option>
