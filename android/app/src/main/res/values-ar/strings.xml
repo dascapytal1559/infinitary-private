@@ -1838,8 +1838,6 @@
     <string name="cardThreadWaitModelCredits">تمّ الحفظ ولم يُرسَل بعد: يحتاج نموذج هذه المهمة إلى استخدام إضافي في باقة %1$s لديك، وقد نفد. يصل إلى %2$s تلقائيًا عندما يتوفر الاستخدام الإضافي من جديد أو تتجدد الباقة.</string>
     <string name="cardThreadWaitReworkAuthor">تمّ الرد. لا يزال %1$s يحدّث هذه البطاقة للنسخة الجديدة، وتعود إليك عندما ينتهي.</string>
     <string name="cardThreadWaitReworkChecks">تمّ الرد. الفحوصات قيد التشغيل على النسخة الجديدة، وتعود إليك هذه البطاقة عندما تنتهي.</string>
-    <string name="cardThreadWaitWork">%1$s. لا يزال بإمكانك الاختيار الآن.</string>
-    <string name="cardThreadWaitWorkOver">انتهى العمل الذي كانت هذه البطاقة تنتظره. تعود إليك البطاقة بعد أن يراجعها كاتبها.</string>
     <string name="cardThreadWhoCaptain">أنت</string>
     <string name="cardThreadWhoCrewmate">الطاقم</string>
     <string name="cardThreadWhoFirstmate">النائب</string>
@@ -1851,9 +1849,6 @@
     <string name="cardTradeoffTable">الموازنة في جدول</string>
     <string name="cardUseSavedReset">استخدم إعادة تعيين محفوظة</string>
     <string name="cardUseSavedResets">استخدام إعادات التعيين المحفوظة تلقائيًا</string>
-    <string name="cardWaitsForAnswer">بانتظار إجابتك على %1$s</string>
-    <string name="cardWaitsForWork">بانتظار %1$s</string>
-    <string name="cardWaitsForWorkAndAnswer">بانتظار %2$s وإجابتك على %1$s</string>
     <string name="cardWhyOnlyYou">لماذا أنت وحدك: %1$s</string>
     <string name="cardWordingAfter">الصياغة المقترحة</string>
     <string name="cardWordingBefore">الصياغة الحالية</string>
@@ -10520,7 +10515,6 @@
     <string name="taskQueueWaitTag">بانتظار وسم يتضمن %1$s</string>
     <string name="taskQueueWaitTagApart">لا يمكن أن تبدأ من تلقاء نفسها: لا يتضمن وسم واحد عملًا دُمج في أكثر من مشروع (%1$s؛ والباقي في %2$s)</string>
     <string name="taskQueueWaitTagApartIn">%2$s في %1$s</string>
-    <string name="taskRecordCardWaitGuidance">تعود إليك بطاقتها عندما ينتهي ذلك. لا يزال بإمكانك فتحها والاختيار الآن.</string>
     <string name="taskRecordCrashHeldGuidance">قد يكون دورها هو ما أوقف التطبيق، لذا توقّف التطبيق عن تشغيله ويحتفظ برسالتها. يختار نائب القبطان الآن بين توجيهها أو إعادة تشغيلها في محادثة جديدة أو نقلها إلى نموذج آخر.</string>
     <string name="taskRecordCrashHeldNote">موقوفة ولم تُستأنف، لأن التطبيق توقّف فجأة مرتين أثناء دورها.</string>
     <string name="taskRecordCrewRefusedNote">قرأ نائب القبطان تقرير هذه المهمة على أنه رفض من %1$s لحسابها. لن يبدأ أي عمل جديد للطاقم على ذلك الحساب، وسينتظر عمل الطاقم الجاري عليه، حتى تستأنفه.</string>
@@ -10676,14 +10670,6 @@
     <string name="uiCardListShow">القائمة</string>
     <string name="uiCardListStack">الكومة</string>
     <string name="uiCardListTitle">بانتظارك</string>
-    <plurals name="uiCardListWaiting">
-        <item quantity="zero">%1$s بانتظار عمل آخر</item>
-        <item quantity="one">%1$s بانتظار عمل آخر</item>
-        <item quantity="two">%1$s بانتظار عمل آخر</item>
-        <item quantity="few">%1$s بانتظار عمل آخر</item>
-        <item quantity="many">%1$s بانتظار عمل آخر</item>
-        <item quantity="other">%1$s بانتظار عمل آخر</item>
-    </plurals>
     <string name="uiCardListWorking">فرد الطاقم يعمل</string>
     <string name="uiCardMaximize">تكبير البطاقة</string>
     <string name="uiCardNextQuestion">السؤال التالي</string>

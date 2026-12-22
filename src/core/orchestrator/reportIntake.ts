@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { holdsItsTask } from "@shared/cardPlace";
+import { keepsCaptainTurn } from "@shared/cardPlace";
 import { cardWord } from "@shared/cards";
 import {
   type AskedResponsePolicy,
@@ -607,7 +607,7 @@ export class ReportIntake {
           const place = this.host.cards.place(card.id);
           // This report closes out its writer immediately after producing the receipt.
           return (
-            holdsItsTask(place) ||
+            keepsCaptainTurn(place) ||
             (place?.place === "waiting" &&
               place.wait.for === "close-out" &&
               place.wait.writer.kind === "crewmate" &&

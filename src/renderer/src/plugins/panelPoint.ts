@@ -203,10 +203,7 @@ export function panelPoint(panel: string, page: PointPage): PanelPoint {
       const id = z.string().min(1).max(128).safeParse(cardId);
       if (!id.success) throw new Error("point.showCard: name the card by its waitingCardId");
       const waits = boardOnScreen()?.tasks.some(
-        (task) =>
-          task.waitingCardId === id.data ||
-          task.minimizedCardId === id.data ||
-          task.cardWait?.cardId === id.data,
+        (task) => task.waitingCardId === id.data || task.minimizedCardId === id.data,
       );
       if (!waits || !(await page.gate())) return false;
       return useShellStore.getState().focusCard(id.data, since);

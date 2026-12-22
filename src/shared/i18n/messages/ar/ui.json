@@ -45,15 +45,6 @@
   "uiCardListShow": "القائمة",
   "uiCardListStack": "الكومة",
   "uiCardListTitle": "بانتظارك",
-  "uiCardListWaiting": {
-    "plural": "count",
-    "zero": "{count} بانتظار عمل آخر",
-    "one": "{count} بانتظار عمل آخر",
-    "two": "{count} بانتظار عمل آخر",
-    "few": "{count} بانتظار عمل آخر",
-    "many": "{count} بانتظار عمل آخر",
-    "other": "{count} بانتظار عمل آخر"
-  },
   "uiCardListWorking": "فرد الطاقم يعمل",
   "uiCardMaximize": "تكبير البطاقة",
   "uiCardNextQuestion": "السؤال التالي",

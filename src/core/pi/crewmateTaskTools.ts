@@ -107,14 +107,6 @@ export const SETTLES_DESCRIPTION =
   "On your decision the captain's message settled: what it decided, in a few words. Its choices go and their message is its answer.";
 
 /**
- * What a crewmate's line naming awaited work does (docs/card-threads.md, "A
- * card that waits for work"). When to name it is the shared card-reply
- * contract's to say (`CARD_REPLY`); the host checks what it names.
- */
-export const WAITS_ON_DESCRIPTION =
-  "With answers_message: the open task keys or card ids the card waits for. It returns when they end.";
-
-/**
  * Correct a required action's words (docs/required-actions.md, "Correcting
  * the words"): any crewmate may, with no grant, and the app keeps the
  * filing, the target and the completion as they were. A stale generation
@@ -606,7 +598,6 @@ export const REPLY_TOOL = crewmateTool({
       }),
     ),
     settles: Type.Optional(Type.String({ description: SETTLES_DESCRIPTION })),
-    waits_on: Type.Optional(Type.Array(Type.String(), { description: WAITS_ON_DESCRIPTION })),
     // A resent operation_id answers with its first result, which says so.
     operation_id: Type.Optional(Type.String()),
     response: Type.Optional(
@@ -635,7 +626,6 @@ export const REPLY_TOOL = crewmateTool({
               : {}),
             ...(params.signs_off === true ? { signsOff: true } : {}),
             ...(params.settles !== undefined ? { settles: params.settles } : {}),
-            ...(params.waits_on !== undefined ? { waitsOn: params.waits_on } : {}),
             ...(params.operation_id?.trim() ? { operationId: params.operation_id.trim() } : {}),
             ...(params.response
               ? {

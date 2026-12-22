@@ -1235,8 +1235,6 @@
 "cardThreadWaitModelCredits" = "Đã lưu, chưa gửi: mô hình của tác vụ này cần mức dùng thêm trong gói %1$@ của bạn, và phần đó đã dùng hết. Tin nhắn sẽ tự gửi tới %2$@ khi mức dùng thêm còn chỗ hoặc gói đặt lại.";
 "cardThreadWaitReworkAuthor" = "Đã trả lời. %1$@ vẫn đang cập nhật thẻ này cho phiên bản mới, và thẻ sẽ quay lại với bạn khi xong.";
 "cardThreadWaitReworkChecks" = "Đã trả lời. Các kiểm tra đang chạy trên phiên bản mới, và thẻ này sẽ quay lại với bạn khi chúng hoàn tất.";
-"cardThreadWaitWork" = "%1$@. Bạn vẫn có thể chọn ngay bây giờ.";
-"cardThreadWaitWorkOver" = "Công việc mà thẻ này chờ đã kết thúc. Thẻ sẽ quay lại với bạn khi tác giả của nó xem xong.";
 "cardThreadWhoCaptain" = "bạn";
 "cardThreadWhoCrewmate" = "thủy thủ";
 "cardThreadWhoFirstmate" = "thuyền phó";
@@ -1248,9 +1246,6 @@
 "cardTradeoffTable" = "Bảng so sánh đánh đổi";
 "cardUseSavedReset" = "Dùng lượt đặt lại đã lưu";
 "cardUseSavedResets" = "Tự động dùng lượt đặt lại đã lưu";
-"cardWaitsForAnswer" = "Đang chờ câu trả lời của bạn ở %1$@";
-"cardWaitsForWork" = "Đang chờ %1$@";
-"cardWaitsForWorkAndAnswer" = "Đang chờ %2$@ và câu trả lời của bạn ở %1$@";
 "cardWhyOnlyYou" = "Lý do chỉ bạn mới làm được: %1$@";
 "cardWordingAfter" = "Cách viết đề xuất";
 "cardWordingBefore" = "Cách viết hiện tại";
@@ -8085,7 +8080,6 @@
 "taskQueueWaitTag" = "Đang chờ một tag chứa %1$@";
 "taskQueueWaitTagApart" = "Không thể tự khởi chạy: không tag nào chứa được công việc đã gộp ở nhiều dự án (%1$@; phần còn lại ở %2$@)";
 "taskQueueWaitTagApartIn" = "%2$@ ở %1$@";
-"taskRecordCardWaitGuidance" = "Thẻ của tác vụ sẽ quay lại với bạn khi việc đó kết thúc. Bạn vẫn có thể mở thẻ và chọn ngay bây giờ.";
 "taskRecordCrashHeldGuidance" = "Có thể chính lượt này đã làm ứng dụng dừng, nên ứng dụng ngừng chạy lượt đó và giữ lại tin nhắn. Thuyền phó của bạn đang chọn giữa việc định hướng, khởi động lại trong một cuộc trò chuyện mới hoặc chuyển sang mô hình khác.";
 "taskRecordCrashHeldNote" = "Đang giữ lại thay vì tiếp tục, vì ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ.";
 "taskRecordCrewRefusedNote" = "Thuyền phó của bạn đọc báo cáo của tác vụ này là %1$@ từ chối tài khoản của nó. Tài khoản đó không nhận công việc mới của thủy thủ đoàn, và công việc đang có trên đó sẽ chờ, cho đến khi bạn tiếp tục nó.";

@@ -102,7 +102,7 @@ import {
   stackOf,
   unreadAround,
 } from "../stack";
-import { cardsPutAside, cardsWaitingForWork } from "../stackActions";
+import { cardsPutAside } from "../stackActions";
 import { useShellStore } from "../store";
 import { useAtRest } from "./atRest";
 import { CardEdges, FocusEdge, FoldedRailTabs } from "./CardEdges";
@@ -1380,11 +1380,10 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
       ? listLines(
           { cards, heldBackCardIds, records },
           cardsPutAside({ cards, letThroughCardIds, letThroughFocus, goingAsideCardIds }),
-          cardsWaitingForWork({ cards, letThroughCardIds, letThroughFocus }),
         )
       : null;
   const workingIds = lines
-    ? [...lines.entries, ...lines.waiting, ...lines.aside]
+    ? [...lines.entries, ...lines.aside]
         .filter((entry) => entryCrewmateWorking(entry, crewActivity))
         .map((entry) => entry.id)
     : [];
@@ -1474,7 +1473,6 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
         >
           <CardList
             entries={lines.entries}
-            waiting={lines.waiting}
             aside={lines.aside}
             lit={index}
             unreadIds={unreadCardIds}
@@ -1557,7 +1555,6 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
             <div ref={listRef} data-card-list-stage="" style={depth(!listing, listWidth, sliding)}>
               <CardList
                 entries={lines.entries}
-                waiting={lines.waiting}
                 aside={lines.aside}
                 lit={index}
                 unreadIds={unreadCardIds}

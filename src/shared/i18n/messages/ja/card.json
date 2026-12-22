@@ -777,8 +777,6 @@
   "cardThreadWaitModelCredits": "保存しました（まだ送信していません）。このタスクのモデルには {provider} プランの追加使用量が必要ですが、使い切っています。追加使用量に余裕が戻るか、プランがリセットされると、自動で {who} に届きます。",
   "cardThreadWaitReworkAuthor": "回答済みです。{who} が新しいバージョンに合わせてこのカードを更新中で、終わるとあなたのもとに戻ります。",
   "cardThreadWaitReworkChecks": "回答済みです。新しいバージョンのチェックが実行中で、終わるとこのカードがあなたのもとに戻ります。",
-  "cardThreadWaitWork": "{waits}です。今すぐ選ぶこともできます。",
-  "cardThreadWaitWorkOver": "このカードが待っていた作業が終わりました。カードの作成者が確認すると、あなたのもとに戻ります。",
   "cardThreadWhoCaptain": "あなた",
   "cardThreadWhoCrewmate": "乗組員",
   "cardThreadWhoFirstmate": "航海士",
@@ -790,9 +788,6 @@
   "cardTradeoffTable": "トレードオフを表で見る",
   "cardUseSavedReset": "保存済みのリセットを使う",
   "cardUseSavedResets": "保存済みのリセットを自動で使う",
-  "cardWaitsForAnswer": "{cards} へのあなたの回答待ち",
-  "cardWaitsForWork": "{on} 待ち",
-  "cardWaitsForWorkAndAnswer": "{on} と、{cards} へのあなたの回答待ち",
   "cardWhyOnlyYou": "あなたにしかできない理由：{reason}",
   "cardWordingAfter": "提案する文言",
   "cardWordingBefore": "現在の文言"

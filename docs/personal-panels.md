@@ -103,7 +103,7 @@ A panel's or a card's `feed.recent` and `tasks.detail` name them the same way: e
 The app's own Activity panel and a task's record read without it and keep the email.
 The `quota` and `tasks-and-feed` skills teach the read beside the instrument and the honesty rules; their fixtures (`quota-glance`, `crew-reports`) are written on it, and the e2e feeds the quota one through the fixture seam (`INFINITARY_QUOTA_FIXTURE_DIR`).
 
-Task panels use `PanelTaskRow.waitingCardId`, not `flags.needsYou`, for "waiting on you", and `PanelTaskRow.cardWait` for what a card off the stack waits for.
+Task panels use `PanelTaskRow.waitingCardId`, not `flags.needsYou`, for "waiting on you".
 It names a reachable shown ready decision on a live task, or null (including hidden, Working and closed rows).
 `PanelProject.counts.waitingOnYou` counts those tasks; `counts.needsYou` remains broader durable attention.
 The generated workspace declarations carry both; update them only with `pnpm generate:personal-env`.

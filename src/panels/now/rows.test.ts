@@ -1077,32 +1077,6 @@ describe("where a task that could not start lists (INF-8181)", () => {
   });
 });
 
-// INF-393's approved plan, "Places and words": the Tasks row of a card that waits for work reads
-// "Waiting for" and the key, on a line of its own under the row, wherever the row lists.
-describe("the line under a row whose card waits for work", () => {
-  const cardWait = {
-    cardId: "card-1",
-    on: [{ kind: "task" as const, id: "t2", label: "HOS-124" }],
-    since: 1,
-  };
-  const queueWait = { line: "Waits for your Start", since: 0 };
-
-  it("says what the card waits for under a Queued or Working row, ahead of the dated wait", () => {
-    const open = task({ kind: "decision", status: "open", activity: null, cardWait, queueWait });
-    expect(rowWaitLine(open, "queued", "queued")).toBe("Waiting for HOS-124");
-    const working = task({ status: "active", activity: "idle", cardWait });
-    expect(rowWaitLine(working, "working", "working")).toBe("Waiting for HOS-124");
-  });
-
-  it("says nothing of the wait once the card is back, on interrupted work, or once closed", () => {
-    const back = task({ status: "open", activity: null, cardWait, waitingCardId: "card-1" });
-    expect(rowWaitLine(back, "waiting", "waiting")).toBeUndefined();
-    const interrupted = task({ status: "active", activity: "interrupted", cardWait });
-    expect(rowWaitLine(interrupted, "working", "working")).toBeUndefined();
-    expect(rowWaitLine(task({ status: "done", cardWait }), "landed", "landed")).toBeUndefined();
-  });
-});
-
 describe("a backlog row's Start (INF-1663)", () => {
   // Backlog work as the board lists it, with the moves the host derives from
   // the record's own rule, as `tasks.board` carries them.

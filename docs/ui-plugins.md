@@ -218,7 +218,7 @@ The encoder and the verbatim bridge decoder share that transport owner; they pre
 Every subscription and document starts with a full value, errors leave the last successful base intact, and a frame without the capability receives full values as before.
 This compaction is local to the frame carrier; the catalog's core deltas, gap recovery and presentation overlays remain the executor's.
 
-The task reads distinguish ready waiting from durable attention (protocol 1.39.0): `waitingCardId` is a reachable shown ready decision on a live task; `cardWait` is a decision of it that waits for other work, with what it waits for; project `counts.waitingOnYou` counts those tasks once.
+The task reads distinguish ready waiting from durable attention (protocol 1.39.0): `waitingCardId` is a reachable shown ready decision on a live task; project `counts.waitingOnYou` counts those tasks once.
 `flags.needsYou` and `counts.needsYou` remain broader attention, including operational holds.
 The shell projects immediate reply hides/restorations onto delivered values; the executor keeps unprojected values for delta application and gap recovery.
 Presentation-only changes advance the board through TaskService, without creating timeline or feed events.
@@ -626,7 +626,7 @@ A panel that reads `tasks.board` gets `PanelProps.point` (`src/renderer/src/plug
   On the phone both `draft` and `openSettings` work the same way from the captain's own tap, over the phone's own message box and Settings (`docs/ios.md`, "Panels").
 - `focusProject(projectId)` focuses the window on a project the board lists, or on every project with null: the same focus as the top bar's project pill, saved with this computer's layout (`docs/project-focus.md`).
   It counts only from the captain's own click or key; the Tasks panel's and the board's project chips use it.
-- `showAllCards()` brings back every card put aside, in every project whatever the window's project focus, and opens the card list, as the window command Show every card does (`showEveryCard`, `src/renderer/src/app/stackActions.ts`); cards that wait for work keep their own fold.
+- `showAllCards()` brings back every card put aside, in every project whatever the window's project focus, and opens the card list, as the window command Show every card does (`showEveryCard`, `src/renderer/src/app/stackActions.ts`).
   It acts once: putting cards aside works as before afterwards.
   It counts only from the captain's own click or key; the Tasks panel's Show all, at the end of Waiting on you's heading, uses it.
   The phone has no card list, so there it answers false.

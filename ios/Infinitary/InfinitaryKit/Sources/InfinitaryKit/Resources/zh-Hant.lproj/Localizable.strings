@@ -1235,8 +1235,6 @@
 "cardThreadWaitModelCredits" = "已儲存，尚未傳送：這個任務的模型需要你 %1$@ 方案的額外用量，而它已用完。額外用量重新有餘裕或方案重置後，它會自動傳給 %2$@。";
 "cardThreadWaitReworkAuthor" = "已回答。%1$@ 仍在為新版本更新這張卡片，完成後它會回到你面前。";
 "cardThreadWaitReworkChecks" = "已回答。新版本的檢查執行中，檢查結束後這張卡片會回到你面前。";
-"cardThreadWaitWork" = "%1$@。你現在仍可以選擇。";
-"cardThreadWaitWorkOver" = "這張卡片等待的工作已結束。等它的作者看過後，卡片會回到你面前。";
 "cardThreadWhoCaptain" = "你";
 "cardThreadWhoCrewmate" = "船員";
 "cardThreadWhoFirstmate" = "大副";
@@ -1248,9 +1246,6 @@
 "cardTradeoffTable" = "以表格檢視取捨";
 "cardUseSavedReset" = "使用已儲存的重設";
 "cardUseSavedResets" = "自動使用已儲存的重設";
-"cardWaitsForAnswer" = "正在等待你對 %1$@ 的回答";
-"cardWaitsForWork" = "正在等待 %1$@";
-"cardWaitsForWorkAndAnswer" = "正在等待 %2$@，以及你對 %1$@ 的回答";
 "cardWhyOnlyYou" = "為什麼只能由你完成：%1$@";
 "cardWordingAfter" = "建議措辭";
 "cardWordingBefore" = "目前措辭";
@@ -8085,7 +8080,6 @@
 "taskQueueWaitTag" = "正在等待包含 %1$@ 的標籤";
 "taskQueueWaitTagApart" = "無法自行開始：沒有一個標籤能包含合併到多個專案中的工作（%1$@；其餘在 %2$@）";
 "taskQueueWaitTagApartIn" = "%2$@ 在 %1$@";
-"taskRecordCardWaitGuidance" = "那項工作結束後，它的卡片會回到你面前。你現在仍可以開啟它並選擇。";
 "taskRecordCrashHeldGuidance" = "可能正是這個回合讓應用程式停止了，所以應用程式不再執行它，並保留它的訊息。你的大副正在選擇是給它指引、在新對話中重新開始，還是換到另一個模型。";
 "taskRecordCrashHeldNote" = "已暫停而未繼續，因為應用程式在它的回合中意外停止了兩次。";
 "taskRecordCrewRefusedNote" = "你的大副把這個任務的報告理解為 %1$@ 拒絕了它的帳戶。在你恢復之前，這個帳戶不會開始新的乘組工作，已在其上的乘組工作也會等待。";

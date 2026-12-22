@@ -1463,8 +1463,6 @@
     <string name="cardThreadWaitModelCredits">已保存，尚未发送：这个任务的模型需要你 %1$s 套餐的额外用量，而它已用完。额外用量重新有余量或套餐重置后，它会自动发给 %2$s。</string>
     <string name="cardThreadWaitReworkAuthor">已回答。%1$s 仍在为新版本更新这张卡片，完成后它会回到你面前。</string>
     <string name="cardThreadWaitReworkChecks">已回答。新版本的检查正在运行，检查结束后这张卡片会回到你面前。</string>
-    <string name="cardThreadWaitWork">%1$s。你现在仍可以选择。</string>
-    <string name="cardThreadWaitWorkOver">这张卡片等待的工作已结束。等它的作者看过后，卡片会回到你面前。</string>
     <string name="cardThreadWhoCaptain">你</string>
     <string name="cardThreadWhoCrewmate">船员</string>
     <string name="cardThreadWhoFirstmate">大副</string>
@@ -1476,9 +1474,6 @@
     <string name="cardTradeoffTable">以表格查看取舍</string>
     <string name="cardUseSavedReset">使用已保存的重置</string>
     <string name="cardUseSavedResets">自动使用已保存的重置</string>
-    <string name="cardWaitsForAnswer">正在等待你对 %1$s 的回答</string>
-    <string name="cardWaitsForWork">正在等待 %1$s</string>
-    <string name="cardWaitsForWorkAndAnswer">正在等待 %2$s，以及你对 %1$s 的回答</string>
     <string name="cardWhyOnlyYou">为什么只能由你完成：%1$s</string>
     <string name="cardWordingAfter">建议措辞</string>
     <string name="cardWordingBefore">当前措辞</string>
@@ -9000,7 +8995,6 @@
     <string name="taskQueueWaitTag">正在等待包含 %1$s 的标签</string>
     <string name="taskQueueWaitTagApart">无法自行开始：没有一个标签能包含合并到多个项目中的工作（%1$s；其余在 %2$s）</string>
     <string name="taskQueueWaitTagApartIn">%2$s 在 %1$s</string>
-    <string name="taskRecordCardWaitGuidance">那项工作结束后，它的卡片会回到你面前。你现在仍可以打开它并选择。</string>
     <string name="taskRecordCrashHeldGuidance">可能正是这个回合让应用停止了，所以应用不再运行它，并保留它的消息。你的大副正在选择是给它指引、在新对话中重新开始，还是换到另一个模型。</string>
     <string name="taskRecordCrashHeldNote">已暂停而未继续，因为应用在它的回合中意外停止了两次。</string>
     <string name="taskRecordCrewRefusedNote">你的大副把这个任务的报告理解为 %1$s 拒绝了它的账户。在你恢复之前，这个账户不会开始新的乘组工作，已在其上的乘组工作也会等待。</string>
@@ -9146,9 +9140,6 @@
     <string name="uiCardListShow">列表</string>
     <string name="uiCardListStack">卡片堆</string>
     <string name="uiCardListTitle">等你处理</string>
-    <plurals name="uiCardListWaiting">
-        <item quantity="other">%1$s 张在等待其他工作</item>
-    </plurals>
     <string name="uiCardListWorking">船员正在工作</string>
     <string name="uiCardMaximize">最大化卡片</string>
     <string name="uiCardNextQuestion">下一个问题</string>

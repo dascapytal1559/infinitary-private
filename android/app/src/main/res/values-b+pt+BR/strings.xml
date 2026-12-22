@@ -1613,8 +1613,6 @@
     <string name="cardThreadWaitModelCredits">Salvo, ainda não enviado: o modelo desta tarefa precisa de uso extra no seu plano %1$s, e ele acabou. Vai para %2$s sozinho assim que o uso extra tiver espaço de novo ou o plano for renovado.</string>
     <string name="cardThreadWaitReworkAuthor">Respondido. %1$s ainda está atualizando este cartão para a nova versão, e ele volta para você quando terminar.</string>
     <string name="cardThreadWaitReworkChecks">Respondido. As verificações estão em execução na nova versão, e este cartão volta para você quando terminarem.</string>
-    <string name="cardThreadWaitWork">%1$s. Você ainda pode escolher agora.</string>
-    <string name="cardThreadWaitWorkOver">O trabalho que este cartão aguardava terminou. O cartão volta para você quando o autor dele o revisar.</string>
     <string name="cardThreadWhoCaptain">você</string>
     <string name="cardThreadWhoCrewmate">tripulante</string>
     <string name="cardThreadWhoFirstmate">imediato</string>
@@ -1626,9 +1624,6 @@
     <string name="cardTradeoffTable">A comparação em tabela</string>
     <string name="cardUseSavedReset">Usar uma redefinição salva</string>
     <string name="cardUseSavedResets">Usar redefinições salvas por conta própria</string>
-    <string name="cardWaitsForAnswer">Aguardando sua resposta em %1$s</string>
-    <string name="cardWaitsForWork">Aguardando %1$s</string>
-    <string name="cardWaitsForWorkAndAnswer">Aguardando %2$s e sua resposta em %1$s</string>
     <string name="cardWhyOnlyYou">Por que só você: %1$s</string>
     <string name="cardWordingAfter">Redação proposta</string>
     <string name="cardWordingBefore">Redação atual</string>
@@ -9608,7 +9603,6 @@
     <string name="taskQueueWaitTag">Aguardando uma tag que contenha %1$s</string>
     <string name="taskQueueWaitTagApart">Não pode iniciar sozinha: nenhuma tag contém sozinha trabalho mesclado em mais de um projeto (%1$s; o resto em %2$s)</string>
     <string name="taskQueueWaitTagApartIn">%2$s em %1$s</string>
-    <string name="taskRecordCardWaitGuidance">O cartão dela volta para você quando isso terminar. Você ainda pode abri-lo e escolher agora.</string>
     <string name="taskRecordCrashHeldGuidance">Talvez a vez dela seja o que derrubou o app, então o app parou de executá-la e guarda a mensagem. Seu imediato está escolhendo se vai orientá-la, reiniciá-la em uma conversa nova ou movê-la para outro modelo.</string>
     <string name="taskRecordCrashHeldNote">Retida em vez de continuar, porque o app parou de forma inesperada duas vezes durante a vez dela.</string>
     <string name="taskRecordCrewRefusedNote">Seu imediato leu o relatório desta tarefa como uma recusa da conta pelo %1$s. Essa conta não recebe trabalho novo da tripulação, e o que já está nela espera, até você retomá-la.</string>
@@ -9758,11 +9752,6 @@
     <string name="uiCardListShow">Lista</string>
     <string name="uiCardListStack">Pilha</string>
     <string name="uiCardListTitle">Aguardando você</string>
-    <plurals name="uiCardListWaiting">
-        <item quantity="one">%1$s aguardando outro trabalho</item>
-        <item quantity="many">%1$s aguardando outro trabalho</item>
-        <item quantity="other">%1$s aguardando outro trabalho</item>
-    </plurals>
     <string name="uiCardListWorking">Tripulante trabalhando</string>
     <string name="uiCardMaximize">Maximizar o cartão</string>
     <string name="uiCardNextQuestion">Próxima pergunta</string>

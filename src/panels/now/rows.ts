@@ -5,7 +5,6 @@ import type {
   PanelTaskRow,
 } from "@infinitary/contracts";
 import {
-  cardWaitLineOf,
   closedPastWeek,
   foldForSearch,
   NOW_GROUP_TITLES,
@@ -125,9 +124,8 @@ export function startFailed(task: PanelTaskRow): boolean {
 }
 
 /**
- * The wait line under a row: what its card waits for, wherever the row lists;
- * otherwise the dated wait under a Queued row, a pinned one that would list
- * there, and any row whose start failed, so a Backlog row says why too.
+ * The dated wait line under a row: under a Queued row, a pinned one that would
+ * list there, and any row whose start failed, so a Backlog row says why too.
  * The phones' fixture reads it, so both phone apps draw the same rows.
  */
 export function rowWaitLine(
@@ -135,8 +133,6 @@ export function rowWaitLine(
   group: PanelGroup,
   home: NowGroup | null | undefined,
 ): string | undefined {
-  const cardWait = cardWaitLineOf(task);
-  if (cardWait) return cardWait;
   if (task.status !== "open" || !task.queueWait) return undefined;
   return group === "queued" || home === "queued" || startFailed(task)
     ? task.queueWait.line

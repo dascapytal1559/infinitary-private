@@ -229,8 +229,6 @@ extension PhoneCardPane {
     func putAside() {
         deckBridge?.flushBeforeTap?()
         if card.isPast { onHide(); return }
-        // Off the captain's stack already: the minus only closes it here, so it still returns by itself.
-        if card.waitsForWork { session.leaveWaiting(card.id); return }
         // An ended card's minus is Close, like its button: words in the field go with it rather than be lost.
         // INF-5608 piece 2: so do the photos and notes in it, to a computer that takes them.
         if card.value["ended"] != .null && (!replyWords.isEmpty || carry != .nothing && !carry.holds) { pressNote(); return }

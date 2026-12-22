@@ -899,39 +899,6 @@ describe("the next-move check (INF-3846 piece 2)", () => {
     expect(h.told(part.id)).toHaveLength(1);
   });
 
-  // INF-396, the captain: "It's now kind of waiting for the workers". A card that waits for work
-  // comes back by itself, so nothing asks what moves its task meanwhile.
-  it("leaves alone a part whose card waits for the work its answer named", async () => {
-    const h = harness();
-    const { part } = workstream(h);
-    const asked = h.supervisor.cards.addFirstmateCard({
-      taskId: part.id,
-      title: "Read secrets through the owner now?",
-      body: "<p>The owner is being written.</p>",
-      actions: [{ id: "go", label: "Start it", default: true }],
-    });
-    h.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
-    const { id: message } = h.supervisor.cards.addMessage(
-      asked,
-      "captain",
-      "Finish the owner first",
-    );
-    h.supervisor.cards.replyAs(
-      { actor: "firstmate" },
-      {
-        cardId: asked,
-        text: "It waits for the owner.",
-        answersMessage: message,
-        waitsOn: [h.tasks.get("secrets-1")?.key as string],
-      },
-    );
-    await settle();
-    expect(h.cards().find((card) => card.id === asked)?.awaiting).toBe("work");
-    for (const later of [10, 60, 600]) await h.at(minutes(later));
-    expect(h.told(part.id)).toEqual([]);
-    expect(h.card(part.id)).toBeUndefined();
-  });
-
   it("leaves alone the parts of a main task the captain put off", async () => {
     const h = harness();
     const { main, part } = workstream(h);

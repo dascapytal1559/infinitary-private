@@ -131,7 +131,7 @@ export const TASK_REFERENCES_TABLE =
 /** A rule's notes (docs/automation.md, "A rule's notes"), undone: its one table. */
 /** A project's optional icon (the newest table, owned by ProjectIconStore), undone: its one table. */
 const REVERSE_PROJECT_ICONS = "DROP TABLE IF EXISTS project_icons;\n";
-/** What a card waits for (docs/card-threads.md, "A card that waits for work"; the newest column), undone: its one column. */
+/** The unread column of a card's old wait for work (docs/saved-data-compatibility.md, "A card's old wait for work"; the newest column), undone: its one column. */
 const REVERSE_CARD_WAITS = "ALTER TABLE cards DROP COLUMN waits_for_json;\n";
 /** What came in from shared cards' links (docs/saved-data-compatibility.md, "Card links"), undone with the newer column: its three tables, with their indexes. */
 const REVERSE_CARD_LINK_INPUT =
@@ -337,9 +337,4 @@ export function columnNames(db: AppDatabase, table: string): string[] {
   return (db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map(
     (row) => row.name,
   );
-}
-
-/** Today's card writer names `cards.waits_for_json` (INF-396), which an older schema lacks; its own migration leaves a lent column in place. */
-export function lendCardWaits(db: AppDatabase): void {
-  db.exec("ALTER TABLE cards ADD COLUMN waits_for_json TEXT");
 }

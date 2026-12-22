@@ -100,7 +100,7 @@ On an empty stage the same key brings back every card put aside to its place in 
 A ⌥-click on any card's minus is the same put-aside move.
 
 Show all, at the end of the Tasks panel's Waiting on you heading, and the command Show every card (no default key) bring back every card put aside in every project, the project focus notwithstanding, and open the list view (INF-556's plan, the captain's words: "brings up the 'Waiting on me' view, with nothing put aside").
-They act once: putting a card aside afterwards works as before, and cards that wait for work keep their own fold.
+They act once: putting a card aside afterwards works as before.
 The focus still holds other projects' cards back from the window's list, as it does today.
 
 ## Held back by the project focus

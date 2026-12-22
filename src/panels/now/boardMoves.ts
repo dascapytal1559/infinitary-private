@@ -179,10 +179,6 @@ export function boardMoveOf(
         : m.nowPanelBoardMoveWaitsForYou(),
     };
   }
-  // A question whose card waits for work lists under Queued, and only its card moves it.
-  if (task.kind === "decision" && task.cardWait) {
-    return { kind: "refused", text: m.nowPanelBoardMoveAnswerCardFirst() };
-  }
   // A held step lists under Queued, and takes no Start and no backlog move.
   if (task.requiredAction) {
     return { kind: "refused", text: m.nowPanelBoardMoveHeldStep() };
@@ -396,7 +392,7 @@ export type BoardMenuEntry =
 
 /**
  * A tile's ⋯ menu, the pointer's and the keyboard's way to do what a drag
- * does: Open record; Show the card while a decision waits, for you or for work; Continue on
+ * does: Open record; Show the card while a decision waits; Continue on
  * interrupted work that is not held after the app stopped under it twice; Queue it or Back to backlog and Start now on open work;
  * Back to backlog on started work, and Start now on started work in the
  * backlog (INF-2062); Pin or Unpin, which keeps the task at the top of
@@ -411,7 +407,7 @@ export function boardMenuOf(
   if (isCardOnly(task)) return [{ id: "card", label: m.nowPanelBoardMenuShowCard() }];
   if (!boardMovable(lane)) return [];
   const entries: BoardMenuEntry[] = [{ id: "open", label: m.nowPanelBoardMenuOpenRecord() }];
-  if (task.cardWait || (lane === "waiting" && (task.waitingCardId || task.minimizedCardId)))
+  if (lane === "waiting" && (task.waitingCardId || task.minimizedCardId))
     entries.push({ id: "card", label: m.nowPanelBoardMenuShowCard() });
   // The row's own Continue says no where its record offers none, such as a turn held
   // after the app stopped under it twice (recordBarOf).

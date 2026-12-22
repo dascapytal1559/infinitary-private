@@ -85,7 +85,6 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneReport.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCardWords.generated.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCards.swift",
-    "ios/Infinitary/InfinitaryApp/PhoneCards+Reading.swift",
     // A call's voice moves through Home's cards and the record's tabs from every part's call (PhoneCards.swift).
     "ios/Infinitary/InfinitaryApp/PhoneVoiceMoves.swift",
     "ios/Infinitary/InfinitaryApp/PhoneStageGreeting.swift",
@@ -214,12 +213,6 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: ["cards-step-password"], files: ["tests/helpers/phoneStepPassword.ts"] },
   // INF-7344: the tasks-rest part's resting tasks on the test home.
   { parts: ["tasks-rest"], files: ["tests/helpers/phoneTasksRest.ts"] },
-  // INF-396: the cards-waiting part's two decisions and the work they wait for on the test home.
-  { parts: ["cards-waiting"], files: ["tests/helpers/phoneCardWaits.ts"] },
-  // What a waiting card waits for: the card stack and its badge leave the card out, and a Tasks row reads its words.
-  { parts: [...family("cards"), "tasks-rest"], files: [
-    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneCardWait.swift",
-  ] },
   // INF-4541 and INF-7399: the new cards "N new" walks on the test home, in the pager ring and the new cards walk.
   { parts: ["cards-merge", "cards-new"], files: ["tests/helpers/phoneNewCards.ts"] },
   // INF-6865: the cards-revised-scroll part's long card on the test home.
@@ -430,8 +423,6 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   ] },
   { parts: ALL, files: [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PinnedTransport.swift",
-    // The test home's wait for a phone action's Mac state, which every part's presses take.
-    "tests/helpers/phoneUntil.ts",
   ] },
   { parts: [...family("cards"), ...family("panels")], files: ["scripts/generate-phone-cards.ts"] },
   // A held press: both the cards and panels parts draw pictures in frames that carry the rule, and both scroll their

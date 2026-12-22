@@ -41,13 +41,6 @@
   "uiCardListShow": "Список",
   "uiCardListStack": "Стопка",
   "uiCardListTitle": "Ждут вас",
-  "uiCardListWaiting": {
-    "plural": "count",
-    "one": "{count} ждёт другую работу",
-    "few": "{count} ждут другую работу",
-    "many": "{count} ждут другую работу",
-    "other": "{count} ждёт другую работу"
-  },
   "uiCardListWorking": "Член экипажа работает",
   "uiCardMaximize": "Развернуть карточку",
   "uiCardNextQuestion": "Следующий вопрос",

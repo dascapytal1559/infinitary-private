@@ -7,7 +7,6 @@ import {
   cardPresentation,
   cardWord,
   isPreviewBody,
-  waitsForWork,
 } from "@shared/cards";
 import { HOME } from "@shared/deviceNames";
 import { forgePlace } from "@shared/forge";
@@ -1388,9 +1387,7 @@ export class FirstmateContext {
             : {}),
           ...(owed === "firstmate" || owed === "author"
             ? { waits_on: THREAD_OWED_WORDS[owed] }
-            : waitsForWork(card)
-              ? { waits_on: card.waitsFor.on.map((entry) => entry.label).join(", ") }
-              : {}),
+            : {}),
         },
       };
     });

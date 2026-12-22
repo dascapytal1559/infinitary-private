@@ -597,8 +597,7 @@ struct PhoneTasks: View {
         Task {
             do {
                 let answer: PhoneAnswer = try await session.request(.run, args: [task.id, "show-card"])
-                let fresh = answer.ok ? try await session.readDetail(task.id) : nil
-                if let card = fresh?.waitingCardId ?? fresh?.cardWait?.cardId {
+                if answer.ok, let card = try await session.readDetail(task.id).waitingCardId {
                     messageContext.restoring = card; return
                 }
             } catch {}

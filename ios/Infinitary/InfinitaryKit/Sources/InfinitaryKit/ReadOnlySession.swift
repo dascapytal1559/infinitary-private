@@ -13,10 +13,7 @@ import Observation
     @ObservationIgnored public var tailscaleProxyProvider: (@MainActor () async -> PhoneTailscaleProxy?)?
     public private(set) var mac: JoinedMac
     /// What the screens show: the home's last snapshot with the captain's pending intents folded over it (INF-2553).
-    public private(set) var cards: [PhoneCard] = [] { didSet { keepOpened(before: oldValue); settleHome() } }
-    public internal(set) var waitingOnHome = PhoneWaitingOnHome()
-    /// The card Home shows now, so one whose author's answer makes it wait is not pulled away from under its reader.
-    @ObservationIgnored public var readingCard: String?
+    public private(set) var cards: [PhoneCard] = [] { didSet { settleHome() } }
     public private(set) var activity: [ActivityLine] = []
     public private(set) var threads: [String: PhoneJSON] = [:]
     public internal(set) var pastCards: [PhoneCard] = [] { didSet { homeReadings.settleCardTasks(board: board, cards: cards + pastCards) } }
@@ -186,13 +183,12 @@ import Observation
     public private(set) var homePreviewsRule = false
     /// The Mac's stage rule: a new card waits for its author's close-out, but a replied-under card stays.
     /// A minimized card leaves the phone's stack and count too (INF-944 item 3).
-    public var openStack: [PhoneCard] { cards.filter { $0.onStage && !$0.minimized } }
+    public var openStack: [PhoneCard] { cards.filter { ($0.awaiting == nil || $0.sentBackAt != nil) && !$0.minimized } }
     /// Home's row, pager and NEW count: `openStack` less the cards the project focus holds back (INF-2820 piece 3). A
-    /// held card is neither closed, put aside nor written, so every other screen sees it as before. The card that waits
-    /// for work open here shows in its place among them.
+    /// held card is neither closed, put aside nor written, so every other screen sees it as before.
     public var stack: [PhoneCard] {
-        let held = homeReadings.heldBack, waiting = waitingOnHome
-        return cards.filter { $0.onStage ? !$0.minimized && !held.contains($0.id) : waiting.shows($0) }
+        let open = openStack, held = homeReadings.heldBack
+        return held.isEmpty ? open : open.filter { !held.contains($0.id) }
     }
 
     private func settleHome() {
@@ -205,11 +201,7 @@ import Observation
     /// A card the captain pointed at comes forward on Home without moving the focus, until the focus changes: a
     /// notification's or the in-app notice's tap, a Tasks row, a record's Cards row, a Conversation tile, a panel or the
     /// first mate showing it. Called before the card is looked for on the stack, so a held one is there to show.
-    /// One that waits for work opens.
-    public func pointAt(_ card: String) {
-        openWaiting(card)
-        letThrough.point(at: card, under: projectFocus)
-    }
+    public func pointAt(_ card: String) { letThrough.point(at: card, under: projectFocus) }
     public var unreadCards: Int { stack.filter { !hasSeen($0) }.count }
     public var canChange: Bool { contact == "in-reach" && access == "full" }
     /// The computer's welcome said it hears a phone's plain-text messages while the phone only reads (the

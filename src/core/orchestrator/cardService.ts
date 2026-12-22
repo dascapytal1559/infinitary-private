@@ -40,7 +40,7 @@ import { decidedCardWidth } from "../pi/cardWidth";
 import type { WritingModel } from "../session/session";
 import type { EmittedCardInput } from "../session/tools";
 import type { CardResolution, DuplicateResult } from "../storage/cardStore";
-import type { SeenMergeAct, TaskRecord } from "../storage/taskRecords";
+import type { SeenMergeAct } from "../storage/taskRecords";
 import { cardAskedOf } from "../tasks/taskOrigin";
 import { CardEmits, cardEmitter, FIRSTMATE_CARD_PREFIX, type OwnCardWrite } from "./cardEmit";
 import { CardEvidence, type CardInteractionEvidence } from "./cardEvidence";
@@ -62,7 +62,6 @@ import {
   type ThreadActivity,
   type ThreadOwed,
 } from "./cardThreads";
-import { CardWaits } from "./cardWaits";
 import { costCardId } from "./costLimits";
 import { ENDED_STAYS, EndedCards } from "./endedCards";
 import { HostCardStack } from "./hostCardStack";
@@ -74,7 +73,6 @@ import { isRunCard, RunCards } from "./runCards";
 import { type OpenMergeAction, openMergeActionIn } from "./settleHost";
 import { seenMergeOf } from "./sinceSeen";
 import { StackOrder } from "./stackRanks";
-import type { PutOffWait } from "./workPosture";
 
 /**
  * The card stack (the primitives review's P4 and P6, docs/card-threads.md):
@@ -145,8 +143,6 @@ export class CardService {
   readonly hostCards: HostCardStack;
   /** The put-off choices the host keeps and raises again (INF-3846 piece 3). */
   readonly putOffs: PutOffs;
-  /** The cards that wait for work their author named. */
-  readonly waits: CardWaits;
   private broadcastTimer: ReturnType<typeof setTimeout> | undefined;
   private readonly order: StackOrder;
   private presentationCheck: ReturnType<typeof setImmediate> | undefined;
@@ -182,27 +178,13 @@ export class CardService {
       saveCard: (card) => this.saveCard(card),
       firstmateAnswers: (card) => this.threads.firstmateAnswers(card),
       crewmateAnswers: (card, taskId) => this.threads.crewmateAnswers(card, taskId),
-      waitReturns: (card, author) => this.waits.returnsAt(card, author),
-      syncGates: (card) => this.syncGates(card),
-    });
-    this.waits = new CardWaits({
-      now: host.now,
-      tasks: host.tasks,
-      cards: this.cards,
-      save: (card, waitsFor) => {
-        this.saveCard({ ...card, waitsFor });
-        this.scheduleBroadcast();
-      },
-      answering: (card) => this.stage.of(card).answering === true,
-      release: (card) => this.releases.waitOver(card, "idle"),
-      ...(host.waitAuthor ? { author: host.waitAuthor } : {}),
     });
     this.putOffs = new PutOffs({
       now: host.now,
       tasks: host.tasks,
       cardStore: host.cardStore,
       // The same card, back on top: its answer was only put off.
-      raise: ({ minimized: _aside, awaiting: _held, waitsFor: _waited, ...card }) =>
+      raise: ({ minimized: _aside, awaiting: _held, ...card }) =>
         this.put({ ...card, priority: this.topPriority(card.priority) }),
     });
     this.order = new StackOrder(host, this.cards, this, {
@@ -237,7 +219,6 @@ export class CardService {
       resolve: (...args) => this.resolve(...args),
       ended: this.ended,
       place: (id) => this.place(id),
-      waits: this.waits,
     };
     this.threads = new CardThreads(host, stack);
     this.emits = new CardEmits(host, stack, this.threads, this.putOffs);
@@ -268,9 +249,7 @@ export class CardService {
     this.refreshSettleFacts();
     // The dead process ended every author's turn, which is a close-out: a
     // card that waited on one reaches the stage now. One the captain's
-    // reply holds stays off it until its author answers, and one waiting for
-    // work that is still open keeps that wait.
-    this.waits.restore((card) => this.releases.release(card, "restart"));
+    // reply holds stays off it until its author answers.
     for (const card of [...this.cards.values()]) {
       if (card.awaiting === "close-out") this.releases.release(card, "restart");
       if (card.awaiting !== "answer" && card.lifecycleId) {
@@ -281,7 +260,7 @@ export class CardService {
           !host.cardStore.currentUpdate(card.id, card.lifecycleId, card.offerId)
         )
           this.evidence.noteStage({ head: card, shown: card }, "restore", { source: "restore" });
-        if (card.awaiting !== "work" && host.cardStore.unreleasedAnswer(card.id, card.lifecycleId))
+        if (host.cardStore.unreleasedAnswer(card.id, card.lifecycleId))
           this.evidence.noteStage({ head: card, shown: card }, "close-out", {
             source: "host",
             closeOut: "restart",
@@ -311,7 +290,6 @@ export class CardService {
 
   dispose(): void {
     this.unsubscribeTasks();
-    this.waits.dispose();
     this.order.dispose();
     if (this.broadcastTimer) clearTimeout(this.broadcastTimer);
     this.broadcastTimer = undefined;
@@ -925,25 +903,6 @@ export class CardService {
   /** Return each reworked merge card nothing holds any longer (`CardRelease`). */
   recheckHeld(reason: CloseOut = "idle"): void {
     this.releases.recheckHeld(reason);
-    this.waits.sweep();
-  }
-
-  /**
-   * What holds a task's idle for its own cards: a card that waits for work
-   * holds it as a wait (`CardWaits`), else its put-off cards (`PutOffs`).
-   */
-  holdWitness(taskId: string): "wait" | "word" | undefined {
-    return this.waits.holdsTask(taskId) ? "wait" : this.putOffs.witness(taskId);
-  }
-
-  /** The open tasks a task's waiting and put-off cards wait to close. */
-  holdAwaits(taskId: string): TaskRecord[] {
-    return [...this.waits.awaits(taskId), ...this.putOffs.awaits(taskId)];
-  }
-
-  /** How a task held by its cards waits: for the work its waiting card named to close, else as put off. */
-  holdPosture(taskId: string): PutOffWait | undefined {
-    return this.waits.holdsTask(taskId) ? { kind: "close" } : this.putOffs.postureOf(taskId);
   }
 
   /** Whether a merge card of the task waits on its change's version (`CardRelease`). */
@@ -1091,13 +1050,10 @@ export class CardService {
         ? this.host.cardStore.newestCaptainMessage(cardId)
         : undefined;
     const answered = question !== undefined && answersMessage === question.id;
-    // A line that names what the card waits for takes it off the stack until
-    // that ends (docs/card-threads.md, "A card that waits for work").
-    const wait = answered || !asking ? facts.wait : undefined;
-    const settles = !wait && (answered || (!interim && !asking));
+    const settles = answered || (!interim && !asking);
     if (who === "firstmate" && settles && !contributed) this.saveAside(cardId, false);
     if (who === "crewmate" && settles && !contributed) this.backAtTurnEnd(cardId);
-    if (answered && contributed && !wait) this.saveAside(cardId, false);
+    if (answered && contributed) this.saveAside(cardId, false);
     const card = this.cards.get(cardId);
     // The captain writes about the version the stage shows him; an author,
     // or the host's line for its revision, about the newest one it wrote.
@@ -1134,17 +1090,11 @@ export class CardService {
       if (about) this.evidence.noteMessage(about, message, by, { interim, answers, submission });
       if (who === "captain" && !facts.owesNoAnswer)
         held = this.releases.writeHold(cardId, "answer", by);
-      else if (wait)
-        held = this.releases.writeHold(cardId, "work", by, {
-          ...wait,
-          since: this.host.now(),
-        });
       else if (answered) held = this.releases.writeHold(cardId, "close-out", by);
       return message;
     });
-    if ((who === "captain" && !facts.owesNoAnswer) || answered || wait)
+    if ((who === "captain" && !facts.owesNoAnswer) || answered)
       this.releases.applyHold(cardId, held);
-    if (wait && card) this.stage.release(card, "aside");
     if (answered && !contributed && card && (who === "crewmate" || who === "firstmate"))
       this.stage.hold(card, { answering: true });
     // Another writer's answer reaches the stage when that writer's turn ends.
@@ -1281,8 +1231,6 @@ export class CardService {
   private saveAside(cardId: string, minimized: boolean): void {
     const card = this.cards.get(cardId);
     if (!card || Boolean(card.minimized || this.stage.of(card).aside) === minimized) return;
-    // A card waiting for work is off the stack already and returns by itself.
-    if (minimized && card.awaiting === "work") return;
     this.stage.release(card, "aside");
     if (Boolean(card.minimized) !== minimized) {
       const { minimized: _previous, ...rest } = card;
@@ -1352,9 +1300,7 @@ export class CardService {
     const open = this.cards.get(next.id);
     const stamped = this.evidence.stamp({
       ...withHostAnswerer(next),
-      ...(open?.awaiting && next.awaiting === undefined
-        ? { awaiting: open.awaiting, ...(open.waitsFor ? { waitsFor: open.waitsFor } : {}) }
-        : {}),
+      ...(open?.awaiting && next.awaiting === undefined ? { awaiting: open.awaiting } : {}),
       ...(open?.sentBackAt !== undefined && next.sentBackAt === undefined
         ? { sentBackAt: open.sentBackAt }
         : {}),
@@ -1430,7 +1376,6 @@ export class CardService {
   /** Every exit from the stack, answered or not, so the tasks a shared card listed are released (`ListedTasks`). */
   private drop(id: string): void {
     this.cards.delete(id);
-    this.waits.lookSoon();
     this.stage.leave(id);
     for (const task of this.host.tasks.listedTasks.released(id))
       this.host.syncCaptainGate(task, this.host.now());

@@ -278,8 +278,6 @@ struct PhoneBrowserRow: View {
 struct PhoneCardThread: View {
     let messages: [PhoneJSON]
     let working: Bool
-    /// What a card that waits for work waits for (`PhoneCard.waitLine`); working wins while its author is at work.
-    var waiting: String? = nil
     /// INF-3296's phone piece: a sent note's press lights it in the card's body.
     var onNote: ((PhoneJSON) async -> CardWebHost.NoteReveal)? = nil
 
@@ -298,9 +296,6 @@ struct PhoneCardThread: View {
                     Text(PhoneCardWords.threadWorking).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary)
                     ProgressView().controlSize(.mini)
                 }.accessibilityIdentifier("thread-working")
-            } else if let waiting {
-                Text(waiting).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
-                    .accessibilityIdentifier("thread-waiting")
             }
         }
     }
@@ -314,7 +309,6 @@ struct PhoneCardThread: View {
 struct PhoneThreadScroller: View {
     let messages: [PhoneJSON]
     let working: Bool
-    var waiting: String? = nil
     let bounce: ScrollBounceBehavior
     let onHeight: (CGFloat) -> Void
     let onPhase: (ScrollPhase) -> Void
@@ -340,7 +334,7 @@ struct PhoneThreadScroller: View {
     var body: some View {
         ScrollViewReader { scroller in
             ScrollView {
-                PhoneCardThread(messages: messages, working: working, waiting: waiting, onNote: onNote)
+                PhoneCardThread(messages: messages, working: working, onNote: onNote)
                     .padding(.horizontal, PhoneTheme.space4).padding(.vertical, PhoneTheme.space3)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .id(Self.content)

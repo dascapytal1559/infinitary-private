@@ -21,9 +21,8 @@ import type { TaskView } from "./tasks";
  *               The panel lists a working task's live tree beside it
  *               (`nowGroupsOf`); its finished parts stay under `landed`.
  * - `queued`  - open work that starts by itself when nothing holds it (start
- *               policy when-ready), blocked or held included, a task that is
- *               starting until its crewmate begins, and a question whose card
- *               waits for work (docs/card-threads.md).
+ *               policy when-ready), blocked or held included, and a task
+ *               that is starting until its crewmate begins.
  * - `backlog` - open work that waits for the captain's word (start policy
  *               on-request), blocked or held included, and started work
  *               that went back to the backlog (INF-2062) with its work kept.
@@ -90,11 +89,10 @@ export type NowGroupInput = Pick<
   | "startAttempt"
   | "activity"
 > &
-  Partial<Pick<TaskView, "backlogSince" | "workPosture" | "firstmate" | "cardWait">>;
+  Partial<Pick<TaskView, "backlogSince" | "workPosture" | "firstmate">>;
 
 export function nowGroupOf(task: NowGroupInput): NowGroup | null {
   if (task.answerNoteId || task.minimizedCardId) return "waiting";
-  if (task.cardWait && !task.waitingCardId && task.status === "open") return "queued";
   if (task.requiredAction && (task.status === "open" || task.status === "active"))
     return heldStep(task) ? "queued" : "waiting";
   // A task that is starting (a start attempt preparing or checking, or a

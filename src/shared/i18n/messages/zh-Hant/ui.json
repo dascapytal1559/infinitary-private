@@ -35,10 +35,6 @@
   "uiCardListShow": "清單",
   "uiCardListStack": "卡片堆",
   "uiCardListTitle": "等你處理",
-  "uiCardListWaiting": {
-    "plural": "count",
-    "other": "{count} 張在等待其他工作"
-  },
   "uiCardListWorking": "船員正在工作",
   "uiCardMaximize": "放大卡片",
   "uiCardNextQuestion": "下一個問題",

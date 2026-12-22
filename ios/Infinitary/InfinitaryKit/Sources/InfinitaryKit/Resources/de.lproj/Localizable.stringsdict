@@ -4899,22 +4899,6 @@
       <string>%1$ld Karten</string>
     </dict>
   </dict>
-  <key>uiCardListWaiting</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld wartet auf andere Arbeit</string>
-      <key>other</key>
-      <string>%1$ld warten auf andere Arbeit</string>
-    </dict>
-  </dict>
   <key>uiCardStackNew</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

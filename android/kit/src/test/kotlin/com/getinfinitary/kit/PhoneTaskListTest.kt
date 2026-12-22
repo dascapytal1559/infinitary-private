@@ -34,7 +34,7 @@ class PhoneTaskListTest {
 
     @Test fun theListReadsAsTheMacsTasksPanel() {
         val all = readings()
-        assertEquals(14, all.size)
+        assertEquals(13, all.size)
         for (reading in all) {
             val list = PhoneTaskList(reading.board, emptyList(), reading.query, reading.tag, reading.earlier, reading.project)
             assertEquals("${reading.name}: the tag row", reading.chips, list.tagChips)

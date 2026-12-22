@@ -1,5 +1,4 @@
 import { answerWaitWords } from "./cardLeave.ts";
-import { cardWaitWords } from "./cardWait.ts";
 import { heldStep } from "./heldStep.ts";
 import { formatDate, formatTime } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
@@ -82,26 +81,10 @@ export type TaskStatusInput = Pick<
       | "partsStatus"
       | "firstmate"
       | "modelSwitch"
-      | "cardWait"
     >
   > & {
     closedReason: string | null;
   };
-
-/**
- * What a row whose card waits for work says it waits for: its status reason
- * and the line under it on the Mac and both phones (docs/card-threads.md, "A
- * card that waits for work"). Interrupted work keeps its own reading, since
- * the wait would hide that it needs Continue.
- */
-export function cardWaitLineOf(
-  task: Pick<TaskStatusInput, "status" | "activity" | "waitingCardId" | "cardWait">,
-): string | undefined {
-  if (!task.cardWait || task.waitingCardId || task.activity === "interrupted") return undefined;
-  return task.status === "open" || task.status === "active"
-    ? cardWaitWords(task.cardWait.on)
-    : undefined;
-}
 
 /**
  * Open work's status words, most pressing first: the order a parent's
@@ -201,9 +184,6 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
       task.requiredAction?.result ?? (task.closedReason === "failed" ? "Failed" : ""),
     );
   }
-  const cardWait = cardWaitLineOf(task);
-  // Off the captain's stack until that work ends, whatever kind of row the card is on.
-  if (task.status === "open" && cardWait) return reading("queued", cardWait);
   if (task.requiredAction) {
     if (!heldStep(task)) return reading("waiting", stepStatusWords(task.requiredAction));
     return reading(
@@ -295,19 +275,17 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
         !task.workPosture.crashHeld)
       ? task.waitChain
       : undefined;
-  const reason = cardWait
-    ? cardWait
-    : chain
-      ? waitChainWords(chain, now)
-      : dependency
-        ? dependencyWaitWords(waits)
-        : task.workPosture
-          ? workPostureLabel(task.workPosture)
-          : task.activity === "running" || task.activity === "starting"
-            ? "Working"
-            : task.activity === "interrupted"
-              ? "Work was interrupted"
-              : "No continuing work";
+  const reason = chain
+    ? waitChainWords(chain, now)
+    : dependency
+      ? dependencyWaitWords(waits)
+      : task.workPosture
+        ? workPostureLabel(task.workPosture)
+        : task.activity === "running" || task.activity === "starting"
+          ? "Working"
+          : task.activity === "interrupted"
+            ? "Work was interrupted"
+            : "No continuing work";
   if (
     task.workPosture?.state === "active" ||
     (!task.workPosture && (task.activity === "running" || task.activity === "starting"))

@@ -106,8 +106,6 @@ object PhoneRowMoves {
         if (from == Lane.waiting) {
             return Move.refused(if (task.waitingCardId != null) PhoneMessages.phoneRowMoveAnswerCardFirst() else PhoneMessages.phoneRowMoveWaitsForYou())
         }
-        // A question whose card waits for work lists under Queued, and only its card moves it.
-        if (task.kind == "decision" && task.cardWait != null) return Move.refused(PhoneMessages.phoneRowMoveAnswerCardFirst())
         // A held step lists under Queued, and takes no Start and no backlog move.
         if (task.requiredAction != null) return Move.refused(PhoneMessages.nowPanelBoardMoveHeldStep())
         if (from == Lane.queued && PhoneTaskFacts.status(task).mark == "starting") return Move.refused(PhoneMessages.phoneRowMoveIsStarting())
@@ -193,8 +191,7 @@ object PhoneRowMoves {
     }
 
     /**
-     * The menu (`boardMenuOf`): Open record; Show the card while a decision waits, for the captain or for
-     * work; Continue on interrupted work not held;
+     * The menu (`boardMenuOf`): Open record; Show the card while a decision waits; Continue on interrupted work not held;
      * Queue it or Back to backlog and Start now on open work; Back to backlog on started work, and Start now on started
      * work in the backlog; Pin or Unpin; then Drop task, last, in danger. An entry that cannot run stays, dim, with its
      * reason. Done and Dropped rows have none.
@@ -203,7 +200,7 @@ object PhoneRowMoves {
         if (cardOnly(task)) return listOf(Item.entry(Entry(Entry.ID.card, cardLabel, null, false, false, null)))
         if (!movable(lane)) return emptyList()
         val items = mutableListOf<Item>(Item.entry(openEntry))
-        if (task.cardWait != null || (lane == Lane.waiting && (task.waitingCardId != null || task.minimizedCardId != null))) {
+        if (lane == Lane.waiting && (task.waitingCardId != null || task.minimizedCardId != null)) {
             items += Item.entry(Entry(Entry.ID.card, cardLabel, null, false, false, null))
         }
         // A turn held after the app stopped under it twice offers no Continue, as its record does.

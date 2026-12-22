@@ -752,7 +752,7 @@ export function ThreadCue({
   onOpen,
 }: {
   cardId: string;
-  card: Pick<Card, "author" | "awaiting" | "waitsFor" | "taskId">;
+  card: Pick<Card, "author" | "awaiting" | "taskId">;
   working?: boolean;
   /** Opens the thread; `byKey` when a key pressed the row. */
   onOpen: (byKey: boolean) => void;
@@ -875,7 +875,7 @@ export function LiveMessageList({
 }
 
 /** What a thread reads of its card; an ended card's line needs its id and offer too. */
-type ThreadCard = Pick<Card, "author" | "awaiting" | "waitsFor" | "taskId" | "sentBackAt"> &
+type ThreadCard = Pick<Card, "author" | "awaiting" | "taskId" | "sentBackAt"> &
   Partial<Pick<Card, "id" | "ended" | "lifecycleId" | "offerId">>;
 
 /**

@@ -35,10 +35,6 @@
   "uiCardListShow": "목록",
   "uiCardListStack": "스택",
   "uiCardListTitle": "선장님을 기다림",
-  "uiCardListWaiting": {
-    "plural": "count",
-    "other": "다른 작업을 기다리는 카드 {count}개"
-  },
   "uiCardListWorking": "선원이 작업 중",
   "uiCardMaximize": "카드 최대화",
   "uiCardNextQuestion": "다음 질문",

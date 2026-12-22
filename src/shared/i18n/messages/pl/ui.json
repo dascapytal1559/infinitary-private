@@ -41,13 +41,6 @@
   "uiCardListShow": "Lista",
   "uiCardListStack": "Stos",
   "uiCardListTitle": "Czeka na ciebie",
-  "uiCardListWaiting": {
-    "plural": "count",
-    "one": "{count} czeka na inną pracę",
-    "few": "{count} czekają na inną pracę",
-    "many": "{count} czeka na inną pracę",
-    "other": "{count} czeka na inną pracę"
-  },
   "uiCardListWorking": "Członek załogi pracuje",
   "uiCardMaximize": "Powiększ kartę",
   "uiCardNextQuestion": "Następne pytanie",

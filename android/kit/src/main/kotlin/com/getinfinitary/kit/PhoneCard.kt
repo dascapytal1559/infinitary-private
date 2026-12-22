@@ -183,8 +183,7 @@ class PhoneCard private constructor(val value: JsonObject) {
      * first mate's own cards, and those it answers, while it is busy; a crewmate's while its task runs or starts.
      */
     fun working(firstmateBusy: Boolean, taskActivity: String?): Boolean {
-        // What it waits for is somebody else's work, whatever its author does meanwhile.
-        if (isPast || holdsForWork) return false
+        if (isPast) return false
         val firstmateAnswers = value["replies"] != JsonPrimitive(false) && value["answeredBy"].text == "firstmate"
         if (author == "firstmate" || firstmateAnswers) return firstmateBusy
         return taskActivity == "running" || taskActivity == "starting"

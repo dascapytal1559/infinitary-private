@@ -1235,8 +1235,6 @@
 "cardThreadWaitModelCredits" = "Enregistré, pas encore envoyé : le modèle de cette tâche a besoin d’utilisation supplémentaire sur votre forfait %1$@, et elle est épuisée. Le message part tout seul vers %2$@ dès que l’utilisation supplémentaire a de nouveau de la marge ou que le forfait se réinitialise.";
 "cardThreadWaitReworkAuthor" = "Réponse donnée. %1$@ met encore cette carte à jour pour la nouvelle version, et elle vous revient quand c’est fait.";
 "cardThreadWaitReworkChecks" = "Réponse donnée. Les vérifications sont en cours sur la nouvelle version, et cette carte vous revient quand elles se terminent.";
-"cardThreadWaitWork" = "%1$@. Vous pouvez quand même choisir maintenant.";
-"cardThreadWaitWorkOver" = "Le travail que cette carte attendait est terminé. La carte vous revient dès que son auteur l’a regardée.";
 "cardThreadWhoCaptain" = "vous";
 "cardThreadWhoCrewmate" = "équipier";
 "cardThreadWhoFirstmate" = "second";
@@ -1248,9 +1246,6 @@
 "cardTradeoffTable" = "Le compromis sous forme de tableau";
 "cardUseSavedReset" = "Utiliser une réinitialisation enregistrée";
 "cardUseSavedResets" = "Utiliser les réinitialisations enregistrées d’office";
-"cardWaitsForAnswer" = "Attend votre réponse sur %1$@";
-"cardWaitsForWork" = "Attend %1$@";
-"cardWaitsForWorkAndAnswer" = "Attend %2$@ et votre réponse sur %1$@";
 "cardWhyOnlyYou" = "Pourquoi vous seul : %1$@";
 "cardWordingAfter" = "Formulation proposée";
 "cardWordingBefore" = "Formulation actuelle";
@@ -8085,7 +8080,6 @@
 "taskQueueWaitTag" = "Attend un tag qui contienne %1$@";
 "taskQueueWaitTagApart" = "Ne peut pas démarrer d’elle-même : aucun tag ne contient à lui seul un travail fusionné dans plus d’un projet (%1$@ ; le reste dans %2$@)";
 "taskQueueWaitTagApartIn" = "%2$@ dans %1$@";
-"taskRecordCardWaitGuidance" = "Sa carte vous revient une fois ce travail terminé. Vous pouvez quand même l’ouvrir et choisir maintenant.";
 "taskRecordCrashHeldGuidance" = "Son tour est peut-être ce qui a fait tomber l'app : l'app a donc cessé de l'exécuter et garde son message. Votre second choisit s'il faut l'orienter, la relancer dans une nouvelle conversation ou la déplacer vers un autre modèle.";
 "taskRecordCrashHeldNote" = "Retenue au lieu de reprendre, car l'app s'est arrêtée de façon inattendue deux fois pendant son tour.";
 "taskRecordCrewRefusedNote" = "Votre second a lu le rapport de cette tâche comme un refus de son compte par %1$@. Ce compte ne prend aucun nouveau travail de l’équipage, et celui qui y tourne déjà attend, tant que vous ne le reprenez pas.";

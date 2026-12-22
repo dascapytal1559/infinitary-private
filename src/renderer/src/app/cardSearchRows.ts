@@ -1,5 +1,4 @@
-import { type Card, firstmateOwnCard, onStage, waitsForWork } from "@shared/cards";
-import { cardWaitWords } from "@shared/cardWait";
+import { type Card, firstmateOwnCard, onStage } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import { changesOff, changesOffWords, isView } from "../devices/viewWords";
 import { commandMatches } from "./commandRows";
@@ -18,10 +17,10 @@ export type CardSearchRow = {
   refusal: string | null;
 };
 
-type State = "shown" | "new" | "aside" | "held" | "waiting";
+type State = "shown" | "new" | "aside" | "held";
 
 export function searchableCard(card: Card): boolean {
-  return !card.ended && (card.minimized === true || onStage(card) || waitsForWork(card));
+  return !card.ended && (card.minimized === true || onStage(card));
 }
 
 export function cardSearchRefusal(card: Card, mac: ShellState["thisMac"]): string | null {
@@ -39,15 +38,12 @@ export function cardSearchRows(
   const unread = new Set(unreadCardIds);
   const onStack = visibleCards(cards, heldBackCardIds).filter(searchableCard);
   const aside = cards
-    .filter((card) => card.minimized && !waitsForWork(card) && searchableCard(card))
-    .sort((a, b) => b.createdAt - a.createdAt);
-  const waiting = cards
-    .filter((card) => waitsForWork(card) && !onStack.includes(card))
+    .filter((card) => card.minimized && searchableCard(card))
     .sort((a, b) => b.createdAt - a.createdAt);
   const other = cards.filter(
     (card) => held.has(card.id) && !card.minimized && searchableCard(card),
   );
-  const states: Record<Exclude<State, "waiting">, string> = {
+  const states: Record<State, string> = {
     shown: m.shellCardSearchShown(),
     new: m.shellCardSearchNew(),
     aside: m.shellCardSearchAside(),
@@ -65,19 +61,17 @@ export function cardSearchRows(
       const place = firstmateOwnCard(card) ? author : project;
       if (!commandMatches(card.title, query, [project ?? "", key ?? "", author])) return [];
       const state = stateOf(card);
-      const said = state === "waiting" ? cardWaitWords(card.waitsFor?.on ?? []) : states[state];
       return [
         {
           cardId: card.id,
           label: card.title,
-          context: [place, key, said].filter(Boolean).join(" · "),
+          context: [place, key, states[state]].filter(Boolean).join(" · "),
           refusal: cardSearchRefusal(card, thisMac),
         },
       ];
     });
   return [
     ...rows(onStack, (card) => (card.id !== shown && unread.has(card.id) ? "new" : "shown")),
-    ...rows(waiting, () => "waiting"),
     ...rows(aside, () => "aside"),
     ...rows(other, () => "held"),
   ];

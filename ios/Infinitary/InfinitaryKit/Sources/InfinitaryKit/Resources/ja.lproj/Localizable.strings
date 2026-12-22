@@ -1235,8 +1235,6 @@
 "cardThreadWaitModelCredits" = "保存しました（まだ送信していません）。このタスクのモデルには %1$@ プランの追加使用量が必要ですが、使い切っています。追加使用量に余裕が戻るか、プランがリセットされると、自動で %2$@ に届きます。";
 "cardThreadWaitReworkAuthor" = "回答済みです。%1$@ が新しいバージョンに合わせてこのカードを更新中で、終わるとあなたのもとに戻ります。";
 "cardThreadWaitReworkChecks" = "回答済みです。新しいバージョンのチェックが実行中で、終わるとこのカードがあなたのもとに戻ります。";
-"cardThreadWaitWork" = "%1$@です。今すぐ選ぶこともできます。";
-"cardThreadWaitWorkOver" = "このカードが待っていた作業が終わりました。カードの作成者が確認すると、あなたのもとに戻ります。";
 "cardThreadWhoCaptain" = "あなた";
 "cardThreadWhoCrewmate" = "乗組員";
 "cardThreadWhoFirstmate" = "航海士";
@@ -1248,9 +1246,6 @@
 "cardTradeoffTable" = "トレードオフを表で見る";
 "cardUseSavedReset" = "保存済みのリセットを使う";
 "cardUseSavedResets" = "保存済みのリセットを自動で使う";
-"cardWaitsForAnswer" = "%1$@ へのあなたの回答待ち";
-"cardWaitsForWork" = "%1$@ 待ち";
-"cardWaitsForWorkAndAnswer" = "%2$@ と、%1$@ へのあなたの回答待ち";
 "cardWhyOnlyYou" = "あなたにしかできない理由：%1$@";
 "cardWordingAfter" = "提案する文言";
 "cardWordingBefore" = "現在の文言";
@@ -8085,7 +8080,6 @@
 "taskQueueWaitTag" = "%1$@ を含むタグ待ち";
 "taskQueueWaitTagApart" = "自動では開始できません。複数のプロジェクトにマージされた作業をすべて含むタグはありません（%1$@、残りは %2$@）";
 "taskQueueWaitTagApartIn" = "%2$@ は %1$@";
-"taskRecordCardWaitGuidance" = "その作業が終わると、このタスクのカードが戻ります。今すぐ開いて選ぶこともできます。";
 "taskRecordCrashHeldGuidance" = "このターンがアプリを停止させた可能性があるため、アプリはターンの実行をやめ、メッセージを保持しています。一等航海士が、指示を送るか、新しい会話で再開するか、別のモデルに移すかを選んでいます。";
 "taskRecordCrashHeldNote" = "このタスクのターン中にアプリが予期せず2回停止したため、続行せずに保留しています。";
 "taskRecordCrewRefusedNote" = "一等航海士はこのタスクの報告を %1$@ によるアカウントの拒否と読み取りました。再開するまで、そのアカウントでは新しい乗組員の作業は始まらず、すでに動いている乗組員の作業も待機します。";

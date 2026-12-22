@@ -35,10 +35,6 @@
   "uiCardListShow": "Danh sách",
   "uiCardListStack": "Xếp chồng",
   "uiCardListTitle": "Đang chờ bạn",
-  "uiCardListWaiting": {
-    "plural": "count",
-    "other": "{count} đang chờ công việc khác"
-  },
   "uiCardListWorking": "Thủy thủ đang làm việc",
   "uiCardMaximize": "Phóng to thẻ",
   "uiCardNextQuestion": "Câu hỏi tiếp theo",
