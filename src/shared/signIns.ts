@@ -908,7 +908,8 @@ export function wordedPlace(place: SignInPlace): PlaceWords {
  * (Codex's `localhost:1455`, OpenRouter's own): the flow waits for that
  * return on the computer that runs it, so from another Mac the page the
  * browser ends on cannot be reached, and its address, which carries what the
- * sign-in needs, is what the captain pastes back. Claude's link sends the
+ * sign-in needs, is what the window's own computer catches and passes on, or
+ * the captain pastes back (docs/helper.md, "Its own sign-ins"). Claude's link sends the
  * browser to a page that shows a code instead.
  */
 export function returnsToLoopback(
@@ -929,17 +930,34 @@ export function returnsToLoopback(
     const back = url.searchParams.get("redirect_uri");
     return !!back && /^http:\/\/(?:localhost|127\.0\.0\.1)[:/]/.test(back);
   }
-  return [...url.searchParams.values()].some((value) => {
+  return loopbackReturn(link) !== null;
+}
+
+/**
+ * The loopback address a browser sign-in link sends the browser back to,
+ * the first of its query's values that is one (Codex's `redirect_uri`,
+ * OpenRouter's `callback_url`), or null.
+ */
+export function loopbackReturn(link: string): URL | null {
+  let url: URL;
+  try {
+    url = new URL(link);
+  } catch {
+    return null;
+  }
+  for (const value of url.searchParams.values()) {
     try {
       const back = new URL(value);
-      return (
+      if (
         (back.protocol === "http:" || back.protocol === "https:") &&
         ["localhost", "127.0.0.1", "[::1]"].includes(back.hostname)
-      );
+      )
+        return back;
     } catch {
-      return false;
+      // Not an address: the next value may be.
     }
-  });
+  }
+  return null;
 }
 
 /**

@@ -820,6 +820,8 @@
   "settingsDevicesSignInsPasteKeyA": "为 {who} 粘贴一个 {provider} API 密钥。",
   "settingsDevicesSignInsPasteKeyAn": "为 {who} 粘贴一个 {provider} API 密钥。",
   "settingsDevicesSignInsPasteYourKey": "粘贴你的密钥",
+  "settingsDevicesSignInsReturnNotPassed": "Infinitary 无法把你的登录转交给 {who}。{why} 如果设置仍在要求地址，请复制此页面的地址并粘贴到那里。",
+  "settingsDevicesSignInsReturnPassed": "Infinitary 已把你的登录转交给 {who}。你可以关闭此标签页，回到 Infinitary。",
   "settingsDevicesSignInsSendTo": "发送到 {who}",
   "settingsDevicesSignInsSigningIn": "{who} 正在登录 {provider}。",
   "settingsDevicesSignInsTitle": "{where}登录 {provider}",

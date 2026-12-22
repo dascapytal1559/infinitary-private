@@ -5577,6 +5577,8 @@
 "settingsDevicesSignInsPasteKeyA" = "为 %2$@ 粘贴一个 %1$@ API 密钥。";
 "settingsDevicesSignInsPasteKeyAn" = "为 %2$@ 粘贴一个 %1$@ API 密钥。";
 "settingsDevicesSignInsPasteYourKey" = "粘贴你的密钥";
+"settingsDevicesSignInsReturnNotPassed" = "Infinitary 无法把你的登录转交给 %1$@。%2$@ 如果设置仍在要求地址，请复制此页面的地址并粘贴到那里。";
+"settingsDevicesSignInsReturnPassed" = "Infinitary 已把你的登录转交给 %1$@。你可以关闭此标签页，回到 Infinitary。";
 "settingsDevicesSignInsSendTo" = "发送到 %1$@";
 "settingsDevicesSignInsSigningIn" = "%2$@ 正在登录 %1$@。";
 "settingsDevicesSignInsTitle" = "%2$@登录 %1$@";

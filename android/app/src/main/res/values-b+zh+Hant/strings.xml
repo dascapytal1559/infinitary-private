@@ -6258,6 +6258,8 @@
     <string name="settingsDevicesSignInsPasteKeyA">為 %2$s 貼上 %1$s API 金鑰。</string>
     <string name="settingsDevicesSignInsPasteKeyAn">為 %2$s 貼上 %1$s API 金鑰。</string>
     <string name="settingsDevicesSignInsPasteYourKey">貼上你的金鑰</string>
+    <string name="settingsDevicesSignInsReturnNotPassed">Infinitary 無法把你的登入轉交給 %1$s。%2$s 如果設定仍在要求網址，請複製此頁面的網址並貼到那裡。</string>
+    <string name="settingsDevicesSignInsReturnPassed">Infinitary 已把你的登入轉交給 %1$s。你可以關閉此分頁，回到 Infinitary。</string>
     <string name="settingsDevicesSignInsSendTo">傳送到 %1$s</string>
     <string name="settingsDevicesSignInsSigningIn">%2$s 正在登入 %1$s。</string>
     <string name="settingsDevicesSignInsTitle">%2$s登入 %1$s</string>

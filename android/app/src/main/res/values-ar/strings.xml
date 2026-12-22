@@ -7388,6 +7388,8 @@
     <string name="settingsDevicesSignInsPasteKeyA">الصق مفتاح API من %1$s لـ%2$s.</string>
     <string name="settingsDevicesSignInsPasteKeyAn">الصق مفتاح API من %1$s لـ%2$s.</string>
     <string name="settingsDevicesSignInsPasteYourKey">الصق مفتاحك</string>
+    <string name="settingsDevicesSignInsReturnNotPassed">تعذّر على Infinitary تمرير تسجيل دخولك إلى %1$s. %2$s إذا كانت الإعدادات لا تزال تطلب عنوانًا، فانسخ عنوان هذه الصفحة والصقه هناك.</string>
+    <string name="settingsDevicesSignInsReturnPassed">مرّر Infinitary تسجيل دخولك إلى %1$s. يمكنك إغلاق هذا التبويب والعودة إلى Infinitary.</string>
     <string name="settingsDevicesSignInsSendTo">إرسال إلى %1$s</string>
     <string name="settingsDevicesSignInsSigningIn">%2$s يسجّل الدخول إلى %1$s.</string>
     <string name="settingsDevicesSignInsTitle">تسجيل الدخول إلى %1$s %2$s</string>

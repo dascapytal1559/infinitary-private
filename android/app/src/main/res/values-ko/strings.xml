@@ -6258,6 +6258,8 @@
     <string name="settingsDevicesSignInsPasteKeyA">%2$s에서 쓸 %1$s API 키를 붙여 넣으세요.</string>
     <string name="settingsDevicesSignInsPasteKeyAn">%2$s에서 쓸 %1$s API 키를 붙여 넣으세요.</string>
     <string name="settingsDevicesSignInsPasteYourKey">키 붙여 넣기</string>
+    <string name="settingsDevicesSignInsReturnNotPassed">Infinitary가 로그인을 %1$s(으)로 넘기지 못했어요. %2$s 설정에서 아직 주소를 묻고 있다면 이 페이지의 주소를 복사해 거기에 붙여 넣으세요.</string>
+    <string name="settingsDevicesSignInsReturnPassed">Infinitary가 로그인을 %1$s(으)로 넘겼어요. 이 탭을 닫고 Infinitary로 돌아가도 돼요.</string>
     <string name="settingsDevicesSignInsSendTo">%1$s(으)로 보내기</string>
     <string name="settingsDevicesSignInsSigningIn">%2$s이(가) %1$s에 로그인하는 중이에요.</string>
     <string name="settingsDevicesSignInsTitle">%2$s %1$s에 로그인</string>

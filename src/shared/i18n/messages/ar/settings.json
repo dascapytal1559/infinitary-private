@@ -885,6 +885,8 @@
   "settingsDevicesSignInsPasteKeyA": "الصق مفتاح API من {provider} لـ{who}.",
   "settingsDevicesSignInsPasteKeyAn": "الصق مفتاح API من {provider} لـ{who}.",
   "settingsDevicesSignInsPasteYourKey": "الصق مفتاحك",
+  "settingsDevicesSignInsReturnNotPassed": "تعذّر على Infinitary تمرير تسجيل دخولك إلى {who}. {why} إذا كانت الإعدادات لا تزال تطلب عنوانًا، فانسخ عنوان هذه الصفحة والصقه هناك.",
+  "settingsDevicesSignInsReturnPassed": "مرّر Infinitary تسجيل دخولك إلى {who}. يمكنك إغلاق هذا التبويب والعودة إلى Infinitary.",
   "settingsDevicesSignInsSendTo": "إرسال إلى {who}",
   "settingsDevicesSignInsSigningIn": "{who} يسجّل الدخول إلى {provider}.",
   "settingsDevicesSignInsTitle": "تسجيل الدخول إلى {provider} {where}",

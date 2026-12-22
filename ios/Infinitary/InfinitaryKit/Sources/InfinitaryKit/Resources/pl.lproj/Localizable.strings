@@ -5577,6 +5577,8 @@
 "settingsDevicesSignInsPasteKeyA" = "Wklej klucz API usługi %1$@ dla: %2$@.";
 "settingsDevicesSignInsPasteKeyAn" = "Wklej klucz API usługi %1$@ dla: %2$@.";
 "settingsDevicesSignInsPasteYourKey" = "wklej swój klucz";
+"settingsDevicesSignInsReturnNotPassed" = "Infinitary nie mógł przekazać logowania do: %1$@. %2$@ Jeśli Ustawienia nadal proszą o adres, skopiuj adres tej strony i wklej go tam.";
+"settingsDevicesSignInsReturnPassed" = "Infinitary przekazał logowanie do: %1$@. Możesz zamknąć tę kartę i wrócić do Infinitary.";
 "settingsDevicesSignInsSendTo" = "Wyślij do: %1$@";
 "settingsDevicesSignInsSigningIn" = "%2$@: trwa logowanie do usługi %1$@.";
 "settingsDevicesSignInsTitle" = "Zaloguj się do usługi %1$@ %2$@";

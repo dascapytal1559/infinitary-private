@@ -4839,6 +4839,8 @@
   {"said":{"m":"settingsDevicesSignInsPasteKeyA","a":{"provider":"‹provider›","who":"‹who›"}},"words":"Paste a ‹provider› API key for ‹who›."},
   {"said":{"m":"settingsDevicesSignInsPasteKeyAn","a":{"provider":"‹provider›","who":"‹who›"}},"words":"Paste an ‹provider› API key for ‹who›."},
   {"said":{"m":"settingsDevicesSignInsPasteYourKey"},"words":"paste your key"},
+  {"said":{"m":"settingsDevicesSignInsReturnNotPassed","a":{"who":"‹who›","why":"‹why›"}},"words":"Infinitary could not pass your sign-in to ‹who›. ‹why› If Settings still asks for an address, copy this page's address and paste it there."},
+  {"said":{"m":"settingsDevicesSignInsReturnPassed","a":{"who":"‹who›"}},"words":"Infinitary passed your sign-in to ‹who›. You can close this tab and go back to Infinitary."},
   {"said":{"m":"settingsDevicesSignInsSendTo","a":{"who":"‹who›"}},"words":"Send to ‹who›"},
   {"said":{"m":"settingsDevicesSignInsSigningIn","a":{"provider":"‹provider›","who":"‹who›"}},"words":"‹who› is signing in to ‹provider›."},
   {"said":{"m":"settingsDevicesSignInsTitle","a":{"provider":"‹provider›","where":"‹where›"}},"words":"Sign in to ‹provider› ‹where›"},

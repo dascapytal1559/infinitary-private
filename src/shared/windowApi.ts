@@ -295,6 +295,19 @@ export type FirstmateApi = {
     noteCrewWord: (word: CrewWord) => Promise<FirstRunView>;
     /** Open an https (or http loopback) URL in the system browser; reports refusal when the gate declines the address. */
     openExternal: (url: string) => Promise<OpenExternalResult>;
+    /**
+     * Listens on this computer's loopback addresses where a work computer's
+     * sign-in sends the browser back, and passes the address it comes back
+     * to on as that prompt's answer; false when it cannot listen there.
+     */
+    catchSignInReturn: (request: {
+      signInId: string;
+      promptId: string;
+      link: string;
+      who: string;
+    }) => Promise<{ catching: boolean }>;
+    /** Stops listening for that sign-in's return. */
+    endSignInReturn: (signInId: string) => Promise<{ ok: true }>;
     /** Whether macOS or Windows refuses the notifications this computer posts; false where nothing says so, null when it could not be read. */
     notificationsRefused: () => Promise<{ refused: boolean | null }>;
     /** Opens this app's page in macOS's System Settings → Notifications, or Windows Settings → System → Notifications. */

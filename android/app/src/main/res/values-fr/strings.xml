@@ -6710,6 +6710,8 @@
     <string name="settingsDevicesSignInsPasteKeyA">Collez une clé API %1$s pour %2$s.</string>
     <string name="settingsDevicesSignInsPasteKeyAn">Collez une clé API %1$s pour %2$s.</string>
     <string name="settingsDevicesSignInsPasteYourKey">collez votre clé</string>
+    <string name="settingsDevicesSignInsReturnNotPassed">Infinitary n\'a pas pu transmettre votre connexion à %1$s. %2$s Si les Réglages demandent encore une adresse, copiez l\'adresse de cette page et collez-la là-bas.</string>
+    <string name="settingsDevicesSignInsReturnPassed">Infinitary a transmis votre connexion à %1$s. Vous pouvez fermer cet onglet et revenir à Infinitary.</string>
     <string name="settingsDevicesSignInsSendTo">Envoyer à %1$s</string>
     <string name="settingsDevicesSignInsSigningIn">%2$s se connecte à %1$s.</string>
     <string name="settingsDevicesSignInsTitle">Se connecter à %1$s %2$s</string>

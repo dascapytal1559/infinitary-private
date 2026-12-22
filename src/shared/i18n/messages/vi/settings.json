@@ -820,6 +820,8 @@
   "settingsDevicesSignInsPasteKeyA": "Dán khóa API {provider} cho {who}.",
   "settingsDevicesSignInsPasteKeyAn": "Dán khóa API {provider} cho {who}.",
   "settingsDevicesSignInsPasteYourKey": "dán khóa của bạn",
+  "settingsDevicesSignInsReturnNotPassed": "Infinitary không thể chuyển lần đăng nhập của bạn tới {who}. {why} Nếu Cài đặt vẫn hỏi địa chỉ, hãy sao chép địa chỉ của trang này và dán vào đó.",
+  "settingsDevicesSignInsReturnPassed": "Infinitary đã chuyển lần đăng nhập của bạn tới {who}. Bạn có thể đóng tab này và quay lại Infinitary.",
   "settingsDevicesSignInsSendTo": "Gửi tới {who}",
   "settingsDevicesSignInsSigningIn": "{who} đang đăng nhập vào {provider}.",
   "settingsDevicesSignInsTitle": "Đăng nhập vào {provider} {where}",

@@ -496,6 +496,7 @@ A page the first mate's own window asks for opens on that computer, as a command
 A Claude sign-in asked from a view runs the client with no browser on the first mate's computer, and the link the client prints opens on the view instead (`loginWithBrowser`, `src/core/claude/claudeAuth.ts`).
 A sign-in that shows a code or asks for a pasted answer shows it on this computer as in the window.
 A sign-in whose page sends the browser back to the first mate's own loopback address, as Google's does, comes back through this computer ("A sign-in that returns to the first mate's computer" below).
+A computer that runs work signing in to its own Codex or OpenRouter is caught here too while Settings shows its step, and passed on over this view's link as the step's answer (`docs/helper.md`, "Its own sign-ins").
 
 ## A sign-in that returns to the first mate's computer
 

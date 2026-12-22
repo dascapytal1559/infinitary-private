@@ -6710,6 +6710,8 @@
     <string name="settingsDevicesSignInsPasteKeyA">Cole uma chave de API do %1$s para %2$s.</string>
     <string name="settingsDevicesSignInsPasteKeyAn">Cole uma chave de API do %1$s para %2$s.</string>
     <string name="settingsDevicesSignInsPasteYourKey">cole sua chave</string>
+    <string name="settingsDevicesSignInsReturnNotPassed">O Infinitary não conseguiu passar seu login para %1$s. %2$s Se os Ajustes ainda pedirem um endereço, copie o endereço desta página e cole lá.</string>
+    <string name="settingsDevicesSignInsReturnPassed">O Infinitary passou seu login para %1$s. Você pode fechar esta aba e voltar ao Infinitary.</string>
     <string name="settingsDevicesSignInsSendTo">Enviar para %1$s</string>
     <string name="settingsDevicesSignInsSigningIn">%2$s está fazendo login no %1$s.</string>
     <string name="settingsDevicesSignInsTitle">Fazer login no %1$s %2$s</string>

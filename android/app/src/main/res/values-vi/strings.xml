@@ -6258,6 +6258,8 @@
     <string name="settingsDevicesSignInsPasteKeyA">Dán khóa API %1$s cho %2$s.</string>
     <string name="settingsDevicesSignInsPasteKeyAn">Dán khóa API %1$s cho %2$s.</string>
     <string name="settingsDevicesSignInsPasteYourKey">dán khóa của bạn</string>
+    <string name="settingsDevicesSignInsReturnNotPassed">Infinitary không thể chuyển lần đăng nhập của bạn tới %1$s. %2$s Nếu Cài đặt vẫn hỏi địa chỉ, hãy sao chép địa chỉ của trang này và dán vào đó.</string>
+    <string name="settingsDevicesSignInsReturnPassed">Infinitary đã chuyển lần đăng nhập của bạn tới %1$s. Bạn có thể đóng tab này và quay lại Infinitary.</string>
     <string name="settingsDevicesSignInsSendTo">Gửi tới %1$s</string>
     <string name="settingsDevicesSignInsSigningIn">%2$s đang đăng nhập vào %1$s.</string>
     <string name="settingsDevicesSignInsTitle">Đăng nhập vào %1$s %2$s</string>

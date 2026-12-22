@@ -5577,6 +5577,8 @@
 "settingsDevicesSignInsPasteKeyA" = "Füg einen API-Schlüssel von %1$@ für %2$@ ein.";
 "settingsDevicesSignInsPasteKeyAn" = "Füg einen API-Schlüssel von %1$@ für %2$@ ein.";
 "settingsDevicesSignInsPasteYourKey" = "Schlüssel einfügen";
+"settingsDevicesSignInsReturnNotPassed" = "Infinitary konnte deine Anmeldung nicht an %1$@ weitergeben. %2$@ Fragen die Einstellungen noch nach einer Adresse, kopier die Adresse dieser Seite und füg sie dort ein.";
+"settingsDevicesSignInsReturnPassed" = "Infinitary hat deine Anmeldung an %1$@ weitergegeben. Du kannst diesen Tab schließen und zu Infinitary zurückkehren.";
 "settingsDevicesSignInsSendTo" = "An %1$@ senden";
 "settingsDevicesSignInsSigningIn" = "%2$@ meldet sich bei %1$@ an.";
 "settingsDevicesSignInsTitle" = "Bei %1$@ %2$@ anmelden";

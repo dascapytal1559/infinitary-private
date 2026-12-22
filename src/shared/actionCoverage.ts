@@ -858,6 +858,14 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
     "window",
     "Opens a page in the browser of the computer whose window asked; the first mate puts a link on a card",
   ],
+  "inf:app:sign-in-return:catch": [
+    "credential",
+    "Listens on the window's own computer for a work computer's sign-in return and passes it on as that sign-in's answer",
+  ],
+  "inf:app:sign-in-return:end": [
+    "credential",
+    "Stops listening for a work computer's sign-in return on the window's own computer",
+  ],
   "inf:app:open-kept-files": [
     "window",
     "Shows the Kept working files folder on the first mate's computer whose window asked",

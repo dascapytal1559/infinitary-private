@@ -820,6 +820,8 @@
   "settingsDevicesSignInsPasteKeyA": "{who} 用の {provider} API キーを貼り付けてください。",
   "settingsDevicesSignInsPasteKeyAn": "{who} 用の {provider} API キーを貼り付けてください。",
   "settingsDevicesSignInsPasteYourKey": "キーを貼り付け",
+  "settingsDevicesSignInsReturnNotPassed": "Infinitary はサインインを {who} に渡せませんでした。{why} 設定がまだアドレスを求めている場合は、このページのアドレスをコピーしてそこに貼り付けてください。",
+  "settingsDevicesSignInsReturnPassed": "Infinitary がサインインを {who} に渡しました。このタブを閉じて Infinitary に戻れます。",
   "settingsDevicesSignInsSendTo": "{who} に送信",
   "settingsDevicesSignInsSigningIn": "{who} が {provider} にサインインしています。",
   "settingsDevicesSignInsTitle": "{provider} に{where}サインイン",

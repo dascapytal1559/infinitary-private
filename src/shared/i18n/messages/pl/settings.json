@@ -859,6 +859,8 @@
   "settingsDevicesSignInsPasteKeyA": "Wklej klucz API usługi {provider} dla: {who}.",
   "settingsDevicesSignInsPasteKeyAn": "Wklej klucz API usługi {provider} dla: {who}.",
   "settingsDevicesSignInsPasteYourKey": "wklej swój klucz",
+  "settingsDevicesSignInsReturnNotPassed": "Infinitary nie mógł przekazać logowania do: {who}. {why} Jeśli Ustawienia nadal proszą o adres, skopiuj adres tej strony i wklej go tam.",
+  "settingsDevicesSignInsReturnPassed": "Infinitary przekazał logowanie do: {who}. Możesz zamknąć tę kartę i wrócić do Infinitary.",
   "settingsDevicesSignInsSendTo": "Wyślij do: {who}",
   "settingsDevicesSignInsSigningIn": "{who}: trwa logowanie do usługi {provider}.",
   "settingsDevicesSignInsTitle": "Zaloguj się do usługi {provider} {where}",

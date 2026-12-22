@@ -5577,6 +5577,8 @@
 "settingsDevicesSignInsPasteKeyA" = "Cole uma chave de API do %1$@ para %2$@.";
 "settingsDevicesSignInsPasteKeyAn" = "Cole uma chave de API do %1$@ para %2$@.";
 "settingsDevicesSignInsPasteYourKey" = "cole sua chave";
+"settingsDevicesSignInsReturnNotPassed" = "O Infinitary não conseguiu passar seu login para %1$@. %2$@ Se os Ajustes ainda pedirem um endereço, copie o endereço desta página e cole lá.";
+"settingsDevicesSignInsReturnPassed" = "O Infinitary passou seu login para %1$@. Você pode fechar esta aba e voltar ao Infinitary.";
 "settingsDevicesSignInsSendTo" = "Enviar para %1$@";
 "settingsDevicesSignInsSigningIn" = "%2$@ está fazendo login no %1$@.";
 "settingsDevicesSignInsTitle" = "Fazer login no %1$@ %2$@";

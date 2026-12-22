@@ -859,6 +859,8 @@
   "settingsDevicesSignInsPasteKeyA": "Вставьте ключ API {provider} для {who}.",
   "settingsDevicesSignInsPasteKeyAn": "Вставьте ключ API {provider} для {who}.",
   "settingsDevicesSignInsPasteYourKey": "вставьте свой ключ",
+  "settingsDevicesSignInsReturnNotPassed": "Infinitary не смог передать ваш вход на {who}. {why} Если Настройки всё ещё просят адрес, скопируйте адрес этой страницы и вставьте его туда.",
+  "settingsDevicesSignInsReturnPassed": "Infinitary передал ваш вход на {who}. Можно закрыть эту вкладку и вернуться в Infinitary.",
   "settingsDevicesSignInsSendTo": "Отправить на {who}",
   "settingsDevicesSignInsSigningIn": "{who}: выполняется вход в {provider}.",
   "settingsDevicesSignInsTitle": "Войти в {provider} {where}",

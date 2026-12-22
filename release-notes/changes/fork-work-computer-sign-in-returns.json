@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-work-computer-sign-in-returns",
+      "kind": "improvement",
+      "title": "Browser sign-ins for a work computer finish by themselves",
+      "body": "Signing a work computer in to Codex or OpenRouter from another computer's window now finishes when your browser comes back, with no address to copy and paste.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

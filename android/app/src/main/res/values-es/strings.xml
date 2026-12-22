@@ -6710,6 +6710,8 @@
     <string name="settingsDevicesSignInsPasteKeyA">Pega una clave de API de %1$s para %2$s.</string>
     <string name="settingsDevicesSignInsPasteKeyAn">Pega una clave de API de %1$s para %2$s.</string>
     <string name="settingsDevicesSignInsPasteYourKey">pega tu clave</string>
+    <string name="settingsDevicesSignInsReturnNotPassed">Infinitary no pudo pasar tu inicio de sesión a %1$s. %2$s Si Configuración todavía pide una dirección, copia la dirección de esta página y pégala allí.</string>
+    <string name="settingsDevicesSignInsReturnPassed">Infinitary pasó tu inicio de sesión a %1$s. Puedes cerrar esta pestaña y volver a Infinitary.</string>
     <string name="settingsDevicesSignInsSendTo">Enviar a %1$s</string>
     <string name="settingsDevicesSignInsSigningIn">%2$s está iniciando sesión en %1$s.</string>
     <string name="settingsDevicesSignInsTitle">Iniciar sesión en %1$s %2$s</string>

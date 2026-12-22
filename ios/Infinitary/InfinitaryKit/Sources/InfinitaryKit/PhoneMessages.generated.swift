@@ -5808,6 +5808,8 @@ public enum PhoneMessages {
     public static func `settingsDevicesSignInsPasteKeyA`(`provider`: String, `who`: String) -> String { PhoneWords.format("settingsDevicesSignInsPasteKeyA", [`provider`, `who`]) }
     public static func `settingsDevicesSignInsPasteKeyAn`(`provider`: String, `who`: String) -> String { PhoneWords.format("settingsDevicesSignInsPasteKeyAn", [`provider`, `who`]) }
     public static func `settingsDevicesSignInsPasteYourKey`() -> String { PhoneWords.format("settingsDevicesSignInsPasteYourKey", []) }
+    public static func `settingsDevicesSignInsReturnNotPassed`(`who`: String, `why`: String) -> String { PhoneWords.format("settingsDevicesSignInsReturnNotPassed", [`who`, `why`]) }
+    public static func `settingsDevicesSignInsReturnPassed`(`who`: String) -> String { PhoneWords.format("settingsDevicesSignInsReturnPassed", [`who`]) }
     public static func `settingsDevicesSignInsSendTo`(`who`: String) -> String { PhoneWords.format("settingsDevicesSignInsSendTo", [`who`]) }
     public static func `settingsDevicesSignInsSigningIn`(`provider`: String, `who`: String) -> String { PhoneWords.format("settingsDevicesSignInsSigningIn", [`provider`, `who`]) }
     public static func `settingsDevicesSignInsTitle`(`provider`: String, `where`: String) -> String { PhoneWords.format("settingsDevicesSignInsTitle", [`provider`, `where`]) }
@@ -14624,6 +14626,8 @@ extension PhoneWords {
         "settingsDevicesSignInsPasteKeyA": ["provider", "who"],
         "settingsDevicesSignInsPasteKeyAn": ["provider", "who"],
         "settingsDevicesSignInsPasteYourKey": [],
+        "settingsDevicesSignInsReturnNotPassed": ["who", "why"],
+        "settingsDevicesSignInsReturnPassed": ["who"],
         "settingsDevicesSignInsSendTo": ["who"],
         "settingsDevicesSignInsSigningIn": ["provider", "who"],
         "settingsDevicesSignInsTitle": ["provider", "where"],

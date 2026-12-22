@@ -27,6 +27,11 @@ A group is one component wherever its computer is (`AccountGroup`): the same row
   "Open the link in your browser here and sign in.
   Your browser then ends on a page that cannot be reached.
   Copy that page's address and paste it here.", a secondary "Open the link", a mono password `Input` "paste the address", and a primary "Send to Mac mini", disabled while the box is empty.
+  While this computer listens where the browser comes back, it passes that address to Mac mini itself, and the line reads "Open the link in your browser here and sign in.
+  Mac mini finishes the sign-in itself when your browser comes back.
+  If the page your browser ends on cannot be reached, copy its address and paste it here.", with the same box.
+  The browser's page then reads "Infinitary passed your sign-in to Mac mini.
+  You can close this tab and go back to Infinitary."
   Running as Builder, that page is on this computer, so the sign-in usually finishes by itself: "Open the link in your browser here and sign in.
   Builder finishes the sign-in itself when your browser comes back.
   If the page your browser ends on cannot be reached, copy its address and paste it here."

@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { get } from "node:http";
 import { userInfo } from "node:os";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
@@ -400,6 +401,8 @@ async function homeAndComputer(
     sameVersion?: true;
     /** Lays out that computer's data folder before it starts, such as its saved accounts. */
     prepare?: (dataDir: string) => void;
+    /** The home reads that computer as another Mac, as one joined over the network is. */
+    anotherMac?: true;
   } = {},
 ) {
   process.env.PI_OFFLINE = "1";
@@ -415,7 +418,14 @@ async function homeAndComputer(
   const app = await launchApp({
     withMockProvider: true,
     userDataDir,
-    ...(options.github ? { env: options.github.env } : {}),
+    ...(options.github || options.anotherMac
+      ? {
+          env: {
+            ...options.github?.env,
+            ...(options.anotherMac ? { INFINITARY_JOINS_FROM_ANOTHER_MAC: "1" } : {}),
+          },
+        }
+      : {}),
   });
   apps.push(app);
   const { page } = app;
@@ -472,7 +482,7 @@ async function homeAndComputer(
   // The join raises the computer's setup card (device-setup.spec.ts is its
   // journey); this spec's subject is the sign-in itself, so Not now.
   const setup = deviceSetupTitle(
-    signInPlace({ name: "Mac mini", user: BUILDER.name, onThisMac: true }),
+    signInPlace({ name: "Mac mini", user: BUILDER.name, onThisMac: !options.anotherMac }),
   );
   await expect(shownCard(page, setup)).toBeVisible();
   await page.getByRole("button", { name: "Not now", exact: true }).click();
@@ -598,6 +608,70 @@ test("a computer signs in to its own subscriptions from Settings here, and nothi
     expect(savedText(app.userDataDir).filter(({ text }) => text.includes(typed))).toEqual([]);
   }
   expect(savedText(join(dataDir, "accounts")).some(({ text }) => text.includes(KEY))).toBe(true);
+});
+
+/**
+ * What a browser on this Mac gets back from an address. The test's own
+ * `fetch` answers for the providers, so the browser asks with `node:http`.
+ */
+function browserReturns(address: string): Promise<{ status: number; page: string }> {
+  return new Promise((resolve, reject) => {
+    get(address, (response) => {
+      let page = "";
+      response.setEncoding("utf8");
+      response.on("data", (chunk: string) => {
+        page += chunk;
+      });
+      response.on("end", () => resolve({ status: response.statusCode ?? 0, page }));
+    }).on("error", reject);
+  });
+}
+
+// Upstream issue #1021: a Codex sign-in for another computer ends on a
+// refused localhost:1455 page, and the address had to be pasted back.
+// Codex fixes that port, so this needs 127.0.0.1:1455 free on this Mac: no
+// other application-lane file listens there, and this file's tests run in
+// one worker. Two copies run at once, as --repeat-each can, take it from each other.
+test("a computer's Codex sign-in finishes when the browser comes back to this Mac, with nothing pasted", async () => {
+  const { app, page, deviceId } = await homeAndComputer({ anotherMac: true });
+  const there = signInPlace({ name: "Mac mini", user: BUILDER.name, onThisMac: false });
+  await openIntelligence(page);
+  const group = page.locator(`[data-device-sign-ins="${deviceId}"]`);
+  await recordOpens(app);
+  await group.locator('[data-connect-provider="openai-codex"]').click();
+  const codex = group.locator('[data-sign-in-step="openai-codex"]');
+  await codex.getByRole("button", { name: /^Browser login/ }).click();
+  // This Mac listens where the browser comes back, so the step says that
+  // computer finishes the sign-in; the box stays for a page that cannot be reached.
+  await expect(
+    codex.getByText(m.settingsDevicesSignInsPasteBackHere({ who: there.who }), { exact: true }),
+  ).toBeVisible();
+  await expect(codex.getByLabel(`The address for ${there.who}`)).toBeVisible();
+  await codex.getByRole("button", { name: "Open the link", exact: true }).click();
+  await expect.poll(() => opened(app)).toHaveLength(1);
+  const [link = ""] = await opened(app);
+  const endsOn = browserEndsOn(link, PASTED);
+  expect(new URL(endsOn).host).toBe("localhost:1455");
+
+  // A return that is not this sign-in's is turned away and passes nothing on.
+  const stray = new URL(endsOn);
+  stray.searchParams.set("state", "another-sign-in");
+  expect((await browserReturns(stray.toString())).status).toBe(404);
+
+  const back = await browserReturns(endsOn);
+  expect(back.status).toBe(200);
+  expect(back.page).toContain(m.settingsDevicesSignInsReturnPassed({ who: there.who }));
+  const codexRow = group.locator('[data-account-row]:has-text("Codex")');
+  await expect(codexRow).toContainText(`${100 - CODEX_USED}%`);
+  // Taken once: this Mac no longer listens there.
+  await expect
+    .poll(() =>
+      browserReturns(endsOn).then(
+        () => "listening",
+        () => "closed",
+      ),
+    )
+    .toBe("closed");
 });
 
 test("a computer signs in to Claude with the link opened here and the code it shows pasted back", async () => {

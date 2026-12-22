@@ -166882,6 +166882,75 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `paste your key`;
   }
+  function settingsDevicesSignInsReturnNotPassed(input2) {
+    const who = input2.who;
+    const why = input2.why;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على Infinitary تمرير تسجيل دخولك إلى ${who}. ${why} إذا كانت الإعدادات لا تزال تطلب عنوانًا، فانسخ عنوان هذه الصفحة والصقه هناك.`;
+      case "de":
+        return `Infinitary konnte deine Anmeldung nicht an ${who} weitergeben. ${why} Fragen die Einstellungen noch nach einer Adresse, kopier die Adresse dieser Seite und füg sie dort ein.`;
+      case "es":
+        return `Infinitary no pudo pasar tu inicio de sesión a ${who}. ${why} Si Configuración todavía pide una dirección, copia la dirección de esta página y pégala allí.`;
+      case "fr":
+        return `Infinitary n'a pas pu transmettre votre connexion à ${who}. ${why} Si les Réglages demandent encore une adresse, copiez l'adresse de cette page et collez-la là-bas.`;
+      case "ja":
+        return `Infinitary はサインインを ${who} に渡せませんでした。${why} 設定がまだアドレスを求めている場合は、このページのアドレスをコピーしてそこに貼り付けてください。`;
+      case "ko":
+        return `Infinitary가 로그인을 ${who}(으)로 넘기지 못했어요. ${why} 설정에서 아직 주소를 묻고 있다면 이 페이지의 주소를 복사해 거기에 붙여 넣으세요.`;
+      case "pl":
+        return `Infinitary nie mógł przekazać logowania do: ${who}. ${why} Jeśli Ustawienia nadal proszą o adres, skopiuj adres tej strony i wklej go tam.`;
+      case "pt-BR":
+        return `O Infinitary não conseguiu passar seu login para ${who}. ${why} Se os Ajustes ainda pedirem um endereço, copie o endereço desta página e cole lá.`;
+      case "ru":
+        return `Infinitary не смог передать ваш вход на ${who}. ${why} Если Настройки всё ещё просят адрес, скопируйте адрес этой страницы и вставьте его туда.`;
+      case "vi":
+        return `Infinitary không thể chuyển lần đăng nhập của bạn tới ${who}. ${why} Nếu Cài đặt vẫn hỏi địa chỉ, hãy sao chép địa chỉ của trang này và dán vào đó.`;
+      case "zh-Hans":
+        return `Infinitary 无法把你的登录转交给 ${who}。${why} 如果设置仍在要求地址，请复制此页面的地址并粘贴到那里。`;
+      case "zh-Hant":
+        return `Infinitary 無法把你的登入轉交給 ${who}。${why} 如果設定仍在要求網址，請複製此頁面的網址並貼到那裡。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý çöûļð ñöţ þášš ýöûŕ šîĝñ-îñ ţö ${who}. ${why} Îƒ Šéţţîñĝš šţîļļ ášķš ƒöŕ áñ áððŕéšš, çöþý ţĥîš þáĝé'š áððŕéšš áñð þášţé îţ ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary could not pass your sign-in to ‬${who}‮. ‬${why}‮ If Settings still asks for an address, copy this page's address and paste it there.‬`;
+    }
+    return `Infinitary could not pass your sign-in to ${who}. ${why} If Settings still asks for an address, copy this page's address and paste it there.`;
+  }
+  function settingsDevicesSignInsReturnPassed(input2) {
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مرّر Infinitary تسجيل دخولك إلى ${who}. يمكنك إغلاق هذا التبويب والعودة إلى Infinitary.`;
+      case "de":
+        return `Infinitary hat deine Anmeldung an ${who} weitergegeben. Du kannst diesen Tab schließen und zu Infinitary zurückkehren.`;
+      case "es":
+        return `Infinitary pasó tu inicio de sesión a ${who}. Puedes cerrar esta pestaña y volver a Infinitary.`;
+      case "fr":
+        return `Infinitary a transmis votre connexion à ${who}. Vous pouvez fermer cet onglet et revenir à Infinitary.`;
+      case "ja":
+        return `Infinitary がサインインを ${who} に渡しました。このタブを閉じて Infinitary に戻れます。`;
+      case "ko":
+        return `Infinitary가 로그인을 ${who}(으)로 넘겼어요. 이 탭을 닫고 Infinitary로 돌아가도 돼요.`;
+      case "pl":
+        return `Infinitary przekazał logowanie do: ${who}. Możesz zamknąć tę kartę i wrócić do Infinitary.`;
+      case "pt-BR":
+        return `O Infinitary passou seu login para ${who}. Você pode fechar esta aba e voltar ao Infinitary.`;
+      case "ru":
+        return `Infinitary передал ваш вход на ${who}. Можно закрыть эту вкладку и вернуться в Infinitary.`;
+      case "vi":
+        return `Infinitary đã chuyển lần đăng nhập của bạn tới ${who}. Bạn có thể đóng tab này và quay lại Infinitary.`;
+      case "zh-Hans":
+        return `Infinitary 已把你的登录转交给 ${who}。你可以关闭此标签页，回到 Infinitary。`;
+      case "zh-Hant":
+        return `Infinitary 已把你的登入轉交給 ${who}。你可以關閉此分頁，回到 Infinitary。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý þáššéð ýöûŕ šîĝñ-îñ ţö ${who}. Ýöû çáñ çļöšé ţĥîš ţáƀ áñð ĝö ƀáçķ ţö Îñƒîñîţáŕý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary passed your sign-in to ‬${who}‮. You can close this tab and go back to Infinitary.‬`;
+    }
+    return `Infinitary passed your sign-in to ${who}. You can close this tab and go back to Infinitary.`;
+  }
   function settingsDevicesSignInsSendTo(input2) {
     const who = input2.who;
     switch (currentLanguage()) {
@@ -279130,6 +279199,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesSignInsPasteKeyA,
     settingsDevicesSignInsPasteKeyAn,
     settingsDevicesSignInsPasteYourKey,
+    settingsDevicesSignInsReturnNotPassed,
+    settingsDevicesSignInsReturnPassed,
     settingsDevicesSignInsSendTo,
     settingsDevicesSignInsSigningIn,
     settingsDevicesSignInsTitle,
@@ -286532,6 +286603,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesSignInsPasteKeyA": ["provider", "who"],
     "settingsDevicesSignInsPasteKeyAn": ["provider", "who"],
     "settingsDevicesSignInsPasteYourKey": [],
+    "settingsDevicesSignInsReturnNotPassed": ["who", "why"],
+    "settingsDevicesSignInsReturnPassed": ["who"],
     "settingsDevicesSignInsSendTo": ["who"],
     "settingsDevicesSignInsSigningIn": ["provider", "who"],
     "settingsDevicesSignInsTitle": ["provider", "where"],

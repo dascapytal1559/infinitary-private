@@ -846,6 +846,8 @@
   "settingsDevicesSignInsPasteKeyA": "Pega una clave de API de {provider} para {who}.",
   "settingsDevicesSignInsPasteKeyAn": "Pega una clave de API de {provider} para {who}.",
   "settingsDevicesSignInsPasteYourKey": "pega tu clave",
+  "settingsDevicesSignInsReturnNotPassed": "Infinitary no pudo pasar tu inicio de sesión a {who}. {why} Si Configuración todavía pide una dirección, copia la dirección de esta página y pégala allí.",
+  "settingsDevicesSignInsReturnPassed": "Infinitary pasó tu inicio de sesión a {who}. Puedes cerrar esta pestaña y volver a Infinitary.",
   "settingsDevicesSignInsSendTo": "Enviar a {who}",
   "settingsDevicesSignInsSigningIn": "{who} está iniciando sesión en {provider}.",
   "settingsDevicesSignInsTitle": "Iniciar sesión en {provider} {where}",

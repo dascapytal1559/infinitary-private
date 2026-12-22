@@ -6484,6 +6484,8 @@
     <string name="settingsDevicesSignInsPasteKeyA">Füg einen API-Schlüssel von %1$s für %2$s ein.</string>
     <string name="settingsDevicesSignInsPasteKeyAn">Füg einen API-Schlüssel von %1$s für %2$s ein.</string>
     <string name="settingsDevicesSignInsPasteYourKey">Schlüssel einfügen</string>
+    <string name="settingsDevicesSignInsReturnNotPassed">Infinitary konnte deine Anmeldung nicht an %1$s weitergeben. %2$s Fragen die Einstellungen noch nach einer Adresse, kopier die Adresse dieser Seite und füg sie dort ein.</string>
+    <string name="settingsDevicesSignInsReturnPassed">Infinitary hat deine Anmeldung an %1$s weitergegeben. Du kannst diesen Tab schließen und zu Infinitary zurückkehren.</string>
     <string name="settingsDevicesSignInsSendTo">An %1$s senden</string>
     <string name="settingsDevicesSignInsSigningIn">%2$s meldet sich bei %1$s an.</string>
     <string name="settingsDevicesSignInsTitle">Bei %1$s %2$s anmelden</string>

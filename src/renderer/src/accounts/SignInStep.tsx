@@ -7,12 +7,19 @@ import {
 } from "@shared/providers";
 import { returnsToLoopback, type SignInPlace } from "@shared/signIns";
 import type React from "react";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button, Input } from "../design";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
 import { AuthPromptPanel } from "./ConnectChips";
 import { CopyCodeButton, useCopyCode } from "./CopyCode";
 import type { SignInView } from "./signInFlow";
+
+/**
+ * This computer listening where a work computer's sign-in sends the browser
+ * back (`window.infinitary.app.catchSignInReturn`): whether it listens, and
+ * how to stop.
+ */
+export type ReturnCatch = { catching: Promise<boolean>; end: () => void };
 
 /**
  * One sign-in's step, wherever it runs (INF-8661's plan, part 5; design
@@ -38,6 +45,7 @@ export function SignInStep({
   onRetry,
   onClose,
   enterprise,
+  catchReturn,
   framed = false,
   children,
 }: {
@@ -48,6 +56,11 @@ export function SignInStep({
   /** The page a code is entered on, where the catalog names none (a host where projects live). */
   page?: string;
   onAnswer: (value: string | null) => void;
+  /**
+   * Starts catching the browser's return on this computer, for a computer
+   * that runs work whose link sends it back to loopback; null when it cannot.
+   */
+  catchReturn?: () => ReturnCatch | null;
   /** Stops the sign-in. */
   onCancel: () => void;
   /** Starts it again for a new code, after its code ran out. */
@@ -74,6 +87,7 @@ export function SignInStep({
       {...(onRetry ? { onRetry } : {})}
       {...(onClose ? { onClose } : {})}
       {...(enterprise ? { enterprise } : {})}
+      {...(catchReturn ? { catchReturn } : {})}
     >
       {children}
     </StepBody>
@@ -114,6 +128,7 @@ function StepBody({
   onRetry,
   onClose,
   enterprise,
+  catchReturn,
   children,
 }: {
   flow: SignInView;
@@ -126,6 +141,7 @@ function StepBody({
   onRetry?: () => void;
   onClose?: () => void;
   enterprise?: EnterpriseChoice;
+  catchReturn?: () => ReturnCatch | null;
   children?: React.ReactNode;
 }) {
   const { notice, prompt, ended } = flow;
@@ -192,6 +208,7 @@ function StepBody({
         place={place}
         onAnswer={onAnswer}
         onCancel={onCancel}
+        {...(catchReturn ? { catchReturn } : {})}
       />
     );
   }
@@ -397,10 +414,11 @@ function PromptStep({
 /**
  * What to paste back to a computer that runs work: the code, the address the
  * browser ends on, or a key. A browser sent back to this Mac lands where
- * another Mac's sign-in does not wait, so the page cannot be reached and its
- * address is what to paste; another user here gets it itself. What is typed
- * goes to that computer once and this window keeps it only while the box
- * shows it.
+ * another Mac's sign-in does not wait, so while the step shows this computer
+ * listens there and passes the address on itself (`catchReturn`), and the
+ * box stays for a return it does not catch; another user here gets it
+ * itself. What is typed goes to that computer once and this window keeps it
+ * only while the box shows it.
  */
 function PasteBack({
   flow,
@@ -408,18 +426,21 @@ function PasteBack({
   place,
   onAnswer,
   onCancel,
+  catchReturn,
 }: {
   flow: SignInView;
   providerName: string;
   place: Pick<SignInPlace, "where" | "who"> & { onThisMac?: boolean };
   onAnswer: (value: string | null) => void;
   onCancel: () => void;
+  catchReturn?: () => ReturnCatch | null;
 }) {
   const home = useFirstMatePlace();
   const { prompt, link } = flow;
   const [typed, setTyped] = useState(prompt?.kind === "text" ? (prompt.value ?? "") : "");
   const code = prompt?.kind === "manual_code" || (prompt?.kind !== "secret" && Boolean(link));
   const asked = !code ? "key" : returnsToLoopback(link) ? "address" : "code";
+  const catching = useReturnCatch(asked === "address" ? catchReturn : undefined);
   return (
     <>
       <div className="fm-sign-in-step-line">
@@ -429,7 +450,7 @@ function PasteBack({
             : m.settingsDevicesSignInsPasteKeyA({ provider: providerName, who: place.who })
           : asked === "code"
             ? m.settingsDevicesSignInsPasteBackCode()
-            : place.onThisMac
+            : place.onThisMac || catching
               ? m.settingsDevicesSignInsPasteBackHere({ who: place.who })
               : m.settingsDevicesSignInsPasteBackAddress()}
       </div>
@@ -476,6 +497,38 @@ function PasteBack({
       </div>
     </>
   );
+}
+
+/**
+ * Catches the browser's return for as long as the step shows, once: the step
+ * is keyed by its sign-in and prompt, so a new prompt is a new catch. It
+ * reads as catching while the listener starts, so the usual case draws its
+ * words once; one that cannot listen turns to asking for the address.
+ */
+function useReturnCatch(start: (() => ReturnCatch | null) | undefined): boolean {
+  const [catching, setCatching] = useState(start !== undefined);
+  const first = useRef(start);
+  useEffect(() => {
+    const started = first.current?.();
+    if (!started) {
+      setCatching(false);
+      return;
+    }
+    let shown = true;
+    void started.catching.then(
+      (yes) => {
+        if (shown) setCatching(yes);
+      },
+      () => {
+        if (shown) setCatching(false);
+      },
+    );
+    return () => {
+      shown = false;
+      started.end();
+    };
+  }, []);
+  return catching;
 }
 
 /** The host a new Copilot account signs in to, and the restart onto another. */

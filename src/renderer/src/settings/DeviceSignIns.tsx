@@ -75,6 +75,7 @@ function computerActions(
   device: DeviceSignIns,
   flowOf: (flow: SignInView) => DeviceSignInFlow | undefined,
   useOnProjects: readonly (UseOnProject & { archived: boolean })[],
+  who: string,
 ): AccountActions {
   const { deviceId } = device;
   const stop = (flow: SignInView) => {
@@ -91,6 +92,17 @@ function computerActions(
       void window.infinitary.auth
         .replyPrompt(own.prompt.promptId, value, own.signInId)
         .catch(() => {});
+    },
+    catchReturn: (flow) => {
+      const own = flowOf(flow);
+      if (!own?.prompt || !own.link) return null;
+      const { signInId, link } = own;
+      return {
+        catching: window.infinitary.app
+          .catchSignInReturn({ signInId, promptId: own.prompt.promptId, link, who })
+          .then((answer) => answer.catching),
+        end: () => void window.infinitary.app.endSignInReturn(signInId).catch(() => {}),
+      };
     },
     cancel: stop,
     close: stop,
@@ -235,7 +247,7 @@ export function ComputerAccountGroups({
                 quotaRow={quotaRow}
                 flows={drawn.map((entry) => entry.step)}
                 busyProviderId={busy ? busy.providerId : null}
-                actions={computerActions(device, flowOf, useOnProjects)}
+                actions={computerActions(device, flowOf, useOnProjects, place.who)}
                 place={{ ...place, onThisMac: device.onThisMac }}
                 reach={reachOf(device)}
                 off={{

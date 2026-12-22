@@ -833,6 +833,8 @@
   "settingsDevicesSignInsPasteKeyA": "Füg einen API-Schlüssel von {provider} für {who} ein.",
   "settingsDevicesSignInsPasteKeyAn": "Füg einen API-Schlüssel von {provider} für {who} ein.",
   "settingsDevicesSignInsPasteYourKey": "Schlüssel einfügen",
+  "settingsDevicesSignInsReturnNotPassed": "Infinitary konnte deine Anmeldung nicht an {who} weitergeben. {why} Fragen die Einstellungen noch nach einer Adresse, kopier die Adresse dieser Seite und füg sie dort ein.",
+  "settingsDevicesSignInsReturnPassed": "Infinitary hat deine Anmeldung an {who} weitergegeben. Du kannst diesen Tab schließen und zu Infinitary zurückkehren.",
   "settingsDevicesSignInsSendTo": "An {who} senden",
   "settingsDevicesSignInsSigningIn": "{who} meldet sich bei {provider} an.",
   "settingsDevicesSignInsTitle": "Bei {provider} {where} anmelden",

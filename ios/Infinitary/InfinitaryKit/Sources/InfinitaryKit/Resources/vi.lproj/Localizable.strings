@@ -5577,6 +5577,8 @@
 "settingsDevicesSignInsPasteKeyA" = "Dán khóa API %1$@ cho %2$@.";
 "settingsDevicesSignInsPasteKeyAn" = "Dán khóa API %1$@ cho %2$@.";
 "settingsDevicesSignInsPasteYourKey" = "dán khóa của bạn";
+"settingsDevicesSignInsReturnNotPassed" = "Infinitary không thể chuyển lần đăng nhập của bạn tới %1$@. %2$@ Nếu Cài đặt vẫn hỏi địa chỉ, hãy sao chép địa chỉ của trang này và dán vào đó.";
+"settingsDevicesSignInsReturnPassed" = "Infinitary đã chuyển lần đăng nhập của bạn tới %1$@. Bạn có thể đóng tab này và quay lại Infinitary.";
 "settingsDevicesSignInsSendTo" = "Gửi tới %1$@";
 "settingsDevicesSignInsSigningIn" = "%2$@ đang đăng nhập vào %1$@.";
 "settingsDevicesSignInsTitle" = "Đăng nhập vào %1$@ %2$@";

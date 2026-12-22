@@ -5802,6 +5802,8 @@ settingsDevicesSignInsPasteCode
 settingsDevicesSignInsPasteKeyA	provider,who	
 settingsDevicesSignInsPasteKeyAn	provider,who	
 settingsDevicesSignInsPasteYourKey		
+settingsDevicesSignInsReturnNotPassed	who,why	
+settingsDevicesSignInsReturnPassed	who	
 settingsDevicesSignInsSendTo	who	
 settingsDevicesSignInsSigningIn	provider,who	
 settingsDevicesSignInsTitle	provider,where	

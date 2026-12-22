@@ -6936,6 +6936,8 @@
     <string name="settingsDevicesSignInsPasteKeyA">Wklej klucz API usługi %1$s dla: %2$s.</string>
     <string name="settingsDevicesSignInsPasteKeyAn">Wklej klucz API usługi %1$s dla: %2$s.</string>
     <string name="settingsDevicesSignInsPasteYourKey">wklej swój klucz</string>
+    <string name="settingsDevicesSignInsReturnNotPassed">Infinitary nie mógł przekazać logowania do: %1$s. %2$s Jeśli Ustawienia nadal proszą o adres, skopiuj adres tej strony i wklej go tam.</string>
+    <string name="settingsDevicesSignInsReturnPassed">Infinitary przekazał logowanie do: %1$s. Możesz zamknąć tę kartę i wrócić do Infinitary.</string>
     <string name="settingsDevicesSignInsSendTo">Wyślij do: %1$s</string>
     <string name="settingsDevicesSignInsSigningIn">%2$s: trwa logowanie do usługi %1$s.</string>
     <string name="settingsDevicesSignInsTitle">Zaloguj się do usługi %1$s %2$s</string>

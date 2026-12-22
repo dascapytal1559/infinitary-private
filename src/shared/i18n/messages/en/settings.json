@@ -833,6 +833,8 @@
   "settingsDevicesSignInsPasteKeyA": "Paste a {provider} API key for {who}.",
   "settingsDevicesSignInsPasteKeyAn": "Paste an {provider} API key for {who}.",
   "settingsDevicesSignInsPasteYourKey": "paste your key",
+  "settingsDevicesSignInsReturnNotPassed": "Infinitary could not pass your sign-in to {who}. {why} If Settings still asks for an address, copy this page's address and paste it there.",
+  "settingsDevicesSignInsReturnPassed": "Infinitary passed your sign-in to {who}. You can close this tab and go back to Infinitary.",
   "settingsDevicesSignInsSendTo": "Send to {who}",
   "settingsDevicesSignInsSigningIn": "{who} is signing in to {provider}.",
   "settingsDevicesSignInsTitle": "Sign in to {provider} {where}",

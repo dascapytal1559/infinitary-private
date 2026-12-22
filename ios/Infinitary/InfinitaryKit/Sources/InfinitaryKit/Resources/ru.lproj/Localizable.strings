@@ -5577,6 +5577,8 @@
 "settingsDevicesSignInsPasteKeyA" = "Вставьте ключ API %1$@ для %2$@.";
 "settingsDevicesSignInsPasteKeyAn" = "Вставьте ключ API %1$@ для %2$@.";
 "settingsDevicesSignInsPasteYourKey" = "вставьте свой ключ";
+"settingsDevicesSignInsReturnNotPassed" = "Infinitary не смог передать ваш вход на %1$@. %2$@ Если Настройки всё ещё просят адрес, скопируйте адрес этой страницы и вставьте его туда.";
+"settingsDevicesSignInsReturnPassed" = "Infinitary передал ваш вход на %1$@. Можно закрыть эту вкладку и вернуться в Infinitary.";
 "settingsDevicesSignInsSendTo" = "Отправить на %1$@";
 "settingsDevicesSignInsSigningIn" = "%2$@: выполняется вход в %1$@.";
 "settingsDevicesSignInsTitle" = "Войти в %1$@ %2$@";

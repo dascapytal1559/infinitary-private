@@ -59,6 +59,7 @@ import { presenceWatch } from "../presence";
 import type { ResetAsk } from "../reset/inApp";
 import type { RendererSourceOptions } from "../security/rendererSource";
 import type { Shell } from "../shell";
+import { SignInReturnCatches } from "../signInReturnCatches";
 import { micAccess, micSettingsUrl } from "../voice/micAccess";
 import { controlWindow, windowState } from "../windowControls";
 import { pushWindows } from "../windows";
@@ -353,6 +354,28 @@ export function registerIpc(options: IpcOptions): void {
       const settings = shell.core()?.services.settings;
       if (settings) recordStarPageOpened(settings, Date.now());
     }
+    return { ok: true as const };
+  });
+
+  // A work computer's sign-in that sends the browser back to loopback is
+  // caught on this computer and answered through whichever first mate this
+  // window shows, over its own link when that is another computer
+  // (docs/helper.md, "Its own sign-ins").
+  const signInReturns = new SignInReturnCatches();
+  handleInvoke("inf:app:sign-in-return:catch", rendererSource, async (event, request) => {
+    const { signInId, promptId, link, who } = request;
+    const viewer = viewerOf(event.sender);
+    const catching = await signInReturns.catch(signInId, link, {
+      who,
+      pass: (address) =>
+        shell.dispatch("inf:auth:prompt-reply", [promptId, address, signInId], viewer),
+    });
+    // A window that goes leaves no listener behind.
+    if (catching) viewer.onGone(() => signInReturns.end(signInId));
+    return { catching };
+  });
+  handleInvoke("inf:app:sign-in-return:end", rendererSource, (_event, signInId) => {
+    signInReturns.end(signInId);
     return { ok: true as const };
   });
 

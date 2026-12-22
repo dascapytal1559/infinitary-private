@@ -846,6 +846,8 @@
   "settingsDevicesSignInsPasteKeyA": "Cole uma chave de API do {provider} para {who}.",
   "settingsDevicesSignInsPasteKeyAn": "Cole uma chave de API do {provider} para {who}.",
   "settingsDevicesSignInsPasteYourKey": "cole sua chave",
+  "settingsDevicesSignInsReturnNotPassed": "O Infinitary não conseguiu passar seu login para {who}. {why} Se os Ajustes ainda pedirem um endereço, copie o endereço desta página e cole lá.",
+  "settingsDevicesSignInsReturnPassed": "O Infinitary passou seu login para {who}. Você pode fechar esta aba e voltar ao Infinitary.",
   "settingsDevicesSignInsSendTo": "Enviar para {who}",
   "settingsDevicesSignInsSigningIn": "{who} está fazendo login no {provider}.",
   "settingsDevicesSignInsTitle": "Fazer login no {provider} {where}",

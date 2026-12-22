@@ -6484,6 +6484,8 @@
     <string name="settingsDevicesSignInsPasteKeyA">Paste a %1$s API key for %2$s.</string>
     <string name="settingsDevicesSignInsPasteKeyAn">Paste an %1$s API key for %2$s.</string>
     <string name="settingsDevicesSignInsPasteYourKey">paste your key</string>
+    <string name="settingsDevicesSignInsReturnNotPassed">Infinitary could not pass your sign-in to %1$s. %2$s If Settings still asks for an address, copy this page\'s address and paste it there.</string>
+    <string name="settingsDevicesSignInsReturnPassed">Infinitary passed your sign-in to %1$s. You can close this tab and go back to Infinitary.</string>
     <string name="settingsDevicesSignInsSendTo">Send to %1$s</string>
     <string name="settingsDevicesSignInsSigningIn">%2$s is signing in to %1$s.</string>
     <string name="settingsDevicesSignInsTitle">Sign in to %1$s %2$s</string>

@@ -5577,6 +5577,8 @@
 "settingsDevicesSignInsPasteKeyA" = "Paste a %1$@ API key for %2$@.";
 "settingsDevicesSignInsPasteKeyAn" = "Paste an %1$@ API key for %2$@.";
 "settingsDevicesSignInsPasteYourKey" = "paste your key";
+"settingsDevicesSignInsReturnNotPassed" = "Infinitary could not pass your sign-in to %1$@. %2$@ If Settings still asks for an address, copy this page's address and paste it there.";
+"settingsDevicesSignInsReturnPassed" = "Infinitary passed your sign-in to %1$@. You can close this tab and go back to Infinitary.";
 "settingsDevicesSignInsSendTo" = "Send to %1$@";
 "settingsDevicesSignInsSigningIn" = "%2$@ is signing in to %1$@.";
 "settingsDevicesSignInsTitle" = "Sign in to %1$@ %2$@";

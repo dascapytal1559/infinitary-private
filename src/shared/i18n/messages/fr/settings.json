@@ -846,6 +846,8 @@
   "settingsDevicesSignInsPasteKeyA": "Collez une clé API {provider} pour {who}.",
   "settingsDevicesSignInsPasteKeyAn": "Collez une clé API {provider} pour {who}.",
   "settingsDevicesSignInsPasteYourKey": "collez votre clé",
+  "settingsDevicesSignInsReturnNotPassed": "Infinitary n'a pas pu transmettre votre connexion à {who}. {why} Si les Réglages demandent encore une adresse, copiez l'adresse de cette page et collez-la là-bas.",
+  "settingsDevicesSignInsReturnPassed": "Infinitary a transmis votre connexion à {who}. Vous pouvez fermer cet onglet et revenir à Infinitary.",
   "settingsDevicesSignInsSendTo": "Envoyer à {who}",
   "settingsDevicesSignInsSigningIn": "{who} se connecte à {provider}.",
   "settingsDevicesSignInsTitle": "Se connecter à {provider} {where}",

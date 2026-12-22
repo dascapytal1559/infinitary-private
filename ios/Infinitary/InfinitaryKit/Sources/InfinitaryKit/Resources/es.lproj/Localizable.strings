@@ -5577,6 +5577,8 @@
 "settingsDevicesSignInsPasteKeyA" = "Pega una clave de API de %1$@ para %2$@.";
 "settingsDevicesSignInsPasteKeyAn" = "Pega una clave de API de %1$@ para %2$@.";
 "settingsDevicesSignInsPasteYourKey" = "pega tu clave";
+"settingsDevicesSignInsReturnNotPassed" = "Infinitary no pudo pasar tu inicio de sesión a %1$@. %2$@ Si Configuración todavía pide una dirección, copia la dirección de esta página y pégala allí.";
+"settingsDevicesSignInsReturnPassed" = "Infinitary pasó tu inicio de sesión a %1$@. Puedes cerrar esta pestaña y volver a Infinitary.";
 "settingsDevicesSignInsSendTo" = "Enviar a %1$@";
 "settingsDevicesSignInsSigningIn" = "%2$@ está iniciando sesión en %1$@.";
 "settingsDevicesSignInsTitle" = "Iniciar sesión en %1$@ %2$@";

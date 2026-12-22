@@ -343,6 +343,10 @@ describe("ipc contract", () => {
       "inf:app:restart-command",
       // Wrapped's save sheet, on the window the person pressed Save picture in (docs/usage.md).
       "inf:app:save-picture",
+      // A work computer's sign-in returns to this computer's loopback, caught
+      // where the window is (docs/helper.md, "Its own sign-ins").
+      "inf:app:sign-in-return:catch",
+      "inf:app:sign-in-return:end",
       "inf:app:start-here",
       "inf:app:stop-command",
       "inf:cards:open-saved-file",

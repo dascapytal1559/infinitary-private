@@ -5808,6 +5808,8 @@ object PhoneMessages {
     fun `settingsDevicesSignInsPasteKeyA`(`provider`: String, `who`: String): String = PhoneWords.format("settingsDevicesSignInsPasteKeyA", listOf(`provider`, `who`))
     fun `settingsDevicesSignInsPasteKeyAn`(`provider`: String, `who`: String): String = PhoneWords.format("settingsDevicesSignInsPasteKeyAn", listOf(`provider`, `who`))
     fun `settingsDevicesSignInsPasteYourKey`(): String = PhoneWords.format("settingsDevicesSignInsPasteYourKey", listOf())
+    fun `settingsDevicesSignInsReturnNotPassed`(`who`: String, `why`: String): String = PhoneWords.format("settingsDevicesSignInsReturnNotPassed", listOf(`who`, `why`))
+    fun `settingsDevicesSignInsReturnPassed`(`who`: String): String = PhoneWords.format("settingsDevicesSignInsReturnPassed", listOf(`who`))
     fun `settingsDevicesSignInsSendTo`(`who`: String): String = PhoneWords.format("settingsDevicesSignInsSendTo", listOf(`who`))
     fun `settingsDevicesSignInsSigningIn`(`provider`: String, `who`: String): String = PhoneWords.format("settingsDevicesSignInsSigningIn", listOf(`provider`, `who`))
     fun `settingsDevicesSignInsTitle`(`provider`: String, `where`: String): String = PhoneWords.format("settingsDevicesSignInsTitle", listOf(`provider`, `where`))

@@ -6936,6 +6936,8 @@
     <string name="settingsDevicesSignInsPasteKeyA">Вставьте ключ API %1$s для %2$s.</string>
     <string name="settingsDevicesSignInsPasteKeyAn">Вставьте ключ API %1$s для %2$s.</string>
     <string name="settingsDevicesSignInsPasteYourKey">вставьте свой ключ</string>
+    <string name="settingsDevicesSignInsReturnNotPassed">Infinitary не смог передать ваш вход на %1$s. %2$s Если Настройки всё ещё просят адрес, скопируйте адрес этой страницы и вставьте его туда.</string>
+    <string name="settingsDevicesSignInsReturnPassed">Infinitary передал ваш вход на %1$s. Можно закрыть эту вкладку и вернуться в Infinitary.</string>
     <string name="settingsDevicesSignInsSendTo">Отправить на %1$s</string>
     <string name="settingsDevicesSignInsSigningIn">%2$s: выполняется вход в %1$s.</string>
     <string name="settingsDevicesSignInsTitle">Войти в %1$s %2$s</string>

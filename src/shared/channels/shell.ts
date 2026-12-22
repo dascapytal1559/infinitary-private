@@ -15,6 +15,7 @@ import { OPEN_EXTERNAL_HREF_MAX } from "../linkify";
 import { keptDraftSchema, lentDraftSchema } from "../overlayDraft";
 import { themeSchema } from "../preferences";
 import { resetAnswerSchema } from "../reset";
+import { signInIdSchema } from "../signIns";
 import { browserMenuPickSchema } from "../taskBrowser";
 import {
   micAccessSchema,
@@ -90,6 +91,33 @@ export const shellChannels = {
     surface: "host",
     request: z.tuple([z.string().min(1).max(OPEN_EXTERNAL_HREF_MAX)]),
     response: openExternalResultSchema,
+  },
+  // A computer that runs work signs in to Codex or OpenRouter, whose page
+  // sends the browser back to a loopback address (docs/helper.md, "Its own
+  // sign-ins"): while the step shows, this computer listens at that port of
+  // its own loopback addresses and passes the address the browser comes back
+  // to on as the step's answer, through whichever first mate the window
+  // shows. `catching` is false when it cannot listen there, and the step
+  // asks for the address instead.
+  "inf:app:sign-in-return:catch": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([
+      z.object({
+        signInId: signInIdSchema,
+        promptId: z.string().min(1).max(128),
+        link: z.string().min(1).max(OPEN_EXTERNAL_HREF_MAX),
+        /** The computer it goes to, as the browser's page names it. */
+        who: z.string().min(1).max(256),
+      }),
+    ]),
+    response: z.object({ catching: z.boolean() }),
+  },
+  "inf:app:sign-in-return:end": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([signInIdSchema]),
+    response: okSchema,
   },
   // Whether macOS or Windows refuses the notifications this computer posts,
   // null when it could not be read, for the line in Settings → General

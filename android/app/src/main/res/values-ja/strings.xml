@@ -6258,6 +6258,8 @@
     <string name="settingsDevicesSignInsPasteKeyA">%2$s 用の %1$s API キーを貼り付けてください。</string>
     <string name="settingsDevicesSignInsPasteKeyAn">%2$s 用の %1$s API キーを貼り付けてください。</string>
     <string name="settingsDevicesSignInsPasteYourKey">キーを貼り付け</string>
+    <string name="settingsDevicesSignInsReturnNotPassed">Infinitary はサインインを %1$s に渡せませんでした。%2$s 設定がまだアドレスを求めている場合は、このページのアドレスをコピーしてそこに貼り付けてください。</string>
+    <string name="settingsDevicesSignInsReturnPassed">Infinitary がサインインを %1$s に渡しました。このタブを閉じて Infinitary に戻れます。</string>
     <string name="settingsDevicesSignInsSendTo">%1$s に送信</string>
     <string name="settingsDevicesSignInsSigningIn">%2$s が %1$s にサインインしています。</string>
     <string name="settingsDevicesSignInsTitle">%1$s に%2$sサインイン</string>

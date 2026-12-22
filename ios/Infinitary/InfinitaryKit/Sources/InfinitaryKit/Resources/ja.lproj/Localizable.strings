@@ -5577,6 +5577,8 @@
 "settingsDevicesSignInsPasteKeyA" = "%2$@ 用の %1$@ API キーを貼り付けてください。";
 "settingsDevicesSignInsPasteKeyAn" = "%2$@ 用の %1$@ API キーを貼り付けてください。";
 "settingsDevicesSignInsPasteYourKey" = "キーを貼り付け";
+"settingsDevicesSignInsReturnNotPassed" = "Infinitary はサインインを %1$@ に渡せませんでした。%2$@ 設定がまだアドレスを求めている場合は、このページのアドレスをコピーしてそこに貼り付けてください。";
+"settingsDevicesSignInsReturnPassed" = "Infinitary がサインインを %1$@ に渡しました。このタブを閉じて Infinitary に戻れます。";
 "settingsDevicesSignInsSendTo" = "%1$@ に送信";
 "settingsDevicesSignInsSigningIn" = "%2$@ が %1$@ にサインインしています。";
 "settingsDevicesSignInsTitle" = "%1$@ に%2$@サインイン";

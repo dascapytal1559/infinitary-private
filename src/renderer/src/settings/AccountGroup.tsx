@@ -18,7 +18,7 @@ import {
   ProviderChips,
   type ProviderChipsProps,
 } from "../accounts/ConnectChips";
-import { type EnterpriseChoice, SignInStep } from "../accounts/SignInStep";
+import { type EnterpriseChoice, type ReturnCatch, SignInStep } from "../accounts/SignInStep";
 import {
   dismissAccountUseQuestion,
   pendingAccountUseQuestions,
@@ -80,6 +80,11 @@ export type AccountActions = {
   saveBudget?: (account: AccountView, budget: AccountBudget | null) => Promise<unknown>;
   /** The Use GitHub Enterprise row of a new Copilot account's code step, where it offers one. */
   enterprise?: (flow: SignInView) => EnterpriseChoice | undefined;
+  /**
+   * Catches the browser's return on this computer for a computer that runs
+   * work (docs/helper.md, "Its own sign-ins"); absent for this computer's own.
+   */
+  catchReturn?: (flow: SignInView) => ReturnCatch | null;
 };
 
 export const LABEL_STYLE = {
@@ -280,6 +285,7 @@ export function AccountGroup({
       }}
       onClose={() => actions.close(flow)}
       {...(actions.enterprise?.(flow) ? { enterprise: actions.enterprise(flow) } : {})}
+      {...(actions.catchReturn ? { catchReturn: () => actions.catchReturn?.(flow) ?? null } : {})}
     />
   );
   const refusalUnder = (id: string) =>
