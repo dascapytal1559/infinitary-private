@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "swipe-journey-second-throw-waits-for-rest",
+      "reason": "The iPhone swipe journey waits for the card to glide back after its menu closes before throwing it again; no app behavior changes."
+    }
+  ]
+}

@@ -103,6 +103,7 @@ extension PhoneJourney {
         //    tap elsewhere closes without sending `menu`; throw left again and pick `defer` -> let 4s hold expire.
         showCard(menu)
         waitForShownBodyRevealed()
+        let menuRest = try cardHeading(menu).snapshot().frame
         throwCard(right: false, from: cardHeading(menu))
         let deferRow = app.buttons["swipe-menu-row-defer"].firstMatch
         let abandonRow = app.buttons["swipe-menu-row-abandon"].firstMatch
@@ -117,7 +118,9 @@ extension PhoneJourney {
         tapOnPhone(app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)))
         XCTAssertTrue(deferRow.waitForAbsence(timeout: 10), "Outside tap must close the menu")
         XCTAssertTrue(cardHeading(menu).waitForPresence(timeout: 10), "Closing the menu must keep the card on Home")
-        waitForSteadyTarget(cardHeading(menu))
+        // The parked card glides home only after the popover finishes closing, and the next throw starts from its
+        // resting place (INF-9611: a tap elsewhere closes the menu and the card can be thrown again).
+        waitForReturn(cardHeading(menu), to: menuRest)
         let afterMenuDismiss = try await swipeHomeState()
         XCTAssertNil(afterMenuDismiss.pastActions["swipe-menu"], "Dismissing the menu must send nothing")
 
