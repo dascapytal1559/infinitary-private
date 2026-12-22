@@ -5772,9 +5772,13 @@
 "settingsForgeThisMacRole" = "このコンピューター · プルリクエストの作成、チェック、マージ";
 "settingsForgeTryAgain" = "再試行";
 "settingsForgeUnreachable" = "%1$@ に接続できませんでした - もう一度お試しください。";
+"settingsForkAbout" = "このフォークが元のアプリに加えたものです。";
 "settingsForkBadge" = "フォーク";
+"settingsForkNoMatch" = "一致する機能はありません。";
 "settingsForkStar" = "%1$@にスターを付ける";
+"settingsForkStarred" = "スター付き";
 "settingsForkUnstar" = "%1$@のスターを外す";
+"settingsForkUpstreamBuilt" = "元のアプリが作ったもの";
 "settingsGeneralCustomApi" = "カスタム API";
 "settingsGeneralDictation" = "音声入力";
 "settingsGeneralDictationDescription" = "キーを押すか押し続けると、入力する代わりに話せます。文字起こしは %1$@ で行われます。オフにすると、キーとマイクはほかのアプリが使えます。";
@@ -6172,7 +6176,6 @@
 "settingsKnowledgeRefusedClosedTask" = "何も保存されませんでした。%1$@ はすでに閉じています。「タスクが終わるまで保持」に開いているタスクを入力するか、欄を空にして、廃止するまでルールを保持してください。";
 "settingsKnowledgeRefusedNoTask" = "何も保存されませんでした。タスク %1$@ はありません。「タスクが終わるまで保持」に開いているタスクを入力するか、欄を空にして、廃止するまでルールを保持してください。";
 "settingsKnowledgeRefusedOther" = "何も保存されませんでした。もう一度お試しください。再び失敗する場合は、一等航海士に変更を依頼してください。";
-"settingsKnowledgeResize" = "一覧とインスペクターの幅を調整";
 "settingsKnowledgeRetire" = "廃止";
 "settingsKnowledgeRetireAsk" = "このルールを廃止しますか？クルーは読まなくなりますが、履歴は残ります。";
 "settingsKnowledgeRuleText" = "ルール（Markdown）";
@@ -6241,6 +6244,8 @@
 "settingsLevelsTurnOffLabel" = "%1$@ の固定を解除";
 "settingsLevelsUsedAt" = "%1$@を担当します。";
 "settingsLevelsUsedNone" = "未使用です。単独で選ばれることはありません。";
+"settingsListAskAboutThis" = "これについて質問";
+"settingsListResize" = "一覧の幅を調整";
 "settingsLiveVoiceActions" = "ライブ音声の操作";
 "settingsLiveVoiceAddKey" = "Gemini キーを追加";
 "settingsLiveVoiceCannotCall" = "通話できません";
@@ -6536,14 +6541,13 @@
 "settingsProgramsComputerNotRead" = "一部を読み込めませんでした";
 "settingsProgramsComputerUnread" = "一部を読み込めませんでした: %1$@";
 "settingsProgramsFailed" = "%1$@ に一覧を読み込めませんでした。";
-"settingsProgramsFilter" = "プログラムを絞り込む";
-"settingsProgramsFine" = "確認が必要な点はありません";
 "settingsProgramsLastRead" = "最終読み込み: %1$@";
 "settingsProgramsLastRun" = "前回の実行";
 "settingsProgramsLastSeen" = "最終確認: %1$@";
 "settingsProgramsLog" = "ログ";
 "settingsProgramsNeverRead" = "未読み込み";
 "settingsProgramsNextRun" = "次回の実行";
+"settingsProgramsNextToRun" = "次に実行";
 "settingsProgramsNoMatch" = "一致するプログラムはありません。";
 "settingsProgramsNoneListed" = "一覧にプログラムはありません。";
 "settingsProgramsNotReadYet" = "まだ読み込んでいません";

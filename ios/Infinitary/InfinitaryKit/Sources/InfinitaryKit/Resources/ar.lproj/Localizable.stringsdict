@@ -5523,6 +5523,54 @@
       <string>%1$ld حاسوب</string>
     </dict>
   </dict>
+  <key>settingsForkCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld ميزة</string>
+      <key>one</key>
+      <string>ميزة واحدة</string>
+      <key>two</key>
+      <string>ميزتان</string>
+      <key>few</key>
+      <string>%1$ld ميزات</string>
+      <key>many</key>
+      <string>%1$ld ميزة</string>
+      <key>other</key>
+      <string>%1$ld ميزة</string>
+    </dict>
+  </dict>
+  <key>settingsForkFind</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>بحث في %1$ld ميزة</string>
+      <key>one</key>
+      <string>بحث في ميزة واحدة</string>
+      <key>two</key>
+      <string>بحث في ميزتين</string>
+      <key>few</key>
+      <string>بحث في %1$ld ميزات</string>
+      <key>many</key>
+      <string>بحث في %1$ld ميزة</string>
+      <key>other</key>
+      <string>بحث في %1$ld ميزة</string>
+    </dict>
+  </dict>
   <key>settingsGeneralKeptFilesHeld</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -6003,6 +6051,30 @@
       <string>مفعّلة: %1$ld</string>
     </dict>
   </dict>
+  <key>settingsProgramsCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld برنامج</string>
+      <key>one</key>
+      <string>برنامج واحد</string>
+      <key>two</key>
+      <string>برنامجان</string>
+      <key>few</key>
+      <string>%1$ld برامج</string>
+      <key>many</key>
+      <string>%1$ld برنامجًا</string>
+      <key>other</key>
+      <string>%1$ld برنامج</string>
+    </dict>
+  </dict>
   <key>settingsProgramsFind</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -6025,6 +6097,30 @@
       <string>بحث في %1$ld برنامجًا</string>
       <key>other</key>
       <string>بحث في %1$ld برنامج</string>
+    </dict>
+  </dict>
+  <key>settingsProgramsOnComputers</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>على %1$ld حاسوب.</string>
+      <key>one</key>
+      <string>على حاسوب واحد.</string>
+      <key>two</key>
+      <string>على حاسوبين.</string>
+      <key>few</key>
+      <string>على %1$ld حواسيب.</string>
+      <key>many</key>
+      <string>على %1$ld حاسوبًا.</string>
+      <key>other</key>
+      <string>على %1$ld حاسوب.</string>
     </dict>
   </dict>
   <key>settingsProgramsToLookAtCount</key>

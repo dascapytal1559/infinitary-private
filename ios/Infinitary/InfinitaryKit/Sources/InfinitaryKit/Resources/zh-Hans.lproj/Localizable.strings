@@ -5772,9 +5772,13 @@
 "settingsForgeThisMacRole" = "这台电脑 · 创建、检查和合并拉取请求";
 "settingsForgeTryAgain" = "重试";
 "settingsForgeUnreachable" = "无法连接 %1$@——请重试。";
+"settingsForkAbout" = "此复刻在原应用之上增加的内容。";
 "settingsForkBadge" = "复刻";
+"settingsForkNoMatch" = "没有匹配的功能。";
 "settingsForkStar" = "为%1$@加星标";
+"settingsForkStarred" = "已加星标";
 "settingsForkUnstar" = "取消%1$@的星标";
+"settingsForkUpstreamBuilt" = "原应用的做法";
 "settingsGeneralCustomApi" = "自定义 API";
 "settingsGeneralDictation" = "听写";
 "settingsGeneralDictationDescription" = "按下或按住这个键即可用说话代替打字，在 %1$@ 上转写。关闭后，这个键和麦克风会留给其他应用。";
@@ -6172,7 +6176,6 @@
 "settingsKnowledgeRefusedClosedTask" = "未保存任何内容：%1$@ 已关闭。请在“保留到任务关闭”中填写一个未关闭的任务，或清空该栏，让规则一直保留到你停用它。";
 "settingsKnowledgeRefusedNoTask" = "未保存任何内容：没有任务 %1$@。请在“保留到任务关闭”中填写一个未关闭的任务，或清空该栏，让规则一直保留到你停用它。";
 "settingsKnowledgeRefusedOther" = "未保存任何内容。请重试；如果仍然失败，请让你的大副来做这项修改。";
-"settingsKnowledgeResize" = "调整列表与检查器宽度";
 "settingsKnowledgeRetire" = "停用";
 "settingsKnowledgeRetireAsk" = "停用这条规则？船员将不再读取它，历史记录会保留。";
 "settingsKnowledgeRuleText" = "规则（Markdown）";
@@ -6241,6 +6244,8 @@
 "settingsLevelsTurnOffLabel" = "取消固定 %1$@";
 "settingsLevelsUsedAt" = "处理%1$@。";
 "settingsLevelsUsedNone" = "未使用。它不会被单独选中。";
+"settingsListAskAboutThis" = "就此提问";
+"settingsListResize" = "调整列表宽度";
 "settingsLiveVoiceActions" = "实时语音操作";
 "settingsLiveVoiceAddKey" = "添加 Gemini 密钥";
 "settingsLiveVoiceCannotCall" = "无法进行通话";
@@ -6536,14 +6541,13 @@
 "settingsProgramsComputerNotRead" = "未能完整读取";
 "settingsProgramsComputerUnread" = "未能完整读取：%1$@";
 "settingsProgramsFailed" = "%1$@ 未能读取列表。";
-"settingsProgramsFilter" = "筛选程序";
-"settingsProgramsFine" = "无需查看";
 "settingsProgramsLastRead" = "上次读取：%1$@";
 "settingsProgramsLastRun" = "上次运行";
 "settingsProgramsLastSeen" = "上次看到：%1$@";
 "settingsProgramsLog" = "日志";
 "settingsProgramsNeverRead" = "从未读取";
 "settingsProgramsNextRun" = "下次运行";
+"settingsProgramsNextToRun" = "即将运行";
 "settingsProgramsNoMatch" = "没有匹配的程序。";
 "settingsProgramsNoneListed" = "列表中没有程序。";
 "settingsProgramsNotReadYet" = "尚未读取";

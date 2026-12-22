@@ -6465,9 +6465,19 @@
     <string name="settingsForgeThisMacRole">máy tính này · mở, kiểm tra và gộp pull request</string>
     <string name="settingsForgeTryAgain">Thử lại</string>
     <string name="settingsForgeUnreachable">Không thể liên lạc với %1$s — hãy thử lại.</string>
+    <string name="settingsForkAbout">Những gì bản fork này thêm vào ứng dụng gốc.</string>
     <string name="settingsForkBadge">Fork</string>
+    <plurals name="settingsForkCount">
+        <item quantity="other">%1$s tính năng</item>
+    </plurals>
+    <plurals name="settingsForkFind">
+        <item quantity="other">Tìm trong %1$s tính năng</item>
+    </plurals>
+    <string name="settingsForkNoMatch">Không có tính năng nào phù hợp.</string>
     <string name="settingsForkStar">Gắn sao cho %1$s</string>
+    <string name="settingsForkStarred">Đã gắn sao</string>
     <string name="settingsForkUnstar">Bỏ gắn sao %1$s</string>
+    <string name="settingsForkUpstreamBuilt">Những gì ứng dụng gốc đã làm</string>
     <string name="settingsGeneralCustomApi">API tùy chỉnh</string>
     <string name="settingsGeneralDictation">Đọc chính tả</string>
     <string name="settingsGeneralDictationDescription">Nhấn hoặc giữ phím để nói thay vì gõ, được chuyển thành chữ trên %1$s. Khi tắt, phím và micrô được dành cho các ứng dụng khác.</string>
@@ -6910,7 +6920,6 @@
     <string name="settingsKnowledgeRefusedClosedTask">Chưa lưu gì: tác vụ %1$s đã đóng. Hãy nhập một tác vụ đang mở vào “Giữ đến khi tác vụ đóng”, hoặc để trống ô đó để giữ quy tắc cho đến khi bạn ngừng dùng nó.</string>
     <string name="settingsKnowledgeRefusedNoTask">Chưa lưu gì: không có tác vụ %1$s. Hãy nhập một tác vụ đang mở vào “Giữ đến khi tác vụ đóng”, hoặc để trống ô đó để giữ quy tắc cho đến khi bạn ngừng dùng nó.</string>
     <string name="settingsKnowledgeRefusedOther">Chưa lưu gì. Hãy thử lại, và nếu vẫn không được, hãy nhờ thuyền phó của bạn thực hiện thay đổi.</string>
-    <string name="settingsKnowledgeResize">Đổi kích thước danh sách và khung chi tiết</string>
     <string name="settingsKnowledgeRetire">Ngừng</string>
     <string name="settingsKnowledgeRetireAsk">Ngừng quy tắc này? Phi hành đoàn sẽ không đọc nữa; lịch sử vẫn còn.</string>
     <string name="settingsKnowledgeRuleText">Quy tắc (markdown)</string>
@@ -6979,6 +6988,8 @@
     <string name="settingsLevelsTurnOffLabel">Bỏ ghim %1$s</string>
     <string name="settingsLevelsUsedAt">Đang dùng cho %1$s.</string>
     <string name="settingsLevelsUsedNone">Không dùng. Mô hình này không bao giờ tự động được chọn.</string>
+    <string name="settingsListAskAboutThis">Hỏi về mục này</string>
+    <string name="settingsListResize">Đổi độ rộng danh sách</string>
     <string name="settingsLiveVoiceActions">Thao tác với giọng nói trực tiếp</string>
     <string name="settingsLiveVoiceAddKey">Thêm khóa Gemini</string>
     <string name="settingsLiveVoiceCannotCall">không thể giữ cuộc gọi</string>
@@ -7288,23 +7299,28 @@
     <string name="settingsProgramsCommand">Lệnh được chạy</string>
     <string name="settingsProgramsComputerNotRead">Không thể đọc đầy đủ</string>
     <string name="settingsProgramsComputerUnread">Không thể đọc đầy đủ: %1$s</string>
+    <plurals name="settingsProgramsCount">
+        <item quantity="other">%1$s chương trình</item>
+    </plurals>
     <string name="settingsProgramsFailed">Không thể đọc danh sách lúc %1$s.</string>
-    <string name="settingsProgramsFilter">Lọc chương trình</string>
     <plurals name="settingsProgramsFind">
         <item quantity="other">Tìm trong %1$s chương trình</item>
     </plurals>
-    <string name="settingsProgramsFine">Không có gì cần xem</string>
     <string name="settingsProgramsLastRead">Đọc lần cuối %1$s.</string>
     <string name="settingsProgramsLastRun">Lần chạy gần nhất</string>
     <string name="settingsProgramsLastSeen">Thấy lần cuối: %1$s</string>
     <string name="settingsProgramsLog">Nhật ký</string>
     <string name="settingsProgramsNeverRead">Chưa từng đọc</string>
     <string name="settingsProgramsNextRun">Lần chạy tiếp theo</string>
+    <string name="settingsProgramsNextToRun">Sắp chạy</string>
     <string name="settingsProgramsNoMatch">Không có chương trình nào phù hợp.</string>
     <string name="settingsProgramsNoneListed">Danh sách không có chương trình nào.</string>
     <string name="settingsProgramsNotReadYet">Chưa đọc</string>
     <string name="settingsProgramsNotRunning">Không chạy</string>
     <string name="settingsProgramsNothingToLookAt">không có gì cần xem</string>
+    <plurals name="settingsProgramsOnComputers">
+        <item quantity="other">Trên %1$s máy tính.</item>
+    </plurals>
     <string name="settingsProgramsParts">Các phần</string>
     <string name="settingsProgramsProject">Dự án</string>
     <string name="settingsProgramsPurpose">Dùng để làm gì</string>

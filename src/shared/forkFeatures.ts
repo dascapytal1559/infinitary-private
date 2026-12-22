@@ -31,6 +31,12 @@ export function supersededForkFeatures(page: string = forkPage): ForkFeature[] {
   return supersededRows(page);
 }
 
+/** Every feature Settings lists, the superseded ones last. */
+export const listedForkFeatures = (page: string = forkPage): ForkFeature[] => [
+  ...forkFeatures(page),
+  ...supersededForkFeatures(page),
+];
+
 /**
  * The features under each area: the known areas first, then any a row added,
  * so none is hidden, and the superseded ones after them all.
@@ -51,11 +57,9 @@ export function forkFeaturesByArea(features: ForkFeature[]): [string, ForkFeatur
  * ordered here, so the phone draws the desktop's list without its rules.
  */
 export function forkFeatureList(page: string = forkPage) {
-  return forkFeaturesByArea([...forkFeatures(page), ...supersededForkFeatures(page)]).map(
-    ([area, features]) => ({
-      area,
-      superseded: area === SUPERSEDED,
-      features: features.map(({ name, summary }) => ({ name, summary })),
-    }),
-  );
+  return forkFeaturesByArea(listedForkFeatures(page)).map(([area, features]) => ({
+    area,
+    superseded: area === SUPERSEDED,
+    features: features.map(({ name, summary }) => ({ name, summary })),
+  }));
 }

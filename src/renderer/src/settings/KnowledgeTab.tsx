@@ -20,14 +20,9 @@ import { panelPoint } from "../plugins/panelPoint";
 import { useLitTaskId } from "../plugins/point/litTask";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
 import { DirectionEditor, DirectionRetire } from "./KnowledgeDirectionEditor";
-import { KnowledgeSplitDivider } from "./KnowledgeSplitDivider";
 import { useKnowledgeOnScreen } from "./knowledgeOnScreen";
-import {
-  DEFAULT_KNOWLEDGE_LIST_SHARE,
-  knowledgeSplitCssValue,
-  readKnowledgeSplit,
-  writeKnowledgeSplit,
-} from "./knowledgeSplit";
+import { ListDivider } from "./ListDivider";
+import { listWidthCss, useListWidth } from "./listWidth";
 import { SECTION_FILLS_CARD } from "./settingRows";
 
 /**
@@ -150,35 +145,13 @@ export function KnowledgeTab() {
   useEffect(() => reads.subscribe("knowledge.collections", setCollections), []);
   const scopes = collections?.state === "ready" ? collections.collections : [];
   const canEdit = typeof window.infinitary.knowledge.setDirection === "function";
-  const [listShare, setListShare] = useState<number>(() => readKnowledgeSplit());
-  const [dragging, setDragging] = useState(false);
-
-  const onSplitChange = useCallback((next: number, commit: boolean) => {
-    setListShare(next);
-    if (commit) writeKnowledgeSplit(next);
-  }, []);
-  const onSplitReset = useCallback(() => {
-    setListShare(DEFAULT_KNOWLEDGE_LIST_SHARE);
-    writeKnowledgeSplit(null);
-  }, []);
-
-  const body = useRef<HTMLDivElement>(null);
+  const { width, setWidth } = useListWidth();
   const split: BrowserSplit = {
     body: {
-      ref: body,
-      style: { "--kb-list-share": knowledgeSplitCssValue(listShare) } as CSSProperties,
+      style: { "--kb-list-share": listWidthCss(width) } as CSSProperties,
       "data-knowledge-split": "",
-      "data-knowledge-resizing": dragging ? "" : undefined,
     },
-    divider: (
-      <KnowledgeSplitDivider
-        share={listShare}
-        bodyRef={body}
-        onChange={onSplitChange}
-        onReset={onSplitReset}
-        onDragging={setDragging}
-      />
-    ),
+    divider: <ListDivider width={width} onWidth={setWidth} />,
   };
 
   const editor: BrowserEditor | undefined = canEdit

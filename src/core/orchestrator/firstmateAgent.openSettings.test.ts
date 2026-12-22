@@ -6,6 +6,7 @@
  * and a message that waits keeps the place it was sent from.
  */
 
+import { listedForkFeatures } from "@shared/forkFeatures";
 import type { SettingsShow } from "@shared/showActions";
 import { describe, expect, it, vi } from "vitest";
 import { setupWithFlagship } from "../../../tests/helpers/firstmateFlagship";
@@ -44,6 +45,7 @@ const lookup = (knowledge: KnowledgeService) =>
     repos: { get: () => undefined },
     devices: () => [],
     programs: () => ({}) as never,
+    forkFeatures: listedForkFeatures,
   });
 
 async function hintFor(settings: SettingsShow): Promise<unknown> {
@@ -63,6 +65,12 @@ async function hintFor(settings: SettingsShow): Promise<unknown> {
 }
 
 describe("the open Settings place on a first mate turn", () => {
+  it("names the open feature by the name FORK.md gives it, and says what this feature means", async () => {
+    expect(await hintFor({ section: "fork", item: "project-suns" })).toBe(
+      `Settings → Features with feature "Project suns" (project-suns) open was in front as the captain sent this, and a label beside their message named it. "This feature" and words like it mean it; ${REST}`,
+    );
+  });
+
   it("names the open rule by its title and id, and says what this rule means", async () => {
     expect(await hintFor({ section: "knowledge", item: "d:plain-words" })).toBe(
       `Settings → Knowledge with direction "Measure before adding a limit" (d:plain-words) open was in front as the captain sent this, and a label beside their message named it. "This rule" and words like it mean it; ${REST}`,
@@ -80,6 +88,7 @@ describe("the open Settings place on a first mate turn", () => {
       `Settings → ${name} was in front as the captain sent this, and a label beside their message named it. "This page" and words like it mean it; ${REST}`;
     expect(await hintFor({ section: "knowledge", item: "d:gone" })).toBe(page("Knowledge"));
     expect(await hintFor({ section: "secrets", item: "website-staging" })).toBe(page("Secrets"));
+    expect(await hintFor({ section: "fork", item: "gone" })).toBe(page("Features"));
     expect(await hintFor({ section: "jobs-and-programs" })).toBe(page("Programs"));
   });
 

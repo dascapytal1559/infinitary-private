@@ -5772,9 +5772,13 @@
 "settingsForgeThisMacRole" = "this computer · opens, checks and merges pull requests";
 "settingsForgeTryAgain" = "Try again";
 "settingsForgeUnreachable" = "Could not reach %1$@ - try again.";
+"settingsForkAbout" = "What this fork adds to the app it follows.";
 "settingsForkBadge" = "Fork";
+"settingsForkNoMatch" = "No features match.";
 "settingsForkStar" = "Star %1$@";
+"settingsForkStarred" = "Starred";
 "settingsForkUnstar" = "Unstar %1$@";
+"settingsForkUpstreamBuilt" = "What the original app built";
 "settingsGeneralCustomApi" = "Custom API";
 "settingsGeneralDictation" = "Dictation";
 "settingsGeneralDictationDescription" = "Press or hold the key to talk instead of typing, transcribed on %1$@. Off leaves the key and the microphone to other apps.";
@@ -6172,7 +6176,6 @@
 "settingsKnowledgeRefusedClosedTask" = "Nothing was saved: %1$@ is already closed. Type an open task's key under Keep until task closes, or clear it to keep the rule until you retire it.";
 "settingsKnowledgeRefusedNoTask" = "Nothing was saved: there is no task %1$@. Type an open task's key under Keep until task closes, or clear it to keep the rule until you retire it.";
 "settingsKnowledgeRefusedOther" = "Nothing was saved. Try again, and if it fails again, ask your first mate to make the change.";
-"settingsKnowledgeResize" = "Resize list and inspector";
 "settingsKnowledgeRetire" = "Retire";
 "settingsKnowledgeRetireAsk" = "Retire this rule? Crew stop reading it; its history stays.";
 "settingsKnowledgeRuleText" = "Rule (markdown)";
@@ -6241,6 +6244,8 @@
 "settingsLevelsTurnOffLabel" = "Unpin %1$@";
 "settingsLevelsUsedAt" = "Takes %1$@.";
 "settingsLevelsUsedNone" = "Not in use. It is never picked on its own.";
+"settingsListAskAboutThis" = "Ask about this";
+"settingsListResize" = "Resize the list";
 "settingsLiveVoiceActions" = "Live voice actions";
 "settingsLiveVoiceAddKey" = "Add a Gemini key";
 "settingsLiveVoiceCannotCall" = "cannot hold a call";
@@ -6536,14 +6541,13 @@
 "settingsProgramsComputerNotRead" = "Couldn't be read in full";
 "settingsProgramsComputerUnread" = "Couldn't be read in full: %1$@";
 "settingsProgramsFailed" = "Couldn't read the list at %1$@.";
-"settingsProgramsFilter" = "Filter programs";
-"settingsProgramsFine" = "Nothing to look at";
 "settingsProgramsLastRead" = "Last read %1$@.";
 "settingsProgramsLastRun" = "Last run";
 "settingsProgramsLastSeen" = "Last seen %1$@";
 "settingsProgramsLog" = "Log";
 "settingsProgramsNeverRead" = "Never read";
 "settingsProgramsNextRun" = "Next run";
+"settingsProgramsNextToRun" = "Next to run";
 "settingsProgramsNoMatch" = "No programs match.";
 "settingsProgramsNoneListed" = "No programs are listed.";
 "settingsProgramsNotReadYet" = "Not read yet";

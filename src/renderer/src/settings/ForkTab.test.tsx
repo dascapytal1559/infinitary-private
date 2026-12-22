@@ -2,32 +2,32 @@ import { FORK_AREAS, forkFeatures, SUPERSEDED } from "@shared/forkFeatures";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { ForkTab } from "./ForkTab";
-import { SETTINGS_QUIET_TEXT } from "./settingRows";
 
 /**
  * The captain: "Make a HTML version and add it as a section in settings so I
  * can view it in settings", kept current as fork changes land. Data: this
  * repository's own FORK.md.
  */
-it("gives every listed row of FORK.md's table a name, a sentence and a known area", () => {
+it("gives every listed row of FORK.md's table a name, a sentence, a Why and a known area", () => {
   // A row that fails here lacks its Area cell, or names one FORK_AREAS does not hold.
   const unfit = forkFeatures().filter(
     (feature) =>
       !(FORK_AREAS as readonly string[]).includes(feature.area) ||
       !feature.summary ||
+      !feature.why ||
       /[[\]()]/.test(feature.name),
   );
   expect(unfit).toEqual([]);
 });
 
-it("lists a fork feature in plain words under its area, and leaves out the list itself", () => {
+it("lists a feature under its area, tells it without its pointers, and leaves out the list itself", () => {
   const page = renderToStaticMarkup(<ForkTab />);
   const home = page.slice(page.indexOf(">Home page<"), page.indexOf(">Cards<"));
   expect(home).toContain(">Project suns<");
-  // The table's cell goes on to point at docs/crew-orbits.md.
-  expect(home).toContain("and a project takes an icon.</div>");
-  expect(page).not.toContain("docs/");
   expect(page).not.toContain(">This list<");
+  const suns = forkFeatures().find((feature) => feature.id === "project-suns");
+  // The table's cell goes on to point at docs/crew-orbits.md.
+  expect(suns?.summary).toMatch(/and a project takes an icon\.$/);
 });
 
 /**
@@ -38,17 +38,15 @@ it("lists a fork feature in plain words under its area, and leaves out the list 
  */
 it("keeps the features upstream superseded, greyed out after every area", () => {
   const page = renderToStaticMarkup(<ForkTab />);
-  const [live = "", superseded = ""] = page.split("data-fork-superseded");
-  // A name as React writes it into the markup, an apostrophe escaped.
-  const markup = (text: string) => renderToStaticMarkup(<>{text}</>);
+  const [live = "", superseded = ""] = page.split(`data-list-group="${SUPERSEDED}"`);
 
-  for (const area of FORK_AREAS) expect(live).toContain(`>${area}<`);
-  expect(superseded).toContain(`>${SUPERSEDED}<`);
-  for (const name of ["Crew work titles", "The install check's patch refusal"]) {
-    expect(live).not.toContain(`>${markup(name)}<`);
-    expect(superseded).toContain(`color:${SETTINGS_QUIET_TEXT};font-weight:500">${markup(name)}<`);
-    expect(superseded).toContain(`aria-label="${markup(name)}" aria-description="${SUPERSEDED}"`);
-  }
-  // No row in the usual title colour follows the group.
-  expect(superseded).not.toContain("color:var(--fg-1)");
+  for (const area of FORK_AREAS) expect(live).toContain(`data-list-group="${area}"`);
+  expect(live).not.toContain("data-quiet");
+  for (const id of ["crew-work-titles", "the-install-checks-patch-refusal"])
+    expect(superseded).toMatch(
+      new RegExp(`data-list-row="${id}" data-quiet=""[^>]*aria-description="${SUPERSEDED}"`),
+    );
+  // Every row after the group's head is grey, and no other group follows it.
+  expect(superseded.split("data-list-row=")).toHaveLength(superseded.split("data-quiet").length);
+  expect(superseded).not.toContain("data-list-group=");
 });

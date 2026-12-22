@@ -6,12 +6,16 @@
  */
 
 export type ForkFeature = {
+  /** Its row's id (FORK.md), which a commit's trailer and an open Settings page name it by. */
+  id: string;
   name: string;
   /**
    * What it does, or for a superseded one what the fork's own did, as the
    * table words it, without its pointers into the repository.
    */
   summary: string;
+  /** Why the fork has it, or for a superseded one what upstream built. */
+  why: string;
   area: string;
 };
 
@@ -48,20 +52,20 @@ function tableRows(page: string, heading: string): string[][] {
     );
 }
 
-function feature(what: string, does: string, area: string): ForkFeature {
-  return {
-    // Each row's first cell is the feature's name, then its files in parentheses.
-    name: what.replace(LINK, "$1").split(/ \(|: /)[0] ?? "",
-    // A Settings description is a sentence: the table leaves most without their period.
-    summary: does.replace(POINTER, "").replace(LINK, "$1").trim().replace(/[^.]$/, "$&."),
-    area,
-  };
+/** A cell as a sentence: without its pointers, and with the period the table leaves off. */
+const sentence = (cell: string) =>
+  cell.replace(POINTER, "").replace(LINK, "$1").trim().replace(/[^.]$/, "$&.");
+
+function feature(what: string, does: string, why: string, area: string): ForkFeature {
+  // Each row's first cell is the feature's name, then its files in parentheses.
+  const name = what.replace(LINK, "$1").split(/ \(|: /)[0] ?? "";
+  return { id: rowId(name), name, summary: sentence(does), why: sentence(why), area };
 }
 
 function departures(page: string): ForkFeature[] {
   // i18n-exempt: FORK.md's own heading, which finds its table
   return tableRows(page, "Every departure from upstream").map(
-    ([what = "", does = "", , area = ""]) => feature(what, does, area),
+    ([what = "", does = "", why = "", area = ""]) => feature(what, does, why, area),
   );
 }
 
@@ -72,7 +76,9 @@ export function listedRows(page: string): ForkFeature[] {
 
 /** The features upstream has since built its own way, each under `SUPERSEDED`. */
 export function supersededRows(page: string): ForkFeature[] {
-  return tableRows(page, SUPERSEDED).map(([what = "", did = ""]) => feature(what, did, SUPERSEDED));
+  return tableRows(page, SUPERSEDED).map(([what = "", did = "", built = ""]) =>
+    feature(what, did, built, SUPERSEDED),
+  );
 }
 
 /** A row's id as a commit names it: `slug()` in fork/ledger.sh is the same rule. */
@@ -86,5 +92,5 @@ export function rowId(name: string): string {
 
 /** The id of every row the page holds, listed in Settings or not. */
 export function rowIds(page: string): Set<string> {
-  return new Set([...departures(page), ...supersededRows(page)].map(({ name }) => rowId(name)));
+  return new Set([...departures(page), ...supersededRows(page)].map(({ id }) => id));
 }

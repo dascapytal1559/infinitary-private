@@ -2,6 +2,7 @@ import type { ThisMac } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
 import type { CommandId } from "@shared/keyboard";
 import {
+  type CSSProperties,
   type KeyboardEvent,
   type RefObject,
   useEffect,
@@ -69,7 +70,9 @@ export function settingsColumnStyle() {
     // intrinsic size keeps this flex item from shrinking further.
     boxSizing: "border-box" as const,
     padding: `8px ${GUTTER_PX}px 48px`,
-  };
+    // What a list page reaches past to the card's edge (listPage.css).
+    "--settings-column": `${SETTINGS_COLUMN_PX}px`,
+  } as CSSProperties;
 }
 
 /** The most a section takes beside the tabs: its own width less the gutters it no longer has. */

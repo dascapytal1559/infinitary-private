@@ -523,6 +523,10 @@ A held movement key repeats as the arrow does; Move to the start, Move to the en
 
 ## Lists and Settings
 
+On a list page of Settings, Programs and Features, ↑, ↓, Home and End move through the rows and open each as they go, and only move where the page has room for one side (`docs/renderer.md`, "List pages").
+Esc empties Find, then closes the open entry and lands on its row, and the next one leaves Settings.
+Between the list and the entry stands a Tab stop of its own: ← and → move that edge, Home and End take it to its limits, and Enter gives the first width back.
+
 In Settings → Devices, Tab reaches Map, List and the device buttons.
 On a device button, ↑ and ← go to the previous device, ↓ and → go to the next, and Enter selects it in the inspector.
 Map and List keep the same selection.

@@ -5772,9 +5772,13 @@
 "settingsForgeThisMacRole" = "這台電腦 · 開啟、檢查並合併 pull request";
 "settingsForgeTryAgain" = "再試一次";
 "settingsForgeUnreachable" = "無法連絡 %1$@，請再試一次。";
+"settingsForkAbout" = "這個分叉在原應用程式之上增加的內容。";
 "settingsForkBadge" = "分叉";
+"settingsForkNoMatch" = "沒有相符的功能。";
 "settingsForkStar" = "為%1$@加上星號";
+"settingsForkStarred" = "已加上星號";
 "settingsForkUnstar" = "移除%1$@的星號";
+"settingsForkUpstreamBuilt" = "原應用程式的做法";
 "settingsGeneralCustomApi" = "自訂 API";
 "settingsGeneralDictation" = "聽寫";
 "settingsGeneralDictationDescription" = "按下或按住這個鍵，就能用說的代替打字，在 %1$@ 上轉成文字。關閉後，這個鍵和麥克風會留給其他 App 使用。";
@@ -6172,7 +6176,6 @@
 "settingsKnowledgeRefusedClosedTask" = "未儲存任何內容：%1$@ 已關閉。請在「保留到任務關閉」中填寫一項未關閉的任務，或清空該欄，讓規則一直保留到你停用它。";
 "settingsKnowledgeRefusedNoTask" = "未儲存任何內容：沒有任務 %1$@。請在「保留到任務關閉」中填寫一項未關閉的任務，或清空該欄，讓規則一直保留到你停用它。";
 "settingsKnowledgeRefusedOther" = "未儲存任何內容。請再試一次；如果仍然失敗，請讓你的大副來做這項修改。";
-"settingsKnowledgeResize" = "調整列表與檢閱器寬度";
 "settingsKnowledgeRetire" = "停用";
 "settingsKnowledgeRetireAsk" = "停用這條規則？船員將不再讀取它，歷史紀錄會保留。";
 "settingsKnowledgeRuleText" = "規則（Markdown）";
@@ -6241,6 +6244,8 @@
 "settingsLevelsTurnOffLabel" = "取消釘選 %1$@";
 "settingsLevelsUsedAt" = "處理%1$@。";
 "settingsLevelsUsedNone" = "未使用。它不會單獨被選中。";
+"settingsListAskAboutThis" = "詢問這項";
+"settingsListResize" = "調整列表寬度";
 "settingsLiveVoiceActions" = "即時語音動作";
 "settingsLiveVoiceAddKey" = "新增 Gemini 金鑰";
 "settingsLiveVoiceCannotCall" = "無法進行通話";
@@ -6536,14 +6541,13 @@
 "settingsProgramsComputerNotRead" = "未能完整讀取";
 "settingsProgramsComputerUnread" = "未能完整讀取：%1$@";
 "settingsProgramsFailed" = "%1$@ 未能讀取清單。";
-"settingsProgramsFilter" = "篩選程式";
-"settingsProgramsFine" = "無需查看";
 "settingsProgramsLastRead" = "上次讀取：%1$@";
 "settingsProgramsLastRun" = "上次執行";
 "settingsProgramsLastSeen" = "上次看到：%1$@";
 "settingsProgramsLog" = "記錄檔";
 "settingsProgramsNeverRead" = "從未讀取";
 "settingsProgramsNextRun" = "下次執行";
+"settingsProgramsNextToRun" = "即將執行";
 "settingsProgramsNoMatch" = "沒有相符的程式。";
 "settingsProgramsNoneListed" = "清單中沒有程式。";
 "settingsProgramsNotReadYet" = "尚未讀取";

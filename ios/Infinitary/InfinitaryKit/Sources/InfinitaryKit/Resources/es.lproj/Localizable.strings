@@ -5772,9 +5772,13 @@
 "settingsForgeThisMacRole" = "esta computadora · abre, comprueba y fusiona solicitudes de incorporación de cambios";
 "settingsForgeTryAgain" = "Volver a intentar";
 "settingsForgeUnreachable" = "No se pudo conectar con %1$@: vuelve a intentarlo.";
+"settingsForkAbout" = "Lo que este fork añade a la app que sigue.";
 "settingsForkBadge" = "Fork";
+"settingsForkNoMatch" = "Ninguna función coincide.";
 "settingsForkStar" = "Marcar %1$@ con estrella";
+"settingsForkStarred" = "Con estrella";
 "settingsForkUnstar" = "Quitar estrella de %1$@";
+"settingsForkUpstreamBuilt" = "Lo que creó la app original";
 "settingsGeneralCustomApi" = "API personalizada";
 "settingsGeneralDictation" = "Dictado";
 "settingsGeneralDictationDescription" = "Presiona o mantén la tecla para hablar en lugar de escribir; se transcribe en %1$@. Desactivado deja la tecla y el micrófono a otras apps.";
@@ -6172,7 +6176,6 @@
 "settingsKnowledgeRefusedClosedTask" = "No se guardó nada: %1$@ ya está cerrada. Escribe una tarea abierta en «Conservar hasta que se cierre la tarea», o vacía el campo para conservar la regla hasta que la retires.";
 "settingsKnowledgeRefusedNoTask" = "No se guardó nada: no existe la tarea %1$@. Escribe una tarea abierta en «Conservar hasta que se cierre la tarea», o vacía el campo para conservar la regla hasta que la retires.";
 "settingsKnowledgeRefusedOther" = "No se guardó nada. Inténtalo de nuevo y, si vuelve a fallar, pide a tu primer oficial que haga el cambio.";
-"settingsKnowledgeResize" = "Cambiar el tamaño de la lista y el inspector";
 "settingsKnowledgeRetire" = "Retirar";
 "settingsKnowledgeRetireAsk" = "¿Retirar esta regla? La tripulación deja de leerla; su historial se conserva.";
 "settingsKnowledgeRuleText" = "Regla (markdown)";
@@ -6241,6 +6244,8 @@
 "settingsLevelsTurnOffLabel" = "Desfijar %1$@";
 "settingsLevelsUsedAt" = "Realiza %1$@.";
 "settingsLevelsUsedNone" = "Sin usar. Nunca se elige por sí solo.";
+"settingsListAskAboutThis" = "Preguntar sobre esto";
+"settingsListResize" = "Cambiar el ancho de la lista";
 "settingsLiveVoiceActions" = "Acciones de voz en vivo";
 "settingsLiveVoiceAddKey" = "Agregar una clave de Gemini";
 "settingsLiveVoiceCannotCall" = "no puede mantener una llamada";
@@ -6536,14 +6541,13 @@
 "settingsProgramsComputerNotRead" = "No se pudo leer por completo";
 "settingsProgramsComputerUnread" = "No se pudo leer por completo: %1$@";
 "settingsProgramsFailed" = "No se pudo leer la lista (%1$@).";
-"settingsProgramsFilter" = "Filtrar programas";
-"settingsProgramsFine" = "Nada que revisar";
 "settingsProgramsLastRead" = "Última lectura %1$@.";
 "settingsProgramsLastRun" = "Última ejecución";
 "settingsProgramsLastSeen" = "Visto por última vez: %1$@";
 "settingsProgramsLog" = "Registro";
 "settingsProgramsNeverRead" = "Nunca leído";
 "settingsProgramsNextRun" = "Próxima ejecución";
+"settingsProgramsNextToRun" = "Próximos en ejecutarse";
 "settingsProgramsNoMatch" = "Ningún programa coincide.";
 "settingsProgramsNoneListed" = "No hay programas en la lista.";
 "settingsProgramsNotReadYet" = "Aún sin leer";

@@ -15,7 +15,7 @@ Where no executable list stands at that path, Settings has no Programs section.
 ## What the list must print
 
 One JSON object, whose shape is `programsReadingSchema` (`src/shared/programs.ts`), `"schema": 1`, with its times in seconds since 1970.
-`count` is how many programs it found and `to_look_at` how many of them, and of the computers, need a look: the section says both as printed and counts neither again.
+`count` is how many programs it found and `to_look_at` how many of them, and of the computers, need a look: the section says the total as printed.
 `computers` names each computer, with `error` when it did not answer; `groups` gives the order the programs are drawn in, and `programs` the programs themselves.
 A program with `problems` is one to look at, and one with `last_seen` is shown as its computer last had it, because that computer did not answer.
 `kept_job` is the id of the Kept running job the program is (`docs/leftover-programs.md`, "Kept running").
@@ -24,15 +24,17 @@ The list keeps secrets out of what it prints: the app shows its words as they ar
 
 ## The section
 
-`ProgramsTab` (`src/renderer/src/settings/ProgramsTab.tsx`) draws the total, what there is to look at first, then each computer's other programs, so a program stands in one place and the numbers beside the computers leave out those above.
-A row opens in place to show what the program is for, its project, what runs, its last and next run, its last result, its log, and how to stop or remove it, as words to read or copy.
+`ProgramsTab` (`src/renderer/src/settings/ProgramsTab.tsx`) is a list page (`docs/renderer.md`, "List pages").
+What there is to look at stands first, computers that did not answer included, then each computer's other programs, so a program stands in one place and the numbers beside the computers leave out those above.
+A row's second line (`programsWords.ts`) is the reason on one to look at, otherwise the schedule, led by Running or Not running, or by when it was last seen on a computer that did not answer; a reading from a list or a home that says neither gives the schedule alone.
+An open program says what it is for, its project, what runs, its last and next run, its last result, its log, and how to stop or remove it, as words to read or copy.
 Show in Automation opens the row of its Kept running job, where Check and Remove are.
-The filter keeps the programs that hold every word typed, in their name, purpose, project, schedule, command or computer.
+With nothing open, the page says the total, on how many computers and how old the reading is, then the five programs that run next, then what the list cannot read on a computer.
+Find keeps the programs that hold every word typed, in their name, purpose, project, schedule, command or computer.
 
-A read that fails - the list stops with an error, prints anything else, or passes a limit - leaves the last reading up, says when the read failed and how old the reading is.
-The programs on a computer that did not answer are marked by a grey dot and the time they were last seen.
+Refresh holds the page as it was, faint, until the new reading replaces it whole; the read the section starts as it opens leaves it usable.
+A read that fails - the list stops with an error, prints anything else, or passes a limit - leaves the last reading up and usable, and says when the read failed.
 
-The rows are one Tab stop after Refresh: the arrows, Home and End move through them, and Enter or Space opens one (`docs/keyboard.md`).
 A Mac that controls the first mate's computer reads that computer's list (`inf:programs:list`, reach views).
 The iPhone and iPad have the section in their own layout, read only (`docs/ios.md`, "Settings → Programs"); `programsWords.ts` words both, so a program has the same reason, times and place in either.
 Android has no such section.

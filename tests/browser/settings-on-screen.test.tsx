@@ -11,7 +11,7 @@ import { openSize, openWindow } from "./window";
  * in first mate can you see the exact rule … I'm looking at", and the approved
  * plan's four outcomes (docs/composer.md, "What is on screen"): an open rule
  * goes with the message by its id, hidden Settings goes with none, an open
- * secret sends its page alone, and a label taken off with the keyboard sends
+ * secret or a list page's overview sends its page alone, and a label taken off with the keyboard sends
  * none and stays off until another place is in front.
  *
  * Layer: the real window on a seeded home holding one rule, reading what each
@@ -113,6 +113,18 @@ test("a message names the Settings page and rule in front of it, and only those"
   expect(label()).toBe("On screen: Secrets");
   expect(await send("And the budget?")).toEqual({ section: "secrets" });
 
+  // A list page's overview names the page alone, and an open entry its own name and id.
+  await openTab("Features");
+  await userEvent.fill(messageBoxLocator(), "Does upstream have this one?");
+  await expect.poll(label).toBe("On screen: Features");
+  await press('[data-list-row="project-suns"]');
+  await expect.poll(label).toBe("On screen: Features · Project suns");
+  expect(await send("Does upstream have this one?")).toEqual({
+    section: "fork",
+    item: "project-suns",
+  });
+
+  await openTab("Secrets");
   await userEvent.fill(messageBoxLocator(), "Is anything waiting on me?");
   await expect.poll(label).toBe("On screen: Secrets");
   await userEvent.click(page.getByRole("button", { name: "Hide", exact: true }));

@@ -1,4 +1,5 @@
 import type { FmEvent } from "@shared/events";
+import { listedForkFeatures } from "@shared/forkFeatures";
 import type { AntigravityHome } from "../antigravity/antigravityHome";
 import { appToolCommandsOn } from "../axi/appToolSwitch";
 import type { Batches } from "../batches/batches";
@@ -280,6 +281,7 @@ export function startHomeFirstmate({
       repos,
       devices: () => computers.list(),
       programs: () => programs.held(),
+      forkFeatures: listedForkFeatures,
     }),
     broadcastEvent,
     selfSourceDir,

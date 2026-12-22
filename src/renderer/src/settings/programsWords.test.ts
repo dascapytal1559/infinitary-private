@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import printed from "../../../../tests/fixtures/programs-reading.json";
 import {
   ageWords,
+  nextToRun,
   programState,
   programsShown,
   reasonFittings,
@@ -111,4 +112,19 @@ it("says an age in the largest unit that is whole", () => {
   expect(minutes(59)).toBe("59 min ago");
   expect(minutes(3 * 60 + 20)).toBe("3 hr ago");
   expect(minutes(26 * 60)).toBe("1 day ago");
+});
+
+/** The same rows: "The next run shows in the open entry and overview", soonest first. */
+it("lists what runs next, soonest first, five at most, and passes over what is due already", () => {
+  const next = nextToRun(reading, reading.read_at * 1000);
+  expect(next.map(({ program }) => program.name)).toEqual([
+    "Public server firewall",
+    "Mac disk tidy",
+    "Screen recordings to the NAS",
+    "QNAP advisories",
+    "Public server updates",
+  ]);
+  const second = next[1]?.program.next_run ?? 0;
+  expect(nextToRun(reading, second * 1000)[0]?.program.name).toBe("Screen recordings to the NAS");
+  expect(next[0]?.line).toMatch(/^\d+:\d\d.* · every minute$/);
 });

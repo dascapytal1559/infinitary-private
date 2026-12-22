@@ -4603,6 +4603,46 @@
       <string>%1$ld komputera</string>
     </dict>
   </dict>
+  <key>settingsForkCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld funkcja</string>
+      <key>few</key>
+      <string>%1$ld funkcje</string>
+      <key>many</key>
+      <string>%1$ld funkcji</string>
+      <key>other</key>
+      <string>%1$ld funkcji</string>
+    </dict>
+  </dict>
+  <key>settingsForkFind</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Szukaj w %1$ld funkcji</string>
+      <key>few</key>
+      <string>Szukaj w %1$ld funkcjach</string>
+      <key>many</key>
+      <string>Szukaj w %1$ld funkcjach</string>
+      <key>other</key>
+      <string>Szukaj w %1$ld funkcji</string>
+    </dict>
+  </dict>
   <key>settingsGeneralKeptFilesHeld</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -5003,6 +5043,26 @@
       <string>%1$ld włączonej</string>
     </dict>
   </dict>
+  <key>settingsProgramsCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld program</string>
+      <key>few</key>
+      <string>%1$ld programy</string>
+      <key>many</key>
+      <string>%1$ld programów</string>
+      <key>other</key>
+      <string>%1$ld programu</string>
+    </dict>
+  </dict>
   <key>settingsProgramsFind</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -5021,6 +5081,26 @@
       <string>Szukaj w %1$ld programach</string>
       <key>other</key>
       <string>Szukaj w %1$ld programu</string>
+    </dict>
+  </dict>
+  <key>settingsProgramsOnComputers</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Na %1$ld komputerze.</string>
+      <key>few</key>
+      <string>Na %1$ld komputerach.</string>
+      <key>many</key>
+      <string>Na %1$ld komputerach.</string>
+      <key>other</key>
+      <string>Na %1$ld komputera.</string>
     </dict>
   </dict>
   <key>settingsProgramsToLookAtCount</key>

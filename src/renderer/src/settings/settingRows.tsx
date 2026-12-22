@@ -63,9 +63,6 @@ export function SettingRow({
   control,
   controlOnTitle = false,
   error,
-  afterTitle,
-  rowProps,
-  quiet = false,
 }: {
   /** A stable hook for the row, so a control with no visible label is findable. */
   id: string;
@@ -84,36 +81,25 @@ export function SettingRow({
    */
   controlOnTitle?: boolean;
   error?: string | null;
-  /** A small control on the title's line, right after its words. */
-  afterTitle?: React.ReactNode;
-  /** For a row the keyboard reaches itself, as one in a list is. */
-  rowProps?: React.HTMLAttributes<HTMLDivElement>;
-  /**
-   * Greyed out: its title in the quiet text too, for a row kept only as a
-   * record (Settings → Features' superseded rows).
-   */
-  quiet?: boolean;
 }) {
   const titleText = (
     <div
       style={{
         ...(titleTag ? { display: "flex", alignItems: "center", gap: "var(--space-2)" } : {}),
         fontSize: "var(--text-base)",
-        color: quiet ? SETTINGS_QUIET_TEXT : "var(--fg-1)",
+        color: "var(--fg-1)",
         fontWeight: 500,
       }}
     >
       {title}
       {titleTag}
       {FORK_SETTINGS[id] === "row" && <ForkBadge />}
-      {afterTitle}
     </div>
   );
   return (
     // Its fill, hairline and corners live in settingsScreen.css, so the
     // see-through window can join neighboring rows into one box.
     <div
-      {...rowProps}
       data-setting={id}
       data-setting-row=""
       style={{

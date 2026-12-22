@@ -5772,9 +5772,13 @@
 "settingsForgeThisMacRole" = "ten komputer · otwiera, sprawdza i scala pull requesty";
 "settingsForgeTryAgain" = "Spróbuj ponownie";
 "settingsForgeUnreachable" = "Nie udało się połączyć z serwisem %1$@ – spróbuj ponownie.";
+"settingsForkAbout" = "Co ten fork dodaje do aplikacji, za którą podąża.";
 "settingsForkBadge" = "Fork";
+"settingsForkNoMatch" = "Brak pasujących funkcji.";
 "settingsForkStar" = "Oznacz gwiazdką: %1$@";
+"settingsForkStarred" = "Z gwiazdką";
 "settingsForkUnstar" = "Usuń gwiazdkę: %1$@";
+"settingsForkUpstreamBuilt" = "Co zbudowała oryginalna aplikacja";
 "settingsGeneralCustomApi" = "Własne API";
 "settingsGeneralDictation" = "Dyktowanie";
 "settingsGeneralDictationDescription" = "Naciśnij lub przytrzymaj klawisz, aby mówić zamiast pisać; mowę zamienia na tekst %1$@. Po wyłączeniu klawisz i mikrofon zostają dla innych aplikacji.";
@@ -6172,7 +6176,6 @@
 "settingsKnowledgeRefusedClosedTask" = "Nic nie zapisano: zadanie %1$@ jest już zamknięte. Wpisz klucz otwartego zadania w polu „Obowiązuje do zamknięcia zadania” albo wyczyść je, by reguła obowiązywała do jej wycofania.";
 "settingsKnowledgeRefusedNoTask" = "Nic nie zapisano: nie ma zadania %1$@. Wpisz klucz otwartego zadania w polu „Obowiązuje do zamknięcia zadania” albo wyczyść je, by reguła obowiązywała do jej wycofania.";
 "settingsKnowledgeRefusedOther" = "Nic nie zapisano. Spróbuj ponownie, a jeśli znów się nie uda, poproś pierwszego oficera o wprowadzenie zmiany.";
-"settingsKnowledgeResize" = "Zmień rozmiar listy i podglądu";
 "settingsKnowledgeRetire" = "Wycofaj";
 "settingsKnowledgeRetireAsk" = "Wycofać tę regułę? Załoga przestanie ją czytać; jej historia zostaje.";
 "settingsKnowledgeRuleText" = "Reguła (markdown)";
@@ -6241,6 +6244,8 @@
 "settingsLevelsTurnOffLabel" = "Odepnij model %1$@";
 "settingsLevelsUsedAt" = "Obsługuje: %1$@.";
 "settingsLevelsUsedNone" = "Nieużywany. Nigdy nie jest wybierany samoczynnie.";
+"settingsListAskAboutThis" = "Zapytaj o to";
+"settingsListResize" = "Zmień szerokość listy";
 "settingsLiveVoiceActions" = "Działania głosu na żywo";
 "settingsLiveVoiceAddKey" = "Dodaj klucz Gemini";
 "settingsLiveVoiceCannotCall" = "nie obsługuje połączeń";
@@ -6536,14 +6541,13 @@
 "settingsProgramsComputerNotRead" = "Nie udało się odczytać w całości";
 "settingsProgramsComputerUnread" = "Nie udało się odczytać w całości: %1$@";
 "settingsProgramsFailed" = "Nie udało się odczytać listy (%1$@).";
-"settingsProgramsFilter" = "Filtruj programy";
-"settingsProgramsFine" = "Nic do sprawdzenia";
 "settingsProgramsLastRead" = "Ostatni odczyt: %1$@.";
 "settingsProgramsLastRun" = "Ostatnie uruchomienie";
 "settingsProgramsLastSeen" = "Ostatnio widziano: %1$@";
 "settingsProgramsLog" = "Dziennik";
 "settingsProgramsNeverRead" = "Nigdy nie odczytano";
 "settingsProgramsNextRun" = "Następne uruchomienie";
+"settingsProgramsNextToRun" = "Uruchomią się następne";
 "settingsProgramsNoMatch" = "Brak pasujących programów.";
 "settingsProgramsNoneListed" = "Na liście nie ma programów.";
 "settingsProgramsNotReadYet" = "Jeszcze nie odczytano";

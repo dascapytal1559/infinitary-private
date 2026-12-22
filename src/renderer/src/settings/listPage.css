@@ -1,0 +1,374 @@
+/* A list page (ListPage.tsx; design skill components/core/ListPage.prompt.md):
+   the list on the card's own ground, the open entry on --bg-1 beside it, each
+   scrolling on its own under a head that stays. */
+[data-list-page] {
+  /* The ground the rows scroll over and the group heads cover, never see-through. */
+  --list-ground: var(--settings-solid-bg-2, var(--bg-2));
+  --list-look: var(--warn);
+  display: grid;
+  grid-template-columns: var(--list-width) 0 minmax(0, 1fr);
+  height: calc(100cqh - 56px);
+  min-height: 320px;
+  border-inline-start: 1px solid var(--line-1);
+  color: var(--fg-1);
+  font-size: var(--text-base);
+  line-height: 20px;
+}
+/* --warn is 2.9:1 as words on the light ground; this holds 4.5:1 on every ground here. */
+[data-theme="light"] [data-list-page] {
+  --list-look: color-mix(in srgb, var(--warn) 60%, var(--fg-1));
+}
+[data-settings-whole-window] [data-list-page] {
+  --list-ground: var(--settings-solid-bg-1, var(--bg-1));
+}
+/* First in its section, the page fills the card from its title bar to its
+   edges: it takes back the screen's 12px and the column's 8px over it, the
+   column's 48px under it, its gutter and what a window wider than the column
+   leaves beside that (SettingsScreen.tsx), and half the gap to the tabs. */
+[data-settings-section]:first-child > [data-list-page]:first-child {
+  height: calc(100cqh + 12px);
+  margin-block: -20px -48px;
+  margin-inline: -16px calc(-20px - max(0px, (100cqw - var(--settings-column)) / 2));
+}
+[data-list-page][data-narrow] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-list-pane] {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+[data-list-page]:not([data-narrow]) > [data-list-pane] {
+  border-inline-end: 1px solid var(--line-1);
+}
+[data-settings-whole-window] [data-list-pane] {
+  background: var(--bg-1);
+}
+[data-list-head] {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 10px var(--space-2);
+}
+[data-list-head] input::placeholder {
+  color: var(--fg-2);
+}
+[data-list-action] {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+}
+/* The ring on the control that asked, once the answer takes longer than an instant. */
+[data-list-action]::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 2px solid transparent;
+  border-top-color: var(--accent);
+  border-radius: 9px;
+  opacity: 0;
+  pointer-events: none;
+}
+[data-list-action][data-busy]::after {
+  opacity: 1;
+  transition: opacity 0ms 100ms;
+  animation: fm-list-ring 900ms linear infinite;
+}
+@keyframes fm-list-ring {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-list-action][data-busy]::after {
+    border-color: var(--accent);
+    animation: fm-list-ring-breathes 1600ms ease-in-out 100ms infinite;
+  }
+  @keyframes fm-list-ring-breathes {
+    50% {
+      opacity: 0.3;
+    }
+  }
+}
+[data-list-status] {
+  flex: none;
+  padding: 0 var(--space-4);
+  font-size: var(--text-sm);
+  line-height: 17px;
+  color: var(--fg-1);
+}
+[data-list-status]:not(:empty) {
+  padding-bottom: 6px;
+}
+[data-list-scroll] {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--space-2) 10px;
+  /* A row scrolled into sight stops under its group's head. */
+  scroll-padding-block: 30px 10px;
+}
+[data-list-held] {
+  opacity: 0.45;
+  transition: opacity var(--dur-fast) var(--ease-out) 100ms;
+}
+
+[data-list-page] ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+[data-list-group-head] {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 5px var(--space-2) 4px;
+  background: var(--list-ground);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--fg-2);
+}
+[data-list-count] {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+[data-list-row] {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 30px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--fg-1);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+[data-list-row]:has([data-list-line]) {
+  padding-block: 5px;
+}
+[data-list-row]:hover {
+  background: var(--bg-3);
+}
+[data-list-row][data-quiet] {
+  color: var(--fg-2);
+}
+[data-list-row][aria-current] {
+  background: var(--accent-dim);
+}
+/* The list's own edges cut what stands outside a row, the ring included. */
+[data-list-row]:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+[data-list-words] {
+  flex: 1;
+  min-width: 0;
+}
+:is([data-list-name], [data-list-line]) {
+  display: block;
+  overflow: hidden;
+  /* Each side reads from the list's own edge, whatever way its words run.
+     Chromium knows only the prefixed value. */
+  text-align: -webkit-match-parent;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-list-row][aria-current] [data-list-name] {
+  font-weight: 500;
+}
+[data-list-line] {
+  font-size: var(--text-sm);
+  line-height: 17px;
+  color: var(--fg-2);
+}
+[data-list-line="look"] {
+  color: var(--list-look);
+}
+[data-list-end] {
+  flex: none;
+  display: inline-flex;
+  color: var(--accent);
+}
+[data-list-mark] {
+  flex: none;
+  box-sizing: border-box;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+[data-list-mark="on"] {
+  background: var(--accent);
+}
+[data-list-mark="off"] {
+  border: 1.5px solid var(--idle);
+}
+[data-list-mark="look"] {
+  border-radius: 1.5px;
+  background: var(--warn);
+  transform: rotate(45deg);
+}
+[data-list-empty] {
+  margin: 0;
+  padding: var(--space-2);
+  color: var(--fg-2);
+}
+
+[data-list-entry] {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg-1);
+  container-type: inline-size;
+}
+[data-settings-whole-window] [data-list-entry] {
+  background: transparent;
+}
+[data-list-entry-body] {
+  padding: 18px var(--space-5) 28px;
+}
+[data-list-page] :is(h2, h3) {
+  margin: 0;
+  font-weight: 500;
+}
+[data-list-page] h3 {
+  margin-block: 20px var(--space-1);
+  font-size: var(--text-sm);
+  line-height: 20px;
+  color: var(--fg-2);
+}
+:where([data-list-page]) p {
+  max-width: 66ch;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+[data-list-overview] h2 {
+  font-size: var(--text-xl);
+  line-height: 34px;
+  letter-spacing: var(--tracking-display);
+}
+[data-list-overview] p {
+  margin-top: var(--space-1);
+  color: var(--fg-2);
+}
+/* An overview's rows line their words up with its title. */
+[data-list-entry-body] > [data-list-overview] ul {
+  margin-inline: calc(-1 * var(--space-2));
+}
+/* In the list, on a page too narrow for both sides, under every group. */
+[data-list-scroll] > [data-list-overview] {
+  margin-top: var(--space-4);
+  padding: var(--space-4) var(--space-2) 0;
+  border-top: 1px solid var(--line-1);
+}
+[data-list-scroll] > [data-list-overview] ul {
+  margin-inline: calc(-1 * var(--space-2));
+}
+
+[data-entry-head] {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+[data-entry-head] > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+[data-entry-head] h2 {
+  font-size: 18px;
+  line-height: 26px;
+  text-align: -webkit-match-parent;
+  overflow-wrap: anywhere;
+}
+[data-entry-state] {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin-top: 2px;
+  font-size: var(--text-sm);
+  color: var(--fg-2);
+}
+/* The mark sits on the middle of the small letters beside it. */
+[data-entry-state] [data-list-mark] {
+  position: relative;
+  top: -1px;
+}
+[data-entry-actions] {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+}
+[data-entry-actions] > button {
+  min-height: 30px;
+}
+/* The last action's own words or mark end on the entry's edge, not its unseen box. */
+[data-entry-actions]:has(> [data-entry-ask]:last-child) {
+  margin-inline-end: calc(-1 * var(--space-3) - 1px);
+}
+[data-entry-actions]:has(> [data-fork-star]:last-child) {
+  margin-inline-end: -8px;
+}
+@container (max-width: 460px) {
+  [data-entry-head] {
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  [data-entry-actions] {
+    flex-wrap: wrap;
+    margin-inline-start: calc(-1 * var(--space-3) - 1px);
+  }
+}
+[data-entry-warn] {
+  max-width: none;
+  margin-top: 14px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: 8px;
+  background: var(--warn-dim);
+  color: var(--list-look);
+}
+[data-entry-words] {
+  margin-top: 14px;
+}
+h3 + [data-entry-words] {
+  margin-top: 0;
+}
+[data-entry-facts] {
+  display: grid;
+  grid-template-columns: minmax(88px, max-content) minmax(0, 1fr);
+  gap: 6px var(--space-4);
+  align-items: baseline;
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-1);
+  font-size: var(--text-sm);
+  line-height: 19px;
+}
+[data-entry-facts] dt {
+  color: var(--fg-2);
+}
+[data-entry-facts] dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  user-select: text;
+}
+[data-entry-facts] dd[data-mono] {
+  font-family: var(--font-mono);
+}
+[dir="rtl"] [data-list-back] svg {
+  transform: scaleX(-1);
+}

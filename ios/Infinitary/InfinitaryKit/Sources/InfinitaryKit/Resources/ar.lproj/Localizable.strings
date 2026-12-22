@@ -5772,9 +5772,13 @@
 "settingsForgeThisMacRole" = "هذا الحاسوب · يفتح طلبات السحب ويفحصها ويدمجها";
 "settingsForgeTryAgain" = "المحاولة مجددًا";
 "settingsForgeUnreachable" = "تعذّر الوصول إلى %1$@ - حاول مجددًا.";
+"settingsForkAbout" = "ما يضيفه هذا الفورك إلى التطبيق الذي يتبعه.";
 "settingsForkBadge" = "فورك";
+"settingsForkNoMatch" = "لا توجد ميزات مطابقة.";
 "settingsForkStar" = "تمييز %1$@ بنجمة";
+"settingsForkStarred" = "المميزة بنجمة";
 "settingsForkUnstar" = "إزالة النجمة من %1$@";
+"settingsForkUpstreamBuilt" = "ما بناه التطبيق الأصلي";
 "settingsGeneralCustomApi" = "واجهة API مخصصة";
 "settingsGeneralDictation" = "الإملاء";
 "settingsGeneralDictationDescription" = "اضغط المفتاح أو اضغط عليه مطولًا لتتحدث بدل الكتابة، ويُحوَّل كلامك إلى نص على %1$@. الإيقاف يترك المفتاح والميكروفون للتطبيقات الأخرى.";
@@ -6172,7 +6176,6 @@
 "settingsKnowledgeRefusedClosedTask" = "لم يُحفظ شيء: المهمة %1$@ مغلقة بالفعل. اكتب مهمة مفتوحة في «الإبقاء حتى تُغلق المهمة»، أو أفرغ الحقل لتبقى القاعدة حتى توقفها.";
 "settingsKnowledgeRefusedNoTask" = "لم يُحفظ شيء: لا توجد مهمة %1$@. اكتب مهمة مفتوحة في «الإبقاء حتى تُغلق المهمة»، أو أفرغ الحقل لتبقى القاعدة حتى توقفها.";
 "settingsKnowledgeRefusedOther" = "لم يُحفظ شيء. حاول مرة أخرى، وإن فشل ذلك مجددًا فاطلب من نائب القبطان إجراء التغيير.";
-"settingsKnowledgeResize" = "تغيير حجم القائمة والتفاصيل";
 "settingsKnowledgeRetire" = "إيقاف";
 "settingsKnowledgeRetireAsk" = "إيقاف هذه القاعدة؟ يتوقف الطاقم عن قراءتها ويبقى سجلها.";
 "settingsKnowledgeRuleText" = "القاعدة (ماركداون)";
@@ -6241,6 +6244,8 @@
 "settingsLevelsTurnOffLabel" = "إلغاء تثبيت %1$@";
 "settingsLevelsUsedAt" = "يتولى %1$@.";
 "settingsLevelsUsedNone" = "غير مستخدم. لا يُختار أبدًا من تلقاء نفسه.";
+"settingsListAskAboutThis" = "السؤال عن هذا";
+"settingsListResize" = "تغيير عرض القائمة";
 "settingsLiveVoiceActions" = "إجراءات الصوت المباشر";
 "settingsLiveVoiceAddKey" = "إضافة مفتاح Gemini";
 "settingsLiveVoiceCannotCall" = "لا يستطيع إجراء مكالمة";
@@ -6536,14 +6541,13 @@
 "settingsProgramsComputerNotRead" = "تعذّرت قراءته بالكامل";
 "settingsProgramsComputerUnread" = "تعذّرت قراءته بالكامل: %1$@";
 "settingsProgramsFailed" = "تعذّرت قراءة القائمة في %1$@.";
-"settingsProgramsFilter" = "تصفية البرامج";
-"settingsProgramsFine" = "لا شيء يحتاج إلى نظر";
 "settingsProgramsLastRead" = "آخر قراءة %1$@.";
 "settingsProgramsLastRun" = "آخر تشغيل";
 "settingsProgramsLastSeen" = "آخر ظهور %1$@";
 "settingsProgramsLog" = "السجل";
 "settingsProgramsNeverRead" = "لم يُقرأ قط";
 "settingsProgramsNextRun" = "التشغيل التالي";
+"settingsProgramsNextToRun" = "التالية في التشغيل";
 "settingsProgramsNoMatch" = "لا توجد برامج مطابقة.";
 "settingsProgramsNoneListed" = "لا توجد برامج في القائمة.";
 "settingsProgramsNotReadYet" = "لم تُقرأ بعد";

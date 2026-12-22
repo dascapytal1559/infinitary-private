@@ -1014,9 +1014,21 @@
   "settingsForgeThisMacRole": "máy tính này · mở, kiểm tra và gộp pull request",
   "settingsForgeTryAgain": "Thử lại",
   "settingsForgeUnreachable": "Không thể liên lạc với {host} — hãy thử lại.",
+  "settingsForkAbout": "Những gì bản fork này thêm vào ứng dụng gốc.",
   "settingsForkBadge": "Fork",
+  "settingsForkCount": {
+    "plural": "count",
+    "other": "{count} tính năng"
+  },
+  "settingsForkFind": {
+    "plural": "count",
+    "other": "Tìm trong {count} tính năng"
+  },
+  "settingsForkNoMatch": "Không có tính năng nào phù hợp.",
   "settingsForkStar": "Gắn sao cho {name}",
+  "settingsForkStarred": "Đã gắn sao",
   "settingsForkUnstar": "Bỏ gắn sao {name}",
+  "settingsForkUpstreamBuilt": "Những gì ứng dụng gốc đã làm",
   "settingsGeneralCustomApi": "API tùy chỉnh",
   "settingsGeneralDictation": "Đọc chính tả",
   "settingsGeneralDictationDescription": "Nhấn hoặc giữ phím để nói thay vì gõ, được chuyển thành chữ trên {place}. Khi tắt, phím và micrô được dành cho các ứng dụng khác.",
@@ -1474,7 +1486,6 @@
   "settingsKnowledgeRefusedClosedTask": "Chưa lưu gì: tác vụ {task} đã đóng. Hãy nhập một tác vụ đang mở vào “Giữ đến khi tác vụ đóng”, hoặc để trống ô đó để giữ quy tắc cho đến khi bạn ngừng dùng nó.",
   "settingsKnowledgeRefusedNoTask": "Chưa lưu gì: không có tác vụ {task}. Hãy nhập một tác vụ đang mở vào “Giữ đến khi tác vụ đóng”, hoặc để trống ô đó để giữ quy tắc cho đến khi bạn ngừng dùng nó.",
   "settingsKnowledgeRefusedOther": "Chưa lưu gì. Hãy thử lại, và nếu vẫn không được, hãy nhờ thuyền phó của bạn thực hiện thay đổi.",
-  "settingsKnowledgeResize": "Đổi kích thước danh sách và khung chi tiết",
   "settingsKnowledgeRetire": "Ngừng",
   "settingsKnowledgeRetireAsk": "Ngừng quy tắc này? Phi hành đoàn sẽ không đọc nữa; lịch sử vẫn còn.",
   "settingsKnowledgeRuleText": "Quy tắc (markdown)",
@@ -1543,6 +1554,8 @@
   "settingsLevelsTurnOffLabel": "Bỏ ghim {model}",
   "settingsLevelsUsedAt": "Đang dùng cho {levels}.",
   "settingsLevelsUsedNone": "Không dùng. Mô hình này không bao giờ tự động được chọn.",
+  "settingsListAskAboutThis": "Hỏi về mục này",
+  "settingsListResize": "Đổi độ rộng danh sách",
   "settingsLiveVoiceActions": "Thao tác với giọng nói trực tiếp",
   "settingsLiveVoiceAddKey": "Thêm khóa Gemini",
   "settingsLiveVoiceCannotCall": "không thể giữ cuộc gọi",
@@ -1857,24 +1870,31 @@
   "settingsProgramsCommand": "Lệnh được chạy",
   "settingsProgramsComputerNotRead": "Không thể đọc đầy đủ",
   "settingsProgramsComputerUnread": "Không thể đọc đầy đủ: {why}",
+  "settingsProgramsCount": {
+    "plural": "count",
+    "other": "{count} chương trình"
+  },
   "settingsProgramsFailed": "Không thể đọc danh sách lúc {time}.",
-  "settingsProgramsFilter": "Lọc chương trình",
   "settingsProgramsFind": {
     "plural": "count",
     "other": "Tìm trong {count} chương trình"
   },
-  "settingsProgramsFine": "Không có gì cần xem",
   "settingsProgramsLastRead": "Đọc lần cuối {age}.",
   "settingsProgramsLastRun": "Lần chạy gần nhất",
   "settingsProgramsLastSeen": "Thấy lần cuối: {time}",
   "settingsProgramsLog": "Nhật ký",
   "settingsProgramsNeverRead": "Chưa từng đọc",
   "settingsProgramsNextRun": "Lần chạy tiếp theo",
+  "settingsProgramsNextToRun": "Sắp chạy",
   "settingsProgramsNoMatch": "Không có chương trình nào phù hợp.",
   "settingsProgramsNoneListed": "Danh sách không có chương trình nào.",
   "settingsProgramsNotReadYet": "Chưa đọc",
   "settingsProgramsNotRunning": "Không chạy",
   "settingsProgramsNothingToLookAt": "không có gì cần xem",
+  "settingsProgramsOnComputers": {
+    "plural": "count",
+    "other": "Trên {count} máy tính."
+  },
   "settingsProgramsParts": "Các phần",
   "settingsProgramsProject": "Dự án",
   "settingsProgramsPurpose": "Dùng để làm gì",
