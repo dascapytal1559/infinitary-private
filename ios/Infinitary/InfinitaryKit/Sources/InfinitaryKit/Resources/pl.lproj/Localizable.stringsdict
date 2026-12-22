@@ -6263,6 +6263,66 @@
       <string>%1$ld nowego commita w main</string>
     </dict>
   </dict>
+  <key>updateProgramsAvailable</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld aktualizacja programu jest dostępna</string>
+      <key>few</key>
+      <string>%1$ld aktualizacje programów są dostępne</string>
+      <key>many</key>
+      <string>%1$ld aktualizacji programów jest dostępnych</string>
+      <key>other</key>
+      <string>%1$ld aktualizacji programu jest dostępne</string>
+    </dict>
+  </dict>
+  <key>updateProgramsCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld aktualizacja programu</string>
+      <key>few</key>
+      <string>%1$ld aktualizacje programów</string>
+      <key>many</key>
+      <string>%1$ld aktualizacji programów</string>
+      <key>other</key>
+      <string>%1$ld aktualizacji programu</string>
+    </dict>
+  </dict>
+  <key>updateProgramsTitle</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Zaktualizować %1$ld komputer?</string>
+      <key>few</key>
+      <string>Zaktualizować %1$ld komputery?</string>
+      <key>many</key>
+      <string>Zaktualizować %1$ld komputerów?</string>
+      <key>other</key>
+      <string>Zaktualizować %1$ld komputera?</string>
+    </dict>
+  </dict>
   <key>updateSourceAvailable</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

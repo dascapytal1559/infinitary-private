@@ -1914,6 +1914,8 @@
     <string name="commandUpdatesCheckWords">actualizar, versión, lanzamiento, nueva</string>
     <string name="commandUpdatesLater">Actualizar más tarde</string>
     <string name="commandUpdatesLaterWords">actualizar, después, cancelar, guardando, trabajo</string>
+    <string name="commandUpdatesPrograms">Mostrar actualizaciones de programas</string>
+    <string name="commandUpdatesProgramsWords">actualizar, programas, Claude Code, Codex, Antigravity</string>
     <string name="commandUpdatesShow">Mostrar la actualización disponible</string>
     <string name="commandUpdatesShowWords">actualizar, reiniciar, estable, alfa</string>
     <string name="commandUsageUnit">Cambiar las unidades de Uso</string>
@@ -5608,6 +5610,7 @@
     <string name="refuseNoOtherCardIsNew">No hay otra tarjeta nueva</string>
     <string name="refuseNoPageToPointAt">No se muestra ninguna página que señalar</string>
     <string name="refuseNoPictureIsOpen">Abre primero una imagen o un archivo de una tarjeta</string>
+    <string name="refuseNoProgramUpdateIsAvailable">No hay ninguna actualización de programa disponible.</string>
     <string name="refuseNoReleaseNotesYet">Aún no hay notas de la versión</string>
     <string name="refuseNoUpdateIsAvailable">No hay ninguna actualización disponible</string>
     <string name="refuseNoUpdateIsSavingWorkNow">Ninguna actualización está guardando trabajo ahora</string>
@@ -9948,6 +9951,39 @@
     <string name="updatePasswordFreeLine">En una computadora sin pantalla, ejecuta esto una vez para actualizar sin contraseña:</string>
     <string name="updatePasswordFreeOn">Las actualizaciones se instalan sin contraseña. Esta cuenta puede ejecutar el actualizador propio de Infinitary, que solo instala un paquete más nuevo publicado por Infinitary.</string>
     <string name="updatePasswordFreeTurnOff">Desactivar</string>
+    <string name="updateProgramsAt">%1$s %2$s</string>
+    <plurals name="updateProgramsAvailable">
+        <item quantity="one">%1$s actualización de programa disponible</item>
+        <item quantity="many">%1$s de actualizaciones de programas disponibles</item>
+        <item quantity="other">%1$s actualizaciones de programas disponibles</item>
+    </plurals>
+    <string name="updateProgramsBelow">%2$s %3$s → %1$s o posterior</string>
+    <string name="updateProgramsComputer">Computadora</string>
+    <plurals name="updateProgramsCount">
+        <item quantity="one">%1$s actualización de programa</item>
+        <item quantity="many">%1$s de actualizaciones de programas</item>
+        <item quantity="other">%1$s actualizaciones de programas</item>
+    </plurals>
+    <string name="updateProgramsFailed">Su actualizador no terminó</string>
+    <string name="updateProgramsMoved">Ahora se ejecuta allí otra copia, así que no se actualizó nada</string>
+    <string name="updateProgramsNeedsInfinitary">Primero actualiza Infinitary allí</string>
+    <string name="updateProgramsNewer">%1$s %3$s → %2$s</string>
+    <string name="updateProgramsNotNow">Ahora no</string>
+    <string name="updateProgramsOutOfReach">Esa computadora quedó fuera de alcance</string>
+    <string name="updateProgramsPrograms">Programas</string>
+    <string name="updateProgramsRowCurrent">Todos los programas que usa la tripulación están al día.</string>
+    <string name="updateProgramsRowNone">Ninguna computadora tiene instalado Claude Code, Antigravity CLI ni Codex CLI.</string>
+    <string name="updateProgramsRowTitle">Programas que usa la tripulación</string>
+    <plurals name="updateProgramsTitle">
+        <item quantity="one">¿Actualizar %1$s computadora?</item>
+        <item quantity="many">¿Actualizar %1$s de computadoras?</item>
+        <item quantity="other">¿Actualizar %1$s computadoras?</item>
+    </plurals>
+    <string name="updateProgramsUnchanged">Su actualizador terminó y dejó %1$s</string>
+    <string name="updateProgramsUpdate">Actualizar</string>
+    <string name="updateProgramsUpdated">Actualizado a %1$s</string>
+    <string name="updateProgramsUpdating">Actualizando…</string>
+    <string name="updateProgramsWaiting">Esperando a que terminen sus sesiones</string>
     <string name="updateRootAllowFailed">Infinitary no pudo activar las actualizaciones sin contraseña, así que no se instaló nada.</string>
     <string name="updateRootAsksAgain">Esta computadora vuelve a pedir tu contraseña para las actualizaciones, así que no se instaló nada. Instala de nuevo para que te la pida.</string>
     <string name="updateRootForeignRule">Otra regla de sudo ya tiene el nombre que Infinitary da a la suya, así que Infinitary la dejó como está y no instaló nada.</string>

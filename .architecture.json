@@ -104,7 +104,7 @@
     },
     {
       "name": "Codex client",
-      "about": "The Codex CLI the person installed, used only for saved resets"
+      "about": "The Codex CLI the person installed, used for saved resets and updated on request"
     },
     {
       "name": "GitHub, GitLab and Bitbucket",
@@ -266,12 +266,12 @@
     {
       "from": "core",
       "to": "Claude client",
-      "why": "runs Claude sessions and sign-ins"
+      "why": "runs Claude sessions, sign-ins and its updater"
     },
     {
       "from": "core",
       "to": "Codex client",
-      "why": "uses a saved reset and signs Codex in for it"
+      "why": "uses a saved reset, signs Codex in for it and runs its updater"
     },
     {
       "from": "core",
@@ -291,7 +291,7 @@
     {
       "from": "core",
       "to": "release feeds",
-      "why": "checks for new versions"
+      "why": "checks for new versions of the app and the crew's programs"
     },
     {
       "from": "core",

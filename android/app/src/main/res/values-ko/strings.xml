@@ -1756,6 +1756,8 @@
     <string name="commandUpdatesCheckWords">업데이트, 버전, 릴리스, 새로운</string>
     <string name="commandUpdatesLater">나중에 업데이트</string>
     <string name="commandUpdatesLaterWords">업데이트, 나중에, 취소, 저장, 작업</string>
+    <string name="commandUpdatesPrograms">프로그램 업데이트 보기</string>
+    <string name="commandUpdatesProgramsWords">업데이트, 프로그램, Claude Code, Codex, Antigravity</string>
     <string name="commandUpdatesShow">사용 가능한 업데이트 보기</string>
     <string name="commandUpdatesShowWords">업데이트, 다시 시작, 안정, 알파</string>
     <string name="commandUsageUnit">사용량 단위 바꾸기</string>
@@ -5198,6 +5200,7 @@
     <string name="refuseNoOtherCardIsNew">다른 새 카드가 없어요</string>
     <string name="refuseNoPageToPointAt">가리킬 페이지가 표시되어 있지 않아요</string>
     <string name="refuseNoPictureIsOpen">먼저 카드의 사진이나 파일을 여세요</string>
+    <string name="refuseNoProgramUpdateIsAvailable">사용할 수 있는 프로그램 업데이트가 없습니다.</string>
     <string name="refuseNoReleaseNotesYet">아직 릴리스 노트가 없어요</string>
     <string name="refuseNoUpdateIsAvailable">사용 가능한 업데이트가 없어요</string>
     <string name="refuseNoUpdateIsSavingWorkNow">지금 작업을 저장 중인 업데이트가 없어요</string>
@@ -9322,6 +9325,33 @@
     <string name="updatePasswordFreeLine">화면이 없는 컴퓨터에서는 이것을 한 번 실행하면 암호 없이 업데이트할 수 있어요:</string>
     <string name="updatePasswordFreeOn">업데이트를 암호 없이 설치해요. 이 계정은 Infinitary 자체 업데이터를 실행할 수 있고, 업데이터는 Infinitary가 공개한 더 새로운 패키지만 설치해요.</string>
     <string name="updatePasswordFreeTurnOff">끄기</string>
+    <string name="updateProgramsAt">%1$s %2$s</string>
+    <plurals name="updateProgramsAvailable">
+        <item quantity="other">프로그램 업데이트 %1$s개 있음</item>
+    </plurals>
+    <string name="updateProgramsBelow">%2$s %3$s → %1$s 이상</string>
+    <string name="updateProgramsComputer">컴퓨터</string>
+    <plurals name="updateProgramsCount">
+        <item quantity="other">프로그램 업데이트 %1$s개</item>
+    </plurals>
+    <string name="updateProgramsFailed">업데이트 프로그램이 끝나지 않았습니다</string>
+    <string name="updateProgramsMoved">그곳에서 다른 사본이 실행 중이어서 아무것도 업데이트하지 않았습니다</string>
+    <string name="updateProgramsNeedsInfinitary">먼저 그곳의 Infinitary를 업데이트하세요</string>
+    <string name="updateProgramsNewer">%1$s %3$s → %2$s</string>
+    <string name="updateProgramsNotNow">나중에</string>
+    <string name="updateProgramsOutOfReach">그 컴퓨터에 연결할 수 없게 되었습니다</string>
+    <string name="updateProgramsPrograms">프로그램</string>
+    <string name="updateProgramsRowCurrent">선원들이 쓰는 프로그램이 모두 최신입니다.</string>
+    <string name="updateProgramsRowNone">Claude Code, Antigravity CLI, Codex CLI가 설치된 컴퓨터가 없습니다.</string>
+    <string name="updateProgramsRowTitle">선원들이 쓰는 프로그램</string>
+    <plurals name="updateProgramsTitle">
+        <item quantity="other">컴퓨터 %1$s대를 업데이트할까요?</item>
+    </plurals>
+    <string name="updateProgramsUnchanged">업데이트 프로그램이 끝났지만 %1$s 그대로입니다</string>
+    <string name="updateProgramsUpdate">업데이트</string>
+    <string name="updateProgramsUpdated">%1$s(으)로 업데이트됨</string>
+    <string name="updateProgramsUpdating">업데이트 중…</string>
+    <string name="updateProgramsWaiting">세션이 끝나기를 기다리는 중</string>
     <string name="updateRootAllowFailed">암호 없는 업데이트를 켜지 못해서 아무것도 설치하지 않았어요.</string>
     <string name="updateRootAsksAgain">이 컴퓨터가 업데이트할 때 다시 암호를 요청해서 아무것도 설치하지 않았어요. 다시 설치하면 암호를 물어봐요.</string>
     <string name="updateRootForeignRule">Infinitary가 자기 규칙에 붙이는 이름의 sudo 규칙이 이미 있어서, 그대로 두고 아무것도 설치하지 않았어요.</string>

@@ -98,6 +98,7 @@ import { startLocalYes } from "./policy/localYesWiring";
 import type { ManagedPolicyOwner } from "./policy/managedPolicy";
 import { ShellPreferencesService } from "./preferences/shellPreferences";
 import { programsListAt } from "./programs/programsList";
+import { homeProgramUpdates } from "./programUpdates/homeProgramUpdates";
 import { listPanelFolders } from "./projectFiles/panelFolders";
 import { listRunbookFolders } from "./projectFiles/runbookFolders";
 import { type BudgetCopy, budgetCopiesOf, withBudgetRows } from "./quota/budgetRows";
@@ -642,6 +643,13 @@ export async function createServices(
     });
   taskFacts.cost = usage.taskCostOf;
   const homeName = (): string => devices.names.own() ?? sourceComputer;
+  const programUpdates = homeProgramUpdates({
+    homeName,
+    devices: () => devices.list(),
+    work: workDevices,
+    vault,
+    releasesOrigin: standIns.programReleasesUrl,
+  });
   const sourceLocation = {
     isPackaged: host.app.packaged,
     resourcesPath: host.app.resourcesDir,
@@ -1733,6 +1741,7 @@ export async function createServices(
     stopPhoneDoor: homeDevices.stopPhoneDoor,
     stopCrewWatch: homeDevices.stopCrewWatch,
     tailscale,
+    programUpdates,
     privacyWatch: homeDevices.privacyWatch,
     freezeRecorder,
     sshConnections,

@@ -253,6 +253,8 @@
   "commandUpdatesCheckWords": "更新, 版本, 发布, 新版",
   "commandUpdatesLater": "稍后更新",
   "commandUpdatesLaterWords": "更新, 稍后, 取消, 保存, 工作",
+  "commandUpdatesPrograms": "显示软件更新",
+  "commandUpdatesProgramsWords": "更新, 软件, Claude Code, Codex, Antigravity",
   "commandUpdatesShow": "显示可用的更新",
   "commandUpdatesShowWords": "更新, 重启, 稳定版, 测试版",
   "commandUsageUnit": "切换用量单位",

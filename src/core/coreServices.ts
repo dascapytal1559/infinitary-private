@@ -91,6 +91,7 @@ import type { ManagedPolicyOwner } from "./policy/managedPolicy";
 import type { ShellPreferencesService } from "./preferences/shellPreferences";
 import type { AppDataWatch } from "./privacy/appDataWatch";
 import type { ProgramsList } from "./programs/programsList";
+import type { ProgramUpdates } from "./programUpdates/programUpdates";
 import type { ProjectFileRules } from "./projectFiles/projectFileRules";
 import type { QuotaService } from "./quota/quotaService";
 import type { ModelSlots } from "./routing/modelSlots";
@@ -358,6 +359,8 @@ export type CoreServices = {
   /** This computer's Bonjour announcement to a phone on its list; stopped at dispose. */
   homeAnnouncement: HomeAnnouncement;
   tailscale: TailscaleService;
+  /** The programs the crew runs on every computer and their updates (`programUpdates.ts`). */
+  programUpdates: ProgramUpdates;
   /** The door a phone signed in over SSH asks for a link at; closed at dispose. */
   stopPhoneDoor: () => void;
   /** The crew memory watch the heavy-run line reads on Linux (docs/helper.md); stopped at dispose. */

@@ -1835,6 +1835,8 @@
     <string name="commandUpdatesCheckWords">Update, Aktualisierung, Version, neu</string>
     <string name="commandUpdatesLater">Später aktualisieren</string>
     <string name="commandUpdatesLaterWords">Update, später, abbrechen, sichern, Arbeit</string>
+    <string name="commandUpdatesPrograms">Programm-Updates anzeigen</string>
+    <string name="commandUpdatesProgramsWords">Update, Programme, Claude Code, Codex, Antigravity</string>
     <string name="commandUpdatesShow">Verfügbares Update anzeigen</string>
     <string name="commandUpdatesShowWords">Update, Aktualisierung, neu starten, stabil, Alpha</string>
     <string name="commandUsageUnit">Einheit der Nutzung wechseln</string>
@@ -5403,6 +5405,7 @@
     <string name="refuseNoOtherCardIsNew">Keine andere Karte ist neu</string>
     <string name="refuseNoPageToPointAt">Es wird keine Seite angezeigt, auf die du zeigen kannst</string>
     <string name="refuseNoPictureIsOpen">Öffne zuerst ein Bild oder eine Datei in einer Karte</string>
+    <string name="refuseNoProgramUpdateIsAvailable">Es ist kein Programm-Update verfügbar.</string>
     <string name="refuseNoReleaseNotesYet">Noch keine Versionshinweise</string>
     <string name="refuseNoUpdateIsAvailable">Kein Update verfügbar</string>
     <string name="refuseNoUpdateIsSavingWorkNow">Gerade sichert kein Update Arbeit</string>
@@ -9635,6 +9638,36 @@
     <string name="updatePasswordFreeLine">Auf einem Computer ohne Bildschirm führe dies einmal aus, um ohne Passwort zu aktualisieren:</string>
     <string name="updatePasswordFreeOn">Updates werden ohne Passwort installiert. Dieses Konto darf Infinitarys eigenen Updater ausführen, der nur ein neueres, von Infinitary veröffentlichtes Paket installiert.</string>
     <string name="updatePasswordFreeTurnOff">Ausschalten</string>
+    <string name="updateProgramsAt">%1$s %2$s</string>
+    <plurals name="updateProgramsAvailable">
+        <item quantity="one">%1$s Programm-Update verfügbar</item>
+        <item quantity="other">%1$s Programm-Updates verfügbar</item>
+    </plurals>
+    <string name="updateProgramsBelow">%2$s %3$s → %1$s oder neuer</string>
+    <string name="updateProgramsComputer">Computer</string>
+    <plurals name="updateProgramsCount">
+        <item quantity="one">%1$s Programm-Update</item>
+        <item quantity="other">%1$s Programm-Updates</item>
+    </plurals>
+    <string name="updateProgramsFailed">Sein Updater ist nicht fertig geworden</string>
+    <string name="updateProgramsMoved">Dort läuft jetzt eine andere Kopie, daher wurde nichts aktualisiert</string>
+    <string name="updateProgramsNeedsInfinitary">Aktualisieren Sie dort zuerst Infinitary</string>
+    <string name="updateProgramsNewer">%1$s %3$s → %2$s</string>
+    <string name="updateProgramsNotNow">Nicht jetzt</string>
+    <string name="updateProgramsOutOfReach">Dieser Computer ist nicht mehr erreichbar</string>
+    <string name="updateProgramsPrograms">Programme</string>
+    <string name="updateProgramsRowCurrent">Alle Programme der Crew sind aktuell.</string>
+    <string name="updateProgramsRowNone">Auf keinem Computer ist Claude Code, Antigravity CLI oder Codex CLI installiert.</string>
+    <string name="updateProgramsRowTitle">Programme der Crew</string>
+    <plurals name="updateProgramsTitle">
+        <item quantity="one">%1$s Computer aktualisieren?</item>
+        <item quantity="other">%1$s Computer aktualisieren?</item>
+    </plurals>
+    <string name="updateProgramsUnchanged">Sein Updater ist fertig und hat %1$s belassen</string>
+    <string name="updateProgramsUpdate">Aktualisieren</string>
+    <string name="updateProgramsUpdated">Auf %1$s aktualisiert</string>
+    <string name="updateProgramsUpdating">Wird aktualisiert…</string>
+    <string name="updateProgramsWaiting">Wartet, bis seine Sitzungen enden</string>
     <string name="updateRootAllowFailed">Infinitary konnte Updates ohne Passwort nicht einschalten, daher wurde nichts installiert.</string>
     <string name="updateRootAsksAgain">Dieser Computer fragt bei Updates wieder nach deinem Passwort, daher wurde nichts installiert. Installiere erneut, um gefragt zu werden.</string>
     <string name="updateRootForeignRule">Eine andere sudo-Regel trägt schon den Namen, den Infinitary seiner eigenen gibt. Infinitary hat sie gelassen, wie sie ist, und nichts installiert.</string>

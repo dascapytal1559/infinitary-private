@@ -82254,6 +82254,284 @@
         ]
       }
     },
+    "inf:program-updates:status": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "computers": {
+            "maxItems": 256,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "deviceId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "needsInfinitary": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "programs": {
+                  "maxItems": 16,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "program": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "version": {
+                        "type": "string",
+                        "pattern": "^\\d{1,9}\\.\\d{1,9}\\.\\d{1,9}$"
+                      },
+                      "newest": {
+                        "type": "string",
+                        "pattern": "^\\d{1,9}\\.\\d{1,9}\\.\\d{1,9}$"
+                      },
+                      "minimum": {
+                        "type": "string",
+                        "pattern": "^\\d{1,9}\\.\\d{1,9}\\.\\d{1,9}$"
+                      },
+                      "offered": {
+                        "type": "boolean"
+                      },
+                      "step": {
+                        "type": "string",
+                        "enum": [
+                          "waiting",
+                          "updating",
+                          "updated",
+                          "failed"
+                        ]
+                      },
+                      "refused": {
+                        "type": "string",
+                        "enum": [
+                          "moved",
+                          "in-use",
+                          "failed",
+                          "out-of-reach",
+                          "needs-infinitary"
+                        ]
+                      },
+                      "output": {
+                        "type": "string",
+                        "maxLength": 2000
+                      }
+                    },
+                    "required": [
+                      "program",
+                      "name",
+                      "offered"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "deviceId",
+                "name",
+                "programs"
+              ]
+            }
+          }
+        },
+        "required": [
+          "computers"
+        ]
+      }
+    },
+    "inf:program-updates:update": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "computers": {
+                "minItems": 1,
+                "maxItems": 256,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "deviceId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "programs": {
+                      "maxItems": 3,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "claude-code",
+                          "antigravity-cli",
+                          "codex-cli"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "deviceId"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "computers"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "computers": {
+            "maxItems": 256,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "deviceId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "needsInfinitary": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "programs": {
+                  "maxItems": 16,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "program": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "version": {
+                        "type": "string",
+                        "pattern": "^\\d{1,9}\\.\\d{1,9}\\.\\d{1,9}$"
+                      },
+                      "newest": {
+                        "type": "string",
+                        "pattern": "^\\d{1,9}\\.\\d{1,9}\\.\\d{1,9}$"
+                      },
+                      "minimum": {
+                        "type": "string",
+                        "pattern": "^\\d{1,9}\\.\\d{1,9}\\.\\d{1,9}$"
+                      },
+                      "offered": {
+                        "type": "boolean"
+                      },
+                      "step": {
+                        "type": "string",
+                        "enum": [
+                          "waiting",
+                          "updating",
+                          "updated",
+                          "failed"
+                        ]
+                      },
+                      "refused": {
+                        "type": "string",
+                        "enum": [
+                          "moved",
+                          "in-use",
+                          "failed",
+                          "out-of-reach",
+                          "needs-infinitary"
+                        ]
+                      },
+                      "output": {
+                        "type": "string",
+                        "maxLength": 2000
+                      }
+                    },
+                    "required": [
+                      "program",
+                      "name",
+                      "offered"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "deviceId",
+                "name",
+                "programs"
+              ]
+            }
+          }
+        },
+        "required": [
+          "computers"
+        ]
+      }
+    },
     "inf:release-notes:list": {
       "effect": "read",
       "reach": "home",
@@ -215596,6 +215874,149 @@
             "ips"
           ],
           "additionalProperties": false
+        }
+      }
+    }
+  },
+  "programUpdateOrders": {
+    "change": "program-updates",
+    "requests": {
+      "inf:program-update:facts": {
+        "effect": "read",
+        "request": {
+          "type": "array",
+          "items": false,
+          "maxItems": 0
+        },
+        "response": {
+          "type": "object",
+          "properties": {
+            "programs": {
+              "maxItems": 3,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "program": {
+                    "type": "string",
+                    "enum": [
+                      "claude-code",
+                      "antigravity-cli",
+                      "codex-cli"
+                    ]
+                  },
+                  "path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "version": {
+                    "type": "string",
+                    "pattern": "^\\d{1,9}\\.\\d{1,9}\\.\\d{1,9}$"
+                  },
+                  "minimum": {
+                    "type": "string",
+                    "pattern": "^\\d{1,9}\\.\\d{1,9}\\.\\d{1,9}$"
+                  },
+                  "newest": {
+                    "type": "string",
+                    "pattern": "^\\d{1,9}\\.\\d{1,9}\\.\\d{1,9}$"
+                  }
+                },
+                "required": [
+                  "program",
+                  "path"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "programs"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "inf:program-update:run": {
+        "effect": "change",
+        "request": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "program": {
+                  "type": "string",
+                  "enum": [
+                    "claude-code",
+                    "antigravity-cli",
+                    "codex-cli"
+                  ]
+                },
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                }
+              },
+              "required": [
+                "program",
+                "path"
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "response": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "version": {
+                  "type": "string",
+                  "pattern": "^\\d{1,9}\\.\\d{1,9}\\.\\d{1,9}$"
+                }
+              },
+              "required": [
+                "ok"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean",
+                  "const": false
+                },
+                "refused": {
+                  "type": "string",
+                  "enum": [
+                    "moved",
+                    "in-use",
+                    "failed",
+                    "out-of-reach",
+                    "needs-infinitary"
+                  ]
+                },
+                "output": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "ok",
+                "refused"
+              ],
+              "additionalProperties": false
+            }
+          ]
         }
       }
     }

@@ -3,6 +3,7 @@ import { decisionModelIdSchema, decisionsSettingsSchema, decisionsViewSchema } f
 import { decisionUseRequestSchema } from "../decisionUses";
 import { homeUpdateSchema } from "../homeUpdate";
 import { keptFilesComputersSchema, keptFilesLengthSchema, keptFilesViewSchema } from "../keptFiles";
+import { programUpdateRequestSchema, programUpdatesViewSchema } from "../programUpdates";
 import { releaseNotesViewSchema, shownReleaseNoteSchema } from "../releaseTracking";
 import { resetScopeSchema } from "../reset";
 import { keptOutsideDataSchema, outsideDataDeletedSchema } from "../savedOutsideData";
@@ -180,6 +181,24 @@ export const upkeepChannels = {
     reach: "views",
     request: z.tuple([updateChannelSchema]),
     response: homeUpdateSchema,
+  },
+  // The programs the crew runs on every computer and their updates
+  // (docs/devices.md, "Updating the programs the crew runs";
+  // `program-updates.md`): every window and phone reads the same list and
+  // asks the same update, which runs each copy's own updater there.
+  "inf:program-updates:status": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: programUpdatesViewSchema,
+  },
+  "inf:program-updates:update": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([programUpdateRequestSchema]),
+    response: programUpdatesViewSchema,
   },
   // The release notes the app showed, newest first, with the version running
   // now (docs/release-notes.md "Reading a note again"): what Settings lists

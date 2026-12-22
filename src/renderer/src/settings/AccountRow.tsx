@@ -25,6 +25,7 @@ import { BudgetLine, BudgetSheet, budgetItem, useBudgetSheet } from "./BudgetShe
 import type { ModelCheckLine } from "./modelChecks";
 import { OneActiveStop } from "./OneActiveStop";
 import { type OneActiveSeat, oneActiveCaption, railUnder, saysNotActive } from "./oneActiveGroup";
+import { ProgramUpdateButton } from "./ProgramUpdateButton";
 import { CREDITS_SITE, CREW_PREFERRED_MARK, SUBSCRIPTIONS_WORDS } from "./subscriptionsWords";
 
 /**
@@ -655,6 +656,10 @@ export function AccountRow({
               {view.stateText}
             </span>
           ) : null}
+          {/* A Claude Code too old here turns its refusal into Update (`ProgramUpdateButton`). */}
+          {account.providerId === CLAUDE_PROVIDER_ID && account.detail && place === undefined && (
+            <ProgramUpdateButton program="claude-code" />
+          )}
           {budget && account.budget && (
             <BudgetLine className="fm-subs-credits" budget={account.budget} row={quotaRow} />
           )}

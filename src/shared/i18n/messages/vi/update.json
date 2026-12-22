@@ -54,6 +54,36 @@
   "updatePasswordFreeLine": "Trên máy tính không có màn hình, hãy chạy lệnh này một lần để cập nhật không cần mật khẩu:",
   "updatePasswordFreeOn": "Bản cập nhật được cài không cần mật khẩu. Tài khoản này được chạy trình cập nhật riêng của Infinitary, vốn chỉ cài gói mới hơn do Infinitary công bố.",
   "updatePasswordFreeTurnOff": "Tắt",
+  "updateProgramsAt": "{name} {version}",
+  "updateProgramsAvailable": {
+    "plural": "count",
+    "other": "Có {count} bản cập nhật chương trình"
+  },
+  "updateProgramsBelow": "{name} {version} → {minimum} trở lên",
+  "updateProgramsComputer": "Máy tính",
+  "updateProgramsCount": {
+    "plural": "count",
+    "other": "{count} bản cập nhật chương trình"
+  },
+  "updateProgramsFailed": "Trình cập nhật không hoàn tất",
+  "updateProgramsMoved": "Hiện ở đó chạy một bản khác nên không có gì được cập nhật",
+  "updateProgramsNeedsInfinitary": "Hãy cập nhật Infinitary ở đó trước",
+  "updateProgramsNewer": "{name} {version} → {newest}",
+  "updateProgramsNotNow": "Để sau",
+  "updateProgramsOutOfReach": "Máy tính đó đã mất kết nối",
+  "updateProgramsPrograms": "Chương trình",
+  "updateProgramsRowCurrent": "Mọi chương trình thủy thủ đoàn dùng đều đã mới nhất.",
+  "updateProgramsRowNone": "Không máy tính nào cài Claude Code, Antigravity CLI hay Codex CLI.",
+  "updateProgramsRowTitle": "Chương trình thủy thủ đoàn dùng",
+  "updateProgramsTitle": {
+    "plural": "count",
+    "other": "Cập nhật {count} máy tính?"
+  },
+  "updateProgramsUnchanged": "Trình cập nhật đã xong và vẫn giữ {version}",
+  "updateProgramsUpdate": "Cập nhật",
+  "updateProgramsUpdated": "Đã cập nhật lên {version}",
+  "updateProgramsUpdating": "Đang cập nhật…",
+  "updateProgramsWaiting": "Đang chờ các phiên của nó kết thúc",
   "updateRootAllowFailed": "Infinitary không bật được cập nhật không cần mật khẩu, nên chưa có gì được cài đặt.",
   "updateRootAsksAgain": "Máy tính này lại yêu cầu mật khẩu khi cập nhật, nên chưa có gì được cài đặt. Hãy cài đặt lại để được hỏi mật khẩu.",
   "updateRootForeignRule": "Đã có một quy tắc sudo khác mang tên mà Infinitary đặt cho quy tắc của mình, nên Infinitary giữ nguyên nó và chưa cài đặt gì.",

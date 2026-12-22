@@ -1756,6 +1756,8 @@
     <string name="commandUpdatesCheckWords">アップデート, バージョン, リリース, 新しい</string>
     <string name="commandUpdatesLater">後でアップデート</string>
     <string name="commandUpdatesLaterWords">アップデート, 後で, キャンセル, 保存中, 作業</string>
+    <string name="commandUpdatesPrograms">プログラムのアップデートを表示</string>
+    <string name="commandUpdatesProgramsWords">アップデート, プログラム, Claude Code, Codex, Antigravity</string>
     <string name="commandUpdatesShow">利用可能なアップデートを表示</string>
     <string name="commandUpdatesShowWords">アップデート, 再起動, 安定版, アルファ版</string>
     <string name="commandUsageUnit">使用量の単位を切り替える</string>
@@ -5198,6 +5200,7 @@
     <string name="refuseNoOtherCardIsNew">ほかに新着カードはありません</string>
     <string name="refuseNoPageToPointAt">指し示せるページが表示されていません</string>
     <string name="refuseNoPictureIsOpen">まずカードの画像かファイルを開いてください</string>
+    <string name="refuseNoProgramUpdateIsAvailable">利用できるプログラムのアップデートはありません。</string>
     <string name="refuseNoReleaseNotesYet">リリースノートはまだありません</string>
     <string name="refuseNoUpdateIsAvailable">利用可能なアップデートはありません</string>
     <string name="refuseNoUpdateIsSavingWorkNow">作業を保存中のアップデートはありません</string>
@@ -9322,6 +9325,33 @@
     <string name="updatePasswordFreeLine">画面のないコンピューターでは、これを一度実行するとパスワードなしでアップデートできます:</string>
     <string name="updatePasswordFreeOn">アップデートはパスワードなしでインストールされます。このアカウントは Infinitary 自身のアップデーターを実行でき、アップデーターはInfinitary が公開した、より新しいパッケージだけをインストールします。</string>
     <string name="updatePasswordFreeTurnOff">オフにする</string>
+    <string name="updateProgramsAt">%1$s %2$s</string>
+    <plurals name="updateProgramsAvailable">
+        <item quantity="other">プログラムのアップデートが %1$s 件あります</item>
+    </plurals>
+    <string name="updateProgramsBelow">%2$s %3$s → %1$s 以降</string>
+    <string name="updateProgramsComputer">コンピューター</string>
+    <plurals name="updateProgramsCount">
+        <item quantity="other">プログラムのアップデート %1$s 件</item>
+    </plurals>
+    <string name="updateProgramsFailed">アップデーターが完了しませんでした</string>
+    <string name="updateProgramsMoved">そこでは別のコピーが動いているため、何もアップデートしていません</string>
+    <string name="updateProgramsNeedsInfinitary">先にそこで Infinitary をアップデートしてください</string>
+    <string name="updateProgramsNewer">%1$s %3$s → %2$s</string>
+    <string name="updateProgramsNotNow">今はしない</string>
+    <string name="updateProgramsOutOfReach">そのコンピューターに接続できなくなりました</string>
+    <string name="updateProgramsPrograms">プログラム</string>
+    <string name="updateProgramsRowCurrent">乗組員が使うプログラムはすべて最新です。</string>
+    <string name="updateProgramsRowNone">Claude Code、Antigravity CLI、Codex CLI がインストールされたコンピューターはありません。</string>
+    <string name="updateProgramsRowTitle">乗組員が使うプログラム</string>
+    <plurals name="updateProgramsTitle">
+        <item quantity="other">%1$s 台のコンピューターをアップデートしますか？</item>
+    </plurals>
+    <string name="updateProgramsUnchanged">アップデーターは終了しましたが、%1$s のままです</string>
+    <string name="updateProgramsUpdate">アップデート</string>
+    <string name="updateProgramsUpdated">%1$s にアップデートしました</string>
+    <string name="updateProgramsUpdating">アップデート中…</string>
+    <string name="updateProgramsWaiting">セッションの終了を待っています</string>
     <string name="updateRootAllowFailed">パスワードなしのアップデートをオンにできなかったため、何もインストールしませんでした。</string>
     <string name="updateRootAsksAgain">このコンピューターはアップデートに再びパスワードを求めるようになったため、何もインストールしませんでした。もう一度インストールするとパスワードを求められます。</string>
     <string name="updateRootForeignRule">Infinitary が自分のルールに付ける名前の sudo ルールがすでにあるため、そのままにして何もインストールしませんでした。</string>

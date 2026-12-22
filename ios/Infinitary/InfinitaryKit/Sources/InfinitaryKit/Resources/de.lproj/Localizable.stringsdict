@@ -5011,6 +5011,54 @@
       <string>%1$ld neue Commits auf main</string>
     </dict>
   </dict>
+  <key>updateProgramsAvailable</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld Programm-Update verfügbar</string>
+      <key>other</key>
+      <string>%1$ld Programm-Updates verfügbar</string>
+    </dict>
+  </dict>
+  <key>updateProgramsCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld Programm-Update</string>
+      <key>other</key>
+      <string>%1$ld Programm-Updates</string>
+    </dict>
+  </dict>
+  <key>updateProgramsTitle</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld Computer aktualisieren?</string>
+      <key>other</key>
+      <string>%1$ld Computer aktualisieren?</string>
+    </dict>
+  </dict>
   <key>updateSourceAvailable</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

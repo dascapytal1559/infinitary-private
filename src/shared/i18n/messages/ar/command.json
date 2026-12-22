@@ -253,6 +253,8 @@
   "commandUpdatesCheckWords": "تحديث, نسخة, إصدار, جديد",
   "commandUpdatesLater": "التحديث لاحقًا",
   "commandUpdatesLaterWords": "تحديث, لاحقًا, إلغاء, حفظ, عمل",
+  "commandUpdatesPrograms": "إظهار تحديثات البرامج",
+  "commandUpdatesProgramsWords": "تحديث, برامج, Claude Code, Codex, Antigravity",
   "commandUpdatesShow": "عرض التحديث المتاح",
   "commandUpdatesShowWords": "تحديث, إعادة تشغيل, مستقر, ألفا",
   "commandUsageUnit": "تبديل وحدات الاستخدام",

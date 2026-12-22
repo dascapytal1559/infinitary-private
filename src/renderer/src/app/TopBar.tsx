@@ -9,6 +9,7 @@ import { thisDesktop, WINDOW_CONTROLS, WINDOW_CONTROLS_CLEARANCE } from "../desi
 import { FirstMateLine } from "../devices/FirstMateSwitcher";
 import { CoveredCall } from "./CoveredCall";
 import { useCommandKeys } from "./keyHints";
+import { ProgramUpdatesNotice } from "./ProgramUpdatesNotice";
 import { type BarRoom, ProjectFocusControl } from "./ProjectFocusControl";
 import { ReducedMotionIndicator } from "./ReducedMotionIndicator";
 import { UpdateIndicator } from "./UpdateIndicator";
@@ -271,6 +272,8 @@ export function TopBar({ onSettings }: TopBarProps) {
         {/* In December, Wrapped's door, first in the group (docs/usage.md, "The December door"). */}
         <WrappedDoor style={noDrag} />
         <UpdateIndicator />
+        {/* Beside Infinitary's own: the programs the crew runs (docs/devices.md, "Updating the programs the crew runs"). */}
+        <ProgramUpdatesNotice />
         <ReducedMotionIndicator />
         {/* The call, while a maximized card covers its row in the message box (docs/live-voice.md, "The look"). */}
         <CoveredCall style={noDrag} />

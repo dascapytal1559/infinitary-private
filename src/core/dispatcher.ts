@@ -1019,8 +1019,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     // updates with no password, which this computer's own window alone gives.
     "inf:update:install": (options) => services.updateChecker.install(options),
     ...dispatcherHomeUpdates(options),
-    "inf:update:later": () =>
-      services.updateChecker.later?.() ?? services.updateChecker.getStatus(),
+    "inf:program-updates:status": () => services.programUpdates.status(),
+    "inf:program-updates:update": (request) => services.programUpdates.update(request),
 
     "inf:retention:purge": async () => {
       // D-13 + Q4: the purge clears every task, the Firstmate agent's rolling

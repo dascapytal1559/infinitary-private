@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { newestReleaseUrl } from "../src/core/programUpdates/newestReleases";
 import { QUOTA_PROVIDERS } from "../src/core/quota/auth";
 import { createQuotaFetcher } from "../src/core/quota/fetchQuota";
 import { createQuotaHttp, QuotaTransportError } from "../src/core/quota/http";
@@ -8,6 +9,7 @@ import { CLAUDE_USAGE_URL } from "../src/core/quota/providers/claude";
 import { copilotUsageUrl } from "../src/core/quota/providers/copilot";
 import { readStandIns } from "../src/core/standIns";
 import { PHONE_PUSH_RELAY } from "../src/shared/phonePush";
+import { PROGRAM_IDS } from "../src/shared/programUpdates";
 import { CLOSED_ORIGIN, closedProvidersScript } from "./e2e/closedProviders";
 import { builtAppDir, hermeticEnv } from "./e2e/launch";
 import { scratchDir } from "./helpers/scratchDirs";
@@ -88,6 +90,23 @@ describe("the hermetic environment", () => {
     const asked = readStandIns(false, env).pushRelayUrl ?? PHONE_PUSH_RELAY;
 
     expect(asked).toBe("http://127.0.0.1:9/v1/push");
+  });
+
+  // INF-621's approved plan: each computer reads its programs' newest releases
+  // from their makers' sites, which no journey may reach.
+  it("sends every program's newest-release read to a port nothing listens on", () => {
+    const dir = temporaryCheckout();
+    const env = hermeticEnv({ userDataDir: dir, homeDir: dir, loopbackPort: "40123" });
+    const origin = readStandIns(false, env).programReleasesUrl;
+    expect(
+      PROGRAM_IDS.map((program) =>
+        newestReleaseUrl(program, { ...(origin ? { origin } : {}), env }),
+      ),
+    ).toEqual([
+      "http://127.0.0.1:9/claude-code-releases/latest",
+      expect.stringMatching(/^http:\/\/127\.0\.0\.1:9\/manifests\/[a-z]+_[a-z0-9]+\.json$/),
+      "http://127.0.0.1:9/@openai%2fcodex/latest",
+    ]);
   });
 
   // INF-14086: a provider's new answer to a made-up sign-in must never fail a

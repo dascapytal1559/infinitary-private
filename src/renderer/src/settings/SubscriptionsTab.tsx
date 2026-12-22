@@ -26,6 +26,7 @@ import {
 import { codeRanOut, orderedAccounts, type SignInView } from "../accounts/signInFlow";
 import { choicesForUseOn, savingUseOn, useUseOnProjects } from "../accounts/UseOnPanel";
 import { useCommandKeys } from "../app/keyHints";
+import { useHomeProgram } from "../app/programUpdatesState";
 import { useShellStore } from "../app/store";
 import { Button, Switch } from "../design";
 import { type AccountActions, AccountGroup, LABEL_STYLE } from "./AccountGroup";
@@ -327,6 +328,12 @@ export function SubscriptionsTab() {
     // is the only place that state is shown.
     void decisionSave.refresh();
   }, [accountsSave.refresh, accountSave.refresh, slotSave.refresh, decisionSave.refresh]);
+
+  // A Claude Code update on this computer clears its account rows' "too old" at once, not at the next poll.
+  const claudeUpdated = useHomeProgram("claude-code")?.step === "updated";
+  useEffect(() => {
+    if (claudeUpdated) refresh();
+  }, [claudeUpdated, refresh]);
 
   useEffect(() => {
     refresh();

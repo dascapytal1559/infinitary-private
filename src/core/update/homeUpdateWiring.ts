@@ -53,6 +53,8 @@ export function dispatcherHomeUpdates({ services, host, emit, ownWindow }: CoreD
     // An Update now from an older view, its argument, waits as Update does.
     "inf:home-update:install": () => homeUpdates.install(askingViewName()),
     "inf:home-update:later": () => homeUpdates.later(),
+    "inf:update:later": () =>
+      services.updateChecker.later?.() ?? services.updateChecker.getStatus(),
     "inf:update:password-free-off": () =>
       services.updateChecker.passwordFreeOff?.() ?? services.updateChecker.getStatus(),
   };

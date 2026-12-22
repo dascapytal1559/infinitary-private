@@ -1993,6 +1993,8 @@
     <string name="commandUpdatesCheckWords">aktualizacja, wersja, wydanie, nowa</string>
     <string name="commandUpdatesLater">Zaktualizuj później</string>
     <string name="commandUpdatesLaterWords">aktualizacja, później, anuluj, zapisywanie, praca</string>
+    <string name="commandUpdatesPrograms">Pokaż aktualizacje programów</string>
+    <string name="commandUpdatesProgramsWords">aktualizacja, programy, Claude Code, Codex, Antigravity</string>
     <string name="commandUpdatesShow">Pokaż dostępną aktualizację</string>
     <string name="commandUpdatesShowWords">aktualizacja, uruchom ponownie, stabilna, alfa</string>
     <string name="commandUsageUnit">Przełącz jednostki Użycia</string>
@@ -5813,6 +5815,7 @@
     <string name="refuseNoOtherCardIsNew">Żadna inna karta nie jest nowa</string>
     <string name="refuseNoPageToPointAt">Nie jest pokazana żadna strona, na której można coś wskazać</string>
     <string name="refuseNoPictureIsOpen">Najpierw otwórz obraz lub plik na karcie</string>
+    <string name="refuseNoProgramUpdateIsAvailable">Brak dostępnych aktualizacji programów.</string>
     <string name="refuseNoReleaseNotesYet">Nie ma jeszcze informacji o wydaniu</string>
     <string name="refuseNoUpdateIsAvailable">Nie ma dostępnej aktualizacji</string>
     <string name="refuseNoUpdateIsSavingWorkNow">Żadna aktualizacja nie zapisuje teraz pracy</string>
@@ -10261,6 +10264,42 @@
     <string name="updatePasswordFreeLine">Na komputerze bez ekranu uruchom to jeden raz, żeby aktualizować bez hasła:</string>
     <string name="updatePasswordFreeOn">Aktualizacje instalują się bez hasła. To konto może uruchamiać własny aktualizator Infinitary, który instaluje wyłącznie nowszy pakiet opublikowany przez Infinitary.</string>
     <string name="updatePasswordFreeTurnOff">Wyłącz</string>
+    <string name="updateProgramsAt">%1$s %2$s</string>
+    <plurals name="updateProgramsAvailable">
+        <item quantity="one">%1$s aktualizacja programu jest dostępna</item>
+        <item quantity="few">%1$s aktualizacje programów są dostępne</item>
+        <item quantity="many">%1$s aktualizacji programów jest dostępnych</item>
+        <item quantity="other">%1$s aktualizacji programu jest dostępne</item>
+    </plurals>
+    <string name="updateProgramsBelow">%2$s %3$s → %1$s lub nowszy</string>
+    <string name="updateProgramsComputer">Komputer</string>
+    <plurals name="updateProgramsCount">
+        <item quantity="one">%1$s aktualizacja programu</item>
+        <item quantity="few">%1$s aktualizacje programów</item>
+        <item quantity="many">%1$s aktualizacji programów</item>
+        <item quantity="other">%1$s aktualizacji programu</item>
+    </plurals>
+    <string name="updateProgramsFailed">Jego aktualizator nie zakończył pracy</string>
+    <string name="updateProgramsMoved">Działa tam teraz inna kopia, więc nic nie zaktualizowano</string>
+    <string name="updateProgramsNeedsInfinitary">Najpierw zaktualizuj tam Infinitary</string>
+    <string name="updateProgramsNewer">%1$s %3$s → %2$s</string>
+    <string name="updateProgramsNotNow">Nie teraz</string>
+    <string name="updateProgramsOutOfReach">Ten komputer stał się nieosiągalny</string>
+    <string name="updateProgramsPrograms">Programy</string>
+    <string name="updateProgramsRowCurrent">Wszystkie programy załogi są aktualne.</string>
+    <string name="updateProgramsRowNone">Żaden komputer nie ma zainstalowanego Claude Code, Antigravity CLI ani Codex CLI.</string>
+    <string name="updateProgramsRowTitle">Programy załogi</string>
+    <plurals name="updateProgramsTitle">
+        <item quantity="one">Zaktualizować %1$s komputer?</item>
+        <item quantity="few">Zaktualizować %1$s komputery?</item>
+        <item quantity="many">Zaktualizować %1$s komputerów?</item>
+        <item quantity="other">Zaktualizować %1$s komputera?</item>
+    </plurals>
+    <string name="updateProgramsUnchanged">Jego aktualizator zakończył pracę i zostawił %1$s</string>
+    <string name="updateProgramsUpdate">Zaktualizuj</string>
+    <string name="updateProgramsUpdated">Zaktualizowano do %1$s</string>
+    <string name="updateProgramsUpdating">Aktualizowanie…</string>
+    <string name="updateProgramsWaiting">Czeka na koniec swoich sesji</string>
     <string name="updateRootAllowFailed">Infinitary nie udało się włączyć aktualizacji bez hasła, więc niczego nie zainstalowano.</string>
     <string name="updateRootAsksAgain">Ten komputer znów pyta o hasło przy aktualizacjach, więc niczego nie zainstalowano. Zainstaluj ponownie, żeby pojawiło się pytanie o hasło.</string>
     <string name="updateRootForeignRule">Inna reguła sudo ma już nazwę, którą Infinitary nadaje własnej, więc Infinitary zostawiło ją bez zmian i niczego nie zainstalowano.</string>

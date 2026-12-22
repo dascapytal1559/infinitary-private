@@ -30,6 +30,7 @@ import { NotificationsRefused, useNotificationsRefused } from "./NotificationsRe
 import { OffPanelList } from "./OffPanelList";
 import { OrganizationSection } from "./OrganizationSection";
 import { PhonePushKeyRow } from "./PhonePushKeyRow";
+import { ProgramUpdatesRow } from "./ProgramUpdatesRow";
 import { ResetRow } from "./ResetRow";
 import { SharingSection } from "./SharingSection";
 import { ROW_GAP, SECTION_GAP, SectionLabel, SettingRow } from "./settingRows";
@@ -781,10 +782,12 @@ export function GeneralTab() {
             {/* A first mate's computer from before followers were named: this
                 computer's own row says how it follows, never past that computer. */}
             {thisMac.homeUpdateChecks !== true && <VersionRow />}
+            <ProgramUpdatesRow />
           </>
         ) : (
           <>
             <VersionRow />
+            <ProgramUpdatesRow />
             <UpdateChannelRow />
           </>
         )}

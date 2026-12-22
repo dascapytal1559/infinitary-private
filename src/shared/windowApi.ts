@@ -163,6 +163,7 @@ import type {
 } from "./preferences";
 import type { PrivateSiteChange, PrivateSitesView } from "./privateSites";
 import type { ProgramsView } from "./programs";
+import type { ProgramUpdateRequest, ProgramUpdatesView } from "./programUpdates";
 import type { ProjectGroupAsk, ProjectGroupPreview } from "./projectGroups";
 import type { ProjectPanelView } from "./projectPanels";
 import type { AuthNotice, AuthPromptView, ProviderView } from "./providers";
@@ -1285,6 +1286,14 @@ export type FirstmateApi = {
       check: () => Promise<HomeUpdate>;
       /** Sets the first mate's computer's update channel, which every computer follows. */
       setChannel: (channel: UpdateChannel) => Promise<HomeUpdate>;
+    };
+    /**
+     * The programs the crew runs on every computer and their updates
+     * (docs/devices.md, "Updating the programs the crew runs").
+     */
+    programs: {
+      status: () => Promise<ProgramUpdatesView>;
+      update: (request: ProgramUpdateRequest) => Promise<ProgramUpdatesView>;
     };
   };
   /** The release notes the app showed (docs/release-notes.md "Reading a note again"). */

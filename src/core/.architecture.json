@@ -301,6 +301,12 @@
       "group": "The app's upkeep"
     },
     {
+      "name": "programUpdates",
+      "path": "src/core/programUpdates",
+      "about": "Each computer's Claude Code, Antigravity CLI and Codex CLI, their newest releases, and running their own updaters",
+      "group": "The app's upkeep"
+    },
+    {
       "name": "releaseNotes",
       "path": "src/core/releaseNotes",
       "about": "The notes shown after an update",
@@ -395,7 +401,7 @@
     },
     {
       "name": "Codex client",
-      "about": "The Codex CLI the person installed, used only for saved resets"
+      "about": "The Codex CLI the person installed, used for saved resets and updated on request"
     },
     {
       "name": "Antigravity program",
@@ -3001,6 +3007,71 @@
       "from": "reset",
       "to": "cardLinks",
       "why": "ends every open link before a reset"
+    },
+    {
+      "from": "programUpdates",
+      "to": "claude",
+      "why": "finds the installed Claude client and the oldest version it drives"
+    },
+    {
+      "from": "programUpdates",
+      "to": "antigravity",
+      "why": "finds the installed agy, the oldest version served and runs one agy at a time"
+    },
+    {
+      "from": "programUpdates",
+      "to": "codex",
+      "why": "finds the installed Codex CLI"
+    },
+    {
+      "from": "programUpdates",
+      "to": "connection",
+      "why": "reads which computers list the program update orders"
+    },
+    {
+      "from": "programUpdates",
+      "to": "placed",
+      "why": "asks each computer that runs work for its programs and their updates"
+    },
+    {
+      "from": "programUpdates",
+      "to": "shared",
+      "why": "reads the program facts, orders and view shapes"
+    },
+    {
+      "from": "programUpdates",
+      "to": "Claude client",
+      "why": "reads its version and runs claude update"
+    },
+    {
+      "from": "programUpdates",
+      "to": "Antigravity program",
+      "why": "reads its version and runs agy update"
+    },
+    {
+      "from": "programUpdates",
+      "to": "Codex client",
+      "why": "reads its version and runs codex update"
+    },
+    {
+      "from": "programUpdates",
+      "to": "release feeds",
+      "why": "reads each installed program's newest release"
+    },
+    {
+      "from": "programUpdates",
+      "to": "pi",
+      "why": "reads each Claude account's health again after Claude Code updates here"
+    },
+    {
+      "from": "helper",
+      "to": "programUpdates",
+      "why": "answers the home's program facts and update orders"
+    },
+    {
+      "from": "dispatcher",
+      "to": "programUpdates",
+      "why": "answers the program update view and its Update"
     }
   ],
   "machines": [

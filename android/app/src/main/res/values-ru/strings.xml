@@ -1993,6 +1993,8 @@
     <string name="commandUpdatesCheckWords">обновление, версия, выпуск, новое</string>
     <string name="commandUpdatesLater">Обновить позже</string>
     <string name="commandUpdatesLaterWords">обновление, позже, отменить, сохранение, работа</string>
+    <string name="commandUpdatesPrograms">Показать обновления программ</string>
+    <string name="commandUpdatesProgramsWords">обновление, программы, Claude Code, Codex, Antigravity</string>
     <string name="commandUpdatesShow">Показать доступное обновление</string>
     <string name="commandUpdatesShowWords">обновление, перезапуск, стабильная, альфа</string>
     <string name="commandUsageUnit">Переключить единицы в разделе «Использование»</string>
@@ -5813,6 +5815,7 @@
     <string name="refuseNoOtherCardIsNew">Других новых карточек нет</string>
     <string name="refuseNoPageToPointAt">Не показана страница, на которую можно указать</string>
     <string name="refuseNoPictureIsOpen">Сначала откройте изображение или файл в карточке</string>
+    <string name="refuseNoProgramUpdateIsAvailable">Обновлений программ нет.</string>
     <string name="refuseNoReleaseNotesYet">Примечаний к выпуску пока нет</string>
     <string name="refuseNoUpdateIsAvailable">Обновлений нет</string>
     <string name="refuseNoUpdateIsSavingWorkNow">Сейчас никакое обновление не сохраняет работу</string>
@@ -10261,6 +10264,42 @@
     <string name="updatePasswordFreeLine">На компьютере без экрана выполните это один раз, чтобы обновляться без пароля:</string>
     <string name="updatePasswordFreeOn">Обновления устанавливаются без пароля. Эта учётная запись может запускать собственную программу обновления Infinitary, которая устанавливает только более новый пакет, опубликованный Infinitary.</string>
     <string name="updatePasswordFreeTurnOff">Выключить</string>
+    <string name="updateProgramsAt">%1$s %2$s</string>
+    <plurals name="updateProgramsAvailable">
+        <item quantity="one">Доступно %1$s обновление программ</item>
+        <item quantity="few">Доступно %1$s обновления программ</item>
+        <item quantity="many">Доступно %1$s обновлений программ</item>
+        <item quantity="other">Доступно %1$s обновления программ</item>
+    </plurals>
+    <string name="updateProgramsBelow">%2$s %3$s → %1$s или новее</string>
+    <string name="updateProgramsComputer">Компьютер</string>
+    <plurals name="updateProgramsCount">
+        <item quantity="one">%1$s обновление программ</item>
+        <item quantity="few">%1$s обновления программ</item>
+        <item quantity="many">%1$s обновлений программ</item>
+        <item quantity="other">%1$s обновления программ</item>
+    </plurals>
+    <string name="updateProgramsFailed">Его программа обновления не завершила работу</string>
+    <string name="updateProgramsMoved">Там теперь работает другая копия, поэтому ничего не обновлено</string>
+    <string name="updateProgramsNeedsInfinitary">Сначала обновите там Infinitary</string>
+    <string name="updateProgramsNewer">%1$s %3$s → %2$s</string>
+    <string name="updateProgramsNotNow">Не сейчас</string>
+    <string name="updateProgramsOutOfReach">Этот компьютер стал недоступен</string>
+    <string name="updateProgramsPrograms">Программы</string>
+    <string name="updateProgramsRowCurrent">Все программы экипажа обновлены.</string>
+    <string name="updateProgramsRowNone">Ни на одном компьютере не установлены Claude Code, Antigravity CLI или Codex CLI.</string>
+    <string name="updateProgramsRowTitle">Программы экипажа</string>
+    <plurals name="updateProgramsTitle">
+        <item quantity="one">Обновить %1$s компьютер?</item>
+        <item quantity="few">Обновить %1$s компьютера?</item>
+        <item quantity="many">Обновить %1$s компьютеров?</item>
+        <item quantity="other">Обновить %1$s компьютера?</item>
+    </plurals>
+    <string name="updateProgramsUnchanged">Его программа обновления завершилась и оставила %1$s</string>
+    <string name="updateProgramsUpdate">Обновить</string>
+    <string name="updateProgramsUpdated">Обновлено до %1$s</string>
+    <string name="updateProgramsUpdating">Обновление…</string>
+    <string name="updateProgramsWaiting">Ждёт завершения своих сеансов</string>
     <string name="updateRootAllowFailed">Infinitary не удалось включить обновления без пароля, поэтому ничего не установлено.</string>
     <string name="updateRootAsksAgain">Этот компьютер снова запрашивает пароль для обновлений, поэтому ничего не установлено. Установите ещё раз, чтобы ввести пароль.</string>
     <string name="updateRootForeignRule">Правило sudo с именем, которое Infinitary даёт своему, уже есть, поэтому Infinitary оставило его как есть и ничего не установило.</string>

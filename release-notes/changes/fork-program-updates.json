@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-program-updates",
+      "kind": "feature",
+      "title": "Update Claude Code, Antigravity CLI and Codex CLI from Infinitary",
+      "body": "When a newer Claude Code, Antigravity CLI or Codex CLI is out on any of your computers, a notice beside the update indicator, Settings → General and your phone offer Update N computers?, listing each computer's programs. Update runs each program's own updater on its computer and shows the version it leaves. A computer on an older Infinitary asks you to update Infinitary there first.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

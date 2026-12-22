@@ -58,6 +58,12 @@ export type MockClaudeClientOptions = {
    */
   version?: string;
   /**
+   * The version its `update` installs, as Claude Code's own updater does:
+   * it replaces the client's file, so the next `--version` prints it.
+   * Absent, `update` fails as an unknown command.
+   */
+  updatesTo?: string;
+  /**
    * The model rows the SDK's `initialize` answer carries (`supportedModels`),
    * read from this file on every run so a spec can change it between
    * launches: a JSON array of `{ value, displayName }`. Anything that is not
@@ -194,7 +200,9 @@ export function writeMockClaudeClient(dir: string, options: MockClaudeClientOpti
   if (!options.turns) {
     return writeClientScript(
       dir,
-      `const { email, plan, version, listing, hangMs, readsLog, turns } = ${JSON.stringify({ ...settings, turns: null })};`,
+      `const { email, plan, version: installed, listing, hangMs, readsLog, turns, updatesTo } = ${JSON.stringify({ ...settings, turns: null, updatesTo: options.updatesTo ?? null })};
+const updated = join(dirname(fileURLToPath(import.meta.url)), "updated-version");
+const version = existsSync(updated) ? readFileSync(updated, "utf8").trim() : installed;`,
     );
   }
   const prepared = boxedExecutables();
@@ -255,14 +263,22 @@ function writeClientScript(dir: string, initialization: string): string {
     path,
     `#!/usr/bin/env node
 import { spawn } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
-import { delimiter, isAbsolute, join, relative } from "node:path";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync, rmSync, utimesSync } from "node:fs";
+import { delimiter, dirname, isAbsolute, join, relative } from "node:path";
 import { createInterface } from "node:readline";
+import { fileURLToPath } from "node:url";
 
 ${initialization}
 const args = process.argv.slice(2);
 if (args[0] === "--version") {
   process.stdout.write(version + " (Claude Code)" + "\\n");
+  process.exit(0);
+}
+if (args[0] === "update" && typeof updatesTo === "string") {
+  writeFileSync(join(dirname(fileURLToPath(import.meta.url)), "updated-version"), updatesTo);
+  // The real updater replaces the client's file, which is how the app notices a new version.
+  utimesSync(fileURLToPath(import.meta.url), new Date(), new Date(Date.now() + 1000));
+  process.stdout.write("Successfully updated from " + version + " to version " + updatesTo + "\\n");
   process.exit(0);
 }
 // Every session that runs turns names what it runs: a session (minted or

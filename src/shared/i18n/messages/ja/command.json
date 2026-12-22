@@ -253,6 +253,8 @@
   "commandUpdatesCheckWords": "アップデート, バージョン, リリース, 新しい",
   "commandUpdatesLater": "後でアップデート",
   "commandUpdatesLaterWords": "アップデート, 後で, キャンセル, 保存中, 作業",
+  "commandUpdatesPrograms": "プログラムのアップデートを表示",
+  "commandUpdatesProgramsWords": "アップデート, プログラム, Claude Code, Codex, Antigravity",
   "commandUpdatesShow": "利用可能なアップデートを表示",
   "commandUpdatesShowWords": "アップデート, 再起動, 安定版, アルファ版",
   "commandUsageUnit": "使用量の単位を切り替える",

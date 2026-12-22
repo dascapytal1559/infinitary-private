@@ -1914,6 +1914,8 @@
     <string name="commandUpdatesCheckWords">mise à jour, version, publication, nouveau</string>
     <string name="commandUpdatesLater">Mettre à jour plus tard</string>
     <string name="commandUpdatesLaterWords">mise à jour, plus tard, annuler, enregistrement, travail</string>
+    <string name="commandUpdatesPrograms">Afficher les mises à jour des programmes</string>
+    <string name="commandUpdatesProgramsWords">mise à jour, programmes, Claude Code, Codex, Antigravity</string>
     <string name="commandUpdatesShow">Afficher la mise à jour disponible</string>
     <string name="commandUpdatesShowWords">mise à jour, redémarrer, stable, alpha</string>
     <string name="commandUsageUnit">Changer les unités d’Utilisation</string>
@@ -5608,6 +5610,7 @@
     <string name="refuseNoOtherCardIsNew">Aucune autre carte n’est nouvelle</string>
     <string name="refuseNoPageToPointAt">Aucune page n’est affichée à désigner</string>
     <string name="refuseNoPictureIsOpen">Ouvre d’abord une image ou un fichier d’une carte</string>
+    <string name="refuseNoProgramUpdateIsAvailable">Aucune mise à jour de programme n’est disponible.</string>
     <string name="refuseNoReleaseNotesYet">Pas encore de notes de version</string>
     <string name="refuseNoUpdateIsAvailable">Aucune mise à jour n’est disponible</string>
     <string name="refuseNoUpdateIsSavingWorkNow">Aucune mise à jour n’enregistre de travail en ce moment</string>
@@ -9948,6 +9951,39 @@
     <string name="updatePasswordFreeLine">Sur un ordinateur sans écran, exécutez ceci une fois pour mettre à jour sans mot de passe :</string>
     <string name="updatePasswordFreeOn">Les mises à jour s’installent sans mot de passe. Ce compte peut lancer le programme de mise à jour d’Infinitary, qui n’installe qu’un paquet plus récent publié par Infinitary.</string>
     <string name="updatePasswordFreeTurnOff">Désactiver</string>
+    <string name="updateProgramsAt">%1$s %2$s</string>
+    <plurals name="updateProgramsAvailable">
+        <item quantity="one">%1$s mise à jour de programme disponible</item>
+        <item quantity="many">%1$s mises à jour de programmes disponibles</item>
+        <item quantity="other">%1$s mises à jour de programmes disponibles</item>
+    </plurals>
+    <string name="updateProgramsBelow">%2$s %3$s → %1$s ou plus récent</string>
+    <string name="updateProgramsComputer">Ordinateur</string>
+    <plurals name="updateProgramsCount">
+        <item quantity="one">%1$s mise à jour de programme</item>
+        <item quantity="many">%1$s mises à jour de programmes</item>
+        <item quantity="other">%1$s mises à jour de programmes</item>
+    </plurals>
+    <string name="updateProgramsFailed">Son outil de mise à jour n’a pas abouti</string>
+    <string name="updateProgramsMoved">Une autre copie s’y exécute maintenant, donc rien n’a été mis à jour</string>
+    <string name="updateProgramsNeedsInfinitary">Mettez d’abord à jour Infinitary sur cet ordinateur</string>
+    <string name="updateProgramsNewer">%1$s %3$s → %2$s</string>
+    <string name="updateProgramsNotNow">Pas maintenant</string>
+    <string name="updateProgramsOutOfReach">Cet ordinateur est devenu injoignable</string>
+    <string name="updateProgramsPrograms">Programmes</string>
+    <string name="updateProgramsRowCurrent">Tous les programmes de l’équipage sont à jour.</string>
+    <string name="updateProgramsRowNone">Aucun ordinateur n’a Claude Code, Antigravity CLI ou Codex CLI installé.</string>
+    <string name="updateProgramsRowTitle">Programmes de l’équipage</string>
+    <plurals name="updateProgramsTitle">
+        <item quantity="one">Mettre à jour %1$s ordinateur ?</item>
+        <item quantity="many">Mettre à jour %1$s d’ordinateurs ?</item>
+        <item quantity="other">Mettre à jour %1$s ordinateurs ?</item>
+    </plurals>
+    <string name="updateProgramsUnchanged">Son outil de mise à jour a terminé et a laissé %1$s</string>
+    <string name="updateProgramsUpdate">Mettre à jour</string>
+    <string name="updateProgramsUpdated">Mis à jour vers %1$s</string>
+    <string name="updateProgramsUpdating">Mise à jour…</string>
+    <string name="updateProgramsWaiting">En attente de la fin de ses sessions</string>
     <string name="updateRootAllowFailed">Infinitary n’a pas pu activer les mises à jour sans mot de passe ; rien n’a donc été installé.</string>
     <string name="updateRootAsksAgain">Cet ordinateur demande de nouveau votre mot de passe pour les mises à jour ; rien n’a donc été installé. Installez de nouveau pour qu’il vous soit demandé.</string>
     <string name="updateRootForeignRule">Une autre règle sudo porte déjà le nom qu’Infinitary donne à la sienne ; Infinitary l’a laissée telle quelle et n’a rien installé.</string>

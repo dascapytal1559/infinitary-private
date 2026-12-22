@@ -2151,6 +2151,8 @@
     <string name="commandUpdatesCheckWords">تحديث, نسخة, إصدار, جديد</string>
     <string name="commandUpdatesLater">التحديث لاحقًا</string>
     <string name="commandUpdatesLaterWords">تحديث, لاحقًا, إلغاء, حفظ, عمل</string>
+    <string name="commandUpdatesPrograms">إظهار تحديثات البرامج</string>
+    <string name="commandUpdatesProgramsWords">تحديث, برامج, Claude Code, Codex, Antigravity</string>
     <string name="commandUpdatesShow">عرض التحديث المتاح</string>
     <string name="commandUpdatesShowWords">تحديث, إعادة تشغيل, مستقر, ألفا</string>
     <string name="commandUsageUnit">تبديل وحدات الاستخدام</string>
@@ -6223,6 +6225,7 @@
     <string name="refuseNoOtherCardIsNew">لا توجد بطاقة جديدة أخرى</string>
     <string name="refuseNoPageToPointAt">لا توجد صفحة معروضة للإشارة إليها</string>
     <string name="refuseNoPictureIsOpen">افتح صورة أو ملفًا في بطاقة أولًا</string>
+    <string name="refuseNoProgramUpdateIsAvailable">لا يتوفر تحديث للبرامج.</string>
     <string name="refuseNoReleaseNotesYet">لا توجد ملاحظات إصدار بعد</string>
     <string name="refuseNoUpdateIsAvailable">لا يوجد تحديث متاح</string>
     <string name="refuseNoUpdateIsSavingWorkNow">لا يوجد تحديث يحفظ العمل الآن</string>
@@ -10887,6 +10890,48 @@
     <string name="updatePasswordFreeLine">على حاسوب بلا شاشة، شغّل هذا مرة واحدة لتحدّث دون كلمة مرور:</string>
     <string name="updatePasswordFreeOn">تُثبَّت التحديثات دون كلمة مرور. يستطيع هذا الحساب تشغيل برنامج التحديث الخاص بـ Infinitary، الذي لا يثبّت إلا حزمة أحدث نشرتها Infinitary.</string>
     <string name="updatePasswordFreeTurnOff">إيقاف</string>
+    <string name="updateProgramsAt">%1$s %2$s</string>
+    <plurals name="updateProgramsAvailable">
+        <item quantity="zero">لا تحديثات للبرامج</item>
+        <item quantity="one">يتوفر تحديث واحد لبرنامج</item>
+        <item quantity="two">يتوفر تحديثان للبرامج</item>
+        <item quantity="few">تتوفر %1$s تحديثات للبرامج</item>
+        <item quantity="many">يتوفر %1$s تحديثًا للبرامج</item>
+        <item quantity="other">يتوفر %1$s تحديث للبرامج</item>
+    </plurals>
+    <string name="updateProgramsBelow">%2$s %3$s ← %1$s أو أحدث</string>
+    <string name="updateProgramsComputer">الحاسوب</string>
+    <plurals name="updateProgramsCount">
+        <item quantity="zero">لا تحديثات للبرامج</item>
+        <item quantity="one">تحديث واحد لبرنامج</item>
+        <item quantity="two">تحديثان للبرامج</item>
+        <item quantity="few">%1$s تحديثات للبرامج</item>
+        <item quantity="many">%1$s تحديثًا للبرامج</item>
+        <item quantity="other">%1$s تحديث للبرامج</item>
+    </plurals>
+    <string name="updateProgramsFailed">لم يكتمل برنامج التحديث</string>
+    <string name="updateProgramsMoved">تعمل هناك الآن نسخة أخرى، لذا لم يُحدَّث شيء</string>
+    <string name="updateProgramsNeedsInfinitary">حدّث Infinitary هناك أولًا</string>
+    <string name="updateProgramsNewer">%1$s %3$s ← %2$s</string>
+    <string name="updateProgramsNotNow">ليس الآن</string>
+    <string name="updateProgramsOutOfReach">أصبح ذلك الحاسوب بعيدًا عن المتناول</string>
+    <string name="updateProgramsPrograms">البرامج</string>
+    <string name="updateProgramsRowCurrent">كل البرامج التي يشغّلها الطاقم محدَّثة.</string>
+    <string name="updateProgramsRowNone">لا يوجد حاسوب مثبَّت عليه Claude Code أو Antigravity CLI أو Codex CLI.</string>
+    <string name="updateProgramsRowTitle">البرامج التي يشغّلها الطاقم</string>
+    <plurals name="updateProgramsTitle">
+        <item quantity="zero">تحديث %1$s حاسوب؟</item>
+        <item quantity="one">تحديث حاسوب واحد؟</item>
+        <item quantity="two">تحديث حاسوبين؟</item>
+        <item quantity="few">تحديث %1$s حواسيب؟</item>
+        <item quantity="many">تحديث %1$s حاسوبًا؟</item>
+        <item quantity="other">تحديث %1$s حاسوب؟</item>
+    </plurals>
+    <string name="updateProgramsUnchanged">انتهى برنامج التحديث وأبقى %1$s</string>
+    <string name="updateProgramsUpdate">تحديث</string>
+    <string name="updateProgramsUpdated">تم التحديث إلى %1$s</string>
+    <string name="updateProgramsUpdating">جارٍ التحديث…</string>
+    <string name="updateProgramsWaiting">في انتظار انتهاء جلساته</string>
     <string name="updateRootAllowFailed">تعذّر على Infinitary تشغيل التحديثات دون كلمة مرور، لذا لم يُثبَّت شيء.</string>
     <string name="updateRootAsksAgain">يطلب هذا الحاسوب كلمة مرورك للتحديثات مرة أخرى، لذا لم يُثبَّت شيء. ثبّت مرة أخرى لتُسأل عنها.</string>
     <string name="updateRootForeignRule">توجد قاعدة sudo أخرى بالاسم الذي يعطيه Infinitary لقاعدته، لذا تركها Infinitary كما هي ولم يُثبَّت شيء.</string>

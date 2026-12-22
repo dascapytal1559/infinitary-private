@@ -7515,6 +7515,78 @@
       <string>%1$ld إيداع جديد في main</string>
     </dict>
   </dict>
+  <key>updateProgramsAvailable</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>لا تحديثات للبرامج</string>
+      <key>one</key>
+      <string>يتوفر تحديث واحد لبرنامج</string>
+      <key>two</key>
+      <string>يتوفر تحديثان للبرامج</string>
+      <key>few</key>
+      <string>تتوفر %1$ld تحديثات للبرامج</string>
+      <key>many</key>
+      <string>يتوفر %1$ld تحديثًا للبرامج</string>
+      <key>other</key>
+      <string>يتوفر %1$ld تحديث للبرامج</string>
+    </dict>
+  </dict>
+  <key>updateProgramsCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>لا تحديثات للبرامج</string>
+      <key>one</key>
+      <string>تحديث واحد لبرنامج</string>
+      <key>two</key>
+      <string>تحديثان للبرامج</string>
+      <key>few</key>
+      <string>%1$ld تحديثات للبرامج</string>
+      <key>many</key>
+      <string>%1$ld تحديثًا للبرامج</string>
+      <key>other</key>
+      <string>%1$ld تحديث للبرامج</string>
+    </dict>
+  </dict>
+  <key>updateProgramsTitle</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>تحديث %1$ld حاسوب؟</string>
+      <key>one</key>
+      <string>تحديث حاسوب واحد؟</string>
+      <key>two</key>
+      <string>تحديث حاسوبين؟</string>
+      <key>few</key>
+      <string>تحديث %1$ld حواسيب؟</string>
+      <key>many</key>
+      <string>تحديث %1$ld حاسوبًا؟</string>
+      <key>other</key>
+      <string>تحديث %1$ld حاسوب؟</string>
+    </dict>
+  </dict>
   <key>updateSourceAvailable</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

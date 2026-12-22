@@ -1756,6 +1756,8 @@
     <string name="commandUpdatesCheckWords">cập nhật, phiên bản, phát hành, mới</string>
     <string name="commandUpdatesLater">Cập nhật sau</string>
     <string name="commandUpdatesLaterWords">cập nhật, sau, hủy, lưu, công việc</string>
+    <string name="commandUpdatesPrograms">Hiện bản cập nhật chương trình</string>
+    <string name="commandUpdatesProgramsWords">cập nhật, chương trình, Claude Code, Codex, Antigravity</string>
     <string name="commandUpdatesShow">Hiện bản cập nhật hiện có</string>
     <string name="commandUpdatesShowWords">cập nhật, khởi động lại, ổn định, alpha</string>
     <string name="commandUsageUnit">Chuyển đơn vị Sử dụng</string>
@@ -5198,6 +5200,7 @@
     <string name="refuseNoOtherCardIsNew">Không có thẻ mới nào khác</string>
     <string name="refuseNoPageToPointAt">Không có trang nào đang hiển thị để chỉ vào</string>
     <string name="refuseNoPictureIsOpen">Hãy mở một ảnh hoặc tệp trong thẻ trước</string>
+    <string name="refuseNoProgramUpdateIsAvailable">Không có bản cập nhật chương trình nào.</string>
     <string name="refuseNoReleaseNotesYet">Chưa có ghi chú phát hành</string>
     <string name="refuseNoUpdateIsAvailable">Không có bản cập nhật nào</string>
     <string name="refuseNoUpdateIsSavingWorkNow">Hiện không có bản cập nhật nào đang lưu công việc</string>
@@ -9322,6 +9325,33 @@
     <string name="updatePasswordFreeLine">Trên máy tính không có màn hình, hãy chạy lệnh này một lần để cập nhật không cần mật khẩu:</string>
     <string name="updatePasswordFreeOn">Bản cập nhật được cài không cần mật khẩu. Tài khoản này được chạy trình cập nhật riêng của Infinitary, vốn chỉ cài gói mới hơn do Infinitary công bố.</string>
     <string name="updatePasswordFreeTurnOff">Tắt</string>
+    <string name="updateProgramsAt">%1$s %2$s</string>
+    <plurals name="updateProgramsAvailable">
+        <item quantity="other">Có %1$s bản cập nhật chương trình</item>
+    </plurals>
+    <string name="updateProgramsBelow">%2$s %3$s → %1$s trở lên</string>
+    <string name="updateProgramsComputer">Máy tính</string>
+    <plurals name="updateProgramsCount">
+        <item quantity="other">%1$s bản cập nhật chương trình</item>
+    </plurals>
+    <string name="updateProgramsFailed">Trình cập nhật không hoàn tất</string>
+    <string name="updateProgramsMoved">Hiện ở đó chạy một bản khác nên không có gì được cập nhật</string>
+    <string name="updateProgramsNeedsInfinitary">Hãy cập nhật Infinitary ở đó trước</string>
+    <string name="updateProgramsNewer">%1$s %3$s → %2$s</string>
+    <string name="updateProgramsNotNow">Để sau</string>
+    <string name="updateProgramsOutOfReach">Máy tính đó đã mất kết nối</string>
+    <string name="updateProgramsPrograms">Chương trình</string>
+    <string name="updateProgramsRowCurrent">Mọi chương trình thủy thủ đoàn dùng đều đã mới nhất.</string>
+    <string name="updateProgramsRowNone">Không máy tính nào cài Claude Code, Antigravity CLI hay Codex CLI.</string>
+    <string name="updateProgramsRowTitle">Chương trình thủy thủ đoàn dùng</string>
+    <plurals name="updateProgramsTitle">
+        <item quantity="other">Cập nhật %1$s máy tính?</item>
+    </plurals>
+    <string name="updateProgramsUnchanged">Trình cập nhật đã xong và vẫn giữ %1$s</string>
+    <string name="updateProgramsUpdate">Cập nhật</string>
+    <string name="updateProgramsUpdated">Đã cập nhật lên %1$s</string>
+    <string name="updateProgramsUpdating">Đang cập nhật…</string>
+    <string name="updateProgramsWaiting">Đang chờ các phiên của nó kết thúc</string>
     <string name="updateRootAllowFailed">Infinitary không bật được cập nhật không cần mật khẩu, nên chưa có gì được cài đặt.</string>
     <string name="updateRootAsksAgain">Máy tính này lại yêu cầu mật khẩu khi cập nhật, nên chưa có gì được cài đặt. Hãy cài đặt lại để được hỏi mật khẩu.</string>
     <string name="updateRootForeignRule">Đã có một quy tắc sudo khác mang tên mà Infinitary đặt cho quy tắc của mình, nên Infinitary giữ nguyên nó và chưa cài đặt gì.</string>

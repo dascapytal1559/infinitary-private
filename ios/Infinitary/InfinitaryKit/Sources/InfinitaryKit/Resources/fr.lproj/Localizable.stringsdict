@@ -5637,6 +5637,60 @@
       <string>%1$ld nouveaux commits sur main</string>
     </dict>
   </dict>
+  <key>updateProgramsAvailable</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld mise à jour de programme disponible</string>
+      <key>many</key>
+      <string>%1$ld mises à jour de programmes disponibles</string>
+      <key>other</key>
+      <string>%1$ld mises à jour de programmes disponibles</string>
+    </dict>
+  </dict>
+  <key>updateProgramsCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld mise à jour de programme</string>
+      <key>many</key>
+      <string>%1$ld mises à jour de programmes</string>
+      <key>other</key>
+      <string>%1$ld mises à jour de programmes</string>
+    </dict>
+  </dict>
+  <key>updateProgramsTitle</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Mettre à jour %1$ld ordinateur ?</string>
+      <key>many</key>
+      <string>Mettre à jour %1$ld d’ordinateurs ?</string>
+      <key>other</key>
+      <string>Mettre à jour %1$ld ordinateurs ?</string>
+    </dict>
+  </dict>
   <key>updateSourceAvailable</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

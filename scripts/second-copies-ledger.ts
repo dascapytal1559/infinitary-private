@@ -197,6 +197,7 @@ export const LEDGER: Ledger = {
     "src/core/workspace/repoRegistry.ts": [stands("owns", FILES_THERE, 1)],
     "src/panels/now/cards/board.tsx": [stands("link", OUT_OF_REACH, 1)],
     "src/panels/now/row.tsx": [stands("link", OUT_OF_REACH, 3)],
+    "src/renderer/src/app/programUpdatesState.ts": [stands("one record", NULL_IS_HOME, 1)],
     "src/renderer/src/design/core/TaskStatusMark.tsx": [stands("link", OUT_OF_REACH, 2)],
     "src/renderer/src/settings/devicesState.ts": [stands("link", DEVICES, 3)],
     "src/renderer/src/settings/DevicesTab.tsx": [stands("link", DEVICES, 1)],

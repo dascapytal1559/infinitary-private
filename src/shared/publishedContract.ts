@@ -40,6 +40,11 @@ import {
   VIEW_FLOOR,
 } from "./ipc";
 import { VIEW_OPEN_LISTS } from "./openLists";
+import {
+  PROGRAM_UPDATE_ORDER_CHANNELS,
+  PROGRAM_UPDATES_CHANGE,
+  programUpdateOrders,
+} from "./programUpdates";
 import { RESOURCE_OBSERVATIONS_SINCE, resourceOrders } from "./resources";
 import { SIGN_IN_ORDER_CHANNELS, signInOrders } from "./signIns";
 import { STANDBY_CHANGE, STANDBY_ORDER_CHANNELS, standbyOrders } from "./standby";
@@ -351,6 +356,13 @@ export function publishedContract() {
     tailscaleOrders: {
       change: COMPUTER_TAILNET_CHANGE,
       requests: orderRequests(TAILSCALE_ORDER_CHANNELS, tailscaleOrders),
+    },
+    // What a home asks a computer that runs work about the programs its crew
+    // runs (`src/shared/programUpdates.ts`, docs/devices.md, "Updating the
+    // programs the crew runs"), from the `program-updates` change on.
+    programUpdateOrders: {
+      change: PROGRAM_UPDATES_CHANGE,
+      requests: orderRequests(PROGRAM_UPDATE_ORDER_CHANNELS, programUpdateOrders),
     },
     // What a home asks a computer that keeps a copy of its record
     // (`src/shared/standby.ts`, docs/devices.md, "Keeping a copy on another

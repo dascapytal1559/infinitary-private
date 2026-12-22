@@ -70,6 +70,11 @@ export type StandIns = {
   managedClaudeSettings?: string;
   /** The served starter list's address (docs/model-lists.md). */
   startersUrl?: string;
+  /**
+   * One origin standing in for the three places each program's newest
+   * release is read (`newestReleases.ts`), so no journey reaches them.
+   */
+  programReleasesUrl?: string;
   /** The pi.dev catalog every Pi runtime asks instead of pi.dev (docs/model-lists.md). */
   piCatalogUrl?: string;
   /**
@@ -206,6 +211,7 @@ export function readStandIns(
       ? { fseventsdFixturePrompt: true }
       : {}),
     startersUrl: text(env, "STARTERS_URL"),
+    programReleasesUrl: text(env, "PROGRAM_RELEASES_URL"),
     piCatalogUrl: text(env, "PI_CATALOG_URL"),
     providerOrigin: text(env, "PROVIDER_ORIGIN"),
     ...(loopbackPort > 0 && loopbackPort < 65_536 ? { loopbackPort } : {}),

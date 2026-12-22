@@ -253,6 +253,8 @@
   "commandUpdatesCheckWords": "update, version, release, new",
   "commandUpdatesLater": "Update later",
   "commandUpdatesLaterWords": "update, later, cancel, saving, work",
+  "commandUpdatesPrograms": "Show program updates",
+  "commandUpdatesProgramsWords": "update, programs, Claude Code, Codex, Antigravity, harness",
   "commandUpdatesShow": "Show available update",
   "commandUpdatesShowWords": "update, restart, stable, alpha",
   "commandUsageUnit": "Switch Usage units",

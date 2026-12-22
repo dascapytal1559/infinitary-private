@@ -1756,6 +1756,8 @@
     <string name="commandUpdatesCheckWords">更新, 版本, 發布, 新版</string>
     <string name="commandUpdatesLater">稍後更新</string>
     <string name="commandUpdatesLaterWords">更新, 稍後, 取消, 儲存, 工作</string>
+    <string name="commandUpdatesPrograms">顯示軟體更新</string>
+    <string name="commandUpdatesProgramsWords">更新, 軟體, Claude Code, Codex, Antigravity</string>
     <string name="commandUpdatesShow">顯示可用的更新</string>
     <string name="commandUpdatesShowWords">更新, 重新啟動, 穩定版, 測試版</string>
     <string name="commandUsageUnit">切換用量單位</string>
@@ -5198,6 +5200,7 @@
     <string name="refuseNoOtherCardIsNew">沒有其他新卡片</string>
     <string name="refuseNoPageToPointAt">沒有可指向的頁面</string>
     <string name="refuseNoPictureIsOpen">請先開啟卡片中的圖片或檔案</string>
+    <string name="refuseNoProgramUpdateIsAvailable">沒有可用的軟體更新。</string>
     <string name="refuseNoReleaseNotesYet">還沒有版本說明</string>
     <string name="refuseNoUpdateIsAvailable">沒有可用的更新</string>
     <string name="refuseNoUpdateIsSavingWorkNow">目前沒有更新正在儲存工作</string>
@@ -9322,6 +9325,33 @@
     <string name="updatePasswordFreeLine">在沒有螢幕的電腦上，執行一次以下命令即可免密碼更新：</string>
     <string name="updatePasswordFreeOn">更新安裝時無需密碼。這個帳號可以執行 Infinitary 自帶的更新程式，它只會安裝 Infinitary 發布的較新版本套件。</string>
     <string name="updatePasswordFreeTurnOff">關閉</string>
+    <string name="updateProgramsAt">%1$s %2$s</string>
+    <plurals name="updateProgramsAvailable">
+        <item quantity="other">有 %1$s 個軟體更新</item>
+    </plurals>
+    <string name="updateProgramsBelow">%2$s %3$s → %1$s 或更新</string>
+    <string name="updateProgramsComputer">電腦</string>
+    <plurals name="updateProgramsCount">
+        <item quantity="other">%1$s 個軟體更新</item>
+    </plurals>
+    <string name="updateProgramsFailed">它的更新程式未能完成</string>
+    <string name="updateProgramsMoved">那裡現在執行的是另一份副本，因此沒有更新任何內容</string>
+    <string name="updateProgramsNeedsInfinitary">請先在那台電腦上更新 Infinitary</string>
+    <string name="updateProgramsNewer">%1$s %3$s → %2$s</string>
+    <string name="updateProgramsNotNow">暫時不要</string>
+    <string name="updateProgramsOutOfReach">那台電腦已無法連線</string>
+    <string name="updateProgramsPrograms">軟體</string>
+    <string name="updateProgramsRowCurrent">船員使用的軟體都是最新版本。</string>
+    <string name="updateProgramsRowNone">沒有電腦安裝了 Claude Code、Antigravity CLI 或 Codex CLI。</string>
+    <string name="updateProgramsRowTitle">船員使用的軟體</string>
+    <plurals name="updateProgramsTitle">
+        <item quantity="other">要更新 %1$s 台電腦嗎？</item>
+    </plurals>
+    <string name="updateProgramsUnchanged">它的更新程式已結束，仍是 %1$s</string>
+    <string name="updateProgramsUpdate">更新</string>
+    <string name="updateProgramsUpdated">已更新為 %1$s</string>
+    <string name="updateProgramsUpdating">正在更新…</string>
+    <string name="updateProgramsWaiting">正在等待它的工作階段結束</string>
     <string name="updateRootAllowFailed">Infinitary 無法開啟免密碼更新，因此未安裝任何內容。</string>
     <string name="updateRootAsksAgain">這台電腦更新時又需要你的密碼了，因此未安裝任何內容。再次安裝即可輸入密碼。</string>
     <string name="updateRootForeignRule">已有一條 sudo 規則使用了 Infinitary 為自己規則取的名稱，Infinitary 未改動它，也未安裝任何內容。</string>

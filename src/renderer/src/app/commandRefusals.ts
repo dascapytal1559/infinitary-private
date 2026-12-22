@@ -141,6 +141,8 @@ export type WindowFacts = {
   /** The top bar's project pill: whether it shows, and the focus that holds (docs/project-focus.md). */
   projectFocus?: { shown: boolean; focus: string | null };
   updateAvailable?: boolean;
+  /** The top bar shows the program update notice (`ProgramUpdatesNotice`). */
+  programUpdates?: boolean;
   /** Check for updates is on the Version row (UpdateCheck.tsx). */
   checksUpdates?: boolean;
   /** The first mate's computer these commands act on from here, by name, while it is out of reach. */
@@ -544,6 +546,9 @@ const REFUSALS: Readonly<
       : facts.updateAway
         ? m.devicesRemoteOutOfReach({ name: facts.updateAway })
         : m.refuseNoUpdateIsAvailable(),
+  // From anywhere, Settings included: while the top bar shows the program update notice.
+  "updates.programs": (_s, facts) =>
+    facts.programUpdates ? null : m.refuseNoProgramUpdateIsAvailable(),
   // Only while an update saves work: once the copy is replaced, it cannot wait.
   "updates.later": (_s, facts) =>
     facts.savingForUpdate ? null : m.refuseNoUpdateIsSavingWorkNow(),

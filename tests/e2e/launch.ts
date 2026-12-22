@@ -577,6 +577,9 @@ export function hermeticEnv(input: {
     // The served starter list is asked of the same unused port, so every
     // journey starts on the shipped starter map (docs/model-lists.md).
     INFINITARY_STARTERS_URL: "http://127.0.0.1:9/infinitary-starters.json",
+    // Each program's newest release is read from the same unused port, never
+    // from its maker; a spec that offers an update serves its own stand-in in `env`.
+    INFINITARY_PROGRAM_RELEASES_URL: "http://127.0.0.1:9",
     // Phone card pushes, withdrawals and letter reads go to the same unused
     // port, never to Infinitary's real relay (docs/phone-push.md); a spec that
     // tests pushes names its own stand-in in `env`.

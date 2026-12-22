@@ -1110,6 +1110,20 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandUpdatesShowWords());
     },
   },
+  // The program update notice, reached by name; opening it runs no updater.
+  "updates.programs": {
+    get label() {
+      return m.commandUpdatesPrograms();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandUpdatesProgramsWords());
+    },
+  },
   // INF-2245: the update notice's Update later, chosen by name while an
   // update saves the crew's work; a person may give it a key.
   "updates.later": {

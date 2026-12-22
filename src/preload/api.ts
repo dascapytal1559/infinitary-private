@@ -804,6 +804,10 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
             invoke("inf:home-update:channel", channel),
           ),
       },
+      programs: {
+        status: () => invoke("inf:program-updates:status"),
+        update: (request) => invoke("inf:program-updates:update", request),
+      },
     },
     releaseNotes: {
       list: () => invoke("inf:release-notes:list"),

@@ -1594,6 +1594,8 @@ commandUpdatesCheck
 commandUpdatesCheckWords		
 commandUpdatesLater		
 commandUpdatesLaterWords		
+commandUpdatesPrograms		
+commandUpdatesProgramsWords		
 commandUpdatesShow		
 commandUpdatesShowWords		
 commandUsageUnit		
@@ -4784,6 +4786,7 @@ refuseNoMessageToRevert
 refuseNoOtherCardIsNew		
 refuseNoPageToPointAt		
 refuseNoPictureIsOpen		
+refuseNoProgramUpdateIsAvailable		
 refuseNoReleaseNotesYet		
 refuseNoUpdateIsAvailable		
 refuseNoUpdateIsSavingWorkNow		
@@ -8692,6 +8695,27 @@ updatePasswordFreeHelp
 updatePasswordFreeLine		
 updatePasswordFreeOn		
 updatePasswordFreeTurnOff		
+updateProgramsAt	name,version	
+updateProgramsAvailable	count	count
+updateProgramsBelow	minimum,name,version	
+updateProgramsComputer		
+updateProgramsCount	count	count
+updateProgramsFailed		
+updateProgramsMoved		
+updateProgramsNeedsInfinitary		
+updateProgramsNewer	name,newest,version	
+updateProgramsNotNow		
+updateProgramsOutOfReach		
+updateProgramsPrograms		
+updateProgramsRowCurrent		
+updateProgramsRowNone		
+updateProgramsRowTitle		
+updateProgramsTitle	count	count
+updateProgramsUnchanged	version	
+updateProgramsUpdate		
+updateProgramsUpdated	version	
+updateProgramsUpdating		
+updateProgramsWaiting		
 updateRootAllowFailed		
 updateRootAsksAgain		
 updateRootForeignRule		

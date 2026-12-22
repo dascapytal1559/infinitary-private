@@ -253,6 +253,8 @@
   "commandUpdatesCheckWords": "cập nhật, phiên bản, phát hành, mới",
   "commandUpdatesLater": "Cập nhật sau",
   "commandUpdatesLaterWords": "cập nhật, sau, hủy, lưu, công việc",
+  "commandUpdatesPrograms": "Hiện bản cập nhật chương trình",
+  "commandUpdatesProgramsWords": "cập nhật, chương trình, Claude Code, Codex, Antigravity",
   "commandUpdatesShow": "Hiện bản cập nhật hiện có",
   "commandUpdatesShowWords": "cập nhật, khởi động lại, ổn định, alpha",
   "commandUsageUnit": "Chuyển đơn vị Sử dụng",

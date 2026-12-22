@@ -6263,6 +6263,66 @@
       <string>%1$ld новых коммита в main</string>
     </dict>
   </dict>
+  <key>updateProgramsAvailable</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Доступно %1$ld обновление программ</string>
+      <key>few</key>
+      <string>Доступно %1$ld обновления программ</string>
+      <key>many</key>
+      <string>Доступно %1$ld обновлений программ</string>
+      <key>other</key>
+      <string>Доступно %1$ld обновления программ</string>
+    </dict>
+  </dict>
+  <key>updateProgramsCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld обновление программ</string>
+      <key>few</key>
+      <string>%1$ld обновления программ</string>
+      <key>many</key>
+      <string>%1$ld обновлений программ</string>
+      <key>other</key>
+      <string>%1$ld обновления программ</string>
+    </dict>
+  </dict>
+  <key>updateProgramsTitle</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Обновить %1$ld компьютер?</string>
+      <key>few</key>
+      <string>Обновить %1$ld компьютера?</string>
+      <key>many</key>
+      <string>Обновить %1$ld компьютеров?</string>
+      <key>other</key>
+      <string>Обновить %1$ld компьютера?</string>
+    </dict>
+  </dict>
   <key>updateSourceAvailable</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

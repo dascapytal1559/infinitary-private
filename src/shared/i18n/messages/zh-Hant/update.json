@@ -54,6 +54,36 @@
   "updatePasswordFreeLine": "在沒有螢幕的電腦上，執行一次以下命令即可免密碼更新：",
   "updatePasswordFreeOn": "更新安裝時無需密碼。這個帳號可以執行 Infinitary 自帶的更新程式，它只會安裝 Infinitary 發布的較新版本套件。",
   "updatePasswordFreeTurnOff": "關閉",
+  "updateProgramsAt": "{name} {version}",
+  "updateProgramsAvailable": {
+    "plural": "count",
+    "other": "有 {count} 個軟體更新"
+  },
+  "updateProgramsBelow": "{name} {version} → {minimum} 或更新",
+  "updateProgramsComputer": "電腦",
+  "updateProgramsCount": {
+    "plural": "count",
+    "other": "{count} 個軟體更新"
+  },
+  "updateProgramsFailed": "它的更新程式未能完成",
+  "updateProgramsMoved": "那裡現在執行的是另一份副本，因此沒有更新任何內容",
+  "updateProgramsNeedsInfinitary": "請先在那台電腦上更新 Infinitary",
+  "updateProgramsNewer": "{name} {version} → {newest}",
+  "updateProgramsNotNow": "暫時不要",
+  "updateProgramsOutOfReach": "那台電腦已無法連線",
+  "updateProgramsPrograms": "軟體",
+  "updateProgramsRowCurrent": "船員使用的軟體都是最新版本。",
+  "updateProgramsRowNone": "沒有電腦安裝了 Claude Code、Antigravity CLI 或 Codex CLI。",
+  "updateProgramsRowTitle": "船員使用的軟體",
+  "updateProgramsTitle": {
+    "plural": "count",
+    "other": "要更新 {count} 台電腦嗎？"
+  },
+  "updateProgramsUnchanged": "它的更新程式已結束，仍是 {version}",
+  "updateProgramsUpdate": "更新",
+  "updateProgramsUpdated": "已更新為 {version}",
+  "updateProgramsUpdating": "正在更新…",
+  "updateProgramsWaiting": "正在等待它的工作階段結束",
   "updateRootAllowFailed": "Infinitary 無法開啟免密碼更新，因此未安裝任何內容。",
   "updateRootAsksAgain": "這台電腦更新時又需要你的密碼了，因此未安裝任何內容。再次安裝即可輸入密碼。",
   "updateRootForeignRule": "已有一條 sudo 規則使用了 Infinitary 為自己規則取的名稱，Infinitary 未改動它，也未安裝任何內容。",

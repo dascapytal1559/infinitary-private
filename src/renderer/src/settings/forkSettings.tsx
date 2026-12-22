@@ -21,6 +21,7 @@ export const FORK_SETTINGS: Readonly<Record<string, "row" | "heading">> = {
   "phone-push-key": "row",
   "project-groups": "heading",
   "project-labels": "row",
+  "program-updates": "row",
   "theme-follow": "row",
   // Settings → Secrets → Management, in place of upstream's sensor test on a Mac.
   "never-password": "row",

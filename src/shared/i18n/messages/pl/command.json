@@ -253,6 +253,8 @@
   "commandUpdatesCheckWords": "aktualizacja, wersja, wydanie, nowa",
   "commandUpdatesLater": "Zaktualizuj później",
   "commandUpdatesLaterWords": "aktualizacja, później, anuluj, zapisywanie, praca",
+  "commandUpdatesPrograms": "Pokaż aktualizacje programów",
+  "commandUpdatesProgramsWords": "aktualizacja, programy, Claude Code, Codex, Antigravity",
   "commandUpdatesShow": "Pokaż dostępną aktualizację",
   "commandUpdatesShowWords": "aktualizacja, uruchom ponownie, stabilna, alfa",
   "commandUsageUnit": "Przełącz jednostki Użycia",

@@ -785,6 +785,25 @@ When Remote Login could not do it, the feed says so, and this Mac keeps a cleanu
 After thirty days it stops, and says so once: "Could not remove what Infinitary set up on Mac mini: this computer has not reached sam@mini.local in thirty days." and "It stays there, with any unmerged work, until it is deleted there by hand."
 Removed in reach, a computer this Mac reaches over its own SSH hears it through that connection, which stays until it went or fifteen seconds passed, and then gets the same cleanup as a backstop, which finds nothing of this home's left once it removed it itself.
 
+## Updating the programs the crew runs
+
+Each computer that runs work, the first mate's own included, says which Claude Code, Antigravity CLI and Codex CLI the crew runs there: the copy its sessions start (`checkClaudeClient`, `resolveAgyExecutable`, `checkCodexCli`), its version, the oldest version Infinitary drives and the newest release (`installedProgram`, `src/core/programUpdates/programsHere.ts`).
+It reads each installed program's newest release at most every 4 hours, keeping the last answer when a read fails, with no credential (`NewestReleases`, `src/core/programUpdates/newestReleases.ts`): Claude Code's own release channel (`downloads.claude.ai/claude-code-releases/latest`, or `stable` when Claude Code's settings choose that channel), Antigravity CLI's update manifest for its system and chip, and the npm registry's `@openai/codex` latest.
+`agy --version` runs with the program's automatic update off, so a read never updates it.
+The first mate's computer answers its own; a computer that lists `program-updates` answers the home's `inf:program-update:facts` and `inf:program-update:run` (`src/shared/contract-changes/program-updates.md`), and one that does not is listed with "Update Infinitary there first".
+
+A program has an update while its version is older than its newest release or than the oldest Infinitary drives (`offers`, `src/core/programUpdates/programUpdates.ts`).
+While any computer has one, a notice beside the update indicator in the top bar, the Programs the crew runs row in Settings -> General and the phones' home update view show "Update N computers?" with a Computer and Programs table, and Update asks for every offered program on every computer (`inf:program-updates:status`, `inf:program-updates:update`).
+The command `updates.programs` opens the notice from the keyboard.
+A Claude account row that says its Claude Code is too old offers Update for the first mate's computer's copy in the same place.
+
+Update runs that copy's own updater on its computer - `claude update`, `agy update` or `codex update` - for up to 10 minutes, then reads its version again (`runProgramUpdate`, `src/core/programUpdates/runUpdater.ts`).
+Each program shows "Updating…" while it runs and then "Updated to <version>", or "Its updater did not finish" with the end of what it printed.
+An updater that finished and left the same version says so, and that release is not offered again on that computer.
+A copy other than the one asked for is not updated ("Another copy runs there now"), and a computer out of reach says it went out of reach.
+On Windows a running program's file cannot be replaced, so while a copy of that program runs there the program shows "Waiting for its sessions to end" and is tried again every minute.
+A result stays beside its program for 10 minutes.
+
 ## Restarting
 
 Restart Infinitary on a row in Settings -> Devices starts Infinitary on a computer that runs work again, as quitting and opening it there would, with nothing changed there (`ComputerRestarts`, `src/core/devices/computerRestart.ts`; `inf:devices:restart`).

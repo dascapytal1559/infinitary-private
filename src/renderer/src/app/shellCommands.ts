@@ -6,6 +6,7 @@ import {
   type ShellCommandId,
   type WindowCommandId,
 } from "@shared/keyboard";
+import { updateList } from "@shared/programUpdates";
 import { openStyleList } from "../ambient/styleList";
 import { callOn, endCall, startCall, toggleMute, useCallStore } from "../call/callController";
 import { openCardFind, stepCardFind, useCardFind } from "../cards/cardFind";
@@ -54,6 +55,7 @@ import { available, modalOpen } from "./focusRecovery";
 import { checkHomeUpdate, homeLeads, useHomeUpdateState } from "./homeUpdateState";
 import { noteNativeFocusPress, pressesSoFar } from "./presses";
 import { type CommandVia, pressForCommand } from "./pressInput";
+import { setProgramNoticeOpen, useProgramUpdates } from "./programUpdatesState";
 import { projectFocus } from "./projectFocus";
 import { enterCard, moveToRegion, moveToRegionToward } from "./regions";
 import {
@@ -584,6 +586,7 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     openSettingsAt("keyboard", KEYBOARD_SEARCH, (search) => search.focus({ preventScroll: true })),
   "settings.panels": () => openSettingsAt("panels", PANELS_ROW),
   "updates.show": () => setUpdateNoticeOpen(true),
+  "updates.programs": () => setProgramNoticeOpen(true),
   "updates.later": () => {
     void updateLater();
   },
@@ -912,6 +915,10 @@ function windowFacts(s: ShellState): WindowFacts {
       };
     })(),
     savingForUpdate: savingForUpdate(useUpdateState.getState().status),
+    programUpdates: (() => {
+      const view = useProgramUpdates.getState().view;
+      return view ? updateList(view).some((computer) => !computer.needsInfinitary) : false;
+    })(),
     computers: {
       page: crewOrbit().page,
       pages: crewOrbit().pages,

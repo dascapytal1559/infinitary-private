@@ -59584,6 +59584,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `update, later, cancel, saving, work`;
   }
+  function commandUpdatesPrograms() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إظهار تحديثات البرامج`;
+      case "de":
+        return `Programm-Updates anzeigen`;
+      case "es":
+        return `Mostrar actualizaciones de programas`;
+      case "fr":
+        return `Afficher les mises à jour des programmes`;
+      case "ja":
+        return `プログラムのアップデートを表示`;
+      case "ko":
+        return `프로그램 업데이트 보기`;
+      case "pl":
+        return `Pokaż aktualizacje programów`;
+      case "pt-BR":
+        return `Mostrar atualizações de programas`;
+      case "ru":
+        return `Показать обновления программ`;
+      case "vi":
+        return `Hiện bản cập nhật chương trình`;
+      case "zh-Hans":
+        return `显示软件更新`;
+      case "zh-Hant":
+        return `顯示軟體更新`;
+      case "en-XA":
+        return `[Šĥöŵ þŕöĝŕáɱ ûþðáţéš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show program updates‬`;
+    }
+    return `Show program updates`;
+  }
+  function commandUpdatesProgramsWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحديث, برامج, Claude Code, Codex, Antigravity`;
+      case "de":
+        return `Update, Programme, Claude Code, Codex, Antigravity`;
+      case "es":
+        return `actualizar, programas, Claude Code, Codex, Antigravity`;
+      case "fr":
+        return `mise à jour, programmes, Claude Code, Codex, Antigravity`;
+      case "ja":
+        return `アップデート, プログラム, Claude Code, Codex, Antigravity`;
+      case "ko":
+        return `업데이트, 프로그램, Claude Code, Codex, Antigravity`;
+      case "pl":
+        return `aktualizacja, programy, Claude Code, Codex, Antigravity`;
+      case "pt-BR":
+        return `atualizar, programas, Claude Code, Codex, Antigravity`;
+      case "ru":
+        return `обновление, программы, Claude Code, Codex, Antigravity`;
+      case "vi":
+        return `cập nhật, chương trình, Claude Code, Codex, Antigravity`;
+      case "zh-Hans":
+        return `更新, 软件, Claude Code, Codex, Antigravity`;
+      case "zh-Hant":
+        return `更新, 軟體, Claude Code, Codex, Antigravity`;
+      case "en-XA":
+        return `[ûþðáţé, þŕöĝŕáɱš, Çļáûðé Çöðé, Çöðéẋ, Åñţîĝŕáṽîţý, ĥáŕñéšš ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮update, programs, Claude Code, Codex, Antigravity, harness‬`;
+    }
+    return `update, programs, Claude Code, Codex, Antigravity, harness`;
+  }
   function commandUpdatesShow() {
     switch (currentLanguage()) {
       case "ar":
@@ -130572,6 +130638,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Open a picture or a file in a card first‬`;
     }
     return `Open a picture or a file in a card first`;
+  }
+  function refuseNoProgramUpdateIsAvailable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يتوفر تحديث للبرامج.`;
+      case "de":
+        return `Es ist kein Programm-Update verfügbar.`;
+      case "es":
+        return `No hay ninguna actualización de programa disponible.`;
+      case "fr":
+        return `Aucune mise à jour de programme n’est disponible.`;
+      case "ja":
+        return `利用できるプログラムのアップデートはありません。`;
+      case "ko":
+        return `사용할 수 있는 프로그램 업데이트가 없습니다.`;
+      case "pl":
+        return `Brak dostępnych aktualizacji programów.`;
+      case "pt-BR":
+        return `Nenhuma atualização de programa está disponível.`;
+      case "ru":
+        return `Обновлений программ нет.`;
+      case "vi":
+        return `Không có bản cập nhật chương trình nào.`;
+      case "zh-Hans":
+        return `没有可用的软件更新。`;
+      case "zh-Hant":
+        return `沒有可用的軟體更新。`;
+      case "en-XA":
+        return `[Ñö þŕöĝŕáɱ ûþðáţé îš áṽáîļáƀļé. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No program update is available.‬`;
+    }
+    return `No program update is available.`;
   }
   function refuseNoReleaseNotesYet() {
     switch (currentLanguage()) {
@@ -270388,6 +270487,973 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Turn off`;
   }
+  function updateProgramsAt(input2) {
+    const name = input2.name;
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${name} ${version2}`;
+      case "de":
+        return `${name} ${version2}`;
+      case "es":
+        return `${name} ${version2}`;
+      case "fr":
+        return `${name} ${version2}`;
+      case "ja":
+        return `${name} ${version2}`;
+      case "ko":
+        return `${name} ${version2}`;
+      case "pl":
+        return `${name} ${version2}`;
+      case "pt-BR":
+        return `${name} ${version2}`;
+      case "ru":
+        return `${name} ${version2}`;
+      case "vi":
+        return `${name} ${version2}`;
+      case "zh-Hans":
+        return `${name} ${version2}`;
+      case "zh-Hant":
+        return `${name} ${version2}`;
+      case "en-XA":
+        return `[${name} ${version2} ~]`;
+      case "ar-XB":
+        return `${name}‮ ‬${version2}`;
+    }
+    return `${name} ${version2}`;
+  }
+  function updateProgramsAvailable(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `لا تحديثات للبرامج`;
+          case "one":
+            return `يتوفر تحديث واحد لبرنامج`;
+          case "two":
+            return `يتوفر تحديثان للبرامج`;
+          case "few":
+            return `تتوفر ${count} تحديثات للبرامج`;
+          case "many":
+            return `يتوفر ${count} تحديثًا للبرامج`;
+          default:
+            return `يتوفر ${count} تحديث للبرامج`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} Programm-Update verfügbar`;
+          default:
+            return `${count} Programm-Updates verfügbar`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} actualización de programa disponible`;
+          case "many":
+            return `${count} de actualizaciones de programas disponibles`;
+          default:
+            return `${count} actualizaciones de programas disponibles`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} mise à jour de programme disponible`;
+          case "many":
+            return `${count} mises à jour de programmes disponibles`;
+          default:
+            return `${count} mises à jour de programmes disponibles`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `プログラムのアップデートが ${count} 件あります`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `프로그램 업데이트 ${count}개 있음`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} aktualizacja programu jest dostępna`;
+          case "few":
+            return `${count} aktualizacje programów są dostępne`;
+          case "many":
+            return `${count} aktualizacji programów jest dostępnych`;
+          default:
+            return `${count} aktualizacji programu jest dostępne`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} atualização de programa disponível`;
+          case "many":
+            return `${count} atualizações de programas disponíveis`;
+          default:
+            return `${count} atualizações de programas disponíveis`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Доступно ${count} обновление программ`;
+          case "few":
+            return `Доступно ${count} обновления программ`;
+          case "many":
+            return `Доступно ${count} обновлений программ`;
+          default:
+            return `Доступно ${count} обновления программ`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Có ${count} bản cập nhật chương trình`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `有 ${count} 个软件更新`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `有 ${count} 個軟體更新`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} þŕöĝŕáɱ ûþðáţé áṽáîļáƀļé ~~~~~~~~~]`;
+          default:
+            return `[${count} þŕöĝŕáɱ ûþðáţéš áṽáîļáƀļé ~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ program update available‬`;
+          default:
+            return `${count}‮ program updates available‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} program update available`;
+      default:
+        return `${count} program updates available`;
+    }
+  }
+  function updateProgramsBelow(input2) {
+    const minimum = input2.minimum;
+    const name = input2.name;
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${name} ${version2} ← ${minimum} أو أحدث`;
+      case "de":
+        return `${name} ${version2} → ${minimum} oder neuer`;
+      case "es":
+        return `${name} ${version2} → ${minimum} o posterior`;
+      case "fr":
+        return `${name} ${version2} → ${minimum} ou plus récent`;
+      case "ja":
+        return `${name} ${version2} → ${minimum} 以降`;
+      case "ko":
+        return `${name} ${version2} → ${minimum} 이상`;
+      case "pl":
+        return `${name} ${version2} → ${minimum} lub nowszy`;
+      case "pt-BR":
+        return `${name} ${version2} → ${minimum} ou mais recente`;
+      case "ru":
+        return `${name} ${version2} → ${minimum} или новее`;
+      case "vi":
+        return `${name} ${version2} → ${minimum} trở lên`;
+      case "zh-Hans":
+        return `${name} ${version2} → ${minimum} 或更新`;
+      case "zh-Hant":
+        return `${name} ${version2} → ${minimum} 或更新`;
+      case "en-XA":
+        return `[${name} ${version2} → ${minimum} öŕ ñéŵéŕ ~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ ‬${version2}‮ → ‬${minimum}‮ or newer‬`;
+    }
+    return `${name} ${version2} → ${minimum} or newer`;
+  }
+  function updateProgramsComputer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحاسوب`;
+      case "de":
+        return `Computer`;
+      case "es":
+        return `Computadora`;
+      case "fr":
+        return `Ordinateur`;
+      case "ja":
+        return `コンピューター`;
+      case "ko":
+        return `컴퓨터`;
+      case "pl":
+        return `Komputer`;
+      case "pt-BR":
+        return `Computador`;
+      case "ru":
+        return `Компьютер`;
+      case "vi":
+        return `Máy tính`;
+      case "zh-Hans":
+        return `电脑`;
+      case "zh-Hant":
+        return `電腦`;
+      case "en-XA":
+        return `[Çöɱþûţéŕ ~~~]`;
+      case "ar-XB":
+        return `‮Computer‬`;
+    }
+    return `Computer`;
+  }
+  function updateProgramsCount(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `لا تحديثات للبرامج`;
+          case "one":
+            return `تحديث واحد لبرنامج`;
+          case "two":
+            return `تحديثان للبرامج`;
+          case "few":
+            return `${count} تحديثات للبرامج`;
+          case "many":
+            return `${count} تحديثًا للبرامج`;
+          default:
+            return `${count} تحديث للبرامج`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} Programm-Update`;
+          default:
+            return `${count} Programm-Updates`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} actualización de programa`;
+          case "many":
+            return `${count} de actualizaciones de programas`;
+          default:
+            return `${count} actualizaciones de programas`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} mise à jour de programme`;
+          case "many":
+            return `${count} mises à jour de programmes`;
+          default:
+            return `${count} mises à jour de programmes`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `プログラムのアップデート ${count} 件`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `프로그램 업데이트 ${count}개`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} aktualizacja programu`;
+          case "few":
+            return `${count} aktualizacje programów`;
+          case "many":
+            return `${count} aktualizacji programów`;
+          default:
+            return `${count} aktualizacji programu`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} atualização de programa`;
+          case "many":
+            return `${count} atualizações de programas`;
+          default:
+            return `${count} atualizações de programas`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} обновление программ`;
+          case "few":
+            return `${count} обновления программ`;
+          case "many":
+            return `${count} обновлений программ`;
+          default:
+            return `${count} обновления программ`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} bản cập nhật chương trình`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 个软件更新`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 個軟體更新`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} þŕöĝŕáɱ ûþðáţé ~~~~~]`;
+          default:
+            return `[${count} þŕöĝŕáɱ ûþðáţéš ~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ program update‬`;
+          default:
+            return `${count}‮ program updates‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} program update`;
+      default:
+        return `${count} program updates`;
+    }
+  }
+  function updateProgramsFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يكتمل برنامج التحديث`;
+      case "de":
+        return `Sein Updater ist nicht fertig geworden`;
+      case "es":
+        return `Su actualizador no terminó`;
+      case "fr":
+        return `Son outil de mise à jour n’a pas abouti`;
+      case "ja":
+        return `アップデーターが完了しませんでした`;
+      case "ko":
+        return `업데이트 프로그램이 끝나지 않았습니다`;
+      case "pl":
+        return `Jego aktualizator nie zakończył pracy`;
+      case "pt-BR":
+        return `O atualizador não terminou`;
+      case "ru":
+        return `Его программа обновления не завершила работу`;
+      case "vi":
+        return `Trình cập nhật không hoàn tất`;
+      case "zh-Hans":
+        return `它的更新程序未能完成`;
+      case "zh-Hant":
+        return `它的更新程式未能完成`;
+      case "en-XA":
+        return `[Îţš ûþðáţéŕ ðîð ñöţ ƒîñîšĥ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its updater did not finish‬`;
+    }
+    return `Its updater did not finish`;
+  }
+  function updateProgramsMoved() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعمل هناك الآن نسخة أخرى، لذا لم يُحدَّث شيء`;
+      case "de":
+        return `Dort läuft jetzt eine andere Kopie, daher wurde nichts aktualisiert`;
+      case "es":
+        return `Ahora se ejecuta allí otra copia, así que no se actualizó nada`;
+      case "fr":
+        return `Une autre copie s’y exécute maintenant, donc rien n’a été mis à jour`;
+      case "ja":
+        return `そこでは別のコピーが動いているため、何もアップデートしていません`;
+      case "ko":
+        return `그곳에서 다른 사본이 실행 중이어서 아무것도 업데이트하지 않았습니다`;
+      case "pl":
+        return `Działa tam teraz inna kopia, więc nic nie zaktualizowano`;
+      case "pt-BR":
+        return `Outra cópia roda lá agora, então nada foi atualizado`;
+      case "ru":
+        return `Там теперь работает другая копия, поэтому ничего не обновлено`;
+      case "vi":
+        return `Hiện ở đó chạy một bản khác nên không có gì được cập nhật`;
+      case "zh-Hans":
+        return `那里现在运行的是另一份副本，因此没有更新任何内容`;
+      case "zh-Hant":
+        return `那裡現在執行的是另一份副本，因此沒有更新任何內容`;
+      case "en-XA":
+        return `[Åñöţĥéŕ çöþý ŕûñš ţĥéŕé ñöŵ, šö ñöţĥîñĝ ŵáš ûþðáţéð ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Another copy runs there now, so nothing was updated‬`;
+    }
+    return `Another copy runs there now, so nothing was updated`;
+  }
+  function updateProgramsNeedsInfinitary() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حدّث Infinitary هناك أولًا`;
+      case "de":
+        return `Aktualisieren Sie dort zuerst Infinitary`;
+      case "es":
+        return `Primero actualiza Infinitary allí`;
+      case "fr":
+        return `Mettez d’abord à jour Infinitary sur cet ordinateur`;
+      case "ja":
+        return `先にそこで Infinitary をアップデートしてください`;
+      case "ko":
+        return `먼저 그곳의 Infinitary를 업데이트하세요`;
+      case "pl":
+        return `Najpierw zaktualizuj tam Infinitary`;
+      case "pt-BR":
+        return `Atualize o Infinitary lá primeiro`;
+      case "ru":
+        return `Сначала обновите там Infinitary`;
+      case "vi":
+        return `Hãy cập nhật Infinitary ở đó trước`;
+      case "zh-Hans":
+        return `请先在那台电脑上更新 Infinitary`;
+      case "zh-Hant":
+        return `請先在那台電腦上更新 Infinitary`;
+      case "en-XA":
+        return `[Ûþðáţé Îñƒîñîţáŕý ţĥéŕé ƒîŕšţ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Update Infinitary there first‬`;
+    }
+    return `Update Infinitary there first`;
+  }
+  function updateProgramsNewer(input2) {
+    const name = input2.name;
+    const newest = input2.newest;
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${name} ${version2} ← ${newest}`;
+      case "de":
+        return `${name} ${version2} → ${newest}`;
+      case "es":
+        return `${name} ${version2} → ${newest}`;
+      case "fr":
+        return `${name} ${version2} → ${newest}`;
+      case "ja":
+        return `${name} ${version2} → ${newest}`;
+      case "ko":
+        return `${name} ${version2} → ${newest}`;
+      case "pl":
+        return `${name} ${version2} → ${newest}`;
+      case "pt-BR":
+        return `${name} ${version2} → ${newest}`;
+      case "ru":
+        return `${name} ${version2} → ${newest}`;
+      case "vi":
+        return `${name} ${version2} → ${newest}`;
+      case "zh-Hans":
+        return `${name} ${version2} → ${newest}`;
+      case "zh-Hant":
+        return `${name} ${version2} → ${newest}`;
+      case "en-XA":
+        return `[${name} ${version2} → ${newest} ~~]`;
+      case "ar-XB":
+        return `${name}‮ ‬${version2}‮ → ‬${newest}`;
+    }
+    return `${name} ${version2} → ${newest}`;
+  }
+  function updateProgramsNotNow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليس الآن`;
+      case "de":
+        return `Nicht jetzt`;
+      case "es":
+        return `Ahora no`;
+      case "fr":
+        return `Pas maintenant`;
+      case "ja":
+        return `今はしない`;
+      case "ko":
+        return `나중에`;
+      case "pl":
+        return `Nie teraz`;
+      case "pt-BR":
+        return `Agora não`;
+      case "ru":
+        return `Не сейчас`;
+      case "vi":
+        return `Để sau`;
+      case "zh-Hans":
+        return `暂不`;
+      case "zh-Hant":
+        return `暫時不要`;
+      case "en-XA":
+        return `[Ñöţ ñöŵ ~~~]`;
+      case "ar-XB":
+        return `‮Not now‬`;
+    }
+    return `Not now`;
+  }
+  function updateProgramsOutOfReach() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أصبح ذلك الحاسوب بعيدًا عن المتناول`;
+      case "de":
+        return `Dieser Computer ist nicht mehr erreichbar`;
+      case "es":
+        return `Esa computadora quedó fuera de alcance`;
+      case "fr":
+        return `Cet ordinateur est devenu injoignable`;
+      case "ja":
+        return `そのコンピューターに接続できなくなりました`;
+      case "ko":
+        return `그 컴퓨터에 연결할 수 없게 되었습니다`;
+      case "pl":
+        return `Ten komputer stał się nieosiągalny`;
+      case "pt-BR":
+        return `Esse computador ficou fora de alcance`;
+      case "ru":
+        return `Этот компьютер стал недоступен`;
+      case "vi":
+        return `Máy tính đó đã mất kết nối`;
+      case "zh-Hans":
+        return `那台电脑已无法连接`;
+      case "zh-Hant":
+        return `那台電腦已無法連線`;
+      case "en-XA":
+        return `[Ţĥáţ çöɱþûţéŕ ŵéñţ öûţ öƒ ŕéáçĥ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That computer went out of reach‬`;
+    }
+    return `That computer went out of reach`;
+  }
+  function updateProgramsPrograms() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البرامج`;
+      case "de":
+        return `Programme`;
+      case "es":
+        return `Programas`;
+      case "fr":
+        return `Programmes`;
+      case "ja":
+        return `プログラム`;
+      case "ko":
+        return `프로그램`;
+      case "pl":
+        return `Programy`;
+      case "pt-BR":
+        return `Programas`;
+      case "ru":
+        return `Программы`;
+      case "vi":
+        return `Chương trình`;
+      case "zh-Hans":
+        return `软件`;
+      case "zh-Hant":
+        return `軟體`;
+      case "en-XA":
+        return `[Þŕöĝŕáɱš ~~~]`;
+      case "ar-XB":
+        return `‮Programs‬`;
+    }
+    return `Programs`;
+  }
+  function updateProgramsRowCurrent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كل البرامج التي يشغّلها الطاقم محدَّثة.`;
+      case "de":
+        return `Alle Programme der Crew sind aktuell.`;
+      case "es":
+        return `Todos los programas que usa la tripulación están al día.`;
+      case "fr":
+        return `Tous les programmes de l’équipage sont à jour.`;
+      case "ja":
+        return `乗組員が使うプログラムはすべて最新です。`;
+      case "ko":
+        return `선원들이 쓰는 프로그램이 모두 최신입니다.`;
+      case "pl":
+        return `Wszystkie programy załogi są aktualne.`;
+      case "pt-BR":
+        return `Todos os programas que a tripulação usa estão atualizados.`;
+      case "ru":
+        return `Все программы экипажа обновлены.`;
+      case "vi":
+        return `Mọi chương trình thủy thủ đoàn dùng đều đã mới nhất.`;
+      case "zh-Hans":
+        return `船员使用的软件都是最新版本。`;
+      case "zh-Hant":
+        return `船員使用的軟體都是最新版本。`;
+      case "en-XA":
+        return `[Éṽéŕý þŕöĝŕáɱ ţĥé çŕéŵ ŕûñš îš ûþ ţö ðáţé. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Every program the crew runs is up to date.‬`;
+    }
+    return `Every program the crew runs is up to date.`;
+  }
+  function updateProgramsRowNone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد حاسوب مثبَّت عليه Claude Code أو Antigravity CLI أو Codex CLI.`;
+      case "de":
+        return `Auf keinem Computer ist Claude Code, Antigravity CLI oder Codex CLI installiert.`;
+      case "es":
+        return `Ninguna computadora tiene instalado Claude Code, Antigravity CLI ni Codex CLI.`;
+      case "fr":
+        return `Aucun ordinateur n’a Claude Code, Antigravity CLI ou Codex CLI installé.`;
+      case "ja":
+        return `Claude Code、Antigravity CLI、Codex CLI がインストールされたコンピューターはありません。`;
+      case "ko":
+        return `Claude Code, Antigravity CLI, Codex CLI가 설치된 컴퓨터가 없습니다.`;
+      case "pl":
+        return `Żaden komputer nie ma zainstalowanego Claude Code, Antigravity CLI ani Codex CLI.`;
+      case "pt-BR":
+        return `Nenhum computador tem Claude Code, Antigravity CLI ou Codex CLI instalado.`;
+      case "ru":
+        return `Ни на одном компьютере не установлены Claude Code, Antigravity CLI или Codex CLI.`;
+      case "vi":
+        return `Không máy tính nào cài Claude Code, Antigravity CLI hay Codex CLI.`;
+      case "zh-Hans":
+        return `没有电脑安装了 Claude Code、Antigravity CLI 或 Codex CLI。`;
+      case "zh-Hant":
+        return `沒有電腦安裝了 Claude Code、Antigravity CLI 或 Codex CLI。`;
+      case "en-XA":
+        return `[Ñö çöɱþûţéŕ ĥáš Çļáûðé Çöðé, Åñţîĝŕáṽîţý ÇĻÎ öŕ Çöðéẋ ÇĻÎ îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No computer has Claude Code, Antigravity CLI or Codex CLI installed.‬`;
+    }
+    return `No computer has Claude Code, Antigravity CLI or Codex CLI installed.`;
+  }
+  function updateProgramsRowTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البرامج التي يشغّلها الطاقم`;
+      case "de":
+        return `Programme der Crew`;
+      case "es":
+        return `Programas que usa la tripulación`;
+      case "fr":
+        return `Programmes de l’équipage`;
+      case "ja":
+        return `乗組員が使うプログラム`;
+      case "ko":
+        return `선원들이 쓰는 프로그램`;
+      case "pl":
+        return `Programy załogi`;
+      case "pt-BR":
+        return `Programas que a tripulação usa`;
+      case "ru":
+        return `Программы экипажа`;
+      case "vi":
+        return `Chương trình thủy thủ đoàn dùng`;
+      case "zh-Hans":
+        return `船员使用的软件`;
+      case "zh-Hant":
+        return `船員使用的軟體`;
+      case "en-XA":
+        return `[Þŕöĝŕáɱš ţĥé çŕéŵ ŕûñš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Programs the crew runs‬`;
+    }
+    return `Programs the crew runs`;
+  }
+  function updateProgramsTitle(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `تحديث ${count} حاسوب؟`;
+          case "one":
+            return `تحديث حاسوب واحد؟`;
+          case "two":
+            return `تحديث حاسوبين؟`;
+          case "few":
+            return `تحديث ${count} حواسيب؟`;
+          case "many":
+            return `تحديث ${count} حاسوبًا؟`;
+          default:
+            return `تحديث ${count} حاسوب؟`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} Computer aktualisieren?`;
+          default:
+            return `${count} Computer aktualisieren?`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `¿Actualizar ${count} computadora?`;
+          case "many":
+            return `¿Actualizar ${count} de computadoras?`;
+          default:
+            return `¿Actualizar ${count} computadoras?`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Mettre à jour ${count} ordinateur ?`;
+          case "many":
+            return `Mettre à jour ${count} d’ordinateurs ?`;
+          default:
+            return `Mettre à jour ${count} ordinateurs ?`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 台のコンピューターをアップデートしますか？`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `컴퓨터 ${count}대를 업데이트할까요?`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Zaktualizować ${count} komputer?`;
+          case "few":
+            return `Zaktualizować ${count} komputery?`;
+          case "many":
+            return `Zaktualizować ${count} komputerów?`;
+          default:
+            return `Zaktualizować ${count} komputera?`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Atualizar ${count} computador?`;
+          case "many":
+            return `Atualizar ${count} de computadores?`;
+          default:
+            return `Atualizar ${count} computadores?`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Обновить ${count} компьютер?`;
+          case "few":
+            return `Обновить ${count} компьютера?`;
+          case "many":
+            return `Обновить ${count} компьютеров?`;
+          default:
+            return `Обновить ${count} компьютера?`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Cập nhật ${count} máy tính?`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `要更新 ${count} 台电脑吗？`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `要更新 ${count} 台電腦嗎？`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Ûþðáţé ${count} çöɱþûţéŕ? ~~~~~~]`;
+          default:
+            return `[Ûþðáţé ${count} çöɱþûţéŕš? ~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Update ‬${count}‮ computer?‬`;
+          default:
+            return `‮Update ‬${count}‮ computers?‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Update ${count} computer?`;
+      default:
+        return `Update ${count} computers?`;
+    }
+  }
+  function updateProgramsUnchanged(input2) {
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتهى برنامج التحديث وأبقى ${version2}`;
+      case "de":
+        return `Sein Updater ist fertig und hat ${version2} belassen`;
+      case "es":
+        return `Su actualizador terminó y dejó ${version2}`;
+      case "fr":
+        return `Son outil de mise à jour a terminé et a laissé ${version2}`;
+      case "ja":
+        return `アップデーターは終了しましたが、${version2} のままです`;
+      case "ko":
+        return `업데이트 프로그램이 끝났지만 ${version2} 그대로입니다`;
+      case "pl":
+        return `Jego aktualizator zakończył pracę i zostawił ${version2}`;
+      case "pt-BR":
+        return `O atualizador terminou e manteve a ${version2}`;
+      case "ru":
+        return `Его программа обновления завершилась и оставила ${version2}`;
+      case "vi":
+        return `Trình cập nhật đã xong và vẫn giữ ${version2}`;
+      case "zh-Hans":
+        return `它的更新程序已结束，仍是 ${version2}`;
+      case "zh-Hant":
+        return `它的更新程式已結束，仍是 ${version2}`;
+      case "en-XA":
+        return `[Îţš ûþðáţéŕ ƒîñîšĥéð áñð ļéƒţ ${version2} îñ þļáçé ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its updater finished and left ‬${version2}‮ in place‬`;
+    }
+    return `Its updater finished and left ${version2} in place`;
+  }
+  function updateProgramsUpdate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحديث`;
+      case "de":
+        return `Aktualisieren`;
+      case "es":
+        return `Actualizar`;
+      case "fr":
+        return `Mettre à jour`;
+      case "ja":
+        return `アップデート`;
+      case "ko":
+        return `업데이트`;
+      case "pl":
+        return `Zaktualizuj`;
+      case "pt-BR":
+        return `Atualizar`;
+      case "ru":
+        return `Обновить`;
+      case "vi":
+        return `Cập nhật`;
+      case "zh-Hans":
+        return `更新`;
+      case "zh-Hant":
+        return `更新`;
+      case "en-XA":
+        return `[Ûþðáţé ~~]`;
+      case "ar-XB":
+        return `‮Update‬`;
+    }
+    return `Update`;
+  }
+  function updateProgramsUpdated(input2) {
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم التحديث إلى ${version2}`;
+      case "de":
+        return `Auf ${version2} aktualisiert`;
+      case "es":
+        return `Actualizado a ${version2}`;
+      case "fr":
+        return `Mis à jour vers ${version2}`;
+      case "ja":
+        return `${version2} にアップデートしました`;
+      case "ko":
+        return `${version2}(으)로 업데이트됨`;
+      case "pl":
+        return `Zaktualizowano do ${version2}`;
+      case "pt-BR":
+        return `Atualizado para ${version2}`;
+      case "ru":
+        return `Обновлено до ${version2}`;
+      case "vi":
+        return `Đã cập nhật lên ${version2}`;
+      case "zh-Hans":
+        return `已更新到 ${version2}`;
+      case "zh-Hant":
+        return `已更新為 ${version2}`;
+      case "en-XA":
+        return `[Ûþðáţéð ţö ${version2} ~~~~]`;
+      case "ar-XB":
+        return `‮Updated to ‬${version2}`;
+    }
+    return `Updated to ${version2}`;
+  }
+  function updateProgramsUpdating() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ التحديث…`;
+      case "de":
+        return `Wird aktualisiert…`;
+      case "es":
+        return `Actualizando…`;
+      case "fr":
+        return `Mise à jour…`;
+      case "ja":
+        return `アップデート中…`;
+      case "ko":
+        return `업데이트 중…`;
+      case "pl":
+        return `Aktualizowanie…`;
+      case "pt-BR":
+        return `Atualizando…`;
+      case "ru":
+        return `Обновление…`;
+      case "vi":
+        return `Đang cập nhật…`;
+      case "zh-Hans":
+        return `正在更新…`;
+      case "zh-Hant":
+        return `正在更新…`;
+      case "en-XA":
+        return `[Ûþðáţîñĝ… ~~~]`;
+      case "ar-XB":
+        return `‮Updating…‬`;
+    }
+    return `Updating…`;
+  }
+  function updateProgramsWaiting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في انتظار انتهاء جلساته`;
+      case "de":
+        return `Wartet, bis seine Sitzungen enden`;
+      case "es":
+        return `Esperando a que terminen sus sesiones`;
+      case "fr":
+        return `En attente de la fin de ses sessions`;
+      case "ja":
+        return `セッションの終了を待っています`;
+      case "ko":
+        return `세션이 끝나기를 기다리는 중`;
+      case "pl":
+        return `Czeka na koniec swoich sesji`;
+      case "pt-BR":
+        return `Aguardando o fim das sessões`;
+      case "ru":
+        return `Ждёт завершения своих сеансов`;
+      case "vi":
+        return `Đang chờ các phiên của nó kết thúc`;
+      case "zh-Hans":
+        return `正在等待它的会话结束`;
+      case "zh-Hant":
+        return `正在等待它的工作階段結束`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ îţš šéššîöñš ţö éñð ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for its sessions to end‬`;
+    }
+    return `Waiting for its sessions to end`;
+  }
   function updateRootAllowFailed() {
     switch (currentLanguage()) {
       case "ar":
@@ -277647,6 +278713,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandUpdatesCheckWords,
     commandUpdatesLater,
     commandUpdatesLaterWords,
+    commandUpdatesPrograms,
+    commandUpdatesProgramsWords,
     commandUpdatesShow,
     commandUpdatesShowWords,
     commandUsageUnit,
@@ -279578,6 +280646,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseNoOtherCardIsNew,
     refuseNoPageToPointAt,
     refuseNoPictureIsOpen,
+    refuseNoProgramUpdateIsAvailable,
     refuseNoReleaseNotesYet,
     refuseNoUpdateIsAvailable,
     refuseNoUpdateIsSavingWorkNow,
@@ -283486,6 +284555,27 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updatePasswordFreeLine,
     updatePasswordFreeOn,
     updatePasswordFreeTurnOff,
+    updateProgramsAt,
+    updateProgramsAvailable,
+    updateProgramsBelow,
+    updateProgramsComputer,
+    updateProgramsCount,
+    updateProgramsFailed,
+    updateProgramsMoved,
+    updateProgramsNeedsInfinitary,
+    updateProgramsNewer,
+    updateProgramsNotNow,
+    updateProgramsOutOfReach,
+    updateProgramsPrograms,
+    updateProgramsRowCurrent,
+    updateProgramsRowNone,
+    updateProgramsRowTitle,
+    updateProgramsTitle,
+    updateProgramsUnchanged,
+    updateProgramsUpdate,
+    updateProgramsUpdated,
+    updateProgramsUpdating,
+    updateProgramsWaiting,
     updateRootAllowFailed,
     updateRootAsksAgain,
     updateRootForeignRule,
@@ -285082,6 +286172,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandUpdatesCheckWords": [],
     "commandUpdatesLater": [],
     "commandUpdatesLaterWords": [],
+    "commandUpdatesPrograms": [],
+    "commandUpdatesProgramsWords": [],
     "commandUpdatesShow": [],
     "commandUpdatesShowWords": [],
     "commandUsageUnit": [],
@@ -287013,6 +288105,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseNoOtherCardIsNew": [],
     "refuseNoPageToPointAt": [],
     "refuseNoPictureIsOpen": [],
+    "refuseNoProgramUpdateIsAvailable": [],
     "refuseNoReleaseNotesYet": [],
     "refuseNoUpdateIsAvailable": [],
     "refuseNoUpdateIsSavingWorkNow": [],
@@ -290921,6 +292014,27 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updatePasswordFreeLine": [],
     "updatePasswordFreeOn": [],
     "updatePasswordFreeTurnOff": [],
+    "updateProgramsAt": ["name", "version"],
+    "updateProgramsAvailable": ["count"],
+    "updateProgramsBelow": ["minimum", "name", "version"],
+    "updateProgramsComputer": [],
+    "updateProgramsCount": ["count"],
+    "updateProgramsFailed": [],
+    "updateProgramsMoved": [],
+    "updateProgramsNeedsInfinitary": [],
+    "updateProgramsNewer": ["name", "newest", "version"],
+    "updateProgramsNotNow": [],
+    "updateProgramsOutOfReach": [],
+    "updateProgramsPrograms": [],
+    "updateProgramsRowCurrent": [],
+    "updateProgramsRowNone": [],
+    "updateProgramsRowTitle": [],
+    "updateProgramsTitle": ["count"],
+    "updateProgramsUnchanged": ["version"],
+    "updateProgramsUpdate": [],
+    "updateProgramsUpdated": ["version"],
+    "updateProgramsUpdating": [],
+    "updateProgramsWaiting": [],
     "updateRootAllowFailed": [],
     "updateRootAsksAgain": [],
     "updateRootForeignRule": [],
@@ -292203,6 +293317,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       keys: [],
       get searchWords() {
         return searchWords(commandUpdatesShowWords());
+      }
+    },
+    // The program update notice, reached by name; opening it runs no updater.
+    "updates.programs": {
+      get label() {
+        return commandUpdatesPrograms();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandUpdatesProgramsWords());
       }
     },
     // INF-2245: the update notice's Update later, chosen by name while an

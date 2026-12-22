@@ -1600,6 +1600,8 @@ public enum PhoneMessages {
     public static func `commandUpdatesCheckWords`() -> String { PhoneWords.format("commandUpdatesCheckWords", []) }
     public static func `commandUpdatesLater`() -> String { PhoneWords.format("commandUpdatesLater", []) }
     public static func `commandUpdatesLaterWords`() -> String { PhoneWords.format("commandUpdatesLaterWords", []) }
+    public static func `commandUpdatesPrograms`() -> String { PhoneWords.format("commandUpdatesPrograms", []) }
+    public static func `commandUpdatesProgramsWords`() -> String { PhoneWords.format("commandUpdatesProgramsWords", []) }
     public static func `commandUpdatesShow`() -> String { PhoneWords.format("commandUpdatesShow", []) }
     public static func `commandUpdatesShowWords`() -> String { PhoneWords.format("commandUpdatesShowWords", []) }
     public static func `commandUsageUnit`() -> String { PhoneWords.format("commandUsageUnit", []) }
@@ -4790,6 +4792,7 @@ public enum PhoneMessages {
     public static func `refuseNoOtherCardIsNew`() -> String { PhoneWords.format("refuseNoOtherCardIsNew", []) }
     public static func `refuseNoPageToPointAt`() -> String { PhoneWords.format("refuseNoPageToPointAt", []) }
     public static func `refuseNoPictureIsOpen`() -> String { PhoneWords.format("refuseNoPictureIsOpen", []) }
+    public static func `refuseNoProgramUpdateIsAvailable`() -> String { PhoneWords.format("refuseNoProgramUpdateIsAvailable", []) }
     public static func `refuseNoReleaseNotesYet`() -> String { PhoneWords.format("refuseNoReleaseNotesYet", []) }
     public static func `refuseNoUpdateIsAvailable`() -> String { PhoneWords.format("refuseNoUpdateIsAvailable", []) }
     public static func `refuseNoUpdateIsSavingWorkNow`() -> String { PhoneWords.format("refuseNoUpdateIsSavingWorkNow", []) }
@@ -8698,6 +8701,27 @@ public enum PhoneMessages {
     public static func `updatePasswordFreeLine`() -> String { PhoneWords.format("updatePasswordFreeLine", []) }
     public static func `updatePasswordFreeOn`() -> String { PhoneWords.format("updatePasswordFreeOn", []) }
     public static func `updatePasswordFreeTurnOff`() -> String { PhoneWords.format("updatePasswordFreeTurnOff", []) }
+    public static func `updateProgramsAt`(`name`: String, `version`: String) -> String { PhoneWords.format("updateProgramsAt", [`name`, `version`]) }
+    public static func `updateProgramsAvailable`(`count`: Int) -> String { PhoneWords.format("updateProgramsAvailable", [`count`]) }
+    public static func `updateProgramsBelow`(`minimum`: String, `name`: String, `version`: String) -> String { PhoneWords.format("updateProgramsBelow", [`minimum`, `name`, `version`]) }
+    public static func `updateProgramsComputer`() -> String { PhoneWords.format("updateProgramsComputer", []) }
+    public static func `updateProgramsCount`(`count`: Int) -> String { PhoneWords.format("updateProgramsCount", [`count`]) }
+    public static func `updateProgramsFailed`() -> String { PhoneWords.format("updateProgramsFailed", []) }
+    public static func `updateProgramsMoved`() -> String { PhoneWords.format("updateProgramsMoved", []) }
+    public static func `updateProgramsNeedsInfinitary`() -> String { PhoneWords.format("updateProgramsNeedsInfinitary", []) }
+    public static func `updateProgramsNewer`(`name`: String, `newest`: String, `version`: String) -> String { PhoneWords.format("updateProgramsNewer", [`name`, `newest`, `version`]) }
+    public static func `updateProgramsNotNow`() -> String { PhoneWords.format("updateProgramsNotNow", []) }
+    public static func `updateProgramsOutOfReach`() -> String { PhoneWords.format("updateProgramsOutOfReach", []) }
+    public static func `updateProgramsPrograms`() -> String { PhoneWords.format("updateProgramsPrograms", []) }
+    public static func `updateProgramsRowCurrent`() -> String { PhoneWords.format("updateProgramsRowCurrent", []) }
+    public static func `updateProgramsRowNone`() -> String { PhoneWords.format("updateProgramsRowNone", []) }
+    public static func `updateProgramsRowTitle`() -> String { PhoneWords.format("updateProgramsRowTitle", []) }
+    public static func `updateProgramsTitle`(`count`: Int) -> String { PhoneWords.format("updateProgramsTitle", [`count`]) }
+    public static func `updateProgramsUnchanged`(`version`: String) -> String { PhoneWords.format("updateProgramsUnchanged", [`version`]) }
+    public static func `updateProgramsUpdate`() -> String { PhoneWords.format("updateProgramsUpdate", []) }
+    public static func `updateProgramsUpdated`(`version`: String) -> String { PhoneWords.format("updateProgramsUpdated", [`version`]) }
+    public static func `updateProgramsUpdating`() -> String { PhoneWords.format("updateProgramsUpdating", []) }
+    public static func `updateProgramsWaiting`() -> String { PhoneWords.format("updateProgramsWaiting", []) }
     public static func `updateRootAllowFailed`() -> String { PhoneWords.format("updateRootAllowFailed", []) }
     public static func `updateRootAsksAgain`() -> String { PhoneWords.format("updateRootAsksAgain", []) }
     public static func `updateRootForeignRule`() -> String { PhoneWords.format("updateRootForeignRule", []) }
@@ -10465,6 +10489,8 @@ extension PhoneWords {
         "commandUpdatesCheckWords": [],
         "commandUpdatesLater": [],
         "commandUpdatesLaterWords": [],
+        "commandUpdatesPrograms": [],
+        "commandUpdatesProgramsWords": [],
         "commandUpdatesShow": [],
         "commandUpdatesShowWords": [],
         "commandUsageUnit": [],
@@ -13655,6 +13681,7 @@ extension PhoneWords {
         "refuseNoOtherCardIsNew": [],
         "refuseNoPageToPointAt": [],
         "refuseNoPictureIsOpen": [],
+        "refuseNoProgramUpdateIsAvailable": [],
         "refuseNoReleaseNotesYet": [],
         "refuseNoUpdateIsAvailable": [],
         "refuseNoUpdateIsSavingWorkNow": [],
@@ -17563,6 +17590,27 @@ extension PhoneWords {
         "updatePasswordFreeLine": [],
         "updatePasswordFreeOn": [],
         "updatePasswordFreeTurnOff": [],
+        "updateProgramsAt": ["name", "version"],
+        "updateProgramsAvailable": ["count"],
+        "updateProgramsBelow": ["minimum", "name", "version"],
+        "updateProgramsComputer": [],
+        "updateProgramsCount": ["count"],
+        "updateProgramsFailed": [],
+        "updateProgramsMoved": [],
+        "updateProgramsNeedsInfinitary": [],
+        "updateProgramsNewer": ["name", "newest", "version"],
+        "updateProgramsNotNow": [],
+        "updateProgramsOutOfReach": [],
+        "updateProgramsPrograms": [],
+        "updateProgramsRowCurrent": [],
+        "updateProgramsRowNone": [],
+        "updateProgramsRowTitle": [],
+        "updateProgramsTitle": ["count"],
+        "updateProgramsUnchanged": ["version"],
+        "updateProgramsUpdate": [],
+        "updateProgramsUpdated": ["version"],
+        "updateProgramsUpdating": [],
+        "updateProgramsWaiting": [],
         "updateRootAllowFailed": [],
         "updateRootAsksAgain": [],
         "updateRootForeignRule": [],
@@ -18046,6 +18094,9 @@ extension PhoneWords {
         "uiTaskResourceRunWaited": "minutes",
         "updateForkHeadlineBehind": "count",
         "updateForkHeadlineMoved": "count",
+        "updateProgramsAvailable": "count",
+        "updateProgramsCount": "count",
+        "updateProgramsTitle": "count",
         "updateSourceAvailable": "count",
         "updateSourceStillAvailable": "count",
         "wrappedRunUnit": "count",

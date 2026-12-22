@@ -54,6 +54,36 @@
   "updatePasswordFreeLine": "画面のないコンピューターでは、これを一度実行するとパスワードなしでアップデートできます:",
   "updatePasswordFreeOn": "アップデートはパスワードなしでインストールされます。このアカウントは Infinitary 自身のアップデーターを実行でき、アップデーターはInfinitary が公開した、より新しいパッケージだけをインストールします。",
   "updatePasswordFreeTurnOff": "オフにする",
+  "updateProgramsAt": "{name} {version}",
+  "updateProgramsAvailable": {
+    "plural": "count",
+    "other": "プログラムのアップデートが {count} 件あります"
+  },
+  "updateProgramsBelow": "{name} {version} → {minimum} 以降",
+  "updateProgramsComputer": "コンピューター",
+  "updateProgramsCount": {
+    "plural": "count",
+    "other": "プログラムのアップデート {count} 件"
+  },
+  "updateProgramsFailed": "アップデーターが完了しませんでした",
+  "updateProgramsMoved": "そこでは別のコピーが動いているため、何もアップデートしていません",
+  "updateProgramsNeedsInfinitary": "先にそこで Infinitary をアップデートしてください",
+  "updateProgramsNewer": "{name} {version} → {newest}",
+  "updateProgramsNotNow": "今はしない",
+  "updateProgramsOutOfReach": "そのコンピューターに接続できなくなりました",
+  "updateProgramsPrograms": "プログラム",
+  "updateProgramsRowCurrent": "乗組員が使うプログラムはすべて最新です。",
+  "updateProgramsRowNone": "Claude Code、Antigravity CLI、Codex CLI がインストールされたコンピューターはありません。",
+  "updateProgramsRowTitle": "乗組員が使うプログラム",
+  "updateProgramsTitle": {
+    "plural": "count",
+    "other": "{count} 台のコンピューターをアップデートしますか？"
+  },
+  "updateProgramsUnchanged": "アップデーターは終了しましたが、{version} のままです",
+  "updateProgramsUpdate": "アップデート",
+  "updateProgramsUpdated": "{version} にアップデートしました",
+  "updateProgramsUpdating": "アップデート中…",
+  "updateProgramsWaiting": "セッションの終了を待っています",
   "updateRootAllowFailed": "パスワードなしのアップデートをオンにできなかったため、何もインストールしませんでした。",
   "updateRootAsksAgain": "このコンピューターはアップデートに再びパスワードを求めるようになったため、何もインストールしませんでした。もう一度インストールするとパスワードを求められます。",
   "updateRootForeignRule": "Infinitary が自分のルールに付ける名前の sudo ルールがすでにあるため、そのままにして何もインストールしませんでした。",

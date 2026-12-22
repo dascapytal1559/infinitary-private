@@ -16,6 +16,7 @@ import { LOAD_ORDER } from "@shared/load";
 import { UNKNOWN_VERSION } from "@shared/localYes";
 import { type ManagedPolicy, UNMANAGED } from "@shared/managedPolicy";
 import { PLACEMENT_FACTS_ORDER } from "@shared/placement";
+import { isProgramUpdateOrderChannel, programUpdateOrders } from "@shared/programUpdates";
 import { runAntigravityMultiAccount, runComingSoonProviders } from "@shared/providers";
 import { someRemoteAllowed } from "@shared/remoteAccess";
 import {
@@ -103,6 +104,7 @@ import { createManagedPolicy } from "../policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "../policy/policyAddress";
 import { policyChangeRecordPath } from "../policy/policyChangeRecord";
 import { policyForHome, reportPolicy } from "../policy/reportPolicy";
+import { LocalPrograms } from "../programUpdates/localPrograms";
 import { restClock } from "../restClock";
 import { beginRunNote } from "../runNote";
 import { CopyAccess } from "../standby/copyAccess";
@@ -270,7 +272,12 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     antigravityMultiAccount,
     terminalOpener,
     sudo: stepSudo,
+    programReleasesUrl,
   } = readStandIns(packaged, process.env);
+  // The programs its crew runs, read and updated on its home's ask (`program-updates.md`).
+  const programs = new LocalPrograms(
+    programReleasesUrl ? { releasesOrigin: programReleasesUrl } : {},
+  );
   if (comingSoonRuns) runComingSoonProviders(true);
   if (antigravityMultiAccount) runAntigravityMultiAccount(true);
   const fileEventsRun: FseventsdRun = {
@@ -1069,6 +1076,14 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         }
         tailscaleOrders[channel].request.parse(args);
         return options.tailscale.logout();
+      }
+      if (isProgramUpdateOrderChannel(channel)) {
+        if (channel === "inf:program-update:facts") {
+          programUpdateOrders[channel].request.parse(args);
+          return { programs: await programs.facts() };
+        }
+        const [{ program, path }] = programUpdateOrders[channel].request.parse(args);
+        return programs.run(program, path);
       }
       if (isFileOrderChannel(channel)) return files.answer(channel, args);
       if (isBrowserOrderChannel(channel)) {

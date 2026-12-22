@@ -1835,6 +1835,8 @@
     <string name="commandUpdatesCheckWords">update, version, release, new</string>
     <string name="commandUpdatesLater">Update later</string>
     <string name="commandUpdatesLaterWords">update, later, cancel, saving, work</string>
+    <string name="commandUpdatesPrograms">Show program updates</string>
+    <string name="commandUpdatesProgramsWords">update, programs, Claude Code, Codex, Antigravity, harness</string>
     <string name="commandUpdatesShow">Show available update</string>
     <string name="commandUpdatesShowWords">update, restart, stable, alpha</string>
     <string name="commandUsageUnit">Switch Usage units</string>
@@ -5403,6 +5405,7 @@
     <string name="refuseNoOtherCardIsNew">No other card is new</string>
     <string name="refuseNoPageToPointAt">No page is shown to point at</string>
     <string name="refuseNoPictureIsOpen">Open a picture or a file in a card first</string>
+    <string name="refuseNoProgramUpdateIsAvailable">No program update is available.</string>
     <string name="refuseNoReleaseNotesYet">No release notes yet</string>
     <string name="refuseNoUpdateIsAvailable">No update is available</string>
     <string name="refuseNoUpdateIsSavingWorkNow">No update is saving work now</string>
@@ -9635,6 +9638,36 @@
     <string name="updatePasswordFreeLine">On a computer with no screen, run this once to update with no password:</string>
     <string name="updatePasswordFreeOn">Updates install with no password. This account may run Infinitary\'s own updater, which installs only a newer package Infinitary published.</string>
     <string name="updatePasswordFreeTurnOff">Turn off</string>
+    <string name="updateProgramsAt">%1$s %2$s</string>
+    <plurals name="updateProgramsAvailable">
+        <item quantity="one">%1$s program update available</item>
+        <item quantity="other">%1$s program updates available</item>
+    </plurals>
+    <string name="updateProgramsBelow">%2$s %3$s → %1$s or newer</string>
+    <string name="updateProgramsComputer">Computer</string>
+    <plurals name="updateProgramsCount">
+        <item quantity="one">%1$s program update</item>
+        <item quantity="other">%1$s program updates</item>
+    </plurals>
+    <string name="updateProgramsFailed">Its updater did not finish</string>
+    <string name="updateProgramsMoved">Another copy runs there now, so nothing was updated</string>
+    <string name="updateProgramsNeedsInfinitary">Update Infinitary there first</string>
+    <string name="updateProgramsNewer">%1$s %3$s → %2$s</string>
+    <string name="updateProgramsNotNow">Not now</string>
+    <string name="updateProgramsOutOfReach">That computer went out of reach</string>
+    <string name="updateProgramsPrograms">Programs</string>
+    <string name="updateProgramsRowCurrent">Every program the crew runs is up to date.</string>
+    <string name="updateProgramsRowNone">No computer has Claude Code, Antigravity CLI or Codex CLI installed.</string>
+    <string name="updateProgramsRowTitle">Programs the crew runs</string>
+    <plurals name="updateProgramsTitle">
+        <item quantity="one">Update %1$s computer?</item>
+        <item quantity="other">Update %1$s computers?</item>
+    </plurals>
+    <string name="updateProgramsUnchanged">Its updater finished and left %1$s in place</string>
+    <string name="updateProgramsUpdate">Update</string>
+    <string name="updateProgramsUpdated">Updated to %1$s</string>
+    <string name="updateProgramsUpdating">Updating…</string>
+    <string name="updateProgramsWaiting">Waiting for its sessions to end</string>
     <string name="updateRootAllowFailed">Infinitary could not turn on updates with no password, so nothing was installed.</string>
     <string name="updateRootAsksAgain">This computer asks for your password for updates again, so nothing was installed. Install again to be asked.</string>
     <string name="updateRootForeignRule">Another sudo rule already has the name Infinitary gives its own, so Infinitary left it as it is and nothing was installed.</string>

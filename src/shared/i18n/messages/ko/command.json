@@ -253,6 +253,8 @@
   "commandUpdatesCheckWords": "업데이트, 버전, 릴리스, 새로운",
   "commandUpdatesLater": "나중에 업데이트",
   "commandUpdatesLaterWords": "업데이트, 나중에, 취소, 저장, 작업",
+  "commandUpdatesPrograms": "프로그램 업데이트 보기",
+  "commandUpdatesProgramsWords": "업데이트, 프로그램, Claude Code, Codex, Antigravity",
   "commandUpdatesShow": "사용 가능한 업데이트 보기",
   "commandUpdatesShowWords": "업데이트, 다시 시작, 안정, 알파",
   "commandUsageUnit": "사용량 단위 바꾸기",
