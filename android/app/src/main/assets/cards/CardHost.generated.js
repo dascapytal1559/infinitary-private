@@ -305146,8 +305146,10 @@ a:hover {
   label:has(> input:is([type="radio"], [type="checkbox"])) {
     display: flow-root; padding-inline-start: calc(13px + var(--space-2)); cursor: pointer;
   }
+  /* The box takes its label's font so 1lh is the label's line: the control's
+     own smaller font put the box 2px above the middle of its words. */
   label:has(> input:is([type="radio"], [type="checkbox"])) > input:is([type="radio"], [type="checkbox"]) {
-    float: inline-start; margin-block-start: calc((1lh - 13px) / 2);
+    font: inherit; float: inline-start; margin-block-start: calc((1lh - 13px) / 2);
     margin-inline-start: calc(-13px - var(--space-2));
   }
   label:has(> input:is([type="radio"], [type="checkbox"])) + label { margin-top: var(--space-1); }
@@ -305159,7 +305161,7 @@ a:hover {
   }
   label[data-inf-recommended-label]::after, label[data-inf-default-label]::after, [data-inf-recommendation] {
     content: "Recommended"; display: inline-block; color: var(--accent);
-    background: var(--accent-dim); border-radius: var(--radius-pill);
+    background: var(--accent-dim); border: 1px solid var(--accent-dim); border-radius: var(--radius-pill);
     padding: 0 var(--space-2); font-family: var(--font-mono); font-size: var(--text-xs);
   }
   [data-inf-recommendation] { margin-top: var(--space-1); }
@@ -305175,15 +305177,18 @@ a:hover {
   }
   input[data-inf-default-ring][type="checkbox"] { border-radius: 3px; }
   /* What the code does now (data-inf-current, INF-3598): the same pill in
-     outline only, leading the option's words, while Recommended follows them;
-     each pill stays whole on its line. */
-  label[data-inf-current-label]::before, [data-inf-as-built] {
+     outline only, following the option's words as Recommended does; each
+     pill stays whole on its line. A label has one ::after, so an option that
+     is both As built and Recommended leads with As built. */
+  label[data-inf-current-label]:not([data-inf-recommended-label], [data-inf-default-label])::after,
+  label[data-inf-current-label]:is([data-inf-recommended-label], [data-inf-default-label])::before,
+  [data-inf-as-built] {
     content: "${AS_BUILT_WORDS}"; display: inline-block; color: var(--fg-2);
     border: 1px solid var(--line-2); border-radius: var(--radius-pill);
     padding: 0 var(--space-2); font-family: var(--font-mono); font-size: var(--text-xs);
   }
   label[data-inf-current-label]::before { margin-inline-end: var(--space-1); white-space: nowrap; }
-  label:is([data-inf-recommended-label], [data-inf-default-label])::after {
+  label:is([data-inf-current-label], [data-inf-recommended-label], [data-inf-default-label])::after {
     margin-inline-start: var(--space-2); white-space: nowrap;
   }
   [data-inf-as-built] { margin-top: var(--space-1); margin-inline-end: var(--space-1); }
