@@ -1976,9 +1976,9 @@
 "devicesRestartDone" = "a redémarré Infinitary sur %1$@";
 "devicesRestartFailed" = "Impossible de redémarrer Infinitary sur %1$@.";
 "devicesRestartFailedNext" = "Rien n’a changé là-bas. Réessayez, ou quittez et rouvrez Infinitary là-bas.";
-"devicesRestartLater" = "Redémarrer plus tard";
-"devicesRestartLaterNamed" = "Redémarrer %1$@ plus tard";
-"devicesRestartLetGo" = "Infinitary sur %1$@ n’a pas été redémarré, car vous avez choisi Redémarrer plus tard. Son travail continue.";
+"devicesRestartLater" = "Annuler le redémarrage";
+"devicesRestartLaterNamed" = "Annuler le redémarrage de %1$@";
+"devicesRestartLetGo" = "Infinitary sur %1$@ n’a pas été redémarré, car vous avez choisi Annuler le redémarrage. Son travail continue.";
 "devicesRestartNamed" = "Redémarrer Infinitary sur %1$@";
 "devicesRestartNotBack" = "Infinitary sur %1$@ n’a pas encore redémarré.";
 "devicesRestartNotBackNext" = "Il démarre peut-être encore. Vérifiez Appareils avant de le redémarrer à nouveau.";

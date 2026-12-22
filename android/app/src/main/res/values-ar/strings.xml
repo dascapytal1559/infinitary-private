@@ -2667,9 +2667,9 @@
     <string name="devicesRestartDone">أعاد تشغيل Infinitary على %1$s</string>
     <string name="devicesRestartFailed">تعذّرت إعادة تشغيل Infinitary على %1$s.</string>
     <string name="devicesRestartFailedNext">لم يتغيّر شيء هناك. حاول مرة أخرى، أو أغلق Infinitary وافتحه هناك.</string>
-    <string name="devicesRestartLater">إعادة التشغيل لاحقًا</string>
-    <string name="devicesRestartLaterNamed">إعادة تشغيل %1$s لاحقًا</string>
-    <string name="devicesRestartLetGo">لم تُعَد تشغيل Infinitary على %1$s، لأنك اخترت إعادة التشغيل لاحقًا. يستمر عمله.</string>
+    <string name="devicesRestartLater">إلغاء إعادة التشغيل</string>
+    <string name="devicesRestartLaterNamed">إلغاء إعادة تشغيل %1$s</string>
+    <string name="devicesRestartLetGo">لم تُعَد تشغيل Infinitary على %1$s، لأنك اخترت إلغاء إعادة التشغيل. يستمر عمله.</string>
     <string name="devicesRestartNamed">إعادة تشغيل Infinitary على %1$s</string>
     <string name="devicesRestartNotBack">لم يبدأ Infinitary على %1$s من جديد بعد.</string>
     <string name="devicesRestartNotBackNext">ربما لا يزال يبدأ. تحقّق من الأجهزة قبل أن تعيد تشغيله مرة أخرى.</string>

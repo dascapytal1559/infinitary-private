@@ -796,7 +796,7 @@ It goes one of two ways (`restartRoute`):
 - Any other computer in reach restarts by the order `fm:firstmate:restart` over its connection, once its hello lists `work-restart`: the run answers, ends as an update ends it, and its background starts it again.
 
 Before either, its crew's work is saved as before an update (above, "Saving work before an update"), but for at most a minute (`RESTART_SAVE_MS`): a restart is usually for something stuck, so a save that does not finish never holds it.
-While it saves, the row offers Restart later, which lets the restart go with nothing there stopped: "Infinitary on Mac mini was not restarted, since you chose Restart later.
+While it saves, the row offers Cancel restart, which lets the restart go with nothing there stopped: "Infinitary on Mac mini was not restarted, since you chose Cancel restart.
 Its work carries on."
 From the save until the computer says hello again, every place that names it reads it restarting: its row says "Restarting Infinitary on Mac mini…", its tasks' place, its sign-ins, a placement's wait and its paused crew's lines say it, and its crew waits as for an update.
 The center crew animation's cluster says updating, as for an update.

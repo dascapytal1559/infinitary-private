@@ -204,7 +204,7 @@ export class Computers {
       follow: (deviceId) => this.follow(deviceId),
       unfollow: (deviceId) => this.unfollow(deviceId),
       heard: (deviceId) => this.heard(deviceId),
-      // A restart goes on at its limit; only Restart later lets it go.
+      // A restart goes on at its limit; only Cancel restart lets it go.
       saveWork: async (device, limitMs) =>
         (await this.workSaves.save(device, undefined, { limitMs, atLimit: "go-on" })) !== "later",
       waitForHello: (run) => (options.schedule ?? schedule)(this.quietMs(), run),

@@ -1976,9 +1976,9 @@
 "devicesRestartDone" = "%1$@ の Infinitary を起動し直した";
 "devicesRestartFailed" = "%1$@ の Infinitary を再起動できませんでした。";
 "devicesRestartFailedNext" = "向こうでは何も変わっていません。もう一度試すか、向こうで Infinitary を終了して開き直してください。";
-"devicesRestartLater" = "後で再起動";
-"devicesRestartLaterNamed" = "%1$@ を後で再起動";
-"devicesRestartLetGo" = "「後で再起動」を選んだため、%1$@ の Infinitary は再起動されませんでした。作業はそのまま続きます。";
+"devicesRestartLater" = "再起動をキャンセル";
+"devicesRestartLaterNamed" = "%1$@ の再起動をキャンセル";
+"devicesRestartLetGo" = "「再起動をキャンセル」を選んだため、%1$@ の Infinitary は再起動されませんでした。作業はそのまま続きます。";
 "devicesRestartNamed" = "%1$@ の Infinitary を再起動";
 "devicesRestartNotBack" = "%1$@ の Infinitary はまだ起動し直していません。";
 "devicesRestartNotBackNext" = "まだ起動中かもしれません。もう一度再起動する前にデバイスを確認してください。";

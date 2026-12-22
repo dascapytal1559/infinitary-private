@@ -2409,9 +2409,9 @@
     <string name="devicesRestartDone">reinició Infinitary en %1$s</string>
     <string name="devicesRestartFailed">No se pudo reiniciar Infinitary en %1$s.</string>
     <string name="devicesRestartFailedNext">Allí no cambió nada. Inténtalo de nuevo, o cierra y abre Infinitary allí.</string>
-    <string name="devicesRestartLater">Reiniciar más tarde</string>
-    <string name="devicesRestartLaterNamed">Reiniciar %1$s más tarde</string>
-    <string name="devicesRestartLetGo">Infinitary en %1$s no se reinició porque elegiste Reiniciar más tarde. Su trabajo continúa.</string>
+    <string name="devicesRestartLater">Cancelar reinicio</string>
+    <string name="devicesRestartLaterNamed">Cancelar reinicio de %1$s</string>
+    <string name="devicesRestartLetGo">Infinitary en %1$s no se reinició porque elegiste Cancelar reinicio. Su trabajo continúa.</string>
     <string name="devicesRestartNamed">Reiniciar Infinitary en %1$s</string>
     <string name="devicesRestartNotBack">Infinitary en %1$s aún no ha vuelto a iniciarse.</string>
     <string name="devicesRestartNotBackNext">Puede que aún se esté iniciando. Revisa Dispositivos antes de reiniciarlo otra vez.</string>

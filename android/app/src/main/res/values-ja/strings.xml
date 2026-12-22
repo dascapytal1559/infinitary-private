@@ -2237,9 +2237,9 @@
     <string name="devicesRestartDone">%1$s の Infinitary を起動し直した</string>
     <string name="devicesRestartFailed">%1$s の Infinitary を再起動できませんでした。</string>
     <string name="devicesRestartFailedNext">向こうでは何も変わっていません。もう一度試すか、向こうで Infinitary を終了して開き直してください。</string>
-    <string name="devicesRestartLater">後で再起動</string>
-    <string name="devicesRestartLaterNamed">%1$s を後で再起動</string>
-    <string name="devicesRestartLetGo">「後で再起動」を選んだため、%1$s の Infinitary は再起動されませんでした。作業はそのまま続きます。</string>
+    <string name="devicesRestartLater">再起動をキャンセル</string>
+    <string name="devicesRestartLaterNamed">%1$s の再起動をキャンセル</string>
+    <string name="devicesRestartLetGo">「再起動をキャンセル」を選んだため、%1$s の Infinitary は再起動されませんでした。作業はそのまま続きます。</string>
     <string name="devicesRestartNamed">%1$s の Infinitary を再起動</string>
     <string name="devicesRestartNotBack">%1$s の Infinitary はまだ起動し直していません。</string>
     <string name="devicesRestartNotBackNext">まだ起動中かもしれません。もう一度再起動する前にデバイスを確認してください。</string>

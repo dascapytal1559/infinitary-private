@@ -1976,9 +1976,9 @@
 "devicesRestartDone" = "Infinitary auf %1$@ neu gestartet";
 "devicesRestartFailed" = "Infinitary auf %1$@ konnte nicht neu gestartet werden.";
 "devicesRestartFailedNext" = "Dort hat sich nichts geändert. Versuche es noch einmal, oder beende Infinitary dort und öffne es wieder.";
-"devicesRestartLater" = "Später neu starten";
-"devicesRestartLaterNamed" = "%1$@ später neu starten";
-"devicesRestartLetGo" = "Infinitary auf %1$@ wurde nicht neu gestartet, weil du „Später neu starten“ gewählt hast. Die Arbeit dort läuft weiter.";
+"devicesRestartLater" = "Neustart abbrechen";
+"devicesRestartLaterNamed" = "Neustart von %1$@ abbrechen";
+"devicesRestartLetGo" = "Infinitary auf %1$@ wurde nicht neu gestartet, weil du „Neustart abbrechen“ gewählt hast. Die Arbeit dort läuft weiter.";
 "devicesRestartNamed" = "Infinitary auf %1$@ neu starten";
 "devicesRestartNotBack" = "Infinitary auf %1$@ ist noch nicht wieder gestartet.";
 "devicesRestartNotBackNext" = "Es startet vielleicht noch. Sieh unter Geräte nach, bevor du es noch einmal neu startest.";

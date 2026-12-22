@@ -199,7 +199,7 @@ Presiona **+ Como otro usuario** para crear su comando.
 Quitar una computadora que hace trabajo trae primero de vuelta su trabajo sin fusionar.
 
 **Reiniciar Infinitary** en la fila de una computadora vuelve a iniciar Infinitary allí, como cerrarlo y abrirlo, sin cambiar nada allí.
-Primero se guarda el trabajo de su tripulación, durante un minuto como mucho, y **Reiniciar más tarde** deja el reinicio mientras se guarda.
+Primero se guarda el trabajo de su tripulación, durante un minuto como mucho, y **Cancelar reinicio** deja el reinicio mientras se guarda.
 Una computadora que agregaste por su dirección se reinicia por tu SSH, lo que funciona aunque Infinitary allí esté trabado.
 Tu primer oficial también puede reiniciar una cuando se lo pides.
 

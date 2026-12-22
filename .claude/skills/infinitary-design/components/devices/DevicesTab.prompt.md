@@ -508,7 +508,7 @@ While it gets the version, waits or failed, that strip's button is Update app (s
 
 **Restart Infinitary** (secondary, small, named "Restart Infinitary on Mac mini" for a screen reader, reached with Tab) sits in its own line under the row's facts, on a computer that runs work while a route reaches it and nothing settles it: no update, move, removal or restart under way.
 It starts Infinitary there again with nothing changed there, and asks nothing first, since nothing is lost: its crew's work is saved before it, for at most a minute.
-Restarting, the summary reads "Restarting Infinitary on Mac mini…", the map's label reads Restarting, and the save's strip below reads as an update's with Restart later (named "Restart Mac mini later") in place of Update later.
+Restarting, the summary reads "Restarting Infinitary on Mac mini…", the map's label reads Restarting, and the save's strip below reads as an update's with Cancel restart (named "Cancel restart of Mac mini") in place of Update later.
 A restart that cannot go says why in its two lines where any other refusal on Devices stands ("Infinitary on Mac mini is too old to restart from here." and "Update it instead: updating starts it again.").
 
 **Updating** starts with the summary "Updating Infinitary on Mac mini…", with no version line, no status and no Match or Remove until it is done (`AddAMac.prompt.md`).

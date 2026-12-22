@@ -2237,9 +2237,9 @@
     <string name="devicesRestartDone">đã khởi động lại Infinitary trên %1$s</string>
     <string name="devicesRestartFailed">Không thể khởi động lại Infinitary trên %1$s.</string>
     <string name="devicesRestartFailedNext">Chưa có gì thay đổi ở đó. Hãy thử lại, hoặc thoát rồi mở lại Infinitary trên máy đó.</string>
-    <string name="devicesRestartLater">Khởi động lại sau</string>
-    <string name="devicesRestartLaterNamed">Khởi động lại %1$s sau</string>
-    <string name="devicesRestartLetGo">Infinitary trên %1$s chưa được khởi động lại vì bạn đã chọn Khởi động lại sau. Công việc ở đó vẫn tiếp tục.</string>
+    <string name="devicesRestartLater">Hủy khởi động lại</string>
+    <string name="devicesRestartLaterNamed">Hủy khởi động lại %1$s</string>
+    <string name="devicesRestartLetGo">Infinitary trên %1$s chưa được khởi động lại vì bạn đã chọn Hủy khởi động lại. Công việc ở đó vẫn tiếp tục.</string>
     <string name="devicesRestartNamed">Khởi động lại Infinitary trên %1$s</string>
     <string name="devicesRestartNotBack">Infinitary trên %1$s vẫn chưa khởi động lại xong.</string>
     <string name="devicesRestartNotBackNext">Ứng dụng có thể vẫn đang khởi chạy. Hãy kiểm tra trong Thiết bị trước khi khởi động lại lần nữa.</string>

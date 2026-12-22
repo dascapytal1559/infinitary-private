@@ -2323,9 +2323,9 @@
     <string name="devicesRestartDone">Infinitary auf %1$s neu gestartet</string>
     <string name="devicesRestartFailed">Infinitary auf %1$s konnte nicht neu gestartet werden.</string>
     <string name="devicesRestartFailedNext">Dort hat sich nichts geändert. Versuche es noch einmal, oder beende Infinitary dort und öffne es wieder.</string>
-    <string name="devicesRestartLater">Später neu starten</string>
-    <string name="devicesRestartLaterNamed">%1$s später neu starten</string>
-    <string name="devicesRestartLetGo">Infinitary auf %1$s wurde nicht neu gestartet, weil du „Später neu starten“ gewählt hast. Die Arbeit dort läuft weiter.</string>
+    <string name="devicesRestartLater">Neustart abbrechen</string>
+    <string name="devicesRestartLaterNamed">Neustart von %1$s abbrechen</string>
+    <string name="devicesRestartLetGo">Infinitary auf %1$s wurde nicht neu gestartet, weil du „Neustart abbrechen“ gewählt hast. Die Arbeit dort läuft weiter.</string>
     <string name="devicesRestartNamed">Infinitary auf %1$s neu starten</string>
     <string name="devicesRestartNotBack">Infinitary auf %1$s ist noch nicht wieder gestartet.</string>
     <string name="devicesRestartNotBackNext">Es startet vielleicht noch. Sieh unter Geräte nach, bevor du es noch einmal neu startest.</string>

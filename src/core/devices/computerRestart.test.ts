@@ -86,7 +86,7 @@ describe("restarting Infinitary on a computer that runs work", () => {
     expect(at.crew).toEqual([`paused ${at.deviceId}`, `resumed ${at.deviceId}`]);
   });
 
-  it("lets the restart go with Restart later while its work is being saved, and its run goes on", async () => {
+  it("lets the restart go with Cancel restart while its work is being saved, and its run goes on", async () => {
     const at = await world({
       pauseTasks: (_deviceId, pause) =>
         new Promise((resolve) => {
@@ -104,7 +104,7 @@ describe("restarting Infinitary on a computer that runs work", () => {
     expect(await restarting).toEqual({ letGo: true });
     expect(at.notes()).toEqual([
       `Restarting Infinitary on ${label}.`,
-      `Infinitary on ${label} was not restarted, since you chose Restart later. Its work carries on.`,
+      `Infinitary on ${label} was not restarted, since you chose Cancel restart. Its work carries on.`,
     ]);
     expect(at.view()?.restarting).toBeUndefined();
     await before.stop();

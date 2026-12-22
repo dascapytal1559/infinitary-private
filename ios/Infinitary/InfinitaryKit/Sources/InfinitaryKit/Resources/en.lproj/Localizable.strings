@@ -1976,9 +1976,9 @@
 "devicesRestartDone" = "restarted Infinitary on %1$@";
 "devicesRestartFailed" = "Could not restart Infinitary on %1$@.";
 "devicesRestartFailedNext" = "Nothing changed there. Try again, or quit and open Infinitary there.";
-"devicesRestartLater" = "Restart later";
-"devicesRestartLaterNamed" = "Restart %1$@ later";
-"devicesRestartLetGo" = "Infinitary on %1$@ was not restarted, since you chose Restart later. Its work carries on.";
+"devicesRestartLater" = "Cancel restart";
+"devicesRestartLaterNamed" = "Cancel restart of %1$@";
+"devicesRestartLetGo" = "Infinitary on %1$@ was not restarted, since you chose Cancel restart. Its work carries on.";
 "devicesRestartNamed" = "Restart Infinitary on %1$@";
 "devicesRestartNotBack" = "Infinitary on %1$@ has not started again yet.";
 "devicesRestartNotBackNext" = "It may still be starting. Check Devices before you restart it again.";

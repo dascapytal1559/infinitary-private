@@ -75640,103 +75640,103 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function devicesRestartLater() {
     switch (currentLanguage()) {
       case "ar":
-        return `إعادة التشغيل لاحقًا`;
+        return `إلغاء إعادة التشغيل`;
       case "de":
-        return `Später neu starten`;
+        return `Neustart abbrechen`;
       case "es":
-        return `Reiniciar más tarde`;
+        return `Cancelar reinicio`;
       case "fr":
-        return `Redémarrer plus tard`;
+        return `Annuler le redémarrage`;
       case "ja":
-        return `後で再起動`;
+        return `再起動をキャンセル`;
       case "ko":
-        return `나중에 다시 시작`;
+        return `다시 시작 취소`;
       case "pl":
-        return `Uruchom ponownie później`;
+        return `Anuluj ponowne uruchomienie`;
       case "pt-BR":
-        return `Reiniciar mais tarde`;
+        return `Cancelar reinício`;
       case "ru":
-        return `Перезапустить позже`;
+        return `Отменить перезапуск`;
       case "vi":
-        return `Khởi động lại sau`;
+        return `Hủy khởi động lại`;
       case "zh-Hans":
-        return `稍后重启`;
+        return `取消重启`;
       case "zh-Hant":
-        return `稍後重新啟動`;
+        return `取消重新啟動`;
       case "en-XA":
-        return `[Ŕéšţáŕţ ļáţéŕ ~~~~~]`;
+        return `[Çáñçéļ ŕéšţáŕţ ~~~~~]`;
       case "ar-XB":
-        return `‮Restart later‬`;
+        return `‮Cancel restart‬`;
     }
-    return `Restart later`;
+    return `Cancel restart`;
   }
   function devicesRestartLaterNamed(input2) {
     const device = input2.device;
     switch (currentLanguage()) {
       case "ar":
-        return `إعادة تشغيل ${device} لاحقًا`;
+        return `إلغاء إعادة تشغيل ${device}`;
       case "de":
-        return `${device} später neu starten`;
+        return `Neustart von ${device} abbrechen`;
       case "es":
-        return `Reiniciar ${device} más tarde`;
+        return `Cancelar reinicio de ${device}`;
       case "fr":
-        return `Redémarrer ${device} plus tard`;
+        return `Annuler le redémarrage de ${device}`;
       case "ja":
-        return `${device} を後で再起動`;
+        return `${device} の再起動をキャンセル`;
       case "ko":
-        return `${device}을(를) 나중에 다시 시작`;
+        return `${device} 다시 시작 취소`;
       case "pl":
-        return `Uruchom ponownie komputer ${device} później`;
+        return `Anuluj ponowne uruchomienie komputera ${device}`;
       case "pt-BR":
-        return `Reiniciar ${device} mais tarde`;
+        return `Cancelar reinício de ${device}`;
       case "ru":
-        return `Перезапустить компьютер ${device} позже`;
+        return `Отменить перезапуск компьютера ${device}`;
       case "vi":
-        return `Khởi động lại ${device} sau`;
+        return `Hủy khởi động lại ${device}`;
       case "zh-Hans":
-        return `稍后重启 ${device}`;
+        return `取消重启 ${device}`;
       case "zh-Hant":
-        return `稍後重新啟動 ${device}`;
+        return `取消重新啟動 ${device}`;
       case "en-XA":
-        return `[Ŕéšţáŕţ ${device} ļáţéŕ ~~~~~]`;
+        return `[Çáñçéļ ŕéšţáŕţ öƒ ${device} ~~~~~~]`;
       case "ar-XB":
-        return `‮Restart ‬${device}‮ later‬`;
+        return `‮Cancel restart of ‬${device}`;
     }
-    return `Restart ${device} later`;
+    return `Cancel restart of ${device}`;
   }
   function devicesRestartLetGo(input2) {
     const device = input2.device;
     switch (currentLanguage()) {
       case "ar":
-        return `لم تُعَد تشغيل Infinitary على ${device}، لأنك اخترت إعادة التشغيل لاحقًا. يستمر عمله.`;
+        return `لم تُعَد تشغيل Infinitary على ${device}، لأنك اخترت إلغاء إعادة التشغيل. يستمر عمله.`;
       case "de":
-        return `Infinitary auf ${device} wurde nicht neu gestartet, weil du „Später neu starten“ gewählt hast. Die Arbeit dort läuft weiter.`;
+        return `Infinitary auf ${device} wurde nicht neu gestartet, weil du „Neustart abbrechen“ gewählt hast. Die Arbeit dort läuft weiter.`;
       case "es":
-        return `Infinitary en ${device} no se reinició porque elegiste Reiniciar más tarde. Su trabajo continúa.`;
+        return `Infinitary en ${device} no se reinició porque elegiste Cancelar reinicio. Su trabajo continúa.`;
       case "fr":
-        return `Infinitary sur ${device} n’a pas été redémarré, car vous avez choisi Redémarrer plus tard. Son travail continue.`;
+        return `Infinitary sur ${device} n’a pas été redémarré, car vous avez choisi Annuler le redémarrage. Son travail continue.`;
       case "ja":
-        return `「後で再起動」を選んだため、${device} の Infinitary は再起動されませんでした。作業はそのまま続きます。`;
+        return `「再起動をキャンセル」を選んだため、${device} の Infinitary は再起動されませんでした。作業はそのまま続きます。`;
       case "ko":
-        return `나중에 다시 시작을 선택해서 ${device}의 Infinitary는 다시 시작되지 않았어요. 작업은 계속돼요.`;
+        return `다시 시작 취소를 선택해서 ${device}의 Infinitary는 다시 시작되지 않았어요. 작업은 계속돼요.`;
       case "pl":
-        return `Infinitary na komputerze ${device} nie uruchomiono ponownie, bo wybrano „Uruchom ponownie później”. Jego praca trwa dalej.`;
+        return `Infinitary na komputerze ${device} nie uruchomiono ponownie, bo wybrano „Anuluj ponowne uruchomienie”. Jego praca trwa dalej.`;
       case "pt-BR":
-        return `O Infinitary em ${device} não foi reiniciado porque você escolheu Reiniciar mais tarde. O trabalho nele continua.`;
+        return `O Infinitary em ${device} não foi reiniciado porque você escolheu Cancelar reinício. O trabalho nele continua.`;
       case "ru":
-        return `Infinitary на компьютере ${device} не перезапущен: вы выбрали «Перезапустить позже». Его работа продолжается.`;
+        return `Infinitary на компьютере ${device} не перезапущен: вы выбрали «Отменить перезапуск». Его работа продолжается.`;
       case "vi":
-        return `Infinitary trên ${device} chưa được khởi động lại vì bạn đã chọn Khởi động lại sau. Công việc ở đó vẫn tiếp tục.`;
+        return `Infinitary trên ${device} chưa được khởi động lại vì bạn đã chọn Hủy khởi động lại. Công việc ở đó vẫn tiếp tục.`;
       case "zh-Hans":
-        return `你选择了稍后重启，因此 ${device} 上的 Infinitary 没有重启。它的工作会继续。`;
+        return `你选择了取消重启，因此 ${device} 上的 Infinitary 没有重启。它的工作会继续。`;
       case "zh-Hant":
-        return `你選擇了稍後重新啟動，因此 ${device} 上的 Infinitary 沒有重新啟動。它的工作會繼續。`;
+        return `你選擇了取消重新啟動，因此 ${device} 上的 Infinitary 沒有重新啟動。它的工作會繼續。`;
       case "en-XA":
-        return `[Îñƒîñîţáŕý öñ ${device} ŵáš ñöţ ŕéšţáŕţéð, šîñçé ýöû çĥöšé Ŕéšţáŕţ ļáţéŕ. Îţš ŵöŕķ çáŕŕîéš öñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Îñƒîñîţáŕý öñ ${device} ŵáš ñöţ ŕéšţáŕţéð, šîñçé ýöû çĥöšé Çáñçéļ ŕéšţáŕţ. Îţš ŵöŕķ çáŕŕîéš öñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Infinitary on ‬${device}‮ was not restarted, since you chose Restart later. Its work carries on.‬`;
+        return `‮Infinitary on ‬${device}‮ was not restarted, since you chose Cancel restart. Its work carries on.‬`;
     }
-    return `Infinitary on ${device} was not restarted, since you chose Restart later. Its work carries on.`;
+    return `Infinitary on ${device} was not restarted, since you chose Cancel restart. Its work carries on.`;
   }
   function devicesRestartNamed(input2) {
     const device = input2.device;

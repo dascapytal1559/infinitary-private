@@ -2323,9 +2323,9 @@
     <string name="devicesRestartDone">restarted Infinitary on %1$s</string>
     <string name="devicesRestartFailed">Could not restart Infinitary on %1$s.</string>
     <string name="devicesRestartFailedNext">Nothing changed there. Try again, or quit and open Infinitary there.</string>
-    <string name="devicesRestartLater">Restart later</string>
-    <string name="devicesRestartLaterNamed">Restart %1$s later</string>
-    <string name="devicesRestartLetGo">Infinitary on %1$s was not restarted, since you chose Restart later. Its work carries on.</string>
+    <string name="devicesRestartLater">Cancel restart</string>
+    <string name="devicesRestartLaterNamed">Cancel restart of %1$s</string>
+    <string name="devicesRestartLetGo">Infinitary on %1$s was not restarted, since you chose Cancel restart. Its work carries on.</string>
     <string name="devicesRestartNamed">Restart Infinitary on %1$s</string>
     <string name="devicesRestartNotBack">Infinitary on %1$s has not started again yet.</string>
     <string name="devicesRestartNotBackNext">It may still be starting. Check Devices before you restart it again.</string>

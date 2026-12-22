@@ -2237,9 +2237,9 @@
     <string name="devicesRestartDone">重新启动了 %1$s 上的 Infinitary</string>
     <string name="devicesRestartFailed">无法重启 %1$s 上的 Infinitary。</string>
     <string name="devicesRestartFailedNext">那里没有任何改变。请重试，或在那里退出并重新打开 Infinitary。</string>
-    <string name="devicesRestartLater">稍后重启</string>
-    <string name="devicesRestartLaterNamed">稍后重启 %1$s</string>
-    <string name="devicesRestartLetGo">你选择了稍后重启，因此 %1$s 上的 Infinitary 没有重启。它的工作会继续。</string>
+    <string name="devicesRestartLater">取消重启</string>
+    <string name="devicesRestartLaterNamed">取消重启 %1$s</string>
+    <string name="devicesRestartLetGo">你选择了取消重启，因此 %1$s 上的 Infinitary 没有重启。它的工作会继续。</string>
     <string name="devicesRestartNamed">重启 %1$s 上的 Infinitary</string>
     <string name="devicesRestartNotBack">%1$s 上的 Infinitary 还没有重新启动。</string>
     <string name="devicesRestartNotBackNext">它可能仍在启动。再次重启前请先查看设备。</string>

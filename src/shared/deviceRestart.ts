@@ -5,7 +5,7 @@ import { englishOf, type Said, type SaidPart, said, wordSaid } from "./i18n/said
  * Restart (docs/devices.md, "Restarting"): what Settings → Devices and the
  * first mate's `device-restart` get back from `inf:devices:restart`, as
  * typed data. `restarted` once it was asked to restart there, with `back`
- * when it said hello again within the wait; `letGo` when Restart later let
+ * when it said hello again within the wait; `letGo` when Cancel restart let
  * it go while its work was being saved, with nothing restarted; `refused`
  * with why and its two lines, which the feed said too.
  */

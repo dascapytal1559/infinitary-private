@@ -1976,9 +1976,9 @@
 "devicesRestartDone" = "đã khởi động lại Infinitary trên %1$@";
 "devicesRestartFailed" = "Không thể khởi động lại Infinitary trên %1$@.";
 "devicesRestartFailedNext" = "Chưa có gì thay đổi ở đó. Hãy thử lại, hoặc thoát rồi mở lại Infinitary trên máy đó.";
-"devicesRestartLater" = "Khởi động lại sau";
-"devicesRestartLaterNamed" = "Khởi động lại %1$@ sau";
-"devicesRestartLetGo" = "Infinitary trên %1$@ chưa được khởi động lại vì bạn đã chọn Khởi động lại sau. Công việc ở đó vẫn tiếp tục.";
+"devicesRestartLater" = "Hủy khởi động lại";
+"devicesRestartLaterNamed" = "Hủy khởi động lại %1$@";
+"devicesRestartLetGo" = "Infinitary trên %1$@ chưa được khởi động lại vì bạn đã chọn Hủy khởi động lại. Công việc ở đó vẫn tiếp tục.";
 "devicesRestartNamed" = "Khởi động lại Infinitary trên %1$@";
 "devicesRestartNotBack" = "Infinitary trên %1$@ vẫn chưa khởi động lại xong.";
 "devicesRestartNotBackNext" = "Ứng dụng có thể vẫn đang khởi chạy. Hãy kiểm tra trong Thiết bị trước khi khởi động lại lần nữa.";

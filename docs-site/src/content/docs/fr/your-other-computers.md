@@ -199,7 +199,7 @@ Appuyez sur **+ Sous un autre utilisateur** pour créer sa commande.
 Retirer un ordinateur qui exécute le travail ramène d’abord son travail non fusionné.
 
 **Redémarrer Infinitary** sur la ligne d’un ordinateur relance Infinitary là-bas, comme le quitter et le rouvrir, sans rien y changer.
-Le travail de son équipage est d’abord enregistré, pendant une minute au plus, et **Redémarrer plus tard** abandonne le redémarrage pendant l’enregistrement.
+Le travail de son équipage est d’abord enregistré, pendant une minute au plus, et **Annuler le redémarrage** abandonne le redémarrage pendant l’enregistrement.
 Un ordinateur ajouté par son adresse redémarre par votre SSH, ce qui fonctionne même quand Infinitary y est bloqué.
 Votre second peut aussi en redémarrer un quand vous le lui demandez.
 

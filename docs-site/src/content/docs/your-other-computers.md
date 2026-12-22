@@ -163,7 +163,7 @@ The package and the `infinitary` command stay at their installed version; removi
 A computer that cannot keep its own copy still needs a click and the account password to update the Ubuntu package.
 
 **Restart Infinitary** on a computer's row starts Infinitary there again, as quitting and opening it would, with nothing changed there.
-Its crew's work is saved first, for at most a minute, and **Restart later** lets the restart go while it saves.
+Its crew's work is saved first, for at most a minute, and **Cancel restart** lets the restart go while it saves.
 A computer you added by its address restarts over your SSH, which works even when Infinitary there is stuck.
 Your first mate can restart one too when you ask.
 

@@ -1976,9 +1976,9 @@
 "devicesRestartDone" = "uruchomił ponownie Infinitary na komputerze %1$@";
 "devicesRestartFailed" = "Nie udało się ponownie uruchomić Infinitary na komputerze %1$@.";
 "devicesRestartFailedNext" = "Nic się tam nie zmieniło. Spróbuj ponownie albo zamknij i otwórz Infinitary na tamtym komputerze.";
-"devicesRestartLater" = "Uruchom ponownie później";
-"devicesRestartLaterNamed" = "Uruchom ponownie komputer %1$@ później";
-"devicesRestartLetGo" = "Infinitary na komputerze %1$@ nie uruchomiono ponownie, bo wybrano „Uruchom ponownie później”. Jego praca trwa dalej.";
+"devicesRestartLater" = "Anuluj ponowne uruchomienie";
+"devicesRestartLaterNamed" = "Anuluj ponowne uruchomienie komputera %1$@";
+"devicesRestartLetGo" = "Infinitary na komputerze %1$@ nie uruchomiono ponownie, bo wybrano „Anuluj ponowne uruchomienie”. Jego praca trwa dalej.";
 "devicesRestartNamed" = "Uruchom ponownie Infinitary na komputerze %1$@";
 "devicesRestartNotBack" = "Infinitary na komputerze %1$@ jeszcze nie uruchomiło się ponownie.";
 "devicesRestartNotBackNext" = "Być może nadal się uruchamia. Zanim uruchomisz je ponownie, zajrzyj do sekcji Urządzenia.";

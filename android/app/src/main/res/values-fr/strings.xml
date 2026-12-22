@@ -2409,9 +2409,9 @@
     <string name="devicesRestartDone">a redémarré Infinitary sur %1$s</string>
     <string name="devicesRestartFailed">Impossible de redémarrer Infinitary sur %1$s.</string>
     <string name="devicesRestartFailedNext">Rien n’a changé là-bas. Réessayez, ou quittez et rouvrez Infinitary là-bas.</string>
-    <string name="devicesRestartLater">Redémarrer plus tard</string>
-    <string name="devicesRestartLaterNamed">Redémarrer %1$s plus tard</string>
-    <string name="devicesRestartLetGo">Infinitary sur %1$s n’a pas été redémarré, car vous avez choisi Redémarrer plus tard. Son travail continue.</string>
+    <string name="devicesRestartLater">Annuler le redémarrage</string>
+    <string name="devicesRestartLaterNamed">Annuler le redémarrage de %1$s</string>
+    <string name="devicesRestartLetGo">Infinitary sur %1$s n’a pas été redémarré, car vous avez choisi Annuler le redémarrage. Son travail continue.</string>
     <string name="devicesRestartNamed">Redémarrer Infinitary sur %1$s</string>
     <string name="devicesRestartNotBack">Infinitary sur %1$s n’a pas encore redémarré.</string>
     <string name="devicesRestartNotBackNext">Il démarre peut-être encore. Vérifiez Appareils avant de le redémarrer à nouveau.</string>

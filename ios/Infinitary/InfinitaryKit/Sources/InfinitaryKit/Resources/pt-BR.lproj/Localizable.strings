@@ -1976,9 +1976,9 @@
 "devicesRestartDone" = "reiniciou o Infinitary em %1$@";
 "devicesRestartFailed" = "Não foi possível reiniciar o Infinitary em %1$@.";
 "devicesRestartFailedNext" = "Nada mudou lá. Tente de novo, ou feche e abra o Infinitary lá.";
-"devicesRestartLater" = "Reiniciar mais tarde";
-"devicesRestartLaterNamed" = "Reiniciar %1$@ mais tarde";
-"devicesRestartLetGo" = "O Infinitary em %1$@ não foi reiniciado porque você escolheu Reiniciar mais tarde. O trabalho nele continua.";
+"devicesRestartLater" = "Cancelar reinício";
+"devicesRestartLaterNamed" = "Cancelar reinício de %1$@";
+"devicesRestartLetGo" = "O Infinitary em %1$@ não foi reiniciado porque você escolheu Cancelar reinício. O trabalho nele continua.";
 "devicesRestartNamed" = "Reiniciar o Infinitary em %1$@";
 "devicesRestartNotBack" = "O Infinitary em %1$@ ainda não voltou a iniciar.";
 "devicesRestartNotBackNext" = "Ele ainda pode estar iniciando. Confira Dispositivos antes de reiniciá-lo de novo.";

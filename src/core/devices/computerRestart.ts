@@ -41,7 +41,7 @@ export type RestartHost = {
   unfollow: (deviceId: string) => void;
   /** Heard from it: its quiet wait starts again. */
   heard: (deviceId: string) => void;
-  /** Saves its crew's work for at most `limitMs`; false once Restart later let it go. */
+  /** Saves its crew's work for at most `limitMs`; false once Cancel restart let it go. */
   saveWork: (device: DeviceView, limitMs: number) => Promise<boolean>;
   resumeTasks?: (deviceId: string) => void;
   restartOverSsh?: (device: DeviceView) => Promise<RestartOverSsh>;

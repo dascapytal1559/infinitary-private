@@ -1125,7 +1125,7 @@ describe("Settings -> Devices", () => {
       "data-device-restart",
     );
 
-    // Restarting: its summary says so, with no second Restart; its save lets go with Restart later.
+    // Restarting: its summary says so, with no second Restart; its save lets go with Cancel restart.
     const restarting: DeviceView = {
       ...BUILDER,
       updating: true,

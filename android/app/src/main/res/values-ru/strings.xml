@@ -2495,9 +2495,9 @@
     <string name="devicesRestartDone">перезапустил Infinitary на компьютере %1$s</string>
     <string name="devicesRestartFailed">Не удалось перезапустить Infinitary на компьютере %1$s.</string>
     <string name="devicesRestartFailedNext">Там ничего не изменилось. Попробуйте ещё раз или закройте и снова откройте там Infinitary.</string>
-    <string name="devicesRestartLater">Перезапустить позже</string>
-    <string name="devicesRestartLaterNamed">Перезапустить компьютер %1$s позже</string>
-    <string name="devicesRestartLetGo">Infinitary на компьютере %1$s не перезапущен: вы выбрали «Перезапустить позже». Его работа продолжается.</string>
+    <string name="devicesRestartLater">Отменить перезапуск</string>
+    <string name="devicesRestartLaterNamed">Отменить перезапуск компьютера %1$s</string>
+    <string name="devicesRestartLetGo">Infinitary на компьютере %1$s не перезапущен: вы выбрали «Отменить перезапуск». Его работа продолжается.</string>
     <string name="devicesRestartNamed">Перезапустить Infinitary на компьютере %1$s</string>
     <string name="devicesRestartNotBack">Infinitary на компьютере %1$s ещё не запустился снова.</string>
     <string name="devicesRestartNotBackNext">Возможно, он ещё запускается. Прежде чем перезапускать его снова, загляните в раздел «Устройства».</string>

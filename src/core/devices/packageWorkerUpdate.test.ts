@@ -496,7 +496,7 @@ describe("a joined Linux computer answering its package route's question", () =>
     const installs: string[] = [];
     const at = await world({
       fromAnotherMac: true,
-      // The restart's save holds until Restart later lets it go.
+      // The restart's save holds until Cancel restart lets it go.
       pauseTasks: (_deviceId, pause) =>
         new Promise((resolve) => {
           pause.waiting(["Fix the login"]);

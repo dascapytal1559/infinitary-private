@@ -1976,9 +1976,9 @@
 "devicesRestartDone" = "перезапустил Infinitary на компьютере %1$@";
 "devicesRestartFailed" = "Не удалось перезапустить Infinitary на компьютере %1$@.";
 "devicesRestartFailedNext" = "Там ничего не изменилось. Попробуйте ещё раз или закройте и снова откройте там Infinitary.";
-"devicesRestartLater" = "Перезапустить позже";
-"devicesRestartLaterNamed" = "Перезапустить компьютер %1$@ позже";
-"devicesRestartLetGo" = "Infinitary на компьютере %1$@ не перезапущен: вы выбрали «Перезапустить позже». Его работа продолжается.";
+"devicesRestartLater" = "Отменить перезапуск";
+"devicesRestartLaterNamed" = "Отменить перезапуск компьютера %1$@";
+"devicesRestartLetGo" = "Infinitary на компьютере %1$@ не перезапущен: вы выбрали «Отменить перезапуск». Его работа продолжается.";
 "devicesRestartNamed" = "Перезапустить Infinitary на компьютере %1$@";
 "devicesRestartNotBack" = "Infinitary на компьютере %1$@ ещё не запустился снова.";
 "devicesRestartNotBackNext" = "Возможно, он ещё запускается. Прежде чем перезапускать его снова, загляните в раздел «Устройства».";

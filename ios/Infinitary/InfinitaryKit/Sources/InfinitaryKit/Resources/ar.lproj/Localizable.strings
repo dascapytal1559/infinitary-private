@@ -1976,9 +1976,9 @@
 "devicesRestartDone" = "أعاد تشغيل Infinitary على %1$@";
 "devicesRestartFailed" = "تعذّرت إعادة تشغيل Infinitary على %1$@.";
 "devicesRestartFailedNext" = "لم يتغيّر شيء هناك. حاول مرة أخرى، أو أغلق Infinitary وافتحه هناك.";
-"devicesRestartLater" = "إعادة التشغيل لاحقًا";
-"devicesRestartLaterNamed" = "إعادة تشغيل %1$@ لاحقًا";
-"devicesRestartLetGo" = "لم تُعَد تشغيل Infinitary على %1$@، لأنك اخترت إعادة التشغيل لاحقًا. يستمر عمله.";
+"devicesRestartLater" = "إلغاء إعادة التشغيل";
+"devicesRestartLaterNamed" = "إلغاء إعادة تشغيل %1$@";
+"devicesRestartLetGo" = "لم تُعَد تشغيل Infinitary على %1$@، لأنك اخترت إلغاء إعادة التشغيل. يستمر عمله.";
 "devicesRestartNamed" = "إعادة تشغيل Infinitary على %1$@";
 "devicesRestartNotBack" = "لم يبدأ Infinitary على %1$@ من جديد بعد.";
 "devicesRestartNotBackNext" = "ربما لا يزال يبدأ. تحقّق من الأجهزة قبل أن تعيد تشغيله مرة أخرى.";
