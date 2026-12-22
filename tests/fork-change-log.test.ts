@@ -20,6 +20,20 @@ import { scratchDir } from "./helpers/scratchDirs";
 const SCRIPT = resolve("fork/change-log.ts");
 const APP_VERSION = "0.8.19";
 
+/** FORK.md as the fork keeps it, listing the rows the commits below name in their trailers. */
+const PAGE = `# Infinitary fork
+
+## Every departure from upstream
+
+| File | What it does | Why | Area |
+| --- | --- | --- | --- |
+| Project suns ([a.ts](src/a.ts)) | Does it | He asked | Home page |
+| The fork's own updater ([b.ts](src/b.ts)) | Does it | He asked | Updates and builds |
+| Stars on the fork's features ([c.ts](src/c.ts)) | Does it | He asked | Settings |
+
+## Going live
+`;
+
 /** A note file as a change adds it under release-notes/changes/. */
 const noteFile = (
   entries: Partial<NoteEntry>[],
@@ -85,7 +99,9 @@ async function fork() {
     if (load.kind !== "ok") throw new Error("the app cannot read this log");
     return { version, ...load.catalog };
   };
-  const first = await commit("feat(crew): start the fork\n\nFork-Feature: project-suns");
+  const first = await commit("feat(crew): start the fork\n\nFork-Feature: project-suns", {
+    "FORK.md": PAGE,
+  });
   installed(first);
   return { repo, out, commit, installed, write, log, first };
 }
