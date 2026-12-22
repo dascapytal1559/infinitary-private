@@ -67,6 +67,7 @@ export function plainSettingsChannels(
     "inf:programs:list": (want: "held" | "fresh") =>
       want === "fresh" ? services.programs.read() : services.programs.held(),
     "inf:settings:runbooks:get": () => services.runbooks.list(),
+    "inf:settings:runbooks:about": (id: string) => services.runbooks.about(id),
     "inf:settings:runbooks:copy": (id: string, copyId: string, name: string) =>
       services.runbooks.copy(id, copyId, name),
     "inf:settings:runbooks:set": (id: string, enabled: boolean) =>

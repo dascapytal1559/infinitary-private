@@ -268,6 +268,21 @@ export const runbookViewSchema = z.strictObject({
   project: projectRunbookViewSchema().optional(),
 });
 export type RunbookView = z.infer<typeof runbookViewSchema>;
+/**
+ * What Settings' open runbook shows beyond its row (docs/runbooks.md, "In
+ * Settings"): who reads it, the moment the first mate does, the skills it
+ * adds, and the guide it serves, as its author wrote them.
+ */
+export const runbookAboutSchema = z.strictObject({
+  firstmate: z.boolean(),
+  crew: z.boolean(),
+  /** The first mate's moment, the description where its manifest names none; absent with no first-mate guide. */
+  when: z.string().optional(),
+  skills: z.array(z.string()),
+  /** The first-mate guide, or with none the first crew section written in Markdown. */
+  guide: z.string().optional(),
+});
+export type RunbookAbout = z.infer<typeof runbookAboutSchema>;
 export type ProjectRunbookView = NonNullable<RunbookView["project"]>;
 export const runbookStateSchema = z.record(z.string(), z.boolean());
 

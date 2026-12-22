@@ -3,10 +3,11 @@ import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { KeptJobs } from "../../src/core/tasks/keptJobs";
 import automationManifest from "../../src/panels/automation/manifest.json" with { type: "json" };
+import { KEPT_ITEM_PREFIX } from "../../src/shared/keptJobs";
 import { scratchDir } from "../helpers/scratchDirs";
 import { panelBody } from "./frames";
 import { launchApp } from "./launch";
-import { settingsSection } from "./settings";
+import { openListEntry, settingsSection } from "./settings";
 import { focusOn, pressKey } from "./windowKeys";
 
 /**
@@ -150,6 +151,7 @@ test("kept jobs are listed, checked and removed by keys, and a failed remove kee
     });
 
     await test.step("a remove that fails keeps the job listed, with how it went", async () => {
+      await openListEntry(page, PANEL, `${KEPT_ITEM_PREFIX}task-2-s1`);
       await pressKey(job("task-2-s1").locator("[data-kept-remove]"), "Enter");
       await pressKey(job("task-2-s1").locator("[data-kept-remove-for-good]"), "Enter");
       await expect(job("task-2-s1").locator("[data-kept-remove-failed]")).toHaveAttribute(
@@ -186,7 +188,7 @@ test("kept jobs are listed, checked and removed by keys, and a failed remove kee
     });
 
     await test.step("with no job kept and no automation saved, the section and the panel go", async () => {
-      await expect(section.locator("[data-kept-running]")).toHaveCount(0);
+      await expect(section.locator('[data-list-group="kept"]')).toHaveCount(0);
       // Escape leaves Settings for home, where the rails are drawn.
       await page.keyboard.press("Escape");
       await expect(page.locator('[data-screen-label="Settings"]')).toHaveCount(0);

@@ -6259,6 +6259,12 @@
     <string name="settingsAutomationCard">Karta: %1$s</string>
     <string name="settingsAutomationClockHere">Zegar tego komputera</string>
     <string name="settingsAutomationClockThere">Zegar komputera %1$s</string>
+    <plurals name="settingsAutomationCount">
+        <item quantity="one">%1$s automatyzacja</item>
+        <item quantity="few">%1$s automatyzacje</item>
+        <item quantity="many">%1$s automatyzacji</item>
+        <item quantity="other">%1$s automatyzacji</item>
+    </plurals>
     <string name="settingsAutomationDateAndTime">Data i godzina</string>
     <string name="settingsAutomationDelete">Usuń</string>
     <string name="settingsAutomationDeleteForGood">Usuń trwale</string>
@@ -6297,6 +6303,12 @@
     <string name="settingsAutomationFilterTaggedTag">Wzorzec nazwy tagu, na przykład ^v[0-9]</string>
     <string name="settingsAutomationFilterTaggedTasks">Zadania (jedno lub więcej, oddzielone przecinkami)</string>
     <string name="settingsAutomationFilterXFrom">Od (nazwa użytkownika w X, np. @handle, puste – ktokolwiek)</string>
+    <plurals name="settingsAutomationFind">
+        <item quantity="one">Szukaj w %1$s automatyzacji</item>
+        <item quantity="few">Szukaj w %1$s automatyzacjach</item>
+        <item quantity="many">Szukaj w %1$s automatyzacjach</item>
+        <item quantity="other">Szukaj w %1$s automatyzacji</item>
+    </plurals>
     <string name="settingsAutomationFirstMateGets">Twój pierwszy oficer dostaje</string>
     <string name="settingsAutomationFri">pt.</string>
     <string name="settingsAutomationFriday">Piątek</string>
@@ -6388,6 +6400,7 @@
     <string name="settingsAutomationResume">Wznów</string>
     <string name="settingsAutomationReviewSends">Ta wiadomość i szczegóły jej harmonogramu trafiają do twojej subskrypcji AI i pozostają w rozmowie twojego pierwszego oficera. Nic innego nie otrzymuje nowego dostępu.</string>
     <string name="settingsAutomationReviewSendsEvents">Ta wiadomość i krótkie podsumowanie każdego zdarzenia trafiają do twojej subskrypcji AI i pozostają w rozmowie twojego pierwszego oficera. Nic innego nie otrzymuje nowego dostępu.</string>
+    <string name="settingsAutomationRules">Harmonogramy i zdarzenia</string>
     <string name="settingsAutomationRunCatchingUp">Zaplanowano: %1$s, wysłano: %2$s, nadrabianie po zamknięciu aplikacji</string>
     <plurals name="settingsAutomationRunCatchingUpMissed">
         <item quantity="one">Zaplanowano: %2$s, wysłano: %3$s, nadrabianie %1$s pominiętego uruchomienia</item>
@@ -8568,9 +8581,16 @@
     <string name="settingsRunbookSequencesName">Typowe schematy pracy</string>
     <string name="settingsRunbookTestingDescription">Wskazówki dotyczące testowania przy planowaniu i zmianach w kodzie projektu.</string>
     <string name="settingsRunbookTestingName">Zasady testowania</string>
+    <string name="settingsRunbooksAbout">Procedura to wskazówki, które twój pierwszy oficer i załoga czytają, gdy przychodzi ich moment.</string>
     <string name="settingsRunbooksAsk">Poproś pierwszego oficera własnymi słowami. Na przykład:</string>
     <string name="settingsRunbooksBlockedPolicy">Nieużywana: twoja organizacja nie pozwala na miejsce, z którego dodano tę procedurę. Zamiast niej używana jest wbudowana procedura, którą zastąpiła.</string>
     <string name="settingsRunbooksBuiltIn">Wbudowane</string>
+    <plurals name="settingsRunbooksCount">
+        <item quantity="one">%1$s procedura</item>
+        <item quantity="few">%1$s procedury</item>
+        <item quantity="many">%1$s procedur</item>
+        <item quantity="other">%1$s procedury</item>
+    </plurals>
     <string name="settingsRunbooksExampleAdd">Dodaj procedurę spod adresu internetowego lub z folderu, który ktoś udostępnił.</string>
     <string name="settingsRunbooksExampleCopy">Skopiuj procedurę %1$s i spraw, żeby zawsze planowała przed budowaniem.</string>
     <string name="settingsRunbooksExampleShort">Utwórz procedurę, która mówi pierwszemu oficerowi, że wolę krótkie odpowiedzi.</string>
@@ -8579,15 +8599,28 @@
     <string name="settingsRunbooksFilesClose">Zamknij pliki</string>
     <string name="settingsRunbooksFilesEmpty">Ten folder jest pusty.</string>
     <string name="settingsRunbooksFilesOn">Pliki na komputerze %1$s · Tylko do odczytu</string>
+    <plurals name="settingsRunbooksFind">
+        <item quantity="one">Szukaj w %1$s procedurze</item>
+        <item quantity="few">Szukaj w %1$s procedurach</item>
+        <item quantity="many">Szukaj w %1$s procedurach</item>
+        <item quantity="other">Szukaj w %1$s procedury</item>
+    </plurals>
     <string name="settingsRunbooksFolder">Twój folder procedur</string>
     <string name="settingsRunbooksFolderHere">Tu trafiają procedury, które pierwszy oficer tworzy lub kopiuje dla ciebie.</string>
     <string name="settingsRunbooksFolderRemote">Twój folder procedur jest na komputerze %1$s. Tam otwieraj i przeglądaj procedury.</string>
     <string name="settingsRunbooksFromProjectNamed">Z twoich projektów: %1$s</string>
     <string name="settingsRunbooksFromProjects">Z twoich projektów</string>
+    <string name="settingsRunbooksGuide">Przewodnik</string>
+    <string name="settingsRunbooksGuideFailed">Nie można odczytać przewodnika tej procedury.</string>
     <string name="settingsRunbooksMakeYourOwn">Utwórz własną</string>
+    <string name="settingsRunbooksNoMatch">Brak pasujących procedur.</string>
+    <string name="settingsRunbooksOff">Wyłączona</string>
+    <string name="settingsRunbooksOn">Włączona</string>
+    <string name="settingsRunbooksOnOff">Włączone: %2$s, wyłączone: %1$s.</string>
     <string name="settingsRunbooksOpenFailed">Nie udało się otworzyć tego folderu. Spróbuj ponownie.</string>
     <string name="settingsRunbooksOpenFolder">Otwórz folder</string>
     <string name="settingsRunbooksPanels">Gdy jest włączona, pokazuje na twoich paskach bocznych: %1$s.</string>
+    <string name="settingsRunbooksPanelsTerm">Panele</string>
     <string name="settingsRunbooksPersonalPolicy">Nieużywana: twoja organizacja wyłączyła twoje własne procedury, w tym twoje kopie wbudowanych procedur. Zamiast twojej kopii używana jest wbudowana procedura, którą ta kopia zastępowała.</string>
     <string name="settingsRunbooksProjectAsking">Jej karta dodawania czeka na twoją odpowiedź.</string>
     <string name="settingsRunbooksProjectAsksMore">Jego panele w %1$s proszą o więcej odczytów lub działań, niż zgoda obejmuje. Dodana przez ciebie wersja działa, dopóki na nie nie zezwolisz.</string>
@@ -8601,11 +8634,18 @@
     <string name="settingsRunbooksProjectRemoved">Jej folder usunięto w wersji %1$s, w zmianie scalonej bez twojego udziału. „Zastosuj” ją wyłącza.</string>
     <string name="settingsRunbooksProjectReplaces">Gdy jest włączona, procedura %1$s jest wyłączona w zadaniach tego projektu.</string>
     <string name="settingsRunbooksProjectWaiting">Jej folder zmienił się w wersji %1$s, w zmianie scalonej bez twojego udziału. Dodana przez ciebie wersja działa, dopóki nie zastosujesz tej zmiany.</string>
+    <string name="settingsRunbooksReadBy">Czyta</string>
+    <string name="settingsRunbooksReadByBoth">Twój pierwszy oficer i załoga</string>
+    <string name="settingsRunbooksReadByCrew">Załoga</string>
+    <string name="settingsRunbooksReadByFirstMate">Twój pierwszy oficer</string>
+    <string name="settingsRunbooksReadWhen">Czytana, gdy</string>
     <string name="settingsRunbooksRemoveAsk">Usunąć procedurę %1$s? Razem z nią znikną jej pliki i zapisane dane jej paneli.</string>
     <string name="settingsRunbooksRemoveConfirm">Usuń</string>
     <string name="settingsRunbooksRemoveKeep">Zachowaj</string>
     <string name="settingsRunbooksRemoveNamed">Usuń procedurę %1$s</string>
     <string name="settingsRunbooksReplacedByPolicy">Wyłączona: twoja organizacja utrzymuje w jej miejscu włączoną procedurę %1$s. Nie można tego zmienić tutaj.</string>
+    <string name="settingsRunbooksSkills">Umiejętności</string>
+    <string name="settingsRunbooksUnavailable">Niedostępna</string>
     <string name="settingsRunbooksView">Pokaż</string>
     <string name="settingsRunbooksViewLabel">Pokaż procedurę %1$s</string>
     <string name="settingsRunbooksYours">Twoje</string>

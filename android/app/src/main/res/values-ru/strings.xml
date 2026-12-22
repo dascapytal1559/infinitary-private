@@ -6259,6 +6259,12 @@
     <string name="settingsAutomationCard">Карточка: %1$s</string>
     <string name="settingsAutomationClockHere">Часы этого компьютера</string>
     <string name="settingsAutomationClockThere">Часы компьютера %1$s</string>
+    <plurals name="settingsAutomationCount">
+        <item quantity="one">%1$s автоматизация</item>
+        <item quantity="few">%1$s автоматизации</item>
+        <item quantity="many">%1$s автоматизаций</item>
+        <item quantity="other">%1$s автоматизации</item>
+    </plurals>
     <string name="settingsAutomationDateAndTime">Дата и время</string>
     <string name="settingsAutomationDelete">Удалить</string>
     <string name="settingsAutomationDeleteForGood">Удалить насовсем</string>
@@ -6297,6 +6303,12 @@
     <string name="settingsAutomationFilterTaggedTag">Шаблон имени тега, например ^v[0-9]</string>
     <string name="settingsAutomationFilterTaggedTasks">Задачи (одна или несколько, через запятую)</string>
     <string name="settingsAutomationFilterXFrom">От кого (имя пользователя в X, например @handle, пусто — от любого)</string>
+    <plurals name="settingsAutomationFind">
+        <item quantity="one">Найти в %1$s автоматизации</item>
+        <item quantity="few">Найти в %1$s автоматизациях</item>
+        <item quantity="many">Найти в %1$s автоматизациях</item>
+        <item quantity="other">Найти в %1$s автоматизации</item>
+    </plurals>
     <string name="settingsAutomationFirstMateGets">Ваш старпом получит</string>
     <string name="settingsAutomationFri">Пт</string>
     <string name="settingsAutomationFriday">Пятница</string>
@@ -6388,6 +6400,7 @@
     <string name="settingsAutomationResume">Возобновить</string>
     <string name="settingsAutomationReviewSends">Это сообщение и данные расписания уходят в вашу подписку на ИИ и остаются в разговоре старпома. Больше ничто не получает нового доступа.</string>
     <string name="settingsAutomationReviewSendsEvents">Это сообщение и краткая сводка по каждому событию уходят в вашу подписку на ИИ и остаются в разговоре старпома. Больше ничто не получает нового доступа.</string>
+    <string name="settingsAutomationRules">Расписания и события</string>
     <string name="settingsAutomationRunCatchingUp">Запланировано: %1$s, отправлено: %2$s, наверстывается после закрытия приложения</string>
     <plurals name="settingsAutomationRunCatchingUpMissed">
         <item quantity="one">Запланировано: %2$s, отправлено: %3$s, наверстывается %1$s пропущенный запуск</item>
@@ -8568,9 +8581,16 @@
     <string name="settingsRunbookSequencesName">Общие рабочие процессы</string>
     <string name="settingsRunbookTestingDescription">Рекомендации по тестированию, когда в проекте планируют или меняют код.</string>
     <string name="settingsRunbookTestingName">Правила тестирования</string>
+    <string name="settingsRunbooksAbout">Руководство — это указания, которые старпом и экипаж читают, когда приходит их момент.</string>
     <string name="settingsRunbooksAsk">Попросите старпома своими словами. Например:</string>
     <string name="settingsRunbooksBlockedPolicy">Не используется: ваша организация не разрешает место, откуда добавлено это руководство. Вместо него используется встроенное руководство, которое оно заменяло.</string>
     <string name="settingsRunbooksBuiltIn">Встроенные</string>
+    <plurals name="settingsRunbooksCount">
+        <item quantity="one">%1$s руководство</item>
+        <item quantity="few">%1$s руководства</item>
+        <item quantity="many">%1$s руководств</item>
+        <item quantity="other">%1$s руководства</item>
+    </plurals>
     <string name="settingsRunbooksExampleAdd">Добавь руководство по веб-адресу или из папки, которыми со мной поделились.</string>
     <string name="settingsRunbooksExampleCopy">Скопируй руководство «%1$s» и сделай так, чтобы копия всегда составляла план до начала разработки.</string>
     <string name="settingsRunbooksExampleShort">Создай руководство, которое сообщает старпому, что я предпочитаю короткие ответы.</string>
@@ -8579,15 +8599,28 @@
     <string name="settingsRunbooksFilesClose">Закрыть файлы</string>
     <string name="settingsRunbooksFilesEmpty">Папка пуста.</string>
     <string name="settingsRunbooksFilesOn">Файлы на компьютере %1$s · Только чтение</string>
+    <plurals name="settingsRunbooksFind">
+        <item quantity="one">Найти в %1$s руководстве</item>
+        <item quantity="few">Найти в %1$s руководствах</item>
+        <item quantity="many">Найти в %1$s руководствах</item>
+        <item quantity="other">Найти в %1$s руководства</item>
+    </plurals>
     <string name="settingsRunbooksFolder">Ваша папка руководств</string>
     <string name="settingsRunbooksFolderHere">Здесь хранятся руководства, которые старпом создаёт или копирует для вас.</string>
     <string name="settingsRunbooksFolderRemote">Ваша папка руководств находится на компьютере %1$s. Открывайте и просматривайте руководства там.</string>
     <string name="settingsRunbooksFromProjectNamed">Из ваших проектов: %1$s</string>
     <string name="settingsRunbooksFromProjects">Из ваших проектов</string>
+    <string name="settingsRunbooksGuide">Инструкция</string>
+    <string name="settingsRunbooksGuideFailed">Не удалось прочитать инструкцию этого руководства.</string>
     <string name="settingsRunbooksMakeYourOwn">Создать своё</string>
+    <string name="settingsRunbooksNoMatch">Подходящих руководств нет.</string>
+    <string name="settingsRunbooksOff">Отключено</string>
+    <string name="settingsRunbooksOn">Включено</string>
+    <string name="settingsRunbooksOnOff">Включено: %2$s, отключено: %1$s.</string>
     <string name="settingsRunbooksOpenFailed">Не удалось открыть эту папку. Попробуйте снова.</string>
     <string name="settingsRunbooksOpenFolder">Открыть папку</string>
     <string name="settingsRunbooksPanels">Пока руководство включено, оно показывает в ваших колонках: %1$s.</string>
+    <string name="settingsRunbooksPanelsTerm">Панели</string>
     <string name="settingsRunbooksPersonalPolicy">Не используется: ваша организация отключила ваши собственные руководства, включая копии встроенных руководств. Вместо копии используется встроенное руководство, которое она заменяла.</string>
     <string name="settingsRunbooksProjectAsking">Его карточка добавления ждёт вашего ответа.</string>
     <string name="settingsRunbooksProjectAsksMore">Его панели в %1$s просят читать или делать больше, чем вы согласились. Добавленная вами версия работает, пока вы их не разрешите.</string>
@@ -8601,11 +8634,18 @@
     <string name="settingsRunbooksProjectRemoved">Его папка удалена на коммите %1$s в изменении, которое вы не сливали. «Применить» выключит его.</string>
     <string name="settingsRunbooksProjectReplaces">Пока оно включено, руководство «%1$s» выключено для задач этого проекта.</string>
     <string name="settingsRunbooksProjectWaiting">Его папка изменилась на коммите %1$s в изменении, которое вы не сливали. Добавленная вами версия действует, пока вы не примените это изменение.</string>
+    <string name="settingsRunbooksReadBy">Читает</string>
+    <string name="settingsRunbooksReadByBoth">Старпом и экипаж</string>
+    <string name="settingsRunbooksReadByCrew">Экипаж</string>
+    <string name="settingsRunbooksReadByFirstMate">Старпом</string>
+    <string name="settingsRunbooksReadWhen">Читается, когда</string>
     <string name="settingsRunbooksRemoveAsk">Удалить %1$s? Его файлы и сохранённые данные его панелей удалятся вместе с ним.</string>
     <string name="settingsRunbooksRemoveConfirm">Удалить</string>
     <string name="settingsRunbooksRemoveKeep">Оставить</string>
     <string name="settingsRunbooksRemoveNamed">Удалить %1$s</string>
     <string name="settingsRunbooksReplacedByPolicy">Выключено: ваша организация держит включённым руководство «%1$s» вместо него. Здесь это изменить нельзя.</string>
+    <string name="settingsRunbooksSkills">Навыки</string>
+    <string name="settingsRunbooksUnavailable">Недоступно</string>
     <string name="settingsRunbooksView">Просмотреть</string>
     <string name="settingsRunbooksViewLabel">Просмотреть руководство %1$s</string>
     <string name="settingsRunbooksYours">Ваши</string>

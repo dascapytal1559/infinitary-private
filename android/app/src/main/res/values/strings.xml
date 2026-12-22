@@ -5825,6 +5825,10 @@
     <string name="settingsAutomationCard">Card: %1$s</string>
     <string name="settingsAutomationClockHere">This computer\'s clock</string>
     <string name="settingsAutomationClockThere">The clock on %1$s</string>
+    <plurals name="settingsAutomationCount">
+        <item quantity="one">%1$s automation</item>
+        <item quantity="other">%1$s automations</item>
+    </plurals>
     <string name="settingsAutomationDateAndTime">Date and time</string>
     <string name="settingsAutomationDelete">Delete</string>
     <string name="settingsAutomationDeleteForGood">Delete for good</string>
@@ -5863,6 +5867,10 @@
     <string name="settingsAutomationFilterTaggedTag">Tag name pattern, such as ^v[0-9]</string>
     <string name="settingsAutomationFilterTaggedTasks">Tasks (one or more, separated by commas)</string>
     <string name="settingsAutomationFilterXFrom">From (an X handle, such as @handle, empty for anyone)</string>
+    <plurals name="settingsAutomationFind">
+        <item quantity="one">Find in %1$s automation</item>
+        <item quantity="other">Find in %1$s automations</item>
+    </plurals>
     <string name="settingsAutomationFirstMateGets">Your first mate gets</string>
     <string name="settingsAutomationFri">Fri</string>
     <string name="settingsAutomationFriday">Friday</string>
@@ -5954,6 +5962,7 @@
     <string name="settingsAutomationResume">Resume</string>
     <string name="settingsAutomationReviewSends">This prompt and its schedule details go to your AI subscription and stay in your first mate\'s conversation. Nothing else gets new access.</string>
     <string name="settingsAutomationReviewSendsEvents">This prompt and a short summary of each event go to your AI subscription and stay in your first mate\'s conversation. Nothing else gets new access.</string>
+    <string name="settingsAutomationRules">Schedules and events</string>
     <string name="settingsAutomationRunCatchingUp">Planned %1$s, sent %2$s, catching up after the app was closed</string>
     <plurals name="settingsAutomationRunCatchingUpMissed">
         <item quantity="one">Planned %2$s, sent %3$s, catching up %1$s missed run</item>
@@ -8012,9 +8021,14 @@
     <string name="settingsRunbookSequencesName">Common workflows</string>
     <string name="settingsRunbookTestingDescription">Testing guidance for planning and code changes on a project.</string>
     <string name="settingsRunbookTestingName">Testing rules</string>
+    <string name="settingsRunbooksAbout">A runbook is guidance your first mate and crew read when its moment comes.</string>
     <string name="settingsRunbooksAsk">Ask the first mate, in your own words. For example:</string>
     <string name="settingsRunbooksBlockedPolicy">Not used: your organization does not allow the place this runbook was added from. A built-in runbook it replaced is used in its place.</string>
     <string name="settingsRunbooksBuiltIn">Built in</string>
+    <plurals name="settingsRunbooksCount">
+        <item quantity="one">%1$s runbook</item>
+        <item quantity="other">%1$s runbooks</item>
+    </plurals>
     <string name="settingsRunbooksExampleAdd">Add the runbook at a web address or folder someone shared.</string>
     <string name="settingsRunbooksExampleCopy">Copy %1$s and make it always plan before building.</string>
     <string name="settingsRunbooksExampleShort">Make a runbook that tells the first mate I prefer short answers.</string>
@@ -8023,15 +8037,26 @@
     <string name="settingsRunbooksFilesClose">Close files</string>
     <string name="settingsRunbooksFilesEmpty">This folder is empty.</string>
     <string name="settingsRunbooksFilesOn">Files on %1$s · Read only</string>
+    <plurals name="settingsRunbooksFind">
+        <item quantity="one">Find in %1$s runbook</item>
+        <item quantity="other">Find in %1$s runbooks</item>
+    </plurals>
     <string name="settingsRunbooksFolder">Your runbooks folder</string>
     <string name="settingsRunbooksFolderHere">Runbooks the first mate makes or copies for you live here.</string>
     <string name="settingsRunbooksFolderRemote">Your runbooks folder is on %1$s. Open and view runbooks there.</string>
     <string name="settingsRunbooksFromProjectNamed">From your projects: %1$s</string>
     <string name="settingsRunbooksFromProjects">From your projects</string>
+    <string name="settingsRunbooksGuide">Guide</string>
+    <string name="settingsRunbooksGuideFailed">Could not read this runbook’s guide.</string>
     <string name="settingsRunbooksMakeYourOwn">Make your own</string>
+    <string name="settingsRunbooksNoMatch">No runbooks match.</string>
+    <string name="settingsRunbooksOff">Off</string>
+    <string name="settingsRunbooksOn">On</string>
+    <string name="settingsRunbooksOnOff">%2$s on, %1$s off.</string>
     <string name="settingsRunbooksOpenFailed">Could not open this folder. Please try again.</string>
     <string name="settingsRunbooksOpenFolder">Open folder</string>
     <string name="settingsRunbooksPanels">While it is on, it shows %1$s on your rails.</string>
+    <string name="settingsRunbooksPanelsTerm">Panels</string>
     <string name="settingsRunbooksPersonalPolicy">Not used: your organization turned off your own runbooks, your copies of built-in runbooks included. A built-in runbook your copy replaced is used in its place.</string>
     <string name="settingsRunbooksProjectAsking">Its add card is waiting for your answer.</string>
     <string name="settingsRunbooksProjectAsksMore">Its panels at %1$s ask to read or do more than you agreed to. The version you added serves until you allow them.</string>
@@ -8045,11 +8070,18 @@
     <string name="settingsRunbooksProjectRemoved">Its folder was removed at %1$s in a change you did not merge. Apply turns it off.</string>
     <string name="settingsRunbooksProjectReplaces">While it is on, %1$s is off for this project\'s tasks.</string>
     <string name="settingsRunbooksProjectWaiting">Its folder changed at %1$s in a change you did not merge. The version you added serves until you apply this change.</string>
+    <string name="settingsRunbooksReadBy">Read by</string>
+    <string name="settingsRunbooksReadByBoth">Your first mate and crew</string>
+    <string name="settingsRunbooksReadByCrew">Crew</string>
+    <string name="settingsRunbooksReadByFirstMate">Your first mate</string>
+    <string name="settingsRunbooksReadWhen">Read when</string>
     <string name="settingsRunbooksRemoveAsk">Remove %1$s? Its files and its panels\' saved data go with it.</string>
     <string name="settingsRunbooksRemoveConfirm">Remove</string>
     <string name="settingsRunbooksRemoveKeep">Keep</string>
     <string name="settingsRunbooksRemoveNamed">Remove %1$s</string>
     <string name="settingsRunbooksReplacedByPolicy">Off: your organization keeps the %1$s runbook on in its place. It cannot be changed here.</string>
+    <string name="settingsRunbooksSkills">Skills</string>
+    <string name="settingsRunbooksUnavailable">Unavailable</string>
     <string name="settingsRunbooksView">View</string>
     <string name="settingsRunbooksViewLabel">View %1$s</string>
     <string name="settingsRunbooksYours">Yours</string>

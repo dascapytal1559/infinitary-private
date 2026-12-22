@@ -5608,6 +5608,9 @@
     <string name="settingsAutomationCard">카드: %1$s</string>
     <string name="settingsAutomationClockHere">이 컴퓨터의 시계</string>
     <string name="settingsAutomationClockThere">%1$s의 시계</string>
+    <plurals name="settingsAutomationCount">
+        <item quantity="other">자동화 %1$s개</item>
+    </plurals>
     <string name="settingsAutomationDateAndTime">날짜와 시간</string>
     <string name="settingsAutomationDelete">삭제</string>
     <string name="settingsAutomationDeleteForGood">영구 삭제</string>
@@ -5646,6 +5649,9 @@
     <string name="settingsAutomationFilterTaggedTag">태그 이름 패턴(예: ^v[0-9])</string>
     <string name="settingsAutomationFilterTaggedTasks">작업(하나 이상, 쉼표로 구분)</string>
     <string name="settingsAutomationFilterXFrom">보낸 사람(@handle 같은 X 핸들, 비우면 누구나)</string>
+    <plurals name="settingsAutomationFind">
+        <item quantity="other">자동화 %1$s개에서 찾기</item>
+    </plurals>
     <string name="settingsAutomationFirstMateGets">일등항해사가 받는 것</string>
     <string name="settingsAutomationFri">금</string>
     <string name="settingsAutomationFriday">금요일</string>
@@ -5737,6 +5743,7 @@
     <string name="settingsAutomationResume">재개</string>
     <string name="settingsAutomationReviewSends">이 메시지와 일정 정보는 AI 구독으로 전달되고 일등항해사의 대화에 남아요. 그 밖에 새로 접근 권한을 얻는 것은 없어요.</string>
     <string name="settingsAutomationReviewSendsEvents">이 메시지와 각 이벤트의 짧은 요약은 AI 구독으로 전달되고 일등항해사의 대화에 남아요. 그 밖에 새로 접근 권한을 얻는 것은 없어요.</string>
+    <string name="settingsAutomationRules">일정과 이벤트</string>
     <string name="settingsAutomationRunCatchingUp">%1$s 예정, %2$s에 보냄, 앱이 닫혀 있던 동안의 실행 따라잡는 중</string>
     <plurals name="settingsAutomationRunCatchingUpMissed">
         <item quantity="other">%2$s 예정, %3$s에 보냄, 놓친 실행 %1$s번 따라잡는 중</item>
@@ -7734,9 +7741,13 @@
     <string name="settingsRunbookSequencesName">일반 작업 흐름</string>
     <string name="settingsRunbookTestingDescription">프로젝트의 계획과 코드 변경을 위한 테스트 지침.</string>
     <string name="settingsRunbookTestingName">테스트 규칙</string>
+    <string name="settingsRunbooksAbout">런북은 일등항해사와 선원들이 그 순간이 오면 읽는 안내예요.</string>
     <string name="settingsRunbooksAsk">일등항해사에게 평소 말투로 부탁하세요. 예를 들어:</string>
     <string name="settingsRunbooksBlockedPolicy">사용 안 함: 이 런북을 추가한 곳을 조직이 허용하지 않아요. 이 런북이 대신하던 기본 제공 런북이 대신 사용돼요.</string>
     <string name="settingsRunbooksBuiltIn">기본 제공</string>
+    <plurals name="settingsRunbooksCount">
+        <item quantity="other">런북 %1$s개</item>
+    </plurals>
     <string name="settingsRunbooksExampleAdd">누군가 공유한 웹 주소나 폴더에 있는 런북을 추가해 줘.</string>
     <string name="settingsRunbooksExampleCopy">%1$s을 복사해서 항상 구현하기 전에 계획하게 해 줘.</string>
     <string name="settingsRunbooksExampleShort">내가 짧은 답을 좋아한다고 일등항해사에게 알려 주는 런북을 만들어 줘.</string>
@@ -7745,15 +7756,25 @@
     <string name="settingsRunbooksFilesClose">파일 닫기</string>
     <string name="settingsRunbooksFilesEmpty">폴더가 비어 있어요.</string>
     <string name="settingsRunbooksFilesOn">%1$s의 파일 · 읽기 전용</string>
+    <plurals name="settingsRunbooksFind">
+        <item quantity="other">런북 %1$s개에서 찾기</item>
+    </plurals>
     <string name="settingsRunbooksFolder">내 런북 폴더</string>
     <string name="settingsRunbooksFolderHere">일등항해사가 만들거나 복사해 준 런북이 여기에 있어요.</string>
     <string name="settingsRunbooksFolderRemote">런북 폴더는 %1$s에 있어요. 런북은 그곳에서 열어 보세요.</string>
     <string name="settingsRunbooksFromProjectNamed">내 프로젝트에서: %1$s</string>
     <string name="settingsRunbooksFromProjects">내 프로젝트에서</string>
+    <string name="settingsRunbooksGuide">안내</string>
+    <string name="settingsRunbooksGuideFailed">이 런북의 안내를 읽을 수 없어요.</string>
     <string name="settingsRunbooksMakeYourOwn">직접 만들기</string>
+    <string name="settingsRunbooksNoMatch">일치하는 런북이 없어요.</string>
+    <string name="settingsRunbooksOff">꺼짐</string>
+    <string name="settingsRunbooksOn">켜짐</string>
+    <string name="settingsRunbooksOnOff">켜짐 %2$s개, 꺼짐 %1$s개.</string>
     <string name="settingsRunbooksOpenFailed">이 폴더를 열 수 없었어요. 다시 시도해 주세요.</string>
     <string name="settingsRunbooksOpenFolder">폴더 열기</string>
     <string name="settingsRunbooksPanels">켜져 있는 동안 레일에 보여 주는 패널: %1$s</string>
+    <string name="settingsRunbooksPanelsTerm">패널</string>
     <string name="settingsRunbooksPersonalPolicy">사용 안 함: 조직이 내 런북을 껐어요. 기본 제공 런북의 사본도 포함돼요. 사본이 대신하던 기본 제공 런북이 대신 사용돼요.</string>
     <string name="settingsRunbooksProjectAsking">추가 카드가 답을 기다리고 있어요.</string>
     <string name="settingsRunbooksProjectAsksMore">%1$s의 패널이 동의한 것보다 더 많이 읽거나 하려고 합니다. 허용할 때까지 추가한 버전이 계속 쓰입니다.</string>
@@ -7767,11 +7788,18 @@
     <string name="settingsRunbooksProjectRemoved">직접 병합하지 않은 변경으로 커밋 %1$s에서 폴더가 제거됐어요. 적용하면 꺼져요.</string>
     <string name="settingsRunbooksProjectReplaces">켜져 있는 동안 이 프로젝트의 작업에서는 %1$s이(가) 꺼져요.</string>
     <string name="settingsRunbooksProjectWaiting">직접 병합하지 않은 변경으로 커밋 %1$s에서 폴더가 바뀌었어요. 이 변경을 적용할 때까지 추가한 버전이 계속 안내해요.</string>
+    <string name="settingsRunbooksReadBy">읽는 쪽</string>
+    <string name="settingsRunbooksReadByBoth">일등항해사와 선원들</string>
+    <string name="settingsRunbooksReadByCrew">선원들</string>
+    <string name="settingsRunbooksReadByFirstMate">일등항해사</string>
+    <string name="settingsRunbooksReadWhen">읽는 때</string>
     <string name="settingsRunbooksRemoveAsk">%1$s을(를) 제거할까요? 파일과 패널에 저장된 데이터도 함께 제거돼요.</string>
     <string name="settingsRunbooksRemoveConfirm">제거</string>
     <string name="settingsRunbooksRemoveKeep">유지</string>
     <string name="settingsRunbooksRemoveNamed">%1$s 제거</string>
     <string name="settingsRunbooksReplacedByPolicy">꺼짐: 조직이 대신 %1$s 런북을 켜 두었어요. 여기서는 바꿀 수 없어요.</string>
+    <string name="settingsRunbooksSkills">스킬</string>
+    <string name="settingsRunbooksUnavailable">사용할 수 없음</string>
     <string name="settingsRunbooksView">보기</string>
     <string name="settingsRunbooksViewLabel">%1$s 보기</string>
     <string name="settingsRunbooksYours">내 런북</string>

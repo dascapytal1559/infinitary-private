@@ -5176,6 +5176,7 @@ public enum PhoneMessages {
     public static func `settingsAutomationCard`(`title`: String) -> String { PhoneWords.format("settingsAutomationCard", [`title`]) }
     public static func `settingsAutomationClockHere`() -> String { PhoneWords.format("settingsAutomationClockHere", []) }
     public static func `settingsAutomationClockThere`(`where`: String) -> String { PhoneWords.format("settingsAutomationClockThere", [`where`]) }
+    public static func `settingsAutomationCount`(`count`: Int) -> String { PhoneWords.format("settingsAutomationCount", [`count`]) }
     public static func `settingsAutomationDateAndTime`() -> String { PhoneWords.format("settingsAutomationDateAndTime", []) }
     public static func `settingsAutomationDelete`() -> String { PhoneWords.format("settingsAutomationDelete", []) }
     public static func `settingsAutomationDeleteForGood`() -> String { PhoneWords.format("settingsAutomationDeleteForGood", []) }
@@ -5214,6 +5215,7 @@ public enum PhoneMessages {
     public static func `settingsAutomationFilterTaggedTag`() -> String { PhoneWords.format("settingsAutomationFilterTaggedTag", []) }
     public static func `settingsAutomationFilterTaggedTasks`() -> String { PhoneWords.format("settingsAutomationFilterTaggedTasks", []) }
     public static func `settingsAutomationFilterXFrom`() -> String { PhoneWords.format("settingsAutomationFilterXFrom", []) }
+    public static func `settingsAutomationFind`(`count`: Int) -> String { PhoneWords.format("settingsAutomationFind", [`count`]) }
     public static func `settingsAutomationFirstMateGets`() -> String { PhoneWords.format("settingsAutomationFirstMateGets", []) }
     public static func `settingsAutomationFri`() -> String { PhoneWords.format("settingsAutomationFri", []) }
     public static func `settingsAutomationFriday`() -> String { PhoneWords.format("settingsAutomationFriday", []) }
@@ -5305,6 +5307,7 @@ public enum PhoneMessages {
     public static func `settingsAutomationResume`() -> String { PhoneWords.format("settingsAutomationResume", []) }
     public static func `settingsAutomationReviewSends`() -> String { PhoneWords.format("settingsAutomationReviewSends", []) }
     public static func `settingsAutomationReviewSendsEvents`() -> String { PhoneWords.format("settingsAutomationReviewSendsEvents", []) }
+    public static func `settingsAutomationRules`() -> String { PhoneWords.format("settingsAutomationRules", []) }
     public static func `settingsAutomationRunCatchingUp`(`planned`: String, `sent`: String) -> String { PhoneWords.format("settingsAutomationRunCatchingUp", [`planned`, `sent`]) }
     public static func `settingsAutomationRunCatchingUpMissed`(`count`: Int, `planned`: String, `sent`: String) -> String { PhoneWords.format("settingsAutomationRunCatchingUpMissed", [`count`, `planned`, `sent`]) }
     public static func `settingsAutomationRunEvents`(`count`: Int, `sent`: String) -> String { PhoneWords.format("settingsAutomationRunEvents", [`count`, `sent`]) }
@@ -7180,9 +7183,11 @@ public enum PhoneMessages {
     public static func `settingsRunbookSequencesName`() -> String { PhoneWords.format("settingsRunbookSequencesName", []) }
     public static func `settingsRunbookTestingDescription`() -> String { PhoneWords.format("settingsRunbookTestingDescription", []) }
     public static func `settingsRunbookTestingName`() -> String { PhoneWords.format("settingsRunbookTestingName", []) }
+    public static func `settingsRunbooksAbout`() -> String { PhoneWords.format("settingsRunbooksAbout", []) }
     public static func `settingsRunbooksAsk`() -> String { PhoneWords.format("settingsRunbooksAsk", []) }
     public static func `settingsRunbooksBlockedPolicy`() -> String { PhoneWords.format("settingsRunbooksBlockedPolicy", []) }
     public static func `settingsRunbooksBuiltIn`() -> String { PhoneWords.format("settingsRunbooksBuiltIn", []) }
+    public static func `settingsRunbooksCount`(`count`: Int) -> String { PhoneWords.format("settingsRunbooksCount", [`count`]) }
     public static func `settingsRunbooksExampleAdd`() -> String { PhoneWords.format("settingsRunbooksExampleAdd", []) }
     public static func `settingsRunbooksExampleCopy`(`name`: String) -> String { PhoneWords.format("settingsRunbooksExampleCopy", [`name`]) }
     public static func `settingsRunbooksExampleShort`() -> String { PhoneWords.format("settingsRunbooksExampleShort", []) }
@@ -7191,15 +7196,23 @@ public enum PhoneMessages {
     public static func `settingsRunbooksFilesClose`() -> String { PhoneWords.format("settingsRunbooksFilesClose", []) }
     public static func `settingsRunbooksFilesEmpty`() -> String { PhoneWords.format("settingsRunbooksFilesEmpty", []) }
     public static func `settingsRunbooksFilesOn`(`computer`: String) -> String { PhoneWords.format("settingsRunbooksFilesOn", [`computer`]) }
+    public static func `settingsRunbooksFind`(`count`: Int) -> String { PhoneWords.format("settingsRunbooksFind", [`count`]) }
     public static func `settingsRunbooksFolder`() -> String { PhoneWords.format("settingsRunbooksFolder", []) }
     public static func `settingsRunbooksFolderHere`() -> String { PhoneWords.format("settingsRunbooksFolderHere", []) }
     public static func `settingsRunbooksFolderRemote`(`computer`: String) -> String { PhoneWords.format("settingsRunbooksFolderRemote", [`computer`]) }
     public static func `settingsRunbooksFromProjectNamed`(`project`: String) -> String { PhoneWords.format("settingsRunbooksFromProjectNamed", [`project`]) }
     public static func `settingsRunbooksFromProjects`() -> String { PhoneWords.format("settingsRunbooksFromProjects", []) }
+    public static func `settingsRunbooksGuide`() -> String { PhoneWords.format("settingsRunbooksGuide", []) }
+    public static func `settingsRunbooksGuideFailed`() -> String { PhoneWords.format("settingsRunbooksGuideFailed", []) }
     public static func `settingsRunbooksMakeYourOwn`() -> String { PhoneWords.format("settingsRunbooksMakeYourOwn", []) }
+    public static func `settingsRunbooksNoMatch`() -> String { PhoneWords.format("settingsRunbooksNoMatch", []) }
+    public static func `settingsRunbooksOff`() -> String { PhoneWords.format("settingsRunbooksOff", []) }
+    public static func `settingsRunbooksOn`() -> String { PhoneWords.format("settingsRunbooksOn", []) }
+    public static func `settingsRunbooksOnOff`(`off`: String, `on`: String) -> String { PhoneWords.format("settingsRunbooksOnOff", [`off`, `on`]) }
     public static func `settingsRunbooksOpenFailed`() -> String { PhoneWords.format("settingsRunbooksOpenFailed", []) }
     public static func `settingsRunbooksOpenFolder`() -> String { PhoneWords.format("settingsRunbooksOpenFolder", []) }
     public static func `settingsRunbooksPanels`(`panels`: String) -> String { PhoneWords.format("settingsRunbooksPanels", [`panels`]) }
+    public static func `settingsRunbooksPanelsTerm`() -> String { PhoneWords.format("settingsRunbooksPanelsTerm", []) }
     public static func `settingsRunbooksPersonalPolicy`() -> String { PhoneWords.format("settingsRunbooksPersonalPolicy", []) }
     public static func `settingsRunbooksProjectAsking`() -> String { PhoneWords.format("settingsRunbooksProjectAsking", []) }
     public static func `settingsRunbooksProjectAsksMore`(`commit`: String) -> String { PhoneWords.format("settingsRunbooksProjectAsksMore", [`commit`]) }
@@ -7213,11 +7226,18 @@ public enum PhoneMessages {
     public static func `settingsRunbooksProjectRemoved`(`commit`: String) -> String { PhoneWords.format("settingsRunbooksProjectRemoved", [`commit`]) }
     public static func `settingsRunbooksProjectReplaces`(`name`: String) -> String { PhoneWords.format("settingsRunbooksProjectReplaces", [`name`]) }
     public static func `settingsRunbooksProjectWaiting`(`commit`: String) -> String { PhoneWords.format("settingsRunbooksProjectWaiting", [`commit`]) }
+    public static func `settingsRunbooksReadBy`() -> String { PhoneWords.format("settingsRunbooksReadBy", []) }
+    public static func `settingsRunbooksReadByBoth`() -> String { PhoneWords.format("settingsRunbooksReadByBoth", []) }
+    public static func `settingsRunbooksReadByCrew`() -> String { PhoneWords.format("settingsRunbooksReadByCrew", []) }
+    public static func `settingsRunbooksReadByFirstMate`() -> String { PhoneWords.format("settingsRunbooksReadByFirstMate", []) }
+    public static func `settingsRunbooksReadWhen`() -> String { PhoneWords.format("settingsRunbooksReadWhen", []) }
     public static func `settingsRunbooksRemoveAsk`(`name`: String) -> String { PhoneWords.format("settingsRunbooksRemoveAsk", [`name`]) }
     public static func `settingsRunbooksRemoveConfirm`() -> String { PhoneWords.format("settingsRunbooksRemoveConfirm", []) }
     public static func `settingsRunbooksRemoveKeep`() -> String { PhoneWords.format("settingsRunbooksRemoveKeep", []) }
     public static func `settingsRunbooksRemoveNamed`(`name`: String) -> String { PhoneWords.format("settingsRunbooksRemoveNamed", [`name`]) }
     public static func `settingsRunbooksReplacedByPolicy`(`name`: String) -> String { PhoneWords.format("settingsRunbooksReplacedByPolicy", [`name`]) }
+    public static func `settingsRunbooksSkills`() -> String { PhoneWords.format("settingsRunbooksSkills", []) }
+    public static func `settingsRunbooksUnavailable`() -> String { PhoneWords.format("settingsRunbooksUnavailable", []) }
     public static func `settingsRunbooksView`() -> String { PhoneWords.format("settingsRunbooksView", []) }
     public static func `settingsRunbooksViewLabel`(`name`: String) -> String { PhoneWords.format("settingsRunbooksViewLabel", [`name`]) }
     public static func `settingsRunbooksYours`() -> String { PhoneWords.format("settingsRunbooksYours", []) }
@@ -14052,6 +14072,7 @@ extension PhoneWords {
         "settingsAutomationCard": ["title"],
         "settingsAutomationClockHere": [],
         "settingsAutomationClockThere": ["where"],
+        "settingsAutomationCount": ["count"],
         "settingsAutomationDateAndTime": [],
         "settingsAutomationDelete": [],
         "settingsAutomationDeleteForGood": [],
@@ -14090,6 +14111,7 @@ extension PhoneWords {
         "settingsAutomationFilterTaggedTag": [],
         "settingsAutomationFilterTaggedTasks": [],
         "settingsAutomationFilterXFrom": [],
+        "settingsAutomationFind": ["count"],
         "settingsAutomationFirstMateGets": [],
         "settingsAutomationFri": [],
         "settingsAutomationFriday": [],
@@ -14181,6 +14203,7 @@ extension PhoneWords {
         "settingsAutomationResume": [],
         "settingsAutomationReviewSends": [],
         "settingsAutomationReviewSendsEvents": [],
+        "settingsAutomationRules": [],
         "settingsAutomationRunCatchingUp": ["planned", "sent"],
         "settingsAutomationRunCatchingUpMissed": ["count", "planned", "sent"],
         "settingsAutomationRunEvents": ["count", "sent"],
@@ -16056,9 +16079,11 @@ extension PhoneWords {
         "settingsRunbookSequencesName": [],
         "settingsRunbookTestingDescription": [],
         "settingsRunbookTestingName": [],
+        "settingsRunbooksAbout": [],
         "settingsRunbooksAsk": [],
         "settingsRunbooksBlockedPolicy": [],
         "settingsRunbooksBuiltIn": [],
+        "settingsRunbooksCount": ["count"],
         "settingsRunbooksExampleAdd": [],
         "settingsRunbooksExampleCopy": ["name"],
         "settingsRunbooksExampleShort": [],
@@ -16067,15 +16092,23 @@ extension PhoneWords {
         "settingsRunbooksFilesClose": [],
         "settingsRunbooksFilesEmpty": [],
         "settingsRunbooksFilesOn": ["computer"],
+        "settingsRunbooksFind": ["count"],
         "settingsRunbooksFolder": [],
         "settingsRunbooksFolderHere": [],
         "settingsRunbooksFolderRemote": ["computer"],
         "settingsRunbooksFromProjectNamed": ["project"],
         "settingsRunbooksFromProjects": [],
+        "settingsRunbooksGuide": [],
+        "settingsRunbooksGuideFailed": [],
         "settingsRunbooksMakeYourOwn": [],
+        "settingsRunbooksNoMatch": [],
+        "settingsRunbooksOff": [],
+        "settingsRunbooksOn": [],
+        "settingsRunbooksOnOff": ["off", "on"],
         "settingsRunbooksOpenFailed": [],
         "settingsRunbooksOpenFolder": [],
         "settingsRunbooksPanels": ["panels"],
+        "settingsRunbooksPanelsTerm": [],
         "settingsRunbooksPersonalPolicy": [],
         "settingsRunbooksProjectAsking": [],
         "settingsRunbooksProjectAsksMore": ["commit"],
@@ -16089,11 +16122,18 @@ extension PhoneWords {
         "settingsRunbooksProjectRemoved": ["commit"],
         "settingsRunbooksProjectReplaces": ["name"],
         "settingsRunbooksProjectWaiting": ["commit"],
+        "settingsRunbooksReadBy": [],
+        "settingsRunbooksReadByBoth": [],
+        "settingsRunbooksReadByCrew": [],
+        "settingsRunbooksReadByFirstMate": [],
+        "settingsRunbooksReadWhen": [],
         "settingsRunbooksRemoveAsk": ["name"],
         "settingsRunbooksRemoveConfirm": [],
         "settingsRunbooksRemoveKeep": [],
         "settingsRunbooksRemoveNamed": ["name"],
         "settingsRunbooksReplacedByPolicy": ["name"],
+        "settingsRunbooksSkills": [],
+        "settingsRunbooksUnavailable": [],
         "settingsRunbooksView": [],
         "settingsRunbooksViewLabel": ["name"],
         "settingsRunbooksYours": [],
@@ -17972,6 +18012,8 @@ extension PhoneWords {
         "settingsAccountJugglingClaudeCount": "count",
         "settingsAccountsCount": "count",
         "settingsAccountsWaiting": "count",
+        "settingsAutomationCount": "count",
+        "settingsAutomationFind": "count",
         "settingsAutomationRunCatchingUpMissed": "count",
         "settingsAutomationRunEvents": "count",
         "settingsAutomationRunsEachTimeLooks": "count",
@@ -18033,6 +18075,8 @@ extension PhoneWords {
         "settingsProjectsTagsCheckProgress": "total",
         "settingsProjectsTagsRemoveQuestion": "count",
         "settingsProjectsTagsTasks": "count",
+        "settingsRunbooksCount": "count",
+        "settingsRunbooksFind": "count",
         "settingsSecretsCountedUses": "count",
         "settingsSpendModelsNoPrice": "count",
         "settingsSpendNoCounts": "count",

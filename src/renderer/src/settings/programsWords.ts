@@ -49,7 +49,7 @@ export function programState(program: Program): string | null {
  * first part with "and more", then its first part. A row takes the first that
  * fits, so only the last is ever cut.
  */
-const fittings = (whole: string, first: string): string[] =>
+export const fittings = (whole: string, first: string): string[] =>
   whole === first ? [whole] : [whole, m.settingsProgramsAndMore({ first }), first];
 
 /** What is wrong with a program to look at, by whole reasons: part of one can say the opposite. */

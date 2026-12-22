@@ -26,6 +26,7 @@ import { runbookName } from "@shared/runbookWords";
 import {
   crewSectionsOf,
   projectRunbookOf,
+  type RunbookAbout,
   type RunbookFacts,
   type RunbookManifest,
   type RunbookOffer,
@@ -979,6 +980,34 @@ export class Runbooks {
       skills: manifest.skills
         ? skillFolders([this.path(entry, manifest.skills)]).map(({ name }) => name)
         : [],
+    };
+  }
+  /**
+   * What Settings' open runbook shows beyond its row: read whether it is on or
+   * off, from the same folder `crewPart` reads.
+   */
+  about(id: string): RunbookAbout {
+    const fromProject = this.projects?.folderOf(id);
+    const entry: Entry | ProjectEntry | undefined = fromProject
+      ? {
+          manifest: fromProject.manifest,
+          dir: fromProject.dir,
+          source: "project",
+          project: fromProject.project,
+        }
+      : this.entries.find(({ manifest }) => manifest.id === id);
+    if (!entry) throw new Error("This runbook is not available.");
+    const { manifest } = entry;
+    const sections = crewSectionsOf(manifest);
+    const guide = manifest.firstmate ?? sections.find(({ file }) => file.endsWith(".md"))?.file;
+    return {
+      firstmate: manifest.firstmate !== undefined,
+      crew: sections.length > 0,
+      ...(manifest.firstmate ? { when: manifest.firstmateWhen ?? manifest.description } : {}),
+      skills: manifest.skills
+        ? skillFolders([this.path(entry, manifest.skills)]).map(({ name }) => name)
+        : [],
+      ...(guide ? { guide: renderAppToolMentions(this.read(entry, guide)) } : {}),
     };
   }
   /**

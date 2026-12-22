@@ -516,7 +516,7 @@ Only the desktop window draws it so; the phone apps keep their own Settings.
 
 ## List pages
 
-Settings' pages for a registry, a kind of thing a person has many of and opens one at a time, are one part: `ListPage` (`src/renderer/src/settings/ListPage.tsx`), which Programs, Features and Knowledge fill (the look is the design skill's `components/core/ListPage.prompt.md`).
+Settings' pages for a registry, a kind of thing a person has many of and opens one at a time, are one part: `ListPage` (`src/renderer/src/settings/ListPage.tsx`), which Programs, Features, Runbooks, Automation and Knowledge fill (the look is the design skill's `components/core/ListPage.prompt.md`).
 A page gives it groups of rows, the words Find looks for, at most one icon action, the open entry and an overview; the part owns the two sides, their scrolling, the keys and where focus lands, so no page has its own.
 A page may also give one row under Find that chooses which kind of entry the list holds (`views`, Knowledge's Rules, Findings, Concepts and Graph), controls under the last row (`foot`, such as a pager), its own names for the element that holds both sides (`hooks`) and a hold on that element (`root`); a group marked `bare` is the only one and draws no head.
 The page takes back the screen's padding and what a wide window leaves beside the section's column (`--settings-column`, `SettingsScreen.tsx`), so it reaches the card's edges and its first row stands within 110 px of the title bar.

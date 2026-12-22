@@ -6042,6 +6042,11 @@
     <string name="settingsAutomationCard">Carte : %1$s</string>
     <string name="settingsAutomationClockHere">L’horloge de cet ordinateur</string>
     <string name="settingsAutomationClockThere">L’horloge de %1$s</string>
+    <plurals name="settingsAutomationCount">
+        <item quantity="one">%1$s automatisation</item>
+        <item quantity="many">%1$s d’automatisations</item>
+        <item quantity="other">%1$s automatisations</item>
+    </plurals>
     <string name="settingsAutomationDateAndTime">Date et heure</string>
     <string name="settingsAutomationDelete">Supprimer</string>
     <string name="settingsAutomationDeleteForGood">Supprimer définitivement</string>
@@ -6080,6 +6085,11 @@
     <string name="settingsAutomationFilterTaggedTag">Motif du nom du tag, comme ^v[0-9]</string>
     <string name="settingsAutomationFilterTaggedTasks">Tâches (une ou plusieurs, séparées par des virgules)</string>
     <string name="settingsAutomationFilterXFrom">De (un identifiant X, comme @handle, vide pour tout le monde)</string>
+    <plurals name="settingsAutomationFind">
+        <item quantity="one">Rechercher dans %1$s automatisation</item>
+        <item quantity="many">Rechercher dans %1$s d’automatisations</item>
+        <item quantity="other">Rechercher dans %1$s automatisations</item>
+    </plurals>
     <string name="settingsAutomationFirstMateGets">Votre second reçoit</string>
     <string name="settingsAutomationFri">Ven</string>
     <string name="settingsAutomationFriday">Vendredi</string>
@@ -6171,6 +6181,7 @@
     <string name="settingsAutomationResume">Reprendre</string>
     <string name="settingsAutomationReviewSends">Cette consigne et les détails de sa planification sont envoyés à votre abonnement d’IA et restent dans la conversation de votre second. Rien d’autre n’obtient de nouvel accès.</string>
     <string name="settingsAutomationReviewSendsEvents">Cette consigne et un court résumé de chaque événement sont envoyés à votre abonnement d’IA et restent dans la conversation de votre second. Rien d’autre n’obtient de nouvel accès.</string>
+    <string name="settingsAutomationRules">Horaires et événements</string>
     <string name="settingsAutomationRunCatchingUp">Prévue %1$s, envoyée %2$s, rattrapage après la fermeture de l’app</string>
     <plurals name="settingsAutomationRunCatchingUpMissed">
         <item quantity="one">Prévue %2$s, envoyée %3$s, rattrapage de %1$s exécution manquée</item>
@@ -8290,9 +8301,15 @@
     <string name="settingsRunbookSequencesName">Flux de travail courants</string>
     <string name="settingsRunbookTestingDescription">Conseils de test pour planifier et modifier le code d’un projet.</string>
     <string name="settingsRunbookTestingName">Règles de test</string>
+    <string name="settingsRunbooksAbout">Une procédure est un guide que votre second et l’équipage lisent quand son moment arrive.</string>
     <string name="settingsRunbooksAsk">Demandez au second, avec vos propres mots. Par exemple :</string>
     <string name="settingsRunbooksBlockedPolicy">Non utilisée : votre organisation n’autorise pas l’emplacement d’où cette procédure a été ajoutée. La procédure intégrée qu’elle remplaçait est utilisée à sa place.</string>
     <string name="settingsRunbooksBuiltIn">Intégrées</string>
+    <plurals name="settingsRunbooksCount">
+        <item quantity="one">%1$s procédure</item>
+        <item quantity="many">%1$s de procédures</item>
+        <item quantity="other">%1$s procédures</item>
+    </plurals>
     <string name="settingsRunbooksExampleAdd">Ajoute la procédure d’une adresse web ou d’un dossier que quelqu’un a partagé.</string>
     <string name="settingsRunbooksExampleCopy">Copie %1$s et fais en sorte qu’on planifie toujours avant de construire.</string>
     <string name="settingsRunbooksExampleShort">Crée une procédure qui dit au second que je préfère les réponses courtes.</string>
@@ -8301,15 +8318,27 @@
     <string name="settingsRunbooksFilesClose">Fermer les fichiers</string>
     <string name="settingsRunbooksFilesEmpty">Ce dossier est vide.</string>
     <string name="settingsRunbooksFilesOn">Fichiers sur %1$s · Lecture seule</string>
+    <plurals name="settingsRunbooksFind">
+        <item quantity="one">Rechercher dans %1$s procédure</item>
+        <item quantity="many">Rechercher dans %1$s de procédures</item>
+        <item quantity="other">Rechercher dans %1$s procédures</item>
+    </plurals>
     <string name="settingsRunbooksFolder">Votre dossier de procédures</string>
     <string name="settingsRunbooksFolderHere">Les procédures que le second crée ou copie pour vous se trouvent ici.</string>
     <string name="settingsRunbooksFolderRemote">Votre dossier de procédures est sur %1$s. Ouvrez et consultez les procédures là-bas.</string>
     <string name="settingsRunbooksFromProjectNamed">De vos projets : %1$s</string>
     <string name="settingsRunbooksFromProjects">De vos projets</string>
+    <string name="settingsRunbooksGuide">Guide</string>
+    <string name="settingsRunbooksGuideFailed">Impossible de lire le guide de cette procédure.</string>
     <string name="settingsRunbooksMakeYourOwn">Créer les vôtres</string>
+    <string name="settingsRunbooksNoMatch">Aucune procédure correspondante.</string>
+    <string name="settingsRunbooksOff">Désactivée</string>
+    <string name="settingsRunbooksOn">Activée</string>
+    <string name="settingsRunbooksOnOff">%2$s activées, %1$s désactivées.</string>
     <string name="settingsRunbooksOpenFailed">Impossible d’ouvrir ce dossier. Veuillez réessayer.</string>
     <string name="settingsRunbooksOpenFolder">Ouvrir le dossier</string>
     <string name="settingsRunbooksPanels">Tant qu’elle est activée, elle affiche %1$s dans vos colonnes.</string>
+    <string name="settingsRunbooksPanelsTerm">Panneaux</string>
     <string name="settingsRunbooksPersonalPolicy">Non utilisée : votre organisation a désactivé vos propres procédures, y compris vos copies de procédures intégrées. La procédure intégrée que votre copie remplaçait est utilisée à sa place.</string>
     <string name="settingsRunbooksProjectAsking">Sa carte d’ajout attend votre réponse.</string>
     <string name="settingsRunbooksProjectAsksMore">Ses panneaux à %1$s demandent à lire ou à faire plus que ce que vous avez accepté. La version que vous avez ajoutée reste en service jusqu’à ce que vous les autorisiez.</string>
@@ -8323,11 +8352,18 @@
     <string name="settingsRunbooksProjectRemoved">Son dossier a été retiré au commit %1$s, dans une modification que vous n’avez pas fusionnée. Appliquer la désactive.</string>
     <string name="settingsRunbooksProjectReplaces">Tant qu’elle est activée, %1$s est désactivée pour les tâches de ce projet.</string>
     <string name="settingsRunbooksProjectWaiting">Son dossier a changé au commit %1$s, dans une modification que vous n’avez pas fusionnée. La version que vous avez ajoutée reste utilisée jusqu’à ce que vous appliquiez cette modification.</string>
+    <string name="settingsRunbooksReadBy">Lue par</string>
+    <string name="settingsRunbooksReadByBoth">Votre second et l’équipage</string>
+    <string name="settingsRunbooksReadByCrew">L’équipage</string>
+    <string name="settingsRunbooksReadByFirstMate">Votre second</string>
+    <string name="settingsRunbooksReadWhen">Lue quand</string>
     <string name="settingsRunbooksRemoveAsk">Retirer %1$s ? Ses fichiers et les données enregistrées de ses panneaux sont retirés avec elle.</string>
     <string name="settingsRunbooksRemoveConfirm">Retirer</string>
     <string name="settingsRunbooksRemoveKeep">Garder</string>
     <string name="settingsRunbooksRemoveNamed">Retirer %1$s</string>
     <string name="settingsRunbooksReplacedByPolicy">Désactivée : votre organisation garde la procédure %1$s activée à sa place. Cela ne peut pas être modifié ici.</string>
+    <string name="settingsRunbooksSkills">Compétences</string>
+    <string name="settingsRunbooksUnavailable">Indisponible</string>
     <string name="settingsRunbooksView">Voir</string>
     <string name="settingsRunbooksViewLabel">Voir %1$s</string>
     <string name="settingsRunbooksYours">Les vôtres</string>

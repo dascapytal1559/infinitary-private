@@ -116,6 +116,7 @@ A job made before this shipped is not recorded.
 ### Kept running
 
 Settings → Automation and the Automation panel list each recorded job under Kept running, by its label, the computer it runs on, the account it runs as and the task that set it up (`KeptRunning`, `src/core/tasks/keptRunning.ts`; the read `automation.kept`).
+In Settings it is the list's last group, each row's second line saying how its last check or remove went, else where it runs, and the open job carries Check and Remove.
 A job's id is its kept folder's own name, `<task>-<id>`, and for a job on a computer that runs work `@` and that computer's id too, since a task that moved computers counts its keeps again from 1 there.
 Check runs the job's check where it runs and notes on its record whether it exited 0 (running), exited otherwise (not running), ran past the stops' minute, or could not reach that computer.
 Remove asks once, as its button turns into Remove for good, then runs the job's remove there through the catalog's `kept-job-remove`, which the first mate can also run when the captain asks.

@@ -134015,6 +134015,50 @@
         }
       }
     },
+    "inf:settings:runbooks:about": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "firstmate": {
+            "type": "boolean"
+          },
+          "crew": {
+            "type": "boolean"
+          },
+          "when": {
+            "type": "string"
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "guide": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "firstmate",
+          "crew",
+          "skills"
+        ]
+      }
+    },
     "inf:runbooks:files": {
       "effect": "read",
       "reach": "views",

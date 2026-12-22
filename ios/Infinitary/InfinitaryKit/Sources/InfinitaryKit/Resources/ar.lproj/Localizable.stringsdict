@@ -5211,6 +5211,54 @@
       <string>%1$@ · %2$ld تحتاج إلى تسجيل الدخول</string>
     </dict>
   </dict>
+  <key>settingsAutomationCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld عملية أتمتة</string>
+      <key>one</key>
+      <string>عملية أتمتة واحدة</string>
+      <key>two</key>
+      <string>عمليتا أتمتة</string>
+      <key>few</key>
+      <string>%1$ld عمليات أتمتة</string>
+      <key>many</key>
+      <string>%1$ld عملية أتمتة</string>
+      <key>other</key>
+      <string>%1$ld عملية أتمتة</string>
+    </dict>
+  </dict>
+  <key>settingsAutomationFind</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>بحث في %1$ld عملية أتمتة</string>
+      <key>one</key>
+      <string>بحث في عملية أتمتة واحدة</string>
+      <key>two</key>
+      <string>بحث في عمليتَي أتمتة</string>
+      <key>few</key>
+      <string>بحث في %1$ld عمليات أتمتة</string>
+      <key>many</key>
+      <string>بحث في %1$ld عملية أتمتة</string>
+      <key>other</key>
+      <string>بحث في %1$ld عملية أتمتة</string>
+    </dict>
+  </dict>
   <key>settingsAutomationRunCatchingUpMissed</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -6673,6 +6721,54 @@
       <string>%1$ld مهمة</string>
       <key>other</key>
       <string>%1$ld مهمة</string>
+    </dict>
+  </dict>
+  <key>settingsRunbooksCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld دليل تشغيل</string>
+      <key>one</key>
+      <string>دليل تشغيل واحد</string>
+      <key>two</key>
+      <string>دليلا تشغيل</string>
+      <key>few</key>
+      <string>%1$ld أدلة تشغيل</string>
+      <key>many</key>
+      <string>%1$ld دليل تشغيل</string>
+      <key>other</key>
+      <string>%1$ld دليل تشغيل</string>
+    </dict>
+  </dict>
+  <key>settingsRunbooksFind</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>بحث في %1$ld دليل تشغيل</string>
+      <key>one</key>
+      <string>بحث في دليل تشغيل واحد</string>
+      <key>two</key>
+      <string>بحث في دليلَي تشغيل</string>
+      <key>few</key>
+      <string>بحث في %1$ld أدلة تشغيل</string>
+      <key>many</key>
+      <string>بحث في %1$ld دليل تشغيل</string>
+      <key>other</key>
+      <string>بحث في %1$ld دليل تشغيل</string>
     </dict>
   </dict>
   <key>settingsSecretsCountedUses</key>

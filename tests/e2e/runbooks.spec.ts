@@ -17,12 +17,13 @@ import { ACTIONS } from "../../src/shared/actions";
 import { runbookManifestSchema } from "../../src/shared/runbooks";
 import { RUNBOOK_VIEW_NOTE } from "../../src/shared/runbookWords";
 import { scratchDir } from "../helpers/scratchDirs";
+import { leaveSettings } from "./handoverCards";
 import { askFirstmate } from "./lastTurn";
 import { launchApp } from "./launch";
 import { APP_CATALOG_PROMPT_MARKER } from "./mockProvider";
 import { servedInstructions } from "./providerRequest";
 import { feedLine } from "./rails";
-import { settingRow } from "./settings";
+import { runbookEntry, settingRow } from "./settings";
 import { pressKey, runFromSearch } from "./windowKeys";
 
 // Intent: INF-1177's accepted six runbooks, individually switchable through Settings or the first mate.
@@ -56,15 +57,16 @@ test("runbook switches persist and the first mate uses the same named switch", a
     await at.page.getByRole("tab", { name: "Runbooks", exact: true }).click();
     for (const book of books)
       await expect(
-        settingRow(at.page, `runbook-${book.id}`).getByRole("switch", {
+        (await runbookEntry(at.page, book.id)).getByRole("switch", {
           name: book.name,
           exact: true,
         }),
       ).toHaveAttribute("aria-checked", book.startsOff ? "false" : "true");
-    const control = settingRow(at.page, `runbook-${workflows.id}`).getByRole("switch");
+    const control = (await runbookEntry(at.page, workflows.id)).getByRole("switch");
     await pressKey(control, "Space");
     await expect(control).toHaveAttribute("aria-checked", "false");
-    await at.page.keyboard.press("Escape");
+    // Escape closes the runbook's entry first, then Settings.
+    await leaveSettings(at.page);
     await expect(
       feedLine(at.page, ACTIONS.runbook.done({ name: workflows.name, enabled: false })),
     ).toBeVisible();
@@ -118,9 +120,10 @@ test("runbook switches persist and the first mate uses the same named switch", a
 
     await at.page.getByRole("button", { name: "Settings", exact: true }).click();
     await at.page.getByRole("tab", { name: "Runbooks", exact: true }).click();
-    await expect(
-      settingRow(at.page, `runbook-${workflows.id}`).getByRole("switch"),
-    ).toHaveAttribute("aria-checked", "true");
+    await expect((await runbookEntry(at.page, workflows.id)).getByRole("switch")).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
   } finally {
     await at.close();
   }
@@ -139,13 +142,13 @@ test("an update that brings an experiment keeps earlier switches and leaves the 
     await at.page.getByRole("tab", { name: "Runbooks", exact: true }).click();
     for (const book of books)
       await expect(
-        settingRow(at.page, `runbook-${book.id}`).getByRole("switch", {
+        (await runbookEntry(at.page, book.id)).getByRole("switch", {
           name: book.name,
           exact: true,
         }),
       ).toHaveAttribute("aria-checked", book.startsOff || book.id === "lessons" ? "false" : "true");
     await expect(
-      settingRow(at.page, "runbook-formal-verification").getByRole("switch"),
+      (await runbookEntry(at.page, "formal-verification")).getByRole("switch"),
     ).toHaveAttribute("aria-checked", "false");
   } finally {
     await at.close();
@@ -189,13 +192,14 @@ test("open Runbooks and its folders by keyboard without exposing built-ins for e
     ).find((book) => book.path === unfinished);
     if (!unreadable?.error)
       throw new Error("The unfinished runbook must explain what needs repair.");
-    const broken = settingRow(at.page, `runbook-${unreadable.id}`);
+    const broken = await runbookEntry(at.page, unreadable.id);
     await expect(broken.getByRole("switch")).toHaveCount(0);
     await expect(broken.getByRole("button")).toHaveCount(0);
-    await expect(broken.getByRole("alert")).toHaveText(unreadable.error);
-    const button = settingRow(at.page, `runbook-${workflows.id}`).getByRole("button");
+    await expect(broken.locator("[data-entry-warn]")).toHaveText(unreadable.error);
+    const entry = await runbookEntry(at.page, workflows.id);
+    const button = entry.getByRole("button", { name: `View ${workflows.name}` });
     await expect(button).toHaveAccessibleDescription(RUNBOOK_VIEW_NOTE);
-    await pressKey(settingRow(at.page, `runbook-${workflows.id}`).getByRole("switch"), "Shift+Tab");
+    await pressKey(entry.getByRole("switch"), "Shift+Tab");
     await expect(at.page.locator("[data-icon-label]")).toBeVisible();
     await expect(at.page.locator("[data-icon-label]")).toHaveText(RUNBOOK_VIEW_NOTE);
     await pressKey(button, "Enter");
@@ -211,6 +215,9 @@ test("open Runbooks and its folders by keyboard without exposing built-ins for e
     // The main-process recorder sees the request before React clears the pending state.
     // Wait for the operation's control, not just request arrival, before moving focus.
     await expect(button).toBeEnabled();
+    // Make your own and its folder are on the page's overview, which Escape goes back to.
+    // From the switch: on View, a first Escape takes its label away (restLabel.ts).
+    await pressKey(entry.getByRole("switch"), "Escape");
     const folder = settingRow(at.page, "runbooks-folder").getByRole("button");
     await pressKey(folder, "Enter");
     await expect.poll(paths).toHaveLength(2);
@@ -221,7 +228,7 @@ test("open Runbooks and its folders by keyboard without exposing built-ins for e
     await expect.poll(paths).toHaveLength(3);
     expect((await paths())[2]).toBe(join(at.userDataDir, "fleet/personal/runbooks"));
     // Intent: INF-361. Your own runbook's row has the same button, opening the same kind of copy.
-    const ownView = settingRow(at.page, `runbook-${own.id}`).getByRole("button", {
+    const ownView = (await runbookEntry(at.page, own.id)).getByRole("button", {
       name: `View ${own.name}`,
     });
     await expect(ownView).toHaveAccessibleDescription(RUNBOOK_VIEW_NOTE);

@@ -144956,6 +144956,127 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The clock on ${where}`;
   }
+  function settingsAutomationCount(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${count} عملية أتمتة`;
+          case "one":
+            return `عملية أتمتة واحدة`;
+          case "two":
+            return `عمليتا أتمتة`;
+          case "few":
+            return `${count} عمليات أتمتة`;
+          case "many":
+            return `${count} عملية أتمتة`;
+          default:
+            return `${count} عملية أتمتة`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} Automatisierung`;
+          default:
+            return `${count} Automatisierungen`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} automatización`;
+          case "many":
+            return `${count} de automatizaciones`;
+          default:
+            return `${count} automatizaciones`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} automatisation`;
+          case "many":
+            return `${count} d’automatisations`;
+          default:
+            return `${count} automatisations`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 件の自動化`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `자동화 ${count}개`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} automatyzacja`;
+          case "few":
+            return `${count} automatyzacje`;
+          case "many":
+            return `${count} automatyzacji`;
+          default:
+            return `${count} automatyzacji`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} automação`;
+          case "many":
+            return `${count} de automações`;
+          default:
+            return `${count} automações`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} автоматизация`;
+          case "few":
+            return `${count} автоматизации`;
+          case "many":
+            return `${count} автоматизаций`;
+          default:
+            return `${count} автоматизации`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} tự động hóa`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 个自动化`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 個自動化`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} áûţöɱáţîöñ ~~~~]`;
+          default:
+            return `[${count} áûţöɱáţîöñš ~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ automation‬`;
+          default:
+            return `${count}‮ automations‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} automation`;
+      default:
+        return `${count} automations`;
+    }
+  }
   function settingsAutomationDateAndTime() {
     switch (currentLanguage()) {
       case "ar":
@@ -146211,6 +146332,127 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮From (an X handle, such as @handle, empty for anyone)‬`;
     }
     return `From (an X handle, such as @handle, empty for anyone)`;
+  }
+  function settingsAutomationFind(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `بحث في ${count} عملية أتمتة`;
+          case "one":
+            return `بحث في عملية أتمتة واحدة`;
+          case "two":
+            return `بحث في عمليتَي أتمتة`;
+          case "few":
+            return `بحث في ${count} عمليات أتمتة`;
+          case "many":
+            return `بحث في ${count} عملية أتمتة`;
+          default:
+            return `بحث في ${count} عملية أتمتة`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `In ${count} Automatisierung suchen`;
+          default:
+            return `In ${count} Automatisierungen suchen`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Buscar en ${count} automatización`;
+          case "many":
+            return `Buscar en ${count} de automatizaciones`;
+          default:
+            return `Buscar en ${count} automatizaciones`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Rechercher dans ${count} automatisation`;
+          case "many":
+            return `Rechercher dans ${count} d’automatisations`;
+          default:
+            return `Rechercher dans ${count} automatisations`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 件の自動化を検索`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `자동화 ${count}개에서 찾기`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Szukaj w ${count} automatyzacji`;
+          case "few":
+            return `Szukaj w ${count} automatyzacjach`;
+          case "many":
+            return `Szukaj w ${count} automatyzacjach`;
+          default:
+            return `Szukaj w ${count} automatyzacji`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Buscar em ${count} automação`;
+          case "many":
+            return `Buscar em ${count} de automações`;
+          default:
+            return `Buscar em ${count} automações`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Найти в ${count} автоматизации`;
+          case "few":
+            return `Найти в ${count} автоматизациях`;
+          case "many":
+            return `Найти в ${count} автоматизациях`;
+          default:
+            return `Найти в ${count} автоматизации`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Tìm trong ${count} tự động hóa`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `在 ${count} 个自动化中查找`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `在 ${count} 個自動化中尋找`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Ƒîñð îñ ${count} áûţöɱáţîöñ ~~~~~~~]`;
+          default:
+            return `[Ƒîñð îñ ${count} áûţöɱáţîöñš ~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Find in ‬${count}‮ automation‬`;
+          default:
+            return `‮Find in ‬${count}‮ automations‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Find in ${count} automation`;
+      default:
+        return `Find in ${count} automations`;
+    }
   }
   function settingsAutomationFirstMateGets() {
     switch (currentLanguage()) {
@@ -149241,6 +149483,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮This prompt and a short summary of each event go to your AI subscription and stay in your first mate's conversation. Nothing else gets new access.‬`;
     }
     return `This prompt and a short summary of each event go to your AI subscription and stay in your first mate's conversation. Nothing else gets new access.`;
+  }
+  function settingsAutomationRules() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المواعيد والأحداث`;
+      case "de":
+        return `Zeitpläne und Ereignisse`;
+      case "es":
+        return `Horarios y eventos`;
+      case "fr":
+        return `Horaires et événements`;
+      case "ja":
+        return `スケジュールとイベント`;
+      case "ko":
+        return `일정과 이벤트`;
+      case "pl":
+        return `Harmonogramy i zdarzenia`;
+      case "pt-BR":
+        return `Agendas e eventos`;
+      case "ru":
+        return `Расписания и события`;
+      case "vi":
+        return `Lịch và sự kiện`;
+      case "zh-Hans":
+        return `日程和事件`;
+      case "zh-Hant":
+        return `排程和事件`;
+      case "en-XA":
+        return `[Šçĥéðûļéš áñð éṽéñţš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Schedules and events‬`;
+    }
+    return `Schedules and events`;
   }
   function settingsAutomationRunCatchingUp(input2) {
     const planned = input2.planned;
@@ -217161,6 +217436,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Testing rules`;
   }
+  function settingsRunbooksAbout() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `دليل التشغيل إرشادات يقرؤها نائب القبطان والطاقم حين يحين وقتها.`;
+      case "de":
+        return `Ein Leitfaden ist eine Anleitung, die dein erster Offizier und deine Crew lesen, wenn ihr Moment kommt.`;
+      case "es":
+        return `Un manual es una guía que tu primer oficial y tu tripulación leen cuando llega su momento.`;
+      case "fr":
+        return `Une procédure est un guide que votre second et l’équipage lisent quand son moment arrive.`;
+      case "ja":
+        return `ランブックは、一等航海士と乗組員がその場面になったときに読む手引きです。`;
+      case "ko":
+        return `런북은 일등항해사와 선원들이 그 순간이 오면 읽는 안내예요.`;
+      case "pl":
+        return `Procedura to wskazówki, które twój pierwszy oficer i załoga czytają, gdy przychodzi ich moment.`;
+      case "pt-BR":
+        return `Um manual é uma orientação que seu imediato e a tripulação leem quando chega a hora dele.`;
+      case "ru":
+        return `Руководство — это указания, которые старпом и экипаж читают, когда приходит их момент.`;
+      case "vi":
+        return `Quy trình là hướng dẫn mà thuyền phó và thủy thủ đoàn đọc khi đến lúc cần.`;
+      case "zh-Hans":
+        return `操作手册是你的大副和船员们在合适时机阅读的指引。`;
+      case "zh-Hant":
+        return `作業手冊是你的大副和船員在合適時機閱讀的指引。`;
+      case "en-XA":
+        return `[Å ŕûñƀööķ îš ĝûîðáñçé ýöûŕ ƒîŕšţ ɱáţé áñð çŕéŵ ŕéáð ŵĥéñ îţš ɱöɱéñţ çöɱéš. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A runbook is guidance your first mate and crew read when its moment comes.‬`;
+    }
+    return `A runbook is guidance your first mate and crew read when its moment comes.`;
+  }
   function settingsRunbooksAsk() {
     switch (currentLanguage()) {
       case "ar":
@@ -217259,6 +217567,127 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Built in‬`;
     }
     return `Built in`;
+  }
+  function settingsRunbooksCount(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${count} دليل تشغيل`;
+          case "one":
+            return `دليل تشغيل واحد`;
+          case "two":
+            return `دليلا تشغيل`;
+          case "few":
+            return `${count} أدلة تشغيل`;
+          case "many":
+            return `${count} دليل تشغيل`;
+          default:
+            return `${count} دليل تشغيل`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} Leitfaden`;
+          default:
+            return `${count} Leitfäden`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} manual`;
+          case "many":
+            return `${count} de manuales`;
+          default:
+            return `${count} manuales`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} procédure`;
+          case "many":
+            return `${count} de procédures`;
+          default:
+            return `${count} procédures`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 件のランブック`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `런북 ${count}개`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} procedura`;
+          case "few":
+            return `${count} procedury`;
+          case "many":
+            return `${count} procedur`;
+          default:
+            return `${count} procedury`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} manual`;
+          case "many":
+            return `${count} de manuais`;
+          default:
+            return `${count} manuais`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} руководство`;
+          case "few":
+            return `${count} руководства`;
+          case "many":
+            return `${count} руководств`;
+          default:
+            return `${count} руководства`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} quy trình`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 本操作手册`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 本作業手冊`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} ŕûñƀööķ ~~~]`;
+          default:
+            return `[${count} ŕûñƀööķš ~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ runbook‬`;
+          default:
+            return `${count}‮ runbooks‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} runbook`;
+      default:
+        return `${count} runbooks`;
+    }
   }
   function settingsRunbooksExampleAdd() {
     switch (currentLanguage()) {
@@ -217526,6 +217955,127 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Files on ${computer} · Read only`;
   }
+  function settingsRunbooksFind(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `بحث في ${count} دليل تشغيل`;
+          case "one":
+            return `بحث في دليل تشغيل واحد`;
+          case "two":
+            return `بحث في دليلَي تشغيل`;
+          case "few":
+            return `بحث في ${count} أدلة تشغيل`;
+          case "many":
+            return `بحث في ${count} دليل تشغيل`;
+          default:
+            return `بحث في ${count} دليل تشغيل`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `In ${count} Leitfaden suchen`;
+          default:
+            return `In ${count} Leitfäden suchen`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Buscar en ${count} manual`;
+          case "many":
+            return `Buscar en ${count} de manuales`;
+          default:
+            return `Buscar en ${count} manuales`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Rechercher dans ${count} procédure`;
+          case "many":
+            return `Rechercher dans ${count} de procédures`;
+          default:
+            return `Rechercher dans ${count} procédures`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 件のランブックを検索`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `런북 ${count}개에서 찾기`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Szukaj w ${count} procedurze`;
+          case "few":
+            return `Szukaj w ${count} procedurach`;
+          case "many":
+            return `Szukaj w ${count} procedurach`;
+          default:
+            return `Szukaj w ${count} procedury`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Buscar em ${count} manual`;
+          case "many":
+            return `Buscar em ${count} de manuais`;
+          default:
+            return `Buscar em ${count} manuais`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Найти в ${count} руководстве`;
+          case "few":
+            return `Найти в ${count} руководствах`;
+          case "many":
+            return `Найти в ${count} руководствах`;
+          default:
+            return `Найти в ${count} руководства`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Tìm trong ${count} quy trình`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `在 ${count} 本操作手册中查找`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `在 ${count} 本作業手冊中尋找`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Ƒîñð îñ ${count} ŕûñƀööķ ~~~~~~]`;
+          default:
+            return `[Ƒîñð îñ ${count} ŕûñƀööķš ~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Find in ‬${count}‮ runbook‬`;
+          default:
+            return `‮Find in ‬${count}‮ runbooks‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Find in ${count} runbook`;
+      default:
+        return `Find in ${count} runbooks`;
+    }
+  }
   function settingsRunbooksFolder() {
     switch (currentLanguage()) {
       case "ar":
@@ -217693,6 +218243,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `From your projects`;
   }
+  function settingsRunbooksGuide() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الدليل`;
+      case "de":
+        return `Anleitung`;
+      case "es":
+        return `Guía`;
+      case "fr":
+        return `Guide`;
+      case "ja":
+        return `ガイド`;
+      case "ko":
+        return `안내`;
+      case "pl":
+        return `Przewodnik`;
+      case "pt-BR":
+        return `Guia`;
+      case "ru":
+        return `Инструкция`;
+      case "vi":
+        return `Hướng dẫn`;
+      case "zh-Hans":
+        return `指南`;
+      case "zh-Hant":
+        return `指南`;
+      case "en-XA":
+        return `[Ĝûîðé ~~]`;
+      case "ar-XB":
+        return `‮Guide‬`;
+    }
+    return `Guide`;
+  }
+  function settingsRunbooksGuideFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت قراءة إرشادات دليل التشغيل هذا.`;
+      case "de":
+        return `Die Anleitung dieses Leitfadens ließ sich nicht lesen.`;
+      case "es":
+        return `No se pudo leer la guía de este manual.`;
+      case "fr":
+        return `Impossible de lire le guide de cette procédure.`;
+      case "ja":
+        return `このランブックのガイドを読み取れませんでした。`;
+      case "ko":
+        return `이 런북의 안내를 읽을 수 없어요.`;
+      case "pl":
+        return `Nie można odczytać przewodnika tej procedury.`;
+      case "pt-BR":
+        return `Não foi possível ler o guia deste manual.`;
+      case "ru":
+        return `Не удалось прочитать инструкцию этого руководства.`;
+      case "vi":
+        return `Không đọc được hướng dẫn của quy trình này.`;
+      case "zh-Hans":
+        return `无法读取这本操作手册的指南。`;
+      case "zh-Hant":
+        return `無法讀取這本作業手冊的指南。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ŕéáð ţĥîš ŕûñƀööķ’š ĝûîðé. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not read this runbook’s guide.‬`;
+    }
+    return `Could not read this runbook’s guide.`;
+  }
   function settingsRunbooksMakeYourOwn() {
     switch (currentLanguage()) {
       case "ar":
@@ -217725,6 +218341,140 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Make your own‬`;
     }
     return `Make your own`;
+  }
+  function settingsRunbooksNoMatch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا توجد أدلة تشغيل مطابقة.`;
+      case "de":
+        return `Keine passenden Leitfäden.`;
+      case "es":
+        return `Ningún manual coincide.`;
+      case "fr":
+        return `Aucune procédure correspondante.`;
+      case "ja":
+        return `一致するランブックはありません。`;
+      case "ko":
+        return `일치하는 런북이 없어요.`;
+      case "pl":
+        return `Brak pasujących procedur.`;
+      case "pt-BR":
+        return `Nenhum manual encontrado.`;
+      case "ru":
+        return `Подходящих руководств нет.`;
+      case "vi":
+        return `Không có quy trình nào phù hợp.`;
+      case "zh-Hans":
+        return `没有匹配的操作手册。`;
+      case "zh-Hant":
+        return `沒有相符的作業手冊。`;
+      case "en-XA":
+        return `[Ñö ŕûñƀööķš ɱáţçĥ. ~~~~~~]`;
+      case "ar-XB":
+        return `‮No runbooks match.‬`;
+    }
+    return `No runbooks match.`;
+  }
+  function settingsRunbooksOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متوقف`;
+      case "de":
+        return `Aus`;
+      case "es":
+        return `Desactivado`;
+      case "fr":
+        return `Désactivée`;
+      case "ja":
+        return `オフ`;
+      case "ko":
+        return `꺼짐`;
+      case "pl":
+        return `Wyłączona`;
+      case "pt-BR":
+        return `Desativado`;
+      case "ru":
+        return `Отключено`;
+      case "vi":
+        return `Tắt`;
+      case "zh-Hans":
+        return `关闭`;
+      case "zh-Hant":
+        return `關閉`;
+      case "en-XA":
+        return `[Öƒƒ ~]`;
+      case "ar-XB":
+        return `‮Off‬`;
+    }
+    return `Off`;
+  }
+  function settingsRunbooksOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مفعّل`;
+      case "de":
+        return `An`;
+      case "es":
+        return `Activado`;
+      case "fr":
+        return `Activée`;
+      case "ja":
+        return `オン`;
+      case "ko":
+        return `켜짐`;
+      case "pl":
+        return `Włączona`;
+      case "pt-BR":
+        return `Ativado`;
+      case "ru":
+        return `Включено`;
+      case "vi":
+        return `Bật`;
+      case "zh-Hans":
+        return `开启`;
+      case "zh-Hant":
+        return `開啟`;
+      case "en-XA":
+        return `[Öñ ~]`;
+      case "ar-XB":
+        return `‮On‬`;
+    }
+    return `On`;
+  }
+  function settingsRunbooksOnOff(input2) {
+    const off = input2.off;
+    const on = input2.on;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المفعّلة: ${on}، المتوقفة: ${off}.`;
+      case "de":
+        return `${on} an, ${off} aus.`;
+      case "es":
+        return `${on} activados, ${off} desactivados.`;
+      case "fr":
+        return `${on} activées, ${off} désactivées.`;
+      case "ja":
+        return `オン ${on} 件、オフ ${off} 件。`;
+      case "ko":
+        return `켜짐 ${on}개, 꺼짐 ${off}개.`;
+      case "pl":
+        return `Włączone: ${on}, wyłączone: ${off}.`;
+      case "pt-BR":
+        return `${on} ativados, ${off} desativados.`;
+      case "ru":
+        return `Включено: ${on}, отключено: ${off}.`;
+      case "vi":
+        return `${on} đang bật, ${off} đang tắt.`;
+      case "zh-Hans":
+        return `${on} 本开启，${off} 本关闭。`;
+      case "zh-Hant":
+        return `${on} 本開啟，${off} 本關閉。`;
+      case "en-XA":
+        return `[${on} öñ, ${off} öƒƒ. ~~~~]`;
+      case "ar-XB":
+        return `${on}‮ on, ‬${off}‮ off.‬`;
+    }
+    return `${on} on, ${off} off.`;
   }
   function settingsRunbooksOpenFailed() {
     switch (currentLanguage()) {
@@ -217825,6 +218575,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮While it is on, it shows ‬${panels}‮ on your rails.‬`;
     }
     return `While it is on, it shows ${panels} on your rails.`;
+  }
+  function settingsRunbooksPanelsTerm() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اللوحات`;
+      case "de":
+        return `Panels`;
+      case "es":
+        return `Paneles`;
+      case "fr":
+        return `Panneaux`;
+      case "ja":
+        return `パネル`;
+      case "ko":
+        return `패널`;
+      case "pl":
+        return `Panele`;
+      case "pt-BR":
+        return `Painéis`;
+      case "ru":
+        return `Панели`;
+      case "vi":
+        return `Bảng`;
+      case "zh-Hans":
+        return `面板`;
+      case "zh-Hant":
+        return `面板`;
+      case "en-XA":
+        return `[Þáñéļš ~~]`;
+      case "ar-XB":
+        return `‮Panels‬`;
+    }
+    return `Panels`;
   }
   function settingsRunbooksPersonalPolicy() {
     switch (currentLanguage()) {
@@ -218266,6 +219049,171 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Its folder changed at ${commit} in a change you did not merge. The version you added serves until you apply this change.`;
   }
+  function settingsRunbooksReadBy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يقرؤه`;
+      case "de":
+        return `Gelesen von`;
+      case "es":
+        return `Lo leen`;
+      case "fr":
+        return `Lue par`;
+      case "ja":
+        return `読む人`;
+      case "ko":
+        return `읽는 쪽`;
+      case "pl":
+        return `Czyta`;
+      case "pt-BR":
+        return `Lido por`;
+      case "ru":
+        return `Читает`;
+      case "vi":
+        return `Người đọc`;
+      case "zh-Hans":
+        return `阅读者`;
+      case "zh-Hant":
+        return `閱讀者`;
+      case "en-XA":
+        return `[Ŕéáð ƀý ~~~]`;
+      case "ar-XB":
+        return `‮Read by‬`;
+    }
+    return `Read by`;
+  }
+  function settingsRunbooksReadByBoth() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نائب القبطان والطاقم`;
+      case "de":
+        return `Deinem ersten Offizier und deiner Crew`;
+      case "es":
+        return `Tu primer oficial y tu tripulación`;
+      case "fr":
+        return `Votre second et l’équipage`;
+      case "ja":
+        return `一等航海士と乗組員`;
+      case "ko":
+        return `일등항해사와 선원들`;
+      case "pl":
+        return `Twój pierwszy oficer i załoga`;
+      case "pt-BR":
+        return `Seu imediato e a tripulação`;
+      case "ru":
+        return `Старпом и экипаж`;
+      case "vi":
+        return `Thuyền phó và thủy thủ đoàn`;
+      case "zh-Hans":
+        return `你的大副和船员们`;
+      case "zh-Hant":
+        return `你的大副和船員`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé áñð çŕéŵ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate and crew‬`;
+    }
+    return `Your first mate and crew`;
+  }
+  function settingsRunbooksReadByCrew() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الطاقم`;
+      case "de":
+        return `Der Crew`;
+      case "es":
+        return `La tripulación`;
+      case "fr":
+        return `L’équipage`;
+      case "ja":
+        return `乗組員`;
+      case "ko":
+        return `선원들`;
+      case "pl":
+        return `Załoga`;
+      case "pt-BR":
+        return `A tripulação`;
+      case "ru":
+        return `Экипаж`;
+      case "vi":
+        return `Thủy thủ đoàn`;
+      case "zh-Hans":
+        return `船员们`;
+      case "zh-Hant":
+        return `船員`;
+      case "en-XA":
+        return `[Çŕéŵ ~~]`;
+      case "ar-XB":
+        return `‮Crew‬`;
+    }
+    return `Crew`;
+  }
+  function settingsRunbooksReadByFirstMate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نائب القبطان`;
+      case "de":
+        return `Deinem ersten Offizier`;
+      case "es":
+        return `Tu primer oficial`;
+      case "fr":
+        return `Votre second`;
+      case "ja":
+        return `一等航海士`;
+      case "ko":
+        return `일등항해사`;
+      case "pl":
+        return `Twój pierwszy oficer`;
+      case "pt-BR":
+        return `Seu imediato`;
+      case "ru":
+        return `Старпом`;
+      case "vi":
+        return `Thuyền phó`;
+      case "zh-Hans":
+        return `你的大副`;
+      case "zh-Hant":
+        return `你的大副`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé ~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate‬`;
+    }
+    return `Your first mate`;
+  }
+  function settingsRunbooksReadWhen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يُقرأ حين`;
+      case "de":
+        return `Gelesen, wenn`;
+      case "es":
+        return `Se lee cuando`;
+      case "fr":
+        return `Lue quand`;
+      case "ja":
+        return `読む場面`;
+      case "ko":
+        return `읽는 때`;
+      case "pl":
+        return `Czytana, gdy`;
+      case "pt-BR":
+        return `Lido quando`;
+      case "ru":
+        return `Читается, когда`;
+      case "vi":
+        return `Đọc khi`;
+      case "zh-Hans":
+        return `阅读时机`;
+      case "zh-Hant":
+        return `閱讀時機`;
+      case "en-XA":
+        return `[Ŕéáð ŵĥéñ ~~~]`;
+      case "ar-XB":
+        return `‮Read when‬`;
+    }
+    return `Read when`;
+  }
   function settingsRunbooksRemoveAsk(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -218433,6 +219381,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Off: your organization keeps the ‬${name}‮ runbook on in its place. It cannot be changed here.‬`;
     }
     return `Off: your organization keeps the ${name} runbook on in its place. It cannot be changed here.`;
+  }
+  function settingsRunbooksSkills() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المهارات`;
+      case "de":
+        return `Skills`;
+      case "es":
+        return `Habilidades`;
+      case "fr":
+        return `Compétences`;
+      case "ja":
+        return `スキル`;
+      case "ko":
+        return `스킬`;
+      case "pl":
+        return `Umiejętności`;
+      case "pt-BR":
+        return `Habilidades`;
+      case "ru":
+        return `Навыки`;
+      case "vi":
+        return `Kỹ năng`;
+      case "zh-Hans":
+        return `技能`;
+      case "zh-Hant":
+        return `技能`;
+      case "en-XA":
+        return `[Šķîļļš ~~]`;
+      case "ar-XB":
+        return `‮Skills‬`;
+    }
+    return `Skills`;
+  }
+  function settingsRunbooksUnavailable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `غير متاح`;
+      case "de":
+        return `Nicht verfügbar`;
+      case "es":
+        return `No disponible`;
+      case "fr":
+        return `Indisponible`;
+      case "ja":
+        return `利用できません`;
+      case "ko":
+        return `사용할 수 없음`;
+      case "pl":
+        return `Niedostępna`;
+      case "pt-BR":
+        return `Indisponível`;
+      case "ru":
+        return `Недоступно`;
+      case "vi":
+        return `Không dùng được`;
+      case "zh-Hans":
+        return `不可用`;
+      case "zh-Hant":
+        return `無法使用`;
+      case "en-XA":
+        return `[Ûñáṽáîļáƀļé ~~~~]`;
+      case "ar-XB":
+        return `‮Unavailable‬`;
+    }
+    return `Unavailable`;
   }
   function settingsRunbooksView() {
     switch (currentLanguage()) {
@@ -280975,6 +281989,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAutomationCard,
     settingsAutomationClockHere,
     settingsAutomationClockThere,
+    settingsAutomationCount,
     settingsAutomationDateAndTime,
     settingsAutomationDelete,
     settingsAutomationDeleteForGood,
@@ -281013,6 +282028,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAutomationFilterTaggedTag,
     settingsAutomationFilterTaggedTasks,
     settingsAutomationFilterXFrom,
+    settingsAutomationFind,
     settingsAutomationFirstMateGets,
     settingsAutomationFri,
     settingsAutomationFriday,
@@ -281104,6 +282120,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAutomationResume,
     settingsAutomationReviewSends,
     settingsAutomationReviewSendsEvents,
+    settingsAutomationRules,
     settingsAutomationRunCatchingUp,
     settingsAutomationRunCatchingUpMissed,
     settingsAutomationRunEvents,
@@ -282979,9 +283996,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsRunbookSequencesName,
     settingsRunbookTestingDescription,
     settingsRunbookTestingName,
+    settingsRunbooksAbout,
     settingsRunbooksAsk,
     settingsRunbooksBlockedPolicy,
     settingsRunbooksBuiltIn,
+    settingsRunbooksCount,
     settingsRunbooksExampleAdd,
     settingsRunbooksExampleCopy,
     settingsRunbooksExampleShort,
@@ -282990,15 +284009,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsRunbooksFilesClose,
     settingsRunbooksFilesEmpty,
     settingsRunbooksFilesOn,
+    settingsRunbooksFind,
     settingsRunbooksFolder,
     settingsRunbooksFolderHere,
     settingsRunbooksFolderRemote,
     settingsRunbooksFromProjectNamed,
     settingsRunbooksFromProjects,
+    settingsRunbooksGuide,
+    settingsRunbooksGuideFailed,
     settingsRunbooksMakeYourOwn,
+    settingsRunbooksNoMatch,
+    settingsRunbooksOff,
+    settingsRunbooksOn,
+    settingsRunbooksOnOff,
     settingsRunbooksOpenFailed,
     settingsRunbooksOpenFolder,
     settingsRunbooksPanels,
+    settingsRunbooksPanelsTerm,
     settingsRunbooksPersonalPolicy,
     settingsRunbooksProjectAsking,
     settingsRunbooksProjectAsksMore,
@@ -283012,11 +284039,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsRunbooksProjectRemoved,
     settingsRunbooksProjectReplaces,
     settingsRunbooksProjectWaiting,
+    settingsRunbooksReadBy,
+    settingsRunbooksReadByBoth,
+    settingsRunbooksReadByCrew,
+    settingsRunbooksReadByFirstMate,
+    settingsRunbooksReadWhen,
     settingsRunbooksRemoveAsk,
     settingsRunbooksRemoveConfirm,
     settingsRunbooksRemoveKeep,
     settingsRunbooksRemoveNamed,
     settingsRunbooksReplacedByPolicy,
+    settingsRunbooksSkills,
+    settingsRunbooksUnavailable,
     settingsRunbooksView,
     settingsRunbooksViewLabel,
     settingsRunbooksYours,
@@ -288435,6 +289469,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAutomationCard": ["title"],
     "settingsAutomationClockHere": [],
     "settingsAutomationClockThere": ["where"],
+    "settingsAutomationCount": ["count"],
     "settingsAutomationDateAndTime": [],
     "settingsAutomationDelete": [],
     "settingsAutomationDeleteForGood": [],
@@ -288473,6 +289508,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAutomationFilterTaggedTag": [],
     "settingsAutomationFilterTaggedTasks": [],
     "settingsAutomationFilterXFrom": [],
+    "settingsAutomationFind": ["count"],
     "settingsAutomationFirstMateGets": [],
     "settingsAutomationFri": [],
     "settingsAutomationFriday": [],
@@ -288564,6 +289600,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAutomationResume": [],
     "settingsAutomationReviewSends": [],
     "settingsAutomationReviewSendsEvents": [],
+    "settingsAutomationRules": [],
     "settingsAutomationRunCatchingUp": ["planned", "sent"],
     "settingsAutomationRunCatchingUpMissed": ["count", "planned", "sent"],
     "settingsAutomationRunEvents": ["count", "sent"],
@@ -290439,9 +291476,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsRunbookSequencesName": [],
     "settingsRunbookTestingDescription": [],
     "settingsRunbookTestingName": [],
+    "settingsRunbooksAbout": [],
     "settingsRunbooksAsk": [],
     "settingsRunbooksBlockedPolicy": [],
     "settingsRunbooksBuiltIn": [],
+    "settingsRunbooksCount": ["count"],
     "settingsRunbooksExampleAdd": [],
     "settingsRunbooksExampleCopy": ["name"],
     "settingsRunbooksExampleShort": [],
@@ -290450,15 +291489,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsRunbooksFilesClose": [],
     "settingsRunbooksFilesEmpty": [],
     "settingsRunbooksFilesOn": ["computer"],
+    "settingsRunbooksFind": ["count"],
     "settingsRunbooksFolder": [],
     "settingsRunbooksFolderHere": [],
     "settingsRunbooksFolderRemote": ["computer"],
     "settingsRunbooksFromProjectNamed": ["project"],
     "settingsRunbooksFromProjects": [],
+    "settingsRunbooksGuide": [],
+    "settingsRunbooksGuideFailed": [],
     "settingsRunbooksMakeYourOwn": [],
+    "settingsRunbooksNoMatch": [],
+    "settingsRunbooksOff": [],
+    "settingsRunbooksOn": [],
+    "settingsRunbooksOnOff": ["off", "on"],
     "settingsRunbooksOpenFailed": [],
     "settingsRunbooksOpenFolder": [],
     "settingsRunbooksPanels": ["panels"],
+    "settingsRunbooksPanelsTerm": [],
     "settingsRunbooksPersonalPolicy": [],
     "settingsRunbooksProjectAsking": [],
     "settingsRunbooksProjectAsksMore": ["commit"],
@@ -290472,11 +291519,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsRunbooksProjectRemoved": ["commit"],
     "settingsRunbooksProjectReplaces": ["name"],
     "settingsRunbooksProjectWaiting": ["commit"],
+    "settingsRunbooksReadBy": [],
+    "settingsRunbooksReadByBoth": [],
+    "settingsRunbooksReadByCrew": [],
+    "settingsRunbooksReadByFirstMate": [],
+    "settingsRunbooksReadWhen": [],
     "settingsRunbooksRemoveAsk": ["name"],
     "settingsRunbooksRemoveConfirm": [],
     "settingsRunbooksRemoveKeep": [],
     "settingsRunbooksRemoveNamed": ["name"],
     "settingsRunbooksReplacedByPolicy": ["name"],
+    "settingsRunbooksSkills": [],
+    "settingsRunbooksUnavailable": [],
     "settingsRunbooksView": [],
     "settingsRunbooksViewLabel": ["name"],
     "settingsRunbooksYours": [],
@@ -307052,6 +308106,15 @@ ${FRAME_KEYBOARD_SCRIPT}
      * repository and commit it comes from, and what waits on the captain.
      */
     project: projectRunbookViewSchema().optional()
+  });
+  strictObject({
+    firstmate: boolean(),
+    crew: boolean(),
+    /** The first mate's moment, the description where its manifest names none; absent with no first-mate guide. */
+    when: string().optional(),
+    skills: array(string()),
+    /** The first-mate guide, or with none the first crew section written in Markdown. */
+    guide: string().optional()
   });
   record(string(), boolean());
   strictObject({

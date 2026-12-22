@@ -11,13 +11,13 @@ import { runbookManifestSchema } from "../../src/shared/runbooks";
 import { scratchDir } from "../helpers/scratchDirs";
 import { waitForFirstmateIdle } from "./crew";
 import { launchApp } from "./launch";
-import { heroShot, regionShot, regionShotAbove } from "./pictures";
+import { heroShot, regionShot, regionShotAbove, regionShotBetween } from "./pictures";
 import { promptInput } from "./prompt";
 import { latestServedTurn, servedInstructions } from "./providerRequest";
 import { feedLine, feedLineOf } from "./rails";
 import { ADD_PANEL_PROMPT_MARKER, installPanel } from "./scenarios/installPanel";
 import { ADD_RUNBOOK_PROMPT_MARKER, installRunbook } from "./scenarios/installRunbook";
-import { settingRow, settingsSection } from "./settings";
+import { runbookEntry, settingRow, settingsSection } from "./settings";
 import { expectNoCard, shownCard } from "./stack";
 import { focusOn, pressKey } from "./windowKeys";
 
@@ -192,20 +192,20 @@ test("adds runbooks and panels only from places the organization's policy allows
 
       await page.getByRole("button", { name: "Settings", exact: true }).click();
       await page.getByRole("tab", { name: "Runbooks", exact: true }).click();
-      const row = settingRow(page, `runbook-${studio.id}`);
+      const row = await runbookEntry(page, studio.id);
       await expect(row.locator("[data-policy-locked-value]")).toHaveText(m.settingsPolicyBlocked());
       await expect(row.locator("[data-policy-line]")).toContainText(
         m.settingsRunbooksBlockedPolicy(),
       );
       await expect(row.getByRole("switch")).toHaveCount(0);
-      await expect(settingRow(page, "runbook-sequences").getByRole("switch")).toHaveAttribute(
-        "aria-checked",
-        "true",
-      );
-      await regionShotAbove(
-        row,
+      await regionShotBetween(
+        row.locator("[data-entry-head]"),
         row.locator("[data-policy-locked]"),
         test.info().outputPath("after-runbooks.png"),
+      );
+      await expect((await runbookEntry(page, "sequences")).getByRole("switch")).toHaveAttribute(
+        "aria-checked",
+        "true",
       );
 
       await page.getByRole("tab", { name: "General", exact: true }).click();
@@ -248,7 +248,7 @@ test("adds runbooks and panels only from places the organization's policy allows
       expect(existsSync(join(plugins, "token-meter"))).toBe(false);
 
       await page.getByRole("tab", { name: "Runbooks", exact: true }).click();
-      const row = settingRow(page, `runbook-${studio.id}`);
+      const row = await runbookEntry(page, studio.id);
       const remove = row.getByRole("button", {
         name: m.settingsRunbooksRemoveNamed({ name: studio.name }),
       });
@@ -257,8 +257,8 @@ test("adds runbooks and panels only from places the organization's policy allows
       await expect(row.locator("[data-runbook-remove-ask]")).toContainText(
         m.settingsRunbooksRemoveAsk({ name: studio.name }),
       );
-      await regionShotAbove(
-        row,
+      await regionShotBetween(
+        row.locator("[data-entry-head]"),
         row.locator("[data-policy-locked]"),
         test.info().outputPath("after-runbooks-remove-ask.png"),
       );
@@ -272,7 +272,7 @@ test("adds runbooks and panels only from places the organization's policy allows
       expect(existsSync(join(plugins, studio.id))).toBe(false);
       // The captain's answer to the change's review: removing a blocked runbook
       // keeps the built-in that served in its place (docs/runbooks.md, "Adding and removing").
-      await expect(settingRow(page, "runbook-sequences").getByRole("switch")).toHaveAttribute(
+      await expect((await runbookEntry(page, "sequences")).getByRole("switch")).toHaveAttribute(
         "aria-checked",
         "true",
       );

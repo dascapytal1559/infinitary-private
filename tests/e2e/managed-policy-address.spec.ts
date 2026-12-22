@@ -16,7 +16,7 @@ import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { arrangeMacUpdates } from "./macUpdateFixture";
 import { heroShot, regionShot } from "./pictures";
-import { settingRow, settingsSection } from "./settings";
+import { runbookEntry, settingRow, settingsSection } from "./settings";
 import { pressWindowKey } from "./windowKeys";
 
 // The approved policy address plan (docs/managed-policy.md, "A policy
@@ -163,7 +163,7 @@ test("Policy address: a channel and a runbook it alone locks show the address as
 
     await test.step("the Lessons runbook reads Off from the address, with no switch", async () => {
       await page.getByRole("tab", { name: "Runbooks", exact: true }).click();
-      const lessons = settingRow(page, "runbook-lessons");
+      const lessons = await runbookEntry(page, "lessons");
       await expect(lessons.locator("[data-policy-locked-value]")).toHaveText(m.settingsPolicyOff());
       await expect(lessons.locator('[data-policy-locked="runbooks"]')).toHaveText(
         m.settingsPolicyLockedFrom({ sources: server.url }),

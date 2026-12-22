@@ -282,6 +282,8 @@ export function startHomeFirstmate({
       devices: () => computers.list(),
       programs: () => programs.held(),
       forkFeatures: listedForkFeatures,
+      // The last walk of the folders: a message never waits on a fresh one.
+      runbooks: () => runbooks.list({ kept: true }),
     }),
     broadcastEvent,
     selfSourceDir,

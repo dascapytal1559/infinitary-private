@@ -1,4 +1,4 @@
-A list page: how Settings shows a registry, a kind of thing a person has many of and opens one at a time, such as Programs, Features and Knowledge (the captain: "a list plus detail view").
+A list page: how Settings shows a registry, a kind of thing a person has many of and opens one at a time, such as Programs, Features, Runbooks, Automation and Knowledge (the captain: "a list plus detail view").
 Knowledge fills it with its own graph and inspectors (`components/knowledge/KnowledgeBrowser`).
 
 **The two sides.**
@@ -26,7 +26,7 @@ The name is one line, cut with an ellipsis.
 The second line says the one thing that differs: the reason in the warning color on one that needs a look, otherwise the schedule, led by the state where the schedule does not already imply it.
 A page offers that line in several wordings, longest first, and the row takes the longest that fits, so only the shortest is ever cut; the whole one shows on rest.
 A mark may lead a row: a filled `--accent` dot for on, a hollow one for off or waiting, an amber diamond for one to look at, always with its words beside it.
-No label, badge or time stands at a row's end; only a mark the person set does, such as a star.
+No label, badge or time stands at a row's end; only a mark the person set does, such as a star, and Off, in mono `--fg-3`, on a one-line page whose rows are mostly on, such as Runbooks.
 A kept record, such as a superseded feature, has its name in `--fg-2`.
 The open row is on `--accent-dim` with its name at 500; hover is `--bg-3`.
 
@@ -38,7 +38,7 @@ In an entry 460 px wide or less the actions move under the title.
 A reason to look stands under them on `--warn-dim`, then what it is in plain words, no wider than 66 characters, then its facts, a term beside each value; a fact with nothing to say is left out.
 
 **The overview.**
-With nothing open, the entry's side shows the total in display type, one line on it, and what is worth opening first, such as what runs next.
+With nothing open, the entry's side shows the total in display type, one line on it, the page's actions that act on no one entry, such as Make your own or Pause all, and what is worth opening first, such as what runs next or what is off.
 On a page with one side it follows the list.
 
 **Waiting.**

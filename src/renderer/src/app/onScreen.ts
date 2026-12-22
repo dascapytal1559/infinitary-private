@@ -20,7 +20,8 @@ export type SectionWithItems =
   | "projects"
   | "devices"
   | "jobs-and-programs"
-  | "fork";
+  | "fork"
+  | "runbooks";
 
 /** The item open on a page, by the name `show-settings` opens it with, and what the page calls it. */
 export type OpenItem = { id: string; title: string };

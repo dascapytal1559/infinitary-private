@@ -7,6 +7,7 @@ import * as m from "../../src/shared/i18n/messages.generated";
 import { projectRunbookId } from "../../src/shared/runbooks";
 import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody } from "./frames";
+import { leaveSettings } from "./handoverCards";
 import { askFirstmate } from "./lastTurn";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
@@ -14,7 +15,7 @@ import { APP_CATALOG_PROMPT_MARKER } from "./mockProvider";
 import { heroShot, regionShot } from "./pictures";
 import { servedInstructions } from "./providerRequest";
 import { feedLine } from "./rails";
-import { hideSettings, settingRow } from "./settings";
+import { hideSettings, runbookEntry } from "./settings";
 import { expectNoCard, shownCard } from "./stack";
 import { pressKey } from "./windowKeys";
 
@@ -97,9 +98,12 @@ test("a project's own runbook arrives off and turns on only through its add card
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await page.getByRole("tab", { name: "Runbooks", exact: true }).click();
     await resizeWindow(at.app, page, { width: 1280, height: 900 });
-    const group = page.locator('[data-runbooks-group="projects"]');
-    const row = settingRow(page, `runbook-${id}`);
-    await expect(group.getByText(m.settingsRunbooksFromProjects(), { exact: true })).toBeVisible();
+    const group = page.locator('[data-list-group^="project:"]');
+    const heading = group.getByText(m.settingsRunbooksFromProjectNamed({ project: "harbour" }), {
+      exact: true,
+    });
+    await expect(heading).toBeVisible();
+    const row = await runbookEntry(page, id);
     await expect(row.locator("[data-runbook-from]")).toHaveText(
       m.settingsRunbooksProjectFrom({ repository: "harbour", commit: source.head.slice(0, 7) }),
     );
@@ -133,10 +137,11 @@ test("a project's own runbook arrives off and turns on only through its add card
     if (evidence)
       await heroShot(at.app, page, {
         region: row,
-        anchors: [group.getByText(m.settingsRunbooksFromProjects(), { exact: true })],
+        anchors: [heading],
         name: "project-runbooks",
       });
-    await page.keyboard.press("Escape");
+    // Escape closes the runbook's entry first, then Settings.
+    await leaveSettings(page);
 
     // A harmless switch ask records the first mate's instructions after Add it.
     await askFirstmate(
@@ -156,6 +161,7 @@ test("a project's own runbook arrives off and turns on only through its add card
     expect((await book())?.project?.commit).toBe(source.head);
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await page.getByRole("tab", { name: "Runbooks", exact: true }).click();
+    await runbookEntry(page, id);
     const waiting = row.locator("[data-runbook-waiting]");
     await expect(waiting).toContainText(
       m.settingsRunbooksProjectWaiting({ commit: changed.slice(0, 7) }),

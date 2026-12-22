@@ -4,7 +4,6 @@ import {
   automationLooksFailingWords,
   automationNextShort,
   automationRuleTitle,
-  automationStateTone,
   automationStateWords,
   automationWhenWords,
   automationZoneOf,
@@ -12,10 +11,10 @@ import {
 import * as m from "@shared/i18n/messages.generated";
 import type { ProjectView } from "@shared/tasks";
 import type React from "react";
-import { type KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
-import { Button, Input, Row, StatusDot } from "../design";
+import { Button } from "../design";
 import { focusWithRing } from "../design/focus";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
 import { AutomationHistory } from "./AutomationHistory";
@@ -29,37 +28,55 @@ import {
   blankForm,
   formOf,
 } from "./automationWords";
-import { KEPT_ITEM_PREFIX, KeptRunning } from "./KeptRunning";
+import { KEPT_ITEM_PREFIX, KeptJobEntry, keptEntry, useKeptJobs } from "./KeptRunning";
+import {
+  AskAboutThis,
+  EntryHead,
+  type ListEntry,
+  type ListGroup,
+  type ListMark,
+  ListPage,
+  Mark,
+  useOpenEntry,
+} from "./ListPage";
+import { capitalized, fittings } from "./programsWords";
 import { useReportOpenItem } from "./reportOnScreen";
-import { LABEL_GAP, ROW_GAP, SettingError } from "./settingRows";
+import { SettingError } from "./settingRows";
 
 /** The parts of a saved automation's page past its header, one at a time. */
 type Part = "setup" | "history" | "notes";
 const PARTS: readonly Part[] = ["setup", "history", "notes"];
 
+/** How many rules the overview names as next to run. */
+const NEXT_SHOWN = 5;
+
 /**
  * Settings → Automation (docs/automation.md): the schedules Firstmate runs,
- * as rules. The left column lists them; the right is the selected rule's
- * page: its state in the header, then Setup, History and Notes in tabs
- * (docs/automation.md, "The automation's page"). The same rules are made
- * by asking Firstmate, and the Automation panel opens a rule's page here
- * (`settingsItem`). A computer that controls Firstmate on another shows and
- * changes the same rules, which run over there.
+ * as rules, on the list page Settings' registries share (docs/renderer.md,
+ * "List pages"). The list holds the failing rules first, then the rest, then
+ * the jobs kept running; an open rule is its page: its state in the header,
+ * then Setup, History and Notes in tabs (docs/automation.md, "The
+ * automation's page"). The same rules are made by asking Firstmate, and the
+ * Automation panel opens a rule's page here (`settingsItem`). A computer that
+ * controls Firstmate on another shows and changes the same rules, which run
+ * over there.
  */
 export function AutomationTab() {
   const [rules, setRules] = useState<AutomationRule[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [search, setSearch] = useState("");
-  const [selected, setSelected] = useState<string | "new" | null>(null);
+  const [find, setFind] = useState("");
+  const [open, setOpen] = useOpenEntry("automation");
   // The tab shown, kept here so a pause or a save, which draws the page anew, keeps it.
   const [part, setPart] = useState<Part>("setup");
   const [error, setError] = useState<string | null>(null);
   const [projects, setProjects] = useState<ProjectView[]>([]);
+  const kept = useKeptJobs();
   const arrival = useShellStore((s) =>
     s.settingsItem?.section === "automation" ? s.settingsItem.item : null,
   );
-  const sheetRef = useRef<HTMLDivElement>(null);
-  const [focusSheet, setFocusSheet] = useState(0);
+  // An entry a panel row or a card opened, whose first control takes the keyboard once drawn.
+  const [landing, setLanding] = useState<string | null>(null);
+  const entryRef = useRef<HTMLDivElement>(null);
 
   useEffect(
     () =>
@@ -92,45 +109,69 @@ export function AutomationTab() {
     [],
   );
 
-  const select = (id: string | "new" | null) => {
+  // `useOpenEntry` opens the arrival; here it is put in sight with nothing found over it.
+  useEffect(() => {
+    if (arrival === null) return;
+    setFind("");
     setError(null);
     setPart("setup");
-    setSelected(id);
+    setLanding(arrival);
+  }, [arrival]);
+
+  const choose = (id: string | null) => {
+    setError(null);
+    setPart("setup");
+    setOpen(id);
   };
 
-  // A rule a panel row opened: select it once the list holds it, and put
-  // the keyboard in its Setup.
-  useEffect(() => {
-    // A kept job's row is Kept running's to open.
-    if (arrival === null || rules === null || arrival.startsWith(KEPT_ITEM_PREFIX)) return;
-    useShellStore.getState().clearSettingsItem();
-    if (!rules.some((rule) => rule.id === arrival)) return;
-    setSearch("");
-    setError(null);
-    setPart("setup");
-    setSelected(arrival);
-    setFocusSheet((count) => count + 1);
-  }, [arrival, rules]);
-  useEffect(() => {
-    if (focusSheet === 0) return;
-    const first = sheetRef.current?.querySelector<HTMLElement>("input, select, textarea");
-    if (first) focusWithRing(first);
-  }, [focusSheet]);
-
-  const shown = useMemo(() => {
-    const needle = search.trim().toLowerCase();
-    return (rules ?? []).filter(
-      (rule) =>
-        !needle ||
-        `${rule.name ?? ""} ${rule.prompt}`.toLowerCase().includes(needle) ||
-        automationWhenWords(rule.spec, rule.when).toLowerCase().includes(needle),
-    );
-  }, [rules, search]);
-  const current = rules?.find((rule) => rule.id === selected);
+  const current = rules?.find((rule) => rule.id === open);
+  const job = open?.startsWith(KEPT_ITEM_PREFIX)
+    ? kept.jobs?.find((one) => `${KEPT_ITEM_PREFIX}${one.id}` === open)
+    : undefined;
   useReportOpenItem(
     "automation",
     current ? { id: current.id, title: automationRuleTitle(current) } : null,
   );
+
+  // A rule lands in its Setup, a kept job on its Check, once the list read holds it.
+  useEffect(() => {
+    if (landing === null) return;
+    const toJob = landing.startsWith(KEPT_ITEM_PREFIX);
+    if (!(toJob ? job : current)) {
+      if (toJob ? kept.jobs !== null : rules !== null) setLanding(null);
+      return;
+    }
+    setLanding(null);
+    const first = entryRef.current?.querySelector<HTMLElement>(
+      toJob ? "[data-kept-check]" : "input, select, textarea",
+    );
+    if (first) focusWithRing(first);
+  }, [landing, current, job, rules, kept.jobs]);
+
+  const words = find.trim().toLocaleLowerCase();
+  const shown = (rules ?? []).filter(
+    (rule) =>
+      !words ||
+      `${rule.name ?? ""} ${rule.prompt}`.toLocaleLowerCase().includes(words) ||
+      automationWhenWords(rule.spec, rule.when).toLocaleLowerCase().includes(words),
+  );
+  const jobs = (kept.jobs ?? []).filter(
+    (one) => !words || `${one.label} ${one.computerName}`.toLocaleLowerCase().includes(words),
+  );
+  const groups: ListGroup[] = [
+    {
+      id: "to-look-at",
+      name: m.settingsProgramsToLookAt(),
+      entries: shown.filter((rule) => rule.failing).map(ruleEntry),
+    },
+    {
+      id: "rules",
+      name: m.settingsAutomationRules(),
+      entries: shown.filter((rule) => !rule.failing).map(ruleEntry),
+    },
+    { id: "kept", name: m.settingsAutomationKeptTitle(), entries: jobs.map(keptEntry) },
+  ].filter((group) => group.entries.length > 0);
+  const count = (rules?.length ?? 0) + (kept.jobs?.length ?? 0);
   const running = (rules ?? []).some((rule) => rule.state === "enabled");
 
   const pauseAllKeys = useCommandKeys("automation.pause-all");
@@ -139,119 +180,156 @@ export function AutomationTab() {
     window.infinitary.automation.pauseAll().catch((caught) => setError(messageOf(caught)));
   };
 
-  return (
-    <div data-automation style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
-      <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
-        <div style={{ flex: 1 }}>
-          <div style={{ fontSize: "var(--text-md)", color: "var(--fg-1)", fontWeight: 500 }}>
-            {m.settingsAutomationTitle()}
-          </div>
-          <div style={{ fontSize: "var(--text-sm)", color: "var(--fg-3)" }}>
-            {m.settingsAutomationDescription()}
-          </div>
-        </div>
-        <Button
-          variant="secondary"
-          disabled={!running}
-          onClick={pauseAll}
-          {...pauseAllKeys}
-          data-automation-pause-all
-        >
-          {m.settingsAutomationPauseAll()}
-        </Button>
-      </div>
-      <SettingError error={error} />
-      {failed && <SettingError error={m.settingsAutomationUnreadable()} />}
-      <div style={{ display: "grid", gridTemplateColumns: "300px minmax(0, 1fr)", gap: 20 }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: LABEL_GAP, minWidth: 0 }}>
-          <Input
-            aria-label={m.settingsAutomationSearch()}
-            placeholder={m.settingsAutomationSearch()}
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-          <ul
-            aria-label={m.settingsAutomationList()}
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              listStyle: "none",
-              margin: 0,
-              padding: 0,
-            }}
-          >
-            {shown.map((rule) => (
-              <li key={rule.id} data-automation-row={rule.id}>
-                <Row
-                  title={automationRuleTitle(rule)}
-                  tone={automationStateTone(rule)}
-                  toneLabel={automationStateWords(rule)}
-                  trailing={
-                    rule.failing ? (
-                      <span style={{ color: "var(--danger)" }}>{automationStateWords(rule)}</span>
-                    ) : (
-                      automationNextShort(rule)
-                    )
-                  }
-                  selected={selected === rule.id}
-                  onClick={() => select(rule.id)}
-                />
-              </li>
-            ))}
-          </ul>
-          {rules !== null && rules.length === 0 && (
-            <div style={{ fontSize: "var(--text-sm)", color: "var(--fg-3)" }}>
-              {m.settingsAutomationEmpty()}
-            </div>
-          )}
-          {rules !== null && rules.length > 0 && shown.length === 0 && (
-            <div style={{ fontSize: "var(--text-sm)", color: "var(--fg-3)" }}>
-              {m.settingsAutomationNoMatch()}
-            </div>
-          )}
-          <Button
-            variant="secondary"
-            onClick={() => select("new")}
-            data-automation-new
-            style={{ alignSelf: "flex-start" }}
-          >
-            {m.settingsAutomationNew()}
-          </Button>
-        </div>
-        <div ref={sheetRef} style={{ minWidth: 0 }}>
-          {selected === "new" && (
-            <Sheet
-              key="new"
-              rule={undefined}
-              projects={projects}
-              part="setup"
-              onPart={setPart}
-              onSaved={(rule) => setSelected(rule.id)}
-              onDeleted={() => select(null)}
-            />
-          )}
-          {current && (
-            <Sheet
-              key={`${current.id}-${current.revision}-${current.state}`}
-              rule={current}
-              projects={projects}
-              part={part}
-              onPart={setPart}
-              onSaved={(rule) => setSelected(rule.id)}
-              onDeleted={() => select(null)}
-            />
-          )}
-          {/* Nothing picked, or the picked rule is gone: a one-time rule leaves once it ran. */}
-          {selected !== "new" && !current && (
-            <div style={{ fontSize: "var(--text-sm)", color: "var(--fg-3)" }}>
-              {m.settingsAutomationPickOne()}
-            </div>
-          )}
-        </div>
-      </div>
-      <KeptRunning />
-    </div>
+  const sheet = (rule: AutomationRule | undefined) => (
+    <Sheet
+      key={rule ? `${rule.id}-${rule.revision}-${rule.state}` : "new"}
+      rule={rule}
+      projects={projects}
+      part={rule ? part : "setup"}
+      onPart={setPart}
+      onSaved={(saved) => setOpen(saved.id)}
+      onDeleted={() => choose(null)}
+    />
   );
+
+  return (
+    <ListPage
+      id="automation"
+      title={m.panelSettingsAutomation()}
+      groups={groups}
+      empty={
+        rules === null
+          ? undefined
+          : words
+            ? m.settingsAutomationNoMatch()
+            : m.settingsAutomationEmpty()
+      }
+      find={{
+        // No count stands in for one that is not known yet.
+        label: rules ? m.settingsAutomationFind({ count }) : m.panelSettingsAutomation(),
+        value: find,
+        onChange: setFind,
+      }}
+      action={{
+        label: m.settingsAutomationNew(),
+        icon: <PlusGlyph />,
+        onPress: () => choose("new"),
+        attributes: { "data-automation-new": "" },
+      }}
+      status={
+        <>
+          <SettingError error={error} />
+          {failed && <SettingError error={m.settingsAutomationUnreadable()} />}
+          {kept.unreadable && <SettingError error={m.settingsAutomationKeptUnreadable()} />}
+        </>
+      }
+      open={open}
+      onOpen={choose}
+      entry={
+        open === "new" || current || job ? (
+          <div ref={entryRef}>
+            {open === "new" ? (
+              sheet(undefined)
+            ) : current ? (
+              sheet(current)
+            ) : job ? (
+              <KeptJobEntry job={job} kept={kept} />
+            ) : null}
+          </div>
+        ) : null
+      }
+      overview={
+        rules === null
+          ? null
+          : {
+              title: m.settingsAutomationCount({ count }),
+              lines: (
+                <>
+                  <p>{m.settingsAutomationDescription()}</p>
+                  <div data-automation-overview-actions="" style={OVERVIEW_ACTIONS}>
+                    <Button variant="secondary" size="sm" onClick={() => choose("new")}>
+                      <PlusGlyph />
+                      {m.settingsAutomationNew()}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={!running}
+                      onClick={pauseAll}
+                      {...pauseAllKeys}
+                      data-automation-pause-all
+                    >
+                      {m.settingsAutomationPauseAll()}
+                    </Button>
+                  </div>
+                </>
+              ),
+              sections: [{ title: m.settingsProgramsNextToRun(), entries: nextToRun(rules) }],
+            }
+      }
+    />
+  );
+}
+
+const OVERVIEW_ACTIONS: React.CSSProperties = {
+  display: "flex",
+  flexWrap: "wrap",
+  alignItems: "center",
+  gap: "var(--space-2)",
+  marginTop: 14,
+};
+
+function markOf(rule: AutomationRule): ListMark {
+  if (rule.failing) return "look";
+  return rule.state === "enabled" ? "on" : "off";
+}
+
+/** Its schedule, alone: a stopped rule says what it waits for instead. */
+const scheduleWords = (rule: AutomationRule) =>
+  rule.stopped ? automationStoppedWhen(rule) : automationWhenWords(rule.spec, rule.when);
+
+/**
+ * A rule's second line: why a failing one gets nothing new, else its
+ * schedule led by its state. The shorter wordings keep the schedule's first
+ * time of day, and the reason's first sentence.
+ */
+function ruleLine(rule: AutomationRule): ListEntry["line"] {
+  if (rule.failing) {
+    const reason = capitalized(rule.failing.reason.trim());
+    const [first = reason] = reason.split(/(?<=[.!?。])\s+/u);
+    return { wordings: fittings(reason, first), look: true };
+  }
+  const led = (schedule: string) => `${automationStateWords(rule)} · ${schedule}`;
+  const spec = rule.spec;
+  const first =
+    !rule.stopped && (spec.kind === "daily" || spec.kind === "weekly") && spec.alsoAt?.length
+      ? automationWhenWords({ ...spec, alsoAt: [] })
+      : scheduleWords(rule);
+  return { wordings: fittings(led(scheduleWords(rule)), led(first)) };
+}
+
+function ruleEntry(rule: AutomationRule): ListEntry {
+  return {
+    id: rule.id,
+    name: automationRuleTitle(rule),
+    mark: markOf(rule),
+    line: ruleLine(rule),
+    attributes: { "data-automation-row": rule.id },
+  };
+}
+
+/** The running rules that run soonest, each with when on this computer's clock and its schedule. */
+function nextToRun(rules: readonly AutomationRule[]): ListEntry[] {
+  return rules
+    .filter((rule) => rule.state === "enabled" && !rule.failing && rule.nextFire !== null)
+    .sort((a, b) => (a.nextFire ?? 0) - (b.nextFire ?? 0))
+    .slice(0, NEXT_SHOWN)
+    .map((rule) => ({
+      id: rule.id,
+      name: automationRuleTitle(rule),
+      mark: markOf(rule),
+      line: { wordings: [`${automationNextShort(rule)} · ${scheduleWords(rule)}`] },
+    }));
 }
 
 const PART_WORDS: Record<Part, () => string> = {
@@ -315,18 +393,13 @@ function Sheet({
     <section
       aria-label={rule ? automationRuleTitle(rule) : m.settingsAutomationNew()}
       data-automation-sheet={rule?.id ?? "new"}
-      style={{
-        background: "var(--bg-1)",
-        border: "1px solid var(--line-1)",
-        borderRadius: "var(--radius-m)",
-      }}
     >
       <div
         style={{
           display: "flex",
           flexDirection: "column",
           gap: "var(--space-3)",
-          padding: "18px 18px var(--space-3)",
+          paddingBottom: "var(--space-3)",
         }}
       >
         <Header rule={rule} busy={busy} onToggle={() => void toggle()} />
@@ -343,7 +416,7 @@ function Sheet({
               role="tabpanel"
               aria-labelledby={`${ids}-tab-${one}`}
               data-automation-part={one}
-              style={{ padding: 18, display: one === shownPart ? "block" : "none" }}
+              style={{ paddingTop: 18, display: one === shownPart ? "block" : "none" }}
             >
               {one === "setup" ? (
                 setup
@@ -356,13 +429,13 @@ function Sheet({
           ))}
         </>
       ) : (
-        <div style={{ padding: "0 18px 18px" }}>{setup}</div>
+        setup
       )}
     </section>
   );
 }
 
-/** The name as the title; the state with its dot, the schedule, the next run and who set it up. */
+/** The name as the title; the state with its mark, the schedule, the next run and who set it up. */
 function Header({
   rule,
   busy,
@@ -374,72 +447,55 @@ function Header({
 }) {
   const nextFire = rule?.state === "enabled" && !rule.failing ? rule.nextFire : null;
   return (
-    <div style={{ display: "flex", alignItems: "flex-start", gap: "var(--space-3)" }}>
-      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
-        <h3
-          style={{
-            margin: 0,
-            fontSize: "var(--text-md)",
-            color: "var(--fg-1)",
-            fontWeight: 500,
-            overflowWrap: "anywhere",
-          }}
-        >
-          {rule ? automationRuleTitle(rule) : m.settingsAutomationNew()}
-        </h3>
-        {rule && (
-          <div
-            data-automation-state
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "center",
-              gap: "2px 6px",
-              fontSize: "var(--text-sm)",
-              color: "var(--fg-3)",
-            }}
-          >
-            <StatusDot
-              tone={automationStateTone(rule)}
-              label={automationStateWords(rule)}
-              nativeTitle={false}
-            />
-            <span style={{ color: rule.failing ? "var(--danger)" : "var(--fg-1)" }}>
-              {automationStateWords(rule)}
+    <EntryHead
+      name={rule ? automationRuleTitle(rule) : m.settingsAutomationNew()}
+      state={
+        rule && (
+          <>
+            <Mark mark={markOf(rule)} />
+            <span data-automation-state="">
+              <span style={{ color: rule.failing ? "var(--danger)" : "var(--fg-1)" }}>
+                {automationStateWords(rule)}
+              </span>{" "}
+              · {scheduleWords(rule)}
+              {nextFire !== null && (
+                <>
+                  {" "}
+                  · {m.settingsAutomationNextRun()}{" "}
+                  <span style={{ fontFamily: "var(--font-mono)" }}>
+                    {automationDateWords(nextFire, automationZoneOf(rule.spec))}
+                  </span>
+                </>
+              )}
+              {/* A rule from a repository's files names its file in Setup instead. */}
+              {!rule.captainRequested && !rule.source && (
+                <> · {m.settingsAutomationSetUpByFirstMate()}</>
+              )}
             </span>
-            <span>
-              ·{" "}
-              {rule.stopped
-                ? automationStoppedWhen(rule)
-                : automationWhenWords(rule.spec, rule.when)}
-            </span>
-            {nextFire !== null && (
-              <span>
-                · {m.settingsAutomationNextRun()}{" "}
-                <span style={{ fontFamily: "var(--font-mono)", color: "var(--fg-2)" }}>
-                  {automationDateWords(nextFire, automationZoneOf(rule.spec))}
-                </span>
-              </span>
+          </>
+        )
+      }
+      actions={
+        rule && (
+          <>
+            <AskAboutThis name={automationRuleTitle(rule)} />
+            {(rule.state === "enabled" || rule.state === "paused") && (
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={busy}
+                onClick={onToggle}
+                data-automation-toggle
+              >
+                {rule.state === "enabled"
+                  ? m.settingsAutomationPause()
+                  : m.settingsAutomationResume()}
+              </Button>
             )}
-            {/* A rule from a repository's files names its file in Setup instead. */}
-            {!rule.captainRequested && !rule.source && (
-              <span>· {m.settingsAutomationSetUpByFirstMate()}</span>
-            )}
-          </div>
-        )}
-      </div>
-      {rule && (rule.state === "enabled" || rule.state === "paused") && (
-        <Button
-          type="button"
-          variant="secondary"
-          disabled={busy}
-          onClick={onToggle}
-          data-automation-toggle
-        >
-          {rule.state === "enabled" ? m.settingsAutomationPause() : m.settingsAutomationResume()}
-        </Button>
-      )}
-    </div>
+          </>
+        )
+      }
+    />
   );
 }
 
@@ -535,7 +591,6 @@ function PartTabs({
       style={{
         display: "flex",
         gap: "var(--space-3)",
-        padding: "0 18px",
         borderBottom: "1px solid var(--line-1)",
       }}
     >
@@ -569,5 +624,22 @@ function PartTabs({
         );
       })}
     </div>
+  );
+}
+
+function PlusGlyph() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d="M12 5v14M5 12h14" />
+    </svg>
   );
 }

@@ -10,10 +10,10 @@ import { resizeWindow } from "./layout";
 import { arrangeMacUpdates } from "./macUpdateFixture";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { seedRunbookCopy } from "./personalFixtures";
-import { heroShot, regionShot } from "./pictures";
+import { heroShot, regionShot, regionShotBetween } from "./pictures";
 import { promptInput } from "./prompt";
 import { requestToolNames } from "./providerRequest";
-import { settingRow, settingsSection } from "./settings";
+import { runbookEntry, settingRow, settingsSection } from "./settings";
 import { focusOn, pressKey, pressWindowKey } from "./windowKeys";
 
 const PERSONAL_MARKER = "Personal policy tone marker: use short sentences.";
@@ -300,7 +300,7 @@ test("Administrator policy: turning off personal resources holds the switch, the
 
     await test.step("Settings > Runbooks says why the copy is not used and serves the built-in", async () => {
       await page.getByRole("tab", { name: "Runbooks", exact: true }).click();
-      const row = settingRow(page, "runbook-my-workflows");
+      const row = await runbookEntry(page, "my-workflows");
       await expect(row.locator("[data-policy-line]")).toContainText(
         m.settingsRunbooksPersonalPolicy(),
       );
@@ -309,12 +309,12 @@ test("Administrator policy: turning off personal resources holds the switch, the
         m.settingsPolicyLockedFrom({ sources: policyFile }),
       );
       await expect(row.getByRole("switch")).toHaveCount(0);
-      await expect(settingRow(page, "runbook-sequences").getByRole("switch")).toHaveAttribute(
+      await expect((await runbookEntry(page, "sequences")).getByRole("switch")).toHaveAttribute(
         "aria-checked",
         "true",
       );
       await regionShot(
-        page.locator('[data-runbooks-group="yours"]'),
+        page.locator('[data-list-group="yours"]'),
         test.info().outputPath("runbooks-personal-off.png"),
       );
     });
@@ -421,11 +421,11 @@ test("Administrator policy: a locked update channel and locked runbooks show the
 
     await test.step("Settings > Runbooks shows each locked runbook's value in place of its switch and refuses a change", async () => {
       await page.getByRole("tab", { name: "Runbooks", exact: true }).click();
-      const lessons = settingRow(page, "runbook-lessons");
+      const lessons = await runbookEntry(page, "lessons");
       await expect(lessons.locator("[data-policy-locked-value]")).toHaveText(m.settingsPolicyOff());
       await expect(lessons.getByRole("switch")).toHaveCount(0);
       await expect(
-        settingRow(page, "runbook-formal-verification").locator("[data-policy-locked-value]"),
+        (await runbookEntry(page, "formal-verification")).locator("[data-policy-locked-value]"),
       ).toHaveText(m.settingsPolicyLockedOn());
       await expect(
         page.evaluate(() => window.infinitary.settings.setRunbook("lessons", true)),
@@ -446,7 +446,7 @@ test("Administrator policy: a locked update channel and locked runbooks show the
     });
 
     await test.step("the built-in a locked-on copy replaces shows Off, names that copy and refuses a change", async () => {
-      const builtin = settingRow(page, "runbook-sequences");
+      const builtin = await runbookEntry(page, "sequences");
       await expect(builtin.locator("[data-policy-locked-value]")).toHaveText(m.settingsPolicyOff());
       await expect(builtin.locator("[data-policy-line]")).toHaveText(
         m.settingsRunbooksReplacedByPolicy({ name: "My workflows" }),
@@ -466,12 +466,16 @@ test("Administrator policy: a locked update channel and locked runbooks show the
           { id: "my-workflows", enabled: true },
         ]),
       );
-      await regionShot(builtin, test.info().outputPath("runbook-replaced-by-lock.png"));
+      await regionShotBetween(
+        builtin.locator("[data-entry-head]"),
+        builtin.locator("[data-entry-words]"),
+        test.info().outputPath("runbook-replaced-by-lock.png"),
+      );
     });
 
     await test.step("lifting the policy brings back the channel choice and the runbook switches", async () => {
       rmSync(file);
-      await expect(settingRow(page, "runbook-lessons").getByRole("switch")).toHaveCount(1);
+      await expect((await runbookEntry(page, "lessons")).getByRole("switch")).toHaveCount(1);
       await page.getByRole("tab", { name: "General", exact: true }).click();
       await expect(settingRow(page, "update-channel").getByRole("radio")).toHaveCount(2);
     });
