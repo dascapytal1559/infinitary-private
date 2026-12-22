@@ -293,7 +293,11 @@ export async function timeRecordPlaces(userDataDir: string, runs = 5): Promise<P
   } finally {
     protocol.dispose();
     presentation.dispose();
-    await supervisor.disposeAll();
+    // A wake the places set off arms the first mate's three-second
+    // coalescing timer (WAKE_COALESCE_MS). Left armed, it drains the inbox
+    // after the close below and fails the journey in its worker with "The
+    // database connection is not open", while the app is still starting.
+    await Promise.all([agent.dispose(), supervisor.disposeAll()]);
     db.close();
     rmSync(copyDir, { recursive: true, force: true });
   }

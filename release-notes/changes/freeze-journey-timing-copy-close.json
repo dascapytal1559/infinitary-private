@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "freeze-journey-timing-copy-close",
+      "reason": "The freeze journey stops the first mate it builds to time the record before closing its copy; no app behavior changes."
+    }
+  ]
+}
