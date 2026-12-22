@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "direction-titles-first-line",
+      "reason": "Saves a standing direction's title as its text's first line and the person's words in a table of the fork's own, moving older saved directions once; every rule reads and shows as before."
+    }
+  ]
+}

@@ -195,7 +195,11 @@ Knowledge schema 5 adds `direction_heard`, one mark for each direction revision 
 A revision with no mark was saved before marks were kept, and reads as not heard until the captain confirms it once (`docs/knowledge.md`, "Heard from the captain").
 An earlier build refuses a schema 5 collection as it refuses any newer one, so its new agent work pauses until a build that knows the schema opens it.
 Knowledge schema 6 adds `direction_until`, the task whose finish retires a direction, kept per revision; a revision with no row names none, and an earlier build refuses a schema 6 collection the same way.
-Knowledge schema 7 adds `title` and `words` to `directions` and `direction_history`; a revision saved before has neither, its wording is unchanged, it is listed by its first line, and an earlier build refuses a schema 7 collection the same way.
+This fork keeps upstream's six knowledge schema numbers and adds `direction_words`, the captain's words for each direction revision that kept them, with `CREATE TABLE IF NOT EXISTS` after the numbered migrations, so an upstream migration 7 applies as it does upstream; a direction's title is its text's first line (`docs/knowledge.md`, "A readable rule and its full record").
+An earlier build of this fork numbered its own `title` and `words` columns on `directions` and `direction_history` as knowledge schema 7.
+A build that opens such a collection moves it once, in one transaction and before the numbered migrations: each title becomes its text's `# ` first line, each revision's words a `direction_words` row, both columns are dropped and version 7 leaves the history (`moveForkTitles`, `src/core/storage/knowledgeStore.ts`); every rule reads back as it did.
+That move counts as a change in how the record is saved, so the copy before it is kept first (`formatChangeDue`).
+An earlier build of this fork that opens a moved collection adds its columns again, empty, shows each title as the first line of its rule and none of the words; a later build moves what it saved the same way.
 Main database schema 81 refuses earlier notes-writing builds.
 Before agents start, the service carries active preferences with their identifiers, wording, scope, origin and dates, then removes the old tables.
 A quit after the destination commit but before source removal retries only identical rows; a conflict stops startup.

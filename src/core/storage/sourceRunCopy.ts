@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, renameSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { DATABASE_VERSION, readDatabaseSnapshot } from "./db";
-import { KNOWLEDGE_DB_FILE, KNOWLEDGE_SCHEMA_VERSION } from "./knowledgeStore";
+import { forkTitlesMoveDue, KNOWLEDGE_DB_FILE, KNOWLEDGE_SCHEMA_VERSION } from "./knowledgeStore";
 import { privateCopy } from "./privateCopy";
 
 /**
@@ -33,7 +33,8 @@ export const SOURCE_RUN_COPY_FILES = [
 /**
  * Whether this build would change how the record in `dataDir` is saved
  * when it opens it: a database migration the record has not had - in the
- * saved record or the knowledge collection - or no format marker yet. A
+ * saved record or the knowledge collection - an earlier fork build's
+ * direction titles to move (`forkTitlesMoveDue`), or no format marker yet. A
  * database this build cannot read is not due: the compatibility guard and
  * the knowledge collection refuse it and never migrate it, so the kept copy
  * stays the last good one.
@@ -66,7 +67,8 @@ export function formatChangeDue(dataDir: string): boolean {
   };
   return (
     missing(join(dataDir, "firstmate.db"), DATABASE_VERSION) ||
-    missing(join(dataDir, "knowledge", KNOWLEDGE_DB_FILE), KNOWLEDGE_SCHEMA_VERSION)
+    missing(join(dataDir, "knowledge", KNOWLEDGE_DB_FILE), KNOWLEDGE_SCHEMA_VERSION) ||
+    forkTitlesMoveDue(join(dataDir, "knowledge", KNOWLEDGE_DB_FILE))
   );
 }
 

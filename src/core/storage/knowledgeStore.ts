@@ -212,16 +212,53 @@ const MIGRATIONS: readonly string[] = [
     PRIMARY KEY (id, revision)
   );
   `,
-  // A direction's short title and the captain's verbatim words, beside the
-  // text that is its body. A revision saved before them has neither.
-  // i18n-exempt: SQL, never shown to a person
-  `
-  ALTER TABLE directions ADD COLUMN title TEXT;
-  ALTER TABLE directions ADD COLUMN words TEXT;
-  ALTER TABLE direction_history ADD COLUMN title TEXT;
-  ALTER TABLE direction_history ADD COLUMN words TEXT;
-  `,
 ];
+
+/**
+ * This fork's own table: the captain's verbatim words behind a direction
+ * revision, one row per revision that kept them, beside `direction_heard`.
+ * It is made outside `MIGRATIONS`, so upstream's next schema number stays
+ * upstream's (docs/upstream-sync.md, "Database migration slot collisions").
+ */
+// i18n-exempt: SQL, never shown to a person
+const DIRECTION_WORDS = `
+  CREATE TABLE IF NOT EXISTS direction_words (
+    id TEXT NOT NULL,
+    revision INTEGER NOT NULL,
+    words TEXT NOT NULL,
+    PRIMARY KEY (id, revision)
+  );
+`;
+
+/**
+ * The schema number an earlier build of this fork gave its `title` and
+ * `words` columns on both direction tables. Such a collection moves once
+ * (`moveForkTitles`) and then records upstream's numbers alone.
+ */
+const FORK_TITLES_VERSION = 7;
+
+/**
+ * A direction's title is saved as its text's first line, marked as a
+ * markdown heading, so the text stays upstream's one column. A text whose
+ * first line is no `# ` heading has no title.
+ */
+const TITLE_MARK = "# ";
+
+/** The text a revision is saved as: its title, when it has one, as the first line. */
+function savedText(row: { title?: string; text: string }): string {
+  return row.title ? `${TITLE_MARK}${row.title}\n\n${row.text}` : row.text;
+}
+
+/** A saved text read back as its title, when its first line is one, and its body. */
+function readText(saved: string): { title?: string; text: string } {
+  if (!saved.startsWith(TITLE_MARK)) return { text: saved };
+  const end = saved.indexOf("\n");
+  if (end < 0) return { title: saved.slice(TITLE_MARK.length), text: "" };
+  return {
+    title: saved.slice(TITLE_MARK.length, end),
+    text: saved.slice(end + 1).replace(/^\n/, ""),
+  };
+}
 
 export const KNOWLEDGE_DB_FILE = "knowledge.db";
 
@@ -230,7 +267,7 @@ export type DirectionRow = {
   scope: string;
   /** The body: the rule itself, in the markdown the window draws. */
   text: string;
-  /** Absent on a revision saved before titles, or saved without one. */
+  /** Absent on a revision saved without one; saved as the text's first line (`savedText`). */
   title?: string;
   /** The captain's verbatim words behind the rule, when they were kept. */
   words?: string;
@@ -489,7 +526,10 @@ export class KnowledgeStore {
     if (existsSync(path)) {
       let known: boolean;
       try {
-        known = readDatabaseSnapshot(path, (db) => schemaHistoryKnown(db, MIGRATIONS.length));
+        known = readDatabaseSnapshot(
+          path,
+          (db) => schemaHistoryKnown(db, MIGRATIONS.length) || forkTitlesSaved(db),
+        );
       } catch {
         throw new KnowledgeUnavailableError("unreadable");
       }
@@ -536,24 +576,27 @@ export class KnowledgeStore {
    */
   directions(): (DirectionRow & { heard: DirectionMark; until?: KnowledgeDirectionUntil })[] {
     return this.db
-      .prepare(`SELECT d.id, d.scope, d.text, d.title, d.words, d.origin, d.revision, d.retired,
+      .prepare(`SELECT d.id, d.scope, d.text, d.origin, d.revision, d.retired,
       d.created_at AS createdAt, d.updated_at AS updatedAt,
-      h.revision AS marked, h.heard AS heard, u.task_id AS untilTask, u.task_key AS untilKey
+      h.revision AS marked, h.heard AS heard, u.task_id AS untilTask, u.task_key AS untilKey,
+      w.words AS words
       FROM directions d LEFT JOIN direction_heard h ON h.id = d.id AND h.revision = d.revision
       LEFT JOIN direction_until u ON u.id = d.id AND u.revision = d.revision
+      LEFT JOIN direction_words w ON w.id = d.id AND w.revision = d.revision
       ORDER BY d.created_at, d.id`)
       .all()
       .map((row) => {
-        const { marked, heard, retired, untilTask, untilKey, title, words, ...entry } = row as Omit<
+        const { marked, heard, retired, untilTask, untilKey, text, words, ...entry } = row as Omit<
           DirectionRow,
           "retired" | "title" | "words"
         > &
           MarkColumns &
           UntilColumns &
-          ReadableColumns & { retired: number };
+          WordsColumn & { retired: number };
         return {
           ...entry,
-          ...readableOf({ title, words }),
+          ...readText(text),
+          ...wordsOf(words),
           retired: Boolean(retired),
           heard: markOf({ marked, heard }),
           ...untilOf({ untilTask, untilKey }),
@@ -563,23 +606,26 @@ export class KnowledgeStore {
 
   directionHistory(id: string): DirectionRevision[] {
     return this.db
-      .prepare(`SELECT r.revision, r.text, r.title, r.words, r.origin, r.scope, r.op, r.evidence, r.at,
-      h.revision AS marked, h.heard AS heard, u.task_id AS untilTask, u.task_key AS untilKey
+      .prepare(`SELECT r.revision, r.text, r.origin, r.scope, r.op, r.evidence, r.at,
+      h.revision AS marked, h.heard AS heard, u.task_id AS untilTask, u.task_key AS untilKey,
+      w.words AS words
       FROM direction_history r LEFT JOIN direction_heard h ON h.id = r.id AND h.revision = r.revision
       LEFT JOIN direction_until u ON u.id = r.id AND u.revision = r.revision
+      LEFT JOIN direction_words w ON w.id = r.id AND w.revision = r.revision
       WHERE r.id = ? ORDER BY r.revision DESC`)
       .all(id)
       .map((row) => {
-        const { marked, heard, untilTask, untilKey, title, words, ...revision } = row as Omit<
+        const { marked, heard, untilTask, untilKey, text, words, ...revision } = row as Omit<
           DirectionRevision,
           "heard" | "until" | "title" | "words"
         > &
           MarkColumns &
           UntilColumns &
-          ReadableColumns;
+          WordsColumn;
         return {
           ...revision,
-          ...readableOf({ title, words }),
+          ...readText(text),
+          ...wordsOf(words),
           heard: markOf({ marked, heard }),
           ...untilOf({ untilTask, untilKey }),
         };
@@ -598,21 +644,22 @@ export class KnowledgeStore {
     heard: KnowledgeDirectionHeard | null = null,
     { unmarked = false, until }: { unmarked?: boolean; until?: KnowledgeDirectionUntil } = {},
   ): void {
+    const saved = { ...row, text: savedText(row), retired: Number(row.retired) };
     this.db
-      .prepare(`INSERT INTO directions
-      (id, scope, text, title, words, origin, revision, retired, created_at, updated_at)
-      VALUES (@id, @scope, @text, @title, @words, @origin, @revision, @retired, @createdAt,
-      @updatedAt) ON CONFLICT(id) DO UPDATE SET
-      scope=excluded.scope, text=excluded.text, title=excluded.title, words=excluded.words,
-      origin=excluded.origin, revision=excluded.revision, retired=excluded.retired,
-      updated_at=excluded.updated_at`)
-      .run(boundDirection(row));
+      .prepare(`INSERT INTO directions VALUES (@id, @scope, @text, @origin, @revision,
+      @retired, @createdAt, @updatedAt) ON CONFLICT(id) DO UPDATE SET
+      scope=excluded.scope, text=excluded.text, origin=excluded.origin, revision=excluded.revision,
+      retired=excluded.retired, updated_at=excluded.updated_at`)
+      .run(saved);
     this.db
-      .prepare(`INSERT INTO direction_history
-      (id, revision, text, title, words, origin, scope, op, evidence, at)
-      VALUES (@id, @revision, @text, @title, @words, @origin, @scope, @op, @evidence,
-      @updatedAt)`)
-      .run({ ...boundDirection(row), op, evidence });
+      .prepare(`INSERT INTO direction_history VALUES
+      (@id, @revision, @text, @origin, @scope, @op, @evidence, @updatedAt)`)
+      .run({ ...saved, op, evidence });
+    if (row.words)
+      this.db
+        // i18n-exempt: SQL, never shown to a person
+        .prepare("INSERT INTO direction_words VALUES (?, ?, ?)")
+        .run(row.id, row.revision, row.words);
     if (!unmarked)
       this.db
         // i18n-exempt: SQL, never shown to a person
@@ -1126,21 +1173,11 @@ function untilOf({ untilTask, untilKey }: UntilColumns): { until?: KnowledgeDire
   return untilTask && untilKey ? { until: { taskId: untilTask, key: untilKey } } : {};
 }
 
-/** The two columns a revision saved without a title or words leaves null. */
-type ReadableColumns = { title: string | null; words: string | null };
+/** The words join: null for a revision saved without the captain's words. */
+type WordsColumn = { words: string | null };
 
-function readableOf({ title, words }: ReadableColumns): { title?: string; words?: string } {
-  return { ...(title === null ? {} : { title }), ...(words === null ? {} : { words }) };
-}
-
-/** A direction row as its statements bind it: an absent column binds null, never a missing name. */
-function boundDirection(row: DirectionRow) {
-  return {
-    ...row,
-    title: row.title ?? null,
-    words: row.words ?? null,
-    retired: Number(row.retired),
-  };
+function wordsOf(words: string | null): { words?: string } {
+  return words === null ? {} : { words };
 }
 
 /** A revision's mark as the join reads it: no row is no mark, a null column is unheard. */
@@ -1151,8 +1188,77 @@ function markOf({ marked, heard }: MarkColumns): DirectionMark {
   return parsed.success ? parsed.data : null;
 }
 
+/**
+ * Whether the collection holds the title and words columns an earlier build
+ * of this fork added as its schema 7, with no schema number beyond that.
+ */
+function forkTitlesSaved(db: AppDatabase): boolean {
+  return (
+    schemaHistoryKnown(db, FORK_TITLES_VERSION) &&
+    // i18n-exempt: SQL, never shown to a person
+    db.prepare("SELECT 1 FROM pragma_table_info('directions') WHERE name = 'title'").get() !==
+      undefined
+  );
+}
+
+/**
+ * Whether opening the collection at `path` moves an earlier fork build's
+ * titles and words (`moveForkTitles`), so the record is copied first
+ * (`formatChangeDue`). False when it is absent or cannot be read.
+ */
+export function forkTitlesMoveDue(path: string): boolean {
+  if (!existsSync(path)) return false;
+  try {
+    return readDatabaseSnapshot(path, forkTitlesSaved);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Moves an earlier fork build's schema 7 once, in one transaction: each
+ * revision's title becomes its text's first line (`savedText`), its words a
+ * `direction_words` row, both columns go and version 7 leaves the history.
+ * It runs before the numbered migrations, so an upstream migration 7 then
+ * applies to the collection as to any other.
+ */
+function moveForkTitles(db: AppDatabase): void {
+  // i18n-exempt: SQL, never shown to a person
+  const has = db.prepare("SELECT 1 FROM pragma_table_info('directions') WHERE name = 'title'");
+  if (has.get() === undefined) return;
+  db.transaction(() => {
+    db.exec(DIRECTION_WORDS);
+    for (const table of ["directions", "direction_history"]) {
+      const rows = db
+        // i18n-exempt: SQL, never shown to a person
+        .prepare(`SELECT rowid, id, revision, text, title, words FROM ${table}`)
+        .all() as {
+        rowid: number;
+        id: string;
+        revision: number;
+        text: string;
+        title: string | null;
+        words: string | null;
+      }[];
+      // i18n-exempt: SQL, never shown to a person
+      const retext = db.prepare(`UPDATE ${table} SET text = ? WHERE rowid = ?`);
+      // i18n-exempt: SQL, never shown to a person
+      const keep = db.prepare("INSERT OR IGNORE INTO direction_words VALUES (?, ?, ?)");
+      for (const row of rows) {
+        if (row.title) retext.run(savedText({ title: row.title, text: row.text }), row.rowid);
+        if (row.words) keep.run(row.id, row.revision, row.words);
+      }
+      // i18n-exempt: SQL, never shown to a person
+      db.exec(`ALTER TABLE ${table} DROP COLUMN title; ALTER TABLE ${table} DROP COLUMN words;`);
+    }
+    // i18n-exempt: SQL, never shown to a person
+    db.prepare("DELETE FROM schema_migrations WHERE version = ?").run(FORK_TITLES_VERSION);
+  })();
+}
+
 function migrate(db: AppDatabase): void {
   db.exec("CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY)");
+  moveForkTitles(db);
   const applied = new Set(
     (db.prepare("SELECT version FROM schema_migrations").all() as { version: number }[]).map(
       (row) => row.version,
@@ -1166,6 +1272,7 @@ function migrate(db: AppDatabase): void {
       db.prepare("INSERT INTO schema_migrations (version) VALUES (?)").run(version);
     })();
   });
+  db.exec(DIRECTION_WORDS);
 }
 
 /** How many schema versions this build knows, for tests that write a newer one. */
