@@ -302146,6 +302146,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   const LOAD_ENDINGS = ["released", "cancelled", "left", "lapsed", "refused"];
   const wholeSchema = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+  const exitStatusSchema = number().int().min(0).max(255);
   const loadEndedRunSchema = object({
     id: string().uuid(),
     taskId: string().min(1),
@@ -302161,6 +302162,13 @@ ${FRAME_KEYBOARD_SCRIPT}
      * Absent for a run read from its start, and from an older computer.
      */
     countedSinceRestart: literal(true).optional(),
+    /**
+     * The status its wrapper exited with once its program ended, 128 plus the
+     * signal's number for a signal (`load-ended-exit.md`). Absent when its
+     * program never started, when its wrapper sent none, and from an older
+     * computer: an absent status is unknown, never a pass.
+     */
+    exitCode: exitStatusSchema.optional(),
     /** Milliseconds since it left the line. */
     endedAgoMs: wholeSchema,
     /** From joining the line to its admission or, when its wrapper was never told to start it, to its end; absent when its join time was never saved. */

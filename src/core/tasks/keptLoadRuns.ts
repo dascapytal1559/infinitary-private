@@ -1,9 +1,4 @@
-import {
-  exitStatusSchema,
-  LOAD_ENDINGS,
-  type LoadEndedRun,
-  loadDemandSchema,
-} from "@shared/load";
+import { exitStatusSchema, LOAD_ENDINGS, type LoadEndedRun, loadDemandSchema } from "@shared/load";
 import type { LinePlace } from "@shared/placement";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { z } from "zod";
