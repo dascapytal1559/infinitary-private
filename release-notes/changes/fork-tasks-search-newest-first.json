@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-tasks-search-newest-first",
+      "reason": "Tests only: the Tasks search journey expects its working tasks newest filed first, the order the Tasks panel already lists them in."
+    }
+  ]
+}
