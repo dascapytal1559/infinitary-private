@@ -199,7 +199,7 @@ This fork keeps upstream's six knowledge schema numbers and adds `direction_word
 An earlier build of this fork numbered its own `title` and `words` columns on `directions` and `direction_history` as knowledge schema 7.
 A build that opens such a collection moves it once, in one transaction and before the numbered migrations: each title becomes its text's `# ` first line, each revision's words a `direction_words` row, both columns are dropped and version 7 leaves the history (`moveForkTitles`, `src/core/storage/knowledgeStore.ts`); every rule reads back as it did.
 That move counts as a change in how the record is saved, so the copy before it is kept first (`formatChangeDue`).
-An earlier build of this fork that opens a moved collection adds its columns again, empty, and shows each title as the first line of its rule.
+An earlier build of this fork that opens a moved collection adds its columns again, empty, shows each title as the first line of its rule and none of the words; a later build moves what it saved the same way.
 Main database schema 81 refuses earlier notes-writing builds.
 Before agents start, the service carries active preferences with their identifiers, wording, scope, origin and dates, then removes the old tables.
 A quit after the destination commit but before source removal retries only identical rows; a conflict stops startup.
