@@ -1453,19 +1453,6 @@ describe("PersonalExtensions places a build on the rail", () => {
       expect(renderCaptureText(photo)).toContain(
         "The window says it is drawn on the left rail; the window has its rails folded away right now",
       );
-
-      word = { state: "drawn", why: null, away: "settings" };
-      h.write("fresh/panel.tsx", `${PANEL}\n// smaller rows`);
-      await service.place("t-away");
-      const behindSettings = await service.capture("fresh", "t-away");
-      expect(behindSettings).toMatchObject({
-        ok: true,
-        photographed: "docked",
-        window: { state: "drawn", away: "settings" },
-      });
-      expect(renderCaptureText(behindSettings)).toContain(
-        "The window says it is drawn on the left rail; the captain has Settings open, which folds the window's rails away, so the captain does not see it until they go back, though it can still be photographed",
-      );
     } finally {
       service.dispose();
     }

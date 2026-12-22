@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "retire-settings-rail-fold",
+      "reason": "Remove the whole-window Settings rail fold that nothing writes since Settings became a card; no app behavior changes."
+    }
+  ]
+}

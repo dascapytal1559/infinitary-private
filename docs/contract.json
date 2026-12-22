@@ -154204,8 +154204,7 @@
                     "away": {
                       "type": "string",
                       "enum": [
-                        "folded",
-                        "settings"
+                        "folded"
                       ]
                     }
                   },
